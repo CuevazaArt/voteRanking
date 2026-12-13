@@ -2,7 +2,7 @@
 
 > Propuesta, 13 de diciembre de 2026. Cierra la etapa conceptual (tag `v0.1.0-concepto`) y abre la planeación de la alpha.
 >
-> Actualizado el mismo día con las decisiones del fundador (sección 3). Lo marcado **[Recomendación]** o **[Pendiente]** lo decide el fundador; las decisiones grandes de arquitectura no se construyen sin su visto bueno. Se apoya en `DISENO.md` (v0.6), `RECURSOS_Y_STACK.md` y `MULTICADENA.md`. Los temas de legalidad, derechos de autor y manejo de datos se documentan aparte, en un documento interno privado; aquí solo se nombran.
+> Actualizado el mismo día con las decisiones del fundador (sección 3). Lo marcado **[Recomendación]** lo decide el fundador; las decisiones grandes de arquitectura no se construyen sin su visto bueno. Se apoya en `DISENO.md` (v0.6), `RECURSOS_Y_STACK.md` y `MULTICADENA.md`. Los temas de legalidad, derechos de autor y manejo de datos se documentan aparte, en un documento interno privado; aquí solo se nombran.
 
 ## 1. Conclusiones de la etapa conceptual
 
@@ -59,7 +59,7 @@ Caché dedicada (Redis), buscador dedicado, colas de trabajos, nodo propio de XR
 
 | Decisión | Estado | Detalle |
 |---|---|---|
-| Neon o Supabase | **[Pendiente]** | La recomendación era Neon. El fundador preguntó si conviene ofrecer también la **cuenta clásica con correo**, como oportunidad de captar datos del usuario de forma voluntaria además de la wallet. Propuesta aún sin respuesta: en la alpha, ligar los datos voluntarios (edad, país, gustos) a la wallet con consentimiento y dejar la base lista para sumar correo después; con eso Neon sigue sirviendo. Supabase solo ganaría si se quieren cuentas con correo desde el inicio, porque las trae incluidas. |
+| Neon o Supabase | **[Decidido] Neon** | El fundador preguntó por la cuenta clásica con correo para captar datos voluntarios. Se decidió: en la alpha, los datos voluntarios (edad, país, gustos) se ligan a la wallet con consentimiento, y la base queda lista para sumar cuentas con correo después. |
 | Foro propio o Discourse | **[Decidido] Foro propio** | En palabras del fundador, "para mayor potencia y control". |
 | Dónde vive el lector | **[Decidido] Render** | Le quita trabajo a un equipo pequeño. Servicio de $7 al mes en la alpha. |
 | Escribir en el foro | **[Decidido] Solo con wallet hasta alcanzar madurez** | Leer y explorar siguen sin wallet. |
@@ -95,6 +95,7 @@ Implicaciones para la alpha: el esquema guarda cada voto con su momento y marca 
 - Revisión de accesibilidad (pautas WCAG 2.1 AA) y diseño pensado primero para celular.
 - Aviso de privacidad y términos en borrador visibles en el sitio, con aviso claro de prototipo.
 - Medición básica y respetuosa de uso, con consentimiento, para aprender (sin vender ni compartir datos).
+- Datos voluntarios del fan (edad, país, gustos) ligados a su wallet, solo con consentimiento; la base queda lista para sumar cuentas con correo después.
 
 **No entra:**
 - Red principal de XRPL ni dinero real; otras cadenas; contratos inteligentes.
@@ -128,7 +129,7 @@ Precios revisados el 13 de diciembre de 2026 en páginas oficiales (fuentes al f
 |---|---|---|---|
 | Web (Vercel) | $0, plan Hobby | $20, plan Pro (incluye $20 de uso) | $20 + uso extra; cientos a gran escala |
 | Lector + API (Render) | $7 (512 MB) | $7 a $25 | Varias máquinas, cientos |
-| Base (Neon, pendiente de confirmar) | $0, plan Free (1 GB por proyecto) | Por uso: $0.106 por hora de cómputo y $0.35 por GB-mes; decenas de dólares | Cientos, con réplicas |
+| Base (Neon) | $0, plan Free (1 GB por proyecto) | Por uso: $0.106 por hora de cómputo y $0.35 por GB-mes; decenas de dólares | Cientos, con réplicas |
 | Imágenes (R2) | $0 (10 GB gratis) | Centavos a pocos dólares | Decenas |
 | Alertas de errores | Plan gratis de una herramienta como Sentry (no verificado hoy) | Igual o pocos dólares | Decenas |
 | **Total aproximado** | **unos $7 al mes** | **$30 a $80 al mes** | **$150 en adelante, según tráfico** |
@@ -157,10 +158,9 @@ El desarrollo se hace con **Claude Duet** mientras dure el crédito disponible, 
 
 ## 7. Lo que decide el fundador
 
-1. La base de datos y las cuentas con correo (sección 3, pendiente).
-2. Cada cuánto hay rondas de miembros nuevos y cuánto dura el tiempo de espera para mover el voto.
-3. El alcance de la alpha (sección 4): qué sumar o quitar.
-4. Si se abre ya el PR de `primera-version` a `main` (hito 0).
+1. Cada cuánto hay rondas de miembros nuevos y cuánto dura el tiempo de espera para mover el voto.
+2. El alcance de la alpha (sección 4): qué sumar o quitar.
+3. Si se abre ya el PR de `primera-version` a `main` (hito 0).
 
 ## Fuentes (consultadas el 13 de diciembre de 2026)
 
