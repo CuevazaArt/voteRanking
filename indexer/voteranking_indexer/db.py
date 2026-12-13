@@ -32,7 +32,9 @@ def open_pool(url: str, schema: str | None = None, max_size: int = 5) -> Connect
     """
     if not url:
         raise SystemExit("Falta DATABASE_URL (ver .env.example y docs/GUIA_CUENTAS.md)")
-    kwargs: dict = {"row_factory": dict_row}
+    # Sin sentencias preparadas: la cadena de conexión de Neon pasa por un
+    # repartidor de conexiones (pooler) y con él no siempre funcionan.
+    kwargs: dict = {"row_factory": dict_row, "prepare_threshold": None}
     if schema:
         if not _SCHEMA_NAME.match(schema):
             raise ValueError(f"Nombre de esquema no válido: {schema!r}")

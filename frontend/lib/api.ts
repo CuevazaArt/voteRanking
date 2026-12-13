@@ -1,13 +1,20 @@
 // Cliente de la API del lector. Si la API no responde, usa datos de ejemplo
 // para que la interfaz se pueda ver mientras se desarrolla.
 
-export type RankingSummary = { community: string; ranking: string; votes: number };
+export type RankingSummary = {
+  community: string;
+  ranking: string;
+  votes: number; // votos vigentes de la temporada que corre
+  alltime_votes?: number;
+  title?: string;
+};
 export type RankingRow = {
   position: number;
   candidate: string;
+  name?: string;
   votes: number;
   fans: number;
-  first_vote: number;
+  first_vote: number | null; // null: todavía sin votos
 };
 export type TimelineVote = {
   close_time: number;
@@ -16,6 +23,9 @@ export type TimelineVote = {
   ranking: string;
   candidate: string;
   wallet: string;
+  kind?: "free" | "paid";
+  moved?: boolean; // llegó por un cambio del voto gratis
+  in_force?: boolean; // false: voto gratis que después se movió a otro candidato
 };
 export type Loaded<T> = { data: T; demo: boolean };
 
@@ -70,7 +80,7 @@ function demoRanking(community: string, ranking: string): RankingRow[] {
     };
     row.votes += 1;
     row.fans += 1;
-    row.first_vote = Math.min(row.first_vote, v.close_time);
+    row.first_vote = Math.min(row.first_vote ?? v.close_time, v.close_time);
     map.set(v.candidate, row);
   }
   return [...map.values()]
@@ -86,7 +96,11 @@ function demoRankings(): RankingSummary[] {
 }
 
 export const fetchRankings = () => get("/rankings", demoRankings());
-export const fetchTimeline = () => get("/timeline", demoTimeline());
+// Solo los votos vigentes: un voto gratis que se movió ya no suma donde estaba.
+export const fetchTimeline = async (): Promise<Loaded<TimelineVote[]>> => {
+  const loaded = await get("/timeline", demoTimeline());
+  return { ...loaded, data: loaded.data.filter((v) => v.in_force !== false) };
+};
 export const fetchRanking = (community: string, ranking: string) =>
   get(`/rankings/${community}/${ranking}`, demoRanking(community, ranking));
 export const fetchConfig = () =>

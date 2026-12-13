@@ -1,0 +1,179 @@
+"""El catálogo: la red de nodos y relaciones, los rankings, sus miembros y
+sus temporadas.
+
+Mientras no exista el foro, el catálogo se carga desde un archivo JSON (ver
+`catalogo_ejemplo.json` y el comando `seed`). Cuando el foro exista, las
+postulaciones curadas escribirán aquí con estas mismas funciones.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+from importlib.resources import files
+
+from psycopg import Connection
+from psycopg.types.json import Jsonb
+
+
+def _when(value: str | datetime | None) -> datetime | None:
+    if value is None or isinstance(value, datetime):
+        return value
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
+def _node_id(conn: Connection, slug: str) -> int:
+    row = conn.execute("SELECT id FROM nodes WHERE slug = %s", (slug,)).fetchone()
+    if row is None:
+        raise LookupError(f"No existe el nodo {slug!r}")
+    return row["id"]
+
+
+def ranking_id(conn: Connection, community: str, slug: str) -> int:
+    row = conn.execute(
+        "SELECT r.id FROM rankings r JOIN nodes c ON c.id = r.community_id "
+        "WHERE c.slug = %s AND r.slug = %s",
+        (community, slug),
+    ).fetchone()
+    if row is None:
+        raise LookupError(f"No existe el ranking {community}/{slug}")
+    return row["id"]
+
+
+def add_node(conn: Connection, kind: str, slug: str, name: str | None = None,
+             description: str = "", attrs: dict | None = None) -> int:
+    """Crea un nodo, o actualiza su nombre y descripción si ya existe."""
+    return conn.execute(
+        "INSERT INTO nodes (kind, slug, name, description, attrs) VALUES (%s, %s, %s, %s, %s) "
+        "ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description, "
+        "attrs = EXCLUDED.attrs RETURNING id",
+        (kind, slug, name or slug.replace("-", " ").capitalize(), description, Jsonb(attrs or {})),
+    ).fetchone()["id"]
+
+
+def link(conn: Connection, type_: str, from_slug: str, to_slug: str,
+         since: str | datetime | None = None) -> None:
+    """Relaciona dos nodos. Si la relación ya está vigente, no hace nada."""
+    conn.execute(
+        "INSERT INTO edges (type, from_node, to_node, valid_from) "
+        "VALUES (%s, %s, %s, COALESCE(%s, now())) "
+        "ON CONFLICT (type, from_node, to_node) WHERE valid_to IS NULL DO NOTHING",
+        (type_, _node_id(conn, from_slug), _node_id(conn, to_slug), _when(since)),
+    )
+
+
+def unlink(conn: Connection, type_: str, from_slug: str, to_slug: str,
+           at: str | datetime | None = None) -> None:
+    """Termina una relación. No se borra: queda en la historia con su fecha de fin."""
+    conn.execute(
+        "UPDATE edges SET valid_to = COALESCE(%s, now()) "
+        "WHERE type = %s AND from_node = %s AND to_node = %s AND valid_to IS NULL",
+        (_when(at), type_, _node_id(conn, from_slug), _node_id(conn, to_slug)),
+    )
+
+
+def add_ranking(conn: Connection, community: str, slug: str, title: str, *,
+                anchor: str | None = None, dimension: str | None = None,
+                general: str | None = None, status: str = "nomination",
+                description: str = "", move_cooldown_seconds: int | None = None,
+                cost_unit: int | None = None) -> int:
+    """Crea un ranking, o actualiza su título, descripción y etapa si ya existe.
+
+    `general` es el slug del ranking general (de la misma comunidad) del que
+    este es una dimensión; en ese caso `dimension` es obligatoria.
+    """
+    return conn.execute(
+        "INSERT INTO rankings (community_id, slug, title, description, anchor_node_id, "
+        "dimension_id, general_ranking_id, status, move_cooldown_seconds, cost_unit) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+        "ON CONFLICT (community_id, slug) DO UPDATE SET title = EXCLUDED.title, "
+        "description = EXCLUDED.description, status = EXCLUDED.status RETURNING id",
+        (
+            _node_id(conn, community), slug, title, description,
+            _node_id(conn, anchor or community),
+            _node_id(conn, dimension) if dimension else None,
+            ranking_id(conn, community, general) if general else None,
+            status, move_cooldown_seconds, cost_unit,
+        ),
+    ).fetchone()["id"]
+
+
+def add_round(conn: Connection, ranking: int, number: int,
+              opens_at: str | datetime | None = None,
+              closes_at: str | datetime | None = None) -> int:
+    """Crea una ronda de postulación (la 1 es la lista fundadora)."""
+    return conn.execute(
+        "INSERT INTO ranking_rounds (ranking_id, number, opens_at, closes_at) VALUES (%s, %s, %s, %s) "
+        "ON CONFLICT (ranking_id, number) DO UPDATE SET opens_at = EXCLUDED.opens_at, "
+        "closes_at = EXCLUDED.closes_at RETURNING id",
+        (ranking, number, _when(opens_at), _when(closes_at)),
+    ).fetchone()["id"]
+
+
+def add_candidate(conn: Connection, ranking: int, node: str,
+                  joined_at: str | datetime, round_id: int | None = None) -> None:
+    """Hace a un nodo miembro de un ranking. Si ya lo era, no cambia nada:
+    su fecha de entrada es parte de la historia."""
+    conn.execute(
+        "INSERT INTO ranking_candidates (ranking_id, node_id, round_id, joined_at) "
+        "VALUES (%s, %s, %s, %s) ON CONFLICT (ranking_id, node_id) DO NOTHING",
+        (ranking, _node_id(conn, node), round_id, _when(joined_at)),
+    )
+
+
+def add_season(conn: Connection, ranking: int, number: int,
+               starts_at: str | datetime, ends_at: str | datetime | None = None) -> int:
+    """Crea una temporada. Si ya existe, solo se le puede poner fecha de fin."""
+    return conn.execute(
+        "INSERT INTO seasons (ranking_id, number, starts_at, ends_at) VALUES (%s, %s, %s, %s) "
+        "ON CONFLICT (ranking_id, number) DO UPDATE SET ends_at = COALESCE(seasons.ends_at, EXCLUDED.ends_at) "
+        "RETURNING id",
+        (ranking, number, _when(starts_at), _when(ends_at)),
+    ).fetchone()["id"]
+
+
+def load(conn: Connection, data: dict) -> dict:
+    """Carga un catálogo completo. Se puede repetir sin duplicar nada."""
+    for kind in data.get("node_kinds", []):
+        conn.execute(
+            "INSERT INTO node_kinds (slug, name, description) VALUES (%s, %s, %s) "
+            "ON CONFLICT (slug) DO NOTHING",
+            (kind["slug"], kind["name"], kind.get("description", "")),
+        )
+    for edge_type in data.get("edge_types", []):
+        conn.execute(
+            "INSERT INTO edge_types (slug, name, inverse_name, acyclic, description) "
+            "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (slug) DO NOTHING",
+            (edge_type["slug"], edge_type["name"], edge_type["inverse_name"],
+             edge_type.get("acyclic", False), edge_type.get("description", "")),
+        )
+    for node in data.get("nodes", []):
+        add_node(conn, node["kind"], node["slug"], node.get("name"),
+                 node.get("description", ""), node.get("attrs"))
+    for edge in data.get("edges", []):
+        link(conn, edge["type"], edge["from"], edge["to"], edge.get("since"))
+    for r in data.get("rankings", []):
+        rid = add_ranking(
+            conn, r["community"], r["slug"], r["title"], anchor=r.get("anchor"),
+            dimension=r.get("dimension"), general=r.get("general"),
+            status=r.get("status", "nomination"), description=r.get("description", ""),
+            move_cooldown_seconds=r.get("move_cooldown_seconds"), cost_unit=r.get("cost_unit"),
+        )
+        seasons = r.get("seasons", [])
+        for season in seasons:
+            add_season(conn, rid, season["number"], season["starts_at"], season.get("ends_at"))
+        default_joined = r.get("joined_at") or (seasons[0]["starts_at"] if seasons else None)
+        for candidate in r.get("candidates", []):
+            if isinstance(candidate, str):
+                candidate = {"node": candidate}
+            joined = candidate.get("joined_at") or default_joined
+            if joined is None:
+                raise ValueError(f"Falta joined_at para {candidate['node']} en {r['slug']}")
+            add_candidate(conn, rid, candidate["node"], joined)
+    return {key: len(data.get(key, [])) for key in ("nodes", "edges", "rankings")}
+
+
+def example() -> dict:
+    """El catálogo de ejemplo que viene con el lector."""
+    return json.loads((files("voteranking_indexer") / "catalogo_ejemplo.json").read_text("utf-8"))

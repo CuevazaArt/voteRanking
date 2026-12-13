@@ -1,0 +1,164 @@
+# Datos en red: cómo guarda voteRanking los votos y los rankings
+
+> Hito 1 de [PLAN_ALPHA.md](PLAN_ALPHA.md). Escrito el 13 de diciembre de 2026.
+>
+> Este modelo es un **punto de partida**. El fundador lo aceptó así: *"iniciemos con este paradigma y ajustamos según experiencias"*. Por eso está hecho para cambiar: las reglas viven en un solo lugar y todo lo calculado se puede borrar y volver a calcular desde la cadena (sección 7).
+
+## 1. La idea en una página
+
+La base de datos (PostgreSQL, en Neon) tiene tres capas:
+
+| Capa | Qué guarda | ¿Se puede cambiar? |
+|---|---|---|
+| **Bitácora de la cadena** | Cada pago de voto, tal como se leyó de XRPL | Nunca. Solo se agregan filas; la base rechaza editar o borrar. |
+| **Catálogo** | La red de nodos y relaciones, los rankings, sus miembros y sus temporadas | Sí, con historia. Hoy lo carga el equipo; después, el foro. |
+| **Lo calculado** | Qué votos cuentan, posiciones, historia de posiciones y fotos de temporada | Se borra y se recalcula cuando haga falta. |
+
+La cadena es la fuente de verdad de los votos. El catálogo es la fuente de verdad de **qué se puede votar**. Lo calculado sale de aplicar las reglas a esas dos cosas, y siempre da el mismo resultado.
+
+## 2. La red
+
+- **Nodos:** cualquier cosa con nombre. Cada nodo tiene un tipo: comunidad, categoría, clase, tipo, candidato o dimensión. Se pueden crear tipos nuevos sin tocar las tablas.
+- **Relaciones:** flechas con tipo entre dos nodos: "pertenece a", "es subcategoría de", "es subdimensión de", "está relacionado con". También se pueden crear tipos nuevos.
+- **Es una red, no un árbol:** un nodo puede colgar de varios padres. Zatanna pertenece a "magos" y también a "cómics".
+- **Con historia:** una relación no se borra. Cuando termina, se le pone fecha de fin y queda guardada. Así se puede dibujar cómo era la red en cualquier momento.
+- **Sin vueltas en las jerarquías:** la base rechaza un ciclo del tipo "A pertenece a B, B pertenece a A". Las relaciones que no son jerarquía ("relacionado con") sí pueden ir en los dos sentidos.
+- **Los identificadores no cambian:** el nombre corto de un nodo o de un ranking (su *slug*, por ejemplo `mas-poderoso`) queda escrito en la cadena con cada voto, así que la base no deja cambiarlo. El nombre visible ("¿Qué mago es el más poderoso?") sí se puede corregir.
+
+El bosque (rubro, árboles, ramas, hojas) es una forma de usar esta red, no la única.
+
+## 3. Los rankings
+
+- Cada ranking **se ancla a un nodo** de la red (una comunidad, una categoría, lo que sea) y tiene su **lista de miembros**: los nodos que compiten en él, cada uno con su fecha de entrada.
+- **Solo cuenta lo que está en el catálogo.** Un voto por un ranking o un candidato que no pasó por postulación y curación se guarda en la bitácora, pero no cuenta. Esto sigue el ciclo decidido el 13 de diciembre (postular y curar en el foro, votar en la cadena) y reemplaza la regla del prototipo, donde cualquier nombre escrito en un memo se volvía candidato.
+- **Dimensiones como rankings hermanos.** El ranking general "mejor piloto de la historia" puede tener hermanos: "más veloz" (dimensión velocidad) y "más constante" (dimensión constancia). Cada hermano es un ranking completo, con sus propios votos, temporadas e historia, y se vota con el mismo memo de siempre. El general **no** se calcula a partir de sus dimensiones: es su propia votación. Cómo mezclar posiciones generales y por dimensión en una sola vista queda para el explorador.
+- **Etapa del ranking:** postulación, curado, votación, consolidado o archivado. Hoy es una etiqueta informativa; lo que de verdad abre y cierra la votación son las temporadas.
+- **Rondas de miembros nuevos:** cada ronda queda registrada, con espacio para guardar la huella de la lista final si se decide publicarla en XRPL.
+
+Mientras no exista el foro, el catálogo se carga desde un archivo. El lector trae uno de ejemplo (`indexer/voteranking_indexer/catalogo_ejemplo.json`) con magos, kaiju y pilotos.
+
+## 4. Las reglas del voto, con ejemplos
+
+Todas las horas son las de la cadena (cuando XRPL cerró el pago), nunca las del servidor.
+
+### 4.1 Cuándo cuenta un pago
+
+Un pago con memo de voto cuenta si se cumplen las tres:
+
+1. El ranking existe en el catálogo.
+2. Hay una temporada de ese ranking abierta a esa hora.
+3. El candidato ya era miembro del ranking a esa hora.
+
+Si no, se guarda con el motivo: ranking desconocido, sin temporada, candidato desconocido, aún no era miembro, candidato retirado, pago insuficiente, pidió mover el voto a donde ya estaba, o pidió moverlo antes de tiempo.
+
+### 4.2 El voto gratis y los pagados
+
+- El **primer voto** de una wallet en una temporada de un ranking es su **voto gratis**.
+- Los siguientes son **pagados**. El voto número *n* cuesta `unidad × (n-1)²`: con unidad 1000, el segundo cuesta 1000 drops, el tercero 4000, el cuarto 9000. Si el pago no alcanza, no cuenta.
+- Los votos pagados **se quedan** en su candidato toda la temporada.
+
+> **Ejemplo.** Ana vota por Merlín: gratis. Vuelve a votar por Merlín pagando 500 drops: no alcanza, no cuenta. Paga 1000: cuenta. Merlín tiene 2 votos de Ana y su siguiente voto costaría 4000.
+
+### 4.3 Mover el voto gratis
+
+- Hay que **pedirlo en el memo** (versión 1, con `"a": "m"`). Un segundo voto sin esa marca siempre es un voto pagado, aunque sea por otro candidato. Así nadie mueve su voto por accidente.
+- El voto movido **vale lo mismo**: el candidato anterior baja exactamente lo que el nuevo sube.
+- El voto anterior **no se borra**: deja de estar vigente y queda en la historia, con la referencia al voto que lo reemplazó.
+- Entre un cambio y el siguiente hay un **tiempo de espera**, que corre desde la última vez que el voto se colocó. Hoy es **un día, provisional** (`VR_MOVE_COOLDOWN_SECONDS`); la duración definitiva está por decidir. Cada ranking puede tener la suya.
+- Mover el voto gratis no afecta a los pagados ni abarata el siguiente.
+- La base misma garantiza que una wallet tenga **un solo voto gratis vigente** por temporada, aunque el código fallara.
+
+> **Ejemplo.** Lunes 10:00: Ana da su voto gratis a Merlín (Merlín 2, Gandalf 1). Lunes 10:30: pide moverlo a Gandalf; no ha pasado el tiempo de espera, no cuenta y nada cambia. Martes 10:05: lo pide otra vez; ahora sí: Merlín 1, Gandalf 2. La historia guarda los dos momentos.
+
+**Efectos a tener presentes** (para ajustar con la experiencia):
+
+- Un pago que pide mover y es rechazado **no** se convierte en voto pagado: simplemente no cuenta. El fan gastó la comisión de red, nada más.
+- Si alguien manda dos votos sin marca por candidatos distintos creyendo que "cambia" su voto, el segundo es un voto pagado y, con el pago mínimo, no contará. La interfaz debe dejar muy claro cuál botón mueve y cuál suma.
+- Muchos fans pueden mover su voto gratis a la vez hacia un mismo candidato (una "ola"). El tiempo de espera limita qué tan seguido, no cuántos.
+
+### 4.4 Temporadas: hoy contra histórico
+
+- Cada ranking tiene sus temporadas, que no se pueden encimar. Una temporada puede quedar **abierta, sin fecha de fin**, hasta que se decida cuánto dura. Hoy el catálogo de ejemplo tiene una temporada 1 abierta desde el 1 de diciembre de 2026.
+- En cada temporada nueva **el voto gratis se renueva y el costo vuelve a empezar**.
+- Fuera de temporada no se puede votar.
+- **Ranking de hoy:** los votos vigentes de la temporada que corre.
+- **Ranking histórico:** la suma de lo que quedó vigente en cada temporada. Un voto gratis que se movió cuenta una sola vez, donde terminó.
+
+> **Ejemplo.** Temporada 1: Merlín 2, Gandalf 2. Temporada 2 (en curso): Gandalf 2, Dumbledore 1. Hoy: Gandalf 2, Dumbledore 1, Merlín 0. Histórico: Gandalf 4, Merlín 2, Dumbledore 1.
+
+### 4.5 Empates y miembros nuevos
+
+- Un empate lo gana **quien entró antes** al ranking; si entraron juntos, quien recibió antes su primer voto de la temporada.
+- Un **miembro nuevo entra desde abajo**: sin votos, y por la regla de empates queda detrás de todos los que ya estaban con cero. Su historia empieza el día que entra; un voto por él anterior a esa fecha no cuenta.
+
+### 4.6 Historia de posiciones
+
+Cada vez que un miembro cambia de posición o de votos se guarda una fila: cuándo, en qué posición quedó, con cuántos votos y qué voto lo causó. El inicio de cada temporada y la entrada de cada miembro nuevo también quedan anotados. Con eso se dibuja cómo sube y baja cada uno a lo largo del tiempo.
+
+### 4.7 Fotos de temporada
+
+Cuando una temporada termina y el lector ya leyó la cadena más allá de ese momento, se guarda su **foto**: el resultado final, con una **huella** (SHA-256). Cualquiera puede recalcularla leyendo la cadena, a partir de este texto:
+
+```
+voteRanking/foto/v1|magos|mas-poderoso|1|2026-06-01T00:00:00+00:00|2026-07-01T00:00:00+00:00
+1|merlin|2|1|1|1
+2|gandalf|2|2|0|2
+3|dumbledore|0|0|0|0
+```
+
+La primera línea identifica la temporada; cada línea siguiente es `posición|candidato|votos|gratis|pagados|fans`. Si un voto de esa temporada se lee tarde, la foto se rehace. Publicar la huella en XRPL sigue abierto.
+
+## 5. Qué ofrece la API
+
+Además de lo que ya había (`/health`, `/config`, `/rankings`, `/timeline`):
+
+| Dirección | Qué da |
+|---|---|
+| `/rankings/{comunidad}/{ranking}` | Posiciones de hoy. Con `?view=alltime`, el histórico. Con `?season=1`, una temporada pasada. |
+| `/rankings/{comunidad}/{ranking}/info` | Ficha: etapa, dimensiones hermanas, temporadas y huellas de sus fotos. |
+| `/rankings/{comunidad}/{ranking}/history` | Historia de posiciones de una temporada. |
+| `/rankings/{comunidad}/{ranking}/wallet/{wallet}` | Cuántos votos lleva esa wallet, cuánto cuesta el siguiente, dónde está su voto gratis y desde cuándo puede moverlo. |
+| `/network` | La red completa: nodos, rankings y relaciones vigentes. |
+
+La interfaz actual sigue funcionando con estos datos; mostrar todo lo nuevo es el hito del explorador.
+
+## 6. Cuidado con las horas gratis de Neon
+
+El plan gratis de Neon da 100 horas de cómputo al mes por proyecto y duerme la base tras 5 minutos sin uso (dato de neon.com, revisado el 13 de diciembre de 2026). Si las horas se acaban, la base se suspende hasta el mes siguiente. Un lector que tocara la base cada 5 segundos la tendría despierta todo el mes y las gastaría.
+
+Por eso:
+
+- El avance de lectura vive en memoria y solo se guarda cuando llegan votos o, si no llegan, una vez por hora (`VR_CURSOR_SAVE_SECONDS`).
+- `/health`, que Render consulta cada pocos segundos, no toca la base.
+- La base despierta con cada voto y con cada visita a la web. Con el tráfico de una alpha cabe en el plan gratis; conviene mirar el consumo en el panel de Neon el primer mes.
+
+## 7. Reconstruir todo
+
+Desde la carpeta `indexer/`, con `DATABASE_URL` puesta:
+
+| Comando | Para qué |
+|---|---|
+| `python -m voteranking_indexer rebuild` | Borra lo calculado y lo recalcula repasando la bitácora. Úsalo después de cambiar una regla o de corregir el catálogo con fechas pasadas. |
+| `python -m voteranking_indexer resync` | Olvida también la bitácora, para que el lector vuelva a leer la Testnet desde el inicio. El catálogo no se toca. |
+| `python -m voteranking_indexer seed [archivo.json]` | Carga un catálogo (sin archivo, el de ejemplo) y recalcula. Se puede repetir sin duplicar nada. |
+| `python -m voteranking_indexer import-sqlite voteranking.db` | Trae los votos de un archivo SQLite del prototipo anterior. Solo hace falta si se quiere conservar uno. |
+
+Las pruebas comprueban que leer voto por voto y reconstruir de golpe dan exactamente el mismo resultado.
+
+**Dónde cambiar las reglas:** `indexer/voteranking_indexer/engine.py` (qué voto cuenta y cómo) y `cost.py` (la fórmula del costo). Las tablas viven en `indexer/voteranking_indexer/migrations/`, en SQL simple; el lector las crea y actualiza solo al arrancar.
+
+## 8. Qué sigue abierto
+
+Del fundador, sin decidir todavía (el código usa valores provisionales fáciles de cambiar):
+
+- Cuánto dura una temporada. Hoy: temporada 1 abierta, sin fecha de fin.
+- Cuánto dura el tiempo de espera para mover el voto gratis. Hoy: un día.
+- Cada cuánto hay rondas de miembros nuevos.
+- La fórmula exacta del costo y su unidad. Hoy: `1000 × (n-1)²` drops.
+
+Técnicos, para más adelante:
+
+- El conteo es por wallet dentro de su cadena. Evitar que una persona vote gratis con wallets de varias cadenas sigue abierto ([MULTICADENA.md](MULTICADENA.md)).
+- Si llegan votos de varias cadenas con horas cruzadas, el orden correcto se recupera con `rebuild`.
+- El campo de peso del voto existe (hoy todo voto vale 1) para cuando se defina el peso ganado del fan.
+- Publicar en XRPL la huella de las fotos y de la lista final de postulados.

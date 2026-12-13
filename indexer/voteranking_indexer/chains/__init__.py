@@ -27,6 +27,7 @@ class ChainVote:
     wallet: str
     memo: VoteMemo
     amount: int         # en la unidad mínima de la cadena (drops en XRPL)
+    index: int = 0      # orden de la transacción dentro de su bloque
 
 
 class ChainAdapter(Protocol):

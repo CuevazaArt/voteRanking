@@ -1,0 +1,89 @@
+{
+  "_nota": "Catálogo de ejemplo para la Testnet. Sirve mientras no exista el foro, que es donde se postulará y curará. Los slugs quedan escritos en la cadena con cada voto: no se cambian.",
+  "nodes": [
+    {"kind": "comunidad", "slug": "magos", "name": "Magos"},
+    {"kind": "comunidad", "slug": "kaiju", "name": "Kaiju"},
+    {"kind": "comunidad", "slug": "pilotos", "name": "Pilotos"},
+    {"kind": "categoria", "slug": "literatura-fantastica", "name": "Literatura fantástica"},
+    {"kind": "categoria", "slug": "comics", "name": "Cómics"},
+    {"kind": "categoria", "slug": "cine-de-monstruos", "name": "Cine de monstruos"},
+    {"kind": "categoria", "slug": "formula-1", "name": "Fórmula 1"},
+    {"kind": "dimension", "slug": "poder", "name": "Poder"},
+    {"kind": "dimension", "slug": "carisma", "name": "Carisma"},
+    {"kind": "dimension", "slug": "velocidad", "name": "Velocidad"},
+    {"kind": "dimension", "slug": "constancia", "name": "Constancia"},
+    {"kind": "candidato", "slug": "merlin", "name": "Merlín"},
+    {"kind": "candidato", "slug": "gandalf", "name": "Gandalf"},
+    {"kind": "candidato", "slug": "dumbledore", "name": "Dumbledore"},
+    {"kind": "candidato", "slug": "rincewind", "name": "Rincewind"},
+    {"kind": "candidato", "slug": "zatanna", "name": "Zatanna"},
+    {"kind": "candidato", "slug": "godzilla", "name": "Godzilla"},
+    {"kind": "candidato", "slug": "ghidorah", "name": "Ghidorah"},
+    {"kind": "candidato", "slug": "mothra", "name": "Mothra"},
+    {"kind": "candidato", "slug": "gamera", "name": "Gamera"},
+    {"kind": "candidato", "slug": "senna", "name": "Senna"},
+    {"kind": "candidato", "slug": "schumacher", "name": "Schumacher"},
+    {"kind": "candidato", "slug": "hamilton", "name": "Hamilton"},
+    {"kind": "candidato", "slug": "fangio", "name": "Fangio"}
+  ],
+  "edges": [
+    {"type": "pertenece-a", "from": "merlin", "to": "magos"},
+    {"type": "pertenece-a", "from": "gandalf", "to": "magos"},
+    {"type": "pertenece-a", "from": "dumbledore", "to": "magos"},
+    {"type": "pertenece-a", "from": "rincewind", "to": "magos"},
+    {"type": "pertenece-a", "from": "zatanna", "to": "magos"},
+    {"type": "pertenece-a", "from": "gandalf", "to": "literatura-fantastica"},
+    {"type": "pertenece-a", "from": "dumbledore", "to": "literatura-fantastica"},
+    {"type": "pertenece-a", "from": "rincewind", "to": "literatura-fantastica"},
+    {"type": "pertenece-a", "from": "zatanna", "to": "comics"},
+    {"type": "pertenece-a", "from": "godzilla", "to": "kaiju"},
+    {"type": "pertenece-a", "from": "ghidorah", "to": "kaiju"},
+    {"type": "pertenece-a", "from": "mothra", "to": "kaiju"},
+    {"type": "pertenece-a", "from": "gamera", "to": "kaiju"},
+    {"type": "pertenece-a", "from": "cine-de-monstruos", "to": "kaiju"},
+    {"type": "pertenece-a", "from": "senna", "to": "pilotos"},
+    {"type": "pertenece-a", "from": "schumacher", "to": "pilotos"},
+    {"type": "pertenece-a", "from": "hamilton", "to": "pilotos"},
+    {"type": "pertenece-a", "from": "fangio", "to": "pilotos"},
+    {"type": "pertenece-a", "from": "formula-1", "to": "pilotos"},
+    {"type": "relacionado-con", "from": "merlin", "to": "gandalf"}
+  ],
+  "rankings": [
+    {
+      "community": "magos", "slug": "mas-poderoso", "title": "¿Qué mago es el más poderoso?",
+      "status": "consolidated",
+      "seasons": [{"number": 1, "starts_at": "2026-12-01T00:00:00Z"}],
+      "candidates": ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"]
+    },
+    {
+      "community": "magos", "slug": "mas-carismatico", "title": "¿Qué mago tiene más carisma?",
+      "dimension": "carisma", "general": "mas-poderoso", "status": "consolidated",
+      "seasons": [{"number": 1, "starts_at": "2026-12-01T00:00:00Z"}],
+      "candidates": ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"]
+    },
+    {
+      "community": "kaiju", "slug": "mas-temible", "title": "¿Qué kaiju es el más temible?",
+      "status": "consolidated",
+      "seasons": [{"number": 1, "starts_at": "2026-12-01T00:00:00Z"}],
+      "candidates": ["godzilla", "ghidorah", "mothra", "gamera"]
+    },
+    {
+      "community": "pilotos", "slug": "mejor-de-la-historia", "title": "¿Quién es el mejor piloto de la historia?",
+      "status": "consolidated",
+      "seasons": [{"number": 1, "starts_at": "2026-12-01T00:00:00Z"}],
+      "candidates": ["senna", "schumacher", "hamilton", "fangio"]
+    },
+    {
+      "community": "pilotos", "slug": "mas-veloz", "title": "¿Quién es el piloto más veloz?",
+      "dimension": "velocidad", "general": "mejor-de-la-historia", "status": "consolidated",
+      "seasons": [{"number": 1, "starts_at": "2026-12-01T00:00:00Z"}],
+      "candidates": ["senna", "schumacher", "hamilton", "fangio"]
+    },
+    {
+      "community": "pilotos", "slug": "mas-constante", "title": "¿Quién es el piloto más constante?",
+      "dimension": "constancia", "general": "mejor-de-la-historia", "status": "consolidated",
+      "seasons": [{"number": 1, "starts_at": "2026-12-01T00:00:00Z"}],
+      "candidates": ["senna", "schumacher", "hamilton", "fangio"]
+    }
+  ]
+}

@@ -6,7 +6,7 @@ Al terminar tendrás:
 
 - **La web** en Vercel, con una dirección pública que se actualiza sola cada vez que fusionas un cambio en `main`, y una vista previa por cada PR.
 - **El lector de la cadena y su API** en Render, siempre encendido, leyendo los votos de la Testnet.
-- **La base PostgreSQL** en Neon, creada y conectada, lista para el hito 1.
+- **La base PostgreSQL** en Neon, creada y conectada: ahí guarda el lector todos los votos.
 
 Tiempo aproximado: una hora, sin prisa.
 
@@ -75,7 +75,8 @@ El repositorio ya trae un archivo `render.yaml` (un "Blueprint") que le dice a R
 Qué pasa por dentro:
 
 - Un solo proceso hace las dos cosas: lee la Testnet cada 5 segundos y responde a la web.
-- **Mientras no llegue el hito 1, los votos se guardan en SQLite en disco temporal.** En cada publicación se borran y el lector los vuelve a leer todos desde la Testnet. No se pierde nada, porque la cadena es la fuente de verdad. `DATABASE_URL` ya queda puesta para cuando el lector pase a Postgres.
+- **Los votos se guardan en la base de Neon.** Al arrancar, el lector crea o actualiza sus tablas solo y carga el catálogo de ejemplo (magos, kaiju, pilotos), que es lo que se puede votar mientras no exista el foro. Si algún día se pierde la base, se reconstruye leyendo la Testnet: la cadena es la fuente de verdad ([DATOS_EN_RED.md](DATOS_EN_RED.md)).
+- **El lector deja dormir la base cuando no hay votos**, para no gastar las horas de cómputo del plan gratis de Neon. Por eso la primera visita después de un rato puede tardar un segundo más.
 - Render publica una versión nueva **solo cuando las pruebas de GitHub pasan** en `main`.
 
 **Probar sin pagar (opcional):** en `render.yaml` cambia `plan: 0.5c-512mb` por `plan: free` antes de crear el Blueprint. El plan gratis se apaga a los 15 minutos sin visitas y tarda cerca de un minuto en despertar; mientras está apagado no lee la cadena. Sirve para ver que todo conecta, no para la alpha.

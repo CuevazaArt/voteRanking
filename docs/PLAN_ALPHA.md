@@ -42,7 +42,7 @@ La regla es **pocas piezas, y cada una crece cambiando de plan, no de tecnologí
 
 ### 2.3 Base de datos: PostgreSQL administrado
 - **Qué guarda:** votos indexados, rankings y su historia, fotos por temporada, tendencias, búsqueda, foro, roles y registro de moderación.
-- **Por qué:** SQLite sirve mientras solo el lector escribe; con foro, la web y el lector escriben a la vez. El esquema de `store.py` se traslada casi igual.
+- **Por qué:** con foro, la web y el lector escriben a la vez, y eso pide una base de verdad. Desde el hito 1 el lector ya guarda todo en PostgreSQL; el modelo está explicado en [DATOS_EN_RED.md](DATOS_EN_RED.md).
 - **Modelo de datos en red, no en árbol:** elementos (nodos) y relaciones (aristas con tipo: "pertenece a", "es subcategoría de", "compite en"). Así caben el bosque y cualquier otra forma de organizar sin rehacer tablas.
 - **Cómo escala:** subir tamaño; réplicas de solo lectura para el explorador; buscador dedicado (Meilisearch o Typesense) cuando Postgres ya no alcance.
 
@@ -63,7 +63,7 @@ Caché dedicada (Redis), buscador dedicado, colas de trabajos, nodo propio de XR
 | Foro propio o Discourse | **[Decidido] Foro propio** | En palabras del fundador, "para mayor potencia y control". |
 | Dónde vive el lector | **[Decidido] Render** | Le quita trabajo a un equipo pequeño. Servicio de $7 al mes en la alpha. |
 | Escribir en el foro | **[Decidido] Solo con wallet hasta alcanzar madurez** | Leer y explorar siguen sin wallet. |
-| Cuándo pasar a PostgreSQL | **[Decidido] Desde el inicio** | Facilita transiciones y costos después, y deja experiencia en su uso. SQLite queda solo para pruebas locales. |
+| Cuándo pasar a PostgreSQL | **[Decidido] Desde el inicio** | Facilita transiciones y costos después, y deja experiencia en su uso. En el hito 1 se retiró SQLite por completo: también las pruebas corren contra PostgreSQL. |
 | Miembros nuevos en un ranking consolidado | **[Decidido] Sí, por rondas periódicas, entrando desde abajo** | Sin votos heredados; su historia empieza ese día. Cada cuánto hay rondas: [Abierto]. |
 
 ### 3.1 Modelo de voto aceptado
@@ -111,7 +111,7 @@ Cada hito termina con algo que se puede usar. No se fijan fechas: el ritmo depen
 | Hito | Entregables | Listo cuando |
 |---|---|---|
 | **0. Cimientos** | PR de `primera-version` a `main`; pruebas automáticas en GitHub; vista previa en Vercel; lector en Render; base en Neon | Cada cambio sale publicado solo y las pruebas pasan |
-| **1. Datos en red** | Esquema en Postgres con nodos y relaciones, temporadas, fotos por temporada, historia de posiciones y voto vigente contra histórico; migración desde SQLite | El lector guarda votos en Postgres y se puede reconstruir todo leyendo la Testnet |
+| **1. Datos en red** | Esquema en Postgres con nodos y relaciones, temporadas, fotos por temporada, historia de posiciones y voto vigente contra histórico; migración desde SQLite. **Construido en diciembre de 2026:** ver [DATOS_EN_RED.md](DATOS_EN_RED.md) | El lector guarda votos en Postgres y se puede reconstruir todo leyendo la Testnet |
 | **2. Explorador** | Portada con tendencias, buscador, páginas de ranking con barras, línea de tiempo, radar y vista de red | Alguien sin wallet encuentra un ranking y entiende su historia |
 | **3. Voto y fiesta** | Flujo de voto con Xaman pulido, mover el voto gratis con tiempo de espera, guía para crear wallet de prueba, celebración en dos tiempos, imagen para compartir | Un fan nuevo vota en pocos toques desde el celular |
 | **4. Foro y ciclo** | Inicio de sesión con wallet, postulación, curado, moderación, huella de la lista final en XRPL, rondas para miembros nuevos | Un ranking recorre el ciclo completo de punta a punta |

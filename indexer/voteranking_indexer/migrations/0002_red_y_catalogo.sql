@@ -37,7 +37,9 @@ CREATE TABLE nodes (
     description text NOT NULL DEFAULT '',
     attrs       jsonb NOT NULL DEFAULT '{}',
     created_at  timestamptz NOT NULL DEFAULT now(),
-    retired_at  timestamptz
+    retired_at  timestamptz,
+    -- Permite que otras tablas exijan "un nodo de tal clase" (ver rankings).
+    UNIQUE (id, kind)
 );
 
 CREATE INDEX nodes_kind ON nodes (kind);
@@ -126,26 +128,57 @@ CREATE TRIGGER edges_no_cycle
 -- Un ranking es lo que la red produce: una pregunta ("¿quién es el mago más
 -- poderoso?") anclada a un nodo. Su lista de miembros es la relación
 -- "compite en"; vive en su propia tabla porque de ella cuelgan los votos.
+--
+-- Dimensiones: cada dimensión de un ranking (voz, baile, poder) es un
+-- ranking hermano, con su propia lista de votos, ligado a su ranking general
+-- por general_ranking_id. Así un candidato tiene una posición general y una
+-- posición por cada dimensión, y el memo del voto no cambia: votar una
+-- dimensión es votar en su ranking.
 CREATE TABLE rankings (
     id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    community_id   bigint NOT NULL REFERENCES nodes,   -- "c" del memo
+    community_id   bigint NOT NULL,                    -- "c" del memo
+    community_kind slug GENERATED ALWAYS AS ('comunidad') STORED,
     slug           slug NOT NULL,                      -- "r" del memo; permanente
     title          text NOT NULL,
     description    text NOT NULL DEFAULT '',
     anchor_node_id bigint NOT NULL REFERENCES nodes,   -- el nodo de la red que rankea
+    dimension_id   bigint,                             -- qué aspecto mide, si mide uno
+    dimension_kind slug GENERATED ALWAYS AS ('dimension') STORED,
+    general_ranking_id bigint REFERENCES rankings,     -- su ranking general, si es una dimensión
     -- Etapa del ciclo de vida (DISENO.md, sección 3 bis). Es una etiqueta
     -- para la web y el foro; lo que decide si un voto cuenta son las
     -- temporadas, que tienen fechas y por eso se pueden reconstruir.
-    status         text NOT NULL DEFAULT 'postulacion'
-                   CHECK (status IN ('postulacion', 'curado', 'votacion', 'consolidado', 'archivado')),
+    status         text NOT NULL DEFAULT 'nomination'
+                   CHECK (status IN ('nomination', 'curation', 'voting', 'consolidated', 'archived')),
     -- Reglas propias del ranking; si van vacías se usan las generales.
     move_cooldown_seconds integer CHECK (move_cooldown_seconds >= 0),
     cost_unit             numeric(78, 0) CHECK (cost_unit >= 0),
     created_at     timestamptz NOT NULL DEFAULT now(),
-    UNIQUE (community_id, slug)
+    UNIQUE (community_id, slug),
+    FOREIGN KEY (community_id, community_kind) REFERENCES nodes (id, kind),
+    FOREIGN KEY (dimension_id, dimension_kind) REFERENCES nodes (id, kind),
+    CHECK (general_ranking_id IS NULL OR dimension_id IS NOT NULL),
+    CHECK (general_ranking_id <> id)
 );
 
 CREATE INDEX rankings_anchor ON rankings (anchor_node_id);
+-- Un ranking general tiene, como mucho, un ranking por dimensión.
+CREATE UNIQUE INDEX rankings_one_per_dimension
+    ON rankings (general_ranking_id, dimension_id) WHERE general_ranking_id IS NOT NULL;
+
+CREATE FUNCTION rankings_slug_is_permanent() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF NEW.slug <> OLD.slug OR NEW.community_id <> OLD.community_id THEN
+        RAISE EXCEPTION 'El slug y la comunidad de un ranking no se cambian: ya pueden estar escritos en la cadena'
+            USING ERRCODE = 'restrict_violation';
+    END IF;
+    RETURN NEW;
+END $$;
+
+CREATE TRIGGER rankings_slug_is_permanent
+    BEFORE UPDATE ON rankings
+    FOR EACH ROW EXECUTE FUNCTION rankings_slug_is_permanent();
 
 -- Rondas de postulación. La ronda 1 arma la lista fundadora; las siguientes
 -- son las rondas periódicas de miembros nuevos. La huella de la lista final
@@ -191,3 +224,31 @@ CREATE TABLE seasons (
     -- Dos temporadas del mismo ranking no se pueden encimar.
     EXCLUDE USING gist (ranking_id WITH =, tstzrange(starts_at, ends_at) WITH &&)
 );
+
+CREATE INDEX seasons_ranking ON seasons (ranking_id, starts_at);
+
+-- Toda la red en una sola vista de aristas, para graficarla: las relaciones
+-- libres, quién compite en qué ranking, dónde se ancla cada ranking y qué
+-- dimensión mide. Los rankings aparecen como "ranking:<id>".
+CREATE VIEW network_edges AS
+SELECT e.type::text AS type,
+       'node:' || e.from_node AS source,
+       'node:' || e.to_node   AS target,
+       e.valid_from AS since
+FROM edges e
+WHERE e.valid_to IS NULL
+UNION ALL
+SELECT 'compite-en', 'node:' || rc.node_id, 'ranking:' || rc.ranking_id, rc.joined_at
+FROM ranking_candidates rc
+WHERE rc.retired_at IS NULL
+UNION ALL
+SELECT 'se-ancla-en', 'ranking:' || r.id, 'node:' || r.anchor_node_id, r.created_at
+FROM rankings r
+UNION ALL
+SELECT 'mide', 'ranking:' || r.id, 'node:' || r.dimension_id, r.created_at
+FROM rankings r
+WHERE r.dimension_id IS NOT NULL
+UNION ALL
+SELECT 'dimension-de', 'ranking:' || r.id, 'ranking:' || r.general_ranking_id, r.created_at
+FROM rankings r
+WHERE r.general_ranking_id IS NOT NULL;
