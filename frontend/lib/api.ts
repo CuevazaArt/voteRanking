@@ -11,6 +11,7 @@ export type RankingRow = {
 };
 export type TimelineVote = {
   close_time: number;
+  chain?: string;
   community: string;
   ranking: string;
   candidate: string;
@@ -89,7 +90,11 @@ export const fetchTimeline = () => get("/timeline", demoTimeline());
 export const fetchRanking = (community: string, ranking: string) =>
   get(`/rankings/${community}/${ranking}`, demoRanking(community, ranking));
 export const fetchConfig = () =>
-  get("/config", { project_account: "", cost_unit_drops: 1000 });
+  get("/config", {
+    project_account: "",
+    cost_unit_drops: 1000,
+    chains: ["xrpl-testnet"] as string[],
+  });
 
 // Costo provisional: el primer voto es gratis y desde el segundo crece
 // de forma cuadrática (ver docs/DISENO.md). Debe coincidir con indexer/cost.py.
@@ -100,8 +105,13 @@ export function voteCostDrops(voteNumber: number, unitDrops: number): number {
 export const pretty = (slug: string) =>
   slug.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 
-export const fetchWalletVotes = (community: string, ranking: string, wallet: string) =>
-  get(`/rankings/${community}/${ranking}/wallet/${wallet}`, {
+export const fetchWalletVotes = (
+  community: string,
+  ranking: string,
+  wallet: string,
+  chain = "xrpl-testnet",
+) =>
+  get(`/rankings/${community}/${ranking}/wallet/${encodeURIComponent(wallet)}?chain=${encodeURIComponent(chain)}`, {
     votes: 0,
     next_cost_drops: 0,
   });

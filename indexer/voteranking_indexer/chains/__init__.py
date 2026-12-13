@@ -1,0 +1,51 @@
+"""Adaptadores de cadena.
+
+El núcleo de voteRanking no depende de una blockchain concreta. Cada cadena
+tiene un adaptador que lee sus transacciones y las convierte en `ChainVote`,
+un formato común que el resto del lector entiende. Para sumar una cadena basta
+con escribir un adaptador nuevo y registrarlo en `REGISTRY`.
+
+Por ahora solo existe XRPL (Testnet y Devnet). Ver docs/MULTICADENA.md.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable, Iterable, Protocol
+
+from ..memo import VoteMemo
+
+
+@dataclass(frozen=True)
+class ChainVote:
+    """Un pago de voto ya leído de la cadena, en formato común."""
+
+    chain: str          # id de la cadena, por ejemplo "xrpl-testnet"
+    tx_hash: str
+    block: int          # ledger, bloque o slot, según la cadena
+    close_time: int     # segundos Unix
+    wallet: str
+    memo: VoteMemo
+    amount: int         # en la unidad mínima de la cadena (drops en XRPL)
+
+
+class ChainAdapter(Protocol):
+    chain_id: str
+    unit: str           # nombre de la unidad mínima, por ejemplo "drops"
+
+    def fetch_since(self, cursor: int | None) -> tuple[Iterable[ChainVote], int | None]:
+        """Devuelve los votos nuevos y el cursor hasta donde se leyó."""
+        ...
+
+
+def _xrpl(chain_id: str, url: str, account: str) -> ChainAdapter:
+    from .xrpl import XrplAdapter
+
+    return XrplAdapter(chain_id, url, account)
+
+
+# Cadenas que el prototipo sabe leer. Solo redes de prueba.
+REGISTRY: dict[str, Callable[[str, str, str], ChainAdapter]] = {
+    "xrpl-testnet": _xrpl,
+    "xrpl-devnet": _xrpl,
+}

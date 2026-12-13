@@ -1,6 +1,6 @@
 # voteRanking: documento de diseño
 
-> Versión 0.3, diciembre 2026. Nombre provisional del proyecto.
+> Versión 0.4, diciembre 2026. Nombre provisional del proyecto.
 >
 > Convención: **[Decidido]** lo acordó el fundador; **[Propuesta]** está sugerido y falta confirmarlo; **[Abierto]** está por decidir.
 
@@ -22,7 +22,9 @@ El éxito del proyecto depende, en este orden: [Decidido]
 
 ## 2. Por qué XRPL
 
-Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Decidido para el prototipo; la elección de cadena sigue en discusión, ver puntos abiertos]
+Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Decidido]
+
+**Varias cadenas:** el núcleo queda listo para sumar otras cadenas después, pero se lanza solo en XRPL. [Decidido el 13 de diciembre de 2026; detalle y riesgos en `MULTICADENA.md`]
 
 - Se participa con **wallets** de XRPL. No ponemos barreras de entrada: queremos **fomentar la creación de wallets**.
 - Los votos se pagan en **drops** de XRP (1 XRP = 1 000 000 drops).
@@ -151,10 +153,10 @@ Debe ser **autoprotector pero a la vez permisivo**. [Decidido] Los textos en `do
 [Navegador: Next.js + React + ECharts]
         |  conecta wallet (Xaman) y firma el pago
         v
-[XRP Ledger (Testnet al inicio)]
+[XRP Ledger (Testnet al inicio); otras cadenas después]
         |  pagos con memo a la cuenta del proyecto
         v
-[Lector en Python: xrpl-py]  -->  [SQLite]
+[Lector en Python: un adaptador por cadena]  -->  [SQLite, cada voto con su cadena]
         |  API HTTP (FastAPI)
         v
 [Navegador: rankings, línea de tiempo, celebración]
@@ -163,7 +165,8 @@ Debe ser **autoprotector pero a la vez permisivo**. [Decidido] Los textos en `do
 | Pieza | Tecnología | Carpeta |
 |---|---|---|
 | Interfaz | Next.js, React, TypeScript, ECharts | `frontend/` |
-| Wallet | Xaman (después otras) | `frontend/` |
+| Wallet | Un conector por familia de cadenas; hoy Xaman | `frontend/lib/wallets/` |
+| Adaptadores de cadena | Python; hoy XRPL | `indexer/voteranking_indexer/chains/` |
 | Lector y ranking | Python, xrpl-py, FastAPI, SQLite | `indexer/` |
 | Diseño y legal | Markdown | `docs/` |
 
@@ -180,4 +183,5 @@ Las dimensiones, temporadas, el ranking de fans y el foro **todavía no están e
 - Revisión legal de la licencia AGPL-3.0 y de si el contenido lleva otra licencia (por ejemplo Creative Commons).
 - Jurisdicción y forma legal del proyecto.
 - Cuándo entran los contratos inteligentes.
-- **Qué blockchain conviene más:** seguir en XRPL o considerar Ethereum u otra. Comparación en `COMPARACION-CADENAS.md`; falta la decisión del fundador.
+- **Antispam entre cadenas** antes de sumar otra cadena: cómo evitar que una persona vote gratis con wallets de varias cadenas. Ver `MULTICADENA.md` §4.
+- Qué cadena se suma primero después de XRPL, si se suma alguna (comparación en `COMPARACION-CADENAS.md`).
