@@ -23,6 +23,7 @@
 | [docs/LICENCIA-CODIGO.md](docs/LICENCIA-CODIGO.md) | Por qué AGPL-3.0 y qué falta revisar. |
 | [docs/COMPARACION-CADENAS.md](docs/COMPARACION-CADENAS.md) | XRPL frente a Ethereum, Base y XRPL EVM. |
 | [docs/MULTICADENA.md](docs/MULTICADENA.md) | Núcleo listo para varias cadenas, lanzando solo en XRPL. |
+| [docs/RECURSOS_Y_STACK.md](docs/RECURSOS_Y_STACK.md) | Propuesta de recursos, tecnologías y costos por etapa para crecer. |
 | [frontend/](frontend/) | Interfaz: Next.js, ECharts, wallet Xaman y celebración del voto. |
 | [indexer/](indexer/) | Lector en Python con un adaptador por cadena (hoy XRPL con xrpl-py), FastAPI y SQLite. |
 

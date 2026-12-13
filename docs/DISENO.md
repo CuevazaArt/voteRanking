@@ -1,6 +1,6 @@
 # voteRanking: documento de diseño
 
-> Versión 0.4, diciembre 2026. Nombre provisional del proyecto.
+> Versión 0.5, 13 de diciembre de 2026. Nombre provisional del proyecto.
 >
 > Convención: **[Decidido]** lo acordó el fundador; **[Propuesta]** está sugerido y falta confirmarlo; **[Abierto]** está por decidir.
 
@@ -9,7 +9,7 @@
 voteRanking quiere ser **"el Polymarket del rankeo"**: una plataforma de **clasificación y ordenación colectiva**. [Decidido]
 
 - Las **comunidades de fans** crean rankings sobre lo que les importa. El tema puede ser trivial ("¿qué mago de la memorabilia es más poderoso?"): la relevancia la pone el fan.
-- Cualquiera puede **postular** candidatos y los fans **votan**.
+- Los fans **postulan** candidatos en el foro de la web durante un periodo, se **curan y discuten**, y después se **votan** en la cadena (sección 3 bis). [Decidido el 13 de diciembre de 2026; reemplaza la regla anterior de "cualquiera postula en cualquier momento"]
 - A diferencia de un mercado de predicción, **no se paga dinero a nadie por acertar**. El único premio es **posicionar tu elemento por encima de otro** y, para el fan, **ganar su propia posición en otro ranking** (sección 6).
 
 ## 1 bis. Prioridades
@@ -30,6 +30,8 @@ Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Dec
 - Los votos se pagan en **drops** de XRP (1 XRP = 1 000 000 drops).
 - Arrancamos en la **Testnet** para que nadie gaste XRP real mientras se construye. El código **solo acepta Testnet o Devnet**; no hay camino a la red principal habilitado. [Decidido]
 - Los contratos inteligentes pueden llegar más adelante; la primera versión no los necesita.
+
+**Sin token propio.** [Decidido el 13 de diciembre de 2026] En palabras del fundador: *"no token propio, usamos el de xrp, incluso el de su sidechain en vez de crear uno"*. Los votos se pagan en XRP; si algún día se usa la XRPL EVM Sidechain, también con su XRP. Las recompensas al fan siguen siendo cosas no negociables (posición en el ranking de fans, insignias), no un token.
 
 ## 3. Cómo funciona un voto
 
@@ -56,6 +58,23 @@ Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Dec
   - Nota técnica: el voto cuadrático por sí solo premia repartir votos entre varias wallets; el contrapeso real es la reserva de cada cuenta. Conviene medirlo cuando haya datos.
 - Quién paga la comisión de red del voto gratis: [Abierto].
 - Duración de una temporada: [Abierto].
+
+## 3 bis. Ciclo de vida de un ranking
+
+[Decidido el 13 de diciembre de 2026] La discusión fluye gratis en la web y en la cadena queda solo lo que vale la pena pagar.
+
+1. **Postulación:** en el foro de la web convencional (fuera de la cadena), abierta por un periodo de tiempo.
+2. **Curado y discusión:** también en el foro; se juntan duplicados, se filtra el spam y se discute cada propuesta.
+3. **Votación de apertura:** en su momento, ya en la cadena, con las wallets.
+4. **Ranking consolidado:** en palabras del fundador, *"el ranking ya consolidado se podrá votar eternamente según las reglas (los miembros del ranking pueden subir o bajar de posiciones a lo largo de la historia y quedaría su historia también registrada)"*.
+
+Propuestas de Claude, sin decidir todavía: [Propuesta]
+- **Huella de la lista final:** guardar en XRPL un hash de la lista final de postulados antes de votar, para que nadie pueda decir que se cambió.
+- **Fotos por temporada:** cada voto ya queda en la cadena; además, guardar una foto del ranking al cierre de cada temporada, que se lee y se grafica más fácil.
+
+Abierto: [Abierto]
+- ¿Un ranking consolidado puede recibir miembros nuevos después, con nuevas rondas de postulación?
+- Quién cura al inicio (se asume el equipo del proyecto, ver sección 10 bis) y duración de cada fase.
 
 ## 4. Retroalimentación del voto: se celebra votar
 
@@ -106,6 +125,11 @@ Lo que gana el fan es **su propia posición en un ranking de fans**. [Decidido]
 
 ## 7. Interfaz
 
+**La web es la página insignia y el explorador de voteRanking.** [Decidido el 13 de diciembre de 2026] En palabras del fundador: *"la web misma sería un explorador del voteranking de forma más accesible, ahí se podría interactuar principalmente, y hacer comunidad y sería la página insignia del proyecto con una especie de buscador y tendencias de lo más popular"*.
+
+- **Se navega sin wallet:** buscar, leer y discutir no pide conectar nada; la wallet aparece solo al momento de votar. Cuida la prioridad de accesibilidad (sección 1 bis). [Decidido]
+- **Buscador y tendencias** de lo más popular. [Decidido]
+- **Índice fuera de la cadena:** el buscador y las tendencias necesitan una base de datos rápida, alimentada por el lector en Python leyendo XRPL; cualquiera podría comprobar los datos contra la cadena. [Propuesta; detalle en `RECURSOS_Y_STACK.md`]
 - Interactiva, **colorida y llena de gráficas**.
 - Pantalla principal: **línea de tiempo** con todos los participantes votados y su ranking mundial.
 - Por ranking: barras con el orden actual, evolución de votos y radar por candidato.
@@ -113,7 +137,7 @@ Lo que gana el fan es **su propia posición en un ranking de fans**. [Decidido]
 
 ## 8. Comunidad y difusión
 
-- **Foro de discusión general**, financiado con los mismos recursos del proyecto. [Decidido]
+- **Foro de discusión general**, financiado con los mismos recursos del proyecto. [Decidido] Vive en la web convencional, fuera de la cadena, y ahí ocurren las postulaciones, el curado y la discusión (sección 3 bis). [Decidido el 13 de diciembre de 2026]
 - **Redes sociales de difusión sin fines de lucro**, creadas y mantenidas con los recursos que se consigan. [Decidido]
 - **Publicidad en dos etapas** [Decidido]:
   1. Al principio, redes sociales con enfoque gratuito.
@@ -147,6 +171,15 @@ Debe ser **autoprotector pero a la vez permisivo**. [Decidido] Los textos en `do
 
 **Licencia del código:** GNU AGPL-3.0, de forma **provisional y pendiente de revisión con un abogado**; ver `docs/LICENCIA-CODIGO.md`. [Decidido, provisional]
 
+## 10 bis. Gobernanza: descentralización progresiva (idea anotada)
+
+[Idea anotada el 13 de diciembre de 2026, sin implementar] En palabras del fundador: *"registra esta iniciativa para que emerja en su momento, por ahora solo anota la idea"*.
+
+- **Al inicio todo es centralizado**, *"hasta entender los efectos de segundo y tercer orden del proyecto y el comportamiento común de la comunidad"*. Los votos son públicos y verificables en la cadena desde el primer día.
+- **Eventualmente**, *"dejar en manos del fandom la moderación y vigilancia de la discusión civilizada de los tópicos y propuestas"*.
+- **El modelo de recompensas para esos moderadores queda pendiente.** [Abierto]
+- Ideas de la conversación, para cuando se retome: el primer poder de la comunidad podría ser proponer y aprobar rankings nuevos; la tesorería y las decisiones del proyecto siguen con el fundador hasta madurar. Riesgos a revisar entonces: forma legal en México, que un token de gobernanza cuente como valor, captura por grandes tenedores, lentitud, accesibilidad, y que XRPL no tiene contratos inteligentes como Ethereum.
+
 ## 11. Arquitectura
 
 ```
@@ -170,6 +203,8 @@ Debe ser **autoprotector pero a la vez permisivo**. [Decidido] Los textos en `do
 | Lector y ranking | Python, xrpl-py, FastAPI, SQLite | `indexer/` |
 | Diseño y legal | Markdown | `docs/` |
 
+Propuesta de recursos y tecnologías para crecer (web insignia, foro, buscador, tendencias, hosting y costos por etapa): `RECURSOS_Y_STACK.md`. [Propuesta; la elección final del stack la toma el fundador]
+
 Las dimensiones, temporadas, el ranking de fans y el foro **todavía no están en el código**; son el siguiente paso y cambian el modelo de datos, así que se decidirán antes de construirlos.
 
 ## 12. Puntos abiertos
@@ -179,7 +214,10 @@ Las dimensiones, temporadas, el ranking de fans y el foro **todavía no están e
 - Cómo se agregan las dimensiones en el ranking general.
 - Si las dimensiones se crean y dividen por votación.
 - Cómo se calcula el ranking de fans.
-- Moderación de postulaciones y del foro.
+- Moderación de postulaciones y del foro: centralizada al inicio; cuándo y cómo pasa al fandom, y cómo se recompensa a sus moderadores (sección 10 bis).
+- Si un ranking consolidado recibe miembros nuevos con nuevas rondas de postulación (sección 3 bis).
+- Si se adoptan la huella en XRPL de la lista final de postulados y las fotos por temporada (sección 3 bis).
+- Elección final del stack para la web, el foro y el índice (`RECURSOS_Y_STACK.md`).
 - Revisión legal de la licencia AGPL-3.0 y de si el contenido lleva otra licencia (por ejemplo Creative Commons).
 - Jurisdicción y forma legal del proyecto.
 - Cuándo entran los contratos inteligentes.
