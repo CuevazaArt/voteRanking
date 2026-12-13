@@ -24,6 +24,8 @@
 | [docs/COMPARACION-CADENAS.md](docs/COMPARACION-CADENAS.md) | XRPL frente a Ethereum, Base y XRPL EVM. |
 | [docs/MULTICADENA.md](docs/MULTICADENA.md) | Núcleo listo para varias cadenas, lanzando solo en XRPL. |
 | [docs/RECURSOS_Y_STACK.md](docs/RECURSOS_Y_STACK.md) | Propuesta de recursos, tecnologías y costos por etapa para crecer. |
+| [docs/PLAN_ALPHA.md](docs/PLAN_ALPHA.md) | Plan de la versión alpha: stack, hitos y costos. |
+| [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md) | Paso a paso para abrir Vercel, Render y Neon y publicar. |
 | [frontend/](frontend/) | Interfaz: Next.js, ECharts, wallet Xaman y celebración del voto. |
 | [indexer/](indexer/) | Lector en Python con un adaptador por cadena (hoy XRPL con xrpl-py), FastAPI y SQLite. |
 
@@ -34,8 +36,7 @@
 cd indexer && python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
 cp .env.example .env && set -a && . ./.env && set +a
-python -m voteranking_indexer sync &   # lee los votos de la Testnet
-python -m voteranking_indexer api
+python -m voteranking_indexer serve   # lee la Testnet y sirve la API en un solo proceso
 
 # 2. Interfaz (puerto 3000)
 cd frontend && npm install
@@ -44,6 +45,11 @@ npm run dev
 ```
 
 Sin el lector corriendo, la interfaz muestra datos de ejemplo.
+
+## Pruebas y publicación
+
+- **Pruebas automáticas:** GitHub Actions revisa tipos y compila la web, y corre `pytest` del lector en cada push y PR ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
+- **Publicación:** la web va en Vercel (carpeta `frontend/`) y el lector en Render con [render.yaml](render.yaml). La base PostgreSQL en Neon queda conectada por `DATABASE_URL`; el lector la usará desde el hito 1. Guía: [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md).
 
 ## Estado
 

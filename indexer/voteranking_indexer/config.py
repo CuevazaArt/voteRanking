@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
 # Prototipo experimental: solo se permiten nodos de la Testnet o Devnet de XRPL.
@@ -33,6 +33,9 @@ class Settings:
     cost_unit_drops: int
     poll_seconds: float
     chains: tuple[str, ...] = ("xrpl-testnet",)
+    # Conexión a PostgreSQL (Neon). Se lee desde ya para dejar lista la
+    # configuración, pero el almacén pasa a Postgres en el hito 1.
+    database_url: str = field(default="", repr=False)  # lleva contraseña: no se imprime
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -45,6 +48,7 @@ class Settings:
             cost_unit_drops=int(os.environ.get("VR_COST_UNIT_DROPS", "1000")),
             poll_seconds=float(os.environ.get("VR_POLL_SECONDS", "5")),
             chains=parse_chains(os.environ.get("VR_CHAINS", "xrpl-testnet")),
+            database_url=os.environ.get("DATABASE_URL", ""),
         )
 
     def adapters(self) -> list:

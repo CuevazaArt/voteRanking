@@ -9,8 +9,8 @@ pip install -r requirements-dev.txt
 cp .env.example .env   # pon la dirección de tu cuenta de Testnet
 set -a && . ./.env && set +a
 
-python -m voteranking_indexer sync   # lee la cadena
-python -m voteranking_indexer api    # API en http://localhost:8000
+python -m voteranking_indexer serve  # lee la cadena y sirve la API en http://localhost:8000
+# o por separado: "sync" (solo lee) y "api" (solo responde)
 pytest
 ```
 
