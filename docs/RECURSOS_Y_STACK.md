@@ -87,7 +87,7 @@ Notas:
 
 Recomendación: **Next.js en Vercel + lector Python en un servidor pequeño siempre encendido + PostgreSQL administrado + R2 para imágenes**, con foro propio sobre la misma base. Son cuatro piezas, todas con plan gratis o muy barato para empezar, y cada una crece cambiando de plan.
 
-Actualización del 13 de diciembre de 2026: el fundador decidió foro propio, lector en Render, escribir en el foro solo con wallet hasta alcanzar madurez y PostgreSQL desde el inicio. Queda pendiente Neon o Supabase, ligada a si se ofrecen cuentas con correo. Detalle en `PLAN_ALPHA.md` §3.
+Actualización del 13 de diciembre de 2026: el fundador decidió foro propio, lector en Render, escribir en el foro solo con wallet hasta alcanzar madurez y PostgreSQL desde el inicio. También eligió Neon: en la alpha los datos voluntarios se ligan a la wallet con consentimiento y las cuentas con correo llegan después. Detalle en `PLAN_ALPHA.md` §3.
 
 Decisiones que se le presentaron:
 - Neon o Supabase (Supabase trae cuentas y almacenamiento; Neon es solo base de datos y no se pausa por inactividad).

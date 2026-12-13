@@ -208,7 +208,7 @@ Debe ser **autoprotector pero a la vez permisivo**. [Decidido] Los textos en `do
 | Lector y ranking | Python, xrpl-py, FastAPI, SQLite | `indexer/` |
 | Diseño y legal | Markdown | `docs/` |
 
-Recursos y tecnologías para crecer: `RECURSOS_Y_STACK.md`. Stack de la alpha y decisiones del 13 de diciembre de 2026 (foro propio, lector en Render, PostgreSQL desde el inicio, foro solo con wallet hasta madurar): `PLAN_ALPHA.md`. [Decidido, salvo la base de datos]
+Recursos y tecnologías para crecer: `RECURSOS_Y_STACK.md`. Stack de la alpha y decisiones del 13 de diciembre de 2026 (foro propio, lector en Render, PostgreSQL desde el inicio, foro solo con wallet hasta madurar): `PLAN_ALPHA.md`. Base de datos: Neon; datos voluntarios ligados a la wallet con consentimiento, correo después. [Decidido]
 
 Las dimensiones, temporadas, el ranking de fans y el foro **todavía no están en el código**; son el siguiente paso y cambian el modelo de datos, así que se decidirán antes de construirlos.
 
@@ -222,7 +222,6 @@ Las dimensiones, temporadas, el ranking de fans y el foro **todavía no están e
 - Moderación de postulaciones y del foro: centralizada al inicio; cuándo y cómo pasa al fandom, y cómo se recompensa a sus moderadores (sección 10 bis).
 - Cada cuánto hay rondas de miembros nuevos y cuánto dura el tiempo de espera para mover el voto gratis (secciones 3 y 3 bis).
 - Si se adoptan la huella en XRPL de la lista final de postulados y las fotos por temporada (sección 3 bis).
-- Base de datos: Neon, o Supabase si se quieren cuentas con correo desde el inicio; ligada a la pregunta de cuentas clásicas con correo (`PLAN_ALPHA.md` §3).
 - Revisión legal de la licencia AGPL-3.0 y de si el contenido lleva otra licencia (por ejemplo Creative Commons).
 - Jurisdicción y forma legal del proyecto.
 - Cuándo entran los contratos inteligentes.
