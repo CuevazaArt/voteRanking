@@ -25,3 +25,4 @@ button {
 }
 table { width: 100%; border-collapse: collapse; }
 td { padding: 8px 6px; border-bottom: 1px solid #ffffff1a; }
+.footer { max-width: 1100px; margin: 40px auto 24px; padding: 0 24px; font-size: 0.8rem; color: #aaa; }

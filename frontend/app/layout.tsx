@@ -9,7 +9,14 @@ export const metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es">
-      <body>{children}</body>
+      <body>
+        {children}
+        <footer className="footer">
+          voteRanking no tiene relación con los dueños de los personajes, obras o marcas que
+          aparecen en los rankings. Los nombres se usan solo como opinión de los fans; las
+          imágenes oficiales solo con licencia y el fan art siempre como fan art.
+        </footer>
+      </body>
     </html>
   );
 }

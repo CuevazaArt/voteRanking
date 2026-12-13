@@ -43,3 +43,7 @@ Sin el lector corriendo, la interfaz muestra datos de ejemplo.
 ## Estado
 
 Primera versión de prueba. Todavía no están en el código: dimensiones, temporadas, ranking de fans y foro. La economía y la licencia se deciden más adelante.
+
+## Aviso
+
+voteRanking no tiene relación con los dueños de los personajes, obras o marcas que aparecen en los rankings. Los candidatos se nombran solo en texto; las imágenes oficiales se usan únicamente con licencia y el fan art se muestra siempre como fan art.

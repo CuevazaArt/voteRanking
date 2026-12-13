@@ -6,6 +6,17 @@
 
 voteRanking es permisivo con los temas: cualquier comunidad puede rankear cualquier cosa, por trivial que sea. Se espera debate apasionado entre fans.
 
+## 1 bis. Nombres, imágenes y aviso de no afiliación
+
+voteRanking no tiene relación con los dueños de los personajes, obras o marcas nombrados en los rankings.
+
+- **Nombres en texto:** se permiten para opinar y comparar ("¿Goku es más fuerte que Luffy?").
+- **Imágenes oficiales y logos:** solo con licencia del titular.
+- **Arte donado:** solo bajo la [licencia de donaciones](licencia-donaciones.md).
+- **Fan art:** se marca como fan art, con crédito al autor, y nunca se presenta como oficial.
+
+Un candidato sin imagen con licencia se muestra con su nombre y un diseño genérico de voteRanking.
+
 ## 2. Qué no se permite
 
 - Contenido ilegal, o que promueva violencia, odio o acoso contra personas o grupos.

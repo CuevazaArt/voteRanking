@@ -32,6 +32,14 @@ voteRanking es una plataforma de clasificación y ordenación colectiva. Las com
 - Conservas tus derechos sobre tu contenido y concedes a voteRanking una licencia no exclusiva y gratuita para mostrarlo dentro de la plataforma y su difusión sin fines de lucro.
 - Los nombres y marcas de los candidatos pertenecen a sus titulares. Mencionarlos en un ranking no implica afiliación ni respaldo.
 
+## 5 bis. Sin afiliación con los titulares
+
+- voteRanking **no tiene relación, patrocinio ni aval** de los dueños de los personajes, obras, marcas o personas que aparecen en los rankings.
+- Los rankings nombran a los candidatos **solo en texto**, como expresión de opinión de los fans.
+- Las **imágenes oficiales y los logos** se muestran únicamente con licencia del titular.
+- El **arte donado** se muestra solo bajo la [licencia de donaciones](licencia-donaciones.md).
+- El **fan art** se muestra siempre como fan art, con crédito al autor, y **nunca como oficial**.
+
 ## 6. Sin garantías
 
 voteRanking se ofrece "tal cual", en desarrollo. No garantizamos disponibilidad continua, exactitud de los rankings ni ausencia de errores. En la medida que lo permita la ley, voteRanking no responde por pérdidas derivadas del uso de wallets, de la red XRPL o de terceros.
