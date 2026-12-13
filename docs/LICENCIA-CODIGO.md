@@ -1,8 +1,10 @@
-# Licencia del código: pendiente de decidir
+# Licencia del código: AGPL-3.0 (provisional)
 
-El repositorio es público pero **todavía no tiene licencia**. Sin licencia, por defecto nadie más puede reutilizar el código legalmente, aunque pueda verlo. Hay que elegir antes de aceptar contribuciones externas.
+**Decisión (diciembre 2026):** el código se publica bajo la **GNU AGPL-3.0** ([LICENSE](../LICENSE)), **en principio y pendiente de revisión con un abogado**.
 
-Las dos opciones más habituales para un proyecto así:
+Se eligió AGPL porque impide que alguien ofrezca un voteRanking modificado y cerrado: quien lo publique como servicio web debe compartir su código.
+
+Comparación que se usó para decidir:
 
 | | MIT | AGPL-3.0 |
 |---|---|---|
@@ -12,4 +14,4 @@ Las dos opciones más habituales para un proyecto así:
 
 También es posible combinar: el código bajo una licencia y el contenido (textos, arte donado) bajo otra, como Creative Commons.
 
-**Decisión pendiente del fundador.**
+Pendiente para la revisión legal: confirmar la AGPL-3.0 y decidir si el contenido (textos, arte donado) lleva una licencia aparte.

@@ -128,7 +128,7 @@ Debe ser **autoprotector pero a la vez permisivo**. [Decidido] Los textos en `do
 - `contenido-y-retiro.md`: qué contenido se permite y cómo pedir que se retire.
 - `privacidad.md`: qué datos se tratan (las wallets y los votos son públicos en XRPL).
 
-La **licencia del código** no está decidida; ver `docs/LICENCIA-CODIGO.md`. [Abierto]
+**Licencia del código:** GNU AGPL-3.0, de forma **provisional y pendiente de revisión con un abogado**; ver `docs/LICENCIA-CODIGO.md`. [Decidido, provisional]
 
 ## 11. Arquitectura
 
@@ -162,6 +162,6 @@ Las dimensiones, temporadas, el ranking de fans y el foro **todavía no están e
 - Si las dimensiones se crean y dividen por votación.
 - Cómo se calcula el ranking de fans.
 - Moderación de postulaciones y del foro.
-- Licencia del código (MIT o AGPL u otra).
+- Revisión legal de la licencia AGPL-3.0 y de si el contenido lleva otra licencia (por ejemplo Creative Commons).
 - Jurisdicción y forma legal del proyecto.
 - Cuándo entran los contratos inteligentes.

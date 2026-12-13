@@ -18,7 +18,7 @@
 |---|---|
 | [docs/DISENO.md](docs/DISENO.md) | Documento de diseño: decisiones, propuestas y puntos abiertos. |
 | [docs/legal/](docs/legal/) | Borradores legales (términos, donaciones, contenido, privacidad) para revisión de un abogado. |
-| [docs/LICENCIA-CODIGO.md](docs/LICENCIA-CODIGO.md) | Licencia del código: pendiente de decidir. |
+| [docs/LICENCIA-CODIGO.md](docs/LICENCIA-CODIGO.md) | Por qué AGPL-3.0 y qué falta revisar. |
 | [frontend/](frontend/) | Interfaz: Next.js, ECharts, wallet Xaman y celebración del voto. |
 | [indexer/](indexer/) | Lector de la cadena en Python (xrpl-py, FastAPI, SQLite). |
 
@@ -42,8 +42,12 @@ Sin el lector corriendo, la interfaz muestra datos de ejemplo.
 
 ## Estado
 
-Primera versión de prueba. Todavía no están en el código: dimensiones, temporadas, ranking de fans y foro. La economía y la licencia se deciden más adelante.
+Primera versión de prueba. Todavía no están en el código: dimensiones, temporadas, ranking de fans y foro. La economía se decide más adelante.
 
 ## Aviso
 
 voteRanking no tiene relación con los dueños de los personajes, obras o marcas que aparecen en los rankings. Los candidatos se nombran solo en texto; las imágenes oficiales se usan únicamente con licencia y el fan art se muestra siempre como fan art.
+
+## Licencia
+
+El código se publica bajo la [GNU AGPL-3.0](LICENSE). **Es una elección provisional, pendiente de revisión con un abogado.** Los textos legales de `docs/legal/` son borradores y no forman parte de esta licencia.
