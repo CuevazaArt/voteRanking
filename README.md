@@ -2,8 +2,57 @@
 
 > Nombre provisional.
 
-Una web para votar por el orden de las cosas en un ranking, pensada para los fans de esas cosas.
+> ⚠️ **Prototipo experimental, solo en la Testnet de XRPL.** No usa dinero real ni XRP con valor. Se ofrece **tal cual, sin garantías** de ningún tipo. No es una oferta, una apuesta ni una inversión. El código no tiene habilitada la red principal.
+
+**El Polymarket del rankeo:** una plataforma de clasificación y ordenación colectiva donde las comunidades de fans votan el orden de las cosas que les importan. Nadie gana dinero por acertar: el premio es posicionar tu elemento por encima de otro y ganar tu propia posición como fan.
+
+## Ideas clave
+
+- **Votos en XRPL:** cada voto es un pago con memo desde tu wallet. Un voto gratis por wallet, ranking y temporada; revotar cuesta drops de forma cuadrática.
+- **Se celebra votar:** fanfarria y papel picado volando por la pantalla.
+- **Clasificación multidimensional:** taxonomía (categoría, clase, tipo) y dimensiones que la comunidad hace evolucionar, con un ranking general.
+- **El fan también se rankea:** visionario, constante, influyente.
+- **Comunidad:** foro general, redes sin fines de lucro y donación voluntaria de arte oficial y fan art.
+
+## Contenido del repositorio
+
+| Carpeta | Qué hay |
+|---|---|
+| [docs/DISENO.md](docs/DISENO.md) | Documento de diseño: decisiones, propuestas y puntos abiertos. |
+| [docs/legal/](docs/legal/) | Borradores legales (términos, donaciones, contenido, privacidad) para revisión de un abogado. |
+| [docs/LICENCIA-CODIGO.md](docs/LICENCIA-CODIGO.md) | Por qué AGPL-3.0 y qué falta revisar. |
+| [docs/COMPARACION-CADENAS.md](docs/COMPARACION-CADENAS.md) | XRPL frente a Ethereum, Base y XRPL EVM. |
+| [docs/MULTICADENA.md](docs/MULTICADENA.md) | Núcleo listo para varias cadenas, lanzando solo en XRPL. |
+| [docs/RECURSOS_Y_STACK.md](docs/RECURSOS_Y_STACK.md) | Propuesta de recursos, tecnologías y costos por etapa para crecer. |
+| [frontend/](frontend/) | Interfaz: Next.js, ECharts, wallet Xaman y celebración del voto. |
+| [indexer/](indexer/) | Lector en Python con un adaptador por cadena (hoy XRPL con xrpl-py), FastAPI y SQLite. |
+
+## Arrancar en local
+
+```bash
+# 1. Lector y API (puerto 8000)
+cd indexer && python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env && set -a && . ./.env && set +a
+python -m voteranking_indexer sync &   # lee los votos de la Testnet
+python -m voteranking_indexer api
+
+# 2. Interfaz (puerto 3000)
+cd frontend && npm install
+cp .env.example .env.local   # pon tu clave de API de Xaman
+npm run dev
+```
+
+Sin el lector corriendo, la interfaz muestra datos de ejemplo.
 
 ## Estado
 
-Proyecto recién creado. La arquitectura todavía no está decidida.
+Primera versión de prueba. Todavía no están en el código: dimensiones, temporadas, ranking de fans y foro. La economía se decide más adelante.
+
+## Aviso
+
+voteRanking no tiene relación con los dueños de los personajes, obras o marcas que aparecen en los rankings. Los candidatos se nombran solo en texto; las imágenes oficiales se usan únicamente con licencia y el fan art se muestra siempre como fan art.
+
+## Licencia
+
+El código se publica bajo la [GNU AGPL-3.0](LICENSE). **Es una elección provisional, pendiente de revisión con un abogado.** Los textos legales de `docs/legal/` son borradores y no forman parte de esta licencia.

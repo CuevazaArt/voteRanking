@@ -1,0 +1,14 @@
+# Andamiaje legal (borradores)
+
+> **BORRADOR.** Este texto es un punto de partida preparado sin asesoría legal. No es un documento vigente ni constituye consejo legal. Debe revisarlo un abogado de la jurisdicción donde opere el proyecto antes de publicarse.
+
+Principio rector: **autoprotector pero a la vez permisivo**. Protege al proyecto y a sus participantes sin cerrar la puerta a la comunidad, a los fans ni a los creadores.
+
+| Documento | Para qué sirve |
+|---|---|
+| [terminos-de-uso.md](terminos-de-uso.md) | Reglas de uso; votar no es apostar; el premio es la posición. |
+| [licencia-donaciones.md](licencia-donaciones.md) | Cómo se dona material oficial y fan art al proyecto. |
+| [contenido-y-retiro.md](contenido-y-retiro.md) | Qué contenido se permite y cómo pedir que se retire. |
+| [privacidad.md](privacidad.md) | Qué datos se tratan y qué es público en XRPL. |
+
+Pendiente de definir antes de publicar: jurisdicción, entidad legal responsable, edad mínima, datos de contacto y ley aplicable.
