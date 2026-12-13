@@ -180,4 +180,4 @@ Las dimensiones, temporadas, el ranking de fans y el foro **todavía no están e
 - Revisión legal de la licencia AGPL-3.0 y de si el contenido lleva otra licencia (por ejemplo Creative Commons).
 - Jurisdicción y forma legal del proyecto.
 - Cuándo entran los contratos inteligentes.
-- **Qué blockchain conviene más:** seguir en XRPL o considerar Ethereum u otra. Se discutirá antes de seguir con el desarrollo.
+- **Qué blockchain conviene más:** seguir en XRPL o considerar Ethereum u otra. Comparación en `COMPARACION-CADENAS.md`; falta la decisión del fundador.
