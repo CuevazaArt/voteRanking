@@ -1,6 +1,8 @@
 # voteRanking
 
-> Nombre provisional. Proyecto en desarrollo sobre la **Testnet** de XRPL.
+> Nombre provisional.
+
+> ⚠️ **Prototipo experimental, solo en la Testnet de XRPL.** No usa dinero real ni XRP con valor. Se ofrece **tal cual, sin garantías** de ningún tipo. No es una oferta, una apuesta ni una inversión. El código no tiene habilitada la red principal.
 
 **El Polymarket del rankeo:** una plataforma de clasificación y ordenación colectiva donde las comunidades de fans votan el orden de las cosas que les importan. Nadie gana dinero por acertar: el premio es posicionar tu elemento por encima de otro y ganar tu propia posición como fan.
 

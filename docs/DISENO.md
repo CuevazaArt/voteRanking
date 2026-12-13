@@ -18,7 +18,7 @@ Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Dec
 
 - Se participa con **wallets** de XRPL. No ponemos barreras de entrada: queremos **fomentar la creación de wallets**.
 - Los votos se pagan en **drops** de XRP (1 XRP = 1 000 000 drops).
-- Arrancamos en la **Testnet** para que nadie gaste XRP real mientras se construye.
+- Arrancamos en la **Testnet** para que nadie gaste XRP real mientras se construye. El código **solo acepta Testnet o Devnet**; no hay camino a la red principal habilitado. [Decidido]
 - Los contratos inteligentes pueden llegar más adelante; la primera versión no los necesita.
 
 ## 3. Cómo funciona un voto

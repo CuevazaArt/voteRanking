@@ -6,6 +6,9 @@ import { fetchConfig, fetchWalletVotes, pretty } from "@/lib/api";
 import { celebrate, powerForDrops } from "@/lib/celebrate";
 
 const API_KEY = process.env.NEXT_PUBLIC_XAMAN_API_KEY ?? "";
+// Prototipo experimental: los pagos se fuerzan a la Testnet de XRPL.
+// No hay opción para la red principal.
+const NETWORK = "TESTNET" as const;
 let xumm: Xumm | null = null;
 const getXumm = () => (xumm ??= new Xumm(API_KEY));
 
@@ -38,7 +41,7 @@ export default function VoteButton({ community, ranking, candidate, projectAccou
             Amount: String(drops),
             Memos: [buildVoteMemo(community, ranking, candidate)],
           },
-          options: { force_network: "TESTNET" },
+          options: { force_network: NETWORK },
         } as never,
         (event) => ("signed" in event.data ? event.data : undefined),
       );

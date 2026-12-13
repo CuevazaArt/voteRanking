@@ -2,6 +2,10 @@
 
 > **BORRADOR.** Este texto es un punto de partida preparado sin asesoría legal. No es un documento vigente ni constituye consejo legal. Debe revisarlo un abogado de la jurisdicción donde opere el proyecto antes de publicarse.
 
+## 0. Prototipo experimental
+
+voteRanking es un **prototipo experimental** que funciona **solo en la Testnet de XRPL**, con XRP de prueba **sin valor económico**. No usa dinero real. Nada en la plataforma es una oferta, una apuesta, un juego de azar, una inversión ni una invitación a comprar activos.
+
 ## 1. Qué es voteRanking
 
 voteRanking es una plataforma de clasificación y ordenación colectiva. Las comunidades de fans crean rankings, postulan candidatos y votan su orden usando wallets del XRP Ledger ("XRPL").
@@ -40,14 +44,29 @@ voteRanking es una plataforma de clasificación y ordenación colectiva. Las com
 - El **arte donado** se muestra solo bajo la [licencia de donaciones](licencia-donaciones.md).
 - El **fan art** se muestra siempre como fan art, con crédito al autor, y **nunca como oficial**.
 
-## 6. Sin garantías
+## 6. Sin custodia de fondos
 
-voteRanking se ofrece "tal cual", en desarrollo. No garantizamos disponibilidad continua, exactitud de los rankings ni ausencia de errores. En la medida que lo permita la ley, voteRanking no responde por pérdidas derivadas del uso de wallets, de la red XRPL o de terceros.
+- voteRanking y sus operadores **no custodian, guardan, administran ni controlan** fondos, llaves privadas, frases de recuperación ni wallets de los usuarios.
+- Cada usuario firma sus transacciones con su propia wallet y es el único responsable de ella.
+- voteRanking no es un banco, exchange, casa de apuestas, plataforma de inversión ni proveedor de servicios de activos virtuales.
 
-## 7. Cambios
+## 7. Sin garantías
+
+voteRanking se ofrece **"tal cual" y "según disponibilidad"**, sin garantías de ningún tipo, expresas o implícitas, incluidas las de funcionamiento, comerciabilidad, idoneidad para un fin determinado, exactitud de los rankings, seguridad o ausencia de errores.
+
+## 8. Limitación de responsabilidad
+
+En la máxima medida que permita la ley aplicable:
+
+- voteRanking, sus operadores, colaboradores y contribuidores **no serán responsables** por daños directos, indirectos, incidentales, especiales, consecuentes o punitivos, ni por pérdida de fondos, datos, ganancias u oportunidades, derivados del uso o la imposibilidad de usar la plataforma.
+- Esto incluye pérdidas causadas por errores del usuario, fallos o cambios de la red XRPL, wallets o servicios de terceros, ataques informáticos o errores del software.
+- Si alguna responsabilidad no pudiera excluirse, quedará limitada al monto que el usuario haya aportado a voteRanking en los doce meses anteriores, o al mínimo que permita la ley.
+- El usuario usa la plataforma bajo su propio riesgo y acepta mantener indemne a voteRanking frente a reclamaciones derivadas de su uso indebido.
+
+## 9. Cambios
 
 Estos términos pueden actualizarse. La versión vigente y su fecha estarán siempre publicadas en la plataforma.
 
-## 8. Contacto y ley aplicable
+## 10. Contacto y ley aplicable
 
 [Pendiente: entidad responsable, correo de contacto, jurisdicción y ley aplicable.]
