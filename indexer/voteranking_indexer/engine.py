@@ -1,0 +1,292 @@
+"""Las reglas del voto.
+
+Este módulo decide, para cada pago de voto de la bitácora, si cuenta y
+cómo. Es determinista: con la misma bitácora y el mismo catálogo siempre da
+el mismo resultado, y por eso todo se puede reconstruir (`rebuild`).
+
+Reglas (docs/DATOS_EN_RED.md las explica con ejemplos):
+
+1. Un voto solo cuenta si su ranking existe, hay una temporada que cubre la
+   hora del voto en la cadena y el candidato ya es miembro del ranking.
+2. El primer voto de una wallet en la temporada es su voto gratis.
+3. Los siguientes son pagados: el voto número n cuesta unidad × (n-1)² y
+   queda fijo en su candidato toda la temporada.
+4. El voto gratis se puede mover a otro candidato con un memo que lo pide
+   de forma explícita, respetando un tiempo de espera entre cambios. El voto
+   anterior no se borra: deja de estar vigente y queda en la historia.
+"""
+
+from __future__ import annotations
+
+import hashlib
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from decimal import Decimal
+
+from psycopg import Connection
+
+from .cost import vote_cost_drops
+
+# Por qué un pago no contó como voto.
+UNKNOWN_RANKING = "unknown_ranking"        # el ranking no está en el catálogo
+NO_SEASON = "no_season"                    # no hay temporada abierta a esa hora
+UNKNOWN_CANDIDATE = "unknown_candidate"    # el candidato no es miembro del ranking
+NOT_YET_MEMBER = "not_yet_member"          # el candidato entró después de ese voto
+RETIRED_CANDIDATE = "retired_candidate"    # el candidato ya había sido retirado
+UNDERPAID = "underpaid"                    # lo pagado no cubre el costo del voto
+SAME_CANDIDATE = "same_candidate"          # pidió mover el voto a donde ya estaba
+COOLDOWN = "cooldown"                      # pidió moverlo antes del tiempo de espera
+
+_ENGINE_LOCK = 0x766F7466  # un solo proceso aplica votos a la vez
+
+
+@dataclass(frozen=True)
+class Rules:
+    """Reglas generales; un ranking puede traer las suyas."""
+
+    cost_unit: int               # unidad del costo cuadrático, en la unidad mínima de la cadena
+    move_cooldown_seconds: int   # espera entre un cambio del voto gratis y el siguiente
+
+
+def lock(conn: Connection) -> None:
+    """Toma el candado del motor hasta que termine la transacción."""
+    conn.execute("SELECT pg_advisory_xact_lock(%s)", (_ENGINE_LOCK,))
+
+
+def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
+    """Juzga un pago de la bitácora y guarda el veredicto. True si contó.
+
+    `v` es una fila de chain_votes. Los votos deben llegar en orden de cadena.
+    """
+    verdict: dict = {
+        "chain": v["chain"], "tx_hash": v["tx_hash"], "wallet_id": v["wallet_id"],
+        "cast_at": v["close_time"], "accepted": False, "reason": None,
+        "ranking_id": None, "season_id": None, "candidate_id": None, "kind": None,
+        "vote_number": None, "cost": None, "weight": Decimal(1), "moved_from_tx": None,
+    }
+    at: datetime = v["close_time"]
+
+    def reject(reason: str) -> bool:
+        verdict["reason"] = reason
+        _save(conn, verdict)
+        return False
+
+    ranking = conn.execute(
+        "SELECT r.id, r.move_cooldown_seconds, r.cost_unit FROM rankings r "
+        "JOIN nodes c ON c.id = r.community_id WHERE c.slug = %s AND r.slug = %s",
+        (v["community"], v["ranking"]),
+    ).fetchone()
+    if ranking is None:
+        return reject(UNKNOWN_RANKING)
+    verdict["ranking_id"] = ranking["id"]
+
+    season = conn.execute(
+        "SELECT id, ranking_id, starts_at, ends_at FROM seasons WHERE ranking_id = %s "
+        "AND starts_at <= %s AND (ends_at IS NULL OR ends_at > %s)",
+        (ranking["id"], at, at),
+    ).fetchone()
+    if season is None:
+        return reject(NO_SEASON)
+    verdict["season_id"] = season["id"]
+
+    candidate = conn.execute(
+        "SELECT rc.id, rc.joined_at, rc.retired_at FROM ranking_candidates rc "
+        "JOIN nodes n ON n.id = rc.node_id WHERE rc.ranking_id = %s AND n.slug = %s",
+        (ranking["id"], v["candidate"]),
+    ).fetchone()
+    if candidate is None:
+        return reject(UNKNOWN_CANDIDATE)
+    verdict["candidate_id"] = candidate["id"]
+    if candidate["joined_at"] > at:
+        return reject(NOT_YET_MEMBER)
+    if candidate["retired_at"] is not None and candidate["retired_at"] <= at:
+        return reject(RETIRED_CANDIDATE)
+
+    free = conn.execute(
+        "SELECT tx_hash, candidate_id, cast_at, weight FROM votes "
+        "WHERE wallet_id = %s AND season_id = %s AND accepted AND kind = 'free' "
+        "AND replaced_at IS NULL",
+        (v["wallet_id"], season["id"]),
+    ).fetchone()
+    wants_move = (v["memo"] or {}).get("a") == "m"
+    replaced_tx = None
+
+    if free is None:
+        # Primer voto de la wallet en la temporada: es el gratis, pida o no moverlo.
+        verdict.update(kind="free", vote_number=1, cost=0)
+    elif wants_move:
+        if free["candidate_id"] == candidate["id"]:
+            return reject(SAME_CANDIDATE)
+        cooldown = ranking["move_cooldown_seconds"]
+        if cooldown is None:
+            cooldown = rules.move_cooldown_seconds
+        if at - free["cast_at"] < timedelta(seconds=cooldown):
+            return reject(COOLDOWN)
+        # El voto movido vale exactamente lo que valía: uno baja lo que el otro sube.
+        verdict.update(kind="free", vote_number=1, cost=0,
+                       weight=free["weight"], moved_from_tx=free["tx_hash"])
+        replaced_tx = free["tx_hash"]
+    else:
+        paid = conn.execute(
+            "SELECT count(*) AS n FROM votes WHERE wallet_id = %s AND season_id = %s "
+            "AND accepted AND kind = 'paid'",
+            (v["wallet_id"], season["id"]),
+        ).fetchone()["n"]
+        number = paid + 2
+        unit = ranking["cost_unit"] if ranking["cost_unit"] is not None else rules.cost_unit
+        cost = vote_cost_drops(number, int(unit))
+        verdict.update(kind="paid", vote_number=number, cost=cost)
+        if v["amount"] < cost:
+            return reject(UNDERPAID)
+
+    _catch_up(conn, season, at)
+    if replaced_tx is not None:
+        conn.execute(
+            "UPDATE votes SET replaced_at = %s, replaced_by_tx = %s WHERE chain = %s AND tx_hash = %s",
+            (at, v["tx_hash"], v["chain"], replaced_tx),
+        )
+    verdict["accepted"] = True
+    _save(conn, verdict)
+    _refresh(conn, season["id"], at, v["chain"], v["tx_hash"])
+    if conn.execute("SELECT 1 FROM season_snapshots WHERE season_id = %s", (season["id"],)).fetchone():
+        snapshot_season(conn, season["id"])  # voto leído tarde: la foto se rehace
+    return True
+
+
+def _save(conn: Connection, verdict: dict) -> None:
+    conn.execute(
+        "INSERT INTO votes (chain, tx_hash, wallet_id, cast_at, accepted, reason, ranking_id, "
+        "season_id, candidate_id, kind, vote_number, cost, weight, moved_from_tx) "
+        "VALUES (%(chain)s, %(tx_hash)s, %(wallet_id)s, %(cast_at)s, %(accepted)s, %(reason)s, "
+        "%(ranking_id)s, %(season_id)s, %(candidate_id)s, %(kind)s, %(vote_number)s, %(cost)s, "
+        "%(weight)s, %(moved_from_tx)s)",
+        verdict,
+    )
+
+
+def _catch_up(conn: Connection, season: dict, at: datetime) -> None:
+    """Anota en la historia el inicio de la temporada y las entradas de
+    miembros que ocurrieron hasta `at` y todavía no estaban anotadas."""
+    times = {
+        r["t"] for r in conn.execute(
+            "SELECT DISTINCT GREATEST(rc.joined_at, %(start)s) AS t FROM ranking_candidates rc "
+            "WHERE rc.ranking_id = %(ranking)s AND rc.joined_at <= %(at)s "
+            "AND (rc.retired_at IS NULL OR rc.retired_at > %(start)s) "
+            "AND NOT EXISTS (SELECT 1 FROM standings st "
+            "                WHERE st.season_id = %(season)s AND st.candidate_id = rc.id)",
+            {"start": season["starts_at"], "ranking": season["ranking_id"],
+             "season": season["id"], "at": at},
+        )
+    }
+    for t in sorted(times):
+        _refresh(conn, season["id"], t, None, None)
+
+
+def _refresh(conn: Connection, season_id: int, at: datetime,
+             chain: str | None, tx_hash: str | None) -> None:
+    """Recalcula las posiciones de la temporada y anota en la historia a
+    cada miembro que cambió de posición o de votos."""
+    conn.execute(
+        "WITH changed AS ("
+        "  INSERT INTO standings (season_id, candidate_id, position, votes, updated_at) "
+        "  SELECT %(season)s, st.candidate_id, st.position, st.votes, %(at)s "
+        "  FROM season_standings_at(%(season)s, %(at)s) st "
+        "  ON CONFLICT (season_id, candidate_id) DO UPDATE "
+        "    SET position = EXCLUDED.position, votes = EXCLUDED.votes, updated_at = EXCLUDED.updated_at "
+        "    WHERE standings.position <> EXCLUDED.position OR standings.votes <> EXCLUDED.votes "
+        "  RETURNING candidate_id, position, votes"
+        ") "
+        "INSERT INTO position_history (season_id, candidate_id, at, position, votes, chain, tx_hash) "
+        "SELECT %(season)s, candidate_id, %(at)s, position, votes, %(chain)s, %(tx)s "
+        "FROM changed ORDER BY position",
+        {"season": season_id, "at": at, "chain": chain, "tx": tx_hash},
+    )
+
+
+def _plain(number: Decimal | int) -> str:
+    text = format(Decimal(number), "f")
+    return text.rstrip("0").rstrip(".") if "." in text else text
+
+
+def snapshot_season(conn: Connection, season_id: int) -> str:
+    """Toma (o rehace) la foto final de una temporada cerrada. Devuelve su huella.
+
+    La huella es el SHA-256 de un texto con una línea de encabezado y una
+    línea por miembro, en orden de posición:
+
+        voteRanking/foto/v1|comunidad|ranking|temporada|inicio|fin
+        posición|candidato|votos|gratis|pagados|fans
+    """
+    season = conn.execute(
+        "SELECT s.id, s.ranking_id, s.number, s.starts_at, s.ends_at, "
+        "       c.slug AS community, r.slug AS ranking "
+        "FROM seasons s JOIN rankings r ON r.id = s.ranking_id "
+        "JOIN nodes c ON c.id = r.community_id WHERE s.id = %s",
+        (season_id,),
+    ).fetchone()
+    if season is None or season["ends_at"] is None:
+        raise ValueError("Solo se toma la foto de una temporada con fecha de fin")
+    _catch_up(conn, season, season["ends_at"])
+    rows = conn.execute(
+        "SELECT st.candidate_id, n.slug, st.position, st.votes, st.free_votes, st.paid_votes, st.fans "
+        "FROM season_standings_at(%s, %s) st JOIN nodes n ON n.id = st.node_id ORDER BY st.position",
+        (season_id, season["ends_at"]),
+    ).fetchall()
+    lines = ["|".join([
+        "voteRanking/foto/v1", season["community"], season["ranking"], str(season["number"]),
+        season["starts_at"].isoformat(), season["ends_at"].isoformat(),
+    ])]
+    lines += [
+        "|".join([str(r["position"]), r["slug"], _plain(r["votes"]), _plain(r["free_votes"]),
+                  _plain(r["paid_votes"]), str(r["fans"])])
+        for r in rows
+    ]
+    digest = hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+    conn.execute("DELETE FROM season_snapshots WHERE season_id = %s", (season_id,))
+    conn.execute(
+        "INSERT INTO season_snapshots (season_id, taken_at, total_votes, hash) VALUES (%s, %s, %s, %s)",
+        (season_id, season["ends_at"], sum((r["votes"] for r in rows), Decimal(0)), digest),
+    )
+    for r in rows:
+        conn.execute(
+            "INSERT INTO season_snapshot_rows (season_id, candidate_id, position, votes, "
+            "free_votes, paid_votes, fans) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+            (season_id, r["candidate_id"], r["position"], r["votes"], r["free_votes"],
+             r["paid_votes"], r["fans"]),
+        )
+    return digest
+
+
+def close_due_seasons(conn: Connection, as_of: datetime | None) -> int:
+    """Toma la foto de las temporadas que terminaron antes de `as_of` y aún
+    no la tienen. `as_of` es hasta dónde se sabe que la cadena ya se leyó."""
+    if as_of is None:
+        return 0
+    due = conn.execute(
+        "SELECT s.id FROM seasons s WHERE s.ends_at <= %s "
+        "AND NOT EXISTS (SELECT 1 FROM season_snapshots p WHERE p.season_id = s.id) ORDER BY s.ends_at, s.id",
+        (as_of,),
+    ).fetchall()
+    for row in due:
+        snapshot_season(conn, row["id"])
+    return len(due)
+
+
+def rebuild(conn: Connection, rules: Rules, as_of: datetime | None) -> dict:
+    """Borra todo lo calculado y lo vuelve a calcular repasando la bitácora."""
+    lock(conn)
+    conn.execute(
+        "TRUNCATE votes, standings, position_history, season_snapshot_rows, season_snapshots "
+        "RESTART IDENTITY"
+    )
+    total = accepted = 0
+    with conn.cursor(name="replay") as cur:
+        cur.execute(
+            "SELECT chain, tx_hash, close_time, wallet_id, amount, community, ranking, candidate, memo "
+            "FROM chain_votes ORDER BY close_time, chain, block, tx_index, tx_hash"
+        )
+        for row in cur:
+            total += 1
+            accepted += apply_vote(conn, rules, row)
+    closed = close_due_seasons(conn, as_of)
+    return {"votes": total, "accepted": accepted, "seasons_closed": closed}

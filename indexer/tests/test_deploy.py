@@ -1,5 +1,8 @@
-"""Configuración para publicar (Render): puerto y conexión a la base."""
+"""Configuración para publicar (Render): puerto, conexión a la base y reglas."""
 
+import pytest
+
+from voteranking_indexer import db
 from voteranking_indexer.__main__ import port
 from voteranking_indexer.config import Settings
 
@@ -16,3 +19,22 @@ def test_database_url_is_read_but_never_printed(monkeypatch):
     settings = Settings.from_env()
     assert settings.database_url == "postgresql://u:secreta@host/db"
     assert "secreta" not in repr(settings)
+
+
+def test_database_is_required():
+    with pytest.raises(SystemExit):
+        db.open_pool("")
+
+
+def test_rules_from_env(monkeypatch):
+    for name in ("VR_MOVE_COOLDOWN_SECONDS", "VR_COST_UNIT_DROPS", "VR_SEED_EXAMPLE"):
+        monkeypatch.delenv(name, raising=False)
+    defaults = Settings.from_env()
+    assert (defaults.rules().cost_unit, defaults.rules().move_cooldown_seconds) == (1000, 86400)
+    assert defaults.seed_example is False
+    monkeypatch.setenv("VR_MOVE_COOLDOWN_SECONDS", "600")
+    monkeypatch.setenv("VR_COST_UNIT_DROPS", "250")
+    monkeypatch.setenv("VR_SEED_EXAMPLE", "1")
+    custom = Settings.from_env()
+    assert (custom.rules().cost_unit, custom.rules().move_cooldown_seconds) == (250, 600)
+    assert custom.seed_example is True

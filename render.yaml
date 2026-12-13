@@ -21,8 +21,8 @@ services:
       # Dirección de la cuenta de Testnet que recibe los votos. Se pide al crear.
       - key: VR_PROJECT_ACCOUNT
         sync: false
-      # Conexión a PostgreSQL en Neon. Se pide al crear. El lector la usará a
-      # partir del hito 1; mientras tanto sigue con SQLite.
+      # Conexión a PostgreSQL en Neon. Se pide al crear. Ahí vive todo lo que
+      # el lector guarda; las tablas se crean solas al arrancar.
       - key: DATABASE_URL
         sync: false
       - key: VR_XRPL_URL
@@ -33,7 +33,11 @@ services:
         value: "1000"
       - key: VR_POLL_SECONDS
         value: "5"
-      # Hasta el hito 1, SQLite vive en disco temporal: en cada publicación se
-      # borra y el lector reconstruye todo leyendo la Testnet desde el inicio.
-      - key: VR_DB_PATH
-        value: /tmp/voteranking.db
+      # Espera, en segundos, entre un cambio del voto gratis y el siguiente.
+      # Provisional (un día): la duración definitiva está por decidir.
+      - key: VR_MOVE_COOLDOWN_SECONDS
+        value: "86400"
+      # Carga el catálogo de ejemplo (magos, kaiju, pilotos) al arrancar.
+      # Mientras no exista el foro, es lo que se puede votar en la Testnet.
+      - key: VR_SEED_EXAMPLE
+        value: "1"

@@ -2,24 +2,35 @@
 
 from __future__ import annotations
 
-from fastapi import FastAPI
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import Settings
-from .cost import vote_cost_drops
 from .store import Store
 
 
-def create_app(store: Store | None = None) -> FastAPI:
-    settings = Settings.from_env()
-    store = store or Store(settings.db_path, settings.cost_unit_drops)
+def create_app(store: Store | None = None, settings: Settings | None = None) -> FastAPI:
+    settings = settings or Settings.from_env()
+    if store is None:
+        from .db import open_pool
+
+        store = Store(open_pool(settings.database_url), settings.rules(), settings.cursor_save_seconds)
     app = FastAPI(title="voteRanking indexer")
     app.add_middleware(
         CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"]
     )
 
+    def found(value):
+        if value is None:
+            raise HTTPException(404, "Ese ranking no existe")
+        return value
+
     @app.get("/health")
     def health() -> dict:
+        # Sale de memoria a propósito: Render pregunta cada pocos segundos y
+        # no debe despertar la base de datos.
         return {"ok": True, "cursors": store.cursors()}
 
     @app.get("/config")
@@ -27,6 +38,7 @@ def create_app(store: Store | None = None) -> FastAPI:
         return {
             "project_account": settings.project_account,
             "cost_unit_drops": settings.cost_unit_drops,
+            "move_cooldown_seconds": settings.move_cooldown_seconds,
             "chains": list(settings.chains),
         }
 
@@ -35,21 +47,31 @@ def create_app(store: Store | None = None) -> FastAPI:
         return store.rankings()
 
     @app.get("/rankings/{community}/{ranking}")
-    def ranking(community: str, ranking: str) -> list[dict]:
-        return store.ranking(community, ranking)
+    def ranking(community: str, ranking: str, view: Literal["today", "alltime"] = "today",
+                season: int | None = None) -> list[dict]:
+        """`view=today`: la temporada que corre. `view=alltime`: el histórico."""
+        return found(store.ranking(community, ranking, view, season))
+
+    @app.get("/rankings/{community}/{ranking}/info")
+    def info(community: str, ranking: str) -> dict:
+        return found(store.ranking_info(community, ranking))
+
+    @app.get("/rankings/{community}/{ranking}/history")
+    def history(community: str, ranking: str, season: int | None = None) -> dict:
+        return found(store.history(community, ranking, season))
 
     @app.get("/rankings/{community}/{ranking}/wallet/{wallet}")
     def wallet(
         community: str, ranking: str, wallet: str, chain: str = "xrpl-testnet"
     ) -> dict:
-        done = store.wallet_votes(wallet, community, ranking, chain)
-        return {
-            "votes": done,
-            "next_cost_drops": vote_cost_drops(done + 1, settings.cost_unit_drops),
-        }
+        return store.wallet_status(wallet, community, ranking, chain)
 
     @app.get("/timeline")
     def timeline(limit: int = 200) -> list[dict]:
-        return store.timeline(min(limit, 1000))
+        return store.timeline(max(1, min(limit, 1000)))
+
+    @app.get("/network")
+    def network() -> dict:
+        return store.network()
 
     return app
