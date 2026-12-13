@@ -1,0 +1,89 @@
+"""Adaptador de XRPL: lee los pagos de voto que llegan a la cuenta del proyecto."""
+
+from __future__ import annotations
+
+from datetime import datetime
+
+from ..memo import parse_memos
+from . import ChainVote
+
+RIPPLE_EPOCH = 946684800  # 2000-01-01 en segundos Unix
+
+
+def _close_time(entry: dict, tx: dict) -> int:
+    iso = entry.get("close_time_iso")
+    if iso:
+        return int(datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp())
+    return int(tx.get("date", 0)) + RIPPLE_EPOCH
+
+
+def parse_entry(entry: dict, project_account: str, chain_id: str) -> ChainVote | None:
+    """Convierte una transacción de account_tx en voto, o None si no lo es."""
+    # La API v2 usa "tx_json"; la v1, "tx".
+    tx = entry.get("tx_json") or entry.get("tx") or {}
+    meta = entry.get("meta") or {}
+    if not entry.get("validated", True):
+        return None
+    if tx.get("TransactionType") != "Payment":
+        return None
+    if tx.get("Destination") != project_account:
+        return None
+    if meta.get("TransactionResult") != "tesSUCCESS":
+        return None
+    delivered = meta.get("delivered_amount", tx.get("Amount"))
+    if not isinstance(delivered, str):  # solo XRP (drops); se ignoran tokens
+        return None
+    memo = parse_memos(tx.get("Memos"))
+    if memo is None:
+        return None
+    return ChainVote(
+        chain=chain_id,
+        tx_hash=entry.get("hash") or tx.get("hash", ""),
+        block=int(entry.get("ledger_index") or tx.get("ledger_index", 0)),
+        close_time=_close_time(entry, tx),
+        wallet=tx["Account"],
+        memo=memo,
+        amount=int(delivered),
+    )
+
+
+class XrplAdapter:
+    unit = "drops"
+
+    def __init__(self, chain_id: str, url: str, project_account: str) -> None:
+        from xrpl.clients import JsonRpcClient
+
+        self.chain_id = chain_id
+        self.project_account = project_account
+        self.client = JsonRpcClient(url)
+
+    def fetch_since(self, cursor: int | None) -> tuple[list[ChainVote], int | None]:
+        from xrpl.models.requests import AccountTx
+
+        start = (cursor or 0) + 1
+        marker = None
+        newest = cursor
+        votes: list[ChainVote] = []
+        while True:
+            response = self.client.request(
+                AccountTx(
+                    account=self.project_account,
+                    ledger_index_min=start if start > 1 else -1,
+                    ledger_index_max=-1,
+                    forward=True,
+                    limit=200,
+                    marker=marker,
+                )
+            )
+            if not response.is_successful():
+                raise RuntimeError(f"account_tx falló: {response.result}")
+            result = response.result
+            for entry in result.get("transactions", []):
+                vote = parse_entry(entry, self.project_account, self.chain_id)
+                if vote is not None:
+                    votes.append(vote)
+            newest = result.get("ledger_index_max", newest)
+            marker = result.get("marker")
+            if not marker:
+                break
+        return votes, int(newest) if newest else None

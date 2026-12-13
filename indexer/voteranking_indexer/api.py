@@ -20,13 +20,14 @@ def create_app(store: Store | None = None) -> FastAPI:
 
     @app.get("/health")
     def health() -> dict:
-        return {"ok": True, "last_ledger": store.last_ledger()}
+        return {"ok": True, "cursors": store.cursors()}
 
     @app.get("/config")
     def config() -> dict:
         return {
             "project_account": settings.project_account,
             "cost_unit_drops": settings.cost_unit_drops,
+            "chains": list(settings.chains),
         }
 
     @app.get("/rankings")
@@ -38,8 +39,10 @@ def create_app(store: Store | None = None) -> FastAPI:
         return store.ranking(community, ranking)
 
     @app.get("/rankings/{community}/{ranking}/wallet/{wallet}")
-    def wallet(community: str, ranking: str, wallet: str) -> dict:
-        done = store.wallet_votes(wallet, community, ranking)
+    def wallet(
+        community: str, ranking: str, wallet: str, chain: str = "xrpl-testnet"
+    ) -> dict:
+        done = store.wallet_votes(wallet, community, ranking, chain)
         return {
             "votes": done,
             "next_cost_drops": vote_cost_drops(done + 1, settings.cost_unit_drops),
