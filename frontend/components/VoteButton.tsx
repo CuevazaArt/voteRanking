@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { Xumm } from "xumm";
 import { buildVoteMemo } from "@/lib/memo";
-import { fetchWalletVotes, pretty } from "@/lib/api";
+import { fetchConfig, fetchWalletVotes, pretty } from "@/lib/api";
+import { celebrate, powerForDrops } from "@/lib/celebrate";
 
 const API_KEY = process.env.NEXT_PUBLIC_XAMAN_API_KEY ?? "";
 let xumm: Xumm | null = null;
@@ -44,7 +45,24 @@ export default function VoteButton({ community, ranking, candidate, projectAccou
       if (!result) return setStatus("Xaman no creó la solicitud");
       window.open(result.created.next.always, "_blank");
       const outcome = (await result.resolved) as { signed?: boolean } | undefined;
-      setStatus(outcome?.signed ? "¡Voto enviado! Aparecerá cuando el lector lo lea." : "Firma cancelada");
+      if (!outcome?.signed) return setStatus("Firma cancelada");
+
+      // Primer tiempo: celebramos la firma.
+      const { data: cfg } = await fetchConfig();
+      const power = powerForDrops(drops, cfg.cost_unit_drops);
+      celebrate(power);
+      setStatus("¡Voto firmado! Esperando confirmación en el ledger…");
+
+      // Segundo tiempo: celebración mayor cuando el lector ve el voto confirmado.
+      for (let i = 0; i < 30; i++) {
+        await new Promise((r) => setTimeout(r, 2000));
+        const { data: now } = await fetchWalletVotes(community, ranking, account);
+        if (now.votes > data.votes) {
+          celebrate(power + 2);
+          return setStatus(`¡Voto confirmado! Llevas ${now.votes} en este ranking.`);
+        }
+      }
+      setStatus("Voto firmado. El lector aún no lo ve; aparecerá en unos momentos.");
     } catch (err) {
       setStatus(`Error: ${(err as Error).message}`);
     }

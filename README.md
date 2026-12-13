@@ -1,12 +1,26 @@
 # voteRanking
 
-> Nombre provisional.
+> Nombre provisional. Proyecto en desarrollo sobre la **Testnet** de XRPL.
 
-Una web para votar por el orden de las cosas en un ranking, pensada para los fans de esas cosas. Las comunidades postulan candidatos y los fans votan con wallets de **XRPL**; el primer voto es gratis y revotar cuesta drops de forma cuadrática.
+**El Polymarket del rankeo:** una plataforma de clasificación y ordenación colectiva donde las comunidades de fans votan el orden de las cosas que les importan. Nadie gana dinero por acertar: el premio es posicionar tu elemento por encima de otro y ganar tu propia posición como fan.
 
-- Diseño: [docs/DISENO.md](docs/DISENO.md)
-- Interfaz (Next.js + ECharts + Xaman): [frontend/](frontend/)
-- Lector de la cadena en Python (xrpl-py + FastAPI): [indexer/](indexer/)
+## Ideas clave
+
+- **Votos en XRPL:** cada voto es un pago con memo desde tu wallet. Un voto gratis por wallet, ranking y temporada; revotar cuesta drops de forma cuadrática.
+- **Se celebra votar:** fanfarria y papel picado volando por la pantalla.
+- **Clasificación multidimensional:** taxonomía (categoría, clase, tipo) y dimensiones que la comunidad hace evolucionar, con un ranking general.
+- **El fan también se rankea:** visionario, constante, influyente.
+- **Comunidad:** foro general, redes sin fines de lucro y donación voluntaria de arte oficial y fan art.
+
+## Contenido del repositorio
+
+| Carpeta | Qué hay |
+|---|---|
+| [docs/DISENO.md](docs/DISENO.md) | Documento de diseño: decisiones, propuestas y puntos abiertos. |
+| [docs/legal/](docs/legal/) | Borradores legales (términos, donaciones, contenido, privacidad) para revisión de un abogado. |
+| [docs/LICENCIA-CODIGO.md](docs/LICENCIA-CODIGO.md) | Licencia del código: pendiente de decidir. |
+| [frontend/](frontend/) | Interfaz: Next.js, ECharts, wallet Xaman y celebración del voto. |
+| [indexer/](indexer/) | Lector de la cadena en Python (xrpl-py, FastAPI, SQLite). |
 
 ## Arrancar en local
 
@@ -20,7 +34,7 @@ python -m voteranking_indexer api
 
 # 2. Interfaz (puerto 3000)
 cd frontend && npm install
-cp .env.example .env.local
+cp .env.example .env.local   # pon tu clave de API de Xaman
 npm run dev
 ```
 
@@ -28,4 +42,4 @@ Sin el lector corriendo, la interfaz muestra datos de ejemplo.
 
 ## Estado
 
-Primera versión de prueba sobre la **Testnet** de XRPL. La economía se diseña poco a poco.
+Primera versión de prueba. Todavía no están en el código: dimensiones, temporadas, ranking de fans y foro. La economía y la licencia se deciden más adelante.

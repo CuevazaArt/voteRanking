@@ -1,5 +1,6 @@
 import Link from "next/link";
 import TimelineChart from "@/components/TimelineChart";
+import CelebrationDemo from "@/components/CelebrationDemo";
 import { fetchRankings, fetchTimeline, pretty } from "@/lib/api";
 import { colorFor } from "@/lib/palette";
 
@@ -11,7 +12,8 @@ export default async function Home() {
   return (
     <main>
       <h1>voteRanking</h1>
-      <p>Las comunidades de fans votan el orden de las cosas. Votos en XRPL Testnet.</p>
+      <p>El Polymarket del rankeo: las comunidades de fans votan el orden de las cosas. Votos en XRPL Testnet.</p>
+      <p><CelebrationDemo /></p>
       {demo && <p className="demo">Datos de ejemplo: el lector en Python no está corriendo.</p>}
 
       <section className="card">
