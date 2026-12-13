@@ -1,6 +1,6 @@
 # voteRanking: documento de diseño
 
-> Versión 0.5, 13 de diciembre de 2026. Nombre provisional del proyecto.
+> Versión 0.6, 13 de diciembre de 2026. Nombre provisional del proyecto.
 >
 > Convención: **[Decidido]** lo acordó el fundador; **[Propuesta]** está sugerido y falta confirmarlo; **[Abierto]** está por decidir.
 
@@ -56,6 +56,9 @@ Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Dec
 - **Revotar cuesta de forma cuadrática** en drops, lo que frena el spam. [Decidido] En el código de prueba el voto *n* cuesta `UNIDAD × (n-1)²` drops; la fórmula real está [Abierto].
 - **Contra las multicarteras** no ponemos barreras propias. Las desincentivan tres cosas que ya existen: la **reserva de XRP** que XRPL bloquea al activar cada cuenta, el **costo cuadrático** y el **peso ganado** del fan (sección 6). [Decidido]
   - Nota técnica: el voto cuadrático por sí solo premia repartir votos entre varias wallets; el contrapeso real es la reserva de cada cuenta. Conviene medirlo cuando haya datos.
+- **El voto gratis es movible.** [Decidido el 13 de diciembre de 2026] Es como una ficha que el fan puede cambiar de candidato. Al moverlo, el candidato anterior baja exactamente lo que valía ese voto y el nuevo sube lo mismo. En XRPL un voto nunca se borra: moverlo es un voto nuevo que el conteo toma como el vigente, y el anterior queda en la historia. Entre un cambio y otro hay un **tiempo de espera** para evitar abusos (duración [Abierto]).
+- **Los votos pagados (revotos) son fijos por temporada.** [Decidido el 13 de diciembre de 2026]
+- **Dos vistas de cada ranking:** el **de hoy** (votos vigentes) y el **histórico de todos los tiempos**. [Decidido el 13 de diciembre de 2026]
 - Quién paga la comisión de red del voto gratis: [Abierto].
 - Duración de una temporada: [Abierto].
 
@@ -72,8 +75,10 @@ Propuestas de Claude, sin decidir todavía: [Propuesta]
 - **Huella de la lista final:** guardar en XRPL un hash de la lista final de postulados antes de votar, para que nadie pueda decir que se cambió.
 - **Fotos por temporada:** cada voto ya queda en la cadena; además, guardar una foto del ranking al cierre de cada temporada, que se lee y se grafica más fácil.
 
+**Miembros nuevos en rankings consolidados:** [Decidido el 13 de diciembre de 2026] sí, por **rondas periódicas de postulación**. El nuevo miembro **entra desde abajo** del ranking, sin votos heredados; su historia empieza ese día y la de los demás no se toca. Puede subir con votos nuevos o con votos gratis que los fans muevan hacia él (sección 3).
+
 Abierto: [Abierto]
-- ¿Un ranking consolidado puede recibir miembros nuevos después, con nuevas rondas de postulación?
+- Cada cuánto hay rondas de miembros nuevos.
 - Quién cura al inicio (se asume el equipo del proyecto, ver sección 10 bis) y duración de cada fase.
 
 ## 4. Retroalimentación del voto: se celebra votar
@@ -203,7 +208,7 @@ Debe ser **autoprotector pero a la vez permisivo**. [Decidido] Los textos en `do
 | Lector y ranking | Python, xrpl-py, FastAPI, SQLite | `indexer/` |
 | Diseño y legal | Markdown | `docs/` |
 
-Propuesta de recursos y tecnologías para crecer (web insignia, foro, buscador, tendencias, hosting y costos por etapa): `RECURSOS_Y_STACK.md`. [Propuesta; la elección final del stack la toma el fundador]
+Recursos y tecnologías para crecer: `RECURSOS_Y_STACK.md`. Stack de la alpha y decisiones del 13 de diciembre de 2026 (foro propio, lector en Render, PostgreSQL desde el inicio, foro solo con wallet hasta madurar): `PLAN_ALPHA.md`. [Decidido, salvo la base de datos]
 
 Las dimensiones, temporadas, el ranking de fans y el foro **todavía no están en el código**; son el siguiente paso y cambian el modelo de datos, así que se decidirán antes de construirlos.
 
@@ -215,9 +220,9 @@ Las dimensiones, temporadas, el ranking de fans y el foro **todavía no están e
 - Si las dimensiones se crean y dividen por votación.
 - Cómo se calcula el ranking de fans.
 - Moderación de postulaciones y del foro: centralizada al inicio; cuándo y cómo pasa al fandom, y cómo se recompensa a sus moderadores (sección 10 bis).
-- Si un ranking consolidado recibe miembros nuevos con nuevas rondas de postulación (sección 3 bis).
+- Cada cuánto hay rondas de miembros nuevos y cuánto dura el tiempo de espera para mover el voto gratis (secciones 3 y 3 bis).
 - Si se adoptan la huella en XRPL de la lista final de postulados y las fotos por temporada (sección 3 bis).
-- Elección final del stack para la web, el foro y el índice (`RECURSOS_Y_STACK.md`).
+- Base de datos: Neon, o Supabase si se quieren cuentas con correo desde el inicio; ligada a la pregunta de cuentas clásicas con correo (`PLAN_ALPHA.md` §3).
 - Revisión legal de la licencia AGPL-3.0 y de si el contenido lleva otra licencia (por ejemplo Creative Commons).
 - Jurisdicción y forma legal del proyecto.
 - Cuándo entran los contratos inteligentes.
