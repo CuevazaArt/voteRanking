@@ -1,6 +1,6 @@
 # voteRanking: documento de diseño
 
-> Versión 0.2, diciembre 2026. Nombre provisional del proyecto.
+> Versión 0.3, diciembre 2026. Nombre provisional del proyecto.
 >
 > Convención: **[Decidido]** lo acordó el fundador; **[Propuesta]** está sugerido y falta confirmarlo; **[Abierto]** está por decidir.
 
@@ -12,9 +12,17 @@ voteRanking quiere ser **"el Polymarket del rankeo"**: una plataforma de **clasi
 - Cualquiera puede **postular** candidatos y los fans **votan**.
 - A diferencia de un mercado de predicción, **no se paga dinero a nadie por acertar**. El único premio es **posicionar tu elemento por encima de otro** y, para el fan, **ganar su propia posición en otro ranking** (sección 6).
 
+## 1 bis. Prioridades
+
+El éxito del proyecto depende, en este orden: [Decidido]
+
+1. **La accesibilidad y la experiencia de votar.** Es lo primero. Ideas para lograrlo [Propuesta]: votar en pocos toques, diseño pensado primero para celular, guía para crear una wallet, el primer voto gratis bien visible y accesibilidad según las pautas WCAG (contraste, teclado, lectores de pantalla).
+2. **Adornos y recompensas** (celebración, papel picado, respuesta háptica): secundarios, pero también importantes.
+3. **La integración de cada ranking al ecosistema** y la **publicidad** alrededor del proyecto (sección 8).
+
 ## 2. Por qué XRPL
 
-Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Decidido]
+Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Decidido para el prototipo; la elección de cadena sigue en discusión, ver puntos abiertos]
 
 - Se participa con **wallets** de XRPL. No ponemos barreras de entrada: queremos **fomentar la creación de wallets**.
 - Los votos se pagan en **drops** de XRP (1 XRP = 1 000 000 drops).
@@ -105,6 +113,13 @@ Lo que gana el fan es **su propia posición en un ranking de fans**. [Decidido]
 
 - **Foro de discusión general**, financiado con los mismos recursos del proyecto. [Decidido]
 - **Redes sociales de difusión sin fines de lucro**, creadas y mantenidas con los recursos que se consigan. [Decidido]
+- **Publicidad en dos etapas** [Decidido]:
+  1. Al principio, redes sociales con enfoque gratuito.
+  2. Después, si es viable, campañas más sofisticadas y dirigidas a la comunidad de cada ranking.
+- **Cada ranking se comparte solo** [Propuesta]:
+  - Enlace propio por ranking, con imagen para redes sociales que muestre el orden actual.
+  - Después de votar, una imagen lista para publicar con la posición y un "voté por X".
+  - Rankings que se puedan insertar en otros sitios del ecosistema XRPL.
 - **Iniciativa de donación voluntaria y gratuita de material** [Decidido]:
   - **Material oficial donado:** por ejemplo, una imagen que el titular de los derechos dona al proyecto con fines de desarrollo o beneficencia, con permiso por escrito.
   - **Fan art donado:** siempre con crédito al autor y **nunca presentado como oficial**.
@@ -165,3 +180,4 @@ Las dimensiones, temporadas, el ranking de fans y el foro **todavía no están e
 - Revisión legal de la licencia AGPL-3.0 y de si el contenido lleva otra licencia (por ejemplo Creative Commons).
 - Jurisdicción y forma legal del proyecto.
 - Cuándo entran los contratos inteligentes.
+- **Qué blockchain conviene más:** seguir en XRPL o considerar Ethereum u otra. Se discutirá antes de seguir con el desarrollo.
