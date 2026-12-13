@@ -39,6 +39,23 @@ jobs:
     defaults:
       run:
         working-directory: indexer
+    # Las pruebas del lector usan un PostgreSQL de verdad, desechable: nace
+    # con cada corrida y se borra al terminar. No es la base de Neon.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: pruebas
+          POSTGRES_DB: voteranking_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:pruebas@localhost:5432/voteranking_test
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
