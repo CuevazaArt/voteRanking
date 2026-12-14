@@ -26,6 +26,7 @@ import type {
   Trends,
   View,
 } from "./types";
+import { emptyStatus, type VoteVerdict, type WalletStatus } from "./vote";
 
 export type * from "./types";
 export { pretty } from "./explorer";
@@ -109,28 +110,39 @@ export const fetchConfig = () =>
     paradigm: {
       provisional: true, season_months: 3, first_season_starts_at: "2026-12-01T00:00:00Z",
       move_cooldown_seconds: 7 * 86400,
-      new_member_round: { when: "season_start", nomination_days: 14 }, cost_formula: "open",
+      new_member_round: { when: "season_start", nomination_days: 14 }, cost_formula: "quadratic",
+      max_paid_votes: 10,
     },
   }));
 
-// Costo provisional: el primer voto es gratis y desde el segundo crece
-// de forma cuadrática (ver docs/DISENO.md). Debe coincidir con indexer/cost.py.
-export function voteCostDrops(voteNumber: number, unitDrops: number): number {
-  return unitDrops * Math.max(0, voteNumber - 1) ** 2;
+export { voteCostDrops } from "./vote";
+
+// El estado de una wallet cambia con cada voto: nunca se guarda en caché.
+// `null` si el lector no responde (la web lo dice en vez de inventar un estado).
+export async function fetchWalletStatus(
+  community: string, ranking: string, wallet: string, chain = "xrpl-testnet",
+): Promise<WalletStatus | null> {
+  if (!BASE) return null;
+  const path = `${rankingPath(community, ranking)}/wallet/${part(wallet)}?chain=${part(chain)}`;
+  try {
+    const res = await fetch(`${BASE}${path}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const data = (await res.json()) as Partial<WalletStatus>;
+    return { ...emptyStatus(), ...data };
+  } catch {
+    return null;
+  }
 }
 
-export const fetchWalletVotes = (
-  community: string,
-  ranking: string,
-  wallet: string,
-  chain = "xrpl-testnet",
-) => {
-  // El estado de una wallet cambia con cada voto: nunca se guarda en caché.
-  const path = `${rankingPath(community, ranking)}/wallet/${part(wallet)}?chain=${part(chain)}`;
-  return fetch(`${BASE}${path}`, { cache: "no-store" })
-    .then(async (res) => {
-      if (!res.ok) throw new Error(String(res.status));
-      return { data: (await res.json()) as { votes: number; next_cost_drops: number }, demo: false };
-    })
-    .catch(() => ({ data: { votes: 0, next_cost_drops: 0 }, demo: true }));
-};
+// El veredicto de un pago de voto. `null` mientras el lector no lo ha leído.
+export async function fetchVoteVerdict(chain: string, txHash: string): Promise<VoteVerdict | null> {
+  if (!BASE) return null;
+  try {
+    const res = await fetch(`${BASE}/votes/${part(chain)}/${part(txHash)}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { found: boolean } & Partial<VoteVerdict>;
+    return data.found ? (data as VoteVerdict) : null;
+  } catch {
+    return null;
+  }
+}

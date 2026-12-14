@@ -9,7 +9,8 @@ export default function ParadigmNote({ paradigm }: { paradigm?: Paradigm }) {
       <strong>Valores provisionales:</strong> temporadas de {paradigm.season_months} meses,{" "}
       {duration(paradigm.move_cooldown_seconds)} de espera para mover tu voto gratis y una ronda de
       miembros nuevos al inicio de cada temporada, con {paradigm.new_member_round.nomination_days} días
-      para postular. Se ajustarán con la experiencia.
+      para postular.{paradigm.max_paid_votes ? ` Hasta ${paradigm.max_paid_votes} votos pagados por wallet en cada temporada.` : ""}{" "}
+      Se ajustarán con la experiencia.
     </p>
   );
 }

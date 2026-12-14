@@ -155,7 +155,7 @@ export function demoInfo(community: string, ranking: string): RankingInfo | null
     dimensions: family.filter((x) => x.dimension).map((x) => ({
       ranking: x.ranking, title: x.title, dimension: x.dimension!, dimension_name: nameOf(x.dimension!),
     })).sort((a, b) => a.ranking.localeCompare(b.ranking)),
-    move_cooldown_seconds: COOLDOWN, cost_unit: 1000,
+    move_cooldown_seconds: COOLDOWN, cost_unit: 1000, max_paid_votes: 10,
     seasons: SEASONS.map(([starts_at, ends_at], i) => ({
       number: i + 1, starts_at, ends_at, snapshot_hash: null, total_votes: null,
     })),

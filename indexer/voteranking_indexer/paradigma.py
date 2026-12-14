@@ -12,7 +12,10 @@ del voto (engine.py). Ver docs/DATOS_EN_RED.md, sección 4.8.
 - Una **ronda de miembros nuevos** al inicio de cada temporada, con
   **2 semanas** para postular. Las rondas se construyen con el foro (hito
   "foro y ciclo"); aquí solo queda el valor.
-- La fórmula de costo sigue abierta: no se define aquí (ver cost.py).
+- Votos pagados: el fundador eligió (13 de diciembre de 2026) la propuesta
+  "media": el precio sube con cada voto (cost.py) y hay un **tope de 10**
+  votos pagados por wallet, ranking y temporada. La unidad del precio sigue
+  siendo provisional.
 """
 
 from __future__ import annotations
@@ -23,6 +26,8 @@ SEASON_MONTHS = 3
 FIRST_SEASON_STARTS_AT = "2026-12-01T00:00:00Z"
 MOVE_COOLDOWN_SECONDS = 7 * 24 * 3600
 NEW_MEMBER_ROUND_DAYS = 14
+# Tope de votos pagados por wallet, ranking y temporada (el gratis va aparte).
+MAX_PAID_VOTES = 10
 # Cuántas temporadas se dejan escritas por adelantado en el catálogo de
 # ejemplo: un año. Si se acaban sin renovar, no se puede votar ("sin temporada").
 SEASONS_AHEAD = 4
@@ -63,7 +68,7 @@ def season_plan(first_starts_at: str | datetime = FIRST_SEASON_STARTS_AT,
     return seasons
 
 
-def describe(move_cooldown_seconds: int) -> dict:
+def describe(move_cooldown_seconds: int, max_paid_votes: int = MAX_PAID_VOTES) -> dict:
     """Lo que la web muestra como "valores provisionales"."""
     return {
         "provisional": True,
@@ -71,5 +76,6 @@ def describe(move_cooldown_seconds: int) -> dict:
         "first_season_starts_at": FIRST_SEASON_STARTS_AT,
         "move_cooldown_seconds": move_cooldown_seconds,
         "new_member_round": {"when": "season_start", "nomination_days": NEW_MEMBER_ROUND_DAYS},
-        "cost_formula": "open",
+        "cost_formula": "quadratic",
+        "max_paid_votes": max_paid_votes,
     }

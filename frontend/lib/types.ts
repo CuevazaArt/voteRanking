@@ -57,6 +57,7 @@ export type RankingInfo = {
   dimensions: Sibling[];
   move_cooldown_seconds: number;
   cost_unit: number;
+  max_paid_votes?: number; // tope de votos pagados por wallet y temporada
   seasons: SeasonInfo[];
 };
 
@@ -146,6 +147,7 @@ export type Paradigm = {
   move_cooldown_seconds: number;
   new_member_round: { when: string; nomination_days: number };
   cost_formula: string;
+  max_paid_votes?: number;
 };
 
 export type Config = {
