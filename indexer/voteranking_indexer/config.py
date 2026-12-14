@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
 # Prototipo experimental: solo se permiten nodos de la Testnet o Devnet de XRPL.
@@ -29,10 +29,20 @@ def ensure_test_network(url: str) -> str:
 class Settings:
     project_account: str
     xrpl_url: str
-    db_path: str
     cost_unit_drops: int
     poll_seconds: float
     chains: tuple[str, ...] = ("xrpl-testnet",)
+    # Conexión a PostgreSQL (Neon). Todo lo que el lector guarda vive ahí.
+    database_url: str = field(default="", repr=False)  # lleva contraseña: no se imprime
+    # Espera entre un cambio del voto gratis y el siguiente. Provisional: la
+    # duración definitiva está por decidir (ver docs/DATOS_EN_RED.md).
+    move_cooldown_seconds: int = 86400
+    # Cada cuánto se guarda el avance de lectura cuando no llegan votos. Es
+    # largo a propósito: la base de Neon se duerme si nadie la toca, y así no
+    # gasta horas del plan gratis.
+    cursor_save_seconds: float = 3600
+    # Cargar el catálogo de ejemplo al arrancar (mientras no exista el foro).
+    seed_example: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -41,11 +51,20 @@ class Settings:
             xrpl_url=ensure_test_network(
                 os.environ.get("VR_XRPL_URL", "https://s.altnet.rippletest.net:51234")
             ),
-            db_path=os.environ.get("VR_DB_PATH", "voteranking.db"),
             cost_unit_drops=int(os.environ.get("VR_COST_UNIT_DROPS", "1000")),
             poll_seconds=float(os.environ.get("VR_POLL_SECONDS", "5")),
             chains=parse_chains(os.environ.get("VR_CHAINS", "xrpl-testnet")),
+            database_url=os.environ.get("DATABASE_URL", ""),
+            move_cooldown_seconds=int(os.environ.get("VR_MOVE_COOLDOWN_SECONDS", "86400")),
+            cursor_save_seconds=float(os.environ.get("VR_CURSOR_SAVE_SECONDS", "3600")),
+            seed_example=os.environ.get("VR_SEED_EXAMPLE", "").lower() in {"1", "true", "si", "sí"},
         )
+
+    def rules(self):
+        """Las reglas generales del voto (ver engine.py)."""
+        from .engine import Rules
+
+        return Rules(self.cost_unit_drops, self.move_cooldown_seconds)
 
     def adapters(self) -> list:
         """Un adaptador por cada cadena activa (ver chains/__init__.py)."""

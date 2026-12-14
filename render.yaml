@@ -1,0 +1,43 @@
+# Blueprint de Render: crea el lector de la cadena y su API como un solo
+# servicio web siempre encendido. Guía paso a paso: docs/GUIA_CUENTAS.md
+services:
+  - type: web
+    name: voteranking-lector
+    runtime: python
+    # 0.5 CPU y 512 MB, unos $7 al mes (precio revisado el 13 de dic. de 2026).
+    # El plan "free" se apaga a los 15 minutos sin visitas y deja de leer la
+    # cadena; sirve solo para probar.
+    plan: 0.5c-512mb
+    # Ohio, junto a la base de Neon en AWS US East (Ohio). No se puede cambiar
+    # después de crear el servicio.
+    region: ohio
+    rootDir: indexer
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m voteranking_indexer serve
+    healthCheckPath: /health
+    # Publica solo cuando las pruebas de GitHub pasan.
+    autoDeployTrigger: checksPass
+    envVars:
+      # Dirección de la cuenta de Testnet que recibe los votos. Se pide al crear.
+      - key: VR_PROJECT_ACCOUNT
+        sync: false
+      # Conexión a PostgreSQL en Neon. Se pide al crear. Ahí vive todo lo que
+      # el lector guarda; las tablas se crean solas al arrancar.
+      - key: DATABASE_URL
+        sync: false
+      - key: VR_XRPL_URL
+        value: https://s.altnet.rippletest.net:51234
+      - key: VR_CHAINS
+        value: xrpl-testnet
+      - key: VR_COST_UNIT_DROPS
+        value: "1000"
+      - key: VR_POLL_SECONDS
+        value: "5"
+      # Espera, en segundos, entre un cambio del voto gratis y el siguiente.
+      # Provisional (un día): la duración definitiva está por decidir.
+      - key: VR_MOVE_COOLDOWN_SECONDS
+        value: "86400"
+      # Carga el catálogo de ejemplo (magos, kaiju, pilotos) al arrancar.
+      # Mientras no exista el foro, es lo que se puede votar en la Testnet.
+      - key: VR_SEED_EXAMPLE
+        value: "1"

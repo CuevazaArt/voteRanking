@@ -1,4 +1,11 @@
-"""Lectura del memo de un voto (formato v0, ver docs/DISENO.md)."""
+"""Lectura del memo de un voto (ver docs/DISENO.md y docs/DATOS_EN_RED.md).
+
+Hay dos versiones y el lector entiende las dos:
+
+- v0: `{"c": comunidad, "r": ranking, "k": candidato}`. Un voto normal.
+- v1: lo mismo, más una acción opcional. Hoy solo existe `"a": "m"`, que
+  significa "mueve mi voto gratis a este candidato".
+"""
 
 from __future__ import annotations
 
@@ -7,6 +14,9 @@ import re
 from dataclasses import dataclass
 
 MEMO_TYPE = "voteRanking/v0"
+MEMO_TYPE_V1 = "voteRanking/v1"
+ACTION_MOVE = "m"
+_VERSIONS = {MEMO_TYPE: 0, MEMO_TYPE_V1: 1}
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 
@@ -15,6 +25,14 @@ class VoteMemo:
     community: str
     ranking: str
     candidate: str
+    move: bool = False  # True: el fan pide mover su voto gratis
+    version: int = 0
+
+    def as_json(self) -> dict:
+        data = {"c": self.community, "r": self.ranking, "k": self.candidate}
+        if self.move:
+            data["a"] = ACTION_MOVE
+        return data
 
 
 def _from_hex(value: str) -> str:
@@ -30,7 +48,8 @@ def parse_memos(memos: list[dict] | None) -> VoteMemo | None:
     for wrapper in memos or []:
         memo = wrapper.get("Memo", wrapper)
         try:
-            if _from_hex(memo.get("MemoType", "")) != MEMO_TYPE:
+            version = _VERSIONS.get(_from_hex(memo.get("MemoType", "")))
+            if version is None:
                 continue
             data = json.loads(_from_hex(memo.get("MemoData", "")))
         except (ValueError, UnicodeDecodeError):
@@ -38,15 +57,19 @@ def parse_memos(memos: list[dict] | None) -> VoteMemo | None:
         if not isinstance(data, dict):
             continue
         fields = (data.get("c"), data.get("r"), data.get("k"))
-        if all(isinstance(f, str) and _SLUG.match(f) for f in fields):
-            return VoteMemo(*fields)  # type: ignore[arg-type]
+        if not all(isinstance(f, str) and _SLUG.match(f) for f in fields):
+            continue
+        move = False
+        if version >= 1 and "a" in data:
+            if data["a"] != ACTION_MOVE:
+                continue  # acción desconocida: no se adivina qué quiso decir
+            move = True
+        return VoteMemo(*fields, move=move, version=version)  # type: ignore[arg-type]
     return None
 
 
 def build_memo(vote: VoteMemo) -> dict:
     """Memo listo para incluir en un pago de XRPL."""
-    data = json.dumps(
-        {"c": vote.community, "r": vote.ranking, "k": vote.candidate},
-        separators=(",", ":"),
-    )
-    return {"Memo": {"MemoType": to_hex(MEMO_TYPE), "MemoData": to_hex(data)}}
+    data = json.dumps(vote.as_json(), separators=(",", ":"))
+    memo_type = MEMO_TYPE_V1 if vote.move or vote.version >= 1 else MEMO_TYPE
+    return {"Memo": {"MemoType": to_hex(memo_type), "MemoData": to_hex(data)}}
