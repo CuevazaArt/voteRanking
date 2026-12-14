@@ -1,0 +1,6759 @@
+{
+ "_catalogo": {
+  "id": "opinion-general",
+  "nombre_de_trabajo": "Lo que es de todos",
+  "publico": "Opinión general",
+  "version": "0.1",
+  "estado": "borrador: estructura lista; títulos, lemas y textos alternativos escritos, a revisión del staff; imágenes pendientes",
+  "curado_por": "staff"
+ },
+ "_nota": "Catálogo precurado por el staff para estrenar la alpha (ver docs/CATALOGOS.md y docs/REGLAMENTO_POSTULACION.md). Se carga con `python -m voteranking_indexer seed <archivo>`. El título y el lema de cada postulado viven en `name` y `description`; imagen, animación y sonido en `attrs.postulado` (docs/POSTULADO_TIPO.md). Las claves `presentacion` y `ronda_fundadora` de cada ranking las ignora el cargador de hoy: esperan la decisión de docs/POSTULADO_TIPO.md, sección 5. Los slugs quedan escritos en la cadena con cada voto: no se cambian después del primer voto.",
+ "nodes": [
+  {
+   "kind": "comunidad",
+   "slug": "ciencia",
+   "name": "Ciencia y cosmos"
+  },
+  {
+   "kind": "comunidad",
+   "slug": "naturaleza",
+   "name": "Naturaleza"
+  },
+  {
+   "kind": "comunidad",
+   "slug": "sabores",
+   "name": "Sabores"
+  },
+  {
+   "kind": "comunidad",
+   "slug": "formas-y-colores",
+   "name": "Formas, colores y números"
+  },
+  {
+   "kind": "comunidad",
+   "slug": "cultura-clasica",
+   "name": "Cultura clásica"
+  },
+  {
+   "kind": "comunidad",
+   "slug": "vida-cotidiana",
+   "name": "Vida cotidiana"
+  },
+  {
+   "kind": "categoria",
+   "slug": "quimica",
+   "name": "Química"
+  },
+  {
+   "kind": "categoria",
+   "slug": "astronomia",
+   "name": "Astronomía"
+  },
+  {
+   "kind": "categoria",
+   "slug": "fauna",
+   "name": "Fauna"
+  },
+  {
+   "kind": "categoria",
+   "slug": "flora",
+   "name": "Flora"
+  },
+  {
+   "kind": "categoria",
+   "slug": "cocina-tradicional",
+   "name": "Cocina tradicional"
+  },
+  {
+   "kind": "categoria",
+   "slug": "postres",
+   "name": "Postres"
+  },
+  {
+   "kind": "categoria",
+   "slug": "frutas",
+   "name": "Frutas"
+  },
+  {
+   "kind": "categoria",
+   "slug": "colores",
+   "name": "Colores"
+  },
+  {
+   "kind": "categoria",
+   "slug": "geometria",
+   "name": "Geometría"
+  },
+  {
+   "kind": "categoria",
+   "slug": "numeros",
+   "name": "Números"
+  },
+  {
+   "kind": "categoria",
+   "slug": "mitologia",
+   "name": "Mitología"
+  },
+  {
+   "kind": "categoria",
+   "slug": "maravillas-y-ruinas",
+   "name": "Maravillas y ruinas"
+  },
+  {
+   "kind": "categoria",
+   "slug": "literatura-clasica",
+   "name": "Literatura clásica"
+  },
+  {
+   "kind": "categoria",
+   "slug": "musica-clasica",
+   "name": "Música clásica"
+  },
+  {
+   "kind": "categoria",
+   "slug": "tiempo-y-calendario",
+   "name": "Tiempo y calendario"
+  },
+  {
+   "kind": "categoria",
+   "slug": "sonidos",
+   "name": "Sonidos"
+  },
+  {
+   "kind": "clase",
+   "slug": "metales",
+   "name": "Metales"
+  },
+  {
+   "kind": "clase",
+   "slug": "gases",
+   "name": "Gases"
+  },
+  {
+   "kind": "clase",
+   "slug": "planetas",
+   "name": "Planetas"
+  },
+  {
+   "kind": "clase",
+   "slug": "figuras-del-cielo",
+   "name": "Figuras del cielo"
+  },
+  {
+   "kind": "clase",
+   "slug": "aves",
+   "name": "Aves"
+  },
+  {
+   "kind": "clase",
+   "slug": "mamiferos",
+   "name": "Mamíferos"
+  },
+  {
+   "kind": "clase",
+   "slug": "arboles",
+   "name": "Árboles"
+  },
+  {
+   "kind": "clase",
+   "slug": "flores",
+   "name": "Flores"
+  },
+  {
+   "kind": "dimension",
+   "slug": "inteligencia",
+   "name": "Inteligencia"
+  },
+  {
+   "kind": "dimension",
+   "slug": "belleza",
+   "name": "Belleza"
+  },
+  {
+   "kind": "candidato",
+   "slug": "hidrogeno",
+   "name": "Hidrógeno",
+   "description": "El primero y el más ligero. De él están hechas las estrellas y, de ellas, todo lo demás.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Hidrógeno con un objeto que lo represente",
+      "alt": "Casilla del hidrógeno en la tabla periódica, con una estrella encendida.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       3,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "helio",
+   "name": "Helio",
+   "description": "Lo descubrimos en el Sol antes que en la Tierra. Eleva globos, adelgaza las voces y no se junta con nadie.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Helio con un objeto que lo represente",
+      "alt": "Casilla del helio en la tabla periódica, con un globo que se eleva.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       2,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "carbono",
+   "name": "Carbono",
+   "description": "Grafito en tu lápiz, diamante en la roca, columna de todo lo vivo. El gran arquitecto.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Carbono con un objeto que lo represente",
+      "alt": "Casilla del carbono en la tabla periódica, con un lápiz y un diamante.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       4,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "oxigeno",
+   "name": "Oxígeno",
+   "description": "Invisible y urgente. Aviva el fuego, oxida el hierro y te acompaña en cada respiro.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Oxígeno con un objeto que lo represente",
+      "alt": "Casilla del oxígeno en la tabla periódica, con una llama y burbujas de aire.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       5,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "hierro",
+   "name": "Hierro",
+   "description": "Corazón del planeta y rojo de tu sangre. Lo forjaron estrellas que ya se apagaron.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Hierro con un objeto que lo represente",
+      "alt": "Casilla del hierro en la tabla periódica, con un yunque y un martillo.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       1,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "oro",
+   "name": "Oro",
+   "description": "No se oxida ni se apaga. Polvo de estrellas que chocaron, vuelto símbolo de lo que dura.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Oro con un objeto que lo represente",
+      "alt": "Casilla del oro en la tabla periódica, con una pepita brillante.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       8,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "plata",
+   "name": "Plata",
+   "description": "Espejo de la luna. Ningún metal conduce mejor ni refleja con tanta claridad.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Plata con un objeto que lo represente",
+      "alt": "Casilla de la plata en la tabla periódica, con un espejo de mano antiguo.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       2,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "mercurio",
+   "name": "Mercurio (elemento)",
+   "description": "El metal que no quiso quedarse quieto: un espejo líquido, hermoso y de cuidado.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Mercurio con un objeto que lo represente",
+      "alt": "Casilla del mercurio en la tabla periódica, con gotas de metal líquido.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       7,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "silicio",
+   "name": "Silicio",
+   "description": "Arena que aprendió a pensar. De la playa al chip, la piedra más lista del mundo.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Silicio con un objeto que lo represente",
+      "alt": "Casilla del silicio en la tabla periódica, con un puñado de arena y un chip.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       1,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "uranio",
+   "name": "Uranio",
+   "description": "Un poder inmenso dormido en un núcleo pesado. Luz o sombra, según la mano que lo despierte.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Uranio con un objeto que lo represente",
+      "alt": "Casilla del uranio en la tabla periódica, con una roca de brillo tenue.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       3,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "planeta-mercurio",
+   "name": "Mercurio (planeta)",
+   "description": "El mensajero veloz: rodea al Sol en ochenta y ocho días, abrasado de día y helado de noche.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Mercurio, propia o de dominio público",
+      "alt": "Mercurio, pequeño, gris y cubierto de cráteres, muy cerca del Sol.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       8,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "venus",
+   "name": "Venus",
+   "description": "Lucero de la tarde y de la mañana. Bajo su velo brillante esconde un horno.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Venus, propia o de dominio público",
+      "alt": "Venus, cubierto de nubes amarillentas y brillantes.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       7,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "tierra",
+   "name": "La Tierra",
+   "description": "Canica azul en la oscuridad. Hasta donde sabemos, el único lugar donde alguien se hace preguntas.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de La Tierra, propia o de dominio público",
+      "alt": "La Tierra vista desde el espacio, azul y con nubes blancas.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       1,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "marte",
+   "name": "Marte",
+   "description": "Desierto rojo de volcanes dormidos y ríos que ya se fueron. El vecino al que soñamos visitar.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Marte, propia o de dominio público",
+      "alt": "Marte, rojizo, con sus casquetes polares blancos.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       6,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "jupiter",
+   "name": "Júpiter",
+   "description": "Gigante de tormentas: su gran mancha roja lleva siglos girando sin cansarse.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Júpiter, propia o de dominio público",
+      "alt": "Júpiter, con franjas de colores y su gran mancha roja.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       3,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "saturno",
+   "name": "Saturno",
+   "description": "Joya con anillos de hielo. Tan ligero que flotaría, si hubiera un mar donde ponerlo.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Saturno, propia o de dominio público",
+      "alt": "Saturno, dorado, rodeado de sus anillos.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       5,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "urano",
+   "name": "Urano",
+   "description": "Rueda de costado, como quien se acostó a mirar las estrellas. Azul pálido, lejano y sereno.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Urano, propia o de dominio público",
+      "alt": "Urano, de color azul verdoso pálido, inclinado de costado.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       3,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "neptuno",
+   "name": "Neptuno",
+   "description": "Azul profundo en la frontera. Lo encontraron las matemáticas antes que los telescopios.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Neptuno, propia o de dominio público",
+      "alt": "Neptuno, de azul intenso, con una mancha oscura.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       4,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pluton",
+   "name": "Plutón (planeta enano)",
+   "description": "Le quitaron el título, no el encanto. Lleva un corazón de hielo a la vista de todos.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Plutón (planeta enano), propia o de dominio público",
+      "alt": "Plutón, pequeño y claro, con una gran mancha en forma de corazón.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       1,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "orion",
+   "name": "Orión",
+   "description": "El cazador del cielo. Tres estrellas en fila, las Tres Marías, bastan para encontrarlo.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Mapa estelar de Orión con sus estrellas unidas por líneas",
+      "alt": "Mapa estelar de Orión, con las tres estrellas de su cinturón en fila.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       5,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "osa-mayor",
+   "name": "La Osa Mayor",
+   "description": "Un cucharón de siete estrellas que señala el norte. Brújula de marineros y de abuelos.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Mapa estelar de La Osa Mayor con sus estrellas unidas por líneas",
+      "alt": "Mapa estelar de la Osa Mayor, con siete estrellas en forma de cucharón.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       6,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "casiopea",
+   "name": "Casiopea",
+   "description": "Una reina sentada en una W de estrellas, que gira alrededor del polo sin caerse del trono.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Mapa estelar de Casiopea con sus estrellas unidas por líneas",
+      "alt": "Mapa estelar de Casiopea, con cinco estrellas en forma de W.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       6,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "escorpio",
+   "name": "Escorpio",
+   "description": "Un anzuelo de luz con el corazón rojo. Antares late donde el alacrán guarda el fuego.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Mapa estelar de Escorpio con sus estrellas unidas por líneas",
+      "alt": "Mapa estelar de Escorpio, con la cola curva y una estrella roja en el centro.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       6,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "cruz-del-sur",
+   "name": "La Cruz del Sur",
+   "description": "Pequeña y exacta. Cuatro estrellas que le dicen al navegante dónde queda el sur.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Mapa estelar de La Cruz del Sur con sus estrellas unidas por líneas",
+      "alt": "Mapa estelar de la Cruz del Sur, con cuatro estrellas en forma de cruz.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       2,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pleyades",
+   "name": "Las Pléyades",
+   "description": "Siete hermanas apretadas en un racimo azul. Calendario de siembras para medio mundo antiguo.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Mapa estelar de Las Pléyades con sus estrellas unidas por líneas",
+      "alt": "Mapa estelar de las Pléyades, un racimo apretado de estrellas azules.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       3,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "via-lactea",
+   "name": "La Vía Láctea",
+   "description": "Un río de luz derramado en lo oscuro. Es nuestra casa, vista desde adentro.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Mapa estelar de La Vía Láctea con sus estrellas unidas por líneas",
+      "alt": "La franja luminosa de la Vía Láctea cruzando el cielo nocturno.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       3,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "ajolote",
+   "name": "Ajolote",
+   "description": "Sonrisa de agua dulce. Se niega a crecer y sabe volver a hacerse a sí mismo.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Ajolote en su hábitat",
+      "alt": "Un ajolote rosado, con branquias como plumas, en un canal de Xochimilco.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       5,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pulpo",
+   "name": "Pulpo",
+   "description": "Tres corazones, ocho brazos que piensan por su cuenta y ningún hueso que lo detenga.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Pulpo en su hábitat",
+      "alt": "Un pulpo con los brazos extendidos entre rocas del fondo marino.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       6,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "colibri",
+   "name": "Colibrí",
+   "description": "Una joya que zumba. Vuela hacia atrás, se detiene en el aire y pesa menos que una moneda.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Colibrí en su hábitat",
+      "alt": "Un colibrí suspendido en el aire frente a una flor.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       5,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "tardigrado",
+   "name": "Tardígrado",
+   "description": "Oso de agua del tamaño de un punto. Resiste el hielo, el hervor y hasta el vacío del espacio.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Tardígrado en su hábitat",
+      "alt": "Un tardígrado regordete, de ocho patas, sobre una hoja de musgo.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       8,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "ballena-azul",
+   "name": "Ballena azul",
+   "description": "El animal más grande que ha existido jamás. Su canto viaja cientos de kilómetros bajo el mar.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Ballena azul en su hábitat",
+      "alt": "Una ballena azul que nada en mar abierto.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       3,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "jaguar",
+   "name": "Jaguar",
+   "description": "Señor de la selva y de la noche. Lleva el cielo estrellado pintado en la piel.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Jaguar en su hábitat",
+      "alt": "Un jaguar entre la vegetación de la selva, mirando de frente.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       2,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "cuervo",
+   "name": "Cuervo",
+   "description": "Usa herramientas, guarda rencores y recuerda tu cara. El ingenio vestido de negro.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Cuervo en su hábitat",
+      "alt": "Un cuervo negro posado en una rama, con una ramita en el pico.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       2,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "mariposa-monarca",
+   "name": "Mariposa monarca",
+   "description": "Miles de kilómetros en alas de papel, hacia un bosque que ninguna de ellas ha visto antes.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Mariposa monarca en su hábitat",
+      "alt": "Mariposas monarca posadas en racimos sobre las ramas de un oyamel.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       3,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "elefante",
+   "name": "Elefante",
+   "description": "Memoria larga y paso suave. Acompaña a sus muertos y cuida a los suyos toda la vida.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Elefante en su hábitat",
+      "alt": "Una elefanta camina con su cría por la sabana.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       8,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "aguila-real",
+   "name": "Águila real",
+   "description": "Dueña de las alturas. Mira desde donde nadie llega y cae como un rayo sobre lo que eligió.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Águila real en su hábitat",
+      "alt": "Un águila real con las alas abiertas sobre una sierra.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       5,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "ahuehuete",
+   "name": "Ahuehuete",
+   "description": "El viejo del agua. Su tronco guarda siglos y su sombra alcanza para un pueblo entero.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Silueta de un Ahuehuete contra el cielo",
+      "alt": "Silueta de un ahuehuete de tronco enorme contra el cielo.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       3,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "ceiba",
+   "name": "Ceiba",
+   "description": "Para los pueblos mayas, el árbol que sostiene el cielo: raíces en lo hondo, copa entre las estrellas.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Silueta de un Ceiba contra el cielo",
+      "alt": "Silueta de una ceiba alta, de copa extendida, contra el cielo.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       6,
+       2
+      ]
+     },
+     "avisos": [
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "secuoya",
+   "name": "Secuoya",
+   "description": "Una torre viva. Cuando brotó, muchos imperios aún no nacían; seguirá ahí cuando se olviden.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Silueta de un Secuoya contra el cielo",
+      "alt": "Silueta de una secuoya altísima junto a árboles mucho más pequeños.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       2,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "baobab",
+   "name": "Baobab",
+   "description": "Parece plantado de cabeza, con las raíces al aire. Guarda agua para la sequía y sombra para la aldea.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Silueta de un Baobab contra el cielo",
+      "alt": "Silueta de un baobab de tronco grueso y ramas cortas contra el atardecer.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       4,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "jacaranda",
+   "name": "Jacaranda",
+   "description": "Cada primavera la ciudad amanece lila, y hasta el tráfico se detiene a mirar el suelo.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Silueta de un Jacaranda contra el cielo",
+      "alt": "Silueta de una jacaranda en flor, con pétalos lilas en el suelo.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       2,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "roble",
+   "name": "Roble",
+   "description": "Lento, firme, generoso. De una bellota a un siglo de sombra.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Silueta de un Roble contra el cielo",
+      "alt": "Silueta de un roble de copa ancha contra el cielo.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       6,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "sauce-lloron",
+   "name": "Sauce llorón",
+   "description": "Deja caer sus ramas hasta rozar el agua, como quien escucha lo que dice el río.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Silueta de un Sauce llorón contra el cielo",
+      "alt": "Silueta de un sauce llorón con las ramas colgando sobre el agua.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       8,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "olivo",
+   "name": "Olivo",
+   "description": "Tronco torcido por los siglos, hojas de plata, y todavía da fruto. La paciencia hecha árbol.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Silueta de un Olivo contra el cielo",
+      "alt": "Silueta de un olivo viejo de tronco retorcido.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       1,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "cempasuchil",
+   "name": "Cempasúchil",
+   "description": "Flor de veinte pétalos y color de sol. Su aroma traza el camino para quienes vuelven a casa.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Cempasúchil",
+      "alt": "Flores de cempasúchil de color naranja intenso.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       7,
+       2
+      ]
+     },
+     "avisos": [
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "dalia",
+   "name": "Dalia",
+   "description": "Geometría que florece. Nació en estas tierras y es la flor nacional de México.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Dalia",
+      "alt": "Una dalia de pétalos ordenados en círculos.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       8,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "rosa",
+   "name": "Rosa",
+   "description": "Lleva siglos diciendo lo que no nos atrevemos. Hermosa y con espinas, sin contradicción.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Rosa",
+      "alt": "Una rosa roja abierta, con su tallo y sus espinas.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       7,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "girasol",
+   "name": "Girasol",
+   "description": "De joven sigue al sol por todo el cielo. De grande, lo espera mirando al oriente.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Girasol",
+      "alt": "Un girasol grande visto de frente, con el campo detrás.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       7,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "flor-de-loto",
+   "name": "Flor de loto",
+   "description": "Nace del lodo y sale limpia. Cada mañana se abre como si nada la hubiera tocado.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Flor de loto",
+      "alt": "Una flor de loto rosa abierta sobre el agua.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       6,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "orquidea",
+   "name": "Orquídea",
+   "description": "Vive del aire y de la paciencia. Miles de formas, y ninguna parece casual.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Orquídea",
+      "alt": "Una orquídea de varios colores sujeta a una rama.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       1,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "nochebuena",
+   "name": "Nochebuena",
+   "description": "Estrella roja del invierno. Lo que parecen pétalos son hojas encendidas; salió de México a adornar el mundo.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración de Nochebuena",
+      "alt": "Una nochebuena de hojas rojas en forma de estrella.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       2,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "mole",
+   "name": "Mole",
+   "description": "Decenas de ingredientes y días de paciencia para una sola salsa oscura. Una fiesta molida en metate.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Plato de Mole visto desde arriba, sin marcas",
+      "alt": "Un plato de mole oscuro con ajonjolí, visto desde arriba.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       8,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "tacos-al-pastor",
+   "name": "Tacos al pastor",
+   "description": "El trompo gira, el taquero corta, la piña vuela. La noche de la ciudad cabe en una tortilla.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Plato de Tacos al pastor visto desde arriba, sin marcas",
+      "alt": "Tres tacos al pastor con piña, cebolla y cilantro, vistos desde arriba.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       5,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pozole",
+   "name": "Pozole",
+   "description": "Maíz que revienta en flor dentro del caldo. Se sirve en plato hondo y en ocasiones grandes.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Plato de Pozole visto desde arriba, sin marcas",
+      "alt": "Un plato hondo de pozole con rábano, lechuga y orégano, visto desde arriba.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       4,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "chiles-en-nogada",
+   "name": "Chiles en nogada",
+   "description": "Verde, blanco y rojo en un mismo plato. Llegan con la granada y se van con ella.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Plato de Chiles en nogada visto desde arriba, sin marcas",
+      "alt": "Un chile en nogada con salsa blanca, granada roja y perejil, visto desde arriba.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       7,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "tamales",
+   "name": "Tamales",
+   "description": "Un regalo envuelto en hoja. Se abre entre vapor y se comparte por docenas.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Plato de Tamales visto desde arriba, sin marcas",
+      "alt": "Tamales abiertos sobre sus hojas de maíz, vistos desde arriba.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       5,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "paella",
+   "name": "Paella",
+   "description": "Arroz dorado por el azafrán en una sartén sin prisa. Lo mejor queda pegado al fondo.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Plato de Paella visto desde arriba, sin marcas",
+      "alt": "Una paella en su sartén ancha, vista desde arriba.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       8,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "ramen",
+   "name": "Ramen",
+   "description": "Un caldo que tardó un día entero para consolarte en diez minutos. Sorber está permitido.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Plato de Ramen visto desde arriba, sin marcas",
+      "alt": "Un tazón de ramen con fideos, huevo y cebollín, visto desde arriba.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       8,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pizza-napolitana",
+   "name": "Pizza napolitana",
+   "description": "Harina, agua, tomate, fuego. Noventa segundos de horno y siglos de oficio.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Plato de Pizza napolitana visto desde arriba, sin marcas",
+      "alt": "Una pizza napolitana de orilla inflada, con tomate, queso y albahaca, vista desde arriba.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       7,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "ceviche",
+   "name": "Ceviche",
+   "description": "El limón cocina sin lumbre. Mar fresco, cebolla morada y un picor que despierta.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Plato de Ceviche visto desde arriba, sin marcas",
+      "alt": "Un plato de ceviche con cebolla morada y limón, visto desde arriba.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       2,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "cuscus",
+   "name": "Cuscús",
+   "description": "Granos diminutos al vapor, una montaña al centro de la mesa. Se come entre todos, del mismo plato.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Plato de Cuscús visto desde arriba, sin marcas",
+      "alt": "Un plato grande de cuscús con verduras, visto desde arriba.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       1,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "flan",
+   "name": "Flan",
+   "description": "Tiembla, brilla y se rinde a la cuchara. El caramelo hace el resto.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Porción de Flan en un plato, sin marcas",
+      "alt": "Una porción de flan bañada en caramelo sobre un plato.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       1,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "churros",
+   "name": "Churros",
+   "description": "Crujientes por fuera, tibios por dentro, vestidos de azúcar. Piden chocolate y compañía.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Porción de Churros en un plato, sin marcas",
+      "alt": "Churros espolvoreados con azúcar sobre un plato.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       6,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "arroz-con-leche",
+   "name": "Arroz con leche",
+   "description": "Canela, paciencia y una cuchara de madera. Sabe a casa de abuela, la hayas tenido o no.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Porción de Arroz con leche en un plato, sin marcas",
+      "alt": "Un plato de arroz con leche con canela espolvoreada.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       1,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pastel-de-tres-leches",
+   "name": "Pastel de tres leches",
+   "description": "Un pastel que decidió ser nube mojada. Tres leches y ninguna culpa.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Porción de Pastel de tres leches en un plato, sin marcas",
+      "alt": "Una rebanada de pastel de tres leches, húmeda, con crema encima.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       6,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pan-de-muerto",
+   "name": "Pan de muerto",
+   "description": "Azahar, azúcar y memoria. Se hornea cada otoño para compartir la mesa con quienes ya no están.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Porción de Pan de muerto en un plato, sin marcas",
+      "alt": "Un pan de muerto redondo, espolvoreado con azúcar, sobre un plato.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       7,
+       6
+      ]
+     },
+     "avisos": [
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "baklava",
+   "name": "Baklava",
+   "description": "Hojas finas como papel, nueces y miel. Cada capa cruje antes de endulzarte.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Porción de Baklava en un plato, sin marcas",
+      "alt": "Piezas de baklava en capas doradas con nuez sobre un plato.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       6,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "tiramisu",
+   "name": "Tiramisú",
+   "description": "Café, cacao y crema en capas. Su nombre pide que te levante el ánimo, y cumple.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Porción de Tiramisú en un plato, sin marcas",
+      "alt": "Una porción de tiramisú en capas, con cacao espolvoreado.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       8,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "helado",
+   "name": "Helado",
+   "description": "El verano en una bola. Se derrite pronto para recordarte que la dicha es ahora.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Porción de Helado en un plato, sin marcas",
+      "alt": "Bolas de helado de colores en una copa.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       8,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "mango",
+   "name": "Mango",
+   "description": "Sol maduro que escurre hasta los codos. No hay forma elegante de comerlo, ni falta que hace.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Mango entero y en corte, con colores vivos",
+      "alt": "Un mango entero y otro cortado en cuadritos, de amarillo intenso.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       1,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "aguacate",
+   "name": "Aguacate",
+   "description": "Oro verde, mantequilla de árbol. Hay que saber esperarlo: ayer era piedra, mañana será tarde.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Aguacate entero y en corte, con colores vivos",
+      "alt": "Un aguacate entero y otro partido a la mitad, con su hueso.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       5,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "fresa",
+   "name": "Fresa",
+   "description": "Un corazón pequeño con las semillas por fuera. Dulce, ácida, coqueta.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Fresa entero y en corte, con colores vivos",
+      "alt": "Una fresa entera y otra cortada a la mitad, de rojo vivo.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       5,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "platano",
+   "name": "Plátano",
+   "description": "Viene con su propio empaque y nunca falla. El amigo fiel de la lonchera.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Plátano entero y en corte, con colores vivos",
+      "alt": "Un plátano entero y otro a medio pelar.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       2,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "sandia",
+   "name": "Sandía",
+   "description": "Verde por fuera, fiesta por dentro. La carcajada más fresca del verano.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Sandía entero y en corte, con colores vivos",
+      "alt": "Una sandía entera y una rebanada roja con semillas negras.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       2,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pina",
+   "name": "Piña",
+   "description": "Corona, armadura y un corazón dorado. Hay que ganársela.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Piña entero y en corte, con colores vivos",
+      "alt": "Una piña entera con su corona y unas rodajas amarillas.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       2,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "guayaba",
+   "name": "Guayaba",
+   "description": "Su perfume llega antes que ella. Pequeña, rosada por dentro, imposible de esconder.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Guayaba entero y en corte, con colores vivos",
+      "alt": "Una guayaba entera y otra partida, rosada por dentro.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       4,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pitaya",
+   "name": "Pitaya",
+   "description": "Regalo del cactus. Florece de noche y guarda adentro un color encendido, salpicado de semillas.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Pitaya entero y en corte, con colores vivos",
+      "alt": "Una pitaya entera, con espinas, y otra abierta, de pulpa roja con semillas negras.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       7,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "azul",
+   "name": "Azul",
+   "description": "El color de lo que no se alcanza: el cielo, el mar, la distancia.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Mancha de pintura de color Azul con su nombre escrito",
+      "alt": "Una mancha de pintura de color azul con la palabra «Azul» escrita.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       4,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "rojo",
+   "name": "Rojo",
+   "description": "Late. Es la sangre, la brasa y la señal de alto; imposible mirarlo con indiferencia.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Mancha de pintura de color Rojo con su nombre escrito",
+      "alt": "Una mancha de pintura de color rojo con la palabra «Rojo» escrita.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       4,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "verde",
+   "name": "Verde",
+   "description": "El color con que la vida dice «aquí sigo». Brote, selva, luz de siga.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Mancha de pintura de color Verde con su nombre escrito",
+      "alt": "Una mancha de pintura de color verde con la palabra «Verde» escrita.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       6,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "amarillo",
+   "name": "Amarillo",
+   "description": "Luz que se puede tocar: yema, maíz, mediodía.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Mancha de pintura de color Amarillo con su nombre escrito",
+      "alt": "Una mancha de pintura de color amarillo con la palabra «Amarillo» escrita.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       4,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "morado",
+   "name": "Morado",
+   "description": "Entre el rojo que arde y el azul que calma. Color de jacarandas y de misterios.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Mancha de pintura de color Morado con su nombre escrito",
+      "alt": "Una mancha de pintura de color morado con la palabra «Morado» escrita.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       3,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "naranja",
+   "name": "Naranja",
+   "description": "El atardecer y la fruta comparten nombre. Cálido sin gritar, alegre sin pedir permiso.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Mancha de pintura de color Naranja con su nombre escrito",
+      "alt": "Una mancha de pintura de color naranja con la palabra «Naranja» escrita.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       4,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "rosa-mexicano",
+   "name": "Rosa mexicano",
+   "description": "Un rosa que no pide disculpas. Vibra en los rebozos, las buganvilias y el papel picado.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Mancha de pintura de color Rosa mexicano con su nombre escrito",
+      "alt": "Una mancha de pintura de color rosa mexicano con la palabra «Rosa mexicano» escrita.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       6,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "negro",
+   "name": "Negro",
+   "description": "Todos los colores guardados en silencio. La noche, la tinta, la elegancia que no pasa.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Mancha de pintura de color Negro con su nombre escrito",
+      "alt": "Una mancha de pintura de color negro con la palabra «Negro» escrita.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       6,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "circulo",
+   "name": "Círculo",
+   "description": "Sin principio ni fin, sin esquinas donde esconderse. Todos sus puntos, igual de cerca del centro.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Círculo trazado con líneas limpias sobre fondo liso",
+      "alt": "Un círculo trazado con una línea limpia sobre fondo liso.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       5,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "triangulo",
+   "name": "Triángulo",
+   "description": "Tres lados y nada se mueve. La figura más firme con lo mínimo posible.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Triángulo trazado con líneas limpias sobre fondo liso",
+      "alt": "Un triángulo trazado con líneas limpias sobre fondo liso.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       3,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "cuadrado",
+   "name": "Cuadrado",
+   "description": "Cuatro lados iguales, cuatro ángulos rectos. La honestidad convertida en figura.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Cuadrado trazado con líneas limpias sobre fondo liso",
+      "alt": "Un cuadrado trazado con líneas limpias sobre fondo liso.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       4,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "hexagono",
+   "name": "Hexágono",
+   "description": "La forma que eligieron las abejas: encaja sin dejar huecos ni desperdiciar cera.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Hexágono trazado con líneas limpias sobre fondo liso",
+      "alt": "Un hexágono trazado con líneas limpias, rodeado de otros como en un panal.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       3,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "espiral",
+   "name": "Espiral",
+   "description": "Gira y se aleja sin perder el centro. La firma de los caracoles y de las galaxias.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Espiral trazado con líneas limpias sobre fondo liso",
+      "alt": "Una espiral trazada con una línea limpia sobre fondo liso.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       6,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "esfera",
+   "name": "Esfera",
+   "description": "La forma que toman las gotas y los planetas cuando nada los estorba. Igual desde donde la mires.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Esfera trazado con líneas limpias sobre fondo liso",
+      "alt": "Una esfera dibujada con líneas limpias y una sombra suave.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       2,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "fractal",
+   "name": "Fractal",
+   "description": "Mira más de cerca y vuelve a empezar. El todo se repite en cada una de sus partes.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Fractal trazado con líneas limpias sobre fondo liso",
+      "alt": "Un fractal con forma de helecho que se repite en ramas cada vez más pequeñas.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       7,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "cero",
+   "name": "Cero",
+   "description": "La nada con nombre. Tardamos milenios en escribirla, y sin ella no hay cuenta que salga.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "El símbolo de Cero grande, con una figura que lo explique",
+      "alt": "El número 0 en grande, junto a una canasta vacía.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       8,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pi",
+   "name": "Pi (π)",
+   "description": "Cabe en cualquier círculo y no termina nunca. Tres catorce y una fila infinita de decimales.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "El símbolo de Pi (π) grande, con una figura que lo explique",
+      "alt": "El símbolo π en grande, junto a un círculo con su diámetro marcado.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       8,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "numero-e",
+   "name": "El número e",
+   "description": "El ritmo natural del crecimiento: aparece donde algo crece en proporción a lo que ya es.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "El símbolo de El número e grande, con una figura que lo explique",
+      "alt": "La letra e en grande, junto a una curva que sube cada vez más rápido.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       7,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "numero-aureo",
+   "name": "El número áureo (φ)",
+   "description": "Una proporción que se contiene a sí misma. La persiguen los girasoles y los arquitectos.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "El símbolo de El número áureo (φ) grande, con una figura que lo explique",
+      "alt": "El símbolo φ en grande, junto a un rectángulo dividido en espiral.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       1,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "siete",
+   "name": "Siete",
+   "description": "Días de la semana, notas de la escala, colores del arcoíris. El consentido de la suerte.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "El símbolo de Siete grande, con una figura que lo explique",
+      "alt": "El número 7 en grande, junto a un arcoíris de siete franjas.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       4,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "infinito",
+   "name": "Infinito (∞)",
+   "description": "No es un número, es una dirección. Siempre cabe uno más.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "El símbolo de Infinito (∞) grande, con una figura que lo explique",
+      "alt": "El símbolo ∞ en grande, junto a un camino que se pierde en el horizonte.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       5,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "unidad-imaginaria",
+   "name": "La unidad imaginaria (i)",
+   "description": "La raíz de menos uno: un número que no debería existir y que pone a girar a todos los demás.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "El símbolo de La unidad imaginaria (i) grande, con una figura que lo explique",
+      "alt": "La letra i en grande, junto a un plano con una flecha que gira un cuarto de vuelta.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       2,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "uno",
+   "name": "Uno",
+   "description": "El primer paso de toda cuenta. Multiplica sin cambiar nada y con él empieza todo.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "El símbolo de Uno grande, con una figura que lo explique",
+      "alt": "El número 1 en grande, junto a una sola piedra.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       1,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "quetzalcoatl",
+   "name": "Quetzalcóatl",
+   "description": "La serpiente emplumada: la tierra que aprendió a volar. Deidad del viento, del saber y del lucero del alba.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración propia de Quetzalcóatl, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "Una serpiente cubierta de plumas verdes de quetzal, inspirada en relieves antiguos.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       7,
+       2
+      ]
+     },
+     "avisos": [
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "dragon",
+   "name": "Dragón",
+   "description": "Fuego con alas en Occidente, río con escamas en Oriente. Ningún mapa antiguo estaba completo sin él.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración propia de Dragón, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "Un dragón de alas abiertas, al estilo de un bestiario medieval.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       8,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "fenix",
+   "name": "Fénix",
+   "description": "Arde hasta la ceniza y de la ceniza vuelve. Nadie conoce mejor el arte de empezar de nuevo.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración propia de Fénix, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "Un ave de fuego que se levanta de un nido de cenizas.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       4,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "kraken",
+   "name": "Kraken",
+   "description": "Lo que los marineros juraban haber visto: brazos como mástiles que suben desde lo hondo.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración propia de Kraken, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "Tentáculos enormes rodean un velero, al estilo de un grabado antiguo.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       2,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "minotauro",
+   "name": "Minotauro",
+   "description": "Mitad toro, mitad hombre, entero en su soledad. El centro de todo laberinto.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración propia de Minotauro, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "Una figura con cuerpo humano y cabeza de toro en el centro de un laberinto.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       2,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "grifo",
+   "name": "Grifo",
+   "description": "Cuerpo de león, alas de águila. Guardián de tesoros que nadie se atrevió a reclamar.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración propia de Grifo, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "Un grifo con cuerpo de león y cabeza y alas de águila, de perfil.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       7,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "nahual",
+   "name": "Nahual",
+   "description": "En la tradición mesoamericana, quien conoce su otro rostro: persona de día, animal en la noche.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración propia de Nahual, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "Una silueta humana cuya sombra tiene forma de animal, bajo la luna.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       8,
+       1
+      ]
+     },
+     "avisos": [
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "sirena",
+   "name": "Sirena",
+   "description": "Un canto que tuerce el rumbo de los barcos. Mitad promesa, mitad naufragio.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración propia de Sirena, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "Una sirena sobre una roca, con un barco a lo lejos.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "unicornio",
+   "name": "Unicornio",
+   "description": "Tan esquivo que verlo era ya el milagro. Blanco, indómito, con un solo cuerno contra el mundo.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración propia de Unicornio, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "Un unicornio blanco en un claro del bosque, al estilo de un tapiz antiguo.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       7,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "gran-piramide-de-guiza",
+   "name": "La Gran Pirámide de Guiza",
+   "description": "La más antigua de las siete y la única que sigue en pie. El tiempo le teme.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de La Gran Pirámide de Guiza",
+      "alt": "Grabado de la Gran Pirámide de Guiza sobre el desierto.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       1,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "jardines-colgantes",
+   "name": "Los Jardines Colgantes de Babilonia",
+   "description": "Terrazas verdes en medio del desierto. Nadie ha hallado sus ruinas; quizá por eso florecen mejor.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de Los Jardines Colgantes de Babilonia",
+      "alt": "Grabado de terrazas escalonadas cubiertas de árboles y enredaderas.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       8,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "coloso-de-rodas",
+   "name": "El Coloso de Rodas",
+   "description": "Un gigante de bronce a la entrada del puerto. Duró en pie medio siglo y, en la memoria, para siempre.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de El Coloso de Rodas",
+      "alt": "Grabado de una estatua gigante de bronce junto a un puerto.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       1,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "faro-de-alejandria",
+   "name": "El Faro de Alejandría",
+   "description": "Una llama en lo alto de una torre para decirles a los barcos: por aquí, ya casi llegan.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de El Faro de Alejandría",
+      "alt": "Grabado de una torre alta con fuego en la cima, frente al mar.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       4,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "templo-de-artemisa",
+   "name": "El Templo de Artemisa",
+   "description": "Un bosque de columnas de mármol. Lo quemaron para ganar fama y lo levantaron otra vez, más hermoso.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de El Templo de Artemisa",
+      "alt": "Grabado de un templo griego con muchas columnas.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       8,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "estatua-de-zeus",
+   "name": "La Estatua de Zeus en Olimpia",
+   "description": "Marfil y oro hasta rozar el techo. Decían que, si se ponía de pie, rompería el templo.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de La Estatua de Zeus en Olimpia",
+      "alt": "Grabado de una gran estatua sentada en un trono dentro de un templo.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       5,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "mausoleo-de-halicarnaso",
+   "name": "El Mausoleo de Halicarnaso",
+   "description": "Una tumba tan espléndida que le dio nombre a todas las que vinieron después.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de El Mausoleo de Halicarnaso",
+      "alt": "Grabado de un monumento funerario con columnas y techo escalonado.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       1,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "teotihuacan",
+   "name": "Teotihuacan",
+   "description": "Los mexicas la hallaron ya en silencio y la llamaron ciudad de los dioses. Sus pirámides aún miden el cielo.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración abstracta de la silueta de Teotihuacan, no fotografía",
+      "alt": "Silueta abstracta de dos pirámides escalonadas y una calzada recta.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       2,
+       2
+      ]
+     },
+     "avisos": [
+      "imagen-por-revisar",
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "chichen-itza",
+   "name": "Chichén Itzá",
+   "description": "En cada equinoccio, una serpiente de luz y sombra baja por la escalinata. El cielo maya, hecho piedra.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración abstracta de la silueta de Chichén Itzá, no fotografía",
+      "alt": "Silueta abstracta de una pirámide escalonada con escalinata al centro.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       2,
+       6
+      ]
+     },
+     "avisos": [
+      "imagen-por-revisar",
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "palenque",
+   "name": "Palenque",
+   "description": "Templos que la selva abrazó sin romper. Entre la niebla, la piedra aún cuenta la historia de sus reyes.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración abstracta de la silueta de Palenque, no fotografía",
+      "alt": "Silueta abstracta de un templo con crestería entre árboles de selva.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       4,
+       2
+      ]
+     },
+     "avisos": [
+      "imagen-por-revisar",
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "monte-alban",
+   "name": "Monte Albán",
+   "description": "Una montaña aplanada a mano para estar más cerca del cielo. Desde ahí se miran los valles de Oaxaca.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración abstracta de la silueta de Monte Albán, no fotografía",
+      "alt": "Silueta abstracta de plataformas y escalinatas sobre la cima de un cerro.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       3,
+       7
+      ]
+     },
+     "avisos": [
+      "imagen-por-revisar",
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "machu-picchu",
+   "name": "Machu Picchu",
+   "description": "Ciudad de piedra entre nubes. Los incas la encajaron en la cumbre como si la montaña la hubiera pedido.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración abstracta de la silueta de Machu Picchu, no fotografía",
+      "alt": "Silueta abstracta de terrazas de piedra frente a un pico de montaña.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       5,
+       6
+      ]
+     },
+     "avisos": [
+      "imagen-por-revisar",
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "petra",
+   "name": "Petra",
+   "description": "Una ciudad tallada en roca rosa al final de un desfiladero. Se entra por una grieta; se sale asombrado.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración abstracta de la silueta de Petra, no fotografía",
+      "alt": "Silueta abstracta de una fachada con columnas tallada en una pared de roca.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       3,
+       3
+      ]
+     },
+     "avisos": [
+      "imagen-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "angkor-wat",
+   "name": "Angkor Wat",
+   "description": "Torres como flores de loto reflejadas en el agua. El mayor templo que la devoción ha levantado.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración abstracta de la silueta de Angkor Wat, no fotografía",
+      "alt": "Silueta abstracta de cinco torres reflejadas en un estanque.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       7,
+       5
+      ]
+     },
+     "avisos": [
+      "imagen-por-revisar",
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "stonehenge",
+   "name": "Stonehenge",
+   "description": "Un círculo de piedras gigantes alineado con el sol del solsticio. Todavía no nos dice todo lo que sabe.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Ilustración abstracta de la silueta de Stonehenge, no fotografía",
+      "alt": "Silueta abstracta de un círculo de grandes piedras con dinteles.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       8,
+       3
+      ]
+     },
+     "avisos": [
+      "imagen-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "don-quijote",
+   "name": "Don Quijote de la Mancha",
+   "description": "Un hidalgo que leyó tanto que salió a arreglar el mundo. Los molinos siguen esperando.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Escena de Don Quijote de la Mancha, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "Un caballero flaco con lanza frente a un molino de viento; su escudero lo mira.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       8,
+       7
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "la-odisea",
+   "name": "La Odisea",
+   "description": "Diez años de mar para volver a casa. Todo viaje, desde entonces, se parece a este.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Escena de La Odisea, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "Un barco griego de vela y remos en un mar agitado.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       6,
+       7
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "divina-comedia",
+   "name": "La Divina Comedia",
+   "description": "Bajar a lo más hondo para poder subir a las estrellas, con un poeta por guía y un amor por destino.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Escena de La Divina Comedia, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "Dos figuras con túnica descienden por un camino en espiral.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       5,
+       5
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "frankenstein",
+   "name": "Frankenstein",
+   "description": "Una criatura hecha de pedazos pregunta por qué la abandonaron. El monstruo nunca fue ella.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Escena de Frankenstein, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "Una figura alta y solitaria en un paisaje de hielo, al estilo de un grabado antiguo.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       3,
+       5
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "moby-dick",
+   "name": "Moby Dick",
+   "description": "Un capitán, una ballena blanca y una obsesión del tamaño del océano.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Escena de Moby Dick, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "Una ballena blanca que salta junto a un bote ballenero.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       2,
+       7
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "los-miserables",
+   "name": "Los miserables",
+   "description": "Un pan robado y una vida entera para redimirlo. La compasión como la más grande de las rebeldías.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Escena de Los miserables, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "Una barricada en una calle de París del siglo XIX.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       6,
+       3
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "orgullo-y-prejuicio",
+   "name": "Orgullo y prejuicio",
+   "description": "Dos inteligencias que se malentienden con elegancia, hasta que el amor corrige la primera impresión.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Escena de Orgullo y prejuicio, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "Una pareja con ropa de época conversa en un salón de baile.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       7,
+       7
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "popol-vuh",
+   "name": "Popol Vuh",
+   "description": "El libro sagrado del pueblo k'iche': la creación del mundo, los gemelos héroes y la gente hecha de maíz.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Escena de Popol Vuh, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "Una mazorca de maíz al centro, rodeada de motivos inspirados en el arte maya antiguo.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       6,
+       2
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico",
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "primero-sueno",
+   "name": "Primero sueño",
+   "description": "Mientras el cuerpo duerme, el alma sube a querer entenderlo todo. La noche más alta de Sor Juana.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Escena de Primero sueño, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "Un cielo nocturno sobre una celda con libros, una pluma y un tintero.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       7,
+       1
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "las-cuatro-estaciones",
+   "name": "Las cuatro estaciones, de Vivaldi",
+   "description": "Pájaros, tormentas, hielo que cruje: un año entero contado con violines.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Partitura dibujada con un elemento de Las cuatro estaciones (Vivaldi)",
+      "alt": "Una partitura dibujada con un violín y hojas de las cuatro estaciones.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       8,
+       2
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "novena-sinfonia",
+   "name": "Novena Sinfonía, de Beethoven",
+   "description": "Un compositor que ya no oía le regaló al mundo su himno a la alegría.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Partitura dibujada con un elemento de Novena Sinfonía (Beethoven)",
+      "alt": "Una partitura dibujada con un coro de siluetas que canta.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       2,
+       3
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "sonata-claro-de-luna",
+   "name": "Sonata «Claro de luna», de Beethoven",
+   "description": "Tres notas que se repiten como agua quieta bajo la luna. La melancolía aprendió a tocar el piano.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Partitura dibujada con un elemento de Sonata «Claro de luna» (Beethoven)",
+      "alt": "Una partitura dibujada con un piano bajo la luna llena.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       2,
+       1
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "la-flauta-magica",
+   "name": "La flauta mágica, de Mozart",
+   "description": "Un cuento de pruebas y de luz, con la Reina de la Noche cantando donde casi nadie alcanza.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Partitura dibujada con un elemento de La flauta mágica (Mozart)",
+      "alt": "Una partitura dibujada con una flauta y un cielo de estrellas.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       1,
+       8
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "el-cascanueces",
+   "name": "El cascanueces, de Chaikovski",
+   "description": "Juguetes que cobran vida y un hada de azúcar que baila sobre campanitas. La Navidad hecha música.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Partitura dibujada con un elemento de El cascanueces (Chaikovski)",
+      "alt": "Una partitura dibujada con un soldado cascanueces de madera y copos de nieve.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       7,
+       8
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "suites-para-violonchelo",
+   "name": "Suites para violonchelo, de Bach",
+   "description": "Un solo instrumento, ninguna compañía y, adentro, una catedral entera.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Partitura dibujada con un elemento de Suites para violonchelo (Bach)",
+      "alt": "Una partitura dibujada con un violonchelo solo en una sala vacía.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       2,
+       2
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "sobre-las-olas",
+   "name": "Sobre las olas, de Juventino Rosas",
+   "description": "Un vals mexicano que el mundo entero bailó creyéndolo vienés. Lo escribió un joven de Guanajuato.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Partitura dibujada con un elemento de Sobre las olas (Juventino Rosas)",
+      "alt": "Una partitura dibujada con olas y una pareja que baila un vals.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       7,
+       1
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "lluvia-en-el-techo",
+   "name": "La lluvia en el techo",
+   "description": "Miles de dedos pequeños tocan la lámina. Afuera, el agua; adentro, las ganas de quedarse.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Escena tranquila de La lluvia en el techo con ondas de sonido dibujadas",
+      "alt": "Una casa bajo la lluvia, con ondas de sonido que salen del techo.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       4,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "olas-del-mar",
+   "name": "Las olas del mar",
+   "description": "El mar respira: llega, se rompe, se retira. Nadie se ha aburrido nunca de escucharlo.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Escena tranquila de Las olas del mar con ondas de sonido dibujadas",
+      "alt": "Olas que rompen en la orilla, con ondas de sonido dibujadas.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       3,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "risa-de-bebe",
+   "name": "La risa de un bebé",
+   "description": "No sabe de qué se ríe, y por eso es perfecta. Contagia a todo el que la oye.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Escena tranquila de La risa de un bebé con ondas de sonido dibujadas",
+      "alt": "Un bebé que ríe, con ondas de sonido alrededor.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       3,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "crepitar-del-fuego",
+   "name": "El crepitar del fuego",
+   "description": "La leña conversa en chispas. El sonido más antiguo de la compañía.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Escena tranquila de El crepitar del fuego con ondas de sonido dibujadas",
+      "alt": "Una fogata con chispas, con ondas de sonido dibujadas.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       7,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pajaros-al-amanecer",
+   "name": "Los pájaros al amanecer",
+   "description": "Antes que la luz, el coro. Cada mañana estrenan el mundo sin pedir aplausos.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Escena tranquila de Los pájaros al amanecer con ondas de sonido dibujadas",
+      "alt": "Pájaros que cantan en una rama al salir el sol, con ondas de sonido.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       6,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "silencio",
+   "name": "El silencio",
+   "description": "No es la falta de sonido: es el espacio donde caben todos los demás.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Escena tranquila de El silencio con ondas de sonido dibujadas",
+      "alt": "Un lago en calma al amanecer, con una sola onda de sonido plana.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       1,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "viento-entre-los-arboles",
+   "name": "El viento entre los árboles",
+   "description": "Un mar de hojas. El aire pasa y el bosque entero le responde en voz baja.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Escena tranquila de El viento entre los árboles con ondas de sonido dibujadas",
+      "alt": "Árboles que se inclinan con el viento, con ondas de sonido entre las hojas.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       7,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "campanas-a-lo-lejos",
+   "name": "Las campanas a lo lejos",
+   "description": "Vienen por el aire desde el pueblo, sin prisa. Dicen la hora y algo más.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Escena tranquila de Las campanas a lo lejos con ondas de sonido dibujadas",
+      "alt": "Un campanario lejano en un valle, con ondas de sonido que llegan suaves.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       3,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "primavera",
+   "name": "Primavera",
+   "description": "Todo lo que parecía dormido estaba tomando impulso. Flores, alergias y ganas de empezar.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Paisaje de Primavera",
+      "alt": "Un campo con flores recién abiertas y árboles con brotes.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       1,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "verano",
+   "name": "Verano",
+   "description": "Días largos, fruta fría y sal en la piel. El año, en su hora más alta.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Paisaje de Verano",
+      "alt": "Una playa con sol alto y una sombrilla.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       6,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "otono",
+   "name": "Otoño",
+   "description": "Los árboles enseñan a soltar con elegancia. Luz dorada, aire fresco y café que por fin se antoja.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Paisaje de Otoño",
+      "alt": "Un camino cubierto de hojas doradas y rojizas.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       8,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "invierno",
+   "name": "Invierno",
+   "description": "Frío afuera, lumbre adentro. La estación de las cobijas y los abrazos largos.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Paisaje de Invierno",
+      "alt": "Un paisaje nevado con una casa de ventana encendida.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       5,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "temporada-de-lluvias",
+   "name": "Temporada de lluvias",
+   "description": "Cada tarde, puntual, el cielo se desploma. Huele a tierra mojada y todo reverdece.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Paisaje de Temporada de lluvias",
+      "alt": "Un campo muy verde bajo nubes oscuras y lluvia.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       7,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "lunes",
+   "name": "Lunes",
+   "description": "El más calumniado. También el único que te entrega la semana entera por estrenar.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Hoja de calendario de Lunes con un objeto que lo represente",
+      "alt": "Hoja de calendario del lunes, con un despertador.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       5,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "martes",
+   "name": "Martes",
+   "description": "Sin fama ni drama. El día en que, calladamente, las cosas sí avanzan.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Hoja de calendario de Martes con un objeto que lo represente",
+      "alt": "Hoja de calendario del martes, con una lista de pendientes a medio tachar.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       1,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "miercoles",
+   "name": "Miércoles",
+   "description": "La cima de la colina: desde aquí ya se alcanza a ver el fin de semana.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Hoja de calendario de Miércoles con un objeto que lo represente",
+      "alt": "Hoja de calendario del miércoles, con una colina y una bandera en la cima.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       5,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "jueves",
+   "name": "Jueves",
+   "description": "Víspera de la víspera. Ya huele a viernes, y eso basta para sonreír.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Hoja de calendario de Jueves con un objeto que lo represente",
+      "alt": "Hoja de calendario del jueves, con una taza y un reloj.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       3,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "viernes",
+   "name": "Viernes",
+   "description": "La puerta entreabierta. Por la tarde ya nadie trabaja con las dos manos.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Hoja de calendario de Viernes con un objeto que lo represente",
+      "alt": "Hoja de calendario del viernes, con serpentinas.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       8,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "sabado",
+   "name": "Sábado",
+   "description": "Sin despertador y sin culpa. El día que es todo tuyo, de principio a fin.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Hoja de calendario de Sábado con un objeto que lo represente",
+      "alt": "Hoja de calendario del sábado, con una pelota y una bicicleta.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       6,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "domingo",
+   "name": "Domingo",
+   "description": "Desayuno largo, familia, siesta. Y hacia la tarde, una nostalgia pequeñita que se llama lunes.",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "listos",
+     "imagen": {
+      "describe": "Hoja de calendario de Domingo con un objeto que lo represente",
+      "alt": "Hoja de calendario del domingo, con una mesa puesta para el desayuno.",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       5,
+       8
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "edges": [
+  {
+   "type": "pertenece-a",
+   "from": "quimica",
+   "to": "ciencia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "astronomia",
+   "to": "ciencia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "fauna",
+   "to": "naturaleza"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "flora",
+   "to": "naturaleza"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cocina-tradicional",
+   "to": "sabores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "postres",
+   "to": "sabores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "frutas",
+   "to": "sabores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "colores",
+   "to": "formas-y-colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "geometria",
+   "to": "formas-y-colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "numeros",
+   "to": "formas-y-colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mitologia",
+   "to": "cultura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "maravillas-y-ruinas",
+   "to": "cultura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "literatura-clasica",
+   "to": "cultura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "musica-clasica",
+   "to": "cultura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tiempo-y-calendario",
+   "to": "vida-cotidiana"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "sonidos",
+   "to": "vida-cotidiana"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "metales",
+   "to": "quimica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "gases",
+   "to": "quimica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "planetas",
+   "to": "astronomia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "figuras-del-cielo",
+   "to": "astronomia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "aves",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mamiferos",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "arboles",
+   "to": "flora"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "flores",
+   "to": "flora"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "hidrogeno",
+   "to": "gases"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "helio",
+   "to": "gases"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "carbono",
+   "to": "quimica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "oxigeno",
+   "to": "gases"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "hierro",
+   "to": "metales"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "oro",
+   "to": "metales"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "plata",
+   "to": "metales"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mercurio",
+   "to": "metales"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "silicio",
+   "to": "quimica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "uranio",
+   "to": "metales"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "planeta-mercurio",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "venus",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tierra",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "marte",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "jupiter",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "saturno",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "urano",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "neptuno",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pluton",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "orion",
+   "to": "figuras-del-cielo"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "osa-mayor",
+   "to": "figuras-del-cielo"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "casiopea",
+   "to": "figuras-del-cielo"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "escorpio",
+   "to": "figuras-del-cielo"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cruz-del-sur",
+   "to": "figuras-del-cielo"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pleyades",
+   "to": "figuras-del-cielo"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "via-lactea",
+   "to": "figuras-del-cielo"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ajolote",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pulpo",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "colibri",
+   "to": "aves"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tardigrado",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ballena-azul",
+   "to": "mamiferos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "jaguar",
+   "to": "mamiferos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cuervo",
+   "to": "aves"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mariposa-monarca",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "elefante",
+   "to": "mamiferos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "aguila-real",
+   "to": "aves"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ahuehuete",
+   "to": "arboles"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ceiba",
+   "to": "arboles"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "secuoya",
+   "to": "arboles"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "baobab",
+   "to": "arboles"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "jacaranda",
+   "to": "arboles"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "roble",
+   "to": "arboles"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "sauce-lloron",
+   "to": "arboles"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "olivo",
+   "to": "arboles"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cempasuchil",
+   "to": "flores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "dalia",
+   "to": "flores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "rosa",
+   "to": "flores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "girasol",
+   "to": "flores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "flor-de-loto",
+   "to": "flores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "orquidea",
+   "to": "flores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "nochebuena",
+   "to": "flores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mole",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tacos-al-pastor",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pozole",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "chiles-en-nogada",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tamales",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "paella",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ramen",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pizza-napolitana",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ceviche",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cuscus",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "flan",
+   "to": "postres"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "churros",
+   "to": "postres"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "arroz-con-leche",
+   "to": "postres"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pastel-de-tres-leches",
+   "to": "postres"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pan-de-muerto",
+   "to": "postres"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "baklava",
+   "to": "postres"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tiramisu",
+   "to": "postres"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "helado",
+   "to": "postres"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mango",
+   "to": "frutas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "aguacate",
+   "to": "frutas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "fresa",
+   "to": "frutas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "platano",
+   "to": "frutas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "sandia",
+   "to": "frutas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pina",
+   "to": "frutas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "guayaba",
+   "to": "frutas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pitaya",
+   "to": "frutas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "azul",
+   "to": "colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "rojo",
+   "to": "colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "verde",
+   "to": "colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "amarillo",
+   "to": "colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "morado",
+   "to": "colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "naranja",
+   "to": "colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "rosa-mexicano",
+   "to": "colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "negro",
+   "to": "colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "circulo",
+   "to": "geometria"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "triangulo",
+   "to": "geometria"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cuadrado",
+   "to": "geometria"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "hexagono",
+   "to": "geometria"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "espiral",
+   "to": "geometria"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "esfera",
+   "to": "geometria"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "fractal",
+   "to": "geometria"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cero",
+   "to": "numeros"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pi",
+   "to": "numeros"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "numero-e",
+   "to": "numeros"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "numero-aureo",
+   "to": "numeros"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "siete",
+   "to": "numeros"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "infinito",
+   "to": "numeros"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "unidad-imaginaria",
+   "to": "numeros"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "uno",
+   "to": "numeros"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "quetzalcoatl",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "dragon",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "fenix",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "kraken",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "minotauro",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "grifo",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "nahual",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "sirena",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "unicornio",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "gran-piramide-de-guiza",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "jardines-colgantes",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "coloso-de-rodas",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "faro-de-alejandria",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "templo-de-artemisa",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "estatua-de-zeus",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mausoleo-de-halicarnaso",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "teotihuacan",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "chichen-itza",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "palenque",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "monte-alban",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "machu-picchu",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "petra",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "angkor-wat",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "stonehenge",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "don-quijote",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "la-odisea",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "divina-comedia",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "frankenstein",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "moby-dick",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "los-miserables",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "orgullo-y-prejuicio",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "popol-vuh",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "primero-sueno",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "las-cuatro-estaciones",
+   "to": "musica-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "novena-sinfonia",
+   "to": "musica-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "sonata-claro-de-luna",
+   "to": "musica-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "la-flauta-magica",
+   "to": "musica-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "el-cascanueces",
+   "to": "musica-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "suites-para-violonchelo",
+   "to": "musica-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "sobre-las-olas",
+   "to": "musica-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "lluvia-en-el-techo",
+   "to": "sonidos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "olas-del-mar",
+   "to": "sonidos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "risa-de-bebe",
+   "to": "sonidos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "crepitar-del-fuego",
+   "to": "sonidos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pajaros-al-amanecer",
+   "to": "sonidos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "silencio",
+   "to": "sonidos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "viento-entre-los-arboles",
+   "to": "sonidos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "campanas-a-lo-lejos",
+   "to": "sonidos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "primavera",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "verano",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "otono",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "invierno",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "temporada-de-lluvias",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "lunes",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "martes",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "miercoles",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "jueves",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "viernes",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "sabado",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "domingo",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "mercurio",
+   "to": "planeta-mercurio"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "hierro",
+   "to": "marte"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "cempasuchil",
+   "to": "pan-de-muerto"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "quetzalcoatl",
+   "to": "teotihuacan"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "olas-del-mar",
+   "to": "sobre-las-olas"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "mariposa-monarca",
+   "to": "otono"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "primavera",
+   "to": "jacaranda"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "ceiba",
+   "to": "palenque"
+  }
+ ],
+ "rankings": [
+  {
+   "community": "ciencia",
+   "slug": "elemento-mas-fascinante",
+   "title": "¿Cuál es el elemento más fascinante de la tabla periódica?",
+   "description": "De qué está hecho todo, incluido tú. Vota por el elemento que más te asombra.",
+   "anchor": "quimica",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "constelacion"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Estrellas que se encienden y dibujan una constelación con el nombre del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "hidrogeno",
+    "helio",
+    "carbono",
+    "oxigeno",
+    "hierro",
+    "oro",
+    "plata",
+    "mercurio",
+    "silicio",
+    "uranio"
+   ]
+  },
+  {
+   "community": "ciencia",
+   "slug": "planeta-mas-fascinante",
+   "title": "¿Cuál es el planeta más fascinante del sistema solar?",
+   "description": "Nuestros vecinos alrededor del Sol, cada uno con su carácter. Vota por el mundo que te gustaría visitar.",
+   "anchor": "astronomia",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "constelacion"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Estrellas que se encienden y dibujan una constelación con el nombre del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "planeta-mercurio",
+    "venus",
+    "tierra",
+    "marte",
+    "jupiter",
+    "saturno",
+    "urano",
+    "neptuno",
+    "pluton"
+   ]
+  },
+  {
+   "community": "ciencia",
+   "slug": "figura-del-cielo-mas-bella",
+   "title": "¿Cuál es la figura más bella del cielo nocturno?",
+   "description": "El mismo cielo que miraron tus abuelos y los abuelos de ellos. Vota por el dibujo de estrellas que más te gusta encontrar.",
+   "anchor": "astronomia",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "constelacion"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Estrellas que se encienden y dibujan una constelación con el nombre del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "orion",
+    "osa-mayor",
+    "casiopea",
+    "escorpio",
+    "cruz-del-sur",
+    "pleyades",
+    "via-lactea"
+   ]
+  },
+  {
+   "community": "naturaleza",
+   "slug": "animal-mas-asombroso",
+   "title": "¿Cuál es el animal más asombroso?",
+   "description": "Garras, alas, tentáculos y talentos increíbles. Vota por el animal que más te deja con la boca abierta.",
+   "anchor": "fauna",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "brote"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Hojas y pétalos que brotan alrededor del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "ajolote",
+    "pulpo",
+    "colibri",
+    "tardigrado",
+    "ballena-azul",
+    "jaguar",
+    "cuervo",
+    "mariposa-monarca",
+    "elefante",
+    "aguila-real"
+   ]
+  },
+  {
+   "community": "naturaleza",
+   "slug": "animal-mas-inteligente",
+   "title": "¿Cuál es el animal más inteligente?",
+   "description": "Hay muchas formas de ser listo. Vota por el animal que más te sorprende con lo que sabe hacer.",
+   "anchor": "fauna",
+   "dimension": "inteligencia",
+   "general": "animal-mas-asombroso",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "brote"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Hojas y pétalos que brotan alrededor del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "ajolote",
+    "pulpo",
+    "colibri",
+    "tardigrado",
+    "ballena-azul",
+    "jaguar",
+    "cuervo",
+    "mariposa-monarca",
+    "elefante",
+    "aguila-real"
+   ]
+  },
+  {
+   "community": "naturaleza",
+   "slug": "animal-mas-bello",
+   "title": "¿Cuál es el animal más bello?",
+   "description": "Colores, formas y maneras de moverse. Vota por el animal que te parece más hermoso.",
+   "anchor": "fauna",
+   "dimension": "belleza",
+   "general": "animal-mas-asombroso",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "brote"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Hojas y pétalos que brotan alrededor del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "ajolote",
+    "pulpo",
+    "colibri",
+    "tardigrado",
+    "ballena-azul",
+    "jaguar",
+    "cuervo",
+    "mariposa-monarca",
+    "elefante",
+    "aguila-real"
+   ]
+  },
+  {
+   "community": "naturaleza",
+   "slug": "arbol-mas-majestuoso",
+   "title": "¿Cuál es el árbol más majestuoso?",
+   "description": "Gigantes callados que viven siglos. Vota por el árbol bajo el que te quedarías a mirar hacia arriba.",
+   "anchor": "flora",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "brote"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Hojas y pétalos que brotan alrededor del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "ahuehuete",
+    "ceiba",
+    "secuoya",
+    "baobab",
+    "jacaranda",
+    "roble",
+    "sauce-lloron",
+    "olivo"
+   ]
+  },
+  {
+   "community": "naturaleza",
+   "slug": "flor-mas-bella",
+   "title": "¿Cuál es la flor más bella?",
+   "description": "Color, forma y perfume en su mejor momento. Vota por la flor que pondrías en el centro de la mesa.",
+   "anchor": "flora",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "brote"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Hojas y pétalos que brotan alrededor del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "cempasuchil",
+    "dalia",
+    "rosa",
+    "girasol",
+    "flor-de-loto",
+    "orquidea",
+    "nochebuena"
+   ]
+  },
+  {
+   "community": "sabores",
+   "slug": "platillo-mas-emblematico",
+   "title": "¿Cuál es el platillo tradicional más emblemático?",
+   "description": "Recetas que cuentan la historia de un pueblo. Vota por el platillo que mejor representa a su tierra.",
+   "anchor": "cocina-tradicional",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "vapor"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Vapor y aromas que suben del plato en espirales de color",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "mole",
+    "tacos-al-pastor",
+    "pozole",
+    "chiles-en-nogada",
+    "tamales",
+    "paella",
+    "ramen",
+    "pizza-napolitana",
+    "ceviche",
+    "cuscus"
+   ]
+  },
+  {
+   "community": "sabores",
+   "slug": "mejor-postre",
+   "title": "¿Cuál es el mejor postre?",
+   "description": "Siempre hay lugar para el postre. Vota por el que nunca dejarías pasar.",
+   "anchor": "postres",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "vapor"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Vapor y aromas que suben del plato en espirales de color",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "flan",
+    "churros",
+    "arroz-con-leche",
+    "pastel-de-tres-leches",
+    "pan-de-muerto",
+    "baklava",
+    "tiramisu",
+    "helado"
+   ]
+  },
+  {
+   "community": "sabores",
+   "slug": "fruta-favorita",
+   "title": "¿Cuál es la mejor fruta?",
+   "description": "Dulces, jugosas, de temporada. Vota por la fruta que elegirías todos los días.",
+   "anchor": "frutas",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "vapor"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Vapor y aromas que suben del plato en espirales de color",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "mango",
+    "aguacate",
+    "fresa",
+    "platano",
+    "sandia",
+    "pina",
+    "guayaba",
+    "pitaya"
+   ]
+  },
+  {
+   "community": "formas-y-colores",
+   "slug": "color-mas-bello",
+   "title": "¿Cuál es el color más bello?",
+   "description": "Cuestión de gustos, y aquí se cuentan. Vota por tu color.",
+   "anchor": "colores",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "ola"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Una ola de formas geométricas que recorre la gráfica",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "azul",
+    "rojo",
+    "verde",
+    "amarillo",
+    "morado",
+    "naranja",
+    "rosa-mexicano",
+    "negro"
+   ]
+  },
+  {
+   "community": "formas-y-colores",
+   "slug": "figura-mas-perfecta",
+   "title": "¿Cuál es la figura geométrica más perfecta?",
+   "description": "Formas sencillas que explican medio universo. Vota por la figura que te parece más perfecta.",
+   "anchor": "geometria",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "ola"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Una ola de formas geométricas que recorre la gráfica",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "circulo",
+    "triangulo",
+    "cuadrado",
+    "hexagono",
+    "espiral",
+    "esfera",
+    "fractal"
+   ]
+  },
+  {
+   "community": "formas-y-colores",
+   "slug": "numero-mas-fascinante",
+   "title": "¿Cuál es el número más fascinante?",
+   "description": "Unos cuentan, otros miden y algunos parecen magia. Vota por el número que más te intriga.",
+   "anchor": "numeros",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "ola"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Una ola de formas geométricas que recorre la gráfica",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "cero",
+    "pi",
+    "numero-e",
+    "numero-aureo",
+    "siete",
+    "infinito",
+    "unidad-imaginaria",
+    "uno"
+   ]
+  },
+  {
+   "community": "cultura-clasica",
+   "slug": "criatura-mitologica-mas-poderosa",
+   "title": "¿Cuál es el ser mitológico más poderoso?",
+   "description": "Seres nacidos de la imaginación y la fe de muchos pueblos. Vota, con respeto, por el que te parece más imponente.",
+   "anchor": "mitologia",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "papel-picado"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "La guirnalda de papel picado de la fiesta, con colores del ranking",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "quetzalcoatl",
+    "dragon",
+    "fenix",
+    "kraken",
+    "minotauro",
+    "grifo",
+    "nahual",
+    "sirena",
+    "unicornio"
+   ]
+  },
+  {
+   "community": "cultura-clasica",
+   "slug": "maravilla-del-mundo-antiguo",
+   "title": "¿Cuál es la maravilla más grande del mundo antiguo?",
+   "description": "Siete obras que asombraron a la Antigüedad; solo una sigue en pie. Vota por la que más te habría gustado ver.",
+   "anchor": "maravillas-y-ruinas",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "papel-picado"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "La guirnalda de papel picado de la fiesta, con colores del ranking",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "gran-piramide-de-guiza",
+    "jardines-colgantes",
+    "coloso-de-rodas",
+    "faro-de-alejandria",
+    "templo-de-artemisa",
+    "estatua-de-zeus",
+    "mausoleo-de-halicarnaso"
+   ]
+  },
+  {
+   "community": "cultura-clasica",
+   "slug": "sitio-arqueologico-mas-impresionante",
+   "title": "¿Cuál es el sitio arqueológico más impresionante?",
+   "description": "Ciudades y templos que siguen en pie y siguen hablando. Vota por el lugar que más te impresiona.",
+   "anchor": "maravillas-y-ruinas",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "papel-picado"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "La guirnalda de papel picado de la fiesta, con colores del ranking",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "teotihuacan",
+    "chichen-itza",
+    "palenque",
+    "monte-alban",
+    "machu-picchu",
+    "petra",
+    "angkor-wat",
+    "stonehenge"
+   ]
+  },
+  {
+   "community": "cultura-clasica",
+   "slug": "obra-literaria-clasica",
+   "title": "¿Cuál es la obra literaria clásica más grande?",
+   "description": "Libros que llevan siglos encontrando lectores. Vota por el que más te marcó, o por el que más quieres leer.",
+   "anchor": "literatura-clasica",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "papel-picado"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "La guirnalda de papel picado de la fiesta, con colores del ranking",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "don-quijote",
+    "la-odisea",
+    "divina-comedia",
+    "frankenstein",
+    "moby-dick",
+    "los-miserables",
+    "orgullo-y-prejuicio",
+    "popol-vuh",
+    "primero-sueno"
+   ]
+  },
+  {
+   "community": "cultura-clasica",
+   "slug": "obra-musical-clasica",
+   "title": "¿Cuál es la obra musical clásica más grande?",
+   "description": "Música escrita hace mucho que todavía eriza la piel. Vota por la obra que nunca te cansas de escuchar.",
+   "anchor": "musica-clasica",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "papel-picado"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "La guirnalda de papel picado de la fiesta, con colores del ranking",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "las-cuatro-estaciones",
+    "novena-sinfonia",
+    "sonata-claro-de-luna",
+    "la-flauta-magica",
+    "el-cascanueces",
+    "suites-para-violonchelo",
+    "sobre-las-olas"
+   ]
+  },
+  {
+   "community": "vida-cotidiana",
+   "slug": "sonido-mas-bonito",
+   "title": "¿Cuál es el sonido más bonito del mundo?",
+   "description": "Cierra los ojos y escucha. Vota por el sonido que te hace sentir en paz.",
+   "anchor": "sonidos",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "lluvia-suave"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Gotas de luz que caen despacio y suenan como una lluvia suave",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "lluvia-en-el-techo",
+    "olas-del-mar",
+    "risa-de-bebe",
+    "crepitar-del-fuego",
+    "pajaros-al-amanecer",
+    "silencio",
+    "viento-entre-los-arboles",
+    "campanas-a-lo-lejos"
+   ]
+  },
+  {
+   "community": "vida-cotidiana",
+   "slug": "mejor-estacion-del-ano",
+   "title": "¿Cuál es la mejor estación del año?",
+   "description": "Calor, hojas secas, frío o aguaceros. Vota por la época del año en que mejor te sientes.",
+   "anchor": "tiempo-y-calendario",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "lluvia-suave"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Gotas de luz que caen despacio y suenan como una lluvia suave",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "primavera",
+    "verano",
+    "otono",
+    "invierno",
+    "temporada-de-lluvias"
+   ]
+  },
+  {
+   "community": "vida-cotidiana",
+   "slug": "mejor-dia-de-la-semana",
+   "title": "¿Cuál es el mejor día de la semana?",
+   "description": "Siete candidatos y una rivalidad eterna entre el lunes y el viernes. Vota por tu día.",
+   "anchor": "tiempo-y-calendario",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "lluvia-suave"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Gotas de luz que caen despacio y suenan como una lluvia suave",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "lunes",
+    "martes",
+    "miercoles",
+    "jueves",
+    "viernes",
+    "sabado",
+    "domingo"
+   ]
+  }
+ ]
+}

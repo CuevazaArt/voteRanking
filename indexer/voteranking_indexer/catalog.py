@@ -45,12 +45,119 @@ def ranking_id(conn: Connection, community: str, slug: str) -> int:
 
 def add_node(conn: Connection, kind: str, slug: str, name: str | None = None,
              description: str = "", attrs: dict | None = None) -> int:
-    """Crea un nodo, o actualiza su nombre y descripción si ya existe."""
-    return conn.execute(
+    """Crea un nodo, o actualiza su nombre y descripción si ya existe.
+
+    Si `attrs` trae un postulado, su etiqueta se guarda con historia en
+    `candidate_labels` (ver `set_label`) y no se repite en el nodo.
+    """
+    attrs = dict(attrs or {})
+    postulado = attrs.pop("postulado", None)
+    node_id = conn.execute(
         "INSERT INTO nodes (kind, slug, name, description, attrs) VALUES (%s, %s, %s, %s, %s) "
         "ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description, "
         "attrs = EXCLUDED.attrs RETURNING id",
-        (kind, slug, name or slug.replace("-", " ").capitalize(), description, Jsonb(attrs or {})),
+        (kind, slug, name or slug.replace("-", " ").capitalize(), description, Jsonb(attrs)),
+    ).fetchone()["id"]
+    if postulado is not None:
+        set_label(conn, node_id, label_from_postulado(name or slug, description, postulado))
+    return node_id
+
+
+# ---- Etiquetas con historia (migración 0006, docs/POSTULADO_TIPO.md) ----
+
+_LABEL_FIELDS = ("title", "motto", "image", "animation", "sound", "notices", "meta", "status")
+
+
+def label_from_postulado(title: str, motto: str, postulado: dict) -> dict:
+    """Traduce el postulado de un catálogo (attrs.postulado) a una etiqueta."""
+    meta = {k: v for k, v in postulado.items()
+            if k not in ("imagen", "animacion", "sonido", "avisos", "estado")}
+    return {
+        "title": title,
+        "motto": motto,
+        "image": postulado.get("imagen", {}),
+        "animation": postulado.get("animacion", {}),
+        "sound": postulado.get("sonido", {}),
+        "notices": list(postulado.get("avisos", [])),
+        "meta": meta,
+        "status": "ready" if postulado.get("estado") == "listo" else "draft",
+    }
+
+
+def current_label(conn: Connection, node: int | str) -> dict | None:
+    """La etiqueta vigente de un postulado, por id o por slug."""
+    node_id = node if isinstance(node, int) else _node_id(conn, node)
+    return conn.execute(
+        "SELECT * FROM candidate_labels WHERE node_id = %s AND valid_to IS NULL", (node_id,)
+    ).fetchone()
+
+
+def set_label(conn: Connection, node: int | str, label: dict, *, source: str = "catalogo",
+              proposed_by: int | None = None, decided_by: int | None = None,
+              reason: str = "", at: str | datetime | None = None) -> int:
+    """Guarda una etiqueta como versión nueva y cierra la anterior.
+
+    Si la etiqueta es igual a la vigente no cambia nada, así que cargar el
+    mismo catálogo dos veces no inventa historia. El título visible del nodo
+    sigue a la etiqueta. Las horas salen del reloj y no del inicio de la
+    transacción, para que dos versiones seguidas no compartan la misma hora.
+    """
+    node_id = node if isinstance(node, int) else _node_id(conn, node)
+    new = {
+        "title": label["title"], "motto": label.get("motto", ""),
+        "image": label.get("image", {}), "animation": label.get("animation", {}),
+        "sound": label.get("sound", {}), "notices": list(label.get("notices", [])),
+        "meta": label.get("meta", {}), "status": label.get("status", "draft"),
+    }
+    current = current_label(conn, node_id)
+    if current is not None:
+        if all(current[f] == new[f] for f in _LABEL_FIELDS):
+            return current["id"]
+        conn.execute(
+            "UPDATE candidate_labels SET valid_to = COALESCE(%s, clock_timestamp()) WHERE id = %s",
+            (_when(at), current["id"]),
+        )
+    label_id = conn.execute(
+        "INSERT INTO candidate_labels (node_id, title, motto, image, animation, sound, notices, "
+        "meta, status, source, proposed_by, decided_by, reason, valid_from) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, COALESCE(%s, clock_timestamp())) RETURNING id",
+        (node_id, new["title"], new["motto"], *(Jsonb(new[f]) for f in ("image", "animation", "sound")),
+         new["notices"], Jsonb(new["meta"]), new["status"], source, proposed_by, decided_by,
+         reason, _when(at)),
+    ).fetchone()["id"]
+    conn.execute("UPDATE nodes SET name = %s WHERE id = %s", (new["title"], node_id))
+    return label_id
+
+
+def retire_label(conn: Connection, node: int | str, at: str | datetime | None = None) -> None:
+    """Cierra la etiqueta vigente sin poner otra (p. ej., por un pedido de retiro)."""
+    node_id = node if isinstance(node, int) else _node_id(conn, node)
+    conn.execute(
+        "UPDATE candidate_labels SET valid_to = COALESCE(%s, clock_timestamp()) "
+        "WHERE node_id = %s AND valid_to IS NULL",
+        (_when(at), node_id),
+    )
+
+
+def set_presentation(conn: Connection, ranking: int, attrs: dict, *, source: str = "catalogo",
+                     decided_by: int | None = None, reason: str = "",
+                     at: str | datetime | None = None) -> int:
+    """Guarda la presentación de un ranking (preset y timbre) con historia."""
+    current = conn.execute(
+        "SELECT id, attrs FROM ranking_presentations WHERE ranking_id = %s AND valid_to IS NULL",
+        (ranking,),
+    ).fetchone()
+    if current is not None:
+        if current["attrs"] == attrs:
+            return current["id"]
+        conn.execute(
+            "UPDATE ranking_presentations SET valid_to = COALESCE(%s, clock_timestamp()) WHERE id = %s",
+            (_when(at), current["id"]),
+        )
+    return conn.execute(
+        "INSERT INTO ranking_presentations (ranking_id, attrs, source, decided_by, reason, valid_from) "
+        "VALUES (%s, %s, %s, %s, %s, COALESCE(%s, clock_timestamp())) RETURNING id",
+        (ranking, Jsonb(attrs), source, decided_by, reason, _when(at)),
     ).fetchone()["id"]
 
 
@@ -59,7 +166,7 @@ def link(conn: Connection, type_: str, from_slug: str, to_slug: str,
     """Relaciona dos nodos. Si la relación ya está vigente, no hace nada."""
     conn.execute(
         "INSERT INTO edges (type, from_node, to_node, valid_from) "
-        "VALUES (%s, %s, %s, COALESCE(%s, now())) "
+        "VALUES (%s, %s, %s, COALESCE(%s, clock_timestamp())) "
         "ON CONFLICT (type, from_node, to_node) WHERE valid_to IS NULL DO NOTHING",
         (type_, _node_id(conn, from_slug), _node_id(conn, to_slug), _when(since)),
     )
@@ -69,7 +176,7 @@ def unlink(conn: Connection, type_: str, from_slug: str, to_slug: str,
            at: str | datetime | None = None) -> None:
     """Termina una relación. No se borra: queda en la historia con su fecha de fin."""
     conn.execute(
-        "UPDATE edges SET valid_to = COALESCE(%s, now()) "
+        "UPDATE edges SET valid_to = COALESCE(%s, clock_timestamp()) "
         "WHERE type = %s AND from_node = %s AND to_node = %s AND valid_to IS NULL",
         (_when(at), type_, _node_id(conn, from_slug), _node_id(conn, to_slug)),
     )
@@ -200,6 +307,8 @@ def load(conn: Connection, data: dict) -> dict:
             status=r.get("status", "nomination"), description=r.get("description", ""),
             move_cooldown_seconds=r.get("move_cooldown_seconds"), cost_unit=r.get("cost_unit"),
         )
+        if "presentacion" in r:
+            set_presentation(conn, rid, r["presentacion"])
         seasons = list(r.get("seasons", []))
         if "season_plan" in r:
             # El paradigma provisional (paradigma.py): temporadas trimestrales
