@@ -56,6 +56,7 @@ Si no, se guarda con el motivo: ranking desconocido, sin temporada, candidato de
 - El **primer voto** de una wallet en una temporada de un ranking es su **voto gratis**.
 - Los siguientes son **pagados**. El voto número *n* cuesta `unidad × (n-1)²`: con unidad 1000, el segundo cuesta 1000 drops, el tercero 4000, el cuarto 9000. Si el pago no alcanza, no cuenta.
 - Los votos pagados **se quedan** en su candidato toda la temporada.
+- Hay un **tope de 10 votos pagados** por wallet en cada temporada de un ranking (`VR_MAX_PAID_VOTES`). El voto gratis va aparte. Un pago más allá del tope no cuenta, aunque pague de más. Juan eligió esta propuesta, la "media", el 13 de diciembre de 2026: el precio sube con cada voto y el dinero pesa con límite.
 
 > **Ejemplo.** Ana vota por Merlín: gratis. Vuelve a votar por Merlín pagando 500 drops: no alcanza, no cuenta. Paga 1000: cuenta. Merlín tiene 2 votos de Ana y su siguiente voto costaría 4000.
 
@@ -117,7 +118,7 @@ Juan pidió un paradigma inicial que se ajuste con la experiencia. Estos valores
 | Duración de una temporada | 3 meses (temporada 1: del 1 de diciembre de 2026 al 28 de febrero de 2027) | `SEASON_MONTHS`, o `season_plan` de cada ranking en el catálogo |
 | Espera para mover el voto gratis | 7 días | `VR_MOVE_COOLDOWN_SECONDS` (604800) |
 | Rondas de miembros nuevos | una al inicio de cada temporada, con 2 semanas para postular | `NEW_MEMBER_ROUND_DAYS`; las rondas se operan en el hito del foro |
-| Fórmula del costo | abierta, sin cambios: `1000 × (n-1)²` drops | `cost.py` |
+| Fórmula del costo | elegida por Juan (propuesta "media"): `unidad × (n-1)²`, con tope de 10 votos pagados por wallet, ranking y temporada. La unidad sigue provisional: 1000 drops | `cost.py`, `VR_COST_UNIT_DROPS`, `VR_MAX_PAID_VOTES` |
 
 En el catálogo, un ranking puede pedir `"season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"}` y el lector crea las temporadas trimestrales seguidas (4 por defecto, `count` lo cambia). Una temporada abierta que ya exista recibe su fecha de fin sin duplicarse. Las temporadas empiezan siempre el día 1 a medianoche UTC.
 
@@ -130,7 +131,8 @@ Además de lo que ya había (`/health`, `/config`, `/rankings`, `/timeline`):
 | `/rankings/{comunidad}/{ranking}` | Posiciones de hoy. Con `?view=alltime`, el histórico. Con `?season=1`, una temporada pasada. |
 | `/rankings/{comunidad}/{ranking}/info` | Ficha: etapa, dimensiones hermanas, temporadas y huellas de sus fotos. |
 | `/rankings/{comunidad}/{ranking}/history` | Historia de posiciones de una temporada. |
-| `/rankings/{comunidad}/{ranking}/wallet/{wallet}` | Cuántos votos lleva esa wallet, cuánto cuesta el siguiente, dónde está su voto gratis y desde cuándo puede moverlo. |
+| `/rankings/{comunidad}/{ranking}/wallet/{wallet}` | Cuántos votos lleva esa wallet, cuántos pagados de su tope, cuánto cuesta el siguiente, dónde está cada voto vigente, dónde está su voto gratis y desde cuándo puede moverlo. |
+| `/votes/{cadena}/{tx}` | El veredicto de un pago de voto: si contó, de qué tipo fue, de dónde se movió y cómo quedó su candidato; o por qué no contó. `found: false` mientras el lector no lo lee. La web lo usa para confirmar el voto recién firmado. |
 | `/network` | La red completa: nodos, rankings y relaciones vigentes. |
 | `/rankings/{comunidad}/{ranking}/radar` | El ranking y sus dimensiones hermanas lado a lado: qué parte de los votos de cada eje tiene cada candidato. Acepta `?view=alltime`. |
 | `/search?q=` | Buscador de rankings, candidatos y nodos. No distingue acentos ni mayúsculas; primero lo que empieza con lo escrito. |

@@ -9,8 +9,9 @@ Juan eligió el 14 de diciembre de 2026 esta base: **ECharts** para las gráfica
 | ECharts | Barras, posiciones, radar, red y pulso de votos, con sus animaciones de entrada y de cambio | `frontend/components/*Chart*.tsx`, `RankingBars.tsx` |
 | Motion | Resortes al tocar botones, el podio que se reacomoda al cambiar de vista, números que cuentan | `MotionRoot.tsx`, `Podium.tsx`, `AnimatedNumber.tsx` |
 | CSS | Entradas de tarjetas y podios, que se ven aunque no cargue JavaScript | `frontend/app/globals.css` |
-| Sonido | Fanfarria al votar y sonidos cortos de la interfaz, hechos con Web Audio | `frontend/lib/sound.ts` |
-| Papel picado | La celebración del voto, en canvas | `frontend/lib/celebrate.ts` |
+| Sonido | Dos notas al firmar, fanfarria al confirmarse el voto y sonidos cortos de la interfaz, hechos con Web Audio | `frontend/lib/sound.ts` |
+| Papel picado | La celebración del voto en dos tiempos, en canvas: destello al firmar; guirnalda de papel picado y confeti al confirmarse | `frontend/lib/celebrate.ts` |
+| Sello | "Voto confirmado", en la hoja del voto; con reducir movimiento aparece fijo | `VoteSheet.tsx`, `globals.css` |
 
 ## Reglas
 
@@ -22,5 +23,6 @@ Juan eligió el 14 de diciembre de 2026 esta base: **ECharts** para las gráfica
 ## Subhito pendiente, para "Voto y fiesta"
 
 - Identidad visual propia (paleta, tipografía, ilustraciones).
-- Sonidos más trabajados con archivos, encargados o con licencia clara. Se suman en `sound.ts` sin cambiar a quien los usa.
-- La celebración completa del voto en dos tiempos.
+- Sonidos más trabajados con archivos, encargados o con licencia clara. Ya hay dónde ponerlos: `loadSample("signed" | "confirmed" | "tap" | …, dirección)` en `sound.ts` hace que el archivo suene en lugar del sintetizado, sin cambiar a quien lo usa.
+
+La celebración del voto en dos tiempos ya está construida (ver [VOTO_Y_FIESTA.md](VOTO_Y_FIESTA.md)). Usa los colores actuales; cuando exista la identidad propia, se cambian en `celebrate.ts` (`COLORS`) y en `globals.css`.

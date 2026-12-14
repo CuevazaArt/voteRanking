@@ -3,8 +3,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import MotionRoot from "@/components/MotionRoot";
 import SoundToggle from "@/components/SoundToggle";
+import { WalletChip, WalletProvider } from "@/components/WalletProvider";
 
 export const metadata = {
+  // Para que las imágenes de compartir tengan dirección completa.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: { default: "voteRanking", template: "%s · voteRanking" },
   description: "Los Óscar de los fans: públicos, abiertos y para siempre. Rankings votados por las comunidades, sobre XRPL.",
 };
@@ -16,6 +19,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="es">
       <body>
         <a href="#contenido" className="skip">Saltar al contenido</a>
+        <WalletProvider>
         <header className="site-header">
           <Link href="/" className="brand" aria-label="voteRanking, inicio">
             <span aria-hidden="true" className="brand-mark">▲</span> voteRanking
@@ -26,11 +30,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <li><Link href="/#rankings">Rankings</Link></li>
               <li><Link href="/red">La red</Link></li>
               <li><Link href="/buscar">Buscar</Link></li>
+              <li><Link href="/guia/wallet">Guía de wallet</Link></li>
             </ul>
           </nav>
-          <SoundToggle />
+          <div className="header-tools">
+            <WalletChip />
+            <SoundToggle />
+          </div>
         </header>
         <main id="contenido" tabIndex={-1}><MotionRoot>{children}</MotionRoot></main>
+        </WalletProvider>
         <footer className="footer">
           <p>
             <strong>Prototipo experimental, solo en la Testnet de XRPL.</strong> No usa dinero real.

@@ -10,7 +10,8 @@ Reglas (docs/DATOS_EN_RED.md las explica con ejemplos):
    hora del voto en la cadena y el candidato ya es miembro del ranking.
 2. El primer voto de una wallet en la temporada es su voto gratis.
 3. Los siguientes son pagados: el voto número n cuesta unidad × (n-1)² y
-   queda fijo en su candidato toda la temporada.
+   queda fijo en su candidato toda la temporada. Hay un tope de votos
+   pagados por wallet en cada temporada de un ranking.
 4. El voto gratis se puede mover a otro candidato con un memo que lo pide
    de forma explícita, respetando un tiempo de espera entre cambios. El voto
    anterior no se borra: deja de estar vigente y queda en la historia.
@@ -26,6 +27,7 @@ from decimal import Decimal
 from psycopg import Connection
 
 from .cost import vote_cost_drops
+from .paradigma import MAX_PAID_VOTES
 
 # Por qué un pago no contó como voto.
 UNKNOWN_RANKING = "unknown_ranking"        # el ranking no está en el catálogo
@@ -36,6 +38,7 @@ RETIRED_CANDIDATE = "retired_candidate"    # el candidato ya había sido retirad
 UNDERPAID = "underpaid"                    # lo pagado no cubre el costo del voto
 SAME_CANDIDATE = "same_candidate"          # pidió mover el voto a donde ya estaba
 COOLDOWN = "cooldown"                      # pidió moverlo antes del tiempo de espera
+PAID_CAP = "paid_cap"                      # ya usó todos sus votos pagados de la temporada
 
 _ENGINE_LOCK = 0x766F7466  # un solo proceso aplica votos a la vez
 
@@ -46,6 +49,7 @@ class Rules:
 
     cost_unit: int               # unidad del costo cuadrático, en la unidad mínima de la cadena
     move_cooldown_seconds: int   # espera entre un cambio del voto gratis y el siguiente
+    max_paid_votes: int = MAX_PAID_VOTES  # tope de votos pagados por wallet y temporada
 
 
 def lock(conn: Connection) -> None:
@@ -136,6 +140,8 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
         unit = ranking["cost_unit"] if ranking["cost_unit"] is not None else rules.cost_unit
         cost = vote_cost_drops(number, int(unit))
         verdict.update(kind="paid", vote_number=number, cost=cost)
+        if paid >= rules.max_paid_votes:
+            return reject(PAID_CAP)
         if v["amount"] < cost:
             return reject(UNDERPAID)
 

@@ -9,9 +9,9 @@ import PositionsChart from "@/components/PositionsChart";
 import RadarChart from "@/components/RadarChart";
 import RankingBars from "@/components/RankingBars";
 import ViewTabs from "@/components/ViewTabs";
-import VoteButton from "@/components/VoteButton";
+import VoteArena from "@/components/VoteArena";
 import {
-  fetchConfig, fetchHistory, fetchRadar, fetchRanking, fetchRankingInfo, voteCostDrops,
+  fetchConfig, fetchHistory, fetchRadar, fetchRanking, fetchRankingInfo,
 } from "@/lib/api";
 import {
   daysLeft, describeRanking, displayName, formatDay, movement, parseSeason, parseView, plural,
@@ -99,6 +99,9 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
   const left = season && seasonState(season, now) === "en curso" ? daysLeft(season.ends_at, now) : null;
   const viewWords = view === "alltime" ? "histórico, de todas las temporadas" : `de la temporada ${season?.number ?? ""}`;
   const unit = info.cost_unit ?? config.data.cost_unit_drops;
+  // Se vota sobre la tabla de la temporada que corre, no sobre el histórico ni una temporada pasada.
+  const open = Boolean(current && seasonState(current, now) === "en curso");
+  const votable = current && view === "today" && seasonNumber === undefined;
 
   return (
     <>
@@ -148,6 +151,20 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
           color: colorFor(r.candidate),
           climbed: view === "today" ? moved.get(r.candidate) ?? 0 : 0,
         }))} />
+      )}
+
+      {votable ? (
+        <VoteArena
+          community={community} ranking={ranking} title={info.title} rows={rows.data}
+          season={open && current ? current.number : null}
+          projectAccount={config.data.project_account} costUnit={unit}
+          cooldownSeconds={info.move_cooldown_seconds ?? config.data.move_cooldown_seconds ?? 7 * 86400}
+          maxPaid={info.max_paid_votes ?? config.data.paradigm?.max_paid_votes ?? 10}
+        />
+      ) : current && (
+        <p className="note">
+          Se vota en la temporada que corre: <Link href={base}>ir a votar en la temporada {current.number}</Link>.
+        </p>
       )}
 
       <ChartFigure
@@ -224,24 +241,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
         </div>
       </section>
 
-      <section className="card" aria-labelledby="votar-titulo">
-        <h2 id="votar-titulo">Votar</h2>
-        <p>
-          Necesitas una wallet de Testnet (Xaman). Tu primer voto de la temporada es gratis y lo puedes mover;
-          los siguientes cuestan cada vez más:{" "}
-          {[2, 3, 4].map((n) => `voto ${n}: ${voteCostDrops(n, unit)} drops`).join(" · ")}.
-        </p>
-        <ParadigmNote paradigm={config.data.paradigm} />
-        <ul className="vote-list">
-          {rows.data.map((r) => (
-            <li key={r.candidate}>
-              <span>{r.position}º {displayName(r)}</span>
-              <VoteButton community={community} ranking={ranking} candidate={r.candidate}
-                          label={displayName(r)} projectAccount={config.data.project_account} />
-            </li>
-          ))}
-        </ul>
-      </section>
+      <ParadigmNote paradigm={config.data.paradigm} />
     </>
   );
 }

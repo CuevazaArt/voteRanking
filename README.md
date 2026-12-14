@@ -26,6 +26,7 @@
 | [docs/RECURSOS_Y_STACK.md](docs/RECURSOS_Y_STACK.md) | Propuesta de recursos, tecnologías y costos por etapa para crecer. |
 | [docs/PLAN_ALPHA.md](docs/PLAN_ALPHA.md) | Plan de la versión alpha: stack, hitos y costos. |
 | [docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md) | El modelo de datos: la red, las reglas del voto con ejemplos, temporadas e historia. |
+| [docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md) | Cómo se vota en la web, el modo práctica y la celebración del voto. |
 | [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md) | Paso a paso para abrir Vercel, Render y Neon y publicar. |
 | [frontend/](frontend/) | Interfaz: Next.js, ECharts, wallet Xaman y celebración del voto. |
 | [indexer/](indexer/) | Lector en Python con un adaptador por cadena (hoy XRPL con xrpl-py), FastAPI y PostgreSQL. |
@@ -42,11 +43,11 @@ python -m voteranking_indexer serve   # lee la Testnet y sirve la API en un solo
 
 # 2. Interfaz (puerto 3000)
 cd frontend && npm install
-cp .env.example .env.local   # pon tu clave de API de Xaman
+cp .env.example .env.local   # pon tu clave de API de Xaman; sin ella se vota en modo práctica
 npm run dev
 ```
 
-Sin el lector corriendo, la interfaz muestra datos de ejemplo.
+Sin el lector corriendo, la interfaz muestra datos de ejemplo. Sin clave de Xaman, la interfaz vota en modo práctica: una wallet de mentira cuyos votos se quedan en el navegador.
 
 ## Pruebas y publicación
 
@@ -55,7 +56,7 @@ Sin el lector corriendo, la interfaz muestra datos de ejemplo.
 
 ## Estado
 
-Versión alpha en construcción. El modelo de datos ya tiene red, dimensiones, temporadas e historia ([docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md)); la interfaz todavía no los muestra. Faltan el ranking de fans y el foro. La economía se decide más adelante.
+Versión alpha en construcción. El modelo de datos ya tiene red, dimensiones, temporadas e historia ([docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md)); la interfaz ya los muestra y ya se puede votar, por ahora en modo práctica ([docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md)). Falta probar el voto con Xaman y la Testnet de verdad, el ranking de fans y el foro. La economía se decide más adelante.
 
 ## Aviso
 
