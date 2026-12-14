@@ -6,7 +6,7 @@ import os
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
-from .paradigma import MOVE_COOLDOWN_SECONDS
+from .paradigma import MAX_PAID_VOTES, MOVE_COOLDOWN_SECONDS
 
 # Prototipo experimental: solo se permiten nodos de la Testnet o Devnet de XRPL.
 # No hay camino a la red principal (mainnet) habilitado.
@@ -39,6 +39,8 @@ class Settings:
     # Espera entre un cambio del voto gratis y el siguiente. Provisional:
     # 7 días, del paradigma inicial (paradigma.py), que se ajusta con la experiencia.
     move_cooldown_seconds: int = MOVE_COOLDOWN_SECONDS
+    # Tope de votos pagados por wallet, ranking y temporada (propuesta "media").
+    max_paid_votes: int = MAX_PAID_VOTES
     # Cada cuánto se guarda el avance de lectura cuando no llegan votos. Es
     # largo a propósito: la base de Neon se duerme si nadie la toca, y así no
     # gasta horas del plan gratis.
@@ -58,6 +60,7 @@ class Settings:
             chains=parse_chains(os.environ.get("VR_CHAINS", "xrpl-testnet")),
             database_url=os.environ.get("DATABASE_URL", ""),
             move_cooldown_seconds=int(os.environ.get("VR_MOVE_COOLDOWN_SECONDS", str(MOVE_COOLDOWN_SECONDS))),
+            max_paid_votes=int(os.environ.get("VR_MAX_PAID_VOTES", str(MAX_PAID_VOTES))),
             cursor_save_seconds=float(os.environ.get("VR_CURSOR_SAVE_SECONDS", "3600")),
             seed_example=os.environ.get("VR_SEED_EXAMPLE", "").lower() in {"1", "true", "si", "sí"},
         )
@@ -66,7 +69,7 @@ class Settings:
         """Las reglas generales del voto (ver engine.py)."""
         from .engine import Rules
 
-        return Rules(self.cost_unit_drops, self.move_cooldown_seconds)
+        return Rules(self.cost_unit_drops, self.move_cooldown_seconds, self.max_paid_votes)
 
     def adapters(self) -> list:
         """Un adaptador por cada cadena activa (ver chains/__init__.py)."""

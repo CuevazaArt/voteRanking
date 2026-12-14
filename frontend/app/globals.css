@@ -214,7 +214,7 @@ button:active, .button-link:active { transform: scale(0.96); }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .sound-toggle {
-  min-height: 40px; padding: 6px 14px; font-size: 0.9rem;
+  min-height: 44px; padding: 6px 14px; font-size: 0.9rem;
   background: var(--panel-2); border: 1px solid var(--line);
 }
 .sound-toggle[aria-pressed="false"] { color: var(--muted); }
@@ -323,3 +323,128 @@ th { font-weight: 700; color: var(--muted); }
   h1, .brand-mark { color: CanvasText; background: none; }
   .tab[aria-current="page"], .chip[aria-current="page"] { outline: 2px solid Highlight; }
 }
+
+/* ---- Wallet en la cabecera ---- */
+.header-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wallet-slot { display: inline-flex; }
+.wallet-chip {
+  min-height: 44px; padding: 6px 14px; font-size: 0.9rem;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px;
+}
+.wallet-on { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
+.wallet-on .link-button { min-height: 44px; padding: 4px 10px; }
+.wallet-on code { font-size: 0.85rem; }
+.link-button {
+  min-height: 32px; padding: 4px 6px; font-weight: 600; color: var(--link);
+  background: none; border-radius: 6px; text-decoration: underline; text-underline-offset: 3px;
+}
+button.secondary {
+  background: var(--panel-2); border: 1px solid var(--line);
+}
+
+/* ---- Donde se vota ---- */
+.arena { position: relative; overflow: hidden; }
+.arena::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--rainbow);
+}
+.practice-note {
+  background: rgba(58, 134, 255, 0.14); border: 1px solid #6aa5ff; border-radius: 10px;
+  padding: 8px 12px; margin: 0 0 12px; font-size: 0.95rem;
+}
+.arena-list { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
+.arena-list li {
+  display: grid; align-items: center; gap: 4px 12px;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+  grid-template-areas: "place name button" "place votes button" "bar bar bar";
+  padding: 10px 12px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+  border-left: 5px solid var(--accent, var(--line));
+}
+.arena-list li[data-mine] { border-color: var(--gold); border-left-color: var(--accent, var(--gold)); background: rgba(255, 209, 102, 0.08); }
+.arena-place { grid-area: place; font-weight: 800; font-size: 1.15rem; }
+.arena-name { grid-area: name; font-weight: 700; overflow-wrap: anywhere; }
+.arena-mine {
+  display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px;
+  background: var(--gold); color: #1a1205; font-size: 0.75rem; font-weight: 800; vertical-align: middle;
+}
+.arena-votes { grid-area: votes; color: var(--muted); font-size: 0.9rem; }
+.arena-bar { grid-area: bar; height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
+.arena-bar span { display: block; height: 100%; background: var(--accent, var(--link)); border-radius: 999px; transform-origin: left; }
+.arena-list button { grid-area: button; }
+
+/* ---- La hoja del voto ---- */
+dialog.sheet {
+  width: 100%; max-width: 560px; max-height: 92dvh; margin: auto auto 0; padding: 0;
+  color: var(--text); background: #1a1033; border: 1px solid var(--line); border-bottom: 0;
+  border-radius: 22px 22px 0 0; overflow: auto;
+}
+dialog.sheet[open] { animation: sheet-up 0.32s var(--ease); }
+dialog.sheet::backdrop { background: rgba(5, 3, 15, 0.72); }
+.sheet-body { position: relative; padding: 18px 18px 24px; display: grid; gap: 12px; }
+.sheet-body h2 { margin: 0; font-size: 1.5rem; padding-right: 48px; }
+.sheet-body h2:focus { outline: none; }
+.sheet-body p { margin: 0; }
+.sheet-ranking { color: var(--muted); }
+.sheet-close {
+  position: absolute; top: 12px; right: 12px; width: 44px; min-height: 44px; padding: 0;
+  background: var(--panel-2); border: 1px solid var(--line);
+}
+.steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 52px 0 0; font-size: 0.85rem; color: var(--muted); }
+.steps li { flex: 1; padding-top: 8px; border-top: 4px solid var(--line); }
+.steps li[data-done="true"] { border-top-color: #06d6a0; }
+.steps li[aria-current="step"] { border-top-color: var(--gold); color: var(--text); font-weight: 700; }
+.sheet-status { display: grid; gap: 10px; justify-items: start; }
+.sheet-status:empty { display: none; }
+.sheet-error { border-left: 4px solid #ff6b81; padding-left: 10px; }
+.signed-line { font-weight: 700; color: #7ff0c3; }
+.standing { font-size: 1.05rem; }
+.waiting { color: var(--muted); }
+.waiting::after { content: "…"; animation: blink 1.2s ease-in-out infinite; }
+.qr { margin: 0; }
+.qr img { display: block; background: #fff; padding: 8px; border-radius: 12px; max-width: 100%; height: auto; }
+.qr figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+.choices { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.choices li { display: grid; gap: 4px; }
+.choices button { width: 100%; min-height: 52px; font-size: 1.05rem; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sheet-actions [role="status"]:empty { display: none; }
+/* El sello de la boleta: aparece al confirmarse el voto. */
+.stamp {
+  justify-self: center; padding: 6px 18px; border: 4px double var(--gold); border-radius: 10px;
+  color: var(--gold); font-weight: 900; font-size: 1.35rem; letter-spacing: 0.04em;
+  transform: rotate(-6deg); animation: stamp-in 0.45s var(--ease) both;
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(28px); opacity: 0; }
+}
+@keyframes stamp-in {
+  from { transform: rotate(-14deg) scale(2.4); opacity: 0; }
+}
+@keyframes blink {
+  50% { opacity: 0.25; }
+}
+
+@media (min-width: 640px) {
+  dialog.sheet { margin: auto; border-bottom: 1px solid var(--line); border-radius: 22px; }
+  .arena-list li {
+    grid-template-columns: 2.6rem minmax(0, 1.2fr) minmax(80px, 1fr) auto auto;
+    grid-template-areas: "place name bar votes button";
+  }
+}
+@media (forced-colors: active) {
+  .arena-mine, .stamp { border: 1px solid CanvasText; }
+  .steps li[aria-current="step"] { border-top-color: Highlight; }
+}
+
+/* ---- Guía de wallet y página para compartir ---- */
+.guide { max-width: 68ch; }
+.guide ol { padding-left: 1.4rem; display: grid; gap: 10px; }
+.guide li::marker { font-weight: 800; color: var(--gold); }
+.share-card {
+  display: grid; gap: 12px; justify-items: start; padding: 24px 20px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  border-top: 6px solid var(--accent, var(--gold));
+}
+.share-card .share-name { font-size: clamp(2rem, 9vw, 3.4rem); font-weight: 900; line-height: 1.05; margin: 0; }
+.share-card img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }

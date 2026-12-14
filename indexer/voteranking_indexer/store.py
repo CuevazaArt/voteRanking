@@ -302,6 +302,7 @@ class Store:
             ],
             "move_cooldown_seconds": self.rules.move_cooldown_seconds if cooldown is None else cooldown,
             "cost_unit": self.rules.cost_unit if unit is None else int(unit),
+            "max_paid_votes": self.rules.max_paid_votes,
             "seasons": [
                 {"number": s["number"], "starts_at": _iso(s["starts_at"]), "ends_at": _iso(s["ends_at"]),
                  "snapshot_hash": s["hash"],
@@ -314,7 +315,8 @@ class Store:
                       chain: str = "xrpl-testnet") -> dict:
         """Cómo va una wallet en la temporada que corre: cuántos votos lleva,
         cuánto cuesta el siguiente y dónde está su voto gratis."""
-        empty = {"votes": 0, "next_cost_drops": 0, "season": None, "free_vote": None}
+        empty = {"votes": 0, "paid_votes": 0, "max_paid_votes": self.rules.max_paid_votes,
+                 "next_cost_drops": 0, "season": None, "free_vote": None, "by_candidate": []}
         with self.pool.connection() as conn:
             info = self._ranking(conn, community, ranking)
             if info is None:
@@ -339,16 +341,78 @@ class Store:
         if cooldown is None:
             cooldown = self.rules.move_cooldown_seconds
         unit = self.rules.cost_unit if info["cost_unit"] is None else int(info["cost_unit"])
+        paid = sum(v["kind"] == "paid" for v in votes)
+        # Dónde están los votos vigentes de esta wallet, para que la web le
+        # muestre al fan "tus votos" junto a cada candidato.
+        mine: dict[str, dict] = {}
+        for v in votes:
+            entry = mine.setdefault(v["candidate"], {"candidate": v["candidate"], "votes": 0, "free": False})
+            entry["votes"] += 1
+            entry["free"] = entry["free"] or v["kind"] == "free"
         return {
             "votes": len(votes),
-            # Sin voto gratis todavía, el siguiente es el gratis.
-            "next_cost_drops": vote_cost_drops(len(votes) + 1, unit) if free else 0,
+            "paid_votes": paid,
+            "max_paid_votes": self.rules.max_paid_votes,
+            # Sin voto gratis todavía, el siguiente es el gratis. Los pagados se
+            # numeran desde el 2, como en engine.apply_vote.
+            "next_cost_drops": vote_cost_drops(paid + 2, unit) if free else 0,
             "season": season["number"],
             "free_vote": free and {
                 "candidate": free["candidate"],
                 "cast_at": _unix(free["cast_at"]),
                 "can_move_at": _unix(free["cast_at"] + timedelta(seconds=cooldown)),
             },
+            "by_candidate": sorted(mine.values(), key=lambda e: (-e["votes"], e["candidate"])),
+            "cost_unit": unit,
+            "move_cooldown_seconds": cooldown,
+        }
+
+    def vote_verdict(self, tx_hash: str, chain: str = "xrpl-testnet") -> dict | None:
+        """Qué decidió el lector sobre un pago: si contó, de qué tipo fue o por
+        qué no contó, y cómo quedó su candidato. None: el lector aún no lo ve.
+
+        La web lo consulta después de firmar, para celebrar la confirmación o
+        explicarle al fan por qué su voto no contó.
+        """
+        with self.pool.connection() as conn:
+            row = conn.execute(
+                "SELECT v.accepted, v.reason, v.kind, v.vote_number, v.cost, v.cast_at, "
+                "       v.moved_from_tx IS NOT NULL AS moved, cv.amount, cv.community, cv.ranking, "
+                "       cv.candidate, w.address AS wallet, s.number AS season, "
+                "       st.position, st.votes AS candidate_votes, pn.slug AS moved_from "
+                "FROM chain_votes cv "
+                "JOIN votes v ON v.chain = cv.chain AND v.tx_hash = cv.tx_hash "
+                "JOIN wallets w ON w.id = cv.wallet_id "
+                "LEFT JOIN seasons s ON s.id = v.season_id "
+                "LEFT JOIN standings st ON st.season_id = v.season_id AND st.candidate_id = v.candidate_id "
+                "LEFT JOIN votes pv ON pv.chain = v.chain AND pv.tx_hash = v.moved_from_tx "
+                "LEFT JOIN ranking_candidates prc ON prc.id = pv.candidate_id "
+                "LEFT JOIN nodes pn ON pn.id = prc.node_id "
+                "WHERE cv.chain = %s AND upper(cv.tx_hash) = upper(%s)",
+                (chain, tx_hash),
+            ).fetchone()
+        if row is None:
+            return None
+        return {
+            "chain": chain,
+            "tx_hash": tx_hash,
+            "accepted": row["accepted"],
+            "reason": row["reason"],
+            "kind": row["kind"],
+            "moved": row["moved"],
+            "moved_from": row["moved_from"],
+            "vote_number": row["vote_number"],
+            "cost_drops": None if row["cost"] is None else _num(row["cost"]),
+            "paid_drops": _num(row["amount"]),
+            "cast_at": _unix(row["cast_at"]),
+            "community": row["community"],
+            "ranking": row["ranking"],
+            "candidate": row["candidate"],
+            "wallet": row["wallet"],
+            "season": row["season"],
+            # Cómo va su candidato ahora mismo en esa temporada (solo si contó).
+            "position": row["position"] if row["accepted"] else None,
+            "candidate_votes": _num(row["candidate_votes"]) if row["accepted"] and row["candidate_votes"] is not None else None,
         }
 
     def wallet_votes(self, wallet: str, community: str, ranking: str,
