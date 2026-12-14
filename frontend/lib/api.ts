@@ -35,10 +35,13 @@ const BASE = process.env.NEXT_PUBLIC_INDEXER_URL ?? "http://localhost:8000";
 // Las páginas se guardan en la CDN y se refrescan cada pocos segundos
 // (docs/PLAN_ALPHA.md, 2.1): así una visita no despierta la base de Neon.
 const REVALIDATE_SECONDS = 15;
+// `next` lo entiende el fetch de Next.js; el tipo se declara aquí porque la
+// revisión de tipos corre antes de que Next genere sus propias declaraciones.
+const CACHED: RequestInit & { next: { revalidate: number } } = { next: { revalidate: REVALIDATE_SECONDS } };
 
 async function get<T>(path: string, fallback: () => T): Promise<Loaded<T>> {
   try {
-    const res = await fetch(`${BASE}${path}`, { next: { revalidate: REVALIDATE_SECONDS } });
+    const res = await fetch(`${BASE}${path}`, CACHED);
     if (!res.ok) throw new Error(String(res.status));
     return { data: (await res.json()) as T, demo: false };
   } catch {
@@ -49,7 +52,7 @@ async function get<T>(path: string, fallback: () => T): Promise<Loaded<T>> {
 /** Como `get`, pero un 404 de la API es "no existe" (null), no una falla. */
 async function getOrMissing<T>(path: string, fallback: () => T | null): Promise<Loaded<T | null>> {
   try {
-    const res = await fetch(`${BASE}${path}`, { next: { revalidate: REVALIDATE_SECONDS } });
+    const res = await fetch(`${BASE}${path}`, CACHED);
     if (res.status === 404) return { data: null, demo: false };
     if (!res.ok) throw new Error(String(res.status));
     return { data: (await res.json()) as T, demo: false };

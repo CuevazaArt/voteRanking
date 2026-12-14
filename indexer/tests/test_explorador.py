@@ -164,8 +164,11 @@ def test_trends(store, live):
     # Kaiju no tuvo votos esta semana: queda detrás y sin nadie que suba.
     assert (second["ranking"], second["recent_votes"], second["votes"], second["mover"]) == (
         "mas-temible", 0, 3, None)
-    # Con un mes de ventana, kaiju (3 votos) va primero.
-    assert store.trends(days=30)["rankings"][0]["ranking"] == "mas-temible"
+    # Con un mes de ventana los dos suman 3 votos recientes y 3 en la temporada:
+    # desempata el voto más reciente, que es de magos.
+    month = store.trends(days=30)["rankings"]
+    assert [(r["ranking"], r["recent_votes"]) for r in month[:2]] == [
+        ("mas-poderoso", 3), ("mas-temible", 3)]
     assert len(store.trends(limit=1)["rankings"]) == 1
 
 
