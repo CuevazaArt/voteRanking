@@ -42,7 +42,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None) -> 
             "move_cooldown_seconds": settings.move_cooldown_seconds,
             "chains": list(settings.chains),
             # El paradigma inicial de temporadas, espera y rondas. Provisional.
-            "paradigm": paradigma.describe(settings.move_cooldown_seconds),
+            "paradigm": paradigma.describe(settings.move_cooldown_seconds, settings.max_paid_votes),
         }
 
     @app.get("/rankings")
@@ -68,6 +68,12 @@ def create_app(store: Store | None = None, settings: Settings | None = None) -> 
         community: str, ranking: str, wallet: str, chain: str = "xrpl-testnet"
     ) -> dict:
         return store.wallet_status(wallet, community, ranking, chain)
+
+    @app.get("/votes/{chain}/{tx_hash}")
+    def vote(chain: str, tx_hash: str) -> dict:
+        """El veredicto de un pago de voto. `found: false` si el lector aún no lo lee."""
+        verdict = store.vote_verdict(tx_hash[:128], chain[:64])
+        return {"found": False} if verdict is None else {"found": True, **verdict}
 
     @app.get("/rankings/{community}/{ranking}/radar")
     def radar(community: str, ranking: str, view: Literal["today", "alltime"] = "today") -> dict:

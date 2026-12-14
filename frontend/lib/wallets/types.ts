@@ -8,11 +8,26 @@ export type VoteRequest = {
   ranking: string;
   candidate: string;
   amount: number; // en la unidad mínima de la cadena
+  move?: boolean; // pide mover el voto gratis a este candidato
 };
 
+// Cómo llega la solicitud de firma a la persona: un enlace que abre la
+// wallet (en el celular), un código QR (en la computadora) y si además se
+// mandó un aviso al teléfono.
+export type SignPrompt = { link: string; qr?: string; pushed: boolean };
+
+export type SignResult = { signed: boolean; txid?: string };
+
 export type WalletConnector = {
+  id: string;
+  label: string; // nombre visible de la wallet
+  // true: no firma en ninguna cadena; los votos solo viven en este navegador.
+  practice: boolean;
   // Conecta la wallet y devuelve su dirección en esa cadena.
   connect(chain: ChainInfo): Promise<string>;
-  // Pide firmar el pago de voto. Devuelve true si se firmó.
-  signVote(req: VoteRequest): Promise<boolean>;
+  // La dirección de una sesión anterior, si sigue abierta. No abre nada.
+  restore?(chain: ChainInfo): Promise<string | null>;
+  disconnect(): Promise<void>;
+  // Pide firmar el pago de voto. `onPrompt` recibe cómo mostrar la solicitud.
+  signVote(req: VoteRequest, onPrompt?: (prompt: SignPrompt) => void): Promise<SignResult>;
 };

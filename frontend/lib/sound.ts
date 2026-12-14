@@ -3,9 +3,13 @@
 // navegador de cada quien:
 //  - "vr-sound": la fanfarria al votar. Encendida por omisión, con un botón visible.
 //  - "vr-sound-ui": sonidos cortos de la interfaz. Apagados por omisión.
-// Si más adelante hay sonidos con archivos, se suman aquí sin cambiar a quien los usa.
+// Cuando haya sonidos con archivos (la misión de identidad y sonidos), se
+// registran con `loadSample` y suenan en lugar de los sintetizados, sin
+// cambiar a quien los usa.
 
 export type Cue = "tap" | "switch" | "rise" | "fall";
+/** Los sonidos que pueden venir de un archivo: los dos tiempos del voto y los de la interfaz. */
+export type SoundName = "signed" | "confirmed" | Cue;
 
 export interface Note {
   /** Frecuencia en Hz. */
@@ -39,6 +43,14 @@ export function fanfareNotes(power: number): Note[] {
     }
   }
   return notes;
+}
+
+/** Primer tiempo del voto, al firmar: dos notas que suben y dejan la frase abierta. */
+export function signedNotes(): Note[] {
+  return [
+    { freq: 392, at: 0, length: 0.16, gain: 0.14, wave: "triangle" },
+    { freq: 523.25, at: 0.1, length: 0.28, gain: 0.16, wave: "triangle" },
+  ];
 }
 
 /** Notas de cada sonido corto de la interfaz. */
@@ -129,12 +141,48 @@ function play(notes: Note[]) {
   }
 }
 
-/** La fanfarria de un voto, si el sonido está encendido. */
+const samples = new Map<SoundName, AudioBuffer>();
+
+/**
+ * Registra un archivo de audio para un sonido. Desde entonces suena en lugar
+ * del sintetizado. Devuelve false si no se pudo cargar (y sigue el sintetizado).
+ */
+export async function loadSample(name: SoundName, url: string): Promise<boolean> {
+  const ctx = audio();
+  if (!ctx) return false;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return false;
+    samples.set(name, await ctx.decodeAudioData(await res.arrayBuffer()));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function sound(name: SoundName, notes: () => Note[]) {
+  const sample = samples.get(name);
+  const ctx = sample && audio();
+  if (!sample || !ctx) return play(notes());
+  const source = ctx.createBufferSource();
+  const gain = ctx.createGain();
+  source.buffer = sample;
+  gain.gain.value = 0.7;
+  source.connect(gain).connect(ctx.destination);
+  source.start();
+}
+
+/** El sonido de la firma (primer tiempo del voto), si el sonido está encendido. */
+export function signedSound() {
+  if (soundEnabled()) sound("signed", signedNotes);
+}
+
+/** La fanfarria de un voto confirmado, si el sonido está encendido. */
 export function fanfare(power: number) {
-  if (soundEnabled()) play(fanfareNotes(power));
+  if (soundEnabled()) sound("confirmed", () => fanfareNotes(power));
 }
 
 /** Un sonido corto de la interfaz, solo si la persona los encendió. */
 export function cue(name: Cue) {
-  if (soundEnabled() && uiSoundEnabled()) play(cueNotes(name));
+  if (soundEnabled() && uiSoundEnabled()) sound(name, () => cueNotes(name));
 }
