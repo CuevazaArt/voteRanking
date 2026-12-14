@@ -150,7 +150,8 @@ def stage(rounds: list[RoundPlan], seasons: list[dict], now: datetime | str) -> 
         phase = founding.phase(now)
         return CURATION if phase == CURATION else NOMINATION
     if not seasons:
-        return NOMINATION if founding is None else "voting"
+        # La curación terminó pero el equipo aún no cierra la lista.
+        return NOMINATION if founding is None else CURATION
     first = min(seasons, key=lambda s: s["number"])
     ends = first.get("ends_at")
     if ends is not None and now >= _utc(ends):
@@ -181,3 +182,48 @@ def list_memo(community: str, ranking: str, round_number: int, digest: str) -> d
     data = json.dumps({"c": community, "r": ranking, "n": round_number, "h": digest},
                       separators=(",", ":"))
     return {"type": LIST_MEMO_TYPE, "data": data}
+
+
+def list_memo_hex(community: str, ranking: str, round_number: int, digest: str) -> dict:
+    """El mismo memo, listo para una transacción de XRPL (hexadecimal)."""
+    memo = list_memo(community, ranking, round_number, digest)
+    return {"Memo": {"MemoType": memo["type"].encode().hex().upper(),
+                     "MemoData": memo["data"].encode().hex().upper()}}
+
+
+# Campos de un AccountSet que sí cambian la cuenta.
+_ACCOUNT_CHANGES = ("SetFlag", "ClearFlag", "Domain", "EmailHash", "MessageKey", "TransferRate",
+                    "TickSize", "NFTokenMinter", "WalletLocator", "WalletSize")
+
+
+def check_anchor(result: dict, project_account: str, community: str, ranking: str,
+                 round_number: int, digest: str) -> str | None:
+    """Revisa la transacción que publicó la huella de una lista.
+
+    `result` es la respuesta de XRPL a `tx` (API v1 o v2). La huella vale si
+    la transacción está validada y con éxito, la firmó la cuenta del
+    proyecto, no cambia nada de la cuenta (un `AccountSet` sin campos) y su
+    memo trae exactamente esta lista. Devuelve None si todo está bien, o el
+    motivo por el que no vale.
+    """
+    tx = result.get("tx_json") or result.get("tx") or result
+    meta = result.get("meta") or {}
+    if not result.get("validated"):
+        return "La transacción todavía no está validada en la cadena"
+    if meta.get("TransactionResult") != "tesSUCCESS":
+        return "La transacción no tuvo éxito en la cadena"
+    if tx.get("Account") != project_account:
+        return "La huella debe publicarla la cuenta del proyecto"
+    if tx.get("TransactionType") != "AccountSet" or any(field in tx for field in _ACCOUNT_CHANGES):
+        return "La huella se publica con un AccountSet sin cambios"
+    expected = list_memo(community, ranking, round_number, digest)
+    for wrapper in tx.get("Memos") or []:
+        memo = wrapper.get("Memo", wrapper)
+        try:
+            memo_type = bytes.fromhex(memo.get("MemoType", "")).decode()
+            data = json.loads(bytes.fromhex(memo.get("MemoData", "")).decode())
+        except (ValueError, UnicodeDecodeError):
+            continue
+        if memo_type == expected["type"] and data == json.loads(expected["data"]):
+            return None
+    return "El memo de la transacción no trae la huella de esta lista"

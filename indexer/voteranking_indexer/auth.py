@@ -1,0 +1,140 @@
+"""Entrar al foro con la wallet, sin contraseñas ni pagos.
+
+Decidido por el fundador el 14 de diciembre de 2026: el servidor da un reto
+de un solo uso, la wallet lo firma y este servidor revisa la firma. No se
+guarda ningún secreto de Xaman y sirve para otras wallets de XRPL después.
+
+Qué firma la wallet. Una transacción `AccountSet` **sin ningún cambio**, con
+el reto en su memo, que la wallet firma pero **no envía** a la cadena (en
+Xaman: `submit: false`). Así:
+
+- Firmar no cuesta nada y no toca la cadena.
+- Aunque alguien copiara esa firma y la enviara, no cambia nada de la
+  cuenta: este servidor solo acepta un `AccountSet` sin campos que cambien
+  algo. A lo sumo cobraría la comisión mínima de red en Testnet.
+- El reto vence en 10 minutos y sirve una sola vez.
+
+Lo que se comprueba:
+1. La firma es válida para el texto firmado.
+2. La llave que firmó es la llave maestra de esa wallet (la dirección sale
+   de la llave). Las wallets con llave regular o multifirma no se aceptan
+   todavía: haría falta leer la cuenta en la cadena.
+3. El memo trae exactamente el reto emitido para esa wallet, sin vencer.
+
+Sin verificar todavía con Xaman real (no hay cuenta de desarrollador): que
+Xaman firme sin enviar y devuelva la transacción firmada (`hex`). Ver
+docs/FORO_Y_CICLO.md.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import secrets
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+
+CHALLENGE_MEMO_TYPE = "voteRanking/entrar/v1"
+CHALLENGE_TTL = timedelta(minutes=10)
+SESSION_TTL = timedelta(days=30)
+
+# Campos que puede llevar el AccountSet del reto. Cualquier otro (SetFlag,
+# ClearFlag, Domain, EmailHash, TransferRate, NFTokenMinter...) cambiaría la
+# cuenta si alguien lo enviara, y se rechaza.
+_ALLOWED_FIELDS = {
+    "TransactionType", "Account", "Fee", "Sequence", "LastLedgerSequence", "SigningPubKey",
+    "TxnSignature", "Memos", "Flags", "NetworkID", "SourceTag", "TicketSequence",
+}
+_FULLY_CANONICAL = 0x80000000  # bandera vieja e inofensiva que algunas wallets ponen
+
+
+class AuthError(Exception):
+    """El intento de entrar no vale. El mensaje es para la persona."""
+
+
+@dataclass(frozen=True)
+class Challenge:
+    nonce: str
+    message: str
+    expires_at: datetime
+
+
+def new_challenge(address: str, now: datetime | None = None) -> Challenge:
+    """Un reto nuevo para esa wallet. El texto es legible en la wallet."""
+    now = (now or datetime.now(timezone.utc)).replace(microsecond=0)
+    nonce = secrets.token_hex(16)
+    expires = now + CHALLENGE_TTL
+    message = "\n".join([
+        "Entrar al foro de voteRanking (Testnet).",
+        "Firmar no cuesta nada y no se envía a la cadena.",
+        f"Wallet: {address}",
+        f"Reto: {nonce}",
+        f"Vence: {expires.isoformat().replace('+00:00', 'Z')}",
+    ])
+    return Challenge(nonce, message, expires)
+
+
+def challenge_memo(message: str) -> dict:
+    """El memo que la wallet debe firmar, en el formato de XRPL (hexadecimal)."""
+    return {"Memo": {
+        "MemoType": CHALLENGE_MEMO_TYPE.encode().hex().upper(),
+        "MemoData": message.encode().hex().upper(),
+    }}
+
+
+def _memo_text(tx: dict) -> str | None:
+    for wrapper in tx.get("Memos") or []:
+        memo = wrapper.get("Memo", wrapper)
+        try:
+            if bytes.fromhex(memo.get("MemoType", "")).decode() != CHALLENGE_MEMO_TYPE:
+                continue
+            return bytes.fromhex(memo.get("MemoData", "")).decode()
+        except (ValueError, UnicodeDecodeError):
+            continue
+    return None
+
+
+def read_signed_challenge(signed_blob: str) -> tuple[str, str]:
+    """Revisa la transacción firmada. Devuelve (wallet, texto del memo).
+
+    Lanza AuthError si la firma no vale o la transacción podría cambiar algo.
+    """
+    from xrpl.core.binarycodec import decode, encode_for_signing
+    from xrpl.core.keypairs import derive_classic_address, is_valid_message
+
+    try:
+        tx = decode(signed_blob.strip())
+    except Exception as exc:  # el códec lanza varios tipos distintos
+        raise AuthError("No se pudo leer la firma de la wallet") from exc
+    if tx.get("TransactionType") != "AccountSet":
+        raise AuthError("La wallet firmó otra cosa, no el reto para entrar")
+    extra = set(tx) - _ALLOWED_FIELDS
+    if extra:
+        raise AuthError("La firma trae cambios a la cuenta; por seguridad no se acepta")
+    if int(tx.get("Flags", 0)) & ~_FULLY_CANONICAL:
+        raise AuthError("La firma trae cambios a la cuenta; por seguridad no se acepta")
+    signature = tx.pop("TxnSignature", None)
+    public_key = tx.get("SigningPubKey") or ""
+    if not signature or not public_key:
+        raise AuthError("Falta la firma (¿se firmó con multifirma?)")
+    try:
+        valid = is_valid_message(bytes.fromhex(encode_for_signing(tx)), bytes.fromhex(signature), public_key)
+    except Exception:
+        valid = False
+    if not valid:
+        raise AuthError("La firma no es válida")
+    if derive_classic_address(public_key) != tx.get("Account"):
+        raise AuthError("Por ahora solo se puede entrar firmando con la llave maestra de la wallet")
+    text = _memo_text(tx)
+    if text is None:
+        raise AuthError("La firma no trae el reto para entrar")
+    return tx["Account"], text
+
+
+def new_token() -> tuple[str, str]:
+    """Token de sesión y su huella. Solo la huella se guarda en la base."""
+    token = secrets.token_urlsafe(32)
+    return token, token_hash(token)
+
+
+def token_hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()

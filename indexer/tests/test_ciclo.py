@@ -67,6 +67,8 @@ def test_stage_follows_the_cycle():
     assert ciclo.stage([founding], [], at("2026-12-31 00:00")) == "nomination"
     assert ciclo.stage([founding], [], at("2027-01-05 00:00")) == "nomination"
     assert ciclo.stage([founding], [], at("2027-01-16 00:00")) == "curation"
+    # La curación terminó pero la lista sigue sin cerrar: sigue en curación.
+    assert ciclo.stage([founding], [], at("2027-01-30 00:00")) == "curation"
     assert ciclo.stage([founding], seasons, at("2027-01-23 00:00")) == "voting"
     assert ciclo.stage([founding], seasons, at("2027-03-01 00:00")) == "consolidated"
     # Un ranking cargado del catálogo, sin rondas pero con temporadas.
@@ -83,3 +85,27 @@ def test_list_hash_is_reproducible_by_anyone():
     memo = ciclo.list_memo("magos", "mas-poderoso", 2, digest)
     assert memo["type"] == "voteRanking/lista/v1"
     assert memo["data"] == f'{{"c":"magos","r":"mas-poderoso","n":2,"h":"{digest}"}}'
+
+
+def test_check_anchor_accepts_only_the_project_publishing_this_list():
+    digest = ciclo.list_hash("dragones", "mas-temido", 1, "2027-01-26T10:00:00Z", ["smaug", "drogon"])
+    memo = ciclo.list_memo_hex("dragones", "mas-temido", 1, digest)
+    good = {"validated": True, "meta": {"TransactionResult": "tesSUCCESS"},
+            "tx_json": {"Account": "rProyecto", "TransactionType": "AccountSet", "Memos": [memo]}}
+    assert ciclo.check_anchor(good, "rProyecto", "dragones", "mas-temido", 1, digest) is None
+    # API v1: la transacción viene arriba, sin tx_json.
+    v1 = {"validated": True, "meta": {"TransactionResult": "tesSUCCESS"}, **good["tx_json"]}
+    assert ciclo.check_anchor(v1, "rProyecto", "dragones", "mas-temido", 1, digest) is None
+
+    def broken(**changes):
+        tx = {**good["tx_json"], **changes.pop("tx", {})}
+        return ciclo.check_anchor({**good, "tx_json": tx, **changes}, "rProyecto", "dragones",
+                                  "mas-temido", 1, digest)
+
+    assert "validada" in broken(validated=False)
+    assert "éxito" in broken(meta={"TransactionResult": "tecNO_DST"})
+    assert "cuenta del proyecto" in broken(tx={"Account": "rOtro"})
+    assert "sin cambios" in broken(tx={"SetFlag": 8})
+    assert "sin cambios" in broken(tx={"TransactionType": "Payment"})
+    other = ciclo.list_memo_hex("dragones", "mas-temido", 2, digest)
+    assert "memo" in broken(tx={"Memos": [other]})
