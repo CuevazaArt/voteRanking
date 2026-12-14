@@ -60,17 +60,17 @@ Los niveles del glosario de Juan que todavía no tienen uso en los catálogos (g
 ```json
 {
   "kind": "candidato", "slug": "ajolote", "name": "Ajolote",
-  "description": "",
+  "description": "Sonrisa de agua dulce. Se niega a crecer y sabe volver a hacerse a sí mismo.",
   "attrs": {"postulado": {
-    "v": 0, "estado": "borrador", "textos": "pendientes",
-    "imagen": {"describe": "Ilustración de Ajolote en su hábitat", "alt": "", "fuente": "propia", "estado": "por-hacer"},
+    "v": 0, "estado": "borrador", "textos": "listos",
+    "imagen": {"describe": "Ilustración de Ajolote en su hábitat", "alt": "Un ajolote rosado, con branquias como plumas, en un canal de Xochimilco.", "fuente": "propia", "estado": "por-hacer"},
     "animacion": {"acento": "#13A3C9"},
     "sonido": {"motivo": [3, 5, 8]}
   }}
 }
 ```
 
-El lema y el texto alternativo están vacíos a propósito: Juan pidió escribir títulos y textos oficiales al final, con Fable.
+El lema (`description`) y el texto alternativo ya están escritos (`"textos": "listos"`); el postulado sigue en `borrador` hasta que el staff lo apruebe. Los criterios de redacción están en [CATALOGOS.md](CATALOGOS.md), sección 6.
 
 ## 4. Revisión automática
 

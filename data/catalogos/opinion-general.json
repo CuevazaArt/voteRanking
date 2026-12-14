@@ -4,7 +4,7 @@
   "nombre_de_trabajo": "Lo que es de todos",
   "publico": "Opinión general",
   "version": "0.1",
-  "estado": "borrador: estructura lista, títulos y textos oficiales pendientes",
+  "estado": "borrador: estructura lista; títulos, lemas y textos alternativos escritos, a revisión del staff; imágenes pendientes",
   "curado_por": "staff"
  },
  "_nota": "Catálogo precurado por el staff para estrenar la alpha (ver docs/CATALOGOS.md y docs/REGLAMENTO_POSTULACION.md). Se carga con `python -m voteranking_indexer seed <archivo>`. El título y el lema de cada postulado viven en `name` y `description`; imagen, animación y sonido en `attrs.postulado` (docs/POSTULADO_TIPO.md). Las claves `presentacion` y `ronda_fundadora` de cada ranking las ignora el cargador de hoy: esperan la decisión de docs/POSTULADO_TIPO.md, sección 5. Los slugs quedan escritos en la cadena con cada voto: no se cambian después del primer voto.",
@@ -173,15 +173,15 @@
    "kind": "candidato",
    "slug": "hidrogeno",
    "name": "Hidrógeno",
-   "description": "",
+   "description": "El primero y el más ligero. De él están hechas las estrellas y, de ellas, todo lo demás.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Casilla de la tabla periódica de Hidrógeno con un objeto que lo represente",
-      "alt": "",
+      "alt": "Casilla del hidrógeno en la tabla periódica, con una estrella encendida.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -202,15 +202,15 @@
    "kind": "candidato",
    "slug": "helio",
    "name": "Helio",
-   "description": "",
+   "description": "Lo descubrimos en el Sol antes que en la Tierra. Eleva globos, adelgaza las voces y no se junta con nadie.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Casilla de la tabla periódica de Helio con un objeto que lo represente",
-      "alt": "",
+      "alt": "Casilla del helio en la tabla periódica, con un globo que se eleva.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -231,15 +231,15 @@
    "kind": "candidato",
    "slug": "carbono",
    "name": "Carbono",
-   "description": "",
+   "description": "Grafito en tu lápiz, diamante en la roca, columna de todo lo vivo. El gran arquitecto.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Casilla de la tabla periódica de Carbono con un objeto que lo represente",
-      "alt": "",
+      "alt": "Casilla del carbono en la tabla periódica, con un lápiz y un diamante.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -260,15 +260,15 @@
    "kind": "candidato",
    "slug": "oxigeno",
    "name": "Oxígeno",
-   "description": "",
+   "description": "Invisible y urgente. Aviva el fuego, oxida el hierro y te acompaña en cada respiro.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Casilla de la tabla periódica de Oxígeno con un objeto que lo represente",
-      "alt": "",
+      "alt": "Casilla del oxígeno en la tabla periódica, con una llama y burbujas de aire.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -289,15 +289,15 @@
    "kind": "candidato",
    "slug": "hierro",
    "name": "Hierro",
-   "description": "",
+   "description": "Corazón del planeta y rojo de tu sangre. Lo forjaron estrellas que ya se apagaron.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Casilla de la tabla periódica de Hierro con un objeto que lo represente",
-      "alt": "",
+      "alt": "Casilla del hierro en la tabla periódica, con un yunque y un martillo.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -318,15 +318,15 @@
    "kind": "candidato",
    "slug": "oro",
    "name": "Oro",
-   "description": "",
+   "description": "No se oxida ni se apaga. Polvo de estrellas que chocaron, vuelto símbolo de lo que dura.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Casilla de la tabla periódica de Oro con un objeto que lo represente",
-      "alt": "",
+      "alt": "Casilla del oro en la tabla periódica, con una pepita brillante.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -347,15 +347,15 @@
    "kind": "candidato",
    "slug": "plata",
    "name": "Plata",
-   "description": "",
+   "description": "Espejo de la luna. Ningún metal conduce mejor ni refleja con tanta claridad.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Casilla de la tabla periódica de Plata con un objeto que lo represente",
-      "alt": "",
+      "alt": "Casilla de la plata en la tabla periódica, con un espejo de mano antiguo.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -375,16 +375,16 @@
   {
    "kind": "candidato",
    "slug": "mercurio",
-   "name": "Mercurio",
-   "description": "",
+   "name": "Mercurio (elemento)",
+   "description": "El metal que no quiso quedarse quieto: un espejo líquido, hermoso y de cuidado.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Casilla de la tabla periódica de Mercurio con un objeto que lo represente",
-      "alt": "",
+      "alt": "Casilla del mercurio en la tabla periódica, con gotas de metal líquido.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -405,15 +405,15 @@
    "kind": "candidato",
    "slug": "silicio",
    "name": "Silicio",
-   "description": "",
+   "description": "Arena que aprendió a pensar. De la playa al chip, la piedra más lista del mundo.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Casilla de la tabla periódica de Silicio con un objeto que lo represente",
-      "alt": "",
+      "alt": "Casilla del silicio en la tabla periódica, con un puñado de arena y un chip.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -434,15 +434,15 @@
    "kind": "candidato",
    "slug": "uranio",
    "name": "Uranio",
-   "description": "",
+   "description": "Un poder inmenso dormido en un núcleo pesado. Luz o sombra, según la mano que lo despierte.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Casilla de la tabla periódica de Uranio con un objeto que lo represente",
-      "alt": "",
+      "alt": "Casilla del uranio en la tabla periódica, con una roca de brillo tenue.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -462,16 +462,16 @@
   {
    "kind": "candidato",
    "slug": "planeta-mercurio",
-   "name": "Mercurio",
-   "description": "",
+   "name": "Mercurio (planeta)",
+   "description": "El mensajero veloz: rodea al Sol en ochenta y ocho días, abrasado de día y helado de noche.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Mercurio, propia o de dominio público",
-      "alt": "",
+      "alt": "Mercurio, pequeño, gris y cubierto de cráteres, muy cerca del Sol.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -492,15 +492,15 @@
    "kind": "candidato",
    "slug": "venus",
    "name": "Venus",
-   "description": "",
+   "description": "Lucero de la tarde y de la mañana. Bajo su velo brillante esconde un horno.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Venus, propia o de dominio público",
-      "alt": "",
+      "alt": "Venus, cubierto de nubes amarillentas y brillantes.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -521,15 +521,15 @@
    "kind": "candidato",
    "slug": "tierra",
    "name": "La Tierra",
-   "description": "",
+   "description": "Canica azul en la oscuridad. Hasta donde sabemos, el único lugar donde alguien se hace preguntas.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de La Tierra, propia o de dominio público",
-      "alt": "",
+      "alt": "La Tierra vista desde el espacio, azul y con nubes blancas.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -550,15 +550,15 @@
    "kind": "candidato",
    "slug": "marte",
    "name": "Marte",
-   "description": "",
+   "description": "Desierto rojo de volcanes dormidos y ríos que ya se fueron. El vecino al que soñamos visitar.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Marte, propia o de dominio público",
-      "alt": "",
+      "alt": "Marte, rojizo, con sus casquetes polares blancos.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -579,15 +579,15 @@
    "kind": "candidato",
    "slug": "jupiter",
    "name": "Júpiter",
-   "description": "",
+   "description": "Gigante de tormentas: su gran mancha roja lleva siglos girando sin cansarse.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Júpiter, propia o de dominio público",
-      "alt": "",
+      "alt": "Júpiter, con franjas de colores y su gran mancha roja.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -608,15 +608,15 @@
    "kind": "candidato",
    "slug": "saturno",
    "name": "Saturno",
-   "description": "",
+   "description": "Joya con anillos de hielo. Tan ligero que flotaría, si hubiera un mar donde ponerlo.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Saturno, propia o de dominio público",
-      "alt": "",
+      "alt": "Saturno, dorado, rodeado de sus anillos.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -637,15 +637,15 @@
    "kind": "candidato",
    "slug": "urano",
    "name": "Urano",
-   "description": "",
+   "description": "Rueda de costado, como quien se acostó a mirar las estrellas. Azul pálido, lejano y sereno.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Urano, propia o de dominio público",
-      "alt": "",
+      "alt": "Urano, de color azul verdoso pálido, inclinado de costado.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -666,15 +666,15 @@
    "kind": "candidato",
    "slug": "neptuno",
    "name": "Neptuno",
-   "description": "",
+   "description": "Azul profundo en la frontera. Lo encontraron las matemáticas antes que los telescopios.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Neptuno, propia o de dominio público",
-      "alt": "",
+      "alt": "Neptuno, de azul intenso, con una mancha oscura.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -695,15 +695,15 @@
    "kind": "candidato",
    "slug": "pluton",
    "name": "Plutón (planeta enano)",
-   "description": "",
+   "description": "Le quitaron el título, no el encanto. Lleva un corazón de hielo a la vista de todos.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Plutón (planeta enano), propia o de dominio público",
-      "alt": "",
+      "alt": "Plutón, pequeño y claro, con una gran mancha en forma de corazón.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -724,15 +724,15 @@
    "kind": "candidato",
    "slug": "orion",
    "name": "Orión",
-   "description": "",
+   "description": "El cazador del cielo. Tres estrellas en fila, las Tres Marías, bastan para encontrarlo.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Mapa estelar de Orión con sus estrellas unidas por líneas",
-      "alt": "",
+      "alt": "Mapa estelar de Orión, con las tres estrellas de su cinturón en fila.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -753,15 +753,15 @@
    "kind": "candidato",
    "slug": "osa-mayor",
    "name": "La Osa Mayor",
-   "description": "",
+   "description": "Un cucharón de siete estrellas que señala el norte. Brújula de marineros y de abuelos.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Mapa estelar de La Osa Mayor con sus estrellas unidas por líneas",
-      "alt": "",
+      "alt": "Mapa estelar de la Osa Mayor, con siete estrellas en forma de cucharón.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -782,15 +782,15 @@
    "kind": "candidato",
    "slug": "casiopea",
    "name": "Casiopea",
-   "description": "",
+   "description": "Una reina sentada en una W de estrellas, que gira alrededor del polo sin caerse del trono.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Mapa estelar de Casiopea con sus estrellas unidas por líneas",
-      "alt": "",
+      "alt": "Mapa estelar de Casiopea, con cinco estrellas en forma de W.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -811,15 +811,15 @@
    "kind": "candidato",
    "slug": "escorpio",
    "name": "Escorpio",
-   "description": "",
+   "description": "Un anzuelo de luz con el corazón rojo. Antares late donde el alacrán guarda el fuego.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Mapa estelar de Escorpio con sus estrellas unidas por líneas",
-      "alt": "",
+      "alt": "Mapa estelar de Escorpio, con la cola curva y una estrella roja en el centro.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -840,15 +840,15 @@
    "kind": "candidato",
    "slug": "cruz-del-sur",
    "name": "La Cruz del Sur",
-   "description": "",
+   "description": "Pequeña y exacta. Cuatro estrellas que le dicen al navegante dónde queda el sur.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Mapa estelar de La Cruz del Sur con sus estrellas unidas por líneas",
-      "alt": "",
+      "alt": "Mapa estelar de la Cruz del Sur, con cuatro estrellas en forma de cruz.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -869,15 +869,15 @@
    "kind": "candidato",
    "slug": "pleyades",
    "name": "Las Pléyades",
-   "description": "",
+   "description": "Siete hermanas apretadas en un racimo azul. Calendario de siembras para medio mundo antiguo.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Mapa estelar de Las Pléyades con sus estrellas unidas por líneas",
-      "alt": "",
+      "alt": "Mapa estelar de las Pléyades, un racimo apretado de estrellas azules.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -898,15 +898,15 @@
    "kind": "candidato",
    "slug": "via-lactea",
    "name": "La Vía Láctea",
-   "description": "",
+   "description": "Un río de luz derramado en lo oscuro. Es nuestra casa, vista desde adentro.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Mapa estelar de La Vía Láctea con sus estrellas unidas por líneas",
-      "alt": "",
+      "alt": "La franja luminosa de la Vía Láctea cruzando el cielo nocturno.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -927,15 +927,15 @@
    "kind": "candidato",
    "slug": "ajolote",
    "name": "Ajolote",
-   "description": "",
+   "description": "Sonrisa de agua dulce. Se niega a crecer y sabe volver a hacerse a sí mismo.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Ajolote en su hábitat",
-      "alt": "",
+      "alt": "Un ajolote rosado, con branquias como plumas, en un canal de Xochimilco.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -956,15 +956,15 @@
    "kind": "candidato",
    "slug": "pulpo",
    "name": "Pulpo",
-   "description": "",
+   "description": "Tres corazones, ocho brazos que piensan por su cuenta y ningún hueso que lo detenga.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Pulpo en su hábitat",
-      "alt": "",
+      "alt": "Un pulpo con los brazos extendidos entre rocas del fondo marino.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -985,15 +985,15 @@
    "kind": "candidato",
    "slug": "colibri",
    "name": "Colibrí",
-   "description": "",
+   "description": "Una joya que zumba. Vuela hacia atrás, se detiene en el aire y pesa menos que una moneda.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Colibrí en su hábitat",
-      "alt": "",
+      "alt": "Un colibrí suspendido en el aire frente a una flor.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1014,15 +1014,15 @@
    "kind": "candidato",
    "slug": "tardigrado",
    "name": "Tardígrado",
-   "description": "",
+   "description": "Oso de agua del tamaño de un punto. Resiste el hielo, el hervor y hasta el vacío del espacio.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Tardígrado en su hábitat",
-      "alt": "",
+      "alt": "Un tardígrado regordete, de ocho patas, sobre una hoja de musgo.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1043,15 +1043,15 @@
    "kind": "candidato",
    "slug": "ballena-azul",
    "name": "Ballena azul",
-   "description": "",
+   "description": "El animal más grande que ha existido jamás. Su canto viaja cientos de kilómetros bajo el mar.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Ballena azul en su hábitat",
-      "alt": "",
+      "alt": "Una ballena azul que nada en mar abierto.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1072,15 +1072,15 @@
    "kind": "candidato",
    "slug": "jaguar",
    "name": "Jaguar",
-   "description": "",
+   "description": "Señor de la selva y de la noche. Lleva el cielo estrellado pintado en la piel.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Jaguar en su hábitat",
-      "alt": "",
+      "alt": "Un jaguar entre la vegetación de la selva, mirando de frente.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1101,15 +1101,15 @@
    "kind": "candidato",
    "slug": "cuervo",
    "name": "Cuervo",
-   "description": "",
+   "description": "Usa herramientas, guarda rencores y recuerda tu cara. El ingenio vestido de negro.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Cuervo en su hábitat",
-      "alt": "",
+      "alt": "Un cuervo negro posado en una rama, con una ramita en el pico.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1130,15 +1130,15 @@
    "kind": "candidato",
    "slug": "mariposa-monarca",
    "name": "Mariposa monarca",
-   "description": "",
+   "description": "Miles de kilómetros en alas de papel, hacia un bosque que ninguna de ellas ha visto antes.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Mariposa monarca en su hábitat",
-      "alt": "",
+      "alt": "Mariposas monarca posadas en racimos sobre las ramas de un oyamel.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1159,15 +1159,15 @@
    "kind": "candidato",
    "slug": "elefante",
    "name": "Elefante",
-   "description": "",
+   "description": "Memoria larga y paso suave. Acompaña a sus muertos y cuida a los suyos toda la vida.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Elefante en su hábitat",
-      "alt": "",
+      "alt": "Una elefanta camina con su cría por la sabana.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1188,15 +1188,15 @@
    "kind": "candidato",
    "slug": "aguila-real",
    "name": "Águila real",
-   "description": "",
+   "description": "Dueña de las alturas. Mira desde donde nadie llega y cae como un rayo sobre lo que eligió.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Águila real en su hábitat",
-      "alt": "",
+      "alt": "Un águila real con las alas abiertas sobre una sierra.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1217,15 +1217,15 @@
    "kind": "candidato",
    "slug": "ahuehuete",
    "name": "Ahuehuete",
-   "description": "",
+   "description": "El viejo del agua. Su tronco guarda siglos y su sombra alcanza para un pueblo entero.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Silueta de un Ahuehuete contra el cielo",
-      "alt": "",
+      "alt": "Silueta de un ahuehuete de tronco enorme contra el cielo.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1246,15 +1246,15 @@
    "kind": "candidato",
    "slug": "ceiba",
    "name": "Ceiba",
-   "description": "",
+   "description": "Para los pueblos mayas, el árbol que sostiene el cielo: raíces en lo hondo, copa entre las estrellas.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Silueta de un Ceiba contra el cielo",
-      "alt": "",
+      "alt": "Silueta de una ceiba alta, de copa extendida, contra el cielo.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1278,15 +1278,15 @@
    "kind": "candidato",
    "slug": "secuoya",
    "name": "Secuoya",
-   "description": "",
+   "description": "Una torre viva. Cuando brotó, muchos imperios aún no nacían; seguirá ahí cuando se olviden.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Silueta de un Secuoya contra el cielo",
-      "alt": "",
+      "alt": "Silueta de una secuoya altísima junto a árboles mucho más pequeños.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1307,15 +1307,15 @@
    "kind": "candidato",
    "slug": "baobab",
    "name": "Baobab",
-   "description": "",
+   "description": "Parece plantado de cabeza, con las raíces al aire. Guarda agua para la sequía y sombra para la aldea.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Silueta de un Baobab contra el cielo",
-      "alt": "",
+      "alt": "Silueta de un baobab de tronco grueso y ramas cortas contra el atardecer.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1336,15 +1336,15 @@
    "kind": "candidato",
    "slug": "jacaranda",
    "name": "Jacaranda",
-   "description": "",
+   "description": "Cada primavera la ciudad amanece lila, y hasta el tráfico se detiene a mirar el suelo.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Silueta de un Jacaranda contra el cielo",
-      "alt": "",
+      "alt": "Silueta de una jacaranda en flor, con pétalos lilas en el suelo.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1365,15 +1365,15 @@
    "kind": "candidato",
    "slug": "roble",
    "name": "Roble",
-   "description": "",
+   "description": "Lento, firme, generoso. De una bellota a un siglo de sombra.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Silueta de un Roble contra el cielo",
-      "alt": "",
+      "alt": "Silueta de un roble de copa ancha contra el cielo.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1394,15 +1394,15 @@
    "kind": "candidato",
    "slug": "sauce-lloron",
    "name": "Sauce llorón",
-   "description": "",
+   "description": "Deja caer sus ramas hasta rozar el agua, como quien escucha lo que dice el río.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Silueta de un Sauce llorón contra el cielo",
-      "alt": "",
+      "alt": "Silueta de un sauce llorón con las ramas colgando sobre el agua.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1423,15 +1423,15 @@
    "kind": "candidato",
    "slug": "olivo",
    "name": "Olivo",
-   "description": "",
+   "description": "Tronco torcido por los siglos, hojas de plata, y todavía da fruto. La paciencia hecha árbol.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Silueta de un Olivo contra el cielo",
-      "alt": "",
+      "alt": "Silueta de un olivo viejo de tronco retorcido.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1452,15 +1452,15 @@
    "kind": "candidato",
    "slug": "cempasuchil",
    "name": "Cempasúchil",
-   "description": "",
+   "description": "Flor de veinte pétalos y color de sol. Su aroma traza el camino para quienes vuelven a casa.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Cempasúchil",
-      "alt": "",
+      "alt": "Flores de cempasúchil de color naranja intenso.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1484,15 +1484,15 @@
    "kind": "candidato",
    "slug": "dalia",
    "name": "Dalia",
-   "description": "",
+   "description": "Geometría que florece. Nació en estas tierras y es la flor nacional de México.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Dalia",
-      "alt": "",
+      "alt": "Una dalia de pétalos ordenados en círculos.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1513,15 +1513,15 @@
    "kind": "candidato",
    "slug": "rosa",
    "name": "Rosa",
-   "description": "",
+   "description": "Lleva siglos diciendo lo que no nos atrevemos. Hermosa y con espinas, sin contradicción.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Rosa",
-      "alt": "",
+      "alt": "Una rosa roja abierta, con su tallo y sus espinas.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1542,15 +1542,15 @@
    "kind": "candidato",
    "slug": "girasol",
    "name": "Girasol",
-   "description": "",
+   "description": "De joven sigue al sol por todo el cielo. De grande, lo espera mirando al oriente.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Girasol",
-      "alt": "",
+      "alt": "Un girasol grande visto de frente, con el campo detrás.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1571,15 +1571,15 @@
    "kind": "candidato",
    "slug": "flor-de-loto",
    "name": "Flor de loto",
-   "description": "",
+   "description": "Nace del lodo y sale limpia. Cada mañana se abre como si nada la hubiera tocado.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Flor de loto",
-      "alt": "",
+      "alt": "Una flor de loto rosa abierta sobre el agua.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1600,15 +1600,15 @@
    "kind": "candidato",
    "slug": "orquidea",
    "name": "Orquídea",
-   "description": "",
+   "description": "Vive del aire y de la paciencia. Miles de formas, y ninguna parece casual.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Orquídea",
-      "alt": "",
+      "alt": "Una orquídea de varios colores sujeta a una rama.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1629,15 +1629,15 @@
    "kind": "candidato",
    "slug": "nochebuena",
    "name": "Nochebuena",
-   "description": "",
+   "description": "Estrella roja del invierno. Lo que parecen pétalos son hojas encendidas; salió de México a adornar el mundo.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración de Nochebuena",
-      "alt": "",
+      "alt": "Una nochebuena de hojas rojas en forma de estrella.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1658,15 +1658,15 @@
    "kind": "candidato",
    "slug": "mole",
    "name": "Mole",
-   "description": "",
+   "description": "Decenas de ingredientes y días de paciencia para una sola salsa oscura. Una fiesta molida en metate.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Plato de Mole visto desde arriba, sin marcas",
-      "alt": "",
+      "alt": "Un plato de mole oscuro con ajonjolí, visto desde arriba.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1687,15 +1687,15 @@
    "kind": "candidato",
    "slug": "tacos-al-pastor",
    "name": "Tacos al pastor",
-   "description": "",
+   "description": "El trompo gira, el taquero corta, la piña vuela. La noche de la ciudad cabe en una tortilla.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Plato de Tacos al pastor visto desde arriba, sin marcas",
-      "alt": "",
+      "alt": "Tres tacos al pastor con piña, cebolla y cilantro, vistos desde arriba.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1716,15 +1716,15 @@
    "kind": "candidato",
    "slug": "pozole",
    "name": "Pozole",
-   "description": "",
+   "description": "Maíz que revienta en flor dentro del caldo. Se sirve en plato hondo y en ocasiones grandes.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Plato de Pozole visto desde arriba, sin marcas",
-      "alt": "",
+      "alt": "Un plato hondo de pozole con rábano, lechuga y orégano, visto desde arriba.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1745,15 +1745,15 @@
    "kind": "candidato",
    "slug": "chiles-en-nogada",
    "name": "Chiles en nogada",
-   "description": "",
+   "description": "Verde, blanco y rojo en un mismo plato. Llegan con la granada y se van con ella.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Plato de Chiles en nogada visto desde arriba, sin marcas",
-      "alt": "",
+      "alt": "Un chile en nogada con salsa blanca, granada roja y perejil, visto desde arriba.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1774,15 +1774,15 @@
    "kind": "candidato",
    "slug": "tamales",
    "name": "Tamales",
-   "description": "",
+   "description": "Un regalo envuelto en hoja. Se abre entre vapor y se comparte por docenas.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Plato de Tamales visto desde arriba, sin marcas",
-      "alt": "",
+      "alt": "Tamales abiertos sobre sus hojas de maíz, vistos desde arriba.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1803,15 +1803,15 @@
    "kind": "candidato",
    "slug": "paella",
    "name": "Paella",
-   "description": "",
+   "description": "Arroz dorado por el azafrán en una sartén sin prisa. Lo mejor queda pegado al fondo.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Plato de Paella visto desde arriba, sin marcas",
-      "alt": "",
+      "alt": "Una paella en su sartén ancha, vista desde arriba.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1832,15 +1832,15 @@
    "kind": "candidato",
    "slug": "ramen",
    "name": "Ramen",
-   "description": "",
+   "description": "Un caldo que tardó un día entero para consolarte en diez minutos. Sorber está permitido.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Plato de Ramen visto desde arriba, sin marcas",
-      "alt": "",
+      "alt": "Un tazón de ramen con fideos, huevo y cebollín, visto desde arriba.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1861,15 +1861,15 @@
    "kind": "candidato",
    "slug": "pizza-napolitana",
    "name": "Pizza napolitana",
-   "description": "",
+   "description": "Harina, agua, tomate, fuego. Noventa segundos de horno y siglos de oficio.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Plato de Pizza napolitana visto desde arriba, sin marcas",
-      "alt": "",
+      "alt": "Una pizza napolitana de orilla inflada, con tomate, queso y albahaca, vista desde arriba.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1890,15 +1890,15 @@
    "kind": "candidato",
    "slug": "ceviche",
    "name": "Ceviche",
-   "description": "",
+   "description": "El limón cocina sin lumbre. Mar fresco, cebolla morada y un picor que despierta.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Plato de Ceviche visto desde arriba, sin marcas",
-      "alt": "",
+      "alt": "Un plato de ceviche con cebolla morada y limón, visto desde arriba.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1919,15 +1919,15 @@
    "kind": "candidato",
    "slug": "cuscus",
    "name": "Cuscús",
-   "description": "",
+   "description": "Granos diminutos al vapor, una montaña al centro de la mesa. Se come entre todos, del mismo plato.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Plato de Cuscús visto desde arriba, sin marcas",
-      "alt": "",
+      "alt": "Un plato grande de cuscús con verduras, visto desde arriba.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1948,15 +1948,15 @@
    "kind": "candidato",
    "slug": "flan",
    "name": "Flan",
-   "description": "",
+   "description": "Tiembla, brilla y se rinde a la cuchara. El caramelo hace el resto.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Porción de Flan en un plato, sin marcas",
-      "alt": "",
+      "alt": "Una porción de flan bañada en caramelo sobre un plato.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1977,15 +1977,15 @@
    "kind": "candidato",
    "slug": "churros",
    "name": "Churros",
-   "description": "",
+   "description": "Crujientes por fuera, tibios por dentro, vestidos de azúcar. Piden chocolate y compañía.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Porción de Churros en un plato, sin marcas",
-      "alt": "",
+      "alt": "Churros espolvoreados con azúcar sobre un plato.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2006,15 +2006,15 @@
    "kind": "candidato",
    "slug": "arroz-con-leche",
    "name": "Arroz con leche",
-   "description": "",
+   "description": "Canela, paciencia y una cuchara de madera. Sabe a casa de abuela, la hayas tenido o no.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Porción de Arroz con leche en un plato, sin marcas",
-      "alt": "",
+      "alt": "Un plato de arroz con leche con canela espolvoreada.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2035,15 +2035,15 @@
    "kind": "candidato",
    "slug": "pastel-de-tres-leches",
    "name": "Pastel de tres leches",
-   "description": "",
+   "description": "Un pastel que decidió ser nube mojada. Tres leches y ninguna culpa.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Porción de Pastel de tres leches en un plato, sin marcas",
-      "alt": "",
+      "alt": "Una rebanada de pastel de tres leches, húmeda, con crema encima.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2064,15 +2064,15 @@
    "kind": "candidato",
    "slug": "pan-de-muerto",
    "name": "Pan de muerto",
-   "description": "",
+   "description": "Azahar, azúcar y memoria. Se hornea cada otoño para compartir la mesa con quienes ya no están.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Porción de Pan de muerto en un plato, sin marcas",
-      "alt": "",
+      "alt": "Un pan de muerto redondo, espolvoreado con azúcar, sobre un plato.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2096,15 +2096,15 @@
    "kind": "candidato",
    "slug": "baklava",
    "name": "Baklava",
-   "description": "",
+   "description": "Hojas finas como papel, nueces y miel. Cada capa cruje antes de endulzarte.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Porción de Baklava en un plato, sin marcas",
-      "alt": "",
+      "alt": "Piezas de baklava en capas doradas con nuez sobre un plato.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2125,15 +2125,15 @@
    "kind": "candidato",
    "slug": "tiramisu",
    "name": "Tiramisú",
-   "description": "",
+   "description": "Café, cacao y crema en capas. Su nombre pide que te levante el ánimo, y cumple.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Porción de Tiramisú en un plato, sin marcas",
-      "alt": "",
+      "alt": "Una porción de tiramisú en capas, con cacao espolvoreado.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2154,15 +2154,15 @@
    "kind": "candidato",
    "slug": "helado",
    "name": "Helado",
-   "description": "",
+   "description": "El verano en una bola. Se derrite pronto para recordarte que la dicha es ahora.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Porción de Helado en un plato, sin marcas",
-      "alt": "",
+      "alt": "Bolas de helado de colores en una copa.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2183,15 +2183,15 @@
    "kind": "candidato",
    "slug": "mango",
    "name": "Mango",
-   "description": "",
+   "description": "Sol maduro que escurre hasta los codos. No hay forma elegante de comerlo, ni falta que hace.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Mango entero y en corte, con colores vivos",
-      "alt": "",
+      "alt": "Un mango entero y otro cortado en cuadritos, de amarillo intenso.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2212,15 +2212,15 @@
    "kind": "candidato",
    "slug": "aguacate",
    "name": "Aguacate",
-   "description": "",
+   "description": "Oro verde, mantequilla de árbol. Hay que saber esperarlo: ayer era piedra, mañana será tarde.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Aguacate entero y en corte, con colores vivos",
-      "alt": "",
+      "alt": "Un aguacate entero y otro partido a la mitad, con su hueso.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2241,15 +2241,15 @@
    "kind": "candidato",
    "slug": "fresa",
    "name": "Fresa",
-   "description": "",
+   "description": "Un corazón pequeño con las semillas por fuera. Dulce, ácida, coqueta.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Fresa entero y en corte, con colores vivos",
-      "alt": "",
+      "alt": "Una fresa entera y otra cortada a la mitad, de rojo vivo.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2270,15 +2270,15 @@
    "kind": "candidato",
    "slug": "platano",
    "name": "Plátano",
-   "description": "",
+   "description": "Viene con su propio empaque y nunca falla. El amigo fiel de la lonchera.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Plátano entero y en corte, con colores vivos",
-      "alt": "",
+      "alt": "Un plátano entero y otro a medio pelar.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2299,15 +2299,15 @@
    "kind": "candidato",
    "slug": "sandia",
    "name": "Sandía",
-   "description": "",
+   "description": "Verde por fuera, fiesta por dentro. La carcajada más fresca del verano.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Sandía entero y en corte, con colores vivos",
-      "alt": "",
+      "alt": "Una sandía entera y una rebanada roja con semillas negras.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2328,15 +2328,15 @@
    "kind": "candidato",
    "slug": "pina",
    "name": "Piña",
-   "description": "",
+   "description": "Corona, armadura y un corazón dorado. Hay que ganársela.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Piña entero y en corte, con colores vivos",
-      "alt": "",
+      "alt": "Una piña entera con su corona y unas rodajas amarillas.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2357,15 +2357,15 @@
    "kind": "candidato",
    "slug": "guayaba",
    "name": "Guayaba",
-   "description": "",
+   "description": "Su perfume llega antes que ella. Pequeña, rosada por dentro, imposible de esconder.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Guayaba entero y en corte, con colores vivos",
-      "alt": "",
+      "alt": "Una guayaba entera y otra partida, rosada por dentro.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2386,15 +2386,15 @@
    "kind": "candidato",
    "slug": "pitaya",
    "name": "Pitaya",
-   "description": "",
+   "description": "Regalo del cactus. Florece de noche y guarda adentro un color encendido, salpicado de semillas.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Pitaya entero y en corte, con colores vivos",
-      "alt": "",
+      "alt": "Una pitaya entera, con espinas, y otra abierta, de pulpa roja con semillas negras.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2415,15 +2415,15 @@
    "kind": "candidato",
    "slug": "azul",
    "name": "Azul",
-   "description": "",
+   "description": "El color de lo que no se alcanza: el cielo, el mar, la distancia.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Mancha de pintura de color Azul con su nombre escrito",
-      "alt": "",
+      "alt": "Una mancha de pintura de color azul con la palabra «Azul» escrita.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2444,15 +2444,15 @@
    "kind": "candidato",
    "slug": "rojo",
    "name": "Rojo",
-   "description": "",
+   "description": "Late. Es la sangre, la brasa y la señal de alto; imposible mirarlo con indiferencia.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Mancha de pintura de color Rojo con su nombre escrito",
-      "alt": "",
+      "alt": "Una mancha de pintura de color rojo con la palabra «Rojo» escrita.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2473,15 +2473,15 @@
    "kind": "candidato",
    "slug": "verde",
    "name": "Verde",
-   "description": "",
+   "description": "El color con que la vida dice «aquí sigo». Brote, selva, luz de siga.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Mancha de pintura de color Verde con su nombre escrito",
-      "alt": "",
+      "alt": "Una mancha de pintura de color verde con la palabra «Verde» escrita.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2502,15 +2502,15 @@
    "kind": "candidato",
    "slug": "amarillo",
    "name": "Amarillo",
-   "description": "",
+   "description": "Luz que se puede tocar: yema, maíz, mediodía.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Mancha de pintura de color Amarillo con su nombre escrito",
-      "alt": "",
+      "alt": "Una mancha de pintura de color amarillo con la palabra «Amarillo» escrita.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2531,15 +2531,15 @@
    "kind": "candidato",
    "slug": "morado",
    "name": "Morado",
-   "description": "",
+   "description": "Entre el rojo que arde y el azul que calma. Color de jacarandas y de misterios.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Mancha de pintura de color Morado con su nombre escrito",
-      "alt": "",
+      "alt": "Una mancha de pintura de color morado con la palabra «Morado» escrita.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2560,15 +2560,15 @@
    "kind": "candidato",
    "slug": "naranja",
    "name": "Naranja",
-   "description": "",
+   "description": "El atardecer y la fruta comparten nombre. Cálido sin gritar, alegre sin pedir permiso.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Mancha de pintura de color Naranja con su nombre escrito",
-      "alt": "",
+      "alt": "Una mancha de pintura de color naranja con la palabra «Naranja» escrita.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2589,15 +2589,15 @@
    "kind": "candidato",
    "slug": "rosa-mexicano",
    "name": "Rosa mexicano",
-   "description": "",
+   "description": "Un rosa que no pide disculpas. Vibra en los rebozos, las buganvilias y el papel picado.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Mancha de pintura de color Rosa mexicano con su nombre escrito",
-      "alt": "",
+      "alt": "Una mancha de pintura de color rosa mexicano con la palabra «Rosa mexicano» escrita.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2618,15 +2618,15 @@
    "kind": "candidato",
    "slug": "negro",
    "name": "Negro",
-   "description": "",
+   "description": "Todos los colores guardados en silencio. La noche, la tinta, la elegancia que no pasa.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Mancha de pintura de color Negro con su nombre escrito",
-      "alt": "",
+      "alt": "Una mancha de pintura de color negro con la palabra «Negro» escrita.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2647,15 +2647,15 @@
    "kind": "candidato",
    "slug": "circulo",
    "name": "Círculo",
-   "description": "",
+   "description": "Sin principio ni fin, sin esquinas donde esconderse. Todos sus puntos, igual de cerca del centro.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Círculo trazado con líneas limpias sobre fondo liso",
-      "alt": "",
+      "alt": "Un círculo trazado con una línea limpia sobre fondo liso.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2676,15 +2676,15 @@
    "kind": "candidato",
    "slug": "triangulo",
    "name": "Triángulo",
-   "description": "",
+   "description": "Tres lados y nada se mueve. La figura más firme con lo mínimo posible.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Triángulo trazado con líneas limpias sobre fondo liso",
-      "alt": "",
+      "alt": "Un triángulo trazado con líneas limpias sobre fondo liso.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2705,15 +2705,15 @@
    "kind": "candidato",
    "slug": "cuadrado",
    "name": "Cuadrado",
-   "description": "",
+   "description": "Cuatro lados iguales, cuatro ángulos rectos. La honestidad convertida en figura.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Cuadrado trazado con líneas limpias sobre fondo liso",
-      "alt": "",
+      "alt": "Un cuadrado trazado con líneas limpias sobre fondo liso.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2734,15 +2734,15 @@
    "kind": "candidato",
    "slug": "hexagono",
    "name": "Hexágono",
-   "description": "",
+   "description": "La forma que eligieron las abejas: encaja sin dejar huecos ni desperdiciar cera.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Hexágono trazado con líneas limpias sobre fondo liso",
-      "alt": "",
+      "alt": "Un hexágono trazado con líneas limpias, rodeado de otros como en un panal.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2763,15 +2763,15 @@
    "kind": "candidato",
    "slug": "espiral",
    "name": "Espiral",
-   "description": "",
+   "description": "Gira y se aleja sin perder el centro. La firma de los caracoles y de las galaxias.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Espiral trazado con líneas limpias sobre fondo liso",
-      "alt": "",
+      "alt": "Una espiral trazada con una línea limpia sobre fondo liso.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2792,15 +2792,15 @@
    "kind": "candidato",
    "slug": "esfera",
    "name": "Esfera",
-   "description": "",
+   "description": "La forma que toman las gotas y los planetas cuando nada los estorba. Igual desde donde la mires.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Esfera trazado con líneas limpias sobre fondo liso",
-      "alt": "",
+      "alt": "Una esfera dibujada con líneas limpias y una sombra suave.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2821,15 +2821,15 @@
    "kind": "candidato",
    "slug": "fractal",
    "name": "Fractal",
-   "description": "",
+   "description": "Mira más de cerca y vuelve a empezar. El todo se repite en cada una de sus partes.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Fractal trazado con líneas limpias sobre fondo liso",
-      "alt": "",
+      "alt": "Un fractal con forma de helecho que se repite en ramas cada vez más pequeñas.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2850,15 +2850,15 @@
    "kind": "candidato",
    "slug": "cero",
    "name": "Cero",
-   "description": "",
+   "description": "La nada con nombre. Tardamos milenios en escribirla, y sin ella no hay cuenta que salga.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "El símbolo de Cero grande, con una figura que lo explique",
-      "alt": "",
+      "alt": "El número 0 en grande, junto a una canasta vacía.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2879,15 +2879,15 @@
    "kind": "candidato",
    "slug": "pi",
    "name": "Pi (π)",
-   "description": "",
+   "description": "Cabe en cualquier círculo y no termina nunca. Tres catorce y una fila infinita de decimales.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "El símbolo de Pi (π) grande, con una figura que lo explique",
-      "alt": "",
+      "alt": "El símbolo π en grande, junto a un círculo con su diámetro marcado.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2908,15 +2908,15 @@
    "kind": "candidato",
    "slug": "numero-e",
    "name": "El número e",
-   "description": "",
+   "description": "El ritmo natural del crecimiento: aparece donde algo crece en proporción a lo que ya es.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "El símbolo de El número e grande, con una figura que lo explique",
-      "alt": "",
+      "alt": "La letra e en grande, junto a una curva que sube cada vez más rápido.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2937,15 +2937,15 @@
    "kind": "candidato",
    "slug": "numero-aureo",
    "name": "El número áureo (φ)",
-   "description": "",
+   "description": "Una proporción que se contiene a sí misma. La persiguen los girasoles y los arquitectos.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "El símbolo de El número áureo (φ) grande, con una figura que lo explique",
-      "alt": "",
+      "alt": "El símbolo φ en grande, junto a un rectángulo dividido en espiral.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2966,15 +2966,15 @@
    "kind": "candidato",
    "slug": "siete",
    "name": "Siete",
-   "description": "",
+   "description": "Días de la semana, notas de la escala, colores del arcoíris. El consentido de la suerte.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "El símbolo de Siete grande, con una figura que lo explique",
-      "alt": "",
+      "alt": "El número 7 en grande, junto a un arcoíris de siete franjas.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2995,15 +2995,15 @@
    "kind": "candidato",
    "slug": "infinito",
    "name": "Infinito (∞)",
-   "description": "",
+   "description": "No es un número, es una dirección. Siempre cabe uno más.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "El símbolo de Infinito (∞) grande, con una figura que lo explique",
-      "alt": "",
+      "alt": "El símbolo ∞ en grande, junto a un camino que se pierde en el horizonte.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3024,15 +3024,15 @@
    "kind": "candidato",
    "slug": "unidad-imaginaria",
    "name": "La unidad imaginaria (i)",
-   "description": "",
+   "description": "La raíz de menos uno: un número que no debería existir y que pone a girar a todos los demás.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "El símbolo de La unidad imaginaria (i) grande, con una figura que lo explique",
-      "alt": "",
+      "alt": "La letra i en grande, junto a un plano con una flecha que gira un cuarto de vuelta.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3053,15 +3053,15 @@
    "kind": "candidato",
    "slug": "uno",
    "name": "Uno",
-   "description": "",
+   "description": "El primer paso de toda cuenta. Multiplica sin cambiar nada y con él empieza todo.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "El símbolo de Uno grande, con una figura que lo explique",
-      "alt": "",
+      "alt": "El número 1 en grande, junto a una sola piedra.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3082,15 +3082,15 @@
    "kind": "candidato",
    "slug": "quetzalcoatl",
    "name": "Quetzalcóatl",
-   "description": "",
+   "description": "La serpiente emplumada: la tierra que aprendió a volar. Deidad del viento, del saber y del lucero del alba.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración propia de Quetzalcóatl, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "",
+      "alt": "Una serpiente cubierta de plumas verdes de quetzal, inspirada en relieves antiguos.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3114,15 +3114,15 @@
    "kind": "candidato",
    "slug": "dragon",
    "name": "Dragón",
-   "description": "",
+   "description": "Fuego con alas en Occidente, río con escamas en Oriente. Ningún mapa antiguo estaba completo sin él.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración propia de Dragón, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "",
+      "alt": "Un dragón de alas abiertas, al estilo de un bestiario medieval.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3143,15 +3143,15 @@
    "kind": "candidato",
    "slug": "fenix",
    "name": "Fénix",
-   "description": "",
+   "description": "Arde hasta la ceniza y de la ceniza vuelve. Nadie conoce mejor el arte de empezar de nuevo.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración propia de Fénix, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "",
+      "alt": "Un ave de fuego que se levanta de un nido de cenizas.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3172,15 +3172,15 @@
    "kind": "candidato",
    "slug": "kraken",
    "name": "Kraken",
-   "description": "",
+   "description": "Lo que los marineros juraban haber visto: brazos como mástiles que suben desde lo hondo.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración propia de Kraken, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "",
+      "alt": "Tentáculos enormes rodean un velero, al estilo de un grabado antiguo.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3201,15 +3201,15 @@
    "kind": "candidato",
    "slug": "minotauro",
    "name": "Minotauro",
-   "description": "",
+   "description": "Mitad toro, mitad hombre, entero en su soledad. El centro de todo laberinto.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración propia de Minotauro, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "",
+      "alt": "Una figura con cuerpo humano y cabeza de toro en el centro de un laberinto.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3230,15 +3230,15 @@
    "kind": "candidato",
    "slug": "grifo",
    "name": "Grifo",
-   "description": "",
+   "description": "Cuerpo de león, alas de águila. Guardián de tesoros que nadie se atrevió a reclamar.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración propia de Grifo, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "",
+      "alt": "Un grifo con cuerpo de león y cabeza y alas de águila, de perfil.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3259,15 +3259,15 @@
    "kind": "candidato",
    "slug": "nahual",
    "name": "Nahual",
-   "description": "",
+   "description": "En la tradición mesoamericana, quien conoce su otro rostro: persona de día, animal en la noche.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración propia de Nahual, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "",
+      "alt": "Una silueta humana cuya sombra tiene forma de animal, bajo la luna.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3291,15 +3291,15 @@
    "kind": "candidato",
    "slug": "sirena",
    "name": "Sirena",
-   "description": "",
+   "description": "Un canto que tuerce el rumbo de los barcos. Mitad promesa, mitad naufragio.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración propia de Sirena, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "",
+      "alt": "Una sirena sobre una roca, con un barco a lo lejos.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3320,15 +3320,15 @@
    "kind": "candidato",
    "slug": "unicornio",
    "name": "Unicornio",
-   "description": "",
+   "description": "Tan esquivo que verlo era ya el milagro. Blanco, indómito, con un solo cuerno contra el mundo.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración propia de Unicornio, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "",
+      "alt": "Un unicornio blanco en un claro del bosque, al estilo de un tapiz antiguo.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3349,15 +3349,15 @@
    "kind": "candidato",
    "slug": "gran-piramide-de-guiza",
    "name": "La Gran Pirámide de Guiza",
-   "description": "",
+   "description": "La más antigua de las siete y la única que sigue en pie. El tiempo le teme.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Grabado de estilo antiguo de La Gran Pirámide de Guiza",
-      "alt": "",
+      "alt": "Grabado de la Gran Pirámide de Guiza sobre el desierto.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3378,15 +3378,15 @@
    "kind": "candidato",
    "slug": "jardines-colgantes",
    "name": "Los Jardines Colgantes de Babilonia",
-   "description": "",
+   "description": "Terrazas verdes en medio del desierto. Nadie ha hallado sus ruinas; quizá por eso florecen mejor.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Grabado de estilo antiguo de Los Jardines Colgantes de Babilonia",
-      "alt": "",
+      "alt": "Grabado de terrazas escalonadas cubiertas de árboles y enredaderas.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3407,15 +3407,15 @@
    "kind": "candidato",
    "slug": "coloso-de-rodas",
    "name": "El Coloso de Rodas",
-   "description": "",
+   "description": "Un gigante de bronce a la entrada del puerto. Duró en pie medio siglo y, en la memoria, para siempre.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Grabado de estilo antiguo de El Coloso de Rodas",
-      "alt": "",
+      "alt": "Grabado de una estatua gigante de bronce junto a un puerto.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3436,15 +3436,15 @@
    "kind": "candidato",
    "slug": "faro-de-alejandria",
    "name": "El Faro de Alejandría",
-   "description": "",
+   "description": "Una llama en lo alto de una torre para decirles a los barcos: por aquí, ya casi llegan.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Grabado de estilo antiguo de El Faro de Alejandría",
-      "alt": "",
+      "alt": "Grabado de una torre alta con fuego en la cima, frente al mar.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3465,15 +3465,15 @@
    "kind": "candidato",
    "slug": "templo-de-artemisa",
    "name": "El Templo de Artemisa",
-   "description": "",
+   "description": "Un bosque de columnas de mármol. Lo quemaron para ganar fama y lo levantaron otra vez, más hermoso.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Grabado de estilo antiguo de El Templo de Artemisa",
-      "alt": "",
+      "alt": "Grabado de un templo griego con muchas columnas.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3494,15 +3494,15 @@
    "kind": "candidato",
    "slug": "estatua-de-zeus",
    "name": "La Estatua de Zeus en Olimpia",
-   "description": "",
+   "description": "Marfil y oro hasta rozar el techo. Decían que, si se ponía de pie, rompería el templo.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Grabado de estilo antiguo de La Estatua de Zeus en Olimpia",
-      "alt": "",
+      "alt": "Grabado de una gran estatua sentada en un trono dentro de un templo.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3523,15 +3523,15 @@
    "kind": "candidato",
    "slug": "mausoleo-de-halicarnaso",
    "name": "El Mausoleo de Halicarnaso",
-   "description": "",
+   "description": "Una tumba tan espléndida que le dio nombre a todas las que vinieron después.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Grabado de estilo antiguo de El Mausoleo de Halicarnaso",
-      "alt": "",
+      "alt": "Grabado de un monumento funerario con columnas y techo escalonado.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3552,15 +3552,15 @@
    "kind": "candidato",
    "slug": "teotihuacan",
    "name": "Teotihuacan",
-   "description": "",
+   "description": "Los mexicas la hallaron ya en silencio y la llamaron ciudad de los dioses. Sus pirámides aún miden el cielo.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración abstracta de la silueta de Teotihuacan, no fotografía",
-      "alt": "",
+      "alt": "Silueta abstracta de dos pirámides escalonadas y una calzada recta.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3585,15 +3585,15 @@
    "kind": "candidato",
    "slug": "chichen-itza",
    "name": "Chichén Itzá",
-   "description": "",
+   "description": "En cada equinoccio, una serpiente de luz y sombra baja por la escalinata. El cielo maya, hecho piedra.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración abstracta de la silueta de Chichén Itzá, no fotografía",
-      "alt": "",
+      "alt": "Silueta abstracta de una pirámide escalonada con escalinata al centro.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3618,15 +3618,15 @@
    "kind": "candidato",
    "slug": "palenque",
    "name": "Palenque",
-   "description": "",
+   "description": "Templos que la selva abrazó sin romper. Entre la niebla, la piedra aún cuenta la historia de sus reyes.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración abstracta de la silueta de Palenque, no fotografía",
-      "alt": "",
+      "alt": "Silueta abstracta de un templo con crestería entre árboles de selva.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3651,15 +3651,15 @@
    "kind": "candidato",
    "slug": "monte-alban",
    "name": "Monte Albán",
-   "description": "",
+   "description": "Una montaña aplanada a mano para estar más cerca del cielo. Desde ahí se miran los valles de Oaxaca.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración abstracta de la silueta de Monte Albán, no fotografía",
-      "alt": "",
+      "alt": "Silueta abstracta de plataformas y escalinatas sobre la cima de un cerro.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3684,15 +3684,15 @@
    "kind": "candidato",
    "slug": "machu-picchu",
    "name": "Machu Picchu",
-   "description": "",
+   "description": "Ciudad de piedra entre nubes. Los incas la encajaron en la cumbre como si la montaña la hubiera pedido.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración abstracta de la silueta de Machu Picchu, no fotografía",
-      "alt": "",
+      "alt": "Silueta abstracta de terrazas de piedra frente a un pico de montaña.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3717,15 +3717,15 @@
    "kind": "candidato",
    "slug": "petra",
    "name": "Petra",
-   "description": "",
+   "description": "Una ciudad tallada en roca rosa al final de un desfiladero. Se entra por una grieta; se sale asombrado.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración abstracta de la silueta de Petra, no fotografía",
-      "alt": "",
+      "alt": "Silueta abstracta de una fachada con columnas tallada en una pared de roca.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3749,15 +3749,15 @@
    "kind": "candidato",
    "slug": "angkor-wat",
    "name": "Angkor Wat",
-   "description": "",
+   "description": "Torres como flores de loto reflejadas en el agua. El mayor templo que la devoción ha levantado.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración abstracta de la silueta de Angkor Wat, no fotografía",
-      "alt": "",
+      "alt": "Silueta abstracta de cinco torres reflejadas en un estanque.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3782,15 +3782,15 @@
    "kind": "candidato",
    "slug": "stonehenge",
    "name": "Stonehenge",
-   "description": "",
+   "description": "Un círculo de piedras gigantes alineado con el sol del solsticio. Todavía no nos dice todo lo que sabe.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Ilustración abstracta de la silueta de Stonehenge, no fotografía",
-      "alt": "",
+      "alt": "Silueta abstracta de un círculo de grandes piedras con dinteles.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3814,15 +3814,15 @@
    "kind": "candidato",
    "slug": "don-quijote",
    "name": "Don Quijote de la Mancha",
-   "description": "",
+   "description": "Un hidalgo que leyó tanto que salió a arreglar el mundo. Los molinos siguen esperando.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Escena de Don Quijote de la Mancha, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "",
+      "alt": "Un caballero flaco con lanza frente a un molino de viento; su escudero lo mira.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3846,15 +3846,15 @@
    "kind": "candidato",
    "slug": "la-odisea",
    "name": "La Odisea",
-   "description": "",
+   "description": "Diez años de mar para volver a casa. Todo viaje, desde entonces, se parece a este.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Escena de La Odisea, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "",
+      "alt": "Un barco griego de vela y remos en un mar agitado.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3878,15 +3878,15 @@
    "kind": "candidato",
    "slug": "divina-comedia",
    "name": "La Divina Comedia",
-   "description": "",
+   "description": "Bajar a lo más hondo para poder subir a las estrellas, con un poeta por guía y un amor por destino.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Escena de La Divina Comedia, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "",
+      "alt": "Dos figuras con túnica descienden por un camino en espiral.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3910,15 +3910,15 @@
    "kind": "candidato",
    "slug": "frankenstein",
    "name": "Frankenstein",
-   "description": "",
+   "description": "Una criatura hecha de pedazos pregunta por qué la abandonaron. El monstruo nunca fue ella.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Escena de Frankenstein, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "",
+      "alt": "Una figura alta y solitaria en un paisaje de hielo, al estilo de un grabado antiguo.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3942,15 +3942,15 @@
    "kind": "candidato",
    "slug": "moby-dick",
    "name": "Moby Dick",
-   "description": "",
+   "description": "Un capitán, una ballena blanca y una obsesión del tamaño del océano.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Escena de Moby Dick, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "",
+      "alt": "Una ballena blanca que salta junto a un bote ballenero.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3974,15 +3974,15 @@
    "kind": "candidato",
    "slug": "los-miserables",
    "name": "Los miserables",
-   "description": "",
+   "description": "Un pan robado y una vida entera para redimirlo. La compasión como la más grande de las rebeldías.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Escena de Los miserables, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "",
+      "alt": "Una barricada en una calle de París del siglo XIX.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4006,15 +4006,15 @@
    "kind": "candidato",
    "slug": "orgullo-y-prejuicio",
    "name": "Orgullo y prejuicio",
-   "description": "",
+   "description": "Dos inteligencias que se malentienden con elegancia, hasta que el amor corrige la primera impresión.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Escena de Orgullo y prejuicio, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "",
+      "alt": "Una pareja con ropa de época conversa en un salón de baile.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4038,15 +4038,15 @@
    "kind": "candidato",
    "slug": "popol-vuh",
    "name": "Popol Vuh",
-   "description": "",
+   "description": "El libro sagrado del pueblo k'iche': la creación del mundo, los gemelos héroes y la gente hecha de maíz.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Escena de Popol Vuh, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "",
+      "alt": "Una mazorca de maíz al centro, rodeada de motivos inspirados en el arte maya antiguo.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4071,15 +4071,15 @@
    "kind": "candidato",
    "slug": "primero-sueno",
    "name": "Primero sueño",
-   "description": "",
+   "description": "Mientras el cuerpo duerme, el alma sube a querer entenderlo todo. La noche más alta de Sor Juana.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Escena de Primero sueño, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "",
+      "alt": "Un cielo nocturno sobre una celda con libros, una pluma y un tintero.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4102,16 +4102,16 @@
   {
    "kind": "candidato",
    "slug": "las-cuatro-estaciones",
-   "name": "Las cuatro estaciones (Vivaldi)",
-   "description": "",
+   "name": "Las cuatro estaciones, de Vivaldi",
+   "description": "Pájaros, tormentas, hielo que cruje: un año entero contado con violines.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Partitura dibujada con un elemento de Las cuatro estaciones (Vivaldi)",
-      "alt": "",
+      "alt": "Una partitura dibujada con un violín y hojas de las cuatro estaciones.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4134,16 +4134,16 @@
   {
    "kind": "candidato",
    "slug": "novena-sinfonia",
-   "name": "Novena Sinfonía (Beethoven)",
-   "description": "",
+   "name": "Novena Sinfonía, de Beethoven",
+   "description": "Un compositor que ya no oía le regaló al mundo su himno a la alegría.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Partitura dibujada con un elemento de Novena Sinfonía (Beethoven)",
-      "alt": "",
+      "alt": "Una partitura dibujada con un coro de siluetas que canta.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4166,16 +4166,16 @@
   {
    "kind": "candidato",
    "slug": "sonata-claro-de-luna",
-   "name": "Sonata «Claro de luna» (Beethoven)",
-   "description": "",
+   "name": "Sonata «Claro de luna», de Beethoven",
+   "description": "Tres notas que se repiten como agua quieta bajo la luna. La melancolía aprendió a tocar el piano.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Partitura dibujada con un elemento de Sonata «Claro de luna» (Beethoven)",
-      "alt": "",
+      "alt": "Una partitura dibujada con un piano bajo la luna llena.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4198,16 +4198,16 @@
   {
    "kind": "candidato",
    "slug": "la-flauta-magica",
-   "name": "La flauta mágica (Mozart)",
-   "description": "",
+   "name": "La flauta mágica, de Mozart",
+   "description": "Un cuento de pruebas y de luz, con la Reina de la Noche cantando donde casi nadie alcanza.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Partitura dibujada con un elemento de La flauta mágica (Mozart)",
-      "alt": "",
+      "alt": "Una partitura dibujada con una flauta y un cielo de estrellas.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4230,16 +4230,16 @@
   {
    "kind": "candidato",
    "slug": "el-cascanueces",
-   "name": "El cascanueces (Chaikovski)",
-   "description": "",
+   "name": "El cascanueces, de Chaikovski",
+   "description": "Juguetes que cobran vida y un hada de azúcar que baila sobre campanitas. La Navidad hecha música.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Partitura dibujada con un elemento de El cascanueces (Chaikovski)",
-      "alt": "",
+      "alt": "Una partitura dibujada con un soldado cascanueces de madera y copos de nieve.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4262,16 +4262,16 @@
   {
    "kind": "candidato",
    "slug": "suites-para-violonchelo",
-   "name": "Suites para violonchelo (Bach)",
-   "description": "",
+   "name": "Suites para violonchelo, de Bach",
+   "description": "Un solo instrumento, ninguna compañía y, adentro, una catedral entera.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Partitura dibujada con un elemento de Suites para violonchelo (Bach)",
-      "alt": "",
+      "alt": "Una partitura dibujada con un violonchelo solo en una sala vacía.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4294,16 +4294,16 @@
   {
    "kind": "candidato",
    "slug": "sobre-las-olas",
-   "name": "Sobre las olas (Juventino Rosas)",
-   "description": "",
+   "name": "Sobre las olas, de Juventino Rosas",
+   "description": "Un vals mexicano que el mundo entero bailó creyéndolo vienés. Lo escribió un joven de Guanajuato.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Partitura dibujada con un elemento de Sobre las olas (Juventino Rosas)",
-      "alt": "",
+      "alt": "Una partitura dibujada con olas y una pareja que baila un vals.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4327,15 +4327,15 @@
    "kind": "candidato",
    "slug": "lluvia-en-el-techo",
    "name": "La lluvia en el techo",
-   "description": "",
+   "description": "Miles de dedos pequeños tocan la lámina. Afuera, el agua; adentro, las ganas de quedarse.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Escena tranquila de La lluvia en el techo con ondas de sonido dibujadas",
-      "alt": "",
+      "alt": "Una casa bajo la lluvia, con ondas de sonido que salen del techo.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4356,15 +4356,15 @@
    "kind": "candidato",
    "slug": "olas-del-mar",
    "name": "Las olas del mar",
-   "description": "",
+   "description": "El mar respira: llega, se rompe, se retira. Nadie se ha aburrido nunca de escucharlo.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Escena tranquila de Las olas del mar con ondas de sonido dibujadas",
-      "alt": "",
+      "alt": "Olas que rompen en la orilla, con ondas de sonido dibujadas.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4385,15 +4385,15 @@
    "kind": "candidato",
    "slug": "risa-de-bebe",
    "name": "La risa de un bebé",
-   "description": "",
+   "description": "No sabe de qué se ríe, y por eso es perfecta. Contagia a todo el que la oye.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Escena tranquila de La risa de un bebé con ondas de sonido dibujadas",
-      "alt": "",
+      "alt": "Un bebé que ríe, con ondas de sonido alrededor.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4414,15 +4414,15 @@
    "kind": "candidato",
    "slug": "crepitar-del-fuego",
    "name": "El crepitar del fuego",
-   "description": "",
+   "description": "La leña conversa en chispas. El sonido más antiguo de la compañía.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Escena tranquila de El crepitar del fuego con ondas de sonido dibujadas",
-      "alt": "",
+      "alt": "Una fogata con chispas, con ondas de sonido dibujadas.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4443,15 +4443,15 @@
    "kind": "candidato",
    "slug": "pajaros-al-amanecer",
    "name": "Los pájaros al amanecer",
-   "description": "",
+   "description": "Antes que la luz, el coro. Cada mañana estrenan el mundo sin pedir aplausos.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Escena tranquila de Los pájaros al amanecer con ondas de sonido dibujadas",
-      "alt": "",
+      "alt": "Pájaros que cantan en una rama al salir el sol, con ondas de sonido.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4472,15 +4472,15 @@
    "kind": "candidato",
    "slug": "silencio",
    "name": "El silencio",
-   "description": "",
+   "description": "No es la falta de sonido: es el espacio donde caben todos los demás.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Escena tranquila de El silencio con ondas de sonido dibujadas",
-      "alt": "",
+      "alt": "Un lago en calma al amanecer, con una sola onda de sonido plana.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4501,15 +4501,15 @@
    "kind": "candidato",
    "slug": "viento-entre-los-arboles",
    "name": "El viento entre los árboles",
-   "description": "",
+   "description": "Un mar de hojas. El aire pasa y el bosque entero le responde en voz baja.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Escena tranquila de El viento entre los árboles con ondas de sonido dibujadas",
-      "alt": "",
+      "alt": "Árboles que se inclinan con el viento, con ondas de sonido entre las hojas.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4530,15 +4530,15 @@
    "kind": "candidato",
    "slug": "campanas-a-lo-lejos",
    "name": "Las campanas a lo lejos",
-   "description": "",
+   "description": "Vienen por el aire desde el pueblo, sin prisa. Dicen la hora y algo más.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Escena tranquila de Las campanas a lo lejos con ondas de sonido dibujadas",
-      "alt": "",
+      "alt": "Un campanario lejano en un valle, con ondas de sonido que llegan suaves.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4559,15 +4559,15 @@
    "kind": "candidato",
    "slug": "primavera",
    "name": "Primavera",
-   "description": "",
+   "description": "Todo lo que parecía dormido estaba tomando impulso. Flores, alergias y ganas de empezar.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Paisaje de Primavera",
-      "alt": "",
+      "alt": "Un campo con flores recién abiertas y árboles con brotes.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4588,15 +4588,15 @@
    "kind": "candidato",
    "slug": "verano",
    "name": "Verano",
-   "description": "",
+   "description": "Días largos, fruta fría y sal en la piel. El año, en su hora más alta.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Paisaje de Verano",
-      "alt": "",
+      "alt": "Una playa con sol alto y una sombrilla.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4617,15 +4617,15 @@
    "kind": "candidato",
    "slug": "otono",
    "name": "Otoño",
-   "description": "",
+   "description": "Los árboles enseñan a soltar con elegancia. Luz dorada, aire fresco y café que por fin se antoja.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Paisaje de Otoño",
-      "alt": "",
+      "alt": "Un camino cubierto de hojas doradas y rojizas.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4646,15 +4646,15 @@
    "kind": "candidato",
    "slug": "invierno",
    "name": "Invierno",
-   "description": "",
+   "description": "Frío afuera, lumbre adentro. La estación de las cobijas y los abrazos largos.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Paisaje de Invierno",
-      "alt": "",
+      "alt": "Un paisaje nevado con una casa de ventana encendida.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4675,15 +4675,15 @@
    "kind": "candidato",
    "slug": "temporada-de-lluvias",
    "name": "Temporada de lluvias",
-   "description": "",
+   "description": "Cada tarde, puntual, el cielo se desploma. Huele a tierra mojada y todo reverdece.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Paisaje de Temporada de lluvias",
-      "alt": "",
+      "alt": "Un campo muy verde bajo nubes oscuras y lluvia.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4704,15 +4704,15 @@
    "kind": "candidato",
    "slug": "lunes",
    "name": "Lunes",
-   "description": "",
+   "description": "El más calumniado. También el único que te entrega la semana entera por estrenar.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Hoja de calendario de Lunes con un objeto que lo represente",
-      "alt": "",
+      "alt": "Hoja de calendario del lunes, con un despertador.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4733,15 +4733,15 @@
    "kind": "candidato",
    "slug": "martes",
    "name": "Martes",
-   "description": "",
+   "description": "Sin fama ni drama. El día en que, calladamente, las cosas sí avanzan.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Hoja de calendario de Martes con un objeto que lo represente",
-      "alt": "",
+      "alt": "Hoja de calendario del martes, con una lista de pendientes a medio tachar.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4762,15 +4762,15 @@
    "kind": "candidato",
    "slug": "miercoles",
    "name": "Miércoles",
-   "description": "",
+   "description": "La cima de la colina: desde aquí ya se alcanza a ver el fin de semana.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Hoja de calendario de Miércoles con un objeto que lo represente",
-      "alt": "",
+      "alt": "Hoja de calendario del miércoles, con una colina y una bandera en la cima.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4791,15 +4791,15 @@
    "kind": "candidato",
    "slug": "jueves",
    "name": "Jueves",
-   "description": "",
+   "description": "Víspera de la víspera. Ya huele a viernes, y eso basta para sonreír.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Hoja de calendario de Jueves con un objeto que lo represente",
-      "alt": "",
+      "alt": "Hoja de calendario del jueves, con una taza y un reloj.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4820,15 +4820,15 @@
    "kind": "candidato",
    "slug": "viernes",
    "name": "Viernes",
-   "description": "",
+   "description": "La puerta entreabierta. Por la tarde ya nadie trabaja con las dos manos.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Hoja de calendario de Viernes con un objeto que lo represente",
-      "alt": "",
+      "alt": "Hoja de calendario del viernes, con serpentinas.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4849,15 +4849,15 @@
    "kind": "candidato",
    "slug": "sabado",
    "name": "Sábado",
-   "description": "",
+   "description": "Sin despertador y sin culpa. El día que es todo tuyo, de principio a fin.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Hoja de calendario de Sábado con un objeto que lo represente",
-      "alt": "",
+      "alt": "Hoja de calendario del sábado, con una pelota y una bicicleta.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4878,15 +4878,15 @@
    "kind": "candidato",
    "slug": "domingo",
    "name": "Domingo",
-   "description": "",
+   "description": "Desayuno largo, familia, siesta. Y hacia la tarde, una nostalgia pequeñita que se llama lunes.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
-     "textos": "pendientes",
+     "textos": "listos",
      "imagen": {
       "describe": "Hoja de calendario de Domingo con un objeto que lo represente",
-      "alt": "",
+      "alt": "Hoja de calendario del domingo, con una mesa puesta para el desayuno.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -5871,7 +5871,7 @@
    "community": "ciencia",
    "slug": "elemento-mas-fascinante",
    "title": "¿Cuál es el elemento más fascinante de la tabla periódica?",
-   "description": "",
+   "description": "De qué está hecho todo, incluido tú. Vota por el elemento que más te asombra.",
    "anchor": "quimica",
    "status": "voting",
    "season_plan": {
@@ -5913,7 +5913,7 @@
    "community": "ciencia",
    "slug": "planeta-mas-fascinante",
    "title": "¿Cuál es el planeta más fascinante del sistema solar?",
-   "description": "",
+   "description": "Nuestros vecinos alrededor del Sol, cada uno con su carácter. Vota por el mundo que te gustaría visitar.",
    "anchor": "astronomia",
    "status": "voting",
    "season_plan": {
@@ -5954,7 +5954,7 @@
    "community": "ciencia",
    "slug": "figura-del-cielo-mas-bella",
    "title": "¿Cuál es la figura más bella del cielo nocturno?",
-   "description": "",
+   "description": "El mismo cielo que miraron tus abuelos y los abuelos de ellos. Vota por el dibujo de estrellas que más te gusta encontrar.",
    "anchor": "astronomia",
    "status": "voting",
    "season_plan": {
@@ -5993,7 +5993,7 @@
    "community": "naturaleza",
    "slug": "animal-mas-asombroso",
    "title": "¿Cuál es el animal más asombroso?",
-   "description": "",
+   "description": "Garras, alas, tentáculos y talentos increíbles. Vota por el animal que más te deja con la boca abierta.",
    "anchor": "fauna",
    "status": "voting",
    "season_plan": {
@@ -6035,7 +6035,7 @@
    "community": "naturaleza",
    "slug": "animal-mas-inteligente",
    "title": "¿Cuál es el animal más inteligente?",
-   "description": "",
+   "description": "Hay muchas formas de ser listo. Vota por el animal que más te sorprende con lo que sabe hacer.",
    "anchor": "fauna",
    "dimension": "inteligencia",
    "general": "animal-mas-asombroso",
@@ -6079,7 +6079,7 @@
    "community": "naturaleza",
    "slug": "animal-mas-bello",
    "title": "¿Cuál es el animal más bello?",
-   "description": "",
+   "description": "Colores, formas y maneras de moverse. Vota por el animal que te parece más hermoso.",
    "anchor": "fauna",
    "dimension": "belleza",
    "general": "animal-mas-asombroso",
@@ -6123,7 +6123,7 @@
    "community": "naturaleza",
    "slug": "arbol-mas-majestuoso",
    "title": "¿Cuál es el árbol más majestuoso?",
-   "description": "",
+   "description": "Gigantes callados que viven siglos. Vota por el árbol bajo el que te quedarías a mirar hacia arriba.",
    "anchor": "flora",
    "status": "voting",
    "season_plan": {
@@ -6163,7 +6163,7 @@
    "community": "naturaleza",
    "slug": "flor-mas-bella",
    "title": "¿Cuál es la flor más bella?",
-   "description": "",
+   "description": "Color, forma y perfume en su mejor momento. Vota por la flor que pondrías en el centro de la mesa.",
    "anchor": "flora",
    "status": "voting",
    "season_plan": {
@@ -6202,7 +6202,7 @@
    "community": "sabores",
    "slug": "platillo-mas-emblematico",
    "title": "¿Cuál es el platillo tradicional más emblemático?",
-   "description": "",
+   "description": "Recetas que cuentan la historia de un pueblo. Vota por el platillo que mejor representa a su tierra.",
    "anchor": "cocina-tradicional",
    "status": "voting",
    "season_plan": {
@@ -6244,7 +6244,7 @@
    "community": "sabores",
    "slug": "mejor-postre",
    "title": "¿Cuál es el mejor postre?",
-   "description": "",
+   "description": "Siempre hay lugar para el postre. Vota por el que nunca dejarías pasar.",
    "anchor": "postres",
    "status": "voting",
    "season_plan": {
@@ -6284,7 +6284,7 @@
    "community": "sabores",
    "slug": "fruta-favorita",
    "title": "¿Cuál es la mejor fruta?",
-   "description": "",
+   "description": "Dulces, jugosas, de temporada. Vota por la fruta que elegirías todos los días.",
    "anchor": "frutas",
    "status": "voting",
    "season_plan": {
@@ -6324,7 +6324,7 @@
    "community": "formas-y-colores",
    "slug": "color-mas-bello",
    "title": "¿Cuál es el color más bello?",
-   "description": "",
+   "description": "Cuestión de gustos, y aquí se cuentan. Vota por tu color.",
    "anchor": "colores",
    "status": "voting",
    "season_plan": {
@@ -6364,7 +6364,7 @@
    "community": "formas-y-colores",
    "slug": "figura-mas-perfecta",
    "title": "¿Cuál es la figura geométrica más perfecta?",
-   "description": "",
+   "description": "Formas sencillas que explican medio universo. Vota por la figura que te parece más perfecta.",
    "anchor": "geometria",
    "status": "voting",
    "season_plan": {
@@ -6403,7 +6403,7 @@
    "community": "formas-y-colores",
    "slug": "numero-mas-fascinante",
    "title": "¿Cuál es el número más fascinante?",
-   "description": "",
+   "description": "Unos cuentan, otros miden y algunos parecen magia. Vota por el número que más te intriga.",
    "anchor": "numeros",
    "status": "voting",
    "season_plan": {
@@ -6442,8 +6442,8 @@
   {
    "community": "cultura-clasica",
    "slug": "criatura-mitologica-mas-poderosa",
-   "title": "¿Cuál es la criatura mitológica más poderosa?",
-   "description": "",
+   "title": "¿Cuál es el ser mitológico más poderoso?",
+   "description": "Seres nacidos de la imaginación y la fe de muchos pueblos. Vota, con respeto, por el que te parece más imponente.",
    "anchor": "mitologia",
    "status": "voting",
    "season_plan": {
@@ -6484,7 +6484,7 @@
    "community": "cultura-clasica",
    "slug": "maravilla-del-mundo-antiguo",
    "title": "¿Cuál es la maravilla más grande del mundo antiguo?",
-   "description": "",
+   "description": "Siete obras que asombraron a la Antigüedad; solo una sigue en pie. Vota por la que más te habría gustado ver.",
    "anchor": "maravillas-y-ruinas",
    "status": "voting",
    "season_plan": {
@@ -6523,7 +6523,7 @@
    "community": "cultura-clasica",
    "slug": "sitio-arqueologico-mas-impresionante",
    "title": "¿Cuál es el sitio arqueológico más impresionante?",
-   "description": "",
+   "description": "Ciudades y templos que siguen en pie y siguen hablando. Vota por el lugar que más te impresiona.",
    "anchor": "maravillas-y-ruinas",
    "status": "voting",
    "season_plan": {
@@ -6563,7 +6563,7 @@
    "community": "cultura-clasica",
    "slug": "obra-literaria-clasica",
    "title": "¿Cuál es la obra literaria clásica más grande?",
-   "description": "",
+   "description": "Libros que llevan siglos encontrando lectores. Vota por el que más te marcó, o por el que más quieres leer.",
    "anchor": "literatura-clasica",
    "status": "voting",
    "season_plan": {
@@ -6604,7 +6604,7 @@
    "community": "cultura-clasica",
    "slug": "obra-musical-clasica",
    "title": "¿Cuál es la obra musical clásica más grande?",
-   "description": "",
+   "description": "Música escrita hace mucho que todavía eriza la piel. Vota por la obra que nunca te cansas de escuchar.",
    "anchor": "musica-clasica",
    "status": "voting",
    "season_plan": {
@@ -6643,7 +6643,7 @@
    "community": "vida-cotidiana",
    "slug": "sonido-mas-bonito",
    "title": "¿Cuál es el sonido más bonito del mundo?",
-   "description": "",
+   "description": "Cierra los ojos y escucha. Vota por el sonido que te hace sentir en paz.",
    "anchor": "sonidos",
    "status": "voting",
    "season_plan": {
@@ -6683,7 +6683,7 @@
    "community": "vida-cotidiana",
    "slug": "mejor-estacion-del-ano",
    "title": "¿Cuál es la mejor estación del año?",
-   "description": "",
+   "description": "Calor, hojas secas, frío o aguaceros. Vota por la época del año en que mejor te sientes.",
    "anchor": "tiempo-y-calendario",
    "status": "voting",
    "season_plan": {
@@ -6720,7 +6720,7 @@
    "community": "vida-cotidiana",
    "slug": "mejor-dia-de-la-semana",
    "title": "¿Cuál es el mejor día de la semana?",
-   "description": "",
+   "description": "Siete candidatos y una rivalidad eterna entre el lunes y el viernes. Vota por tu día.",
    "anchor": "tiempo-y-calendario",
    "status": "voting",
    "season_plan": {

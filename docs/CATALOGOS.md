@@ -1,6 +1,6 @@
 # Catálogos fundadores
 
-> Versión 0, 14 de diciembre de 2026. Estructura y títulos de trabajo. Los títulos oficiales, los lemas y los textos alternativos se escriben al final, con Fable, como pidió Juan.
+> Versión 0, 14 de diciembre de 2026. Estructura, títulos oficiales, lemas y textos alternativos. Los textos se escribieron al final, con Fable, como pidió Juan, y esperan su revisión.
 
 Dos catálogos precurados por el staff para arrancar la alpha con temas sin protección intelectual (idea de Juan del 14 de diciembre: empezar con elementos y conceptos libres mientras se arma el marco para la cultura pop).
 
@@ -24,7 +24,7 @@ Dos catálogos precurados por el staff para arrancar la alpha con temas sin prot
 - **Naturaleza:** "¿Cuál es el animal más asombroso?" con dimensiones de inteligencia y belleza, el árbol más majestuoso, la flor más bella.
 - **Sabores:** el platillo más emblemático, el mejor postre, la fruta favorita.
 - **Formas y colores:** el color más bello, la figura más perfecta, el número más fascinante.
-- **Cultura clásica:** la criatura mitológica más poderosa, la maravilla del mundo antiguo, el sitio arqueológico más impresionante, la obra literaria clásica, la obra musical clásica (solo compositores muertos hace más de cien años).
+- **Cultura clásica:** el ser mitológico más poderoso, la maravilla del mundo antiguo, el sitio arqueológico más impresionante, la obra literaria clásica, la obra musical clásica (solo compositores muertos hace más de cien años).
 - **Vida cotidiana:** el sonido más bonito, la mejor estación del año, el mejor día de la semana.
 
 ## 3. Avisos para el staff
@@ -61,9 +61,21 @@ python -m voteranking_indexer seed ../data/catalogos/cripto-y-codigo.json   # ne
 
 Las pruebas en `indexer/tests/test_catalogos.py` revisan los dos catálogos, que no choquen entre sí ni con el catálogo de ejemplo, que cada postulado tenga lugar en el glosario, y que se carguen en PostgreSQL con 0 votos.
 
-## 6. Pendientes
+## 6. Los textos oficiales
 
-- **Títulos oficiales, lemas y textos alternativos:** con Fable, cuando Juan lo cambie. Hoy los títulos son de trabajo y los lemas están vacíos.
+Escritos el 14 de diciembre de 2026. En cada postulado, `"textos": "listos"` quiere decir que ya tiene título, lema y texto alternativo; el estado sigue en `borrador` hasta la revisión del staff.
+
+- **Título (hasta 48 caracteres):** el nombre llano, como se busca y se dice. Casi todos los títulos de trabajo quedaron como oficiales. Cambios: "Mercurio (elemento)" y "Mercurio (planeta)", para distinguirlos como pide el reglamento; las obras musicales llevan a su autor ("Novena Sinfonía, de Beethoven"); los mecanismos de consenso llevan artículo, igual que las ideas criptográficas ("La prueba de trabajo"); y "Pagar más de comisión que de envío".
+- **Lema (hasta 140 caracteres; el más largo tiene 109):** una o dos frases originales que dicen qué es el postulado y por qué merece un voto. No cita textos ajenos ni letras de obras.
+- **Marcas:** el lema habla del carácter de la herramienta, sin lemas comerciales ni afirmaciones de afiliación. El texto alternativo describe un objeto o una escena, nunca el logotipo ni la mascota.
+- **Cultura viva:** lemas descriptivos y respetuosos, que nombran al pueblo o la tradición de origen (Ceiba, Quetzalcóatl, Nahual, Popol Vuh). El ranking se titula "¿Cuál es el ser mitológico más poderoso?", porque incluye una deidad; su slug no cambió.
+- **Ideas de cadena:** ningún lema recomienda comprar, vender ni guardar nada; el ranking de consenso pide votar por la idea, no por una red ni por una moneda.
+- **Texto alternativo:** describe en una frase la imagen que se va a dibujar, y sirve de guía para quien la dibuje. Se ajusta cuando exista el archivo.
+- **Texto de cada ranking:** la pregunta oficial en `title` y una presentación de una o dos frases en `description`, que invita a votar.
+
+## 7. Pendientes
+
+- **Revisión de los textos [Decide Juan]:** los títulos, los lemas y los textos alternativos ya están escritos (sección 6). Todos los postulados siguen en `borrador` hasta que el staff los apruebe y resuelva sus avisos.
 - **Imágenes:** cada postulado describe la imagen que necesita; todas propias o de dominio público.
 - **Orden inicial con todo en 0 [Decide Juan]:** si todos empiezan en 0, el primero de la lista tiene ventaja. Sugiero orden al azar en cada visita, o alfabético.
 - **Catálogo de ejemplo en la alpha [Decide Juan]:** `render.yaml` carga hoy `catalogo_ejemplo.json` (`VR_SEED_EXAMPLE="1"`), que tiene personajes protegidos (Gandalf, Dumbledore, Godzilla…). Sugiero apagarlo en la alpha y sembrar estos dos catálogos.
