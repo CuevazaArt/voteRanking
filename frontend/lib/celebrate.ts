@@ -1,40 +1,13 @@
-// Celebración del voto: papel picado y una fanfarria corta, sin librerías.
+// Celebración del voto: papel picado en canvas y la fanfarria de lib/sound.ts.
 // `power` va de 1 (voto gratis) hacia arriba: más papel y más notas.
+import { fanfare } from "./sound";
+
+export { setSoundEnabled, soundEnabled } from "./sound";
 
 const COLORS = ["#ff4d6d", "#ffb703", "#06d6a0", "#118ab2", "#8338ec", "#ff006e", "#8ac926"];
 
 function reducedMotion(): boolean {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-}
-
-export function soundEnabled(): boolean {
-  return localStorage.getItem("vr-sound") !== "off";
-}
-export function setSoundEnabled(on: boolean) {
-  localStorage.setItem("vr-sound", on ? "on" : "off");
-}
-
-function fanfare(power: number) {
-  if (!soundEnabled()) return;
-  const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-  if (!Ctx) return;
-  const ctx = new Ctx();
-  // Arpegio mayor ascendente; los votos con más peso suman notas.
-  const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5].slice(0, Math.min(5, 2 + power));
-  notes.forEach((freq, i) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.value = freq;
-    const t = ctx.currentTime + i * 0.12;
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.4);
-  });
-  setTimeout(() => ctx.close(), 1500);
 }
 
 function confetti(power: number) {

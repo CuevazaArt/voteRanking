@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import ChartFigure from "@/components/ChartFigure";
 import DemoNotice from "@/components/DemoNotice";
 import ParadigmNote from "@/components/ParadigmNote";
+import Podium from "@/components/Podium";
 import PositionsChart from "@/components/PositionsChart";
 import RadarChart from "@/components/RadarChart";
 import RankingBars from "@/components/RankingBars";
@@ -139,19 +140,14 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
       )}
 
       {rows.data.length > 0 && total > 0 && (
-        <ol className="podium-big" aria-label="Podio">
-          {rows.data.slice(0, 3).map((r) => (
-            <li key={r.candidate} className={`place-${r.position}`}
-                style={{ "--accent": colorFor(r.candidate) } as CSSProperties}>
-              <span className="place-number">{r.position}º</span>
-              <span className="place-name">{displayName(r)}</span>
-              <span className="place-votes">{plural(r.votes, "voto", "votos")}</span>
-              {view === "today" && (moved.get(r.candidate) ?? 0) > 0 && (
-                <span className="mover">▲ subió {plural(moved.get(r.candidate)!, "lugar", "lugares")}</span>
-              )}
-            </li>
-          ))}
-        </ol>
+        <Podium places={rows.data.slice(0, 3).map((r) => ({
+          candidate: r.candidate,
+          name: displayName(r),
+          position: r.position,
+          votes: r.votes,
+          color: colorFor(r.candidate),
+          climbed: view === "today" ? moved.get(r.candidate) ?? 0 : 0,
+        }))} />
       )}
 
       <ChartFigure
