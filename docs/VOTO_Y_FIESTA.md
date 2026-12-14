@@ -46,11 +46,14 @@ El modo práctica usa una copia chica de las reglas del lector (`frontend/lib/vo
 ## 5. Accesibilidad
 
 - La hoja es un diálogo nativo: atrapa el foco, se cierra con Escape y devuelve el foco al botón que la abrió.
-- Cada cambio de paso se anuncia a los lectores de pantalla.
+- Al abrir la hoja y en cada cambio de paso, el foco va al título, así el lector de pantalla lo anuncia y el teclado nunca se queda en un botón que ya no existe.
+- El paso ya hecho lleva una palomita además del color.
 - Botones de al menos 44 píxeles; todo se puede hacer con teclado.
 - Con "reducir movimiento" no hay confeti, guirnalda ni vibración: quedan el sonido (si está encendido) y el sello fijo.
 - El sonido se apaga con el botón de la cabecera.
 - Ningún mensaje depende solo del color.
+
+Se revisó sobre el código con la lista de WCAG 2.1 AA. Falta la revisión con navegador, lector de pantalla y la herramienta Axe, que está prevista para la alpha cerrada.
 
 ## 6. Lo que falta verificar
 

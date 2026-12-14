@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getChain, type ChainInfo } from "@/lib/chains";
 import { shortAddress } from "@/lib/vote";
 import { activeWallet, type WalletConnector } from "@/lib/wallets";
@@ -70,21 +70,35 @@ export function useWallet(): Wallet {
 // En la cabecera: conectar la wallet o ver cuál está conectada.
 export function WalletChip() {
   const { account, busy, connector, connect, disconnect } = useWallet();
-  if (!account) {
-    return (
-      <button type="button" className="wallet-chip" onClick={() => void connect()} disabled={busy}>
-        {busy ? "Conectando…" : connector.practice ? "Wallet de práctica" : "Conectar wallet"}
-      </button>
-    );
-  }
+  const root = useRef<HTMLSpanElement>(null);
+  const used = useRef(false); // la persona acaba de usar el chip: el foco se queda en él
+
+  // Al conectar o salir, el botón que tenía el foco desaparece: se pasa al que lo reemplaza.
+  useEffect(() => {
+    if (!used.current) return;
+    used.current = false;
+    root.current?.querySelector("button")?.focus();
+  }, [account]);
+
   return (
-    <span className="wallet-chip wallet-on">
-      <span>
-        <span className="sr-only">{connector.practice ? "Wallet de práctica conectada: " : "Wallet conectada: "}</span>
-        {connector.practice && <span aria-hidden="true">Práctica · </span>}
-        <code>{shortAddress(account)}</code>
-      </span>
-      <button type="button" className="link-button" onClick={() => void disconnect()}>Salir</button>
+    <span ref={root} className="wallet-slot">
+      {!account ? (
+        <button type="button" className="wallet-chip" disabled={busy}
+                onClick={() => { used.current = true; void connect(); }}>
+          {busy ? "Conectando…" : connector.practice ? "Wallet de práctica" : "Conectar wallet"}
+        </button>
+      ) : (
+        <span className="wallet-chip wallet-on">
+          <span>
+            <span className="sr-only">{connector.practice ? "Wallet de práctica conectada: " : "Wallet conectada: "}</span>
+            {connector.practice && <span aria-hidden="true">Práctica: </span>}
+            <code>{shortAddress(account)}</code>
+          </span>
+          <button type="button" className="link-button" onClick={() => { used.current = true; void disconnect(); }}>
+            Salir
+          </button>
+        </span>
+      )}
     </span>
   );
 }
