@@ -47,6 +47,9 @@ export default function ForumModeration() {
       </header>
 
       {available && can(member, "moderator") && <Queue onChange={loadLog} />}
+      {available && can(member, "moderator") && !can(member, "admin") && (
+        <section className="card" aria-label="Pausas"><MuteForm onChange={loadLog} /></section>
+      )}
       {available && can(member, "admin") && <AdminTools team={team} onChange={loadLog} />}
 
       {available && (

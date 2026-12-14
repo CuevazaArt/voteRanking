@@ -45,7 +45,9 @@ def forum(pool, chain):
 
 
 def enter(forum: Forum, address: str, now: datetime | None = None) -> dict:
-    session = forum.practice_login(address, now)
+    """Una sesión como si la wallet hubiera firmado el reto (la firma se prueba aparte)."""
+    with forum.pool.connection() as conn:
+        session = forum._open_session(conn, address, "wallet", now or datetime.now(timezone.utc))
     return forum.session(session["token"], now)
 
 
@@ -105,6 +107,60 @@ def test_practice_login_is_off_unless_turned_on(pool):
     assert code(off) == "practice_disabled"
 
 
+def test_practice_never_gives_team_powers(pool, forum):
+    now = at("2027-01-04 12:00")
+    # El admin no puede entrar sin firmar.
+    with pytest.raises(ForumError) as admin:
+        forum.practice_login(ADMIN, now)
+    assert code(admin) == "signature_required"
+    # Una moderadora que entra sin firmar solo es fan en esa sesión.
+    forum.set_role(enter(forum, ADMIN, now), MOD, "moderator", now=now)
+    token = forum.practice_login(MOD, now)["token"]
+    assert forum.session(token, now)["role"] == "fan"
+    assert enter(forum, MOD, now)["role"] == "moderator"
+    # Al apagar la práctica, sus sesiones dejan de valer.
+    assert Forum(pool, admin_wallets=(ADMIN,)).session(token, now) is None
+
+
+def test_a_disabled_master_key_cannot_sign_in(pool):
+    from xrpl.models.transactions import AccountSet, Memo
+    from xrpl.transaction import sign
+    from xrpl.wallet import Wallet
+
+    wallet = Wallet.create()
+    now = at("2027-01-04 12:00")
+    accounts = {wallet.classic_address: {"account_data": {"Flags": 0x00100000}}}
+    forum = Forum(pool, fetch_account=lambda a: accounts.get(a, {"error": "actNotFound"}))
+
+    def attempt():
+        ch = forum.challenge(wallet.classic_address, now)
+        memo = ch["memo"]["Memo"]
+        blob = sign(AccountSet(account=wallet.classic_address, fee="12", sequence=3,
+                               memos=[Memo(memo_type=memo["MemoType"], memo_data=memo["MemoData"])]), wallet).blob()
+        return forum.verify(ch["nonce"], blob, now)
+
+    with pytest.raises(ForumError) as disabled:
+        attempt()
+    assert code(disabled) == "master_disabled"
+    accounts[wallet.classic_address] = {"account_data": {"Flags": 0}}
+    assert attempt()["member"]["address"] == wallet.classic_address
+    del accounts[wallet.classic_address]
+    with pytest.raises(ForumError) as missing:
+        attempt()
+    assert code(missing) == "no_account"
+
+
+def test_asking_again_replaces_the_challenge(pool):
+    forum = Forum(pool)
+    now = at("2027-01-04 12:00")
+    first = forum.challenge(FANS[0], now)
+    second = forum.challenge(FANS[0], now)
+    with pool.connection() as conn:
+        live = [r["nonce"] for r in conn.execute(
+            "SELECT nonce FROM auth_challenges WHERE address = %s AND used_at IS NULL", (FANS[0],))]
+    assert live == [second["nonce"]] and first["nonce"] not in live
+
+
 def test_the_admin_list_decides_who_is_admin(pool, forum):
     assert enter(forum, ADMIN)["role"] == "admin"
     # Si sale de la lista, deja de ser admin al volver a entrar.
@@ -128,7 +184,7 @@ def test_posting_reporting_and_moderating(forum):
         forum.set_role(fans[0], MOD, "moderator", now=now)
     assert code(fan_role) == "forbidden"
     forum.set_role(admin, MOD, "moderator", "Ayuda con la cola", now=now)
-    ana = forum.session(forum.practice_login(MOD, now)["token"], now)
+    ana = enter(forum, MOD, now)
     assert ana["role"] == "moderator"
 
     thread = forum.create_thread(fans[0], "discussion", "¿Qué ranking sigue?", "Propongo dragones", now=now)
@@ -200,11 +256,11 @@ def test_limits_mutes_and_withdrawing_a_post(forum):
 
     # Una pausa impide escribir hasta su fecha.
     forum.mute(ana_admin, FANS[0], now + timedelta(days=3), "Spam repetido", now)
-    paused = forum.session(forum.practice_login(FANS[0], now)["token"], now)
+    paused = enter(forum, FANS[0], now)
     with pytest.raises(ForumError) as muted:
         forum.reply(paused, thread["id"], "Hola", now=now + timedelta(days=2))
     assert code(muted) == "muted"
-    later = forum.session(forum.practice_login(FANS[0], now + timedelta(days=4))["token"], now + timedelta(days=4))
+    later = enter(forum, FANS[0], now + timedelta(days=4))
     forum.reply(later, thread["id"], "Ya puedo", now=now + timedelta(days=4))
 
 
@@ -215,7 +271,7 @@ def test_a_ranking_goes_through_the_whole_cycle(pool, store, forum, chain):
     admin = enter(forum, ADMIN, t0)
     ana = enter(forum, MOD, t0)
     forum.set_role(admin, MOD, "moderator", now=t0)
-    ana = forum.session(forum.practice_login(MOD, t0)["token"], t0)
+    ana = enter(forum, MOD, t0)
     fans = [enter(forum, f, t0) for f in FANS]
 
     # 1. El admin crea el ranking: abre la ronda fundadora.
@@ -272,6 +328,8 @@ def test_a_ranking_goes_through_the_whole_cycle(pool, store, forum, chain):
     with pytest.raises(ForumError) as pending:
         forum.close_round(admin, "dragones", "mas-temido", t2)
     assert code(pending) == "pending"
+    # Hasta que el admin cierra, la gente sigue viendo la curación.
+    assert forum.cycle("dragones", "mas-temido", None, t2)["current_round"]["phase"] == "curation"
     forum.decide(ana, alduin["id"], "reject", "Es de otro universo que este ranking no cubre", now=t2)
     with pytest.raises(ForumError):
         forum.close_round(ana, "dragones", "mas-temido", t2)  # cerrar es del admin
@@ -359,6 +417,36 @@ def test_the_founding_list_needs_enough_candidates(forum):
     with pytest.raises(ForumError) as busy:
         forum.open_round(admin, "kaiju", "mas-fuerte", now=at("2027-01-26 00:00"))
     assert code(busy) == "round_open"
+
+
+def test_curation_and_closing_recheck_names(pool, forum):
+    from voteranking_indexer import catalog
+
+    t0 = at("2027-01-04 12:00")
+    admin, fan, otra = enter(forum, ADMIN, t0), enter(forum, FANS[0], t0), enter(forum, FANS[1], t0)
+    forum.create_ranking(admin, "kaiju", "mas-fuerte", "¿Qué kaiju es el más fuerte?", now=t0)
+    rodan = forum.nominate(fan, "kaiju", "mas-fuerte", "Rodan", "Vuela rapidísimo", now=t0)
+    forum.decide(admin, rodan["id"], "reject", "Faltan argumentos", now=t0)
+    forum.nominate(otra, "kaiju", "mas-fuerte", "rodan", "Ahora sí con argumentos", now=t0)
+    # Volver a aprobar la rechazada chocaría con la vigente del mismo nombre.
+    with pytest.raises(ForumError) as again:
+        forum.decide(admin, rodan["id"], "approve", "Cambié de idea", slug="rodan", now=t0)
+    assert code(again) == "duplicate"
+
+    for name in ("Godzilla", "Mothra"):
+        n = forum.nominate(fan, "kaiju", "mas-fuerte", name, "Una leyenda de los kaiju", now=t0)
+        forum.decide(admin, n["id"], "approve", "Cumple", slug=name.lower(), now=t0)
+    pending = [n for n in forum.cycle("kaiju", "mas-fuerte", None, t0)["nominations"] if n["status"] == "pending"]
+    for n in pending:
+        forum.decide(admin, n["id"], "reject", "Repetido", now=t0)
+    # Después de aprobar, alguien usó "godzilla" para otra cosa en la red.
+    with pool.connection() as conn:
+        catalog.add_node(conn, "comunidad", "godzilla", "Fans de Godzilla")
+    with pytest.raises(ForumError) as clash:
+        forum.close_round(admin, "kaiju", "mas-fuerte", at("2027-01-26 00:00"))
+    assert code(clash) == "bad_slug"
+    with pool.connection() as conn:
+        assert conn.execute("SELECT kind FROM nodes WHERE slug = 'godzilla'").fetchone()["kind"] == "comunidad"
 
 
 # ================= La API =================

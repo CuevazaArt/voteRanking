@@ -37,6 +37,10 @@ THREAD_KINDS = ("discussion", "ranking_proposal")  # las de postulación nacen a
 REPORT_REASONS = ("spam", "abuse", "off_topic", "illegal", "rights", "other")
 _ADDRESS = re.compile(r"^r[1-9A-HJ-NP-Za-km-z]{24,34}$")
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+# Tope de retos vivos en total: frena a quien pide retos sin parar.
+MAX_LIVE_CHALLENGES = 5000
+# Bandera de XRPL: la cuenta desactivó su llave maestra.
+LSF_DISABLE_MASTER = 0x00100000
 
 
 @dataclass(frozen=True)
@@ -68,6 +72,16 @@ def _now(now: datetime | None) -> datetime:
     return (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
 
 
+def _phase(row: dict, plan, now: datetime) -> str:
+    """La fase que ve la gente: hasta que el admin cierra la lista, sigue la curación."""
+    if row["list_closed_at"] is not None:
+        return "closed"
+    if plan is None:
+        return "upcoming"
+    phase = plan.phase(now)
+    return "curation" if phase == "closed" else phase
+
+
 def _iso(value: datetime | None) -> str | None:
     return None if value is None else ciclo.iso(value)
 
@@ -84,7 +98,8 @@ class Forum:
                  admin_wallets: tuple[str, ...] = (), practice_login: bool = False,
                  project_account: str = "", rules: ForumRules | None = None,
                  vote_rules: engine.Rules | None = None,
-                 fetch_tx: Callable[[str], dict] | None = None) -> None:
+                 fetch_tx: Callable[[str], dict] | None = None,
+                 fetch_account: Callable[[str], dict] | None = None) -> None:
         self.pool = pool
         self.chain = chain
         self.admin_wallets = frozenset(admin_wallets)
@@ -94,6 +109,8 @@ class Forum:
         self.vote_rules = vote_rules
         # Lee una transacción de la cadena por su hash (para comprobar huellas).
         self.fetch_tx = fetch_tx
+        # Lee una cuenta de la cadena (para saber si su llave maestra sigue activa).
+        self.fetch_account = fetch_account
 
     # ================= Sesión =================
 
@@ -105,6 +122,13 @@ class Forum:
         with self.pool.connection() as conn:
             # Limpieza de paso: los retos vencidos ya no sirven.
             conn.execute("DELETE FROM auth_challenges WHERE expires_at < %s", (_now(now) - timedelta(days=1),))
+            # Un reto vivo por wallet: pedir otro reemplaza al anterior.
+            conn.execute("DELETE FROM auth_challenges WHERE chain = %s AND address = %s AND used_at IS NULL",
+                         (self.chain, address))
+            live = conn.execute("SELECT count(*) AS n FROM auth_challenges WHERE used_at IS NULL AND expires_at > %s",
+                                (_now(now),)).fetchone()["n"]
+            if live >= MAX_LIVE_CHALLENGES:
+                raise ForumError(429, "busy", "Hay demasiadas entradas en curso. Inténtalo en unos minutos.")
             conn.execute(
                 "INSERT INTO auth_challenges (nonce, chain, address, message, created_at, expires_at) "
                 "VALUES (%s, %s, %s, %s, %s, %s)",
@@ -132,7 +156,23 @@ class Forum:
                 raise ForumError(401, "bad_challenge", "El reto venció o ya se usó. Vuelve a intentarlo.")
             if row["address"] != address or row["message"] != text:
                 raise ForumError(401, "bad_challenge", "La firma no corresponde a este reto")
+            self._check_master_key(address)
             return self._open_session(conn, address, "wallet", now)
+
+    def _check_master_key(self, address: str) -> None:
+        """La firma usa la llave maestra: la cuenta debe existir y no tenerla desactivada."""
+        if self.fetch_account is None:
+            return
+        try:
+            result = self.fetch_account(address)
+        except Exception as exc:  # la red de XRPL no respondió
+            raise ForumError(503, "chain_unavailable", "No pude consultar tu cuenta en XRPL. Inténtalo en un momento.") from exc
+        data = result.get("account_data") if isinstance(result, dict) else None
+        if not data:
+            raise ForumError(401, "no_account", "Esa cuenta todavía no existe en la red. Actívala con XRP de prueba.")
+        if int(data.get("Flags", 0)) & LSF_DISABLE_MASTER:
+            raise ForumError(401, "master_disabled",
+                             "Esa cuenta desactivó su llave maestra; por ahora solo se entra con ella")
 
     def practice_login(self, address: str, now: datetime | None = None) -> dict:
         """Entrar sin firma. Solo para desarrollo (VR_FORUM_PRACTICE=1)."""
@@ -140,6 +180,8 @@ class Forum:
             raise ForumError(403, "practice_disabled", "La entrada de práctica está apagada en este servidor")
         if not _ADDRESS.match(address or ""):
             raise ForumError(422, "bad_address", "Esa no parece una dirección de XRPL")
+        if address in self.admin_wallets:
+            raise ForumError(403, "signature_required", "El admin entra siempre firmando con su wallet")
         with self.pool.connection() as conn:
             return self._open_session(conn, address, "practice", _now(now))
 
@@ -183,7 +225,15 @@ class Forum:
                 "AND s.revoked_at IS NULL AND s.expires_at > %s AND m.chain = %s",
                 (auth.token_hash(token), _now(now), self.chain),
             ).fetchone()
-        return None if row is None else dict(row)
+        if row is None:
+            return None
+        member = dict(row)
+        if member["method"] == "practice":
+            # Sin firma no hay poderes de equipo, y con la práctica apagada no hay sesión.
+            if not self.practice_login_enabled:
+                return None
+            member["role"] = "fan"
+        return member
 
     def logout(self, token: str | None, now: datetime | None = None) -> None:
         if not token:
@@ -673,7 +723,7 @@ class Forum:
             plan = self._plan(row)
             return {
                 "number": row["number"], "kind": "founding" if row["number"] == 1 else "new_members",
-                "phase": "closed" if row["list_closed_at"] is not None else (plan.phase(now) if plan else "upcoming"),
+                "phase": _phase(row, plan, now),
                 "opens_at": _iso(row["opens_at"]),
                 "nominations_close_at": _iso(plan.nominations_close_at if plan else row["nominations_close_at"]),
                 "closes_at": _iso(row["closes_at"]), "list_closed_at": _iso(row["list_closed_at"]),
@@ -792,11 +842,14 @@ class Forum:
             if member_already:
                 raise ForumError(409, "already_member", "Ya compite en este ranking")
             tid = self._insert_thread(conn, member, "nomination", f"Postulación: {name}", description, r["id"], now)
-            nid = conn.execute(
-                "INSERT INTO nominations (round_id, thread_id, name, nominated_by, created_at) "
-                "VALUES (%s, %s, %s, %s, %s) RETURNING id",
-                (rnd["id"], tid, name, member["id"], now),
-            ).fetchone()["id"]
+            try:
+                nid = conn.execute(
+                    "INSERT INTO nominations (round_id, thread_id, name, nominated_by, created_at) "
+                    "VALUES (%s, %s, %s, %s, %s) RETURNING id",
+                    (rnd["id"], tid, name, member["id"], now),
+                ).fetchone()["id"]
+            except errors.UniqueViolation as exc:  # alguien la postuló al mismo tiempo
+                raise ForumError(409, "duplicate", "Alguien ya postuló ese nombre en esta ronda") from exc
             # Quien postula, apoya.
             conn.execute("INSERT INTO nomination_supports (nomination_id, member_id, created_at) VALUES (%s, %s, %s)",
                          (nid, member["id"], now))
@@ -900,12 +953,15 @@ class Forum:
                 update.update(status="merged", merged_into=target["id"])
             else:
                 update["status"] = "rejected"
-            conn.execute(
-                "UPDATE nominations SET status = %s, slug = %s, node_id = %s, merged_into = %s, "
-                "decided_by = %s, decided_at = %s, decision_reason = %s WHERE id = %s",
-                (update["status"], update["slug"], update["node_id"], update["merged_into"],
-                 actor["id"], now, reason, nomination_id),
-            )
+            try:
+                conn.execute(
+                    "UPDATE nominations SET status = %s, slug = %s, node_id = %s, merged_into = %s, "
+                    "decided_by = %s, decided_at = %s, decision_reason = %s WHERE id = %s",
+                    (update["status"], update["slug"], update["node_id"], update["merged_into"],
+                     actor["id"], now, reason, nomination_id),
+                )
+            except errors.UniqueViolation as exc:
+                raise ForumError(409, "duplicate", "Ya hay otra postulación vigente con ese nombre") from exc
             self._log(conn, now, actor, f"nomination_{update['status']}", "nomination", nomination_id, reason,
                       {"name": n["name"], "slug": update["slug"], "merged_into": update["merged_into"]})
         return {"id": nomination_id, "status": update["status"], "slug": update["slug"]}
@@ -948,8 +1004,19 @@ class Forum:
             for a in approved:
                 slug = a["node_slug"] or a["slug"]
                 if a["node_slug"] is None:
-                    # Descripción corta desde la postulación; se puede editar después.
-                    catalog.add_node(conn, "candidato", slug, a["name"], (a["description"] or "")[:500])
+                    # El nombre corto se revisó al aprobar, pero alguien pudo usarlo después.
+                    node = conn.execute("SELECT kind FROM nodes WHERE slug = %s", (slug,)).fetchone()
+                    if node is not None and node["kind"] != "candidato":
+                        raise ForumError(409, "bad_slug",
+                                         f"El nombre corto {slug} ya es otra cosa en la red; cámbialo antes de cerrar")
+                    if node is None:
+                        # Descripción corta desde la postulación; se puede editar después.
+                        catalog.add_node(conn, "candidato", slug, a["name"], (a["description"] or "")[:500])
+                if conn.execute(
+                    "SELECT 1 FROM ranking_candidates rc JOIN nodes x ON x.id = rc.node_id "
+                    "WHERE rc.ranking_id = %s AND x.slug = %s", (r["id"], slug),
+                ).fetchone():
+                    raise ForumError(409, "already_member", f"{a['name']} ya compite en este ranking; recházala antes de cerrar")
                 catalog.link(conn, "pertenece-a", slug, r["anchor"], now)
                 catalog.add_candidate(conn, r["id"], slug, now, rnd["id"])
                 slugs.append(slug)

@@ -191,6 +191,9 @@ def list_memo_hex(community: str, ranking: str, round_number: int, digest: str) 
                      "MemoData": memo["data"].encode().hex().upper()}}
 
 
+# La única bandera que no cambia nada de la cuenta.
+_FULLY_CANONICAL = 0x80000000
+
 # Campos de un AccountSet que sí cambian la cuenta.
 _ACCOUNT_CHANGES = ("SetFlag", "ClearFlag", "Domain", "EmailHash", "MessageKey", "TransferRate",
                     "TickSize", "NFTokenMinter", "WalletLocator", "WalletSize")
@@ -214,7 +217,8 @@ def check_anchor(result: dict, project_account: str, community: str, ranking: st
         return "La transacción no tuvo éxito en la cadena"
     if tx.get("Account") != project_account:
         return "La huella debe publicarla la cuenta del proyecto"
-    if tx.get("TransactionType") != "AccountSet" or any(field in tx for field in _ACCOUNT_CHANGES):
+    if (tx.get("TransactionType") != "AccountSet" or any(field in tx for field in _ACCOUNT_CHANGES)
+            or int(tx.get("Flags", 0) or 0) & ~_FULLY_CANONICAL):
         return "La huella se publica con un AccountSet sin cambios"
     expected = list_memo(community, ranking, round_number, digest)
     for wrapper in tx.get("Memos") or []:

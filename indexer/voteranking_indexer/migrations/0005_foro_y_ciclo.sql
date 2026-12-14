@@ -40,6 +40,7 @@ CREATE TABLE auth_challenges (
 );
 
 CREATE INDEX auth_challenges_expires ON auth_challenges (expires_at);
+CREATE INDEX auth_challenges_live ON auth_challenges (chain, address) WHERE used_at IS NULL;
 
 CREATE TABLE forum_sessions (
     token_hash text PRIMARY KEY,               -- SHA-256 del token; el token no se guarda
