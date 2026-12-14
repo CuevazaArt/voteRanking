@@ -255,7 +255,8 @@ def sync_topics(conn: Connection, ranking: int,
     portada) a los nodos donde se anclan los demás rankings generales.
 
     Un tema es el nodo ancla de un ranking que no es dimensión, no está
-    archivado y no vive en la misma comunidad que este. Si el ranking aún no
+    archivado y no vive en la misma comunidad que este. Un ranking creado en
+    el foro cuenta hasta que abre su votación, al cerrar su lista fundadora. Si el ranking aún no
     tiene miembros, los temas entran juntos en `founding_at` (la lista
     fundadora); si ya tiene, los temas nuevos entran en `at` (por omisión,
     ahora), desde abajo. Devuelve cuántos temas entraron.
@@ -272,6 +273,9 @@ def sync_topics(conn: Connection, ranking: int,
         "SELECT %s, t.anchor_node_id, COALESCE(%s, now()) FROM ("
         "  SELECT anchor_node_id, min(created_at) AS first FROM rankings "
         "  WHERE general_ranking_id IS NULL AND status <> 'archived' AND community_id <> %s "
+        # Un ranking del foro espera a que abra su votación (cierre de su lista fundadora).
+        "    AND NOT (status IN ('nomination', 'curation') "
+        "             AND EXISTS (SELECT 1 FROM ranking_rounds rr WHERE rr.ranking_id = rankings.id)) "
         "  GROUP BY anchor_node_id) t "
         "ORDER BY t.first, t.anchor_node_id "
         "ON CONFLICT (ranking_id, node_id) DO NOTHING",
@@ -283,11 +287,11 @@ def sync_topics(conn: Connection, ranking: int,
 def sync_general(conn: Connection, at: str | datetime | None = None) -> int:
     """Suma al ranking general de la portada los temas que le falten.
 
-    Se llama cada vez que se carga un catálogo o se crea un ranking, para que
-    un tema nuevo aparezca en la portada sin volver a cargar el catálogo de
-    ejemplo. Si el ranking general todavía no existe, no hace nada. Si aún no
-    tiene miembros, la lista fundadora entra al inicio de su primera
-    temporada. Devuelve cuántos temas entraron.
+    Se llama cada vez que se carga un catálogo o un ranking del foro abre su
+    votación, para que un tema nuevo aparezca en la portada sin volver a
+    cargar el catálogo de ejemplo. Si el ranking general todavía no existe,
+    no hace nada. Si aún no tiene miembros, la lista fundadora entra al
+    inicio de su primera temporada. Devuelve cuántos temas entraron.
     """
     row = conn.execute(
         "SELECT r.id, (SELECT min(s.starts_at) FROM seasons s WHERE s.ranking_id = r.id) AS first "

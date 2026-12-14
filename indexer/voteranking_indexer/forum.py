@@ -779,8 +779,6 @@ class Forum:
                 raise ForumError(409, "exists", "Ese ranking ya existe")
             rid = catalog.add_ranking(conn, community, slug, title, description=description.strip()[:2000],
                                       status="nomination")
-            # Su comunidad entra como tema del ranking general de la portada.
-            catalog.sync_general(conn, at=now)
             plan = ciclo.plan_round(1, opens_at or now, nomination_days, curation_days)
             conn.execute(
                 "INSERT INTO ranking_rounds (ranking_id, number, opens_at, nominations_close_at, closes_at) "
@@ -1035,6 +1033,8 @@ class Forum:
                 for s in paradigma.season_plan(first["ends_at"], count=paradigma.SEASONS_AHEAD, first_number=2):
                     catalog.add_season(conn, r["id"], s["number"], s["starts_at"], s["ends_at"])
                 conn.execute("UPDATE rankings SET status = 'voting' WHERE id = %s", (r["id"],))
+                # Abre su votación: su comunidad entra como tema del ranking general.
+                catalog.sync_general(conn, at=now)
             else:
                 # Los nuevos entran desde abajo: se anota en la historia de la temporada.
                 season = conn.execute(

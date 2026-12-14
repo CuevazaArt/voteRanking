@@ -187,17 +187,37 @@ def test_without_general_ranking_loading_changes_nothing(pool):
         assert conn.execute("SELECT count(*) AS n FROM rankings").fetchone()["n"] == 1
 
 
-def test_a_forum_ranking_joins_the_general_ranking(pool, portada):
+def test_a_forum_ranking_joins_when_its_voting_opens(pool, portada):
     from voteranking_indexer.forum import Forum
 
     admin_wallet = "rFundadorJuanAdminXXXXXXXXXXX"
+    fan_wallets = ["rFanUnoXXXXXXXXXXXXXXXXXXXXX", "rFanDosXXXXXXXXXXXXXXXXXXXXX"]
     forum = Forum(pool, admin_wallets=(admin_wallet,), practice_login=True)
-    now = datetime.now(timezone.utc).replace(microsecond=0)
+    t0 = (datetime.now(timezone.utc) - timedelta(days=22)).replace(microsecond=0)
+
+    def enter(wallet: str, now: datetime) -> dict:
+        with pool.connection() as conn:
+            session = forum._open_session(conn, wallet, "wallet", now)
+        return forum.session(session["token"], now)
+
+    admin = enter(admin_wallet, t0)
+    fans = [enter(w, t0) for w in fan_wallets]
+    forum.create_ranking(admin, "dragones", "mas-temido", "¿Cuál es el dragón más temido?", now=t0)
+    # Mientras recibe postulaciones y se cura, todavía no es tema de la portada.
     with pool.connection() as conn:
-        session = forum._open_session(conn, admin_wallet, "wallet", now)
-    admin = forum.session(session["token"], now)
-    forum.create_ranking(admin, "dragones", "mas-temido", "¿Cuál es el dragón más temido?", now=now)
+        assert "dragones" not in _topics(conn)
+        assert catalog.sync_general(conn) == 0
+    smaug = forum.nominate(fans[0], "dragones", "mas-temido", "Smaug", "El dragón de El Hobbit", now=t0)
+    drogon = forum.nominate(fans[1], "dragones", "mas-temido", "Drogon", "El más grande", now=t0)
+    t1 = t0 + timedelta(days=15)
+    forum.decide(admin, smaug["id"], "approve", "Cumple las reglas", slug="smaug", now=t1)
+    forum.decide(admin, drogon["id"], "approve", "Cumple las reglas", slug="drogon", now=t1)
+    with pool.connection() as conn:
+        assert "dragones" not in _topics(conn)
+    # Al cerrar la lista fundadora abre su votación y entra, desde abajo.
+    t2 = t0 + timedelta(days=22)
+    forum.close_round(admin, "dragones", "mas-temido", t2)
     with pool.connection() as conn:
         joined = _topics(conn)
-    assert joined["dragones"] == now
+    assert joined["dragones"] == t2
     assert joined["dragones"] > joined["magos"]
