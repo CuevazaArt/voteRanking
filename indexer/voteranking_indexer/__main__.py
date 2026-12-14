@@ -5,11 +5,12 @@
     python -m voteranking_indexer migrate  # crea o actualiza las tablas
     python -m voteranking_indexer seed     # carga el catálogo de ejemplo
     python -m voteranking_indexer seed catalogo.json   # carga otro catálogo
+    python -m voteranking_indexer check catalogo.json [otro.json]   # revisa catálogos, sin base
     python -m voteranking_indexer rebuild  # recalcula todo desde la bitácora
     python -m voteranking_indexer resync   # olvida lo leído para releer la cadena
     python -m voteranking_indexer import-sqlite voteranking.db   # trae votos del prototipo
 
-Todos necesitan DATABASE_URL (PostgreSQL). La API escucha en el puerto de la
+Todos, menos check, necesitan DATABASE_URL (PostgreSQL). La API escucha en el puerto de la
 variable PORT (8000 si no existe).
 """
 
@@ -43,10 +44,30 @@ def open_store(settings: Settings, seed: dict | None = None):
     return Store(pool, settings.rules(), settings.cursor_save_seconds)
 
 
+def check_catalogs(paths: list[str]) -> dict[str, dict]:
+    """Lee y revisa catálogos (juntos, para que no choquen sus slugs). Sale si hay problemas."""
+    from . import postulado
+
+    loaded, known, problems = {}, {}, []
+    for path in paths:
+        with open(path, encoding="utf-8") as handle:
+            data = json.load(handle)
+        problems += [f"{path}: {p}" for p in postulado.check(data, known)]
+        known.update(postulado.node_kinds(data))
+        loaded[path] = data
+    if problems:
+        raise SystemExit("El catálogo tiene problemas:\n- " + "\n- ".join(problems))
+    return loaded
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     command = sys.argv[1] if len(sys.argv) > 1 else "serve"
     args = sys.argv[2:]
+    if command == "check" and args:
+        for path in check_catalogs(args):
+            log.info("%s: sin problemas", path)
+        return
     settings = Settings.from_env()
 
     if command in ("serve", "sync", "api"):
@@ -72,8 +93,7 @@ def main() -> None:
         from . import catalog
 
         if args:
-            with open(args[0], encoding="utf-8") as handle:
-                data = json.load(handle)
+            data = check_catalogs(args[:1])[args[0]]
         else:
             data = catalog.example()
         store = open_store(settings, seed=data)

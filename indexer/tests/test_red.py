@@ -118,12 +118,12 @@ def test_example_catalog(pool, store):
         catalog.load(conn, catalog.example())
         again = conn.execute("SELECT (SELECT count(*) FROM nodes) AS nodes, (SELECT count(*) FROM edges) "
                              "AS edges, (SELECT count(*) FROM ranking_candidates) AS members").fetchone()
-    assert first == again and first["members"] == 26
+    assert first == again and first["members"] == 29
     info = store.ranking_info("pilotos", "mejor-de-la-historia")
     assert [d["dimension"] for d in info["dimensions"]] == ["constancia", "velocidad"]
     sibling = store.ranking_info("pilotos", "mas-veloz")
     assert (sibling["general"], sibling["dimension"]) == ("mejor-de-la-historia", "velocidad")
-    assert len(store.rankings()) == 6
+    assert len(store.rankings()) == 7  # 6 de ejemplo y el ranking general de la portada
     # Las dimensiones son rankings hermanos: se votan igual, con el mismo memo.
     assert [r["candidate"] for r in store.ranking("pilotos", "mas-veloz")] == [
         "senna", "schumacher", "hamilton", "fangio"]

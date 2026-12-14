@@ -1,0 +1,139 @@
+"""La portada: el ranking general de temas y el puntaje de tendencia."""
+
+import time
+from datetime import datetime, timedelta, timezone
+
+import pytest
+from fastapi.testclient import TestClient
+
+from voteranking_indexer import catalog, paradigma
+from voteranking_indexer.api import create_app
+
+from conftest import DAY, HOUR, vote
+
+GC, GR = paradigma.GENERAL_COMMUNITY, paradigma.GENERAL_RANKING
+
+
+def general_vote(tx, wallet, topic, at, **kwargs):
+    return vote(tx, wallet, topic, at, community=GC, ranking=GR, **kwargs)
+
+
+@pytest.fixture
+def portada(pool):
+    """Tres temas (magos, kaiju, pilotos), una dimensión que no es tema y el
+    ranking general, todos con una temporada que corre hoy."""
+    start = (datetime.now(timezone.utc) - timedelta(days=30)).replace(microsecond=0)
+    season = [{"number": 1, "starts_at": start.isoformat()}]
+    with pool.connection() as conn:
+        catalog.load(conn, {
+            "nodes": [{"kind": "comunidad", "slug": s, "name": s.capitalize()}
+                      for s in (GC, "magos", "kaiju", "pilotos")]
+                     + [{"kind": "dimension", "slug": "velocidad"}]
+                     + [{"kind": "candidato", "slug": s, "name": s.capitalize()} for s in
+                        ("merlin", "gandalf", "godzilla", "mothra", "senna", "fangio")],
+            "rankings": [
+                {"community": GC, "slug": GR, "title": "¿Qué tema te importa más?",
+                 "members_from": "temas", "seasons": season},
+                {"community": "magos", "slug": "mas-poderoso", "title": "¿Qué mago es el más poderoso?",
+                 "seasons": season, "candidates": ["merlin", "gandalf"]},
+                {"community": "kaiju", "slug": "mas-temible", "title": "¿Qué kaiju es el más temible?",
+                 "seasons": season, "candidates": ["godzilla", "mothra"]},
+                {"community": "pilotos", "slug": "mejor", "title": "¿Quién es el mejor piloto?",
+                 "seasons": season, "candidates": ["senna", "fangio"]},
+                {"community": "pilotos", "slug": "mas-veloz", "title": "¿Quién es el más veloz?",
+                 "dimension": "velocidad", "general": "mejor", "seasons": season,
+                 "candidates": ["senna", "fangio"]},
+            ],
+        })
+    return int(time.time())
+
+
+def test_topics_are_the_general_rankings(store, portada, pool):
+    # Las dimensiones no son temas, y el ranking general no se cuenta a sí mismo.
+    assert sorted(r["candidate"] for r in store.ranking(GC, GR)) == ["kaiju", "magos", "pilotos"]
+    # Un ranking nuevo entra como tema al volver a sincronizar, desde abajo.
+    with pool.connection() as conn:
+        catalog.add_node(conn, "comunidad", "dragones", "Dragones")
+        catalog.add_ranking(conn, "dragones", "mas-sabio", "¿Qué dragón es el más sabio?")
+        rid = catalog.ranking_id(conn, GC, GR)
+        assert catalog.sync_topics(conn, rid) == 1
+        assert catalog.sync_topics(conn, rid) == 0  # repetir no duplica
+        joined = {r["slug"]: r["joined_at"] for r in conn.execute(
+            "SELECT n.slug::text AS slug, rc.joined_at FROM ranking_candidates rc "
+            "JOIN nodes n ON n.id = rc.node_id WHERE rc.ranking_id = %s", (rid,)).fetchall()}
+    assert joined["dragones"] > joined["magos"]
+    assert store.ranking(GC, GR)[-1]["candidate"] == "dragones"
+
+
+def test_home(store, portada):
+    now = portada
+    # Magos: Gandalf va primero. Pilotos: la dimensión tiene más votos que el
+    # general, pero el tema muestra su ranking general.
+    store.record_vote(vote("M1", "w1", "gandalf", now - 3 * DAY))
+    store.record_vote(vote("P1", "w1", "senna", now - 3 * DAY, community="pilotos", ranking="mejor"))
+    for i in range(3):
+        store.record_vote(vote(f"V{i}", f"v{i}", "fangio", now - 3 * DAY, community="pilotos",
+                               ranking="mas-veloz"))
+    # El ranking general: dos fans por magos, uno por pilotos, ninguno por kaiju.
+    store.record_vote(general_vote("G1", "w1", "magos", now - 2 * DAY))
+    store.record_vote(general_vote("G2", "w2", "magos", now - 5 * 60))
+    store.record_vote(general_vote("G3", "w3", "pilotos", now - 20 * 60))
+
+    home = TestClient(create_app(store)).get("/home").json()
+    assert (home["ranking"], home["season"], home["total_votes"]) == (GR, 1, 3)
+    assert [(r["candidate"], r["votes"]) for r in home["rows"]] == [("magos", 2), ("pilotos", 1), ("kaiju", 0)]
+    magos, pilotos, kaiju = (r["topic"] for r in home["rows"])
+    assert (magos["ranking"], magos["leader"]) == (
+        "mas-poderoso", {"candidate": "gandalf", "name": "Gandalf", "votes": 1})
+    assert (pilotos["ranking"], pilotos["rankings"], pilotos["leader"]["candidate"]) == ("mejor", 2, "senna")
+    assert (kaiju["ranking"], kaiju["leader"]) == ("mas-temible", None)
+    # El pulso: solo el voto de hace 5 minutos cae en los últimos 10.
+    assert home["votes_last_10m"] == 1
+    assert home["last_vote"] == now - 5 * 60
+    assert home["site_last_vote"] == now - 5 * 60
+
+
+def test_home_without_general_ranking(store, pool):
+    with pool.connection() as conn:
+        catalog.load(conn, {"nodes": [{"kind": "comunidad", "slug": "magos"}],
+                            "rankings": [{"community": "magos", "slug": "x", "title": "x"}]})
+    assert store.home() == {"community": GC, "ranking": None, "rows": []}
+
+
+def test_trend_score(store, portada):
+    now = portada
+    # Kaiju: tres votos de hace tres días. Magos: dos votos de hace una hora.
+    # Con la ventana de 7 días kaiju tiene más votos recientes, pero magos
+    # está más caliente: lo reciente pesa más.
+    for i in range(3):
+        store.record_vote(vote(f"K{i}", f"k{i}", "godzilla", now - 3 * DAY, community="kaiju",
+                               ranking="mas-temible"))
+    store.record_vote(vote("M1", "m1", "merlin", now - HOUR))
+    store.record_vote(vote("M2", "m2", "merlin", now - HOUR))
+    trends = store.trends(days=7)["rankings"]
+    order = [t["ranking"] for t in trends]
+    assert order.index("mas-poderoso") < order.index("mas-temible")
+    assert GR not in order  # el ranking general se muestra aparte
+    magos = next(t for t in trends if t["ranking"] == "mas-poderoso")
+    kaiju = next(t for t in trends if t["ranking"] == "mas-temible")
+    assert (magos["recent_votes"], kaiju["recent_votes"]) == (2, 3)
+    # Todos son nuevos (creados hoy): el empujón es el mismo para todos.
+    assert all(t["is_new"] for t in trends)
+    boost = paradigma.TREND_NEW_BOOST
+    # 2 votos y 2 fans de hace una hora: (2 + 2×2) × 0.5^(1/24), más el empujón.
+    assert magos["score"] == pytest.approx(6 * 0.5 ** (1 / 24) + boost, abs=0.05)
+    assert kaiju["score"] == pytest.approx(9 * 0.5 ** 3 + boost, abs=0.05)
+    assert not magos["leader_changed"]
+
+
+def test_leader_change_bonus(store, portada):
+    now = portada
+    # Hace dos días Merlín iba primero; hace una hora Gandalf lo pasó.
+    store.record_vote(vote("A", "w1", "merlin", now - 2 * DAY))
+    store.record_vote(vote("B", "w2", "gandalf", now - 2 * HOUR))
+    store.record_vote(vote("C", "w3", "gandalf", now - HOUR))
+    magos = next(t for t in store.trends()["rankings"] if t["ranking"] == "mas-poderoso")
+    assert magos["leader_changed"] is True
+    heat = 0.5 ** 2 + 0.5 ** (2 / 24) + 0.5 ** (1 / 24)
+    heat += 2 * (0.5 ** 2 + 0.5 ** (2 / 24) + 0.5 ** (1 / 24))
+    assert magos["score"] == pytest.approx(heat * 1.5 + paradigma.TREND_NEW_BOOST, abs=0.05)

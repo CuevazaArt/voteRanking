@@ -10,8 +10,10 @@ import {
   type CatalogForSearch,
   type DemoVote,
 } from "./explorer";
+import { trendScore } from "./portada";
 import type {
   History,
+  Home,
   Network,
   Radar,
   RankingInfo,
@@ -83,6 +85,14 @@ const RANKINGS: DemoRanking[] = [
     candidates: ["senna", "schumacher", "hamilton", "fangio"], votes: 15 },
 ];
 
+// El ranking general de la portada: los fans votan qué tema les importa más.
+// Cada tema es un ranking de arriba (su comunidad). No sale en las listas.
+const GENERAL: DemoRanking = {
+  community: "voteranking", ranking: "gran-ranking", title: "¿Qué tema te importa más?",
+  candidates: ["magos", "kaiju", "pilotos"], votes: 34,
+};
+const EXTRA_NAMES: Record<string, string> = { voteranking: "voteRanking" };
+
 // El paradigma provisional: temporadas trimestrales desde el 1 de diciembre de 2026.
 const SEASONS = [
   ["2026-12-01T00:00:00Z", "2027-03-01T00:00:00Z"],
@@ -93,7 +103,7 @@ const SEASONS = [
 const SEASON_START = Date.parse(SEASONS[0][0]) / 1000;
 const COOLDOWN = 7 * 86400;
 
-const nameOf = (slug: string) => NODES.find((n) => n.slug === slug)?.name ?? slug;
+const nameOf = (slug: string) => NODES.find((n) => n.slug === slug)?.name ?? EXTRA_NAMES[slug] ?? slug;
 const communityName = (slug: string) => nameOf(slug);
 
 function seeded(text: string) {
@@ -124,7 +134,7 @@ function votesOf(r: DemoRanking): DemoVote[] {
 
 const members = (r: DemoRanking) => r.candidates.map((slug) => ({ slug, name: nameOf(slug) }));
 const find = (community: string, ranking: string) =>
-  RANKINGS.find((r) => r.community === community && r.ranking === ranking);
+  [...RANKINGS, GENERAL].find((r) => r.community === community && r.ranking === ranking);
 
 export function demoRanking(community: string, ranking: string, _view: View = "today"): RankingRow[] {
   // En el ejemplo solo hay una temporada que ya empezó: hoy e histórico coinciden.
@@ -196,30 +206,65 @@ export function demoRadar(community: string, ranking: string, view: View = "toda
 }
 
 export function demoTrends(days = 7, limit = 6): Trends {
-  const since = Math.floor(Date.now() / 1000) - days * 86400;
+  const now = Math.floor(Date.now() / 1000);
+  const since = now - days * 86400;
   const rankings = RANKINGS.map((r) => {
     const votes = votesOf(r);
     const recent = votes.filter((v) => v.at >= since);
-    const now = standings(members(r), votes);
+    const current = standings(members(r), votes);
     const then = standings(members(r), votes.filter((v) => v.at < since));
     let mover: Trends["rankings"][number]["mover"] = null;
-    for (const row of now) {
+    for (const row of current) {
       const before = then.find((x) => x.candidate === row.candidate)!.position;
       if (before - row.position > (mover?.gain ?? 0)) {
         mover = { candidate: row.candidate, name: row.name, from: before, to: row.position, gain: before - row.position };
       }
     }
+    const leaderOf = (rows: ReturnType<typeof standings>) => rows.find((x) => x.position === 1 && x.votes > 0)?.candidate;
+    const leaderThen = leaderOf(standings(members(r), votes.filter((v) => v.at <= now - 86400)));
+    const leaderNow = leaderOf(current);
+    const leader_changed = Boolean(leaderThen && leaderNow && leaderThen !== leaderNow);
     return {
       community: r.community, community_name: communityName(r.community), ranking: r.ranking,
       title: r.title, dimension: r.dimension ?? null, dimension_name: r.dimension ? nameOf(r.dimension) : null,
       season: 1, season_ends_at: SEASONS[0][1], recent_votes: recent.length,
       recent_fans: new Set(recent.map((v) => v.wallet)).size,
       last_vote: votes.length ? votes[votes.length - 1].at : null, votes: votes.length,
-      podium: now.slice(0, 3).map((x) => ({ candidate: x.candidate, name: x.name, position: x.position, votes: x.votes })),
-      mover,
+      podium: current.slice(0, 3).map((x) => ({ candidate: x.candidate, name: x.name, position: x.position, votes: x.votes })),
+      mover, leader_changed, is_new: false,
+      score: trendScore(recent, now, { leaderChanged: leader_changed, createdAt: SEASON_START }),
     };
-  }).sort((a, b) => b.recent_votes - a.recent_votes || b.votes - a.votes);
+  }).sort((a, b) => b.score - a.score || b.recent_votes - a.recent_votes || b.votes - a.votes);
   return { days, rankings: rankings.slice(0, limit) };
+}
+
+export function demoHome(): Home {
+  const now = Math.floor(Date.now() / 1000);
+  const votes = votesOf(GENERAL);
+  const rows = standings(members(GENERAL), votes).map((row) => {
+    const featured = RANKINGS.filter((r) => r.community === row.candidate && !r.general)
+      .sort((a, b) => b.votes - a.votes)[0];
+    const table = featured ? demoRanking(featured.community, featured.ranking) : [];
+    const first = table.find((x) => x.position === 1 && x.votes > 0);
+    return {
+      ...row,
+      topic: featured ? {
+        community: featured.community, ranking: featured.ranking, title: featured.title,
+        votes: table.reduce((sum, x) => sum + x.votes, 0),
+        rankings: RANKINGS.filter((r) => r.community === row.candidate).length,
+        leader: first ? { candidate: first.candidate, name: first.name, votes: first.votes } : null,
+      } : null,
+    };
+  });
+  const everything = [...RANKINGS, GENERAL].flatMap(votesOf);
+  return {
+    community: GENERAL.community, ranking: GENERAL.ranking, title: GENERAL.title, description: "",
+    season: 1, season_starts_at: SEASONS[0][0], season_ends_at: SEASONS[0][1], rows,
+    total_votes: votes.length,
+    last_vote: votes.length ? votes[votes.length - 1].at : null,
+    votes_last_10m: votes.filter((v) => v.at >= now - 600).length,
+    site_last_vote: everything.length ? Math.max(...everything.map((v) => v.at)) : null,
+  };
 }
 
 export function demoSearch(query: string): SearchResult {

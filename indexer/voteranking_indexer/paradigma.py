@@ -35,6 +35,23 @@ MAX_PAID_VOTES = 10
 # ejemplo: un año. Si se acaban sin renovar, no se puede votar ("sin temporada").
 SEASONS_AHEAD = 4
 
+# ---- La portada (docs/PORTADA.md) ----
+# El ranking general de la portada: los fans votan qué tema les importa más.
+# El fundador eligió (14 de diciembre de 2026) esta forma ("B") para empezar,
+# con etapas hacia un "campeón de campeones" ("C") temporada por temporada.
+GENERAL_COMMUNITY = "voteranking"
+GENERAL_RANKING = "gran-ranking"
+# Puntaje de tendencia del carrusel. Cada voto suma 1 y cada fan distinto
+# suma TREND_FAN_WEIGHT; todo pierde la mitad cada TREND_HALF_LIFE_HOURS.
+# Un cambio de líder en las últimas 24 horas multiplica por
+# (1 + TREND_LEADER_BONUS). Un ranking nuevo recibe TREND_NEW_BOOST puntos
+# que bajan hasta cero en TREND_NEW_DAYS días. Provisional, como lo demás.
+TREND_HALF_LIFE_HOURS = 24
+TREND_FAN_WEIGHT = 2
+TREND_LEADER_BONUS = 0.5
+TREND_NEW_BOOST = 3
+TREND_NEW_DAYS = 7
+
 
 def _parse(value: str | datetime) -> datetime:
     if isinstance(value, datetime):
@@ -82,4 +99,7 @@ def describe(move_cooldown_seconds: int, max_paid_votes: int = MAX_PAID_VOTES) -
                              "curation_days": CURATION_DAYS},
         "cost_formula": "quadratic",
         "max_paid_votes": max_paid_votes,
+        "trend": {"half_life_hours": TREND_HALF_LIFE_HOURS, "fan_weight": TREND_FAN_WEIGHT,
+                  "leader_bonus": TREND_LEADER_BONUS, "new_boost": TREND_NEW_BOOST,
+                  "new_days": TREND_NEW_DAYS},
     }

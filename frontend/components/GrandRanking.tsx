@@ -1,0 +1,125 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { celebrateConfirmed, celebrateSigned } from "@/lib/celebrate";
+import { displayName, plural } from "@/lib/explorer";
+import {
+  limitParty, mood as moodOf, partyLevel, type Mood, type PartyLevel, type Snapshot,
+} from "@/lib/portada";
+import { cue } from "@/lib/sound";
+import type { Home, RankingRow } from "@/lib/types";
+import VoteArena from "./VoteArena";
+
+type Props = {
+  home: Home;
+  projectAccount: string;
+  costUnit: number;
+  cooldownSeconds: number;
+  maxPaid: number;
+};
+
+// La portada se vuelve a pedir cada 15 segundos (igual que su caché), solo
+// mientras la pestaña está a la vista.
+const REFRESH_MS = 15_000;
+// Cuánto dura la clase de la fiesta sobre el ranking.
+const PARTY_CLASS_MS: Record<PartyLevel, number> = { 0: 0, 1: 1400, 2: 2600, 3: 4200, 4: 6000 };
+const nowSeconds = () => Math.floor(Date.now() / 1000);
+
+// El ranking general de la portada (docs/PORTADA.md): los fans votan qué tema
+// les importa más. En reposo las barras respiran; cuando llegan votos, la
+// fiesta crece según lo que pasó, con una fiesta grande por minuto a lo más.
+export default function GrandRanking({ home, projectAccount, costUnit, cooldownSeconds, maxPaid }: Props) {
+  const router = useRouter();
+  const [now, setNow] = useState(0);
+  const [localVoteAt, setLocalVoteAt] = useState<number | null>(null);
+  const [party, setParty] = useState<{ level: PartyLevel; candidate?: string } | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const previous = useRef<Snapshot | null>(null);
+  const lastBigAt = useRef<number | null>(null);
+  const partyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pulse = useRef({ votesLast10m: home.votes_last_10m ?? 0 });
+  pulse.current.votesLast10m = home.votes_last_10m ?? 0;
+
+  // Reloj para el reposo, y refresco de los datos mientras la página se ve.
+  useEffect(() => {
+    setNow(nowSeconds());
+    const clock = setInterval(() => setNow(nowSeconds()), 30_000);
+    const refresh = setInterval(() => {
+      if (document.visibilityState === "visible") router.refresh();
+    }, REFRESH_MS);
+    return () => { clearInterval(clock); clearInterval(refresh); };
+  }, [router]);
+
+  useEffect(() => () => { if (partyTimer.current) clearTimeout(partyTimer.current); }, []);
+
+  const onShown = useCallback((rows: RankingRow[], sheetOpen: boolean) => {
+    const snapshot: Snapshot = {
+      rows: rows.map((r) => ({ candidate: r.candidate, name: displayName(r), position: r.position, votes: r.votes })),
+    };
+    const before = previous.current;
+    previous.current = snapshot;
+    const found = partyLevel(before, snapshot, { votesLast10m: pulse.current.votesLast10m });
+    if (found.level === 0) return;
+    setLocalVoteAt(nowSeconds());
+    const at = Date.now();
+    if (sheetOpen) {
+      // Fue el voto de esta persona: su hoja ya tiene su propia fiesta.
+      lastBigAt.current = at;
+      return;
+    }
+    const chosen = limitParty(found, at, lastBigAt.current);
+    if (chosen.level >= 2) lastBigAt.current = at;
+    if (chosen.level === 1) cue("rise");
+    if (chosen.level === 2) celebrateSigned(2);
+    if (chosen.level === 3) celebrateConfirmed(3);
+    if (chosen.level === 4) celebrateConfirmed(6);
+    if (chosen.level >= 2 && chosen.reason) setAnnouncement(chosen.reason);
+    setParty({ level: chosen.level, candidate: chosen.candidate });
+    if (partyTimer.current) clearTimeout(partyTimer.current);
+    partyTimer.current = setTimeout(() => setParty(null), PARTY_CLASS_MS[chosen.level]);
+  }, []);
+
+  if (!home.ranking) return null;
+
+  const lastVote = Math.max(home.site_last_vote ?? 0, home.last_vote ?? 0, localVoteAt ?? 0) || null;
+  const state: Mood = now ? moodOf(lastVote, now) : "animado";
+  const topics = new Map(home.rows.map((r) => [r.candidate, r.topic]));
+
+  const rowNote = (row: RankingRow) => {
+    const topic = topics.get(row.candidate);
+    if (!topic) return null;
+    const href = `/r/${encodeURIComponent(topic.community)}/${encodeURIComponent(topic.ranking)}`;
+    return (
+      <>
+        {topic.leader
+          ? <>Va primero <strong>{displayName(topic.leader)}</strong> en </>
+          : <>Aún sin votos en </>}
+        <Link href={href}>{topic.title}</Link>
+        {topic.rankings > 1 && <> · {plural(topic.rankings, "ranking", "rankings")}</>}
+      </>
+    );
+  };
+
+  return (
+    <>
+      <VoteArena
+        community={home.community} ranking={home.ranking} title={home.title ?? ""}
+        rows={home.rows} season={home.season ?? null} projectAccount={projectAccount}
+        costUnit={costUnit} cooldownSeconds={cooldownSeconds} maxPaid={maxPaid}
+        heading={home.title ?? "El gran ranking"}
+        summary={
+          <p className="grand-summary">
+            Cada tema es un ranking de voteRanking. Vota el que más te importa: el primero gana la temporada.{" "}
+            <span className="grand-total">{plural(home.total_votes ?? 0, "voto", "votos")} en la temporada {home.season}</span>
+          </p>
+        }
+        className={`grand mood-${state}${party ? ` party-${party.level}` : ""}`}
+        rowNote={rowNote}
+        onShown={onShown}
+        highlight={party?.candidate ?? null}
+      />
+      <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
+    </>
+  );
+}

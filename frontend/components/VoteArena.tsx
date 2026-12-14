@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LayoutGroup, motion } from "motion/react";
 import { fetchVoteVerdict, fetchWalletStatus } from "@/lib/api";
 import { displayName, duration } from "@/lib/explorer";
@@ -27,6 +27,15 @@ type Props = {
   costUnit: number;
   cooldownSeconds: number;
   maxPaid: number;
+  // Para la portada (docs/PORTADA.md): otro título, una línea bajo cada
+  // nombre, una clase para el estado en reposo y la fiesta, y un aviso cada
+  // vez que cambian las filas que se ven (con la hoja del voto abierta o no).
+  heading?: string;
+  summary?: ReactNode;
+  className?: string;
+  rowNote?: (row: RankingRow) => ReactNode;
+  onShown?: (rows: RankingRow[], sheetOpen: boolean) => void;
+  highlight?: string | null; // candidato que destella (la chispa o la ola)
 };
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -37,6 +46,7 @@ const nowSeconds = () => Math.floor(Date.now() / 1000);
 // la wallet se pide hasta que alguien toca "Votar".
 export default function VoteArena({
   community, ranking, title, rows, season, projectAccount, costUnit, cooldownSeconds, maxPaid,
+  heading = "Vota", summary, className, rowNote, onShown, highlight,
 }: Props) {
   const wallet = useWallet();
   const router = useRouter();
@@ -86,6 +96,17 @@ export default function VoteArena({
 
   const shown = useMemo(() => (practice ? withPracticeVotes(rows, ledger) : rows), [practice, rows, ledger]);
   const top = Math.max(1, ...shown.map((r) => r.votes));
+
+  // La portada escucha los cambios para decidir la fiesta.
+  const shownKey = shown.map((r) => `${r.candidate}:${r.votes}:${r.position}`).join("|");
+  const onShownRef = useRef(onShown);
+  onShownRef.current = onShown;
+  const targetRef = useRef(target);
+  targetRef.current = target;
+  useEffect(() => {
+    onShownRef.current?.(shown, targetRef.current !== null);
+    // shownKey resume `shown`: solo se avisa cuando cambian votos o lugares.
+  }, [shownKey]);
 
   // Si el orden cambia, suena (solo si la persona encendió los sonidos de la interfaz).
   const order = shown.map((r) => r.candidate).join("|");
@@ -145,16 +166,17 @@ export default function VoteArena({
 
   if (season === null) {
     return (
-      <section className="card arena" aria-labelledby="votar-titulo">
-        <h2 id="votar-titulo">Vota</h2>
+      <section className={`card arena ${className ?? ""}`} aria-labelledby="votar-titulo">
+        <h2 id="votar-titulo">{heading}</h2>
         <p>No hay una temporada abierta en este momento, así que por ahora no se puede votar.</p>
       </section>
     );
   }
 
   return (
-    <section className="card arena" aria-labelledby="votar-titulo">
-      <h2 id="votar-titulo">Vota</h2>
+    <section className={`card arena ${className ?? ""}`} aria-labelledby="votar-titulo">
+      <h2 id="votar-titulo">{heading}</h2>
+      {summary}
       {!account ? (
         <p className="summary">
           Tu primer voto de la temporada es gratis y lo puedes mover. Para explorar no necesitas wallet;
@@ -188,7 +210,9 @@ export default function VoteArena({
             const name = displayName(r);
             return (
               <motion.li key={r.candidate} layout style={{ "--accent": colorFor(r.candidate) } as CSSProperties}
-                         data-mine={mine ? "true" : undefined}>
+                         data-mine={mine ? "true" : undefined} data-place={r.position}
+                         data-leader={r.position === 1 && r.votes > 0 ? "true" : undefined}
+                         data-highlight={highlight === r.candidate ? "true" : undefined}>
                 <span className="arena-place">{r.position}º</span>
                 <span className="arena-name">
                   {name}
@@ -197,6 +221,7 @@ export default function VoteArena({
                       {mine.free && mine.votes === 1 ? "Tu voto gratis" : `${mine.votes} votos tuyos`}
                     </span>
                   )}
+                  {rowNote && <span className="arena-note">{rowNote(r)}</span>}
                 </span>
                 <span className="arena-votes"><AnimatedNumber value={r.votes} /> {r.votes === 1 ? "voto" : "votos"}</span>
                 <span className="arena-bar" aria-hidden="true">

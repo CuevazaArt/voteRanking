@@ -2,11 +2,12 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import CelebrationDemo from "@/components/CelebrationDemo";
 import DemoNotice from "@/components/DemoNotice";
+import GrandRanking from "@/components/GrandRanking";
 import ParadigmNote from "@/components/ParadigmNote";
 import SearchBox from "@/components/SearchBox";
 import TimelineChart from "@/components/TimelineChart";
-import TrendCard from "@/components/TrendCard";
-import { fetchConfig, fetchRankings, fetchTimeline, fetchTrends } from "@/lib/api";
+import TrendCarousel from "@/components/TrendCarousel";
+import { fetchConfig, fetchHome, fetchRankings, fetchTimeline, fetchTrends } from "@/lib/api";
 import { daysLeft, lastDay, plural, pretty } from "@/lib/explorer";
 import { colorFor } from "@/lib/palette";
 import type { RankingSummary } from "@/lib/types";
@@ -28,10 +29,13 @@ const href = (community: string, ranking: string) =>
   `/r/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}`;
 
 export default async function Home() {
-  const [trends, rankings, config, timeline] = await Promise.all([
-    fetchTrends(7, 6), fetchRankings(), fetchConfig(), fetchTimeline(),
+  const [home, trends, rankings, config, timeline] = await Promise.all([
+    fetchHome(), fetchTrends(7, 6), fetchRankings(), fetchConfig(), fetchTimeline(),
   ]);
-  const demo = trends.demo || rankings.demo;
+  const demo = home.demo || trends.demo || rankings.demo;
+  // El ranking general tiene su lugar arriba; no se repite en la lista de abajo.
+  const general = home.data;
+  const listed = rankings.data.filter((r) => !(r.community === general.community && r.ranking === general.ranking));
   const paradigm = config.data.paradigm;
   const current = trends.data.rankings.find((t) => t.season && t.season_ends_at);
   const left = daysLeft(current?.season_ends_at);
@@ -54,17 +58,25 @@ export default async function Home() {
 
       <DemoNotice show={demo} />
 
+      {general.ranking && (
+        <GrandRanking
+          home={general}
+          projectAccount={config.data.project_account}
+          costUnit={config.data.cost_unit_drops}
+          cooldownSeconds={config.data.move_cooldown_seconds ?? 7 * 86400}
+          maxPaid={config.data.paradigm?.max_paid_votes ?? 10}
+        />
+      )}
+
       <section id="tendencias" aria-labelledby="tendencias-titulo">
-        <h2 id="tendencias-titulo">Tendencias de la semana</h2>
-        <p className="summary">Los rankings con más votos en los últimos 7 días, su podio de hoy y quién va subiendo.</p>
-        <div className="trends">
-          {trends.data.rankings.map((t, i) => <TrendCard key={`${t.community}/${t.ranking}`} trend={t} rank={i + 1} />)}
-        </div>
+        <h2 id="tendencias-titulo">Lo que está en tendencia</h2>
+        <p className="summary">Los rankings más vivos de los últimos días: cuentan más los votos recientes y los fans distintos.</p>
+        <TrendCarousel trends={trends.data.rankings} />
       </section>
 
       <section id="rankings" aria-labelledby="rankings-titulo">
         <h2 id="rankings-titulo">Todos los rankings</h2>
-        {byCommunity(rankings.data).map(([slug, group]) => (
+        {byCommunity(listed).map(([slug, group]) => (
           <section key={slug} className="community" aria-labelledby={`comunidad-${slug}`}
                    style={{ "--accent": colorFor(slug) } as CSSProperties}>
             <h3 id={`comunidad-${slug}`}>{group.name}</h3>

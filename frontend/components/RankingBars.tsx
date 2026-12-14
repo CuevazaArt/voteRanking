@@ -15,12 +15,12 @@ export default function RankingBars({ rows }: { rows: RankingRow[] }) {
     grid: { left: 8, right: 56, top: 8, bottom: 8, containLabel: true },
     xAxis: {
       type: "value", minInterval: 1,
-      axisLabel: { color: "#c9c9dc" }, splitLine: { lineStyle: { color: "#ffffff1f" } },
+      axisLabel: { color: "#9da5b0" }, splitLine: { lineStyle: { color: "#ffffff1f" } },
     },
     yAxis: {
       type: "category",
       data: ordered.map((r) => `${MEDALS[r.position - 1] ?? `#${r.position}`} ${displayName(r)}`),
-      axisLabel: { color: "#f3f3f3", fontSize: 15 },
+      axisLabel: { color: "#dfe1e5", fontSize: 15 },
       axisTick: { show: false },
     },
     series: [
@@ -31,7 +31,7 @@ export default function RankingBars({ rows }: { rows: RankingRow[] }) {
           value: r.votes,
           itemStyle: { color: colorFor(r.candidate), borderRadius: [0, 10, 10, 0] },
         })),
-        label: { show: true, position: "right", color: "#fff", fontWeight: "bold" },
+        label: { show: true, position: "right", color: "#dfe1e5", fontWeight: "bold" },
         animationDuration: 1100,
         animationDelay: (i: number) => (ordered.length - i) * 90,
       },
