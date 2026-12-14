@@ -311,6 +311,7 @@ def test_a_ranking_goes_through_the_whole_cycle(pool, store, forum, chain):
     assert forum.anchor(admin, "dragones", "mas-temido", 1, tx.lower(), t2)["verified"] is True
     rnd = forum.cycle("dragones", "mas-temido", None, t2)["rounds"][0]
     assert rnd["list_verified"] is True and rnd["list_tx_hash"] == tx
+    assert rnd["list_memo"] == closed["memo"]
 
     # 8. Al empezar la temporada 2 se abre sola la ronda de miembros nuevos.
     t3 = at("2027-03-02 12:00")

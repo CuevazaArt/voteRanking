@@ -1,0 +1,94 @@
+// Puente del foro: la web llama aquí y este servidor llama al lector.
+//
+// Decidido por el fundador (14 de diciembre de 2026): así la sesión vive en
+// una cookie del propio sitio, HttpOnly, que el código de la página no puede
+// leer. El token nunca llega al navegador como texto.
+import { cookies } from "next/headers";
+import { NextResponse, type NextRequest } from "next/server";
+
+const INDEXER = process.env.INDEXER_URL ?? process.env.NEXT_PUBLIC_INDEXER_URL ?? "";
+const COOKIE = "vr_foro";
+const SIGN_IN = new Set(["entrar", "entrar/practica"]);
+const MAX_BODY = 64 * 1024;
+
+type Ctx = { params: Promise<{ path: string[] }> };
+
+function fail(status: number, error: string, detail: string) {
+  return NextResponse.json({ error, detail }, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+/** Solo se aceptan escrituras desde este mismo sitio (protección contra CSRF). */
+function sameOrigin(req: NextRequest): boolean {
+  const origin = req.headers.get("origin");
+  if (!origin) return false;
+  try {
+    return new URL(origin).host === (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? req.nextUrl.host);
+  } catch {
+    return false;
+  }
+}
+
+async function relay(req: NextRequest, { params }: Ctx) {
+  const parts = (await params).path ?? [];
+  if (!parts.length || parts.some((p) => !p || p === ".." || p.includes("/"))) {
+    return fail(404, "not_found", "Esa dirección del foro no existe");
+  }
+  if (!INDEXER) {
+    return fail(503, "no_server", "El foro se abre cuando su servidor esté en marcha. Mientras, puedes explorar los rankings.");
+  }
+  const write = req.method !== "GET";
+  if (write && !sameOrigin(req)) return fail(403, "bad_origin", "Esta acción solo se puede hacer desde voteRanking");
+
+  const path = parts.map(encodeURIComponent).join("/");
+  const url = new URL(`/foro/${path}`, INDEXER);
+  url.search = req.nextUrl.search;
+  const jar = await cookies();
+  const token = jar.get(COOKIE)?.value;
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let body: string | undefined;
+  if (write && req.method !== "DELETE") {
+    const text = await req.text();
+    body = text;
+    if (text.length > MAX_BODY) return fail(413, "too_big", "Eso es demasiado largo para mandarlo de una vez");
+    headers["Content-Type"] = "application/json";
+  }
+
+  let upstream: Response;
+  try {
+    upstream = await fetch(url, { method: req.method, headers, body, cache: "no-store" });
+  } catch {
+    return fail(503, "no_server", "El servidor del foro no responde ahora. Inténtalo en un momento.");
+  }
+  const text = await upstream.text();
+  let data: unknown = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    return fail(502, "bad_server", "El servidor del foro respondió algo que no se entiende");
+  }
+
+  const joined = parts.join("/");
+  // Al entrar, el token pasa a la cookie y se quita de la respuesta.
+  if (upstream.ok && SIGN_IN.has(joined) && data && typeof data === "object" && "token" in data) {
+    const { token: fresh, expires_at, ...rest } = data as { token: string; expires_at: string };
+    const res = NextResponse.json({ ...rest, expires_at }, { headers: { "Cache-Control": "no-store" } });
+    res.cookies.set(COOKIE, fresh, {
+      httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/api/foro",
+      expires: new Date(expires_at),
+    });
+    return res;
+  }
+  const res = NextResponse.json(data, { status: upstream.status, headers: { "Cache-Control": "no-store" } });
+  // Al salir, o si la sesión ya no vale, se borra la cookie.
+  const expired = joined === "yo" && token && (data as { member?: unknown } | null)?.member === null;
+  if (joined === "salir" || expired) {
+    res.cookies.set(COOKIE, "", { httpOnly: true, path: "/api/foro", maxAge: 0 });
+  }
+  return res;
+}
+
+export const GET = relay;
+export const POST = relay;
+export const DELETE = relay;
+export const dynamic = "force-dynamic";
