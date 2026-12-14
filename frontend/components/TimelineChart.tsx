@@ -23,14 +23,14 @@ export default function TimelineChart({ votes }: { votes: TimelineVote[] }) {
       formatter: (p: { seriesName: string; value: [number, string] }) =>
         `${p.seriesName}<br/>${p.value[1]}<br/>${new Date(p.value[0]).toLocaleString()}`,
     },
-    legend: { type: "scroll", bottom: 0, textStyle: { color: "#ddd" } },
+    legend: { type: "scroll", bottom: 0, textStyle: { color: "#c9ccd2" } },
     grid: { left: 180, right: 30, top: 20, bottom: 60 },
-    xAxis: { type: "time", axisLabel: { color: "#bbb" }, splitLine: { show: false } },
+    xAxis: { type: "time", axisLabel: { color: "#9da5b0" }, splitLine: { show: false } },
     yAxis: {
       type: "category",
       data: rows,
-      axisLabel: { color: "#eee" },
-      splitLine: { show: true, lineStyle: { color: "#333" } },
+      axisLabel: { color: "#dfe1e5" },
+      splitLine: { show: true, lineStyle: { color: "#393b40" } },
     },
     dataZoom: [{ type: "inside" }, { type: "slider", bottom: 30, height: 16 }],
     series,

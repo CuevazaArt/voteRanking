@@ -13,7 +13,7 @@ export const metadata = {
   description: "Los Óscar de los fans: públicos, abiertos y para siempre. Rankings votados por las comunidades, sobre XRPL.",
 };
 
-export const viewport = { width: "device-width", initialScale: 1, themeColor: "#14092e" };
+export const viewport = { width: "device-width", initialScale: 1, themeColor: "#1e1f22" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
