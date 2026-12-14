@@ -1,6 +1,8 @@
 import "./globals.css";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import MotionRoot from "@/components/MotionRoot";
+import SoundToggle from "@/components/SoundToggle";
 
 export const metadata = {
   title: { default: "voteRanking", template: "%s · voteRanking" },
@@ -26,8 +28,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <li><Link href="/buscar">Buscar</Link></li>
             </ul>
           </nav>
+          <SoundToggle />
         </header>
-        <main id="contenido" tabIndex={-1}>{children}</main>
+        <main id="contenido" tabIndex={-1}><MotionRoot>{children}</MotionRoot></main>
         <footer className="footer">
           <p>
             <strong>Prototipo experimental, solo en la Testnet de XRPL.</strong> No usa dinero real.
