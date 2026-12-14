@@ -1,0 +1,5106 @@
+{
+ "_catalogo": {
+  "id": "cripto-y-codigo",
+  "nombre_de_trabajo": "Código y cadena",
+  "publico": "Programadores, desarrolladores y comunidad cripto",
+  "version": "0.1",
+  "estado": "borrador: estructura lista, títulos y textos oficiales pendientes",
+  "curado_por": "staff"
+ },
+ "_nota": "Catálogo precurado por el staff para estrenar la alpha (ver docs/CATALOGOS.md y docs/REGLAMENTO_POSTULACION.md). Se carga con `python -m voteranking_indexer seed <archivo>`. El título y el lema de cada postulado viven en `name` y `description`; imagen, animación y sonido en `attrs.postulado` (docs/POSTULADO_TIPO.md). Las claves `presentacion` y `ronda_fundadora` de cada ranking las ignora el cargador de hoy: esperan la decisión de docs/POSTULADO_TIPO.md, sección 5. Los slugs quedan escritos en la cadena con cada voto: no se cambian después del primer voto.",
+ "nodes": [
+  {
+   "kind": "comunidad",
+   "slug": "lenguajes",
+   "name": "Lenguajes de programación"
+  },
+  {
+   "kind": "comunidad",
+   "slug": "oficio-dev",
+   "name": "El oficio de programar"
+  },
+  {
+   "kind": "comunidad",
+   "slug": "ideas-de-cadena",
+   "name": "Ideas de cadena"
+  },
+  {
+   "kind": "comunidad",
+   "slug": "historia-de-la-computacion",
+   "name": "Historia de la computación"
+  },
+  {
+   "kind": "categoria",
+   "slug": "lenguajes-de-sistemas",
+   "name": "Lenguajes de sistemas"
+  },
+  {
+   "kind": "categoria",
+   "slug": "lenguajes-de-la-web",
+   "name": "Lenguajes de la web"
+  },
+  {
+   "kind": "categoria",
+   "slug": "lenguajes-funcionales",
+   "name": "Lenguajes funcionales"
+  },
+  {
+   "kind": "categoria",
+   "slug": "lenguajes-de-proposito-general",
+   "name": "Lenguajes de propósito general"
+  },
+  {
+   "kind": "categoria",
+   "slug": "lenguajes-veteranos",
+   "name": "Lenguajes veteranos"
+  },
+  {
+   "kind": "categoria",
+   "slug": "lenguajes-de-contratos",
+   "name": "Lenguajes de contratos inteligentes"
+  },
+  {
+   "kind": "categoria",
+   "slug": "herramientas-dev",
+   "name": "Herramientas"
+  },
+  {
+   "kind": "categoria",
+   "slug": "cultura-dev",
+   "name": "Cultura del programador"
+  },
+  {
+   "kind": "categoria",
+   "slug": "criptografia",
+   "name": "Criptografía"
+  },
+  {
+   "kind": "categoria",
+   "slug": "consenso",
+   "name": "Consenso"
+  },
+  {
+   "kind": "categoria",
+   "slug": "cultura-cripto",
+   "name": "Cultura cripto"
+  },
+  {
+   "kind": "categoria",
+   "slug": "maquinas",
+   "name": "Máquinas"
+  },
+  {
+   "kind": "categoria",
+   "slug": "algoritmos",
+   "name": "Algoritmos"
+  },
+  {
+   "kind": "categoria",
+   "slug": "estructuras-de-datos",
+   "name": "Estructuras de datos"
+  },
+  {
+   "kind": "clase",
+   "slug": "familia-c",
+   "name": "Familia C"
+  },
+  {
+   "kind": "dimension",
+   "slug": "elegancia",
+   "name": "Elegancia"
+  },
+  {
+   "kind": "dimension",
+   "slug": "velocidad-de-ejecucion",
+   "name": "Velocidad de ejecución"
+  },
+  {
+   "kind": "dimension",
+   "slug": "legibilidad",
+   "name": "Legibilidad"
+  },
+  {
+   "kind": "dimension",
+   "slug": "temor",
+   "name": "Temor"
+  },
+  {
+   "kind": "candidato",
+   "slug": "c",
+   "name": "C",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de C, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       3,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "c-plus-plus",
+   "name": "C++",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de C++, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       7,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "rust",
+   "name": "Rust",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de Rust, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       7,
+       6
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "go",
+   "name": "Go",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de Go, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       7,
+       2
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "zig",
+   "name": "Zig",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de Zig, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       8,
+       8
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "python",
+   "name": "Python",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de Python, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       7,
+       4
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "javascript",
+   "name": "JavaScript",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de JavaScript, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       6,
+       3
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "typescript",
+   "name": "TypeScript",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de TypeScript, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       6,
+       5
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "php",
+   "name": "PHP",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de PHP, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       8,
+       8
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "java",
+   "name": "Java",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de Java, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       8,
+       4
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "c-sharp",
+   "name": "C#",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de C#, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       6,
+       4
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "haskell",
+   "name": "Haskell",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de Haskell, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       5,
+       6
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "lisp",
+   "name": "Lisp",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de Lisp, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       4,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "elixir",
+   "name": "Elixir",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de Elixir, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       7,
+       4
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "solidity",
+   "name": "Solidity",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de Solidity, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       7,
+       6
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "fortran",
+   "name": "Fortran",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de Fortran, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       4,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "cobol",
+   "name": "COBOL",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de COBOL, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       1,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "ensamblador",
+   "name": "Ensamblador",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque el carácter de Ensamblador, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       1,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "vim",
+   "name": "Vim",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena que evoque el editor Vim, sin su logotipo",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       2,
+       5
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "neovim",
+   "name": "Neovim",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena que evoque el editor Neovim, sin su logotipo",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       8,
+       5
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "emacs",
+   "name": "Emacs",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena que evoque el editor Emacs, sin su logotipo",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       4,
+       3
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "nano",
+   "name": "Nano",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena que evoque el editor Nano, sin su logotipo",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       8,
+       1
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "helix",
+   "name": "Helix",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena que evoque el editor Helix, sin su logotipo",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       3,
+       6
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "ed",
+   "name": "ed",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena que evoque el editor ed, sin su logotipo",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       1,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "vs-code",
+   "name": "Visual Studio Code",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena que evoque el editor Visual Studio Code, sin su logotipo",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       6,
+       1
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "linux",
+   "name": "Linux",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Paisaje o edificio que evoque Linux, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       2,
+       7
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "freebsd",
+   "name": "FreeBSD",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Paisaje o edificio que evoque FreeBSD, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       1,
+       5
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "openbsd",
+   "name": "OpenBSD",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Paisaje o edificio que evoque OpenBSD, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       6,
+       3
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "macos",
+   "name": "macOS",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Paisaje o edificio que evoque macOS, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       1,
+       3
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "windows",
+   "name": "Windows",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Paisaje o edificio que evoque Windows, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       7,
+       3
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "plan-9",
+   "name": "Plan 9",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Paisaje o edificio que evoque Plan 9, sin su logotipo ni su mascota",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       5,
+       4
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "git",
+   "name": "Git",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque Git, sin logotipos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       7,
+       1
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "mercurial",
+   "name": "Mercurial",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque Mercurial, sin logotipos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       4,
+       3
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "subversion",
+   "name": "Subversion",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque Subversion, sin logotipos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       4,
+       2
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "fossil",
+   "name": "Fossil",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque Fossil, sin logotipos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       5,
+       5
+      ]
+     },
+     "avisos": [
+      "marca-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "cvs",
+   "name": "CVS",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque CVS, sin logotipos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       6,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "carpeta-final-v2",
+   "name": "La carpeta «final_final_v2»",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Objeto que evoque La carpeta «final_final_v2», sin logotipos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       8,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "tabuladores",
+   "name": "Tabuladores",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Bloques alineados que muestren la sangría de Tabuladores",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       5,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "dos-espacios",
+   "name": "Dos espacios",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Bloques alineados que muestren la sangría de Dos espacios",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       6,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "cuatro-espacios",
+   "name": "Cuatro espacios",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Bloques alineados que muestren la sangría de Cuatro espacios",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       5,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "ocho-espacios",
+   "name": "Ocho espacios",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Bloques alineados que muestren la sangría de Ocho espacios",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       6,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "error-por-uno",
+   "name": "El error por uno",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Pequeño monstruo dibujado que represente El error por uno",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       5,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "puntero-nulo",
+   "name": "El puntero nulo",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Pequeño monstruo dibujado que represente El puntero nulo",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       5,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "condicion-de-carrera",
+   "name": "La condición de carrera",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Pequeño monstruo dibujado que represente La condición de carrera",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       3,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "fuga-de-memoria",
+   "name": "La fuga de memoria",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Pequeño monstruo dibujado que represente La fuga de memoria",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       8,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "heisenbug",
+   "name": "El heisenbug",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Pequeño monstruo dibujado que represente El heisenbug",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       1,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "zonas-horarias",
+   "name": "Las zonas horarias",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Pequeño monstruo dibujado que represente Las zonas horarias",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       8,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "en-mi-maquina-funciona",
+   "name": "«En mi máquina funciona»",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Pequeño monstruo dibujado que represente «En mi máquina funciona»",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       4,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "desbordamiento-de-bufer",
+   "name": "El desbordamiento de búfer",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Pequeño monstruo dibujado que represente El desbordamiento de búfer",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       7,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "patito-de-hule",
+   "name": "Explicárselo al patito de hule",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena que muestre Explicárselo al patito de hule",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       3,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "imprimir-en-todos-lados",
+   "name": "Imprimir en todos lados",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena que muestre Imprimir en todos lados",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       3,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "depurador",
+   "name": "El depurador",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena que muestre El depurador",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       5,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "dormir-y-volver",
+   "name": "Dormir y volver mañana",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena que muestre Dormir y volver mañana",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       2,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "leer-el-codigo",
+   "name": "Leer el código con calma",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena que muestre Leer el código con calma",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "preguntar-a-un-colega",
+   "name": "Preguntarle a un colega",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena que muestre Preguntarle a un colega",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       2,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "reescribir-todo",
+   "name": "Borrarlo todo y reescribir",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena que muestre Borrarlo todo y reescribir",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       5,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "cafe",
+   "name": "Café",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Taza o vaso de Café junto a un teclado, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       2,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "te",
+   "name": "Té",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Taza o vaso de Té junto a un teclado, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       6,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "mate",
+   "name": "Mate",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Taza o vaso de Mate junto a un teclado, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       4,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "agua",
+   "name": "Agua",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Taza o vaso de Agua junto a un teclado, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       4,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "horchata",
+   "name": "Horchata",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Taza o vaso de Horchata junto a un teclado, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       8,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "chocolate-caliente",
+   "name": "Chocolate caliente",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Taza o vaso de Chocolate caliente junto a un teclado, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       1,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "bebida-energetica",
+   "name": "Bebida energética",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Taza o vaso de Bebida energética junto a un teclado, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       2,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "codigo-heredado",
+   "name": "«Código heredado»",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Globo de diálogo con la frase «Código heredado» y una nube de tormenta",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       1,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "despliego-el-viernes",
+   "name": "«Despliego el viernes»",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Globo de diálogo con la frase «Despliego el viernes» y una nube de tormenta",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       1,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "es-un-cambio-pequeno",
+   "name": "«Es un cambio pequeño»",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Globo de diálogo con la frase «Es un cambio pequeño» y una nube de tormenta",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       5,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "tienes-cinco-minutos",
+   "name": "«¿Tienes cinco minutos?»",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Globo de diálogo con la frase «¿Tienes cinco minutos?» y una nube de tormenta",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       5,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "funciona-no-lo-toques",
+   "name": "«Funciona, no lo toques»",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Globo de diálogo con la frase «Funciona, no lo toques» y una nube de tormenta",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       8,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "vamos-a-migrar",
+   "name": "«Vamos a migrar»",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Globo de diálogo con la frase «Vamos a migrar» y una nube de tormenta",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       6,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "funcion-hash",
+   "name": "La función hash",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Diagrama ilustrado y sencillo de La función hash",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       5,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "firma-digital",
+   "name": "La firma digital",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Diagrama ilustrado y sencillo de La firma digital",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       7,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "arbol-de-merkle",
+   "name": "El árbol de Merkle",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Diagrama ilustrado y sencillo de El árbol de Merkle",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       7,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "curva-eliptica",
+   "name": "La curva elíptica",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Diagrama ilustrado y sencillo de La curva elíptica",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       3,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "conocimiento-cero",
+   "name": "La prueba de conocimiento cero",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Diagrama ilustrado y sencillo de La prueba de conocimiento cero",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "multifirma",
+   "name": "La multifirma",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Diagrama ilustrado y sencillo de La multifirma",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       5,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "llave-publica",
+   "name": "La criptografía de llave pública",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Diagrama ilustrado y sencillo de La criptografía de llave pública",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       7,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "prueba-de-trabajo",
+   "name": "Prueba de trabajo",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Nodos que se ponen de acuerdo según Prueba de trabajo",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       8,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "prueba-de-participacion",
+   "name": "Prueba de participación",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Nodos que se ponen de acuerdo según Prueba de participación",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       5,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "consenso-por-validadores",
+   "name": "Consenso por listas de validadores",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Nodos que se ponen de acuerdo según Consenso por listas de validadores",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       3,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "tolerancia-bizantina",
+   "name": "Tolerancia a fallas bizantinas",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Nodos que se ponen de acuerdo según Tolerancia a fallas bizantinas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       1,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "prueba-de-autoridad",
+   "name": "Prueba de autoridad",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Nodos que se ponen de acuerdo según Prueba de autoridad",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       7,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "grafo-aciclico-dirigido",
+   "name": "Grafo acíclico dirigido",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Nodos que se ponen de acuerdo según Grafo acíclico dirigido",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       1,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "hodl",
+   "name": "HODL",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Letrero luminoso con la expresión HODL",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       2,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "gm",
+   "name": "gm",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Letrero luminoso con la expresión gm",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       4,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "wagmi",
+   "name": "WAGMI",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Letrero luminoso con la expresión WAGMI",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       1,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "sin-tus-llaves",
+   "name": "«Sin tus llaves, no son tus monedas»",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Letrero luminoso con la expresión «Sin tus llaves, no son tus monedas»",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       3,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "wen",
+   "name": "«wen»",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Letrero luminoso con la expresión «wen»",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       4,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pocos-entienden",
+   "name": "«Pocos entienden»",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Letrero luminoso con la expresión «Pocos entienden»",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       8,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "a-la-luna",
+   "name": "«A la luna»",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Letrero luminoso con la expresión «A la luna»",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       1,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "perder-la-frase-de-recuperacion",
+   "name": "Perder la frase de recuperación",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena de caricatura que muestre Perder la frase de recuperación, sin datos reales",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       7,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "enviar-a-la-direccion-equivocada",
+   "name": "Enviar a la dirección equivocada",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena de caricatura que muestre Enviar a la dirección equivocada, sin datos reales",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       2,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "olvidar-la-etiqueta-de-destino",
+   "name": "Olvidar la etiqueta de destino",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena de caricatura que muestre Olvidar la etiqueta de destino, sin datos reales",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       2,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "firmar-en-un-sitio-falso",
+   "name": "Firmar en un sitio falso",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena de caricatura que muestre Firmar en un sitio falso, sin datos reales",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       2,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "comision-mas-cara-que-el-envio",
+   "name": "Comisión más cara que el envío",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena de caricatura que muestre Comisión más cara que el envío, sin datos reales",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       3,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "llave-en-una-captura",
+   "name": "Guardar la llave en una captura de pantalla",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena de caricatura que muestre Guardar la llave en una captura de pantalla, sin datos reales",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       6,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "abaco",
+   "name": "El ábaco",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de El ábaco, propio o de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       4,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "telar-de-jacquard",
+   "name": "El telar de Jacquard",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de El telar de Jacquard, propio o de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       1,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "maquina-analitica",
+   "name": "La máquina analítica",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de La máquina analítica, propio o de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       4,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "maquina-de-turing",
+   "name": "La máquina de Turing",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de La máquina de Turing, propio o de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       3,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "eniac",
+   "name": "La ENIAC",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de La ENIAC, propio o de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       8,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "transistor",
+   "name": "El transistor",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de El transistor, propio o de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       8,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "regla-de-calculo",
+   "name": "La regla de cálculo",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de La regla de cálculo, propio o de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       2,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "algoritmo-de-euclides",
+   "name": "El algoritmo de Euclides",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Animación sencilla de El algoritmo de Euclides en acción",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       6,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "criba-de-eratostenes",
+   "name": "La criba de Eratóstenes",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Animación sencilla de La criba de Eratóstenes en acción",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       8,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "busqueda-binaria",
+   "name": "La búsqueda binaria",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Animación sencilla de La búsqueda binaria en acción",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       3,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "quicksort",
+   "name": "Quicksort",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Animación sencilla de Quicksort en acción",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       4,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "algoritmo-de-dijkstra",
+   "name": "El algoritmo de Dijkstra",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Animación sencilla de El algoritmo de Dijkstra en acción",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       7,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "transformada-rapida-de-fourier",
+   "name": "La transformada rápida de Fourier",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Animación sencilla de La transformada rápida de Fourier en acción",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       1,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "descenso-de-gradiente",
+   "name": "El descenso de gradiente",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Animación sencilla de El descenso de gradiente en acción",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       1,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "arreglo",
+   "name": "El arreglo",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Dibujo de El arreglo con cajas y flechas de colores",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       4,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "lista-enlazada",
+   "name": "La lista enlazada",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Dibujo de La lista enlazada con cajas y flechas de colores",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       3,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "tabla-hash",
+   "name": "La tabla hash",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Dibujo de La tabla hash con cajas y flechas de colores",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       2,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "arbol-binario",
+   "name": "El árbol binario",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Dibujo de El árbol binario con cajas y flechas de colores",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       6,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "grafo",
+   "name": "El grafo",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Dibujo de El grafo con cajas y flechas de colores",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       3,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pila",
+   "name": "La pila",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Dibujo de La pila con cajas y flechas de colores",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       5,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "monticulo",
+   "name": "El montículo",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Dibujo de El montículo con cajas y flechas de colores",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       7,
+       7
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "edges": [
+  {
+   "type": "pertenece-a",
+   "from": "lenguajes-de-sistemas",
+   "to": "lenguajes"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "lenguajes-de-la-web",
+   "to": "lenguajes"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "lenguajes-funcionales",
+   "to": "lenguajes"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "lenguajes-de-proposito-general",
+   "to": "lenguajes"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "lenguajes-veteranos",
+   "to": "lenguajes"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "lenguajes-de-contratos",
+   "to": "lenguajes"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "herramientas-dev",
+   "to": "oficio-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cultura-dev",
+   "to": "oficio-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "criptografia",
+   "to": "ideas-de-cadena"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "consenso",
+   "to": "ideas-de-cadena"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cultura-cripto",
+   "to": "ideas-de-cadena"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "maquinas",
+   "to": "historia-de-la-computacion"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "algoritmos",
+   "to": "historia-de-la-computacion"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "estructuras-de-datos",
+   "to": "historia-de-la-computacion"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "familia-c",
+   "to": "lenguajes-de-sistemas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "c",
+   "to": "familia-c"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "c-plus-plus",
+   "to": "familia-c"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "rust",
+   "to": "lenguajes-de-sistemas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "go",
+   "to": "lenguajes-de-sistemas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "zig",
+   "to": "lenguajes-de-sistemas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "python",
+   "to": "lenguajes-de-proposito-general"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "javascript",
+   "to": "lenguajes-de-la-web"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "typescript",
+   "to": "lenguajes-de-la-web"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "php",
+   "to": "lenguajes-de-la-web"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "java",
+   "to": "lenguajes-de-proposito-general"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "c-sharp",
+   "to": "lenguajes-de-proposito-general"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "haskell",
+   "to": "lenguajes-funcionales"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "lisp",
+   "to": "lenguajes-funcionales"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "lisp",
+   "to": "lenguajes-veteranos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "elixir",
+   "to": "lenguajes-funcionales"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "solidity",
+   "to": "lenguajes-de-contratos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "fortran",
+   "to": "lenguajes-veteranos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cobol",
+   "to": "lenguajes-veteranos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ensamblador",
+   "to": "lenguajes-de-sistemas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ensamblador",
+   "to": "lenguajes-veteranos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "vim",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "neovim",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "emacs",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "nano",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "helix",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ed",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "vs-code",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "linux",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "freebsd",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "openbsd",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "macos",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "windows",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "plan-9",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "git",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mercurial",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "subversion",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "fossil",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cvs",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "carpeta-final-v2",
+   "to": "herramientas-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tabuladores",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "dos-espacios",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cuatro-espacios",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ocho-espacios",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "error-por-uno",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "puntero-nulo",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "condicion-de-carrera",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "fuga-de-memoria",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "heisenbug",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "zonas-horarias",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "en-mi-maquina-funciona",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "desbordamiento-de-bufer",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "patito-de-hule",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "imprimir-en-todos-lados",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "depurador",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "dormir-y-volver",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "leer-el-codigo",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "preguntar-a-un-colega",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "reescribir-todo",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cafe",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "te",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mate",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "agua",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "horchata",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "chocolate-caliente",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "bebida-energetica",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "codigo-heredado",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "despliego-el-viernes",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "es-un-cambio-pequeno",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tienes-cinco-minutos",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "funciona-no-lo-toques",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "vamos-a-migrar",
+   "to": "cultura-dev"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "funcion-hash",
+   "to": "criptografia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "firma-digital",
+   "to": "criptografia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "arbol-de-merkle",
+   "to": "criptografia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "curva-eliptica",
+   "to": "criptografia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "conocimiento-cero",
+   "to": "criptografia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "multifirma",
+   "to": "criptografia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "llave-publica",
+   "to": "criptografia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "prueba-de-trabajo",
+   "to": "consenso"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "prueba-de-participacion",
+   "to": "consenso"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "consenso-por-validadores",
+   "to": "consenso"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tolerancia-bizantina",
+   "to": "consenso"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "prueba-de-autoridad",
+   "to": "consenso"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "grafo-aciclico-dirigido",
+   "to": "consenso"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "hodl",
+   "to": "cultura-cripto"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "gm",
+   "to": "cultura-cripto"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "wagmi",
+   "to": "cultura-cripto"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "sin-tus-llaves",
+   "to": "cultura-cripto"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "wen",
+   "to": "cultura-cripto"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pocos-entienden",
+   "to": "cultura-cripto"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "a-la-luna",
+   "to": "cultura-cripto"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "perder-la-frase-de-recuperacion",
+   "to": "cultura-cripto"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "enviar-a-la-direccion-equivocada",
+   "to": "cultura-cripto"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "olvidar-la-etiqueta-de-destino",
+   "to": "cultura-cripto"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "firmar-en-un-sitio-falso",
+   "to": "cultura-cripto"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "comision-mas-cara-que-el-envio",
+   "to": "cultura-cripto"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "llave-en-una-captura",
+   "to": "cultura-cripto"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "abaco",
+   "to": "maquinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "telar-de-jacquard",
+   "to": "maquinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "maquina-analitica",
+   "to": "maquinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "maquina-de-turing",
+   "to": "maquinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "eniac",
+   "to": "maquinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "transistor",
+   "to": "maquinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "regla-de-calculo",
+   "to": "maquinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "algoritmo-de-euclides",
+   "to": "algoritmos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "criba-de-eratostenes",
+   "to": "algoritmos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "busqueda-binaria",
+   "to": "algoritmos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "quicksort",
+   "to": "algoritmos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "algoritmo-de-dijkstra",
+   "to": "algoritmos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "transformada-rapida-de-fourier",
+   "to": "algoritmos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "descenso-de-gradiente",
+   "to": "algoritmos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "arreglo",
+   "to": "estructuras-de-datos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "lista-enlazada",
+   "to": "estructuras-de-datos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tabla-hash",
+   "to": "estructuras-de-datos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "arbol-binario",
+   "to": "estructuras-de-datos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "grafo",
+   "to": "estructuras-de-datos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pila",
+   "to": "estructuras-de-datos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "monticulo",
+   "to": "estructuras-de-datos"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "funcion-hash",
+   "to": "tabla-hash"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "arbol-de-merkle",
+   "to": "arbol-binario"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "maquina-analitica",
+   "to": "telar-de-jacquard"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "ensamblador",
+   "to": "transistor"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "consenso-por-validadores",
+   "to": "tolerancia-bizantina"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "solidity",
+   "to": "firma-digital"
+  }
+ ],
+ "rankings": [
+  {
+   "community": "lenguajes",
+   "slug": "mejor-lenguaje",
+   "title": "¿Cuál es el mejor lenguaje de programación?",
+   "description": "",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "codigo-que-cae"
+    },
+    "sonido": {
+     "timbre": "square"
+    },
+    "imagen": {
+     "describe": "Letras y signos de código que caen y se acomodan como confeti",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "c",
+    "c-plus-plus",
+    "rust",
+    "go",
+    "zig",
+    "python",
+    "javascript",
+    "typescript",
+    "php",
+    "java",
+    "c-sharp",
+    "haskell",
+    "lisp",
+    "elixir",
+    "solidity",
+    "fortran",
+    "cobol",
+    "ensamblador"
+   ]
+  },
+  {
+   "community": "lenguajes",
+   "slug": "mas-elegante",
+   "title": "¿Cuál es el lenguaje más elegante?",
+   "description": "",
+   "dimension": "elegancia",
+   "general": "mejor-lenguaje",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "codigo-que-cae"
+    },
+    "sonido": {
+     "timbre": "square"
+    },
+    "imagen": {
+     "describe": "Letras y signos de código que caen y se acomodan como confeti",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "c",
+    "c-plus-plus",
+    "rust",
+    "go",
+    "zig",
+    "python",
+    "javascript",
+    "typescript",
+    "php",
+    "java",
+    "c-sharp",
+    "haskell",
+    "lisp",
+    "elixir",
+    "solidity",
+    "fortran",
+    "cobol",
+    "ensamblador"
+   ]
+  },
+  {
+   "community": "lenguajes",
+   "slug": "mas-veloz",
+   "title": "¿Cuál es el lenguaje más veloz?",
+   "description": "",
+   "dimension": "velocidad-de-ejecucion",
+   "general": "mejor-lenguaje",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "codigo-que-cae"
+    },
+    "sonido": {
+     "timbre": "square"
+    },
+    "imagen": {
+     "describe": "Letras y signos de código que caen y se acomodan como confeti",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "c",
+    "c-plus-plus",
+    "rust",
+    "go",
+    "zig",
+    "python",
+    "javascript",
+    "typescript",
+    "php",
+    "java",
+    "c-sharp",
+    "haskell",
+    "lisp",
+    "elixir",
+    "solidity",
+    "fortran",
+    "cobol",
+    "ensamblador"
+   ]
+  },
+  {
+   "community": "lenguajes",
+   "slug": "mas-legible",
+   "title": "¿Cuál es el lenguaje más legible?",
+   "description": "",
+   "dimension": "legibilidad",
+   "general": "mejor-lenguaje",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "codigo-que-cae"
+    },
+    "sonido": {
+     "timbre": "square"
+    },
+    "imagen": {
+     "describe": "Letras y signos de código que caen y se acomodan como confeti",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "c",
+    "c-plus-plus",
+    "rust",
+    "go",
+    "zig",
+    "python",
+    "javascript",
+    "typescript",
+    "php",
+    "java",
+    "c-sharp",
+    "haskell",
+    "lisp",
+    "elixir",
+    "solidity",
+    "fortran",
+    "cobol",
+    "ensamblador"
+   ]
+  },
+  {
+   "community": "lenguajes",
+   "slug": "mas-temido",
+   "title": "¿Cuál es el lenguaje más temido?",
+   "description": "",
+   "dimension": "temor",
+   "general": "mejor-lenguaje",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "codigo-que-cae"
+    },
+    "sonido": {
+     "timbre": "square"
+    },
+    "imagen": {
+     "describe": "Letras y signos de código que caen y se acomodan como confeti",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "c",
+    "c-plus-plus",
+    "rust",
+    "go",
+    "zig",
+    "python",
+    "javascript",
+    "typescript",
+    "php",
+    "java",
+    "c-sharp",
+    "haskell",
+    "lisp",
+    "elixir",
+    "solidity",
+    "fortran",
+    "cobol",
+    "ensamblador"
+   ]
+  },
+  {
+   "community": "oficio-dev",
+   "slug": "mejor-editor",
+   "title": "¿Cuál es el mejor editor de código?",
+   "description": "",
+   "anchor": "herramientas-dev",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "chispas"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Chispas de teclado que saltan al ritmo del voto",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "vim",
+    "neovim",
+    "emacs",
+    "nano",
+    "helix",
+    "ed",
+    "vs-code"
+   ]
+  },
+  {
+   "community": "oficio-dev",
+   "slug": "mejor-sistema-operativo",
+   "title": "¿Cuál es el mejor sistema operativo para programar?",
+   "description": "",
+   "anchor": "herramientas-dev",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "chispas"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Chispas de teclado que saltan al ritmo del voto",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "linux",
+    "freebsd",
+    "openbsd",
+    "macos",
+    "windows",
+    "plan-9"
+   ]
+  },
+  {
+   "community": "oficio-dev",
+   "slug": "mejor-control-de-versiones",
+   "title": "¿Cuál es el mejor control de versiones?",
+   "description": "",
+   "anchor": "herramientas-dev",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "chispas"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Chispas de teclado que saltan al ritmo del voto",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "git",
+    "mercurial",
+    "subversion",
+    "fossil",
+    "cvs",
+    "carpeta-final-v2"
+   ]
+  },
+  {
+   "community": "oficio-dev",
+   "slug": "tabuladores-o-espacios",
+   "title": "¿Tabuladores o espacios?",
+   "description": "",
+   "anchor": "cultura-dev",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "chispas"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Chispas de teclado que saltan al ritmo del voto",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "tabuladores",
+    "dos-espacios",
+    "cuatro-espacios",
+    "ocho-espacios"
+   ]
+  },
+  {
+   "community": "oficio-dev",
+   "slug": "bug-mas-temible",
+   "title": "¿Cuál es el bug más temible?",
+   "description": "",
+   "anchor": "cultura-dev",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "chispas"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Chispas de teclado que saltan al ritmo del voto",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "error-por-uno",
+    "puntero-nulo",
+    "condicion-de-carrera",
+    "fuga-de-memoria",
+    "heisenbug",
+    "zonas-horarias",
+    "en-mi-maquina-funciona",
+    "desbordamiento-de-bufer"
+   ]
+  },
+  {
+   "community": "oficio-dev",
+   "slug": "mejor-metodo-de-depuracion",
+   "title": "¿Cuál es el mejor método para cazar un bug?",
+   "description": "",
+   "anchor": "cultura-dev",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "chispas"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Chispas de teclado que saltan al ritmo del voto",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "patito-de-hule",
+    "imprimir-en-todos-lados",
+    "depurador",
+    "dormir-y-volver",
+    "leer-el-codigo",
+    "preguntar-a-un-colega",
+    "reescribir-todo"
+   ]
+  },
+  {
+   "community": "oficio-dev",
+   "slug": "bebida-del-programador",
+   "title": "¿Cuál es la bebida oficial del programador?",
+   "description": "",
+   "anchor": "cultura-dev",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "chispas"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Chispas de teclado que saltan al ritmo del voto",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "cafe",
+    "te",
+    "mate",
+    "agua",
+    "horchata",
+    "chocolate-caliente",
+    "bebida-energetica"
+   ]
+  },
+  {
+   "community": "oficio-dev",
+   "slug": "frase-mas-temida",
+   "title": "¿Cuál es la frase más temida del oficio?",
+   "description": "",
+   "anchor": "cultura-dev",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "chispas"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Chispas de teclado que saltan al ritmo del voto",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "codigo-heredado",
+    "despliego-el-viernes",
+    "es-un-cambio-pequeno",
+    "tienes-cinco-minutos",
+    "funciona-no-lo-toques",
+    "vamos-a-migrar"
+   ]
+  },
+  {
+   "community": "ideas-de-cadena",
+   "slug": "idea-criptografica-mas-elegante",
+   "title": "¿Cuál es la idea criptográfica más elegante?",
+   "description": "",
+   "anchor": "criptografia",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "eslabones"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Eslabones de luz que se unen en cadena alrededor del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "funcion-hash",
+    "firma-digital",
+    "arbol-de-merkle",
+    "curva-eliptica",
+    "conocimiento-cero",
+    "multifirma",
+    "llave-publica"
+   ]
+  },
+  {
+   "community": "ideas-de-cadena",
+   "slug": "mejor-mecanismo-de-consenso",
+   "title": "¿Cuál es el mejor mecanismo de consenso?",
+   "description": "",
+   "anchor": "consenso",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "eslabones"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Eslabones de luz que se unen en cadena alrededor del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "prueba-de-trabajo",
+    "prueba-de-participacion",
+    "consenso-por-validadores",
+    "tolerancia-bizantina",
+    "prueba-de-autoridad",
+    "grafo-aciclico-dirigido"
+   ]
+  },
+  {
+   "community": "ideas-de-cadena",
+   "slug": "expresion-cripto-mas-iconica",
+   "title": "¿Cuál es la expresión más icónica de la cultura cripto?",
+   "description": "",
+   "anchor": "cultura-cripto",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "eslabones"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Eslabones de luz que se unen en cadena alrededor del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "hodl",
+    "gm",
+    "wagmi",
+    "sin-tus-llaves",
+    "wen",
+    "pocos-entienden",
+    "a-la-luna"
+   ]
+  },
+  {
+   "community": "ideas-de-cadena",
+   "slug": "peor-pesadilla-cripto",
+   "title": "¿Cuál es la peor pesadilla cripto?",
+   "description": "",
+   "anchor": "cultura-cripto",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "eslabones"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Eslabones de luz que se unen en cadena alrededor del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "perder-la-frase-de-recuperacion",
+    "enviar-a-la-direccion-equivocada",
+    "olvidar-la-etiqueta-de-destino",
+    "firmar-en-un-sitio-falso",
+    "comision-mas-cara-que-el-envio",
+    "llave-en-una-captura"
+   ]
+  },
+  {
+   "community": "historia-de-la-computacion",
+   "slug": "maquina-mas-legendaria",
+   "title": "¿Cuál es la máquina más legendaria de la computación?",
+   "description": "",
+   "anchor": "maquinas",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "engranajes"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Engranajes que giran y encajan al confirmarse el voto",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "abaco",
+    "telar-de-jacquard",
+    "maquina-analitica",
+    "maquina-de-turing",
+    "eniac",
+    "transistor",
+    "regla-de-calculo"
+   ]
+  },
+  {
+   "community": "historia-de-la-computacion",
+   "slug": "algoritmo-mas-bello",
+   "title": "¿Cuál es el algoritmo más bello?",
+   "description": "",
+   "anchor": "algoritmos",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "engranajes"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Engranajes que giran y encajan al confirmarse el voto",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "algoritmo-de-euclides",
+    "criba-de-eratostenes",
+    "busqueda-binaria",
+    "quicksort",
+    "algoritmo-de-dijkstra",
+    "transformada-rapida-de-fourier",
+    "descenso-de-gradiente"
+   ]
+  },
+  {
+   "community": "historia-de-la-computacion",
+   "slug": "estructura-de-datos-favorita",
+   "title": "¿Cuál es la mejor estructura de datos?",
+   "description": "",
+   "anchor": "estructuras-de-datos",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "engranajes"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Engranajes que giran y encajan al confirmarse el voto",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "arreglo",
+    "lista-enlazada",
+    "tabla-hash",
+    "arbol-binario",
+    "grafo",
+    "pila",
+    "monticulo"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,6759 @@
+{
+ "_catalogo": {
+  "id": "opinion-general",
+  "nombre_de_trabajo": "Lo que es de todos",
+  "publico": "Opinión general",
+  "version": "0.1",
+  "estado": "borrador: estructura lista, títulos y textos oficiales pendientes",
+  "curado_por": "staff"
+ },
+ "_nota": "Catálogo precurado por el staff para estrenar la alpha (ver docs/CATALOGOS.md y docs/REGLAMENTO_POSTULACION.md). Se carga con `python -m voteranking_indexer seed <archivo>`. El título y el lema de cada postulado viven en `name` y `description`; imagen, animación y sonido en `attrs.postulado` (docs/POSTULADO_TIPO.md). Las claves `presentacion` y `ronda_fundadora` de cada ranking las ignora el cargador de hoy: esperan la decisión de docs/POSTULADO_TIPO.md, sección 5. Los slugs quedan escritos en la cadena con cada voto: no se cambian después del primer voto.",
+ "nodes": [
+  {
+   "kind": "comunidad",
+   "slug": "ciencia",
+   "name": "Ciencia y cosmos"
+  },
+  {
+   "kind": "comunidad",
+   "slug": "naturaleza",
+   "name": "Naturaleza"
+  },
+  {
+   "kind": "comunidad",
+   "slug": "sabores",
+   "name": "Sabores"
+  },
+  {
+   "kind": "comunidad",
+   "slug": "formas-y-colores",
+   "name": "Formas, colores y números"
+  },
+  {
+   "kind": "comunidad",
+   "slug": "cultura-clasica",
+   "name": "Cultura clásica"
+  },
+  {
+   "kind": "comunidad",
+   "slug": "vida-cotidiana",
+   "name": "Vida cotidiana"
+  },
+  {
+   "kind": "categoria",
+   "slug": "quimica",
+   "name": "Química"
+  },
+  {
+   "kind": "categoria",
+   "slug": "astronomia",
+   "name": "Astronomía"
+  },
+  {
+   "kind": "categoria",
+   "slug": "fauna",
+   "name": "Fauna"
+  },
+  {
+   "kind": "categoria",
+   "slug": "flora",
+   "name": "Flora"
+  },
+  {
+   "kind": "categoria",
+   "slug": "cocina-tradicional",
+   "name": "Cocina tradicional"
+  },
+  {
+   "kind": "categoria",
+   "slug": "postres",
+   "name": "Postres"
+  },
+  {
+   "kind": "categoria",
+   "slug": "frutas",
+   "name": "Frutas"
+  },
+  {
+   "kind": "categoria",
+   "slug": "colores",
+   "name": "Colores"
+  },
+  {
+   "kind": "categoria",
+   "slug": "geometria",
+   "name": "Geometría"
+  },
+  {
+   "kind": "categoria",
+   "slug": "numeros",
+   "name": "Números"
+  },
+  {
+   "kind": "categoria",
+   "slug": "mitologia",
+   "name": "Mitología"
+  },
+  {
+   "kind": "categoria",
+   "slug": "maravillas-y-ruinas",
+   "name": "Maravillas y ruinas"
+  },
+  {
+   "kind": "categoria",
+   "slug": "literatura-clasica",
+   "name": "Literatura clásica"
+  },
+  {
+   "kind": "categoria",
+   "slug": "musica-clasica",
+   "name": "Música clásica"
+  },
+  {
+   "kind": "categoria",
+   "slug": "tiempo-y-calendario",
+   "name": "Tiempo y calendario"
+  },
+  {
+   "kind": "categoria",
+   "slug": "sonidos",
+   "name": "Sonidos"
+  },
+  {
+   "kind": "clase",
+   "slug": "metales",
+   "name": "Metales"
+  },
+  {
+   "kind": "clase",
+   "slug": "gases",
+   "name": "Gases"
+  },
+  {
+   "kind": "clase",
+   "slug": "planetas",
+   "name": "Planetas"
+  },
+  {
+   "kind": "clase",
+   "slug": "figuras-del-cielo",
+   "name": "Figuras del cielo"
+  },
+  {
+   "kind": "clase",
+   "slug": "aves",
+   "name": "Aves"
+  },
+  {
+   "kind": "clase",
+   "slug": "mamiferos",
+   "name": "Mamíferos"
+  },
+  {
+   "kind": "clase",
+   "slug": "arboles",
+   "name": "Árboles"
+  },
+  {
+   "kind": "clase",
+   "slug": "flores",
+   "name": "Flores"
+  },
+  {
+   "kind": "dimension",
+   "slug": "inteligencia",
+   "name": "Inteligencia"
+  },
+  {
+   "kind": "dimension",
+   "slug": "belleza",
+   "name": "Belleza"
+  },
+  {
+   "kind": "candidato",
+   "slug": "hidrogeno",
+   "name": "Hidrógeno",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Hidrógeno con un objeto que lo represente",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       3,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "helio",
+   "name": "Helio",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Helio con un objeto que lo represente",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       2,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "carbono",
+   "name": "Carbono",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Carbono con un objeto que lo represente",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       4,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "oxigeno",
+   "name": "Oxígeno",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Oxígeno con un objeto que lo represente",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       5,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "hierro",
+   "name": "Hierro",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Hierro con un objeto que lo represente",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       1,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "oro",
+   "name": "Oro",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Oro con un objeto que lo represente",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       8,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "plata",
+   "name": "Plata",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Plata con un objeto que lo represente",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       2,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "mercurio",
+   "name": "Mercurio",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Mercurio con un objeto que lo represente",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       7,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "silicio",
+   "name": "Silicio",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Silicio con un objeto que lo represente",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       1,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "uranio",
+   "name": "Uranio",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Casilla de la tabla periódica de Uranio con un objeto que lo represente",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       3,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "planeta-mercurio",
+   "name": "Mercurio",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Mercurio, propia o de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       8,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "venus",
+   "name": "Venus",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Venus, propia o de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       7,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "tierra",
+   "name": "La Tierra",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de La Tierra, propia o de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       1,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "marte",
+   "name": "Marte",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Marte, propia o de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       6,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "jupiter",
+   "name": "Júpiter",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Júpiter, propia o de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       3,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "saturno",
+   "name": "Saturno",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Saturno, propia o de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       5,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "urano",
+   "name": "Urano",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Urano, propia o de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       3,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "neptuno",
+   "name": "Neptuno",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Neptuno, propia o de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       4,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pluton",
+   "name": "Plutón (planeta enano)",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Plutón (planeta enano), propia o de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       1,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "orion",
+   "name": "Orión",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Mapa estelar de Orión con sus estrellas unidas por líneas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       5,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "osa-mayor",
+   "name": "La Osa Mayor",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Mapa estelar de La Osa Mayor con sus estrellas unidas por líneas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       6,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "casiopea",
+   "name": "Casiopea",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Mapa estelar de Casiopea con sus estrellas unidas por líneas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       6,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "escorpio",
+   "name": "Escorpio",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Mapa estelar de Escorpio con sus estrellas unidas por líneas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       6,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "cruz-del-sur",
+   "name": "La Cruz del Sur",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Mapa estelar de La Cruz del Sur con sus estrellas unidas por líneas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       2,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pleyades",
+   "name": "Las Pléyades",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Mapa estelar de Las Pléyades con sus estrellas unidas por líneas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       3,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "via-lactea",
+   "name": "La Vía Láctea",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Mapa estelar de La Vía Láctea con sus estrellas unidas por líneas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       3,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "ajolote",
+   "name": "Ajolote",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Ajolote en su hábitat",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       5,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pulpo",
+   "name": "Pulpo",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Pulpo en su hábitat",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       6,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "colibri",
+   "name": "Colibrí",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Colibrí en su hábitat",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       5,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "tardigrado",
+   "name": "Tardígrado",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Tardígrado en su hábitat",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       8,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "ballena-azul",
+   "name": "Ballena azul",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Ballena azul en su hábitat",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       3,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "jaguar",
+   "name": "Jaguar",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Jaguar en su hábitat",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       2,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "cuervo",
+   "name": "Cuervo",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Cuervo en su hábitat",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       2,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "mariposa-monarca",
+   "name": "Mariposa monarca",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Mariposa monarca en su hábitat",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       3,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "elefante",
+   "name": "Elefante",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Elefante en su hábitat",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       8,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "aguila-real",
+   "name": "Águila real",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Águila real en su hábitat",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       5,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "ahuehuete",
+   "name": "Ahuehuete",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Silueta de un Ahuehuete contra el cielo",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       3,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "ceiba",
+   "name": "Ceiba",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Silueta de un Ceiba contra el cielo",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       6,
+       2
+      ]
+     },
+     "avisos": [
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "secuoya",
+   "name": "Secuoya",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Silueta de un Secuoya contra el cielo",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       2,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "baobab",
+   "name": "Baobab",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Silueta de un Baobab contra el cielo",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       4,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "jacaranda",
+   "name": "Jacaranda",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Silueta de un Jacaranda contra el cielo",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       2,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "roble",
+   "name": "Roble",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Silueta de un Roble contra el cielo",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       6,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "sauce-lloron",
+   "name": "Sauce llorón",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Silueta de un Sauce llorón contra el cielo",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       8,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "olivo",
+   "name": "Olivo",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Silueta de un Olivo contra el cielo",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       1,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "cempasuchil",
+   "name": "Cempasúchil",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Cempasúchil",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       7,
+       2
+      ]
+     },
+     "avisos": [
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "dalia",
+   "name": "Dalia",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Dalia",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       8,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "rosa",
+   "name": "Rosa",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Rosa",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       7,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "girasol",
+   "name": "Girasol",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Girasol",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       7,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "flor-de-loto",
+   "name": "Flor de loto",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Flor de loto",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       6,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "orquidea",
+   "name": "Orquídea",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Orquídea",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       1,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "nochebuena",
+   "name": "Nochebuena",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración de Nochebuena",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       2,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "mole",
+   "name": "Mole",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Plato de Mole visto desde arriba, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       8,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "tacos-al-pastor",
+   "name": "Tacos al pastor",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Plato de Tacos al pastor visto desde arriba, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       5,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pozole",
+   "name": "Pozole",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Plato de Pozole visto desde arriba, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       4,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "chiles-en-nogada",
+   "name": "Chiles en nogada",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Plato de Chiles en nogada visto desde arriba, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       7,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "tamales",
+   "name": "Tamales",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Plato de Tamales visto desde arriba, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       5,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "paella",
+   "name": "Paella",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Plato de Paella visto desde arriba, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       8,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "ramen",
+   "name": "Ramen",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Plato de Ramen visto desde arriba, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       8,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pizza-napolitana",
+   "name": "Pizza napolitana",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Plato de Pizza napolitana visto desde arriba, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       7,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "ceviche",
+   "name": "Ceviche",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Plato de Ceviche visto desde arriba, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       2,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "cuscus",
+   "name": "Cuscús",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Plato de Cuscús visto desde arriba, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       1,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "flan",
+   "name": "Flan",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Porción de Flan en un plato, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       1,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "churros",
+   "name": "Churros",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Porción de Churros en un plato, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       6,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "arroz-con-leche",
+   "name": "Arroz con leche",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Porción de Arroz con leche en un plato, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       1,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pastel-de-tres-leches",
+   "name": "Pastel de tres leches",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Porción de Pastel de tres leches en un plato, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       6,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pan-de-muerto",
+   "name": "Pan de muerto",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Porción de Pan de muerto en un plato, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       7,
+       6
+      ]
+     },
+     "avisos": [
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "baklava",
+   "name": "Baklava",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Porción de Baklava en un plato, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       6,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "tiramisu",
+   "name": "Tiramisú",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Porción de Tiramisú en un plato, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       8,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "helado",
+   "name": "Helado",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Porción de Helado en un plato, sin marcas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       8,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "mango",
+   "name": "Mango",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Mango entero y en corte, con colores vivos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       1,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "aguacate",
+   "name": "Aguacate",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Aguacate entero y en corte, con colores vivos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       5,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "fresa",
+   "name": "Fresa",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Fresa entero y en corte, con colores vivos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       5,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "platano",
+   "name": "Plátano",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Plátano entero y en corte, con colores vivos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       2,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "sandia",
+   "name": "Sandía",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Sandía entero y en corte, con colores vivos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       2,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pina",
+   "name": "Piña",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Piña entero y en corte, con colores vivos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       2,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "guayaba",
+   "name": "Guayaba",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Guayaba entero y en corte, con colores vivos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       4,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pitaya",
+   "name": "Pitaya",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Pitaya entero y en corte, con colores vivos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       7,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "azul",
+   "name": "Azul",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Mancha de pintura de color Azul con su nombre escrito",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       4,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "rojo",
+   "name": "Rojo",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Mancha de pintura de color Rojo con su nombre escrito",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       4,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "verde",
+   "name": "Verde",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Mancha de pintura de color Verde con su nombre escrito",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       6,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "amarillo",
+   "name": "Amarillo",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Mancha de pintura de color Amarillo con su nombre escrito",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       4,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "morado",
+   "name": "Morado",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Mancha de pintura de color Morado con su nombre escrito",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       3,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "naranja",
+   "name": "Naranja",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Mancha de pintura de color Naranja con su nombre escrito",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       4,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "rosa-mexicano",
+   "name": "Rosa mexicano",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Mancha de pintura de color Rosa mexicano con su nombre escrito",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       6,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "negro",
+   "name": "Negro",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Mancha de pintura de color Negro con su nombre escrito",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       6,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "circulo",
+   "name": "Círculo",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Círculo trazado con líneas limpias sobre fondo liso",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       5,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "triangulo",
+   "name": "Triángulo",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Triángulo trazado con líneas limpias sobre fondo liso",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       3,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "cuadrado",
+   "name": "Cuadrado",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Cuadrado trazado con líneas limpias sobre fondo liso",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       4,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "hexagono",
+   "name": "Hexágono",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Hexágono trazado con líneas limpias sobre fondo liso",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       3,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "espiral",
+   "name": "Espiral",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Espiral trazado con líneas limpias sobre fondo liso",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       6,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "esfera",
+   "name": "Esfera",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Esfera trazado con líneas limpias sobre fondo liso",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       2,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "fractal",
+   "name": "Fractal",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Fractal trazado con líneas limpias sobre fondo liso",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       7,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "cero",
+   "name": "Cero",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "El símbolo de Cero grande, con una figura que lo explique",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       8,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pi",
+   "name": "Pi (π)",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "El símbolo de Pi (π) grande, con una figura que lo explique",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       8,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "numero-e",
+   "name": "El número e",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "El símbolo de El número e grande, con una figura que lo explique",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       7,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "numero-aureo",
+   "name": "El número áureo (φ)",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "El símbolo de El número áureo (φ) grande, con una figura que lo explique",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       1,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "siete",
+   "name": "Siete",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "El símbolo de Siete grande, con una figura que lo explique",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       4,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "infinito",
+   "name": "Infinito (∞)",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "El símbolo de Infinito (∞) grande, con una figura que lo explique",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       5,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "unidad-imaginaria",
+   "name": "La unidad imaginaria (i)",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "El símbolo de La unidad imaginaria (i) grande, con una figura que lo explique",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       2,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "uno",
+   "name": "Uno",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "El símbolo de Uno grande, con una figura que lo explique",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       1,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "quetzalcoatl",
+   "name": "Quetzalcóatl",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración propia de Quetzalcóatl, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       7,
+       2
+      ]
+     },
+     "avisos": [
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "dragon",
+   "name": "Dragón",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración propia de Dragón, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       8,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "fenix",
+   "name": "Fénix",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración propia de Fénix, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       4,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "kraken",
+   "name": "Kraken",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración propia de Kraken, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       2,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "minotauro",
+   "name": "Minotauro",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración propia de Minotauro, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       2,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "grifo",
+   "name": "Grifo",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración propia de Grifo, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       7,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "nahual",
+   "name": "Nahual",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración propia de Nahual, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       8,
+       1
+      ]
+     },
+     "avisos": [
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "sirena",
+   "name": "Sirena",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración propia de Sirena, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       3,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "unicornio",
+   "name": "Unicornio",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración propia de Unicornio, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       7,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "gran-piramide-de-guiza",
+   "name": "La Gran Pirámide de Guiza",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de La Gran Pirámide de Guiza",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       1,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "jardines-colgantes",
+   "name": "Los Jardines Colgantes de Babilonia",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de Los Jardines Colgantes de Babilonia",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       8,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "coloso-de-rodas",
+   "name": "El Coloso de Rodas",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de El Coloso de Rodas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       1,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "faro-de-alejandria",
+   "name": "El Faro de Alejandría",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de El Faro de Alejandría",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       4,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "templo-de-artemisa",
+   "name": "El Templo de Artemisa",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de El Templo de Artemisa",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       8,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "estatua-de-zeus",
+   "name": "La Estatua de Zeus en Olimpia",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de La Estatua de Zeus en Olimpia",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       5,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "mausoleo-de-halicarnaso",
+   "name": "El Mausoleo de Halicarnaso",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Grabado de estilo antiguo de El Mausoleo de Halicarnaso",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       1,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "teotihuacan",
+   "name": "Teotihuacan",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración abstracta de la silueta de Teotihuacan, no fotografía",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       2,
+       2
+      ]
+     },
+     "avisos": [
+      "imagen-por-revisar",
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "chichen-itza",
+   "name": "Chichén Itzá",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración abstracta de la silueta de Chichén Itzá, no fotografía",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E0533D"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       2,
+       6
+      ]
+     },
+     "avisos": [
+      "imagen-por-revisar",
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "palenque",
+   "name": "Palenque",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración abstracta de la silueta de Palenque, no fotografía",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       4,
+       2
+      ]
+     },
+     "avisos": [
+      "imagen-por-revisar",
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "monte-alban",
+   "name": "Monte Albán",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración abstracta de la silueta de Monte Albán, no fotografía",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       3,
+       7
+      ]
+     },
+     "avisos": [
+      "imagen-por-revisar",
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "machu-picchu",
+   "name": "Machu Picchu",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración abstracta de la silueta de Machu Picchu, no fotografía",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       5,
+       6
+      ]
+     },
+     "avisos": [
+      "imagen-por-revisar",
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "petra",
+   "name": "Petra",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración abstracta de la silueta de Petra, no fotografía",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       3,
+       3
+      ]
+     },
+     "avisos": [
+      "imagen-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "angkor-wat",
+   "name": "Angkor Wat",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración abstracta de la silueta de Angkor Wat, no fotografía",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       7,
+       5
+      ]
+     },
+     "avisos": [
+      "imagen-por-revisar",
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "stonehenge",
+   "name": "Stonehenge",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Ilustración abstracta de la silueta de Stonehenge, no fotografía",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       2,
+       8,
+       3
+      ]
+     },
+     "avisos": [
+      "imagen-por-revisar"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "don-quijote",
+   "name": "Don Quijote de la Mancha",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena de Don Quijote de la Mancha, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       8,
+       7
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "la-odisea",
+   "name": "La Odisea",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena de La Odisea, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       6,
+       7
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "divina-comedia",
+   "name": "La Divina Comedia",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena de La Divina Comedia, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       5,
+       5
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "frankenstein",
+   "name": "Frankenstein",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena de Frankenstein, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       3,
+       5
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "moby-dick",
+   "name": "Moby Dick",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena de Moby Dick, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       2,
+       7
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "los-miserables",
+   "name": "Los miserables",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena de Los miserables, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#E8336D"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       6,
+       3
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "orgullo-y-prejuicio",
+   "name": "Orgullo y prejuicio",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena de Orgullo y prejuicio, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       7,
+       7
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "popol-vuh",
+   "name": "Popol Vuh",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena de Popol Vuh, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       6,
+       2
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico",
+      "cultura-viva"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "primero-sueno",
+   "name": "Primero sueño",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena de Primero sueño, propia o tomada de una ilustración antigua de dominio público",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       7,
+       1
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "las-cuatro-estaciones",
+   "name": "Las cuatro estaciones (Vivaldi)",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Partitura dibujada con un elemento de Las cuatro estaciones (Vivaldi)",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#13A3C9"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       8,
+       2
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "novena-sinfonia",
+   "name": "Novena Sinfonía (Beethoven)",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Partitura dibujada con un elemento de Novena Sinfonía (Beethoven)",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       2,
+       3
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "sonata-claro-de-luna",
+   "name": "Sonata «Claro de luna» (Beethoven)",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Partitura dibujada con un elemento de Sonata «Claro de luna» (Beethoven)",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       2,
+       1
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "la-flauta-magica",
+   "name": "La flauta mágica (Mozart)",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Partitura dibujada con un elemento de La flauta mágica (Mozart)",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       1,
+       8
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "el-cascanueces",
+   "name": "El cascanueces (Chaikovski)",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Partitura dibujada con un elemento de El cascanueces (Chaikovski)",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       7,
+       8
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "suites-para-violonchelo",
+   "name": "Suites para violonchelo (Bach)",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Partitura dibujada con un elemento de Suites para violonchelo (Bach)",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F57C1F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       2,
+       2
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "sobre-las-olas",
+   "name": "Sobre las olas (Juventino Rosas)",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Partitura dibujada con un elemento de Sobre las olas (Juventino Rosas)",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       7,
+       1
+      ]
+     },
+     "avisos": [
+      "obra-de-dominio-publico"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "lluvia-en-el-techo",
+   "name": "La lluvia en el techo",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena tranquila de La lluvia en el techo con ondas de sonido dibujadas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       4,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "olas-del-mar",
+   "name": "Las olas del mar",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena tranquila de Las olas del mar con ondas de sonido dibujadas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       6,
+       3,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "risa-de-bebe",
+   "name": "La risa de un bebé",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena tranquila de La risa de un bebé con ondas de sonido dibujadas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       3,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "crepitar-del-fuego",
+   "name": "El crepitar del fuego",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena tranquila de El crepitar del fuego con ondas de sonido dibujadas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       7,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "pajaros-al-amanecer",
+   "name": "Los pájaros al amanecer",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena tranquila de Los pájaros al amanecer con ondas de sonido dibujadas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       6,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "silencio",
+   "name": "El silencio",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena tranquila de El silencio con ondas de sonido dibujadas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       1,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "viento-entre-los-arboles",
+   "name": "El viento entre los árboles",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena tranquila de El viento entre los árboles con ondas de sonido dibujadas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       7,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "campanas-a-lo-lejos",
+   "name": "Las campanas a lo lejos",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Escena tranquila de Las campanas a lo lejos con ondas de sonido dibujadas",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       3,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "primavera",
+   "name": "Primavera",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Paisaje de Primavera",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       1,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "verano",
+   "name": "Verano",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Paisaje de Verano",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#3D6BE0"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       6,
+       2
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "otono",
+   "name": "Otoño",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Paisaje de Otoño",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#F5B800"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       8,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "invierno",
+   "name": "Invierno",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Paisaje de Invierno",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#1F9E8F"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       5,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "temporada-de-lluvias",
+   "name": "Temporada de lluvias",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Paisaje de Temporada de lluvias",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       7,
+       7,
+       5
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "lunes",
+   "name": "Lunes",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Hoja de calendario de Lunes con un objeto que lo represente",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       5,
+       7
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "martes",
+   "name": "Martes",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Hoja de calendario de Martes con un objeto que lo represente",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#2DB57A"
+     },
+     "sonido": {
+      "motivo": [
+       8,
+       1,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "miercoles",
+   "name": "Miércoles",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Hoja de calendario de Miércoles con un objeto que lo represente",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#7B4FD6"
+     },
+     "sonido": {
+      "motivo": [
+       5,
+       5,
+       6
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "jueves",
+   "name": "Jueves",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Hoja de calendario de Jueves con un objeto que lo represente",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#C04BC4"
+     },
+     "sonido": {
+      "motivo": [
+       3,
+       3,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "viernes",
+   "name": "Viernes",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Hoja de calendario de Viernes con un objeto que lo represente",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       8,
+       8
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "sabado",
+   "name": "Sábado",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Hoja de calendario de Sábado con un objeto que lo represente",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#D9467A"
+     },
+     "sonido": {
+      "motivo": [
+       4,
+       6,
+       1
+      ]
+     }
+    }
+   }
+  },
+  {
+   "kind": "candidato",
+   "slug": "domingo",
+   "name": "Domingo",
+   "description": "",
+   "attrs": {
+    "postulado": {
+     "v": 0,
+     "estado": "borrador",
+     "textos": "pendientes",
+     "imagen": {
+      "describe": "Hoja de calendario de Domingo con un objeto que lo represente",
+      "alt": "",
+      "fuente": "propia",
+      "estado": "por-hacer"
+     },
+     "animacion": {
+      "acento": "#8AB51F"
+     },
+     "sonido": {
+      "motivo": [
+       1,
+       5,
+       8
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "edges": [
+  {
+   "type": "pertenece-a",
+   "from": "quimica",
+   "to": "ciencia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "astronomia",
+   "to": "ciencia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "fauna",
+   "to": "naturaleza"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "flora",
+   "to": "naturaleza"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cocina-tradicional",
+   "to": "sabores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "postres",
+   "to": "sabores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "frutas",
+   "to": "sabores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "colores",
+   "to": "formas-y-colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "geometria",
+   "to": "formas-y-colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "numeros",
+   "to": "formas-y-colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mitologia",
+   "to": "cultura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "maravillas-y-ruinas",
+   "to": "cultura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "literatura-clasica",
+   "to": "cultura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "musica-clasica",
+   "to": "cultura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tiempo-y-calendario",
+   "to": "vida-cotidiana"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "sonidos",
+   "to": "vida-cotidiana"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "metales",
+   "to": "quimica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "gases",
+   "to": "quimica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "planetas",
+   "to": "astronomia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "figuras-del-cielo",
+   "to": "astronomia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "aves",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mamiferos",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "arboles",
+   "to": "flora"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "flores",
+   "to": "flora"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "hidrogeno",
+   "to": "gases"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "helio",
+   "to": "gases"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "carbono",
+   "to": "quimica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "oxigeno",
+   "to": "gases"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "hierro",
+   "to": "metales"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "oro",
+   "to": "metales"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "plata",
+   "to": "metales"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mercurio",
+   "to": "metales"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "silicio",
+   "to": "quimica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "uranio",
+   "to": "metales"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "planeta-mercurio",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "venus",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tierra",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "marte",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "jupiter",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "saturno",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "urano",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "neptuno",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pluton",
+   "to": "planetas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "orion",
+   "to": "figuras-del-cielo"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "osa-mayor",
+   "to": "figuras-del-cielo"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "casiopea",
+   "to": "figuras-del-cielo"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "escorpio",
+   "to": "figuras-del-cielo"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cruz-del-sur",
+   "to": "figuras-del-cielo"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pleyades",
+   "to": "figuras-del-cielo"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "via-lactea",
+   "to": "figuras-del-cielo"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ajolote",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pulpo",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "colibri",
+   "to": "aves"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tardigrado",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ballena-azul",
+   "to": "mamiferos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "jaguar",
+   "to": "mamiferos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cuervo",
+   "to": "aves"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mariposa-monarca",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "elefante",
+   "to": "mamiferos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "aguila-real",
+   "to": "aves"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ahuehuete",
+   "to": "arboles"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ceiba",
+   "to": "arboles"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "secuoya",
+   "to": "arboles"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "baobab",
+   "to": "arboles"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "jacaranda",
+   "to": "arboles"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "roble",
+   "to": "arboles"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "sauce-lloron",
+   "to": "arboles"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "olivo",
+   "to": "arboles"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cempasuchil",
+   "to": "flores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "dalia",
+   "to": "flores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "rosa",
+   "to": "flores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "girasol",
+   "to": "flores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "flor-de-loto",
+   "to": "flores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "orquidea",
+   "to": "flores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "nochebuena",
+   "to": "flores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mole",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tacos-al-pastor",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pozole",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "chiles-en-nogada",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tamales",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "paella",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ramen",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pizza-napolitana",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ceviche",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cuscus",
+   "to": "cocina-tradicional"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "flan",
+   "to": "postres"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "churros",
+   "to": "postres"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "arroz-con-leche",
+   "to": "postres"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pastel-de-tres-leches",
+   "to": "postres"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pan-de-muerto",
+   "to": "postres"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "baklava",
+   "to": "postres"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tiramisu",
+   "to": "postres"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "helado",
+   "to": "postres"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mango",
+   "to": "frutas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "aguacate",
+   "to": "frutas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "fresa",
+   "to": "frutas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "platano",
+   "to": "frutas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "sandia",
+   "to": "frutas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pina",
+   "to": "frutas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "guayaba",
+   "to": "frutas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pitaya",
+   "to": "frutas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "azul",
+   "to": "colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "rojo",
+   "to": "colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "verde",
+   "to": "colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "amarillo",
+   "to": "colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "morado",
+   "to": "colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "naranja",
+   "to": "colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "rosa-mexicano",
+   "to": "colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "negro",
+   "to": "colores"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "circulo",
+   "to": "geometria"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "triangulo",
+   "to": "geometria"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cuadrado",
+   "to": "geometria"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "hexagono",
+   "to": "geometria"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "espiral",
+   "to": "geometria"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "esfera",
+   "to": "geometria"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "fractal",
+   "to": "geometria"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cero",
+   "to": "numeros"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pi",
+   "to": "numeros"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "numero-e",
+   "to": "numeros"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "numero-aureo",
+   "to": "numeros"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "siete",
+   "to": "numeros"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "infinito",
+   "to": "numeros"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "unidad-imaginaria",
+   "to": "numeros"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "uno",
+   "to": "numeros"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "quetzalcoatl",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "dragon",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "fenix",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "kraken",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "minotauro",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "grifo",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "nahual",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "sirena",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "unicornio",
+   "to": "mitologia"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "gran-piramide-de-guiza",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "jardines-colgantes",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "coloso-de-rodas",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "faro-de-alejandria",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "templo-de-artemisa",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "estatua-de-zeus",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mausoleo-de-halicarnaso",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "teotihuacan",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "chichen-itza",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "palenque",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "monte-alban",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "machu-picchu",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "petra",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "angkor-wat",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "stonehenge",
+   "to": "maravillas-y-ruinas"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "don-quijote",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "la-odisea",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "divina-comedia",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "frankenstein",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "moby-dick",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "los-miserables",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "orgullo-y-prejuicio",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "popol-vuh",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "primero-sueno",
+   "to": "literatura-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "las-cuatro-estaciones",
+   "to": "musica-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "novena-sinfonia",
+   "to": "musica-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "sonata-claro-de-luna",
+   "to": "musica-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "la-flauta-magica",
+   "to": "musica-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "el-cascanueces",
+   "to": "musica-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "suites-para-violonchelo",
+   "to": "musica-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "sobre-las-olas",
+   "to": "musica-clasica"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "lluvia-en-el-techo",
+   "to": "sonidos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "olas-del-mar",
+   "to": "sonidos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "risa-de-bebe",
+   "to": "sonidos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "crepitar-del-fuego",
+   "to": "sonidos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pajaros-al-amanecer",
+   "to": "sonidos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "silencio",
+   "to": "sonidos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "viento-entre-los-arboles",
+   "to": "sonidos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "campanas-a-lo-lejos",
+   "to": "sonidos"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "primavera",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "verano",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "otono",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "invierno",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "temporada-de-lluvias",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "lunes",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "martes",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "miercoles",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "jueves",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "viernes",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "sabado",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "domingo",
+   "to": "tiempo-y-calendario"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "mercurio",
+   "to": "planeta-mercurio"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "hierro",
+   "to": "marte"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "cempasuchil",
+   "to": "pan-de-muerto"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "quetzalcoatl",
+   "to": "teotihuacan"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "olas-del-mar",
+   "to": "sobre-las-olas"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "mariposa-monarca",
+   "to": "otono"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "primavera",
+   "to": "jacaranda"
+  },
+  {
+   "type": "relacionado-con",
+   "from": "ceiba",
+   "to": "palenque"
+  }
+ ],
+ "rankings": [
+  {
+   "community": "ciencia",
+   "slug": "elemento-mas-fascinante",
+   "title": "¿Cuál es el elemento más fascinante de la tabla periódica?",
+   "description": "",
+   "anchor": "quimica",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "constelacion"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Estrellas que se encienden y dibujan una constelación con el nombre del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "hidrogeno",
+    "helio",
+    "carbono",
+    "oxigeno",
+    "hierro",
+    "oro",
+    "plata",
+    "mercurio",
+    "silicio",
+    "uranio"
+   ]
+  },
+  {
+   "community": "ciencia",
+   "slug": "planeta-mas-fascinante",
+   "title": "¿Cuál es el planeta más fascinante del sistema solar?",
+   "description": "",
+   "anchor": "astronomia",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "constelacion"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Estrellas que se encienden y dibujan una constelación con el nombre del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "planeta-mercurio",
+    "venus",
+    "tierra",
+    "marte",
+    "jupiter",
+    "saturno",
+    "urano",
+    "neptuno",
+    "pluton"
+   ]
+  },
+  {
+   "community": "ciencia",
+   "slug": "figura-del-cielo-mas-bella",
+   "title": "¿Cuál es la figura más bella del cielo nocturno?",
+   "description": "",
+   "anchor": "astronomia",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "constelacion"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Estrellas que se encienden y dibujan una constelación con el nombre del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "orion",
+    "osa-mayor",
+    "casiopea",
+    "escorpio",
+    "cruz-del-sur",
+    "pleyades",
+    "via-lactea"
+   ]
+  },
+  {
+   "community": "naturaleza",
+   "slug": "animal-mas-asombroso",
+   "title": "¿Cuál es el animal más asombroso?",
+   "description": "",
+   "anchor": "fauna",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "brote"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Hojas y pétalos que brotan alrededor del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "ajolote",
+    "pulpo",
+    "colibri",
+    "tardigrado",
+    "ballena-azul",
+    "jaguar",
+    "cuervo",
+    "mariposa-monarca",
+    "elefante",
+    "aguila-real"
+   ]
+  },
+  {
+   "community": "naturaleza",
+   "slug": "animal-mas-inteligente",
+   "title": "¿Cuál es el animal más inteligente?",
+   "description": "",
+   "anchor": "fauna",
+   "dimension": "inteligencia",
+   "general": "animal-mas-asombroso",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "brote"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Hojas y pétalos que brotan alrededor del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "ajolote",
+    "pulpo",
+    "colibri",
+    "tardigrado",
+    "ballena-azul",
+    "jaguar",
+    "cuervo",
+    "mariposa-monarca",
+    "elefante",
+    "aguila-real"
+   ]
+  },
+  {
+   "community": "naturaleza",
+   "slug": "animal-mas-bello",
+   "title": "¿Cuál es el animal más bello?",
+   "description": "",
+   "anchor": "fauna",
+   "dimension": "belleza",
+   "general": "animal-mas-asombroso",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "brote"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Hojas y pétalos que brotan alrededor del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "ajolote",
+    "pulpo",
+    "colibri",
+    "tardigrado",
+    "ballena-azul",
+    "jaguar",
+    "cuervo",
+    "mariposa-monarca",
+    "elefante",
+    "aguila-real"
+   ]
+  },
+  {
+   "community": "naturaleza",
+   "slug": "arbol-mas-majestuoso",
+   "title": "¿Cuál es el árbol más majestuoso?",
+   "description": "",
+   "anchor": "flora",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "brote"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Hojas y pétalos que brotan alrededor del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "ahuehuete",
+    "ceiba",
+    "secuoya",
+    "baobab",
+    "jacaranda",
+    "roble",
+    "sauce-lloron",
+    "olivo"
+   ]
+  },
+  {
+   "community": "naturaleza",
+   "slug": "flor-mas-bella",
+   "title": "¿Cuál es la flor más bella?",
+   "description": "",
+   "anchor": "flora",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "brote"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Hojas y pétalos que brotan alrededor del candidato",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "cempasuchil",
+    "dalia",
+    "rosa",
+    "girasol",
+    "flor-de-loto",
+    "orquidea",
+    "nochebuena"
+   ]
+  },
+  {
+   "community": "sabores",
+   "slug": "platillo-mas-emblematico",
+   "title": "¿Cuál es el platillo tradicional más emblemático?",
+   "description": "",
+   "anchor": "cocina-tradicional",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "vapor"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Vapor y aromas que suben del plato en espirales de color",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "mole",
+    "tacos-al-pastor",
+    "pozole",
+    "chiles-en-nogada",
+    "tamales",
+    "paella",
+    "ramen",
+    "pizza-napolitana",
+    "ceviche",
+    "cuscus"
+   ]
+  },
+  {
+   "community": "sabores",
+   "slug": "mejor-postre",
+   "title": "¿Cuál es el mejor postre?",
+   "description": "",
+   "anchor": "postres",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "vapor"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Vapor y aromas que suben del plato en espirales de color",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "flan",
+    "churros",
+    "arroz-con-leche",
+    "pastel-de-tres-leches",
+    "pan-de-muerto",
+    "baklava",
+    "tiramisu",
+    "helado"
+   ]
+  },
+  {
+   "community": "sabores",
+   "slug": "fruta-favorita",
+   "title": "¿Cuál es la mejor fruta?",
+   "description": "",
+   "anchor": "frutas",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "vapor"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "Vapor y aromas que suben del plato en espirales de color",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "mango",
+    "aguacate",
+    "fresa",
+    "platano",
+    "sandia",
+    "pina",
+    "guayaba",
+    "pitaya"
+   ]
+  },
+  {
+   "community": "formas-y-colores",
+   "slug": "color-mas-bello",
+   "title": "¿Cuál es el color más bello?",
+   "description": "",
+   "anchor": "colores",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "ola"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Una ola de formas geométricas que recorre la gráfica",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "azul",
+    "rojo",
+    "verde",
+    "amarillo",
+    "morado",
+    "naranja",
+    "rosa-mexicano",
+    "negro"
+   ]
+  },
+  {
+   "community": "formas-y-colores",
+   "slug": "figura-mas-perfecta",
+   "title": "¿Cuál es la figura geométrica más perfecta?",
+   "description": "",
+   "anchor": "geometria",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "ola"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Una ola de formas geométricas que recorre la gráfica",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "circulo",
+    "triangulo",
+    "cuadrado",
+    "hexagono",
+    "espiral",
+    "esfera",
+    "fractal"
+   ]
+  },
+  {
+   "community": "formas-y-colores",
+   "slug": "numero-mas-fascinante",
+   "title": "¿Cuál es el número más fascinante?",
+   "description": "",
+   "anchor": "numeros",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "ola"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Una ola de formas geométricas que recorre la gráfica",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "cero",
+    "pi",
+    "numero-e",
+    "numero-aureo",
+    "siete",
+    "infinito",
+    "unidad-imaginaria",
+    "uno"
+   ]
+  },
+  {
+   "community": "cultura-clasica",
+   "slug": "criatura-mitologica-mas-poderosa",
+   "title": "¿Cuál es la criatura mitológica más poderosa?",
+   "description": "",
+   "anchor": "mitologia",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "papel-picado"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "La guirnalda de papel picado de la fiesta, con colores del ranking",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "quetzalcoatl",
+    "dragon",
+    "fenix",
+    "kraken",
+    "minotauro",
+    "grifo",
+    "nahual",
+    "sirena",
+    "unicornio"
+   ]
+  },
+  {
+   "community": "cultura-clasica",
+   "slug": "maravilla-del-mundo-antiguo",
+   "title": "¿Cuál es la maravilla más grande del mundo antiguo?",
+   "description": "",
+   "anchor": "maravillas-y-ruinas",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "papel-picado"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "La guirnalda de papel picado de la fiesta, con colores del ranking",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "gran-piramide-de-guiza",
+    "jardines-colgantes",
+    "coloso-de-rodas",
+    "faro-de-alejandria",
+    "templo-de-artemisa",
+    "estatua-de-zeus",
+    "mausoleo-de-halicarnaso"
+   ]
+  },
+  {
+   "community": "cultura-clasica",
+   "slug": "sitio-arqueologico-mas-impresionante",
+   "title": "¿Cuál es el sitio arqueológico más impresionante?",
+   "description": "",
+   "anchor": "maravillas-y-ruinas",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "papel-picado"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "La guirnalda de papel picado de la fiesta, con colores del ranking",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "teotihuacan",
+    "chichen-itza",
+    "palenque",
+    "monte-alban",
+    "machu-picchu",
+    "petra",
+    "angkor-wat",
+    "stonehenge"
+   ]
+  },
+  {
+   "community": "cultura-clasica",
+   "slug": "obra-literaria-clasica",
+   "title": "¿Cuál es la obra literaria clásica más grande?",
+   "description": "",
+   "anchor": "literatura-clasica",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "papel-picado"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "La guirnalda de papel picado de la fiesta, con colores del ranking",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "don-quijote",
+    "la-odisea",
+    "divina-comedia",
+    "frankenstein",
+    "moby-dick",
+    "los-miserables",
+    "orgullo-y-prejuicio",
+    "popol-vuh",
+    "primero-sueno"
+   ]
+  },
+  {
+   "community": "cultura-clasica",
+   "slug": "obra-musical-clasica",
+   "title": "¿Cuál es la obra musical clásica más grande?",
+   "description": "",
+   "anchor": "musica-clasica",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "papel-picado"
+    },
+    "sonido": {
+     "timbre": "triangle"
+    },
+    "imagen": {
+     "describe": "La guirnalda de papel picado de la fiesta, con colores del ranking",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "las-cuatro-estaciones",
+    "novena-sinfonia",
+    "sonata-claro-de-luna",
+    "la-flauta-magica",
+    "el-cascanueces",
+    "suites-para-violonchelo",
+    "sobre-las-olas"
+   ]
+  },
+  {
+   "community": "vida-cotidiana",
+   "slug": "sonido-mas-bonito",
+   "title": "¿Cuál es el sonido más bonito del mundo?",
+   "description": "",
+   "anchor": "sonidos",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "lluvia-suave"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Gotas de luz que caen despacio y suenan como una lluvia suave",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "lluvia-en-el-techo",
+    "olas-del-mar",
+    "risa-de-bebe",
+    "crepitar-del-fuego",
+    "pajaros-al-amanecer",
+    "silencio",
+    "viento-entre-los-arboles",
+    "campanas-a-lo-lejos"
+   ]
+  },
+  {
+   "community": "vida-cotidiana",
+   "slug": "mejor-estacion-del-ano",
+   "title": "¿Cuál es la mejor estación del año?",
+   "description": "",
+   "anchor": "tiempo-y-calendario",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "lluvia-suave"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Gotas de luz que caen despacio y suenan como una lluvia suave",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "primavera",
+    "verano",
+    "otono",
+    "invierno",
+    "temporada-de-lluvias"
+   ]
+  },
+  {
+   "community": "vida-cotidiana",
+   "slug": "mejor-dia-de-la-semana",
+   "title": "¿Cuál es el mejor día de la semana?",
+   "description": "",
+   "anchor": "tiempo-y-calendario",
+   "status": "voting",
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "ronda_fundadora": {
+    "origen": "catalogo-precurado",
+    "curada_por": "staff",
+    "deliberacion": false,
+    "votos_iniciales": 0
+   },
+   "presentacion": {
+    "animacion": {
+     "preset": "lluvia-suave"
+    },
+    "sonido": {
+     "timbre": "sine"
+    },
+    "imagen": {
+     "describe": "Gotas de luz que caen despacio y suenan como una lluvia suave",
+     "fuente": "propia",
+     "estado": "por-hacer"
+    }
+   },
+   "candidates": [
+    "lunes",
+    "martes",
+    "miercoles",
+    "jueves",
+    "viernes",
+    "sabado",
+    "domingo"
+   ]
+  }
+ ]
+}

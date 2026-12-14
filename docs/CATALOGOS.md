@@ -1,0 +1,70 @@
+# Catálogos fundadores
+
+> Versión 0, 14 de diciembre de 2026. Estructura y títulos de trabajo. Los títulos oficiales, los lemas y los textos alternativos se escriben al final, con Fable, como pidió Juan.
+
+Dos catálogos precurados por el staff para arrancar la alpha con temas sin protección intelectual (idea de Juan del 14 de diciembre: empezar con elementos y conceptos libres mientras se arma el marco para la cultura pop).
+
+| Catálogo | Archivo | Para quién | Comunidades | Rankings | Postulados |
+|---|---|---|---|---|---|
+| Cripto y código | `data/catalogos/cripto-y-codigo.json` | Programadores, desarrolladores y la comunidad cripto | lenguajes, oficio-dev, ideas-de-cadena, historia-de-la-computacion | 20 | 116 |
+| Opinión general | `data/catalogos/opinion-general.json` | Todo público | ciencia, naturaleza, sabores, formas-y-colores, cultura-clasica, vida-cotidiana | 22 | 160 |
+
+## 1. Cripto y código
+
+- **Lenguajes:** "¿Cuál es el mejor lenguaje?" con 18 lenguajes y cuatro dimensiones hermanas (más elegante, más veloz, más legible, más temido). Los lenguajes cuelgan de categorías (de sistemas, de la web, funcionales, de propósito general, veteranos, de contratos) y de la clase "familia C".
+- **Oficio dev:** mejor editor, mejor sistema operativo, mejor control de versiones, tabuladores o espacios, el bug más temible, mejor método de depuración, la bebida del programador, la frase más temida.
+- **Ideas de cadena:** la idea criptográfica más elegante, el mejor mecanismo de consenso, la expresión cripto más icónica, la peor pesadilla cripto.
+- **Historia de la computación:** la máquina más legendaria, el algoritmo más bello, la estructura de datos favorita.
+
+**Fuera a propósito:** monedas, tokens, proyectos y empresas cripto. Votar por ellos se puede leer como recomendación de inversión, y XRPL es la red donde se vota. Tampoco hay personas vivas.
+
+## 2. Opinión general
+
+- **Ciencia:** el elemento más fascinante, el planeta más fascinante, la figura del cielo más bella.
+- **Naturaleza:** "¿Cuál es el animal más asombroso?" con dimensiones de inteligencia y belleza, el árbol más majestuoso, la flor más bella.
+- **Sabores:** el platillo más emblemático, el mejor postre, la fruta favorita.
+- **Formas y colores:** el color más bello, la figura más perfecta, el número más fascinante.
+- **Cultura clásica:** la criatura mitológica más poderosa, la maravilla del mundo antiguo, el sitio arqueológico más impresionante, la obra literaria clásica, la obra musical clásica (solo compositores muertos hace más de cien años).
+- **Vida cotidiana:** el sonido más bonito, la mejor estación del año, el mejor día de la semana.
+
+## 3. Avisos para el staff
+
+Un postulado con avisos queda en `borrador` hasta que el staff los resuelva.
+
+| Aviso | Cuántos | Qué revisar |
+|---|---|---|
+| `marca-por-revisar` | 28, todos en cripto y código | Nombres que también son marcas: Rust, Go, Zig, Python, JavaScript, TypeScript, PHP, Java, C#, Haskell, Elixir, Solidity, Vim, Neovim, Emacs, Nano, Helix, Visual Studio Code, Linux, FreeBSD, OpenBSD, macOS, Windows, Plan 9, Git, Mercurial, Subversion, Fossil. Propuesta: solo el nombre en texto, nunca logotipo ni mascota, con el aviso de no afiliación |
+| `cultura-viva` | 12 | Ceiba, Cempasúchil, Pan de muerto, Quetzalcóatl, Nahual, Teotihuacan, Chichén Itzá, Palenque, Monte Albán, Machu Picchu, Angkor Wat, Popol Vuh. Son patrimonio de pueblos vivos: lema e imagen con respeto, sin caricatura |
+| `imagen-por-revisar` | 8 | Sitios arqueológicos: la reproducción comercial de su imagen puede tener reglas propias del país; confirmar con el abogado antes de dibujarlos |
+| `obra-de-dominio-publico` | 16 | Obras literarias y musicales: confirmar que la obra (y la traducción o grabación que se use) está en dominio público en México |
+
+## 4. Cómo se relacionan con el ciclo del foro
+
+[FORO_Y_CICLO.md](FORO_Y_CICLO.md) dice que la primera ronda de cada ranking es la **ronda fundadora**: 14 días para nominar y 7 para curar. En un ranking de catálogo esa ronda ya la hizo el staff:
+
+- La lista viene curada: no hay deliberación ni prevoto (palabras de Juan).
+- Cada ranking llega con `"status": "voting"` y la marca `ronda_fundadora` (origen `catalogo-precurado`, curada por el staff, sin deliberación, 0 votos iniciales).
+- Todos los candidatos entran al empezar la temporada 1 (1 de diciembre de 2026) y empiezan en 0 votos.
+- Desde la temporada 2, cada ranking abre sus rondas de miembros nuevos como cualquier otro: la comunidad nomina y cura, y por ahora el staff tiene la última palabra.
+
+Hoy el cargador guarda la estructura pero no anota la ronda 1; la propuesta está en [POSTULADO_TIPO.md](POSTULADO_TIPO.md), sección 6.
+
+## 5. Formato y comandos
+
+Cada archivo es un catálogo normal de `catalog.load` (`node_kinds`, `edge_types`, `nodes`, `edges`, `rankings`) con claves extra que el cargador hoy ignora: `_catalogo` (nombre y versión), `presentacion` (preset de animación y timbre de cada ranking) y `ronda_fundadora`. El postulado va en `attrs.postulado` de cada nodo ([POSTULADO_TIPO.md](POSTULADO_TIPO.md)).
+
+```
+cd indexer
+python -m voteranking_indexer check ../data/catalogos/cripto-y-codigo.json ../data/catalogos/opinion-general.json
+python -m voteranking_indexer seed ../data/catalogos/cripto-y-codigo.json   # necesita DATABASE_URL
+```
+
+Las pruebas en `indexer/tests/test_catalogos.py` revisan los dos catálogos, que no choquen entre sí ni con el catálogo de ejemplo, que cada postulado tenga lugar en el glosario, y que se carguen en PostgreSQL con 0 votos.
+
+## 6. Pendientes
+
+- **Títulos oficiales, lemas y textos alternativos:** con Fable, cuando Juan lo cambie. Hoy los títulos son de trabajo y los lemas están vacíos.
+- **Imágenes:** cada postulado describe la imagen que necesita; todas propias o de dominio público.
+- **Orden inicial con todo en 0 [Decide Juan]:** si todos empiezan en 0, el primero de la lista tiene ventaja. Sugiero orden al azar en cada visita, o alfabético.
+- **Catálogo de ejemplo en la alpha [Decide Juan]:** `render.yaml` carga hoy `catalogo_ejemplo.json` (`VR_SEED_EXAMPLE="1"`), que tiene personajes protegidos (Gandalf, Dumbledore, Godzilla…). Sugiero apagarlo en la alpha y sembrar estos dos catálogos.
+- **Cuál ranking estrena:** sigue abierto en el chat principal.
