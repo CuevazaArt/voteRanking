@@ -1,27 +1,93 @@
 """Uso:
-    python -m voteranking_indexer sync   # lee la cadena sin parar
-    python -m voteranking_indexer api    # sirve la API en el puerto 8000
+    python -m voteranking_indexer serve    # lee la cadena y sirve la API (Render)
+    python -m voteranking_indexer sync     # solo lee la cadena, sin parar
+    python -m voteranking_indexer api      # solo sirve la API
+    python -m voteranking_indexer migrate  # crea o actualiza las tablas
+    python -m voteranking_indexer seed     # carga el catálogo de ejemplo
+    python -m voteranking_indexer seed catalogo.json   # carga otro catálogo
+    python -m voteranking_indexer rebuild  # recalcula todo desde la bitácora
+    python -m voteranking_indexer resync   # olvida lo leído para releer la cadena
+    python -m voteranking_indexer import-sqlite voteranking.db   # trae votos del prototipo
+
+Todos necesitan DATABASE_URL (PostgreSQL). La API escucha en el puerto de la
+variable PORT (8000 si no existe).
 """
 
+import json
 import logging
+import os
 import sys
+import threading
 
 from .config import Settings
+
+log = logging.getLogger(__name__)
+
+
+def port() -> int:
+    return int(os.environ.get("PORT", "8000"))
+
+
+def open_store(settings: Settings, seed: dict | None = None):
+    """Abre la base, deja las tablas al día y devuelve el almacén."""
+    from . import catalog, db
+    from .store import Store
+
+    pool = db.open_pool(settings.database_url)
+    db.migrate(pool)
+    if seed is None and settings.seed_example:
+        seed = catalog.example()
+    if seed is not None:
+        with pool.connection() as conn:
+            log.info("Catálogo cargado: %s", catalog.load(conn, seed))
+    return Store(pool, settings.rules(), settings.cursor_save_seconds)
 
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
-    command = sys.argv[1] if len(sys.argv) > 1 else "sync"
-    if command == "sync":
-        from .ingest import run_forever
+    command = sys.argv[1] if len(sys.argv) > 1 else "serve"
+    args = sys.argv[2:]
+    settings = Settings.from_env()
 
-        run_forever(Settings.from_env())
-    elif command == "api":
+    if command in ("serve", "sync", "api"):
         import uvicorn
 
         from .api import create_app
+        from .ingest import run_forever
 
-        uvicorn.run(create_app(), host="0.0.0.0", port=8000)
+        if command != "api":
+            settings.adapters()  # falla aquí, antes de abrir nada, si falta configuración
+        store = open_store(settings)
+        if command == "sync":
+            run_forever(settings, store)
+            return
+        if command == "serve":
+            threading.Thread(
+                target=run_forever, args=(settings, store), name="lector", daemon=True
+            ).start()
+        uvicorn.run(create_app(store, settings), host="0.0.0.0", port=port())
+    elif command == "migrate":
+        open_store(settings)
+    elif command == "seed":
+        from . import catalog
+
+        if args:
+            with open(args[0], encoding="utf-8") as handle:
+                data = json.load(handle)
+        else:
+            data = catalog.example()
+        store = open_store(settings, seed=data)
+        # Un catálogo nuevo puede cambiar qué votos cuentan: se recalcula.
+        log.info("Recalculado: %s", store.rebuild())
+    elif command == "rebuild":
+        log.info("Recalculado: %s", open_store(settings).rebuild())
+    elif command == "resync":
+        open_store(settings).forget_chain()
+        log.info("Listo. El lector releerá la cadena desde el inicio al arrancar.")
+    elif command == "import-sqlite" and args:
+        from .legacy import import_sqlite
+
+        log.info("Importado: %s", import_sqlite(args[0], open_store(settings)))
     else:
         raise SystemExit(__doc__)
 

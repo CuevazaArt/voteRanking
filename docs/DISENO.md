@@ -1,6 +1,6 @@
 # voteRanking: documento de diseño
 
-> Versión 0.6, 13 de diciembre de 2026. Nombre provisional del proyecto.
+> Versión 0.7, 13 de diciembre de 2026. Nombre provisional del proyecto.
 >
 > Convención: **[Decidido]** lo acordó el fundador; **[Propuesta]** está sugerido y falta confirmarlo; **[Abierto]** está por decidir.
 
@@ -40,7 +40,7 @@ Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Dec
 3. Firma un **pago de XRPL** a la cuenta del proyecto con un **memo** que identifica el voto.
 4. El **lector de la cadena** (Python) ve el pago, lo valida y recalcula los rankings.
 
-### Formato del memo (v0)
+### Formato del memo
 
 `MemoType` = `voteRanking/v0` (en hexadecimal) y `MemoData` = JSON:
 
@@ -48,7 +48,15 @@ Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Dec
 {"c": "magos", "r": "mas-poderoso", "k": "merlin"}
 ```
 
-`c` comunidad, `r` ranking, `k` candidato. Una versión futura añadirá la dimensión votada.
+`c` comunidad, `r` ranking, `k` candidato.
+
+**Mover el voto gratis (v1).** [Decidido el 13 de diciembre de 2026] Para cambiar de candidato el voto gratis, el memo lo pide de forma explícita: `MemoType` = `voteRanking/v1` y el JSON lleva además `"a": "m"`. Sin esa marca, un segundo voto siempre es un voto pagado. El lector entiende las dos versiones.
+
+```json
+{"c": "magos", "r": "mas-poderoso", "k": "gandalf", "a": "m"}
+```
+
+**Las dimensiones no cambian el memo.** [Decidido el 13 de diciembre de 2026] Cada dimensión (voz, baile) es un ranking hermano del general, con su propio nombre; se vota igual que cualquier ranking. Detalle y ejemplos en `DATOS_EN_RED.md`.
 
 ### Costo y reglas del voto
 
@@ -194,7 +202,7 @@ Debe ser **autoprotector pero a la vez permisivo**. [Decidido] Los textos en `do
 [XRP Ledger (Testnet al inicio); otras cadenas después]
         |  pagos con memo a la cuenta del proyecto
         v
-[Lector en Python: un adaptador por cadena]  -->  [SQLite, cada voto con su cadena]
+[Lector en Python: un adaptador por cadena]  -->  [PostgreSQL: bitácora de la cadena, red y rankings]
         |  API HTTP (FastAPI)
         v
 [Navegador: rankings, línea de tiempo, celebración]
@@ -205,12 +213,12 @@ Debe ser **autoprotector pero a la vez permisivo**. [Decidido] Los textos en `do
 | Interfaz | Next.js, React, TypeScript, ECharts | `frontend/` |
 | Wallet | Un conector por familia de cadenas; hoy Xaman | `frontend/lib/wallets/` |
 | Adaptadores de cadena | Python; hoy XRPL | `indexer/voteranking_indexer/chains/` |
-| Lector y ranking | Python, xrpl-py, FastAPI, SQLite | `indexer/` |
+| Lector y ranking | Python, xrpl-py, FastAPI, PostgreSQL | `indexer/` |
 | Diseño y legal | Markdown | `docs/` |
 
 Recursos y tecnologías para crecer: `RECURSOS_Y_STACK.md`. Stack de la alpha y decisiones del 13 de diciembre de 2026 (foro propio, lector en Render, PostgreSQL desde el inicio, foro solo con wallet hasta madurar): `PLAN_ALPHA.md`. Base de datos: Neon; datos voluntarios ligados a la wallet con consentimiento, correo después. [Decidido]
 
-Las dimensiones, temporadas, el ranking de fans y el foro **todavía no están en el código**; son el siguiente paso y cambian el modelo de datos, así que se decidirán antes de construirlos.
+El modelo de datos (red de nodos y relaciones, dimensiones como rankings hermanos, temporadas, voto vigente contra histórico, historia de posiciones y fotos por temporada) **ya está en el código** y se explica en `DATOS_EN_RED.md`. Es un punto de partida: las reglas se pueden ajustar con la experiencia y todo se recalcula desde la cadena. El ranking de fans y el foro **todavía no están en el código**.
 
 ## 12. Puntos abiertos
 
@@ -221,7 +229,7 @@ Las dimensiones, temporadas, el ranking de fans y el foro **todavía no están e
 - Cómo se calcula el ranking de fans.
 - Moderación de postulaciones y del foro: centralizada al inicio; cuándo y cómo pasa al fandom, y cómo se recompensa a sus moderadores (sección 10 bis).
 - Cada cuánto hay rondas de miembros nuevos y cuánto dura el tiempo de espera para mover el voto gratis (secciones 3 y 3 bis).
-- Si se adoptan la huella en XRPL de la lista final de postulados y las fotos por temporada (sección 3 bis).
+- Si se adopta la huella en XRPL de la lista final de postulados (sección 3 bis). Las fotos por temporada ya se toman en la base, con una huella que cualquiera puede recalcular; publicarla en XRPL sigue abierto.
 - Revisión legal de la licencia AGPL-3.0 y de si el contenido lleva otra licencia (por ejemplo Creative Commons).
 - Jurisdicción y forma legal del proyecto.
 - Cuándo entran los contratos inteligentes.

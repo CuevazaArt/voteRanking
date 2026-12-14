@@ -44,6 +44,7 @@ def parse_entry(entry: dict, project_account: str, chain_id: str) -> ChainVote |
         wallet=tx["Account"],
         memo=memo,
         amount=int(delivered),
+        index=int(meta.get("TransactionIndex", 0)),
     )
 
 

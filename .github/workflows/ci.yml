@@ -1,0 +1,68 @@
+# Pruebas automáticas: corren en cada push y en cada pull request.
+# Si alguna falla, GitHub marca el cambio en rojo antes de fusionarlo.
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web (Next.js)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/package.json
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Revisar tipos
+        run: npm run typecheck
+      - name: Compilar
+        run: npm run build
+
+  lector:
+    name: Lector (Python)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: indexer
+    # Las pruebas del lector usan un PostgreSQL de verdad, desechable: nace
+    # con cada corrida y se borra al terminar. No es la base de Neon.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: pruebas
+          POSTGRES_DB: voteranking_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:pruebas@localhost:5432/voteranking_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: indexer/.python-version
+          cache: pip
+          cache-dependency-path: indexer/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Pruebas
+        run: pytest -q
