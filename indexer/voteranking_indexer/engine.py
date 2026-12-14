@@ -188,6 +188,9 @@ def _catch_up(conn: Connection, season: dict, at: datetime) -> None:
         _refresh(conn, season["id"], t, None, None)
 
 
+catch_up = _catch_up  # el foro la usa al cerrar una ronda de miembros nuevos
+
+
 def _refresh(conn: Connection, season_id: int, at: datetime,
              chain: str | None, tx_hash: str | None) -> None:
     """Recalcula las posiciones de la temporada y anota en la historia a

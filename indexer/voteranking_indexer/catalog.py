@@ -1,9 +1,9 @@
 """El catálogo: la red de nodos y relaciones, los rankings, sus miembros y
 sus temporadas.
 
-Mientras no exista el foro, el catálogo se carga desde un archivo JSON (ver
-`catalogo_ejemplo.json` y el comando `seed`). Cuando el foro exista, las
-postulaciones curadas escribirán aquí con estas mismas funciones.
+El catálogo se puede cargar desde un archivo JSON (ver
+`catalogo_ejemplo.json` y el comando `seed`). Las postulaciones curadas en el
+foro (forum.py) escriben aquí con estas mismas funciones.
 """
 
 from __future__ import annotations
@@ -104,12 +104,18 @@ def add_ranking(conn: Connection, community: str, slug: str, title: str, *,
 def add_round(conn: Connection, ranking: int, number: int,
               opens_at: str | datetime | None = None,
               closes_at: str | datetime | None = None) -> int:
-    """Crea una ronda de postulación (la 1 es la lista fundadora)."""
+    """Anota una ronda de postulación ya decidida (la 1 es la lista fundadora).
+
+    Desde el catálogo, una ronda llega con su lista ya cerrada: se marca
+    cerrada en `closes_at`. Las rondas que se postulan y curan en el foro se
+    abren con forum.py.
+    """
     return conn.execute(
-        "INSERT INTO ranking_rounds (ranking_id, number, opens_at, closes_at) VALUES (%s, %s, %s, %s) "
+        "INSERT INTO ranking_rounds (ranking_id, number, opens_at, closes_at, list_closed_at) "
+        "VALUES (%s, %s, %s, %s, COALESCE(%s, %s, now())) "
         "ON CONFLICT (ranking_id, number) DO UPDATE SET opens_at = EXCLUDED.opens_at, "
         "closes_at = EXCLUDED.closes_at RETURNING id",
-        (ranking, number, _when(opens_at), _when(closes_at)),
+        (ranking, number, _when(opens_at), _when(closes_at), _when(closes_at), _when(opens_at)),
     ).fetchone()["id"]
 
 
