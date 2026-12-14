@@ -4,13 +4,13 @@ import Chart from "./Chart";
 import type { Network } from "@/lib/types";
 
 const KINDS = [
-  { key: "ranking", label: "Ranking", color: "#ff006e" },
-  { key: "comunidad", label: "Comunidad", color: "#ffb703" },
-  { key: "categoria", label: "Categoría", color: "#06d6a0" },
-  { key: "dimension", label: "Dimensión", color: "#00bbf9" },
-  { key: "candidato", label: "Candidato", color: "#b28dff" },
+  { key: "ranking", label: "Ranking", color: "#cf8e6d" },
+  { key: "comunidad", label: "Comunidad", color: "#ffc66d" },
+  { key: "categoria", label: "Categoría", color: "#6aab73" },
+  { key: "dimension", label: "Dimensión", color: "#2aacb8" },
+  { key: "candidato", label: "Candidato", color: "#c77dbb" },
 ];
-const OTHER = { key: "otro", label: "Otro", color: "#c9c9dc" };
+const OTHER = { key: "otro", label: "Otro", color: "#9da5b0" };
 
 // La red multidimensional: nodos, rankings y sus relaciones. Es una forma de
 // verla; el bosque u otras formas de organizar caben en los mismos datos.
@@ -43,14 +43,14 @@ export default function NetworkGraph({ network }: { network: Network }) {
     backgroundColor: "transparent",
     tooltip: { formatter: (p: { dataType: string; name: string; data: { type?: string } }) =>
       p.dataType === "edge" ? (p.data.type ?? "") : p.name },
-    legend: { data: categories.map((c) => c.label), textStyle: { color: "#e6e6f0" }, bottom: 0 },
+    legend: { data: categories.map((c) => c.label), textStyle: { color: "#c9ccd2" }, bottom: 0 },
     color: categories.map((c) => c.color),
     series: [{
       type: "graph",
       layout: "force",
       roam: true,
       draggable: true,
-      label: { show: true, position: "right", color: "#f3f3f3", fontSize: 11 },
+      label: { show: true, position: "right", color: "#dfe1e5", fontSize: 11 },
       labelLayout: { hideOverlap: true },
       force: { repulsion: 140, edgeLength: [40, 110], gravity: 0.08 },
       categories: categories.map((c) => ({ name: c.label })),

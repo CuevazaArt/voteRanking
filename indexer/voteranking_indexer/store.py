@@ -28,7 +28,7 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
-from . import engine
+from . import engine, paradigma
 from .chains import ChainVote
 from .cost import vote_cost_drops
 from .engine import Rules
@@ -555,9 +555,24 @@ class Store:
         return {"query": query, "rankings": rankings, "candidates": candidates, "nodes": others}
 
     def trends(self, days: int = 7, limit: int = 6) -> dict:
-        """Lo más votado de los últimos `days` días, con su podio de hoy y
-        el miembro que más lugares subió en ese tiempo."""
+        """Lo que está en tendencia, con su podio de hoy y el miembro que más
+        lugares subió en los últimos `days` días.
+
+        El orden sigue el puntaje de tendencia (paradigma.py, docs/PORTADA.md):
+        votos y fans recientes que pierden la mitad cada pocas horas, más un
+        extra si cambió el líder y un empujón a los rankings nuevos. El ranking
+        general de la portada no entra: se muestra aparte.
+        """
         since = datetime.now(timezone.utc) - timedelta(days=days)
+        params = {
+            "since": since, "limit": limit,
+            "half": paradigma.TREND_HALF_LIFE_HOURS * 3600.0,
+            "fan_weight": paradigma.TREND_FAN_WEIGHT,
+            "bonus": paradigma.TREND_LEADER_BONUS,
+            "boost": paradigma.TREND_NEW_BOOST,
+            "new_days": float(paradigma.TREND_NEW_DAYS),
+            "gc": paradigma.GENERAL_COMMUNITY, "gr": paradigma.GENERAL_RANKING,
+        }
         with self.pool.connection() as conn:
             rows = conn.execute(
                 "WITH cur AS ("
@@ -565,23 +580,52 @@ class Store:
                 "  WHERE s.starts_at <= now() AND (s.ends_at IS NULL OR s.ends_at > now())), "
                 "recent AS ("
                 "  SELECT v.ranking_id, sum(v.weight) AS votes, count(DISTINCT v.wallet_id) AS fans, "
-                "         max(v.cast_at) AS last_vote_at "
-                "  FROM votes v WHERE v.accepted AND v.cast_at >= %(since)s GROUP BY v.ranking_id) "
-                "SELECT c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, "
-                "       r.title, d.slug::text AS dimension, d.name AS dimension_name, "
-                "       cur.id AS season_id, cur.number AS season, cur.ends_at AS season_ends_at, "
-                "       COALESCE(recent.votes, 0) AS recent_votes, COALESCE(recent.fans, 0) AS recent_fans, "
-                "       recent.last_vote_at, "
-                "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v WHERE v.season_id = cur.id "
-                "          AND v.accepted AND v.replaced_at IS NULL) AS votes "
-                "FROM rankings r JOIN nodes c ON c.id = r.community_id "
-                "LEFT JOIN nodes d ON d.id = r.dimension_id "
-                "LEFT JOIN cur ON cur.ranking_id = r.id LEFT JOIN recent ON recent.ranking_id = r.id "
-                "WHERE r.status <> 'archived' "
-                "ORDER BY recent_votes DESC, votes DESC, recent.last_vote_at DESC NULLS LAST, "
-                "         r.general_ranking_id IS NOT NULL, c.slug, r.slug "
+                "         max(v.cast_at) AS last_vote_at, "
+                "         sum(v.weight * power(0.5, GREATEST(0, extract(epoch FROM now() - v.cast_at)) "
+                "             / %(half)s)) AS vote_heat "
+                "  FROM votes v WHERE v.accepted AND v.cast_at >= %(since)s GROUP BY v.ranking_id), "
+                "fan_heat AS ("
+                "  SELECT ranking_id, sum(power(0.5, GREATEST(0, extract(epoch FROM now() - last_at)) "
+                "             / %(half)s)) AS heat "
+                "  FROM (SELECT v.ranking_id, v.wallet_id, max(v.cast_at) AS last_at FROM votes v "
+                "        WHERE v.accepted AND v.cast_at >= %(since)s GROUP BY v.ranking_id, v.wallet_id) w "
+                "  GROUP BY ranking_id), "
+                "base AS ("
+                "  SELECT c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, "
+                "         r.title, d.slug::text AS dimension, d.name AS dimension_name, "
+                "         cur.id AS season_id, cur.number AS season, cur.ends_at AS season_ends_at, "
+                "         COALESCE(recent.votes, 0) AS recent_votes, COALESCE(recent.fans, 0) AS recent_fans, "
+                "         recent.last_vote_at, r.general_ranking_id IS NOT NULL AS is_dimension, "
+                "         (SELECT COALESCE(sum(v.weight), 0) FROM votes v WHERE v.season_id = cur.id "
+                "            AND v.accepted AND v.replaced_at IS NULL) AS votes, "
+                "         COALESCE(recent.vote_heat, 0) + %(fan_weight)s * COALESCE(fan_heat.heat, 0) AS heat, "
+                "         (leader_now.candidate_id IS NOT NULL AND leader_then.candidate_id IS NOT NULL "
+                "          AND leader_now.candidate_id <> leader_then.candidate_id) AS leader_changed, "
+                "         GREATEST(0, 1 - extract(epoch FROM now() - r.created_at) / 86400.0 / %(new_days)s) "
+                "           AS newness "
+                "  FROM rankings r JOIN nodes c ON c.id = r.community_id "
+                "  LEFT JOIN nodes d ON d.id = r.dimension_id "
+                "  LEFT JOIN cur ON cur.ranking_id = r.id LEFT JOIN recent ON recent.ranking_id = r.id "
+                "  LEFT JOIN fan_heat ON fan_heat.ranking_id = r.id "
+                # El líder de hoy, y el de hace 24 horas según la historia de
+                # posiciones (quien tomó el primer lugar más recientemente).
+                "  LEFT JOIN LATERAL (SELECT st.candidate_id FROM season_standings_at(cur.id, now()) st "
+                "       WHERE st.position = 1 AND st.votes > 0 LIMIT 1) leader_now ON true "
+                "  LEFT JOIN LATERAL (SELECT h.candidate_id FROM position_history h "
+                "       WHERE h.season_id = cur.id AND h.position = 1 AND h.votes > 0 "
+                "         AND h.at <= now() - interval '24 hours' "
+                "       ORDER BY h.at DESC, h.id DESC LIMIT 1) leader_then ON true "
+                "  WHERE r.status <> 'archived' AND NOT (c.slug = %(gc)s AND r.slug = %(gr)s)) "
+                "SELECT community, community_name, ranking, title, dimension, dimension_name, season_id, "
+                "       season, season_ends_at, recent_votes, recent_fans, last_vote_at, votes, "
+                "       leader_changed, newness > 0 AS is_new, "
+                "       heat * (1 + CASE WHEN leader_changed THEN %(bonus)s ELSE 0 END) "
+                "         + %(boost)s * newness AS score "
+                "FROM base "
+                "ORDER BY score DESC, recent_votes DESC, votes DESC, last_vote_at DESC NULLS LAST, "
+                "         is_dimension, community, ranking "
                 "LIMIT %(limit)s",
-                {"since": since, "limit": limit},
+                params,
             ).fetchall()
             for row in rows:
                 season_id = row.pop("season_id")
@@ -612,7 +656,79 @@ class Store:
                 row["recent_votes"], row["votes"] = _num(row["recent_votes"]), _num(row["votes"])
                 row["last_vote"] = _unix(row.pop("last_vote_at"))
                 row["season_ends_at"] = _iso(row["season_ends_at"])
+                row["score"] = round(float(row["score"]), 3)
         return {"days": days, "since": _iso(since), "rankings": rows}
+
+    def home(self) -> dict:
+        """La portada: el ranking general de temas, cada tema con su ranking
+        más votado y quién va primero en él, y el pulso para la fiesta.
+
+        `ranking` es None si el catálogo todavía no tiene ranking general.
+        """
+        gc, gr = paradigma.GENERAL_COMMUNITY, paradigma.GENERAL_RANKING
+        info = self.ranking_info(gc, gr)
+        if info is None:
+            return {"community": gc, "ranking": None, "rows": []}
+        rows = self.ranking(gc, gr) or []
+        with self.pool.connection() as conn:
+            rid = self._ranking(conn, gc, gr)["id"]
+            season = self._season(conn, rid)
+            pulse = conn.execute(
+                "SELECT max(v.cast_at) AS last_vote_at, "
+                "       COALESCE(sum(v.weight) FILTER (WHERE v.cast_at >= now() - interval '10 minutes'), 0) "
+                "         AS votes_10m "
+                "FROM votes v WHERE v.accepted AND v.ranking_id = %s",
+                (rid,),
+            ).fetchone()
+            site = conn.execute(
+                "SELECT max(v.cast_at) AS at FROM votes v WHERE v.accepted"
+            ).fetchone()
+            topics = {}
+            if rows:
+                found = conn.execute(
+                    "SELECT DISTINCT ON (a.slug) a.slug::text AS topic, c.slug::text AS community, "
+                    "       r.slug::text AS ranking, r.title, cur.id AS season_id, "
+                    "       (SELECT count(*) FROM rankings x WHERE x.anchor_node_id = r.anchor_node_id "
+                    "          AND x.status <> 'archived' AND x.community_id <> g.community_id) AS rankings, "
+                    "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v WHERE v.season_id = cur.id "
+                    "          AND v.accepted AND v.replaced_at IS NULL) AS votes "
+                    "FROM rankings r JOIN nodes a ON a.id = r.anchor_node_id "
+                    "JOIN nodes c ON c.id = r.community_id "
+                    "JOIN rankings g ON g.id = %s "
+                    "LEFT JOIN seasons cur ON cur.ranking_id = r.id AND cur.starts_at <= now() "
+                    "     AND (cur.ends_at IS NULL OR cur.ends_at > now()) "
+                    "WHERE a.slug = ANY(%s) AND r.general_ranking_id IS NULL AND r.status <> 'archived' "
+                    "  AND r.community_id <> g.community_id "
+                    "ORDER BY a.slug, votes DESC, r.created_at, r.slug",
+                    (rid, [row["candidate"] for row in rows]),
+                ).fetchall()
+                for t in found:
+                    leader = conn.execute(
+                        "SELECT n.slug::text AS candidate, n.name, st.votes "
+                        "FROM season_standings_at(%s, now()) st JOIN nodes n ON n.id = st.node_id "
+                        "WHERE st.position = 1 AND st.votes > 0 LIMIT 1",
+                        (t["season_id"],),
+                    ).fetchone() if t["season_id"] else None
+                    topics[t["topic"]] = {
+                        "community": t["community"], "ranking": t["ranking"], "title": t["title"],
+                        "votes": _num(t["votes"]), "rankings": t["rankings"],
+                        "leader": None if leader is None else {
+                            "candidate": leader["candidate"], "name": leader["name"],
+                            "votes": _num(leader["votes"])},
+                    }
+        for row in rows:
+            row["topic"] = topics.get(row["candidate"])
+        return {
+            "community": gc, "ranking": gr, "title": info["title"], "description": info["description"],
+            "season": season["number"] if season else None,
+            "season_starts_at": _iso(season["starts_at"]) if season else None,
+            "season_ends_at": _iso(season["ends_at"]) if season else None,
+            "rows": rows,
+            "total_votes": _num(sum(Decimal(str(r["votes"])) for r in rows)),
+            "last_vote": _unix(pulse["last_vote_at"]),
+            "votes_last_10m": _num(pulse["votes_10m"]),
+            "site_last_vote": _unix(site["at"]),
+        }
 
     def radar(self, community: str, ranking: str, view: str = "today") -> dict | None:
         """Cada candidato visto en el ranking general y en sus dimensiones.

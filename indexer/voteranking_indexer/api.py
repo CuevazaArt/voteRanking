@@ -202,6 +202,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         """Lo más votado de los últimos días, con podio y quién sube."""
         return store.trends(max(1, min(days, 90)), max(1, min(limit, 24)))
 
+    @app.get("/home")
+    def home() -> dict:
+        """La portada: el ranking general de temas y el pulso para la fiesta."""
+        return store.home()
+
     @app.get("/timeline")
     def timeline(limit: int = 200) -> list[dict]:
         return store.timeline(max(1, min(limit, 1000)))
