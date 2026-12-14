@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import MotionRoot from "@/components/MotionRoot";
 import SoundToggle from "@/components/SoundToggle";
+import { ForumSessionProvider } from "@/components/ForumSession";
 import { WalletChip, WalletProvider } from "@/components/WalletProvider";
 
 export const metadata = {
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <a href="#contenido" className="skip">Saltar al contenido</a>
         <WalletProvider>
+        <ForumSessionProvider>
         <header className="site-header">
           <Link href="/" className="brand" aria-label="voteRanking, inicio">
             <span aria-hidden="true" className="brand-mark">▲</span> voteRanking
@@ -30,6 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <li><Link href="/#rankings">Rankings</Link></li>
               <li><Link href="/red">La red</Link></li>
               <li><Link href="/buscar">Buscar</Link></li>
+              <li><Link href="/foro">Foro</Link></li>
               <li><Link href="/guia/wallet">Guía de wallet</Link></li>
             </ul>
           </nav>
@@ -39,6 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main id="contenido" tabIndex={-1}><MotionRoot>{children}</MotionRoot></main>
+        </ForumSessionProvider>
         </WalletProvider>
         <footer className="footer">
           <p>

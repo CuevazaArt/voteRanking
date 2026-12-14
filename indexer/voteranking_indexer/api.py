@@ -229,6 +229,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/foro/config")
     def forum_config() -> dict:
         return {"practice_login": forum.practice_login_enabled, "rules": asdict(forum.rules),
+                "project_account": forum.project_account,
                 "report_reasons": list(REPORT_REASONS)}
 
     @app.post("/foro/salir")

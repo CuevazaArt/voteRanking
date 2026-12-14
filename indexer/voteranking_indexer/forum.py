@@ -679,6 +679,9 @@ class Forum:
                 "closes_at": _iso(row["closes_at"]), "list_closed_at": _iso(row["list_closed_at"]),
                 "list_hash": row["list_hash"], "list_text": row["list_text"], "list_tx_hash": row["list_tx_hash"],
                 "list_verified": row["list_verified_at"] is not None,
+                # El memo exacto que lleva la transacción de la huella.
+                "list_memo": (ciclo.list_memo_hex(r["community"], r["slug"], row["number"], row["list_hash"])
+                              if row["list_hash"] else None),
             }
 
         return {
