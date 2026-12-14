@@ -372,6 +372,98 @@ button.secondary {
 .arena-bar span { display: block; height: 100%; background: var(--accent, var(--link)); border-radius: 999px; transform-origin: left; }
 .arena-list button { grid-area: button; }
 
+/* ---- Portada: el ranking general (docs/PORTADA.md) ---- */
+.arena-note { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+.arena-note a { color: var(--link); }
+.grand { padding: 20px; border-color: color-mix(in srgb, var(--gold) 35%, var(--line)); }
+.grand > h2 { font-size: clamp(1.5rem, 4vw, 2.2rem); margin: 4px 0 6px; }
+.grand::before { height: 6px; background-size: 200% 100%; }
+.grand-summary { margin: 0 0 12px; color: var(--muted); }
+.grand-total { display: inline-block; margin-left: 4px; color: var(--text); font-weight: 700; }
+.grand .arena-list li[data-leader] {
+  border-color: var(--gold);
+  background: linear-gradient(90deg, rgba(255, 209, 102, 0.16), rgba(255, 255, 255, 0.04) 70%);
+  box-shadow: 0 0 22px rgba(255, 209, 102, 0.22);
+}
+.grand .arena-list li[data-leader] .arena-place::after { content: " 👑"; }
+.grand .arena-bar { height: 10px; }
+/* En reposo: las barras respiran y el líder brilla despacio. */
+.grand.mood-reposo .arena-bar span { animation: breathe 4.5s ease-in-out infinite; }
+.grand.mood-reposo .arena-list li[data-leader] { animation: glow 4.5s ease-in-out infinite; }
+/* Con votos recientes: la franja de colores corre. */
+.grand.mood-animado::before { animation: shimmer 3s linear infinite; }
+/* Chispa: destella quien recibió el voto. */
+.grand .arena-list li[data-highlight] { animation: spark 1.3s var(--ease); }
+/* Ola: las filas se encienden una tras otra. */
+.grand.party-2 .arena-list li { animation: wave 1.1s var(--ease) both; }
+.grand.party-2 .arena-list li:nth-child(2) { animation-delay: 0.08s; }
+.grand.party-2 .arena-list li:nth-child(3) { animation-delay: 0.16s; }
+.grand.party-2 .arena-list li:nth-child(4) { animation-delay: 0.24s; }
+.grand.party-2 .arena-list li:nth-child(5) { animation-delay: 0.32s; }
+.grand.party-2 .arena-list li:nth-child(n + 6) { animation-delay: 0.4s; }
+/* Fiesta y gran fiesta: todo el ranking se viste de oro. */
+.grand.party-3, .grand.party-4 { animation: gold-glow 1.4s ease-in-out 3; border-color: var(--gold); }
+.grand.party-3::before, .grand.party-4::before { height: 10px; animation: shimmer 0.8s linear infinite; }
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.78; filter: brightness(0.95); }
+  50% { opacity: 1; filter: brightness(1.2); }
+}
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 12px rgba(255, 209, 102, 0.15); }
+  50% { box-shadow: 0 0 30px rgba(255, 209, 102, 0.4); }
+}
+@keyframes shimmer { to { background-position: 200% 0; } }
+@keyframes spark {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 80%, transparent); }
+  35% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 22%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes wave {
+  40% { background: color-mix(in srgb, var(--accent) 26%, transparent); border-color: var(--accent); }
+}
+@keyframes gold-glow {
+  50% { box-shadow: 0 0 46px rgba(255, 209, 102, 0.55), inset 0 0 30px rgba(255, 209, 102, 0.12); }
+}
+
+/* ---- Portada: carrusel de tendencias ---- */
+.carousel { display: grid; gap: 10px; }
+.carousel-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.carousel-controls button { min-width: 44px; min-height: 44px; padding: 0 12px; }
+.carousel-play { display: inline-flex; gap: 6px; align-items: center; }
+.carousel-count { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.carousel-viewport { position: relative; min-height: 260px; }
+.carousel-slide .trend { animation: none; }
+.carousel-slide .trend h3 { font-size: clamp(1.2rem, 3vw, 1.6rem); }
+.carousel-progress {
+  position: absolute; left: 12px; right: 12px; bottom: 6px; height: 4px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12); overflow: hidden; pointer-events: none;
+}
+.carousel-progress span {
+  display: block; height: 100%; background: var(--rainbow); transform-origin: left;
+  animation-name: progress; animation-timing-function: linear; animation-fill-mode: both;
+}
+.carousel-dots { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.carousel-dots li { flex: 1 1 0; min-width: 0; }
+.carousel-dots button {
+  width: 100%; min-height: 44px; padding: 0; background: transparent; border: 0;
+  display: flex; align-items: center;
+}
+.carousel-dots button span {
+  display: block; width: 100%; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.18);
+  transition: background 0.2s var(--ease);
+}
+.carousel-dots button[aria-current="true"] span { background: var(--rainbow); }
+.carousel-dots button:hover span { background: rgba(255, 255, 255, 0.35); }
+.carousel-note { margin: 0; }
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (forced-colors: active) {
+  .grand .arena-list li[data-leader] { outline: 2px solid Highlight; }
+  .carousel-dots button span { background: CanvasText; }
+  .carousel-dots button[aria-current="true"] span { background: Highlight; }
+}
+
 /* ---- La hoja del voto ---- */
 dialog.sheet {
   width: 100%; max-width: 560px; max-height: 92dvh; margin: auto auto 0; padding: 0;

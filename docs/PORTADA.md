@@ -1,0 +1,86 @@
+# La portada: el ranking general
+
+La página principal de voteRanking. Construida el 14 de diciembre de 2026. Todo lo que dice "provisional" se ajusta con la experiencia, como pidió Juan ("sí, iniciemos así").
+
+## 1. Qué ordena el ranking general
+
+Juan eligió la forma **B** el 14 de diciembre de 2026: **los fans votan qué tema les importa más.**
+
+- Un **tema** es el nodo donde se ancla un ranking que no es dimensión: Magos, Kaiju, Pilotos. Cada tema es un candidato del ranking general.
+- El ranking general es un ranking como cualquier otro: vive en la comunidad `voteranking` con el slug `gran-ranking`, tiene temporadas, voto gratis movible y votos pagados con el mismo memo de siempre. No hay reglas nuevas.
+- Junto a cada tema, la portada muestra su ranking más votado de la temporada y quién va primero en él, con un enlace.
+- **Quién entra:** todo tema empieza en 0 votos. Los temas fundadores entran juntos al inicio de la temporada; un tema nuevo entra después, desde abajo. Por ahora lo decide el staff: al cargar el catálogo (`seed`), el lector agrega los temas que falten (`catalog.sync_topics`). Cuando el foro cure rankings nuevos, se podrá llamar lo mismo desde ahí.
+- Los nombres de la comunidad y del ranking están en `indexer/voteranking_indexer/paradigma.py` (`GENERAL_COMMUNITY`, `GENERAL_RANKING`). Los slugs quedan en la cadena con cada voto: no se cambian.
+
+## 2. De B a C, temporada por temporada (propuesta)
+
+Juan pidió empezar con B y avanzar por etapas hasta algo como **C, "campeón de campeones"**: compiten los primeros lugares de cada ranking, como el gran premio de los Óscar. Cada paso necesita su visto bueno y se decide con lo que enseñe la temporada anterior.
+
+| Temporada | Qué hay en la portada | Qué hace falta |
+|---|---|---|
+| 1 (dic 2026 a feb 2027) | **B**: el ranking de temas, cada uno con su líder. | Hecho en esta versión. |
+| 2 (mar a may 2027) | B, más una galería de **campeones de la temporada 1**: el primer lugar de cada ranking al cierre, tomado de la foto de temporada. Solo se muestra, no se vota. | Leer las fotos de temporada (DATOS_EN_RED.md, 4.7) y mostrarlas. |
+| 3 (jun a ago 2027) | **C en paralelo**: un ranking hermano en la comunidad `voteranking` cuyos candidatos son los campeones de la temporada anterior, uno por tema. Se vota igual. B sigue arriba. | Un ranking cuyos miembros salen de las fotos; decidir qué pasa si un tema tiene varios rankings. |
+| 4 en adelante | **C arriba** al inicio de cada temporada, con B como entrada para descubrir temas. | Que haya suficientes temas y votos para que C signifique algo (por ejemplo, ocho temas o más). |
+
+Abierto: si C mezcla cosas muy distintas (un mago contra un kaiju), quizá conviene agrupar por familias de temas antes del gran premio.
+
+## 3. Reposo y niveles de fiesta (provisional)
+
+| Estado | Cuándo | Qué se ve y se oye |
+|---|---|---|
+| Reposo | Sin votos en ningún ranking en 10 minutos. | Las barras respiran despacio y el líder brilla un poco. Sin sonido. |
+| Animado | Hubo votos en los últimos 10 minutos. | La franja de colores de arriba corre. |
+| 1 · Chispa | Llega un voto al ranking general. | Destella la fila que lo recibió. Un sonido corto, solo si la persona encendió los sonidos de la interfaz. |
+| 2 · Ola | Un tema adelanta a otro que ya tenía votos, o llegan 10 votos o más en 10 minutos. | Las filas se encienden una tras otra, un destello de confeti y dos notas. |
+| 3 · Fiesta | Un tema nuevo toma el primer lugar, o el ranking llega a 100 votos, a 1,000 o a cada 1,000 más. | El ranking se viste de oro, papel picado, confeti y fanfarria. |
+| 4 · Gran fiesta | Cierre de temporada. | Reservada: la lógica la conoce, falta decidir cuándo se muestra. |
+
+- Como mucho **una fiesta de nivel 2 o más por minuto**: si llega otra antes, baja a chispa.
+- El voto propio ya tiene su fiesta en la hoja del voto (VOTO_Y_FIESTA.md); la portada no lo celebra dos veces.
+- Los datos se vuelven a pedir cada 15 segundos mientras la pestaña está a la vista (igual que la caché de la página).
+- Los sonidos de la fiesta siguen el botón de sonido de la cabecera. El navegador no deja sonar nada hasta que la persona toca la página por primera vez.
+- Lo que pasa en los niveles 2 a 4 se anuncia en voz baja al lector de pantalla ("Kaiju pasó al primer lugar").
+
+## 4. Tendencias y carrusel (provisional)
+
+**Puntaje de tendencia** de cada ranking (el lector lo calcula en `store.trends`; la web tiene una copia para los datos de ejemplo en `lib/portada.ts`, con pruebas):
+
+```
+calor   = Σ votos × 0.5^(horas desde el voto / 24)
+        + 2 × Σ fans distintos × 0.5^(horas desde su último voto / 24)
+puntaje = calor × (1.5 si cambió el primer lugar en las últimas 24 horas)
+        + 3 × (1 − días desde que se creó el ranking / 7)   ← solo la primera semana
+```
+
+El ranking general no entra en las tendencias: tiene su lugar arriba.
+
+**Carrusel:** las 6 tendencias con más puntaje. Cada lámina dura 4 segundos más una parte de 40 segundos proporcional a su puntaje, con tope de 12 segundos. Así lo más fuerte se queda unos 12 y lo demás pasa más breve. Los puntos de abajo son más anchos para las láminas que se quedan más.
+
+## 5. Accesibilidad
+
+- El carrusel tiene botones de anterior, siguiente y pausa, y puntos para saltar a cada lámina; todos miden al menos 44 píxeles.
+- Se pausa al pasar el puntero o el foco del teclado por encima, y cuando la pestaña no se ve. Las flechas izquierda y derecha cambian de lámina.
+- Mientras avanza solo, no se anuncia cada cambio; en pausa, el lector de pantalla anuncia la lámina nueva.
+- Con "reducir movimiento" el carrusel no avanza solo, no hay barras que respiren, ni confeti ni vibración; el líder se marca con su color, su corona y su borde.
+- Nada depende solo del color: el líder lleva corona y el lugar en número.
+
+Falta la revisión con navegador, lector de pantalla y Axe, prevista para la alpha cerrada.
+
+## 6. Dónde está cada cosa
+
+| Qué | Dónde |
+|---|---|
+| Valores provisionales (ranking general y tendencia) | `indexer/voteranking_indexer/paradigma.py` |
+| Temas del ranking general | `catalog.sync_topics`, `"members_from": "temas"` en el catálogo |
+| Portada y tendencias en la API | `store.home`, `store.trends`; `GET /home`, `GET /trends`; pruebas en `indexer/tests/test_portada.py` |
+| Reposo, fiesta, puntaje y tiempos del carrusel | `frontend/lib/portada.ts`, `portada.test.ts` |
+| Ranking general en la web | `frontend/components/GrandRanking.tsx` (usa `VoteArena`) |
+| Carrusel | `frontend/components/TrendCarousel.tsx` |
+
+## 7. Pendiente
+
+- **Textos y títulos:** los de esta versión son provisionales. Juan pidió pasarlos con Fable al final.
+- Los catálogos de temas (otra tarea): cuando existan, sus rankings entran como temas con `seed`.
+- La gran fiesta de cierre de temporada (nivel 4): cuándo y cómo se muestra.
+- Probar con votos reales en la Testnet: hoy se ve con datos de ejemplo o en modo práctica.

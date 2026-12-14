@@ -3,6 +3,7 @@
 // la página avisa que son de ejemplo.
 import {
   demoHistory,
+  demoHome,
   demoInfo,
   demoNetwork,
   demoRadar,
@@ -15,6 +16,7 @@ import {
 import type {
   Config,
   History,
+  Home,
   Loaded,
   Network,
   Radar,
@@ -70,6 +72,9 @@ export const fetchRankings = () => get<RankingSummary[]>("/rankings", demoRankin
 export const fetchTrends = (days = 7, limit = 6) =>
   get<Trends>(`/trends?days=${days}&limit=${limit}`, () => demoTrends(days, limit));
 
+// La portada: el ranking general de temas y el pulso para la fiesta.
+export const fetchHome = () => get<Home>("/home", demoHome);
+
 export const fetchSearch = (query: string) =>
   get<SearchResult>(`/search?q=${part(query)}`, () => demoSearch(query));
 
@@ -112,6 +117,7 @@ export const fetchConfig = () =>
       move_cooldown_seconds: 7 * 86400,
       new_member_round: { when: "season_start", nomination_days: 14, curation_days: 7 }, cost_formula: "quadratic",
       max_paid_votes: 10,
+      trend: { half_life_hours: 24, fan_weight: 2, leader_bonus: 0.5, new_boost: 3, new_days: 7 },
     },
   }));
 
