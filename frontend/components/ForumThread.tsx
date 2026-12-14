@@ -61,7 +61,9 @@ export default function ForumThread({ id }: { id: number }) {
         ))}
       </ol>
 
-      {thread.locked ? (
+      {thread.hidden ? (
+        <p className="note">Este hilo está oculto. Para responder, primero hay que restaurarlo.</p>
+      ) : thread.locked ? (
         <p className="note">Este hilo está cerrado a respuestas.</p>
       ) : member ? (
         <Reply threadId={thread.id} onSent={load} />

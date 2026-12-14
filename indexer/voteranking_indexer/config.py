@@ -83,6 +83,18 @@ class Settings:
 
         return fetch
 
+    def fetch_account(self):
+        """Lee una cuenta de XRPL (para saber si su llave maestra sigue activa)."""
+        url = self.xrpl_url
+
+        def fetch(address: str) -> dict:
+            from xrpl.clients import JsonRpcClient
+            from xrpl.models.requests import AccountInfo
+
+            return JsonRpcClient(url).request(AccountInfo(account=address, ledger_index="validated")).result
+
+        return fetch
+
     def rules(self):
         """Las reglas generales del voto (ver engine.py)."""
         from .engine import Rules

@@ -114,7 +114,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         forum = Forum(
             store.pool, chain=settings.chains[0], admin_wallets=settings.admin_wallets,
             practice_login=settings.forum_practice, project_account=settings.project_account,
-            vote_rules=store.rules, fetch_tx=settings.fetch_tx(),
+            vote_rules=store.rules, fetch_tx=settings.fetch_tx(), fetch_account=settings.fetch_account(),
         )
     app = FastAPI(title="voteRanking indexer")
     # Desde otros orígenes solo se lee. El foro escribe a través del puente

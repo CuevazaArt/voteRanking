@@ -154,16 +154,19 @@ function Curate({ n, others, onDone }: { n: Nomination; others: Nomination[]; on
   const [reason, setReason] = useState("");
   const [problem, setProblem] = useState("");
 
+  // La lista cambia con otras decisiones: si la elegida ya no está, toma la primera vigente.
+  const target = others.some((o) => o.id === into) ? into : others[0]?.id ?? 0;
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     const check = checkLength(reason, LIMITS.reason, "El motivo")
       || (decision === "approve" && !SLUG.test(slug) ? "El nombre corto lleva minúsculas, números y guiones." : "")
-      || (decision === "merge" && !into ? "Elige con cuál se junta." : "");
+      || (decision === "merge" && !target ? "Elige con cuál se junta." : "");
     setProblem(check);
     if (check) return;
     try {
       await forumApi(`postulaciones/${n.id}/decision`, {
-        method: "POST", body: { decision, reason, slug: decision === "approve" ? slug : null, merge_into: decision === "merge" ? into : null },
+        method: "POST", body: { decision, reason, slug: decision === "approve" ? slug : null, merge_into: decision === "merge" ? target : null },
       });
       setDecision("");
       onDone();
@@ -192,7 +195,7 @@ function Curate({ n, others, onDone }: { n: Nomination; others: Nomination[]; on
       {decision === "merge" && (
         <>
           <label htmlFor={`into-${n.id}`}>Se junta con</label>
-          <select id={`into-${n.id}`} value={into} onChange={(e) => setInto(Number(e.target.value))}>
+          <select id={`into-${n.id}`} value={target} onChange={(e) => setInto(Number(e.target.value))}>
             {others.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
           </select>
         </>

@@ -17,8 +17,9 @@ El foro propio de voteRanking y el ciclo de vida de cada ranking, de la postulac
 - **Límites diarios por wallet:** 5 hilos, 40 mensajes, 5 postulaciones, 20 reportes.
 - **Lista fundadora:** necesita al menos 2 candidatos aprobados.
 - **Rondas de miembros nuevos:** se abren solas al empezar cada temporada (desde la 2), cuando alguien visita el foro o el ranking, no desde el lector de la cadena, para que la base pueda dormir.
-- **Entrada de práctica:** solo con `VR_FORUM_PRACTICE=1`. Apagada por defecto y nunca en Render.
-- Solo se aceptan firmas con la **llave maestra** de la wallet (no llaves regulares todavía).
+- **Entrada de práctica:** solo con `VR_FORUM_PRACTICE=1`. Apagada por defecto y nunca en Render. Sin firma nadie tiene poderes de equipo: el admin no puede entrar así, quien entra así es fan en esa sesión, y al apagar la práctica esas sesiones dejan de valer.
+- Solo se aceptan firmas con la **llave maestra** de la wallet (no llaves regulares todavía). Al entrar, el lector consulta la cuenta en XRPL: debe existir y no tener la llave maestra desactivada.
+- **Retos de entrada:** uno vivo por wallet (pedir otro reemplaza al anterior) y un tope total, para que nadie llene la base pidiendo retos.
 
 ## 3. El ciclo de un ranking
 
