@@ -179,8 +179,8 @@ export default function VoteArena({
       {summary}
       {!account ? (
         <p className="summary">
-          Tu primer voto de la temporada es gratis y lo puedes mover. Para explorar no necesitas wallet;
-          te la pedimos hasta que toques Votar. <Link href="/guia/wallet">Cómo crear una wallet de prueba</Link>.
+          Tu primer voto de la temporada es gratis y lo puedes mover. Para explorar no necesitas wallet:
+          solo te la pedimos cuando toques Votar. <Link href="/guia/wallet">Cómo crear una wallet de prueba</Link>.
         </p>
       ) : !free ? (
         <p className="summary">Aún no votas en esta temporada: tu primer voto es gratis.</p>
