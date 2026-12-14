@@ -110,7 +110,7 @@ export const fetchConfig = () =>
     paradigm: {
       provisional: true, season_months: 3, first_season_starts_at: "2026-12-01T00:00:00Z",
       move_cooldown_seconds: 7 * 86400,
-      new_member_round: { when: "season_start", nomination_days: 14 }, cost_formula: "quadratic",
+      new_member_round: { when: "season_start", nomination_days: 14, curation_days: 7 }, cost_formula: "quadratic",
       max_paid_votes: 10,
     },
   }));

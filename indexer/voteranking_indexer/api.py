@@ -1,27 +1,139 @@
-"""API HTTP de solo lectura para la interfaz."""
+"""API HTTP para la interfaz.
+
+Lo de los rankings es de solo lectura y se puede pedir desde cualquier
+origen. Lo del foro (/foro/...) escribe: la web lo llama desde su propio
+servidor (un puente en la misma dirección del sitio), con la sesión en una
+cookie del sitio que se pasa aquí como "Authorization: Bearer".
+"""
 
 from __future__ import annotations
 
+from dataclasses import asdict
+from datetime import datetime
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 
 from . import paradigma
 from .config import Settings
+from .forum import REPORT_REASONS, Forum, ForumError
 from .store import Store
 
 
-def create_app(store: Store | None = None, settings: Settings | None = None) -> FastAPI:
+class Address(BaseModel):
+    address: str = Field(max_length=64)
+
+
+class SignedChallenge(BaseModel):
+    nonce: str = Field(max_length=128)
+    signed_blob: str = Field(max_length=8000)
+
+
+class NewThread(BaseModel):
+    kind: Literal["discussion", "ranking_proposal"] = "discussion"
+    title: str = Field(max_length=400)
+    body: str = Field(max_length=12000)
+    community: str | None = Field(default=None, max_length=64)
+    ranking: str | None = Field(default=None, max_length=64)
+
+
+class NewPost(BaseModel):
+    body: str = Field(max_length=12000)
+
+
+class NewReport(BaseModel):
+    target_kind: Literal["post", "thread"]
+    target_id: int
+    reason: str = Field(max_length=32)
+    note: str = Field(default="", max_length=1000)
+
+
+class Moderation(BaseModel):
+    target_kind: Literal["post", "thread"]
+    target_id: int
+    action: Literal["hide", "restore", "lock", "unlock"]
+    reason: str = Field(max_length=1000)
+
+
+class RoleChange(BaseModel):
+    address: str = Field(max_length=64)
+    role: Literal["fan", "moderator"]
+    reason: str = Field(default="", max_length=1000)
+
+
+class Mute(BaseModel):
+    address: str = Field(max_length=64)
+    until: datetime | None = None
+    reason: str = Field(max_length=1000)
+
+
+class NewRanking(BaseModel):
+    community: str = Field(max_length=64)
+    slug: str = Field(max_length=64)
+    title: str = Field(max_length=400)
+    description: str = Field(default="", max_length=4000)
+    community_name: str | None = Field(default=None, max_length=120)
+    opens_at: datetime | None = None
+
+
+class NewRound(BaseModel):
+    opens_at: datetime | None = None
+
+
+class NewNomination(BaseModel):
+    name: str = Field(max_length=200)
+    description: str = Field(max_length=4000)
+
+
+class Support(BaseModel):
+    on: bool = True
+
+
+class Decision(BaseModel):
+    decision: Literal["approve", "reject", "merge"]
+    reason: str = Field(max_length=1000)
+    slug: str | None = Field(default=None, max_length=64)
+    merge_into: int | None = None
+
+
+class Anchor(BaseModel):
+    tx_hash: str = Field(max_length=128)
+
+
+def create_app(store: Store | None = None, settings: Settings | None = None,
+               forum: Forum | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     if store is None:
         from .db import open_pool
 
         store = Store(open_pool(settings.database_url), settings.rules(), settings.cursor_save_seconds)
+    if forum is None:
+        forum = Forum(
+            store.pool, chain=settings.chains[0], admin_wallets=settings.admin_wallets,
+            practice_login=settings.forum_practice, project_account=settings.project_account,
+            vote_rules=store.rules, fetch_tx=settings.fetch_tx(), fetch_account=settings.fetch_account(),
+        )
     app = FastAPI(title="voteRanking indexer")
+    # Desde otros orígenes solo se lee. El foro escribe a través del puente
+    # de la web, que llama desde su servidor y no necesita CORS.
     app.add_middleware(
         CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"]
     )
+
+    @app.exception_handler(ForumError)
+    def forum_error(_request: Request, exc: ForumError) -> JSONResponse:
+        return JSONResponse({"error": exc.code, "detail": exc.message}, status_code=exc.status)
+
+    def token(authorization: str | None) -> str | None:
+        if authorization and authorization.lower().startswith("bearer "):
+            return authorization[7:].strip()[:200] or None
+        return None
+
+    def viewer(authorization: str | None) -> dict | None:
+        return forum.session(token(authorization))
 
     def found(value):
         if value is None:
@@ -97,5 +209,129 @@ def create_app(store: Store | None = None, settings: Settings | None = None) -> 
     @app.get("/network")
     def network() -> dict:
         return store.network()
+
+    # ================= Foro =================
+
+    Auth = Header(default=None)
+
+    @app.post("/foro/entrar/reto")
+    def challenge(body: Address) -> dict:
+        return forum.challenge(body.address)
+
+    @app.post("/foro/entrar")
+    def sign_in(body: SignedChallenge) -> dict:
+        return forum.verify(body.nonce, body.signed_blob)
+
+    @app.post("/foro/entrar/practica")
+    def practice(body: Address) -> dict:
+        return forum.practice_login(body.address)
+
+    @app.get("/foro/config")
+    def forum_config() -> dict:
+        return {"practice_login": forum.practice_login_enabled, "rules": asdict(forum.rules),
+                "project_account": forum.project_account,
+                "report_reasons": list(REPORT_REASONS)}
+
+    @app.post("/foro/salir")
+    def sign_out(authorization: str | None = Auth) -> dict:
+        forum.logout(token(authorization))
+        return {"ok": True}
+
+    @app.get("/foro/yo")
+    def me(authorization: str | None = Auth) -> dict:
+        member = viewer(authorization)
+        return {"member": None if member is None else forum.me(member)}
+
+    @app.get("/foro/hilos")
+    def threads(kind: str | None = None, community: str | None = None, ranking: str | None = None,
+                before: int | None = None, limit: int = 30, authorization: str | None = Auth) -> list[dict]:
+        return forum.threads(viewer(authorization), kind, community, ranking, limit, before)
+
+    @app.get("/foro/hilos/{thread_id}")
+    def thread(thread_id: int, authorization: str | None = Auth) -> dict:
+        return forum.thread(thread_id, viewer(authorization))
+
+    @app.post("/foro/hilos")
+    def new_thread(body: NewThread, authorization: str | None = Auth) -> dict:
+        return forum.create_thread(viewer(authorization), body.kind, body.title, body.body,
+                                   body.community, body.ranking)
+
+    @app.post("/foro/hilos/{thread_id}/mensajes")
+    def new_post(thread_id: int, body: NewPost, authorization: str | None = Auth) -> dict:
+        return forum.reply(viewer(authorization), thread_id, body.body)
+
+    @app.delete("/foro/mensajes/{post_id}")
+    def delete_post(post_id: int, authorization: str | None = Auth) -> dict:
+        forum.delete_own_post(viewer(authorization), post_id)
+        return {"ok": True}
+
+    @app.post("/foro/reportes")
+    def report(body: NewReport, authorization: str | None = Auth) -> dict:
+        return forum.report(viewer(authorization), body.target_kind, body.target_id, body.reason, body.note)
+
+    @app.get("/foro/moderacion/cola")
+    def queue(authorization: str | None = Auth) -> list[dict]:
+        return forum.queue(viewer(authorization))
+
+    @app.post("/foro/moderacion")
+    def moderate(body: Moderation, authorization: str | None = Auth) -> dict:
+        return forum.moderate(viewer(authorization), body.target_kind, body.target_id, body.action, body.reason)
+
+    @app.get("/foro/moderacion/registro")
+    def mod_log(before: int | None = None, limit: int = 50) -> list[dict]:
+        return forum.log(limit, before)
+
+    @app.get("/foro/equipo")
+    def team() -> list[dict]:
+        return forum.members(None)
+
+    @app.post("/foro/equipo")
+    def set_role(body: RoleChange, authorization: str | None = Auth) -> dict:
+        return forum.set_role(viewer(authorization), body.address, body.role, body.reason)
+
+    @app.post("/foro/pausas")
+    def mute(body: Mute, authorization: str | None = Auth) -> dict:
+        return forum.mute(viewer(authorization), body.address, body.until, body.reason)
+
+    # ---- Ciclo de vida de un ranking ----
+
+    @app.get("/foro/rankings/{community}/{ranking}/ciclo")
+    def cycle(community: str, ranking: str, authorization: str | None = Auth) -> dict:
+        return forum.cycle(community, ranking, viewer(authorization))
+
+    @app.post("/foro/rankings")
+    def new_ranking(body: NewRanking, authorization: str | None = Auth) -> dict:
+        return forum.create_ranking(viewer(authorization), body.community, body.slug, body.title,
+                                    body.description, body.community_name, body.opens_at)
+
+    @app.post("/foro/rankings/{community}/{ranking}/rondas")
+    def new_round(community: str, ranking: str, body: NewRound, authorization: str | None = Auth) -> dict:
+        return forum.open_round(viewer(authorization), community, ranking, body.opens_at)
+
+    @app.post("/foro/rankings/{community}/{ranking}/postulaciones")
+    def nominate(community: str, ranking: str, body: NewNomination, authorization: str | None = Auth) -> dict:
+        return forum.nominate(viewer(authorization), community, ranking, body.name, body.description)
+
+    @app.post("/foro/postulaciones/{nomination_id}/apoyo")
+    def support(nomination_id: int, body: Support, authorization: str | None = Auth) -> dict:
+        return forum.support(viewer(authorization), nomination_id, body.on)
+
+    @app.post("/foro/postulaciones/{nomination_id}/retirar")
+    def withdraw(nomination_id: int, authorization: str | None = Auth) -> dict:
+        return forum.withdraw(viewer(authorization), nomination_id)
+
+    @app.post("/foro/postulaciones/{nomination_id}/decision")
+    def decide(nomination_id: int, body: Decision, authorization: str | None = Auth) -> dict:
+        return forum.decide(viewer(authorization), nomination_id, body.decision, body.reason,
+                            body.slug, body.merge_into)
+
+    @app.post("/foro/rankings/{community}/{ranking}/rondas/cerrar")
+    def close_round(community: str, ranking: str, authorization: str | None = Auth) -> dict:
+        return forum.close_round(viewer(authorization), community, ranking)
+
+    @app.post("/foro/rankings/{community}/{ranking}/rondas/{number}/huella")
+    def anchor(community: str, ranking: str, number: int, body: Anchor,
+               authorization: str | None = Auth) -> dict:
+        return forum.anchor(viewer(authorization), community, ranking, number, body.tx_hash)
 
     return app

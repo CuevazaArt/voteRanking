@@ -47,6 +47,10 @@ class Settings:
     cursor_save_seconds: float = 3600
     # Cargar el catálogo de ejemplo al arrancar (mientras no exista el foro).
     seed_example: bool = False
+    # Wallets del admin del foro (la del fundador), separadas por comas.
+    admin_wallets: tuple[str, ...] = ()
+    # Entrar al foro sin firmar, solo para desarrollo. Apagado por omisión.
+    forum_practice: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -63,7 +67,33 @@ class Settings:
             max_paid_votes=int(os.environ.get("VR_MAX_PAID_VOTES", str(MAX_PAID_VOTES))),
             cursor_save_seconds=float(os.environ.get("VR_CURSOR_SAVE_SECONDS", "3600")),
             seed_example=os.environ.get("VR_SEED_EXAMPLE", "").lower() in {"1", "true", "si", "sí"},
+            admin_wallets=tuple(w.strip() for w in os.environ.get("VR_ADMIN_WALLETS", "").split(",") if w.strip()),
+            forum_practice=os.environ.get("VR_FORUM_PRACTICE", "").lower() in {"1", "true", "si", "sí"},
         )
+
+    def fetch_tx(self):
+        """Lee una transacción de XRPL por su hash (para comprobar la huella de una lista)."""
+        url = self.xrpl_url
+
+        def fetch(tx_hash: str) -> dict:
+            from xrpl.clients import JsonRpcClient
+            from xrpl.models.requests import Tx
+
+            return JsonRpcClient(url).request(Tx(transaction=tx_hash)).result
+
+        return fetch
+
+    def fetch_account(self):
+        """Lee una cuenta de XRPL (para saber si su llave maestra sigue activa)."""
+        url = self.xrpl_url
+
+        def fetch(address: str) -> dict:
+            from xrpl.clients import JsonRpcClient
+            from xrpl.models.requests import AccountInfo
+
+            return JsonRpcClient(url).request(AccountInfo(account=address, ledger_index="validated")).result
+
+        return fetch
 
     def rules(self):
         """Las reglas generales del voto (ver engine.py)."""

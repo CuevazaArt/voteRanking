@@ -448,3 +448,98 @@ dialog.sheet::backdrop { background: rgba(5, 3, 15, 0.72); }
 }
 .share-card .share-name { font-size: clamp(2rem, 9vw, 3.4rem); font-weight: 900; line-height: 1.05; margin: 0; }
 .share-card img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+
+/* ---- Foro ---- */
+.forum-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+.forum-door { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
+.sign-prompt { display: grid; gap: 8px; justify-items: start; }
+
+.thread-list, .posts, .nominations, .team, .mod-log, .queue { list-style: none; padding: 0; margin: 12px 0; }
+.thread-row { border-top: 1px solid var(--line); padding: 12px 0; }
+.thread-row:first-child { border-top: 0; }
+.thread-title { font-weight: 700; font-size: 1.05rem; }
+.thread-meta, .post-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; }
+.thread-h1 { font-size: clamp(1.5rem, 5vw, 2.2rem); }
+.is-hidden { opacity: 0.7; border-left: 4px dashed #ffb703; padding-left: 12px; }
+
+/* El tipo de hilo va en palabras; el color solo acompaña. */
+.kind { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; border: 1px solid currentColor; }
+.kind-discussion { color: #8fd0ff; }
+.kind-nomination { color: #06d6a0; }
+.kind-ranking_proposal { color: #ffd166; }
+.role { font-weight: 700; color: var(--text); }
+
+.post { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; }
+.post-body { margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.post-body p { margin: 0 0 8px; }
+.post-actions, .mod-tools { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.post-actions .link-button, .mod-tools .link-button { min-height: 44px; }
+
+.forum-form { display: grid; gap: 6px; max-width: 70ch; margin: 14px 0; }
+.forum-form label { font-weight: 600; margin-top: 6px; }
+.forum-form input, .forum-form textarea, .forum-form select {
+  font: inherit; color: var(--text); background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 44px;
+}
+.forum-form textarea { resize: vertical; }
+.forum-form button { justify-self: start; }
+.inline-form { margin: 8px 0; padding: 10px 12px; border-left: 3px solid var(--line); }
+.report-form { margin: 8px 0; }
+
+.queue-item, .team li, .mod-log li { border-top: 1px solid var(--line); padding: 10px 0; }
+
+/* ---- El ciclo de un ranking ---- */
+.cycle-sentence { font-size: 1.1rem; margin: 0 0 14px; }
+
+/* La cinta: lo único llamativo del ciclo. */
+.ribbon { margin: 0 0 18px; }
+.ribbon-track { position: relative; display: flex; gap: 4px; align-items: stretch; padding-top: 26px; }
+.ribbon-seg, .ribbon-end {
+  display: grid; gap: 2px; align-content: center; min-width: 7rem;
+  padding: 10px 14px; border-radius: 10px; color: #0b0b1a;
+}
+.ribbon-seg { flex: 1 1 0; }
+.seg-nomination { background: linear-gradient(90deg, #ff4d6d, #ffb703); }
+.seg-curation { background: linear-gradient(90deg, #06d6a0, #3a86ff); }
+.ribbon-seg:not(.is-now) { filter: saturate(0.55) brightness(0.8); }
+.ribbon-seg.is-now { box-shadow: 0 0 0 3px var(--text); }
+.ribbon-end {
+  flex: 0 0 auto; background: var(--panel-2); color: var(--text);
+  border: 2px dashed var(--gold); border-radius: 999px;
+}
+.ribbon-end.is-done { background: var(--gold); color: #0b0b1a; border-style: solid; }
+.ribbon-label { font-weight: 800; }
+.ribbon-dates { font-size: 0.85rem; }
+.ribbon-today {
+  position: absolute; top: 0; left: var(--at); transform: translateX(-50%);
+  padding: 0 8px; border-radius: 999px; background: var(--text); color: #0b0b1a;
+  font-size: 0.8rem; font-weight: 800;
+}
+.ribbon-today::after {
+  content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 10px;
+  background: var(--text); transform: translateX(-50%);
+}
+@media (max-width: 520px) {
+  .ribbon-track { flex-direction: column; padding-top: 0; }
+  .ribbon-end { border-radius: 10px; }
+  .ribbon-today { display: none; }
+}
+
+.nomination { border-top: 1px solid var(--line); padding: 10px 0; }
+.nomination-main { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.nomination-name { font-weight: 700; font-size: 1.05rem; margin-right: auto; }
+.nomination-status { font-size: 0.85rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.status-approved .nomination-status { border-color: #06d6a0; color: #06d6a0; }
+.status-rejected, .status-withdrawn, .status-merged { opacity: 0.75; }
+.nomination-supports { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.admin-step { border: 1px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin: 14px 0; }
+.list-proof { margin: 14px 0 6px; }
+.list-proof summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.hash { overflow-wrap: anywhere; font-size: 0.85rem; }
+.list-text { max-height: 14rem; overflow: auto; padding: 10px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.35); font-size: 0.85rem; }
+
+@media (forced-colors: active) {
+  .ribbon-seg, .ribbon-end, .kind, .nomination-status { border: 2px solid CanvasText; forced-color-adjust: auto; }
+  .ribbon-seg.is-now { outline: 3px solid Highlight; }
+}

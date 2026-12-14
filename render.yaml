@@ -41,3 +41,7 @@ services:
       # Mientras no exista el foro, es lo que se puede votar en la Testnet.
       - key: VR_SEED_EXAMPLE
         value: "1"
+      # Wallet del admin del foro (la tuya). Se pide al crear. Puede ser una
+      # lista separada por comas. Es pública: solo dice quién administra.
+      - key: VR_ADMIN_WALLETS
+        sync: false

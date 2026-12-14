@@ -30,4 +30,9 @@ export type WalletConnector = {
   disconnect(): Promise<void>;
   // Pide firmar el pago de voto. `onPrompt` recibe cómo mostrar la solicitud.
   signVote(req: VoteRequest, onPrompt?: (prompt: SignPrompt) => void): Promise<SignResult>;
+  // Firma una transacción SIN enviarla y devuelve la transacción firmada en
+  // hexadecimal. Sirve para entrar al foro. La wallet de práctica no la tiene.
+  signOnly?(chain: ChainInfo, txjson: Record<string, unknown>, onPrompt?: (prompt: SignPrompt) => void): Promise<string | null>;
+  // Firma y envía una transacción cualquiera (p. ej., la huella de una lista).
+  signAndSubmit?(chain: ChainInfo, txjson: Record<string, unknown>, onPrompt?: (prompt: SignPrompt) => void): Promise<SignResult>;
 };

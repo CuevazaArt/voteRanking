@@ -8,6 +8,7 @@ import Podium from "@/components/Podium";
 import PositionsChart from "@/components/PositionsChart";
 import RadarChart from "@/components/RadarChart";
 import RankingBars from "@/components/RankingBars";
+import RankingCycle from "@/components/RankingCycle";
 import ViewTabs from "@/components/ViewTabs";
 import VoteArena from "@/components/VoteArena";
 import {
@@ -126,6 +127,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
       </header>
 
       <DemoNotice show={demo} />
+      <RankingCycle community={community} ranking={ranking} />
       <ViewTabs base={base} view={view} />
 
       {view === "today" && started.length > 1 && (
