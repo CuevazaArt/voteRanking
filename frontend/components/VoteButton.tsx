@@ -9,13 +9,15 @@ type Props = {
   community: string;
   ranking: string;
   candidate: string;
+  label?: string; // nombre visible del candidato
   projectAccount: string;
   chainId?: string;
 };
 
 // Conecta la wallet de la cadena elegida y pide firmar un pago de voto.
 // Por ahora la única cadena es la Testnet de XRPL, con Xaman.
-export default function VoteButton({ community, ranking, candidate, projectAccount, chainId }: Props) {
+export default function VoteButton({ community, ranking, candidate, label, projectAccount, chainId }: Props) {
+  const name = label ?? pretty(candidate);
   const [status, setStatus] = useState<string>("");
   const chain = getChain(chainId);
   const wallet = WALLETS[chain.family];
@@ -30,7 +32,7 @@ export default function VoteButton({ community, ranking, candidate, projectAccou
       // El primer voto es gratis, pero la cadena puede exigir un pago mínimo.
       const amount = Math.max(chain.minPayment, data.next_cost_drops);
       setStatus(
-        `Firma en tu wallet: voto #${data.votes + 1} por ${pretty(candidate)} (${amount} ${chain.unit})`,
+        `Firma en tu wallet: voto #${data.votes + 1} por ${name} (${amount} ${chain.unit})`,
       );
 
       const signed = await wallet.signVote({
@@ -61,8 +63,8 @@ export default function VoteButton({ community, ranking, candidate, projectAccou
 
   return (
     <span className="vote">
-      <button onClick={vote}>Votar</button>
-      {status && <small>{status}</small>}
+      <button type="button" onClick={vote} aria-label={`Votar por ${name}`}>Votar</button>
+      <small role="status" aria-live="polite">{status}</small>
     </span>
   );
 }

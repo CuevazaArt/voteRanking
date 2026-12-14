@@ -1,0 +1,146 @@
+// Pruebas de la lógica del explorador. Corren con `npm test` (node --test),
+// sin dependencias: Node quita los tipos de TypeScript al leer el archivo.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  daysLeft,
+  describeRanking,
+  displayName,
+  duration,
+  fold,
+  movement,
+  parseQuery,
+  parseSeason,
+  parseView,
+  positionSeries,
+  replayHistory,
+  searchCatalog,
+  seasonRange,
+  shares,
+  standings,
+  type CatalogForSearch,
+} from "./explorer.ts";
+
+const members = [
+  { slug: "merlin", name: "Merlín" },
+  { slug: "gandalf", name: "Gandalf" },
+  { slug: "dumbledore" },
+];
+
+test("fold ignora mayúsculas, acentos y guiones como el lector", () => {
+  assert.equal(fold("  MERLÍN  el-Mago "), "merlin el mago");
+  assert.equal(fold("Fórmula_1"), "formula 1");
+  assert.equal(fold("Ñandú"), "nandu");
+});
+
+test("nombres visibles", () => {
+  assert.equal(displayName({ candidate: "mas-poderoso" }), "Mas poderoso");
+  assert.equal(displayName({ candidate: "merlin", name: "Merlín" }), "Merlín");
+});
+
+test("parámetros de la dirección", () => {
+  assert.equal(parseView("historico"), "alltime");
+  assert.equal(parseView(undefined), "today");
+  assert.equal(parseView(["historico", "x"]), "alltime");
+  assert.equal(parseView("cualquier-cosa"), "today");
+  assert.equal(parseSeason("2"), 2);
+  assert.equal(parseSeason("0"), undefined);
+  assert.equal(parseSeason("2; DROP"), undefined);
+  assert.equal(parseQuery(`  ${"a".repeat(150)} `).length, 100);
+});
+
+test("temporadas: el fin no se incluye y se muestra en UTC", () => {
+  assert.equal(
+    seasonRange("2026-12-01T00:00:00Z", "2027-03-01T00:00:00Z"),
+    "del 1 dic 2026 al 28 feb 2027",
+  );
+  assert.match(seasonRange("2026-12-01T00:00:00Z", null), /sin fecha de fin/);
+  const now = Date.parse("2027-02-27T12:00:00Z");
+  assert.equal(daysLeft("2027-03-01T00:00:00Z", now), 2);
+  assert.equal(daysLeft("2027-01-01T00:00:00Z", now), 0);
+  assert.equal(daysLeft(null, now), null);
+});
+
+test("duraciones en palabras", () => {
+  assert.equal(duration(7 * 86400), "7 días");
+  assert.equal(duration(86400), "1 día");
+  assert.equal(duration(3600), "1 hora");
+  assert.equal(duration(600), "10 minutos");
+});
+
+test("posiciones: más votos primero; empate, quien entró antes", () => {
+  const rows = standings(members, [
+    { candidate: "dumbledore", wallet: "a", at: 10 },
+    { candidate: "gandalf", wallet: "b", at: 20 },
+    { candidate: "gandalf", wallet: "b", at: 30 },
+  ]);
+  assert.deepEqual(
+    rows.map((r) => [r.position, r.candidate, r.votes, r.fans]),
+    [[1, "gandalf", 2, 1], [2, "dumbledore", 1, 1], [3, "merlin", 0, 0]],
+  );
+  // Sin votos, el orden es el de entrada.
+  assert.deepEqual(standings(members, []).map((r) => r.candidate), ["merlin", "gandalf", "dumbledore"]);
+});
+
+test("historia: solo anota a quien cambia, y la gráfica llega hasta hoy", () => {
+  const changes = replayHistory(members, [
+    { candidate: "dumbledore", wallet: "a", at: 100 },
+    { candidate: "dumbledore", wallet: "b", at: 200 },
+  ], 0);
+  assert.deepEqual(changes.map((c) => [c.at, c.candidate, c.position]), [
+    [0, "merlin", 1], [0, "gandalf", 2], [0, "dumbledore", 3],
+    [100, "dumbledore", 1], [100, "merlin", 2], [100, "gandalf", 3],
+    [200, "dumbledore", 1], // cambió de votos, no de lugar
+  ]);
+  const series = positionSeries({ season: 1, changes }, 500);
+  assert.deepEqual(series.get("dumbledore"), [[0, 3], [100, 1], [200, 1], [500, 1]]);
+  assert.deepEqual(series.get("gandalf"), [[0, 2], [100, 3], [500, 3]]);
+  assert.deepEqual(Object.fromEntries(movement({ season: 1, changes })), {
+    merlin: -1, gandalf: -1, dumbledore: 2,
+  });
+});
+
+test("porcentajes de votos", () => {
+  assert.deepEqual(shares([{ votes: 1 }, { votes: 2 }]), [33.3, 66.7]);
+  assert.deepEqual(shares([{ votes: 0 }, { votes: 0 }]), [0, 0]);
+});
+
+test("búsqueda sin la API, con las mismas reglas que /search", () => {
+  const rows = standings(members, [{ candidate: "merlin", wallet: "a", at: 1 }]);
+  const catalog: CatalogForSearch = {
+    nodes: [
+      { kind: "comunidad", slug: "magos", name: "Magos" },
+      { kind: "dimension", slug: "carisma", name: "Carisma" },
+      ...members.map((m) => ({ kind: "candidato", slug: m.slug, name: m.name ?? m.slug })),
+    ],
+    rankings: [
+      { community: "magos", community_name: "Magos", ranking: "mas-carismatico", title: "¿Más carisma?",
+        dimension: "carisma", dimension_name: "Carisma", general: "mas-poderoso",
+        candidates: ["merlin", "gandalf"], rows },
+      { community: "magos", community_name: "Magos", ranking: "mas-poderoso", title: "¿Qué mago es el más poderoso?",
+        candidates: ["merlin", "gandalf", "dumbledore"], rows },
+    ],
+  };
+  const merlin = searchCatalog(catalog, "MERLIN");
+  assert.deepEqual(merlin.candidates.map((c) => c.slug), ["merlin"]);
+  assert.deepEqual(merlin.candidates[0].rankings.map((r) => [r.ranking, r.position]), [
+    ["mas-poderoso", 1], ["mas-carismatico", 1],
+  ]);
+  // El general antes que sus dimensiones.
+  assert.deepEqual(searchCatalog(catalog, "magos").rankings.map((r) => r.ranking), [
+    "mas-poderoso", "mas-carismatico",
+  ]);
+  const carisma = searchCatalog(catalog, "carisma");
+  assert.deepEqual(carisma.nodes.map((n) => [n.slug, n.rankings]), [["carisma", 1]]);
+  assert.deepEqual(searchCatalog(catalog, "  ").rankings, []);
+  assert.deepEqual(searchCatalog(catalog, "zzz").candidates, []);
+});
+
+test("resumen para lectores de pantalla", () => {
+  const rows = standings(members, [{ candidate: "gandalf", wallet: "a", at: 1 }]);
+  assert.equal(
+    describeRanking(rows, "today"),
+    "1 voto hoy. 1º Gandalf con 1 voto; 2º Merlín con 0 votos; 3º Dumbledore con 0 votos.",
+  );
+  assert.match(describeRanking(standings(members, []), "alltime"), /Nadie ha votado en el histórico/);
+});

@@ -1,114 +1,114 @@
 // Cliente de la API del lector. Si la API no responde, usa datos de ejemplo
-// para que la interfaz se pueda ver mientras se desarrolla.
+// (lib/demo.ts) para que la interfaz se pueda ver mientras se desarrolla, y
+// la página avisa que son de ejemplo.
+import {
+  demoHistory,
+  demoInfo,
+  demoNetwork,
+  demoRadar,
+  demoRanking,
+  demoRankings,
+  demoSearch,
+  demoTimeline,
+  demoTrends,
+} from "./demo";
+import type {
+  Config,
+  History,
+  Loaded,
+  Network,
+  Radar,
+  RankingInfo,
+  RankingRow,
+  RankingSummary,
+  SearchResult,
+  TimelineVote,
+  Trends,
+  View,
+} from "./types";
 
-export type RankingSummary = {
-  community: string;
-  ranking: string;
-  votes: number; // votos vigentes de la temporada que corre
-  alltime_votes?: number;
-  title?: string;
-};
-export type RankingRow = {
-  position: number;
-  candidate: string;
-  name?: string;
-  votes: number;
-  fans: number;
-  first_vote: number | null; // null: todavía sin votos
-};
-export type TimelineVote = {
-  close_time: number;
-  chain?: string;
-  community: string;
-  ranking: string;
-  candidate: string;
-  wallet: string;
-  kind?: "free" | "paid";
-  moved?: boolean; // llegó por un cambio del voto gratis
-  in_force?: boolean; // false: voto gratis que después se movió a otro candidato
-};
-export type Loaded<T> = { data: T; demo: boolean };
+export type * from "./types";
+export { pretty } from "./explorer";
 
 const BASE = process.env.NEXT_PUBLIC_INDEXER_URL ?? "http://localhost:8000";
 
-async function get<T>(path: string, fallback: T): Promise<Loaded<T>> {
+// Las páginas se guardan en la CDN y se refrescan cada pocos segundos
+// (docs/PLAN_ALPHA.md, 2.1): así una visita no despierta la base de Neon.
+const REVALIDATE_SECONDS = 15;
+
+async function get<T>(path: string, fallback: () => T): Promise<Loaded<T>> {
   try {
-    const res = await fetch(`${BASE}${path}`, { cache: "no-store" });
+    const res = await fetch(`${BASE}${path}`, { next: { revalidate: REVALIDATE_SECONDS } });
     if (!res.ok) throw new Error(String(res.status));
     return { data: (await res.json()) as T, demo: false };
   } catch {
-    return { data: fallback, demo: true };
+    return { data: fallback(), demo: true };
   }
 }
 
-// ---- Datos de ejemplo ----
-const DEMO_CANDIDATES: Record<string, string[]> = {
-  "magos/mas-poderoso": ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"],
-  "kaiju/mas-temible": ["godzilla", "ghidorah", "mothra", "gamera"],
-  "pilotos/mejor-de-la-historia": ["senna", "schumacher", "hamilton", "fangio"],
-};
-
-function demoTimeline(): TimelineVote[] {
-  const now = Math.floor(Date.now() / 1000);
-  const out: TimelineVote[] = [];
-  let seed = 7;
-  const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-  for (const [key, cands] of Object.entries(DEMO_CANDIDATES)) {
-    const [community, ranking] = key.split("/");
-    for (let i = 0; i < 40; i++) {
-      const idx = Math.floor(Math.pow(rand(), 1.6) * cands.length);
-      out.push({
-        close_time: now - Math.floor(rand() * 14 * 86400),
-        community,
-        ranking,
-        candidate: cands[idx],
-        wallet: `rDemo${Math.floor(rand() * 30)}`,
-      });
-    }
+/** Como `get`, pero un 404 de la API es "no existe" (null), no una falla. */
+async function getOrMissing<T>(path: string, fallback: () => T | null): Promise<Loaded<T | null>> {
+  try {
+    const res = await fetch(`${BASE}${path}`, { next: { revalidate: REVALIDATE_SECONDS } });
+    if (res.status === 404) return { data: null, demo: false };
+    if (!res.ok) throw new Error(String(res.status));
+    return { data: (await res.json()) as T, demo: false };
+  } catch {
+    return { data: fallback(), demo: true };
   }
-  return out.sort((a, b) => b.close_time - a.close_time);
 }
 
-function demoRanking(community: string, ranking: string): RankingRow[] {
-  const votes = demoTimeline().filter(
-    (v) => v.community === community && v.ranking === ranking,
-  );
-  const map = new Map<string, RankingRow>();
-  for (const v of votes) {
-    const row = map.get(v.candidate) ?? {
-      position: 0, candidate: v.candidate, votes: 0, fans: 0, first_vote: v.close_time,
-    };
-    row.votes += 1;
-    row.fans += 1;
-    row.first_vote = Math.min(row.first_vote ?? v.close_time, v.close_time);
-    map.set(v.candidate, row);
-  }
-  return [...map.values()]
-    .sort((a, b) => b.votes - a.votes)
-    .map((r, i) => ({ ...r, position: i + 1 }));
-}
+const part = (s: string) => encodeURIComponent(s);
+const rankingPath = (community: string, ranking: string) => `/rankings/${part(community)}/${part(ranking)}`;
 
-function demoRankings(): RankingSummary[] {
-  return Object.keys(DEMO_CANDIDATES).map((key) => {
-    const [community, ranking] = key.split("/");
-    return { community, ranking, votes: 40 };
-  });
-}
+export const fetchRankings = () => get<RankingSummary[]>("/rankings", demoRankings);
 
-export const fetchRankings = () => get("/rankings", demoRankings());
+export const fetchTrends = (days = 7, limit = 6) =>
+  get<Trends>(`/trends?days=${days}&limit=${limit}`, () => demoTrends(days, limit));
+
+export const fetchSearch = (query: string) =>
+  get<SearchResult>(`/search?q=${part(query)}`, () => demoSearch(query));
+
+export const fetchNetwork = () => get<Network>("/network", demoNetwork);
+
 // Solo los votos vigentes: un voto gratis que se movió ya no suma donde estaba.
 export const fetchTimeline = async (): Promise<Loaded<TimelineVote[]>> => {
-  const loaded = await get("/timeline", demoTimeline());
+  const loaded = await get<TimelineVote[]>("/timeline", demoTimeline);
   return { ...loaded, data: loaded.data.filter((v) => v.in_force !== false) };
 };
-export const fetchRanking = (community: string, ranking: string) =>
-  get(`/rankings/${community}/${ranking}`, demoRanking(community, ranking));
+
+export function fetchRanking(community: string, ranking: string, view: View = "today", season?: number) {
+  const query = view === "alltime" ? "?view=alltime" : season ? `?season=${season}` : "";
+  return get<RankingRow[]>(`${rankingPath(community, ranking)}${query}`, () => demoRanking(community, ranking, view));
+}
+
+export const fetchRankingInfo = (community: string, ranking: string) =>
+  getOrMissing<RankingInfo>(`${rankingPath(community, ranking)}/info`, () => demoInfo(community, ranking));
+
+export const fetchHistory = (community: string, ranking: string, season?: number) =>
+  get<History>(
+    `${rankingPath(community, ranking)}/history${season ? `?season=${season}` : ""}`,
+    () => demoHistory(community, ranking),
+  );
+
+export const fetchRadar = (community: string, ranking: string, view: View = "today") =>
+  getOrMissing<Radar>(
+    `${rankingPath(community, ranking)}/radar${view === "alltime" ? "?view=alltime" : ""}`,
+    () => demoRadar(community, ranking, view),
+  );
+
 export const fetchConfig = () =>
-  get("/config", {
+  get<Config>("/config", () => ({
     project_account: "",
     cost_unit_drops: 1000,
-    chains: ["xrpl-testnet"] as string[],
-  });
+    move_cooldown_seconds: 7 * 86400,
+    chains: ["xrpl-testnet"],
+    paradigm: {
+      provisional: true, season_months: 3, first_season_starts_at: "2026-12-01T00:00:00Z",
+      move_cooldown_seconds: 7 * 86400,
+      new_member_round: { when: "season_start", nomination_days: 14 }, cost_formula: "open",
+    },
+  }));
 
 // Costo provisional: el primer voto es gratis y desde el segundo crece
 // de forma cuadrática (ver docs/DISENO.md). Debe coincidir con indexer/cost.py.
@@ -116,16 +116,18 @@ export function voteCostDrops(voteNumber: number, unitDrops: number): number {
   return unitDrops * Math.max(0, voteNumber - 1) ** 2;
 }
 
-export const pretty = (slug: string) =>
-  slug.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
-
 export const fetchWalletVotes = (
   community: string,
   ranking: string,
   wallet: string,
   chain = "xrpl-testnet",
-) =>
-  get(`/rankings/${community}/${ranking}/wallet/${encodeURIComponent(wallet)}?chain=${encodeURIComponent(chain)}`, {
-    votes: 0,
-    next_cost_drops: 0,
-  });
+) => {
+  // El estado de una wallet cambia con cada voto: nunca se guarda en caché.
+  const path = `${rankingPath(community, ranking)}/wallet/${part(wallet)}?chain=${part(chain)}`;
+  return fetch(`${BASE}${path}`, { cache: "no-store" })
+    .then(async (res) => {
+      if (!res.ok) throw new Error(String(res.status));
+      return { data: (await res.json()) as { votes: number; next_cost_drops: number }, demo: false };
+    })
+    .catch(() => ({ data: { votes: 0, next_cost_drops: 0 }, demo: true }));
+};
