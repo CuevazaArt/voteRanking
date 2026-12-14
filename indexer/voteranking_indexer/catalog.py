@@ -248,6 +248,37 @@ def add_season(conn: Connection, ranking: int, number: int,
     ).fetchone()["id"]
 
 
+def sync_topics(conn: Connection, ranking: int,
+                founding_at: str | datetime | None = None) -> int:
+    """Hace candidatos de un ranking de temas (el ranking general de la
+    portada) a los nodos donde se anclan los demás rankings generales.
+
+    Un tema es el nodo ancla de un ranking que no es dimensión, no está
+    archivado y no vive en la misma comunidad que este. Si el ranking aún no
+    tiene miembros, los temas entran juntos en `founding_at` (la lista
+    fundadora); si ya tiene, los temas nuevos entran ahora, desde abajo.
+    Devuelve cuántos temas entraron.
+    """
+    own = conn.execute("SELECT community_id FROM rankings WHERE id = %s", (ranking,)).fetchone()
+    if own is None:
+        raise LookupError(f"No existe el ranking {ranking}")
+    has_members = conn.execute(
+        "SELECT 1 FROM ranking_candidates WHERE ranking_id = %s LIMIT 1", (ranking,)
+    ).fetchone() is not None
+    joined = None if has_members else _when(founding_at)
+    added = conn.execute(
+        "INSERT INTO ranking_candidates (ranking_id, node_id, joined_at) "
+        "SELECT %s, t.anchor_node_id, COALESCE(%s, now()) FROM ("
+        "  SELECT anchor_node_id, min(created_at) AS first FROM rankings "
+        "  WHERE general_ranking_id IS NULL AND status <> 'archived' AND community_id <> %s "
+        "  GROUP BY anchor_node_id) t "
+        "ORDER BY t.first, t.anchor_node_id "
+        "ON CONFLICT (ranking_id, node_id) DO NOTHING",
+        (ranking, joined, own["community_id"]),
+    )
+    return added.rowcount
+
+
 def load(conn: Connection, data: dict) -> dict:
     """Carga un catálogo completo. Se puede repetir sin duplicar nada."""
     for kind in data.get("node_kinds", []):
@@ -268,6 +299,7 @@ def load(conn: Connection, data: dict) -> dict:
                  node.get("description", ""), node.get("attrs"))
     for edge in data.get("edges", []):
         link(conn, edge["type"], edge["from"], edge["to"], edge.get("since"))
+    topic_rankings: list[tuple[int, str | None]] = []
     for r in data.get("rankings", []):
         rid = add_ranking(
             conn, r["community"], r["slug"], r["title"], anchor=r.get("anchor"),
@@ -298,6 +330,11 @@ def load(conn: Connection, data: dict) -> dict:
             if joined is None:
                 raise ValueError(f"Falta joined_at para {candidate['node']} en {r['slug']}")
             add_candidate(conn, rid, candidate["node"], joined)
+        if r.get("members_from") == "temas":
+            topic_rankings.append((rid, default_joined))
+    # Los rankings de temas se llenan al final, cuando ya existen todos los demás.
+    for rid, founding_at in topic_rankings:
+        sync_topics(conn, rid, founding_at)
     return {key: len(data.get(key, [])) for key in ("nodes", "edges", "rankings")}
 
 

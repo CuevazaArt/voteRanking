@@ -44,6 +44,8 @@ def test_paradigm_values():
         "new_member_round": {"when": "season_start", "nomination_days": 14, "curation_days": 7},
         "cost_formula": "quadratic",
         "max_paid_votes": 10,
+        "trend": {"half_life_hours": 24, "fan_weight": 2, "leader_bonus": 0.5, "new_boost": 3,
+                  "new_days": 7},
     }
 
 

@@ -1,6 +1,7 @@
 {
   "_nota": "Catálogo de ejemplo para la Testnet. Sirve mientras no exista el foro, que es donde se postulará y curará. Los slugs quedan escritos en la cadena con cada voto: no se cambian. Las temporadas siguen el paradigma provisional (paradigma.py): trimestrales desde el 1 de diciembre de 2026, un año por adelantado.",
   "nodes": [
+    {"kind": "comunidad", "slug": "voteranking", "name": "voteRanking"},
     {"kind": "comunidad", "slug": "magos", "name": "Magos"},
     {"kind": "comunidad", "slug": "kaiju", "name": "Kaiju"},
     {"kind": "comunidad", "slug": "pilotos", "name": "Pilotos"},
@@ -84,6 +85,10 @@
       "dimension": "constancia", "general": "mejor-de-la-historia", "status": "consolidated",
       "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["senna", "schumacher", "hamilton", "fangio"]
-    }
+    },
+    {"community": "voteranking", "slug": "gran-ranking", "title": "¿Qué tema te importa más?",
+     "description": "El ranking general de la portada: cada tema es un ranking de voteRanking. Texto provisional.",
+     "status": "voting", "members_from": "temas",
+     "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"}}
   ]
 }

@@ -10,7 +10,7 @@ import { fanfare, signedSound } from "./sound";
 
 export { setSoundEnabled, soundEnabled } from "./sound";
 
-const COLORS = ["#ff4d6d", "#ffb703", "#06d6a0", "#118ab2", "#8338ec", "#ff006e", "#8ac926"];
+const COLORS = ["#f75464", "#ffc66d", "#6aab73", "#6897bb", "#c77dbb", "#cf8e6d", "#bbb529"];
 
 function reducedMotion(): boolean {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;

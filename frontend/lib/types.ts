@@ -106,6 +106,9 @@ export type Trend = {
   votes: number;
   podium: PodiumEntry[];
   mover: { candidate: string; name?: string; from: number; to: number; gain: number } | null;
+  score?: number; // puntaje de tendencia (docs/PORTADA.md)
+  leader_changed?: boolean; // cambió el primer lugar en las últimas 24 horas
+  is_new?: boolean; // ranking de menos de 7 días
 };
 
 export type Trends = { days: number; since?: string; rankings: Trend[] };
@@ -148,6 +151,7 @@ export type Paradigm = {
   new_member_round: { when: string; nomination_days: number; curation_days?: number };
   cost_formula: string;
   max_paid_votes?: number;
+  trend?: { half_life_hours: number; fan_weight: number; leader_bonus: number; new_boost: number; new_days: number };
 };
 
 export type Config = {
@@ -168,6 +172,35 @@ export type TimelineVote = {
   kind?: "free" | "paid";
   moved?: boolean; // llegó por un cambio del voto gratis
   in_force?: boolean; // false: voto gratis que después se movió a otro candidato
+};
+
+// ---- Portada: el ranking general de temas ----
+
+/** El ranking de un tema que la portada muestra junto a él: el más votado. */
+export type TopicInfo = {
+  community: string;
+  ranking: string;
+  title: string;
+  votes: number;
+  rankings: number; // cuántos rankings tiene el tema
+  leader: { candidate: string; name?: string; votes: number } | null;
+};
+
+export type HomeRow = RankingRow & { topic?: TopicInfo | null };
+
+export type Home = {
+  community: string;
+  ranking: string | null; // null: el catálogo aún no tiene ranking general
+  title?: string;
+  description?: string;
+  season?: number | null;
+  season_starts_at?: string | null;
+  season_ends_at?: string | null;
+  rows: HomeRow[];
+  total_votes?: number;
+  last_vote?: number | null; // último voto en el ranking general (segundos Unix)
+  votes_last_10m?: number;
+  site_last_vote?: number | null; // último voto en cualquier ranking
 };
 
 export type Loaded<T> = { data: T; demo: boolean };

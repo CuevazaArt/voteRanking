@@ -136,7 +136,8 @@ Además de lo que ya había (`/health`, `/config`, `/rankings`, `/timeline`):
 | `/network` | La red completa: nodos, rankings y relaciones vigentes. |
 | `/rankings/{comunidad}/{ranking}/radar` | El ranking y sus dimensiones hermanas lado a lado: qué parte de los votos de cada eje tiene cada candidato. Acepta `?view=alltime`. |
 | `/search?q=` | Buscador de rankings, candidatos y nodos. No distingue acentos ni mayúsculas; primero lo que empieza con lo escrito. |
-| `/trends?days=7` | Tendencias de la portada: rankings con más votos recientes, su podio y quién subió más en esos días. |
+| `/trends?days=7` | Tendencias de la portada, ordenadas por su puntaje (votos y fans recientes que se enfrían, cambio de líder, rankings nuevos), con su podio y quién subió más en esos días. Ver [PORTADA.md](PORTADA.md). |
+| `/home` | La portada: el ranking general de temas, cada tema con su ranking más votado y su líder, y el pulso de los últimos votos. |
 
 El explorador de la web (portada, buscador, páginas de ranking y la red) usa todo esto. Mientras no haya lector encendido, la web muestra datos de demostración y lo avisa.
 
