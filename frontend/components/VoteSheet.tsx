@@ -65,10 +65,12 @@ export default function VoteSheet({
     if (!candidate && d.open) d.close();
   }, [candidate]);
 
-  // Al cambiar de paso, el foco va al título para que el lector de pantalla lo anuncie.
+  // Al abrir, al cambiar de paso y al conectar la wallet, el foco va al título:
+  // el lector de pantalla lo anuncia y el teclado no se queda en un botón que ya no existe.
+  const connected = Boolean(wallet.account);
   useEffect(() => {
-    if (candidate && step !== "choose") heading.current?.focus();
-  }, [step, candidate]);
+    if (candidate) heading.current?.focus();
+  }, [step, candidate, connected]);
 
   const practice = wallet.connector.practice;
   const name = row ? displayName(row) : "";
@@ -148,6 +150,7 @@ export default function VoteSheet({
           <ol className="steps" aria-label="Pasos del voto">
             {STAGES.map((s, i) => (
               <li key={s.label} aria-current={i === stage ? "step" : undefined} data-done={i < stage || step === "done"}>
+                {(i < stage || step === "done") && <><span aria-hidden="true">✓ </span><span className="sr-only">Listo: </span></>}
                 {s.label}
               </li>
             ))}
@@ -256,7 +259,7 @@ export default function VoteSheet({
                   {choice.action === "paid" && (choice.available ? (
                     <>
                       <button type="button" className={choices[0] === choice ? undefined : "secondary"} onClick={() => void cast(choice)}>
-                        Sumar un voto pagado · {formatXrp(choice.costDrops)}
+                        Sumar un voto pagado por {formatXrp(choice.costDrops)}
                       </button>
                       <p className="note">
                         Sería tu voto pagado {choice.number - 1} de {status.max_paid_votes} en esta temporada y queda fijo
@@ -279,7 +282,7 @@ export default function VoteSheet({
                 {step === "done" ? "Votar otra vez" : "Volver"}
               </button>
               <button type="button" className="secondary" onClick={() => dialog.current?.close()}>Cerrar</button>
-              {shared && <p role="status" className="note">{shared}</p>}
+              <p role="status" className="note">{shared}</p>
             </div>
           )}
           {busy && <p className="note">Puedes cerrar esta hoja: el voto sigue su camino.</p>}

@@ -214,7 +214,7 @@ button:active, .button-link:active { transform: scale(0.96); }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .sound-toggle {
-  min-height: 40px; padding: 6px 14px; font-size: 0.9rem;
+  min-height: 44px; padding: 6px 14px; font-size: 0.9rem;
   background: var(--panel-2); border: 1px solid var(--line);
 }
 .sound-toggle[aria-pressed="false"] { color: var(--muted); }
@@ -326,11 +326,13 @@ th { font-weight: 700; color: var(--muted); }
 
 /* ---- Wallet en la cabecera ---- */
 .header-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wallet-slot { display: inline-flex; }
 .wallet-chip {
-  min-height: 40px; padding: 6px 14px; font-size: 0.9rem;
+  min-height: 44px; padding: 6px 14px; font-size: 0.9rem;
   background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px;
 }
 .wallet-on { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
+.wallet-on .link-button { min-height: 44px; padding: 4px 10px; }
 .wallet-on code { font-size: 0.85rem; }
 .link-button {
   min-height: 32px; padding: 4px 6px; font-weight: 600; color: var(--link);
@@ -405,6 +407,7 @@ dialog.sheet::backdrop { background: rgba(5, 3, 15, 0.72); }
 .choices li { display: grid; gap: 4px; }
 .choices button { width: 100%; min-height: 52px; font-size: 1.05rem; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sheet-actions [role="status"]:empty { display: none; }
 /* El sello de la boleta: aparece al confirmarse el voto. */
 .stamp {
   justify-self: center; padding: 6px 18px; border: 4px double var(--gold); border-radius: 10px;
