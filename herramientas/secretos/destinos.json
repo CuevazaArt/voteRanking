@@ -1,0 +1,11 @@
+{
+  "bitwarden": {
+    "servidor": "https://vault.bitwarden.eu",
+    "proyecto": "PON_AQUI_EL_ID_DEL_PROYECTO_vr-produccion"
+  },
+  "secretos": {
+    "DATABASE_URL": [
+      { "plataforma": "render", "servicio": "srv-PON_AQUI_EL_ID_DEL_LECTOR" }
+    ]
+  }
+}
