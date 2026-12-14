@@ -10,8 +10,8 @@ del voto (engine.py). Ver docs/DATOS_EN_RED.md, sección 4.8.
   mayo, y así. Las fronteras son a medianoche UTC.
 - **7 días** de espera entre un cambio del voto gratis y el siguiente.
 - Una **ronda de miembros nuevos** al inicio de cada temporada, con
-  **2 semanas** para postular. Las rondas se construyen con el foro (hito
-  "foro y ciclo"); aquí solo queda el valor.
+  **2 semanas** para postular y después **1 semana** de curación. Al cerrar
+  la curación, los aprobados entran al ranking desde abajo (ciclo.py).
 - Votos pagados: el fundador eligió (13 de diciembre de 2026) la propuesta
   "media": el precio sube con cada voto (cost.py) y hay un **tope de 10**
   votos pagados por wallet, ranking y temporada. La unidad del precio sigue
@@ -26,6 +26,9 @@ SEASON_MONTHS = 3
 FIRST_SEASON_STARTS_AT = "2026-12-01T00:00:00Z"
 MOVE_COOLDOWN_SECONDS = 7 * 24 * 3600
 NEW_MEMBER_ROUND_DAYS = 14
+# Días de curación y discusión después de la postulación, antes de cerrar
+# la lista final. Provisional, como todo lo de este archivo.
+CURATION_DAYS = 7
 # Tope de votos pagados por wallet, ranking y temporada (el gratis va aparte).
 MAX_PAID_VOTES = 10
 # Cuántas temporadas se dejan escritas por adelantado en el catálogo de
@@ -39,7 +42,7 @@ def _parse(value: str | datetime) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
 
 
-def _add_months(when: datetime, months: int) -> datetime:
+def add_months(when: datetime, months: int) -> datetime:
     month = when.month - 1 + months
     return when.replace(year=when.year + month // 12, month=month % 12 + 1)
 
@@ -62,8 +65,8 @@ def season_plan(first_starts_at: str | datetime = FIRST_SEASON_STARTS_AT,
         raise ValueError("El plan necesita al menos una temporada de al menos un mes")
     seasons = []
     for i in range(count):
-        starts = _add_months(start, i * every_months)
-        ends = _add_months(starts, every_months)
+        starts = add_months(start, i * every_months)
+        ends = add_months(starts, every_months)
         seasons.append({"number": first_number + i, "starts_at": _iso(starts), "ends_at": _iso(ends)})
     return seasons
 
@@ -75,7 +78,8 @@ def describe(move_cooldown_seconds: int, max_paid_votes: int = MAX_PAID_VOTES) -
         "season_months": SEASON_MONTHS,
         "first_season_starts_at": FIRST_SEASON_STARTS_AT,
         "move_cooldown_seconds": move_cooldown_seconds,
-        "new_member_round": {"when": "season_start", "nomination_days": NEW_MEMBER_ROUND_DAYS},
+        "new_member_round": {"when": "season_start", "nomination_days": NEW_MEMBER_ROUND_DAYS,
+                             "curation_days": CURATION_DAYS},
         "cost_formula": "quadratic",
         "max_paid_votes": max_paid_votes,
     }

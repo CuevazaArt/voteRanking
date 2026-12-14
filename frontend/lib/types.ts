@@ -145,7 +145,7 @@ export type Paradigm = {
   season_months: number;
   first_season_starts_at: string;
   move_cooldown_seconds: number;
-  new_member_round: { when: string; nomination_days: number };
+  new_member_round: { when: string; nomination_days: number; curation_days?: number };
   cost_formula: string;
   max_paid_votes?: number;
 };
