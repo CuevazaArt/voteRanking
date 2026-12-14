@@ -119,9 +119,20 @@ def test_los_catalogos_se_cargan_en_la_base(pool):
             "JOIN nodes c ON c.id = r.community_id WHERE c.slug = 'lenguajes' AND r.slug = 'mejor-lenguaje'"
         ).fetchone()["n"]
         assert miembros == 18
-        # El postulado tipo viaja en attrs, sin migración.
+        # La etiqueta del postulado se guarda con historia, no en el nodo.
         attrs = conn.execute("SELECT attrs FROM nodes WHERE slug = 'ajolote'").fetchone()["attrs"]
-        assert attrs["postulado"]["imagen"]["estado"] == "por-hacer"
+        assert "postulado" not in attrs
+        etiqueta = catalog.current_label(conn, "ajolote")
+        assert etiqueta["image"]["estado"] == "por-hacer"
+        assert etiqueta["status"] == "draft" and etiqueta["source"] == "catalogo"
+        # Cargar dos veces no inventa versiones.
+        versiones = conn.execute("SELECT count(*) AS n FROM candidate_labels").fetchone()["n"]
+        assert versiones == sum(
+            1 for p in ARCHIVOS for n in leer(p)["nodes"] if "postulado" in (n.get("attrs") or {}))
+        presentacion = conn.execute(
+            "SELECT p.attrs FROM ranking_presentations p JOIN rankings r ON r.id = p.ranking_id "
+            "WHERE r.slug = 'mejor-lenguaje' AND p.valid_to IS NULL").fetchone()["attrs"]
+        assert presentacion["animacion"]["preset"] == "codigo-que-cae"
         # Las dimensiones son rankings hermanos de su general.
         hermanos = conn.execute(
             "SELECT count(*) AS n FROM rankings d JOIN rankings g ON g.id = d.general_ranking_id "

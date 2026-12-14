@@ -1,6 +1,6 @@
 # El postulado tipo
 
-> Versión 0, 14 de diciembre de 2026. Borrador para que Juan lo revise. Lo marcado **[Decide Juan]** espera su respuesta.
+> Versión 0, 14 de diciembre de 2026. Lo marcado **[Decide Juan]** espera su respuesta.
 
 Un **postulado** es lo que compite en un ranking (un candidato) con su etiqueta completa. Juan lo definió así el 14 de diciembre de 2026: contiene o puede contener un título, un texto poético muy escogido que es parte de su etiqueta principal, una imagen representativa, y la animación y los sonidos que lo acompañan. Todo postulado empieza en 0 votos.
 
@@ -11,14 +11,14 @@ Un **postulado** es lo que compite en un ranking (un candidato) con su etiqueta 
 | Parte | Qué es | Dónde vive hoy | Límite | ¿Obligatoria? |
 |---|---|---|---|---|
 | Slug | El nombre corto que viaja en el memo de cada voto (`python`, `ajolote`) | `nodes.slug` | minúsculas, números y guiones, hasta 64 | Sí. **Permanente** desde el primer voto |
-| Título oficial | Lo que se lee primero ("Ajolote", "La función hash") | `nodes.name` | 48 caracteres, para que quepa en una tarjeta de celular | Sí |
-| Lema | El texto poético que define al postulado y forma parte de su etiqueta | `nodes.description` | 140 caracteres | Sí, para mostrarse |
+| Título oficial | Lo que se lee primero ("Ajolote", "La función hash") | `candidate_labels.title` (y `nodes.name` lo sigue) | 48 caracteres, para que quepa en una tarjeta de celular | Sí |
+| Lema | El texto poético que define al postulado y forma parte de su etiqueta | `candidate_labels.motto` | 140 caracteres | Sí, para mostrarse |
 | Lugar en el glosario | Dónde cae dentro de la organización (sección 2) | relaciones de la red y rankings | — | Sí |
-| Imagen | Una sola imagen representativa, por ahora. Puede ser animada, pero no tiene que serlo | `attrs.postulado.imagen` | — | Su descripción sí; el archivo llega después |
-| Animación | Su acento de color en las gráficas y en la fiesta; puede pedir una animación propia | `attrs.postulado.animacion` | — | No: hereda la del ranking |
-| Sonido | Su motivo: unas notas propias que suenan en la fiesta | `attrs.postulado.sonido` | de 1 a 8 notas | No: hereda el timbre del ranking |
-| Avisos | Lo que el staff debe revisar antes de mostrarlo (marcas, cultura viva, imágenes con reglas propias) | `attrs.postulado.avisos` | lista cerrada | No |
-| Estado | `borrador` mientras falten textos o haya avisos; `listo` cuando se puede mostrar | `attrs.postulado.estado` | — | Sí |
+| Imagen | Una sola imagen representativa, por ahora. Puede ser animada, pero no tiene que serlo | `candidate_labels.image` | — | Su descripción sí; el archivo llega después |
+| Animación | Su acento de color en las gráficas y en la fiesta; puede pedir una animación propia | `candidate_labels.animation` | — | No: hereda la del ranking |
+| Sonido | Su motivo: unas notas propias que suenan en la fiesta | `candidate_labels.sound` | de 1 a 8 notas | No: hereda el timbre del ranking |
+| Avisos | Lo que el staff debe revisar antes de mostrarlo (marcas, cultura viva, imágenes con reglas propias) | `candidate_labels.notices` | lista cerrada | No |
+| Estado | `borrador` (draft) mientras falten textos o haya avisos; `listo` (ready) cuando se puede mostrar | `candidate_labels.status` | — | Sí |
 | Votos | No se guardan en el postulado: salen de la cadena. Empiezan en 0 | lo calculado | — | — |
 
 ### La imagen
@@ -82,46 +82,18 @@ python -m voteranking_indexer check ../data/catalogos/cripto-y-codigo.json ../da
 
 `check` no necesita base. `seed` corre la misma revisión y no carga nada si encuentra problemas.
 
-## 5. Dónde guardarlo: decisión de arquitectura [Decide Juan]
+## 5. Dónde se guarda: con historia
 
-Hoy el postulado ya cabe **sin migración**: la tabla `nodes` tiene `description` y `attrs` (JSON), y `catalog.load` los guarda. Lo que no cabe es la presentación del ranking (su preset y su timbre, en la clave `presentacion`), porque `rankings` no tiene `attrs`; el cargador hoy la ignora.
+Juan eligió la etiqueta **con historia** el 14 de diciembre de 2026 ("la etiqueta con historia como todo por ahora"). La migración `0006_etiquetas_con_historia.sql` agrega:
 
-**Opción 1, mínima (la que sugiero para la alpha).** El postulado sigue en `nodes.attrs`. Una migración pequeña agrega `attrs` a los rankings:
+- **`candidate_labels`:** una fila por versión de la etiqueta de cada postulado (título, lema, imagen, animación, sonido, avisos, estado), con de dónde salió (catálogo, foro o staff), quién la propuso, quién la decidió, el motivo y sus fechas `valid_from` y `valid_to`. Solo una versión vigente por postulado.
+- **`ranking_presentations`:** lo mismo para la presentación de cada ranking (preset de animación, timbre e imagen).
+- Las versiones no se editan ni se borran: solo se cierran, una vez. Una etiqueta `ready` no puede tener avisos ni lema vacío.
+- La vista `current_candidate_labels` da la etiqueta vigente de cada postulado.
 
-```sql
--- 0006 (propuesta, no escrita todavía)
-ALTER TABLE rankings ADD COLUMN attrs jsonb NOT NULL DEFAULT '{}';
-```
-
-Y `catalog.load` guarda ahí `presentacion`. Ventaja: casi nada que mantener. Costo: si se corrige un lema, el anterior no queda en la historia.
-
-**Opción 2, completa.** Una tabla propia para la etiqueta, con historia, para cuando la comunidad proponga o corrija lemas e imágenes en el foro:
-
-```sql
--- 0006 (propuesta, no escrita todavía)
-CREATE TABLE candidate_labels (
-    id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    node_id     bigint NOT NULL REFERENCES nodes,
-    title       text NOT NULL CHECK (length(title) BETWEEN 1 AND 48),
-    motto       text NOT NULL DEFAULT '' CHECK (length(motto) <= 140),
-    image       jsonb NOT NULL DEFAULT '{}',
-    animation   jsonb NOT NULL DEFAULT '{}',
-    sound       jsonb NOT NULL DEFAULT '{}',
-    status      text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'ready', 'retired')),
-    proposed_by bigint REFERENCES forum_members,
-    decided_by  bigint REFERENCES forum_members,
-    valid_from  timestamptz NOT NULL DEFAULT now(),
-    valid_to    timestamptz
-);
-CREATE UNIQUE INDEX candidate_labels_current ON candidate_labels (node_id) WHERE valid_to IS NULL;
-ALTER TABLE rankings ADD COLUMN attrs jsonb NOT NULL DEFAULT '{}';
-```
-
-Ventaja: cada cambio de etiqueta queda con fecha y con quién lo decidió, como las relaciones de la red. Costo: más código en el foro y en la API.
-
-Se puede empezar con la 1 y pasar a la 2 sin perder nada: los datos de `attrs` se copian a la tabla.
+En los catálogos el postulado sigue escrito en `attrs.postulado`, porque es cómodo de editar. Al cargarlo, `catalog.load` lo pasa a `candidate_labels` y no lo deja en el nodo; si nada cambió, no crea otra versión. Las funciones son `set_label`, `current_label`, `retire_label` y `set_presentation`, en `catalog.py`.
 
 ## 6. Otras decisiones que esperan [Decide Juan]
 
 - **Ronda fundadora del catálogo.** Hoy `catalog.load` no anota rondas. Propongo que, cuando un ranking llega con `ronda_fundadora`, el cargador anote la ronda 1 ya cerrada por el staff y guarde el texto y la huella de su lista, igual que el foro al cerrar una lista. Así la huella del catálogo precurado también se puede publicar en XRPL. Es código, no migración: la tabla `ranking_rounds` ya existe.
-- **Mostrar la etiqueta en la web.** La API todavía no entrega el lema, la imagen ni el sonido de cada candidato. Hacerlo depende de la opción que elijas en la sección 5.
+- **Mostrar la etiqueta en la web.** La API todavía no entrega el lema, la imagen ni el sonido de cada candidato. Es el siguiente paso, ya sobre `candidate_labels`.

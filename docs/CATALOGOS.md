@@ -51,7 +51,7 @@ Hoy el cargador guarda la estructura pero no anota la ronda 1; la propuesta est�
 
 ## 5. Formato y comandos
 
-Cada archivo es un catálogo normal de `catalog.load` (`node_kinds`, `edge_types`, `nodes`, `edges`, `rankings`) con claves extra que el cargador hoy ignora: `_catalogo` (nombre y versión), `presentacion` (preset de animación y timbre de cada ranking) y `ronda_fundadora`. El postulado va en `attrs.postulado` de cada nodo ([POSTULADO_TIPO.md](POSTULADO_TIPO.md)).
+Cada archivo es un catálogo normal de `catalog.load` (`node_kinds`, `edge_types`, `nodes`, `edges`, `rankings`) con claves extra: `presentacion` (preset de animación y timbre de cada ranking, que se guarda con historia en `ranking_presentations`), y `_catalogo` (nombre y versión) y `ronda_fundadora`, que el cargador hoy ignora. El postulado va en `attrs.postulado` de cada nodo y al cargarse pasa a `candidate_labels`, con historia ([POSTULADO_TIPO.md](POSTULADO_TIPO.md)).
 
 ```
 cd indexer
