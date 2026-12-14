@@ -64,7 +64,7 @@ Si no, se guarda con el motivo: ranking desconocido, sin temporada, candidato de
 - Hay que **pedirlo en el memo** (versión 1, con `"a": "m"`). Un segundo voto sin esa marca siempre es un voto pagado, aunque sea por otro candidato. Así nadie mueve su voto por accidente.
 - El voto movido **vale lo mismo**: el candidato anterior baja exactamente lo que el nuevo sube.
 - El voto anterior **no se borra**: deja de estar vigente y queda en la historia, con la referencia al voto que lo reemplazó.
-- Entre un cambio y el siguiente hay un **tiempo de espera**, que corre desde la última vez que el voto se colocó. Hoy es **un día, provisional** (`VR_MOVE_COOLDOWN_SECONDS`); la duración definitiva está por decidir. Cada ranking puede tener la suya.
+- Entre un cambio y el siguiente hay un **tiempo de espera**, que corre desde la última vez que el voto se colocó. Hoy son **7 días, provisional** (`VR_MOVE_COOLDOWN_SECONDS`, ver 4.8); se ajustará con la experiencia. Cada ranking puede tener la suya.
 - Mover el voto gratis no afecta a los pagados ni abarata el siguiente.
 - La base misma garantiza que una wallet tenga **un solo voto gratis vigente** por temporada, aunque el código fallara.
 
@@ -78,7 +78,7 @@ Si no, se guarda con el motivo: ranking desconocido, sin temporada, candidato de
 
 ### 4.4 Temporadas: hoy contra histórico
 
-- Cada ranking tiene sus temporadas, que no se pueden encimar. Una temporada puede quedar **abierta, sin fecha de fin**, hasta que se decida cuánto dura. Hoy el catálogo de ejemplo tiene una temporada 1 abierta desde el 1 de diciembre de 2026.
+- Cada ranking tiene sus temporadas, que no se pueden encimar. Una temporada puede quedar **abierta, sin fecha de fin**. El catálogo de ejemplo sigue el paradigma provisional (4.8): temporadas trimestrales desde el 1 de diciembre de 2026.
 - En cada temporada nueva **el voto gratis se renueva y el costo vuelve a empezar**.
 - Fuera de temporada no se puede votar.
 - **Ranking de hoy:** los votos vigentes de la temporada que corre.
@@ -108,6 +108,19 @@ voteRanking/foto/v1|magos|mas-poderoso|1|2026-06-01T00:00:00+00:00|2026-07-01T00
 
 La primera línea identifica la temporada; cada línea siguiente es `posición|candidato|votos|gratis|pagados|fans`. Si un voto de esa temporada se lee tarde, la foto se rehace. Publicar la huella en XRPL sigue abierto.
 
+### 4.8 Paradigma inicial, provisional
+
+Juan pidió un paradigma inicial que se ajuste con la experiencia. Estos valores viven en un solo lugar, `indexer/voteranking_indexer/paradigma.py`, y la API los publica en `/config` (`paradigm`) para que la web los muestre como provisionales.
+
+| Ajuste | Valor provisional | Dónde se cambia |
+|---|---|---|
+| Duración de una temporada | 3 meses (temporada 1: del 1 de diciembre de 2026 al 28 de febrero de 2027) | `SEASON_MONTHS`, o `season_plan` de cada ranking en el catálogo |
+| Espera para mover el voto gratis | 7 días | `VR_MOVE_COOLDOWN_SECONDS` (604800) |
+| Rondas de miembros nuevos | una al inicio de cada temporada, con 2 semanas para postular | `NEW_MEMBER_ROUND_DAYS`; las rondas se operan en el hito del foro |
+| Fórmula del costo | abierta, sin cambios: `1000 × (n-1)²` drops | `cost.py` |
+
+En el catálogo, un ranking puede pedir `"season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"}` y el lector crea las temporadas trimestrales seguidas (4 por defecto, `count` lo cambia). Una temporada abierta que ya exista recibe su fecha de fin sin duplicarse. Las temporadas empiezan siempre el día 1 a medianoche UTC.
+
 ## 5. Qué ofrece la API
 
 Además de lo que ya había (`/health`, `/config`, `/rankings`, `/timeline`):
@@ -119,8 +132,11 @@ Además de lo que ya había (`/health`, `/config`, `/rankings`, `/timeline`):
 | `/rankings/{comunidad}/{ranking}/history` | Historia de posiciones de una temporada. |
 | `/rankings/{comunidad}/{ranking}/wallet/{wallet}` | Cuántos votos lleva esa wallet, cuánto cuesta el siguiente, dónde está su voto gratis y desde cuándo puede moverlo. |
 | `/network` | La red completa: nodos, rankings y relaciones vigentes. |
+| `/rankings/{comunidad}/{ranking}/radar` | El ranking y sus dimensiones hermanas lado a lado: qué parte de los votos de cada eje tiene cada candidato. Acepta `?view=alltime`. |
+| `/search?q=` | Buscador de rankings, candidatos y nodos. No distingue acentos ni mayúsculas; primero lo que empieza con lo escrito. |
+| `/trends?days=7` | Tendencias de la portada: rankings con más votos recientes, su podio y quién subió más en esos días. |
 
-La interfaz actual sigue funcionando con estos datos; mostrar todo lo nuevo es el hito del explorador.
+El explorador de la web (portada, buscador, páginas de ranking y la red) usa todo esto. Mientras no haya lector encendido, la web muestra datos de demostración y lo avisa.
 
 ## 6. Cuidado con las horas gratis de Neon
 
@@ -151,10 +167,8 @@ Las pruebas comprueban que leer voto por voto y reconstruir de golpe dan exactam
 
 Del fundador, sin decidir todavía (el código usa valores provisionales fáciles de cambiar):
 
-- Cuánto dura una temporada. Hoy: temporada 1 abierta, sin fecha de fin.
-- Cuánto dura el tiempo de espera para mover el voto gratis. Hoy: un día.
-- Cada cuánto hay rondas de miembros nuevos.
 - La fórmula exacta del costo y su unidad. Hoy: `1000 × (n-1)²` drops.
+- Ajustar con la experiencia el paradigma provisional de 4.8: temporadas de 3 meses, 7 días de espera para mover el voto gratis y una ronda de miembros nuevos al inicio de cada temporada.
 
 Técnicos, para más adelante:
 

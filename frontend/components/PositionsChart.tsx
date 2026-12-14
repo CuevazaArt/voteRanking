@@ -1,0 +1,46 @@
+"use client";
+import Chart from "./Chart";
+import { colorFor } from "@/lib/palette";
+import { displayName, positionSeries } from "@/lib/explorer";
+import type { History, RankingRow } from "@/lib/types";
+
+// Cómo sube y baja cada candidato a lo largo de la temporada (el 1º arriba).
+export default function PositionsChart({ history, rows, until }: { history: History; rows: RankingRow[]; until: number }) {
+  const series = positionSeries(history, until);
+  const names = new Map(rows.map((r) => [r.candidate, displayName(r)]));
+  const count = Math.max(rows.length, 1);
+  const option = {
+    backgroundColor: "transparent",
+    tooltip: {
+      trigger: "item",
+      formatter: (p: { seriesName: string; value: [number, number] }) =>
+        `${p.seriesName}: ${p.value[1]}º lugar<br/>${new Date(p.value[0]).toLocaleString("es-MX")}`,
+    },
+    legend: { type: "scroll", bottom: 0, textStyle: { color: "#e6e6f0" } },
+    grid: { left: 40, right: 110, top: 16, bottom: 48 },
+    xAxis: {
+      type: "time",
+      axisLabel: { color: "#c9c9dc" },
+      splitLine: { show: false },
+    },
+    yAxis: {
+      type: "value", inverse: true, min: 1, max: count, interval: 1,
+      axisLabel: { color: "#c9c9dc", formatter: "{value}º" },
+      splitLine: { lineStyle: { color: "#ffffff14" } },
+    },
+    series: [...series.entries()].map(([candidate, points]) => ({
+      name: names.get(candidate) ?? candidate,
+      type: "line",
+      step: "end",
+      smooth: false,
+      symbolSize: 7,
+      lineStyle: { width: 4, color: colorFor(candidate) },
+      itemStyle: { color: colorFor(candidate) },
+      endLabel: { show: true, formatter: "{a}", color: colorFor(candidate), fontWeight: "bold" },
+      emphasis: { focus: "series" },
+      data: points.map(([at, position]) => [at * 1000, position]),
+      animationDuration: 1600,
+    })),
+  };
+  return <Chart option={option} style={{ height: Math.max(280, count * 52 + 80) }} />;
+}

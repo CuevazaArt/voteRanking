@@ -1,0 +1,75 @@
+"""El paradigma inicial de temporadas, espera y rondas.
+
+Son valores **provisionales**. El fundador pidió (14 de diciembre de 2026)
+"propón un paradigma inicial y sobre las experiencias se irá ajustando". Por
+eso viven juntos en este archivo y se pueden cambiar sin tocar las reglas
+del voto (engine.py). Ver docs/DATOS_EN_RED.md, sección 4.8.
+
+- Temporadas **trimestrales**, alineadas a meses de calendario: la temporada 1
+  va del 1 de diciembre de 2026 al 28 de febrero de 2027, la 2 de marzo a
+  mayo, y así. Las fronteras son a medianoche UTC.
+- **7 días** de espera entre un cambio del voto gratis y el siguiente.
+- Una **ronda de miembros nuevos** al inicio de cada temporada, con
+  **2 semanas** para postular. Las rondas se construyen con el foro (hito
+  "foro y ciclo"); aquí solo queda el valor.
+- La fórmula de costo sigue abierta: no se define aquí (ver cost.py).
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+
+SEASON_MONTHS = 3
+FIRST_SEASON_STARTS_AT = "2026-12-01T00:00:00Z"
+MOVE_COOLDOWN_SECONDS = 7 * 24 * 3600
+NEW_MEMBER_ROUND_DAYS = 14
+# Cuántas temporadas se dejan escritas por adelantado en el catálogo de
+# ejemplo: un año. Si se acaban sin renovar, no se puede votar ("sin temporada").
+SEASONS_AHEAD = 4
+
+
+def _parse(value: str | datetime) -> datetime:
+    if isinstance(value, datetime):
+        return value.astimezone(timezone.utc)
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
+
+
+def _add_months(when: datetime, months: int) -> datetime:
+    month = when.month - 1 + months
+    return when.replace(year=when.year + month // 12, month=month % 12 + 1)
+
+
+def _iso(when: datetime) -> str:
+    return when.isoformat().replace("+00:00", "Z")
+
+
+def season_plan(first_starts_at: str | datetime = FIRST_SEASON_STARTS_AT,
+                every_months: int = SEASON_MONTHS, count: int = SEASONS_AHEAD,
+                first_number: int = 1) -> list[dict]:
+    """Temporadas seguidas, sin huecos ni encimes, cada `every_months` meses.
+
+    La primera debe empezar el día 1 de un mes, para que todas lo hagan.
+    """
+    start = _parse(first_starts_at)
+    if start.day != 1 or (start.hour, start.minute, start.second) != (0, 0, 0):
+        raise ValueError("Una temporada del plan empieza el día 1 de un mes, a medianoche UTC")
+    if every_months < 1 or count < 1:
+        raise ValueError("El plan necesita al menos una temporada de al menos un mes")
+    seasons = []
+    for i in range(count):
+        starts = _add_months(start, i * every_months)
+        ends = _add_months(starts, every_months)
+        seasons.append({"number": first_number + i, "starts_at": _iso(starts), "ends_at": _iso(ends)})
+    return seasons
+
+
+def describe(move_cooldown_seconds: int) -> dict:
+    """Lo que la web muestra como "valores provisionales"."""
+    return {
+        "provisional": True,
+        "season_months": SEASON_MONTHS,
+        "first_season_starts_at": FIRST_SEASON_STARTS_AT,
+        "move_cooldown_seconds": move_cooldown_seconds,
+        "new_member_round": {"when": "season_start", "nomination_days": NEW_MEMBER_ROUND_DAYS},
+        "cost_formula": "open",
+    }

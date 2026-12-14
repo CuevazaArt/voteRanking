@@ -1,5 +1,5 @@
 {
-  "_nota": "Catálogo de ejemplo para la Testnet. Sirve mientras no exista el foro, que es donde se postulará y curará. Los slugs quedan escritos en la cadena con cada voto: no se cambian.",
+  "_nota": "Catálogo de ejemplo para la Testnet. Sirve mientras no exista el foro, que es donde se postulará y curará. Los slugs quedan escritos en la cadena con cada voto: no se cambian. Las temporadas siguen el paradigma provisional (paradigma.py): trimestrales desde el 1 de diciembre de 2026, un año por adelantado.",
   "nodes": [
     {"kind": "comunidad", "slug": "magos", "name": "Magos"},
     {"kind": "comunidad", "slug": "kaiju", "name": "Kaiju"},
@@ -52,37 +52,37 @@
     {
       "community": "magos", "slug": "mas-poderoso", "title": "¿Qué mago es el más poderoso?",
       "status": "consolidated",
-      "seasons": [{"number": 1, "starts_at": "2026-12-01T00:00:00Z"}],
+      "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"]
     },
     {
       "community": "magos", "slug": "mas-carismatico", "title": "¿Qué mago tiene más carisma?",
       "dimension": "carisma", "general": "mas-poderoso", "status": "consolidated",
-      "seasons": [{"number": 1, "starts_at": "2026-12-01T00:00:00Z"}],
+      "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"]
     },
     {
       "community": "kaiju", "slug": "mas-temible", "title": "¿Qué kaiju es el más temible?",
       "status": "consolidated",
-      "seasons": [{"number": 1, "starts_at": "2026-12-01T00:00:00Z"}],
+      "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["godzilla", "ghidorah", "mothra", "gamera"]
     },
     {
       "community": "pilotos", "slug": "mejor-de-la-historia", "title": "¿Quién es el mejor piloto de la historia?",
       "status": "consolidated",
-      "seasons": [{"number": 1, "starts_at": "2026-12-01T00:00:00Z"}],
+      "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["senna", "schumacher", "hamilton", "fangio"]
     },
     {
       "community": "pilotos", "slug": "mas-veloz", "title": "¿Quién es el piloto más veloz?",
       "dimension": "velocidad", "general": "mejor-de-la-historia", "status": "consolidated",
-      "seasons": [{"number": 1, "starts_at": "2026-12-01T00:00:00Z"}],
+      "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["senna", "schumacher", "hamilton", "fangio"]
     },
     {
       "community": "pilotos", "slug": "mas-constante", "title": "¿Quién es el piloto más constante?",
       "dimension": "constancia", "general": "mejor-de-la-historia", "status": "consolidated",
-      "seasons": [{"number": 1, "starts_at": "2026-12-01T00:00:00Z"}],
+      "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["senna", "schumacher", "hamilton", "fangio"]
     }
   ]

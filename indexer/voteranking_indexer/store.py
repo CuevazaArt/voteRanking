@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import threading
 import time
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Iterable
@@ -46,6 +47,19 @@ def _num(value: Decimal | int | None) -> int | float:
 
 def _unix(value: datetime | None) -> int | None:
     return None if value is None else int(value.timestamp())
+
+
+def fold(text: str) -> str:
+    """Igual que vr_fold en la base: sin mayúsculas, acentos ni guiones."""
+    plain = unicodedata.normalize("NFKD", text.lower())
+    plain = "".join(ch for ch in plain if not unicodedata.combining(ch))
+    return " ".join(plain.replace("-", " ").replace("_", " ").split())
+
+
+def _like(text: str) -> str:
+    """Patrón LIKE que busca el texto en cualquier parte, sin comodines del usuario."""
+    escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
 
 
 def _iso(value: datetime | None) -> str | None:
@@ -174,8 +188,9 @@ class Store:
         """Todos los rankings del catálogo, con sus votos de hoy y de siempre."""
         with self.pool.connection() as conn:
             rows = conn.execute(
-                "SELECT c.slug AS community, r.slug AS ranking, r.title, r.status, "
-                "       d.slug AS dimension, g.slug AS general, s.number AS season, "
+                "SELECT c.slug AS community, c.name AS community_name, r.slug AS ranking, r.title, "
+                "       r.status, d.slug AS dimension, d.name AS dimension_name, g.slug AS general, "
+                "       s.number AS season, "
                 "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v WHERE v.season_id = s.id "
                 "          AND v.accepted AND v.replaced_at IS NULL) AS votes, "
                 "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v WHERE v.ranking_id = r.id "
@@ -195,7 +210,8 @@ class Store:
     def _ranking(self, conn: Connection, community: str, ranking: str) -> dict | None:
         return conn.execute(
             "SELECT r.id, r.title, r.description, r.status, r.cost_unit, r.move_cooldown_seconds, "
-            "       r.general_ranking_id, a.slug AS anchor, d.slug AS dimension "
+            "       r.general_ranking_id, a.slug AS anchor, d.slug AS dimension, "
+            "       c.name AS community_name, d.name AS dimension_name "
             "FROM rankings r JOIN nodes c ON c.id = r.community_id "
             "JOIN nodes a ON a.id = r.anchor_node_id LEFT JOIN nodes d ON d.id = r.dimension_id "
             "WHERE c.slug = %s AND r.slug = %s",
@@ -260,7 +276,8 @@ class Store:
                 return None
             general_id = info["general_ranking_id"] or info["id"]
             family = conn.execute(
-                "SELECT r.slug AS ranking, r.title, d.slug AS dimension, r.general_ranking_id IS NULL AS general "
+                "SELECT r.slug AS ranking, r.title, d.slug AS dimension, d.name AS dimension_name, "
+                "       r.general_ranking_id IS NULL AS general "
                 "FROM rankings r LEFT JOIN nodes d ON d.id = r.dimension_id "
                 "WHERE (r.id = %s OR r.general_ranking_id = %s) AND r.id <> %s ORDER BY r.slug",
                 (general_id, general_id, info["id"]),
@@ -273,12 +290,14 @@ class Store:
         cooldown = info["move_cooldown_seconds"]
         unit = info["cost_unit"]
         return {
-            "community": community, "ranking": ranking, "title": info["title"],
+            "community": community, "community_name": info["community_name"],
+            "ranking": ranking, "title": info["title"],
             "description": info["description"], "status": info["status"], "anchor": info["anchor"],
-            "dimension": info["dimension"],
+            "dimension": info["dimension"], "dimension_name": info["dimension_name"],
             "general": next((f["ranking"] for f in family if f["general"]), None),
             "dimensions": [
-                {"ranking": f["ranking"], "title": f["title"], "dimension": f["dimension"]}
+                {"ranking": f["ranking"], "title": f["title"], "dimension": f["dimension"],
+                 "dimension_name": f["dimension_name"]}
                 for f in family if not f["general"]
             ],
             "move_cooldown_seconds": self.rules.move_cooldown_seconds if cooldown is None else cooldown,
@@ -396,3 +415,174 @@ class Store:
                 "SELECT type, source, target FROM network_edges ORDER BY type, source, target"
             ).fetchall()
         return {"nodes": nodes, "rankings": rankings, "edges": edges}
+
+    # ---- Explorador: buscador, tendencias y radar ----
+
+    def search(self, query: str, limit: int = 20) -> dict:
+        """Busca rankings, candidatos y el resto de la red por nombre o slug.
+
+        No distingue mayúsculas, acentos ni guiones. Lo que empieza con el
+        texto buscado sale primero.
+        """
+        text = fold(query)
+        empty = {"query": query, "rankings": [], "candidates": [], "nodes": []}
+        if not text:
+            return empty
+        pattern, prefix = _like(text), _like(text)[1:]
+        with self.pool.connection() as conn:
+            rankings = conn.execute(
+                "SELECT c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, "
+                "       r.title, r.status, d.slug::text AS dimension, d.name AS dimension_name "
+                "FROM rankings r JOIN nodes c ON c.id = r.community_id "
+                "LEFT JOIN nodes d ON d.id = r.dimension_id "
+                "WHERE r.status <> 'archived' AND ("
+                "   vr_fold(r.title) LIKE %(p)s OR vr_fold(r.slug) LIKE %(p)s "
+                "   OR vr_fold(c.name) LIKE %(p)s OR vr_fold(c.slug) LIKE %(p)s "
+                "   OR vr_fold(d.name) LIKE %(p)s OR vr_fold(r.description) LIKE %(p)s) "
+                "ORDER BY (vr_fold(r.title) LIKE %(x)s OR vr_fold(r.slug) LIKE %(x)s) DESC, "
+                "         r.general_ranking_id IS NOT NULL, c.slug, r.slug LIMIT %(n)s",
+                {"p": pattern, "x": prefix, "n": limit},
+            ).fetchall()
+            nodes = conn.execute(
+                "SELECT n.id, n.kind::text AS kind, k.name AS kind_name, n.slug::text AS slug, n.name "
+                "FROM nodes n JOIN node_kinds k ON k.slug = n.kind "
+                "WHERE n.retired_at IS NULL AND (vr_fold(n.name) LIKE %(p)s OR vr_fold(n.slug) LIKE %(p)s) "
+                "ORDER BY (vr_fold(n.name) LIKE %(x)s OR vr_fold(n.slug) LIKE %(x)s) DESC, "
+                "         n.kind = 'candidato' DESC, n.name LIMIT %(n)s",
+                {"p": pattern, "x": prefix, "n": limit},
+            ).fetchall()
+            ids = [n["id"] for n in nodes]
+            # Dónde compite cada nodo encontrado y en qué lugar va hoy.
+            places = conn.execute(
+                "SELECT rc.node_id, c.slug::text AS community, r.slug::text AS ranking, r.title, "
+                "       st.position, st.votes "
+                "FROM ranking_candidates rc JOIN rankings r ON r.id = rc.ranking_id "
+                "JOIN nodes c ON c.id = r.community_id "
+                "LEFT JOIN seasons s ON s.ranking_id = r.id AND s.starts_at <= now() "
+                "     AND (s.ends_at IS NULL OR s.ends_at > now()) "
+                "LEFT JOIN LATERAL season_standings_at(s.id, now()) st "
+                "     ON st.candidate_id = rc.id "
+                "WHERE rc.node_id = ANY(%s) AND rc.retired_at IS NULL AND rc.joined_at <= now() "
+                "  AND r.status <> 'archived' "
+                "ORDER BY r.general_ranking_id IS NOT NULL, c.slug, r.slug",
+                (ids,),
+            ).fetchall() if ids else []
+            # Cuántos rankings cuelgan de cada nodo que no es candidato.
+            anchored = conn.execute(
+                "SELECT n.id, count(DISTINCT r.id) AS rankings FROM nodes n "
+                "LEFT JOIN rankings r ON (r.anchor_node_id = n.id OR r.community_id = n.id "
+                "     OR r.dimension_id = n.id) AND r.status <> 'archived' "
+                "WHERE n.id = ANY(%s) GROUP BY n.id",
+                (ids,),
+            ).fetchall() if ids else []
+        counts = {a["id"]: a["rankings"] for a in anchored}
+        by_node: dict[int, list[dict]] = {}
+        for p in places:
+            node_id = p.pop("node_id")
+            p["votes"] = None if p["votes"] is None else _num(p["votes"])
+            by_node.setdefault(node_id, []).append(p)
+        candidates, others = [], []
+        for n in nodes:
+            node_id = n.pop("id")
+            if n["kind"] == "candidato" or node_id in by_node:
+                candidates.append({**n, "rankings": by_node.get(node_id, [])})
+            else:
+                others.append({**n, "rankings": counts.get(node_id, 0)})
+        return {"query": query, "rankings": rankings, "candidates": candidates, "nodes": others}
+
+    def trends(self, days: int = 7, limit: int = 6) -> dict:
+        """Lo más votado de los últimos `days` días, con su podio de hoy y
+        el miembro que más lugares subió en ese tiempo."""
+        since = datetime.now(timezone.utc) - timedelta(days=days)
+        with self.pool.connection() as conn:
+            rows = conn.execute(
+                "WITH cur AS ("
+                "  SELECT s.id, s.ranking_id, s.number, s.ends_at FROM seasons s "
+                "  WHERE s.starts_at <= now() AND (s.ends_at IS NULL OR s.ends_at > now())), "
+                "recent AS ("
+                "  SELECT v.ranking_id, sum(v.weight) AS votes, count(DISTINCT v.wallet_id) AS fans, "
+                "         max(v.cast_at) AS last_vote_at "
+                "  FROM votes v WHERE v.accepted AND v.cast_at >= %(since)s GROUP BY v.ranking_id) "
+                "SELECT c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, "
+                "       r.title, d.slug::text AS dimension, d.name AS dimension_name, "
+                "       cur.id AS season_id, cur.number AS season, cur.ends_at AS season_ends_at, "
+                "       COALESCE(recent.votes, 0) AS recent_votes, COALESCE(recent.fans, 0) AS recent_fans, "
+                "       recent.last_vote_at, "
+                "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v WHERE v.season_id = cur.id "
+                "          AND v.accepted AND v.replaced_at IS NULL) AS votes "
+                "FROM rankings r JOIN nodes c ON c.id = r.community_id "
+                "LEFT JOIN nodes d ON d.id = r.dimension_id "
+                "LEFT JOIN cur ON cur.ranking_id = r.id LEFT JOIN recent ON recent.ranking_id = r.id "
+                "WHERE r.status <> 'archived' "
+                "ORDER BY recent_votes DESC, votes DESC, recent.last_vote_at DESC NULLS LAST, "
+                "         r.general_ranking_id IS NOT NULL, c.slug, r.slug "
+                "LIMIT %(limit)s",
+                {"since": since, "limit": limit},
+            ).fetchall()
+            for row in rows:
+                season_id = row.pop("season_id")
+                standing = conn.execute(
+                    "SELECT n.slug::text AS candidate, n.name, st.position, st.votes, "
+                    "       (SELECT h.position FROM position_history h WHERE h.season_id = %(s)s "
+                    "          AND h.candidate_id = st.candidate_id AND h.at <= %(since)s "
+                    "        ORDER BY h.at DESC, h.id DESC LIMIT 1) AS then_position, "
+                    "       (SELECT h.position FROM position_history h WHERE h.season_id = %(s)s "
+                    "          AND h.candidate_id = st.candidate_id "
+                    "        ORDER BY h.at, h.id LIMIT 1) AS first_position "
+                    "FROM season_standings_at(%(s)s, now()) st JOIN nodes n ON n.id = st.node_id "
+                    "ORDER BY st.position",
+                    {"s": season_id, "since": since},
+                ).fetchall() if season_id else []
+                row["podium"] = [
+                    {"candidate": s["candidate"], "name": s["name"], "position": s["position"],
+                     "votes": _num(s["votes"])}
+                    for s in standing[:3]
+                ]
+                mover = None
+                for s in standing:
+                    before = s["then_position"] or s["first_position"]
+                    if before and before - s["position"] > (mover["gain"] if mover else 0):
+                        mover = {"candidate": s["candidate"], "name": s["name"], "from": before,
+                                 "to": s["position"], "gain": before - s["position"]}
+                row["mover"] = mover
+                row["recent_votes"], row["votes"] = _num(row["recent_votes"]), _num(row["votes"])
+                row["last_vote"] = _unix(row.pop("last_vote_at"))
+                row["season_ends_at"] = _iso(row["season_ends_at"])
+        return {"days": days, "since": _iso(since), "rankings": rows}
+
+    def radar(self, community: str, ranking: str, view: str = "today") -> dict | None:
+        """Cada candidato visto en el ranking general y en sus dimensiones.
+
+        Un eje por ranking de la familia (el general primero). El valor es
+        qué parte de los votos de ese ranking tiene el candidato (0 a 100).
+        """
+        info = self.ranking_info(community, ranking)
+        if info is None:
+            return None
+        general = info["general"] or ranking
+        if info["general"] is None:
+            family = [{"ranking": ranking, "title": info["title"], "dimension": info["dimension"],
+                       "dimension_name": info["dimension_name"]}] + info["dimensions"]
+        else:
+            general_info = self.ranking_info(community, general)
+            family = [{"ranking": general, "title": general_info["title"], "dimension": None,
+                       "dimension_name": None}] + general_info["dimensions"]
+        axes, tables = [], []
+        for member in family:
+            rows = self.ranking(community, member["ranking"], view) or []
+            total = sum(r["votes"] for r in rows)
+            axes.append({"ranking": member["ranking"], "title": member["title"],
+                         "dimension": member["dimension"],
+                         "label": member["dimension_name"] or "General", "total": total})
+            tables.append({r["candidate"]: r for r in rows})
+        own = self.ranking(community, ranking, view) or []
+        candidates = []
+        for row in own:
+            cells = [t.get(row["candidate"]) for t in tables]
+            candidates.append({
+                "candidate": row["candidate"], "name": row["name"],
+                "values": [0 if c is None or not axis["total"] else round(100 * c["votes"] / axis["total"], 1)
+                           for c, axis in zip(cells, axes)],
+                "positions": [None if c is None else c["position"] for c in cells],
+            })
+        return {"view": view, "axes": axes, "candidates": candidates}
