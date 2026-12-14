@@ -1,0 +1,266 @@
+// Lógica pura del explorador: sin React, sin red, sin dependencias.
+// Se prueba con `npm test` (node --test). Solo importa tipos, que Node borra
+// al correr las pruebas.
+import type {
+  History,
+  PositionChange,
+  RankingRow,
+  SearchResult,
+  View,
+} from "./types";
+
+// ---- Texto ----
+
+/** Sin mayúsculas, acentos ni guiones, igual que `fold` del lector. */
+export function fold(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[-_]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** "mas-poderoso" -> "Mas poderoso". Solo para slugs sin nombre visible. */
+export const pretty = (slug: string) =>
+  slug.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
+
+export const displayName = (item: { candidate?: string; slug?: string; name?: string | null }) =>
+  item.name || pretty(item.candidate ?? item.slug ?? "");
+
+export const plural = (n: number, one: string, many: string) =>
+  `${n.toLocaleString("es-MX")} ${n === 1 ? one : many}`;
+
+// ---- Parámetros de la dirección ----
+
+/** `?vista=historico` es el histórico; cualquier otra cosa, el de hoy. */
+export function parseView(value: string | string[] | undefined): View {
+  const v = Array.isArray(value) ? value[0] : value;
+  return v === "historico" ? "alltime" : "today";
+}
+
+export function parseSeason(value: string | string[] | undefined): number | undefined {
+  const v = Array.isArray(value) ? value[0] : value;
+  if (!v || !/^\d{1,4}$/.test(v)) return undefined;
+  const n = Number(v);
+  return n >= 1 ? n : undefined;
+}
+
+export function parseQuery(value: string | string[] | undefined): string {
+  const v = Array.isArray(value) ? value[0] : value;
+  return (v ?? "").trim().slice(0, 100);
+}
+
+// ---- Fechas y duraciones ----
+
+const DAY = 86400;
+
+/** Las fronteras de temporada son a medianoche UTC; se muestran en UTC. */
+export function formatDay(iso: string | number): string {
+  const date = typeof iso === "number" ? new Date(iso * 1000) : new Date(iso);
+  return date.toLocaleDateString("es-MX", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+  });
+}
+
+/** "1 dic 2026 al 28 feb 2027". El fin de una temporada no se incluye. */
+export function seasonRange(startsAt: string, endsAt: string | null | undefined): string {
+  const start = formatDay(startsAt);
+  if (!endsAt) return `desde el ${start}, sin fecha de fin`;
+  return `del ${start} al ${lastDay(endsAt)}`;
+}
+
+/** El último día de una temporada que termina en `endsAt` (que no se incluye). */
+export function lastDay(endsAt: string): string {
+  return formatDay(new Date(new Date(endsAt).getTime() - 1000).toISOString());
+}
+
+export function daysLeft(endsAt: string | null | undefined, now = Date.now()): number | null {
+  if (!endsAt) return null;
+  return Math.max(0, Math.ceil((new Date(endsAt).getTime() - now) / (DAY * 1000)));
+}
+
+export function duration(seconds: number): string {
+  if (seconds % DAY === 0) return plural(seconds / DAY, "día", "días");
+  if (seconds % 3600 === 0) return plural(seconds / 3600, "hora", "horas");
+  return plural(Math.round(seconds / 60), "minuto", "minutos");
+}
+
+// ---- Posiciones ----
+
+export type Member = { slug: string; name?: string };
+export type DemoVote = { candidate: string; wallet: string; at: number; weight?: number };
+
+/**
+ * Ordena a los miembros como el lector: más votos primero; empate, quien
+ * entró antes (su lugar en `members`); luego quien recibió antes su primer voto.
+ */
+export function standings(members: Member[], votes: DemoVote[]): RankingRow[] {
+  const rows = members.map((m, order) => {
+    const mine = votes.filter((v) => v.candidate === m.slug);
+    const first = mine.length ? Math.min(...mine.map((v) => v.at)) : null;
+    return {
+      order,
+      row: {
+        position: 0,
+        candidate: m.slug,
+        name: m.name,
+        votes: mine.reduce((sum, v) => sum + (v.weight ?? 1), 0),
+        fans: new Set(mine.map((v) => v.wallet)).size,
+        first_vote: first,
+      } as RankingRow,
+    };
+  });
+  rows.sort(
+    (a, b) =>
+      b.row.votes - a.row.votes ||
+      a.order - b.order ||
+      (a.row.first_vote ?? Infinity) - (b.row.first_vote ?? Infinity),
+  );
+  return rows.map(({ row }, i) => ({ ...row, position: i + 1 }));
+}
+
+/** La historia de posiciones: una fila cada vez que un miembro cambia. */
+export function replayHistory(members: Member[], votes: DemoVote[], startsAt: number): PositionChange[] {
+  const ordered = [...votes].sort((a, b) => a.at - b.at);
+  const changes: PositionChange[] = [];
+  let last = new Map<string, { position: number; votes: number }>();
+  const record = (at: number, counted: DemoVote[]) => {
+    const next = new Map<string, { position: number; votes: number }>();
+    for (const row of standings(members, counted)) {
+      next.set(row.candidate, { position: row.position, votes: row.votes });
+      const before = last.get(row.candidate);
+      if (!before || before.position !== row.position || before.votes !== row.votes) {
+        changes.push({ at, candidate: row.candidate, position: row.position, votes: row.votes });
+      }
+    }
+    last = next;
+  };
+  record(startsAt, []);
+  ordered.forEach((v, i) => record(v.at, ordered.slice(0, i + 1)));
+  return changes;
+}
+
+/**
+ * Series para la gráfica de posiciones: por candidato, sus puntos
+ * [segundos, posición], extendidos hasta `until` con su último lugar.
+ */
+export function positionSeries(history: History, until: number): Map<string, [number, number][]> {
+  const series = new Map<string, [number, number][]>();
+  for (const change of history.changes) {
+    const points = series.get(change.candidate) ?? [];
+    points.push([change.at, change.position]);
+    series.set(change.candidate, points);
+  }
+  for (const points of series.values()) {
+    const last = points[points.length - 1];
+    if (last[0] < until) points.push([until, last[1]]);
+  }
+  return series;
+}
+
+/** Cuánto subió (positivo) o bajó cada candidato en la historia dada. */
+export function movement(history: History): Map<string, number> {
+  const first = new Map<string, number>();
+  const last = new Map<string, number>();
+  for (const c of history.changes) {
+    if (!first.has(c.candidate)) first.set(c.candidate, c.position);
+    last.set(c.candidate, c.position);
+  }
+  const out = new Map<string, number>();
+  for (const [candidate, start] of first) out.set(candidate, start - (last.get(candidate) ?? start));
+  return out;
+}
+
+/** Qué parte de los votos tiene cada fila (0 a 100, un decimal). */
+export function shares(rows: { votes: number }[]): number[] {
+  const total = rows.reduce((sum, r) => sum + r.votes, 0);
+  return rows.map((r) => (total ? Math.round((1000 * r.votes) / total) / 10 : 0));
+}
+
+// ---- Búsqueda sin la API (datos de ejemplo) ----
+
+export type CatalogForSearch = {
+  nodes: { kind: string; kind_name?: string; slug: string; name: string }[];
+  rankings: {
+    community: string;
+    community_name?: string;
+    ranking: string;
+    title: string;
+    dimension?: string | null;
+    dimension_name?: string | null;
+    general?: string | null;
+    candidates: string[];
+    rows: RankingRow[];
+  }[];
+};
+
+/** Lo mismo que /search del lector, sobre un catálogo en memoria. */
+export function searchCatalog(catalog: CatalogForSearch, query: string, limit = 20): SearchResult {
+  const q = fold(query);
+  const empty: SearchResult = { query, rankings: [], candidates: [], nodes: [] };
+  if (!q) return empty;
+  const has = (...texts: (string | null | undefined)[]) => texts.some((t) => t && fold(t).includes(q));
+  const starts = (...texts: (string | null | undefined)[]) => texts.some((t) => t && fold(t).startsWith(q));
+  const byPrefix = <T,>(items: T[], key: (item: T) => (string | null | undefined)[]) =>
+    items
+      .map((item, i) => ({ item, i, prefix: starts(...key(item)) }))
+      .sort((a, b) => Number(b.prefix) - Number(a.prefix) || a.i - b.i)
+      .map(({ item }) => item);
+
+  const rankings = byPrefix(
+    catalog.rankings.filter((r) =>
+      has(r.title, r.ranking, r.community, r.community_name, r.dimension_name),
+    ).sort((a, b) => Number(Boolean(a.general)) - Number(Boolean(b.general))),
+    (r) => [r.title, r.ranking],
+  ).slice(0, limit);
+
+  const nodes = byPrefix(
+    catalog.nodes.filter((n) => has(n.name, n.slug)).sort(
+      (a, b) => Number(b.kind === "candidato") - Number(a.kind === "candidato") || a.name.localeCompare(b.name, "es"),
+    ),
+    (n) => [n.name, n.slug],
+  ).slice(0, limit);
+
+  const placesOf = (slug: string) =>
+    catalog.rankings
+      .filter((r) => r.candidates.includes(slug))
+      .sort((a, b) => Number(Boolean(a.general)) - Number(Boolean(b.general)))
+      .map((r) => {
+        const row = r.rows.find((x) => x.candidate === slug);
+        return {
+          community: r.community, ranking: r.ranking, title: r.title,
+          position: row?.position ?? null, votes: row?.votes ?? null,
+        };
+      });
+
+  return {
+    query,
+    rankings: rankings.map(({ candidates: _c, rows: _r, ...rest }) => rest),
+    candidates: nodes
+      .filter((n) => n.kind === "candidato" || placesOf(n.slug).length)
+      .map((n) => ({ ...n, rankings: placesOf(n.slug) })),
+    nodes: nodes
+      .filter((n) => n.kind !== "candidato" && !placesOf(n.slug).length)
+      .map((n) => ({
+        ...n,
+        rankings: catalog.rankings.filter(
+          (r) => r.community === n.slug || r.dimension === n.slug,
+        ).length,
+      })),
+  };
+}
+
+// ---- Accesibilidad ----
+
+/** Una frase que resume un ranking, para lectores de pantalla. */
+export function describeRanking(rows: RankingRow[], view: View): string {
+  if (!rows.length) return "Este ranking todavía no tiene miembros.";
+  const total = rows.reduce((sum, r) => sum + r.votes, 0);
+  const when = view === "alltime" ? "en el histórico" : "hoy";
+  if (!total) return `Nadie ha votado ${when}. ${rows.length} miembros empatados en cero.`;
+  const top = rows.slice(0, 3).map((r) => `${r.position}º ${displayName(r)} con ${plural(r.votes, "voto", "votos")}`);
+  return `${plural(total, "voto", "votos")} ${when}. ${top.join("; ")}.`;
+}

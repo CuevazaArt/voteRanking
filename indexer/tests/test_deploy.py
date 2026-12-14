@@ -30,7 +30,7 @@ def test_rules_from_env(monkeypatch):
     for name in ("VR_MOVE_COOLDOWN_SECONDS", "VR_COST_UNIT_DROPS", "VR_SEED_EXAMPLE"):
         monkeypatch.delenv(name, raising=False)
     defaults = Settings.from_env()
-    assert (defaults.rules().cost_unit, defaults.rules().move_cooldown_seconds) == (1000, 86400)
+    assert (defaults.rules().cost_unit, defaults.rules().move_cooldown_seconds) == (1000, 7 * 86400)
     assert defaults.seed_example is False
     monkeypatch.setenv("VR_MOVE_COOLDOWN_SECONDS", "600")
     monkeypatch.setenv("VR_COST_UNIT_DROPS", "250")

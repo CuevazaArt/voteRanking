@@ -1,0 +1,173 @@
+// Formas de los datos que da la API del lector (indexer/voteranking_indexer/api.py).
+
+export type View = "today" | "alltime";
+
+export type RankingSummary = {
+  community: string;
+  community_name?: string;
+  ranking: string;
+  title?: string;
+  status?: string;
+  dimension?: string | null;
+  dimension_name?: string | null;
+  general?: string | null; // si es una dimensión: su ranking general
+  season?: number | null;
+  votes: number; // votos vigentes de la temporada que corre
+  alltime_votes?: number;
+};
+
+export type RankingRow = {
+  position: number;
+  candidate: string;
+  name?: string;
+  votes: number;
+  free_votes?: number;
+  paid_votes?: number;
+  fans: number;
+  seasons?: number;
+  first_vote: number | null; // null: todavía sin votos
+};
+
+export type SeasonInfo = {
+  number: number;
+  starts_at: string;
+  ends_at: string | null;
+  snapshot_hash: string | null;
+  total_votes: number | null;
+};
+
+export type Sibling = {
+  ranking: string;
+  title: string;
+  dimension: string | null;
+  dimension_name?: string | null;
+};
+
+export type RankingInfo = {
+  community: string;
+  community_name?: string;
+  ranking: string;
+  title: string;
+  description?: string;
+  status: string;
+  anchor?: string;
+  dimension: string | null;
+  dimension_name?: string | null;
+  general: string | null;
+  dimensions: Sibling[];
+  move_cooldown_seconds: number;
+  cost_unit: number;
+  max_paid_votes?: number; // tope de votos pagados por wallet y temporada
+  seasons: SeasonInfo[];
+};
+
+export type PositionChange = {
+  at: number;
+  candidate: string;
+  position: number;
+  votes: number;
+};
+
+export type History = {
+  season: number | null;
+  starts_at?: string;
+  ends_at?: string | null;
+  changes: PositionChange[];
+};
+
+export type RadarAxis = {
+  ranking: string;
+  title: string;
+  dimension: string | null;
+  label: string;
+  total: number;
+};
+
+export type Radar = {
+  view: View;
+  axes: RadarAxis[];
+  candidates: { candidate: string; name?: string; values: number[]; positions: (number | null)[] }[];
+};
+
+export type PodiumEntry = { candidate: string; name?: string; position: number; votes: number };
+
+export type Trend = {
+  community: string;
+  community_name?: string;
+  ranking: string;
+  title: string;
+  dimension?: string | null;
+  dimension_name?: string | null;
+  season: number | null;
+  season_ends_at?: string | null;
+  recent_votes: number;
+  recent_fans: number;
+  last_vote: number | null;
+  votes: number;
+  podium: PodiumEntry[];
+  mover: { candidate: string; name?: string; from: number; to: number; gain: number } | null;
+};
+
+export type Trends = { days: number; since?: string; rankings: Trend[] };
+
+export type SearchPlace = {
+  community: string;
+  ranking: string;
+  title: string;
+  position: number | null;
+  votes: number | null;
+};
+
+export type SearchRanking = {
+  community: string;
+  community_name?: string;
+  ranking: string;
+  title: string;
+  status?: string;
+  dimension?: string | null;
+  dimension_name?: string | null;
+};
+
+export type SearchResult = {
+  query: string;
+  rankings: SearchRanking[];
+  candidates: { kind: string; kind_name?: string; slug: string; name: string; rankings: SearchPlace[] }[];
+  nodes: { kind: string; kind_name?: string; slug: string; name: string; rankings: number }[];
+};
+
+export type NetworkNode = { id: string; kind: string; slug: string; name: string };
+export type NetworkRanking = { id: string; community: string; slug: string; title: string; status: string };
+export type NetworkEdge = { type: string; source: string; target: string };
+export type Network = { nodes: NetworkNode[]; rankings: NetworkRanking[]; edges: NetworkEdge[] };
+
+export type Paradigm = {
+  provisional: boolean;
+  season_months: number;
+  first_season_starts_at: string;
+  move_cooldown_seconds: number;
+  new_member_round: { when: string; nomination_days: number };
+  cost_formula: string;
+  max_paid_votes?: number;
+};
+
+export type Config = {
+  project_account: string;
+  cost_unit_drops: number;
+  move_cooldown_seconds?: number;
+  chains: string[];
+  paradigm?: Paradigm;
+};
+
+export type TimelineVote = {
+  close_time: number;
+  chain?: string;
+  community: string;
+  ranking: string;
+  candidate: string;
+  wallet: string;
+  kind?: "free" | "paid";
+  moved?: boolean; // llegó por un cambio del voto gratis
+  in_force?: boolean; // false: voto gratis que después se movió a otro candidato
+};
+
+export type Loaded<T> = { data: T; demo: boolean };
