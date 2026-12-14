@@ -137,3 +137,67 @@ def test_leader_change_bonus(store, portada):
     heat = 0.5 ** 2 + 0.5 ** (2 / 24) + 0.5 ** (1 / 24)
     heat += 2 * (0.5 ** 2 + 0.5 ** (2 / 24) + 0.5 ** (1 / 24))
     assert magos["score"] == pytest.approx(heat * 1.5 + paradigma.TREND_NEW_BOOST, abs=0.05)
+
+
+def _topics(conn) -> dict[str, datetime]:
+    rid = catalog.ranking_id(conn, GC, GR)
+    return {r["slug"]: r["joined_at"] for r in conn.execute(
+        "SELECT n.slug::text AS slug, rc.joined_at FROM ranking_candidates rc "
+        "JOIN nodes n ON n.id = rc.node_id WHERE rc.ranking_id = %s", (rid,)).fetchall()}
+
+
+def _catalogo(community: str, ranking: str, candidates: list[str], season: list[dict]) -> dict:
+    return {
+        "nodes": [{"kind": "comunidad", "slug": community, "name": community.capitalize()}]
+                 + [{"kind": "candidato", "slug": c, "name": c.capitalize()} for c in candidates],
+        "rankings": [{"community": community, "slug": ranking, "title": f"¿{ranking}?",
+                      "seasons": season, "candidates": candidates}],
+    }
+
+
+def test_a_new_catalog_joins_the_general_ranking(store, pool):
+    start = (datetime.now(timezone.utc) - timedelta(days=30)).replace(microsecond=0)
+    season = [{"number": 1, "starts_at": start.isoformat()}]
+    with pool.connection() as conn:
+        # El catálogo de la portada llega solo, todavía sin temas.
+        catalog.load(conn, {
+            "nodes": [{"kind": "comunidad", "slug": GC, "name": "voteRanking"}],
+            "rankings": [{"community": GC, "slug": GR, "title": "¿Qué tema te importa más?",
+                          "members_from": "temas", "seasons": season}],
+        })
+        assert _topics(conn) == {}
+        # Un catálogo aparte, que no trae el ranking general: su tema entra
+        # en la lista fundadora, al inicio de la temporada.
+        catalog.load(conn, _catalogo("lenguajes", "mejor-lenguaje", ["python", "rust"], season))
+        assert _topics(conn) == {"lenguajes": start}
+        # El siguiente catálogo entra después, desde abajo; repetir no duplica.
+        catalog.load(conn, _catalogo("rios", "mas-largo", ["nilo", "amazonas"], season))
+        catalog.load(conn, _catalogo("lenguajes", "mejor-lenguaje", ["python", "rust"], season))
+        joined = _topics(conn)
+    assert sorted(joined) == ["lenguajes", "rios"]
+    assert joined["rios"] > joined["lenguajes"]
+    assert [r["candidate"] for r in store.ranking(GC, GR)] == ["lenguajes", "rios"]
+
+
+def test_without_general_ranking_loading_changes_nothing(pool):
+    season = [{"number": 1, "starts_at": "2026-12-01T00:00:00Z"}]
+    with pool.connection() as conn:
+        catalog.load(conn, _catalogo("lenguajes", "mejor-lenguaje", ["python", "rust"], season))
+        assert catalog.sync_general(conn) == 0
+        assert conn.execute("SELECT count(*) AS n FROM rankings").fetchone()["n"] == 1
+
+
+def test_a_forum_ranking_joins_the_general_ranking(pool, portada):
+    from voteranking_indexer.forum import Forum
+
+    admin_wallet = "rFundadorJuanAdminXXXXXXXXXXX"
+    forum = Forum(pool, admin_wallets=(admin_wallet,), practice_login=True)
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    with pool.connection() as conn:
+        session = forum._open_session(conn, admin_wallet, "wallet", now)
+    admin = forum.session(session["token"], now)
+    forum.create_ranking(admin, "dragones", "mas-temido", "¿Cuál es el dragón más temido?", now=now)
+    with pool.connection() as conn:
+        joined = _topics(conn)
+    assert joined["dragones"] == now
+    assert joined["dragones"] > joined["magos"]

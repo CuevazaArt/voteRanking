@@ -9,7 +9,7 @@ Juan eligió la forma **B** el 14 de diciembre de 2026: **los fans votan qué te
 - Un **tema** es el nodo donde se ancla un ranking que no es dimensión: Magos, Kaiju, Pilotos. Cada tema es un candidato del ranking general.
 - El ranking general es un ranking como cualquier otro: vive en la comunidad `voteranking` con el slug `gran-ranking`, tiene temporadas, voto gratis movible y votos pagados con el mismo memo de siempre. No hay reglas nuevas.
 - Junto a cada tema, la portada muestra su ranking más votado de la temporada y quién va primero en él, con un enlace.
-- **Quién entra:** todo tema empieza en 0 votos. Los temas fundadores entran juntos al inicio de la temporada; un tema nuevo entra después, desde abajo. Por ahora lo decide el staff: al cargar el catálogo (`seed`), el lector agrega los temas que falten (`catalog.sync_topics`). Cuando el foro cure rankings nuevos, se podrá llamar lo mismo desde ahí.
+- **Quién entra:** todo tema empieza en 0 votos. Los temas fundadores entran juntos al inicio de la temporada; un tema nuevo entra después, desde abajo. Entra solo: cada vez que se carga cualquier catálogo (`seed`) o el admin crea un ranking en el foro, el lector suma al ranking general los temas que le falten (`catalog.sync_general`). Un tema cuyo ranking se archiva sigue en la lista; sacarlo es decisión del staff.
 - Los nombres de la comunidad y del ranking están en `indexer/voteranking_indexer/paradigma.py` (`GENERAL_COMMUNITY`, `GENERAL_RANKING`). Los slugs quedan en la cadena con cada voto: no se cambian.
 
 ## 2. De B a C, temporada por temporada (propuesta)
@@ -72,7 +72,7 @@ Falta la revisión con navegador, lector de pantalla y Axe, prevista para la alp
 | Qué | Dónde |
 |---|---|
 | Valores provisionales (ranking general y tendencia) | `indexer/voteranking_indexer/paradigma.py` |
-| Temas del ranking general | `catalog.sync_topics`, `"members_from": "temas"` en el catálogo |
+| Temas del ranking general | `catalog.sync_general` (al cargar catálogos y al crear rankings en el foro), `catalog.sync_topics`, `"members_from": "temas"` en el catálogo |
 | Portada y tendencias en la API | `store.home`, `store.trends`; `GET /home`, `GET /trends`; pruebas en `indexer/tests/test_portada.py` |
 | Reposo, fiesta, puntaje y tiempos del carrusel | `frontend/lib/portada.ts`, `portada.test.ts` |
 | Ranking general en la web | `frontend/components/GrandRanking.tsx` (usa `VoteArena`) |

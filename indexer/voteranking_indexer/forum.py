@@ -779,6 +779,8 @@ class Forum:
                 raise ForumError(409, "exists", "Ese ranking ya existe")
             rid = catalog.add_ranking(conn, community, slug, title, description=description.strip()[:2000],
                                       status="nomination")
+            # Su comunidad entra como tema del ranking general de la portada.
+            catalog.sync_general(conn, at=now)
             plan = ciclo.plan_round(1, opens_at or now, nomination_days, curation_days)
             conn.execute(
                 "INSERT INTO ranking_rounds (ranking_id, number, opens_at, nominations_close_at, closes_at) "
