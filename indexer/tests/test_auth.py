@@ -44,7 +44,7 @@ def test_a_challenge_that_changes_the_account_is_refused():
     with pytest.raises(auth.AuthError, match="cambios"):
         auth.read_signed_challenge(signed_challenge(wallet, message, set_flag=AccountSetAsfFlag.ASF_REQUIRE_DEST))
     with pytest.raises(auth.AuthError, match="cambios"):
-        auth.read_signed_challenge(signed_challenge(wallet, message, domain="6578616D706C652E636F6D"))
+        auth.read_signed_challenge(signed_challenge(wallet, message, domain="6578616d706c652e636f6d"))
 
 
 def test_other_transactions_are_refused():

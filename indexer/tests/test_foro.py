@@ -379,7 +379,7 @@ def test_a_ranking_goes_through_the_whole_cycle(pool, store, forum, chain):
     assert cycle["current_round"]["opens_at"] == "2027-03-01T00:00:00Z"
     viserion = forum.nominate(fans[0], "dragones", "mas-temido", "Viserion", "Faltaba en la primera lista", now=t3)
     with pytest.raises(ForumError) as member:
-        forum.nominate(fans[1], "dragones", "mas-temido", "smaug", "Otra vez", now=t3)
+        forum.nominate(fans[1], "dragones", "mas-temido", "smaug", "Otra vez, por si acaso", now=t3)
     assert code(member) == "already_member"
     t4 = at("2027-03-23 00:00")
     # Antes de cerrar la lista, votarlo no cuenta.
