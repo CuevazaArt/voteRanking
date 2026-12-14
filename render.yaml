@@ -34,9 +34,9 @@ services:
       - key: VR_POLL_SECONDS
         value: "5"
       # Espera, en segundos, entre un cambio del voto gratis y el siguiente.
-      # Provisional (un día): la duración definitiva está por decidir.
+      # Provisional (7 días), del paradigma inicial: se ajusta con la experiencia.
       - key: VR_MOVE_COOLDOWN_SECONDS
-        value: "86400"
+        value: "604800"
       # Carga el catálogo de ejemplo (magos, kaiju, pilotos) al arrancar.
       # Mientras no exista el foro, es lo que se puede votar en la Testnet.
       - key: VR_SEED_EXAMPLE

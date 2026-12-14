@@ -28,6 +28,8 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - name: Pruebas unitarias
+        run: npm test
       - name: Revisar tipos
         run: npm run typecheck
       - name: Compilar

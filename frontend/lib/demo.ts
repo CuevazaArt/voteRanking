@@ -1,0 +1,262 @@
+// Datos de ejemplo para ver la web sin el lector en Python (por ejemplo, en
+// una vista previa de Vercel antes de tener Render y Neon). Siguen el
+// catálogo de ejemplo del lector (indexer/voteranking_indexer/catalogo_ejemplo.json)
+// y las mismas reglas de orden. Los votos son inventados y siempre los mismos.
+import {
+  replayHistory,
+  searchCatalog,
+  shares,
+  standings,
+  type CatalogForSearch,
+  type DemoVote,
+} from "./explorer";
+import type {
+  History,
+  Network,
+  Radar,
+  RankingInfo,
+  RankingRow,
+  RankingSummary,
+  SearchResult,
+  TimelineVote,
+  Trends,
+  View,
+} from "./types";
+
+const KIND_NAMES: Record<string, string> = {
+  comunidad: "Comunidad", categoria: "Categoría", dimension: "Dimensión", candidato: "Candidato",
+};
+
+const NODES: { kind: string; kind_name: string; slug: string; name: string }[] = [
+  ["comunidad", "magos", "Magos"], ["comunidad", "kaiju", "Kaiju"], ["comunidad", "pilotos", "Pilotos"],
+  ["categoria", "literatura-fantastica", "Literatura fantástica"], ["categoria", "comics", "Cómics"],
+  ["categoria", "cine-de-monstruos", "Cine de monstruos"], ["categoria", "formula-1", "Fórmula 1"],
+  ["dimension", "poder", "Poder"], ["dimension", "carisma", "Carisma"],
+  ["dimension", "velocidad", "Velocidad"], ["dimension", "constancia", "Constancia"],
+  ["candidato", "merlin", "Merlín"], ["candidato", "gandalf", "Gandalf"],
+  ["candidato", "dumbledore", "Dumbledore"], ["candidato", "rincewind", "Rincewind"],
+  ["candidato", "zatanna", "Zatanna"], ["candidato", "godzilla", "Godzilla"],
+  ["candidato", "ghidorah", "Ghidorah"], ["candidato", "mothra", "Mothra"],
+  ["candidato", "gamera", "Gamera"], ["candidato", "senna", "Senna"],
+  ["candidato", "schumacher", "Schumacher"], ["candidato", "hamilton", "Hamilton"],
+  ["candidato", "fangio", "Fangio"],
+].map(([kind, slug, name]) => ({ kind, slug, name, kind_name: KIND_NAMES[kind] ?? kind }));
+
+const EDGES: [string, string, string][] = [
+  ["pertenece-a", "merlin", "magos"], ["pertenece-a", "gandalf", "magos"],
+  ["pertenece-a", "dumbledore", "magos"], ["pertenece-a", "rincewind", "magos"],
+  ["pertenece-a", "zatanna", "magos"], ["pertenece-a", "gandalf", "literatura-fantastica"],
+  ["pertenece-a", "dumbledore", "literatura-fantastica"], ["pertenece-a", "rincewind", "literatura-fantastica"],
+  ["pertenece-a", "zatanna", "comics"], ["pertenece-a", "godzilla", "kaiju"],
+  ["pertenece-a", "ghidorah", "kaiju"], ["pertenece-a", "mothra", "kaiju"],
+  ["pertenece-a", "gamera", "kaiju"], ["pertenece-a", "cine-de-monstruos", "kaiju"],
+  ["pertenece-a", "senna", "pilotos"], ["pertenece-a", "schumacher", "pilotos"],
+  ["pertenece-a", "hamilton", "pilotos"], ["pertenece-a", "fangio", "pilotos"],
+  ["pertenece-a", "formula-1", "pilotos"], ["relacionado-con", "merlin", "gandalf"],
+];
+
+type DemoRanking = {
+  community: string;
+  ranking: string;
+  title: string;
+  dimension?: string;
+  general?: string;
+  candidates: string[];
+  votes: number; // cuántos votos inventar
+};
+
+const RANKINGS: DemoRanking[] = [
+  { community: "magos", ranking: "mas-poderoso", title: "¿Qué mago es el más poderoso?",
+    candidates: ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"], votes: 48 },
+  { community: "magos", ranking: "mas-carismatico", title: "¿Qué mago tiene más carisma?",
+    dimension: "carisma", general: "mas-poderoso",
+    candidates: ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"], votes: 22 },
+  { community: "kaiju", ranking: "mas-temible", title: "¿Qué kaiju es el más temible?",
+    candidates: ["godzilla", "ghidorah", "mothra", "gamera"], votes: 36 },
+  { community: "pilotos", ranking: "mejor-de-la-historia", title: "¿Quién es el mejor piloto de la historia?",
+    candidates: ["senna", "schumacher", "hamilton", "fangio"], votes: 41 },
+  { community: "pilotos", ranking: "mas-veloz", title: "¿Quién es el piloto más veloz?",
+    dimension: "velocidad", general: "mejor-de-la-historia",
+    candidates: ["senna", "schumacher", "hamilton", "fangio"], votes: 18 },
+  { community: "pilotos", ranking: "mas-constante", title: "¿Quién es el piloto más constante?",
+    dimension: "constancia", general: "mejor-de-la-historia",
+    candidates: ["senna", "schumacher", "hamilton", "fangio"], votes: 15 },
+];
+
+// El paradigma provisional: temporadas trimestrales desde el 1 de diciembre de 2026.
+const SEASONS = [
+  ["2026-12-01T00:00:00Z", "2027-03-01T00:00:00Z"],
+  ["2027-03-01T00:00:00Z", "2027-06-01T00:00:00Z"],
+  ["2027-06-01T00:00:00Z", "2027-09-01T00:00:00Z"],
+  ["2027-09-01T00:00:00Z", "2027-12-01T00:00:00Z"],
+];
+const SEASON_START = Date.parse(SEASONS[0][0]) / 1000;
+const COOLDOWN = 7 * 86400;
+
+const nameOf = (slug: string) => NODES.find((n) => n.slug === slug)?.name ?? slug;
+const communityName = (slug: string) => nameOf(slug);
+
+function seeded(text: string) {
+  let seed = 0;
+  for (const ch of text) seed = (seed * 31 + ch.charCodeAt(0)) % 233280;
+  return () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+}
+
+/** Votos inventados: la preferencia de los fans cambia con el tiempo, para
+ * que la gráfica de posiciones tenga subidas y bajadas. */
+function votesOf(r: DemoRanking): DemoVote[] {
+  const rand = seeded(`${r.community}/${r.ranking}`);
+  const now = Math.floor(Date.now() / 1000);
+  const end = Math.min(now, Date.parse(SEASONS[0][1]) / 1000);
+  const span = Math.max(3600, end - SEASON_START);
+  const out: DemoVote[] = [];
+  for (let i = 0; i < r.votes; i++) {
+    const t = Math.pow(rand(), 0.7); // más votos recientes
+    const at = Math.floor(SEASON_START + t * span);
+    const weights = r.candidates.map((_, k) => Math.max(0.05, 1 + (k % 2 ? t : -t) * (k + 1) * 0.6 - k * 0.15));
+    let pick = rand() * weights.reduce((a, b) => a + b, 0);
+    let idx = 0;
+    while ((pick -= weights[idx]) > 0 && idx < weights.length - 1) idx++;
+    out.push({ candidate: r.candidates[idx], wallet: `rDemo${Math.floor(rand() * 40)}`, at });
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
+
+const members = (r: DemoRanking) => r.candidates.map((slug) => ({ slug, name: nameOf(slug) }));
+const find = (community: string, ranking: string) =>
+  RANKINGS.find((r) => r.community === community && r.ranking === ranking);
+
+export function demoRanking(community: string, ranking: string, _view: View = "today"): RankingRow[] {
+  // En el ejemplo solo hay una temporada que ya empezó: hoy e histórico coinciden.
+  const r = find(community, ranking);
+  return r ? standings(members(r), votesOf(r)) : [];
+}
+
+export function demoRankings(): RankingSummary[] {
+  return RANKINGS.map((r) => ({
+    community: r.community, community_name: communityName(r.community), ranking: r.ranking,
+    title: r.title, status: "consolidated", dimension: r.dimension ?? null,
+    dimension_name: r.dimension ? nameOf(r.dimension) : null, general: r.general ?? null,
+    season: 1, votes: votesOf(r).length, alltime_votes: votesOf(r).length,
+  })).sort((a, b) => b.votes - a.votes);
+}
+
+export function demoInfo(community: string, ranking: string): RankingInfo | null {
+  const r = find(community, ranking);
+  if (!r) return null;
+  const general = r.general ?? r.ranking;
+  const family = RANKINGS.filter(
+    (x) => x.community === community && (x.ranking === general || x.general === general) && x !== r,
+  );
+  return {
+    community, community_name: communityName(community), ranking, title: r.title, description: "",
+    status: "consolidated", anchor: community, dimension: r.dimension ?? null,
+    dimension_name: r.dimension ? nameOf(r.dimension) : null, general: r.general ?? null,
+    dimensions: family.filter((x) => x.dimension).map((x) => ({
+      ranking: x.ranking, title: x.title, dimension: x.dimension!, dimension_name: nameOf(x.dimension!),
+    })).sort((a, b) => a.ranking.localeCompare(b.ranking)),
+    move_cooldown_seconds: COOLDOWN, cost_unit: 1000, max_paid_votes: 10,
+    seasons: SEASONS.map(([starts_at, ends_at], i) => ({
+      number: i + 1, starts_at, ends_at, snapshot_hash: null, total_votes: null,
+    })),
+  };
+}
+
+export function demoHistory(community: string, ranking: string): History {
+  const r = find(community, ranking);
+  if (!r) return { season: null, changes: [] };
+  return {
+    season: 1, starts_at: SEASONS[0][0], ends_at: SEASONS[0][1],
+    changes: replayHistory(members(r), votesOf(r), SEASON_START),
+  };
+}
+
+export function demoRadar(community: string, ranking: string, view: View = "today"): Radar | null {
+  const info = demoInfo(community, ranking);
+  if (!info) return null;
+  const generalSlug = info.general ?? ranking;
+  const generalInfo = demoInfo(community, generalSlug)!;
+  const family = [{ ranking: generalSlug, title: generalInfo.title, dimension: null as string | null, label: "General" },
+    ...generalInfo.dimensions.map((d) => ({
+      ranking: d.ranking, title: d.title, dimension: d.dimension, label: d.dimension_name ?? d.ranking,
+    }))];
+  const tables = family.map((f) => demoRanking(community, f.ranking, view));
+  return {
+    view,
+    axes: family.map((f, i) => ({ ...f, total: tables[i].reduce((s, row) => s + row.votes, 0) })),
+    candidates: demoRanking(community, ranking, view).map((row) => ({
+      candidate: row.candidate, name: row.name,
+      values: tables.map((t) => {
+        const idx = t.findIndex((x) => x.candidate === row.candidate);
+        return idx < 0 ? 0 : shares(t)[idx];
+      }),
+      positions: tables.map((t) => t.find((x) => x.candidate === row.candidate)?.position ?? null),
+    })),
+  };
+}
+
+export function demoTrends(days = 7, limit = 6): Trends {
+  const since = Math.floor(Date.now() / 1000) - days * 86400;
+  const rankings = RANKINGS.map((r) => {
+    const votes = votesOf(r);
+    const recent = votes.filter((v) => v.at >= since);
+    const now = standings(members(r), votes);
+    const then = standings(members(r), votes.filter((v) => v.at < since));
+    let mover: Trends["rankings"][number]["mover"] = null;
+    for (const row of now) {
+      const before = then.find((x) => x.candidate === row.candidate)!.position;
+      if (before - row.position > (mover?.gain ?? 0)) {
+        mover = { candidate: row.candidate, name: row.name, from: before, to: row.position, gain: before - row.position };
+      }
+    }
+    return {
+      community: r.community, community_name: communityName(r.community), ranking: r.ranking,
+      title: r.title, dimension: r.dimension ?? null, dimension_name: r.dimension ? nameOf(r.dimension) : null,
+      season: 1, season_ends_at: SEASONS[0][1], recent_votes: recent.length,
+      recent_fans: new Set(recent.map((v) => v.wallet)).size,
+      last_vote: votes.length ? votes[votes.length - 1].at : null, votes: votes.length,
+      podium: now.slice(0, 3).map((x) => ({ candidate: x.candidate, name: x.name, position: x.position, votes: x.votes })),
+      mover,
+    };
+  }).sort((a, b) => b.recent_votes - a.recent_votes || b.votes - a.votes);
+  return { days, rankings: rankings.slice(0, limit) };
+}
+
+export function demoSearch(query: string): SearchResult {
+  const catalog: CatalogForSearch = {
+    nodes: NODES,
+    rankings: RANKINGS.map((r) => ({
+      community: r.community, community_name: communityName(r.community), ranking: r.ranking,
+      title: r.title, dimension: r.dimension ?? null, dimension_name: r.dimension ? nameOf(r.dimension) : null,
+      general: r.general ?? null, candidates: r.candidates, rows: demoRanking(r.community, r.ranking),
+    })),
+  };
+  return searchCatalog(catalog, query);
+}
+
+export function demoNetwork(): Network {
+  const id = (slug: string) => `node:${NODES.findIndex((n) => n.slug === slug) + 1}`;
+  const rid = (r: DemoRanking) => `ranking:${RANKINGS.indexOf(r) + 1}`;
+  const edges = [
+    ...EDGES.map(([type, from, to]) => ({ type, source: id(from), target: id(to) })),
+    ...RANKINGS.flatMap((r) => r.candidates.map((c) => ({ type: "compite-en", source: id(c), target: rid(r) }))),
+    ...RANKINGS.map((r) => ({ type: "se-ancla-en", source: rid(r), target: id(r.community) })),
+    ...RANKINGS.filter((r) => r.dimension).map((r) => ({ type: "mide", source: rid(r), target: id(r.dimension!) })),
+    ...RANKINGS.filter((r) => r.general).map((r) => ({
+      type: "dimension-de", source: rid(r), target: rid(find(r.community, r.general!)!),
+    })),
+  ];
+  return {
+    nodes: NODES.map((n) => ({ id: id(n.slug), kind: n.kind, slug: n.slug, name: n.name })),
+    rankings: RANKINGS.map((r) => ({ id: rid(r), community: r.community, slug: r.ranking, title: r.title, status: "consolidated" })),
+    edges,
+  };
+}
+
+export function demoTimeline(): TimelineVote[] {
+  return RANKINGS.flatMap((r) =>
+    votesOf(r).map((v) => ({
+      close_time: v.at, community: r.community, ranking: r.ranking, candidate: v.candidate, wallet: v.wallet,
+    })),
+  ).sort((a, b) => b.close_time - a.close_time);
+}

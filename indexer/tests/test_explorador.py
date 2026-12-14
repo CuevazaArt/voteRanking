@@ -1,0 +1,202 @@
+"""El explorador: paradigma provisional, buscador, tendencias y radar."""
+
+import time
+from datetime import datetime, timedelta, timezone
+
+import pytest
+from fastapi.testclient import TestClient
+
+from voteranking_indexer import catalog, paradigma
+from voteranking_indexer.api import create_app
+from voteranking_indexer.store import fold
+
+from conftest import DAY, vote
+
+# ---- El paradigma inicial (provisional) ----
+
+
+def test_quarterly_seasons():
+    seasons = paradigma.season_plan()
+    assert [(s["number"], s["starts_at"], s["ends_at"]) for s in seasons] == [
+        (1, "2026-12-01T00:00:00Z", "2027-03-01T00:00:00Z"),   # hasta el 28 de febrero
+        (2, "2027-03-01T00:00:00Z", "2027-06-01T00:00:00Z"),
+        (3, "2027-06-01T00:00:00Z", "2027-09-01T00:00:00Z"),
+        (4, "2027-09-01T00:00:00Z", "2027-12-01T00:00:00Z"),
+    ]
+    # Seguidas, sin huecos ni encimes.
+    assert all(a["ends_at"] == b["starts_at"] for a, b in zip(seasons, seasons[1:]))
+    assert paradigma.season_plan("2027-01-01T00:00:00Z", every_months=1, count=2, first_number=5)[1] == {
+        "number": 6, "starts_at": "2027-02-01T00:00:00Z", "ends_at": "2027-03-01T00:00:00Z"}
+
+
+@pytest.mark.parametrize("start", ["2026-12-15T00:00:00Z", "2026-12-01T06:00:00Z"])
+def test_seasons_start_on_the_first_of_a_month(start):
+    with pytest.raises(ValueError):
+        paradigma.season_plan(start)
+
+
+def test_paradigm_values():
+    assert paradigma.MOVE_COOLDOWN_SECONDS == 7 * DAY
+    assert paradigma.NEW_MEMBER_ROUND_DAYS == 14
+    assert paradigma.describe(600) == {
+        "provisional": True, "season_months": 3, "first_season_starts_at": "2026-12-01T00:00:00Z",
+        "move_cooldown_seconds": 600,
+        "new_member_round": {"when": "season_start", "nomination_days": 14},
+        "cost_formula": "quadratic",
+        "max_paid_votes": 10,
+    }
+
+
+def test_config_shows_the_paradigm(store, monkeypatch):
+    monkeypatch.delenv("VR_MOVE_COOLDOWN_SECONDS", raising=False)
+    config = TestClient(create_app(store)).get("/config").json()
+    assert config["move_cooldown_seconds"] == 7 * DAY
+    assert config["paradigm"]["provisional"] is True
+    assert config["paradigm"]["season_months"] == 3
+
+
+def test_example_catalog_follows_the_paradigm(pool, store):
+    with pool.connection() as conn:
+        # Una base que ya tenía la temporada 1 abierta, sin fin (como antes).
+        catalog.load(conn, {
+            "nodes": [{"kind": "comunidad", "slug": "magos"}, {"kind": "candidato", "slug": "merlin"}],
+            "rankings": [{"community": "magos", "slug": "mas-poderoso", "title": "x",
+                          "seasons": [{"number": 1, "starts_at": "2026-12-01T00:00:00Z"}],
+                          "candidates": ["merlin"]}],
+        })
+        catalog.load(conn, catalog.example())
+        catalog.load(conn, catalog.example())  # repetir no duplica
+    seasons = store.ranking_info("magos", "mas-poderoso")["seasons"]
+    assert [(s["number"], s["starts_at"], s["ends_at"]) for s in seasons] == [
+        (1, "2026-12-01T00:00:00Z", "2027-03-01T00:00:00Z"),
+        (2, "2027-03-01T00:00:00Z", "2027-06-01T00:00:00Z"),
+        (3, "2027-06-01T00:00:00Z", "2027-09-01T00:00:00Z"),
+        (4, "2027-09-01T00:00:00Z", "2027-12-01T00:00:00Z"),
+    ]
+
+
+# ---- Buscador ----
+
+
+def test_fold_matches_the_database(pool):
+    samples = ["Merlín", "MÁS-poderoso", "Fórmula_1", "Ñandú Çà"]
+    with pool.connection() as conn:
+        for text in samples:
+            db_value = conn.execute("SELECT vr_fold(%s) AS f", (text,)).fetchone()["f"]
+            assert " ".join(db_value.split()) == fold(text)
+    assert fold("  Merlín  el-Mago ") == "merlin el mago"
+
+
+@pytest.fixture
+def example(pool):
+    with pool.connection() as conn:
+        catalog.load(conn, catalog.example())
+
+
+def test_search(store, example):
+    client = TestClient(create_app(store))
+    found = client.get("/search", params={"q": "MERLIN"}).json()
+    assert [c["slug"] for c in found["candidates"]] == ["merlin"]
+    merlin = found["candidates"][0]
+    assert merlin["name"] == "Merlín"
+    assert {(r["community"], r["ranking"]) for r in merlin["rankings"]} == {
+        ("magos", "mas-poderoso"), ("magos", "mas-carismatico")}
+    # Sin acentos ni guiones: "mas poderoso" encuentra el slug "mas-poderoso".
+    assert [r["ranking"] for r in store.search("mas poderoso")["rankings"]] == ["mas-poderoso"]
+    # Por comunidad: el general antes que sus dimensiones.
+    assert [r["ranking"] for r in store.search("pilotos")["rankings"]] == [
+        "mejor-de-la-historia", "mas-constante", "mas-veloz"]
+    # Una dimensión se encuentra como nodo y por su ranking.
+    carisma = store.search("carisma")
+    assert [r["ranking"] for r in carisma["rankings"]] == ["mas-carismatico"]
+    assert [(n["slug"], n["kind"], n["rankings"]) for n in carisma["nodes"]] == [("carisma", "dimension", 1)]
+    # Lo que empieza con el texto sale primero.
+    assert [c["slug"] for c in store.search("ga")["candidates"]][:2] == ["gamera", "gandalf"]
+
+
+@pytest.mark.parametrize("query", ["", "   ", "%", "_", "zzz-no-existe"])
+def test_search_without_results(store, example, query):
+    found = store.search(query)
+    assert (found["rankings"], found["candidates"], found["nodes"]) == ([], [], [])
+
+
+# ---- Tendencias ----
+
+
+@pytest.fixture
+def live(pool):
+    """Dos rankings con una temporada que corre hoy (empezó hace 30 días)."""
+    start = (datetime.now(timezone.utc) - timedelta(days=30)).replace(microsecond=0)
+    season = [{"number": 1, "starts_at": start.isoformat()}]
+    with pool.connection() as conn:
+        catalog.load(conn, {
+            "nodes": [{"kind": "comunidad", "slug": "magos", "name": "Magos"},
+                      {"kind": "comunidad", "slug": "kaiju", "name": "Kaiju"}]
+                     + [{"kind": "candidato", "slug": s} for s in
+                        ("merlin", "gandalf", "dumbledore", "godzilla", "mothra")],
+            "rankings": [
+                {"community": "magos", "slug": "mas-poderoso", "title": "¿Qué mago es el más poderoso?",
+                 "seasons": season, "candidates": ["merlin", "gandalf", "dumbledore"]},
+                {"community": "kaiju", "slug": "mas-temible", "title": "¿Qué kaiju es el más temible?",
+                 "seasons": season, "candidates": ["godzilla", "mothra"]},
+            ],
+        })
+    return int(time.time())
+
+
+def test_trends(store, live):
+    now = live
+    # Hace 10 días Merlín toma la punta en magos; kaiju tiene más votos viejos.
+    store.record_vote(vote("A", "w1", "merlin", now - 10 * DAY))
+    for i, wallet in enumerate(("k1", "k2", "k3")):
+        store.record_vote(vote(f"K{i}", wallet, "godzilla", now - 20 * DAY, community="kaiju",
+                               ranking="mas-temible"))
+    # En la última semana Dumbledore sube del 3º al 1º.
+    store.record_vote(vote("B", "w2", "dumbledore", now - 2 * DAY))
+    store.record_vote(vote("C", "w3", "dumbledore", now - 1 * DAY))
+    trends = TestClient(create_app(store)).get("/trends", params={"days": 7}).json()
+    first, second = trends["rankings"]
+    assert (first["ranking"], first["recent_votes"], first["recent_fans"], first["votes"]) == (
+        "mas-poderoso", 2, 2, 3)
+    assert [(p["candidate"], p["votes"]) for p in first["podium"]] == [
+        ("dumbledore", 2), ("merlin", 1), ("gandalf", 0)]
+    assert first["mover"] == {"candidate": "dumbledore", "name": "Dumbledore", "from": 3, "to": 1, "gain": 2}
+    assert first["season"] == 1 and first["community_name"] == "Magos"
+    # Kaiju no tuvo votos esta semana: queda detrás y sin nadie que suba.
+    assert (second["ranking"], second["recent_votes"], second["votes"], second["mover"]) == (
+        "mas-temible", 0, 3, None)
+    # Con un mes de ventana los dos suman 3 votos recientes y 3 en la temporada:
+    # desempata el voto más reciente, que es de magos.
+    month = store.trends(days=30)["rankings"]
+    assert [(r["ranking"], r["recent_votes"]) for r in month[:2]] == [
+        ("mas-poderoso", 3), ("mas-temible", 3)]
+    assert len(store.trends(limit=1)["rankings"]) == 1
+
+
+def test_trends_without_votes(store, example):
+    trends = store.trends()
+    assert len(trends["rankings"]) == 6
+    assert all(r["recent_votes"] == 0 and r["mover"] is None for r in trends["rankings"])
+
+
+# ---- Radar por dimensiones ----
+
+
+def test_radar(store, example):
+    at = "2026-12-05 12:00"
+    store.record_vote(vote("A", "w1", "senna", at, community="pilotos", ranking="mejor-de-la-historia"))
+    store.record_vote(vote("B", "w2", "fangio", at, community="pilotos", ranking="mejor-de-la-historia"))
+    store.record_vote(vote("C", "w1", "senna", at, community="pilotos", ranking="mas-veloz"))
+    client = TestClient(create_app(store))
+    radar = client.get("/rankings/pilotos/mejor-de-la-historia/radar", params={"view": "alltime"}).json()
+    assert [(a["ranking"], a["label"], a["total"]) for a in radar["axes"]] == [
+        ("mejor-de-la-historia", "General", 2), ("mas-constante", "Constancia", 0),
+        ("mas-veloz", "Velocidad", 1)]
+    values = {c["candidate"]: c["values"] for c in radar["candidates"]}
+    assert values["senna"] == [50.0, 0, 100.0]
+    assert values["fangio"] == [50.0, 0, 0.0]
+    # Desde una dimensión se ve la misma familia, con el general primero.
+    sibling = store.radar("pilotos", "mas-veloz", "alltime")
+    assert [a["ranking"] for a in sibling["axes"]] == ["mejor-de-la-historia", "mas-constante", "mas-veloz"]
+    assert sibling["candidates"][0]["candidate"] == "senna"
+    assert client.get("/rankings/pilotos/no-existe/radar").status_code == 404

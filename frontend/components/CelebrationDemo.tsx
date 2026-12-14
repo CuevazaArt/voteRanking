@@ -1,23 +1,32 @@
 "use client";
 import { useEffect, useState } from "react";
-import { celebrate, setSoundEnabled, soundEnabled } from "@/lib/celebrate";
+import { motion } from "motion/react";
+import { celebrate } from "@/lib/celebrate";
+import { cue, onSoundChange, setUiSoundEnabled, uiSoundEnabled } from "@/lib/sound";
 
-// Botones para probar la celebración y activar o silenciar la fanfarria.
+// Prueba de la celebración y el ajuste de los sonidos de la interfaz.
 export default function CelebrationDemo() {
-  const [sound, setSound] = useState(true);
-  useEffect(() => setSound(soundEnabled()), []);
+  const [ui, setUi] = useState(false);
+  useEffect(() => {
+    setUi(uiSoundEnabled());
+    return onSoundChange(() => setUi(uiSoundEnabled()));
+  }, []);
   return (
-    <span className="vote">
-      <button onClick={() => celebrate(1)}>Probar celebración</button>
-      <button onClick={() => celebrate(5)}>Voto fuerte</button>
-      <label>
+    <div className="vote">
+      <motion.button type="button" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.92 }} onClick={() => celebrate(1)}>
+        Probar celebración
+      </motion.button>
+      <motion.button type="button" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.92 }} onClick={() => celebrate(5)}>
+        Voto fuerte
+      </motion.button>
+      <label className="check">
         <input
           type="checkbox"
-          checked={sound}
-          onChange={(e) => { setSound(e.target.checked); setSoundEnabled(e.target.checked); }}
-        />{" "}
-        Fanfarria
+          checked={ui}
+          onChange={(e) => { setUiSoundEnabled(e.target.checked); if (e.target.checked) cue("switch"); }}
+        />
+        Sonidos de la interfaz
       </label>
-    </span>
+    </div>
   );
 }

@@ -15,6 +15,8 @@ from importlib.resources import files
 from psycopg import Connection
 from psycopg.types.json import Jsonb
 
+from . import paradigma
+
 
 def _when(value: str | datetime | None) -> datetime | None:
     if value is None or isinstance(value, datetime):
@@ -160,7 +162,17 @@ def load(conn: Connection, data: dict) -> dict:
             status=r.get("status", "nomination"), description=r.get("description", ""),
             move_cooldown_seconds=r.get("move_cooldown_seconds"), cost_unit=r.get("cost_unit"),
         )
-        seasons = r.get("seasons", [])
+        seasons = list(r.get("seasons", []))
+        if "season_plan" in r:
+            # El paradigma provisional (paradigma.py): temporadas trimestrales
+            # generadas, en vez de escribirlas una por una.
+            plan = r["season_plan"] or {}
+            seasons += paradigma.season_plan(
+                plan.get("first_starts_at", paradigma.FIRST_SEASON_STARTS_AT),
+                plan.get("every_months", paradigma.SEASON_MONTHS),
+                plan.get("count", paradigma.SEASONS_AHEAD),
+                plan.get("first_number", len(seasons) + 1),
+            )
         for season in seasons:
             add_season(conn, rid, season["number"], season["starts_at"], season.get("ends_at"))
         default_joined = r.get("joined_at") or (seasons[0]["starts_at"] if seasons else None)
