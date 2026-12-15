@@ -690,6 +690,7 @@ export const PT: Textos = {
       duplicate: "Alguém já indicou esse nome nesta rodada.",
       exists: "Esse ranking já existe.",
       is_admin: "Essa carteira é admin por configuração.",
+      admin_only: "Só o admin pode pausar ou tirar a pausa de alguém da moderação.",
       locked: "Este tópico está fechado para respostas.",
       no_round: "Não há nenhuma rodada aberta.",
       not_closed: "Essa rodada ainda não tem lista final.",
@@ -828,6 +829,7 @@ export const PT: Textos = {
       motivoDelEquipo: (motivo: string) => `Motivo da equipe: ${motivo}`,
       retirar: "Retirar minha indicação",
       confirmarRetiro: (nombre: string) => `Retirar a indicação de ${nombre}?`,
+      oculta: "Indicação oculta pela moderação",
     },
     curar: {
       aprobar: "Aprovar",
@@ -925,6 +927,8 @@ export const PT: Textos = {
         nomination: "a indicação",
       },
       ronda: (n: number) => `rodada ${n}`,
+      /** En lugar del nombre de una postulación cuyo hilo está oculto. */
+      oculta: "(oculta pela moderação)",
     },
     cola: {
       titulo: "Para revisar",
@@ -934,6 +938,8 @@ export const PT: Textos = {
       enHilo: "{reportes} sobre o tópico {hilo}",
       enMensaje: "{reportes} sobre uma mensagem em {hilo}",
       yaOculto: " (já oculto)",
+      /** Cuántos de esos reportes son de wallets nuevas (no suman para ocultar). */
+      nuevas: (n: number) => (n === 1 ? " (1 é de uma carteira nova: não conta para ocultar)" : ` (${numero(n)} são de carteiras novas: não contam para ocultar)`),
       sinTexto: "Sem texto",
       detalle: (motivos: string) => `Motivos: ${motivos}. Autoria: {autor}.`,
     },
@@ -965,7 +971,7 @@ export const PT: Textos = {
     },
     pausa: {
       titulo: "Pausar uma carteira",
-      nota: "Enquanto a pausa durar, ela não pode escrever, indicar nem denunciar. Ler, pode.",
+      nota: "Enquanto a pausa durar, ela não pode escrever, indicar nem denunciar, e quem é da moderação também não modera. Ler, pode. Só o admin pausa alguém da moderação.",
       wallet: "Carteira",
       dias: "Dias (0 tira a pausa)",
       motivo: "Motivo (é publicado)",

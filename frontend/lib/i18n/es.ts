@@ -688,6 +688,7 @@ export const ES = {
       bad_data: "Revisa los datos: algo no tiene el formato esperado.",
       no_sign: "Esta wallet todavía no puede firmar para entrar al foro.",
       practice_disabled: "Este servidor no acepta wallets de práctica en el foro. Conecta Xaman para entrar.",
+      admin_only: "Solo el admin puede pausar o quitar la pausa a alguien de moderación.",
       entrar: "No se pudo entrar al foro.",
     } as Record<string, string>,
     hilo: {
@@ -797,6 +798,7 @@ export const ES = {
       motivoDelEquipo: (motivo: string) => `Motivo del equipo: ${motivo}`,
       retirar: "Retirar mi postulación",
       confirmarRetiro: (nombre: string) => `¿Retirar la postulación de ${nombre}?`,
+      oculta: "Postulación oculta por moderación",
     },
     curar: {
       aprobar: "Aprobar",
@@ -891,6 +893,8 @@ export const ES = {
         nomination: "la postulación",
       },
       ronda: (n: number) => `ronda ${n}`,
+      /** En lugar del nombre de una postulación cuyo hilo está oculto. */
+      oculta: "(oculta por moderación)",
     },
     cola: {
       titulo: "Por revisar",
@@ -900,6 +904,8 @@ export const ES = {
       enHilo: "{reportes} sobre el hilo {hilo}",
       enMensaje: "{reportes} sobre un mensaje en {hilo}",
       yaOculto: " (ya oculto)",
+      /** Cuántos de esos reportes son de wallets nuevas (no suman para ocultar). */
+      nuevas: (n: number) => (n === 1 ? " (1 es de una wallet nueva: no suma para ocultar)" : ` (${numero(n)} son de wallets nuevas: no suman para ocultar)`),
       sinTexto: "Sin texto",
       detalle: (motivos: string) => `Motivos: ${motivos}. Autor: {autor}.`,
     },
@@ -931,7 +937,7 @@ export const ES = {
     },
     pausa: {
       titulo: "Pausar una wallet",
-      nota: "Mientras dura la pausa no puede escribir, postular ni reportar. Leer sí.",
+      nota: "Mientras dura la pausa no puede escribir, postular ni reportar, y si es de moderación tampoco modera. Leer sí. A alguien de moderación solo lo pausa el admin.",
       wallet: "Wallet",
       dias: "Días (0 quita la pausa)",
       motivo: "Motivo (se publica)",

@@ -679,6 +679,7 @@ export const JA: Textos = {
       duplicate: "このラウンドでは、その名前がすでにノミネートされています。",
       exists: "そのランキングはすでにあります。",
       is_admin: "そのウォレットは、設定で管理者になっています。",
+      admin_only: "モデレーターの一時停止と解除ができるのは管理者だけです。",
       locked: "このスレッドは返信を締め切っています。",
       no_round: "いま開いているラウンドはありません。",
       not_closed: "そのラウンドには、まだ最終リストがありません。",
@@ -817,6 +818,7 @@ export const JA: Textos = {
       motivoDelEquipo: (motivo: string) => `運営チームからの理由：${motivo}`,
       retirar: "ノミネートを取り下げる",
       confirmarRetiro: (nombre: string) => `${nombre}のノミネートを取り下げますか？`,
+      oculta: "モデレーションで非表示になったノミネート",
     },
     curar: {
       aprobar: "承認する",
@@ -911,6 +913,8 @@ export const JA: Textos = {
         nomination: "候補",
       },
       ronda: (n: number) => `ラウンド${n}`,
+      /** En lugar del nombre de una postulación cuyo hilo está oculto. */
+      oculta: "（モデレーションで非表示）",
     },
     cola: {
       titulo: "確認待ち",
@@ -920,6 +924,8 @@ export const JA: Textos = {
       enHilo: "{reportes}：スレッド「{hilo}」",
       enMensaje: "{reportes}：「{hilo}」内のメッセージ",
       yaOculto: "（非表示済み）",
+      /** Cuántos de esos reportes son de wallets nuevas (no suman para ocultar). */
+      nuevas: (n: number) => `（うち${cuenta(n, "件")}は新しいウォレットからで、非表示の判定には数えません）`,
       sinTexto: "本文なし",
       detalle: (motivos: string) => `理由：${motivos}。投稿者：{autor}`,
     },
@@ -951,7 +957,7 @@ export const JA: Textos = {
     },
     pausa: {
       titulo: "ウォレットを一時停止する",
-      nota: "一時停止中は、書き込み・ノミネート・報告ができません。読むことはできます。",
+      nota: "一時停止中は、書き込み・ノミネート・報告ができず、モデレーターならモデレーションもできません。読むことはできます。モデレーターを一時停止できるのは管理者だけです。",
       wallet: "ウォレット",
       dias: "日数（0で一時停止を解除）",
       motivo: "理由（公開されます）",
