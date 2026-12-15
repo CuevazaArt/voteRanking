@@ -1,8 +1,10 @@
 "use client";
+import { useZonaLocal } from "@/components/Fecha";
 import { useCallback, useEffect, useState } from "react";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { useTextos } from "@/components/Idioma";
 import { enlaceDeRespuesta, ESTADOS, type Bandeja, type Estado, type Mensaje } from "@/lib/contacto";
+import { fechaOficial } from "@/lib/fechas";
 import { can } from "@/lib/forum";
 
 type Filtro = Estado | "all";
@@ -15,6 +17,7 @@ const POR_PAGINA = 30;
 export default function ContactInbox() {
   const { member, available, ready } = useForum();
   const todos = useTextos();
+  const zona = useZonaLocal();
   const t = todos.contacto.bandeja;
   const motivos = todos.contacto.formulario.motivos;
   const admin = can(member, "admin");
@@ -53,7 +56,7 @@ export default function ContactInbox() {
     }
   }
 
-  const fecha = (iso: string) => new Date(iso).toLocaleString(todos.localidad, { dateStyle: "medium", timeStyle: "short" });
+  const fecha = (iso: string) => fechaOficial(iso, todos, { zona, hora: true, estilo: "corto" });
   const total = cuentas.new + cuentas.attended + cuentas.discarded;
 
   return (

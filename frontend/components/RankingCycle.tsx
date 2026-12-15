@@ -4,9 +4,11 @@ import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } 
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { Enlace, useDecir, useRuta, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
+import { useZonaLocal } from "@/components/Fecha";
 import { useWallet } from "@/components/WalletProvider";
+import { fechaOficial } from "@/lib/fechas";
 import {
-  anchorTransaction, can, checkLength, LIMITS, longDay, roundSentence, roundTimeline, SLUG, sortNominations,
+  anchorTransaction, can, checkLength, LIMITS, roundSentence, roundTimeline, SLUG, sortNominations,
   suggestSlug, type Cycle, type Nomination, type Round,
 } from "@/lib/forum";
 import type { SignPrompt } from "@/lib/wallets";
@@ -20,6 +22,7 @@ export default function RankingCycle({ community, ranking }: { community: string
   const t = todos.ciclo;
   const [cycle, setCycle] = useState<Cycle | null>(null);
   const [now, setNow] = useState(0);
+  const zona = useZonaLocal();
   const path = `rankings/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}`;
 
   const load = useCallback(async () => {
@@ -43,7 +46,7 @@ export default function RankingCycle({ community, ranking }: { community: string
       <h2 id="ciclo-titulo">
         {round ? (round.kind === "founding" ? t.titulo.fundadora : t.titulo.nuevos) : t.titulo.sinRonda}
       </h2>
-      <p className="cycle-sentence">{roundSentence(round, now, cycle.next_new_member_round_at, todos)}</p>
+      <p className="cycle-sentence">{roundSentence(round, now, cycle.next_new_member_round_at, todos, zona)}</p>
       {round && <Ribbon round={round} now={now} />}
 
       {round && round.phase !== "upcoming" && (
@@ -76,6 +79,7 @@ export default function RankingCycle({ community, ranking }: { community: string
 function Ribbon({ round, now }: { round: Round; now: number }) {
   const todos = useTextos();
   const t = todos.ciclo.cinta;
+  const zona = useZonaLocal();
   const line = roundTimeline(round, now);
   if (!line) return null;
   const pct = Math.round(line.progress * 100);
@@ -86,7 +90,7 @@ function Ribbon({ round, now }: { round: Round; now: number }) {
           <div key={s.phase} className={`ribbon-seg seg-${s.phase}${round.phase === s.phase ? " is-now" : ""}`}
                style={{ flexGrow: s.share } as CSSProperties}>
             <span className="ribbon-label">{s.phase === "nomination" ? t.postular : t.curar}</span>
-            <span className="ribbon-dates">{t.hasta(longDay(s.end, todos.localidad))}</span>
+            <span className="ribbon-dates">{t.hasta(fechaOficial(s.end, todos, { zona, estilo: "corto" }))}</span>
           </div>
         ))}
         <div className={`ribbon-end${round.list_closed_at ? " is-done" : ""}`}>
@@ -120,7 +124,7 @@ function NominationRow({ n, round, all, onChange }: { n: Nomination; round: Roun
   }
 
   async function withdraw() {
-    if (!window.confirm(t.confirmarRetiro(n.name))) return;
+    if (!window.confirm(t.confirmarRetiro(n.name || t.oculta))) return;
     try {
       await forumApi(`postulaciones/${n.id}/retirar`, { method: "POST", body: {} });
       onChange();
@@ -132,12 +136,18 @@ function NominationRow({ n, round, all, onChange }: { n: Nomination; round: Roun
   return (
     <li className={`nomination status-${n.status}`}>
       <div className="nomination-main">
-        <Enlace href={`/foro/hilo/${n.thread_id}`} className="nomination-name">{n.name}</Enlace>
+        {n.hidden && !n.name ? (
+          // Su hilo está oculto por moderación: el público no ve el nombre ni el hilo.
+          <span className="nomination-name">{t.oculta}</span>
+        ) : (
+          <Enlace href={`/foro/hilo/${n.thread_id}`} className="nomination-name">{n.name}</Enlace>
+        )}
+        {n.hidden && n.name && <span className="note">{t.oculta}</span>}
         <span className="nomination-status">{todos.estados[n.status]}</span>
         <span className="nomination-supports">{t.apoyos(n.supports)}</span>
         {member && open && (
           <button type="button" className={n.supported ? "secondary" : ""} aria-pressed={n.supported} onClick={toggle}>
-            {n.supported ? t.apoyas : t.apoyar}<span className="sr-only"> ({n.name})</span>
+            {n.supported ? t.apoyas : t.apoyar}<span className="sr-only"> ({n.name || t.oculta})</span>
           </button>
         )}
       </div>
@@ -298,6 +308,7 @@ function ListProof({ round, path, onDone }: { round: Round; path: string; onDone
   const wallet = useWallet();
   const todos = useTextos();
   const t = todos.ciclo.huella;
+  const zona = useZonaLocal();
   const decir = useDecir();
   const [projectAccount, setProjectAccount] = useState("");
   const [prompt, setPrompt] = useState<SignPrompt | null>(null);
@@ -351,7 +362,7 @@ function ListProof({ round, path, onDone }: { round: Round; path: string; onDone
         <Rico
           frase={t.cerrada}
           con={{
-            fecha: longDay(round.list_closed_at!, todos.localidad),
+            fecha: fechaOficial(round.list_closed_at!, todos, { zona, hora: true }),
             huella: <code className="hash">{round.list_hash}</code>,
           }}
         />

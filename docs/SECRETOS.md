@@ -4,11 +4,12 @@
 
 ## Qué es secreto hoy
 
-Solo uno: **`DATABASE_URL`**, la conexión a Neon que usa el lector en Render. Todo lo demás es configuración pública o de prueba:
+Dos: **`DATABASE_URL`**, la conexión a Neon que usa el lector en Render, y **`VR_BRIDGE_KEY`**, la llave que comparten el puente de la web y el lector (docs/SEGURIDAD_LECTOR.md). Todo lo demás es configuración pública o de prueba:
 
 | Variable | ¿Secreto? | Dónde vive |
 |---|---|---|
 | `DATABASE_URL` | **Sí** | Bitwarden → Render (con este script) |
+| `VR_BRIDGE_KEY` | **Sí** | La misma llave en Vercel y en Render (Bitwarden como copia). Primero Vercel, luego Render |
 | `VR_PROJECT_ACCOUNT`, `VR_ADMIN_WALLETS` | No: direcciones públicas | Render |
 | `VR_XRPL_URL`, `VR_CHAINS`, `VR_COST_UNIT_DROPS` y demás `VR_*` | No: reglas y ajustes | `render.yaml` |
 | `NEXT_PUBLIC_XAMAN_API_KEY` | No: pública por diseño, va en el navegador | Vercel |

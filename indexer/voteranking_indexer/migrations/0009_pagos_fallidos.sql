@@ -1,0 +1,12 @@
+-- 0009: pagos de voto que fallaron en la red.
+--
+-- Un pago puede quedar registrado en el ledger con un resultado distinto de
+-- éxito (en XRPL, los códigos tec*: por ejemplo, sin fondos suficientes). La
+-- red cobra la comisión, pero el pago no entrega nada. Antes el lector los
+-- ignoraba y la web se quedaba esperando un veredicto que nunca llegaba.
+-- Decisión del dueño (15 de diciembre de 2026): darles respuesta. Ahora se
+-- guardan en la bitácora con su resultado y el motor los rechaza con el
+-- motivo `payment_failed`, sin contar voto. Devolver dinero es otro tema.
+--
+-- Todo lo que ya estaba en la bitácora fue un pago con éxito.
+ALTER TABLE chain_votes ADD COLUMN tx_result text NOT NULL DEFAULT 'tesSUCCESS';

@@ -1,4 +1,5 @@
 "use client";
+import { useZonaLocal } from "@/components/Fecha";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { Enlace, useIdioma, useTextos } from "@/components/Idioma";
@@ -22,6 +23,7 @@ const pausa = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 // Los textos salen del diccionario del idioma de la página (lib/i18n, `contacto`).
 export default function ContactForm() {
   const todos = useTextos();
+  const zona = useZonaLocal();
   const t = todos.contacto;
   const F = t.formulario;
   const idioma = useIdioma();
@@ -138,7 +140,7 @@ export default function ContactForm() {
   }
 
   if (recibo) {
-    const fecha = fechaDelRecibo(recibo.received_at, todos.localidad);
+    const fecha = fechaDelRecibo(recibo.received_at, todos, zona);
     return (
       <section className="card contact contact-receipt" aria-labelledby={`${id}-titulo`}>
         <p className="stamp" aria-hidden="true">{t.recibo.sello}</p>

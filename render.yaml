@@ -45,3 +45,8 @@ services:
       # lista separada por comas. Es pública: solo dice quién administra.
       - key: VR_ADMIN_WALLETS
         sync: false
+      # Llave compartida con el puente de la web (docs/SEGURIDAD_LECTOR.md).
+      # Secreta. Ponla primero en Vercel y después aquí, con el mismo valor:
+      # con ella el lector solo acepta escrituras que llegan por la web.
+      - key: VR_BRIDGE_KEY
+        sync: false

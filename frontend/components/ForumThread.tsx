@@ -1,4 +1,5 @@
 "use client";
+import { useZonaLocal } from "@/components/Fecha";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { Enlace, useDecir, useTextos } from "@/components/Idioma";
@@ -83,6 +84,7 @@ function PostItem({ post, first, now, threadId, onChange }: {
 }) {
   const { member } = useForum();
   const todos = useTextos();
+  const zona = useZonaLocal();
   const t = todos.foro.hilo;
   const decir = useDecir();
   const mod = can(member, "moderator");
@@ -104,7 +106,7 @@ function PostItem({ post, first, now, threadId, onChange }: {
       <p className="post-meta">
         <code>{short(post.author)}</code>
         {post.author_role !== "fan" && <span className="role">{todos.foro.roles[post.author_role]}</span>}
-        <span>{(first ? t.abrio : t.respondio)(ago(post.created_at, now, todos))}</span>
+        <span>{(first ? t.abrio : t.respondio)(ago(post.created_at, now, todos, zona))}</span>
       </p>
       {post.deleted ? (
         <p className="note">{t.retirado}</p>

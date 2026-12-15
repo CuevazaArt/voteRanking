@@ -65,6 +65,7 @@ export const DE: Textos = {
     /** Una temporada con principio y fin: "1. Dez. 2026 bis 28. Feb. 2027". */
     rango: (inicio: string, fin: string) => `${inicio} bis ${fin}`,
     sinFin: (inicio: string) => `ab ${inicio}, ohne Enddatum`,
+    utc: (fecha: string, local: string | null) => (local ? `${fecha} (UTC; deine Ortszeit: ${local})` : `${fecha} (UTC)`),
   },
 
   cabecera: {
@@ -594,6 +595,8 @@ export const DE: Textos = {
       same_candidate: "Deine Gratis-Stimme lag schon bei diesem Kandidaten.",
       cooldown: "Die Wartezeit zum Verschieben deiner Gratis-Stimme ist noch nicht um.",
       paid_cap: "Du hast alle deine bezahlten Stimmen dieser Saison schon genutzt.",
+      archived_ranking: "Dieses Ranking wurde archiviert und nimmt keine Stimmen mehr an.",
+      payment_failed: "Die Zahlung ist im Netzwerk fehlgeschlagen und wurde deshalb nicht als Stimme gezählt.",
       otro: "Der Blockchain-Leser hat diese Zahlung nicht als Stimme gezählt.",
     },
     gratis: "gratis",
@@ -728,6 +731,7 @@ export const DE: Textos = {
       duplicate: "Diesen Namen hat in dieser Runde schon jemand nominiert.",
       exists: "Dieses Ranking gibt es schon.",
       is_admin: "Diese Wallet ist per Konfiguration Admin.",
+      admin_only: "Nur der Admin kann jemanden aus der Moderation pausieren oder die Pause aufheben.",
       locked: "Dieser Thread ist für Antworten geschlossen.",
       no_round: "Es ist keine Runde offen.",
       not_closed: "Diese Runde hat noch keine finale Liste.",
@@ -870,6 +874,7 @@ export const DE: Textos = {
       motivoDelEquipo: (motivo: string) => `Grund des Teams: ${motivo}`,
       retirar: "Meine Nominierung zurückziehen",
       confirmarRetiro: (nombre: string) => `Die Nominierung von ${nombre} zurückziehen?`,
+      oculta: "Nominierung von der Moderation ausgeblendet",
     },
     curar: {
       aprobar: "Annehmen",
@@ -968,6 +973,8 @@ export const DE: Textos = {
         nomination: "die Nominierung",
       },
       ronda: (n: number) => `Runde ${n}`,
+      /** En lugar del nombre de una postulación cuyo hilo está oculto. */
+      oculta: "(von der Moderation ausgeblendet)",
     },
     cola: {
       titulo: "Zu prüfen",
@@ -977,6 +984,8 @@ export const DE: Textos = {
       enHilo: "{reportes} zum Thread {hilo}",
       enMensaje: "{reportes} zu einer Nachricht in {hilo}",
       yaOculto: " (schon ausgeblendet)",
+      /** Cuántos de esos reportes son de wallets nuevas (no suman para ocultar). */
+      nuevas: (n: number) => (n === 1 ? " (1 davon von einer neuen Wallet: zählt nicht fürs Ausblenden)" : ` (${numero(n)} davon von neuen Wallets: zählen nicht fürs Ausblenden)`),
       sinTexto: "Ohne Text",
       detalle: (motivos: string) => `Gründe: ${motivos}. Geschrieben von {autor}.`,
     },
@@ -1008,7 +1017,7 @@ export const DE: Textos = {
     },
     pausa: {
       titulo: "Eine Wallet pausieren",
-      nota: "Solange die Pause läuft, kann sie nicht schreiben, nominieren oder melden. Lesen geht.",
+      nota: "Solange die Pause läuft, kann sie nicht schreiben, nominieren oder melden, und wer moderiert, kann auch nicht moderieren. Lesen geht. Jemanden aus der Moderation pausiert nur der Admin.",
       wallet: "Wallet",
       dias: "Tage (0 hebt die Pause auf)",
       motivo: "Grund (wird veröffentlicht)",
