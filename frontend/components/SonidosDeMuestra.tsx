@@ -1,5 +1,5 @@
 "use client";
-import { celebrate } from "@/lib/celebrate";
+import { celebrate, celebrateFarewell } from "@/lib/celebrate";
 import {
   audition, countdownNotes, cueNotes, fanfareNotes, farewellNotes, signedNotes, type Note,
 } from "@/lib/sound";
@@ -32,6 +32,7 @@ export default function SonidosDeMuestra() {
       </ul>
       <p className="vote">
         <button type="button" onClick={() => celebrate(5)}>Ver la fiesta completa</button>
+        <button type="button" className="secondary" onClick={() => celebrateFarewell()}>Ver la despedida</button>
       </p>
     </>
   );

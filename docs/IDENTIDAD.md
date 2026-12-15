@@ -57,10 +57,17 @@ Toda la música está en **sol mayor** y la marimba canta en **terceras paralela
 | Voto firmado | Dos teclas que suben y dejan la frase abierta |
 | Voto confirmado | Terceras que suben y una palmada. La fanfarria cierra la frase |
 | Voto con más peso | Sube más alto, redobla con sonaja y cierra con un acorde. Los de mucho peso redoblan el doble |
-| Cuenta atrás de un ranking que se despide | Un golpe por paso; el último, más alto y con palmada |
+| Cuenta atrás de un tema que se despide | Un golpe por segundo en los últimos diez; el último, más alto y con palmada |
 | Despedida | La marimba baja la escala en terceras, cada vez más despacio, y descansa en un acorde |
 
-La cuenta atrás y la despedida ya tienen su sonido (`countdownTick` y `farewell`); la pantalla de despedida se conecta cuando el lector entregue los rankings que se están yendo (`docs/PORTADA.md`).
+## La despedida de un tema
+
+Cuando todos los rankings de un tema se archivan, el tema deja el ranking general después de una cuenta atrás (`docs/PORTADA.md`; idea de Juan del 15 de diciembre de 2026: "que salga solo despues de una cuenta atras, tal vez una fiesta de despedida"). La identidad pone lo que se ve y se oye:
+
+- **La cuenta atrás** va en la fila del tema: "Se despide en 2 días y 5 horas". Es jacaranda; en el último día pasa a cempasúchil y en la última hora a rosa. En los últimos diez segundos suena un golpe de marimba por segundo (`components/CuentaAtras.tsx`).
+- **La fiesta de despedida:** cuando el tema ya salió, la guirnalda baja una última vez y el papel cae despacio, sin estallar, mientras la marimba baja la escala. Ocurre una sola vez por navegador y por salida. Con "reducir movimiento" solo suena.
+- **La tarjeta de despedida** queda 24 horas bajo el ranking general: "Hasta pronto", con el lugar y los votos con que se fue (`components/Despedidas.tsx`).
+- Los tiempos y las reglas están en `lib/despedida.ts`, con pruebas; los textos, en `lib/textos.ts`. La despedida también se puede ver y oír en `/identidad`.
 
 Las pruebas (`sound.test.ts`) vigilan que todo esté en sol mayor, que nada sature, que la fanfarria crezca con el peso del voto y que la despedida baje y se frene.
 
@@ -88,5 +95,5 @@ Los SVG no se editan a mano: la prueba de la herramienta falla si un archivo no 
 
 - **Que el lector entregue la imagen de cada postulado.** Hoy la web la busca por slug en `lib/imagenes.ts`. Cuando la API entregue la etiqueta (`docs/POSTULADO_TIPO.md`), ese registro pasa a los catálogos, con `imagen.archivo` e `imagen.estado`.
 - **Más imágenes** y el pulido de estas, con la opinión de Juan.
-- **La pantalla de la despedida** de un ranking, con su cuenta atrás.
+- **Ver una despedida de verdad:** la cuenta atrás y la fiesta se probaron con datos de prueba, todavía no con un tema que salga en el sitio.
 - **Ver el sitio con personas reales**, sobre todo en celulares chicos y con lector de pantalla.

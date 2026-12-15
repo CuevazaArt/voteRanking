@@ -10,6 +10,8 @@ import {
 import { cue } from "@/lib/sound";
 import { PORTADA } from "@/lib/textos";
 import type { Home, RankingRow } from "@/lib/types";
+import CuentaAtras from "./CuentaAtras";
+import Despedidas from "./Despedidas";
 import VoteArena from "./VoteArena";
 
 type Props = {
@@ -99,6 +101,7 @@ export default function GrandRanking({ home, projectAccount, costUnit, cooldownS
           : <>{T.sinVotos} </>}
         <Link href={href}>{topic.title}</Link>
         {topic.rankings > 1 && <> · {plural(topic.rankings, "ranking", "rankings")}</>}
+        {row.leaves_at ? <> <CuentaAtras leavesAt={row.leaves_at} /></> : null}
       </>
     );
   };
@@ -122,6 +125,7 @@ export default function GrandRanking({ home, projectAccount, costUnit, cooldownS
         highlight={party?.candidate ?? null}
       />
       <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
+      <Despedidas departed={home.departed ?? []} />
     </>
   );
 }

@@ -730,3 +730,26 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 .id-galeria .pimg { width: 100%; max-width: 148px; height: auto; }
 .id-galeria-chica { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); font-size: 0.9rem; }
 .id-galeria-chica .pimg { max-width: 96px; }
+
+/* La despedida de un tema del ranking general (docs/IDENTIDAD.md). */
+.cuenta-atras {
+  display: inline-block; margin-left: 4px; padding: 1px 10px; border-radius: 999px;
+  border: 1px solid var(--jacaranda); color: var(--jacaranda);
+  font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.cuenta-atras[data-urgencia="cerca"] { border-color: var(--cempasuchil); color: var(--cempasuchil); }
+.cuenta-atras[data-urgencia="ya"] { border-color: var(--rosa); background: var(--rosa); color: var(--tinta); }
+.despedidas { margin: 22px 0 0; }
+.despedidas h3 { margin: 0 0 4px; }
+.despedidas ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.despedidas li {
+  display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-areas: "img nombre" "img cierre";
+  column-gap: 14px; align-items: center; padding: 12px 14px;
+  background: var(--panel); border: 1px dashed var(--jacaranda); border-radius: var(--radius);
+}
+.despedidas .pimg { grid-area: img; opacity: 0.85; }
+.adios-nombre {
+  grid-area: nombre; align-self: end;
+  font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.35rem; line-height: 1.1;
+}
+.adios-cierre { grid-area: cierre; align-self: start; color: var(--muted); }
