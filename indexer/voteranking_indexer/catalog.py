@@ -249,15 +249,17 @@ def add_season(conn: Connection, ranking: int, number: int,
 
 
 def sync_topics(conn: Connection, ranking: int,
-                founding_at: str | datetime | None = None) -> int:
+                founding_at: str | datetime | None = None,
+                at: str | datetime | None = None) -> int:
     """Hace candidatos de un ranking de temas (el ranking general de la
     portada) a los nodos donde se anclan los demás rankings generales.
 
     Un tema es el nodo ancla de un ranking que no es dimensión, no está
-    archivado y no vive en la misma comunidad que este. Si el ranking aún no
+    archivado y no vive en la misma comunidad que este. Un ranking creado en
+    el foro cuenta hasta que abre su votación, al cerrar su lista fundadora. Si el ranking aún no
     tiene miembros, los temas entran juntos en `founding_at` (la lista
-    fundadora); si ya tiene, los temas nuevos entran ahora, desde abajo.
-    Devuelve cuántos temas entraron.
+    fundadora); si ya tiene, los temas nuevos entran en `at` (por omisión,
+    ahora), desde abajo. Devuelve cuántos temas entraron.
     """
     own = conn.execute("SELECT community_id FROM rankings WHERE id = %s", (ranking,)).fetchone()
     if own is None:
@@ -265,18 +267,40 @@ def sync_topics(conn: Connection, ranking: int,
     has_members = conn.execute(
         "SELECT 1 FROM ranking_candidates WHERE ranking_id = %s LIMIT 1", (ranking,)
     ).fetchone() is not None
-    joined = None if has_members else _when(founding_at)
+    joined = _when(at) if has_members else _when(founding_at)
     added = conn.execute(
         "INSERT INTO ranking_candidates (ranking_id, node_id, joined_at) "
         "SELECT %s, t.anchor_node_id, COALESCE(%s, now()) FROM ("
         "  SELECT anchor_node_id, min(created_at) AS first FROM rankings "
         "  WHERE general_ranking_id IS NULL AND status <> 'archived' AND community_id <> %s "
+        # Un ranking del foro espera a que abra su votación (cierre de su lista fundadora).
+        "    AND NOT (status IN ('nomination', 'curation') "
+        "             AND EXISTS (SELECT 1 FROM ranking_rounds rr WHERE rr.ranking_id = rankings.id)) "
         "  GROUP BY anchor_node_id) t "
         "ORDER BY t.first, t.anchor_node_id "
         "ON CONFLICT (ranking_id, node_id) DO NOTHING",
         (ranking, joined, own["community_id"]),
     )
     return added.rowcount
+
+
+def sync_general(conn: Connection, at: str | datetime | None = None) -> int:
+    """Suma al ranking general de la portada los temas que le falten.
+
+    Se llama cada vez que se carga un catálogo o un ranking del foro abre su
+    votación, para que un tema nuevo aparezca en la portada sin volver a
+    cargar el catálogo de ejemplo. Si el ranking general todavía no existe,
+    no hace nada. Si aún no tiene miembros, la lista fundadora entra al
+    inicio de su primera temporada. Devuelve cuántos temas entraron.
+    """
+    row = conn.execute(
+        "SELECT r.id, (SELECT min(s.starts_at) FROM seasons s WHERE s.ranking_id = r.id) AS first "
+        "FROM rankings r JOIN nodes c ON c.id = r.community_id WHERE c.slug = %s AND r.slug = %s",
+        (paradigma.GENERAL_COMMUNITY, paradigma.GENERAL_RANKING),
+    ).fetchone()
+    if row is None:
+        return 0
+    return sync_topics(conn, row["id"], founding_at=row["first"], at=at)
 
 
 def load(conn: Connection, data: dict) -> dict:
@@ -335,6 +359,9 @@ def load(conn: Connection, data: dict) -> dict:
     # Los rankings de temas se llenan al final, cuando ya existen todos los demás.
     for rid, founding_at in topic_rankings:
         sync_topics(conn, rid, founding_at)
+    # Y el ranking general de la portada recibe los temas de este catálogo,
+    # aunque el catálogo no lo traiga (docs/PORTADA.md, sección 1).
+    sync_general(conn)
     return {key: len(data.get(key, [])) for key in ("nodes", "edges", "rankings")}
 
 
