@@ -63,7 +63,7 @@ def parse_memos(memos: list[dict] | None) -> VoteMemo | None:
         if not isinstance(data, dict):
             continue
         fields = (data.get("c"), data.get("r"), data.get("k"))
-        if not all(isinstance(f, str) and _SLUG.match(f) for f in fields):
+        if not all(isinstance(f, str) and _SLUG.fullmatch(f) for f in fields):
             continue
         move = False
         if version >= 1 and "a" in data:

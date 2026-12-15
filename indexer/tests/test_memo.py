@@ -76,3 +76,16 @@ def test_a_support_payment_to_the_project_is_not_read_as_a_vote():
     vote = support_payment([build_memo(VoteMemo("magos", "mas-poderoso", "merlin"))])
     read = parse_entry(vote, PROJECT, "xrpl-testnet")
     assert read is not None and read.memo.candidate == "merlin" and read.amount == 5_000_000
+
+
+def test_a_slug_with_a_trailing_newline_is_not_a_slug():
+    assert parse_memos(raw(MEMO_TYPE, '{"c":"magos","r":"mas-poderoso","k":"merlin\\n"}')) is None
+
+
+def test_an_unavailable_delivered_amount_is_skipped_not_a_crash():
+    """Si la red no sabe cuánto llegó, el pago no se cuenta y la lectura sigue."""
+    from test_votes import PROJECT, payment
+
+    entry = payment("A", "rFan1", "merlin", 1)
+    entry["meta"]["delivered_amount"] = "unavailable"
+    assert parse_entry(entry, PROJECT, "xrpl-testnet") is None
