@@ -29,9 +29,20 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 3
+    # Los requisitos del lector son mínimos (">="), así que al instalar ya se
+    # usa la versión más nueva. Solo hace falta un pull request cuando una
+    # versión nueva no cabe en el requisito; subir el mínimo cada semana no
+    # cambia nada de lo instalado.
+    versioning-strategy: increase-if-necessary
     groups:
       menores:
         update-types: [minor, patch]
+    ignore:
+      # xrpl-py (hasta la 5.2.1) solo admite httpx menor que 0.29, así que una
+      # propuesta de httpx 0.29 o mayor no se puede instalar. Quitar esta regla
+      # cuando xrpl-py lo permita.
+      - dependency-name: "httpx"
+        versions: [">=0.29"]
 
   # Las acciones que usan las pruebas automáticas
   - package-ecosystem: github-actions
