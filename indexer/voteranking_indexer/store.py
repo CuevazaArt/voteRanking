@@ -393,6 +393,44 @@ class Store:
             "move_cooldown_seconds": cooldown,
         }
 
+    def wallet_votes(self, wallet: str, chain: str = "xrpl-testnet", limit: int = 30) -> dict:
+        """Los rankings donde una wallet tiene votos vigentes en la temporada
+        que corre, el de su voto más reciente primero. Cada uno trae cómo va la
+        wallet ahí (igual que `wallet_status`) y la tabla del ranking, para que
+        la web arme la página "Mis votos" con una sola llamada.
+
+        Reúne por wallet lo que ya es público en la cadena y en cada ranking;
+        no guarda ni revela nada nuevo.
+        """
+        with self.pool.connection() as conn:
+            found = conn.execute(
+                "SELECT c.slug AS community, c.name AS community_name, r.slug AS ranking, r.title, "
+                "       s.number AS season, s.ends_at AS season_ends_at, max(v.cast_at) AS last_vote "
+                "FROM votes v JOIN wallets w ON w.id = v.wallet_id "
+                "JOIN seasons s ON s.id = v.season_id JOIN rankings r ON r.id = s.ranking_id "
+                "JOIN nodes c ON c.id = r.community_id "
+                "WHERE w.chain = %s AND w.address = %s AND v.accepted AND v.replaced_at IS NULL "
+                "AND s.starts_at <= now() AND (s.ends_at IS NULL OR s.ends_at > now()) "
+                "GROUP BY c.slug, c.name, r.slug, r.title, s.number, s.ends_at "
+                "ORDER BY max(v.cast_at) DESC, c.slug, r.slug LIMIT %s",
+                (chain, wallet, max(1, min(limit, 50))),
+            ).fetchall()
+        rankings = [
+            {
+                "community": f["community"],
+                "community_name": f["community_name"],
+                "ranking": f["ranking"],
+                "title": f["title"],
+                "season": f["season"],
+                "season_ends_at": _iso(f["season_ends_at"]),
+                "last_vote": _unix(f["last_vote"]),
+                "status": self.wallet_status(wallet, f["community"], f["ranking"], chain),
+                "rows": self.ranking(f["community"], f["ranking"]) or [],
+            }
+            for f in found
+        ]
+        return {"wallet": wallet, "chain": chain, "rankings": rankings}
+
     def vote_verdict(self, tx_hash: str, chain: str = "xrpl-testnet") -> dict | None:
         """Qué decidió el lector sobre un pago: si contó, de qué tipo fue o por
         qué no contó, y cómo quedó su candidato. None: el lector aún no lo ve.
