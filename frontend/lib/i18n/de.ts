@@ -387,7 +387,7 @@ export const DE: Textos = {
     proximamente: "Demnächst",
     proximasNota: "Die grauen sind vom Web aus noch nicht erreichbar. Sie kommen später.",
     aviso:
-      "Die Namen der Netzwerke gehören ihren Inhabern und stehen hier nur, um zu sagen, wohin jeder Button führt. "
+      "Die Namen und Logos der Netzwerke gehören ihren Inhabern und stehen hier nur, um zu sagen, wohin jeder Button führt. "
       + "voteRanking lädt nichts von ihnen, bis du einen antippst. Kein Sponsoring, keine Partnerschaft, keine Zugehörigkeit.",
     /** `titulo` es el del ranking, que ya termina con su signo. */
     textoRanking: (titulo: string) => `${titulo} Stimm auf voteRanking ab.`,

@@ -374,7 +374,7 @@ export const KO: Textos = {
     proximamente: "곧 지원 예정",
     proximasNota: "회색으로 표시된 곳은 아직 웹에서 연결할 수 없어요. 곧 지원할 예정이에요.",
     aviso:
-      "각 서비스의 이름은 해당 권리자의 것이며, 버튼이 어디로 연결되는지 알려 드리기 위해서만 표시해요. "
+      "각 서비스의 이름과 로고는 해당 권리자의 것이며, 버튼이 어디로 연결되는지 알려 드리기 위해서만 표시해요. "
       + "버튼을 누르기 전에는 voteRanking이 해당 서비스에서 아무것도 불러오지 않아요. 후원·제휴·관련이 없어요.",
     /** `titulo` es el del ranking, que ya termina con su signo. */
     textoRanking: (titulo: string) => `${titulo} voteRanking에서 투표해요.`,

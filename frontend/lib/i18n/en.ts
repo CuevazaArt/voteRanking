@@ -385,7 +385,7 @@ export const EN: Textos = {
     proximamente: "Coming soon",
     proximasNota: "The gray ones can't be reached from the web yet. They're coming later.",
     aviso:
-      "Network names belong to their owners and appear only to say where each button takes you. "
+      "Network names and logos belong to their owners and appear only to say where each button takes you. "
       + "voteRanking loads nothing from them until you tap one. No sponsorship, partnership or affiliation.",
     /** `titulo` es el del ranking, que ya termina con su signo. */
     textoRanking: (titulo: string) => `${titulo} Vote on voteRanking.`,

@@ -1,8 +1,8 @@
 # Compartir en redes
 
-Cada ranking, cada candidato y cada voto tienen botones para llevar su enlace a redes y mensajeros. Las redes que ya se pueden atender van con su color; las que todavía no, en gris y con "Próximamente" escrito.
+Cada ranking, cada candidato y cada voto tienen botones para llevar su enlace a redes y mensajeros. Las redes que ya se pueden atender van con su color, su logotipo y su nombre; las que todavía no, en gris, logotipo incluido, y con "Próximamente" escrito.
 
-Pedido de Juan (15 de diciembre de 2026): "los botones oficiales, los que logremos soporte en vivos colores, los insinuados próximos en gris triste".
+Pedido de Juan (15 de diciembre de 2026): "los botones oficiales, los que logremos soporte en vivos colores, los insinuados próximos en gris triste". Después, al saber que las guías de marca piden no recolorear los logotipos: "ponlos gris de todos modos".
 
 ## Dónde aparecen
 
@@ -37,19 +37,44 @@ Los enlaces de Facebook y Reddit se anotan como `documentado: false` en `fronten
 
 1. **Un botón es un enlace normal.** La web no carga programas, imágenes ni widgets de ninguna red. Ninguna red sabe que alguien visitó voteRanking hasta que esa persona toca un botón. Los enlaces se abren en otra pestaña con `rel="noopener noreferrer"`.
 2. **Solo va en color la red que funciona hoy.** Lo demás va en gris, con "Próximamente" escrito. El gris acompaña; el estado se lee (igual que en `INDICATIVOS.md`).
-3. **El nombre va escrito y no hay logotipos.** Ver la sección siguiente.
+3. **El nombre va escrito, junto al logotipo.** El logotipo es decorativo (lo que se lee es el nombre). Ver la sección siguiente.
 4. **El color es el de la red y lo que va encima se lee.** Cada par de color y tinta cumple el contraste AA (4.5 a 1). Los botones negros (X y Threads) llevan un borde claro para verse sobre el fondo de noche.
 5. **Sin patrocinio.** Ningún texto dice "oficial", "socio" ni "alianza". El aviso bajo los botones dice que los nombres son de sus dueños y que no hay afiliación.
 
 Las pruebas de `frontend/lib/redes.test.ts` vigilan las cinco.
 
-## Por qué no hay logotipos (todavía)
+## Logotipos
 
-El pedido habla de botones "oficiales". Lo que se pudo hacer con certeza es el color de cada red y su nombre. Los logotipos esperan por tres razones:
+Cada botón lleva el logotipo de su red junto al nombre. En las activas va del color de la tinta del botón (blanco o noche, sobre el color de la red). En las que esperan va en gris, como el resto de la etiqueta.
 
-- **Los kits piden el archivo oficial sin tocar**, y este proyecto ya sigue esa regla (`INDICATIVOS.md`). Los archivos no se pudieron descargar desde el entorno donde se preparó este cambio.
-- **Varios kits piden aceptar sus condiciones para descargar o usar el logotipo** (los de Meta para WhatsApp, Facebook y Threads; LINE; TikTok pide permiso previo por escrito). Aceptar condiciones es un paso de Juan.
-- **Un logotipo en gris casi nunca está permitido.** Lo que dice cada guía, leído entre octubre y diciembre de 2026:
+**Decisión de Juan, 15 de diciembre de 2026:** poner los logotipos en gris de todos modos, aunque varias guías de marca pidan lo contrario (tabla de abajo). Pintar un logotipo en gris, o de un color que no es el de sus archivos oficiales, **va contra lo que piden WhatsApp, Facebook, Bluesky, TikTok y LINE, entre otras**. Queda anotado para la **revisión del abogado antes de la red principal**, junto con el resto del marco legal (`docs/legal/`). Si el abogado lo pide, quitar los logotipos es borrar `LogoDeRed` en `frontend/components/Compartir.tsx`.
+
+### De dónde salen
+
+No vienen de los kits oficiales de cada marca: varios piden aceptar sus condiciones para descargarlos, y aceptar condiciones es un paso de Juan. Vienen de **Simple Icons 16.41.0** (paquete `simple-icons` de npm, descargado el 15 de diciembre de 2026). La colección se publica bajo CC0-1.0 y no pide aceptar nada para usarla. Su propio aviso (`DISCLAIMER.md` del paquete) dice que las marcas siguen siendo de sus dueños, que CC0 no quiere decir que cada icono lo sea, y que pide a quien los usa conseguir los permisos de cada marca. Ninguna de las diez entradas trae una licencia propia en los datos del paquete.
+
+Los archivos están sin tocar en `frontend/public/marcas/redes/`:
+
+| Red | Archivo | Huella SHA-256 (primeros 12) |
+| --- | --- | --- |
+| WhatsApp | `whatsapp.svg` | 8fb209a53a61 |
+| X | `x.svg` | 693e68863ece |
+| Telegram | `telegram.svg` | 147fd8f8923e |
+| Facebook | `facebook.svg` | b06d18d844ed |
+| Reddit | `reddit.svg` | 00e5008d5656 |
+| Threads | `threads.svg` | 3511f687f9a5 |
+| Bluesky | `bluesky.svg` | 49752973164f |
+| Instagram | `instagram.svg` | f53af2d1fc52 |
+| TikTok | `tiktok.svg` | 6f54ac8d325f |
+| LINE | `line.svg` | b62430462354 |
+
+La web no pide esos archivos: dibuja su trazo en la página (`frontend/lib/logosDeRedes.ts`), del color del texto, para que el gris y el modo de alto contraste funcionen. La prueba de `frontend/lib/redes.test.ts` comprueba que cada archivo sigue con su huella y que cada trazo es exactamente el de su archivo.
+
+Son versiones de un solo color dibujadas por la comunidad de Simple Icons, no los archivos de los kits: pueden diferir del logotipo oficial en detalles (Instagram y TikTok, por ejemplo, tienen versiones oficiales a color).
+
+### Lo que dice cada guía de marca
+
+Leído entre octubre y diciembre de 2026:
 
 | Red | Qué dice su guía de marca | Fuente |
 | --- | --- | --- |
@@ -64,18 +89,13 @@ El pedido habla de botones "oficiales". Lo que se pudo hacer con certeza es el c
 | TikTok | Permiso previo por escrito; no redibujar, recolorear ni modificar | developers.tiktok.com, "Content Sharing Guidelines" |
 | LINE | No alterar ni modificar sus iconos dedicados | developers.line.biz, guía de "LINE Social Plugins" |
 
-Por eso las redes que esperan son etiquetas de texto en gris, no logotipos apagados.
-
 Los colores de WhatsApp, Telegram, Facebook y Reddit son los de uso común y no se confirmaron en una página oficial; el de Bluesky (`#0560FF`) sí está en su página de marca.
 
-Todo esto es una lectura de buena fe de lo que cada red publica. **Un abogado lo confirma antes de la red principal**, junto con el resto del marco legal (`docs/legal/`).
-
-### Para sumar un logotipo
+### Para cambiar a los archivos oficiales
 
 1. Descargar el archivo del kit oficial de la red, aceptando sus condiciones si las pide (paso de Juan).
-2. Copiarlo a `frontend/public/marcas/` sin modificarlo y registrar su huella SHA-256, como `LOGO_XRPL_EVM` en `frontend/lib/indicativos.ts`.
-3. Anotar aquí de dónde salió y qué pide su guía (tamaño mínimo, espacio libre, colores).
-4. Ajustar la prueba de `redes.test.ts` que hoy exige que no haya archivos de redes en esa carpeta.
+2. Copiarlo a `frontend/public/marcas/redes/` sin modificarlo, en lugar del de Simple Icons.
+3. Pasar su trazo y su huella a `frontend/lib/logosDeRedes.ts` y anotar aquí de dónde salió y qué pide su guía.
 
 ## La imagen de vista previa del ranking
 

@@ -360,7 +360,7 @@ export const JA: Textos = {
     proximamente: "近日対応",
     proximasNota: "グレーのものは、まだウェブから利用できません。今後対応する予定です。",
     aviso:
-      "各サービスの名称はそれぞれの権利者のもので、ボタンの行き先を示すためだけに表示しています。"
+      "各サービスの名称とロゴはそれぞれの権利者のもので、ボタンの行き先を示すためだけに表示しています。"
       + "ボタンを押すまで、voteRankingが各サービスから何かを読み込むことはありません。協賛・提携・関連はありません。",
     /** `titulo` es el del ranking, que ya termina con su signo. */
     textoRanking: (titulo: string) => `${titulo} voteRankingで投票しよう。`,

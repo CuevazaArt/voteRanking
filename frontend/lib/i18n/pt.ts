@@ -367,7 +367,7 @@ export const PT: Textos = {
     proximamente: "Em breve",
     proximasNota: "As que estão em cinza ainda não funcionam a partir da web. Chegam depois.",
     aviso:
-      "Os nomes das redes são de seus donos e aparecem só para dizer aonde cada botão leva. "
+      "Os nomes e logotipos das redes são de seus donos e aparecem só para dizer aonde cada botão leva. "
       + "O voteRanking não carrega nada delas até você tocar em um botão. Não há patrocínio, parceria nem afiliação.",
     /** `titulo` es el del ranking, que ya termina con su signo. */
     textoRanking: (titulo: string) => `${titulo} Vote no voteRanking.`,

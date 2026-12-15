@@ -388,7 +388,7 @@ export const ES = {
     proximamente: "Próximamente",
     proximasNota: "Las que van en gris todavía no se pueden atender desde la web. Llegarán después.",
     aviso:
-      "Los nombres de las redes son de sus dueños y aparecen solo para decir a dónde lleva cada botón. "
+      "Los nombres y logotipos de las redes son de sus dueños y aparecen solo para decir a dónde lleva cada botón. "
       + "voteRanking no carga nada de ellas hasta que tocas uno. No hay patrocinio, alianza ni afiliación.",
     /** El texto que viaja con el enlace. `titulo` es el del ranking, que ya termina con su signo. */
     textoRanking: (titulo: string) => `${titulo} Vota en voteRanking.`,
