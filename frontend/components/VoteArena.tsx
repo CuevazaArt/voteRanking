@@ -12,7 +12,7 @@ import { unir, type Sugerencia } from "@/lib/siguiente";
 import { cue } from "@/lib/sound";
 import type { RankingRow } from "@/lib/types";
 import {
-  emptyStatus, formatXrp, myVotes, practiceStatus, practiceVote, waitText, withPracticeVotes,
+  emptyStatus, formatXrp, myVotes, practiceStatus, practiceVote, verdictFromStatus, waitText, withPracticeVotes,
   type PracticeRules, type PracticeVote, type VoteVerdict, type WalletStatus,
 } from "@/lib/vote";
 import AnimatedNumber from "./AnimatedNumber";
@@ -56,6 +56,11 @@ const nowSeconds = () => Math.floor(Date.now() / 1000);
 // Donde se vota: la tabla de la temporada con un botón por candidato. Al
 // confirmarse un voto, las filas se reacomodan solas. Explorar no pide wallet;
 // la wallet se pide hasta que alguien toca "Votar".
+/** Espera a que se refresque el estado de la wallet, pero no más de unos segundos. */
+async function refreshAtMost(refresh: () => Promise<void>, ms = 5000): Promise<void> {
+  await Promise.race([refresh().catch(() => undefined), pause(ms)]);
+}
+
 export default function VoteArena({
   community, ranking, title, rows, season, projectAccount, costUnit, cooldownSeconds, maxPaid,
   heading, summary, className, rowNote, onShown, highlight, siguientes, siguienteDe,
@@ -152,7 +157,7 @@ export default function VoteArena({
       return { ...out.verdict, position: row?.position ?? null, candidate_votes: row?.votes ?? null };
     }
     if (!account) return null;
-    const before = statusRef.current.votes;
+    const before = statusRef.current;
     // El lector lee la cadena cada pocos segundos: se le pregunta hasta un minuto.
     for (let i = 0; i < 30; i++) {
       await pause(2000);
@@ -162,19 +167,20 @@ export default function VoteArena({
       } else {
         // Sin el identificador del pago, se mira si la wallet ya tiene el voto.
         const seen = await fetchWalletStatus(community, ranking, account, chainId);
-        if (seen && (seen.votes > before || (move && seen.free_vote?.candidate === candidate))) {
-          verdict = {
-            accepted: true, reason: null, kind: move || before === 0 ? "free" : "paid", moved: move,
-            moved_from: null, vote_number: move || before === 0 ? 1 : seen.paid_votes + 1, cost_drops: null, candidate,
-          };
-        }
+        verdict = verdictFromStatus(before, seen, candidate, move);
       }
       if (verdict) {
-        void refresh();
+        // El estado de la wallet (precio del siguiente voto, voto gratis) se
+        // espera antes de mostrar el resultado: así "Votar otra vez" ya ofrece
+        // el precio nuevo y no un pago que el lector rechazaría por corto.
+        await refreshAtMost(refresh);
         router.refresh(); // la tabla y las gráficas se vuelven a pedir con el voto nuevo
         return verdict;
       }
     }
+    // Sin respuesta a tiempo el pago puede confirmarse después: se pide el
+    // estado otra vez para no ofrecer el precio de antes.
+    await refreshAtMost(refresh);
     return null;
   }, [practice, account, community, ranking, season, rules, rows, chainId, refresh, router]);
 
