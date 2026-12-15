@@ -1,7 +1,7 @@
 "use client";
-import { celebrate, celebrateFarewell } from "@/lib/celebrate";
+import { celebrate, celebrateFarewell, celebrateSupport } from "@/lib/celebrate";
 import {
-  audition, countdownNotes, cueNotes, fanfareNotes, farewellNotes, signedNotes, type Note,
+  audition, countdownNotes, cueNotes, fanfareNotes, farewellNotes, signedNotes, thanksNotes, type Note,
 } from "@/lib/sound";
 
 const SONIDOS: { nombre: string; notas: () => Note[] }[] = [
@@ -16,6 +16,7 @@ const SONIDOS: { nombre: string; notas: () => Note[] }[] = [
   { nombre: "Cuenta atrás", notas: () => countdownNotes() },
   { nombre: "Último paso de la cuenta", notas: () => countdownNotes(true) },
   { nombre: "Despedida de un ranking", notas: farewellNotes },
+  { nombre: "Gracias por un apoyo", notas: () => thanksNotes(2) },
 ];
 
 // Cada sonido de la identidad con su botón. Suenan aunque el sonido del
@@ -33,6 +34,7 @@ export default function SonidosDeMuestra() {
       <p className="vote">
         <button type="button" onClick={() => celebrate(5)}>Ver la fiesta completa</button>
         <button type="button" className="secondary" onClick={() => celebrateFarewell()}>Ver la despedida</button>
+        <button type="button" className="secondary" onClick={() => celebrateSupport(3)}>Ver las gracias por un apoyo</button>
       </p>
     </>
   );

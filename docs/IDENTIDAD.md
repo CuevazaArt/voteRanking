@@ -59,6 +59,7 @@ Toda la música está en **sol mayor** y la marimba canta en **terceras paralela
 | Voto con más peso | Sube más alto, redobla con sonaja y cierra con un acorde. Los de mucho peso redoblan el doble |
 | Cuenta atrás de un tema que se despide | Un golpe por segundo en los últimos diez; el último, más alto y con palmada |
 | Despedida | La marimba baja la escala en terceras, cada vez más despacio, y descansa en un acorde |
+| Gracias por un apoyo | La marimba sube el acorde de sol tecla por tecla, lo deja sonar completo y aplauden; con un apoyo más grande aplauden más (ver [APOYO.md](APOYO.md)) |
 
 ## La despedida de un tema
 

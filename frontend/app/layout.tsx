@@ -8,6 +8,7 @@ import SoundToggle from "@/components/SoundToggle";
 import { ForumSessionProvider } from "@/components/ForumSession";
 import { WalletChip, WalletProvider } from "@/components/WalletProvider";
 import { NAVEGACION, SITIO } from "@/lib/textos";
+import { APOYO } from "@/lib/textos-apoyo";
 import { VERBENA } from "@/lib/verbena";
 
 // Las dos letras de la identidad (docs/IDENTIDAD.md), con licencia libre (OFL).
@@ -48,6 +49,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </ul>
           </nav>
           <div className="header-tools">
+            <Link href="/apoyar" className="support-link">
+              <span aria-hidden="true">♥</span> {APOYO.boton}
+            </Link>
             <WalletChip />
             <SoundToggle />
           </div>
@@ -65,7 +69,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             en los rankings. Los nombres se usan solo como opinión de los fans; las imágenes oficiales solo
             con licencia y el fan art siempre como fan art.
           </p>
-          <p><Link href="/identidad">Cómo se ve y cómo suena voteRanking</Link></p>
+          <p>
+            <Link href="/apoyar">{APOYO.enlaceDelPie}</Link>
+            {" · "}
+            <Link href="/identidad">Cómo se ve y cómo suena voteRanking</Link>
+          </p>
         </footer>
       </body>
     </html>

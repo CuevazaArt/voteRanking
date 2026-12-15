@@ -2,11 +2,12 @@
 //   1. Al firmar: un destello corto. El voto va en camino.
 //   2. Al confirmarse en la cadena: la fiesta grande, con una guirnalda de
 //      papel picado, confeti y la fanfarria.
+// También da las gracias por un apoyo al proyecto (docs/APOYO.md).
 // `power` va de 1 (voto gratis) hacia arriba: más papel, más notas, más rato.
 // Con "reducir movimiento" no se anima nada: quedan el sonido y el sello fijo
 // que muestra la página. Solo se dibuja en un canvas encima de todo, sin
 // tocar el contenido, y nada de aquí bloquea los toques.
-import { fanfare, farewell, signedSound } from "./sound";
+import { fanfare, farewell, signedSound, thanks } from "./sound";
 import { PAPELES } from "./verbena";
 
 export { setSoundEnabled, soundEnabled } from "./sound";
@@ -175,6 +176,25 @@ export function celebrateConfirmed(power = 1) {
   let list: Piece[] | null = null;
   stage(duration, (ctx, t, width, height) => {
     const current = (list ??= pieces(Math.min(600, 110 * (power + 1)), origins, 12 + Math.min(6, power), width, height));
+    drawGarland(ctx, t, duration, width);
+    drawPieces(ctx, current, Math.max(0, 1 - t / duration));
+  });
+}
+
+/**
+ * Las gracias por un apoyo al proyecto (docs/APOYO.md): baja la guirnalda y
+ * el papel salta desde las dos orillas, como un aplauso. `power` va
+ * de 1 a 5 según el monto: más papel y un poco más de rato, nunca más ruido.
+ */
+export function celebrateSupport(power = 1) {
+  const fuerza = Math.max(1, Math.min(5, Math.floor(power)));
+  thanks(fuerza);
+  if (reducedMotion()) return;
+  haptic(fuerza >= 3 ? [25, 40, 25, 40, 70] : [25, 40, 50]);
+  const duration = 3000 + fuerza * 300;
+  let list: Piece[] | null = null;
+  stage(duration, (ctx, t, width, height) => {
+    const current = (list ??= pieces(120 + 60 * fuerza, [0.12, 0.88], 12, width, height));
     drawGarland(ctx, t, duration, width);
     drawPieces(ctx, current, Math.max(0, 1 - t / duration));
   });
