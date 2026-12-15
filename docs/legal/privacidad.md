@@ -15,6 +15,7 @@ voteRanking no puede borrar ni ocultar esos datos de la red.
 
 - **Dirección de wallet y votos**, leídos de XRPL para calcular rankings y el ranking de fans.
 - **Datos que decidas aportar**, como un alias, tu participación en el foro o el crédito de una donación.
+- **Lo que escribas en el formulario de contacto**: tu nombre, tu correo, el motivo y el mensaje, con su fecha, para poder atenderte. Solo lo lee el equipo. No se guarda tu dirección de internet: solo una huella que cambia cada día y sirve para limitar los envíos. El tiempo que se conservan estos mensajes está [pendiente].
 - **Datos técnicos mínimos** para operar el sitio (por ejemplo, registros del servidor), conservados el tiempo necesario.
 
 ## 3. Lo que no hacemos
@@ -29,4 +30,4 @@ Las wallets (por ejemplo Xaman) y los nodos de XRPL tienen sus propias política
 
 ## 5. Tus derechos
 
-Puedes pedir acceso, corrección o eliminación de los datos que voteRanking guarda fuera de la cadena escribiendo a [pendiente: correo de contacto]. Los derechos aplicables dependen de la jurisdicción [pendiente].
+Puedes pedir acceso, corrección o eliminación de los datos que voteRanking guarda fuera de la cadena desde el formulario de contacto del sitio (página **Contacto**, motivo "Mis datos"). Al enviarlo recibes un folio en pantalla. [Pendiente: correo de contacto, cuando el proyecto tenga dominio.] Los derechos aplicables dependen de la jurisdicción [pendiente].

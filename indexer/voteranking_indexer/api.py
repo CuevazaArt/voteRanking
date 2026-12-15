@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 
 from . import paradigma
 from .config import Settings
+from .contact import REASONS as CONTACT_REASONS, Contact
 from .forum import REPORT_REASONS, Forum, ForumError
 from .store import Store
 
@@ -103,8 +104,25 @@ class Anchor(BaseModel):
     tx_hash: str = Field(max_length=128)
 
 
+class NewContact(BaseModel):
+    ticket: str = Field(max_length=200)
+    reason: str = Field(max_length=32)
+    name: str = Field(max_length=200)
+    email: str = Field(max_length=320)
+    content_ref: str = Field(default="", max_length=1000)
+    body: str = Field(max_length=8000)
+    confirmed: bool = False
+    lang: str = Field(default="", max_length=8)
+    # Campo trampa: las personas no lo ven y llega vacío.
+    website: str = Field(default="", max_length=400)
+
+
+class ContactStatus(BaseModel):
+    status: Literal["new", "attended", "discarded"]
+
+
 def create_app(store: Store | None = None, settings: Settings | None = None,
-               forum: Forum | None = None) -> FastAPI:
+               forum: Forum | None = None, contact: Contact | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     if store is None:
         from .db import open_pool
@@ -116,6 +134,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
             practice_login=settings.forum_practice, project_account=settings.project_account,
             vote_rules=store.rules, fetch_tx=settings.fetch_tx(), fetch_account=settings.fetch_account(),
         )
+    if contact is None:
+        contact = Contact(store.pool, secret=settings.contact_key())
     app = FastAPI(title="voteRanking indexer")
     # Desde otros orígenes solo se lee. El foro escribe a través del puente
     # de la web, que llama desde su servidor y no necesita CORS.
@@ -345,5 +365,33 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def anchor(community: str, ranking: str, number: int, body: Anchor,
                authorization: str | None = Auth) -> dict:
         return forum.anchor(viewer(authorization), community, ranking, number, body.tx_hash)
+
+    # ================= Contacto =================
+    # Vive bajo /foro para llegar por el mismo puente de la web, que solo
+    # acepta escrituras desde el propio sitio. Enviar no pide wallet; la
+    # bandeja es solo del admin.
+
+    @app.get("/foro/contacto/boleto")
+    def contact_ticket() -> dict:
+        return {**contact.ticket(), "reasons": list(CONTACT_REASONS)}
+
+    @app.post("/foro/contacto")
+    def contact_send(body: NewContact, x_vr_visitante: str | None = Header(default=None)) -> dict:
+        # El puente de la web dice desde dónde escribe la persona; aquí solo
+        # se guarda una huella diaria, nunca la dirección.
+        return contact.send(
+            ticket=body.ticket, reason=body.reason, name=body.name, email=body.email, body=body.body,
+            confirmed=body.confirmed, content_ref=body.content_ref, lang=body.lang, trap=body.website,
+            visitor=(x_vr_visitante or "")[:64] or None,
+        )
+
+    @app.get("/foro/contacto/bandeja")
+    def contact_inbox(status: str | None = None, before: int | None = None, limit: int = 30,
+                      authorization: str | None = Auth) -> dict:
+        return contact.inbox(viewer(authorization), status, before, limit)
+
+    @app.post("/foro/contacto/bandeja/{message_id}")
+    def contact_status(message_id: int, body: ContactStatus, authorization: str | None = Auth) -> dict:
+        return contact.set_status(viewer(authorization), message_id, body.status)
 
     return app

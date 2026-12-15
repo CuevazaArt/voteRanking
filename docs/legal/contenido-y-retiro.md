@@ -33,7 +33,7 @@ Cualquier persona puede pedir el retiro de contenido, en especial titulares de d
 1. Identifica el contenido (enlace o nombre del ranking y candidato).
 2. Explica el motivo (derechos de autor, marca, privacidad, otro).
 3. Si eres titular de derechos, indica la obra protegida y declara de buena fe que el uso no está autorizado.
-4. Envía la solicitud a [pendiente: correo de contacto].
+4. Envía la solicitud desde el formulario de contacto del sitio (página **Contacto**, motivo "Retirar un contenido"). Al enviarla recibes un folio en pantalla: guárdalo. [Pendiente: correo de contacto, cuando el proyecto tenga dominio.]
 
 voteRanking revisará la solicitud y, si procede, ocultará el contenido de la plataforma. Quien publicó el contenido podrá responder. Los votos y registros ya escritos en XRPL son inmutables; lo que se retira es su visualización en voteRanking.
 

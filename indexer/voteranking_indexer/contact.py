@@ -1,0 +1,235 @@
+"""El formulario de contacto: recibir mensajes con folio y frenar el abuso.
+
+Pedido por el fundador (15 de diciembre de 2026): un formulario en la web en
+vez de un correo público, "suficientemente cauteloso para desinsentivar el
+spam, bromistas, otros que no tengan intereses o motivos legitimo", que sea
+"real y valido" y que entregue un folio en pantalla. Y después: "el
+formulario como tal dejalo solamente suficiente". La respuesta automática por
+correo llegará cuando haya dominio: aquí no se envía ningún correo.
+
+Qué frena el abuso, sin servicios de terceros ni rastreadores:
+
+1. Un **boleto** firmado por este servidor, que se pide al abrir el
+   formulario. Sirve una sola vez, vence a las dos horas y no vale si se usa
+   antes de unos segundos: nadie escribe un asunto serio tan rápido.
+2. Un **campo trampa** que las personas no ven; quien lo llena no pasa.
+3. **Límites por día**: por visitante, por correo y en total.
+4. El mensaje pide un **motivo**, un nombre, un correo con forma de correo,
+   un mínimo de detalle y confirmar que el asunto es real. Un mensaje
+   idéntico a otro reciente no se guarda dos veces.
+
+Todos los números son provisionales, como el resto del paradigma, y se
+ajustan con la experiencia. Los mensajes solo los lee el admin
+(docs/CONTACTO.md).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import re
+import secrets
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+
+from psycopg import errors
+from psycopg_pool import ConnectionPool
+
+from .forum import Forum, ForumError
+
+REASONS = ("privacy", "takedown", "press", "support", "other")
+STATUSES = ("new", "attended", "discarded")
+# Letras del folio: sin I, L, O ni U, que se confunden al dictarlas o copiarlas.
+_FOLIO_LETTERS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+_EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s.]+(\.[^@\s.]+)+$")
+# Japonés, coreano y chino dicen lo mismo con menos caracteres.
+_DENSE = re.compile(r"[぀-ヿ㐀-鿿가-힯]")
+
+
+@dataclass(frozen=True)
+class ContactRules:
+    """Límites provisionales del formulario de contacto."""
+
+    # Segundos mínimos entre pedir el boleto y enviar el mensaje.
+    min_seconds: int = 8
+    ticket_hours: int = 2
+    # Envíos aceptados en 24 horas.
+    per_visitor_per_day: int = 3
+    per_email_per_day: int = 3
+    total_per_day: int = 200
+    # Detalle mínimo del mensaje, en caracteres.
+    min_detail: int = 40
+
+
+def _now(now: datetime | None) -> datetime:
+    return (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+
+
+def _iso(value: datetime | None) -> str | None:
+    return None if value is None else value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _clean(value: str) -> str:
+    """Sin espacios en los extremos ni caracteres de control (salvo saltos de línea)."""
+    return "".join(ch for ch in (value or "") if ch in "\n\t" or ch >= " ").strip()
+
+
+def detail(text: str) -> int:
+    """Cuánto detalle trae un texto: sus caracteres, y los de escrituras densas valen más."""
+    text = "".join(text.split())
+    dense = len(_DENSE.findall(text))
+    return int(len(text) - dense + dense * 2.5)
+
+
+class Contact:
+    def __init__(self, pool: ConnectionPool, *, secret: str, rules: ContactRules | None = None) -> None:
+        if not secret:
+            raise ValueError("El formulario de contacto necesita una llave para firmar sus boletos")
+        self.pool = pool
+        self._secret = secret.encode()
+        self.rules = rules or ContactRules()
+
+    # ================= Boleto =================
+
+    def _sign(self, text: str) -> str:
+        return hmac.new(self._secret, text.encode(), hashlib.sha256).hexdigest()[:32]
+
+    def ticket(self, now: datetime | None = None) -> dict:
+        """Un boleto para enviar un mensaje. No guarda nada: va firmado."""
+        now = _now(now)
+        base = f"v1.{int(now.timestamp())}.{secrets.token_hex(8)}"
+        return {
+            "ticket": f"{base}.{self._sign(base)}",
+            "min_seconds": self.rules.min_seconds,
+            "expires_at": _iso(now + timedelta(hours=self.rules.ticket_hours)),
+        }
+
+    def _read_ticket(self, ticket: str, now: datetime) -> str:
+        """Revisa el boleto y devuelve su identificador."""
+        parts = (ticket or "").split(".")
+        bad = ForumError(410, "bad_ticket", "El formulario venció. Vuelve a abrirlo y envía de nuevo.")
+        if len(parts) != 4 or parts[0] != "v1" or not parts[1].isdigit():
+            raise bad
+        base = ".".join(parts[:3])
+        if not hmac.compare_digest(self._sign(base), parts[3]):
+            raise bad
+        age = now.timestamp() - int(parts[1])
+        if age > self.rules.ticket_hours * 3600:
+            raise bad
+        if age < self.rules.min_seconds:
+            raise ForumError(425, "too_fast", "Eso fue muy rápido. Revisa tu mensaje y envíalo en unos segundos.")
+        return parts[2]
+
+    def _visitor_hashes(self, visitor: str, now: datetime) -> list[str]:
+        """La huella de hoy y la de ayer de un visitante. Cambia cada día: no sirve para seguirlo."""
+        days = (now.date(), (now - timedelta(days=1)).date())
+        return [self._sign(f"visitante:{day.isoformat()}:{visitor}") for day in days]
+
+    # ================= Enviar =================
+
+    def send(self, *, ticket: str, reason: str, name: str, email: str, body: str, confirmed: bool,
+             content_ref: str = "", lang: str = "", trap: str = "", visitor: str | None = None,
+             now: datetime | None = None) -> dict:
+        """Guarda un mensaje y devuelve su folio."""
+        now = _now(now)
+        if (trap or "").strip():
+            raise ForumError(422, "trap", "No pudimos recibir el mensaje. Recarga la página e inténtalo de nuevo.")
+        if reason not in REASONS:
+            raise ForumError(422, "bad_reason", "Elige el motivo de tu mensaje")
+        name, email, body, content_ref = _clean(name), _clean(email).lower(), _clean(body), _clean(content_ref)
+        if not 2 <= len(name) <= 80:
+            raise ForumError(422, "bad_name", "Escribe tu nombre (entre 2 y 80 caracteres)")
+        if len(email) > 254 or not _EMAIL.match(email):
+            raise ForumError(422, "bad_email", "Ese correo no parece un correo. Revísalo.")
+        if reason == "takedown" and not 5 <= len(content_ref) <= 500:
+            raise ForumError(422, "bad_content", "Di qué contenido pides retirar: su enlace, o el ranking y el candidato")
+        if reason != "takedown":
+            content_ref = ""
+        if len(body) > 4000:
+            raise ForumError(422, "too_long", "El mensaje es demasiado largo (máximo 4000 caracteres)")
+        if detail(body) < self.rules.min_detail or len(set(body.lower())) < 8:
+            raise ForumError(422, "too_short", "Cuéntanos un poco más: el mensaje necesita más detalle")
+        if not confirmed:
+            raise ForumError(422, "not_confirmed", "Confirma que tu mensaje es verdadero para poder enviarlo")
+        ticket_id = self._read_ticket(ticket, now)
+        lang = lang if re.fullmatch(r"[a-z]{2}", lang or "") else ""
+        hashes = self._visitor_hashes(visitor or "directo", now)
+        body_hash = hashlib.sha256(" ".join(body.lower().split()).encode()).hexdigest()
+        since = now - timedelta(days=1)
+        with self.pool.connection() as conn:
+            # Uno a la vez: así los límites no se saltan con envíos simultáneos.
+            conn.execute("SELECT pg_advisory_xact_lock(%s)", (0x636F6E74,))  # "cont"
+            conn.execute("DELETE FROM contact_tickets WHERE used_at < %s", (since,))
+            row = conn.execute(
+                "SELECT count(*) AS total, "
+                "count(*) FILTER (WHERE visitor_hash = ANY(%s)) AS visitor, "
+                "count(*) FILTER (WHERE email = %s) AS email, "
+                "max(folio) FILTER (WHERE body_hash = %s) AS same "
+                "FROM contact_messages WHERE created_at > %s",
+                (hashes, email, body_hash, since),
+            ).fetchone()
+            if row["same"]:
+                raise ForumError(409, "duplicate", "Ese mensaje ya lo recibimos. No hace falta enviarlo otra vez.")
+            if row["visitor"] >= self.rules.per_visitor_per_day or row["email"] >= self.rules.per_email_per_day:
+                raise ForumError(429, "rate_limited", "Llegaste al límite de mensajes por día. Vuelve mañana.")
+            if row["total"] >= self.rules.total_per_day:
+                raise ForumError(429, "contact_full", "Hoy llegaron demasiados mensajes. Inténtalo mañana.")
+            try:
+                with conn.transaction():
+                    conn.execute("INSERT INTO contact_tickets (id, used_at) VALUES (%s, %s)", (ticket_id, now))
+            except errors.UniqueViolation:
+                raise ForumError(410, "bad_ticket", "El formulario venció. Vuelve a abrirlo y envía de nuevo.") from None
+            folio = self._new_folio(conn)
+            conn.execute(
+                "INSERT INTO contact_messages (folio, reason, name, email, content_ref, body, lang, "
+                "visitor_hash, body_hash, created_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                (folio, reason, name, email, content_ref, body, lang, hashes[0], body_hash, now),
+            )
+        return {"folio": folio, "reason": reason, "received_at": _iso(now)}
+
+    @staticmethod
+    def _new_folio(conn) -> str:
+        for _ in range(20):
+            code = "".join(secrets.choice(_FOLIO_LETTERS) for _ in range(8))
+            folio = f"VR-{code[:4]}-{code[4:]}"
+            if conn.execute("SELECT 1 FROM contact_messages WHERE folio = %s", (folio,)).fetchone() is None:
+                return folio
+        raise ForumError(503, "busy", "No pudimos dar un folio. Inténtalo en un momento.")
+
+    # ================= Bandeja (solo admin) =================
+
+    def inbox(self, actor: dict | None, status: str | None = None, before: int | None = None,
+              limit: int = 30) -> dict:
+        """Los mensajes recibidos, del más nuevo al más viejo."""
+        Forum._require(actor, "admin")
+        if status is not None and status not in STATUSES:
+            raise ForumError(422, "bad_status", "Ese estado no existe")
+        limit = max(1, min(limit, 100))
+        with self.pool.connection() as conn:
+            rows = conn.execute(
+                "SELECT id, folio, reason, status, name, email, content_ref, body, lang, created_at, status_at "
+                "FROM contact_messages WHERE (%s::text IS NULL OR status = %s) AND (%s::bigint IS NULL OR id < %s) "
+                "ORDER BY id DESC LIMIT %s",
+                (status, status, before, before, limit),
+            ).fetchall()
+            counts = {r["status"]: r["n"] for r in conn.execute(
+                "SELECT status, count(*) AS n FROM contact_messages GROUP BY status")}
+        return {
+            "messages": [{**r, "created_at": _iso(r["created_at"]), "status_at": _iso(r["status_at"])} for r in rows],
+            "counts": {s: counts.get(s, 0) for s in STATUSES},
+        }
+
+    def set_status(self, actor: dict | None, message_id: int, status: str, now: datetime | None = None) -> dict:
+        """El admin marca un mensaje como atendido, descartado o nuevo otra vez."""
+        actor = Forum._require(actor, "admin")
+        if status not in STATUSES:
+            raise ForumError(422, "bad_status", "Ese estado no existe")
+        with self.pool.connection() as conn:
+            row = conn.execute(
+                "UPDATE contact_messages SET status = %s, status_at = %s, status_by = %s WHERE id = %s "
+                "RETURNING id, folio, status, status_at",
+                (status, _now(now), actor["id"], message_id),
+            ).fetchone()
+        if row is None:
+            raise ForumError(404, "not_found", "Ese mensaje no existe")
+        return {**row, "status_at": _iso(row["status_at"])}

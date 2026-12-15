@@ -96,6 +96,7 @@ export const PT: Textos = {
       + "nos rankings. Os nomes são usados só como opinião dos fãs; as imagens oficiais, só com licença, "
       + "e a fan art, sempre como fan art.",
     identidad: "A cara e o som do voteRanking",
+    contacto: "Contato",
   },
 
   indicativos: {
@@ -1267,6 +1268,109 @@ export const PT: Textos = {
       sinPagar: "Você também apoia sem pagar nada: vote, proponha rankings no fórum e compartilhe seus favoritos.",
       votar: "Ir votar",
       foro: "Ir ao fórum",
+    },
+  },
+
+  /** El formulario de contacto y su bandeja (docs/CONTACTO.md). */
+  contacto: {
+    pagina: {
+      titulo: "Contato",
+      descripcion:
+        "Escreva para a equipe do voteRanking sobre seus dados, a retirada de um conteúdo, imprensa ou um "
+        + "problema no site. Ao enviar, você recebe um protocolo.",
+      entrada: "Para os assuntos que precisam da equipe. Uma pessoa lê a sua mensagem.",
+    },
+    antes: {
+      titulo: "Antes de escrever",
+      foro: "Ideias, opiniões e rankings novos vão em {enlace:o fórum}.",
+      seguridad: "Uma falha de segurança se avisa em particular: {enlace:como avisar}.",
+    },
+    formulario: {
+      titulo: "Escreva para nós",
+      motivo: "Sobre o que você escreve?",
+      motivos: {
+        privacy: "Meus dados",
+        takedown: "Retirar um conteúdo",
+        press: "Imprensa e parcerias",
+        support: "Algo não funciona",
+        other: "Outro assunto",
+      },
+      ayudas: {
+        privacy: "Para pedir acesso, correção ou exclusão dos seus dados que o voteRanking guarda fora da blockchain.",
+        takedown: "Para pedir que algo saia do site: por direitos autorais, por uma marca ou por privacidade.",
+        press: "Para entrevistas, matérias e propostas de parceria.",
+        support: "Para avisar de algo que está falhando no site.",
+        other: "Para o que não cabe nos outros assuntos.",
+      },
+      nombre: "Seu nome",
+      correo: "Seu e-mail",
+      correoAyuda: "Só para responder a você. Não é publicado.",
+      contenido: "Qual conteúdo?",
+      contenidoAyuda:
+        "O link dele, ou o nome do ranking e do candidato. Se você é titular dos direitos, diga na mensagem qual é a sua obra.",
+      mensaje: "Sua mensagem",
+      faltan: (n: number) =>
+        `Conte um pouco mais: ${n === 1 ? "falta" : "faltam"} ${cuenta(n, "caractere", "caracteres")}.`,
+      suficiente: "Com isso já basta. Você pode dar mais detalhes se quiser.",
+      confirmo: "Confirmo que o que escrevo é verdadeiro e que é um assunto real.",
+      trampa: "Deixe este campo vazio",
+      guardamos:
+        "Guardamos o que você escreve aqui e a data, para poder atender você. Sem rastreadores nem serviços de terceiros.",
+      enviar: "Enviar mensagem",
+      enviando: "Enviando",
+      cerrado: "O formulário abre quando o servidor dele estiver no ar. Tente de novo mais tarde.",
+      bandeja: "Abrir a caixa de contato",
+    },
+    recibo: {
+      sello: "Recebido",
+      titulo: "Sua mensagem chegou",
+      folio: "Seu protocolo",
+      copiar: "Copiar protocolo",
+      copiado: "Protocolo copiado",
+      recibidoEl: (fecha: string) => `Recebido em ${fecha}.`,
+      guarda: "Guarde este protocolo: ele identifica a sua mensagem se você nos escrever de novo.",
+      sigue:
+        "Uma pessoa da equipe vai ler. O voteRanking é um projeto pequeno: respondemos assim que podemos, "
+        + "sem prazos garantidos.",
+      respuesta: (correo: string) => `Se for preciso responder, escreveremos para ${correo}.`,
+      otro: "Escrever outra mensagem",
+      volver: "Voltar ao início",
+    },
+    errores: {
+      error: "Não deu para enviar a mensagem. Tente de novo.",
+      offline: "Sem conexão. Confira a sua internet e tente de novo.",
+      no_server: "O servidor não está respondendo agora. Tente daqui a pouco.",
+      bad_data: "Confira os dados: algo não está no formato esperado.",
+      bad_origin: "A mensagem só pode ser enviada a partir do voteRanking.",
+      bad_ticket: "O formulário venceu. Já o renovamos: envie de novo.",
+      too_fast: "Isso foi muito rápido. Confira a sua mensagem e envie em alguns segundos.",
+      trap: "Não conseguimos receber a mensagem. Recarregue a página e tente de novo.",
+      bad_reason: "Escolha sobre o que você escreve.",
+      bad_name: "Escreva o seu nome, de 2 a 80 caracteres.",
+      bad_email: "Esse e-mail não parece um e-mail. Confira.",
+      bad_content: "Diga qual conteúdo você pede para retirar: o link dele, ou o ranking e o candidato.",
+      too_short: "Conte um pouco mais: a mensagem precisa de mais detalhes.",
+      too_long: "A mensagem está longa demais: o máximo são 4.000 caracteres.",
+      not_confirmed: "Marque a caixa para confirmar que a sua mensagem é verdadeira.",
+      duplicate: "Já recebemos essa mensagem. Não precisa enviar de novo.",
+      rate_limited: "Você chegou ao limite de mensagens por dia. Volte amanhã.",
+      contact_full: "Hoje chegaram mensagens demais. Tente amanhã.",
+      busy: "Não conseguimos dar um protocolo. Tente daqui a pouco.",
+    },
+    bandeja: {
+      tituloDePagina: "Caixa de contato",
+      titulo: "Caixa de contato",
+      entrada: "As mensagens que chegam pelo formulário de contato. Só o admin vê.",
+      soloAdmin: "Esta caixa é só para o admin do site.",
+      filtros: { new: "Novas", attended: "Atendidas", discarded: "Descartadas", all: "Todas" },
+      estados: { new: "Nova", attended: "Atendida", discarded: "Descartada" },
+      acciones: { attended: "Marcar como atendida", discarded: "Descartar", new: "Voltar para nova" },
+      vacia: "Não há mensagens aqui.",
+      contenido: "Conteúdo indicado",
+      idioma: "Idioma da página",
+      responder: "Responder por e-mail",
+      mas: "Ver mais antigas",
+      fallo: "Não deu para carregar a caixa.",
     },
   },
 
