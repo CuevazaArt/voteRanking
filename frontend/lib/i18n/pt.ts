@@ -219,6 +219,7 @@ export const PT: Textos = {
     pulso: {
       titulo: "O pulso dos votos",
       resumen: "Cada ponto é um voto que continua valendo. Há uma linha por ranking e uma cor por candidato.",
+      vacio: "Ainda não há votos. O primeiro vai aparecer aqui como um ponto.",
     },
 
     fiesta: {

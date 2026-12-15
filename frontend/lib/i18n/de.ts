@@ -234,6 +234,7 @@ export const DE: Textos = {
     pulso: {
       titulo: "Der Puls der Stimmen",
       resumen: "Jeder Punkt ist eine Stimme, die noch gilt. Eine Zeile pro Ranking, eine Farbe pro Kandidat.",
+      vacio: "Noch keine Stimmen. Die erste erscheint hier als Punkt.",
     },
 
     fiesta: {
