@@ -1,6 +1,7 @@
 // Todos los textos de la web en inglés de Estados Unidos (en-US), el idioma
-// de partida del sitio. Es un BORRADOR: todavía no lo ha revisado una persona
-// nativa. Tiene exactamente la misma forma que es.ts (el diccionario de origen).
+// de partida del sitio. Es un BORRADOR: tuvo una pasada de pulido el 15 de
+// diciembre de 2026, pero todavía no lo ha revisado una persona nativa. Tiene
+// exactamente la misma forma que es.ts (el diccionario de origen).
 //
 // La voz: de fiesta y de tú ("you"), con frases cortas y palabras de todos los
 // días. Cada texto dice una sola cosa. Un botón dice lo que pasa al tocarlo.
@@ -252,7 +253,7 @@ export const EN: Textos = {
     fiesta: {
       titulo: "Try the party",
       texto:
-        "This is what a confirmed vote looks and sounds like. The sound starts off: turn it on with the button "
+        "This is what a confirmed vote looks and sounds like. Sound starts muted: turn it on with the button "
         + "in the header. With animations paused, no papel picado falls.",
       celebrar: "Celebrate a vote",
       celebrarFuerte: "Celebrate a big vote",
@@ -260,7 +261,7 @@ export const EN: Textos = {
     },
 
     ejemplo:
-      "This is sample data. The chain reader isn't connected yet, "
+      "This is sample data. The site isn't reading the chain yet, "
       + "so the votes you see are made up.",
   },
 
@@ -270,7 +271,7 @@ export const EN: Textos = {
     /** `espera` llega ya escrita ("7 days"). */
     nota: (meses: number, espera: string, diasParaPostular: number) =>
       `${meses}-month seasons, a wait of ${espera} to move your vote for free, and a round for new `
-      + `contenders at the start of each season, with ${diasParaPostular} days to nominate.`,
+      + `candidates at the start of each season, with ${diasParaPostular} days to nominate.`,
     tope: (n: number) => `Up to ${n} paid votes per wallet each season.`,
     cierre: "We'll tune them as we learn.",
   },
@@ -333,13 +334,13 @@ export const EN: Textos = {
     },
     /** Una frase que resume el ranking, para lectores de pantalla. */
     resumen: {
-      vacio: "This ranking doesn't have any contenders yet.",
+      vacio: "This ranking doesn't have any candidates yet.",
       sinVotos: (historico: boolean, miembros: number) =>
-        `${historico ? "No all-time votes yet" : "Nobody has voted today"}. `
-        + `${cuenta(miembros, "contender", "contenders")} tied at zero.`,
+        `${historico ? "No all-time votes yet" : "No votes this season yet"}. `
+        + `${cuenta(miembros, "candidate", "candidates")} tied at zero.`,
       puesto: (puesto: number, nombre: string, n: number) => `${lugar(puesto)}: ${nombre} with ${votos(n)}`,
       conVotos: (historico: boolean, total: number, puestos: string[]) =>
-        `${votos(total)} ${historico ? "all-time" : "today"}. ${puestos.join("; ")}.`,
+        `${votos(total)} ${historico ? "all-time" : "this season"}. ${puestos.join("; ")}.`,
     },
     historia: {
       titulo: "How it has moved",
@@ -395,10 +396,10 @@ export const EN: Textos = {
     en: "Share on {red}",
     nuevaPestana: "opens in a new tab",
     proximamente: "Coming soon",
-    proximasNota: "The gray ones can't be reached from the web yet. They're coming later.",
+    proximasNota: "The grayed-out ones aren't available from the web yet. They're coming later.",
     aviso:
       "Network names and logos belong to their owners and appear only to say where each button takes you. "
-      + "voteRanking loads nothing from them until you tap one. No sponsorship, partnership or affiliation.",
+      + "voteRanking loads nothing from them until you tap one. No sponsorship, partnership, or affiliation.",
     /** `titulo` es el del ranking, que ya termina con su signo. */
     textoRanking: (titulo: string) => `${titulo} Vote on voteRanking.`,
     textoCandidato: (nombre: string, titulo: string) => `Vote for ${nombre} in “${titulo}”.`,
@@ -467,7 +468,7 @@ export const EN: Textos = {
     /** En qué lugar va un candidato en un ranking; {ranking} es el enlace al ranking. */
     conLugar: (puesto: number) => `${lugar(puesto)} in {ranking}`,
     sinLugar: "In {ranking}",
-    votosHoy: (n: number) => `${votos(n)} today`,
+    votosHoy: (n: number) => `${votos(n)} this season`,
     sinRanking: "not competing in any ranking yet",
     enLaRed: "In the network",
     verEnLaRed: "See it in the network",
@@ -492,7 +493,7 @@ export const EN: Textos = {
       practicaFuerte: "Practice mode.",
       practica:
         "There's no connection to Xaman yet: these votes are saved only in this browser and don't go on-chain. "
-        + "They're here so you can feel what voting is like.",
+        + "They're here so you can get a feel for voting.",
       borrar: "Delete my practice votes",
       tuVotoGratis: "Your free vote",
       votosTuyos: (n: number) => `${votos(n)} from you`,
@@ -531,15 +532,15 @@ export const EN: Textos = {
         movido: (de: string, a: string) => `You moved your free vote from ${de} to ${a}.`,
         pagado: (nombre: string) => `Your paid vote now counts for ${nombre} and is locked in for the whole season.`,
         gratis: (nombre: string, espera: string) =>
-          `Your free vote is with ${nombre}. You can move it after ${espera}.`,
+          `Your free vote is with ${nombre}. You can move it in ${espera}.`,
         /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
         posicion: (n: number) => `{nombre} is #{lugar} with {votos} ${n === 1 ? "vote" : "votes"}.`,
         practica: "That was a practice vote: it was saved only in this browser.",
       },
-      tarde: "Your vote is signed, but the reader doesn't see it yet. It'll show up in the ranking in a few moments.",
+      tarde: "Your vote is signed, but it isn't in the count yet. You'll see it in the ranking in a few moments.",
       errores: {
         sinCuenta:
-          "The reader doesn't have the project account set up yet: on-chain voting isn't available for now.",
+          "The project account isn't set up yet, so on-chain voting isn't available for now.",
         cancelada: "Signature canceled. No vote was sent.",
         firma: "The vote couldn't be signed.",
       },
@@ -553,16 +554,16 @@ export const EN: Textos = {
         guia: "No wallet? Here's how to create a test one",
       },
       opciones: {
-        sinLector: "We couldn't read your votes from the reader, so the cost shown may not be exact.",
+        sinLector: "We couldn't read your votes from the chain, so the cost shown may not be exact.",
         gratis: (nombre: string) => `Give my free vote to ${nombre}`,
-        gratisNota: (espera: string) => `It costs nothing, and you can move it after ${espera}.`,
+        gratisNota: (espera: string) => `It costs nothing, and you can move it in ${espera}.`,
         mover: "Move my free vote here",
         moverNota: (de: string) => `It's with ${de} right now. Moving it is free.`,
         moverEspera: (de: string, espera: string) =>
           `Your free vote is with ${de}. You can move it here in ${espera}.`,
         pagado: (costo: string) => `Add a paid vote for ${costo}`,
         pagadoNota: (cual: number, tope: number, nombre: string) =>
-          `This would be your paid vote ${cual} of ${tope} this season, and it's locked in with ${nombre}. `
+          `This would be your ${lugar(cual)} of ${tope} paid votes this season, and it's locked in with ${nombre}. `
           + "Each one costs more than the last. On the Testnet you pay with test XRP, which has no value.",
         pagadoTope: (tope: number) => `You've used all ${tope} of your paid votes this season.`,
       },
@@ -575,7 +576,7 @@ export const EN: Textos = {
       compartir: (nombre: string, ranking: string) => `My vote in “${ranking}” goes to ${nombre}. Who gets yours?`,
       sigue: "You can close this sheet: your vote is still on its way.",
     },
-    /** Por qué el lector no contó un pago como voto. */
+    /** Por qué un pago no contó como voto. */
     rechazos: {
       unknown_ranking: "That ranking isn't in the catalog.",
       no_season: "There's no open season right now.",
@@ -588,7 +589,7 @@ export const EN: Textos = {
       paid_cap: "You've already used all your paid votes this season.",
       archived_ranking: "That ranking has been archived and no longer takes votes.",
       payment_failed: "The payment failed on the network, so it wasn't counted as a vote.",
-      otro: "The reader didn't count this payment as a vote.",
+      otro: "The payment didn't count because it didn't meet the voting rules.",
     },
     gratis: "free",
   },
@@ -620,7 +621,7 @@ export const EN: Textos = {
     tituloHilo: "Forum thread",
     entrada:
       "This is where candidates get nominated, lists get debated, and new rankings get proposed. Anyone can read; "
-      + "to write, sign in with your wallet.",
+      + "to post, sign in with your wallet.",
     moderacion: "{enlace:Moderation and public log}: what was hidden, who decided it, and why.",
     filtros: {
       etiqueta: "Thread type",
@@ -676,10 +677,10 @@ export const EN: Textos = {
       entrando: "Signing in…",
       entrar: "Sign in with your wallet",
       para: {
-        escribir: "Sign in to post. Reading doesn't need a wallet.",
-        responder: "Sign in to reply. Reading doesn't need a wallet.",
-        postular: "Sign in to nominate or support. Reading doesn't need a wallet.",
-        equipo: "Sign in if you're on the team. Reading doesn't need a wallet.",
+        escribir: "Sign in to post. You don't need to sign in to read.",
+        responder: "Sign in to reply. You don't need to sign in to read.",
+        postular: "Sign in to nominate or support. You don't need to sign in to read.",
+        equipo: "Sign in if you're on the team. You don't need to sign in to read.",
       },
     },
     firma: {
@@ -774,7 +775,7 @@ export const EN: Textos = {
         ocultado: "Thanks. Your report hid it until the moderators review it.",
         gracias: "Thanks. The moderators will review it.",
         porQue: "Why are you reporting this?",
-        porQueHilo: "Why are you reporting this (the whole thread gets reported)?",
+        porQueHilo: "Why are you reporting this thread? The whole thread gets reported.",
         nota: "Anything else for the moderators (optional)",
         privado: "Your report isn't published: the moderation log never says who reported.",
         mandar: "Send report",
@@ -815,7 +816,7 @@ export const EN: Textos = {
   ciclo: {
     titulo: {
       fundadora: "Build the founding list",
-      nuevos: "Round for new contenders",
+      nuevos: "Round for new candidates",
       sinRonda: "How the list gets built",
     },
     /** Qué le dice la página a un fan sobre la ronda, en una frase. */
@@ -825,7 +826,7 @@ export const EN: Textos = {
       sinRonda: "There's no round for nominating candidates right now.",
       abre: (fecha: string) => `The round opens on ${fecha}.`,
       /** `falta` llega ya escrito: "3 days" o "less than a day". */
-      postular: (falta: string) => `You have ${falta} left to nominate candidates.`,
+      postular: (falta: string) => `Nominations are open: they close in ${falta}.`,
       porCerrar: "The team is about to close the final list.",
       curando: (falta: string) => `The team is curating the nominations; the final list closes in ${falta}.`,
       cerrada: "The final list for this round is already closed.",
@@ -858,7 +859,7 @@ export const EN: Textos = {
       motivoDelEquipo: (motivo: string) => `The team's reason: ${motivo}`,
       retirar: "Withdraw my nomination",
       confirmarRetiro: (nombre: string) => `Withdraw the nomination for ${nombre}?`,
-      oculta: "Nomination hidden by the moderators",
+      oculta: "Nomination hidden by moderators",
     },
     curar: {
       aprobar: "Approve",
@@ -918,7 +919,7 @@ export const EN: Textos = {
     titulo: "Moderation",
     entrada:
       "Posts go up instantly and get reviewed afterward. What gets hidden isn't deleted, and every decision is "
-      + "recorded here with its reason. Who reported is never published.",
+      + "recorded here with its reason. We never publish who reported.",
     pausas: "Pauses",
     equipo: { titulo: "The team", vacio: "Nobody has been appointed yet." },
     registro: {
@@ -955,7 +956,7 @@ export const EN: Textos = {
       },
       ronda: (n: number) => `round ${n}`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
-      oculta: "(hidden by the moderators)",
+      oculta: "(hidden by moderators)",
     },
     cola: {
       titulo: "To review",
@@ -1039,9 +1040,9 @@ export const EN: Textos = {
         {
           pregunta: "Does voting cost anything?",
           respuesta:
-            "Your first vote each season is free, and you can move it. Extra votes are paid with test XRP, "
-            + "which isn't worth any money. Each vote is a tiny payment on the Testnet with a note saying who "
-            + "you're voting for: that's why anyone can count the votes.",
+            "In each ranking, your first vote of the season is free, and you can move it. Any others are paid with "
+            + "test XRP, which isn't worth any money. Each vote is a tiny payment on the Testnet with a note saying "
+            + "who you're voting for: that's why anyone can count the votes.",
         },
         {
           pregunta: "Can I explore without a wallet?",
@@ -1120,12 +1121,12 @@ export const EN: Textos = {
         muchoPeso: "Much heavier vote",
         cuentaAtras: "Countdown",
         ultimoPaso: "Last tick of the countdown",
-        despedida: "Farewell to a ranking",
-        gracias: "Thanks for support",
+        despedida: "Farewell to a topic",
+        gracias: "Thank-you for support",
       },
       fiesta: "See the full party",
       despedida: "See the farewell",
-      gracias: "See the thanks for support",
+      gracias: "See the thank-you for support",
     },
     imagenes: {
       titulo: "Our own artwork",
@@ -1235,16 +1236,16 @@ export const EN: Textos = {
       conectando: "Connecting…",
       paraApoyar: "To support, connect your Xaman wallet on the Testnet.",
       deTestnet: "On the Testnet, you support with test XRP, which has no value.",
-      dePractica: "There's no connection to Xaman yet, so this support is practice: nothing is sent on-chain.",
-      sinCuenta: "The reader doesn't have the project account set up yet: on-chain support isn't available for now.",
+      dePractica: "There's no connection to Xaman yet, so this is a practice run: nothing is sent on-chain.",
+      sinCuenta: "The project account isn't set up yet, so on-chain support isn't available for now.",
       sinForma: "This network doesn't have a way to support yet.",
       guia: "No wallet? Here's how to create a test one",
     },
     problemas: {
       vacio: "Enter an amount.",
       formato: "Enter the amount using numbers only, for example 2.5.",
-      minimo: (minimo: string) => `The smallest support is ${minimo}.`,
-      maximo: (maximo: string) => `The largest support is ${maximo}.`,
+      minimo: (minimo: string) => `The smallest amount is ${minimo}.`,
+      maximo: (maximo: string) => `The largest amount is ${maximo}.`,
     },
     firma: {
       preparando: "Preparing the signature request…",
@@ -1256,14 +1257,14 @@ export const EN: Textos = {
       qrPie: "On a computer: scan it with Xaman.",
       esperando: "Waiting for your signature",
       cancelada: "Signature canceled. Nothing was sent.",
-      fallo: "The support couldn't be signed.",
+      fallo: "The support payment couldn't be signed.",
       sinFirma: "This wallet can't sign a support payment yet.",
     },
     gracias: {
       titulo: "Thank you for your support!",
       sello: "Thank you",
       enviado: (monto: string) => `Your support of ${monto} was signed and sent to the project account.`,
-      dePractica: (monto: string) => `That was a practice support of ${monto}: nothing was sent on-chain.`,
+      dePractica: (monto: string) => `That was a practice run for ${monto}: nothing was sent on-chain.`,
       ver: "See the transaction on the Testnet",
       otraVez: "Support again",
       volver: "See the rankings",
@@ -1279,7 +1280,7 @@ export const EN: Textos = {
         },
         {
           titulo: "It's out in the open",
-          texto: "Every support is a public payment on XRPL to the project account. Anyone can see it.",
+          texto: "Every support payment is public on XRPL and goes to the project account. Anyone can see it.",
         },
         {
           titulo: "Check before you sign",
@@ -1294,10 +1295,10 @@ export const EN: Textos = {
     otras: {
       titulo: "Other ways to support",
       texto:
-        "Today you support with XRP on the Testnet. Later we want to add other cryptocurrencies and "
+        "Today, support goes through XRP on the Testnet. Later we want to add other cryptocurrencies and "
         + "other payment methods.",
       sinPagar:
-        "You also support without paying anything: vote, propose rankings in the forum, and share your "
+        "You can also support without paying a thing: vote, propose rankings in the forum, and share your "
         + "favorites.",
       votar: "Go vote",
       foro: "Go to the forum",
@@ -1311,12 +1312,12 @@ export const EN: Textos = {
       descripcion:
         "Write to the voteRanking team about your data, taking content down, press, or a problem "
         + "with the site. When you send it, you get a reference number.",
-      entrada: "For matters that need the team. A person reads your message.",
+      entrada: "For matters that need the team. A real person reads your message.",
     },
     antes: {
       titulo: "Before you write",
-      foro: "Ideas, opinions and new rankings go in {enlace:the forum}.",
-      seguridad: "A security flaw is reported in private: {enlace:how to report it}.",
+      foro: "Ideas, opinions, and new rankings go in {enlace:the forum}.",
+      seguridad: "Security flaws are reported privately: {enlace:how to report one}.",
     },
     formulario: {
       titulo: "Write to us",
@@ -1331,7 +1332,7 @@ export const EN: Textos = {
       ayudas: {
         privacy: "To ask for access to, correction of, or deletion of the data about you that voteRanking keeps off-chain.",
         takedown: "To ask for something to be removed from the site: over copyright, a trademark, or privacy.",
-        press: "For interviews, stories and partnership proposals.",
+        press: "For interviews, stories, and partnership proposals.",
         support: "To tell us about something that's broken on the site.",
         other: "For anything that doesn't fit the other topics.",
       },
@@ -1355,7 +1356,7 @@ export const EN: Textos = {
     },
     recibo: {
       sello: "Received",
-      titulo: "Your message arrived",
+      titulo: "We got your message",
       folio: "Your reference number",
       copiar: "Copy number",
       copiado: "Number copied",
@@ -1366,16 +1367,16 @@ export const EN: Textos = {
         + "with no guaranteed timeframe.",
       respuesta: (correo: string) => `If we need to reply, we'll write to ${correo}.`,
       otro: "Write another message",
-      volver: "Back to the start",
+      volver: "Back to the home page",
     },
     errores: {
       error: "The message couldn't be sent. Try again.",
-      offline: "There's no connection. Check your internet and try again.",
+      offline: "No connection. Check your internet and try again.",
       no_server: "The server isn't responding right now. Try again in a moment.",
-      bad_data: "Check the details: something isn't in the expected format.",
+      bad_data: "Check what you entered: something isn't in the expected format.",
       bad_origin: "The message can only be sent from voteRanking.",
-      bad_ticket: "The form expired. We've renewed it: send again.",
-      too_fast: "That was very fast. Check your message and send it in a few seconds.",
+      bad_ticket: "The form expired. We've renewed it: send it again.",
+      too_fast: "That was quick. Check your message and send it in a few seconds.",
       trap: "We couldn't receive the message. Reload the page and try again.",
       bad_reason: "Choose what you're writing about.",
       bad_name: "Write your name, 2 to 80 characters.",
@@ -1383,7 +1384,7 @@ export const EN: Textos = {
       bad_content: "Say which content you want taken down: its link, or the ranking and the candidate.",
       too_short: "Tell us a little more: the message needs more detail.",
       too_long: "The message is too long: the maximum is 4,000 characters.",
-      not_confirmed: "Tick the box to confirm that your message is true.",
+      not_confirmed: "Check the box to confirm that your message is true.",
       duplicate: "We already received that message. There's no need to send it again.",
       rate_limited: "You've reached the daily message limit. Come back tomorrow.",
       contact_full: "Too many messages arrived today. Try again tomorrow.",
@@ -1398,7 +1399,7 @@ export const EN: Textos = {
       estados: { new: "New", attended: "Handled", discarded: "Discarded" },
       acciones: { attended: "Mark as handled", discarded: "Discard", new: "Back to new" },
       vacia: "There are no messages here.",
-      contenido: "Content pointed out",
+      contenido: "Content in question",
       idioma: "Page language",
       responder: "Reply by email",
       mas: "See older ones",

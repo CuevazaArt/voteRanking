@@ -13,7 +13,7 @@ La web se puede leer en seis idiomas. El inglés es el idioma de partida; los de
 
 Decisiones de Juan (15 de diciembre de 2026): botón de idioma con inglés por defecto y esta lista de seis. La lista se eligió a juicio, pensando en dónde hay más comunidad de fans y de cripto; no salió de un estudio de mercado.
 
-> **Las traducciones son borradores.** El español es el texto de origen. Los otros cinco idiomas se tradujeron de una sola pasada y todavía no los ha revisado una persona nativa. Antes de anunciar la web en un idioma conviene que alguien que lo hable la recorra.
+> **Las traducciones son borradores.** El español es el texto de origen. Los otros cinco idiomas se tradujeron de una sola pasada, tuvieron una pasada de pulido el 15 de diciembre de 2026 y todavía no los ha revisado una persona nativa. Antes de anunciar la web en un idioma conviene que alguien que lo hable la recorra. Las dudas concretas para esa revisión están al final de esta página.
 
 ## Cómo funciona
 
@@ -75,3 +75,57 @@ Se cambia en `es.ts` y en los otros cinco diccionarios a la vez. Si es un texto 
 - las direcciones con idioma se armen bien y una cookie rara no mande a ningún lado raro (`idiomas.test.ts`).
 
 Las pruebas no juzgan si una traducción suena bien: eso lo decide una persona que hable el idioma.
+
+## Palabras que se dicen igual en los seis idiomas
+
+Acuerdos de la pasada de pulido del 15 de diciembre de 2026, para que los seis diccionarios digan lo mismo:
+
+- **Quien compite en un ranking es un "candidato"** (candidate, 候補, 후보, candidato, Kandidat), nunca un "miembro". La ronda de cada inicio de temporada se llama en pantalla "ronda de candidatos nuevos".
+- **El lector de la cadena no se nombra al público.** Es una pieza interna: los avisos dicen "el sitio", "el conteo" o "la cadena".
+- **La vista "Hoy" muestra los votos vigentes de la temporada.** Cuando un texto da un total de esa vista dice "en la temporada", no "hoy".
+- **El voto gratis es uno por wallet y temporada en cada ranking**, y así lo dice la guía.
+- **Lo que se despide es un tema**, no un ranking ("Despedida de un tema").
+- **La web habla en plural** cuando algo falla ("No pudimos leer tus votos"), no en primera persona.
+
+## Dudas para la revisión nativa
+
+Lo que la pasada de pulido dejó anotado para quien revise cada idioma. No son errores confirmados: son los puntos donde hace falta el oído de una persona nativa.
+
+**Inglés**
+
+- "Check the box" y las comas en serie siguen el uso de Estados Unidos; confirmar que esa es la variante que se quiere.
+- "The awards show that never ends" (título) y el tono de fiesta de la portada.
+
+**Japonés**
+
+- 「定着済み」 como etapa "consolidado" y 「グランドランキング」 para el gran ranking.
+- 「応援」 sirve a la vez para apoyar una postulación y para apoyar al proyecto.
+- 「ノミネート」 frente a 「推薦」 (el formulario dice 推薦理由).
+- Títulos en volitivo llano (投票しよう, 作ろう) y 「読むのは誰でもOK。」 junto al resto en です/ます.
+- 「入れてから7日たつと動かせます」 y 「無料票を動かせるのは7日ごと」: si expresan bien la espera.
+- 「パペルピカド（切り紙飾り）」 y センパスーチル en la portada.
+
+**Coreano**
+
+- Partícula tras el nombre del candidato: quedó "에" en todo el archivo; con personajes lo natural sería "에게".
+- Contador de candidatos "개" (raro si los candidatos son personajes: "명").
+- "오늘" como nombre de la vista que en realidad muestra la temporada; quizá "현재".
+- "자리 잡음" y "큐레이션 중" como etiquetas de etapa; "버림 / 버리기" para descartar un mensaje.
+- "응원하기" sirve a la vez para apoyar al proyecto y para respaldar una postulación.
+- "포셋(faucet)": confirmar el término que usa la comunidad coreana de XRPL.
+
+**Portugués (Brasil)**
+
+- "Temporada 1 rolando" y "Valeu" (coloquiales) junto a "Obrigado" en la página de apoyo.
+- "movê-lo" y "abri-lo": correctos, pero algo formales para la voz de fiesta.
+- "indicado / indicação" para postulado; "curadoria" como etapa; "protocolo" para el folio; "treino" para el modo práctica.
+- "tópico" para hilo y "denúncia" para reporte: pueden sonar fuertes en un foro de fans.
+- "Animações em andamento" como estado del botón; "Limão" para el color lima.
+
+**Alemán**
+
+- El botón de votar pasó de "Stimmen" a "Abstimmen" (dos letras más): verlo en la fila de candidatos en un teléfono.
+- "Kandidat / Kandidaten" en masculino genérico, mientras los roles van neutros ("Moderation").
+- "Allzeit" como nombre de vista; "Kuratierung" como etapa; "Folie" para cada lámina del carrusel.
+- "Die Preisverleihung, die nie endet" (título) y "Papel picado" sin traducir.
+- "Knopf" frente a "Button" y "Handy": registro.
