@@ -102,6 +102,25 @@ export const ES = {
     identidad: "Cómo se ve y cómo suena voteRanking",
   },
 
+  /** La franja del pie que dice sobre qué cadena y con qué wallet funciona voteRanking (docs/INDICATIVOS.md). */
+  indicativos: {
+    titulo: "Dónde vive voteRanking",
+    /** El estado va escrito en cada indicativo: nunca se dice más de lo que es cierto. */
+    estados: { prueba: "En red de prueba (Testnet)", proximamente: "Próximamente" },
+    /** En {nombre} va el nombre del proyecto, que no se traduce. */
+    xrpl: "Funciona sobre {nombre}",
+    xamanActivo: "Los votos se firman con {nombre}",
+    xamanPendiente: "Firma con {nombre}",
+    aviso:
+      "Los nombres y logotipos son de sus respectivos proyectos y aparecen solo para decir "
+      + "dónde funciona voteRanking. No hay patrocinio, alianza ni afiliación con ellos.",
+    /** El emblema de papel picado que acompaña a XRP Ledger mientras no esté el símbolo de XRP. */
+    emblemaXrp: {
+      alt: "Emblema de voteRanking con las letras XRP",
+      nota: "El emblema con las letras XRP es un dibujo propio de voteRanking, no el símbolo de XRP.",
+    },
+  },
+
   noEncontrado: {
     titulo: "No encontramos esa página",
     texto: "Puede que el ranking no exista todavía o que la dirección tenga un error. Prueba a buscarlo:",

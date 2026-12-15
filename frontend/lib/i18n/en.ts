@@ -109,6 +109,21 @@ export const EN: Textos = {
     identidad: "How voteRanking looks and sounds",
   },
 
+  indicativos: {
+    titulo: "Where voteRanking lives",
+    estados: { prueba: "On the test network (Testnet)", proximamente: "Coming soon" },
+    xrpl: "Runs on {nombre}",
+    xamanActivo: "Votes are signed with {nombre}",
+    xamanPendiente: "Signing with {nombre}",
+    aviso:
+      "The names and logos belong to their respective projects and appear only to show "
+      + "where voteRanking runs. There is no sponsorship, partnership, or affiliation with them.",
+    emblemaXrp: {
+      alt: "voteRanking emblem with the letters XRP",
+      nota: "The emblem with the letters XRP is voteRanking's own drawing, not the XRP symbol.",
+    },
+  },
+
   noEncontrado: {
     titulo: "We couldn't find that page",
     texto: "The ranking may not exist yet, or the address may have a typo. Try searching for it:",

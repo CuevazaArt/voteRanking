@@ -98,6 +98,21 @@ export const PT: Textos = {
     identidad: "A cara e o som do voteRanking",
   },
 
+  indicativos: {
+    titulo: "Onde o voteRanking vive",
+    estados: { prueba: "Na rede de testes (Testnet)", proximamente: "Em breve" },
+    xrpl: "Funciona na {nombre}",
+    xamanActivo: "Os votos são assinados com {nombre}",
+    xamanPendiente: "Assinatura com {nombre}",
+    aviso:
+      "Os nomes e logotipos são dos respectivos projetos e aparecem só para dizer "
+      + "onde o voteRanking funciona. Não há patrocínio, parceria nem afiliação com eles.",
+    emblemaXrp: {
+      alt: "Emblema do voteRanking com as letras XRP",
+      nota: "O emblema com as letras XRP é um desenho próprio do voteRanking, não o símbolo do XRP.",
+    },
+  },
+
   noEncontrado: {
     titulo: "Não encontramos essa página",
     texto: "Pode ser que o ranking ainda não exista ou que o endereço esteja com erro. Tente buscar:",

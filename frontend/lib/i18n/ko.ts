@@ -98,6 +98,21 @@ export const KO: Textos = {
     identidad: "voteRanking의 모습과 소리",
   },
 
+  indicativos: {
+    titulo: "voteRanking이 사는 곳",
+    estados: { prueba: "테스트 네트워크(Testnet)에서 운영 중", proximamente: "곧 지원 예정" },
+    xrpl: "{nombre} 위에서 돌아가요",
+    xamanActivo: "투표 서명은 {nombre}에서 해요",
+    xamanPendiente: "{nombre} 서명",
+    aviso:
+      "이름과 로고는 각 프로젝트의 것이며, voteRanking이 어디에서 돌아가는지 알리기 위해서만 실었어요. "
+      + "후원, 제휴, 소속 관계는 없어요.",
+    emblemaXrp: {
+      alt: "XRP 글자가 들어간 voteRanking 엠블럼",
+      nota: "XRP 글자가 들어간 엠블럼은 voteRanking이 직접 그린 그림으로, XRP 심벌이 아니에요.",
+    },
+  },
+
   noEncontrado: {
     titulo: "페이지를 찾을 수 없어요",
     texto: "아직 없는 랭킹이거나 주소가 잘못됐을 수 있어요. 검색해 보세요:",

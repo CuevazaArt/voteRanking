@@ -96,6 +96,21 @@ export const JA: Textos = {
     identidad: "voteRankingの見た目と音",
   },
 
+  indicativos: {
+    titulo: "voteRankingが動いている場所",
+    estados: { prueba: "テストネットワーク（Testnet）で稼働中", proximamente: "近日対応" },
+    xrpl: "{nombre}の上で動いています",
+    xamanActivo: "投票の署名は{nombre}で行います",
+    xamanPendiente: "{nombre}での署名",
+    aviso:
+      "名称とロゴはそれぞれのプロジェクトのもので、voteRankingがどこで動いているかを示すためだけに"
+      + "掲載しています。スポンサー、提携、所属の関係はありません。",
+    emblemaXrp: {
+      alt: "XRPの文字が入ったvoteRankingのエンブレム",
+      nota: "XRPの文字が入ったエンブレムはvoteRanking独自の絵で、XRPのシンボルではありません。",
+    },
+  },
+
   noEncontrado: {
     titulo: "ページが見つかりません",
     texto: "そのランキングがまだないか、アドレスが間違っているのかもしれません。検索してみてください：",

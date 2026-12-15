@@ -4,6 +4,7 @@ import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/googl
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Enlace, IdiomaProvider } from "@/components/Idioma";
+import Indicativos from "@/components/Indicativos";
 import Marca from "@/components/Marca";
 import MotionRoot from "@/components/MotionRoot";
 import SelectorDeIdioma from "@/components/SelectorDeIdioma";
@@ -85,6 +86,7 @@ export default async function RootLayout({ children, params }: Props) {
         </ForumSessionProvider>
         </WalletProvider>
         <footer className="footer">
+          <Indicativos t={t.indicativos} />
           <p>
             <strong>{t.pie.prototipoFuerte}</strong> {t.pie.prototipo}
           </p>
