@@ -147,7 +147,7 @@ export default function VoteSheet({
   return (
     <dialog
       ref={dialog}
-      className="sheet"
+      className={step === "done" ? "sheet sheet-done" : "sheet"}
       aria-labelledby="voto-titulo"
       onClose={onClose}
       onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}
@@ -157,6 +157,10 @@ export default function VoteSheet({
           <button type="button" className="sheet-close" onClick={() => dialog.current?.close()}>
             <span aria-hidden="true">✕</span><span className="sr-only">{t.cerrar}</span>
           </button>
+          {/* Dos grupos: lo que pasó con el voto y lo que sigue. En pantallas anchas, con el voto
+              confirmado, se ponen lado a lado para que "Sigue votando" se vea sin desplazarse;
+              en el resto no pintan caja y la hoja queda en una sola columna. */}
+          <div className="sheet-main">
           <ol className="steps" aria-label={t.pasos.etiqueta}>
             {STAGES.map((s, i) => (
               <li key={s.label} aria-current={i === stage ? "step" : undefined} data-done={i < stage || step === "done"}>
@@ -297,6 +301,8 @@ export default function VoteSheet({
               <PanelDeRedes destino={votado} texto={t.compartir(name, title)} />
             </section>
           )}
+          </div>
+          <div className="sheet-side">
           {step === "done" && (
             <section className="sheet-next" aria-labelledby="voto-sigue">
               <h3 id="voto-sigue">{p.siguiente.titulo}</h3>
@@ -336,6 +342,7 @@ export default function VoteSheet({
             </div>
           )}
           {busy && <p className="note">{t.sigue}</p>}
+          </div>
         </div>
       )}
     </dialog>
