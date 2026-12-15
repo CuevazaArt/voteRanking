@@ -1,13 +1,15 @@
 "use client";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { rellenar } from "@/lib/i18n/rico";
+import { LOGOS } from "@/lib/logosDeRedes";
 import { botonesDeRedes, conCampana, redesProximas } from "@/lib/redes";
 import { cue } from "@/lib/sound";
 import { useRuta, useTextos } from "./Idioma";
 
 // Los botones para compartir en redes y mensajeros (docs/COMPARTIR.md). Cada
 // botón es un enlace normal a la página de compartir de la red: la web no
-// carga nada de ninguna red. El nombre va escrito; no se usa ningún logotipo.
+// carga nada de ninguna red. Cada uno lleva el logotipo de la red, dibujado
+// aquí mismo (lib/logosDeRedes.ts), y su nombre escrito.
 
 /** La dirección del sitio mientras la página todavía no corre en el navegador. */
 const SITIO = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
@@ -27,6 +29,17 @@ export function IconoCompartir() {
         fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"
         d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"
       />
+    </svg>
+  );
+}
+
+/** El logotipo de una red, del color del texto que lo rodea. Es decorativo: el nombre va escrito al lado. */
+function LogoDeRed({ id }: { id: string }) {
+  const logo = LOGOS[id];
+  if (!logo) return null;
+  return (
+    <svg className="red-logo" viewBox="0 0 24 24" width={20} height={20} aria-hidden="true" focusable="false">
+      <path fill="currentColor" d={logo.trazo} />
     </svg>
   );
 }
@@ -75,6 +88,7 @@ export function PanelDeRedes({ destino, texto }: Destino) {
               aria-label={`${rellenar(t.en, { red: b.nombre })} (${t.nuevaPestana})`}
               onClick={() => cue("tap")}
             >
+              <LogoDeRed id={b.id} />
               {/* Los nombres de las redes son nombres propios: no se traducen. */}
               <span lang="en">{b.nombre}</span>
             </a>
@@ -82,9 +96,12 @@ export function PanelDeRedes({ destino, texto }: Destino) {
         ))}
         {redesProximas().map((r) => (
           <li key={r.id} className="red" data-estado="proximamente">
-            <span lang="en">{r.nombre}</span>
-            <span className="sr-only">: </span>
-            <span className="red-estado">{t.proximamente}</span>
+            <LogoDeRed id={r.id} />
+            <span className="red-texto">
+              <span lang="en">{r.nombre}</span>
+              <span className="sr-only">: </span>
+              <span className="red-estado">{t.proximamente}</span>
+            </span>
           </li>
         ))}
       </ul>

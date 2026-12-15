@@ -134,7 +134,11 @@ test("XRP Ledger lleva un emblema propio y provisional, no el símbolo de XRP", 
   assert.match(ES.emblemaXrp.nota, /dibujo propio de voteRanking, no el símbolo de XRP/);
   // El emblema se dibuja con la hoja de la identidad y unas letras: ningún
   // archivo de imagen hace de símbolo de XRP.
-  assert.deepEqual(readdirSync(new URL("../public/marcas/", import.meta.url)), ["xrpl-evm-simbolo.svg"]);
+  // (La carpeta redes/ guarda los logotipos de los botones de compartir: COMPARTIR.md.)
+  const archivos = readdirSync(new URL("../public/marcas/", import.meta.url), { withFileTypes: true })
+    .filter((e) => e.isFile()).map((e) => e.name);
+  assert.deepEqual(archivos, ["xrpl-evm-simbolo.svg"]);
+  assert.ok(!readdirSync(new URL("../public/marcas/redes/", import.meta.url)).some((a) => /xrp/i.test(a)));
   const componente = leer("../components/Indicativos.tsx");
   assert.match(componente, /d=\{HOJA \+ ROMBOS\}/);
   assert.match(componente, /role="img" aria-label=\{emblema\.alt\}/);

@@ -7,10 +7,10 @@
 //    alguien visitó voteRanking hasta que esa persona toca un botón.
 // 2. Solo va "activa" una red cuyo enlace funciona hoy desde la web. Las
 //    demás van como "Próximamente", con el estado escrito y en gris.
-// 3. El nombre de la red va escrito. No se usa el logotipo de ninguna red:
-//    sus kits piden usar el archivo oficial sin tocar y, en varios casos,
-//    aceptar antes sus condiciones, que es un paso de Juan. Por eso tampoco
-//    hay logotipos en gris: casi todas las guías prohíben recolorearlos.
+// 3. El nombre de la red va escrito, junto a su logotipo (lib/logosDeRedes.ts).
+//    Las que esperan llevan el logotipo en gris por decisión de Juan, aunque
+//    casi todas las guías de marca piden no recolorearlo: queda para el
+//    abogado antes de la red principal (docs/COMPARTIR.md).
 // 4. El color es el de la red y la tinta que va encima se lee (contraste AA).
 
 /** La marca de campaña: dice por qué botón salió un enlace, sin identificar a nadie. */

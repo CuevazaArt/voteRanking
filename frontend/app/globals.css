@@ -692,8 +692,9 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 }
 
 /* ---- Compartir en redes (docs/COMPARTIR.md) ----
-   Cada red lleva su color y su nombre escrito; las que todavía no se pueden
-   atender van en gris, con "Próximamente" escrito. No hay logotipos. */
+   Cada red lleva su color, su logotipo y su nombre escrito; las que todavía
+   no se pueden atender van en gris, logotipo incluido, con "Próximamente"
+   escrito. */
 .compartir { display: grid; gap: 12px; }
 .compartir-icono { flex: none; }
 .compartir-boton { margin-top: 10px; }
@@ -721,10 +722,14 @@ a.red:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4
 .redes li:nth-child(n + 7) { animation-delay: 0.24s; }
 /* Las que vienen: gris, borde punteado y el estado escrito. No son botones. */
 .red[data-estado="proximamente"] {
-  flex-direction: column; gap: 0; padding: 4px 14px;
+  gap: 8px; padding: 4px 14px 4px 12px;
   color: #aaa7b5; background: transparent; border: 1px dashed #7d798a;
   font-weight: 600; cursor: default;
 }
+/* El logotipo toma el color del texto: la tinta en las activas, el gris en las que vienen. */
+.red-logo { flex: none; width: 20px; height: 20px; }
+.red[data-estado="proximamente"] .red-logo { width: 18px; height: 18px; }
+.red-texto { display: flex; flex-direction: column; align-items: flex-start; }
 .red-estado { font-size: 0.7rem; font-weight: 400; }
 .compartir-propios { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .compartir-propios [role="status"] { margin: 0; }

@@ -1,9 +1,11 @@
 // Pruebas de los botones para compartir en redes (docs/COMPARTIR.md).
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { DICCIONARIOS, IDIOMAS } from "./i18n/index.ts";
 import { marcas, rellenar } from "./i18n/rico.ts";
+import { LOGOS } from "./logosDeRedes.ts";
 import {
   botonesDeRedes, conCampana, GRIS_DE_ESPERA, MARCA_DE_CAMPANA, recortar, REDES, redesProximas, TOPE_DE_BLUESKY,
 } from "./redes.ts";
@@ -112,7 +114,7 @@ test("Bluesky recibe la dirección entera aunque el texto sea largo", () => {
   assert.equal(Array.from(recortar("🎉🎉🎉🎉", 3)).length, 3);
 });
 
-test("la web no carga nada de ninguna red: ni programas, ni imágenes, ni logotipos", () => {
+test("la web no carga nada de ninguna red: ni programas ni imágenes", () => {
   const componente = leer("../components/Compartir.tsx");
   assert.doesNotMatch(componente, /<script|<iframe|<img|next\/script/);
   // Los enlaces salen sin avisar de dónde viene la persona.
@@ -121,12 +123,28 @@ test("la web no carga nada de ninguna red: ni programas, ni imágenes, ni logoti
     assert.ok(!componente.includes(`//${dominio}`), `${dominio} en el componente`);
     assert.ok(!estilos.includes(`//${dominio}`), `${dominio} en los estilos`);
   }
-  // Ningún archivo de marca de una red social: los logotipos esperan a sus kits oficiales.
-  const archivos = readdirSync(new URL("../public/marcas/", import.meta.url));
-  // ("x" es una sola letra: se compara el nombre entero del archivo.)
+});
+
+test("cada red tiene su logotipo, copiado sin tocar de su archivo", () => {
+  const carpeta = new URL("../public/marcas/redes/", import.meta.url);
+  const archivos = readdirSync(carpeta).filter((a) => a.endsWith(".svg")).sort();
+  assert.deepEqual(archivos, REDES.map((r) => `${r.id}.svg`).sort());
+  assert.deepEqual(Object.keys(LOGOS).sort(), REDES.map((r) => r.id).sort());
   for (const r of REDES) {
-    assert.ok(!archivos.some((a) => a.toLowerCase().split(/[-_.]/).includes(r.id)), r.id);
+    const crudo = readFileSync(new URL(`${r.id}.svg`, carpeta));
+    assert.equal(createHash("sha256").update(crudo).digest("hex"), LOGOS[r.id].sha256, `${r.id}: el archivo cambió`);
+    const trazos = [...crudo.toString("utf8").matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(trazos, [LOGOS[r.id].trazo], `${r.id}: el trazo no es el del archivo`);
   }
+  // Se dibujan en la página, del color del texto: activas y próximas.
+  const componente = leer("../components/Compartir.tsx");
+  assert.match(componente, /fill="currentColor" d=\{logo\.trazo\}/);
+  assert.equal((componente.match(/<LogoDeRed id=/g) ?? []).length, 2);
+  // El uso en gris va contra varias guías: la documentación lo dice y lo deja al abogado.
+  const doc = leer("../../docs/COMPARTIR.md");
+  assert.match(doc, /Simple Icons 16\.41\.0/);
+  assert.match(doc, /abogado/);
+  for (const r of REDES) assert.ok(doc.includes(`${r.id}.svg`), `${r.id}.svg en la documentación`);
 });
 
 test("las próximas van en gris y con el estado escrito, no solo en el color", () => {
