@@ -62,6 +62,32 @@ export const PORTADA = {
     sinVotos: "Aún sin votos en",
   },
 
+  despedida: {
+    titulo: "Despedidas",
+    resumen: "Estos temas dejaron el gran ranking. Gracias por cada voto.",
+    /** En la fila de un tema que se va: lo que falta, con las dos medidas más grandes. */
+    cuentaAtras: (dias: number, horas: number, minutos: number, segundos: number) => {
+      const partes = [
+        [dias, "día", "días"], [horas, "hora", "horas"], [minutos, "minuto", "minutos"], [segundos, "segundo", "segundos"],
+      ] as const;
+      const desde = partes.findIndex(([n]) => n > 0);
+      if (desde < 0) return "Se despide ahora";
+      const dichas = partes.slice(desde, desde + 2).filter(([n]) => n > 0)
+        .map(([n, uno, varios]) => `${numero(n)} ${n === 1 ? uno : varios}`);
+      return `Se despide en ${dichas.join(" y ")}`;
+    },
+    /** Para quien llega a la fila: por qué tiene cuenta atrás. */
+    porQue: "Todos sus rankings se archivaron. Todavía puedes votarlo.",
+    adios: (nombre: string) => `Hasta pronto, ${nombre}`,
+    cierre: (lugar: number | null, n: number) =>
+      lugar ? `Se fue en el ${lugar}º lugar, con ${votos(n)}.` : `Se fue con ${votos(n)}.`,
+    /** Lo que oye quien usa lector de pantalla cuando empieza la fiesta de despedida. */
+    aviso: (nombres: string[]) =>
+      nombres.length === 1
+        ? `${nombres[0]} se despidió del gran ranking.`
+        : `${nombres.slice(0, -1).join(", ")} y ${nombres.at(-1)} se despidieron del gran ranking.`,
+  },
+
   tendencias: {
     titulo: "Tendencias de la semana",
     resumen:

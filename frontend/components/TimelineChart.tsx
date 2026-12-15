@@ -2,6 +2,7 @@
 import Chart from "./Chart";
 import { colorFor } from "@/lib/palette";
 import { pretty, type TimelineVote } from "@/lib/api";
+import { GRAFICA } from "@/lib/verbena";
 
 // Línea de tiempo: cada punto es un voto; cada fila, un ranking; el color, el candidato.
 export default function TimelineChart({ votes }: { votes: TimelineVote[] }) {
@@ -23,14 +24,14 @@ export default function TimelineChart({ votes }: { votes: TimelineVote[] }) {
       formatter: (p: { seriesName: string; value: [number, string] }) =>
         `${p.seriesName}<br/>${p.value[1]}<br/>${new Date(p.value[0]).toLocaleString()}`,
     },
-    legend: { type: "scroll", bottom: 0, textStyle: { color: "#c9ccd2" } },
+    legend: { type: "scroll", bottom: 0, textStyle: { color: GRAFICA.textoTenue } },
     grid: { left: 180, right: 30, top: 20, bottom: 60 },
-    xAxis: { type: "time", axisLabel: { color: "#9da5b0" }, splitLine: { show: false } },
+    xAxis: { type: "time", axisLabel: { color: GRAFICA.textoTenue }, splitLine: { show: false } },
     yAxis: {
       type: "category",
       data: rows,
-      axisLabel: { color: "#dfe1e5" },
-      splitLine: { show: true, lineStyle: { color: "#393b40" } },
+      axisLabel: { color: GRAFICA.texto },
+      splitLine: { show: true, lineStyle: { color: GRAFICA.guia } },
     },
     dataZoom: [{ type: "inside" }, { type: "slider", bottom: 30, height: 16 }],
     series,

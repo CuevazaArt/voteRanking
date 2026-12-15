@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>Júpiter</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#b794ff" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<defs><clipPath id="r1"><circle cx="120" cy="110" r="62"/></clipPath></defs>
+<circle cx="120" cy="110" r="62" fill="#ffe0a3"/>
+<g clip-path="url(#r1)">
+<path fill="none" stroke="#ff8a4c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M50 64C57.7 63.3 80.3 60 96 60C111.7 60 128.3 64 144 64C159.7 64 182.3 60.7 190 60"/>
+<path fill="none" stroke="#ffb52e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M50 86C57.7 85.3 80.3 82 96 82C111.7 82 128.3 86 144 86C159.7 86 182.3 82.7 190 82"/>
+<path fill="none" stroke="#ffc98a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" d="M50 106C57.7 105.3 80.3 102 96 102C111.7 102 128.3 106 144 106C159.7 106 182.3 102.7 190 102"/>
+<path fill="none" stroke="#ff8a4c" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M50 128C57.7 127.3 80.3 124 96 124C111.7 124 128.3 128 144 128C159.7 128 182.3 124.7 190 124"/>
+<path fill="none" stroke="#ffb52e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M50 152C57.7 151.3 80.3 148 96 148C111.7 148 128.3 152 144 152C159.7 152 182.3 148.7 190 148"/>
+<path fill="none" stroke="#ff8a4c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M50 168C57.7 167.3 80.3 164 96 164C111.7 164 128.3 168 144 168C159.7 168 182.3 164.7 190 164"/>
+<ellipse cx="142" cy="128" rx="15" ry="9" fill="#ff5fa8"/>
+<ellipse cx="142" cy="128" rx="8" ry="4" fill="#ff8fc2"/>
+</g>
+<path fill="#fff4e4" d="M50 47L51.4 50.6L55 52L51.4 53.4L50 57L48.6 53.4L45 52L48.6 50.6Z"/>
+</svg>

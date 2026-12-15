@@ -9,7 +9,7 @@ Juan eligió el 14 de diciembre de 2026 esta base: **ECharts** para las gráfica
 | ECharts | Barras, posiciones, radar, red y pulso de votos, con sus animaciones de entrada y de cambio | `frontend/components/*Chart*.tsx`, `RankingBars.tsx` |
 | Motion | Resortes al tocar botones, el podio que se reacomoda al cambiar de vista, números que cuentan | `MotionRoot.tsx`, `Podium.tsx`, `AnimatedNumber.tsx` |
 | CSS | Entradas de tarjetas y podios, que se ven aunque no cargue JavaScript | `frontend/app/globals.css` |
-| Sonido | Dos notas al firmar, fanfarria al confirmarse el voto y sonidos cortos de la interfaz, hechos con Web Audio | `frontend/lib/sound.ts` |
+| Sonido | Dos notas al firmar, fanfarria al confirmarse el voto y sonidos cortos de la interfaz, hechos con Web Audio. Desde el 15 de diciembre de 2026 suenan con la marimba, las palmas y la sonaja de la identidad (`IDENTIDAD.md`) | `frontend/lib/sound.ts` |
 | Papel picado | La celebración del voto en dos tiempos, en canvas: destello al firmar; guirnalda de papel picado y confeti al confirmarse | `frontend/lib/celebrate.ts` |
 | Sello | "Voto confirmado", en la hoja del voto; con reducir movimiento aparece fijo | `VoteSheet.tsx`, `globals.css` |
 

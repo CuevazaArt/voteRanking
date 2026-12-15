@@ -70,10 +70,11 @@ jobs:
         run: pytest -q
 
   herramientas:
-    name: Herramientas (secretos)
+    name: Herramientas (secretos e imágenes)
     runs-on: ubuntu-latest
     # El sincronizador de secretos se prueba sin red y sin Bitwarden:
-    # no necesita ningún secreto de GitHub.
+    # no necesita ningún secreto de GitHub. La herramienta de imágenes
+    # se prueba sin instalar nada.
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -81,3 +82,5 @@ jobs:
           python-version-file: indexer/.python-version
       - name: Pruebas
         run: python -m unittest discover -s herramientas/secretos -v
+      - name: Pruebas de las imágenes
+        run: python -m unittest discover -s herramientas/imagenes -v

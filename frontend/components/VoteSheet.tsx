@@ -9,6 +9,7 @@ import {
   type VoteChoice, type VoteVerdict, type WalletStatus,
 } from "@/lib/vote";
 import type { SignPrompt } from "@/lib/wallets";
+import PostuladoImagen from "./PostuladoImagen";
 import { useWallet } from "./WalletProvider";
 
 export type ConfirmRequest = { candidate: string; move: boolean; amount: number; txid?: string };
@@ -155,6 +156,7 @@ export default function VoteSheet({
               </li>
             ))}
           </ol>
+          <span className="sheet-img"><PostuladoImagen slug={row.candidate} size={96} /></span>
           <h2 id="voto-titulo" ref={heading} tabIndex={-1}>
             {step === "done" ? "¡Voto confirmado!" : step === "rejected" ? "Este pago no contó como voto" : `Votar por ${name}`}
           </h2>

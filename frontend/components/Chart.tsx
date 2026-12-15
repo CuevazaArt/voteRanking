@@ -1,6 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "@/lib/motion";
 
 // ECharts solo corre en el navegador.
@@ -19,7 +19,12 @@ type Props = {
 // ocultas para lectores de pantalla, que leen la tabla de ChartFigure.
 export default function Chart({ option, style, onEvents }: Props) {
   const reduced = useReducedMotion();
-  const final = reduced ? { ...option, animation: false } : { animationEasing: "cubicOut", ...option };
+  // Las gráficas se pintan en un lienzo y no heredan la letra de la página:
+  // se la pasamos, ya resuelta, para que escriban con la letra de la identidad.
+  const [fontFamily, setFontFamily] = useState<string | null>(null);
+  useEffect(() => { setFontFamily(getComputedStyle(document.body).fontFamily); }, []);
+  const base = fontFamily ? { textStyle: { fontFamily } } : {};
+  const final = reduced ? { ...base, ...option, animation: false } : { animationEasing: "cubicOut", ...base, ...option };
   return (
     <div aria-hidden="true">
       <ReactECharts option={final} style={style} onEvents={onEvents} notMerge lazyUpdate />

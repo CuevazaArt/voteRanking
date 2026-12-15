@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>Pulpo</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#2fd6c3" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<defs><clipPath id="r1"><circle cx="120" cy="92" r="60"/></clipPath></defs>
+<path fill="none" stroke="#ff5fa8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M144 112C148.3 113 163 113.7 170 118C177 122.3 184.7 131.3 186 138C187.3 144.7 181.7 155.7 178 158C174.3 160.3 166.3 153 164 152"/>
+<path fill="none" stroke="#ff5fa8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M96 112C91.7 113 77 113.7 70 118C63 122.3 55.3 131.3 54 138C52.7 144.7 58.3 155.7 62 158C65.7 160.3 73.7 153 76 152"/>
+<path fill="none" stroke="#ff5fa8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M140 120C143 123.3 153.3 132.7 158 140C162.7 147.3 168.7 157.3 168 164C167.3 170.7 158 179.3 154 180C150 180.7 145.7 170 144 168"/>
+<path fill="none" stroke="#ff5fa8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M100 120C97 123.3 86.7 132.7 82 140C77.3 147.3 71.3 157.3 72 164C72.7 170.7 82 179.3 86 180C90 180.7 94.3 170 96 168"/>
+<path fill="none" stroke="#ff5fa8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M132 126C133.7 130 140.7 142 142 150C143.3 158 142.7 168 140 174C137.3 180 128.3 184 126 186"/>
+<path fill="none" stroke="#ff5fa8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M108 126C106.3 130 99.3 142 98 150C96.7 158 97.3 168 100 174C102.7 180 111.7 184 114 186"/>
+<path fill="none" stroke="#ff5fa8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M124 128C124.3 131.7 126.7 143.3 126 150C125.3 156.7 121 165 120 168"/>
+<path fill="none" stroke="#ff5fa8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M116 128C115.7 131.7 113.3 143.3 114 150C114.7 156.7 119 165 120 168"/>
+<ellipse cx="120" cy="92" rx="38" ry="42" fill="#ff5fa8"/>
+<g clip-path="url(#r1)">
+<ellipse cx="104" cy="70" rx="9" ry="5" fill="#ff8fc2" transform="rotate(-30 104 70)"/>
+</g>
+<circle cx="104" cy="104" r="8" fill="#fff4e4"/>
+<circle cx="105.5" cy="105" r="4" fill="#1a1430"/>
+<circle cx="136" cy="104" r="8" fill="#fff4e4"/>
+<circle cx="134.5" cy="105" r="4" fill="#1a1430"/>
+<path fill="none" stroke="#e0408c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M112 120C113.3 120.7 117.3 124 120 124C122.7 124 126.7 120.7 128 120"/>
+<circle cx="62" cy="66" r="5" fill="#2fd6c3"/>
+<circle cx="62" cy="66" r="2.6" fill="#1a1430"/>
+<circle cx="182" cy="84" r="5" fill="#2fd6c3"/>
+<circle cx="182" cy="84" r="2.6" fill="#1a1430"/>
+<circle cx="70" cy="150" r="5" fill="#2fd6c3"/>
+<circle cx="70" cy="150" r="2.6" fill="#1a1430"/>
+</svg>

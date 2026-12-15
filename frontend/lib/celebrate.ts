@@ -6,11 +6,13 @@
 // Con "reducir movimiento" no se anima nada: quedan el sonido y el sello fijo
 // que muestra la página. Solo se dibuja en un canvas encima de todo, sin
 // tocar el contenido, y nada de aquí bloquea los toques.
-import { fanfare, signedSound } from "./sound";
+import { fanfare, farewell, signedSound } from "./sound";
+import { PAPELES } from "./verbena";
 
 export { setSoundEnabled, soundEnabled } from "./sound";
 
-const COLORS = ["#f75464", "#ffc66d", "#6aab73", "#6897bb", "#c77dbb", "#cf8e6d", "#bbb529"];
+// El papel de la fiesta, con los colores de la identidad (lib/verbena.ts).
+const COLORS = PAPELES;
 
 function reducedMotion(): boolean {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -133,7 +135,7 @@ function drawGarland(ctx: CanvasRenderingContext2D, t: number, duration: number,
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(0, offset);
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+  ctx.strokeStyle = "rgba(255, 244, 228, 0.75)";
   ctx.lineWidth = 2;
   ctx.beginPath();
   for (let x = 0; x <= width; x += 16) ctx.lineTo(x, y(x));
@@ -175,6 +177,45 @@ export function celebrateConfirmed(power = 1) {
     const current = (list ??= pieces(Math.min(600, 110 * (power + 1)), origins, 12 + Math.min(6, power), width, height));
     drawGarland(ctx, t, duration, width);
     drawPieces(ctx, current, Math.max(0, 1 - t / duration));
+  });
+}
+
+/** Papel que cae despacio desde arriba, meciéndose: el de la despedida. */
+function drawFalling(ctx: CanvasRenderingContext2D, list: Piece[], t: number, alpha: number) {
+  ctx.globalAlpha = alpha;
+  for (const p of list) {
+    p.y += p.vy; p.x += p.vx + Math.sin(t / 600 + p.rot) * 0.6; p.rot += p.vr;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.rot * 2)));
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/**
+ * La fiesta de despedida de un tema que dejó el ranking general
+ * (docs/IDENTIDAD.md): la guirnalda baja una última vez y el papel cae
+ * despacio, sin estallar, mientras la marimba baja la escala.
+ */
+export function celebrateFarewell() {
+  farewell();
+  if (reducedMotion()) return;
+  haptic([40]);
+  const duration = 5600;
+  let list: Piece[] | null = null;
+  stage(duration, (ctx, t, width, height) => {
+    const current = (list ??= Array.from({ length: Math.min(90, Math.round(width / 9)) }, () => ({
+      x: Math.random() * width, y: -Math.random() * height * 0.9,
+      vx: (Math.random() - 0.5) * 0.4, vy: 1.1 + Math.random() * 1.3,
+      w: 6 + Math.random() * 6, h: 4 + Math.random() * 8,
+      rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.08,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    })));
+    drawGarland(ctx, t, duration, width);
+    drawFalling(ctx, current, t, Math.max(0, Math.min(1, (duration - t) / 1200)));
   });
 }
 

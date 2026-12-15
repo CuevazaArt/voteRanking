@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import { LayoutGroup, motion } from "motion/react";
 import AnimatedNumber from "./AnimatedNumber";
+import PostuladoImagen from "./PostuladoImagen";
 import { cue } from "@/lib/sound";
 
 export interface PodiumPlace {
@@ -40,6 +41,9 @@ export default function Podium({ places }: { places: PodiumPlace[] }) {
             whileHover={{ y: -4 }}
             data-tied={p.tied ? "true" : undefined}
           >
+            <span className="place-img">
+              <PostuladoImagen slug={p.candidate} size={(p.rank ?? p.position) === 1 ? 132 : 104} />
+            </span>
             <span className="place-number">{p.rank ?? p.position}º</span>
             <span className="place-name">{p.name}</span>
             <span className="place-votes">
