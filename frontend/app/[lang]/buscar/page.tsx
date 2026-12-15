@@ -1,0 +1,112 @@
+import DemoNotice from "@/components/DemoNotice";
+import { Enlace } from "@/components/Idioma";
+import Rico from "@/components/Rico";
+import SearchBox from "@/components/SearchBox";
+import { fetchSearch } from "@/lib/api";
+import { parseQuery, pretty } from "@/lib/explorer";
+import { alternativas, textos } from "@/lib/i18n";
+
+type Params = Promise<{ lang: string }>;
+type SearchParams = Promise<{ q?: string | string[] }>;
+
+export async function generateMetadata({ params }: { params: Params }) {
+  const { lang } = await params;
+  return { title: textos(lang).buscar.titulo, alternates: { languages: alternativas("/buscar") } };
+}
+
+const href = (community: string, ranking: string) =>
+  `/r/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}`;
+
+export default async function SearchPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
+  const { lang } = await params;
+  const todos = textos(lang);
+  const t = todos.buscar;
+  const punto = todos.comun.punto;
+  const q = parseQuery((await searchParams).q);
+  if (!q) {
+    return (
+      <>
+        <h1>{t.titulo}</h1>
+        <p>{t.entrada}</p>
+        <SearchBox big />
+      </>
+    );
+  }
+  const { data, demo } = await fetchSearch(q);
+  const total = data.rankings.length + data.candidates.length + data.nodes.length;
+  return (
+    <>
+      <h1>{t.titulo}</h1>
+      <SearchBox defaultValue={q} big />
+      <DemoNotice show={demo} />
+      <p role="status" className="summary">
+        {total ? t.resultados(total, q) : t.nada(q)}
+      </p>
+      {!total && (
+        <p>
+          <Rico
+            frase={t.prueba}
+            con={{
+              rankings: (texto) => <Enlace href="/#rankings">{texto}</Enlace>,
+              red: (texto) => <Enlace href="/red">{texto}</Enlace>,
+            }}
+          />
+        </p>
+      )}
+
+      {data.rankings.length > 0 && (
+        <section aria-labelledby="res-rankings" className="results">
+          <h2 id="res-rankings">{t.rankings}</h2>
+          <ul>
+            {data.rankings.map((r) => (
+              <li key={`${r.community}/${r.ranking}`}>
+                <Enlace href={href(r.community, r.ranking)}>{r.title}</Enlace>
+                <small>{punto}{r.community_name ?? pretty(r.community)}{r.dimension_name ? `${punto}${t.dimension(r.dimension_name)}` : ""}</small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {data.candidates.length > 0 && (
+        <section aria-labelledby="res-candidatos" className="results">
+          <h2 id="res-candidatos">{t.candidatos}</h2>
+          <ul>
+            {data.candidates.map((c) => (
+              <li key={c.slug}>
+                <strong>{c.name}</strong>
+                {c.rankings.length ? (
+                  <ul className="places">
+                    {c.rankings.map((p) => (
+                      <li key={`${p.community}/${p.ranking}`}>
+                        <Rico
+                          frase={p.position ? t.conLugar(p.position) : t.sinLugar}
+                          con={{ ranking: <Enlace href={href(p.community, p.ranking)}>{p.title}</Enlace> }}
+                        />
+                        {p.votes !== null && <small>{punto}{t.votosHoy(p.votes)}</small>}
+                      </li>
+                    ))}
+                  </ul>
+                ) : <small>{punto}{t.sinRanking}</small>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {data.nodes.length > 0 && (
+        <section aria-labelledby="res-red" className="results">
+          <h2 id="res-red">{t.enLaRed}</h2>
+          <ul>
+            {data.nodes.map((n) => (
+              <li key={n.slug}>
+                <strong>{n.name}</strong> <small>{punto.trimStart()}{n.kind_name ?? pretty(n.kind)}{punto}{todos.comun.rankings(n.rankings)}</small>
+              </li>
+            ))}
+          </ul>
+          <p><Enlace href="/red">{t.verEnLaRed}</Enlace></p>
+        </section>
+      )}
+    </>
+  );
+}

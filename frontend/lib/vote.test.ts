@@ -8,6 +8,12 @@ import {
   practiceVote, rejectionText, shortAddress, voteChoices, voteCostDrops, waitText, withPracticeVotes,
   type PracticeRules, type PracticeVote,
 } from "./vote.ts";
+import { EN } from "./i18n/en.ts";
+import { ES } from "./i18n/es.ts";
+
+const L = ES.localidad;
+const T = ES.tiempo;
+const R = ES.voto.rechazos;
 
 const HOUR = 3600;
 const rules: PracticeRules = {
@@ -29,23 +35,27 @@ function play(steps: [tx: string, wallet: string, candidate: string, at: number,
 
 test("costo: el primero es gratis y luego sube al cuadrado", () => {
   assert.deepEqual([1, 2, 3, 4, 11].map((n) => voteCostDrops(n, 1000)), [0, 1000, 4000, 9000, 100000]);
-  assert.equal(formatXrp(1500), "0.0015 XRP");
-  assert.equal(formatXrp(2_500_000), "2.5 XRP");
-  assert.equal(formatCost(0), "gratis");
-  assert.equal(formatCost(4000), "0.004 XRP");
+  assert.equal(formatXrp(1500, L), "0.0015 XRP");
+  assert.equal(formatXrp(2_500_000, L), "2.5 XRP");
+  assert.equal(formatXrp(2_500_000, "de-DE"), "2,5 XRP");
+  assert.equal(formatCost(0, L, ES.voto.gratis), "gratis");
+  assert.equal(formatCost(0, EN.localidad, EN.voto.gratis), "free");
+  assert.equal(formatCost(4000, L, ES.voto.gratis), "0.004 XRP");
 });
 
 test("textos cortos", () => {
   assert.equal(shortAddress("rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY"), "rPEPP…6GDY");
   assert.equal(shortAddress("práctica-ab"), "práctica-ab");
-  assert.equal(waitText(3 * 86400), "3 días");
-  assert.equal(waitText(86400 + 1), "2 días");
-  assert.equal(waitText(HOUR), "1 hora");
-  assert.equal(waitText(90), "2 minutos");
-  assert.equal(waitText(5), "menos de un minuto");
-  assert.match(rejectionText("cooldown"), /tiempo de espera/);
-  assert.match(rejectionText("paid_cap"), /todos tus votos pagados/);
-  assert.match(rejectionText("algo-nuevo"), /no contó/);
+  assert.equal(waitText(3 * 86400, T), "3 días");
+  assert.equal(waitText(86400 + 1, T), "2 días");
+  assert.equal(waitText(HOUR, T), "1 hora");
+  assert.equal(waitText(90, T), "2 minutos");
+  assert.equal(waitText(5, T), "menos de un minuto");
+  assert.equal(waitText(HOUR, EN.tiempo), "1 hour");
+  assert.match(rejectionText("cooldown", R), /tiempo de espera/);
+  assert.match(rejectionText("paid_cap", R), /todos tus votos pagados/);
+  assert.match(rejectionText("algo-nuevo", R), /no contó/);
+  assert.equal(rejectionText(undefined, R), R.otro);
 });
 
 test("opciones: sin votos, solo el gratis", () => {

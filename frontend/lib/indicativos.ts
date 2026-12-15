@@ -10,31 +10,13 @@
 //    proyectos. Un logotipo solo entra si su kit de marca lo permite, y entra
 //    con el archivo oficial sin tocar (sin recolorear, recortar ni atenuar).
 
-/** Todos los textos de los indicativos, juntos para poder traducirlos. */
-export const TEXTOS_INDICATIVOS = {
-  titulo: "Dónde vive voteRanking",
-  estados: {
-    prueba: "En red de prueba (Testnet)",
-    proximamente: "Próximamente",
-  },
-  xrpl: { antes: "Funciona sobre", nombre: "XRP Ledger" },
-  xaman: {
-    nombre: "Xaman",
-    /** Con la firma conectada. */
-    antesActivo: "Los votos se firman con",
-    /** Sin clave de Xaman: la web vota en modo práctica. */
-    antesPendiente: "Firma con",
-  },
-  evm: { nombre: "XRPL EVM Sidechain" },
-  aviso:
-    "Los nombres y logotipos son de sus respectivos proyectos y aparecen solo para decir "
-    + "dónde funciona voteRanking. No hay patrocinio, alianza ni afiliación con ellos.",
-  /** El emblema de papel picado que acompaña a XRP Ledger mientras no esté el símbolo de XRP. */
-  emblemaXrp: {
-    alt: "Emblema de voteRanking con las letras XRP",
-    nota: "El emblema con las letras XRP es un dibujo propio de voteRanking, no el símbolo de XRP.",
-  },
-};
+import type { Textos } from "./i18n/es.ts";
+
+/** Los textos de los indicativos en un idioma: `textos(lang).indicativos` (docs/IDIOMAS.md). */
+export type TextosDeIndicativos = Textos["indicativos"];
+
+/** Los nombres de los proyectos son nombres propios: no se traducen. */
+export const NOMBRES = { xrpl: "XRP Ledger", xaman: "Xaman", evm: "XRPL EVM Sidechain" } as const;
 
 export type EstadoDeIndicativo = "activo" | "proximamente";
 
@@ -51,16 +33,14 @@ export type LogoDeIndicativo = {
 /** Un dibujo propio de voteRanking, de papel picado, con unas letras. No es el logotipo de nadie. */
 export type EmblemaDeIndicativo = {
   letras: string;
-  /** Lo que oye quien usa lector de pantalla. */
-  alt: string;
   /** true: está en lugar de un símbolo oficial que todavía no se pudo incluir. */
   provisional: boolean;
 };
 
 export type Indicativo = {
   id: "xrpl" | "xaman" | "xrpl-evm";
-  /** Palabras antes del nombre ("Funciona sobre"); vacío si el nombre va solo. */
-  antes: string;
+  /** La frase del idioma, con la marca {nombre} donde va el nombre ("Funciona sobre {nombre}"). */
+  frase: string;
   nombre: string;
   estado: EstadoDeIndicativo;
   /** El estado, escrito. */
@@ -69,8 +49,8 @@ export type Indicativo = {
   href: string;
   /** El archivo oficial de la marca, sin tocar. */
   logo?: LogoDeIndicativo;
-  /** Un dibujo propio, cuando no hay archivo oficial que mostrar. */
-  emblema?: EmblemaDeIndicativo;
+  /** Un dibujo propio, cuando no hay archivo oficial que mostrar, y lo que oye de él quien usa lector de pantalla. */
+  emblema?: EmblemaDeIndicativo & { alt: string };
 };
 
 /**
@@ -83,7 +63,6 @@ export type Indicativo = {
  */
 export const EMBLEMA_XRP: EmblemaDeIndicativo = {
   letras: "XRP",
-  alt: TEXTOS_INDICATIVOS.emblemaXrp.alt,
   provisional: true,
 };
 
@@ -100,38 +79,44 @@ export const LOGO_XRPL_EVM: LogoDeIndicativo = {
 };
 
 /**
- * Los indicativos, en el orden en que se muestran. `xamanConectado` dice si la
- * web tiene clave de Xaman (lo mismo que `XAMAN_READY` en lib/wallets/xaman.ts):
- * sin ella se vota en modo práctica y Xaman se anuncia como "Próximamente".
+ * Los indicativos, en el orden en que se muestran, con los textos de un idioma.
+ * `xamanConectado` dice si la web tiene clave de Xaman (lo mismo que
+ * `XAMAN_READY` en lib/wallets/xaman.ts): sin ella se vota en modo práctica y
+ * Xaman se anuncia como "Próximamente".
  */
-export function indicativos(xamanConectado: boolean): Indicativo[] {
-  const t = TEXTOS_INDICATIVOS;
+export function indicativos(xamanConectado: boolean, t: TextosDeIndicativos): Indicativo[] {
   return [
     {
       id: "xrpl",
-      antes: t.xrpl.antes,
-      nombre: t.xrpl.nombre,
+      frase: t.xrpl,
+      nombre: NOMBRES.xrpl,
       estado: "activo",
       etiqueta: t.estados.prueba,
       href: "https://xrpl.org",
-      emblema: EMBLEMA_XRP,
+      emblema: { ...EMBLEMA_XRP, alt: t.emblemaXrp.alt },
     },
     {
       id: "xaman",
-      antes: xamanConectado ? t.xaman.antesActivo : t.xaman.antesPendiente,
-      nombre: t.xaman.nombre,
+      frase: xamanConectado ? t.xamanActivo : t.xamanPendiente,
+      nombre: NOMBRES.xaman,
       estado: xamanConectado ? "activo" : "proximamente",
       etiqueta: xamanConectado ? t.estados.prueba : t.estados.proximamente,
       href: "https://xaman.app",
     },
     {
       id: "xrpl-evm",
-      antes: "",
-      nombre: t.evm.nombre,
+      // El nombre va solo, igual en todos los idiomas.
+      frase: "{nombre}",
+      nombre: NOMBRES.evm,
       estado: "proximamente",
       etiqueta: t.estados.proximamente,
       href: "https://www.xrplevm.org",
       logo: LOGO_XRPL_EVM,
     },
   ];
+}
+
+/** El aviso de la franja: de quién son los nombres y, si hay un emblema provisional, que es un dibujo propio. */
+export function avisoDeIndicativos(lista: Indicativo[], t: TextosDeIndicativos): string {
+  return lista.some((i) => i.emblema?.provisional) ? `${t.aviso} ${t.emblemaXrp.nota}` : t.aviso;
 }

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { cadaCuanto, golpe, loQueFalta, urgencia } from "@/lib/despedida";
 import { countdownTick } from "@/lib/sound";
-import { PORTADA } from "@/lib/textos";
+import { useTextos } from "./Idioma";
 
 const nowSeconds = () => Math.floor(Date.now() / 1000);
 
@@ -13,6 +13,7 @@ const nowSeconds = () => Math.floor(Date.now() / 1000);
 export default function CuentaAtras({ leavesAt }: { leavesAt: number }) {
   // Hasta que el navegador dice la hora no se muestra nada: el servidor y el
   // navegador no tienen el mismo reloj.
+  const t = useTextos().portada.despedida;
   const [now, setNow] = useState<number | null>(null);
   const sonado = useRef<number | null>(null);
   const total = now === null ? null : loQueFalta(leavesAt, now).total;
@@ -41,8 +42,8 @@ export default function CuentaAtras({ leavesAt }: { leavesAt: number }) {
   const falta = loQueFalta(leavesAt, now);
   return (
     <span className="cuenta-atras" data-urgencia={urgencia(falta.total)}>
-      {PORTADA.despedida.cuentaAtras(falta.dias, falta.horas, falta.minutos, falta.segundos)}
-      <span className="sr-only">. {PORTADA.despedida.porQue}</span>
+      {t.cuentaAtras(falta.dias, falta.horas, falta.minutos, falta.segundos)}
+      <span className="sr-only">. {t.porQue}</span>
     </span>
   );
 }

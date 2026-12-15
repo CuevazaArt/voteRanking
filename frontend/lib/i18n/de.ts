@@ -1,0 +1,1149 @@
+// Todos los textos de la web en alemán de Alemania (de-DE).
+// BORRADOR: traducción hecha sin revisión de una persona nativa.
+// Misma forma que es.ts (el diccionario de origen). Tratamiento de "du".
+//
+// Nota sobre los casos: los nombres de duración ("3 Tage", "weniger als ein
+// Tag") se escriben siempre en nominativo. Las frases que reciben una duración
+// ya escrita la ponen tras dos puntos o tras "noch", nunca tras una
+// preposición que pida dativo ("in 3 Tagen"), para no depender del caso.
+import type { Textos } from "./es.ts";
+
+const LOCALIDAD = "de-DE";
+const numero = (n: number) => n.toLocaleString(LOCALIDAD);
+const cuenta = (n: number, uno: string, varios: string) => `${numero(n)} ${n === 1 ? uno : varios}`;
+const votos = (n: number) => cuenta(n, "Stimme", "Stimmen");
+/** "3." (ordinal con punto). */
+const lugar = (n: number) => `${n}.`;
+const dias = (n: number) => cuenta(n, "Tag", "Tage");
+const horas = (n: number) => cuenta(n, "Stunde", "Stunden");
+const minutos = (n: number) => cuenta(n, "Minute", "Minuten");
+const segundos = (n: number) => cuenta(n, "Sekunde", "Sekunden");
+const SITIO = {
+  nombre: "voteRanking",
+  lema: "Die Preisverleihung, die nie endet",
+  /** El título de la pestaña del navegador en la portada. */
+  titulo: "voteRanking: die Preisverleihung, die nie endet",
+  descripcion:
+    "Rankings, über die Fans abstimmen: öffentlich, offen und für immer. "
+    + "Bestimm die Reihenfolge von allem, was du liebst – jede Stimme steht auf XRPL.",
+};
+
+export const DE: Textos = {
+  /** Con qué reglas se escriben los números y las fechas. */
+  localidad: LOCALIDAD,
+
+  sitio: SITIO,
+
+  comun: {
+    numero,
+    votos,
+    /** Lo que sigue a un número que se anima aparte: "12" + " Stimmen". */
+    unidadDeVotos: (n: number): string => (n === 1 ? " Stimme" : " Stimmen"),
+    /** "3." */
+    lugar,
+    /** "3. Platz". */
+    lugarLargo: (n: number) => `${lugar(n)} Platz`,
+    rankings: (n: number) => cuenta(n, "Ranking", "Rankings"),
+    cargando: "Lädt…",
+    punto: " · ",
+  },
+
+  tiempo: {
+    dias,
+    horas,
+    minutos,
+    segundos,
+    menosDeUnMinuto: "weniger als eine Minute",
+    menosDeUnDia: "weniger als ein Tag",
+    haceUnMomento: "gerade eben",
+    // "Minute/Minuten" y "Stunde/Stunden" no cambian en dativo, así que "vor" va bien.
+    haceMinutos: (n: number) => `vor ${minutos(n)}`,
+    haceHoras: (n: number) => `vor ${horas(n)}`,
+    ayer: "gestern",
+    /** Con una fecha ya escrita: "am 3. Januar 2027". */
+    elDia: (fecha: string) => `am ${fecha}`,
+    /** Una temporada con principio y fin: "1. Dez. 2026 bis 28. Feb. 2027". */
+    rango: (inicio: string, fin: string) => `${inicio} bis ${fin}`,
+    sinFin: (inicio: string) => `ab ${inicio}, ohne Enddatum`,
+  },
+
+  cabecera: {
+    saltar: "Zum Inhalt springen",
+    inicio: "voteRanking, Startseite",
+    principal: "Hauptnavigation",
+    /** Los enlaces principales, en el orden en que se muestran. */
+    navegacion: {
+      tendencias: "Trends",
+      rankings: "Rankings",
+      red: "Das Netz",
+      buscar: "Suche",
+      foro: "Forum",
+      guia: "Wallet-Anleitung",
+    },
+    sonido: "Ton",
+  },
+
+  idioma: {
+    boton: "Sprache",
+    elegir: "Wähl eine Sprache",
+    actual: "aktuelle Sprache",
+  },
+
+  pie: {
+    prototipoFuerte: "Experimenteller Prototyp, nur im XRPL Testnet.",
+    prototipo:
+      "Hier ist kein echtes Geld im Spiel. Angeboten, wie es ist, ohne Garantien. "
+      + "Kein Angebot, keine Wette und keine Geldanlage.",
+    marcas:
+      "voteRanking steht in keiner Verbindung zu den Inhabern der Figuren, Werke oder Marken, die in den "
+      + "Rankings vorkommen. Die Namen stehen hier nur als Meinung der Fans; offizielle Bilder nur mit "
+      + "Lizenz, und Fan-Art immer als Fan-Art.",
+    identidad: "So sieht voteRanking aus, und so klingt es",
+  },
+
+  indicativos: {
+    titulo: "Wo voteRanking zu Hause ist",
+    estados: { prueba: "Im Testnetzwerk (Testnet)", proximamente: "Demnächst" },
+    xrpl: "Läuft auf dem {nombre}",
+    xamanActivo: "Stimmen werden mit {nombre} signiert",
+    xamanPendiente: "Signieren mit {nombre}",
+    aviso:
+      "Namen und Logos gehören den jeweiligen Projekten und stehen hier nur, um zu zeigen, "
+      + "wo voteRanking läuft. Es gibt kein Sponsoring, keine Partnerschaft und keine Zugehörigkeit.",
+    emblemaXrp: {
+      alt: "voteRanking-Emblem mit den Buchstaben XRP",
+      nota: "Das Emblem mit den Buchstaben XRP ist eine eigene Zeichnung von voteRanking, nicht das XRP-Symbol.",
+    },
+  },
+
+  noEncontrado: {
+    titulo: "Diese Seite haben wir nicht gefunden",
+    texto: "Vielleicht gibt es das Ranking noch nicht, oder in der Adresse steckt ein Fehler. Such doch danach:",
+    volver: "Zurück zur Startseite",
+  },
+
+  portada: {
+    inicio: {
+      titulo: SITIO.lema,
+      entrada:
+        "Hier bist du die Jury. Bestimm die Reihenfolge von allem, was du liebst: Jede Stimme steht auf der "
+        + "Blockchain, für alle sichtbar. Zum Erkunden brauchst du keine Wallet; nur zum Abstimmen.",
+    },
+
+    /**
+     * El aviso de temporada. `faltan` son los días que faltan para el cierre
+     * (0 = cierra hoy) y `cierre` es el último día, ya escrito ("28. Feb. 2027").
+     */
+    temporada: (temporada: number, cierre: string, faltan: number) => {
+      if (faltan <= 0) return `Saison ${temporada} endet heute. Letzter Tag zum Abstimmen.`;
+      return `Saison ${temporada} läuft bis zum ${cierre}. Noch ${dias(faltan)} zum Abstimmen.`;
+    },
+
+    granRanking: {
+      /** Solo si el lector no manda el título del ranking general. */
+      tituloDeRespaldo: "Das große Ranking",
+      resumen:
+        "Jedes Thema auf dieser Liste ist ein ganzes Ranking. Stimm für das ab, das dir am wichtigsten ist: "
+        + "Wer am Ende oben steht, gewinnt die Saison.",
+      total: (n: number, temporada: number | null | undefined) =>
+        temporada ? `${votos(n)} in Saison ${temporada}` : votos(n),
+      /** En la fila de un tema: quién va primero en su ranking, con enlace al ranking. */
+      lider: "{lider} führt in {ranking}",
+      sinVotos: "Noch keine Stimmen in {ranking}",
+      /** Lo que se anuncia cuando el ranking general se mueve. */
+      fiesta: {
+        finDeTemporada: "Die Saison ist vorbei",
+        nuevoLider: (nombre: string) => `${nombre} ist jetzt auf dem 1. Platz`,
+        hito: (n: number) => `Das große Ranking hat ${numero(n)} Stimmen erreicht`,
+        subio: (nombre: string, puesto: number) => `${nombre} ist auf den ${lugar(puesto)} Platz gestiegen`,
+        racha: "Im großen Ranking hagelt es Stimmen",
+      },
+    },
+
+    despedida: {
+      titulo: "Abschiede",
+      resumen: "Diese Themen haben das große Ranking verlassen. Danke für jede Stimme.",
+      /** En la fila de un tema que se va: lo que falta, con las dos medidas más grandes.
+       * "Noch … bis zum Abschied" evita el dativo de "in 2 Tagen". */
+      cuentaAtras: (d: number, h: number, m: number, s: number) => {
+        const partes = [[d, dias], [h, horas], [m, minutos], [s, segundos]] as const;
+        const desde = partes.findIndex(([n]) => n > 0);
+        if (desde < 0) return "Verabschiedet sich jetzt";
+        const dichas = partes.slice(desde, desde + 2).filter(([n]) => n > 0).map(([n, decir]) => decir(n));
+        return `Noch ${dichas.join(" und ")} bis zum Abschied`;
+      },
+      /** Para quien llega a la fila: por qué tiene cuenta atrás. */
+      porQue: "Alle Rankings dieses Themas wurden archiviert. Du kannst noch dafür stimmen.",
+      adios: (nombre: string) => `Bis bald, ${nombre}`,
+      cierre: (puesto: number | null, n: number) =>
+        puesto ? `Abschied auf dem ${lugar(puesto)} Platz, mit ${votos(n)}.` : `Abschied mit ${votos(n)}.`,
+      /** Lo que oye quien usa lector de pantalla cuando empieza la fiesta de despedida. */
+      aviso: (nombres: string[]) =>
+        nombres.length === 1
+          ? `${nombres[0]} hat sich vom großen Ranking verabschiedet.`
+          : `${nombres.slice(0, -1).join(", ")} und ${nombres.at(-1)} haben sich vom großen Ranking verabschiedet.`,
+    },
+
+    tendencias: {
+      titulo: "Trends der Woche",
+      resumen:
+        "Die Rankings mit der meisten Bewegung. Neue Stimmen zählen mehr, und auch, wie viele verschiedene Fans "
+        + "abgestimmt haben.",
+      vacio:
+        "Noch keine Trends: Diese Woche hat niemand abgestimmt. Such dir ein Ranking aus und gib die erste Stimme ab.",
+      podio: "Aktuelles Podium",
+      carrusel: {
+        /** Cómo se llaman el carrusel y cada una de sus láminas para un lector de pantalla. */
+        rol: "Karussell",
+        lamina: "Folie",
+        /** "2 von 6: Bester Planet". */
+        posicion: (i: number, total: number, titulo: string) => `${i} von ${total}: ${titulo}`,
+        ver: (i: number, titulo: string) => `${i} zeigen: ${titulo}`,
+        anterior: "Vorheriger Trend",
+        siguiente: "Nächster Trend",
+        pausar: "Pausieren",
+        reanudar: "Fortsetzen",
+        pausarCarrusel: "Karussell pausieren",
+        reanudarCarrusel: "Karussell fortsetzen",
+        elegir: "Trend auswählen",
+        notaQuieta:
+          "Dein System wünscht weniger Bewegung, deshalb läuft das Karussell nicht von allein. "
+          + "Nimm die Pfeile oder die Punkte.",
+        notaEnMarcha: (s: number) =>
+          `Die stärksten Trends bleiben länger im Bild: dieser hier etwa ${s} Sekunden. `
+          + "Das Karussell hält an, solange der Mauszeiger oder die Tastatur darauf steht.",
+      },
+      conVotos: (recientes: number, fans: number) =>
+        `${votos(recientes)} diese Woche, von ${cuenta(fans, "Fan", "Fans")}`,
+      sinVotos: (enTemporada: number) => `Keine Stimmen diese Woche; ${votos(enTemporada)} in der Saison`,
+      subio: (nombre: string, desde: number, hasta: number) =>
+        `${nombre} stieg vom ${lugar(desde)} auf den ${lugar(hasta)} Platz`,
+    },
+
+    rankings: {
+      titulo: "Alle Rankings",
+      /** Los votos vigentes de la temporada en curso y, si se conocen, los de siempre. */
+      votos: (enTemporada: number, enTotal?: number) =>
+        enTotal === undefined
+          ? `${votos(enTemporada)} in dieser Saison`
+          : `${votos(enTemporada)} in dieser Saison, ${numero(enTotal)} insgesamt`,
+      dimensiones: (ranking: string) => `Dimensionen von ${ranking}`,
+      red: "Das ganze Netz erkunden",
+    },
+
+    pulso: {
+      titulo: "Der Puls der Stimmen",
+      resumen: "Jeder Punkt ist eine Stimme, die noch gilt. Eine Zeile pro Ranking, eine Farbe pro Kandidat.",
+    },
+
+    fiesta: {
+      titulo: "Probier die Party aus",
+      texto:
+        "So sieht eine bestätigte Stimme aus, und so klingt sie. Den Ton schaltest du mit dem Knopf in der "
+        + "Kopfzeile aus, und wenn dein System weniger Bewegung wünscht, fällt kein Papel picado.",
+      celebrar: "Eine Stimme feiern",
+      celebrarFuerte: "Eine starke Stimme feiern",
+      sonidosDeInterfaz: "Töne der Oberfläche",
+    },
+
+    ejemplo:
+      "Das sind Beispieldaten. Der Blockchain-Leser ist noch nicht verbunden, "
+      + "also sind die Stimmen, die du siehst, erfunden.",
+  },
+
+  /** Los valores de temporada y espera son provisionales: se dice en la página. */
+  paradigma: {
+    fuerte: "Vorläufige Werte:",
+    /** `espera` llega ya escrita ("7 Tage"): va tras dos puntos, sin preposición. */
+    nota: (meses: number, espera: string, diasParaPostular: number) =>
+      `Eine Saison dauert ${cuenta(meses, "Monat", "Monate")}. Wartezeit, bis du deine Gratis-Stimme `
+      + `verschieben kannst: ${espera}. Zu Beginn jeder Saison gibt es eine Runde für neue Mitglieder: `
+      + `${dias(diasParaPostular)} Zeit zum Nominieren.`,
+    tope: (n: number) => `Bis zu ${n} bezahlte Stimmen pro Wallet in jeder Saison.`,
+    cierre: "Sie werden mit der Erfahrung angepasst.",
+  },
+
+  graficas: {
+    cargando: "Grafik lädt…",
+    verTabla: "Daten als Tabelle ansehen",
+    /** En la gráfica de posiciones, al pasar por un punto: "3. Platz". */
+    lugar: (n: number) => `${lugar(n)} Platz`,
+  },
+
+  ranking: {
+    podio: "Podium",
+    subio: (n: number) => `${n} ${n === 1 ? "Platz" : "Plätze"} hoch`,
+    vistas: {
+      etiqueta: "Ansicht des Rankings",
+      hoy: "Heute",
+      hoyNota: "gültige Stimmen der laufenden Saison",
+      historico: "Allzeit",
+      historicoNota: "der Endstand jeder Saison, zusammengezählt",
+    },
+    /** En qué etapa está el ranking (también se lee tras "Phase:"). */
+    estado: {
+      nomination: "Nominierung",
+      curation: "Kuratierung",
+      voting: "Abstimmung",
+      consolidated: "Konsolidiert",
+      archived: "Archiviert",
+    },
+    estadoDeTemporada: { current: "läuft", upcoming: "startet bald", closed: "beendet" },
+    general: "Gesamt",
+    familia: { etiqueta: "Dimensionen dieses Rankings", titulo: "Schau es dir nach Dimension an:" },
+    migas: { etiqueta: "Du bist hier", inicio: "Start" },
+    datos: {
+      /** `rango` llega ya escrito ("1. Dez. 2026 bis 28. Feb. 2027"). */
+      temporada: (n: number, rango: string) => `Saison ${n}: ${rango}`,
+      quedan: (n: number) => `Noch ${dias(n)}`,
+      votosEnTotal: (n: number) => `${votos(n)} insgesamt`,
+      votosEnTemporada: (n: number) => `${votos(n)} in dieser Saison`,
+    },
+    temporadasNav: { etiqueta: "Saisons", titulo: "Saison:" },
+    irAVotar: (temporada: number) =>
+      `Abgestimmt wird in der laufenden Saison: {ir:zur Abstimmung in Saison ${temporada}}.`,
+    grafica: {
+      tituloHistorico: "Allzeit-Ranking",
+      tituloHoy: "Ranking von heute",
+      posicionesHistorico: "Plätze im Allzeit-Ranking, über alle Saisons",
+      posicionesDeTemporada: (temporada: number) => `Plätze in Saison ${temporada}`,
+      columnas: {
+        candidato: "Kandidat",
+        lugar: "Platz",
+        votos: "Stimmen",
+        fans: "Fans",
+        temporadasConVotos: "Saisons mit Stimmen",
+        gratis: "Gratis",
+        pagados: "Bezahlt",
+        fecha: "Datum",
+      },
+    },
+    /** Una frase que resume el ranking, para lectores de pantalla. */
+    resumen: {
+      vacio: "Dieses Ranking hat noch keine Mitglieder.",
+      sinVotos: (historico: boolean, miembros: number) =>
+        `${historico ? "Im Allzeit-Ranking gibt es noch keine Stimmen" : "Heute hat noch niemand abgestimmt"}. `
+        + `${miembros} ${miembros === 1 ? "Mitglied" : "Mitglieder"} gleichauf bei null.`,
+      puesto: (puesto: number, nombre: string, n: number) => `${lugar(puesto)} ${nombre} mit ${votos(n)}`,
+      conVotos: (historico: boolean, total: number, puestos: string[]) =>
+        `${votos(total)} ${historico ? "im Allzeit-Ranking" : "heute"}. ${puestos.join("; ")}.`,
+    },
+    historia: {
+      titulo: "So hat es sich bewegt",
+      resumen: (temporada: number) =>
+        `Der Platz jedes Kandidaten im Lauf von Saison ${temporada}. Der 1. Platz steht oben.`,
+      tabla: (temporada: number) => `Platzwechsel in Saison ${temporada}`,
+      enHoy: "Der Verlauf der Plätze wird pro Saison gespeichert: Du siehst ihn in der Ansicht {hoy:Heute}.",
+    },
+    dimensiones: {
+      titulo: "Nach Dimension",
+      resumen: (ejes: string[]) =>
+        "Welchen Anteil der Stimmen jeder Kandidat im Gesamt-Ranking und in dessen Dimensionen hat "
+        + `(${ejes.join(", ")}). Jede Dimension ist eine eigene Abstimmung.`,
+      tabla: "Stimmenanteil in Prozent nach Dimension",
+    },
+    temporadas: {
+      titulo: "Saisons",
+      resumen:
+        "Wenn eine Saison endet, speichert sie einen Schnappschuss mit Fingerabdruck: "
+        + "Wer die Blockchain liest, kann ihn nachrechnen.",
+      tabla: "Saisons dieses Rankings",
+      columnas: { temporada: "Saison", fechas: "Zeitraum", estado: "Status", huella: "Fingerabdruck des Schnappschusses" },
+    },
+  },
+
+  /** La página que se comparte después de votar: "Meine Stimme für X". */
+  compartido: {
+    tituloDeRespaldo: "Stimme",
+    /** Va sobre el nombre del candidato, que sale aparte en grande. */
+    votePor: "Meine Stimme für",
+    titulo: (nombre: string) => `Meine Stimme für ${nombre}`,
+    /** `titulo` es el del ranking, que ya termina con su signo. */
+    descripcion: (titulo: string) => `${titulo} Schau, wie es steht, und stimm auch du auf voteRanking ab.`,
+    vaEn: (n: number) =>
+      `Liegt heute auf Platz {lugar} mit {votos} ${n === 1 ? "Stimme" : "Stimmen"} in dieser Saison.`,
+    ver: "Ranking ansehen und abstimmen",
+    imagen: "Das Bild zum Teilen: {descargar:herunterladen}.",
+    alt: (nombre: string, titulo: string) => `Karte: meine Stimme für ${nombre} in ${titulo}`,
+    /** Al pie de la imagen para compartir. */
+    pieDeImagen: (puesto: number, n: number) => `Platz ${puesto} · ${votos(n)}`,
+    noExiste: "Gibt es nicht",
+  },
+
+  red: {
+    titulo: "Das Netz",
+    entrada:
+      "voteRanking ist kein starrer Baum, sondern ein Netz aus Communitys, Kategorien, Dimensionen und "
+      + "Kandidaten. Ein Kandidat kann an mehreren Ästen zugleich hängen. Diese Zeichnung ist eine Art, es zu sehen.",
+    mapa: {
+      titulo: "Die Karte",
+      resumen: (nodos: number, rankings: number, relaciones: number) =>
+        `${cuenta(nodos, "Knoten", "Knoten")}, ${cuenta(rankings, "Ranking", "Rankings")} und `
+        + `${cuenta(relaciones, "Verbindung", "Verbindungen")}. Die Rauten sind Rankings: Tipp sie an, um sie zu `
+        + "öffnen. Zieh, um die Karte zu bewegen; zum Zoomen zieh zwei Finger auseinander oder nimm das Mausrad.",
+    },
+    lista: {
+      titulo: "Das Netz als Liste",
+      resumen: "Dasselbe wie die Karte, zum Lesen in Ruhe oder mit Screenreader.",
+      porComunidad: "Rankings nach Community",
+      todas: (n: number) => `Alle Verbindungen (${numero(n)})`,
+    },
+    /** Cada relación, como frase: {a} y {b} son los dos extremos y {r:…} lo que los une. */
+    relaciones: {
+      "pertenece-a": "{a} {r:gehört zu} {b}",
+      "subcategoria-de": "{a} {r:ist Unterkategorie von} {b}",
+      "subdimension-de": "{a} {r:ist Unterdimension von} {b}",
+      "relacionado-con": "{a} {r:ist verwandt mit} {b}",
+      "compite-en": "{a} {r:tritt an in} {b}",
+      "se-ancla-en": "{a} {r:ist verankert in} {b}",
+      mide: "{a} {r:misst} {b}",
+      "dimension-de": "{a} {r:ist Dimension von} {b}",
+    },
+    /** Los tipos de nodo, en la leyenda del mapa. */
+    tipos: {
+      ranking: "Ranking",
+      comunidad: "Community",
+      categoria: "Kategorie",
+      dimension: "Dimension",
+      candidato: "Kandidat",
+      otro: "Sonstiges",
+    },
+  },
+
+  buscar: {
+    caja: {
+      etiqueta: "Such ein Ranking, einen Kandidaten oder eine Community",
+      ejemplo: "Such ein Ranking, einen Kandidaten, eine Community…",
+      boton: "Suchen",
+    },
+    titulo: "Suche",
+    /** La búsqueda quita los signos diacríticos, así que tampoco importan las diéresis. */
+    entrada:
+      "Finde ein Ranking, einen Kandidaten, eine Community oder eine Dimension. "
+      + "Akzente und Umlaute spielen keine Rolle.",
+    resultados: (n: number, q: string) => `${cuenta(n, "Ergebnis", "Ergebnisse")} für „${q}“.`,
+    nada: (q: string) => `Nichts passt zu „${q}“.`,
+    prueba: "Probier ein anderes Wort oder erkunde {rankings:alle Rankings} und {red:das Netz}.",
+    rankings: "Rankings",
+    dimension: (nombre: string) => `Dimension ${nombre}`,
+    candidatos: "Kandidaten",
+    /** En qué lugar va un candidato en un ranking; {ranking} es el enlace al ranking. */
+    conLugar: (puesto: number) => `${lugar(puesto)} Platz in {ranking}`,
+    sinLugar: "In {ranking}",
+    votosHoy: (n: number) => `${votos(n)} heute`,
+    sinRanking: "tritt noch in keinem Ranking an",
+    enLaRed: "Im Netz",
+    verEnLaRed: "Im Netz ansehen",
+  },
+
+  /** Votar: la mesa de candidatos y la hoja que sube al tocar "Abstimmen". */
+  voto: {
+    mesa: {
+      titulo: "Stimm ab",
+      sinTemporada: "Gerade ist keine Saison offen, deshalb kannst du im Moment nicht abstimmen.",
+      sinWallet:
+        "Deine erste Stimme der Saison ist gratis, und du kannst sie verschieben. Zum Erkunden brauchst du keine "
+        + "Wallet: Wir fragen erst danach, wenn du auf Abstimmen tippst. {guia:So erstellst du eine Test-Wallet}.",
+      sinVotar: "Du hast in dieser Saison noch nicht abgestimmt: Deine erste Stimme ist gratis.",
+      /** `{nombre}` es el candidato que tiene el voto gratis. `espera` va tras "Noch", sin dativo. */
+      gratisCon: (yaSePuedeMover: boolean, espera: string) => (yaSePuedeMover
+        ? "Deine Gratis-Stimme liegt bei {nombre}, und du kannst sie schon verschieben."
+        : `Deine Gratis-Stimme liegt bei {nombre}. Noch ${espera}, dann kannst du sie verschieben.`),
+      pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
+        ? `Du hast noch ${quedan} von ${tope} bezahlten Stimmen; die nächste kostet ${costo}.`
+        : `Du hast deine ${tope} bezahlten Stimmen dieser Saison schon genutzt.`),
+      practicaFuerte: "Übungsmodus.",
+      practica:
+        "Es gibt noch keine Verbindung zu Xaman: Diese Stimmen bleiben nur in diesem Browser und gehen nicht auf "
+        + "die Blockchain. So kannst du ausprobieren, wie sich Abstimmen anfühlt.",
+      borrar: "Meine Übungsstimmen löschen",
+      tuVotoGratis: "Deine Gratis-Stimme",
+      votosTuyos: (n: number) => `${n} ${n === 1 ? "Stimme" : "Stimmen"} von dir`,
+      votarPor: (nombre: string) => `Für ${nombre} stimmen`,
+      votar: "Abstimmen",
+      reglas: (espera: string, tope: number, precios: string[]) =>
+        `Gratis-Stimme: eine pro Wallet in jeder Saison. Du kannst sie verschieben, Wartezeit dazwischen: ${espera}. `
+        + `Bezahlte Stimmen: bis zu ${tope} pro Saison, jede teurer als die davor (${precios.join(", ")}…), `
+        + "und sie bleiben fest. Das sind vorläufige Werte.",
+    },
+    hoja: {
+      pasos: {
+        etiqueta: "Schritte der Abstimmung",
+        elegir: "Auswählen",
+        firmar: "Signieren",
+        confirmar: "Bestätigen",
+        listo: "Erledigt: ",
+      },
+      cerrar: "Schließen",
+      titulo: {
+        confirmado: "Stimme bestätigt!",
+        rechazado: "Diese Zahlung zählte nicht als Stimme",
+        votarPor: (nombre: string) => `Für ${nombre} stimmen`,
+      },
+      firma: {
+        practica: "Signatur mit der Übungs-Wallet läuft…",
+        preparando: "Signaturanfrage wird vorbereitet…",
+        enviada: "Wir haben die Anfrage an Xaman auf deinem Handy geschickt. Du kannst sie auch von hier aus öffnen.",
+        abre: "Öffne Xaman, um die Stimme zu prüfen und zu signieren.",
+        abrir: "Xaman öffnen und signieren",
+        qrAlt: "QR-Code der Signaturanfrage",
+        qrPie: "Am Computer: Scann ihn mit Xaman.",
+        esperando: "Warten auf deine Signatur",
+      },
+      firmado: {
+        linea: "Signiert! Deine Stimme ist unterwegs.",
+        practica: "Wird im Übungsmodus bestätigt",
+        cadena: "Warten auf die Bestätigung der Blockchain",
+      },
+      hecho: {
+        sello: "Stimme bestätigt",
+        movido: (de: string, a: string) => `Du hast deine Gratis-Stimme von ${de} zu ${a} verschoben.`,
+        pagado: (nombre: string) =>
+          `Deine bezahlte Stimme zählt jetzt für ${nombre} und bleibt die ganze Saison fest.`,
+        gratis: (nombre: string, espera: string) =>
+          `Deine Gratis-Stimme liegt bei ${nombre}. Wartezeit bis zum Verschieben: ${espera}.`,
+        /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
+        posicion: (votos: number) =>
+          `{nombre} liegt auf Platz {lugar} mit {votos} ${votos === 1 ? "Stimme" : "Stimmen"}.`,
+        practica: "Das war eine Übungsstimme: Sie bleibt nur in diesem Browser.",
+      },
+      tarde:
+        "Deine Stimme ist signiert, aber der Blockchain-Leser sieht sie noch nicht. Sie taucht gleich im Ranking auf.",
+      errores: {
+        sinCuenta:
+          "Im Blockchain-Leser ist das Projektkonto noch nicht eingerichtet: "
+          + "Auf der Blockchain kann noch nicht abgestimmt werden.",
+        cancelada: "Signatur abgebrochen. Es wurde keine Stimme gesendet.",
+        firma: "Die Stimme konnte nicht signiert werden.",
+      },
+      conectar: {
+        gratis: "Deine erste Stimme der Saison ist gratis.",
+        practica:
+          "Es gibt noch keine Verbindung zu Xaman, deshalb stimmst du mit einer Übungs-Wallet ab: "
+          + "Nichts geht auf die Blockchain.",
+        xaman: "Verbinde zum Abstimmen deine Xaman-Wallet im Testnet.",
+        conectando: "Wird verbunden…",
+        usarPractica: "Übungs-Wallet nutzen",
+        conectarXaman: "Xaman verbinden",
+        guia: "Keine Wallet? So erstellst du eine zum Testen",
+      },
+      opciones: {
+        sinLector:
+          "Ich konnte deine Stimmen im Blockchain-Leser nicht lesen, deshalb stimmt der angezeigte Preis "
+          + "vielleicht nicht genau.",
+        gratis: (nombre: string) => `Meine Gratis-Stimme an ${nombre} geben`,
+        gratisNota: (espera: string) => `Kostet nichts. Verschieben kannst du sie später, Wartezeit: ${espera}.`,
+        mover: "Meine Gratis-Stimme hierher verschieben",
+        moverNota: (de: string) => `Gerade liegt sie bei ${de}. Verschieben kostet nichts.`,
+        moverEspera: (de: string, espera: string) =>
+          `Deine Gratis-Stimme liegt bei ${de}. Noch ${espera}, dann kannst du sie hierher verschieben.`,
+        pagado: (costo: string) => `Eine bezahlte Stimme für ${costo} dazugeben`,
+        pagadoNota: (numero: number, tope: number, nombre: string) =>
+          `Das wäre deine bezahlte Stimme Nr. ${numero} von ${tope} in dieser Saison, und sie bleibt fest bei ${nombre}. `
+          + "Jede kostet mehr als die davor. Im Testnet zahlst du mit Test-XRP ohne Wert.",
+        pagadoTope: (tope: number) => `Du hast deine ${tope} bezahlten Stimmen dieser Saison schon genutzt.`,
+      },
+      acciones: {
+        compartir: "Teilen",
+        otraVez: "Nochmal abstimmen",
+        volver: "Zurück",
+        copiado: "Link kopiert.",
+      },
+      /** El texto que se comparte después de votar. */
+      compartir: (nombre: string, ranking: string) => `Ich habe in „${ranking}“ für ${nombre} gestimmt. Und du?`,
+      sigue: "Du kannst dieses Fenster schließen: Deine Stimme ist weiter unterwegs.",
+    },
+    /** Por qué el lector no contó un pago como voto. */
+    rechazos: {
+      unknown_ranking: "Dieses Ranking gibt es im Katalog nicht.",
+      no_season: "Gerade ist keine Saison offen.",
+      unknown_candidate: "Dieser Kandidat tritt in diesem Ranking nicht an.",
+      not_yet_member: "Dieser Kandidat war noch nicht im Ranking.",
+      retired_candidate: "Dieser Kandidat wurde schon aus dem Ranking genommen.",
+      underpaid: "Die Zahlung hat für den Preis dieser Stimme nicht gereicht.",
+      same_candidate: "Deine Gratis-Stimme lag schon bei diesem Kandidaten.",
+      cooldown: "Die Wartezeit zum Verschieben deiner Gratis-Stimme ist noch nicht um.",
+      paid_cap: "Du hast alle deine bezahlten Stimmen dieser Saison schon genutzt.",
+      otro: "Der Blockchain-Leser hat diese Zahlung nicht als Stimme gezählt.",
+    },
+    gratis: "gratis",
+  },
+
+  /** La wallet en la cabecera y lo que puede fallar al usarla. */
+  wallet: {
+    conectando: "Wird verbunden…",
+    practica: "Übungs-Wallet",
+    conectar: "Wallet verbinden",
+    conectadaPractica: "Übungs-Wallet verbunden: ",
+    conectada: "Wallet verbunden: ",
+    prefijoPractica: "Übung: ",
+    salir: "Trennen",
+    /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
+    errores: {
+      conectar: "Deine Wallet konnte nicht verbunden werden",
+      sin_clave: "In der Konfiguration der Website fehlt der Xaman-Schlüssel",
+      no_es_prueba: "{red} ist kein Testnetzwerk",
+      no_lista: "Xaman ist nicht bereit zum Signieren",
+      sin_solicitud: "Xaman hat die Anfrage nicht erstellt",
+      sin_cuenta: "Deine Wallet konnte nicht gelesen werden",
+      sin_firma: "Xaman hat keine Signatur zurückgegeben",
+    },
+  },
+
+  /** El foro: hilos, mensajes, reportes. */
+  foro: {
+    titulo: "Forum",
+    tituloHilo: "Forum-Thread",
+    entrada:
+      "Hier werden Kandidaten nominiert, Listen diskutiert und neue Rankings vorgeschlagen. Lesen können alle; "
+      + "zum Schreiben meldest du dich mit der Wallet an.",
+    moderacion: "{enlace:Moderation und öffentliches Protokoll}: was ausgeblendet wurde, wer das entschieden hat und warum.",
+    filtros: {
+      etiqueta: "Art des Threads",
+      todo: "Alles",
+      discussion: "Gespräche",
+      nomination: "Nominierungen",
+      ranking_proposal: "Ranking-Vorschläge",
+    },
+    tipos: { discussion: "Gespräch", nomination: "Nominierung", ranking_proposal: "Ranking-Vorschlag" },
+    /** "Moderation" en vez de "Moderator/in": nombra el rol sin género. */
+    roles: { fan: "Fan", moderator: "Moderation", admin: "Admin" },
+    /** Motivos para reportar algo. */
+    motivos: {
+      spam: "Ist Spam oder Werbung",
+      abuse: "Greift jemanden an oder belästigt jemanden",
+      off_topic: "Hat nichts mit dem Thema zu tun",
+      illegal: "Könnte illegal sein",
+      rights: "Nutzt etwas ohne Erlaubnis der Rechteinhaber",
+      other: "Anderer Grund",
+    },
+    cargandoHilos: "Threads laden…",
+    vacio: "Hier gibt es noch keine Threads.",
+    vacioDentro: "Eröffne unten den ersten.",
+    vacioFuera: "Melde dich mit deiner Wallet an und eröffne den ersten.",
+    fila: {
+      en: (ranking: string) => `in ${ranking}`,
+      mensajes: (n: number) => cuenta(n, "Nachricht", "Nachrichten"),
+      /** `hace` llega ya escrito: "vor 5 Minuten", "gestern", "am 3. Januar 2027". */
+      ultimo: (hace: string) => `zuletzt ${hace}`,
+      cerrado: "für Antworten geschlossen",
+      oculto: "von der Moderation ausgeblendet",
+    },
+    nuevo: {
+      titulo: "Thread eröffnen",
+      que: "Was möchtest du eröffnen?",
+      conversacion: "Ein Gespräch",
+      propuesta: "Einen Vorschlag für ein neues Ranking",
+      campoTitulo: "Titel",
+      ejemplo: "Welcher Drache ist am meisten gefürchtet?",
+      campoMensaje: "Nachricht",
+      nota:
+        "Sag, worüber abgestimmt würde und welche Kandidaten dabei wären. "
+        + "Im Moment erstellt das Team die Rankings aus diesen Vorschlägen.",
+      publicado: "Thread veröffentlicht. {ver:Thread ansehen}",
+      publicando: "Wird veröffentlicht…",
+      publicar: "Thread veröffentlichen",
+    },
+    puerta: {
+      cerrado: "Das Forum öffnet, sobald sein Server läuft. Bis dahin kannst du die Rankings erkunden.",
+      /** `{direccion}` es la wallet, abreviada. */
+      dentro: (rol: string, practica: boolean) =>
+        `Du bist drin als {direccion}${rol === "admin" ? " (Admin)" : rol === "moderator" ? " (Moderation)" : ""}`
+        + `${practica ? " mit einer Übungs-Wallet" : ""}.`,
+      salir: "Forum verlassen",
+      entrando: "Anmeldung läuft…",
+      entrar: "Mit deiner Wallet anmelden",
+      para: {
+        escribir: "Melde dich an, um zu schreiben. Lesen geht ohne Wallet.",
+        responder: "Melde dich an, um zu antworten. Lesen geht ohne Wallet.",
+        postular: "Melde dich an, um zu nominieren oder zu unterstützen. Lesen geht ohne Wallet.",
+        equipo: "Melde dich an, wenn du zum Team gehörst. Lesen geht ohne Wallet.",
+      },
+    },
+    firma: {
+      fuerte: "Signiere in Xaman, um ins Forum zu kommen.",
+      texto: "Signieren kostet nichts, und nichts wird an die Blockchain gesendet.",
+      aviso: "Wir haben dir eine Mitteilung aufs Handy geschickt.",
+      abrelo: "Öffne Xaman mit dem Knopf oder scann den Code.",
+      abrir: "Xaman öffnen",
+      qrAlt: "QR-Code zum Signieren der Forum-Anmeldung",
+      sinFirma: "Du hast nicht signiert, also bist du nicht angemeldet. Versuch es jederzeit noch mal.",
+    },
+    /** Lo que puede fallar, por código: los avisos que nacen en el navegador y,
+     * además, la versión en alemán de cada aviso del servidor del foro. */
+    errores: {
+      error: "Im Forum ist etwas schiefgegangen.",
+      offline: "Keine Verbindung. Prüf dein Internet und versuch es noch mal.",
+      bad_data: "Prüf die Angaben: Etwas hat nicht das erwartete Format.",
+      no_sign: "Diese Wallet kann noch nicht signieren, um ins Forum zu kommen.",
+      practice_disabled: "Dieser Server lässt im Forum keine Übungs-Wallets zu. Verbinde Xaman, um dich anzumelden.",
+      entrar: "Die Anmeldung im Forum hat nicht geklappt.",
+      // Avisos del servidor del foro.
+      bad_challenge: "Die Anfrage ist abgelaufen oder wurde schon benutzt. Versuch es noch mal.",
+      bad_signature: "Die Signatur passt nicht zu dieser Wallet.",
+      login_required: "Melde dich dafür mit deiner Wallet an.",
+      master_disabled:
+        "Bei diesem Konto ist der Hauptschlüssel abgeschaltet; signiere mit dem Schlüssel, den es jetzt nutzt.",
+      no_account: "Dieses Konto gibt es im Netzwerk noch nicht. Aktiviere es mit Test-XRP.",
+      forbidden: "Dafür hast du keine Berechtigung.",
+      muted: "Deine Wallet ist im Forum gerade pausiert.",
+      signature_required: "Als Admin meldest du dich immer mit einer Signatur deiner Wallet an.",
+      not_found: "Das gibt es nicht mehr, oder es wurde nicht gefunden.",
+      already_member: "Dieser Kandidat tritt in diesem Ranking schon an.",
+      bad_community: "Dieser Kurzname ist im Netz schon etwas anderes, keine Community.",
+      bad_slug: "Wähl einen Kurznamen aus Kleinbuchstaben, Zahlen und Bindestrichen.",
+      closed: "Das ist schon geschlossen und nimmt weder Unterstützung noch Änderungen an.",
+      curating: "Die Kuratierung dieser Runde ist noch nicht fertig.",
+      decided: "Über diese Nominierung wurde schon entschieden.",
+      duplicate: "Diesen Namen hat in dieser Runde schon jemand nominiert.",
+      exists: "Dieses Ranking gibt es schon.",
+      is_admin: "Diese Wallet ist per Konfiguration Admin.",
+      locked: "Dieser Thread ist für Antworten geschlossen.",
+      no_round: "Es ist keine Runde offen.",
+      not_closed: "Diese Runde hat noch keine finale Liste.",
+      not_nominating: "Dieses Ranking nimmt gerade keine Nominierungen an.",
+      not_open: "Die Runde ist noch nicht offen.",
+      own_content: "Du kannst nicht melden, was du selbst geschrieben hast.",
+      pending: "Über einige Nominierungen ist noch nicht entschieden.",
+      round_open: "Dieses Ranking hat schon eine offene Runde.",
+      too_few: "Es gibt zu wenige angenommene Kandidaten, um die Liste zu schließen.",
+      bad_action: "Diese Aktion gibt es dafür nicht.",
+      bad_address: "Das sieht nicht nach einer XRPL-Adresse aus.",
+      bad_anchor: "Diese Transaktion passt nicht zum Fingerabdruck dieser Liste.",
+      bad_decision: "Entscheiden heißt hier: annehmen, zusammenlegen oder ablehnen.",
+      bad_kind: "Diese Art von Thread gibt es nicht.",
+      bad_length: "Der Text ist zu kurz oder zu lang.",
+      bad_merge: "Wähl eine andere offene Nominierung aus derselben Runde.",
+      bad_reason: "Wähl einen Grund aus der Liste.",
+      bad_role: "Du kannst nur zur Moderation ernennen oder wieder zum Fan machen.",
+      bad_target: "Moderieren und melden lassen sich nur Nachrichten oder Threads.",
+      bad_tx: "Das sieht nicht nach einer XRPL-Transaktions-ID aus.",
+      busy: "Gerade laufen zu viele Anmeldungen. Versuch es in ein paar Minuten noch mal.",
+      rate_limited: "Du hast das Limit für heute erreicht. Komm morgen wieder.",
+      chain_unavailable: "Dein Konto konnte auf XRPL nicht abgefragt werden. Versuch es gleich noch mal.",
+      no_chain: "Dieser Server kann die Blockchain gerade nicht lesen.",
+      no_server: "Das Forum öffnet, sobald sein Server läuft. Bis dahin kannst du die Rankings erkunden.",
+      bad_origin: "Diese Aktion geht nur von voteRanking aus.",
+      too_big: "Das ist zu groß zum Senden.",
+      bad_server: "Der Forum-Server hat etwas Unverständliches geantwortet.",
+    } as Record<string, string>,
+    hilo: {
+      noDisponible: "Thread nicht verfügbar",
+      volver: "Zurück zum Forum",
+      cargando: "Thread lädt…",
+      migas: "Du bist hier",
+      postulacion: (estado: string) => `Nominierung: ${estado}`,
+      cerrado: "Für Antworten geschlossen",
+      oculto: (motivo: string) => `Von der Moderation ausgeblendet${motivo ? `: ${motivo}` : ""}`,
+      notaOculto: "Dieser Thread ist ausgeblendet. Zum Antworten muss er erst wiederhergestellt werden.",
+      notaCerrado: "Dieser Thread ist für Antworten geschlossen.",
+      /** Va después de la dirección de quien escribió: "rPEPP…6GDY hat den Thread gestern eröffnet". */
+      abrio: (hace: string) => `hat den Thread ${hace} eröffnet`,
+      respondio: (hace: string) => `hat ${hace} geantwortet`,
+      retirado: "Wer das geschrieben hat, hat die Nachricht zurückgezogen.",
+      ocultoRevision: "Nachricht von der Moderation ausgeblendet, solange sie geprüft wird.",
+      ocultoMod: (motivo: string) => `Ausgeblendet${motivo ? `: ${motivo}` : ""}. Nur die Moderation sieht das.`,
+      confirmarRetiro: "Deine Nachricht zurückziehen? Ihr Text wird für immer gelöscht.",
+      retirar: "Meine Nachricht zurückziehen",
+      reportar: "Melden",
+      sinRevisar: (n: number) => (n === 1 ? "1 ungeprüfte Meldung" : `${n} ungeprüfte Meldungen`),
+      reporte: {
+        elige: "Wähl einen Grund.",
+        ya: "Das hattest du schon gemeldet.",
+        ocultado: "Danke. Mit deiner Meldung wurde es ausgeblendet, bis die Moderation es prüft.",
+        gracias: "Danke. Die Moderation schaut es sich an.",
+        porQue: "Warum meldest du das?",
+        porQueHilo: "Warum meldest du das (gemeldet wird der ganze Thread)?",
+        nota: "Noch etwas für die Moderation (optional)",
+        privado: "Deine Meldung wird nicht veröffentlicht: Im Moderationsprotokoll steht nie, wer gemeldet hat.",
+        mandar: "Meldung senden",
+        cancelar: "Abbrechen",
+      },
+      mod: {
+        ocultar: "Ausblenden",
+        dejarVisible: "Wieder einblenden",
+        seQueda: "Geprüft: bleibt sichtbar",
+        cerrar: "Für Antworten schließen",
+        reabrir: "Wieder öffnen",
+        /** Van entre paréntesis tras el botón, para lectores de pantalla: "Ausblenden (Thread)". */
+        elHilo: "Thread",
+        elMensaje: "Nachricht",
+        motivo: "Grund (wird im Protokoll veröffentlicht)",
+        cancelar: "Abbrechen",
+      },
+      responder: { titulo: "Antworten", publicando: "Wird veröffentlicht…", publicar: "Antwort veröffentlichen" },
+    },
+    /** Avisos de un campo mal llenado; `campo` es uno de `campos`. */
+    largo: {
+      falta: (campo: string) => `${campo}: fehlt noch.`,
+      corto: (campo: string, minimo: number) => `${campo}: braucht mindestens ${minimo} Zeichen.`,
+      largo: (campo: string, maximo: number, lleva: number) =>
+        `${campo}: höchstens ${maximo} Zeichen (gerade sind es ${lleva}).`,
+    },
+    campos: {
+      titulo: "Titel",
+      mensaje: "Nachricht",
+      respuesta: "Antwort",
+      motivo: "Grund",
+      pregunta: "Frage",
+      nombre: "Name",
+      porQue: "Begründung",
+    },
+  },
+
+  /** El ciclo de un ranking: postular, curar, lista final. */
+  ciclo: {
+    titulo: {
+      fundadora: "Stell die Gründungsliste zusammen",
+      nuevos: "Runde für neue Mitglieder",
+      sinRonda: "So entsteht die Liste",
+    },
+    /** Qué le dice la página a un fan sobre la ronda, en una frase.
+     * `falta` llega ya escrita ("3 Tage", "weniger als ein Tag"): va tras dos puntos. */
+    frase: {
+      proxima: (fecha: string) => `Die nächste Runde zum Nominieren neuer Kandidaten öffnet am ${fecha}.`,
+      sinRonda: "Im Moment gibt es keine Runde zum Nominieren.",
+      abre: (fecha: string) => `Die Runde öffnet am ${fecha}.`,
+      postular: (falta: string) => `Du kannst noch Kandidaten nominieren. Restzeit: ${falta}.`,
+      porCerrar: "Das Team schließt gleich die finale Liste.",
+      curando: (falta: string) =>
+        `Das Team kuratiert die Nominierungen. Zeit bis zur finalen Liste: ${falta}.`,
+      cerrada: "Die finale Liste dieser Runde ist schon geschlossen.",
+    },
+    postulaciones: "Nominierungen dieser Runde",
+    nadie: "Noch hat niemand nominiert.",
+    primera: "Du kannst den Anfang machen.",
+    nota: (etapa: string, diasParaPostular: number, diasParaCurar: number) =>
+      `Phase: ${etapa}. Vorläufige Fristen: ${dias(diasParaPostular)} zum Nominieren und ${diasParaCurar} zum `
+      + "Kuratieren; sie werden mit der Erfahrung angepasst. Nominieren und Unterstützen ist gratis und "
+      + "berührt die Blockchain nicht.",
+    cinta: {
+      etiqueta: (ronda: number, avance: number) => `Runde ${ronda}: ${avance} % des Wegs geschafft`,
+      postular: "Nominieren",
+      curar: "Kuratieren",
+      hasta: (fecha: string) => `bis ${fecha}`,
+      listaFinal: "Finale Liste",
+      hoy: "Heute",
+    },
+    estados: {
+      pending: "Noch offen",
+      approved: "Angenommen",
+      merged: "Zusammengelegt",
+      rejected: "Abgelehnt",
+      withdrawn: "Zurückgezogen",
+    },
+    fila: {
+      /** "3× unterstützt": sin plural y sin género. */
+      apoyos: (n: number) => `${numero(n)}× unterstützt`,
+      apoyas: "Du unterstützt",
+      apoyar: "Unterstützen",
+      motivoDelEquipo: (motivo: string) => `Grund des Teams: ${motivo}`,
+      retirar: "Meine Nominierung zurückziehen",
+      confirmarRetiro: (nombre: string) => `Die Nominierung von ${nombre} zurückziehen?`,
+    },
+    curar: {
+      aprobar: "Annehmen",
+      juntarCon: "Mit anderer zusammenlegen",
+      juntar: "Zusammenlegen",
+      rechazar: "Ablehnen",
+      slug: "Kurzname des Kandidaten (steht in den Stimmen; lässt sich später nicht ändern)",
+      seJunta: "Wird zusammengelegt mit",
+      motivo: "Grund (wird veröffentlicht)",
+      cancelar: "Abbrechen",
+      slugMalo: "Der Kurzname besteht aus Kleinbuchstaben, Zahlen und Bindestrichen.",
+      eligeCual: "Wähl aus, mit welcher sie zusammengelegt wird.",
+    },
+    postular: {
+      titulo: "Einen Kandidaten nominieren",
+      nombre: "Name",
+      porQue: "Warum der Kandidat in dieses Ranking gehört",
+      nota: "Für die Nominierung wird ein Thread zum Diskutieren eröffnet. Mit dem Nominieren unterstützt du sie auch gleich.",
+      postulando: "Wird nominiert…",
+      postular: "Nominieren",
+    },
+    cierre: {
+      fuerte: "Die Kuratierung ist fertig.",
+      texto: (fundadora: boolean) =>
+        `Schließ die Liste, damit die Angenommenen antreten können${fundadora ? " und die erste Saison startet" : ""}.`,
+      boton: "Finale Liste schließen",
+      confirmar:
+        "Finale Liste schließen? Die Angenommenen treten ab jetzt an, und das lässt sich nicht rückgängig machen.",
+    },
+    huella: {
+      resumen: (ronda: number, publicada: boolean) =>
+        `Fingerabdruck der finalen Liste von Runde ${ronda}${publicada ? ": auf XRPL veröffentlicht" : ""}`,
+      /** `{fecha}` y `{huella}` llegan como piezas. */
+      cerrada:
+        "Die Liste wurde am {fecha} geschlossen. Ihr SHA-256-Fingerabdruck ist {huella}. "
+        + "Mit dem Text unten können ihn alle nachrechnen.",
+      publicada: "Im XRPL Testnet veröffentlicht, in der Transaktion {tx}.",
+      publica:
+        "Veröffentliche den Fingerabdruck aus Xaman mit dem Projektkonto. Das ist ein AccountSet ohne Änderungen: "
+        + "Es kostet nur die Netzwerkgebühr im Testnet.",
+      esperando: "Warten auf die Signatur…",
+      boton: "Fingerabdruck auf XRPL veröffentlichen",
+      abrir: "Xaman öffnen und signieren",
+      yaPublicada: "Schon veröffentlicht? Füg die Transaktions-ID ein",
+      comprobar: "Prüfen",
+      sinPublicar: "Noch nicht auf der Blockchain veröffentlicht.",
+      noPuede: "Diese Wallet kann den Fingerabdruck nicht veröffentlichen. Nimm Xaman mit dem Projektkonto.",
+      faltaCuenta: "In der Konfiguration des Servers fehlt das Projektkonto.",
+      sinFirma: "Nicht signiert. Der Fingerabdruck ist weiter unveröffentlicht.",
+      espera: (problema: string) =>
+        `${problema}. Wenn die Transaktion neu ist, warte ein paar Sekunden und prüf noch mal.`,
+    },
+  },
+
+  /** La página de moderación: la cola del equipo, sus herramientas y el registro público. */
+  moderacion: {
+    tituloDePagina: "Moderation des Forums",
+    titulo: "Moderation",
+    entrada:
+      "Nachrichten erscheinen sofort und werden danach geprüft. Was ausgeblendet wird, wird nicht gelöscht, und "
+      + "jede Entscheidung steht hier mit ihrem Grund. Wer gemeldet hat, wird nie veröffentlicht.",
+    pausas: "Pausen",
+    equipo: { titulo: "Das Team", vacio: "Noch ist niemand ernannt." },
+    registro: {
+      titulo: "Öffentliches Protokoll",
+      vacio: "Noch keine Entscheidungen.",
+      /** Las tres piezas se leen seguidas: "Ausgeblendet: ein Thread (Grund: „Spam“). Entschieden von Moderation rPEPP…6GDY, gestern." */
+      porque: (motivo: string) => ` (Grund: „${motivo}“)`,
+      /** `rol` es un nombre (Fan, Moderation, Admin): en alemán no se pasa a minúsculas. */
+      decidio: (rol: string, quien: string, hace: string) => `. Entschieden von ${rol} ${quien}, ${hace}.`,
+      automatico: (hace: string) => `. Automatisch, ${hace}.`,
+      /** Cada decisión, con `{que}` en el lugar de aquello sobre lo que se decidió.
+       * Van como "hecho: cosa" para que `{que}` no dependa del caso. */
+      acciones: {
+        hide: "Ausgeblendet: {que}",
+        restore: "Sichtbar gelassen: {que}",
+        lock: "Für Antworten geschlossen: {que}",
+        unlock: "Wieder geöffnet: {que}",
+        auto_hide: "Wegen Meldungen automatisch ausgeblendet: {que}",
+        set_role: "Rolle geändert: {que}",
+        mute: "Pausiert: {que}",
+        unmute: "Pause aufgehoben: {que}",
+        ranking_created: "Ranking erstellt: {que}",
+        round_opened: "Runde eröffnet: {que}",
+        nomination_approved: "Nominierung angenommen: {que}",
+        nomination_merged: "Nominierung zusammengelegt: {que}",
+        nomination_rejected: "Nominierung abgelehnt: {que}",
+        round_closed: "Liste geschlossen: {que}",
+        list_anchored: "Fingerabdruck auf XRPL veröffentlicht: {que}",
+      },
+      objetos: {
+        post: "eine Nachricht",
+        thread: "ein Thread",
+        member: "eine Wallet",
+        ranking: "das Ranking",
+        nomination: "die Nominierung",
+      },
+      ronda: (n: number) => `Runde ${n}`,
+    },
+    cola: {
+      titulo: "Zu prüfen",
+      vacio: "Keine ungeprüften Meldungen.",
+      reportes: (n: number) => cuenta(n, "Meldung", "Meldungen"),
+      /** `{reportes}` y `{hilo}` llegan como piezas. */
+      enHilo: "{reportes} zum Thread {hilo}",
+      enMensaje: "{reportes} zu einer Nachricht in {hilo}",
+      yaOculto: " (schon ausgeblendet)",
+      sinTexto: "Ohne Text",
+      detalle: (motivos: string) => `Gründe: ${motivos}. Geschrieben von {autor}.`,
+    },
+    admin: "Admin-Werkzeuge",
+    ranking: {
+      titulo: "Ein Ranking erstellen",
+      nota:
+        "Öffnet die Gründungsrunde: 14 Tage zum Nominieren und 7 zum Kuratieren (vorläufig). "
+        + "Der Kurzname lässt sich später nicht ändern, weil er in den Stimmen steht.",
+      comunidad: "Community",
+      comunidadEjemplo: "Drachen",
+      comunidadCorta: "Kurzname der Community",
+      comunidadCortaEjemplo: "drachen",
+      pregunta: "Frage des Rankings",
+      preguntaEjemplo: "Welcher Drache ist am meisten gefürchtet?",
+      corto: "Kurzname des Rankings",
+      cortoEjemplo: "am-meisten-gefuerchtet",
+      descripcion: "Beschreibung (optional)",
+      crear: "Erstellen und Nominierungen öffnen",
+      comunidadMala: "Die Community braucht einen Kurznamen aus Kleinbuchstaben, Zahlen und Bindestrichen.",
+      rankingMalo: "Das Ranking braucht einen Kurznamen aus Kleinbuchstaben, Zahlen und Bindestrichen.",
+    },
+    nombrar: {
+      titulo: "Moderation ernennen",
+      wallet: "Wallet",
+      motivo: "Grund (optional, wird veröffentlicht)",
+      boton: "Ernennen",
+      quitar: "Aus der Moderation nehmen",
+    },
+    pausa: {
+      titulo: "Eine Wallet pausieren",
+      nota: "Solange die Pause läuft, kann sie nicht schreiben, nominieren oder melden. Lesen geht.",
+      wallet: "Wallet",
+      dias: "Tage (0 hebt die Pause auf)",
+      motivo: "Grund (wird veröffentlicht)",
+      pausada: (n: number) => `Für ${dias(n)} pausiert.`,
+      quitada: "Pause aufgehoben.",
+      guardar: "Pause speichern",
+    },
+  },
+
+  /** La guía para crear una wallet de prueba. `{b:…}` va en negritas.
+   * Los nombres de los menús de Xaman se quedan en inglés, como salen en la app. */
+  guia: {
+    titulo: "Erstell deine Test-Wallet",
+    descripcion:
+      "So bekommst du eine Xaman-Wallet im XRPL Testnet, um auf voteRanking abzustimmen – ohne echtes Geld.",
+    entrada:
+      "Zum Abstimmen brauchst du eine Wallet. In dieser Phase passiert alles im XRPL Testnet: einem Netzwerk "
+      + "zum Ausprobieren, in dem XRP nur zum Testen da ist und kein Geld wert ist. Du musst nichts kaufen.",
+    pasos: {
+      titulo: "Sechs Schritte",
+      lista: [
+        "Installier {b:Xaman} aus dem offiziellen App-Store auf deinem Handy und leg in der App ein neues Konto an. "
+        + "Nimm ein neues Konto nur zum Testen, keins, auf dem echtes XRP liegt.",
+        "Xaman gibt dir geheime Wörter oder Zahlen, mit denen du dein Konto wiederherstellen kannst. Schreib sie "
+        + "auf Papier. {b:Gib sie niemals weiter}: Weder voteRanking noch irgendein Support fragt dich danach.",
+        "Öffne in Xaman {b:Settings}, dann {b:Advanced}, und schalte {b:Developer mode} ein.",
+        "Geh zurück zur Startansicht, tipp auf den Netzwerk-Knopf (oben rechts) und wähl {b:XRPL Testnet}.",
+        "Tipp auf {b:Activate your account} und folg den Hinweisen. Danach siehst du Test-XRP auf deinem Konto. "
+        + "Bietet die App das nicht an, kannst du es dir beim {llave:Test-XRP-Faucet von xrpl.org} holen.",
+        "Komm zurück zu voteRanking, öffne ein Ranking und tipp auf {b:Abstimmen}. Die Seite bittet dich dann, "
+        + "Xaman zu verbinden und deine Stimme dort zu signieren.",
+      ],
+      nota:
+        "Die Menünamen stehen auf Englisch da, weil sie in Xaman so heißen. "
+        + "Passt etwas nicht, halt dich an die {ayuda:offizielle Xaman-Hilfe}.",
+    },
+    dudas: {
+      titulo: "Häufige Fragen",
+      lista: [
+        {
+          pregunta: "Kostet Abstimmen etwas?",
+          respuesta:
+            "Deine erste Stimme jeder Saison ist gratis, und du kannst sie verschieben. Zusätzliche Stimmen zahlst "
+            + "du mit Test-XRP, das kein Geld wert ist. Jede Stimme ist eine Mini-Zahlung im Testnet mit einer "
+            + "Notiz, für wen du stimmst: Deshalb können alle die Stimmen nachzählen.",
+        },
+        {
+          pregunta: "Kann ich mich ohne Wallet umsehen?",
+          respuesta:
+            "Ja. Rankings, Grafiken und Verlauf siehst du, ohne etwas zu verbinden. "
+            + "Die Wallet brauchst du nur zum Abstimmen.",
+        },
+        {
+          pregunta: "Was sieht voteRanking von meiner Wallet?",
+          respuesta:
+            "Nur deine öffentliche Adresse und die Stimmen, die du signierst. "
+            + "Niemals deine Schlüssel: Signiert wird in Xaman.",
+        },
+      ],
+    },
+    verRankings: "Rankings ansehen",
+  },
+
+  /** La página de muestra de la identidad "Verbena". */
+  identidad: {
+    titulo: "Identität: Verbena",
+    descripcion:
+      "So sieht voteRanking aus, und so klingt es: die Farben, die Schrift, das Logo, die Töne und die eigenen Bilder.",
+    encabezado: "Verbena: So sieht voteRanking aus, und so klingt es",
+    entrada:
+      "Eine Nacht auf dem Volksfest: Papel picado (bunte Fähnchen aus Scherenschnitt-Papier), Wimpel und eine "
+      + "Marimba. Diese Seite zeigt die Identität. Was du hier siehst und hörst, nutzt die ganze Website genauso.",
+    marca: {
+      titulo: "Das Logo",
+      nota: "Ein Podium aus Papel picado: drei Balken in den Farben der ersten drei Plätze.",
+    },
+    colores: {
+      titulo: "Die Farben",
+      nombres: {
+        noche: "Nacht",
+        noche2: "Tiefe Nacht",
+        papel: "Papier",
+        cempasuchil: "Cempasúchil",
+        turquesa: "Türkis",
+        rosa: "Rosa",
+        jacaranda: "Jacaranda",
+        lima: "Limette",
+      },
+      usos: {
+        noche: "Der Hintergrund der ganzen Website.",
+        noche2: "Was sich darüber öffnet: Fenster und Hinweise.",
+        papel: "Der Text.",
+        cempasuchil: "Der 1. Platz und der Hauptknopf.",
+        turquesa: "Der 2. Platz und die Links.",
+        rosa: "Der 3. Platz und die Fehlermeldungen.",
+        jacaranda: "Die Karten und die Hilfslinien der Grafiken.",
+        lima: "Was geklappt hat: Stimme signiert, Stimme bestätigt.",
+      },
+      graficas: "Die Farben der Grafiken",
+      graficasNota: "Jeder Kandidat bekommt immer dieselbe Farbe aus dieser Liste von zehn.",
+      graficasEtiqueta: "Die zehn Farben der Grafiken",
+    },
+    letra: {
+      titulo: "Die Schrift",
+      titular: "Die Jury bist du",
+      titularNota: "Bricolage Grotesque, eng und fett, für die Titel und die Plätze.",
+      texto: "Bestimm die Reihenfolge von allem, was du liebst: Jede Stimme steht auf der Blockchain, für alle sichtbar.",
+      textoNota:
+        "Atkinson Hyperlegible Next zum Lesen: Sie ist so gezeichnet, dass man keinen Buchstaben mit einem anderen verwechselt.",
+    },
+    sonido: {
+      titulo: "Der Klang",
+      nota: "Marimba, Klatschen und Rassel, alles in G-Dur. Der Ton entsteht in deinem Browser: Es gibt keine Audiodateien.",
+    },
+    sonidos: {
+      nombres: {
+        tocar: "Einen Knopf antippen",
+        cambiar: "Ansicht wechseln",
+        sube: "Jemand steigt auf",
+        baja: "Jemand rutscht ab",
+        firmado: "Stimme signiert",
+        confirmado: "Stimme bestätigt",
+        masPeso: "Stimme mit mehr Gewicht",
+        muchoPeso: "Stimme mit viel Gewicht",
+        cuentaAtras: "Countdown",
+        ultimoPaso: "Letzter Schritt des Countdowns",
+        despedida: "Abschied von einem Ranking",
+      },
+      fiesta: "Die ganze Party ansehen",
+      despedida: "Den Abschied ansehen",
+    },
+    imagenes: {
+      titulo: "Die eigenen Bilder",
+      nota: (n: number) =>
+        `Originalzeichnungen des Projekts, wie Blätter aus Papel picado mit einem runden Fenster. Das sind die ersten ${n}.`,
+    },
+    emblemas: {
+      titulo: "Die Embleme",
+      nota:
+        "Solange ein Kandidat keine Zeichnung hat, trägt er ein Emblem: dasselbe Papierblatt mit einer "
+        + "ausgeschnittenen Rosette, die aus seinem Namen entsteht. Derselbe Kandidat trägt immer dasselbe Emblem.",
+    },
+  },
+
+  /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
+  dibujos: {
+    "planeta-mercurio": "Merkur, grau und voller Krater, zwischen Sternen.",
+    venus: "Venus, golden, in Wolkenbänder gehüllt.",
+    tierra: "Die Erde, blau mit grünen Kontinenten und Wolken, daneben der Mond.",
+    marte: "Mars, rot, mit weißer Polkappe und zwei kleinen Monden.",
+    jupiter: "Jupiter mit Streifen in Orange und Creme und seinem großen rosa Fleck.",
+    saturno: "Saturn, golden, umgeben von seinen Ringen.",
+    urano: "Uranus, wassergrün, mit einem dünnen Ring, der fast aufrecht steht.",
+    neptuno: "Neptun, tiefblau, mit einem dunklen Fleck und feinen Wolken.",
+    pluton: "Pluto, sandfarben, mit einer hellen Region in Herzform.",
+    pulpo: "Ein rosa Oktopus mit acht geringelten Armen, zwischen Luftblasen.",
+    "mariposa-monarca": "Ein Monarchfalter mit orangen Flügeln, dunklen Adern und einem Rand aus weißen Tupfen.",
+    ajolote: "Ein rosa Axolotl, der lächelt, mit Kiemen wie Federn an den Seiten.",
+    "ballena-azul": "Ein Blauwal, der über die Wellen schwimmt und seine Fontäne bläst.",
+    colibri: "Ein grüner Kolibri mit rosa Kehle, den Schnabel zu einer gelben Blüte gestreckt.",
+    girasol: "Eine Sonnenblume mit gelben Blütenblättern und brauner Mitte voller Kerne.",
+    dalia: "Eine rosa Dahlie mit vielen Schichten von Blütenblättern.",
+    "flor-de-loto": "Eine rosa Lotosblüte, offen auf ihrem Blatt im Wasser.",
+    sandia: "Eine halbe Wassermelone mit ihren Kernen und daneben eine Scheibe.",
+    fresa: "Eine rote Erdbeere mit hellen Kernen und grünen Blättern.",
+    aguacate: "Eine halbe Avocado mit ihrem Kern.",
+  },
+};

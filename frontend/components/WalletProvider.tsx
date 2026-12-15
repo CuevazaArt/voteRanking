@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { getChain, type ChainInfo } from "@/lib/chains";
 import { shortAddress } from "@/lib/vote";
 import { activeWallet, type WalletConnector } from "@/lib/wallets";
+import { useDecir, useTextos } from "./Idioma";
 
 type Wallet = {
   account: string | null;
@@ -22,6 +23,9 @@ const WalletContext = createContext<Wallet | null>(null);
 export function WalletProvider({ children }: { children: ReactNode }) {
   const chain = getChain(undefined);
   const connector = activeWallet(chain.family);
+  const t = useTextos().wallet;
+  const decir = useDecir();
+  const sinConectar = t.errores.conectar;
   const [account, setAccount] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -42,12 +46,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setAccount(address);
       return address;
     } catch (err) {
-      setError((err as Error).message || "No se pudo conectar tu wallet");
+      setError(decir(err, sinConectar));
       return null;
     } finally {
       setBusy(false);
     }
-  }, [connector, chain]);
+  }, [connector, chain, decir, sinConectar]);
 
   const disconnect = useCallback(async () => {
     await connector.disconnect().catch(() => {});
@@ -70,6 +74,7 @@ export function useWallet(): Wallet {
 // En la cabecera: conectar la wallet o ver cuál está conectada.
 export function WalletChip() {
   const { account, busy, connector, connect, disconnect } = useWallet();
+  const t = useTextos().wallet;
   const root = useRef<HTMLSpanElement>(null);
   const used = useRef(false); // la persona acaba de usar el chip: el foco se queda en él
 
@@ -85,17 +90,17 @@ export function WalletChip() {
       {!account ? (
         <button type="button" className="wallet-chip" disabled={busy}
                 onClick={() => { used.current = true; void connect(); }}>
-          {busy ? "Conectando…" : connector.practice ? "Wallet de práctica" : "Conectar wallet"}
+          {busy ? t.conectando : connector.practice ? t.practica : t.conectar}
         </button>
       ) : (
         <span className="wallet-chip wallet-on">
           <span>
-            <span className="sr-only">{connector.practice ? "Wallet de práctica conectada: " : "Wallet conectada: "}</span>
-            {connector.practice && <span aria-hidden="true">Práctica: </span>}
+            <span className="sr-only">{connector.practice ? t.conectadaPractica : t.conectada}</span>
+            {connector.practice && <span aria-hidden="true">{t.prefijoPractica}</span>}
             <code>{shortAddress(account)}</code>
           </span>
           <button type="button" className="link-button" onClick={() => { used.current = true; void disconnect(); }}>
-            Salir
+            {t.salir}
           </button>
         </span>
       )}

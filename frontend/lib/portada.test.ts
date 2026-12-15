@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { EN } from "./i18n/en.ts";
+import { ES } from "./i18n/es.ts";
 import {
-  BIG_PARTY_GAP_MS, IDLE_AFTER_SECONDS, limitParty, milestoneCrossed, mood, partyLevel, slideDurations, step,
-  trendScore, type Snapshot,
+  BIG_PARTY_GAP_MS, IDLE_AFTER_SECONDS, limitParty, milestoneCrossed, mood, partyLevel, partyReasonText,
+  slideDurations, step, trendScore, type Snapshot,
 } from "./portada.ts";
+
+const FIESTA = ES.portada.granRanking.fiesta;
 
 const snap = (...rows: [string, number][]): Snapshot => ({
   rows: rows.map(([candidate, votes], i) => ({ candidate, votes, position: i + 1 })),
@@ -36,7 +40,9 @@ test("niveles de fiesta", () => {
   // Alguien adelanta un lugar sin tocar el primero: ola.
   const wave = partyLevel(snap(["magos", 5], ["kaiju", 4], ["pilotos", 3]),
     snap(["magos", 5], ["pilotos", 5], ["kaiju", 4]));
-  assert.deepEqual([wave.level, wave.candidate, wave.reason], [2, "pilotos", "pilotos subió al 2º lugar"]);
+  assert.deepEqual([wave.level, wave.candidate], [2, "pilotos"]);
+  assert.deepEqual(wave.reason, { kind: "climbed", name: "pilotos", position: 2 });
+  assert.equal(partyReasonText(wave.reason!, FIESTA), "pilotos subió al 2º lugar");
   // Racha: diez votos o más en diez minutos.
   assert.equal(partyLevel(before, snap(["magos", 6], ["kaiju", 4], ["pilotos", 1]), { votesLast10m: 10 }).level, 2);
   // Nuevo primer lugar: fiesta.
@@ -45,7 +51,9 @@ test("niveles de fiesta", () => {
     { candidate: "magos", votes: 5, position: 2 },
     { candidate: "pilotos", votes: 1, position: 3 },
   ] });
-  assert.deepEqual([party.level, party.reason], [3, "Kaiju pasó al primer lugar"]);
+  assert.equal(party.level, 3);
+  assert.equal(partyReasonText(party.reason!, FIESTA), "Kaiju pasó al primer lugar");
+  assert.equal(partyReasonText(party.reason!, EN.portada.granRanking.fiesta), EN.portada.granRanking.fiesta.nuevoLider("Kaiju"));
   // El primer voto de la temporada no es un "cambio de líder".
   assert.equal(partyLevel(snap(["a", 0], ["b", 0]), snap(["b", 1], ["a", 0])).level, 1);
   // Un hito también es fiesta.
@@ -55,7 +63,7 @@ test("niveles de fiesta", () => {
 });
 
 test("una fiesta grande por minuto", () => {
-  const big = { level: 3 as const, reason: "x" };
+  const big = { level: 3 as const, reason: { kind: "surge" as const } };
   assert.equal(limitParty(big, 10_000, null).level, 3);
   assert.equal(limitParty(big, 10_000, 10_000 - BIG_PARTY_GAP_MS + 1).level, 1);
   assert.equal(limitParty(big, 10_000, 10_000 - BIG_PARTY_GAP_MS).level, 3);

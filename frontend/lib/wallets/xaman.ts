@@ -1,14 +1,14 @@
 import { Xumm } from "xumm";
 import { buildVoteMemo } from "@/lib/memo";
 import type { ChainInfo } from "@/lib/chains";
-import type { SignPrompt, WalletConnector } from "./types";
+import { WalletProblem, type SignPrompt, type WalletConnector } from "./types";
 
 const API_KEY = process.env.NEXT_PUBLIC_XAMAN_API_KEY ?? "";
 export const XAMAN_READY = API_KEY !== "";
 
 let xumm: Xumm | null = null;
 const getXumm = () => {
-  if (!API_KEY) throw new Error("Falta NEXT_PUBLIC_XAMAN_API_KEY en .env.local");
+  if (!API_KEY) throw new WalletProblem("sin_clave");
   return (xumm ??= new Xumm(API_KEY));
 };
 
@@ -27,14 +27,14 @@ type Payloads = {
 /** Pide a la persona firmar en Xaman. `submit: false` firma sin enviar. */
 async function request(chain: ChainInfo, txjson: Record<string, unknown>, submit: boolean,
                        onPrompt?: (prompt: SignPrompt) => void) {
-  if (!chain.xamanNetwork) throw new Error(`${chain.name} no es una red de prueba`);
+  if (!chain.xamanNetwork) throw new WalletProblem("no_es_prueba", chain.name);
   const payloads = getXumm().payload as unknown as Payloads | undefined;
-  if (!payloads) throw new Error("Xaman no está listo para firmar");
+  if (!payloads) throw new WalletProblem("no_lista");
   const result = await payloads.createAndSubscribe(
     { txjson, options: { submit, force_network: chain.xamanNetwork } },
     (event) => ("signed" in event.data ? event.data : undefined),
   );
-  if (!result?.created?.next?.always) throw new Error("Xaman no creó la solicitud");
+  if (!result?.created?.next?.always) throw new WalletProblem("sin_solicitud");
   onPrompt?.({ link: result.created.next.always, qr: result.created.refs?.qr_png, pushed: Boolean(result.created.pushed) });
   const outcome = (await result.resolved) as Outcome | undefined;
   if (!outcome?.signed) return { signed: false as const, txid: undefined, hex: undefined };
@@ -57,7 +57,7 @@ export const xaman: WalletConnector = {
     const x = getXumm();
     await x.authorize();
     const account = await x.user.account;
-    if (!account) throw new Error("No se pudo leer tu wallet");
+    if (!account) throw new WalletProblem("sin_cuenta");
     return account;
   },
 
@@ -66,9 +66,9 @@ export const xaman: WalletConnector = {
   },
 
   async signVote({ chain, projectAccount, community, ranking, candidate, amount, move }, onPrompt) {
-    if (!chain.xamanNetwork) throw new Error(`${chain.name} no es una red de prueba`);
+    if (!chain.xamanNetwork) throw new WalletProblem("no_es_prueba", chain.name);
     const payloads = getXumm().payload as unknown as Payloads | undefined;
-    if (!payloads) throw new Error("Xaman no está listo para firmar");
+    if (!payloads) throw new WalletProblem("no_lista");
     const result = await payloads.createAndSubscribe(
       {
         txjson: {
@@ -82,7 +82,7 @@ export const xaman: WalletConnector = {
       // La suscripción termina cuando la persona firma o rechaza.
       (event) => ("signed" in event.data ? event.data : undefined),
     );
-    if (!result?.created?.next?.always) throw new Error("Xaman no creó la solicitud");
+    if (!result?.created?.next?.always) throw new WalletProblem("sin_solicitud");
     // La página muestra el enlace y el QR: en el celular, la wallet se abre
     // con un toque de la persona (los navegadores bloquean abrirla solos).
     onPrompt?.({
@@ -104,7 +104,7 @@ export const xaman: WalletConnector = {
   async signOnly(chain, txjson, onPrompt) {
     const result = await request(chain, txjson, false, onPrompt);
     if (!result.signed) return null;
-    if (!result.hex) throw new Error("Xaman no devolvió la firma");
+    if (!result.hex) throw new WalletProblem("sin_firma");
     return result.hex;
   },
 

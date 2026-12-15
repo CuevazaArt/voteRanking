@@ -35,7 +35,7 @@ Todo esto es una lectura de buena fe de lo que cada proyecto publica. **Un aboga
 
 ## Cómo sumar o cambiar un indicativo
 
-- Los textos están juntos en `TEXTOS_INDICATIVOS` (`frontend/lib/indicativos.ts`), listos para traducirse.
+- Los textos viven en los diccionarios de los seis idiomas (`frontend/lib/i18n/`, clave `indicativos`; ver `IDIOMAS.md`): se cambian en los seis a la vez. Como el resto de las traducciones, son borradores sin revisar por una persona nativa. Los nombres de los proyectos no se traducen (`NOMBRES` en `frontend/lib/indicativos.ts`); en cada frase la marca `{nombre}` dice dónde va el nombre.
 - La lista y el estado de cada uno salen de `indicativos()` en el mismo archivo. La franja se dibuja en `frontend/components/Indicativos.tsx` y sus estilos están en `frontend/app/globals.css`, bajo "Indicativos".
 - Para sumar un logotipo: copiar el archivo oficial a `frontend/public/marcas/` sin modificarlo, anotar aquí de dónde salió y qué pide su guía, y registrar su huella SHA-256 como en `LOGO_XRPL_EVM`.
 - Cuando una cadena se active de verdad, su indicativo pasa de "Próximamente" a activo en `indicativos()`, con el nombre de la red en la que funciona.

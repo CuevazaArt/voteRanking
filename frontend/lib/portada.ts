@@ -35,7 +35,35 @@ export const BIG_PARTY_GAP_MS = 60_000;
 export type StandingRow = { candidate: string; name?: string; position: number; votes: number };
 export type Snapshot = { rows: StandingRow[] };
 
-export type Party = { level: PartyLevel; reason: string | null; candidate?: string };
+/** Por qué hay fiesta. La frase la pone el idioma de la página (`partyReasonText`). */
+export type PartyReason =
+  | { kind: "seasonEnded" }
+  | { kind: "newLeader"; name: string }
+  | { kind: "milestone"; votes: number }
+  | { kind: "climbed"; name: string; position: number }
+  | { kind: "surge" };
+
+export type Party = { level: PartyLevel; reason: PartyReason | null; candidate?: string };
+
+/** Las frases de la fiesta en un idioma (`portada.granRanking.fiesta` del diccionario). */
+export type PartyTexts = {
+  finDeTemporada: string;
+  nuevoLider: (nombre: string) => string;
+  hito: (votos: number) => string;
+  subio: (nombre: string, puesto: number) => string;
+  racha: string;
+};
+
+/** El motivo de la fiesta, dicho en el idioma de la página. */
+export function partyReasonText(reason: PartyReason, t: PartyTexts): string {
+  switch (reason.kind) {
+    case "seasonEnded": return t.finDeTemporada;
+    case "newLeader": return t.nuevoLider(reason.name);
+    case "milestone": return t.hito(reason.votes);
+    case "climbed": return t.subio(reason.name, reason.position);
+    default: return t.racha;
+  }
+}
 
 const total = (s: Snapshot) => s.rows.reduce((sum, r) => sum + r.votes, 0);
 const leader = (s: Snapshot) => s.rows.find((r) => r.position === 1 && r.votes > 0);
@@ -59,7 +87,7 @@ export function partyLevel(
   after: Snapshot,
   options: { votesLast10m?: number; seasonEnded?: boolean } = {},
 ): Party {
-  if (options.seasonEnded) return { level: 4, reason: "Terminó la temporada" };
+  if (options.seasonEnded) return { level: 4, reason: { kind: "seasonEnded" } };
   if (!before) return { level: 0, reason: null };
   const was = total(before);
   const now = total(after);
@@ -68,11 +96,11 @@ export function partyLevel(
   const oldLeader = leader(before);
   const newLeader = leader(after);
   if (oldLeader && newLeader && oldLeader.candidate !== newLeader.candidate) {
-    return { level: 3, reason: `${label(newLeader)} pasó al primer lugar`, candidate: newLeader.candidate };
+    return { level: 3, reason: { kind: "newLeader", name: label(newLeader) }, candidate: newLeader.candidate };
   }
   const milestone = milestoneCrossed(was, now);
   if (milestone) {
-    return { level: 3, reason: `El ranking general llegó a ${milestone.toLocaleString("es-MX")} votos` };
+    return { level: 3, reason: { kind: "milestone", votes: milestone } };
   }
   // Adelantar es pasar a alguien que ya tenía votos (no a quien sigue en cero).
   const placeAfter = (candidate: string) => after.rows.find((x) => x.candidate === candidate)?.position ?? Infinity;
@@ -84,10 +112,10 @@ export function partyLevel(
     })
     .sort((a, b) => a.position - b.position)[0];
   if (climber) {
-    return { level: 2, reason: `${label(climber)} subió al ${climber.position}º lugar`, candidate: climber.candidate };
+    return { level: 2, reason: { kind: "climbed", name: label(climber), position: climber.position }, candidate: climber.candidate };
   }
   if ((options.votesLast10m ?? 0) >= SURGE_VOTES) {
-    return { level: 2, reason: "Racha de votos en el ranking general" };
+    return { level: 2, reason: { kind: "surge" } };
   }
   const gainer = after.rows.find((r) => {
     const prev = before.rows.find((p) => p.candidate === r.candidate);

@@ -1,5 +1,6 @@
+import Rico from "@/components/Rico";
 import { HOJA } from "@/lib/emblema";
-import { indicativos, TEXTOS_INDICATIVOS, type EmblemaDeIndicativo } from "@/lib/indicativos";
+import { avisoDeIndicativos, indicativos, type Indicativo, type TextosDeIndicativos } from "@/lib/indicativos";
 import { VERBENA } from "@/lib/verbena";
 
 // Tres rombos recortados en la hoja, como en el papel picado de la identidad.
@@ -7,7 +8,7 @@ const ROMBOS = [72, 120, 168].map((x) => `M${x} 35L${x + 13} 48L${x} 61L${x - 13
 
 // Un emblema propio: la hoja de papel picado de la identidad (docs/IDENTIDAD.md)
 // con unas letras. No es el logotipo de nadie ni lo imita.
-function Emblema({ emblema }: { emblema: EmblemaDeIndicativo }) {
+function Emblema({ emblema }: { emblema: NonNullable<Indicativo["emblema"]> }) {
   return (
     <svg className="indicativo-emblema" viewBox="0 0 240 240" width={44} height={44} role="img" aria-label={emblema.alt}>
       <path fill={VERBENA.turquesa} fillRule="evenodd" d={HOJA + ROMBOS} />
@@ -23,16 +24,16 @@ function Emblema({ emblema }: { emblema: EmblemaDeIndicativo }) {
 
 // Los indicativos del pie: sobre qué cadena y con qué wallet funciona
 // voteRanking (docs/INDICATIVOS.md). El estado va escrito en cada uno y el
-// logotipo, cuando lo hay, es el archivo oficial sin tocar.
-export default function Indicativos() {
+// logotipo, cuando lo hay, es el archivo oficial sin tocar. Los textos llegan
+// en el idioma de la página: `textos(lang).indicativos` (docs/IDIOMAS.md).
+export default function Indicativos({ t }: { t: TextosDeIndicativos }) {
   // La misma condición que XAMAN_READY (lib/wallets/xaman.ts): sin clave, la
   // web vota en modo práctica y Xaman se anuncia como "Próximamente".
   const xamanConectado = (process.env.NEXT_PUBLIC_XAMAN_API_KEY ?? "") !== "";
-  const lista = indicativos(xamanConectado);
-  const conEmblemaProvisional = lista.some((i) => i.emblema?.provisional);
+  const lista = indicativos(xamanConectado, t);
   return (
     <section className="indicativos" aria-labelledby="indicativos-titulo">
-      <h2 id="indicativos-titulo">{TEXTOS_INDICATIVOS.titulo}</h2>
+      <h2 id="indicativos-titulo">{t.titulo}</h2>
       <ul>
         {lista.map((i) => (
           <li key={i.id}>
@@ -46,17 +47,15 @@ export default function Indicativos() {
                 <span className="indicativo-punto" aria-hidden="true" />
               )}
               <span className="indicativo-texto">
-                <span>{i.antes ? `${i.antes} ` : ""}<strong>{i.nombre}</strong><span className="sr-only">.</span></span>
+                {/* El nombre del proyecto no se traduce: se dice en inglés en cualquier idioma. */}
+                <span><Rico frase={i.frase} con={{ nombre: <strong lang="en">{i.nombre}</strong> }} /><span className="sr-only">. </span></span>
                 <span className="indicativo-estado">{i.etiqueta}</span>
               </span>
             </a>
           </li>
         ))}
       </ul>
-      <p className="indicativos-aviso">
-        {TEXTOS_INDICATIVOS.aviso}
-        {conEmblemaProvisional ? ` ${TEXTOS_INDICATIVOS.emblemaXrp.nota}` : ""}
-      </p>
+      <p className="indicativos-aviso">{avisoDeIndicativos(lista, t)}</p>
     </section>
   );
 }

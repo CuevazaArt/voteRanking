@@ -3,17 +3,16 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { useReducedMotion } from "@/lib/motion";
 import { slideDurations, step } from "@/lib/portada";
-import { PORTADA } from "@/lib/textos";
 import type { Trend } from "@/lib/types";
+import { useTextos } from "./Idioma";
 import TrendCard from "./TrendCard";
-
-const T = PORTADA.tendencias;
 
 // El carrusel de tendencias de la portada (docs/PORTADA.md). Cada lámina se
 // queda según su puntaje: lo más relevante, más tiempo; lo demás, más breve.
 // Se pausa con su botón, al pasar el puntero o el foco por encima y cuando la
 // pestaña no se ve. Con "reducir movimiento" no avanza solo.
 export default function TrendCarousel({ trends }: { trends: Trend[] }) {
+  const T = useTextos().portada.tendencias;
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -56,7 +55,7 @@ export default function TrendCarousel({ trends }: { trends: Trend[] }) {
     <div
       className="carousel"
       role="region"
-      aria-roledescription="carrusel"
+      aria-roledescription={T.carrusel.rol}
       aria-label={T.titulo}
       onKeyDown={onKeyDown}
       onPointerEnter={() => setHovered(true)}
@@ -84,8 +83,8 @@ export default function TrendCarousel({ trends }: { trends: Trend[] }) {
           <motion.div
             key={`${trend.community}/${trend.ranking}`}
             role="group"
-            aria-roledescription="lámina"
-            aria-label={`${current + 1} de ${count}: ${trend.title}`}
+            aria-roledescription={T.carrusel.lamina}
+            aria-label={T.carrusel.posicion(current + 1, count, trend.title)}
             className="carousel-slide"
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
@@ -107,7 +106,7 @@ export default function TrendCarousel({ trends }: { trends: Trend[] }) {
         {trends.map((t, i) => (
           <li key={`${t.community}/${t.ranking}`} style={{ flexGrow: durations[i] }}>
             <button type="button" aria-current={i === current ? "true" : undefined}
-                    aria-label={`Ver ${i + 1}: ${t.title}`} onClick={() => setIndex(i)}>
+                    aria-label={T.carrusel.ver(i + 1, t.title)} onClick={() => setIndex(i)}>
               <span aria-hidden="true" />
             </button>
           </li>

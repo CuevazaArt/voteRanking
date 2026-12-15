@@ -3,11 +3,16 @@ import dynamic from "next/dynamic";
 import { useEffect, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "@/lib/motion";
 import { safeTooltips } from "@/lib/escape";
+import { useTextos } from "./Idioma";
+
+function Cargando() {
+  return <div className="chart-loading">{useTextos().graficas.cargando}</div>;
+}
 
 // ECharts solo corre en el navegador.
 const ReactECharts = dynamic(() => import("echarts-for-react"), {
   ssr: false,
-  loading: () => <div className="chart-loading">Cargando gráfica…</div>,
+  loading: () => <Cargando />,
 });
 
 type Props = {
