@@ -63,6 +63,26 @@ for (const { codigo } of IDIOMAS) {
     assert.notEqual(t.portada.fiesta.celebrar, t.portada.fiesta.celebrarFuerte);
   });
 
+  test(`${codigo}: los botones de sonido y animaciones caben en la cabecera y se distinguen`, () => {
+    const c = t.cabecera;
+    // Las dos palabras que se ven junto a los dibujos son cortas.
+    for (const palabra of [c.sonido, c.animaciones]) assert.ok(palabra.length <= 12, palabra);
+    assert.notEqual(c.sonido, c.animaciones);
+    // El nombre que oye un lector de pantalla contiene la palabra que se ve (WCAG 2.5.3).
+    for (const accion of [c.pausarAnimaciones, c.reanudarAnimaciones]) {
+      assert.ok(accion.toLowerCase().includes(c.animaciones.toLowerCase()), accion);
+    }
+    // Cada estado y cada acción se dicen distinto, y los letreros son cortos.
+    const frases = [
+      c.encenderSonido, c.apagarSonido, c.sonidoEncendido, c.sonidoApagado,
+      c.pausarAnimaciones, c.reanudarAnimaciones, c.animacionesEnPausa, c.animacionesEnMarcha, c.ambiente,
+    ];
+    assert.equal(new Set(frases).size, frases.length);
+    for (const letrero of [c.sonidoEncendido, c.sonidoApagado, c.animacionesEnPausa, c.animacionesEnMarcha]) {
+      assert.ok(letrero.length <= 28, letrero);
+    }
+  });
+
   test(`${codigo}: hay frase para cada código que llega del lector y del foro`, () => {
     for (const motivo of REJECTIONS) assert.ok(t.voto.rechazos[motivo], motivo);
     for (const motivo of REPORT_REASONS) assert.ok(t.foro.motivos[motivo], motivo);

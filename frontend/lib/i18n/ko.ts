@@ -81,6 +81,16 @@ export const KO: Textos = {
       guia: "지갑 가이드",
     },
     sonido: "소리",
+    ambiente: "소리와 애니메이션",
+    encenderSonido: "소리 켜기",
+    apagarSonido: "소리 끄기",
+    sonidoEncendido: "소리 켜짐",
+    sonidoApagado: "소리 꺼짐",
+    animaciones: "애니메이션",
+    pausarAnimaciones: "애니메이션 일시정지",
+    reanudarAnimaciones: "애니메이션 다시 재생",
+    animacionesEnPausa: "애니메이션 일시정지됨",
+    animacionesEnMarcha: "애니메이션 재생 중",
   },
 
   idioma: {
@@ -201,7 +211,7 @@ export const KO: Textos = {
         reanudarCarrusel: "캐러셀 다시 재생",
         elegir: "트렌드 선택",
         notaQuieta:
-          "기기에서 동작 줄이기를 켜 두어서 캐러셀이 저절로 넘어가지 않아요. 화살표나 점을 눌러 넘겨 보세요.",
+          "애니메이션이 일시정지되어 있어서 캐러셀이 저절로 넘어가지 않아요. 화살표나 점을 눌러 넘겨 보세요.",
         notaEnMarcha: (s: number) =>
           `인기가 높은 트렌드일수록 화면에 더 오래 머물러요. 지금 이 트렌드는 약 ${s}초예요. `
           + "포인터나 키보드 포커스가 올라가 있는 동안에는 캐러셀이 멈춰요.",
@@ -232,8 +242,8 @@ export const KO: Textos = {
     fiesta: {
       titulo: "축제 맛보기",
       texto:
-        "확정된 한 표는 이렇게 보이고 이렇게 들려요. 소리는 상단의 버튼으로 끌 수 있고, "
-        + "기기에서 동작 줄이기를 켜 두면 파펠 피카도 종이 장식이 떨어지지 않아요.",
+        "확정된 한 표는 이렇게 보이고 이렇게 들려요. 소리는 처음에는 꺼져 있고, 상단의 버튼으로 켤 수 있어요. "
+        + "애니메이션을 일시정지하면 파펠 피카도 종이 장식이 떨어지지 않아요.",
       celebrar: "한 표 축하하기",
       celebrarFuerte: "더 큰 한 표 축하하기",
       sonidosDeInterfaz: "인터페이스 소리",

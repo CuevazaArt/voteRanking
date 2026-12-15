@@ -1,15 +1,17 @@
 // Sonido de voteRanking: todo se sintetiza en el navegador con Web Audio,
 // así no hay archivos de audio que licenciar. Dos ajustes, guardados en el
 // navegador de cada quien:
-//  - "vr-sound": la fanfarria al votar. Encendida por omisión, con un botón visible.
-//  - "vr-sound-ui": sonidos cortos de la interfaz. Apagados por omisión.
+//  - "vr-sound": todo el sonido del sitio. Apagado hasta que la persona lo
+//    enciende con el botón de la cabecera (docs/SONIDO_Y_ANIMACION.md).
+//  - "vr-sound-ui": sonidos cortos de la interfaz. Apagados por omisión, y
+//    solo suenan si además está encendido el sonido del sitio.
 // La voz es la de la identidad "Verbena" (docs/IDENTIDAD.md): marimba, palmas
 // y sonaja en sol mayor. Si un día hay sonidos grabados, se registran con
 // `loadSample` y suenan en lugar de los sintetizados, sin cambiar a quien los usa.
 
 export type Cue = "tap" | "switch" | "rise" | "fall";
 /** Los sonidos que pueden venir de un archivo: los dos tiempos del voto, los de la interfaz, la despedida y las gracias. */
-export type SoundName = "signed" | "confirmed" | Cue | "tick" | "farewell" | "thanks";
+export type SoundName = "signed" | "confirmed" | Cue | "tick" | "farewell" | "thanks" | "on";
 
 /**
  * Las voces de la identidad "Verbena" (docs/IDENTIDAD.md): una marimba de
@@ -33,6 +35,7 @@ export interface Note {
 const SOUND_KEY = "vr-sound";
 const UI_KEY = "vr-sound-ui";
 const CHANGE_EVENT = "vr-sound-change";
+const MUTED_EVENT = "vr-sound-muted";
 
 // Sol mayor, la tonalidad de la fiesta: alegre y sin choques entre notas.
 const SOL4 = 392, LA4 = 440, SI4 = 493.88, DO5 = 523.25, RE5 = 587.33, MI5 = 659.25, FA5 = 739.99;
@@ -141,10 +144,31 @@ export function thanksNotes(power = 1): Note[] {
   return notes;
 }
 
+/**
+ * El saludo al encender el sonido: la marimba sube el acorde de sol y la
+ * sonaja contesta. Corto y suave: solo dice "ya se oye".
+ */
+export function soundOnNotes(): Note[] {
+  return [
+    marimba(SOL4, 0, 0.1, 0.22), marimba(SI4, 0.07, 0.1, 0.22), marimba(RE5, 0.14, 0.11, 0.22),
+    marimba(SOL5, 0.21, 0.12, 0.4), sonaja(0.21, 0.05), sonaja(0.3, 0.035),
+  ];
+}
+
+/**
+ * Lo que vale un ajuste guardado. Solo "on" y "off" cuentan; sin nada
+ * guardado (o con otra cosa) vale lo de partida.
+ */
+export function settingValue(stored: string | null, fallback: boolean): boolean {
+  return stored === "on" ? true : stored === "off" ? false : fallback;
+}
+
+/** Lo de partida: el sitio empieza en silencio hasta que la persona enciende el sonido. */
+export const SOUND_DEFAULTS = { sound: false, ui: false } as const;
+
 function read(key: string, fallback: boolean): boolean {
   try {
-    const value = localStorage.getItem(key);
-    return value === null ? fallback : value === "on";
+    return settingValue(localStorage.getItem(key), fallback);
   } catch {
     return fallback;
   }
@@ -159,9 +183,9 @@ function write(key: string, on: boolean) {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-export const soundEnabled = () => read(SOUND_KEY, true);
+export const soundEnabled = () => read(SOUND_KEY, SOUND_DEFAULTS.sound);
 export const setSoundEnabled = (on: boolean) => write(SOUND_KEY, on);
-export const uiSoundEnabled = () => read(UI_KEY, false);
+export const uiSoundEnabled = () => read(UI_KEY, SOUND_DEFAULTS.ui);
 export const setUiSoundEnabled = (on: boolean) => write(UI_KEY, on);
 
 /** Avisa cuando cambia cualquiera de los dos ajustes, también desde otra pestaña. */
@@ -175,6 +199,38 @@ export function onSoundChange(listener: () => void): () => void {
     window.removeEventListener(CHANGE_EVENT, listener);
     window.removeEventListener("storage", onStorage);
   };
+}
+
+/**
+ * Avisa cuando un sonido de la fiesta (la firma, la fanfarria, las gracias o
+ * la despedida) se quedó callado porque el sonido sigue apagado de origen. El
+ * botón de la cabecera lo usa para hacerse notar: "aquí se enciende".
+ */
+export function onSoundMuted(listener: () => void): () => void {
+  window.addEventListener(MUTED_EVENT, listener);
+  return () => window.removeEventListener(MUTED_EVENT, listener);
+}
+
+/** ¿La persona ya eligió, encender o apagar? Quien eligió silencio no recibe avisos. */
+function soundChosen(): boolean {
+  try {
+    return localStorage.getItem(SOUND_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+let hinted = false;
+
+/**
+ * Toca el sonido si está encendido. Si no, y la persona todavía no ha elegido,
+ * avisa una sola vez por visita que la fiesta se quedó callada.
+ */
+function party(name: SoundName, notes: () => Note[]) {
+  if (soundEnabled()) return sound(name, notes);
+  if (hinted || typeof window === "undefined" || soundChosen()) return;
+  hinted = true;
+  window.dispatchEvent(new Event(MUTED_EVENT));
 }
 
 let context: AudioContext | null = null;
@@ -303,12 +359,12 @@ function sound(name: SoundName, notes: () => Note[]) {
 
 /** El sonido de la firma (primer tiempo del voto), si el sonido está encendido. */
 export function signedSound() {
-  if (soundEnabled()) sound("signed", signedNotes);
+  party("signed", signedNotes);
 }
 
 /** La fanfarria de un voto confirmado, si el sonido está encendido. */
 export function fanfare(power: number) {
-  if (soundEnabled()) sound("confirmed", () => fanfareNotes(power));
+  party("confirmed", () => fanfareNotes(power));
 }
 
 /** Un sonido corto de la interfaz, solo si la persona los encendió. */
@@ -323,12 +379,22 @@ export function countdownTick(last = false) {
 
 /** La despedida de un ranking, si el sonido está encendido. */
 export function farewell() {
-  if (soundEnabled()) sound("farewell", farewellNotes);
+  party("farewell", farewellNotes);
 }
 
 /** Las gracias por un apoyo al proyecto, si el sonido está encendido. */
 export function thanks(power = 1) {
-  if (soundEnabled()) sound("thanks", () => thanksNotes(power));
+  party("thanks", () => thanksNotes(power));
+}
+
+/**
+ * Enciende o apaga el sonido del sitio desde el botón de la cabecera. Al
+ * encenderlo suena el saludo: así se oye que quedó encendido, y el navegador
+ * deja sonar lo que venga después porque nació de un toque de la persona.
+ */
+export function switchSound(on: boolean) {
+  setSoundEnabled(on);
+  if (on) sound("on", soundOnNotes);
 }
 
 /**

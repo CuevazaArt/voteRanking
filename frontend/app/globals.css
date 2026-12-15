@@ -278,15 +278,75 @@ button:hover, .button-link:hover { filter: brightness(1.08); }
 button:active, .button-link:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cempasuchil-sombra); }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 /* Los botones discretos no llevan la sombra dura: esa es solo de la acción principal. */
-.sound-toggle, .wallet-chip, .link-button, button.secondary, .sheet-close, .carousel-dots button,
-.sound-toggle:active, .wallet-chip:active, .link-button:active, button.secondary:active, .sheet-close:active,
+.ambiente-boton, .wallet-chip, .link-button, button.secondary, .sheet-close, .carousel-dots button,
+.ambiente-boton:active, .wallet-chip:active, .link-button:active, button.secondary:active, .sheet-close:active,
 .carousel-dots button:active { box-shadow: none; }
 
-.sound-toggle {
-  min-height: 44px; padding: 6px 14px; font-size: 0.9rem; color: var(--text);
-  background: var(--panel-2); border: 1px solid var(--line);
+/* ---- Sonido y animaciones en la cabecera (components/Ambiente.tsx) ---- */
+/* Dos botones en una sola pastilla: el sonido, que empieza apagado, y la pausa
+   de las animaciones. En pantallas angostas quedan solo los dibujos; el nombre
+   sigue ahí para quien usa lector de pantalla. */
+.ambiente {
+  position: relative; display: inline-flex; align-items: stretch;
+  background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); border-radius: 999px;
 }
-.sound-toggle[aria-pressed="false"] { color: var(--muted); }
+.ambiente-boton {
+  position: relative; min-width: 44px; min-height: 44px; padding: 6px 12px; gap: 7px;
+  font-size: 0.9rem; font-weight: 600; color: var(--muted); background: none; border-radius: 999px;
+  transition: color 0.15s var(--ease), background 0.15s var(--ease), transform 0.12s var(--ease);
+}
+.ambiente-boton:hover { color: var(--text); background: var(--panel); filter: none; }
+.ambiente-boton:active { transform: scale(0.94); }
+.ambiente-boton + .ambiente-boton::before {
+  content: ""; position: absolute; left: -1px; top: 10px; bottom: 10px; width: 1px; background: var(--line);
+}
+.ambiente-icono { flex: none; animation: ambiente-salta 0.32s var(--ease); }
+/* Encendido: la bocina se pinta de turquesa y las ondas salen una tras otra. */
+.sound-toggle[aria-pressed="true"] { color: var(--text); }
+.sound-toggle[aria-pressed="true"] .ambiente-icono { color: var(--turquesa); }
+.onda { animation: ambiente-onda 0.45s var(--ease) backwards; }
+.onda-2 { animation-delay: 0.12s; }
+/* En marcha: las dos barras de pausa. En pausa: la flecha de reanudar, en dorado. */
+.motion-toggle { color: var(--text); }
+.motion-toggle[data-pausa] .ambiente-icono { color: var(--cempasuchil); }
+/* La fiesta quiso sonar y el sonido sigue apagado: un aro llama la atención sobre el botón. */
+.sound-toggle[data-llama]::after {
+  content: ""; position: absolute; inset: -2px; border-radius: 999px; pointer-events: none;
+  border: 2px solid var(--cempasuchil); opacity: 0;
+  animation: ambiente-llama 1.1s var(--ease) 3;
+}
+.sound-toggle[data-llama] { color: var(--text); }
+.sound-toggle[data-llama] .ambiente-icono { color: var(--cempasuchil); }
+/* El letrero que contesta a cada toque: "Sonido encendido", "Animaciones en pausa". */
+.ambiente-aviso {
+  position: absolute; z-index: 45; top: calc(100% + 8px); right: 0; pointer-events: none;
+  display: flex; justify-content: flex-end; width: max-content; max-width: min(18rem, calc(100vw - 24px));
+}
+.ambiente-aviso span {
+  padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; line-height: 1.3;
+  color: var(--tinta); background: var(--cempasuchil); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+  transform-origin: top right; animation: ambiente-aviso 0.28s var(--ease);
+}
+@keyframes ambiente-salta { from { transform: scale(0.6) rotate(-12deg); opacity: 0.4; } }
+@keyframes ambiente-onda { from { opacity: 0; transform: translateX(-3px); } }
+@keyframes ambiente-llama {
+  0% { opacity: 0.9; transform: scale(0.92); }
+  100% { opacity: 0; transform: scale(1.22); }
+}
+@keyframes ambiente-aviso { from { opacity: 0; transform: translateY(-6px) scale(0.9); } }
+@media (max-width: 520px) {
+  .ambiente-boton { padding: 6px 10px; }
+  .ambiente-texto {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
+  }
+}
+@media (forced-colors: active) {
+  .ambiente { outline: 1px solid ButtonText; outline-offset: -1px; }
+  .ambiente-boton + .ambiente-boton::before { background: ButtonText; }
+  .sound-toggle[aria-pressed="true"], .motion-toggle[data-pausa] { outline: 2px solid Highlight; outline-offset: -4px; }
+  .ambiente-aviso span { border: 1px solid CanvasText; }
+}
 
 /* ---- El botón de idioma (components/SelectorDeIdioma.tsx) ---- */
 /* El margen en cero y la lista en bloque: sin esto mandan las reglas generales
@@ -472,14 +532,28 @@ th { font-weight: 700; color: var(--muted); }
   .podium-big .place-3 { order: 3; }
 }
 
+/* Animaciones en pausa (lib/animaciones.ts). Hay dos caminos y hacen lo mismo:
+   el sistema pide "reducir movimiento" y la persona no las reanudó aquí, o la
+   persona las pausó con el botón de la cabecera. Si cambias uno, cambia el otro. */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
+  html:not([data-animaciones="activas"]) { scroll-behavior: auto; }
+  html:not([data-animaciones="activas"]) *,
+  html:not([data-animaciones="activas"]) *::before,
+  html:not([data-animaciones="activas"]) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
+}
+html[data-animaciones="pausadas"] { scroll-behavior: auto; }
+html[data-animaciones="pausadas"] *,
+html[data-animaciones="pausadas"] *::before,
+html[data-animaciones="pausadas"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.01ms !important;
 }
 
 @media (forced-colors: active) {
@@ -754,9 +828,12 @@ details.sheet-share[open] summary { margin-bottom: 8px; }
   .arena-list .arena-share { display: inline-flex; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .redes li { animation: none; }
-  a.red, a.red:hover { transition: none; transform: none; }
+  html:not([data-animaciones="activas"]) .redes li { animation: none; }
+  html:not([data-animaciones="activas"]) a.red,
+  html:not([data-animaciones="activas"]) a.red:hover { transition: none; transform: none; }
 }
+html[data-animaciones="pausadas"] .redes li { animation: none; }
+html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red:hover { transition: none; transform: none; }
 @media (forced-colors: active) {
   a.red { border: 2px solid LinkText; forced-color-adjust: auto; }
   .red[data-estado="proximamente"] { border: 2px dashed GrayText; color: GrayText; }

@@ -92,6 +92,16 @@ export const EN: Textos = {
       guia: "Wallet guide",
     },
     sonido: "Sound",
+    ambiente: "Sound and animations",
+    encenderSonido: "Turn the sound on",
+    apagarSonido: "Turn the sound off",
+    sonidoEncendido: "Sound on",
+    sonidoApagado: "Sound off",
+    animaciones: "Animations",
+    pausarAnimaciones: "Pause animations",
+    reanudarAnimaciones: "Resume animations",
+    animacionesEnPausa: "Animations paused",
+    animacionesEnMarcha: "Animations playing",
   },
 
   idioma: {
@@ -210,7 +220,7 @@ export const EN: Textos = {
         reanudarCarrusel: "Resume the carousel",
         elegir: "Choose a trend",
         notaQuieta:
-          "Your system asks for reduced motion, so the carousel doesn't advance on its own. Use the arrows or the dots.",
+          "Animations are paused, so the carousel doesn't advance on its own. Use the arrows or the dots.",
         notaEnMarcha: (s: number) =>
           `The strongest trends stay on screen longer: this one, about ${s} seconds. `
           + "The carousel pauses while your pointer or keyboard focus is on it.",
@@ -242,8 +252,8 @@ export const EN: Textos = {
     fiesta: {
       titulo: "Try the party",
       texto:
-        "This is what a confirmed vote looks and sounds like. Turn the sound off with the button in the header, "
-        + "and if your system asks for reduced motion, no papel picado falls.",
+        "This is what a confirmed vote looks and sounds like. The sound starts off: turn it on with the button "
+        + "in the header. With animations paused, no papel picado falls.",
       celebrar: "Celebrate a vote",
       celebrarFuerte: "Celebrate a big vote",
       sonidosDeInterfaz: "Interface sounds",

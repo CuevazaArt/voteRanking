@@ -4,9 +4,11 @@
 //      papel picado, confeti y la fanfarria.
 // También da las gracias por un apoyo al proyecto (docs/APOYO.md).
 // `power` va de 1 (voto gratis) hacia arriba: más papel, más notas, más rato.
-// Con "reducir movimiento" no se anima nada: quedan el sonido y el sello fijo
-// que muestra la página. Solo se dibuja en un canvas encima de todo, sin
-// tocar el contenido, y nada de aquí bloquea los toques.
+// Con las animaciones en pausa (por el botón de la cabecera o por "reducir
+// movimiento" del sistema) no se anima nada: quedan el sonido, si está
+// encendido, y el sello fijo que muestra la página. Solo se dibuja en un
+// canvas encima de todo, sin tocar el contenido, y nada de aquí bloquea los toques.
+import { alCambiarAnimaciones, animacionesEnPausa } from "./animaciones";
 import { fanfare, farewell, signedSound, thanks } from "./sound";
 import { PAPELES } from "./verbena";
 
@@ -15,11 +17,9 @@ export { setSoundEnabled, soundEnabled } from "./sound";
 // El papel de la fiesta, con los colores de la identidad (lib/verbena.ts).
 const COLORS = PAPELES;
 
-function reducedMotion(): boolean {
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-}
+const reducedMotion = animacionesEnPausa;
 
-/** Una vibración corta en el celular. Cuenta como movimiento: se omite si la persona pidió reducirlo. */
+/** Una vibración corta en el celular. Cuenta como movimiento: se omite con las animaciones en pausa. */
 function haptic(pattern: number[]) {
   try {
     navigator.vibrate?.(pattern);
@@ -48,12 +48,19 @@ function stage(duration: number, draw: Draw) {
   canvas.height = height * dpr;
   ctx.scale(dpr, dpr);
   const start = performance.now();
+  // Si la persona pausa las animaciones a media fiesta, el papel se va en ese momento.
+  let stopped = false;
+  const forget = alCambiarAnimaciones(() => { stopped = animacionesEnPausa(); });
   function frame(now: number) {
     const t = now - start;
     ctx!.clearRect(0, 0, width, height);
-    draw(ctx!, t, width, height);
-    if (t < duration) requestAnimationFrame(frame);
-    else canvas.remove();
+    if (!stopped && t < duration) {
+      draw(ctx!, t, width, height);
+      requestAnimationFrame(frame);
+    } else {
+      forget();
+      canvas.remove();
+    }
   }
   requestAnimationFrame(frame);
 }
