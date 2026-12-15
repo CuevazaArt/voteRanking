@@ -14,6 +14,7 @@ import {
   type PracticeRules, type PracticeVote, type VoteVerdict, type WalletStatus,
 } from "@/lib/vote";
 import AnimatedNumber from "./AnimatedNumber";
+import { HojaDeCompartir, IconoCompartir } from "./Compartir";
 import { Enlace, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
@@ -62,6 +63,7 @@ export default function VoteArena({
   const [remote, setRemote] = useState<WalletStatus | null>(null);
   const [remoteKnown, setRemoteKnown] = useState(true);
   const [target, setTarget] = useState<string | null>(null);
+  const [shared, setShared] = useState<string | null>(null); // el candidato que se está compartiendo
   const [now, setNow] = useState(0);
 
   const rules = useMemo<PracticeRules>(
@@ -172,6 +174,7 @@ export default function VoteArena({
     return row ? displayName(row) : slug;
   };
   const targetRow = shown.find((r) => r.candidate === target) ?? null;
+  const sharedRow = shown.find((r) => r.candidate === shared) ?? null;
 
   if (season === null) {
     return (
@@ -240,6 +243,11 @@ export default function VoteArena({
                                aria-label={t.votarPor(name)} aria-haspopup="dialog">
                   {t.votar}
                 </motion.button>
+                {/* En pantallas anchas, compartir va en la fila; en el celular vive en la hoja del voto. */}
+                <button type="button" className="secondary arena-share" onClick={() => { cue("tap"); setShared(r.candidate); }}
+                        aria-label={todos.compartir.candidato(name)} aria-haspopup="dialog">
+                  <IconoCompartir />
+                </button>
               </motion.li>
             );
           })}
@@ -256,6 +264,13 @@ export default function VoteArena({
         row={targetRow} rows={shown} community={community} ranking={ranking} title={title}
         status={status} statusKnown={remoteKnown} now={now} projectAccount={projectAccount}
         cooldownSeconds={cooldownSeconds} confirm={confirm} onClose={() => setTarget(null)}
+      />
+      <HojaDeCompartir
+        abierta={sharedRow !== null}
+        destino={`/r/${[community, ranking].map(encodeURIComponent).join("/")}`}
+        texto={sharedRow ? todos.compartir.textoCandidato(displayName(sharedRow), title) : ""}
+        sobre={sharedRow ? displayName(sharedRow) : ""}
+        onClose={() => setShared(null)}
       />
     </section>
   );

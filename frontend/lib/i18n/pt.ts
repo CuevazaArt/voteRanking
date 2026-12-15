@@ -351,6 +351,35 @@ export const PT: Textos = {
     noExiste: "Não existe",
   },
 
+  /** Los botones para compartir en redes y mensajeros (docs/COMPARTIR.md). Los nombres de las redes no se traducen. */
+  compartir: {
+    boton: "Compartilhar",
+    titulo: "Compartilhar",
+    candidato: (nombre: string) => `Compartilhar ${nombre}`,
+    cerrar: "Fechar",
+    menu: "Mais opções",
+    copiar: "Copiar link",
+    copiado: "Link copiado.",
+    sinCopiar: "Não deu para copiar o link. Copie da barra de endereços.",
+    lista: "Redes e mensageiros",
+    en: "Compartilhar no {red}",
+    nuevaPestana: "abre em outra aba",
+    proximamente: "Em breve",
+    proximasNota: "As que estão em cinza ainda não funcionam a partir da web. Chegam depois.",
+    aviso:
+      "Os nomes das redes são de seus donos e aparecem só para dizer aonde cada botão leva. "
+      + "O voteRanking não carrega nada delas até você tocar em um botão. Não há patrocínio, parceria nem afiliação.",
+    /** `titulo` es el del ranking, que ya termina con su signo. */
+    textoRanking: (titulo: string) => `${titulo} Vote no voteRanking.`,
+    textoCandidato: (nombre: string, titulo: string) => `Vote em ${nombre} em “${titulo}”.`,
+    imagen: {
+      alt: (titulo: string) => `Cartão do ranking: ${titulo}`,
+      podio: "O pódio de hoje",
+      invitacion: "Vote você também",
+      sinVotos: "Ainda sem votos: o primeiro pode ser o seu",
+      descripcion: (titulo: string) => `${titulo} Veja o pódio de hoje e vote no voteRanking.`,
+    },
+  },
   red: {
     titulo: "A rede",
     entrada:
@@ -513,7 +542,6 @@ export const PT: Textos = {
         compartir: "Compartilhar",
         otraVez: "Votar de novo",
         volver: "Voltar",
-        copiado: "Link copiado.",
       },
       /** El texto que se comparte después de votar. */
       compartir: (nombre: string, ranking: string) => `Votei em ${nombre} em “${ranking}”. E você?`,

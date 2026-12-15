@@ -691,6 +691,70 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
   .steps li[aria-current="step"] { border-top-color: Highlight; }
 }
 
+/* ---- Compartir en redes (docs/COMPARTIR.md) ----
+   Cada red lleva su color y su nombre escrito; las que todavía no se pueden
+   atender van en gris, con "Próximamente" escrito. No hay logotipos. */
+.compartir { display: grid; gap: 12px; }
+.compartir-icono { flex: none; }
+.compartir-boton { margin-top: 10px; }
+.redes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.red {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 8px 16px; border-radius: 999px;
+  font-weight: 800; text-decoration: none; line-height: 1.1;
+}
+a.red {
+  color: var(--red-tinta); background: var(--red);
+  /* El borde claro deja ver los botones negros sobre la noche. */
+  border: 1px solid rgba(255, 244, 228, 0.38);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s var(--ease), box-shadow 0.12s var(--ease), filter 0.15s var(--ease);
+}
+a.red:hover { filter: brightness(1.1); transform: translateY(-2px) rotate(-1.5deg); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45); }
+a.red:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45); }
+.redes li { animation: rise 0.4s var(--ease) backwards; }
+.redes li:nth-child(2) { animation-delay: 0.04s; }
+.redes li:nth-child(3) { animation-delay: 0.08s; }
+.redes li:nth-child(4) { animation-delay: 0.12s; }
+.redes li:nth-child(5) { animation-delay: 0.16s; }
+.redes li:nth-child(6) { animation-delay: 0.2s; }
+.redes li:nth-child(n + 7) { animation-delay: 0.24s; }
+/* Las que vienen: gris, borde punteado y el estado escrito. No son botones. */
+.red[data-estado="proximamente"] {
+  flex-direction: column; gap: 0; padding: 4px 14px;
+  color: #aaa7b5; background: transparent; border: 1px dashed #7d798a;
+  font-weight: 600; cursor: default;
+}
+.red-estado { font-size: 0.7rem; font-weight: 400; }
+.compartir-propios { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.compartir-propios [role="status"] { margin: 0; }
+.compartir-propios [role="status"]:empty { display: none; }
+.compartir-aviso { margin: 0; font-size: 0.75rem; color: var(--muted); max-width: 70ch; }
+.sheet-share { display: grid; gap: 10px; }
+.sheet-share h3 { margin: 0; font-size: 1.05rem; }
+details.sheet-share { border-top: 1px solid var(--line); padding-top: 6px; }
+details.sheet-share summary {
+  cursor: pointer; font-weight: 700; color: var(--link); min-height: 44px; display: flex; align-items: center; gap: 6px;
+}
+details.sheet-share[open] summary { margin-bottom: 8px; }
+/* En el celular, compartir un candidato vive en la hoja del voto: la fila no tiene sitio para otro botón. */
+.arena-list .arena-share { grid-area: share; display: none; width: 44px; padding: 0; }
+@media (min-width: 640px) {
+  .arena-list li {
+    grid-template-columns: 2.6rem 52px minmax(0, 1.2fr) minmax(80px, 1fr) auto auto auto;
+    grid-template-areas: "place img name bar votes button share";
+  }
+  .arena-list .arena-share { display: inline-flex; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .redes li { animation: none; }
+  a.red, a.red:hover { transition: none; transform: none; }
+}
+@media (forced-colors: active) {
+  a.red { border: 2px solid LinkText; forced-color-adjust: auto; }
+  .red[data-estado="proximamente"] { border: 2px dashed GrayText; color: GrayText; }
+}
+
 /* ---- Guía de wallet y página para compartir ---- */
 .guide { max-width: 68ch; }
 /* En una página angosta la hilera no cabe entera: se quedan los banderines

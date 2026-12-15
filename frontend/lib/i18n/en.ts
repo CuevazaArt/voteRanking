@@ -369,6 +369,35 @@ export const EN: Textos = {
     noExiste: "Not found",
   },
 
+  /** Los botones para compartir en redes y mensajeros (docs/COMPARTIR.md). Los nombres de las redes no se traducen. */
+  compartir: {
+    boton: "Share",
+    titulo: "Share",
+    candidato: (nombre: string) => `Share ${nombre}`,
+    cerrar: "Close",
+    menu: "More options",
+    copiar: "Copy link",
+    copiado: "Link copied.",
+    sinCopiar: "Couldn't copy the link. Copy it from the address bar.",
+    lista: "Social networks and messengers",
+    en: "Share on {red}",
+    nuevaPestana: "opens in a new tab",
+    proximamente: "Coming soon",
+    proximasNota: "The gray ones can't be reached from the web yet. They're coming later.",
+    aviso:
+      "Network names belong to their owners and appear only to say where each button takes you. "
+      + "voteRanking loads nothing from them until you tap one. No sponsorship, partnership or affiliation.",
+    /** `titulo` es el del ranking, que ya termina con su signo. */
+    textoRanking: (titulo: string) => `${titulo} Vote on voteRanking.`,
+    textoCandidato: (nombre: string, titulo: string) => `Vote for ${nombre} in “${titulo}”.`,
+    imagen: {
+      alt: (titulo: string) => `Ranking card: ${titulo}`,
+      podio: "Today's podium",
+      invitacion: "Cast your vote too",
+      sinVotos: "No votes yet: the first one could be yours",
+      descripcion: (titulo: string) => `${titulo} See today's podium and vote on voteRanking.`,
+    },
+  },
   red: {
     titulo: "The network",
     entrada:
@@ -529,7 +558,6 @@ export const EN: Textos = {
         compartir: "Share",
         otraVez: "Vote again",
         volver: "Back",
-        copiado: "Link copied.",
       },
       /** El texto que se comparte después de votar. El título del ranking ya trae su signo. */
       compartir: (nombre: string, ranking: string) => `My vote in “${ranking}” goes to ${nombre}. Who gets yours?`,

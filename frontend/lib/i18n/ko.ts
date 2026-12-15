@@ -358,6 +358,35 @@ export const KO: Textos = {
     noExiste: "없는 페이지예요",
   },
 
+  /** Los botones para compartir en redes y mensajeros (docs/COMPARTIR.md). Los nombres de las redes no se traducen. */
+  compartir: {
+    boton: "공유",
+    titulo: "공유하기",
+    candidato: (nombre: string) => `${nombre} 공유하기`,
+    cerrar: "닫기",
+    menu: "다른 방법",
+    copiar: "링크 복사",
+    copiado: "링크를 복사했어요.",
+    sinCopiar: "링크를 복사하지 못했어요. 주소창에서 복사해 주세요.",
+    lista: "SNS와 메신저",
+    en: "{red}에 공유",
+    nuevaPestana: "새 탭에서 열려요",
+    proximamente: "곧 지원 예정",
+    proximasNota: "회색으로 표시된 곳은 아직 웹에서 연결할 수 없어요. 곧 지원할 예정이에요.",
+    aviso:
+      "각 서비스의 이름은 해당 권리자의 것이며, 버튼이 어디로 연결되는지 알려 드리기 위해서만 표시해요. "
+      + "버튼을 누르기 전에는 voteRanking이 해당 서비스에서 아무것도 불러오지 않아요. 후원·제휴·관련이 없어요.",
+    /** `titulo` es el del ranking, que ya termina con su signo. */
+    textoRanking: (titulo: string) => `${titulo} voteRanking에서 투표해요.`,
+    textoCandidato: (nombre: string, titulo: string) => `“${titulo}”에서 ${nombre}에게 투표해요.`,
+    imagen: {
+      alt: (titulo: string) => `랭킹 카드: ${titulo}`,
+      podio: "지금의 시상대",
+      invitacion: "같이 투표해요",
+      sinVotos: "아직 표가 없어요. 첫 표의 주인공이 되어 보세요",
+      descripcion: (titulo: string) => `${titulo} 지금의 시상대를 확인하고 voteRanking에서 투표해요.`,
+    },
+  },
   red: {
     titulo: "네트워크",
     entrada:
@@ -519,7 +548,6 @@ export const KO: Textos = {
         compartir: "공유하기",
         otraVez: "한 번 더 투표하기",
         volver: "돌아가기",
-        copiado: "링크를 복사했어요.",
       },
       /** El texto que se comparte después de votar. */
       compartir: (nombre: string, ranking: string) => `“${ranking}”에서 내 한 표는 ${nombre}! 여러분의 선택은?`,
