@@ -148,7 +148,8 @@ export function celebrationPower(verdict: Pick<VoteVerdict, "kind" | "vote_numbe
 /** Los motivos por los que el lector no cuenta un pago como voto. */
 export const REJECTIONS = [
   "unknown_ranking", "no_season", "unknown_candidate", "not_yet_member", "retired_candidate",
-  "underpaid", "same_candidate", "cooldown", "paid_cap", "payment_failed",
+  "underpaid", "same_candidate", "cooldown", "paid_cap", "archived_ranking",
+  "payment_failed",
 ] as const;
 
 /** Por qué un pago no contó, en palabras para el fan (`voto.rechazos` del diccionario). */

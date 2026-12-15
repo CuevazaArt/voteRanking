@@ -103,6 +103,9 @@ class Store:
         self._cursors: dict[str, int] = {r["chain"]: r["block"] for r in rows}
         # Cuándo se leyó cada cadena por última vez (al arrancar, lo guardado).
         self._read_at: dict[str, datetime] = {r["chain"]: r["updated_at"] for r in rows}
+        # Las salidas de miembros (despedidas) se anotan en su momento.
+        with pool.connection() as conn:
+            self._exits = engine.Exits(conn)
 
     # ---- Lectura de la cadena ----
 
@@ -117,6 +120,7 @@ class Store:
         """Guarda un pago de voto. True si cuenta en su ranking."""
         with self._lock, self.pool.connection() as conn:
             engine.lock(conn)
+            self._exits.reload(conn)
             return self._record(conn, vote)
 
     def ingest(self, chain: str, votes: Iterable[ChainVote], cursor: int | None,
@@ -132,10 +136,13 @@ class Store:
             self._read_at[chain] = read_at or datetime.now(timezone.utc)
             moved = cursor is not None and cursor != self._cursors.get(chain)
             due = now - self._saved_at.get(chain, self._started) >= self.cursor_save_seconds
+            # Una despedida que ya terminó se anota enseguida, aunque no lleguen votos.
+            leaving = self._exits.due(self._read_until())
             new = 0
-            if votes or (moved and due):
+            if votes or (moved and due) or leaving:
                 with self.pool.connection() as conn:
                     engine.lock(conn)
+                    self._exits.reload(conn)
                     for vote in votes:
                         new += self._record(conn, vote) is not None
                     if cursor is not None:
@@ -144,6 +151,7 @@ class Store:
                             "ON CONFLICT (chain) DO UPDATE SET block = EXCLUDED.block, updated_at = now()",
                             (chain, cursor),
                         )
+                    self._exits.settle(conn, self._read_until())
                     engine.close_due_seasons(conn, self._read_until())
                 self._saved_at[chain] = now
             if cursor is not None:
@@ -180,6 +188,7 @@ class Store:
         ).fetchone()
         if row is None:
             return None  # pago repetido: no cuenta dos veces
+        self._exits.settle(conn, at)  # las salidas anteriores a este voto, primero
         return engine.apply_vote(conn, self.rules, row)
 
     # ---- Mantenimiento ----
@@ -187,12 +196,17 @@ class Store:
     def rebuild(self) -> dict:
         """Recalcula todo lo calculado repasando la bitácora."""
         with self._lock, self.pool.connection() as conn:
-            return engine.rebuild(conn, self.rules, self._read_until())
+            summary = engine.rebuild(conn, self.rules, self._read_until())
+            self._exits = engine.Exits(conn)
+            self._exits.settled_until = self._read_until()
+            return summary
 
     def close_due_seasons(self, as_of: datetime) -> int:
         """Toma la foto de las temporadas terminadas antes de `as_of`."""
         with self._lock, self.pool.connection() as conn:
             engine.lock(conn)
+            self._exits.reload(conn)
+            self._exits.settle(conn, as_of)
             return engine.close_due_seasons(conn, as_of)
 
     def forget_chain(self) -> None:
@@ -206,6 +220,7 @@ class Store:
             )
             self._cursors.clear()
             self._read_at.clear()
+            self._exits = engine.Exits(conn)
 
     # ---- Consultas de la API ----
 

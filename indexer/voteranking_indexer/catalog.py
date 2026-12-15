@@ -191,8 +191,16 @@ def add_ranking(conn: Connection, community: str, slug: str, title: str, *,
 
     `general` es el slug del ranking general (de la misma comunidad) del que
     este es una dimensión; en ese caso `dimension` es obligatoria.
+
+    Si el ranking se archiva (o deja de estarlo), la cuenta atrás de su tema
+    en el ranking general empieza (o se cancela) en ese mismo momento.
     """
-    return conn.execute(
+    before = conn.execute(
+        "SELECT r.status FROM rankings r JOIN nodes c ON c.id = r.community_id "
+        "WHERE c.slug = %s AND r.slug = %s",
+        (community, slug),
+    ).fetchone()
+    rid = conn.execute(
         "INSERT INTO rankings (community_id, slug, title, description, anchor_node_id, "
         "dimension_id, general_ranking_id, status, move_cooldown_seconds, cost_unit) "
         "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
@@ -206,6 +214,45 @@ def add_ranking(conn: Connection, community: str, slug: str, title: str, *,
             status, move_cooldown_seconds, cost_unit,
         ),
     ).fetchone()["id"]
+    if (before is None and status == "archived") or (
+            before is not None and (before["status"] == "archived") != (status == "archived")):
+        _farewell_general(conn)
+    return rid
+
+
+def archive_ranking(conn: Connection, ranking: int, at: str | datetime | None = None) -> datetime:
+    """Archiva un ranking y empieza en ese instante la cuenta atrás de su tema.
+
+    El instante del archivo queda en `archived_at` (por omisión, ahora) y la
+    despedida se calcula desde ahí (paradigma.FAREWELL_HOURS). Archivar dos
+    veces no reinicia la cuenta atrás. Devuelve el instante del archivo.
+    Desde ese momento el ranking ya no recibe votos (engine.py).
+    """
+    row = conn.execute(
+        "UPDATE rankings SET status = 'archived', "
+        "  archived_at = CASE WHEN status = 'archived' AND archived_at IS NOT NULL THEN archived_at "
+        "                     ELSE COALESCE(%s, now()) END "
+        "WHERE id = %s RETURNING archived_at",
+        (_when(at), ranking),
+    ).fetchone()
+    if row is None:
+        raise LookupError(f"No existe el ranking {ranking}")
+    _farewell_general(conn, at)
+    return row["archived_at"]
+
+
+def _general_id(conn: Connection) -> int | None:
+    row = conn.execute(
+        "SELECT r.id FROM rankings r JOIN nodes c ON c.id = r.community_id WHERE c.slug = %s AND r.slug = %s",
+        (paradigma.GENERAL_COMMUNITY, paradigma.GENERAL_RANKING),
+    ).fetchone()
+    return None if row is None else row["id"]
+
+
+def _farewell_general(conn: Connection, at: str | datetime | None = None) -> int:
+    """Pone o cancela las cuentas atrás del ranking general, si existe."""
+    general = _general_id(conn)
+    return 0 if general is None else farewell_topics(conn, general, at=at)
 
 
 def add_round(conn: Connection, ranking: int, number: int,
@@ -312,7 +359,10 @@ def farewell_topics(conn: Connection, ranking: int, hours: float | None = None,
     Un tema se despide cuando todos los rankings anclados en él (fuera de la
     comunidad de este ranking) están archivados. Sale solo `hours` horas
     después del último archivo (paradigma.FAREWELL_HOURS): ese momento queda
-    en `retired_at`. Si uno de sus rankings vuelve antes de que termine la
+    en `retired_at`. Se calcula al archivar (`archive_ranking`, `add_ranking`),
+    así que normalmente queda en el futuro; si por algo se calculara tarde, el
+    tema sale en ese momento y nunca en el pasado, para no quitarle votos que
+    ya contaron. Si uno de sus rankings vuelve antes de que termine la
     cuenta atrás, la despedida se cancela. Un tema que ya salió no vuelve
     solo; eso lo decide el staff. Devuelve cuántas despedidas empezaron.
     """
@@ -337,7 +387,7 @@ def farewell_topics(conn: Connection, ranking: int, hours: float | None = None,
     started = conn.execute(
         f"UPDATE ranking_candidates rc SET retired_at = GREATEST("
         "    COALESCE(t.archived_at, COALESCE(%(at)s, now())) + make_interval(secs => %(seconds)s), "
-        "    rc.joined_at + interval '1 second') "
+        "    COALESCE(%(at)s, now()), rc.joined_at + interval '1 second') "
         f"FROM ({topics}) t "
         "WHERE rc.ranking_id = %(ranking)s AND rc.node_id = t.anchor_node_id AND t.archived "
         "  AND rc.retired_at IS NULL",

@@ -17,6 +17,11 @@ Reglas (docs/DATOS_EN_RED.md las explica con ejemplos):
    anterior no se borra: deja de estar vigente y queda en la historia.
 5. Un pago que la red registró como fallido (en XRPL, un código tec*) no
    entregó nada: recibe veredicto de rechazo y no cuenta.
+6. Un ranking archivado deja de recibir votos desde el momento en que se
+   archivó (`archived_at`).
+
+Cuando un miembro se retira, las posiciones y la historia de su temporada se
+recalculan en ese instante (`settle_retirements`), no con el siguiente voto.
 
 Las reglas con números (unidad del precio, espera y tope de pagados) quedan
 fijas en cada temporada cuando empieza (migración 0010): un voto se juzga
@@ -46,6 +51,7 @@ UNDERPAID = "underpaid"                    # lo pagado no cubre el costo del vot
 SAME_CANDIDATE = "same_candidate"          # pidió mover el voto a donde ya estaba
 COOLDOWN = "cooldown"                      # pidió moverlo antes del tiempo de espera
 PAID_CAP = "paid_cap"                      # ya usó todos sus votos pagados de la temporada
+ARCHIVED_RANKING = "archived_ranking"      # el ranking ya estaba archivado
 PAYMENT_FAILED = "payment_failed"          # la red registró el pago pero falló (tec*): no entregó nada
 
 _ENGINE_LOCK = 0x766F7466  # un solo proceso aplica votos a la vez
@@ -125,13 +131,15 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
         return reject(PAYMENT_FAILED)
 
     ranking = conn.execute(
-        "SELECT r.id FROM rankings r "
+        "SELECT r.id, r.archived_at FROM rankings r "
         "JOIN nodes c ON c.id = r.community_id WHERE c.slug = %s AND r.slug = %s",
         (v["community"], v["ranking"]),
     ).fetchone()
     if ranking is None:
         return reject(UNKNOWN_RANKING)
     verdict["ranking_id"] = ranking["id"]
+    if ranking["archived_at"] is not None and ranking["archived_at"] <= at:
+        return reject(ARCHIVED_RANKING)
 
     season = conn.execute(
         "SELECT id, ranking_id, starts_at, ends_at FROM seasons WHERE ranking_id = %s "
@@ -217,21 +225,40 @@ def _save(conn: Connection, verdict: dict) -> None:
 
 
 def _catch_up(conn: Connection, season: dict, at: datetime) -> None:
-    """Anota en la historia el inicio de la temporada y las entradas de
-    miembros que ocurrieron hasta `at` y todavía no estaban anotadas."""
-    times = {
+    """Anota en la historia, en su momento, lo que pasó en la temporada hasta
+    `at` y todavía no estaba anotado: su inicio, la entrada de miembros nuevos
+    y la salida de miembros retirados (los de abajo suben en ese instante)."""
+    params = {"start": season["starts_at"], "ranking": season["ranking_id"],
+              "season": season["id"], "at": at}
+    joins = {
         r["t"] for r in conn.execute(
             "SELECT DISTINCT GREATEST(rc.joined_at, %(start)s) AS t FROM ranking_candidates rc "
             "WHERE rc.ranking_id = %(ranking)s AND rc.joined_at <= %(at)s "
             "AND (rc.retired_at IS NULL OR rc.retired_at > %(start)s) "
-            "AND NOT EXISTS (SELECT 1 FROM standings st "
-            "                WHERE st.season_id = %(season)s AND st.candidate_id = rc.id)",
-            {"start": season["starts_at"], "ranking": season["ranking_id"],
-             "season": season["id"], "at": at},
+            "AND NOT EXISTS (SELECT 1 FROM position_history ph "
+            "                WHERE ph.season_id = %(season)s AND ph.candidate_id = rc.id)",
+            params,
         )
     }
-    for t in sorted(times):
+    exits = {
+        r["t"] for r in conn.execute(
+            "SELECT DISTINCT rc.retired_at AS t FROM ranking_candidates rc "
+            "WHERE rc.ranking_id = %(ranking)s AND rc.retired_at > %(start)s "
+            "AND rc.retired_at <= %(at)s AND rc.joined_at <= %(at)s AND " + _EXIT_PENDING,
+            params,
+        )
+    }
+    for t in sorted(joins | exits):
         _refresh(conn, season["id"], t, None, None)
+
+
+# Un retiro que falta anotar: el miembro sigue en las posiciones guardadas de
+# la temporada, o todavía no tiene historia en ella.
+_EXIT_PENDING = (
+    "(EXISTS (SELECT 1 FROM standings st WHERE st.season_id = %(season)s AND st.candidate_id = rc.id) "
+    " OR NOT EXISTS (SELECT 1 FROM position_history ph "
+    "                WHERE ph.season_id = %(season)s AND ph.candidate_id = rc.id))"
+)
 
 
 catch_up = _catch_up  # el foro la usa al cerrar una ronda de miembros nuevos
@@ -256,6 +283,67 @@ def _refresh(conn: Connection, season_id: int, at: datetime,
         "FROM changed ORDER BY position",
         {"season": season_id, "at": at, "chain": chain, "tx": tx_hash},
     )
+    # Quien ya se retiró deja las posiciones guardadas (su historia queda).
+    conn.execute(
+        "DELETE FROM standings st USING ranking_candidates rc "
+        "WHERE st.season_id = %s AND rc.id = st.candidate_id AND rc.retired_at <= %s",
+        (season_id, at),
+    )
+
+
+_PENDING_EXITS = (
+    "SELECT s.id, s.ranking_id, s.starts_at, s.ends_at, rc.retired_at "
+    "FROM seasons s JOIN ranking_candidates rc ON rc.ranking_id = s.ranking_id "
+    "WHERE rc.retired_at > s.starts_at AND (s.ends_at IS NULL OR rc.retired_at <= s.ends_at) "
+    "AND EXISTS (SELECT 1 FROM standings st WHERE st.season_id = s.id AND st.candidate_id = rc.id)"
+)
+
+
+def settle_retirements(conn: Connection, as_of: datetime | None) -> int:
+    """Anota las salidas de miembros ocurridas hasta `as_of`: recalcula las
+    posiciones de su temporada en el instante de cada salida y lo deja en la
+    historia. Devuelve cuántas temporadas se tocaron."""
+    if as_of is None:
+        return 0
+    seasons = conn.execute(
+        f"SELECT id, ranking_id, starts_at, ends_at FROM ({_PENDING_EXITS}) p WHERE retired_at <= %s "
+        "GROUP BY id, ranking_id, starts_at, ends_at ORDER BY min(retired_at), id",
+        (as_of,),
+    ).fetchall()
+    for season in seasons:
+        until = as_of if season["ends_at"] is None else min(as_of, season["ends_at"])
+        _catch_up(conn, season, until)
+    return len(seasons)
+
+
+class Exits:
+    """Sabe cuándo hay salidas de miembros por anotar sin preguntarle a la base
+    en cada voto: guarda las horas de retiro del catálogo y hasta dónde ya se
+    anotaron. El lector y `rebuild` la usan igual, para que las salidas queden
+    en la historia en el mismo orden que los votos."""
+
+    def __init__(self, conn: Connection) -> None:
+        self.settled_until: datetime | None = None
+        self.reload(conn)
+
+    def reload(self, conn: Connection) -> None:
+        """Vuelve a leer las horas de retiro (el catálogo pudo cambiar)."""
+        self.times = [r["t"] for r in conn.execute(
+            "SELECT DISTINCT retired_at AS t FROM ranking_candidates WHERE retired_at IS NOT NULL ORDER BY 1"
+        )]
+
+    def due(self, at: datetime | None) -> bool:
+        """¿Hay alguna salida hasta `at` que todavía no se revisó?"""
+        if at is None:
+            return False
+        return any(t <= at and (self.settled_until is None or t > self.settled_until) for t in self.times)
+
+    def settle(self, conn: Connection, at: datetime | None) -> None:
+        """Anota las salidas pendientes hasta `at`, si las hay."""
+        if self.due(at):
+            settle_retirements(conn, at)
+        if at is not None and (self.settled_until is None or at > self.settled_until):
+            self.settled_until = at
 
 
 def _plain(number: Decimal | int) -> str:
@@ -344,8 +432,12 @@ def rebuild(conn: Connection, rules: Rules, as_of: datetime | None) -> dict:
             "SELECT chain, tx_hash, close_time, wallet_id, amount, community, ranking, candidate, memo, "
             "tx_result FROM chain_votes ORDER BY close_time, chain, block, tx_index, tx_hash"
         )
+        exits = Exits(conn)
         for row in cur:
             total += 1
+            # Las salidas se anotan en su momento, antes de los votos posteriores.
+            exits.settle(conn, row["close_time"])
             accepted += apply_vote(conn, rules, row)
+    exits.settle(conn, as_of)
     closed = close_due_seasons(conn, as_of)
     return {"votes": total, "accepted": accepted, "seasons_closed": closed}
