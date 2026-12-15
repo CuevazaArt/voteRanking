@@ -1349,6 +1349,7 @@ export const ES = {
       no_server: "El servidor no responde ahora. Inténtalo en un momento.",
       bad_data: "Revisa los datos: algo no tiene el formato esperado.",
       bad_origin: "El mensaje solo se puede enviar desde voteRanking.",
+      bridge_only: "El servidor no aceptó el mensaje. Inténtalo en unos minutos.",
       bad_ticket: "El formulario venció. Ya lo renovamos: envíalo de nuevo.",
       too_fast: "Eso fue muy rápido. Revisa tu mensaje y envíalo en unos segundos.",
       trap: "No pudimos recibir el mensaje. Recarga la página e inténtalo de nuevo.",

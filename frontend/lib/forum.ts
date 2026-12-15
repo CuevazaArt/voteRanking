@@ -144,7 +144,7 @@ export const FORUM_CODES = [
   "curating", "decided", "duplicate", "exists", "is_admin", "locked", "no_round", "not_closed", "not_nominating",
   "not_open", "own_content", "pending", "round_open", "too_few", "bad_action", "bad_address", "bad_anchor",
   "bad_decision", "bad_kind", "bad_length", "bad_merge", "bad_reason", "bad_role", "bad_target", "bad_tx", "busy",
-  "rate_limited", "chain_unavailable", "no_chain", "no_server", "bad_origin", "too_big", "bad_server",
+  "rate_limited", "chain_unavailable", "no_chain", "no_server", "bad_origin", "bridge_only", "too_big", "bad_server",
 ] as const;
 
 const RANK: Record<Role, number> = { fan: 0, moderator: 1, admin: 2 };
