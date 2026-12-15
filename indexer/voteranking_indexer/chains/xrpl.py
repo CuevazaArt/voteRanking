@@ -33,6 +33,8 @@ def parse_entry(entry: dict, project_account: str, chain_id: str) -> ChainVote |
     delivered = meta.get("delivered_amount", tx.get("Amount"))
     if not isinstance(delivered, str):  # solo XRP (drops); se ignoran tokens
         return None
+    if not delivered.isdigit():  # "unavailable" en pagos muy viejos: no se adivina el monto
+        return None
     memo = parse_memos(tx.get("Memos"))
     if memo is None:
         return None

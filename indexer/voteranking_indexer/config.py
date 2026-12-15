@@ -16,6 +16,30 @@ ALLOWED_HOSTS = {
     "testnet.xrpl-labs.com",
     "s.devnet.rippletest.net",
 }
+# Qué nodos son de qué red. Un voto se guarda con el nombre de su cadena: si el
+# nodo fuera de otra red, quedaría guardado bajo la cadena equivocada.
+CHAIN_HOSTS = {
+    "xrpl-testnet": {"s.altnet.rippletest.net", "testnet.xrpl-labs.com"},
+    "xrpl-devnet": {"s.devnet.rippletest.net"},
+}
+
+
+def check_chains_and_node(chains: tuple[str, ...], url: str) -> None:
+    """Hoy hay un solo nodo (VR_XRPL_URL): sirve a una sola cadena, y de su red.
+
+    Con dos cadenas sobre el mismo nodo, cada pago se leería dos veces y se
+    contaría en las dos.
+    """
+    if len(chains) > 1:
+        raise SystemExit(
+            f"VR_CHAINS tiene {len(chains)} cadenas, pero VR_XRPL_URL es un solo nodo. "
+            "Por ahora el lector lee una cadena a la vez."
+        )
+    host = urlparse(url).hostname or ""
+    for chain in chains:
+        hosts = CHAIN_HOSTS.get(chain)
+        if hosts is not None and host not in hosts:
+            raise SystemExit(f"El nodo {host!r} no es de la red {chain!r}. Revisa VR_XRPL_URL y VR_CHAINS.")
 
 
 def ensure_test_network(url: str) -> str:
@@ -118,6 +142,7 @@ class Settings:
 
         if not self.project_account:
             raise SystemExit("Falta VR_PROJECT_ACCOUNT (ver .env.example)")
+        check_chains_and_node(self.chains, self.xrpl_url)
         return [REGISTRY[c](c, self.xrpl_url, self.project_account) for c in self.chains]
 
 

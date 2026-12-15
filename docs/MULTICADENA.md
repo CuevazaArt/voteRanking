@@ -18,14 +18,14 @@
 | Adaptadores | `chains/__init__.py` (`ChainAdapter`, `REGISTRY`) | Un lector por cadena; el registro solo tiene redes de prueba |
 | XRPL | `chains/xrpl.py` | Lee los pagos con memo a la cuenta del proyecto |
 | Almacén | `store.py` | Cada voto guarda su cadena; un cursor de lectura por cadena |
-| Configuración | `VR_CHAINS` en `.env` | Qué cadenas leer; rechaza las que no están registradas |
+| Configuración | `VR_CHAINS` en `.env` | Qué cadenas leer; rechaza las que no están registradas. Hoy hay un solo nodo (`VR_XRPL_URL`), así que el lector acepta una sola cadena y exige que el nodo sea de su red |
 | API | `/config` y `?chain=` en `/rankings/.../wallet/...` | Dice qué cadenas hay y cuenta los votos de una wallet en su cadena |
 | Cadenas en la web | `frontend/lib/chains.ts` | Nombre, familia y unidad mínima de cada cadena |
 | Wallets | `frontend/lib/wallets/` | Un conector por familia; hoy solo Xaman para XRPL |
 
 ## 3. Cómo se sumaría una cadena
 
-1. Escribir su adaptador en `indexer/voteranking_indexer/chains/` y agregarlo a `REGISTRY`, solo con su red de prueba.
+1. Escribir su adaptador en `indexer/voteranking_indexer/chains/` y agregarlo a `REGISTRY`, solo con su red de prueba. Antes de leer dos cadenas a la vez, darle a cada una su propio nodo (hoy `config.py` lo impide a propósito).
 2. Agregarla en `frontend/lib/chains.ts` y, si es de otra familia, su conector en `frontend/lib/wallets/`.
 3. En cadenas tipo Ethereum (Base, XRPL EVM, Ethereum y otras), escribir un contrato que reciba los votos y **auditarlo** antes de usarlo con dinero real.
 4. Resolver antes los puntos abiertos de la sección 4.
