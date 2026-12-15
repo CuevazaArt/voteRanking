@@ -39,8 +39,8 @@ El modo práctica usa una copia chica de las reglas del lector (`frontend/lib/vo
 | Tabla donde se vota | `frontend/components/VoteArena.tsx` |
 | Hoja del voto en tres pasos | `frontend/components/VoteSheet.tsx` |
 | Fiesta en dos tiempos | `frontend/lib/celebrate.ts`, `frontend/lib/sound.ts` |
-| Página e imagen para compartir | `frontend/app/voto/[community]/[ranking]/[candidate]/` |
-| Guía para crear la wallet de prueba | `frontend/app/guia/wallet/page.tsx` |
+| Página e imagen para compartir | `frontend/app/[lang]/voto/[community]/[ranking]/[candidate]/` |
+| Guía para crear la wallet de prueba | `frontend/app/[lang]/guia/wallet/page.tsx` |
 | Veredicto de un pago y tope de pagados | `indexer/voteranking_indexer/store.py`, `engine.py`; pruebas en `indexer/tests/test_voto.py` |
 
 ## 5. Accesibilidad

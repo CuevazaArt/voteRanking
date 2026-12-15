@@ -1,12 +1,17 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useDecir, useTextos } from "@/components/Idioma";
+import Rico from "@/components/Rico";
 import { useWallet } from "@/components/WalletProvider";
 import { practiceForumAddress, signInTransaction, type Member, type XrplMemo } from "@/lib/forum";
 import type { SignPrompt } from "@/lib/wallets";
 
-/** Un error del foro, con el texto para la persona. */
+/** Un error del foro. `code` dice qué pasó; la frase para la persona sale del
+ * diccionario del idioma (`useDecir()`), y si ese idioma no la trae, se usa
+ * `message`: lo que escribió el servidor del foro. */
 export class ForumProblem extends Error {
-  constructor(public code: string, message: string, public status = 0) {
+  readonly origen = "foro";
+  constructor(public code: string, message = "", public status = 0) {
     super(message);
   }
 }
@@ -23,14 +28,13 @@ export async function forumApi<T>(path: string, init?: { method?: string; body?:
       cache: "no-store",
     });
   } catch {
-    throw new ForumProblem("offline", "No hay conexión. Revisa tu internet e inténtalo otra vez.");
+    throw new ForumProblem("offline");
   }
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     const detail = data?.detail;
-    const text = typeof detail === "string" ? detail
-      : Array.isArray(detail) ? "Revisa los datos: algo no tiene el formato esperado." : "Algo falló en el foro.";
-    throw new ForumProblem(data?.error ?? "error", text, res.status);
+    const code = typeof data?.error === "string" ? data.error : Array.isArray(detail) ? "bad_data" : "error";
+    throw new ForumProblem(code, typeof detail === "string" ? detail : "", res.status);
   }
   return data as T;
 }
@@ -52,6 +56,8 @@ const SessionContext = createContext<Session | null>(null);
 // Quién está dentro del foro. Leer no pide entrar; escribir sí.
 export function ForumSessionProvider({ children }: { children: ReactNode }) {
   const wallet = useWallet();
+  const t = useTextos().foro;
+  const decir = useDecir();
   const [member, setMember] = useState<Member | null>(null);
   const [available, setAvailable] = useState(true);
   const [ready, setReady] = useState(false);
@@ -83,12 +89,12 @@ export function ForumSessionProvider({ children }: { children: ReactNode }) {
       if (wallet.connector.practice) {
         session = await forumApi("entrar/practica", { method: "POST", body: { address: practiceForumAddress(account) } });
       } else {
-        if (!wallet.connector.signOnly) throw new ForumProblem("no_sign", "Esta wallet todavía no puede firmar para entrar al foro.");
+        if (!wallet.connector.signOnly) throw new ForumProblem("no_sign");
         const challenge = await forumApi<{ nonce: string; memo: XrplMemo }>("entrar/reto", { method: "POST", body: { address: account } });
         const blob = await wallet.connector.signOnly(wallet.chain, signInTransaction(account, challenge.memo), setPrompt);
         setPrompt(null);
         if (!blob) {
-          setError("No firmaste, así que no entraste. Puedes intentarlo cuando quieras.");
+          setError(t.firma.sinFirma);
           return null;
         }
         session = await forumApi("entrar", { method: "POST", body: { nonce: challenge.nonce, signed_blob: blob } });
@@ -97,16 +103,14 @@ export function ForumSessionProvider({ children }: { children: ReactNode }) {
       return session.member;
     } catch (err) {
       const problem = err as ForumProblem;
-      setError(problem.code === "practice_disabled"
-        ? "Este servidor no acepta wallets de práctica en el foro. Conecta Xaman para entrar."
-        : problem.message || "No se pudo entrar al foro.");
+      setError(decir(err, t.errores.entrar));
       if (problem.code === "no_server") setAvailable(false);
       return null;
     } finally {
       setPrompt(null);
       setBusy(false);
     }
-  }, [wallet]);
+  }, [wallet, t, decir]);
 
   const signOut = useCallback(async () => {
     await forumApi("salir", { method: "POST", body: {} }).catch(() => {});
@@ -133,45 +137,48 @@ export function useForum(): Session {
 
 /** Mientras la wallet pide la firma para entrar. */
 function SignInPrompt({ prompt }: { prompt: SignPrompt }) {
+  const t = useTextos().foro.firma;
   const link = useRef<HTMLAnchorElement>(null);
   useEffect(() => { link.current?.focus(); }, []);
   return (
     <div className="sign-prompt card" role="status" aria-live="polite">
-      <p><strong>Firma en Xaman para entrar al foro.</strong> Firmar no cuesta nada y no se envía a la cadena.</p>
-      <p className="note">{prompt.pushed ? "Te mandamos un aviso al teléfono." : "Ábrelo con el botón o escanea el código."}</p>
-      <a ref={link} className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">Abrir Xaman</a>
+      <p><strong>{t.fuerte}</strong> {t.texto}</p>
+      <p className="note">{prompt.pushed ? t.aviso : t.abrelo}</p>
+      <a ref={link} className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">{t.abrir}</a>
       {prompt.qr && (
         <figure className="qr">
-          <img src={prompt.qr} width={180} height={180} alt="Código QR para firmar la entrada al foro" />
+          <img src={prompt.qr} width={180} height={180} alt={t.qrAlt} />
         </figure>
       )}
     </div>
   );
 }
 
-/** El botón para entrar, o quién está dentro. */
-export function ForumDoor({ why = "para escribir" }: { why?: string }) {
+/** El botón para entrar, o quién está dentro. `para` dice para qué se entra. */
+export function ForumDoor({ para = "escribir" }: { para?: "escribir" | "responder" | "postular" | "equipo" }) {
   const { member, available, ready, busy, error, signIn, signOut } = useForum();
+  const t = useTextos().foro.puerta;
   if (!ready) return null;
   if (!available) {
-    return <p className="note">El foro se abre cuando su servidor esté en marcha. Mientras, puedes explorar los rankings.</p>;
+    return <p className="note">{t.cerrado}</p>;
   }
   if (member) {
     return (
       <p className="forum-door">
-        Estás dentro como <code>{member.address.slice(0, 6)}…{member.address.slice(-4)}</code>
-        {member.role !== "fan" && <> ({member.role === "admin" ? "admin" : "moderación"})</>}
-        {member.practice && <> con una wallet de práctica</>}.{" "}
-        <button type="button" className="link-button" onClick={() => void signOut()}>Salir del foro</button>
+        <Rico
+          frase={t.dentro(member.role, Boolean(member.practice))}
+          con={{ direccion: <code>{member.address.slice(0, 6)}…{member.address.slice(-4)}</code> }}
+        />{" "}
+        <button type="button" className="link-button" onClick={() => void signOut()}>{t.salir}</button>
       </p>
     );
   }
   return (
     <div className="forum-door">
       <button type="button" onClick={() => void signIn()} disabled={busy}>
-        {busy ? "Entrando…" : "Entrar con tu wallet"}
+        {busy ? t.entrando : t.entrar}
       </button>
-      <span className="note"> Entra {why}. Leer no la necesita.</span>
+      <span className="note"> {t.para[para]}</span>
       {error && <p className="sheet-error" role="alert">{error}</p>}
     </div>
   );

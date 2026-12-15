@@ -3,25 +3,28 @@ import { useRouter } from "next/navigation";
 import Chart from "./Chart";
 import type { Network } from "@/lib/types";
 import { GRAFICA } from "@/lib/verbena";
+import { useRuta, useTextos } from "./Idioma";
 
-const KINDS = [
-  { key: "ranking", label: "Ranking", color: "#ff8a4c" },
-  { key: "comunidad", label: "Comunidad", color: "#ffb52e" },
-  { key: "categoria", label: "Categoría", color: "#bde84a" },
-  { key: "dimension", label: "Dimensión", color: "#2fd6c3" },
-  { key: "candidato", label: "Candidato", color: "#ff5fa8" },
-];
-const OTHER = { key: "otro", label: "Otro", color: GRAFICA.textoTenue };
+const COLORS = [
+  { key: "ranking", color: "#ff8a4c" },
+  { key: "comunidad", color: "#ffb52e" },
+  { key: "categoria", color: "#bde84a" },
+  { key: "dimension", color: "#2fd6c3" },
+  { key: "candidato", color: "#ff5fa8" },
+  { key: "otro", color: GRAFICA.textoTenue },
+] as const;
 
 // La red multidimensional: nodos, rankings y sus relaciones. Es una forma de
 // verla; el bosque u otras formas de organizar caben en los mismos datos.
 // Tocar un ranking lleva a su página.
 export default function NetworkGraph({ network }: { network: Network }) {
   const router = useRouter();
-  const categories = [...KINDS, OTHER];
+  const t = useTextos().red.tipos;
+  const ruta = useRuta();
+  const categories = COLORS.map((c) => ({ ...c, label: t[c.key] }));
   const index = (kind: string) => {
-    const i = KINDS.findIndex((k) => k.key === kind);
-    return i < 0 ? KINDS.length : i;
+    const i = COLORS.findIndex((k) => k.key === kind);
+    return i < 0 ? COLORS.length - 1 : i;
   };
   const degree = new Map<string, number>();
   for (const e of network.edges) {
@@ -32,11 +35,11 @@ export default function NetworkGraph({ network }: { network: Network }) {
   const nodes = [
     ...network.rankings.map((r) => ({
       id: r.id, name: r.title, category: 0, symbol: "diamond", symbolSize: size(r.id, 18),
-      href: `/r/${encodeURIComponent(r.community)}/${encodeURIComponent(r.slug)}`,
+      href: ruta(`/r/${encodeURIComponent(r.community)}/${encodeURIComponent(r.slug)}`),
     })),
     ...network.nodes.map((n) => ({
       id: n.id, name: n.name, category: index(n.kind), symbolSize: size(n.id, n.kind === "candidato" ? 10 : 14),
-      href: `/buscar?q=${encodeURIComponent(n.name)}`,
+      href: ruta(`/buscar?q=${encodeURIComponent(n.name)}`),
     })),
   ];
   const ids = new Set(nodes.map((n) => n.id));

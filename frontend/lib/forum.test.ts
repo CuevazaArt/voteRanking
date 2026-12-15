@@ -5,6 +5,12 @@ import {
   ago, anchorTransaction, can, checkLength, daysUntil, describeLog, LIMITS, roundSentence, roundTimeline,
   practiceForumAddress, signInTransaction, sortNominations, suggestSlug, type Nomination, type Round,
 } from "./forum.ts";
+import { EN } from "./i18n/en.ts";
+import { ES } from "./i18n/es.ts";
+
+const LARGO = ES.foro.largo;
+const CAMPOS = ES.foro.campos;
+const REGISTRO = ES.moderacion.registro;
 
 const at = (iso: string) => Date.parse(iso);
 
@@ -22,10 +28,12 @@ test("los roles se ordenan fan < moderación < admin", () => {
 });
 
 test("los textos se revisan antes de mandarlos", () => {
-  assert.equal(checkLength("  ", LIMITS.body, "un mensaje"), "Escribe un mensaje.");
-  assert.equal(checkLength("Hi", LIMITS.title, "El título"), "El título necesita al menos 3 caracteres.");
-  assert.match(checkLength("x".repeat(141), LIMITS.title, "El título"), /hasta 140 caracteres \(lleva 141\)/);
-  assert.equal(checkLength("Hola foro", LIMITS.title, "El título"), "");
+  assert.equal(checkLength("  ", LIMITS.body, CAMPOS.mensaje, LARGO), LARGO.falta(CAMPOS.mensaje));
+  assert.equal(checkLength("Hi", LIMITS.title, CAMPOS.titulo, LARGO), LARGO.corto(CAMPOS.titulo, 3));
+  assert.match(checkLength("Hi", LIMITS.title, CAMPOS.titulo, LARGO), /Título.*al menos 3 caracteres/);
+  assert.match(checkLength("x".repeat(141), LIMITS.title, CAMPOS.titulo, LARGO), /140 caracteres.*141/);
+  assert.equal(checkLength("Hola foro", LIMITS.title, CAMPOS.titulo, LARGO), "");
+  assert.match(checkLength("Hi", LIMITS.title, EN.foro.campos.titulo, EN.foro.largo), /at least 3 characters/);
 });
 
 test("el nombre corto sugerido quita acentos y espacios", () => {
@@ -36,11 +44,13 @@ test("el nombre corto sugerido quita acentos y espacios", () => {
 
 test("fechas relativas y días que faltan", () => {
   const now = at("2027-01-10T12:00:00Z");
-  assert.equal(ago("2027-01-10T11:59:30Z", now), "hace un momento");
-  assert.equal(ago("2027-01-10T11:55:00Z", now), "hace 5 minutos");
-  assert.equal(ago("2027-01-10T11:00:00Z", now), "hace 1 hora");
-  assert.equal(ago("2027-01-09T10:00:00Z", now), "ayer");
-  assert.equal(ago("2027-01-03T18:00:00Z", now), "el 3 de enero de 2027");
+  assert.equal(ago("2027-01-10T11:59:30Z", now, ES), "hace un momento");
+  assert.equal(ago("2027-01-10T11:55:00Z", now, ES), "hace 5 minutos");
+  assert.equal(ago("2027-01-10T11:00:00Z", now, ES), "hace 1 hora");
+  assert.equal(ago("2027-01-09T10:00:00Z", now, ES), "ayer");
+  assert.equal(ago("2027-01-03T18:00:00Z", now, ES), "el 3 de enero de 2027");
+  assert.equal(ago("2027-01-10T11:55:00Z", now, EN), "5 minutes ago");
+  assert.equal(ago("2027-01-03T18:00:00Z", now, EN), "on January 3, 2027");
   assert.equal(daysUntil("2027-01-18T12:00:00Z", now), 8);
   assert.equal(daysUntil("2027-01-01T00:00:00Z", now), 0);
 });
@@ -55,12 +65,12 @@ test("la cinta de la ronda: dos tramos y lo recorrido", () => {
 
 test("una frase para cada momento de la ronda", () => {
   const now = at("2027-01-10T12:00:00Z");
-  assert.equal(roundSentence(round, now, null), "Puedes postular candidatos durante 8 días más.");
-  assert.match(roundSentence({ ...round, phase: "curation" }, at("2027-01-20T12:00:00Z"), null), /se cierra en 5 días/);
-  assert.equal(roundSentence({ ...round, phase: "curation" }, at("2027-01-26T00:00:00Z"), null),
+  assert.equal(roundSentence(round, now, null, ES), "Puedes postular candidatos durante 8 días más.");
+  assert.match(roundSentence({ ...round, phase: "curation" }, at("2027-01-20T12:00:00Z"), null, ES), /se cierra en 5 días/);
+  assert.equal(roundSentence({ ...round, phase: "curation" }, at("2027-01-26T00:00:00Z"), null, ES),
     "El equipo está por cerrar la lista final.");
-  assert.match(roundSentence(null, now, "2027-03-01T00:00:00Z"), /abre el 28 de febrero de 2027/);
-  assert.equal(roundSentence(null, now, null), "Por ahora no hay ronda para postular candidatos.");
+  assert.match(roundSentence(null, now, "2027-03-01T00:00:00Z", ES), /abre el 28 de febrero de 2027/);
+  assert.equal(roundSentence(null, now, null, ES), "Por ahora no hay ronda para postular candidatos.");
 });
 
 test("las postulaciones vigentes van primero", () => {
@@ -74,11 +84,11 @@ test("las postulaciones vigentes van primero", () => {
 
 test("el registro de moderación se lee en una frase", () => {
   const base = { id: 1, at: "", target_id: 3, reason: "", actor: null, actor_role: null };
-  assert.equal(describeLog({ ...base, action: "auto_hide", target_kind: "post", details: {} }),
+  assert.equal(describeLog({ ...base, action: "auto_hide", target_kind: "post", details: {} }, REGISTRO),
     "Se ocultó solo por reportes un mensaje");
-  assert.equal(describeLog({ ...base, action: "nomination_approved", target_kind: "nomination", details: { name: "Smaug" } }),
+  assert.equal(describeLog({ ...base, action: "nomination_approved", target_kind: "nomination", details: { name: "Smaug" } }, REGISTRO),
     "Aprobó la postulación “Smaug”");
-  assert.equal(describeLog({ ...base, action: "round_closed", target_kind: "ranking", details: { round: 1 } }),
+  assert.equal(describeLog({ ...base, action: "round_closed", target_kind: "ranking", details: { round: 1 } }, REGISTRO),
     "Cerró la lista de ronda 1");
 });
 

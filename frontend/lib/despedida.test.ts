@@ -4,12 +4,12 @@ import {
   anotar, cadaCuanto, claveDe, golpe, leerVistas, loQueFalta, porDespedir, recientes, RECUERDO_SEGUNDOS,
   ULTIMOS_SEGUNDOS, urgencia,
 } from "./despedida.ts";
-import { PORTADA } from "./textos.ts";
+import { ES } from "./i18n/es.ts";
 
 const AHORA = 1_800_000_000;
 const HORA = 3_600;
 const DIA = 86_400;
-const T = PORTADA.despedida;
+const T = ES.portada.despedida;
 const dice = (segundos: number) => {
   const f = loQueFalta(AHORA + segundos, AHORA);
   return T.cuentaAtras(f.dias, f.horas, f.minutos, f.segundos);

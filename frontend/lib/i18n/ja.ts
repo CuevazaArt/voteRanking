@@ -1,0 +1,1070 @@
+// Todos los textos de la web en japonés (ja-JP). Es un BORRADOR: todavía no lo
+// ha revisado una persona nativa. Misma forma que es.ts, que es el origen.
+//
+// La voz: です・ます amable y cercana, frases cortas, botones que dicen lo que
+// pasa al tocarlos. El japonés no tiene plurales: los números llevan contador
+// pegado (1票, 3位, 2日) y las frases van sin espacios entre sí.
+//
+// Palabras fijas: wallet = ウォレット, voto = 票 / 投票, postular = ノミネート,
+// postulado = 候補, curación = 審査, temporada = シーズン, ronda = ラウンド,
+// hilo = スレッド, práctica = 練習モード, fiesta = お祝い, despedida = お別れ,
+// huella = ハッシュ, dimensión = 観点, el lector de la cadena = 集計システム.
+import type { Textos } from "./es.ts";
+
+const LOCALIDAD = "ja-JP";
+const numero = (n: number) => n.toLocaleString(LOCALIDAD);
+/** Número y contador, pegados: "3票", "2日". */
+const cuenta = (n: number, contador: string) => `${numero(n)}${contador}`;
+const votos = (n: number) => cuenta(n, "票");
+const lugar = (n: number) => `${n}位`;
+const dias = (n: number) => cuenta(n, "日");
+const horas = (n: number) => cuenta(n, "時間");
+const minutos = (n: number) => cuenta(n, "分");
+const segundos = (n: number) => cuenta(n, "秒");
+const SITIO = {
+  nombre: "voteRanking",
+  lema: "終わらない授賞式",
+  /** El título de la pestaña del navegador en la portada. */
+  titulo: "voteRanking：終わらない授賞式",
+  descripcion:
+    "ファンの投票で決まるランキング。ずっと公開されていて、誰でも参加できます。"
+    + "好きなものの順位を選びましょう。1票1票がXRPLに記録されます。",
+};
+
+export const JA: Textos = {
+  localidad: LOCALIDAD,
+
+  sitio: SITIO,
+
+  comun: {
+    numero,
+    votos,
+    /** Lo que sigue a un número que se anima aparte: "12" + "票". */
+    unidadDeVotos: (_n: number): string => "票",
+    lugar,
+    lugarLargo: (n: number) => lugar(n),
+    rankings: (n: number) => `ランキング${cuenta(n, "件")}`,
+    cargando: "読み込み中…",
+    punto: " · ",
+  },
+
+  tiempo: {
+    dias,
+    horas,
+    minutos,
+    segundos,
+    menosDeUnMinuto: "1分未満",
+    menosDeUnDia: "1日未満",
+    haceUnMomento: "たった今",
+    haceMinutos: (n: number) => `${minutos(n)}前`,
+    haceHoras: (n: number) => `${horas(n)}前`,
+    ayer: "昨日",
+    /** La fecha llega ya escrita ("2027年1月3日") y en japonés va sola. */
+    elDia: (fecha: string) => `${fecha}`,
+    rango: (inicio: string, fin: string) => `${inicio}〜${fin}`,
+    sinFin: (inicio: string) => `${inicio}から（終了日は未定）`,
+  },
+
+  cabecera: {
+    saltar: "本文へスキップ",
+    inicio: "voteRankingのホーム",
+    principal: "メインメニュー",
+    navegacion: {
+      tendencias: "トレンド",
+      rankings: "ランキング",
+      red: "ネットワーク",
+      buscar: "検索",
+      foro: "フォーラム",
+      guia: "ウォレットガイド",
+    },
+    sonido: "サウンド",
+  },
+
+  idioma: {
+    boton: "言語",
+    elegir: "言語を選ぶ",
+    actual: "現在の言語",
+  },
+
+  pie: {
+    prototipoFuerte: "実験的なプロトタイプです。XRPLのTestnetでのみ動いています。",
+    prototipo: "本物のお金は使いません。現状のまま、無保証で提供しています。勧誘、賭け、投資のいずれでもありません。",
+    marcas:
+      "voteRankingは、ランキングに登場するキャラクター・作品・ブランドの権利者とは関係ありません。"
+      + "名前はファンの意見としてのみ使っています。公式画像はライセンスがある場合だけ、"
+      + "ファンアートは必ずファンアートとして扱います。",
+    identidad: "voteRankingの見た目と音",
+  },
+
+  noEncontrado: {
+    titulo: "ページが見つかりません",
+    texto: "そのランキングがまだないか、アドレスが間違っているのかもしれません。検索してみてください：",
+    volver: "トップページに戻る",
+  },
+
+  portada: {
+    inicio: {
+      titulo: SITIO.lema,
+      entrada:
+        "ここでは、決めるのはあなたです。好きなものの順位に投票しましょう。1票1票がブロックチェーンに刻まれ、"
+        + "誰でも見られます。見てまわるだけならウォレットは不要。必要なのは投票するときだけです。",
+    },
+
+    /** `faltan` son los días que faltan (0 = cierra hoy); `cierre` llega ya escrito ("2027年2月28日"). */
+    temporada: (temporada: number, cierre: string, faltan: number) => {
+      if (faltan <= 0) return `シーズン${temporada}は今日で終了です。投票できるのは今日までです。`;
+      return `シーズン${temporada}開催中、${cierre}まで。投票できるのはあと${dias(faltan)}です。`;
+    },
+
+    granRanking: {
+      tituloDeRespaldo: "グランドランキング",
+      resumen:
+        "このリストのテーマは、それぞれがひとつのランキングです。いちばん大事だと思うテーマに投票しましょう。"
+        + "1位で終えたテーマがシーズンの優勝です。",
+      total: (n: number, temporada: number | null | undefined) =>
+        temporada ? `シーズン${temporada}で${votos(n)}` : votos(n),
+      lider: "{ranking}の1位は{lider}",
+      sinVotos: "{ranking}はまだ0票",
+      fiesta: {
+        finDeTemporada: "シーズンが終了しました",
+        nuevoLider: (nombre: string) => `${nombre}が1位になりました`,
+        hito: (n: number) => `グランドランキングが${votos(n)}に到達しました`,
+        subio: (nombre: string, puesto: number) => `${nombre}が${lugar(puesto)}に上がりました`,
+        racha: "グランドランキングに投票ラッシュ",
+      },
+    },
+
+    despedida: {
+      titulo: "お別れ",
+      resumen: "グランドランキングとお別れしたテーマです。1票1票、ありがとうございました。",
+      /** Lo que falta, con las dos medidas más grandes, pegadas: "2日5時間". */
+      cuentaAtras: (d: number, h: number, m: number, s: number) => {
+        const partes = [[d, dias], [h, horas], [m, minutos], [s, segundos]] as const;
+        const desde = partes.findIndex(([n]) => n > 0);
+        if (desde < 0) return "いまお別れです";
+        const dichas = partes.slice(desde, desde + 2).filter(([n]) => n > 0).map(([n, decir]) => decir(n));
+        return `お別れまであと${dichas.join("")}`;
+      },
+      porQue: "このテーマのランキングはすべてアーカイブされました。まだ投票できます。",
+      adios: (nombre: string) => `またね、${nombre}`,
+      cierre: (puesto: number | null, n: number) =>
+        puesto ? `${lugar(puesto)}、${votos(n)}でお別れしました。` : `${votos(n)}でお別れしました。`,
+      aviso: (nombres: string[]) =>
+        nombres.length === 1
+          ? `${nombres[0]}がグランドランキングとお別れしました。`
+          : `${nombres.join("、")}がグランドランキングとお別れしました。`,
+    },
+
+    tendencias: {
+      titulo: "今週のトレンド",
+      resumen: "いま動きの大きいランキングです。最近の票と、投票したファンの人数が多いほど上に来ます。",
+      vacio: "トレンドはまだありません。今週はまだ誰も投票していません。ランキングを選んで、最初の1票を入れましょう。",
+      podio: "現在の表彰台",
+      carrusel: {
+        rol: "カルーセル",
+        lamina: "スライド",
+        /** "6件中2件目：いちばんの惑星". */
+        posicion: (i: number, total: number, titulo: string) => `${total}件中${i}件目：${titulo}`,
+        ver: (i: number, titulo: string) => `${i}件目を見る：${titulo}`,
+        anterior: "前のトレンド",
+        siguiente: "次のトレンド",
+        pausar: "一時停止する",
+        reanudar: "再開する",
+        pausarCarrusel: "カルーセルを一時停止する",
+        reanudarCarrusel: "カルーセルを再開する",
+        elegir: "トレンドを選ぶ",
+        notaQuieta:
+          "お使いのシステムで動きを減らす設定がオンのため、カルーセルは自動では進みません。矢印か点で切り替えてください。",
+        notaEnMarcha: (s: number) =>
+          `勢いのあるトレンドほど長く表示されます。このトレンドは約${s}秒です。`
+          + "ポインターやキーボードが上にある間、カルーセルは止まります。",
+      },
+      conVotos: (recientes: number, fans: number) => `今週${votos(recientes)}（ファン${cuenta(fans, "人")}）`,
+      sinVotos: (enTemporada: number) => `今週は0票、今シーズンは${votos(enTemporada)}`,
+      subio: (nombre: string, desde: number, hasta: number) =>
+        `${nombre}が${lugar(desde)}から${lugar(hasta)}に上昇`,
+    },
+
+    rankings: {
+      titulo: "すべてのランキング",
+      votos: (enTemporada: number, enTotal?: number) =>
+        enTotal === undefined
+          ? `今シーズン${votos(enTemporada)}`
+          : `今シーズン${votos(enTemporada)}、通算${votos(enTotal)}`,
+      dimensiones: (ranking: string) => `${ranking}の観点`,
+      red: "ネットワーク全体を見る",
+    },
+
+    pulso: {
+      titulo: "投票の鼓動",
+      resumen: "点のひとつひとつが、いま有効な1票です。ランキングごとに1行、候補ごとに1色です。",
+    },
+
+    fiesta: {
+      titulo: "お祝いを試す",
+      texto:
+        "投票が確定すると、こんなふうに見えて、こんな音が鳴ります。音はヘッダーのボタンで消せます。"
+        + "お使いのシステムで動きを減らす設定がオンなら、パペルピカド（切り紙飾り）は降りません。",
+      celebrar: "1票をお祝いする",
+      celebrarFuerte: "重みのある1票をお祝いする",
+      sonidosDeInterfaz: "画面の操作音",
+    },
+
+    ejemplo:
+      "これはサンプルデータです。チェーンを読む集計システムがまだつながっていないため、"
+      + "表示されている票は架空のものです。",
+  },
+
+  /** Los valores de temporada y espera son provisionales: se dice en la página. */
+  paradigma: {
+    fuerte: "暫定の値：",
+    /** `espera` llega ya escrita ("7日"). */
+    nota: (meses: number, espera: string, diasParaPostular: number) =>
+      `1シーズンは${meses}か月、無料票を動かせるのは${espera}ごと、各シーズンの初めに新メンバーのラウンドがあり、`
+      + `ノミネート期間は${diasParaPostular}日です。`,
+    tope: (n: number) => `有料票は各シーズン、ウォレット1つにつき${n}票までです。`,
+    cierre: "運用しながら調整していきます。",
+  },
+
+  graficas: {
+    cargando: "グラフを読み込み中…",
+    verTabla: "データを表で見る",
+    lugar: (n: number) => lugar(n),
+  },
+
+  ranking: {
+    podio: "表彰台",
+    subio: (n: number) => `${n}ランクアップ`,
+    vistas: {
+      etiqueta: "ランキングの表示",
+      hoy: "現在",
+      hoyNota: "開催中のシーズンで、いま有効な票",
+      historico: "通算",
+      historicoNota: "各シーズンの結果を合計したもの",
+    },
+    /** En qué etapa está el ranking. */
+    estado: {
+      nomination: "ノミネート受付中",
+      curation: "審査中",
+      voting: "投票受付中",
+      consolidated: "定着済み",
+      archived: "アーカイブ済み",
+    },
+    estadoDeTemporada: { current: "開催中", upcoming: "開始前", closed: "終了" },
+    general: "総合",
+    familia: { etiqueta: "このランキングの観点", titulo: "観点別に見る：" },
+    migas: { etiqueta: "現在地", inicio: "ホーム" },
+    datos: {
+      /** `rango` llega ya escrito ("2026年12月1日〜2027年2月28日"). */
+      temporada: (n: number, rango: string) => `シーズン${n}：${rango}`,
+      quedan: (n: number) => `あと${dias(n)}`,
+      votosEnTotal: (n: number) => `通算${votos(n)}`,
+      votosEnTemporada: (n: number) => `今シーズン${votos(n)}`,
+    },
+    temporadasNav: { etiqueta: "シーズン一覧", titulo: "シーズン：" },
+    irAVotar: (temporada: number) =>
+      `投票できるのは開催中のシーズンだけです。{ir:シーズン${temporada}で投票する}`,
+    grafica: {
+      tituloHistorico: "通算ランキング",
+      tituloHoy: "現在のランキング",
+      posicionesHistorico: "全シーズン通算の順位",
+      posicionesDeTemporada: (temporada: number) => `シーズン${temporada}の順位`,
+      columnas: {
+        candidato: "候補",
+        lugar: "順位",
+        votos: "票数",
+        fans: "ファン",
+        temporadasConVotos: "票が入ったシーズン数",
+        gratis: "無料",
+        pagados: "有料",
+        fecha: "日付",
+      },
+    },
+    /** Una frase que resume el ranking, para lectores de pantalla. */
+    resumen: {
+      vacio: "このランキングにはまだメンバーがいません。",
+      sinVotos: (historico: boolean, miembros: number) =>
+        `${historico ? "通算では" : "現在は"}まだ誰も投票していません。メンバー数は${miembros}、すべて0票で並んでいます。`,
+      puesto: (puesto: number, nombre: string, n: number) => `${lugar(puesto)}は${nombre}（${votos(n)}）`,
+      conVotos: (historico: boolean, total: number, puestos: string[]) =>
+        `${historico ? "通算" : "現在"}${votos(total)}。${puestos.join("、")}。`,
+    },
+    historia: {
+      titulo: "順位の動き",
+      resumen: (temporada: number) =>
+        `シーズン${temporada}を通した各候補の順位です。1位がいちばん上です。`,
+      tabla: (temporada: number) => `シーズン${temporada}の順位の変化`,
+      enHoy: "順位の履歴はシーズンごとに保存されます。{hoy:現在}の表示で見られます。",
+    },
+    dimensiones: {
+      titulo: "観点別",
+      resumen: (ejes: string[]) =>
+        `総合ランキングと各観点（${ejes.join("、")}）で、それぞれの候補が票の何割を得ているかを示します。`
+        + "観点ごとに別々の投票です。",
+      tabla: "観点別の得票率",
+    },
+    temporadas: {
+      titulo: "シーズン",
+      resumen:
+        "シーズンが終わるたびに、ハッシュ付きのスナップショットが保存されます。チェーンを読めば、誰でも計算し直せます。",
+      tabla: "このランキングのシーズン",
+      columnas: { temporada: "シーズン", fechas: "期間", estado: "状態", huella: "スナップショットのハッシュ" },
+    },
+  },
+
+  /** La página que se comparte después de votar. */
+  compartido: {
+    tituloDeRespaldo: "投票",
+    /** Va sobre el nombre del candidato, que se muestra en la línea siguiente. */
+    votePor: "わたしが投票したのは",
+    titulo: (nombre: string) => `${nombre}に投票しました`,
+    /** `titulo` es el del ranking, que ya termina con su signo. */
+    descripcion: (titulo: string) => `${titulo} いまの順位をチェックして、voteRankingであなたも投票しましょう。`,
+    vaEn: (_n: number) => "今シーズンは現在{lugar}位、{votos}票です。",
+    ver: "ランキングを見て投票する",
+    imagen: "シェア用の画像：{descargar:ダウンロードする}",
+    alt: (nombre: string, titulo: string) => `カード：${titulo}で${nombre}に投票しました`,
+    pieDeImagen: (puesto: number, n: number) => `${lugar(puesto)} · ${votos(n)}`,
+    noExiste: "見つかりません",
+  },
+
+  red: {
+    titulo: "ネットワーク",
+    entrada:
+      "voteRankingは決まった形のツリーではありません。コミュニティ、カテゴリ、観点、候補がつながるネットワークです。"
+      + "ひとつの候補が、いくつもの枝に同時にいることもあります。この図は、その見方のひとつです。",
+    mapa: {
+      titulo: "マップ",
+      resumen: (nodos: number, rankings: number, relaciones: number) =>
+        `ノード${cuenta(nodos, "個")}、ランキング${cuenta(rankings, "件")}、つながり${cuenta(relaciones, "件")}。`
+        + "ひし形はランキングで、タップすると開きます。"
+        + "ドラッグで移動、ピンチやホイールで拡大できます。",
+    },
+    lista: {
+      titulo: "リストで見るネットワーク",
+      resumen: "マップと同じ内容です。じっくり読みたいときや、スクリーンリーダーで読むときにどうぞ。",
+      porComunidad: "コミュニティ別のランキング",
+      todas: (n: number) => `すべてのつながり（${cuenta(n, "件")}）`,
+    },
+    /** Cada relación, como frase: {a} y {b} son los dos extremos y {r:…} lo que los une. */
+    relaciones: {
+      "pertenece-a": "{a}は{b}{r:に属しています}",
+      "subcategoria-de": "{a}は{b}{r:のサブカテゴリです}",
+      "subdimension-de": "{a}は{b}{r:のサブ観点です}",
+      "relacionado-con": "{a}は{b}{r:と関連しています}",
+      "compite-en": "{a}は{b}{r:で競っています}",
+      "se-ancla-en": "{a}は{b}{r:に紐づいています}",
+      mide: "{a}は{b}{r:を測ります}",
+      "dimension-de": "{a}は{b}{r:の観点です}",
+    },
+    tipos: {
+      ranking: "ランキング",
+      comunidad: "コミュニティ",
+      categoria: "カテゴリ",
+      dimension: "観点",
+      candidato: "候補",
+      otro: "その他",
+    },
+  },
+
+  buscar: {
+    caja: {
+      etiqueta: "ランキング、候補、コミュニティを検索",
+      ejemplo: "ランキング、候補、コミュニティ…",
+      boton: "検索する",
+    },
+    titulo: "検索",
+    entrada: "ランキング、候補、コミュニティ、観点を探せます。アクセント記号は付けなくても大丈夫です。",
+    resultados: (n: number, q: string) => `「${q}」の検索結果：${cuenta(n, "件")}`,
+    nada: (q: string) => `「${q}」に一致するものはありません。`,
+    prueba: "別の言葉で試すか、{rankings:すべてのランキング}や{red:ネットワーク}を見てみましょう。",
+    rankings: "ランキング",
+    dimension: (nombre: string) => `観点：${nombre}`,
+    candidatos: "候補",
+    /** En qué lugar va un candidato en un ranking; {ranking} es el enlace al ranking. */
+    conLugar: (puesto: number) => `{ranking}で${lugar(puesto)}`,
+    sinLugar: "{ranking}に参加中",
+    votosHoy: (n: number) => `現在${votos(n)}`,
+    sinRanking: "まだどのランキングにも参加していません",
+    enLaRed: "ネットワーク内",
+    verEnLaRed: "ネットワークで見る",
+  },
+
+  /** Votar: la mesa de candidatos y la hoja que sube al tocar "投票する". */
+  voto: {
+    mesa: {
+      titulo: "投票しよう",
+      sinTemporada: "いま開催中のシーズンがないため、今は投票できません。",
+      sinWallet:
+        "シーズン最初の1票は無料で、あとから動かせます。見てまわるだけならウォレットは不要です。"
+        + "「投票する」を押したときにだけお願いします。{guia:テスト用ウォレットの作り方}",
+      sinVotar: "今シーズンはまだ投票していません。最初の1票は無料です。",
+      /** `{nombre}` es el candidato que tiene el voto gratis. */
+      gratisCon: (yaSePuedeMover: boolean, espera: string) => (yaSePuedeMover
+        ? "あなたの無料票は{nombre}に入っています。もう動かせます。"
+        : `あなたの無料票は{nombre}に入っています。あと${espera}で動かせます。`),
+      pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
+        ? `有料票は${tope}票のうち、あと${quedan}票使えます。次の1票は${costo}です。`
+        : `今シーズンの有料票${tope}票は使い切りました。`),
+      practicaFuerte: "練習モード。",
+      practica:
+        "Xamanにまだ接続できないため、この票はこのブラウザにだけ保存され、チェーンには送られません。"
+        + "投票の感覚を試すためのものです。",
+      borrar: "練習の票を消す",
+      tuVotoGratis: "あなたの無料票",
+      votosTuyos: (n: number) => `あなたの票：${n}票`,
+      votarPor: (nombre: string) => `${nombre}に投票する`,
+      votar: "投票する",
+      reglas: (espera: string, tope: number, precios: string[]) =>
+        `無料票：シーズンごとにウォレット1つにつき1票。${espera}ごとに動かせます。`
+        + `有料票：シーズンごとに${tope}票まで。1票ごとに前より高くなり（${precios.join("、")}…）、`
+        + "入れたあとは固定されます。いずれも暫定の値です。",
+    },
+    hoja: {
+      pasos: { etiqueta: "投票のステップ", elegir: "選ぶ", firmar: "署名", confirmar: "確定", listo: "完了：" },
+      cerrar: "閉じる",
+      titulo: {
+        confirmado: "投票が確定しました！",
+        rechazado: "この支払いは票になりませんでした",
+        votarPor: (nombre: string) => `${nombre}に投票する`,
+      },
+      firma: {
+        practica: "練習用ウォレットで署名中…",
+        preparando: "署名リクエストを準備中…",
+        enviada: "スマホのXamanに署名リクエストを送りました。ここからも開けます。",
+        abre: "Xamanを開いて、内容を確認してから署名してください。",
+        abrir: "Xamanを開いて署名する",
+        qrAlt: "署名リクエストのQRコード",
+        qrPie: "パソコンの場合：Xamanで読み取ってください。",
+        esperando: "署名を待っています",
+      },
+      firmado: {
+        linea: "署名できました！あなたの票を届けています。",
+        practica: "練習モードで確定中",
+        cadena: "チェーンでの確定を待っています",
+      },
+      hecho: {
+        sello: "投票確定",
+        movido: (de: string, a: string) => `無料票を${de}から${a}に動かしました。`,
+        pagado: (nombre: string) => `有料票が${nombre}に加わりました。シーズン中ずっと固定されます。`,
+        gratis: (nombre: string, espera: string) =>
+          `あなたの無料票は${nombre}に入っています。${espera}後から動かせます。`,
+        /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
+        posicion: (_votos: number) => "{nombre}は現在{lugar}位、{votos}票です。",
+        practica: "練習の票でした。このブラウザにだけ保存されています。",
+      },
+      tarde: "票の署名は済みましたが、集計システムにはまだ反映されていません。まもなくランキングに表示されます。",
+      errores: {
+        sinCuenta:
+          "集計システムにプロジェクトのアカウントがまだ設定されていないため、チェーンではまだ投票できません。",
+        cancelada: "署名をキャンセルしました。票は送られていません。",
+        firma: "票に署名できませんでした。",
+      },
+      conectar: {
+        gratis: "シーズン最初の1票は無料です。",
+        practica: "Xamanにまだ接続できないため、練習用ウォレットで投票します。チェーンには何も送られません。",
+        xaman: "投票するには、TestnetでXamanウォレットを接続してください。",
+        conectando: "接続中…",
+        usarPractica: "練習用ウォレットを使う",
+        conectarXaman: "Xamanを接続する",
+        guia: "ウォレットがまだない？テスト用の作り方はこちら",
+      },
+      opciones: {
+        sinLector: "集計システムからあなたの票を読み込めなかったため、表示中の料金は正確でないことがあります。",
+        gratis: (nombre: string) => `無料票を${nombre}に入れる`,
+        gratisNota: (espera: string) => `無料です。${espera}後から動かせます。`,
+        mover: "無料票をここに動かす",
+        moverNota: (de: string) => `いまは${de}に入っています。動かすのは無料です。`,
+        moverEspera: (de: string, espera: string) =>
+          `あなたの無料票は${de}に入っています。あと${espera}でここに動かせます。`,
+        pagado: (costo: string) => `${costo}で有料票を1票追加する`,
+        pagadoNota: (numero: number, tope: number, nombre: string) =>
+          `今シーズンの有料票${tope}票のうち${numero}票目で、${nombre}に固定されます。`
+          + "1票ごとに前より高くなります。Testnetでは、価値のないテスト用XRPで支払います。",
+        pagadoTope: (tope: number) => `今シーズンの有料票${tope}票は使い切りました。`,
+      },
+      acciones: {
+        compartir: "シェアする",
+        otraVez: "もう一度投票する",
+        volver: "戻る",
+        copiado: "リンクをコピーしました。",
+      },
+      /** El texto que se comparte después de votar. */
+      compartir: (nombre: string, ranking: string) => `「${ranking}」で${nombre}に投票しました。あなたは？`,
+      sigue: "このシートは閉じても大丈夫です。票はそのまま届きます。",
+    },
+    /** Por qué el lector no contó un pago como voto. */
+    rechazos: {
+      unknown_ranking: "そのランキングはカタログにありません。",
+      no_season: "いま開催中のシーズンがありません。",
+      unknown_candidate: "その候補はこのランキングに参加していません。",
+      not_yet_member: "その候補はまだランキングに入っていませんでした。",
+      retired_candidate: "その候補はすでにランキングから外れています。",
+      underpaid: "支払いがその票の料金に足りませんでした。",
+      same_candidate: "あなたの無料票は、すでにその候補に入っていました。",
+      cooldown: "無料票を動かすための待ち時間が、まだ過ぎていません。",
+      paid_cap: "今シーズンの有料票はすべて使い切りました。",
+      otro: "集計システムはこの支払いを票として数えませんでした。",
+    },
+    gratis: "無料",
+  },
+
+  /** La wallet en la cabecera y lo que puede fallar al usarla. */
+  wallet: {
+    conectando: "接続中…",
+    practica: "練習用ウォレット",
+    conectar: "ウォレットを接続する",
+    conectadaPractica: "接続中の練習用ウォレット：",
+    conectada: "接続中のウォレット：",
+    prefijoPractica: "練習：",
+    salir: "切断する",
+    /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
+    errores: {
+      conectar: "ウォレットを接続できませんでした",
+      sin_clave: "サイトの設定にXamanのキーがありません",
+      no_es_prueba: "{red}はテスト用のネットワークではありません",
+      no_lista: "Xamanで署名する準備ができていません",
+      sin_solicitud: "Xamanがリクエストを作成できませんでした",
+      sin_cuenta: "ウォレットを読み取れませんでした",
+      sin_firma: "Xamanから署名が返ってきませんでした",
+    },
+  },
+
+  /** El foro: hilos, mensajes, reportes. */
+  foro: {
+    titulo: "フォーラム",
+    tituloHilo: "フォーラムのスレッド",
+    entrada:
+      "ここでは候補をノミネートしたり、リストについて話し合ったり、新しいランキングを提案したりできます。"
+      + "読むのは誰でもOK。書き込むにはウォレットでログインします。",
+    moderacion: "{enlace:モデレーションと公開記録}：何が非表示になり、誰がなぜ決めたのかを確認できます。",
+    filtros: {
+      etiqueta: "スレッドの種類",
+      todo: "すべて",
+      discussion: "トーク",
+      nomination: "ノミネート",
+      ranking_proposal: "ランキングの提案",
+    },
+    tipos: { discussion: "トーク", nomination: "ノミネート", ranking_proposal: "ランキングの提案" },
+    roles: { fan: "ファン", moderator: "モデレーター", admin: "管理者" },
+    /** Motivos para reportar algo. */
+    motivos: {
+      spam: "スパムや宣伝です",
+      abuse: "誰かを攻撃したり、嫌がらせをしたりしています",
+      off_topic: "テーマと関係がありません",
+      illegal: "違法の可能性があります",
+      rights: "権利者の許可なく使っています",
+      other: "その他の理由",
+    },
+    cargandoHilos: "スレッドを読み込み中…",
+    vacio: "ここにはまだスレッドがありません。",
+    vacioDentro: "下から最初のスレッドを立てましょう。",
+    vacioFuera: "ウォレットでログインして、最初のスレッドを立てましょう。",
+    fila: {
+      en: (ranking: string) => `ランキング：${ranking}`,
+      mensajes: (n: number) => `メッセージ${cuenta(n, "件")}`,
+      ultimo: (hace: string) => `最終投稿：${hace}`,
+      cerrado: "返信は締め切り",
+      oculto: "モデレーションにより非表示",
+    },
+    nuevo: {
+      titulo: "スレッドを立てる",
+      que: "何を立てますか",
+      conversacion: "トーク",
+      propuesta: "新しいランキングの提案",
+      campoTitulo: "タイトル",
+      ejemplo: "いちばん恐れられているドラゴンは？",
+      campoMensaje: "メッセージ",
+      nota:
+        "何に投票するのか、どんな候補が入るのかを書いてください。今のところ、ランキングはこうした提案をもとに運営チームが作ります。",
+      publicado: "スレッドを投稿しました。{ver:スレッドを見る}",
+      publicando: "投稿中…",
+      publicar: "スレッドを投稿する",
+    },
+    puerta: {
+      cerrado: "フォーラムは、サーバーが動き出したら開きます。それまではランキングを見てまわれます。",
+      /** `{direccion}` es la wallet, abreviada. */
+      dentro: (rol: string, practica: boolean) =>
+        `{direccion}${rol === "admin" ? "（管理者）" : rol === "moderator" ? "（モデレーター）" : ""}として`
+        + `${practica ? "練習用ウォレットで" : ""}ログイン中です。`,
+      salir: "フォーラムからログアウトする",
+      entrando: "ログイン中…",
+      entrar: "ウォレットでログインする",
+      para: {
+        escribir: "書き込むにはログインしてください。読むだけなら不要です。",
+        responder: "返信するにはログインしてください。読むだけなら不要です。",
+        postular: "ノミネートや応援をするにはログインしてください。読むだけなら不要です。",
+        equipo: "運営チームの方はログインしてください。読むだけなら不要です。",
+      },
+    },
+    firma: {
+      fuerte: "Xamanで署名して、フォーラムにログインしましょう。",
+      texto: "署名は無料で、チェーンには送られません。",
+      aviso: "スマホに通知を送りました。",
+      abrelo: "ボタンから開くか、コードを読み取ってください。",
+      abrir: "Xamanを開く",
+      qrAlt: "フォーラムへのログインに署名するためのQRコード",
+      sinFirma: "署名しなかったため、ログインしていません。いつでもやり直せます。",
+    },
+    /** Lo que puede fallar, por código: los avisos que nacen en el navegador
+     * y, además, los del servidor del foro (que en español ya llegan escritos). */
+    errores: {
+      error: "フォーラムで問題が起きました。",
+      offline: "接続がありません。インターネットを確認して、もう一度試してください。",
+      bad_data: "入力内容を確認してください。形式が合っていないものがあります。",
+      no_sign: "このウォレットは、まだフォーラムへのログインに署名できません。",
+      practice_disabled: "このサーバーのフォーラムでは練習用ウォレットを使えません。Xamanを接続してログインしてください。",
+      entrar: "フォーラムにログインできませんでした。",
+      // Avisos del servidor del foro.
+      bad_challenge: "チャレンジの期限が切れたか、すでに使われています。もう一度試してください。",
+      bad_signature: "この署名は、このウォレットでは有効ではありません。",
+      login_required: "これをするには、ウォレットでログインしてください。",
+      master_disabled: "このアカウントはマスターキーが無効になっています。いま使っているキーで署名してください。",
+      no_account: "このアカウントはまだXRPL上にありません。テスト用XRPで有効化してください。",
+      forbidden: "これをする権限がありません。",
+      muted: "あなたのウォレットは、いまフォーラムで一時停止中です。",
+      signature_required: "管理者は、必ずウォレットで署名してログインします。",
+      not_found: "もう存在しないか、見つかりませんでした。",
+      already_member: "その候補は、すでにこのランキングで競っています。",
+      bad_community: "その短い名前は、ネットワーク上でコミュニティではない別のものに使われています。",
+      bad_slug: "小文字の英字・数字・ハイフンで短い名前を決めてください。",
+      closed: "すでに締め切られていて、応援も変更も受け付けていません。",
+      curating: "このラウンドの審査はまだ終わっていません。",
+      decided: "このノミネートはすでに結果が決まっています。",
+      duplicate: "このラウンドでは、その名前がすでにノミネートされています。",
+      exists: "そのランキングはすでにあります。",
+      is_admin: "そのウォレットは、設定で管理者になっています。",
+      locked: "このスレッドは返信を締め切っています。",
+      no_round: "いま開いているラウンドはありません。",
+      not_closed: "そのラウンドには、まだ最終リストがありません。",
+      not_nominating: "このランキングは、いまノミネートを受け付けていません。",
+      not_open: "ラウンドはまだ始まっていません。",
+      own_content: "自分が書いたものは報告できません。",
+      pending: "まだ結果が決まっていないノミネートがあります。",
+      round_open: "このランキングには、すでに開いているラウンドがあります。",
+      too_few: "承認された候補が少なすぎて、リストを確定できません。",
+      bad_action: "その操作は、ここでは使えません。",
+      bad_address: "XRPLのアドレスではないようです。",
+      bad_anchor: "そのトランザクションは、このリストのハッシュと一致しません。",
+      bad_decision: "選べるのは、承認・統合・不採用のいずれかです。",
+      bad_kind: "その種類のスレッドはありません。",
+      bad_length: "文章が短すぎるか、長すぎます。",
+      bad_merge: "同じラウンドの、まだ有効な別のノミネートを選んでください。",
+      bad_reason: "リストから理由を選んでください。",
+      bad_role: "できるのは、モデレーターに任命するか、ファンに戻すことだけです。",
+      bad_target: "モデレーションや報告の対象になるのは、メッセージかスレッドだけです。",
+      bad_tx: "XRPLのトランザクションIDではないようです。",
+      busy: "ログインが混み合っています。数分後にもう一度試してください。",
+      rate_limited: "今日の上限に達しました。また明日お試しください。",
+      chain_unavailable: "XRPLであなたのアカウントを確認できませんでした。少ししてからもう一度試してください。",
+      no_chain: "このサーバーは、いまチェーンを読み取れません。",
+      no_server: "フォーラムは、サーバーが動き出したら開きます。それまではランキングを見てまわれます。",
+      bad_origin: "この操作はvoteRankingからしか行えません。",
+      too_big: "送るにはサイズが大きすぎます。",
+      bad_server: "フォーラムのサーバーから、読み取れない応答が返ってきました。",
+    },
+    hilo: {
+      noDisponible: "スレッドを表示できません",
+      volver: "フォーラムに戻る",
+      cargando: "スレッドを読み込み中…",
+      migas: "現在地",
+      postulacion: (estado: string) => `ノミネート：${estado}`,
+      cerrado: "返信は締め切り",
+      oculto: (motivo: string) => `モデレーションにより非表示${motivo ? `：${motivo}` : ""}`,
+      notaOculto: "このスレッドは非表示です。返信するには、まず表示に戻す必要があります。",
+      notaCerrado: "このスレッドは返信を締め切っています。",
+      /** Va después de la dirección de quien escribió. */
+      abrio: (hace: string) => `スレッドを作成（${hace}）`,
+      respondio: (hace: string) => `返信（${hace}）`,
+      retirado: "投稿者がこのメッセージを取り下げました。",
+      ocultoRevision: "確認が済むまで、モデレーションによりメッセージを非表示にしています。",
+      ocultoMod: (motivo: string) => `非表示${motivo ? `：${motivo}` : ""}。モデレーターにだけ見えています。`,
+      confirmarRetiro: "メッセージを取り下げますか？本文は完全に削除されます。",
+      retirar: "メッセージを取り下げる",
+      reportar: "報告する",
+      sinRevisar: (n: number) => `未確認の報告${n}件`,
+      reporte: {
+        elige: "理由を選んでください。",
+        ya: "すでに報告済みです。",
+        ocultado: "ありがとうございます。あなたの報告により、モデレーターが確認するまで非表示になりました。",
+        gracias: "ありがとうございます。モデレーターが確認します。",
+        porQue: "報告する理由は？",
+        porQueHilo: "報告する理由は？（スレッド全体が報告されます）",
+        nota: "モデレーターに伝えたいこと（任意）",
+        privado: "あなたの報告は公開されません。モデレーションの記録に、誰が報告したかが載ることはありません。",
+        mandar: "報告を送る",
+        cancelar: "キャンセル",
+      },
+      mod: {
+        ocultar: "非表示にする",
+        dejarVisible: "表示に戻す",
+        seQueda: "確認済み：表示のまま",
+        cerrar: "返信を締め切る",
+        reabrir: "返信を再開する",
+        elHilo: "スレッド",
+        elMensaje: "メッセージ",
+        motivo: "理由（記録に公開されます）",
+        cancelar: "キャンセル",
+      },
+      responder: { titulo: "返信する", publicando: "投稿中…", publicar: "返信を投稿する" },
+    },
+    /** Avisos de un campo mal llenado; `campo` es uno de `campos`. */
+    largo: {
+      falta: (campo: string) => `${campo}：入力してください。`,
+      corto: (campo: string, minimo: number) => `${campo}：${minimo}文字以上で入力してください。`,
+      largo: (campo: string, maximo: number, lleva: number) =>
+        `${campo}：${maximo}文字まで入力できます（現在${lleva}文字）。`,
+    },
+    campos: {
+      titulo: "タイトル",
+      mensaje: "メッセージ",
+      respuesta: "返信",
+      motivo: "理由",
+      pregunta: "質問",
+      nombre: "名前",
+      porQue: "推薦理由",
+    },
+  },
+
+  /** El ciclo de un ranking: postular, curar, lista final. */
+  ciclo: {
+    titulo: {
+      fundadora: "最初のリストを作ろう",
+      nuevos: "新メンバーのラウンド",
+      sinRonda: "リストができるまで",
+    },
+    /** Qué le dice la página a un fan sobre la ronda, en una frase. Las fechas
+     * llegan ya escritas ("2027年2月28日") y `falta` también ("3日", "1日未満"). */
+    frase: {
+      proxima: (fecha: string) => `新しい候補をノミネートできる次のラウンドは、${fecha}に始まります。`,
+      sinRonda: "今は、候補をノミネートできるラウンドがありません。",
+      abre: (fecha: string) => `ラウンドは${fecha}に始まります。`,
+      postular: (falta: string) => `あと${falta}、候補をノミネートできます。`,
+      porCerrar: "運営チームがまもなく最終リストを確定します。",
+      curando: (falta: string) => `運営チームがノミネートを審査中です。最終リストはあと${falta}で確定します。`,
+      cerrada: "このラウンドの最終リストは確定済みです。",
+    },
+    postulaciones: "このラウンドのノミネート",
+    nadie: "まだ誰もノミネートしていません。",
+    primera: "あなたが最初のひとりになれます。",
+    nota: (etapa: string, diasParaPostular: number, diasParaCurar: number) =>
+      `現在のステージ：${etapa}。期間は暫定で、ノミネートに${diasParaPostular}日、審査に${diasParaCurar}日です。`
+      + "運用しながら調整していきます。ノミネートも応援も無料で、チェーンには何も送られません。",
+    cinta: {
+      etiqueta: (ronda: number, avance: number) => `ラウンド${ronda}：全体の${avance}%まで進みました`,
+      postular: "ノミネート",
+      curar: "審査",
+      hasta: (fecha: string) => `${fecha}まで`,
+      listaFinal: "最終リスト",
+      hoy: "今日",
+    },
+    estados: {
+      pending: "審査待ち",
+      approved: "承認",
+      merged: "ほかと統合",
+      rejected: "不採用",
+      withdrawn: "取り下げ",
+    },
+    fila: {
+      apoyos: (n: number) => `応援${cuenta(n, "件")}`,
+      apoyas: "応援中",
+      apoyar: "応援する",
+      motivoDelEquipo: (motivo: string) => `運営チームからの理由：${motivo}`,
+      retirar: "ノミネートを取り下げる",
+      confirmarRetiro: (nombre: string) => `${nombre}のノミネートを取り下げますか？`,
+    },
+    curar: {
+      aprobar: "承認する",
+      juntarCon: "ほかと統合する",
+      juntar: "統合する",
+      rechazar: "不採用にする",
+      slug: "候補の短い名前（票に記録され、あとから変更できません）",
+      seJunta: "統合先",
+      motivo: "理由（公開されます）",
+      cancelar: "キャンセル",
+      slugMalo: "短い名前に使えるのは、小文字の英字・数字・ハイフンです。",
+      eligeCual: "統合先を選んでください。",
+    },
+    postular: {
+      titulo: "候補をノミネートする",
+      nombre: "名前",
+      porQue: "このランキングにふさわしい理由",
+      nota: "話し合い用のスレッドが立ちます。ノミネートすると、あなたの応援も入ります。",
+      postulando: "ノミネート中…",
+      postular: "ノミネートする",
+    },
+    cierre: {
+      fuerte: "審査が終わりました。",
+      texto: (fundadora: boolean) =>
+        `リストを確定すると、承認された候補が競い始め${fundadora ? "、最初のシーズンがスタートし" : ""}ます。`,
+      boton: "最終リストを確定する",
+      confirmar: "最終リストを確定しますか？承認された候補は今から競い始め、元には戻せません。",
+    },
+    huella: {
+      resumen: (ronda: number, publicada: boolean) =>
+        `ラウンド${ronda}の最終リストのハッシュ${publicada ? "：XRPLに公開済み" : ""}`,
+      /** `{fecha}` y `{huella}` llegan como piezas. */
+      cerrada: "リストは{fecha}に確定しました。SHA-256ハッシュは{huella}です。下のテキストから、誰でも計算し直せます。",
+      publicada: "XRPLのTestnetに、トランザクション{tx}で公開されています。",
+      publica:
+        "プロジェクトのアカウントを使って、Xamanからハッシュを公開してください。変更なしのAccountSetなので、"
+        + "かかるのはTestnetのネットワーク手数料だけです。",
+      esperando: "署名を待っています…",
+      boton: "ハッシュをXRPLに公開する",
+      abrir: "Xamanを開いて署名する",
+      yaPublicada: "もう公開しましたか？トランザクションIDを貼り付けてください",
+      comprobar: "確認する",
+      sinPublicar: "まだチェーンに公開されていません。",
+      noPuede: "このウォレットではハッシュを公開できません。プロジェクトのアカウントでXamanを使ってください。",
+      faltaCuenta: "サーバーの設定にプロジェクトのアカウントがありません。",
+      sinFirma: "署名されませんでした。ハッシュはまだ公開されていません。",
+      /** `problema` llega sin punto final. */
+      espera: (problema: string) =>
+        `${problema}。新しいトランザクションなら、数秒待ってからもう一度確認してください。`,
+    },
+  },
+
+  /** La página de moderación: la cola del equipo, sus herramientas y el registro público. */
+  moderacion: {
+    tituloDePagina: "フォーラムのモデレーション",
+    titulo: "モデレーション",
+    entrada:
+      "メッセージはすぐに公開され、あとから確認されます。非表示になったものも削除はされず、"
+      + "すべての判断が理由とともにここに残ります。誰が報告したかは公開されません。",
+    pausas: "一時停止中",
+    equipo: { titulo: "運営チーム", vacio: "まだ誰も任命されていません。" },
+    registro: {
+      titulo: "公開記録",
+      vacio: "まだ判断の記録はありません。",
+      /** Las tres piezas van seguidas: acción + motivo + quién y cuándo. */
+      porque: (motivo: string) => `（理由：「${motivo}」）`,
+      decidio: (rol: string, quien: string, hace: string) => `。${hace}、${rol}の${quien}が決めました。`,
+      automatico: (hace: string) => `。${hace}、自動で行われました。`,
+      /** Cada decisión, con `{que}` en el lugar de aquello sobre lo que se decidió. */
+      acciones: {
+        hide: "{que}を非表示にしました",
+        restore: "{que}を表示に戻しました",
+        lock: "{que}の返信を締め切りました",
+        unlock: "{que}の返信を再開しました",
+        auto_hide: "{que}が報告により自動で非表示になりました",
+        set_role: "{que}の役割を変更しました",
+        mute: "{que}を一時停止しました",
+        unmute: "{que}の一時停止を解除しました",
+        ranking_created: "ランキング{que}を作成しました",
+        round_opened: "{que}でラウンドを開始しました",
+        nomination_approved: "{que}のノミネートを承認しました",
+        nomination_merged: "{que}のノミネートを統合しました",
+        nomination_rejected: "{que}のノミネートを不採用にしました",
+        round_closed: "{que}のリストを確定しました",
+        list_anchored: "{que}のハッシュをXRPLに公開しました",
+      },
+      objetos: {
+        post: "メッセージ",
+        thread: "スレッド",
+        member: "ウォレット",
+        ranking: "ランキング",
+        nomination: "候補",
+      },
+      ronda: (n: number) => `ラウンド${n}`,
+    },
+    cola: {
+      titulo: "確認待ち",
+      vacio: "未確認の報告はありません。",
+      reportes: (n: number) => `報告${cuenta(n, "件")}`,
+      /** `{reportes}` y `{hilo}` llegan como piezas. */
+      enHilo: "{reportes}：スレッド「{hilo}」",
+      enMensaje: "{reportes}：「{hilo}」内のメッセージ",
+      yaOculto: "（非表示済み）",
+      sinTexto: "本文なし",
+      detalle: (motivos: string) => `理由：${motivos}。投稿者：{autor}`,
+    },
+    admin: "管理者ツール",
+    ranking: {
+      titulo: "ランキングを作る",
+      nota:
+        "最初のラウンドが始まります。ノミネートに14日、審査に7日です（暫定）。"
+        + "短い名前は票に記録されるため、あとから変更できません。",
+      comunidad: "コミュニティ",
+      comunidadEjemplo: "ドラゴン",
+      comunidadCorta: "コミュニティの短い名前",
+      comunidadCortaEjemplo: "dragons",
+      pregunta: "ランキングの質問",
+      preguntaEjemplo: "いちばん恐れられているドラゴンは？",
+      corto: "ランキングの短い名前",
+      cortoEjemplo: "most-feared",
+      descripcion: "説明（任意）",
+      crear: "作成してノミネートを始める",
+      comunidadMala: "コミュニティには、小文字の英字・数字・ハイフンでできた短い名前が必要です。",
+      rankingMalo: "ランキングには、小文字の英字・数字・ハイフンでできた短い名前が必要です。",
+    },
+    nombrar: {
+      titulo: "モデレーターを任命する",
+      wallet: "ウォレット",
+      motivo: "理由（任意・公開されます）",
+      boton: "任命する",
+      quitar: "モデレーターから外す",
+    },
+    pausa: {
+      titulo: "ウォレットを一時停止する",
+      nota: "一時停止中は、書き込み・ノミネート・報告ができません。読むことはできます。",
+      wallet: "ウォレット",
+      dias: "日数（0で一時停止を解除）",
+      motivo: "理由（公開されます）",
+      pausada: (n: number) => `${dias(n)}間、一時停止しました。`,
+      quitada: "一時停止を解除しました。",
+      guardar: "一時停止を保存する",
+    },
+  },
+
+  /** La guía para crear una wallet de prueba. `{b:…}` va en negritas. Los
+   * menús de Xaman se quedan en inglés, como salen en la app. */
+  guia: {
+    titulo: "テスト用ウォレットを作ろう",
+    descripcion: "voteRankingで投票するために、XRPLのTestnetでXamanウォレットを用意する方法です。本物のお金は使いません。",
+    entrada:
+      "投票にはウォレットが必要です。今の段階では、すべてXRPLのTestnetで行われます。Testnetはお試し用のネットワークで、"
+      + "XRPはテスト用のもの。お金としての価値はありません。何も買う必要はありません。",
+    pasos: {
+      titulo: "6つのステップ",
+      lista: [
+        "公式のアプリストアからスマホに{b:Xaman}をインストールして、アプリの中で新しいアカウントを作ります。"
+        + "本物のXRPが入っているアカウントではなく、テスト専用の新しいアカウントを使ってください。",
+        "アカウントを復元するための秘密の単語や数字が、Xamanに表示されます。紙に書いて保管してください。"
+        + "{b:絶対に誰にも教えないでください}。voteRankingもサポート担当も、それを尋ねることはありません。",
+        "Xamanで{b:Settings}、{b:Advanced}の順に開き、{b:Developer mode}をオンにします。",
+        "ホームに戻り、右上のネットワークボタンをタップして{b:XRPL Testnet}を選びます。",
+        "{b:Activate your account}をタップして、案内に沿って進めます。終わると、アカウントにテスト用XRPが入ります。"
+        + "アプリに表示されない場合は、{llave:xrpl.orgのテスト用XRPフォーセット}でもらえます。",
+        "voteRankingに戻ってランキングを開き、{b:投票する}をタップします。Xamanの接続を求められるので、そこで票に署名します。",
+      ],
+      nota:
+        "メニューの名前が英語なのは、Xamanでそう表示されるからです。"
+        + "違うところがあれば、{ayuda:Xamanの公式ヘルプ}に従ってください。",
+    },
+    dudas: {
+      titulo: "よくある質問",
+      lista: [
+        {
+          pregunta: "投票にお金はかかりますか？",
+          respuesta:
+            "各シーズン最初の1票は無料で、あとから動かせます。追加の票はテスト用XRPで支払いますが、"
+            + "お金としての価値はありません。1票は、誰に投票するかを書いたメモ付きの、Testnet上のごく小さな支払いです。"
+            + "だから誰でも票を数えられます。",
+        },
+        {
+          pregunta: "ウォレットなしでも見てまわれますか？",
+          respuesta:
+            "はい。ランキングもグラフも履歴も、何も接続せずに見られます。ウォレットを使うのは投票するときだけです。",
+        },
+        {
+          pregunta: "voteRankingには、ウォレットの何が見えますか？",
+          respuesta: "公開アドレスと、あなたが署名した票だけです。秘密のキーは見えません。署名はXamanの中で行われます。",
+        },
+      ],
+    },
+    verRankings: "ランキングを見る",
+  },
+
+  /** La página de muestra de la identidad "Verbena". */
+  identidad: {
+    titulo: "アイデンティティ：Verbena",
+    descripcion: "voteRankingの見た目と音：色、書体、ロゴ、サウンド、オリジナルのイラスト。",
+    encabezado: "Verbena：voteRankingの見た目と音",
+    entrada:
+      "お祭りの夜。パペルピカド（メキシコの切り紙飾り）、旗飾り、そしてマリンバ。このページはアイデンティティの見本です。"
+      + "ここで見えるもの、聞こえるものは、サイト全体で使っているものと同じです。",
+    marca: {
+      titulo: "ロゴ",
+      nota: "パペルピカドの表彰台：上位3つの色をまとった3本のバーです。",
+    },
+    colores: {
+      titulo: "色",
+      nombres: {
+        noche: "夜",
+        noche2: "夜更け",
+        papel: "紙",
+        cempasuchil: "センパスーチル",
+        turquesa: "ターコイズ",
+        rosa: "ローズ",
+        jacaranda: "ジャカランダ",
+        lima: "ライム",
+      },
+      usos: {
+        noche: "サイト全体の背景。",
+        noche2: "上に開くもの：シートとお知らせ。",
+        papel: "文字。",
+        cempasuchil: "1位と、メインのボタン。",
+        turquesa: "2位と、リンク。",
+        rosa: "3位と、エラーのお知らせ。",
+        jacaranda: "カードと、グラフの補助線。",
+        lima: "うまくいったこと：署名済みの票、確定した票。",
+      },
+      graficas: "グラフの色",
+      graficasNota: "候補にはそれぞれ、この10色の中からいつも同じ色が割り当てられます。",
+      graficasEtiqueta: "グラフの10色",
+    },
+    letra: {
+      titulo: "書体",
+      titular: "決めるのはあなた",
+      titularNota: "Bricolage Grotesque。詰まった太い字で、見出しと順位に使います。",
+      texto: "好きなものの順位に投票しましょう。1票1票がブロックチェーンに刻まれ、誰でも見られます。",
+      textoNota: "読む文字にはAtkinson Hyperlegible Next。どの文字もほかの文字と見間違えないように作られた書体です。",
+    },
+    sonido: {
+      titulo: "サウンド",
+      nota: "マリンバ、手拍子、シェイカー。すべてト長調です。音はブラウザの中で作っていて、音声ファイルはありません。",
+    },
+    sonidos: {
+      nombres: {
+        tocar: "ボタンを押す",
+        cambiar: "表示を切り替える",
+        sube: "順位が上がる",
+        baja: "順位が下がる",
+        firmado: "票に署名した",
+        confirmado: "投票が確定した",
+        masPeso: "重みのある票",
+        muchoPeso: "とても重みのある票",
+        cuentaAtras: "カウントダウン",
+        ultimoPaso: "カウントダウンの最後の一歩",
+        despedida: "ランキングのお別れ",
+      },
+      fiesta: "お祝いをフルで見る",
+      despedida: "お別れを見る",
+    },
+    imagenes: {
+      titulo: "オリジナルのイラスト",
+      nota: (n: number) =>
+        `プロジェクトのオリジナルのイラストです。丸い窓のあるパペルピカドの紙のように描いています。これは最初の${n}点です。`,
+    },
+    emblemas: {
+      titulo: "エンブレム",
+      nota:
+        "イラストがまだない候補には、エンブレムが付きます。同じ紙に、名前から生まれる花形の模様を切り抜いたものです。"
+        + "同じ候補には、いつも同じエンブレムが付きます。",
+    },
+  },
+
+  /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
+  dibujos: {
+    "planeta-mercurio": "星々の中に浮かぶ、灰色でクレーターだらけの水星。",
+    venus: "雲の帯に包まれた、金色の金星。",
+    tierra: "緑の大陸と雲のある青い地球。そばに月。",
+    marte: "白い極冠と小さな2つの月を持つ、赤い火星。",
+    jupiter: "オレンジとクリーム色のしま模様に、大きなピンクの斑点がある木星。",
+    saturno: "環に囲まれた、金色の土星。",
+    urano: "ほぼ縦に立った細い環を持つ、水色がかった緑の天王星。",
+    neptuno: "暗い斑点と細い雲のある、深い青の海王星。",
+    pluton: "ハート形の明るい模様がある、砂色の冥王星。",
+    pulpo: "泡の中にいる、くるんと巻いた8本の腕を持つピンクのタコ。",
+    "mariposa-monarca": "濃い色の翅脈と白い水玉のふちどりがある、オレンジ色の羽のオオカバマダラ。",
+    ajolote: "羽根のようなえらを左右に広げて、にっこり笑うピンクのウーパールーパー。",
+    "ballena-azul": "波の上を泳ぎ、潮を吹くシロナガスクジラ。",
+    colibri: "黄色い花にくちばしを向けた、のどがピンクの緑のハチドリ。",
+    girasol: "黄色い花びらと、種がぎっしり詰まった茶色い中心のヒマワリ。",
+    dalia: "花びらが幾重にも重なったピンクのダリア。",
+    "flor-de-loto": "水の上、葉の上に開いたピンクのハスの花。",
+    sandia: "種の見える半分のスイカと、そのとなりのひと切れ。",
+    fresa: "明るい色の種と緑のヘタが付いた、赤いイチゴ。",
+    aguacate: "種の入った半分のアボカド。",
+  },
+};

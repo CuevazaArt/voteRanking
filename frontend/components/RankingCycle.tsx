@@ -1,12 +1,13 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
+import { Enlace, useDecir, useRuta, useTextos } from "@/components/Idioma";
+import Rico from "@/components/Rico";
 import { useWallet } from "@/components/WalletProvider";
 import {
   anchorTransaction, can, checkLength, LIMITS, longDay, roundSentence, roundTimeline, SLUG, sortNominations,
-  STAGE_LABEL, STATUS_LABEL, suggestSlug, type Cycle, type Nomination, type Round,
+  suggestSlug, type Cycle, type Nomination, type Round,
 } from "@/lib/forum";
 import type { SignPrompt } from "@/lib/wallets";
 
@@ -15,6 +16,8 @@ import type { SignPrompt } from "@/lib/wallets";
 // curación, el cierre de la lista y su huella en XRPL.
 export default function RankingCycle({ community, ranking }: { community: string; ranking: string }) {
   const { member, available, ready } = useForum();
+  const todos = useTextos();
+  const t = todos.ciclo;
   const [cycle, setCycle] = useState<Cycle | null>(null);
   const [now, setNow] = useState(0);
   const path = `rankings/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}`;
@@ -38,16 +41,16 @@ export default function RankingCycle({ community, ranking }: { community: string
   return (
     <section className="card cycle" id="ciclo" aria-labelledby="ciclo-titulo">
       <h2 id="ciclo-titulo">
-        {round ? (round.kind === "founding" ? "Arma la lista fundadora" : "Ronda de miembros nuevos") : "Cómo se arma la lista"}
+        {round ? (round.kind === "founding" ? t.titulo.fundadora : t.titulo.nuevos) : t.titulo.sinRonda}
       </h2>
-      <p className="cycle-sentence">{roundSentence(round, now, cycle.next_new_member_round_at)}</p>
+      <p className="cycle-sentence">{roundSentence(round, now, cycle.next_new_member_round_at, todos)}</p>
       {round && <Ribbon round={round} now={now} />}
 
       {round && round.phase !== "upcoming" && (
         <>
-          <h3>Postulaciones de esta ronda</h3>
+          <h3>{t.postulaciones}</h3>
           {nominations.length === 0 ? (
-            <p className="note">Todavía nadie postula. {round.phase === "nomination" ? "Puedes ser la primera persona." : ""}</p>
+            <p className="note">{t.nadie} {round.phase === "nomination" ? t.primera : ""}</p>
           ) : (
             <ol className="nominations">
               {nominations.map((n) => (
@@ -55,7 +58,7 @@ export default function RankingCycle({ community, ranking }: { community: string
               ))}
             </ol>
           )}
-          {round.phase === "nomination" && (member ? <Nominate path={path} onDone={load} /> : <ForumDoor why="para postular o apoyar" />)}
+          {round.phase === "nomination" && (member ? <Nominate path={path} onDone={load} /> : <ForumDoor para="postular" />)}
         </>
       )}
 
@@ -63,8 +66,7 @@ export default function RankingCycle({ community, ranking }: { community: string
       {last && <ListProof round={last} path={path} onDone={load} />}
 
       {round && <p className="note">
-        Etapa: {STAGE_LABEL[cycle.ranking.stage]}. Plazos provisionales: {cycle.rules.nomination_days} días para postular
-        y {cycle.rules.curation_days} para curar; se ajustan con la experiencia. Postular y apoyar es gratis y no toca la cadena.
+        {t.nota(todos.ranking.estado[cycle.ranking.stage], cycle.rules.nomination_days, cycle.rules.curation_days)}
       </p>}
     </section>
   );
@@ -72,24 +74,26 @@ export default function RankingCycle({ community, ranking }: { community: string
 
 /** La cinta: dos tramos de la ronda y una marca de hoy. Lo memorable del ciclo. */
 function Ribbon({ round, now }: { round: Round; now: number }) {
-  const t = roundTimeline(round, now);
-  if (!t) return null;
-  const pct = Math.round(t.progress * 100);
+  const todos = useTextos();
+  const t = todos.ciclo.cinta;
+  const line = roundTimeline(round, now);
+  if (!line) return null;
+  const pct = Math.round(line.progress * 100);
   return (
-    <figure className="ribbon" aria-label={`Ronda ${round.number}: ${pct}% del camino recorrido`}>
+    <figure className="ribbon" aria-label={t.etiqueta(round.number, pct)}>
       <div className="ribbon-track">
-        {t.segments.map((s) => (
+        {line.segments.map((s) => (
           <div key={s.phase} className={`ribbon-seg seg-${s.phase}${round.phase === s.phase ? " is-now" : ""}`}
                style={{ flexGrow: s.share } as CSSProperties}>
-            <span className="ribbon-label">{s.phase === "nomination" ? "Postular" : "Curar"}</span>
-            <span className="ribbon-dates">hasta el {longDay(s.end)}</span>
+            <span className="ribbon-label">{s.phase === "nomination" ? t.postular : t.curar}</span>
+            <span className="ribbon-dates">{t.hasta(longDay(s.end, todos.localidad))}</span>
           </div>
         ))}
         <div className={`ribbon-end${round.list_closed_at ? " is-done" : ""}`}>
-          <span className="ribbon-label">Lista final</span>
+          <span className="ribbon-label">{t.listaFinal}</span>
         </div>
         {!round.list_closed_at && pct > 0 && pct < 100 && (
-          <span className="ribbon-today" style={{ "--at": `${pct}%` } as CSSProperties} aria-hidden="true">Hoy</span>
+          <span className="ribbon-today" style={{ "--at": `${pct}%` } as CSSProperties} aria-hidden="true">{t.hoy}</span>
         )}
       </div>
     </figure>
@@ -98,6 +102,9 @@ function Ribbon({ round, now }: { round: Round; now: number }) {
 
 function NominationRow({ n, round, all, onChange }: { n: Nomination; round: Round; all: Nomination[]; onChange: () => void }) {
   const { member } = useForum();
+  const todos = useTextos().ciclo;
+  const t = todos.fila;
+  const decir = useDecir();
   const [problem, setProblem] = useState("");
   const open = !round.list_closed_at && (n.status === "pending" || n.status === "approved");
   const mine = member?.address === n.nominated_by;
@@ -108,35 +115,35 @@ function NominationRow({ n, round, all, onChange }: { n: Nomination; round: Roun
       await forumApi(`postulaciones/${n.id}/apoyo`, { method: "POST", body: { on: !n.supported } });
       onChange();
     } catch (err) {
-      setProblem((err as Error).message);
+      setProblem(decir(err));
     }
   }
 
   async function withdraw() {
-    if (!window.confirm(`¿Retirar la postulación de ${n.name}?`)) return;
+    if (!window.confirm(t.confirmarRetiro(n.name))) return;
     try {
       await forumApi(`postulaciones/${n.id}/retirar`, { method: "POST", body: {} });
       onChange();
     } catch (err) {
-      setProblem((err as Error).message);
+      setProblem(decir(err));
     }
   }
 
   return (
     <li className={`nomination status-${n.status}`}>
       <div className="nomination-main">
-        <Link href={`/foro/hilo/${n.thread_id}`} className="nomination-name">{n.name}</Link>
-        <span className="nomination-status">{STATUS_LABEL[n.status]}</span>
-        <span className="nomination-supports">{n.supports} {n.supports === 1 ? "apoyo" : "apoyos"}</span>
+        <Enlace href={`/foro/hilo/${n.thread_id}`} className="nomination-name">{n.name}</Enlace>
+        <span className="nomination-status">{todos.estados[n.status]}</span>
+        <span className="nomination-supports">{t.apoyos(n.supports)}</span>
         {member && open && (
           <button type="button" className={n.supported ? "secondary" : ""} aria-pressed={n.supported} onClick={toggle}>
-            {n.supported ? "Apoyas" : "Apoyar"}<span className="sr-only"> a {n.name}</span>
+            {n.supported ? t.apoyas : t.apoyar}<span className="sr-only"> ({n.name})</span>
           </button>
         )}
       </div>
-      {n.reason && n.status !== "pending" && <p className="note">Motivo del equipo: {n.reason}</p>}
+      {n.reason && n.status !== "pending" && <p className="note">{t.motivoDelEquipo(n.reason)}</p>}
       {mine && n.status === "pending" && !round.list_closed_at && (
-        <button type="button" className="link-button" onClick={withdraw}>Retirar mi postulación</button>
+        <button type="button" className="link-button" onClick={withdraw}>{t.retirar}</button>
       )}
       {can(member, "moderator") && !round.list_closed_at && round.phase !== "upcoming"
         && (n.status === "pending" || n.status === "approved") && (
@@ -148,6 +155,9 @@ function NominationRow({ n, round, all, onChange }: { n: Nomination; round: Roun
 }
 
 function Curate({ n, others, onDone }: { n: Nomination; others: Nomination[]; onDone: () => void }) {
+  const todos = useTextos();
+  const t = todos.ciclo.curar;
+  const decir = useDecir();
   const [decision, setDecision] = useState<"approve" | "reject" | "merge" | "">("");
   const [slug, setSlug] = useState(n.slug ?? suggestSlug(n.name));
   const [into, setInto] = useState<number>(others[0]?.id ?? 0);
@@ -159,9 +169,9 @@ function Curate({ n, others, onDone }: { n: Nomination; others: Nomination[]; on
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const check = checkLength(reason, LIMITS.reason, "El motivo")
-      || (decision === "approve" && !SLUG.test(slug) ? "El nombre corto lleva minúsculas, números y guiones." : "")
-      || (decision === "merge" && !target ? "Elige con cuál se junta." : "");
+    const check = checkLength(reason, LIMITS.reason, todos.foro.campos.motivo, todos.foro.largo)
+      || (decision === "approve" && !SLUG.test(slug) ? t.slugMalo : "")
+      || (decision === "merge" && !target ? t.eligeCual : "");
     setProblem(check);
     if (check) return;
     try {
@@ -171,16 +181,16 @@ function Curate({ n, others, onDone }: { n: Nomination; others: Nomination[]; on
       setDecision("");
       onDone();
     } catch (err) {
-      setProblem((err as Error).message);
+      setProblem(decir(err));
     }
   }
 
   if (!decision) {
     return (
       <span className="mod-tools">
-        {n.status !== "approved" && <button type="button" className="link-button" onClick={() => setDecision("approve")}>Aprobar<span className="sr-only"> {n.name}</span></button>}
-        {others.length > 0 && <button type="button" className="link-button" onClick={() => setDecision("merge")}>Juntar con otra<span className="sr-only"> ({n.name})</span></button>}
-        <button type="button" className="link-button" onClick={() => setDecision("reject")}>Rechazar<span className="sr-only"> {n.name}</span></button>
+        {n.status !== "approved" && <button type="button" className="link-button" onClick={() => setDecision("approve")}>{t.aprobar}<span className="sr-only"> ({n.name})</span></button>}
+        {others.length > 0 && <button type="button" className="link-button" onClick={() => setDecision("merge")}>{t.juntarCon}<span className="sr-only"> ({n.name})</span></button>}
+        <button type="button" className="link-button" onClick={() => setDecision("reject")}>{t.rechazar}<span className="sr-only"> ({n.name})</span></button>
       </span>
     );
   }
@@ -188,24 +198,24 @@ function Curate({ n, others, onDone }: { n: Nomination; others: Nomination[]; on
     <form className="forum-form inline-form" onSubmit={submit} noValidate>
       {decision === "approve" && (
         <>
-          <label htmlFor={`slug-${n.id}`}>Nombre corto del candidato (va en los votos; no se cambia después)</label>
+          <label htmlFor={`slug-${n.id}`}>{t.slug}</label>
           <input id={`slug-${n.id}`} value={slug} onChange={(e) => setSlug(e.target.value)} />
         </>
       )}
       {decision === "merge" && (
         <>
-          <label htmlFor={`into-${n.id}`}>Se junta con</label>
+          <label htmlFor={`into-${n.id}`}>{t.seJunta}</label>
           <select id={`into-${n.id}`} value={target} onChange={(e) => setInto(Number(e.target.value))}>
             {others.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
           </select>
         </>
       )}
-      <label htmlFor={`razon-${n.id}`}>Motivo (se publica)</label>
+      <label htmlFor={`razon-${n.id}`}>{t.motivo}</label>
       <input id={`razon-${n.id}`} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
       {problem && <p className="sheet-error" role="alert">{problem}</p>}
       <div className="sheet-actions">
-        <button type="submit">{decision === "approve" ? "Aprobar" : decision === "merge" ? "Juntar" : "Rechazar"}</button>
-        <button type="button" className="secondary" onClick={() => setDecision("")}>Cancelar</button>
+        <button type="submit">{decision === "approve" ? t.aprobar : decision === "merge" ? t.juntar : t.rechazar}</button>
+        <button type="button" className="secondary" onClick={() => setDecision("")}>{t.cancelar}</button>
       </div>
     </form>
   );
@@ -213,6 +223,10 @@ function Curate({ n, others, onDone }: { n: Nomination; others: Nomination[]; on
 
 function Nominate({ path, onDone }: { path: string; onDone: () => void }) {
   const router = useRouter();
+  const ruta = useRuta();
+  const todos = useTextos();
+  const t = todos.ciclo.postular;
+  const decir = useDecir();
   const [name, setName] = useState("");
   const [why, setWhy] = useState("");
   const [problem, setProblem] = useState("");
@@ -220,7 +234,8 @@ function Nominate({ path, onDone }: { path: string; onDone: () => void }) {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const check = checkLength(name, LIMITS.name, "el nombre") || checkLength(why, LIMITS.why, "Por qué lo postulas");
+    const check = checkLength(name, LIMITS.name, todos.foro.campos.nombre, todos.foro.largo)
+      || checkLength(why, LIMITS.why, todos.foro.campos.porQue, todos.foro.largo);
     setProblem(check);
     if (check) return;
     setBusy(true);
@@ -229,47 +244,49 @@ function Nominate({ path, onDone }: { path: string; onDone: () => void }) {
       setName("");
       setWhy("");
       onDone();
-      router.push(`/foro/hilo/${created.thread_id}`);
+      router.push(ruta(`/foro/hilo/${created.thread_id}`));
     } catch (err) {
-      setProblem((err as Error).message);
+      setProblem(decir(err));
       setBusy(false);
     }
   }
 
   return (
     <form className="forum-form" onSubmit={submit} noValidate>
-      <h3>Postular un candidato</h3>
-      <label htmlFor="postular-nombre">Nombre</label>
+      <h3>{t.titulo}</h3>
+      <label htmlFor="postular-nombre">{t.nombre}</label>
       <input id="postular-nombre" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
-      <label htmlFor="postular-por-que">Por qué debe estar en este ranking</label>
+      <label htmlFor="postular-por-que">{t.porQue}</label>
       <textarea id="postular-por-que" rows={3} value={why} maxLength={2000} onChange={(e) => setWhy(e.target.value)} />
-      <p className="note">Se abre un hilo para discutirla. Al postular también la apoyas.</p>
+      <p className="note">{t.nota}</p>
       {problem && <p className="sheet-error" role="alert">{problem}</p>}
-      <button type="submit" disabled={busy}>{busy ? "Postulando…" : "Postular"}</button>
+      <button type="submit" disabled={busy}>{busy ? t.postulando : t.postular}</button>
     </form>
   );
 }
 
 
 function CloseRound({ path, round, now, onDone }: { path: string; round: Round; now: number; onDone: () => void }) {
+  const t = useTextos().ciclo.cierre;
+  const decir = useDecir();
   const [problem, setProblem] = useState("");
   const ended = round.closes_at && Date.parse(round.closes_at) <= now;
   if (!ended) return null;
 
   async function close() {
-    if (!window.confirm("¿Cerrar la lista final? Los aprobados entran a competir desde ahora y ya no se puede deshacer.")) return;
+    if (!window.confirm(t.confirmar)) return;
     try {
       await forumApi(`${path}/rondas/cerrar`, { method: "POST", body: {} });
       onDone();
     } catch (err) {
-      setProblem((err as Error).message);
+      setProblem(decir(err));
     }
   }
 
   return (
     <div className="admin-step">
-      <p><strong>La curación terminó.</strong> Cierra la lista para que los aprobados empiecen a competir{round.kind === "founding" ? " y arranque la primera temporada" : ""}.</p>
-      <button type="button" onClick={close}>Cerrar la lista final</button>
+      <p><strong>{t.fuerte}</strong> {t.texto(round.kind === "founding")}</p>
+      <button type="button" onClick={close}>{t.boton}</button>
       {problem && <p className="sheet-error" role="alert">{problem}</p>}
     </div>
   );
@@ -279,6 +296,9 @@ function CloseRound({ path, round, now, onDone }: { path: string; round: Round; 
 function ListProof({ round, path, onDone }: { round: Round; path: string; onDone: () => void }) {
   const { member } = useForum();
   const wallet = useWallet();
+  const todos = useTextos();
+  const t = todos.ciclo.huella;
+  const decir = useDecir();
   const [projectAccount, setProjectAccount] = useState("");
   const [prompt, setPrompt] = useState<SignPrompt | null>(null);
   const [tx, setTx] = useState("");
@@ -297,16 +317,16 @@ function ListProof({ round, path, onDone }: { round: Round; path: string; onDone
 
   async function publish() {
     setProblem("");
-    if (!wallet.connector.signAndSubmit) return setProblem("Esta wallet no puede publicar la huella. Usa Xaman con la cuenta del proyecto.");
-    if (!projectAccount || !memo) return setProblem("Falta la cuenta del proyecto en la configuración del servidor.");
+    if (!wallet.connector.signAndSubmit) return setProblem(t.noPuede);
+    if (!projectAccount || !memo) return setProblem(t.faltaCuenta);
     setBusy(true);
     try {
       const result = await wallet.connector.signAndSubmit(wallet.chain, anchorTransaction(projectAccount, memo), setPrompt);
       setPrompt(null);
-      if (!result.signed || !result.txid) return setProblem("No se firmó. La huella sigue sin publicarse.");
+      if (!result.signed || !result.txid) return setProblem(t.sinFirma);
       await verify(result.txid);
     } catch (err) {
-      setProblem((err as Error).message);
+      setProblem(decir(err));
     } finally {
       setPrompt(null);
       setBusy(false);
@@ -319,39 +339,44 @@ function ListProof({ round, path, onDone }: { round: Round; path: string; onDone
       setTx("");
       onDone();
     } catch (err) {
-      setProblem(`${(err as Error).message}. Si la transacción es nueva, espera unos segundos y comprueba otra vez.`);
+      setProblem(t.espera(decir(err).replace(/[.。]$/, "")));
       setTx(hash);
     }
   }
 
   return (
     <details className="list-proof">
-      <summary>Huella de la lista final de la ronda {round.number}{round.list_verified ? ": publicada en XRPL" : ""}</summary>
+      <summary>{t.resumen(round.number, round.list_verified)}</summary>
       <p>
-        La lista se cerró el {longDay(round.list_closed_at!)}. Su huella SHA-256 es{" "}
-        <code className="hash">{round.list_hash}</code>. Cualquiera puede rehacerla con el texto de abajo.
+        <Rico
+          frase={t.cerrada}
+          con={{
+            fecha: longDay(round.list_closed_at!, todos.localidad),
+            huella: <code className="hash">{round.list_hash}</code>,
+          }}
+        />
       </p>
       {round.list_text && <pre className="list-text">{round.list_text}</pre>}
       {round.list_tx_hash ? (
-        <p>Publicada en la Testnet de XRPL en la transacción <code className="hash">{round.list_tx_hash}</code>.</p>
+        <p><Rico frase={t.publicada} con={{ tx: <code className="hash">{round.list_tx_hash}</code> }} /></p>
       ) : admin ? (
         <div className="admin-step">
-          <p>Publica la huella desde Xaman con la cuenta del proyecto. Es un AccountSet sin cambios: solo cuesta la comisión de red de la Testnet.</p>
-          <button type="button" onClick={publish} disabled={busy}>{busy ? "Esperando la firma…" : "Publicar la huella en XRPL"}</button>
+          <p>{t.publica}</p>
+          <button type="button" onClick={publish} disabled={busy}>{busy ? t.esperando : t.boton}</button>
           {prompt && (
             <p role="status">
-              <a className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">Abrir Xaman para firmar</a>
+              <a className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">{t.abrir}</a>
             </p>
           )}
           <form className="forum-form inline-form" onSubmit={(e) => { e.preventDefault(); void verify(tx); }}>
-            <label htmlFor={`tx-${round.number}`}>¿Ya la publicaste? Pega el identificador de la transacción</label>
+            <label htmlFor={`tx-${round.number}`}>{t.yaPublicada}</label>
             <input id={`tx-${round.number}`} value={tx} onChange={(e) => setTx(e.target.value)} />
-            <button type="submit" className="secondary">Comprobar</button>
+            <button type="submit" className="secondary">{t.comprobar}</button>
           </form>
           {problem && <p className="sheet-error" role="alert">{problem}</p>}
         </div>
       ) : (
-        <p className="note">Todavía no se publica en la cadena.</p>
+        <p className="note">{t.sinPublicar}</p>
       )}
     </details>
   );

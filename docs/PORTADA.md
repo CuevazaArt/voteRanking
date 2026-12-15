@@ -83,7 +83,7 @@ Falta la revisión con navegador, lector de pantalla y Axe, prevista para la alp
 
 ## 7. Pendiente
 
-- **Textos y títulos:** escritos para la alpha el 14 de diciembre de 2026, a revisión de Juan. Viven en `frontend/lib/textos.ts`, con pruebas en `textos.test.ts`. El título de la portada ya no dice "Óscar": es marca registrada de la Academia de Hollywood, y los textos propios del sitio no usan marcas de otros.
+- **Textos y títulos:** escritos para la alpha el 14 de diciembre de 2026, a revisión de Juan. Viven en `frontend/lib/i18n/es.ts` y, traducidos, en los demás diccionarios de esa carpeta ([IDIOMAS.md](IDIOMAS.md)), con pruebas en `diccionarios.test.ts`. El título de la portada ya no dice "Óscar": es marca registrada de la Academia de Hollywood, y los textos propios del sitio no usan marcas de otros.
 - Los catálogos de temas (otra tarea): cuando existan, sus rankings entran como temas con `seed`.
 - La gran fiesta de cierre de temporada (nivel 4): cuándo y cómo se muestra.
 - Probar con votos reales en la Testnet: hoy se ve con datos de ejemplo o en modo práctica.

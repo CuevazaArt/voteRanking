@@ -116,60 +116,30 @@ export type ForumFailure = { error: string; detail: string };
 
 export const LIMITS = { title: [3, 140], body: [1, 5000], name: [1, 80], why: [10, 2000], reason: [3, 500] } as const;
 
-export const REPORT_REASONS: { value: string; label: string }[] = [
-  { value: "spam", label: "Es spam o publicidad" },
-  { value: "abuse", label: "Ataca o acosa a alguien" },
-  { value: "off_topic", label: "No tiene que ver con el tema" },
-  { value: "illegal", label: "Puede ser ilegal" },
-  { value: "rights", label: "Usa algo sin permiso de su dueño" },
-  { value: "other", label: "Otro motivo" },
-];
+// Los nombres visibles de todo esto viven en el diccionario de cada idioma
+// (lib/i18n): `foro.motivos`, `foro.roles`, `foro.tipos`, `ciclo.estados`,
+// `ranking.estado` y `moderacion.registro`. Aquí solo quedan las claves.
 
-export const ROLE_LABEL: Record<Role, string> = { fan: "Fan", moderator: "Moderación", admin: "Admin" };
+/** Los motivos para reportar, en el orden en que se ofrecen. */
+export const REPORT_REASONS = ["spam", "abuse", "off_topic", "illegal", "rights", "other"] as const;
 
-export const KIND_LABEL: Record<ThreadKind, string> = {
-  discussion: "Conversación",
-  nomination: "Postulación",
-  ranking_proposal: "Propuesta de ranking",
-};
+/** Las decisiones que aparecen en el registro público de moderación. */
+export const LOG_ACTIONS = [
+  "hide", "restore", "lock", "unlock", "auto_hide", "set_role", "mute", "unmute", "ranking_created",
+  "round_opened", "nomination_approved", "nomination_merged", "nomination_rejected", "round_closed", "list_anchored",
+] as const;
 
-export const STATUS_LABEL: Record<NominationStatus, string> = {
-  pending: "Por decidir",
-  approved: "Aprobada",
-  merged: "Juntada con otra",
-  rejected: "Rechazada",
-  withdrawn: "Retirada",
-};
-
-export const STAGE_LABEL: Record<Stage, string> = {
-  nomination: "Recibe postulaciones",
-  curation: "En curado",
-  voting: "En votación",
-  consolidated: "Consolidado",
-  archived: "Archivado",
-};
-
-export const ACTION_LABEL: Record<string, string> = {
-  hide: "Ocultó",
-  restore: "Dejó visible",
-  lock: "Cerró a respuestas",
-  unlock: "Reabrió",
-  auto_hide: "Se ocultó solo por reportes",
-  set_role: "Cambió el rol de",
-  mute: "Pausó a",
-  unmute: "Quitó la pausa a",
-  ranking_created: "Creó el ranking",
-  round_opened: "Abrió una ronda en",
-  nomination_approved: "Aprobó la postulación",
-  nomination_merged: "Juntó la postulación",
-  nomination_rejected: "Rechazó la postulación",
-  round_closed: "Cerró la lista de",
-  list_anchored: "Publicó en XRPL la huella de",
-};
-
-export const TARGET_LABEL: Record<string, string> = {
-  post: "un mensaje", thread: "un hilo", member: "una wallet", ranking: "el ranking", nomination: "la postulación",
-};
+/** Los códigos con que el servidor del foro (y el puente de la web) dicen que
+ * algo no se pudo. Cada idioma que no es español trae su frase para cada uno
+ * en `foro.errores`; la prueba de los diccionarios lo vigila. */
+export const FORUM_CODES = [
+  "bad_challenge", "bad_signature", "login_required", "master_disabled", "no_account", "forbidden", "muted",
+  "practice_disabled", "signature_required", "not_found", "already_member", "bad_community", "bad_slug", "closed",
+  "curating", "decided", "duplicate", "exists", "is_admin", "locked", "no_round", "not_closed", "not_nominating",
+  "not_open", "own_content", "pending", "round_open", "too_few", "bad_action", "bad_address", "bad_anchor",
+  "bad_decision", "bad_kind", "bad_length", "bad_merge", "bad_reason", "bad_role", "bad_target", "bad_tx", "busy",
+  "rate_limited", "chain_unavailable", "no_chain", "no_server", "bad_origin", "too_big", "bad_server",
+] as const;
 
 const RANK: Record<Role, number> = { fan: 0, moderator: 1, admin: 2 };
 
@@ -178,11 +148,21 @@ export function can(member: Member | null | undefined, role: Role): boolean {
   return Boolean(member) && RANK[member!.role] >= RANK[role];
 }
 
-/** Revisa un texto antes de mandarlo. Devuelve el problema, o "" si está bien. */
-export function checkLength(value: string, [low, high]: readonly [number, number], what: string): string {
+/** Los avisos de un campo mal llenado (`foro.largo` del diccionario). */
+export type LengthTexts = {
+  falta: (campo: string) => string;
+  corto: (campo: string, minimo: number) => string;
+  largo: (campo: string, maximo: number, lleva: number) => string;
+};
+
+/** Revisa un texto antes de mandarlo. Devuelve el problema, o "" si está bien.
+ * `campo` es el nombre visible del campo (`foro.campos` del diccionario). */
+export function checkLength(
+  value: string, [low, high]: readonly [number, number], campo: string, t: LengthTexts,
+): string {
   const n = value.trim().length;
-  if (n < low) return low === 1 ? `Escribe ${what}.` : `${what} necesita al menos ${low} caracteres.`;
-  if (n > high) return `${what} puede tener hasta ${high} caracteres (lleva ${n}).`;
+  if (n < low) return low === 1 ? t.falta(campo) : t.corto(campo, low);
+  if (n > high) return t.largo(campo, high, n);
   return "";
 }
 
@@ -198,21 +178,48 @@ export const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 const DAY = 86_400_000;
 
+/** Lo que estas cuentas necesitan del diccionario de un idioma (lib/i18n). */
+export type ForumTexts = {
+  localidad: string;
+  tiempo: {
+    dias: (n: number) => string;
+    menosDeUnDia: string;
+    haceUnMomento: string;
+    haceMinutos: (n: number) => string;
+    haceHoras: (n: number) => string;
+    ayer: string;
+    elDia: (fecha: string) => string;
+  };
+  ciclo: {
+    frase: {
+      proxima: (fecha: string) => string;
+      sinRonda: string;
+      abre: (fecha: string) => string;
+      postular: (falta: string) => string;
+      porCerrar: string;
+      curando: (falta: string) => string;
+      cerrada: string;
+    };
+  };
+};
+
 /** "hace 5 minutos", "ayer", "el 3 de enero". `now` en milisegundos. */
-export function ago(iso: string, now: number): string {
+export function ago(iso: string, now: number, t: ForumTexts): string {
   const diff = now - Date.parse(iso);
-  if (diff < 60_000) return "hace un momento";
+  if (diff < 60_000) return t.tiempo.haceUnMomento;
   const minutes = Math.round(diff / 60_000);
-  if (minutes < 60) return `hace ${minutes} ${minutes === 1 ? "minuto" : "minutos"}`;
+  if (minutes < 60) return t.tiempo.haceMinutos(minutes);
   const hours = Math.round(diff / 3_600_000);
-  if (hours < 24) return `hace ${hours} ${hours === 1 ? "hora" : "horas"}`;
-  if (diff < 2 * DAY) return "ayer";
-  return `el ${longDay(iso)}`;
+  if (hours < 24) return t.tiempo.haceHoras(hours);
+  if (diff < 2 * DAY) return t.tiempo.ayer;
+  return t.tiempo.elDia(longDay(iso, t.localidad));
 }
 
-/** "3 de enero de 2027", en la hora de la Ciudad de México si no se indica otra. */
-export function longDay(iso: string, timeZone = "America/Mexico_City"): string {
-  return new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone })
+/** "3 de enero de 2027", con las reglas del idioma. Siempre en la hora de la
+ * Ciudad de México si no se indica otra: así el servidor y el navegador
+ * escriben el mismo día. */
+export function longDay(iso: string, localidad: string, timeZone = "America/Mexico_City"): string {
+  return new Intl.DateTimeFormat(localidad, { day: "numeric", month: "long", year: "numeric", timeZone })
     .format(new Date(iso));
 }
 
@@ -243,27 +250,22 @@ export function roundTimeline(round: Round, now: number): { segments: TimelineSe
 }
 
 /** Qué le dice la página a un fan sobre la ronda, en una frase. */
-export function roundSentence(round: Round | null, now: number, nextRoundAt: string | null): string {
-  if (!round) {
-    return nextRoundAt
-      ? `La próxima ronda para postular candidatos nuevos abre el ${longDay(nextRoundAt)}.`
-      : "Por ahora no hay ronda para postular candidatos.";
-  }
+export function roundSentence(round: Round | null, now: number, nextRoundAt: string | null, t: ForumTexts): string {
+  const f = t.ciclo.frase;
+  if (!round) return nextRoundAt ? f.proxima(longDay(nextRoundAt, t.localidad)) : f.sinRonda;
   const left = (iso: string | null) => {
     const d = daysUntil(iso, now);
-    return d <= 1 ? "menos de un día" : `${d} días`;
+    return d <= 1 ? t.tiempo.menosDeUnDia : t.tiempo.dias(d);
   };
   switch (round.phase) {
     case "upcoming":
-      return `La ronda abre el ${longDay(round.opens_at!)}.`;
+      return f.abre(longDay(round.opens_at!, t.localidad));
     case "nomination":
-      return `Puedes postular candidatos durante ${left(round.nominations_close_at)} más.`;
+      return f.postular(left(round.nominations_close_at));
     case "curation":
-      return round.closes_at && Date.parse(round.closes_at) <= now
-        ? "El equipo está por cerrar la lista final."
-        : `El equipo cura las postulaciones; la lista final se cierra en ${left(round.closes_at)}.`;
+      return round.closes_at && Date.parse(round.closes_at) <= now ? f.porCerrar : f.curando(left(round.closes_at));
     default:
-      return "La lista final de esta ronda ya está cerrada.";
+      return f.cerrada;
   }
 }
 
@@ -273,16 +275,26 @@ export function sortNominations(list: Nomination[]): Nomination[] {
   return [...list].sort((x, y) => weight(x) - weight(y) || y.supports - x.supports || x.id - y.id);
 }
 
+/** Las palabras del registro (`moderacion.registro` del diccionario). Cada
+ * acción es una frase con `{que}` donde va aquello sobre lo que se decidió. */
+export type LogTexts = {
+  acciones: Record<string, string>;
+  objetos: Record<string, string>;
+  ronda: (n: number) => string;
+};
+
 /** Una frase para cada entrada del registro público de moderación. */
-export function describeLog(entry: LogEntry): string {
-  const action = ACTION_LABEL[entry.action] ?? entry.action;
+export function describeLog(entry: LogEntry, t: LogTexts): string {
   const d = entry.details ?? {};
   const name = typeof d.name === "string" ? `“${d.name}”` : "";
   const address = typeof d.address === "string" ? d.address : "";
   const ranking = typeof d.slug === "string" && entry.target_kind === "ranking" ? `${d.community}/${d.slug}` : "";
-  const round = typeof d.round === "number" ? `ronda ${d.round}` : "";
-  const target = name || address || ranking || round || TARGET_LABEL[entry.target_kind] || entry.target_kind;
-  return `${action} ${target}`.trim();
+  const round = typeof d.round === "number" ? t.ronda(d.round) : "";
+  const known = Object.hasOwn(t.objetos, entry.target_kind) ? t.objetos[entry.target_kind] : entry.target_kind;
+  const target = name || address || ranking || round || known;
+  const action = Object.hasOwn(t.acciones, entry.action) ? t.acciones[entry.action] : `${entry.action} {que}`;
+  // Con función: un nombre que traiga "$&" se escribe tal cual, sin trucos de replace.
+  return action.replace("{que}", () => target).trim();
 }
 
 // ---- Firmas con la wallet (XRPL) ----

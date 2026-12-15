@@ -1,4 +1,6 @@
+"use client";
 import type { ReactNode } from "react";
+import { useTextos } from "./Idioma";
 
 type Props = {
   id: string;
@@ -12,13 +14,14 @@ type Props = {
 // una tabla. Los lectores de pantalla leen el resumen y la tabla; la
 // gráfica es para los ojos.
 export default function ChartFigure({ id, title, summary, children, table }: Props) {
+  const t = useTextos();
   return (
     <section className="card" aria-labelledby={`${id}-titulo`}>
       <h2 id={`${id}-titulo`}>{title}</h2>
       <p className="summary">{summary}</p>
       {children}
       <details className="data-table">
-        <summary>Ver los datos como tabla</summary>
+        <summary>{t.graficas.verTabla}</summary>
         <div className="table-scroll">
           <table>
             <caption>{table.caption}</caption>

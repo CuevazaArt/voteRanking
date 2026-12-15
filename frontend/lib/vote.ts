@@ -54,13 +54,23 @@ export function voteCostDrops(voteNumber: number, unitDrops: number): number {
   return unitDrops * Math.max(0, voteNumber - 1) ** 2;
 }
 
+/** Las palabras de la espera en un idioma (`tiempo` del diccionario). */
+export type WaitTexts = {
+  dias: (n: number) => string;
+  horas: (n: number) => string;
+  minutos: (n: number) => string;
+  menosDeUnMinuto: string;
+};
+
 /** 1500 drops -> "0.0015 XRP". En Testnet es XRP de prueba, sin valor. */
-export function formatXrp(drops: number): string {
+export function formatXrp(drops: number, localidad: string): string {
   const xrp = drops / DROPS_PER_XRP;
-  return `${xrp.toLocaleString("es-MX", { maximumFractionDigits: 6 })} XRP`;
+  return `${xrp.toLocaleString(localidad, { maximumFractionDigits: 6 })} XRP`;
 }
 
-export const formatCost = (drops: number) => (drops <= 0 ? "gratis" : formatXrp(drops));
+/** Lo mismo, pero un costo de cero se dice con la palabra del idioma ("gratis"). */
+export const formatCost = (drops: number, localidad: string, gratis: string) =>
+  (drops <= 0 ? gratis : formatXrp(drops, localidad));
 
 /** "rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY" -> "rPEPP…6GDY". */
 export function shortAddress(address: string): string {
@@ -68,13 +78,12 @@ export function shortAddress(address: string): string {
 }
 
 /** Cuánto falta, en palabras: "3 días", "5 horas", "12 minutos". */
-export function waitText(seconds: number): string {
+export function waitText(seconds: number, t: WaitTexts): string {
   const s = Math.max(0, Math.ceil(seconds));
-  const say = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-  if (s >= 86400) return say(Math.ceil(s / 86400), "día", "días");
-  if (s >= 3600) return say(Math.ceil(s / 3600), "hora", "horas");
-  if (s >= 60) return say(Math.ceil(s / 60), "minuto", "minutos");
-  return "menos de un minuto";
+  if (s >= 86400) return t.dias(Math.ceil(s / 86400));
+  if (s >= 3600) return t.horas(Math.ceil(s / 3600));
+  if (s >= 60) return t.minutos(Math.ceil(s / 60));
+  return t.menosDeUnMinuto;
 }
 
 // ---- Qué puede hacer el fan con un candidato ----
@@ -119,21 +128,17 @@ export function celebrationPower(verdict: Pick<VoteVerdict, "kind" | "vote_numbe
   return verdict.kind === "paid" ? Math.max(2, verdict.vote_number ?? 2) : 1;
 }
 
-const REASONS: Record<string, string> = {
-  unknown_ranking: "Ese ranking no existe en el catálogo.",
-  no_season: "No hay una temporada abierta en este momento.",
-  unknown_candidate: "Ese candidato no compite en este ranking.",
-  not_yet_member: "Ese candidato todavía no había entrado al ranking.",
-  retired_candidate: "Ese candidato ya fue retirado del ranking.",
-  underpaid: "El pago no alcanzó para cubrir el costo de ese voto.",
-  same_candidate: "Tu voto gratis ya estaba con ese candidato.",
-  cooldown: "Todavía no pasa el tiempo de espera para mover tu voto gratis.",
-  paid_cap: "Ya usaste todos tus votos pagados de esta temporada.",
-};
+/** Los motivos por los que el lector no cuenta un pago como voto. */
+export const REJECTIONS = [
+  "unknown_ranking", "no_season", "unknown_candidate", "not_yet_member", "retired_candidate",
+  "underpaid", "same_candidate", "cooldown", "paid_cap",
+] as const;
 
-/** Por qué un pago no contó, en palabras para el fan. */
-export const rejectionText = (reason: string | null | undefined) =>
-  (reason && REASONS[reason]) || "El lector no contó este pago como voto.";
+/** Por qué un pago no contó, en palabras para el fan (`voto.rechazos` del diccionario). */
+export const rejectionText = (
+  reason: string | null | undefined,
+  t: Record<(typeof REJECTIONS)[number] | "otro", string>,
+) => (reason && Object.hasOwn(t, reason) && (t as Record<string, string>)[reason]) || t.otro;
 
 // ---- Modo práctica: las reglas del lector, en chico ----
 

@@ -1,0 +1,1043 @@
+// Todos los textos de la web en español. Es el diccionario de origen: los
+// demás idiomas (en.ts, ja.ts, ko.ts, pt.ts, de.ts) tienen exactamente la
+// misma forma, y TypeScript avisa si a alguno le falta o le sobra algo.
+// Sin React y sin dependencias: se prueba con `npm test`.
+//
+// La voz: de fiesta y de tú, con frases cortas y palabras de todos los días.
+// Cada texto dice una sola cosa. Un botón dice lo que pasa al tocarlo.
+// Ningún texto propio usa una marca registrada de otros (MARCAS_AJENAS).
+//
+// Las frases con {marcas} llevan piezas dentro (lib/i18n/rico.ts): cada idioma
+// conserva las mismas marcas y las pone donde le suene natural.
+
+const LOCALIDAD = "es-MX";
+const numero = (n: number) => n.toLocaleString(LOCALIDAD);
+const cuenta = (n: number, uno: string, varios: string) => `${numero(n)} ${n === 1 ? uno : varios}`;
+const votos = (n: number) => cuenta(n, "voto", "votos");
+const lugar = (n: number) => `${n}º`;
+const dias = (n: number) => cuenta(n, "día", "días");
+const horas = (n: number) => cuenta(n, "hora", "horas");
+const minutos = (n: number) => cuenta(n, "minuto", "minutos");
+const segundos = (n: number) => cuenta(n, "segundo", "segundos");
+const SITIO = {
+  nombre: "voteRanking",
+  lema: "La premiación que nunca termina",
+  /** El título de la pestaña del navegador en la portada. */
+  titulo: "voteRanking: la premiación que nunca termina",
+  descripcion:
+    "Rankings votados por sus fans: públicos, abiertos y para siempre. "
+    + "Elige el orden de lo que amas; cada voto queda escrito en XRPL.",
+};
+
+export const ES = {
+  /** Con qué reglas se escriben los números y las fechas. */
+  localidad: LOCALIDAD,
+
+  /** Lo que el sitio dice de sí mismo: pestaña del navegador, buscadores y redes. */
+  sitio: SITIO,
+
+  comun: {
+    numero,
+    votos,
+    /** Lo que sigue a un número que se anima aparte: "12" + " votos". */
+    unidadDeVotos: (n: number): string => (n === 1 ? " voto" : " votos"),
+    /** "3º". */
+    lugar,
+    /** "3º lugar". */
+    lugarLargo: (n: number) => `${lugar(n)} lugar`,
+    rankings: (n: number) => cuenta(n, "ranking", "rankings"),
+    cargando: "Cargando…",
+    /** Entre el nombre de una comunidad y el de una dimensión, y parecidos. */
+    punto: " · ",
+  },
+
+  tiempo: {
+    dias,
+    horas,
+    minutos,
+    segundos,
+    menosDeUnMinuto: "menos de un minuto",
+    menosDeUnDia: "menos de un día",
+    haceUnMomento: "hace un momento",
+    haceMinutos: (n: number) => `hace ${minutos(n)}`,
+    haceHoras: (n: number) => `hace ${horas(n)}`,
+    ayer: "ayer",
+    /** Con una fecha ya escrita: "el 3 de enero de 2027". */
+    elDia: (fecha: string) => `el ${fecha}`,
+    /** Una temporada con principio y fin: "del 1 dic 2026 al 28 feb 2027". */
+    rango: (inicio: string, fin: string) => `del ${inicio} al ${fin}`,
+    sinFin: (inicio: string) => `desde el ${inicio}, sin fecha de fin`,
+  },
+
+  cabecera: {
+    saltar: "Saltar al contenido",
+    inicio: "voteRanking, inicio",
+    principal: "Principal",
+    /** Los enlaces principales, en el orden en que se muestran. */
+    navegacion: {
+      tendencias: "Tendencias",
+      rankings: "Rankings",
+      red: "La red",
+      buscar: "Buscar",
+      foro: "Foro",
+      guia: "Guía de wallet",
+    },
+    sonido: "Sonido",
+  },
+
+  idioma: {
+    /** Lo que oye quien usa lector de pantalla al llegar al botón. */
+    boton: "Idioma",
+    elegir: "Elige un idioma",
+    actual: "idioma actual",
+  },
+
+  pie: {
+    prototipoFuerte: "Prototipo experimental, solo en la Testnet de XRPL.",
+    prototipo: "No usa dinero real. Se ofrece tal cual, sin garantías. No es una oferta, una apuesta ni una inversión.",
+    marcas:
+      "voteRanking no tiene relación con los dueños de los personajes, obras o marcas que aparecen "
+      + "en los rankings. Los nombres se usan solo como opinión de los fans; las imágenes oficiales solo "
+      + "con licencia y el fan art siempre como fan art.",
+    identidad: "Cómo se ve y cómo suena voteRanking",
+  },
+
+  noEncontrado: {
+    titulo: "No encontramos esa página",
+    texto: "Puede que el ranking no exista todavía o que la dirección tenga un error. Prueba a buscarlo:",
+    volver: "Volver a la portada",
+  },
+
+  portada: {
+    inicio: {
+      titulo: SITIO.lema,
+      entrada:
+        "Aquí el jurado eres tú. Vota el orden de lo que amas: cada voto queda escrito en la cadena, "
+        + "a la vista de todos. Para explorar no necesitas wallet; solo para votar.",
+    },
+
+    /**
+     * El aviso de temporada. `dias` son los días que faltan para el cierre
+     * (0 = cierra hoy) y `cierre` es el último día, ya escrito ("28 feb 2027").
+     */
+    temporada: (temporada: number, cierre: string, faltan: number) => {
+      if (faltan <= 0) return `La temporada ${temporada} cierra hoy. Es el último día para votar.`;
+      const falta = faltan === 1 ? "Queda 1 día" : `Quedan ${numero(faltan)} días`;
+      return `Temporada ${temporada} en marcha, hasta el ${cierre}. ${falta} para votar.`;
+    },
+
+    granRanking: {
+      /** Solo si el lector no manda el título del ranking general. */
+      tituloDeRespaldo: "El gran ranking",
+      resumen:
+        "Cada tema de esta lista es un ranking completo. Vota por el que más te importa: "
+        + "el que termine arriba gana la temporada.",
+      total: (n: number, temporada: number | null | undefined) =>
+        temporada ? `${votos(n)} en la temporada ${temporada}` : votos(n),
+      /** En la fila de un tema: quién va primero en su ranking, con enlace al ranking. */
+      lider: "Va primero {lider} en {ranking}",
+      sinVotos: "Aún sin votos en {ranking}",
+      /** Lo que se anuncia cuando el ranking general se mueve. */
+      fiesta: {
+        finDeTemporada: "Terminó la temporada",
+        nuevoLider: (nombre: string) => `${nombre} pasó al primer lugar`,
+        hito: (n: number) => `El ranking general llegó a ${numero(n)} votos`,
+        subio: (nombre: string, puesto: number) => `${nombre} subió al ${lugar(puesto)} lugar`,
+        racha: "Racha de votos en el ranking general",
+      },
+    },
+
+    despedida: {
+      titulo: "Despedidas",
+      resumen: "Estos temas dejaron el gran ranking. Gracias por cada voto.",
+      /** En la fila de un tema que se va: lo que falta, con las dos medidas más grandes. */
+      cuentaAtras: (d: number, h: number, m: number, s: number) => {
+        const partes = [[d, dias], [h, horas], [m, minutos], [s, segundos]] as const;
+        const desde = partes.findIndex(([n]) => n > 0);
+        if (desde < 0) return "Se despide ahora";
+        const dichas = partes.slice(desde, desde + 2).filter(([n]) => n > 0).map(([n, decir]) => decir(n));
+        return `Se despide en ${dichas.join(" y ")}`;
+      },
+      /** Para quien llega a la fila: por qué tiene cuenta atrás. */
+      porQue: "Todos sus rankings se archivaron. Todavía puedes votarlo.",
+      adios: (nombre: string) => `Hasta pronto, ${nombre}`,
+      cierre: (puesto: number | null, n: number) =>
+        puesto ? `Se fue en el ${lugar(puesto)} lugar, con ${votos(n)}.` : `Se fue con ${votos(n)}.`,
+      /** Lo que oye quien usa lector de pantalla cuando empieza la fiesta de despedida. */
+      aviso: (nombres: string[]) =>
+        nombres.length === 1
+          ? `${nombres[0]} se despidió del gran ranking.`
+          : `${nombres.slice(0, -1).join(", ")} y ${nombres.at(-1)} se despidieron del gran ranking.`,
+    },
+
+    tendencias: {
+      titulo: "Tendencias de la semana",
+      resumen:
+        "Los rankings con más movimiento. Pesan más los votos recientes y cuántos fans distintos votaron.",
+      vacio: "Todavía no hay tendencias: nadie ha votado esta semana. Elige un ranking y da el primer voto.",
+      podio: "Podio actual",
+      carrusel: {
+        /** Cómo se llaman el carrusel y cada una de sus láminas para un lector de pantalla. */
+        rol: "carrusel",
+        lamina: "lámina",
+        /** "2 de 6: Mejor planeta". */
+        posicion: (i: number, total: number, titulo: string) => `${i} de ${total}: ${titulo}`,
+        ver: (i: number, titulo: string) => `Ver ${i}: ${titulo}`,
+        anterior: "Tendencia anterior",
+        siguiente: "Tendencia siguiente",
+        pausar: "Pausar",
+        reanudar: "Reanudar",
+        pausarCarrusel: "Pausar el carrusel",
+        reanudarCarrusel: "Reanudar el carrusel",
+        elegir: "Elegir tendencia",
+        notaQuieta:
+          "Tu sistema pide reducir movimiento, así que el carrusel no avanza solo. Usa las flechas o los puntos.",
+        notaEnMarcha: (s: number) =>
+          `Las tendencias más fuertes se quedan más tiempo en pantalla: esta, unos ${s} segundos. `
+          + "El carrusel se detiene mientras el puntero o el teclado estén encima.",
+      },
+      conVotos: (recientes: number, fans: number) =>
+        `${votos(recientes)} esta semana, de ${cuenta(fans, "fan", "fans")}`,
+      sinVotos: (enTemporada: number) => `Sin votos esta semana; ${votos(enTemporada)} en la temporada`,
+      subio: (nombre: string, desde: number, hasta: number) =>
+        `${nombre} subió del ${lugar(desde)} al ${lugar(hasta)}`,
+    },
+
+    rankings: {
+      titulo: "Todos los rankings",
+      /** Los votos vigentes de la temporada en curso y, si se conocen, los de siempre. */
+      votos: (enTemporada: number, enTotal?: number) =>
+        enTotal === undefined
+          ? `${votos(enTemporada)} esta temporada`
+          : `${votos(enTemporada)} esta temporada, ${numero(enTotal)} en total`,
+      dimensiones: (ranking: string) => `Dimensiones de ${ranking}`,
+      red: "Explorar la red completa",
+    },
+
+    pulso: {
+      titulo: "El pulso de los votos",
+      resumen: "Cada punto es un voto que sigue vigente. Hay una fila por ranking y un color por candidato.",
+    },
+
+    fiesta: {
+      titulo: "Prueba la fiesta",
+      texto:
+        "Así se ve y así suena un voto confirmado. El sonido se apaga con el botón de la cabecera y, "
+        + "si tu sistema pide reducir movimiento, no cae papel picado.",
+      celebrar: "Celebrar un voto",
+      celebrarFuerte: "Celebrar un voto fuerte",
+      sonidosDeInterfaz: "Sonidos de la interfaz",
+    },
+
+    ejemplo:
+      "Estos son datos de ejemplo. El lector de la cadena todavía no está conectado, "
+      + "así que los votos que ves son inventados.",
+  },
+  /** Los valores de temporada y espera son provisionales: se dice en la página. */
+  paradigma: {
+    fuerte: "Valores provisionales:",
+    /** `espera` llega ya escrita ("7 días"). */
+    nota: (meses: number, espera: string, diasParaPostular: number) =>
+      `temporadas de ${meses} meses, ${espera} de espera para mover tu voto gratis y una ronda de `
+      + `miembros nuevos al inicio de cada temporada, con ${diasParaPostular} días para postular.`,
+    tope: (n: number) => `Hasta ${n} votos pagados por wallet en cada temporada.`,
+    cierre: "Se ajustarán con la experiencia.",
+  },
+
+  graficas: {
+    cargando: "Cargando gráfica…",
+    verTabla: "Ver los datos como tabla",
+    /** En la gráfica de posiciones, al pasar por un punto: "3º lugar". */
+    lugar: (n: number) => `${lugar(n)} lugar`,
+  },
+
+  ranking: {
+    podio: "Podio",
+    subio: (n: number) => `subió ${n} ${n === 1 ? "lugar" : "lugares"}`,
+    vistas: {
+      etiqueta: "Vista del ranking",
+      hoy: "Hoy",
+      hoyNota: "votos vigentes de la temporada en curso",
+      historico: "Histórico",
+      historicoNota: "lo que quedó en cada temporada, sumado",
+    },
+    /** En qué etapa está el ranking. */
+    estado: {
+      nomination: "En postulación",
+      curation: "En curado",
+      voting: "En votación",
+      consolidated: "Consolidado",
+      archived: "Archivado",
+    },
+    estadoDeTemporada: { current: "en curso", upcoming: "por empezar", closed: "cerrada" },
+    general: "General",
+    familia: { etiqueta: "Dimensiones de este ranking", titulo: "Míralo por dimensión:" },
+    migas: { etiqueta: "Estás en", inicio: "Inicio" },
+    datos: {
+      /** `rango` llega ya escrito ("del 1 dic 2026 al 28 feb 2027"). */
+      temporada: (n: number, rango: string) => `Temporada ${n}: ${rango}`,
+      quedan: (n: number) => (n === 1 ? "Queda 1 día" : `Quedan ${dias(n)}`),
+      votosEnTotal: (n: number) => `${votos(n)} en total`,
+      votosEnTemporada: (n: number) => `${votos(n)} en esta temporada`,
+    },
+    temporadasNav: { etiqueta: "Temporadas", titulo: "Temporada:" },
+    irAVotar: (temporada: number) =>
+      `Se vota en la temporada que corre: {ir:ir a votar en la temporada ${temporada}}.`,
+    grafica: {
+      tituloHistorico: "Ranking histórico",
+      tituloHoy: "Ranking de hoy",
+      posicionesHistorico: "Posiciones del histórico, de todas las temporadas",
+      posicionesDeTemporada: (temporada: number) => `Posiciones de la temporada ${temporada}`,
+      columnas: {
+        candidato: "Candidato",
+        lugar: "Lugar",
+        votos: "Votos",
+        fans: "Fans",
+        temporadasConVotos: "Temporadas con votos",
+        gratis: "Gratis",
+        pagados: "Pagados",
+        fecha: "Fecha",
+      },
+    },
+    /** Una frase que resume el ranking, para lectores de pantalla. */
+    resumen: {
+      vacio: "Este ranking todavía no tiene miembros.",
+      sinVotos: (historico: boolean, miembros: number) =>
+        `Nadie ha votado ${historico ? "en el histórico" : "hoy"}. ${miembros} miembros empatados en cero.`,
+      puesto: (puesto: number, nombre: string, n: number) => `${lugar(puesto)} ${nombre} con ${votos(n)}`,
+      conVotos: (historico: boolean, total: number, puestos: string[]) =>
+        `${votos(total)} ${historico ? "en el histórico" : "hoy"}. ${puestos.join("; ")}.`,
+    },
+    historia: {
+      titulo: "Cómo se ha movido",
+      resumen: (temporada: number) =>
+        `Lugar de cada candidato a lo largo de la temporada ${temporada}. El primer lugar va arriba.`,
+      tabla: (temporada: number) => `Cambios de posición en la temporada ${temporada}`,
+      enHoy: "La historia de posiciones se guarda por temporada: la ves en la vista {hoy:Hoy}.",
+    },
+    dimensiones: {
+      titulo: "Por dimensión",
+      resumen: (ejes: string[]) =>
+        "Qué parte de los votos tiene cada candidato en el ranking general y en sus dimensiones "
+        + `(${ejes.join(", ")}). Cada dimensión es su propia votación.`,
+      tabla: "Porcentaje de votos por dimensión",
+      /** En la gráfica de dimensiones: el nombre de la vista de barras. */
+    },
+    temporadas: {
+      titulo: "Temporadas",
+      resumen:
+        "Al cerrar, cada temporada guarda una foto con su huella: cualquiera puede recalcularla leyendo la cadena.",
+      tabla: "Temporadas de este ranking",
+      columnas: { temporada: "Temporada", fechas: "Fechas", estado: "Estado", huella: "Huella de la foto" },
+    },
+  },
+
+  /** La página que se comparte después de votar: "Voté por X". */
+  compartido: {
+    tituloDeRespaldo: "Voto",
+    votePor: "Voté por",
+    titulo: (nombre: string) => `Voté por ${nombre}`,
+    /** `titulo` es el del ranking, que ya termina con su signo. */
+    descripcion: (titulo: string) => `${titulo} Mira cómo va y vota tú también en voteRanking.`,
+    vaEn: (n: number) => `Hoy va en el lugar {lugar} con {votos} ${n === 1 ? "voto" : "votos"} en esta temporada.`,
+    ver: "Ver el ranking y votar",
+    imagen: "La imagen para compartir: {descargar:descargarla}.",
+    alt: (nombre: string, titulo: string) => `Tarjeta: voté por ${nombre} en ${titulo}`,
+    /** Al pie de la imagen para compartir. */
+    pieDeImagen: (puesto: number, n: number) => `Lugar ${puesto} · ${votos(n)}`,
+    noExiste: "No existe",
+  },
+  red: {
+    titulo: "La red",
+    entrada:
+      "voteRanking no es un árbol fijo: es una red de comunidades, categorías, dimensiones y candidatos. "
+      + "Un candidato puede estar en varias ramas a la vez. Este dibujo es una forma de verla.",
+    mapa: {
+      titulo: "El mapa",
+      resumen: (nodos: number, rankings: number, relaciones: number) =>
+        `${cuenta(nodos, "nodo", "nodos")}, ${cuenta(rankings, "ranking", "rankings")} y `
+        + `${cuenta(relaciones, "relación", "relaciones")}. Los rombos son rankings: tócalos para abrirlos. `
+        + "Arrastra para mover y pellizca o usa la rueda para acercar.",
+    },
+    lista: {
+      titulo: "La red en lista",
+      resumen: "Lo mismo que el mapa, para leer con calma o con lector de pantalla.",
+      porComunidad: "Rankings por comunidad",
+      todas: (n: number) => `Todas las relaciones (${numero(n)})`,
+    },
+    /** Cada relación, como frase: {a} y {b} son los dos extremos y {r:…} lo que los une. */
+    relaciones: {
+      "pertenece-a": "{a} {r:pertenece a} {b}",
+      "subcategoria-de": "{a} {r:es subcategoría de} {b}",
+      "subdimension-de": "{a} {r:es subdimensión de} {b}",
+      "relacionado-con": "{a} {r:está relacionado con} {b}",
+      "compite-en": "{a} {r:compite en} {b}",
+      "se-ancla-en": "{a} {r:se ancla en} {b}",
+      mide: "{a} {r:mide} {b}",
+      "dimension-de": "{a} {r:es dimensión de} {b}",
+    },
+    /** Los tipos de nodo, en la leyenda del mapa. */
+    tipos: {
+      ranking: "Ranking",
+      comunidad: "Comunidad",
+      categoria: "Categoría",
+      dimension: "Dimensión",
+      candidato: "Candidato",
+      otro: "Otro",
+    },
+  },
+
+  buscar: {
+    caja: {
+      etiqueta: "Busca un ranking, un candidato o una comunidad",
+      ejemplo: "Busca un ranking, un candidato, una comunidad…",
+      boton: "Buscar",
+    },
+    titulo: "Buscar",
+    entrada: "Encuentra un ranking, un candidato, una comunidad o una dimensión. No importan los acentos.",
+    resultados: (n: number, q: string) => `${cuenta(n, "resultado", "resultados")} para «${q}».`,
+    nada: (q: string) => `Nada coincide con «${q}».`,
+    prueba: "Prueba con otra palabra, o explora {rankings:todos los rankings} y {red:la red}.",
+    rankings: "Rankings",
+    dimension: (nombre: string) => `dimensión ${nombre}`,
+    candidatos: "Candidatos",
+    /** En qué lugar va un candidato en un ranking; {ranking} es el enlace al ranking. */
+    conLugar: (puesto: number) => `${lugar(puesto)} en {ranking}`,
+    sinLugar: "En {ranking}",
+    votosHoy: (n: number) => `${votos(n)} hoy`,
+    sinRanking: "todavía no compite en ningún ranking",
+    enLaRed: "En la red",
+    verEnLaRed: "Verla en la red",
+  },
+  /** Votar: la mesa de candidatos y la hoja que sube al tocar "Votar". */
+  voto: {
+    mesa: {
+      titulo: "Vota",
+      sinTemporada: "No hay una temporada abierta en este momento, así que por ahora no se puede votar.",
+      sinWallet:
+        "Tu primer voto de la temporada es gratis y lo puedes mover. Para explorar no necesitas wallet: "
+        + "solo te la pedimos cuando toques Votar. {guia:Cómo crear una wallet de prueba}.",
+      sinVotar: "Aún no votas en esta temporada: tu primer voto es gratis.",
+      /** `{nombre}` es el candidato que tiene el voto gratis. */
+      gratisCon: (yaSePuedeMover: boolean, espera: string) => (yaSePuedeMover
+        ? "Tu voto gratis está con {nombre} y ya lo puedes mover."
+        : `Tu voto gratis está con {nombre}; lo podrás mover en ${espera}.`),
+      pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
+        ? `Te quedan ${quedan} de ${tope} votos pagados; el siguiente cuesta ${costo}.`
+        : `Ya usaste tus ${tope} votos pagados de esta temporada.`),
+      practicaFuerte: "Modo práctica.",
+      practica:
+        "Todavía no hay conexión con Xaman: estos votos se guardan solo en este navegador y no van a la cadena. "
+        + "Sirven para probar cómo se siente votar.",
+      borrar: "Borrar mis votos de práctica",
+      tuVotoGratis: "Tu voto gratis",
+      votosTuyos: (n: number) => `${n} votos tuyos`,
+      votarPor: (nombre: string) => `Votar por ${nombre}`,
+      votar: "Votar",
+      reglas: (espera: string, tope: number, precios: string[]) =>
+        `Voto gratis: uno por wallet en cada temporada, y se puede mover cada ${espera}. `
+        + `Votos pagados: hasta ${tope} por temporada, cada uno más caro que el anterior (${precios.join(", ")}…), `
+        + "y quedan fijos. Son valores provisionales.",
+    },
+    hoja: {
+      pasos: { etiqueta: "Pasos del voto", elegir: "Elegir", firmar: "Firmar", confirmar: "Confirmar", listo: "Listo: " },
+      cerrar: "Cerrar",
+      titulo: {
+        confirmado: "¡Voto confirmado!",
+        rechazado: "Este pago no contó como voto",
+        votarPor: (nombre: string) => `Votar por ${nombre}`,
+      },
+      firma: {
+        practica: "Firmando con la wallet de práctica…",
+        preparando: "Preparando la solicitud de firma…",
+        enviada: "Te enviamos la solicitud a Xaman en tu teléfono. También puedes abrirla desde aquí.",
+        abre: "Abre Xaman para revisar y firmar el voto.",
+        abrir: "Abrir Xaman para firmar",
+        qrAlt: "Código QR de la solicitud de firma",
+        qrPie: "En la computadora: escanéalo con Xaman.",
+        esperando: "Esperando tu firma",
+      },
+      firmado: {
+        linea: "¡Firmado! Tu voto va en camino.",
+        practica: "Confirmando en modo práctica",
+        cadena: "Esperando a que la cadena lo confirme",
+      },
+      hecho: {
+        sello: "Voto confirmado",
+        movido: (de: string, a: string) => `Moviste tu voto gratis de ${de} a ${a}.`,
+        pagado: (nombre: string) => `Tu voto pagado ya suma para ${nombre} y queda fijo toda la temporada.`,
+        gratis: (nombre: string, espera: string) =>
+          `Tu voto gratis está con ${nombre}. Lo puedes mover después de ${espera}.`,
+        /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
+        posicion: (votos: number) => `{nombre} va en el lugar {lugar} con {votos} ${votos === 1 ? "voto" : "votos"}.`,
+        practica: "Fue un voto de práctica: se guardó solo en este navegador.",
+      },
+      tarde: "Tu voto quedó firmado, pero el lector todavía no lo ve. Aparecerá en el ranking en unos momentos.",
+      errores: {
+        sinCuenta:
+          "El lector todavía no tiene configurada la cuenta del proyecto: aún no se puede votar en la cadena.",
+        cancelada: "Firma cancelada. No se envió ningún voto.",
+        firma: "No se pudo firmar el voto.",
+      },
+      conectar: {
+        gratis: "Tu primer voto de la temporada es gratis.",
+        practica: "Todavía no hay conexión con Xaman, así que se vota con una wallet de práctica: nada va a la cadena.",
+        xaman: "Para votar, conecta tu wallet Xaman en la Testnet.",
+        conectando: "Conectando…",
+        usarPractica: "Usar la wallet de práctica",
+        conectarXaman: "Conectar Xaman",
+        guia: "¿No tienes wallet? Así se crea una de prueba",
+      },
+      opciones: {
+        sinLector: "No pude leer tus votos en el lector, así que el costo mostrado puede no ser exacto.",
+        gratis: (nombre: string) => `Dar mi voto gratis a ${nombre}`,
+        gratisNota: (espera: string) => `No cuesta y lo puedes mover después de ${espera}.`,
+        mover: "Mover aquí mi voto gratis",
+        moverNota: (de: string) => `Ahora está con ${de}. Moverlo no cuesta.`,
+        moverEspera: (de: string, espera: string) =>
+          `Tu voto gratis está con ${de}. Podrás moverlo aquí en ${espera}.`,
+        pagado: (costo: string) => `Sumar un voto pagado por ${costo}`,
+        pagadoNota: (numero: number, tope: number, nombre: string) =>
+          `Sería tu voto pagado ${numero} de ${tope} en esta temporada y queda fijo en ${nombre}. `
+          + "Cada uno cuesta más que el anterior. En la Testnet se paga con XRP de prueba, sin valor.",
+        pagadoTope: (tope: number) => `Ya usaste tus ${tope} votos pagados de esta temporada.`,
+      },
+      acciones: {
+        compartir: "Compartir",
+        otraVez: "Votar otra vez",
+        volver: "Volver",
+        copiado: "Enlace copiado.",
+      },
+      /** El texto que se comparte después de votar. */
+      compartir: (nombre: string, ranking: string) => `Voté por ${nombre} en «${ranking}». ¿Y tú?`,
+      sigue: "Puedes cerrar esta hoja: el voto sigue su camino.",
+    },
+    /** Por qué el lector no contó un pago como voto. */
+    rechazos: {
+      unknown_ranking: "Ese ranking no existe en el catálogo.",
+      no_season: "No hay una temporada abierta en este momento.",
+      unknown_candidate: "Ese candidato no compite en este ranking.",
+      not_yet_member: "Ese candidato todavía no había entrado al ranking.",
+      retired_candidate: "Ese candidato ya fue retirado del ranking.",
+      underpaid: "El pago no alcanzó para cubrir el costo de ese voto.",
+      same_candidate: "Tu voto gratis ya estaba con ese candidato.",
+      cooldown: "Todavía no pasa el tiempo de espera para mover tu voto gratis.",
+      paid_cap: "Ya usaste todos tus votos pagados de esta temporada.",
+      otro: "El lector no contó este pago como voto.",
+    },
+    gratis: "gratis",
+  },
+
+  /** La wallet en la cabecera y lo que puede fallar al usarla. */
+  wallet: {
+    conectando: "Conectando…",
+    practica: "Wallet de práctica",
+    conectar: "Conectar wallet",
+    conectadaPractica: "Wallet de práctica conectada: ",
+    conectada: "Wallet conectada: ",
+    prefijoPractica: "Práctica: ",
+    salir: "Salir",
+    /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
+    errores: {
+      conectar: "No se pudo conectar tu wallet",
+      sin_clave: "Falta la clave de Xaman en la configuración del sitio",
+      no_es_prueba: "{red} no es una red de prueba",
+      no_lista: "Xaman no está listo para firmar",
+      sin_solicitud: "Xaman no creó la solicitud",
+      sin_cuenta: "No se pudo leer tu wallet",
+      sin_firma: "Xaman no devolvió la firma",
+    },
+  },
+
+  /** El foro: hilos, mensajes, reportes. */
+  foro: {
+    titulo: "Foro",
+    tituloHilo: "Hilo del foro",
+    entrada:
+      "Aquí se postulan candidatos, se discuten las listas y se proponen rankings nuevos. Cualquiera puede leer; "
+      + "para escribir se entra con la wallet.",
+    moderacion: "{enlace:Moderación y registro público}: qué se ocultó, quién lo decidió y por qué.",
+    filtros: {
+      etiqueta: "Tipo de hilo",
+      todo: "Todo",
+      discussion: "Conversaciones",
+      nomination: "Postulaciones",
+      ranking_proposal: "Propuestas de ranking",
+    },
+    tipos: { discussion: "Conversación", nomination: "Postulación", ranking_proposal: "Propuesta de ranking" },
+    roles: { fan: "Fan", moderator: "Moderación", admin: "Admin" },
+    /** Motivos para reportar algo. */
+    motivos: {
+      spam: "Es spam o publicidad",
+      abuse: "Ataca o acosa a alguien",
+      off_topic: "No tiene que ver con el tema",
+      illegal: "Puede ser ilegal",
+      rights: "Usa algo sin permiso de su dueño",
+      other: "Otro motivo",
+    },
+    cargandoHilos: "Cargando hilos…",
+    vacio: "Todavía no hay hilos aquí.",
+    vacioDentro: "Abre el primero abajo.",
+    vacioFuera: "Entra con tu wallet para abrir el primero.",
+    fila: {
+      en: (ranking: string) => `en ${ranking}`,
+      mensajes: (n: number) => cuenta(n, "mensaje", "mensajes"),
+      ultimo: (hace: string) => `último ${hace}`,
+      cerrado: "cerrado a respuestas",
+      oculto: "oculto por moderación",
+    },
+    nuevo: {
+      titulo: "Abrir un hilo",
+      que: "Qué quieres abrir",
+      conversacion: "Una conversación",
+      propuesta: "La propuesta de un ranking nuevo",
+      campoTitulo: "Título",
+      ejemplo: "¿Cuál es el dragón más temido?",
+      campoMensaje: "Mensaje",
+      nota:
+        "Di qué se votaría y qué candidatos entrarían. Por ahora el equipo crea los rankings a partir de estas propuestas.",
+      publicado: "Hilo publicado. {ver:Ver el hilo}",
+      publicando: "Publicando…",
+      publicar: "Publicar hilo",
+    },
+    puerta: {
+      cerrado: "El foro se abre cuando su servidor esté en marcha. Mientras, puedes explorar los rankings.",
+      /** `{direccion}` es la wallet, abreviada. */
+      dentro: (rol: string, practica: boolean) =>
+        `Estás dentro como {direccion}${rol === "admin" ? " (admin)" : rol === "moderator" ? " (moderación)" : ""}`
+        + `${practica ? " con una wallet de práctica" : ""}.`,
+      salir: "Salir del foro",
+      entrando: "Entrando…",
+      entrar: "Entrar con tu wallet",
+      para: {
+        escribir: "Entra para escribir. Leer no la necesita.",
+        responder: "Entra para responder. Leer no la necesita.",
+        postular: "Entra para postular o apoyar. Leer no la necesita.",
+        equipo: "Entra si eres del equipo. Leer no la necesita.",
+      },
+    },
+    firma: {
+      fuerte: "Firma en Xaman para entrar al foro.",
+      texto: "Firmar no cuesta nada y no se envía a la cadena.",
+      aviso: "Te mandamos un aviso al teléfono.",
+      abrelo: "Ábrelo con el botón o escanea el código.",
+      abrir: "Abrir Xaman",
+      qrAlt: "Código QR para firmar la entrada al foro",
+      sinFirma: "No firmaste, así que no entraste. Puedes intentarlo cuando quieras.",
+    },
+    /** Lo que puede fallar, por código. En español, los avisos del servidor
+     * del foro ya llegan escritos; los demás idiomas traen aquí su versión. */
+    errores: {
+      error: "Algo falló en el foro.",
+      offline: "No hay conexión. Revisa tu internet e inténtalo otra vez.",
+      bad_data: "Revisa los datos: algo no tiene el formato esperado.",
+      no_sign: "Esta wallet todavía no puede firmar para entrar al foro.",
+      practice_disabled: "Este servidor no acepta wallets de práctica en el foro. Conecta Xaman para entrar.",
+      entrar: "No se pudo entrar al foro.",
+    } as Record<string, string>,
+    hilo: {
+      noDisponible: "Hilo no disponible",
+      volver: "Volver al foro",
+      cargando: "Cargando el hilo…",
+      migas: "Estás en",
+      postulacion: (estado: string) => `Postulación: ${estado}`,
+      cerrado: "Cerrado a respuestas",
+      oculto: (motivo: string) => `Oculto por moderación${motivo ? `: ${motivo}` : ""}`,
+      notaOculto: "Este hilo está oculto. Para responder, primero hay que restaurarlo.",
+      notaCerrado: "Este hilo está cerrado a respuestas.",
+      abrio: (hace: string) => `abrió el hilo ${hace}`,
+      respondio: (hace: string) => `respondió ${hace}`,
+      retirado: "Su autor retiró este mensaje.",
+      ocultoRevision: "Mensaje oculto por moderación mientras se revisa.",
+      ocultoMod: (motivo: string) => `Oculto${motivo ? `: ${motivo}` : ""}. Solo moderación lo ve.`,
+      confirmarRetiro: "¿Retirar tu mensaje? Su texto se borra para siempre.",
+      retirar: "Retirar mi mensaje",
+      reportar: "Reportar",
+      sinRevisar: (n: number) => `${n} reportes sin revisar`,
+      reporte: {
+        elige: "Elige un motivo.",
+        ya: "Ya lo habías reportado.",
+        ocultado: "Gracias. Con tu reporte se ocultó hasta que moderación lo revise.",
+        gracias: "Gracias. Moderación lo va a revisar.",
+        porQue: "¿Por qué lo reportas?",
+        porQueHilo: "¿Por qué lo reportas (se reporta el hilo completo)?",
+        nota: "Algo más para moderación (opcional)",
+        privado: "Tu reporte no se publica: el registro de moderación nunca dice quién reportó.",
+        mandar: "Mandar reporte",
+        cancelar: "Cancelar",
+      },
+      mod: {
+        ocultar: "Ocultar",
+        dejarVisible: "Dejar visible",
+        seQueda: "Revisado: se queda",
+        cerrar: "Cerrar a respuestas",
+        reabrir: "Reabrir",
+        elHilo: "el hilo",
+        elMensaje: "el mensaje",
+        motivo: "Motivo (se publica en el registro)",
+        cancelar: "Cancelar",
+      },
+      responder: { titulo: "Responder", publicando: "Publicando…", publicar: "Publicar respuesta" },
+    },
+    /** Avisos de un campo mal llenado; `campo` es uno de `campos`. */
+    largo: {
+      falta: (campo: string) => `${campo}: falta escribirlo.`,
+      corto: (campo: string, minimo: number) => `${campo}: necesita al menos ${minimo} caracteres.`,
+      largo: (campo: string, maximo: number, lleva: number) =>
+        `${campo}: puede tener hasta ${maximo} caracteres (lleva ${lleva}).`,
+    },
+    campos: {
+      titulo: "Título",
+      mensaje: "Mensaje",
+      respuesta: "Respuesta",
+      motivo: "Motivo",
+      pregunta: "Pregunta",
+      nombre: "Nombre",
+      porQue: "Por qué",
+    },
+  },
+
+  /** El ciclo de un ranking: postular, curar, lista final. */
+  ciclo: {
+    titulo: {
+      fundadora: "Arma la lista fundadora",
+      nuevos: "Ronda de miembros nuevos",
+      sinRonda: "Cómo se arma la lista",
+    },
+    /** Qué le dice la página a un fan sobre la ronda, en una frase. */
+    frase: {
+      proxima: (fecha: string) => `La próxima ronda para postular candidatos nuevos abre el ${fecha}.`,
+      sinRonda: "Por ahora no hay ronda para postular candidatos.",
+      abre: (fecha: string) => `La ronda abre el ${fecha}.`,
+      postular: (falta: string) => `Puedes postular candidatos durante ${falta} más.`,
+      porCerrar: "El equipo está por cerrar la lista final.",
+      curando: (falta: string) => `El equipo cura las postulaciones; la lista final se cierra en ${falta}.`,
+      cerrada: "La lista final de esta ronda ya está cerrada.",
+    },
+    postulaciones: "Postulaciones de esta ronda",
+    nadie: "Todavía nadie postula.",
+    primera: "Puedes ser la primera persona.",
+    nota: (etapa: string, diasParaPostular: number, diasParaCurar: number) =>
+      `Etapa: ${etapa}. Plazos provisionales: ${diasParaPostular} días para postular y ${diasParaCurar} para curar; `
+      + "se ajustan con la experiencia. Postular y apoyar es gratis y no toca la cadena.",
+    cinta: {
+      etiqueta: (ronda: number, avance: number) => `Ronda ${ronda}: ${avance}% del camino recorrido`,
+      postular: "Postular",
+      curar: "Curar",
+      hasta: (fecha: string) => `hasta el ${fecha}`,
+      listaFinal: "Lista final",
+      hoy: "Hoy",
+    },
+    estados: {
+      pending: "Por decidir",
+      approved: "Aprobada",
+      merged: "Juntada con otra",
+      rejected: "Rechazada",
+      withdrawn: "Retirada",
+    },
+    fila: {
+      apoyos: (n: number) => cuenta(n, "apoyo", "apoyos"),
+      apoyas: "Apoyas",
+      apoyar: "Apoyar",
+      motivoDelEquipo: (motivo: string) => `Motivo del equipo: ${motivo}`,
+      retirar: "Retirar mi postulación",
+      confirmarRetiro: (nombre: string) => `¿Retirar la postulación de ${nombre}?`,
+    },
+    curar: {
+      aprobar: "Aprobar",
+      juntarCon: "Juntar con otra",
+      juntar: "Juntar",
+      rechazar: "Rechazar",
+      slug: "Nombre corto del candidato (va en los votos; no se cambia después)",
+      seJunta: "Se junta con",
+      motivo: "Motivo (se publica)",
+      cancelar: "Cancelar",
+      slugMalo: "El nombre corto lleva minúsculas, números y guiones.",
+      eligeCual: "Elige con cuál se junta.",
+    },
+    postular: {
+      titulo: "Postular un candidato",
+      nombre: "Nombre",
+      porQue: "Por qué debe estar en este ranking",
+      nota: "Se abre un hilo para discutirla. Al postular también la apoyas.",
+      postulando: "Postulando…",
+      postular: "Postular",
+    },
+    cierre: {
+      fuerte: "La curación terminó.",
+      texto: (fundadora: boolean) =>
+        `Cierra la lista para que los aprobados empiecen a competir${fundadora ? " y arranque la primera temporada" : ""}.`,
+      boton: "Cerrar la lista final",
+      confirmar:
+        "¿Cerrar la lista final? Los aprobados entran a competir desde ahora y ya no se puede deshacer.",
+    },
+    huella: {
+      resumen: (ronda: number, publicada: boolean) =>
+        `Huella de la lista final de la ronda ${ronda}${publicada ? ": publicada en XRPL" : ""}`,
+      /** `{fecha}` y `{huella}` llegan como piezas. */
+      cerrada:
+        "La lista se cerró el {fecha}. Su huella SHA-256 es {huella}. Cualquiera puede rehacerla con el texto de abajo.",
+      publicada: "Publicada en la Testnet de XRPL en la transacción {tx}.",
+      publica:
+        "Publica la huella desde Xaman con la cuenta del proyecto. Es un AccountSet sin cambios: "
+        + "solo cuesta la comisión de red de la Testnet.",
+      esperando: "Esperando la firma…",
+      boton: "Publicar la huella en XRPL",
+      abrir: "Abrir Xaman para firmar",
+      yaPublicada: "¿Ya la publicaste? Pega el identificador de la transacción",
+      comprobar: "Comprobar",
+      sinPublicar: "Todavía no se publica en la cadena.",
+      noPuede: "Esta wallet no puede publicar la huella. Usa Xaman con la cuenta del proyecto.",
+      faltaCuenta: "Falta la cuenta del proyecto en la configuración del servidor.",
+      sinFirma: "No se firmó. La huella sigue sin publicarse.",
+      espera: (problema: string) =>
+        `${problema}. Si la transacción es nueva, espera unos segundos y comprueba otra vez.`,
+    },
+  },
+
+  /** La página de moderación: la cola del equipo, sus herramientas y el registro público. */
+  moderacion: {
+    tituloDePagina: "Moderación del foro",
+    titulo: "Moderación",
+    entrada:
+      "Los mensajes salen al instante y se revisan después. Lo que se oculta no se borra, y cada decisión queda aquí "
+      + "con su motivo. Nunca se publica quién reportó.",
+    pausas: "Pausas",
+    equipo: { titulo: "El equipo", vacio: "Todavía no hay nadie nombrado." },
+    registro: {
+      titulo: "Registro público",
+      vacio: "Todavía no hay decisiones.",
+      porque: (motivo: string) => ` porque “${motivo}”`,
+      decidio: (rol: string, quien: string, hace: string) => `. Lo decidió ${rol.toLowerCase()} ${quien}, ${hace}.`,
+      automatico: (hace: string) => `. Fue automático, ${hace}.`,
+      /** Cada decisión, con `{que}` en el lugar de aquello sobre lo que se decidió. */
+      acciones: {
+        hide: "Ocultó {que}",
+        restore: "Dejó visible {que}",
+        lock: "Cerró a respuestas {que}",
+        unlock: "Reabrió {que}",
+        auto_hide: "Se ocultó solo por reportes {que}",
+        set_role: "Cambió el rol de {que}",
+        mute: "Pausó a {que}",
+        unmute: "Quitó la pausa a {que}",
+        ranking_created: "Creó el ranking {que}",
+        round_opened: "Abrió una ronda en {que}",
+        nomination_approved: "Aprobó la postulación {que}",
+        nomination_merged: "Juntó la postulación {que}",
+        nomination_rejected: "Rechazó la postulación {que}",
+        round_closed: "Cerró la lista de {que}",
+        list_anchored: "Publicó en XRPL la huella de {que}",
+      },
+      objetos: {
+        post: "un mensaje",
+        thread: "un hilo",
+        member: "una wallet",
+        ranking: "el ranking",
+        nomination: "la postulación",
+      },
+      ronda: (n: number) => `ronda ${n}`,
+    },
+    cola: {
+      titulo: "Por revisar",
+      vacio: "No hay reportes sin revisar.",
+      reportes: (n: number) => cuenta(n, "reporte", "reportes"),
+      /** `{reportes}` y `{hilo}` llegan como piezas. */
+      enHilo: "{reportes} sobre el hilo {hilo}",
+      enMensaje: "{reportes} sobre un mensaje en {hilo}",
+      yaOculto: " (ya oculto)",
+      sinTexto: "Sin texto",
+      detalle: (motivos: string) => `Motivos: ${motivos}. Autor: {autor}.`,
+    },
+    admin: "Herramientas del admin",
+    ranking: {
+      titulo: "Crear un ranking",
+      nota:
+        "Abre su ronda fundadora: 14 días para postular y 7 para curar (provisional). "
+        + "El nombre corto no se puede cambiar después, porque va en los votos.",
+      comunidad: "Comunidad",
+      comunidadEjemplo: "Dragones",
+      comunidadCorta: "Nombre corto de la comunidad",
+      comunidadCortaEjemplo: "dragones",
+      pregunta: "Pregunta del ranking",
+      preguntaEjemplo: "¿Cuál es el dragón más temido?",
+      corto: "Nombre corto del ranking",
+      cortoEjemplo: "mas-temido",
+      descripcion: "Descripción (opcional)",
+      crear: "Crear y abrir postulaciones",
+      comunidadMala: "La comunidad necesita un nombre corto con minúsculas, números y guiones.",
+      rankingMalo: "El ranking necesita un nombre corto con minúsculas, números y guiones.",
+    },
+    nombrar: {
+      titulo: "Nombrar moderación",
+      wallet: "Wallet",
+      motivo: "Motivo (opcional, se publica)",
+      boton: "Nombrar",
+      quitar: "Quitar de moderación",
+    },
+    pausa: {
+      titulo: "Pausar una wallet",
+      nota: "Mientras dura la pausa no puede escribir, postular ni reportar. Leer sí.",
+      wallet: "Wallet",
+      dias: "Días (0 quita la pausa)",
+      motivo: "Motivo (se publica)",
+      pausada: (n: number) => `Pausada por ${dias(n)}.`,
+      quitada: "Pausa quitada.",
+      guardar: "Guardar pausa",
+    },
+  },
+
+  /** La guía para crear una wallet de prueba. `{b:…}` va en negritas. */
+  guia: {
+    titulo: "Crea tu wallet de prueba",
+    descripcion: "Cómo tener una wallet Xaman en la Testnet de XRPL para votar en voteRanking, sin dinero real.",
+    entrada:
+      "Para votar necesitas una wallet. En esta etapa todo ocurre en la Testnet de XRPL: una red de ensayo "
+      + "donde el XRP es de prueba y no vale dinero. No necesitas comprar nada.",
+    pasos: {
+      titulo: "Seis pasos",
+      lista: [
+        "Instala {b:Xaman} en tu celular desde la tienda de aplicaciones oficial y crea una cuenta nueva dentro "
+        + "de la app. Usa una cuenta nueva solo para pruebas, no una donde tengas XRP real.",
+        "Xaman te dará unas palabras o números secretos para recuperar tu cuenta. Guárdalos en papel. "
+        + "{b:Nunca los compartas}: ni voteRanking ni nadie de soporte te los va a pedir.",
+        "En Xaman abre {b:Settings}, luego {b:Advanced}, y enciende {b:Developer mode}.",
+        "Vuelve al inicio, toca el botón de red (arriba a la derecha) y elige {b:XRPL Testnet}.",
+        "Toca {b:Activate your account} y sigue las indicaciones. Al terminar verás XRP de prueba en tu cuenta. "
+        + "Si la app no te lo ofrece, puedes pedirlo en la {llave:llave de XRP de prueba de xrpl.org}.",
+        "Regresa a voteRanking, abre un ranking y toca {b:Votar}. La página te pedirá conectar Xaman y firmar ahí tu voto.",
+      ],
+      nota:
+        "Los nombres de los menús están en inglés porque así aparecen en Xaman. "
+        + "Si algo no coincide, sigue la {ayuda:ayuda oficial de Xaman}.",
+    },
+    dudas: {
+      titulo: "Dudas comunes",
+      lista: [
+        {
+          pregunta: "¿Cuesta algo votar?",
+          respuesta:
+            "Tu primer voto de cada temporada es gratis y lo puedes mover. Los votos extra se pagan con XRP de "
+            + "prueba, que no vale dinero. Cada voto es un pago mínimo en la Testnet con una nota que dice por "
+            + "quién votas: por eso cualquiera puede contar los votos.",
+        },
+        {
+          pregunta: "¿Puedo explorar sin wallet?",
+          respuesta:
+            "Sí. Los rankings, las gráficas y la historia se ven sin conectar nada. La wallet solo se usa para votar.",
+        },
+        {
+          pregunta: "¿Qué ve voteRanking de mi wallet?",
+          respuesta: "Solo tu dirección pública y los votos que firmas. Nunca tus claves: la firma ocurre dentro de Xaman.",
+        },
+      ],
+    },
+    verRankings: "Ver los rankings",
+  },
+
+  /** La página de muestra de la identidad "Verbena". */
+  identidad: {
+    titulo: "Identidad: Verbena",
+    descripcion:
+      "Cómo se ve y cómo suena voteRanking: los colores, la letra, la marca, los sonidos y las imágenes propias.",
+    encabezado: "Verbena: así se ve y así suena voteRanking",
+    entrada:
+      "Una noche de feria: papel picado, banderines y una marimba. Esta página es la muestra de la identidad. "
+      + "Lo que ves y oyes aquí es lo mismo que usa todo el sitio.",
+    marca: {
+      titulo: "La marca",
+      nota: "Un podio de papel picado: tres barras con los colores de los tres primeros lugares.",
+    },
+    colores: {
+      titulo: "Los colores",
+      nombres: {
+        noche: "Noche",
+        noche2: "Noche alta",
+        papel: "Papel",
+        cempasuchil: "Cempasúchil",
+        turquesa: "Turquesa",
+        rosa: "Rosa",
+        jacaranda: "Jacaranda",
+        lima: "Lima",
+      },
+      usos: {
+        noche: "El fondo de todo el sitio.",
+        noche2: "Lo que se abre encima: hojas y avisos.",
+        papel: "El texto.",
+        cempasuchil: "El primer lugar y el botón principal.",
+        turquesa: "El segundo lugar y los enlaces.",
+        rosa: "El tercer lugar y los avisos de error.",
+        jacaranda: "Las tarjetas y las guías de las gráficas.",
+        lima: "Lo que salió bien: voto firmado, voto confirmado.",
+      },
+      graficas: "Los colores de las gráficas",
+      graficasNota: "Cada postulado recibe siempre el mismo color, de esta lista de diez.",
+      graficasEtiqueta: "Los diez colores de las gráficas",
+    },
+    letra: {
+      titulo: "La letra",
+      titular: "El jurado eres tú",
+      titularNota: "Bricolage Grotesque, apretada y gruesa, para los títulos y los lugares.",
+      texto: "Vota el orden de lo que amas: cada voto queda escrito en la cadena, a la vista de todos.",
+      textoNota:
+        "Atkinson Hyperlegible Next para leer: está dibujada para que ninguna letra se confunda con otra.",
+    },
+    sonido: {
+      titulo: "El sonido",
+      nota: "Marimba, palmas y sonaja, todo en sol mayor. El sonido se hace en tu navegador: no hay archivos de audio.",
+    },
+    sonidos: {
+      nombres: {
+        tocar: "Tocar un botón",
+        cambiar: "Cambiar de vista",
+        sube: "Alguien sube de lugar",
+        baja: "Alguien baja de lugar",
+        firmado: "Voto firmado",
+        confirmado: "Voto confirmado",
+        masPeso: "Voto con más peso",
+        muchoPeso: "Voto con mucho peso",
+        cuentaAtras: "Cuenta atrás",
+        ultimoPaso: "Último paso de la cuenta",
+        despedida: "Despedida de un ranking",
+      },
+      fiesta: "Ver la fiesta completa",
+      despedida: "Ver la despedida",
+    },
+    imagenes: {
+      titulo: "Las imágenes propias",
+      nota: (n: number) =>
+        `Dibujos originales del proyecto, como hojas de papel picado con una ventana redonda. Estos son los primeros ${n}.`,
+    },
+    emblemas: {
+      titulo: "Los emblemas",
+      nota:
+        "Mientras un postulado no tiene dibujo, lleva un emblema: la misma hoja de papel con una roseta "
+        + "recortada que sale de su nombre. El mismo postulado lleva siempre el mismo emblema.",
+    },
+  },
+
+  /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
+  dibujos: {
+    "planeta-mercurio": "Mercurio, gris y lleno de cráteres, entre estrellas.",
+    venus: "Venus, dorado, envuelto en bandas de nubes.",
+    tierra: "La Tierra, azul con continentes verdes y nubes, y la Luna a un lado.",
+    marte: "Marte, rojo, con su casquete blanco y sus dos lunas pequeñas.",
+    jupiter: "Júpiter, de franjas naranjas y crema, con su gran mancha rosa.",
+    saturno: "Saturno, dorado, rodeado de sus anillos.",
+    urano: "Urano, verde agua, con su anillo delgado casi de pie.",
+    neptuno: "Neptuno, azul intenso, con una mancha oscura y nubes finas.",
+    pluton: "Plutón, color arena, con una región clara en forma de corazón.",
+    pulpo: "Un pulpo rosa de ocho brazos rizados, entre burbujas.",
+    "mariposa-monarca": "Una mariposa monarca de alas naranjas con venas oscuras y orilla de lunares blancos.",
+    ajolote: "Un ajolote rosa que sonríe, con sus branquias como plumas a los lados.",
+    "ballena-azul": "Una ballena azul que nada sobre las olas y lanza su chorro.",
+    colibri: "Un colibrí verde de garganta rosa, con el pico hacia una flor amarilla.",
+    girasol: "Un girasol de pétalos amarillos y centro café lleno de semillas.",
+    dalia: "Una dalia rosa de muchas capas de pétalos.",
+    "flor-de-loto": "Una flor de loto rosa abierta sobre su hoja, en el agua.",
+    sandia: "Media sandía con sus semillas y una rebanada al lado.",
+    fresa: "Una fresa roja con semillas claras y hojas verdes.",
+    aguacate: "Medio aguacate con su hueso.",
+  },
+};
+
+export type Textos = typeof ES;

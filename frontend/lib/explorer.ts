@@ -30,8 +30,27 @@ export const pretty = (slug: string) =>
 export const displayName = (item: { candidate?: string; slug?: string; name?: string | null }) =>
   item.name || pretty(item.candidate ?? item.slug ?? "");
 
-export const plural = (n: number, one: string, many: string) =>
-  `${n.toLocaleString("es-MX")} ${n === 1 ? one : many}`;
+// ---- Textos ----
+// Las frases las pone el diccionario del idioma de la página (lib/i18n). Aquí
+// solo se describe la parte que cada función necesita, para no importar nada.
+
+type TimeTexts = {
+  dias: (n: number) => string;
+  horas: (n: number) => string;
+  minutos: (n: number) => string;
+};
+
+type DateTexts = {
+  localidad: string;
+  tiempo: { rango: (inicio: string, fin: string) => string; sinFin: (inicio: string) => string };
+};
+
+export type SummaryTexts = {
+  vacio: string;
+  sinVotos: (historico: boolean, miembros: number) => string;
+  puesto: (puesto: number, nombre: string, votos: number) => string;
+  conVotos: (historico: boolean, total: number, puestos: string[]) => string;
+};
 
 // ---- Parámetros de la dirección ----
 
@@ -58,23 +77,23 @@ export function parseQuery(value: string | string[] | undefined): string {
 const DAY = 86400;
 
 /** Las fronteras de temporada son a medianoche UTC; se muestran en UTC. */
-export function formatDay(iso: string | number): string {
+export function formatDay(iso: string | number, localidad: string): string {
   const date = typeof iso === "number" ? new Date(iso * 1000) : new Date(iso);
-  return date.toLocaleDateString("es-MX", {
+  return date.toLocaleDateString(localidad, {
     day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
   });
 }
 
 /** "1 dic 2026 al 28 feb 2027". El fin de una temporada no se incluye. */
-export function seasonRange(startsAt: string, endsAt: string | null | undefined): string {
-  const start = formatDay(startsAt);
-  if (!endsAt) return `desde el ${start}, sin fecha de fin`;
-  return `del ${start} al ${lastDay(endsAt)}`;
+export function seasonRange(startsAt: string, endsAt: string | null | undefined, t: DateTexts): string {
+  const start = formatDay(startsAt, t.localidad);
+  if (!endsAt) return t.tiempo.sinFin(start);
+  return t.tiempo.rango(start, lastDay(endsAt, t.localidad));
 }
 
 /** El último día de una temporada que termina en `endsAt` (que no se incluye). */
-export function lastDay(endsAt: string): string {
-  return formatDay(new Date(new Date(endsAt).getTime() - 1000).toISOString());
+export function lastDay(endsAt: string, localidad: string): string {
+  return formatDay(new Date(new Date(endsAt).getTime() - 1000).toISOString(), localidad);
 }
 
 export function daysLeft(endsAt: string | null | undefined, now = Date.now()): number | null {
@@ -82,10 +101,10 @@ export function daysLeft(endsAt: string | null | undefined, now = Date.now()): n
   return Math.max(0, Math.ceil((new Date(endsAt).getTime() - now) / (DAY * 1000)));
 }
 
-export function duration(seconds: number): string {
-  if (seconds % DAY === 0) return plural(seconds / DAY, "día", "días");
-  if (seconds % 3600 === 0) return plural(seconds / 3600, "hora", "horas");
-  return plural(Math.round(seconds / 60), "minuto", "minutos");
+export function duration(seconds: number, t: TimeTexts): string {
+  if (seconds % DAY === 0) return t.dias(seconds / DAY);
+  if (seconds % 3600 === 0) return t.horas(seconds / 3600);
+  return t.minutos(Math.round(seconds / 60));
 }
 
 // ---- Posiciones ----
@@ -256,11 +275,11 @@ export function searchCatalog(catalog: CatalogForSearch, query: string, limit = 
 // ---- Accesibilidad ----
 
 /** Una frase que resume un ranking, para lectores de pantalla. */
-export function describeRanking(rows: RankingRow[], view: View): string {
-  if (!rows.length) return "Este ranking todavía no tiene miembros.";
+export function describeRanking(rows: RankingRow[], view: View, t: SummaryTexts): string {
+  if (!rows.length) return t.vacio;
   const total = rows.reduce((sum, r) => sum + r.votes, 0);
-  const when = view === "alltime" ? "en el histórico" : "hoy";
-  if (!total) return `Nadie ha votado ${when}. ${rows.length} miembros empatados en cero.`;
-  const top = rows.slice(0, 3).map((r) => `${r.position}º ${displayName(r)} con ${plural(r.votes, "voto", "votos")}`);
-  return `${plural(total, "voto", "votos")} ${when}. ${top.join("; ")}.`;
+  const alltime = view === "alltime";
+  if (!total) return t.sinVotos(alltime, rows.length);
+  const top = rows.slice(0, 3).map((r) => t.puesto(r.position, displayName(r), r.votes));
+  return t.conVotos(alltime, total, top);
 }
