@@ -234,6 +234,7 @@ export const EN: Textos = {
     pulso: {
       titulo: "The pulse of the votes",
       resumen: "Each dot is a vote that still counts. There's one row per ranking and one color per candidate.",
+      vacio: "No votes yet. The first one will show up here as a dot.",
     },
 
     fiesta: {

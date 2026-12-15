@@ -17,7 +17,7 @@ import {
 } from "@/lib/api";
 import {
   daysLeft, describeRanking, displayName, formatDay, movement, parseSeason, parseView,
-  pretty, seasonRange,
+  pretty, radarEnIdioma, seasonRange,
 } from "@/lib/explorer";
 import { alternativas, textos, type Textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
@@ -89,12 +89,14 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
   const season = (view === "today" && asked && started.find((s) => s.number === asked)) || current;
   const seasonNumber = season && season.number !== current?.number ? season.number : undefined;
 
-  const [rows, history, radar, config] = await Promise.all([
+  const [rows, history, radarDelLector, config] = await Promise.all([
     fetchRanking(community, ranking, view, seasonNumber),
     fetchHistory(community, ranking, season?.number),
     fetchRadar(community, ranking, view),
     fetchConfig(),
   ]);
+  // El lector nombra "General" al eje del ranking general: aquí va en el idioma de la página.
+  const radar = { ...radarDelLector, data: radarDelLector.data && radarEnIdioma(radarDelLector.data, t.general) };
   const demo = infoLoaded.demo || rows.demo;
   const base = href(community, ranking);
   const total = rows.data.reduce((sum, r) => sum + r.votes, 0);

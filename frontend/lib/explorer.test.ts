@@ -9,6 +9,7 @@ import {
   duration,
   fold,
   movement,
+  radarEnIdioma,
   parseQuery,
   parseSeason,
   parseView,
@@ -149,4 +150,22 @@ test("resumen para lectores de pantalla", () => {
     "1 voto hoy. 1º Gandalf con 1 voto; 2º Merlín con 0 votos; 3º Dumbledore con 0 votos.",
   );
   assert.match(describeRanking(standings(members, []), "alltime", ES.ranking.resumen), /Nadie ha votado en el histórico/);
+});
+
+test("el eje general del radar se nombra en el idioma de la página", () => {
+  const radar = {
+    view: "today" as const,
+    axes: [
+      { ranking: "mejor-de-la-historia", title: "¿Quién es el mejor?", dimension: null, label: "General", total: 2 },
+      { ranking: "mas-veloz", title: "¿Quién es el más veloz?", dimension: "velocidad", label: "Velocidad", total: 0 },
+    ],
+    candidates: [{ candidate: "senna", values: [100, 0], positions: [1, null] }],
+  };
+  const enIngles = radarEnIdioma(radar, EN.ranking.general);
+  // Solo cambia el nombre del eje general; las dimensiones son contenido de la base.
+  assert.deepEqual(enIngles.axes.map((eje) => eje.label), ["Overall", "Velocidad"]);
+  assert.deepEqual(enIngles.candidates, radar.candidates);
+  assert.deepEqual(radarEnIdioma(radar, ES.ranking.general).axes.map((eje) => eje.label), ["General", "Velocidad"]);
+  // No toca el radar que recibió.
+  assert.equal(radar.axes[0].label, "General");
 });

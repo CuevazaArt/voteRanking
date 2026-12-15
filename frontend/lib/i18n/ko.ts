@@ -224,6 +224,7 @@ export const KO: Textos = {
     pulso: {
       titulo: "투표의 맥박",
       resumen: "점 하나가 지금도 유효한 표 하나예요. 랭킹마다 한 줄, 후보마다 한 가지 색이에요.",
+      vacio: "아직 표가 없어요. 첫 표가 여기에 점으로 나타날 거예요.",
     },
 
     fiesta: {

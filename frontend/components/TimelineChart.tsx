@@ -8,6 +8,8 @@ import { useTextos } from "./Idioma";
 // Línea de tiempo: cada punto es un voto; cada fila, un ranking; el color, el candidato.
 export default function TimelineChart({ votes }: { votes: TimelineVote[] }) {
   const t = useTextos();
+  // Sin votos no hay nada que pintar: en vez de un marco vacío, se dice.
+  if (!votes.length) return <p className="chart-empty">{t.portada.pulso.vacio}</p>;
   const rows = [...new Set(votes.map((v) => `${v.community} · ${v.ranking}`))];
   const candidates = [...new Set(votes.map((v) => v.candidate))];
   const series = candidates.map((cand) => ({

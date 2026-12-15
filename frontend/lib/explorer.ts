@@ -4,6 +4,7 @@
 import type {
   History,
   PositionChange,
+  Radar,
   RankingRow,
   SearchResult,
   View,
@@ -178,6 +179,15 @@ export function positionSeries(history: History, until: number): Map<string, [nu
     if (last[0] < until) points.push([until, last[1]]);
   }
   return series;
+}
+
+/**
+ * El radar con el eje del ranking general nombrado en el idioma de la página.
+ * El lector llama "General" a ese eje (el que no tiene dimensión); los nombres
+ * de las dimensiones son contenido de la base y se dejan como vienen.
+ */
+export function radarEnIdioma(radar: Radar, general: string): Radar {
+  return { ...radar, axes: radar.axes.map((eje) => (eje.dimension === null ? { ...eje, label: general } : eje)) };
 }
 
 /** Cuánto subió (positivo) o bajó cada candidato en la historia dada. */

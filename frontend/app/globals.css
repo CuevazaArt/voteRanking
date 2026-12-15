@@ -287,7 +287,10 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .sound-toggle[aria-pressed="false"] { color: var(--muted); }
 
 /* ---- El botón de idioma (components/SelectorDeIdioma.tsx) ---- */
-.idioma { position: relative; }
+/* El margen en cero y la lista en bloque: sin esto mandan las reglas generales
+   de <details> y de las listas de la cabecera, y el botón queda más abajo que
+   sus vecinos y el primer idioma, corrido a la derecha. */
+.idioma { position: relative; margin-top: 0; }
 .idioma summary {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px;
   font-size: 0.9rem; font-weight: 600; color: var(--text); cursor: pointer; user-select: none;
@@ -307,6 +310,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
   transform-origin: top left; animation: idioma-abre 0.22s var(--ease);
 }
+.site-header .idioma-lista { display: block; padding: 6px; }
 /* Una tira de papel picado arriba de la lista. */
 .idioma-lista::before {
   content: ""; display: block; height: 4px; margin: 0 6px 6px; border-radius: 4px; background: var(--rainbow);
@@ -336,6 +340,10 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 /* Gráficas y tablas */
 .chart-loading {
   display: grid; place-items: center; min-height: 200px;
+  color: var(--muted); background: var(--panel); border-radius: 12px;
+}
+.chart-empty {
+  display: grid; place-items: center; min-height: 120px; margin: 0; padding: 16px; text-align: center;
   color: var(--muted); background: var(--panel); border-radius: 12px;
 }
 details { margin-top: 10px; }
@@ -685,6 +693,9 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 
 /* ---- Guía de wallet y página para compartir ---- */
 .guide { max-width: 68ch; }
+/* En una página angosta la hilera no cabe entera: se quedan los banderines
+   que caben completos, centrados, en vez de cortar los de las orillas. */
+.guide .banderines { flex-wrap: wrap; align-content: flex-start; }
 .guide ol { padding-left: 1.4rem; display: grid; gap: 10px; }
 .guide li::marker { font-weight: 800; color: var(--gold); }
 .share-card {
