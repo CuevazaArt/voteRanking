@@ -32,6 +32,12 @@ updates:
     groups:
       menores:
         update-types: [minor, patch]
+    ignore:
+      # xrpl-py (hasta la 5.2.1) solo admite httpx menor que 0.29, así que una
+      # propuesta de httpx 0.29 o mayor no se puede instalar. Quitar esta regla
+      # cuando xrpl-py lo permita.
+      - dependency-name: "httpx"
+        versions: [">=0.29"]
 
   # Las acciones que usan las pruebas automáticas
   - package-ecosystem: github-actions
