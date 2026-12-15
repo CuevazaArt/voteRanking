@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   alternativas, CODIGOS, conIdioma, enOtroIdioma, esIdioma, IDIOMA_POR_DEFECTO, idiomaDe, idiomaDeRuta, IDIOMAS,
@@ -65,7 +66,28 @@ test("una dirección sin idioma va al inglés, o al idioma elegido con el botón
   assert.equal(rutaConIdioma("/api/foro/hilos"), null);
   assert.equal(rutaConIdioma("/_next/static/x.js"), null);
   assert.equal(rutaConIdioma("/postulados/mango.svg"), null);
+  assert.equal(rutaConIdioma("/marcas/xrpl-evm-simbolo.svg"), null);
   assert.equal(rutaConIdioma("/favicon.ico"), null);
+});
+
+test("ningún archivo de public/ se manda a una página con idioma", () => {
+  // Si una carpeta de public/ falta en la lista, sus archivos no cargan:
+  // la dirección sin idioma se redirige a una página que no existe.
+  const carpeta = new URL("../../public/", import.meta.url);
+  const entradas = readdirSync(carpeta, { withFileTypes: true });
+  assert.ok(entradas.length > 0);
+  const matcher = readFileSync(new URL("../../middleware.ts", import.meta.url), "utf8").match(/matcher:\s*\["([^"]+)"\]/)?.[1] ?? "";
+  for (const entrada of entradas) {
+    if (entrada.isDirectory()) {
+      const [archivo] = readdirSync(new URL(`${entrada.name}/`, carpeta));
+      assert.equal(rutaConIdioma(`/${entrada.name}/${archivo}`), null, entrada.name);
+      // El middleware ni siquiera corre para esa carpeta.
+      assert.ok(matcher.includes(`|${entrada.name}/|`), `falta ${entrada.name}/ en el matcher de middleware.ts`);
+    } else {
+      assert.equal(rutaConIdioma(`/${entrada.name}`), null, entrada.name);
+      assert.ok(matcher.includes(`|${entrada.name}`), `falta ${entrada.name} en el matcher de middleware.ts`);
+    }
+  }
 });
 
 test("cada página dice a los buscadores dónde está en los demás idiomas", () => {
