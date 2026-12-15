@@ -12,6 +12,7 @@ import { fetchConfig, fetchHome, fetchRankings, fetchTimeline, fetchTrends } fro
 import { daysLeft, lastDay, pretty } from "@/lib/explorer";
 import { textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
+import { deTendencias } from "@/lib/siguiente";
 import type { RankingSummary } from "@/lib/types";
 
 export const revalidate = 15;
@@ -68,6 +69,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           costUnit={config.data.cost_unit_drops}
           cooldownSeconds={config.data.move_cooldown_seconds ?? 7 * 86400}
           maxPaid={config.data.paradigm?.max_paid_votes ?? 10}
+          siguientes={trends.demo && !home.demo ? [] : deTendencias(trends.data.rankings)}
         />
       )}
 

@@ -7,6 +7,8 @@ import { displayName, duration } from "@/lib/explorer";
 import { colorFor } from "@/lib/palette";
 import { clearPractice, onPracticeChange, readPractice, writePractice } from "@/lib/practice";
 import { withPlaces } from "@/lib/places";
+import { carreraMasCerrada, rivalidad } from "@/lib/rivalidad";
+import { unir, type Sugerencia } from "@/lib/siguiente";
 import { cue } from "@/lib/sound";
 import type { RankingRow } from "@/lib/types";
 import {
@@ -18,6 +20,7 @@ import { HojaDeCompartir, IconoCompartir } from "./Compartir";
 import { Enlace, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
+import { FraseDeCarrera, rivalidadCorta } from "./Rivalidad";
 import VoteSheet, { type ConfirmRequest } from "./VoteSheet";
 import { useWallet } from "./WalletProvider";
 
@@ -40,6 +43,11 @@ type Props = {
   rowNote?: (row: RankingRow) => ReactNode;
   onShown?: (rows: RankingRow[], sheetOpen: boolean) => void;
   highlight?: string | null; // candidato que destella (la chispa o la ola)
+  // "Sigue votando" (lib/siguiente.ts): a dónde invitar cuando un voto queda
+  // confirmado. `siguienteDe` da la invitación propia del candidato votado
+  // (en la portada, el ranking del tema) y va antes que la lista general.
+  siguientes?: Sugerencia[];
+  siguienteDe?: (row: RankingRow) => Sugerencia | null;
 };
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -50,10 +58,11 @@ const nowSeconds = () => Math.floor(Date.now() / 1000);
 // la wallet se pide hasta que alguien toca "Votar".
 export default function VoteArena({
   community, ranking, title, rows, season, projectAccount, costUnit, cooldownSeconds, maxPaid,
-  heading, summary, className, rowNote, onShown, highlight,
+  heading, summary, className, rowNote, onShown, highlight, siguientes, siguienteDe,
 }: Props) {
   const todos = useTextos();
   const t = todos.voto.mesa;
+  const p = todos.permanencia;
   const wallet = useWallet();
   const router = useRouter();
   const practice = wallet.connector.practice;
@@ -107,6 +116,8 @@ export default function VoteArena({
     [practice, rows, ledger],
   );
   const top = Math.max(1, ...shown.map((r) => r.votes));
+  // La rivalidad sale de la misma tabla: qué carrera está más cerrada.
+  const carrera = useMemo(() => carreraMasCerrada(shown), [shown]);
 
   // La portada escucha los cambios para decidir la fiesta.
   const shownKey = shown.map((r) => `${r.candidate}:${r.votes}:${r.position}`).join("|");
@@ -174,6 +185,10 @@ export default function VoteArena({
     return row ? displayName(row) : slug;
   };
   const targetRow = shown.find((r) => r.candidate === target) ?? null;
+  const invitaciones = useMemo(
+    () => unir({ community, ranking }, 3, targetRow && siguienteDe ? [siguienteDe(targetRow)] : [], siguientes ?? []),
+    [community, ranking, targetRow, siguienteDe, siguientes],
+  );
   const sharedRow = shown.find((r) => r.candidate === shared) ?? null;
 
   if (season === null) {
@@ -201,7 +216,14 @@ export default function VoteArena({
             frase={t.gratisCon(now >= free.can_move_at, waitText(free.can_move_at - now, todos.tiempo))}
             con={{ nombre: <strong>{nameOf(free.candidate)}</strong> }}
           />{" "}
-          {t.pagados(paidLeft, status.max_paid_votes, formatXrp(status.next_cost_drops, todos.localidad))}
+          {t.pagados(paidLeft, status.max_paid_votes, formatXrp(status.next_cost_drops, todos.localidad))}{" "}
+          <Enlace href="/mis-votos">{p.misVotos.enlace}</Enlace>
+        </p>
+      )}
+      {carrera && (
+        <p className="arena-race">
+          <span aria-hidden="true">⚡ </span>
+          <FraseDeCarrera de={carrera} nombreDe={nameOf} t={p.rivalidad} />
         </p>
       )}
       {practice && (
@@ -218,6 +240,7 @@ export default function VoteArena({
           {shown.map((r) => {
             const mine = myVotes(status, r.candidate);
             const name = displayName(r);
+            const rival = mine ? rivalidad(shown, r.candidate) : null;
             return (
               <motion.li key={r.candidate} layout style={{ "--accent": colorFor(r.candidate) } as CSSProperties}
                          data-mine={mine ? "true" : undefined} data-place={r.rank}
@@ -233,6 +256,7 @@ export default function VoteArena({
                       {mine.free && mine.votes === 1 ? t.tuVotoGratis : t.votosTuyos(mine.votes)}
                     </span>
                   )}
+                  {rival && <span className="arena-rival">{rivalidadCorta(rival, p.rivalidad)}</span>}
                   {rowNote && <span className="arena-note">{rowNote(r)}</span>}
                 </span>
                 <span className="arena-votes"><AnimatedNumber value={r.votes} />{todos.comun.unidadDeVotos(r.votes)}</span>
@@ -263,7 +287,7 @@ export default function VoteArena({
       <VoteSheet
         row={targetRow} rows={shown} community={community} ranking={ranking} title={title}
         status={status} statusKnown={remoteKnown} now={now} projectAccount={projectAccount}
-        cooldownSeconds={cooldownSeconds} confirm={confirm} onClose={() => setTarget(null)}
+        cooldownSeconds={cooldownSeconds} siguientes={invitaciones} confirm={confirm} onClose={() => setTarget(null)}
       />
       <HojaDeCompartir
         abierta={sharedRow !== null}

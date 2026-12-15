@@ -1,0 +1,52 @@
+# Permanencia: qué invita a quedarse y a volver
+
+Antes, al confirmarse un voto solo había tres caminos: compartir, votar otra vez o cerrar. Aquí están las cuatro ideas que dan una razón para seguir en la web y para volver.
+
+Pedido de Juan (15 de diciembre de 2026): "agrega todas las ideas de esfurso medio y chico" y "si enlace de cada ranking a su conversacion en el foro". La quinta idea, los avisos por correo o notificación, queda fuera: pide una decisión de arquitectura que es suya (ver "Lo que no está").
+
+## Qué hay
+
+| Idea | Dónde se ve | Qué dice |
+| --- | --- | --- |
+| Rivalidad | Sobre la tabla de cada ranking; en la fila de cada candidato donde tengo votos; en la hoja de voto, antes y después de votar; en "Mis votos" | A cuántos votos está un candidato de alcanzar al de arriba, con cuánta ventaja lidera, o que está empatado y un voto lo decide |
+| Siguiente ranking | En la hoja de voto, cuando el voto queda confirmado ("Sigue votando") | Hasta tres invitaciones: el ranking del tema que se votó en la portada, el general y las otras dimensiones del mismo ranking, y lo que está en tendencia |
+| Conversación en el foro | En la página de cada ranking (sección "Conversación"), en la hoja de voto y en "Mis votos" | Los últimos tres hilos ligados a ese ranking y la puerta al foro ya filtrado por él |
+| Mis votos | Página `/mis-votos`. Se llega desde la dirección de la wallet en la cabecera, desde el resumen de la tabla, desde la hoja de voto y desde el pie | Los rankings donde la wallet tiene votos vigentes esta temporada, cómo va cada favorito, su rivalidad y qué cambió desde la última visita |
+
+La cabecera no crece: no hay una pestaña nueva. La dirección de la wallet conectada, que ya estaba ahí, ahora es el enlace a "Mis votos".
+
+## Cómo se calcula
+
+Todo el cálculo es lógica pura con sus pruebas, sin React:
+
+- `frontend/lib/rivalidad.ts`: la rivalidad de un candidato y la carrera más cerrada de una tabla. Un candidato solo, o una tabla sin votos, no tiene rivalidad.
+- `frontend/lib/siguiente.ts`: qué rankings se proponen y en qué orden, sin repetir y sin proponer el que se está viendo. Las tendencias de ejemplo (cuando el lector no responde) no se proponen junto a datos reales.
+- `frontend/lib/misVotos.ts`: lo que muestra "Mis votos", el modo práctica y la comparación con la visita anterior.
+
+Los textos están en la sección `permanencia` de cada diccionario (`frontend/lib/i18n`). Las traducciones al inglés, japonés, coreano, portugués y alemán son borradores, como el resto.
+
+## La ruta nueva del lector
+
+`GET /wallets/{wallet}/votes?chain=xrpl-testnet&limit=30` devuelve, para una wallet, cada ranking donde tiene votos vigentes en la temporada que corre: el estado de la wallet ahí (el mismo de `GET /rankings/{comunidad}/{ranking}/wallets/{wallet}`) y la tabla de esa temporada. El límite máximo es 50 rankings. No cuenta los votos gratis que ya se movieron ni las temporadas cerradas.
+
+La web la llama solo desde el navegador, cuando alguien abre "Mis votos" con su wallet conectada, y no la guarda en caché.
+
+## Privacidad
+
+- La ruta no revela nada nuevo: los votos de una wallet ya son públicos en la cadena y, ranking por ranking, en el lector. Lo nuevo es que los reúne en una sola respuesta, para cualquier wallet que se pregunte. Si más adelante se quiere que solo la dueña de la wallet vea ese resumen, hace falta que la wallet firme una sesión, como en el foro. Es una decisión de Juan.
+- "Qué cambió desde tu última visita" se compara en el navegador. La foto de cómo iban los favoritos se guarda solo ahí (`localStorage`, clave `vr-mis-votos:{wallet}`); ningún servidor sabe cuándo fue la última visita. Dentro de la misma pestaña se conserva la foto anterior, para que recargar la página no borre los cambios.
+- En modo práctica, "Mis votos" se arma con los votos guardados en el navegador y no llama a la ruta nueva.
+- La página `/mis-votos` pide a los buscadores que no la indexen: sin wallet no dice nada propio.
+
+## El foro por ranking
+
+`/foro?comunidad=…&ranking=…` muestra solo los hilos ligados a ese ranking y dice de cuál se trata, con un enlace para ver el foro entero. Una conversación abierta desde ahí queda ligada al ranking; una propuesta de ranking nuevo no. El lector ya sabía ligar un hilo a un ranking y filtrar por él: no cambió.
+
+La sección "Conversación" de cada ranking no aparece cuando el foro no tiene servidor.
+
+## Lo que no está
+
+- **Avisos** (cuando rebasan a un favorito o cierra una temporada). Para avisar fuera de la web hace falta un correo o permiso de notificaciones, un servicio de envío y guardar a quién avisar: decisión de arquitectura y de privacidad de Juan.
+- **Comentarios en cada ranking.** La sección "Conversación" es el lugar natural para ellos; hoy solo enlaza al foro.
+- **Recompensas por hitos de participación.** Van por separado.
+- No se ha visto en un navegador ni en un teléfono, y ninguna de las cuatro ideas se ha probado con una wallet real de Xaman.

@@ -1108,6 +1108,76 @@ export const PT: Textos = {
     },
   },
 
+  permanencia: {
+    /** `{nombre}` es el candidato del que se habla y `{rival}` el que tiene enfrente. */
+    rivalidad: {
+      lider: (ventaja: number) => `{nombre} está em primeiro lugar, com ${votos(ventaja)} de vantagem sobre {rival}.`,
+      empate: (puesto: number, otros: number) => (otros === 1
+        ? `{nombre} empata em ${lugar(puesto)} lugar com {rival}: um voto desfaz o empate.`
+        : `{nombre} empata em ${lugar(puesto)} lugar com outros ${numero(otros)}: um voto desfaz o empate.`),
+      persigue: (faltan: number, puesto: number) =>
+        `{nombre} está a ${votos(faltan)} de alcançar {rival}, que está em ${lugar(puesto)} lugar.`,
+      fila: {
+        lider: (ventaja: number) => `Na frente por ${votos(ventaja)}`,
+        empate: "Empate: um voto decide",
+        persigue: (faltan: number, puesto: number) => `A ${votos(faltan)} do ${lugar(puesto)} lugar`,
+      },
+      carrera: (faltan: number, puesto: number) =>
+        `A disputa mais apertada: {persigue} está a ${votos(faltan)} de alcançar {lider} no ${lugar(puesto)} lugar.`,
+      carreraEmpate: (puesto: number) => `Empate no ${lugar(puesto)} lugar entre {a} e {b}: um voto desempata.`,
+    },
+    siguiente: {
+      titulo: "Continue votando",
+      motivos: {
+        tema: "Escolha seu favorito dentro deste tema",
+        dimension: "Outro olhar sobre o mesmo ranking",
+        tendencia: (recientes: number) => (recientes > 0
+          ? `Em alta: ${votos(recientes)} nesta semana`
+          : "Em alta nesta semana"),
+      },
+      misVotos: "Ver meus votos",
+      foro: "Conversar no fórum",
+    },
+    conversacion: {
+      titulo: "Conversa",
+      entrada: "O que a comunidade diz sobre este ranking no fórum.",
+      vacia: "Ninguém abriu uma conversa sobre este ranking ainda. A primeira pode ser sua.",
+      ver: "Ver a conversa no fórum",
+      abrir: "Abrir uma conversa",
+      sobre: "Tópicos sobre {ranking}.",
+      todo: "Ver o fórum inteiro",
+      ligado: "Seu tópico vai ficar ligado a este ranking.",
+    },
+    misVotos: {
+      titulo: "Meus votos",
+      descripcion: "Onde estão seus votos desta temporada, como vão seus favoritos e o que mudou desde sua última visita.",
+      entrada: "Seus votos desta temporada em um só lugar: como vão seus favoritos e quantos votos faltam para eles subirem.",
+      enlace: "Meus votos",
+      sinWallet: "Conecte sua carteira para ver onde estão seus votos. Para explorar os rankings você não precisa dela.",
+      cargando: "Procurando seus votos…",
+      sinLector: "Não deu para ler seus votos agora. Tente de novo daqui a pouco.",
+      vacio: "Você ainda não votou nesta temporada. Seu primeiro voto em cada ranking é grátis.",
+      irARankings: "Ver os rankings",
+      resumen: (rankings: number, vigentes: number) =>
+        `Você tem ${votos(vigentes)} em ${cuenta(rankings, "ranking", "rankings")}.`,
+      temporada: (n: number) => `Temporada ${n}`,
+      candidato: (puesto: number, total: number) => `${lugar(puesto)} lugar, com ${votos(total)}`,
+      empatado: (puesto: number, total: number) => `Empate no ${lugar(puesto)} lugar, com ${votos(total)}`,
+      votar: "Ir votar",
+      cambios: {
+        titulo: (hace: string) => `Desde sua última visita (${hace})`,
+        subio: (de: number, a: number) => `{nombre} subiu do ${lugar(de)} para o ${lugar(a)} lugar.`,
+        bajo: (de: number, a: number) => `{nombre} caiu do ${lugar(de)} para o ${lugar(a)} lugar.`,
+        sumo: (n: number, puesto: number) => `{nombre} ganhou ${votos(n)} e continua no ${lugar(puesto)} lugar.`,
+        nada: "Nada mudou entre seus favoritos.",
+      },
+      practica: "Modo de treino: estes votos ficam só neste navegador.",
+      privacidad:
+        "Esta página reúne o que já é público: os votos em vigor da sua carteira em cada ranking. "
+        + "O que mudou desde sua última visita é comparado neste navegador e não fica guardado em nenhum servidor.",
+    },
+  },
+
   /** El botón Apoyar y su página (docs/APOYO.md). */
   apoyo: {
     boton: "Apoiar",

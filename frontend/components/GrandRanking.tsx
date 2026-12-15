@@ -6,6 +6,7 @@ import { displayName } from "@/lib/explorer";
 import {
   limitParty, mood as moodOf, partyLevel, partyReasonText, type Mood, type PartyLevel, type Snapshot,
 } from "@/lib/portada";
+import type { Sugerencia } from "@/lib/siguiente";
 import { cue } from "@/lib/sound";
 import type { Home, RankingRow } from "@/lib/types";
 import CuentaAtras from "./CuentaAtras";
@@ -20,6 +21,8 @@ type Props = {
   costUnit: number;
   cooldownSeconds: number;
   maxPaid: number;
+  /** Lo que está en tendencia, para invitar a seguir votando tras un voto. */
+  siguientes?: Sugerencia[];
 };
 
 // La portada se vuelve a pedir cada 15 segundos (igual que su caché), solo
@@ -32,7 +35,7 @@ const nowSeconds = () => Math.floor(Date.now() / 1000);
 // El ranking general de la portada (docs/PORTADA.md): los fans votan qué tema
 // les importa más. En reposo las barras respiran; cuando llegan votos, la
 // fiesta crece según lo que pasó, con una fiesta grande por minuto a lo más.
-export default function GrandRanking({ home, projectAccount, costUnit, cooldownSeconds, maxPaid }: Props) {
+export default function GrandRanking({ home, projectAccount, costUnit, cooldownSeconds, maxPaid, siguientes }: Props) {
   const t = useTextos();
   const T = t.portada.granRanking;
   const router = useRouter();
@@ -91,6 +94,12 @@ export default function GrandRanking({ home, projectAccount, costUnit, cooldownS
   const state: Mood = now ? moodOf(lastVote, now) : "animado";
   const topics = new Map(home.rows.map((r) => [r.candidate, r.topic]));
 
+  // Tras votar por un tema, la primera invitación es votar dentro de ese tema.
+  const siguienteDe = (row: RankingRow): Sugerencia | null => {
+    const topic = topics.get(row.candidate);
+    return topic ? { community: topic.community, ranking: topic.ranking, title: topic.title, motivo: "tema" } : null;
+  };
+
   const rowNote = (row: RankingRow) => {
     const topic = topics.get(row.candidate);
     if (!topic) return null;
@@ -127,6 +136,7 @@ export default function GrandRanking({ home, projectAccount, costUnit, cooldownS
         rowNote={rowNote}
         onShown={onShown}
         highlight={party?.candidate ?? null}
+        siguientes={siguientes} siguienteDe={siguienteDe}
       />
       <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
       <Despedidas departed={home.departed ?? []} />

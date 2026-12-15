@@ -7,11 +7,16 @@ import { ago, checkLength, LIMITS, type ThreadKind, type ThreadSummary } from "@
 
 const FILTERS: (ThreadKind | "")[] = ["", "discussion", "nomination", "ranking_proposal"];
 
+/** El ranking del que se quiere conversar, cuando se llega al foro desde su página. */
+export type Sobre = { community: string; ranking: string; title: string };
+
 // La portada del foro: los hilos más recientes y un formulario para abrir uno.
-export default function ForumHome() {
+// Con `sobre`, solo los hilos de ese ranking, y el hilo nuevo queda ligado a él.
+export default function ForumHome({ sobre }: { sobre?: Sobre }) {
   const { member, available } = useForum();
   const todos = useTextos();
   const t = todos.foro;
+  const p = todos.permanencia.conversacion;
   const decir = useDecir();
   const [kind, setKind] = useState<ThreadKind | "">("");
   const [threads, setThreads] = useState<ThreadSummary[] | null>(null);
@@ -21,13 +26,20 @@ export default function ForumHome() {
   const load = useCallback(async () => {
     setFailure("");
     try {
-      setThreads(await forumApi<ThreadSummary[]>(`hilos${kind ? `?kind=${kind}` : ""}`));
+      const query = new URLSearchParams();
+      if (kind) query.set("kind", kind);
+      if (sobre) {
+        query.set("community", sobre.community);
+        query.set("ranking", sobre.ranking);
+      }
+      const filtro = query.toString();
+      setThreads(await forumApi<ThreadSummary[]>(`hilos${filtro ? `?${filtro}` : ""}`));
       setNow(Date.now());
     } catch (err) {
       setThreads([]);
       if ((err as ForumProblem).code !== "no_server") setFailure(decir(err));
     }
-  }, [kind, decir]);
+  }, [kind, decir, sobre?.community, sobre?.ranking]);
 
   useEffect(() => { void load(); }, [load, member]);
 
@@ -41,6 +53,15 @@ export default function ForumHome() {
           <Rico frase={t.moderacion} con={{ enlace: (texto) => <Enlace href="/foro/moderacion">{texto}</Enlace> }} />
         </p>
       </header>
+
+      {sobre && (
+        <p className="talk-about">
+          <Rico frase={p.sobre} con={{
+            ranking: <Enlace href={`/r/${encodeURIComponent(sobre.community)}/${encodeURIComponent(sobre.ranking)}`}>{sobre.title}</Enlace>,
+          }} />{" "}
+          <Enlace href="/foro">{p.todo}</Enlace>
+        </p>
+      )}
 
       {available && (
         <>
@@ -79,14 +100,15 @@ export default function ForumHome() {
             </ol>
           )}
 
-          {member && <NewThread onCreated={load} />}
+          {member && <NewThread onCreated={load} sobre={sobre} />}
         </>
       )}
     </>
   );
 }
 
-function NewThread({ onCreated }: { onCreated: () => void }) {
+function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre }) {
+  const ligado = useTextos().permanencia.conversacion.ligado;
   const todos = useTextos().foro;
   const t = todos.nuevo;
   const decir = useDecir();
@@ -105,7 +127,9 @@ function NewThread({ onCreated }: { onCreated: () => void }) {
     if (check) return;
     setBusy(true);
     try {
-      const thread = await forumApi<{ id: number }>("hilos", { method: "POST", body: { kind, title, body } });
+      // Una conversación abierta desde un ranking queda ligada a él; una propuesta de ranking nuevo, no.
+      const liga = sobre && kind === "discussion" ? { community: sobre.community, ranking: sobre.ranking } : {};
+      const thread = await forumApi<{ id: number }>("hilos", { method: "POST", body: { kind, title, body, ...liga } });
       setTitle("");
       setBody("");
       setCreated(thread.id);
@@ -136,6 +160,7 @@ function NewThread({ onCreated }: { onCreated: () => void }) {
         {kind === "ranking_proposal" && (
           <p className="note">{t.nota}</p>
         )}
+        {sobre && kind === "discussion" && <p className="note">{ligado}</p>}
         {problem && <p className="sheet-error" role="alert">{problem}</p>}
         {created && (
           <p role="status">

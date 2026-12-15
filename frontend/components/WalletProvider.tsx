@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { getChain, type ChainInfo } from "@/lib/chains";
 import { shortAddress } from "@/lib/vote";
 import { activeWallet, type WalletConnector } from "@/lib/wallets";
-import { useDecir, useTextos } from "./Idioma";
+import { Enlace, useDecir, useTextos } from "./Idioma";
 
 type Wallet = {
   account: string | null;
@@ -74,7 +74,8 @@ export function useWallet(): Wallet {
 // En la cabecera: conectar la wallet o ver cuál está conectada.
 export function WalletChip() {
   const { account, busy, connector, connect, disconnect } = useWallet();
-  const t = useTextos().wallet;
+  const todos = useTextos();
+  const t = todos.wallet;
   const root = useRef<HTMLSpanElement>(null);
   const used = useRef(false); // la persona acaba de usar el chip: el foco se queda en él
 
@@ -94,11 +95,13 @@ export function WalletChip() {
         </button>
       ) : (
         <span className="wallet-chip wallet-on">
-          <span>
+          {/* La dirección lleva a "Mis votos": la cabecera no crece (docs/PERMANENCIA.md). */}
+          <Enlace href="/mis-votos" className="wallet-mine" title={todos.permanencia.misVotos.enlace}>
+            <span className="sr-only">{todos.permanencia.misVotos.enlace}{todos.comun.punto}</span>
             <span className="sr-only">{connector.practice ? t.conectadaPractica : t.conectada}</span>
             {connector.practice && <span aria-hidden="true">{t.prefijoPractica}</span>}
             <code>{shortAddress(account)}</code>
-          </span>
+          </Enlace>
           <button type="button" className="link-button" onClick={() => { used.current = true; void disconnect(); }}>
             {t.salir}
           </button>
