@@ -39,6 +39,14 @@ _ADDRESS = re.compile(r"^r[1-9A-HJ-NP-Za-km-z]{24,34}$")
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 # Tope de retos vivos en total: frena a quien pide retos sin parar.
 MAX_LIVE_CHALLENGES = 5000
+# Retos vivos por wallet. Pedir uno nuevo no borra los anteriores (así nadie
+# puede invalidar a propósito el reto que otra persona está firmando); solo
+# se descartan los más viejos cuando una wallet pasa de este número.
+MAX_LIVE_CHALLENGES_PER_WALLET = 10
+# Las wallets de la entrada de práctica empiezan así (lib/forum.ts). El
+# servidor lo exige para que nadie entre sin firmar con la dirección de otra
+# persona.
+PRACTICE_PREFIX = "rPractica"
 # Bandera de XRPL: la cuenta desactivó su llave maestra.
 LSF_DISABLE_MASTER = 0x00100000
 
@@ -122,9 +130,13 @@ class Forum:
         with self.pool.connection() as conn:
             # Limpieza de paso: los retos vencidos ya no sirven.
             conn.execute("DELETE FROM auth_challenges WHERE expires_at < %s", (_now(now) - timedelta(days=1),))
-            # Un reto vivo por wallet: pedir otro reemplaza al anterior.
-            conn.execute("DELETE FROM auth_challenges WHERE chain = %s AND address = %s AND used_at IS NULL",
-                         (self.chain, address))
+            # Varios retos vivos por wallet; se descartan los más viejos de más.
+            conn.execute(
+                "DELETE FROM auth_challenges WHERE nonce IN ("
+                " SELECT nonce FROM auth_challenges WHERE chain = %s AND address = %s AND used_at IS NULL"
+                " ORDER BY created_at DESC, nonce OFFSET %s)",
+                (self.chain, address, MAX_LIVE_CHALLENGES_PER_WALLET - 1),
+            )
             live = conn.execute("SELECT count(*) AS n FROM auth_challenges WHERE used_at IS NULL AND expires_at > %s",
                                 (_now(now),)).fetchone()["n"]
             if live >= MAX_LIVE_CHALLENGES:
@@ -182,6 +194,9 @@ class Forum:
             raise ForumError(422, "bad_address", "Esa no parece una dirección de XRPL")
         if address in self.admin_wallets:
             raise ForumError(403, "signature_required", "El admin entra siempre firmando con su wallet")
+        if not address.startswith(PRACTICE_PREFIX):
+            raise ForumError(403, "signature_required",
+                             "Sin firma solo se entra con una wallet de práctica")
         with self.pool.connection() as conn:
             return self._open_session(conn, address, "practice", _now(now))
 
@@ -233,6 +248,13 @@ class Forum:
             if not self.practice_login_enabled:
                 return None
             member["role"] = "fan"
+        elif member["role"] == "admin" and member["address"] not in self.admin_wallets:
+            # Salió de la lista de admins: sus sesiones abiertas dejan de ser
+            # de admin al instante, no hasta que vuelva a entrar.
+            member["role"] = "fan"
+            with self.pool.connection() as conn:
+                conn.execute("UPDATE forum_members SET role = 'fan' WHERE id = %s AND role = 'admin'",
+                             (member["id"],))
         return member
 
     def logout(self, token: str | None, now: datetime | None = None) -> None:

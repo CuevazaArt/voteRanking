@@ -47,6 +47,21 @@ def test_a_challenge_that_changes_the_account_is_refused():
         auth.read_signed_challenge(signed_challenge(wallet, message, domain="6578616d706c652e636f6d"))
 
 
+def test_a_challenge_with_a_huge_fee_is_refused():
+    """Si el blob firmado se filtrara y alguien lo enviara, no debe costar más que una comisión normal."""
+    wallet = Wallet.create()
+    message = auth.new_challenge(wallet.classic_address, NOW).message
+    memo = auth.challenge_memo(message)["Memo"]
+
+    def with_fee(fee: str) -> str:
+        return sign(AccountSet(account=wallet.classic_address, fee=fee, sequence=7,
+                               memos=[Memo(memo_type=memo["MemoType"], memo_data=memo["MemoData"])]), wallet).blob()
+
+    assert auth.read_signed_challenge(with_fee(str(auth.MAX_CHALLENGE_FEE_DROPS)))[0] == wallet.classic_address
+    with pytest.raises(auth.AuthError, match="comisión"):
+        auth.read_signed_challenge(with_fee("5000000"))
+
+
 def test_other_transactions_are_refused():
     wallet = Wallet.create()
     payment = sign(Payment(account=wallet.classic_address, destination=Wallet.create().classic_address,
