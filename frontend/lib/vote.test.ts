@@ -54,6 +54,7 @@ test("textos cortos", () => {
   assert.equal(waitText(HOUR, EN.tiempo), "1 hour");
   assert.match(rejectionText("cooldown", R), /tiempo de espera/);
   assert.match(rejectionText("paid_cap", R), /todos tus votos pagados/);
+  assert.match(rejectionText("archived_ranking", R), /archivado/);
   assert.match(rejectionText("algo-nuevo", R), /no contó/);
   assert.equal(rejectionText(undefined, R), R.otro);
 });

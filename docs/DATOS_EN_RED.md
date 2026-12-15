@@ -45,11 +45,11 @@ Todas las horas son las de la cadena (cuando XRPL cerró el pago), nunca las del
 
 Un pago con memo de voto cuenta si se cumplen las tres:
 
-1. El ranking existe en el catálogo.
+1. El ranking existe en el catálogo y no estaba archivado a esa hora.
 2. Hay una temporada de ese ranking abierta a esa hora.
 3. El candidato ya era miembro del ranking a esa hora.
 
-Si no, se guarda con el motivo: ranking desconocido, sin temporada, candidato desconocido, aún no era miembro, candidato retirado (un miembro retirado deja la tabla de la temporada en el momento en que se retira; sus votos siguen en la cadena), pago insuficiente, pidió mover el voto a donde ya estaba, o pidió moverlo antes de tiempo.
+Si no, se guarda con el motivo: ranking desconocido, ranking archivado (desde el instante en que se archivó, `archived_at`; los votos de antes siguen contando), sin temporada, candidato desconocido, aún no era miembro, candidato retirado (un miembro retirado deja la tabla de la temporada en el momento en que se retira; sus votos siguen en la cadena), pago insuficiente, pidió mover el voto a donde ya estaba, o pidió moverlo antes de tiempo.
 
 ### 4.2 El voto gratis y los pagados
 
@@ -94,7 +94,7 @@ Si no, se guarda con el motivo: ranking desconocido, sin temporada, candidato de
 
 ### 4.6 Historia de posiciones
 
-Cada vez que un miembro cambia de posición o de votos se guarda una fila: cuándo, en qué posición quedó, con cuántos votos y qué voto lo causó. El inicio de cada temporada y la entrada de cada miembro nuevo también quedan anotados. Con eso se dibuja cómo sube y baja cada uno a lo largo del tiempo.
+Cada vez que un miembro cambia de posición o de votos se guarda una fila: cuándo, en qué posición quedó, con cuántos votos y qué voto lo causó. El inicio de cada temporada, la entrada de cada miembro nuevo y la salida de cada miembro retirado también quedan anotados, a su hora y sin voto que los cause. La salida se anota en cuanto el lector pasa esa hora, aunque no lleguen votos: los de abajo suben en ese instante y el retirado deja las posiciones guardadas (su historia queda). Con eso se dibuja cómo sube y baja cada uno a lo largo del tiempo.
 
 ### 4.7 Fotos de temporada
 

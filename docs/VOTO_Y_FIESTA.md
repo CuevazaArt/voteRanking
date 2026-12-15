@@ -9,6 +9,7 @@ Juan eligió el 13 de diciembre de 2026 la propuesta "media":
 - Cada wallet tiene **un voto gratis** por temporada en cada ranking, y lo puede **mover** respetando la espera (7 días, provisional).
 - Los votos extra son **pagados**: el voto número *n* cuesta `unidad × (n-1)²` y queda fijo toda la temporada.
 - Hay un **tope de 10 votos pagados** por wallet, ranking y temporada.
+- Un ranking **archivado** no recibe votos desde que se archiva; si alguien paga igual, la hoja le dice que el ranking ya fue archivado. Su tema se despide del ranking general con una cuenta atrás que empieza en ese momento ([PORTADA.md](PORTADA.md)).
 
 Las reglas las aplica el lector (`indexer/voteranking_indexer/engine.py`); los valores viven en `paradigma.py` y se cambian con variables de entorno. Detalle y ejemplos en [DATOS_EN_RED.md](DATOS_EN_RED.md), sección 4.
 

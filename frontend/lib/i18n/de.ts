@@ -594,6 +594,7 @@ export const DE: Textos = {
       same_candidate: "Deine Gratis-Stimme lag schon bei diesem Kandidaten.",
       cooldown: "Die Wartezeit zum Verschieben deiner Gratis-Stimme ist noch nicht um.",
       paid_cap: "Du hast alle deine bezahlten Stimmen dieser Saison schon genutzt.",
+      archived_ranking: "Dieses Ranking wurde archiviert und nimmt keine Stimmen mehr an.",
       otro: "Der Blockchain-Leser hat diese Zahlung nicht als Stimme gezählt.",
     },
     gratis: "gratis",
