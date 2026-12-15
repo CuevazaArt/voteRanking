@@ -1042,9 +1042,11 @@ export const JA: Textos = {
         cuentaAtras: "カウントダウン",
         ultimoPaso: "カウントダウンの最後の一歩",
         despedida: "ランキングのお別れ",
+        gracias: "応援へのお礼",
       },
       fiesta: "お祝いをフルで見る",
       despedida: "お別れを見る",
+      gracias: "応援へのお礼を見る",
     },
     imagenes: {
       titulo: "オリジナルのイラスト",
@@ -1056,6 +1058,90 @@ export const JA: Textos = {
       nota:
         "イラストがまだない候補には、エンブレムが付きます。同じ紙に、名前から生まれる花形の模様を切り抜いたものです。"
         + "同じ候補には、いつも同じエンブレムが付きます。",
+    },
+  },
+
+  /** El botón Apoyar y su página (docs/APOYO.md). */
+  apoyo: {
+    boton: "応援する",
+    enlaceDelPie: "voteRankingを応援する",
+    pagina: {
+      titulo: "voteRankingを応援する",
+      descripcion: "XRPLでの任意の支払いでvoteRankingを応援できます。今はTestnetで、お金としての価値がないテスト用XRPを使います。",
+      entrada: "voteRankingは誰でも自由に使えます。気に入ったら、好きな金額でプロジェクトを応援できます。応援は任意で、票や有利な扱いを買うものではありません。",
+    },
+    panel: {
+      titulo: "あなたの応援",
+      elegir: "金額を選ぶ",
+      otroMonto: "ほかの金額",
+      campo: (moneda: string) => `ほかの金額（${moneda}）`,
+      limites: (minimo: string, maximo: string) => `${minimo}から${maximo}まで。`,
+      apoyar: (monto: string) => `${monto}で応援する`,
+      conectar: "Xamanを接続する",
+      conectarPractica: "練習用ウォレットを使う",
+      conectando: "接続中…",
+      paraApoyar: "応援するには、TestnetでXamanウォレットを接続してください。",
+      deTestnet: "Testnetでは、価値のないテスト用XRPで応援します。",
+      dePractica: "Xamanにまだ接続できないため、応援は練習になります。チェーンには何も送られません。",
+      sinCuenta: "集計システムにプロジェクトのアカウントがまだ設定されていないため、チェーンではまだ応援できません。",
+      sinForma: "このネットワークには、まだ応援する方法がありません。",
+      guia: "ウォレットがまだない？テスト用の作り方はこちら",
+    },
+    problemas: {
+      vacio: "金額を入力してください。",
+      formato: "金額は数字だけで入力してください。例：2.5",
+      minimo: (minimo: string) => `応援は${minimo}からです。`,
+      maximo: (maximo: string) => `応援は${maximo}までです。`,
+    },
+    firma: {
+      preparando: "署名リクエストを準備中…",
+      conPractica: "練習用ウォレットで署名中…",
+      enviada: "スマホのXamanに署名リクエストを送りました。ここからも開けます。",
+      abre: "Xamanを開いて、応援の内容を確認してから署名してください。",
+      abrir: "Xamanを開いて署名する",
+      qr: "署名リクエストのQRコード",
+      qrPie: "パソコンの場合：Xamanで読み取ってください。",
+      esperando: "署名を待っています",
+      cancelada: "署名をキャンセルしました。何も送られていません。",
+      fallo: "応援に署名できませんでした。",
+      sinFirma: "このウォレットでは、まだ応援に署名できません。",
+    },
+    gracias: {
+      titulo: "応援ありがとうございます！",
+      sello: "ありがとう",
+      enviado: (monto: string) => `${monto}の応援に署名し、プロジェクトのアカウントに送りました。`,
+      dePractica: (monto: string) => `${monto}の練習の応援でした。チェーンには何も送られていません。`,
+      ver: "Testnetで取引を見る",
+      otraVez: "もう一度応援する",
+      volver: "ランキングを見る",
+    },
+    saber: {
+      titulo: "知っておいてほしいこと",
+      puntos: [
+        {
+          titulo: "応援は任意です",
+          texto: "応援しても、どのランキングでも票や順位、有利な扱いは得られません。応援してもしなくても、あなたの1票の重さは同じです。",
+        },
+        {
+          titulo: "誰でも見られます",
+          texto: "応援はすべて、XRPL上でプロジェクトのアカウントに送られる公開の支払いです。誰でも確認できます。",
+        },
+        {
+          titulo: "署名の前に確認を",
+          texto: "チェーン上の支払いは取り消せません。ウォレットで金額をよく確認してください。",
+        },
+        {
+          titulo: "今はテストです",
+          texto: "今はTestnetです。ここのXRPにお金としての価値はなく、誰も本物のお金を受け取りません。",
+        },
+      ],
+    },
+    otras: {
+      titulo: "ほかの応援の方法",
+      texto: "今はTestnetのXRPで応援できます。今後、ほかの暗号資産や支払い方法も加えたいと考えています。",
+      sinPagar: "お金を払わなくても応援できます。投票する、フォーラムでランキングを提案する、お気に入りをシェアする、どれも応援です。",
+      votar: "投票しに行く",
+      foro: "フォーラムへ",
     },
   },
 

@@ -1064,9 +1064,11 @@ export const KO: Textos = {
         cuentaAtras: "카운트다운",
         ultimoPaso: "카운트다운의 마지막 걸음",
         despedida: "랭킹의 작별",
+        gracias: "응원에 대한 감사",
       },
       fiesta: "축제 전체 보기",
       despedida: "작별 보기",
+      gracias: "응원 감사 보기",
     },
     imagenes: {
       titulo: "직접 그린 이미지",
@@ -1078,6 +1080,90 @@ export const KO: Textos = {
       nota:
         "후보에게 아직 그림이 없으면 엠블럼을 달아요. 같은 종이에, 후보 이름에서 만들어지는 꽃무늬를 "
         + "오려 낸 거예요. 같은 후보는 늘 같은 엠블럼을 달아요.",
+    },
+  },
+
+  /** El botón Apoyar y su página (docs/APOYO.md). */
+  apoyo: {
+    boton: "응원하기",
+    enlaceDelPie: "voteRanking 응원하기",
+    pagina: {
+      titulo: "voteRanking 응원하기",
+      descripcion: "XRPL에서 자발적인 결제로 voteRanking을 응원할 수 있어요. 지금은 Testnet에서, 돈으로서 가치가 없는 테스트용 XRP를 써요.",
+      entrada: "voteRanking은 누구나 자유롭게 쓸 수 있어요. 마음에 든다면 원하는 만큼 프로젝트를 응원할 수 있어요. 응원은 자발적이고, 표나 혜택을 사는 것이 아니에요.",
+    },
+    panel: {
+      titulo: "나의 응원",
+      elegir: "금액 고르기",
+      otroMonto: "다른 금액",
+      campo: (moneda: string) => `다른 금액 (${moneda})`,
+      limites: (minimo: string, maximo: string) => `${minimo}부터 ${maximo}까지.`,
+      apoyar: (monto: string) => `${monto} 응원하기`,
+      conectar: "Xaman 연결하기",
+      conectarPractica: "연습용 지갑 쓰기",
+      conectando: "연결 중…",
+      paraApoyar: "응원하려면 Testnet에서 Xaman 지갑을 연결하세요.",
+      deTestnet: "Testnet에서는 가치가 없는 테스트용 XRP로 응원해요.",
+      dePractica: "아직 Xaman과 연결되지 않아서 응원은 연습이에요. 블록체인에는 아무것도 전송되지 않아요.",
+      sinCuenta: "집계 서버에 프로젝트 계정이 아직 설정되지 않아서, 지금은 블록체인으로 응원할 수 없어요.",
+      sinForma: "이 네트워크에는 아직 응원할 방법이 없어요.",
+      guia: "지갑이 없나요? 테스트용 지갑은 이렇게 만들어요",
+    },
+    problemas: {
+      vacio: "금액을 입력하세요.",
+      formato: "금액은 숫자로만 입력하세요. 예: 2.5",
+      minimo: (minimo: string) => `응원은 ${minimo}부터 할 수 있어요.`,
+      maximo: (maximo: string) => `응원은 ${maximo}까지 할 수 있어요.`,
+    },
+    firma: {
+      preparando: "서명 요청을 준비하는 중…",
+      conPractica: "연습용 지갑으로 서명하는 중…",
+      enviada: "휴대폰의 Xaman으로 서명 요청을 보냈어요. 여기서 바로 열 수도 있어요.",
+      abre: "Xaman을 열어 응원 내용을 확인하고 서명해 주세요.",
+      abrir: "Xaman 열고 서명하기",
+      qr: "서명 요청 QR 코드",
+      qrPie: "컴퓨터에서는 Xaman으로 스캔하세요.",
+      esperando: "서명을 기다리는 중",
+      cancelada: "서명을 취소했어요. 아무것도 전송되지 않았어요.",
+      fallo: "응원에 서명하지 못했어요.",
+      sinFirma: "이 지갑으로는 아직 응원에 서명할 수 없어요.",
+    },
+    gracias: {
+      titulo: "응원해 주셔서 감사합니다!",
+      sello: "감사합니다",
+      enviado: (monto: string) => `${monto} 응원이 서명되어 프로젝트 계정으로 전송됐어요.`,
+      dePractica: (monto: string) => `${monto} 연습 응원이었어요. 블록체인에는 아무것도 전송되지 않았어요.`,
+      ver: "Testnet에서 거래 보기",
+      otraVez: "다시 응원하기",
+      volver: "랭킹 보러 가기",
+    },
+    saber: {
+      titulo: "알아 두세요",
+      puntos: [
+        {
+          titulo: "자발적이에요",
+          texto: "응원해도 어떤 랭킹에서도 표나 순위, 혜택을 받지 않아요. 응원하든 안 하든 내 표의 가치는 같아요.",
+        },
+        {
+          titulo: "모두에게 공개돼요",
+          texto: "모든 응원은 XRPL에서 프로젝트 계정으로 보내는 공개 결제예요. 누구나 볼 수 있어요.",
+        },
+        {
+          titulo: "서명 전에 확인하세요",
+          texto: "블록체인 결제는 되돌릴 수 없어요. 지갑에서 금액을 잘 확인하세요.",
+        },
+        {
+          titulo: "지금은 테스트예요",
+          texto: "지금은 Testnet이에요. 여기의 XRP는 돈으로서 가치가 없고, 누구도 실제 돈을 받지 않아요.",
+        },
+      ],
+    },
+    otras: {
+      titulo: "다른 응원 방법",
+      texto: "지금은 Testnet의 XRP로 응원해요. 앞으로 다른 암호화폐와 결제 수단도 추가하려고 해요.",
+      sinPagar: "돈을 내지 않고도 응원할 수 있어요. 투표하고, 포럼에서 랭킹을 제안하고, 좋아하는 것을 공유해 보세요.",
+      votar: "투표하러 가기",
+      foro: "포럼으로 가기",
     },
   },
 

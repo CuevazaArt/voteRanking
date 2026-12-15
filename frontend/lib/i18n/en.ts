@@ -1072,9 +1072,11 @@ export const EN: Textos = {
         cuentaAtras: "Countdown",
         ultimoPaso: "Last tick of the countdown",
         despedida: "Farewell to a ranking",
+        gracias: "Thanks for support",
       },
       fiesta: "See the full party",
       despedida: "See the farewell",
+      gracias: "See the thanks for support",
     },
     imagenes: {
       titulo: "Our own artwork",
@@ -1086,6 +1088,100 @@ export const EN: Textos = {
       nota:
         "Until a nominee has a drawing, it wears an emblem: the same sheet of paper with a cut-out rosette "
         + "that comes from its name. The same nominee always wears the same emblem.",
+    },
+  },
+
+  /** El botón Apoyar y su página (docs/APOYO.md). */
+  apoyo: {
+    boton: "Support",
+    enlaceDelPie: "Support voteRanking",
+    pagina: {
+      titulo: "Support voteRanking",
+      descripcion:
+        "Support voteRanking with a voluntary payment on XRPL. For now on the Testnet, with test XRP "
+        + "that isn't worth any money.",
+      entrada:
+        "voteRanking is free for everyone. If you like what you see, you can support the project with "
+        + "whatever amount you want. It's voluntary and doesn't buy votes or perks.",
+    },
+    panel: {
+      titulo: "Your support",
+      elegir: "Choose how much",
+      otroMonto: "Other amount",
+      campo: (moneda: string) => `Other amount, in ${moneda}`,
+      limites: (minimo: string, maximo: string) => `Between ${minimo} and ${maximo}.`,
+      apoyar: (monto: string) => `Support with ${monto}`,
+      conectar: "Connect Xaman",
+      conectarPractica: "Use the practice wallet",
+      conectando: "Connecting…",
+      paraApoyar: "To support, connect your Xaman wallet on the Testnet.",
+      deTestnet: "On the Testnet, you support with test XRP, which has no value.",
+      dePractica: "There's no connection to Xaman yet, so this support is practice: nothing is sent on-chain.",
+      sinCuenta: "The reader doesn't have the project account set up yet: on-chain support isn't available for now.",
+      sinForma: "This network doesn't have a way to support yet.",
+      guia: "No wallet? Here's how to create a test one",
+    },
+    problemas: {
+      vacio: "Enter an amount.",
+      formato: "Enter the amount using numbers only, for example 2.5.",
+      minimo: (minimo: string) => `The smallest support is ${minimo}.`,
+      maximo: (maximo: string) => `The largest support is ${maximo}.`,
+    },
+    firma: {
+      preparando: "Preparing the signature request…",
+      conPractica: "Signing with the practice wallet…",
+      enviada: "We sent the request to Xaman on your phone. You can also open it from here.",
+      abre: "Open Xaman to review and sign your support.",
+      abrir: "Open Xaman to sign",
+      qr: "QR code for the signature request",
+      qrPie: "On a computer: scan it with Xaman.",
+      esperando: "Waiting for your signature",
+      cancelada: "Signature canceled. Nothing was sent.",
+      fallo: "The support couldn't be signed.",
+      sinFirma: "This wallet can't sign a support payment yet.",
+    },
+    gracias: {
+      titulo: "Thank you for your support!",
+      sello: "Thank you",
+      enviado: (monto: string) => `Your support of ${monto} was signed and sent to the project account.`,
+      dePractica: (monto: string) => `That was a practice support of ${monto}: nothing was sent on-chain.`,
+      ver: "See the transaction on the Testnet",
+      otraVez: "Support again",
+      volver: "See the rankings",
+    },
+    saber: {
+      titulo: "What you should know",
+      puntos: [
+        {
+          titulo: "It's voluntary",
+          texto:
+            "Supporting doesn't give you votes, places, or perks in any ranking. Your vote counts the same "
+            + "whether you support or not.",
+        },
+        {
+          titulo: "It's out in the open",
+          texto: "Every support is a public payment on XRPL to the project account. Anyone can see it.",
+        },
+        {
+          titulo: "Check before you sign",
+          texto: "An on-chain payment can't be undone. Take a good look at the amount in your wallet.",
+        },
+        {
+          titulo: "For now, it's a test",
+          texto: "We're on the Testnet: the XRP here isn't worth any money, and nobody receives real money.",
+        },
+      ],
+    },
+    otras: {
+      titulo: "Other ways to support",
+      texto:
+        "Today you support with XRP on the Testnet. Later we want to add other cryptocurrencies and "
+        + "other payment methods.",
+      sinPagar:
+        "You also support without paying anything: vote, propose rankings in the forum, and share your "
+        + "favorites.",
+      votar: "Go vote",
+      foro: "Go to the forum",
     },
   },
 

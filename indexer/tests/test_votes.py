@@ -8,7 +8,7 @@ from voteranking_indexer import engine
 from voteranking_indexer.api import create_app
 from voteranking_indexer.cost import vote_cost_drops
 from voteranking_indexer.ingest import handle_entry
-from voteranking_indexer.memo import VoteMemo, build_memo
+from voteranking_indexer.memo import MEMO_TYPE_SUPPORT, VoteMemo, build_memo, to_hex
 
 from conftest import table, verdicts, vote
 
@@ -68,6 +68,22 @@ def test_votes_and_ranking(store, magos):
     assert (fresh["votes"], fresh["next_cost_drops"], fresh["free_vote"]) == (0, 0, None)
     assert client.get("/rankings/magos/no-existe").status_code == 404
     assert client.get("/health").json()["ok"] is True
+
+
+def test_a_support_payment_is_never_a_vote(store, magos):
+    """Un apoyo voluntario (docs/APOYO.md) llega a la misma cuenta que los votos,
+    pero no suma votos, no gasta el voto gratis y no entra en la bitácora."""
+    support = payment("APOYO", "rFan1", "merlin", 5_000_000)
+    support["tx_json"]["Memos"] = [
+        {"Memo": {"MemoType": to_hex(MEMO_TYPE_SUPPORT), "MemoData": to_hex("{}")}}
+    ]
+    assert handle_entry(support, store, PROJECT) is None
+    assert {votes for _, votes in table(store)} == {0}
+    with store.pool.connection() as conn:
+        assert conn.execute("SELECT count(*) AS n FROM chain_votes").fetchone()["n"] == 0
+    # El voto gratis de esa wallet sigue intacto después de apoyar.
+    assert handle_entry(payment("A", "rFan1", "merlin", 1), store, PROJECT)
+    assert verdicts(store.pool) == {"A": (True, None, "free")}
 
 
 def test_only_the_catalog_counts(store, magos):

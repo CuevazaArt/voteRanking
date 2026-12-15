@@ -1060,9 +1060,11 @@ export const PT: Textos = {
         cuentaAtras: "Contagem regressiva",
         ultimoPaso: "Último passo da contagem",
         despedida: "Despedida de um ranking",
+        gracias: "Agradecimento por um apoio",
       },
       fiesta: "Ver a festa completa",
       despedida: "Ver a despedida",
+      gracias: "Ver o agradecimento por um apoio",
     },
     imagenes: {
       titulo: "As imagens próprias",
@@ -1074,6 +1076,98 @@ export const PT: Textos = {
       nota:
         "Enquanto um indicado não tem desenho, ele leva um emblema: a mesma folha de papel com uma roseta "
         + "recortada que nasce do nome dele. O mesmo indicado leva sempre o mesmo emblema.",
+    },
+  },
+
+  /** El botón Apoyar y su página (docs/APOYO.md). */
+  apoyo: {
+    boton: "Apoiar",
+    enlaceDelPie: "Apoie o voteRanking",
+    pagina: {
+      titulo: "Apoie o voteRanking",
+      descripcion:
+        "Apoie o voteRanking com um pagamento voluntário na XRPL. Por enquanto na Testnet, com XRP de "
+        + "teste, que não vale dinheiro.",
+      entrada:
+        "O voteRanking é de acesso livre. Se você gosta do que vê, pode apoiar o projeto com o valor que "
+        + "quiser. É voluntário e não compra votos nem vantagens.",
+    },
+    panel: {
+      titulo: "Seu apoio",
+      elegir: "Escolha quanto",
+      otroMonto: "Outro valor",
+      campo: (moneda: string) => `Outro valor, em ${moneda}`,
+      limites: (minimo: string, maximo: string) => `Entre ${minimo} e ${maximo}.`,
+      apoyar: (monto: string) => `Apoiar com ${monto}`,
+      conectar: "Conectar o Xaman",
+      conectarPractica: "Usar a carteira de treino",
+      conectando: "Conectando…",
+      paraApoyar: "Para apoiar, conecte sua carteira Xaman na Testnet.",
+      deTestnet: "Na Testnet, o apoio é com XRP de teste, sem valor.",
+      dePractica: "Ainda não há conexão com o Xaman, então o apoio é de treino: nada é enviado para a blockchain.",
+      sinCuenta: "O leitor ainda não tem a conta do projeto configurada: ainda não dá para apoiar na blockchain.",
+      sinForma: "Esta rede ainda não tem uma forma de apoiar.",
+      guia: "Não tem carteira? Veja como criar uma de teste",
+    },
+    problemas: {
+      vacio: "Digite um valor.",
+      formato: "Digite o valor só com números, por exemplo 2,5.",
+      minimo: (minimo: string) => `O menor apoio é de ${minimo}.`,
+      maximo: (maximo: string) => `O maior apoio é de ${maximo}.`,
+    },
+    firma: {
+      preparando: "Preparando o pedido de assinatura…",
+      conPractica: "Assinando com a carteira de treino…",
+      enviada: "Enviamos o pedido para o Xaman no seu celular. Você também pode abri-lo por aqui.",
+      abre: "Abra o Xaman para revisar e assinar seu apoio.",
+      abrir: "Abrir o Xaman para assinar",
+      qr: "QR code do pedido de assinatura",
+      qrPie: "No computador: escaneie com o Xaman.",
+      esperando: "Esperando sua assinatura",
+      cancelada: "Assinatura cancelada. Nada foi enviado.",
+      fallo: "Não deu para assinar o apoio.",
+      sinFirma: "Esta carteira ainda não consegue assinar um apoio.",
+    },
+    gracias: {
+      titulo: "Obrigado pelo seu apoio!",
+      sello: "Obrigado",
+      enviado: (monto: string) => `Seu apoio de ${monto} foi assinado e enviado para a conta do projeto.`,
+      dePractica: (monto: string) => `Foi um apoio de treino de ${monto}: nada foi enviado para a blockchain.`,
+      ver: "Ver a transação na Testnet",
+      otraVez: "Apoiar de novo",
+      volver: "Ver os rankings",
+    },
+    saber: {
+      titulo: "O que você precisa saber",
+      puntos: [
+        {
+          titulo: "É voluntário",
+          texto:
+            "Apoiar não dá votos, posições nem vantagens em nenhum ranking. Seu voto vale o mesmo, apoiando "
+            + "ou não.",
+        },
+        {
+          titulo: "Fica à vista de todos",
+          texto: "Cada apoio é um pagamento público na XRPL para a conta do projeto. Qualquer pessoa pode ver.",
+        },
+        {
+          titulo: "Confira antes de assinar",
+          texto: "Um pagamento na blockchain não pode ser desfeito. Olhe bem o valor na sua carteira.",
+        },
+        {
+          titulo: "Por enquanto é de teste",
+          texto: "Estamos na Testnet: o XRP daqui não vale dinheiro e ninguém recebe dinheiro de verdade.",
+        },
+      ],
+    },
+    otras: {
+      titulo: "Outras formas de apoiar",
+      texto:
+        "Hoje o apoio é com XRP na Testnet. Mais adiante queremos incluir outras criptomoedas e outros "
+        + "meios de pagamento.",
+      sinPagar: "Você também apoia sem pagar nada: vote, proponha rankings no fórum e compartilhe seus favoritos.",
+      votar: "Ir votar",
+      foro: "Ir ao fórum",
     },
   },
 

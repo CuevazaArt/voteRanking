@@ -1106,9 +1106,11 @@ export const DE: Textos = {
         cuentaAtras: "Countdown",
         ultimoPaso: "Letzter Schritt des Countdowns",
         despedida: "Abschied von einem Ranking",
+        gracias: "Dank für eine Unterstützung",
       },
       fiesta: "Die ganze Party ansehen",
       despedida: "Den Abschied ansehen",
+      gracias: "Den Dank für eine Unterstützung ansehen",
     },
     imagenes: {
       titulo: "Die eigenen Bilder",
@@ -1120,6 +1122,109 @@ export const DE: Textos = {
       nota:
         "Solange ein Kandidat keine Zeichnung hat, trägt er ein Emblem: dasselbe Papierblatt mit einer "
         + "ausgeschnittenen Rosette, die aus seinem Namen entsteht. Derselbe Kandidat trägt immer dasselbe Emblem.",
+    },
+  },
+
+  /** El botón Apoyar y su página (docs/APOYO.md). */
+  apoyo: {
+    boton: "Unterstützen",
+    enlaceDelPie: "voteRanking unterstützen",
+    pagina: {
+      titulo: "voteRanking unterstützen",
+      descripcion:
+        "Unterstütze voteRanking mit einer freiwilligen Zahlung auf XRPL. Vorerst im Testnet, mit "
+        + "Test-XRP, das kein Geld wert ist.",
+      entrada:
+        "voteRanking ist für alle frei zugänglich. Wenn dir gefällt, was du siehst, kannst du das "
+        + "Projekt mit einem Betrag deiner Wahl unterstützen. Das ist freiwillig und kauft weder Stimmen "
+        + "noch Vorteile.",
+    },
+    panel: {
+      titulo: "Deine Unterstützung",
+      elegir: "Wähl einen Betrag",
+      otroMonto: "Anderer Betrag",
+      campo: (moneda: string) => `Anderer Betrag, in ${moneda}`,
+      limites: (minimo: string, maximo: string) => `Zwischen ${minimo} und ${maximo}.`,
+      apoyar: (monto: string) => `Mit ${monto} unterstützen`,
+      conectar: "Xaman verbinden",
+      conectarPractica: "Übungs-Wallet nutzen",
+      conectando: "Wird verbunden…",
+      paraApoyar: "Verbinde zum Unterstützen deine Xaman-Wallet im Testnet.",
+      deTestnet: "Im Testnet unterstützt du mit Test-XRP, das keinen Wert hat.",
+      dePractica:
+        "Es gibt noch keine Verbindung zu Xaman, deshalb ist die Unterstützung nur eine Übung: Nichts "
+        + "geht auf die Blockchain.",
+      sinCuenta:
+        "Im Blockchain-Leser ist das Projektkonto noch nicht eingerichtet: Auf der Blockchain kann noch "
+        + "nicht unterstützt werden.",
+      sinForma: "In diesem Netzwerk gibt es noch keine Möglichkeit zu unterstützen.",
+      guia: "Keine Wallet? So erstellst du eine zum Testen",
+    },
+    problemas: {
+      vacio: "Gib einen Betrag ein.",
+      formato: "Gib den Betrag nur mit Zahlen ein, zum Beispiel 2,5.",
+      minimo: (minimo: string) => `Die kleinste Unterstützung beträgt ${minimo}.`,
+      maximo: (maximo: string) => `Die größte Unterstützung beträgt ${maximo}.`,
+    },
+    firma: {
+      preparando: "Signaturanfrage wird vorbereitet…",
+      conPractica: "Signatur mit der Übungs-Wallet läuft…",
+      enviada: "Wir haben die Anfrage an Xaman auf deinem Handy geschickt. Du kannst sie auch von hier aus öffnen.",
+      abre: "Öffne Xaman, um deine Unterstützung zu prüfen und zu signieren.",
+      abrir: "Xaman öffnen und signieren",
+      qr: "QR-Code der Signaturanfrage",
+      qrPie: "Am Computer: Scann ihn mit Xaman.",
+      esperando: "Warten auf deine Signatur",
+      cancelada: "Signatur abgebrochen. Es wurde nichts gesendet.",
+      fallo: "Die Unterstützung konnte nicht signiert werden.",
+      sinFirma: "Diese Wallet kann noch keine Unterstützung signieren.",
+    },
+    gracias: {
+      titulo: "Danke für deine Unterstützung!",
+      sello: "Danke",
+      enviado: (monto: string) => `Deine Unterstützung von ${monto} wurde signiert und an das Projektkonto gesendet.`,
+      dePractica: (monto: string) => `Das war eine Übungs-Unterstützung von ${monto}: Nichts ging auf die Blockchain.`,
+      ver: "Transaktion im Testnet ansehen",
+      otraVez: "Noch einmal unterstützen",
+      volver: "Rankings ansehen",
+    },
+    saber: {
+      titulo: "Das solltest du wissen",
+      puntos: [
+        {
+          titulo: "Es ist freiwillig",
+          texto:
+            "Unterstützen bringt dir keine Stimmen, Plätze oder Vorteile in irgendeinem Ranking. Deine "
+            + "Stimme zählt gleich viel, ob du unterstützt oder nicht.",
+        },
+        {
+          titulo: "Es ist für alle sichtbar",
+          texto:
+            "Jede Unterstützung ist eine öffentliche Zahlung auf XRPL an das Projektkonto. Jeder kann sie "
+            + "sehen.",
+        },
+        {
+          titulo: "Prüf, bevor du signierst",
+          texto:
+            "Eine Zahlung auf der Blockchain lässt sich nicht rückgängig machen. Schau dir den Betrag in "
+            + "deiner Wallet genau an.",
+        },
+        {
+          titulo: "Vorerst ist es ein Test",
+          texto: "Wir sind im Testnet: Das XRP hier ist kein Geld wert, und niemand erhält echtes Geld.",
+        },
+      ],
+    },
+    otras: {
+      titulo: "Andere Wege zu unterstützen",
+      texto:
+        "Heute unterstützt du mit XRP im Testnet. Später möchten wir weitere Kryptowährungen und andere "
+        + "Zahlungsarten hinzufügen.",
+      sinPagar:
+        "Du unterstützt auch, ohne etwas zu zahlen: Stimm ab, schlag im Forum Rankings vor und teil "
+        + "deine Favoriten.",
+      votar: "Zur Abstimmung",
+      foro: "Zum Forum",
     },
   },
 

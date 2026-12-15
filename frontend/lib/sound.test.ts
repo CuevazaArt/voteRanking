@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { countdownNotes, cueNotes, fanfareNotes, farewellNotes, signedNotes, type Note } from "./sound.ts";
+import { countdownNotes, cueNotes, fanfareNotes, farewellNotes, signedNotes, thanksNotes, type Note } from "./sound.ts";
 
 const CUES = ["tap", "switch", "rise", "fall"] as const;
 const end = (notes: Note[]) => Math.max(...notes.map((n) => n.at + n.length));
@@ -9,6 +9,7 @@ const marimba = (notes: Note[]) => notes.filter((n) => n.voice === "marimba");
 const everything = (): Note[] => [
   ...[1, 2, 3, 5, 10].flatMap((power) => fanfareNotes(power)), ...signedNotes(),
   ...CUES.flatMap((c) => cueNotes(c)), ...countdownNotes(), ...countdownNotes(true), ...farewellNotes(),
+  ...[1, 3, 5].flatMap((power) => thanksNotes(power)),
 ];
 
 test("la fanfarria crece con el peso del voto", () => {
@@ -103,4 +104,31 @@ test("la despedida baja, se va frenando y descansa en un acorde", () => {
   assert.ok(end(notes) > end(fanfareNotes(1)));
   // Es una despedida, no una alarma: más suave que la fanfarria más fuerte.
   assert.ok(loudest(notes) < loudest(fanfareNotes(5)));
+});
+
+test("las gracias por un apoyo: sube, descansa en un acorde y aplaude más con un apoyo más grande", () => {
+  const chico = thanksNotes(1);
+  const grande = thanksNotes(5);
+  const teclas = marimba(chico);
+  // Cuatro teclas que suben una por una y un acorde de cuatro que suenan juntas.
+  const subida = teclas.slice(0, 4);
+  for (let i = 1; i < subida.length; i++) {
+    assert.ok(subida[i].freq > subida[i - 1].freq && subida[i].at > subida[i - 1].at);
+  }
+  const acorde = teclas.slice(4);
+  assert.equal(acorde.length, 4);
+  assert.equal(new Set(acorde.map((n) => n.at)).size, 1);
+  assert.ok(acorde[0].at > subida[3].at);
+  assert.ok(acorde.every((n) => n.length > 1));
+  // El aplauso va después del acorde y crece con el apoyo; la melodía no cambia.
+  const palmas = (notes: Note[]) => notes.filter((n) => n.voice === "palma");
+  assert.ok(palmas(chico).every((n) => n.at > acorde[0].at));
+  assert.ok(palmas(grande).length > palmas(chico).length);
+  assert.deepEqual(marimba(grande), teclas);
+  // La fuerza tiene tope y nunca es más fuerte que la fanfarria de un voto.
+  assert.deepEqual(thanksNotes(50), grande);
+  assert.deepEqual(thanksNotes(0), chico);
+  assert.ok(loudest(grande) <= loudest(fanfareNotes(5)));
+  // Dar las gracias no dura más que la despedida.
+  assert.ok(end(grande) < end(farewellNotes()));
 });

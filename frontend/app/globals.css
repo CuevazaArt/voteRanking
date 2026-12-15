@@ -841,3 +841,81 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
   font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.35rem; line-height: 1.1;
 }
 .adios-cierre { grid-area: cierre; align-self: start; color: var(--muted); }
+
+/* ---- Apoyar al proyecto (docs/APOYO.md) ---- */
+/* El enlace de la cabecera va en rosa para no confundirse con el dorado de votar. */
+.support-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 6px 16px; font-size: 0.9rem; font-weight: 700;
+  color: var(--tinta); background: var(--rosa); border-radius: 999px; text-decoration: none;
+  transition: transform 0.15s var(--ease), filter 0.15s var(--ease);
+}
+.support-link:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.support-link span { display: inline-block; }
+/* El corazón late solo mientras el puntero o el teclado están encima. */
+.support-link:hover span, .support-link:focus-visible span, .support-button:hover span {
+  animation: latido 0.9s ease-in-out infinite;
+}
+@keyframes latido {
+  0%, 60%, 100% { transform: scale(1); }
+  20% { transform: scale(1.3); }
+  40% { transform: scale(1.12); }
+}
+
+.support {
+  border-top: 6px solid var(--rosa);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--rosa) 20%, transparent), var(--panel) 60%);
+}
+.support h2:focus { outline: none; }
+.support-form { display: grid; gap: 14px; }
+.support-form p { margin: 0; }
+
+/* Los montos: botones de radio con forma de boleto. El elegido lleva palomita, no solo color. */
+.amounts { display: flex; flex-wrap: wrap; gap: 10px; border: 0; padding: 0; margin: 0; }
+.amounts legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
+.amount { position: relative; display: inline-flex; cursor: pointer; }
+.amount input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.amount span {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 52px; min-width: 96px; padding: 8px 18px;
+  font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.25rem;
+  color: var(--text); background: var(--panel-2); border: 2px solid var(--line); border-radius: 16px;
+  transition: transform 0.15s var(--ease), background-color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+.amount:hover span { border-color: var(--rosa); }
+.amount input:checked + span {
+  color: var(--tinta); background: var(--rosa); border-color: var(--rosa);
+  transform: translateY(-2px) rotate(-1.5deg);
+}
+/* La palomita es para la vista: el lector de pantalla ya dice cuál está elegido. */
+.amount input:checked + span::before { content: "✓"; content: "✓" / ""; }
+.amount input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.amount-field { display: grid; gap: 6px; max-width: 22rem; }
+.amount-field label { font-weight: 600; }
+.amount-field input {
+  font: inherit; font-size: 1.2rem; color: var(--text); background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 48px;
+}
+.amount-field input[aria-invalid="true"] { border-color: var(--rosa); border-width: 2px; }
+
+.support-go { display: grid; gap: 8px; justify-items: start; }
+.support-button {
+  min-height: 56px; padding: 10px 26px; font-size: 1.15rem; background: var(--rosa);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--rosa) 55%, black);
+}
+.support-button:active { box-shadow: 0 1px 0 color-mix(in srgb, var(--rosa) 55%, black); }
+.support .sheet-status p { margin: 0; }
+.support .sheet-actions { margin-top: 12px; }
+
+.support-facts {
+  display: grid; gap: 14px; margin: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+}
+.support-facts dt { font-weight: 800; color: var(--cempasuchil); }
+.support-facts dd { margin: 2px 0 0; }
+
+@media (forced-colors: active) {
+  .support-link, .support-button { border: 1px solid ButtonText; }
+  .amount input:checked + span { outline: 2px solid Highlight; }
+}
