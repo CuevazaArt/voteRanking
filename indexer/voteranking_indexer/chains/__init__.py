@@ -42,6 +42,14 @@ class ChainAdapter(Protocol):
         """Devuelve los votos nuevos y el cursor hasta donde se leyó."""
         ...
 
+    def latest_block(self) -> int | None:
+        """El último bloque validado de la red, o None si no se sabe.
+
+        Sirve para notar que una red de prueba se reinició: sus bloques
+        vuelven a empezar desde abajo (ver ingest.RestartWatch).
+        """
+        ...
+
 
 def _xrpl(chain_id: str, url: str, account: str) -> ChainAdapter:
     from .xrpl import XrplAdapter
