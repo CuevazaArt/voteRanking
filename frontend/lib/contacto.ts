@@ -1,10 +1,12 @@
 // El formulario de contacto (docs/CONTACTO.md): lo que la página revisa
 // antes de enviar, para que la persona vea qué falta sin esperar al servidor.
-// Lógica pura, sin React, sin red y sin dependencias: se prueba con
+// Lógica pura, sin React, sin red y sin dependencias (solo lib/fechas.ts): se prueba con
 // `npm test` (contacto.test.ts).
 //
 // Quien decide es el servidor (indexer/voteranking_indexer/contact.py): estas
 // reglas son las mismas, copiadas aquí solo para avisar antes.
+
+import { fechaOficial, type TextosDeFecha } from "./fechas.ts";
 
 /** Los motivos de un mensaje. Deben coincidir con REASONS del servidor. */
 export const MOTIVOS = ["privacy", "takedown", "press", "support", "other"] as const;
@@ -182,8 +184,10 @@ export function enlaceDeRespuesta(mensaje: Pick<Mensaje, "email" | "folio">): st
 /** Dónde se avisa en privado de un fallo de seguridad (SECURITY.md del repositorio). */
 export const AVISO_DE_SEGURIDAD = "https://github.com/CuevazaArt/voteRanking/security/policy";
 
-/** La fecha del recibo, sin punto final: en español la hora acaba en "a.m." y
-    la frase que la lleva ya pone el suyo. */
-export function fechaDelRecibo(iso: string, localidad: string): string {
-  return new Date(iso).toLocaleString(localidad, { dateStyle: "long", timeStyle: "short" }).replace(/\.$/, "");
+/** La fecha y hora del recibo, en UTC (la hora oficial del sitio) y, si
+    llega `zona`, también en la de quien escribió. Sin punto final: en
+    español la hora puede acabar en "a.m." y la frase que la lleva ya pone
+    el suyo. */
+export function fechaDelRecibo(iso: string, t: TextosDeFecha, zona: string | null = null): string {
+  return fechaOficial(iso, t, { zona, hora: true }).replace(/\.$/, "");
 }

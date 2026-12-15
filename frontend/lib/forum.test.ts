@@ -48,9 +48,12 @@ test("fechas relativas y días que faltan", () => {
   assert.equal(ago("2027-01-10T11:55:00Z", now, ES), "hace 5 minutos");
   assert.equal(ago("2027-01-10T11:00:00Z", now, ES), "hace 1 hora");
   assert.equal(ago("2027-01-09T10:00:00Z", now, ES), "ayer");
-  assert.equal(ago("2027-01-03T18:00:00Z", now, ES), "el 3 de enero de 2027");
+  assert.equal(ago("2027-01-03T18:00:00Z", now, ES), "el 3 de enero de 2027 (UTC)");
+  // Ya en el navegador, si en la zona de quien visita es otro día, se dice al lado.
+  assert.match(ago("2027-01-03T18:00:00Z", now, ES, "Asia/Tokyo"), /^el 3 de enero de 2027 \(UTC; en tu hora: 4 de enero de 2027\D+3:00/);
+  assert.equal(ago("2027-01-03T18:00:00Z", now, ES, "America/Mexico_City"), "el 3 de enero de 2027 (UTC)");
   assert.equal(ago("2027-01-10T11:55:00Z", now, EN), "5 minutes ago");
-  assert.equal(ago("2027-01-03T18:00:00Z", now, EN), "on January 3, 2027");
+  assert.equal(ago("2027-01-03T18:00:00Z", now, EN), "on January 3, 2027 (UTC)");
   assert.equal(daysUntil("2027-01-18T12:00:00Z", now), 8);
   assert.equal(daysUntil("2027-01-01T00:00:00Z", now), 0);
 });
@@ -69,7 +72,19 @@ test("una frase para cada momento de la ronda", () => {
   assert.match(roundSentence({ ...round, phase: "curation" }, at("2027-01-20T12:00:00Z"), null, ES), /se cierra en 5 días/);
   assert.equal(roundSentence({ ...round, phase: "curation" }, at("2027-01-26T00:00:00Z"), null, ES),
     "El equipo está por cerrar la lista final.");
-  assert.match(roundSentence(null, now, "2027-03-01T00:00:00Z", ES), /abre el 28 de febrero de 2027/);
+  // La temporada 2 empieza el 1 de marzo UTC: la próxima ronda abre ese día,
+  // no el 28 de febrero (que es la víspera en la Ciudad de México).
+  assert.equal(roundSentence(null, now, "2027-03-01T00:00:00Z", ES),
+    "La próxima ronda para postular candidatos nuevos abre el 1 de marzo de 2027 (UTC).");
+  assert.match(roundSentence(null, now, "2027-03-01T00:00:00Z", EN), /March 1, 2027 \(UTC\)/);
+  // En el navegador se dice al lado la fecha en la hora de quien visita.
+  assert.match(roundSentence(null, now, "2027-03-01T00:00:00Z", ES, "America/Mexico_City"),
+    /abre el 1 de marzo de 2027 \(UTC; en tu hora: 28 de febrero de 2027\D+6:00\s?p\.\s?m\.\)\.$/);
+  // Si en su zona es el mismo día, no hace falta repetirlo.
+  assert.equal(roundSentence(null, now, "2027-03-01T00:00:00Z", ES, "Europe/Madrid"),
+    "La próxima ronda para postular candidatos nuevos abre el 1 de marzo de 2027 (UTC).");
+  // Una ronda que abre a mediodía UTC dice la hora.
+  assert.match(roundSentence({ ...round, phase: "upcoming" }, now, null, ES), /abre el 4 de enero de 2027\D+12:00\s?p\.\s?m\. \(UTC\)/);
   assert.equal(roundSentence(null, now, null, ES), "Por ahora no hay ronda para postular candidatos.");
 });
 

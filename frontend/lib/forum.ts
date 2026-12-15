@@ -4,6 +4,8 @@
 // El foro vive en el servidor del lector. La web lo llama por su propio
 // puente (/api/foro/...), que guarda la sesión en una cookie del sitio.
 
+import { fechaOficial } from "./fechas.ts";
+
 export type Role = "fan" | "moderator" | "admin";
 
 export type Member = { address: string; role: Role; muted_until: string | null; practice?: boolean };
@@ -189,6 +191,7 @@ export type ForumTexts = {
     haceHoras: (n: number) => string;
     ayer: string;
     elDia: (fecha: string) => string;
+    utc: (fecha: string, local: string | null) => string;
   };
   ciclo: {
     frase: {
@@ -203,8 +206,9 @@ export type ForumTexts = {
   };
 };
 
-/** "hace 5 minutos", "ayer", "el 3 de enero". `now` en milisegundos. */
-export function ago(iso: string, now: number, t: ForumTexts): string {
+/** "hace 5 minutos", "ayer", "el 3 de enero de 2027 (UTC)". `now` en
+ * milisegundos; `zona`, la de quien visita (null en el servidor, lib/fechas.ts). */
+export function ago(iso: string, now: number, t: ForumTexts, zona: string | null = null): string {
   const diff = now - Date.parse(iso);
   if (diff < 60_000) return t.tiempo.haceUnMomento;
   const minutes = Math.round(diff / 60_000);
@@ -212,15 +216,7 @@ export function ago(iso: string, now: number, t: ForumTexts): string {
   const hours = Math.round(diff / 3_600_000);
   if (hours < 24) return t.tiempo.haceHoras(hours);
   if (diff < 2 * DAY) return t.tiempo.ayer;
-  return t.tiempo.elDia(longDay(iso, t.localidad));
-}
-
-/** "3 de enero de 2027", con las reglas del idioma. Siempre en la hora de la
- * Ciudad de México si no se indica otra: así el servidor y el navegador
- * escriben el mismo día. */
-export function longDay(iso: string, localidad: string, timeZone = "America/Mexico_City"): string {
-  return new Intl.DateTimeFormat(localidad, { day: "numeric", month: "long", year: "numeric", timeZone })
-    .format(new Date(iso));
+  return t.tiempo.elDia(fechaOficial(iso, t, { zona, hora: false }));
 }
 
 /** Cuántos días faltan (redondeado hacia arriba). 0 si ya pasó. */
@@ -250,16 +246,18 @@ export function roundTimeline(round: Round, now: number): { segments: TimelineSe
 }
 
 /** Qué le dice la página a un fan sobre la ronda, en una frase. */
-export function roundSentence(round: Round | null, now: number, nextRoundAt: string | null, t: ForumTexts): string {
+export function roundSentence(
+  round: Round | null, now: number, nextRoundAt: string | null, t: ForumTexts, zona: string | null = null,
+): string {
   const f = t.ciclo.frase;
-  if (!round) return nextRoundAt ? f.proxima(longDay(nextRoundAt, t.localidad)) : f.sinRonda;
+  if (!round) return nextRoundAt ? f.proxima(fechaOficial(nextRoundAt, t, { zona })) : f.sinRonda;
   const left = (iso: string | null) => {
     const d = daysUntil(iso, now);
     return d <= 1 ? t.tiempo.menosDeUnDia : t.tiempo.dias(d);
   };
   switch (round.phase) {
     case "upcoming":
-      return f.abre(longDay(round.opens_at!, t.localidad));
+      return f.abre(fechaOficial(round.opens_at!, t, { zona }));
     case "nomination":
       return f.postular(left(round.nominations_close_at));
     case "curation":

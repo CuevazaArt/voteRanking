@@ -1,4 +1,5 @@
 "use client";
+import { useZonaLocal } from "@/components/Fecha";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { Enlace, useDecir, useTextos } from "@/components/Idioma";
@@ -15,6 +16,7 @@ export type Sobre = { community: string; ranking: string; title: string };
 export default function ForumHome({ sobre }: { sobre?: Sobre }) {
   const { member, available } = useForum();
   const todos = useTextos();
+  const zona = useZonaLocal();
   const t = todos.foro;
   const p = todos.permanencia.conversacion;
   const decir = useDecir();
@@ -91,7 +93,7 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
                     <span className={`kind kind-${h.kind}`}>{t.tipos[h.kind]}</span>
                     {h.ranking && <span>{t.fila.en(h.ranking.title)}</span>}
                     <span>{t.fila.mensajes(h.post_count)}</span>
-                    <span>{t.fila.ultimo(ago(h.last_post_at, now, todos))}</span>
+                    <span>{t.fila.ultimo(ago(h.last_post_at, now, todos, zona))}</span>
                     {h.locked && <span>{t.fila.cerrado}</span>}
                     {h.hidden && <span>{t.fila.oculto}</span>}
                   </span>

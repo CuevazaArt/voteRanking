@@ -2,22 +2,27 @@
 import Chart from "./Chart";
 import { colorFor } from "@/lib/palette";
 import { displayName, positionSeries } from "@/lib/explorer";
+import { fechaOficial } from "@/lib/fechas";
 import type { History, RankingRow } from "@/lib/types";
 import { GRAFICA } from "@/lib/verbena";
+import { useZonaLocal } from "./Fecha";
 import { useTextos } from "./Idioma";
 
 // Cómo sube y baja cada candidato a lo largo de la temporada (el 1º arriba).
 export default function PositionsChart({ history, rows, until }: { history: History; rows: RankingRow[]; until: number }) {
   const t = useTextos();
+  const zona = useZonaLocal();
   const series = positionSeries(history, until);
   const names = new Map(rows.map((r) => [r.candidate, displayName(r)]));
   const count = Math.max(rows.length, 1);
   const option = {
     backgroundColor: "transparent",
+    // El eje del tiempo, en la hora oficial del sitio (UTC), como las fechas.
+    useUTC: true,
     tooltip: {
       trigger: "item",
       formatter: (p: { seriesName: string; value: [number, number] }) =>
-        `${p.seriesName}: ${t.graficas.lugar(p.value[1])}<br/>${new Date(p.value[0]).toLocaleString(t.localidad)}`,
+        `${p.seriesName}: ${t.graficas.lugar(p.value[1])}<br/>${fechaOficial(new Date(p.value[0]).toISOString(), t, { zona, hora: true, estilo: "corto" })}`,
     },
     legend: { type: "scroll", bottom: 0, textStyle: { color: GRAFICA.textoTenue } },
     grid: { left: 40, right: 110, top: 16, bottom: 48 },

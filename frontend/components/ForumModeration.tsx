@@ -1,4 +1,5 @@
 "use client";
+import { useZonaLocal } from "@/components/Fecha";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
@@ -16,6 +17,7 @@ const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 export default function ForumModeration() {
   const { member, available } = useForum();
   const todos = useTextos();
+  const zona = useZonaLocal();
   const t = todos.moderacion;
   const R = t.registro;
   const [log, setLog] = useState<LogEntry[] | null>(null);
@@ -76,8 +78,8 @@ export default function ForumModeration() {
                   {e.reason && R.porque(e.reason)}
                   <span className="note">
                     {e.actor
-                      ? R.decidio(todos.foro.roles[e.actor_role ?? "fan"], short(e.actor), ago(e.at, now, todos))
-                      : R.automatico(ago(e.at, now, todos))}
+                      ? R.decidio(todos.foro.roles[e.actor_role ?? "fan"], short(e.actor), ago(e.at, now, todos, zona))
+                      : R.automatico(ago(e.at, now, todos, zona))}
                   </span>
                 </li>
               ))}

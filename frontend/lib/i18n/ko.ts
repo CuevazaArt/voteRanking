@@ -64,6 +64,7 @@ export const KO: Textos = {
     elDia: (fecha: string) => `${fecha}`,
     rango: (inicio: string, fin: string) => `${inicio} ~ ${fin}`,
     sinFin: (inicio: string) => `${inicio}부터, 종료일 미정`,
+    utc: (fecha: string, local: string | null) => (local ? `${fecha} (UTC, 현지 시간: ${local})` : `${fecha} (UTC)`),
   },
 
   cabecera: {
