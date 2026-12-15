@@ -7,6 +7,7 @@ import { fetchVoteVerdict, fetchWalletStatus } from "@/lib/api";
 import { displayName, duration } from "@/lib/explorer";
 import { colorFor } from "@/lib/palette";
 import { clearPractice, onPracticeChange, readPractice, writePractice } from "@/lib/practice";
+import { withPlaces } from "@/lib/places";
 import { cue } from "@/lib/sound";
 import type { RankingRow } from "@/lib/types";
 import {
@@ -94,7 +95,11 @@ export default function VoteArena({
   const statusRef = useRef(status);
   statusRef.current = status;
 
-  const shown = useMemo(() => (practice ? withPracticeVotes(rows, ledger) : rows), [practice, rows, ledger]);
+  // Con votos de práctica los lugares cambian: se recalculan aquí.
+  const shown = useMemo(
+    () => (practice ? withPlaces(withPracticeVotes(rows, ledger), { recompute: true }) : withPlaces(rows)),
+    [practice, rows, ledger],
+  );
   const top = Math.max(1, ...shown.map((r) => r.votes));
 
   // La portada escucha los cambios para decidir la fiesta.
@@ -210,10 +215,11 @@ export default function VoteArena({
             const name = displayName(r);
             return (
               <motion.li key={r.candidate} layout style={{ "--accent": colorFor(r.candidate) } as CSSProperties}
-                         data-mine={mine ? "true" : undefined} data-place={r.position}
+                         data-mine={mine ? "true" : undefined} data-place={r.rank}
+                         data-tied={r.tied ? "true" : undefined}
                          data-leader={r.position === 1 && r.votes > 0 ? "true" : undefined}
                          data-highlight={highlight === r.candidate ? "true" : undefined}>
-                <span className="arena-place">{r.position}º</span>
+                <span className="arena-place">{r.rank}º</span>
                 <span className="arena-name">
                   {name}
                   {mine && (

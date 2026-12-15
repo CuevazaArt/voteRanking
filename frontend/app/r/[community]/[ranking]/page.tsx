@@ -19,6 +19,7 @@ import {
   pretty, seasonRange,
 } from "@/lib/explorer";
 import { colorFor } from "@/lib/palette";
+import { withPlaces } from "@/lib/places";
 import type { RankingInfo, SeasonInfo } from "@/lib/types";
 
 type Params = Promise<{ community: string; ranking: string }>;
@@ -145,10 +146,12 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
       )}
 
       {rows.data.length > 0 && total > 0 && (
-        <Podium places={rows.data.slice(0, 3).map((r) => ({
+        <Podium places={withPlaces(rows.data).slice(0, 3).map((r) => ({
           candidate: r.candidate,
           name: displayName(r),
           position: r.position,
+          rank: r.rank,
+          tied: r.tied,
           votes: r.votes,
           color: colorFor(r.candidate),
           climbed: view === "today" ? moved.get(r.candidate) ?? 0 : 0,

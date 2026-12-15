@@ -221,3 +221,86 @@ def test_a_forum_ranking_joins_when_its_voting_opens(pool, portada):
         joined = _topics(conn)
     assert joined["dragones"] == t2
     assert joined["dragones"] > joined["magos"]
+
+
+def test_tied_topics_share_the_place(store, portada):
+    now = portada
+    # Todos en 0 votos: empatados en el primer lugar, aunque el orden siga.
+    rows = store.ranking(GC, GR)
+    assert [(r["candidate"], r["position"], r["rank"], r["tied"]) for r in rows] == [
+        ("magos", 1, 1, True), ("kaiju", 2, 1, True), ("pilotos", 3, 1, True)]
+    store.record_vote(general_vote("T1", "w1", "pilotos", now - HOUR))
+    rows = store.ranking(GC, GR)
+    assert [(r["candidate"], r["rank"], r["tied"]) for r in rows] == [
+        ("pilotos", 1, False), ("magos", 2, True), ("kaiju", 2, True)]
+    home = store.home()
+    assert [r["rank"] for r in home["rows"]] == [1, 2, 2]
+
+
+def _archive_kaiju(conn, season, status="archived"):
+    catalog.load(conn, {"rankings": [{
+        "community": "kaiju", "slug": "mas-temible", "title": "¿Qué kaiju es el más temible?",
+        "status": status, "seasons": season, "candidates": ["godzilla", "mothra"]}]})
+
+
+def _season(conn):
+    row = conn.execute(
+        "SELECT s.starts_at FROM seasons s JOIN rankings r ON r.id = s.ranking_id "
+        "JOIN nodes c ON c.id = r.community_id WHERE c.slug = 'kaiju' ORDER BY s.number LIMIT 1").fetchone()
+    return [{"number": 1, "starts_at": row["starts_at"].isoformat()}]
+
+
+def test_an_archived_topic_says_goodbye_after_a_countdown(store, portada, pool):
+    now = portada
+    store.record_vote(general_vote("K1", "w1", "kaiju", now - DAY))
+    with pool.connection() as conn:
+        _archive_kaiju(conn, _season(conn))
+        archived_at = conn.execute(
+            "SELECT archived_at FROM rankings WHERE slug = 'mas-temible'").fetchone()["archived_at"]
+    assert archived_at is not None
+    # Mientras corre la cuenta atrás sigue en la portada, con su ranking.
+    home = store.home()
+    kaiju = next(r for r in home["rows"] if r["candidate"] == "kaiju")
+    leaves = int((archived_at + timedelta(hours=paradigma.FAREWELL_HOURS)).timestamp())
+    assert kaiju["leaves_at"] == leaves
+    assert kaiju["topic"]["ranking"] == "mas-temible"
+    assert home["farewell_hours"] == paradigma.FAREWELL_HOURS
+    assert home["departed"] == []
+    assert all(r["leaves_at"] is None for r in home["rows"] if r["candidate"] != "kaiju")
+    # Volver a cargar no reinicia la cuenta atrás.
+    with pool.connection() as conn:
+        _archive_kaiju(conn, _season(conn))
+    assert next(r for r in store.home()["rows"] if r["candidate"] == "kaiju")["leaves_at"] == leaves
+
+    # Termina la cuenta atrás: sale sola del ranking general y queda en la despedida.
+    with pool.connection() as conn:
+        conn.execute("UPDATE ranking_candidates SET retired_at = now() - interval '1 hour' "
+                     "WHERE retired_at IS NOT NULL")
+    home = store.home()
+    assert [r["candidate"] for r in home["rows"]] == ["magos", "pilotos"]
+    assert [r["rank"] for r in home["rows"]] == [1, 1]
+    assert [(d["candidate"], d["last_position"], d["votes"]) for d in home["departed"]] == [("kaiju", 1, 1)]
+    # Ya no se le puede votar.
+    store.record_vote(general_vote("K2", "w2", "kaiju", int(time.time())))
+    assert store.vote_verdict("K2")["reason"] == "retired_candidate"
+
+
+def test_a_topic_that_comes_back_keeps_its_place(store, portada, pool):
+    with pool.connection() as conn:
+        season = _season(conn)
+        _archive_kaiju(conn, season)
+        # El ranking vuelve antes de que termine la cuenta atrás: no se despide.
+        _archive_kaiju(conn, season, status="voting")
+        assert conn.execute("SELECT archived_at FROM rankings WHERE slug = 'mas-temible'"
+                            ).fetchone()["archived_at"] is None
+    kaiju = next(r for r in store.home()["rows"] if r["candidate"] == "kaiju")
+    assert kaiju["leaves_at"] is None
+
+
+def test_the_countdown_length_is_configurable(store, portada, pool):
+    with pool.connection() as conn:
+        conn.execute("UPDATE rankings SET status = 'archived' WHERE slug = 'mas-temible'")
+        rid = catalog.ranking_id(conn, GC, GR)
+        assert catalog.farewell_topics(conn, rid, hours=0) == 1
+        assert catalog.farewell_topics(conn, rid, hours=0) == 0  # repetir no cambia nada
+    assert [r["candidate"] for r in store.ranking(GC, GR)] == ["magos", "pilotos"]

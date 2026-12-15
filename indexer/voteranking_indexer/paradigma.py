@@ -20,6 +20,7 @@ del voto (engine.py). Ver docs/DATOS_EN_RED.md, sección 4.8.
 
 from __future__ import annotations
 
+import os
 from datetime import datetime, timezone
 
 SEASON_MONTHS = 3
@@ -51,6 +52,16 @@ TREND_FAN_WEIGHT = 2
 TREND_LEADER_BONUS = 0.5
 TREND_NEW_BOOST = 3
 TREND_NEW_DAYS = 7
+# Despedida de un tema (docs/PORTADA.md). El fundador decidió (15 de
+# diciembre de 2026) que el tema de un ranking archivado salga solo del
+# ranking general "despues de una cuenta atras, tal vez una fiesta de
+# despedida". La cuenta atrás dura FAREWELL_HOURS horas desde que se archivó;
+# mientras corre, el tema sigue en la portada y se le puede votar. La duración
+# está por decidir: se puede cambiar con la variable de entorno
+# VR_DESPEDIDA_HORAS sin tocar el código. Al terminar, la portada recuerda la
+# salida durante FAREWELL_RECENT_HOURS horas, para la fiesta de despedida.
+FAREWELL_HOURS = float(os.environ.get("VR_DESPEDIDA_HORAS", "72"))
+FAREWELL_RECENT_HOURS = 24
 
 
 def _parse(value: str | datetime) -> datetime:
