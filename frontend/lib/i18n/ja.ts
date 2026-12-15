@@ -344,6 +344,35 @@ export const JA: Textos = {
     noExiste: "見つかりません",
   },
 
+  /** Los botones para compartir en redes y mensajeros (docs/COMPARTIR.md). Los nombres de las redes no se traducen. */
+  compartir: {
+    boton: "シェア",
+    titulo: "シェア",
+    candidato: (nombre: string) => `${nombre}をシェア`,
+    cerrar: "閉じる",
+    menu: "その他の方法",
+    copiar: "リンクをコピー",
+    copiado: "リンクをコピーしました。",
+    sinCopiar: "リンクをコピーできませんでした。アドレスバーからコピーしてください。",
+    lista: "SNSとメッセージアプリ",
+    en: "{red}でシェア",
+    nuevaPestana: "新しいタブで開きます",
+    proximamente: "近日対応",
+    proximasNota: "グレーのものは、まだウェブから利用できません。今後対応する予定です。",
+    aviso:
+      "各サービスの名称はそれぞれの権利者のもので、ボタンの行き先を示すためだけに表示しています。"
+      + "ボタンを押すまで、voteRankingが各サービスから何かを読み込むことはありません。協賛・提携・関連はありません。",
+    /** `titulo` es el del ranking, que ya termina con su signo. */
+    textoRanking: (titulo: string) => `${titulo} voteRankingで投票しよう。`,
+    textoCandidato: (nombre: string, titulo: string) => `「${titulo}」で${nombre}に投票しよう。`,
+    imagen: {
+      alt: (titulo: string) => `ランキングのカード：${titulo}`,
+      podio: "現在の表彰台",
+      invitacion: "あなたも投票しよう",
+      sinVotos: "まだ票がありません。最初の一票をどうぞ",
+      descripcion: (titulo: string) => `${titulo} 現在の表彰台をチェックして、voteRankingで投票しよう。`,
+    },
+  },
   red: {
     titulo: "ネットワーク",
     entrada:
@@ -503,7 +532,6 @@ export const JA: Textos = {
         compartir: "シェアする",
         otraVez: "もう一度投票する",
         volver: "戻る",
-        copiado: "リンクをコピーしました。",
       },
       /** El texto que se comparte después de votar. */
       compartir: (nombre: string, ranking: string) => `「${ranking}」で${nombre}に投票しました。あなたは？`,

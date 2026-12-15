@@ -8,7 +8,8 @@ import {
   type VoteChoice, type VoteVerdict, type WalletStatus,
 } from "@/lib/vote";
 import type { SignPrompt } from "@/lib/wallets";
-import { Enlace, useDecir, useRuta, useTextos } from "./Idioma";
+import { PanelDeRedes } from "./Compartir";
+import { Enlace, useDecir, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
 import { useWallet } from "./WalletProvider";
@@ -49,7 +50,6 @@ export default function VoteSheet({
   const todos = useTextos();
   const t = todos.voto.hoja;
   const decir = useDecir();
-  const ruta = useRuta();
   const espera = duration(cooldownSeconds, todos.tiempo);
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -58,7 +58,6 @@ export default function VoteSheet({
   const [prompt, setPrompt] = useState<SignPrompt | null>(null);
   const [verdict, setVerdict] = useState<VoteVerdict | null>(null);
   const [error, setError] = useState("");
-  const [shared, setShared] = useState("");
 
   const candidate = row?.candidate ?? null;
   useEffect(() => {
@@ -66,7 +65,7 @@ export default function VoteSheet({
     if (!d) return;
     run.current += 1;
     if (candidate && !d.open) {
-      setStep("choose"); setPrompt(null); setVerdict(null); setError(""); setShared("");
+      setStep("choose"); setPrompt(null); setVerdict(null); setError("");
       d.showModal();
     }
     if (!candidate && d.open) d.close();
@@ -123,21 +122,10 @@ export default function VoteSheet({
     }
   }
 
-  async function share() {
-    if (!row) return;
-    const path = [community, ranking, row.candidate].map(encodeURIComponent).join("/");
-    const url = `${location.origin}${ruta(`/voto/${path}`)}`;
-    const text = t.compartir(name, title);
-    try {
-      if (navigator.share) await navigator.share({ title: "voteRanking", text, url });
-      else {
-        await navigator.clipboard.writeText(`${text} ${url}`);
-        setShared(t.acciones.copiado);
-      }
-    } catch {
-      // La persona cerró el menú de compartir: no pasa nada.
-    }
-  }
+  // Lo que se comparte: antes de votar, el ranking con el nombre del candidato;
+  // después de votar, la página "Voté por X" (docs/COMPARTIR.md).
+  const base = `/r/${[community, ranking].map(encodeURIComponent).join("/")}`;
+  const votado = row ? `/voto/${[community, ranking, row.candidate].map(encodeURIComponent).join("/")}` : base;
 
   const stage = STAGES.findIndex((s) => s.steps.includes(step));
 
@@ -280,14 +268,25 @@ export default function VoteSheet({
             </ul>
           )}
 
+          {step === "done" && (
+            <section className="sheet-share" aria-labelledby="voto-compartir">
+              <h3 id="voto-compartir">{t.acciones.compartir}</h3>
+              <PanelDeRedes destino={votado} texto={t.compartir(name, title)} />
+            </section>
+          )}
+          {step === "choose" && (
+            <details className="sheet-share">
+              <summary>{todos.compartir.candidato(name)}</summary>
+              <PanelDeRedes destino={base} texto={todos.compartir.textoCandidato(name, title)} />
+            </details>
+          )}
+
           {(step === "done" || step === "rejected" || step === "late") && (
             <div className="sheet-actions">
-              {step === "done" && <button type="button" onClick={() => void share()}>{t.acciones.compartir}</button>}
               <button type="button" className="secondary" onClick={() => { setStep("choose"); setVerdict(null); }}>
                 {step === "done" ? t.acciones.otraVez : t.acciones.volver}
               </button>
               <button type="button" className="secondary" onClick={() => dialog.current?.close()}>{t.cerrar}</button>
-              <p role="status" className="note">{shared}</p>
             </div>
           )}
           {busy && <p className="note">{t.sigue}</p>}

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import ChartFigure from "@/components/ChartFigure";
+import BotonCompartir from "@/components/Compartir";
 import DemoNotice from "@/components/DemoNotice";
 import { Enlace } from "@/components/Idioma";
 import ParadigmNote from "@/components/ParadigmNote";
@@ -19,7 +20,7 @@ import {
   daysLeft, describeRanking, displayName, formatDay, movement, parseSeason, parseView,
   pretty, radarEnIdioma, seasonRange,
 } from "@/lib/explorer";
-import { alternativas, textos, type Textos } from "@/lib/i18n";
+import { alternativas, conIdioma, idiomaDe, textos, type Textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
 import { withPlaces } from "@/lib/places";
 import type { RankingInfo, SeasonInfo } from "@/lib/types";
@@ -37,11 +38,20 @@ const href = (community: string, ranking: string) =>
   `/r/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}`;
 
 export async function generateMetadata({ params }: { params: Params }) {
-  const { community, ranking } = await params;
+  const { lang, community, ranking } = await params;
   const { data } = await fetchRankingInfo(community, ranking);
+  const pagina = href(community, ranking);
+  const base = { title: data?.title ?? pretty(ranking), alternates: { languages: alternativas(pagina) } };
+  if (!data) return base;
+  // La vista previa del enlace al pegarlo en redes y mensajeros (docs/COMPARTIR.md).
+  const t = textos(lang).compartir.imagen;
+  const description = t.descripcion(data.title);
+  const image = { url: conIdioma(idiomaDe(lang), `${pagina}/imagen`), width: 1200, height: 630, alt: t.alt(data.title) };
   return {
-    title: data?.title ?? pretty(ranking),
-    alternates: { languages: alternativas(href(community, ranking)) },
+    ...base,
+    description,
+    openGraph: { title: data.title, description, images: [image] },
+    twitter: { card: "summary_large_image", title: data.title, description, images: [image.url] },
   };
 }
 
@@ -130,6 +140,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
           <li>{view === "alltime" ? t.datos.votosEnTotal(total) : t.datos.votosEnTemporada(total)}</li>
         </ul>
         <Family info={info} lang={lang} t={t} />
+        <BotonCompartir destino={base} texto={todos.compartir.textoRanking(info.title)} sobre={info.title} />
       </header>
 
       <DemoNotice show={demo} />

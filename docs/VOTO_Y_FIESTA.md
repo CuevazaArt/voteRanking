@@ -19,7 +19,7 @@ Las reglas las aplica el lector (`indexer/voteranking_indexer/engine.py`); los v
 3. **Elige.** La hoja solo ofrece lo que esa wallet puede hacer con ese candidato: dar su voto gratis; moverlo aquí (o cuánto falta para poder); sumar un voto pagado, con su precio y cuántos le quedan.
 4. **Firma.** En el celular, un botón abre Xaman; en la computadora se muestra un código QR. Primer tiempo de la fiesta: un destello y dos notas.
 5. **Se confirma.** La web pregunta al lector por ese pago (`/votes/{cadena}/{tx}`). Segundo tiempo: guirnalda de papel picado, confeti, fanfarria, vibración y el sello "Voto confirmado". La tabla se reacomoda sola. Si el pago no contó, la hoja dice por qué.
-6. **Comparte.** "Compartir" abre el menú del celular con un enlace a `/voto/…`, que lleva la imagen "Voté por X".
+6. **Comparte.** Bajo "Compartir" están los botones de las redes, "Copiar enlace" y el menú del celular, todos con un enlace a `/voto/…`, que lleva la imagen "Voté por X" (ver `COMPARTIR.md`).
 
 Quien nunca ha usado una wallet tiene la guía en `/guia/wallet`.
 

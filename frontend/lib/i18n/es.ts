@@ -367,6 +367,41 @@ export const ES = {
     pieDeImagen: (puesto: number, n: number) => `Lugar ${puesto} · ${votos(n)}`,
     noExiste: "No existe",
   },
+  /** Los botones para compartir en redes y mensajeros (docs/COMPARTIR.md). Los nombres de las redes no se traducen. */
+  compartir: {
+    boton: "Compartir",
+    /** El título de la hoja que se abre al compartir un ranking o un candidato. */
+    titulo: "Compartir",
+    /** Lo que dice el botón de compartir de cada candidato. */
+    candidato: (nombre: string) => `Compartir a ${nombre}`,
+    cerrar: "Cerrar",
+    /** Abre el menú de compartir del teléfono o del navegador. */
+    menu: "Más opciones",
+    copiar: "Copiar enlace",
+    copiado: "Enlace copiado.",
+    sinCopiar: "No se pudo copiar el enlace. Cópialo de la barra de direcciones.",
+    lista: "Redes y mensajeros",
+    /** En {red} va el nombre de la red, que no se traduce. */
+    en: "Compartir en {red}",
+    nuevaPestana: "se abre en otra pestaña",
+    /** El estado va escrito en cada red que todavía no se puede atender. */
+    proximamente: "Próximamente",
+    proximasNota: "Las que van en gris todavía no se pueden atender desde la web. Llegarán después.",
+    aviso:
+      "Los nombres de las redes son de sus dueños y aparecen solo para decir a dónde lleva cada botón. "
+      + "voteRanking no carga nada de ellas hasta que tocas uno. No hay patrocinio, alianza ni afiliación.",
+    /** El texto que viaja con el enlace. `titulo` es el del ranking, que ya termina con su signo. */
+    textoRanking: (titulo: string) => `${titulo} Vota en voteRanking.`,
+    textoCandidato: (nombre: string, titulo: string) => `Vota por ${nombre} en «${titulo}».`,
+    /** La imagen de vista previa del enlace de un ranking. */
+    imagen: {
+      alt: (titulo: string) => `Tarjeta del ranking: ${titulo}`,
+      podio: "El podio de hoy",
+      invitacion: "Vota tú también",
+      sinVotos: "Todavía sin votos: el primero puede ser el tuyo",
+      descripcion: (titulo: string) => `${titulo} Mira el podio de hoy y vota en voteRanking.`,
+    },
+  },
   red: {
     titulo: "La red",
     entrada:
@@ -526,7 +561,6 @@ export const ES = {
         compartir: "Compartir",
         otraVez: "Votar otra vez",
         volver: "Volver",
-        copiado: "Enlace copiado.",
       },
       /** El texto que se comparte después de votar. */
       compartir: (nombre: string, ranking: string) => `Voté por ${nombre} en «${ranking}». ¿Y tú?`,
