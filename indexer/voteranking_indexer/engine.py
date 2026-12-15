@@ -15,6 +15,8 @@ Reglas (docs/DATOS_EN_RED.md las explica con ejemplos):
 4. El voto gratis se puede mover a otro candidato con un memo que lo pide
    de forma explícita, respetando un tiempo de espera entre cambios. El voto
    anterior no se borra: deja de estar vigente y queda en la historia.
+5. Un pago que la red registró como fallido (en XRPL, un código tec*) no
+   entregó nada: recibe veredicto de rechazo y no cuenta.
 
 Las reglas con números (unidad del precio, espera y tope de pagados) quedan
 fijas en cada temporada cuando empieza (migración 0010): un voto se juzga
@@ -44,6 +46,7 @@ UNDERPAID = "underpaid"                    # lo pagado no cubre el costo del vot
 SAME_CANDIDATE = "same_candidate"          # pidió mover el voto a donde ya estaba
 COOLDOWN = "cooldown"                      # pidió moverlo antes del tiempo de espera
 PAID_CAP = "paid_cap"                      # ya usó todos sus votos pagados de la temporada
+PAYMENT_FAILED = "payment_failed"          # la red registró el pago pero falló (tec*): no entregó nada
 
 _ENGINE_LOCK = 0x766F7466  # un solo proceso aplica votos a la vez
 
@@ -116,6 +119,10 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
         verdict["reason"] = reason
         _save(conn, verdict)
         return False
+
+    if v.get("tx_result", "tesSUCCESS") != "tesSUCCESS":
+        # No llegó dinero: no cuenta, no gasta el voto gratis ni ocupa lugar.
+        return reject(PAYMENT_FAILED)
 
     ranking = conn.execute(
         "SELECT r.id FROM rankings r "
@@ -334,8 +341,8 @@ def rebuild(conn: Connection, rules: Rules, as_of: datetime | None) -> dict:
     total = accepted = 0
     with conn.cursor(name="replay") as cur:
         cur.execute(
-            "SELECT chain, tx_hash, close_time, wallet_id, amount, community, ranking, candidate, memo "
-            "FROM chain_votes ORDER BY close_time, chain, block, tx_index, tx_hash"
+            "SELECT chain, tx_hash, close_time, wallet_id, amount, community, ranking, candidate, memo, "
+            "tx_result FROM chain_votes ORDER BY close_time, chain, block, tx_index, tx_hash"
         )
         for row in cur:
             total += 1

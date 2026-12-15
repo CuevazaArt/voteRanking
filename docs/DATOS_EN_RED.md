@@ -49,7 +49,9 @@ Un pago con memo de voto cuenta si se cumplen las tres:
 2. Hay una temporada de ese ranking abierta a esa hora.
 3. El candidato ya era miembro del ranking a esa hora.
 
-Si no, se guarda con el motivo: ranking desconocido, sin temporada, candidato desconocido, aún no era miembro, candidato retirado (un miembro retirado deja la tabla de la temporada en el momento en que se retira; sus votos siguen en la cadena), pago insuficiente, pidió mover el voto a donde ya estaba, o pidió moverlo antes de tiempo.
+Si no, se guarda con el motivo: ranking desconocido, sin temporada, candidato desconocido, aún no era miembro, candidato retirado (un miembro retirado deja la tabla de la temporada en el momento en que se retira; sus votos siguen en la cadena), pago insuficiente, pidió mover el voto a donde ya estaba, pidió moverlo antes de tiempo, o el pago falló en la red.
+
+**Pagos que fallaron en la red.** Un pago puede quedar registrado en el ledger con un resultado distinto de éxito (en XRPL, los códigos `tec*`, por ejemplo por falta de fondos): la red cobra la comisión, pero el pago no entrega nada. Si lleva un memo de voto válido, el lector lo guarda en la bitácora con su resultado (`tx_result`) y monto 0, y le da el veredicto *rechazado* con el motivo `payment_failed` ("el pago falló en la red"). No cuenta, no gasta el voto gratis y no se devuelve nada. Así la web siempre recibe una respuesta. Decidido por el dueño el 15 de diciembre de 2026.
 
 ### 4.2 El voto gratis y los pagados
 
@@ -172,11 +174,15 @@ Desde la carpeta `indexer/`, con `DATABASE_URL` puesta:
 | Comando | Para qué |
 |---|---|
 | `python -m voteranking_indexer rebuild` | Borra lo calculado y lo recalcula repasando la bitácora. Úsalo después de cambiar el código de una regla o de corregir el catálogo con fechas pasadas. Las reglas con números de cada temporada no se borran: cambiarlas en el entorno no rejuzga temporadas ya abiertas (4.9). |
-| `python -m voteranking_indexer resync` | Olvida también la bitácora, para que el lector vuelva a leer la Testnet desde el inicio. El catálogo no se toca. |
+| `python -m voteranking_indexer resync` | Olvida también la bitácora, para que el lector vuelva a leer la Testnet desde el inicio. El catálogo no se toca. Tras un reinicio de la Testnet ya no hace falta correrlo a mano (ver abajo). |
 | `python -m voteranking_indexer seed [archivo.json]` | Carga un catálogo (sin archivo, el de ejemplo) y recalcula. Se puede repetir sin duplicar nada. |
 | `python -m voteranking_indexer import-sqlite voteranking.db` | Trae los votos de un archivo SQLite del prototipo anterior. Solo hace falta si se quiere conservar uno. |
 
 Las pruebas comprueban que leer voto por voto y reconstruir de golpe dan exactamente el mismo resultado.
+
+**Cuando la Testnet se reinicia, el lector se resincroniza solo.** La Testnet (y la Devnet) de XRPL se borran de vez en cuando y sus ledgers vuelven a empezar desde números bajos. El cursor guardado queda entonces por delante de la red y el nodo rechaza cada lectura. Antes el lector se quedaba atascado hasta que alguien corría `resync`. Ahora, en cada error de lectura, le pregunta al nodo cuál es su último ledger validado; si es menor que el cursor en 3 vueltas seguidas (`RESTART_CHECKS` en `ingest.py`, unos 15 segundos con `VR_POLL_SECONDS=5`), hace lo mismo que `resync` (olvida la bitácora, lo calculado y los cursores; el catálogo no se toca), lo deja escrito en el log con los dos números y en la vuelta siguiente lee la red nueva desde el inicio. Un error con la red al día, o un nodo que no contesta, nunca borra nada. Decidido por el dueño el 15 de diciembre de 2026.
+
+Lo que esto no nota: si el lector estuvo apagado tanto tiempo que la red nueva ya pasó el número del cursor viejo, los números no delatan el reinicio. En ese caso todavía hay que correr `resync` a mano.
 
 **Dónde cambiar las reglas:** `indexer/voteranking_indexer/engine.py` (qué voto cuenta y cómo) y `cost.py` (la fórmula del costo). Las tablas viven en `indexer/voteranking_indexer/migrations/`, en SQL simple; el lector las crea y actualiza solo al arrancar.
 
