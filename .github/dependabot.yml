@@ -1,0 +1,42 @@
+# Dependabot: una vez por semana revisa si hay versiones nuevas de lo que el
+# proyecto usa y abre un pull request con la actualización. Las pruebas corren
+# ahí como en cualquier otro cambio; nada se fusiona solo.
+#
+# Para que además avise de fallos de seguridad conocidos hay que encender las
+# "Dependabot alerts" en los ajustes del repositorio (Settings > Advanced Security).
+version: 2
+updates:
+  # La web (Next.js)
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    groups:
+      # Los arreglos menores llegan juntos, en un solo pull request.
+      menores:
+        update-types: [minor, patch]
+    # Los saltos grandes (Next 16, ECharts 6...) se deciden a mano.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  # El lector (Python)
+  - package-ecosystem: pip
+    directory: /indexer
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    groups:
+      menores:
+        update-types: [minor, patch]
+
+  # Las acciones que usan las pruebas automáticas
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2

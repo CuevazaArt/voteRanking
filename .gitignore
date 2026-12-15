@@ -1,0 +1,42 @@
+# Red de seguridad para todo el repositorio: lo que nunca debe subirse.
+# (frontend/ e indexer/ tienen además su propio .gitignore.)
+
+# Secretos y configuración local. Los .env.example sí se suben: no llevan valores.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+# Copias del archivo de destinos con ids reales (ver docs/SECRETOS.md)
+destinos.local.json
+# Exportaciones de Bitwarden o de wallets
+bitwarden_export*.json
+*.wallet.json
+
+# Bases, volcados y paquetes locales
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.bundle
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.log
