@@ -12,6 +12,7 @@ from dataclasses import asdict
 from datetime import datetime
 from typing import Literal
 
+import psycopg.errors
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -126,6 +127,13 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.exception_handler(ForumError)
     def forum_error(_request: Request, exc: ForumError) -> JSONResponse:
         return JSONResponse({"error": exc.code, "detail": exc.message}, status_code=exc.status)
+
+    @app.exception_handler(psycopg.errors.NumericValueOutOfRange)
+    def number_too_big(_request: Request, _exc: Exception) -> JSONResponse:
+        # Un número que no cabe en la base (por ejemplo un id enorme) es un
+        # dato mal formado, no una falla del servidor.
+        return JSONResponse({"error": "bad_number", "detail": "Ese número está fuera de rango"},
+                            status_code=422)
 
     def token(authorization: str | None) -> str | None:
         if authorization and authorization.lower().startswith("bearer "):

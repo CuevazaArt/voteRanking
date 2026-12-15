@@ -17,6 +17,9 @@ ADMIN = "rFundadorJuanAdminXXXXXXXXXXX"
 MOD = "rModeradoraAnaXXXXXXXXXXXXXXX"
 FANS = [f"rFan{n}XXXXXXXXXXXXXXXXXXXXXXXX"[:30] for n in "ABCDE"]
 PROJECT = "rProyectoVoteRankingXXXXXXXXX"
+# Direcciones de la entrada de práctica: empiezan como las de lib/forum.ts.
+PRACTICE = "rPracticaFanXXXXXXXXXXXXXXXXX"
+PRACTICE_MOD = "rPracticaModeradoraXXXXXXXXXX"
 
 
 def at(text: str) -> datetime:
@@ -103,7 +106,7 @@ def test_signing_a_challenge_opens_a_session(pool):
 
 def test_practice_login_is_off_unless_turned_on(pool):
     with pytest.raises(ForumError) as off:
-        Forum(pool).practice_login(FANS[0])
+        Forum(pool).practice_login(PRACTICE)
     assert code(off) == "practice_disabled"
 
 
@@ -114,10 +117,10 @@ def test_practice_never_gives_team_powers(pool, forum):
         forum.practice_login(ADMIN, now)
     assert code(admin) == "signature_required"
     # Una moderadora que entra sin firmar solo es fan en esa sesión.
-    forum.set_role(enter(forum, ADMIN, now), MOD, "moderator", now=now)
-    token = forum.practice_login(MOD, now)["token"]
+    forum.set_role(enter(forum, ADMIN, now), PRACTICE_MOD, "moderator", now=now)
+    token = forum.practice_login(PRACTICE_MOD, now)["token"]
     assert forum.session(token, now)["role"] == "fan"
-    assert enter(forum, MOD, now)["role"] == "moderator"
+    assert enter(forum, PRACTICE_MOD, now)["role"] == "moderator"
     # Al apagar la práctica, sus sesiones dejan de valer.
     assert Forum(pool, admin_wallets=(ADMIN,)).session(token, now) is None
 
@@ -150,21 +153,55 @@ def test_a_disabled_master_key_cannot_sign_in(pool):
     assert code(missing) == "no_account"
 
 
-def test_asking_again_replaces_the_challenge(pool):
+def test_asking_again_keeps_the_challenge_being_signed(pool):
+    """Pedir otro reto (uno mismo u otra persona) no invalida el que se está firmando."""
+    from voteranking_indexer.forum import MAX_LIVE_CHALLENGES_PER_WALLET
+
     forum = Forum(pool)
     now = at("2027-01-04 12:00")
     first = forum.challenge(FANS[0], now)
-    second = forum.challenge(FANS[0], now)
-    with pool.connection() as conn:
-        live = [r["nonce"] for r in conn.execute(
-            "SELECT nonce FROM auth_challenges WHERE address = %s AND used_at IS NULL", (FANS[0],))]
-    assert live == [second["nonce"]] and first["nonce"] not in live
+    second = forum.challenge(FANS[0], now + timedelta(seconds=1))
+
+    def live() -> list[str]:
+        with pool.connection() as conn:
+            return [r["nonce"] for r in conn.execute(
+                "SELECT nonce FROM auth_challenges WHERE address = %s AND used_at IS NULL "
+                "ORDER BY created_at", (FANS[0],))]
+
+    assert live() == [first["nonce"], second["nonce"]]
+    # Con muchos pedidos solo se descartan los más viejos de más.
+    for n in range(MAX_LIVE_CHALLENGES_PER_WALLET + 3):
+        last = forum.challenge(FANS[0], now + timedelta(seconds=2 + n))
+    nonces = live()
+    assert len(nonces) == MAX_LIVE_CHALLENGES_PER_WALLET
+    assert nonces[-1] == last["nonce"] and first["nonce"] not in nonces
+
+
+def test_practice_needs_a_practice_wallet(pool, forum):
+    """Sin firma nadie entra con la dirección real de otra persona."""
+    with pytest.raises(ForumError) as real:
+        forum.practice_login(FANS[0], at("2027-01-04 12:00"))
+    assert code(real) == "signature_required"
+    assert forum.practice_login(PRACTICE)["member"]["practice"] is True
 
 
 def test_the_admin_list_decides_who_is_admin(pool, forum):
     assert enter(forum, ADMIN)["role"] == "admin"
     # Si sale de la lista, deja de ser admin al volver a entrar.
     assert enter(Forum(pool, practice_login=True), ADMIN)["role"] == "fan"
+
+
+def test_leaving_the_admin_list_ends_admin_powers_at_once(pool, forum):
+    now = at("2027-01-04 12:00")
+    with pool.connection() as conn:
+        token = forum._open_session(conn, ADMIN, "wallet", now)["token"]
+    assert forum.session(token, now)["role"] == "admin"
+    # La misma sesión, con el servidor ya sin esa wallet en la lista.
+    without = Forum(pool, admin_wallets=())
+    assert without.session(token, now)["role"] == "fan"
+    with pytest.raises(ForumError) as denied:
+        without.queue(without.session(token, now))
+    assert denied.value.status == 403
 
 
 # ================= Hilos, mensajes y moderación =================
@@ -457,9 +494,9 @@ def test_the_forum_api(store, forum):
     denied = client.post("/foro/hilos", json={"title": "Hola", "body": "Sin wallet"})
     assert denied.status_code == 401 and denied.json()["error"] == "login_required"
 
-    token = client.post("/foro/entrar/practica", json={"address": FANS[0]}).json()["token"]
+    token = client.post("/foro/entrar/practica", json={"address": PRACTICE}).json()["token"]
     headers = {"Authorization": f"Bearer {token}"}
-    assert client.get("/foro/yo", headers=headers).json()["member"]["address"] == FANS[0]
+    assert client.get("/foro/yo", headers=headers).json()["member"]["address"] == PRACTICE
     thread = client.post("/foro/hilos", headers=headers, json={"title": "Hola foro", "body": "Primer mensaje"})
     assert thread.status_code == 200
     tid = thread.json()["id"]
@@ -467,6 +504,9 @@ def test_the_forum_api(store, forum):
     assert len(client.get(f"/foro/hilos/{tid}").json()["posts"]) == 2
     assert client.get("/foro/hilos").json()[0]["title"] == "Hola foro"
     assert client.get("/foro/config").json()["practice_login"] is True
+    # Un id que no cabe en la base es un dato malo (422), no una falla del servidor.
+    huge = client.get(f"/foro/moderacion/registro?before={2**70}")
+    assert huge.status_code == 422 and huge.json()["error"] == "bad_number"
     challenge = client.post("/foro/entrar/reto", json={"address": FANS[1]}).json()
     assert challenge["memo"]["Memo"]["MemoType"] == auth.CHALLENGE_MEMO_TYPE.encode().hex().upper()
     assert client.post("/foro/salir", headers=headers).json() == {"ok": True}

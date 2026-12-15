@@ -45,6 +45,11 @@ _ALLOWED_FIELDS = {
     "TxnSignature", "Memos", "Flags", "NetworkID", "SourceTag", "TicketSequence",
 }
 _FULLY_CANONICAL = 0x80000000  # bandera vieja e inofensiva que algunas wallets ponen
+# Comisión máxima que se acepta en el reto, en drops. El reto no se envía,
+# pero si el blob firmado se filtrara y alguien lo enviara, cobraría esta
+# comisión a la wallet. La normal es de 10 a 12 drops; el tope deja margen
+# para cuando la red sube la comisión y aun así cuesta menos de 0.01 XRP.
+MAX_CHALLENGE_FEE_DROPS = 10_000
 
 
 class AuthError(Exception):
@@ -112,6 +117,12 @@ def read_signed_challenge(signed_blob: str) -> tuple[str, str]:
         raise AuthError("La firma trae cambios a la cuenta; por seguridad no se acepta")
     if int(tx.get("Flags", 0)) & ~_FULLY_CANONICAL:
         raise AuthError("La firma trae cambios a la cuenta; por seguridad no se acepta")
+    try:
+        fee = int(tx.get("Fee", "0"))
+    except (TypeError, ValueError):
+        fee = -1
+    if fee < 0 or fee > MAX_CHALLENGE_FEE_DROPS:
+        raise AuthError("La firma trae una comisión fuera de lo normal; por seguridad no se acepta")
     signature = tx.pop("TxnSignature", None)
     public_key = tx.get("SigningPubKey") or ""
     if not signature or not public_key:
