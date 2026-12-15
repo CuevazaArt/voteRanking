@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "@/lib/motion";
+import { safeTooltips } from "@/lib/escape";
 
 // ECharts solo corre en el navegador.
 const ReactECharts = dynamic(() => import("echarts-for-react"), {
@@ -17,6 +18,7 @@ type Props = {
 
 // Todas las gráficas pasan por aquí: respetan "reducir movimiento" y quedan
 // ocultas para lectores de pantalla, que leen la tabla de ChartFigure.
+// Los nombres que escribe la gente llegan escapados a los tooltips (lib/escape.ts).
 export default function Chart({ option, style, onEvents }: Props) {
   const reduced = useReducedMotion();
   // Las gráficas se pintan en un lienzo y no heredan la letra de la página:
@@ -27,7 +29,7 @@ export default function Chart({ option, style, onEvents }: Props) {
   const final = reduced ? { ...base, ...option, animation: false } : { animationEasing: "cubicOut", ...base, ...option };
   return (
     <div aria-hidden="true">
-      <ReactECharts option={final} style={style} onEvents={onEvents} notMerge lazyUpdate />
+      <ReactECharts option={safeTooltips(final)} style={style} onEvents={onEvents} notMerge lazyUpdate />
     </div>
   );
 }
