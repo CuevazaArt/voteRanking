@@ -5,12 +5,11 @@
 // leer. El token nunca llega al navegador como texto.
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
-import { visitante } from "@/lib/contacto";
+import { cabecerasDelPuente, cuerpoAnunciadoDemasiadoGrande, MAX_CUERPO } from "@/lib/puente";
 
 const INDEXER = process.env.INDEXER_URL ?? process.env.NEXT_PUBLIC_INDEXER_URL ?? "";
 const COOKIE = "vr_foro";
 const SIGN_IN = new Set(["entrar", "entrar/practica"]);
-const MAX_BODY = 64 * 1024;
 
 type Ctx = { params: Promise<{ path: string[] }> };
 
@@ -39,6 +38,9 @@ async function relay(req: NextRequest, { params }: Ctx) {
   }
   const write = req.method !== "GET";
   if (write && !sameOrigin(req)) return fail(403, "bad_origin", "Esta acción solo se puede hacer desde voteRanking");
+  if (write && cuerpoAnunciadoDemasiadoGrande(req.headers)) {
+    return fail(413, "too_big", "Eso es demasiado largo para mandarlo de una vez");
+  }
 
   const path = parts.map(encodeURIComponent).join("/");
   const url = new URL(`/foro/${path}`, INDEXER);
@@ -51,15 +53,13 @@ async function relay(req: NextRequest, { params }: Ctx) {
   if (write && req.method !== "DELETE") {
     const text = await req.text();
     body = text;
-    if (text.length > MAX_BODY) return fail(413, "too_big", "Eso es demasiado largo para mandarlo de una vez");
+    if (text.length > MAX_CUERPO) return fail(413, "too_big", "Eso es demasiado largo para mandarlo de una vez");
     headers["Content-Type"] = "application/json";
   }
-  // El formulario de contacto limita los envíos por visitante (docs/CONTACTO.md):
-  // el lector recibe desde dónde se escribe y solo guarda una huella que cambia cada día.
-  if (write && parts.join("/") === "contacto") {
-    const quien = visitante(req.headers);
-    if (quien) headers["X-VR-Visitante"] = quien;
-  }
+  // En cada escritura el puente se identifica ante el lector y le dice desde
+  // dónde se escribe, para el límite por visitante (lib/puente.ts). El
+  // contacto solo guarda de eso una huella que cambia cada día (docs/CONTACTO.md).
+  if (write) Object.assign(headers, cabecerasDelPuente(process.env.VR_BRIDGE_KEY, req.headers));
 
   let upstream: Response;
   try {

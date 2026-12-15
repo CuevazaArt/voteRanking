@@ -79,6 +79,12 @@ class Settings:
     # Llave para firmar los boletos del formulario de contacto. Es opcional:
     # si falta, se deriva de la conexión a la base (que ya es secreta).
     contact_secret: str = field(default="", repr=False)
+    # Llave compartida con el puente de la web (VR_BRIDGE_KEY en Render y en
+    # Vercel). Con ella puesta, el lector solo acepta escrituras del foro y
+    # del contacto que llegan por el puente. Sin ella, acepta como antes.
+    bridge_key: str = field(default="", repr=False)
+    # Mostrar /docs y /openapi.json. Apagado por omisión en producción.
+    api_docs: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -98,6 +104,8 @@ class Settings:
             admin_wallets=tuple(w.strip() for w in os.environ.get("VR_ADMIN_WALLETS", "").split(",") if w.strip()),
             forum_practice=os.environ.get("VR_FORUM_PRACTICE", "").lower() in {"1", "true", "si", "sí"},
             contact_secret=os.environ.get("VR_CONTACT_SECRET", ""),
+            bridge_key=os.environ.get("VR_BRIDGE_KEY", "").strip(),
+            api_docs=os.environ.get("VR_API_DOCS", "").lower() in {"1", "true", "si", "sí"},
         )
 
     def contact_key(self) -> str:
