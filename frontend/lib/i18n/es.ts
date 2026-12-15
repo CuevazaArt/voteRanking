@@ -1072,6 +1072,87 @@ export const ES = {
     },
   },
 
+  /**
+   * Lo que invita a quedarse y a volver después de votar: la rivalidad de cada
+   * tabla, el siguiente ranking, la conversación del foro y la página "Mis votos".
+   */
+  permanencia: {
+    /** `{nombre}` es el candidato del que se habla y `{rival}` el que tiene enfrente. */
+    rivalidad: {
+      lider: (ventaja: number) => `{nombre} va en primer lugar, con ${votos(ventaja)} de ventaja sobre {rival}.`,
+      empate: (puesto: number, otros: number) => (otros === 1
+        ? `{nombre} empata en el ${lugar(puesto)} lugar con {rival}: un voto rompe el empate.`
+        : `{nombre} empata en el ${lugar(puesto)} lugar con otros ${numero(otros)}: un voto rompe el empate.`),
+      persigue: (faltan: number, puesto: number) =>
+        `{nombre} está a ${votos(faltan)} de alcanzar a {rival}, que va en el ${lugar(puesto)} lugar.`,
+      /** Bajo el nombre, en la fila de la tabla: corto. */
+      fila: {
+        lider: (ventaja: number) => `Lidera por ${votos(ventaja)}`,
+        empate: "Empatado: un voto lo decide",
+        persigue: (faltan: number, puesto: number) => `A ${votos(faltan)} del ${lugar(puesto)} lugar`,
+      },
+      /** La carrera más cerrada de la tabla. `{persigue}`, `{lider}`, `{a}` y `{b}` son nombres. */
+      carrera: (faltan: number, puesto: number) =>
+        `La carrera más cerrada: {persigue} está a ${votos(faltan)} de alcanzar a {lider} en el ${lugar(puesto)} lugar.`,
+      carreraEmpate: (puesto: number) => `Empate en el ${lugar(puesto)} lugar entre {a} y {b}: un voto lo rompe.`,
+    },
+    /** En la hoja del voto, cuando el voto queda confirmado. */
+    siguiente: {
+      titulo: "Sigue votando",
+      motivos: {
+        tema: "Elige a tu favorito dentro de este tema",
+        dimension: "Otra mirada al mismo ranking",
+        tendencia: (recientes: number) => (recientes > 0
+          ? `En tendencia: ${votos(recientes)} esta semana`
+          : "En tendencia esta semana"),
+      },
+      misVotos: "Ver mis votos",
+      foro: "Conversar en el foro",
+    },
+    /** La conversación de un ranking en el foro. */
+    conversacion: {
+      titulo: "Conversación",
+      entrada: "Lo que la comunidad dice de este ranking en el foro.",
+      vacia: "Todavía nadie abre una conversación sobre este ranking. La primera puede ser tuya.",
+      ver: "Ver la conversación en el foro",
+      abrir: "Abrir una conversación",
+      /** En el foro, cuando se llega desde un ranking. `{ranking}` es su título. */
+      sobre: "Hilos sobre {ranking}.",
+      todo: "Ver todo el foro",
+      ligado: "Tu hilo quedará ligado a este ranking.",
+    },
+    misVotos: {
+      titulo: "Mis votos",
+      descripcion: "Dónde están tus votos de esta temporada, cómo van tus favoritos y qué cambió desde tu última visita.",
+      entrada: "Tus votos de esta temporada en un solo lugar: cómo van tus favoritos y a cuántos votos están de subir.",
+      /** El enlace a la página, en la cabecera y en la tabla. */
+      enlace: "Mis votos",
+      sinWallet: "Conecta tu wallet para ver dónde están tus votos. Para explorar los rankings no la necesitas.",
+      cargando: "Buscando tus votos…",
+      sinLector: "No pude leer tus votos en este momento. Vuelve a intentarlo en un rato.",
+      vacio: "Todavía no votas en esta temporada. Tu primer voto en cada ranking es gratis.",
+      irARankings: "Ver los rankings",
+      resumen: (rankings: number, vigentes: number) =>
+        `Tienes ${votos(vigentes)} en ${cuenta(rankings, "ranking", "rankings")}.`,
+      temporada: (n: number) => `Temporada ${n}`,
+      candidato: (puesto: number, total: number) => `${lugar(puesto)} lugar, con ${votos(total)}`,
+      empatado: (puesto: number, total: number) => `Empatado en el ${lugar(puesto)} lugar, con ${votos(total)}`,
+      votar: "Ir a votar",
+      /** `{nombre}` es el candidato. */
+      cambios: {
+        titulo: (hace: string) => `Desde tu última visita (${hace})`,
+        subio: (de: number, a: number) => `{nombre} subió del ${lugar(de)} al ${lugar(a)} lugar.`,
+        bajo: (de: number, a: number) => `{nombre} bajó del ${lugar(de)} al ${lugar(a)} lugar.`,
+        sumo: (n: number, puesto: number) => `{nombre} sumó ${votos(n)} y sigue en el ${lugar(puesto)} lugar.`,
+        nada: "Nada se movió entre tus favoritos.",
+      },
+      practica: "Modo práctica: estos votos viven solo en este navegador.",
+      privacidad:
+        "Esta página reúne lo que ya es público: los votos vigentes de tu wallet en cada ranking. "
+        + "Lo que cambió desde tu última visita se compara en este navegador y no se guarda en ningún servidor.",
+    },
+  },
+
   /** El botón Apoyar y su página (docs/APOYO.md). Se dice "apoyo", no "donación". */
   apoyo: {
     /** El enlace con forma de botón en la cabecera. */

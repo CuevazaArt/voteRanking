@@ -10,11 +10,12 @@ import PositionsChart from "@/components/PositionsChart";
 import RadarChart from "@/components/RadarChart";
 import RankingBars from "@/components/RankingBars";
 import RankingCycle from "@/components/RankingCycle";
+import RankingTalk from "@/components/RankingTalk";
 import Rico from "@/components/Rico";
 import ViewTabs from "@/components/ViewTabs";
 import VoteArena from "@/components/VoteArena";
 import {
-  fetchConfig, fetchHistory, fetchRadar, fetchRanking, fetchRankingInfo,
+  fetchConfig, fetchHistory, fetchRadar, fetchRanking, fetchRankingInfo, fetchTrends,
 } from "@/lib/api";
 import {
   daysLeft, describeRanking, displayName, formatDay, movement, parseSeason, parseView,
@@ -23,6 +24,7 @@ import {
 import { alternativas, conIdioma, idiomaDe, textos, type Textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
 import { withPlaces } from "@/lib/places";
+import { siguientes } from "@/lib/siguiente";
 import type { RankingInfo, SeasonInfo } from "@/lib/types";
 
 type Params = Promise<{ lang: string; community: string; ranking: string }>;
@@ -99,12 +101,25 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
   const season = (view === "today" && asked && started.find((s) => s.number === asked)) || current;
   const seasonNumber = season && season.number !== current?.number ? season.number : undefined;
 
-  const [rows, history, radarDelLector, config] = await Promise.all([
+  const [rows, history, radarDelLector, config, trends] = await Promise.all([
     fetchRanking(community, ranking, view, seasonNumber),
     fetchHistory(community, ranking, season?.number),
     fetchRadar(community, ranking, view),
     fetchConfig(),
+    fetchTrends(7, 6),
   ]);
+  // "Sigue votando": al confirmarse un voto, la hoja invita a los rankings
+  // hermanos (el general y las otras dimensiones) y a lo que está en tendencia.
+  const hermanos = [
+    ...(info.general
+      ? [{ ranking: info.general, title: `${info.community_name ?? pretty(community)}${todos.comun.punto}${t.general}` }]
+      : []),
+    ...info.dimensions.filter((d) => d.ranking !== info.ranking).map((d) => ({ ranking: d.ranking, title: d.title })),
+  ];
+  // Si solo las tendencias son de ejemplo, no se proponen: llevarían a rankings que no existen.
+  const invitaciones = siguientes(
+    { community, ranking }, hermanos, trends.demo && !infoLoaded.demo ? [] : trends.data.rankings,
+  );
   // El lector nombra "General" al eje del ranking general: aquí va en el idioma de la página.
   const radar = { ...radarDelLector, data: radarDelLector.data && radarEnIdioma(radarDelLector.data, t.general) };
   const demo = infoLoaded.demo || rows.demo;
@@ -181,6 +196,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
           projectAccount={config.data.project_account} costUnit={unit}
           cooldownSeconds={info.move_cooldown_seconds ?? config.data.move_cooldown_seconds ?? 7 * 86400}
           maxPaid={info.max_paid_votes ?? config.data.paradigm?.max_paid_votes ?? 10}
+          siguientes={invitaciones}
         />
       ) : current && (
         <p className="note">
@@ -242,6 +258,8 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
           <RadarChart radar={radar.data} />
         </ChartFigure>
       )}
+
+      <RankingTalk community={community} ranking={ranking} />
 
       <section className="card" aria-labelledby="temporadas-titulo">
         <h2 id="temporadas-titulo">{t.temporadas.titulo}</h2>

@@ -1,0 +1,77 @@
+// La rivalidad de un ranking: qué tan cerca está cada candidato del lugar de
+// arriba, y cuál es la carrera más cerrada de la tabla. Sale de los votos que
+// la página ya tiene; no pide nada al lector. Lógica pura, con prueba.
+
+export type Contendiente = { candidate: string; votes: number };
+
+export type Rivalidad =
+  /** Va primero y solo: `ventaja` son los votos que le lleva a `rival`, el segundo. */
+  | { tipo: "lider"; ventaja: number; rival: string }
+  /** Comparte lugar (con votos): `con` son los otros del empate. */
+  | { tipo: "empate"; lugar: number; con: string[] }
+  /** Va detrás: con `faltan` votos alcanza a `rival`, que va en `lugar`. */
+  | { tipo: "persigue"; faltan: number; rival: string; lugar: number };
+
+/** Ordena por votos sin perder el orden en que llegaron (así rompe los empates el lector). */
+function porVotos<T extends Contendiente>(filas: T[]): T[] {
+  return filas.map((f, i) => ({ f, i })).sort((a, b) => b.f.votes - a.f.votes || a.i - b.i).map(({ f }) => f);
+}
+
+/** El lugar compartido de quien tiene `votos`: cuántos tienen más, más uno (1, 1, 3). */
+const lugarDe = (filas: Contendiente[], votos: number) => filas.filter((f) => f.votes > votos).length + 1;
+
+/**
+ * Cómo va `candidato` frente a los demás. null cuando no hay nada que contar:
+ * no está en la tabla, está solo, o nadie tiene votos todavía.
+ */
+export function rivalidad(filas: Contendiente[], candidato: string): Rivalidad | null {
+  const yo = filas.find((f) => f.candidate === candidato);
+  if (!yo || filas.length < 2) return null;
+  const orden = porVotos(filas);
+  if (orden[0].votes <= 0) return null;
+
+  const iguales = orden.filter((f) => f.votes === yo.votes && f.candidate !== candidato);
+  if (iguales.length && yo.votes > 0) {
+    return { tipo: "empate", lugar: lugarDe(orden, yo.votes), con: iguales.map((f) => f.candidate) };
+  }
+  // El de arriba más cercano: el último, en el orden de la tabla, que tiene más votos.
+  const arriba = orden.filter((f) => f.votes > yo.votes).at(-1);
+  if (!arriba) {
+    const segundo = orden.find((f) => f.candidate !== candidato);
+    return segundo ? { tipo: "lider", ventaja: yo.votes - segundo.votes, rival: segundo.candidate } : null;
+  }
+  return { tipo: "persigue", faltan: arriba.votes - yo.votes, rival: arriba.candidate, lugar: lugarDe(orden, arriba.votes) };
+}
+
+export type Carrera =
+  /** Dos empatados con votos: un voto decide el lugar. */
+  | { tipo: "empate"; lugar: number; a: string; b: string }
+  /** `persigue` está a `faltan` votos de alcanzar a `lider`, que va en `lugar`. */
+  | { tipo: "cerca"; faltan: number; lider: string; persigue: string; lugar: number };
+
+/**
+ * La carrera más cerrada de la tabla: los dos vecinos con menos votos de
+ * diferencia, donde el de arriba ya tiene votos. Si hay varias igual de
+ * cerradas, gana la de más arriba. null si no hay carrera (nadie con votos).
+ */
+export function carreraMasCerrada(filas: Contendiente[]): Carrera | null {
+  const orden = porVotos(filas);
+  let mejor: { arriba: Contendiente; abajo: Contendiente; faltan: number } | null = null;
+  for (let i = 0; i + 1 < orden.length; i++) {
+    const arriba = orden[i];
+    const abajo = orden[i + 1];
+    if (arriba.votes <= 0) break;
+    const faltan = arriba.votes - abajo.votes;
+    if (!mejor || faltan < mejor.faltan) mejor = { arriba, abajo, faltan };
+  }
+  if (!mejor) return null;
+  const lugar = lugarDe(orden, mejor.arriba.votes);
+  if (mejor.faltan === 0) return { tipo: "empate", lugar, a: mejor.arriba.candidate, b: mejor.abajo.candidate };
+  return { tipo: "cerca", faltan: mejor.faltan, lider: mejor.arriba.candidate, persigue: mejor.abajo.candidate, lugar };
+}
+
+/** La tabla con los votos de un candidato cambiados (el veredicto del voto llega antes que la tabla nueva). */
+export function conVotos<T extends Contendiente>(filas: T[], candidato: string, votos: number | null | undefined): T[] {
+  if (votos == null) return filas;
+  return filas.map((f) => (f.candidate === candidato ? { ...f, votes: votos } : f));
+}
