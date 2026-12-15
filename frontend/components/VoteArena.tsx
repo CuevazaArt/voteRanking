@@ -223,7 +223,8 @@ export default function VoteArena({
       {carrera && (
         <p className="arena-race">
           <span aria-hidden="true">⚡ </span>
-          <FraseDeCarrera de={carrera} nombreDe={nameOf} t={p.rivalidad} />
+          {/* La frase va en un solo bloque: suelta, cada trozo se volvía una columna en pantallas angostas. */}
+          <span><FraseDeCarrera de={carrera} nombreDe={nameOf} t={p.rivalidad} /></span>
         </p>
       )}
       {practice && (
