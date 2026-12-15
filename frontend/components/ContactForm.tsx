@@ -6,7 +6,7 @@ import Rico from "@/components/Rico";
 import { celebrateSigned } from "@/lib/celebrate";
 import {
   AVISO_DE_SEGURIDAD, BORRADOR_VACIO, boletoVencido, campoDelCodigo, cuerpoDelEnvio, detalleQueFalta,
-  esperaDelBoleto, LIMITES, MOTIVOS, revisar, type Boleto, type Borrador, type Campo, type Recibo,
+  esperaDelBoleto, fechaDelRecibo, LIMITES, MOTIVOS, revisar, type Boleto, type Borrador, type Campo, type Recibo,
 } from "@/lib/contacto";
 import { can } from "@/lib/forum";
 
@@ -109,7 +109,8 @@ export default function ContactForm() {
       setCerrado(false);
       setCopiado(false);
       setRecibo({ ...dado, correo: cuerpoDelEnvio(borrador, "", idioma).email });
-      celebrateSigned(1);
+      // La fiesta es un adorno: si el navegador no la deja sonar, el folio ya está en pantalla.
+      try { celebrateSigned(1); } catch { /* sin fiesta */ }
     } catch (err) {
       if (!vivo.current) return;
       const code = err instanceof ForumProblem ? err.code : "";
@@ -137,7 +138,7 @@ export default function ContactForm() {
   }
 
   if (recibo) {
-    const fecha = new Date(recibo.received_at).toLocaleString(todos.localidad, { dateStyle: "long", timeStyle: "short" });
+    const fecha = fechaDelRecibo(recibo.received_at, todos.localidad);
     return (
       <section className="card contact contact-receipt" aria-labelledby={`${id}-titulo`}>
         <p className="stamp" aria-hidden="true">{t.recibo.sello}</p>

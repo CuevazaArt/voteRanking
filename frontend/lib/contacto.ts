@@ -181,3 +181,9 @@ export function enlaceDeRespuesta(mensaje: Pick<Mensaje, "email" | "folio">): st
 
 /** Dónde se avisa en privado de un fallo de seguridad (SECURITY.md del repositorio). */
 export const AVISO_DE_SEGURIDAD = "https://github.com/CuevazaArt/voteRanking/security/policy";
+
+/** La fecha del recibo, sin punto final: en español la hora acaba en "a.m." y
+    la frase que la lleva ya pone el suyo. */
+export function fechaDelRecibo(iso: string, localidad: string): string {
+  return new Date(iso).toLocaleString(localidad, { dateStyle: "long", timeStyle: "short" }).replace(/\.$/, "");
+}

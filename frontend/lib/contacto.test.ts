@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
   BORRADOR_VACIO, boletoVencido, campoDelCodigo, CONTACT_CODES, correoValido, cuerpoDelEnvio, detalle,
   detalleQueFalta, enlaceDeRespuesta, esperaDelBoleto, ESTADOS, FOLIO, LIMITES, limpiar, MOTIVOS, revisar,
-  visitante, type Borrador,
+  fechaDelRecibo, visitante, type Borrador,
 } from "./contacto.ts";
 import { DICCIONARIOS, IDIOMAS } from "./i18n/index.ts";
 
@@ -146,3 +146,12 @@ for (const { codigo } of IDIOMAS) {
     }
   });
 }
+
+test("la fecha del recibo no acaba en punto, para no doblar el de la frase", () => {
+  for (const { codigo, localidad } of IDIOMAS) {
+    const fecha = fechaDelRecibo("2026-12-15T04:38:00Z", localidad);
+    assert.ok(fecha.length > 8, codigo);
+    assert.doesNotMatch(fecha, /\.$/, `${codigo}: ${fecha}`);
+    assert.doesNotMatch(DICCIONARIOS[codigo].contacto.recibo.recibidoEl(fecha), /\.\./, codigo);
+  }
+});
