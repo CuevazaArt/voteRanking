@@ -967,6 +967,20 @@ details.sheet-share[open] summary { margin-bottom: 8px; }
 .next-more { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.95rem; }
 .next-more a { display: inline-flex; align-items: center; min-height: 44px; }
 @keyframes siguiente-entra { from { opacity: 0; transform: translateY(8px); } }
+/* La hoja agrupa "lo que pasó" y "lo que sigue". Los grupos no pintan caja: una sola columna. */
+.sheet-main, .sheet-side { display: contents; }
+/* En pantallas anchas, con el voto confirmado, van lado a lado: "Sigue votando" se ve sin desplazarse. */
+@media (min-width: 960px) {
+  dialog.sheet { transition: max-width 0.35s var(--ease); }
+  dialog.sheet.sheet-done { max-width: min(980px, calc(100vw - 48px)); }
+  .sheet-done .sheet-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  .sheet-done .sheet-main, .sheet-done .sheet-side { display: grid; gap: 12px; min-width: 0; }
+  .sheet-done .sheet-side { border-left: 1px solid var(--line); padding-left: 24px; }
+  .sheet-done .steps { margin-right: 0; }
+  .sheet-done .sheet-next { border-top: 0; padding-top: 0; }
+  /* El botón de cerrar queda sobre esta columna: el título le deja su lugar. */
+  .sheet-done .sheet-next h3 { display: flex; align-items: center; min-height: 38px; padding-right: 52px; }
+}
 
 /* La conversación de un ranking, en su página y en el foro. */
 .talk { border-left: 5px solid var(--turquesa); }
