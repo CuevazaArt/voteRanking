@@ -1071,6 +1071,10 @@ export const ES = {
     },
   },
 
+  /**
+   * Lo que invita a quedarse y a volver después de votar: la rivalidad de cada
+   * tabla, el siguiente ranking, la conversación del foro y la página "Mis votos".
+   */
   permanencia: {
     /** `{nombre}` es el candidato del que se habla y `{rival}` el que tiene enfrente. */
     rivalidad: {
@@ -1246,10 +1250,6 @@ export const ES = {
     },
   },
 
-  /**
-   * Lo que invita a quedarse y a volver después de votar: la rivalidad de cada
-   * tabla, el siguiente ranking, la conversación del foro y la página "Mis votos".
-   */
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
   dibujos: {
     "planeta-mercurio": "Mercurio, gris y lleno de cráteres, entre estrellas.",
