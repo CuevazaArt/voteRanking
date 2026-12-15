@@ -1,13 +1,12 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
   aUnidades, enlaceDelExplorador, formaParaCadena, formatoDeMonto, fuerzaDelApoyo, leerMonto,
   transaccionDeApoyo, type ProblemaDeMonto,
 } from "@/lib/apoyo";
 import { celebrateSupport } from "@/lib/celebrate";
-import { APOYO } from "@/lib/textos-apoyo";
 import type { SignPrompt } from "@/lib/wallets";
+import { Enlace, useDecir, useTextos } from "./Idioma";
 import { useWallet } from "./WalletProvider";
 
 type Step = "choose" | "sign" | "done";
@@ -16,11 +15,15 @@ type Done = { unidades: number; txid?: string; practice: boolean };
 const OTRO = "otro";
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// El panel del apoyo voluntario al proyecto (docs/APOYO.md): elegir cuánto,
+// El panel del apoyo voluntario al proyecto (docs/t.md): elegir cuánto,
 // firmar con la wallet y recibir las gracias. Un apoyo no es un voto: es un
 // pago a la cuenta del proyecto con su propia nota. Sin clave de Xaman, el
 // apoyo es de práctica: se ve y se oye igual, pero no se envía nada.
+// Los textos salen del diccionario del idioma de la página (lib/i18n, `apoyo`).
 export default function SupportPanel({ projectAccount }: { projectAccount: string }) {
+  const todos = useTextos();
+  const t = todos.apoyo;
+  const decir = useDecir();
   const wallet = useWallet();
   const forma = formaParaCadena(wallet.chain.id);
   const practice = wallet.connector.practice;
@@ -49,21 +52,22 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
   if (!forma) {
     return (
       <section className="card support" aria-labelledby={`${id}-titulo`}>
-        <h2 id={`${id}-titulo`}>{APOYO.panel.titulo}</h2>
-        <p>{APOYO.panel.sinForma}</p>
+        <h2 id={`${id}-titulo`}>{t.panel.titulo}</h2>
+        <p>{t.panel.sinForma}</p>
       </section>
     );
   }
 
-  const say = (unidades: number) => formatoDeMonto(unidades, forma);
+  // Los montos se escriben como en el idioma de la página: "2.5 XRP" o "2,5 XRP".
+  const say = (unidades: number) => formatoDeMonto(unidades, forma, todos.localidad);
   const limits = { min: say(aUnidades(forma.minimo, forma)), max: say(aUnidades(forma.maximo, forma)) };
   const read = () =>
     choice === OTRO ? leerMonto(custom, forma) : ({ ok: true, unidades: aUnidades(Number(choice), forma) } as const);
   const amount = read();
   const problemText = (p: ProblemaDeMonto) =>
-    p === "minimo" ? APOYO.problemas.minimo(limits.min)
-      : p === "maximo" ? APOYO.problemas.maximo(limits.max)
-        : APOYO.problemas[p];
+    p === "minimo" ? t.problemas.minimo(limits.min)
+      : p === "maximo" ? t.problemas.maximo(limits.max)
+        : t.problemas[p];
   const blocked = !practice && !projectAccount;
 
   async function support(event: FormEvent) {
@@ -88,13 +92,16 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
         // No hay nada que firmar: una pausa corta para que se sienta el paso.
         await pause(900);
       } else {
-        if (!wallet.connector.signAndSubmit) throw new Error(APOYO.firma.sinFirma);
+        if (!wallet.connector.signAndSubmit) {
+          setStep("choose"); setError(t.firma.sinFirma);
+          return;
+        }
         const result = await wallet.connector.signAndSubmit(
           wallet.chain, transaccionDeApoyo(projectAccount, leido.unidades),
           (p) => { if (live()) setPrompt(p); },
         );
         if (!result.signed) {
-          if (live()) { setStep("choose"); setError(APOYO.firma.cancelada); }
+          if (live()) { setStep("choose"); setError(t.firma.cancelada); }
           return;
         }
         txid = result.txid;
@@ -104,7 +111,7 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
       setStep("done");
       celebrateSupport(fuerzaDelApoyo(leido.unidades, forma_));
     } catch (err) {
-      if (live()) { setStep("choose"); setError((err as Error).message || APOYO.firma.fallo); }
+      if (live()) { setStep("choose"); setError(decir(err, t.firma.fallo)); }
     }
   }
 
@@ -113,13 +120,13 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
   return (
     <section className="card support" aria-labelledby={`${id}-titulo`}>
       <h2 id={`${id}-titulo`} ref={heading} tabIndex={-1}>
-        {step === "done" ? APOYO.gracias.titulo : APOYO.panel.titulo}
+        {step === "done" ? t.gracias.titulo : t.panel.titulo}
       </h2>
 
       {step === "choose" && (
         <form className="support-form" onSubmit={(e) => void support(e)} noValidate>
           <fieldset className="amounts">
-            <legend>{APOYO.panel.elegir}</legend>
+            <legend>{t.panel.elegir}</legend>
             {forma.montos.map((monto) => (
               <label key={monto} className="amount">
                 <input
@@ -136,13 +143,13 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
                 checked={choice === OTRO}
                 onChange={() => { setChoice(OTRO); setProblem(null); }}
               />
-              <span>{APOYO.panel.otroMonto}</span>
+              <span>{t.panel.otroMonto}</span>
             </label>
           </fieldset>
 
           {choice === OTRO && (
             <p className="amount-field">
-              <label htmlFor={`${id}-otro`}>{APOYO.panel.campo(forma.moneda)}</label>
+              <label htmlFor={`${id}-otro`}>{t.panel.campo(forma.moneda)}</label>
               <input
                 id={`${id}-otro`} ref={field} type="text" inputMode="decimal" autoComplete="off"
                 value={custom}
@@ -150,27 +157,27 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
                 aria-invalid={problem ? true : undefined}
                 aria-describedby={`${id}-limites${problem ? ` ${id}-problema` : ""}`}
               />
-              <span id={`${id}-limites`} className="note">{APOYO.panel.limites(limits.min, limits.max)}</span>
+              <span id={`${id}-limites`} className="note">{t.panel.limites(limits.min, limits.max)}</span>
               {problem && <span id={`${id}-problema`} className="sheet-error" role="alert">{problemText(problem)}</span>}
             </p>
           )}
 
-          <p className="note">{practice ? APOYO.panel.dePractica : APOYO.panel.deTestnet}</p>
-          {blocked && <p className="sheet-error">{APOYO.panel.sinCuenta}</p>}
+          <p className="note">{practice ? t.panel.dePractica : t.panel.deTestnet}</p>
+          {blocked && <p className="sheet-error">{t.panel.sinCuenta}</p>}
 
           {!wallet.account ? (
             <div className="support-go">
-              {!practice && <p>{APOYO.panel.paraApoyar}</p>}
+              {!practice && <p>{t.panel.paraApoyar}</p>}
               <button type="button" onClick={() => void wallet.connect()} disabled={wallet.busy}>
-                {wallet.busy ? APOYO.panel.conectando : practice ? APOYO.panel.conectarPractica : APOYO.panel.conectar}
+                {wallet.busy ? t.panel.conectando : practice ? t.panel.conectarPractica : t.panel.conectar}
               </button>
-              <p className="note"><Link href="/guia/wallet">{APOYO.panel.guia}</Link></p>
+              <p className="note"><Enlace href="/guia/wallet">{t.panel.guia}</Enlace></p>
             </div>
           ) : (
             <div className="support-go">
               <button type="submit" className="support-button" disabled={blocked}>
                 <span aria-hidden="true">♥</span>{" "}
-                {amount.ok ? APOYO.panel.apoyar(say(amount.unidades)) : APOYO.boton}
+                {amount.ok ? t.panel.apoyar(say(amount.unidades)) : t.boton}
               </button>
             </div>
           )}
@@ -179,32 +186,32 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
 
       <div role="status" aria-live="polite" className="sheet-status">
         {step === "sign" && (practice ? (
-          <p>{APOYO.firma.conPractica}</p>
+          <p>{t.firma.conPractica}</p>
         ) : !prompt ? (
-          <p>{APOYO.firma.preparando}</p>
+          <p>{t.firma.preparando}</p>
         ) : (
           <>
-            <p>{prompt.pushed ? APOYO.firma.enviada : APOYO.firma.abre}</p>
+            <p>{prompt.pushed ? t.firma.enviada : t.firma.abre}</p>
             <a className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">
-              {APOYO.firma.abrir}
+              {t.firma.abrir}
             </a>
             {prompt.qr && (
               <figure className="qr">
-                <img src={prompt.qr} width={220} height={220} alt={APOYO.firma.qr} />
-                <figcaption>{APOYO.firma.qrPie}</figcaption>
+                <img src={prompt.qr} width={220} height={220} alt={t.firma.qr} />
+                <figcaption>{t.firma.qrPie}</figcaption>
               </figure>
             )}
-            <p className="waiting">{APOYO.firma.esperando}</p>
+            <p className="waiting">{t.firma.esperando}</p>
           </>
         ))}
         {step === "done" && done && (
           <>
-            <p className="stamp" aria-hidden="true">{APOYO.gracias.sello}</p>
+            <p className="stamp" aria-hidden="true">{t.gracias.sello}</p>
             <p className="standing">
-              {done.practice ? APOYO.gracias.dePractica(say(done.unidades)) : APOYO.gracias.enviado(say(done.unidades))}
+              {done.practice ? t.gracias.dePractica(say(done.unidades)) : t.gracias.enviado(say(done.unidades))}
             </p>
             {explorer && (
-              <p><a href={explorer} target="_blank" rel="noopener noreferrer">{APOYO.gracias.ver}</a></p>
+              <p><a href={explorer} target="_blank" rel="noopener noreferrer">{t.gracias.ver}</a></p>
             )}
           </>
         )}
@@ -215,9 +222,9 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
       {step === "done" && (
         <div className="sheet-actions">
           <button type="button" className="secondary" onClick={() => { setDone(null); setStep("choose"); }}>
-            {APOYO.gracias.otraVez}
+            {t.gracias.otraVez}
           </button>
-          <Link href="/#rankings" className="button-link">{APOYO.gracias.volver}</Link>
+          <Enlace href="/#rankings" className="button-link">{t.gracias.volver}</Enlace>
         </div>
       )}
     </section>

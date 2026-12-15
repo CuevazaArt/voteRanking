@@ -3,9 +3,11 @@ import Chart from "./Chart";
 import { colorFor } from "@/lib/palette";
 import { pretty, type TimelineVote } from "@/lib/api";
 import { GRAFICA } from "@/lib/verbena";
+import { useTextos } from "./Idioma";
 
 // Línea de tiempo: cada punto es un voto; cada fila, un ranking; el color, el candidato.
 export default function TimelineChart({ votes }: { votes: TimelineVote[] }) {
+  const t = useTextos();
   const rows = [...new Set(votes.map((v) => `${v.community} · ${v.ranking}`))];
   const candidates = [...new Set(votes.map((v) => v.candidate))];
   const series = candidates.map((cand) => ({
@@ -22,7 +24,7 @@ export default function TimelineChart({ votes }: { votes: TimelineVote[] }) {
     tooltip: {
       trigger: "item",
       formatter: (p: { seriesName: string; value: [number, string] }) =>
-        `${p.seriesName}<br/>${p.value[1]}<br/>${new Date(p.value[0]).toLocaleString()}`,
+        `${p.seriesName}<br/>${p.value[1]}<br/>${new Date(p.value[0]).toLocaleString(t.localidad)}`,
     },
     legend: { type: "scroll", bottom: 0, textStyle: { color: GRAFICA.textoTenue } },
     grid: { left: 180, right: 30, top: 20, bottom: 60 },

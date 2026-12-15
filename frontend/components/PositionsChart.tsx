@@ -4,9 +4,11 @@ import { colorFor } from "@/lib/palette";
 import { displayName, positionSeries } from "@/lib/explorer";
 import type { History, RankingRow } from "@/lib/types";
 import { GRAFICA } from "@/lib/verbena";
+import { useTextos } from "./Idioma";
 
 // Cómo sube y baja cada candidato a lo largo de la temporada (el 1º arriba).
 export default function PositionsChart({ history, rows, until }: { history: History; rows: RankingRow[]; until: number }) {
+  const t = useTextos();
   const series = positionSeries(history, until);
   const names = new Map(rows.map((r) => [r.candidate, displayName(r)]));
   const count = Math.max(rows.length, 1);
@@ -15,7 +17,7 @@ export default function PositionsChart({ history, rows, until }: { history: Hist
     tooltip: {
       trigger: "item",
       formatter: (p: { seriesName: string; value: [number, number] }) =>
-        `${p.seriesName}: ${p.value[1]}º lugar<br/>${new Date(p.value[0]).toLocaleString("es-MX")}`,
+        `${p.seriesName}: ${t.graficas.lugar(p.value[1])}<br/>${new Date(p.value[0]).toLocaleString(t.localidad)}`,
     },
     legend: { type: "scroll", bottom: 0, textStyle: { color: GRAFICA.textoTenue } },
     grid: { left: 40, right: 110, top: 16, bottom: 48 },
@@ -26,7 +28,7 @@ export default function PositionsChart({ history, rows, until }: { history: Hist
     },
     yAxis: {
       type: "value", inverse: true, min: 1, max: count, interval: 1,
-      axisLabel: { color: GRAFICA.textoTenue, formatter: "{value}º" },
+      axisLabel: { color: GRAFICA.textoTenue, formatter: (value: number) => t.comun.lugar(value) },
       splitLine: { lineStyle: { color: GRAFICA.guiaSuave } },
     },
     series: [...series.entries()].map(([candidate, points]) => ({

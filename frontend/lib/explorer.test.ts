@@ -20,6 +20,8 @@ import {
   standings,
   type CatalogForSearch,
 } from "./explorer.ts";
+import { EN } from "./i18n/en.ts";
+import { ES } from "./i18n/es.ts";
 
 const members = [
   { slug: "merlin", name: "Merlín" },
@@ -51,10 +53,12 @@ test("parámetros de la dirección", () => {
 
 test("temporadas: el fin no se incluye y se muestra en UTC", () => {
   assert.equal(
-    seasonRange("2026-12-01T00:00:00Z", "2027-03-01T00:00:00Z"),
+    seasonRange("2026-12-01T00:00:00Z", "2027-03-01T00:00:00Z", ES),
     "del 1 dic 2026 al 28 feb 2027",
   );
-  assert.match(seasonRange("2026-12-01T00:00:00Z", null), /sin fecha de fin/);
+  assert.match(seasonRange("2026-12-01T00:00:00Z", null, ES), /sin fecha de fin/);
+  // En cada idioma, con sus fechas y sus palabras.
+  assert.equal(seasonRange("2026-12-01T00:00:00Z", "2027-03-01T00:00:00Z", EN), "Dec 1, 2026 – Feb 28, 2027");
   const now = Date.parse("2027-02-27T12:00:00Z");
   assert.equal(daysLeft("2027-03-01T00:00:00Z", now), 2);
   assert.equal(daysLeft("2027-01-01T00:00:00Z", now), 0);
@@ -62,10 +66,12 @@ test("temporadas: el fin no se incluye y se muestra en UTC", () => {
 });
 
 test("duraciones en palabras", () => {
-  assert.equal(duration(7 * 86400), "7 días");
-  assert.equal(duration(86400), "1 día");
-  assert.equal(duration(3600), "1 hora");
-  assert.equal(duration(600), "10 minutos");
+  assert.equal(duration(7 * 86400, ES.tiempo), "7 días");
+  assert.equal(duration(86400, ES.tiempo), "1 día");
+  assert.equal(duration(3600, ES.tiempo), "1 hora");
+  assert.equal(duration(600, ES.tiempo), "10 minutos");
+  assert.equal(duration(86400, EN.tiempo), "1 day");
+  assert.equal(duration(600, EN.tiempo), "10 minutes");
 });
 
 test("posiciones: más votos primero; empate, quien entró antes", () => {
@@ -139,8 +145,8 @@ test("búsqueda sin la API, con las mismas reglas que /search", () => {
 test("resumen para lectores de pantalla", () => {
   const rows = standings(members, [{ candidate: "gandalf", wallet: "a", at: 1 }]);
   assert.equal(
-    describeRanking(rows, "today"),
+    describeRanking(rows, "today", ES.ranking.resumen),
     "1 voto hoy. 1º Gandalf con 1 voto; 2º Merlín con 0 votos; 3º Dumbledore con 0 votos.",
   );
-  assert.match(describeRanking(standings(members, []), "alltime"), /Nadie ha votado en el histórico/);
+  assert.match(describeRanking(standings(members, []), "alltime", ES.ranking.resumen), /Nadie ha votado en el histórico/);
 });

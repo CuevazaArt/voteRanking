@@ -52,15 +52,15 @@ Con más de una forma activa hará falta un selector de forma en la página; hoy
 | Qué | Dónde |
 |---|---|
 | Formas de apoyo, lectura del monto, nota y transacción, con pruebas | `frontend/lib/apoyo.ts`, `apoyo.test.ts` |
-| Todos los textos del apoyo, juntos, con pruebas | `frontend/lib/textos-apoyo.ts`, `textos-apoyo.test.ts` |
-| Página | `frontend/app/apoyar/page.tsx` |
+| Todos los textos del apoyo, en los seis idiomas, con pruebas | sección `apoyo` de cada diccionario en `frontend/lib/i18n/` (`es.ts` es el de origen), `i18n/apoyo.test.ts` |
+| Página, una por idioma (`/en/apoyar`, `/es/apoyar`…) | `frontend/app/[lang]/apoyar/page.tsx` |
 | Panel para elegir, firmar y agradecer | `frontend/components/SupportPanel.tsx` |
-| Botón de la cabecera y enlace del pie | `frontend/app/layout.tsx` |
+| Botón de la cabecera y enlace del pie | `frontend/app/[lang]/layout.tsx` |
 | Sonido y fiesta de gracias | `thanks` en `frontend/lib/sound.ts`, `celebrateSupport` en `frontend/lib/celebrate.ts` |
 | Estilos | bloque "Apoyar al proyecto" en `frontend/app/globals.css` |
 | La nota de apoyo, del lado del lector | `MEMO_TYPE_SUPPORT` en `indexer/voteranking_indexer/memo.py` |
 
-Los textos están en un solo archivo para que sea fácil pasarlos al sistema de idiomas. Fuera de ese archivo solo hay dos textos nuevos, en la página de muestra de la identidad (`frontend/components/SonidosDeMuestra.tsx`): "Gracias por un apoyo" y "Ver las gracias por un apoyo".
+Los textos viven en el sistema de idiomas ([IDIOMAS.md](IDIOMAS.md)): la sección `apoyo` de cada diccionario, más dos textos de la página de muestra de la identidad (`identidad.sonidos`): "Gracias por un apoyo" y "Ver las gracias por un apoyo". Para cambiar un texto se cambia en `es.ts` y en los otros cinco idiomas. Las traducciones son borradores, como las del resto de la web: falta que las revise alguien que hable cada idioma. En ningún idioma se usa la palabra equivalente a "donación"; lo vigila `i18n/apoyo.test.ts`. Los montos se escriben como en el idioma de la página ("2.5 XRP" o "2,5 XRP") y el campo acepta punto o coma.
 
 ## 5. Accesibilidad
 

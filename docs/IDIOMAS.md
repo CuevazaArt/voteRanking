@@ -1,0 +1,76 @@
+# Idiomas
+
+La web se puede leer en seis idiomas. El inglés es el idioma de partida; los demás se eligen con el botón de idioma de la cabecera.
+
+| Código | Idioma | Dirección |
+|---|---|---|
+| `en` | English (de partida) | `/en` |
+| `es` | Español | `/es` |
+| `ja` | 日本語 | `/ja` |
+| `ko` | 한국어 | `/ko` |
+| `pt` | Português (Brasil) | `/pt` |
+| `de` | Deutsch | `/de` |
+
+Decisiones de Juan (15 de diciembre de 2026): botón de idioma con inglés por defecto y esta lista de seis. La lista se eligió a juicio, pensando en dónde hay más comunidad de fans y de cripto; no salió de un estudio de mercado.
+
+> **Las traducciones son borradores.** El español es el texto de origen. Los otros cinco idiomas se tradujeron de una sola pasada y todavía no los ha revisado una persona nativa. Antes de anunciar la web en un idioma conviene que alguien que lo hable la recorra.
+
+## Cómo funciona
+
+- **Una dirección por idioma.** Cada página vive bajo su idioma: `/en/foro`, `/ja/foro`, `/de/r/frutas/mejor-fruta`. El resto de la dirección no se traduce (sigue siendo `/foro`, `/buscar`, `/guia/wallet`). Así cada idioma se puede compartir y los buscadores lo encuentran; cada página declara sus equivalentes en los demás idiomas (`hreflang`).
+- **El inglés es siempre el punto de partida.** Una dirección sin idioma (el dominio solo, un enlace de antes) se manda a la misma página en inglés. No se adivina el idioma por el navegador.
+- **El botón recuerda la elección.** Al elegir un idioma se guarda en la cookie `vr-idioma` (un año; solo guarda el código del idioma). Desde entonces las direcciones sin idioma van a ese idioma. De esto se encarga `frontend/middleware.ts`.
+- **El botón** (`components/SelectorDeIdioma.tsx`) muestra cada idioma escrito en su propia lengua y lleva a la misma página en el idioma elegido, con todo y lo que siga en la dirección (`?vista=historico`). Es una lista de enlaces dentro de un `<details>`: funciona con teclado, con lector de pantalla y sin JavaScript. Cada opción lleva su atributo `lang`, la actual se anuncia como "idioma actual", y se cierra con Escape o tocando fuera.
+- **La letra.** Las dos letras de la identidad solo traen el alfabeto latino. El japonés y el coreano se muestran con la letra del sistema de cada persona (`--letras-cjk` en `app/globals.css`), sin descargar nada más.
+
+## Dónde viven los textos
+
+Todo en `frontend/lib/i18n/`:
+
+| Archivo | Qué hay |
+|---|---|
+| `idiomas.ts` | La lista de idiomas y la lógica de las direcciones con idioma. |
+| `es.ts` | El diccionario de origen: todos los textos de la web, en español. Define la forma (`Textos`). |
+| `en.ts`, `ja.ts`, `ko.ts`, `pt.ts`, `de.ts` | El mismo diccionario en cada idioma. Cada uno trae sus reglas de plurales, ordinales y números. |
+| `index.ts` | `textos("ja")` da el diccionario de ese idioma. |
+| `rico.ts` | Las frases con piezas dentro: `"Va primero {lider}"`, `"Lee la {guia:guía de wallet}"`. Cada idioma pone las marcas donde le suene natural. |
+| `comparar.ts` | Compara un diccionario con el de origen; lo usan las pruebas. |
+
+En las páginas del servidor los textos se piden con `textos(lang)`; en los componentes del navegador, con `useTextos()` (`components/Idioma.tsx`). Los enlaces internos usan `<Enlace>` (o `useRuta()`), que conservan el idioma. Los errores del foro y de la wallet viajan como código y se dicen con `useDecir()` (`lib/problemas.ts`).
+
+## Qué se traduce y qué no
+
+**Se traduce** toda la interfaz: cabecera y pie, portada, página de ranking y sus gráficas, el voto y la fiesta, la página para compartir un voto y su imagen, la red, el buscador, el foro, el ciclo de postulación, la moderación, la guía de la wallet, la página de identidad, los avisos de error de la wallet, las descripciones de los dibujos y los resúmenes para lector de pantalla.
+
+**No se traduce todavía** lo que es contenido, no interfaz:
+
+- Los títulos y descripciones de los rankings, y los nombres de candidatos, comunidades y dimensiones. Salen de la base de datos tal como se escribieron (hoy, en español). Traducirlos pide guardar un nombre por idioma en el lector: es una decisión aparte.
+- Lo que escribe la gente en el foro.
+- Los datos de muestra que se ven cuando el lector no responde (`lib/demo.ts`).
+- Los avisos del servidor del foro: en español se muestra el aviso completo del servidor; en los demás idiomas, una frase general por tipo de aviso, sin los detalles que el servidor añade (una fecha, un límite). Un aviso de un tipo nuevo se vería en español hasta sumarlo a los diccionarios.
+- Los nombres de los menús de Xaman en la guía se dejan en inglés en todos los idiomas, porque así salen en la app.
+
+## Para sumar un idioma
+
+1. Una línea en `IDIOMAS` (`lib/i18n/idiomas.ts`): código, nombre en su propia lengua y localidad.
+2. Su diccionario en `lib/i18n/`, copiando `es.ts` y traduciendo. Mismas claves, mismas `{marcas}`, mismas funciones.
+3. Su entrada en `DICCIONARIOS` (`lib/i18n/index.ts`).
+
+Nada más: las rutas, el botón, los `hreflang` y las pruebas salen de la lista. TypeScript avisa si al diccionario le falta o le sobra algo.
+
+## Para cambiar o añadir un texto
+
+Se cambia en `es.ts` y en los otros cinco diccionarios a la vez. Si es un texto nuevo, la compilación falla hasta que esté en todos.
+
+## Pruebas
+
+`npm test` (en `frontend/`) vigila, entre otras cosas, que:
+
+- cada idioma tenga la misma forma que el español: mismas claves, mismas marcas en cada frase y funciones que reciben lo mismo (`diccionarios.test.ts`);
+- ningún texto esté vacío o roto, ni use marcas registradas de otros;
+- los títulos quepan en un celular y la descripción en un resultado de búsqueda;
+- haya frase para cada código de error del foro y del lector, y descripción para cada dibujo;
+- ningún idioma se haya quedado con frases en español;
+- las direcciones con idioma se armen bien y una cookie rara no mande a ningún lado raro (`idiomas.test.ts`).
+
+Las pruebas no juzgan si una traducción suena bien: eso lo decide una persona que hable el idioma.

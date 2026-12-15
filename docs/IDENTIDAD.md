@@ -27,7 +27,7 @@ La muestra viva está en la web, en `/identidad` (enlace en el pie de cada pági
 
 - **Bricolage Grotesque**, apretada (75 % de ancho) y gruesa, para los títulos, la marca y los números de lugar.
 - **Atkinson Hyperlegible Next** para todo lo que se lee. Está dibujada para que ninguna letra se confunda con otra, lo que cuida la prioridad de accesibilidad.
-- Las dos tienen licencia libre (SIL Open Font License). Se cargan con `next/font` en `frontend/app/layout.tsx`: Next las descarga al compilar y las sirve desde el propio sitio, así que quien entra no hace ninguna petición a Google.
+- Las dos tienen licencia libre (SIL Open Font License). Se cargan con `next/font` en `frontend/app/[lang]/layout.tsx`: Next las descarga al compilar y las sirve desde el propio sitio, así que quien entra no hace ninguna petición a Google.
 - Las gráficas (ECharts) se pintan en un lienzo y no heredan la letra: `components/Chart.tsx` se la pasa.
 
 ## La marca
@@ -68,7 +68,7 @@ Cuando todos los rankings de un tema se archivan, el tema deja el ranking genera
 - **La cuenta atrás** va en la fila del tema: "Se despide en 2 días y 5 horas". Es jacaranda; en el último día pasa a cempasúchil y en la última hora a rosa. En los últimos diez segundos suena un golpe de marimba por segundo (`components/CuentaAtras.tsx`).
 - **La fiesta de despedida:** cuando el tema ya salió, la guirnalda baja una última vez y el papel cae despacio, sin estallar, mientras la marimba baja la escala. Ocurre una sola vez por navegador y por salida. Con "reducir movimiento" solo suena.
 - **La tarjeta de despedida** queda 24 horas bajo el ranking general: "Hasta pronto", con el lugar y los votos con que se fue (`components/Despedidas.tsx`).
-- Los tiempos y las reglas están en `lib/despedida.ts`, con pruebas; los textos, en `lib/textos.ts`. La despedida también se puede ver y oír en `/identidad`.
+- Los tiempos y las reglas están en `lib/despedida.ts`, con pruebas; los textos, en los diccionarios de `lib/i18n/` ([IDIOMAS.md](IDIOMAS.md)). La despedida también se puede ver y oír en `/identidad`.
 
 Las pruebas (`sound.test.ts`) vigilan que todo esté en sol mayor, que nada sature, que la fanfarria crezca con el peso del voto y que la despedida baje y se frene.
 

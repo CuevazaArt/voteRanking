@@ -33,8 +33,12 @@
   --rainbow: linear-gradient(90deg, #ff5fa8, #ffb52e, #bde84a, #2fd6c3, #b794ff);
   --radius: 16px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --font-titulo: var(--font-display), "Arial Narrow", "Segoe UI", system-ui, sans-serif;
-  --font-cuerpo: var(--font-text), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Las dos letras de la identidad solo traen el alfabeto latino: el japonés
+     y el coreano caen en la letra del sistema de cada quien (docs/IDIOMAS.md). */
+  --letras-cjk: "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP",
+    "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR";
+  --font-titulo: var(--font-display), "Arial Narrow", "Segoe UI", var(--letras-cjk), system-ui, sans-serif;
+  --font-cuerpo: var(--font-text), system-ui, -apple-system, "Segoe UI", Roboto, var(--letras-cjk), sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -281,6 +285,51 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   background: var(--panel-2); border: 1px solid var(--line);
 }
 .sound-toggle[aria-pressed="false"] { color: var(--muted); }
+
+/* ---- El botón de idioma (components/SelectorDeIdioma.tsx) ---- */
+.idioma { position: relative; }
+.idioma summary {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px;
+  font-size: 0.9rem; font-weight: 600; color: var(--text); cursor: pointer; user-select: none;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; list-style: none;
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+}
+.idioma summary::-webkit-details-marker { display: none; }
+.idioma summary:hover, .idioma[open] summary { border-color: var(--turquesa); }
+.idioma summary svg { color: var(--turquesa); transition: transform 0.5s var(--ease); }
+.idioma[open] summary svg { transform: rotate(180deg); }
+.idioma-flecha { font-size: 0.8em; color: var(--muted); transition: transform 0.2s var(--ease); }
+.idioma[open] .idioma-flecha { transform: rotate(180deg); }
+.idioma-lista {
+  position: absolute; z-index: 40; top: calc(100% + 8px); left: 0;
+  min-width: 13rem; max-width: calc(100vw - 24px); margin: 0; padding: 6px; list-style: none;
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  transform-origin: top left; animation: idioma-abre 0.22s var(--ease);
+}
+/* Una tira de papel picado arriba de la lista. */
+.idioma-lista::before {
+  content: ""; display: block; height: 4px; margin: 0 6px 6px; border-radius: 4px; background: var(--rainbow);
+}
+.idioma-lista li { animation: idioma-entra 0.28s var(--ease) backwards; }
+.idioma-lista a {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px;
+  color: var(--text); font-weight: 600; text-decoration: none; border-radius: 10px;
+  transition: background 0.15s var(--ease), transform 0.15s var(--ease);
+}
+.idioma-lista a:hover { background: var(--panel-2); transform: translateX(3px); }
+.idioma-lista a[aria-current] { background: var(--panel); color: var(--cempasuchil); }
+.idioma-codigo {
+  min-width: 2.2em; padding: 1px 5px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em;
+  text-align: center; color: var(--muted); border: 1px solid var(--line); border-radius: 6px;
+}
+.idioma-lista a[aria-current] .idioma-codigo { color: var(--tinta); background: var(--cempasuchil); border-color: var(--cempasuchil); }
+.idioma-palomita { margin-left: auto; }
+@keyframes idioma-abre { from { opacity: 0; transform: translateY(-6px) scale(0.96); } }
+@keyframes idioma-entra { from { opacity: 0; transform: translateX(-8px); } }
+@media (forced-colors: active) {
+  .idioma-lista a[aria-current] { outline: 2px solid Highlight; }
+}
 .check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
 .check input { width: 20px; height: 20px; accent-color: var(--rosa); }
 
