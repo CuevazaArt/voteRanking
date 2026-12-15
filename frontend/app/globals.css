@@ -972,7 +972,7 @@ details.sheet-share[open] summary { margin-bottom: 8px; }
 /* En pantallas anchas, con el voto confirmado, van lado a lado: "Sigue votando" se ve sin desplazarse. */
 @media (min-width: 960px) {
   dialog.sheet { transition: max-width 0.35s var(--ease); }
-  dialog.sheet.sheet-done { max-width: 980px; }
+  dialog.sheet.sheet-done { max-width: min(980px, calc(100vw - 48px)); }
   .sheet-done .sheet-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
   .sheet-done .sheet-main, .sheet-done .sheet-side { display: grid; gap: 12px; min-width: 0; }
   .sheet-done .sheet-side { border-left: 1px solid var(--line); padding-left: 24px; }
