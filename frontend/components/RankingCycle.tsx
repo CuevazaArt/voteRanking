@@ -124,7 +124,7 @@ function NominationRow({ n, round, all, onChange }: { n: Nomination; round: Roun
   }
 
   async function withdraw() {
-    if (!window.confirm(t.confirmarRetiro(n.name))) return;
+    if (!window.confirm(t.confirmarRetiro(n.name || t.oculta))) return;
     try {
       await forumApi(`postulaciones/${n.id}/retirar`, { method: "POST", body: {} });
       onChange();
@@ -136,12 +136,18 @@ function NominationRow({ n, round, all, onChange }: { n: Nomination; round: Roun
   return (
     <li className={`nomination status-${n.status}`}>
       <div className="nomination-main">
-        <Enlace href={`/foro/hilo/${n.thread_id}`} className="nomination-name">{n.name}</Enlace>
+        {n.hidden && !n.name ? (
+          // Su hilo está oculto por moderación: el público no ve el nombre ni el hilo.
+          <span className="nomination-name">{t.oculta}</span>
+        ) : (
+          <Enlace href={`/foro/hilo/${n.thread_id}`} className="nomination-name">{n.name}</Enlace>
+        )}
+        {n.hidden && n.name && <span className="note">{t.oculta}</span>}
         <span className="nomination-status">{todos.estados[n.status]}</span>
         <span className="nomination-supports">{t.apoyos(n.supports)}</span>
         {member && open && (
           <button type="button" className={n.supported ? "secondary" : ""} aria-pressed={n.supported} onClick={toggle}>
-            {n.supported ? t.apoyas : t.apoyar}<span className="sr-only"> ({n.name})</span>
+            {n.supported ? t.apoyas : t.apoyar}<span className="sr-only"> ({n.name || t.oculta})</span>
           </button>
         )}
       </div>

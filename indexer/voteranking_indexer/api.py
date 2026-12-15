@@ -8,6 +8,8 @@ cookie del sitio que se pasa aquí como "Authorization: Bearer".
 
 from __future__ import annotations
 
+import hmac
+import logging
 from dataclasses import asdict
 from datetime import datetime
 from typing import Literal
@@ -22,7 +24,11 @@ from . import paradigma
 from .config import Settings
 from .contact import REASONS as CONTACT_REASONS, Contact
 from .forum import REPORT_REASONS, Forum, ForumError
+from .limits import CHALLENGES_PER_WINDOW, WINDOW_SECONDS, WRITES_PER_WINDOW, RateLimiter
 from .store import Store
+
+log = logging.getLogger(__name__)
+READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 
 
 class Address(BaseModel):
@@ -137,7 +143,35 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         )
     if contact is None:
         contact = Contact(store.pool, secret=settings.contact_key())
-    app = FastAPI(title="voteRanking indexer")
+    # La documentación automática solo se muestra si se pide (VR_API_DOCS).
+    docs = settings.api_docs
+    app = FastAPI(title="voteRanking indexer", docs_url="/docs" if docs else None,
+                  redoc_url="/redoc" if docs else None, openapi_url="/openapi.json" if docs else None)
+    writes = RateLimiter(WRITES_PER_WINDOW, WINDOW_SECONDS)
+    challenges = RateLimiter(CHALLENGES_PER_WINDOW, WINDOW_SECONDS)
+    bridge_key = settings.bridge_key.encode()
+    if not bridge_key:
+        log.warning("VR_BRIDGE_KEY no está puesta: el lector acepta escrituras de cualquier origen")
+
+    @app.middleware("http")
+    async def guard_writes(request: Request, call_next):
+        """Escrituras del foro y del contacto: solo por el puente, y con límite por visitante."""
+        if request.method in READ_METHODS or not request.url.path.startswith("/foro/"):
+            return await call_next(request)
+        if bridge_key:
+            given = request.headers.get("x-vr-puente", "").encode()
+            if not hmac.compare_digest(given, bridge_key):
+                return JSONResponse({"error": "bridge_only", "detail": "Esta acción solo se puede hacer desde voteRanking"},
+                                    status_code=403)
+        # El puente dice desde dónde escribe la persona. Con llave es de fiar;
+        # sin llave cualquiera podría inventarla, pero es lo mismo que antes.
+        visitor = request.headers.get("x-vr-visitante", "")[:64] or (request.client.host if request.client else "") or "desconocido"
+        limiter = challenges if request.url.path == "/foro/entrar/reto" else writes
+        if not limiter.allow(visitor):
+            return JSONResponse({"error": "rate_limited", "detail": "Vas muy rápido. Espera unos minutos y vuelve a intentarlo."},
+                                status_code=429, headers={"Retry-After": str(int(WINDOW_SECONDS))})
+        return await call_next(request)
+
     # Desde otros orígenes solo se lee. El foro escribe a través del puente
     # de la web, que llama desde su servidor y no necesita CORS.
     app.add_middleware(
@@ -318,8 +352,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         return forum.moderate(viewer(authorization), body.target_kind, body.target_id, body.action, body.reason)
 
     @app.get("/foro/moderacion/registro")
-    def mod_log(before: int | None = None, limit: int = 50) -> list[dict]:
-        return forum.log(limit, before)
+    def mod_log(before: int | None = None, limit: int = 50, authorization: str | None = Auth) -> list[dict]:
+        return forum.log(limit, before, viewer(authorization))
 
     @app.get("/foro/equipo")
     def team() -> list[dict]:

@@ -131,6 +131,7 @@ function Queue({ onChange }: { onChange: () => void }) {
                     ),
                   }}
                 />
+                {q.counting_reports !== undefined && q.counting_reports < q.reports && t.nuevas(q.reports - q.counting_reports)}
                 {q.hidden && t.yaOculto}
               </p>
               <blockquote>{q.excerpt || t.sinTexto}</blockquote>

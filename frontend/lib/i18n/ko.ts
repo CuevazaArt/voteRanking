@@ -566,6 +566,8 @@ export const KO: Textos = {
       same_candidate: "무료 표가 이미 그 후보에게 있었어요.",
       cooldown: "무료 표를 옮기기 위한 대기 시간이 아직 지나지 않았어요.",
       paid_cap: "이번 시즌 유료 표를 이미 모두 썼어요.",
+      archived_ranking: "그 랭킹은 보관되어 더 이상 표를 받지 않아요.",
+      payment_failed: "결제가 네트워크에서 실패해서 표로 세지 않았어요.",
       otro: "집계 서버가 이 결제를 표로 세지 않았어요.",
     },
     gratis: "무료",
@@ -695,6 +697,7 @@ export const KO: Textos = {
       duplicate: "이번 라운드에 누군가 이미 그 이름을 추천했어요.",
       exists: "이미 있는 랭킹이에요.",
       is_admin: "그 지갑은 서버 설정에서 관리자로 지정돼 있어요.",
+      admin_only: "모더레이터의 일시 정지와 해제는 관리자만 할 수 있어요.",
       locked: "이 스레드는 답글이 잠겨 있어요.",
       no_round: "열려 있는 라운드가 없어요.",
       not_closed: "그 라운드는 아직 최종 명단이 없어요.",
@@ -834,6 +837,7 @@ export const KO: Textos = {
       motivoDelEquipo: (motivo: string) => `운영팀의 사유: ${motivo}`,
       retirar: "내 추천 철회하기",
       confirmarRetiro: (nombre: string) => `${nombre} 후보 추천을 철회할까요?`,
+      oculta: "모더레이터가 숨긴 후보 추천",
     },
     curar: {
       aprobar: "승인하기",
@@ -933,6 +937,8 @@ export const KO: Textos = {
         nomination: "후보 추천",
       },
       ronda: (n: number) => `${n}라운드`,
+      /** En lugar del nombre de una postulación cuyo hilo está oculto. */
+      oculta: "(모더레이터가 숨김)",
     },
     cola: {
       titulo: "검토 대기",
@@ -942,6 +948,8 @@ export const KO: Textos = {
       enHilo: "스레드 {hilo}: {reportes}",
       enMensaje: "{hilo} 스레드의 메시지: {reportes}",
       yaOculto: " (이미 숨김)",
+      /** Cuántos de esos reportes son de wallets nuevas (no suman para ocultar). */
+      nuevas: (n: number) => ` (그중 ${cuenta(n, "건")}은 새 지갑의 신고라 숨김 기준에 들지 않아요)`,
       sinTexto: "내용 없음",
       detalle: (motivos: string) => `사유: ${motivos}. 작성자: {autor}.`,
     },
@@ -973,7 +981,7 @@ export const KO: Textos = {
     },
     pausa: {
       titulo: "지갑 일시 정지",
-      nota: "일시 정지 동안에는 글쓰기, 후보 추천, 신고를 할 수 없어요. 읽기는 할 수 있어요.",
+      nota: "일시 정지 동안에는 글쓰기, 후보 추천, 신고를 할 수 없고, 모더레이터라면 관리도 할 수 없어요. 읽기는 할 수 있어요. 모더레이터는 관리자만 일시 정지할 수 있어요.",
       wallet: "지갑",
       dias: "일수 (0이면 일시 정지 해제)",
       motivo: "사유 (공개돼요)",

@@ -8,6 +8,7 @@
     python -m voteranking_indexer check catalogo.json [otro.json]   # revisa catálogos, sin base
     python -m voteranking_indexer rebuild  # recalcula todo desde la bitácora
     python -m voteranking_indexer resync   # olvida lo leído para releer la cadena
+                                           # (tras un reinicio de la Testnet, el lector lo hace solo)
     python -m voteranking_indexer import-sqlite voteranking.db   # trae votos del prototipo
 
 Todos, menos check, necesitan DATABASE_URL (PostgreSQL). La API escucha en el puerto de la

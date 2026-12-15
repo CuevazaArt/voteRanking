@@ -576,6 +576,8 @@ export const EN: Textos = {
       same_candidate: "Your free vote was already with that candidate.",
       cooldown: "The wait to move your free vote isn't over yet.",
       paid_cap: "You've already used all your paid votes this season.",
+      archived_ranking: "That ranking has been archived and no longer takes votes.",
+      payment_failed: "The payment failed on the network, so it wasn't counted as a vote.",
       otro: "The reader didn't count this payment as a vote.",
     },
     gratis: "free",
@@ -707,6 +709,7 @@ export const EN: Textos = {
       duplicate: "Someone already nominated that name in this round.",
       exists: "That ranking already exists.",
       is_admin: "That wallet is an admin by configuration.",
+      admin_only: "Only the admin can pause or unpause a moderator.",
       locked: "This thread is closed to replies.",
       no_round: "There's no open round.",
       not_closed: "That round doesn't have a final list yet.",
@@ -845,6 +848,7 @@ export const EN: Textos = {
       motivoDelEquipo: (motivo: string) => `The team's reason: ${motivo}`,
       retirar: "Withdraw my nomination",
       confirmarRetiro: (nombre: string) => `Withdraw the nomination for ${nombre}?`,
+      oculta: "Nomination hidden by the moderators",
     },
     curar: {
       aprobar: "Approve",
@@ -940,6 +944,8 @@ export const EN: Textos = {
         nomination: "the nomination",
       },
       ronda: (n: number) => `round ${n}`,
+      /** En lugar del nombre de una postulación cuyo hilo está oculto. */
+      oculta: "(hidden by the moderators)",
     },
     cola: {
       titulo: "To review",
@@ -949,6 +955,8 @@ export const EN: Textos = {
       enHilo: "{reportes} about the thread {hilo}",
       enMensaje: "{reportes} about a post in {hilo}",
       yaOculto: " (already hidden)",
+      /** Cuántos de esos reportes son de wallets nuevas (no suman para ocultar). */
+      nuevas: (n: number) => (n === 1 ? " (1 is from a new wallet and doesn't count toward hiding)" : ` (${numero(n)} are from new wallets and don't count toward hiding)`),
       sinTexto: "No text",
       detalle: (motivos: string) => `Reasons: ${motivos}. Author: {autor}.`,
     },
@@ -980,7 +988,7 @@ export const EN: Textos = {
     },
     pausa: {
       titulo: "Pause a wallet",
-      nota: "While it's paused, it can't post, nominate, or report. It can still read.",
+      nota: "While it's paused, it can't post, nominate, or report, and a moderator can't moderate either. It can still read. Only the admin can pause a moderator.",
       wallet: "Wallet",
       dias: "Days (0 lifts the pause)",
       motivo: "Reason (published)",

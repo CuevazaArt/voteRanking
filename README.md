@@ -41,6 +41,7 @@
 | [docs/PERMANENCIA.md](docs/PERMANENCIA.md) | Lo que invita a quedarse tras votar: rivalidad, siguiente ranking, foro y Mis votos. |
 | [docs/INDICATIVOS.md](docs/INDICATIVOS.md) | La franja "Dónde vive voteRanking": cadena y wallet. |
 | [docs/SECRETOS.md](docs/SECRETOS.md) | Los secretos en Bitwarden y cómo llegan a Render y Vercel. |
+| [docs/SEGURIDAD_LECTOR.md](docs/SEGURIDAD_LECTOR.md) | Escrituras del lector solo por la web, límite por visitante y cómo activar la llave del puente. |
 | [frontend/](frontend/) | Interfaz: Next.js, ECharts, wallet Xaman y celebración del voto. |
 | [indexer/](indexer/) | Lector en Python con un adaptador por cadena (hoy XRPL con xrpl-py), FastAPI y PostgreSQL. |
 

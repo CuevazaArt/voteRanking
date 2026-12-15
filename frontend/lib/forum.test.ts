@@ -103,6 +103,9 @@ test("el registro de moderación se lee en una frase", () => {
     "Se ocultó solo por reportes un mensaje");
   assert.equal(describeLog({ ...base, action: "nomination_approved", target_kind: "nomination", details: { name: "Smaug" } }, REGISTRO),
     "Aprobó la postulación “Smaug”");
+  // Con el hilo de la postulación oculto, el registro público llega sin nombre.
+  assert.equal(describeLog({ ...base, action: "nomination_rejected", target_kind: "nomination", details: { hidden: true } }, REGISTRO),
+    "Rechazó la postulación (oculta por moderación)");
   assert.equal(describeLog({ ...base, action: "round_closed", target_kind: "ranking", details: { round: 1 } }, REGISTRO),
     "Cerró la lista de ronda 1");
 });

@@ -209,7 +209,8 @@ def test_leaving_the_admin_list_ends_admin_powers_at_once(pool, forum):
 def test_posting_reporting_and_moderating(forum):
     now = at("2027-01-04 12:00")
     admin, ana = enter(forum, ADMIN, now), enter(forum, MOD, now)
-    fans = [enter(forum, f, now) for f in FANS]
+    # Fans con más de una semana en el foro: sus reportes cuentan para ocultar.
+    fans = [enter(forum, f, now - timedelta(days=8)) for f in FANS]
 
     # Leer no pide wallet; escribir sí.
     with pytest.raises(ForumError) as anon:
@@ -245,7 +246,8 @@ def test_posting_reporting_and_moderating(forum):
     assert as_mod["body"] == "Mejor kaiju" and as_mod["open_reports"] == 3
 
     queue = forum.queue(ana)
-    assert [(q["target_id"], q["reports"], q["hidden"]) for q in queue] == [(reply["id"], 3, True)]
+    assert [(q["target_id"], q["reports"], q["counting_reports"], q["hidden"]) for q in queue] == [
+        (reply["id"], 3, 3, True)]
     assert queue[0]["notes"] == ["No viene al caso"]
     with pytest.raises(ForumError):
         forum.queue(fans[0])
@@ -299,6 +301,145 @@ def test_limits_mutes_and_withdrawing_a_post(forum):
     assert code(muted) == "muted"
     later = enter(forum, FANS[0], now + timedelta(days=4))
     forum.reply(later, thread["id"], "Ya puedo", now=now + timedelta(days=4))
+
+
+def test_only_reports_from_seasoned_wallets_hide(store, magos, forum):
+    now = at("2027-01-04 12:00")
+    author = enter(forum, FANS[0], now - timedelta(days=30))
+    thread = forum.create_thread(author, "discussion", "Mi hilo", "Algo discutible", now=now)
+    tid = thread["id"]
+
+    # Cuentas del foro recién llegadas: su reporte se guarda, pero no suma.
+    newcomers = [enter(forum, f"rNueva{n}XXXXXXXXXXXXXXXXXXXXXXX"[:30], now) for n in "ABC"]
+    for fan in newcomers:
+        assert forum.report(fan, "thread", tid, "spam", now=now)["hidden"] is False
+    admin = enter(forum, ADMIN, now)
+    [item] = forum.queue(admin)
+    assert (item["reports"], item["counting_reports"], item["hidden"]) == (3, 0, False)
+
+    # Una cuenta nueva con un voto contado por el lector sí suma.
+    voter = "rVotanteNuevoXXXXXXXXXXXXXXXX"
+    assert store.record_vote(vote("v1", voter, "merlin", "2026-08-01 10:00"))
+    assert forum.report(enter(forum, voter, now), "thread", tid, "spam", now=now)["hidden"] is False
+    # Un pago que el lector no contó (ranking que no existe) no da antigüedad.
+    rejected = "rVotoRechazadoXXXXXXXXXXXXXXX"
+    assert not store.record_vote(vote("v2", rejected, "merlin", "2026-08-01 10:00", ranking="no-existe"))
+    assert forum.report(enter(forum, rejected, now), "thread", tid, "spam", now=now)["hidden"] is False
+    # Seis días en el foro aún no bastan; siete sí.
+    assert forum.report(enter(forum, FANS[1], now - timedelta(days=6)), "thread", tid, "abuse",
+                        now=now)["hidden"] is False
+    assert forum.report(enter(forum, FANS[2], now - timedelta(days=7)), "thread", tid, "abuse",
+                        now=now)["hidden"] is False
+    [item] = forum.queue(admin)
+    assert (item["reports"], item["counting_reports"]) == (7, 2)
+    # El tercero con antigüedad lo oculta, y el registro dice cuántos contaron.
+    assert forum.report(enter(forum, FANS[3], now - timedelta(days=20)), "thread", tid, "abuse",
+                        now=now)["hidden"] is True
+    entry = forum.log()[0]
+    assert entry["action"] == "auto_hide" and entry["details"] == {"reports": 8, "counting": 3}
+
+
+def test_only_the_admin_pauses_moderators(forum):
+    now = at("2027-01-04 12:00")
+    admin = enter(forum, ADMIN, now)
+    bea = "rModeradoraBeaXXXXXXXXXXXXXXX"
+    for who in (MOD, bea):
+        forum.set_role(admin, who, "moderator", now=now)
+    ana, fan = enter(forum, MOD, now), enter(forum, FANS[0], now)
+
+    # Un moderador pausa fans...
+    assert forum.mute(ana, FANS[0], now + timedelta(days=1), "Spam repetido", now)["muted_until"]
+    forum.mute(ana, FANS[0], None, "Ya se calmó", now)
+    # ...pero no a otro moderador (ni para pausarlo ni para quitarle la pausa), ni al admin.
+    for until in (now + timedelta(days=1), None):
+        with pytest.raises(ForumError) as other_mod:
+            forum.mute(ana, bea, until, "No me cae bien", now)
+        assert code(other_mod) == "admin_only" and other_mod.value.status == 403
+    with pytest.raises(ForumError) as the_admin:
+        forum.mute(ana, ADMIN, now + timedelta(days=1), "Golpe de estado", now)
+    assert code(the_admin) == "is_admin"
+    with pytest.raises(ForumError) as fan_mutes:
+        forum.mute(fan, FANS[1], now + timedelta(days=1), "Porque sí", now)
+    assert code(fan_mutes) == "forbidden"
+
+    # El admin sí pausa a un moderador, y queda registrado.
+    forum.mute(admin, MOD, now + timedelta(days=3), "Ocultó sin motivo", now)
+    assert forum.log()[0]["action"] == "mute" and forum.log()[0]["details"]["address"] == MOD
+
+    # Mientras dura la pausa, Ana no tiene poderes de moderación.
+    paused = enter(forum, MOD, now + timedelta(days=1))
+    assert paused["role"] == "fan"
+    thread = forum.create_thread(fan, "discussion", "Un hilo", "Hola", now=now)
+    later = now + timedelta(days=1)
+    for attempt in (
+        lambda: forum.queue(paused, later),
+        lambda: forum.moderate(paused, "thread", thread["id"], "hide", "Fuera de tema", later),
+        lambda: forum.mute(paused, FANS[1], later + timedelta(days=1), "Spam repetido", later),
+        lambda: forum.mute(paused, MOD, None, "Me quito la pausa", later),
+    ):
+        with pytest.raises(ForumError) as denied:
+            attempt()
+        assert code(denied) == "muted" and denied.value.status == 403
+    # Tampoco ve lo oculto.
+    forum.moderate(admin, "thread", thread["id"], "hide", "Fuera de tema", later)
+    with pytest.raises(ForumError):
+        forum.thread(thread["id"], paused)
+    # Aunque llegue con datos viejos de moderador, la pausa manda.
+    stale = {**ana, "muted_until": now + timedelta(days=3)}
+    with pytest.raises(ForumError) as stale_denied:
+        forum.queue(stale, later)
+    assert code(stale_denied) == "muted"
+    # En el equipo sigue apareciendo como moderadora en pausa.
+    team = {m["address"]: m for m in forum.members(None)}
+    assert team[MOD]["role"] == "moderator" and team[MOD]["muted_until"] is not None
+
+    # Pasada la pausa, recupera sus poderes; el admin también puede quitarla antes.
+    after = now + timedelta(days=4)
+    assert enter(forum, MOD, after)["role"] == "moderator"
+    forum.queue(enter(forum, MOD, after), after)
+    forum.mute(admin, MOD, None, "Era un malentendido", now)
+    assert enter(forum, MOD, now)["role"] == "moderator"
+    assert [e["action"] for e in forum.log()[:3]] == ["unmute", "hide", "mute"]
+
+
+def test_hiding_a_nomination_thread_hides_its_name(forum):
+    t0 = at("2027-01-04 12:00")
+    admin = enter(forum, ADMIN, t0)
+    forum.set_role(admin, MOD, "moderator", now=t0)
+    ana, fan = enter(forum, MOD, t0), enter(forum, FANS[0], t0)
+    forum.create_ranking(admin, "dragones", "mas-temido", "¿Cuál es el dragón más temido?", now=t0)
+    bad = forum.nominate(fan, "dragones", "mas-temido", "Nombre Ofensivo", "Una postulación de mal gusto", now=t0)
+    forum.nominate(fan, "dragones", "mas-temido", "Smaug", "El dragón de El Hobbit", now=t0)
+
+    forum.moderate(ana, "thread", bad["thread_id"], "hide", "Nombre ofensivo", t0)
+    t1 = at("2027-01-19 09:00")
+    forum.decide(ana, bad["id"], "reject", "Nombre Ofensivo no es un dragón", now=t1)
+
+    # El público (con o sin sesión) ve que hubo una postulación, sin su nombre.
+    for viewer in (None, fan):
+        noms = forum.cycle("dragones", "mas-temido", viewer, t1)["nominations"]
+        veiled = next(n for n in noms if n["id"] == bad["id"])
+        assert veiled["hidden"] is True and veiled["name"] == ""
+        assert veiled["slug"] is None and veiled["reason"] is None
+        assert "Nombre Ofensivo" not in str(noms)
+        assert any(n["name"] == "Smaug" and n["hidden"] is False for n in noms)
+    # El registro público conserva la decisión, sin el nombre ni el motivo.
+    entry = next(e for e in forum.log() if e["target_kind"] == "nomination")
+    assert entry["action"] == "nomination_rejected" and "Nombre Ofensivo" not in str(entry)
+    assert entry["details"]["hidden"] is True and entry["reason"] == ""
+    assert "Nombre Ofensivo" not in str(forum.log(viewer=fan))
+
+    # El equipo lo sigue viendo todo.
+    noms = forum.cycle("dragones", "mas-temido", ana, t1)["nominations"]
+    assert next(n for n in noms if n["id"] == bad["id"])["name"] == "Nombre Ofensivo"
+    for team in (ana, admin):
+        entry = next(e for e in forum.log(viewer=team) if e["target_kind"] == "nomination")
+        assert entry["details"]["name"] == "Nombre Ofensivo" and entry["reason"]
+
+    # Si se restaura el hilo, el nombre vuelve a verse.
+    forum.moderate(ana, "thread", bad["thread_id"], "restore", "Lo revisamos otra vez", t1)
+    noms = forum.cycle("dragones", "mas-temido", None, t1)["nominations"]
+    assert next(n for n in noms if n["id"] == bad["id"])["name"] == "Nombre Ofensivo"
 
 
 # ================= Ciclo de un ranking =================
