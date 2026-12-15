@@ -1,32 +1,44 @@
 "use client";
 import Link from "next/link";
 import { createContext, useCallback, useContext, type ComponentProps, type ReactNode } from "react";
-import { conIdioma, IDIOMA_POR_DEFECTO, textos, type Idioma, type Textos } from "@/lib/i18n";
+import type { Textos } from "@/lib/i18n/es";
+import { conIdioma, IDIOMA_POR_DEFECTO, type Idioma } from "@/lib/i18n/idiomas";
 import { textoDelProblema } from "@/lib/problemas";
 
 // El idioma de la página, para los componentes que corren en el navegador.
-// El idioma sale de la ruta (/en, /es, /ja…): la plantilla lo pone aquí una
-// vez y cada componente pide sus textos con `useTextos()`.
-const Contexto = createContext<Idioma>(IDIOMA_POR_DEFECTO);
+// El idioma sale de la ruta (/en, /es, /ja…): la plantilla pone aquí el
+// idioma y su diccionario una vez, y cada componente pide sus textos con
+// `useTextos()`.
+//
+// Este archivo no importa ningún diccionario: cada idioma tiene su propio
+// proveedor (components/idiomas/), y el navegador solo descarga el
+// diccionario del idioma de la página, no los seis.
+type Valor = { idioma: Idioma; t: Textos | null };
+const Contexto = createContext<Valor>({ idioma: IDIOMA_POR_DEFECTO, t: null });
 
-export function IdiomaProvider({ idioma, children }: { idioma: Idioma; children: ReactNode }) {
-  return <Contexto.Provider value={idioma}>{children}</Contexto.Provider>;
+/** Lo usan los proveedores de components/idiomas/, uno por idioma. */
+export function ProveedorDeTextos({ idioma, t, children }: { idioma: Idioma; t: Textos; children: ReactNode }) {
+  return <Contexto.Provider value={{ idioma, t }}>{children}</Contexto.Provider>;
 }
 
-export const useIdioma = (): Idioma => useContext(Contexto);
+export const useIdioma = (): Idioma => useContext(Contexto).idioma;
 
 /** Los textos del idioma de la página. */
-export const useTextos = (): Textos => textos(useContext(Contexto));
+export function useTextos(): Textos {
+  const { t } = useContext(Contexto);
+  if (!t) throw new Error("useTextos necesita un proveedor de idioma (components/idiomas/)");
+  return t;
+}
 
 /** Para armar direcciones internas con el idioma delante: `ruta("/foro")` -> "/ja/foro". */
 export function useRuta(): (destino: string) => string {
-  const idioma = useContext(Contexto);
+  const idioma = useIdioma();
   return (destino) => conIdioma(idioma, destino);
 }
 
 /** Para decir un error en el idioma de la página: `decir(err)` o `decir(err, respaldo)`. */
 export function useDecir(): (err: unknown, respaldo?: string) => string {
-  const t = textos(useContext(Contexto));
+  const t = useTextos();
   return useCallback(
     (err: unknown, respaldo?: string) =>
       textoDelProblema(err, { foro: t.foro.errores, wallet: t.wallet.errores }, respaldo ?? t.foro.errores.error),
@@ -36,6 +48,6 @@ export function useDecir(): (err: unknown, respaldo?: string) => string {
 
 /** Un enlace interno que conserva el idioma de la página. */
 export function Enlace({ href, ...resto }: Omit<ComponentProps<typeof Link>, "href"> & { href: string }) {
-  const idioma = useContext(Contexto);
+  const idioma = useIdioma();
   return <Link href={conIdioma(idioma, href)} {...resto} />;
 }

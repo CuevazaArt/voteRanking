@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useIdioma, useTextos } from "./Idioma";
-import { enOtroIdioma, GALLETA_DE_IDIOMA, IDIOMAS, VIDA_DE_LA_GALLETA, type Idioma } from "@/lib/i18n";
+import { enOtroIdioma, GALLETA_DE_IDIOMA, IDIOMAS, VIDA_DE_LA_GALLETA, type Idioma } from "@/lib/i18n/idiomas";
 import { cue } from "@/lib/sound";
 
 // El botón de idioma de la cabecera (docs/IDIOMAS.md). Abre la lista de

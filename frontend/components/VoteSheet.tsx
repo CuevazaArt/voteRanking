@@ -15,7 +15,7 @@ import { Enlace, useDecir, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
 import { FraseDeRivalidad } from "./Rivalidad";
-import { useWallet } from "./WalletProvider";
+import { useAlAcercarse, useWallet } from "./WalletProvider";
 
 export type ConfirmRequest = { candidate: string; move: boolean; amount: number; txid?: string };
 
@@ -52,6 +52,9 @@ export default function VoteSheet({
   siguientes = [], confirm, onClose,
 }: Props) {
   const wallet = useWallet();
+  const acercarse = useAlAcercarse();
+  // Abrir la hoja ya dice que se va a votar: la wallet empieza a descargar lo suyo.
+  useEffect(() => { wallet.connector.prepare?.(); }, [wallet.connector]);
   const todos = useTextos();
   const t = todos.voto.hoja;
   const p = todos.permanencia;
@@ -248,7 +251,7 @@ export default function VoteSheet({
                 {t.conectar.gratis}{" "}
                 {practice ? t.conectar.practica : t.conectar.xaman}
               </p>
-              <button type="button" onClick={() => void wallet.connect()} disabled={wallet.busy}>
+              <button type="button" onClick={() => void wallet.connect()} disabled={wallet.busy} {...acercarse}>
                 {wallet.busy ? t.conectar.conectando : practice ? t.conectar.usarPractica : t.conectar.conectarXaman}
               </button>
               <p className="note"><Enlace href="/guia/wallet">{t.conectar.guia}</Enlace></p>

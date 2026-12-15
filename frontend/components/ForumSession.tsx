@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useDecir, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
-import { useWallet } from "@/components/WalletProvider";
+import { useAlAcercarse, useWallet } from "@/components/WalletProvider";
 import { practiceForumAddress, signInTransaction, type Member, type XrplMemo } from "@/lib/forum";
 import type { SignPrompt } from "@/lib/wallets";
 
@@ -156,6 +156,7 @@ function SignInPrompt({ prompt }: { prompt: SignPrompt }) {
 
 /** El botón para entrar, o quién está dentro. `para` dice para qué se entra. */
 export function ForumDoor({ para = "escribir" }: { para?: "escribir" | "responder" | "postular" | "equipo" }) {
+  const acercarse = useAlAcercarse();
   const { member, available, ready, busy, error, signIn, signOut } = useForum();
   const t = useTextos().foro.puerta;
   if (!ready) return null;
@@ -175,7 +176,7 @@ export function ForumDoor({ para = "escribir" }: { para?: "escribir" | "responde
   }
   return (
     <div className="forum-door">
-      <button type="button" onClick={() => void signIn()} disabled={busy}>
+      <button type="button" onClick={() => void signIn()} disabled={busy} {...acercarse}>
         {busy ? t.entrando : t.entrar}
       </button>
       <span className="note"> {t.para[para]}</span>

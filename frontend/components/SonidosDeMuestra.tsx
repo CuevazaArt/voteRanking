@@ -3,7 +3,7 @@ import { celebrate, celebrateFarewell, celebrateSupport } from "@/lib/celebrate"
 import {
   audition, countdownNotes, cueNotes, fanfareNotes, farewellNotes, signedNotes, thanksNotes, type Note,
 } from "@/lib/sound";
-import type { Textos } from "@/lib/i18n";
+import type { Textos } from "@/lib/i18n/es";
 import { useTextos } from "./Idioma";
 
 type Clave = keyof Textos["identidad"]["sonidos"]["nombres"];
