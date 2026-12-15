@@ -559,6 +559,8 @@ export const PT: Textos = {
       same_candidate: "Seu voto grátis já estava com esse candidato.",
       cooldown: "Ainda não passou o tempo de espera para mover seu voto grátis.",
       paid_cap: "Você já usou todos os seus votos pagos desta temporada.",
+      archived_ranking: "Esse ranking já foi arquivado: não recebe mais votos.",
+      payment_failed: "O pagamento falhou na rede, então não foi contado como voto.",
       otro: "O leitor não contou este pagamento como voto.",
     },
     gratis: "grátis",

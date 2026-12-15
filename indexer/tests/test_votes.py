@@ -86,6 +86,67 @@ def test_a_support_payment_is_never_a_vote(store, magos):
     assert verdicts(store.pool) == {"A": (True, None, "free")}
 
 
+def failed_payment(hash_, wallet, candidate, drops, result="tecUNFUNDED_PAYMENT", ledger=10):
+    """Un pago que la red registró pero no se cumplió: sin delivered_amount."""
+    entry = payment(hash_, wallet, candidate, drops, ledger)
+    entry["meta"] = {"TransactionResult": result, "TransactionIndex": 0}
+    return entry
+
+
+def test_a_failed_payment_gets_a_verdict_but_never_counts(store, magos):
+    """Un pago de voto con código tec* recibe veredicto (rechazado, la red lo
+    falló) para que la web no se quede esperando, y no cuenta ni gasta nada."""
+    assert handle_entry(failed_payment("F1", "rFan1", "merlin", 1), store, PROJECT) is False
+    assert verdicts(store.pool) == {"F1": (False, engine.PAYMENT_FAILED, None)}
+    with store.pool.connection() as conn:
+        row = conn.execute("SELECT amount, tx_result FROM chain_votes WHERE tx_hash = 'F1'").fetchone()
+    assert (row["amount"], row["tx_result"]) == (0, "tecUNFUNDED_PAYMENT")  # no entregó nada
+    assert {votes for _, votes in table(store)} == {0}
+
+    # El voto gratis de esa wallet sigue intacto: el siguiente pago bueno lo usa.
+    assert handle_entry(payment("A", "rFan1", "merlin", 1), store, PROJECT)
+    # Un pago pagado que falla tampoco cuenta, aunque dijera pagar de sobra.
+    assert handle_entry(failed_payment("F2", "rFan1", "gandalf", 9_000_000, "tecPATH_DRY"), store,
+                        PROJECT) is False
+    assert table(store) == [("merlin", 1), ("gandalf", 0), ("dumbledore", 0)]
+
+    client = TestClient(create_app(store))
+    answer = client.get("/votes/xrpl-testnet/F2").json()
+    assert (answer["found"], answer["accepted"], answer["reason"]) == (True, False, engine.PAYMENT_FAILED)
+    assert (answer["paid_drops"], answer["candidate"], answer["position"]) == (0, "gandalf", None)
+    status = client.get("/rankings/magos/mas-poderoso/wallet/rFan1").json()
+    assert (status["votes"], status["next_cost_drops"]) == (1, 1000)
+
+    # Reconstruir desde la bitácora da los mismos veredictos.
+    before = verdicts(store.pool)
+    store.rebuild()
+    assert verdicts(store.pool) == before == {
+        "F1": (False, engine.PAYMENT_FAILED, None),
+        "A": (True, None, "free"),
+        "F2": (False, engine.PAYMENT_FAILED, None),
+    }
+
+
+def test_only_vote_payments_that_failed_get_a_verdict(store, magos):
+    # Un pago fallido sin nota de voto no es voto: no entra en la bitácora.
+    no_memo = failed_payment("F1", "rFan1", "merlin", 1)
+    no_memo["tx_json"]["Memos"] = []
+    assert handle_entry(no_memo, store, PROJECT) is None
+    # Tampoco uno a otra cuenta, ni uno sin resultado o con un código que no es tec*.
+    other = failed_payment("F2", "rFan1", "merlin", 1)
+    other["tx_json"]["Destination"] = "rOtra"
+    assert handle_entry(other, store, PROJECT) is None
+    assert handle_entry(failed_payment("F3", "rFan1", "merlin", 1, result=None), store, PROJECT) is None
+    assert handle_entry(failed_payment("F4", "rFan1", "merlin", 1, result="tefPAST_SEQ"), store,
+                        PROJECT) is None
+    # Ni uno que todavía no está validado.
+    pending = failed_payment("F5", "rFan1", "merlin", 1)
+    pending["validated"] = False
+    assert handle_entry(pending, store, PROJECT) is None
+    with store.pool.connection() as conn:
+        assert conn.execute("SELECT count(*) AS n FROM chain_votes").fetchone()["n"] == 0
+
+
 def test_only_the_catalog_counts(store, magos):
     """Solo cuentan votos por rankings y miembros que ya pasaron por curación."""
     store.ingest("xrpl-testnet", [

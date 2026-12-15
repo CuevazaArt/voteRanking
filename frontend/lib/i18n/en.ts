@@ -575,6 +575,8 @@ export const EN: Textos = {
       same_candidate: "Your free vote was already with that candidate.",
       cooldown: "The wait to move your free vote isn't over yet.",
       paid_cap: "You've already used all your paid votes this season.",
+      archived_ranking: "That ranking has been archived and no longer takes votes.",
+      payment_failed: "The payment failed on the network, so it wasn't counted as a vote.",
       otro: "The reader didn't count this payment as a vote.",
     },
     gratis: "free",
