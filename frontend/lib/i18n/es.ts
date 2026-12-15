@@ -138,7 +138,7 @@ export const ES = {
 
   noEncontrado: {
     titulo: "No encontramos esa página",
-    texto: "Puede que el ranking no exista todavía o que la dirección tenga un error. Prueba a buscarlo:",
+    texto: "Puede que el ranking todavía no exista o que la dirección tenga un error. Búscalo aquí:",
     volver: "Volver a la portada",
   },
 
@@ -161,7 +161,7 @@ export const ES = {
     },
 
     granRanking: {
-      /** Solo si el lector no manda el título del ranking general. */
+      /** Solo si el lector no manda el título del gran ranking. */
       tituloDeRespaldo: "El gran ranking",
       resumen:
         "Cada tema de esta lista es un ranking completo. Vota por el que más te importa: "
@@ -171,13 +171,13 @@ export const ES = {
       /** En la fila de un tema: quién va primero en su ranking, con enlace al ranking. */
       lider: "Va primero {lider} en {ranking}",
       sinVotos: "Aún sin votos en {ranking}",
-      /** Lo que se anuncia cuando el ranking general se mueve. */
+      /** Lo que se anuncia cuando el gran ranking se mueve. */
       fiesta: {
         finDeTemporada: "Terminó la temporada",
         nuevoLider: (nombre: string) => `${nombre} pasó al primer lugar`,
-        hito: (n: number) => `El ranking general llegó a ${numero(n)} votos`,
+        hito: (n: number) => `El gran ranking llegó a ${numero(n)} votos`,
         subio: (nombre: string, puesto: number) => `${nombre} subió al ${lugar(puesto)} lugar`,
-        racha: "Racha de votos en el ranking general",
+        racha: "Racha de votos en el gran ranking",
       },
     },
 
@@ -193,7 +193,7 @@ export const ES = {
         return `Se despide en ${dichas.join(" y ")}`;
       },
       /** Para quien llega a la fila: por qué tiene cuenta atrás. */
-      porQue: "Todos sus rankings se archivaron. Todavía puedes votarlo.",
+      porQue: "Todos sus rankings se archivaron. Todavía puedes votar por él.",
       adios: (nombre: string) => `Hasta pronto, ${nombre}`,
       cierre: (puesto: number | null, n: number) =>
         puesto ? `Se fue en el ${lugar(puesto)} lugar, con ${votos(n)}.` : `Se fue con ${votos(n)}.`,
@@ -265,7 +265,7 @@ export const ES = {
     },
 
     ejemplo:
-      "Estos son datos de ejemplo. El lector de la cadena todavía no está conectado, "
+      "Estos son datos de ejemplo. El sitio todavía no está leyendo la cadena, "
       + "así que los votos que ves son inventados.",
   },
   /** Los valores de temporada y espera son provisionales: se dice en la página. */
@@ -274,7 +274,7 @@ export const ES = {
     /** `espera` llega ya escrita ("7 días"). */
     nota: (meses: number, espera: string, diasParaPostular: number) =>
       `temporadas de ${meses} meses, ${espera} de espera para mover tu voto gratis y una ronda de `
-      + `miembros nuevos al inicio de cada temporada, con ${diasParaPostular} días para postular.`,
+      + `candidatos nuevos al inicio de cada temporada, con ${diasParaPostular} días para postular.`,
     tope: (n: number) => `Hasta ${n} votos pagados por wallet en cada temporada.`,
     cierre: "Se ajustarán con la experiencia.",
   },
@@ -299,7 +299,7 @@ export const ES = {
     /** En qué etapa está el ranking. */
     estado: {
       nomination: "En postulación",
-      curation: "En curado",
+      curation: "En curaduría",
       voting: "En votación",
       consolidated: "Consolidado",
       archived: "Archivado",
@@ -336,12 +336,13 @@ export const ES = {
     },
     /** Una frase que resume el ranking, para lectores de pantalla. */
     resumen: {
-      vacio: "Este ranking todavía no tiene miembros.",
+      vacio: "Este ranking todavía no tiene candidatos.",
       sinVotos: (historico: boolean, miembros: number) =>
-        `Nadie ha votado ${historico ? "en el histórico" : "hoy"}. ${miembros} miembros empatados en cero.`,
+        `Nadie ha votado ${historico ? "en el histórico" : "en la temporada"}. `
+        + `${cuenta(miembros, "candidato empatado", "candidatos empatados")} en cero.`,
       puesto: (puesto: number, nombre: string, n: number) => `${lugar(puesto)} ${nombre} con ${votos(n)}`,
       conVotos: (historico: boolean, total: number, puestos: string[]) =>
-        `${votos(total)} ${historico ? "en el histórico" : "hoy"}. ${puestos.join("; ")}.`,
+        `${votos(total)} ${historico ? "en el histórico" : "en la temporada"}. ${puestos.join("; ")}.`,
     },
     historia: {
       titulo: "Cómo se ha movido",
@@ -401,7 +402,7 @@ export const ES = {
     nuevaPestana: "se abre en otra pestaña",
     /** El estado va escrito en cada red que todavía no se puede atender. */
     proximamente: "Próximamente",
-    proximasNota: "Las que van en gris todavía no se pueden atender desde la web. Llegarán después.",
+    proximasNota: "Las que están en gris todavía no se pueden usar desde la web. Llegarán después.",
     aviso:
       "Los nombres y logotipos de las redes son de sus dueños y aparecen solo para decir a dónde lleva cada botón. "
       + "voteRanking no carga nada de ellas hasta que tocas uno. No hay patrocinio, alianza ni afiliación.",
@@ -474,7 +475,7 @@ export const ES = {
     /** En qué lugar va un candidato en un ranking; {ranking} es el enlace al ranking. */
     conLugar: (puesto: number) => `${lugar(puesto)} en {ranking}`,
     sinLugar: "En {ranking}",
-    votosHoy: (n: number) => `${votos(n)} hoy`,
+    votosHoy: (n: number) => `${votos(n)} esta temporada`,
     sinRanking: "todavía no compite en ningún ranking",
     enLaRed: "En la red",
     verEnLaRed: "Verla en la red",
@@ -493,7 +494,7 @@ export const ES = {
         ? "Tu voto gratis está con {nombre} y ya lo puedes mover."
         : `Tu voto gratis está con {nombre}; lo podrás mover en ${espera}.`),
       pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
-        ? `Te quedan ${quedan} de ${tope} votos pagados; el siguiente cuesta ${costo}.`
+        ? `${quedan === 1 ? "Te queda 1" : `Te quedan ${quedan}`} de ${tope} votos pagados; el siguiente cuesta ${costo}.`
         : `Ya usaste tus ${tope} votos pagados de esta temporada.`),
       practicaFuerte: "Modo práctica.",
       practica:
@@ -501,7 +502,7 @@ export const ES = {
         + "Sirven para probar cómo se siente votar.",
       borrar: "Borrar mis votos de práctica",
       tuVotoGratis: "Tu voto gratis",
-      votosTuyos: (n: number) => `${n} votos tuyos`,
+      votosTuyos: (n: number) => cuenta(n, "voto tuyo", "votos tuyos"),
       votarPor: (nombre: string) => `Votar por ${nombre}`,
       votar: "Votar",
       reglas: (espera: string, tope: number, precios: string[]) =>
@@ -520,7 +521,7 @@ export const ES = {
       firma: {
         practica: "Firmando con la wallet de práctica…",
         preparando: "Preparando la solicitud de firma…",
-        enviada: "Te enviamos la solicitud a Xaman en tu teléfono. También puedes abrirla desde aquí.",
+        enviada: "Te enviamos la solicitud a Xaman en tu celular. También puedes abrirla desde aquí.",
         abre: "Abre Xaman para revisar y firmar el voto.",
         abrir: "Abrir Xaman para firmar",
         qrAlt: "Código QR de la solicitud de firma",
@@ -537,15 +538,15 @@ export const ES = {
         movido: (de: string, a: string) => `Moviste tu voto gratis de ${de} a ${a}.`,
         pagado: (nombre: string) => `Tu voto pagado ya suma para ${nombre} y queda fijo toda la temporada.`,
         gratis: (nombre: string, espera: string) =>
-          `Tu voto gratis está con ${nombre}. Lo puedes mover después de ${espera}.`,
+          `Tu voto gratis está con ${nombre}. Lo podrás mover en ${espera}.`,
         /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
         posicion: (votos: number) => `{nombre} va en el lugar {lugar} con {votos} ${votos === 1 ? "voto" : "votos"}.`,
         practica: "Fue un voto de práctica: se guardó solo en este navegador.",
       },
-      tarde: "Tu voto quedó firmado, pero el lector todavía no lo ve. Aparecerá en el ranking en unos momentos.",
+      tarde: "Tu voto quedó firmado, pero todavía no entra al conteo. Lo verás en el ranking en unos momentos.",
       errores: {
         sinCuenta:
-          "El lector todavía no tiene configurada la cuenta del proyecto: aún no se puede votar en la cadena.",
+          "La cuenta del proyecto todavía no está configurada: aún no se puede votar en la cadena.",
         cancelada: "Firma cancelada. No se envió ningún voto.",
         firma: "No se pudo firmar el voto.",
       },
@@ -559,9 +560,9 @@ export const ES = {
         guia: "¿No tienes wallet? Así se crea una de prueba",
       },
       opciones: {
-        sinLector: "No pude leer tus votos en el lector, así que el costo mostrado puede no ser exacto.",
+        sinLector: "No pudimos leer tus votos en la cadena, así que el costo mostrado puede no ser exacto.",
         gratis: (nombre: string) => `Dar mi voto gratis a ${nombre}`,
-        gratisNota: (espera: string) => `No cuesta y lo puedes mover después de ${espera}.`,
+        gratisNota: (espera: string) => `No cuesta, y lo podrás mover en ${espera}.`,
         mover: "Mover aquí mi voto gratis",
         moverNota: (de: string) => `Ahora está con ${de}. Moverlo no cuesta.`,
         moverEspera: (de: string, espera: string) =>
@@ -581,7 +582,7 @@ export const ES = {
       compartir: (nombre: string, ranking: string) => `Voté por ${nombre} en «${ranking}». ¿Y tú?`,
       sigue: "Puedes cerrar esta hoja: el voto sigue su camino.",
     },
-    /** Por qué el lector no contó un pago como voto. */
+    /** Por qué un pago no contó como voto. */
     rechazos: {
       unknown_ranking: "Ese ranking no existe en el catálogo.",
       no_season: "No hay una temporada abierta en este momento.",
@@ -594,7 +595,7 @@ export const ES = {
       paid_cap: "Ya usaste todos tus votos pagados de esta temporada.",
       archived_ranking: "Ese ranking ya fue archivado: no recibe votos.",
       payment_failed: "El pago falló en la red, así que no se contó como voto.",
-      otro: "El lector no contó este pago como voto.",
+      otro: "El pago no contó porque no cumplió las reglas del voto.",
     },
     gratis: "gratis",
   },
@@ -653,7 +654,7 @@ export const ES = {
     fila: {
       en: (ranking: string) => `en ${ranking}`,
       mensajes: (n: number) => cuenta(n, "mensaje", "mensajes"),
-      ultimo: (hace: string) => `último ${hace}`,
+      ultimo: (hace: string) => `último mensaje ${hace}`,
       cerrado: "cerrado a respuestas",
       oculto: "oculto por moderación",
     },
@@ -681,16 +682,16 @@ export const ES = {
       entrando: "Entrando…",
       entrar: "Entrar con tu wallet",
       para: {
-        escribir: "Entra para escribir. Leer no la necesita.",
-        responder: "Entra para responder. Leer no la necesita.",
-        postular: "Entra para postular o apoyar. Leer no la necesita.",
-        equipo: "Entra si eres del equipo. Leer no la necesita.",
+        escribir: "Entra para escribir. Para leer no hace falta.",
+        responder: "Entra para responder. Para leer no hace falta.",
+        postular: "Entra para postular o apoyar. Para leer no hace falta.",
+        equipo: "Entra si eres del equipo. Para leer no hace falta.",
       },
     },
     firma: {
       fuerte: "Firma en Xaman para entrar al foro.",
       texto: "Firmar no cuesta nada y no se envía a la cadena.",
-      aviso: "Te mandamos un aviso al teléfono.",
+      aviso: "Te enviamos un aviso al celular.",
       abrelo: "Ábrelo con el botón o escanea el código.",
       abrir: "Abrir Xaman",
       qrAlt: "Código QR para firmar la entrada al foro",
@@ -725,17 +726,17 @@ export const ES = {
       confirmarRetiro: "¿Retirar tu mensaje? Su texto se borra para siempre.",
       retirar: "Retirar mi mensaje",
       reportar: "Reportar",
-      sinRevisar: (n: number) => `${n} reportes sin revisar`,
+      sinRevisar: (n: number) => cuenta(n, "reporte sin revisar", "reportes sin revisar"),
       reporte: {
         elige: "Elige un motivo.",
         ya: "Ya lo habías reportado.",
         ocultado: "Gracias. Con tu reporte se ocultó hasta que moderación lo revise.",
         gracias: "Gracias. Moderación lo va a revisar.",
         porQue: "¿Por qué lo reportas?",
-        porQueHilo: "¿Por qué lo reportas (se reporta el hilo completo)?",
+        porQueHilo: "¿Por qué reportas este hilo? Se reporta completo.",
         nota: "Algo más para moderación (opcional)",
         privado: "Tu reporte no se publica: el registro de moderación nunca dice quién reportó.",
-        mandar: "Mandar reporte",
+        mandar: "Enviar reporte",
         cancelar: "Cancelar",
       },
       mod: {
@@ -773,7 +774,7 @@ export const ES = {
   ciclo: {
     titulo: {
       fundadora: "Arma la lista fundadora",
-      nuevos: "Ronda de miembros nuevos",
+      nuevos: "Ronda de candidatos nuevos",
       sinRonda: "Cómo se arma la lista",
     },
     /** Qué le dice la página a un fan sobre la ronda, en una frase. */
@@ -781,9 +782,9 @@ export const ES = {
       proxima: (fecha: string) => `La próxima ronda para postular candidatos nuevos abre el ${fecha}.`,
       sinRonda: "Por ahora no hay ronda para postular candidatos.",
       abre: (fecha: string) => `La ronda abre el ${fecha}.`,
-      postular: (falta: string) => `Puedes postular candidatos durante ${falta} más.`,
+      postular: (falta: string) => `Ya puedes postular candidatos: el plazo cierra en ${falta}.`,
       porCerrar: "El equipo está por cerrar la lista final.",
-      curando: (falta: string) => `El equipo cura las postulaciones; la lista final se cierra en ${falta}.`,
+      curando: (falta: string) => `El equipo revisa las postulaciones; la lista final se cierra en ${falta}.`,
       cerrada: "La lista final de esta ronda ya está cerrada.",
     },
     postulaciones: "Postulaciones de esta ronda",
@@ -837,7 +838,7 @@ export const ES = {
       postular: "Postular",
     },
     cierre: {
-      fuerte: "La curación terminó.",
+      fuerte: "La curaduría terminó.",
       texto: (fundadora: boolean) =>
         `Cierra la lista para que los aprobados empiecen a competir${fundadora ? " y arranque la primera temporada" : ""}.`,
       boton: "Cerrar la lista final",
@@ -880,7 +881,7 @@ export const ES = {
     registro: {
       titulo: "Registro público",
       vacio: "Todavía no hay decisiones.",
-      porque: (motivo: string) => ` porque “${motivo}”`,
+      porque: (motivo: string) => ` porque «${motivo}»`,
       decidio: (rol: string, quien: string, hace: string) => `. Lo decidió ${rol.toLowerCase()} ${quien}, ${hace}.`,
       automatico: (hace: string) => `. Fue automático, ${hace}.`,
       /** Cada decisión, con `{que}` en el lugar de aquello sobre lo que se decidió. */
@@ -993,9 +994,9 @@ export const ES = {
         {
           pregunta: "¿Cuesta algo votar?",
           respuesta:
-            "Tu primer voto de cada temporada es gratis y lo puedes mover. Los votos extra se pagan con XRP de "
-            + "prueba, que no vale dinero. Cada voto es un pago mínimo en la Testnet con una nota que dice por "
-            + "quién votas: por eso cualquiera puede contar los votos.",
+            "En cada ranking, tu primer voto de la temporada es gratis y lo puedes mover. Los demás se pagan con "
+            + "XRP de prueba, que no vale dinero. Cada voto es un pago mínimo en la Testnet con una nota que dice "
+            + "por quién votas: por eso cualquiera puede contar los votos.",
         },
         {
           pregunta: "¿Puedo explorar sin wallet?",
@@ -1074,7 +1075,7 @@ export const ES = {
         muchoPeso: "Voto con mucho peso",
         cuentaAtras: "Cuenta atrás",
         ultimoPaso: "Último paso de la cuenta",
-        despedida: "Despedida de un ranking",
+        despedida: "Despedida de un tema",
         gracias: "Gracias por un apoyo",
       },
       fiesta: "Ver la fiesta completa",
@@ -1151,7 +1152,7 @@ export const ES = {
       enlace: "Mis votos",
       sinWallet: "Conecta tu wallet para ver dónde están tus votos. Para explorar los rankings no la necesitas.",
       cargando: "Buscando tus votos…",
-      sinLector: "No pude leer tus votos en este momento. Vuelve a intentarlo en un rato.",
+      sinLector: "No pudimos leer tus votos en este momento. Vuelve a intentarlo en un rato.",
       vacio: "Todavía no votas en esta temporada. Tu primer voto en cada ranking es gratis.",
       irARankings: "Ver los rankings",
       resumen: (rankings: number, vigentes: number) =>
@@ -1207,8 +1208,7 @@ export const ES = {
       deTestnet: "En la Testnet se apoya con XRP de prueba, sin valor.",
       dePractica: "Todavía no hay conexión con Xaman, así que el apoyo es de práctica: no se envía nada a la cadena.",
       sinCuenta:
-        "El lector todavía no tiene configurada la cuenta del proyecto: aún no se puede apoyar en la "
-        + "cadena.",
+        "La cuenta del proyecto todavía no está configurada: aún no se puede apoyar en la cadena.",
       sinForma: "Esta red todavía no tiene una forma de apoyar.",
       guia: "¿No tienes wallet? Así se crea una de prueba",
     },
@@ -1222,7 +1222,7 @@ export const ES = {
     firma: {
       preparando: "Preparando la solicitud de firma…",
       conPractica: "Firmando con la wallet de práctica…",
-      enviada: "Te enviamos la solicitud a Xaman en tu teléfono. También puedes abrirla desde aquí.",
+      enviada: "Te enviamos la solicitud a Xaman en tu celular. También puedes abrirla desde aquí.",
       abre: "Abre Xaman para revisar y firmar tu apoyo.",
       abrir: "Abrir Xaman para firmar",
       qr: "Código QR de la solicitud de firma",
@@ -1350,7 +1350,7 @@ export const ES = {
       bad_data: "Revisa los datos: algo no tiene el formato esperado.",
       bad_origin: "El mensaje solo se puede enviar desde voteRanking.",
       bridge_only: "El servidor no aceptó el mensaje. Inténtalo en unos minutos.",
-      bad_ticket: "El formulario venció. Ya lo renovamos: envía de nuevo.",
+      bad_ticket: "El formulario venció. Ya lo renovamos: envíalo de nuevo.",
       too_fast: "Eso fue muy rápido. Revisa tu mensaje y envíalo en unos segundos.",
       trap: "No pudimos recibir el mensaje. Recarga la página e inténtalo de nuevo.",
       bad_reason: "Elige sobre qué escribes.",

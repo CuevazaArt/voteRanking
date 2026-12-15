@@ -1,5 +1,6 @@
-// Todos los textos de la web en japonés (ja-JP). Es un BORRADOR: todavía no lo
-// ha revisado una persona nativa. Misma forma que es.ts, que es el origen.
+// Todos los textos de la web en japonés (ja-JP). Es un BORRADOR: tuvo una pasada
+// de pulido el 15 de diciembre de 2026, pero todavía no lo ha revisado una
+// persona nativa. Misma forma que es.ts, que es el origen.
 //
 // La voz: です・ます amable y cercana, frases cortas, botones que dicen lo que
 // pasa al tocarlos. El japonés no tiene plurales: los números llevan contador
@@ -8,7 +9,9 @@
 // Palabras fijas: wallet = ウォレット, voto = 票 / 投票, postular = ノミネート,
 // postulado = 候補, curación = 審査, temporada = シーズン, ronda = ラウンド,
 // hilo = スレッド, práctica = 練習モード, fiesta = お祝い, despedida = お別れ,
-// huella = ハッシュ, dimensión = 観点, el lector de la cadena = 集計システム.
+// huella = ハッシュ, dimensión = 観点, portada = ホーム. Quien compite en un
+// ranking es siempre 候補 (nunca メンバー). El lector de la cadena no se nombra
+// en los textos al público: se dice 集計 (el conteo) o チェーン (la cadena).
 import type { Textos } from "./es.ts";
 
 const LOCALIDAD = "ja-JP";
@@ -125,8 +128,8 @@ export const JA: Textos = {
 
   noEncontrado: {
     titulo: "ページが見つかりません",
-    texto: "そのランキングがまだないか、アドレスが間違っているのかもしれません。検索してみてください：",
-    volver: "トップページに戻る",
+    texto: "そのランキングがまだないか、アドレスが間違っているのかもしれません。こちらから探せます：",
+    volver: "ホームに戻る",
   },
 
   portada: {
@@ -172,7 +175,7 @@ export const JA: Textos = {
         const dichas = partes.slice(desde, desde + 2).filter(([n]) => n > 0).map(([n, decir]) => decir(n));
         return `お別れまであと${dichas.join("")}`;
       },
-      porQue: "このテーマのランキングはすべてアーカイブされました。まだ投票できます。",
+      porQue: "このテーマのランキングはすべてアーカイブされました。テーマへの投票は、まだできます。",
       adios: (nombre: string) => `またね、${nombre}`,
       cierre: (puesto: number | null, n: number) =>
         puesto ? `${lugar(puesto)}、${votos(n)}でお別れしました。` : `${votos(n)}でお別れしました。`,
@@ -239,7 +242,7 @@ export const JA: Textos = {
     },
 
     ejemplo:
-      "これはサンプルデータです。チェーンを読む集計システムがまだつながっていないため、"
+      "これはサンプルデータです。サイトがまだチェーンを読み込んでいないため、"
       + "表示されている票は架空のものです。",
   },
 
@@ -248,7 +251,7 @@ export const JA: Textos = {
     fuerte: "暫定の値：",
     /** `espera` llega ya escrita ("7日"). */
     nota: (meses: number, espera: string, diasParaPostular: number) =>
-      `1シーズンは${meses}か月、無料票を動かせるのは${espera}ごと、各シーズンの初めに新メンバーのラウンドがあり、`
+      `1シーズンは${meses}か月、無料票を動かせるのは${espera}ごと、各シーズンの初めに新しい候補のラウンドがあり、`
       + `ノミネート期間は${diasParaPostular}日です。`,
     tope: (n: number) => `有料票は各シーズン、ウォレット1つにつき${n}票までです。`,
     cierre: "運用しながら調整していきます。",
@@ -310,12 +313,12 @@ export const JA: Textos = {
     },
     /** Una frase que resume el ranking, para lectores de pantalla. */
     resumen: {
-      vacio: "このランキングにはまだメンバーがいません。",
+      vacio: "このランキングにはまだ候補がいません。",
       sinVotos: (historico: boolean, miembros: number) =>
-        `${historico ? "通算では" : "現在は"}まだ誰も投票していません。メンバー数は${miembros}、すべて0票で並んでいます。`,
+        `${historico ? "通算では" : "今シーズンは"}まだ誰も投票していません。${numero(miembros)}候補がすべて0票で並んでいます。`,
       puesto: (puesto: number, nombre: string, n: number) => `${lugar(puesto)}は${nombre}（${votos(n)}）`,
       conVotos: (historico: boolean, total: number, puestos: string[]) =>
-        `${historico ? "通算" : "現在"}${votos(total)}。${puestos.join("、")}。`,
+        `${historico ? "通算" : "今シーズン"}${votos(total)}。${puestos.join("、")}。`,
     },
     historia: {
       titulo: "順位の動き",
@@ -381,7 +384,7 @@ export const JA: Textos = {
       alt: (titulo: string) => `ランキングのカード：${titulo}`,
       podio: "現在の表彰台",
       invitacion: "あなたも投票しよう",
-      sinVotos: "まだ票がありません。最初の一票をどうぞ",
+      sinVotos: "まだ票がありません。最初の1票をどうぞ",
       descripcion: (titulo: string) => `${titulo} 現在の表彰台をチェックして、voteRankingで投票しよう。`,
     },
   },
@@ -441,7 +444,7 @@ export const JA: Textos = {
     /** En qué lugar va un candidato en un ranking; {ranking} es el enlace al ranking. */
     conLugar: (puesto: number) => `{ranking}で${lugar(puesto)}`,
     sinLugar: "{ranking}に参加中",
-    votosHoy: (n: number) => `現在${votos(n)}`,
+    votosHoy: (n: number) => `今シーズン${votos(n)}`,
     sinRanking: "まだどのランキングにも参加していません",
     enLaRed: "ネットワーク内",
     verEnLaRed: "ネットワークで見る",
@@ -454,7 +457,7 @@ export const JA: Textos = {
       sinTemporada: "いま開催中のシーズンがないため、今は投票できません。",
       sinWallet:
         "シーズン最初の1票は無料で、あとから動かせます。見てまわるだけならウォレットは不要です。"
-        + "「投票する」を押したときにだけお願いします。{guia:テスト用ウォレットの作り方}",
+        + "接続をお願いするのは「投票する」を押したときだけです。{guia:テスト用ウォレットの作り方}",
       sinVotar: "今シーズンはまだ投票していません。最初の1票は無料です。",
       /** `{nombre}` es el candidato que tiene el voto gratis. */
       gratisCon: (yaSePuedeMover: boolean, espera: string) => (yaSePuedeMover
@@ -469,7 +472,7 @@ export const JA: Textos = {
         + "投票の感覚を試すためのものです。",
       borrar: "練習の票を消す",
       tuVotoGratis: "あなたの無料票",
-      votosTuyos: (n: number) => `あなたの票：${n}票`,
+      votosTuyos: (n: number) => `あなたの票：${votos(n)}`,
       votarPor: (nombre: string) => `${nombre}に投票する`,
       votar: "投票する",
       reglas: (espera: string, tope: number, precios: string[]) =>
@@ -505,15 +508,15 @@ export const JA: Textos = {
         movido: (de: string, a: string) => `無料票を${de}から${a}に動かしました。`,
         pagado: (nombre: string) => `有料票が${nombre}に加わりました。シーズン中ずっと固定されます。`,
         gratis: (nombre: string, espera: string) =>
-          `あなたの無料票は${nombre}に入っています。${espera}後から動かせます。`,
+          `あなたの無料票は${nombre}に入っています。あと${espera}で動かせます。`,
         /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
         posicion: (_votos: number) => "{nombre}は現在{lugar}位、{votos}票です。",
         practica: "練習の票でした。このブラウザにだけ保存されています。",
       },
-      tarde: "票の署名は済みましたが、集計システムにはまだ反映されていません。まもなくランキングに表示されます。",
+      tarde: "票の署名は済みましたが、まだ集計に入っていません。まもなくランキングに表示されます。",
       errores: {
         sinCuenta:
-          "集計システムにプロジェクトのアカウントがまだ設定されていないため、チェーンではまだ投票できません。",
+          "プロジェクトのアカウントがまだ設定されていないため、チェーンではまだ投票できません。",
         cancelada: "署名をキャンセルしました。票は送られていません。",
         firma: "票に署名できませんでした。",
       },
@@ -524,12 +527,12 @@ export const JA: Textos = {
         conectando: "接続中…",
         usarPractica: "練習用ウォレットを使う",
         conectarXaman: "Xamanを接続する",
-        guia: "ウォレットがまだない？テスト用の作り方はこちら",
+        guia: "ウォレットがまだありませんか？テスト用の作り方はこちら",
       },
       opciones: {
-        sinLector: "集計システムからあなたの票を読み込めなかったため、表示中の料金は正確でないことがあります。",
+        sinLector: "チェーンからあなたの票を読み込めなかったため、表示中の料金は正確でないことがあります。",
         gratis: (nombre: string) => `無料票を${nombre}に入れる`,
-        gratisNota: (espera: string) => `無料です。${espera}後から動かせます。`,
+        gratisNota: (espera: string) => `無料です。入れてから${espera}たつと動かせます。`,
         mover: "無料票をここに動かす",
         moverNota: (de: string) => `いまは${de}に入っています。動かすのは無料です。`,
         moverEspera: (de: string, espera: string) =>
@@ -549,7 +552,7 @@ export const JA: Textos = {
       compartir: (nombre: string, ranking: string) => `「${ranking}」で${nombre}に投票しました。あなたは？`,
       sigue: "このシートは閉じても大丈夫です。票はそのまま届きます。",
     },
-    /** Por qué el lector no contó un pago como voto. */
+    /** Por qué un pago no contó como voto. */
     rechazos: {
       unknown_ranking: "そのランキングはカタログにありません。",
       no_season: "いま開催中のシーズンがありません。",
@@ -562,7 +565,7 @@ export const JA: Textos = {
       paid_cap: "今シーズンの有料票はすべて使い切りました。",
       archived_ranking: "そのランキングはアーカイブ済みのため、投票を受け付けていません。",
       payment_failed: "支払いがネットワーク上で失敗したため、票として数えられませんでした。",
-      otro: "集計システムはこの支払いを票として数えませんでした。",
+      otro: "投票のルールに合わなかったため、この支払いは票として数えられませんでした。",
     },
     gratis: "無料",
   },
@@ -668,13 +671,13 @@ export const JA: Textos = {
      * y, además, los del servidor del foro (que en español ya llegan escritos). */
     errores: {
       error: "フォーラムで問題が起きました。",
-      offline: "接続がありません。インターネットを確認して、もう一度試してください。",
+      offline: "接続がありません。インターネットを確認して、もう一度お試しください。",
       bad_data: "入力内容を確認してください。形式が合っていないものがあります。",
       no_sign: "このウォレットは、まだフォーラムへのログインに署名できません。",
       practice_disabled: "このサーバーのフォーラムでは練習用ウォレットを使えません。Xamanを接続してログインしてください。",
       entrar: "フォーラムにログインできませんでした。",
       // Avisos del servidor del foro.
-      bad_challenge: "チャレンジの期限が切れたか、すでに使われています。もう一度試してください。",
+      bad_challenge: "チャレンジの期限が切れたか、すでに使われています。もう一度お試しください。",
       bad_signature: "この署名は、このウォレットでは有効ではありません。",
       login_required: "これをするには、ウォレットでログインしてください。",
       master_disabled: "このアカウントはマスターキーが無効になっています。いま使っているキーで署名してください。",
@@ -713,9 +716,9 @@ export const JA: Textos = {
       bad_role: "できるのは、モデレーターに任命するか、ファンに戻すことだけです。",
       bad_target: "モデレーションや報告の対象になるのは、メッセージかスレッドだけです。",
       bad_tx: "XRPLのトランザクションIDではないようです。",
-      busy: "ログインが混み合っています。数分後にもう一度試してください。",
+      busy: "ログインが混み合っています。数分後にもう一度お試しください。",
       rate_limited: "今日の上限に達しました。また明日お試しください。",
-      chain_unavailable: "XRPLであなたのアカウントを確認できませんでした。少ししてからもう一度試してください。",
+      chain_unavailable: "XRPLであなたのアカウントを確認できませんでした。少ししてからもう一度お試しください。",
       no_chain: "このサーバーは、いまチェーンを読み取れません。",
       no_server: "フォーラムは、サーバーが動き出したら開きます。それまではランキングを見てまわれます。",
       bad_origin: "この操作はvoteRankingからしか行えません。",
@@ -742,14 +745,14 @@ export const JA: Textos = {
       confirmarRetiro: "メッセージを取り下げますか？本文は完全に削除されます。",
       retirar: "メッセージを取り下げる",
       reportar: "報告する",
-      sinRevisar: (n: number) => `未確認の報告${n}件`,
+      sinRevisar: (n: number) => `未確認の報告${cuenta(n, "件")}`,
       reporte: {
         elige: "理由を選んでください。",
         ya: "すでに報告済みです。",
         ocultado: "ありがとうございます。あなたの報告により、モデレーターが確認するまで非表示になりました。",
         gracias: "ありがとうございます。モデレーターが確認します。",
         porQue: "報告する理由は？",
-        porQueHilo: "報告する理由は？（スレッド全体が報告されます）",
+        porQueHilo: "このスレッドを報告する理由は？スレッド全体が報告されます。",
         nota: "モデレーターに伝えたいこと（任意）",
         privado: "あなたの報告は公開されません。モデレーションの記録に、誰が報告したかが載ることはありません。",
         mandar: "報告を送る",
@@ -790,7 +793,7 @@ export const JA: Textos = {
   ciclo: {
     titulo: {
       fundadora: "最初のリストを作ろう",
-      nuevos: "新メンバーのラウンド",
+      nuevos: "新しい候補のラウンド",
       sinRonda: "リストができるまで",
     },
     /** Qué le dice la página a un fan sobre la ronda, en una frase. Las fechas
@@ -799,7 +802,7 @@ export const JA: Textos = {
       proxima: (fecha: string) => `新しい候補をノミネートできる次のラウンドは、${fecha}に始まります。`,
       sinRonda: "今は、候補をノミネートできるラウンドがありません。",
       abre: (fecha: string) => `ラウンドは${fecha}に始まります。`,
-      postular: (falta: string) => `あと${falta}、候補をノミネートできます。`,
+      postular: (falta: string) => `候補のノミネートを受付中です。締め切りまであと${falta}です。`,
       porCerrar: "運営チームがまもなく最終リストを確定します。",
       curando: (falta: string) => `運営チームがノミネートを審査中です。最終リストはあと${falta}で確定します。`,
       cerrada: "このラウンドの最終リストは確定済みです。",
@@ -1012,7 +1015,7 @@ export const JA: Textos = {
         {
           pregunta: "投票にお金はかかりますか？",
           respuesta:
-            "各シーズン最初の1票は無料で、あとから動かせます。追加の票はテスト用XRPで支払いますが、"
+            "どのランキングでも、シーズン最初の1票は無料で、あとから動かせます。2票目からはテスト用XRPで支払いますが、"
             + "お金としての価値はありません。1票は、誰に投票するかを書いたメモ付きの、Testnet上のごく小さな支払いです。"
             + "だから誰でも票を数えられます。",
         },
@@ -1090,8 +1093,8 @@ export const JA: Textos = {
         masPeso: "重みのある票",
         muchoPeso: "とても重みのある票",
         cuentaAtras: "カウントダウン",
-        ultimoPaso: "カウントダウンの最後の一歩",
-        despedida: "ランキングのお別れ",
+        ultimoPaso: "カウントダウンの最後の音",
+        despedida: "テーマのお別れ",
         gracias: "応援へのお礼",
       },
       fiesta: "お祝いをフルで見る",
@@ -1133,7 +1136,7 @@ export const JA: Textos = {
       titulo: "続けて投票する",
       motivos: {
         tema: "このテーマの中でお気に入りを選ぶ",
-        dimension: "同じランキングを別の見方で",
+        dimension: "同じランキングを別の観点で",
         tendencia: (recientes: number) => (recientes > 0
           ? `急上昇：今週${votos(recientes)}`
           : "今週の急上昇"),
@@ -1174,10 +1177,10 @@ export const JA: Textos = {
         sumo: (n: number, puesto: number) => `{nombre}は${votos(n)}増えて、${lugar(puesto)}のままです。`,
         nada: "お気に入りの順位に動きはありませんでした。",
       },
-      practica: "練習モード：この票はこのブラウザーにだけ保存されます。",
+      practica: "練習モード：この票はこのブラウザにだけ保存されます。",
       privacidad:
         "このページは、すでに公開されている情報、つまり各ランキングであなたのウォレットが入れている有効な票をまとめたものです。"
-        + "前回の訪問からの変化はこのブラウザーの中で比べ、どのサーバーにも保存しません。",
+        + "前回の訪問からの変化はこのブラウザの中で比べ、どのサーバーにも保存しません。",
     },
   },
 
@@ -1203,9 +1206,9 @@ export const JA: Textos = {
       paraApoyar: "応援するには、TestnetでXamanウォレットを接続してください。",
       deTestnet: "Testnetでは、価値のないテスト用XRPで応援します。",
       dePractica: "Xamanにまだ接続できないため、応援は練習になります。チェーンには何も送られません。",
-      sinCuenta: "集計システムにプロジェクトのアカウントがまだ設定されていないため、チェーンではまだ応援できません。",
+      sinCuenta: "プロジェクトのアカウントがまだ設定されていないため、チェーンではまだ応援できません。",
       sinForma: "このネットワークには、まだ応援する方法がありません。",
-      guia: "ウォレットがまだない？テスト用の作り方はこちら",
+      guia: "ウォレットがまだありませんか？テスト用の作り方はこちら",
     },
     problemas: {
       vacio: "金額を入力してください。",
@@ -1271,7 +1274,7 @@ export const JA: Textos = {
       titulo: "お問い合わせ",
       descripcion:
         "ご自身のデータ、コンテンツの削除、取材、サイトの不具合について、voteRankingの運営に連絡できます。送信すると受付番号が表示されます。",
-      entrada: "運営の対応が必要なご用件はこちらへ。メッセージは人が読みます。",
+      entrada: "運営の対応が必要なご用件はこちらへ。メッセージは運営の担当者が直接読みます。",
     },
     antes: {
       titulo: "書く前に",
@@ -1315,7 +1318,7 @@ export const JA: Textos = {
     },
     recibo: {
       sello: "受付済み",
-      titulo: "メッセージが届きました",
+      titulo: "メッセージを受け取りました",
       folio: "受付番号",
       copiar: "番号をコピー",
       copiado: "番号をコピーしました",
@@ -1325,7 +1328,7 @@ export const JA: Textos = {
         "運営の担当者が読みます。voteRankingは小さなプロジェクトです。できるだけ早く返信しますが、期限のお約束はできません。",
       respuesta: (correo: string) => `返信が必要な場合は、${correo} にご連絡します。`,
       otro: "別のメッセージを書く",
-      volver: "トップへ戻る",
+      volver: "ホームに戻る",
     },
     errores: {
       error: "メッセージを送信できませんでした。もう一度お試しください。",
@@ -1335,7 +1338,7 @@ export const JA: Textos = {
       bad_origin: "メッセージはvoteRankingからのみ送信できます。",
       bridge_only: "サーバーがメッセージを受け付けませんでした。数分後にもう一度お試しください。",
       bad_ticket: "フォームの有効期限が切れました。更新したので、もう一度送信してください。",
-      too_fast: "早すぎます。メッセージを見直して、数秒後に送信してください。",
+      too_fast: "少し早すぎたようです。メッセージを見直して、数秒後に送信してください。",
       trap: "メッセージを受け取れませんでした。ページを再読み込みして、もう一度お試しください。",
       bad_reason: "ご用件を選んでください。",
       bad_name: "お名前を2〜80文字で入力してください。",
@@ -1358,7 +1361,7 @@ export const JA: Textos = {
       estados: { new: "新着", attended: "対応済み", discarded: "破棄" },
       acciones: { attended: "対応済みにする", discarded: "破棄する", new: "新着に戻す" },
       vacia: "ここにメッセージはありません。",
-      contenido: "指摘されたコンテンツ",
+      contenido: "対象のコンテンツ",
       idioma: "ページの言語",
       responder: "メールで返信",
       mas: "古いものを見る",

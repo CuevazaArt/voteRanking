@@ -1,11 +1,13 @@
 // Todos los textos de la web en portugués de Brasil (pt-BR).
-// BORRADOR: traducción hecha desde es.ts, todavía sin revisión de una persona
-// nativa. Misma forma que el diccionario de origen; ver es.ts para la voz.
+// BORRADOR: traducción hecha desde es.ts. Tuvo una pasada de pulido el 15 de
+// diciembre de 2026, pero sigue sin revisión de una persona nativa. Misma forma
+// que el diccionario de origen; ver es.ts para la voz.
 //
 // Términos fijos: carteira (wallet), indicação / indicar (postulación /
 // postular), indicado (postulado), curadoria (curación), rodada (ronda),
 // tópico (hilo), treino (práctica), teste (prueba), hash (huella),
-// blockchain (cadena), denúncia (reporte), leitor (lector de la cadena).
+// blockchain (cadena), denúncia (reporte). El lector de la cadena ya no se
+// nombra al público: se dice "o site" o "a blockchain".
 import type { Textos } from "./es.ts";
 
 const LOCALIDAD = "pt-BR";
@@ -159,9 +161,9 @@ export const PT: Textos = {
       fiesta: {
         finDeTemporada: "A temporada terminou",
         nuevoLider: (nombre: string) => `${nombre} passou para o primeiro lugar`,
-        hito: (n: number) => `O ranking geral chegou a ${numero(n)} votos`,
+        hito: (n: number) => `O grande ranking chegou a ${numero(n)} votos`,
         subio: (nombre: string, puesto: number) => `${nombre} subiu para o ${lugar(puesto)} lugar`,
-        racha: "Onda de votos no ranking geral",
+        racha: "Onda de votos no grande ranking",
       },
     },
 
@@ -245,7 +247,7 @@ export const PT: Textos = {
     },
 
     ejemplo:
-      "Estes são dados de exemplo. O leitor da blockchain ainda não está conectado, "
+      "Estes são dados de exemplo. O site ainda não está lendo a blockchain, "
       + "então os votos que você vê são inventados.",
   },
 
@@ -255,7 +257,7 @@ export const PT: Textos = {
     /** `espera` llega ya escrita ("7 dias"). */
     nota: (meses: number, espera: string, diasParaPostular: number) =>
       `temporadas de ${meses} meses, ${espera} de espera para mover seu voto grátis e uma rodada de `
-      + `novos membros no início de cada temporada, com ${diasParaPostular} dias para indicar.`,
+      + `novos candidatos no início de cada temporada, com ${diasParaPostular} dias para indicar.`,
     tope: (n: number) => `Até ${n} votos pagos por carteira em cada temporada.`,
     cierre: "Vão ser ajustados com a experiência.",
   },
@@ -316,12 +318,13 @@ export const PT: Textos = {
     },
     /** Una frase que resume el ranking, para lectores de pantalla. */
     resumen: {
-      vacio: "Este ranking ainda não tem membros.",
+      vacio: "Este ranking ainda não tem candidatos.",
       sinVotos: (historico: boolean, miembros: number) =>
-        `Ninguém votou ${historico ? "no histórico" : "hoje"}. ${miembros} membros empatados em zero.`,
+        `Ninguém votou ${historico ? "no histórico" : "nesta temporada"}. `
+        + `${cuenta(miembros, "candidato empatado", "candidatos empatados")} em zero.`,
       puesto: (puesto: number, nombre: string, n: number) => `${lugar(puesto)} ${nombre} com ${votos(n)}`,
       conVotos: (historico: boolean, total: number, puestos: string[]) =>
-        `${votos(total)} ${historico ? "no histórico" : "hoje"}. ${puestos.join("; ")}.`,
+        `${votos(total)} ${historico ? "no histórico" : "nesta temporada"}. ${puestos.join("; ")}.`,
     },
     historia: {
       titulo: "Como o ranking se moveu",
@@ -377,7 +380,7 @@ export const PT: Textos = {
     en: "Compartilhar no {red}",
     nuevaPestana: "abre em outra aba",
     proximamente: "Em breve",
-    proximasNota: "As que estão em cinza ainda não funcionam a partir da web. Chegam depois.",
+    proximasNota: "As que estão em cinza ainda não funcionam pela web. Elas chegam depois.",
     aviso:
       "Os nomes e logotipos das redes são de seus donos e aparecem só para dizer aonde cada botão leva. "
       + "O voteRanking não carrega nada delas até você tocar em um botão. Não há patrocínio, parceria nem afiliação.",
@@ -448,7 +451,7 @@ export const PT: Textos = {
     /** En qué lugar va un candidato en un ranking; {ranking} es el enlace al ranking. */
     conLugar: (puesto: number) => `${lugar(puesto)} em {ranking}`,
     sinLugar: "Em {ranking}",
-    votosHoy: (n: number) => `${votos(n)} hoje`,
+    votosHoy: (n: number) => `${votos(n)} nesta temporada`,
     sinRanking: "ainda não compete em nenhum ranking",
     enLaRed: "Na rede",
     verEnLaRed: "Ver na rede",
@@ -514,15 +517,15 @@ export const PT: Textos = {
         movido: (de: string, a: string) => `Você moveu seu voto grátis de ${de} para ${a}.`,
         pagado: (nombre: string) => `Seu voto pago já conta para ${nombre} e fica fixo a temporada toda.`,
         gratis: (nombre: string, espera: string) =>
-          `Seu voto grátis está com ${nombre}. Você pode movê-lo depois de ${espera}.`,
+          `Seu voto grátis está com ${nombre}. Você vai poder movê-lo em ${espera}.`,
         /** `{nombre}`, `{lugar}` (el número solo; aquí se le pone el "º") y `{votos}` llegan como piezas. */
         posicion: (votos: number) => `{nombre} está em {lugar}º lugar com {votos} ${votos === 1 ? "voto" : "votos"}.`,
         practica: "Foi um voto de treino: ficou guardado só neste navegador.",
       },
-      tarde: "Seu voto foi assinado, mas o leitor ainda não o enxerga. Ele vai aparecer no ranking daqui a pouco.",
+      tarde: "Seu voto foi assinado, mas ainda não entrou na contagem. Ele vai aparecer no ranking daqui a pouco.",
       errores: {
         sinCuenta:
-          "O leitor ainda não tem a conta do projeto configurada: ainda não dá para votar na blockchain.",
+          "A conta do projeto ainda não está configurada: por enquanto, não dá para votar na blockchain.",
         cancelada: "Assinatura cancelada. Nenhum voto foi enviado.",
         firma: "Não deu para assinar o voto.",
       },
@@ -537,16 +540,16 @@ export const PT: Textos = {
         guia: "Não tem carteira? Veja como criar uma de teste",
       },
       opciones: {
-        sinLector: "Não consegui ler seus votos no leitor, então o custo mostrado pode não ser exato.",
+        sinLector: "Não conseguimos ler seus votos na blockchain, então o custo mostrado pode não ser exato.",
         gratis: (nombre: string) => `Dar meu voto grátis para ${nombre}`,
-        gratisNota: (espera: string) => `Não custa nada e você pode movê-lo depois de ${espera}.`,
+        gratisNota: (espera: string) => `Não custa nada, e você vai poder movê-lo em ${espera}.`,
         mover: "Mover meu voto grátis para cá",
         moverNota: (de: string) => `Agora ele está com ${de}. Mover não custa nada.`,
         moverEspera: (de: string, espera: string) =>
           `Seu voto grátis está com ${de}. Você vai poder movê-lo para cá em ${espera}.`,
         pagado: (costo: string) => `Somar um voto pago por ${costo}`,
         pagadoNota: (numero: number, tope: number, nombre: string) =>
-          `Seria seu voto pago ${numero} de ${tope} nesta temporada, e ele fica fixo em ${nombre}. `
+          `Seria seu ${lugar(numero)} voto pago de ${tope} nesta temporada, e ele fica fixo em ${nombre}. `
           + "Cada um custa mais que o anterior. Na Testnet, o pagamento é com XRP de teste, sem valor.",
         pagadoTope: (tope: number) => `Você já usou seus ${tope} votos pagos desta temporada.`,
       },
@@ -559,7 +562,7 @@ export const PT: Textos = {
       compartir: (nombre: string, ranking: string) => `Votei em ${nombre} em “${ranking}”. E você?`,
       sigue: "Pode fechar este painel: o voto segue seu caminho.",
     },
-    /** Por qué el lector no contó un pago como voto. */
+    /** Por qué un pago no contó como voto. */
     rechazos: {
       unknown_ranking: "Esse ranking não existe no catálogo.",
       no_season: "Não há nenhuma temporada aberta agora.",
@@ -572,7 +575,7 @@ export const PT: Textos = {
       paid_cap: "Você já usou todos os seus votos pagos desta temporada.",
       archived_ranking: "Esse ranking já foi arquivado: não recebe mais votos.",
       payment_failed: "O pagamento falhou na rede, então não foi contado como voto.",
-      otro: "O leitor não contou este pagamento como voto.",
+      otro: "O pagamento não contou porque não cumpriu as regras do voto.",
     },
     gratis: "grátis",
   },
@@ -631,8 +634,8 @@ export const PT: Textos = {
     fila: {
       en: (ranking: string) => `em ${ranking}`,
       mensajes: (n: number) => cuenta(n, "mensagem", "mensagens"),
-      /** "última há 2 horas": se refiere a la última mensagem (femenino). */
-      ultimo: (hace: string) => `última ${hace}`,
+      /** "última mensagem há 2 horas". */
+      ultimo: (hace: string) => `última mensagem ${hace}`,
       cerrado: "fechado para respostas",
       oculto: "oculto pela moderação",
     },
@@ -640,7 +643,7 @@ export const PT: Textos = {
       titulo: "Abrir um tópico",
       que: "O que você quer abrir",
       conversacion: "Uma conversa",
-      propuesta: "A proposta de um ranking novo",
+      propuesta: "Uma proposta de ranking novo",
       campoTitulo: "Título",
       ejemplo: "Qual é o dragão mais temido?",
       campoMensaje: "Mensagem",
@@ -660,16 +663,16 @@ export const PT: Textos = {
       entrando: "Entrando…",
       entrar: "Entrar com sua carteira",
       para: {
-        escribir: "Entre para escrever. Para ler, não precisa de carteira.",
-        responder: "Entre para responder. Para ler, não precisa de carteira.",
-        postular: "Entre para indicar ou apoiar. Para ler, não precisa de carteira.",
-        equipo: "Entre se você é da equipe. Para ler, não precisa de carteira.",
+        escribir: "Entre para escrever. Para ler, não precisa entrar.",
+        responder: "Entre para responder. Para ler, não precisa entrar.",
+        postular: "Entre para indicar ou apoiar. Para ler, não precisa entrar.",
+        equipo: "Entre se você é da equipe. Para ler, não precisa entrar.",
       },
     },
     firma: {
       fuerte: "Assine no Xaman para entrar no fórum.",
       texto: "Assinar não custa nada e nada é enviado para a blockchain.",
-      aviso: "Mandamos um aviso para o seu celular.",
+      aviso: "Enviamos um aviso para o seu celular.",
       abrelo: "Abra pelo botão ou escaneie o código.",
       abrir: "Abrir o Xaman",
       qrAlt: "QR code para assinar a entrada no fórum",
@@ -685,7 +688,7 @@ export const PT: Textos = {
       practice_disabled: "Este servidor não aceita carteiras de treino no fórum. Conecte o Xaman para entrar.",
       entrar: "Não deu para entrar no fórum.",
       // Códigos del servidor del foro (FORUM_CODES).
-      bad_challenge: "O desafio venceu ou já foi usado. Tente de novo.",
+      bad_challenge: "O desafio expirou ou já foi usado. Tente de novo.",
       bad_signature: "A assinatura não vale para esta carteira.",
       login_required: "Entre com sua carteira para fazer isso.",
       master_disabled: "Essa conta está com a chave mestra desativada; assine com a chave que ela usa agora.",
@@ -752,14 +755,14 @@ export const PT: Textos = {
       confirmarRetiro: "Retirar sua mensagem? O texto é apagado para sempre.",
       retirar: "Retirar minha mensagem",
       reportar: "Denunciar",
-      sinRevisar: (n: number) => (n === 1 ? "1 denúncia sem revisar" : `${n} denúncias sem revisar`),
+      sinRevisar: (n: number) => cuenta(n, "denúncia aguardando revisão", "denúncias aguardando revisão"),
       reporte: {
         elige: "Escolha um motivo.",
         ya: "Você já tinha denunciado isso.",
         ocultado: "Valeu. Com a sua denúncia, isso ficou oculto até a moderação revisar.",
         gracias: "Valeu. A moderação vai revisar.",
         porQue: "Por que você está denunciando?",
-        porQueHilo: "Por que você está denunciando (a denúncia vale para o tópico inteiro)?",
+        porQueHilo: "Por que você está denunciando este tópico? A denúncia vale para o tópico inteiro.",
         nota: "Algo mais para a moderação (opcional)",
         privado: "Sua denúncia não é publicada: o registro de moderação nunca diz quem denunciou.",
         mandar: "Enviar denúncia",
@@ -800,7 +803,7 @@ export const PT: Textos = {
   ciclo: {
     titulo: {
       fundadora: "Monte a lista fundadora",
-      nuevos: "Rodada de novos membros",
+      nuevos: "Rodada de novos candidatos",
       sinRonda: "Como a lista é montada",
     },
     /** Qué le dice la página a un fan sobre la ronda, en una frase.
@@ -809,9 +812,9 @@ export const PT: Textos = {
       proxima: (fecha: string) => `A próxima rodada para indicar novos candidatos abre em ${fecha}.`,
       sinRonda: "Por enquanto, não há rodada para indicar candidatos.",
       abre: (fecha: string) => `A rodada abre em ${fecha}.`,
-      postular: (falta: string) => `Você ainda pode indicar candidatos por ${falta}.`,
+      postular: (falta: string) => `Já dá para indicar candidatos: o prazo termina em ${falta}.`,
       porCerrar: "A equipe está prestes a fechar a lista final.",
-      curando: (falta: string) => `A equipe faz a curadoria das indicações; a lista final fecha em ${falta}.`,
+      curando: (falta: string) => `A equipe está revisando as indicações; a lista final fecha em ${falta}.`,
       cerrada: "A lista final desta rodada já está fechada.",
     },
     postulaciones: "Indicações desta rodada",
@@ -819,7 +822,7 @@ export const PT: Textos = {
     primera: "Você pode ser a primeira pessoa.",
     nota: (etapa: string, diasParaPostular: number, diasParaCurar: number) =>
       `Etapa: ${etapa}. Prazos provisórios: ${diasParaPostular} dias para indicar e ${diasParaCurar} para a `
-      + "curadoria; eles se ajustam com a experiência. Indicar e apoiar é grátis e não mexe na blockchain.",
+      + "curadoria; eles vão ser ajustados com a experiência. Indicar e apoiar é grátis e não mexe na blockchain.",
     cinta: {
       etiqueta: (ronda: number, avance: number) => `Rodada ${ronda}: ${avance}% do caminho percorrido`,
       postular: "Indicações",
@@ -854,7 +857,7 @@ export const PT: Textos = {
       seJunta: "Unir a",
       motivo: "Motivo (é publicado)",
       cancelar: "Cancelar",
-      slugMalo: "O nome curto leva minúsculas, números e hifens.",
+      slugMalo: "O nome curto só pode ter minúsculas, números e hifens.",
       eligeCual: "Escolha a qual ela se une.",
     },
     postular: {
@@ -891,7 +894,7 @@ export const PT: Textos = {
       sinPublicar: "Ainda não foi publicado na blockchain.",
       noPuede: "Esta carteira não pode publicar o hash. Use o Xaman com a conta do projeto.",
       faltaCuenta: "Falta a conta do projeto na configuração do servidor.",
-      sinFirma: "Não houve assinatura. O hash continua sem publicar.",
+      sinFirma: "Não houve assinatura. O hash continua sem ser publicado.",
       espera: (problema: string) =>
         `${problema}. Se a transação for nova, espere alguns segundos e verifique de novo.`,
     },
@@ -903,7 +906,7 @@ export const PT: Textos = {
     titulo: "Moderação",
     entrada:
       "As mensagens saem na hora e são revisadas depois. O que é ocultado não é apagado, e cada decisão fica aqui "
-      + "com seu motivo. Nunca se publica quem denunciou.",
+      + "com seu motivo. Nunca publicamos quem denunciou.",
     pausas: "Pausas",
     equipo: { titulo: "A equipe", vacio: "Ainda não há ninguém nomeado." },
     registro: {
@@ -946,7 +949,7 @@ export const PT: Textos = {
     },
     cola: {
       titulo: "Para revisar",
-      vacio: "Não há denúncias sem revisar.",
+      vacio: "Nenhuma denúncia aguardando revisão.",
       reportes: (n: number) => cuenta(n, "denúncia", "denúncias"),
       /** `{reportes}` y `{hilo}` llegan como piezas. */
       enHilo: "{reportes} sobre o tópico {hilo}",
@@ -1002,7 +1005,7 @@ export const PT: Textos = {
     descripcion: "Como ter uma carteira Xaman na Testnet da XRPL para votar no voteRanking, sem dinheiro de verdade.",
     entrada:
       "Para votar, você precisa de uma carteira (wallet). Nesta fase, tudo acontece na Testnet da XRPL: uma rede "
-      + "de ensaio em que o XRP é de teste e não vale dinheiro. Você não precisa comprar nada.",
+      + "de testes em que o XRP é só de teste e não vale dinheiro. Você não precisa comprar nada.",
     pasos: {
       titulo: "Seis passos",
       lista: [
@@ -1027,9 +1030,9 @@ export const PT: Textos = {
         {
           pregunta: "Votar custa alguma coisa?",
           respuesta:
-            "Seu primeiro voto de cada temporada é grátis e você pode movê-lo. Os votos extras são pagos com XRP de "
-            + "teste, que não vale dinheiro. Cada voto é um pagamento mínimo na Testnet com uma nota que diz em "
-            + "quem você vota: por isso qualquer pessoa pode contar os votos.",
+            "Em cada ranking, seu primeiro voto da temporada é grátis e você pode movê-lo. Os demais são pagos com "
+            + "XRP de teste, que não vale dinheiro. Cada voto é um pagamento mínimo na Testnet com uma nota que diz "
+            + "em quem você vota: por isso qualquer pessoa pode contar os votos.",
         },
         {
           pregunta: "Posso explorar sem carteira?",
@@ -1109,7 +1112,7 @@ export const PT: Textos = {
         muchoPeso: "Voto com muito peso",
         cuentaAtras: "Contagem regressiva",
         ultimoPaso: "Último passo da contagem",
-        despedida: "Despedida de um ranking",
+        despedida: "Despedida de um tema",
         gracias: "Agradecimento por um apoio",
       },
       fiesta: "Ver a festa completa",
@@ -1225,7 +1228,7 @@ export const PT: Textos = {
       paraApoyar: "Para apoiar, conecte sua carteira Xaman na Testnet.",
       deTestnet: "Na Testnet, o apoio é com XRP de teste, sem valor.",
       dePractica: "Ainda não há conexão com o Xaman, então o apoio é de treino: nada é enviado para a blockchain.",
-      sinCuenta: "O leitor ainda não tem a conta do projeto configurada: ainda não dá para apoiar na blockchain.",
+      sinCuenta: "A conta do projeto ainda não está configurada: por enquanto, não dá para apoiar na blockchain.",
       sinForma: "Esta rede ainda não tem uma forma de apoiar.",
       guia: "Não tem carteira? Veja como criar uma de teste",
     },
@@ -1285,7 +1288,7 @@ export const PT: Textos = {
       texto:
         "Hoje o apoio é com XRP na Testnet. Mais adiante queremos incluir outras criptomoedas e outros "
         + "meios de pagamento.",
-      sinPagar: "Você também apoia sem pagar nada: vote, proponha rankings no fórum e compartilhe seus favoritos.",
+      sinPagar: "Você também pode apoiar sem pagar nada: vote, proponha rankings no fórum e compartilhe seus favoritos.",
       votar: "Ir votar",
       foro: "Ir ao fórum",
     },
@@ -1298,16 +1301,16 @@ export const PT: Textos = {
       descripcion:
         "Escreva para a equipe do voteRanking sobre seus dados, a retirada de um conteúdo, imprensa ou um "
         + "problema no site. Ao enviar, você recebe um protocolo.",
-      entrada: "Para os assuntos que precisam da equipe. Uma pessoa lê a sua mensagem.",
+      entrada: "Para os assuntos que precisam da equipe. Uma pessoa de verdade lê a sua mensagem.",
     },
     antes: {
       titulo: "Antes de escrever",
-      foro: "Ideias, opiniões e rankings novos vão em {enlace:o fórum}.",
-      seguridad: "Uma falha de segurança se avisa em particular: {enlace:como avisar}.",
+      foro: "Ideias, opiniões e rankings novos vão {enlace:no fórum}.",
+      seguridad: "Se for uma falha de segurança, avise em particular: {enlace:veja como}.",
     },
     formulario: {
       titulo: "Escreva para nós",
-      motivo: "Sobre o que você escreve?",
+      motivo: "Sobre o que você quer escrever?",
       motivos: {
         privacy: "Meus dados",
         takedown: "Retirar um conteúdo",
@@ -1319,7 +1322,7 @@ export const PT: Textos = {
         privacy: "Para pedir acesso, correção ou exclusão dos seus dados que o voteRanking guarda fora da blockchain.",
         takedown: "Para pedir que algo saia do site: por direitos autorais, por uma marca ou por privacidade.",
         press: "Para entrevistas, matérias e propostas de parceria.",
-        support: "Para avisar de algo que está falhando no site.",
+        support: "Para avisar sobre algo que não está funcionando no site.",
         other: "Para o que não cabe nos outros assuntos.",
       },
       nombre: "Seu nome",
@@ -1331,7 +1334,7 @@ export const PT: Textos = {
       mensaje: "Sua mensagem",
       faltan: (n: number) =>
         `Conte um pouco mais: ${n === 1 ? "falta" : "faltam"} ${cuenta(n, "caractere", "caracteres")}.`,
-      suficiente: "Com isso já basta. Você pode dar mais detalhes se quiser.",
+      suficiente: "Já está bom assim. Se quiser, pode dar mais detalhes.",
       confirmo: "Confirmo que o que escrevo é verdadeiro e que é um assunto real.",
       trampa: "Deixe este campo vazio",
       guardamos:
@@ -1343,7 +1346,7 @@ export const PT: Textos = {
     },
     recibo: {
       sello: "Recebido",
-      titulo: "Sua mensagem chegou",
+      titulo: "Recebemos sua mensagem",
       folio: "Seu protocolo",
       copiar: "Copiar protocolo",
       copiado: "Protocolo copiado",
@@ -1352,9 +1355,9 @@ export const PT: Textos = {
       sigue:
         "Uma pessoa da equipe vai ler. O voteRanking é um projeto pequeno: respondemos assim que podemos, "
         + "sem prazos garantidos.",
-      respuesta: (correo: string) => `Se for preciso responder, escreveremos para ${correo}.`,
+      respuesta: (correo: string) => `Se for preciso responder, vamos escrever para ${correo}.`,
       otro: "Escrever outra mensagem",
-      volver: "Voltar ao início",
+      volver: "Voltar para a página inicial",
     },
     errores: {
       error: "Não deu para enviar a mensagem. Tente de novo.",
@@ -1363,12 +1366,12 @@ export const PT: Textos = {
       bad_data: "Confira os dados: algo não está no formato esperado.",
       bad_origin: "A mensagem só pode ser enviada a partir do voteRanking.",
       bridge_only: "O servidor não aceitou a mensagem. Tente de novo em alguns minutos.",
-      bad_ticket: "O formulário venceu. Já o renovamos: envie de novo.",
-      too_fast: "Isso foi muito rápido. Confira a sua mensagem e envie em alguns segundos.",
+      bad_ticket: "O formulário expirou. Já renovamos: envie a mensagem de novo.",
+      too_fast: "Foi rápido demais. Confira a sua mensagem e envie daqui a alguns segundos.",
       trap: "Não conseguimos receber a mensagem. Recarregue a página e tente de novo.",
-      bad_reason: "Escolha sobre o que você escreve.",
+      bad_reason: "Escolha o assunto da mensagem.",
       bad_name: "Escreva o seu nome, de 2 a 80 caracteres.",
-      bad_email: "Esse e-mail não parece um e-mail. Confira.",
+      bad_email: "Isso não parece um e-mail. Confira.",
       bad_content: "Diga qual conteúdo você pede para retirar: o link dele, ou o ranking e o candidato.",
       too_short: "Conte um pouco mais: a mensagem precisa de mais detalhes.",
       too_long: "A mensagem está longa demais: o máximo são 4.000 caracteres.",
@@ -1387,7 +1390,7 @@ export const PT: Textos = {
       estados: { new: "Nova", attended: "Atendida", discarded: "Descartada" },
       acciones: { attended: "Marcar como atendida", discarded: "Descartar", new: "Voltar para nova" },
       vacia: "Não há mensagens aqui.",
-      contenido: "Conteúdo indicado",
+      contenido: "Conteúdo em questão",
       idioma: "Idioma da página",
       responder: "Responder por e-mail",
       mas: "Ver mais antigas",
