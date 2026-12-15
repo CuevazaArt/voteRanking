@@ -29,6 +29,11 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 3
+    # Los requisitos del lector son mínimos (">="), así que al instalar ya se
+    # usa la versión más nueva. Solo hace falta un pull request cuando una
+    # versión nueva no cabe en el requisito; subir el mínimo cada semana no
+    # cambia nada de lo instalado.
+    versioning-strategy: increase-if-necessary
     groups:
       menores:
         update-types: [minor, patch]
