@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { medal, withPlaces } from "./places.ts";
+
+const rows = (...votes: number[]) => votes.map((v, i) => ({ position: i + 1, votes: v }));
+
+test("todos en 0 votos van empatados en el primer lugar", () => {
+  const placed = withPlaces(rows(0, 0, 0));
+  assert.deepEqual(placed.map((r) => r.rank), [1, 1, 1]);
+  assert.deepEqual(placed.map((r) => r.tied), [true, true, true]);
+});
+
+test("con los mismos votos, el mismo lugar, y el siguiente salta", () => {
+  const placed = withPlaces(rows(5, 3, 3, 1, 0, 0));
+  assert.deepEqual(placed.map((r) => r.rank), [1, 2, 2, 4, 5, 5]);
+  assert.deepEqual(placed.map((r) => r.tied), [false, true, true, false, true, true]);
+});
+
+test("respeta lo que manda el lector", () => {
+  const placed = withPlaces([{ position: 1, votes: 2, rank: 1, tied: false }]);
+  assert.equal(placed[0].rank, 1);
+  assert.equal(placed[0].tied, false);
+});
+
+test("con votos de práctica se recalcula", () => {
+  const placed = withPlaces([{ position: 1, votes: 1, rank: 1, tied: true }, { position: 2, votes: 0, rank: 1, tied: true }],
+                            { recompute: true });
+  assert.deepEqual(placed.map((r) => [r.rank, r.tied]), [[1, false], [2, false]]);
+});
+
+test("sin votos no hay medalla", () => {
+  assert.equal(medal(1, 0), null);
+  assert.equal(medal(1, 4), "🥇");
+  assert.equal(medal(3, 1), "🥉");
+  assert.equal(medal(4, 9), null);
+});

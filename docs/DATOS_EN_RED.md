@@ -49,7 +49,7 @@ Un pago con memo de voto cuenta si se cumplen las tres:
 2. Hay una temporada de ese ranking abierta a esa hora.
 3. El candidato ya era miembro del ranking a esa hora.
 
-Si no, se guarda con el motivo: ranking desconocido, sin temporada, candidato desconocido, aún no era miembro, candidato retirado, pago insuficiente, pidió mover el voto a donde ya estaba, o pidió moverlo antes de tiempo.
+Si no, se guarda con el motivo: ranking desconocido, sin temporada, candidato desconocido, aún no era miembro, candidato retirado (un miembro retirado deja la tabla de la temporada en el momento en que se retira; sus votos siguen en la cadena), pago insuficiente, pidió mover el voto a donde ya estaba, o pidió moverlo antes de tiempo.
 
 ### 4.2 El voto gratis y los pagados
 
@@ -137,7 +137,7 @@ Además de lo que ya había (`/health`, `/config`, `/rankings`, `/timeline`):
 | `/rankings/{comunidad}/{ranking}/radar` | El ranking y sus dimensiones hermanas lado a lado: qué parte de los votos de cada eje tiene cada candidato. Acepta `?view=alltime`. |
 | `/search?q=` | Buscador de rankings, candidatos y nodos. No distingue acentos ni mayúsculas; primero lo que empieza con lo escrito. |
 | `/trends?days=7` | Tendencias de la portada, ordenadas por su puntaje (votos y fans recientes que se enfrían, cambio de líder, rankings nuevos), con su podio y quién subió más en esos días. Ver [PORTADA.md](PORTADA.md). |
-| `/home` | La portada: el ranking general de temas, cada tema con su ranking más votado y su líder, y el pulso de los últimos votos. |
+| `/home` | La portada: el ranking general de temas, cada tema con su ranking más votado y su líder, y el pulso de los últimos votos. Un tema que se despide trae `leaves_at`; los que salieron hace poco vienen en `departed`. |
 
 El explorador de la web (portada, buscador, páginas de ranking y la red) usa todo esto. Mientras no haya lector encendido, la web muestra datos de demostración y lo avisa.
 

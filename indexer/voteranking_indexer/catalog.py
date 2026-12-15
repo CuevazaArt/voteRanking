@@ -300,7 +300,50 @@ def sync_general(conn: Connection, at: str | datetime | None = None) -> int:
     ).fetchone()
     if row is None:
         return 0
-    return sync_topics(conn, row["id"], founding_at=row["first"], at=at)
+    added = sync_topics(conn, row["id"], founding_at=row["first"], at=at)
+    farewell_topics(conn, row["id"], at=at)
+    return added
+
+
+def farewell_topics(conn: Connection, ranking: int, hours: float | None = None,
+                    at: str | datetime | None = None) -> int:
+    """Pone la cuenta atrás de despedida a los temas cuyos rankings se archivaron.
+
+    Un tema se despide cuando todos los rankings anclados en él (fuera de la
+    comunidad de este ranking) están archivados. Sale solo `hours` horas
+    después del último archivo (paradigma.FAREWELL_HOURS): ese momento queda
+    en `retired_at`. Si uno de sus rankings vuelve antes de que termine la
+    cuenta atrás, la despedida se cancela. Un tema que ya salió no vuelve
+    solo; eso lo decide el staff. Devuelve cuántas despedidas empezaron.
+    """
+    hours = paradigma.FAREWELL_HOURS if hours is None else hours
+    own = conn.execute("SELECT community_id FROM rankings WHERE id = %s", (ranking,)).fetchone()
+    if own is None:
+        raise LookupError(f"No existe el ranking {ranking}")
+    params = {"ranking": ranking, "community": own["community_id"], "at": _when(at),
+              "seconds": max(0.0, float(hours)) * 3600}
+    topics = (
+        "SELECT anchor_node_id, bool_and(status = 'archived') AS archived, max(archived_at) AS archived_at "
+        "FROM rankings WHERE general_ranking_id IS NULL AND community_id <> %(community)s "
+        "GROUP BY anchor_node_id"
+    )
+    # Vuelve un ranking antes de que el tema salga: se queda.
+    conn.execute(
+        f"UPDATE ranking_candidates rc SET retired_at = NULL FROM ({topics}) t "
+        "WHERE rc.ranking_id = %(ranking)s AND rc.node_id = t.anchor_node_id AND NOT t.archived "
+        "  AND rc.retired_at > COALESCE(%(at)s, now())",
+        params,
+    )
+    started = conn.execute(
+        f"UPDATE ranking_candidates rc SET retired_at = GREATEST("
+        "    COALESCE(t.archived_at, COALESCE(%(at)s, now())) + make_interval(secs => %(seconds)s), "
+        "    rc.joined_at + interval '1 second') "
+        f"FROM ({topics}) t "
+        "WHERE rc.ranking_id = %(ranking)s AND rc.node_id = t.anchor_node_id AND t.archived "
+        "  AND rc.retired_at IS NULL",
+        params,
+    )
+    return started.rowcount
 
 
 def load(conn: Connection, data: dict) -> dict:

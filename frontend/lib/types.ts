@@ -26,6 +26,9 @@ export type RankingRow = {
   fans: number;
   seasons?: number;
   first_vote: number | null; // null: todavía sin votos
+  rank?: number; // lugar que se muestra: con los mismos votos, el mismo (1, 1, 3)
+  tied?: boolean; // comparte lugar con otro
+  leaves_at?: number | null; // si se despide: cuándo sale (segundos Unix)
 };
 
 export type SeasonInfo = {
@@ -201,6 +204,16 @@ export type Home = {
   last_vote?: number | null; // último voto en el ranking general (segundos Unix)
   votes_last_10m?: number;
   site_last_vote?: number | null; // último voto en cualquier ranking
+  farewell_hours?: number; // cuánto dura la cuenta atrás de despedida
+  departed?: Departed[]; // temas que salieron hace poco, para su despedida
+};
+
+export type Departed = {
+  candidate: string;
+  name?: string;
+  left_at: number; // segundos Unix
+  last_position: number | null; // cómo iba justo antes de salir
+  votes: number;
 };
 
 export type Loaded<T> = { data: T; demo: boolean };

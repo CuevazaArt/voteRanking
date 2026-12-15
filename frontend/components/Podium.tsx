@@ -9,6 +9,9 @@ export interface PodiumPlace {
   candidate: string;
   name: string;
   position: number;
+  /** Lugar que se muestra: con los mismos votos, el mismo. */
+  rank?: number;
+  tied?: boolean;
   votes: number;
   color: string;
   /** Lugares que subió en la temporada, si subió. */
@@ -35,8 +38,9 @@ export default function Podium({ places }: { places: PodiumPlace[] }) {
             className={`place-${p.position}`}
             style={{ "--accent": p.color } as CSSProperties}
             whileHover={{ y: -4 }}
+            data-tied={p.tied ? "true" : undefined}
           >
-            <span className="place-number">{p.position}º</span>
+            <span className="place-number">{p.rank ?? p.position}º</span>
             <span className="place-name">{p.name}</span>
             <span className="place-votes">
               <AnimatedNumber value={p.votes} /> {p.votes === 1 ? "voto" : "votos"}
