@@ -11,6 +11,18 @@ Decisiones del fundador (14 de diciembre de 2026, "Construye con las cuatro"):
    moderan después: reportar, cola, ocultar sin borrar y un registro público.
    Con 3 reportes un mensaje se oculta hasta que alguien lo revise. Cada
    wallet tiene límites diarios.
+
+Moderación más firme (decisiones del dueño, 15 de diciembre de 2026):
+
+- Para ocultar solo cuentan los reportes de wallets con algo de antigüedad
+  (ver REPORTER_MIN_AGE_DAYS). Los de cuentas nuevas se guardan y la
+  moderación los ve, pero no suman.
+- Solo el admin pausa o quita la pausa a un moderador; un moderador pausa
+  fans. Al admin no lo pausa nadie.
+- Un moderador en pausa pierde sus poderes de moderación mientras dure.
+- Si se oculta el hilo de una postulación, su nombre deja de mostrarse al
+  público (en la lista de postulaciones y en el registro); el equipo lo
+  sigue viendo.
 4. A XRPL solo va la huella de la lista final de cada ronda, que firma el
    fundador desde Xaman con la cuenta del proyecto. Lo escrito en el foro
    nunca va a la cadena.
@@ -50,6 +62,17 @@ PRACTICE_PREFIX = "rPractica"
 # Bandera de XRPL: la cuenta desactivó su llave maestra.
 LSF_DISABLE_MASTER = 0x00100000
 
+# Antigüedad para que un reporte cuente para ocultar solo (PROVISIONAL,
+# decisión del dueño del 15 de diciembre de 2026; se ajusta con la
+# experiencia). Al momento de reportar, la wallet debe cumplir una de dos:
+#   - su miembro del foro existe desde hace al menos REPORTER_MIN_AGE_DAYS, o
+#   - tiene al menos REPORTER_MIN_COUNTED_VOTES votos contados por el lector
+#     (votes.accepted) emitidos antes del reporte.
+# Los reportes de cuentas más nuevas se guardan igual y la moderación los ve
+# en la cola, pero no suman al umbral de ocultado automático.
+REPORTER_MIN_AGE_DAYS = 7
+REPORTER_MIN_COUNTED_VOTES = 1
+
 
 @dataclass(frozen=True)
 class ForumRules:
@@ -59,9 +82,12 @@ class ForumRules:
     posts_per_day: int = 40
     nominations_per_day: int = 5
     reports_per_day: int = 20
-    # Con tantos reportes de wallets distintas, el mensaje se oculta solo
-    # hasta que un moderador lo revise.
+    # Con tantos reportes de wallets distintas (y con antigüedad, ver abajo),
+    # el mensaje se oculta solo hasta que un moderador lo revise.
     auto_hide_reports: int = 3
+    # Qué antigüedad necesita quien reporta para que su reporte sume.
+    reporter_min_age_days: int = REPORTER_MIN_AGE_DAYS
+    reporter_min_counted_votes: int = REPORTER_MIN_COUNTED_VOTES
     # La lista fundadora de un ranking necesita al menos estos candidatos.
     min_founding_candidates: int = 2
 
@@ -255,6 +281,11 @@ class Forum:
             with self.pool.connection() as conn:
                 conn.execute("UPDATE forum_members SET role = 'fan' WHERE id = %s AND role = 'admin'",
                              (member["id"],))
+        if member["role"] == "moderator" and self._paused(member, _now(now)):
+            # Un moderador en pausa no modera (ni ve lo oculto) mientras dure:
+            # en esta sesión cuenta como fan. En el equipo sigue siendo moderador.
+            member["role"] = "fan"
+            member["paused_role"] = "moderator"
         return member
 
     def logout(self, token: str | None, now: datetime | None = None) -> None:
@@ -270,9 +301,19 @@ class Forum:
     # ================= Permisos y límites =================
 
     @staticmethod
-    def _require(member: dict | None, role: str = "fan") -> dict:
+    def _paused(member: dict, now: datetime) -> bool:
+        muted = member.get("muted_until")
+        return muted is not None and muted > now
+
+    @staticmethod
+    def _require(member: dict | None, role: str = "fan", now: datetime | None = None) -> dict:
         if member is None:
             raise ForumError(401, "login_required", "Entra con tu wallet para hacer esto")
+        if role != "fan" and (member.get("paused_role") == "moderator"
+                              or (member["role"] == "moderator" and Forum._paused(member, _now(now)))):
+            # Un moderador en pausa pierde sus poderes mientras dure la pausa.
+            raise ForumError(403, "muted", f"Tu wallet está en pausa hasta el {ciclo.iso(member['muted_until'])}: "
+                                           "mientras dure no puedes moderar")
         if ROLES.index(member["role"]) < ROLES.index(role):
             who = "un moderador" if role == "moderator" else "el admin"
             raise ForumError(403, "forbidden", f"Esto lo puede hacer {who}")
@@ -307,7 +348,7 @@ class Forum:
                  now: datetime | None = None) -> dict:
         """El admin nombra o quita moderadores."""
         now = _now(now)
-        self._require(actor, "admin")
+        self._require(actor, "admin", now)
         if role not in ("fan", "moderator"):
             raise ForumError(422, "bad_role", "Solo se puede nombrar moderador o volver a fan")
         if not _ADDRESS.match(address or ""):
@@ -326,18 +367,31 @@ class Forum:
 
     def mute(self, actor: dict | None, address: str, until: datetime | None, reason: str,
              now: datetime | None = None) -> dict:
-        """Un moderador pone en pausa (o quita la pausa) a una wallet."""
+        """Pone en pausa (o quita la pausa) a una wallet.
+
+        Un moderador pausa fans. A un moderador solo lo pausa (o despausa) el
+        admin. Al admin no lo pausa nadie. Cada pausa queda en el registro.
+        """
         now = _now(now)
-        self._require(actor, "moderator")
+        actor = self._require(actor, "moderator", now)
         reason = _text(reason, "El motivo", 3, 500)
+        if address in self.admin_wallets:
+            raise ForumError(403, "is_admin", "Al admin no se le pone en pausa")
         with self.pool.connection() as conn:
-            row = conn.execute(
-                "UPDATE forum_members SET muted_until = %s WHERE chain = %s AND address = %s "
-                "AND role <> 'admin' RETURNING id, address, role, muted_until",
-                (until, self.chain, address),
+            target = conn.execute(
+                "SELECT id, role FROM forum_members WHERE chain = %s AND address = %s FOR UPDATE",
+                (self.chain, address),
             ).fetchone()
-            if row is None:
-                raise ForumError(404, "not_found", "Esa wallet no está en el foro (o es admin)")
+            if target is None:
+                raise ForumError(404, "not_found", "Esa wallet no está en el foro")
+            if target["role"] == "admin":
+                raise ForumError(403, "is_admin", "Al admin no se le pone en pausa")
+            if target["role"] == "moderator" and actor["role"] != "admin":
+                raise ForumError(403, "admin_only", "Solo el admin puede pausar o quitar la pausa a un moderador")
+            row = conn.execute(
+                "UPDATE forum_members SET muted_until = %s WHERE id = %s RETURNING id, address, role, muted_until",
+                (until, target["id"]),
+            ).fetchone()
             self._log(conn, now, actor, "mute" if until else "unmute", "member", row["id"], reason,
                       {"address": address, "until": _iso(until)})
         return self._member_out(row)
@@ -520,6 +574,20 @@ class Forum:
 
     # ================= Moderación =================
 
+    # ¿El reporte `fr` de la wallet `rm` cuenta para ocultar solo? Se mira al
+    # momento de reportar: el miembro ya tenía la antigüedad mínima o ya tenía
+    # votos contados por el lector (ver REPORTER_MIN_AGE_DAYS, provisional).
+    _SENIOR_REPORT = (
+        "(rm.created_at <= fr.created_at - %(min_age_days)s * interval '1 day' "
+        " OR (SELECT count(*) FROM votes v JOIN wallets w ON w.id = v.wallet_id "
+        "     WHERE w.chain = rm.chain AND w.address = rm.address AND v.accepted "
+        "     AND v.cast_at <= fr.created_at) >= %(min_votes)s)"
+    )
+
+    def _senior_args(self) -> dict:
+        return {"min_age_days": self.rules.reporter_min_age_days,
+                "min_votes": self.rules.reporter_min_counted_votes}
+
     def report(self, member: dict | None, target_kind: str, target_id: int, reason: str,
                note: str = "", now: datetime | None = None) -> dict:
         now = _now(now)
@@ -548,30 +616,36 @@ class Forum:
                     )
             except errors.UniqueViolation:
                 return {"reported": True, "already": True, "hidden": target["hidden_at"] is not None}
-            open_reports = conn.execute(
-                "SELECT count(*) AS n FROM forum_reports WHERE target_kind = %s AND target_id = %s "
-                "AND resolved_at IS NULL",
-                (target_kind, target_id),
-            ).fetchone()["n"]
+            counts = conn.execute(
+                f"SELECT count(*) AS n, count(*) FILTER (WHERE {self._SENIOR_REPORT}) AS counting "
+                "FROM forum_reports fr JOIN forum_members rm ON rm.id = fr.reporter_id "
+                "WHERE fr.target_kind = %(kind)s AND fr.target_id = %(id)s AND fr.resolved_at IS NULL",
+                {"kind": target_kind, "id": target_id, **self._senior_args()},
+            ).fetchone()
             hidden = target["hidden_at"] is not None
-            if not hidden and open_reports >= self.rules.auto_hide_reports:
+            # Solo suman los reportes de wallets con antigüedad (REPORTER_MIN_AGE_DAYS).
+            if not hidden and counts["counting"] >= self.rules.auto_hide_reports:
                 conn.execute(f"UPDATE {table} SET hidden_at = %s, hidden_reason = %s WHERE id = %s",
                              (now, "Oculto por reportes, pendiente de revisión", target_id))
                 self._log(conn, now, None, "auto_hide", target_kind, target_id,
-                          f"{open_reports} reportes de wallets distintas")
+                          f"{counts['counting']} reportes de wallets distintas con antigüedad",
+                          {"reports": counts["n"], "counting": counts["counting"]})
                 hidden = True
         return {"reported": True, "already": False, "hidden": hidden}
 
-    def queue(self, actor: dict | None) -> list[dict]:
+    def queue(self, actor: dict | None, now: datetime | None = None) -> list[dict]:
         """Lo reportado y sin resolver, lo más reportado primero."""
-        self._require(actor, "moderator")
+        self._require(actor, "moderator", now)
         with self.pool.connection() as conn:
             rows = conn.execute(
                 "SELECT fr.target_kind, fr.target_id, count(*) AS reports, "
+                f"count(*) FILTER (WHERE {self._SENIOR_REPORT}) AS counting, "
                 "array_agg(DISTINCT fr.reason ORDER BY fr.reason) AS reasons, "
                 "array_remove(array_agg(NULLIF(fr.note, '') ORDER BY fr.id), NULL) AS notes, "
-                "min(fr.created_at) AS first_at FROM forum_reports fr WHERE fr.resolved_at IS NULL "
-                "GROUP BY fr.target_kind, fr.target_id ORDER BY count(*) DESC, min(fr.created_at)"
+                "min(fr.created_at) AS first_at FROM forum_reports fr "
+                "JOIN forum_members rm ON rm.id = fr.reporter_id WHERE fr.resolved_at IS NULL "
+                "GROUP BY fr.target_kind, fr.target_id ORDER BY count(*) DESC, min(fr.created_at)",
+                self._senior_args(),
             ).fetchall()
             out = []
             for r in rows:
@@ -592,6 +666,8 @@ class Forum:
                     continue
                 out.append({
                     "target_kind": r["target_kind"], "target_id": r["target_id"], "reports": r["reports"],
+                    # Los reportes de cuentas nuevas se ven aquí, pero no suman para ocultar.
+                    "counting_reports": r["counting"],
                     "reasons": list(r["reasons"]), "notes": list(r["notes"])[:5],
                     "first_at": _iso(r["first_at"]), "hidden": t["hidden_at"] is not None,
                     "thread_id": t["thread_id"], "thread_title": t["title"], "author": t["author"],
@@ -604,7 +680,7 @@ class Forum:
         """hide, restore (de un mensaje o hilo), lock y unlock (de un hilo).
         Resuelve los reportes abiertos de ese mensaje o hilo."""
         now = _now(now)
-        actor = self._require(actor, "moderator")
+        actor = self._require(actor, "moderator", now)
         reason = _text(reason, "El motivo", 3, 500)
         table = {"post": "forum_posts", "thread": "forum_threads"}.get(target_kind)
         if table is None:
@@ -637,19 +713,34 @@ class Forum:
         """Revisado y se queda: cierra los reportes sin ocultar (y lo muestra si estaba oculto)."""
         return self.moderate(actor, target_kind, target_id, "restore", reason, now)
 
-    def log(self, limit: int = 50, before_id: int | None = None) -> list[dict]:
-        """El registro público de moderación. Nunca dice quién reportó."""
+    def log(self, limit: int = 50, before_id: int | None = None, viewer: dict | None = None) -> list[dict]:
+        """El registro público de moderación. Nunca dice quién reportó.
+
+        Si el hilo de una postulación está oculto, sus entradas no muestran el
+        nombre al público (la entrada sigue ahí; el equipo ve todo)."""
         with self.pool.connection() as conn:
             rows = conn.execute(
                 "SELECT l.id, l.at, l.action, l.target_kind, l.target_id, l.reason, l.details, "
-                "m.address AS actor, m.role AS actor_role FROM moderation_log l "
-                "LEFT JOIN forum_members m ON m.id = l.actor_id WHERE (%s::bigint IS NULL OR l.id < %s) "
+                "m.address AS actor, m.role AS actor_role, (ft.hidden_at IS NOT NULL) AS veiled "
+                "FROM moderation_log l LEFT JOIN forum_members m ON m.id = l.actor_id "
+                "LEFT JOIN nominations n ON l.target_kind = 'nomination' AND n.id = l.target_id "
+                "LEFT JOIN forum_threads ft ON ft.id = n.thread_id "
+                "WHERE (%s::bigint IS NULL OR l.id < %s) "
                 "ORDER BY l.id DESC LIMIT %s",
                 (before_id, before_id, max(1, min(limit, 200))),
             ).fetchall()
+        mod = self._is_mod(viewer)
+
+        def veil(r: dict) -> bool:
+            return bool(r["veiled"]) and not mod
+
         return [{
             "id": r["id"], "at": _iso(r["at"]), "action": r["action"], "target_kind": r["target_kind"],
-            "target_id": r["target_id"], "reason": r["reason"], "details": r["details"],
+            "target_id": r["target_id"],
+            # El motivo de una decisión suele nombrar la postulación: también se vela.
+            "reason": "" if veil(r) else r["reason"],
+            "details": ({**{k: v for k, v in r["details"].items() if k not in ("name", "slug")}, "hidden": True}
+                        if veil(r) else r["details"]),
             "actor": r["actor"], "actor_role": r["actor_role"],
         } for r in rows]
 
@@ -731,10 +822,12 @@ class Forum:
                 noms = conn.execute(
                     "SELECT n.id, n.name, n.slug, n.status, n.thread_id, n.created_at, n.decision_reason, "
                     "n.merged_into, m.address AS nominated_by, nd.slug AS node, "
+                    "(ft.hidden_at IS NOT NULL) AS hidden, "
                     "(SELECT count(*) FROM nomination_supports s WHERE s.nomination_id = n.id) AS supports, "
                     "EXISTS (SELECT 1 FROM nomination_supports s WHERE s.nomination_id = n.id "
                     "        AND s.member_id = %s) AS supported "
                     "FROM nominations n JOIN forum_members m ON m.id = n.nominated_by "
+                    "JOIN forum_threads ft ON ft.id = n.thread_id "
                     "LEFT JOIN nodes nd ON nd.id = n.node_id WHERE n.round_id = %s "
                     "ORDER BY (n.status = 'approved') DESC, supports DESC, n.id",
                     (viewer["id"] if viewer else None, current["id"]),
@@ -760,15 +853,23 @@ class Forum:
             "ranking": {"community": r["community"], "slug": r["slug"], "title": r["title"], "stage": stage},
             "rounds": [round_out(row) for row in rounds],
             "current_round": None if current is None else round_out(current),
-            "nominations": [{
-                "id": n["id"], "name": n["name"], "slug": n["slug"] or n["node"], "status": n["status"],
-                "thread_id": n["thread_id"], "created_at": _iso(n["created_at"]),
-                "nominated_by": n["nominated_by"], "supports": n["supports"], "supported": n["supported"],
-                "reason": n["decision_reason"], "merged_into": n["merged_into"],
-            } for n in noms],
+            "nominations": [self._nomination_out(n, viewer) for n in noms],
             "next_new_member_round_at": _iso(next_season["starts_at"]) if next_season else None,
             "rules": {"nomination_days": paradigma.NEW_MEMBER_ROUND_DAYS,
                       "curation_days": paradigma.CURATION_DAYS, "provisional": True},
+        }
+
+    def _nomination_out(self, n: dict, viewer: dict | None) -> dict:
+        """Una postulación de la lista. Si su hilo está oculto, el público no
+        ve su nombre (ni lo que lo delata: nombre corto y motivo); el equipo sí."""
+        veiled = n["hidden"] and not self._is_mod(viewer)
+        return {
+            "id": n["id"], "name": "" if veiled else n["name"],
+            "slug": None if veiled else (n["slug"] or n["node"]), "status": n["status"],
+            "thread_id": n["thread_id"], "created_at": _iso(n["created_at"]),
+            "nominated_by": n["nominated_by"], "supports": n["supports"], "supported": n["supported"],
+            "reason": None if veiled else n["decision_reason"], "merged_into": n["merged_into"],
+            "hidden": n["hidden"],
         }
 
     def create_ranking(self, actor: dict | None, community: str, slug: str, title: str,
@@ -782,7 +883,7 @@ class Forum:
         ahora solo el admin los crea (gobierno centralizado al inicio).
         """
         now = _now(now)
-        actor = self._require(actor, "admin")
+        actor = self._require(actor, "admin", now)
         for value, what in ((community, "comunidad"), (slug, "ranking")):
             if not _SLUG.match(value or ""):
                 raise ForumError(422, "bad_slug", f"El nombre corto de la {what} solo lleva minúsculas, números y guiones")
@@ -817,7 +918,7 @@ class Forum:
                    curation_days: int = paradigma.CURATION_DAYS) -> dict:
         """El admin abre a mano una ronda de miembros nuevos (fuera del calendario)."""
         now = _now(now)
-        actor = self._require(actor, "admin")
+        actor = self._require(actor, "admin", now)
         with self.pool.connection() as conn:
             r = self._ranking_row(conn, community, ranking)
             if self._open_round_row(conn, r["id"]) is not None:
@@ -925,7 +1026,7 @@ class Forum:
                now: datetime | None = None) -> dict:
         """El equipo cura: aprueba, junta con otra postulación o rechaza, siempre con motivo."""
         now = _now(now)
-        actor = self._require(actor, "moderator")
+        actor = self._require(actor, "moderator", now)
         reason = _text(reason, "El motivo", 3, 500)
         if decision not in ("approve", "reject", "merge"):
             raise ForumError(422, "bad_decision", "Las decisiones son aprobar, juntar o rechazar")
@@ -997,7 +1098,7 @@ class Forum:
         fundadora, empieza la primera temporada y el ranking pasa a votación.
         """
         now = _now(now)
-        actor = self._require(actor, "admin")
+        actor = self._require(actor, "admin", now)
         with self.pool.connection() as conn:
             engine.lock(conn)  # cambia quién compite: nada de votos a la vez
             r = self._ranking_row(conn, community, ranking)
@@ -1078,7 +1179,7 @@ class Forum:
                now: datetime | None = None) -> dict:
         """Anota y comprueba la transacción que publicó la huella de una lista."""
         now = _now(now)
-        actor = self._require(actor, "admin")
+        actor = self._require(actor, "admin", now)
         tx_hash = (tx_hash or "").strip().upper()
         if not re.fullmatch(r"[0-9A-F]{64}", tx_hash):
             raise ForumError(422, "bad_tx", "Ese no parece un identificador de transacción de XRPL")

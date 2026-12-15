@@ -56,6 +56,8 @@ export type Nomination = {
   supported: boolean;
   reason: string | null;
   merged_into: number | null;
+  /** Su hilo está oculto por moderación: al público le llega sin nombre. */
+  hidden?: boolean;
 };
 
 export type Phase = "nomination" | "curation" | "closed" | "upcoming";
@@ -89,6 +91,8 @@ export type QueueItem = {
   target_kind: "post" | "thread";
   target_id: number;
   reports: number;
+  /** Los reportes que suman para ocultar (los de wallets nuevas no suman). */
+  counting_reports?: number;
   reasons: string[];
   notes: string[];
   first_at: string;
@@ -133,7 +137,7 @@ export const LOG_ACTIONS = [
  * algo no se pudo. Cada idioma que no es español trae su frase para cada uno
  * en `foro.errores`; la prueba de los diccionarios lo vigila. */
 export const FORUM_CODES = [
-  "bad_challenge", "bad_signature", "login_required", "master_disabled", "no_account", "forbidden", "muted",
+  "bad_challenge", "bad_signature", "login_required", "master_disabled", "no_account", "forbidden", "muted", "admin_only",
   "practice_disabled", "signature_required", "not_found", "already_member", "bad_community", "bad_slug", "closed",
   "curating", "decided", "duplicate", "exists", "is_admin", "locked", "no_round", "not_closed", "not_nominating",
   "not_open", "own_content", "pending", "round_open", "too_few", "bad_action", "bad_address", "bad_anchor",
@@ -281,12 +285,14 @@ export type LogTexts = {
   acciones: Record<string, string>;
   objetos: Record<string, string>;
   ronda: (n: number) => string;
+  /** En lugar del nombre de una postulación cuyo hilo está oculto. */
+  oculta: string;
 };
 
 /** Una frase para cada entrada del registro público de moderación. */
 export function describeLog(entry: LogEntry, t: LogTexts): string {
   const d = entry.details ?? {};
-  const name = typeof d.name === "string" ? `“${d.name}”` : "";
+  const name = typeof d.name === "string" ? `“${d.name}”` : d.hidden === true ? t.oculta : "";
   const address = typeof d.address === "string" ? d.address : "";
   const ranking = typeof d.slug === "string" && entry.target_kind === "ranking" ? `${d.community}/${d.slug}` : "";
   const round = typeof d.round === "number" ? t.ronda(d.round) : "";
