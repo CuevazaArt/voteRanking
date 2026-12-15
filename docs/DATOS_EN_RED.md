@@ -49,7 +49,9 @@ Un pago con memo de voto cuenta si se cumplen las tres:
 2. Hay una temporada de ese ranking abierta a esa hora.
 3. El candidato ya era miembro del ranking a esa hora.
 
-Si no, se guarda con el motivo: ranking desconocido, sin temporada, candidato desconocido, aún no era miembro, candidato retirado (un miembro retirado deja la tabla de la temporada en el momento en que se retira; sus votos siguen en la cadena), pago insuficiente, pidió mover el voto a donde ya estaba, o pidió moverlo antes de tiempo.
+Si no, se guarda con el motivo: ranking desconocido, sin temporada, candidato desconocido, aún no era miembro, candidato retirado (un miembro retirado deja la tabla de la temporada en el momento en que se retira; sus votos siguen en la cadena), pago insuficiente, pidió mover el voto a donde ya estaba, pidió moverlo antes de tiempo, o el pago falló en la red.
+
+**Pagos que fallaron en la red.** Un pago puede quedar registrado en el ledger con un resultado distinto de éxito (en XRPL, los códigos `tec*`, por ejemplo por falta de fondos): la red cobra la comisión, pero el pago no entrega nada. Si lleva un memo de voto válido, el lector lo guarda en la bitácora con su resultado (`tx_result`) y monto 0, y le da el veredicto *rechazado* con el motivo `payment_failed` ("el pago falló en la red"). No cuenta, no gasta el voto gratis y no se devuelve nada. Así la web siempre recibe una respuesta. Decidido por el dueño el 15 de diciembre de 2026.
 
 ### 4.2 El voto gratis y los pagados
 

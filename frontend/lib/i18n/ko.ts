@@ -565,6 +565,7 @@ export const KO: Textos = {
       same_candidate: "무료 표가 이미 그 후보에게 있었어요.",
       cooldown: "무료 표를 옮기기 위한 대기 시간이 아직 지나지 않았어요.",
       paid_cap: "이번 시즌 유료 표를 이미 모두 썼어요.",
+      payment_failed: "결제가 네트워크에서 실패해서 표로 세지 않았어요.",
       otro: "집계 서버가 이 결제를 표로 세지 않았어요.",
     },
     gratis: "무료",

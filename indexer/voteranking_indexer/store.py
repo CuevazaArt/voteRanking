@@ -165,13 +165,14 @@ class Store:
             ).fetchone()
         row = conn.execute(
             "INSERT INTO chain_votes (chain, tx_hash, block, tx_index, close_time, wallet_id, amount, "
-            "memo_version, community, ranking, candidate, memo) "
-            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+            "memo_version, community, ranking, candidate, memo, tx_result) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
             "ON CONFLICT (chain, tx_hash) DO NOTHING "
-            "RETURNING chain, tx_hash, close_time, wallet_id, amount, community, ranking, candidate, memo",
+            "RETURNING chain, tx_hash, close_time, wallet_id, amount, community, ranking, candidate, memo, "
+            "tx_result",
             (vote.chain, vote.tx_hash, vote.block, vote.index, at, wallet["id"], vote.amount,
              vote.memo.version, vote.memo.community, vote.memo.ranking, vote.memo.candidate,
-             Jsonb(vote.memo.as_json())),
+             Jsonb(vote.memo.as_json()), vote.result),
         ).fetchone()
         if row is None:
             return None  # pago repetido: no cuenta dos veces

@@ -28,8 +28,9 @@ def parse_entry(entry: dict, project_account: str, chain_id: str) -> ChainVote |
         return None
     if tx.get("Destination") != project_account:
         return None
-    if meta.get("TransactionResult") != "tesSUCCESS":
-        return None
+    result = meta.get("TransactionResult")
+    if result != "tesSUCCESS":
+        return _failed_vote(entry, tx, meta, result, chain_id)
     delivered = meta.get("delivered_amount", tx.get("Amount"))
     if not isinstance(delivered, str):  # solo XRP (drops); se ignoran tokens
         return None
@@ -47,6 +48,31 @@ def parse_entry(entry: dict, project_account: str, chain_id: str) -> ChainVote |
         memo=memo,
         amount=int(delivered),
         index=int(meta.get("TransactionIndex", 0)),
+    )
+
+
+def _failed_vote(entry: dict, tx: dict, meta: dict, result, chain_id: str) -> ChainVote | None:
+    """Un pago de voto que la red registró pero no se cumplió (códigos tec*).
+
+    No entregó nada, así que se lee con monto 0: el lector le da un veredicto
+    (rechazado, "el pago falló en la red") para que la web no se quede
+    esperando, y no cuenta como voto.
+    """
+    if not isinstance(result, str) or not result.startswith("tec"):
+        return None
+    memo = parse_memos(tx.get("Memos"))
+    if memo is None:
+        return None
+    return ChainVote(
+        chain=chain_id,
+        tx_hash=entry.get("hash") or tx.get("hash", ""),
+        block=int(entry.get("ledger_index") or tx.get("ledger_index", 0)),
+        close_time=_close_time(entry, tx),
+        wallet=tx["Account"],
+        memo=memo,
+        amount=0,
+        index=int(meta.get("TransactionIndex", 0)),
+        result=result,
     )
 
 
