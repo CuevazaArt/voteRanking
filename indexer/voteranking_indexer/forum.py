@@ -1033,6 +1033,8 @@ class Forum:
                 for s in paradigma.season_plan(first["ends_at"], count=paradigma.SEASONS_AHEAD, first_number=2):
                     catalog.add_season(conn, r["id"], s["number"], s["starts_at"], s["ends_at"])
                 conn.execute("UPDATE rankings SET status = 'voting' WHERE id = %s", (r["id"],))
+                # Abre su votación: su comunidad entra como tema del ranking general.
+                catalog.sync_general(conn, at=now)
             else:
                 # Los nuevos entran desde abajo: se anota en la historia de la temporada.
                 season = conn.execute(

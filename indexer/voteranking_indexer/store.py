@@ -62,6 +62,26 @@ def _like(text: str) -> str:
     return f"%{escaped}%"
 
 
+def _mark_ties(rows: list[dict]) -> None:
+    """Anota en cada fila su lugar compartido (`rank`) y si está empatada.
+
+    `position` sigue siendo el orden único (los empates se rompen por quién
+    llegó primero); `rank` es el número que se muestra: con los mismos votos,
+    el mismo lugar, y el siguiente salta (1, 1, 3). Con todos en 0 votos,
+    todos van en 1.
+    """
+    above = 0
+    count: dict = {}
+    for r in rows:
+        count[r["votes"]] = count.get(r["votes"], 0) + 1
+    for votes in sorted(count, reverse=True):
+        for r in rows:
+            if r["votes"] == votes:
+                r["rank"] = above + 1
+                r["tied"] = count[votes] > 1
+        above += count[votes]
+
+
 def _iso(value: datetime | None) -> str | None:
     return None if value is None else value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
@@ -256,16 +276,22 @@ class Store:
                     return []
                 rows = conn.execute(
                     "SELECT st.position, n.slug AS candidate, n.name, st.votes, st.free_votes, "
-                    "       st.paid_votes, st.fans, st.first_vote_at "
+                    "       st.paid_votes, st.fans, st.first_vote_at, "
+                    # Si su despedida ya empezó: cuándo sale (cuenta atrás).
+                    "       CASE WHEN rc.retired_at > now() THEN rc.retired_at END AS leaves_at "
                     "FROM season_standings_at(%s, LEAST(now(), COALESCE(%s, 'infinity'::timestamptz))) st "
-                    "JOIN nodes n ON n.id = st.node_id ORDER BY st.position",
+                    "JOIN nodes n ON n.id = st.node_id "
+                    "JOIN ranking_candidates rc ON rc.id = st.candidate_id ORDER BY st.position",
                     (current["id"], current["ends_at"]),
                 ).fetchall()
         for r in rows:
             r["first_vote"] = _unix(r.pop("first_vote_at"))
+            if "leaves_at" in r:
+                r["leaves_at"] = _unix(r["leaves_at"])
             for key in ("votes", "free_votes", "paid_votes"):
                 if key in r:
                     r[key] = _num(r[key])
+        _mark_ties(rows)
         return rows
 
     def ranking_info(self, community: str, ranking: str) -> dict | None:
@@ -697,9 +723,10 @@ class Store:
                     "JOIN rankings g ON g.id = %s "
                     "LEFT JOIN seasons cur ON cur.ranking_id = r.id AND cur.starts_at <= now() "
                     "     AND (cur.ends_at IS NULL OR cur.ends_at > now()) "
-                    "WHERE a.slug = ANY(%s) AND r.general_ranking_id IS NULL AND r.status <> 'archived' "
+                    # Un tema que se despide solo tiene rankings archivados: se muestra el último.
+                    "WHERE a.slug = ANY(%s) AND r.general_ranking_id IS NULL "
                     "  AND r.community_id <> g.community_id "
-                    "ORDER BY a.slug, votes DESC, r.created_at, r.slug",
+                    "ORDER BY a.slug, r.status = 'archived', votes DESC, r.created_at, r.slug",
                     (rid, [row["candidate"] for row in rows]),
                 ).fetchall()
                 for t in found:
@@ -716,6 +743,19 @@ class Store:
                             "candidate": leader["candidate"], "name": leader["name"],
                             "votes": _num(leader["votes"])},
                     }
+            # Los temas que salieron hace poco, para la fiesta de despedida.
+            departed = conn.execute(
+                "SELECT n.slug::text AS candidate, n.name, rc.retired_at, st.position, st.votes "
+                "FROM ranking_candidates rc JOIN nodes n ON n.id = rc.node_id "
+                # Cómo iba justo antes de salir.
+                "LEFT JOIN LATERAL (SELECT x.position, x.votes "
+                "     FROM season_standings_at(%s, rc.retired_at - interval '1 microsecond') x "
+                "     WHERE x.candidate_id = rc.id) st ON true "
+                "WHERE rc.ranking_id = %s AND rc.retired_at <= now() "
+                "  AND rc.retired_at > now() - make_interval(hours => %s) "
+                "ORDER BY rc.retired_at DESC, n.slug",
+                (season["id"] if season else None, rid, int(paradigma.FAREWELL_RECENT_HOURS)),
+            ).fetchall()
         for row in rows:
             row["topic"] = topics.get(row["candidate"])
         return {
@@ -728,6 +768,11 @@ class Store:
             "last_vote": _unix(pulse["last_vote_at"]),
             "votes_last_10m": _num(pulse["votes_10m"]),
             "site_last_vote": _unix(site["at"]),
+            "farewell_hours": paradigma.FAREWELL_HOURS,
+            "departed": [{
+                "candidate": d["candidate"], "name": d["name"], "left_at": _unix(d["retired_at"]),
+                "last_position": d["position"], "votes": _num(d["votes"]),
+            } for d in departed],
         }
 
     def radar(self, community: str, ranking: str, view: str = "today") -> dict | None:

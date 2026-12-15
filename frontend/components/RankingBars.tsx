@@ -2,14 +2,13 @@
 import Chart from "./Chart";
 import { colorFor } from "@/lib/palette";
 import { displayName } from "@/lib/explorer";
+import { medal, withPlaces } from "@/lib/places";
 import type { RankingRow } from "@/lib/types";
 import { GRAFICA } from "@/lib/verbena";
 
-const MEDALS = ["🥇", "🥈", "🥉"];
-
 // Barras del ranking: el primero arriba, cada candidato con su color.
 export default function RankingBars({ rows }: { rows: RankingRow[] }) {
-  const ordered = [...rows].reverse();
+  const ordered = withPlaces(rows).reverse();
   const option = {
     backgroundColor: "transparent",
     tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
@@ -20,7 +19,7 @@ export default function RankingBars({ rows }: { rows: RankingRow[] }) {
     },
     yAxis: {
       type: "category",
-      data: ordered.map((r) => `${MEDALS[r.position - 1] ?? `#${r.position}`} ${displayName(r)}`),
+      data: ordered.map((r) => `${medal(r.rank, r.votes) ?? `#${r.rank}`} ${displayName(r)}`),
       axisLabel: { color: GRAFICA.texto, fontSize: 15 },
       axisTick: { show: false },
     },
