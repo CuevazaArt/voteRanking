@@ -158,11 +158,15 @@ Desde la carpeta `indexer/`, con `DATABASE_URL` puesta:
 | Comando | Para qué |
 |---|---|
 | `python -m voteranking_indexer rebuild` | Borra lo calculado y lo recalcula repasando la bitácora. Úsalo después de cambiar una regla o de corregir el catálogo con fechas pasadas. |
-| `python -m voteranking_indexer resync` | Olvida también la bitácora, para que el lector vuelva a leer la Testnet desde el inicio. El catálogo no se toca. |
+| `python -m voteranking_indexer resync` | Olvida también la bitácora, para que el lector vuelva a leer la Testnet desde el inicio. El catálogo no se toca. Tras un reinicio de la Testnet ya no hace falta correrlo a mano (ver abajo). |
 | `python -m voteranking_indexer seed [archivo.json]` | Carga un catálogo (sin archivo, el de ejemplo) y recalcula. Se puede repetir sin duplicar nada. |
 | `python -m voteranking_indexer import-sqlite voteranking.db` | Trae los votos de un archivo SQLite del prototipo anterior. Solo hace falta si se quiere conservar uno. |
 
 Las pruebas comprueban que leer voto por voto y reconstruir de golpe dan exactamente el mismo resultado.
+
+**Cuando la Testnet se reinicia, el lector se resincroniza solo.** La Testnet (y la Devnet) de XRPL se borran de vez en cuando y sus ledgers vuelven a empezar desde números bajos. El cursor guardado queda entonces por delante de la red y el nodo rechaza cada lectura. Antes el lector se quedaba atascado hasta que alguien corría `resync`. Ahora, en cada error de lectura, le pregunta al nodo cuál es su último ledger validado; si es menor que el cursor en 3 vueltas seguidas (`RESTART_CHECKS` en `ingest.py`, unos 15 segundos con `VR_POLL_SECONDS=5`), hace lo mismo que `resync` (olvida la bitácora, lo calculado y los cursores; el catálogo no se toca), lo deja escrito en el log con los dos números y en la vuelta siguiente lee la red nueva desde el inicio. Un error con la red al día, o un nodo que no contesta, nunca borra nada. Decidido por el dueño el 15 de diciembre de 2026.
+
+Lo que esto no nota: si el lector estuvo apagado tanto tiempo que la red nueva ya pasó el número del cursor viejo, los números no delatan el reinicio. En ese caso todavía hay que correr `resync` a mano.
 
 **Dónde cambiar las reglas:** `indexer/voteranking_indexer/engine.py` (qué voto cuenta y cómo) y `cost.py` (la fórmula del costo). Las tablas viven en `indexer/voteranking_indexer/migrations/`, en SQL simple; el lector las crea y actualiza solo al arrancar.
 

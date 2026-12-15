@@ -90,3 +90,14 @@ class XrplAdapter:
             if not marker:
                 break
         return votes, int(newest) if newest else None
+
+    def latest_block(self) -> int | None:
+        """El último ledger validado que conoce el nodo. None si no responde bien."""
+        from xrpl.models.requests import Ledger
+
+        response = self.client.request(Ledger(ledger_index="validated"))
+        if not response.is_successful():
+            return None
+        result = response.result
+        index = result.get("ledger_index") or (result.get("ledger") or {}).get("ledger_index")
+        return int(index) if index else None
