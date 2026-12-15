@@ -42,6 +42,23 @@ export type VoteVerdict = {
   candidate_votes?: number | null;
 };
 
+/** El veredicto cuando no hay identificador del pago: se deduce de cómo
+ * cambió el estado de la wallet. `before` es el estado al firmar y `seen` el
+ * que devuelve el lector ahora. Devuelve null si el voto todavía no se ve. */
+export function verdictFromStatus(
+  before: WalletStatus, seen: WalletStatus | null, candidate: string, move: boolean,
+): VoteVerdict | null {
+  if (!seen) return null;
+  const counted = seen.votes > before.votes || (move && seen.free_vote?.candidate === candidate);
+  if (!counted) return null;
+  const free = move || before.votes === 0;
+  return {
+    accepted: true, reason: null, kind: free ? "free" : "paid", moved: move,
+    moved_from: move ? before.free_vote?.candidate ?? null : null,
+    vote_number: free ? 1 : seen.paid_votes + 1, cost_drops: null, candidate,
+  };
+}
+
 export const emptyStatus = (maxPaid = DEFAULT_MAX_PAID_VOTES): WalletStatus => ({
   votes: 0, paid_votes: 0, max_paid_votes: maxPaid, next_cost_drops: 0,
   season: null, free_vote: null, by_candidate: [],

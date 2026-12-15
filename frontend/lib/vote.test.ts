@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   celebrationPower, emptyStatus, formatCost, formatXrp, myVotes, paymentDrops, practiceStatus,
-  practiceVote, rejectionText, shortAddress, voteChoices, voteCostDrops, waitText, withPracticeVotes,
+  practiceVote, rejectionText, shortAddress, verdictFromStatus, voteChoices, voteCostDrops, waitText, withPracticeVotes,
   type PracticeRules, type PracticeVote,
 } from "./vote.ts";
 import { EN } from "./i18n/en.ts";
@@ -165,4 +165,22 @@ test("la fiesta crece con el peso del voto", () => {
   assert.equal(celebrationPower({ kind: "free", vote_number: 1 }), 1);
   assert.equal(celebrationPower({ kind: "paid", vote_number: 2 }), 2);
   assert.equal(celebrationPower({ kind: "paid", vote_number: 7 }), 7);
+});
+
+test("sin identificador del pago, el veredicto sale del cambio en la wallet", () => {
+  const free = { candidate: "merlin", cast_at: 0, can_move_at: 3600 };
+  const before = { ...emptyStatus(), votes: 1, free_vote: free };
+  // Todavía no se ve el voto.
+  assert.equal(verdictFromStatus(before, null, "gandalf", true), null);
+  assert.equal(verdictFromStatus(before, before, "gandalf", true), null);
+  // Mover el voto gratis: dice de dónde salió (antes salía vacío y la frase quedaba rota).
+  const moved = verdictFromStatus(before, { ...before, free_vote: { ...free, candidate: "gandalf" } }, "gandalf", true);
+  assert.equal(moved?.moved_from, "merlin");
+  assert.equal(moved?.kind, "free");
+  // Un voto pagado se numera contando el gratis: el primero pagado es el 2.
+  const paid = verdictFromStatus(before, { ...before, votes: 2, paid_votes: 1 }, "gandalf", false);
+  assert.deepEqual([paid?.kind, paid?.vote_number, paid?.moved_from], ["paid", 2, null]);
+  // El primer voto de una wallet es el gratis.
+  const first = verdictFromStatus(emptyStatus(), { ...emptyStatus(), votes: 1 }, "merlin", false);
+  assert.deepEqual([first?.kind, first?.vote_number], ["free", 1]);
 });
