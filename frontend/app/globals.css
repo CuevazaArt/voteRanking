@@ -11,6 +11,8 @@
   --bg-2: #251d45;
   --bg-3: #30265a;
   --line: #40337a;
+  /* Borde de los campos donde se escribe: 3:1 o más sobre los fondos (WCAG 1.4.11). */
+  --line-campo: #8473c9;
   --panel: rgba(183, 148, 255, 0.09);
   --panel-2: rgba(183, 148, 255, 0.17);
   /* El papel */
@@ -159,7 +161,7 @@ a:hover { text-decoration-thickness: 2px; }
 .search input {
   flex: 1; min-width: 0; min-height: 44px;
   font: inherit; color: var(--text);
-  background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px;
+  background: var(--panel-2); border: 1px solid var(--line-campo); border-radius: 999px;
   padding: 8px 18px;
 }
 .search input::placeholder { color: var(--muted); }
@@ -805,7 +807,7 @@ details.sheet-share[open] summary { margin-bottom: 8px; }
 .forum-form label { font-weight: 600; margin-top: 6px; }
 .forum-form input, .forum-form textarea, .forum-form select {
   font: inherit; color: var(--text); background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 44px;
+  border: 1px solid var(--line-campo); border-radius: 10px; padding: 10px 12px; min-height: 44px;
 }
 .forum-form textarea { resize: vertical; }
 .forum-form button { justify-self: start; }
@@ -1080,7 +1082,7 @@ details.sheet-share[open] summary { margin-bottom: 8px; }
 .amount-field label { font-weight: 600; }
 .amount-field input {
   font: inherit; font-size: 1.2rem; color: var(--text); background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 48px;
+  border: 1px solid var(--line-campo); border-radius: 10px; padding: 10px 12px; min-height: 48px;
 }
 .amount-field input[aria-invalid="true"] { border-color: var(--rosa); border-width: 2px; }
 

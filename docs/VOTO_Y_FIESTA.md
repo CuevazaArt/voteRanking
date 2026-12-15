@@ -66,6 +66,6 @@ Nada de esto se pudo probar sin cuentas:
 
 ## 7. Pendiente de otros hitos
 
-- Identidad visual propia y sonidos con archivos (su propia misión): la fiesta ya tiene dónde recibirlos.
+- Sonidos con archivos: la identidad visual propia ya existe ([IDENTIDAD.md](IDENTIDAD.md), "Verbena") y la fiesta suena con sonido sintetizado; si algún día llegan archivos de audio, ya tienen dónde recibirse.
 - Antispam entre wallets y entre cadenas: quien reparte su dinero en muchas wallets esquiva el precio creciente. Sigue abierto en [MULTICADENA.md](MULTICADENA.md).
 - El valor de la unidad del precio, antes de la red principal, junto con lo fiscal.
