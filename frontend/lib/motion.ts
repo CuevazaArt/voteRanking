@@ -1,16 +1,26 @@
 "use client";
 import { useEffect, useState } from "react";
+import { alCambiarAnimaciones, animacionesEnPausa } from "./animaciones";
 
-/** Verdadero si la persona pidió "reducir movimiento" en su sistema. */
-export function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
+/**
+ * Si las animaciones están en pausa: `null` mientras la página todavía no lo
+ * sabe (en el servidor y en el primer cuadro), después `true` o `false`.
+ */
+export function useAnimacionesEnPausa(): boolean | null {
+  const [pausa, setPausa] = useState<boolean | null>(null);
   useEffect(() => {
-    const query = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    if (!query) return;
-    setReduced(query.matches);
-    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
+    const leer = () => setPausa(animacionesEnPausa());
+    leer();
+    return alCambiarAnimaciones(leer);
   }, []);
-  return reduced;
+  return pausa;
+}
+
+/**
+ * Verdadero si no hay que animar: la persona pausó las animaciones con el
+ * botón de la cabecera, o pidió "reducir movimiento" en su sistema y no las
+ * reanudó aquí (lib/animaciones.ts).
+ */
+export function useReducedMotion(): boolean {
+  return useAnimacionesEnPausa() === true;
 }

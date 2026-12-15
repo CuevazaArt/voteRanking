@@ -41,7 +41,7 @@ Abierto: si C mezcla cosas muy distintas (un mago contra un kaiju), quizá convi
 - Como mucho **una fiesta de nivel 2 o más por minuto**: si llega otra antes, baja a chispa.
 - El voto propio ya tiene su fiesta en la hoja del voto (VOTO_Y_FIESTA.md); la portada no lo celebra dos veces.
 - Los datos se vuelven a pedir cada 15 segundos mientras la pestaña está a la vista (igual que la caché de la página).
-- Los sonidos de la fiesta siguen el botón de sonido de la cabecera. El navegador no deja sonar nada hasta que la persona toca la página por primera vez.
+- Los sonidos de la fiesta siguen el botón de sonido de la cabecera, que empieza apagado: nada suena hasta que la persona lo enciende.
 - Lo que pasa en los niveles 2 a 4 se anuncia en voz baja al lector de pantalla ("Kaiju pasó al primer lugar").
 
 ## 4. Tendencias y carrusel (provisional)
@@ -64,7 +64,7 @@ El ranking general no entra en las tendencias: tiene su lugar arriba.
 - El carrusel tiene botones de anterior, siguiente y pausa, y puntos para saltar a cada lámina; todos miden al menos 44 píxeles.
 - Se pausa al pasar el puntero o el foco del teclado por encima, y cuando la pestaña no se ve. Las flechas izquierda y derecha cambian de lámina.
 - Mientras avanza solo, no se anuncia cada cambio; en pausa, el lector de pantalla anuncia la lámina nueva.
-- Con "reducir movimiento" el carrusel no avanza solo, no hay barras que respiren, ni confeti ni vibración; el líder se marca con su color, su corona y su borde.
+- Con las animaciones en pausa (por el botón de la cabecera o por "reducir movimiento" del sistema) el carrusel no avanza solo, no hay barras que respiren, ni confeti ni vibración; el líder se marca con su color, su corona y su borde.
 - Nada depende solo del color: el líder lleva corona y el lugar en número.
 
 Falta la revisión con navegador, lector de pantalla y Axe, prevista para la alpha cerrada.

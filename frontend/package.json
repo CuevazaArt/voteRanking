@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"lib/**/*.test.ts\""
+    "test": "node --test \"lib/**/*.test.ts\"",
+    "test:compilado": "node --test \"compilado/*.test.ts\""
   },
   "dependencies": {
     "echarts": "^5.5.0",

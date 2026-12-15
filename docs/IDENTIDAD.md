@@ -36,7 +36,7 @@ Un podio de papel picado: tres barras con rombos recortados y los colores de los
 
 ## Los motivos
 
-- **Banderines** de papel picado que se mecen despacio (`components/Banderines.tsx`). Con "reducir movimiento" encendido se quedan quietos.
+- **Banderines** de papel picado que se mecen despacio (`components/Banderines.tsx`). Con las animaciones en pausa se quedan quietos.
 - **Botones de pastilla** con sombra dura: se hunden al tocarlos.
 - **Papel picado** en la fiesta del voto (`lib/celebrate.ts`), con los colores de la identidad.
 - Todo adorno está oculto para lectores de pantalla y no dice nada que no esté escrito en otra parte.

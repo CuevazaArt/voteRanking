@@ -3,15 +3,16 @@ import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import Ambiente from "@/components/Ambiente";
 import { Enlace } from "@/components/Idioma";
 import IdiomaProvider from "@/components/idiomas";
 import Indicativos from "@/components/Indicativos";
 import Marca from "@/components/Marca";
 import MotionRoot from "@/components/MotionRoot";
 import SelectorDeIdioma from "@/components/SelectorDeIdioma";
-import SoundToggle from "@/components/SoundToggle";
 import { ForumSessionProvider } from "@/components/ForumSession";
 import { WalletChip, WalletProvider } from "@/components/WalletProvider";
+import { GUION_DE_ANIMACIONES } from "@/lib/animaciones";
 import { alternativas, CODIGOS, esIdioma, textos } from "@/lib/i18n";
 import { VERBENA } from "@/lib/verbena";
 
@@ -54,7 +55,13 @@ export default async function RootLayout({ children, params }: Props) {
   const t = textos(lang);
   const nav = t.cabecera.navegacion;
   return (
-    <html lang={lang} className={`${letraDeTitulos.variable} ${letraDeTexto.variable}`}>
+    // El guion de abajo le pone a <html> la pausa de animaciones que la persona
+    // guardó (lib/animaciones.ts), antes de pintar: por eso React no debe
+    // extrañarse de ese atributo.
+    <html lang={lang} className={`${letraDeTitulos.variable} ${letraDeTexto.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: GUION_DE_ANIMACIONES }} />
+      </head>
       <body>
         <IdiomaProvider idioma={lang}>
         <a href="#contenido" className="skip">{t.cabecera.saltar}</a>
@@ -80,7 +87,7 @@ export default async function RootLayout({ children, params }: Props) {
             </Enlace>
             <SelectorDeIdioma />
             <WalletChip />
-            <SoundToggle />
+            <Ambiente />
           </div>
         </header>
         <main id="contenido" tabIndex={-1}><MotionRoot>{children}</MotionRoot></main>

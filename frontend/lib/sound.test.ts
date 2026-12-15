@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { countdownNotes, cueNotes, fanfareNotes, farewellNotes, signedNotes, thanksNotes, type Note } from "./sound.ts";
+import { readFileSync } from "node:fs";
+import {
+  countdownNotes, cueNotes, fanfareNotes, farewellNotes, settingValue, signedNotes, SOUND_DEFAULTS, soundOnNotes,
+  thanksNotes, type Note,
+} from "./sound.ts";
 
 const CUES = ["tap", "switch", "rise", "fall"] as const;
 const end = (notes: Note[]) => Math.max(...notes.map((n) => n.at + n.length));
@@ -9,7 +13,7 @@ const marimba = (notes: Note[]) => notes.filter((n) => n.voice === "marimba");
 const everything = (): Note[] => [
   ...[1, 2, 3, 5, 10].flatMap((power) => fanfareNotes(power)), ...signedNotes(),
   ...CUES.flatMap((c) => cueNotes(c)), ...countdownNotes(), ...countdownNotes(true), ...farewellNotes(),
-  ...[1, 3, 5].flatMap((power) => thanksNotes(power)),
+  ...[1, 3, 5].flatMap((power) => thanksNotes(power)), ...soundOnNotes(),
 ];
 
 test("la fanfarria crece con el peso del voto", () => {
@@ -131,4 +135,41 @@ test("las gracias por un apoyo: sube, descansa en un acorde y aplaude más con u
   assert.ok(loudest(grande) <= loudest(fanfareNotes(5)));
   // Dar las gracias no dura más que la despedida.
   assert.ok(end(grande) < end(farewellNotes()));
+});
+
+test("el sitio empieza en silencio: el sonido solo vale si la persona lo encendió", () => {
+  assert.equal(SOUND_DEFAULTS.sound, false);
+  assert.equal(SOUND_DEFAULTS.ui, false);
+  // Sin nada guardado, o con algo que no se entiende, queda apagado.
+  for (const raro of [null, "", "true", "1", "ON", "encendido"]) assert.equal(settingValue(raro, SOUND_DEFAULTS.sound), false);
+  // Lo que la persona eligió se respeta en la siguiente visita.
+  assert.equal(settingValue("on", SOUND_DEFAULTS.sound), true);
+  assert.equal(settingValue("off", true), false);
+});
+
+test("ningún sonido de la fiesta suena sin mirar el ajuste", () => {
+  const fuente = readFileSync(new URL("./sound.ts", import.meta.url), "utf8");
+  // Solo dos funciones tocan sin preguntar: la prueba de la página de identidad
+  // (cada sonido nace de un toque) y el saludo al encender, que nace del botón.
+  const directas = [...fuente.matchAll(/^export function (\w+)\([^)]*\) \{\n((?:  .*\n)+?)\}/gm)]
+    .filter(([, , cuerpo]) => /\b(play|sound)\(/.test(cuerpo) && !/soundEnabled\(\)/.test(cuerpo))
+    .map(([, nombre]) => nombre);
+  assert.deepEqual(directas.sort(), ["audition", "switchSound"]);
+  assert.match(fuente, /export function switchSound\(on: boolean\) \{\n  setSoundEnabled\(on\);\n  if \(on\) sound\(/);
+  // La fiesta pasa por `party`, que primero pregunta si el sonido está encendido.
+  assert.match(fuente, /function party\(.*\) \{\n  if \(soundEnabled\(\)\) return sound\(/);
+  for (const nombre of ["signedSound", "fanfare", "farewell", "thanks"]) {
+    assert.match(fuente, new RegExp(`export function ${nombre}\\([^)]*\\) \\{\\n  party\\(`), nombre);
+  }
+});
+
+test("el saludo al encender es corto, sube y es más suave que la fanfarria", () => {
+  const saludo = soundOnNotes();
+  const teclas = marimba(saludo);
+  assert.ok(end(saludo) < 0.7);
+  assert.ok(loudest(saludo) < loudest(fanfareNotes(1)));
+  for (let i = 1; i < teclas.length; i++) {
+    assert.ok(teclas[i].freq > teclas[i - 1].freq && teclas[i].at > teclas[i - 1].at, "sube tecla por tecla");
+  }
+  assert.ok(saludo.some((n) => n.voice === "sonaja"));
 });

@@ -82,6 +82,16 @@ export const DE: Textos = {
       guia: "Wallet-Anleitung",
     },
     sonido: "Ton",
+    ambiente: "Ton und Animationen",
+    encenderSonido: "Ton einschalten",
+    apagarSonido: "Ton ausschalten",
+    sonidoEncendido: "Ton an",
+    sonidoApagado: "Ton aus",
+    animaciones: "Animationen",
+    pausarAnimaciones: "Animationen pausieren",
+    reanudarAnimaciones: "Animationen fortsetzen",
+    animacionesEnPausa: "Animationen pausiert",
+    animacionesEnMarcha: "Animationen laufen",
   },
 
   idioma: {
@@ -209,7 +219,7 @@ export const DE: Textos = {
         reanudarCarrusel: "Karussell fortsetzen",
         elegir: "Trend auswählen",
         notaQuieta:
-          "Dein System wünscht weniger Bewegung, deshalb läuft das Karussell nicht von allein. "
+          "Die Animationen sind pausiert, deshalb läuft das Karussell nicht von allein. "
           + "Nimm die Pfeile oder die Punkte.",
         notaEnMarcha: (s: number) =>
           `Die stärksten Trends bleiben länger im Bild: dieser hier etwa ${s} Sekunden. `
@@ -242,8 +252,8 @@ export const DE: Textos = {
     fiesta: {
       titulo: "Probier die Party aus",
       texto:
-        "So sieht eine bestätigte Stimme aus, und so klingt sie. Den Ton schaltest du mit dem Knopf in der "
-        + "Kopfzeile aus, und wenn dein System weniger Bewegung wünscht, fällt kein Papel picado.",
+        "So sieht eine bestätigte Stimme aus, und so klingt sie. Der Ton ist am Anfang aus: Du schaltest ihn "
+        + "mit dem Knopf in der Kopfzeile ein. Sind die Animationen pausiert, fällt kein Papel picado.",
       celebrar: "Eine Stimme feiern",
       celebrarFuerte: "Eine starke Stimme feiern",
       sonidosDeInterfaz: "Töne der Oberfläche",

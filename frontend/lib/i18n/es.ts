@@ -85,6 +85,18 @@ export const ES = {
       guia: "Guía de wallet",
     },
     sonido: "Sonido",
+    /** El grupo de los dos botones: sonido y animaciones (components/Ambiente.tsx). */
+    ambiente: "Sonido y animaciones",
+    encenderSonido: "Encender el sonido",
+    apagarSonido: "Apagar el sonido",
+    sonidoEncendido: "Sonido encendido",
+    sonidoApagado: "Sonido apagado",
+    /** La palabra que se ve junto al botón de pausa; las dos acciones deben contenerla. */
+    animaciones: "Animaciones",
+    pausarAnimaciones: "Pausar las animaciones",
+    reanudarAnimaciones: "Reanudar las animaciones",
+    animacionesEnPausa: "Animaciones en pausa",
+    animacionesEnMarcha: "Animaciones en marcha",
   },
 
   idioma: {
@@ -213,7 +225,7 @@ export const ES = {
         reanudarCarrusel: "Reanudar el carrusel",
         elegir: "Elegir tendencia",
         notaQuieta:
-          "Tu sistema pide reducir movimiento, así que el carrusel no avanza solo. Usa las flechas o los puntos.",
+          "Las animaciones están en pausa, así que el carrusel no avanza solo. Usa las flechas o los puntos.",
         notaEnMarcha: (s: number) =>
           `Las tendencias más fuertes se quedan más tiempo en pantalla: esta, unos ${s} segundos. `
           + "El carrusel se detiene mientras el puntero o el teclado estén encima.",
@@ -245,8 +257,8 @@ export const ES = {
     fiesta: {
       titulo: "Prueba la fiesta",
       texto:
-        "Así se ve y así suena un voto confirmado. El sonido se apaga con el botón de la cabecera y, "
-        + "si tu sistema pide reducir movimiento, no cae papel picado.",
+        "Así se ve y así suena un voto confirmado. El sonido empieza apagado: se enciende con el botón de "
+        + "la cabecera. Con las animaciones en pausa no cae papel picado.",
       celebrar: "Celebrar un voto",
       celebrarFuerte: "Celebrar un voto fuerte",
       sonidosDeInterfaz: "Sonidos de la interfaz",

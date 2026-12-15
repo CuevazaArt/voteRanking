@@ -79,6 +79,16 @@ export const PT: Textos = {
       guia: "Guia da carteira",
     },
     sonido: "Som",
+    ambiente: "Som e animações",
+    encenderSonido: "Ligar o som",
+    apagarSonido: "Desligar o som",
+    sonidoEncendido: "Som ligado",
+    sonidoApagado: "Som desligado",
+    animaciones: "Animações",
+    pausarAnimaciones: "Pausar as animações",
+    reanudarAnimaciones: "Retomar as animações",
+    animacionesEnPausa: "Animações em pausa",
+    animacionesEnMarcha: "Animações em andamento",
   },
 
   idioma: {
@@ -196,7 +206,7 @@ export const PT: Textos = {
         reanudarCarrusel: "Retomar o carrossel",
         elegir: "Escolher tendência",
         notaQuieta:
-          "Seu sistema pede menos movimento, então o carrossel não avança sozinho. Use as setas ou os pontos.",
+          "As animações estão em pausa, então o carrossel não avança sozinho. Use as setas ou os pontos.",
         notaEnMarcha: (s: number) =>
           `As tendências mais fortes ficam mais tempo na tela: esta, uns ${s} segundos. `
           + "O carrossel para enquanto o cursor ou o teclado estiverem em cima dele.",
@@ -227,8 +237,8 @@ export const PT: Textos = {
     fiesta: {
       titulo: "Experimente a festa",
       texto:
-        "É assim que um voto confirmado aparece e soa. O som desliga no botão do cabeçalho e, "
-        + "se o seu sistema pede menos movimento, não cai papel picado.",
+        "É assim que um voto confirmado aparece e soa. O som começa desligado: ligue no botão do cabeçalho. "
+        + "Com as animações em pausa, não cai papel picado.",
       celebrar: "Comemorar um voto",
       celebrarFuerte: "Comemorar um voto forte",
       sonidosDeInterfaz: "Sons da interface",

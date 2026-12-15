@@ -79,6 +79,16 @@ export const JA: Textos = {
       guia: "ウォレットガイド",
     },
     sonido: "サウンド",
+    ambiente: "サウンドとアニメーション",
+    encenderSonido: "サウンドをオンにする",
+    apagarSonido: "サウンドをオフにする",
+    sonidoEncendido: "サウンド オン",
+    sonidoApagado: "サウンド オフ",
+    animaciones: "アニメーション",
+    pausarAnimaciones: "アニメーションを一時停止",
+    reanudarAnimaciones: "アニメーションを再開",
+    animacionesEnPausa: "アニメーション停止中",
+    animacionesEnMarcha: "アニメーション再生中",
   },
 
   idioma: {
@@ -191,7 +201,7 @@ export const JA: Textos = {
         reanudarCarrusel: "カルーセルを再開する",
         elegir: "トレンドを選ぶ",
         notaQuieta:
-          "お使いのシステムで動きを減らす設定がオンのため、カルーセルは自動では進みません。矢印か点で切り替えてください。",
+          "アニメーションを一時停止しているため、カルーセルは自動では進みません。矢印か点で切り替えてください。",
         notaEnMarcha: (s: number) =>
           `勢いのあるトレンドほど長く表示されます。このトレンドは約${s}秒です。`
           + "ポインターやキーボードが上にある間、カルーセルは止まります。",
@@ -221,8 +231,8 @@ export const JA: Textos = {
     fiesta: {
       titulo: "お祝いを試す",
       texto:
-        "投票が確定すると、こんなふうに見えて、こんな音が鳴ります。音はヘッダーのボタンで消せます。"
-        + "お使いのシステムで動きを減らす設定がオンなら、パペルピカド（切り紙飾り）は降りません。",
+        "投票が確定すると、こんなふうに見えて、こんな音が鳴ります。音は最初はオフで、ヘッダーのボタンでオンにできます。"
+        + "アニメーションを一時停止していると、パペルピカド（切り紙飾り）は降りません。",
       celebrar: "1票をお祝いする",
       celebrarFuerte: "重みのある1票をお祝いする",
       sonidosDeInterfaz: "画面の操作音",
