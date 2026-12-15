@@ -491,7 +491,7 @@ export const DE: Textos = {
       tuVotoGratis: "Deine Gratis-Stimme",
       votosTuyos: (n: number) => `${n} ${n === 1 ? "Stimme" : "Stimmen"} von dir`,
       votarPor: (nombre: string) => `Für ${nombre} stimmen`,
-      votar: "Abstimmen",
+      votar: "Stimmen",
       reglas: (espera: string, tope: number, precios: string[]) =>
         `Gratis-Stimme: eine pro Wallet in jeder Saison. Du kannst sie verschieben, Wartezeit dazwischen: ${espera}. `
         + `Bezahlte Stimmen: bis zu ${tope} pro Saison, jede teurer als die davor (${precios.join(", ")}…), `

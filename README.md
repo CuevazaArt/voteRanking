@@ -32,6 +32,15 @@
 | [docs/COMPARTIR.md](docs/COMPARTIR.md) | Los botones para compartir en redes: cuáles funcionan, cuáles esperan, reglas de marca y la imagen de vista previa. |
 | [docs/IDIOMAS.md](docs/IDIOMAS.md) | Los seis idiomas de la web, el botón de idioma y cómo sumar otro. |
 | [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md) | Paso a paso para abrir Vercel, Render y Neon y publicar. |
+| [docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md) | El foro propio y el ciclo de cada ranking, de la postulación a la lista final con su huella en XRPL. |
+| [docs/CATALOGOS.md](docs/CATALOGOS.md) | Los catálogos fundadores, con sus títulos y textos. |
+| [docs/POSTULADO_TIPO.md](docs/POSTULADO_TIPO.md) | Qué es un postulado (un candidato con su etiqueta completa). |
+| [docs/REGLAMENTO_POSTULACION.md](docs/REGLAMENTO_POSTULACION.md) | Primer reglamento para postular, pendiente de abogado. |
+| [docs/IDENTIDAD.md](docs/IDENTIDAD.md) | La identidad visual y sonora "Verbena". |
+| [docs/SONIDO_Y_ANIMACION.md](docs/SONIDO_Y_ANIMACION.md) | Gráficas, animación y sonido sintetizado de la fiesta. |
+| [docs/PERMANENCIA.md](docs/PERMANENCIA.md) | Lo que invita a quedarse tras votar: rivalidad, siguiente ranking, foro y Mis votos. |
+| [docs/INDICATIVOS.md](docs/INDICATIVOS.md) | La franja "Dónde vive voteRanking": cadena y wallet. |
+| [docs/SECRETOS.md](docs/SECRETOS.md) | Los secretos en Bitwarden y cómo llegan a Render y Vercel. |
 | [frontend/](frontend/) | Interfaz: Next.js, ECharts, wallet Xaman y celebración del voto. |
 | [indexer/](indexer/) | Lector en Python con un adaptador por cadena (hoy XRPL con xrpl-py), FastAPI y PostgreSQL. |
 
@@ -45,7 +54,7 @@ cp .env.example .env   # pon tu cuenta de Testnet y DATABASE_URL
 set -a && . ./.env && set +a
 python -m voteranking_indexer serve   # lee la Testnet y sirve la API en un solo proceso
 
-# 2. Interfaz (puerto 3000)
+# 2. Interfaz (puerto 3000). Necesita Node 24 (ver frontend/package.json)
 cd frontend && npm install
 cp .env.example .env.local   # pon tu clave de API de Xaman; sin ella se vota en modo práctica
 npm run dev
@@ -55,12 +64,12 @@ Sin el lector corriendo, la interfaz muestra datos de ejemplo. Sin clave de Xama
 
 ## Pruebas y publicación
 
-- **Pruebas automáticas:** GitHub Actions revisa tipos y compila la web, y corre `pytest` del lector contra un PostgreSQL de verdad en cada push y PR ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
+- **Pruebas automáticas:** en cada push y PR, GitHub Actions corre las pruebas unitarias de la web, revisa sus tipos y la compila; corre `pytest` del lector contra un PostgreSQL de verdad; y prueba las herramientas de secretos e imágenes ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 - **Publicación:** la web va en Vercel (carpeta `frontend/`) y el lector en Render con [render.yaml](render.yaml). El lector guarda todo en la base PostgreSQL de Neon, conectada por `DATABASE_URL`. Guía: [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md).
 
 ## Estado
 
-Versión alpha en construcción. El modelo de datos ya tiene red, dimensiones, temporadas e historia ([docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md)); la interfaz ya los muestra y ya se puede votar, por ahora en modo práctica ([docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md)). Falta probar el voto con Xaman y la Testnet de verdad, el ranking de fans y el foro. La economía se decide más adelante.
+Versión alpha en construcción. El modelo de datos ya tiene red, dimensiones, temporadas e historia ([docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md)); la interfaz ya los muestra y ya se puede votar, por ahora en modo práctica ([docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md)). El foro y el ciclo de los rankings ya están construidos ([docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md)). Falta probar con Xaman y la Testnet de verdad el voto y la entrada al foro, y falta el ranking de fans. La economía se decide más adelante.
 
 ## Aviso
 

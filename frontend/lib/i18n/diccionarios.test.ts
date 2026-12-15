@@ -150,3 +150,13 @@ test("el comparador avisa de lo que falta, lo que sobra y lo que no cuadra", () 
   assert.deepEqual(diferencias(origen, { ...origen, dentro: "Vote" }), ["dentro: debería ser object"]);
   assert.match(diferencias(origen, { ...origen, cuenta: (n: number) => (n === 1 ? "" : `${n} votes`) }).join("\n"), /cuenta con 1: está vacío/);
 });
+
+// WCAG 2.5.3: el nombre que oye el lector de pantalla en el botón de votar
+// (votarPor) contiene la palabra que se ve en el botón (votar).
+test("el botón de votar se nombra con la palabra que se ve", () => {
+  for (const { codigo } of IDIOMAS) {
+    const mesa = DICCIONARIOS[codigo].voto.mesa;
+    const oido = mesa.votarPor("Merlín").toLocaleLowerCase(codigo);
+    assert.ok(oido.includes(mesa.votar.toLocaleLowerCase(codigo)), `${codigo}: "${mesa.votarPor("Merlín")}" no contiene "${mesa.votar}"`);
+  }
+});
