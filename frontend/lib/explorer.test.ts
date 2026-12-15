@@ -165,7 +165,7 @@ test("resumen para lectores de pantalla", () => {
   const rows = standings(members, [{ candidate: "gandalf", wallet: "a", at: 1 }]);
   assert.equal(
     describeRanking(rows, "today", ES.ranking.resumen),
-    "1 voto hoy. 1º Gandalf con 1 voto; 2º Merlín con 0 votos; 3º Dumbledore con 0 votos.",
+    "1 voto en la temporada. 1º Gandalf con 1 voto; 2º Merlín con 0 votos; 3º Dumbledore con 0 votos.",
   );
   assert.match(describeRanking(standings(members, []), "alltime", ES.ranking.resumen), /Nadie ha votado en el histórico/);
 });
