@@ -11,7 +11,7 @@ Juan eligió el 13 de diciembre de 2026 la propuesta "media":
 - Hay un **tope de 10 votos pagados** por wallet, ranking y temporada.
 - Un ranking **archivado** no recibe votos desde que se archiva; si alguien paga igual, la hoja le dice que el ranking ya fue archivado. Su tema se despide del ranking general con una cuenta atrás que empieza en ese momento ([PORTADA.md](PORTADA.md)).
 
-Las reglas las aplica el lector (`indexer/voteranking_indexer/engine.py`); los valores viven en `paradigma.py` y se cambian con variables de entorno. Detalle y ejemplos en [DATOS_EN_RED.md](DATOS_EN_RED.md), sección 4.
+Las reglas las aplica el lector (`indexer/voteranking_indexer/engine.py`); los valores viven en `paradigma.py` y se cambian con variables de entorno. Cada temporada guarda sus reglas al abrirse y las conserva: un cambio en el entorno solo vale para las temporadas que se abran después. Detalle y ejemplos en [DATOS_EN_RED.md](DATOS_EN_RED.md), secciones 4 y 4.9.
 
 ## 2. El recorrido del fan
 

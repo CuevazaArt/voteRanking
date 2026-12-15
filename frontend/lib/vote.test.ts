@@ -55,6 +55,9 @@ test("textos cortos", () => {
   assert.match(rejectionText("cooldown", R), /tiempo de espera/);
   assert.match(rejectionText("paid_cap", R), /todos tus votos pagados/);
   assert.match(rejectionText("archived_ranking", R), /archivado/);
+  // Un pago que la red registró como fallido (tec*) también recibe respuesta.
+  assert.match(rejectionText("payment_failed", R), /falló en la red/);
+  assert.match(rejectionText("payment_failed", EN.voto.rechazos), /failed on the network/);
   assert.match(rejectionText("algo-nuevo", R), /no contó/);
   assert.equal(rejectionText(undefined, R), R.otro);
 });

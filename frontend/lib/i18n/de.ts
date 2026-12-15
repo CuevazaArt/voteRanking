@@ -595,6 +595,7 @@ export const DE: Textos = {
       cooldown: "Die Wartezeit zum Verschieben deiner Gratis-Stimme ist noch nicht um.",
       paid_cap: "Du hast alle deine bezahlten Stimmen dieser Saison schon genutzt.",
       archived_ranking: "Dieses Ranking wurde archiviert und nimmt keine Stimmen mehr an.",
+      payment_failed: "Die Zahlung ist im Netzwerk fehlgeschlagen und wurde deshalb nicht als Stimme gezählt.",
       otro: "Der Blockchain-Leser hat diese Zahlung nicht als Stimme gezählt.",
     },
     gratis: "gratis",

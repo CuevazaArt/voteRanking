@@ -28,6 +28,10 @@ class ChainVote:
     memo: VoteMemo
     amount: int         # en la unidad mínima de la cadena (drops en XRPL)
     index: int = 0      # orden de la transacción dentro de su bloque
+    # Resultado que la red le dio al pago. Un pago que falló en la red (en
+    # XRPL, un código tec*) queda en el ledger pero no entrega nada: se lee
+    # igual para darle un veredicto al fan, y nunca cuenta como voto.
+    result: str = "tesSUCCESS"
 
 
 class ChainAdapter(Protocol):
@@ -36,6 +40,14 @@ class ChainAdapter(Protocol):
 
     def fetch_since(self, cursor: int | None) -> tuple[Iterable[ChainVote], int | None]:
         """Devuelve los votos nuevos y el cursor hasta donde se leyó."""
+        ...
+
+    def latest_block(self) -> int | None:
+        """El último bloque validado de la red, o None si no se sabe.
+
+        Sirve para notar que una red de prueba se reinició: sus bloques
+        vuelven a empezar desde abajo (ver ingest.RestartWatch).
+        """
         ...
 
 
