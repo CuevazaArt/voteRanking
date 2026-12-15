@@ -5,6 +5,7 @@
 // leer. El token nunca llega al navegador como texto.
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
+import { visitante } from "@/lib/contacto";
 
 const INDEXER = process.env.INDEXER_URL ?? process.env.NEXT_PUBLIC_INDEXER_URL ?? "";
 const COOKIE = "vr_foro";
@@ -52,6 +53,12 @@ async function relay(req: NextRequest, { params }: Ctx) {
     body = text;
     if (text.length > MAX_BODY) return fail(413, "too_big", "Eso es demasiado largo para mandarlo de una vez");
     headers["Content-Type"] = "application/json";
+  }
+  // El formulario de contacto limita los envíos por visitante (docs/CONTACTO.md):
+  // el lector recibe desde dónde se escribe y solo guarda una huella que cambia cada día.
+  if (write && parts.join("/") === "contacto") {
+    const quien = visitante(req.headers);
+    if (quien) headers["X-VR-Visitante"] = quien;
   }
 
   let upstream: Response;

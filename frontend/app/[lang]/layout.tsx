@@ -95,6 +95,8 @@ export default async function RootLayout({ children, params }: Props) {
             <Enlace href="/apoyar">{t.apoyo.enlaceDelPie}</Enlace>
             {" · "}
             <Enlace href="/identidad">{t.pie.identidad}</Enlace>
+            {" · "}
+            <Enlace href="/contacto">{t.pie.contacto}</Enlace>
           </p>
         </footer>
         </IdiomaProvider>

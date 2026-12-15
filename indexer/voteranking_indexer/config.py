@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
@@ -51,6 +52,9 @@ class Settings:
     admin_wallets: tuple[str, ...] = ()
     # Entrar al foro sin firmar, solo para desarrollo. Apagado por omisión.
     forum_practice: bool = False
+    # Llave para firmar los boletos del formulario de contacto. Es opcional:
+    # si falta, se deriva de la conexión a la base (que ya es secreta).
+    contact_secret: str = field(default="", repr=False)
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -69,7 +73,14 @@ class Settings:
             seed_example=os.environ.get("VR_SEED_EXAMPLE", "").lower() in {"1", "true", "si", "sí"},
             admin_wallets=tuple(w.strip() for w in os.environ.get("VR_ADMIN_WALLETS", "").split(",") if w.strip()),
             forum_practice=os.environ.get("VR_FORUM_PRACTICE", "").lower() in {"1", "true", "si", "sí"},
+            contact_secret=os.environ.get("VR_CONTACT_SECRET", ""),
         )
+
+    def contact_key(self) -> str:
+        """La llave de los boletos del formulario de contacto (contact.py)."""
+        if self.contact_secret:
+            return self.contact_secret
+        return hashlib.sha256(f"voteranking-contacto:{self.database_url}".encode()).hexdigest()
 
     def fetch_tx(self):
         """Lee una transacción de XRPL por su hash (para comprobar la huella de una lista)."""

@@ -69,4 +69,6 @@ Estos términos pueden actualizarse. La versión vigente y su fecha estarán sie
 
 ## 10. Contacto y ley aplicable
 
+Para escribir al equipo usa el formulario de contacto del sitio (página **Contacto**).
+
 [Pendiente: entidad responsable, correo de contacto, jurisdicción y ley aplicable.]

@@ -100,6 +100,7 @@ export const ES = {
       + "en los rankings. Los nombres se usan solo como opinión de los fans; las imágenes oficiales solo "
       + "con licencia y el fan art siempre como fan art.",
     identidad: "Cómo se ve y cómo suena voteRanking",
+    contacto: "Contacto",
   },
 
   /** La franja del pie que dice sobre qué cadena y con qué wallet funciona voteRanking (docs/INDICATIVOS.md). */
@@ -1166,6 +1167,114 @@ export const ES = {
       sinPagar: "También apoyas sin pagar nada: vota, propón rankings en el foro y comparte tus favoritos.",
       votar: "Ir a votar",
       foro: "Ir al foro",
+    },
+  },
+
+  /** El formulario de contacto y su bandeja (docs/CONTACTO.md). */
+  contacto: {
+    pagina: {
+      titulo: "Contacto",
+      descripcion:
+        "Escribe al equipo de voteRanking sobre tus datos, el retiro de un contenido, prensa o un problema "
+        + "con el sitio. Al enviar recibes un folio.",
+      entrada: "Para los asuntos que necesitan al equipo. Tu mensaje lo lee una persona.",
+    },
+    /** Lo que no va por aquí. `{enlace:…}` envuelve las palabras que llevan a ese lugar. */
+    antes: {
+      titulo: "Antes de escribir",
+      foro: "Las ideas, las opiniones y los rankings nuevos van en {enlace:el foro}.",
+      seguridad: "Un fallo de seguridad se avisa en privado: {enlace:cómo avisar}.",
+    },
+    formulario: {
+      titulo: "Escríbenos",
+      motivo: "¿Sobre qué escribes?",
+      motivos: {
+        privacy: "Mis datos",
+        takedown: "Retirar un contenido",
+        press: "Prensa y colaboraciones",
+        support: "Algo no funciona",
+        other: "Otro asunto",
+      },
+      /** Una línea que explica el motivo elegido. */
+      ayudas: {
+        privacy: "Para pedir acceso, corrección o eliminación de los datos tuyos que voteRanking guarda fuera de la cadena.",
+        takedown: "Para pedir que se retire algo del sitio: por derechos de autor, por una marca o por privacidad.",
+        press: "Para entrevistas, notas y propuestas de colaboración.",
+        support: "Para avisar de algo que falla en el sitio.",
+        other: "Para lo que no cabe en los demás motivos.",
+      },
+      nombre: "Tu nombre",
+      correo: "Tu correo",
+      correoAyuda: "Solo para responderte. No se publica.",
+      contenido: "¿Qué contenido?",
+      contenidoAyuda:
+        "Su enlace, o el nombre del ranking y del candidato. Si eres titular de derechos, di en el mensaje cuál es tu obra.",
+      mensaje: "Tu mensaje",
+      /** Cuánto falta para el detalle mínimo. */
+      faltan: (n: number) =>
+        `Cuéntanos un poco más: ${n === 1 ? "falta" : "faltan"} ${cuenta(n, "carácter", "caracteres")}.`,
+      suficiente: "Con eso basta. Puedes dar más detalle si quieres.",
+      confirmo: "Confirmo que lo que escribo es verdadero y que es un asunto real.",
+      /** El campo trampa: solo lo oye quien usa lector de pantalla, por si llega a él. */
+      trampa: "Deja este campo vacío",
+      guardamos:
+        "Guardamos lo que escribes aquí y la fecha, para poder atenderte. Sin rastreadores ni servicios de terceros.",
+      enviar: "Enviar mensaje",
+      enviando: "Enviando",
+      cerrado: "El formulario se abre cuando su servidor esté en marcha. Vuelve a intentarlo más tarde.",
+      bandeja: "Abrir la bandeja de contacto",
+    },
+    recibo: {
+      sello: "Recibido",
+      titulo: "Tu mensaje llegó",
+      folio: "Tu folio",
+      copiar: "Copiar folio",
+      copiado: "Folio copiado",
+      recibidoEl: (fecha: string) => `Recibido el ${fecha}.`,
+      guarda: "Guarda este folio: identifica tu mensaje si vuelves a escribirnos.",
+      sigue:
+        "Lo leerá una persona del equipo. voteRanking es un proyecto pequeño: respondemos en cuanto podemos, "
+        + "sin plazos garantizados.",
+      respuesta: (correo: string) => `Si hace falta responderte, te escribiremos a ${correo}.`,
+      otro: "Escribir otro mensaje",
+      volver: "Volver al inicio",
+    },
+    /** La frase para cada código con que el servidor rechaza un mensaje (lib/contacto.ts). */
+    errores: {
+      error: "No se pudo enviar el mensaje. Inténtalo otra vez.",
+      offline: "No hay conexión. Revisa tu internet e inténtalo otra vez.",
+      no_server: "El servidor no responde ahora. Inténtalo en un momento.",
+      bad_data: "Revisa los datos: algo no tiene el formato esperado.",
+      bad_origin: "El mensaje solo se puede enviar desde voteRanking.",
+      bad_ticket: "El formulario venció. Ya lo renovamos: envía de nuevo.",
+      too_fast: "Eso fue muy rápido. Revisa tu mensaje y envíalo en unos segundos.",
+      trap: "No pudimos recibir el mensaje. Recarga la página e inténtalo de nuevo.",
+      bad_reason: "Elige sobre qué escribes.",
+      bad_name: "Escribe tu nombre, de 2 a 80 caracteres.",
+      bad_email: "Ese correo no parece un correo. Revísalo.",
+      bad_content: "Di qué contenido pides retirar: su enlace, o el ranking y el candidato.",
+      too_short: "Cuéntanos un poco más: el mensaje necesita más detalle.",
+      too_long: "El mensaje es demasiado largo: el máximo son 4,000 caracteres.",
+      not_confirmed: "Marca la casilla para confirmar que tu mensaje es verdadero.",
+      duplicate: "Ese mensaje ya lo recibimos. No hace falta enviarlo otra vez.",
+      rate_limited: "Llegaste al límite de mensajes por día. Vuelve mañana.",
+      contact_full: "Hoy llegaron demasiados mensajes. Inténtalo mañana.",
+      busy: "No pudimos darte un folio. Inténtalo en un momento.",
+    },
+    bandeja: {
+      tituloDePagina: "Bandeja de contacto",
+      titulo: "Bandeja de contacto",
+      entrada: "Los mensajes que llegan por el formulario de contacto. Solo los ve el admin.",
+      soloAdmin: "Esta bandeja es solo para el admin del sitio.",
+      filtros: { new: "Nuevos", attended: "Atendidos", discarded: "Descartados", all: "Todos" },
+      estados: { new: "Nuevo", attended: "Atendido", discarded: "Descartado" },
+      acciones: { attended: "Marcar atendido", discarded: "Descartar", new: "Volver a nuevo" },
+      vacia: "No hay mensajes aquí.",
+      contenido: "Contenido señalado",
+      idioma: "Idioma de la página",
+      responder: "Responder por correo",
+      mas: "Ver más antiguos",
+      fallo: "No se pudo cargar la bandeja.",
     },
   },
 

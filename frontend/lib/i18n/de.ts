@@ -99,6 +99,7 @@ export const DE: Textos = {
       + "Rankings vorkommen. Die Namen stehen hier nur als Meinung der Fans; offizielle Bilder nur mit "
       + "Lizenz, und Fan-Art immer als Fan-Art.",
     identidad: "So sieht voteRanking aus, und so klingt es",
+    contacto: "Kontakt",
   },
 
   indicativos: {
@@ -1254,6 +1255,110 @@ export const DE: Textos = {
         + "deine Favoriten.",
       votar: "Zur Abstimmung",
       foro: "Zum Forum",
+    },
+  },
+
+  /** El formulario de contacto y su bandeja (docs/CONTACTO.md). */
+  contacto: {
+    pagina: {
+      titulo: "Kontakt",
+      descripcion:
+        "Schreib dem Team von voteRanking: zu deinen Daten, zum Entfernen eines Inhalts, für Presseanfragen "
+        + "oder bei einem Problem mit der Seite. Nach dem Senden bekommst du eine Vorgangsnummer.",
+      entrada: "Für Anliegen, die das Team braucht. Deine Nachricht liest ein Mensch.",
+    },
+    antes: {
+      titulo: "Bevor du schreibst",
+      foro: "Ideen, Meinungen und neue Rankings gehören in {enlace:das Forum}.",
+      seguridad: "Eine Sicherheitslücke meldest du vertraulich: {enlace:so meldest du sie}.",
+    },
+    formulario: {
+      titulo: "Schreib uns",
+      motivo: "Worum geht es?",
+      motivos: {
+        privacy: "Meine Daten",
+        takedown: "Inhalt entfernen",
+        press: "Presse und Kooperationen",
+        support: "Etwas funktioniert nicht",
+        other: "Anderes Anliegen",
+      },
+      ayudas: {
+        privacy:
+          "Für Auskunft, Berichtigung oder Löschung deiner Daten, die voteRanking außerhalb der Blockchain speichert.",
+        takedown: "Damit etwas von der Seite entfernt wird: wegen Urheberrecht, einer Marke oder der Privatsphäre.",
+        press: "Für Interviews, Berichte und Vorschläge zur Zusammenarbeit.",
+        support: "Um zu melden, dass auf der Seite etwas nicht funktioniert.",
+        other: "Für alles, was zu den anderen Themen nicht passt.",
+      },
+      nombre: "Dein Name",
+      correo: "Deine E-Mail-Adresse",
+      correoAyuda: "Nur, um dir zu antworten. Sie wird nicht veröffentlicht.",
+      contenido: "Welcher Inhalt?",
+      contenidoAyuda:
+        "Sein Link oder der Name des Rankings und des Kandidaten. Wenn dir die Rechte gehören, nenne in der Nachricht dein Werk.",
+      mensaje: "Deine Nachricht",
+      faltan: (n: number) =>
+        `Erzähl uns etwas mehr: Es ${n === 1 ? "fehlt" : "fehlen"} noch ${cuenta(n, "Zeichen", "Zeichen")}.`,
+      suficiente: "Das reicht. Du kannst gern noch mehr schreiben.",
+      confirmo: "Ich bestätige, dass meine Angaben wahr sind und es um ein echtes Anliegen geht.",
+      trampa: "Dieses Feld bitte leer lassen",
+      guardamos:
+        "Wir speichern, was du hier schreibst, und das Datum, um dir helfen zu können. Ohne Tracker und ohne Dienste Dritter.",
+      enviar: "Nachricht senden",
+      enviando: "Wird gesendet",
+      cerrado: "Das Formular öffnet, sobald sein Server läuft. Versuch es später noch einmal.",
+      bandeja: "Kontakt-Postfach öffnen",
+    },
+    recibo: {
+      sello: "Eingegangen",
+      titulo: "Deine Nachricht ist angekommen",
+      folio: "Deine Vorgangsnummer",
+      copiar: "Nummer kopieren",
+      copiado: "Nummer kopiert",
+      recibidoEl: (fecha: string) => `Eingegangen am ${fecha}.`,
+      guarda: "Bewahre diese Nummer auf: Mit ihr finden wir deine Nachricht, wenn du uns wieder schreibst.",
+      sigue:
+        "Ein Mensch aus dem Team liest sie. voteRanking ist ein kleines Projekt: Wir antworten, sobald wir können, "
+        + "ohne feste Fristen.",
+      respuesta: (correo: string) => `Wenn wir dir antworten müssen, schreiben wir an ${correo}.`,
+      otro: "Noch eine Nachricht schreiben",
+      volver: "Zurück zur Startseite",
+    },
+    errores: {
+      error: "Die Nachricht konnte nicht gesendet werden. Versuch es noch einmal.",
+      offline: "Keine Verbindung. Prüf dein Internet und versuch es noch einmal.",
+      no_server: "Der Server antwortet gerade nicht. Versuch es gleich noch einmal.",
+      bad_data: "Prüf die Angaben: Etwas hat nicht das erwartete Format.",
+      bad_origin: "Die Nachricht lässt sich nur von voteRanking aus senden.",
+      bad_ticket: "Das Formular ist abgelaufen. Wir haben es erneuert: Sende noch einmal.",
+      too_fast: "Das ging sehr schnell. Prüf deine Nachricht und sende sie in ein paar Sekunden.",
+      trap: "Wir konnten die Nachricht nicht annehmen. Lade die Seite neu und versuch es noch einmal.",
+      bad_reason: "Wähle, worum es geht.",
+      bad_name: "Schreib deinen Namen, 2 bis 80 Zeichen.",
+      bad_email: "Das sieht nicht nach einer E-Mail-Adresse aus. Prüf sie.",
+      bad_content: "Sag, welcher Inhalt entfernt werden soll: sein Link oder das Ranking und der Kandidat.",
+      too_short: "Erzähl uns etwas mehr: Die Nachricht braucht mehr Einzelheiten.",
+      too_long: "Die Nachricht ist zu lang: Höchstens 4.000 Zeichen.",
+      not_confirmed: "Setz das Häkchen, um zu bestätigen, dass deine Nachricht wahr ist.",
+      duplicate: "Diese Nachricht haben wir schon erhalten. Du musst sie nicht noch einmal senden.",
+      rate_limited: "Du hast das Tageslimit für Nachrichten erreicht. Komm morgen wieder.",
+      contact_full: "Heute sind zu viele Nachrichten eingegangen. Versuch es morgen.",
+      busy: "Wir konnten keine Vorgangsnummer vergeben. Versuch es gleich noch einmal.",
+    },
+    bandeja: {
+      tituloDePagina: "Kontakt-Postfach",
+      titulo: "Kontakt-Postfach",
+      entrada: "Die Nachrichten aus dem Kontaktformular. Nur der Admin sieht sie.",
+      soloAdmin: "Dieses Postfach ist nur für den Admin der Seite.",
+      filtros: { new: "Neu", attended: "Erledigt", discarded: "Verworfen", all: "Alle" },
+      estados: { new: "Neu", attended: "Erledigt", discarded: "Verworfen" },
+      acciones: { attended: "Als erledigt markieren", discarded: "Verwerfen", new: "Zurück auf neu" },
+      vacia: "Hier gibt es keine Nachrichten.",
+      contenido: "Genannter Inhalt",
+      idioma: "Sprache der Seite",
+      responder: "Per E-Mail antworten",
+      mas: "Ältere anzeigen",
+      fallo: "Das Postfach konnte nicht geladen werden.",
     },
   },
 

@@ -999,3 +999,68 @@ details.sheet-share[open] summary { margin-bottom: 8px; }
   .support-link, .support-button { border: 1px solid ButtonText; }
   .amount input:checked + span { outline: 2px solid Highlight; }
 }
+
+/* ---- Contacto (docs/CONTACTO.md) ----
+   El formulario y su recibo con folio. El motivo se elige con los mismos
+   boletos de radio del apoyo, en letra de texto para que quepan las frases. */
+.contact {
+  border-top: 6px solid var(--turquesa);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--turquesa) 16%, transparent), var(--panel) 60%);
+}
+.contact h2:focus { outline: none; }
+.contact-form { max-width: none; }
+.contact-form .reasons { margin-bottom: 2px; }
+.reasons .amount span {
+  min-height: 48px; min-width: 0; padding: 8px 14px;
+  font-family: var(--font-cuerpo); font-stretch: normal; font-weight: 700; font-size: 1rem;
+}
+.reasons .amount:hover span { border-color: var(--turquesa); }
+.reasons .amount input:checked + span { background: var(--turquesa); border-color: var(--turquesa); }
+.reason-help { min-height: 1.4em; margin: 0; }
+.contact-form input[aria-invalid="true"], .contact-form textarea[aria-invalid="true"] {
+  border-color: var(--rosa); border-width: 2px;
+}
+.contact-form [data-ok="true"] { color: var(--lima); }
+.contact-form p { margin: 6px 0 0; }
+.contact-form .contact-confirm { margin-top: 10px; align-items: flex-start; font-weight: 400; }
+.contact-form .contact-confirm input { flex: none; margin-top: 2px; min-height: 0; padding: 0; }
+.contact-form .sheet-actions { margin-top: 8px; }
+.contact-form button .waiting { color: inherit; }
+.contact-problem:empty { display: none; }
+/* El campo trampa: fuera de la vista y del teclado; solo lo llena un programa. */
+.contact-extra { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.contact-before { margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.contact-before h3 { margin: 0 0 6px; font-size: 1rem; }
+.contact-before ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; color: var(--muted); }
+
+.contact-receipt { display: grid; gap: 10px; justify-items: start; }
+.contact-receipt p { margin: 0; max-width: 60ch; }
+.contact-receipt .stamp { justify-self: start; color: var(--turquesa); border-color: var(--turquesa); }
+.folio {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; width: 100%;
+  padding: 14px 16px; border: 2px dashed var(--cempasuchil); border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.28);
+}
+.folio-label { flex-basis: 100%; color: var(--muted); font-size: 0.9rem; }
+.folio-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.06em;
+  overflow-wrap: anywhere; user-select: all;
+}
+.folio .folio-code { font-size: clamp(1.5rem, 7vw, 2.2rem); color: var(--cempasuchil); }
+
+/* La bandeja del admin. */
+.inbox-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.inbox-filters button[aria-pressed="true"] { border-color: var(--turquesa); color: var(--turquesa); font-weight: 800; }
+.inbox { list-style: none; padding: 0; margin: 0; }
+.inbox-item { border-top: 1px solid var(--line); padding: 12px 0; display: grid; gap: 6px; }
+.inbox-item p { margin: 0; }
+.inbox-item[data-status="new"] { border-left: 4px solid var(--cempasuchil); padding-left: 10px; }
+.inbox-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; color: var(--muted); font-size: 0.9rem; }
+.inbox-meta .folio-code { color: var(--text); }
+.inbox-from a, .inbox-ref { overflow-wrap: anywhere; }
+.inbox-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (forced-colors: active) {
+  .folio { border-color: CanvasText; }
+  .inbox-filters button[aria-pressed="true"] { outline: 2px solid Highlight; }
+}

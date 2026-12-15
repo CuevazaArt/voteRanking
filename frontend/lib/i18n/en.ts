@@ -107,6 +107,7 @@ export const EN: Textos = {
       + "in the rankings. Names are used only as fan opinion; official images only under license, "
       + "and fan art is always labeled as fan art.",
     identidad: "How voteRanking looks and sounds",
+    contacto: "Contact",
   },
 
   indicativos: {
@@ -1211,6 +1212,108 @@ export const EN: Textos = {
         + "favorites.",
       votar: "Go vote",
       foro: "Go to the forum",
+    },
+  },
+
+  /** El formulario de contacto y su bandeja (docs/CONTACTO.md). */
+  contacto: {
+    pagina: {
+      titulo: "Contact",
+      descripcion:
+        "Write to the voteRanking team about your data, taking content down, press, or a problem "
+        + "with the site. When you send it, you get a reference number.",
+      entrada: "For matters that need the team. A person reads your message.",
+    },
+    antes: {
+      titulo: "Before you write",
+      foro: "Ideas, opinions and new rankings go in {enlace:the forum}.",
+      seguridad: "A security flaw is reported in private: {enlace:how to report it}.",
+    },
+    formulario: {
+      titulo: "Write to us",
+      motivo: "What are you writing about?",
+      motivos: {
+        privacy: "My data",
+        takedown: "Take content down",
+        press: "Press and partnerships",
+        support: "Something isn't working",
+        other: "Something else",
+      },
+      ayudas: {
+        privacy: "To ask for access to, correction of, or deletion of the data about you that voteRanking keeps off-chain.",
+        takedown: "To ask for something to be removed from the site: over copyright, a trademark, or privacy.",
+        press: "For interviews, stories and partnership proposals.",
+        support: "To tell us about something that's broken on the site.",
+        other: "For anything that doesn't fit the other topics.",
+      },
+      nombre: "Your name",
+      correo: "Your email",
+      correoAyuda: "Only to reply to you. It isn't published.",
+      contenido: "Which content?",
+      contenidoAyuda:
+        "Its link, or the name of the ranking and the candidate. If you hold the rights, say in the message which work is yours.",
+      mensaje: "Your message",
+      faltan: (n: number) => `Tell us a little more: ${cuenta(n, "more character", "more characters")} to go.`,
+      suficiente: "That's enough. You can add more detail if you like.",
+      confirmo: "I confirm that what I'm writing is true and that this is a real matter.",
+      trampa: "Leave this field empty",
+      guardamos:
+        "We keep what you write here and the date, so we can help you. No trackers and no third-party services.",
+      enviar: "Send message",
+      enviando: "Sending",
+      cerrado: "The form opens once its server is up and running. Try again later.",
+      bandeja: "Open the contact inbox",
+    },
+    recibo: {
+      sello: "Received",
+      titulo: "Your message arrived",
+      folio: "Your reference number",
+      copiar: "Copy number",
+      copiado: "Number copied",
+      recibidoEl: (fecha: string) => `Received on ${fecha}.`,
+      guarda: "Keep this number: it identifies your message if you write to us again.",
+      sigue:
+        "A person on the team will read it. voteRanking is a small project: we reply as soon as we can, "
+        + "with no guaranteed timeframe.",
+      respuesta: (correo: string) => `If we need to reply, we'll write to ${correo}.`,
+      otro: "Write another message",
+      volver: "Back to the start",
+    },
+    errores: {
+      error: "The message couldn't be sent. Try again.",
+      offline: "There's no connection. Check your internet and try again.",
+      no_server: "The server isn't responding right now. Try again in a moment.",
+      bad_data: "Check the details: something isn't in the expected format.",
+      bad_origin: "The message can only be sent from voteRanking.",
+      bad_ticket: "The form expired. We've renewed it: send again.",
+      too_fast: "That was very fast. Check your message and send it in a few seconds.",
+      trap: "We couldn't receive the message. Reload the page and try again.",
+      bad_reason: "Choose what you're writing about.",
+      bad_name: "Write your name, 2 to 80 characters.",
+      bad_email: "That doesn't look like an email address. Check it.",
+      bad_content: "Say which content you want taken down: its link, or the ranking and the candidate.",
+      too_short: "Tell us a little more: the message needs more detail.",
+      too_long: "The message is too long: the maximum is 4,000 characters.",
+      not_confirmed: "Tick the box to confirm that your message is true.",
+      duplicate: "We already received that message. There's no need to send it again.",
+      rate_limited: "You've reached the daily message limit. Come back tomorrow.",
+      contact_full: "Too many messages arrived today. Try again tomorrow.",
+      busy: "We couldn't give you a reference number. Try again in a moment.",
+    },
+    bandeja: {
+      tituloDePagina: "Contact inbox",
+      titulo: "Contact inbox",
+      entrada: "The messages that arrive through the contact form. Only the admin sees them.",
+      soloAdmin: "This inbox is only for the site's admin.",
+      filtros: { new: "New", attended: "Handled", discarded: "Discarded", all: "All" },
+      estados: { new: "New", attended: "Handled", discarded: "Discarded" },
+      acciones: { attended: "Mark as handled", discarded: "Discard", new: "Back to new" },
+      vacia: "There are no messages here.",
+      contenido: "Content pointed out",
+      idioma: "Page language",
+      responder: "Reply by email",
+      mas: "See older ones",
+      fallo: "The inbox couldn't be loaded.",
     },
   },
 
