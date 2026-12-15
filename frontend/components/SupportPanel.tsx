@@ -7,7 +7,7 @@ import {
 import { celebrateSupport } from "@/lib/celebrate";
 import type { SignPrompt } from "@/lib/wallets";
 import { Enlace, useDecir, useTextos } from "./Idioma";
-import { useWallet } from "./WalletProvider";
+import { useAlAcercarse, useWallet } from "./WalletProvider";
 
 type Step = "choose" | "sign" | "done";
 type Done = { unidades: number; txid?: string; practice: boolean };
@@ -25,6 +25,7 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
   const t = todos.apoyo;
   const decir = useDecir();
   const wallet = useWallet();
+  const acercarse = useAlAcercarse();
   const forma = formaParaCadena(wallet.chain.id);
   const practice = wallet.connector.practice;
   const id = useId();
@@ -168,14 +169,14 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
           {!wallet.account ? (
             <div className="support-go">
               {!practice && <p>{t.panel.paraApoyar}</p>}
-              <button type="button" onClick={() => void wallet.connect()} disabled={wallet.busy}>
+              <button type="button" onClick={() => void wallet.connect()} disabled={wallet.busy} {...acercarse}>
                 {wallet.busy ? t.panel.conectando : practice ? t.panel.conectarPractica : t.panel.conectar}
               </button>
               <p className="note"><Enlace href="/guia/wallet">{t.panel.guia}</Enlace></p>
             </div>
           ) : (
             <div className="support-go">
-              <button type="submit" className="support-button" disabled={blocked}>
+              <button type="submit" className="support-button" disabled={blocked} {...acercarse}>
                 <span aria-hidden="true">♥</span>{" "}
                 {amount.ok ? t.panel.apoyar(say(amount.unidades)) : t.boton}
               </button>

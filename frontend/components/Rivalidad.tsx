@@ -1,5 +1,5 @@
 import type { Carrera, Rivalidad } from "@/lib/rivalidad";
-import type { Textos } from "@/lib/i18n";
+import type { Textos } from "@/lib/i18n/es";
 import Rico from "./Rico";
 
 type T = Textos["permanencia"]["rivalidad"];

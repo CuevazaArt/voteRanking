@@ -1,4 +1,4 @@
-import { Xumm } from "xumm";
+import type { Xumm } from "xumm";
 import { buildVoteMemo } from "@/lib/memo";
 import type { ChainInfo } from "@/lib/chains";
 import { WalletProblem, type SignPrompt, type WalletConnector } from "./types";
@@ -6,10 +6,25 @@ import { WalletProblem, type SignPrompt, type WalletConnector } from "./types";
 const API_KEY = process.env.NEXT_PUBLIC_XAMAN_API_KEY ?? "";
 export const XAMAN_READY = API_KEY !== "";
 
+// La librería de Xaman (xumm) pesa: no viaja con la página. Se descarga con
+// import() la primera vez que hace falta (conectar, firmar) o cuando la
+// persona se acerca al botón de conectar (`prepare`), y después se reutiliza.
 let xumm: Xumm | null = null;
-const getXumm = () => {
+let cargando: Promise<Xumm> | null = null;
+
+function cargarXumm(): Promise<Xumm> {
+  if (!API_KEY) return Promise.reject(new WalletProblem("sin_clave"));
+  cargando ??= import("xumm").then(({ Xumm }) => (xumm ??= new Xumm(API_KEY)));
+  // Si la descarga falla (sin red), el siguiente intento vuelve a probar.
+  cargando.catch(() => { cargando = null; });
+  return cargando;
+}
+
+/** La instancia de Xaman. Si ya está descargada se usa enseguida, sin
+ * esperar: así la ventana de Xaman sale pegada al toque de la persona. */
+const getXumm = async (): Promise<Xumm> => {
   if (!API_KEY) throw new WalletProblem("sin_clave");
-  return (xumm ??= new Xumm(API_KEY));
+  return xumm ?? cargarXumm();
 };
 
 // Las partes de la respuesta de Xaman que usa el voto.
@@ -28,7 +43,7 @@ type Payloads = {
 async function request(chain: ChainInfo, txjson: Record<string, unknown>, submit: boolean,
                        onPrompt?: (prompt: SignPrompt) => void) {
   if (!chain.xamanNetwork) throw new WalletProblem("no_es_prueba", chain.name);
-  const payloads = getXumm().payload as unknown as Payloads | undefined;
+  const payloads = (await getXumm()).payload as unknown as Payloads | undefined;
   if (!payloads) throw new WalletProblem("no_lista");
   const result = await payloads.createAndSubscribe(
     { txjson, options: { submit, force_network: chain.xamanNetwork } },
@@ -53,8 +68,12 @@ export const xaman: WalletConnector = {
   label: "Xaman",
   practice: false,
 
+  prepare() {
+    if (API_KEY) cargarXumm().catch(() => {});
+  },
+
   async connect() {
-    const x = getXumm();
+    const x = await getXumm();
     await x.authorize();
     const account = await x.user.account;
     if (!account) throw new WalletProblem("sin_cuenta");
@@ -67,7 +86,7 @@ export const xaman: WalletConnector = {
 
   async signVote({ chain, projectAccount, community, ranking, candidate, amount, move }, onPrompt) {
     if (!chain.xamanNetwork) throw new WalletProblem("no_es_prueba", chain.name);
-    const payloads = getXumm().payload as unknown as Payloads | undefined;
+    const payloads = (await getXumm()).payload as unknown as Payloads | undefined;
     if (!payloads) throw new WalletProblem("no_lista");
     const result = await payloads.createAndSubscribe(
       {

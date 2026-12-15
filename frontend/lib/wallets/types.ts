@@ -40,6 +40,9 @@ export type WalletConnector = {
   connect(chain: ChainInfo): Promise<string>;
   // La dirección de una sesión anterior, si sigue abierta. No abre nada.
   restore?(chain: ChainInfo): Promise<string | null>;
+  // Empieza a descargar lo que la wallet necesita para firmar, sin abrir nada.
+  // Se llama cuando la persona se acerca al botón, para que al tocarlo ya esté.
+  prepare?(): void;
   disconnect(): Promise<void>;
   // Pide firmar el pago de voto. `onPrompt` recibe cómo mostrar la solicitud.
   signVote(req: VoteRequest, onPrompt?: (prompt: SignPrompt) => void): Promise<SignResult>;

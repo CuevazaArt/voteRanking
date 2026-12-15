@@ -9,8 +9,9 @@ function Cargando() {
   return <div className="chart-loading">{useTextos().graficas.cargando}</div>;
 }
 
-// ECharts solo corre en el navegador.
-const ReactECharts = dynamic(() => import("echarts-for-react"), {
+// ECharts solo corre en el navegador, y llega en su propio pedazo, con solo
+// las piezas que usamos (GraficaECharts.tsx).
+const ReactECharts = dynamic(() => import("./GraficaECharts"), {
   ssr: false,
   loading: () => <Cargando />,
 });

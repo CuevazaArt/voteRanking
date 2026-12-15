@@ -36,7 +36,7 @@ Todo en `frontend/lib/i18n/`:
 | `rico.ts` | Las frases con piezas dentro: `"Va primero {lider}"`, `"Lee la {guia:guía de wallet}"`. Cada idioma pone las marcas donde le suene natural. |
 | `comparar.ts` | Compara un diccionario con el de origen; lo usan las pruebas. |
 
-En las páginas del servidor los textos se piden con `textos(lang)`; en los componentes del navegador, con `useTextos()` (`components/Idioma.tsx`). Los enlaces internos usan `<Enlace>` (o `useRuta()`), que conservan el idioma. Los errores del foro y de la wallet viajan como código y se dicen con `useDecir()` (`lib/problemas.ts`).
+En las páginas del servidor los textos se piden con `textos(lang)`; en los componentes del navegador, con `useTextos()` (`components/Idioma.tsx`). Al navegador solo viaja el diccionario del idioma de la página: cada idioma tiene su proveedor en `components/idiomas/` (un pedazo de JavaScript por idioma), y ningún componente del navegador importa `lib/i18n/index.ts`, que trae los seis (las pruebas de `lib/carga.test.ts` lo vigilan). Los enlaces internos usan `<Enlace>` (o `useRuta()`), que conservan el idioma. Los errores del foro y de la wallet viajan como código y se dicen con `useDecir()` (`lib/problemas.ts`).
 
 ## Qué se traduce y qué no
 
@@ -55,6 +55,7 @@ En las páginas del servidor los textos se piden con `textos(lang)`; en los comp
 1. Una línea en `IDIOMAS` (`lib/i18n/idiomas.ts`): código, nombre en su propia lengua y localidad.
 2. Su diccionario en `lib/i18n/`, copiando `es.ts` y traduciendo. Mismas claves, mismas `{marcas}`, mismas funciones.
 3. Su entrada en `DICCIONARIOS` (`lib/i18n/index.ts`).
+4. Su proveedor para el navegador: `components/idiomas/<código>.tsx` (copiando `es.tsx`) y su línea en `components/idiomas/index.tsx`.
 
 Nada más: las rutas, el botón, los `hreflang` y las pruebas salen de la lista. TypeScript avisa si al diccionario le falta o le sobra algo.
 

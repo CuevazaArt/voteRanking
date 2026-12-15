@@ -15,7 +15,7 @@ import { Enlace, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
 import { FraseDeRivalidad } from "./Rivalidad";
-import { useWallet } from "./WalletProvider";
+import { useAlAcercarse, useWallet } from "./WalletProvider";
 
 const TOPE = 30; // los mismos rankings que manda el lector, como mucho
 
@@ -66,6 +66,7 @@ export default function MyVotes() {
   const todos = useTextos();
   const t = todos.permanencia.misVotos;
   const wallet = useWallet();
+  const acercarse = useAlAcercarse();
   const { account, connector, busy } = wallet;
   const practice = connector.practice;
   const chainId = wallet.chain.id;
@@ -91,7 +92,7 @@ export default function MyVotes() {
       <section className="card my-door">
         <p>{t.sinWallet}</p>
         <p className="my-actions">
-          <button type="button" disabled={busy} onClick={() => void wallet.connect()}>
+          <button type="button" disabled={busy} onClick={() => void wallet.connect()} {...acercarse}>
             {busy ? todos.wallet.conectando : practice ? todos.wallet.practica : todos.wallet.conectar}
           </button>
           <Enlace href="/">{t.irARankings}</Enlace>

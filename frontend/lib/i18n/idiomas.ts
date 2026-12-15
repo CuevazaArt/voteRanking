@@ -8,7 +8,8 @@
 // el inglés es siempre el punto de partida.
 //
 // Para sumar un idioma: una línea en IDIOMAS, su diccionario en este
-// directorio (copiando es.ts) y su entrada en index.ts. Nada más.
+// directorio (copiando es.ts), su entrada en index.ts y su proveedor para el
+// navegador en components/idiomas/. Nada más.
 
 /** Los idiomas, en el orden en que salen en el botón. El primero es el de partida. */
 export const IDIOMAS = [

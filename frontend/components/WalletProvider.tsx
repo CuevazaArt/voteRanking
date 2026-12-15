@@ -71,11 +71,25 @@ export function useWallet(): Wallet {
   return wallet;
 }
 
+/**
+ * Para los botones que conectan o firman: al acercarse el puntero, el dedo o
+ * el foco, la wallet empieza a descargar lo que necesita (la librería de
+ * Xaman no viaja con la página). Así, al tocar, ya está lista.
+ */
+export function useAlAcercarse() {
+  const { connector } = useWallet();
+  return useMemo(() => {
+    const preparar = () => connector.prepare?.();
+    return { onPointerEnter: preparar, onFocus: preparar, onTouchStart: preparar };
+  }, [connector]);
+}
+
 // En la cabecera: conectar la wallet o ver cuál está conectada.
 export function WalletChip() {
   const { account, busy, connector, connect, disconnect } = useWallet();
   const todos = useTextos();
   const t = todos.wallet;
+  const acercarse = useAlAcercarse();
   const root = useRef<HTMLSpanElement>(null);
   const used = useRef(false); // la persona acaba de usar el chip: el foco se queda en él
 
@@ -89,7 +103,7 @@ export function WalletChip() {
   return (
     <span ref={root} className="wallet-slot">
       {!account ? (
-        <button type="button" className="wallet-chip" disabled={busy}
+        <button type="button" className="wallet-chip" disabled={busy} {...acercarse}
                 onClick={() => { used.current = true; void connect(); }}>
           {busy ? t.conectando : connector.practice ? t.practica : t.conectar}
         </button>
