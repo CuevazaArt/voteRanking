@@ -230,6 +230,7 @@ class Store:
             rows = conn.execute(
                 "SELECT c.slug AS community, c.name AS community_name, r.slug AS ranking, r.title, "
                 "       r.status, d.slug AS dimension, d.name AS dimension_name, g.slug AS general, "
+                "       rg.slug::text AS region, gr.slug::text AS \"group\", "
                 "       s.number AS season, "
                 "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v WHERE v.season_id = s.id "
                 "          AND v.accepted AND v.replaced_at IS NULL) AS votes, "
@@ -238,6 +239,8 @@ class Store:
                 "FROM rankings r JOIN nodes c ON c.id = r.community_id "
                 "LEFT JOIN nodes d ON d.id = r.dimension_id "
                 "LEFT JOIN rankings g ON g.id = r.general_ranking_id "
+                "LEFT JOIN nodes rg ON rg.id = r.region_id "
+                "LEFT JOIN rankings gr ON gr.id = r.group_ranking_id "
                 "LEFT JOIN seasons s ON s.ranking_id = r.id AND s.starts_at <= now() "
                 "     AND (s.ends_at IS NULL OR s.ends_at > now()) "
                 "WHERE r.status <> 'archived' "
@@ -251,9 +254,11 @@ class Store:
         return conn.execute(
             "SELECT r.id, r.title, r.description, r.status, r.cost_unit, r.move_cooldown_seconds, "
             "       r.general_ranking_id, a.slug AS anchor, d.slug AS dimension, "
-            "       c.name AS community_name, d.name AS dimension_name "
+            "       c.name AS community_name, d.name AS dimension_name, "
+            "       r.group_ranking_id, rg.slug::text AS region, rg.name AS region_name "
             "FROM rankings r JOIN nodes c ON c.id = r.community_id "
             "JOIN nodes a ON a.id = r.anchor_node_id LEFT JOIN nodes d ON d.id = r.dimension_id "
+            "LEFT JOIN nodes rg ON rg.id = r.region_id "
             "WHERE c.slug = %s AND r.slug = %s",
             (community, ranking),
         ).fetchone()
@@ -341,6 +346,17 @@ class Store:
                 "WHERE (r.id = %s OR r.general_ranking_id = %s) AND r.id <> %s ORDER BY r.slug",
                 (general_id, general_id, info["id"]),
             ).fetchall()
+            # Los hermanos por región (migración 0011): si este ranking agrupa,
+            # sus hermanos; si es un hermano, el que agrupa y los demás.
+            group_id = info["group_ranking_id"] or info["id"]
+            regional = conn.execute(
+                "SELECT r.slug::text AS ranking, r.title, rg.slug::text AS region, rg.name AS region_name, "
+                "       r.group_ranking_id IS NULL AS is_group "
+                "FROM rankings r LEFT JOIN nodes rg ON rg.id = r.region_id "
+                "WHERE (r.id = %s OR r.group_ranking_id = %s) AND r.id <> %s AND r.status <> 'archived' "
+                "ORDER BY rg.slug NULLS FIRST, r.slug",
+                (group_id, group_id, info["id"]),
+            ).fetchall()
             current = self._season(conn, info["id"])
             seasons = conn.execute(
                 "SELECT s.number, s.starts_at, s.ends_at, p.hash, p.total_votes, "
@@ -359,6 +375,13 @@ class Store:
                 {"ranking": f["ranking"], "title": f["title"], "dimension": f["dimension"],
                  "dimension_name": f["dimension_name"]}
                 for f in family if not f["general"]
+            ],
+            "region": info["region"], "region_name": info["region_name"],
+            "group": next((f["ranking"] for f in regional if f["is_group"]), None),
+            "regions": [
+                {"ranking": f["ranking"], "title": f["title"], "region": f["region"],
+                 "region_name": f["region_name"]}
+                for f in regional if not f["is_group"]
             ],
             # Las reglas de la temporada que corre (o de la última que hubo).
             **rules,
