@@ -354,6 +354,41 @@ th { font-weight: 700; color: var(--muted); }
 
 .footer { max-width: 1100px; margin: 40px auto 24px; padding: 0 16px; font-size: 0.8rem; color: var(--muted); }
 
+/* Indicativos: dónde vive voteRanking (docs/INDICATIVOS.md). El estado va
+   escrito en cada uno; el borde punteado solo lo acompaña. El logotipo se
+   muestra tal cual: aquí no va ningún filtro ni transparencia. */
+.indicativos { margin: 0 0 20px; }
+.indicativos h2 {
+  margin: 0 0 10px; font-family: var(--font-titulo); font-size: 0.95rem; font-weight: 700;
+  letter-spacing: 0.02em; color: var(--text);
+}
+.indicativos ul { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.indicativo {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 16px 4px 14px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--panel);
+  color: var(--text); font-size: 0.875rem; line-height: 1.25; text-decoration: none;
+  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.indicativo:hover { border-color: var(--link); transform: translateY(-1px); }
+.indicativo strong { font-weight: 700; }
+.indicativo-texto { display: grid; gap: 1px; }
+.indicativo-estado { font-size: 0.75rem; color: var(--muted); }
+.indicativo-punto {
+  flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--lima);
+  box-shadow: 0 0 0 3px rgba(189, 232, 74, 0.2); animation: latido 2.4s var(--ease) infinite;
+}
+.indicativo[data-estado="proximamente"] { border-style: dashed; background: transparent; }
+.indicativo[data-estado="proximamente"] .indicativo-punto {
+  background: transparent; border: 2px solid var(--muted); box-shadow: none; animation: none;
+}
+/* El símbolo trae su propio espacio libre alrededor: se respeta, sin recortes. */
+.indicativo-logo { flex: none; width: auto; height: 44px; }
+.indicativos-aviso { margin: 0; max-width: 70ch; }
+@keyframes latido {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+}
+
 /* Animaciones: solo transform y opacity */
 @keyframes rise {
   from { opacity: 0; transform: translateY(12px); }

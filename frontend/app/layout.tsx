@@ -2,6 +2,7 @@ import "./globals.css";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import Indicativos from "@/components/Indicativos";
 import Marca from "@/components/Marca";
 import MotionRoot from "@/components/MotionRoot";
 import SoundToggle from "@/components/SoundToggle";
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </ForumSessionProvider>
         </WalletProvider>
         <footer className="footer">
+          <Indicativos />
           <p>
             <strong>Prototipo experimental, solo en la Testnet de XRPL.</strong> No usa dinero real.
             Se ofrece tal cual, sin garantías. No es una oferta, una apuesta ni una inversión.
