@@ -83,6 +83,7 @@ Si no, se guarda con el motivo: ranking desconocido, sin temporada, candidato de
 
 - Cada ranking tiene sus temporadas, que no se pueden encimar. Una temporada puede quedar **abierta, sin fecha de fin**. El catálogo de ejemplo sigue el paradigma provisional (4.8): temporadas trimestrales desde el 1 de diciembre de 2026.
 - En cada temporada nueva **el voto gratis se renueva y el costo vuelve a empezar**.
+- Cada temporada **guarda sus reglas** (unidad del precio, espera y tope de pagados) cuando empieza, y no cambian después (4.9).
 - Fuera de temporada no se puede votar.
 - **Ranking de hoy:** los votos vigentes de la temporada que corre.
 - **Ranking histórico:** la suma de lo que quedó vigente en cada temporada. Un voto gratis que se movió cuenta una sola vez, donde terminó.
@@ -122,7 +123,20 @@ Juan pidió un paradigma inicial que se ajuste con la experiencia. Estos valores
 | Rondas de miembros nuevos | una al inicio de cada temporada, con 2 semanas para postular | `NEW_MEMBER_ROUND_DAYS`; las rondas se operan en el hito del foro |
 | Fórmula del costo | elegida por Juan (propuesta "media"): `unidad × (n-1)²`, con tope de 10 votos pagados por wallet, ranking y temporada. La unidad sigue provisional: 1000 drops | `cost.py`, `VR_COST_UNIT_DROPS`, `VR_MAX_PAID_VOTES` |
 
+Las variables de entorno de esta tabla (`VR_MOVE_COOLDOWN_SECONDS`, `VR_COST_UNIT_DROPS`, `VR_MAX_PAID_VOTES`) solo deciden las reglas de las temporadas que **se abran** desde que cambian; las ya abiertas conservan las suyas (4.9).
+
 En el catálogo, un ranking puede pedir `"season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"}` y el lector crea las temporadas trimestrales seguidas (4 por defecto, `count` lo cambia). Una temporada abierta que ya exista recibe su fecha de fin sin duplicarse. Las temporadas empiezan siempre el día 1 a medianoche UTC.
+
+### 4.9 Reglas fijas por temporada
+
+Decidido por el fundador el 15 de diciembre de 2026: las reglas con números (unidad del precio, espera para mover el voto gratis y tope de votos pagados) quedan **fijas en cada temporada**.
+
+- Una temporada guarda sus reglas **cuando empieza**: al arrancar el lector, si ya empezó, o con el primer voto que cae en ella. Toma las propias del ranking, si el catálogo le pone `cost_unit` o `move_cooldown_seconds`, y si no, las de las variables de entorno en ese momento. El tope de pagados sale siempre del entorno.
+- Una vez guardadas **no se cambian**: la base no lo permite. Cada voto se juzga con las reglas de su temporada.
+- Cambiar una variable de entorno, o las reglas propias de un ranking en el catálogo, solo afecta a las temporadas que se abran después. `rebuild` no borra las reglas guardadas, así que **no cambia los veredictos ni las posiciones** de una temporada ya abierta o cerrada.
+- Las temporadas que ya existían al llegar este cambio (migración `0010`) tomaron las reglas del entorno al primer arranque del lector; las que todavía no empezaban las toman al abrirse.
+
+> **Ejemplo.** La temporada 1 se abrió con unidad 1000 y tope de 2 pagados; el tercer voto pagado de Ana no contó. Después se sube el tope a 10 y la unidad a 5000, y se reconstruye. El voto de Ana sigue sin contar y la foto de la temporada 1 da la misma huella. La temporada 3, que se abre después del cambio, cobra 5000 por el segundo voto.
 
 ## 5. Qué ofrece la API
 
@@ -131,7 +145,7 @@ Además de lo que ya había (`/health`, `/config`, `/rankings`, `/timeline`):
 | Dirección | Qué da |
 |---|---|
 | `/rankings/{comunidad}/{ranking}` | Posiciones de hoy. Con `?view=alltime`, el histórico. Con `?season=1`, una temporada pasada. |
-| `/rankings/{comunidad}/{ranking}/info` | Ficha: etapa, dimensiones hermanas, temporadas y huellas de sus fotos. |
+| `/rankings/{comunidad}/{ranking}/info` | Ficha: etapa, dimensiones hermanas, temporadas y huellas de sus fotos. Cada temporada trae `rules`, las reglas que guardó al abrirse (vacío si aún no abre); las reglas de arriba son las de la temporada que corre. |
 | `/rankings/{comunidad}/{ranking}/history` | Historia de posiciones de una temporada. |
 | `/rankings/{comunidad}/{ranking}/wallet/{wallet}` | Cuántos votos lleva esa wallet, cuántos pagados de su tope, cuánto cuesta el siguiente, dónde está cada voto vigente, dónde está su voto gratis y desde cuándo puede moverlo. |
 | `/votes/{cadena}/{tx}` | El veredicto de un pago de voto: si contó, de qué tipo fue, de dónde se movió y cómo quedó su candidato; o por qué no contó. `found: false` mientras el lector no lo lee. La web lo usa para confirmar el voto recién firmado. |
@@ -159,7 +173,7 @@ Desde la carpeta `indexer/`, con `DATABASE_URL` puesta:
 
 | Comando | Para qué |
 |---|---|
-| `python -m voteranking_indexer rebuild` | Borra lo calculado y lo recalcula repasando la bitácora. Úsalo después de cambiar una regla o de corregir el catálogo con fechas pasadas. |
+| `python -m voteranking_indexer rebuild` | Borra lo calculado y lo recalcula repasando la bitácora. Úsalo después de cambiar el código de una regla o de corregir el catálogo con fechas pasadas. Las reglas con números de cada temporada no se borran: cambiarlas en el entorno no rejuzga temporadas ya abiertas (4.9). |
 | `python -m voteranking_indexer resync` | Olvida también la bitácora, para que el lector vuelva a leer la Testnet desde el inicio. El catálogo no se toca. Tras un reinicio de la Testnet ya no hace falta correrlo a mano (ver abajo). |
 | `python -m voteranking_indexer seed [archivo.json]` | Carga un catálogo (sin archivo, el de ejemplo) y recalcula. Se puede repetir sin duplicar nada. |
 | `python -m voteranking_indexer import-sqlite voteranking.db` | Trae los votos de un archivo SQLite del prototipo anterior. Solo hace falta si se quiere conservar uno. |
