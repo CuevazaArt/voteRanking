@@ -8,7 +8,7 @@ Pedido de Juan (15 de diciembre de 2026): indicar que el proyecto vive en XRP Le
 
 | Indicativo | Texto | Estado escrito | Logotipo |
 | --- | --- | --- | --- |
-| XRP Ledger | "Funciona sobre XRP Ledger" | "En red de prueba (Testnet)" | No, solo texto |
+| XRP Ledger | "Funciona sobre XRP Ledger" | "En red de prueba (Testnet)" | No. Lleva un emblema propio con las letras XRP, provisional |
 | Xaman, con la firma conectada | "Los votos se firman con Xaman" | "En red de prueba (Testnet)" | No, solo texto |
 | Xaman, sin clave configurada | "Firma con Xaman" | "Próximamente" | No, solo texto |
 | XRPL EVM Sidechain | "XRPL EVM Sidechain" | "Próximamente" | Símbolo oficial, versión blanca |
@@ -28,7 +28,8 @@ Las pruebas de `frontend/lib/indicativos.test.ts` vigilan las cuatro.
 
 - **XRPL EVM Sidechain.** El archivo `frontend/public/marcas/xrpl-evm-simbolo.svg` es `logo_vector_mini.svg` del kit de marca enlazado en https://www.xrplevm.org/brand-kit, descargado el 15 de diciembre de 2026 y copiado sin cambios (la prueba compara su huella SHA-256). La guía de esa página dice que el logotipo existe en blanco o en negro, en dos variantes (símbolo y composición completa), y pide respetar el espacio que traen los archivos, no recortarlo, no crear variaciones y no usar otros colores. Se usa el símbolo con el nombre escrito al lado porque la composición completa, al tamaño del pie, deja la palabra "Sidechain" demasiado chica para leerse.
 - **XRP.** Ripple escribió en 2018 que ninguna entidad tiene derechos legales sobre el símbolo de XRP y ofreció un kit para descargarlo (https://ripple.com/insights/growing-support-xrp-symbol/). **El símbolo todavía no está en la web**: el archivo del kit no se pudo descargar desde el entorno donde se preparó este cambio. Para sumarlo hace falta ese archivo, tal cual; no se redibuja.
-- **XRP Ledger y Xaman.** Van como texto. No se encontró una política publicada de uso del logotipo de XRP Ledger; Xaman publica sus logotipos, pero no reglas de uso escritas.
+- **Emblema provisional de XRP.** Mientras falta el símbolo, XRP Ledger lleva un emblema propio (pedido de Juan, 15 de diciembre de 2026: un marcador hecho aquí): la hoja de papel picado de la identidad (`IDENTIDAD.md`), en turquesa, con las letras "XRP". Es un dibujo de voteRanking, no el símbolo de XRP ni una imitación de su trazo, y el aviso de la franja lo dice. Se dibuja en `frontend/components/Indicativos.tsx` y está marcado como provisional en `EMBLEMA_XRP` (`frontend/lib/indicativos.ts`). Cuando esté el archivo oficial: copiarlo a `frontend/public/marcas/` sin tocar, darle `logo` a XRP Ledger y quitar `EMBLEMA_XRP` con su nota.
+- **XRP Ledger y Xaman.** Sus nombres van como texto. No se encontró una política publicada de uso del logotipo de XRP Ledger; Xaman publica sus logotipos, pero no reglas de uso escritas.
 
 Todo esto es una lectura de buena fe de lo que cada proyecto publica. **Un abogado lo confirma antes de la red principal**, junto con el resto del marco legal (`docs/legal/`).
 

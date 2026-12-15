@@ -383,6 +383,10 @@ th { font-weight: 700; color: var(--muted); }
 }
 /* El símbolo trae su propio espacio libre alrededor: se respeta, sin recortes. */
 .indicativo-logo { flex: none; width: auto; height: 44px; }
+/* El emblema propio (papel picado con letras): se mece un poco al pasar por encima. */
+.indicativo-emblema { flex: none; width: 44px; height: 44px; transition: transform 0.3s var(--ease); }
+.indicativo-emblema text { font-family: var(--font-titulo); font-stretch: 75%; }
+.indicativo:hover .indicativo-emblema, .indicativo:focus-visible .indicativo-emblema { transform: rotate(-6deg); }
 .indicativos-aviso { margin: 0; max-width: 70ch; }
 @keyframes pulso-indicativo {
   0%, 100% { transform: scale(1); }

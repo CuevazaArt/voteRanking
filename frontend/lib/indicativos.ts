@@ -29,6 +29,11 @@ export const TEXTOS_INDICATIVOS = {
   aviso:
     "Los nombres y logotipos son de sus respectivos proyectos y aparecen solo para decir "
     + "dónde funciona voteRanking. No hay patrocinio, alianza ni afiliación con ellos.",
+  /** El emblema de papel picado que acompaña a XRP Ledger mientras no esté el símbolo de XRP. */
+  emblemaXrp: {
+    alt: "Emblema de voteRanking con las letras XRP",
+    nota: "El emblema con las letras XRP es un dibujo propio de voteRanking, no el símbolo de XRP.",
+  },
 };
 
 export type EstadoDeIndicativo = "activo" | "proximamente";
@@ -43,6 +48,15 @@ export type LogoDeIndicativo = {
   sha256: string;
 };
 
+/** Un dibujo propio de voteRanking, de papel picado, con unas letras. No es el logotipo de nadie. */
+export type EmblemaDeIndicativo = {
+  letras: string;
+  /** Lo que oye quien usa lector de pantalla. */
+  alt: string;
+  /** true: está en lugar de un símbolo oficial que todavía no se pudo incluir. */
+  provisional: boolean;
+};
+
 export type Indicativo = {
   id: "xrpl" | "xaman" | "xrpl-evm";
   /** Palabras antes del nombre ("Funciona sobre"); vacío si el nombre va solo. */
@@ -53,7 +67,24 @@ export type Indicativo = {
   etiqueta: string;
   /** El sitio del proyecto al que pertenece el nombre. */
   href: string;
+  /** El archivo oficial de la marca, sin tocar. */
   logo?: LogoDeIndicativo;
+  /** Un dibujo propio, cuando no hay archivo oficial que mostrar. */
+  emblema?: EmblemaDeIndicativo;
+};
+
+/**
+ * PROVISIONAL (pedido de Juan, 15 de diciembre de 2026): un emblema propio
+ * con las letras XRP, en el papel picado de la identidad Verbena. Está en
+ * lugar del símbolo de XRP, cuyo kit no se pudo descargar al preparar este
+ * cambio. No copia ni imita el trazo del símbolo: son solo las letras.
+ * Cuando esté el archivo oficial, se quita este emblema y XRP Ledger pasa a
+ * llevar `logo`, como XRPL EVM (ver docs/INDICATIVOS.md).
+ */
+export const EMBLEMA_XRP: EmblemaDeIndicativo = {
+  letras: "XRP",
+  alt: TEXTOS_INDICATIVOS.emblemaXrp.alt,
+  provisional: true,
 };
 
 /**
@@ -83,6 +114,7 @@ export function indicativos(xamanConectado: boolean): Indicativo[] {
       estado: "activo",
       etiqueta: t.estados.prueba,
       href: "https://xrpl.org",
+      emblema: EMBLEMA_XRP,
     },
     {
       id: "xaman",

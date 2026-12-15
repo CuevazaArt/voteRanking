@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { indicativos, LOGO_XRPL_EVM, TEXTOS_INDICATIVOS } from "./indicativos.ts";
+import { readdirSync } from "node:fs";
+import { EMBLEMA_XRP, indicativos, LOGO_XRPL_EVM, TEXTOS_INDICATIVOS } from "./indicativos.ts";
 import { contraste, VERBENA } from "./verbena.ts";
 
 const leer = (ruta: string) => readFileSync(new URL(ruta, import.meta.url), "utf8");
@@ -81,6 +82,33 @@ test("solo lleva logotipo quien tiene kit de marca que lo permite", () => {
     const conLogo = indicativos(conectado).filter((i) => i.logo).map((i) => i.id);
     assert.deepEqual(conLogo, ["xrpl-evm"]);
   }
+});
+
+test("XRP Ledger lleva un emblema propio y provisional, no el símbolo de XRP", () => {
+  for (const conectado of [false, true]) {
+    const [xrpl, xaman, evm] = indicativos(conectado);
+    assert.equal(xrpl.emblema, EMBLEMA_XRP);
+    assert.equal(xrpl.logo, undefined);
+    assert.equal(xaman.emblema, undefined);
+    assert.equal(evm.emblema, undefined);
+  }
+  assert.equal(EMBLEMA_XRP.letras, "XRP");
+  assert.equal(EMBLEMA_XRP.provisional, true);
+  // Quien no ve el dibujo oye de quién es, y la franja lo dice a todos.
+  assert.match(EMBLEMA_XRP.alt, /de voteRanking/);
+  assert.match(TEXTOS_INDICATIVOS.emblemaXrp.nota, /dibujo propio de voteRanking, no el símbolo de XRP/);
+  // El emblema se dibuja con la hoja de la identidad y unas letras: ningún
+  // archivo de imagen hace de símbolo de XRP.
+  assert.deepEqual(readdirSync(new URL("../public/marcas/", import.meta.url)), ["xrpl-evm-simbolo.svg"]);
+  const componente = leer("../components/Indicativos.tsx");
+  assert.match(componente, /d=\{HOJA \+ ROMBOS\}/);
+  assert.match(componente, /role="img" aria-label=\{emblema\.alt\}/);
+});
+
+test("el emblema propio se lee: tinta de noche sobre papel turquesa", () => {
+  assert.match(leer("../components/Indicativos.tsx"), /fill=\{VERBENA\.turquesa\}[\s\S]*fill=\{VERBENA\.noche\}/);
+  assert.ok(contraste(VERBENA.noche, VERBENA.turquesa) >= 7);
+  assert.ok(contraste(VERBENA.turquesa, VERBENA.noche2) >= 3);
 });
 
 test("el símbolo de XRPL EVM es el archivo oficial, sin tocar", () => {
