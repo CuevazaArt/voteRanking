@@ -15,6 +15,11 @@ Reglas (docs/DATOS_EN_RED.md las explica con ejemplos):
 4. El voto gratis se puede mover a otro candidato con un memo que lo pide
    de forma explícita, respetando un tiempo de espera entre cambios. El voto
    anterior no se borra: deja de estar vigente y queda en la historia.
+
+Las reglas con números (unidad del precio, espera y tope de pagados) quedan
+fijas en cada temporada cuando empieza (migración 0010): un voto se juzga
+siempre con las de su temporada, aunque después cambien las variables de
+entorno. `Rules` solo dice cuáles toman las temporadas que se abran.
 """
 
 from __future__ import annotations
@@ -45,7 +50,8 @@ _ENGINE_LOCK = 0x766F7466  # un solo proceso aplica votos a la vez
 
 @dataclass(frozen=True)
 class Rules:
-    """Reglas generales; un ranking puede traer las suyas."""
+    """Reglas generales para las temporadas que se abran; un ranking puede
+    traer las suyas. Una temporada ya abierta usa las que guardó."""
 
     cost_unit: int               # unidad del costo cuadrático, en la unidad mínima de la cadena
     move_cooldown_seconds: int   # espera entre un cambio del voto gratis y el siguiente
@@ -57,10 +63,46 @@ def lock(conn: Connection) -> None:
     conn.execute("SELECT pg_advisory_xact_lock(%s)", (_ENGINE_LOCK,))
 
 
+def fix_season_rules(conn: Connection, rules: Rules, as_of: datetime,
+                     season_id: int | None = None) -> int:
+    """Guarda las reglas de las temporadas que ya empezaron en `as_of` y
+    todavía no las tienen: las propias del ranking y, si no trae, `rules`.
+
+    Con `season_id`, solo esa temporada. Devuelve cuántas quedaron fijas. Una
+    temporada que ya tiene reglas no cambia (la base tampoco lo permite).
+    """
+    return conn.execute(
+        "UPDATE seasons s SET cost_unit = COALESCE(r.cost_unit, %(unit)s), "
+        "  move_cooldown_seconds = COALESCE(r.move_cooldown_seconds, %(cooldown)s), "
+        "  max_paid_votes = %(cap)s, rules_fixed_at = now() "
+        "FROM rankings r WHERE r.id = s.ranking_id AND s.rules_fixed_at IS NULL "
+        "AND s.starts_at <= %(at)s AND (%(season)s::bigint IS NULL OR s.id = %(season)s)",
+        {"unit": rules.cost_unit, "cooldown": rules.move_cooldown_seconds, "cap": rules.max_paid_votes,
+         "at": as_of, "season": season_id},
+    ).rowcount
+
+
+def season_rules(conn: Connection, rules: Rules, season_id: int, at: datetime) -> Rules:
+    """Las reglas de una temporada; si aún no las guardó (empieza ahora), las fija."""
+    row = conn.execute(
+        "SELECT cost_unit, move_cooldown_seconds, max_paid_votes FROM seasons WHERE id = %s",
+        (season_id,),
+    ).fetchone()
+    if row["cost_unit"] is None:
+        fix_season_rules(conn, rules, at, season_id)
+        row = conn.execute(
+            "SELECT cost_unit, move_cooldown_seconds, max_paid_votes FROM seasons WHERE id = %s",
+            (season_id,),
+        ).fetchone()
+    return Rules(int(row["cost_unit"]), row["move_cooldown_seconds"], row["max_paid_votes"])
+
+
 def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
     """Juzga un pago de la bitácora y guarda el veredicto. True si contó.
 
     `v` es una fila de chain_votes. Los votos deben llegar en orden de cadena.
+    `rules` solo sirve para fijar las reglas de una temporada que todavía no
+    las tiene; el voto se juzga con las de su temporada.
     """
     verdict: dict = {
         "chain": v["chain"], "tx_hash": v["tx_hash"], "wallet_id": v["wallet_id"],
@@ -76,7 +118,7 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
         return False
 
     ranking = conn.execute(
-        "SELECT r.id, r.move_cooldown_seconds, r.cost_unit FROM rankings r "
+        "SELECT r.id FROM rankings r "
         "JOIN nodes c ON c.id = r.community_id WHERE c.slug = %s AND r.slug = %s",
         (v["community"], v["ranking"]),
     ).fetchone()
@@ -92,6 +134,7 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
     if season is None:
         return reject(NO_SEASON)
     verdict["season_id"] = season["id"]
+    fixed = season_rules(conn, rules, season["id"], at)
 
     candidate = conn.execute(
         "SELECT rc.id, rc.joined_at, rc.retired_at FROM ranking_candidates rc "
@@ -121,10 +164,7 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
     elif wants_move:
         if free["candidate_id"] == candidate["id"]:
             return reject(SAME_CANDIDATE)
-        cooldown = ranking["move_cooldown_seconds"]
-        if cooldown is None:
-            cooldown = rules.move_cooldown_seconds
-        if at - free["cast_at"] < timedelta(seconds=cooldown):
+        if at - free["cast_at"] < timedelta(seconds=fixed.move_cooldown_seconds):
             return reject(COOLDOWN)
         # El voto movido vale exactamente lo que valía: uno baja lo que el otro sube.
         verdict.update(kind="free", vote_number=1, cost=0,
@@ -137,10 +177,9 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
             (v["wallet_id"], season["id"]),
         ).fetchone()["n"]
         number = paid + 2
-        unit = ranking["cost_unit"] if ranking["cost_unit"] is not None else rules.cost_unit
-        cost = vote_cost_drops(number, int(unit))
+        cost = vote_cost_drops(number, fixed.cost_unit)
         verdict.update(kind="paid", vote_number=number, cost=cost)
-        if paid >= rules.max_paid_votes:
+        if paid >= fixed.max_paid_votes:
             return reject(PAID_CAP)
         if v["amount"] < cost:
             return reject(UNDERPAID)
@@ -282,7 +321,11 @@ def close_due_seasons(conn: Connection, as_of: datetime | None) -> int:
 
 
 def rebuild(conn: Connection, rules: Rules, as_of: datetime | None) -> dict:
-    """Borra todo lo calculado y lo vuelve a calcular repasando la bitácora."""
+    """Borra todo lo calculado y lo vuelve a calcular repasando la bitácora.
+
+    Las reglas de cada temporada no se borran: una temporada ya abierta se
+    vuelve a juzgar con las mismas, aunque `rules` haya cambiado.
+    """
     lock(conn)
     conn.execute(
         "TRUNCATE votes, standings, position_history, season_snapshot_rows, season_snapshots "

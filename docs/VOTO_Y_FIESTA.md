@@ -10,7 +10,7 @@ Juan eligió el 13 de diciembre de 2026 la propuesta "media":
 - Los votos extra son **pagados**: el voto número *n* cuesta `unidad × (n-1)²` y queda fijo toda la temporada.
 - Hay un **tope de 10 votos pagados** por wallet, ranking y temporada.
 
-Las reglas las aplica el lector (`indexer/voteranking_indexer/engine.py`); los valores viven en `paradigma.py` y se cambian con variables de entorno. Detalle y ejemplos en [DATOS_EN_RED.md](DATOS_EN_RED.md), sección 4.
+Las reglas las aplica el lector (`indexer/voteranking_indexer/engine.py`); los valores viven en `paradigma.py` y se cambian con variables de entorno. Cada temporada guarda sus reglas al abrirse y las conserva: un cambio en el entorno solo vale para las temporadas que se abran después. Detalle y ejemplos en [DATOS_EN_RED.md](DATOS_EN_RED.md), secciones 4 y 4.9.
 
 ## 2. El recorrido del fan
 
