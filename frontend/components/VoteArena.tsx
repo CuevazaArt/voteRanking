@@ -161,8 +161,6 @@ export default function VoteArena({
     // El lector lee la cadena cada pocos segundos: se le pregunta hasta un minuto.
     for (let i = 0; i < 30; i++) {
       await pause(2000);
-      // Si la persona cerró la hoja, deja de preguntar.
-      if (targetRef.current === null) break;
       let verdict: VoteVerdict | null = null;
       if (txid) {
         verdict = await fetchVoteVerdict(chainId, txid);
