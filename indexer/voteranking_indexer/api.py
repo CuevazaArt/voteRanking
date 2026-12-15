@@ -352,8 +352,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         return forum.moderate(viewer(authorization), body.target_kind, body.target_id, body.action, body.reason)
 
     @app.get("/foro/moderacion/registro")
-    def mod_log(before: int | None = None, limit: int = 50) -> list[dict]:
-        return forum.log(limit, before)
+    def mod_log(before: int | None = None, limit: int = 50, authorization: str | None = Auth) -> list[dict]:
+        return forum.log(limit, before, viewer(authorization))
 
     @app.get("/foro/equipo")
     def team() -> list[dict]:

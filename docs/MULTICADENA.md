@@ -16,7 +16,8 @@
 |---|---|---|
 | Voto común | `indexer/voteranking_indexer/chains/__init__.py` (`ChainVote`) | Formato único de un voto leído de cualquier cadena |
 | Adaptadores | `chains/__init__.py` (`ChainAdapter`, `REGISTRY`) | Un lector por cadena; el registro solo tiene redes de prueba |
-| XRPL | `chains/xrpl.py` | Lee los pagos con memo a la cuenta del proyecto |
+| XRPL | `chains/xrpl.py` | Lee los pagos con memo a la cuenta del proyecto, y dice cuál es el último ledger validado (`latest_block`) |
+| Reinicios de la red de prueba | `ingest.py` (`RestartWatch`) | Si la red quedó por detrás del cursor varias vueltas seguidas, se reinició: el lector se resincroniza solo, igual que `resync`, y lo anota en el log ([DATOS_EN_RED.md](DATOS_EN_RED.md), sección 7). Un adaptador nuevo debe implementar `latest_block` para tenerlo |
 | Almacén | `store.py` | Cada voto guarda su cadena; un cursor de lectura por cadena |
 | Configuración | `VR_CHAINS` en `.env` | Qué cadenas leer; rechaza las que no están registradas. Hoy hay un solo nodo (`VR_XRPL_URL`), así que el lector acepta una sola cadena y exige que el nodo sea de su red |
 | API | `/config` y `?chain=` en `/rankings/.../wallet/...` | Dice qué cadenas hay y cuenta los votos de una wallet en su cadena |
