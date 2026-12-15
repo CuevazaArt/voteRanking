@@ -8,8 +8,8 @@
 // `loadSample` y suenan en lugar de los sintetizados, sin cambiar a quien los usa.
 
 export type Cue = "tap" | "switch" | "rise" | "fall";
-/** Los sonidos que pueden venir de un archivo: los dos tiempos del voto, los de la interfaz y la despedida. */
-export type SoundName = "signed" | "confirmed" | Cue | "tick" | "farewell";
+/** Los sonidos que pueden venir de un archivo: los dos tiempos del voto, los de la interfaz, la despedida y las gracias. */
+export type SoundName = "signed" | "confirmed" | Cue | "tick" | "farewell" | "thanks";
 
 /**
  * Las voces de la identidad "Verbena" (docs/IDENTIDAD.md): una marimba de
@@ -122,6 +122,22 @@ export function farewellNotes(): Note[] {
   at += 0.12;
   [SOL4, SI4, RE5, SOL5].forEach((freq, i) => notes.push(marimba(freq, at + i * 0.045, 0.15, 1.4)));
   notes.push(sonaja(at, 0.05), sonaja(at + 0.14, 0.04), sonaja(at + 0.28, 0.03));
+  return notes;
+}
+
+/**
+ * Las gracias por un apoyo al proyecto (docs/APOYO.md): la marimba sube el
+ * acorde de sol tecla por tecla, descansa en un acorde abierto y la gente
+ * aplaude. Entre más grande el apoyo, más largo el aplauso (`power` de 1 a 5).
+ */
+export function thanksNotes(power = 1): Note[] {
+  const fuerza = Math.max(1, Math.min(5, Math.floor(power)));
+  const notes: Note[] = [SOL4, SI4, RE5, SOL5].map((freq, i) => marimba(freq, i * CORCHEA, 0.15, 0.4));
+  const acorde = 4 * CORCHEA + 0.06;
+  for (const freq of [SI4, RE5, SOL5, SI5]) notes.push(marimba(freq, acorde, 0.15, 1.2));
+  notes.push(sonaja(acorde, 0.06));
+  // El aplauso: palmas sueltas que se van apagando.
+  for (let i = 0; i < 2 + fuerza * 2; i++) notes.push(palma(acorde + 0.22 + i * 0.11, 0.13 - i * 0.006));
   return notes;
 }
 
@@ -308,6 +324,11 @@ export function countdownTick(last = false) {
 /** La despedida de un ranking, si el sonido está encendido. */
 export function farewell() {
   if (soundEnabled()) sound("farewell", farewellNotes);
+}
+
+/** Las gracias por un apoyo al proyecto, si el sonido está encendido. */
+export function thanks(power = 1) {
+  if (soundEnabled()) sound("thanks", () => thanksNotes(power));
 }
 
 /**

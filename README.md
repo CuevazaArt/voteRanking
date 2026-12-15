@@ -28,6 +28,7 @@
 | [docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md) | El modelo de datos: la red, las reglas del voto con ejemplos, temporadas e historia. |
 | [docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md) | Cómo se vota en la web, el modo práctica y la celebración del voto. |
 | [docs/PORTADA.md](docs/PORTADA.md) | La portada: el ranking general de temas, el reposo, la fiesta y el carrusel de tendencias. |
+| [docs/APOYO.md](docs/APOYO.md) | El botón Apoyar: aporte voluntario en XRP de prueba, por qué no cuenta como voto y cómo sumar otras formas. |
 | [docs/IDIOMAS.md](docs/IDIOMAS.md) | Los seis idiomas de la web, el botón de idioma y cómo sumar otro. |
 | [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md) | Paso a paso para abrir Vercel, Render y Neon y publicar. |
 | [frontend/](frontend/) | Interfaz: Next.js, ECharts, wallet Xaman y celebración del voto. |

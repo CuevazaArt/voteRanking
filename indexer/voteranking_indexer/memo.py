@@ -5,6 +5,9 @@ Hay dos versiones y el lector entiende las dos:
 - v0: `{"c": comunidad, "r": ranking, "k": candidato}`. Un voto normal.
 - v1: lo mismo, más una acción opcional. Hoy solo existe `"a": "m"`, que
   significa "mueve mi voto gratis a este candidato".
+
+Un apoyo voluntario al proyecto (docs/APOYO.md) llega a la misma cuenta, pero
+con otra nota, `voteRanking/apoyo/v0`. Aquí no se lee: un apoyo no es un voto.
 """
 
 from __future__ import annotations
@@ -16,6 +19,9 @@ from dataclasses import dataclass
 MEMO_TYPE = "voteRanking/v0"
 MEMO_TYPE_V1 = "voteRanking/v1"
 ACTION_MOVE = "m"
+# La nota de un apoyo voluntario. Está aquí para que nadie la use por error
+# como versión del voto: no debe entrar nunca en _VERSIONS.
+MEMO_TYPE_SUPPORT = "voteRanking/apoyo/v0"
 _VERSIONS = {MEMO_TYPE: 0, MEMO_TYPE_V1: 1}
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 

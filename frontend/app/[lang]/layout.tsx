@@ -73,6 +73,9 @@ export default async function RootLayout({ children, params }: Props) {
             </ul>
           </nav>
           <div className="header-tools">
+            <Enlace href="/apoyar" className="support-link">
+              <span aria-hidden="true">♥</span> {t.apoyo.boton}
+            </Enlace>
             <SelectorDeIdioma />
             <WalletChip />
             <SoundToggle />
@@ -86,7 +89,11 @@ export default async function RootLayout({ children, params }: Props) {
             <strong>{t.pie.prototipoFuerte}</strong> {t.pie.prototipo}
           </p>
           <p>{t.pie.marcas}</p>
-          <p><Enlace href="/identidad">{t.pie.identidad}</Enlace></p>
+          <p>
+            <Enlace href="/apoyar">{t.apoyo.enlaceDelPie}</Enlace>
+            {" · "}
+            <Enlace href="/identidad">{t.pie.identidad}</Enlace>
+          </p>
         </footer>
         </IdiomaProvider>
       </body>

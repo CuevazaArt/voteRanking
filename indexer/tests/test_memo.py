@@ -1,4 +1,7 @@
-from voteranking_indexer.memo import MEMO_TYPE, MEMO_TYPE_V1, VoteMemo, build_memo, parse_memos, to_hex
+from voteranking_indexer.chains.xrpl import parse_entry
+from voteranking_indexer.memo import (
+    MEMO_TYPE, MEMO_TYPE_SUPPORT, MEMO_TYPE_V1, VoteMemo, build_memo, parse_memos, to_hex,
+)
 
 
 def raw(memo_type: str, data: str) -> list[dict]:
@@ -32,3 +35,44 @@ def test_v0_never_moves():
     # En v0 no existían acciones: un campo "a" se ignora y el voto es normal.
     parsed = parse_memos(raw(MEMO_TYPE, '{"c":"magos","r":"mas-poderoso","k":"merlin","a":"m"}'))
     assert parsed is not None and parsed.move is False
+
+
+PROJECT = "rProjectAccountXXXXXXXXXXXXXXXXXX"
+
+
+def support_payment(memos: list[dict], drops: int = 5_000_000) -> dict:
+    """Un pago validado a la cuenta del proyecto, como lo arma la página /apoyar."""
+    return {
+        "hash": "APOYO1",
+        "ledger_index": 10,
+        "validated": True,
+        "close_time_iso": "2026-12-15T03:00:00Z",
+        "tx_json": {
+            "TransactionType": "Payment",
+            "Account": "rFan1",
+            "Destination": PROJECT,
+            "DeliverMax": str(drops),
+            "Memos": memos,
+        },
+        "meta": {"TransactionResult": "tesSUCCESS", "delivered_amount": str(drops), "TransactionIndex": 0},
+    }
+
+
+def test_a_support_memo_is_not_a_vote_memo():
+    # La web manda el apoyo con datos vacíos (frontend/lib/apoyo.ts).
+    assert MEMO_TYPE_SUPPORT not in (MEMO_TYPE, MEMO_TYPE_V1)
+    assert parse_memos(raw(MEMO_TYPE_SUPPORT, "{}")) is None
+    # Aunque alguien le ponga a mano los datos de un voto, sigue sin ser voto.
+    assert parse_memos(raw(MEMO_TYPE_SUPPORT, '{"c":"magos","r":"mas-poderoso","k":"merlin"}')) is None
+    assert parse_memos(raw(MEMO_TYPE_SUPPORT, '{"c":"magos","r":"mas-poderoso","k":"merlin","a":"m"}')) is None
+
+
+def test_a_support_payment_to_the_project_is_not_read_as_a_vote():
+    support = support_payment(raw(MEMO_TYPE_SUPPORT, "{}"))
+    assert parse_entry(support, PROJECT, "xrpl-testnet") is None
+    # Tampoco un pago sin nota: llegar a la cuenta del proyecto no basta para votar.
+    assert parse_entry(support_payment([]), PROJECT, "xrpl-testnet") is None
+    # El mismo pago con una nota de voto sí se lee: lo que decide es la nota.
+    vote = support_payment([build_memo(VoteMemo("magos", "mas-poderoso", "merlin"))])
+    read = parse_entry(vote, PROJECT, "xrpl-testnet")
+    assert read is not None and read.memo.candidate == "merlin" and read.amount == 5_000_000
