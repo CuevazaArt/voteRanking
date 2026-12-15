@@ -1,19 +1,18 @@
 "use client";
-import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
-import { ago, checkLength, KIND_LABEL, LIMITS, type ThreadKind, type ThreadSummary } from "@/lib/forum";
+import { Enlace, useDecir, useTextos } from "@/components/Idioma";
+import Rico from "@/components/Rico";
+import { ago, checkLength, LIMITS, type ThreadKind, type ThreadSummary } from "@/lib/forum";
 
-const FILTERS: { value: ThreadKind | ""; label: string }[] = [
-  { value: "", label: "Todo" },
-  { value: "discussion", label: "Conversaciones" },
-  { value: "nomination", label: "Postulaciones" },
-  { value: "ranking_proposal", label: "Propuestas de ranking" },
-];
+const FILTERS: (ThreadKind | "")[] = ["", "discussion", "nomination", "ranking_proposal"];
 
 // La portada del foro: los hilos más recientes y un formulario para abrir uno.
 export default function ForumHome() {
   const { member, available } = useForum();
+  const todos = useTextos();
+  const t = todos.foro;
+  const decir = useDecir();
   const [kind, setKind] = useState<ThreadKind | "">("");
   const [threads, setThreads] = useState<ThreadSummary[] | null>(null);
   const [failure, setFailure] = useState("");
@@ -26,34 +25,31 @@ export default function ForumHome() {
       setNow(Date.now());
     } catch (err) {
       setThreads([]);
-      if ((err as ForumProblem).code !== "no_server") setFailure((err as Error).message);
+      if ((err as ForumProblem).code !== "no_server") setFailure(decir(err));
     }
-  }, [kind]);
+  }, [kind, decir]);
 
   useEffect(() => { void load(); }, [load, member]);
 
   return (
     <>
       <header className="forum-head">
-        <h1>Foro</h1>
-        <p className="lead">
-          Aquí se postulan candidatos, se discuten las listas y se proponen rankings nuevos. Cualquiera puede leer;
-          para escribir se entra con la wallet.
-        </p>
+        <h1>{t.titulo}</h1>
+        <p className="lead">{t.entrada}</p>
         <ForumDoor />
         <p className="note">
-          <Link href="/foro/moderacion">Moderación y registro público</Link>: qué se ocultó, quién lo decidió y por qué.
+          <Rico frase={t.moderacion} con={{ enlace: (texto) => <Enlace href="/foro/moderacion">{texto}</Enlace> }} />
         </p>
       </header>
 
       {available && (
         <>
-          <nav aria-label="Tipo de hilo">
+          <nav aria-label={t.filtros.etiqueta}>
             <ul className="chips">
               {FILTERS.map((f) => (
-                <li key={f.value}>
-                  <button type="button" className="chip" aria-pressed={kind === f.value} onClick={() => setKind(f.value)}>
-                    {f.label}
+                <li key={f}>
+                  <button type="button" className="chip" aria-pressed={kind === f} onClick={() => setKind(f)}>
+                    {f === "" ? t.filtros.todo : t.filtros[f]}
                   </button>
                 </li>
               ))}
@@ -62,21 +58,21 @@ export default function ForumHome() {
 
           {failure && <p className="sheet-error" role="alert">{failure}</p>}
           {threads === null ? (
-            <p className="note" aria-live="polite">Cargando hilos…</p>
+            <p className="note" aria-live="polite">{t.cargandoHilos}</p>
           ) : threads.length === 0 ? (
-            <p className="note">Todavía no hay hilos aquí. {member ? "Abre el primero abajo." : "Entra con tu wallet para abrir el primero."}</p>
+            <p className="note">{t.vacio} {member ? t.vacioDentro : t.vacioFuera}</p>
           ) : (
             <ol className="thread-list">
-              {threads.map((t) => (
-                <li key={t.id} className={t.hidden ? "thread-row is-hidden" : "thread-row"}>
-                  <Link href={`/foro/hilo/${t.id}`} className="thread-title">{t.title}</Link>
+              {threads.map((h) => (
+                <li key={h.id} className={h.hidden ? "thread-row is-hidden" : "thread-row"}>
+                  <Enlace href={`/foro/hilo/${h.id}`} className="thread-title">{h.title}</Enlace>
                   <span className="thread-meta">
-                    <span className={`kind kind-${t.kind}`}>{KIND_LABEL[t.kind]}</span>
-                    {t.ranking && <span>en {t.ranking.title}</span>}
-                    <span>{t.post_count} {t.post_count === 1 ? "mensaje" : "mensajes"}</span>
-                    <span>último {ago(t.last_post_at, now)}</span>
-                    {t.locked && <span>cerrado a respuestas</span>}
-                    {t.hidden && <span>oculto por moderación</span>}
+                    <span className={`kind kind-${h.kind}`}>{t.tipos[h.kind]}</span>
+                    {h.ranking && <span>{t.fila.en(h.ranking.title)}</span>}
+                    <span>{t.fila.mensajes(h.post_count)}</span>
+                    <span>{t.fila.ultimo(ago(h.last_post_at, now, todos))}</span>
+                    {h.locked && <span>{t.fila.cerrado}</span>}
+                    {h.hidden && <span>{t.fila.oculto}</span>}
                   </span>
                 </li>
               ))}
@@ -91,6 +87,9 @@ export default function ForumHome() {
 }
 
 function NewThread({ onCreated }: { onCreated: () => void }) {
+  const todos = useTextos().foro;
+  const t = todos.nuevo;
+  const decir = useDecir();
   const [kind, setKind] = useState<"discussion" | "ranking_proposal">("discussion");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -100,7 +99,8 @@ function NewThread({ onCreated }: { onCreated: () => void }) {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const check = checkLength(title, LIMITS.title, "El título") || checkLength(body, LIMITS.body, "el mensaje");
+    const check = checkLength(title, LIMITS.title, todos.campos.titulo, todos.largo)
+      || checkLength(body, LIMITS.body, todos.campos.mensaje, todos.largo);
     setProblem(check);
     if (check) return;
     setBusy(true);
@@ -111,7 +111,7 @@ function NewThread({ onCreated }: { onCreated: () => void }) {
       setCreated(thread.id);
       onCreated();
     } catch (err) {
-      setProblem((err as Error).message);
+      setProblem(decir(err));
     } finally {
       setBusy(false);
     }
@@ -119,26 +119,30 @@ function NewThread({ onCreated }: { onCreated: () => void }) {
 
   return (
     <section className="card" aria-labelledby="nuevo-hilo">
-      <h2 id="nuevo-hilo">Abrir un hilo</h2>
+      <h2 id="nuevo-hilo">{t.titulo}</h2>
       <form onSubmit={submit} className="forum-form" noValidate>
         <fieldset>
-          <legend>Qué quieres abrir</legend>
+          <legend>{t.que}</legend>
           <label className="check"><input type="radio" name="kind" checked={kind === "discussion"}
-                 onChange={() => setKind("discussion")} /> Una conversación</label>
+                 onChange={() => setKind("discussion")} /> {t.conversacion}</label>
           <label className="check"><input type="radio" name="kind" checked={kind === "ranking_proposal"}
-                 onChange={() => setKind("ranking_proposal")} /> La propuesta de un ranking nuevo</label>
+                 onChange={() => setKind("ranking_proposal")} /> {t.propuesta}</label>
         </fieldset>
-        <label htmlFor="hilo-titulo">Título</label>
+        <label htmlFor="hilo-titulo">{t.campoTitulo}</label>
         <input id="hilo-titulo" value={title} maxLength={LIMITS.title[1]} onChange={(e) => setTitle(e.target.value)}
-               placeholder={kind === "ranking_proposal" ? "¿Cuál es el dragón más temido?" : ""} />
-        <label htmlFor="hilo-mensaje">Mensaje</label>
+               placeholder={kind === "ranking_proposal" ? t.ejemplo : ""} />
+        <label htmlFor="hilo-mensaje">{t.campoMensaje}</label>
         <textarea id="hilo-mensaje" rows={5} value={body} maxLength={LIMITS.body[1]} onChange={(e) => setBody(e.target.value)} />
         {kind === "ranking_proposal" && (
-          <p className="note">Di qué se votaría y qué candidatos entrarían. Por ahora el equipo crea los rankings a partir de estas propuestas.</p>
+          <p className="note">{t.nota}</p>
         )}
         {problem && <p className="sheet-error" role="alert">{problem}</p>}
-        {created && <p role="status">Hilo publicado. <Link href={`/foro/hilo/${created}`}>Ver el hilo</Link></p>}
-        <button type="submit" disabled={busy}>{busy ? "Publicando…" : "Publicar hilo"}</button>
+        {created && (
+          <p role="status">
+            <Rico frase={t.publicado} con={{ ver: (texto) => <Enlace href={`/foro/hilo/${created}`}>{texto}</Enlace> }} />
+          </p>
+        )}
+        <button type="submit" disabled={busy}>{busy ? t.publicando : t.publicar}</button>
       </form>
     </section>
   );

@@ -1,0 +1,257 @@
+import { notFound } from "next/navigation";
+import type { CSSProperties } from "react";
+import ChartFigure from "@/components/ChartFigure";
+import DemoNotice from "@/components/DemoNotice";
+import { Enlace } from "@/components/Idioma";
+import ParadigmNote from "@/components/ParadigmNote";
+import Podium from "@/components/Podium";
+import PositionsChart from "@/components/PositionsChart";
+import RadarChart from "@/components/RadarChart";
+import RankingBars from "@/components/RankingBars";
+import RankingCycle from "@/components/RankingCycle";
+import Rico from "@/components/Rico";
+import ViewTabs from "@/components/ViewTabs";
+import VoteArena from "@/components/VoteArena";
+import {
+  fetchConfig, fetchHistory, fetchRadar, fetchRanking, fetchRankingInfo,
+} from "@/lib/api";
+import {
+  daysLeft, describeRanking, displayName, formatDay, movement, parseSeason, parseView,
+  pretty, seasonRange,
+} from "@/lib/explorer";
+import { alternativas, textos, type Textos } from "@/lib/i18n";
+import { colorFor } from "@/lib/palette";
+import { withPlaces } from "@/lib/places";
+import type { RankingInfo, SeasonInfo } from "@/lib/types";
+
+type Params = Promise<{ lang: string; community: string; ranking: string }>;
+type SearchParams = Promise<{ vista?: string | string[]; temporada?: string | string[] }>;
+
+function seasonState(s: SeasonInfo, now: number): "current" | "upcoming" | "closed" {
+  if (Date.parse(s.starts_at) > now) return "upcoming";
+  if (!s.ends_at || Date.parse(s.ends_at) > now) return "current";
+  return "closed";
+}
+
+const href = (community: string, ranking: string) =>
+  `/r/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}`;
+
+export async function generateMetadata({ params }: { params: Params }) {
+  const { community, ranking } = await params;
+  const { data } = await fetchRankingInfo(community, ranking);
+  return {
+    title: data?.title ?? pretty(ranking),
+    alternates: { languages: alternativas(href(community, ranking)) },
+  };
+}
+
+/** El ranking general y sus dimensiones, para saltar entre hermanos. */
+function Family({ info, lang, t }: { info: RankingInfo; lang: string; t: Textos["ranking"] }) {
+  const general = info.general ?? info.ranking;
+  if (!info.general && !info.dimensions.length) return null;
+  const items = [
+    { ranking: general, label: t.general, first: true },
+    ...info.dimensions
+      .filter((d) => d.ranking !== info.ranking)
+      .map((d) => ({ ranking: d.ranking, label: d.dimension_name ?? pretty(d.ranking), first: false })),
+  ];
+  if (info.general) items.push({ ranking: info.ranking, label: info.dimension_name ?? pretty(info.ranking), first: false });
+  items.sort((a, b) => Number(b.first) - Number(a.first) || a.label.localeCompare(b.label, lang));
+  return (
+    <nav aria-label={t.familia.etiqueta} className="family">
+      <span>{t.familia.titulo}</span>
+      <ul className="chips">
+        {items.map((i) => (
+          <li key={i.ranking}>
+            <Enlace href={href(info.community, i.ranking)} className="chip"
+                    aria-current={i.ranking === info.ranking ? "page" : undefined}>{i.label}</Enlace>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export default async function RankingPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
+  const { lang, community, ranking } = await params;
+  const todos = textos(lang);
+  const t = todos.ranking;
+  const query = await searchParams;
+  const view = parseView(query.vista);
+  const infoLoaded = await fetchRankingInfo(community, ranking);
+  const info = infoLoaded.data;
+  if (!info) notFound();
+
+  const now = Date.now();
+  const started = info.seasons.filter((s) => Date.parse(s.starts_at) <= now);
+  const current = started.find((s) => seasonState(s, now) === "current") ?? started[started.length - 1];
+  const asked = parseSeason(query.temporada);
+  const season = (view === "today" && asked && started.find((s) => s.number === asked)) || current;
+  const seasonNumber = season && season.number !== current?.number ? season.number : undefined;
+
+  const [rows, history, radar, config] = await Promise.all([
+    fetchRanking(community, ranking, view, seasonNumber),
+    fetchHistory(community, ranking, season?.number),
+    fetchRadar(community, ranking, view),
+    fetchConfig(),
+  ]);
+  const demo = infoLoaded.demo || rows.demo;
+  const base = href(community, ranking);
+  const total = rows.data.reduce((sum, r) => sum + r.votes, 0);
+  const moved = movement(history.data);
+  const until = Math.floor(Math.min(now, season?.ends_at ? Date.parse(season.ends_at) : now) / 1000);
+  const left = season && seasonState(season, now) === "current" ? daysLeft(season.ends_at, now) : null;
+  const rango = (s: SeasonInfo) => seasonRange(s.starts_at, s.ends_at, todos);
+  const unit = info.cost_unit ?? config.data.cost_unit_drops;
+  // Se vota sobre la tabla de la temporada que corre, no sobre el histórico ni una temporada pasada.
+  const open = Boolean(current && seasonState(current, now) === "current");
+  const votable = current && view === "today" && seasonNumber === undefined;
+  const col = t.grafica.columnas;
+
+  return (
+    <>
+      <nav aria-label={t.migas.etiqueta} className="breadcrumb">
+        <ol>
+          <li><Enlace href="/">{t.migas.inicio}</Enlace></li>
+          <li><Enlace href={`/buscar?q=${encodeURIComponent(info.community_name ?? community)}`}>{info.community_name ?? pretty(community)}</Enlace></li>
+          <li aria-current="page">{info.dimension_name ?? t.general}</li>
+        </ol>
+      </nav>
+
+      <header className="ranking-head" style={{ "--accent": colorFor(community) } as CSSProperties}>
+        <h1>{info.title}</h1>
+        {info.description && <p className="lead">{info.description}</p>}
+        <ul className="facts">
+          <li>{(t.estado as Record<string, string>)[info.status] ?? info.status}</li>
+          {season && <li>{t.datos.temporada(season.number, rango(season))}</li>}
+          {left !== null && <li>{t.datos.quedan(left)}</li>}
+          <li>{view === "alltime" ? t.datos.votosEnTotal(total) : t.datos.votosEnTemporada(total)}</li>
+        </ul>
+        <Family info={info} lang={lang} t={t} />
+      </header>
+
+      <DemoNotice show={demo} />
+      <RankingCycle community={community} ranking={ranking} />
+      <ViewTabs base={base} view={view} />
+
+      {view === "today" && started.length > 1 && (
+        <nav aria-label={t.temporadasNav.etiqueta} className="seasons-nav">
+          <span>{t.temporadasNav.titulo}</span>
+          <ul className="chips">
+            {started.map((s) => (
+              <li key={s.number}>
+                <Enlace className="chip" href={s.number === current?.number ? base : `${base}?temporada=${s.number}`}
+                        aria-current={s.number === season?.number ? "page" : undefined}>{s.number}</Enlace>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      {rows.data.length > 0 && total > 0 && (
+        <Podium places={withPlaces(rows.data).slice(0, 3).map((r) => ({
+          candidate: r.candidate,
+          name: displayName(r),
+          position: r.position,
+          rank: r.rank,
+          tied: r.tied,
+          votes: r.votes,
+          color: colorFor(r.candidate),
+          climbed: view === "today" ? moved.get(r.candidate) ?? 0 : 0,
+        }))} />
+      )}
+
+      {votable ? (
+        <VoteArena
+          community={community} ranking={ranking} title={info.title} rows={rows.data}
+          season={open && current ? current.number : null}
+          projectAccount={config.data.project_account} costUnit={unit}
+          cooldownSeconds={info.move_cooldown_seconds ?? config.data.move_cooldown_seconds ?? 7 * 86400}
+          maxPaid={info.max_paid_votes ?? config.data.paradigm?.max_paid_votes ?? 10}
+        />
+      ) : current && (
+        <p className="note">
+          <Rico frase={t.irAVotar(current.number)} con={{ ir: (texto) => <Enlace href={base}>{texto}</Enlace> }} />
+        </p>
+      )}
+
+      <ChartFigure
+        id="posiciones-hoy"
+        title={view === "alltime" ? t.grafica.tituloHistorico : t.grafica.tituloHoy}
+        summary={describeRanking(rows.data, view, t.resumen)}
+        table={{
+          caption: view === "alltime" ? t.grafica.posicionesHistorico : t.grafica.posicionesDeTemporada(season?.number ?? 0),
+          headers: view === "alltime"
+            ? [col.candidato, col.lugar, col.votos, col.fans, col.temporadasConVotos]
+            : [col.candidato, col.lugar, col.votos, col.gratis, col.pagados, col.fans],
+          rows: rows.data.map((r) => view === "alltime"
+            ? [displayName(r), r.position, r.votes, r.fans, r.seasons ?? 0]
+            : [displayName(r), r.position, r.votes, r.free_votes ?? "", r.paid_votes ?? "", r.fans]),
+        }}
+      >
+        <RankingBars rows={rows.data} />
+      </ChartFigure>
+
+      {view === "today" && history.data.changes.length > 0 && (
+        <ChartFigure
+          id="historia"
+          title={t.historia.titulo}
+          summary={t.historia.resumen(history.data.season ?? 0)}
+          table={{
+            caption: t.historia.tabla(history.data.season ?? 0),
+            headers: [col.candidato, col.fecha, col.lugar, col.votos],
+            rows: history.data.changes.map((c) => {
+              const row = rows.data.find((r) => r.candidate === c.candidate);
+              return [row ? displayName(row) : pretty(c.candidate), formatDay(c.at, todos.localidad), c.position, c.votes];
+            }),
+          }}
+        >
+          <PositionsChart history={history.data} rows={rows.data} until={until} />
+        </ChartFigure>
+      )}
+      {view === "alltime" && (
+        <p className="note">
+          <Rico frase={t.historia.enHoy} con={{ hoy: (texto) => <Enlace href={base}>{texto}</Enlace> }} />
+        </p>
+      )}
+
+      {radar.data && radar.data.axes.length >= 2 && (
+        <ChartFigure
+          id="dimensiones"
+          title={t.dimensiones.titulo}
+          summary={t.dimensiones.resumen(radar.data.axes.map((a) => a.label))}
+          table={{
+            caption: t.dimensiones.tabla,
+            headers: [col.candidato, ...radar.data.axes.map((a) => a.label)],
+            rows: radar.data.candidates.map((c) => [displayName(c), ...c.values.map((v) => `${v}%`)]),
+          }}
+        >
+          <RadarChart radar={radar.data} />
+        </ChartFigure>
+      )}
+
+      <section className="card" aria-labelledby="temporadas-titulo">
+        <h2 id="temporadas-titulo">{t.temporadas.titulo}</h2>
+        <p className="summary">{t.temporadas.resumen}</p>
+        <div className="table-scroll">
+          <table>
+            <caption className="sr-only">{t.temporadas.tabla}</caption>
+            <thead><tr><th scope="col">{t.temporadas.columnas.temporada}</th><th scope="col">{t.temporadas.columnas.fechas}</th><th scope="col">{t.temporadas.columnas.estado}</th><th scope="col">{t.temporadas.columnas.huella}</th></tr></thead>
+            <tbody>
+              {info.seasons.map((s) => (
+                <tr key={s.number}>
+                  <th scope="row">{s.number}</th>
+                  <td>{rango(s)}</td>
+                  <td>{t.estadoDeTemporada[seasonState(s, now)]}</td>
+                  <td>{s.snapshot_hash ? <code title={s.snapshot_hash}>{s.snapshot_hash.slice(0, 12)}…</code> : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <ParadigmNote paradigm={config.data.paradigm} />
+    </>
+  );
+}

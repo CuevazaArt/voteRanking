@@ -1,0 +1,95 @@
+import "../globals.css";
+import type { Metadata } from "next";
+import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { Enlace, IdiomaProvider } from "@/components/Idioma";
+import Marca from "@/components/Marca";
+import MotionRoot from "@/components/MotionRoot";
+import SelectorDeIdioma from "@/components/SelectorDeIdioma";
+import SoundToggle from "@/components/SoundToggle";
+import { ForumSessionProvider } from "@/components/ForumSession";
+import { WalletChip, WalletProvider } from "@/components/WalletProvider";
+import { alternativas, CODIGOS, esIdioma, textos } from "@/lib/i18n";
+import { VERBENA } from "@/lib/verbena";
+
+// Las dos letras de la identidad (docs/IDENTIDAD.md), con licencia libre (OFL).
+// Next las descarga al compilar y las sirve desde el propio sitio: quien entra
+// no hace ninguna petición a Google. El japonés y el coreano usan la letra
+// del sistema de cada quien (app/globals.css), sin descargar nada más.
+const letraDeTitulos = Bricolage_Grotesque({
+  subsets: ["latin"], axes: ["wdth"], display: "swap", variable: "--font-display",
+});
+const letraDeTexto = Atkinson_Hyperlegible_Next({
+  subsets: ["latin"], display: "swap", variable: "--font-text",
+});
+
+type Props = { children: ReactNode; params: Promise<{ lang: string }> };
+
+// Una copia de cada página por idioma (docs/IDIOMAS.md).
+export function generateStaticParams() {
+  return CODIGOS.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+  const { lang } = await params;
+  const t = textos(lang);
+  return {
+    // Para que las imágenes de compartir tengan dirección completa.
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+    title: { default: t.sitio.titulo, template: `%s · ${t.sitio.nombre}` },
+    description: t.sitio.descripcion,
+    // La portada en cada idioma; las demás páginas dicen las suyas.
+    alternates: { languages: alternativas("/") },
+  };
+}
+
+export const viewport = { width: "device-width", initialScale: 1, themeColor: VERBENA.noche };
+
+export default async function RootLayout({ children, params }: Props) {
+  const { lang } = await params;
+  if (!esIdioma(lang)) notFound();
+  const t = textos(lang);
+  const nav = t.cabecera.navegacion;
+  return (
+    <html lang={lang} className={`${letraDeTitulos.variable} ${letraDeTexto.variable}`}>
+      <body>
+        <IdiomaProvider idioma={lang}>
+        <a href="#contenido" className="skip">{t.cabecera.saltar}</a>
+        <WalletProvider>
+        <ForumSessionProvider>
+        <header className="site-header">
+          <Enlace href="/" className="brand" aria-label={t.cabecera.inicio}>
+            <Marca /> voteRanking
+          </Enlace>
+          <nav aria-label={t.cabecera.principal}>
+            <ul>
+              <li><Enlace href="/#tendencias">{nav.tendencias}</Enlace></li>
+              <li><Enlace href="/#rankings">{nav.rankings}</Enlace></li>
+              <li><Enlace href="/red">{nav.red}</Enlace></li>
+              <li><Enlace href="/buscar">{nav.buscar}</Enlace></li>
+              <li><Enlace href="/foro">{nav.foro}</Enlace></li>
+              <li><Enlace href="/guia/wallet">{nav.guia}</Enlace></li>
+            </ul>
+          </nav>
+          <div className="header-tools">
+            <SelectorDeIdioma />
+            <WalletChip />
+            <SoundToggle />
+          </div>
+        </header>
+        <main id="contenido" tabIndex={-1}><MotionRoot>{children}</MotionRoot></main>
+        </ForumSessionProvider>
+        </WalletProvider>
+        <footer className="footer">
+          <p>
+            <strong>{t.pie.prototipoFuerte}</strong> {t.pie.prototipo}
+          </p>
+          <p>{t.pie.marcas}</p>
+          <p><Enlace href="/identidad">{t.pie.identidad}</Enlace></p>
+        </footer>
+        </IdiomaProvider>
+      </body>
+    </html>
+  );
+}

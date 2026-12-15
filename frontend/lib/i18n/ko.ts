@@ -1,0 +1,1092 @@
+// Todos los textos de la web en coreano (한국어). Es un BORRADOR: todavía no lo
+// ha revisado una persona nativa. Misma forma que es.ts (el diccionario de origen).
+//
+// La voz: 해요체, amable y cercana, como una app coreana para fans.
+// El coreano no tiene plural: los números llevan contador (1표, 3위, 2일).
+// Las partículas que dependen de la última letra (이/가, 을/를, 은/는, (으)로)
+// no se pegan a datos que llegan de fuera (nombres, títulos): la frase se arma
+// para no necesitarlas, o usa una partícula que no cambia (에, 의, 도, 까지).
+// "표" es voto aquí; para una tabla se dice "테이블", para que no se confundan.
+import type { Textos } from "./es.ts";
+
+const LOCALIDAD = "ko-KR";
+const numero = (n: number) => n.toLocaleString(LOCALIDAD);
+/** Un número con su contador pegado: "1,234표", "3명". */
+const cuenta = (n: number, contador: string) => `${numero(n)}${contador}`;
+const votos = (n: number) => cuenta(n, "표");
+const lugar = (n: number) => `${n}위`;
+const dias = (n: number) => cuenta(n, "일");
+const horas = (n: number) => cuenta(n, "시간");
+const minutos = (n: number) => cuenta(n, "분");
+const segundos = (n: number) => cuenta(n, "초");
+const SITIO = {
+  nombre: "voteRanking",
+  lema: "끝나지 않는 시상식",
+  /** El título de la pestaña del navegador en la portada. */
+  titulo: "voteRanking: 끝나지 않는 시상식",
+  descripcion:
+    "팬들의 투표로 만드는 랭킹이에요. 누구나 볼 수 있고, 언제나 열려 있고, 영원히 남아요. "
+    + "좋아하는 것들의 순위를 직접 정해 보세요. 모든 표는 XRPL에 기록돼요.",
+};
+
+export const KO: Textos = {
+  /** Con qué reglas se escriben los números y las fechas. */
+  localidad: LOCALIDAD,
+
+  sitio: SITIO,
+
+  comun: {
+    numero,
+    votos,
+    /** Lo que sigue a un número que se anima aparte: "12" + "표". */
+    unidadDeVotos: (_n: number): string => "표",
+    /** "3위". */
+    lugar,
+    /** En coreano "3위" ya lo dice todo. */
+    lugarLargo: (n: number) => lugar(n),
+    rankings: (n: number) => `랭킹 ${cuenta(n, "개")}`,
+    cargando: "불러오는 중…",
+    punto: " · ",
+  },
+
+  tiempo: {
+    dias,
+    horas,
+    minutos,
+    segundos,
+    menosDeUnMinuto: "1분 미만",
+    menosDeUnDia: "하루 미만",
+    haceUnMomento: "방금 전",
+    haceMinutos: (n: number) => `${minutos(n)} 전`,
+    haceHoras: (n: number) => `${horas(n)} 전`,
+    ayer: "어제",
+    /** La fecha llega ya escrita ("2027년 1월 3일") y no necesita nada más. */
+    elDia: (fecha: string) => `${fecha}`,
+    rango: (inicio: string, fin: string) => `${inicio} ~ ${fin}`,
+    sinFin: (inicio: string) => `${inicio}부터, 종료일 미정`,
+  },
+
+  cabecera: {
+    saltar: "본문으로 건너뛰기",
+    inicio: "voteRanking 홈",
+    principal: "주 메뉴",
+    /** Los enlaces principales, en el orden en que se muestran. */
+    navegacion: {
+      tendencias: "트렌드",
+      rankings: "랭킹",
+      red: "네트워크",
+      buscar: "검색",
+      foro: "포럼",
+      guia: "지갑 가이드",
+    },
+    sonido: "소리",
+  },
+
+  idioma: {
+    boton: "언어",
+    elegir: "언어 선택",
+    actual: "현재 언어",
+  },
+
+  pie: {
+    prototipoFuerte: "XRPL Testnet에서만 운영하는 실험용 프로토타입이에요.",
+    prototipo: "실제 돈은 쓰지 않아요. 보증 없이 있는 그대로 제공돼요. 판매 권유도, 내기도, 투자도 아니에요.",
+    marcas:
+      "voteRanking은 랭킹에 나오는 캐릭터, 작품, 브랜드의 권리자와 아무 관계가 없어요. "
+      + "이름은 팬들의 의견을 나타내는 데만 쓰고, 공식 이미지는 라이선스를 받은 경우에만, "
+      + "팬아트는 언제나 팬아트로 밝혀서 써요.",
+    identidad: "voteRanking의 모습과 소리",
+  },
+
+  noEncontrado: {
+    titulo: "페이지를 찾을 수 없어요",
+    texto: "아직 없는 랭킹이거나 주소가 잘못됐을 수 있어요. 검색해 보세요:",
+    volver: "홈으로 돌아가기",
+  },
+
+  portada: {
+    inicio: {
+      titulo: SITIO.lema,
+      entrada:
+        "여기서는 여러분이 심사위원이에요. 좋아하는 것들의 순위에 투표하세요. 모든 표는 블록체인에 기록되어 "
+        + "누구나 볼 수 있어요. 둘러보는 데는 지갑이 필요 없어요. 투표할 때만 필요해요.",
+    },
+
+    /**
+     * El aviso de temporada. `faltan` son los días que faltan para el cierre
+     * (0 = cierra hoy) y `cierre` es el último día, ya escrito ("2027년 2월 28일").
+     */
+    temporada: (temporada: number, cierre: string, faltan: number) => {
+      if (faltan <= 0) return `시즌 ${temporada}, 오늘 마감이에요. 투표할 수 있는 마지막 날이에요.`;
+      const falta = faltan === 1 ? "하루" : dias(faltan);
+      return `시즌 ${temporada} 진행 중, ${cierre}까지예요. 투표할 수 있는 날이 ${falta} 남았어요.`;
+    },
+
+    granRanking: {
+      /** Solo si el lector no manda el título del ranking general. */
+      tituloDeRespaldo: "그랜드 랭킹",
+      resumen:
+        "이 목록의 주제 하나하나가 온전한 랭킹이에요. 가장 마음이 가는 주제에 투표하세요. "
+        + "맨 위에서 끝나는 주제가 시즌 우승이에요.",
+      total: (n: number, temporada: number | null | undefined) =>
+        temporada ? `시즌 ${temporada} · ${votos(n)}` : votos(n),
+      /** En la fila de un tema: quién va primero en su ranking, con enlace al ranking. */
+      lider: "{ranking}: 지금 1위는 {lider}",
+      sinVotos: "{ranking}: 아직 표가 없어요",
+      /** Lo que se anuncia cuando el ranking general se mueve. */
+      fiesta: {
+        finDeTemporada: "시즌이 끝났어요",
+        nuevoLider: (nombre: string) => `${nombre}, 1위로 올라섰어요`,
+        hito: (n: number) => `그랜드 랭킹 ${votos(n)} 돌파`,
+        subio: (nombre: string, puesto: number) => `${nombre}, ${lugar(puesto)}로 올라섰어요`,
+        racha: "그랜드 랭킹에 표가 몰리고 있어요",
+      },
+    },
+
+    despedida: {
+      titulo: "작별 인사",
+      resumen: "그랜드 랭킹을 떠난 주제들이에요. 한 표 한 표 모두 고마웠어요.",
+      /** En la fila de un tema que se va: lo que falta, con las dos medidas más grandes. */
+      cuentaAtras: (d: number, h: number, m: number, s: number) => {
+        const partes = [[d, dias], [h, horas], [m, minutos], [s, segundos]] as const;
+        const desde = partes.findIndex(([n]) => n > 0);
+        if (desde < 0) return "지금 작별해요";
+        const dichas = partes.slice(desde, desde + 2).filter(([n]) => n > 0).map(([n, decir]) => decir(n));
+        return `작별까지 ${dichas.join(" ")}`;
+      },
+      /** Para quien llega a la fila: por qué tiene cuenta atrás. */
+      porQue: "이 주제의 랭킹이 모두 보관됐어요. 아직은 투표할 수 있어요.",
+      adios: (nombre: string) => `또 만나요, ${nombre}`,
+      cierre: (puesto: number | null, n: number) =>
+        puesto ? `최종 ${lugar(puesto)}, ${votos(n)}로 작별했어요.` : `${votos(n)}로 작별했어요.`,
+      /** Lo que oye quien usa lector de pantalla cuando empieza la fiesta de despedida. */
+      aviso: (nombres: string[]) =>
+        `그랜드 랭킹과 작별했어요: ${nombres.length === 1 ? nombres[0] : nombres.join(", ")}.`,
+    },
+
+    tendencias: {
+      titulo: "이번 주 트렌드",
+      resumen: "지금 가장 활발하게 움직이는 랭킹이에요. 최근 표일수록, 투표한 팬이 여럿일수록 더 크게 반영돼요.",
+      vacio: "아직 트렌드가 없어요. 이번 주에는 아무도 투표하지 않았어요. 랭킹을 골라 첫 표를 던져 보세요.",
+      podio: "현재 시상대",
+      carrusel: {
+        /** Cómo se llaman el carrusel y cada una de sus láminas para un lector de pantalla. */
+        rol: "캐러셀",
+        lamina: "슬라이드",
+        /** "6개 중 2번째: 최고의 행성". */
+        posicion: (i: number, total: number, titulo: string) => `${total}개 중 ${i}번째: ${titulo}`,
+        ver: (i: number, titulo: string) => `${i}번 보기: ${titulo}`,
+        anterior: "이전 트렌드",
+        siguiente: "다음 트렌드",
+        pausar: "멈추기",
+        reanudar: "다시 재생",
+        pausarCarrusel: "캐러셀 멈추기",
+        reanudarCarrusel: "캐러셀 다시 재생",
+        elegir: "트렌드 선택",
+        notaQuieta:
+          "기기에서 동작 줄이기를 켜 두어서 캐러셀이 저절로 넘어가지 않아요. 화살표나 점을 눌러 넘겨 보세요.",
+        notaEnMarcha: (s: number) =>
+          `인기가 높은 트렌드일수록 화면에 더 오래 머물러요. 지금 이 트렌드는 약 ${s}초예요. `
+          + "포인터나 키보드 포커스가 올라가 있는 동안에는 캐러셀이 멈춰요.",
+      },
+      conVotos: (recientes: number, fans: number) => `이번 주 ${votos(recientes)}, 팬 ${cuenta(fans, "명")}`,
+      sinVotos: (enTemporada: number) => `이번 주 표 없음 · 이번 시즌 ${votos(enTemporada)}`,
+      subio: (nombre: string, desde: number, hasta: number) =>
+        `${nombre} ${lugar(desde)}에서 ${lugar(hasta)}로 상승`,
+    },
+
+    rankings: {
+      titulo: "모든 랭킹",
+      /** Los votos vigentes de la temporada en curso y, si se conocen, los de siempre. */
+      votos: (enTemporada: number, enTotal?: number) =>
+        enTotal === undefined
+          ? `이번 시즌 ${votos(enTemporada)}`
+          : `이번 시즌 ${votos(enTemporada)}, 누적 ${votos(enTotal)}`,
+      dimensiones: (ranking: string) => `${ranking}의 부문`,
+      red: "네트워크 전체 둘러보기",
+    },
+
+    pulso: {
+      titulo: "투표의 맥박",
+      resumen: "점 하나가 지금도 유효한 표 하나예요. 랭킹마다 한 줄, 후보마다 한 가지 색이에요.",
+    },
+
+    fiesta: {
+      titulo: "축제 맛보기",
+      texto:
+        "확정된 한 표는 이렇게 보이고 이렇게 들려요. 소리는 상단의 버튼으로 끌 수 있고, "
+        + "기기에서 동작 줄이기를 켜 두면 파펠 피카도 종이 장식이 떨어지지 않아요.",
+      celebrar: "한 표 축하하기",
+      celebrarFuerte: "더 큰 한 표 축하하기",
+      sonidosDeInterfaz: "인터페이스 소리",
+    },
+
+    ejemplo:
+      "지금 보이는 건 예시 데이터예요. 블록체인을 읽는 집계 서버가 아직 연결되지 않아서, "
+      + "여기 보이는 표는 지어낸 거예요.",
+  },
+
+  /** Los valores de temporada y espera son provisionales: se dice en la página. */
+  paradigma: {
+    fuerte: "임시 설정값:",
+    /** `espera` llega ya escrita ("7일"). */
+    nota: (meses: number, espera: string, diasParaPostular: number) =>
+      `시즌은 ${meses}개월, 무료 표를 다시 옮기려면 ${espera} 대기, 시즌이 시작될 때마다 새 후보 라운드가 열리고 `
+      + `후보 추천 기간은 ${diasParaPostular}일이에요.`,
+    tope: (n: number) => `유료 표는 시즌마다 지갑 하나에 최대 ${n}표예요.`,
+    cierre: "운영해 보면서 조정할 거예요.",
+  },
+
+  graficas: {
+    cargando: "차트 불러오는 중…",
+    verTabla: "데이터를 테이블로 보기",
+    /** En la gráfica de posiciones, al pasar por un punto: "3위". */
+    lugar: (n: number) => lugar(n),
+  },
+
+  ranking: {
+    podio: "시상대",
+    subio: (n: number) => `${n}계단 상승`,
+    vistas: {
+      etiqueta: "랭킹 보기 방식",
+      hoy: "오늘",
+      hoyNota: "진행 중인 시즌의 유효한 표",
+      historico: "역대",
+      historicoNota: "시즌마다 남은 결과를 모두 더한 것",
+    },
+    /** En qué etapa está el ranking. */
+    estado: {
+      nomination: "후보 추천 중",
+      curation: "큐레이션 중",
+      voting: "투표 중",
+      consolidated: "자리 잡음",
+      archived: "보관됨",
+    },
+    estadoDeTemporada: { current: "진행 중", upcoming: "시작 전", closed: "종료" },
+    general: "종합",
+    familia: { etiqueta: "이 랭킹의 부문", titulo: "부문별로 보기:" },
+    migas: { etiqueta: "현재 위치", inicio: "홈" },
+    datos: {
+      /** `rango` llega ya escrito ("2026년 12월 1일 ~ 2027년 2월 28일"). */
+      temporada: (n: number, rango: string) => `시즌 ${n}: ${rango}`,
+      quedan: (n: number) => `${dias(n)} 남음`,
+      votosEnTotal: (n: number) => `누적 ${votos(n)}`,
+      votosEnTemporada: (n: number) => `이번 시즌 ${votos(n)}`,
+    },
+    temporadasNav: { etiqueta: "시즌", titulo: "시즌:" },
+    irAVotar: (temporada: number) =>
+      `투표는 진행 중인 시즌에서 해요. {ir:시즌 ${temporada}에서 투표하러 가기}.`,
+    grafica: {
+      tituloHistorico: "역대 랭킹",
+      tituloHoy: "오늘의 랭킹",
+      posicionesHistorico: "모든 시즌을 합친 역대 순위",
+      posicionesDeTemporada: (temporada: number) => `시즌 ${temporada} 순위`,
+      columnas: {
+        candidato: "후보",
+        lugar: "순위",
+        votos: "표",
+        fans: "팬",
+        temporadasConVotos: "표를 받은 시즌",
+        gratis: "무료",
+        pagados: "유료",
+        fecha: "날짜",
+      },
+    },
+    /** Una frase que resume el ranking, para lectores de pantalla. */
+    resumen: {
+      vacio: "이 랭킹에는 아직 후보가 없어요.",
+      sinVotos: (historico: boolean, miembros: number) =>
+        `${historico ? "역대 기록에는 아직 표가 없어요." : "오늘은 아직 아무도 투표하지 않았어요."} `
+        + `후보 ${miembros}개가 모두 0표로 동점이에요.`,
+      puesto: (puesto: number, nombre: string, n: number) => `${lugar(puesto)} ${nombre} ${votos(n)}`,
+      conVotos: (historico: boolean, total: number, puestos: string[]) =>
+        `${historico ? "역대" : "오늘"} ${votos(total)}. ${puestos.join("; ")}.`,
+    },
+    historia: {
+      titulo: "순위 변화",
+      resumen: (temporada: number) =>
+        `시즌 ${temporada} 동안 각 후보의 순위예요. 1위가 맨 위에 있어요.`,
+      tabla: (temporada: number) => `시즌 ${temporada} 순위 변화`,
+      enHoy: "순위 기록은 시즌별로 저장돼요. {hoy:오늘} 보기에서 확인할 수 있어요.",
+    },
+    dimensiones: {
+      titulo: "부문별",
+      resumen: (ejes: string[]) =>
+        `종합 랭킹과 각 부문(${ejes.join(", ")})에서 후보마다 표를 얼마나 차지하는지 보여 줘요. `
+        + "부문마다 투표가 따로 열려요.",
+      tabla: "부문별 득표율",
+    },
+    temporadas: {
+      titulo: "시즌",
+      resumen:
+        "시즌이 끝나면 그 순간의 스냅샷을 해시와 함께 저장해요. 누구나 블록체인을 읽어서 다시 계산해 볼 수 있어요.",
+      tabla: "이 랭킹의 시즌",
+      columnas: { temporada: "시즌", fechas: "기간", estado: "상태", huella: "스냅샷 해시" },
+    },
+  },
+
+  /** La página que se comparte después de votar. */
+  compartido: {
+    tituloDeRespaldo: "투표",
+    /** Va encima del nombre, en grande: "내가 투표한 후보" + nombre. */
+    votePor: "내가 투표한 후보",
+    titulo: (nombre: string) => `내 한 표는 ${nombre}`,
+    /** `titulo` es el del ranking, que ya termina con su signo. */
+    descripcion: (titulo: string) => `${titulo} 지금 순위를 확인하고 voteRanking에서 같이 투표해요.`,
+    vaEn: (_n: number) => "지금 {lugar}위, 이번 시즌 {votos}표예요.",
+    ver: "랭킹 보고 투표하기",
+    imagen: "공유용 이미지: {descargar:내려받기}.",
+    alt: (nombre: string, titulo: string) => `카드: ${titulo} · 내 한 표는 ${nombre}`,
+    /** Al pie de la imagen para compartir. */
+    pieDeImagen: (puesto: number, n: number) => `${lugar(puesto)} · ${votos(n)}`,
+    noExiste: "없는 페이지예요",
+  },
+
+  red: {
+    titulo: "네트워크",
+    entrada:
+      "voteRanking은 고정된 나무 구조가 아니에요. 커뮤니티, 카테고리, 부문, 후보가 서로 이어진 네트워크예요. "
+      + "후보 하나가 여러 가지에 동시에 속할 수 있어요. 이 그림은 그 네트워크를 보는 한 가지 방법이에요.",
+    mapa: {
+      titulo: "지도",
+      resumen: (nodos: number, rankings: number, relaciones: number) =>
+        `노드 ${cuenta(nodos, "개")}, 랭킹 ${cuenta(rankings, "개")}, 관계 ${cuenta(relaciones, "개")}. `
+        + "마름모는 랭킹이에요. 누르면 열려요. 끌어서 움직이고, 두 손가락으로 벌리거나 휠을 돌려서 확대하세요.",
+    },
+    lista: {
+      titulo: "목록으로 보는 네트워크",
+      resumen: "지도와 같은 내용이에요. 천천히 읽거나 스크린 리더로 듣기 좋아요.",
+      porComunidad: "커뮤니티별 랭킹",
+      todas: (n: number) => `모든 관계 (${numero(n)})`,
+    },
+    /**
+     * Cada relación, como frase: {a} y {b} son los dos extremos y {r:…} lo que los une.
+     * Tras {b} solo van partículas que no cambian con la última letra (에, 의, 에서).
+     */
+    relaciones: {
+      "pertenece-a": "{a}: {b}{r:에 속해요}",
+      "subcategoria-de": "{a}: {b}{r:의 하위 카테고리예요}",
+      "subdimension-de": "{a}: {b}{r:의 하위 부문이에요}",
+      "relacionado-con": "{a}: {b}{r:에 관련돼 있어요}",
+      "compite-en": "{a}: {b}{r:에서 겨뤄요}",
+      "se-ancla-en": "{a}: {b}{r:에 뿌리를 두고 있어요}",
+      mide: "{a}: {b}{r: 기준으로 순위를 매겨요}",
+      "dimension-de": "{a}: {b}{r:의 부문이에요}",
+    },
+    /** Los tipos de nodo, en la leyenda del mapa. */
+    tipos: {
+      ranking: "랭킹",
+      comunidad: "커뮤니티",
+      categoria: "카테고리",
+      dimension: "부문",
+      candidato: "후보",
+      otro: "기타",
+    },
+  },
+
+  buscar: {
+    caja: {
+      etiqueta: "랭킹, 후보, 커뮤니티 검색",
+      ejemplo: "랭킹, 후보, 커뮤니티를 검색해 보세요…",
+      boton: "검색",
+    },
+    titulo: "검색",
+    entrada: "랭킹, 후보, 커뮤니티, 부문을 찾아보세요. 악센트 부호는 빼고 써도 찾아 줘요.",
+    resultados: (n: number, q: string) => `“${q}” 검색 결과 ${cuenta(n, "개")}.`,
+    nada: (q: string) => `“${q}”에 맞는 결과가 없어요.`,
+    prueba: "다른 단어로 검색하거나 {rankings:모든 랭킹}과 {red:네트워크}를 둘러보세요.",
+    rankings: "랭킹",
+    dimension: (nombre: string) => `${nombre} 부문`,
+    candidatos: "후보",
+    /** En qué lugar va un candidato en un ranking; {ranking} es el enlace al ranking. */
+    conLugar: (puesto: number) => `{ranking} ${lugar(puesto)}`,
+    sinLugar: "{ranking}에서 경쟁 중",
+    votosHoy: (n: number) => `오늘 ${votos(n)}`,
+    sinRanking: "아직 어느 랭킹에도 참가하지 않았어요",
+    enLaRed: "네트워크에서",
+    verEnLaRed: "네트워크에서 보기",
+  },
+
+  /** Votar: la mesa de candidatos y la hoja que sube al tocar "투표하기". */
+  voto: {
+    mesa: {
+      titulo: "투표",
+      sinTemporada: "지금은 열려 있는 시즌이 없어서 당분간 투표할 수 없어요.",
+      sinWallet:
+        "시즌 첫 표는 무료이고 옮길 수도 있어요. 둘러보는 데는 지갑이 필요 없어요. "
+        + "투표하기를 누를 때만 지갑을 물어봐요. {guia:테스트용 지갑 만드는 방법}.",
+      sinVotar: "이번 시즌에는 아직 투표하지 않았어요. 첫 표는 무료예요.",
+      /** `{nombre}` es el candidato que tiene el voto gratis. */
+      gratisCon: (yaSePuedeMover: boolean, espera: string) => (yaSePuedeMover
+        ? "무료 표를 준 후보: {nombre}. 이제 옮길 수 있어요."
+        : `무료 표를 준 후보: {nombre}. 옮길 수 있을 때까지 ${espera} 남았어요.`),
+      pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
+        ? `유료 표가 ${tope}표 중 ${quedan}표 남았어요. 다음 표 비용: ${costo}.`
+        : `이번 시즌 유료 표 ${tope}표를 모두 썼어요.`),
+      practicaFuerte: "연습 모드.",
+      practica:
+        "아직 Xaman과 연결되지 않았어요. 이 표들은 이 브라우저에만 저장되고 블록체인에는 올라가지 않아요. "
+        + "투표가 어떤 느낌인지 미리 체험해 볼 수 있어요.",
+      borrar: "내 연습 표 지우기",
+      tuVotoGratis: "내 무료 표",
+      votosTuyos: (n: number) => `내 표 ${n}표`,
+      votarPor: (nombre: string) => `${nombre}에 투표하기`,
+      votar: "투표하기",
+      reglas: (espera: string, tope: number, precios: string[]) =>
+        `무료 표: 시즌마다 지갑 하나에 1표이고, ${espera}마다 옮길 수 있어요. `
+        + `유료 표: 시즌마다 최대 ${tope}표이고, 살 때마다 이전보다 비싸지며(${precios.join(", ")}…) `
+        + "한번 주면 옮길 수 없어요. 모두 임시 설정값이에요.",
+    },
+    hoja: {
+      pasos: { etiqueta: "투표 단계", elegir: "선택", firmar: "서명", confirmar: "확정", listo: "완료: " },
+      cerrar: "닫기",
+      titulo: {
+        confirmado: "투표 확정!",
+        rechazado: "이 결제는 표로 인정되지 않았어요",
+        votarPor: (nombre: string) => `${nombre}에 투표하기`,
+      },
+      firma: {
+        practica: "연습용 지갑으로 서명하는 중…",
+        preparando: "서명 요청을 준비하는 중…",
+        enviada: "휴대폰의 Xaman으로 서명 요청을 보냈어요. 여기서 바로 열 수도 있어요.",
+        abre: "Xaman을 열어 투표 내용을 확인하고 서명해 주세요.",
+        abrir: "Xaman 열고 서명하기",
+        qrAlt: "서명 요청 QR 코드",
+        qrPie: "컴퓨터에서는 Xaman으로 스캔하세요.",
+        esperando: "서명을 기다리는 중",
+      },
+      firmado: {
+        linea: "서명 완료! 표가 가는 중이에요.",
+        practica: "연습 모드로 확정하는 중",
+        cadena: "블록체인의 확정을 기다리는 중",
+      },
+      hecho: {
+        sello: "투표 확정",
+        movido: (de: string, a: string) => `무료 표를 옮겼어요: ${de} → ${a}`,
+        pagado: (nombre: string) => `유료 표 1표가 ${nombre}에 더해졌어요. 이 표는 시즌 내내 옮길 수 없어요.`,
+        gratis: (nombre: string, espera: string) =>
+          `무료 표를 ${nombre}에 줬어요. ${espera} 뒤에 옮길 수 있어요.`,
+        /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
+        posicion: (_votos: number) => "{nombre}: 지금 {lugar}위, {votos}표예요.",
+        practica: "연습 표였어요. 이 브라우저에만 저장됐어요.",
+      },
+      tarde: "서명은 끝났지만 집계 서버에 아직 반영되지 않았어요. 잠시 후 랭킹에 나타날 거예요.",
+      errores: {
+        sinCuenta: "집계 서버에 프로젝트 계정이 아직 설정되지 않아서, 지금은 블록체인으로 투표할 수 없어요.",
+        cancelada: "서명을 취소했어요. 표는 전송되지 않았어요.",
+        firma: "투표에 서명하지 못했어요.",
+      },
+      conectar: {
+        gratis: "시즌 첫 표는 무료예요.",
+        practica: "아직 Xaman과 연결되지 않아서 연습용 지갑으로 투표해요. 블록체인에는 아무것도 올라가지 않아요.",
+        xaman: "투표하려면 Testnet에서 Xaman 지갑을 연결하세요.",
+        conectando: "연결 중…",
+        usarPractica: "연습용 지갑 쓰기",
+        conectarXaman: "Xaman 연결하기",
+        guia: "지갑이 없나요? 테스트용 지갑은 이렇게 만들어요",
+      },
+      opciones: {
+        sinLector: "집계 서버에서 내 표를 읽지 못해서, 표시된 비용이 정확하지 않을 수 있어요.",
+        gratis: (nombre: string) => `${nombre}에 내 무료 표 주기`,
+        gratisNota: (espera: string) => `무료예요. ${espera} 뒤에 옮길 수 있어요.`,
+        mover: "내 무료 표를 여기로 옮기기",
+        moverNota: (de: string) => `지금은 ${de}에 있어요. 옮기는 건 무료예요.`,
+        moverEspera: (de: string, espera: string) =>
+          `무료 표는 지금 ${de}에 있어요. 여기로 옮길 수 있을 때까지 ${espera} 남았어요.`,
+        pagado: (costo: string) => `유료 표 1표 더하기 (${costo})`,
+        pagadoNota: (numero: number, tope: number, nombre: string) =>
+          `이번 시즌 유료 표 ${tope}표 중 ${numero}번째 표이고, ${nombre}에 고정돼요. `
+          + "살 때마다 이전보다 비싸져요. Testnet에서는 가치가 없는 테스트용 XRP로 내요.",
+        pagadoTope: (tope: number) => `이번 시즌 유료 표 ${tope}표를 모두 썼어요.`,
+      },
+      acciones: {
+        compartir: "공유하기",
+        otraVez: "한 번 더 투표하기",
+        volver: "돌아가기",
+        copiado: "링크를 복사했어요.",
+      },
+      /** El texto que se comparte después de votar. */
+      compartir: (nombre: string, ranking: string) => `“${ranking}”에서 내 한 표는 ${nombre}! 여러분의 선택은?`,
+      sigue: "이 창은 닫아도 돼요. 표는 계속 진행돼요.",
+    },
+    /** Por qué el lector (집계 서버) no contó un pago como voto. */
+    rechazos: {
+      unknown_ranking: "목록에 없는 랭킹이에요.",
+      no_season: "지금은 열려 있는 시즌이 없어요.",
+      unknown_candidate: "이 랭킹에서 겨루는 후보가 아니에요.",
+      not_yet_member: "그 후보는 그때 아직 랭킹에 들어오지 않았어요.",
+      retired_candidate: "그 후보는 이미 랭킹에서 빠졌어요.",
+      underpaid: "결제 금액이 그 표의 비용에 못 미쳤어요.",
+      same_candidate: "무료 표가 이미 그 후보에게 있었어요.",
+      cooldown: "무료 표를 옮기기 위한 대기 시간이 아직 지나지 않았어요.",
+      paid_cap: "이번 시즌 유료 표를 이미 모두 썼어요.",
+      otro: "집계 서버가 이 결제를 표로 세지 않았어요.",
+    },
+    gratis: "무료",
+  },
+
+  /** La wallet en la cabecera y lo que puede fallar al usarla. */
+  wallet: {
+    conectando: "연결 중…",
+    practica: "연습용 지갑",
+    conectar: "지갑 연결하기",
+    conectadaPractica: "연습용 지갑 연결됨: ",
+    conectada: "지갑 연결됨: ",
+    prefijoPractica: "연습: ",
+    salir: "연결 끊기",
+    /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
+    errores: {
+      conectar: "지갑을 연결하지 못했어요",
+      sin_clave: "사이트 설정에 Xaman 키가 없어요",
+      no_es_prueba: "테스트 네트워크가 아니에요: {red}",
+      no_lista: "Xaman이 아직 서명할 준비가 안 됐어요",
+      sin_solicitud: "Xaman이 서명 요청을 만들지 못했어요",
+      sin_cuenta: "지갑을 읽지 못했어요",
+      sin_firma: "Xaman에서 서명이 돌아오지 않았어요",
+    },
+  },
+
+  /** El foro: hilos (스레드), mensajes (메시지), reportes (신고). */
+  foro: {
+    titulo: "포럼",
+    tituloHilo: "포럼 스레드",
+    entrada:
+      "여기서 후보를 추천하고, 명단을 두고 이야기하고, 새 랭킹을 제안해요. 읽기는 누구나 할 수 있고, "
+      + "글을 쓰려면 지갑으로 로그인해요.",
+    moderacion: "{enlace:모더레이션과 공개 기록}: 무엇을 숨겼는지, 누가 왜 결정했는지 볼 수 있어요.",
+    filtros: {
+      etiqueta: "스레드 종류",
+      todo: "전체",
+      discussion: "대화",
+      nomination: "후보 추천",
+      ranking_proposal: "랭킹 제안",
+    },
+    tipos: { discussion: "대화", nomination: "후보 추천", ranking_proposal: "랭킹 제안" },
+    roles: { fan: "팬", moderator: "모더레이터", admin: "관리자" },
+    /** Motivos para reportar algo. */
+    motivos: {
+      spam: "스팸이나 광고예요",
+      abuse: "누군가를 공격하거나 괴롭혀요",
+      off_topic: "주제와 상관없어요",
+      illegal: "불법일 수 있어요",
+      rights: "권리자의 허락 없이 사용했어요",
+      other: "다른 이유",
+    },
+    cargandoHilos: "스레드 불러오는 중…",
+    vacio: "여기에는 아직 스레드가 없어요.",
+    vacioDentro: "아래에서 첫 스레드를 열어 보세요.",
+    vacioFuera: "지갑으로 로그인해서 첫 스레드를 열어 보세요.",
+    fila: {
+      en: (ranking: string) => `랭킹: ${ranking}`,
+      mensajes: (n: number) => `메시지 ${cuenta(n, "개")}`,
+      ultimo: (hace: string) => `최근 활동 ${hace}`,
+      cerrado: "답글 잠김",
+      oculto: "모더레이션으로 숨김",
+    },
+    nuevo: {
+      titulo: "스레드 열기",
+      que: "무엇을 열까요?",
+      conversacion: "대화",
+      propuesta: "새 랭킹 제안",
+      campoTitulo: "제목",
+      ejemplo: "가장 무시무시한 드래곤은?",
+      campoMensaje: "메시지",
+      nota: "무엇을 두고 투표할지, 어떤 후보가 들어갈지 알려 주세요. 지금은 운영팀이 이런 제안을 바탕으로 랭킹을 만들어요.",
+      publicado: "스레드를 올렸어요. {ver:스레드 보기}",
+      publicando: "올리는 중…",
+      publicar: "스레드 올리기",
+    },
+    puerta: {
+      cerrado: "포럼은 서버가 켜지면 열려요. 그동안 랭킹을 둘러보세요.",
+      /** `{direccion}` es la wallet, abreviada. Siempre termina en "지갑으로", que no cambia. */
+      dentro: (rol: string, practica: boolean) =>
+        `{direccion}${rol === "admin" ? " (관리자)" : rol === "moderator" ? " (모더레이터)" : ""}`
+        + `${practica ? " 연습용 지갑으로" : " 지갑으로"} 로그인했어요.`,
+      salir: "포럼 로그아웃",
+      entrando: "로그인 중…",
+      entrar: "지갑으로 로그인",
+      para: {
+        escribir: "글을 쓰려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
+        responder: "답글을 달려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
+        postular: "후보를 추천하거나 응원하려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
+        equipo: "운영팀이라면 로그인하세요. 읽기만 할 때는 필요 없어요.",
+      },
+    },
+    firma: {
+      fuerte: "포럼에 로그인하려면 Xaman에서 서명하세요.",
+      texto: "서명은 무료이고 블록체인으로 전송되지 않아요.",
+      aviso: "휴대폰으로 알림을 보냈어요.",
+      abrelo: "버튼으로 열거나 코드를 스캔하세요.",
+      abrir: "Xaman 열기",
+      qrAlt: "포럼 로그인 서명용 QR 코드",
+      sinFirma: "서명하지 않아서 로그인되지 않았어요. 언제든 다시 시도할 수 있어요.",
+    },
+    /** Lo que puede fallar, por código: los avisos del navegador y, además,
+     * una frase para cada código del servidor del foro (FORUM_CODES). */
+    errores: {
+      error: "포럼에서 문제가 생겼어요.",
+      offline: "연결이 끊겼어요. 인터넷을 확인하고 다시 시도해 주세요.",
+      bad_data: "입력 내용을 확인해 주세요. 형식이 맞지 않는 항목이 있어요.",
+      no_sign: "이 지갑은 아직 포럼 로그인용 서명을 할 수 없어요.",
+      practice_disabled: "이 서버의 포럼은 연습용 지갑을 받지 않아요. Xaman을 연결해서 로그인하세요.",
+      entrar: "포럼에 로그인하지 못했어요.",
+      // Los códigos del servidor del foro.
+      bad_challenge: "인증 요청이 만료됐거나 이미 사용됐어요. 다시 시도해 주세요.",
+      bad_signature: "이 지갑에 맞는 서명이 아니에요.",
+      login_required: "이 작업을 하려면 지갑으로 로그인하세요.",
+      master_disabled: "이 계정은 마스터 키가 꺼져 있어요. 지금 쓰는 키로 서명해 주세요.",
+      no_account: "이 계정은 아직 네트워크에 없어요. 테스트용 XRP로 활성화해 주세요.",
+      forbidden: "이 작업을 할 권한이 없어요.",
+      muted: "이 지갑은 지금 포럼에서 일시 정지된 상태예요.",
+      signature_required: "관리자는 항상 지갑으로 서명해서 로그인해요.",
+      not_found: "더 이상 없거나 찾을 수 없어요.",
+      already_member: "그 후보는 이미 이 랭킹에서 겨루고 있어요.",
+      bad_community: "그 짧은 이름은 네트워크에서 이미 커뮤니티가 아닌 다른 것으로 쓰이고 있어요.",
+      bad_slug: "짧은 이름은 영문 소문자, 숫자, 하이픈으로 정해 주세요.",
+      closed: "이미 마감돼서 응원이나 변경을 더 받지 않아요.",
+      curating: "이 라운드의 큐레이션이 아직 끝나지 않았어요.",
+      decided: "이 후보 추천은 이미 결정됐어요.",
+      duplicate: "이번 라운드에 누군가 이미 그 이름을 추천했어요.",
+      exists: "이미 있는 랭킹이에요.",
+      is_admin: "그 지갑은 서버 설정에서 관리자로 지정돼 있어요.",
+      locked: "이 스레드는 답글이 잠겨 있어요.",
+      no_round: "열려 있는 라운드가 없어요.",
+      not_closed: "그 라운드는 아직 최종 명단이 없어요.",
+      not_nominating: "이 랭킹은 지금 후보 추천을 받지 않아요.",
+      not_open: "라운드가 아직 열리지 않았어요.",
+      own_content: "내가 쓴 글은 신고할 수 없어요.",
+      pending: "아직 결정하지 않은 후보 추천이 남아 있어요.",
+      round_open: "이 랭킹에는 이미 열려 있는 라운드가 있어요.",
+      too_few: "승인된 후보가 너무 적어서 명단을 확정할 수 없어요.",
+      bad_action: "여기에는 쓸 수 없는 작업이에요.",
+      bad_address: "XRPL 주소가 아닌 것 같아요.",
+      bad_anchor: "그 트랜잭션은 이 명단의 해시와 맞지 않아요.",
+      bad_decision: "결정은 승인, 합치기, 반려 중 하나예요.",
+      bad_kind: "없는 스레드 종류예요.",
+      bad_length: "글이 너무 짧거나 너무 길어요.",
+      bad_merge: "같은 라운드에서 아직 유효한 다른 후보 추천을 골라 주세요.",
+      bad_reason: "목록에서 사유를 골라 주세요.",
+      bad_role: "모더레이터로 지정하거나 팬으로 되돌리는 것만 할 수 있어요.",
+      bad_target: "메시지나 스레드만 관리하거나 신고할 수 있어요.",
+      bad_tx: "XRPL 트랜잭션 ID가 아닌 것 같아요.",
+      busy: "지금 로그인 시도가 너무 많아요. 몇 분 뒤에 다시 시도해 주세요.",
+      rate_limited: "오늘 한도를 다 썼어요. 내일 다시 와 주세요.",
+      chain_unavailable: "XRPL에서 내 계정을 조회하지 못했어요. 잠시 후 다시 시도해 주세요.",
+      no_chain: "지금은 이 서버가 블록체인을 읽을 수 없어요.",
+      no_server: "포럼은 서버가 켜지면 열려요. 그동안 랭킹을 둘러보세요.",
+      bad_origin: "이 작업은 voteRanking에서만 할 수 있어요.",
+      too_big: "보내기에는 너무 커요.",
+      bad_server: "포럼 서버가 알 수 없는 응답을 보냈어요.",
+    } as Record<string, string>,
+    hilo: {
+      noDisponible: "볼 수 없는 스레드예요",
+      volver: "포럼으로 돌아가기",
+      cargando: "스레드 불러오는 중…",
+      migas: "현재 위치",
+      postulacion: (estado: string) => `후보 추천: ${estado}`,
+      cerrado: "답글 잠김",
+      oculto: (motivo: string) => `모더레이션으로 숨김${motivo ? `: ${motivo}` : ""}`,
+      notaOculto: "이 스레드는 숨겨져 있어요. 답글을 달려면 먼저 다시 표시해야 해요.",
+      notaCerrado: "이 스레드는 답글이 잠겨 있어요.",
+      /** `hace` llega ya escrito: "5분 전", "어제", "2027년 1월 3일". */
+      abrio: (hace: string) => `${hace} 스레드를 열었어요`,
+      respondio: (hace: string) => `${hace} 답글을 달았어요`,
+      retirado: "작성자가 이 메시지를 내렸어요.",
+      ocultoRevision: "검토하는 동안 모더레이션으로 숨긴 메시지예요.",
+      ocultoMod: (motivo: string) => `숨김${motivo ? `: ${motivo}` : ""}. 모더레이터에게만 보여요.`,
+      confirmarRetiro: "내 메시지를 내릴까요? 내용은 영영 지워져요.",
+      retirar: "내 메시지 내리기",
+      reportar: "신고하기",
+      sinRevisar: (n: number) => `검토 안 한 신고 ${n}건`,
+      reporte: {
+        elige: "사유를 골라 주세요.",
+        ya: "이미 신고했어요.",
+        ocultado: "고마워요. 이 신고로 모더레이터가 검토할 때까지 숨겨졌어요.",
+        gracias: "고마워요. 모더레이터가 검토할 거예요.",
+        porQue: "왜 신고하나요?",
+        porQueHilo: "왜 신고하나요? (스레드 전체가 신고돼요)",
+        nota: "모더레이터에게 더 알릴 내용 (선택)",
+        privado: "신고는 공개되지 않아요. 모더레이션 기록에는 누가 신고했는지 절대 남지 않아요.",
+        mandar: "신고 보내기",
+        cancelar: "취소",
+      },
+      mod: {
+        ocultar: "숨기기",
+        dejarVisible: "다시 표시하기",
+        seQueda: "검토 완료: 그대로 두기",
+        cerrar: "답글 잠그기",
+        reabrir: "답글 다시 열기",
+        elHilo: "스레드",
+        elMensaje: "메시지",
+        motivo: "사유 (기록에 공개돼요)",
+        cancelar: "취소",
+      },
+      responder: { titulo: "답글 달기", publicando: "올리는 중…", publicar: "답글 올리기" },
+    },
+    /** Avisos de un campo mal llenado; `campo` es uno de `campos`. */
+    largo: {
+      falta: (campo: string) => `${campo}: 내용을 입력해 주세요.`,
+      corto: (campo: string, minimo: number) => `${campo}: ${minimo}자 이상 써 주세요.`,
+      largo: (campo: string, maximo: number, lleva: number) =>
+        `${campo}: ${maximo}자까지 쓸 수 있어요 (지금 ${lleva}자).`,
+    },
+    campos: {
+      titulo: "제목",
+      mensaje: "메시지",
+      respuesta: "답글",
+      motivo: "사유",
+      pregunta: "질문",
+      nombre: "이름",
+      porQue: "이유",
+    },
+  },
+
+  /** El ciclo de un ranking: postular (후보 추천), curar (큐레이션), lista final (최종 명단). */
+  ciclo: {
+    titulo: {
+      fundadora: "창립 명단을 함께 만들어요",
+      nuevos: "새 후보 라운드",
+      sinRonda: "명단은 이렇게 만들어져요",
+    },
+    /** Qué le dice la página a un fan sobre la ronda, en una frase. */
+    frase: {
+      proxima: (fecha: string) => `새 후보를 추천하는 다음 라운드는 ${fecha}에 열려요.`,
+      sinRonda: "지금은 후보를 추천할 라운드가 없어요.",
+      abre: (fecha: string) => `라운드는 ${fecha}에 열려요.`,
+      /** `falta` llega ya escrito: "3일" o "하루 미만". */
+      postular: (falta: string) => `후보 추천 마감까지 ${falta} 남았어요.`,
+      porCerrar: "운영팀이 곧 최종 명단을 확정해요.",
+      curando: (falta: string) =>
+        `운영팀이 후보 추천을 큐레이션하고 있어요. 최종 명단 확정까지 ${falta} 남았어요.`,
+      cerrada: "이 라운드의 최종 명단은 이미 확정됐어요.",
+    },
+    postulaciones: "이번 라운드의 후보 추천",
+    nadie: "아직 아무도 추천하지 않았어요.",
+    primera: "첫 번째로 추천해 보세요.",
+    nota: (etapa: string, diasParaPostular: number, diasParaCurar: number) =>
+      `단계: ${etapa}. 임시 일정: 후보 추천 ${diasParaPostular}일, 큐레이션 ${diasParaCurar}일. `
+      + "운영해 보면서 조정해요. 후보 추천과 응원은 무료이고 블록체인에 올라가지 않아요.",
+    cinta: {
+      etiqueta: (ronda: number, avance: number) => `${ronda}라운드: 전체 일정의 ${avance}% 진행`,
+      postular: "후보 추천",
+      curar: "큐레이션",
+      hasta: (fecha: string) => `${fecha}까지`,
+      listaFinal: "최종 명단",
+      hoy: "오늘",
+    },
+    estados: {
+      pending: "결정 전",
+      approved: "승인",
+      merged: "다른 추천과 합침",
+      rejected: "반려",
+      withdrawn: "철회",
+    },
+    fila: {
+      apoyos: (n: number) => `응원 ${cuenta(n, "개")}`,
+      apoyas: "응원 중",
+      apoyar: "응원하기",
+      motivoDelEquipo: (motivo: string) => `운영팀의 사유: ${motivo}`,
+      retirar: "내 추천 철회하기",
+      confirmarRetiro: (nombre: string) => `${nombre} 후보 추천을 철회할까요?`,
+    },
+    curar: {
+      aprobar: "승인하기",
+      juntarCon: "다른 추천과 합치기",
+      juntar: "합치기",
+      rechazar: "반려하기",
+      slug: "후보의 짧은 이름 (표에 기록되고, 나중에 바꿀 수 없어요)",
+      seJunta: "합칠 대상",
+      motivo: "사유 (공개돼요)",
+      cancelar: "취소",
+      slugMalo: "짧은 이름에는 영문 소문자, 숫자, 하이픈만 쓸 수 있어요.",
+      eligeCual: "어느 추천과 합칠지 골라 주세요.",
+    },
+    postular: {
+      titulo: "후보 추천하기",
+      nombre: "이름",
+      porQue: "이 랭킹에 들어가야 하는 이유",
+      nota: "추천하면 이야기를 나눌 스레드가 열려요. 추천과 동시에 응원도 하게 돼요.",
+      postulando: "추천하는 중…",
+      postular: "추천하기",
+    },
+    cierre: {
+      fuerte: "큐레이션이 끝났어요.",
+      texto: (fundadora: boolean) => (fundadora
+        ? "명단을 확정하면 승인된 후보들이 경쟁을 시작하고 첫 시즌이 막을 올려요."
+        : "명단을 확정하면 승인된 후보들이 경쟁을 시작해요."),
+      boton: "최종 명단 확정하기",
+      confirmar: "최종 명단을 확정할까요? 승인된 후보들이 지금부터 경쟁을 시작하고, 되돌릴 수 없어요.",
+    },
+    huella: {
+      resumen: (ronda: number, publicada: boolean) =>
+        `${ronda}라운드 최종 명단의 해시${publicada ? ": XRPL에 게시됨" : ""}`,
+      /** `{fecha}` y `{huella}` llegan como piezas. */
+      cerrada:
+        "명단은 {fecha}에 확정됐어요. SHA-256 해시: {huella}. 누구나 아래 텍스트로 해시를 다시 계산해 볼 수 있어요.",
+      publicada: "XRPL Testnet에 게시됐어요. 트랜잭션: {tx}",
+      publica:
+        "프로젝트 계정으로 Xaman에서 해시를 게시하세요. 아무것도 바꾸지 않는 AccountSet이라서 "
+        + "Testnet의 네트워크 수수료만 들어요.",
+      esperando: "서명을 기다리는 중…",
+      boton: "XRPL에 해시 게시하기",
+      abrir: "Xaman 열고 서명하기",
+      yaPublicada: "이미 게시했나요? 트랜잭션 ID를 붙여 넣으세요",
+      comprobar: "확인하기",
+      sinPublicar: "아직 블록체인에 게시되지 않았어요.",
+      noPuede: "이 지갑으로는 해시를 게시할 수 없어요. 프로젝트 계정으로 Xaman을 사용하세요.",
+      faltaCuenta: "서버 설정에 프로젝트 계정이 없어요.",
+      sinFirma: "서명하지 않았어요. 해시는 아직 게시되지 않은 상태예요.",
+      /** `problema` llega sin su punto final. */
+      espera: (problema: string) =>
+        `${problema}. 새 트랜잭션이라면 몇 초 기다렸다가 다시 확인해 보세요.`,
+    },
+  },
+
+  /** La página de moderación: la cola del equipo, sus herramientas y el registro público. */
+  moderacion: {
+    tituloDePagina: "포럼 모더레이션",
+    titulo: "모더레이션",
+    entrada:
+      "메시지는 바로 올라가고 검토는 나중에 해요. 숨긴 글은 지워지지 않고, 모든 결정은 사유와 함께 여기에 남아요. "
+      + "누가 신고했는지는 절대 공개하지 않아요.",
+    pausas: "일시 정지",
+    equipo: { titulo: "운영팀", vacio: "아직 지정된 사람이 없어요." },
+    registro: {
+      titulo: "공개 기록",
+      vacio: "아직 결정이 없어요.",
+      porque: (motivo: string) => ` (사유: “${motivo}”)`,
+      /** `quien` es una dirección abreviada: sin partícula detrás. */
+      decidio: (rol: string, quien: string, hace: string) => `. ${rol} ${quien} 결정, ${hace}.`,
+      automatico: (hace: string) => `. 자동 처리, ${hace}.`,
+      /**
+       * Cada decisión, con `{que}` en el lugar de aquello sobre lo que se decidió.
+       * Van como anotaciones de registro ("… 숨김"), que no piden partícula tras {que}.
+       */
+      acciones: {
+        hide: "{que} 숨김",
+        restore: "{que} 다시 표시",
+        lock: "{que} 답글 잠금",
+        unlock: "{que} 답글 다시 열림",
+        auto_hide: "{que} 신고 누적으로 자동 숨김",
+        set_role: "{que} 역할 변경",
+        mute: "{que} 일시 정지",
+        unmute: "{que} 일시 정지 해제",
+        ranking_created: "랭킹 생성: {que}",
+        round_opened: "라운드 시작: {que}",
+        nomination_approved: "후보 추천 승인: {que}",
+        nomination_merged: "후보 추천 합침: {que}",
+        nomination_rejected: "후보 추천 반려: {que}",
+        round_closed: "명단 확정: {que}",
+        list_anchored: "XRPL에 해시 게시: {que}",
+      },
+      objetos: {
+        post: "메시지",
+        thread: "스레드",
+        member: "지갑",
+        ranking: "랭킹",
+        nomination: "후보 추천",
+      },
+      ronda: (n: number) => `${n}라운드`,
+    },
+    cola: {
+      titulo: "검토 대기",
+      vacio: "검토 안 한 신고가 없어요.",
+      reportes: (n: number) => `신고 ${cuenta(n, "건")}`,
+      /** `{reportes}` y `{hilo}` llegan como piezas. */
+      enHilo: "스레드 {hilo}: {reportes}",
+      enMensaje: "{hilo} 스레드의 메시지: {reportes}",
+      yaOculto: " (이미 숨김)",
+      sinTexto: "내용 없음",
+      detalle: (motivos: string) => `사유: ${motivos}. 작성자: {autor}.`,
+    },
+    admin: "관리자 도구",
+    ranking: {
+      titulo: "랭킹 만들기",
+      nota:
+        "만들면 창립 라운드가 열려요. 후보 추천 14일, 큐레이션 7일이에요 (임시). "
+        + "짧은 이름은 표에 기록되기 때문에 나중에 바꿀 수 없어요.",
+      comunidad: "커뮤니티",
+      comunidadEjemplo: "드래곤",
+      comunidadCorta: "커뮤니티의 짧은 이름",
+      comunidadCortaEjemplo: "dragons",
+      pregunta: "랭킹의 질문",
+      preguntaEjemplo: "가장 무시무시한 드래곤은?",
+      corto: "랭킹의 짧은 이름",
+      cortoEjemplo: "most-feared",
+      descripcion: "설명 (선택)",
+      crear: "만들고 후보 추천 열기",
+      comunidadMala: "커뮤니티에는 영문 소문자, 숫자, 하이픈으로 된 짧은 이름이 필요해요.",
+      rankingMalo: "랭킹에는 영문 소문자, 숫자, 하이픈으로 된 짧은 이름이 필요해요.",
+    },
+    nombrar: {
+      titulo: "모더레이터 지정",
+      wallet: "지갑",
+      motivo: "사유 (선택, 공개돼요)",
+      boton: "지정하기",
+      quitar: "모더레이터 해제하기",
+    },
+    pausa: {
+      titulo: "지갑 일시 정지",
+      nota: "일시 정지 동안에는 글쓰기, 후보 추천, 신고를 할 수 없어요. 읽기는 할 수 있어요.",
+      wallet: "지갑",
+      dias: "일수 (0이면 일시 정지 해제)",
+      motivo: "사유 (공개돼요)",
+      pausada: (n: number) => `${dias(n)} 동안 일시 정지했어요.`,
+      quitada: "일시 정지를 해제했어요.",
+      guardar: "일시 정지 저장하기",
+    },
+  },
+
+  /** La guía para crear una wallet de prueba. `{b:…}` va en negritas. */
+  guia: {
+    titulo: "테스트용 지갑 만들기",
+    descripcion: "실제 돈 없이 voteRanking에서 투표할 수 있도록, XRPL Testnet에서 쓸 Xaman 지갑을 만드는 방법이에요.",
+    entrada:
+      "투표하려면 지갑이 필요해요. 지금 단계에서는 모든 것이 XRPL Testnet에서 이루어져요. "
+      + "Testnet은 연습용 네트워크라서 XRP도 테스트용이고 돈으로서 가치가 없어요. 아무것도 살 필요가 없어요.",
+    pasos: {
+      titulo: "여섯 단계",
+      /** Los menús de Xaman van en inglés, tal como salen en la app; la partícula va fuera de la marca. */
+      lista: [
+        "공식 앱 스토어에서 휴대폰에 {b:Xaman}을 설치하고, 앱 안에서 새 계정을 만드세요. "
+        + "실제 XRP가 든 계정 말고 테스트 전용 새 계정을 쓰세요.",
+        "Xaman이 계정을 복구할 때 쓰는 비밀 단어나 숫자를 알려 줘요. 종이에 적어서 보관하세요. "
+        + "{b:절대 누구에게도 알려 주지 마세요}. voteRanking도, 고객 지원 담당자도 절대 물어보지 않아요.",
+        "Xaman에서 {b:Settings}, {b:Advanced} 순서로 열고 {b:Developer mode}를 켜세요.",
+        "홈 화면으로 돌아가 오른쪽 위의 네트워크 버튼을 누르고 {b:XRPL Testnet}을 선택하세요.",
+        "{b:Activate your account}를 누르고 안내를 따라가세요. 끝나면 계정에 테스트용 XRP가 보여요. "
+        + "앱에서 안내가 나오지 않으면 {llave:xrpl.org의 테스트용 XRP 수도꼭지(faucet)}에서 받을 수 있어요.",
+        "voteRanking으로 돌아와 랭킹을 열고 {b:투표하기}를 누르세요. 페이지가 Xaman 연결을 요청하면, Xaman에서 내 표에 서명하면 돼요.",
+      ],
+      nota:
+        "메뉴 이름은 Xaman에 나오는 그대로 영어로 적었어요. "
+        + "화면과 다른 점이 있으면 {ayuda:Xaman 공식 도움말}을 따라 주세요.",
+    },
+    dudas: {
+      titulo: "자주 묻는 질문",
+      lista: [
+        {
+          pregunta: "투표하는 데 돈이 드나요?",
+          respuesta:
+            "시즌마다 첫 표는 무료이고 옮길 수 있어요. 추가 표는 테스트용 XRP로 내는데, 돈으로서 가치는 없어요. "
+            + "한 표 한 표가 Testnet의 아주 작은 결제이고, 누구에게 투표하는지 적은 메모가 붙어요. "
+            + "그래서 누구나 표를 셀 수 있어요.",
+        },
+        {
+          pregunta: "지갑 없이 둘러볼 수 있나요?",
+          respuesta:
+            "네. 랭킹, 차트, 순위 기록은 아무것도 연결하지 않아도 볼 수 있어요. 지갑은 투표할 때만 써요.",
+        },
+        {
+          pregunta: "voteRanking은 내 지갑에서 무엇을 보나요?",
+          respuesta: "공개 주소와 내가 서명한 표만 봐요. 키는 절대 보지 않아요. 서명은 Xaman 안에서 이루어져요.",
+        },
+      ],
+    },
+    verRankings: "랭킹 보러 가기",
+  },
+
+  /** La página de muestra de la identidad "Verbena". */
+  identidad: {
+    titulo: "아이덴티티: Verbena",
+    descripcion: "voteRanking의 모습과 소리를 소개해요. 색, 글꼴, 로고, 소리, 그리고 직접 그린 이미지까지.",
+    encabezado: "Verbena: voteRanking은 이렇게 보이고 이렇게 들려요",
+    entrada:
+      "동네 축제의 밤이에요. 파펠 피카도(papel picado, 종이를 오려 만든 멕시코 장식), 깃발 장식, 그리고 마림바. "
+      + "이 페이지는 아이덴티티 견본이에요. 여기서 보고 듣는 것이 사이트 전체에서 그대로 쓰여요.",
+    marca: {
+      titulo: "로고",
+      nota: "파펠 피카도로 만든 시상대예요. 막대 세 개에 1위, 2위, 3위의 색을 입혔어요.",
+    },
+    colores: {
+      titulo: "색",
+      nombres: {
+        noche: "밤",
+        noche2: "깊은 밤",
+        papel: "종이",
+        cempasuchil: "셈파수칠(금잔화)",
+        turquesa: "터키석",
+        rosa: "분홍",
+        jacaranda: "자카란다",
+        lima: "라임",
+      },
+      usos: {
+        noche: "사이트 전체의 배경이에요.",
+        noche2: "그 위에 열리는 것들: 시트와 알림.",
+        papel: "글자.",
+        cempasuchil: "1위와 주요 버튼.",
+        turquesa: "2위와 링크.",
+        rosa: "3위와 오류 알림.",
+        jacaranda: "카드와 차트의 안내선.",
+        lima: "잘된 일: 서명된 표, 확정된 표.",
+      },
+      graficas: "차트의 색",
+      graficasNota: "후보마다 이 열 가지 색 중 하나를 받아서 늘 같은 색으로 나와요.",
+      graficasEtiqueta: "차트에 쓰는 열 가지 색",
+    },
+    letra: {
+      titulo: "글꼴",
+      titular: "심사위원은 바로 여러분",
+      titularNota: "Bricolage Grotesque. 좁고 굵은 글꼴로, 제목과 순위에 써요.",
+      texto: "좋아하는 것들의 순위에 투표하세요. 모든 표는 블록체인에 기록되어 누구나 볼 수 있어요.",
+      textoNota:
+        "본문은 Atkinson Hyperlegible Next로 읽어요. 어떤 글자도 다른 글자와 헷갈리지 않도록 그려진 글꼴이에요.",
+    },
+    sonido: {
+      titulo: "소리",
+      nota: "마림바, 손뼉, 셰이커가 모두 사장조로 울려요. 소리는 브라우저에서 바로 만들어져요. 오디오 파일은 없어요.",
+    },
+    sonidos: {
+      nombres: {
+        tocar: "버튼 누르기",
+        cambiar: "보기 전환",
+        sube: "누군가 순위 상승",
+        baja: "누군가 순위 하락",
+        firmado: "서명된 표",
+        confirmado: "확정된 표",
+        masPeso: "무게가 더 실린 표",
+        muchoPeso: "무게가 많이 실린 표",
+        cuentaAtras: "카운트다운",
+        ultimoPaso: "카운트다운의 마지막 걸음",
+        despedida: "랭킹의 작별",
+      },
+      fiesta: "축제 전체 보기",
+      despedida: "작별 보기",
+    },
+    imagenes: {
+      titulo: "직접 그린 이미지",
+      nota: (n: number) =>
+        `프로젝트가 직접 그린 그림이에요. 둥근 창이 난 파펠 피카도 종이 같은 모양이에요. 먼저 ${n}점을 소개해요.`,
+    },
+    emblemas: {
+      titulo: "엠블럼",
+      nota:
+        "후보에게 아직 그림이 없으면 엠블럼을 달아요. 같은 종이에, 후보 이름에서 만들어지는 꽃무늬를 "
+        + "오려 낸 거예요. 같은 후보는 늘 같은 엠블럼을 달아요.",
+    },
+  },
+
+  /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
+  dibujos: {
+    "planeta-mercurio": "별들 사이에 떠 있는, 크레이터로 뒤덮인 회색 수성.",
+    venus: "구름 띠에 감싸인 황금빛 금성.",
+    tierra: "초록 대륙과 구름이 있는 푸른 지구, 그리고 그 옆의 달.",
+    marte: "하얀 극관과 작은 위성 두 개가 있는 붉은 화성.",
+    jupiter: "주황과 크림색 줄무늬에 커다란 분홍 점이 있는 목성.",
+    saturno: "고리에 둘러싸인 황금빛 토성.",
+    urano: "거의 세로로 선 가느다란 고리를 두른 청록빛 천왕성.",
+    neptuno: "어두운 점과 가느다란 구름이 있는 짙푸른 해왕성.",
+    pluton: "하트 모양의 밝은 지대가 있는 모래색 명왕성.",
+    pulpo: "물방울 사이에서 여덟 개의 다리를 돌돌 만 분홍 문어.",
+    "mariposa-monarca": "짙은 날개맥과 흰 점무늬 테두리가 있는 주황 날개의 제왕나비.",
+    ajolote: "양옆에 깃털 같은 아가미가 달린, 웃고 있는 분홍 아홀로틀(우파루파).",
+    "ballena-azul": "파도 위를 헤엄치며 물줄기를 뿜는 대왕고래.",
+    colibri: "노란 꽃으로 부리를 향한, 목이 분홍색인 초록 벌새.",
+    girasol: "노란 꽃잎에 씨앗이 가득한 갈색 중심의 해바라기.",
+    dalia: "꽃잎이 겹겹이 쌓인 분홍 달리아.",
+    "flor-de-loto": "물 위 잎사귀에 활짝 핀 분홍 연꽃.",
+    sandia: "씨가 박힌 수박 반 통과 그 옆의 한 조각.",
+    fresa: "연한 색 씨와 초록 잎이 달린 빨간 딸기.",
+    aguacate: "씨가 든 아보카도 반쪽.",
+  },
+};

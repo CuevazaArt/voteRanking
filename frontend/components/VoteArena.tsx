@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LayoutGroup, motion } from "motion/react";
@@ -15,7 +14,9 @@ import {
   type PracticeRules, type PracticeVote, type VoteVerdict, type WalletStatus,
 } from "@/lib/vote";
 import AnimatedNumber from "./AnimatedNumber";
+import { Enlace, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
+import Rico from "./Rico";
 import VoteSheet, { type ConfirmRequest } from "./VoteSheet";
 import { useWallet } from "./WalletProvider";
 
@@ -48,8 +49,10 @@ const nowSeconds = () => Math.floor(Date.now() / 1000);
 // la wallet se pide hasta que alguien toca "Votar".
 export default function VoteArena({
   community, ranking, title, rows, season, projectAccount, costUnit, cooldownSeconds, maxPaid,
-  heading = "Vota", summary, className, rowNote, onShown, highlight,
+  heading, summary, className, rowNote, onShown, highlight,
 }: Props) {
+  const todos = useTextos();
+  const t = todos.voto.mesa;
   const wallet = useWallet();
   const router = useRouter();
   const practice = wallet.connector.practice;
@@ -173,38 +176,36 @@ export default function VoteArena({
   if (season === null) {
     return (
       <section className={`card arena ${className ?? ""}`} aria-labelledby="votar-titulo">
-        <h2 id="votar-titulo">{heading}</h2>
-        <p>No hay una temporada abierta en este momento, así que por ahora no se puede votar.</p>
+        <h2 id="votar-titulo">{heading ?? t.titulo}</h2>
+        <p>{t.sinTemporada}</p>
       </section>
     );
   }
 
   return (
     <section className={`card arena ${className ?? ""}`} aria-labelledby="votar-titulo">
-      <h2 id="votar-titulo">{heading}</h2>
+      <h2 id="votar-titulo">{heading ?? t.titulo}</h2>
       {summary}
       {!account ? (
         <p className="summary">
-          Tu primer voto de la temporada es gratis y lo puedes mover. Para explorar no necesitas wallet:
-          solo te la pedimos cuando toques Votar. <Link href="/guia/wallet">Cómo crear una wallet de prueba</Link>.
+          <Rico frase={t.sinWallet} con={{ guia: (texto) => <Enlace href="/guia/wallet">{texto}</Enlace> }} />
         </p>
       ) : !free ? (
-        <p className="summary">Aún no votas en esta temporada: tu primer voto es gratis.</p>
+        <p className="summary">{t.sinVotar}</p>
       ) : (
         <p className="summary">
-          Tu voto gratis está con <strong>{nameOf(free.candidate)}</strong>
-          {now >= free.can_move_at ? " y ya lo puedes mover." : `; lo podrás mover en ${waitText(free.can_move_at - now)}.`}{" "}
-          {paidLeft > 0
-            ? `Te quedan ${paidLeft} de ${status.max_paid_votes} votos pagados; el siguiente cuesta ${formatXrp(status.next_cost_drops)}.`
-            : `Ya usaste tus ${status.max_paid_votes} votos pagados de esta temporada.`}
+          <Rico
+            frase={t.gratisCon(now >= free.can_move_at, waitText(free.can_move_at - now, todos.tiempo))}
+            con={{ nombre: <strong>{nameOf(free.candidate)}</strong> }}
+          />{" "}
+          {t.pagados(paidLeft, status.max_paid_votes, formatXrp(status.next_cost_drops, todos.localidad))}
         </p>
       )}
       {practice && (
         <p className="practice-note">
-          <strong>Modo práctica.</strong> Todavía no hay conexión con Xaman: estos votos se guardan solo en este
-          navegador y no van a la cadena. Sirven para probar cómo se siente votar.{" "}
+          <strong>{t.practicaFuerte}</strong> {t.practica}{" "}
           {ledger.length > 0 && (
-            <button type="button" className="link-button" onClick={clearPractice}>Borrar mis votos de práctica</button>
+            <button type="button" className="link-button" onClick={clearPractice}>{t.borrar}</button>
           )}
         </p>
       )}
@@ -220,24 +221,24 @@ export default function VoteArena({
                          data-tied={r.tied ? "true" : undefined}
                          data-leader={r.position === 1 && r.votes > 0 ? "true" : undefined}
                          data-highlight={highlight === r.candidate ? "true" : undefined}>
-                <span className="arena-place">{r.rank}º</span>
+                <span className="arena-place">{todos.comun.lugar(r.rank)}</span>
                 <span className="arena-img"><PostuladoImagen slug={r.candidate} size={52} /></span>
                 <span className="arena-name">
                   {name}
                   {mine && (
                     <span className="arena-mine">
-                      {mine.free && mine.votes === 1 ? "Tu voto gratis" : `${mine.votes} votos tuyos`}
+                      {mine.free && mine.votes === 1 ? t.tuVotoGratis : t.votosTuyos(mine.votes)}
                     </span>
                   )}
                   {rowNote && <span className="arena-note">{rowNote(r)}</span>}
                 </span>
-                <span className="arena-votes"><AnimatedNumber value={r.votes} /> {r.votes === 1 ? "voto" : "votos"}</span>
+                <span className="arena-votes"><AnimatedNumber value={r.votes} />{todos.comun.unidadDeVotos(r.votes)}</span>
                 <span className="arena-bar" aria-hidden="true">
                   <motion.span animate={{ scaleX: r.votes / top }} initial={false} />
                 </span>
                 <motion.button type="button" whileTap={{ scale: 0.92 }} onClick={() => setTarget(r.candidate)}
-                               aria-label={`Votar por ${name}`} aria-haspopup="dialog">
-                  Votar
+                               aria-label={t.votarPor(name)} aria-haspopup="dialog">
+                  {t.votar}
                 </motion.button>
               </motion.li>
             );
@@ -245,10 +246,10 @@ export default function VoteArena({
         </ol>
       </LayoutGroup>
       <p className="note">
-        Voto gratis: uno por wallet en cada temporada, y se puede mover cada {duration(cooldownSeconds)}.
-        Votos pagados: hasta {maxPaid} por temporada, cada uno más caro que el anterior
-        ({[2, 3, 4].map((n) => formatXrp(costUnit * (n - 1) ** 2)).join(", ")}…), y quedan fijos.
-        Son valores provisionales.
+        {t.reglas(
+          duration(cooldownSeconds, todos.tiempo), maxPaid,
+          [2, 3, 4].map((n) => formatXrp(costUnit * (n - 1) ** 2, todos.localidad)),
+        )}
       </p>
 
       <VoteSheet

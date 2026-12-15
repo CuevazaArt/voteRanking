@@ -19,7 +19,7 @@ function stored(): string | null {
 
 export const practica: WalletConnector = {
   id: "practica",
-  label: "Wallet de práctica",
+  label: "Práctica", // el nombre visible sale del diccionario (wallet.practica)
   practice: true,
 
   async connect() {

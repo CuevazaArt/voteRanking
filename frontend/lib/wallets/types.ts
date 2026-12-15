@@ -18,6 +18,19 @@ export type SignPrompt = { link: string; qr?: string; pushed: boolean };
 
 export type SignResult = { signed: boolean; txid?: string };
 
+/** Lo que puede fallar en una wallet. La frase para la persona vive en el
+ * diccionario de cada idioma (`wallet.errores`), por código. */
+export type WalletProblemCode =
+  | "sin_clave" | "no_es_prueba" | "no_lista" | "sin_solicitud" | "sin_cuenta" | "sin_firma";
+
+export class WalletProblem extends Error {
+  readonly origen = "wallet";
+  /** `red`: el nombre de la cadena, para los avisos que la nombran. */
+  constructor(public code: WalletProblemCode, public red = "") {
+    super(code);
+  }
+}
+
 export type WalletConnector = {
   id: string;
   label: string; // nombre visible de la wallet

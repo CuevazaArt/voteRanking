@@ -1,15 +1,15 @@
-import Link from "next/link";
+"use client";
 import type { CSSProperties } from "react";
 import { colorFor } from "@/lib/palette";
-import { displayName, plural } from "@/lib/explorer";
-import { PORTADA } from "@/lib/textos";
+import { displayName } from "@/lib/explorer";
 import type { Trend } from "@/lib/types";
+import { Enlace, useTextos } from "./Idioma";
 
-const PLACES = ["1º", "2º", "3º"];
-const T = PORTADA.tendencias;
 
 // Una tendencia de la portada: el ranking, su podio actual y quién sube.
 export default function TrendCard({ trend, rank }: { trend: Trend; rank: number }) {
+  const t = useTextos();
+  const T = t.portada.tendencias;
   const href = `/r/${encodeURIComponent(trend.community)}/${encodeURIComponent(trend.ranking)}`;
   const top = Math.max(1, ...trend.podium.map((p) => p.votes));
   return (
@@ -20,17 +20,17 @@ export default function TrendCard({ trend, rank }: { trend: Trend; rank: number 
         {trend.dimension_name ? ` · ${trend.dimension_name}` : ""}
       </p>
       <h3>
-        <Link href={href} className="stretched">{trend.title}</Link>
+        <Enlace href={href} className="stretched">{trend.title}</Enlace>
       </h3>
       <ol className="podium" aria-label={T.podio}>
         {trend.podium.map((p) => (
           <li key={p.candidate}>
-            <span className="podium-place">{PLACES[p.position - 1] ?? `${p.position}º`}</span>
+            <span className="podium-place">{t.comun.lugar(p.position)}</span>
             <span className="podium-name">{displayName(p)}</span>
             <span className="podium-bar" aria-hidden="true">
               <span style={{ width: `${(100 * p.votes) / top}%`, background: colorFor(p.candidate) }} />
             </span>
-            <span className="podium-votes">{plural(p.votes, "voto", "votos")}</span>
+            <span className="podium-votes">{t.comun.votos(p.votes)}</span>
           </li>
         ))}
       </ol>

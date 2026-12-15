@@ -1,17 +1,17 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { celebrateConfirmed, celebrateSigned } from "@/lib/celebrate";
-import { displayName, plural } from "@/lib/explorer";
+import { displayName } from "@/lib/explorer";
 import {
-  limitParty, mood as moodOf, partyLevel, type Mood, type PartyLevel, type Snapshot,
+  limitParty, mood as moodOf, partyLevel, partyReasonText, type Mood, type PartyLevel, type Snapshot,
 } from "@/lib/portada";
 import { cue } from "@/lib/sound";
-import { PORTADA } from "@/lib/textos";
 import type { Home, RankingRow } from "@/lib/types";
 import CuentaAtras from "./CuentaAtras";
 import Despedidas from "./Despedidas";
+import { Enlace, useTextos } from "./Idioma";
+import Rico from "./Rico";
 import VoteArena from "./VoteArena";
 
 type Props = {
@@ -25,7 +25,6 @@ type Props = {
 // La portada se vuelve a pedir cada 15 segundos (igual que su caché), solo
 // mientras la pestaña está a la vista.
 const REFRESH_MS = 15_000;
-const T = PORTADA.granRanking;
 // Cuánto dura la clase de la fiesta sobre el ranking.
 const PARTY_CLASS_MS: Record<PartyLevel, number> = { 0: 0, 1: 1400, 2: 2600, 3: 4200, 4: 6000 };
 const nowSeconds = () => Math.floor(Date.now() / 1000);
@@ -34,6 +33,8 @@ const nowSeconds = () => Math.floor(Date.now() / 1000);
 // les importa más. En reposo las barras respiran; cuando llegan votos, la
 // fiesta crece según lo que pasó, con una fiesta grande por minuto a lo más.
 export default function GrandRanking({ home, projectAccount, costUnit, cooldownSeconds, maxPaid }: Props) {
+  const t = useTextos();
+  const T = t.portada.granRanking;
   const router = useRouter();
   const [now, setNow] = useState(0);
   const [localVoteAt, setLocalVoteAt] = useState<number | null>(null);
@@ -78,11 +79,11 @@ export default function GrandRanking({ home, projectAccount, costUnit, cooldownS
     if (chosen.level === 2) celebrateSigned(2);
     if (chosen.level === 3) celebrateConfirmed(3);
     if (chosen.level === 4) celebrateConfirmed(6);
-    if (chosen.level >= 2 && chosen.reason) setAnnouncement(chosen.reason);
+    if (chosen.level >= 2 && chosen.reason) setAnnouncement(partyReasonText(chosen.reason, T.fiesta));
     setParty({ level: chosen.level, candidate: chosen.candidate });
     if (partyTimer.current) clearTimeout(partyTimer.current);
     partyTimer.current = setTimeout(() => setParty(null), PARTY_CLASS_MS[chosen.level]);
-  }, []);
+  }, [T]);
 
   if (!home.ranking) return null;
 
@@ -96,11 +97,14 @@ export default function GrandRanking({ home, projectAccount, costUnit, cooldownS
     const href = `/r/${encodeURIComponent(topic.community)}/${encodeURIComponent(topic.ranking)}`;
     return (
       <>
-        {topic.leader
-          ? <>{T.lider.antes} <strong>{displayName(topic.leader)}</strong> {T.lider.en} </>
-          : <>{T.sinVotos} </>}
-        <Link href={href}>{topic.title}</Link>
-        {topic.rankings > 1 && <> · {plural(topic.rankings, "ranking", "rankings")}</>}
+        <Rico
+          frase={topic.leader ? T.lider : T.sinVotos}
+          con={{
+            lider: <strong>{topic.leader ? displayName(topic.leader) : ""}</strong>,
+            ranking: <Enlace href={href}>{topic.title}</Enlace>,
+          }}
+        />
+        {topic.rankings > 1 && <>{t.comun.punto}{t.comun.rankings(topic.rankings)}</>}
         {row.leaves_at ? <> <CuentaAtras leavesAt={row.leaves_at} /></> : null}
       </>
     );
