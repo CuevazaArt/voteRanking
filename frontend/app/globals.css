@@ -375,7 +375,7 @@ th { font-weight: 700; color: var(--muted); }
 .indicativo-estado { font-size: 0.75rem; color: var(--muted); }
 .indicativo-punto {
   flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--lima);
-  box-shadow: 0 0 0 3px rgba(189, 232, 74, 0.2); animation: latido 2.4s var(--ease) infinite;
+  box-shadow: 0 0 0 3px rgba(189, 232, 74, 0.2); animation: pulso-indicativo 2.4s var(--ease) infinite;
 }
 .indicativo[data-estado="proximamente"] { border-style: dashed; background: transparent; }
 .indicativo[data-estado="proximamente"] .indicativo-punto {
@@ -384,7 +384,7 @@ th { font-weight: 700; color: var(--muted); }
 /* El símbolo trae su propio espacio libre alrededor: se respeta, sin recortes. */
 .indicativo-logo { flex: none; width: auto; height: 44px; }
 .indicativos-aviso { margin: 0; max-width: 70ch; }
-@keyframes latido {
+@keyframes pulso-indicativo {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.25); }
 }

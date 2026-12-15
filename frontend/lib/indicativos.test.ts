@@ -115,8 +115,8 @@ test("los indicativos se leen y se tocan con comodidad", () => {
   const alto = Number(estilos.match(/\.indicativo\s*\{[^}]*min-height:\s*(\d+)px/)?.[1]);
   assert.ok(alto >= 44, `min-height ${alto}`);
   // El movimiento solo usa transform.
-  const latido = estilos.slice(estilos.indexOf("@keyframes latido"));
-  const propiedades = [...latido.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]);
+  const pulso = estilos.slice(estilos.indexOf("@keyframes pulso-indicativo"));
+  const propiedades = [...pulso.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]);
   assert.ok(propiedades.length > 0);
   for (const propiedad of propiedades) assert.equal(propiedad, "transform");
 });
