@@ -3,6 +3,7 @@ import Chart from "./Chart";
 import { colorFor } from "@/lib/palette";
 import { displayName, positionSeries } from "@/lib/explorer";
 import type { History, RankingRow } from "@/lib/types";
+import { GRAFICA } from "@/lib/verbena";
 
 // Cómo sube y baja cada candidato a lo largo de la temporada (el 1º arriba).
 export default function PositionsChart({ history, rows, until }: { history: History; rows: RankingRow[]; until: number }) {
@@ -16,17 +17,17 @@ export default function PositionsChart({ history, rows, until }: { history: Hist
       formatter: (p: { seriesName: string; value: [number, number] }) =>
         `${p.seriesName}: ${p.value[1]}º lugar<br/>${new Date(p.value[0]).toLocaleString("es-MX")}`,
     },
-    legend: { type: "scroll", bottom: 0, textStyle: { color: "#c9ccd2" } },
+    legend: { type: "scroll", bottom: 0, textStyle: { color: GRAFICA.textoTenue } },
     grid: { left: 40, right: 110, top: 16, bottom: 48 },
     xAxis: {
       type: "time",
-      axisLabel: { color: "#9da5b0" },
+      axisLabel: { color: GRAFICA.textoTenue },
       splitLine: { show: false },
     },
     yAxis: {
       type: "value", inverse: true, min: 1, max: count, interval: 1,
-      axisLabel: { color: "#9da5b0", formatter: "{value}º" },
-      splitLine: { lineStyle: { color: "#ffffff14" } },
+      axisLabel: { color: GRAFICA.textoTenue, formatter: "{value}º" },
+      splitLine: { lineStyle: { color: GRAFICA.guiaSuave } },
     },
     series: [...series.entries()].map(([candidate, points]) => ({
       name: names.get(candidate) ?? candidate,

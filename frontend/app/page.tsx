@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import Banderines from "@/components/Banderines";
 import CelebrationDemo from "@/components/CelebrationDemo";
 import DemoNotice from "@/components/DemoNotice";
 import GrandRanking from "@/components/GrandRanking";
@@ -43,6 +44,7 @@ export default async function Home() {
   return (
     <>
       <section className="hero" aria-labelledby="titulo">
+        <Banderines />
         <h1 id="titulo">{PORTADA.inicio.titulo}</h1>
         <p className="lead">{PORTADA.inicio.entrada}</p>
         <SearchBox big />

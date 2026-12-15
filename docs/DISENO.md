@@ -144,7 +144,7 @@ Lo que gana el fan es **su propia posición en un ranking de fans**. [Decidido]
 - **Buscador y tendencias** de lo más popular. [Decidido]
 - **Índice fuera de la cadena:** el buscador y las tendencias necesitan una base de datos rápida, alimentada por el lector en Python leyendo XRPL; cualquiera podría comprobar los datos contra la cadena. [Propuesta; detalle en `RECURSOS_Y_STACK.md`]
 - Interactiva, **colorida y llena de gráficas**.
-- **Paradigma visual: fondo de noche y paleta tipo Darcula** (el tema oscuro de los editores de JetBrains), avivada para que la fiesta siga siendo colorida. [Decidido el 14 de diciembre de 2026, como paradigma inicial] Fondo casi negro con estrellas tenues y quietas; texto gris claro; acentos naranja, amarillo, verde, azul, cian y morado de Darcula. Todo texto cumple contraste AA. Los valores están en `frontend/app/globals.css` y `frontend/lib/palette.ts`.
+- **Paradigma visual: "Verbena"**, una noche de feria con papel picado, banderines y marimba. [Decidido por Juan el 15 de diciembre de 2026, entre tres direcciones; reemplaza a la paleta tipo Darcula del 14 de diciembre] Fondo de noche morada; texto color papel; cempasúchil, turquesa y rosa para los tres primeros lugares. Todo texto cumple contraste AA. El detalle está en `IDENTIDAD.md`.
 - Pantalla principal: **línea de tiempo** con todos los participantes votados y su ranking mundial.
 - Por ranking: barras con el orden actual, evolución de votos y radar por candidato.
 - Celebración con papel picado al votar (sección 4).

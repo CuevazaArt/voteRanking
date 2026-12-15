@@ -1,0 +1,92 @@
+# Identidad visual y sonora: "Verbena"
+
+Juan eligió el 15 de diciembre de 2026 la dirección **Verbena** para la alpha, entre tres propuestas (Verbena, Gala abierta y Tablero arcade). Es una noche de feria: papel picado, banderines y marimba. Este documento dice qué la compone y dónde vive cada pieza en el código.
+
+La muestra viva está en la web, en `/identidad` (enlace en el pie de cada página): colores, letra, marca, todos los sonidos con su botón, las imágenes propias y los emblemas.
+
+## Los colores
+
+| Nombre | Valor | Para qué |
+| --- | --- | --- |
+| Noche | `#1a1430` | El fondo de todo el sitio |
+| Noche alta | `#251d45` y `#30265a` | Lo que se abre encima: hojas, avisos, tarjetas |
+| Línea | `#40337a` | Bordes |
+| Papel | `#fff4e4` | El texto |
+| Tenue | `#c4b9dd` | El texto secundario |
+| Cempasúchil | `#ffb52e` | El primer lugar y el botón principal (con tinta de noche encima) |
+| Turquesa | `#2fd6c3` | El segundo lugar y los enlaces |
+| Rosa | `#ff5fa8` | El tercer lugar y los avisos de error |
+| Jacaranda | `#b794ff` | Las tarjetas y las guías de las gráficas |
+| Lima | `#bde84a` | Lo que salió bien: voto firmado, voto confirmado |
+
+- Viven en dos lugares que deben coincidir: las variables de `frontend/app/globals.css` (para los estilos) y `frontend/lib/verbena.ts` (para las gráficas, la marca, el papel picado y la imagen de compartir). La prueba `verbena.test.ts` falla si dejan de coincidir.
+- Todo texto cumple contraste AA (4.5 o más) sobre los tres tonos de noche; la misma prueba lo vigila, igual que los diez colores de las gráficas (`frontend/lib/palette.ts`).
+- El color nunca es la única señal: los lugares llevan número, los estados llevan texto.
+
+## La letra
+
+- **Bricolage Grotesque**, apretada (75 % de ancho) y gruesa, para los títulos, la marca y los números de lugar.
+- **Atkinson Hyperlegible Next** para todo lo que se lee. Está dibujada para que ninguna letra se confunda con otra, lo que cuida la prioridad de accesibilidad.
+- Las dos tienen licencia libre (SIL Open Font License). Se cargan con `next/font` en `frontend/app/layout.tsx`: Next las descarga al compilar y las sirve desde el propio sitio, así que quien entra no hace ninguna petición a Google.
+- Las gráficas (ECharts) se pintan en un lienzo y no heredan la letra: `components/Chart.tsx` se la pasa.
+
+## La marca
+
+Un podio de papel picado: tres barras con rombos recortados y los colores de los tres primeros lugares (turquesa, cempasúchil al centro y más alta, rosa). Vive en `frontend/components/Marca.tsx`. Es un dibujo propio; el nombre "voteRanking" se escribe siempre con la letra de títulos.
+
+## Los motivos
+
+- **Banderines** de papel picado que se mecen despacio (`components/Banderines.tsx`). Con "reducir movimiento" encendido se quedan quietos.
+- **Botones de pastilla** con sombra dura: se hunden al tocarlos.
+- **Papel picado** en la fiesta del voto (`lib/celebrate.ts`), con los colores de la identidad.
+- Todo adorno está oculto para lectores de pantalla y no dice nada que no esté escrito en otra parte.
+
+## El sonido
+
+Todo se sintetiza en el navegador (`frontend/lib/sound.ts`), sin archivos de audio que licenciar. Tres voces:
+
+- **Marimba:** la nota, un armónico corto dos octavas arriba y el golpe de la baqueta.
+- **Palmas:** tres golpes de ruido casi juntos, como varias manos.
+- **Sonaja:** ruido agudo y corto.
+
+Toda la música está en **sol mayor** y la marimba canta en **terceras paralelas**. El compás es de 6/8; los votos con peso redoblan en hemiola (tres golpes donde el compás esperaba dos).
+
+| Momento | Qué suena |
+| --- | --- |
+| Tocar, cambiar de vista, alguien sube o baja | Una a cuatro teclas, muy suaves. Apagados hasta que la persona los enciende |
+| Voto firmado | Dos teclas que suben y dejan la frase abierta |
+| Voto confirmado | Terceras que suben y una palmada. La fanfarria cierra la frase |
+| Voto con más peso | Sube más alto, redobla con sonaja y cierra con un acorde. Los de mucho peso redoblan el doble |
+| Cuenta atrás de un ranking que se despide | Un golpe por paso; el último, más alto y con palmada |
+| Despedida | La marimba baja la escala en terceras, cada vez más despacio, y descansa en un acorde |
+
+La cuenta atrás y la despedida ya tienen su sonido (`countdownTick` y `farewell`); la pantalla de despedida se conecta cuando el lector entregue los rankings que se están yendo (`docs/PORTADA.md`).
+
+Las pruebas (`sound.test.ts`) vigilan que todo esté en sol mayor, que nada sature, que la fanfarria crezca con el peso del voto y que la despedida baje y se frene.
+
+## Las imágenes propias
+
+Juan pidió el 15 de diciembre de 2026 imágenes propias para ver el paradigma completo, como primera pasada para seguir trabajándolas.
+
+- **El estilo:** cada imagen es una hoja de papel picado (esquinas redondas arriba, cinco ondas abajo, recortes en el marco) con una ventana redonda. Adentro, la figura en papel recortado: colores planos, sin contornos, sin degradados.
+- **Son dibujos originales del proyecto** (fuente `propia` en `docs/POSTULADO_TIPO.md`). Ningún logotipo, mascota, personaje, póster, foto ni persona real.
+- **Las primeras 20:** los nueve del sistema solar (Mercurio a Plutón), pulpo, mariposa monarca, ajolote, ballena azul, colibrí, girasol, dalia, flor de loto, sandía, fresa y aguacate.
+- **Cuáles no se dibujan todavía:** los postulados con avisos en su catálogo (`cultura-viva`, `imagen-por-revisar`, `marca-por-revisar`, obras de dominio público) esperan su revisión, y la del abogado donde toca. La prueba `imagenes.test.ts` no deja registrar la imagen de un postulado con avisos. Los catálogos de ejemplo con personajes protegidos o personas reales nunca llevan dibujo.
+- **El emblema:** mientras un postulado no tiene dibujo, la web le pone un emblema: la misma hoja con una roseta recortada que sale de su slug (`lib/emblema.ts`), del color que ese postulado lleva en las gráficas. El mismo postulado lleva siempre el mismo emblema.
+- **Texto alternativo:** cada imagen lo lleva en `frontend/lib/imagenes.ts`; sin él no se muestra. Cuando el nombre ya está escrito al lado, la imagen solo acompaña y los lectores de pantalla no la repiten.
+
+### Cómo sumar una imagen
+
+1. Escribe su figura como una función en `herramientas/imagenes/dibujar.py` y regístrala en `IMAGENES`, con el color de su hoja.
+2. Desde la raíz del repo: `python herramientas/imagenes/dibujar.py`. Escribe los SVG en `frontend/public/postulados/`. Con `--vista lamina.png` guarda además una lámina para revisar todas juntas (necesita Pillow).
+3. Añade su nombre y su texto alternativo en `frontend/lib/imagenes.ts`.
+4. Corre las pruebas: `npm test` en `frontend` y `python -m unittest discover -s herramientas/imagenes`.
+
+Los SVG no se editan a mano: la prueba de la herramienta falla si un archivo no es igual a lo que la herramienta dibuja.
+
+## Lo que falta
+
+- **Que el lector entregue la imagen de cada postulado.** Hoy la web la busca por slug en `lib/imagenes.ts`. Cuando la API entregue la etiqueta (`docs/POSTULADO_TIPO.md`), ese registro pasa a los catálogos, con `imagen.archivo` e `imagen.estado`.
+- **Más imágenes** y el pulido de estas, con la opinión de Juan.
+- **La pantalla de la despedida** de un ranking, con su cuenta atrás.
+- **Ver el sitio con personas reales**, sobre todo en celulares chicos y con lector de pantalla.

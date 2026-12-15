@@ -7,10 +7,12 @@
 // que muestra la página. Solo se dibuja en un canvas encima de todo, sin
 // tocar el contenido, y nada de aquí bloquea los toques.
 import { fanfare, signedSound } from "./sound";
+import { PAPELES } from "./verbena";
 
 export { setSoundEnabled, soundEnabled } from "./sound";
 
-const COLORS = ["#f75464", "#ffc66d", "#6aab73", "#6897bb", "#c77dbb", "#cf8e6d", "#bbb529"];
+// El papel de la fiesta, con los colores de la identidad (lib/verbena.ts).
+const COLORS = PAPELES;
 
 function reducedMotion(): boolean {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -133,7 +135,7 @@ function drawGarland(ctx: CanvasRenderingContext2D, t: number, duration: number,
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(0, offset);
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+  ctx.strokeStyle = "rgba(255, 244, 228, 0.75)";
   ctx.lineWidth = 2;
   ctx.beginPath();
   for (let x = 0; x <= width; x += 16) ctx.lineTo(x, y(x));

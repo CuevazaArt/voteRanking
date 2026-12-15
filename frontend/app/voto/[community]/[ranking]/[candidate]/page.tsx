@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import { fetchRanking, fetchRankingInfo } from "@/lib/api";
 import { displayName } from "@/lib/explorer";
+import PostuladoImagen from "@/components/PostuladoImagen";
 import { colorFor } from "@/lib/palette";
 
 type Params = Promise<{ community: string; ranking: string; candidate: string }>;
@@ -39,6 +40,7 @@ export default async function SharedVote({ params }: { params: Params }) {
   const image = `/voto/${path(community, ranking, candidate)}/imagen`;
   return (
     <article className="share-card" style={{ "--accent": colorFor(candidate) } as CSSProperties}>
+      <PostuladoImagen slug={candidate} size={168} decorativa={false} />
       <p>Voté por</p>
       <h1 className="share-name">{name}</h1>
       <p className="lead">{info.title}</p>

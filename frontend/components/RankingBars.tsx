@@ -3,6 +3,7 @@ import Chart from "./Chart";
 import { colorFor } from "@/lib/palette";
 import { displayName } from "@/lib/explorer";
 import type { RankingRow } from "@/lib/types";
+import { GRAFICA } from "@/lib/verbena";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
@@ -15,12 +16,12 @@ export default function RankingBars({ rows }: { rows: RankingRow[] }) {
     grid: { left: 8, right: 56, top: 8, bottom: 8, containLabel: true },
     xAxis: {
       type: "value", minInterval: 1,
-      axisLabel: { color: "#9da5b0" }, splitLine: { lineStyle: { color: "#ffffff1f" } },
+      axisLabel: { color: GRAFICA.textoTenue }, splitLine: { lineStyle: { color: GRAFICA.guiaSuave } },
     },
     yAxis: {
       type: "category",
       data: ordered.map((r) => `${MEDALS[r.position - 1] ?? `#${r.position}`} ${displayName(r)}`),
-      axisLabel: { color: "#dfe1e5", fontSize: 15 },
+      axisLabel: { color: GRAFICA.texto, fontSize: 15 },
       axisTick: { show: false },
     },
     series: [
@@ -31,7 +32,7 @@ export default function RankingBars({ rows }: { rows: RankingRow[] }) {
           value: r.votes,
           itemStyle: { color: colorFor(r.candidate), borderRadius: [0, 10, 10, 0] },
         })),
-        label: { show: true, position: "right", color: "#dfe1e5", fontWeight: "bold" },
+        label: { show: true, position: "right", color: GRAFICA.texto, fontWeight: "bold" },
         animationDuration: 1100,
         animationDelay: (i: number) => (ordered.length - i) * 90,
       },

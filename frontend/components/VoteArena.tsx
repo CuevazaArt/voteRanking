@@ -14,6 +14,7 @@ import {
   type PracticeRules, type PracticeVote, type VoteVerdict, type WalletStatus,
 } from "@/lib/vote";
 import AnimatedNumber from "./AnimatedNumber";
+import PostuladoImagen from "./PostuladoImagen";
 import VoteSheet, { type ConfirmRequest } from "./VoteSheet";
 import { useWallet } from "./WalletProvider";
 
@@ -214,6 +215,7 @@ export default function VoteArena({
                          data-leader={r.position === 1 && r.votes > 0 ? "true" : undefined}
                          data-highlight={highlight === r.candidate ? "true" : undefined}>
                 <span className="arena-place">{r.position}º</span>
+                <span className="arena-img"><PostuladoImagen slug={r.candidate} size={52} /></span>
                 <span className="arena-name">
                   {name}
                   {mine && (

@@ -1,39 +1,106 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cueNotes, fanfareNotes, signedNotes } from "./sound.ts";
+import { countdownNotes, cueNotes, fanfareNotes, farewellNotes, signedNotes, type Note } from "./sound.ts";
+
+const CUES = ["tap", "switch", "rise", "fall"] as const;
+const end = (notes: Note[]) => Math.max(...notes.map((n) => n.at + n.length));
+const loudest = (notes: Note[]) => Math.max(...notes.map((n) => n.gain));
+const marimba = (notes: Note[]) => notes.filter((n) => n.voice === "marimba");
+const everything = (): Note[] => [
+  ...[1, 2, 3, 5, 10].flatMap((power) => fanfareNotes(power)), ...signedNotes(),
+  ...CUES.flatMap((c) => cueNotes(c)), ...countdownNotes(), ...countdownNotes(true), ...farewellNotes(),
+];
 
 test("la fanfarria crece con el peso del voto", () => {
   const free = fanfareNotes(1);
   const strong = fanfareNotes(5);
-  assert.equal(free.length, 3);
+  // El voto gratis: tres terceras de marimba (seis teclas) y una palmada.
+  assert.equal(marimba(free).length, 6);
+  assert.equal(free.filter((n) => n.voice === "palma").length, 1);
   assert.ok(strong.length > free.length);
-  // Un voto fuerte cierra con un acorde que suena junto.
+  assert.ok(end(strong) > end(free));
+  // Un voto fuerte cierra con un acorde de tres teclas que suenan juntas.
   const last = strong.at(-1)!;
-  assert.equal(strong.filter((n) => n.at === last.at).length, 3);
+  assert.equal(marimba(strong).filter((n) => n.at === last.at).length, 3);
+  // Y entre más peso, más alto llega la melodía.
+  const top = (notes: Note[]) => Math.max(...marimba(notes).map((n) => n.freq));
+  assert.ok(top(fanfareNotes(3)) > top(fanfareNotes(2)));
+  assert.ok(top(fanfareNotes(2)) > top(free));
+  // Desde el tercer voto hay redoble, y los de más peso redoblan el doble.
+  assert.ok(end(fanfareNotes(3)) > end(fanfareNotes(2)) + 0.3);
+  assert.ok(end(strong) > end(fanfareNotes(3)));
+  // El peso tiene tope: un voto enorme no alarga la fiesta sin fin.
+  assert.deepEqual(fanfareNotes(50), fanfareNotes(5));
+});
+
+test("la marimba canta en terceras: cada golpe de la subida lleva dos teclas", () => {
+  for (const power of [1, 2, 3, 5]) {
+    const notes = marimba(fanfareNotes(power));
+    const first = notes.filter((n) => n.at === 0);
+    assert.equal(first.length, 2);
+    const ratio = first[1].freq / first[0].freq;
+    assert.ok(ratio > 1.18 && ratio < 1.27, `tercera, no ${ratio}`);
+  }
 });
 
 test("las notas son audibles y no saturan", () => {
-  const all = [
-    ...fanfareNotes(1), ...fanfareNotes(10), ...signedNotes(),
-    ...(["tap", "switch", "rise", "fall"] as const).flatMap((c) => cueNotes(c)),
-  ];
-  for (const n of all) {
-    assert.ok(n.freq >= 200 && n.freq <= 2000, `frecuencia ${n.freq}`);
+  for (const n of everything()) {
+    if (n.voice === "palma" || n.voice === "sonaja") {
+      // No son notas: la frecuencia es el color del ruido.
+      assert.ok(n.freq >= 1000 && n.freq <= 8000, `ruido en ${n.freq}`);
+    } else {
+      assert.ok(n.freq >= 200 && n.freq <= 2000, `frecuencia ${n.freq}`);
+    }
     assert.ok(n.gain > 0 && n.gain <= 0.25, `volumen ${n.gain}`);
     assert.ok(n.length > 0 && n.at >= 0);
   }
 });
 
+test("toda la música está en sol mayor: ninguna tecla choca con otra", () => {
+  // Sol, la, si, do, re, mi y fa sostenido, como semitonos desde do.
+  const escala = new Set([7, 9, 11, 0, 2, 4, 6]);
+  for (const n of marimba(everything())) {
+    const semitonos = 12 * Math.log2(n.freq / 261.63);
+    const cercano = Math.round(semitonos);
+    assert.ok(Math.abs(semitonos - cercano) < 0.02, `afinación de ${n.freq}`);
+    assert.ok(escala.has(((cercano % 12) + 12) % 12), `${n.freq} no está en sol mayor`);
+  }
+});
+
 test("los sonidos de la interfaz son más suaves que la fanfarria", () => {
-  const loudest = Math.max(...(["tap", "switch", "rise", "fall"] as const).flatMap((c) => cueNotes(c).map((n) => n.gain)));
-  assert.ok(loudest < Math.max(...fanfareNotes(1).map((n) => n.gain)));
+  assert.ok(loudest(CUES.flatMap((c) => cueNotes(c))) < loudest(fanfareNotes(1)));
+  for (const c of CUES) assert.ok(end(cueNotes(c)) < 0.5, `${c} es corto`);
 });
 
 test("la firma suena antes y más corta que la fanfarria: la fiesta grande es al confirmarse", () => {
   const signed = signedNotes();
-  const end = (notes: { at: number; length: number }[]) => Math.max(...notes.map((n) => n.at + n.length));
   assert.ok(end(signed) < end(fanfareNotes(1)));
-  assert.ok(Math.max(...signed.map((n) => n.gain)) < Math.max(...fanfareNotes(1).map((n) => n.gain)));
+  assert.ok(loudest(signed) < loudest(fanfareNotes(1)));
   // Sube: deja la frase abierta para que la fanfarria la cierre.
   assert.ok(signed[1].freq > signed[0].freq);
+});
+
+test("la cuenta atrás: un golpe por paso y el último se distingue", () => {
+  const paso = countdownNotes();
+  const ultimo = countdownNotes(true);
+  assert.equal(paso.length, 1);
+  assert.ok(marimba(ultimo)[0].freq > paso[0].freq);
+  assert.ok(ultimo.some((n) => n.voice === "palma"));
+  // Suena muchas veces seguidas: no debe cansar.
+  assert.ok(loudest(paso) < loudest(fanfareNotes(1)));
+});
+
+test("la despedida baja, se va frenando y descansa en un acorde", () => {
+  const notes = farewellNotes();
+  const teclas = marimba(notes);
+  const tiempos = [...new Set(teclas.map((n) => n.at))].sort((a, b) => a - b);
+  const melodia = tiempos.slice(0, 8).map((at) => Math.max(...teclas.filter((n) => n.at === at).map((n) => n.freq)));
+  for (let i = 1; i < melodia.length; i++) assert.ok(melodia[i] < melodia[i - 1], "la melodía baja");
+  const pasos = tiempos.slice(1, 8).map((at, i) => at - tiempos[i]);
+  for (let i = 1; i < pasos.length; i++) assert.ok(pasos[i] > pasos[i - 1], "cada paso es más lento");
+  // El acorde final dura más que cualquier nota de la bajada y es más largo que la fanfarria del voto gratis.
+  assert.ok(Math.max(...teclas.map((n) => n.length)) > 1);
+  assert.ok(end(notes) > end(fanfareNotes(1)));
+  // Es una despedida, no una alarma: más suave que la fanfarria más fuerte.
+  assert.ok(loudest(notes) < loudest(fanfareNotes(5)));
 });

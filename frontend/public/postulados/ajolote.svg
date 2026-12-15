@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>Ajolote</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#b794ff" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<path fill="none" stroke="#ff4f9a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M160 96C164 93 178.7 83.7 184 78C189.3 72.3 190.7 64.7 192 62"/>
+<path fill="none" stroke="#ff4f9a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M80 96C76 93 61.3 83.7 56 78C50.7 72.3 49.3 64.7 48 62"/>
+<path fill="none" stroke="#ff4f9a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M164 108C168.7 107.3 185.3 106 192 104C198.7 102 202 97.3 204 96"/>
+<path fill="none" stroke="#ff4f9a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M76 108C71.3 107.3 54.7 106 48 104C41.3 102 38 97.3 36 96"/>
+<path fill="none" stroke="#ff4f9a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M160 120C164 121.7 178 126.3 184 130C190 133.7 194 140 196 142"/>
+<path fill="none" stroke="#ff4f9a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M80 120C76 121.7 62 126.3 56 130C50 133.7 46 140 44 142"/>
+<ellipse cx="120" cy="158" rx="26" ry="24" fill="#ffa9cf"/>
+<path fill="none" stroke="#ffa9cf" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M142 160C144.7 161.7 154.3 166.7 158 170C161.7 173.3 163 178.3 164 180"/>
+<path fill="none" stroke="#ffa9cf" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M98 160C95.3 161.7 85.7 166.7 82 170C78.3 173.3 77 178.3 76 180"/>
+<ellipse cx="120" cy="110" rx="50" ry="36" fill="#ffa9cf"/>
+<circle cx="96" cy="104" r="5.5" fill="#1a1430"/>
+<circle cx="94.4" cy="102.4" r="1.7" fill="#fff4e4"/>
+<circle cx="144" cy="104" r="5.5" fill="#1a1430"/>
+<circle cx="142.4" cy="102.4" r="1.7" fill="#fff4e4"/>
+<path fill="none" stroke="#1a1430" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="M102 122C105 123.5 114 131 120 131C126 131 135 123.5 138 122"/>
+<ellipse cx="84" cy="118" rx="7" ry="4" fill="#ff8fc2"/>
+<ellipse cx="156" cy="118" rx="7" ry="4" fill="#ff8fc2"/>
+<circle cx="66" cy="170" r="4" fill="#2fd6c3"/>
+<circle cx="66" cy="170" r="2" fill="#1a1430"/>
+<circle cx="176" cy="56" r="4" fill="#2fd6c3"/>
+<circle cx="176" cy="56" r="2" fill="#1a1430"/>
+</svg>

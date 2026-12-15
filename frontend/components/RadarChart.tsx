@@ -3,11 +3,12 @@ import Chart from "./Chart";
 import { colorFor } from "@/lib/palette";
 import { displayName } from "@/lib/explorer";
 import type { Radar } from "@/lib/types";
+import { GRAFICA } from "@/lib/verbena";
 
 // Cada candidato visto en el ranking general y en sus dimensiones: qué parte
 // de los votos tiene en cada una. Con menos de tres ejes, barras agrupadas.
 export default function RadarChart({ radar }: { radar: Radar }) {
-  const legend = { type: "scroll", bottom: 0, textStyle: { color: "#c9ccd2" } };
+  const legend = { type: "scroll", bottom: 0, textStyle: { color: GRAFICA.textoTenue } };
   if (radar.axes.length >= 3) {
     const option = {
       backgroundColor: "transparent",
@@ -15,10 +16,10 @@ export default function RadarChart({ radar }: { radar: Radar }) {
       legend,
       radar: {
         indicator: radar.axes.map((a) => ({ name: a.label, max: 100 })),
-        axisName: { color: "#dfe1e5", fontSize: 14 },
-        splitLine: { lineStyle: { color: "#ffffff26" } },
-        splitArea: { areaStyle: { color: ["#ffffff05", "#ffffff0d"] } },
-        axisLine: { lineStyle: { color: "#ffffff26" } },
+        axisName: { color: GRAFICA.texto, fontSize: 14 },
+        splitLine: { lineStyle: { color: GRAFICA.guiaSuave } },
+        splitArea: { areaStyle: { color: [GRAFICA.franja[0], GRAFICA.franja[1]] } },
+        axisLine: { lineStyle: { color: GRAFICA.guiaSuave } },
       },
       series: [{
         type: "radar",
@@ -40,9 +41,9 @@ export default function RadarChart({ radar }: { radar: Radar }) {
     tooltip: { trigger: "axis", valueFormatter: (v: number) => `${v}%` },
     legend,
     grid: { left: 8, right: 16, top: 16, bottom: 48, containLabel: true },
-    xAxis: { type: "category", data: radar.axes.map((a) => a.label), axisLabel: { color: "#dfe1e5" } },
-    yAxis: { type: "value", max: 100, axisLabel: { color: "#9da5b0", formatter: "{value}%" },
-             splitLine: { lineStyle: { color: "#ffffff14" } } },
+    xAxis: { type: "category", data: radar.axes.map((a) => a.label), axisLabel: { color: GRAFICA.texto } },
+    yAxis: { type: "value", max: 100, axisLabel: { color: GRAFICA.textoTenue, formatter: "{value}%" },
+             splitLine: { lineStyle: { color: GRAFICA.guiaSuave } } },
     series: radar.candidates.map((c) => ({
       name: displayName(c), type: "bar", data: c.values,
       itemStyle: { color: colorFor(c.candidate), borderRadius: [8, 8, 0, 0] },
