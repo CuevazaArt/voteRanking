@@ -87,7 +87,7 @@
       "candidates": ["senna", "schumacher", "hamilton", "fangio"]
     },
     {"community": "voteranking", "slug": "gran-ranking", "title": "¿Qué tema te importa más?",
-     "description": "El ranking general de la portada: cada tema es un ranking de voteRanking. Texto provisional.",
+     "description": "El ranking de rankings: cada tema lleva dentro su propio ranking, y aquí compiten entre sí por la temporada.",
      "status": "voting", "members_from": "temas",
      "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"}}
   ]

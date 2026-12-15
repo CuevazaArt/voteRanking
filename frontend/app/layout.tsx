@@ -5,12 +5,13 @@ import MotionRoot from "@/components/MotionRoot";
 import SoundToggle from "@/components/SoundToggle";
 import { ForumSessionProvider } from "@/components/ForumSession";
 import { WalletChip, WalletProvider } from "@/components/WalletProvider";
+import { NAVEGACION, SITIO } from "@/lib/textos";
 
 export const metadata = {
   // Para que las imágenes de compartir tengan dirección completa.
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: { default: "voteRanking", template: "%s · voteRanking" },
-  description: "Los Óscar de los fans: públicos, abiertos y para siempre. Rankings votados por las comunidades, sobre XRPL.",
+  title: { default: `${SITIO.nombre}: ${SITIO.lema.toLowerCase()}`, template: `%s · ${SITIO.nombre}` },
+  description: SITIO.descripcion,
 };
 
 export const viewport = { width: "device-width", initialScale: 1, themeColor: "#1e1f22" };
@@ -28,12 +29,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </Link>
           <nav aria-label="Principal">
             <ul>
-              <li><Link href="/#tendencias">Tendencias</Link></li>
-              <li><Link href="/#rankings">Rankings</Link></li>
-              <li><Link href="/red">La red</Link></li>
-              <li><Link href="/buscar">Buscar</Link></li>
-              <li><Link href="/foro">Foro</Link></li>
-              <li><Link href="/guia/wallet">Guía de wallet</Link></li>
+              {NAVEGACION.map((n) => (
+                <li key={n.href}><Link href={n.href}>{n.texto}</Link></li>
+              ))}
             </ul>
           </nav>
           <div className="header-tools">

@@ -3,8 +3,11 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { useReducedMotion } from "@/lib/motion";
 import { slideDurations, step } from "@/lib/portada";
+import { PORTADA } from "@/lib/textos";
 import type { Trend } from "@/lib/types";
 import TrendCard from "./TrendCard";
+
+const T = PORTADA.tendencias;
 
 // El carrusel de tendencias de la portada (docs/PORTADA.md). Cada lámina se
 // queda según su puntaje: lo más relevante, más tiempo; lo demás, más breve.
@@ -45,7 +48,7 @@ export default function TrendCarousel({ trends }: { trends: Trend[] }) {
     if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
   };
 
-  if (!count) return <p className="summary">Todavía no hay votos para medir tendencias.</p>;
+  if (!count) return <p className="summary">{T.vacio}</p>;
   const trend = trends[current];
   const seconds = Math.round(durations[current] / 1000);
 
@@ -54,7 +57,7 @@ export default function TrendCarousel({ trends }: { trends: Trend[] }) {
       className="carousel"
       role="region"
       aria-roledescription="carrusel"
-      aria-label="Lo que está en tendencia"
+      aria-label={T.titulo}
       onKeyDown={onKeyDown}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
@@ -62,15 +65,15 @@ export default function TrendCarousel({ trends }: { trends: Trend[] }) {
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false); }}
     >
       <div className="carousel-controls">
-        <button type="button" className="secondary" onClick={() => go(-1)} aria-label="Tendencia anterior">
+        <button type="button" className="secondary" onClick={() => go(-1)} aria-label={T.carrusel.anterior}>
           <span aria-hidden="true">◀</span>
         </button>
         <button type="button" className="secondary carousel-play" onClick={() => setPlaying((p) => !p)}
-                aria-label={playing ? "Pausar el carrusel" : "Reanudar el carrusel"} disabled={reduced}>
+                aria-label={playing ? T.carrusel.pausarCarrusel : T.carrusel.reanudarCarrusel} disabled={reduced}>
           <span aria-hidden="true">{playing && !reduced ? "❚❚" : "▶"}</span>
-          <span className="carousel-play-text">{playing && !reduced ? "Pausar" : "Reanudar"}</span>
+          <span className="carousel-play-text">{playing && !reduced ? T.carrusel.pausar : T.carrusel.reanudar}</span>
         </button>
-        <button type="button" className="secondary" onClick={() => go(1)} aria-label="Tendencia siguiente">
+        <button type="button" className="secondary" onClick={() => go(1)} aria-label={T.carrusel.siguiente}>
           <span aria-hidden="true">▶</span>
         </button>
         <span className="carousel-count" aria-hidden="true">{current + 1} / {count}</span>
@@ -100,7 +103,7 @@ export default function TrendCarousel({ trends }: { trends: Trend[] }) {
         )}
       </div>
 
-      <ol className="carousel-dots" aria-label="Elegir tendencia">
+      <ol className="carousel-dots" aria-label={T.carrusel.elegir}>
         {trends.map((t, i) => (
           <li key={`${t.community}/${t.ranking}`} style={{ flexGrow: durations[i] }}>
             <button type="button" aria-current={i === current ? "true" : undefined}
@@ -111,9 +114,7 @@ export default function TrendCarousel({ trends }: { trends: Trend[] }) {
         ))}
       </ol>
       <p className="note carousel-note">
-        {reduced
-          ? "Tu sistema pide reducir movimiento: el carrusel no avanza solo. Usa las flechas o los puntos."
-          : `Lo más votado se queda más tiempo en pantalla; esta tendencia, unos ${seconds} segundos. Se pausa al pasar el puntero o el teclado.`}
+        {reduced ? T.carrusel.notaQuieta : T.carrusel.notaEnMarcha(seconds)}
       </p>
     </div>
   );

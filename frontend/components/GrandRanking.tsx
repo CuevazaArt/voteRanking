@@ -8,6 +8,7 @@ import {
   limitParty, mood as moodOf, partyLevel, type Mood, type PartyLevel, type Snapshot,
 } from "@/lib/portada";
 import { cue } from "@/lib/sound";
+import { PORTADA } from "@/lib/textos";
 import type { Home, RankingRow } from "@/lib/types";
 import VoteArena from "./VoteArena";
 
@@ -22,6 +23,7 @@ type Props = {
 // La portada se vuelve a pedir cada 15 segundos (igual que su caché), solo
 // mientras la pestaña está a la vista.
 const REFRESH_MS = 15_000;
+const T = PORTADA.granRanking;
 // Cuánto dura la clase de la fiesta sobre el ranking.
 const PARTY_CLASS_MS: Record<PartyLevel, number> = { 0: 0, 1: 1400, 2: 2600, 3: 4200, 4: 6000 };
 const nowSeconds = () => Math.floor(Date.now() / 1000);
@@ -93,8 +95,8 @@ export default function GrandRanking({ home, projectAccount, costUnit, cooldownS
     return (
       <>
         {topic.leader
-          ? <>Va primero <strong>{displayName(topic.leader)}</strong> en </>
-          : <>Aún sin votos en </>}
+          ? <>{T.lider.antes} <strong>{displayName(topic.leader)}</strong> {T.lider.en} </>
+          : <>{T.sinVotos} </>}
         <Link href={href}>{topic.title}</Link>
         {topic.rankings > 1 && <> · {plural(topic.rankings, "ranking", "rankings")}</>}
       </>
@@ -107,11 +109,11 @@ export default function GrandRanking({ home, projectAccount, costUnit, cooldownS
         community={home.community} ranking={home.ranking} title={home.title ?? ""}
         rows={home.rows} season={home.season ?? null} projectAccount={projectAccount}
         costUnit={costUnit} cooldownSeconds={cooldownSeconds} maxPaid={maxPaid}
-        heading={home.title ?? "El gran ranking"}
+        heading={home.title ?? T.tituloDeRespaldo}
         summary={
           <p className="grand-summary">
-            Cada tema es un ranking de voteRanking. Vota el que más te importa: el primero gana la temporada.{" "}
-            <span className="grand-total">{plural(home.total_votes ?? 0, "voto", "votos")} en la temporada {home.season}</span>
+            {T.resumen}{" "}
+            <span className="grand-total">{T.total(home.total_votes ?? 0, home.season)}</span>
           </p>
         }
         className={`grand mood-${state}${party ? ` party-${party.level}` : ""}`}

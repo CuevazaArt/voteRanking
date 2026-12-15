@@ -8,8 +8,9 @@ import SearchBox from "@/components/SearchBox";
 import TimelineChart from "@/components/TimelineChart";
 import TrendCarousel from "@/components/TrendCarousel";
 import { fetchConfig, fetchHome, fetchRankings, fetchTimeline, fetchTrends } from "@/lib/api";
-import { daysLeft, lastDay, plural, pretty } from "@/lib/explorer";
+import { daysLeft, lastDay, pretty } from "@/lib/explorer";
 import { colorFor } from "@/lib/palette";
+import { avisoDeTemporada, PORTADA } from "@/lib/textos";
 import type { RankingSummary } from "@/lib/types";
 
 export const revalidate = 15;
@@ -42,16 +43,13 @@ export default async function Home() {
   return (
     <>
       <section className="hero" aria-labelledby="titulo">
-        <h1 id="titulo">Los Óscar de los fans</h1>
-        <p className="lead">
-          Públicos, abiertos y para siempre. Las comunidades votan el orden de lo que aman y cada voto queda
-          en la cadena. Explora sin wallet; la wallet solo hace falta para votar.
-        </p>
+        <h1 id="titulo">{PORTADA.inicio.titulo}</h1>
+        <p className="lead">{PORTADA.inicio.entrada}</p>
         <SearchBox big />
-        {current?.season_ends_at && left !== null && (
+        {current?.season && current.season_ends_at && left !== null && (
           <p className="season-banner">
-            <span aria-hidden="true">🎉</span> Temporada {current.season} en curso, hasta el{" "}
-            {lastDay(current.season_ends_at)}. Quedan {plural(left, "día", "días")}.
+            <span aria-hidden="true">🎉</span>{" "}
+            {avisoDeTemporada(current.season, lastDay(current.season_ends_at), left)}
           </p>
         )}
       </section>
@@ -69,13 +67,13 @@ export default async function Home() {
       )}
 
       <section id="tendencias" aria-labelledby="tendencias-titulo">
-        <h2 id="tendencias-titulo">Lo que está en tendencia</h2>
-        <p className="summary">Los rankings más vivos de los últimos días: cuentan más los votos recientes y los fans distintos.</p>
+        <h2 id="tendencias-titulo">{PORTADA.tendencias.titulo}</h2>
+        <p className="summary">{PORTADA.tendencias.resumen}</p>
         <TrendCarousel trends={trends.data.rankings} />
       </section>
 
       <section id="rankings" aria-labelledby="rankings-titulo">
-        <h2 id="rankings-titulo">Todos los rankings</h2>
+        <h2 id="rankings-titulo">{PORTADA.rankings.titulo}</h2>
         {byCommunity(listed).map(([slug, group]) => (
           <section key={slug} className="community" aria-labelledby={`comunidad-${slug}`}
                    style={{ "--accent": colorFor(slug) } as CSSProperties}>
@@ -85,13 +83,10 @@ export default async function Home() {
                 <li key={r.ranking} className="tile">
                   <Link href={href(r.community, r.ranking)} className="tile-link">
                     <span className="tile-title">{r.title ?? pretty(r.ranking)}</span>
-                    <span className="tile-meta">
-                      {plural(r.votes, "voto", "votos")} hoy
-                      {r.alltime_votes !== undefined && ` · ${plural(r.alltime_votes, "voto", "votos")} en total`}
-                    </span>
+                    <span className="tile-meta">{PORTADA.rankings.votos(r.votes, r.alltime_votes)}</span>
                   </Link>
                   {group.dims.some((d) => d.general === r.ranking) && (
-                    <ul className="chips" aria-label={`Dimensiones de ${r.title ?? pretty(r.ranking)}`}>
+                    <ul className="chips" aria-label={PORTADA.rankings.dimensiones(r.title ?? pretty(r.ranking))}>
                       {group.dims.filter((d) => d.general === r.ranking).map((d) => (
                         <li key={d.ranking}>
                           <Link href={href(d.community, d.ranking)} className="chip">
@@ -107,25 +102,25 @@ export default async function Home() {
                 <li key={d.ranking} className="tile">
                   <Link href={href(d.community, d.ranking)} className="tile-link">
                     <span className="tile-title">{d.title ?? pretty(d.ranking)}</span>
-                    <span className="tile-meta">{plural(d.votes, "voto", "votos")} hoy</span>
+                    <span className="tile-meta">{PORTADA.rankings.votos(d.votes)}</span>
                   </Link>
                 </li>
               ))}
             </ul>
           </section>
         ))}
-        <p><Link href="/red" className="button-link">Explorar la red completa</Link></p>
+        <p><Link href="/red" className="button-link">{PORTADA.rankings.red}</Link></p>
       </section>
 
       <section className="card" aria-labelledby="pulso-titulo">
-        <h2 id="pulso-titulo">El pulso de los votos</h2>
-        <p className="summary">Cada punto es un voto vigente: una fila por ranking, un color por candidato.</p>
+        <h2 id="pulso-titulo">{PORTADA.pulso.titulo}</h2>
+        <p className="summary">{PORTADA.pulso.resumen}</p>
         <TimelineChart votes={timeline.data} />
       </section>
 
       <section className="card" aria-labelledby="fiesta-titulo">
-        <h2 id="fiesta-titulo">Prueba la fiesta</h2>
-        <p>Así se celebra un voto. Puedes apagar la fanfarria; si tu sistema pide reducir movimiento, no hay papel picado.</p>
+        <h2 id="fiesta-titulo">{PORTADA.fiesta.titulo}</h2>
+        <p>{PORTADA.fiesta.texto}</p>
         <CelebrationDemo />
         <ParadigmNote paradigm={paradigm} />
       </section>
