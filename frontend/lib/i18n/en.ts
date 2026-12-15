@@ -75,6 +75,7 @@ export const EN: Textos = {
     /** Una temporada con principio y fin: "Dec 1, 2026 – Feb 28, 2027". */
     rango: (inicio: string, fin: string) => `${inicio} – ${fin}`,
     sinFin: (inicio: string) => `from ${inicio}, with no end date`,
+    utc: (fecha: string, local: string | null) => (local ? `${fecha} (UTC; your time: ${local})` : `${fecha} (UTC)`),
   },
 
   cabecera: {

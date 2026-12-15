@@ -1,4 +1,5 @@
 "use client";
+import { useZonaLocal } from "@/components/Fecha";
 import { useEffect, useState } from "react";
 import { ForumProblem, forumApi } from "@/components/ForumSession";
 import { Enlace, useTextos } from "@/components/Idioma";
@@ -9,6 +10,7 @@ import { foroDe } from "@/lib/siguiente";
 // puerta para seguir ahí. Si el foro no tiene servidor, no se muestra nada.
 export default function RankingTalk({ community, ranking }: { community: string; ranking: string }) {
   const todos = useTextos();
+  const zona = useZonaLocal();
   const t = todos.permanencia.conversacion;
   const fila = todos.foro.fila;
   const [threads, setThreads] = useState<ThreadSummary[] | null>(null);
@@ -44,7 +46,7 @@ export default function RankingTalk({ community, ranking }: { community: string;
               <span className="thread-meta">
                 <span className={`kind kind-${h.kind}`}>{todos.foro.tipos[h.kind]}</span>
                 <span>{fila.mensajes(h.post_count)}</span>
-                <span>{fila.ultimo(ago(h.last_post_at, now, todos))}</span>
+                <span>{fila.ultimo(ago(h.last_post_at, now, todos, zona))}</span>
               </span>
             </li>
           ))}

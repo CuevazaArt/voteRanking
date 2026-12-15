@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import ChartFigure from "@/components/ChartFigure";
 import BotonCompartir from "@/components/Compartir";
 import DemoNotice from "@/components/DemoNotice";
+import { Fecha, RangoDeTemporada } from "@/components/Fecha";
 import { Enlace } from "@/components/Idioma";
 import ParadigmNote from "@/components/ParadigmNote";
 import Podium from "@/components/Podium";
@@ -18,8 +19,8 @@ import {
   fetchConfig, fetchHistory, fetchRadar, fetchRanking, fetchRankingInfo, fetchTrends,
 } from "@/lib/api";
 import {
-  daysLeft, describeRanking, displayName, formatDay, movement, parseSeason, parseView,
-  pretty, radarEnIdioma, seasonRange,
+  daysLeft, describeRanking, displayName, movement, parseSeason, parseView,
+  pretty, radarEnIdioma,
 } from "@/lib/explorer";
 import { alternativas, conIdioma, idiomaDe, textos, type Textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
@@ -128,7 +129,6 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
   const moved = movement(history.data);
   const until = Math.floor(Math.min(now, season?.ends_at ? Date.parse(season.ends_at) : now) / 1000);
   const left = season && seasonState(season, now) === "current" ? daysLeft(season.ends_at, now) : null;
-  const rango = (s: SeasonInfo) => seasonRange(s.starts_at, s.ends_at, todos);
   const unit = info.cost_unit ?? config.data.cost_unit_drops;
   // Se vota sobre la tabla de la temporada que corre, no sobre el histórico ni una temporada pasada.
   const open = Boolean(current && seasonState(current, now) === "current");
@@ -150,7 +150,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
         {info.description && <p className="lead">{info.description}</p>}
         <ul className="facts">
           <li>{(t.estado as Record<string, string>)[info.status] ?? info.status}</li>
-          {season && <li>{t.datos.temporada(season.number, rango(season))}</li>}
+          {season && <li><RangoDeTemporada inicio={season.starts_at} fin={season.ends_at} numero={season.number} /></li>}
           {left !== null && <li>{t.datos.quedan(left)}</li>}
           <li>{view === "alltime" ? t.datos.votosEnTotal(total) : t.datos.votosEnTemporada(total)}</li>
         </ul>
@@ -231,7 +231,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
             headers: [col.candidato, col.fecha, col.lugar, col.votos],
             rows: history.data.changes.map((c) => {
               const row = rows.data.find((r) => r.candidate === c.candidate);
-              return [row ? displayName(row) : pretty(c.candidate), formatDay(c.at, todos.localidad), c.position, c.votes];
+              return [row ? displayName(row) : pretty(c.candidate), <Fecha iso={new Date(c.at * 1000).toISOString()} hora estilo="corto" />, c.position, c.votes];
             }),
           }}
         >
@@ -272,7 +272,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
               {info.seasons.map((s) => (
                 <tr key={s.number}>
                   <th scope="row">{s.number}</th>
-                  <td>{rango(s)}</td>
+                  <td><RangoDeTemporada inicio={s.starts_at} fin={s.ends_at} /></td>
                   <td>{t.estadoDeTemporada[seasonState(s, now)]}</td>
                   <td>{s.snapshot_hash ? <code title={s.snapshot_hash}>{s.snapshot_hash.slice(0, 12)}…</code> : "—"}</td>
                 </tr>

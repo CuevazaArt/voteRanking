@@ -7,7 +7,7 @@ type Props = {
   title: string;
   summary: string; // lo que la gráfica dice, en una o dos frases
   children: ReactNode; // la gráfica
-  table: { caption: string; headers: string[]; rows: (string | number)[][] };
+  table: { caption: string; headers: string[]; rows: (string | number | ReactNode)[][] }; // una celda puede ser <Fecha>
 };
 
 // Una gráfica accesible: título, resumen en palabras y los mismos datos en

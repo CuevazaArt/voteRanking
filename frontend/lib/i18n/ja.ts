@@ -63,6 +63,7 @@ export const JA: Textos = {
     elDia: (fecha: string) => `${fecha}`,
     rango: (inicio: string, fin: string) => `${inicio}〜${fin}`,
     sinFin: (inicio: string) => `${inicio}から（終了日は未定）`,
+    utc: (fecha: string, local: string | null) => (local ? `${fecha}（UTC、現地時間: ${local}）` : `${fecha}（UTC）`),
   },
 
   cabecera: {

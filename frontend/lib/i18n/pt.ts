@@ -63,6 +63,7 @@ export const PT: Textos = {
     /** "de 1 de dez. de 2026 a 28 de fev. de 2027". */
     rango: (inicio: string, fin: string) => `de ${inicio} a ${fin}`,
     sinFin: (inicio: string) => `desde ${inicio}, sem data para acabar`,
+    utc: (fecha: string, local: string | null) => (local ? `${fecha} (UTC; no seu horário: ${local})` : `${fecha} (UTC)`),
   },
 
   cabecera: {

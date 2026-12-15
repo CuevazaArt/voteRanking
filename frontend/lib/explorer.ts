@@ -1,6 +1,6 @@
 // Lógica pura del explorador: sin React, sin red, sin dependencias.
-// Se prueba con `npm test` (node --test). Solo importa tipos, que Node borra
-// al correr las pruebas.
+// Se prueba con `npm test` (node --test). Importa tipos, que Node borra al
+// correr las pruebas, y las cuentas de fechas (fechas.ts), también puras.
 import type {
   History,
   PositionChange,
@@ -9,6 +9,7 @@ import type {
   SearchResult,
   View,
 } from "./types";
+import { escribirDiaYHora, zonaValida, type TextosDeFecha } from "./fechas.ts";
 
 // ---- Texto ----
 
@@ -95,6 +96,26 @@ export function seasonRange(startsAt: string, endsAt: string | null | undefined,
 /** El último día de una temporada que termina en `endsAt` (que no se incluye). */
 export function lastDay(endsAt: string, localidad: string): string {
   return formatDay(new Date(new Date(endsAt).getTime() - 1000).toISOString(), localidad);
+}
+
+/**
+ * Una temporada como la dice el sitio: en UTC, con su etiqueta, y al lado
+ * en la hora de quien visita si su zona no va igual que UTC (las fronteras
+ * son a medianoche UTC, así que allí suele caer en otro día). En la hora
+ * local se dan los dos momentos exactos, con hora: el fin es el instante en
+ * que la temporada ya terminó. `zona` es null en el servidor.
+ */
+export function rangoOficial(
+  startsAt: string, endsAt: string | null | undefined, t: DateTexts & TextosDeFecha, zona: string | null = null,
+): string {
+  const oficial = seasonRange(startsAt, endsAt, t);
+  if (!zonaValida(zona)) return t.tiempo.utc(oficial, null);
+  const enZona = (iso: string) => escribirDiaYHora(iso, t.localidad, zona, "corto");
+  const enUTC = (iso: string) => escribirDiaYHora(iso, t.localidad, "UTC", "corto");
+  const igual = enZona(startsAt) === enUTC(startsAt) && (!endsAt || enZona(endsAt) === enUTC(endsAt));
+  if (igual) return t.tiempo.utc(oficial, null);
+  const local = endsAt ? t.tiempo.rango(enZona(startsAt), enZona(endsAt)) : t.tiempo.sinFin(enZona(startsAt));
+  return t.tiempo.utc(oficial, local);
 }
 
 export function daysLeft(endsAt: string | null | undefined, now = Date.now()): number | null {

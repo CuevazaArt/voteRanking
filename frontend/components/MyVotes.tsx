@@ -1,4 +1,5 @@
 "use client";
+import { useZonaLocal } from "./Fecha";
 import { useEffect, useState, type CSSProperties } from "react";
 import { fetchRanking, fetchRankingInfo, fetchWalletVotes } from "@/lib/api";
 import { displayName } from "@/lib/explorer";
@@ -64,6 +65,7 @@ type Estado =
 // Lo que cambia de la página "Mis votos": depende de la wallet conectada.
 export default function MyVotes() {
   const todos = useTextos();
+  const zona = useZonaLocal();
   const t = todos.permanencia.misVotos;
   const wallet = useWallet();
   const { account, connector, busy } = wallet;
@@ -124,7 +126,7 @@ export default function MyVotes() {
       </p>
       {huboVisita && antes && (
         <p className="my-since">
-          {t.cambios.titulo(ago(new Date(antes.at * 1000).toISOString(), ahora * 1000, todos))}
+          {t.cambios.titulo(ago(new Date(antes.at * 1000).toISOString(), ahora * 1000, todos, zona))}
           {movidos.every((m) => m.length === 0) && <> {t.cambios.nada}</>}
         </p>
       )}

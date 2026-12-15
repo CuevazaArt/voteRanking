@@ -67,6 +67,8 @@ export const ES = {
     /** Una temporada con principio y fin: "del 1 dic 2026 al 28 feb 2027". */
     rango: (inicio: string, fin: string) => `del ${inicio} al ${fin}`,
     sinFin: (inicio: string) => `desde el ${inicio}, sin fecha de fin`,
+    /** La hora oficial del sitio es UTC. `local`, si llega, es la misma fecha en la hora de quien visita. */
+    utc: (fecha: string, local: string | null) => (local ? `${fecha} (UTC; en tu hora: ${local})` : `${fecha} (UTC)`),
   },
 
   cabecera: {
