@@ -393,7 +393,7 @@ class Store:
             "move_cooldown_seconds": cooldown,
         }
 
-    def wallet_votes(self, wallet: str, chain: str = "xrpl-testnet", limit: int = 30) -> dict:
+    def wallet_rankings(self, wallet: str, chain: str = "xrpl-testnet", limit: int = 30) -> dict:
         """Los rankings donde una wallet tiene votos vigentes en la temporada
         que corre, el de su voto más reciente primero. Cada uno trae cómo va la
         wallet ahí (igual que `wallet_status`) y la tabla del ranking, para que

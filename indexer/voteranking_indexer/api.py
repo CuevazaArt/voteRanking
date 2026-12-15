@@ -186,7 +186,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         """Los rankings donde una wallet tiene votos vigentes esta temporada
         (la página "Mis votos"). Es lo mismo que ya es público en cada ranking,
         reunido por wallet."""
-        return store.wallet_votes(wallet[:128], chain[:64], max(1, min(limit, 50)))
+        return store.wallet_rankings(wallet[:128], chain[:64], max(1, min(limit, 50)))
 
     @app.get("/votes/{chain}/{tx_hash}")
     def vote(chain: str, tx_hash: str) -> dict:
