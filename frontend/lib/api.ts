@@ -28,6 +28,7 @@ import type {
   Trends,
   View,
 } from "./types";
+import type { WalletVotes } from "./misVotos";
 import { emptyStatus, type VoteVerdict, type WalletStatus } from "./vote";
 
 export type * from "./types";
@@ -135,6 +136,24 @@ export async function fetchWalletStatus(
     if (!res.ok) return null;
     const data = (await res.json()) as Partial<WalletStatus>;
     return { ...emptyStatus(), ...data };
+  } catch {
+    return null;
+  }
+}
+
+// Los rankings donde una wallet tiene votos vigentes esta temporada (la página
+// "Mis votos"). Nunca se guarda en caché. `null` si el lector no responde.
+export async function fetchWalletVotes(wallet: string, chain = "xrpl-testnet"): Promise<WalletVotes | null> {
+  if (!BASE) return null;
+  try {
+    const res = await fetch(`${BASE}/wallets/${part(wallet)}/votes?chain=${part(chain)}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const data = (await res.json()) as Partial<WalletVotes>;
+    if (!Array.isArray(data.rankings)) return null;
+    return {
+      wallet, chain,
+      rankings: data.rankings.map((r) => ({ ...r, status: { ...emptyStatus(), ...r.status }, rows: r.rows ?? [] })),
+    };
   } catch {
     return null;
   }

@@ -23,6 +23,15 @@ export function readPractice(community: string, ranking: string, season: number 
   return saved && saved.season === season && Array.isArray(saved.votes) ? saved.votes : [];
 }
 
+/** Todos los rankings con votos de práctica guardados, para la página "Mis votos". */
+export function allPractice(): { community: string; ranking: string; season: number | null; votes: PracticeVote[] }[] {
+  return Object.entries(readAll()).flatMap(([key, saved]) => {
+    const cut = key.indexOf("/");
+    if (cut <= 0 || !saved || !Array.isArray(saved.votes) || !saved.votes.length) return [];
+    return [{ community: key.slice(0, cut), ranking: key.slice(cut + 1), season: saved.season ?? null, votes: saved.votes }];
+  });
+}
+
 export function writePractice(community: string, ranking: string, season: number | null, votes: PracticeVote[]) {
   try {
     const all = readAll();

@@ -1174,6 +1174,76 @@ export const JA: Textos = {
     },
   },
 
+  permanencia: {
+    /** `{nombre}` es el candidato del que se habla y `{rival}` el que tiene enfrente. */
+    rivalidad: {
+      lider: (ventaja: number) => `{nombre}が首位です。{rival}に${votos(ventaja)}差をつけています。`,
+      empate: (puesto: number, otros: number) => (otros === 1
+        ? `{nombre}は{rival}と${lugar(puesto)}で並んでいます。1票で決まります。`
+        : `{nombre}はほか${numero(otros)}候補と${lugar(puesto)}で並んでいます。1票で決まります。`),
+      persigue: (faltan: number, puesto: number) =>
+        `{nombre}は${lugar(puesto)}の{rival}まであと${votos(faltan)}です。`,
+      fila: {
+        lider: (ventaja: number) => `${votos(ventaja)}差でリード`,
+        empate: "同率：1票で決まります",
+        persigue: (faltan: number, puesto: number) => `${lugar(puesto)}まであと${votos(faltan)}`,
+      },
+      carrera: (faltan: number, puesto: number) =>
+        `いちばんの接戦：{persigue}は${lugar(puesto)}の{lider}まであと${votos(faltan)}です。`,
+      carreraEmpate: (puesto: number) => `${lugar(puesto)}は{a}と{b}が同率です。1票で決まります。`,
+    },
+    siguiente: {
+      titulo: "続けて投票する",
+      motivos: {
+        tema: "このテーマの中でお気に入りを選ぶ",
+        dimension: "同じランキングを別の見方で",
+        tendencia: (recientes: number) => (recientes > 0
+          ? `急上昇：今週${votos(recientes)}`
+          : "今週の急上昇"),
+      },
+      misVotos: "自分の票を見る",
+      foro: "フォーラムで話す",
+    },
+    conversacion: {
+      titulo: "会話",
+      entrada: "このランキングについてフォーラムで話されていること。",
+      vacia: "このランキングについての会話はまだありません。最初のひとつを始めてみませんか。",
+      ver: "フォーラムで会話を見る",
+      abrir: "会話を始める",
+      sobre: "{ranking}についてのスレッド。",
+      todo: "フォーラム全体を見る",
+      ligado: "あなたのスレッドはこのランキングに結び付けられます。",
+    },
+    misVotos: {
+      titulo: "自分の票",
+      descripcion: "今シーズンの自分の票がどこにあるか、お気に入りの順位、前回の訪問からの変化が分かります。",
+      entrada: "今シーズンの自分の票をひとつの場所で。お気に入りの順位と、順位が上がるまであと何票かが分かります。",
+      enlace: "自分の票",
+      sinWallet: "ウォレットを接続すると、自分の票がどこにあるか見られます。ランキングを見るだけなら不要です。",
+      cargando: "あなたの票を探しています…",
+      sinLector: "今は票を読み込めませんでした。少ししてからもう一度お試しください。",
+      vacio: "今シーズンはまだ投票していません。各ランキングの最初の1票は無料です。",
+      irARankings: "ランキングを見る",
+      resumen: (rankings: number, vigentes: number) =>
+        `${cuenta(rankings, "件")}のランキングに${votos(vigentes)}を入れています。`,
+      temporada: (n: number) => `シーズン${n}`,
+      candidato: (puesto: number, total: number) => `${lugar(puesto)}（${votos(total)}）`,
+      empatado: (puesto: number, total: number) => `${lugar(puesto)}タイ（${votos(total)}）`,
+      votar: "投票しに行く",
+      cambios: {
+        titulo: (hace: string) => `前回の訪問（${hace}）から`,
+        subio: (de: number, a: number) => `{nombre}が${lugar(de)}から${lugar(a)}に上がりました。`,
+        bajo: (de: number, a: number) => `{nombre}が${lugar(de)}から${lugar(a)}に下がりました。`,
+        sumo: (n: number, puesto: number) => `{nombre}は${votos(n)}増えて、${lugar(puesto)}のままです。`,
+        nada: "お気に入りの順位に動きはありませんでした。",
+      },
+      practica: "練習モード：この票はこのブラウザーにだけ保存されます。",
+      privacidad:
+        "このページは、すでに公開されている情報、つまり各ランキングであなたのウォレットが入れている有効な票をまとめたものです。"
+        + "前回の訪問からの変化はこのブラウザーの中で比べ、どのサーバーにも保存しません。",
+    },
+  },
+
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
   dibujos: {
     "planeta-mercurio": "星々の中に浮かぶ、灰色でクレーターだらけの水星。",

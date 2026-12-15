@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { celebrateConfirmed, celebrateSigned } from "@/lib/celebrate";
 import { displayName, duration, pretty } from "@/lib/explorer";
+import { conVotos, rivalidad } from "@/lib/rivalidad";
+import { destino, foroDe, type Sugerencia } from "@/lib/siguiente";
 import type { RankingRow } from "@/lib/types";
 import {
   celebrationPower, formatXrp, paymentDrops, rejectionText, voteChoices, waitText,
@@ -12,6 +14,7 @@ import { PanelDeRedes } from "./Compartir";
 import { Enlace, useDecir, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
+import { FraseDeRivalidad } from "./Rivalidad";
 import { useWallet } from "./WalletProvider";
 
 export type ConfirmRequest = { candidate: string; move: boolean; amount: number; txid?: string };
@@ -27,6 +30,8 @@ type Props = {
   now: number;
   projectAccount: string;
   cooldownSeconds: number;
+  /** A dónde invitar cuando el voto queda confirmado (lib/siguiente.ts). */
+  siguientes?: Sugerencia[];
   /** Espera a que el voto firmado quede confirmado. null: el lector aún no lo ve. */
   confirm(req: ConfirmRequest): Promise<VoteVerdict | null>;
   onClose(): void;
@@ -44,11 +49,12 @@ const STAGES: { label: "elegir" | "firmar" | "confirmar"; steps: Step[] }[] = [
 // firmar y la fiesta grande cuando la cadena confirma.
 export default function VoteSheet({
   row, rows, community, ranking, title, status, statusKnown, now, projectAccount, cooldownSeconds,
-  confirm, onClose,
+  siguientes = [], confirm, onClose,
 }: Props) {
   const wallet = useWallet();
   const todos = useTextos();
   const t = todos.voto.hoja;
+  const p = todos.permanencia;
   const decir = useDecir();
   const espera = duration(cooldownSeconds, todos.tiempo);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -129,6 +135,15 @@ export default function VoteSheet({
 
   const stage = STAGES.findIndex((s) => s.steps.includes(step));
 
+  // La rivalidad del candidato: antes de votar, con la tabla como está; al
+  // confirmarse, con los votos que trae el veredicto (la tabla nueva llega después).
+  const rival = row
+    ? rivalidad(step === "done" ? conVotos(rows, row.candidate, verdict?.candidate_votes) : rows, row.candidate)
+    : null;
+  // Al salir hacia otra página, la hoja se cierra: no debe seguir abierta sobre otro ranking.
+  const salir = () => dialog.current?.close();
+  const foro = foroDe(community, ranking);
+
   return (
     <dialog
       ref={dialog}
@@ -155,6 +170,9 @@ export default function VoteSheet({
             {step === "done" ? t.titulo.confirmado : step === "rejected" ? t.titulo.rechazado : t.titulo.votarPor(name)}
           </h2>
           <p className="sheet-ranking">{title}</p>
+          {step === "choose" && rival && (
+            <p className="sheet-rival"><FraseDeRivalidad de={rival} nombre={name} nombreDe={nameOf} t={p.rivalidad} /></p>
+          )}
 
           <div role="status" aria-live="polite" className="sheet-status">
             {step === "sign" && (practice ? (
@@ -202,6 +220,11 @@ export default function VoteSheet({
                         votos: <strong>{todos.comun.numero(verdict.candidate_votes)}</strong>,
                       }}
                     />
+                  </p>
+                )}
+                {rival && (
+                  <p className="sheet-rival">
+                    <FraseDeRivalidad de={rival} nombre={name} nombreDe={nameOf} t={p.rivalidad} />
                   </p>
                 )}
                 {practice && <p className="note">{t.hecho.practica}</p>}
@@ -272,6 +295,29 @@ export default function VoteSheet({
             <section className="sheet-share" aria-labelledby="voto-compartir">
               <h3 id="voto-compartir">{t.acciones.compartir}</h3>
               <PanelDeRedes destino={votado} texto={t.compartir(name, title)} />
+            </section>
+          )}
+          {step === "done" && (
+            <section className="sheet-next" aria-labelledby="voto-sigue">
+              <h3 id="voto-sigue">{p.siguiente.titulo}</h3>
+              {siguientes.length > 0 && (
+                <ul className="next-list">
+                  {siguientes.map((s) => (
+                    <li key={`${s.community}/${s.ranking}`}>
+                      <Enlace href={destino(s)} className="next-card" onClick={salir}>
+                        <span className="next-title">{s.title}</span>
+                        <span className="next-why">
+                          {s.motivo === "tendencia" ? p.siguiente.motivos.tendencia(s.recientes ?? 0) : p.siguiente.motivos[s.motivo]}
+                        </span>
+                      </Enlace>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="next-more">
+                <Enlace href="/mis-votos" onClick={salir}>{p.siguiente.misVotos}</Enlace>
+                <Enlace href={foro} onClick={salir}>{p.siguiente.foro}</Enlace>
+              </p>
             </section>
           )}
           {step === "choose" && (

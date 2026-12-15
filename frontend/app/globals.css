@@ -999,3 +999,108 @@ details.sheet-share[open] summary { margin-bottom: 8px; }
   .support-link, .support-button { border: 1px solid ButtonText; }
   .amount input:checked + span { outline: 2px solid Highlight; }
 }
+
+/* ---- Permanencia: rivalidad, siguiente ranking, conversación y "Mis votos" (docs/PERMANENCIA.md) ---- */
+
+/* Rivalidad: la carrera más cerrada sobre la tabla y, en cada fila mía, a cuánto está del siguiente lugar. */
+.arena-race {
+  display: flex; gap: 6px; align-items: baseline; margin: 0 0 12px; padding: 8px 12px;
+  border-radius: 12px; border: 1px solid color-mix(in srgb, var(--rosa) 55%, var(--line));
+  background: linear-gradient(100deg, rgba(255, 95, 168, 0.16), rgba(255, 181, 46, 0.1));
+  font-size: 0.95rem; animation: carrera-entra 0.5s var(--ease) both;
+}
+.arena-race strong { color: var(--text); }
+.arena-rival {
+  display: block; margin-top: 2px; font-size: 0.85rem; font-weight: 700; color: var(--gold);
+}
+.sheet-rival {
+  padding: 8px 12px; border-radius: 12px; border-left: 4px solid var(--rosa);
+  background: rgba(255, 95, 168, 0.1); font-size: 0.98rem;
+}
+@keyframes carrera-entra { from { opacity: 0; transform: translateY(-4px); } }
+
+/* Siguiente ranking: lo que se ofrece cuando el voto queda confirmado. */
+.sheet-next { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+.sheet-next h3 { margin: 0; font-size: 1.1rem; }
+.next-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.next-list li { animation: siguiente-entra 0.45s var(--ease) both; }
+.next-list li:nth-child(2) { animation-delay: 0.08s; }
+.next-list li:nth-child(3) { animation-delay: 0.16s; }
+.next-card {
+  display: grid; gap: 2px; min-height: 44px; padding: 10px 40px 10px 14px; position: relative;
+  color: var(--text); text-decoration: none; border-radius: 14px;
+  background: var(--panel-2); border: 1px solid var(--line); border-left: 5px solid var(--turquesa);
+  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.next-list li:nth-child(2) .next-card { border-left-color: var(--rosa); }
+.next-list li:nth-child(3) .next-card { border-left-color: var(--lima); }
+.next-card::after {
+  content: "→"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  font-weight: 800; color: var(--gold); transition: transform 0.2s var(--ease);
+}
+.next-card:hover, .next-card:focus-visible { border-color: var(--gold); transform: translateY(-2px); }
+.next-card:hover::after, .next-card:focus-visible::after { transform: translate(4px, -50%); }
+.next-title { font-weight: 800; overflow-wrap: anywhere; }
+.next-why { font-size: 0.85rem; color: var(--muted); }
+.next-more { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.95rem; }
+.next-more a { display: inline-flex; align-items: center; min-height: 44px; }
+@keyframes siguiente-entra { from { opacity: 0; transform: translateY(8px); } }
+
+/* La conversación de un ranking, en su página y en el foro. */
+.talk { border-left: 5px solid var(--turquesa); }
+.talk h2 { margin-top: 0; }
+.talk-door { margin: 10px 0 0; }
+.talk-about {
+  margin: 12px 0; padding: 8px 12px; border-radius: 10px;
+  background: rgba(47, 214, 195, 0.12); border: 1px solid var(--turquesa);
+}
+
+/* La dirección de la wallet lleva a "Mis votos" sin hacer crecer la cabecera. */
+.wallet-mine { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); text-underline-offset: 3px; }
+.wallet-mine:hover code, .wallet-mine:focus-visible code { color: var(--gold); }
+
+/* La página "Mis votos". */
+.my-summary {
+  margin: 0 0 8px; font-size: 1.15rem;
+  background: var(--rainbow); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.my-since { margin: 0 0 12px; color: var(--muted); }
+.my-door { display: grid; gap: 10px; }
+.my-door p { margin: 0; }
+.my-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 12px 0 0; }
+.my-actions a:not(.button-link) { display: inline-flex; align-items: center; min-height: 44px; }
+.my-list { list-style: none; padding: 0; margin: 0; }
+.guide .my-list, .guide .my-candidates, .guide .my-changes { padding-left: 0; }
+.my-ranking { position: relative; overflow: hidden; animation: siguiente-entra 0.5s var(--ease) both; }
+.my-ranking:nth-child(2) { animation-delay: 0.08s; }
+.my-ranking:nth-child(n + 3) { animation-delay: 0.16s; }
+.my-ranking::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--rainbow); }
+.my-ranking h2 { margin: 4px 0 2px; font-size: 1.35rem; }
+.my-ranking h2 a { color: var(--text); text-underline-offset: 4px; }
+.my-meta { margin: 0 0 10px; color: var(--muted); font-size: 0.9rem; }
+.my-changes { list-style: none; margin: 0 0 10px; display: grid; gap: 4px; }
+.my-changes li { padding: 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); border-left: 4px solid var(--jacaranda); }
+.my-changes li[data-tipo="subio"] { border-left-color: var(--lima); background: rgba(189, 232, 74, 0.1); animation: sube 0.7s var(--ease) both; }
+.my-changes li[data-tipo="subio"] > span[aria-hidden] { color: var(--lima); }
+.my-changes li[data-tipo="bajo"] { border-left-color: var(--rosa); background: rgba(255, 95, 168, 0.1); }
+.my-changes li[data-tipo="bajo"] > span[aria-hidden] { color: var(--rosa); }
+.my-candidates { list-style: none; margin: 0 0 10px; display: grid; gap: 8px; }
+.my-candidates li {
+  display: grid; align-items: center; gap: 2px 12px;
+  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-areas: "img name" "img place" "rival rival";
+  padding: 10px 12px; border-radius: 14px;
+  background: rgba(255, 181, 46, 0.08); border: 1px solid var(--line);
+  border-left: 5px solid var(--accent, var(--gold));
+}
+.my-img { grid-area: img; display: block; width: 48px; }
+.my-name { grid-area: name; font-weight: 800; overflow-wrap: anywhere; }
+.my-place { grid-area: place; color: var(--muted); font-size: 0.92rem; }
+.my-rival { grid-area: rival; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); font-size: 0.95rem; }
+@keyframes sube { from { opacity: 0; transform: translateY(10px) scale(0.98); } 60% { transform: translateY(-2px) scale(1.01); } }
+
+@media (forced-colors: active) {
+  .arena-race, .sheet-rival, .next-card, .talk-about, .my-candidates li, .my-changes li { border: 1px solid CanvasText; }
+  .my-summary { background: none; color: CanvasText; }
+  .next-card::after { color: LinkText; }
+}

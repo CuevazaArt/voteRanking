@@ -1196,6 +1196,76 @@ export const KO: Textos = {
     },
   },
 
+  permanencia: {
+    /** `{nombre}` es el candidato del que se habla y `{rival}` el que tiene enfrente. Sin partículas pegadas a los nombres. */
+    rivalidad: {
+      lider: (ventaja: number) => `{nombre}: 1위예요. {rival}보다 ${votos(ventaja)} 앞서 있어요.`,
+      empate: (puesto: number, otros: number) => (otros === 1
+        ? `{nombre}: ${lugar(puesto)} 동률이에요(상대: {rival}). 한 표면 순위가 갈려요.`
+        : `{nombre}: 다른 ${numero(otros)}개 후보와 ${lugar(puesto)} 동률이에요. 한 표면 순위가 갈려요.`),
+      persigue: (faltan: number, puesto: number) =>
+        `{nombre}: ${lugar(puesto)} {rival}까지 ${votos(faltan)} 남았어요.`,
+      fila: {
+        lider: (ventaja: number) => `${votos(ventaja)} 차로 선두`,
+        empate: "동률: 한 표로 갈려요",
+        persigue: (faltan: number, puesto: number) => `${lugar(puesto)}까지 ${votos(faltan)}`,
+      },
+      carrera: (faltan: number, puesto: number) =>
+        `가장 치열한 승부: {persigue}, ${lugar(puesto)} {lider}까지 ${votos(faltan)} 남았어요.`,
+      carreraEmpate: (puesto: number) => `${lugar(puesto)} 동률: {a} 대 {b}. 한 표로 갈려요.`,
+    },
+    siguiente: {
+      titulo: "계속 투표하기",
+      motivos: {
+        tema: "이 주제 안에서 좋아하는 후보를 골라 보세요",
+        dimension: "같은 랭킹을 다른 시선으로",
+        tendencia: (recientes: number) => (recientes > 0
+          ? `인기 급상승: 이번 주 ${votos(recientes)}`
+          : "이번 주 인기 급상승"),
+      },
+      misVotos: "내 표 보기",
+      foro: "포럼에서 이야기하기",
+    },
+    conversacion: {
+      titulo: "대화",
+      entrada: "이 랭킹에 대해 커뮤니티가 포럼에서 나누는 이야기예요.",
+      vacia: "아직 이 랭킹에 대한 대화가 없어요. 첫 대화를 열어 보세요.",
+      ver: "포럼에서 대화 보기",
+      abrir: "대화 시작하기",
+      sobre: "{ranking} 관련 스레드.",
+      todo: "포럼 전체 보기",
+      ligado: "이 스레드는 이 랭킹과 연결돼요.",
+    },
+    misVotos: {
+      titulo: "내 표",
+      descripcion: "이번 시즌 내 표가 어디에 있는지, 내 후보들의 순위가 어떤지, 지난 방문 이후 무엇이 바뀌었는지 보여 드려요.",
+      entrada: "이번 시즌 내 표를 한곳에서 확인하세요. 내 후보들의 순위와 올라가기까지 남은 표 수를 볼 수 있어요.",
+      enlace: "내 표",
+      sinWallet: "지갑을 연결하면 내 표가 어디에 있는지 볼 수 있어요. 랭킹을 둘러볼 때는 지갑이 필요 없어요.",
+      cargando: "내 표를 찾는 중…",
+      sinLector: "지금은 표를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+      vacio: "이번 시즌에는 아직 투표하지 않았어요. 랭킹마다 첫 표는 무료예요.",
+      irARankings: "랭킹 보기",
+      resumen: (rankings: number, vigentes: number) =>
+        `랭킹 ${cuenta(rankings, "개")}에 ${votos(vigentes)}를 넣었어요.`,
+      temporada: (n: number) => `시즌 ${n}`,
+      candidato: (puesto: number, total: number) => `${lugar(puesto)}, ${votos(total)}`,
+      empatado: (puesto: number, total: number) => `${lugar(puesto)} 동률, ${votos(total)}`,
+      votar: "투표하러 가기",
+      cambios: {
+        titulo: (hace: string) => `지난 방문(${hace}) 이후`,
+        subio: (de: number, a: number) => `{nombre}: ${lugar(de)}에서 ${lugar(a)}로 올라갔어요.`,
+        bajo: (de: number, a: number) => `{nombre}: ${lugar(de)}에서 ${lugar(a)}로 내려갔어요.`,
+        sumo: (n: number, puesto: number) => `{nombre}: ${votos(n)}가 늘었고 ${lugar(puesto)}를 지키고 있어요.`,
+        nada: "내 후보들의 순위에 변화가 없어요.",
+      },
+      practica: "연습 모드: 이 표는 이 브라우저에만 저장돼요.",
+      privacidad:
+        "이 페이지는 이미 공개된 정보, 즉 각 랭킹에서 내 지갑이 넣은 유효한 표를 모아 보여 줘요. "
+        + "지난 방문 이후의 변화는 이 브라우저 안에서만 비교하고 어떤 서버에도 저장하지 않아요.",
+    },
+  },
+
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
   dibujos: {
     "planeta-mercurio": "별들 사이에 떠 있는, 크레이터로 뒤덮인 회색 수성.",

@@ -1257,6 +1257,79 @@ export const DE: Textos = {
     },
   },
 
+  permanencia: {
+    /** `{nombre}` es el candidato del que se habla y `{rival}` el que tiene enfrente. */
+    rivalidad: {
+      lider: (ventaja: number) => `{nombre} liegt vorn, mit ${votos(ventaja)} Vorsprung vor {rival}.`,
+      empate: (puesto: number, otros: number) => (otros === 1
+        ? `{nombre} teilt sich den ${lugar(puesto)} Platz mit {rival}: Eine Stimme entscheidet.`
+        : `{nombre} teilt sich den ${lugar(puesto)} Platz mit ${numero(otros)} anderen: Eine Stimme entscheidet.`),
+      persigue: (faltan: number, puesto: number) =>
+        `{nombre} liegt ${votos(faltan)} hinter {rival} auf dem ${lugar(puesto)} Platz.`,
+      fila: {
+        lider: (ventaja: number) => `${votos(ventaja)} Vorsprung`,
+        empate: "Gleichstand: Eine Stimme entscheidet",
+        persigue: (faltan: number, puesto: number) => `${votos(faltan)} bis zum ${lugar(puesto)} Platz`,
+      },
+      carrera: (faltan: number, puesto: number) =>
+        `Das engste Rennen: {persigue} liegt ${votos(faltan)} hinter {lider} auf dem ${lugar(puesto)} Platz.`,
+      carreraEmpate: (puesto: number) =>
+        `Gleichstand auf dem ${lugar(puesto)} Platz zwischen {a} und {b}: Eine Stimme entscheidet.`,
+    },
+    siguiente: {
+      titulo: "Weiter abstimmen",
+      motivos: {
+        tema: "Wähl deinen Favoriten in diesem Thema",
+        dimension: "Ein anderer Blick auf dasselbe Ranking",
+        tendencia: (recientes: number) => (recientes > 0
+          ? `Im Trend: ${votos(recientes)} diese Woche`
+          : "Diese Woche im Trend"),
+      },
+      misVotos: "Meine Stimmen ansehen",
+      foro: "Im Forum mitreden",
+    },
+    conversacion: {
+      titulo: "Gespräch",
+      entrada: "Was die Community im Forum über dieses Ranking sagt.",
+      vacia: "Noch hat niemand ein Gespräch über dieses Ranking eröffnet. Das erste kann deins sein.",
+      ver: "Gespräch im Forum ansehen",
+      abrir: "Gespräch eröffnen",
+      sobre: "Threads zu {ranking}.",
+      todo: "Ganzes Forum ansehen",
+      ligado: "Dein Thread wird mit diesem Ranking verknüpft.",
+    },
+    misVotos: {
+      titulo: "Meine Stimmen",
+      descripcion:
+        "Wo deine Stimmen in dieser Saison liegen, wie es deinen Favoriten geht und was sich seit deinem letzten Besuch getan hat.",
+      entrada:
+        "Deine Stimmen dieser Saison an einem Ort: wie es deinen Favoriten geht und wie viele Stimmen ihnen zum Aufstieg fehlen.",
+      enlace: "Meine Stimmen",
+      sinWallet: "Verbinde deine Wallet, um zu sehen, wo deine Stimmen liegen. Zum Stöbern in den Rankings brauchst du sie nicht.",
+      cargando: "Suche deine Stimmen…",
+      sinLector: "Deine Stimmen konnten gerade nicht gelesen werden. Versuch es gleich noch einmal.",
+      vacio: "Du hast in dieser Saison noch nicht abgestimmt. Deine erste Stimme in jedem Ranking ist gratis.",
+      irARankings: "Zu den Rankings",
+      resumen: (rankings: number, vigentes: number) =>
+        `Du hast ${votos(vigentes)} in ${cuenta(rankings, "Ranking", "Rankings")}.`,
+      temporada: (n: number) => `Saison ${n}`,
+      candidato: (puesto: number, total: number) => `${lugar(puesto)} Platz, mit ${votos(total)}`,
+      empatado: (puesto: number, total: number) => `Geteilter ${lugar(puesto)} Platz, mit ${votos(total)}`,
+      votar: "Zur Abstimmung",
+      cambios: {
+        titulo: (hace: string) => `Seit deinem letzten Besuch (${hace})`,
+        subio: (de: number, a: number) => `{nombre} ist vom ${lugar(de)} auf den ${lugar(a)} Platz gestiegen.`,
+        bajo: (de: number, a: number) => `{nombre} ist vom ${lugar(de)} auf den ${lugar(a)} Platz gefallen.`,
+        sumo: (n: number, puesto: number) => `{nombre} hat ${votos(n)} dazugewonnen und bleibt auf dem ${lugar(puesto)} Platz.`,
+        nada: "Bei deinen Favoriten hat sich nichts bewegt.",
+      },
+      practica: "Übungsmodus: Diese Stimmen leben nur in diesem Browser.",
+      privacidad:
+        "Diese Seite sammelt, was ohnehin öffentlich ist: die gültigen Stimmen deiner Wallet in jedem Ranking. "
+        + "Was sich seit deinem letzten Besuch geändert hat, wird in diesem Browser verglichen und auf keinem Server gespeichert.",
+    },
+  },
+
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
   dibujos: {
     "planeta-mercurio": "Merkur, grau und voller Krater, zwischen Sternen.",
