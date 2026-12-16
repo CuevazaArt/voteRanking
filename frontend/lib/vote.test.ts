@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   celebrationPower, emptyStatus, formatCost, formatXrp, myVotes, paymentDrops, practiceStatus,
-  practiceVote, rejectionText, shortAddress, verdictFromStatus, voteChoices, voteCostDrops, waitText, withPracticeVotes,
+  practiceVote, rejectionText, shortAddress, walletLabel, verdictFromStatus, voteChoices, voteCostDrops, waitText, withPracticeVotes,
   type PracticeRules, type PracticeVote,
 } from "./vote.ts";
 import { EN } from "./i18n/en.ts";
@@ -46,6 +46,8 @@ test("costo: el primero es gratis y luego sube al cuadrado", () => {
 test("textos cortos", () => {
   assert.equal(shortAddress("rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY"), "rPEPP…6GDY");
   assert.equal(shortAddress("práctica-ab"), "práctica-ab");
+  assert.equal(walletLabel("práctica-ab12cd"), "ab12cd");
+  assert.equal(walletLabel("rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY"), "rPEPP…6GDY");
   assert.equal(waitText(3 * 86400, T), "3 días");
   assert.equal(waitText(86400 + 1, T), "2 días");
   assert.equal(waitText(HOUR, T), "1 hora");
