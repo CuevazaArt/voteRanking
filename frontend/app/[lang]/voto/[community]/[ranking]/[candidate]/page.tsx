@@ -15,7 +15,9 @@ const path = (...parts: string[]) => parts.map(encodeURIComponent).join("/");
 
 async function load(params: Params) {
   const { lang, community, ranking, candidate } = await params;
-  const [info, rows] = await Promise.all([fetchRankingInfo(community, ranking), fetchRanking(community, ranking)]);
+  const [info, rows] = await Promise.all([
+    fetchRankingInfo(community, ranking, lang), fetchRanking(community, ranking, "today", undefined, lang),
+  ]);
   // El lugar que se muestra es el compartido: con los mismos votos, el mismo.
   const row = withPlaces(rows.data).find((r) => r.candidate === candidate);
   return { lang: idiomaDe(lang), community, ranking, candidate, info: info.data, row };

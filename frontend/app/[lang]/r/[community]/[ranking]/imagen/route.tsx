@@ -20,7 +20,9 @@ export async function GET(_request: Request, { params }: { params: Params }) {
   const { lang, community, ranking } = await params;
   const todos = textos(lang);
   const t = todos.compartir.imagen;
-  const [info, rows] = await Promise.all([fetchRankingInfo(community, ranking), fetchRanking(community, ranking)]);
+  const [info, rows] = await Promise.all([
+    fetchRankingInfo(community, ranking, lang), fetchRanking(community, ranking, "today", undefined, lang),
+  ]);
   if (!info.data) return new Response(todos.compartido.noExiste, { status: 404 });
   const podio = podioDeImagen(rows.data, displayName);
   const sinVotos = rows.data.every((r) => r.votes <= 0);

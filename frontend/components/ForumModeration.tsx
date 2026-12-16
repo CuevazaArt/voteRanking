@@ -49,6 +49,9 @@ export default function ForumModeration() {
       </header>
 
       {available && can(member, "moderator") && <Queue onChange={loadLog} />}
+      {available && can(member, "moderator") && (
+        <p className="note"><Enlace href="/foro/traducciones">{t.traducciones.titulo}</Enlace></p>
+      )}
       {available && can(member, "moderator") && !can(member, "admin") && (
         <section className="card" aria-label={t.pausas}><MuteForm onChange={loadLog} /></section>
       )}

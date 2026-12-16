@@ -34,7 +34,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
       </>
     );
   }
-  const { data, demo } = await fetchSearch(q);
+  const { data, demo } = await fetchSearch(q, lang);
   const total = data.rankings.length + data.candidates.length + data.nodes.length;
   // Todo sigue en la lista: los rankings de tu región van primero, luego los
   // que son para todos y al final los de las demás regiones (docs/REGIONES.md).
