@@ -3,7 +3,7 @@ import { useState } from "react";
 import { forumApi } from "@/components/ForumSession";
 import { useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import { IDIOMAS } from "@/lib/i18n/idiomas";
-import { otroIdioma, type Traduccion } from "@/lib/traduccion";
+import { IDIOMA_BASE, otroIdioma, type Traduccion } from "@/lib/traduccion";
 
 // Un texto del foro escrito en otro idioma que el de la página: dice en cuál
 // se escribió y ofrece traducirlo (docs/TRADUCCION.md). La traducción se pide
@@ -19,7 +19,7 @@ export function useTraducible(kind: "post" | "thread", id: number, idiomaDelText
   const [viendo, setViendo] = useState(false);
   const [busy, setBusy] = useState(false);
   const [nota, setNota] = useState("");
-  const origen = idiomaDelTexto || "es";
+  const origen = idiomaDelTexto || IDIOMA_BASE;
   const distinto = otroIdioma(origen, idioma);
 
   async function alternar() {

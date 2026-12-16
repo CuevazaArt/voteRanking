@@ -6,6 +6,19 @@
 
 La interfaz está en seis idiomas (`docs/IDIOMAS.md`), pero el contenido sale de la base tal como se escribió, y hoy todo está en español: las preguntas de los rankings, los nombres de comunidades, candidatos y dimensiones, y lo que escribe la gente en el foro. Por eso una página en inglés mezcla los dos idiomas.
 
+## El inglés es la base (16 de diciembre de 2026)
+
+Juan: "revisa que todo el sitio en principio este en ingles y a partir de eso estructuralmente se tradusca a los demas". Desde la migración `0013_ingles_base.sql`:
+
+- El catálogo, los nombres y los textos fijos se escriben **primero en inglés**, y español, japonés, coreano, portugués y alemán se derivan de él con la tabla de traducciones.
+- Cada catálogo declara su idioma con `"lang"` (sin él, inglés). El catálogo de ejemplo ya está en inglés; los dos catálogos fundadores de `data/catalogos/` siguen en español y lo declaran (`"lang": "es"`) hasta que se escriban en inglés.
+- Lo que se crea sin decir el idioma (un ranking, un nodo, un mensaje del foro) queda en inglés. Lo que ya existía conserva el suyo.
+- El español del catálogo de ejemplo es el texto que escribió el staff: en `traducciones_muestra.json` entra **revisado** (campo `reviewed`), no como borrador.
+- Los slugs no cambian: están escritos en la cadena con cada voto.
+- Un texto que se queda sin traducir llega con `lang_of: {campo: idioma}` y la web pone ese idioma en el atributo `lang`.
+
+Quedan en español, para un paso siguiente: los dos catálogos fundadores (unos 1200 textos con sus postulados), los nombres y textos alternativos de las imágenes de candidatos (`frontend/lib/imagenes.ts`), las etiquetas de la página de muestra `/identidad` y los mensajes de respaldo del lector (la web ya los muestra con su propio texto en cada idioma, por código).
+
 ## La solución elegida: mezcla (opción C)
 
 Juan eligió el 16 de diciembre de 2026 la mezcla entre las tres opciones de la propuesta:
@@ -16,7 +29,7 @@ Juan eligió el 16 de diciembre de 2026 la mezcla entre las tres opciones de la 
 
 ## El esquema (migración `0012_traducciones.sql`)
 
-**Idioma del contenido.** `rankings`, `nodes`, `forum_threads` y `forum_posts` ganan la columna `lang` (dos letras, `es` por omisión). Todo lo que ya existía queda marcado como español. La web manda el idioma de la página al publicar un hilo, una respuesta o una postulación; un idioma que no es del sitio se guarda como español.
+**Idioma del contenido.** `rankings`, `nodes`, `forum_threads` y `forum_posts` ganan la columna `lang` (dos letras; `es` por omisión en 0012, `en` desde 0013). Lo que existía antes de 0012 quedó marcado como español. La web manda el idioma de la página al publicar un hilo, una respuesta, una postulación o un ranking nuevo; un idioma que no es del sitio se guarda como inglés.
 
 **Tabla `translations`.** Una traducción por texto original y por idioma:
 
@@ -35,7 +48,7 @@ Juan eligió el 16 de diciembre de 2026 la mezcla entre las tres opciones de la 
 
 ## Cómo fluye
 
-**Catálogo.** Las rutas del lector que dan rankings, portada, buscador, red, historia y votos aceptan `?lang=`. El lector cambia cada texto que tenga traducción en ese idioma y añade al objeto `i18n: {campo: "auto" | "revisada"}`. La web muestra "Traducción automática" en la página del ranking cuando hay algún `auto`, y pone `lang="es"` en los textos que siguen sin traducir para que el lector de pantalla los pronuncie bien. El buscador también encuentra un ranking por su traducción ("wizard" encuentra "¿Qué mago…?"). Las traducciones se guardan un minuto en memoria del lector.
+**Catálogo.** Las rutas del lector que dan rankings, portada, buscador, red, historia y votos aceptan `?lang=`. El lector cambia cada texto que tenga traducción en ese idioma y añade al objeto `i18n: {campo: "auto" | "revisada"}`. La web muestra "Traducción automática" en la página del ranking cuando hay algún `auto`, y pone en el atributo `lang` el idioma original de los textos que siguen sin traducir (`lang_of`), para que el lector de pantalla los pronuncie bien. El buscador también encuentra un ranking por su traducción ("mago" encuentra "Which wizard…?"). Las traducciones se guardan un minuto en memoria del lector.
 
 **Revisión del staff.** En `/foro/traducciones` (enlace desde Moderación) el staff elige un idioma, ve cada texto del catálogo con su borrador y lo corrige o lo aprueba. Cada cambio queda en el registro público de moderación. Volver a cargar borradores nunca pisa lo revisado.
 
@@ -70,10 +83,10 @@ Cuando el autor retira un mensaje se borran también sus traducciones guardadas.
 ```
 python -m voteranking_indexer traducciones cargar            # carga los borradores de muestra (traducciones_muestra.json)
 python -m voteranking_indexer traducciones cargar otro.json  # o un archivo propio con la misma forma
-python -m voteranking_indexer traducciones borrador en       # pide a la máquina el borrador de todo el catálogo en inglés (necesita la clave)
+python -m voteranking_indexer traducciones borrador es       # pide a la máquina el borrador de todo el catálogo en español (necesita la clave)
 ```
 
-`traducciones_muestra.json` trae borradores de los textos del catálogo de ejemplo en inglés, japonés, coreano, portugués y alemán. Se hicieron a mano para probar sin gastar y **no los ha revisado una persona nativa**.
+`traducciones_muestra.json` deriva del inglés los textos del catálogo de ejemplo: el español (el texto original del staff, revisado) y borradores en japonés, coreano, portugués y alemán. Los borradores se hicieron a mano para probar sin gastar y **no los ha revisado una persona nativa**.
 
 ## Decisiones de Juan pendientes
 

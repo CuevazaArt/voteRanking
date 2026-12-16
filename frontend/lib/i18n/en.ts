@@ -733,6 +733,9 @@ export const EN: Textos = {
       translation_limit: "You've asked for a lot of translations today. Try again tomorrow.",
       translation_month: "This month's translations are used up. Try again next month.",
       translation_failed: "Couldn't translate right now. Try again in a little while.",
+      bad_text: "The translation must be between 1 and 4,000 characters.",
+      same_lang: "That text is already written in that language.",
+      bad_status: "That status doesn't exist.",
       bad_lang: "That language isn't on the site.",
       entrar: "We couldn't sign you in to the forum.",
       // Avisos del servidor del foro.

@@ -708,6 +708,9 @@ export const JA: Textos = {
       translation_limit: "今日は翻訳をたくさん使いました。明日また試してください。",
       translation_month: "今月の翻訳枠を使い切りました。来月また試してください。",
       translation_failed: "今は翻訳できませんでした。少ししてからもう一度試してください。",
+      bad_text: "翻訳は1〜4000文字で入力してください。",
+      same_lang: "その文章はすでにその言語で書かれています。",
+      bad_status: "その状態はありません。",
       bad_lang: "その言語はこのサイトにありません。",
       entrar: "フォーラムにログインできませんでした。",
       // Avisos del servidor del foro.

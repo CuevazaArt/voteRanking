@@ -6,6 +6,8 @@ export type View = "today" | "alltime";
 export type RankingSummary = {
   /** Qué textos llegan traducidos y cómo (lib/traduccion.ts). */
   i18n?: MarcasDeTraduccion;
+  /** Los textos que quedaron sin traducir y en qué idioma están. */
+  lang_of?: Partial<Record<string, string>>;
   community: string;
   community_name?: string;
   ranking: string;
@@ -67,6 +69,7 @@ export type RegionalSibling = {
 
 export type RankingInfo = {
   i18n?: MarcasDeTraduccion;
+  lang_of?: Partial<Record<string, string>>;
   community: string;
   community_name?: string;
   ranking: string;

@@ -4,6 +4,7 @@ import { ForumDoor, forumApi, useForum } from "@/components/ForumSession";
 import { useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import { can } from "@/lib/forum";
 import { IDIOMAS } from "@/lib/i18n/idiomas";
+import { IDIOMA_BASE } from "@/lib/traduccion";
 
 // La revisión de las traducciones del catálogo, solo para el staff
 // (docs/TRADUCCION.md). Lo revisado sale en el sitio sin la marca de
@@ -18,7 +19,8 @@ type Revision = {
   usage: { enabled: boolean; month_chars_used: number; month_chars_limit: number };
 };
 
-const DESTINOS = IDIOMAS.map((i) => i.codigo).filter((c) => c !== "es");
+// Todos los idiomas: el lector deja fuera los textos que ya están escritos en el elegido.
+const DESTINOS = IDIOMAS.map((i) => i.codigo);
 const llenar = (frase: string, datos: Record<string, string | number>) =>
   frase.replace(/\{(\w+)\}/g, (_, k: string) => String(datos[k] ?? ""));
 
@@ -27,7 +29,7 @@ export default function CatalogTranslations() {
   const pagina = useIdioma();
   const t = useTextos().moderacion.traducciones;
   const decir = useDecir();
-  const [lang, setLang] = useState<string>(pagina === "es" ? "en" : pagina);
+  const [lang, setLang] = useState<string>(pagina === IDIOMA_BASE ? "es" : pagina);
   const [solo, setSolo] = useState(true);
   const [datos, setDatos] = useState<Revision | null>(null);
   const [problema, setProblema] = useState("");

@@ -44,16 +44,16 @@ from psycopg import Connection, errors
 from psycopg_pool import ConnectionPool
 
 from . import auth, catalog, ciclo, engine, paradigma
+from .idiomas import BASE_LANG, SITE_LANGS
 
 # Los idiomas del sitio (frontend/lib/i18n). Cada hilo y cada mensaje guarda
 # en cuál se escribió, para ofrecer la traducción a quien lee en otro
-# (traduccion.py). Si no llega o no es uno de estos, se guarda español.
-SITE_LANGS = ("en", "es", "ja", "ko", "pt", "de")
+# (traduccion.py). Si no llega o no es uno de estos, se guarda el idioma base.
 
 
 def _site_lang(lang: str | None) -> str:
     lang = (lang or "").strip().lower()[:2]
-    return lang if lang in SITE_LANGS else "es"
+    return lang if lang in SITE_LANGS else BASE_LANG
 
 ROLES = ("fan", "moderator", "admin")
 THREAD_KINDS = ("discussion", "ranking_proposal")  # las de postulación nacen al postular
@@ -521,7 +521,7 @@ class Forum:
         return row
 
     def _insert_thread(self, conn: Connection, member: dict, kind: str, title: str, body: str,
-                       ranking_id: int | None, now: datetime, lang: str = "es") -> int:
+                       ranking_id: int | None, now: datetime, lang: str = BASE_LANG) -> int:
         tid = conn.execute(
             "INSERT INTO forum_threads (kind, ranking_id, title, author_id, created_at, last_post_at, post_count, lang) "
             "VALUES (%s, %s, %s, %s, %s, %s, 1, %s) RETURNING id",
@@ -897,8 +897,11 @@ class Forum:
                        description: str = "", community_name: str | None = None,
                        opens_at: datetime | None = None, now: datetime | None = None,
                        nomination_days: int = paradigma.NEW_MEMBER_ROUND_DAYS,
-                       curation_days: int = paradigma.CURATION_DAYS) -> dict:
+                       curation_days: int = paradigma.CURATION_DAYS, lang: str | None = None) -> dict:
         """El admin crea un ranking y abre su ronda fundadora de postulación.
+
+        `lang` es el idioma en que se escribieron la pregunta y la comunidad
+        (el de la página; inglés si no llega).
 
         Los fans proponen rankings nuevos en hilos de tipo "propuesta"; por
         ahora solo el admin los crea (gobierno centralizado al inicio).
@@ -912,7 +915,8 @@ class Forum:
         with self.pool.connection() as conn:
             node = conn.execute("SELECT kind FROM nodes WHERE slug = %s", (community,)).fetchone()
             if node is None:
-                catalog.add_node(conn, "comunidad", community, community_name or community.replace("-", " ").capitalize())
+                catalog.add_node(conn, "comunidad", community, community_name or community.replace("-", " ").capitalize(),
+                                 lang=_site_lang(lang))
             elif node["kind"] != "comunidad":
                 raise ForumError(409, "bad_community", "Ese nombre corto ya es otra cosa en la red, no una comunidad")
             exists = conn.execute(
@@ -922,7 +926,7 @@ class Forum:
             if exists:
                 raise ForumError(409, "exists", "Ese ranking ya existe")
             rid = catalog.add_ranking(conn, community, slug, title, description=description.strip()[:2000],
-                                      status="nomination")
+                                      status="nomination", lang=_site_lang(lang))
             plan = ciclo.plan_round(1, opens_at or now, nomination_days, curation_days)
             conn.execute(
                 "INSERT INTO ranking_rounds (ranking_id, number, opens_at, nominations_close_at, closes_at) "
@@ -1139,9 +1143,9 @@ class Forum:
             if pending:
                 raise ForumError(409, "pending", f"Quedan {pending} postulaciones por decidir")
             approved = conn.execute(
-                "SELECT n.id, n.name, n.slug, x.slug AS node_slug, t.body AS description FROM nominations n "
+                "SELECT n.id, n.name, n.slug, x.slug AS node_slug, t.body AS description, t.lang FROM nominations n "
                 "LEFT JOIN nodes x ON x.id = n.node_id "
-                "JOIN LATERAL (SELECT body FROM forum_posts p WHERE p.thread_id = n.thread_id "
+                "JOIN LATERAL (SELECT body, lang FROM forum_posts p WHERE p.thread_id = n.thread_id "
                 "              ORDER BY p.id LIMIT 1) t ON TRUE "
                 "WHERE n.round_id = %s AND n.status = 'approved' ORDER BY n.id",
                 (rnd["id"],),
@@ -1160,7 +1164,8 @@ class Forum:
                                          f"El nombre corto {slug} ya es otra cosa en la red; cámbialo antes de cerrar")
                     if node is None:
                         # Descripción corta desde la postulación; se puede editar después.
-                        catalog.add_node(conn, "candidato", slug, a["name"], (a["description"] or "")[:500])
+                        catalog.add_node(conn, "candidato", slug, a["name"], (a["description"] or "")[:500],
+                                         lang=_site_lang(a["lang"]))
                 if conn.execute(
                     "SELECT 1 FROM ranking_candidates rc JOIN nodes x ON x.id = rc.node_id "
                     "WHERE rc.ranking_id = %s AND x.slug = %s", (r["id"], slug),

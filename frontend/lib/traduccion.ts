@@ -8,6 +8,20 @@
 /** Marca de traducción que manda el lector: campo -> "auto" | "revisada". */
 export type MarcasDeTraduccion = Partial<Record<string, "auto" | "revisada">>;
 
+/** El idioma base del contenido: se escribe en inglés y lo demás se traduce. */
+export const IDIOMA_BASE = "en";
+
+/**
+ * El idioma de un texto del catálogo que quedó sin traducir, para el atributo
+ * `lang` (el lector lo manda en `lang_of`). undefined si está en el de la página.
+ */
+export function idiomaOriginal(
+  item: { lang_of?: Partial<Record<string, string>> } | null | undefined,
+  campo: string,
+): string | undefined {
+  return item?.lang_of?.[campo] || undefined;
+}
+
 const IDIOMA = /^[a-z]{2}$/;
 
 /** `path` con `lang=` añadido (o tal cual si el idioma no es válido). */
@@ -33,9 +47,9 @@ export function hayAutomaticas(datos: unknown): boolean {
   );
 }
 
-/** ¿Este mensaje está en otro idioma que el de la página? (sin `lang`, español). */
+/** ¿Este mensaje está en otro idioma que el de la página? (sin `lang`, el idioma base). */
 export function otroIdioma(idiomaDelTexto: string | null | undefined, idiomaDeLaPagina: string): boolean {
-  return (idiomaDelTexto || "es") !== idiomaDeLaPagina;
+  return (idiomaDelTexto || IDIOMA_BASE) !== idiomaDeLaPagina;
 }
 
 export type Traduccion = { text: string; lang: string; source_lang: string; auto: boolean; cached: boolean };

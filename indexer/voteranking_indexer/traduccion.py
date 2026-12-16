@@ -26,7 +26,8 @@ from typing import Any, Callable, Iterable, Protocol
 
 from psycopg_pool import ConnectionPool
 
-from .forum import SITE_LANGS, ForumError
+from .forum import ForumError
+from .idiomas import BASE_LANG, SITE_LANGS
 
 log = logging.getLogger(__name__)
 
@@ -143,6 +144,16 @@ class Translations:
         self._cache[lang] = (now + CACHE_SECONDS, table)
         return table
 
+    def catalog_langs(self) -> dict[str, str]:
+        """{huella: idioma} de cada texto del catálogo. Se guarda un minuto en memoria."""
+        now = self._clock()
+        hit = self._cache.get("_langs")
+        if hit and hit[0] > now:
+            return hit[1]
+        langs = {fingerprint(t["text"]): t["lang"] for t in self.catalog_texts()}
+        self._cache["_langs"] = (now + CACHE_SECONDS, langs)
+        return langs
+
     def forget(self) -> None:
         self._cache.clear()
 
@@ -151,15 +162,13 @@ class Translations:
 
         Cada objeto que cambió lleva `i18n`: {campo: "auto" | "revisada"}, para
         que la web marque lo traducido por máquina. Lo que no tiene traducción
-        queda en su idioma original (hoy, español).
+        queda en su idioma original; entonces `lang_of` dice cuál es
+        ({campo: idioma}), para que la web lo marque con el atributo lang.
         """
         lang = clean_lang(lang)
         if lang is None:
             return data
-        table = self.catalog_table(lang)
-        if not table:
-            return data
-        return _walk(data, table)
+        return _walk(data, self.catalog_table(lang), self.catalog_langs(), lang)
 
     def search_sources(self, query: str, lang: str | None, limit: int = 3) -> list[str]:
         """Textos originales del catálogo cuya traducción a `lang` contiene `query`.
@@ -274,22 +283,37 @@ class Translations:
         return {"source": source, "lang": lang, **row}
 
     def load(self, entries: Iterable[dict], model: str | None = None) -> dict:
-        """Carga borradores del catálogo: [{"source", "lang", "text"}]. No pisa lo revisado."""
+        """Carga traducciones del catálogo: [{"source", "lang", "text", "reviewed_by"?}].
+
+        Sin `reviewed_by` entran como borrador de máquina y no pisan lo
+        revisado. Con `reviewed_by` entran revisadas, escritas por el staff.
+        """
         added = kept = 0
         with self.pool.connection() as conn:
             for e in entries:
                 lang = clean_lang(e.get("lang"))
                 source, text = (e.get("source") or ""), (e.get("text") or "").strip()
-                source_lang = clean_lang(e.get("source_lang")) or "es"
+                source_lang = clean_lang(e.get("source_lang")) or BASE_LANG
                 if lang is None or not source or not text or lang == source_lang:
                     continue
-                cur = conn.execute(
-                    "INSERT INTO translations (source_hash, lang, scope, source_lang, source_text, text, origin, "
-                    " status, model) VALUES (%s, %s, 'catalog', %s, %s, %s, 'machine', 'draft', %s) "
-                    "ON CONFLICT (source_hash, lang) DO UPDATE SET text = EXCLUDED.text, model = EXCLUDED.model, "
-                    " updated_at = now() WHERE translations.status = 'draft'",
-                    (fingerprint(source), lang, source_lang, source, text, model),
-                )
+                by = (e.get("reviewed_by") or "").strip()[:120] or None
+                if by:
+                    cur = conn.execute(
+                        "INSERT INTO translations (source_hash, lang, scope, source_lang, source_text, text, "
+                        " origin, status, reviewed_by) VALUES (%s, %s, 'catalog', %s, %s, %s, 'staff', "
+                        " 'reviewed', %s) ON CONFLICT (source_hash, lang) DO UPDATE SET text = EXCLUDED.text, "
+                        " origin = 'staff', status = 'reviewed', reviewed_by = EXCLUDED.reviewed_by, "
+                        " updated_at = now() WHERE translations.status = 'draft'",
+                        (fingerprint(source), lang, source_lang, source, text, by),
+                    )
+                else:
+                    cur = conn.execute(
+                        "INSERT INTO translations (source_hash, lang, scope, source_lang, source_text, text, "
+                        " origin, status, model) VALUES (%s, %s, 'catalog', %s, %s, %s, 'machine', 'draft', %s) "
+                        "ON CONFLICT (source_hash, lang) DO UPDATE SET text = EXCLUDED.text, "
+                        " model = EXCLUDED.model, updated_at = now() WHERE translations.status = 'draft'",
+                        (fingerprint(source), lang, source_lang, source, text, model),
+                    )
                 if cur.rowcount:
                     added += 1
                 else:
@@ -422,37 +446,48 @@ class Translations:
 def sample_entries(path: str | None = None) -> tuple[list[dict], str | None]:
     """Lee un archivo de traducciones del catálogo.
 
-    Forma: {"model": "...", "source_lang": "es", "texts": {"original": {"en": "...", "ja": "..."}}}.
-    Sin ruta, el de muestra que viene con el lector (borradores, sin revisar).
+    Forma: {"model": "...", "source_lang": "en", "reviewed": {"es": "quién"},
+    "texts": {"original": {"es": "...", "ja": "..."}}}. Los idiomas de
+    `reviewed` entran ya revisados por quien se nombra (por ejemplo, el texto
+    que escribió el staff antes de que el inglés fuera la base); los demás,
+    como borradores. Sin ruta, el de muestra que viene con el lector.
     """
     import json
     from pathlib import Path
 
     file = Path(path) if path else Path(__file__).with_name("traducciones_muestra.json")
     data = json.loads(file.read_text(encoding="utf-8"))
-    source_lang = data.get("source_lang", "es")
-    entries = [{"source": source, "source_lang": source_lang, "lang": lang, "text": text}
+    source_lang = data.get("source_lang", BASE_LANG)
+    reviewed = {k: str(v) for k, v in (data.get("reviewed") or {}).items() if v}
+    entries = [{"source": source, "source_lang": source_lang, "lang": lang, "text": text,
+                "reviewed_by": reviewed.get(lang)}
                for source, by_lang in data.get("texts", {}).items() for lang, text in by_lang.items()]
     return entries, data.get("model")
 
 
-def _walk(value: Any, table: dict[str, tuple[str, str]]) -> Any:
+def _walk(value: Any, table: dict[str, tuple[str, str]], langs: dict[str, str], lang: str) -> Any:
     if isinstance(value, list):
-        return [_walk(v, table) for v in value]
+        return [_walk(v, table, langs, lang) for v in value]
     if not isinstance(value, dict):
         return value
     out: dict[str, Any] = {}
     marks: dict[str, str] = {}
+    origin: dict[str, str] = {}
     for key, v in value.items():
         if key in FIELDS and isinstance(v, str) and v:
-            hit = table.get(fingerprint(v))
+            huella = fingerprint(v)
+            hit = table.get(huella)
             if hit is not None:
                 out[key] = hit[0]
                 marks[key] = "revisada" if hit[1] == "reviewed" else "auto"
                 continue
-        out[key] = _walk(v, table) if isinstance(v, (dict, list)) else v
+            if langs.get(huella, lang) != lang:
+                origin[key] = langs[huella]
+        out[key] = _walk(v, table, langs, lang) if isinstance(v, (dict, list)) else v
     if marks:
         out["i18n"] = {**(value.get("i18n") or {}), **marks}
+    if origin:
+        out["lang_of"] = {**(value.get("lang_of") or {}), **origin}
     return out
 
 
