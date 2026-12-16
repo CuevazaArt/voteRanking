@@ -262,7 +262,8 @@ section { scroll-margin-top: 16px; }
   color: var(--text); text-decoration: none; font-size: 0.9rem;
 }
 .chip:hover { border-color: var(--link); }
-.chip[aria-current="page"] { background: var(--link); color: var(--tinta); font-weight: 700; border-color: var(--link); }
+.chip[aria-current="page"],
+.chip[aria-pressed="true"] { background: var(--link); color: var(--tinta); font-weight: 700; border-color: var(--link); }
 
 /* Botones */
 button, .button-link {
@@ -278,8 +279,8 @@ button:hover, .button-link:hover { filter: brightness(1.08); }
 button:active, .button-link:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cempasuchil-sombra); }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 /* Los botones discretos no llevan la sombra dura: esa es solo de la acción principal. */
-.ambiente-boton, .wallet-chip, .link-button, button.secondary, .sheet-close, .carousel-dots button,
-.ambiente-boton:active, .wallet-chip:active, .link-button:active, button.secondary:active, .sheet-close:active,
+.ambiente-boton, .wallet-chip, .link-button, button.secondary, .sheet-close, .carousel-dots button, button.chip,
+.ambiente-boton:active, .wallet-chip:active, .link-button:active, button.secondary:active, .sheet-close:active, button.chip:active,
 .carousel-dots button:active { box-shadow: none; }
 
 /* ---- Sonido y animaciones en la cabecera (components/Ambiente.tsx) ---- */
@@ -563,7 +564,7 @@ html[data-animaciones="pausadas"] *::after {
 }
 
 @media (forced-colors: active) {
-  .tab[aria-current="page"], .chip[aria-current="page"] { outline: 2px solid Highlight; }
+  .tab[aria-current="page"], .chip[aria-current="page"], .chip[aria-pressed="true"] { outline: 2px solid Highlight; }
 }
 
 /* ---- Wallet en la cabecera ---- */

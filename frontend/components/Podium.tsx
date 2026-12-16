@@ -49,7 +49,7 @@ export default function Podium({ places }: { places: PodiumPlace[] }) {
             <span className="place-number">{t.comun.lugar(p.rank ?? p.position)}</span>
             <span className="place-name">{p.name}</span>
             <span className="place-votes">
-              <AnimatedNumber value={p.votes} />{t.comun.unidadDeVotos(p.votes)}
+              <AnimatedNumber value={p.votes} unidad={t.comun.unidadDeVotos} />
             </span>
             {p.climbed ? (
               <span className="mover">▲ {t.ranking.subio(p.climbed)}</span>

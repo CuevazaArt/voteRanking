@@ -3,11 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import { animate } from "motion/react";
 import { useReducedMotion } from "@/lib/motion";
 import { useTextos } from "./Idioma";
+import { textoDelConteo } from "@/lib/conteo";
 
 // Un número que cuenta hasta su nuevo valor cuando cambia, por ejemplo al pasar
 // de Hoy a Histórico. La primera vez se muestra tal cual, para que la página
-// se lea completa aunque no cargue JavaScript.
-export default function AnimatedNumber({ value }: { value: number }) {
+// se lea completa aunque no cargue JavaScript. Si lleva unidad ("votos"), la
+// unidad cuenta junto con el número para que nunca se lea "0 voto".
+export default function AnimatedNumber({ value, unidad }: { value: number; unidad?: (n: number) => string }) {
   const t = useTextos();
   const [shown, setShown] = useState(value);
   const previous = useRef(value);
@@ -24,5 +26,5 @@ export default function AnimatedNumber({ value }: { value: number }) {
     });
     return () => controls.stop();
   }, [value, reduced]);
-  return <>{t.comun.numero(shown)}</>;
+  return <>{textoDelConteo(shown, t.comun.numero, unidad)}</>;
 }

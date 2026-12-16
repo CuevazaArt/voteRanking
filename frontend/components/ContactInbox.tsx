@@ -64,7 +64,7 @@ export default function ContactInbox() {
       <header className="forum-head">
         <h1>{t.titulo}</h1>
         <p className="lead">{t.entrada}</p>
-        <ForumDoor para="equipo" />
+        <ForumDoor para="bandeja" />
       </header>
 
       {ready && available && member && !admin && <p className="note">{t.soloAdmin}</p>}
