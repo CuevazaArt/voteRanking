@@ -114,3 +114,16 @@ def describe(move_cooldown_seconds: int, max_paid_votes: int = MAX_PAID_VOTES) -
                   "leader_bonus": TREND_LEADER_BONUS, "new_boost": TREND_NEW_BOOST,
                   "new_days": TREND_NEW_DAYS},
     }
+
+
+# Las regiones de los rankings hermanos (migración 0011, docs/REGIONES.md).
+# Hoy, una por cada idioma del sitio; el nombre visible es el del idioma en su
+# propia lengua.
+REGIONS = {
+    "region-en": "English",
+    "region-es": "Español",
+    "region-ja": "日本語",
+    "region-ko": "한국어",
+    "region-pt": "Português",
+    "region-de": "Deutsch",
+}

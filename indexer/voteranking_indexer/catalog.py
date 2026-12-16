@@ -43,16 +43,8 @@ def ranking_id(conn: Connection, community: str, slug: str) -> int:
     return row["id"]
 
 
-# Las regiones de los rankings hermanos (migración 0011). Hoy, una por cada
-# idioma del sitio; el nombre visible es el del idioma en su propia lengua.
-REGIONS = {
-    "region-en": "English",
-    "region-es": "Español",
-    "region-ja": "日本語",
-    "region-ko": "한국어",
-    "region-pt": "Português",
-    "region-de": "Deutsch",
-}
+# Las regiones de los rankings hermanos (migración 0011): paradigma.REGIONS.
+REGIONS = paradigma.REGIONS
 
 
 def region_id(conn: Connection, slug: str) -> int:

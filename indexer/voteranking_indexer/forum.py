@@ -921,6 +921,10 @@ class Forum:
         actor = self._require(actor, "admin", now)
         with self.pool.connection() as conn:
             r = self._ranking_row(conn, community, ranking)
+            if conn.execute("SELECT 1 FROM rankings WHERE group_ranking_id = %s LIMIT 1", (r["id"],)).fetchone():
+                # El que agrupa regiones no tiene miembros propios: suma los de sus hermanos.
+                raise ForumError(409, "grouping_ranking",
+                                 "Este ranking agrupa a sus hermanos por región: las rondas se abren en ellos")
             if self._open_round_row(conn, r["id"]) is not None:
                 raise ForumError(409, "round_open", "Este ranking ya tiene una ronda abierta")
             number = conn.execute("SELECT COALESCE(max(number), 1) + 1 AS n FROM ranking_rounds WHERE ranking_id = %s",

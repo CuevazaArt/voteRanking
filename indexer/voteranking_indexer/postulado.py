@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import re
 
+from .paradigma import REGIONS
+
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
@@ -174,6 +176,8 @@ def check(data: dict, known_nodes: dict[str, str] | None = None) -> list[str]:
             for cycle in _cycles(edges, type_):
                 problems.append(f"relaciones {type_}: forman un ciclo ({cycle})")
 
+    # Los rankings que agrupan a sus hermanos por región (los nombra `group`).
+    groups = {(r.get("community", ""), r["group"]) for r in data.get("rankings", []) if r.get("group")}
     rankings: dict[tuple[str, str], dict] = {}
     for r in data.get("rankings", []):
         key = (r.get("community", ""), r.get("slug", ""))
@@ -192,7 +196,13 @@ def check(data: dict, known_nodes: dict[str, str] | None = None) -> list[str]:
         if r.get("status", "nomination") not in STATUSES:
             problems.append(f"{where}: etapa {r.get('status')!r} desconocida")
         cands = [c if isinstance(c, str) else c.get("node") for c in r.get("candidates", [])]
-        if len(cands) < MIN_CANDIDATOS:
+        if key in groups:
+            # El que agrupa a sus hermanos por región suma sus votos: no lleva
+            # candidatos ni temporadas propias (docs/REGIONES.md).
+            if cands or r.get("seasons") or "season_plan" in r or r.get("members_from"):
+                problems.append(f"{where}: agrupa a sus hermanos por región, "
+                                "así que no lleva candidatos ni temporadas propias")
+        elif len(cands) < MIN_CANDIDATOS:
             problems.append(f"{where}: necesita al menos {MIN_CANDIDATOS} candidatos")
         if len(set(cands)) != len(cands):
             problems.append(f"{where}: tiene candidatos repetidos")
@@ -219,6 +229,37 @@ def check(data: dict, known_nodes: dict[str, str] | None = None) -> list[str]:
         if dim_key in seen_dims:
             problems.append(f"{where}: su ranking general ya tiene esa dimensión")
         seen_dims.add(dim_key)
+
+    # Rankings hermanos por región (migración 0011, docs/REGIONES.md).
+    order = {key: i for i, key in enumerate(rankings)}
+    seen_regions: set[tuple[str, str, str]] = set()
+    for (community, slug), r in rankings.items():
+        region, group_slug = r.get("region"), r.get("group")
+        where = f"ranking {community}/{slug}"
+        if region is None and group_slug is None:
+            continue
+        if region is None:
+            problems.append(f"{where}: un hermano por región dice de qué región es")
+        elif region not in REGIONS and kind_of.get(region) != "region":
+            problems.append(f"{where}: no existe la región {region!r}")
+        if r.get("dimension") or r.get("general"):
+            problems.append(f"{where}: las regiones y las dimensiones no se mezclan")
+        if (community, slug) in groups:
+            problems.append(f"{where}: agrupa a otros, así que no tiene región ni es hermano de otro")
+        if group_slug is None:
+            continue
+        group = rankings.get((community, group_slug))
+        if group is None:
+            problems.append(f"{where}: no existe el ranking que lo agrupa, {group_slug!r}, en la misma comunidad")
+            continue
+        if group.get("dimension") or group.get("general"):
+            problems.append(f"{where}: el ranking que lo agrupa es una dimensión")
+        if order[(community, group_slug)] > order[(community, slug)]:
+            problems.append(f"{where}: el ranking que lo agrupa va antes que él en el archivo")
+        region_key = (community, group_slug, region or "")
+        if region_key in seen_regions:
+            problems.append(f"{where}: el ranking que lo agrupa ya tiene un hermano de esa región")
+        seen_regions.add(region_key)
     return problems
 
 
