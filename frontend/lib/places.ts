@@ -26,6 +26,11 @@ export function withPlaces<T extends Placed>(
   }));
 }
 
+/** El lugar que se muestra para una fila: el compartido si se conoce, si no
+ * el orden único. Sirve donde solo llega un número, como un veredicto. */
+export const placeShown = (p: { rank?: number | null; position?: number | null }): number | null =>
+  p.rank ?? p.position ?? null;
+
 /** La medalla del lugar, solo si tiene votos: en 0 no hay podio todavía. */
 export function medal(rank: number, votes: number): string | null {
   if (votes <= 0) return null;

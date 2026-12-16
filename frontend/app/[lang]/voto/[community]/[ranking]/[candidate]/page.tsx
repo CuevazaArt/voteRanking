@@ -7,6 +7,7 @@ import { Enlace } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import PostuladoImagen from "@/components/PostuladoImagen";
 import { colorFor } from "@/lib/palette";
+import { withPlaces } from "@/lib/places";
 
 type Params = Promise<{ lang: string; community: string; ranking: string; candidate: string }>;
 
@@ -15,7 +16,8 @@ const path = (...parts: string[]) => parts.map(encodeURIComponent).join("/");
 async function load(params: Params) {
   const { lang, community, ranking, candidate } = await params;
   const [info, rows] = await Promise.all([fetchRankingInfo(community, ranking), fetchRanking(community, ranking)]);
-  const row = rows.data.find((r) => r.candidate === candidate);
+  // El lugar que se muestra es el compartido: con los mismos votos, el mismo.
+  const row = withPlaces(rows.data).find((r) => r.candidate === candidate);
   return { lang: idiomaDe(lang), community, ranking, candidate, info: info.data, row };
 }
 
@@ -54,7 +56,7 @@ export default async function SharedVote({ params }: { params: Params }) {
       <p>
         <Rico
           frase={t.vaEn(row.votes)}
-          con={{ lugar: <strong>{row.position}</strong>, votos: <strong>{todos.comun.numero(row.votes)}</strong> }}
+          con={{ lugar: <strong>{row.rank}</strong>, votos: <strong>{todos.comun.numero(row.votes)}</strong> }}
         />
       </p>
       <Enlace href={`/r/${path(community, ranking)}`} className="button-link">{t.ver}</Enlace>

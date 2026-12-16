@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { celebrateConfirmed, celebrateSigned } from "@/lib/celebrate";
 import { displayName, duration, pretty } from "@/lib/explorer";
 import { conVotos, rivalidad } from "@/lib/rivalidad";
+import { placeShown } from "@/lib/places";
 import { destino, foroDe, type Sugerencia } from "@/lib/siguiente";
 import type { RankingRow } from "@/lib/types";
 import {
@@ -217,13 +218,13 @@ export default function VoteSheet({
                     ? t.hecho.movido(nameOf(verdict.moved_from), name)
                     : verdict.kind === "paid" ? t.hecho.pagado(name) : t.hecho.gratis(name, espera)}
                 </p>
-                {verdict.position != null && verdict.candidate_votes != null && (
+                {placeShown(verdict) != null && verdict.candidate_votes != null && (
                   <p className="standing">
                     <Rico
                       frase={t.hecho.posicion(verdict.candidate_votes)}
                       con={{
                         nombre: name,
-                        lugar: <strong>{verdict.position}</strong>,
+                        lugar: <strong>{placeShown(verdict)}</strong>,
                         votos: <strong>{todos.comun.numero(verdict.candidate_votes)}</strong>,
                       }}
                     />
