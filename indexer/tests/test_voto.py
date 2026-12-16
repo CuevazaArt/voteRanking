@@ -34,8 +34,8 @@ def test_tied_candidates_share_the_place_shown(store, magos):
     first, second = store.vote_verdict("AA11"), store.vote_verdict("BB22")
     assert {first["position"], second["position"]} == {1, 2}
     assert (first["rank"], second["rank"]) == (1, 1)
-    places = {c["slug"]: c["rankings"][0] for c in store.search("a")["candidates"]
-              if c["slug"] in ("merlin", "gandalf", "dumbledore")}
+    places = {slug: store.search(slug)["candidates"][0]["rankings"][0]
+              for slug in ("merlin", "gandalf", "dumbledore")}
     assert {s: (p["rank"], p["votes"]) for s, p in places.items()} == {
         "merlin": (1, 1), "gandalf": (1, 1), "dumbledore": (3, 0)}
 
