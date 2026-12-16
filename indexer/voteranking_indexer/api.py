@@ -102,6 +102,7 @@ class NewRanking(BaseModel):
     description: str = Field(default="", max_length=4000)
     community_name: str | None = Field(default=None, max_length=120)
     opens_at: datetime | None = None
+    lang: str | None = Field(default=None, max_length=8)
 
 
 class NewRound(BaseModel):
@@ -419,7 +420,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/foro/rankings")
     def new_ranking(body: NewRanking, authorization: str | None = Auth) -> dict:
         return forum.create_ranking(viewer(authorization), body.community, body.slug, body.title,
-                                    body.description, body.community_name, body.opens_at)
+                                    body.description, body.community_name, body.opens_at,
+                                    lang=body.lang)
 
     @app.post("/foro/rankings/{community}/{ranking}/rondas")
     def new_round(community: str, ranking: str, body: NewRound, authorization: str | None = Auth) -> dict:

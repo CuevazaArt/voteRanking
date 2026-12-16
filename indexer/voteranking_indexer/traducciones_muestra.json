@@ -1,138 +1,147 @@
 {
-  "_comentario": "Borradores de muestra del catálogo de ejemplo, escritos para probar la mezcla (docs/TRADUCCION.md). Entran como traducción automática sin revisar: el staff los corrige o aprueba. Los nombres propios en alfabeto latino se dejan igual y no se listan.",
+  "_comentario": "Traducciones de muestra del catálogo de ejemplo. Desde el 16 de diciembre de 2026 el original es el inglés (docs/TRADUCCION.md): el español es el texto que escribió el staff y entra revisado; japonés, coreano, portugués y alemán son borradores sin revisar que el staff corrige o aprueba. Los nombres propios en alfabeto latino que no cambian no se listan.",
   "model": "muestra (borrador sin revisar)",
-  "source_lang": "es",
+  "source_lang": "en",
+  "reviewed": {
+    "es": "staff (texto original en español)"
+  },
   "texts": {
-    "¿Qué tema te importa más?": {
-      "en": "What topic matters most to you?",
-      "ja": "どのテーマがいちばん大事？",
-      "ko": "어떤 주제가 가장 중요한가요?",
-      "pt": "Qual tema importa mais para você?",
-      "de": "Welches Thema ist dir am wichtigsten?"
+    "Wizards": {
+      "es": "Magos",
+      "ja": "魔法使い",
+      "ko": "마법사",
+      "de": "Zauberer",
+      "pt": "Magos"
     },
-    "El ranking de rankings: cada tema lleva dentro su propio ranking, y aquí compiten entre sí por la temporada.": {
-      "en": "The ranking of rankings: each topic holds its own ranking, and here they compete against each other for the season.",
-      "ja": "ランキングのランキング。テーマごとに独自のランキングがあり、ここではシーズンをかけてテーマ同士が競います。",
-      "ko": "랭킹들의 랭킹: 주제마다 자체 랭킹이 있고, 여기서는 시즌을 두고 주제끼리 경쟁합니다.",
-      "pt": "O ranking dos rankings: cada tema tem seu próprio ranking, e aqui eles competem entre si pela temporada.",
-      "de": "Das Ranking der Rankings: Jedes Thema hat sein eigenes Ranking, und hier treten die Themen in der Saison gegeneinander an."
+    "Drivers": {
+      "es": "Pilotos",
+      "ja": "ドライバー",
+      "ko": "드라이버",
+      "de": "Fahrer",
+      "pt": "Pilotos"
     },
-    "¿Qué mago tiene más carisma?": {
-      "en": "Which wizard has the most charisma?",
-      "ja": "いちばんカリスマのある魔法使いは？",
-      "ko": "가장 카리스마 있는 마법사는?",
-      "pt": "Qual mago tem mais carisma?",
-      "de": "Welcher Zauberer hat das meiste Charisma?"
+    "Fantasy literature": {
+      "es": "Literatura fantástica",
+      "ja": "ファンタジー文学",
+      "ko": "판타지 문학",
+      "de": "Fantasyliteratur",
+      "pt": "Literatura fantástica"
     },
-    "¿Quién es el piloto más constante?": {
-      "en": "Who is the most consistent driver?",
-      "ja": "いちばん安定したドライバーは？",
-      "ko": "가장 꾸준한 드라이버는?",
-      "pt": "Quem é o piloto mais constante?",
-      "de": "Wer ist der beständigste Fahrer?"
-    },
-    "¿Qué mago es el más poderoso?": {
-      "en": "Which wizard is the most powerful?",
-      "ja": "いちばん強い魔法使いは？",
-      "ko": "가장 강한 마법사는?",
-      "pt": "Qual mago é o mais poderoso?",
-      "de": "Welcher Zauberer ist der mächtigste?"
-    },
-    "¿Qué kaiju es el más temible?": {
-      "en": "Which kaiju is the most fearsome?",
-      "ja": "いちばん恐ろしい怪獣は？",
-      "ko": "가장 무서운 괴수는?",
-      "pt": "Qual kaiju é o mais temível?",
-      "de": "Welcher Kaiju ist der furchterregendste?"
-    },
-    "¿Quién es el piloto más veloz?": {
-      "en": "Who is the fastest driver?",
-      "ja": "いちばん速いドライバーは？",
-      "ko": "가장 빠른 드라이버는?",
-      "pt": "Quem é o piloto mais veloz?",
-      "de": "Wer ist der schnellste Fahrer?"
-    },
-    "¿Quién es el mejor piloto de la historia?": {
-      "en": "Who is the greatest driver of all time?",
-      "ja": "史上最高のドライバーは？",
-      "ko": "역대 최고의 드라이버는?",
-      "pt": "Quem é o melhor piloto da história?",
-      "de": "Wer ist der beste Fahrer aller Zeiten?"
-    },
-    "Cine de monstruos": {
-      "en": "Monster movies",
-      "ja": "怪獣映画",
-      "ko": "괴수 영화",
-      "pt": "Filmes de monstros",
-      "de": "Monsterfilme"
-    },
-    "Cómics": {
-      "en": "Comics",
+    "Comics": {
+      "es": "Cómics",
       "ja": "コミック",
       "ko": "코믹스",
       "pt": "Quadrinhos",
       "de": "Comics"
     },
-    "Fórmula 1": {
-      "en": "Formula 1",
+    "Monster movies": {
+      "es": "Cine de monstruos",
+      "ja": "怪獣映画",
+      "ko": "괴수 영화",
+      "pt": "Filmes de monstros",
+      "de": "Monsterfilme"
+    },
+    "Formula 1": {
+      "es": "Fórmula 1",
       "ja": "フォーミュラ1",
       "ko": "포뮬러 1",
-      "de": "Formel 1"
+      "de": "Formel 1",
+      "pt": "Fórmula 1"
     },
-    "Literatura fantástica": {
-      "en": "Fantasy literature",
-      "ja": "ファンタジー文学",
-      "ko": "판타지 문학",
-      "de": "Fantasyliteratur"
-    },
-    "Kaiju": {
-      "ja": "怪獣",
-      "ko": "괴수"
-    },
-    "Magos": {
-      "en": "Wizards",
-      "ja": "魔法使い",
-      "ko": "마법사",
-      "de": "Zauberer"
-    },
-    "Pilotos": {
-      "en": "Drivers",
-      "ja": "ドライバー",
-      "ko": "드라이버",
-      "de": "Fahrer"
-    },
-    "Carisma": {
-      "en": "Charisma",
-      "ja": "カリスマ",
-      "ko": "카리스마",
-      "de": "Charisma"
-    },
-    "Constancia": {
-      "en": "Consistency",
-      "ja": "安定感",
-      "ko": "꾸준함",
-      "pt": "Constância",
-      "de": "Beständigkeit"
-    },
-    "Poder": {
-      "en": "Power",
+    "Power": {
+      "es": "Poder",
       "ja": "力",
       "ko": "힘",
-      "de": "Macht"
+      "de": "Macht",
+      "pt": "Poder"
     },
-    "Velocidad": {
-      "en": "Speed",
+    "Charisma": {
+      "es": "Carisma",
+      "ja": "カリスマ",
+      "ko": "카리스마",
+      "de": "Charisma",
+      "pt": "Carisma"
+    },
+    "Speed": {
+      "es": "Velocidad",
       "ja": "スピード",
       "ko": "속도",
       "pt": "Velocidade",
       "de": "Geschwindigkeit"
     },
-    "Merlín": {
-      "en": "Merlin",
+    "Consistency": {
+      "es": "Constancia",
+      "ja": "安定感",
+      "ko": "꾸준함",
+      "pt": "Constância",
+      "de": "Beständigkeit"
+    },
+    "Merlin": {
+      "es": "Merlín",
       "ja": "マーリン",
       "ko": "멀린",
       "pt": "Merlin",
       "de": "Merlin"
+    },
+    "Which wizard is the most powerful?": {
+      "es": "¿Qué mago es el más poderoso?",
+      "ja": "いちばん強い魔法使いは？",
+      "ko": "가장 강한 마법사는?",
+      "pt": "Qual mago é o mais poderoso?",
+      "de": "Welcher Zauberer ist der mächtigste?"
+    },
+    "Which wizard has the most charisma?": {
+      "es": "¿Qué mago tiene más carisma?",
+      "ja": "いちばんカリスマのある魔法使いは？",
+      "ko": "가장 카리스마 있는 마법사는?",
+      "pt": "Qual mago tem mais carisma?",
+      "de": "Welcher Zauberer hat das meiste Charisma?"
+    },
+    "Which kaiju is the most fearsome?": {
+      "es": "¿Qué kaiju es el más temible?",
+      "ja": "いちばん恐ろしい怪獣は？",
+      "ko": "가장 무서운 괴수는?",
+      "pt": "Qual kaiju é o mais temível?",
+      "de": "Welcher Kaiju ist der furchterregendste?"
+    },
+    "Who is the greatest driver of all time?": {
+      "es": "¿Quién es el mejor piloto de la historia?",
+      "ja": "史上最高のドライバーは？",
+      "ko": "역대 최고의 드라이버는?",
+      "pt": "Quem é o melhor piloto da história?",
+      "de": "Wer ist der beste Fahrer aller Zeiten?"
+    },
+    "Who is the fastest driver?": {
+      "es": "¿Quién es el piloto más veloz?",
+      "ja": "いちばん速いドライバーは？",
+      "ko": "가장 빠른 드라이버는?",
+      "pt": "Quem é o piloto mais veloz?",
+      "de": "Wer ist der schnellste Fahrer?"
+    },
+    "Who is the most consistent driver?": {
+      "es": "¿Quién es el piloto más constante?",
+      "ja": "いちばん安定したドライバーは？",
+      "ko": "가장 꾸준한 드라이버는?",
+      "pt": "Quem é o piloto mais constante?",
+      "de": "Wer ist der beständigste Fahrer?"
+    },
+    "What topic matters most to you?": {
+      "es": "¿Qué tema te importa más?",
+      "ja": "どのテーマがいちばん大事？",
+      "ko": "어떤 주제가 가장 중요한가요?",
+      "pt": "Qual tema importa mais para você?",
+      "de": "Welches Thema ist dir am wichtigsten?"
+    },
+    "The ranking of rankings: every topic holds its own ranking, and here the topics compete with each other for the season.": {
+      "es": "El ranking de rankings: cada tema lleva dentro su propio ranking, y aquí compiten entre sí por la temporada.",
+      "ja": "ランキングのランキング。テーマごとに独自のランキングがあり、ここではシーズンをかけてテーマ同士が競います。",
+      "ko": "랭킹들의 랭킹: 주제마다 자체 랭킹이 있고, 여기서는 시즌을 두고 주제끼리 경쟁합니다.",
+      "pt": "O ranking dos rankings: cada tema tem seu próprio ranking, e aqui eles competem entre si pela temporada.",
+      "de": "Das Ranking der Rankings: Jedes Thema hat sein eigenes Ranking, und hier treten die Themen in der Saison gegeneinander an."
+    },
+    "Kaiju": {
+      "ja": "怪獣",
+      "ko": "괴수"
     },
     "Dumbledore": {
       "ja": "ダンブルドア",

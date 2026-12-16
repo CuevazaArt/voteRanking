@@ -1,19 +1,20 @@
 {
+  "lang": "en",
   "_nota": "Catálogo de ejemplo para la Testnet. Sirve mientras no exista el foro, que es donde se postulará y curará. Los slugs quedan escritos en la cadena con cada voto: no se cambian. Las temporadas siguen el paradigma provisional (paradigma.py): trimestrales desde el 1 de diciembre de 2026, un año por adelantado.",
   "nodes": [
     {"kind": "comunidad", "slug": "voteranking", "name": "voteRanking"},
-    {"kind": "comunidad", "slug": "magos", "name": "Magos"},
+    {"kind": "comunidad", "slug": "magos", "name": "Wizards"},
     {"kind": "comunidad", "slug": "kaiju", "name": "Kaiju"},
-    {"kind": "comunidad", "slug": "pilotos", "name": "Pilotos"},
-    {"kind": "categoria", "slug": "literatura-fantastica", "name": "Literatura fantástica"},
-    {"kind": "categoria", "slug": "comics", "name": "Cómics"},
-    {"kind": "categoria", "slug": "cine-de-monstruos", "name": "Cine de monstruos"},
-    {"kind": "categoria", "slug": "formula-1", "name": "Fórmula 1"},
-    {"kind": "dimension", "slug": "poder", "name": "Poder"},
-    {"kind": "dimension", "slug": "carisma", "name": "Carisma"},
-    {"kind": "dimension", "slug": "velocidad", "name": "Velocidad"},
-    {"kind": "dimension", "slug": "constancia", "name": "Constancia"},
-    {"kind": "candidato", "slug": "merlin", "name": "Merlín"},
+    {"kind": "comunidad", "slug": "pilotos", "name": "Drivers"},
+    {"kind": "categoria", "slug": "literatura-fantastica", "name": "Fantasy literature"},
+    {"kind": "categoria", "slug": "comics", "name": "Comics"},
+    {"kind": "categoria", "slug": "cine-de-monstruos", "name": "Monster movies"},
+    {"kind": "categoria", "slug": "formula-1", "name": "Formula 1"},
+    {"kind": "dimension", "slug": "poder", "name": "Power"},
+    {"kind": "dimension", "slug": "carisma", "name": "Charisma"},
+    {"kind": "dimension", "slug": "velocidad", "name": "Speed"},
+    {"kind": "dimension", "slug": "constancia", "name": "Consistency"},
+    {"kind": "candidato", "slug": "merlin", "name": "Merlin"},
     {"kind": "candidato", "slug": "gandalf", "name": "Gandalf"},
     {"kind": "candidato", "slug": "dumbledore", "name": "Dumbledore"},
     {"kind": "candidato", "slug": "rincewind", "name": "Rincewind"},
@@ -51,43 +52,43 @@
   ],
   "rankings": [
     {
-      "community": "magos", "slug": "mas-poderoso", "title": "¿Qué mago es el más poderoso?",
+      "community": "magos", "slug": "mas-poderoso", "title": "Which wizard is the most powerful?",
       "status": "consolidated",
       "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"]
     },
     {
-      "community": "magos", "slug": "mas-carismatico", "title": "¿Qué mago tiene más carisma?",
+      "community": "magos", "slug": "mas-carismatico", "title": "Which wizard has the most charisma?",
       "dimension": "carisma", "general": "mas-poderoso", "status": "consolidated",
       "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"]
     },
     {
-      "community": "kaiju", "slug": "mas-temible", "title": "¿Qué kaiju es el más temible?",
+      "community": "kaiju", "slug": "mas-temible", "title": "Which kaiju is the most fearsome?",
       "status": "consolidated",
       "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["godzilla", "ghidorah", "mothra", "gamera"]
     },
     {
-      "community": "pilotos", "slug": "mejor-de-la-historia", "title": "¿Quién es el mejor piloto de la historia?",
+      "community": "pilotos", "slug": "mejor-de-la-historia", "title": "Who is the greatest driver of all time?",
       "status": "consolidated",
       "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["senna", "schumacher", "hamilton", "fangio"]
     },
     {
-      "community": "pilotos", "slug": "mas-veloz", "title": "¿Quién es el piloto más veloz?",
+      "community": "pilotos", "slug": "mas-veloz", "title": "Who is the fastest driver?",
       "dimension": "velocidad", "general": "mejor-de-la-historia", "status": "consolidated",
       "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["senna", "schumacher", "hamilton", "fangio"]
     },
     {
-      "community": "pilotos", "slug": "mas-constante", "title": "¿Quién es el piloto más constante?",
+      "community": "pilotos", "slug": "mas-constante", "title": "Who is the most consistent driver?",
       "dimension": "constancia", "general": "mejor-de-la-historia", "status": "consolidated",
       "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["senna", "schumacher", "hamilton", "fangio"]
     },
-    {"community": "voteranking", "slug": "gran-ranking", "title": "¿Qué tema te importa más?",
-     "description": "El ranking de rankings: cada tema lleva dentro su propio ranking, y aquí compiten entre sí por la temporada.",
+    {"community": "voteranking", "slug": "gran-ranking", "title": "What topic matters most to you?",
+     "description": "The ranking of rankings: every topic holds its own ranking, and here the topics compete with each other for the season.",
      "status": "voting", "members_from": "temas",
      "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"}}
   ]

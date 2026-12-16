@@ -100,7 +100,7 @@ def test_search(store, example):
     found = client.get("/search", params={"q": "MERLIN"}).json()
     assert [c["slug"] for c in found["candidates"]] == ["merlin"]
     merlin = found["candidates"][0]
-    assert merlin["name"] == "Merlín"
+    assert merlin["name"] == "Merlin"
     assert {(r["community"], r["ranking"]) for r in merlin["rankings"]} == {
         ("magos", "mas-poderoso"), ("magos", "mas-carismatico")}
     # Sin acentos ni guiones: "mas poderoso" encuentra el slug "mas-poderoso".
@@ -192,8 +192,8 @@ def test_radar(store, example):
     client = TestClient(create_app(store))
     radar = client.get("/rankings/pilotos/mejor-de-la-historia/radar", params={"view": "alltime"}).json()
     assert [(a["ranking"], a["label"], a["total"]) for a in radar["axes"]] == [
-        ("mejor-de-la-historia", "General", 2), ("mas-constante", "Constancia", 0),
-        ("mas-veloz", "Velocidad", 1)]
+        ("mejor-de-la-historia", "General", 2), ("mas-constante", "Consistency", 0),
+        ("mas-veloz", "Speed", 1)]
     values = {c["candidate"]: c["values"] for c in radar["candidates"]}
     assert values["senna"] == [50.0, 0, 100.0]
     assert values["fangio"] == [50.0, 0, 0.0]

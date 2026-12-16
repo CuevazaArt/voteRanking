@@ -754,6 +754,9 @@ export const DE: Textos = {
       translation_limit: "Du hast heute schon viele Übersetzungen angefordert. Versuch es morgen wieder.",
       translation_month: "Die Übersetzungen für diesen Monat sind aufgebraucht. Versuch es nächsten Monat wieder.",
       translation_failed: "Die Übersetzung hat gerade nicht geklappt. Versuch es gleich noch einmal.",
+      bad_text: "Die Übersetzung muss zwischen 1 und 4.000 Zeichen lang sein.",
+      same_lang: "Dieser Text ist bereits in dieser Sprache geschrieben.",
+      bad_status: "Diesen Status gibt es nicht.",
       bad_lang: "Diese Sprache gibt es auf der Seite nicht.",
       entrar: "Die Anmeldung im Forum hat nicht geklappt.",
       // Avisos del servidor del foro.

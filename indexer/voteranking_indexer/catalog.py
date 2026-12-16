@@ -16,6 +16,7 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 
 from . import paradigma
+from .idiomas import BASE_LANG, SITE_LANGS
 
 
 def _when(value: str | datetime | None) -> datetime | None:
@@ -64,19 +65,22 @@ def region_id(conn: Connection, slug: str) -> int:
 
 
 def add_node(conn: Connection, kind: str, slug: str, name: str | None = None,
-             description: str = "", attrs: dict | None = None) -> int:
+             description: str = "", attrs: dict | None = None, lang: str = BASE_LANG) -> int:
     """Crea un nodo, o actualiza su nombre y descripción si ya existe.
 
     Si `attrs` trae un postulado, su etiqueta se guarda con historia en
     `candidate_labels` (ver `set_label`) y no se repite en el nodo.
+
+    `lang` es el idioma en que están escritos el nombre y la descripción
+    (migración 0013: el inglés es la base, los demás idiomas se traducen).
     """
     attrs = dict(attrs or {})
     postulado = attrs.pop("postulado", None)
     node_id = conn.execute(
-        "INSERT INTO nodes (kind, slug, name, description, attrs) VALUES (%s, %s, %s, %s, %s) "
+        "INSERT INTO nodes (kind, slug, name, description, attrs, lang) VALUES (%s, %s, %s, %s, %s, %s) "
         "ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description, "
-        "attrs = EXCLUDED.attrs RETURNING id",
-        (kind, slug, name or slug.replace("-", " ").capitalize(), description, Jsonb(attrs)),
+        "attrs = EXCLUDED.attrs, lang = EXCLUDED.lang RETURNING id",
+        (kind, slug, name or slug.replace("-", " ").capitalize(), description, Jsonb(attrs), lang),
     ).fetchone()["id"]
     if postulado is not None:
         set_label(conn, node_id, label_from_postulado(name or slug, description, postulado))
@@ -207,7 +211,7 @@ def add_ranking(conn: Connection, community: str, slug: str, title: str, *,
                 general: str | None = None, status: str = "nomination",
                 description: str = "", move_cooldown_seconds: int | None = None,
                 cost_unit: int | None = None, region: str | None = None,
-                group: str | None = None) -> int:
+                group: str | None = None, lang: str = BASE_LANG) -> int:
     """Crea un ranking, o actualiza su título, descripción y etapa si ya existe.
 
     `general` es el slug del ranking general (de la misma comunidad) del que
@@ -228,10 +232,10 @@ def add_ranking(conn: Connection, community: str, slug: str, title: str, *,
     rid = conn.execute(
         "INSERT INTO rankings (community_id, slug, title, description, anchor_node_id, "
         "dimension_id, general_ranking_id, status, move_cooldown_seconds, cost_unit, "
-        "region_id, group_ranking_id) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+        "region_id, group_ranking_id, lang) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
         "ON CONFLICT (community_id, slug) DO UPDATE SET title = EXCLUDED.title, "
-        "description = EXCLUDED.description, status = EXCLUDED.status RETURNING id",
+        "description = EXCLUDED.description, status = EXCLUDED.status, lang = EXCLUDED.lang RETURNING id",
         (
             _node_id(conn, community), slug, title, description,
             _node_id(conn, anchor or community),
@@ -240,6 +244,7 @@ def add_ranking(conn: Connection, community: str, slug: str, title: str, *,
             status, move_cooldown_seconds, cost_unit,
             region_id(conn, region) if region else None,
             ranking_id(conn, community, group) if group else None,
+            lang,
         ),
     ).fetchone()["id"]
     if (before is None and status == "archived") or (
@@ -424,8 +429,21 @@ def farewell_topics(conn: Connection, ranking: int, hours: float | None = None,
     return started.rowcount
 
 
+def catalog_lang(data: dict) -> str:
+    """El idioma en que está escrito un catálogo: su campo `lang`, o el inglés."""
+    lang = str(data.get("lang") or BASE_LANG).strip().lower()
+    if lang not in SITE_LANGS:
+        raise ValueError(f"El catálogo dice estar en {lang!r}, que no es un idioma del sitio")
+    return lang
+
+
 def load(conn: Connection, data: dict) -> dict:
-    """Carga un catálogo completo. Se puede repetir sin duplicar nada."""
+    """Carga un catálogo completo. Se puede repetir sin duplicar nada.
+
+    Sus textos se guardan con el idioma del catálogo (`lang`, inglés si no lo
+    dice); los demás idiomas salen de la tabla de traducciones.
+    """
+    lang = catalog_lang(data)
     for kind in data.get("node_kinds", []):
         conn.execute(
             "INSERT INTO node_kinds (slug, name, description) VALUES (%s, %s, %s) "
@@ -441,7 +459,7 @@ def load(conn: Connection, data: dict) -> dict:
         )
     for node in data.get("nodes", []):
         add_node(conn, node["kind"], node["slug"], node.get("name"),
-                 node.get("description", ""), node.get("attrs"))
+                 node.get("description", ""), node.get("attrs"), lang)
     for edge in data.get("edges", []):
         link(conn, edge["type"], edge["from"], edge["to"], edge.get("since"))
     topic_rankings: list[tuple[int, str | None]] = []
@@ -451,7 +469,7 @@ def load(conn: Connection, data: dict) -> dict:
             dimension=r.get("dimension"), general=r.get("general"),
             status=r.get("status", "nomination"), description=r.get("description", ""),
             move_cooldown_seconds=r.get("move_cooldown_seconds"), cost_unit=r.get("cost_unit"),
-            region=r.get("region"), group=r.get("group"),
+            region=r.get("region"), group=r.get("group"), lang=lang,
         )
         if "presentacion" in r:
             set_presentation(conn, rid, r["presentacion"])

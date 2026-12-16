@@ -30,7 +30,7 @@ import { placeShown, withPlaces } from "@/lib/places";
 import { idiomaDeRegion, regionDeIdioma } from "@/lib/regiones";
 import { siguientes } from "@/lib/siguiente";
 import type { RankingInfo, SeasonInfo } from "@/lib/types";
-import { esAutomatica } from "@/lib/traduccion";
+import { esAutomatica, idiomaOriginal } from "@/lib/traduccion";
 
 type Params = Promise<{ lang: string; community: string; ranking: string }>;
 type SearchParams = Promise<{ vista?: string | string[]; temporada?: string | string[] }>;
@@ -197,10 +197,10 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
       </nav>
 
       <header className="ranking-head" style={{ "--accent": colorFor(community) } as CSSProperties}>
-        {/* Sin traducción, el texto sigue en español: el atributo lang lo dice al lector de pantalla. */}
-        <h1 lang={info.i18n?.title || lang === "es" ? undefined : "es"}>{info.title}</h1>
+        {/* Sin traducción, el texto sigue en su idioma original: el atributo lang lo dice al lector de pantalla. */}
+        <h1 lang={idiomaOriginal(info, "title")}>{info.title}</h1>
         {info.description && (
-          <p className="lead" lang={info.i18n?.description || lang === "es" ? undefined : "es"}>{info.description}</p>
+          <p className="lead" lang={idiomaOriginal(info, "description")}>{info.description}</p>
         )}
         <ul className="facts">
           <li>{(t.estado as Record<string, string>)[info.status] ?? info.status}</li>

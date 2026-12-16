@@ -1,7 +1,7 @@
 // Pruebas de las ayudas de traducción. Corren con `npm test` (node --test).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { conIdioma, esAutomatica, hayAutomaticas, otroIdioma } from "./traduccion.ts";
+import { conIdioma, esAutomatica, hayAutomaticas, idiomaOriginal, otroIdioma } from "./traduccion.ts";
 
 test("conIdioma añade lang a la ruta del lector", () => {
   assert.equal(conIdioma("/home", "en"), "/home?lang=en");
@@ -25,8 +25,15 @@ test("hayAutomaticas busca en listas y objetos anidados", () => {
   assert.equal(hayAutomaticas("texto"), false);
 });
 
-test("otroIdioma toma el español cuando el mensaje no trae idioma", () => {
-  assert.equal(otroIdioma(undefined, "es"), false);
-  assert.equal(otroIdioma(undefined, "en"), true);
+test("otroIdioma toma el inglés (el idioma base) cuando el mensaje no trae idioma", () => {
+  assert.equal(otroIdioma(undefined, "en"), false);
+  assert.equal(otroIdioma(undefined, "es"), true);
   assert.equal(otroIdioma("ja", "ja"), false);
+});
+
+test("idiomaOriginal dice en qué idioma quedó un texto sin traducir", () => {
+  assert.equal(idiomaOriginal({ lang_of: { title: "en" } }, "title"), "en");
+  assert.equal(idiomaOriginal({ lang_of: { title: "en" } }, "description"), undefined);
+  assert.equal(idiomaOriginal({}, "title"), undefined);
+  assert.equal(idiomaOriginal(null, "title"), undefined);
 });

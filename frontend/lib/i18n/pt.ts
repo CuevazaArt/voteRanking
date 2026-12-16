@@ -719,6 +719,9 @@ export const PT: Textos = {
       translation_limit: "Você já pediu muitas traduções hoje. Tente de novo amanhã.",
       translation_month: "As traduções deste mês acabaram. Tente de novo no mês que vem.",
       translation_failed: "Não deu para traduzir agora. Tente de novo daqui a pouco.",
+      bad_text: "A tradução deve ter entre 1 e 4.000 caracteres.",
+      same_lang: "Esse texto já está escrito nesse idioma.",
+      bad_status: "Esse estado não existe.",
       bad_lang: "Esse idioma não está no site.",
       entrar: "Não deu para entrar no fórum.",
       // Códigos del servidor del foro (FORUM_CODES).

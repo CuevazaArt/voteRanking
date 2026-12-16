@@ -721,6 +721,9 @@ export const KO: Textos = {
       translation_limit: "오늘은 번역을 많이 요청했어요. 내일 다시 시도해 주세요.",
       translation_month: "이번 달 번역을 모두 썼어요. 다음 달에 다시 시도해 주세요.",
       translation_failed: "지금은 번역하지 못했어요. 잠시 후 다시 시도해 주세요.",
+      bad_text: "번역은 1자에서 4000자 사이여야 해요.",
+      same_lang: "그 글은 이미 그 언어로 쓰여 있어요.",
+      bad_status: "그런 상태는 없어요.",
       bad_lang: "그 언어는 이 사이트에 없어요.",
       entrar: "포럼에 로그인하지 못했어요.",
       // Los códigos del servidor del foro.
