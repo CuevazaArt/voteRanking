@@ -5,6 +5,7 @@ import SearchBox from "@/components/SearchBox";
 import { fetchSearch } from "@/lib/api";
 import { parseQuery, pretty } from "@/lib/explorer";
 import { alternativas, textos } from "@/lib/i18n";
+import { placeShown } from "@/lib/places";
 import { primeroTuRegion, regionDeIdioma } from "@/lib/regiones";
 
 type Params = Promise<{ lang: string }>;
@@ -90,7 +91,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
                     {c.rankings.map((p) => (
                       <li key={`${p.community}/${p.ranking}`}>
                         <Rico
-                          frase={p.position ? t.conLugar(p.position) : t.sinLugar}
+                          frase={placeShown(p) ? t.conLugar(placeShown(p)!) : t.sinLugar}
                           con={{ ranking: <Enlace href={href(p.community, p.ranking)}>{p.title}</Enlace> }}
                         />
                         {p.votes !== null && <small>{punto}{t.votosHoy(p.votes)}</small>}

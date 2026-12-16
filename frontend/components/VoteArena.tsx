@@ -153,8 +153,11 @@ export default function VoteArena({
         rules,
       );
       if (out.verdict.accepted) writePractice(community, ranking, season, out.ledger);
-      const row = withPracticeVotes(rows, out.ledger).find((r) => r.candidate === candidate);
-      return { ...out.verdict, position: row?.position ?? null, candidate_votes: row?.votes ?? null };
+      const row = withPlaces(withPracticeVotes(rows, out.ledger), { recompute: true })
+        .find((r) => r.candidate === candidate);
+      return {
+        ...out.verdict, position: row?.position ?? null, rank: row?.rank ?? null, candidate_votes: row?.votes ?? null,
+      };
     }
     if (!account) return null;
     const before = statusRef.current;

@@ -2,6 +2,7 @@
 import type { CSSProperties } from "react";
 import { colorFor } from "@/lib/palette";
 import { displayName } from "@/lib/explorer";
+import { withPlaces } from "@/lib/places";
 import type { Trend } from "@/lib/types";
 import { Enlace, useTextos } from "./Idioma";
 
@@ -23,9 +24,9 @@ export default function TrendCard({ trend, rank }: { trend: Trend; rank: number 
         <Enlace href={href} className="stretched">{trend.title}</Enlace>
       </h3>
       <ol className="podium" aria-label={T.podio}>
-        {trend.podium.map((p) => (
+        {withPlaces(trend.podium).map((p) => (
           <li key={p.candidate}>
-            <span className="podium-place">{t.comun.lugar(p.position)}</span>
+            <span className="podium-place">{t.comun.lugar(p.rank)}</span>
             <span className="podium-name">{displayName(p)}</span>
             <span className="podium-bar" aria-hidden="true">
               <span style={{ width: `${(100 * p.votes) / top}%`, background: colorFor(p.candidate) }} />

@@ -115,7 +115,7 @@ export type Radar = {
   candidates: { candidate: string; name?: string; values: number[]; positions: (number | null)[] }[];
 };
 
-export type PodiumEntry = { candidate: string; name?: string; position: number; votes: number };
+export type PodiumEntry = { candidate: string; name?: string; position: number; rank?: number; votes: number };
 
 export type Trend = {
   community: string;
@@ -144,6 +144,7 @@ export type SearchPlace = {
   ranking: string;
   title: string;
   position: number | null;
+  rank?: number | null; // lugar que se muestra: con los mismos votos, el mismo
   votes: number | null;
 };
 
