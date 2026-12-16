@@ -729,6 +729,11 @@ export const EN: Textos = {
       no_sign: "This wallet can't sign in to the forum yet.",
       practice_disabled: "The forum doesn't accept practice wallets. Writing will need Xaman, which isn't ready on the site yet. Reading stays open to everyone.",
       grouping_ranking: "This ranking adds up the votes of its regions: rounds open in each region's ranking.",
+      translation_off: "Translation isn't available right now.",
+      translation_limit: "You've asked for a lot of translations today. Try again tomorrow.",
+      translation_month: "This month's translations are used up. Try again next month.",
+      translation_failed: "Couldn't translate right now. Try again in a little while.",
+      bad_lang: "That language isn't on the site.",
       entrar: "We couldn't sign you in to the forum.",
       // Avisos del servidor del foro.
       bad_challenge: "The sign-in request expired or was already used. Try again.",
@@ -793,6 +798,14 @@ export const EN: Textos = {
       abrio: (hace: string) => `started the thread ${hace}`,
       respondio: (hace: string) => `replied ${hace}`,
       retirado: "The author removed this post.",
+      /** El botón para leer un mensaje en el idioma de la página (docs/TRADUCCION.md). */
+      traduccion: {
+        traducir: "Translate",
+        verOriginal: "See the original",
+        traduciendo: "Translating…",
+        automatica: "Automatic translation",
+        escritoEn: "Written in",
+      },
       ocultoRevision: "Post hidden by moderators while it's under review.",
       ocultoMod: (motivo: string) => `Hidden${motivo ? `: ${motivo}` : ""}. Only moderators can see it.`,
       confirmarRetiro: "Remove your post? Its text will be deleted forever.",
@@ -945,6 +958,28 @@ export const EN: Textos = {
 
   /** La página de moderación: la cola del equipo, sus herramientas y el registro público. */
   moderacion: {
+    /** La revisión de las traducciones del catálogo (docs/TRADUCCION.md). */
+    traducciones: {
+      tituloDePagina: "Catalog translations",
+      titulo: "Catalog translations",
+      entrada: "Ranking questions and network names are written in Spanish. Here the staff reviews their translation into each language: anything not reviewed shows on the site marked as an automatic translation.",
+      soloStaff: "Only the staff reviews translations.",
+      idioma: "Language",
+      filtro: "Show",
+      pendientes: "To review",
+      todas: "All",
+      cargando: "Loading translations…",
+      nada: "Nothing to review in this language.",
+      original: "Original",
+      dondeSale: "Shown in",
+      traduccion: "Translation",
+      aprobar: "Save and approve",
+      guardado: "Saved.",
+      estados: {"missing": "Not translated", "draft": "Automatic draft", "reviewed": "Reviewed"},
+      cuenta: "{revisadas} reviewed, {borradores} drafts and {faltan} not translated.",
+      mes: "Forum translation: {usado} of {tope} characters this month.",
+      apagada: "Forum translation is off: the provider key is missing.",
+    },
     tituloDePagina: "Forum moderation",
     titulo: "Moderation",
     entrada:
@@ -976,8 +1011,10 @@ export const EN: Textos = {
         nomination_rejected: "Rejected the nomination {que}",
         round_closed: "Closed the list for {que}",
         list_anchored: "Published the fingerprint of {que} on XRPL",
+        translation_saved: "Reviewed {que}",
       },
       objetos: {
+        translation: "a catalog translation",
         post: "a post",
         thread: "a thread",
         member: "a wallet",

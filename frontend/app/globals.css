@@ -1276,3 +1276,11 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   .folio { border-color: CanvasText; }
   .inbox-filters button[aria-pressed="true"] { outline: 2px solid Highlight; }
 }
+
+/* Traducciones (docs/TRADUCCION.md): de qué idioma viene un mensaje y su botón. */
+.traducible { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.traducible .link-button { min-height: 44px; }
+.traducible-auto { font-size: 0.85rem; color: var(--muted); font-style: italic; }
+.translation-list { list-style: none; padding: 0; display: grid; gap: 16px; }
+.translation-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
+.translation-item textarea { width: 100%; display: block; margin-top: 4px; }

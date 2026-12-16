@@ -717,6 +717,11 @@ export const KO: Textos = {
       no_sign: "이 지갑은 아직 포럼 로그인용 서명을 할 수 없어요.",
       practice_disabled: "포럼은 연습용 지갑을 받지 않아요. 글을 쓰려면 Xaman이 필요한데, 사이트에서는 아직 준비 중이에요. 읽기는 누구나 할 수 있어요.",
       grouping_ranking: "이 랭킹은 각 지역의 표를 더하는 랭킹이에요. 라운드는 지역별 랭킹에서 열어요.",
+      translation_off: "지금은 번역을 쓸 수 없어요.",
+      translation_limit: "오늘은 번역을 많이 요청했어요. 내일 다시 시도해 주세요.",
+      translation_month: "이번 달 번역을 모두 썼어요. 다음 달에 다시 시도해 주세요.",
+      translation_failed: "지금은 번역하지 못했어요. 잠시 후 다시 시도해 주세요.",
+      bad_lang: "그 언어는 이 사이트에 없어요.",
       entrar: "포럼에 로그인하지 못했어요.",
       // Los códigos del servidor del foro.
       bad_challenge: "인증 요청이 만료됐거나 이미 사용됐어요. 다시 시도해 주세요.",
@@ -782,6 +787,14 @@ export const KO: Textos = {
       abrio: (hace: string) => `${hace} 스레드를 열었어요`,
       respondio: (hace: string) => `${hace} 답글을 달았어요`,
       retirado: "작성자가 이 메시지를 내렸어요.",
+      /** El botón para leer un mensaje en el idioma de la página (docs/TRADUCCION.md). */
+      traduccion: {
+        traducir: "번역하기",
+        verOriginal: "원문 보기",
+        traduciendo: "번역 중…",
+        automatica: "자동 번역",
+        escritoEn: "원문 언어:",
+      },
       ocultoRevision: "검토하는 동안 모더레이션으로 숨긴 메시지예요.",
       ocultoMod: (motivo: string) => `숨김${motivo ? `: ${motivo}` : ""}. 모더레이터에게만 보여요.`,
       confirmarRetiro: "내 메시지를 내릴까요? 내용은 영구적으로 지워져요.",
@@ -935,6 +948,28 @@ export const KO: Textos = {
 
   /** La página de moderación: la cola del equipo, sus herramientas y el registro público. */
   moderacion: {
+    /** La revisión de las traducciones del catálogo (docs/TRADUCCION.md). */
+    traducciones: {
+      tituloDePagina: "카탈로그 번역",
+      titulo: "카탈로그 번역",
+      entrada: "랭킹 질문과 네트워크 이름은 스페인어로 쓰여 있어요. 여기서 스태프가 언어별 번역을 검토해요. 검토하지 않은 번역은 사이트에 자동 번역으로 표시돼요.",
+      soloStaff: "번역 검토는 스태프만 할 수 있어요.",
+      idioma: "언어",
+      filtro: "보기",
+      pendientes: "검토 대기",
+      todas: "전체",
+      cargando: "번역 불러오는 중…",
+      nada: "이 언어로 검토할 항목이 없어요.",
+      original: "원문",
+      dondeSale: "표시 위치",
+      traduccion: "번역",
+      aprobar: "저장하고 승인",
+      guardado: "저장했어요.",
+      estados: {"missing": "번역 없음", "draft": "자동 번역 초안", "reviewed": "검토 완료"},
+      cuenta: "검토 완료 {revisadas}개, 초안 {borradores}개, 번역 없음 {faltan}개.",
+      mes: "포럼 번역: 이번 달 {tope}자 중 {usado}자.",
+      apagada: "포럼 번역이 꺼져 있어요. 제공자 키가 없어요.",
+    },
     tituloDePagina: "포럼 모더레이션",
     titulo: "모더레이션",
     entrada:
@@ -969,8 +1004,10 @@ export const KO: Textos = {
         nomination_rejected: "후보 추천 반려: {que}",
         round_closed: "명단 확정: {que}",
         list_anchored: "XRPL에 해시 게시: {que}",
+        translation_saved: "{que} 검토",
       },
       objetos: {
+        translation: "카탈로그 번역",
         post: "메시지",
         thread: "스레드",
         member: "지갑",

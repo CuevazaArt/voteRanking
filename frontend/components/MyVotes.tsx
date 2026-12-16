@@ -12,7 +12,7 @@ import { colorFor } from "@/lib/palette";
 import { allPractice } from "@/lib/practice";
 import { destino, foroDe } from "@/lib/siguiente";
 import { formatXrp, waitText } from "@/lib/vote";
-import { Enlace, useTextos } from "./Idioma";
+import { Enlace, useIdioma, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
 import { FraseDeRivalidad } from "./Rivalidad";
@@ -21,10 +21,12 @@ import { useAlAcercarse, useWallet } from "./WalletProvider";
 const TOPE = 30; // los mismos rankings que manda el lector, como mucho
 
 /** Los rankings con votos de práctica guardados en este navegador, con la forma que manda el lector. */
-async function dePractica(wallet: string): Promise<WalletRanking[]> {
+async function dePractica(wallet: string, lang: string): Promise<WalletRanking[]> {
   const guardados = allPractice().filter((g) => g.votes.some((v) => v.wallet === wallet && !v.replaced)).slice(0, TOPE);
   const armados = await Promise.all(guardados.map(async (g) => {
-    const [info, filas] = await Promise.all([fetchRankingInfo(g.community, g.ranking), fetchRanking(g.community, g.ranking)]);
+    const [info, filas] = await Promise.all([
+      fetchRankingInfo(g.community, g.ranking, lang), fetchRanking(g.community, g.ranking, "today", undefined, lang),
+    ]);
     if (!info.data) return null;
     const temporada = temporadaAbierta(info.data.seasons, Date.now());
     if (!temporada || g.season !== temporada.number) return null; // votos de una temporada que ya cerró
@@ -65,6 +67,7 @@ type Estado =
 // Lo que cambia de la página "Mis votos": depende de la wallet conectada.
 export default function MyVotes() {
   const todos = useTextos();
+  const idioma = useIdioma();
   const zona = useZonaLocal();
   const t = todos.permanencia.misVotos;
   const wallet = useWallet();
@@ -79,7 +82,9 @@ export default function MyVotes() {
     let alive = true;
     setEstado({ fase: "cargando" });
     (async () => {
-      const crudos = practice ? await dePractica(account) : (await fetchWalletVotes(account, chainId))?.rankings ?? null;
+      const crudos = practice
+        ? await dePractica(account, idioma)
+        : (await fetchWalletVotes(account, chainId, idioma))?.rankings ?? null;
       if (!alive) return;
       if (!crudos) return setEstado({ fase: "falla" });
       const ahora = Math.floor(Date.now() / 1000);
@@ -87,7 +92,7 @@ export default function MyVotes() {
       setEstado({ fase: "listo", rankings, antes: fotoAnterior(account, foto(rankings, ahora)), ahora });
     })().catch(() => { if (alive) setEstado({ fase: "falla" }); });
     return () => { alive = false; };
-  }, [account, practice, chainId]);
+  }, [account, practice, chainId, idioma]);
 
   if (!account) {
     return (
@@ -146,6 +151,7 @@ export default function MyVotes() {
 
 function Ranking({ r, movidos }: { r: MiRanking; movidos: Cambio[] }) {
   const todos = useTextos();
+  const idioma = useIdioma();
   const t = todos.permanencia.misVotos;
   const mesa = todos.voto.mesa;
   const nombres = new Map(r.candidatos.map((c) => [c.candidate, displayName(c)]));

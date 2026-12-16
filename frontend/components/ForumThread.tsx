@@ -2,7 +2,8 @@
 import { useZonaLocal } from "@/components/Fecha";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
-import { Enlace, useDecir, useTextos } from "@/components/Idioma";
+import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
+import { useTraducible } from "@/components/Traducible";
 import {
   ago, can, checkLength, LIMITS, REPORT_REASONS, type Post, type Thread,
 } from "@/lib/forum";
@@ -20,6 +21,7 @@ export default function ForumThread({ id }: { id: number }) {
   const [missing, setMissing] = useState("");
   const [now, setNow] = useState(0);
   const mod = can(member, "moderator");
+  const titulo = useTraducible("thread", id, thread?.lang);
 
   const load = useCallback(async () => {
     try {
@@ -50,7 +52,8 @@ export default function ForumThread({ id }: { id: number }) {
         </ol>
       </nav>
       <header className="forum-head">
-        <h1 className="thread-h1">{thread.title}</h1>
+        <h1 className="thread-h1" lang={titulo.lang}>{titulo.texto ?? thread.title}</h1>
+        {titulo.controles && <p className="thread-meta">{titulo.controles}</p>}
         <p className="thread-meta">
           <span className={`kind kind-${thread.kind}`}>{F.tipos[thread.kind]}</span>
           {thread.nomination && <span>{t.postulacion(todos.ciclo.estados[thread.nomination.status])}</span>}
@@ -90,6 +93,7 @@ function PostItem({ post, first, now, threadId, onChange }: {
   const mod = can(member, "moderator");
   const [reporting, setReporting] = useState(false);
   const [note, setNote] = useState("");
+  const traducible = useTraducible("post", post.id, post.lang);
 
   async function withdraw() {
     if (!window.confirm(t.confirmarRetiro)) return;
@@ -115,7 +119,10 @@ function PostItem({ post, first, now, threadId, onChange }: {
       ) : (
         <div className="post-body">
           {post.hidden && <p className="note">{t.ocultoMod(post.hidden_reason ?? "")}</p>}
-          {post.body.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
+          <div lang={traducible.lang}>
+            {(traducible.texto ?? post.body).split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
+          </div>
+          {!post.hidden && traducible.controles && <p className="post-meta">{traducible.controles}</p>}
         </div>
       )}
       {!post.deleted && (
@@ -240,6 +247,7 @@ export function ModTools({ kind, targetId, hidden, locked, reported, onDone }: {
 function Reply({ threadId, onSent }: { threadId: number; onSent: () => void }) {
   const todos = useTextos().foro;
   const t = todos.hilo.responder;
+  const idioma = useIdioma();
   const decir = useDecir();
   const [body, setBody] = useState("");
   const [problem, setProblem] = useState("");
@@ -252,7 +260,7 @@ function Reply({ threadId, onSent }: { threadId: number; onSent: () => void }) {
     if (check) return;
     setBusy(true);
     try {
-      await forumApi(`hilos/${threadId}/mensajes`, { method: "POST", body: { body } });
+      await forumApi(`hilos/${threadId}/mensajes`, { method: "POST", body: { body, lang: idioma } });
       setBody("");
       onSent();
     } catch (err) {

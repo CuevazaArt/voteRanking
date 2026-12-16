@@ -17,7 +17,9 @@ const PAPER = [...PAPELES.slice(0, 5), ...PAPELES.slice(0, 3)];
 export async function GET(_request: Request, { params }: { params: Params }) {
   const { lang, community, ranking, candidate } = await params;
   const t = textos(lang).compartido;
-  const [info, rows] = await Promise.all([fetchRankingInfo(community, ranking), fetchRanking(community, ranking)]);
+  const [info, rows] = await Promise.all([
+    fetchRankingInfo(community, ranking, lang), fetchRanking(community, ranking, "today", undefined, lang),
+  ]);
   const row = withPlaces(rows.data).find((r) => r.candidate === candidate);
   if (!info.data || !row) return new Response(t.noExiste, { status: 404 });
   const name = displayName(row);

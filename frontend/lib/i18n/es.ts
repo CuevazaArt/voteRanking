@@ -739,6 +739,11 @@ export const ES = {
       no_sign: "Esta wallet todavía no puede firmar para entrar al foro.",
       practice_disabled: "El foro no acepta wallets de práctica. Para escribir hará falta Xaman, que todavía no está listo en la web. Leer sigue abierto para todos.",
       grouping_ranking: "Este ranking suma los votos de sus regiones: las rondas se abren en el ranking de cada región.",
+      translation_off: "La traducción no está disponible por ahora.",
+      translation_limit: "Ya pediste muchas traducciones hoy. Vuelve a intentarlo mañana.",
+      translation_month: "Las traducciones de este mes ya se usaron. Vuelve a intentarlo el mes que viene.",
+      translation_failed: "No se pudo traducir ahora. Vuelve a intentarlo en un rato.",
+      bad_lang: "Ese idioma no está en el sitio.",
       admin_only: "Solo el admin puede pausar o quitar la pausa a alguien de moderación.",
       entrar: "No se pudo entrar al foro.",
     } as Record<string, string>,
@@ -755,6 +760,14 @@ export const ES = {
       abrio: (hace: string) => `abrió el hilo ${hace}`,
       respondio: (hace: string) => `respondió ${hace}`,
       retirado: "Su autor retiró este mensaje.",
+      /** El botón para leer un mensaje en el idioma de la página (docs/TRADUCCION.md). */
+      traduccion: {
+        traducir: "Traducir",
+        verOriginal: "Ver el original",
+        traduciendo: "Traduciendo…",
+        automatica: "Traducción automática",
+        escritoEn: "Escrito en",
+      },
       ocultoRevision: "Mensaje oculto por moderación mientras se revisa.",
       ocultoMod: (motivo: string) => `Oculto${motivo ? `: ${motivo}` : ""}. Solo moderación lo ve.`,
       confirmarRetiro: "¿Retirar tu mensaje? Su texto se borra para siempre.",
@@ -905,6 +918,28 @@ export const ES = {
 
   /** La página de moderación: la cola del equipo, sus herramientas y el registro público. */
   moderacion: {
+    /** La revisión de las traducciones del catálogo (docs/TRADUCCION.md). */
+    traducciones: {
+      tituloDePagina: "Traducciones del catálogo",
+      titulo: "Traducciones del catálogo",
+      entrada: "Las preguntas de los rankings y los nombres de la red se escriben en español. Aquí el staff revisa su traducción a cada idioma: lo que no está revisado sale en el sitio marcado como traducción automática.",
+      soloStaff: "Solo el staff revisa traducciones.",
+      idioma: "Idioma",
+      filtro: "Mostrar",
+      pendientes: "Por revisar",
+      todas: "Todas",
+      cargando: "Cargando traducciones…",
+      nada: "No hay nada por revisar en este idioma.",
+      original: "Original",
+      dondeSale: "Sale en",
+      traduccion: "Traducción",
+      aprobar: "Guardar y aprobar",
+      guardado: "Guardado.",
+      estados: {"missing": "Sin traducir", "draft": "Borrador automático", "reviewed": "Revisada"},
+      cuenta: "{revisadas} revisadas, {borradores} borradores y {faltan} sin traducir.",
+      mes: "Traducción del foro: {usado} de {tope} caracteres este mes.",
+      apagada: "La traducción del foro está apagada: falta la clave del proveedor.",
+    },
     tituloDePagina: "Moderación del foro",
     titulo: "Moderación",
     entrada:
@@ -935,8 +970,10 @@ export const ES = {
         nomination_rejected: "Rechazó la postulación {que}",
         round_closed: "Cerró la lista de {que}",
         list_anchored: "Publicó en XRPL la huella de {que}",
+        translation_saved: "Revisó {que}",
       },
       objetos: {
+        translation: "una traducción del catálogo",
         post: "un mensaje",
         thread: "un hilo",
         member: "una wallet",

@@ -704,6 +704,11 @@ export const JA: Textos = {
       no_sign: "このウォレットは、まだフォーラムへのログインに署名できません。",
       practice_disabled: "フォーラムでは練習用ウォレットを使えません。書き込みにはXamanが必要ですが、サイトではまだ準備中です。読むのはどなたでもできます。",
       grouping_ranking: "このランキングは各地域の票を合計するものです。ラウンドは各地域のランキングで開きます。",
+      translation_off: "現在、翻訳は利用できません。",
+      translation_limit: "今日は翻訳をたくさん使いました。明日また試してください。",
+      translation_month: "今月の翻訳枠を使い切りました。来月また試してください。",
+      translation_failed: "今は翻訳できませんでした。少ししてからもう一度試してください。",
+      bad_lang: "その言語はこのサイトにありません。",
       entrar: "フォーラムにログインできませんでした。",
       // Avisos del servidor del foro.
       bad_challenge: "チャレンジの期限が切れたか、すでに使われています。もう一度お試しください。",
@@ -769,6 +774,14 @@ export const JA: Textos = {
       abrio: (hace: string) => `スレッドを作成（${hace}）`,
       respondio: (hace: string) => `返信（${hace}）`,
       retirado: "投稿者がこのメッセージを取り下げました。",
+      /** El botón para leer un mensaje en el idioma de la página (docs/TRADUCCION.md). */
+      traduccion: {
+        traducir: "翻訳する",
+        verOriginal: "原文を見る",
+        traduciendo: "翻訳中…",
+        automatica: "自動翻訳",
+        escritoEn: "原文の言語：",
+      },
       ocultoRevision: "確認が済むまで、モデレーションによりメッセージを非表示にしています。",
       ocultoMod: (motivo: string) => `非表示${motivo ? `：${motivo}` : ""}。モデレーターにだけ見えています。`,
       confirmarRetiro: "メッセージを取り下げますか？本文は完全に削除されます。",
@@ -919,6 +932,28 @@ export const JA: Textos = {
 
   /** La página de moderación: la cola del equipo, sus herramientas y el registro público. */
   moderacion: {
+    /** La revisión de las traducciones del catálogo (docs/TRADUCCION.md). */
+    traducciones: {
+      tituloDePagina: "カタログの翻訳",
+      titulo: "カタログの翻訳",
+      entrada: "ランキングの質問とネットワークの名前はスペイン語で書かれています。ここでスタッフが各言語への翻訳を確認します。未確認のものはサイトに自動翻訳として表示されます。",
+      soloStaff: "翻訳の確認はスタッフだけができます。",
+      idioma: "言語",
+      filtro: "表示",
+      pendientes: "未確認",
+      todas: "すべて",
+      cargando: "翻訳を読み込み中…",
+      nada: "この言語で確認するものはありません。",
+      original: "原文",
+      dondeSale: "表示場所",
+      traduccion: "翻訳",
+      aprobar: "保存して承認",
+      guardado: "保存しました。",
+      estados: {"missing": "未翻訳", "draft": "自動翻訳の下書き", "reviewed": "確認済み"},
+      cuenta: "確認済み{revisadas}件、下書き{borradores}件、未翻訳{faltan}件。",
+      mes: "フォーラムの翻訳：今月 {tope} 文字中 {usado} 文字。",
+      apagada: "フォーラムの翻訳はオフです。プロバイダーのキーがありません。",
+    },
     tituloDePagina: "フォーラムのモデレーション",
     titulo: "モデレーション",
     entrada:
@@ -950,8 +985,10 @@ export const JA: Textos = {
         nomination_rejected: "{que}のノミネートを不採用にしました",
         round_closed: "{que}のリストを確定しました",
         list_anchored: "{que}のハッシュをXRPLに公開しました",
+        translation_saved: "{que}を確認しました",
       },
       objetos: {
+        translation: "カタログの翻訳",
         post: "メッセージ",
         thread: "スレッド",
         member: "ウォレット",

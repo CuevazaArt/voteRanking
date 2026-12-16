@@ -17,7 +17,7 @@ export const revalidate = 60;
 export default async function NetworkPage({ params }: { params: Params }) {
   const { lang } = await params;
   const t = textos(lang).red;
-  const { data, demo } = await fetchNetwork();
+  const { data, demo } = await fetchNetwork(lang);
   const names = new Map<string, string>([
     ...data.nodes.map((n) => [n.id, n.name] as [string, string]),
     ...data.rankings.map((r) => [r.id, r.title] as [string, string]),

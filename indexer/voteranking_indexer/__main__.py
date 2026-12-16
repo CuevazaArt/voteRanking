@@ -10,6 +10,10 @@
     python -m voteranking_indexer resync   # olvida lo leído para releer la cadena
                                            # (tras un reinicio de la Testnet, el lector lo hace solo)
     python -m voteranking_indexer import-sqlite voteranking.db   # trae votos del prototipo
+    python -m voteranking_indexer traducciones cargar archivo.json   # borradores del catálogo
+                                           # (sin archivo: los de muestra, traducciones_muestra.json)
+    python -m voteranking_indexer traducciones borrador en   # la máquina traduce lo que falta
+                                           # (necesita VR_TRADUCIR_CLAVE; cuenta para el tope del mes)
 
 Todos, menos check, necesitan DATABASE_URL (PostgreSQL). La API escucha en el puerto de la
 variable PORT (8000 si no existe).
@@ -109,6 +113,21 @@ def main() -> None:
         from .legacy import import_sqlite
 
         log.info("Importado: %s", import_sqlite(args[0], open_store(settings)))
+    elif command == "traducciones" and args and args[0] in ("cargar", "borrador"):
+        from .traduccion import Translations
+
+        store = open_store(settings)
+        tr = Translations(store.pool, settings.translator(), settings.translate_limits())
+        if args[0] == "cargar":
+            from .traduccion import sample_entries
+
+            path = args[1] if len(args) > 1 else None
+            entries, model = sample_entries(path)
+            log.info("Traducciones: %s", tr.load(entries, model=model))
+        elif len(args) > 1:
+            log.info("Traducciones: %s", tr.draft_catalog(args[1]))
+        else:
+            raise SystemExit(__doc__)
     else:
         raise SystemExit(__doc__)
 

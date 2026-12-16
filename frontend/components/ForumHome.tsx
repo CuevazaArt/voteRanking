@@ -2,7 +2,7 @@
 import { useZonaLocal } from "@/components/Fecha";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
-import { Enlace, useDecir, useTextos } from "@/components/Idioma";
+import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import { ago, checkLength, LIMITS, type ThreadKind, type ThreadSummary } from "@/lib/forum";
 
@@ -113,6 +113,7 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
   const ligado = useTextos().permanencia.conversacion.ligado;
   const todos = useTextos().foro;
   const t = todos.nuevo;
+  const idioma = useIdioma();
   const decir = useDecir();
   const [kind, setKind] = useState<"discussion" | "ranking_proposal">("discussion");
   const [title, setTitle] = useState("");
@@ -131,7 +132,7 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
     try {
       // Una conversación abierta desde un ranking queda ligada a él; una propuesta de ranking nuevo, no.
       const liga = sobre && kind === "discussion" ? { community: sobre.community, ranking: sobre.ranking } : {};
-      const thread = await forumApi<{ id: number }>("hilos", { method: "POST", body: { kind, title, body, ...liga } });
+      const thread = await forumApi<{ id: number }>("hilos", { method: "POST", body: { kind, title, body, lang: idioma, ...liga } });
       setTitle("");
       setBody("");
       setCreated(thread.id);

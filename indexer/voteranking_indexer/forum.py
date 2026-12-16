@@ -34,6 +34,7 @@ paradigma, y se ajustan con la experiencia.
 
 from __future__ import annotations
 
+import hashlib
 import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -43,6 +44,16 @@ from psycopg import Connection, errors
 from psycopg_pool import ConnectionPool
 
 from . import auth, catalog, ciclo, engine, paradigma
+
+# Los idiomas del sitio (frontend/lib/i18n). Cada hilo y cada mensaje guarda
+# en cuál se escribió, para ofrecer la traducción a quien lee en otro
+# (traduccion.py). Si no llega o no es uno de estos, se guarda español.
+SITE_LANGS = ("en", "es", "ja", "ko", "pt", "de")
+
+
+def _site_lang(lang: str | None) -> str:
+    lang = (lang or "").strip().lower()[:2]
+    return lang if lang in SITE_LANGS else "es"
 
 ROLES = ("fan", "moderator", "admin")
 THREAD_KINDS = ("discussion", "ranking_proposal")  # las de postulación nacen al postular
@@ -410,7 +421,7 @@ class Forum:
 
     _THREAD_COLS = (
         "t.id, t.kind, t.title, t.created_at, t.last_post_at, t.post_count, t.hidden_at, t.hidden_reason, "
-        "t.locked_at, m.address AS author, m.role AS author_role, c.slug AS community, r.slug AS ranking, "
+        "t.locked_at, t.lang, m.address AS author, m.role AS author_role, c.slug AS community, r.slug AS ranking, "
         "r.title AS ranking_title, n.id AS nomination_id, n.status AS nomination_status"
     )
     _THREAD_FROM = (
@@ -426,7 +437,7 @@ class Forum:
     def _thread_out(self, row: dict, viewer: dict | None) -> dict:
         hidden = row["hidden_at"] is not None
         out = {
-            "id": row["id"], "kind": row["kind"],
+            "id": row["id"], "kind": row["kind"], "lang": row["lang"],
             "title": row["title"] if not hidden or self._is_mod(viewer) else "Hilo oculto por moderación",
             "author": row["author"], "author_role": row["author_role"],
             "created_at": _iso(row["created_at"]), "last_post_at": _iso(row["last_post_at"]),
@@ -471,7 +482,7 @@ class Forum:
             if row is None or (row["hidden_at"] is not None and not self._is_mod(viewer)):
                 raise ForumError(404, "not_found", "Ese hilo no existe o fue ocultado")
             posts = conn.execute(
-                "SELECT p.id, p.body, p.created_at, p.edited_at, p.hidden_at, p.hidden_reason, p.deleted_at, "
+                "SELECT p.id, p.body, p.lang, p.created_at, p.edited_at, p.hidden_at, p.hidden_reason, p.deleted_at, "
                 "m.address AS author, m.role AS author_role, "
                 "(SELECT count(*) FROM forum_reports fr WHERE fr.target_kind = 'post' AND fr.target_id = p.id "
                 " AND fr.resolved_at IS NULL) AS open_reports "
@@ -485,7 +496,7 @@ class Forum:
         for p in posts:
             hidden = p["hidden_at"] is not None
             post = {
-                "id": p["id"], "author": p["author"], "author_role": p["author_role"],
+                "id": p["id"], "author": p["author"], "author_role": p["author_role"], "lang": p["lang"],
                 "created_at": _iso(p["created_at"]), "edited_at": _iso(p["edited_at"]),
                 "hidden": hidden, "deleted": p["deleted_at"] is not None,
                 "body": "" if (hidden and not mod) else p["body"],
@@ -510,21 +521,21 @@ class Forum:
         return row
 
     def _insert_thread(self, conn: Connection, member: dict, kind: str, title: str, body: str,
-                       ranking_id: int | None, now: datetime) -> int:
+                       ranking_id: int | None, now: datetime, lang: str = "es") -> int:
         tid = conn.execute(
-            "INSERT INTO forum_threads (kind, ranking_id, title, author_id, created_at, last_post_at, post_count) "
-            "VALUES (%s, %s, %s, %s, %s, %s, 1) RETURNING id",
-            (kind, ranking_id, title, member["id"], now, now),
+            "INSERT INTO forum_threads (kind, ranking_id, title, author_id, created_at, last_post_at, post_count, lang) "
+            "VALUES (%s, %s, %s, %s, %s, %s, 1, %s) RETURNING id",
+            (kind, ranking_id, title, member["id"], now, now, lang),
         ).fetchone()["id"]
         conn.execute(
-            "INSERT INTO forum_posts (thread_id, author_id, body, created_at) VALUES (%s, %s, %s, %s)",
-            (tid, member["id"], body, now),
+            "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang) VALUES (%s, %s, %s, %s, %s)",
+            (tid, member["id"], body, now, lang),
         )
         return tid
 
     def create_thread(self, member: dict | None, kind: str, title: str, body: str,
                       community: str | None = None, ranking: str | None = None,
-                      now: datetime | None = None) -> dict:
+                      now: datetime | None = None, lang: str | None = None) -> dict:
         now = _now(now)
         member = self._writer(member, now)
         if kind not in THREAD_KINDS:
@@ -535,10 +546,11 @@ class Forum:
             self._limit(conn, "SELECT count(*) AS n FROM forum_threads WHERE author_id = %s AND created_at > %s",
                         member["id"], now, self.rules.threads_per_day, "hilos nuevos")
             ranking_id = self._ranking_row(conn, community, ranking)["id"] if community and ranking else None
-            tid = self._insert_thread(conn, member, kind, title, body, ranking_id, now)
+            tid = self._insert_thread(conn, member, kind, title, body, ranking_id, now, _site_lang(lang))
         return self.thread(tid, member)
 
-    def reply(self, member: dict | None, thread_id: int, body: str, now: datetime | None = None) -> dict:
+    def reply(self, member: dict | None, thread_id: int, body: str, now: datetime | None = None,
+              lang: str | None = None) -> dict:
         now = _now(now)
         member = self._writer(member, now)
         body = _text(body, "El mensaje", 1, 5000)
@@ -552,8 +564,9 @@ class Forum:
             self._limit(conn, "SELECT count(*) AS n FROM forum_posts WHERE author_id = %s AND created_at > %s",
                         member["id"], now, self.rules.posts_per_day, "mensajes")
             post_id = conn.execute(
-                "INSERT INTO forum_posts (thread_id, author_id, body, created_at) VALUES (%s, %s, %s, %s) RETURNING id",
-                (thread_id, member["id"], body, now),
+                "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang) "
+                "VALUES (%s, %s, %s, %s, %s) RETURNING id",
+                (thread_id, member["id"], body, now, _site_lang(lang)),
             ).fetchone()["id"]
             conn.execute("UPDATE forum_threads SET last_post_at = %s, post_count = post_count + 1 WHERE id = %s",
                          (now, thread_id))
@@ -564,6 +577,8 @@ class Forum:
         now = _now(now)
         member = self._require(member)
         with self.pool.connection() as conn:
+            old = conn.execute("SELECT body FROM forum_posts WHERE id = %s AND author_id = %s FOR UPDATE",
+                               (post_id, member["id"])).fetchone() or {"body": ""}
             row = conn.execute(
                 "UPDATE forum_posts SET body = '', deleted_at = %s WHERE id = %s AND author_id = %s "
                 "AND deleted_at IS NULL RETURNING id",
@@ -571,6 +586,12 @@ class Forum:
             ).fetchone()
             if row is None:
                 raise ForumError(404, "not_found", "Ese mensaje no es tuyo o ya se retiró")
+            # Retirar es de verdad: también se borran sus traducciones guardadas
+            # (la huella es la de traduccion.fingerprint).
+            if old["body"]:
+                conn.execute("DELETE FROM translations WHERE scope = 'forum' AND source_hash = %s "
+                             "AND NOT EXISTS (SELECT 1 FROM forum_posts WHERE body = %s AND deleted_at IS NULL)",
+                             (hashlib.sha256(old["body"].encode("utf-8")).hexdigest(), old["body"]))
 
     # ================= Moderación =================
 
@@ -939,7 +960,7 @@ class Forum:
         return self.cycle(community, ranking, actor, now)
 
     def nominate(self, member: dict | None, community: str, ranking: str, name: str,
-                 description: str, now: datetime | None = None) -> dict:
+                 description: str, now: datetime | None = None, lang: str | None = None) -> dict:
         """Un fan postula un candidato. Abre su hilo de discusión."""
         now = _now(now)
         member = self._writer(member, now)
@@ -968,7 +989,8 @@ class Forum:
             ).fetchone()
             if member_already:
                 raise ForumError(409, "already_member", "Ya compite en este ranking")
-            tid = self._insert_thread(conn, member, "nomination", f"Postulación: {name}", description, r["id"], now)
+            tid = self._insert_thread(conn, member, "nomination", f"Postulación: {name}", description, r["id"], now,
+                                      _site_lang(lang))
             try:
                 nid = conn.execute(
                     "INSERT INTO nominations (round_id, thread_id, name, nominated_by, created_at) "

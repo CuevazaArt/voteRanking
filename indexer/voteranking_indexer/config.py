@@ -85,6 +85,15 @@ class Settings:
     bridge_key: str = field(default="", repr=False)
     # Mostrar /docs y /openapi.json. Apagado por omisión en producción.
     api_docs: bool = False
+    # Traducción a pedido (docs/TRADUCCION.md). Sin clave, el botón Traducir
+    # del foro dice que no está disponible y no se gasta nada. La clave de la
+    # API de Anthropic va primero a Bitwarden (vr-produccion) y de ahí a Render.
+    translate_key: str = field(default="", repr=False)
+    translate_model: str = "claude-haiku-5-5"
+    # Topes: traducciones pagadas por visitante al día, y caracteres al mes
+    # entre todos (2 millones son unos pocos dólares con Claude Haiku 5.5).
+    translate_per_day: int = 40
+    translate_month_chars: int = 2_000_000
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -106,7 +115,24 @@ class Settings:
             contact_secret=os.environ.get("VR_CONTACT_SECRET", ""),
             bridge_key=os.environ.get("VR_BRIDGE_KEY", "").strip(),
             api_docs=os.environ.get("VR_API_DOCS", "").lower() in {"1", "true", "si", "sí"},
+            translate_key=os.environ.get("VR_TRADUCIR_CLAVE", "").strip(),
+            translate_model=os.environ.get("VR_TRADUCIR_MODELO", "claude-haiku-5-5").strip() or "claude-haiku-5-5",
+            translate_per_day=int(os.environ.get("VR_TRADUCIR_POR_DIA", "40")),
+            translate_month_chars=int(os.environ.get("VR_TRADUCIR_MES_CARACTERES", "2000000")),
         )
+
+    def translator(self):
+        """Quien traduce a pedido, o None si no hay clave (no se gasta nada)."""
+        if not self.translate_key:
+            return None
+        from .traduccion import ClaudeTranslator
+
+        return ClaudeTranslator(self.translate_key, self.translate_model)
+
+    def translate_limits(self):
+        from .traduccion import Limits
+
+        return Limits(per_visitor_day=self.translate_per_day, month_chars=self.translate_month_chars)
 
     def contact_key(self) -> str:
         """La llave de los boletos del formulario de contacto (contact.py)."""

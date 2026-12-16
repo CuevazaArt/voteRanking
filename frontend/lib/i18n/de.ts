@@ -750,6 +750,11 @@ export const DE: Textos = {
       no_sign: "Diese Wallet kann noch nicht signieren, um ins Forum zu kommen.",
       practice_disabled: "Das Forum nimmt keine Übungs-Wallets an. Zum Schreiben braucht es Xaman, das auf der Website noch nicht bereit ist. Lesen bleibt für alle offen.",
       grouping_ranking: "Dieses Ranking zählt die Stimmen seiner Regionen zusammen: Runden werden im Ranking jeder Region eröffnet.",
+      translation_off: "Die Übersetzung ist gerade nicht verfügbar.",
+      translation_limit: "Du hast heute schon viele Übersetzungen angefordert. Versuch es morgen wieder.",
+      translation_month: "Die Übersetzungen für diesen Monat sind aufgebraucht. Versuch es nächsten Monat wieder.",
+      translation_failed: "Die Übersetzung hat gerade nicht geklappt. Versuch es gleich noch einmal.",
+      bad_lang: "Diese Sprache gibt es auf der Seite nicht.",
       entrar: "Die Anmeldung im Forum hat nicht geklappt.",
       // Avisos del servidor del foro.
       bad_challenge: "Die Anfrage ist abgelaufen oder wurde schon benutzt. Versuch es noch einmal.",
@@ -816,6 +821,14 @@ export const DE: Textos = {
       abrio: (hace: string) => `hat den Thread ${hace} eröffnet`,
       respondio: (hace: string) => `hat ${hace} geantwortet`,
       retirado: "Wer das geschrieben hat, hat die Nachricht zurückgezogen.",
+      /** El botón para leer un mensaje en el idioma de la página (docs/TRADUCCION.md). */
+      traduccion: {
+        traducir: "Übersetzen",
+        verOriginal: "Original ansehen",
+        traduciendo: "Wird übersetzt…",
+        automatica: "Automatische Übersetzung",
+        escritoEn: "Geschrieben auf",
+      },
       ocultoRevision: "Nachricht von der Moderation ausgeblendet, solange sie geprüft wird.",
       ocultoMod: (motivo: string) => `Ausgeblendet${motivo ? `: ${motivo}` : ""}. Nur die Moderation sieht das.`,
       confirmarRetiro: "Deine Nachricht zurückziehen? Ihr Text wird für immer gelöscht.",
@@ -972,6 +985,28 @@ export const DE: Textos = {
 
   /** La página de moderación: la cola del equipo, sus herramientas y el registro público. */
   moderacion: {
+    /** La revisión de las traducciones del catálogo (docs/TRADUCCION.md). */
+    traducciones: {
+      tituloDePagina: "Katalogübersetzungen",
+      titulo: "Katalogübersetzungen",
+      entrada: "Die Fragen der Rankings und die Namen im Netz sind auf Spanisch geschrieben. Hier prüft das Team ihre Übersetzung in jede Sprache: Was nicht geprüft ist, erscheint auf der Seite als automatische Übersetzung.",
+      soloStaff: "Nur das Team prüft Übersetzungen.",
+      idioma: "Sprache",
+      filtro: "Zeigen",
+      pendientes: "Zu prüfen",
+      todas: "Alle",
+      cargando: "Übersetzungen werden geladen…",
+      nada: "In dieser Sprache gibt es nichts zu prüfen.",
+      original: "Original",
+      dondeSale: "Erscheint in",
+      traduccion: "Übersetzung",
+      aprobar: "Speichern und freigeben",
+      guardado: "Gespeichert.",
+      estados: {"missing": "Nicht übersetzt", "draft": "Automatischer Entwurf", "reviewed": "Geprüft"},
+      cuenta: "{revisadas} geprüft, {borradores} Entwürfe und {faltan} nicht übersetzt.",
+      mes: "Forumsübersetzung: {usado} von {tope} Zeichen in diesem Monat.",
+      apagada: "Die Forumsübersetzung ist aus: Der Schlüssel des Anbieters fehlt.",
+    },
     tituloDePagina: "Moderation des Forums",
     titulo: "Moderation",
     entrada:
@@ -1005,8 +1040,10 @@ export const DE: Textos = {
         nomination_rejected: "Nominierung abgelehnt: {que}",
         round_closed: "Liste geschlossen: {que}",
         list_anchored: "Fingerabdruck auf XRPL veröffentlicht: {que}",
+        translation_saved: "{que} geprüft",
       },
       objetos: {
+        translation: "Katalogübersetzung",
         post: "eine Nachricht",
         thread: "ein Thread",
         member: "eine Wallet",
