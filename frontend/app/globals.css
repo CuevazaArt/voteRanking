@@ -428,6 +428,12 @@ th { font-weight: 700; color: var(--muted); }
 }
 .facts { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; margin: 6px 0; color: var(--muted); }
 .family { margin-top: 10px; }
+/* Rankings hermanos por región (docs/REGIONES.md) */
+.chip-note { font-size: 0.78rem; font-weight: 400; opacity: 0.85; white-space: pre; }
+.region-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; list-style: none; padding: 0; margin: 12px 0 0; }
+.region-list li { display: flex; flex-direction: column; gap: 4px; }
+.region-meta { color: var(--muted); font-size: 0.9rem; }
+.region-meta strong { color: var(--text); }
 
 .tabs { display: flex; gap: 6px; margin: 14px 0; flex-wrap: wrap; }
 .tab {

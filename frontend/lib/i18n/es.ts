@@ -307,6 +307,30 @@ export const ES = {
     estadoDeTemporada: { current: "en curso", upcoming: "por empezar", closed: "cerrada" },
     general: "General",
     familia: { etiqueta: "Dimensiones de este ranking", titulo: "Míralo por dimensión:" },
+    /** Rankings hermanos por región y el que los agrupa (docs/REGIONES.md). */
+    regiones: {
+      etiqueta: "Este ranking por región",
+      titulo: "Míralo por región:",
+      todas: "Todas las regiones",
+      tuya: "tu región",
+      /** En la cabecera del ranking que agrupa. */
+      suma: (n: number) => `Suma los votos de ${cuenta(n, "región", "regiones")}, voto por voto.`,
+      /** En la cabecera de un hermano; {todas} es el enlace al ranking que agrupa. */
+      hermano: (region: string) => `Región ${region}. Sus votos también cuentan en {todas:todas las regiones}.`,
+      votar: {
+        titulo: "Vota en tu región",
+        entrada: "Aquí no se vota: este ranking suma los votos de sus regiones. Tu wallet tiene un voto gratis en cada una.",
+        ir: (region: string) => `Votar en ${region}`,
+        votos: (n: number) => votos(n),
+      },
+      grafica: {
+        /** Una región con sus votos, dentro del resumen. */
+        parte: (region: string, n: number) => `${region}, ${votos(n)}`,
+        resumen: (partes: string[]) => `Por región: ${partes.join("; ")}.`,
+        total: "Total",
+        tabla: "Votos de cada candidato por región",
+      },
+    },
     migas: { etiqueta: "Estás en", inicio: "Inicio" },
     datos: {
       /** `rango` llega ya escrito ("del 1 dic 2026 al 28 feb 2027"). */
@@ -471,6 +495,8 @@ export const ES = {
     prueba: "Prueba con otra palabra, o explora {rankings:todos los rankings} y {red:la red}.",
     rankings: "Rankings",
     dimension: (nombre: string) => `dimensión ${nombre}`,
+    region: (nombre: string) => `región ${nombre}`,
+    todasLasRegiones: "todas las regiones",
     candidatos: "Candidatos",
     /** En qué lugar va un candidato en un ranking; {ranking} es el enlace al ranking. */
     conLugar: (puesto: number) => `${lugar(puesto)} en {ranking}`,
@@ -594,6 +620,7 @@ export const ES = {
       cooldown: "Todavía no pasa el tiempo de espera para mover tu voto gratis.",
       paid_cap: "Ya usaste todos tus votos pagados de esta temporada.",
       archived_ranking: "Ese ranking ya fue archivado: no recibe votos.",
+      grouping_ranking: "Ese ranking suma los votos de sus regiones: se vota en el ranking de cada región.",
       payment_failed: "El pago falló en la red, así que no se contó como voto.",
       otro: "El pago no contó porque no cumplió las reglas del voto.",
     },
@@ -705,6 +732,7 @@ export const ES = {
       bad_data: "Revisa los datos: algo no tiene el formato esperado.",
       no_sign: "Esta wallet todavía no puede firmar para entrar al foro.",
       practice_disabled: "Este servidor no acepta wallets de práctica en el foro. Conecta Xaman para entrar.",
+      grouping_ranking: "Este ranking suma los votos de sus regiones: las rondas se abren en el ranking de cada región.",
       admin_only: "Solo el admin puede pausar o quitar la pausa a alguien de moderación.",
       entrar: "No se pudo entrar al foro.",
     } as Record<string, string>,
@@ -1125,6 +1153,7 @@ export const ES = {
       motivos: {
         tema: "Elige a tu favorito dentro de este tema",
         dimension: "Otra mirada al mismo ranking",
+        region: "El mismo ranking en otra región: ahí tienes otro voto gratis",
         tendencia: (recientes: number) => (recientes > 0
           ? `En tendencia: ${votos(recientes)} esta semana`
           : "En tendencia esta semana"),

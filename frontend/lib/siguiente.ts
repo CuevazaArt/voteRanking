@@ -1,9 +1,10 @@
 // "Sigue votando": a dónde invitar a un fan cuando su voto queda confirmado.
 // Primero lo más cercano a lo que acaba de votar (el ranking del tema que
-// eligió en la portada, las otras dimensiones del mismo ranking) y después lo
-// que más se mueve en el sitio. Lógica pura, con prueba.
+// eligió en la portada, el mismo ranking en otras regiones, las otras
+// dimensiones del mismo ranking) y después lo que más se mueve en el sitio.
+// Lógica pura, con prueba.
 
-export type Motivo = "tema" | "dimension" | "tendencia";
+export type Motivo = "tema" | "dimension" | "region" | "tendencia";
 
 export type Sugerencia = {
   community: string;
@@ -15,7 +16,8 @@ export type Sugerencia = {
 };
 
 type Lugar = { community: string; ranking: string };
-type Hermano = { ranking: string; title: string };
+/** Un hermano: otra dimensión del ranking o, con `motivo: "region"`, el mismo ranking en otra región. */
+type Hermano = { ranking: string; title: string; motivo?: "dimension" | "region" };
 type Tendencia = Lugar & { title: string; recent_votes: number };
 
 const clave = (l: Lugar) => `${l.community}/${l.ranking}`;
@@ -34,8 +36,9 @@ export function unir(aqui: Lugar | null, limite: number, ...listas: (Sugerencia 
 }
 
 /**
- * Las sugerencias de una página de ranking: sus hermanos (el general y las
- * otras dimensiones) y, para completar, las tendencias del sitio.
+ * Las sugerencias de una página de ranking: sus hermanos (el general, las
+ * otras dimensiones y el mismo ranking en otras regiones, donde la wallet
+ * tiene otro voto gratis) y, para completar, las tendencias del sitio.
  */
 export function siguientes(
   aqui: Lugar, hermanos: Hermano[], tendencias: Tendencia[], limite = 3,
@@ -44,7 +47,7 @@ export function siguientes(
     aqui, limite,
     // Con muchos hermanos se deja lugar a una tendencia: salir del tema también invita.
     hermanos.slice(0, Math.max(1, limite - 1)).map((h) => ({
-      community: aqui.community, ranking: h.ranking, title: h.title, motivo: "dimension" as const,
+      community: aqui.community, ranking: h.ranking, title: h.title, motivo: h.motivo ?? ("dimension" as const),
     })),
     deTendencias(tendencias),
   );

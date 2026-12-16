@@ -31,6 +31,7 @@
 | [docs/APOYO.md](docs/APOYO.md) | El botón Apoyar: aporte voluntario en XRP de prueba, por qué no cuenta como voto y cómo sumar otras formas. |
 | [docs/COMPARTIR.md](docs/COMPARTIR.md) | Los botones para compartir en redes: cuáles funcionan, cuáles esperan, reglas de marca y la imagen de vista previa. |
 | [docs/IDIOMAS.md](docs/IDIOMAS.md) | Los seis idiomas de la web, el botón de idioma y cómo sumar otro. |
+| [docs/REGIONES.md](docs/REGIONES.md) | Rankings hermanos por región y el que los agrupa: las cinco elecciones, cómo suma y qué falta. |
 | [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md) | Paso a paso para abrir Vercel, Render y Neon y publicar. |
 | [docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md) | El foro propio y el ciclo de cada ranking, de la postulación a la lista final con su huella en XRPL. |
 | [docs/CATALOGOS.md](docs/CATALOGOS.md) | Los catálogos fundadores, con sus títulos y textos. |

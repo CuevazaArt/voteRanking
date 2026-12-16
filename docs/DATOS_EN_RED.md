@@ -53,6 +53,8 @@ Si no, se guarda con el motivo: ranking desconocido, ranking archivado (desde el
 
 **Pagos que fallaron en la red.** Un pago puede quedar registrado en el ledger con un resultado distinto de éxito (en XRPL, los códigos `tec*`, por ejemplo por falta de fondos): la red cobra la comisión, pero el pago no entrega nada. Si lleva un memo de voto válido, el lector lo guarda en la bitácora con su resultado (`tx_result`) y monto 0, y le da el veredicto *rechazado* con el motivo `payment_failed` ("el pago falló en la red"). No cuenta, no gasta el voto gratis y no se devuelve nada. Así la web siempre recibe una respuesta. Decidido por el dueño el 15 de diciembre de 2026.
 
+**Votos al ranking que agrupa por región.** Un ranking que agrupa a sus hermanos por región ([REGIONES.md](REGIONES.md)) no recibe votos: suma los de sus hermanos. Un pago de voto dirigido a él queda en la bitácora con el veredicto *rechazado* y el motivo `grouping_ranking`. No cuenta ni gasta el voto gratis, y la web le dice al fan que se vota en el ranking de cada región. Aceptado por el dueño el 16 de diciembre de 2026.
+
 ### 4.2 El voto gratis y los pagados
 
 - El **primer voto** de una wallet en una temporada de un ranking es su **voto gratis**.

@@ -5,6 +5,7 @@ import SearchBox from "@/components/SearchBox";
 import { fetchSearch } from "@/lib/api";
 import { parseQuery, pretty } from "@/lib/explorer";
 import { alternativas, textos } from "@/lib/i18n";
+import { primeroTuRegion, regionDeIdioma } from "@/lib/regiones";
 
 type Params = Promise<{ lang: string }>;
 type SearchParams = Promise<{ q?: string | string[] }>;
@@ -34,6 +35,9 @@ export default async function SearchPage({ params, searchParams }: { params: Par
   }
   const { data, demo } = await fetchSearch(q);
   const total = data.rankings.length + data.candidates.length + data.nodes.length;
+  // Todo sigue en la lista: los rankings de tu región van primero, luego los
+  // que son para todos y al final los de las demás regiones (docs/REGIONES.md).
+  const rankings = primeroTuRegion(data.rankings, regionDeIdioma(lang), (r) => r.region);
   return (
     <>
       <h1>{t.titulo}</h1>
@@ -58,10 +62,16 @@ export default async function SearchPage({ params, searchParams }: { params: Par
         <section aria-labelledby="res-rankings" className="results">
           <h2 id="res-rankings">{t.rankings}</h2>
           <ul>
-            {data.rankings.map((r) => (
+            {rankings.map((r) => (
               <li key={`${r.community}/${r.ranking}`}>
                 <Enlace href={href(r.community, r.ranking)}>{r.title}</Enlace>
-                <small>{punto}{r.community_name ?? pretty(r.community)}{r.dimension_name ? `${punto}${t.dimension(r.dimension_name)}` : ""}</small>
+                <small>
+                  {punto}{r.community_name ?? pretty(r.community)}{r.dimension_name ? `${punto}${t.dimension(r.dimension_name)}` : ""}
+                  {r.region && r.region_name && (
+                    `${punto}${t.region(r.region_name)}`
+                  )}
+                  {r.is_group && `${punto}${t.todasLasRegiones}`}
+                </small>
               </li>
             ))}
           </ul>
