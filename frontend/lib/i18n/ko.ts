@@ -458,6 +458,9 @@ export const KO: Textos = {
       categoria: "카테고리",
       dimension: "부문",
       candidato: "후보",
+      region: "지역",
+      clase: "분류",
+      tipo: "유형",
       otro: "기타",
     },
   },
@@ -714,6 +717,14 @@ export const KO: Textos = {
       no_sign: "이 지갑은 아직 포럼 로그인용 서명을 할 수 없어요.",
       practice_disabled: "포럼은 연습용 지갑을 받지 않아요. 글을 쓰려면 Xaman이 필요한데, 사이트에서는 아직 준비 중이에요. 읽기는 누구나 할 수 있어요.",
       grouping_ranking: "이 랭킹은 각 지역의 표를 더하는 랭킹이에요. 라운드는 지역별 랭킹에서 열어요.",
+      translation_off: "지금은 번역을 쓸 수 없어요.",
+      translation_limit: "오늘은 번역을 많이 요청했어요. 내일 다시 시도해 주세요.",
+      translation_month: "이번 달 번역을 모두 썼어요. 다음 달에 다시 시도해 주세요.",
+      translation_failed: "지금은 번역하지 못했어요. 잠시 후 다시 시도해 주세요.",
+      bad_text: "번역은 1자에서 4000자 사이여야 해요.",
+      same_lang: "그 글은 이미 그 언어로 쓰여 있어요.",
+      bad_status: "그런 상태는 없어요.",
+      bad_lang: "그 언어는 이 사이트에 없어요.",
       entrar: "포럼에 로그인하지 못했어요.",
       // Los códigos del servidor del foro.
       bad_challenge: "인증 요청이 만료됐거나 이미 사용됐어요. 다시 시도해 주세요.",
@@ -779,6 +790,14 @@ export const KO: Textos = {
       abrio: (hace: string) => `${hace} 스레드를 열었어요`,
       respondio: (hace: string) => `${hace} 답글을 달았어요`,
       retirado: "작성자가 이 메시지를 내렸어요.",
+      /** El botón para leer un mensaje en el idioma de la página (docs/TRADUCCION.md). */
+      traduccion: {
+        traducir: "번역하기",
+        verOriginal: "원문 보기",
+        traduciendo: "번역 중…",
+        automatica: "자동 번역",
+        escritoEn: "원문 언어:",
+      },
       ocultoRevision: "검토하는 동안 모더레이션으로 숨긴 메시지예요.",
       ocultoMod: (motivo: string) => `숨김${motivo ? `: ${motivo}` : ""}. 모더레이터에게만 보여요.`,
       confirmarRetiro: "내 메시지를 내릴까요? 내용은 영구적으로 지워져요.",
@@ -932,6 +951,28 @@ export const KO: Textos = {
 
   /** La página de moderación: la cola del equipo, sus herramientas y el registro público. */
   moderacion: {
+    /** La revisión de las traducciones del catálogo (docs/TRADUCCION.md). */
+    traducciones: {
+      tituloDePagina: "카탈로그 번역",
+      titulo: "카탈로그 번역",
+      entrada: "랭킹 질문과 네트워크 이름은 스페인어로 쓰여 있어요. 여기서 스태프가 언어별 번역을 검토해요. 검토하지 않은 번역은 사이트에 자동 번역으로 표시돼요.",
+      soloStaff: "번역 검토는 스태프만 할 수 있어요.",
+      idioma: "언어",
+      filtro: "보기",
+      pendientes: "검토 대기",
+      todas: "전체",
+      cargando: "번역 불러오는 중…",
+      nada: "이 언어로 검토할 항목이 없어요.",
+      original: "원문",
+      dondeSale: "표시 위치",
+      traduccion: "번역",
+      aprobar: "저장하고 승인",
+      guardado: "저장했어요.",
+      estados: {"missing": "번역 없음", "draft": "자동 번역 초안", "reviewed": "검토 완료"},
+      cuenta: "검토 완료 {revisadas}개, 초안 {borradores}개, 번역 없음 {faltan}개.",
+      mes: "포럼 번역: 이번 달 {tope}자 중 {usado}자.",
+      apagada: "포럼 번역이 꺼져 있어요. 제공자 키가 없어요.",
+    },
     tituloDePagina: "포럼 모더레이션",
     titulo: "모더레이션",
     entrada:
@@ -966,8 +1007,10 @@ export const KO: Textos = {
         nomination_rejected: "후보 추천 반려: {que}",
         round_closed: "명단 확정: {que}",
         list_anchored: "XRPL에 해시 게시: {que}",
+        translation_saved: "{que} 검토",
       },
       objetos: {
+        translation: "카탈로그 번역",
         post: "메시지",
         thread: "스레드",
         member: "지갑",
@@ -1031,28 +1074,97 @@ export const KO: Textos = {
 
   /** La guía para crear una wallet de prueba. `{b:…}` va en negritas. */
   guia: {
-    titulo: "테스트용 지갑 만들기",
-    descripcion: "실제 돈 없이 voteRanking에서 투표할 수 있도록, XRPL Testnet에서 쓸 Xaman 지갑을 만드는 방법이에요.",
+    titulo: "내 지갑과 첫 투표",
+    descripcion:
+      "초보자 가이드: 지갑이 무엇인지, XRPL Testnet에서 Xaman으로 무료 지갑을 만드는 방법, voteRanking에서 첫 투표를 하는 방법이에요.",
     entrada:
-      "투표하려면 지갑이 필요해요. 지금 단계에서는 모든 것이 XRPL Testnet에서 이루어져요. "
-      + "Testnet은 연습용 네트워크라서 XRP도 테스트용이고 돈으로서 가치가 없어요. 아무것도 살 필요가 없어요.",
-    pasos: {
-      titulo: "여섯 단계",
-      /** Los menús de Xaman van en inglés, tal como salen en la app; la partícula va fuera de la marca. */
+      "블록체인이나 암호화폐를 하나도 몰라도 괜찮아요. 여기서 처음부터 한 단계씩 설명해 드릴게요. "
+      + "지금은 모든 것이 연습용 네트워크에서 이루어져요. 진짜 돈을 쓰지 않고, 아무것도 살 필요가 없어요.",
+    palabras: {
+      titulo: "먼저, 여덟 가지 단어",
+      entrada: "이 가이드와 Xaman에서 보게 될 단어들이에요. 뜻은 이래요.",
       lista: [
-        "공식 앱 스토어에서 휴대폰에 {b:Xaman}을 설치하고, 앱 안에서 새 계정을 만드세요. "
-        + "실제 XRP가 든 계정 말고 테스트 전용 새 계정을 쓰세요.",
-        "Xaman이 계정을 복구할 때 쓰는 비밀 단어나 숫자를 알려 줘요. 종이에 적어서 보관하세요. "
-        + "{b:절대 누구에게도 알려 주지 마세요}. voteRanking도, 고객 지원 담당자도 절대 물어보지 않아요.",
-        "Xaman에서 {b:Settings}, {b:Advanced} 순서로 열고 {b:Developer mode}를 켜세요.",
-        "홈 화면으로 돌아가 오른쪽 위의 네트워크 버튼을 누르고 {b:XRPL Testnet}을 선택하세요.",
-        "{b:Activate your account}를 누르고 안내를 따라가세요. 끝나면 계정에 테스트용 XRP가 보여요. "
-        + "앱에서 안내가 나오지 않으면 {llave:xrpl.org의 테스트용 XRP 포셋(faucet)}에서 받을 수 있어요.",
-        "voteRanking으로 돌아와 랭킹을 열고 {b:투표하기}를 누르세요. 페이지가 Xaman 연결을 요청하면, Xaman에서 내 표에 서명하면 돼요.",
+        {
+          palabra: "블록체인",
+          explicacion:
+            "수천 대의 컴퓨터가 함께 쓰는 거대한 공책이에요. 한 번 적힌 내용은 지우거나 바꿀 수 없고, "
+            + "누구나 읽을 수 있어요. 그래서 아무도 표로 속임수를 쓸 수 없어요.",
+        },
+        {
+          palabra: "XRPL",
+          explicacion: "voteRanking이 쓰는 공책의 이름, XRP Ledger예요. 여기서 쓰는 돈을 XRP라고 해요.",
+        },
+        {
+          palabra: "Testnet",
+          explicacion:
+            "XRPL의 연습용 복사본이에요. 똑같이 작동하지만 XRP는 장난감 돈이라 가치가 없고 무료로 받을 수 있어요.",
+        },
+        {
+          palabra: "지갑",
+          explicacion:
+            "나만의 디지털 지갑이에요. XRP를 보관하고 서명할 수 있게 해 줘요. {b:Xaman}은 휴대폰용 무료 지갑 앱이에요.",
+        },
+        {
+          palabra: "주소",
+          explicacion:
+            "지갑의 공개 이름으로, 계좌번호 같은 거예요. 알파벳 r로 시작해요. 다른 사람에게 보여 줘도 괜찮아요.",
+        },
+        {
+          palabra: "비밀 문구",
+          explicacion:
+            "지갑을 되찾을 때 쓰라고 Xaman이 주는 단어들이에요. 집 열쇠와 같아서 "
+            + "그걸 가진 사람이 내 지갑을 가져가요. {b:절대 아무에게도 보여 주지 마세요}.",
+        },
+        {
+          palabra: "서명",
+          explicacion:
+            "휴대폰으로 \"네, 제가 한 거예요\"라고 말하는 거예요. 모든 표는 Xaman에서 서명하고, 내 서명 없이는 아무도 나 대신 투표할 수 없어요.",
+        },
+        {
+          palabra: "포셋(faucet)",
+          explicacion: "테스트용 XRP를 무료로 주는 페이지예요. 필요할 때 트는 수도꼭지 같은 거예요.",
+        },
+      ],
+    },
+    pasos: {
+      titulo: "여섯 단계로 지갑 만들기",
+      lista: [
+        "공식 앱스토어에서 휴대폰에 {b:Xaman}을 설치하세요. 무료예요.",
+        "Xaman을 열고 새 계정을 만드세요. 연습용으로만 쓰고, 진짜 XRP가 든 계정은 쓰지 마세요.",
+        "Xaman이 비밀 문구를 보여 줘요. 종이에 적어서 잘 보관하세요. "
+        + "{b:사진을 찍거나 공유하지 마세요}. voteRanking도, 어떤 고객지원도 절대 물어보지 않아요.",
+        "테스트 모드를 켜세요. Xaman에서 {b:Settings}, {b:Advanced}를 차례로 열고 {b:Developer mode}를 켜요.",
+        "연습용 네트워크로 바꾸세요. {b:Home}에서 오른쪽 위 네트워크 버튼을 누르고 {b:XRPL Testnet}을 고르세요.",
+        "테스트용 XRP를 받으세요. {b:Home}에서 {b:Activate your account}, 이어서 {b:Activate account}를 누르세요. "
+        + "곧 장난감 XRP가 들어와요(보통 1,000개). 안 나오면 주소를 복사해서 "
+        + "{grifo:xrpl.org의 테스트용 XRP 포셋}을 열고 {b:Testnet}을 고른 뒤 {b:Get Test XRP}를 누르세요.",
       ],
       nota:
-        "메뉴 이름은 Xaman에 나오는 그대로 영어로 적었어요. "
-        + "화면과 다른 점이 있으면 {ayuda:Xaman 공식 도움말}을 따라 주세요.",
+        "메뉴 이름이 영어인 건 Xaman에서 그렇게 나오기 때문이에요. "
+        + "다른 부분이 있으면 {ayuda:Xaman 공식 도움말}을 따라 주세요.",
+    },
+    voto: {
+      titulo: "첫 투표",
+      lista: [
+        "voteRanking에서 랭킹을 열고, 좋아하는 후보 옆의 {b:투표하기}를 누르세요.",
+        "{b:Xaman 연결하기}를 누르세요. 컴퓨터에서는 QR 코드가 나오니 Xaman으로 찍으세요. 휴대폰에서는 페이지에서 Xaman이 열려요.",
+        "{b:…에 내 무료 표 주기}를 고르세요. 시즌마다 첫 표는 무료예요.",
+        "Xaman이 서명할 내용을 보여 줘요. 두 가지를 확인하세요. {b:XRPL Testnet}이라고 적혀 있는지, "
+        + "금액이 아주 작은지(무료 표는 0.000001 XRP).",
+        "모두 괜찮으면 밀어서 서명하세요. 뭔가 이상하면 취소하세요. 아무것도 보내지지 않아요.",
+        "voteRanking으로 돌아가세요. 먼저 {b:서명 완료!}가 보이고, 몇 초 뒤 {b:투표 확정!}이 떠요. 이제 투표 끝!",
+      ],
+      pagado:
+        "좋아하는 후보를 더 밀어주고 싶나요? 테스트용 XRP로 유료 표를 더할 수 있어요. "
+        + "한 표마다 조금씩 비싸지고, 서명하기 전에 페이지가 가격을 알려 줘요.",
+    },
+    cuidado: {
+      titulo: "나를 지키는 세 가지 규칙",
+      lista: [
+        "비밀 문구는 나만의 것이에요. 누가 달라고 하면 함정이에요.",
+        "voteRanking은 내 키를 절대 보지 못해요. 보이는 건 주소와 내가 서명한 표뿐이에요.",
+        "이해한 것만 서명하세요. Xaman에 다른 네트워크나 다른 금액이 나오면 취소하세요.",
+      ],
     },
     dudas: {
       titulo: "자주 묻는 질문",
@@ -1060,22 +1172,34 @@ export const KO: Textos = {
         {
           pregunta: "투표하는 데 돈이 드나요?",
           respuesta:
-            "랭킹마다 시즌 첫 표는 무료이고 옮길 수 있어요. 그다음 표부터는 테스트용 XRP로 내는데, 돈으로서 가치는 없어요. "
-            + "한 표 한 표가 Testnet의 아주 작은 결제이고, 누구에게 투표하는지 적은 메모가 붙어요. "
+            "랭킹마다 시즌 첫 표는 무료이고 옮길 수 있어요. 그다음 표는 돈으로서 가치가 없는 "
+            + "테스트용 XRP로 내요. 한 표는 누구에게 투표하는지 적힌 메모가 붙은 Testnet의 아주 작은 결제예요. "
             + "그래서 누구나 표를 셀 수 있어요.",
         },
         {
-          pregunta: "지갑 없이 둘러볼 수 있나요?",
+          pregunta: "무료인데 왜 Xaman에 XRP를 보낸다고 나오나요?",
           respuesta:
-            "네. 랭킹, 차트, 순위 기록은 아무것도 연결하지 않아도 볼 수 있어요. 지갑은 투표할 때만 써요.",
+            "표가 공책에 적히려면 메모가 붙은 결제로 가야 하기 때문이에요. "
+            + "무료 표는 네트워크가 받는 가장 작은 금액인 0.000001 테스트용 XRP와, 그만큼 작은 수수료만 보내요.",
+        },
+        {
+          pregunta: "지갑 없이도 둘러볼 수 있나요?",
+          respuesta:
+            "네. 랭킹, 차트, 기록 모두 아무것도 연결하지 않고 볼 수 있어요. 지갑은 투표할 때만 써요.",
+        },
+        {
+          pregunta: "휴대폰을 잃어버리면요?",
+          respuesta:
+            "새 휴대폰에 Xaman을 설치하고 비밀 문구로 지갑을 되찾으면 돼요. 문구가 없으면 되찾을 방법이 없어요. "
+            + "그래서 종이에 적어 두는 거예요.",
         },
         {
           pregunta: "voteRanking은 내 지갑에서 무엇을 보나요?",
-          respuesta: "공개 주소와 내가 서명한 표만 봐요. 키는 절대 보지 않아요. 서명은 Xaman 안에서 이루어져요.",
+          respuesta: "공개 주소와 내가 서명한 표뿐이에요. 키는 절대 보지 않아요. 서명은 Xaman 안에서 이루어져요.",
         },
       ],
     },
-    verRankings: "랭킹 보러 가기",
+    verRankings: "랭킹 보기",
   },
 
   /** La página de muestra de la identidad "Verbena". */
@@ -1146,6 +1270,45 @@ export const KO: Textos = {
       fiesta: "축제 전체 보기",
       despedida: "작별 보기",
       gracias: "응원 감사 보기",
+    },
+    /** 이 페이지에 나오는 각 후보의 이름(카탈로그는 영어로 보관). */
+    nombres: {
+      "planeta-mercurio": "수성",
+      venus: "금성",
+      tierra: "지구",
+      marte: "화성",
+      jupiter: "목성",
+      saturno: "토성",
+      urano: "천왕성",
+      neptuno: "해왕성",
+      pluton: "명왕성(왜행성)",
+      pulpo: "문어",
+      "mariposa-monarca": "제왕나비",
+      ajolote: "아홀로틀",
+      "ballena-azul": "대왕고래",
+      colibri: "벌새",
+      girasol: "해바라기",
+      dalia: "달리아",
+      "flor-de-loto": "연꽃",
+      sandia: "수박",
+      fresa: "딸기",
+      aguacate: "아보카도",
+      hidrogeno: "수소",
+      oro: "금",
+      orion: "오리온자리",
+      "via-lactea": "은하수",
+      jaguar: "재규어",
+      jacaranda: "자카란다",
+      mole: "몰레",
+      mango: "망고",
+      azul: "파랑",
+      espiral: "나선",
+      pi: "원주율 (π)",
+      dragon: "드래곤",
+      silencio: "고요",
+      primavera: "봄",
+      viernes: "금요일",
+      domingo: "일요일",
     },
     imagenes: {
       titulo: "직접 그린 이미지",

@@ -24,7 +24,9 @@ export type ThreadSummary = {
   hidden: boolean;
   locked: boolean;
   hidden_reason?: string | null;
-  ranking: { community: string; slug: string; title: string } | null;
+  /** Idioma en que se escribió el título (docs/TRADUCCION.md). Sin él, inglés, el idioma base. */
+  lang?: string;
+  ranking: { community: string; slug: string; title: string; i18n?: Record<string, string> } | null;
   nomination: { id: number; status: NominationStatus } | null;
 };
 
@@ -40,6 +42,8 @@ export type Post = {
   mine: boolean;
   open_reports?: number;
   hidden_reason?: string | null;
+  /** Idioma en que se escribió (docs/TRADUCCION.md). Sin él, inglés, el idioma base. */
+  lang?: string;
 };
 
 export type Thread = ThreadSummary & { posts: Post[] };
@@ -133,11 +137,13 @@ export const REPORT_REASONS = ["spam", "abuse", "off_topic", "illegal", "rights"
 export const LOG_ACTIONS = [
   "hide", "restore", "lock", "unlock", "auto_hide", "set_role", "mute", "unmute", "ranking_created",
   "round_opened", "nomination_approved", "nomination_merged", "nomination_rejected", "round_closed", "list_anchored",
+  "translation_saved",
 ] as const;
 
 /** Los códigos con que el servidor del foro (y el puente de la web) dicen que
- * algo no se pudo. Cada idioma que no es español trae su frase para cada uno
- * en `foro.errores`; la prueba de los diccionarios lo vigila. */
+ * algo no se pudo. El servidor contesta en inglés, el idioma base; cada idioma
+ * trae su frase para cada uno en `foro.errores`, y la prueba de los
+ * diccionarios lo vigila. */
 export const FORUM_CODES = [
   "bad_challenge", "bad_signature", "login_required", "master_disabled", "no_account", "forbidden", "muted", "admin_only",
   "practice_disabled", "signature_required", "not_found", "already_member", "bad_community", "bad_slug", "closed",
@@ -145,7 +151,7 @@ export const FORUM_CODES = [
   "not_open", "own_content", "pending", "round_open", "too_few", "bad_action", "bad_address", "bad_anchor",
   "bad_decision", "bad_kind", "bad_length", "bad_merge", "bad_reason", "bad_role", "bad_target", "bad_tx", "busy",
   "rate_limited", "chain_unavailable", "no_chain", "no_server", "bad_origin", "bridge_only", "too_big", "bad_server",
-  "grouping_ranking",
+  "grouping_ranking", "translation_off", "translation_limit", "translation_month", "translation_failed", "bad_lang",
 ] as const;
 
 const RANK: Record<Role, number> = { fan: 0, moderator: 1, admin: 2 };

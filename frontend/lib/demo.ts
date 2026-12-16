@@ -27,16 +27,16 @@ import type {
 } from "./types";
 
 const KIND_NAMES: Record<string, string> = {
-  comunidad: "Comunidad", categoria: "Categoría", dimension: "Dimensión", candidato: "Candidato",
+  comunidad: "Community", categoria: "Category", dimension: "Dimension", candidato: "Candidate",
 };
 
 const NODES: { kind: string; kind_name: string; slug: string; name: string }[] = [
-  ["comunidad", "magos", "Magos"], ["comunidad", "kaiju", "Kaiju"], ["comunidad", "pilotos", "Pilotos"],
-  ["categoria", "literatura-fantastica", "Literatura fantástica"], ["categoria", "comics", "Cómics"],
-  ["categoria", "cine-de-monstruos", "Cine de monstruos"], ["categoria", "formula-1", "Fórmula 1"],
-  ["dimension", "poder", "Poder"], ["dimension", "carisma", "Carisma"],
-  ["dimension", "velocidad", "Velocidad"], ["dimension", "constancia", "Constancia"],
-  ["candidato", "merlin", "Merlín"], ["candidato", "gandalf", "Gandalf"],
+  ["comunidad", "magos", "Wizards"], ["comunidad", "kaiju", "Kaiju"], ["comunidad", "pilotos", "Drivers"],
+  ["categoria", "literatura-fantastica", "Fantasy literature"], ["categoria", "comics", "Comics"],
+  ["categoria", "cine-de-monstruos", "Monster movies"], ["categoria", "formula-1", "Formula 1"],
+  ["dimension", "poder", "Power"], ["dimension", "carisma", "Charisma"],
+  ["dimension", "velocidad", "Speed"], ["dimension", "constancia", "Consistency"],
+  ["candidato", "merlin", "Merlin"], ["candidato", "gandalf", "Gandalf"],
   ["candidato", "dumbledore", "Dumbledore"], ["candidato", "rincewind", "Rincewind"],
   ["candidato", "zatanna", "Zatanna"], ["candidato", "godzilla", "Godzilla"],
   ["candidato", "ghidorah", "Ghidorah"], ["candidato", "mothra", "Mothra"],
@@ -69,19 +69,19 @@ type DemoRanking = {
 };
 
 const RANKINGS: DemoRanking[] = [
-  { community: "magos", ranking: "mas-poderoso", title: "¿Qué mago es el más poderoso?",
+  { community: "magos", ranking: "mas-poderoso", title: "Which wizard is the most powerful?",
     candidates: ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"], votes: 48 },
-  { community: "magos", ranking: "mas-carismatico", title: "¿Qué mago tiene más carisma?",
+  { community: "magos", ranking: "mas-carismatico", title: "Which wizard has the most charisma?",
     dimension: "carisma", general: "mas-poderoso",
     candidates: ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"], votes: 22 },
-  { community: "kaiju", ranking: "mas-temible", title: "¿Qué kaiju es el más temible?",
+  { community: "kaiju", ranking: "mas-temible", title: "Which kaiju is the most fearsome?",
     candidates: ["godzilla", "ghidorah", "mothra", "gamera"], votes: 36 },
-  { community: "pilotos", ranking: "mejor-de-la-historia", title: "¿Quién es el mejor piloto de la historia?",
+  { community: "pilotos", ranking: "mejor-de-la-historia", title: "Who is the greatest driver of all time?",
     candidates: ["senna", "schumacher", "hamilton", "fangio"], votes: 41 },
-  { community: "pilotos", ranking: "mas-veloz", title: "¿Quién es el piloto más veloz?",
+  { community: "pilotos", ranking: "mas-veloz", title: "Who is the fastest driver?",
     dimension: "velocidad", general: "mejor-de-la-historia",
     candidates: ["senna", "schumacher", "hamilton", "fangio"], votes: 18 },
-  { community: "pilotos", ranking: "mas-constante", title: "¿Quién es el piloto más constante?",
+  { community: "pilotos", ranking: "mas-constante", title: "Who is the most consistent driver?",
     dimension: "constancia", general: "mejor-de-la-historia",
     candidates: ["senna", "schumacher", "hamilton", "fangio"], votes: 15 },
 ];
@@ -89,7 +89,7 @@ const RANKINGS: DemoRanking[] = [
 // El ranking general de la portada: los fans votan qué tema les importa más.
 // Cada tema es un ranking de arriba (su comunidad). No sale en las listas.
 const GENERAL: DemoRanking = {
-  community: "voteranking", ranking: "gran-ranking", title: "¿Qué tema te importa más?",
+  community: "voteranking", ranking: "gran-ranking", title: "What topic matters most to you?",
   candidates: ["magos", "kaiju", "pilotos"], votes: 34,
 };
 
@@ -101,7 +101,7 @@ const REGION_NAMES: Record<string, string> = {
   "region-en": "English", "region-es": "Español", "region-ja": "日本語",
   "region-ko": "한국어", "region-pt": "Português", "region-de": "Deutsch",
 };
-const FAMILIA = { community: "postres", ranking: "mejor-postre", title: "¿Cuál es el mejor postre?" };
+const FAMILIA = { community: "postres", ranking: "mejor-postre", title: "What is the best dessert?" };
 type DemoHermano = DemoRanking & { region: string };
 const HERMANOS: DemoHermano[] = ([
   ["en", ["tarta-de-manzana", "brownie", "tarta-de-queso"], 21],
@@ -118,14 +118,14 @@ const HERMANOS: DemoHermano[] = ([
 const esElQueAgrupa = (community: string, ranking: string) =>
   community === FAMILIA.community && ranking === FAMILIA.ranking;
 const NODOS_DE_FAMILIA = [
-  ["tarta-de-manzana", "Tarta de manzana"], ["brownie", "Brownie"], ["tarta-de-queso", "Tarta de queso"],
-  ["flan", "Flan"], ["churros", "Churros"], ["tres-leches", "Tres leches"], ["mochi", "Mochi"],
+  ["tarta-de-manzana", "Apple pie"], ["brownie", "Brownie"], ["tarta-de-queso", "Cheesecake"],
+  ["flan", "Flan"], ["churros", "Churros"], ["tres-leches", "Tres leches cake"], ["mochi", "Mochi"],
   ["dorayaki", "Dorayaki"], ["bingsu", "Bingsu"], ["hotteok", "Hotteok"], ["brigadeiro", "Brigadeiro"],
-  ["pastel-de-nata", "Pastel de nata"], ["strudel", "Strudel de manzana"], ["selva-negra", "Selva negra"],
+  ["pastel-de-nata", "Pastel de nata"], ["strudel", "Apple strudel"], ["selva-negra", "Black Forest cake"],
 ].map(([slug, name]) => ({ kind: "candidato", kind_name: KIND_NAMES.candidato, slug, name }));
 
 const EXTRA_NAMES: Record<string, string> = {
-  voteranking: "voteRanking", postres: "Postres",
+  voteranking: "voteRanking", postres: "Desserts",
   ...Object.fromEntries(NODOS_DE_FAMILIA.map((n) => [n.slug, n.name])),
 };
 

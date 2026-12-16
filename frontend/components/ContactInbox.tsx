@@ -1,8 +1,8 @@
 "use client";
 import { useZonaLocal } from "@/components/Fecha";
 import { useCallback, useEffect, useState } from "react";
-import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
-import { useTextos } from "@/components/Idioma";
+import { ForumDoor, forumApi, useForum } from "@/components/ForumSession";
+import { useDecir, useTextos } from "@/components/Idioma";
 import { enlaceDeRespuesta, ESTADOS, type Bandeja, type Estado, type Mensaje } from "@/lib/contacto";
 import { fechaOficial } from "@/lib/fechas";
 import { can } from "@/lib/forum";
@@ -19,6 +19,7 @@ export default function ContactInbox() {
   const todos = useTextos();
   const zona = useZonaLocal();
   const t = todos.contacto.bandeja;
+  const decir = useDecir();
   const motivos = todos.contacto.formulario.motivos;
   const admin = can(member, "admin");
   const [filtro, setFiltro] = useState<Filtro>("new");
@@ -38,9 +39,9 @@ export default function ContactInbox() {
       setHayMas(datos.messages.length === POR_PAGINA);
       setFallo("");
     } catch (err) {
-      setFallo(err instanceof ForumProblem && err.message ? err.message : t.fallo);
+      setFallo(decir(err, t.fallo));
     }
-  }, [filtro, t]);
+  }, [filtro, t, decir]);
 
   useEffect(() => {
     if (!admin) { setMensajes(null); return; }
@@ -52,7 +53,7 @@ export default function ContactInbox() {
       await forumApi(`contacto/bandeja/${mensaje.id}`, { method: "POST", body: { status: estado } });
       await cargar();
     } catch (err) {
-      setFallo(err instanceof ForumProblem && err.message ? err.message : t.fallo);
+      setFallo(decir(err, t.fallo));
     }
   }
 

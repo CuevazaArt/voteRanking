@@ -109,35 +109,35 @@ def read_signed_challenge(signed_blob: str) -> tuple[str, str]:
     try:
         tx = decode(signed_blob.strip())
     except Exception as exc:  # el códec lanza varios tipos distintos
-        raise AuthError("No se pudo leer la firma de la wallet") from exc
+        raise AuthError("The wallet's signature couldn't be read") from exc
     if tx.get("TransactionType") != "AccountSet":
-        raise AuthError("La wallet firmó otra cosa, no el reto para entrar")
+        raise AuthError("The wallet signed something else, not the sign-in challenge")
     extra = set(tx) - _ALLOWED_FIELDS
     if extra:
-        raise AuthError("La firma trae cambios a la cuenta; por seguridad no se acepta")
+        raise AuthError("The signature carries account changes; for safety it isn't accepted")
     if int(tx.get("Flags", 0)) & ~_FULLY_CANONICAL:
-        raise AuthError("La firma trae cambios a la cuenta; por seguridad no se acepta")
+        raise AuthError("The signature carries account changes; for safety it isn't accepted")
     try:
         fee = int(tx.get("Fee", "0"))
     except (TypeError, ValueError):
         fee = -1
     if fee < 0 or fee > MAX_CHALLENGE_FEE_DROPS:
-        raise AuthError("La firma trae una comisión fuera de lo normal; por seguridad no se acepta")
+        raise AuthError("The signature carries an unusual fee; for safety it isn't accepted")
     signature = tx.pop("TxnSignature", None)
     public_key = tx.get("SigningPubKey") or ""
     if not signature or not public_key:
-        raise AuthError("Falta la firma (¿se firmó con multifirma?)")
+        raise AuthError("The signature is missing (was it signed with multisign?)")
     try:
         valid = is_valid_message(bytes.fromhex(encode_for_signing(tx)), bytes.fromhex(signature), public_key)
     except Exception:
         valid = False
     if not valid:
-        raise AuthError("La firma no es válida")
+        raise AuthError("The signature isn't valid")
     if derive_classic_address(public_key) != tx.get("Account"):
-        raise AuthError("Por ahora solo se puede entrar firmando con la llave maestra de la wallet")
+        raise AuthError("For now you can only sign in with the wallet's master key")
     text = _memo_text(tx)
     if text is None:
-        raise AuthError("La firma no trae el reto para entrar")
+        raise AuthError("The signature doesn't carry the sign-in challenge")
     return tx["Account"], text
 
 

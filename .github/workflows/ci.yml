@@ -47,7 +47,8 @@ jobs:
     # con cada corrida y se borra al terminar. No es la base de Neon.
     services:
       postgres:
-        image: postgres:17
+        # Espejo público de la imagen oficial: Docker Hub empezó a pedir credenciales a los runners (16 dic 2026).
+        image: public.ecr.aws/docker/library/postgres:17
         env:
           POSTGRES_PASSWORD: pruebas
           POSTGRES_DB: voteranking_test

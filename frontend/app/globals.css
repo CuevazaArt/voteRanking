@@ -855,6 +855,11 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .guide .banderines { flex-wrap: wrap; align-content: flex-start; }
 .guide ol { padding-left: 1.4rem; display: grid; gap: 10px; }
 .guide li::marker { font-weight: 800; color: var(--gold); }
+.guide ul { padding-left: 1.4rem; display: grid; gap: 8px; }
+/* Las palabras para principiantes: cada término en su color, la explicación debajo. */
+.guide .palabras { display: grid; gap: 14px; margin: 0; }
+.guide .palabras dt { font-weight: 800; color: var(--gold); }
+.guide .palabras dd { margin: 2px 0 0; }
 .share-card {
   display: grid; gap: 12px; justify-items: start; padding: 24px 20px;
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
@@ -1271,3 +1276,11 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   .folio { border-color: CanvasText; }
   .inbox-filters button[aria-pressed="true"] { outline: 2px solid Highlight; }
 }
+
+/* Traducciones (docs/TRADUCCION.md): de qué idioma viene un mensaje y su botón. */
+.traducible { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.traducible .link-button { min-height: 44px; }
+.traducible-auto { font-size: 0.85rem; color: var(--muted); font-style: italic; }
+.translation-list { list-style: none; padding: 0; display: grid; gap: 16px; }
+.translation-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
+.translation-item textarea { width: 100%; display: block; margin-top: 4px; }

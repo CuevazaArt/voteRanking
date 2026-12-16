@@ -212,14 +212,14 @@ def check_anchor(result: dict, project_account: str, community: str, ranking: st
     tx = result.get("tx_json") or result.get("tx") or result
     meta = result.get("meta") or {}
     if not result.get("validated"):
-        return "La transacción todavía no está validada en la cadena"
+        return "The transaction isn't validated on the chain yet"
     if meta.get("TransactionResult") != "tesSUCCESS":
-        return "La transacción no tuvo éxito en la cadena"
+        return "The transaction didn't succeed on the chain"
     if tx.get("Account") != project_account:
-        return "La huella debe publicarla la cuenta del proyecto"
+        return "The fingerprint must be published by the project account"
     if (tx.get("TransactionType") != "AccountSet" or any(field in tx for field in _ACCOUNT_CHANGES)
             or int(tx.get("Flags", 0) or 0) & ~_FULLY_CANONICAL):
-        return "La huella se publica con un AccountSet sin cambios"
+        return "The fingerprint is published with an AccountSet that changes nothing"
     expected = list_memo(community, ranking, round_number, digest)
     for wrapper in tx.get("Memos") or []:
         memo = wrapper.get("Memo", wrapper)
@@ -230,4 +230,4 @@ def check_anchor(result: dict, project_account: str, community: str, ranking: st
             continue
         if memo_type == expected["type"] and data == json.loads(expected["data"]):
             return None
-    return "El memo de la transacción no trae la huella de esta lista"
+    return "The transaction memo doesn't carry this list's fingerprint"

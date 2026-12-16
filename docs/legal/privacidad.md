@@ -16,6 +16,7 @@ voteRanking no puede borrar ni ocultar esos datos de la red.
 - **Dirección de wallet y votos**, leídos de XRPL para calcular rankings y el ranking de fans.
 - **Datos que decidas aportar**, como un alias, tu participación en el foro o el crédito de una donación.
 - **Lo que escribas en el formulario de contacto**: tu nombre, tu correo, el motivo y el mensaje, con su fecha, para poder atenderte. Solo lo lee el equipo. No se guarda tu dirección de internet: solo una huella que cambia cada día y sirve para limitar los envíos. El tiempo que se conservan estos mensajes está [pendiente].
+- **Traducciones del foro** (propuesta, ver `docs/TRADUCCION.md`): cuando alguien toca **Traducir** en un mensaje del foro, el texto de ese mensaje se envía a un proveedor de traducción automática y la traducción se guarda para mostrarla a quien la pida después. Para limitar cuántas traducciones pide cada visitante se guarda una huella que cambia cada día, no tu dirección de internet. Si retiras tu mensaje, también se borran sus traducciones guardadas.
 - **Datos técnicos mínimos** para operar el sitio (por ejemplo, registros del servidor), conservados el tiempo necesario.
 
 ## 3. Lo que no hacemos
@@ -27,6 +28,8 @@ voteRanking no puede borrar ni ocultar esos datos de la red.
 ## 4. Servicios de terceros
 
 Las wallets (por ejemplo Xaman) y los nodos de XRPL tienen sus propias políticas de privacidad.
+
+La traducción automática la hace Anthropic (modelo Claude), que recibe solo el texto del mensaje o del título que se pide traducir, sin la wallet de quien lo escribió ni de quien lo pide. Anthropic tiene su propia política de privacidad. [Pendiente: revisar con un abogado las condiciones de uso de datos del proveedor y si hace falta avisarlo junto al botón.]
 
 ## 5. Tus derechos
 

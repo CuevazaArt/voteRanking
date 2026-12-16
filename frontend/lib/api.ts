@@ -30,6 +30,7 @@ import type {
 } from "./types";
 import type { WalletVotes } from "./misVotos";
 import { emptyStatus, type VoteVerdict, type WalletStatus } from "./vote";
+import { conIdioma } from "./traduccion";
 
 export type * from "./types";
 export { pretty } from "./explorer";
@@ -68,42 +69,43 @@ async function getOrMissing<T>(path: string, fallback: () => T | null): Promise<
 const part = (s: string) => encodeURIComponent(s);
 const rankingPath = (community: string, ranking: string) => `/rankings/${part(community)}/${part(ranking)}`;
 
-export const fetchRankings = () => get<RankingSummary[]>("/rankings", demoRankings);
+// `lang` pide los textos del catálogo traducidos (docs/TRADUCCION.md).
+export const fetchRankings = (lang?: string) => get<RankingSummary[]>(conIdioma("/rankings", lang), demoRankings);
 
-export const fetchTrends = (days = 7, limit = 6) =>
-  get<Trends>(`/trends?days=${days}&limit=${limit}`, () => demoTrends(days, limit));
+export const fetchTrends = (days = 7, limit = 6, lang?: string) =>
+  get<Trends>(conIdioma(`/trends?days=${days}&limit=${limit}`, lang), () => demoTrends(days, limit));
 
 // La portada: el ranking general de temas y el pulso para la fiesta.
-export const fetchHome = () => get<Home>("/home", demoHome);
+export const fetchHome = (lang?: string) => get<Home>(conIdioma("/home", lang), demoHome);
 
-export const fetchSearch = (query: string) =>
-  get<SearchResult>(`/search?q=${part(query)}`, () => demoSearch(query));
+export const fetchSearch = (query: string, lang?: string) =>
+  get<SearchResult>(conIdioma(`/search?q=${part(query)}`, lang), () => demoSearch(query));
 
-export const fetchNetwork = () => get<Network>("/network", demoNetwork);
+export const fetchNetwork = (lang?: string) => get<Network>(conIdioma("/network", lang), demoNetwork);
 
 // Solo los votos vigentes: un voto gratis que se movió ya no suma donde estaba.
-export const fetchTimeline = async (): Promise<Loaded<TimelineVote[]>> => {
-  const loaded = await get<TimelineVote[]>("/timeline", demoTimeline);
+export const fetchTimeline = async (lang?: string): Promise<Loaded<TimelineVote[]>> => {
+  const loaded = await get<TimelineVote[]>(conIdioma("/timeline", lang), demoTimeline);
   return { ...loaded, data: loaded.data.filter((v) => v.in_force !== false) };
 };
 
-export function fetchRanking(community: string, ranking: string, view: View = "today", season?: number) {
+export function fetchRanking(community: string, ranking: string, view: View = "today", season?: number, lang?: string) {
   const query = view === "alltime" ? "?view=alltime" : season ? `?season=${season}` : "";
-  return get<RankingRow[]>(`${rankingPath(community, ranking)}${query}`, () => demoRanking(community, ranking, view));
+  return get<RankingRow[]>(conIdioma(`${rankingPath(community, ranking)}${query}`, lang), () => demoRanking(community, ranking, view));
 }
 
-export const fetchRankingInfo = (community: string, ranking: string) =>
-  getOrMissing<RankingInfo>(`${rankingPath(community, ranking)}/info`, () => demoInfo(community, ranking));
+export const fetchRankingInfo = (community: string, ranking: string, lang?: string) =>
+  getOrMissing<RankingInfo>(conIdioma(`${rankingPath(community, ranking)}/info`, lang), () => demoInfo(community, ranking));
 
-export const fetchHistory = (community: string, ranking: string, season?: number) =>
+export const fetchHistory = (community: string, ranking: string, season?: number, lang?: string) =>
   get<History>(
-    `${rankingPath(community, ranking)}/history${season ? `?season=${season}` : ""}`,
+    conIdioma(`${rankingPath(community, ranking)}/history${season ? `?season=${season}` : ""}`, lang),
     () => demoHistory(community, ranking),
   );
 
-export const fetchRadar = (community: string, ranking: string, view: View = "today") =>
+export const fetchRadar = (community: string, ranking: string, view: View = "today", lang?: string) =>
   getOrMissing<Radar>(
-    `${rankingPath(community, ranking)}/radar${view === "alltime" ? "?view=alltime" : ""}`,
+    conIdioma(`${rankingPath(community, ranking)}/radar${view === "alltime" ? "?view=alltime" : ""}`, lang),
     () => demoRadar(community, ranking, view),
   );
 
@@ -143,10 +145,10 @@ export async function fetchWalletStatus(
 
 // Los rankings donde una wallet tiene votos vigentes esta temporada (la página
 // "Mis votos"). Nunca se guarda en caché. `null` si el lector no responde.
-export async function fetchWalletVotes(wallet: string, chain = "xrpl-testnet"): Promise<WalletVotes | null> {
+export async function fetchWalletVotes(wallet: string, chain = "xrpl-testnet", lang?: string): Promise<WalletVotes | null> {
   if (!BASE) return null;
   try {
-    const res = await fetch(`${BASE}/wallets/${part(wallet)}/votes?chain=${part(chain)}`, { cache: "no-store" });
+    const res = await fetch(`${BASE}${conIdioma(`/wallets/${part(wallet)}/votes?chain=${part(chain)}`, lang)}`, { cache: "no-store" });
     if (!res.ok) return null;
     const data = (await res.json()) as Partial<WalletVotes>;
     if (!Array.isArray(data.rankings)) return null;

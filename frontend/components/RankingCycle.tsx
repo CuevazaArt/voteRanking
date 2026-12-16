@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
-import { Enlace, useDecir, useRuta, useTextos } from "@/components/Idioma";
+import { Enlace, useDecir, useIdioma, useRuta, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import { useZonaLocal } from "@/components/Fecha";
 import { useWallet } from "@/components/WalletProvider";
@@ -236,6 +236,7 @@ function Nominate({ path, onDone }: { path: string; onDone: () => void }) {
   const ruta = useRuta();
   const todos = useTextos();
   const t = todos.ciclo.postular;
+  const idioma = useIdioma();
   const decir = useDecir();
   const [name, setName] = useState("");
   const [why, setWhy] = useState("");
@@ -250,7 +251,7 @@ function Nominate({ path, onDone }: { path: string; onDone: () => void }) {
     if (check) return;
     setBusy(true);
     try {
-      const created = await forumApi<{ thread_id: number }>(`${path}/postulaciones`, { method: "POST", body: { name, description: why } });
+      const created = await forumApi<{ thread_id: number }>(`${path}/postulaciones`, { method: "POST", body: { name, description: why, lang: idioma } });
       setName("");
       setWhy("");
       onDone();

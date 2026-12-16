@@ -102,12 +102,12 @@ def test_check_anchor_accepts_only_the_project_publishing_this_list():
         return ciclo.check_anchor({**good, "tx_json": tx, **changes}, "rProyecto", "dragones",
                                   "mas-temido", 1, digest)
 
-    assert "validada" in broken(validated=False)
-    assert "éxito" in broken(meta={"TransactionResult": "tecNO_DST"})
-    assert "cuenta del proyecto" in broken(tx={"Account": "rOtro"})
-    assert "sin cambios" in broken(tx={"SetFlag": 8})
-    assert "sin cambios" in broken(tx={"Flags": 0x00010000})  # pedir etiqueta de destino
+    assert "validated" in broken(validated=False)
+    assert "succeed" in broken(meta={"TransactionResult": "tecNO_DST"})
+    assert "project account" in broken(tx={"Account": "rOtro"})
+    assert "changes nothing" in broken(tx={"SetFlag": 8})
+    assert "changes nothing" in broken(tx={"Flags": 0x00010000})  # pedir etiqueta de destino
     assert broken(tx={"Flags": 0x80000000}) is None
-    assert "sin cambios" in broken(tx={"TransactionType": "Payment"})
+    assert "changes nothing" in broken(tx={"TransactionType": "Payment"})
     other = ciclo.list_memo_hex("dragones", "mas-temido", 2, digest)
     assert "memo" in broken(tx={"Memos": [other]})

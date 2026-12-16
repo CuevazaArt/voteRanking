@@ -36,7 +36,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const t = textos(lang);
   const PORTADA = t.portada;
   const [home, trends, rankings, config, timeline] = await Promise.all([
-    fetchHome(), fetchTrends(7, 6), fetchRankings(), fetchConfig(), fetchTimeline(),
+    fetchHome(lang), fetchTrends(7, 6, lang), fetchRankings(lang), fetchConfig(), fetchTimeline(lang),
   ]);
   const demo = home.demo || trends.demo || rankings.demo;
   // El ranking general tiene su lugar arriba; no se repite en la lista de abajo.

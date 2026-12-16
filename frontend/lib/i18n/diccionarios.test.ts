@@ -88,15 +88,16 @@ for (const { codigo } of IDIOMAS) {
     for (const motivo of REPORT_REASONS) assert.ok(t.foro.motivos[motivo], motivo);
     const acciones: Record<string, string> = t.moderacion.registro.acciones;
     for (const accion of LOG_ACTIONS) assert.match(acciones[accion] ?? "", /\{que\}/, accion);
-    // El servidor del foro contesta en español: los demás idiomas traen su propia frase.
-    if (codigo !== "es") {
-      for (const code of FORUM_CODES) assert.ok(Object.hasOwn(t.foro.errores, code) && t.foro.errores[code], code);
-    }
+    // El servidor del foro contesta en inglés, el idioma base: cada idioma trae su propia frase.
+    for (const code of FORUM_CODES) assert.ok(Object.hasOwn(t.foro.errores, code) && t.foro.errores[code], code);
   });
 
   test(`${codigo}: cada dibujo propio tiene su descripción`, () => {
     const dibujos: Record<string, string> = t.dibujos;
     for (const slug of Object.keys(IMAGENES)) assert.ok(dibujos[slug], slug);
+    // Y su nombre en /identidad, en el idioma de la página.
+    const nombres: Record<string, string> = t.identidad.nombres;
+    for (const slug of Object.keys(IMAGENES)) assert.ok(nombres[slug], slug);
   });
 }
 
@@ -178,5 +179,18 @@ test("el botón de votar se nombra con la palabra que se ve", () => {
     const mesa = DICCIONARIOS[codigo].voto.mesa;
     const oido = mesa.votarPor("Merlín").toLocaleLowerCase(codigo);
     assert.ok(oido.includes(mesa.votar.toLocaleLowerCase(codigo)), `${codigo}: "${mesa.votarPor("Merlín")}" no contiene "${mesa.votar}"`);
+  }
+});
+
+// La base guarda el nombre de cada clase de nodo en español; el buscador lo
+// dice con el diccionario. Cada clase que puede salir de la base necesita su
+// palabra en cada idioma.
+test("cada clase de nodo tiene nombre en cada idioma", () => {
+  const clases = ["comunidad", "categoria", "clase", "tipo", "candidato", "dimension", "region"];
+  for (const { codigo } of IDIOMAS) {
+    const tipos: Record<string, string> = textos(codigo).red.tipos;
+    for (const clase of clases) {
+      assert.ok(tipos[clase]?.trim(), `${codigo}: falta red.tipos.${clase}`);
+    }
   }
 });

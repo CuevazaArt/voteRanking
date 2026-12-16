@@ -443,6 +443,9 @@ export const JA: Textos = {
       categoria: "カテゴリ",
       dimension: "観点",
       candidato: "候補",
+      region: "地域",
+      clase: "クラス",
+      tipo: "タイプ",
       otro: "その他",
     },
   },
@@ -701,6 +704,14 @@ export const JA: Textos = {
       no_sign: "このウォレットは、まだフォーラムへのログインに署名できません。",
       practice_disabled: "フォーラムでは練習用ウォレットを使えません。書き込みにはXamanが必要ですが、サイトではまだ準備中です。読むのはどなたでもできます。",
       grouping_ranking: "このランキングは各地域の票を合計するものです。ラウンドは各地域のランキングで開きます。",
+      translation_off: "現在、翻訳は利用できません。",
+      translation_limit: "今日は翻訳をたくさん使いました。明日また試してください。",
+      translation_month: "今月の翻訳枠を使い切りました。来月また試してください。",
+      translation_failed: "今は翻訳できませんでした。少ししてからもう一度試してください。",
+      bad_text: "翻訳は1〜4000文字で入力してください。",
+      same_lang: "その文章はすでにその言語で書かれています。",
+      bad_status: "その状態はありません。",
+      bad_lang: "その言語はこのサイトにありません。",
       entrar: "フォーラムにログインできませんでした。",
       // Avisos del servidor del foro.
       bad_challenge: "チャレンジの期限が切れたか、すでに使われています。もう一度お試しください。",
@@ -766,6 +777,14 @@ export const JA: Textos = {
       abrio: (hace: string) => `スレッドを作成（${hace}）`,
       respondio: (hace: string) => `返信（${hace}）`,
       retirado: "投稿者がこのメッセージを取り下げました。",
+      /** El botón para leer un mensaje en el idioma de la página (docs/TRADUCCION.md). */
+      traduccion: {
+        traducir: "翻訳する",
+        verOriginal: "原文を見る",
+        traduciendo: "翻訳中…",
+        automatica: "自動翻訳",
+        escritoEn: "原文の言語：",
+      },
       ocultoRevision: "確認が済むまで、モデレーションによりメッセージを非表示にしています。",
       ocultoMod: (motivo: string) => `非表示${motivo ? `：${motivo}` : ""}。モデレーターにだけ見えています。`,
       confirmarRetiro: "メッセージを取り下げますか？本文は完全に削除されます。",
@@ -916,6 +935,28 @@ export const JA: Textos = {
 
   /** La página de moderación: la cola del equipo, sus herramientas y el registro público. */
   moderacion: {
+    /** La revisión de las traducciones del catálogo (docs/TRADUCCION.md). */
+    traducciones: {
+      tituloDePagina: "カタログの翻訳",
+      titulo: "カタログの翻訳",
+      entrada: "ランキングの質問とネットワークの名前はスペイン語で書かれています。ここでスタッフが各言語への翻訳を確認します。未確認のものはサイトに自動翻訳として表示されます。",
+      soloStaff: "翻訳の確認はスタッフだけができます。",
+      idioma: "言語",
+      filtro: "表示",
+      pendientes: "未確認",
+      todas: "すべて",
+      cargando: "翻訳を読み込み中…",
+      nada: "この言語で確認するものはありません。",
+      original: "原文",
+      dondeSale: "表示場所",
+      traduccion: "翻訳",
+      aprobar: "保存して承認",
+      guardado: "保存しました。",
+      estados: {"missing": "未翻訳", "draft": "自動翻訳の下書き", "reviewed": "確認済み"},
+      cuenta: "確認済み{revisadas}件、下書き{borradores}件、未翻訳{faltan}件。",
+      mes: "フォーラムの翻訳：今月 {tope} 文字中 {usado} 文字。",
+      apagada: "フォーラムの翻訳はオフです。プロバイダーのキーがありません。",
+    },
     tituloDePagina: "フォーラムのモデレーション",
     titulo: "モデレーション",
     entrada:
@@ -947,8 +988,10 @@ export const JA: Textos = {
         nomination_rejected: "{que}のノミネートを不採用にしました",
         round_closed: "{que}のリストを確定しました",
         list_anchored: "{que}のハッシュをXRPLに公開しました",
+        translation_saved: "{que}を確認しました",
       },
       objetos: {
+        translation: "カタログの翻訳",
         post: "メッセージ",
         thread: "スレッド",
         member: "ウォレット",
@@ -1013,27 +1056,97 @@ export const JA: Textos = {
   /** La guía para crear una wallet de prueba. `{b:…}` va en negritas. Los
    * menús de Xaman se quedan en inglés, como salen en la app. */
   guia: {
-    titulo: "テスト用ウォレットを作ろう",
-    descripcion: "voteRankingで投票するために、XRPLのTestnetでXamanウォレットを用意する方法です。本物のお金は使いません。",
+    titulo: "ウォレットと初めての投票",
+    descripcion:
+      "初心者向けガイド：ウォレットとは何か、XRPLのTestnetでXamanを使って無料で作る方法、voteRankingで初めて投票する方法です。",
     entrada:
-      "投票にはウォレットが必要です。今の段階では、すべてXRPLのTestnetで行われます。Testnetはお試し用のネットワークで、"
-      + "XRPはテスト用のもの。お金としての価値はありません。何も買う必要はありません。",
-    pasos: {
-      titulo: "6つのステップ",
+      "ブロックチェーンや暗号資産のことは何も知らなくて大丈夫です。ここでゼロから一歩ずつ説明します。"
+      + "今の段階では、すべて練習用のネットワークで行われます。本物のお金は使わず、何も買う必要はありません。",
+    palabras: {
+      titulo: "まずは8つのことば",
+      entrada: "このガイドやXamanで出てくることばです。意味はこうです。",
       lista: [
-        "公式のアプリストアからスマホに{b:Xaman}をインストールして、アプリの中で新しいアカウントを作ります。"
-        + "本物のXRPが入っているアカウントではなく、テスト専用の新しいアカウントを使ってください。",
-        "アカウントを復元するための秘密の単語や数字が、Xamanに表示されます。紙に書いて保管してください。"
-        + "{b:絶対に誰にも教えないでください}。voteRankingもサポート担当も、それを尋ねることはありません。",
-        "Xamanで{b:Settings}、{b:Advanced}の順に開き、{b:Developer mode}をオンにします。",
-        "ホームに戻り、右上のネットワークボタンをタップして{b:XRPL Testnet}を選びます。",
-        "{b:Activate your account}をタップして、案内に沿って進めます。終わると、アカウントにテスト用XRPが入ります。"
-        + "アプリに表示されない場合は、{llave:xrpl.orgのテスト用XRPフォーセット}でもらえます。",
-        "voteRankingに戻ってランキングを開き、{b:投票する}をタップします。Xamanの接続を求められるので、そこで票に署名します。",
+        {
+          palabra: "ブロックチェーン",
+          explicacion:
+            "何千台ものコンピューターで共有している大きなノートです。書かれたことは消したり変えたりできず、"
+            + "誰でも読めます。だから票でズルはできません。",
+        },
+        {
+          palabra: "XRPL",
+          explicacion: "voteRankingが使っているノートの名前で、XRP Ledgerのことです。そこで使うお金をXRPといいます。",
+        },
+        {
+          palabra: "Testnet",
+          explicacion:
+            "XRPLの練習用コピーです。仕組みは同じですが、XRPはおもちゃのお金。価値はなく、無料でもらえます。",
+        },
+        {
+          palabra: "ウォレット",
+          explicacion:
+            "あなたのデジタルのお財布です。XRPをしまっておき、署名ができます。{b:Xaman}はスマホ用の無料ウォレットアプリです。",
+        },
+        {
+          palabra: "アドレス",
+          explicacion:
+            "ウォレットの公開の名前で、口座番号のようなものです。rの文字で始まります。人に見せても大丈夫です。",
+        },
+        {
+          palabra: "秘密のフレーズ",
+          explicacion:
+            "ウォレットを復元するためにXamanがくれることばです。家のカギと同じで、"
+            + "持っている人がウォレットを自由にできます。{b:絶対に誰にも見せないでください}。",
+        },
+        {
+          palabra: "署名",
+          explicacion:
+            "スマホで「はい、私です」と伝えることです。票はすべてXamanで署名します。あなたの署名なしに、誰もあなたの代わりに投票できません。",
+        },
+        {
+          palabra: "フォーセット（faucet）",
+          explicacion: "テスト用XRPを無料でくれるページです。必要なときにひねる蛇口のようなものです。",
+        },
+      ],
+    },
+    pasos: {
+      titulo: "6つのステップでウォレットを作る",
+      lista: [
+        "公式のアプリストアからスマホに{b:Xaman}をインストールします。無料です。",
+        "Xamanを開いて新しいアカウントを作ります。遊び専用にして、本物のXRPが入ったアカウントは使わないでください。",
+        "Xamanに秘密のフレーズが表示されます。紙に書いて大切に保管してください。"
+        + "{b:写真を撮ったり人に教えたりしないでください}。voteRankingもサポート担当も、それを尋ねることはありません。",
+        "テストモードをオンにします。Xamanで{b:Settings}、{b:Advanced}の順に開き、{b:Developer mode}をオンにします。",
+        "練習用ネットワークに切り替えます。{b:Home}で右上のネットワークボタンをタップし、{b:XRPL Testnet}を選びます。",
+        "テスト用XRPをもらいます。{b:Home}で{b:Activate your account}、続けて{b:Activate account}をタップします。"
+        + "すぐにおもちゃのXRP（ふつうは1,000）が入ります。表示されない場合は、アドレスをコピーして"
+        + "{grifo:xrpl.orgのテスト用XRPフォーセット}を開き、{b:Testnet}を選んで{b:Get Test XRP}を押します。",
       ],
       nota:
         "メニューの名前が英語なのは、Xamanでそう表示されるからです。"
         + "違うところがあれば、{ayuda:Xamanの公式ヘルプ}に従ってください。",
+    },
+    voto: {
+      titulo: "初めての投票",
+      lista: [
+        "voteRankingでランキングを開き、お気に入りの横にある{b:投票する}をタップします。",
+        "{b:Xamanを接続する}をタップします。パソコンではQRコードが出るので、Xamanで読み取ります。スマホでは、ページからXamanが開きます。",
+        "{b:無料票を…に入れる}を選びます。各シーズンの最初の1票は無料です。",
+        "Xamanに署名する内容が表示されます。2つを確認してください：{b:XRPL Testnet}と表示されていること、"
+        + "金額がごく小さいこと（無料票なら0.000001 XRP）。",
+        "問題なければ、スライドして署名します。おかしいと思ったらキャンセルしてください。何も送られません。",
+        "voteRankingに戻ります。まず{b:署名できました！}、数秒後に{b:投票が確定しました！}と表示されます。これで投票完了です！",
+      ],
+      pagado:
+        "お気に入りをもっと応援したいときは、テスト用XRPで有料票を追加できます。"
+        + "1票ごとに少しずつ高くなり、署名する前にページが値段を教えてくれます。",
+    },
+    cuidado: {
+      titulo: "身を守る3つのルール",
+      lista: [
+        "秘密のフレーズはあなただけのものです。聞いてくる人がいたら、それはワナです。",
+        "voteRankingにあなたのキーは見えません。見えるのはアドレスと、あなたが署名した票だけです。",
+        "わかることだけに署名してください。Xamanに別のネットワークや金額が出たら、キャンセルします。",
+      ],
     },
     dudas: {
       titulo: "よくある質問",
@@ -1046,9 +1159,21 @@ export const JA: Textos = {
             + "だから誰でも票を数えられます。",
         },
         {
+          pregunta: "無料なのに、なぜXamanにXRPを送ると表示されるのですか？",
+          respuesta:
+            "票をノートに書き込むには、メモ付きの支払いとして届ける必要があるからです。"
+            + "無料票はネットワークが受け付ける最小額の0.000001テスト用XRPと、同じくらい小さな手数料だけを送ります。",
+        },
+        {
           pregunta: "ウォレットなしでも見てまわれますか？",
           respuesta:
             "はい。ランキングもグラフも履歴も、何も接続せずに見られます。ウォレットを使うのは投票するときだけです。",
+        },
+        {
+          pregunta: "スマホをなくしたらどうなりますか？",
+          respuesta:
+            "新しいスマホにXamanを入れて、秘密のフレーズでウォレットを復元します。フレーズがないと取り戻す方法はありません。"
+            + "だから紙に書いておきます。",
         },
         {
           pregunta: "voteRankingには、ウォレットの何が見えますか？",
@@ -1126,6 +1251,45 @@ export const JA: Textos = {
       fiesta: "お祝いをフルで見る",
       despedida: "お別れを見る",
       gracias: "応援へのお礼を見る",
+    },
+    /** このページに出る各候補の名前(カタログは英語で保存)。 */
+    nombres: {
+      "planeta-mercurio": "水星",
+      venus: "金星",
+      tierra: "地球",
+      marte: "火星",
+      jupiter: "木星",
+      saturno: "土星",
+      urano: "天王星",
+      neptuno: "海王星",
+      pluton: "冥王星(準惑星)",
+      pulpo: "タコ",
+      "mariposa-monarca": "オオカバマダラ",
+      ajolote: "アホロートル",
+      "ballena-azul": "シロナガスクジラ",
+      colibri: "ハチドリ",
+      girasol: "ヒマワリ",
+      dalia: "ダリア",
+      "flor-de-loto": "ハスの花",
+      sandia: "スイカ",
+      fresa: "イチゴ",
+      aguacate: "アボカド",
+      hidrogeno: "水素",
+      oro: "金",
+      orion: "オリオン座",
+      "via-lactea": "天の川",
+      jaguar: "ジャガー",
+      jacaranda: "ジャカランダ",
+      mole: "モーレ",
+      mango: "マンゴー",
+      azul: "青",
+      espiral: "らせん",
+      pi: "円周率 (π)",
+      dragon: "ドラゴン",
+      silencio: "静けさ",
+      primavera: "春",
+      viernes: "金曜日",
+      domingo: "日曜日",
     },
     imagenes: {
       titulo: "オリジナルのイラスト",

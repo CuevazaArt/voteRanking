@@ -96,6 +96,15 @@ export function shortAddress(address: string): string {
   return address.length <= 12 ? address : `${address.slice(0, 5)}…${address.slice(-4)}`;
 }
 
+/** La wallet de práctica guarda "práctica-ab12cd": en pantalla va solo "ab12cd",
+ *  porque la palabra "práctica" ya la dice la cabecera en el idioma de la página. */
+export const PREFIJO_PRACTICA = "práctica-";
+export function walletLabel(address: string): string {
+  return address.startsWith(PREFIJO_PRACTICA)
+    ? address.slice(PREFIJO_PRACTICA.length)
+    : shortAddress(address);
+}
+
 /** Cuánto falta, en palabras: "3 días", "5 horas", "12 minutos". */
 export function waitText(seconds: number, t: WaitTexts): string {
   const s = Math.max(0, Math.ceil(seconds));

@@ -30,6 +30,7 @@ import { placeShown, withPlaces } from "@/lib/places";
 import { idiomaDeRegion, regionDeIdioma } from "@/lib/regiones";
 import { siguientes } from "@/lib/siguiente";
 import type { RankingInfo, SeasonInfo } from "@/lib/types";
+import { esAutomatica, idiomaOriginal } from "@/lib/traduccion";
 
 type Params = Promise<{ lang: string; community: string; ranking: string }>;
 type SearchParams = Promise<{ vista?: string | string[]; temporada?: string | string[] }>;
@@ -45,7 +46,7 @@ const href = (community: string, ranking: string) =>
 
 export async function generateMetadata({ params }: { params: Params }) {
   const { lang, community, ranking } = await params;
-  const { data } = await fetchRankingInfo(community, ranking);
+  const { data } = await fetchRankingInfo(community, ranking, lang);
   const pagina = href(community, ranking);
   const base = { title: data?.title ?? pretty(ranking), alternates: { languages: alternativas(pagina) } };
   if (!data) return base;
@@ -121,7 +122,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
   const t = todos.ranking;
   const query = await searchParams;
   const view = parseView(query.vista);
-  const infoLoaded = await fetchRankingInfo(community, ranking);
+  const infoLoaded = await fetchRankingInfo(community, ranking, lang);
   const info = infoLoaded.data;
   if (!info) notFound();
 
@@ -140,11 +141,11 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
   const regiones = hermanosDe(info, regionDeIdioma(lang));
 
   const [rows, history, radarDelLector, config, trends] = await Promise.all([
-    fetchRanking(community, ranking, view, seasonNumber),
-    fetchHistory(community, ranking, season?.number),
-    fetchRadar(community, ranking, view),
+    fetchRanking(community, ranking, view, seasonNumber, lang),
+    fetchHistory(community, ranking, season?.number, lang),
+    fetchRadar(community, ranking, view, lang),
     fetchConfig(),
-    fetchTrends(7, 6),
+    fetchTrends(7, 6, lang),
   ]);
   // "Sigue votando": al confirmarse un voto, la hoja invita a los rankings
   // hermanos (el general y las otras dimensiones) y a lo que está en tendencia.
@@ -196,14 +197,18 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
       </nav>
 
       <header className="ranking-head" style={{ "--accent": colorFor(community) } as CSSProperties}>
-        <h1>{info.title}</h1>
-        {info.description && <p className="lead">{info.description}</p>}
+        {/* Sin traducción, el texto sigue en su idioma original: el atributo lang lo dice al lector de pantalla. */}
+        <h1 lang={idiomaOriginal(info, "title")}>{info.title}</h1>
+        {info.description && (
+          <p className="lead" lang={idiomaOriginal(info, "description")}>{info.description}</p>
+        )}
         <ul className="facts">
           <li>{(t.estado as Record<string, string>)[info.status] ?? info.status}</li>
           {season && <li><RangoDeTemporada inicio={season.starts_at} fin={season.ends_at} numero={season.number} /></li>}
           {left !== null && <li>{t.datos.quedan(left)}</li>}
           <li>{view === "alltime" ? t.datos.votosEnTotal(total) : t.datos.votosEnTemporada(total)}</li>
           {agrupa && <li>{t.regiones.suma(regiones.length)}</li>}
+          {esAutomatica(info) && <li className="traducible-auto">{todos.foro.hilo.traduccion.automatica}</li>}
         </ul>
         {rol === "hermano" && info.group && (
           <p className="note region-note">

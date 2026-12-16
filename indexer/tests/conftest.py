@@ -90,7 +90,7 @@ def magos(pool):
                 {"kind": "candidato", "slug": "zatanna"},
             ],
             "rankings": [{
-                "community": "magos", "slug": "mas-poderoso", "title": "¿Qué mago es el más poderoso?",
+                "community": "magos", "slug": "mas-poderoso", "title": "Which wizard is the most powerful?",
                 "status": "consolidated", "joined_at": "2026-05-01T00:00:00Z",
                 "seasons": [
                     {"number": 1, "starts_at": "2026-06-01T00:00:00Z", "ends_at": "2026-07-01T00:00:00Z"},

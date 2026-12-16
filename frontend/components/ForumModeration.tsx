@@ -3,7 +3,7 @@ import { useZonaLocal } from "@/components/Fecha";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
-import { Enlace, useDecir, useRuta, useTextos } from "@/components/Idioma";
+import { Enlace, useDecir, useIdioma, useRuta, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import { ModTools } from "@/components/ForumThread";
 import {
@@ -49,6 +49,9 @@ export default function ForumModeration() {
       </header>
 
       {available && can(member, "moderator") && <Queue onChange={loadLog} />}
+      {available && can(member, "moderator") && (
+        <p className="note"><Enlace href="/foro/traducciones">{t.traducciones.titulo}</Enlace></p>
+      )}
       {available && can(member, "moderator") && !can(member, "admin") && (
         <section className="card" aria-label={t.pausas}><MuteForm onChange={loadLog} /></section>
       )}
@@ -169,6 +172,7 @@ function NewRanking() {
   const todos = useTextos();
   const t = todos.moderacion.ranking;
   const decir = useDecir();
+  const idioma = useIdioma();
   const [community, setCommunity] = useState("");
   const [communityName, setCommunityName] = useState("");
   const [title, setTitle] = useState("");
@@ -189,7 +193,7 @@ function NewRanking() {
     setBusy(true);
     try {
       await forumApi("rankings", { method: "POST", body: {
-        community: c, slug: s, title, description, community_name: communityName || null,
+        community: c, slug: s, title, description, community_name: communityName || null, lang: idioma,
       } });
       router.push(ruta(`/r/${encodeURIComponent(c)}/${encodeURIComponent(s)}#ciclo`));
     } catch (err) {

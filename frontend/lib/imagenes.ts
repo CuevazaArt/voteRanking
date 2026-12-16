@@ -1,7 +1,9 @@
 // Las imágenes propias de los postulados (docs/IDENTIDAD.md): dibujos
 // originales del proyecto en estilo de papel picado, hechos con
 // herramientas/imagenes/dibujar.py y guardados en public/postulados.
-// Aquí vive su texto alternativo: sin él, una imagen no se muestra
+// Aquí vive su nombre y su texto alternativo en inglés, el idioma base del
+// contenido; cada idioma trae el suyo en `dibujos` de su diccionario. Sin
+// texto alternativo, una imagen no se muestra
 // (docs/POSTULADO_TIPO.md). Mientras el lector no entregue la imagen de cada
 // postulado, la web la busca aquí por su slug; los demás llevan un emblema
 // de papel picado propio (lib/emblema.ts).
@@ -15,28 +17,28 @@ export interface ImagenPropia {
   alt: string;
 }
 
-// slug: [nombre, texto alternativo]
+// slug: [nombre como en el catálogo, texto alternativo en inglés]
 const DIBUJOS: Record<string, [string, string]> = {
-  "planeta-mercurio": ["Mercurio (planeta)", "Mercurio, gris y lleno de cráteres, entre estrellas."],
-  venus: ["Venus", "Venus, dorado, envuelto en bandas de nubes."],
-  tierra: ["La Tierra", "La Tierra, azul con continentes verdes y nubes, y la Luna a un lado."],
-  marte: ["Marte", "Marte, rojo, con su casquete blanco y sus dos lunas pequeñas."],
-  jupiter: ["Júpiter", "Júpiter, de franjas naranjas y crema, con su gran mancha rosa."],
-  saturno: ["Saturno", "Saturno, dorado, rodeado de sus anillos."],
-  urano: ["Urano", "Urano, verde agua, con su anillo delgado casi de pie."],
-  neptuno: ["Neptuno", "Neptuno, azul intenso, con una mancha oscura y nubes finas."],
-  pluton: ["Plutón (planeta enano)", "Plutón, color arena, con una región clara en forma de corazón."],
-  pulpo: ["Pulpo", "Un pulpo rosa de ocho brazos rizados, entre burbujas."],
-  "mariposa-monarca": ["Mariposa monarca", "Una mariposa monarca de alas naranjas con venas oscuras y orilla de lunares blancos."],
-  ajolote: ["Ajolote", "Un ajolote rosa que sonríe, con sus branquias como plumas a los lados."],
-  "ballena-azul": ["Ballena azul", "Una ballena azul que nada sobre las olas y lanza su chorro."],
-  colibri: ["Colibrí", "Un colibrí verde de garganta rosa, con el pico hacia una flor amarilla."],
-  girasol: ["Girasol", "Un girasol de pétalos amarillos y centro café lleno de semillas."],
-  dalia: ["Dalia", "Una dalia rosa de muchas capas de pétalos."],
-  "flor-de-loto": ["Flor de loto", "Una flor de loto rosa abierta sobre su hoja, en el agua."],
-  sandia: ["Sandía", "Media sandía con sus semillas y una rebanada al lado."],
-  fresa: ["Fresa", "Una fresa roja con semillas claras y hojas verdes."],
-  aguacate: ["Aguacate", "Medio aguacate con su hueso."],
+  "planeta-mercurio": ["Mercury (planet)", "Mercury, gray and covered in craters, among the stars."],
+  venus: ["Venus", "Venus, golden, wrapped in bands of clouds."],
+  tierra: ["Earth", "Earth, blue with green continents and clouds, with the Moon beside it."],
+  marte: ["Mars", "Mars, red, with its white ice cap and its two small moons."],
+  jupiter: ["Jupiter", "Jupiter, striped in orange and cream, with its great pink spot."],
+  saturno: ["Saturn", "Saturn, golden, circled by its rings."],
+  urano: ["Uranus", "Uranus, aqua green, with its thin ring standing almost upright."],
+  neptuno: ["Neptune", "Neptune, deep blue, with a dark spot and wispy clouds."],
+  pluton: ["Pluto (dwarf planet)", "Pluto, sand-colored, with a pale heart-shaped region."],
+  pulpo: ["Octopus", "A pink octopus with eight curly arms, among bubbles."],
+  "mariposa-monarca": ["Monarch butterfly", "A monarch butterfly with orange wings, dark veins, and a border of white dots."],
+  ajolote: ["Axolotl", "A smiling pink axolotl, with feathery gills on each side."],
+  "ballena-azul": ["Blue whale", "A blue whale swimming over the waves and blowing its spout."],
+  colibri: ["Hummingbird", "A green hummingbird with a pink throat, its beak pointed at a yellow flower."],
+  girasol: ["Sunflower", "A sunflower with yellow petals and a brown center full of seeds."],
+  dalia: ["Dahlia", "A pink dahlia with many layers of petals."],
+  "flor-de-loto": ["Lotus flower", "A pink lotus flower open on its leaf, on the water."],
+  sandia: ["Watermelon", "Half a watermelon with its seeds and a slice beside it."],
+  fresa: ["Strawberry", "A red strawberry with pale seeds and green leaves."],
+  aguacate: ["Avocado", "Half an avocado with its pit."],
 };
 
 /** Las imágenes propias, por slug del postulado. */

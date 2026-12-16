@@ -1,0 +1,1093 @@
+{
+ "_nota": "Textos del catálogo en español, escritos por el staff antes de que el inglés fuera la base. Se cargan con `python -m voteranking_indexer traducciones cargar <este archivo>`.",
+ "model": null,
+ "source_lang": "en",
+ "reviewed": {
+  "es": "staff (texto original en español)"
+ },
+ "texts": {
+  "Science and the cosmos": {
+   "es": "Ciencia y cosmos"
+  },
+  "Nature": {
+   "es": "Naturaleza"
+  },
+  "Flavors": {
+   "es": "Sabores"
+  },
+  "Shapes, colors and numbers": {
+   "es": "Formas, colores y números"
+  },
+  "Classical culture": {
+   "es": "Cultura clásica"
+  },
+  "Everyday life": {
+   "es": "Vida cotidiana"
+  },
+  "Chemistry": {
+   "es": "Química"
+  },
+  "Astronomy": {
+   "es": "Astronomía"
+  },
+  "Traditional cooking": {
+   "es": "Cocina tradicional"
+  },
+  "Desserts": {
+   "es": "Postres"
+  },
+  "Fruits": {
+   "es": "Frutas"
+  },
+  "Colors": {
+   "es": "Colores"
+  },
+  "Geometry": {
+   "es": "Geometría"
+  },
+  "Numbers": {
+   "es": "Números"
+  },
+  "Mythology": {
+   "es": "Mitología"
+  },
+  "Wonders and ruins": {
+   "es": "Maravillas y ruinas"
+  },
+  "Classic literature": {
+   "es": "Literatura clásica"
+  },
+  "Classical music": {
+   "es": "Música clásica"
+  },
+  "Time and the calendar": {
+   "es": "Tiempo y calendario"
+  },
+  "Sounds": {
+   "es": "Sonidos"
+  },
+  "Metals": {
+   "es": "Metales"
+  },
+  "Planets": {
+   "es": "Planetas"
+  },
+  "Figures in the sky": {
+   "es": "Figuras del cielo"
+  },
+  "Birds": {
+   "es": "Aves"
+  },
+  "Mammals": {
+   "es": "Mamíferos"
+  },
+  "Trees": {
+   "es": "Árboles"
+  },
+  "Flowers": {
+   "es": "Flores"
+  },
+  "Intelligence": {
+   "es": "Inteligencia"
+  },
+  "Beauty": {
+   "es": "Belleza"
+  },
+  "Hydrogen": {
+   "es": "Hidrógeno"
+  },
+  "The first and the lightest. Stars are made of it, and everything else is made of stars.": {
+   "es": "El primero y el más ligero. De él están hechas las estrellas y, de ellas, todo lo demás."
+  },
+  "Helium": {
+   "es": "Helio"
+  },
+  "We found it in the Sun before we found it on Earth. It lifts balloons, thins voices and keeps to itself.": {
+   "es": "Lo descubrimos en el Sol antes que en la Tierra. Eleva globos, adelgaza las voces y no se junta con nadie."
+  },
+  "Carbon": {
+   "es": "Carbono"
+  },
+  "Graphite in your pencil, diamond in the rock, backbone of everything alive. The great architect.": {
+   "es": "Grafito en tu lápiz, diamante en la roca, columna de todo lo vivo. El gran arquitecto."
+  },
+  "Oxygen": {
+   "es": "Oxígeno"
+  },
+  "Invisible and urgent. It feeds the fire, rusts the iron and keeps you company with every breath.": {
+   "es": "Invisible y urgente. Aviva el fuego, oxida el hierro y te acompaña en cada respiro."
+  },
+  "Iron": {
+   "es": "Hierro"
+  },
+  "Heart of the planet and red of your blood. Forged by stars that have long gone out.": {
+   "es": "Corazón del planeta y rojo de tu sangre. Lo forjaron estrellas que ya se apagaron."
+  },
+  "Gold": {
+   "es": "Oro"
+  },
+  "It never rusts or fades. Dust of colliding stars, turned into a symbol of what lasts.": {
+   "es": "No se oxida ni se apaga. Polvo de estrellas que chocaron, vuelto símbolo de lo que dura."
+  },
+  "Silver": {
+   "es": "Plata"
+  },
+  "Mirror of the moon. No metal conducts better or reflects so clearly.": {
+   "es": "Espejo de la luna. Ningún metal conduce mejor ni refleja con tanta claridad."
+  },
+  "Mercury (element)": {
+   "es": "Mercurio (elemento)"
+  },
+  "The metal that refused to sit still: a liquid mirror, beautiful and to be handled with care.": {
+   "es": "El metal que no quiso quedarse quieto: un espejo líquido, hermoso y de cuidado."
+  },
+  "Silicon": {
+   "es": "Silicio"
+  },
+  "Sand that learned to think. From the beach to the chip, the cleverest stone in the world.": {
+   "es": "Arena que aprendió a pensar. De la playa al chip, la piedra más lista del mundo."
+  },
+  "Uranium": {
+   "es": "Uranio"
+  },
+  "Immense power asleep in a heavy nucleus. Light or shadow, depending on the hand that wakes it.": {
+   "es": "Un poder inmenso dormido en un núcleo pesado. Luz o sombra, según la mano que lo despierte."
+  },
+  "Mercury (planet)": {
+   "es": "Mercurio (planeta)"
+  },
+  "The swift messenger: it circles the Sun in eighty-eight days, scorched by day and frozen by night.": {
+   "es": "El mensajero veloz: rodea al Sol en ochenta y ocho días, abrasado de día y helado de noche."
+  },
+  "Evening star and morning star. Under its shining veil it hides a furnace.": {
+   "es": "Lucero de la tarde y de la mañana. Bajo su velo brillante esconde un horno."
+  },
+  "Earth": {
+   "es": "La Tierra"
+  },
+  "A blue marble in the dark. As far as we know, the only place where someone asks questions.": {
+   "es": "Canica azul en la oscuridad. Hasta donde sabemos, el único lugar donde alguien se hace preguntas."
+  },
+  "Mars": {
+   "es": "Marte"
+  },
+  "A red desert of sleeping volcanoes and rivers long gone. The neighbor we dream of visiting.": {
+   "es": "Desierto rojo de volcanes dormidos y ríos que ya se fueron. El vecino al que soñamos visitar."
+  },
+  "Jupiter": {
+   "es": "Júpiter"
+  },
+  "A giant of storms: its Great Red Spot has been spinning for centuries without tiring.": {
+   "es": "Gigante de tormentas: su gran mancha roja lleva siglos girando sin cansarse."
+  },
+  "Saturn": {
+   "es": "Saturno"
+  },
+  "A jewel with rings of ice. So light it would float, if there were a sea to put it in.": {
+   "es": "Joya con anillos de hielo. Tan ligero que flotaría, si hubiera un mar donde ponerlo."
+  },
+  "Uranus": {
+   "es": "Urano"
+  },
+  "It rolls on its side, like someone lying down to look at the stars. Pale blue, distant and calm.": {
+   "es": "Rueda de costado, como quien se acostó a mirar las estrellas. Azul pálido, lejano y sereno."
+  },
+  "Neptune": {
+   "es": "Neptuno"
+  },
+  "Deep blue at the frontier. Mathematics found it before telescopes did.": {
+   "es": "Azul profundo en la frontera. Lo encontraron las matemáticas antes que los telescopios."
+  },
+  "Pluto (dwarf planet)": {
+   "es": "Plutón (planeta enano)"
+  },
+  "They took away its title, not its charm. It wears a heart of ice for everyone to see.": {
+   "es": "Le quitaron el título, no el encanto. Lleva un corazón de hielo a la vista de todos."
+  },
+  "Orion": {
+   "es": "Orión"
+  },
+  "The hunter of the sky. Three stars in a row, his belt, are enough to find him.": {
+   "es": "El cazador del cielo. Tres estrellas en fila, las Tres Marías, bastan para encontrarlo."
+  },
+  "The Big Dipper": {
+   "es": "La Osa Mayor"
+  },
+  "A ladle of seven stars that points north. A compass for sailors and grandparents.": {
+   "es": "Un cucharón de siete estrellas que señala el norte. Brújula de marineros y de abuelos."
+  },
+  "Cassiopeia": {
+   "es": "Casiopea"
+  },
+  "A queen seated on a W of stars, circling the pole without falling off her throne.": {
+   "es": "Una reina sentada en una W de estrellas, que gira alrededor del polo sin caerse del trono."
+  },
+  "Scorpius": {
+   "es": "Escorpio"
+  },
+  "A hook of light with a red heart. Antares beats where the scorpion keeps its fire.": {
+   "es": "Un anzuelo de luz con el corazón rojo. Antares late donde el alacrán guarda el fuego."
+  },
+  "The Southern Cross": {
+   "es": "La Cruz del Sur"
+  },
+  "Small and exact. Four stars that tell the sailor where south lies.": {
+   "es": "Pequeña y exacta. Cuatro estrellas que le dicen al navegante dónde queda el sur."
+  },
+  "The Pleiades": {
+   "es": "Las Pléyades"
+  },
+  "Seven sisters huddled in a blue cluster. A sowing calendar for half the ancient world.": {
+   "es": "Siete hermanas apretadas en un racimo azul. Calendario de siembras para medio mundo antiguo."
+  },
+  "The Milky Way": {
+   "es": "La Vía Láctea"
+  },
+  "A river of light spilled across the dark. It is our home, seen from the inside.": {
+   "es": "Un río de luz derramado en lo oscuro. Es nuestra casa, vista desde adentro."
+  },
+  "Axolotl": {
+   "es": "Ajolote"
+  },
+  "A freshwater smile. It refuses to grow up and knows how to rebuild itself.": {
+   "es": "Sonrisa de agua dulce. Se niega a crecer y sabe volver a hacerse a sí mismo."
+  },
+  "Octopus": {
+   "es": "Pulpo"
+  },
+  "Three hearts, eight arms that think for themselves and no bone to hold it back.": {
+   "es": "Tres corazones, ocho brazos que piensan por su cuenta y ningún hueso que lo detenga."
+  },
+  "Hummingbird": {
+   "es": "Colibrí"
+  },
+  "A jewel that hums. It flies backward, hovers in the air and weighs less than a coin.": {
+   "es": "Una joya que zumba. Vuela hacia atrás, se detiene en el aire y pesa menos que una moneda."
+  },
+  "Tardigrade": {
+   "es": "Tardígrado"
+  },
+  "A water bear the size of a dot. It survives ice, boiling and even the vacuum of space.": {
+   "es": "Oso de agua del tamaño de un punto. Resiste el hielo, el hervor y hasta el vacío del espacio."
+  },
+  "Blue whale": {
+   "es": "Ballena azul"
+  },
+  "The largest animal that has ever lived. Its song travels hundreds of kilometers under the sea.": {
+   "es": "El animal más grande que ha existido jamás. Su canto viaja cientos de kilómetros bajo el mar."
+  },
+  "Lord of the jungle and the night. It wears the starry sky painted on its skin.": {
+   "es": "Señor de la selva y de la noche. Lleva el cielo estrellado pintado en la piel."
+  },
+  "Raven": {
+   "es": "Cuervo"
+  },
+  "It uses tools, holds grudges and remembers your face. Wit dressed in black.": {
+   "es": "Usa herramientas, guarda rencores y recuerda tu cara. El ingenio vestido de negro."
+  },
+  "Monarch butterfly": {
+   "es": "Mariposa monarca"
+  },
+  "Thousands of kilometers on paper wings, toward a forest none of them has seen before.": {
+   "es": "Miles de kilómetros en alas de papel, hacia un bosque que ninguna de ellas ha visto antes."
+  },
+  "Elephant": {
+   "es": "Elefante"
+  },
+  "A long memory and a soft step. It mourns its dead and cares for its own all its life.": {
+   "es": "Memoria larga y paso suave. Acompaña a sus muertos y cuida a los suyos toda la vida."
+  },
+  "Golden eagle": {
+   "es": "Águila real"
+  },
+  "Mistress of the heights. She watches from where no one reaches and strikes like lightning at what she chose.": {
+   "es": "Dueña de las alturas. Mira desde donde nadie llega y cae como un rayo sobre lo que eligió."
+  },
+  "Montezuma cypress": {
+   "es": "Ahuehuete"
+  },
+  "The old man of the water. Its trunk holds centuries and its shade is enough for a whole town.": {
+   "es": "El viejo del agua. Su tronco guarda siglos y su sombra alcanza para un pueblo entero."
+  },
+  "For the Maya peoples, the tree that holds up the sky: roots in the deep, crown among the stars.": {
+   "es": "Para los pueblos mayas, el árbol que sostiene el cielo: raíces en lo hondo, copa entre las estrellas."
+  },
+  "Sequoia": {
+   "es": "Secuoya"
+  },
+  "A living tower. When it sprouted, many empires were not yet born; it will still be there when they are forgotten.": {
+   "es": "Una torre viva. Cuando brotó, muchos imperios aún no nacían; seguirá ahí cuando se olviden."
+  },
+  "It looks planted upside down, roots in the air. It stores water for the drought and shade for the village.": {
+   "es": "Parece plantado de cabeza, con las raíces al aire. Guarda agua para la sequía y sombra para la aldea."
+  },
+  "Every spring the city wakes up lilac, and even the traffic stops to look at the ground.": {
+   "es": "Cada primavera la ciudad amanece lila, y hasta el tráfico se detiene a mirar el suelo."
+  },
+  "Oak": {
+   "es": "Roble"
+  },
+  "Slow, steady, generous. From an acorn to a century of shade.": {
+   "es": "Lento, firme, generoso. De una bellota a un siglo de sombra."
+  },
+  "Weeping willow": {
+   "es": "Sauce llorón"
+  },
+  "It lets its branches fall until they touch the water, like someone listening to what the river says.": {
+   "es": "Deja caer sus ramas hasta rozar el agua, como quien escucha lo que dice el río."
+  },
+  "Olive tree": {
+   "es": "Olivo"
+  },
+  "A trunk twisted by the centuries, silver leaves, and it still bears fruit. Patience made tree.": {
+   "es": "Tronco torcido por los siglos, hojas de plata, y todavía da fruto. La paciencia hecha árbol."
+  },
+  "Mexican marigold": {
+   "es": "Cempasúchil"
+  },
+  "A flower of twenty petals and the color of the sun. Its scent lights the way for those coming home.": {
+   "es": "Flor de veinte pétalos y color de sol. Su aroma traza el camino para quienes vuelven a casa."
+  },
+  "Dahlia": {
+   "es": "Dalia"
+  },
+  "Geometry in bloom. It was born in these lands and is Mexico's national flower.": {
+   "es": "Geometría que florece. Nació en estas tierras y es la flor nacional de México."
+  },
+  "Rose": {
+   "es": "Rosa"
+  },
+  "For centuries it has said what we don't dare to. Beautiful and thorny, with no contradiction.": {
+   "es": "Lleva siglos diciendo lo que no nos atrevemos. Hermosa y con espinas, sin contradicción."
+  },
+  "Sunflower": {
+   "es": "Girasol"
+  },
+  "When young it follows the sun across the sky. When grown, it waits for it facing east.": {
+   "es": "De joven sigue al sol por todo el cielo. De grande, lo espera mirando al oriente."
+  },
+  "Lotus flower": {
+   "es": "Flor de loto"
+  },
+  "Born in the mud and rising clean. Every morning it opens as if nothing had touched it.": {
+   "es": "Nace del lodo y sale limpia. Cada mañana se abre como si nada la hubiera tocado."
+  },
+  "Orchid": {
+   "es": "Orquídea"
+  },
+  "It lives on air and patience. Thousands of shapes, and none of them looks accidental.": {
+   "es": "Vive del aire y de la paciencia. Miles de formas, y ninguna parece casual."
+  },
+  "Poinsettia": {
+   "es": "Nochebuena"
+  },
+  "The red star of winter. What look like petals are glowing leaves; it left Mexico to decorate the world.": {
+   "es": "Estrella roja del invierno. Lo que parecen pétalos son hojas encendidas; salió de México a adornar el mundo."
+  },
+  "Dozens of ingredients and days of patience for a single dark sauce. A feast ground on a stone metate.": {
+   "es": "Decenas de ingredientes y días de paciencia para una sola salsa oscura. Una fiesta molida en metate."
+  },
+  "The spit turns, the taquero slices, the pineapple flies. The city's night fits in a tortilla.": {
+   "es": "El trompo gira, el taquero corta, la piña vuela. La noche de la ciudad cabe en una tortilla."
+  },
+  "Corn that bursts into bloom inside the broth. Served in a deep bowl, for big occasions.": {
+   "es": "Maíz que revienta en flor dentro del caldo. Se sirve en plato hondo y en ocasiones grandes."
+  },
+  "Green, white and red on one plate. They arrive with the pomegranate and leave with it.": {
+   "es": "Verde, blanco y rojo en un mismo plato. Llegan con la granada y se van con ella."
+  },
+  "A gift wrapped in a husk. Opened in a cloud of steam and shared by the dozen.": {
+   "es": "Un regalo envuelto en hoja. Se abre entre vapor y se comparte por docenas."
+  },
+  "Rice turned golden by saffron in an unhurried pan. The best part sticks to the bottom.": {
+   "es": "Arroz dorado por el azafrán en una sartén sin prisa. Lo mejor queda pegado al fondo."
+  },
+  "A broth that took a whole day to comfort you in ten minutes. Slurping is allowed.": {
+   "es": "Un caldo que tardó un día entero para consolarte en diez minutos. Sorber está permitido."
+  },
+  "Neapolitan pizza": {
+   "es": "Pizza napolitana"
+  },
+  "Flour, water, tomato, fire. Ninety seconds in the oven and centuries of craft.": {
+   "es": "Harina, agua, tomate, fuego. Noventa segundos de horno y siglos de oficio."
+  },
+  "Lime cooks without a flame. Fresh sea, red onion and a heat that wakes you up.": {
+   "es": "El limón cocina sin lumbre. Mar fresco, cebolla morada y un picor que despierta."
+  },
+  "Couscous": {
+   "es": "Cuscús"
+  },
+  "Tiny steamed grains, a mountain in the middle of the table. Eaten together, from the same plate.": {
+   "es": "Granos diminutos al vapor, una montaña al centro de la mesa. Se come entre todos, del mismo plato."
+  },
+  "It trembles, it shines and it surrenders to the spoon. The caramel does the rest.": {
+   "es": "Tiembla, brilla y se rinde a la cuchara. El caramelo hace el resto."
+  },
+  "Crunchy outside, warm inside, dressed in sugar. They ask for chocolate and company.": {
+   "es": "Crujientes por fuera, tibios por dentro, vestidos de azúcar. Piden chocolate y compañía."
+  },
+  "Rice pudding": {
+   "es": "Arroz con leche"
+  },
+  "Cinnamon, patience and a wooden spoon. It tastes of grandma's house, whether you had one or not.": {
+   "es": "Canela, paciencia y una cuchara de madera. Sabe a casa de abuela, la hayas tenido o no."
+  },
+  "Tres leches cake": {
+   "es": "Pastel de tres leches"
+  },
+  "A cake that decided to be a soaked cloud. Three milks and no guilt.": {
+   "es": "Un pastel que decidió ser nube mojada. Tres leches y ninguna culpa."
+  },
+  "Orange blossom, sugar and memory. Baked every autumn to share the table with those who are gone.": {
+   "es": "Azahar, azúcar y memoria. Se hornea cada otoño para compartir la mesa con quienes ya no están."
+  },
+  "Sheets as thin as paper, nuts and honey. Every layer crunches before it sweetens you.": {
+   "es": "Hojas finas como papel, nueces y miel. Cada capa cruje antes de endulzarte."
+  },
+  "Tiramisu": {
+   "es": "Tiramisú"
+  },
+  "Coffee, cocoa and cream in layers. Its name asks to lift your spirits, and it does.": {
+   "es": "Café, cacao y crema en capas. Su nombre pide que te levante el ánimo, y cumple."
+  },
+  "Ice cream": {
+   "es": "Helado"
+  },
+  "Summer in a scoop. It melts quickly to remind you that happiness is now.": {
+   "es": "El verano en una bola. Se derrite pronto para recordarte que la dicha es ahora."
+  },
+  "Ripe sunshine that drips down to your elbows. There is no elegant way to eat it, and no need for one.": {
+   "es": "Sol maduro que escurre hasta los codos. No hay forma elegante de comerlo, ni falta que hace."
+  },
+  "Avocado": {
+   "es": "Aguacate"
+  },
+  "Green gold, butter from a tree. You have to know how to wait for it: yesterday a stone, tomorrow too late.": {
+   "es": "Oro verde, mantequilla de árbol. Hay que saber esperarlo: ayer era piedra, mañana será tarde."
+  },
+  "Strawberry": {
+   "es": "Fresa"
+  },
+  "A little heart with its seeds on the outside. Sweet, tart, flirtatious.": {
+   "es": "Un corazón pequeño con las semillas por fuera. Dulce, ácida, coqueta."
+  },
+  "Banana": {
+   "es": "Plátano"
+  },
+  "It comes in its own wrapper and never lets you down. The lunchbox's loyal friend.": {
+   "es": "Viene con su propio empaque y nunca falla. El amigo fiel de la lonchera."
+  },
+  "Watermelon": {
+   "es": "Sandía"
+  },
+  "Green outside, a party inside. The freshest laugh of summer.": {
+   "es": "Verde por fuera, fiesta por dentro. La carcajada más fresca del verano."
+  },
+  "Pineapple": {
+   "es": "Piña"
+  },
+  "A crown, armor and a golden heart. You have to earn it.": {
+   "es": "Corona, armadura y un corazón dorado. Hay que ganársela."
+  },
+  "Guava": {
+   "es": "Guayaba"
+  },
+  "Its perfume arrives before it does. Small, pink inside, impossible to hide.": {
+   "es": "Su perfume llega antes que ella. Pequeña, rosada por dentro, imposible de esconder."
+  },
+  "A gift from the cactus. It blooms at night and keeps a blazing color inside, sprinkled with seeds.": {
+   "es": "Regalo del cactus. Florece de noche y guarda adentro un color encendido, salpicado de semillas."
+  },
+  "Blue": {
+   "es": "Azul"
+  },
+  "The color of what can't be reached: the sky, the sea, the distance.": {
+   "es": "El color de lo que no se alcanza: el cielo, el mar, la distancia."
+  },
+  "Red": {
+   "es": "Rojo"
+  },
+  "It beats. It is blood, embers and the stop sign; impossible to look at with indifference.": {
+   "es": "Late. Es la sangre, la brasa y la señal de alto; imposible mirarlo con indiferencia."
+  },
+  "Green": {
+   "es": "Verde"
+  },
+  "The color life uses to say «I'm still here». Sprout, jungle, go light.": {
+   "es": "El color con que la vida dice «aquí sigo». Brote, selva, luz de siga."
+  },
+  "Yellow": {
+   "es": "Amarillo"
+  },
+  "Light you can touch: yolk, corn, midday.": {
+   "es": "Luz que se puede tocar: yema, maíz, mediodía."
+  },
+  "Purple": {
+   "es": "Morado"
+  },
+  "Between the red that burns and the blue that soothes. The color of jacarandas and mysteries.": {
+   "es": "Entre el rojo que arde y el azul que calma. Color de jacarandas y de misterios."
+  },
+  "Orange": {
+   "es": "Naranja"
+  },
+  "The sunset and the fruit share a name. Warm without shouting, cheerful without asking permission.": {
+   "es": "El atardecer y la fruta comparten nombre. Cálido sin gritar, alegre sin pedir permiso."
+  },
+  "Mexican pink": {
+   "es": "Rosa mexicano"
+  },
+  "A pink that doesn't apologize. It glows in rebozos, bougainvilleas and papel picado.": {
+   "es": "Un rosa que no pide disculpas. Vibra en los rebozos, las buganvilias y el papel picado."
+  },
+  "Black": {
+   "es": "Negro"
+  },
+  "Every color kept in silence. The night, the ink, the elegance that never fades.": {
+   "es": "Todos los colores guardados en silencio. La noche, la tinta, la elegancia que no pasa."
+  },
+  "Circle": {
+   "es": "Círculo"
+  },
+  "No beginning and no end, no corners to hide in. Every point equally close to the center.": {
+   "es": "Sin principio ni fin, sin esquinas donde esconderse. Todos sus puntos, igual de cerca del centro."
+  },
+  "Triangle": {
+   "es": "Triángulo"
+  },
+  "Three sides and nothing moves. The sturdiest figure with the least possible.": {
+   "es": "Tres lados y nada se mueve. La figura más firme con lo mínimo posible."
+  },
+  "Square": {
+   "es": "Cuadrado"
+  },
+  "Four equal sides, four right angles. Honesty turned into a shape.": {
+   "es": "Cuatro lados iguales, cuatro ángulos rectos. La honestidad convertida en figura."
+  },
+  "Hexagon": {
+   "es": "Hexágono"
+  },
+  "The shape the bees chose: it fits together with no gaps and no wasted wax.": {
+   "es": "La forma que eligieron las abejas: encaja sin dejar huecos ni desperdiciar cera."
+  },
+  "Spiral": {
+   "es": "Espiral"
+  },
+  "It turns and moves away without losing its center. The signature of snails and galaxies.": {
+   "es": "Gira y se aleja sin perder el centro. La firma de los caracoles y de las galaxias."
+  },
+  "Sphere": {
+   "es": "Esfera"
+  },
+  "The shape drops and planets take when nothing gets in the way. The same from wherever you look.": {
+   "es": "La forma que toman las gotas y los planetas cuando nada los estorba. Igual desde donde la mires."
+  },
+  "Look closer and it starts again. The whole repeats itself in each of its parts.": {
+   "es": "Mira más de cerca y vuelve a empezar. El todo se repite en cada una de sus partes."
+  },
+  "Zero": {
+   "es": "Cero"
+  },
+  "Nothing with a name. It took us millennia to write it down, and without it no sum works out.": {
+   "es": "La nada con nombre. Tardamos milenios en escribirla, y sin ella no hay cuenta que salga."
+  },
+  "It fits in every circle and never ends. Three point one four and an endless line of decimals.": {
+   "es": "Cabe en cualquier círculo y no termina nunca. Tres catorce y una fila infinita de decimales."
+  },
+  "The number e": {
+   "es": "El número e"
+  },
+  "The natural rhythm of growth: it appears wherever something grows in proportion to what it already is.": {
+   "es": "El ritmo natural del crecimiento: aparece donde algo crece en proporción a lo que ya es."
+  },
+  "The golden ratio (φ)": {
+   "es": "El número áureo (φ)"
+  },
+  "A proportion that contains itself. Sunflowers and architects chase it.": {
+   "es": "Una proporción que se contiene a sí misma. La persiguen los girasoles y los arquitectos."
+  },
+  "Seven": {
+   "es": "Siete"
+  },
+  "Days of the week, notes of the scale, colors of the rainbow. Luck's favorite.": {
+   "es": "Días de la semana, notas de la escala, colores del arcoíris. El consentido de la suerte."
+  },
+  "Infinity (∞)": {
+   "es": "Infinito (∞)"
+  },
+  "It is not a number, it is a direction. There is always room for one more.": {
+   "es": "No es un número, es una dirección. Siempre cabe uno más."
+  },
+  "The imaginary unit (i)": {
+   "es": "La unidad imaginaria (i)"
+  },
+  "The square root of minus one: a number that shouldn't exist and that sets all the others spinning.": {
+   "es": "La raíz de menos uno: un número que no debería existir y que pone a girar a todos los demás."
+  },
+  "One": {
+   "es": "Uno"
+  },
+  "The first step of every count. It multiplies without changing anything, and everything starts with it.": {
+   "es": "El primer paso de toda cuenta. Multiplica sin cambiar nada y con él empieza todo."
+  },
+  "Quetzalcoatl": {
+   "es": "Quetzalcóatl"
+  },
+  "The feathered serpent: the earth that learned to fly. Deity of the wind, of knowledge and of the morning star.": {
+   "es": "La serpiente emplumada: la tierra que aprendió a volar. Deidad del viento, del saber y del lucero del alba."
+  },
+  "Dragon": {
+   "es": "Dragón"
+  },
+  "Fire with wings in the West, a river with scales in the East. No old map was complete without one.": {
+   "es": "Fuego con alas en Occidente, río con escamas en Oriente. Ningún mapa antiguo estaba completo sin él."
+  },
+  "Phoenix": {
+   "es": "Fénix"
+  },
+  "It burns to ash and from the ash returns. No one knows the art of starting over better.": {
+   "es": "Arde hasta la ceniza y de la ceniza vuelve. Nadie conoce mejor el arte de empezar de nuevo."
+  },
+  "What sailors swore they had seen: arms like masts rising from the deep.": {
+   "es": "Lo que los marineros juraban haber visto: brazos como mástiles que suben desde lo hondo."
+  },
+  "Minotaur": {
+   "es": "Minotauro"
+  },
+  "Half bull, half man, whole in his loneliness. The center of every labyrinth.": {
+   "es": "Mitad toro, mitad hombre, entero en su soledad. El centro de todo laberinto."
+  },
+  "Griffin": {
+   "es": "Grifo"
+  },
+  "A lion's body, an eagle's wings. Guardian of treasures no one dared to claim.": {
+   "es": "Cuerpo de león, alas de águila. Guardián de tesoros que nadie se atrevió a reclamar."
+  },
+  "In Mesoamerican tradition, one who knows their other face: a person by day, an animal at night.": {
+   "es": "En la tradición mesoamericana, quien conoce su otro rostro: persona de día, animal en la noche."
+  },
+  "Siren": {
+   "es": "Sirena"
+  },
+  "A song that bends the course of ships. Half promise, half shipwreck.": {
+   "es": "Un canto que tuerce el rumbo de los barcos. Mitad promesa, mitad naufragio."
+  },
+  "Unicorn": {
+   "es": "Unicornio"
+  },
+  "So elusive that seeing one was already the miracle. White, untamed, with a single horn against the world.": {
+   "es": "Tan esquivo que verlo era ya el milagro. Blanco, indómito, con un solo cuerno contra el mundo."
+  },
+  "The Great Pyramid of Giza": {
+   "es": "La Gran Pirámide de Guiza"
+  },
+  "The oldest of the seven and the only one still standing. Time is afraid of it.": {
+   "es": "La más antigua de las siete y la única que sigue en pie. El tiempo le teme."
+  },
+  "The Hanging Gardens of Babylon": {
+   "es": "Los Jardines Colgantes de Babilonia"
+  },
+  "Green terraces in the middle of the desert. No one has found their ruins; perhaps that's why they bloom better.": {
+   "es": "Terrazas verdes en medio del desierto. Nadie ha hallado sus ruinas; quizá por eso florecen mejor."
+  },
+  "The Colossus of Rhodes": {
+   "es": "El Coloso de Rodas"
+  },
+  "A bronze giant at the entrance to the harbor. It stood for half a century and, in memory, forever.": {
+   "es": "Un gigante de bronce a la entrada del puerto. Duró en pie medio siglo y, en la memoria, para siempre."
+  },
+  "The Lighthouse of Alexandria": {
+   "es": "El Faro de Alejandría"
+  },
+  "A flame at the top of a tower to tell the ships: this way, you're almost there.": {
+   "es": "Una llama en lo alto de una torre para decirles a los barcos: por aquí, ya casi llegan."
+  },
+  "The Temple of Artemis": {
+   "es": "El Templo de Artemisa"
+  },
+  "A forest of marble columns. Someone burned it to become famous, and it was raised again, more beautiful.": {
+   "es": "Un bosque de columnas de mármol. Lo quemaron para ganar fama y lo levantaron otra vez, más hermoso."
+  },
+  "The Statue of Zeus at Olympia": {
+   "es": "La Estatua de Zeus en Olimpia"
+  },
+  "Ivory and gold up to the ceiling. They said that if it stood up, it would break the temple.": {
+   "es": "Marfil y oro hasta rozar el techo. Decían que, si se ponía de pie, rompería el templo."
+  },
+  "The Mausoleum at Halicarnassus": {
+   "es": "El Mausoleo de Halicarnaso"
+  },
+  "A tomb so splendid that it gave its name to all those that came after.": {
+   "es": "Una tumba tan espléndida que le dio nombre a todas las que vinieron después."
+  },
+  "The Mexica found it already silent and called it the city of the gods. Its pyramids still measure the sky.": {
+   "es": "Los mexicas la hallaron ya en silencio y la llamaron ciudad de los dioses. Sus pirámides aún miden el cielo."
+  },
+  "Chichen Itza": {
+   "es": "Chichén Itzá"
+  },
+  "At every equinox, a serpent of light and shadow slides down the staircase. The Maya sky, made of stone.": {
+   "es": "En cada equinoccio, una serpiente de luz y sombra baja por la escalinata. El cielo maya, hecho piedra."
+  },
+  "Temples the jungle embraced without breaking. Through the mist, the stone still tells the story of its kings.": {
+   "es": "Templos que la selva abrazó sin romper. Entre la niebla, la piedra aún cuenta la historia de sus reyes."
+  },
+  "A mountain flattened by hand to be closer to the sky. From there you look out over the valleys of Oaxaca.": {
+   "es": "Una montaña aplanada a mano para estar más cerca del cielo. Desde ahí se miran los valles de Oaxaca."
+  },
+  "A stone city among the clouds. The Inca fitted it onto the summit as if the mountain had asked for it.": {
+   "es": "Ciudad de piedra entre nubes. Los incas la encajaron en la cumbre como si la montaña la hubiera pedido."
+  },
+  "A city carved in pink rock at the end of a gorge. You enter through a crack and leave amazed.": {
+   "es": "Una ciudad tallada en roca rosa al final de un desfiladero. Se entra por una grieta; se sale asombrado."
+  },
+  "Towers like lotus flowers reflected in the water. The largest temple devotion has ever raised.": {
+   "es": "Torres como flores de loto reflejadas en el agua. El mayor templo que la devoción ha levantado."
+  },
+  "A circle of giant stones aligned with the solstice sun. It still hasn't told us all it knows.": {
+   "es": "Un círculo de piedras gigantes alineado con el sol del solsticio. Todavía no nos dice todo lo que sabe."
+  },
+  "Don Quixote": {
+   "es": "Don Quijote de la Mancha"
+  },
+  "A gentleman who read so much he rode out to fix the world. The windmills are still waiting.": {
+   "es": "Un hidalgo que leyó tanto que salió a arreglar el mundo. Los molinos siguen esperando."
+  },
+  "The Odyssey": {
+   "es": "La Odisea"
+  },
+  "Ten years at sea to get back home. Every journey since then looks a little like this one.": {
+   "es": "Diez años de mar para volver a casa. Todo viaje, desde entonces, se parece a este."
+  },
+  "The Divine Comedy": {
+   "es": "La Divina Comedia"
+  },
+  "Going down to the very depths in order to climb to the stars, with a poet as guide and a love as destination.": {
+   "es": "Bajar a lo más hondo para poder subir a las estrellas, con un poeta por guía y un amor por destino."
+  },
+  "A creature made of pieces asks why it was abandoned. The monster was never the creature.": {
+   "es": "Una criatura hecha de pedazos pregunta por qué la abandonaron. El monstruo nunca fue ella."
+  },
+  "Moby-Dick": {
+   "es": "Moby Dick"
+  },
+  "A captain, a white whale and an obsession the size of the ocean.": {
+   "es": "Un capitán, una ballena blanca y una obsesión del tamaño del océano."
+  },
+  "Les Misérables": {
+   "es": "Los miserables"
+  },
+  "A stolen loaf of bread and a whole life to redeem it. Compassion as the greatest rebellion.": {
+   "es": "Un pan robado y una vida entera para redimirlo. La compasión como la más grande de las rebeldías."
+  },
+  "Pride and Prejudice": {
+   "es": "Orgullo y prejuicio"
+  },
+  "Two sharp minds that misunderstand each other with elegance, until love corrects the first impression.": {
+   "es": "Dos inteligencias que se malentienden con elegancia, hasta que el amor corrige la primera impresión."
+  },
+  "The sacred book of the K'iche' people: the creation of the world, the hero twins and the people made of corn.": {
+   "es": "El libro sagrado del pueblo k'iche': la creación del mundo, los gemelos héroes y la gente hecha de maíz."
+  },
+  "First Dream": {
+   "es": "Primero sueño"
+  },
+  "While the body sleeps, the soul rises wanting to understand everything. Sor Juana's highest night.": {
+   "es": "Mientras el cuerpo duerme, el alma sube a querer entenderlo todo. La noche más alta de Sor Juana."
+  },
+  "The Four Seasons, by Vivaldi": {
+   "es": "Las cuatro estaciones, de Vivaldi"
+  },
+  "Birds, storms, cracking ice: a whole year told with violins.": {
+   "es": "Pájaros, tormentas, hielo que cruje: un año entero contado con violines."
+  },
+  "Ninth Symphony, by Beethoven": {
+   "es": "Novena Sinfonía, de Beethoven"
+  },
+  "A composer who could no longer hear gave the world his hymn to joy.": {
+   "es": "Un compositor que ya no oía le regaló al mundo su himno a la alegría."
+  },
+  "«Moonlight» Sonata, by Beethoven": {
+   "es": "Sonata «Claro de luna», de Beethoven"
+  },
+  "Three notes repeating like still water under the moon. Melancholy learned to play the piano.": {
+   "es": "Tres notas que se repiten como agua quieta bajo la luna. La melancolía aprendió a tocar el piano."
+  },
+  "The Magic Flute, by Mozart": {
+   "es": "La flauta mágica, de Mozart"
+  },
+  "A tale of trials and light, with the Queen of the Night singing where almost no one can reach.": {
+   "es": "Un cuento de pruebas y de luz, con la Reina de la Noche cantando donde casi nadie alcanza."
+  },
+  "The Nutcracker, by Tchaikovsky": {
+   "es": "El cascanueces, de Chaikovski"
+  },
+  "Toys that come to life and a sugar fairy dancing over little bells. Christmas made music.": {
+   "es": "Juguetes que cobran vida y un hada de azúcar que baila sobre campanitas. La Navidad hecha música."
+  },
+  "Cello Suites, by Bach": {
+   "es": "Suites para violonchelo, de Bach"
+  },
+  "One instrument, no company and, inside, an entire cathedral.": {
+   "es": "Un solo instrumento, ninguna compañía y, adentro, una catedral entera."
+  },
+  "Over the Waves, by Juventino Rosas": {
+   "es": "Sobre las olas, de Juventino Rosas"
+  },
+  "A Mexican waltz the whole world danced believing it was Viennese. A young man from Guanajuato wrote it.": {
+   "es": "Un vals mexicano que el mundo entero bailó creyéndolo vienés. Lo escribió un joven de Guanajuato."
+  },
+  "Rain on the roof": {
+   "es": "La lluvia en el techo"
+  },
+  "Thousands of small fingers tapping the tin. Outside, the water; inside, the wish to stay.": {
+   "es": "Miles de dedos pequeños tocan la lámina. Afuera, el agua; adentro, las ganas de quedarse."
+  },
+  "Ocean waves": {
+   "es": "Las olas del mar"
+  },
+  "The sea breathes: it arrives, breaks and pulls back. No one has ever grown tired of listening to it.": {
+   "es": "El mar respira: llega, se rompe, se retira. Nadie se ha aburrido nunca de escucharlo."
+  },
+  "A baby's laugh": {
+   "es": "La risa de un bebé"
+  },
+  "It doesn't know what it's laughing at, and that's why it's perfect. It catches everyone who hears it.": {
+   "es": "No sabe de qué se ríe, y por eso es perfecta. Contagia a todo el que la oye."
+  },
+  "A crackling fire": {
+   "es": "El crepitar del fuego"
+  },
+  "The firewood talks in sparks. The oldest sound of company.": {
+   "es": "La leña conversa en chispas. El sonido más antiguo de la compañía."
+  },
+  "Birds at dawn": {
+   "es": "Los pájaros al amanecer"
+  },
+  "Before the light, the choir. Every morning they open the world without asking for applause.": {
+   "es": "Antes que la luz, el coro. Cada mañana estrenan el mundo sin pedir aplausos."
+  },
+  "Silence": {
+   "es": "El silencio"
+  },
+  "It is not the absence of sound: it is the space where all the others fit.": {
+   "es": "No es la falta de sonido: es el espacio donde caben todos los demás."
+  },
+  "Wind in the trees": {
+   "es": "El viento entre los árboles"
+  },
+  "A sea of leaves. The air passes and the whole forest answers it softly.": {
+   "es": "Un mar de hojas. El aire pasa y el bosque entero le responde en voz baja."
+  },
+  "Distant bells": {
+   "es": "Las campanas a lo lejos"
+  },
+  "They come through the air from the village, unhurried. They tell the time and something more.": {
+   "es": "Vienen por el aire desde el pueblo, sin prisa. Dicen la hora y algo más."
+  },
+  "Spring": {
+   "es": "Primavera"
+  },
+  "Everything that seemed asleep was gathering strength. Flowers, allergies and the urge to begin.": {
+   "es": "Todo lo que parecía dormido estaba tomando impulso. Flores, alergias y ganas de empezar."
+  },
+  "Summer": {
+   "es": "Verano"
+  },
+  "Long days, cold fruit and salt on your skin. The year at its highest hour.": {
+   "es": "Días largos, fruta fría y sal en la piel. El año, en su hora más alta."
+  },
+  "Autumn": {
+   "es": "Otoño"
+  },
+  "The trees teach how to let go with grace. Golden light, cool air and coffee that finally tastes right.": {
+   "es": "Los árboles enseñan a soltar con elegancia. Luz dorada, aire fresco y café que por fin se antoja."
+  },
+  "Winter": {
+   "es": "Invierno"
+  },
+  "Cold outside, a fire inside. The season of blankets and long hugs.": {
+   "es": "Frío afuera, lumbre adentro. La estación de las cobijas y los abrazos largos."
+  },
+  "Rainy season": {
+   "es": "Temporada de lluvias"
+  },
+  "Every afternoon, right on time, the sky comes down. It smells of wet earth and everything turns green again.": {
+   "es": "Cada tarde, puntual, el cielo se desploma. Huele a tierra mojada y todo reverdece."
+  },
+  "Monday": {
+   "es": "Lunes"
+  },
+  "The most slandered. Also the only one that hands you the whole week brand new.": {
+   "es": "El más calumniado. También el único que te entrega la semana entera por estrenar."
+  },
+  "Tuesday": {
+   "es": "Martes"
+  },
+  "No fame, no drama. The day when, quietly, things actually move forward.": {
+   "es": "Sin fama ni drama. El día en que, calladamente, las cosas sí avanzan."
+  },
+  "Wednesday": {
+   "es": "Miércoles"
+  },
+  "The top of the hill: from here you can already see the weekend.": {
+   "es": "La cima de la colina: desde aquí ya se alcanza a ver el fin de semana."
+  },
+  "Thursday": {
+   "es": "Jueves"
+  },
+  "The eve of the eve. It already smells like Friday, and that's enough to smile.": {
+   "es": "Víspera de la víspera. Ya huele a viernes, y eso basta para sonreír."
+  },
+  "Friday": {
+   "es": "Viernes"
+  },
+  "The door left ajar. By the afternoon nobody is working with both hands.": {
+   "es": "La puerta entreabierta. Por la tarde ya nadie trabaja con las dos manos."
+  },
+  "Saturday": {
+   "es": "Sábado"
+  },
+  "No alarm clock and no guilt. The day that is all yours, from start to finish.": {
+   "es": "Sin despertador y sin culpa. El día que es todo tuyo, de principio a fin."
+  },
+  "Sunday": {
+   "es": "Domingo"
+  },
+  "Long breakfast, family, a nap. And toward evening, a tiny nostalgia called Monday.": {
+   "es": "Desayuno largo, familia, siesta. Y hacia la tarde, una nostalgia pequeñita que se llama lunes."
+  },
+  "What is the most fascinating element on the periodic table?": {
+   "es": "¿Cuál es el elemento más fascinante de la tabla periódica?"
+  },
+  "What everything is made of, you included. Vote for the element that amazes you most.": {
+   "es": "De qué está hecho todo, incluido tú. Vota por el elemento que más te asombra."
+  },
+  "What is the most fascinating planet in the solar system?": {
+   "es": "¿Cuál es el planeta más fascinante del sistema solar?"
+  },
+  "Our neighbors around the Sun, each with its own character. Vote for the world you'd like to visit.": {
+   "es": "Nuestros vecinos alrededor del Sol, cada uno con su carácter. Vota por el mundo que te gustaría visitar."
+  },
+  "What is the most beautiful figure in the night sky?": {
+   "es": "¿Cuál es la figura más bella del cielo nocturno?"
+  },
+  "The same sky your grandparents watched, and their grandparents before them. Vote for the star pattern you most love to find.": {
+   "es": "El mismo cielo que miraron tus abuelos y los abuelos de ellos. Vota por el dibujo de estrellas que más te gusta encontrar."
+  },
+  "What is the most amazing animal?": {
+   "es": "¿Cuál es el animal más asombroso?"
+  },
+  "Claws, wings, tentacles and incredible talents. Vote for the animal that leaves you most open-mouthed.": {
+   "es": "Garras, alas, tentáculos y talentos increíbles. Vota por el animal que más te deja con la boca abierta."
+  },
+  "What is the most intelligent animal?": {
+   "es": "¿Cuál es el animal más inteligente?"
+  },
+  "There are many ways to be smart. Vote for the animal that surprises you most with what it can do.": {
+   "es": "Hay muchas formas de ser listo. Vota por el animal que más te sorprende con lo que sabe hacer."
+  },
+  "What is the most beautiful animal?": {
+   "es": "¿Cuál es el animal más bello?"
+  },
+  "Colors, shapes and ways of moving. Vote for the animal you find most beautiful.": {
+   "es": "Colores, formas y maneras de moverse. Vota por el animal que te parece más hermoso."
+  },
+  "What is the most majestic tree?": {
+   "es": "¿Cuál es el árbol más majestuoso?"
+  },
+  "Silent giants that live for centuries. Vote for the tree you'd stand under to look up.": {
+   "es": "Gigantes callados que viven siglos. Vota por el árbol bajo el que te quedarías a mirar hacia arriba."
+  },
+  "What is the most beautiful flower?": {
+   "es": "¿Cuál es la flor más bella?"
+  },
+  "Color, shape and scent at their best. Vote for the flower you'd put in the middle of the table.": {
+   "es": "Color, forma y perfume en su mejor momento. Vota por la flor que pondrías en el centro de la mesa."
+  },
+  "What is the most iconic traditional dish?": {
+   "es": "¿Cuál es el platillo tradicional más emblemático?"
+  },
+  "Recipes that tell the story of a people. Vote for the dish that best represents its land.": {
+   "es": "Recetas que cuentan la historia de un pueblo. Vota por el platillo que mejor representa a su tierra."
+  },
+  "What is the best dessert?": {
+   "es": "¿Cuál es el mejor postre?"
+  },
+  "There is always room for dessert. Vote for the one you'd never pass up.": {
+   "es": "Siempre hay lugar para el postre. Vota por el que nunca dejarías pasar."
+  },
+  "What is the best fruit?": {
+   "es": "¿Cuál es la mejor fruta?"
+  },
+  "Sweet, juicy, in season. Vote for the fruit you'd choose every day.": {
+   "es": "Dulces, jugosas, de temporada. Vota por la fruta que elegirías todos los días."
+  },
+  "What is the most beautiful color?": {
+   "es": "¿Cuál es el color más bello?"
+  },
+  "A matter of taste, and here taste gets counted. Vote for your color.": {
+   "es": "Cuestión de gustos, y aquí se cuentan. Vota por tu color."
+  },
+  "What is the most perfect geometric shape?": {
+   "es": "¿Cuál es la figura geométrica más perfecta?"
+  },
+  "Simple shapes that explain half the universe. Vote for the shape you find most perfect.": {
+   "es": "Formas sencillas que explican medio universo. Vota por la figura que te parece más perfecta."
+  },
+  "What is the most fascinating number?": {
+   "es": "¿Cuál es el número más fascinante?"
+  },
+  "Some count, some measure and some seem like magic. Vote for the number that intrigues you most.": {
+   "es": "Unos cuentan, otros miden y algunos parecen magia. Vota por el número que más te intriga."
+  },
+  "What is the most powerful mythical being?": {
+   "es": "¿Cuál es el ser mitológico más poderoso?"
+  },
+  "Beings born of the imagination and faith of many peoples. Vote, respectfully, for the one you find most imposing.": {
+   "es": "Seres nacidos de la imaginación y la fe de muchos pueblos. Vota, con respeto, por el que te parece más imponente."
+  },
+  "What is the greatest wonder of the ancient world?": {
+   "es": "¿Cuál es la maravilla más grande del mundo antiguo?"
+  },
+  "Seven works that amazed antiquity; only one still stands. Vote for the one you'd most have liked to see.": {
+   "es": "Siete obras que asombraron a la Antigüedad; solo una sigue en pie. Vota por la que más te habría gustado ver."
+  },
+  "What is the most impressive archaeological site?": {
+   "es": "¿Cuál es el sitio arqueológico más impresionante?"
+  },
+  "Cities and temples that still stand and still speak. Vote for the place that impresses you most.": {
+   "es": "Ciudades y templos que siguen en pie y siguen hablando. Vota por el lugar que más te impresiona."
+  },
+  "What is the greatest classic work of literature?": {
+   "es": "¿Cuál es la obra literaria clásica más grande?"
+  },
+  "Books that have been finding readers for centuries. Vote for the one that marked you most, or the one you most want to read.": {
+   "es": "Libros que llevan siglos encontrando lectores. Vota por el que más te marcó, o por el que más quieres leer."
+  },
+  "What is the greatest work of classical music?": {
+   "es": "¿Cuál es la obra musical clásica más grande?"
+  },
+  "Music written long ago that still gives you goosebumps. Vote for the work you never tire of hearing.": {
+   "es": "Música escrita hace mucho que todavía eriza la piel. Vota por la obra que nunca te cansas de escuchar."
+  },
+  "What is the loveliest sound in the world?": {
+   "es": "¿Cuál es el sonido más bonito del mundo?"
+  },
+  "Close your eyes and listen. Vote for the sound that makes you feel at peace.": {
+   "es": "Cierra los ojos y escucha. Vota por el sonido que te hace sentir en paz."
+  },
+  "What is the best season of the year?": {
+   "es": "¿Cuál es la mejor estación del año?"
+  },
+  "Heat, dry leaves, cold or downpours. Vote for the time of year when you feel your best.": {
+   "es": "Calor, hojas secas, frío o aguaceros. Vota por la época del año en que mejor te sientes."
+  },
+  "What is the best day of the week?": {
+   "es": "¿Cuál es el mejor día de la semana?"
+  },
+  "Seven candidates and an eternal rivalry between Monday and Friday. Vote for your day.": {
+   "es": "Siete candidatos y una rivalidad eterna entre el lunes y el viernes. Vota por tu día."
+  }
+ }
+}

@@ -478,6 +478,9 @@ export const ES = {
       categoria: "Categoría",
       dimension: "Dimensión",
       candidato: "Candidato",
+      region: "Región",
+      clase: "Clase",
+      tipo: "Tipo",
       otro: "Otro",
     },
   },
@@ -736,8 +739,65 @@ export const ES = {
       no_sign: "Esta wallet todavía no puede firmar para entrar al foro.",
       practice_disabled: "El foro no acepta wallets de práctica. Para escribir hará falta Xaman, que todavía no está listo en la web. Leer sigue abierto para todos.",
       grouping_ranking: "Este ranking suma los votos de sus regiones: las rondas se abren en el ranking de cada región.",
+      translation_off: "La traducción no está disponible por ahora.",
+      translation_limit: "Ya pediste muchas traducciones hoy. Vuelve a intentarlo mañana.",
+      translation_month: "Las traducciones de este mes ya se usaron. Vuelve a intentarlo el mes que viene.",
+      translation_failed: "No se pudo traducir ahora. Vuelve a intentarlo en un rato.",
+      bad_text: "La traducción debe tener entre 1 y 4000 caracteres.",
+      same_lang: "Ese texto ya está escrito en ese idioma.",
+      bad_status: "Ese estado no existe.",
+      bad_lang: "Ese idioma no está en el sitio.",
       admin_only: "Solo el admin puede pausar o quitar la pausa a alguien de moderación.",
       entrar: "No se pudo entrar al foro.",
+      // Avisos del servidor del foro: el servidor contesta en inglés, el idioma
+      // base, así que cada idioma trae aquí su frase para cada código.
+      bad_challenge: "El reto venció o ya se usó. Vuelve a intentarlo.",
+      bad_signature: "La firma no es válida para esta wallet.",
+      login_required: "Entra con tu wallet para hacer esto.",
+      master_disabled: "Esa cuenta tiene apagada su llave maestra; firma con la llave que usa ahora.",
+      no_account: "Esa cuenta todavía no existe en la red. Actívala con XRP de prueba.",
+      forbidden: "No tienes permiso para hacer esto.",
+      muted: "Tu wallet está en pausa en el foro por ahora.",
+      signature_required: "El admin siempre entra con la firma de su wallet.",
+      not_found: "Eso ya no existe o no se encontró.",
+      already_member: "Ese candidato ya compite en este ranking.",
+      bad_community: "Ese nombre corto ya es otra cosa en la red, no una comunidad.",
+      bad_slug: "Elige un nombre corto con minúsculas, números y guiones.",
+      closed: "Esto ya está cerrado y no recibe apoyos ni cambios.",
+      curating: "La curación de esta ronda todavía no termina.",
+      decided: "Esta postulación ya se decidió.",
+      duplicate: "Alguien ya postuló ese nombre en esta ronda.",
+      exists: "Ese ranking ya existe.",
+      is_admin: "Esa wallet es admin por configuración.",
+      locked: "Este hilo está cerrado a respuestas.",
+      no_round: "No hay una ronda abierta.",
+      not_closed: "Esa ronda todavía no tiene lista final.",
+      not_nominating: "Este ranking no está recibiendo postulaciones ahora.",
+      not_open: "La ronda todavía no abre.",
+      own_content: "No puedes reportar lo que tú escribiste.",
+      pending: "Todavía hay postulaciones por decidir.",
+      round_open: "Este ranking ya tiene una ronda abierta.",
+      too_few: "Hay muy pocos candidatos aprobados para cerrar la lista.",
+      bad_action: "Esa acción no existe para eso.",
+      bad_address: "Esa no parece una dirección de XRPL.",
+      bad_anchor: "Esa transacción no coincide con la huella de esta lista.",
+      bad_decision: "Las decisiones son aprobar, fusionar o rechazar.",
+      bad_kind: "Ese tipo de hilo no existe.",
+      bad_length: "El texto es demasiado corto o demasiado largo.",
+      bad_merge: "Elige otra postulación activa de la misma ronda.",
+      bad_reason: "Elige un motivo de la lista.",
+      bad_role: "Solo puedes nombrar moderación o regresar a fan.",
+      bad_target: "Solo se pueden moderar o reportar mensajes o hilos.",
+      bad_tx: "Eso no parece el identificador de una transacción de XRPL.",
+      busy: "Hay demasiadas entradas en curso. Inténtalo en unos minutos.",
+      rate_limited: "Llegaste al límite de hoy. Vuelve mañana.",
+      chain_unavailable: "No pudimos consultar tu cuenta en XRPL. Inténtalo en un momento.",
+      no_chain: "Este servidor no puede leer la cadena ahora.",
+      no_server: "El foro abre cuando su servidor esté en marcha. Mientras, puedes explorar los rankings.",
+      bad_origin: "Esto solo se puede hacer desde voteRanking.",
+      bridge_only: "El servidor del foro no aceptó la solicitud. Inténtalo en unos minutos.",
+      too_big: "Eso es demasiado grande para enviarlo.",
+      bad_server: "El servidor del foro mandó una respuesta que no pudimos entender.",
     } as Record<string, string>,
     hilo: {
       noDisponible: "Hilo no disponible",
@@ -752,6 +812,14 @@ export const ES = {
       abrio: (hace: string) => `abrió el hilo ${hace}`,
       respondio: (hace: string) => `respondió ${hace}`,
       retirado: "Su autor retiró este mensaje.",
+      /** El botón para leer un mensaje en el idioma de la página (docs/TRADUCCION.md). */
+      traduccion: {
+        traducir: "Traducir",
+        verOriginal: "Ver el original",
+        traduciendo: "Traduciendo…",
+        automatica: "Traducción automática",
+        escritoEn: "Escrito en",
+      },
       ocultoRevision: "Mensaje oculto por moderación mientras se revisa.",
       ocultoMod: (motivo: string) => `Oculto${motivo ? `: ${motivo}` : ""}. Solo moderación lo ve.`,
       confirmarRetiro: "¿Retirar tu mensaje? Su texto se borra para siempre.",
@@ -902,6 +970,28 @@ export const ES = {
 
   /** La página de moderación: la cola del equipo, sus herramientas y el registro público. */
   moderacion: {
+    /** La revisión de las traducciones del catálogo (docs/TRADUCCION.md). */
+    traducciones: {
+      tituloDePagina: "Traducciones del catálogo",
+      titulo: "Traducciones del catálogo",
+      entrada: "Las preguntas de los rankings y los nombres de la red se escriben en español. Aquí el staff revisa su traducción a cada idioma: lo que no está revisado sale en el sitio marcado como traducción automática.",
+      soloStaff: "Solo el staff revisa traducciones.",
+      idioma: "Idioma",
+      filtro: "Mostrar",
+      pendientes: "Por revisar",
+      todas: "Todas",
+      cargando: "Cargando traducciones…",
+      nada: "No hay nada por revisar en este idioma.",
+      original: "Original",
+      dondeSale: "Sale en",
+      traduccion: "Traducción",
+      aprobar: "Guardar y aprobar",
+      guardado: "Guardado.",
+      estados: {"missing": "Sin traducir", "draft": "Borrador automático", "reviewed": "Revisada"},
+      cuenta: "{revisadas} revisadas, {borradores} borradores y {faltan} sin traducir.",
+      mes: "Traducción del foro: {usado} de {tope} caracteres este mes.",
+      apagada: "La traducción del foro está apagada: falta la clave del proveedor.",
+    },
     tituloDePagina: "Moderación del foro",
     titulo: "Moderación",
     entrada:
@@ -932,8 +1022,10 @@ export const ES = {
         nomination_rejected: "Rechazó la postulación {que}",
         round_closed: "Cerró la lista de {que}",
         list_anchored: "Publicó en XRPL la huella de {que}",
+        translation_saved: "Revisó {que}",
       },
       objetos: {
+        translation: "una traducción del catálogo",
         post: "un mensaje",
         thread: "un hilo",
         member: "una wallet",
@@ -997,27 +1089,97 @@ export const ES = {
 
   /** La guía para crear una wallet de prueba. `{b:…}` va en negritas. */
   guia: {
-    titulo: "Crea tu wallet de prueba",
-    descripcion: "Cómo tener una wallet Xaman en la Testnet de XRPL para votar en voteRanking, sin dinero real.",
+    titulo: "Tu wallet y tu primer voto",
+    descripcion:
+      "Guía para principiantes: qué es una wallet, cómo crear una gratis con Xaman en la Testnet de XRPL y cómo hacer tu primer voto en voteRanking.",
     entrada:
-      "Para votar necesitas una wallet. En esta etapa todo ocurre en la Testnet de XRPL: una red de ensayo "
-      + "donde el XRP es de prueba y no vale dinero. No necesitas comprar nada.",
-    pasos: {
-      titulo: "Seis pasos",
+      "No necesitas saber nada de blockchain ni de criptomonedas. Aquí te explicamos todo desde cero, paso a paso. "
+      + "En esta etapa todo pasa en una red de práctica: no usas dinero de verdad y no tienes que comprar nada.",
+    palabras: {
+      titulo: "Primero, ocho palabras",
+      entrada: "Vas a leer estas palabras en la guía y en Xaman. Así se entienden:",
       lista: [
-        "Instala {b:Xaman} en tu celular desde la tienda de aplicaciones oficial y crea una cuenta nueva dentro "
-        + "de la app. Usa una cuenta nueva solo para pruebas, no una donde tengas XRP real.",
-        "Xaman te dará unas palabras o números secretos para recuperar tu cuenta. Guárdalos en papel. "
-        + "{b:Nunca los compartas}: ni voteRanking ni nadie de soporte te los va a pedir.",
-        "En Xaman abre {b:Settings}, luego {b:Advanced}, y enciende {b:Developer mode}.",
-        "Vuelve al inicio, toca el botón de red (arriba a la derecha) y elige {b:XRPL Testnet}.",
-        "Toca {b:Activate your account} y sigue las indicaciones. Al terminar verás XRP de prueba en tu cuenta. "
-        + "Si la app no te lo ofrece, puedes pedirlo en la {llave:llave de XRP de prueba de xrpl.org}.",
-        "Regresa a voteRanking, abre un ranking y toca {b:Votar}. La página te pedirá conectar Xaman y firmar ahí tu voto.",
+        {
+          palabra: "Blockchain",
+          explicacion:
+            "Un cuaderno gigante que comparten miles de computadoras. Lo que se escribe ahí no se puede borrar ni cambiar, "
+            + "y cualquiera lo puede leer. Por eso nadie puede hacer trampa con los votos.",
+        },
+        {
+          palabra: "XRPL",
+          explicacion: "El nombre del cuaderno que usa voteRanking: XRP Ledger. Su moneda se llama XRP.",
+        },
+        {
+          palabra: "Testnet",
+          explicacion:
+            "La copia de práctica de XRPL. Funciona igual, pero su XRP es de juguete: no vale dinero y te lo regalan.",
+        },
+        {
+          palabra: "Wallet",
+          explicacion:
+            "Tu cartera digital. Guarda tu XRP y te deja firmar. {b:Xaman} es una app gratis de wallet para el celular.",
+        },
+        {
+          palabra: "Dirección",
+          explicacion:
+            "El nombre público de tu wallet, como un número de cuenta. Empieza con la letra r. La puedes enseñar sin miedo.",
+        },
+        {
+          palabra: "Frase secreta",
+          explicacion:
+            "Las palabras que te da Xaman para recuperar tu wallet. Es como la llave de tu casa: "
+            + "quien la tenga se queda con tu wallet. {b:Nunca se la enseñes a nadie}.",
+        },
+        {
+          palabra: "Firmar",
+          explicacion:
+            "Decir «sí, fui yo» desde tu celular. Cada voto se firma en Xaman, y nadie puede votar por ti sin tu firma.",
+        },
+        {
+          palabra: "Grifo (faucet)",
+          explicacion: "Una página que regala XRP de prueba, como una llave de agua que abres cuando te hace falta.",
+        },
+      ],
+    },
+    pasos: {
+      titulo: "Crea tu wallet en seis pasos",
+      lista: [
+        "Instala {b:Xaman} en tu celular desde la tienda oficial de aplicaciones. Es gratis.",
+        "Abre Xaman y crea una cuenta nueva. Úsala solo para jugar, nunca una donde tengas XRP de verdad.",
+        "Xaman te mostrará tu frase secreta. Escríbela en papel y guárdala bien. "
+        + "{b:No le tomes foto ni la compartas}: ni voteRanking ni nadie de soporte te la va a pedir.",
+        "Enciende el modo de pruebas: en Xaman abre {b:Settings}, luego {b:Advanced}, y enciende {b:Developer mode}.",
+        "Cambia a la red de práctica: en {b:Home} toca el botón de red, arriba a la derecha, y elige {b:XRPL Testnet}.",
+        "Pide tu XRP de prueba: en {b:Home} toca {b:Activate your account} y luego {b:Activate account}. "
+        + "En un momento verás tu XRP de juguete, normalmente 1,000. Si no te sale, copia tu dirección, "
+        + "ábrela en el {grifo:grifo de XRP de prueba de xrpl.org}, elige {b:Testnet} y pulsa {b:Get Test XRP}.",
       ],
       nota:
         "Los nombres de los menús están en inglés porque así aparecen en Xaman. "
         + "Si algo no coincide, sigue la {ayuda:ayuda oficial de Xaman}.",
+    },
+    voto: {
+      titulo: "Tu primer voto",
+      lista: [
+        "En voteRanking abre un ranking y toca {b:Votar} junto a tu favorito.",
+        "Toca {b:Conectar Xaman}. En la computadora verás un código QR: escanéalo con Xaman. En el celular, Xaman se abre desde la página.",
+        "Elige {b:Dar mi voto gratis a …}. Tu primer voto de cada temporada no cuesta.",
+        "Xaman te muestra lo que vas a firmar. Revisa dos cosas: que diga {b:XRPL Testnet} y que el monto sea "
+        + "diminuto (0.000001 XRP en el voto gratis).",
+        "Si todo está bien, desliza para firmar. Si algo no te cuadra, cancela: no se envía nada.",
+        "Vuelve a voteRanking. Primero verás {b:¡Firmado!} y, unos segundos después, {b:¡Voto confirmado!} ¡Listo, ya votaste!",
+      ],
+      pagado:
+        "¿Quieres darle más fuerza a tu favorito? Puedes sumar votos pagados con XRP de prueba. "
+        + "Cada uno cuesta un poco más que el anterior, y la página te dice el precio antes de firmar.",
+    },
+    cuidado: {
+      titulo: "Tres reglas para cuidarte",
+      lista: [
+        "Tu frase secreta es solo tuya. Si alguien te la pide, es una trampa.",
+        "voteRanking nunca ve tus claves: solo tu dirección y los votos que firmas.",
+        "Firma solo lo que entiendes. Si Xaman te muestra otra red u otro monto, cancela.",
+      ],
     },
     dudas: {
       titulo: "Dudas comunes",
@@ -1030,9 +1192,21 @@ export const ES = {
             + "por quién votas: por eso cualquiera puede contar los votos.",
         },
         {
+          pregunta: "Si es gratis, ¿por qué Xaman dice que mando XRP?",
+          respuesta:
+            "Para que el voto quede escrito en el cuaderno, tiene que viajar como un pago con su nota. "
+            + "El voto gratis manda lo mínimo que acepta la red, 0.000001 XRP de prueba, más una comisión igual de pequeña.",
+        },
+        {
           pregunta: "¿Puedo explorar sin wallet?",
           respuesta:
             "Sí. Los rankings, las gráficas y la historia se ven sin conectar nada. La wallet solo se usa para votar.",
+        },
+        {
+          pregunta: "¿Qué pasa si pierdo mi celular?",
+          respuesta:
+            "Instalas Xaman en el nuevo y recuperas tu wallet con tu frase secreta. Sin la frase no hay forma de "
+            + "recuperarla: por eso va en papel.",
         },
         {
           pregunta: "¿Qué ve voteRanking de mi wallet?",
@@ -1112,6 +1286,45 @@ export const ES = {
       fiesta: "Ver la fiesta completa",
       despedida: "Ver la despedida",
       gracias: "Ver las gracias por un apoyo",
+    },
+    /** El nombre de cada postulado en esta página (el catálogo lo guarda en inglés). */
+    nombres: {
+      "planeta-mercurio": "Mercurio (planeta)",
+      venus: "Venus",
+      tierra: "La Tierra",
+      marte: "Marte",
+      jupiter: "Júpiter",
+      saturno: "Saturno",
+      urano: "Urano",
+      neptuno: "Neptuno",
+      pluton: "Plutón (planeta enano)",
+      pulpo: "Pulpo",
+      "mariposa-monarca": "Mariposa monarca",
+      ajolote: "Ajolote",
+      "ballena-azul": "Ballena azul",
+      colibri: "Colibrí",
+      girasol: "Girasol",
+      dalia: "Dalia",
+      "flor-de-loto": "Flor de loto",
+      sandia: "Sandía",
+      fresa: "Fresa",
+      aguacate: "Aguacate",
+      hidrogeno: "Hidrógeno",
+      oro: "Oro",
+      orion: "Orión",
+      "via-lactea": "La Vía Láctea",
+      jaguar: "Jaguar",
+      jacaranda: "Jacaranda",
+      mole: "Mole",
+      mango: "Mango",
+      azul: "Azul",
+      espiral: "Espiral",
+      pi: "Pi (π)",
+      dragon: "Dragón",
+      silencio: "El silencio",
+      primavera: "Primavera",
+      viernes: "Viernes",
+      domingo: "Domingo",
     },
     imagenes: {
       titulo: "Las imágenes propias",

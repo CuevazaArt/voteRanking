@@ -2,3 +2,4 @@ xrpl-py>=5.2.1
 fastapi>=0.110
 uvicorn>=0.29
 psycopg[binary,pool]>=3.2
+anthropic>=0.75

@@ -10,10 +10,9 @@ const delForo = (code: string, message = "") => Object.assign(new Error(message)
 const deLaWallet = (code: string, red = "") => Object.assign(new Error(code), { origen: "wallet", code, red });
 
 test("un aviso del foro se dice en el idioma de la página", () => {
-  const cerrado = delForo("locked", "Este hilo está cerrado a respuestas");
-  // En español manda lo que dijo el servidor, que trae más detalle.
-  assert.equal(textoDelProblema(cerrado, es, "respaldo"), "Este hilo está cerrado a respuestas");
-  // En otro idioma, la frase de su diccionario.
+  const cerrado = delForo("locked", "This thread is locked.");
+  // El servidor habla inglés; cada idioma, también el español, dice la frase de su diccionario.
+  assert.equal(textoDelProblema(cerrado, es, "respaldo"), ES.foro.errores.locked);
   assert.equal(textoDelProblema(cerrado, en, "respaldo"), EN.foro.errores.locked);
   assert.equal(textoDelProblema(delForo("offline"), es, "respaldo"), ES.foro.errores.offline);
 });
