@@ -57,7 +57,10 @@ Cada archivo es un catálogo normal de `catalog.load` (`node_kinds`, `edge_types
 cd indexer
 python -m voteranking_indexer check ../data/catalogos/cripto-y-codigo.json ../data/catalogos/opinion-general.json
 python -m voteranking_indexer seed ../data/catalogos/cripto-y-codigo.json   # necesita DATABASE_URL
+python -m voteranking_indexer traducciones cargar ../data/catalogos/traducciones/cripto-y-codigo.json   # su español, revisado
 ```
+
+Los catálogos están escritos en inglés, el idioma base del sitio (`docs/TRADUCCION.md`). El texto original en español de cada uno está en `data/catalogos/traducciones/` y se carga después del catálogo.
 
 Las pruebas en `indexer/tests/test_catalogos.py` revisan los dos catálogos, que no choquen entre sí ni con el catálogo de ejemplo, que cada postulado tenga lugar en el glosario, y que se carguen en PostgreSQL con 0 votos.
 

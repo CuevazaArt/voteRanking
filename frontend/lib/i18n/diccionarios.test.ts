@@ -88,15 +88,16 @@ for (const { codigo } of IDIOMAS) {
     for (const motivo of REPORT_REASONS) assert.ok(t.foro.motivos[motivo], motivo);
     const acciones: Record<string, string> = t.moderacion.registro.acciones;
     for (const accion of LOG_ACTIONS) assert.match(acciones[accion] ?? "", /\{que\}/, accion);
-    // El servidor del foro contesta en español: los demás idiomas traen su propia frase.
-    if (codigo !== "es") {
-      for (const code of FORUM_CODES) assert.ok(Object.hasOwn(t.foro.errores, code) && t.foro.errores[code], code);
-    }
+    // El servidor del foro contesta en inglés, el idioma base: cada idioma trae su propia frase.
+    for (const code of FORUM_CODES) assert.ok(Object.hasOwn(t.foro.errores, code) && t.foro.errores[code], code);
   });
 
   test(`${codigo}: cada dibujo propio tiene su descripción`, () => {
     const dibujos: Record<string, string> = t.dibujos;
     for (const slug of Object.keys(IMAGENES)) assert.ok(dibujos[slug], slug);
+    // Y su nombre en /identidad, en el idioma de la página.
+    const nombres: Record<string, string> = t.identidad.nombres;
+    for (const slug of Object.keys(IMAGENES)) assert.ok(nombres[slug], slug);
   });
 }
 

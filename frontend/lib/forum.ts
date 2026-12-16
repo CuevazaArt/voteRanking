@@ -24,7 +24,7 @@ export type ThreadSummary = {
   hidden: boolean;
   locked: boolean;
   hidden_reason?: string | null;
-  /** Idioma en que se escribió el título (docs/TRADUCCION.md). Sin él, español. */
+  /** Idioma en que se escribió el título (docs/TRADUCCION.md). Sin él, inglés, el idioma base. */
   lang?: string;
   ranking: { community: string; slug: string; title: string; i18n?: Record<string, string> } | null;
   nomination: { id: number; status: NominationStatus } | null;
@@ -42,7 +42,7 @@ export type Post = {
   mine: boolean;
   open_reports?: number;
   hidden_reason?: string | null;
-  /** Idioma en que se escribió (docs/TRADUCCION.md). Sin él, español. */
+  /** Idioma en que se escribió (docs/TRADUCCION.md). Sin él, inglés, el idioma base. */
   lang?: string;
 };
 
@@ -141,8 +141,9 @@ export const LOG_ACTIONS = [
 ] as const;
 
 /** Los códigos con que el servidor del foro (y el puente de la web) dicen que
- * algo no se pudo. Cada idioma que no es español trae su frase para cada uno
- * en `foro.errores`; la prueba de los diccionarios lo vigila. */
+ * algo no se pudo. El servidor contesta en inglés, el idioma base; cada idioma
+ * trae su frase para cada uno en `foro.errores`, y la prueba de los
+ * diccionarios lo vigila. */
 export const FORUM_CODES = [
   "bad_challenge", "bad_signature", "login_required", "master_disabled", "no_account", "forbidden", "muted", "admin_only",
   "practice_disabled", "signature_required", "not_found", "already_member", "bad_community", "bad_slug", "closed",

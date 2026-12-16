@@ -1,0 +1,772 @@
+{
+ "_nota": "Textos del catálogo en español, escritos por el staff antes de que el inglés fuera la base. Se cargan con `python -m voteranking_indexer traducciones cargar <este archivo>`.",
+ "model": null,
+ "source_lang": "en",
+ "reviewed": {
+  "es": "staff (texto original en español)"
+ },
+ "texts": {
+  "Programming languages": {
+   "es": "Lenguajes de programación"
+  },
+  "The craft of programming": {
+   "es": "El oficio de programar"
+  },
+  "Blockchain ideas": {
+   "es": "Ideas de cadena"
+  },
+  "History of computing": {
+   "es": "Historia de la computación"
+  },
+  "Systems languages": {
+   "es": "Lenguajes de sistemas"
+  },
+  "Web languages": {
+   "es": "Lenguajes de la web"
+  },
+  "Functional languages": {
+   "es": "Lenguajes funcionales"
+  },
+  "General-purpose languages": {
+   "es": "Lenguajes de propósito general"
+  },
+  "Veteran languages": {
+   "es": "Lenguajes veteranos"
+  },
+  "Smart contract languages": {
+   "es": "Lenguajes de contratos inteligentes"
+  },
+  "Tools": {
+   "es": "Herramientas"
+  },
+  "Programmer culture": {
+   "es": "Cultura del programador"
+  },
+  "Cryptography": {
+   "es": "Criptografía"
+  },
+  "Consensus": {
+   "es": "Consenso"
+  },
+  "Crypto culture": {
+   "es": "Cultura cripto"
+  },
+  "Machines": {
+   "es": "Máquinas"
+  },
+  "Algorithms": {
+   "es": "Algoritmos"
+  },
+  "Data structures": {
+   "es": "Estructuras de datos"
+  },
+  "C family": {
+   "es": "Familia C"
+  },
+  "Elegance": {
+   "es": "Elegancia"
+  },
+  "Execution speed": {
+   "es": "Velocidad de ejecución"
+  },
+  "Readability": {
+   "es": "Legibilidad"
+  },
+  "Dread": {
+   "es": "Temor"
+  },
+  "Little more than the machine, and nothing less. Half a century holding up the world without asking for thanks.": {
+   "es": "Poco más que la máquina y nada menos. Medio siglo sosteniendo el mundo sin pedir las gracias."
+  },
+  "A cathedral that is never finished: every decade adds a tower, and no one knows all its doors.": {
+   "es": "Catedral que nunca se termina: cada década le añade una torre y nadie conoce todas sus puertas."
+  },
+  "A stern guardian at the gate of memory: what it argues with you about today is what won't break tomorrow.": {
+   "es": "Un guardián severo en la puerta de la memoria: lo que hoy te discute es lo que mañana no se rompe."
+  },
+  "Say little and do it now. Simplicity as a courtesy between people who share code.": {
+   "es": "Decir poco y hacerlo ya. La sencillez como cortesía entre quienes comparten el código."
+  },
+  "Nothing hidden, nothing extra: a young blade that wants to see the machine unveiled.": {
+   "es": "Nada oculto, nada de más: un filo joven que quiere ver la máquina sin velos."
+  },
+  "It reads almost the way you think. The common tongue where science, the web and curiosity shake hands.": {
+   "es": "Se lee casi como se piensa. El idioma común donde la ciencia, la web y la curiosidad se dan la mano."
+  },
+  "Born in ten days, it learned to run everywhere. Chaotic, ubiquitous, impossible not to love a little.": {
+   "es": "Nació en diez días y aprendió a correr en todas partes. Caótico, ubicuo, imposible de no querer un poco."
+  },
+  "A vine on a trellis: the same drive, but every branch declares what it is before it grows.": {
+   "es": "Una enredadera con celosía: el mismo ímpetu, pero cada rama declara lo que es antes de crecer."
+  },
+  "Declared dead a thousand times, it still serves half the web, without grudges and without pause.": {
+   "es": "Lo dieron por muerto mil veces y sigue sirviendo media web, sin rencor y sin pausa."
+  },
+  "Write it once and run it everywhere. Ceremonious and sturdy, like paperwork done right.": {
+   "es": "Escribirlo una vez y que corra en todas partes. Ceremonioso y robusto, como un trámite bien hecho."
+  },
+  "It began as an echo and found its own voice: order, fine tools and a sustained note.": {
+   "es": "Empezó como eco y encontró su propia voz: orden, herramientas finas y una nota sostenida."
+  },
+  "Functions pure as glass. Here nothing changes, everything transforms; understanding it changes you.": {
+   "es": "Funciones puras como cristal. Aquí nada cambia, todo se transforma; entenderlo te cambia a ti."
+  },
+  "Parentheses inside parentheses, like a secret that explains itself. The grandparent who dreams the furthest.": {
+   "es": "Paréntesis dentro de paréntesis, como un secreto que se explica a sí mismo. El abuelo que sueña más lejos."
+  },
+  "A thousand small processes that fall and get back up on their own. The calm of knowing failure is planned for.": {
+   "es": "Mil procesos pequeños que caen y se levantan solos. La calma de saber que fallar está previsto."
+  },
+  "Here code is a commitment: what is signed stays written, and every slip is paid for in plain sight.": {
+   "es": "Aquí el código es compromiso: lo firmado queda escrito y cada descuido se paga a la vista de todos."
+  },
+  "The first language that spoke to the machine in formulas. It still computes the weather and the stars.": {
+   "es": "La primera lengua que le habló a la máquina en fórmulas. Todavía calcula el clima y las estrellas."
+  },
+  "An old office clerk who never missed a day of work. They retire it in speeches while it balances the world's books.": {
+   "es": "Viejo oficinista que nunca faltó al trabajo. Lo jubilan en discursos mientras cuadra las cuentas del mundo."
+  },
+  "Assembly": {
+   "es": "Ensamblador"
+  },
+  "No interpreters, no pleasantries: speaking to silicon in its own tongue, one instruction at a time.": {
+   "es": "Sin intérpretes ni cortesías: hablarle al silicio en su propia lengua, una instrucción a la vez."
+  },
+  "A language for the hands. Getting in is easy; the legend is knowing how to get out.": {
+   "es": "Un idioma para las manos. Entrar es fácil; lo legendario es saber salir."
+  },
+  "The old school with a new workshop: the same dance of keys, now with modern lights.": {
+   "es": "La vieja escuela con taller nuevo: la misma danza de teclas, ahora con luces modernas."
+  },
+  "It isn't an editor: it's a world where, along the way, you can also edit text.": {
+   "es": "No es un editor: es un mundo donde, de paso, también se edita texto."
+  },
+  "Small, honest, close at hand. The instructions are at the bottom and nobody gets lost.": {
+   "es": "Pequeño, honesto, a la mano. Las instrucciones están abajo y nadie se pierde."
+  },
+  "First you select, then you act. A young spiral that learned from its elders.": {
+   "es": "Primero eliges, luego actúas. Una espiral joven que aprendió de sus mayores."
+  },
+  "The standard editor. It answers with a question mark and trusts you'll know why.": {
+   "es": "El editor estándar. Responde con un signo de interrogación y confía en que sabrás por qué."
+  },
+  "The big square with room for everyone: you open the door and there's already an extension for that.": {
+   "es": "La plaza grande donde cabe todo el mundo: abres la puerta y ya hay una extensión para eso."
+  },
+  "A forest nobody planted alone. It grows in phones, in servers and in the stubbornness of those who share it.": {
+   "es": "Un bosque que nadie sembró solo. Crece en teléfonos, en servidores y en la terquedad de quienes lo comparten."
+  },
+  "A well-built house with the manual in hand: here everything is where it should be.": {
+   "es": "Casa bien construida, con el manual en la mano: aquí cada cosa está donde debe estar."
+  },
+  "Secure by default and by conviction. It prefers one well-locked door to a hundred showy windows.": {
+   "es": "Seguro por omisión y por convicción. Prefiere una puerta bien cerrada a cien ventanas vistosas."
+  },
+  "A polished showcase on Unix foundations. Everything in its place, and a terminal for those who know where to look.": {
+   "es": "Vitrina pulida sobre cimientos de Unix. Todo en su sitio, y una terminal para quien sabe buscarla."
+  },
+  "Almost everyone's desktop. Between reboots and nostalgia, that's where we learned to click.": {
+   "es": "El escritorio de casi todo el mundo. Entre reinicios y nostalgias, ahí aprendimos a hacer clic."
+  },
+  "The future that didn't arrive in time: everything is a file, and almost nobody came to see it.": {
+   "es": "El futuro que no llegó a tiempo: todo es un archivo, y casi nadie vino a verlo."
+  },
+  "A tree of stories where nothing is ever entirely lost, even if the branch is sometimes hard to find.": {
+   "es": "Un árbol de historias donde nada se pierde del todo, aunque a veces cueste encontrar la rama."
+  },
+  "Light as its name: it does the same with fewer scares and keeps its faithful.": {
+   "es": "Ligero como su nombre: hace lo mismo con menos sustos y conserva a sus fieles."
+  },
+  "A single truth, kept at the center. Orderly as a notary's archive.": {
+   "es": "Una sola verdad, guardada en el centro. Ordenado como archivo de notaría."
+  },
+  "Everything in one file: the code, its history and even its conversations, like an insect in amber.": {
+   "es": "Todo en un solo archivo: el código, su historia y hasta sus conversaciones, como insecto en ámbar."
+  },
+  "The grandparent of repositories. Today a memory; yesterday, the only way not to step on each other's work.": {
+   "es": "El abuelo de los repositorios. Hoy es recuerdo; ayer, la única manera de no pisarse el trabajo."
+  },
+  "The “final_final_v2” folder": {
+   "es": "La carpeta «final_final_v2»"
+  },
+  "Version control for the people: now_for_real, this_is_the_one, definitive_3. We've all been there.": {
+   "es": "Control de versiones del pueblo: ahora_sí, este_es_el_bueno, definitivo_3. Todos hemos estado ahí."
+  },
+  "Tabs": {
+   "es": "Tabuladores"
+  },
+  "One key and whatever width you like. Freedom fits in one invisible character.": {
+   "es": "Una sola tecla y el ancho que tú quieras. La libertad cabe en un carácter invisible."
+  },
+  "Two spaces": {
+   "es": "Dos espacios"
+  },
+  "Barely one step inward. For those who nest deeply and don't want to fall off the screen.": {
+   "es": "Apenas un paso hacia adentro. Para quien anida mucho y no quiere salirse de la pantalla."
+  },
+  "Four spaces": {
+   "es": "Cuatro espacios"
+  },
+  "The middle ground turned habit: neither cramped nor wasteful, the step almost everyone walks.": {
+   "es": "El término medio hecho costumbre: ni apretado ni derrochador, el paso que casi todos caminan."
+  },
+  "Eight spaces": {
+   "es": "Ocho espacios"
+  },
+  "Long-stride indentation. If your code doesn't fit, maybe it has too many levels.": {
+   "es": "Sangría de zancada larga. Si a tu código no le cabe, quizá le sobran niveles."
+  },
+  "The off-by-one error": {
+   "es": "El error por uno"
+  },
+  "You counted right, almost. The loop went around once too many or once too few, and that's where the monster lives.": {
+   "es": "Contaste bien, casi. El ciclo dio una vuelta de más o una de menos, y ahí vive el monstruo."
+  },
+  "The null pointer": {
+   "es": "El puntero nulo"
+  },
+  "Pointing at nothing and asking it to answer. The billion-dollar mistake is still collecting interest.": {
+   "es": "Señalar a la nada y pedirle que responda. El error de los mil millones sigue cobrando intereses."
+  },
+  "The race condition": {
+   "es": "La condición de carrera"
+  },
+  "Two threads reach the same door at the same time. Sometimes one gets through, sometimes the other, sometimes disaster.": {
+   "es": "Dos hilos llegan a la misma puerta al mismo tiempo. A veces pasa uno, a veces el otro, a veces el desastre."
+  },
+  "The memory leak": {
+   "es": "La fuga de memoria"
+  },
+  "Drop by drop, without a sound. One day the program asks for a little more and there's nothing left.": {
+   "es": "Gota a gota, sin ruido. Un día el programa pide un poco más y ya no queda nada."
+  },
+  "The heisenbug": {
+   "es": "El heisenbug"
+  },
+  "It exists until you look at it. You turn on the debugger and it dissolves with a smile.": {
+   "es": "Existe hasta que lo miras. Enciendes el depurador y se disuelve con una sonrisa."
+  },
+  "Time zones": {
+   "es": "Las zonas horarias"
+  },
+  "Time isn't a line: it's a patched-up map of daylight saving rules and exceptions.": {
+   "es": "El tiempo no es una línea: es un mapa remendado de horarios de verano y excepciones."
+  },
+  "“It works on my machine”": {
+   "es": "«En mi máquina funciona»"
+  },
+  "The phrase that closes the report and opens the tragedy. This bug only lives far from home.": {
+   "es": "La frase que cierra el reporte y abre la tragedia. Este bug solo vive lejos de casa."
+  },
+  "The buffer overflow": {
+   "es": "El desbordamiento de búfer"
+  },
+  "One glass, too much water, and what spills lands exactly where it shouldn't.": {
+   "es": "Un vaso, demasiada agua, y lo que se derrama cae justo donde no debía."
+  },
+  "Explaining it to the rubber duck": {
+   "es": "Explicárselo al patito de hule"
+  },
+  "You tell it step by step and, halfway through a sentence, you answer yourself. The duck never fails.": {
+   "es": "Se lo cuentas paso a paso y, a media frase, tú mismo te respondes. El patito nunca falla."
+  },
+  "Printing everywhere": {
+   "es": "Imprimir en todos lados"
+  },
+  "“Got here.” “Now here.” Breadcrumbs in the console until you find the wolf.": {
+   "es": "«Llegué aquí». «Ahora aquí». Migas de pan en la consola hasta dar con el lobo."
+  },
+  "The debugger": {
+   "es": "El depurador"
+  },
+  "Stopping time and walking among the variables, one step at a time, with the flashlight on.": {
+   "es": "Detener el tiempo y caminar entre las variables, un paso a la vez, con la linterna encendida."
+  },
+  "Sleeping on it": {
+   "es": "Dormir y volver mañana"
+  },
+  "The bug is still there at dawn, but you're not the same person. Sometimes the fix arrives in a dream.": {
+   "es": "El bug sigue ahí al amanecer, pero tú ya no eres el mismo. A veces la solución llega soñando."
+  },
+  "Reading the code calmly": {
+   "es": "Leer el código con calma"
+  },
+  "No magic, no shortcuts: sitting down and reading what it says, not what you thought you wrote.": {
+   "es": "Ni magia ni atajos: sentarse y leer lo que dice, no lo que creías haber escrito."
+  },
+  "Asking a colleague": {
+   "es": "Preguntarle a un colega"
+  },
+  "Two pairs of eyes see what one doesn't. And the answer almost always starts with “did you try…?”.": {
+   "es": "Dos pares de ojos ven lo que uno no. Y la respuesta casi siempre empieza con «¿ya probaste…?»."
+  },
+  "Deleting it all and rewriting": {
+   "es": "Borrarlo todo y reescribir"
+  },
+  "Scorched earth and a blank page. This time it'll come out right, we tell ourselves every time.": {
+   "es": "Tierra quemada y página en blanco. Esta vez sí va a quedar bien, nos decimos todas las veces."
+  },
+  "Coffee": {
+   "es": "Café"
+  },
+  "Black fuel of the small hours. For generations it has turned sleep into lines of code.": {
+   "es": "Negro combustible de la madrugada. Lleva generaciones convirtiendo el sueño en líneas de código."
+  },
+  "Tea": {
+   "es": "Té"
+  },
+  "Calm that also compiles. For those who prefer to think slowly and make fewer mistakes.": {
+   "es": "Calma que también compila. Para quien prefiere pensar despacio y equivocarse menos."
+  },
+  "It's poured, shared, and the round goes on. Code from the south runs on yerba and conversation.": {
+   "es": "Se ceba, se comparte y la ronda sigue. El código del sur corre con yerba y conversación."
+  },
+  "Water": {
+   "es": "Agua"
+  },
+  "The sensible choice everyone recommends and few pick. Your body is infrastructure too.": {
+   "es": "La opción sensata que todos recomiendan y pocos eligen. Tu cuerpo también es infraestructura."
+  },
+  "Sweet, cold and with cinnamon: proof that not every commit needs caffeine.": {
+   "es": "Dulce, fría y con canela: la prueba de que no todo commit necesita cafeína."
+  },
+  "Hot chocolate": {
+   "es": "Chocolate caliente"
+  },
+  "Whisked foam for long nights. It warms your hands while the compiler does its thing.": {
+   "es": "Espuma de molinillo para las noches largas. Abriga las manos mientras el compilador hace lo suyo."
+  },
+  "Energy drink": {
+   "es": "Bebida energética"
+  },
+  "A loan of energy at a high interest rate. The release ships today; the bill arrives tomorrow.": {
+   "es": "Un préstamo de energía a interés alto. La entrega sale hoy; la cuenta llega mañana."
+  },
+  "“Legacy code”": {
+   "es": "«Código heredado»"
+  },
+  "Nobody knows who wrote it or why it works. All anyone knows is that everything depends on it.": {
+   "es": "Nadie sabe quién lo escribió ni por qué funciona. Solo se sabe que de él depende todo."
+  },
+  "“I'll deploy on Friday”": {
+   "es": "«Despliego el viernes»"
+  },
+  "Courage or recklessness: decided on Saturday, before dawn, with the phone ringing.": {
+   "es": "Valentía o inconsciencia: se decide el sábado, de madrugada, con el teléfono sonando."
+  },
+  "“It's a small change”": {
+   "es": "«Es un cambio pequeño»"
+  },
+  "One line, they said. Three days later, the line has a full name and a follow-up meeting.": {
+   "es": "Una línea, decían. Tres días después, la línea ya tiene nombre, apellido y reunión de seguimiento."
+  },
+  "“Got five minutes?”": {
+   "es": "«¿Tienes cinco minutos?»"
+  },
+  "It's never five. The shortest question for the longest afternoon.": {
+   "es": "Nunca son cinco. La pregunta más corta para la tarde más larga."
+  },
+  "“It works, don't touch it”": {
+   "es": "«Funciona, no lo toques»"
+  },
+  "Ancient wisdom engraved over the servers: what mystery holds up, let no one refactor.": {
+   "es": "Sabiduría antigua grabada sobre los servidores: lo que el misterio sostiene, que nadie lo refactorice."
+  },
+  "“We're going to migrate”": {
+   "es": "«Vamos a migrar»"
+  },
+  "Three words, two systems running side by side and an “almost there” that keeps having birthdays.": {
+   "es": "Tres palabras, dos sistemas en paralelo y un «ya casi» que cumple años."
+  },
+  "The hash function": {
+   "es": "La función hash"
+  },
+  "A whole text reduced to a fingerprint. Change one comma and the fingerprint is something else, unrecognizable.": {
+   "es": "Un texto entero reducido a una huella. Cambia una coma y la huella ya es otra, irreconocible."
+  },
+  "The digital signature": {
+   "es": "La firma digital"
+  },
+  "Only you could have signed it; anyone can verify it. Trust, at last, without intermediaries.": {
+   "es": "Solo tú pudiste firmarlo; cualquiera puede comprobarlo. La confianza, por fin, sin intermediarios."
+  },
+  "The Merkle tree": {
+   "es": "El árbol de Merkle"
+  },
+  "From thousands of leaves, a single root. One look at it tells you whether anyone touched the forest.": {
+   "es": "De miles de hojas, una sola raíz. Basta mirarla para saber si alguien tocó el bosque."
+  },
+  "The elliptic curve": {
+   "es": "La curva elíptica"
+  },
+  "A smooth line on the plane where adding is easy and retracing the path is impossible.": {
+   "es": "Una línea suave sobre el plano donde sumar es fácil y desandar el camino, imposible."
+  },
+  "The zero-knowledge proof": {
+   "es": "La prueba de conocimiento cero"
+  },
+  "Proving you know the secret without saying a single word of it. Magic with math inside.": {
+   "es": "Demostrar que sabes el secreto sin decir una sola palabra de él. Magia con matemáticas dentro."
+  },
+  "Multisignature": {
+   "es": "La multifirma"
+  },
+  "Several keys, a single door. No hand alone decides what belongs to everyone.": {
+   "es": "Varias llaves, una sola puerta. Ninguna mano decide sola lo que es de todos."
+  },
+  "Public-key cryptography": {
+   "es": "La criptografía de llave pública"
+  },
+  "A padlock you give away open and a key that never leaves your pocket. That's how two strangers talk.": {
+   "es": "Un candado que regalas abierto y una llave que jamás sale de tu bolsillo. Así se hablan dos extraños."
+  },
+  "Proof of work": {
+   "es": "La prueba de trabajo"
+  },
+  "Truth is earned with effort: whoever wants to rewrite history will have to sweat all of it.": {
+   "es": "La verdad se gana con esfuerzo: quien quiera reescribir la historia tendrá que sudarla entera."
+  },
+  "Proof of stake": {
+   "es": "La prueba de participación"
+  },
+  "Whoever leaves something as a pledge takes better care of the house. Agreement rests on what each one risks.": {
+   "es": "Quien deja algo en prenda cuida mejor la casa. El acuerdo se sostiene en lo que cada uno arriesga."
+  },
+  "Consensus by validator lists": {
+   "es": "El consenso por listas de validadores"
+  },
+  "Known voices listening to one another. Round after round, agreement arrives in seconds.": {
+   "es": "Voces conocidas que se escuchan entre sí. Ronda tras ronda, el acuerdo llega en segundos."
+  },
+  "Byzantine fault tolerance": {
+   "es": "La tolerancia a fallas bizantinas"
+  },
+  "Even if some generals lie, the army agrees on the hour. A pact that withstands traitors.": {
+   "es": "Aunque algunos generales mientan, el ejército acuerda la hora. Un pacto a prueba de traidores."
+  },
+  "Proof of authority": {
+   "es": "La prueba de autoridad"
+  },
+  "Few signers, names in plain view. Each one's reputation is what stays as collateral.": {
+   "es": "Pocos firmantes, nombres a la vista. La reputación de cada uno es lo que queda en garantía."
+  },
+  "The directed acyclic graph": {
+   "es": "El grafo acíclico dirigido"
+  },
+  "No single line: each transaction rests on earlier ones and history is woven like a net.": {
+   "es": "Sin fila única: cada transacción se apoya en las anteriores y la historia se teje como una red."
+  },
+  "A typo turned creed: hold on, whatever happens, and don't look at the chart.": {
+   "es": "Un error de dedo convertido en credo: sostener, pase lo que pase, y no mirar la gráfica."
+  },
+  "Two letters to say good morning. The shortest greeting of the most sleepless community.": {
+   "es": "Dos letras para decir buenos días. El saludo más corto de la comunidad más desvelada."
+  },
+  "“We're all gonna make it.” Optimism in capital letters, in chorus and against all evidence.": {
+   "es": "«Todos vamos a lograrlo». Optimismo en mayúsculas, a coro y contra toda evidencia."
+  },
+  "“Not your keys, not your coins”": {
+   "es": "«Sin tus llaves, no son tus monedas»"
+  },
+  "The first commandment of self-custody: what you don't keep, luck keeps for you.": {
+   "es": "El primer mandamiento de la custodia propia: lo que no guardas tú, lo guarda la suerte."
+  },
+  "“wen”": {
+   "es": "«wen»"
+  },
+  "When? The eternal question, misspelled on purpose and never answered with a date.": {
+   "es": "¿Cuándo? La pregunta eterna, mal escrita a propósito y jamás respondida con fecha."
+  },
+  "“Few understand”": {
+   "es": "«Pocos entienden»"
+  },
+  "The phrase that turns any notion into prophecy. Understanding is optional; nodding is not.": {
+   "es": "La frase que convierte cualquier ocurrencia en profecía. Entender es opcional; asentir, no."
+  },
+  "“To the moon”": {
+   "es": "«A la luna»"
+  },
+  "Official destination of every hope. One-way ticket; the return trip isn't in the brochure.": {
+   "es": "Destino oficial de todas las esperanzas. Boleto de ida; el regreso no viene en el folleto."
+  },
+  "Losing the recovery phrase": {
+   "es": "Perder la frase de recuperación"
+  },
+  "Twelve words on a piece of paper nobody can find anymore. The door is still there; the key isn't.": {
+   "es": "Doce palabras en un papel que ya nadie encuentra. La puerta sigue ahí; la llave, no."
+  },
+  "Sending to the wrong address": {
+   "es": "Enviar a la dirección equivocada"
+  },
+  "One character off and a button with no way back. The chain doesn't know “sorry, my mistake”.": {
+   "es": "Un carácter de diferencia y un botón sin vuelta atrás. La cadena no conoce el «perdón, me equivoqué»."
+  },
+  "Forgetting the destination tag": {
+   "es": "Olvidar la etiqueta de destino"
+  },
+  "It reached the right building, but without the apartment number. And the doorman isn't answering.": {
+   "es": "Llegó al edificio correcto, pero sin número de departamento. Y el portero no contesta."
+  },
+  "Signing on a fake site": {
+   "es": "Firmar en un sitio falso"
+  },
+  "It looked identical. One letter changed in the address, and the signature went to the thief.": {
+   "es": "Se veía igualito. Una letra cambiada en la dirección, y la firma fue para el ladrón."
+  },
+  "Paying more in fees than you sent": {
+   "es": "Pagar más de comisión que de envío"
+  },
+  "Sending one coin and paying three for the trip. The network was full and you were in a hurry.": {
+   "es": "Mandar una moneda y pagar tres por el viaje. La red estaba llena y tú tenías prisa."
+  },
+  "Keeping your key in a screenshot": {
+   "es": "Guardar la llave en una captura de pantalla"
+  },
+  "The treasure key among cat photos and grocery receipts, backed up in someone else's cloud.": {
+   "es": "La llave del tesoro entre fotos del gato y recibos del súper, respaldada en la nube de otro."
+  },
+  "The abacus": {
+   "es": "El ábaco"
+  },
+  "Beads counted with the fingers. Millennia before silicon, we were already thinking by moving stones.": {
+   "es": "Cuentas que se cuentan con los dedos. Milenios antes del silicio ya pensábamos moviendo piedras."
+  },
+  "The Jacquard loom": {
+   "es": "El telar de Jacquard"
+  },
+  "Punched cards that dictated flowers to silk. That's where thread learned to obey a program.": {
+   "es": "Tarjetas perforadas que le dictaban flores a la seda. Ahí el hilo aprendió a obedecer un programa."
+  },
+  "The Analytical Engine": {
+   "es": "La máquina analítica"
+  },
+  "It was never fully built and it already held everything: memory, calculation and a brass dream.": {
+   "es": "Nunca se terminó de construir y ya lo contenía todo: memoria, cálculo y un sueño de latón."
+  },
+  "The Turing machine": {
+   "es": "La máquina de Turing"
+  },
+  "An infinite tape and a head that reads and writes. It doesn't exist, and every machine that does fits inside it.": {
+   "es": "Una cinta infinita y una cabeza que lee y escribe. No existe, y en ella caben todas las que existen."
+  },
+  "ENIAC": {
+   "es": "La ENIAC"
+  },
+  "A whole room of glowing tubes to calculate faster than anyone. The first electronic roar.": {
+   "es": "Un salón entero de válvulas encendidas para calcular más rápido que nadie. El primer rugido electrónico."
+  },
+  "The transistor": {
+   "es": "El transistor"
+  },
+  "A switch with no moving parts. Multiplied by billions, it thinks.": {
+   "es": "Un interruptor sin partes que se muevan. Multiplicado por miles de millones, piensa."
+  },
+  "The slide rule": {
+   "es": "La regla de cálculo"
+  },
+  "Logarithms in your shirt pocket. With it, bridges and routes to the Moon were drawn.": {
+   "es": "Logaritmos en el bolsillo de la camisa. Con ella se trazaron puentes y rutas hacia la Luna."
+  },
+  "Euclid's algorithm": {
+   "es": "El algoritmo de Euclides"
+  },
+  "Subtract and subtract again until only what's shared remains. Twenty-three centuries without a line to fix.": {
+   "es": "Restar y volver a restar hasta que solo queda lo común. Veintitrés siglos sin una línea que corregir."
+  },
+  "The sieve of Eratosthenes": {
+   "es": "La criba de Eratóstenes"
+  },
+  "Cross out the multiples and let the primes stay alone, like fine sand in a sieve.": {
+   "es": "Tachar los múltiplos y dejar que los primos se queden solos, como arena fina en el cedazo."
+  },
+  "Binary search": {
+   "es": "La búsqueda binaria"
+  },
+  "Split the doubt in half, and again. Twenty questions are enough to find a needle among a million.": {
+   "es": "Partir la duda a la mitad, y otra vez. Veinte preguntas bastan para hallar una aguja entre un millón."
+  },
+  "Pick a pivot, divide, repeat. Order is born from well-shared disorder.": {
+   "es": "Elige un pivote, divide, repite. El orden nace de un desorden bien repartido."
+  },
+  "Dijkstra's algorithm": {
+   "es": "El algoritmo de Dijkstra"
+  },
+  "From the nearest node to the next, never guessing. That's how your map finds the way home.": {
+   "es": "Del nodo más cercano al siguiente, sin adivinar nunca. Así encuentra tu mapa el camino a casa."
+  },
+  "The fast Fourier transform": {
+   "es": "La transformada rápida de Fourier"
+  },
+  "Every signal is a choir. This is the ear that separates each voice, and does it in time.": {
+   "es": "Toda señal es un coro. Este es el oído que separa cada voz, y lo hace a tiempo."
+  },
+  "Gradient descent": {
+   "es": "El descenso de gradiente"
+  },
+  "Walking down the mountain blind, feeling for the slope. Step by step, that's how machines learn.": {
+   "es": "Bajar la montaña a ciegas, tanteando la pendiente. Paso a paso, así aprenden las máquinas."
+  },
+  "The array": {
+   "es": "El arreglo"
+  },
+  "Cells in a row, each with its number. The simplest way to say: I know where everything is.": {
+   "es": "Casillas en fila, cada una con su número. La forma más simple de decir: sé dónde está todo."
+  },
+  "The linked list": {
+   "es": "La lista enlazada"
+  },
+  "Each link only knows the next one. A line of hands held in the dark.": {
+   "es": "Cada eslabón solo conoce al siguiente. Una fila de manos tomadas en la oscuridad."
+  },
+  "The hash table": {
+   "es": "La tabla hash"
+  },
+  "You ask for a name and it answers instantly, like a librarian with a prodigious memory.": {
+   "es": "Preguntas por un nombre y responde al instante, como bibliotecaria de memoria prodigiosa."
+  },
+  "The binary tree": {
+   "es": "El árbol binario"
+  },
+  "It grows downward and decides at every branch: left or right. That's how a forest of data is ordered.": {
+   "es": "Crece hacia abajo y decide en cada rama: izquierda o derecha. Así se ordena un bosque de datos."
+  },
+  "The graph": {
+   "es": "El grafo"
+  },
+  "Points and ties, nothing more. With that you can draw cities, friendships and the whole network.": {
+   "es": "Puntos y lazos, nada más. Con eso se dibujan las ciudades, las amistades y la red entera."
+  },
+  "The stack": {
+   "es": "La pila"
+  },
+  "Last in, first out. Like plates, like to-do lists.": {
+   "es": "Lo último que llega es lo primero que se va. Como los platos, como los pendientes."
+  },
+  "The heap": {
+   "es": "El montículo"
+  },
+  "At the top, always the most important. An order that's enough to know who's next.": {
+   "es": "En la cima, siempre el más importante. Un orden que basta para saber quién sigue."
+  },
+  "What is the best programming language?": {
+   "es": "¿Cuál es el mejor lenguaje de programación?"
+  },
+  "The longest argument in the trade, finally with a scoreboard. Vote for the language you'd defend at any dinner table.": {
+   "es": "La discusión más larga del oficio, por fin con marcador. Vota por el lenguaje que defenderías en cualquier sobremesa."
+  },
+  "What is the most elegant language?": {
+   "es": "¿Cuál es el lenguaje más elegante?"
+  },
+  "Saying a lot with little. Vote for the language whose code looks best written to you, even if it isn't the one you use every day.": {
+   "es": "Decir mucho con poco. Vota por el lenguaje cuyo código te parece mejor escrito, aunque no sea el que usas a diario."
+  },
+  "What is the fastest language?": {
+   "es": "¿Cuál es el lenguaje más veloz?"
+  },
+  "When every millisecond counts. Vote for the language that runs fastest once it gets going.": {
+   "es": "Cuando cada milisegundo cuenta. Vota por el lenguaje que corre más rápido una vez que se echa a andar."
+  },
+  "What is the most readable language?": {
+   "es": "¿Cuál es el lenguaje más legible?"
+  },
+  "Code is read far more often than it is written. Vote for the one you understand at first glance.": {
+   "es": "El código se lee muchas más veces de las que se escribe. Vota por el que se entiende a la primera."
+  },
+  "What is the most dreaded language?": {
+   "es": "¿Cuál es el lenguaje más temido?"
+  },
+  "The one that keeps you up at night, the one nobody wants to inherit. Vote for the language that earns the most respect, or fear, from you.": {
+   "es": "El que quita el sueño, el que nadie quiere heredar. Vota por el lenguaje que más respeto, o miedo, te da."
+  },
+  "What is the best code editor?": {
+   "es": "¿Cuál es el mejor editor de código?"
+  },
+  "The oldest holy war of the keyboard. Pick your side and let the votes speak.": {
+   "es": "La guerra santa más antigua del teclado. Elige tu bando y deja que hablen los votos."
+  },
+  "What is the best operating system for programming?": {
+   "es": "¿Cuál es el mejor sistema operativo para programar?"
+  },
+  "Where your terminal lives. Vote for the system that's best to work in, not the one you happened to get.": {
+   "es": "Donde vive tu terminal. Vota por el sistema en el que mejor se trabaja, no por el que te tocó."
+  },
+  "What is the best version control?": {
+   "es": "¿Cuál es el mejor control de versiones?"
+  },
+  "Keeping history without losing the present. Vote for the tool that best looks after everyone's work.": {
+   "es": "Guardar la historia sin perder el presente. Vota por la herramienta que mejor cuida el trabajo de todos."
+  },
+  "Tabs or spaces?": {
+   "es": "¿Tabuladores o espacios?"
+  },
+  "One key or several: the question that has broken up teams and friendships. Here it's settled by vote.": {
+   "es": "Una tecla o varias: la pregunta que ha roto equipos y amistades. Aquí se resuelve a votos."
+  },
+  "What is the most fearsome bug?": {
+   "es": "¿Cuál es el bug más temible?"
+  },
+  "We've all run into one at three in the morning. Vote for the monster that has made you suffer most.": {
+   "es": "Todos nos hemos topado con alguno a las tres de la mañana. Vota por el monstruo que más te ha hecho sufrir."
+  },
+  "What is the best way to hunt down a bug?": {
+   "es": "¿Cuál es el mejor método para cazar un bug?"
+  },
+  "Everyone has their ritual when nothing works. Vote for the one that has really saved you.": {
+   "es": "Cada quien tiene su ritual cuando nada funciona. Vota por el que de verdad te ha salvado."
+  },
+  "What is the official programmer's drink?": {
+   "es": "¿Cuál es la bebida oficial del programador?"
+  },
+  "There's always something next to the keyboard. Vote for what keeps the guild running.": {
+   "es": "Algo hay siempre junto al teclado. Vota por lo que mantiene encendido al gremio."
+  },
+  "What is the most dreaded phrase in the trade?": {
+   "es": "¿Cuál es la frase más temida del oficio?"
+  },
+  "Innocent words that announce a storm. Vote for the one that chills your blood when you hear it.": {
+   "es": "Palabras inocentes que anuncian tormenta. Vota por la que te hiela la sangre cuando la escuchas."
+  },
+  "What is the most elegant cryptographic idea?": {
+   "es": "¿Cuál es la idea criptográfica más elegante?"
+  },
+  "Math that keeps secrets and founds trust. Vote for the idea that amazes you most.": {
+   "es": "Matemáticas que guardan secretos y fundan confianza. Vota por la idea que más te maravilla."
+  },
+  "What is the best consensus mechanism?": {
+   "es": "¿Cuál es el mejor mecanismo de consenso?"
+  },
+  "How thousands of machines that don't know each other reach agreement. Vote for the idea, not for a network or a coin.": {
+   "es": "Cómo se ponen de acuerdo miles de máquinas que no se conocen. Vota por la idea, no por una red ni por una moneda."
+  },
+  "What is the most iconic expression of crypto culture?": {
+   "es": "¿Cuál es la expresión más icónica de la cultura cripto?"
+  },
+  "The dialect of a community that never sleeps. Vote for the phrase that captures it best.": {
+   "es": "El dialecto de una comunidad que nunca duerme. Vota por la frase que mejor la retrata."
+  },
+  "What is the worst crypto nightmare?": {
+   "es": "¿Cuál es la peor pesadilla cripto?"
+  },
+  "Mistakes with no undo button. Vote for the one you fear most and, while you're at it, check your backups.": {
+   "es": "Errores que no tienen botón de deshacer. Vota por el que más temes y, de paso, revisa tus respaldos."
+  },
+  "What is the most legendary machine in computing?": {
+   "es": "¿Cuál es la máquina más legendaria de la computación?"
+  },
+  "From wooden beads to silicon. Vote for the invention without which none of this would exist.": {
+   "es": "De las cuentas de madera al silicio. Vota por el invento sin el que nada de esto existiría."
+  },
+  "What is the most beautiful algorithm?": {
+   "es": "¿Cuál es el algoritmo más bello?"
+  },
+  "Recipes so clean they read like poems. Vote for the one that made you say “how beautiful”.": {
+   "es": "Recetas tan limpias que parecen poemas. Vota por la que te hizo decir «qué bonito»."
+  },
+  "What is the best data structure?": {
+   "es": "¿Cuál es la mejor estructura de datos?"
+  },
+  "The ways the world is stored inside a machine. Vote for your favorite.": {
+   "es": "Las formas en que el mundo se guarda dentro de una máquina. Vota por tu favorita."
+  }
+ }
+}

@@ -134,7 +134,7 @@ def _iso(value: datetime | None) -> str | None:
 def _text(value: str, field: str, low: int, high: int) -> str:
     value = (value or "").strip()
     if not low <= len(value) <= high:
-        raise ForumError(422, "bad_length", f"{field} debe tener entre {low} y {high} caracteres")
+        raise ForumError(422, "bad_length", f"{field} must be between {low} and {high} characters")
     return value
 
 
@@ -162,7 +162,7 @@ class Forum:
     def challenge(self, address: str, now: datetime | None = None) -> dict:
         """Un reto para que la wallet lo firme."""
         if not _ADDRESS.match(address or ""):
-            raise ForumError(422, "bad_address", "Esa no parece una dirección de XRPL")
+            raise ForumError(422, "bad_address", "That doesn't look like an XRPL address")
         ch = auth.new_challenge(address, _now(now))
         with self.pool.connection() as conn:
             # Limpieza de paso: los retos vencidos ya no sirven.
@@ -177,7 +177,7 @@ class Forum:
             live = conn.execute("SELECT count(*) AS n FROM auth_challenges WHERE used_at IS NULL AND expires_at > %s",
                                 (_now(now),)).fetchone()["n"]
             if live >= MAX_LIVE_CHALLENGES:
-                raise ForumError(429, "busy", "Hay demasiadas entradas en curso. Inténtalo en unos minutos.")
+                raise ForumError(429, "busy", "Too many sign-ins are in progress. Try again in a few minutes.")
             conn.execute(
                 "INSERT INTO auth_challenges (nonce, chain, address, message, created_at, expires_at) "
                 "VALUES (%s, %s, %s, %s, %s, %s)",
@@ -202,9 +202,9 @@ class Forum:
                 (now, nonce, now, self.chain),
             ).fetchone()
             if row is None:
-                raise ForumError(401, "bad_challenge", "El reto venció o ya se usó. Vuelve a intentarlo.")
+                raise ForumError(401, "bad_challenge", "The challenge expired or was already used. Try again.")
             if row["address"] != address or row["message"] != text:
-                raise ForumError(401, "bad_challenge", "La firma no corresponde a este reto")
+                raise ForumError(401, "bad_challenge", "The signature doesn't match this challenge")
             self._check_master_key(address)
             return self._open_session(conn, address, "wallet", now)
 
@@ -215,25 +215,25 @@ class Forum:
         try:
             result = self.fetch_account(address)
         except Exception as exc:  # la red de XRPL no respondió
-            raise ForumError(503, "chain_unavailable", "No pude consultar tu cuenta en XRPL. Inténtalo en un momento.") from exc
+            raise ForumError(503, "chain_unavailable", "I couldn't check your account on XRPL. Try again in a moment.") from exc
         data = result.get("account_data") if isinstance(result, dict) else None
         if not data:
-            raise ForumError(401, "no_account", "Esa cuenta todavía no existe en la red. Actívala con XRP de prueba.")
+            raise ForumError(401, "no_account", "That account doesn't exist on the network yet. Activate it with test XRP.")
         if int(data.get("Flags", 0)) & LSF_DISABLE_MASTER:
             raise ForumError(401, "master_disabled",
-                             "Esa cuenta desactivó su llave maestra; por ahora solo se entra con ella")
+                             "That account turned off its master key; for now you can only sign in with it")
 
     def practice_login(self, address: str, now: datetime | None = None) -> dict:
         """Entrar sin firma. Solo para desarrollo (VR_FORUM_PRACTICE=1)."""
         if not self.practice_login_enabled:
-            raise ForumError(403, "practice_disabled", "La entrada de práctica está apagada en este servidor")
+            raise ForumError(403, "practice_disabled", "Practice sign-in is turned off on this server")
         if not _ADDRESS.match(address or ""):
-            raise ForumError(422, "bad_address", "Esa no parece una dirección de XRPL")
+            raise ForumError(422, "bad_address", "That doesn't look like an XRPL address")
         if address in self.admin_wallets:
-            raise ForumError(403, "signature_required", "El admin entra siempre firmando con su wallet")
+            raise ForumError(403, "signature_required", "The admin always signs in with their wallet's signature")
         if not address.startswith(PRACTICE_PREFIX):
             raise ForumError(403, "signature_required",
-                             "Sin firma solo se entra con una wallet de práctica")
+                             "Without a signature you can only sign in with a practice wallet")
         with self.pool.connection() as conn:
             return self._open_session(conn, address, "practice", _now(now))
 
@@ -319,28 +319,28 @@ class Forum:
     @staticmethod
     def _require(member: dict | None, role: str = "fan", now: datetime | None = None) -> dict:
         if member is None:
-            raise ForumError(401, "login_required", "Entra con tu wallet para hacer esto")
+            raise ForumError(401, "login_required", "Sign in with your wallet to do this")
         if role != "fan" and (member.get("paused_role") == "moderator"
                               or (member["role"] == "moderator" and Forum._paused(member, _now(now)))):
             # Un moderador en pausa pierde sus poderes mientras dure la pausa.
-            raise ForumError(403, "muted", f"Tu wallet está en pausa hasta el {ciclo.iso(member['muted_until'])}: "
-                                           "mientras dure no puedes moderar")
+            raise ForumError(403, "muted", f"Your wallet is paused until {ciclo.iso(member['muted_until'])}: "
+                                           "while it lasts you can't moderate")
         if ROLES.index(member["role"]) < ROLES.index(role):
-            who = "un moderador" if role == "moderator" else "el admin"
-            raise ForumError(403, "forbidden", f"Esto lo puede hacer {who}")
+            who = "a moderator" if role == "moderator" else "the admin"
+            raise ForumError(403, "forbidden", f"Only {who} can do this")
         return member
 
     def _writer(self, member: dict | None, now: datetime) -> dict:
         member = self._require(member)
         muted = member.get("muted_until")
         if muted is not None and muted > now:
-            raise ForumError(403, "muted", f"Tu wallet está en pausa hasta el {ciclo.iso(muted)}")
+            raise ForumError(403, "muted", f"Your wallet is paused until {ciclo.iso(muted)}")
         return member
 
     def _limit(self, conn: Connection, sql: str, member_id: int, now: datetime, limit: int, what: str) -> None:
         count = conn.execute(sql, (member_id, now - timedelta(days=1))).fetchone()["n"]
         if count >= limit:
-            raise ForumError(429, "rate_limited", f"Llegaste al límite de {limit} {what} por día. Vuelve mañana.")
+            raise ForumError(429, "rate_limited", f"You've reached the limit of {limit} {what} per day. Come back tomorrow.")
 
     def _log(self, conn: Connection, now: datetime, actor: dict | None, action: str, target_kind: str,
              target_id: int | None, reason: str = "", details: dict | None = None) -> None:
@@ -361,11 +361,11 @@ class Forum:
         now = _now(now)
         self._require(actor, "admin", now)
         if role not in ("fan", "moderator"):
-            raise ForumError(422, "bad_role", "Solo se puede nombrar moderador o volver a fan")
+            raise ForumError(422, "bad_role", "You can only appoint a moderator or switch back to fan")
         if not _ADDRESS.match(address or ""):
-            raise ForumError(422, "bad_address", "Esa no parece una dirección de XRPL")
+            raise ForumError(422, "bad_address", "That doesn't look like an XRPL address")
         if address in self.admin_wallets:
-            raise ForumError(409, "is_admin", "Esa wallet es admin por configuración")
+            raise ForumError(409, "is_admin", "That wallet is an admin by configuration")
         with self.pool.connection() as conn:
             row = conn.execute(
                 "INSERT INTO forum_members (chain, address, role, created_at, last_seen_at) "
@@ -385,20 +385,20 @@ class Forum:
         """
         now = _now(now)
         actor = self._require(actor, "moderator", now)
-        reason = _text(reason, "El motivo", 3, 500)
+        reason = _text(reason, "The reason", 3, 500)
         if address in self.admin_wallets:
-            raise ForumError(403, "is_admin", "Al admin no se le pone en pausa")
+            raise ForumError(403, "is_admin", "The admin can't be paused")
         with self.pool.connection() as conn:
             target = conn.execute(
                 "SELECT id, role FROM forum_members WHERE chain = %s AND address = %s FOR UPDATE",
                 (self.chain, address),
             ).fetchone()
             if target is None:
-                raise ForumError(404, "not_found", "Esa wallet no está en el foro")
+                raise ForumError(404, "not_found", "That wallet isn't in the forum")
             if target["role"] == "admin":
-                raise ForumError(403, "is_admin", "Al admin no se le pone en pausa")
+                raise ForumError(403, "is_admin", "The admin can't be paused")
             if target["role"] == "moderator" and actor["role"] != "admin":
-                raise ForumError(403, "admin_only", "Solo el admin puede pausar o quitar la pausa a un moderador")
+                raise ForumError(403, "admin_only", "Only the admin can pause or unpause a moderator")
             row = conn.execute(
                 "UPDATE forum_members SET muted_until = %s WHERE id = %s RETURNING id, address, role, muted_until",
                 (until, target["id"]),
@@ -480,7 +480,7 @@ class Forum:
             row = conn.execute(f"SELECT {self._THREAD_COLS} {self._THREAD_FROM} WHERE t.id = %s",
                                (thread_id,)).fetchone()
             if row is None or (row["hidden_at"] is not None and not self._is_mod(viewer)):
-                raise ForumError(404, "not_found", "Ese hilo no existe o fue ocultado")
+                raise ForumError(404, "not_found", "That thread doesn't exist or was hidden")
             posts = conn.execute(
                 "SELECT p.id, p.body, p.lang, p.created_at, p.edited_at, p.hidden_at, p.hidden_reason, p.deleted_at, "
                 "m.address AS author, m.role AS author_role, "
@@ -517,7 +517,7 @@ class Forum:
             (community, ranking),
         ).fetchone()
         if row is None:
-            raise ForumError(404, "not_found", "Ese ranking no existe")
+            raise ForumError(404, "not_found", "That ranking doesn't exist")
         return row
 
     def _insert_thread(self, conn: Connection, member: dict, kind: str, title: str, body: str,
@@ -539,12 +539,12 @@ class Forum:
         now = _now(now)
         member = self._writer(member, now)
         if kind not in THREAD_KINDS:
-            raise ForumError(422, "bad_kind", "Ese tipo de hilo no existe")
-        title = _text(title, "El título", 3, 140)
-        body = _text(body, "El mensaje", 1, 5000)
+            raise ForumError(422, "bad_kind", "That thread type doesn't exist")
+        title = _text(title, "The title", 3, 140)
+        body = _text(body, "The post", 1, 5000)
         with self.pool.connection() as conn:
             self._limit(conn, "SELECT count(*) AS n FROM forum_threads WHERE author_id = %s AND created_at > %s",
-                        member["id"], now, self.rules.threads_per_day, "hilos nuevos")
+                        member["id"], now, self.rules.threads_per_day, "new threads")
             ranking_id = self._ranking_row(conn, community, ranking)["id"] if community and ranking else None
             tid = self._insert_thread(conn, member, kind, title, body, ranking_id, now, _site_lang(lang))
         return self.thread(tid, member)
@@ -553,16 +553,16 @@ class Forum:
               lang: str | None = None) -> dict:
         now = _now(now)
         member = self._writer(member, now)
-        body = _text(body, "El mensaje", 1, 5000)
+        body = _text(body, "The post", 1, 5000)
         with self.pool.connection() as conn:
             t = conn.execute("SELECT hidden_at, locked_at FROM forum_threads WHERE id = %s FOR UPDATE",
                              (thread_id,)).fetchone()
             if t is None or t["hidden_at"] is not None:
-                raise ForumError(404, "not_found", "Ese hilo no existe o fue ocultado")
+                raise ForumError(404, "not_found", "That thread doesn't exist or was hidden")
             if t["locked_at"] is not None:
-                raise ForumError(409, "locked", "Este hilo está cerrado a respuestas")
+                raise ForumError(409, "locked", "This thread is closed to replies")
             self._limit(conn, "SELECT count(*) AS n FROM forum_posts WHERE author_id = %s AND created_at > %s",
-                        member["id"], now, self.rules.posts_per_day, "mensajes")
+                        member["id"], now, self.rules.posts_per_day, "posts")
             post_id = conn.execute(
                 "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang) "
                 "VALUES (%s, %s, %s, %s, %s) RETURNING id",
@@ -585,7 +585,7 @@ class Forum:
                 (now, post_id, member["id"]),
             ).fetchone()
             if row is None:
-                raise ForumError(404, "not_found", "Ese mensaje no es tuyo o ya se retiró")
+                raise ForumError(404, "not_found", "That post isn't yours or was already removed")
             # Retirar es de verdad: también se borran sus traducciones guardadas
             # (la huella es la de traduccion.fingerprint).
             if old["body"]:
@@ -614,20 +614,20 @@ class Forum:
         now = _now(now)
         member = self._writer(member, now)
         if target_kind not in ("post", "thread"):
-            raise ForumError(422, "bad_target", "Solo se reportan mensajes o hilos")
+            raise ForumError(422, "bad_target", "Only posts or threads can be reported")
         if reason not in REPORT_REASONS:
-            raise ForumError(422, "bad_reason", "Elige un motivo de la lista")
+            raise ForumError(422, "bad_reason", "Choose a reason from the list")
         note = (note or "").strip()[:500]
         table = "forum_posts" if target_kind == "post" else "forum_threads"
         with self.pool.connection() as conn:
             target = conn.execute(f"SELECT id, author_id, hidden_at FROM {table} WHERE id = %s FOR UPDATE",
                                   (target_id,)).fetchone()
             if target is None:
-                raise ForumError(404, "not_found", "Eso ya no existe")
+                raise ForumError(404, "not_found", "That no longer exists")
             if target["author_id"] == member["id"]:
-                raise ForumError(409, "own_content", "No puedes reportar lo que tú escribiste")
+                raise ForumError(409, "own_content", "You can't report something you wrote")
             self._limit(conn, "SELECT count(*) AS n FROM forum_reports WHERE reporter_id = %s AND created_at > %s",
-                        member["id"], now, self.rules.reports_per_day, "reportes")
+                        member["id"], now, self.rules.reports_per_day, "reports")
             try:
                 with conn.transaction():
                     conn.execute(
@@ -702,10 +702,10 @@ class Forum:
         Resuelve los reportes abiertos de ese mensaje o hilo."""
         now = _now(now)
         actor = self._require(actor, "moderator", now)
-        reason = _text(reason, "El motivo", 3, 500)
+        reason = _text(reason, "The reason", 3, 500)
         table = {"post": "forum_posts", "thread": "forum_threads"}.get(target_kind)
         if table is None:
-            raise ForumError(422, "bad_target", "Solo se moderan mensajes o hilos")
+            raise ForumError(422, "bad_target", "Only posts or threads can be moderated")
         sets = {
             "hide": ("hidden_at = %(now)s, hidden_reason = %(reason)s", "hidden"),
             "restore": ("hidden_at = NULL, hidden_reason = NULL", "kept"),
@@ -713,13 +713,13 @@ class Forum:
             "unlock": ("locked_at = NULL", None),
         }
         if action not in sets or (action in ("lock", "unlock") and target_kind != "thread"):
-            raise ForumError(422, "bad_action", "Esa acción no existe para eso")
+            raise ForumError(422, "bad_action", "That action doesn't exist for this")
         assignment, resolution = sets[action]
         with self.pool.connection() as conn:
             row = conn.execute(f"UPDATE {table} SET {assignment} WHERE id = %(id)s RETURNING id",
                                {"now": now, "reason": reason, "id": target_id}).fetchone()
             if row is None:
-                raise ForumError(404, "not_found", "Eso ya no existe")
+                raise ForumError(404, "not_found", "That no longer exists")
             if resolution:
                 conn.execute(
                     "UPDATE forum_reports SET resolved_at = %s, resolved_by = %s, resolution = %s "
@@ -908,23 +908,23 @@ class Forum:
         """
         now = _now(now)
         actor = self._require(actor, "admin", now)
-        for value, what in ((community, "comunidad"), (slug, "ranking")):
+        for value, what in ((community, "community"), (slug, "ranking")):
             if not _SLUG.match(value or ""):
-                raise ForumError(422, "bad_slug", f"El nombre corto de la {what} solo lleva minúsculas, números y guiones")
-        title = _text(title, "La pregunta", 3, 140)
+                raise ForumError(422, "bad_slug", f"The short name of the {what} takes only lowercase letters, numbers and hyphens")
+        title = _text(title, "The question", 3, 140)
         with self.pool.connection() as conn:
             node = conn.execute("SELECT kind FROM nodes WHERE slug = %s", (community,)).fetchone()
             if node is None:
                 catalog.add_node(conn, "comunidad", community, community_name or community.replace("-", " ").capitalize(),
                                  lang=_site_lang(lang))
             elif node["kind"] != "comunidad":
-                raise ForumError(409, "bad_community", "Ese nombre corto ya es otra cosa en la red, no una comunidad")
+                raise ForumError(409, "bad_community", "That short name is already something else in the network, not a community")
             exists = conn.execute(
                 "SELECT 1 FROM rankings r JOIN nodes c ON c.id = r.community_id WHERE c.slug = %s AND r.slug = %s",
                 (community, slug),
             ).fetchone()
             if exists:
-                raise ForumError(409, "exists", "Ese ranking ya existe")
+                raise ForumError(409, "exists", "That ranking already exists")
             rid = catalog.add_ranking(conn, community, slug, title, description=description.strip()[:2000],
                                       status="nomination", lang=_site_lang(lang))
             plan = ciclo.plan_round(1, opens_at or now, nomination_days, curation_days)
@@ -949,9 +949,9 @@ class Forum:
             if conn.execute("SELECT 1 FROM rankings WHERE group_ranking_id = %s LIMIT 1", (r["id"],)).fetchone():
                 # El que agrupa regiones no tiene miembros propios: suma los de sus hermanos.
                 raise ForumError(409, "grouping_ranking",
-                                 "Este ranking agrupa a sus hermanos por región: las rondas se abren en ellos")
+                                 "This ranking groups its sibling rankings by region: rounds open in them")
             if self._open_round_row(conn, r["id"]) is not None:
-                raise ForumError(409, "round_open", "Este ranking ya tiene una ronda abierta")
+                raise ForumError(409, "round_open", "This ranking already has an open round")
             number = conn.execute("SELECT COALESCE(max(number), 1) + 1 AS n FROM ranking_rounds WHERE ranking_id = %s",
                                   (r["id"],)).fetchone()["n"]
             plan = ciclo.plan_round(number, opens_at or now, nomination_days, curation_days)
@@ -968,31 +968,31 @@ class Forum:
         """Un fan postula un candidato. Abre su hilo de discusión."""
         now = _now(now)
         member = self._writer(member, now)
-        name = _text(name, "El nombre", 1, 80)
-        description = _text(description, "Por qué lo postulas", 10, 2000)
+        name = _text(name, "The name", 1, 80)
+        description = _text(description, "Why you nominate it", 10, 2000)
         with self.pool.connection() as conn:
             r = self._ranking_row(conn, community, ranking)
             self._ensure_new_member_round(conn, r["id"], now)
             rnd = self._open_round_row(conn, r["id"])
             plan = None if rnd is None else self._plan(rnd)
             if plan is None or plan.phase(now) != ciclo.NOMINATION:
-                raise ForumError(409, "not_nominating", "Este ranking no está recibiendo postulaciones ahora")
+                raise ForumError(409, "not_nominating", "This ranking isn't taking nominations right now")
             self._limit(conn, "SELECT count(*) AS n FROM nominations WHERE nominated_by = %s AND created_at > %s",
-                        member["id"], now, self.rules.nominations_per_day, "postulaciones")
+                        member["id"], now, self.rules.nominations_per_day, "nominations")
             already = conn.execute(
                 "SELECT n.id FROM nominations n WHERE n.round_id = %s AND vr_fold(n.name) = vr_fold(%s) "
                 "AND n.status IN ('pending', 'approved')",
                 (rnd["id"], name),
             ).fetchone()
             if already:
-                raise ForumError(409, "duplicate", "Ya está postulado en esta ronda: apóyalo en su hilo")
+                raise ForumError(409, "duplicate", "It's already nominated in this round: support it in its thread")
             member_already = conn.execute(
                 "SELECT 1 FROM ranking_candidates rc JOIN nodes n ON n.id = rc.node_id "
                 "WHERE rc.ranking_id = %s AND rc.retired_at IS NULL AND vr_fold(n.name) = vr_fold(%s)",
                 (r["id"], name),
             ).fetchone()
             if member_already:
-                raise ForumError(409, "already_member", "Ya compite en este ranking")
+                raise ForumError(409, "already_member", "It already competes in this ranking")
             tid = self._insert_thread(conn, member, "nomination", f"Postulación: {name}", description, r["id"], now,
                                       _site_lang(lang))
             try:
@@ -1002,7 +1002,7 @@ class Forum:
                     (rnd["id"], tid, name, member["id"], now),
                 ).fetchone()["id"]
             except errors.UniqueViolation as exc:  # alguien la postuló al mismo tiempo
-                raise ForumError(409, "duplicate", "Alguien ya postuló ese nombre en esta ronda") from exc
+                raise ForumError(409, "duplicate", "Someone already nominated that name in this round") from exc
             # Quien postula, apoya.
             conn.execute("INSERT INTO nomination_supports (nomination_id, member_id, created_at) VALUES (%s, %s, %s)",
                          (nid, member["id"], now))
@@ -1016,7 +1016,7 @@ class Forum:
             (nomination_id,),
         ).fetchone()
         if row is None:
-            raise ForumError(404, "not_found", "Esa postulación no existe")
+            raise ForumError(404, "not_found", "That nomination doesn't exist")
         return row
 
     def support(self, member: dict | None, nomination_id: int, on: bool = True,
@@ -1027,7 +1027,7 @@ class Forum:
         with self.pool.connection() as conn:
             n = self._nomination(conn, nomination_id)
             if n["list_closed_at"] is not None or n["status"] not in ("pending", "approved"):
-                raise ForumError(409, "closed", "Esta postulación ya no recibe apoyos")
+                raise ForumError(409, "closed", "This nomination no longer takes support")
             if on:
                 conn.execute("INSERT INTO nomination_supports (nomination_id, member_id, created_at) "
                              "VALUES (%s, %s, %s) ON CONFLICT DO NOTHING", (nomination_id, member["id"], now))
@@ -1044,9 +1044,9 @@ class Forum:
         with self.pool.connection() as conn:
             n = self._nomination(conn, nomination_id)
             if n["nominated_by"] != member["id"]:
-                raise ForumError(403, "forbidden", "Solo quien postuló puede retirarla")
+                raise ForumError(403, "forbidden", "Only whoever nominated it can withdraw it")
             if n["status"] != "pending" or n["list_closed_at"] is not None:
-                raise ForumError(409, "decided", "Esta postulación ya se decidió")
+                raise ForumError(409, "decided", "This nomination has already been decided")
             conn.execute("UPDATE nominations SET status = 'withdrawn', decided_at = %s WHERE id = %s",
                          (now, nomination_id))
         return {"status": "withdrawn"}
@@ -1057,30 +1057,30 @@ class Forum:
         """El equipo cura: aprueba, junta con otra postulación o rechaza, siempre con motivo."""
         now = _now(now)
         actor = self._require(actor, "moderator", now)
-        reason = _text(reason, "El motivo", 3, 500)
+        reason = _text(reason, "The reason", 3, 500)
         if decision not in ("approve", "reject", "merge"):
-            raise ForumError(422, "bad_decision", "Las decisiones son aprobar, juntar o rechazar")
+            raise ForumError(422, "bad_decision", "The decisions are approve, merge or reject")
         with self.pool.connection() as conn:
             n = self._nomination(conn, nomination_id)
             if n["list_closed_at"] is not None:
-                raise ForumError(409, "closed", "La lista de esa ronda ya se cerró")
+                raise ForumError(409, "closed", "That round's list is already closed")
             if n["status"] in ("withdrawn", "merged"):
-                raise ForumError(409, "decided", "Esa postulación se retiró o ya se juntó con otra")
+                raise ForumError(409, "decided", "That nomination was withdrawn or already merged with another")
             if n["opens_at"] is not None and now < n["opens_at"]:
-                raise ForumError(409, "not_open", "La ronda aún no abre")
+                raise ForumError(409, "not_open", "The round isn't open yet")
             update = {"status": None, "slug": n["slug"], "node_id": n["node_id"], "merged_into": None}
             if decision == "approve":
                 slug = (slug or n["slug"] or "").strip()
                 if not _SLUG.match(slug):
-                    raise ForumError(422, "bad_slug", "Elige un nombre corto con minúsculas, números y guiones")
+                    raise ForumError(422, "bad_slug", "Choose a short name with lowercase letters, numbers and hyphens")
                 node = conn.execute("SELECT id, kind FROM nodes WHERE slug = %s", (slug,)).fetchone()
                 if node is not None and node["kind"] != "candidato":
-                    raise ForumError(409, "bad_slug", "Ese nombre corto ya es otra cosa en la red")
+                    raise ForumError(409, "bad_slug", "That short name is already something else in the network")
                 if node is not None and conn.execute(
                     "SELECT 1 FROM ranking_candidates WHERE ranking_id = %s AND node_id = %s",
                     (n["ranking_id"], node["id"]),
                 ).fetchone():
-                    raise ForumError(409, "already_member", "Ese candidato ya compite en este ranking")
+                    raise ForumError(409, "already_member", "That candidate already competes in this ranking")
                 taken = conn.execute(
                     "SELECT 1 FROM nominations n2 LEFT JOIN nodes x ON x.id = n2.node_id "
                     "WHERE n2.round_id = %s AND n2.id <> %s AND n2.status = 'approved' "
@@ -1088,7 +1088,7 @@ class Forum:
                     (n["round_id"], nomination_id, slug),
                 ).fetchone()
                 if taken:
-                    raise ForumError(409, "duplicate", "Otra postulación aprobada ya usa ese nombre corto")
+                    raise ForumError(409, "duplicate", "Another approved nomination already uses that short name")
                 update.update(status="approved", slug=slug, node_id=node["id"] if node else None)
             elif decision == "merge":
                 target = conn.execute(
@@ -1096,7 +1096,7 @@ class Forum:
                 ).fetchone() if merge_into else None
                 if (target is None or target["round_id"] != n["round_id"] or target["id"] == nomination_id
                         or target["status"] not in ("pending", "approved")):
-                    raise ForumError(422, "bad_merge", "Elige otra postulación vigente de la misma ronda")
+                    raise ForumError(422, "bad_merge", "Choose another active nomination from the same round")
                 conn.execute(
                     "INSERT INTO nomination_supports (nomination_id, member_id, created_at) "
                     "SELECT %s, member_id, created_at FROM nomination_supports WHERE nomination_id = %s "
@@ -1114,7 +1114,7 @@ class Forum:
                      actor["id"], now, reason, nomination_id),
                 )
             except errors.UniqueViolation as exc:
-                raise ForumError(409, "duplicate", "Ya hay otra postulación vigente con ese nombre") from exc
+                raise ForumError(409, "duplicate", "There's already another active nomination with that name") from exc
             self._log(conn, now, actor, f"nomination_{update['status']}", "nomination", nomination_id, reason,
                       {"name": n["name"], "slug": update["slug"], "merged_into": update["merged_into"]})
         return {"id": nomination_id, "status": update["status"], "slug": update["slug"]}
@@ -1135,13 +1135,13 @@ class Forum:
             rnd = self._open_round_row(conn, r["id"])
             plan = None if rnd is None else self._plan(rnd)
             if plan is None:
-                raise ForumError(409, "no_round", "No hay ninguna ronda abierta")
+                raise ForumError(409, "no_round", "There's no open round")
             if now < plan.closes_at:
-                raise ForumError(409, "curating", f"La curación termina el {ciclo.iso(plan.closes_at)}")
+                raise ForumError(409, "curating", f"Curation ends on {ciclo.iso(plan.closes_at)}")
             pending = conn.execute("SELECT count(*) AS n FROM nominations WHERE round_id = %s AND status = 'pending'",
                                    (rnd["id"],)).fetchone()["n"]
             if pending:
-                raise ForumError(409, "pending", f"Quedan {pending} postulaciones por decidir")
+                raise ForumError(409, "pending", f"{pending} nominations are still to be decided")
             approved = conn.execute(
                 "SELECT n.id, n.name, n.slug, x.slug AS node_slug, t.body AS description, t.lang FROM nominations n "
                 "LEFT JOIN nodes x ON x.id = n.node_id "
@@ -1152,7 +1152,7 @@ class Forum:
             ).fetchall()
             if rnd["number"] == 1 and len(approved) < self.rules.min_founding_candidates:
                 raise ForumError(409, "too_few",
-                                 f"La lista fundadora necesita al menos {self.rules.min_founding_candidates} candidatos aprobados")
+                                 f"The founding list needs at least {self.rules.min_founding_candidates} approved candidates")
             slugs = []
             for a in approved:
                 slug = a["node_slug"] or a["slug"]
@@ -1161,7 +1161,7 @@ class Forum:
                     node = conn.execute("SELECT kind FROM nodes WHERE slug = %s", (slug,)).fetchone()
                     if node is not None and node["kind"] != "candidato":
                         raise ForumError(409, "bad_slug",
-                                         f"El nombre corto {slug} ya es otra cosa en la red; cámbialo antes de cerrar")
+                                         f"The short name {slug} is already something else in the network; change it before closing")
                     if node is None:
                         # Descripción corta desde la postulación; se puede editar después.
                         catalog.add_node(conn, "candidato", slug, a["name"], (a["description"] or "")[:500],
@@ -1170,7 +1170,7 @@ class Forum:
                     "SELECT 1 FROM ranking_candidates rc JOIN nodes x ON x.id = rc.node_id "
                     "WHERE rc.ranking_id = %s AND x.slug = %s", (r["id"], slug),
                 ).fetchone():
-                    raise ForumError(409, "already_member", f"{a['name']} ya compite en este ranking; recházala antes de cerrar")
+                    raise ForumError(409, "already_member", f"{a['name']} already competes in this ranking; reject it before closing")
                 catalog.link(conn, "pertenece-a", slug, r["anchor"], now)
                 catalog.add_candidate(conn, r["id"], slug, now, rnd["id"])
                 slugs.append(slug)
@@ -1213,9 +1213,9 @@ class Forum:
         actor = self._require(actor, "admin", now)
         tx_hash = (tx_hash or "").strip().upper()
         if not re.fullmatch(r"[0-9A-F]{64}", tx_hash):
-            raise ForumError(422, "bad_tx", "Ese no parece un identificador de transacción de XRPL")
+            raise ForumError(422, "bad_tx", "That doesn't look like an XRPL transaction ID")
         if self.fetch_tx is None or not self.project_account:
-            raise ForumError(503, "no_chain", "Este servidor no puede leer la cadena ahora")
+            raise ForumError(503, "no_chain", "This server can't read the chain right now")
         with self.pool.connection() as conn:
             r = self._ranking_row(conn, community, ranking)
             rnd = conn.execute(
@@ -1223,11 +1223,11 @@ class Forum:
                 (r["id"], number),
             ).fetchone()
             if rnd is None or rnd["list_hash"] is None:
-                raise ForumError(409, "not_closed", "Esa ronda no tiene lista final todavía")
+                raise ForumError(409, "not_closed", "That round doesn't have a final list yet")
         try:
             result = self.fetch_tx(tx_hash)
         except Exception as exc:
-            raise ForumError(503, "no_chain", "No se pudo leer la cadena; inténtalo en un momento") from exc
+            raise ForumError(503, "no_chain", "The chain couldn't be read; try again in a moment") from exc
         problem = ciclo.check_anchor(result, self.project_account, community, ranking, number, rnd["list_hash"])
         if problem:
             raise ForumError(422, "bad_anchor", problem)

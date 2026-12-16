@@ -248,13 +248,13 @@ class Translations:
         lang = self._lang(lang)
         text = (text or "").strip()
         if not 1 <= len(text) <= 4000:
-            raise ForumError(422, "bad_text", "La traducción debe tener entre 1 y 4000 caracteres")
+            raise ForumError(422, "bad_text", "The translation must be between 1 and 4,000 characters")
         known = {t["text"]: t for t in self.catalog_texts()}
         if source not in known:
-            raise ForumError(404, "not_found", "Ese texto ya no está en el catálogo")
+            raise ForumError(404, "not_found", "That text is no longer in the catalog")
         source_lang = known[source]["lang"]
         if source_lang == lang:
-            raise ForumError(422, "same_lang", "Ese texto ya está escrito en ese idioma")
+            raise ForumError(422, "same_lang", "That text is already written in that language")
         now = now or datetime.now(timezone.utc)
         with self.pool.connection() as conn:
             prev = conn.execute("SELECT text FROM translations WHERE source_hash = %s AND lang = %s",
@@ -347,7 +347,7 @@ class Translations:
         """La traducción de un mensaje o del título de un hilo, para quien la pide."""
         lang = self._lang(lang)
         if kind not in ("post", "thread"):
-            raise ForumError(422, "bad_kind", "Solo se traducen mensajes y títulos de hilos")
+            raise ForumError(422, "bad_kind", "Only posts and thread titles are translated")
         with self.pool.connection() as conn:
             if kind == "post":
                 row = conn.execute(
@@ -359,7 +359,7 @@ class Translations:
                 row = conn.execute("SELECT title AS text, lang FROM forum_threads WHERE id = %s AND hidden_at IS NULL",
                                    (target_id,)).fetchone()
             if row is None or not row["text"]:
-                raise ForumError(404, "not_found", "Ese mensaje no existe o fue ocultado")
+                raise ForumError(404, "not_found", "That post doesn't exist or was hidden")
             source, source_lang = row["text"], row["lang"]
             if source_lang == lang:
                 return {"text": source, "lang": lang, "source_lang": source_lang, "auto": False, "cached": True}
@@ -368,7 +368,7 @@ class Translations:
         if cached is not None:
             return {"text": cached["text"], "lang": lang, "source_lang": source_lang, "auto": True, "cached": True}
         if self.translator is None:
-            raise ForumError(503, "translation_off", "La traducción no está disponible por ahora")
+            raise ForumError(503, "translation_off", "Translation isn't available right now")
         now = now or datetime.now(timezone.utc)
         who = self._visitor(visitor or "desconocido", now)
         with self.pool.connection() as conn:
@@ -378,15 +378,15 @@ class Translations:
             ).fetchone()["n"]
         if used >= self.limits.per_visitor_day:
             raise ForumError(429, "translation_limit",
-                             "Ya pediste muchas traducciones hoy. Vuelve a intentarlo mañana.")
+                             "You've asked for a lot of translations today. Try again tomorrow.")
         if len(source) > self._month_left(now):
             raise ForumError(503, "translation_month",
-                             "Las traducciones de este mes ya se usaron. Vuelve a intentarlo el mes que viene.")
+                             "This month's translations are used up. Try again next month.")
         try:
             text = self.translator.translate(source, source_lang, lang)
         except Exception:  # noqa: BLE001 - lo que falle afuera no tumba el foro
             log.exception("No se pudo traducir %s %s a %s", kind, target_id, lang)
-            raise ForumError(502, "translation_failed", "No se pudo traducir ahora. Vuelve a intentarlo en un rato.")
+            raise ForumError(502, "translation_failed", "Couldn't translate right now. Try again in a little while.")
         text = text[:12000]
         with self.pool.connection() as conn:
             conn.execute(
@@ -431,15 +431,15 @@ class Translations:
     def _lang(lang: str | None) -> str:
         clean = clean_lang(lang)
         if clean is None:
-            raise ForumError(422, "bad_lang", "Ese idioma no está en el sitio")
+            raise ForumError(422, "bad_lang", "That language isn't on the site")
         return clean
 
     @staticmethod
     def _staff(viewer: dict | None) -> dict:
         if viewer is None:
-            raise ForumError(401, "login_required", "Entra con tu wallet para revisar traducciones")
+            raise ForumError(401, "login_required", "Sign in with your wallet to review translations")
         if viewer.get("role") not in ("moderator", "admin"):
-            raise ForumError(403, "forbidden", "Solo el staff revisa traducciones")
+            raise ForumError(403, "forbidden", "Only staff review translations")
         return viewer
 
 

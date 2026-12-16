@@ -41,9 +41,9 @@ def test_a_signed_challenge_says_who_signed(algorithm):
 def test_a_challenge_that_changes_the_account_is_refused():
     wallet = Wallet.create()
     message = auth.new_challenge(wallet.classic_address, NOW).message
-    with pytest.raises(auth.AuthError, match="cambios"):
+    with pytest.raises(auth.AuthError, match="account changes"):
         auth.read_signed_challenge(signed_challenge(wallet, message, set_flag=AccountSetAsfFlag.ASF_REQUIRE_DEST))
-    with pytest.raises(auth.AuthError, match="cambios"):
+    with pytest.raises(auth.AuthError, match="account changes"):
         auth.read_signed_challenge(signed_challenge(wallet, message, domain="6578616d706c652e636f6d"))
 
 
@@ -58,7 +58,7 @@ def test_a_challenge_with_a_huge_fee_is_refused():
                                memos=[Memo(memo_type=memo["MemoType"], memo_data=memo["MemoData"])]), wallet).blob()
 
     assert auth.read_signed_challenge(with_fee(str(auth.MAX_CHALLENGE_FEE_DROPS)))[0] == wallet.classic_address
-    with pytest.raises(auth.AuthError, match="comisión"):
+    with pytest.raises(auth.AuthError, match="unusual fee"):
         auth.read_signed_challenge(with_fee("5000000"))
 
 
@@ -66,7 +66,7 @@ def test_other_transactions_are_refused():
     wallet = Wallet.create()
     payment = sign(Payment(account=wallet.classic_address, destination=Wallet.create().classic_address,
                            amount="1", fee="12", sequence=1), wallet).blob()
-    with pytest.raises(auth.AuthError, match="otra cosa"):
+    with pytest.raises(auth.AuthError, match="something else"):
         auth.read_signed_challenge(payment)
 
 
@@ -75,7 +75,7 @@ def test_a_changed_memo_breaks_the_signature():
     message = auth.new_challenge(wallet.classic_address, NOW).message
     tx = decode(signed_challenge(wallet, message))
     tx["Memos"][0]["Memo"]["MemoData"] = "Reto falso".encode().hex().upper()
-    with pytest.raises(auth.AuthError, match="no es válida"):
+    with pytest.raises(auth.AuthError, match="isn.t valid"):
         auth.read_signed_challenge(encode(tx))
 
 
@@ -84,7 +84,7 @@ def test_only_the_master_key_signs_in_for_now():
     message = auth.new_challenge(owner.classic_address, NOW).message
     # Otra llave firmando por la cuenta (como una llave regular).
     blob = signed_challenge(other, message, account=owner.classic_address)
-    with pytest.raises(auth.AuthError, match="llave maestra"):
+    with pytest.raises(auth.AuthError, match="master key"):
         auth.read_signed_challenge(blob)
 
 
@@ -93,7 +93,7 @@ def test_garbage_and_missing_memo_are_refused():
         auth.read_signed_challenge("no-es-una-firma")
     wallet = Wallet.create()
     blob = sign(AccountSet(account=wallet.classic_address, fee="12", sequence=1), wallet).blob()
-    with pytest.raises(auth.AuthError, match="no trae el reto"):
+    with pytest.raises(auth.AuthError, match="doesn.t carry the sign-in challenge"):
         auth.read_signed_challenge(blob)
 
 

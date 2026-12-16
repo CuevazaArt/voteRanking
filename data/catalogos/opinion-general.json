@@ -1,5 +1,5 @@
 {
- "lang": "es",
+ "lang": "en",
  "_catalogo": {
   "id": "opinion-general",
   "nombre_de_trabajo": "Lo que es de todos",
@@ -13,42 +13,42 @@
   {
    "kind": "comunidad",
    "slug": "ciencia",
-   "name": "Ciencia y cosmos"
+   "name": "Science and the cosmos"
   },
   {
    "kind": "comunidad",
    "slug": "naturaleza",
-   "name": "Naturaleza"
+   "name": "Nature"
   },
   {
    "kind": "comunidad",
    "slug": "sabores",
-   "name": "Sabores"
+   "name": "Flavors"
   },
   {
    "kind": "comunidad",
    "slug": "formas-y-colores",
-   "name": "Formas, colores y números"
+   "name": "Shapes, colors and numbers"
   },
   {
    "kind": "comunidad",
    "slug": "cultura-clasica",
-   "name": "Cultura clásica"
+   "name": "Classical culture"
   },
   {
    "kind": "comunidad",
    "slug": "vida-cotidiana",
-   "name": "Vida cotidiana"
+   "name": "Everyday life"
   },
   {
    "kind": "categoria",
    "slug": "quimica",
-   "name": "Química"
+   "name": "Chemistry"
   },
   {
    "kind": "categoria",
    "slug": "astronomia",
-   "name": "Astronomía"
+   "name": "Astronomy"
   },
   {
    "kind": "categoria",
@@ -63,67 +63,67 @@
   {
    "kind": "categoria",
    "slug": "cocina-tradicional",
-   "name": "Cocina tradicional"
+   "name": "Traditional cooking"
   },
   {
    "kind": "categoria",
    "slug": "postres",
-   "name": "Postres"
+   "name": "Desserts"
   },
   {
    "kind": "categoria",
    "slug": "frutas",
-   "name": "Frutas"
+   "name": "Fruits"
   },
   {
    "kind": "categoria",
    "slug": "colores",
-   "name": "Colores"
+   "name": "Colors"
   },
   {
    "kind": "categoria",
    "slug": "geometria",
-   "name": "Geometría"
+   "name": "Geometry"
   },
   {
    "kind": "categoria",
    "slug": "numeros",
-   "name": "Números"
+   "name": "Numbers"
   },
   {
    "kind": "categoria",
    "slug": "mitologia",
-   "name": "Mitología"
+   "name": "Mythology"
   },
   {
    "kind": "categoria",
    "slug": "maravillas-y-ruinas",
-   "name": "Maravillas y ruinas"
+   "name": "Wonders and ruins"
   },
   {
    "kind": "categoria",
    "slug": "literatura-clasica",
-   "name": "Literatura clásica"
+   "name": "Classic literature"
   },
   {
    "kind": "categoria",
    "slug": "musica-clasica",
-   "name": "Música clásica"
+   "name": "Classical music"
   },
   {
    "kind": "categoria",
    "slug": "tiempo-y-calendario",
-   "name": "Tiempo y calendario"
+   "name": "Time and the calendar"
   },
   {
    "kind": "categoria",
    "slug": "sonidos",
-   "name": "Sonidos"
+   "name": "Sounds"
   },
   {
    "kind": "clase",
    "slug": "metales",
-   "name": "Metales"
+   "name": "Metals"
   },
   {
    "kind": "clase",
@@ -133,56 +133,56 @@
   {
    "kind": "clase",
    "slug": "planetas",
-   "name": "Planetas"
+   "name": "Planets"
   },
   {
    "kind": "clase",
    "slug": "figuras-del-cielo",
-   "name": "Figuras del cielo"
+   "name": "Figures in the sky"
   },
   {
    "kind": "clase",
    "slug": "aves",
-   "name": "Aves"
+   "name": "Birds"
   },
   {
    "kind": "clase",
    "slug": "mamiferos",
-   "name": "Mamíferos"
+   "name": "Mammals"
   },
   {
    "kind": "clase",
    "slug": "arboles",
-   "name": "Árboles"
+   "name": "Trees"
   },
   {
    "kind": "clase",
    "slug": "flores",
-   "name": "Flores"
+   "name": "Flowers"
   },
   {
    "kind": "dimension",
    "slug": "inteligencia",
-   "name": "Inteligencia"
+   "name": "Intelligence"
   },
   {
    "kind": "dimension",
    "slug": "belleza",
-   "name": "Belleza"
+   "name": "Beauty"
   },
   {
    "kind": "candidato",
    "slug": "hidrogeno",
-   "name": "Hidrógeno",
-   "description": "El primero y el más ligero. De él están hechas las estrellas y, de ellas, todo lo demás.",
+   "name": "Hydrogen",
+   "description": "The first and the lightest. Stars are made of it, and everything else is made of stars.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Casilla de la tabla periódica de Hidrógeno con un objeto que lo represente",
-      "alt": "Casilla del hidrógeno en la tabla periódica, con una estrella encendida.",
+      "describe": "The periodic table square for Hydrogen, with an object that represents it",
+      "alt": "The hydrogen square of the periodic table, with a shining star.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -202,16 +202,16 @@
   {
    "kind": "candidato",
    "slug": "helio",
-   "name": "Helio",
-   "description": "Lo descubrimos en el Sol antes que en la Tierra. Eleva globos, adelgaza las voces y no se junta con nadie.",
+   "name": "Helium",
+   "description": "We found it in the Sun before we found it on Earth. It lifts balloons, thins voices and keeps to itself.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Casilla de la tabla periódica de Helio con un objeto que lo represente",
-      "alt": "Casilla del helio en la tabla periódica, con un globo que se eleva.",
+      "describe": "The periodic table square for Helium, with an object that represents it",
+      "alt": "The helium square of the periodic table, with a rising balloon.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -231,16 +231,16 @@
   {
    "kind": "candidato",
    "slug": "carbono",
-   "name": "Carbono",
-   "description": "Grafito en tu lápiz, diamante en la roca, columna de todo lo vivo. El gran arquitecto.",
+   "name": "Carbon",
+   "description": "Graphite in your pencil, diamond in the rock, backbone of everything alive. The great architect.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Casilla de la tabla periódica de Carbono con un objeto que lo represente",
-      "alt": "Casilla del carbono en la tabla periódica, con un lápiz y un diamante.",
+      "describe": "The periodic table square for Carbon, with an object that represents it",
+      "alt": "The carbon square of the periodic table, with a pencil and a diamond.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -260,16 +260,16 @@
   {
    "kind": "candidato",
    "slug": "oxigeno",
-   "name": "Oxígeno",
-   "description": "Invisible y urgente. Aviva el fuego, oxida el hierro y te acompaña en cada respiro.",
+   "name": "Oxygen",
+   "description": "Invisible and urgent. It feeds the fire, rusts the iron and keeps you company with every breath.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Casilla de la tabla periódica de Oxígeno con un objeto que lo represente",
-      "alt": "Casilla del oxígeno en la tabla periódica, con una llama y burbujas de aire.",
+      "describe": "The periodic table square for Oxygen, with an object that represents it",
+      "alt": "The oxygen square of the periodic table, with a flame and air bubbles.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -289,16 +289,16 @@
   {
    "kind": "candidato",
    "slug": "hierro",
-   "name": "Hierro",
-   "description": "Corazón del planeta y rojo de tu sangre. Lo forjaron estrellas que ya se apagaron.",
+   "name": "Iron",
+   "description": "Heart of the planet and red of your blood. Forged by stars that have long gone out.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Casilla de la tabla periódica de Hierro con un objeto que lo represente",
-      "alt": "Casilla del hierro en la tabla periódica, con un yunque y un martillo.",
+      "describe": "The periodic table square for Iron, with an object that represents it",
+      "alt": "The iron square of the periodic table, with an anvil and a hammer.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -318,16 +318,16 @@
   {
    "kind": "candidato",
    "slug": "oro",
-   "name": "Oro",
-   "description": "No se oxida ni se apaga. Polvo de estrellas que chocaron, vuelto símbolo de lo que dura.",
+   "name": "Gold",
+   "description": "It never rusts or fades. Dust of colliding stars, turned into a symbol of what lasts.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Casilla de la tabla periódica de Oro con un objeto que lo represente",
-      "alt": "Casilla del oro en la tabla periódica, con una pepita brillante.",
+      "describe": "The periodic table square for Gold, with an object that represents it",
+      "alt": "The gold square of the periodic table, with a shining nugget.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -347,16 +347,16 @@
   {
    "kind": "candidato",
    "slug": "plata",
-   "name": "Plata",
-   "description": "Espejo de la luna. Ningún metal conduce mejor ni refleja con tanta claridad.",
+   "name": "Silver",
+   "description": "Mirror of the moon. No metal conducts better or reflects so clearly.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Casilla de la tabla periódica de Plata con un objeto que lo represente",
-      "alt": "Casilla de la plata en la tabla periódica, con un espejo de mano antiguo.",
+      "describe": "The periodic table square for Silver, with an object that represents it",
+      "alt": "The silver square of the periodic table, with an old hand mirror.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -376,16 +376,16 @@
   {
    "kind": "candidato",
    "slug": "mercurio",
-   "name": "Mercurio (elemento)",
-   "description": "El metal que no quiso quedarse quieto: un espejo líquido, hermoso y de cuidado.",
+   "name": "Mercury (element)",
+   "description": "The metal that refused to sit still: a liquid mirror, beautiful and to be handled with care.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Casilla de la tabla periódica de Mercurio con un objeto que lo represente",
-      "alt": "Casilla del mercurio en la tabla periódica, con gotas de metal líquido.",
+      "describe": "The periodic table square for Mercury (element), with an object that represents it",
+      "alt": "The mercury square of the periodic table, with drops of liquid metal.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -405,16 +405,16 @@
   {
    "kind": "candidato",
    "slug": "silicio",
-   "name": "Silicio",
-   "description": "Arena que aprendió a pensar. De la playa al chip, la piedra más lista del mundo.",
+   "name": "Silicon",
+   "description": "Sand that learned to think. From the beach to the chip, the cleverest stone in the world.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Casilla de la tabla periódica de Silicio con un objeto que lo represente",
-      "alt": "Casilla del silicio en la tabla periódica, con un puñado de arena y un chip.",
+      "describe": "The periodic table square for Silicon, with an object that represents it",
+      "alt": "The silicon square of the periodic table, with a handful of sand and a chip.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -434,16 +434,16 @@
   {
    "kind": "candidato",
    "slug": "uranio",
-   "name": "Uranio",
-   "description": "Un poder inmenso dormido en un núcleo pesado. Luz o sombra, según la mano que lo despierte.",
+   "name": "Uranium",
+   "description": "Immense power asleep in a heavy nucleus. Light or shadow, depending on the hand that wakes it.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Casilla de la tabla periódica de Uranio con un objeto que lo represente",
-      "alt": "Casilla del uranio en la tabla periódica, con una roca de brillo tenue.",
+      "describe": "The periodic table square for Uranium, with an object that represents it",
+      "alt": "The uranium square of the periodic table, with a faintly glowing rock.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -463,16 +463,16 @@
   {
    "kind": "candidato",
    "slug": "planeta-mercurio",
-   "name": "Mercurio (planeta)",
-   "description": "El mensajero veloz: rodea al Sol en ochenta y ocho días, abrasado de día y helado de noche.",
+   "name": "Mercury (planet)",
+   "description": "The swift messenger: it circles the Sun in eighty-eight days, scorched by day and frozen by night.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Mercurio, propia o de dominio público",
-      "alt": "Mercurio, pequeño, gris y cubierto de cráteres, muy cerca del Sol.",
+      "describe": "Illustration of Mercury (planet), original or public domain",
+      "alt": "Mercury, small, gray and covered in craters, very close to the Sun.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -493,15 +493,15 @@
    "kind": "candidato",
    "slug": "venus",
    "name": "Venus",
-   "description": "Lucero de la tarde y de la mañana. Bajo su velo brillante esconde un horno.",
+   "description": "Evening star and morning star. Under its shining veil it hides a furnace.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Venus, propia o de dominio público",
-      "alt": "Venus, cubierto de nubes amarillentas y brillantes.",
+      "describe": "Illustration of Venus, original or public domain",
+      "alt": "Venus, covered in bright yellowish clouds.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -521,16 +521,16 @@
   {
    "kind": "candidato",
    "slug": "tierra",
-   "name": "La Tierra",
-   "description": "Canica azul en la oscuridad. Hasta donde sabemos, el único lugar donde alguien se hace preguntas.",
+   "name": "Earth",
+   "description": "A blue marble in the dark. As far as we know, the only place where someone asks questions.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de La Tierra, propia o de dominio público",
-      "alt": "La Tierra vista desde el espacio, azul y con nubes blancas.",
+      "describe": "Illustration of Earth, original or public domain",
+      "alt": "Earth seen from space, blue with white clouds.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -550,16 +550,16 @@
   {
    "kind": "candidato",
    "slug": "marte",
-   "name": "Marte",
-   "description": "Desierto rojo de volcanes dormidos y ríos que ya se fueron. El vecino al que soñamos visitar.",
+   "name": "Mars",
+   "description": "A red desert of sleeping volcanoes and rivers long gone. The neighbor we dream of visiting.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Marte, propia o de dominio público",
-      "alt": "Marte, rojizo, con sus casquetes polares blancos.",
+      "describe": "Illustration of Mars, original or public domain",
+      "alt": "Mars, reddish, with its white polar caps.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -579,16 +579,16 @@
   {
    "kind": "candidato",
    "slug": "jupiter",
-   "name": "Júpiter",
-   "description": "Gigante de tormentas: su gran mancha roja lleva siglos girando sin cansarse.",
+   "name": "Jupiter",
+   "description": "A giant of storms: its Great Red Spot has been spinning for centuries without tiring.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Júpiter, propia o de dominio público",
-      "alt": "Júpiter, con franjas de colores y su gran mancha roja.",
+      "describe": "Illustration of Jupiter, original or public domain",
+      "alt": "Jupiter, with colored bands and its Great Red Spot.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -608,16 +608,16 @@
   {
    "kind": "candidato",
    "slug": "saturno",
-   "name": "Saturno",
-   "description": "Joya con anillos de hielo. Tan ligero que flotaría, si hubiera un mar donde ponerlo.",
+   "name": "Saturn",
+   "description": "A jewel with rings of ice. So light it would float, if there were a sea to put it in.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Saturno, propia o de dominio público",
-      "alt": "Saturno, dorado, rodeado de sus anillos.",
+      "describe": "Illustration of Saturn, original or public domain",
+      "alt": "Saturn, golden, surrounded by its rings.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -637,16 +637,16 @@
   {
    "kind": "candidato",
    "slug": "urano",
-   "name": "Urano",
-   "description": "Rueda de costado, como quien se acostó a mirar las estrellas. Azul pálido, lejano y sereno.",
+   "name": "Uranus",
+   "description": "It rolls on its side, like someone lying down to look at the stars. Pale blue, distant and calm.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Urano, propia o de dominio público",
-      "alt": "Urano, de color azul verdoso pálido, inclinado de costado.",
+      "describe": "Illustration of Uranus, original or public domain",
+      "alt": "Uranus, pale blue-green, tilted on its side.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -666,16 +666,16 @@
   {
    "kind": "candidato",
    "slug": "neptuno",
-   "name": "Neptuno",
-   "description": "Azul profundo en la frontera. Lo encontraron las matemáticas antes que los telescopios.",
+   "name": "Neptune",
+   "description": "Deep blue at the frontier. Mathematics found it before telescopes did.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Neptuno, propia o de dominio público",
-      "alt": "Neptuno, de azul intenso, con una mancha oscura.",
+      "describe": "Illustration of Neptune, original or public domain",
+      "alt": "Neptune, deep blue, with a dark spot.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -695,16 +695,16 @@
   {
    "kind": "candidato",
    "slug": "pluton",
-   "name": "Plutón (planeta enano)",
-   "description": "Le quitaron el título, no el encanto. Lleva un corazón de hielo a la vista de todos.",
+   "name": "Pluto (dwarf planet)",
+   "description": "They took away its title, not its charm. It wears a heart of ice for everyone to see.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Plutón (planeta enano), propia o de dominio público",
-      "alt": "Plutón, pequeño y claro, con una gran mancha en forma de corazón.",
+      "describe": "Illustration of Pluto (dwarf planet), original or public domain",
+      "alt": "Pluto, small and pale, with a large heart-shaped patch.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -724,16 +724,16 @@
   {
    "kind": "candidato",
    "slug": "orion",
-   "name": "Orión",
-   "description": "El cazador del cielo. Tres estrellas en fila, las Tres Marías, bastan para encontrarlo.",
+   "name": "Orion",
+   "description": "The hunter of the sky. Three stars in a row, his belt, are enough to find him.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Mapa estelar de Orión con sus estrellas unidas por líneas",
-      "alt": "Mapa estelar de Orión, con las tres estrellas de su cinturón en fila.",
+      "describe": "A star map of Orion with its stars joined by lines",
+      "alt": "A star map of Orion, with the three stars of his belt in a row.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -753,16 +753,16 @@
   {
    "kind": "candidato",
    "slug": "osa-mayor",
-   "name": "La Osa Mayor",
-   "description": "Un cucharón de siete estrellas que señala el norte. Brújula de marineros y de abuelos.",
+   "name": "The Big Dipper",
+   "description": "A ladle of seven stars that points north. A compass for sailors and grandparents.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Mapa estelar de La Osa Mayor con sus estrellas unidas por líneas",
-      "alt": "Mapa estelar de la Osa Mayor, con siete estrellas en forma de cucharón.",
+      "describe": "A star map of the Big Dipper with its stars joined by lines",
+      "alt": "A star map of the Big Dipper, with seven stars shaped like a ladle.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -782,16 +782,16 @@
   {
    "kind": "candidato",
    "slug": "casiopea",
-   "name": "Casiopea",
-   "description": "Una reina sentada en una W de estrellas, que gira alrededor del polo sin caerse del trono.",
+   "name": "Cassiopeia",
+   "description": "A queen seated on a W of stars, circling the pole without falling off her throne.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Mapa estelar de Casiopea con sus estrellas unidas por líneas",
-      "alt": "Mapa estelar de Casiopea, con cinco estrellas en forma de W.",
+      "describe": "A star map of Cassiopeia with its stars joined by lines",
+      "alt": "A star map of Cassiopeia, with five stars in the shape of a W.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -811,16 +811,16 @@
   {
    "kind": "candidato",
    "slug": "escorpio",
-   "name": "Escorpio",
-   "description": "Un anzuelo de luz con el corazón rojo. Antares late donde el alacrán guarda el fuego.",
+   "name": "Scorpius",
+   "description": "A hook of light with a red heart. Antares beats where the scorpion keeps its fire.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Mapa estelar de Escorpio con sus estrellas unidas por líneas",
-      "alt": "Mapa estelar de Escorpio, con la cola curva y una estrella roja en el centro.",
+      "describe": "A star map of Scorpius with its stars joined by lines",
+      "alt": "A star map of Scorpius, with its curved tail and a red star at the center.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -840,16 +840,16 @@
   {
    "kind": "candidato",
    "slug": "cruz-del-sur",
-   "name": "La Cruz del Sur",
-   "description": "Pequeña y exacta. Cuatro estrellas que le dicen al navegante dónde queda el sur.",
+   "name": "The Southern Cross",
+   "description": "Small and exact. Four stars that tell the sailor where south lies.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Mapa estelar de La Cruz del Sur con sus estrellas unidas por líneas",
-      "alt": "Mapa estelar de la Cruz del Sur, con cuatro estrellas en forma de cruz.",
+      "describe": "A star map of the Southern Cross with its stars joined by lines",
+      "alt": "A star map of the Southern Cross, with four stars in the shape of a cross.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -869,16 +869,16 @@
   {
    "kind": "candidato",
    "slug": "pleyades",
-   "name": "Las Pléyades",
-   "description": "Siete hermanas apretadas en un racimo azul. Calendario de siembras para medio mundo antiguo.",
+   "name": "The Pleiades",
+   "description": "Seven sisters huddled in a blue cluster. A sowing calendar for half the ancient world.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Mapa estelar de Las Pléyades con sus estrellas unidas por líneas",
-      "alt": "Mapa estelar de las Pléyades, un racimo apretado de estrellas azules.",
+      "describe": "A star map of the Pleiades with its stars joined by lines",
+      "alt": "A star map of the Pleiades, a tight cluster of blue stars.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -898,16 +898,16 @@
   {
    "kind": "candidato",
    "slug": "via-lactea",
-   "name": "La Vía Láctea",
-   "description": "Un río de luz derramado en lo oscuro. Es nuestra casa, vista desde adentro.",
+   "name": "The Milky Way",
+   "description": "A river of light spilled across the dark. It is our home, seen from the inside.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Mapa estelar de La Vía Láctea con sus estrellas unidas por líneas",
-      "alt": "La franja luminosa de la Vía Láctea cruzando el cielo nocturno.",
+      "describe": "A star map of the Milky Way with its stars joined by lines",
+      "alt": "The bright band of the Milky Way crossing the night sky.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -927,16 +927,16 @@
   {
    "kind": "candidato",
    "slug": "ajolote",
-   "name": "Ajolote",
-   "description": "Sonrisa de agua dulce. Se niega a crecer y sabe volver a hacerse a sí mismo.",
+   "name": "Axolotl",
+   "description": "A freshwater smile. It refuses to grow up and knows how to rebuild itself.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Ajolote en su hábitat",
-      "alt": "Un ajolote rosado, con branquias como plumas, en un canal de Xochimilco.",
+      "describe": "Illustration of Axolotl in its habitat",
+      "alt": "A pink axolotl with feathery gills in a canal of Xochimilco.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -956,16 +956,16 @@
   {
    "kind": "candidato",
    "slug": "pulpo",
-   "name": "Pulpo",
-   "description": "Tres corazones, ocho brazos que piensan por su cuenta y ningún hueso que lo detenga.",
+   "name": "Octopus",
+   "description": "Three hearts, eight arms that think for themselves and no bone to hold it back.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Pulpo en su hábitat",
-      "alt": "Un pulpo con los brazos extendidos entre rocas del fondo marino.",
+      "describe": "Illustration of Octopus in its habitat",
+      "alt": "An octopus with its arms spread among rocks on the seabed.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -985,16 +985,16 @@
   {
    "kind": "candidato",
    "slug": "colibri",
-   "name": "Colibrí",
-   "description": "Una joya que zumba. Vuela hacia atrás, se detiene en el aire y pesa menos que una moneda.",
+   "name": "Hummingbird",
+   "description": "A jewel that hums. It flies backward, hovers in the air and weighs less than a coin.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Colibrí en su hábitat",
-      "alt": "Un colibrí suspendido en el aire frente a una flor.",
+      "describe": "Illustration of Hummingbird in its habitat",
+      "alt": "A hummingbird hovering in front of a flower.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1014,16 +1014,16 @@
   {
    "kind": "candidato",
    "slug": "tardigrado",
-   "name": "Tardígrado",
-   "description": "Oso de agua del tamaño de un punto. Resiste el hielo, el hervor y hasta el vacío del espacio.",
+   "name": "Tardigrade",
+   "description": "A water bear the size of a dot. It survives ice, boiling and even the vacuum of space.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Tardígrado en su hábitat",
-      "alt": "Un tardígrado regordete, de ocho patas, sobre una hoja de musgo.",
+      "describe": "Illustration of Tardigrade in its habitat",
+      "alt": "A plump eight-legged tardigrade on a leaf of moss.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1043,16 +1043,16 @@
   {
    "kind": "candidato",
    "slug": "ballena-azul",
-   "name": "Ballena azul",
-   "description": "El animal más grande que ha existido jamás. Su canto viaja cientos de kilómetros bajo el mar.",
+   "name": "Blue whale",
+   "description": "The largest animal that has ever lived. Its song travels hundreds of kilometers under the sea.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Ballena azul en su hábitat",
-      "alt": "Una ballena azul que nada en mar abierto.",
+      "describe": "Illustration of Blue whale in its habitat",
+      "alt": "A blue whale swimming in the open sea.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1073,15 +1073,15 @@
    "kind": "candidato",
    "slug": "jaguar",
    "name": "Jaguar",
-   "description": "Señor de la selva y de la noche. Lleva el cielo estrellado pintado en la piel.",
+   "description": "Lord of the jungle and the night. It wears the starry sky painted on its skin.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Jaguar en su hábitat",
-      "alt": "Un jaguar entre la vegetación de la selva, mirando de frente.",
+      "describe": "Illustration of Jaguar in its habitat",
+      "alt": "A jaguar among the jungle plants, looking straight ahead.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1101,16 +1101,16 @@
   {
    "kind": "candidato",
    "slug": "cuervo",
-   "name": "Cuervo",
-   "description": "Usa herramientas, guarda rencores y recuerda tu cara. El ingenio vestido de negro.",
+   "name": "Raven",
+   "description": "It uses tools, holds grudges and remembers your face. Wit dressed in black.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Cuervo en su hábitat",
-      "alt": "Un cuervo negro posado en una rama, con una ramita en el pico.",
+      "describe": "Illustration of Raven in its habitat",
+      "alt": "A black raven perched on a branch, with a twig in its beak.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1130,16 +1130,16 @@
   {
    "kind": "candidato",
    "slug": "mariposa-monarca",
-   "name": "Mariposa monarca",
-   "description": "Miles de kilómetros en alas de papel, hacia un bosque que ninguna de ellas ha visto antes.",
+   "name": "Monarch butterfly",
+   "description": "Thousands of kilometers on paper wings, toward a forest none of them has seen before.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Mariposa monarca en su hábitat",
-      "alt": "Mariposas monarca posadas en racimos sobre las ramas de un oyamel.",
+      "describe": "Illustration of Monarch butterfly in its habitat",
+      "alt": "Monarch butterflies resting in clusters on the branches of a fir tree.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1159,16 +1159,16 @@
   {
    "kind": "candidato",
    "slug": "elefante",
-   "name": "Elefante",
-   "description": "Memoria larga y paso suave. Acompaña a sus muertos y cuida a los suyos toda la vida.",
+   "name": "Elephant",
+   "description": "A long memory and a soft step. It mourns its dead and cares for its own all its life.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Elefante en su hábitat",
-      "alt": "Una elefanta camina con su cría por la sabana.",
+      "describe": "Illustration of Elephant in its habitat",
+      "alt": "An elephant walks with her calf across the savanna.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1188,16 +1188,16 @@
   {
    "kind": "candidato",
    "slug": "aguila-real",
-   "name": "Águila real",
-   "description": "Dueña de las alturas. Mira desde donde nadie llega y cae como un rayo sobre lo que eligió.",
+   "name": "Golden eagle",
+   "description": "Mistress of the heights. She watches from where no one reaches and strikes like lightning at what she chose.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Águila real en su hábitat",
-      "alt": "Un águila real con las alas abiertas sobre una sierra.",
+      "describe": "Illustration of Golden eagle in its habitat",
+      "alt": "A golden eagle with open wings over a mountain range.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1217,16 +1217,16 @@
   {
    "kind": "candidato",
    "slug": "ahuehuete",
-   "name": "Ahuehuete",
-   "description": "El viejo del agua. Su tronco guarda siglos y su sombra alcanza para un pueblo entero.",
+   "name": "Montezuma cypress",
+   "description": "The old man of the water. Its trunk holds centuries and its shade is enough for a whole town.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Silueta de un Ahuehuete contra el cielo",
-      "alt": "Silueta de un ahuehuete de tronco enorme contra el cielo.",
+      "describe": "Silhouette of Montezuma cypress against the sky",
+      "alt": "Silhouette of a Montezuma cypress with an enormous trunk against the sky.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1247,15 +1247,15 @@
    "kind": "candidato",
    "slug": "ceiba",
    "name": "Ceiba",
-   "description": "Para los pueblos mayas, el árbol que sostiene el cielo: raíces en lo hondo, copa entre las estrellas.",
+   "description": "For the Maya peoples, the tree that holds up the sky: roots in the deep, crown among the stars.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Silueta de un Ceiba contra el cielo",
-      "alt": "Silueta de una ceiba alta, de copa extendida, contra el cielo.",
+      "describe": "Silhouette of Ceiba against the sky",
+      "alt": "Silhouette of a tall ceiba with a spreading crown against the sky.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1278,16 +1278,16 @@
   {
    "kind": "candidato",
    "slug": "secuoya",
-   "name": "Secuoya",
-   "description": "Una torre viva. Cuando brotó, muchos imperios aún no nacían; seguirá ahí cuando se olviden.",
+   "name": "Sequoia",
+   "description": "A living tower. When it sprouted, many empires were not yet born; it will still be there when they are forgotten.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Silueta de un Secuoya contra el cielo",
-      "alt": "Silueta de una secuoya altísima junto a árboles mucho más pequeños.",
+      "describe": "Silhouette of Sequoia against the sky",
+      "alt": "Silhouette of a towering sequoia beside much smaller trees.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1308,15 +1308,15 @@
    "kind": "candidato",
    "slug": "baobab",
    "name": "Baobab",
-   "description": "Parece plantado de cabeza, con las raíces al aire. Guarda agua para la sequía y sombra para la aldea.",
+   "description": "It looks planted upside down, roots in the air. It stores water for the drought and shade for the village.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Silueta de un Baobab contra el cielo",
-      "alt": "Silueta de un baobab de tronco grueso y ramas cortas contra el atardecer.",
+      "describe": "Silhouette of Baobab against the sky",
+      "alt": "Silhouette of a thick-trunked baobab with short branches against the sunset.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1337,15 +1337,15 @@
    "kind": "candidato",
    "slug": "jacaranda",
    "name": "Jacaranda",
-   "description": "Cada primavera la ciudad amanece lila, y hasta el tráfico se detiene a mirar el suelo.",
+   "description": "Every spring the city wakes up lilac, and even the traffic stops to look at the ground.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Silueta de un Jacaranda contra el cielo",
-      "alt": "Silueta de una jacaranda en flor, con pétalos lilas en el suelo.",
+      "describe": "Silhouette of Jacaranda against the sky",
+      "alt": "Silhouette of a jacaranda in bloom, with lilac petals on the ground.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1365,16 +1365,16 @@
   {
    "kind": "candidato",
    "slug": "roble",
-   "name": "Roble",
-   "description": "Lento, firme, generoso. De una bellota a un siglo de sombra.",
+   "name": "Oak",
+   "description": "Slow, steady, generous. From an acorn to a century of shade.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Silueta de un Roble contra el cielo",
-      "alt": "Silueta de un roble de copa ancha contra el cielo.",
+      "describe": "Silhouette of Oak against the sky",
+      "alt": "Silhouette of a broad-crowned oak against the sky.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1394,16 +1394,16 @@
   {
    "kind": "candidato",
    "slug": "sauce-lloron",
-   "name": "Sauce llorón",
-   "description": "Deja caer sus ramas hasta rozar el agua, como quien escucha lo que dice el río.",
+   "name": "Weeping willow",
+   "description": "It lets its branches fall until they touch the water, like someone listening to what the river says.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Silueta de un Sauce llorón contra el cielo",
-      "alt": "Silueta de un sauce llorón con las ramas colgando sobre el agua.",
+      "describe": "Silhouette of Weeping willow against the sky",
+      "alt": "Silhouette of a weeping willow with branches hanging over the water.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1423,16 +1423,16 @@
   {
    "kind": "candidato",
    "slug": "olivo",
-   "name": "Olivo",
-   "description": "Tronco torcido por los siglos, hojas de plata, y todavía da fruto. La paciencia hecha árbol.",
+   "name": "Olive tree",
+   "description": "A trunk twisted by the centuries, silver leaves, and it still bears fruit. Patience made tree.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Silueta de un Olivo contra el cielo",
-      "alt": "Silueta de un olivo viejo de tronco retorcido.",
+      "describe": "Silhouette of Olive tree against the sky",
+      "alt": "Silhouette of an old olive tree with a twisted trunk.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1452,16 +1452,16 @@
   {
    "kind": "candidato",
    "slug": "cempasuchil",
-   "name": "Cempasúchil",
-   "description": "Flor de veinte pétalos y color de sol. Su aroma traza el camino para quienes vuelven a casa.",
+   "name": "Mexican marigold",
+   "description": "A flower of twenty petals and the color of the sun. Its scent lights the way for those coming home.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Cempasúchil",
-      "alt": "Flores de cempasúchil de color naranja intenso.",
+      "describe": "Illustration of Mexican marigold",
+      "alt": "Bright orange Mexican marigold flowers.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1484,16 +1484,16 @@
   {
    "kind": "candidato",
    "slug": "dalia",
-   "name": "Dalia",
-   "description": "Geometría que florece. Nació en estas tierras y es la flor nacional de México.",
+   "name": "Dahlia",
+   "description": "Geometry in bloom. It was born in these lands and is Mexico's national flower.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Dalia",
-      "alt": "Una dalia de pétalos ordenados en círculos.",
+      "describe": "Illustration of Dahlia",
+      "alt": "A dahlia with petals arranged in circles.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1513,16 +1513,16 @@
   {
    "kind": "candidato",
    "slug": "rosa",
-   "name": "Rosa",
-   "description": "Lleva siglos diciendo lo que no nos atrevemos. Hermosa y con espinas, sin contradicción.",
+   "name": "Rose",
+   "description": "For centuries it has said what we don't dare to. Beautiful and thorny, with no contradiction.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Rosa",
-      "alt": "Una rosa roja abierta, con su tallo y sus espinas.",
+      "describe": "Illustration of Rose",
+      "alt": "An open red rose, with its stem and thorns.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1542,16 +1542,16 @@
   {
    "kind": "candidato",
    "slug": "girasol",
-   "name": "Girasol",
-   "description": "De joven sigue al sol por todo el cielo. De grande, lo espera mirando al oriente.",
+   "name": "Sunflower",
+   "description": "When young it follows the sun across the sky. When grown, it waits for it facing east.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Girasol",
-      "alt": "Un girasol grande visto de frente, con el campo detrás.",
+      "describe": "Illustration of Sunflower",
+      "alt": "A large sunflower seen from the front, with the field behind it.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1571,16 +1571,16 @@
   {
    "kind": "candidato",
    "slug": "flor-de-loto",
-   "name": "Flor de loto",
-   "description": "Nace del lodo y sale limpia. Cada mañana se abre como si nada la hubiera tocado.",
+   "name": "Lotus flower",
+   "description": "Born in the mud and rising clean. Every morning it opens as if nothing had touched it.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Flor de loto",
-      "alt": "Una flor de loto rosa abierta sobre el agua.",
+      "describe": "Illustration of Lotus flower",
+      "alt": "An open pink lotus flower on the water.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1600,16 +1600,16 @@
   {
    "kind": "candidato",
    "slug": "orquidea",
-   "name": "Orquídea",
-   "description": "Vive del aire y de la paciencia. Miles de formas, y ninguna parece casual.",
+   "name": "Orchid",
+   "description": "It lives on air and patience. Thousands of shapes, and none of them looks accidental.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Orquídea",
-      "alt": "Una orquídea de varios colores sujeta a una rama.",
+      "describe": "Illustration of Orchid",
+      "alt": "A many-colored orchid clinging to a branch.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1629,16 +1629,16 @@
   {
    "kind": "candidato",
    "slug": "nochebuena",
-   "name": "Nochebuena",
-   "description": "Estrella roja del invierno. Lo que parecen pétalos son hojas encendidas; salió de México a adornar el mundo.",
+   "name": "Poinsettia",
+   "description": "The red star of winter. What look like petals are glowing leaves; it left Mexico to decorate the world.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración de Nochebuena",
-      "alt": "Una nochebuena de hojas rojas en forma de estrella.",
+      "describe": "Illustration of Poinsettia",
+      "alt": "A poinsettia with red star-shaped leaves.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1659,15 +1659,15 @@
    "kind": "candidato",
    "slug": "mole",
    "name": "Mole",
-   "description": "Decenas de ingredientes y días de paciencia para una sola salsa oscura. Una fiesta molida en metate.",
+   "description": "Dozens of ingredients and days of patience for a single dark sauce. A feast ground on a stone metate.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Plato de Mole visto desde arriba, sin marcas",
-      "alt": "Un plato de mole oscuro con ajonjolí, visto desde arriba.",
+      "describe": "A plate of Mole seen from above, with no brands",
+      "alt": "A plate of dark mole with sesame seeds, seen from above.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1688,15 +1688,15 @@
    "kind": "candidato",
    "slug": "tacos-al-pastor",
    "name": "Tacos al pastor",
-   "description": "El trompo gira, el taquero corta, la piña vuela. La noche de la ciudad cabe en una tortilla.",
+   "description": "The spit turns, the taquero slices, the pineapple flies. The city's night fits in a tortilla.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Plato de Tacos al pastor visto desde arriba, sin marcas",
-      "alt": "Tres tacos al pastor con piña, cebolla y cilantro, vistos desde arriba.",
+      "describe": "A plate of Tacos al pastor seen from above, with no brands",
+      "alt": "Three tacos al pastor with pineapple, onion and cilantro, seen from above.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1717,15 +1717,15 @@
    "kind": "candidato",
    "slug": "pozole",
    "name": "Pozole",
-   "description": "Maíz que revienta en flor dentro del caldo. Se sirve en plato hondo y en ocasiones grandes.",
+   "description": "Corn that bursts into bloom inside the broth. Served in a deep bowl, for big occasions.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Plato de Pozole visto desde arriba, sin marcas",
-      "alt": "Un plato hondo de pozole con rábano, lechuga y orégano, visto desde arriba.",
+      "describe": "A plate of Pozole seen from above, with no brands",
+      "alt": "A deep bowl of pozole with radish, lettuce and oregano, seen from above.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1746,15 +1746,15 @@
    "kind": "candidato",
    "slug": "chiles-en-nogada",
    "name": "Chiles en nogada",
-   "description": "Verde, blanco y rojo en un mismo plato. Llegan con la granada y se van con ella.",
+   "description": "Green, white and red on one plate. They arrive with the pomegranate and leave with it.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Plato de Chiles en nogada visto desde arriba, sin marcas",
-      "alt": "Un chile en nogada con salsa blanca, granada roja y perejil, visto desde arriba.",
+      "describe": "A plate of Chiles en nogada seen from above, with no brands",
+      "alt": "A chile en nogada with white sauce, red pomegranate and parsley, seen from above.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1775,15 +1775,15 @@
    "kind": "candidato",
    "slug": "tamales",
    "name": "Tamales",
-   "description": "Un regalo envuelto en hoja. Se abre entre vapor y se comparte por docenas.",
+   "description": "A gift wrapped in a husk. Opened in a cloud of steam and shared by the dozen.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Plato de Tamales visto desde arriba, sin marcas",
-      "alt": "Tamales abiertos sobre sus hojas de maíz, vistos desde arriba.",
+      "describe": "A plate of Tamales seen from above, with no brands",
+      "alt": "Tamales opened on their corn husks, seen from above.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1804,15 +1804,15 @@
    "kind": "candidato",
    "slug": "paella",
    "name": "Paella",
-   "description": "Arroz dorado por el azafrán en una sartén sin prisa. Lo mejor queda pegado al fondo.",
+   "description": "Rice turned golden by saffron in an unhurried pan. The best part sticks to the bottom.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Plato de Paella visto desde arriba, sin marcas",
-      "alt": "Una paella en su sartén ancha, vista desde arriba.",
+      "describe": "A plate of Paella seen from above, with no brands",
+      "alt": "A paella in its wide pan, seen from above.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1833,15 +1833,15 @@
    "kind": "candidato",
    "slug": "ramen",
    "name": "Ramen",
-   "description": "Un caldo que tardó un día entero para consolarte en diez minutos. Sorber está permitido.",
+   "description": "A broth that took a whole day to comfort you in ten minutes. Slurping is allowed.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Plato de Ramen visto desde arriba, sin marcas",
-      "alt": "Un tazón de ramen con fideos, huevo y cebollín, visto desde arriba.",
+      "describe": "A plate of Ramen seen from above, with no brands",
+      "alt": "A bowl of ramen with noodles, egg and scallions, seen from above.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1861,16 +1861,16 @@
   {
    "kind": "candidato",
    "slug": "pizza-napolitana",
-   "name": "Pizza napolitana",
-   "description": "Harina, agua, tomate, fuego. Noventa segundos de horno y siglos de oficio.",
+   "name": "Neapolitan pizza",
+   "description": "Flour, water, tomato, fire. Ninety seconds in the oven and centuries of craft.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Plato de Pizza napolitana visto desde arriba, sin marcas",
-      "alt": "Una pizza napolitana de orilla inflada, con tomate, queso y albahaca, vista desde arriba.",
+      "describe": "A plate of Neapolitan pizza seen from above, with no brands",
+      "alt": "A Neapolitan pizza with a puffy crust, tomato, cheese and basil, seen from above.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1891,15 +1891,15 @@
    "kind": "candidato",
    "slug": "ceviche",
    "name": "Ceviche",
-   "description": "El limón cocina sin lumbre. Mar fresco, cebolla morada y un picor que despierta.",
+   "description": "Lime cooks without a flame. Fresh sea, red onion and a heat that wakes you up.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Plato de Ceviche visto desde arriba, sin marcas",
-      "alt": "Un plato de ceviche con cebolla morada y limón, visto desde arriba.",
+      "describe": "A plate of Ceviche seen from above, with no brands",
+      "alt": "A plate of ceviche with red onion and lime, seen from above.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1919,16 +1919,16 @@
   {
    "kind": "candidato",
    "slug": "cuscus",
-   "name": "Cuscús",
-   "description": "Granos diminutos al vapor, una montaña al centro de la mesa. Se come entre todos, del mismo plato.",
+   "name": "Couscous",
+   "description": "Tiny steamed grains, a mountain in the middle of the table. Eaten together, from the same plate.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Plato de Cuscús visto desde arriba, sin marcas",
-      "alt": "Un plato grande de cuscús con verduras, visto desde arriba.",
+      "describe": "A plate of Couscous seen from above, with no brands",
+      "alt": "A large plate of couscous with vegetables, seen from above.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1949,15 +1949,15 @@
    "kind": "candidato",
    "slug": "flan",
    "name": "Flan",
-   "description": "Tiembla, brilla y se rinde a la cuchara. El caramelo hace el resto.",
+   "description": "It trembles, it shines and it surrenders to the spoon. The caramel does the rest.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Porción de Flan en un plato, sin marcas",
-      "alt": "Una porción de flan bañada en caramelo sobre un plato.",
+      "describe": "A serving of Flan on a plate, with no brands",
+      "alt": "A serving of flan covered in caramel on a plate.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1978,15 +1978,15 @@
    "kind": "candidato",
    "slug": "churros",
    "name": "Churros",
-   "description": "Crujientes por fuera, tibios por dentro, vestidos de azúcar. Piden chocolate y compañía.",
+   "description": "Crunchy outside, warm inside, dressed in sugar. They ask for chocolate and company.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Porción de Churros en un plato, sin marcas",
-      "alt": "Churros espolvoreados con azúcar sobre un plato.",
+      "describe": "A serving of Churros on a plate, with no brands",
+      "alt": "Sugar-dusted churros on a plate.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2006,16 +2006,16 @@
   {
    "kind": "candidato",
    "slug": "arroz-con-leche",
-   "name": "Arroz con leche",
-   "description": "Canela, paciencia y una cuchara de madera. Sabe a casa de abuela, la hayas tenido o no.",
+   "name": "Rice pudding",
+   "description": "Cinnamon, patience and a wooden spoon. It tastes of grandma's house, whether you had one or not.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Porción de Arroz con leche en un plato, sin marcas",
-      "alt": "Un plato de arroz con leche con canela espolvoreada.",
+      "describe": "A serving of Rice pudding on a plate, with no brands",
+      "alt": "A plate of rice pudding sprinkled with cinnamon.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2035,16 +2035,16 @@
   {
    "kind": "candidato",
    "slug": "pastel-de-tres-leches",
-   "name": "Pastel de tres leches",
-   "description": "Un pastel que decidió ser nube mojada. Tres leches y ninguna culpa.",
+   "name": "Tres leches cake",
+   "description": "A cake that decided to be a soaked cloud. Three milks and no guilt.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Porción de Pastel de tres leches en un plato, sin marcas",
-      "alt": "Una rebanada de pastel de tres leches, húmeda, con crema encima.",
+      "describe": "A serving of Tres leches cake on a plate, with no brands",
+      "alt": "A moist slice of tres leches cake with cream on top.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2065,15 +2065,15 @@
    "kind": "candidato",
    "slug": "pan-de-muerto",
    "name": "Pan de muerto",
-   "description": "Azahar, azúcar y memoria. Se hornea cada otoño para compartir la mesa con quienes ya no están.",
+   "description": "Orange blossom, sugar and memory. Baked every autumn to share the table with those who are gone.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Porción de Pan de muerto en un plato, sin marcas",
-      "alt": "Un pan de muerto redondo, espolvoreado con azúcar, sobre un plato.",
+      "describe": "A serving of Pan de muerto on a plate, with no brands",
+      "alt": "A round pan de muerto dusted with sugar on a plate.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2097,15 +2097,15 @@
    "kind": "candidato",
    "slug": "baklava",
    "name": "Baklava",
-   "description": "Hojas finas como papel, nueces y miel. Cada capa cruje antes de endulzarte.",
+   "description": "Sheets as thin as paper, nuts and honey. Every layer crunches before it sweetens you.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Porción de Baklava en un plato, sin marcas",
-      "alt": "Piezas de baklava en capas doradas con nuez sobre un plato.",
+      "describe": "A serving of Baklava on a plate, with no brands",
+      "alt": "Pieces of baklava in golden layers with nuts on a plate.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2125,16 +2125,16 @@
   {
    "kind": "candidato",
    "slug": "tiramisu",
-   "name": "Tiramisú",
-   "description": "Café, cacao y crema en capas. Su nombre pide que te levante el ánimo, y cumple.",
+   "name": "Tiramisu",
+   "description": "Coffee, cocoa and cream in layers. Its name asks to lift your spirits, and it does.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Porción de Tiramisú en un plato, sin marcas",
-      "alt": "Una porción de tiramisú en capas, con cacao espolvoreado.",
+      "describe": "A serving of Tiramisu on a plate, with no brands",
+      "alt": "A serving of layered tiramisu dusted with cocoa.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2154,16 +2154,16 @@
   {
    "kind": "candidato",
    "slug": "helado",
-   "name": "Helado",
-   "description": "El verano en una bola. Se derrite pronto para recordarte que la dicha es ahora.",
+   "name": "Ice cream",
+   "description": "Summer in a scoop. It melts quickly to remind you that happiness is now.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Porción de Helado en un plato, sin marcas",
-      "alt": "Bolas de helado de colores en una copa.",
+      "describe": "A serving of Ice cream on a plate, with no brands",
+      "alt": "Scoops of colorful ice cream in a cup.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2184,15 +2184,15 @@
    "kind": "candidato",
    "slug": "mango",
    "name": "Mango",
-   "description": "Sol maduro que escurre hasta los codos. No hay forma elegante de comerlo, ni falta que hace.",
+   "description": "Ripe sunshine that drips down to your elbows. There is no elegant way to eat it, and no need for one.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Mango entero y en corte, con colores vivos",
-      "alt": "Un mango entero y otro cortado en cuadritos, de amarillo intenso.",
+      "describe": "Mango, whole and cut open, in vivid colors",
+      "alt": "A whole mango and another cut into cubes, bright yellow.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2212,16 +2212,16 @@
   {
    "kind": "candidato",
    "slug": "aguacate",
-   "name": "Aguacate",
-   "description": "Oro verde, mantequilla de árbol. Hay que saber esperarlo: ayer era piedra, mañana será tarde.",
+   "name": "Avocado",
+   "description": "Green gold, butter from a tree. You have to know how to wait for it: yesterday a stone, tomorrow too late.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Aguacate entero y en corte, con colores vivos",
-      "alt": "Un aguacate entero y otro partido a la mitad, con su hueso.",
+      "describe": "Avocado, whole and cut open, in vivid colors",
+      "alt": "A whole avocado and another cut in half, with its pit.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2241,16 +2241,16 @@
   {
    "kind": "candidato",
    "slug": "fresa",
-   "name": "Fresa",
-   "description": "Un corazón pequeño con las semillas por fuera. Dulce, ácida, coqueta.",
+   "name": "Strawberry",
+   "description": "A little heart with its seeds on the outside. Sweet, tart, flirtatious.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Fresa entero y en corte, con colores vivos",
-      "alt": "Una fresa entera y otra cortada a la mitad, de rojo vivo.",
+      "describe": "Strawberry, whole and cut open, in vivid colors",
+      "alt": "A whole strawberry and another cut in half, bright red.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2270,16 +2270,16 @@
   {
    "kind": "candidato",
    "slug": "platano",
-   "name": "Plátano",
-   "description": "Viene con su propio empaque y nunca falla. El amigo fiel de la lonchera.",
+   "name": "Banana",
+   "description": "It comes in its own wrapper and never lets you down. The lunchbox's loyal friend.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Plátano entero y en corte, con colores vivos",
-      "alt": "Un plátano entero y otro a medio pelar.",
+      "describe": "Banana, whole and cut open, in vivid colors",
+      "alt": "A whole banana and another half peeled.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2299,16 +2299,16 @@
   {
    "kind": "candidato",
    "slug": "sandia",
-   "name": "Sandía",
-   "description": "Verde por fuera, fiesta por dentro. La carcajada más fresca del verano.",
+   "name": "Watermelon",
+   "description": "Green outside, a party inside. The freshest laugh of summer.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Sandía entero y en corte, con colores vivos",
-      "alt": "Una sandía entera y una rebanada roja con semillas negras.",
+      "describe": "Watermelon, whole and cut open, in vivid colors",
+      "alt": "A whole watermelon and a red slice with black seeds.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2328,16 +2328,16 @@
   {
    "kind": "candidato",
    "slug": "pina",
-   "name": "Piña",
-   "description": "Corona, armadura y un corazón dorado. Hay que ganársela.",
+   "name": "Pineapple",
+   "description": "A crown, armor and a golden heart. You have to earn it.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Piña entero y en corte, con colores vivos",
-      "alt": "Una piña entera con su corona y unas rodajas amarillas.",
+      "describe": "Pineapple, whole and cut open, in vivid colors",
+      "alt": "A whole pineapple with its crown and some yellow rings.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2357,16 +2357,16 @@
   {
    "kind": "candidato",
    "slug": "guayaba",
-   "name": "Guayaba",
-   "description": "Su perfume llega antes que ella. Pequeña, rosada por dentro, imposible de esconder.",
+   "name": "Guava",
+   "description": "Its perfume arrives before it does. Small, pink inside, impossible to hide.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Guayaba entero y en corte, con colores vivos",
-      "alt": "Una guayaba entera y otra partida, rosada por dentro.",
+      "describe": "Guava, whole and cut open, in vivid colors",
+      "alt": "A whole guava and another split open, pink inside.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2387,15 +2387,15 @@
    "kind": "candidato",
    "slug": "pitaya",
    "name": "Pitaya",
-   "description": "Regalo del cactus. Florece de noche y guarda adentro un color encendido, salpicado de semillas.",
+   "description": "A gift from the cactus. It blooms at night and keeps a blazing color inside, sprinkled with seeds.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Pitaya entero y en corte, con colores vivos",
-      "alt": "Una pitaya entera, con espinas, y otra abierta, de pulpa roja con semillas negras.",
+      "describe": "Pitaya, whole and cut open, in vivid colors",
+      "alt": "A whole spiny pitaya and another split open, with red flesh and black seeds.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2415,16 +2415,16 @@
   {
    "kind": "candidato",
    "slug": "azul",
-   "name": "Azul",
-   "description": "El color de lo que no se alcanza: el cielo, el mar, la distancia.",
+   "name": "Blue",
+   "description": "The color of what can't be reached: the sky, the sea, the distance.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Mancha de pintura de color Azul con su nombre escrito",
-      "alt": "Una mancha de pintura de color azul con la palabra «Azul» escrita.",
+      "describe": "A splash of Blue paint with its name written on it",
+      "alt": "A splash of blue paint with the word «Blue» written on it.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2444,16 +2444,16 @@
   {
    "kind": "candidato",
    "slug": "rojo",
-   "name": "Rojo",
-   "description": "Late. Es la sangre, la brasa y la señal de alto; imposible mirarlo con indiferencia.",
+   "name": "Red",
+   "description": "It beats. It is blood, embers and the stop sign; impossible to look at with indifference.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Mancha de pintura de color Rojo con su nombre escrito",
-      "alt": "Una mancha de pintura de color rojo con la palabra «Rojo» escrita.",
+      "describe": "A splash of Red paint with its name written on it",
+      "alt": "A splash of red paint with the word «Red» written on it.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2473,16 +2473,16 @@
   {
    "kind": "candidato",
    "slug": "verde",
-   "name": "Verde",
-   "description": "El color con que la vida dice «aquí sigo». Brote, selva, luz de siga.",
+   "name": "Green",
+   "description": "The color life uses to say «I'm still here». Sprout, jungle, go light.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Mancha de pintura de color Verde con su nombre escrito",
-      "alt": "Una mancha de pintura de color verde con la palabra «Verde» escrita.",
+      "describe": "A splash of Green paint with its name written on it",
+      "alt": "A splash of green paint with the word «Green» written on it.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2502,16 +2502,16 @@
   {
    "kind": "candidato",
    "slug": "amarillo",
-   "name": "Amarillo",
-   "description": "Luz que se puede tocar: yema, maíz, mediodía.",
+   "name": "Yellow",
+   "description": "Light you can touch: yolk, corn, midday.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Mancha de pintura de color Amarillo con su nombre escrito",
-      "alt": "Una mancha de pintura de color amarillo con la palabra «Amarillo» escrita.",
+      "describe": "A splash of Yellow paint with its name written on it",
+      "alt": "A splash of yellow paint with the word «Yellow» written on it.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2531,16 +2531,16 @@
   {
    "kind": "candidato",
    "slug": "morado",
-   "name": "Morado",
-   "description": "Entre el rojo que arde y el azul que calma. Color de jacarandas y de misterios.",
+   "name": "Purple",
+   "description": "Between the red that burns and the blue that soothes. The color of jacarandas and mysteries.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Mancha de pintura de color Morado con su nombre escrito",
-      "alt": "Una mancha de pintura de color morado con la palabra «Morado» escrita.",
+      "describe": "A splash of Purple paint with its name written on it",
+      "alt": "A splash of purple paint with the word «Purple» written on it.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2560,16 +2560,16 @@
   {
    "kind": "candidato",
    "slug": "naranja",
-   "name": "Naranja",
-   "description": "El atardecer y la fruta comparten nombre. Cálido sin gritar, alegre sin pedir permiso.",
+   "name": "Orange",
+   "description": "The sunset and the fruit share a name. Warm without shouting, cheerful without asking permission.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Mancha de pintura de color Naranja con su nombre escrito",
-      "alt": "Una mancha de pintura de color naranja con la palabra «Naranja» escrita.",
+      "describe": "A splash of Orange paint with its name written on it",
+      "alt": "A splash of orange paint with the word «Orange» written on it.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2589,16 +2589,16 @@
   {
    "kind": "candidato",
    "slug": "rosa-mexicano",
-   "name": "Rosa mexicano",
-   "description": "Un rosa que no pide disculpas. Vibra en los rebozos, las buganvilias y el papel picado.",
+   "name": "Mexican pink",
+   "description": "A pink that doesn't apologize. It glows in rebozos, bougainvilleas and papel picado.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Mancha de pintura de color Rosa mexicano con su nombre escrito",
-      "alt": "Una mancha de pintura de color rosa mexicano con la palabra «Rosa mexicano» escrita.",
+      "describe": "A splash of Mexican pink paint with its name written on it",
+      "alt": "A splash of Mexican pink paint with the words «Mexican pink» written on it.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2618,16 +2618,16 @@
   {
    "kind": "candidato",
    "slug": "negro",
-   "name": "Negro",
-   "description": "Todos los colores guardados en silencio. La noche, la tinta, la elegancia que no pasa.",
+   "name": "Black",
+   "description": "Every color kept in silence. The night, the ink, the elegance that never fades.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Mancha de pintura de color Negro con su nombre escrito",
-      "alt": "Una mancha de pintura de color negro con la palabra «Negro» escrita.",
+      "describe": "A splash of Black paint with its name written on it",
+      "alt": "A splash of black paint with the word «Black» written on it.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2647,16 +2647,16 @@
   {
    "kind": "candidato",
    "slug": "circulo",
-   "name": "Círculo",
-   "description": "Sin principio ni fin, sin esquinas donde esconderse. Todos sus puntos, igual de cerca del centro.",
+   "name": "Circle",
+   "description": "No beginning and no end, no corners to hide in. Every point equally close to the center.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Círculo trazado con líneas limpias sobre fondo liso",
-      "alt": "Un círculo trazado con una línea limpia sobre fondo liso.",
+      "describe": "Circle drawn with clean lines on a plain background",
+      "alt": "A circle drawn with a clean line on a plain background.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2676,16 +2676,16 @@
   {
    "kind": "candidato",
    "slug": "triangulo",
-   "name": "Triángulo",
-   "description": "Tres lados y nada se mueve. La figura más firme con lo mínimo posible.",
+   "name": "Triangle",
+   "description": "Three sides and nothing moves. The sturdiest figure with the least possible.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Triángulo trazado con líneas limpias sobre fondo liso",
-      "alt": "Un triángulo trazado con líneas limpias sobre fondo liso.",
+      "describe": "Triangle drawn with clean lines on a plain background",
+      "alt": "A triangle drawn with clean lines on a plain background.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2705,16 +2705,16 @@
   {
    "kind": "candidato",
    "slug": "cuadrado",
-   "name": "Cuadrado",
-   "description": "Cuatro lados iguales, cuatro ángulos rectos. La honestidad convertida en figura.",
+   "name": "Square",
+   "description": "Four equal sides, four right angles. Honesty turned into a shape.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Cuadrado trazado con líneas limpias sobre fondo liso",
-      "alt": "Un cuadrado trazado con líneas limpias sobre fondo liso.",
+      "describe": "Square drawn with clean lines on a plain background",
+      "alt": "A square drawn with clean lines on a plain background.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2734,16 +2734,16 @@
   {
    "kind": "candidato",
    "slug": "hexagono",
-   "name": "Hexágono",
-   "description": "La forma que eligieron las abejas: encaja sin dejar huecos ni desperdiciar cera.",
+   "name": "Hexagon",
+   "description": "The shape the bees chose: it fits together with no gaps and no wasted wax.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Hexágono trazado con líneas limpias sobre fondo liso",
-      "alt": "Un hexágono trazado con líneas limpias, rodeado de otros como en un panal.",
+      "describe": "Hexagon drawn with clean lines on a plain background",
+      "alt": "A hexagon drawn with clean lines, surrounded by others like a honeycomb.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2763,16 +2763,16 @@
   {
    "kind": "candidato",
    "slug": "espiral",
-   "name": "Espiral",
-   "description": "Gira y se aleja sin perder el centro. La firma de los caracoles y de las galaxias.",
+   "name": "Spiral",
+   "description": "It turns and moves away without losing its center. The signature of snails and galaxies.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Espiral trazado con líneas limpias sobre fondo liso",
-      "alt": "Una espiral trazada con una línea limpia sobre fondo liso.",
+      "describe": "Spiral drawn with clean lines on a plain background",
+      "alt": "A spiral drawn with a clean line on a plain background.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2792,16 +2792,16 @@
   {
    "kind": "candidato",
    "slug": "esfera",
-   "name": "Esfera",
-   "description": "La forma que toman las gotas y los planetas cuando nada los estorba. Igual desde donde la mires.",
+   "name": "Sphere",
+   "description": "The shape drops and planets take when nothing gets in the way. The same from wherever you look.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Esfera trazado con líneas limpias sobre fondo liso",
-      "alt": "Una esfera dibujada con líneas limpias y una sombra suave.",
+      "describe": "Sphere drawn with clean lines on a plain background",
+      "alt": "A sphere drawn with clean lines and a soft shadow.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2822,15 +2822,15 @@
    "kind": "candidato",
    "slug": "fractal",
    "name": "Fractal",
-   "description": "Mira más de cerca y vuelve a empezar. El todo se repite en cada una de sus partes.",
+   "description": "Look closer and it starts again. The whole repeats itself in each of its parts.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Fractal trazado con líneas limpias sobre fondo liso",
-      "alt": "Un fractal con forma de helecho que se repite en ramas cada vez más pequeñas.",
+      "describe": "Fractal drawn with clean lines on a plain background",
+      "alt": "A fern-shaped fractal repeating in smaller and smaller branches.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2850,16 +2850,16 @@
   {
    "kind": "candidato",
    "slug": "cero",
-   "name": "Cero",
-   "description": "La nada con nombre. Tardamos milenios en escribirla, y sin ella no hay cuenta que salga.",
+   "name": "Zero",
+   "description": "Nothing with a name. It took us millennia to write it down, and without it no sum works out.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "El símbolo de Cero grande, con una figura que lo explique",
-      "alt": "El número 0 en grande, junto a una canasta vacía.",
+      "describe": "The symbol for Zero, large, with a figure that explains it",
+      "alt": "The number 0, large, next to an empty basket.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2880,15 +2880,15 @@
    "kind": "candidato",
    "slug": "pi",
    "name": "Pi (π)",
-   "description": "Cabe en cualquier círculo y no termina nunca. Tres catorce y una fila infinita de decimales.",
+   "description": "It fits in every circle and never ends. Three point one four and an endless line of decimals.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "El símbolo de Pi (π) grande, con una figura que lo explique",
-      "alt": "El símbolo π en grande, junto a un círculo con su diámetro marcado.",
+      "describe": "The symbol for Pi (π), large, with a figure that explains it",
+      "alt": "The symbol π, large, next to a circle with its diameter marked.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2908,16 +2908,16 @@
   {
    "kind": "candidato",
    "slug": "numero-e",
-   "name": "El número e",
-   "description": "El ritmo natural del crecimiento: aparece donde algo crece en proporción a lo que ya es.",
+   "name": "The number e",
+   "description": "The natural rhythm of growth: it appears wherever something grows in proportion to what it already is.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "El símbolo de El número e grande, con una figura que lo explique",
-      "alt": "La letra e en grande, junto a una curva que sube cada vez más rápido.",
+      "describe": "The symbol for the number e, large, with a figure that explains it",
+      "alt": "The letter e, large, next to a curve that rises faster and faster.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2937,16 +2937,16 @@
   {
    "kind": "candidato",
    "slug": "numero-aureo",
-   "name": "El número áureo (φ)",
-   "description": "Una proporción que se contiene a sí misma. La persiguen los girasoles y los arquitectos.",
+   "name": "The golden ratio (φ)",
+   "description": "A proportion that contains itself. Sunflowers and architects chase it.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "El símbolo de El número áureo (φ) grande, con una figura que lo explique",
-      "alt": "El símbolo φ en grande, junto a un rectángulo dividido en espiral.",
+      "describe": "The symbol for the golden ratio (φ), large, with a figure that explains it",
+      "alt": "The symbol φ, large, next to a rectangle divided into a spiral.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2966,16 +2966,16 @@
   {
    "kind": "candidato",
    "slug": "siete",
-   "name": "Siete",
-   "description": "Días de la semana, notas de la escala, colores del arcoíris. El consentido de la suerte.",
+   "name": "Seven",
+   "description": "Days of the week, notes of the scale, colors of the rainbow. Luck's favorite.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "El símbolo de Siete grande, con una figura que lo explique",
-      "alt": "El número 7 en grande, junto a un arcoíris de siete franjas.",
+      "describe": "The symbol for Seven, large, with a figure that explains it",
+      "alt": "The number 7, large, next to a rainbow of seven bands.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2995,16 +2995,16 @@
   {
    "kind": "candidato",
    "slug": "infinito",
-   "name": "Infinito (∞)",
-   "description": "No es un número, es una dirección. Siempre cabe uno más.",
+   "name": "Infinity (∞)",
+   "description": "It is not a number, it is a direction. There is always room for one more.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "El símbolo de Infinito (∞) grande, con una figura que lo explique",
-      "alt": "El símbolo ∞ en grande, junto a un camino que se pierde en el horizonte.",
+      "describe": "The symbol for Infinity (∞), large, with a figure that explains it",
+      "alt": "The symbol ∞, large, next to a road that disappears on the horizon.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3024,16 +3024,16 @@
   {
    "kind": "candidato",
    "slug": "unidad-imaginaria",
-   "name": "La unidad imaginaria (i)",
-   "description": "La raíz de menos uno: un número que no debería existir y que pone a girar a todos los demás.",
+   "name": "The imaginary unit (i)",
+   "description": "The square root of minus one: a number that shouldn't exist and that sets all the others spinning.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "El símbolo de La unidad imaginaria (i) grande, con una figura que lo explique",
-      "alt": "La letra i en grande, junto a un plano con una flecha que gira un cuarto de vuelta.",
+      "describe": "The symbol for the imaginary unit (i), large, with a figure that explains it",
+      "alt": "The letter i, large, next to a plane with an arrow turning a quarter turn.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3053,16 +3053,16 @@
   {
    "kind": "candidato",
    "slug": "uno",
-   "name": "Uno",
-   "description": "El primer paso de toda cuenta. Multiplica sin cambiar nada y con él empieza todo.",
+   "name": "One",
+   "description": "The first step of every count. It multiplies without changing anything, and everything starts with it.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "El símbolo de Uno grande, con una figura que lo explique",
-      "alt": "El número 1 en grande, junto a una sola piedra.",
+      "describe": "The symbol for One, large, with a figure that explains it",
+      "alt": "The number 1, large, next to a single stone.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3082,16 +3082,16 @@
   {
    "kind": "candidato",
    "slug": "quetzalcoatl",
-   "name": "Quetzalcóatl",
-   "description": "La serpiente emplumada: la tierra que aprendió a volar. Deidad del viento, del saber y del lucero del alba.",
+   "name": "Quetzalcoatl",
+   "description": "The feathered serpent: the earth that learned to fly. Deity of the wind, of knowledge and of the morning star.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración propia de Quetzalcóatl, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "Una serpiente cubierta de plumas verdes de quetzal, inspirada en relieves antiguos.",
+      "describe": "Original illustration of Quetzalcoatl, inspired by ancient sources, without copying designs from films or games",
+      "alt": "A serpent covered in green quetzal feathers, inspired by ancient reliefs.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3114,16 +3114,16 @@
   {
    "kind": "candidato",
    "slug": "dragon",
-   "name": "Dragón",
-   "description": "Fuego con alas en Occidente, río con escamas en Oriente. Ningún mapa antiguo estaba completo sin él.",
+   "name": "Dragon",
+   "description": "Fire with wings in the West, a river with scales in the East. No old map was complete without one.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración propia de Dragón, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "Un dragón de alas abiertas, al estilo de un bestiario medieval.",
+      "describe": "Original illustration of Dragon, inspired by ancient sources, without copying designs from films or games",
+      "alt": "A dragon with open wings, in the style of a medieval bestiary.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3143,16 +3143,16 @@
   {
    "kind": "candidato",
    "slug": "fenix",
-   "name": "Fénix",
-   "description": "Arde hasta la ceniza y de la ceniza vuelve. Nadie conoce mejor el arte de empezar de nuevo.",
+   "name": "Phoenix",
+   "description": "It burns to ash and from the ash returns. No one knows the art of starting over better.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración propia de Fénix, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "Un ave de fuego que se levanta de un nido de cenizas.",
+      "describe": "Original illustration of Phoenix, inspired by ancient sources, without copying designs from films or games",
+      "alt": "A bird of fire rising from a nest of ashes.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3173,15 +3173,15 @@
    "kind": "candidato",
    "slug": "kraken",
    "name": "Kraken",
-   "description": "Lo que los marineros juraban haber visto: brazos como mástiles que suben desde lo hondo.",
+   "description": "What sailors swore they had seen: arms like masts rising from the deep.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración propia de Kraken, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "Tentáculos enormes rodean un velero, al estilo de un grabado antiguo.",
+      "describe": "Original illustration of Kraken, inspired by ancient sources, without copying designs from films or games",
+      "alt": "Huge tentacles wrap around a sailing ship, in the style of an old engraving.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3201,16 +3201,16 @@
   {
    "kind": "candidato",
    "slug": "minotauro",
-   "name": "Minotauro",
-   "description": "Mitad toro, mitad hombre, entero en su soledad. El centro de todo laberinto.",
+   "name": "Minotaur",
+   "description": "Half bull, half man, whole in his loneliness. The center of every labyrinth.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración propia de Minotauro, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "Una figura con cuerpo humano y cabeza de toro en el centro de un laberinto.",
+      "describe": "Original illustration of Minotaur, inspired by ancient sources, without copying designs from films or games",
+      "alt": "A figure with a human body and a bull's head at the center of a labyrinth.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3230,16 +3230,16 @@
   {
    "kind": "candidato",
    "slug": "grifo",
-   "name": "Grifo",
-   "description": "Cuerpo de león, alas de águila. Guardián de tesoros que nadie se atrevió a reclamar.",
+   "name": "Griffin",
+   "description": "A lion's body, an eagle's wings. Guardian of treasures no one dared to claim.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración propia de Grifo, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "Un grifo con cuerpo de león y cabeza y alas de águila, de perfil.",
+      "describe": "Original illustration of Griffin, inspired by ancient sources, without copying designs from films or games",
+      "alt": "A griffin with a lion's body and an eagle's head and wings, in profile.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3260,15 +3260,15 @@
    "kind": "candidato",
    "slug": "nahual",
    "name": "Nahual",
-   "description": "En la tradición mesoamericana, quien conoce su otro rostro: persona de día, animal en la noche.",
+   "description": "In Mesoamerican tradition, one who knows their other face: a person by day, an animal at night.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración propia de Nahual, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "Una silueta humana cuya sombra tiene forma de animal, bajo la luna.",
+      "describe": "Original illustration of Nahual, inspired by ancient sources, without copying designs from films or games",
+      "alt": "A human silhouette whose shadow has the shape of an animal, under the moon.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3291,16 +3291,16 @@
   {
    "kind": "candidato",
    "slug": "sirena",
-   "name": "Sirena",
-   "description": "Un canto que tuerce el rumbo de los barcos. Mitad promesa, mitad naufragio.",
+   "name": "Siren",
+   "description": "A song that bends the course of ships. Half promise, half shipwreck.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración propia de Sirena, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "Una sirena sobre una roca, con un barco a lo lejos.",
+      "describe": "Original illustration of Siren, inspired by ancient sources, without copying designs from films or games",
+      "alt": "A siren on a rock, with a ship in the distance.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3320,16 +3320,16 @@
   {
    "kind": "candidato",
    "slug": "unicornio",
-   "name": "Unicornio",
-   "description": "Tan esquivo que verlo era ya el milagro. Blanco, indómito, con un solo cuerno contra el mundo.",
+   "name": "Unicorn",
+   "description": "So elusive that seeing one was already the miracle. White, untamed, with a single horn against the world.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración propia de Unicornio, inspirada en fuentes antiguas, sin copiar diseños de películas o juegos",
-      "alt": "Un unicornio blanco en un claro del bosque, al estilo de un tapiz antiguo.",
+      "describe": "Original illustration of Unicorn, inspired by ancient sources, without copying designs from films or games",
+      "alt": "A white unicorn in a forest clearing, in the style of an old tapestry.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3349,16 +3349,16 @@
   {
    "kind": "candidato",
    "slug": "gran-piramide-de-guiza",
-   "name": "La Gran Pirámide de Guiza",
-   "description": "La más antigua de las siete y la única que sigue en pie. El tiempo le teme.",
+   "name": "The Great Pyramid of Giza",
+   "description": "The oldest of the seven and the only one still standing. Time is afraid of it.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Grabado de estilo antiguo de La Gran Pirámide de Guiza",
-      "alt": "Grabado de la Gran Pirámide de Guiza sobre el desierto.",
+      "describe": "An old-style engraving of the Great Pyramid of Giza",
+      "alt": "An engraving of the Great Pyramid of Giza over the desert.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3378,16 +3378,16 @@
   {
    "kind": "candidato",
    "slug": "jardines-colgantes",
-   "name": "Los Jardines Colgantes de Babilonia",
-   "description": "Terrazas verdes en medio del desierto. Nadie ha hallado sus ruinas; quizá por eso florecen mejor.",
+   "name": "The Hanging Gardens of Babylon",
+   "description": "Green terraces in the middle of the desert. No one has found their ruins; perhaps that's why they bloom better.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Grabado de estilo antiguo de Los Jardines Colgantes de Babilonia",
-      "alt": "Grabado de terrazas escalonadas cubiertas de árboles y enredaderas.",
+      "describe": "An old-style engraving of the Hanging Gardens of Babylon",
+      "alt": "An engraving of stepped terraces covered in trees and vines.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3407,16 +3407,16 @@
   {
    "kind": "candidato",
    "slug": "coloso-de-rodas",
-   "name": "El Coloso de Rodas",
-   "description": "Un gigante de bronce a la entrada del puerto. Duró en pie medio siglo y, en la memoria, para siempre.",
+   "name": "The Colossus of Rhodes",
+   "description": "A bronze giant at the entrance to the harbor. It stood for half a century and, in memory, forever.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Grabado de estilo antiguo de El Coloso de Rodas",
-      "alt": "Grabado de una estatua gigante de bronce junto a un puerto.",
+      "describe": "An old-style engraving of the Colossus of Rhodes",
+      "alt": "An engraving of a giant bronze statue beside a harbor.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3436,16 +3436,16 @@
   {
    "kind": "candidato",
    "slug": "faro-de-alejandria",
-   "name": "El Faro de Alejandría",
-   "description": "Una llama en lo alto de una torre para decirles a los barcos: por aquí, ya casi llegan.",
+   "name": "The Lighthouse of Alexandria",
+   "description": "A flame at the top of a tower to tell the ships: this way, you're almost there.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Grabado de estilo antiguo de El Faro de Alejandría",
-      "alt": "Grabado de una torre alta con fuego en la cima, frente al mar.",
+      "describe": "An old-style engraving of the Lighthouse of Alexandria",
+      "alt": "An engraving of a tall tower with fire at its top, facing the sea.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3465,16 +3465,16 @@
   {
    "kind": "candidato",
    "slug": "templo-de-artemisa",
-   "name": "El Templo de Artemisa",
-   "description": "Un bosque de columnas de mármol. Lo quemaron para ganar fama y lo levantaron otra vez, más hermoso.",
+   "name": "The Temple of Artemis",
+   "description": "A forest of marble columns. Someone burned it to become famous, and it was raised again, more beautiful.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Grabado de estilo antiguo de El Templo de Artemisa",
-      "alt": "Grabado de un templo griego con muchas columnas.",
+      "describe": "An old-style engraving of the Temple of Artemis",
+      "alt": "An engraving of a Greek temple with many columns.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3494,16 +3494,16 @@
   {
    "kind": "candidato",
    "slug": "estatua-de-zeus",
-   "name": "La Estatua de Zeus en Olimpia",
-   "description": "Marfil y oro hasta rozar el techo. Decían que, si se ponía de pie, rompería el templo.",
+   "name": "The Statue of Zeus at Olympia",
+   "description": "Ivory and gold up to the ceiling. They said that if it stood up, it would break the temple.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Grabado de estilo antiguo de La Estatua de Zeus en Olimpia",
-      "alt": "Grabado de una gran estatua sentada en un trono dentro de un templo.",
+      "describe": "An old-style engraving of the Statue of Zeus at Olympia",
+      "alt": "An engraving of a great statue seated on a throne inside a temple.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3523,16 +3523,16 @@
   {
    "kind": "candidato",
    "slug": "mausoleo-de-halicarnaso",
-   "name": "El Mausoleo de Halicarnaso",
-   "description": "Una tumba tan espléndida que le dio nombre a todas las que vinieron después.",
+   "name": "The Mausoleum at Halicarnassus",
+   "description": "A tomb so splendid that it gave its name to all those that came after.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Grabado de estilo antiguo de El Mausoleo de Halicarnaso",
-      "alt": "Grabado de un monumento funerario con columnas y techo escalonado.",
+      "describe": "An old-style engraving of the Mausoleum at Halicarnassus",
+      "alt": "An engraving of a funerary monument with columns and a stepped roof.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3553,15 +3553,15 @@
    "kind": "candidato",
    "slug": "teotihuacan",
    "name": "Teotihuacan",
-   "description": "Los mexicas la hallaron ya en silencio y la llamaron ciudad de los dioses. Sus pirámides aún miden el cielo.",
+   "description": "The Mexica found it already silent and called it the city of the gods. Its pyramids still measure the sky.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración abstracta de la silueta de Teotihuacan, no fotografía",
-      "alt": "Silueta abstracta de dos pirámides escalonadas y una calzada recta.",
+      "describe": "An abstract illustration of the silhouette of Teotihuacan, not a photograph",
+      "alt": "An abstract silhouette of two stepped pyramids and a straight avenue.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3585,16 +3585,16 @@
   {
    "kind": "candidato",
    "slug": "chichen-itza",
-   "name": "Chichén Itzá",
-   "description": "En cada equinoccio, una serpiente de luz y sombra baja por la escalinata. El cielo maya, hecho piedra.",
+   "name": "Chichen Itza",
+   "description": "At every equinox, a serpent of light and shadow slides down the staircase. The Maya sky, made of stone.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración abstracta de la silueta de Chichén Itzá, no fotografía",
-      "alt": "Silueta abstracta de una pirámide escalonada con escalinata al centro.",
+      "describe": "An abstract illustration of the silhouette of Chichen Itza, not a photograph",
+      "alt": "An abstract silhouette of a stepped pyramid with a central staircase.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3619,15 +3619,15 @@
    "kind": "candidato",
    "slug": "palenque",
    "name": "Palenque",
-   "description": "Templos que la selva abrazó sin romper. Entre la niebla, la piedra aún cuenta la historia de sus reyes.",
+   "description": "Temples the jungle embraced without breaking. Through the mist, the stone still tells the story of its kings.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración abstracta de la silueta de Palenque, no fotografía",
-      "alt": "Silueta abstracta de un templo con crestería entre árboles de selva.",
+      "describe": "An abstract illustration of the silhouette of Palenque, not a photograph",
+      "alt": "An abstract silhouette of a crested temple among jungle trees.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3652,15 +3652,15 @@
    "kind": "candidato",
    "slug": "monte-alban",
    "name": "Monte Albán",
-   "description": "Una montaña aplanada a mano para estar más cerca del cielo. Desde ahí se miran los valles de Oaxaca.",
+   "description": "A mountain flattened by hand to be closer to the sky. From there you look out over the valleys of Oaxaca.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración abstracta de la silueta de Monte Albán, no fotografía",
-      "alt": "Silueta abstracta de plataformas y escalinatas sobre la cima de un cerro.",
+      "describe": "An abstract illustration of the silhouette of Monte Albán, not a photograph",
+      "alt": "An abstract silhouette of platforms and stairways on a hilltop.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3685,15 +3685,15 @@
    "kind": "candidato",
    "slug": "machu-picchu",
    "name": "Machu Picchu",
-   "description": "Ciudad de piedra entre nubes. Los incas la encajaron en la cumbre como si la montaña la hubiera pedido.",
+   "description": "A stone city among the clouds. The Inca fitted it onto the summit as if the mountain had asked for it.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración abstracta de la silueta de Machu Picchu, no fotografía",
-      "alt": "Silueta abstracta de terrazas de piedra frente a un pico de montaña.",
+      "describe": "An abstract illustration of the silhouette of Machu Picchu, not a photograph",
+      "alt": "An abstract silhouette of stone terraces in front of a mountain peak.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3718,15 +3718,15 @@
    "kind": "candidato",
    "slug": "petra",
    "name": "Petra",
-   "description": "Una ciudad tallada en roca rosa al final de un desfiladero. Se entra por una grieta; se sale asombrado.",
+   "description": "A city carved in pink rock at the end of a gorge. You enter through a crack and leave amazed.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración abstracta de la silueta de Petra, no fotografía",
-      "alt": "Silueta abstracta de una fachada con columnas tallada en una pared de roca.",
+      "describe": "An abstract illustration of the silhouette of Petra, not a photograph",
+      "alt": "An abstract silhouette of a columned facade carved into a rock wall.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3750,15 +3750,15 @@
    "kind": "candidato",
    "slug": "angkor-wat",
    "name": "Angkor Wat",
-   "description": "Torres como flores de loto reflejadas en el agua. El mayor templo que la devoción ha levantado.",
+   "description": "Towers like lotus flowers reflected in the water. The largest temple devotion has ever raised.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración abstracta de la silueta de Angkor Wat, no fotografía",
-      "alt": "Silueta abstracta de cinco torres reflejadas en un estanque.",
+      "describe": "An abstract illustration of the silhouette of Angkor Wat, not a photograph",
+      "alt": "An abstract silhouette of five towers reflected in a pool.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3783,15 +3783,15 @@
    "kind": "candidato",
    "slug": "stonehenge",
    "name": "Stonehenge",
-   "description": "Un círculo de piedras gigantes alineado con el sol del solsticio. Todavía no nos dice todo lo que sabe.",
+   "description": "A circle of giant stones aligned with the solstice sun. It still hasn't told us all it knows.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Ilustración abstracta de la silueta de Stonehenge, no fotografía",
-      "alt": "Silueta abstracta de un círculo de grandes piedras con dinteles.",
+      "describe": "An abstract illustration of the silhouette of Stonehenge, not a photograph",
+      "alt": "An abstract silhouette of a circle of large stones with lintels.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3814,16 +3814,16 @@
   {
    "kind": "candidato",
    "slug": "don-quijote",
-   "name": "Don Quijote de la Mancha",
-   "description": "Un hidalgo que leyó tanto que salió a arreglar el mundo. Los molinos siguen esperando.",
+   "name": "Don Quixote",
+   "description": "A gentleman who read so much he rode out to fix the world. The windmills are still waiting.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena de Don Quijote de la Mancha, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "Un caballero flaco con lanza frente a un molino de viento; su escudero lo mira.",
+      "describe": "A scene from Don Quixote, original or taken from an old public-domain illustration",
+      "alt": "A thin knight with a lance facing a windmill; his squire watches him.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3846,16 +3846,16 @@
   {
    "kind": "candidato",
    "slug": "la-odisea",
-   "name": "La Odisea",
-   "description": "Diez años de mar para volver a casa. Todo viaje, desde entonces, se parece a este.",
+   "name": "The Odyssey",
+   "description": "Ten years at sea to get back home. Every journey since then looks a little like this one.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena de La Odisea, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "Un barco griego de vela y remos en un mar agitado.",
+      "describe": "A scene from the Odyssey, original or taken from an old public-domain illustration",
+      "alt": "A Greek ship with sails and oars on a rough sea.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3878,16 +3878,16 @@
   {
    "kind": "candidato",
    "slug": "divina-comedia",
-   "name": "La Divina Comedia",
-   "description": "Bajar a lo más hondo para poder subir a las estrellas, con un poeta por guía y un amor por destino.",
+   "name": "The Divine Comedy",
+   "description": "Going down to the very depths in order to climb to the stars, with a poet as guide and a love as destination.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena de La Divina Comedia, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "Dos figuras con túnica descienden por un camino en espiral.",
+      "describe": "A scene from the Divine Comedy, original or taken from an old public-domain illustration",
+      "alt": "Two robed figures walk down a spiral path.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3911,15 +3911,15 @@
    "kind": "candidato",
    "slug": "frankenstein",
    "name": "Frankenstein",
-   "description": "Una criatura hecha de pedazos pregunta por qué la abandonaron. El monstruo nunca fue ella.",
+   "description": "A creature made of pieces asks why it was abandoned. The monster was never the creature.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena de Frankenstein, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "Una figura alta y solitaria en un paisaje de hielo, al estilo de un grabado antiguo.",
+      "describe": "A scene from Frankenstein, original or taken from an old public-domain illustration",
+      "alt": "A tall, lonely figure in a landscape of ice, in the style of an old engraving.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3942,16 +3942,16 @@
   {
    "kind": "candidato",
    "slug": "moby-dick",
-   "name": "Moby Dick",
-   "description": "Un capitán, una ballena blanca y una obsesión del tamaño del océano.",
+   "name": "Moby-Dick",
+   "description": "A captain, a white whale and an obsession the size of the ocean.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena de Moby Dick, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "Una ballena blanca que salta junto a un bote ballenero.",
+      "describe": "A scene from Moby-Dick, original or taken from an old public-domain illustration",
+      "alt": "A white whale leaping beside a whaleboat.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3974,16 +3974,16 @@
   {
    "kind": "candidato",
    "slug": "los-miserables",
-   "name": "Los miserables",
-   "description": "Un pan robado y una vida entera para redimirlo. La compasión como la más grande de las rebeldías.",
+   "name": "Les Misérables",
+   "description": "A stolen loaf of bread and a whole life to redeem it. Compassion as the greatest rebellion.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena de Los miserables, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "Una barricada en una calle de París del siglo XIX.",
+      "describe": "A scene from Les Misérables, original or taken from an old public-domain illustration",
+      "alt": "A barricade in a nineteenth-century Paris street.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4006,16 +4006,16 @@
   {
    "kind": "candidato",
    "slug": "orgullo-y-prejuicio",
-   "name": "Orgullo y prejuicio",
-   "description": "Dos inteligencias que se malentienden con elegancia, hasta que el amor corrige la primera impresión.",
+   "name": "Pride and Prejudice",
+   "description": "Two sharp minds that misunderstand each other with elegance, until love corrects the first impression.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena de Orgullo y prejuicio, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "Una pareja con ropa de época conversa en un salón de baile.",
+      "describe": "A scene from Pride and Prejudice, original or taken from an old public-domain illustration",
+      "alt": "A couple in period clothes talking in a ballroom.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4039,15 +4039,15 @@
    "kind": "candidato",
    "slug": "popol-vuh",
    "name": "Popol Vuh",
-   "description": "El libro sagrado del pueblo k'iche': la creación del mundo, los gemelos héroes y la gente hecha de maíz.",
+   "description": "The sacred book of the K'iche' people: the creation of the world, the hero twins and the people made of corn.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena de Popol Vuh, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "Una mazorca de maíz al centro, rodeada de motivos inspirados en el arte maya antiguo.",
+      "describe": "A scene from Popol Vuh, original or taken from an old public-domain illustration",
+      "alt": "An ear of corn in the center, surrounded by motifs inspired by ancient Maya art.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4071,16 +4071,16 @@
   {
    "kind": "candidato",
    "slug": "primero-sueno",
-   "name": "Primero sueño",
-   "description": "Mientras el cuerpo duerme, el alma sube a querer entenderlo todo. La noche más alta de Sor Juana.",
+   "name": "First Dream",
+   "description": "While the body sleeps, the soul rises wanting to understand everything. Sor Juana's highest night.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena de Primero sueño, propia o tomada de una ilustración antigua de dominio público",
-      "alt": "Un cielo nocturno sobre una celda con libros, una pluma y un tintero.",
+      "describe": "A scene from First Dream, original or taken from an old public-domain illustration",
+      "alt": "A night sky over a cell with books, a quill and an inkwell.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4103,16 +4103,16 @@
   {
    "kind": "candidato",
    "slug": "las-cuatro-estaciones",
-   "name": "Las cuatro estaciones, de Vivaldi",
-   "description": "Pájaros, tormentas, hielo que cruje: un año entero contado con violines.",
+   "name": "The Four Seasons, by Vivaldi",
+   "description": "Birds, storms, cracking ice: a whole year told with violins.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Partitura dibujada con un elemento de Las cuatro estaciones (Vivaldi)",
-      "alt": "Una partitura dibujada con un violín y hojas de las cuatro estaciones.",
+      "describe": "A drawn musical score with an element of the Four Seasons, by Vivaldi",
+      "alt": "A drawn musical score with a violin and leaves from the four seasons.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4135,16 +4135,16 @@
   {
    "kind": "candidato",
    "slug": "novena-sinfonia",
-   "name": "Novena Sinfonía, de Beethoven",
-   "description": "Un compositor que ya no oía le regaló al mundo su himno a la alegría.",
+   "name": "Ninth Symphony, by Beethoven",
+   "description": "A composer who could no longer hear gave the world his hymn to joy.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Partitura dibujada con un elemento de Novena Sinfonía (Beethoven)",
-      "alt": "Una partitura dibujada con un coro de siluetas que canta.",
+      "describe": "A drawn musical score with an element of Ninth Symphony, by Beethoven",
+      "alt": "A drawn musical score with a choir of singing silhouettes.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4167,16 +4167,16 @@
   {
    "kind": "candidato",
    "slug": "sonata-claro-de-luna",
-   "name": "Sonata «Claro de luna», de Beethoven",
-   "description": "Tres notas que se repiten como agua quieta bajo la luna. La melancolía aprendió a tocar el piano.",
+   "name": "«Moonlight» Sonata, by Beethoven",
+   "description": "Three notes repeating like still water under the moon. Melancholy learned to play the piano.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Partitura dibujada con un elemento de Sonata «Claro de luna» (Beethoven)",
-      "alt": "Una partitura dibujada con un piano bajo la luna llena.",
+      "describe": "A drawn musical score with an element of «Moonlight» Sonata, by Beethoven",
+      "alt": "A drawn musical score with a piano under the full moon.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4199,16 +4199,16 @@
   {
    "kind": "candidato",
    "slug": "la-flauta-magica",
-   "name": "La flauta mágica, de Mozart",
-   "description": "Un cuento de pruebas y de luz, con la Reina de la Noche cantando donde casi nadie alcanza.",
+   "name": "The Magic Flute, by Mozart",
+   "description": "A tale of trials and light, with the Queen of the Night singing where almost no one can reach.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Partitura dibujada con un elemento de La flauta mágica (Mozart)",
-      "alt": "Una partitura dibujada con una flauta y un cielo de estrellas.",
+      "describe": "A drawn musical score with an element of the Magic Flute, by Mozart",
+      "alt": "A drawn musical score with a flute and a starry sky.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4231,16 +4231,16 @@
   {
    "kind": "candidato",
    "slug": "el-cascanueces",
-   "name": "El cascanueces, de Chaikovski",
-   "description": "Juguetes que cobran vida y un hada de azúcar que baila sobre campanitas. La Navidad hecha música.",
+   "name": "The Nutcracker, by Tchaikovsky",
+   "description": "Toys that come to life and a sugar fairy dancing over little bells. Christmas made music.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Partitura dibujada con un elemento de El cascanueces (Chaikovski)",
-      "alt": "Una partitura dibujada con un soldado cascanueces de madera y copos de nieve.",
+      "describe": "A drawn musical score with an element of the Nutcracker, by Tchaikovsky",
+      "alt": "A drawn musical score with a wooden nutcracker soldier and snowflakes.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4263,16 +4263,16 @@
   {
    "kind": "candidato",
    "slug": "suites-para-violonchelo",
-   "name": "Suites para violonchelo, de Bach",
-   "description": "Un solo instrumento, ninguna compañía y, adentro, una catedral entera.",
+   "name": "Cello Suites, by Bach",
+   "description": "One instrument, no company and, inside, an entire cathedral.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Partitura dibujada con un elemento de Suites para violonchelo (Bach)",
-      "alt": "Una partitura dibujada con un violonchelo solo en una sala vacía.",
+      "describe": "A drawn musical score with an element of Cello Suites, by Bach",
+      "alt": "A drawn musical score with a lone cello in an empty hall.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4295,16 +4295,16 @@
   {
    "kind": "candidato",
    "slug": "sobre-las-olas",
-   "name": "Sobre las olas, de Juventino Rosas",
-   "description": "Un vals mexicano que el mundo entero bailó creyéndolo vienés. Lo escribió un joven de Guanajuato.",
+   "name": "Over the Waves, by Juventino Rosas",
+   "description": "A Mexican waltz the whole world danced believing it was Viennese. A young man from Guanajuato wrote it.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Partitura dibujada con un elemento de Sobre las olas (Juventino Rosas)",
-      "alt": "Una partitura dibujada con olas y una pareja que baila un vals.",
+      "describe": "A drawn musical score with an element of Over the Waves, by Juventino Rosas",
+      "alt": "A drawn musical score with waves and a couple dancing a waltz.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4327,16 +4327,16 @@
   {
    "kind": "candidato",
    "slug": "lluvia-en-el-techo",
-   "name": "La lluvia en el techo",
-   "description": "Miles de dedos pequeños tocan la lámina. Afuera, el agua; adentro, las ganas de quedarse.",
+   "name": "Rain on the roof",
+   "description": "Thousands of small fingers tapping the tin. Outside, the water; inside, the wish to stay.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena tranquila de La lluvia en el techo con ondas de sonido dibujadas",
-      "alt": "Una casa bajo la lluvia, con ondas de sonido que salen del techo.",
+      "describe": "A calm scene of Rain on the roof with drawn sound waves",
+      "alt": "A house in the rain, with sound waves rising from the roof.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4356,16 +4356,16 @@
   {
    "kind": "candidato",
    "slug": "olas-del-mar",
-   "name": "Las olas del mar",
-   "description": "El mar respira: llega, se rompe, se retira. Nadie se ha aburrido nunca de escucharlo.",
+   "name": "Ocean waves",
+   "description": "The sea breathes: it arrives, breaks and pulls back. No one has ever grown tired of listening to it.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena tranquila de Las olas del mar con ondas de sonido dibujadas",
-      "alt": "Olas que rompen en la orilla, con ondas de sonido dibujadas.",
+      "describe": "A calm scene of Ocean waves with drawn sound waves",
+      "alt": "Waves breaking on the shore, with sound waves drawn in.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4385,16 +4385,16 @@
   {
    "kind": "candidato",
    "slug": "risa-de-bebe",
-   "name": "La risa de un bebé",
-   "description": "No sabe de qué se ríe, y por eso es perfecta. Contagia a todo el que la oye.",
+   "name": "A baby's laugh",
+   "description": "It doesn't know what it's laughing at, and that's why it's perfect. It catches everyone who hears it.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena tranquila de La risa de un bebé con ondas de sonido dibujadas",
-      "alt": "Un bebé que ríe, con ondas de sonido alrededor.",
+      "describe": "A calm scene of A baby's laugh with drawn sound waves",
+      "alt": "A laughing baby, with sound waves around it.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4414,16 +4414,16 @@
   {
    "kind": "candidato",
    "slug": "crepitar-del-fuego",
-   "name": "El crepitar del fuego",
-   "description": "La leña conversa en chispas. El sonido más antiguo de la compañía.",
+   "name": "A crackling fire",
+   "description": "The firewood talks in sparks. The oldest sound of company.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena tranquila de El crepitar del fuego con ondas de sonido dibujadas",
-      "alt": "Una fogata con chispas, con ondas de sonido dibujadas.",
+      "describe": "A calm scene of A crackling fire with drawn sound waves",
+      "alt": "A campfire with sparks, with sound waves drawn in.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4443,16 +4443,16 @@
   {
    "kind": "candidato",
    "slug": "pajaros-al-amanecer",
-   "name": "Los pájaros al amanecer",
-   "description": "Antes que la luz, el coro. Cada mañana estrenan el mundo sin pedir aplausos.",
+   "name": "Birds at dawn",
+   "description": "Before the light, the choir. Every morning they open the world without asking for applause.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena tranquila de Los pájaros al amanecer con ondas de sonido dibujadas",
-      "alt": "Pájaros que cantan en una rama al salir el sol, con ondas de sonido.",
+      "describe": "A calm scene of Birds at dawn with drawn sound waves",
+      "alt": "Birds singing on a branch at sunrise, with sound waves.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4472,16 +4472,16 @@
   {
    "kind": "candidato",
    "slug": "silencio",
-   "name": "El silencio",
-   "description": "No es la falta de sonido: es el espacio donde caben todos los demás.",
+   "name": "Silence",
+   "description": "It is not the absence of sound: it is the space where all the others fit.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena tranquila de El silencio con ondas de sonido dibujadas",
-      "alt": "Un lago en calma al amanecer, con una sola onda de sonido plana.",
+      "describe": "A calm scene of Silence with drawn sound waves",
+      "alt": "A calm lake at dawn, with a single flat sound wave.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4501,16 +4501,16 @@
   {
    "kind": "candidato",
    "slug": "viento-entre-los-arboles",
-   "name": "El viento entre los árboles",
-   "description": "Un mar de hojas. El aire pasa y el bosque entero le responde en voz baja.",
+   "name": "Wind in the trees",
+   "description": "A sea of leaves. The air passes and the whole forest answers it softly.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena tranquila de El viento entre los árboles con ondas de sonido dibujadas",
-      "alt": "Árboles que se inclinan con el viento, con ondas de sonido entre las hojas.",
+      "describe": "A calm scene of Wind in the trees with drawn sound waves",
+      "alt": "Trees bending in the wind, with sound waves among the leaves.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4530,16 +4530,16 @@
   {
    "kind": "candidato",
    "slug": "campanas-a-lo-lejos",
-   "name": "Las campanas a lo lejos",
-   "description": "Vienen por el aire desde el pueblo, sin prisa. Dicen la hora y algo más.",
+   "name": "Distant bells",
+   "description": "They come through the air from the village, unhurried. They tell the time and something more.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena tranquila de Las campanas a lo lejos con ondas de sonido dibujadas",
-      "alt": "Un campanario lejano en un valle, con ondas de sonido que llegan suaves.",
+      "describe": "A calm scene of Distant bells with drawn sound waves",
+      "alt": "A distant bell tower in a valley, with sound waves arriving gently.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4559,16 +4559,16 @@
   {
    "kind": "candidato",
    "slug": "primavera",
-   "name": "Primavera",
-   "description": "Todo lo que parecía dormido estaba tomando impulso. Flores, alergias y ganas de empezar.",
+   "name": "Spring",
+   "description": "Everything that seemed asleep was gathering strength. Flowers, allergies and the urge to begin.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Paisaje de Primavera",
-      "alt": "Un campo con flores recién abiertas y árboles con brotes.",
+      "describe": "A landscape of Spring",
+      "alt": "A field with freshly opened flowers and budding trees.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4588,16 +4588,16 @@
   {
    "kind": "candidato",
    "slug": "verano",
-   "name": "Verano",
-   "description": "Días largos, fruta fría y sal en la piel. El año, en su hora más alta.",
+   "name": "Summer",
+   "description": "Long days, cold fruit and salt on your skin. The year at its highest hour.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Paisaje de Verano",
-      "alt": "Una playa con sol alto y una sombrilla.",
+      "describe": "A landscape of Summer",
+      "alt": "A beach with a high sun and an umbrella.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4617,16 +4617,16 @@
   {
    "kind": "candidato",
    "slug": "otono",
-   "name": "Otoño",
-   "description": "Los árboles enseñan a soltar con elegancia. Luz dorada, aire fresco y café que por fin se antoja.",
+   "name": "Autumn",
+   "description": "The trees teach how to let go with grace. Golden light, cool air and coffee that finally tastes right.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Paisaje de Otoño",
-      "alt": "Un camino cubierto de hojas doradas y rojizas.",
+      "describe": "A landscape of Autumn",
+      "alt": "A path covered in golden and reddish leaves.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4646,16 +4646,16 @@
   {
    "kind": "candidato",
    "slug": "invierno",
-   "name": "Invierno",
-   "description": "Frío afuera, lumbre adentro. La estación de las cobijas y los abrazos largos.",
+   "name": "Winter",
+   "description": "Cold outside, a fire inside. The season of blankets and long hugs.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Paisaje de Invierno",
-      "alt": "Un paisaje nevado con una casa de ventana encendida.",
+      "describe": "A landscape of Winter",
+      "alt": "A snowy landscape with a house with a lit window.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4675,16 +4675,16 @@
   {
    "kind": "candidato",
    "slug": "temporada-de-lluvias",
-   "name": "Temporada de lluvias",
-   "description": "Cada tarde, puntual, el cielo se desploma. Huele a tierra mojada y todo reverdece.",
+   "name": "Rainy season",
+   "description": "Every afternoon, right on time, the sky comes down. It smells of wet earth and everything turns green again.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Paisaje de Temporada de lluvias",
-      "alt": "Un campo muy verde bajo nubes oscuras y lluvia.",
+      "describe": "A landscape of Rainy season",
+      "alt": "A very green field under dark clouds and rain.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4704,16 +4704,16 @@
   {
    "kind": "candidato",
    "slug": "lunes",
-   "name": "Lunes",
-   "description": "El más calumniado. También el único que te entrega la semana entera por estrenar.",
+   "name": "Monday",
+   "description": "The most slandered. Also the only one that hands you the whole week brand new.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Hoja de calendario de Lunes con un objeto que lo represente",
-      "alt": "Hoja de calendario del lunes, con un despertador.",
+      "describe": "A calendar page for Monday, with an object that represents it",
+      "alt": "A Monday calendar page, with an alarm clock.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4733,16 +4733,16 @@
   {
    "kind": "candidato",
    "slug": "martes",
-   "name": "Martes",
-   "description": "Sin fama ni drama. El día en que, calladamente, las cosas sí avanzan.",
+   "name": "Tuesday",
+   "description": "No fame, no drama. The day when, quietly, things actually move forward.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Hoja de calendario de Martes con un objeto que lo represente",
-      "alt": "Hoja de calendario del martes, con una lista de pendientes a medio tachar.",
+      "describe": "A calendar page for Tuesday, with an object that represents it",
+      "alt": "A Tuesday calendar page, with a to-do list half crossed out.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4762,16 +4762,16 @@
   {
    "kind": "candidato",
    "slug": "miercoles",
-   "name": "Miércoles",
-   "description": "La cima de la colina: desde aquí ya se alcanza a ver el fin de semana.",
+   "name": "Wednesday",
+   "description": "The top of the hill: from here you can already see the weekend.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Hoja de calendario de Miércoles con un objeto que lo represente",
-      "alt": "Hoja de calendario del miércoles, con una colina y una bandera en la cima.",
+      "describe": "A calendar page for Wednesday, with an object that represents it",
+      "alt": "A Wednesday calendar page, with a hill and a flag at the top.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4791,16 +4791,16 @@
   {
    "kind": "candidato",
    "slug": "jueves",
-   "name": "Jueves",
-   "description": "Víspera de la víspera. Ya huele a viernes, y eso basta para sonreír.",
+   "name": "Thursday",
+   "description": "The eve of the eve. It already smells like Friday, and that's enough to smile.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Hoja de calendario de Jueves con un objeto que lo represente",
-      "alt": "Hoja de calendario del jueves, con una taza y un reloj.",
+      "describe": "A calendar page for Thursday, with an object that represents it",
+      "alt": "A Thursday calendar page, with a cup and a clock.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4820,16 +4820,16 @@
   {
    "kind": "candidato",
    "slug": "viernes",
-   "name": "Viernes",
-   "description": "La puerta entreabierta. Por la tarde ya nadie trabaja con las dos manos.",
+   "name": "Friday",
+   "description": "The door left ajar. By the afternoon nobody is working with both hands.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Hoja de calendario de Viernes con un objeto que lo represente",
-      "alt": "Hoja de calendario del viernes, con serpentinas.",
+      "describe": "A calendar page for Friday, with an object that represents it",
+      "alt": "A Friday calendar page, with streamers.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4849,16 +4849,16 @@
   {
    "kind": "candidato",
    "slug": "sabado",
-   "name": "Sábado",
-   "description": "Sin despertador y sin culpa. El día que es todo tuyo, de principio a fin.",
+   "name": "Saturday",
+   "description": "No alarm clock and no guilt. The day that is all yours, from start to finish.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Hoja de calendario de Sábado con un objeto que lo represente",
-      "alt": "Hoja de calendario del sábado, con una pelota y una bicicleta.",
+      "describe": "A calendar page for Saturday, with an object that represents it",
+      "alt": "A Saturday calendar page, with a ball and a bicycle.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4878,16 +4878,16 @@
   {
    "kind": "candidato",
    "slug": "domingo",
-   "name": "Domingo",
-   "description": "Desayuno largo, familia, siesta. Y hacia la tarde, una nostalgia pequeñita que se llama lunes.",
+   "name": "Sunday",
+   "description": "Long breakfast, family, a nap. And toward evening, a tiny nostalgia called Monday.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Hoja de calendario de Domingo con un objeto que lo represente",
-      "alt": "Hoja de calendario del domingo, con una mesa puesta para el desayuno.",
+      "describe": "A calendar page for Sunday, with an object that represents it",
+      "alt": "A Sunday calendar page, with a table set for breakfast.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -5871,8 +5871,8 @@
   {
    "community": "ciencia",
    "slug": "elemento-mas-fascinante",
-   "title": "¿Cuál es el elemento más fascinante de la tabla periódica?",
-   "description": "De qué está hecho todo, incluido tú. Vota por el elemento que más te asombra.",
+   "title": "What is the most fascinating element on the periodic table?",
+   "description": "What everything is made of, you included. Vote for the element that amazes you most.",
    "anchor": "quimica",
    "status": "voting",
    "season_plan": {
@@ -5892,7 +5892,7 @@
      "timbre": "sine"
     },
     "imagen": {
-     "describe": "Estrellas que se encienden y dibujan una constelación con el nombre del candidato",
+     "describe": "Stars that light up and draw a constellation with the candidate's name",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -5913,8 +5913,8 @@
   {
    "community": "ciencia",
    "slug": "planeta-mas-fascinante",
-   "title": "¿Cuál es el planeta más fascinante del sistema solar?",
-   "description": "Nuestros vecinos alrededor del Sol, cada uno con su carácter. Vota por el mundo que te gustaría visitar.",
+   "title": "What is the most fascinating planet in the solar system?",
+   "description": "Our neighbors around the Sun, each with its own character. Vote for the world you'd like to visit.",
    "anchor": "astronomia",
    "status": "voting",
    "season_plan": {
@@ -5934,7 +5934,7 @@
      "timbre": "sine"
     },
     "imagen": {
-     "describe": "Estrellas que se encienden y dibujan una constelación con el nombre del candidato",
+     "describe": "Stars that light up and draw a constellation with the candidate's name",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -5954,8 +5954,8 @@
   {
    "community": "ciencia",
    "slug": "figura-del-cielo-mas-bella",
-   "title": "¿Cuál es la figura más bella del cielo nocturno?",
-   "description": "El mismo cielo que miraron tus abuelos y los abuelos de ellos. Vota por el dibujo de estrellas que más te gusta encontrar.",
+   "title": "What is the most beautiful figure in the night sky?",
+   "description": "The same sky your grandparents watched, and their grandparents before them. Vote for the star pattern you most love to find.",
    "anchor": "astronomia",
    "status": "voting",
    "season_plan": {
@@ -5975,7 +5975,7 @@
      "timbre": "sine"
     },
     "imagen": {
-     "describe": "Estrellas que se encienden y dibujan una constelación con el nombre del candidato",
+     "describe": "Stars that light up and draw a constellation with the candidate's name",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -5993,8 +5993,8 @@
   {
    "community": "naturaleza",
    "slug": "animal-mas-asombroso",
-   "title": "¿Cuál es el animal más asombroso?",
-   "description": "Garras, alas, tentáculos y talentos increíbles. Vota por el animal que más te deja con la boca abierta.",
+   "title": "What is the most amazing animal?",
+   "description": "Claws, wings, tentacles and incredible talents. Vote for the animal that leaves you most open-mouthed.",
    "anchor": "fauna",
    "status": "voting",
    "season_plan": {
@@ -6014,7 +6014,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Hojas y pétalos que brotan alrededor del candidato",
+     "describe": "Leaves and petals sprouting around the candidate",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6035,8 +6035,8 @@
   {
    "community": "naturaleza",
    "slug": "animal-mas-inteligente",
-   "title": "¿Cuál es el animal más inteligente?",
-   "description": "Hay muchas formas de ser listo. Vota por el animal que más te sorprende con lo que sabe hacer.",
+   "title": "What is the most intelligent animal?",
+   "description": "There are many ways to be smart. Vote for the animal that surprises you most with what it can do.",
    "anchor": "fauna",
    "dimension": "inteligencia",
    "general": "animal-mas-asombroso",
@@ -6058,7 +6058,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Hojas y pétalos que brotan alrededor del candidato",
+     "describe": "Leaves and petals sprouting around the candidate",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6079,8 +6079,8 @@
   {
    "community": "naturaleza",
    "slug": "animal-mas-bello",
-   "title": "¿Cuál es el animal más bello?",
-   "description": "Colores, formas y maneras de moverse. Vota por el animal que te parece más hermoso.",
+   "title": "What is the most beautiful animal?",
+   "description": "Colors, shapes and ways of moving. Vote for the animal you find most beautiful.",
    "anchor": "fauna",
    "dimension": "belleza",
    "general": "animal-mas-asombroso",
@@ -6102,7 +6102,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Hojas y pétalos que brotan alrededor del candidato",
+     "describe": "Leaves and petals sprouting around the candidate",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6123,8 +6123,8 @@
   {
    "community": "naturaleza",
    "slug": "arbol-mas-majestuoso",
-   "title": "¿Cuál es el árbol más majestuoso?",
-   "description": "Gigantes callados que viven siglos. Vota por el árbol bajo el que te quedarías a mirar hacia arriba.",
+   "title": "What is the most majestic tree?",
+   "description": "Silent giants that live for centuries. Vote for the tree you'd stand under to look up.",
    "anchor": "flora",
    "status": "voting",
    "season_plan": {
@@ -6144,7 +6144,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Hojas y pétalos que brotan alrededor del candidato",
+     "describe": "Leaves and petals sprouting around the candidate",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6163,8 +6163,8 @@
   {
    "community": "naturaleza",
    "slug": "flor-mas-bella",
-   "title": "¿Cuál es la flor más bella?",
-   "description": "Color, forma y perfume en su mejor momento. Vota por la flor que pondrías en el centro de la mesa.",
+   "title": "What is the most beautiful flower?",
+   "description": "Color, shape and scent at their best. Vote for the flower you'd put in the middle of the table.",
    "anchor": "flora",
    "status": "voting",
    "season_plan": {
@@ -6184,7 +6184,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Hojas y pétalos que brotan alrededor del candidato",
+     "describe": "Leaves and petals sprouting around the candidate",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6202,8 +6202,8 @@
   {
    "community": "sabores",
    "slug": "platillo-mas-emblematico",
-   "title": "¿Cuál es el platillo tradicional más emblemático?",
-   "description": "Recetas que cuentan la historia de un pueblo. Vota por el platillo que mejor representa a su tierra.",
+   "title": "What is the most iconic traditional dish?",
+   "description": "Recipes that tell the story of a people. Vote for the dish that best represents its land.",
    "anchor": "cocina-tradicional",
    "status": "voting",
    "season_plan": {
@@ -6223,7 +6223,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Vapor y aromas que suben del plato en espirales de color",
+     "describe": "Steam and aromas rising from the plate in colorful spirals",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6244,8 +6244,8 @@
   {
    "community": "sabores",
    "slug": "mejor-postre",
-   "title": "¿Cuál es el mejor postre?",
-   "description": "Siempre hay lugar para el postre. Vota por el que nunca dejarías pasar.",
+   "title": "What is the best dessert?",
+   "description": "There is always room for dessert. Vote for the one you'd never pass up.",
    "anchor": "postres",
    "status": "voting",
    "season_plan": {
@@ -6265,7 +6265,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Vapor y aromas que suben del plato en espirales de color",
+     "describe": "Steam and aromas rising from the plate in colorful spirals",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6284,8 +6284,8 @@
   {
    "community": "sabores",
    "slug": "fruta-favorita",
-   "title": "¿Cuál es la mejor fruta?",
-   "description": "Dulces, jugosas, de temporada. Vota por la fruta que elegirías todos los días.",
+   "title": "What is the best fruit?",
+   "description": "Sweet, juicy, in season. Vote for the fruit you'd choose every day.",
    "anchor": "frutas",
    "status": "voting",
    "season_plan": {
@@ -6305,7 +6305,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Vapor y aromas que suben del plato en espirales de color",
+     "describe": "Steam and aromas rising from the plate in colorful spirals",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6324,8 +6324,8 @@
   {
    "community": "formas-y-colores",
    "slug": "color-mas-bello",
-   "title": "¿Cuál es el color más bello?",
-   "description": "Cuestión de gustos, y aquí se cuentan. Vota por tu color.",
+   "title": "What is the most beautiful color?",
+   "description": "A matter of taste, and here taste gets counted. Vote for your color.",
    "anchor": "colores",
    "status": "voting",
    "season_plan": {
@@ -6345,7 +6345,7 @@
      "timbre": "sine"
     },
     "imagen": {
-     "describe": "Una ola de formas geométricas que recorre la gráfica",
+     "describe": "A wave of geometric shapes sweeping across the chart",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6364,8 +6364,8 @@
   {
    "community": "formas-y-colores",
    "slug": "figura-mas-perfecta",
-   "title": "¿Cuál es la figura geométrica más perfecta?",
-   "description": "Formas sencillas que explican medio universo. Vota por la figura que te parece más perfecta.",
+   "title": "What is the most perfect geometric shape?",
+   "description": "Simple shapes that explain half the universe. Vote for the shape you find most perfect.",
    "anchor": "geometria",
    "status": "voting",
    "season_plan": {
@@ -6385,7 +6385,7 @@
      "timbre": "sine"
     },
     "imagen": {
-     "describe": "Una ola de formas geométricas que recorre la gráfica",
+     "describe": "A wave of geometric shapes sweeping across the chart",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6403,8 +6403,8 @@
   {
    "community": "formas-y-colores",
    "slug": "numero-mas-fascinante",
-   "title": "¿Cuál es el número más fascinante?",
-   "description": "Unos cuentan, otros miden y algunos parecen magia. Vota por el número que más te intriga.",
+   "title": "What is the most fascinating number?",
+   "description": "Some count, some measure and some seem like magic. Vote for the number that intrigues you most.",
    "anchor": "numeros",
    "status": "voting",
    "season_plan": {
@@ -6424,7 +6424,7 @@
      "timbre": "sine"
     },
     "imagen": {
-     "describe": "Una ola de formas geométricas que recorre la gráfica",
+     "describe": "A wave of geometric shapes sweeping across the chart",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6443,8 +6443,8 @@
   {
    "community": "cultura-clasica",
    "slug": "criatura-mitologica-mas-poderosa",
-   "title": "¿Cuál es el ser mitológico más poderoso?",
-   "description": "Seres nacidos de la imaginación y la fe de muchos pueblos. Vota, con respeto, por el que te parece más imponente.",
+   "title": "What is the most powerful mythical being?",
+   "description": "Beings born of the imagination and faith of many peoples. Vote, respectfully, for the one you find most imposing.",
    "anchor": "mitologia",
    "status": "voting",
    "season_plan": {
@@ -6464,7 +6464,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "La guirnalda de papel picado de la fiesta, con colores del ranking",
+     "describe": "The party's papel picado garland, in the ranking's colors",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6484,8 +6484,8 @@
   {
    "community": "cultura-clasica",
    "slug": "maravilla-del-mundo-antiguo",
-   "title": "¿Cuál es la maravilla más grande del mundo antiguo?",
-   "description": "Siete obras que asombraron a la Antigüedad; solo una sigue en pie. Vota por la que más te habría gustado ver.",
+   "title": "What is the greatest wonder of the ancient world?",
+   "description": "Seven works that amazed antiquity; only one still stands. Vote for the one you'd most have liked to see.",
    "anchor": "maravillas-y-ruinas",
    "status": "voting",
    "season_plan": {
@@ -6505,7 +6505,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "La guirnalda de papel picado de la fiesta, con colores del ranking",
+     "describe": "The party's papel picado garland, in the ranking's colors",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6523,8 +6523,8 @@
   {
    "community": "cultura-clasica",
    "slug": "sitio-arqueologico-mas-impresionante",
-   "title": "¿Cuál es el sitio arqueológico más impresionante?",
-   "description": "Ciudades y templos que siguen en pie y siguen hablando. Vota por el lugar que más te impresiona.",
+   "title": "What is the most impressive archaeological site?",
+   "description": "Cities and temples that still stand and still speak. Vote for the place that impresses you most.",
    "anchor": "maravillas-y-ruinas",
    "status": "voting",
    "season_plan": {
@@ -6544,7 +6544,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "La guirnalda de papel picado de la fiesta, con colores del ranking",
+     "describe": "The party's papel picado garland, in the ranking's colors",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6563,8 +6563,8 @@
   {
    "community": "cultura-clasica",
    "slug": "obra-literaria-clasica",
-   "title": "¿Cuál es la obra literaria clásica más grande?",
-   "description": "Libros que llevan siglos encontrando lectores. Vota por el que más te marcó, o por el que más quieres leer.",
+   "title": "What is the greatest classic work of literature?",
+   "description": "Books that have been finding readers for centuries. Vote for the one that marked you most, or the one you most want to read.",
    "anchor": "literatura-clasica",
    "status": "voting",
    "season_plan": {
@@ -6584,7 +6584,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "La guirnalda de papel picado de la fiesta, con colores del ranking",
+     "describe": "The party's papel picado garland, in the ranking's colors",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6604,8 +6604,8 @@
   {
    "community": "cultura-clasica",
    "slug": "obra-musical-clasica",
-   "title": "¿Cuál es la obra musical clásica más grande?",
-   "description": "Música escrita hace mucho que todavía eriza la piel. Vota por la obra que nunca te cansas de escuchar.",
+   "title": "What is the greatest work of classical music?",
+   "description": "Music written long ago that still gives you goosebumps. Vote for the work you never tire of hearing.",
    "anchor": "musica-clasica",
    "status": "voting",
    "season_plan": {
@@ -6625,7 +6625,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "La guirnalda de papel picado de la fiesta, con colores del ranking",
+     "describe": "The party's papel picado garland, in the ranking's colors",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6643,8 +6643,8 @@
   {
    "community": "vida-cotidiana",
    "slug": "sonido-mas-bonito",
-   "title": "¿Cuál es el sonido más bonito del mundo?",
-   "description": "Cierra los ojos y escucha. Vota por el sonido que te hace sentir en paz.",
+   "title": "What is the loveliest sound in the world?",
+   "description": "Close your eyes and listen. Vote for the sound that makes you feel at peace.",
    "anchor": "sonidos",
    "status": "voting",
    "season_plan": {
@@ -6664,7 +6664,7 @@
      "timbre": "sine"
     },
     "imagen": {
-     "describe": "Gotas de luz que caen despacio y suenan como una lluvia suave",
+     "describe": "Drops of light that fall slowly and sound like a gentle rain",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6683,8 +6683,8 @@
   {
    "community": "vida-cotidiana",
    "slug": "mejor-estacion-del-ano",
-   "title": "¿Cuál es la mejor estación del año?",
-   "description": "Calor, hojas secas, frío o aguaceros. Vota por la época del año en que mejor te sientes.",
+   "title": "What is the best season of the year?",
+   "description": "Heat, dry leaves, cold or downpours. Vote for the time of year when you feel your best.",
    "anchor": "tiempo-y-calendario",
    "status": "voting",
    "season_plan": {
@@ -6704,7 +6704,7 @@
      "timbre": "sine"
     },
     "imagen": {
-     "describe": "Gotas de luz que caen despacio y suenan como una lluvia suave",
+     "describe": "Drops of light that fall slowly and sound like a gentle rain",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -6720,8 +6720,8 @@
   {
    "community": "vida-cotidiana",
    "slug": "mejor-dia-de-la-semana",
-   "title": "¿Cuál es el mejor día de la semana?",
-   "description": "Siete candidatos y una rivalidad eterna entre el lunes y el viernes. Vota por tu día.",
+   "title": "What is the best day of the week?",
+   "description": "Seven candidates and an eternal rivalry between Monday and Friday. Vote for your day.",
    "anchor": "tiempo-y-calendario",
    "status": "voting",
    "season_plan": {
@@ -6741,7 +6741,7 @@
      "timbre": "sine"
     },
     "imagen": {
-     "describe": "Gotas de luz que caen despacio y suenan como una lluvia suave",
+     "describe": "Drops of light that fall slowly and sound like a gentle rain",
      "fuente": "propia",
      "estado": "por-hacer"
     }

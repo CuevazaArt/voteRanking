@@ -11,13 +11,13 @@ La interfaz está en seis idiomas (`docs/IDIOMAS.md`), pero el contenido sale de
 Juan: "revisa que todo el sitio en principio este en ingles y a partir de eso estructuralmente se tradusca a los demas". Desde la migración `0013_ingles_base.sql`:
 
 - El catálogo, los nombres y los textos fijos se escriben **primero en inglés**, y español, japonés, coreano, portugués y alemán se derivan de él con la tabla de traducciones.
-- Cada catálogo declara su idioma con `"lang"` (sin él, inglés). El catálogo de ejemplo ya está en inglés; los dos catálogos fundadores de `data/catalogos/` siguen en español y lo declaran (`"lang": "es"`) hasta que se escriban en inglés.
+- Cada catálogo declara su idioma con `"lang"` (sin él, inglés). El catálogo de ejemplo y los dos catálogos fundadores de `data/catalogos/` ya están en inglés. El español original de los fundadores quedó en `data/catalogos/traducciones/`, uno por catálogo, y entra **revisado** con `traducciones cargar`.
 - Lo que se crea sin decir el idioma (un ranking, un nodo, un mensaje del foro) queda en inglés. Lo que ya existía conserva el suyo.
 - El español del catálogo de ejemplo es el texto que escribió el staff: en `traducciones_muestra.json` entra **revisado** (campo `reviewed`), no como borrador.
 - Los slugs no cambian: están escritos en la cadena con cada voto.
 - Un texto que se queda sin traducir llega con `lang_of: {campo: idioma}` y la web pone ese idioma en el atributo `lang`.
 
-Quedan en español, para un paso siguiente: los dos catálogos fundadores (unos 1200 textos con sus postulados), los nombres y textos alternativos de las imágenes de candidatos (`frontend/lib/imagenes.ts`), las etiquetas de la página de muestra `/identidad` y los mensajes de respaldo del lector (la web ya los muestra con su propio texto en cada idioma, por código).
+También pasaron a inglés (16 de diciembre): los nombres y textos alternativos de las imágenes de candidatos (`frontend/lib/imagenes.ts`; en la página salen de `t.dibujos` y `t.identidad.nombres` de cada idioma), las etiquetas de la página de muestra `/identidad` y los mensajes del lector. El servidor contesta en inglés; la web muestra en cada idioma, también en español, la frase de su diccionario para cada código (`foro.errores`). El inglés de los catálogos fundadores es un borrador: falta que lo revise una persona.
 
 ## La solución elegida: mezcla (opción C)
 
