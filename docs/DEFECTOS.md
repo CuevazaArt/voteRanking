@@ -25,6 +25,7 @@ Cómo leerlo:
 | P11 | Apoyar | Si escribes un monto fuera de rango (por ejemplo 5000) no aparece aviso mientras escribes; solo la pista "Entre 0.1 XRP y 1,000 XRP". El aviso tras pulsar no se pudo probar porque pulsar paga. | Pendiente |
 | P12 | Portada en inglés | Un texto corto de la portada se parte en dos líneas. | Por confirmar (la portada espera tus cambios) |
 | P13 | Catálogo de magos | "Merlín" con tilde en Carisma y "Merlin" sin tilde en Más poderoso. | Decisión del equipo (catálogo) |
+| P14 | Ranking, después de votar | Recién votado, el panel decía "lo podrás mover en 8 días" y la hoja "en 7 días": el reloj de la página iba hasta 30 segundos atrasado. | Arreglado en el PR de esta corrección |
 
 ## Mediano
 
