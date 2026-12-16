@@ -1038,28 +1038,97 @@ export const EN: Textos = {
 
   /** La guía para crear una wallet de prueba. `{b:…}` va en negritas. */
   guia: {
-    titulo: "Create your test wallet",
-    descripcion: "How to get a Xaman wallet on the XRPL Testnet to vote on voteRanking, with no real money.",
+    titulo: "Your wallet and your first vote",
+    descripcion:
+      "A beginner's guide: what a wallet is, how to create a free one with Xaman on the XRPL Testnet, and how to cast your first vote on voteRanking.",
     entrada:
-      "To vote, you need a wallet. For now, everything happens on the XRPL Testnet: a test network "
-      + "where the XRP is only for trying things out and isn't worth any money. You don't need to buy anything.",
-    pasos: {
-      titulo: "Six steps",
+      "You don't need to know anything about blockchain or crypto. We'll explain everything from scratch, step by step. "
+      + "Right now everything happens on a practice network: you don't use real money and you don't have to buy anything.",
+    palabras: {
+      titulo: "First, eight words",
+      entrada: "You'll see these words in this guide and in Xaman. Here's what they mean:",
       lista: [
-        "Install {b:Xaman} on your phone from the official app store and create a new account inside "
-        + "the app. Use a new account just for testing, not one where you hold real XRP.",
-        "Xaman will give you some secret words or numbers to recover your account. Write them down on paper. "
-        + "{b:Never share them}: neither voteRanking nor anyone from support will ever ask you for them.",
-        "In Xaman, open {b:Settings}, then {b:Advanced}, and turn on {b:Developer mode}.",
-        "Go back to the home screen, tap the network button (top right), and choose {b:XRPL Testnet}.",
-        "Tap {b:Activate your account} and follow the prompts. When you're done, you'll see test XRP in your account. "
-        + "If the app doesn't offer it, you can get some from the {llave:test XRP faucet at xrpl.org}.",
-        "Come back to voteRanking, open a ranking, and tap {b:Vote}. The page will ask you to connect Xaman and sign your vote there.",
+        {
+          palabra: "Blockchain",
+          explicacion:
+            "A giant notebook shared by thousands of computers. What gets written there can't be erased or changed, "
+            + "and anyone can read it. That's why nobody can cheat with the votes.",
+        },
+        {
+          palabra: "XRPL",
+          explicacion: "The name of the notebook voteRanking uses: the XRP Ledger. Its currency is called XRP.",
+        },
+        {
+          palabra: "Testnet",
+          explicacion:
+            "The practice copy of XRPL. It works the same way, but its XRP is play money: it's worth nothing and it's free.",
+        },
+        {
+          palabra: "Wallet",
+          explicacion:
+            "Your digital wallet. It holds your XRP and lets you sign. {b:Xaman} is a free wallet app for your phone.",
+        },
+        {
+          palabra: "Address",
+          explicacion:
+            "Your wallet's public name, like an account number. It starts with the letter r. It's safe to show it to anyone.",
+        },
+        {
+          palabra: "Secret phrase",
+          explicacion:
+            "The words Xaman gives you to recover your wallet. It's like the key to your house: "
+            + "whoever has it gets your wallet. {b:Never show it to anyone}.",
+        },
+        {
+          palabra: "Sign",
+          explicacion:
+            "Saying \"yes, it was me\" from your phone. Every vote is signed in Xaman, and nobody can vote for you without your signature.",
+        },
+        {
+          palabra: "Faucet",
+          explicacion: "A page that gives away test XRP, like a tap you turn on whenever you need some.",
+        },
       ],
-      // En inglés no hace falta decir que los menús "están en inglés": se dice que van tal como salen en la app.
+    },
+    pasos: {
+      titulo: "Create your wallet in six steps",
+      lista: [
+        "Install {b:Xaman} on your phone from the official app store. It's free.",
+        "Open Xaman and create a new account. Use it only for playing, never one that holds real XRP.",
+        "Xaman will show you your secret phrase. Write it on paper and keep it safe. "
+        + "{b:Don't take a photo of it or share it}: neither voteRanking nor any support team will ever ask for it.",
+        "Turn on test mode: in Xaman open {b:Settings}, then {b:Advanced}, and turn on {b:Developer mode}.",
+        "Switch to the practice network: on {b:Home}, tap the network button at the top right and choose {b:XRPL Testnet}.",
+        "Get your test XRP: on {b:Home}, tap {b:Activate your account} and then {b:Activate account}. "
+        + "In a moment you'll see your play XRP, usually 1,000. If that doesn't show up, copy your address, "
+        + "open the {grifo:test XRP faucet at xrpl.org}, choose {b:Testnet}, and press {b:Get Test XRP}.",
+      ],
       nota:
-        "The menu names are written exactly as they appear in Xaman. "
+        "The menu names are in English because that's how they appear in Xaman. "
         + "If something doesn't match, follow {ayuda:Xaman's official help}.",
+    },
+    voto: {
+      titulo: "Your first vote",
+      lista: [
+        "On voteRanking, open a ranking and tap {b:Vote} next to your favorite.",
+        "Tap {b:Connect Xaman}. On a computer you'll see a QR code: scan it with Xaman. On your phone, Xaman opens from the page.",
+        "Choose {b:Give my free vote to …}. Your first vote each season costs nothing.",
+        "Xaman shows you what you're about to sign. Check two things: that it says {b:XRPL Testnet} and that the amount is "
+        + "tiny (0.000001 XRP for the free vote).",
+        "If everything looks right, slide to sign. If something seems off, cancel: nothing gets sent.",
+        "Go back to voteRanking. First you'll see {b:Signed!} and, a few seconds later, {b:Vote confirmed!} That's it, you voted!",
+      ],
+      pagado:
+        "Want to give your favorite an extra push? You can add paid votes with test XRP. "
+        + "Each one costs a bit more than the last, and the page tells you the price before you sign.",
+    },
+    cuidado: {
+      titulo: "Three rules to stay safe",
+      lista: [
+        "Your secret phrase is yours alone. If someone asks for it, it's a trap.",
+        "voteRanking never sees your keys: only your address and the votes you sign.",
+        "Only sign what you understand. If Xaman shows a different network or amount, cancel.",
+      ],
     },
     dudas: {
       titulo: "Common questions",
@@ -1067,17 +1136,29 @@ export const EN: Textos = {
         {
           pregunta: "Does voting cost anything?",
           respuesta:
-            "In each ranking, your first vote of the season is free, and you can move it. Any others are paid with "
+            "In each ranking, your first vote of the season is free and you can move it. The rest are paid with "
             + "test XRP, which isn't worth any money. Each vote is a tiny payment on the Testnet with a note saying "
             + "who you're voting for: that's why anyone can count the votes.",
         },
         {
-          pregunta: "Can I explore without a wallet?",
+          pregunta: "If it's free, why does Xaman say I'm sending XRP?",
           respuesta:
-            "Yes. You can see the rankings, the charts, and the history without connecting anything. The wallet is only for voting.",
+            "To get written in the notebook, the vote has to travel as a payment with its note. "
+            + "The free vote sends the smallest amount the network accepts, 0.000001 test XRP, plus an equally tiny fee.",
         },
         {
-          pregunta: "What does voteRanking see of my wallet?",
+          pregunta: "Can I explore without a wallet?",
+          respuesta:
+            "Yes. Rankings, charts, and history are all visible without connecting anything. The wallet is only for voting.",
+        },
+        {
+          pregunta: "What if I lose my phone?",
+          respuesta:
+            "Install Xaman on the new one and recover your wallet with your secret phrase. Without the phrase there's no way "
+            + "to get it back: that's why it goes on paper.",
+        },
+        {
+          pregunta: "What does voteRanking see from my wallet?",
           respuesta: "Only your public address and the votes you sign. Never your keys: signing happens inside Xaman.",
         },
       ],

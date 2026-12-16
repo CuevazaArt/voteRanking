@@ -855,6 +855,11 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .guide .banderines { flex-wrap: wrap; align-content: flex-start; }
 .guide ol { padding-left: 1.4rem; display: grid; gap: 10px; }
 .guide li::marker { font-weight: 800; color: var(--gold); }
+.guide ul { padding-left: 1.4rem; display: grid; gap: 8px; }
+/* Las palabras para principiantes: cada término en su color, la explicación debajo. */
+.guide .palabras { display: grid; gap: 14px; margin: 0; }
+.guide .palabras dt { font-weight: 800; color: var(--gold); }
+.guide .palabras dd { margin: 2px 0 0; }
 .share-card {
   display: grid; gap: 12px; justify-items: start; padding: 24px 20px;
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
