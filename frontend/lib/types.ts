@@ -11,6 +11,9 @@ export type RankingSummary = {
   dimension?: string | null;
   dimension_name?: string | null;
   general?: string | null; // si es una dimensión: su ranking general
+  region?: string | null; // si es de una región (lib/regiones.ts)
+  group?: string | null; // si es un hermano por región: el ranking que los agrupa
+  is_group?: boolean; // agrupa a sus hermanos por región: sus votos son la suma de ellos
   season?: number | null;
   votes: number; // votos vigentes de la temporada que corre
   alltime_votes?: number;
@@ -29,7 +32,12 @@ export type RankingRow = {
   rank?: number; // lugar que se muestra: con los mismos votos, el mismo (1, 1, 3)
   tied?: boolean; // comparte lugar con otro
   leaves_at?: number | null; // si se despide: cuándo sale (segundos Unix)
+  // Solo en el ranking que agrupa a sus hermanos por región: de dónde vienen los votos.
+  regions?: RegionVotes[];
 };
+
+/** Los votos que una región le da a un candidato en el ranking que agrupa. */
+export type RegionVotes = { region: string; ranking: string; votes: number };
 
 export type SeasonInfo = {
   number: number;
@@ -46,6 +54,14 @@ export type Sibling = {
   dimension_name?: string | null;
 };
 
+/** Un hermano por región (migración 0011 del lector). */
+export type RegionalSibling = {
+  ranking: string;
+  title: string;
+  region: string | null;
+  region_name?: string | null;
+};
+
 export type RankingInfo = {
   community: string;
   community_name?: string;
@@ -58,6 +74,13 @@ export type RankingInfo = {
   dimension_name?: string | null;
   general: string | null;
   dimensions: Sibling[];
+  // Rankings hermanos por región (lib/regiones.ts). Opcionales: un lector
+  // anterior a la migración 0011 no los manda.
+  region?: string | null;
+  region_name?: string | null;
+  group?: string | null; // el ranking que agrupa a sus hermanos por región
+  is_group?: boolean; // este ranking agrupa: no recibe votos, suma los de sus hermanos
+  regions?: RegionalSibling[];
   move_cooldown_seconds: number;
   cost_unit: number;
   max_paid_votes?: number; // tope de votos pagados por wallet y temporada
@@ -132,6 +155,10 @@ export type SearchRanking = {
   status?: string;
   dimension?: string | null;
   dimension_name?: string | null;
+  region?: string | null; // si es de una región (lib/regiones.ts)
+  region_name?: string | null;
+  group?: string | null; // si es un hermano por región: el ranking que los agrupa
+  is_group?: boolean; // agrupa a sus hermanos por región
 };
 
 export type SearchResult = {

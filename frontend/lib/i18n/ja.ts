@@ -284,6 +284,26 @@ export const JA: Textos = {
     estadoDeTemporada: { current: "開催中", upcoming: "開始前", closed: "終了" },
     general: "総合",
     familia: { etiqueta: "このランキングの観点", titulo: "観点別に見る：" },
+    regiones: {
+      etiqueta: "地域別のこのランキング",
+      titulo: "地域別に見る：",
+      todas: "すべての地域",
+      tuya: "あなたの地域",
+      suma: (n: number) => `${cuenta(n, "地域")}の票を1票ずつ合計しています。`,
+      hermano: (region: string) => `地域：${region}。この地域の票は{todas:すべての地域}にも加算されます。`,
+      votar: {
+        titulo: "あなたの地域で投票",
+        entrada: "ここでは投票できません。このランキングは各地域の票を合計したものです。ウォレットは地域ごとに無料票を1票持っています。",
+        ir: (region: string) => `${region}で投票する`,
+        votos: (n: number) => votos(n),
+      },
+      grafica: {
+        parte: (region: string, n: number) => `${region}：${votos(n)}`,
+        resumen: (partes: string[]) => `地域別：${partes.join("、")}。`,
+        total: "合計",
+        tabla: "候補ごとの地域別の票",
+      },
+    },
     migas: { etiqueta: "現在地", inicio: "ホーム" },
     datos: {
       /** `rango` llega ya escrito ("2026年12月1日〜2027年2月28日"). */
@@ -440,6 +460,8 @@ export const JA: Textos = {
     prueba: "別の言葉で試すか、{rankings:すべてのランキング}や{red:ネットワーク}を見てみましょう。",
     rankings: "ランキング",
     dimension: (nombre: string) => `観点：${nombre}`,
+    region: (nombre: string) => `地域：${nombre}`,
+    todasLasRegiones: "すべての地域",
     candidatos: "候補",
     /** En qué lugar va un candidato en un ranking; {ranking} es el enlace al ranking. */
     conLugar: (puesto: number) => `{ranking}で${lugar(puesto)}`,
@@ -564,6 +586,7 @@ export const JA: Textos = {
       cooldown: "無料票を動かすための待ち時間が、まだ過ぎていません。",
       paid_cap: "今シーズンの有料票はすべて使い切りました。",
       archived_ranking: "そのランキングはアーカイブ済みのため、投票を受け付けていません。",
+      grouping_ranking: "そのランキングは各地域の票を合計するものです。投票は各地域のランキングで行います。",
       payment_failed: "支払いがネットワーク上で失敗したため、票として数えられませんでした。",
       otro: "投票のルールに合わなかったため、この支払いは票として数えられませんでした。",
     },
@@ -675,6 +698,7 @@ export const JA: Textos = {
       bad_data: "入力内容を確認してください。形式が合っていないものがあります。",
       no_sign: "このウォレットは、まだフォーラムへのログインに署名できません。",
       practice_disabled: "このサーバーのフォーラムでは練習用ウォレットを使えません。Xamanを接続してログインしてください。",
+      grouping_ranking: "このランキングは各地域の票を合計するものです。ラウンドは各地域のランキングで開きます。",
       entrar: "フォーラムにログインできませんでした。",
       // Avisos del servidor del foro.
       bad_challenge: "チャレンジの期限が切れたか、すでに使われています。もう一度お試しください。",
@@ -1137,6 +1161,7 @@ export const JA: Textos = {
       motivos: {
         tema: "このテーマの中でお気に入りを選ぶ",
         dimension: "同じランキングを別の観点で",
+        region: "同じランキングの別の地域：そこでも無料票が1票あります",
         tendencia: (recientes: number) => (recientes > 0
           ? `急上昇：今週${votos(recientes)}`
           : "今週の急上昇"),

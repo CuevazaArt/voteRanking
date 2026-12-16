@@ -55,3 +55,20 @@ test("la dirección escapa lo que no cabe en una dirección", () => {
   assert.equal(destino({ community: "magos", ranking: "más poderoso" }), "/r/magos/m%C3%A1s%20poderoso");
   assert.equal(foroDe("magos", "mas-poderoso"), "/foro?comunidad=magos&ranking=mas-poderoso");
 });
+
+test("en una familia por región, las otras regiones se proponen con su propio motivo", () => {
+  const aqui = { community: "postres", ranking: "mejor-postre-es" };
+  const out = siguientes(
+    aqui,
+    [
+      { ranking: "mejor-postre-en", title: "Mejor postre · English", motivo: "region" },
+      { ranking: "mejor-postre-ja", title: "Mejor postre · 日本語", motivo: "region" },
+      { ranking: "mas-dulce", title: "El más dulce" },
+    ],
+    [{ community: "animales", ranking: "general", title: "Animales", recent_votes: 4 }],
+  );
+  assert.deepEqual(out.map((s) => [s.ranking, s.motivo]), [
+    ["mejor-postre-en", "region"], ["mejor-postre-ja", "region"], ["general", "tendencia"],
+  ]);
+  assert.ok(out.every((s) => s.community === (s.motivo === "tendencia" ? "animales" : "postres")));
+});

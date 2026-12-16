@@ -230,14 +230,26 @@ class Store:
             rows = conn.execute(
                 "SELECT c.slug AS community, c.name AS community_name, r.slug AS ranking, r.title, "
                 "       r.status, d.slug AS dimension, d.name AS dimension_name, g.slug AS general, "
+                "       rg.slug::text AS region, gr.slug::text AS \"group\", "
+                "       EXISTS (SELECT 1 FROM rankings h WHERE h.group_ranking_id = r.id) AS is_group, "
                 "       s.number AS season, "
-                "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v WHERE v.season_id = s.id "
-                "          AND v.accepted AND v.replaced_at IS NULL) AS votes, "
-                "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v WHERE v.ranking_id = r.id "
-                "          AND v.accepted AND v.replaced_at IS NULL) AS alltime_votes "
+                # El que agrupa no tiene votos propios: muestra la suma de la
+                # temporada que corre en cada hermano, y de siempre, la de todos.
+                "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v "
+                "        WHERE v.accepted AND v.replaced_at IS NULL AND (v.season_id = s.id "
+                "          OR v.season_id IN (SELECT hs.id FROM rankings h JOIN seasons hs "
+                "               ON hs.ranking_id = h.id AND hs.starts_at <= now() "
+                "               AND (hs.ends_at IS NULL OR hs.ends_at > now()) "
+                "             WHERE h.group_ranking_id = r.id AND h.status <> 'archived'))) AS votes, "
+                "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v "
+                "        WHERE v.accepted AND v.replaced_at IS NULL AND (v.ranking_id = r.id "
+                "          OR v.ranking_id IN (SELECT h.id FROM rankings h "
+                "             WHERE h.group_ranking_id = r.id))) AS alltime_votes "
                 "FROM rankings r JOIN nodes c ON c.id = r.community_id "
                 "LEFT JOIN nodes d ON d.id = r.dimension_id "
                 "LEFT JOIN rankings g ON g.id = r.general_ranking_id "
+                "LEFT JOIN nodes rg ON rg.id = r.region_id "
+                "LEFT JOIN rankings gr ON gr.id = r.group_ranking_id "
                 "LEFT JOIN seasons s ON s.ranking_id = r.id AND s.starts_at <= now() "
                 "     AND (s.ends_at IS NULL OR s.ends_at > now()) "
                 "WHERE r.status <> 'archived' "
@@ -251,9 +263,12 @@ class Store:
         return conn.execute(
             "SELECT r.id, r.title, r.description, r.status, r.cost_unit, r.move_cooldown_seconds, "
             "       r.general_ranking_id, a.slug AS anchor, d.slug AS dimension, "
-            "       c.name AS community_name, d.name AS dimension_name "
+            "       c.name AS community_name, d.name AS dimension_name, "
+            "       r.group_ranking_id, rg.slug::text AS region, rg.name AS region_name, "
+            "       EXISTS (SELECT 1 FROM rankings h WHERE h.group_ranking_id = r.id) AS is_group "
             "FROM rankings r JOIN nodes c ON c.id = r.community_id "
             "JOIN nodes a ON a.id = r.anchor_node_id LEFT JOIN nodes d ON d.id = r.dimension_id "
+            "LEFT JOIN nodes rg ON rg.id = r.region_id "
             "WHERE c.slug = %s AND r.slug = %s",
             (community, ranking),
         ).fetchone()
@@ -291,12 +306,18 @@ class Store:
 
         `view="today"`: los votos vigentes de la temporada que corre (o de la
         temporada `season`). `view="alltime"`: la suma de todas las temporadas.
+
+        El ranking que agrupa a sus hermanos por región no tiene votos ni
+        temporadas propias: sus filas son la suma, voto por voto, de las de
+        sus hermanos (`_group_rows`), y `season` no aplica.
         """
         with self.pool.connection() as conn:
             info = self._ranking(conn, community, ranking)
             if info is None:
                 return None
-            if view == "alltime":
+            if info["is_group"]:
+                rows = self._group_rows(conn, info["id"], view)
+            elif view == "alltime":
                 rows = conn.execute(
                     "SELECT a.position, n.slug AS candidate, n.name, a.votes, a.fans, a.seasons, "
                     "       a.first_vote_at FROM alltime_standings a JOIN nodes n ON n.id = a.node_id "
@@ -327,8 +348,80 @@ class Store:
         _mark_ties(rows)
         return rows
 
+    @staticmethod
+    def _group_rows(conn: Connection, group_id: int, view: str) -> list[dict]:
+        """Las filas del ranking que agrupa: la suma de sus hermanos por región.
+
+        Suma voto por voto: un voto vale lo mismo en cualquier región. Hoy
+        (`view="today"`): de cada hermano sin archivar, su temporada que corre
+        (o la última que hubo). De siempre: todas las temporadas de todos sus
+        hermanos, también los archivados, porque es historia.
+
+        Un candidato sale una vez aunque compita en varias regiones, y `regions`
+        dice cuántos votos trae de cada una. `fans` son wallets distintas: quien
+        votó por el mismo candidato en dos regiones cuenta una vez. Con los
+        mismos votos va primero quien entró antes a alguna región, después
+        quien recibió antes su primer voto y al final quien se anotó primero
+        (lo mismo que en cada hermano).
+        """
+        if view == "alltime":
+            rows = conn.execute(
+                "SELECT n.slug::text AS candidate, n.name, sum(a.votes) AS votes, "
+                "       (SELECT count(DISTINCT v.wallet_id) FROM votes v "
+                "        JOIN ranking_candidates rc ON rc.id = v.candidate_id "
+                "        JOIN rankings h ON h.id = rc.ranking_id "
+                "        WHERE h.group_ranking_id = %(g)s AND rc.node_id = n.id "
+                "          AND v.accepted AND v.replaced_at IS NULL) AS fans, "
+                # En cuántas temporadas tuvo votos, en la región donde más.
+                "       max(a.seasons) AS seasons, min(a.first_vote_at) AS first_vote_at, "
+                "       json_agg(json_build_object('region', rg.slug, 'ranking', r.slug, "
+                "                'votes', a.votes) ORDER BY rg.slug) AS regions "
+                "FROM rankings r JOIN nodes rg ON rg.id = r.region_id "
+                "JOIN alltime_standings a ON a.ranking_id = r.id JOIN nodes n ON n.id = a.node_id "
+                "WHERE r.group_ranking_id = %(g)s "
+                "GROUP BY n.id, n.slug, n.name "
+                "ORDER BY sum(a.votes) DESC, min(a.joined_at), min(a.first_vote_at) NULLS LAST, "
+                "         min(a.candidate_id)",
+                {"g": group_id},
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "WITH sib AS ("
+                "  SELECT r.slug::text AS ranking, rg.slug::text AS region, cur.id AS season_id, cur.ends_at "
+                "  FROM rankings r JOIN nodes rg ON rg.id = r.region_id "
+                "  LEFT JOIN LATERAL (SELECT s.id, s.ends_at FROM seasons s WHERE s.ranking_id = r.id "
+                "       AND s.starts_at <= now() ORDER BY s.starts_at DESC LIMIT 1) cur ON true "
+                "  WHERE r.group_ranking_id = %(g)s AND r.status <> 'archived'), "
+                "part AS ("
+                "  SELECT sib.region, sib.ranking, st.node_id, st.votes, st.free_votes, st.paid_votes, "
+                "         st.first_vote_at, rc.joined_at, rc.id AS candidate_id "
+                "  FROM sib CROSS JOIN LATERAL season_standings_at("
+                "       sib.season_id, LEAST(now(), COALESCE(sib.ends_at, 'infinity'::timestamptz))) st "
+                "  JOIN ranking_candidates rc ON rc.id = st.candidate_id), "
+                "fans AS ("
+                "  SELECT rc.node_id, count(DISTINCT v.wallet_id) AS fans "
+                "  FROM sib JOIN votes v ON v.season_id = sib.season_id AND v.accepted "
+                "       AND v.replaced_at IS NULL "
+                "  JOIN ranking_candidates rc ON rc.id = v.candidate_id GROUP BY rc.node_id) "
+                "SELECT n.slug::text AS candidate, n.name, sum(p.votes) AS votes, "
+                "       sum(p.free_votes) AS free_votes, sum(p.paid_votes) AS paid_votes, "
+                "       COALESCE(f.fans, 0) AS fans, min(p.first_vote_at) AS first_vote_at, "
+                "       json_agg(json_build_object('region', p.region, 'ranking', p.ranking, "
+                "                'votes', p.votes) ORDER BY p.region) AS regions "
+                "FROM part p JOIN nodes n ON n.id = p.node_id LEFT JOIN fans f ON f.node_id = p.node_id "
+                "GROUP BY n.id, n.slug, n.name, f.fans "
+                "ORDER BY sum(p.votes) DESC, min(p.joined_at), min(p.first_vote_at) NULLS LAST, "
+                "         min(p.candidate_id)",
+                {"g": group_id},
+            ).fetchall()
+        for position, r in enumerate(rows, start=1):
+            r["position"] = position
+            for part in r["regions"]:
+                part["votes"] = _num(Decimal(str(part["votes"])))
+        return rows
+
     def ranking_info(self, community: str, ranking: str) -> dict | None:
-        """La ficha de un ranking: etapa, dimensiones hermanas y temporadas."""
+        """La ficha de un ranking: etapa, dimensiones y regiones hermanas y temporadas."""
         with self.pool.connection() as conn:
             info = self._ranking(conn, community, ranking)
             if info is None:
@@ -340,6 +433,17 @@ class Store:
                 "FROM rankings r LEFT JOIN nodes d ON d.id = r.dimension_id "
                 "WHERE (r.id = %s OR r.general_ranking_id = %s) AND r.id <> %s ORDER BY r.slug",
                 (general_id, general_id, info["id"]),
+            ).fetchall()
+            # Los hermanos por región (migración 0011): si este ranking agrupa,
+            # sus hermanos; si es un hermano, el que agrupa y los demás.
+            group_id = info["group_ranking_id"] or info["id"]
+            regional = conn.execute(
+                "SELECT r.slug::text AS ranking, r.title, rg.slug::text AS region, rg.name AS region_name, "
+                "       r.group_ranking_id IS NULL AS is_group "
+                "FROM rankings r LEFT JOIN nodes rg ON rg.id = r.region_id "
+                "WHERE (r.id = %s OR r.group_ranking_id = %s) AND r.id <> %s AND r.status <> 'archived' "
+                "ORDER BY rg.slug NULLS FIRST, r.slug",
+                (group_id, group_id, info["id"]),
             ).fetchall()
             current = self._season(conn, info["id"])
             seasons = conn.execute(
@@ -359,6 +463,15 @@ class Store:
                 {"ranking": f["ranking"], "title": f["title"], "dimension": f["dimension"],
                  "dimension_name": f["dimension_name"]}
                 for f in family if not f["general"]
+            ],
+            "region": info["region"], "region_name": info["region_name"],
+            # Si agrupa a sus hermanos por región: no recibe votos, los suma.
+            "is_group": info["is_group"],
+            "group": next((f["ranking"] for f in regional if f["is_group"]), None),
+            "regions": [
+                {"ranking": f["ranking"], "title": f["title"], "region": f["region"],
+                 "region_name": f["region_name"]}
+                for f in regional if not f["is_group"]
             ],
             # Las reglas de la temporada que corre (o de la última que hubo).
             **rules,
@@ -596,13 +709,18 @@ class Store:
         with self.pool.connection() as conn:
             rankings = conn.execute(
                 "SELECT c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, "
-                "       r.title, r.status, d.slug::text AS dimension, d.name AS dimension_name "
+                "       r.title, r.status, d.slug::text AS dimension, d.name AS dimension_name, "
+                "       rg.slug::text AS region, rg.name AS region_name, gr.slug::text AS \"group\", "
+                "       EXISTS (SELECT 1 FROM rankings h WHERE h.group_ranking_id = r.id) AS is_group "
                 "FROM rankings r JOIN nodes c ON c.id = r.community_id "
                 "LEFT JOIN nodes d ON d.id = r.dimension_id "
+                "LEFT JOIN nodes rg ON rg.id = r.region_id "
+                "LEFT JOIN rankings gr ON gr.id = r.group_ranking_id "
                 "WHERE r.status <> 'archived' AND ("
                 "   vr_fold(r.title) LIKE %(p)s OR vr_fold(r.slug) LIKE %(p)s "
                 "   OR vr_fold(c.name) LIKE %(p)s OR vr_fold(c.slug) LIKE %(p)s "
-                "   OR vr_fold(d.name) LIKE %(p)s OR vr_fold(r.description) LIKE %(p)s) "
+                "   OR vr_fold(d.name) LIKE %(p)s OR vr_fold(r.description) LIKE %(p)s "
+                "   OR vr_fold(rg.name) LIKE %(p)s) "
                 "ORDER BY (vr_fold(r.title) LIKE %(x)s OR vr_fold(r.slug) LIKE %(x)s) DESC, "
                 "         r.general_ranking_id IS NOT NULL, c.slug, r.slug LIMIT %(n)s",
                 {"p": pattern, "x": prefix, "n": limit},
@@ -715,7 +833,9 @@ class Store:
                 "       WHERE h.season_id = cur.id AND h.position = 1 AND h.votes > 0 "
                 "         AND h.at <= now() - interval '24 hours' "
                 "       ORDER BY h.at DESC, h.id DESC LIMIT 1) leader_then ON true "
-                "  WHERE r.status <> 'archived' AND NOT (c.slug = %(gc)s AND r.slug = %(gr)s)) "
+                # El que agrupa regiones no entra: los votos se mueven en sus hermanos.
+                "  WHERE r.status <> 'archived' AND NOT (c.slug = %(gc)s AND r.slug = %(gr)s) "
+                "    AND NOT EXISTS (SELECT 1 FROM rankings h WHERE h.group_ranking_id = r.id)) "
                 "SELECT community, community_name, ranking, title, dimension, dimension_name, season_id, "
                 "       season, season_ends_at, recent_votes, recent_fans, last_vote_at, votes, "
                 "       leader_changed, newness > 0 AS is_new, "

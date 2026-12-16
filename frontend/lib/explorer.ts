@@ -242,6 +242,11 @@ export type CatalogForSearch = {
     dimension?: string | null;
     dimension_name?: string | null;
     general?: string | null;
+    // Rankings hermanos por región (docs/REGIONES.md).
+    region?: string | null;
+    region_name?: string | null;
+    group?: string | null;
+    is_group?: boolean;
     candidates: string[];
     rows: RankingRow[];
   }[];
@@ -262,7 +267,7 @@ export function searchCatalog(catalog: CatalogForSearch, query: string, limit = 
 
   const rankings = byPrefix(
     catalog.rankings.filter((r) =>
-      has(r.title, r.ranking, r.community, r.community_name, r.dimension_name),
+      has(r.title, r.ranking, r.community, r.community_name, r.dimension_name, r.region_name),
     ).sort((a, b) => Number(Boolean(a.general)) - Number(Boolean(b.general))),
     (r) => [r.title, r.ranking],
   ).slice(0, limit);

@@ -10,6 +10,7 @@ import {
   type CatalogForSearch,
   type DemoVote,
 } from "./explorer";
+import { sumarHermanos } from "./familia";
 import { trendScore } from "./portada";
 import type {
   History,
@@ -91,7 +92,42 @@ const GENERAL: DemoRanking = {
   community: "voteranking", ranking: "gran-ranking", title: "¿Qué tema te importa más?",
   candidates: ["magos", "kaiju", "pilotos"], votes: 34,
 };
-const EXTRA_NAMES: Record<string, string> = { voteranking: "voteRanking" };
+
+// Una familia por región de ejemplo (docs/REGIONES.md): un ranking hermano por
+// cada idioma del sitio y uno que los agrupa, que suma sus votos. Solo se
+// llega a ella por su dirección o por la búsqueda: no sale en la portada, en
+// las tendencias ni en la red, para que nada de eso cambie.
+const REGION_NAMES: Record<string, string> = {
+  "region-en": "English", "region-es": "Español", "region-ja": "日本語",
+  "region-ko": "한국어", "region-pt": "Português", "region-de": "Deutsch",
+};
+const FAMILIA = { community: "postres", ranking: "mejor-postre", title: "¿Cuál es el mejor postre?" };
+type DemoHermano = DemoRanking & { region: string };
+const HERMANOS: DemoHermano[] = ([
+  ["en", ["tarta-de-manzana", "brownie", "tarta-de-queso"], 21],
+  ["es", ["flan", "churros", "tres-leches", "tarta-de-queso"], 27],
+  ["ja", ["mochi", "dorayaki", "tarta-de-queso"], 24],
+  ["ko", ["bingsu", "hotteok", "mochi"], 16],
+  ["pt", ["brigadeiro", "pastel-de-nata", "flan"], 19],
+  ["de", ["strudel", "selva-negra", "tarta-de-queso"], 14],
+] as [string, string[], number][]).map(([idioma, candidates, votes]) => ({
+  community: FAMILIA.community, ranking: `${FAMILIA.ranking}-${idioma}`,
+  title: `${FAMILIA.title} (${REGION_NAMES[`region-${idioma}`]})`,
+  region: `region-${idioma}`, candidates, votes,
+}));
+const esElQueAgrupa = (community: string, ranking: string) =>
+  community === FAMILIA.community && ranking === FAMILIA.ranking;
+const NODOS_DE_FAMILIA = [
+  ["tarta-de-manzana", "Tarta de manzana"], ["brownie", "Brownie"], ["tarta-de-queso", "Tarta de queso"],
+  ["flan", "Flan"], ["churros", "Churros"], ["tres-leches", "Tres leches"], ["mochi", "Mochi"],
+  ["dorayaki", "Dorayaki"], ["bingsu", "Bingsu"], ["hotteok", "Hotteok"], ["brigadeiro", "Brigadeiro"],
+  ["pastel-de-nata", "Pastel de nata"], ["strudel", "Strudel de manzana"], ["selva-negra", "Selva negra"],
+].map(([slug, name]) => ({ kind: "candidato", kind_name: KIND_NAMES.candidato, slug, name }));
+
+const EXTRA_NAMES: Record<string, string> = {
+  voteranking: "voteRanking", postres: "Postres",
+  ...Object.fromEntries(NODOS_DE_FAMILIA.map((n) => [n.slug, n.name])),
+};
 
 // El paradigma provisional: temporadas trimestrales desde el 1 de diciembre de 2026.
 const SEASONS = [
@@ -134,13 +170,23 @@ function votesOf(r: DemoRanking): DemoVote[] {
 
 const members = (r: DemoRanking) => r.candidates.map((slug) => ({ slug, name: nameOf(slug) }));
 const find = (community: string, ranking: string) =>
-  [...RANKINGS, GENERAL].find((r) => r.community === community && r.ranking === ranking);
+  [...RANKINGS, GENERAL, ...HERMANOS].find((r) => r.community === community && r.ranking === ranking);
 
 export function demoRanking(community: string, ranking: string, _view: View = "today"): RankingRow[] {
   // En el ejemplo solo hay una temporada que ya empezó: hoy e histórico coinciden.
+  // El que agrupa no tiene votos propios: suma, voto por voto, los de sus hermanos.
+  if (esElQueAgrupa(community, ranking)) {
+    return sumarHermanos(HERMANOS.map((h) => ({
+      region: h.region, ranking: h.ranking, rows: standings(members(h), votesOf(h)),
+    })));
+  }
   const r = find(community, ranking);
   return r ? standings(members(r), votesOf(r)) : [];
 }
+
+const fichaDeHermano = (h: DemoHermano) => ({
+  ranking: h.ranking, title: h.title, region: h.region, region_name: REGION_NAMES[h.region],
+});
 
 export function demoRankings(): RankingSummary[] {
   return RANKINGS.map((r) => ({
@@ -152,8 +198,19 @@ export function demoRankings(): RankingSummary[] {
 }
 
 export function demoInfo(community: string, ranking: string): RankingInfo | null {
+  if (esElQueAgrupa(community, ranking)) {
+    return {
+      community, community_name: communityName(community), ranking, title: FAMILIA.title, description: "",
+      status: "consolidated", anchor: community, dimension: null, dimension_name: null, general: null,
+      dimensions: [], region: null, region_name: null, group: null, is_group: true,
+      regions: HERMANOS.map(fichaDeHermano),
+      move_cooldown_seconds: COOLDOWN, cost_unit: 1000, max_paid_votes: 10,
+      seasons: [], // el que agrupa no tiene temporadas: suma las de sus hermanos
+    };
+  }
   const r = find(community, ranking);
   if (!r) return null;
+  const hermano = HERMANOS.find((h) => h === r);
   const general = r.general ?? r.ranking;
   const family = RANKINGS.filter(
     (x) => x.community === community && (x.ranking === general || x.general === general) && x !== r,
@@ -165,6 +222,10 @@ export function demoInfo(community: string, ranking: string): RankingInfo | null
     dimensions: family.filter((x) => x.dimension).map((x) => ({
       ranking: x.ranking, title: x.title, dimension: x.dimension!, dimension_name: nameOf(x.dimension!),
     })).sort((a, b) => a.ranking.localeCompare(b.ranking)),
+    ...(hermano ? {
+      region: hermano.region, region_name: REGION_NAMES[hermano.region], group: FAMILIA.ranking, is_group: false,
+      regions: HERMANOS.filter((h) => h !== hermano).map(fichaDeHermano),
+    } : {}),
     move_cooldown_seconds: COOLDOWN, cost_unit: 1000, max_paid_votes: 10,
     seasons: SEASONS.map(([starts_at, ends_at], i) => ({
       number: i + 1, starts_at, ends_at, snapshot_hash: null, total_votes: null,
@@ -269,12 +330,26 @@ export function demoHome(): Home {
 
 export function demoSearch(query: string): SearchResult {
   const catalog: CatalogForSearch = {
-    nodes: NODES,
-    rankings: RANKINGS.map((r) => ({
-      community: r.community, community_name: communityName(r.community), ranking: r.ranking,
-      title: r.title, dimension: r.dimension ?? null, dimension_name: r.dimension ? nameOf(r.dimension) : null,
-      general: r.general ?? null, candidates: r.candidates, rows: demoRanking(r.community, r.ranking),
-    })),
+    nodes: [...NODES, ...NODOS_DE_FAMILIA],
+    rankings: [
+      ...RANKINGS.map((r) => ({
+        community: r.community, community_name: communityName(r.community), ranking: r.ranking,
+        title: r.title, dimension: r.dimension ?? null, dimension_name: r.dimension ? nameOf(r.dimension) : null,
+        general: r.general ?? null, candidates: r.candidates, rows: demoRanking(r.community, r.ranking),
+      })),
+      // La familia por región de ejemplo: el que agrupa y sus hermanos.
+      {
+        community: FAMILIA.community, community_name: communityName(FAMILIA.community), ranking: FAMILIA.ranking,
+        title: FAMILIA.title, is_group: true,
+        candidates: [...new Set(HERMANOS.flatMap((h) => h.candidates))],
+        rows: demoRanking(FAMILIA.community, FAMILIA.ranking),
+      },
+      ...HERMANOS.map((h) => ({
+        community: h.community, community_name: communityName(h.community), ranking: h.ranking, title: h.title,
+        region: h.region, region_name: REGION_NAMES[h.region], group: FAMILIA.ranking,
+        candidates: h.candidates, rows: demoRanking(h.community, h.ranking),
+      })),
+    ],
   };
   return searchCatalog(catalog, query);
 }

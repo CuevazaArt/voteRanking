@@ -12,6 +12,7 @@ import RadarChart from "@/components/RadarChart";
 import RankingBars from "@/components/RankingBars";
 import RankingCycle from "@/components/RankingCycle";
 import RankingTalk from "@/components/RankingTalk";
+import RegionBars from "@/components/RegionBars";
 import Rico from "@/components/Rico";
 import ViewTabs from "@/components/ViewTabs";
 import VoteArena from "@/components/VoteArena";
@@ -22,9 +23,11 @@ import {
   daysLeft, describeRanking, displayName, movement, parseSeason, parseView,
   pretty, radarEnIdioma,
 } from "@/lib/explorer";
+import { familiaDe, hermanosDe, papel, porRegion } from "@/lib/familia";
 import { alternativas, conIdioma, idiomaDe, textos, type Textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
 import { withPlaces } from "@/lib/places";
+import { idiomaDeRegion, regionDeIdioma } from "@/lib/regiones";
 import { siguientes } from "@/lib/siguiente";
 import type { RankingInfo, SeasonInfo } from "@/lib/types";
 
@@ -85,6 +88,33 @@ function Family({ info, lang, t }: { info: RankingInfo; lang: string; t: Textos[
   );
 }
 
+/**
+ * La familia por región (docs/REGIONES.md): la región de quien lee va
+ * primero, luego el ranking que las agrupa y después las demás regiones.
+ */
+function Regiones({ info, lang, t, punto }: { info: RankingInfo; lang: string; t: Textos["ranking"]; punto: string }) {
+  const familia = familiaDe(info, regionDeIdioma(lang));
+  if (!familia.length) return null;
+  return (
+    <nav aria-label={t.regiones.etiqueta} className="family">
+      <span>{t.regiones.titulo}</span>
+      <ul className="chips">
+        {familia.map((m) => (
+          <li key={m.ranking}>
+            <Enlace href={href(info.community, m.ranking)} className="chip"
+                    aria-current={m.aqui ? "page" : undefined}>
+              {m.region
+                ? <span lang={idiomaDeRegion(m.region) ?? undefined}>{m.nombre ?? pretty(m.ranking)}</span>
+                : t.regiones.todas}
+              {m.tuya && <small className="chip-note">{punto}{t.regiones.tuya}</small>}
+            </Enlace>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 export default async function RankingPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { lang, community, ranking } = await params;
   const todos = textos(lang);
@@ -102,6 +132,13 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
   const season = (view === "today" && asked && started.find((s) => s.number === asked)) || current;
   const seasonNumber = season && season.number !== current?.number ? season.number : undefined;
 
+  // Rankings hermanos por región: el que agrupa no recibe votos ni tiene
+  // temporadas, suma voto por voto las de sus hermanos.
+  const rol = papel(info);
+  const agrupa = rol === "agrupa";
+  const punto = todos.comun.punto;
+  const regiones = hermanosDe(info, regionDeIdioma(lang));
+
   const [rows, history, radarDelLector, config, trends] = await Promise.all([
     fetchRanking(community, ranking, view, seasonNumber),
     fetchHistory(community, ranking, season?.number),
@@ -111,7 +148,12 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
   ]);
   // "Sigue votando": al confirmarse un voto, la hoja invita a los rankings
   // hermanos (el general y las otras dimensiones) y a lo que está en tendencia.
+  // En una familia por región van primero las otras regiones: ahí la wallet
+  // tiene otro voto gratis.
   const hermanos = [
+    ...regiones.filter((h) => !h.aqui).map((h) => ({
+      ranking: h.ranking, title: h.nombre ? `${h.title}${punto}${h.nombre}` : h.title, motivo: "region" as const,
+    })),
     ...(info.general
       ? [{ ranking: info.general, title: `${info.community_name ?? pretty(community)}${todos.comun.punto}${t.general}` }]
       : []),
@@ -134,6 +176,12 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
   const open = Boolean(current && seasonState(current, now) === "current");
   const votable = current && view === "today" && seasonNumber === undefined;
   const col = t.grafica.columnas;
+  // En el que agrupa, cada barra se parte por región.
+  const series = agrupa ? porRegion(rows.data, regiones) : [];
+  const resumen = describeRanking(rows.data, view, t.resumen)
+    + (series.length && total > 0
+      ? ` ${t.regiones.grafica.resumen(series.map((g) => t.regiones.grafica.parte(g.nombre, g.total)))}`
+      : "");
 
   return (
     <>
@@ -141,7 +189,9 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
         <ol>
           <li><Enlace href="/">{t.migas.inicio}</Enlace></li>
           <li><Enlace href={`/buscar?q=${encodeURIComponent(info.community_name ?? community)}`}>{info.community_name ?? pretty(community)}</Enlace></li>
-          <li aria-current="page">{info.dimension_name ?? t.general}</li>
+          <li aria-current="page">
+            {info.dimension_name ?? (agrupa ? t.regiones.todas : rol === "hermano" ? info.region_name : null) ?? t.general}
+          </li>
         </ol>
       </nav>
 
@@ -153,13 +203,21 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
           {season && <li><RangoDeTemporada inicio={season.starts_at} fin={season.ends_at} numero={season.number} /></li>}
           {left !== null && <li>{t.datos.quedan(left)}</li>}
           <li>{view === "alltime" ? t.datos.votosEnTotal(total) : t.datos.votosEnTemporada(total)}</li>
+          {agrupa && <li>{t.regiones.suma(regiones.length)}</li>}
         </ul>
+        {rol === "hermano" && info.group && (
+          <p className="note region-note">
+            <Rico frase={t.regiones.hermano(info.region_name ?? pretty(info.region ?? ""))}
+                  con={{ todas: (texto) => <Enlace href={href(community, info.group!)}>{texto}</Enlace> }} />
+          </p>
+        )}
+        <Regiones info={info} lang={lang} t={t} punto={punto} />
         <Family info={info} lang={lang} t={t} />
         <BotonCompartir destino={base} texto={todos.compartir.textoRanking(info.title)} sobre={info.title} />
       </header>
 
       <DemoNotice show={demo} />
-      <RankingCycle community={community} ranking={ranking} />
+      {!agrupa && <RankingCycle community={community} ranking={ranking} />}
       <ViewTabs base={base} view={view} />
 
       {view === "today" && started.length > 1 && (
@@ -189,7 +247,25 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
         }))} />
       )}
 
-      {votable ? (
+      {agrupa ? (
+        <section className="card region-vote" aria-labelledby="vota-en-tu-region">
+          <h2 id="vota-en-tu-region">{t.regiones.votar.titulo}</h2>
+          <p className="summary">{t.regiones.votar.entrada}</p>
+          <ul className="region-list">
+            {regiones.map((h, i) => (
+              <li key={h.ranking}>
+                <Enlace href={href(community, h.ranking)} className="button-link">
+                  {t.regiones.votar.ir(h.nombre ?? pretty(h.ranking))}
+                </Enlace>
+                <span className="region-meta">
+                  {h.tuya && <strong>{t.regiones.tuya}{punto}</strong>}
+                  {t.regiones.votar.votos(series[i]?.total ?? 0)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : votable ? (
         <VoteArena
           community={community} ranking={ranking} title={info.title} rows={rows.data}
           season={open && current ? current.number : null}
@@ -207,8 +283,12 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
       <ChartFigure
         id="posiciones-hoy"
         title={view === "alltime" ? t.grafica.tituloHistorico : t.grafica.tituloHoy}
-        summary={describeRanking(rows.data, view, t.resumen)}
-        table={{
+        summary={resumen}
+        table={agrupa ? {
+          caption: t.regiones.grafica.tabla,
+          headers: [col.candidato, col.lugar, t.regiones.grafica.total, ...series.map((g) => g.nombre), col.fans],
+          rows: rows.data.map((r, i) => [displayName(r), r.position, r.votes, ...series.map((g) => g.votos[i] ?? 0), r.fans]),
+        } : {
           caption: view === "alltime" ? t.grafica.posicionesHistorico : t.grafica.posicionesDeTemporada(season?.number ?? 0),
           headers: view === "alltime"
             ? [col.candidato, col.lugar, col.votos, col.fans, col.temporadasConVotos]
@@ -218,7 +298,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
             : [displayName(r), r.position, r.votes, r.free_votes ?? "", r.paid_votes ?? "", r.fans]),
         }}
       >
-        <RankingBars rows={rows.data} />
+        {series.length ? <RegionBars rows={rows.data} regiones={series} /> : <RankingBars rows={rows.data} />}
       </ChartFigure>
 
       {view === "today" && history.data.changes.length > 0 && (
@@ -261,7 +341,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
 
       <RankingTalk community={community} ranking={ranking} />
 
-      <section className="card" aria-labelledby="temporadas-titulo">
+      {info.seasons.length > 0 && <section className="card" aria-labelledby="temporadas-titulo">
         <h2 id="temporadas-titulo">{t.temporadas.titulo}</h2>
         <p className="summary">{t.temporadas.resumen}</p>
         <div className="table-scroll">
@@ -280,7 +360,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
             </tbody>
           </table>
         </div>
-      </section>
+      </section>}
 
       <ParadigmNote paradigm={config.data.paradigm} />
     </>

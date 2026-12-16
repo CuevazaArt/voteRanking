@@ -19,6 +19,8 @@ Reglas (docs/DATOS_EN_RED.md las explica con ejemplos):
    entregó nada: recibe veredicto de rechazo y no cuenta.
 6. Un ranking archivado deja de recibir votos desde el momento en que se
    archivó (`archived_at`).
+7. El ranking que agrupa a sus hermanos por región no recibe votos propios:
+   suma los de sus hermanos (migración 0011). Se vota en el de cada región.
 
 Cuando un miembro se retira, las posiciones y la historia de su temporada se
 recalculan en ese instante (`settle_retirements`), no con el siguiente voto.
@@ -53,6 +55,7 @@ COOLDOWN = "cooldown"                      # pidió moverlo antes del tiempo de 
 PAID_CAP = "paid_cap"                      # ya usó todos sus votos pagados de la temporada
 ARCHIVED_RANKING = "archived_ranking"      # el ranking ya estaba archivado
 PAYMENT_FAILED = "payment_failed"          # la red registró el pago pero falló (tec*): no entregó nada
+GROUP_RANKING = "grouping_ranking"         # el ranking agrupa a sus hermanos por región: se vota en ellos
 
 _ENGINE_LOCK = 0x766F7466  # un solo proceso aplica votos a la vez
 
@@ -131,7 +134,9 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
         return reject(PAYMENT_FAILED)
 
     ranking = conn.execute(
-        "SELECT r.id, r.archived_at FROM rankings r "
+        "SELECT r.id, r.archived_at, "
+        "       EXISTS (SELECT 1 FROM rankings h WHERE h.group_ranking_id = r.id) AS groups "
+        "FROM rankings r "
         "JOIN nodes c ON c.id = r.community_id WHERE c.slug = %s AND r.slug = %s",
         (v["community"], v["ranking"]),
     ).fetchone()
@@ -140,6 +145,8 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
     verdict["ranking_id"] = ranking["id"]
     if ranking["archived_at"] is not None and ranking["archived_at"] <= at:
         return reject(ARCHIVED_RANKING)
+    if ranking["groups"]:
+        return reject(GROUP_RANKING)
 
     season = conn.execute(
         "SELECT id, ranking_id, starts_at, ends_at FROM seasons WHERE ranking_id = %s "

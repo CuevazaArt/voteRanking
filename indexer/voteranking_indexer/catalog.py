@@ -43,6 +43,26 @@ def ranking_id(conn: Connection, community: str, slug: str) -> int:
     return row["id"]
 
 
+# Las regiones de los rankings hermanos (migración 0011): paradigma.REGIONS.
+REGIONS = paradigma.REGIONS
+
+
+def region_id(conn: Connection, slug: str) -> int:
+    """El nodo de una región; se crea la primera vez que un ranking la usa.
+
+    Solo se aceptan las regiones conocidas (REGIONS) o un nodo que ya sea de
+    la clase `region`, para que un error de dedo no invente una región.
+    """
+    row = conn.execute("SELECT id, kind FROM nodes WHERE slug = %s", (slug,)).fetchone()
+    if row is not None:
+        if row["kind"] != "region":
+            raise ValueError(f"El nodo {slug!r} no es una región")
+        return row["id"]
+    if slug not in REGIONS:
+        raise LookupError(f"No existe la región {slug!r}")
+    return add_node(conn, "region", slug, REGIONS[slug])
+
+
 def add_node(conn: Connection, kind: str, slug: str, name: str | None = None,
              description: str = "", attrs: dict | None = None) -> int:
     """Crea un nodo, o actualiza su nombre y descripción si ya existe.
@@ -186,11 +206,16 @@ def add_ranking(conn: Connection, community: str, slug: str, title: str, *,
                 anchor: str | None = None, dimension: str | None = None,
                 general: str | None = None, status: str = "nomination",
                 description: str = "", move_cooldown_seconds: int | None = None,
-                cost_unit: int | None = None) -> int:
+                cost_unit: int | None = None, region: str | None = None,
+                group: str | None = None) -> int:
     """Crea un ranking, o actualiza su título, descripción y etapa si ya existe.
 
     `general` es el slug del ranking general (de la misma comunidad) del que
     este es una dimensión; en ese caso `dimension` es obligatoria.
+
+    `region` es la región del ranking (por ejemplo `region-ja`) y `group` el
+    slug del ranking que agrupa a sus hermanos por región (de la misma
+    comunidad); un hermano siempre lleva región (migración 0011).
 
     Si el ranking se archiva (o deja de estarlo), la cuenta atrás de su tema
     en el ranking general empieza (o se cancela) en ese mismo momento.
@@ -202,8 +227,9 @@ def add_ranking(conn: Connection, community: str, slug: str, title: str, *,
     ).fetchone()
     rid = conn.execute(
         "INSERT INTO rankings (community_id, slug, title, description, anchor_node_id, "
-        "dimension_id, general_ranking_id, status, move_cooldown_seconds, cost_unit) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+        "dimension_id, general_ranking_id, status, move_cooldown_seconds, cost_unit, "
+        "region_id, group_ranking_id) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
         "ON CONFLICT (community_id, slug) DO UPDATE SET title = EXCLUDED.title, "
         "description = EXCLUDED.description, status = EXCLUDED.status RETURNING id",
         (
@@ -212,6 +238,8 @@ def add_ranking(conn: Connection, community: str, slug: str, title: str, *,
             _node_id(conn, dimension) if dimension else None,
             ranking_id(conn, community, general) if general else None,
             status, move_cooldown_seconds, cost_unit,
+            region_id(conn, region) if region else None,
+            ranking_id(conn, community, group) if group else None,
         ),
     ).fetchone()["id"]
     if (before is None and status == "archived") or (
@@ -423,6 +451,7 @@ def load(conn: Connection, data: dict) -> dict:
             dimension=r.get("dimension"), general=r.get("general"),
             status=r.get("status", "nomination"), description=r.get("description", ""),
             move_cooldown_seconds=r.get("move_cooldown_seconds"), cost_unit=r.get("cost_unit"),
+            region=r.get("region"), group=r.get("group"),
         )
         if "presentacion" in r:
             set_presentation(conn, rid, r["presentacion"])

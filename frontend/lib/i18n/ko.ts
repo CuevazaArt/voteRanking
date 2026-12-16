@@ -294,6 +294,26 @@ export const KO: Textos = {
     estadoDeTemporada: { current: "진행 중", upcoming: "시작 전", closed: "종료" },
     general: "종합",
     familia: { etiqueta: "이 랭킹의 부문", titulo: "부문별로 보기:" },
+    regiones: {
+      etiqueta: "지역별 이 랭킹",
+      titulo: "지역별로 보기:",
+      todas: "모든 지역",
+      tuya: "내 지역",
+      suma: (n: number) => `${cuenta(n, "개 지역")}의 표를 한 표씩 더해요.`,
+      hermano: (region: string) => `${region} 지역이에요. 이 지역의 표는 {todas:모든 지역}에도 더해져요.`,
+      votar: {
+        titulo: "내 지역에서 투표하기",
+        entrada: "여기서는 투표할 수 없어요. 이 랭킹은 각 지역의 표를 더한 거예요. 지갑마다 지역별로 무료 표가 하나씩 있어요.",
+        ir: (region: string) => `${region}에서 투표하기`,
+        votos: (n: number) => votos(n),
+      },
+      grafica: {
+        parte: (region: string, n: number) => `${region} ${votos(n)}`,
+        resumen: (partes: string[]) => `지역별: ${partes.join(", ")}.`,
+        total: "합계",
+        tabla: "후보별 지역 표",
+      },
+    },
     migas: { etiqueta: "현재 위치", inicio: "홈" },
     datos: {
       /** `rango` llega ya escrito ("2026년 12월 1일 ~ 2027년 2월 28일"). */
@@ -455,6 +475,8 @@ export const KO: Textos = {
     prueba: "다른 단어로 검색하거나 {rankings:모든 랭킹}과 {red:네트워크}를 둘러보세요.",
     rankings: "랭킹",
     dimension: (nombre: string) => `${nombre} 부문`,
+    region: (nombre: string) => `${nombre} 지역`,
+    todasLasRegiones: "모든 지역",
     candidatos: "후보",
     /** En qué lugar va un candidato en un ranking; {ranking} es el enlace al ranking. */
     conLugar: (puesto: number) => `{ranking} ${lugar(puesto)}`,
@@ -578,6 +600,7 @@ export const KO: Textos = {
       cooldown: "무료 표를 옮기기 위한 대기 시간이 아직 지나지 않았어요.",
       paid_cap: "이번 시즌 유료 표를 이미 모두 썼어요.",
       archived_ranking: "그 랭킹은 보관되어 더 이상 표를 받지 않아요.",
+      grouping_ranking: "그 랭킹은 각 지역의 표를 더하는 랭킹이에요. 투표는 지역별 랭킹에서 해요.",
       payment_failed: "결제가 네트워크에서 실패해서 표로 세지 않았어요.",
       otro: "투표 규칙에 맞지 않아서 이 결제는 표로 세지 않았어요.",
     },
@@ -688,6 +711,7 @@ export const KO: Textos = {
       bad_data: "입력 내용을 확인해 주세요. 형식이 맞지 않는 항목이 있어요.",
       no_sign: "이 지갑은 아직 포럼 로그인용 서명을 할 수 없어요.",
       practice_disabled: "이 서버의 포럼은 연습용 지갑을 받지 않아요. Xaman을 연결해서 로그인하세요.",
+      grouping_ranking: "이 랭킹은 각 지역의 표를 더하는 랭킹이에요. 라운드는 지역별 랭킹에서 열어요.",
       entrar: "포럼에 로그인하지 못했어요.",
       // Los códigos del servidor del foro.
       bad_challenge: "인증 요청이 만료됐거나 이미 사용됐어요. 다시 시도해 주세요.",
@@ -1157,6 +1181,7 @@ export const KO: Textos = {
       motivos: {
         tema: "이 주제 안에서 좋아하는 후보를 골라 보세요",
         dimension: "같은 랭킹을 다른 시선으로",
+        region: "같은 랭킹의 다른 지역: 거기에도 무료 표가 하나 있어요",
         tendencia: (recientes: number) => (recientes > 0
           ? `인기 급상승: 이번 주 ${votos(recientes)}`
           : "이번 주 인기 급상승"),

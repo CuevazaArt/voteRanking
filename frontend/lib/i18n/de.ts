@@ -305,6 +305,26 @@ export const DE: Textos = {
     estadoDeTemporada: { current: "läuft", upcoming: "startet bald", closed: "beendet" },
     general: "Gesamt",
     familia: { etiqueta: "Dimensionen dieses Rankings", titulo: "Schau es dir nach Dimension an:" },
+    regiones: {
+      etiqueta: "Dieses Ranking nach Region",
+      titulo: "Schau es dir nach Region an:",
+      todas: "Alle Regionen",
+      tuya: "deine Region",
+      suma: (n: number) => `Zählt die Stimmen aus ${cuenta(n, "Region", "Regionen")} zusammen, Stimme für Stimme.`,
+      hermano: (region: string) => `Region ${region}. Die Stimmen von hier zählen auch in {todas:allen Regionen}.`,
+      votar: {
+        titulo: "Stimme in deiner Region ab",
+        entrada: "Hier wird nicht abgestimmt: Dieses Ranking zählt die Stimmen seiner Regionen zusammen. Deine Wallet hat in jeder Region eine Gratis-Stimme.",
+        ir: (region: string) => `In ${region} abstimmen`,
+        votos: (n: number) => votos(n),
+      },
+      grafica: {
+        parte: (region: string, n: number) => `${region}, ${votos(n)}`,
+        resumen: (partes: string[]) => `Nach Region: ${partes.join("; ")}.`,
+        total: "Gesamt",
+        tabla: "Stimmen je Kandidat nach Region",
+      },
+    },
     migas: { etiqueta: "Du bist hier", inicio: "Start" },
     datos: {
       /** `rango` llega ya escrito ("1. Dez. 2026 bis 28. Feb. 2027"). */
@@ -469,6 +489,8 @@ export const DE: Textos = {
     prueba: "Probier ein anderes Wort oder erkunde {rankings:alle Rankings} und {red:das Netz}.",
     rankings: "Rankings",
     dimension: (nombre: string) => `Dimension ${nombre}`,
+    region: (nombre: string) => `Region ${nombre}`,
+    todasLasRegiones: "alle Regionen",
     candidatos: "Kandidaten",
     /** En qué lugar va un candidato en un ranking; {ranking} es el enlace al ranking. */
     conLugar: (puesto: number) => `${lugar(puesto)} Platz in {ranking}`,
@@ -607,6 +629,7 @@ export const DE: Textos = {
       cooldown: "Die Wartezeit zum Verschieben deiner Gratis-Stimme ist noch nicht um.",
       paid_cap: "Du hast alle deine bezahlten Stimmen dieser Saison schon genutzt.",
       archived_ranking: "Dieses Ranking wurde archiviert und nimmt keine Stimmen mehr an.",
+      grouping_ranking: "Dieses Ranking zählt die Stimmen seiner Regionen zusammen: Abgestimmt wird im Ranking jeder Region.",
       payment_failed: "Die Zahlung ist im Netzwerk fehlgeschlagen und wurde deshalb nicht als Stimme gezählt.",
       otro: "Die Zahlung hat nicht gezählt, weil sie die Regeln der Abstimmung nicht erfüllt hat.",
     },
@@ -721,6 +744,7 @@ export const DE: Textos = {
       bad_data: "Prüf die Angaben: Etwas hat nicht das erwartete Format.",
       no_sign: "Diese Wallet kann noch nicht signieren, um ins Forum zu kommen.",
       practice_disabled: "Dieser Server lässt im Forum keine Übungs-Wallets zu. Verbinde Xaman, um dich anzumelden.",
+      grouping_ranking: "Dieses Ranking zählt die Stimmen seiner Regionen zusammen: Runden werden im Ranking jeder Region eröffnet.",
       entrar: "Die Anmeldung im Forum hat nicht geklappt.",
       // Avisos del servidor del foro.
       bad_challenge: "Die Anfrage ist abgelaufen oder wurde schon benutzt. Versuch es noch einmal.",
@@ -1200,6 +1224,7 @@ export const DE: Textos = {
       motivos: {
         tema: "Wähl deinen Favoriten in diesem Thema",
         dimension: "Ein anderer Blick auf dasselbe Ranking",
+        region: "Dasselbe Ranking in einer anderen Region: Dort hast du noch eine Gratis-Stimme",
         tendencia: (recientes: number) => (recientes > 0
           ? `Im Trend: ${votos(recientes)} diese Woche`
           : "Diese Woche im Trend"),

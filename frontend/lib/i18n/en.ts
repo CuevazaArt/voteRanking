@@ -305,6 +305,26 @@ export const EN: Textos = {
     estadoDeTemporada: { current: "in progress", upcoming: "upcoming", closed: "closed" },
     general: "Overall",
     familia: { etiqueta: "Dimensions of this ranking", titulo: "See it by dimension:" },
+    regiones: {
+      etiqueta: "This ranking by region",
+      titulo: "See it by region:",
+      todas: "All regions",
+      tuya: "your region",
+      suma: (n: number) => `Adds up the votes of ${cuenta(n, "region", "regions")}, vote by vote.`,
+      hermano: (region: string) => `${region} region. Its votes also count in {todas:all regions}.`,
+      votar: {
+        titulo: "Vote in your region",
+        entrada: "You can't vote here: this ranking adds up the votes of its regions. Your wallet has one free vote in each of them.",
+        ir: (region: string) => `Vote in ${region}`,
+        votos: (n: number) => votos(n),
+      },
+      grafica: {
+        parte: (region: string, n: number) => `${region}, ${votos(n)}`,
+        resumen: (partes: string[]) => `By region: ${partes.join("; ")}.`,
+        total: "Total",
+        tabla: "Votes for each candidate by region",
+      },
+    },
     migas: { etiqueta: "You are here", inicio: "Home" },
     datos: {
       /** `rango` llega ya escrito ("Dec 1, 2026 – Feb 28, 2027"). */
@@ -464,6 +484,8 @@ export const EN: Textos = {
     prueba: "Try another word, or explore {rankings:all rankings} and {red:the network}.",
     rankings: "Rankings",
     dimension: (nombre: string) => `${nombre} dimension`,
+    region: (nombre: string) => `${nombre} region`,
+    todasLasRegiones: "all regions",
     candidatos: "Candidates",
     /** En qué lugar va un candidato en un ranking; {ranking} es el enlace al ranking. */
     conLugar: (puesto: number) => `${lugar(puesto)} in {ranking}`,
@@ -588,6 +610,7 @@ export const EN: Textos = {
       cooldown: "The wait to move your free vote isn't over yet.",
       paid_cap: "You've already used all your paid votes this season.",
       archived_ranking: "That ranking has been archived and no longer takes votes.",
+      grouping_ranking: "That ranking adds up the votes of its regions: you vote in each region's ranking.",
       payment_failed: "The payment failed on the network, so it wasn't counted as a vote.",
       otro: "The payment didn't count because it didn't meet the voting rules.",
     },
@@ -700,6 +723,7 @@ export const EN: Textos = {
       bad_data: "Check what you entered: something isn't in the expected format.",
       no_sign: "This wallet can't sign in to the forum yet.",
       practice_disabled: "This server doesn't accept practice wallets in the forum. Connect Xaman to sign in.",
+      grouping_ranking: "This ranking adds up the votes of its regions: rounds open in each region's ranking.",
       entrar: "We couldn't sign you in to the forum.",
       // Avisos del servidor del foro.
       bad_challenge: "The sign-in request expired or was already used. Try again.",
@@ -1165,6 +1189,7 @@ export const EN: Textos = {
       motivos: {
         tema: "Pick your favorite within this topic",
         dimension: "Another angle on the same ranking",
+        region: "The same ranking in another region: you have another free vote there",
         tendencia: (recientes: number) => (recientes > 0
           ? `Trending: ${votos(recientes)} this week`
           : "Trending this week"),

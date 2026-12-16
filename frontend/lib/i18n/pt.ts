@@ -289,6 +289,26 @@ export const PT: Textos = {
     estadoDeTemporada: { current: "em andamento", upcoming: "vai começar", closed: "encerrada" },
     general: "Geral",
     familia: { etiqueta: "Dimensões deste ranking", titulo: "Veja por dimensão:" },
+    regiones: {
+      etiqueta: "Este ranking por região",
+      titulo: "Veja por região:",
+      todas: "Todas as regiões",
+      tuya: "sua região",
+      suma: (n: number) => `Soma os votos de ${cuenta(n, "região", "regiões")}, voto a voto.`,
+      hermano: (region: string) => `Região ${region}. Os votos daqui também contam em {todas:todas as regiões}.`,
+      votar: {
+        titulo: "Vote na sua região",
+        entrada: "Aqui não se vota: este ranking soma os votos das suas regiões. Sua carteira tem um voto grátis em cada uma.",
+        ir: (region: string) => `Votar em ${region}`,
+        votos: (n: number) => votos(n),
+      },
+      grafica: {
+        parte: (region: string, n: number) => `${region}, ${votos(n)}`,
+        resumen: (partes: string[]) => `Por região: ${partes.join("; ")}.`,
+        total: "Total",
+        tabla: "Votos de cada candidato por região",
+      },
+    },
     migas: { etiqueta: "Você está em", inicio: "Início" },
     datos: {
       /** `rango` llega ya escrito ("de 1 de dez. de 2026 a 28 de fev. de 2027"). */
@@ -447,6 +467,8 @@ export const PT: Textos = {
     prueba: "Tente outra palavra ou explore {rankings:todos os rankings} e {red:a rede}.",
     rankings: "Rankings",
     dimension: (nombre: string) => `dimensão ${nombre}`,
+    region: (nombre: string) => `região ${nombre}`,
+    todasLasRegiones: "todas as regiões",
     candidatos: "Candidatos",
     /** En qué lugar va un candidato en un ranking; {ranking} es el enlace al ranking. */
     conLugar: (puesto: number) => `${lugar(puesto)} em {ranking}`,
@@ -574,6 +596,7 @@ export const PT: Textos = {
       cooldown: "Ainda não passou o tempo de espera para mover seu voto grátis.",
       paid_cap: "Você já usou todos os seus votos pagos desta temporada.",
       archived_ranking: "Esse ranking já foi arquivado: não recebe mais votos.",
+      grouping_ranking: "Esse ranking soma os votos das suas regiões: vota-se no ranking de cada região.",
       payment_failed: "O pagamento falhou na rede, então não foi contado como voto.",
       otro: "O pagamento não contou porque não cumpriu as regras do voto.",
     },
@@ -686,6 +709,7 @@ export const PT: Textos = {
       bad_data: "Confira os dados: algo não está no formato esperado.",
       no_sign: "Esta carteira ainda não pode assinar para entrar no fórum.",
       practice_disabled: "Este servidor não aceita carteiras de treino no fórum. Conecte o Xaman para entrar.",
+      grouping_ranking: "Este ranking soma os votos das suas regiões: as rodadas são abertas no ranking de cada região.",
       entrar: "Não deu para entrar no fórum.",
       // Códigos del servidor del foro (FORUM_CODES).
       bad_challenge: "O desafio expirou ou já foi usado. Tente de novo.",
@@ -1155,6 +1179,7 @@ export const PT: Textos = {
       motivos: {
         tema: "Escolha seu favorito dentro deste tema",
         dimension: "Outro olhar sobre o mesmo ranking",
+        region: "O mesmo ranking em outra região: lá você tem outro voto grátis",
         tendencia: (recientes: number) => (recientes > 0
           ? `Em alta: ${votos(recientes)} nesta semana`
           : "Em alta nesta semana"),
