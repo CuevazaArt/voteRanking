@@ -361,7 +361,8 @@ class Store:
         dice cuántos votos trae de cada una. `fans` son wallets distintas: quien
         votó por el mismo candidato en dos regiones cuenta una vez. Con los
         mismos votos va primero quien entró antes a alguna región, después
-        quien recibió antes su primer voto, y al final por slug.
+        quien recibió antes su primer voto y al final quien se anotó primero
+        (lo mismo que en cada hermano).
         """
         if view == "alltime":
             rows = conn.execute(
@@ -379,7 +380,8 @@ class Store:
                 "JOIN alltime_standings a ON a.ranking_id = r.id JOIN nodes n ON n.id = a.node_id "
                 "WHERE r.group_ranking_id = %(g)s "
                 "GROUP BY n.id, n.slug, n.name "
-                "ORDER BY sum(a.votes) DESC, min(a.joined_at), min(a.first_vote_at) NULLS LAST, n.slug",
+                "ORDER BY sum(a.votes) DESC, min(a.joined_at), min(a.first_vote_at) NULLS LAST, "
+                "         min(a.candidate_id)",
                 {"g": group_id},
             ).fetchall()
         else:
@@ -392,7 +394,7 @@ class Store:
                 "  WHERE r.group_ranking_id = %(g)s AND r.status <> 'archived'), "
                 "part AS ("
                 "  SELECT sib.region, sib.ranking, st.node_id, st.votes, st.free_votes, st.paid_votes, "
-                "         st.first_vote_at, rc.joined_at "
+                "         st.first_vote_at, rc.joined_at, rc.id AS candidate_id "
                 "  FROM sib CROSS JOIN LATERAL season_standings_at("
                 "       sib.season_id, LEAST(now(), COALESCE(sib.ends_at, 'infinity'::timestamptz))) st "
                 "  JOIN ranking_candidates rc ON rc.id = st.candidate_id), "
@@ -408,7 +410,8 @@ class Store:
                 "                'votes', p.votes) ORDER BY p.region) AS regions "
                 "FROM part p JOIN nodes n ON n.id = p.node_id LEFT JOIN fans f ON f.node_id = p.node_id "
                 "GROUP BY n.id, n.slug, n.name, f.fans "
-                "ORDER BY sum(p.votes) DESC, min(p.joined_at), min(p.first_vote_at) NULLS LAST, n.slug",
+                "ORDER BY sum(p.votes) DESC, min(p.joined_at), min(p.first_vote_at) NULLS LAST, "
+                "         min(p.candidate_id)",
                 {"g": group_id},
             ).fetchall()
         for position, r in enumerate(rows, start=1):
