@@ -119,6 +119,7 @@ export default function MyVotes() {
 
   const movidos = rankings.map((r) => cambios(antes, r));
   const huboVisita = antes !== null && rankings.some((r) => antes.lugares[`${r.community}/${r.ranking}/${r.season ?? ""}`]);
+  const hace = antes ? ago(new Date(antes.at * 1000).toISOString(), ahora * 1000, todos, zona) : "";
 
   return (
     <>
@@ -127,8 +128,9 @@ export default function MyVotes() {
       </p>
       {huboVisita && antes && (
         <p className="my-since">
-          {t.cambios.titulo(ago(new Date(antes.at * 1000).toISOString(), ahora * 1000, todos, zona))}
-          {movidos.every((m) => m.length === 0) && <> {t.cambios.nada}</>}
+          {movidos.every((m) => m.length === 0)
+            ? t.cambios.nada(hace)
+            : t.cambios.titulo(hace)}
         </p>
       )}
       {practice && <p className="practice-note">{t.practica}</p>}

@@ -269,7 +269,7 @@ export default function VoteArena({
                   {rival && <span className="arena-rival">{rivalidadCorta(rival, p.rivalidad)}</span>}
                   {rowNote && <span className="arena-note">{rowNote(r)}</span>}
                 </span>
-                <span className="arena-votes"><AnimatedNumber value={r.votes} />{todos.comun.unidadDeVotos(r.votes)}</span>
+                <span className="arena-votes"><AnimatedNumber value={r.votes} unidad={todos.comun.unidadDeVotos} /></span>
                 <span className="arena-bar" aria-hidden="true">
                   <motion.span animate={{ scaleX: r.votes / top }} initial={false} />
                 </span>

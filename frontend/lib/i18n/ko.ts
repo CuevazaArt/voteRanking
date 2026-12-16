@@ -693,6 +693,7 @@ export const KO: Textos = {
         responder: "답글을 달려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
         postular: "후보를 추천하거나 응원하려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
         equipo: "운영팀이라면 로그인하세요. 읽기만 할 때는 필요 없어요.",
+        bandeja: "메시지를 읽으려면 관리자 지갑으로 로그인하세요.",
       },
     },
     firma: {
@@ -711,7 +712,7 @@ export const KO: Textos = {
       offline: "연결이 끊겼어요. 인터넷을 확인하고 다시 시도해 주세요.",
       bad_data: "입력 내용을 확인해 주세요. 형식이 맞지 않는 항목이 있어요.",
       no_sign: "이 지갑은 아직 포럼 로그인용 서명을 할 수 없어요.",
-      practice_disabled: "이 서버의 포럼은 연습용 지갑을 받지 않아요. Xaman을 연결해서 로그인하세요.",
+      practice_disabled: "포럼은 연습용 지갑을 받지 않아요. 글을 쓰려면 Xaman이 필요한데, 사이트에서는 아직 준비 중이에요. 읽기는 누구나 할 수 있어요.",
       grouping_ranking: "이 랭킹은 각 지역의 표를 더하는 랭킹이에요. 라운드는 지역별 랭킹에서 열어요.",
       entrar: "포럼에 로그인하지 못했어요.",
       // Los códigos del servidor del foro.
@@ -1221,7 +1222,7 @@ export const KO: Textos = {
         subio: (de: number, a: number) => `{nombre}: ${lugar(de)}에서 ${lugar(a)}로 올라갔어요.`,
         bajo: (de: number, a: number) => `{nombre}: ${lugar(de)}에서 ${lugar(a)}로 내려갔어요.`,
         sumo: (n: number, puesto: number) => `{nombre}: ${votos(n)}가 늘었고 ${lugar(puesto)}를 지키고 있어요.`,
-        nada: "내 후보들의 순위에 변화가 없어요.",
+        nada: (hace: string) => `지난 방문(${hace}) 이후 내 후보들의 순위에 변화가 없어요.`,
       },
       practica: "연습 모드: 이 표는 이 브라우저에만 저장돼요.",
       privacidad:

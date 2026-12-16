@@ -726,6 +726,7 @@ export const DE: Textos = {
         responder: "Melde dich an, um zu antworten. Lesen geht auch ohne Anmeldung.",
         postular: "Melde dich an, um zu nominieren oder zu unterstützen. Lesen geht auch ohne Anmeldung.",
         equipo: "Melde dich an, wenn du zum Team gehörst. Lesen geht auch ohne Anmeldung.",
+        bandeja: "Melde dich mit der Admin-Wallet an, um die Nachrichten zu lesen.",
       },
     },
     firma: {
@@ -744,7 +745,7 @@ export const DE: Textos = {
       offline: "Keine Verbindung. Prüf dein Internet und versuch es noch einmal.",
       bad_data: "Prüf die Angaben: Etwas hat nicht das erwartete Format.",
       no_sign: "Diese Wallet kann noch nicht signieren, um ins Forum zu kommen.",
-      practice_disabled: "Dieser Server lässt im Forum keine Übungs-Wallets zu. Verbinde Xaman, um dich anzumelden.",
+      practice_disabled: "Das Forum nimmt keine Übungs-Wallets an. Zum Schreiben braucht es Xaman, das auf der Website noch nicht bereit ist. Lesen bleibt für alle offen.",
       grouping_ranking: "Dieses Ranking zählt die Stimmen seiner Regionen zusammen: Runden werden im Ranking jeder Region eröffnet.",
       entrar: "Die Anmeldung im Forum hat nicht geklappt.",
       // Avisos del servidor del foro.
@@ -1266,7 +1267,7 @@ export const DE: Textos = {
         subio: (de: number, a: number) => `{nombre} ist vom ${lugar(de)} auf den ${lugar(a)} Platz gestiegen.`,
         bajo: (de: number, a: number) => `{nombre} ist vom ${lugar(de)} auf den ${lugar(a)} Platz gefallen.`,
         sumo: (n: number, puesto: number) => `{nombre} hat ${votos(n)} dazugewonnen und bleibt auf dem ${lugar(puesto)} Platz.`,
-        nada: "Bei deinen Favoriten hat sich nichts bewegt.",
+        nada: (hace: string) => `Seit deinem letzten Besuch (${hace}) hat sich bei deinen Favoriten nichts bewegt.`,
       },
       practica: "Übungsmodus: Diese Stimmen bleiben nur in diesem Browser.",
       privacidad:

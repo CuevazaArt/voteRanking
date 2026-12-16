@@ -715,6 +715,7 @@ export const ES = {
         responder: "Entra para responder. Para leer no hace falta.",
         postular: "Entra para postular o apoyar. Para leer no hace falta.",
         equipo: "Entra si eres del equipo. Para leer no hace falta.",
+        bandeja: "Entra con la wallet del admin para leer los mensajes.",
       },
     },
     firma: {
@@ -733,7 +734,7 @@ export const ES = {
       offline: "No hay conexión. Revisa tu internet e inténtalo otra vez.",
       bad_data: "Revisa los datos: algo no tiene el formato esperado.",
       no_sign: "Esta wallet todavía no puede firmar para entrar al foro.",
-      practice_disabled: "Este servidor no acepta wallets de práctica en el foro. Conecta Xaman para entrar.",
+      practice_disabled: "El foro no acepta wallets de práctica. Para escribir hará falta Xaman, que todavía no está listo en la web. Leer sigue abierto para todos.",
       grouping_ranking: "Este ranking suma los votos de sus regiones: las rondas se abren en el ranking de cada región.",
       admin_only: "Solo el admin puede pausar o quitar la pausa a alguien de moderación.",
       entrar: "No se pudo entrar al foro.",
@@ -1198,7 +1199,7 @@ export const ES = {
         subio: (de: number, a: number) => `{nombre} subió del ${lugar(de)} al ${lugar(a)} lugar.`,
         bajo: (de: number, a: number) => `{nombre} bajó del ${lugar(de)} al ${lugar(a)} lugar.`,
         sumo: (n: number, puesto: number) => `{nombre} sumó ${votos(n)} y sigue en el ${lugar(puesto)} lugar.`,
-        nada: "Nada se movió entre tus favoritos.",
+        nada: (hace: string) => `Desde tu última visita (${hace}), nada se movió entre tus favoritos.`,
       },
       practica: "Modo práctica: estos votos viven solo en este navegador.",
       privacidad:

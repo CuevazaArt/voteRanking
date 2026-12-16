@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Params }) {
 // Las piezas de las frases de la guía: lo que va en negritas y los dos enlaces.
 const PIEZAS = {
   b: (texto: string) => <strong>{texto}</strong>,
-  llave: (texto: string) => <a href="https://xrpl.org/resources/xrp-faucets" rel="noopener noreferrer">{texto}</a>,
+  llave: (texto: string) => <a href="https://xrpl.org/resources/dev-tools/xrp-faucets" rel="noopener noreferrer">{texto}</a>,
   ayuda: (texto: string) => <a href="https://help.xaman.app" rel="noopener noreferrer">{texto}</a>,
 };
 

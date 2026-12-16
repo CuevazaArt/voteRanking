@@ -705,6 +705,7 @@ export const EN: Textos = {
         responder: "Sign in to reply. You don't need to sign in to read.",
         postular: "Sign in to nominate or support. You don't need to sign in to read.",
         equipo: "Sign in if you're on the team. You don't need to sign in to read.",
+        bandeja: "Sign in with the admin wallet to read the messages.",
       },
     },
     firma: {
@@ -723,7 +724,7 @@ export const EN: Textos = {
       offline: "No connection. Check your internet and try again.",
       bad_data: "Check what you entered: something isn't in the expected format.",
       no_sign: "This wallet can't sign in to the forum yet.",
-      practice_disabled: "This server doesn't accept practice wallets in the forum. Connect Xaman to sign in.",
+      practice_disabled: "The forum doesn't accept practice wallets. Writing will need Xaman, which isn't ready on the site yet. Reading stays open to everyone.",
       grouping_ranking: "This ranking adds up the votes of its regions: rounds open in each region's ranking.",
       entrar: "We couldn't sign you in to the forum.",
       // Avisos del servidor del foro.
@@ -1229,7 +1230,7 @@ export const EN: Textos = {
         subio: (de: number, a: number) => `{nombre} climbed from ${lugar(de)} to ${lugar(a)} place.`,
         bajo: (de: number, a: number) => `{nombre} dropped from ${lugar(de)} to ${lugar(a)} place.`,
         sumo: (n: number, puesto: number) => `{nombre} gained ${votos(n)} and is still in ${lugar(puesto)} place.`,
-        nada: "Nothing moved among your favorites.",
+        nada: (hace: string) => `Since your last visit (${hace}), nothing moved among your favorites.`,
       },
       practica: "Practice mode: these votes live only in this browser.",
       privacidad:
