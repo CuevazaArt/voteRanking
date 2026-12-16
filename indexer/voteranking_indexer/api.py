@@ -26,6 +26,7 @@ from .contact import REASONS as CONTACT_REASONS, Contact
 from .forum import REPORT_REASONS, Forum, ForumError
 from .limits import CHALLENGES_PER_WINDOW, WINDOW_SECONDS, WRITES_PER_WINDOW, RateLimiter
 from .store import Store
+from .traduccion import Translations
 
 log = logging.getLogger(__name__)
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -46,10 +47,26 @@ class NewThread(BaseModel):
     body: str = Field(max_length=12000)
     community: str | None = Field(default=None, max_length=64)
     ranking: str | None = Field(default=None, max_length=64)
+    # El idioma en que se escribe (el de la página). Si falta, español.
+    lang: str | None = Field(default=None, max_length=8)
 
 
 class NewPost(BaseModel):
     body: str = Field(max_length=12000)
+    lang: str | None = Field(default=None, max_length=8)
+
+
+class TranslateRequest(BaseModel):
+    target_kind: Literal["post", "thread"]
+    target_id: int
+    lang: str = Field(max_length=8)
+
+
+class CatalogTranslation(BaseModel):
+    source: str = Field(max_length=4000)
+    lang: str = Field(max_length=8)
+    text: str = Field(max_length=4000)
+    reviewed: bool = True
 
 
 class NewReport(BaseModel):
@@ -94,6 +111,7 @@ class NewRound(BaseModel):
 class NewNomination(BaseModel):
     name: str = Field(max_length=200)
     description: str = Field(max_length=4000)
+    lang: str | None = Field(default=None, max_length=8)
 
 
 class Support(BaseModel):
@@ -129,7 +147,8 @@ class ContactStatus(BaseModel):
 
 
 def create_app(store: Store | None = None, settings: Settings | None = None,
-               forum: Forum | None = None, contact: Contact | None = None) -> FastAPI:
+               forum: Forum | None = None, contact: Contact | None = None,
+               translations: Translations | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     if store is None:
         from .db import open_pool
@@ -143,6 +162,10 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         )
     if contact is None:
         contact = Contact(store.pool, secret=settings.contact_key())
+    if translations is None:
+        translations = Translations(store.pool, settings.translator(), settings.translate_limits(),
+                                    secret=settings.contact_key())
+    tr = translations
     # La documentación automática solo se muestra si se pide (VR_API_DOCS).
     docs = settings.api_docs
     app = FastAPI(title="voteRanking indexer", docs_url="/docs" if docs else None,
@@ -197,6 +220,12 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def viewer(authorization: str | None) -> dict | None:
         return forum.session(token(authorization))
 
+    def with_ranking(thread: dict, lang: str | None) -> dict:
+        """El ranking de un hilo, con su pregunta en el idioma de la página."""
+        if thread.get("ranking"):
+            return {**thread, "ranking": tr.localize(thread["ranking"], lang)}
+        return thread
+
     def found(value):
         if value is None:
             raise HTTPException(404, "Ese ranking no existe")
@@ -220,22 +249,22 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         }
 
     @app.get("/rankings")
-    def rankings() -> list[dict]:
-        return store.rankings()
+    def rankings(lang: str | None = None) -> list[dict]:
+        return tr.localize(store.rankings(), lang)
 
     @app.get("/rankings/{community}/{ranking}")
     def ranking(community: str, ranking: str, view: Literal["today", "alltime"] = "today",
-                season: int | None = None) -> list[dict]:
+                season: int | None = None, lang: str | None = None) -> list[dict]:
         """`view=today`: la temporada que corre. `view=alltime`: el histórico."""
-        return found(store.ranking(community, ranking, view, season))
+        return tr.localize(found(store.ranking(community, ranking, view, season)), lang)
 
     @app.get("/rankings/{community}/{ranking}/info")
-    def info(community: str, ranking: str) -> dict:
-        return found(store.ranking_info(community, ranking))
+    def info(community: str, ranking: str, lang: str | None = None) -> dict:
+        return tr.localize(found(store.ranking_info(community, ranking)), lang)
 
     @app.get("/rankings/{community}/{ranking}/history")
-    def history(community: str, ranking: str, season: int | None = None) -> dict:
-        return found(store.history(community, ranking, season))
+    def history(community: str, ranking: str, season: int | None = None, lang: str | None = None) -> dict:
+        return tr.localize(found(store.history(community, ranking, season)), lang)
 
     @app.get("/rankings/{community}/{ranking}/wallet/{wallet}")
     def wallet(
@@ -244,11 +273,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         return store.wallet_status(wallet, community, ranking, chain)
 
     @app.get("/wallets/{wallet}/votes")
-    def wallet_votes(wallet: str, chain: str = "xrpl-testnet", limit: int = 30) -> dict:
+    def wallet_votes(wallet: str, chain: str = "xrpl-testnet", limit: int = 30, lang: str | None = None) -> dict:
         """Los rankings donde una wallet tiene votos vigentes esta temporada
         (la página "Mis votos"). Es lo mismo que ya es público en cada ranking,
         reunido por wallet."""
-        return store.wallet_rankings(wallet[:128], chain[:64], max(1, min(limit, 50)))
+        return tr.localize(store.wallet_rankings(wallet[:128], chain[:64], max(1, min(limit, 50))), lang)
 
     @app.get("/votes/{chain}/{tx_hash}")
     def vote(chain: str, tx_hash: str) -> dict:
@@ -257,32 +286,44 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         return {"found": False} if verdict is None else {"found": True, **verdict}
 
     @app.get("/rankings/{community}/{ranking}/radar")
-    def radar(community: str, ranking: str, view: Literal["today", "alltime"] = "today") -> dict:
+    def radar(community: str, ranking: str, view: Literal["today", "alltime"] = "today",
+              lang: str | None = None) -> dict:
         """Cada candidato en el ranking general y en sus dimensiones."""
-        return found(store.radar(community, ranking, view))
+        return tr.localize(found(store.radar(community, ranking, view)), lang)
 
     @app.get("/search")
-    def search(q: str = "", limit: int = 20) -> dict:
-        """Rankings, candidatos y nodos de la red que coinciden con `q`."""
-        return store.search(q[:100], max(1, min(limit, 50)))
+    def search(q: str = "", limit: int = 20, lang: str | None = None) -> dict:
+        """Rankings, candidatos y nodos de la red que coinciden con `q`.
+
+        Con `lang`, también encuentra lo que coincide con la traducción (quien
+        busca "monster" en inglés encuentra lo escrito en español)."""
+        q, limit = q[:100], max(1, min(limit, 50))
+        found_ = store.search(q, limit)
+        for source in tr.search_sources(q, lang):
+            more = store.search(source, limit)
+            for key in ("rankings", "candidates", "nodes"):
+                have = {repr(sorted(x.items())) for x in found_.get(key, [])}
+                found_[key] = found_.get(key, []) + [x for x in more.get(key, []) if repr(sorted(x.items())) not in have]
+                found_[key] = found_[key][:limit]
+        return tr.localize(found_, lang)
 
     @app.get("/trends")
-    def trends(days: int = 7, limit: int = 6) -> dict:
+    def trends(days: int = 7, limit: int = 6, lang: str | None = None) -> dict:
         """Lo más votado de los últimos días, con podio y quién sube."""
-        return store.trends(max(1, min(days, 90)), max(1, min(limit, 24)))
+        return tr.localize(store.trends(max(1, min(days, 90)), max(1, min(limit, 24))), lang)
 
     @app.get("/home")
-    def home() -> dict:
+    def home(lang: str | None = None) -> dict:
         """La portada: el ranking general de temas y el pulso para la fiesta."""
-        return store.home()
+        return tr.localize(store.home(), lang)
 
     @app.get("/timeline")
-    def timeline(limit: int = 200) -> list[dict]:
-        return store.timeline(max(1, min(limit, 1000)))
+    def timeline(limit: int = 200, lang: str | None = None) -> list[dict]:
+        return tr.localize(store.timeline(max(1, min(limit, 1000))), lang)
 
     @app.get("/network")
-    def network() -> dict:
-        return store.network()
+    def network(lang: str | None = None) -> dict:
+        return tr.localize(store.network(), lang)
 
     # ================= Foro =================
 
@@ -303,6 +344,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/foro/config")
     def forum_config() -> dict:
         return {"practice_login": forum.practice_login_enabled, "rules": asdict(forum.rules),
+                "translation": tr.enabled,
                 "project_account": forum.project_account,
                 "report_reasons": list(REPORT_REASONS)}
 
@@ -318,21 +360,22 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.get("/foro/hilos")
     def threads(kind: str | None = None, community: str | None = None, ranking: str | None = None,
-                before: int | None = None, limit: int = 30, authorization: str | None = Auth) -> list[dict]:
-        return forum.threads(viewer(authorization), kind, community, ranking, limit, before)
+                before: int | None = None, limit: int = 30, lang: str | None = None,
+                authorization: str | None = Auth) -> list[dict]:
+        return [with_ranking(t, lang) for t in forum.threads(viewer(authorization), kind, community, ranking, limit, before)]
 
     @app.get("/foro/hilos/{thread_id}")
-    def thread(thread_id: int, authorization: str | None = Auth) -> dict:
-        return forum.thread(thread_id, viewer(authorization))
+    def thread(thread_id: int, lang: str | None = None, authorization: str | None = Auth) -> dict:
+        return with_ranking(forum.thread(thread_id, viewer(authorization)), lang)
 
     @app.post("/foro/hilos")
     def new_thread(body: NewThread, authorization: str | None = Auth) -> dict:
         return forum.create_thread(viewer(authorization), body.kind, body.title, body.body,
-                                   body.community, body.ranking)
+                                   body.community, body.ranking, lang=body.lang)
 
     @app.post("/foro/hilos/{thread_id}/mensajes")
     def new_post(thread_id: int, body: NewPost, authorization: str | None = Auth) -> dict:
-        return forum.reply(viewer(authorization), thread_id, body.body)
+        return forum.reply(viewer(authorization), thread_id, body.body, lang=body.lang)
 
     @app.delete("/foro/mensajes/{post_id}")
     def delete_post(post_id: int, authorization: str | None = Auth) -> dict:
@@ -384,7 +427,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.post("/foro/rankings/{community}/{ranking}/postulaciones")
     def nominate(community: str, ranking: str, body: NewNomination, authorization: str | None = Auth) -> dict:
-        return forum.nominate(viewer(authorization), community, ranking, body.name, body.description)
+        return forum.nominate(viewer(authorization), community, ranking, body.name, body.description,
+                              lang=body.lang)
 
     @app.post("/foro/postulaciones/{nomination_id}/apoyo")
     def support(nomination_id: int, body: Support, authorization: str | None = Auth) -> dict:
@@ -407,6 +451,23 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def anchor(community: str, ranking: str, number: int, body: Anchor,
                authorization: str | None = Auth) -> dict:
         return forum.anchor(viewer(authorization), community, ranking, number, body.tx_hash)
+
+    # ================= Traducciones =================
+    # Vive bajo /foro para llegar por el puente de la web, que pone el límite
+    # por visitante. Traducir un mensaje no pide wallet; revisar el catálogo
+    # es del staff.
+
+    @app.post("/foro/traducir")
+    def translate(body: TranslateRequest, x_vr_visitante: str | None = Header(default=None)) -> dict:
+        return tr.forum(body.target_kind, body.target_id, body.lang, visitor=(x_vr_visitante or "")[:64] or None)
+
+    @app.get("/foro/traducciones")
+    def review(lang: str, status: str | None = None, authorization: str | None = Auth) -> dict:
+        return {**tr.review_list(viewer(authorization), lang, status), "usage": tr.usage(viewer(authorization))}
+
+    @app.post("/foro/traducciones")
+    def save_translation(body: CatalogTranslation, authorization: str | None = Auth) -> dict:
+        return tr.save(viewer(authorization), body.source, body.lang, body.text, body.reviewed)
 
     # ================= Contacto =================
     # Vive bajo /foro para llegar por el mismo puente de la web, que solo
