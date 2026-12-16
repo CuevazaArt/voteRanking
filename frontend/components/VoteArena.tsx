@@ -13,6 +13,7 @@ import { cue } from "@/lib/sound";
 import type { RankingRow } from "@/lib/types";
 import {
   emptyStatus, formatXrp, myVotes, practiceStatus, practiceVote, verdictFromStatus, waitText, withPracticeVotes,
+  faltaParaMover,
   type PracticeRules, type PracticeVote, type VoteVerdict, type WalletStatus,
 } from "@/lib/vote";
 import AnimatedNumber from "./AnimatedNumber";
@@ -222,7 +223,7 @@ export default function VoteArena({
       ) : (
         <p className="summary">
           <Rico
-            frase={t.gratisCon(now >= free.can_move_at, waitText(free.can_move_at - now, todos.tiempo))}
+            frase={t.gratisCon(faltaParaMover(free, now) === 0, waitText(faltaParaMover(free, now), todos.tiempo))}
             con={{ nombre: <strong>{nameOf(free.candidate)}</strong> }}
           />{" "}
           {t.pagados(paidLeft, status.max_paid_votes, formatXrp(status.next_cost_drops, todos.localidad))}{" "}

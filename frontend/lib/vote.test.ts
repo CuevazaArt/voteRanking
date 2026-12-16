@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import {
   celebrationPower, emptyStatus, formatCost, formatXrp, myVotes, paymentDrops, practiceStatus,
   practiceVote, rejectionText, shortAddress, walletLabel, verdictFromStatus, voteChoices, voteCostDrops, waitText, withPracticeVotes,
+  faltaParaMover,
   type PracticeRules, type PracticeVote,
 } from "./vote.ts";
 import { EN } from "./i18n/en.ts";
@@ -189,4 +190,14 @@ test("sin identificador del pago, el veredicto sale del cambio en la wallet", ()
   // El primer voto de una wallet es el gratis.
   const first = verdictFromStatus(emptyStatus(), { ...emptyStatus(), votes: 1 }, "merlin", false);
   assert.deepEqual([first?.kind, first?.vote_number], ["free", 1]);
+});
+
+test("justo después de votar, la espera para mover es la de la regla aunque el reloj vaya atrasado", () => {
+  const free = { cast_at: 1000, can_move_at: 1000 + 7 * 86400 };
+  // El reloj de la página se quedó 20 segundos antes del voto.
+  assert.equal(faltaParaMover(free, 980), 7 * 86400);
+  assert.equal(waitText(faltaParaMover(free, 980), T), "7 días");
+  // Con el reloj al día cuenta desde ahora, y pasada la espera no queda nada.
+  assert.equal(faltaParaMover(free, 1000 + 86400), 6 * 86400);
+  assert.equal(faltaParaMover(free, 1000 + 8 * 86400), 0);
 });

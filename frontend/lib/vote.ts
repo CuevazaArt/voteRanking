@@ -114,6 +114,16 @@ export function waitText(seconds: number, t: WaitTexts): string {
   return t.menosDeUnMinuto;
 }
 
+/**
+ * Segundos que faltan para mover el voto gratis. El reloj de la página se
+ * pone al día cada medio minuto, así que justo después de votar puede ir
+ * por detrás del voto: entonces cuenta desde el voto, no desde un reloj
+ * viejo que diría "8 días" con una espera de 7.
+ */
+export function faltaParaMover(free: { cast_at: number; can_move_at: number }, reloj: number): number {
+  return Math.max(0, free.can_move_at - Math.max(reloj, free.cast_at));
+}
+
 // ---- Qué puede hacer el fan con un candidato ----
 
 export type VoteChoice =
