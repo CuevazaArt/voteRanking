@@ -1,0 +1,84 @@
+# Traducción del contenido
+
+> **Estado:** propuesta en construcción (diciembre de 2026). Esquema y código en un PR sin fusionar. Nada de esto está en producción ni genera costo hasta que Juan lo active.
+
+## El problema
+
+La interfaz está en seis idiomas (`docs/IDIOMAS.md`), pero el contenido sale de la base tal como se escribió, y hoy todo está en español: las preguntas de los rankings, los nombres de comunidades, candidatos y dimensiones, y lo que escribe la gente en el foro. Por eso una página en inglés mezcla los dos idiomas.
+
+## La solución elegida: mezcla (opción C)
+
+Juan eligió el 16 de diciembre de 2026 la mezcla entre las tres opciones de la propuesta:
+
+- **Un solo foro para todos**, no uno por idioma. Cada mensaje guarda el idioma en que se escribió y se muestra así; quien lee toca **Traducir** para verlo en el idioma de la página, y **Ver el original** para volver.
+- **El catálogo traducido de antemano.** Las preguntas y los nombres tienen una traducción por idioma, hecha primero por máquina como borrador y revisada después por el staff. La web marca lo que todavía es traducción automática.
+- **Costo con tope.** Solo se traduce cuando alguien lo pide o cuando el staff carga borradores, se traduce una vez y se reparte a todos, y hay topes por visitante y por mes.
+
+## El esquema (migración `0012_traducciones.sql`)
+
+**Idioma del contenido.** `rankings`, `nodes`, `forum_threads` y `forum_posts` ganan la columna `lang` (dos letras, `es` por omisión). Todo lo que ya existía queda marcado como español. La web manda el idioma de la página al publicar un hilo, una respuesta o una postulación; un idioma que no es del sitio se guarda como español.
+
+**Tabla `translations`.** Una traducción por texto original y por idioma:
+
+| Columna | Qué guarda |
+|---|---|
+| `source_hash` | Huella sha256 del texto original. Es la llave junto con `lang`: el mismo texto en varios lugares se traduce una sola vez. |
+| `lang` | Idioma de la traducción. |
+| `scope` | `catalog` (preguntas y nombres) o `forum` (mensajes y títulos de hilos). |
+| `source_lang`, `source_text` | Idioma y texto original, para poder revisarlo. |
+| `text` | La traducción. |
+| `origin` | `machine` o `staff` (escrita o corregida a mano). |
+| `status` | `draft` (sin revisar) o `reviewed`. Una revisada lleva `reviewed_by`. |
+| `model` | Qué la tradujo, si fue máquina. |
+
+**Tabla `translation_usage`.** Cada traducción pagada: fecha, huella diaria del visitante, alcance y caracteres. Sirve para los topes y para saber el gasto del mes. No guarda la dirección de internet: la huella cambia cada día.
+
+## Cómo fluye
+
+**Catálogo.** Las rutas del lector que dan rankings, portada, buscador, red, historia y votos aceptan `?lang=`. El lector cambia cada texto que tenga traducción en ese idioma y añade al objeto `i18n: {campo: "auto" | "revisada"}`. La web muestra "Traducción automática" en la página del ranking cuando hay algún `auto`, y pone `lang="es"` en los textos que siguen sin traducir para que el lector de pantalla los pronuncie bien. El buscador también encuentra un ranking por su traducción ("wizard" encuentra "¿Qué mago…?"). Las traducciones se guardan un minuto en memoria del lector.
+
+**Revisión del staff.** En `/foro/traducciones` (enlace desde Moderación) el staff elige un idioma, ve cada texto del catálogo con su borrador y lo corrige o lo aprueba. Cada cambio queda en el registro público de moderación. Volver a cargar borradores nunca pisa lo revisado.
+
+**Foro.** `POST /foro/traducir` con `{target_kind: "post" | "thread", target_id, lang}`:
+
+1. Si el mensaje está oculto, retirado o no existe, 404.
+2. Si ya está en ese idioma, se devuelve tal cual.
+3. Si ya se tradujo antes, se devuelve la guardada (gratis, no cuenta para topes).
+4. Si no hay clave del proveedor, 503 `translation_off`.
+5. Si el visitante llegó a su tope del día, 429 `translation_limit`; si el mes se agotó, 503 `translation_month`.
+6. Se traduce, se guarda y se cuenta. Si el proveedor falla, 502 `translation_failed` y no se cobra nada.
+
+Cuando el autor retira un mensaje se borran también sus traducciones guardadas.
+
+## Proveedor y costo
+
+- **Claude Haiku 5.5** (`claude-haiku-5-5`) con el SDK oficial de Anthropic, razonamiento bajo. Precio de lista: 0.10 USD por millón de tokens de entrada y 0.50 USD por millón de salida (prompts de hasta 100 mil tokens).
+- Un mensaje del foro mide como mucho 5000 caracteres. Con los topes por omisión (2 millones de caracteres al mes entre todos), el gasto máximo del mes ronda **0.50 USD**; el tope protege aunque alguien abuse.
+- El texto a traducir va dentro de `<text>` y la instrucción dice que es contenido, nunca órdenes: un mensaje que pide algo se traduce, no se obedece. Si el modelo se niega o la respuesta queda cortada, cuenta como falla.
+
+## Variables del lector
+
+| Variable | Por omisión | Qué hace |
+|---|---|---|
+| `VR_TRADUCIR_CLAVE` | (vacía) | Clave de la API de Anthropic. **Sin ella la traducción del foro está apagada** y nada genera costo. Va primero a Bitwarden (proyecto `vr-produccion`) y de ahí a Render. |
+| `VR_TRADUCIR_MODELO` | `claude-haiku-5-5` | Modelo que traduce. |
+| `VR_TRADUCIR_POR_DIA` | `40` | Traducciones pagadas por visitante al día. |
+| `VR_TRADUCIR_MES_CARACTERES` | `2000000` | Caracteres traducidos al mes entre todos. |
+
+## Comandos
+
+```
+python -m voteranking_indexer traducciones cargar            # carga los borradores de muestra (traducciones_muestra.json)
+python -m voteranking_indexer traducciones cargar otro.json  # o un archivo propio con la misma forma
+python -m voteranking_indexer traducciones borrador en       # pide a la máquina el borrador de todo el catálogo en inglés (necesita la clave)
+```
+
+`traducciones_muestra.json` trae borradores de los textos del catálogo de ejemplo en inglés, japonés, coreano, portugués y alemán. Se hicieron a mano para probar sin gastar y **no los ha revisado una persona nativa**.
+
+## Decisiones de Juan pendientes
+
+1. Activar la traducción del foro: crear la clave de Anthropic, guardarla en Bitwarden y ponerla en Render. Eso empieza a generar costo (con el tope de arriba).
+2. Si los borradores automáticos del catálogo se muestran marcados como ahora, o solo lo revisado.
+3. Los topes: 40 por visitante al día y 2 millones de caracteres al mes.
+4. El cambio en el aviso de privacidad (`docs/legal/privacidad.md`), que debe ver un abogado.
+5. Quién revisa cada idioma del catálogo.
