@@ -153,8 +153,11 @@ export default function VoteArena({
         rules,
       );
       if (out.verdict.accepted) writePractice(community, ranking, season, out.ledger);
-      const row = withPracticeVotes(rows, out.ledger).find((r) => r.candidate === candidate);
-      return { ...out.verdict, position: row?.position ?? null, candidate_votes: row?.votes ?? null };
+      const row = withPlaces(withPracticeVotes(rows, out.ledger), { recompute: true })
+        .find((r) => r.candidate === candidate);
+      return {
+        ...out.verdict, position: row?.position ?? null, rank: row?.rank ?? null, candidate_votes: row?.votes ?? null,
+      };
     }
     if (!account) return null;
     const before = statusRef.current;
@@ -266,7 +269,7 @@ export default function VoteArena({
                   {rival && <span className="arena-rival">{rivalidadCorta(rival, p.rivalidad)}</span>}
                   {rowNote && <span className="arena-note">{rowNote(r)}</span>}
                 </span>
-                <span className="arena-votes"><AnimatedNumber value={r.votes} />{todos.comun.unidadDeVotos(r.votes)}</span>
+                <span className="arena-votes"><AnimatedNumber value={r.votes} unidad={todos.comun.unidadDeVotos} /></span>
                 <span className="arena-bar" aria-hidden="true">
                   <motion.span animate={{ scaleX: r.votes / top }} initial={false} />
                 </span>

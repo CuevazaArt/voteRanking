@@ -451,6 +451,7 @@ export const JA: Textos = {
     caja: {
       etiqueta: "ランキング、候補、コミュニティを検索",
       ejemplo: "ランキング、候補、コミュニティ…",
+      ejemploCorto: "ランキングや候補…",
       boton: "検索する",
     },
     titulo: "検索",
@@ -679,6 +680,7 @@ export const JA: Textos = {
         responder: "返信するにはログインしてください。読むだけなら不要です。",
         postular: "ノミネートや応援をするにはログインしてください。読むだけなら不要です。",
         equipo: "運営チームの方はログインしてください。読むだけなら不要です。",
+        bandeja: "メッセージを読むには管理者のウォレットでログインしてください。",
       },
     },
     firma: {
@@ -697,7 +699,7 @@ export const JA: Textos = {
       offline: "接続がありません。インターネットを確認して、もう一度お試しください。",
       bad_data: "入力内容を確認してください。形式が合っていないものがあります。",
       no_sign: "このウォレットは、まだフォーラムへのログインに署名できません。",
-      practice_disabled: "このサーバーのフォーラムでは練習用ウォレットを使えません。Xamanを接続してログインしてください。",
+      practice_disabled: "フォーラムでは練習用ウォレットを使えません。書き込みにはXamanが必要ですが、サイトではまだ準備中です。読むのはどなたでもできます。",
       grouping_ranking: "このランキングは各地域の票を合計するものです。ラウンドは各地域のランキングで開きます。",
       entrar: "フォーラムにログインできませんでした。",
       // Avisos del servidor del foro.
@@ -1282,7 +1284,7 @@ export const JA: Textos = {
         subio: (de: number, a: number) => `{nombre}が${lugar(de)}から${lugar(a)}に上がりました。`,
         bajo: (de: number, a: number) => `{nombre}が${lugar(de)}から${lugar(a)}に下がりました。`,
         sumo: (n: number, puesto: number) => `{nombre}は${votos(n)}増えて、${lugar(puesto)}のままです。`,
-        nada: "お気に入りの順位に動きはありませんでした。",
+        nada: (hace: string) => `前回の訪問（${hace}）から、お気に入りの順位に動きはありませんでした。`,
       },
       practica: "練習モード：この票はこのブラウザにだけ保存されます。",
       privacidad:

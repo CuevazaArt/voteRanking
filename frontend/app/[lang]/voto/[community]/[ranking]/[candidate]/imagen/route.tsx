@@ -3,6 +3,7 @@ import { fetchRanking, fetchRankingInfo } from "@/lib/api";
 import { displayName } from "@/lib/explorer";
 import { textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
+import { withPlaces } from "@/lib/places";
 import { PAPELES, VERBENA } from "@/lib/verbena";
 
 type Params = Promise<{ lang: string; community: string; ranking: string; candidate: string }>;
@@ -17,7 +18,7 @@ export async function GET(_request: Request, { params }: { params: Params }) {
   const { lang, community, ranking, candidate } = await params;
   const t = textos(lang).compartido;
   const [info, rows] = await Promise.all([fetchRankingInfo(community, ranking), fetchRanking(community, ranking)]);
-  const row = rows.data.find((r) => r.candidate === candidate);
+  const row = withPlaces(rows.data).find((r) => r.candidate === candidate);
   if (!info.data || !row) return new Response(t.noExiste, { status: 404 });
   const name = displayName(row);
   const accent = colorFor(candidate);
@@ -65,7 +66,7 @@ export async function GET(_request: Request, { params }: { params: Params }) {
         >
           <div style={{ display: "flex", fontWeight: 800 }}>voteRanking</div>
           <div style={{ display: "flex", color: VERBENA.cempasuchil }}>
-            {t.pieDeImagen(row.position, row.votes)}
+            {t.pieDeImagen(row.rank, row.votes)}
           </div>
         </div>
       </div>

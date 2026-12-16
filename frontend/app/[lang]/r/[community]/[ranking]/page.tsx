@@ -26,7 +26,7 @@ import {
 import { familiaDe, hermanosDe, papel, porRegion } from "@/lib/familia";
 import { alternativas, conIdioma, idiomaDe, textos, type Textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
-import { withPlaces } from "@/lib/places";
+import { placeShown, withPlaces } from "@/lib/places";
 import { idiomaDeRegion, regionDeIdioma } from "@/lib/regiones";
 import { siguientes } from "@/lib/siguiente";
 import type { RankingInfo, SeasonInfo } from "@/lib/types";
@@ -287,15 +287,15 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
         table={agrupa ? {
           caption: t.regiones.grafica.tabla,
           headers: [col.candidato, col.lugar, t.regiones.grafica.total, ...series.map((g) => g.nombre), col.fans],
-          rows: rows.data.map((r, i) => [displayName(r), r.position, r.votes, ...series.map((g) => g.votos[i] ?? 0), r.fans]),
+          rows: rows.data.map((r, i) => [displayName(r), placeShown(r), r.votes, ...series.map((g) => g.votos[i] ?? 0), r.fans]),
         } : {
           caption: view === "alltime" ? t.grafica.posicionesHistorico : t.grafica.posicionesDeTemporada(season?.number ?? 0),
           headers: view === "alltime"
             ? [col.candidato, col.lugar, col.votos, col.fans, col.temporadasConVotos]
             : [col.candidato, col.lugar, col.votos, col.gratis, col.pagados, col.fans],
           rows: rows.data.map((r) => view === "alltime"
-            ? [displayName(r), r.position, r.votes, r.fans, r.seasons ?? 0]
-            : [displayName(r), r.position, r.votes, r.free_votes ?? "", r.paid_votes ?? "", r.fans]),
+            ? [displayName(r), placeShown(r), r.votes, r.fans, r.seasons ?? 0]
+            : [displayName(r), placeShown(r), r.votes, r.free_votes ?? "", r.paid_votes ?? "", r.fans]),
         }}
       >
         {series.length ? <RegionBars rows={rows.data} regiones={series} /> : <RankingBars rows={rows.data} />}

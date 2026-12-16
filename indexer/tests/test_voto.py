@@ -24,6 +24,22 @@ def test_verdict_of_a_vote_that_counted(store, magos):
     assert verdict["moved"] is False and verdict["moved_from"] is None
 
 
+def test_tied_candidates_share_the_place_shown(store, magos):
+    """Con los mismos votos, el mismo lugar: el veredicto y la búsqueda dicen 1º
+    a los dos, aunque el orden único (position) ponga a uno segundo."""
+    store.ingest("xrpl-testnet", [
+        vote("AA11", "w1", "merlin", "2026-08-01 10:00"),
+        vote("BB22", "w2", "gandalf", "2026-08-01 10:05"),
+    ], None)
+    first, second = store.vote_verdict("AA11"), store.vote_verdict("BB22")
+    assert {first["position"], second["position"]} == {1, 2}
+    assert (first["rank"], second["rank"]) == (1, 1)
+    places = {slug: store.search(slug)["candidates"][0]["rankings"][0]
+              for slug in ("merlin", "gandalf", "dumbledore")}
+    assert {s: (p["rank"], p["votes"]) for s, p in places.items()} == {
+        "merlin": (1, 1), "gandalf": (1, 1), "dumbledore": (3, 0)}
+
+
 def test_verdict_explains_why_a_payment_did_not_count(store, magos):
     store.ingest("xrpl-testnet", [
         vote("A", "w1", "merlin", "2026-08-01 10:00"),
@@ -37,6 +53,7 @@ def test_verdict_explains_why_a_payment_did_not_count(store, magos):
     assert (underpaid["cost_drops"], underpaid["paid_drops"]) == (1000, 500)
     # Un pago que no contó no presume posición.
     assert underpaid["position"] is None and underpaid["candidate_votes"] is None
+    assert underpaid["rank"] is None
     assert store.vote_verdict("D")["reason"] == engine.UNKNOWN_CANDIDATE
 
 

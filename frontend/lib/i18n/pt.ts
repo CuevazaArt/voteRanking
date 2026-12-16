@@ -458,6 +458,7 @@ export const PT: Textos = {
     caja: {
       etiqueta: "Busque um ranking, um candidato ou uma comunidade",
       ejemplo: "Busque um ranking, um candidato, uma comunidade…",
+      ejemploCorto: "Ranking ou candidato…",
       boton: "Buscar",
     },
     titulo: "Buscar",
@@ -690,6 +691,7 @@ export const PT: Textos = {
         responder: "Entre para responder. Para ler, não precisa entrar.",
         postular: "Entre para indicar ou apoiar. Para ler, não precisa entrar.",
         equipo: "Entre se você é da equipe. Para ler, não precisa entrar.",
+        bandeja: "Entre com a carteira do admin para ler as mensagens.",
       },
     },
     firma: {
@@ -708,7 +710,7 @@ export const PT: Textos = {
       offline: "Sem conexão. Confira sua internet e tente de novo.",
       bad_data: "Confira os dados: algo não está no formato esperado.",
       no_sign: "Esta carteira ainda não pode assinar para entrar no fórum.",
-      practice_disabled: "Este servidor não aceita carteiras de treino no fórum. Conecte o Xaman para entrar.",
+      practice_disabled: "O fórum não aceita carteiras de treino. Para escrever será preciso o Xaman, que ainda não está pronto no site. Ler continua aberto para todos.",
       grouping_ranking: "Este ranking soma os votos das suas regiões: as rodadas são abertas no ranking de cada região.",
       entrar: "Não deu para entrar no fórum.",
       // Códigos del servidor del foro (FORUM_CODES).
@@ -1298,7 +1300,7 @@ export const PT: Textos = {
         subio: (de: number, a: number) => `{nombre} subiu do ${lugar(de)} para o ${lugar(a)} lugar.`,
         bajo: (de: number, a: number) => `{nombre} caiu do ${lugar(de)} para o ${lugar(a)} lugar.`,
         sumo: (n: number, puesto: number) => `{nombre} ganhou ${votos(n)} e continua no ${lugar(puesto)} lugar.`,
-        nada: "Nada mudou entre seus favoritos.",
+        nada: (hace: string) => `Desde sua última visita (${hace}), nada mudou entre seus favoritos.`,
       },
       practica: "Modo de treino: estes votos ficam só neste navegador.",
       privacidad:

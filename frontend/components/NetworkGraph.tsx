@@ -52,6 +52,8 @@ export default function NetworkGraph({ network }: { network: Network }) {
     series: [{
       type: "graph",
       layout: "force",
+      // Deja libre la franja de abajo para que la leyenda no tape nodos.
+      top: 8, bottom: 48,
       roam: true,
       draggable: true,
       label: { show: true, position: "right", color: GRAFICA.texto, fontSize: 11 },

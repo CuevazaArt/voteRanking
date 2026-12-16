@@ -592,7 +592,10 @@ class Store:
                 "SELECT v.accepted, v.reason, v.kind, v.vote_number, v.cost, v.cast_at, "
                 "       v.moved_from_tx IS NOT NULL AS moved, cv.amount, cv.community, cv.ranking, "
                 "       cv.candidate, w.address AS wallet, s.number AS season, "
-                "       st.position, st.votes AS candidate_votes, pn.slug AS moved_from "
+                "       st.position, st.votes AS candidate_votes, pn.slug AS moved_from, "
+                # El lugar que se muestra: con los mismos votos, el mismo (1, 1, 3).
+                "       (SELECT count(*) + 1 FROM standings o WHERE o.season_id = st.season_id "
+                "          AND o.votes > st.votes) AS rank "
                 "FROM chain_votes cv "
                 "JOIN votes v ON v.chain = cv.chain AND v.tx_hash = cv.tx_hash "
                 "JOIN wallets w ON w.id = cv.wallet_id "
@@ -625,6 +628,7 @@ class Store:
             "season": row["season"],
             # Cómo va su candidato ahora mismo en esa temporada (solo si contó).
             "position": row["position"] if row["accepted"] else None,
+            "rank": row["rank"] if row["accepted"] and row["position"] is not None else None,
             "candidate_votes": _num(row["candidate_votes"]) if row["accepted"] and row["candidate_votes"] is not None else None,
         }
 
@@ -737,12 +741,14 @@ class Store:
             # Dónde compite cada nodo encontrado y en qué lugar va hoy.
             places = conn.execute(
                 "SELECT rc.node_id, c.slug::text AS community, r.slug::text AS ranking, r.title, "
-                "       st.position, st.votes "
+                "       st.position, st.rank, st.votes "
                 "FROM ranking_candidates rc JOIN rankings r ON r.id = rc.ranking_id "
                 "JOIN nodes c ON c.id = r.community_id "
                 "LEFT JOIN seasons s ON s.ranking_id = r.id AND s.starts_at <= now() "
                 "     AND (s.ends_at IS NULL OR s.ends_at > now()) "
-                "LEFT JOIN LATERAL season_standings_at(s.id, now()) st "
+                # rank(): el lugar que se muestra, con los mismos votos el mismo (1, 1, 3).
+                "LEFT JOIN LATERAL (SELECT x.*, rank() OVER (ORDER BY x.votes DESC) AS rank "
+                "     FROM season_standings_at(s.id, now()) x) st "
                 "     ON st.candidate_id = rc.id "
                 "WHERE rc.node_id = ANY(%s) AND rc.retired_at IS NULL AND rc.joined_at <= now() "
                 "  AND r.status <> 'archived' "

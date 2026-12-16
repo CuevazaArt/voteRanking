@@ -39,6 +39,8 @@ export type VoteVerdict = {
   cost_drops: number | null;
   candidate: string;
   position?: number | null;
+  /** El lugar que se muestra: con los mismos votos, el mismo (1, 1, 3). */
+  rank?: number | null;
   candidate_votes?: number | null;
 };
 

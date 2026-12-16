@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { medal, withPlaces } from "./places.ts";
+import { medal, placeShown, withPlaces } from "./places.ts";
 
 const rows = (...votes: number[]) => votes.map((v, i) => ({ position: i + 1, votes: v }));
 
@@ -33,4 +33,11 @@ test("sin votos no hay medalla", () => {
   assert.equal(medal(1, 4), "🥇");
   assert.equal(medal(3, 1), "🥉");
   assert.equal(medal(4, 9), null);
+});
+
+test("el lugar que se muestra es el compartido; si no llega, el orden único", () => {
+  assert.equal(placeShown({ rank: 1, position: 2 }), 1);
+  assert.equal(placeShown({ position: 2 }), 2);
+  assert.equal(placeShown({ rank: null, position: 3 }), 3);
+  assert.equal(placeShown({}), null);
 });
