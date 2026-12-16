@@ -1066,29 +1066,97 @@ export const DE: Textos = {
   /** La guía para crear una wallet de prueba. `{b:…}` va en negritas.
    * Los nombres de los menús de Xaman se quedan en inglés, como salen en la app. */
   guia: {
-    titulo: "Erstell deine Test-Wallet",
+    titulo: "Deine Wallet und deine erste Stimme",
     descripcion:
-      "So bekommst du eine Xaman-Wallet im XRPL Testnet, um auf voteRanking abzustimmen – ohne echtes Geld.",
+      "Anleitung für Einsteiger: was eine Wallet ist, wie du mit Xaman kostenlos eine im XRPL Testnet anlegst und wie du auf voteRanking zum ersten Mal abstimmst.",
     entrada:
-      "Zum Abstimmen brauchst du eine Wallet. In dieser Phase passiert alles im XRPL Testnet: einem Netzwerk "
-      + "zum Ausprobieren, in dem XRP nur zum Testen da ist und kein Geld wert ist. Du musst nichts kaufen.",
-    pasos: {
-      titulo: "Sechs Schritte",
+      "Du musst nichts über Blockchain oder Krypto wissen. Hier erklären wir alles von Anfang an, Schritt für Schritt. "
+      + "Im Moment passiert alles in einem Übungsnetz: Du nutzt kein echtes Geld und musst nichts kaufen.",
+    palabras: {
+      titulo: "Zuerst acht Wörter",
+      entrada: "Diese Wörter liest du in der Anleitung und in Xaman. Das bedeuten sie:",
       lista: [
-        "Installiere {b:Xaman} aus dem offiziellen App-Store auf deinem Handy und leg in der App ein neues Konto an. "
-        + "Nimm ein neues Konto nur zum Testen, keins, auf dem echtes XRP liegt.",
-        "Xaman gibt dir geheime Wörter oder Zahlen, mit denen du dein Konto wiederherstellen kannst. Schreib sie "
-        + "auf Papier. {b:Gib sie niemals weiter}: Weder voteRanking noch irgendein Support fragt dich danach.",
-        "Öffne in Xaman {b:Settings}, dann {b:Advanced}, und schalte {b:Developer mode} ein.",
-        "Geh zurück zur Startansicht, tipp auf den Netzwerk-Knopf (oben rechts) und wähl {b:XRPL Testnet}.",
-        "Tipp auf {b:Activate your account} und folg den Hinweisen. Danach siehst du Test-XRP auf deinem Konto. "
-        + "Bietet die App das nicht an, kannst du es dir beim {llave:Test-XRP-Faucet von xrpl.org} holen.",
-        "Komm zurück zu voteRanking, öffne ein Ranking und tipp auf {b:Abstimmen}. Die Seite bittet dich dann, "
-        + "Xaman zu verbinden und deine Stimme dort zu signieren.",
+        {
+          palabra: "Blockchain",
+          explicacion:
+            "Ein riesiges Heft, das Tausende Computer gemeinsam führen. Was dort steht, lässt sich weder löschen noch ändern, "
+            + "und alle können es lesen. Deshalb kann niemand bei den Stimmen schummeln.",
+        },
+        {
+          palabra: "XRPL",
+          explicacion: "Der Name des Hefts, das voteRanking nutzt: XRP Ledger. Seine Währung heißt XRP.",
+        },
+        {
+          palabra: "Testnet",
+          explicacion:
+            "Die Übungskopie von XRPL. Sie funktioniert genauso, aber ihr XRP ist Spielgeld: Es ist nichts wert und gratis.",
+        },
+        {
+          palabra: "Wallet",
+          explicacion:
+            "Deine digitale Geldbörse. Sie bewahrt dein XRP auf und lässt dich signieren. {b:Xaman} ist eine kostenlose Wallet-App fürs Handy.",
+        },
+        {
+          palabra: "Adresse",
+          explicacion:
+            "Der öffentliche Name deiner Wallet, wie eine Kontonummer. Sie beginnt mit dem Buchstaben r. Du kannst sie ruhig zeigen.",
+        },
+        {
+          palabra: "Geheimer Satz",
+          explicacion:
+            "Die Wörter, die Xaman dir gibt, um deine Wallet wiederherzustellen. Sie sind wie dein Haustürschlüssel: "
+            + "Wer sie hat, bekommt deine Wallet. {b:Zeig sie niemals jemandem}.",
+        },
+        {
+          palabra: "Signieren",
+          explicacion:
+            "Mit dem Handy sagen: „Ja, das war ich.“ Jede Stimme wird in Xaman signiert, und ohne deine Signatur kann niemand für dich abstimmen.",
+        },
+        {
+          palabra: "Faucet",
+          explicacion: "Eine Seite, die Test-XRP verschenkt, wie ein Wasserhahn, den du aufdrehst, wenn du etwas brauchst.",
+        },
+      ],
+    },
+    pasos: {
+      titulo: "Deine Wallet in sechs Schritten",
+      lista: [
+        "Installier {b:Xaman} aus dem offiziellen App-Store auf deinem Handy. Es ist kostenlos.",
+        "Öffne Xaman und leg ein neues Konto an. Nutz es nur zum Ausprobieren, nie eines mit echtem XRP.",
+        "Xaman zeigt dir deinen geheimen Satz. Schreib ihn auf Papier und bewahr ihn gut auf. "
+        + "{b:Mach kein Foto davon und teil ihn nicht}: Weder voteRanking noch ein Support wird dich je danach fragen.",
+        "Schalte den Testmodus ein: Öffne in Xaman {b:Settings}, dann {b:Advanced}, und schalte {b:Developer mode} ein.",
+        "Wechsle ins Übungsnetz: Tippe auf {b:Home} oben rechts auf den Netzwerk-Knopf und wähle {b:XRPL Testnet}.",
+        "Hol dir Test-XRP: Tippe auf {b:Home} auf {b:Activate your account} und dann auf {b:Activate account}. "
+        + "Gleich siehst du dein Spielgeld, meist 1.000 XRP. Falls nicht, kopier deine Adresse, "
+        + "öffne den {grifo:Test-XRP-Faucet von xrpl.org}, wähle {b:Testnet} und drück {b:Get Test XRP}.",
       ],
       nota:
-        "Die Menünamen stehen auf Englisch da, weil sie in Xaman so heißen. "
-        + "Passt etwas nicht, halt dich an die {ayuda:offizielle Xaman-Hilfe}.",
+        "Die Menünamen stehen auf Englisch, weil sie in Xaman so heißen. "
+        + "Wenn etwas nicht passt, folge der {ayuda:offiziellen Hilfe von Xaman}.",
+    },
+    voto: {
+      titulo: "Deine erste Stimme",
+      lista: [
+        "Öffne auf voteRanking ein Ranking und tippe neben deinem Favoriten auf {b:Abstimmen}.",
+        "Tippe auf {b:Xaman verbinden}. Am Computer siehst du einen QR-Code: Scann ihn mit Xaman. Am Handy öffnet sich Xaman über die Seite.",
+        "Wähle {b:Meine Gratis-Stimme an … geben}. Deine erste Stimme jeder Saison kostet nichts.",
+        "Xaman zeigt dir, was du signierst. Prüf zwei Dinge: dass dort {b:XRPL Testnet} steht und dass der Betrag "
+        + "winzig ist (0,000001 XRP bei der Gratis-Stimme).",
+        "Wenn alles stimmt, wisch zum Signieren. Wenn dir etwas komisch vorkommt, brich ab: Dann wird nichts gesendet.",
+        "Geh zurück zu voteRanking. Zuerst siehst du {b:Signiert!} und ein paar Sekunden später {b:Stimme bestätigt!} Fertig, du hast abgestimmt!",
+      ],
+      pagado:
+        "Willst du deinem Favoriten mehr Schwung geben? Du kannst bezahlte Stimmen mit Test-XRP dazugeben. "
+        + "Jede kostet etwas mehr als die vorige, und die Seite zeigt dir den Preis, bevor du signierst.",
+    },
+    cuidado: {
+      titulo: "Drei Regeln für deine Sicherheit",
+      lista: [
+        "Dein geheimer Satz gehört nur dir. Wenn jemand danach fragt, ist es eine Falle.",
+        "voteRanking sieht nie deine Schlüssel: nur deine Adresse und die Stimmen, die du signierst.",
+        "Signier nur, was du verstehst. Zeigt Xaman ein anderes Netz oder einen anderen Betrag, brich ab.",
+      ],
     },
     dudas: {
       titulo: "Häufige Fragen",
@@ -1096,25 +1164,34 @@ export const DE: Textos = {
         {
           pregunta: "Kostet Abstimmen etwas?",
           respuesta:
-            "In jedem Ranking ist deine erste Stimme der Saison gratis, und du kannst sie verschieben. Alle weiteren zahlst "
-            + "du mit Test-XRP, das kein Geld wert ist. Jede Stimme ist eine Mini-Zahlung im Testnet mit einer "
-            + "Notiz, für wen du stimmst: Deshalb können alle die Stimmen nachzählen.",
+            "In jedem Ranking ist deine erste Stimme der Saison gratis, und du kannst sie verschieben. Die weiteren zahlst du mit "
+            + "Test-XRP, das kein Geld wert ist. Jede Stimme ist eine winzige Zahlung im Testnet mit einer Notiz, für wen "
+            + "du stimmst: Deshalb kann jeder die Stimmen zählen.",
+        },
+        {
+          pregunta: "Wenn es gratis ist, warum sagt Xaman, dass ich XRP sende?",
+          respuesta:
+            "Damit die Stimme im Heft landet, muss sie als Zahlung mit ihrer Notiz reisen. "
+            + "Die Gratis-Stimme sendet den kleinsten Betrag, den das Netz annimmt, 0,000001 Test-XRP, plus eine ebenso winzige Gebühr.",
         },
         {
           pregunta: "Kann ich mich ohne Wallet umsehen?",
           respuesta:
-            "Ja. Rankings, Grafiken und Verlauf siehst du, ohne etwas zu verbinden. "
-            + "Die Wallet brauchst du nur zum Abstimmen.",
+            "Ja. Rankings, Diagramme und Verlauf siehst du, ohne etwas zu verbinden. Die Wallet brauchst du nur zum Abstimmen.",
+        },
+        {
+          pregunta: "Was, wenn ich mein Handy verliere?",
+          respuesta:
+            "Installier Xaman auf dem neuen Handy und stell deine Wallet mit deinem geheimen Satz wieder her. Ohne den Satz "
+            + "geht das nicht: Deshalb gehört er auf Papier.",
         },
         {
           pregunta: "Was sieht voteRanking von meiner Wallet?",
-          respuesta:
-            "Nur deine öffentliche Adresse und die Stimmen, die du signierst. "
-            + "Niemals deine Schlüssel: Signiert wird in Xaman.",
+          respuesta: "Nur deine öffentliche Adresse und die Stimmen, die du signierst. Nie deine Schlüssel: Signiert wird in Xaman.",
         },
       ],
     },
-    verRankings: "Rankings ansehen",
+    verRankings: "Zu den Rankings",
   },
 
   /** La página de muestra de la identidad "Verbena". */

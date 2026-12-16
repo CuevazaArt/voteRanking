@@ -1025,28 +1025,97 @@ export const PT: Textos = {
   /** La guía para crear una wallet de prueba. `{b:…}` va en negritas.
    * Los menús de Xaman se quedan en inglés, como salen en la app. */
   guia: {
-    titulo: "Crie sua carteira de teste",
-    descripcion: "Como ter uma carteira Xaman na Testnet da XRPL para votar no voteRanking, sem dinheiro de verdade.",
+    titulo: "Sua carteira e seu primeiro voto",
+    descripcion:
+      "Guia para iniciantes: o que é uma carteira, como criar uma grátis com o Xaman na Testnet da XRPL e como fazer seu primeiro voto no voteRanking.",
     entrada:
-      "Para votar, você precisa de uma carteira (wallet). Nesta fase, tudo acontece na Testnet da XRPL: uma rede "
-      + "de testes em que o XRP é só de teste e não vale dinheiro. Você não precisa comprar nada.",
-    pasos: {
-      titulo: "Seis passos",
+      "Você não precisa saber nada de blockchain nem de criptomoedas. Aqui explicamos tudo do zero, passo a passo. "
+      + "Nesta fase, tudo acontece numa rede de treino: você não usa dinheiro de verdade e não precisa comprar nada.",
+    palabras: {
+      titulo: "Primeiro, oito palavras",
+      entrada: "Você vai ver estas palavras no guia e no Xaman. Elas querem dizer o seguinte:",
       lista: [
-        "Instale o {b:Xaman} no seu celular pela loja de aplicativos oficial e crie uma conta nova dentro "
-        + "do app. Use uma conta nova só para testes, não uma em que você tenha XRP de verdade.",
-        "O Xaman vai te dar umas palavras ou números secretos para recuperar sua conta. Anote tudo no papel e guarde bem. "
-        + "{b:Nunca compartilhe com ninguém}: nem o voteRanking nem ninguém do suporte vai pedir isso.",
-        "No Xaman, abra {b:Settings}, depois {b:Advanced}, e ative o {b:Developer mode}.",
-        "Volte para a tela inicial, toque no botão de rede (em cima, à direita) e escolha {b:XRPL Testnet}.",
-        "Toque em {b:Activate your account} e siga as instruções. No final, você vai ver XRP de teste na sua conta. "
-        + "Se o app não oferecer, dá para pedir no {llave:faucet de XRP de teste do xrpl.org}.",
-        "Volte ao voteRanking, abra um ranking e toque em {b:Votar}. A página vai pedir para você conectar o Xaman "
-        + "e assinar seu voto por lá.",
+        {
+          palabra: "Blockchain",
+          explicacion:
+            "Um caderno gigante compartilhado por milhares de computadores. O que se escreve ali não pode ser apagado nem mudado, "
+            + "e qualquer pessoa pode ler. Por isso ninguém consegue trapacear nos votos.",
+        },
+        {
+          palabra: "XRPL",
+          explicacion: "O nome do caderno que o voteRanking usa: XRP Ledger. A moeda dele se chama XRP.",
+        },
+        {
+          palabra: "Testnet",
+          explicacion:
+            "A cópia de treino da XRPL. Funciona igual, mas o XRP dela é de brinquedo: não vale dinheiro e é de graça.",
+        },
+        {
+          palabra: "Carteira (wallet)",
+          explicacion:
+            "Sua carteira digital. Guarda seu XRP e deixa você assinar. O {b:Xaman} é um app de carteira grátis para o celular.",
+        },
+        {
+          palabra: "Endereço",
+          explicacion:
+            "O nome público da sua carteira, como um número de conta. Começa com a letra r. Pode mostrar sem medo.",
+        },
+        {
+          palabra: "Frase secreta",
+          explicacion:
+            "As palavras que o Xaman te dá para recuperar sua carteira. É como a chave da sua casa: "
+            + "quem tiver fica com sua carteira. {b:Nunca mostre para ninguém}.",
+        },
+        {
+          palabra: "Assinar",
+          explicacion:
+            "Dizer \"sim, fui eu\" pelo celular. Cada voto é assinado no Xaman, e ninguém pode votar por você sem sua assinatura.",
+        },
+        {
+          palabra: "Faucet",
+          explicacion: "Uma página que dá XRP de teste de graça, como uma torneira que você abre quando precisa.",
+        },
+      ],
+    },
+    pasos: {
+      titulo: "Crie sua carteira em seis passos",
+      lista: [
+        "Instale o {b:Xaman} no celular pela loja oficial de apps. É grátis.",
+        "Abra o Xaman e crie uma conta nova. Use só para brincar, nunca uma conta com XRP de verdade.",
+        "O Xaman vai mostrar sua frase secreta. Escreva no papel e guarde bem. "
+        + "{b:Não tire foto nem compartilhe}: nem o voteRanking nem ninguém do suporte vai pedir isso.",
+        "Ligue o modo de testes: no Xaman abra {b:Settings}, depois {b:Advanced}, e ligue {b:Developer mode}.",
+        "Mude para a rede de treino: em {b:Home}, toque no botão de rede no canto superior direito e escolha {b:XRPL Testnet}.",
+        "Peça seu XRP de teste: em {b:Home}, toque em {b:Activate your account} e depois em {b:Activate account}. "
+        + "Em instantes você vai ver seu XRP de brinquedo, normalmente 1.000. Se não aparecer, copie seu endereço, "
+        + "abra o {grifo:faucet de XRP de teste do xrpl.org}, escolha {b:Testnet} e toque em {b:Get Test XRP}.",
       ],
       nota:
         "Os nomes dos menus estão em inglês porque é assim que aparecem no Xaman. "
         + "Se algo não bater, siga a {ayuda:ajuda oficial do Xaman}.",
+    },
+    voto: {
+      titulo: "Seu primeiro voto",
+      lista: [
+        "No voteRanking, abra um ranking e toque em {b:Votar} ao lado do seu favorito.",
+        "Toque em {b:Conectar o Xaman}. No computador você verá um código QR: escaneie com o Xaman. No celular, o Xaman abre pela página.",
+        "Escolha {b:Dar meu voto grátis para …}. Seu primeiro voto de cada temporada não custa nada.",
+        "O Xaman mostra o que você vai assinar. Confira duas coisas: que diga {b:XRPL Testnet} e que o valor seja "
+        + "minúsculo (0,000001 XRP no voto grátis).",
+        "Se estiver tudo certo, deslize para assinar. Se algo parecer estranho, cancele: nada é enviado.",
+        "Volte ao voteRanking. Primeiro você verá {b:Assinado!} e, alguns segundos depois, {b:Voto confirmado!} Pronto, você votou!",
+      ],
+      pagado:
+        "Quer dar mais força ao seu favorito? Você pode somar votos pagos com XRP de teste. "
+        + "Cada um custa um pouco mais que o anterior, e a página mostra o preço antes de você assinar.",
+    },
+    cuidado: {
+      titulo: "Três regras para se proteger",
+      lista: [
+        "Sua frase secreta é só sua. Se alguém pedir, é golpe.",
+        "O voteRanking nunca vê suas chaves: só seu endereço e os votos que você assina.",
+        "Assine só o que você entende. Se o Xaman mostrar outra rede ou outro valor, cancele.",
+      ],
     },
     dudas: {
       titulo: "Dúvidas comuns",
@@ -1054,19 +1123,30 @@ export const PT: Textos = {
         {
           pregunta: "Votar custa alguma coisa?",
           respuesta:
-            "Em cada ranking, seu primeiro voto da temporada é grátis e você pode movê-lo. Os demais são pagos com "
+            "Em cada ranking, seu primeiro voto da temporada é grátis e você pode mudá-lo de lugar. Os outros são pagos com "
             + "XRP de teste, que não vale dinheiro. Cada voto é um pagamento mínimo na Testnet com uma nota que diz "
             + "em quem você vota: por isso qualquer pessoa pode contar os votos.",
         },
         {
-          pregunta: "Posso explorar sem carteira?",
+          pregunta: "Se é grátis, por que o Xaman diz que estou mandando XRP?",
           respuesta:
-            "Pode. Os rankings, os gráficos e a história aparecem sem conectar nada. A carteira só é usada para votar.",
+            "Para ficar escrito no caderno, o voto precisa viajar como um pagamento com sua nota. "
+            + "O voto grátis manda o mínimo que a rede aceita, 0,000001 XRP de teste, mais uma taxa igualmente pequena.",
+        },
+        {
+          pregunta: "Dá para explorar sem carteira?",
+          respuesta:
+            "Sim. Os rankings, os gráficos e a história aparecem sem conectar nada. A carteira só serve para votar.",
+        },
+        {
+          pregunta: "E se eu perder o celular?",
+          respuesta:
+            "Instale o Xaman no novo e recupere sua carteira com sua frase secreta. Sem a frase não tem como "
+            + "recuperar: por isso ela vai no papel.",
         },
         {
           pregunta: "O que o voteRanking vê da minha carteira?",
-          respuesta:
-            "Só seu endereço público e os votos que você assina. Nunca suas chaves: a assinatura acontece dentro do Xaman.",
+          respuesta: "Só seu endereço público e os votos que você assina. Nunca suas chaves: a assinatura acontece dentro do Xaman.",
         },
       ],
     },
