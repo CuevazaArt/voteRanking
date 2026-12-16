@@ -451,6 +451,7 @@ export const JA: Textos = {
     caja: {
       etiqueta: "ランキング、候補、コミュニティを検索",
       ejemplo: "ランキング、候補、コミュニティ…",
+      ejemploCorto: "ランキングや候補…",
       boton: "検索する",
     },
     titulo: "検索",

@@ -466,6 +466,7 @@ export const KO: Textos = {
     caja: {
       etiqueta: "랭킹, 후보, 커뮤니티 검색",
       ejemplo: "랭킹, 후보, 커뮤니티를 검색해 보세요…",
+      ejemploCorto: "랭킹이나 후보…",
       boton: "검색",
     },
     titulo: "검색",

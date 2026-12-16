@@ -458,6 +458,7 @@ export const PT: Textos = {
     caja: {
       etiqueta: "Busque um ranking, um candidato ou uma comunidade",
       ejemplo: "Busque um ranking, um candidato, uma comunidade…",
+      ejemploCorto: "Ranking ou candidato…",
       boton: "Buscar",
     },
     titulo: "Buscar",

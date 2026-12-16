@@ -486,6 +486,8 @@ export const ES = {
     caja: {
       etiqueta: "Busca un ranking, un candidato o una comunidad",
       ejemplo: "Busca un ranking, un candidato, una comunidad…",
+      /** El ejemplo corto, para pantallas angostas donde el largo no cabe. */
+      ejemploCorto: "Ranking o candidato…",
       boton: "Buscar",
     },
     titulo: "Buscar",
