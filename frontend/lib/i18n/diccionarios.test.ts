@@ -180,3 +180,16 @@ test("el botón de votar se nombra con la palabra que se ve", () => {
     assert.ok(oido.includes(mesa.votar.toLocaleLowerCase(codigo)), `${codigo}: "${mesa.votarPor("Merlín")}" no contiene "${mesa.votar}"`);
   }
 });
+
+// La base guarda el nombre de cada clase de nodo en español; el buscador lo
+// dice con el diccionario. Cada clase que puede salir de la base necesita su
+// palabra en cada idioma.
+test("cada clase de nodo tiene nombre en cada idioma", () => {
+  const clases = ["comunidad", "categoria", "clase", "tipo", "candidato", "dimension", "region"];
+  for (const { codigo } of IDIOMAS) {
+    const tipos: Record<string, string> = textos(codigo).red.tipos;
+    for (const clase of clases) {
+      assert.ok(tipos[clase]?.trim(), `${codigo}: falta red.tipos.${clase}`);
+    }
+  }
+});

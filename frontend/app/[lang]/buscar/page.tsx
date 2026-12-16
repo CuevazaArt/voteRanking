@@ -22,6 +22,9 @@ export default async function SearchPage({ params, searchParams }: { params: Par
   const { lang } = await params;
   const todos = textos(lang);
   const t = todos.buscar;
+  // La clase de un nodo se dice en el idioma de la página; la base la guarda en español.
+  const clases: Record<string, string> = todos.red.tipos;
+  const nombreDeClase = (kind: string, guardado?: string) => clases[kind] ?? guardado ?? pretty(kind);
   const punto = todos.comun.punto;
   const q = parseQuery((await searchParams).q);
   if (!q) {
@@ -110,7 +113,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
           <ul>
             {data.nodes.map((n) => (
               <li key={n.slug}>
-                <strong>{n.name}</strong> <small>{punto.trimStart()}{n.kind_name ?? pretty(n.kind)}{punto}{todos.comun.rankings(n.rankings)}</small>
+                <strong>{n.name}</strong> <small>{punto.trimStart()}{nombreDeClase(n.kind, n.kind_name)}{punto}{todos.comun.rankings(n.rankings)}</small>
               </li>
             ))}
           </ul>
