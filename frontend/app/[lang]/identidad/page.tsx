@@ -21,13 +21,11 @@ const COLORES = ["noche", "noche2", "papel", "cempasuchil", "turquesa", "rosa", 
 const OSCUROS: readonly string[] = ["noche", "noche2"];
 
 // Postulados del catálogo que todavía no tienen dibujo: llevan su emblema.
-// Sus nombres son contenido del catálogo, igual que los de los rankings.
-const CON_EMBLEMA: [string, string][] = [
-  ["hidrogeno", "Hidrógeno"], ["oro", "Oro"], ["orion", "Orión"], ["via-lactea", "La Vía Láctea"],
-  ["jaguar", "Jaguar"], ["jacaranda", "Jacaranda"], ["mole", "Mole"], ["mango", "Mango"],
-  ["azul", "Azul"], ["espiral", "Espiral"], ["pi", "Pi (π)"], ["dragon", "Dragón"],
-  ["silencio", "El silencio"], ["primavera", "Primavera"], ["viernes", "Viernes"], ["domingo", "Domingo"],
-];
+// Sus nombres, en el idioma de la página, vienen de t.nombres.
+const CON_EMBLEMA = [
+  "hidrogeno", "oro", "orion", "via-lactea", "jaguar", "jacaranda", "mole", "mango",
+  "azul", "espiral", "pi", "dragon", "silencio", "primavera", "viernes", "domingo",
+] as const;
 
 // La muestra viva de la identidad "Verbena" (docs/IDENTIDAD.md): todo lo que
 // se ve aquí sale de las mismas piezas que usa el resto del sitio.
@@ -92,7 +90,7 @@ export default async function Identidad({ params }: { params: Params }) {
           {Object.entries(IMAGENES).map(([slug, imagen]) => (
             <li key={slug}>
               <PostuladoImagen slug={slug} size={148} decorativa={false} />
-              <span>{imagen.nombre}</span>
+              <span>{(t.nombres as Record<string, string>)[slug] ?? imagen.nombre}</span>
             </li>
           ))}
         </ul>
@@ -102,10 +100,10 @@ export default async function Identidad({ params }: { params: Params }) {
         <h2 id="id-emblemas">{t.emblemas.titulo}</h2>
         <p className="note">{t.emblemas.nota}</p>
         <ul className="id-galeria id-galeria-chica">
-          {CON_EMBLEMA.map(([slug, nombre]) => (
+          {CON_EMBLEMA.map((slug) => (
             <li key={slug}>
               <PostuladoImagen slug={slug} size={96} />
-              <span>{nombre}</span>
+              <span>{t.nombres[slug]}</span>
             </li>
           ))}
         </ul>

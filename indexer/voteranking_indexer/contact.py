@@ -107,7 +107,7 @@ class Contact:
     def _read_ticket(self, ticket: str, now: datetime) -> str:
         """Revisa el boleto y devuelve su identificador."""
         parts = (ticket or "").split(".")
-        bad = ForumError(410, "bad_ticket", "El formulario venció. Vuelve a abrirlo y envía de nuevo.")
+        bad = ForumError(410, "bad_ticket", "The form expired. Open it again and resend.")
         if len(parts) != 4 or parts[0] != "v1" or not parts[1].isdigit():
             raise bad
         base = ".".join(parts[:3])
@@ -117,7 +117,7 @@ class Contact:
         if age > self.rules.ticket_hours * 3600:
             raise bad
         if age < self.rules.min_seconds:
-            raise ForumError(425, "too_fast", "Eso fue muy rápido. Revisa tu mensaje y envíalo en unos segundos.")
+            raise ForumError(425, "too_fast", "That was very fast. Check your message and send it in a few seconds.")
         return parts[2]
 
     def _visitor_hashes(self, visitor: str, now: datetime) -> list[str]:
@@ -133,24 +133,24 @@ class Contact:
         """Guarda un mensaje y devuelve su folio."""
         now = _now(now)
         if (trap or "").strip():
-            raise ForumError(422, "trap", "No pudimos recibir el mensaje. Recarga la página e inténtalo de nuevo.")
+            raise ForumError(422, "trap", "We couldn't receive the message. Reload the page and try again.")
         if reason not in REASONS:
-            raise ForumError(422, "bad_reason", "Elige el motivo de tu mensaje")
+            raise ForumError(422, "bad_reason", "Choose the reason for your message")
         name, email, body, content_ref = _clean(name), _clean(email).lower(), _clean(body), _clean(content_ref)
         if not 2 <= len(name) <= 80:
-            raise ForumError(422, "bad_name", "Escribe tu nombre (entre 2 y 80 caracteres)")
+            raise ForumError(422, "bad_name", "Write your name (between 2 and 80 characters)")
         if len(email) > 254 or not _EMAIL.match(email):
-            raise ForumError(422, "bad_email", "Ese correo no parece un correo. Revísalo.")
+            raise ForumError(422, "bad_email", "That doesn't look like an email address. Check it.")
         if reason == "takedown" and not 5 <= len(content_ref) <= 500:
-            raise ForumError(422, "bad_content", "Di qué contenido pides retirar: su enlace, o el ranking y el candidato")
+            raise ForumError(422, "bad_content", "Say which content you want removed: its link, or the ranking and the candidate")
         if reason != "takedown":
             content_ref = ""
         if len(body) > 4000:
-            raise ForumError(422, "too_long", "El mensaje es demasiado largo (máximo 4000 caracteres)")
+            raise ForumError(422, "too_long", "The message is too long (4,000 characters at most)")
         if detail(body) < self.rules.min_detail or len(set(body.lower())) < 8:
-            raise ForumError(422, "too_short", "Cuéntanos un poco más: el mensaje necesita más detalle")
+            raise ForumError(422, "too_short", "Tell us a bit more: the message needs more detail")
         if not confirmed:
-            raise ForumError(422, "not_confirmed", "Confirma que tu mensaje es verdadero para poder enviarlo")
+            raise ForumError(422, "not_confirmed", "Confirm that your message is true to send it")
         ticket_id = self._read_ticket(ticket, now)
         lang = lang if re.fullmatch(r"[a-z]{2}", lang or "") else ""
         hashes = self._visitor_hashes(visitor or "directo", now)
@@ -169,16 +169,16 @@ class Contact:
                 (hashes, email, body_hash, since),
             ).fetchone()
             if row["same"]:
-                raise ForumError(409, "duplicate", "Ese mensaje ya lo recibimos. No hace falta enviarlo otra vez.")
+                raise ForumError(409, "duplicate", "We already received that message. There's no need to send it again.")
             if row["visitor"] >= self.rules.per_visitor_per_day or row["email"] >= self.rules.per_email_per_day:
-                raise ForumError(429, "rate_limited", "Llegaste al límite de mensajes por día. Vuelve mañana.")
+                raise ForumError(429, "rate_limited", "You've reached the daily message limit. Come back tomorrow.")
             if row["total"] >= self.rules.total_per_day:
-                raise ForumError(429, "contact_full", "Hoy llegaron demasiados mensajes. Inténtalo mañana.")
+                raise ForumError(429, "contact_full", "Too many messages arrived today. Try again tomorrow.")
             try:
                 with conn.transaction():
                     conn.execute("INSERT INTO contact_tickets (id, used_at) VALUES (%s, %s)", (ticket_id, now))
             except errors.UniqueViolation:
-                raise ForumError(410, "bad_ticket", "El formulario venció. Vuelve a abrirlo y envía de nuevo.") from None
+                raise ForumError(410, "bad_ticket", "The form expired. Open it again and resend.") from None
             folio = self._new_folio(conn)
             conn.execute(
                 "INSERT INTO contact_messages (folio, reason, name, email, content_ref, body, lang, "
@@ -194,7 +194,7 @@ class Contact:
             folio = f"VR-{code[:4]}-{code[4:]}"
             if conn.execute("SELECT 1 FROM contact_messages WHERE folio = %s", (folio,)).fetchone() is None:
                 return folio
-        raise ForumError(503, "busy", "No pudimos dar un folio. Inténtalo en un momento.")
+        raise ForumError(503, "busy", "We couldn't issue a reference number. Try again in a moment.")
 
     # ================= Bandeja (solo admin) =================
 
@@ -203,7 +203,7 @@ class Contact:
         """Los mensajes recibidos, del más nuevo al más viejo."""
         Forum._require(actor, "admin")
         if status is not None and status not in STATUSES:
-            raise ForumError(422, "bad_status", "Ese estado no existe")
+            raise ForumError(422, "bad_status", "That status doesn't exist")
         limit = max(1, min(limit, 100))
         with self.pool.connection() as conn:
             rows = conn.execute(
@@ -223,7 +223,7 @@ class Contact:
         """El admin marca un mensaje como atendido, descartado o nuevo otra vez."""
         actor = Forum._require(actor, "admin")
         if status not in STATUSES:
-            raise ForumError(422, "bad_status", "Ese estado no existe")
+            raise ForumError(422, "bad_status", "That status doesn't exist")
         with self.pool.connection() as conn:
             row = conn.execute(
                 "UPDATE contact_messages SET status = %s, status_at = %s, status_by = %s WHERE id = %s "
@@ -231,5 +231,5 @@ class Contact:
                 (status, _now(now), actor["id"], message_id),
             ).fetchone()
         if row is None:
-            raise ForumError(404, "not_found", "Ese mensaje no existe")
+            raise ForumError(404, "not_found", "That message doesn't exist")
         return {**row, "status_at": _iso(row["status_at"])}

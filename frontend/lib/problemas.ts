@@ -23,7 +23,7 @@ export function textoDelProblema(err: unknown, t: TextosDeProblemas, respaldo: s
     return t.wallet[code].replace("{red}", () => red);
   }
   if (e.origen === "foro") {
-    // Con frase en este idioma, esa. Si no, la que mandó el servidor del foro (en español).
+    // Con frase en este idioma, esa. Si no, la que mandó el servidor del foro (en inglés).
     return Object.hasOwn(t.foro, code) ? t.foro[code] : mensaje || respaldo;
   }
   return mensaje || respaldo;

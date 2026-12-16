@@ -1,5 +1,5 @@
 {
- "lang": "es",
+ "lang": "en",
  "_catalogo": {
   "id": "cripto-y-codigo",
   "nombre_de_trabajo": "Código y cadena",
@@ -13,131 +13,131 @@
   {
    "kind": "comunidad",
    "slug": "lenguajes",
-   "name": "Lenguajes de programación"
+   "name": "Programming languages"
   },
   {
    "kind": "comunidad",
    "slug": "oficio-dev",
-   "name": "El oficio de programar"
+   "name": "The craft of programming"
   },
   {
    "kind": "comunidad",
    "slug": "ideas-de-cadena",
-   "name": "Ideas de cadena"
+   "name": "Blockchain ideas"
   },
   {
    "kind": "comunidad",
    "slug": "historia-de-la-computacion",
-   "name": "Historia de la computación"
+   "name": "History of computing"
   },
   {
    "kind": "categoria",
    "slug": "lenguajes-de-sistemas",
-   "name": "Lenguajes de sistemas"
+   "name": "Systems languages"
   },
   {
    "kind": "categoria",
    "slug": "lenguajes-de-la-web",
-   "name": "Lenguajes de la web"
+   "name": "Web languages"
   },
   {
    "kind": "categoria",
    "slug": "lenguajes-funcionales",
-   "name": "Lenguajes funcionales"
+   "name": "Functional languages"
   },
   {
    "kind": "categoria",
    "slug": "lenguajes-de-proposito-general",
-   "name": "Lenguajes de propósito general"
+   "name": "General-purpose languages"
   },
   {
    "kind": "categoria",
    "slug": "lenguajes-veteranos",
-   "name": "Lenguajes veteranos"
+   "name": "Veteran languages"
   },
   {
    "kind": "categoria",
    "slug": "lenguajes-de-contratos",
-   "name": "Lenguajes de contratos inteligentes"
+   "name": "Smart contract languages"
   },
   {
    "kind": "categoria",
    "slug": "herramientas-dev",
-   "name": "Herramientas"
+   "name": "Tools"
   },
   {
    "kind": "categoria",
    "slug": "cultura-dev",
-   "name": "Cultura del programador"
+   "name": "Programmer culture"
   },
   {
    "kind": "categoria",
    "slug": "criptografia",
-   "name": "Criptografía"
+   "name": "Cryptography"
   },
   {
    "kind": "categoria",
    "slug": "consenso",
-   "name": "Consenso"
+   "name": "Consensus"
   },
   {
    "kind": "categoria",
    "slug": "cultura-cripto",
-   "name": "Cultura cripto"
+   "name": "Crypto culture"
   },
   {
    "kind": "categoria",
    "slug": "maquinas",
-   "name": "Máquinas"
+   "name": "Machines"
   },
   {
    "kind": "categoria",
    "slug": "algoritmos",
-   "name": "Algoritmos"
+   "name": "Algorithms"
   },
   {
    "kind": "categoria",
    "slug": "estructuras-de-datos",
-   "name": "Estructuras de datos"
+   "name": "Data structures"
   },
   {
    "kind": "clase",
    "slug": "familia-c",
-   "name": "Familia C"
+   "name": "C family"
   },
   {
    "kind": "dimension",
    "slug": "elegancia",
-   "name": "Elegancia"
+   "name": "Elegance"
   },
   {
    "kind": "dimension",
    "slug": "velocidad-de-ejecucion",
-   "name": "Velocidad de ejecución"
+   "name": "Execution speed"
   },
   {
    "kind": "dimension",
    "slug": "legibilidad",
-   "name": "Legibilidad"
+   "name": "Readability"
   },
   {
    "kind": "dimension",
    "slug": "temor",
-   "name": "Temor"
+   "name": "Dread"
   },
   {
    "kind": "candidato",
    "slug": "c",
    "name": "C",
-   "description": "Poco más que la máquina y nada menos. Medio siglo sosteniendo el mundo sin pedir las gracias.",
+   "description": "Little more than the machine, and nothing less. Half a century holding up the world without asking for thanks.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de C, sin su logotipo ni su mascota",
-      "alt": "Un cincel de acero apoyado sobre un bloque de granito a medio tallar.",
+      "describe": "An object that evokes the character of C, without its logo or mascot",
+      "alt": "A steel chisel resting on a half-carved block of granite.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -158,15 +158,15 @@
    "kind": "candidato",
    "slug": "c-plus-plus",
    "name": "C++",
-   "description": "Catedral que nunca se termina: cada década le añade una torre y nadie conoce todas sus puertas.",
+   "description": "A cathedral that is never finished: every decade adds a tower, and no one knows all its doors.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de C++, sin su logotipo ni su mascota",
-      "alt": "Una catedral gótica cubierta de andamios, con torres de épocas distintas.",
+      "describe": "An object that evokes the character of C++, without its logo or mascot",
+      "alt": "A Gothic cathedral covered in scaffolding, with towers from different eras.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -187,15 +187,15 @@
    "kind": "candidato",
    "slug": "rust",
    "name": "Rust",
-   "description": "Un guardián severo en la puerta de la memoria: lo que hoy te discute es lo que mañana no se rompe.",
+   "description": "A stern guardian at the gate of memory: what it argues with you about today is what won't break tomorrow.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de Rust, sin su logotipo ni su mascota",
-      "alt": "Un candado de hierro con una capa fina de óxido rojizo, cerrado sobre una cadena.",
+      "describe": "An object that evokes the character of Rust, without its logo or mascot",
+      "alt": "An iron padlock with a thin coat of reddish rust, locked around a chain.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -219,15 +219,15 @@
    "kind": "candidato",
    "slug": "go",
    "name": "Go",
-   "description": "Decir poco y hacerlo ya. La sencillez como cortesía entre quienes comparten el código.",
+   "description": "Say little and do it now. Simplicity as a courtesy between people who share code.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de Go, sin su logotipo ni su mascota",
-      "alt": "Una maleta pequeña y ordenada, lista junto a una puerta.",
+      "describe": "An object that evokes the character of Go, without its logo or mascot",
+      "alt": "A small, tidy suitcase waiting by a door.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -251,15 +251,15 @@
    "kind": "candidato",
    "slug": "zig",
    "name": "Zig",
-   "description": "Nada oculto, nada de más: un filo joven que quiere ver la máquina sin velos.",
+   "description": "Nothing hidden, nothing extra: a young blade that wants to see the machine unveiled.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de Zig, sin su logotipo ni su mascota",
-      "alt": "Un bisturí reluciente sobre una bandeja de acero.",
+      "describe": "An object that evokes the character of Zig, without its logo or mascot",
+      "alt": "A gleaming scalpel on a steel tray.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -283,15 +283,15 @@
    "kind": "candidato",
    "slug": "python",
    "name": "Python",
-   "description": "Se lee casi como se piensa. El idioma común donde la ciencia, la web y la curiosidad se dan la mano.",
+   "description": "It reads almost the way you think. The common tongue where science, the web and curiosity shake hands.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de Python, sin su logotipo ni su mascota",
-      "alt": "Un cuaderno abierto con renglones bien sangrados y una navaja suiza al lado.",
+      "describe": "An object that evokes the character of Python, without its logo or mascot",
+      "alt": "An open notebook with neatly indented lines and a Swiss army knife beside it.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -315,15 +315,15 @@
    "kind": "candidato",
    "slug": "javascript",
    "name": "JavaScript",
-   "description": "Nació en diez días y aprendió a correr en todas partes. Caótico, ubicuo, imposible de no querer un poco.",
+   "description": "Born in ten days, it learned to run everywhere. Chaotic, ubiquitous, impossible not to love a little.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de JavaScript, sin su logotipo ni su mascota",
-      "alt": "Una enredadera que crece por todas las ventanas de un edificio.",
+      "describe": "An object that evokes the character of JavaScript, without its logo or mascot",
+      "alt": "A vine growing through every window of a building.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -347,15 +347,15 @@
    "kind": "candidato",
    "slug": "typescript",
    "name": "TypeScript",
-   "description": "Una enredadera con celosía: el mismo ímpetu, pero cada rama declara lo que es antes de crecer.",
+   "description": "A vine on a trellis: the same drive, but every branch declares what it is before it grows.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de TypeScript, sin su logotipo ni su mascota",
-      "alt": "Una enredadera guiada por una celosía de madera.",
+      "describe": "An object that evokes the character of TypeScript, without its logo or mascot",
+      "alt": "A vine guided along a wooden trellis.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -379,15 +379,15 @@
    "kind": "candidato",
    "slug": "php",
    "name": "PHP",
-   "description": "Lo dieron por muerto mil veces y sigue sirviendo media web, sin rencor y sin pausa.",
+   "description": "Declared dead a thousand times, it still serves half the web, without grudges and without pause.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de PHP, sin su logotipo ni su mascota",
-      "alt": "Una furgoneta de reparto vieja y fiel, cargada hasta el techo.",
+      "describe": "An object that evokes the character of PHP, without its logo or mascot",
+      "alt": "An old, faithful delivery van loaded to the roof.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -411,15 +411,15 @@
    "kind": "candidato",
    "slug": "java",
    "name": "Java",
-   "description": "Escribirlo una vez y que corra en todas partes. Ceremonioso y robusto, como un trámite bien hecho.",
+   "description": "Write it once and run it everywhere. Ceremonious and sturdy, like paperwork done right.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de Java, sin su logotipo ni su mascota",
-      "alt": "Un archivero metálico enorme con cajones etiquetados con esmero.",
+      "describe": "An object that evokes the character of Java, without its logo or mascot",
+      "alt": "A huge metal filing cabinet with carefully labeled drawers.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -443,15 +443,15 @@
    "kind": "candidato",
    "slug": "c-sharp",
    "name": "C#",
-   "description": "Empezó como eco y encontró su propia voz: orden, herramientas finas y una nota sostenida.",
+   "description": "It began as an echo and found its own voice: order, fine tools and a sustained note.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de C#, sin su logotipo ni su mascota",
-      "alt": "Un diapasón que vibra sobre una mesa de trabajo ordenada.",
+      "describe": "An object that evokes the character of C#, without its logo or mascot",
+      "alt": "A tuning fork vibrating on a tidy workbench.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -475,15 +475,15 @@
    "kind": "candidato",
    "slug": "haskell",
    "name": "Haskell",
-   "description": "Funciones puras como cristal. Aquí nada cambia, todo se transforma; entenderlo te cambia a ti.",
+   "description": "Functions pure as glass. Here nothing changes, everything transforms; understanding it changes you.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de Haskell, sin su logotipo ni su mascota",
-      "alt": "Un prisma de cristal que descompone un rayo de luz en colores.",
+      "describe": "An object that evokes the character of Haskell, without its logo or mascot",
+      "alt": "A glass prism splitting a ray of light into colors.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -507,15 +507,15 @@
    "kind": "candidato",
    "slug": "lisp",
    "name": "Lisp",
-   "description": "Paréntesis dentro de paréntesis, como un secreto que se explica a sí mismo. El abuelo que sueña más lejos.",
+   "description": "Parentheses inside parentheses, like a secret that explains itself. The grandparent who dreams the furthest.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de Lisp, sin su logotipo ni su mascota",
-      "alt": "Muñecas rusas abiertas en fila, una dentro de otra.",
+      "describe": "An object that evokes the character of Lisp, without its logo or mascot",
+      "alt": "Russian nesting dolls opened in a row, one inside another.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -536,15 +536,15 @@
    "kind": "candidato",
    "slug": "elixir",
    "name": "Elixir",
-   "description": "Mil procesos pequeños que caen y se levantan solos. La calma de saber que fallar está previsto.",
+   "description": "A thousand small processes that fall and get back up on their own. The calm of knowing failure is planned for.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de Elixir, sin su logotipo ni su mascota",
-      "alt": "Un enjambre de luciérnagas que se apagan y vuelven a encenderse.",
+      "describe": "An object that evokes the character of Elixir, without its logo or mascot",
+      "alt": "A swarm of fireflies that go dark and light up again.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -568,15 +568,15 @@
    "kind": "candidato",
    "slug": "solidity",
    "name": "Solidity",
-   "description": "Aquí el código es compromiso: lo firmado queda escrito y cada descuido se paga a la vista de todos.",
+   "description": "Here code is a commitment: what is signed stays written, and every slip is paid for in plain sight.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de Solidity, sin su logotipo ni su mascota",
-      "alt": "Un contrato de papel con sello de lacre, encerrado en un bloque de vidrio.",
+      "describe": "An object that evokes the character of Solidity, without its logo or mascot",
+      "alt": "A paper contract with a wax seal, encased in a block of glass.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -600,15 +600,15 @@
    "kind": "candidato",
    "slug": "fortran",
    "name": "Fortran",
-   "description": "La primera lengua que le habló a la máquina en fórmulas. Todavía calcula el clima y las estrellas.",
+   "description": "The first language that spoke to the machine in formulas. It still computes the weather and the stars.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de Fortran, sin su logotipo ni su mascota",
-      "alt": "Una pila de tarjetas perforadas junto a una regla y un mapa del tiempo.",
+      "describe": "An object that evokes the character of Fortran, without its logo or mascot",
+      "alt": "A stack of punched cards beside a ruler and a weather map.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -629,15 +629,15 @@
    "kind": "candidato",
    "slug": "cobol",
    "name": "COBOL",
-   "description": "Viejo oficinista que nunca faltó al trabajo. Lo jubilan en discursos mientras cuadra las cuentas del mundo.",
+   "description": "An old office clerk who never missed a day of work. They retire it in speeches while it balances the world's books.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de COBOL, sin su logotipo ni su mascota",
-      "alt": "Un libro de contabilidad antiguo, abierto junto a un sello de oficina.",
+      "describe": "An object that evokes the character of COBOL, without its logo or mascot",
+      "alt": "An old ledger open beside an office stamp.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -657,16 +657,16 @@
   {
    "kind": "candidato",
    "slug": "ensamblador",
-   "name": "Ensamblador",
-   "description": "Sin intérpretes ni cortesías: hablarle al silicio en su propia lengua, una instrucción a la vez.",
+   "name": "Assembly",
+   "description": "No interpreters, no pleasantries: speaking to silicon in its own tongue, one instruction at a time.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque el carácter de Ensamblador, sin su logotipo ni su mascota",
-      "alt": "Un circuito visto con lupa y una pinza que coloca una pieza diminuta.",
+      "describe": "An object that evokes the character of Assembly, without its logo or mascot",
+      "alt": "A circuit seen through a magnifying glass, with tweezers placing a tiny part.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -687,15 +687,15 @@
    "kind": "candidato",
    "slug": "vim",
    "name": "Vim",
-   "description": "Un idioma para las manos. Entrar es fácil; lo legendario es saber salir.",
+   "description": "A language for the hands. Getting in is easy; the legend is knowing how to get out.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena que evoque el editor Vim, sin su logotipo",
-      "alt": "Unas manos sobre el teclado y, lejos, un ratón cubierto de polvo.",
+      "describe": "A scene that evokes the Vim editor, without its logo",
+      "alt": "Hands on a keyboard and, far away, a mouse covered in dust.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -719,15 +719,15 @@
    "kind": "candidato",
    "slug": "neovim",
    "name": "Neovim",
-   "description": "La vieja escuela con taller nuevo: la misma danza de teclas, ahora con luces modernas.",
+   "description": "The old school with a new workshop: the same dance of keys, now with modern lights.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena que evoque el editor Neovim, sin su logotipo",
-      "alt": "Un taller antiguo de madera iluminado con lámparas modernas.",
+      "describe": "A scene that evokes the Neovim editor, without its logo",
+      "alt": "An old wooden workshop lit by modern lamps.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -751,15 +751,15 @@
    "kind": "candidato",
    "slug": "emacs",
    "name": "Emacs",
-   "description": "No es un editor: es un mundo donde, de paso, también se edita texto.",
+   "description": "It isn't an editor: it's a world where, along the way, you can also edit text.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena que evoque el editor Emacs, sin su logotipo",
-      "alt": "Un escritorio que se despliega hasta volverse una ciudad en miniatura.",
+      "describe": "A scene that evokes the Emacs editor, without its logo",
+      "alt": "A desk that unfolds until it becomes a miniature city.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -783,15 +783,15 @@
    "kind": "candidato",
    "slug": "nano",
    "name": "Nano",
-   "description": "Pequeño, honesto, a la mano. Las instrucciones están abajo y nadie se pierde.",
+   "description": "Small, honest, close at hand. The instructions are at the bottom and nobody gets lost.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena que evoque el editor Nano, sin su logotipo",
-      "alt": "Una libreta de bolsillo con un lápiz corto sujeto con una liga.",
+      "describe": "A scene that evokes the Nano editor, without its logo",
+      "alt": "A pocket notebook with a short pencil held by a rubber band.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -815,15 +815,15 @@
    "kind": "candidato",
    "slug": "helix",
    "name": "Helix",
-   "description": "Primero eliges, luego actúas. Una espiral joven que aprendió de sus mayores.",
+   "description": "First you select, then you act. A young spiral that learned from its elders.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena que evoque el editor Helix, sin su logotipo",
-      "alt": "Una escalera de caracol luminosa vista desde arriba.",
+      "describe": "A scene that evokes the Helix editor, without its logo",
+      "alt": "A glowing spiral staircase seen from above.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -847,15 +847,15 @@
    "kind": "candidato",
    "slug": "ed",
    "name": "ed",
-   "description": "El editor estándar. Responde con un signo de interrogación y confía en que sabrás por qué.",
+   "description": "The standard editor. It answers with a question mark and trusts you'll know why.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena que evoque el editor ed, sin su logotipo",
-      "alt": "Una terminal casi vacía que muestra solo un signo de interrogación.",
+      "describe": "A scene that evokes the ed editor, without its logo",
+      "alt": "An almost empty terminal showing only a question mark.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -876,15 +876,15 @@
    "kind": "candidato",
    "slug": "vs-code",
    "name": "Visual Studio Code",
-   "description": "La plaza grande donde cabe todo el mundo: abres la puerta y ya hay una extensión para eso.",
+   "description": "The big square with room for everyone: you open the door and there's already an extension for that.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena que evoque el editor Visual Studio Code, sin su logotipo",
-      "alt": "Una plaza concurrida llena de puestos, cada uno con una herramienta distinta.",
+      "describe": "A scene that evokes the Visual Studio Code editor, without its logo",
+      "alt": "A busy square full of stalls, each with a different tool.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -908,15 +908,15 @@
    "kind": "candidato",
    "slug": "linux",
    "name": "Linux",
-   "description": "Un bosque que nadie sembró solo. Crece en teléfonos, en servidores y en la terquedad de quienes lo comparten.",
+   "description": "A forest nobody planted alone. It grows in phones, in servers and in the stubbornness of those who share it.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Paisaje o edificio que evoque Linux, sin su logotipo ni su mascota",
-      "alt": "Un bosque inmenso donde muchas manos plantan árboles distintos.",
+      "describe": "A landscape or building that evokes Linux, without its logo or mascot",
+      "alt": "A vast forest where many hands plant different trees.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -940,15 +940,15 @@
    "kind": "candidato",
    "slug": "freebsd",
    "name": "FreeBSD",
-   "description": "Casa bien construida, con el manual en la mano: aquí cada cosa está donde debe estar.",
+   "description": "A well-built house with the manual in hand: here everything is where it should be.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Paisaje o edificio que evoque FreeBSD, sin su logotipo ni su mascota",
-      "alt": "Una casa de piedra sólida con una biblioteca ordenada a la vista.",
+      "describe": "A landscape or building that evokes FreeBSD, without its logo or mascot",
+      "alt": "A solid stone house with a tidy library in view.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -972,15 +972,15 @@
    "kind": "candidato",
    "slug": "openbsd",
    "name": "OpenBSD",
-   "description": "Seguro por omisión y por convicción. Prefiere una puerta bien cerrada a cien ventanas vistosas.",
+   "description": "Secure by default and by conviction. It prefers one well-locked door to a hundred showy windows.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Paisaje o edificio que evoque OpenBSD, sin su logotipo ni su mascota",
-      "alt": "Una fortaleza pequeña sobre un acantilado, con una sola puerta maciza.",
+      "describe": "A landscape or building that evokes OpenBSD, without its logo or mascot",
+      "alt": "A small fortress on a cliff, with a single heavy door.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1004,15 +1004,15 @@
    "kind": "candidato",
    "slug": "macos",
    "name": "macOS",
-   "description": "Vitrina pulida sobre cimientos de Unix. Todo en su sitio, y una terminal para quien sabe buscarla.",
+   "description": "A polished showcase on Unix foundations. Everything in its place, and a terminal for those who know where to look.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Paisaje o edificio que evoque macOS, sin su logotipo ni su mascota",
-      "alt": "Un edificio de vidrio y aluminio levantado sobre cimientos de piedra antigua.",
+      "describe": "A landscape or building that evokes macOS, without its logo or mascot",
+      "alt": "A glass and aluminum building raised on ancient stone foundations.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1036,15 +1036,15 @@
    "kind": "candidato",
    "slug": "windows",
    "name": "Windows",
-   "description": "El escritorio de casi todo el mundo. Entre reinicios y nostalgias, ahí aprendimos a hacer clic.",
+   "description": "Almost everyone's desktop. Between reboots and nostalgia, that's where we learned to click.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Paisaje o edificio que evoque Windows, sin su logotipo ni su mascota",
-      "alt": "Una oficina enorme con cientos de escritorios y lámparas encendidas.",
+      "describe": "A landscape or building that evokes Windows, without its logo or mascot",
+      "alt": "A huge office with hundreds of desks and lamps switched on.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1068,15 +1068,15 @@
    "kind": "candidato",
    "slug": "plan-9",
    "name": "Plan 9",
-   "description": "El futuro que no llegó a tiempo: todo es un archivo, y casi nadie vino a verlo.",
+   "description": "The future that didn't arrive in time: everything is a file, and almost nobody came to see it.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Paisaje o edificio que evoque Plan 9, sin su logotipo ni su mascota",
-      "alt": "Una ciudad futurista, elegante y casi desierta, vista desde lejos.",
+      "describe": "A landscape or building that evokes Plan 9, without its logo or mascot",
+      "alt": "An elegant, almost deserted futuristic city seen from afar.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1100,15 +1100,15 @@
    "kind": "candidato",
    "slug": "git",
    "name": "Git",
-   "description": "Un árbol de historias donde nada se pierde del todo, aunque a veces cueste encontrar la rama.",
+   "description": "A tree of stories where nothing is ever entirely lost, even if the branch is sometimes hard to find.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque Git, sin logotipos",
-      "alt": "Un árbol cuyas ramas se separan y vuelven a unirse.",
+      "describe": "An object that evokes Git, without logos",
+      "alt": "A tree whose branches split apart and join again.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1132,15 +1132,15 @@
    "kind": "candidato",
    "slug": "mercurial",
    "name": "Mercurial",
-   "description": "Ligero como su nombre: hace lo mismo con menos sustos y conserva a sus fieles.",
+   "description": "Light as its name: it does the same with fewer scares and keeps its faithful.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque Mercurial, sin logotipos",
-      "alt": "Un termómetro antiguo de vidrio junto a un cuaderno de bitácora.",
+      "describe": "An object that evokes Mercurial, without logos",
+      "alt": "An old glass thermometer beside a logbook.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1164,15 +1164,15 @@
    "kind": "candidato",
    "slug": "subversion",
    "name": "Subversion",
-   "description": "Una sola verdad, guardada en el centro. Ordenado como archivo de notaría.",
+   "description": "A single truth, kept at the center. Orderly as a notary's archive.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque Subversion, sin logotipos",
-      "alt": "Un archivo central con estantes numerados y un solo mostrador.",
+      "describe": "An object that evokes Subversion, without logos",
+      "alt": "A central archive with numbered shelves and a single counter.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1196,15 +1196,15 @@
    "kind": "candidato",
    "slug": "fossil",
    "name": "Fossil",
-   "description": "Todo en un solo archivo: el código, su historia y hasta sus conversaciones, como insecto en ámbar.",
+   "description": "Everything in one file: the code, its history and even its conversations, like an insect in amber.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque Fossil, sin logotipos",
-      "alt": "Un insecto conservado dentro de una gota de ámbar.",
+      "describe": "An object that evokes Fossil, without logos",
+      "alt": "An insect preserved inside a drop of amber.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1228,15 +1228,15 @@
    "kind": "candidato",
    "slug": "cvs",
    "name": "CVS",
-   "description": "El abuelo de los repositorios. Hoy es recuerdo; ayer, la única manera de no pisarse el trabajo.",
+   "description": "The grandparent of repositories. Today a memory; yesterday, the only way not to step on each other's work.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque CVS, sin logotipos",
-      "alt": "Un fichero de biblioteca antiguo con tarjetas amarillentas.",
+      "describe": "An object that evokes CVS, without logos",
+      "alt": "An old library card catalog with yellowed cards.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1256,16 +1256,16 @@
   {
    "kind": "candidato",
    "slug": "carpeta-final-v2",
-   "name": "La carpeta «final_final_v2»",
-   "description": "Control de versiones del pueblo: ahora_sí, este_es_el_bueno, definitivo_3. Todos hemos estado ahí.",
+   "name": "The “final_final_v2” folder",
+   "description": "Version control for the people: now_for_real, this_is_the_one, definitive_3. We've all been there.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Objeto que evoque La carpeta «final_final_v2», sin logotipos",
-      "alt": "Un escritorio de computadora lleno de carpetas con nombres casi iguales.",
+      "describe": "An object that evokes the “final_final_v2” folder, without logos",
+      "alt": "A computer desktop full of folders with almost identical names.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1285,16 +1285,16 @@
   {
    "kind": "candidato",
    "slug": "tabuladores",
-   "name": "Tabuladores",
-   "description": "Una sola tecla y el ancho que tú quieras. La libertad cabe en un carácter invisible.",
+   "name": "Tabs",
+   "description": "One key and whatever width you like. Freedom fits in one invisible character.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Bloques alineados que muestren la sangría de Tabuladores",
-      "alt": "Renglones de bloques con la sangría marcada por una sola flecha larga.",
+      "describe": "Aligned blocks that show the indentation of Tabs",
+      "alt": "Rows of blocks with the indentation marked by a single long arrow.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1314,16 +1314,16 @@
   {
    "kind": "candidato",
    "slug": "dos-espacios",
-   "name": "Dos espacios",
-   "description": "Apenas un paso hacia adentro. Para quien anida mucho y no quiere salirse de la pantalla.",
+   "name": "Two spaces",
+   "description": "Barely one step inward. For those who nest deeply and don't want to fall off the screen.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Bloques alineados que muestren la sangría de Dos espacios",
-      "alt": "Renglones de bloques con sangría corta, de dos puntos por nivel.",
+      "describe": "Aligned blocks that show the indentation of Two spaces",
+      "alt": "Rows of blocks with short indentation, two dots per level.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1343,16 +1343,16 @@
   {
    "kind": "candidato",
    "slug": "cuatro-espacios",
-   "name": "Cuatro espacios",
-   "description": "El término medio hecho costumbre: ni apretado ni derrochador, el paso que casi todos caminan.",
+   "name": "Four spaces",
+   "description": "The middle ground turned habit: neither cramped nor wasteful, the step almost everyone walks.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Bloques alineados que muestren la sangría de Cuatro espacios",
-      "alt": "Renglones de bloques con sangría media, de cuatro puntos por nivel.",
+      "describe": "Aligned blocks that show the indentation of Four spaces",
+      "alt": "Rows of blocks with medium indentation, four dots per level.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1372,16 +1372,16 @@
   {
    "kind": "candidato",
    "slug": "ocho-espacios",
-   "name": "Ocho espacios",
-   "description": "Sangría de zancada larga. Si a tu código no le cabe, quizá le sobran niveles.",
+   "name": "Eight spaces",
+   "description": "Long-stride indentation. If your code doesn't fit, maybe it has too many levels.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Bloques alineados que muestren la sangría de Ocho espacios",
-      "alt": "Renglones de bloques con sangría muy ancha, de ocho puntos por nivel.",
+      "describe": "Aligned blocks that show the indentation of Eight spaces",
+      "alt": "Rows of blocks with very wide indentation, eight dots per level.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1401,16 +1401,16 @@
   {
    "kind": "candidato",
    "slug": "error-por-uno",
-   "name": "El error por uno",
-   "description": "Contaste bien, casi. El ciclo dio una vuelta de más o una de menos, y ahí vive el monstruo.",
+   "name": "The off-by-one error",
+   "description": "You counted right, almost. The loop went around once too many or once too few, and that's where the monster lives.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Pequeño monstruo dibujado que represente El error por uno",
-      "alt": "Un monstruito que cuenta con los dedos y le sobra uno.",
+      "describe": "A small drawn monster that represents the off-by-one error",
+      "alt": "A little monster counting on its fingers with one to spare.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1430,16 +1430,16 @@
   {
    "kind": "candidato",
    "slug": "puntero-nulo",
-   "name": "El puntero nulo",
-   "description": "Señalar a la nada y pedirle que responda. El error de los mil millones sigue cobrando intereses.",
+   "name": "The null pointer",
+   "description": "Pointing at nothing and asking it to answer. The billion-dollar mistake is still collecting interest.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Pequeño monstruo dibujado que represente El puntero nulo",
-      "alt": "Un monstruito transparente que señala un hueco vacío.",
+      "describe": "A small drawn monster that represents the null pointer",
+      "alt": "A transparent little monster pointing at an empty hole.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1459,16 +1459,16 @@
   {
    "kind": "candidato",
    "slug": "condicion-de-carrera",
-   "name": "La condición de carrera",
-   "description": "Dos hilos llegan a la misma puerta al mismo tiempo. A veces pasa uno, a veces el otro, a veces el desastre.",
+   "name": "The race condition",
+   "description": "Two threads reach the same door at the same time. Sometimes one gets through, sometimes the other, sometimes disaster.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Pequeño monstruo dibujado que represente La condición de carrera",
-      "alt": "Dos monstruitos gemelos atorados en la misma puerta.",
+      "describe": "A small drawn monster that represents the race condition",
+      "alt": "Twin little monsters stuck in the same doorway.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1488,16 +1488,16 @@
   {
    "kind": "candidato",
    "slug": "fuga-de-memoria",
-   "name": "La fuga de memoria",
-   "description": "Gota a gota, sin ruido. Un día el programa pide un poco más y ya no queda nada.",
+   "name": "The memory leak",
+   "description": "Drop by drop, without a sound. One day the program asks for a little more and there's nothing left.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Pequeño monstruo dibujado que represente La fuga de memoria",
-      "alt": "Un monstruito con forma de cubeta agujereada que gotea sin parar.",
+      "describe": "A small drawn monster that represents the memory leak",
+      "alt": "A little monster shaped like a leaky bucket, dripping nonstop.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1517,16 +1517,16 @@
   {
    "kind": "candidato",
    "slug": "heisenbug",
-   "name": "El heisenbug",
-   "description": "Existe hasta que lo miras. Enciendes el depurador y se disuelve con una sonrisa.",
+   "name": "The heisenbug",
+   "description": "It exists until you look at it. You turn on the debugger and it dissolves with a smile.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Pequeño monstruo dibujado que represente El heisenbug",
-      "alt": "Un monstruito borroso que se desvanece frente a una lupa.",
+      "describe": "A small drawn monster that represents the heisenbug",
+      "alt": "A blurry little monster fading away in front of a magnifying glass.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1546,16 +1546,16 @@
   {
    "kind": "candidato",
    "slug": "zonas-horarias",
-   "name": "Las zonas horarias",
-   "description": "El tiempo no es una línea: es un mapa remendado de horarios de verano y excepciones.",
+   "name": "Time zones",
+   "description": "Time isn't a line: it's a patched-up map of daylight saving rules and exceptions.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Pequeño monstruo dibujado que represente Las zonas horarias",
-      "alt": "Un monstruito cargado de relojes que marcan horas distintas.",
+      "describe": "A small drawn monster that represents Time zones",
+      "alt": "A little monster loaded with clocks showing different times.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1575,16 +1575,16 @@
   {
    "kind": "candidato",
    "slug": "en-mi-maquina-funciona",
-   "name": "«En mi máquina funciona»",
-   "description": "La frase que cierra el reporte y abre la tragedia. Este bug solo vive lejos de casa.",
+   "name": "“It works on my machine”",
+   "description": "The phrase that closes the report and opens the tragedy. This bug only lives far from home.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Pequeño monstruo dibujado que represente «En mi máquina funciona»",
-      "alt": "Un monstruito sonriente abrazado a una sola computadora.",
+      "describe": "A small drawn monster that represents “It works on my machine”",
+      "alt": "A smiling little monster hugging a single computer.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1604,16 +1604,16 @@
   {
    "kind": "candidato",
    "slug": "desbordamiento-de-bufer",
-   "name": "El desbordamiento de búfer",
-   "description": "Un vaso, demasiada agua, y lo que se derrama cae justo donde no debía.",
+   "name": "The buffer overflow",
+   "description": "One glass, too much water, and what spills lands exactly where it shouldn't.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Pequeño monstruo dibujado que represente El desbordamiento de búfer",
-      "alt": "Un monstruito que se desborda de un vaso demasiado pequeño.",
+      "describe": "A small drawn monster that represents the buffer overflow",
+      "alt": "A little monster overflowing from a glass that is too small.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1633,16 +1633,16 @@
   {
    "kind": "candidato",
    "slug": "patito-de-hule",
-   "name": "Explicárselo al patito de hule",
-   "description": "Se lo cuentas paso a paso y, a media frase, tú mismo te respondes. El patito nunca falla.",
+   "name": "Explaining it to the rubber duck",
+   "description": "You tell it step by step and, halfway through a sentence, you answer yourself. The duck never fails.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena que muestre Explicárselo al patito de hule",
-      "alt": "Una persona le explica su pantalla a un patito de hule amarillo.",
+      "describe": "A scene that shows Explaining it to the rubber duck",
+      "alt": "A person explaining their screen to a yellow rubber duck.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1662,16 +1662,16 @@
   {
    "kind": "candidato",
    "slug": "imprimir-en-todos-lados",
-   "name": "Imprimir en todos lados",
-   "description": "«Llegué aquí». «Ahora aquí». Migas de pan en la consola hasta dar con el lobo.",
+   "name": "Printing everywhere",
+   "description": "“Got here.” “Now here.” Breadcrumbs in the console until you find the wolf.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena que muestre Imprimir en todos lados",
-      "alt": "Una pantalla llena de mensajes cortos que marcan un camino, como migas de pan.",
+      "describe": "A scene that shows Printing everywhere",
+      "alt": "A screen full of short messages marking a trail, like breadcrumbs.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1691,16 +1691,16 @@
   {
    "kind": "candidato",
    "slug": "depurador",
-   "name": "El depurador",
-   "description": "Detener el tiempo y caminar entre las variables, un paso a la vez, con la linterna encendida.",
+   "name": "The debugger",
+   "description": "Stopping time and walking among the variables, one step at a time, with the flashlight on.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena que muestre El depurador",
-      "alt": "Una persona con linterna recorre un programa detenido a media ejecución.",
+      "describe": "A scene that shows the debugger",
+      "alt": "A person with a flashlight walking through a program paused mid-run.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1720,16 +1720,16 @@
   {
    "kind": "candidato",
    "slug": "dormir-y-volver",
-   "name": "Dormir y volver mañana",
-   "description": "El bug sigue ahí al amanecer, pero tú ya no eres el mismo. A veces la solución llega soñando.",
+   "name": "Sleeping on it",
+   "description": "The bug is still there at dawn, but you're not the same person. Sometimes the fix arrives in a dream.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena que muestre Dormir y volver mañana",
-      "alt": "Una computadora apagada de noche y una persona dormida con una idea que brilla sobre su cabeza.",
+      "describe": "A scene that shows Sleeping on it",
+      "alt": "A computer switched off at night and a sleeping person with an idea glowing above their head.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1749,16 +1749,16 @@
   {
    "kind": "candidato",
    "slug": "leer-el-codigo",
-   "name": "Leer el código con calma",
-   "description": "Ni magia ni atajos: sentarse y leer lo que dice, no lo que creías haber escrito.",
+   "name": "Reading the code calmly",
+   "description": "No magic, no shortcuts: sitting down and reading what it says, not what you thought you wrote.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena que muestre Leer el código con calma",
-      "alt": "Una persona lee código impreso sin prisa, con una taza al lado.",
+      "describe": "A scene that shows Reading the code calmly",
+      "alt": "A person reading printed code unhurriedly, with a mug beside them.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1778,16 +1778,16 @@
   {
    "kind": "candidato",
    "slug": "preguntar-a-un-colega",
-   "name": "Preguntarle a un colega",
-   "description": "Dos pares de ojos ven lo que uno no. Y la respuesta casi siempre empieza con «¿ya probaste…?».",
+   "name": "Asking a colleague",
+   "description": "Two pairs of eyes see what one doesn't. And the answer almost always starts with “did you try…?”.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena que muestre Preguntarle a un colega",
-      "alt": "Dos personas miran la misma pantalla; una señala una línea.",
+      "describe": "A scene that shows Asking a colleague",
+      "alt": "Two people looking at the same screen; one points at a line.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1807,16 +1807,16 @@
   {
    "kind": "candidato",
    "slug": "reescribir-todo",
-   "name": "Borrarlo todo y reescribir",
-   "description": "Tierra quemada y página en blanco. Esta vez sí va a quedar bien, nos decimos todas las veces.",
+   "name": "Deleting it all and rewriting",
+   "description": "Scorched earth and a blank page. This time it'll come out right, we tell ourselves every time.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena que muestre Borrarlo todo y reescribir",
-      "alt": "Una persona frente a una página en blanco, con una papelera llena al lado.",
+      "describe": "A scene that shows Deleting it all and rewriting",
+      "alt": "A person facing a blank page, with a full wastebasket beside them.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1836,16 +1836,16 @@
   {
    "kind": "candidato",
    "slug": "cafe",
-   "name": "Café",
-   "description": "Negro combustible de la madrugada. Lleva generaciones convirtiendo el sueño en líneas de código.",
+   "name": "Coffee",
+   "description": "Black fuel of the small hours. For generations it has turned sleep into lines of code.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Taza o vaso de Café junto a un teclado, sin marcas",
-      "alt": "Una taza de café humeante junto a un teclado.",
+      "describe": "A cup or glass of Coffee next to a keyboard, with no brands",
+      "alt": "A steaming cup of coffee beside a keyboard.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1865,16 +1865,16 @@
   {
    "kind": "candidato",
    "slug": "te",
-   "name": "Té",
-   "description": "Calma que también compila. Para quien prefiere pensar despacio y equivocarse menos.",
+   "name": "Tea",
+   "description": "Calm that also compiles. For those who prefer to think slowly and make fewer mistakes.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Taza o vaso de Té junto a un teclado, sin marcas",
-      "alt": "Una taza de té con su bolsita junto a un teclado.",
+      "describe": "A cup or glass of Tea next to a keyboard, with no brands",
+      "alt": "A cup of tea with its tea bag beside a keyboard.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1895,15 +1895,15 @@
    "kind": "candidato",
    "slug": "mate",
    "name": "Mate",
-   "description": "Se ceba, se comparte y la ronda sigue. El código del sur corre con yerba y conversación.",
+   "description": "It's poured, shared, and the round goes on. Code from the south runs on yerba and conversation.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Taza o vaso de Mate junto a un teclado, sin marcas",
-      "alt": "Un mate con bombilla y un termo junto a un teclado.",
+      "describe": "A cup or glass of Mate next to a keyboard, with no brands",
+      "alt": "A mate gourd with its straw and a thermos beside a keyboard.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1923,16 +1923,16 @@
   {
    "kind": "candidato",
    "slug": "agua",
-   "name": "Agua",
-   "description": "La opción sensata que todos recomiendan y pocos eligen. Tu cuerpo también es infraestructura.",
+   "name": "Water",
+   "description": "The sensible choice everyone recommends and few pick. Your body is infrastructure too.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Taza o vaso de Agua junto a un teclado, sin marcas",
-      "alt": "Un vaso de agua transparente junto a un teclado.",
+      "describe": "A cup or glass of Water next to a keyboard, with no brands",
+      "alt": "A clear glass of water beside a keyboard.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1953,15 +1953,15 @@
    "kind": "candidato",
    "slug": "horchata",
    "name": "Horchata",
-   "description": "Dulce, fría y con canela: la prueba de que no todo commit necesita cafeína.",
+   "description": "Sweet, cold and with cinnamon: proof that not every commit needs caffeine.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Taza o vaso de Horchata junto a un teclado, sin marcas",
-      "alt": "Un vaso de horchata con hielo y canela junto a un teclado.",
+      "describe": "A cup or glass of Horchata next to a keyboard, with no brands",
+      "alt": "A glass of horchata with ice and cinnamon beside a keyboard.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -1981,16 +1981,16 @@
   {
    "kind": "candidato",
    "slug": "chocolate-caliente",
-   "name": "Chocolate caliente",
-   "description": "Espuma de molinillo para las noches largas. Abriga las manos mientras el compilador hace lo suyo.",
+   "name": "Hot chocolate",
+   "description": "Whisked foam for long nights. It warms your hands while the compiler does its thing.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Taza o vaso de Chocolate caliente junto a un teclado, sin marcas",
-      "alt": "Un jarro de chocolate caliente espumoso junto a un teclado.",
+      "describe": "A cup or glass of Hot chocolate next to a keyboard, with no brands",
+      "alt": "A mug of frothy hot chocolate beside a keyboard.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2010,16 +2010,16 @@
   {
    "kind": "candidato",
    "slug": "bebida-energetica",
-   "name": "Bebida energética",
-   "description": "Un préstamo de energía a interés alto. La entrega sale hoy; la cuenta llega mañana.",
+   "name": "Energy drink",
+   "description": "A loan of energy at a high interest rate. The release ships today; the bill arrives tomorrow.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Taza o vaso de Bebida energética junto a un teclado, sin marcas",
-      "alt": "Una lata sin marca, abierta, junto a un teclado de noche.",
+      "describe": "A cup or glass of Energy drink next to a keyboard, with no brands",
+      "alt": "An unbranded open can beside a keyboard at night.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2039,16 +2039,16 @@
   {
    "kind": "candidato",
    "slug": "codigo-heredado",
-   "name": "«Código heredado»",
-   "description": "Nadie sabe quién lo escribió ni por qué funciona. Solo se sabe que de él depende todo.",
+   "name": "“Legacy code”",
+   "description": "Nobody knows who wrote it or why it works. All anyone knows is that everything depends on it.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Globo de diálogo con la frase «Código heredado» y una nube de tormenta",
-      "alt": "Globo de diálogo con la frase «Código heredado» bajo una nube de tormenta.",
+      "describe": "A speech bubble with the phrase “Legacy code” and a storm cloud",
+      "alt": "A speech bubble with the words “Legacy code” under a storm cloud.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2068,16 +2068,16 @@
   {
    "kind": "candidato",
    "slug": "despliego-el-viernes",
-   "name": "«Despliego el viernes»",
-   "description": "Valentía o inconsciencia: se decide el sábado, de madrugada, con el teléfono sonando.",
+   "name": "“I'll deploy on Friday”",
+   "description": "Courage or recklessness: decided on Saturday, before dawn, with the phone ringing.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Globo de diálogo con la frase «Despliego el viernes» y una nube de tormenta",
-      "alt": "Globo de diálogo con la frase «Despliego el viernes» bajo una nube de tormenta.",
+      "describe": "A speech bubble with the phrase “I'll deploy on Friday” and a storm cloud",
+      "alt": "A speech bubble with the words “I'll deploy on Friday” under a storm cloud.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2097,16 +2097,16 @@
   {
    "kind": "candidato",
    "slug": "es-un-cambio-pequeno",
-   "name": "«Es un cambio pequeño»",
-   "description": "Una línea, decían. Tres días después, la línea ya tiene nombre, apellido y reunión de seguimiento.",
+   "name": "“It's a small change”",
+   "description": "One line, they said. Three days later, the line has a full name and a follow-up meeting.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Globo de diálogo con la frase «Es un cambio pequeño» y una nube de tormenta",
-      "alt": "Globo de diálogo con la frase «Es un cambio pequeño» bajo una nube de tormenta.",
+      "describe": "A speech bubble with the phrase “It's a small change” and a storm cloud",
+      "alt": "A speech bubble with the words “It's a small change” under a storm cloud.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2126,16 +2126,16 @@
   {
    "kind": "candidato",
    "slug": "tienes-cinco-minutos",
-   "name": "«¿Tienes cinco minutos?»",
-   "description": "Nunca son cinco. La pregunta más corta para la tarde más larga.",
+   "name": "“Got five minutes?”",
+   "description": "It's never five. The shortest question for the longest afternoon.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Globo de diálogo con la frase «¿Tienes cinco minutos?» y una nube de tormenta",
-      "alt": "Globo de diálogo con la frase «¿Tienes cinco minutos?» bajo una nube de tormenta.",
+      "describe": "A speech bubble with the phrase “Got five minutes?” and a storm cloud",
+      "alt": "A speech bubble with the words “Got five minutes?” under a storm cloud.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2155,16 +2155,16 @@
   {
    "kind": "candidato",
    "slug": "funciona-no-lo-toques",
-   "name": "«Funciona, no lo toques»",
-   "description": "Sabiduría antigua grabada sobre los servidores: lo que el misterio sostiene, que nadie lo refactorice.",
+   "name": "“It works, don't touch it”",
+   "description": "Ancient wisdom engraved over the servers: what mystery holds up, let no one refactor.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Globo de diálogo con la frase «Funciona, no lo toques» y una nube de tormenta",
-      "alt": "Globo de diálogo con la frase «Funciona, no lo toques» bajo una nube de tormenta.",
+      "describe": "A speech bubble with the phrase “It works, don't touch it” and a storm cloud",
+      "alt": "A speech bubble with the words “It works, don't touch it” under a storm cloud.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2184,16 +2184,16 @@
   {
    "kind": "candidato",
    "slug": "vamos-a-migrar",
-   "name": "«Vamos a migrar»",
-   "description": "Tres palabras, dos sistemas en paralelo y un «ya casi» que cumple años.",
+   "name": "“We're going to migrate”",
+   "description": "Three words, two systems running side by side and an “almost there” that keeps having birthdays.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Globo de diálogo con la frase «Vamos a migrar» y una nube de tormenta",
-      "alt": "Globo de diálogo con la frase «Vamos a migrar» bajo una nube de tormenta.",
+      "describe": "A speech bubble with the phrase “We're going to migrate” and a storm cloud",
+      "alt": "A speech bubble with the words “We're going to migrate” under a storm cloud.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2213,16 +2213,16 @@
   {
    "kind": "candidato",
    "slug": "funcion-hash",
-   "name": "La función hash",
-   "description": "Un texto entero reducido a una huella. Cambia una coma y la huella ya es otra, irreconocible.",
+   "name": "The hash function",
+   "description": "A whole text reduced to a fingerprint. Change one comma and the fingerprint is something else, unrecognizable.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Diagrama ilustrado y sencillo de La función hash",
-      "alt": "Un texto largo entra a un embudo y sale convertido en una huella corta.",
+      "describe": "A simple illustrated diagram of the hash function",
+      "alt": "A long text goes into a funnel and comes out as a short fingerprint.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2242,16 +2242,16 @@
   {
    "kind": "candidato",
    "slug": "firma-digital",
-   "name": "La firma digital",
-   "description": "Solo tú pudiste firmarlo; cualquiera puede comprobarlo. La confianza, por fin, sin intermediarios.",
+   "name": "The digital signature",
+   "description": "Only you could have signed it; anyone can verify it. Trust, at last, without intermediaries.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Diagrama ilustrado y sencillo de La firma digital",
-      "alt": "Una llave privada sella un mensaje y una llave pública lo comprueba.",
+      "describe": "A simple illustrated diagram of the digital signature",
+      "alt": "A private key seals a message and a public key verifies it.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2271,16 +2271,16 @@
   {
    "kind": "candidato",
    "slug": "arbol-de-merkle",
-   "name": "El árbol de Merkle",
-   "description": "De miles de hojas, una sola raíz. Basta mirarla para saber si alguien tocó el bosque.",
+   "name": "The Merkle tree",
+   "description": "From thousands of leaves, a single root. One look at it tells you whether anyone touched the forest.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Diagrama ilustrado y sencillo de El árbol de Merkle",
-      "alt": "Un árbol de casillas cuyas hojas se combinan de dos en dos hasta una sola raíz.",
+      "describe": "A simple illustrated diagram of the Merkle tree",
+      "alt": "A tree of boxes whose leaves combine two by two into a single root.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2300,16 +2300,16 @@
   {
    "kind": "candidato",
    "slug": "curva-eliptica",
-   "name": "La curva elíptica",
-   "description": "Una línea suave sobre el plano donde sumar es fácil y desandar el camino, imposible.",
+   "name": "The elliptic curve",
+   "description": "A smooth line on the plane where adding is easy and retracing the path is impossible.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Diagrama ilustrado y sencillo de La curva elíptica",
-      "alt": "Una curva suave sobre un plano, con dos puntos que se suman en un tercero.",
+      "describe": "A simple illustrated diagram of the elliptic curve",
+      "alt": "A smooth curve on a plane, with two points that add up to a third.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2329,16 +2329,16 @@
   {
    "kind": "candidato",
    "slug": "conocimiento-cero",
-   "name": "La prueba de conocimiento cero",
-   "description": "Demostrar que sabes el secreto sin decir una sola palabra de él. Magia con matemáticas dentro.",
+   "name": "The zero-knowledge proof",
+   "description": "Proving you know the secret without saying a single word of it. Magic with math inside.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Diagrama ilustrado y sencillo de La prueba de conocimiento cero",
-      "alt": "Una persona demuestra a otra que conoce el paso secreto de una cueva sin mostrárselo.",
+      "describe": "A simple illustrated diagram of the zero-knowledge proof",
+      "alt": "A person proves to another that they know a cave's secret passage without showing it.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2358,16 +2358,16 @@
   {
    "kind": "candidato",
    "slug": "multifirma",
-   "name": "La multifirma",
-   "description": "Varias llaves, una sola puerta. Ninguna mano decide sola lo que es de todos.",
+   "name": "Multisignature",
+   "description": "Several keys, a single door. No hand alone decides what belongs to everyone.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Diagrama ilustrado y sencillo de La multifirma",
-      "alt": "Una puerta con tres cerraduras y tres llaves distintas.",
+      "describe": "A simple illustrated diagram of Multisignature",
+      "alt": "A door with three locks and three different keys.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2387,16 +2387,16 @@
   {
    "kind": "candidato",
    "slug": "llave-publica",
-   "name": "La criptografía de llave pública",
-   "description": "Un candado que regalas abierto y una llave que jamás sale de tu bolsillo. Así se hablan dos extraños.",
+   "name": "Public-key cryptography",
+   "description": "A padlock you give away open and a key that never leaves your pocket. That's how two strangers talk.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Diagrama ilustrado y sencillo de La criptografía de llave pública",
-      "alt": "Un candado abierto viaja hacia otra persona mientras su llave se queda guardada.",
+      "describe": "A simple illustrated diagram of Public-key cryptography",
+      "alt": "An open padlock travels to another person while its key stays put away.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2416,16 +2416,16 @@
   {
    "kind": "candidato",
    "slug": "prueba-de-trabajo",
-   "name": "La prueba de trabajo",
-   "description": "La verdad se gana con esfuerzo: quien quiera reescribir la historia tendrá que sudarla entera.",
+   "name": "Proof of work",
+   "description": "Truth is earned with effort: whoever wants to rewrite history will have to sweat all of it.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Nodos que se ponen de acuerdo según Prueba de trabajo",
-      "alt": "Nodos que resuelven acertijos; el primero en lograrlo propone el siguiente bloque.",
+      "describe": "Nodes that reach agreement through Proof of work",
+      "alt": "Nodes solving puzzles; the first to succeed proposes the next block.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2445,16 +2445,16 @@
   {
    "kind": "candidato",
    "slug": "prueba-de-participacion",
-   "name": "La prueba de participación",
-   "description": "Quien deja algo en prenda cuida mejor la casa. El acuerdo se sostiene en lo que cada uno arriesga.",
+   "name": "Proof of stake",
+   "description": "Whoever leaves something as a pledge takes better care of the house. Agreement rests on what each one risks.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Nodos que se ponen de acuerdo según Prueba de participación",
-      "alt": "Nodos que dejan una prenda en una urna antes de votar por un bloque.",
+      "describe": "Nodes that reach agreement through Proof of stake",
+      "alt": "Nodes placing a pledge in an urn before voting for a block.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2474,16 +2474,16 @@
   {
    "kind": "candidato",
    "slug": "consenso-por-validadores",
-   "name": "El consenso por listas de validadores",
-   "description": "Voces conocidas que se escuchan entre sí. Ronda tras ronda, el acuerdo llega en segundos.",
+   "name": "Consensus by validator lists",
+   "description": "Known voices listening to one another. Round after round, agreement arrives in seconds.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Nodos que se ponen de acuerdo según Consenso por listas de validadores",
-      "alt": "Nodos que consultan a su lista de validadores de confianza hasta coincidir.",
+      "describe": "Nodes that reach agreement through Consensus by validator lists",
+      "alt": "Nodes consulting their list of trusted validators until they agree.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2503,16 +2503,16 @@
   {
    "kind": "candidato",
    "slug": "tolerancia-bizantina",
-   "name": "La tolerancia a fallas bizantinas",
-   "description": "Aunque algunos generales mientan, el ejército acuerda la hora. Un pacto a prueba de traidores.",
+   "name": "Byzantine fault tolerance",
+   "description": "Even if some generals lie, the army agrees on the hour. A pact that withstands traitors.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Nodos que se ponen de acuerdo según Tolerancia a fallas bizantinas",
-      "alt": "Generales alrededor de una ciudad se envían mensajes; algunos mienten y aun así coinciden.",
+      "describe": "Nodes that reach agreement through Byzantine fault tolerance",
+      "alt": "Generals around a city send each other messages; some lie and they still agree.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2532,16 +2532,16 @@
   {
    "kind": "candidato",
    "slug": "prueba-de-autoridad",
-   "name": "La prueba de autoridad",
-   "description": "Pocos firmantes, nombres a la vista. La reputación de cada uno es lo que queda en garantía.",
+   "name": "Proof of authority",
+   "description": "Few signers, names in plain view. Each one's reputation is what stays as collateral.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Nodos que se ponen de acuerdo según Prueba de autoridad",
-      "alt": "Unos pocos nodos con el nombre visible firman por turnos.",
+      "describe": "Nodes that reach agreement through Proof of authority",
+      "alt": "A few nodes with visible names signing in turns.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2561,16 +2561,16 @@
   {
    "kind": "candidato",
    "slug": "grafo-aciclico-dirigido",
-   "name": "El grafo acíclico dirigido",
-   "description": "Sin fila única: cada transacción se apoya en las anteriores y la historia se teje como una red.",
+   "name": "The directed acyclic graph",
+   "description": "No single line: each transaction rests on earlier ones and history is woven like a net.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Nodos que se ponen de acuerdo según Grafo acíclico dirigido",
-      "alt": "Una red de puntos unidos por flechas que avanzan sin regresar nunca.",
+      "describe": "Nodes that reach agreement through the directed acyclic graph",
+      "alt": "A net of dots joined by arrows that move forward and never turn back.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2591,15 +2591,15 @@
    "kind": "candidato",
    "slug": "hodl",
    "name": "HODL",
-   "description": "Un error de dedo convertido en credo: sostener, pase lo que pase, y no mirar la gráfica.",
+   "description": "A typo turned creed: hold on, whatever happens, and don't look at the chart.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Letrero luminoso con la expresión HODL",
-      "alt": "Letrero de neón encendido con la expresión HODL.",
+      "describe": "A neon sign with the phrase HODL",
+      "alt": "A lit neon sign with the word HODL.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2620,15 +2620,15 @@
    "kind": "candidato",
    "slug": "gm",
    "name": "gm",
-   "description": "Dos letras para decir buenos días. El saludo más corto de la comunidad más desvelada.",
+   "description": "Two letters to say good morning. The shortest greeting of the most sleepless community.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Letrero luminoso con la expresión gm",
-      "alt": "Letrero de neón encendido con la expresión gm.",
+      "describe": "A neon sign with the phrase gm",
+      "alt": "A lit neon sign with the word gm.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2649,15 +2649,15 @@
    "kind": "candidato",
    "slug": "wagmi",
    "name": "WAGMI",
-   "description": "«Todos vamos a lograrlo». Optimismo en mayúsculas, a coro y contra toda evidencia.",
+   "description": "“We're all gonna make it.” Optimism in capital letters, in chorus and against all evidence.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Letrero luminoso con la expresión WAGMI",
-      "alt": "Letrero de neón encendido con la expresión WAGMI.",
+      "describe": "A neon sign with the phrase WAGMI",
+      "alt": "A lit neon sign with the word WAGMI.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2677,16 +2677,16 @@
   {
    "kind": "candidato",
    "slug": "sin-tus-llaves",
-   "name": "«Sin tus llaves, no son tus monedas»",
-   "description": "El primer mandamiento de la custodia propia: lo que no guardas tú, lo guarda la suerte.",
+   "name": "“Not your keys, not your coins”",
+   "description": "The first commandment of self-custody: what you don't keep, luck keeps for you.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Letrero luminoso con la expresión «Sin tus llaves, no son tus monedas»",
-      "alt": "Letrero de neón encendido con la expresión «Sin tus llaves, no son tus monedas».",
+      "describe": "A neon sign with the phrase “Not your keys, not your coins”",
+      "alt": "A lit neon sign with the words “Not your keys, not your coins”.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2706,16 +2706,16 @@
   {
    "kind": "candidato",
    "slug": "wen",
-   "name": "«wen»",
-   "description": "¿Cuándo? La pregunta eterna, mal escrita a propósito y jamás respondida con fecha.",
+   "name": "“wen”",
+   "description": "When? The eternal question, misspelled on purpose and never answered with a date.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Letrero luminoso con la expresión «wen»",
-      "alt": "Letrero de neón encendido con la expresión «wen».",
+      "describe": "A neon sign with the phrase “wen”",
+      "alt": "A lit neon sign with the word “wen”.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2735,16 +2735,16 @@
   {
    "kind": "candidato",
    "slug": "pocos-entienden",
-   "name": "«Pocos entienden»",
-   "description": "La frase que convierte cualquier ocurrencia en profecía. Entender es opcional; asentir, no.",
+   "name": "“Few understand”",
+   "description": "The phrase that turns any notion into prophecy. Understanding is optional; nodding is not.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Letrero luminoso con la expresión «Pocos entienden»",
-      "alt": "Letrero de neón encendido con la expresión «Pocos entienden».",
+      "describe": "A neon sign with the phrase “Few understand”",
+      "alt": "A lit neon sign with the words “Few understand”.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2764,16 +2764,16 @@
   {
    "kind": "candidato",
    "slug": "a-la-luna",
-   "name": "«A la luna»",
-   "description": "Destino oficial de todas las esperanzas. Boleto de ida; el regreso no viene en el folleto.",
+   "name": "“To the moon”",
+   "description": "Official destination of every hope. One-way ticket; the return trip isn't in the brochure.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Letrero luminoso con la expresión «A la luna»",
-      "alt": "Letrero de neón encendido con la expresión «A la luna».",
+      "describe": "A neon sign with the phrase “To the moon”",
+      "alt": "A lit neon sign with the words “To the moon”.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2793,16 +2793,16 @@
   {
    "kind": "candidato",
    "slug": "perder-la-frase-de-recuperacion",
-   "name": "Perder la frase de recuperación",
-   "description": "Doce palabras en un papel que ya nadie encuentra. La puerta sigue ahí; la llave, no.",
+   "name": "Losing the recovery phrase",
+   "description": "Twelve words on a piece of paper nobody can find anymore. The door is still there; the key isn't.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena de caricatura que muestre Perder la frase de recuperación, sin datos reales",
-      "alt": "Caricatura de una persona que vacía cajones buscando un papelito.",
+      "describe": "A cartoon scene that shows Losing the recovery phrase, with no real data",
+      "alt": "A cartoon of a person emptying drawers looking for a scrap of paper.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2822,16 +2822,16 @@
   {
    "kind": "candidato",
    "slug": "enviar-a-la-direccion-equivocada",
-   "name": "Enviar a la dirección equivocada",
-   "description": "Un carácter de diferencia y un botón sin vuelta atrás. La cadena no conoce el «perdón, me equivoqué».",
+   "name": "Sending to the wrong address",
+   "description": "One character off and a button with no way back. The chain doesn't know “sorry, my mistake”.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena de caricatura que muestre Enviar a la dirección equivocada, sin datos reales",
-      "alt": "Caricatura de un paquete que vuela hacia el buzón equivocado.",
+      "describe": "A cartoon scene that shows Sending to the wrong address, with no real data",
+      "alt": "A cartoon of a parcel flying toward the wrong mailbox.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2851,16 +2851,16 @@
   {
    "kind": "candidato",
    "slug": "olvidar-la-etiqueta-de-destino",
-   "name": "Olvidar la etiqueta de destino",
-   "description": "Llegó al edificio correcto, pero sin número de departamento. Y el portero no contesta.",
+   "name": "Forgetting the destination tag",
+   "description": "It reached the right building, but without the apartment number. And the doorman isn't answering.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena de caricatura que muestre Olvidar la etiqueta de destino, sin datos reales",
-      "alt": "Caricatura de un paquete sin etiqueta frente a un edificio con muchas puertas.",
+      "describe": "A cartoon scene that shows Forgetting the destination tag, with no real data",
+      "alt": "A cartoon of an unlabeled parcel in front of a building with many doors.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2880,16 +2880,16 @@
   {
    "kind": "candidato",
    "slug": "firmar-en-un-sitio-falso",
-   "name": "Firmar en un sitio falso",
-   "description": "Se veía igualito. Una letra cambiada en la dirección, y la firma fue para el ladrón.",
+   "name": "Signing on a fake site",
+   "description": "It looked identical. One letter changed in the address, and the signature went to the thief.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena de caricatura que muestre Firmar en un sitio falso, sin datos reales",
-      "alt": "Caricatura de dos puertas idénticas; detrás de una se asoma una máscara.",
+      "describe": "A cartoon scene that shows Signing on a fake site, with no real data",
+      "alt": "A cartoon of two identical doors; a mask peeks out from behind one.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2909,16 +2909,16 @@
   {
    "kind": "candidato",
    "slug": "comision-mas-cara-que-el-envio",
-   "name": "Pagar más de comisión que de envío",
-   "description": "Mandar una moneda y pagar tres por el viaje. La red estaba llena y tú tenías prisa.",
+   "name": "Paying more in fees than you sent",
+   "description": "Sending one coin and paying three for the trip. The network was full and you were in a hurry.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena de caricatura que muestre Comisión más cara que el envío, sin datos reales",
-      "alt": "Caricatura de una moneda pequeña que viaja en un camión enorme.",
+      "describe": "A cartoon scene that shows Paying more in fees than you sent, with no real data",
+      "alt": "A cartoon of a small coin riding in a huge truck.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2938,16 +2938,16 @@
   {
    "kind": "candidato",
    "slug": "llave-en-una-captura",
-   "name": "Guardar la llave en una captura de pantalla",
-   "description": "La llave del tesoro entre fotos del gato y recibos del súper, respaldada en la nube de otro.",
+   "name": "Keeping your key in a screenshot",
+   "description": "The treasure key among cat photos and grocery receipts, backed up in someone else's cloud.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Escena de caricatura que muestre Guardar la llave en una captura de pantalla, sin datos reales",
-      "alt": "Caricatura de un teléfono cuya galería muestra una llave entre fotos cotidianas.",
+      "describe": "A cartoon scene that shows Keeping your key in a screenshot, with no real data",
+      "alt": "A cartoon of a phone whose gallery shows a key among everyday photos.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2967,16 +2967,16 @@
   {
    "kind": "candidato",
    "slug": "abaco",
-   "name": "El ábaco",
-   "description": "Cuentas que se cuentan con los dedos. Milenios antes del silicio ya pensábamos moviendo piedras.",
+   "name": "The abacus",
+   "description": "Beads counted with the fingers. Millennia before silicon, we were already thinking by moving stones.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Grabado de estilo antiguo de El ábaco, propio o de dominio público",
-      "alt": "Grabado de un ábaco de madera con cuentas en sus varillas.",
+      "describe": "An old-style engraving of the abacus, original or public domain",
+      "alt": "An engraving of a wooden abacus with beads on its rods.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -2996,16 +2996,16 @@
   {
    "kind": "candidato",
    "slug": "telar-de-jacquard",
-   "name": "El telar de Jacquard",
-   "description": "Tarjetas perforadas que le dictaban flores a la seda. Ahí el hilo aprendió a obedecer un programa.",
+   "name": "The Jacquard loom",
+   "description": "Punched cards that dictated flowers to silk. That's where thread learned to obey a program.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Grabado de estilo antiguo de El telar de Jacquard, propio o de dominio público",
-      "alt": "Grabado de un telar con una cadena de tarjetas perforadas.",
+      "describe": "An old-style engraving of the Jacquard loom, original or public domain",
+      "alt": "An engraving of a loom with a chain of punched cards.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3025,16 +3025,16 @@
   {
    "kind": "candidato",
    "slug": "maquina-analitica",
-   "name": "La máquina analítica",
-   "description": "Nunca se terminó de construir y ya lo contenía todo: memoria, cálculo y un sueño de latón.",
+   "name": "The Analytical Engine",
+   "description": "It was never fully built and it already held everything: memory, calculation and a brass dream.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Grabado de estilo antiguo de La máquina analítica, propio o de dominio público",
-      "alt": "Grabado de una máquina de engranajes y columnas de latón.",
+      "describe": "An old-style engraving of the Analytical Engine, original or public domain",
+      "alt": "An engraving of a machine of brass gears and columns.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3054,16 +3054,16 @@
   {
    "kind": "candidato",
    "slug": "maquina-de-turing",
-   "name": "La máquina de Turing",
-   "description": "Una cinta infinita y una cabeza que lee y escribe. No existe, y en ella caben todas las que existen.",
+   "name": "The Turing machine",
+   "description": "An infinite tape and a head that reads and writes. It doesn't exist, and every machine that does fits inside it.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Grabado de estilo antiguo de La máquina de Turing, propio o de dominio público",
-      "alt": "Grabado de una cinta larga dividida en casillas, con un cabezal sobre ella.",
+      "describe": "An old-style engraving of the Turing machine, original or public domain",
+      "alt": "An engraving of a long tape divided into cells, with a head above it.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3083,16 +3083,16 @@
   {
    "kind": "candidato",
    "slug": "eniac",
-   "name": "La ENIAC",
-   "description": "Un salón entero de válvulas encendidas para calcular más rápido que nadie. El primer rugido electrónico.",
+   "name": "ENIAC",
+   "description": "A whole room of glowing tubes to calculate faster than anyone. The first electronic roar.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Grabado de estilo antiguo de La ENIAC, propio o de dominio público",
-      "alt": "Grabado de un salón con paneles de cables, interruptores y válvulas.",
+      "describe": "An old-style engraving of ENIAC, original or public domain",
+      "alt": "An engraving of a room with panels of cables, switches and vacuum tubes.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3112,16 +3112,16 @@
   {
    "kind": "candidato",
    "slug": "transistor",
-   "name": "El transistor",
-   "description": "Un interruptor sin partes que se muevan. Multiplicado por miles de millones, piensa.",
+   "name": "The transistor",
+   "description": "A switch with no moving parts. Multiplied by billions, it thinks.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Grabado de estilo antiguo de El transistor, propio o de dominio público",
-      "alt": "Grabado de un transistor pequeño con sus tres patas.",
+      "describe": "An old-style engraving of the transistor, original or public domain",
+      "alt": "An engraving of a small transistor with its three legs.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3141,16 +3141,16 @@
   {
    "kind": "candidato",
    "slug": "regla-de-calculo",
-   "name": "La regla de cálculo",
-   "description": "Logaritmos en el bolsillo de la camisa. Con ella se trazaron puentes y rutas hacia la Luna.",
+   "name": "The slide rule",
+   "description": "Logarithms in your shirt pocket. With it, bridges and routes to the Moon were drawn.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Grabado de estilo antiguo de La regla de cálculo, propio o de dominio público",
-      "alt": "Grabado de una regla de cálculo con su cursor deslizante.",
+      "describe": "An old-style engraving of the slide rule, original or public domain",
+      "alt": "An engraving of a slide rule with its sliding cursor.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3170,16 +3170,16 @@
   {
    "kind": "candidato",
    "slug": "algoritmo-de-euclides",
-   "name": "El algoritmo de Euclides",
-   "description": "Restar y volver a restar hasta que solo queda lo común. Veintitrés siglos sin una línea que corregir.",
+   "name": "Euclid's algorithm",
+   "description": "Subtract and subtract again until only what's shared remains. Twenty-three centuries without a line to fix.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Animación sencilla de El algoritmo de Euclides en acción",
-      "alt": "Dos barras de distinto largo se recortan una a otra hasta quedar iguales.",
+      "describe": "A simple animation of Euclid's algorithm in action",
+      "alt": "Two bars of different lengths trim each other until they are equal.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3199,16 +3199,16 @@
   {
    "kind": "candidato",
    "slug": "criba-de-eratostenes",
-   "name": "La criba de Eratóstenes",
-   "description": "Tachar los múltiplos y dejar que los primos se queden solos, como arena fina en el cedazo.",
+   "name": "The sieve of Eratosthenes",
+   "description": "Cross out the multiples and let the primes stay alone, like fine sand in a sieve.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Animación sencilla de La criba de Eratóstenes en acción",
-      "alt": "Una cuadrícula de números donde se tachan los múltiplos y quedan los primos.",
+      "describe": "A simple animation of the sieve of Eratosthenes in action",
+      "alt": "A grid of numbers where the multiples are crossed out and the primes remain.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3228,16 +3228,16 @@
   {
    "kind": "candidato",
    "slug": "busqueda-binaria",
-   "name": "La búsqueda binaria",
-   "description": "Partir la duda a la mitad, y otra vez. Veinte preguntas bastan para hallar una aguja entre un millón.",
+   "name": "Binary search",
+   "description": "Split the doubt in half, and again. Twenty questions are enough to find a needle among a million.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Animación sencilla de La búsqueda binaria en acción",
-      "alt": "Una fila ordenada que se parte a la mitad una y otra vez hasta dejar un solo elemento.",
+      "describe": "A simple animation of Binary search in action",
+      "alt": "A sorted row that is split in half again and again until one element remains.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3258,15 +3258,15 @@
    "kind": "candidato",
    "slug": "quicksort",
    "name": "Quicksort",
-   "description": "Elige un pivote, divide, repite. El orden nace de un desorden bien repartido.",
+   "description": "Pick a pivot, divide, repeat. Order is born from well-shared disorder.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Animación sencilla de Quicksort en acción",
-      "alt": "Barras de distintas alturas que se reparten a los lados de un pivote.",
+      "describe": "A simple animation of Quicksort in action",
+      "alt": "Bars of different heights sorted to either side of a pivot.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3286,16 +3286,16 @@
   {
    "kind": "candidato",
    "slug": "algoritmo-de-dijkstra",
-   "name": "El algoritmo de Dijkstra",
-   "description": "Del nodo más cercano al siguiente, sin adivinar nunca. Así encuentra tu mapa el camino a casa.",
+   "name": "Dijkstra's algorithm",
+   "description": "From the nearest node to the next, never guessing. That's how your map finds the way home.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Animación sencilla de El algoritmo de Dijkstra en acción",
-      "alt": "Un mapa de puntos y caminos donde se ilumina la ruta más corta.",
+      "describe": "A simple animation of Dijkstra's algorithm in action",
+      "alt": "A map of dots and paths where the shortest route lights up.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3315,16 +3315,16 @@
   {
    "kind": "candidato",
    "slug": "transformada-rapida-de-fourier",
-   "name": "La transformada rápida de Fourier",
-   "description": "Toda señal es un coro. Este es el oído que separa cada voz, y lo hace a tiempo.",
+   "name": "The fast Fourier transform",
+   "description": "Every signal is a choir. This is the ear that separates each voice, and does it in time.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Animación sencilla de La transformada rápida de Fourier en acción",
-      "alt": "Una onda compleja que se separa en varias ondas simples.",
+      "describe": "A simple animation of the fast Fourier transform in action",
+      "alt": "A complex wave separating into several simple waves.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3344,16 +3344,16 @@
   {
    "kind": "candidato",
    "slug": "descenso-de-gradiente",
-   "name": "El descenso de gradiente",
-   "description": "Bajar la montaña a ciegas, tanteando la pendiente. Paso a paso, así aprenden las máquinas.",
+   "name": "Gradient descent",
+   "description": "Walking down the mountain blind, feeling for the slope. Step by step, that's how machines learn.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Animación sencilla de El descenso de gradiente en acción",
-      "alt": "Una pelota que baja paso a paso por una ladera hasta el fondo del valle.",
+      "describe": "A simple animation of Gradient descent in action",
+      "alt": "A ball rolling step by step down a slope to the bottom of the valley.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3373,16 +3373,16 @@
   {
    "kind": "candidato",
    "slug": "arreglo",
-   "name": "El arreglo",
-   "description": "Casillas en fila, cada una con su número. La forma más simple de decir: sé dónde está todo.",
+   "name": "The array",
+   "description": "Cells in a row, each with its number. The simplest way to say: I know where everything is.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Dibujo de El arreglo con cajas y flechas de colores",
-      "alt": "Una fila de cajas numeradas, una junto a otra.",
+      "describe": "A drawing of the array with colored boxes and arrows",
+      "alt": "A row of numbered boxes, side by side.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3402,16 +3402,16 @@
   {
    "kind": "candidato",
    "slug": "lista-enlazada",
-   "name": "La lista enlazada",
-   "description": "Cada eslabón solo conoce al siguiente. Una fila de manos tomadas en la oscuridad.",
+   "name": "The linked list",
+   "description": "Each link only knows the next one. A line of hands held in the dark.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Dibujo de La lista enlazada con cajas y flechas de colores",
-      "alt": "Cajas en fila unidas por flechas, cada una apuntando a la siguiente.",
+      "describe": "A drawing of the linked list with colored boxes and arrows",
+      "alt": "Boxes in a row joined by arrows, each pointing to the next.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3431,16 +3431,16 @@
   {
    "kind": "candidato",
    "slug": "tabla-hash",
-   "name": "La tabla hash",
-   "description": "Preguntas por un nombre y responde al instante, como bibliotecaria de memoria prodigiosa.",
+   "name": "The hash table",
+   "description": "You ask for a name and it answers instantly, like a librarian with a prodigious memory.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Dibujo de La tabla hash con cajas y flechas de colores",
-      "alt": "Una llave pasa por una función y cae directo en su casilla.",
+      "describe": "A drawing of the hash table with colored boxes and arrows",
+      "alt": "A key passes through a function and drops straight into its slot.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3460,16 +3460,16 @@
   {
    "kind": "candidato",
    "slug": "arbol-binario",
-   "name": "El árbol binario",
-   "description": "Crece hacia abajo y decide en cada rama: izquierda o derecha. Así se ordena un bosque de datos.",
+   "name": "The binary tree",
+   "description": "It grows downward and decides at every branch: left or right. That's how a forest of data is ordered.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Dibujo de El árbol binario con cajas y flechas de colores",
-      "alt": "Un árbol de cajas donde cada una se divide en dos ramas.",
+      "describe": "A drawing of the binary tree with colored boxes and arrows",
+      "alt": "A tree of boxes where each one splits into two branches.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3489,16 +3489,16 @@
   {
    "kind": "candidato",
    "slug": "grafo",
-   "name": "El grafo",
-   "description": "Puntos y lazos, nada más. Con eso se dibujan las ciudades, las amistades y la red entera.",
+   "name": "The graph",
+   "description": "Points and ties, nothing more. With that you can draw cities, friendships and the whole network.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Dibujo de El grafo con cajas y flechas de colores",
-      "alt": "Puntos de colores unidos por líneas en todas direcciones.",
+      "describe": "A drawing of the graph with colored boxes and arrows",
+      "alt": "Colored dots joined by lines in every direction.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3518,16 +3518,16 @@
   {
    "kind": "candidato",
    "slug": "pila",
-   "name": "La pila",
-   "description": "Lo último que llega es lo primero que se va. Como los platos, como los pendientes.",
+   "name": "The stack",
+   "description": "Last in, first out. Like plates, like to-do lists.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Dibujo de La pila con cajas y flechas de colores",
-      "alt": "Cajas apiladas; una flecha muestra que se entra y se sale por arriba.",
+      "describe": "A drawing of the stack with colored boxes and arrows",
+      "alt": "Stacked boxes; an arrow shows that you go in and out at the top.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -3547,16 +3547,16 @@
   {
    "kind": "candidato",
    "slug": "monticulo",
-   "name": "El montículo",
-   "description": "En la cima, siempre el más importante. Un orden que basta para saber quién sigue.",
+   "name": "The heap",
+   "description": "At the top, always the most important. An order that's enough to know who's next.",
    "attrs": {
     "postulado": {
      "v": 0,
      "estado": "borrador",
      "textos": "listos",
      "imagen": {
-      "describe": "Dibujo de El montículo con cajas y flechas de colores",
-      "alt": "Un árbol de cajas con el valor más alto en la cima.",
+      "describe": "A drawing of the heap with colored boxes and arrows",
+      "alt": "A tree of boxes with the highest value at the top.",
       "fuente": "propia",
       "estado": "por-hacer"
      },
@@ -4275,8 +4275,8 @@
   {
    "community": "lenguajes",
    "slug": "mejor-lenguaje",
-   "title": "¿Cuál es el mejor lenguaje de programación?",
-   "description": "La discusión más larga del oficio, por fin con marcador. Vota por el lenguaje que defenderías en cualquier sobremesa.",
+   "title": "What is the best programming language?",
+   "description": "The longest argument in the trade, finally with a scoreboard. Vote for the language you'd defend at any dinner table.",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4295,7 +4295,7 @@
      "timbre": "square"
     },
     "imagen": {
-     "describe": "Letras y signos de código que caen y se acomodan como confeti",
+     "describe": "Letters and code symbols that fall and settle like confetti",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -4324,8 +4324,8 @@
   {
    "community": "lenguajes",
    "slug": "mas-elegante",
-   "title": "¿Cuál es el lenguaje más elegante?",
-   "description": "Decir mucho con poco. Vota por el lenguaje cuyo código te parece mejor escrito, aunque no sea el que usas a diario.",
+   "title": "What is the most elegant language?",
+   "description": "Saying a lot with little. Vote for the language whose code looks best written to you, even if it isn't the one you use every day.",
    "dimension": "elegancia",
    "general": "mejor-lenguaje",
    "status": "voting",
@@ -4346,7 +4346,7 @@
      "timbre": "square"
     },
     "imagen": {
-     "describe": "Letras y signos de código que caen y se acomodan como confeti",
+     "describe": "Letters and code symbols that fall and settle like confetti",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -4375,8 +4375,8 @@
   {
    "community": "lenguajes",
    "slug": "mas-veloz",
-   "title": "¿Cuál es el lenguaje más veloz?",
-   "description": "Cuando cada milisegundo cuenta. Vota por el lenguaje que corre más rápido una vez que se echa a andar.",
+   "title": "What is the fastest language?",
+   "description": "When every millisecond counts. Vote for the language that runs fastest once it gets going.",
    "dimension": "velocidad-de-ejecucion",
    "general": "mejor-lenguaje",
    "status": "voting",
@@ -4397,7 +4397,7 @@
      "timbre": "square"
     },
     "imagen": {
-     "describe": "Letras y signos de código que caen y se acomodan como confeti",
+     "describe": "Letters and code symbols that fall and settle like confetti",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -4426,8 +4426,8 @@
   {
    "community": "lenguajes",
    "slug": "mas-legible",
-   "title": "¿Cuál es el lenguaje más legible?",
-   "description": "El código se lee muchas más veces de las que se escribe. Vota por el que se entiende a la primera.",
+   "title": "What is the most readable language?",
+   "description": "Code is read far more often than it is written. Vote for the one you understand at first glance.",
    "dimension": "legibilidad",
    "general": "mejor-lenguaje",
    "status": "voting",
@@ -4448,7 +4448,7 @@
      "timbre": "square"
     },
     "imagen": {
-     "describe": "Letras y signos de código que caen y se acomodan como confeti",
+     "describe": "Letters and code symbols that fall and settle like confetti",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -4477,8 +4477,8 @@
   {
    "community": "lenguajes",
    "slug": "mas-temido",
-   "title": "¿Cuál es el lenguaje más temido?",
-   "description": "El que quita el sueño, el que nadie quiere heredar. Vota por el lenguaje que más respeto, o miedo, te da.",
+   "title": "What is the most dreaded language?",
+   "description": "The one that keeps you up at night, the one nobody wants to inherit. Vote for the language that earns the most respect, or fear, from you.",
    "dimension": "temor",
    "general": "mejor-lenguaje",
    "status": "voting",
@@ -4499,7 +4499,7 @@
      "timbre": "square"
     },
     "imagen": {
-     "describe": "Letras y signos de código que caen y se acomodan como confeti",
+     "describe": "Letters and code symbols that fall and settle like confetti",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -4528,8 +4528,8 @@
   {
    "community": "oficio-dev",
    "slug": "mejor-editor",
-   "title": "¿Cuál es el mejor editor de código?",
-   "description": "La guerra santa más antigua del teclado. Elige tu bando y deja que hablen los votos.",
+   "title": "What is the best code editor?",
+   "description": "The oldest holy war of the keyboard. Pick your side and let the votes speak.",
    "anchor": "herramientas-dev",
    "status": "voting",
    "season_plan": {
@@ -4549,7 +4549,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Chispas de teclado que saltan al ritmo del voto",
+     "describe": "Keyboard sparks that jump to the rhythm of the vote",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -4567,8 +4567,8 @@
   {
    "community": "oficio-dev",
    "slug": "mejor-sistema-operativo",
-   "title": "¿Cuál es el mejor sistema operativo para programar?",
-   "description": "Donde vive tu terminal. Vota por el sistema en el que mejor se trabaja, no por el que te tocó.",
+   "title": "What is the best operating system for programming?",
+   "description": "Where your terminal lives. Vote for the system that's best to work in, not the one you happened to get.",
    "anchor": "herramientas-dev",
    "status": "voting",
    "season_plan": {
@@ -4588,7 +4588,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Chispas de teclado que saltan al ritmo del voto",
+     "describe": "Keyboard sparks that jump to the rhythm of the vote",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -4605,8 +4605,8 @@
   {
    "community": "oficio-dev",
    "slug": "mejor-control-de-versiones",
-   "title": "¿Cuál es el mejor control de versiones?",
-   "description": "Guardar la historia sin perder el presente. Vota por la herramienta que mejor cuida el trabajo de todos.",
+   "title": "What is the best version control?",
+   "description": "Keeping history without losing the present. Vote for the tool that best looks after everyone's work.",
    "anchor": "herramientas-dev",
    "status": "voting",
    "season_plan": {
@@ -4626,7 +4626,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Chispas de teclado que saltan al ritmo del voto",
+     "describe": "Keyboard sparks that jump to the rhythm of the vote",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -4643,8 +4643,8 @@
   {
    "community": "oficio-dev",
    "slug": "tabuladores-o-espacios",
-   "title": "¿Tabuladores o espacios?",
-   "description": "Una tecla o varias: la pregunta que ha roto equipos y amistades. Aquí se resuelve a votos.",
+   "title": "Tabs or spaces?",
+   "description": "One key or several: the question that has broken up teams and friendships. Here it's settled by vote.",
    "anchor": "cultura-dev",
    "status": "voting",
    "season_plan": {
@@ -4664,7 +4664,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Chispas de teclado que saltan al ritmo del voto",
+     "describe": "Keyboard sparks that jump to the rhythm of the vote",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -4679,8 +4679,8 @@
   {
    "community": "oficio-dev",
    "slug": "bug-mas-temible",
-   "title": "¿Cuál es el bug más temible?",
-   "description": "Todos nos hemos topado con alguno a las tres de la mañana. Vota por el monstruo que más te ha hecho sufrir.",
+   "title": "What is the most fearsome bug?",
+   "description": "We've all run into one at three in the morning. Vote for the monster that has made you suffer most.",
    "anchor": "cultura-dev",
    "status": "voting",
    "season_plan": {
@@ -4700,7 +4700,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Chispas de teclado que saltan al ritmo del voto",
+     "describe": "Keyboard sparks that jump to the rhythm of the vote",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -4719,8 +4719,8 @@
   {
    "community": "oficio-dev",
    "slug": "mejor-metodo-de-depuracion",
-   "title": "¿Cuál es el mejor método para cazar un bug?",
-   "description": "Cada quien tiene su ritual cuando nada funciona. Vota por el que de verdad te ha salvado.",
+   "title": "What is the best way to hunt down a bug?",
+   "description": "Everyone has their ritual when nothing works. Vote for the one that has really saved you.",
    "anchor": "cultura-dev",
    "status": "voting",
    "season_plan": {
@@ -4740,7 +4740,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Chispas de teclado que saltan al ritmo del voto",
+     "describe": "Keyboard sparks that jump to the rhythm of the vote",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -4758,8 +4758,8 @@
   {
    "community": "oficio-dev",
    "slug": "bebida-del-programador",
-   "title": "¿Cuál es la bebida oficial del programador?",
-   "description": "Algo hay siempre junto al teclado. Vota por lo que mantiene encendido al gremio.",
+   "title": "What is the official programmer's drink?",
+   "description": "There's always something next to the keyboard. Vote for what keeps the guild running.",
    "anchor": "cultura-dev",
    "status": "voting",
    "season_plan": {
@@ -4779,7 +4779,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Chispas de teclado que saltan al ritmo del voto",
+     "describe": "Keyboard sparks that jump to the rhythm of the vote",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -4797,8 +4797,8 @@
   {
    "community": "oficio-dev",
    "slug": "frase-mas-temida",
-   "title": "¿Cuál es la frase más temida del oficio?",
-   "description": "Palabras inocentes que anuncian tormenta. Vota por la que te hiela la sangre cuando la escuchas.",
+   "title": "What is the most dreaded phrase in the trade?",
+   "description": "Innocent words that announce a storm. Vote for the one that chills your blood when you hear it.",
    "anchor": "cultura-dev",
    "status": "voting",
    "season_plan": {
@@ -4818,7 +4818,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Chispas de teclado que saltan al ritmo del voto",
+     "describe": "Keyboard sparks that jump to the rhythm of the vote",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -4835,8 +4835,8 @@
   {
    "community": "ideas-de-cadena",
    "slug": "idea-criptografica-mas-elegante",
-   "title": "¿Cuál es la idea criptográfica más elegante?",
-   "description": "Matemáticas que guardan secretos y fundan confianza. Vota por la idea que más te maravilla.",
+   "title": "What is the most elegant cryptographic idea?",
+   "description": "Math that keeps secrets and founds trust. Vote for the idea that amazes you most.",
    "anchor": "criptografia",
    "status": "voting",
    "season_plan": {
@@ -4856,7 +4856,7 @@
      "timbre": "sine"
     },
     "imagen": {
-     "describe": "Eslabones de luz que se unen en cadena alrededor del candidato",
+     "describe": "Links of light that join into a chain around the candidate",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -4874,8 +4874,8 @@
   {
    "community": "ideas-de-cadena",
    "slug": "mejor-mecanismo-de-consenso",
-   "title": "¿Cuál es el mejor mecanismo de consenso?",
-   "description": "Cómo se ponen de acuerdo miles de máquinas que no se conocen. Vota por la idea, no por una red ni por una moneda.",
+   "title": "What is the best consensus mechanism?",
+   "description": "How thousands of machines that don't know each other reach agreement. Vote for the idea, not for a network or a coin.",
    "anchor": "consenso",
    "status": "voting",
    "season_plan": {
@@ -4895,7 +4895,7 @@
      "timbre": "sine"
     },
     "imagen": {
-     "describe": "Eslabones de luz que se unen en cadena alrededor del candidato",
+     "describe": "Links of light that join into a chain around the candidate",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -4912,8 +4912,8 @@
   {
    "community": "ideas-de-cadena",
    "slug": "expresion-cripto-mas-iconica",
-   "title": "¿Cuál es la expresión más icónica de la cultura cripto?",
-   "description": "El dialecto de una comunidad que nunca duerme. Vota por la frase que mejor la retrata.",
+   "title": "What is the most iconic expression of crypto culture?",
+   "description": "The dialect of a community that never sleeps. Vote for the phrase that captures it best.",
    "anchor": "cultura-cripto",
    "status": "voting",
    "season_plan": {
@@ -4933,7 +4933,7 @@
      "timbre": "sine"
     },
     "imagen": {
-     "describe": "Eslabones de luz que se unen en cadena alrededor del candidato",
+     "describe": "Links of light that join into a chain around the candidate",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -4951,8 +4951,8 @@
   {
    "community": "ideas-de-cadena",
    "slug": "peor-pesadilla-cripto",
-   "title": "¿Cuál es la peor pesadilla cripto?",
-   "description": "Errores que no tienen botón de deshacer. Vota por el que más temes y, de paso, revisa tus respaldos.",
+   "title": "What is the worst crypto nightmare?",
+   "description": "Mistakes with no undo button. Vote for the one you fear most and, while you're at it, check your backups.",
    "anchor": "cultura-cripto",
    "status": "voting",
    "season_plan": {
@@ -4972,7 +4972,7 @@
      "timbre": "sine"
     },
     "imagen": {
-     "describe": "Eslabones de luz que se unen en cadena alrededor del candidato",
+     "describe": "Links of light that join into a chain around the candidate",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -4989,8 +4989,8 @@
   {
    "community": "historia-de-la-computacion",
    "slug": "maquina-mas-legendaria",
-   "title": "¿Cuál es la máquina más legendaria de la computación?",
-   "description": "De las cuentas de madera al silicio. Vota por el invento sin el que nada de esto existiría.",
+   "title": "What is the most legendary machine in computing?",
+   "description": "From wooden beads to silicon. Vote for the invention without which none of this would exist.",
    "anchor": "maquinas",
    "status": "voting",
    "season_plan": {
@@ -5010,7 +5010,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Engranajes que giran y encajan al confirmarse el voto",
+     "describe": "Gears that turn and mesh as the vote is confirmed",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -5028,8 +5028,8 @@
   {
    "community": "historia-de-la-computacion",
    "slug": "algoritmo-mas-bello",
-   "title": "¿Cuál es el algoritmo más bello?",
-   "description": "Recetas tan limpias que parecen poemas. Vota por la que te hizo decir «qué bonito».",
+   "title": "What is the most beautiful algorithm?",
+   "description": "Recipes so clean they read like poems. Vote for the one that made you say “how beautiful”.",
    "anchor": "algoritmos",
    "status": "voting",
    "season_plan": {
@@ -5049,7 +5049,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Engranajes que giran y encajan al confirmarse el voto",
+     "describe": "Gears that turn and mesh as the vote is confirmed",
      "fuente": "propia",
      "estado": "por-hacer"
     }
@@ -5067,8 +5067,8 @@
   {
    "community": "historia-de-la-computacion",
    "slug": "estructura-de-datos-favorita",
-   "title": "¿Cuál es la mejor estructura de datos?",
-   "description": "Las formas en que el mundo se guarda dentro de una máquina. Vota por tu favorita.",
+   "title": "What is the best data structure?",
+   "description": "The ways the world is stored inside a machine. Vote for your favorite.",
    "anchor": "estructuras-de-datos",
    "status": "voting",
    "season_plan": {
@@ -5088,7 +5088,7 @@
      "timbre": "triangle"
     },
     "imagen": {
-     "describe": "Engranajes que giran y encajan al confirmarse el voto",
+     "describe": "Gears that turn and mesh as the vote is confirmed",
      "fuente": "propia",
      "estado": "por-hacer"
     }

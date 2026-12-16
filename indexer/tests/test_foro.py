@@ -284,7 +284,7 @@ def test_limits_mutes_and_withdrawing_a_post(forum):
         forum.reply(fan, thread["id"], f"Mensaje {n}", now=now)
     with pytest.raises(ForumError) as limited:
         forum.reply(fan, thread["id"], "Uno más", now=now)
-    assert code(limited) == "rate_limited" and "6 mensajes" in limited.value.message
+    assert code(limited) == "rate_limited" and "6 posts" in limited.value.message
     forum.reply(fan, thread["id"], "Al día siguiente sí", now=now + timedelta(days=1, minutes=1))
 
     # Retirar un mensaje propio borra su texto de verdad.
