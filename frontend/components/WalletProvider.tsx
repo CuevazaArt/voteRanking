@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getChain, type ChainInfo } from "@/lib/chains";
-import { shortAddress } from "@/lib/vote";
+import { walletLabel } from "@/lib/vote";
 import { activeWallet, type WalletConnector } from "@/lib/wallets";
 import { Enlace, useDecir, useTextos } from "./Idioma";
 
@@ -114,7 +114,7 @@ export function WalletChip() {
             <span className="sr-only">{todos.permanencia.misVotos.enlace}{todos.comun.punto}</span>
             <span className="sr-only">{connector.practice ? t.conectadaPractica : t.conectada}</span>
             {connector.practice && <span aria-hidden="true">{t.prefijoPractica}</span>}
-            <code>{shortAddress(account)}</code>
+            <code>{walletLabel(account)}</code>
           </Enlace>
           <button type="button" className="link-button" onClick={() => { used.current = true; void disconnect(); }}>
             {t.salir}
