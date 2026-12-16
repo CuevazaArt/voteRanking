@@ -68,7 +68,7 @@ test("la cinta de la ronda: dos tramos y lo recorrido", () => {
 
 test("una frase para cada momento de la ronda", () => {
   const now = at("2027-01-10T12:00:00Z");
-  assert.equal(roundSentence(round, now, null, ES), "Puedes postular candidatos durante 8 días más.");
+  assert.equal(roundSentence(round, now, null, ES), "Ya puedes postular candidatos: el plazo cierra en 8 días.");
   assert.match(roundSentence({ ...round, phase: "curation" }, at("2027-01-20T12:00:00Z"), null, ES), /se cierra en 5 días/);
   assert.equal(roundSentence({ ...round, phase: "curation" }, at("2027-01-26T00:00:00Z"), null, ES),
     "El equipo está por cerrar la lista final.");
