@@ -1306,7 +1306,7 @@ const CARRERA = {
     const orden = votos.map((v, i) => i).sort((a, b) => votos[b] - votos[a]);
     // Encabezado.
     const ent = suave(avance(t, 0.1, 0.9));
-    const yT = (m.retrato ? 210 : 178) * u;
+    const yT = (m.retrato ? 285 : 178) * u;
     const recoge = entraSale(avance(t, 10.2, 11.0));
     ctx.globalAlpha = ent * (m.retrato ? 1 : 1 - recoge);
     texto(ctx, T.carrera, m.cx, yT - (1 - ent) * 30 * u, (m.retrato ? 92 : 70) * u, V.papel, { sombra: "rgba(10,6,24,0.6)", max: m.W * 0.9 });
