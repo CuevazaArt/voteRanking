@@ -1,0 +1,161 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { History, RankingRow, Trend } from "../types.ts";
+import {
+  armaDisputa, CRITERIO_DE_FIESTA, cierreDe, cortes, estadoDe, preferida, resumenDe, serieDiaria,
+  type CandidatoEnEscena, type Contienda,
+} from "./disputa.ts";
+import Teatro from "./escenario.ts";
+
+const DIA = 86400;
+// Martes 15 de diciembre de 2026, 18:00 UTC.
+const AHORA = Date.UTC(2026, 11, 15, 18) / 1000;
+const PALETA = ["#ff5fa8", "#ffb52e", "#bde84a", "#5fb4ff"] as const;
+
+const tendencia = (ranking: string, podio: [string, number][], extra: Partial<Trend> = {}): Trend => ({
+  community: "sabores", ranking, title: ranking, season: 1, recent_votes: 10, recent_fans: 5,
+  last_vote: AHORA, votes: 100,
+  podium: podio.map(([candidate, votes], i) => ({ candidate, votes, position: i + 1 })),
+  mover: null, ...extra,
+});
+
+const fila = (candidate: string, votes: number, name?: string): RankingRow =>
+  ({ position: 0, candidate, name, votes, fans: 1, first_vote: votes ? AHORA : null });
+
+const candidato = (id: string, serie: number[]): CandidatoEnEscena => ({ id, nombre: id, color: "#ffb52e", serie });
+const contienda = (...candidatos: CandidatoEnEscena[]): Contienda =>
+  ({ comunidad: "Sabores", ranking: "Antojitos", cierre: "2026-12-15", candidatos });
+
+test("preferida: gana la más cerrada con movimiento, y sin dos con votos no hay ninguna", () => {
+  const lejos = tendencia("lejos", [["a", 100], ["b", 20]], { recent_votes: 40 });
+  const cerca = tendencia("cerca", [["c", 100], ["d", 98]], { recent_votes: 40 });
+  const solo = tendencia("solo", [["e", 50]]);
+  assert.equal(preferida([lejos, cerca, solo])?.ranking, "cerca");
+  assert.equal(preferida([solo, tendencia("cero", [["f", 3], ["g", 0]])]), null);
+  assert.equal(preferida([]), null);
+});
+
+test("preferida: un cambio de líder en las últimas horas pesa", () => {
+  const quieta = tendencia("quieta", [["a", 100], ["b", 95]], { recent_votes: 30 });
+  const movida = tendencia("movida", [["c", 100], ["d", 95]], { recent_votes: 30, leader_changed: true });
+  assert.equal(preferida([quieta, movida])?.ranking, "movida");
+});
+
+test("cortes: inicio del periodo, cierre de cada día a medianoche UTC y ahora", () => {
+  const c = cortes(AHORA, 7);
+  assert.equal(c.length, 8);
+  assert.equal(c[7], AHORA);
+  assert.equal(c[6], Date.UTC(2026, 11, 15) / 1000);
+  assert.equal(c[0], Date.UTC(2026, 11, 9) / 1000);
+  assert.equal(cierreDe(AHORA), "2026-12-15");
+});
+
+test("serieDiaria: cuenta los últimos votos antes de cada corte y usa la tabla para ahora", () => {
+  const hoy = Date.UTC(2026, 11, 15) / 1000;
+  const history: History = {
+    season: 1,
+    changes: [
+      { at: hoy - 10 * DIA, candidate: "a", position: 1, votes: 5 },
+      { at: hoy - 3 * DIA + 60, candidate: "a", position: 1, votes: 9 },
+      { at: hoy - 2 * DIA + 60, candidate: "b", position: 2, votes: 4 },
+    ],
+  };
+  const s = serieDiaria(history, ["a", "b"], AHORA, 7, new Map([["a", 11]]));
+  assert.deepEqual(s.get("a"), [5, 5, 5, 5, 9, 9, 9, 11]);
+  assert.deepEqual(s.get("b"), [0, 0, 0, 0, 0, 4, 4, 4]);
+});
+
+test("resumenDe da lo mismo que el resumen del escenario", () => {
+  const ejemplo = Teatro.CONTIENDA as Contienda;
+  const mio = resumenDe(ejemplo);
+  const suyo = Teatro.resumen(ejemplo);
+  assert.equal(mio.lider.id, suyo.lider.id);
+  assert.equal(mio.margen, suyo.margen);
+  assert.equal(mio.cambios, suyo.cambios);
+  assert.equal(mio.votosDelPeriodo, suyo.votosDelPeriodo);
+});
+
+test("estadoDe: la muestra (5 votos de diferencia y cambios cada día) es fiesta", () => {
+  assert.equal(estadoDe(resumenDe(Teatro.CONTIENDA as Contienda)), "fiesta");
+});
+
+test("estadoDe: sin movimiento en el periodo es calma aunque vayan empatados", () => {
+  const quietos = contienda(candidato("a", [50, 50, 50, 50, 50, 50, 50, 51]), candidato("b", [50, 50, 50, 50, 50, 50, 50, 50]));
+  assert.equal(estadoDe(resumenDe(quietos)), "calma");
+});
+
+test("estadoDe: con movimiento, un margen chico es fiesta y uno grande es calma", () => {
+  const cerca = contienda(candidato("a", [0, 2, 4, 6, 8, 10, 12, 14]), candidato("b", [0, 2, 4, 6, 8, 10, 11, 12]));
+  assert.equal(estadoDe(resumenDe(cerca)), "fiesta");
+  const lejos = contienda(candidato("a", [0, 10, 20, 30, 40, 50, 60, 70]), candidato("b", [0, 1, 2, 3, 4, 5, 6, 7]));
+  assert.equal(estadoDe(resumenDe(lejos)), "calma");
+});
+
+test("estadoDe: si cambió el líder, alcanza un margen algo mayor", () => {
+  // 100 contra 91: 9 votos, más que el 5 % pero dentro del 12 %.
+  const sinCambio = contienda(candidato("a", [80, 82, 84, 86, 88, 92, 96, 100]), candidato("b", [70, 72, 74, 78, 80, 84, 88, 91]));
+  assert.equal(estadoDe(resumenDe(sinCambio)), "calma");
+  const conCambio = contienda(candidato("a", [80, 82, 84, 86, 88, 92, 96, 100]), candidato("b", [85, 86, 87, 88, 89, 90, 90, 91]));
+  assert.equal(resumenDe(conCambio).cambios, 1);
+  assert.equal(estadoDe(resumenDe(conCambio)), "fiesta");
+});
+
+test("estadoDe obedece al criterio que se le pase", () => {
+  const cerca = contienda(candidato("a", [0, 2, 4, 6, 8, 10, 12, 14]), candidato("b", [0, 2, 4, 6, 8, 10, 11, 12]));
+  assert.equal(estadoDe(resumenDe(cerca), { ...CRITERIO_DE_FIESTA, votosMinimos: 1000 }), "calma");
+});
+
+test("armaDisputa: arma la escena con nombres, colores distintos arriba y la serie de 8 puntos", () => {
+  const trend = tendencia("antojitos", [["tamal", 30], ["elote", 28]]);
+  const filas = [fila("elote", 28, "Elote"), fila("tamal", 30, "Tamal"), fila("churro", 2), fila("nadie", 0)];
+  const hoy = Date.UTC(2026, 11, 15) / 1000;
+  const history: History = {
+    season: 1,
+    changes: [
+      { at: hoy - 5 * DIA, candidate: "elote", position: 1, votes: 20 },
+      { at: hoy - 4 * DIA, candidate: "tamal", position: 1, votes: 22 },
+      { at: hoy - 1 * DIA, candidate: "churro", position: 3, votes: 2 },
+    ],
+  };
+  const d = armaDisputa({ trend, filas, history }, AHORA, () => PALETA[0], PALETA);
+  assert.ok(d);
+  assert.equal(d.community, "sabores");
+  assert.equal(d.ranking, "antojitos");
+  assert.deepEqual(d.contienda.candidatos.map((c) => c.id), ["tamal", "elote", "churro"]);
+  assert.equal(d.lider.nombre, "Tamal");
+  assert.equal(d.retador.nombre, "Elote");
+  assert.equal(d.margen, 2);
+  assert.equal(d.contienda.candidatos[0].serie.length, 8);
+  assert.notEqual(d.contienda.candidatos[0].color, d.contienda.candidatos[1].color);
+  assert.equal(d.contienda.cierre, "2026-12-15");
+  assert.equal(d.estado, "fiesta");
+});
+
+test("armaDisputa: con menos de dos candidatos con votos no hay disputa", () => {
+  const trend = tendencia("solo", [["a", 3]]);
+  assert.equal(armaDisputa({ trend, filas: [fila("a", 3), fila("b", 0)], history: { season: 1, changes: [] } }, AHORA, () => "#ffb52e", PALETA), null);
+});
+
+test("el escenario dibuja una disputa armada sin romperse, en las tres calidades", () => {
+  const trend = tendencia("antojitos", [["tamal", 30], ["elote", 28]]);
+  const d = armaDisputa({ trend, filas: [fila("tamal", 30), fila("elote", 28)], history: { season: 1, changes: [] } }, AHORA, () => "#ffb52e", PALETA);
+  assert.ok(d);
+  const llamadas: string[] = [];
+  // Un lienzo de mentira: anota lo que se le pide y no dibuja nada.
+  const ctx = new Proxy({} as Record<string, unknown>, {
+    get(objeto, nombre: string) {
+      if (nombre in objeto) return objeto[nombre];
+      if (nombre === "measureText") return () => ({ width: 10 });
+      if (nombre.startsWith("create")) return () => ({ addColorStop() {} });
+      return (...args: unknown[]) => { llamadas.push(nombre); return args; };
+    },
+    set(objeto, nombre: string, valor) { objeto[nombre] = valor; return true; },
+  });
+  const rotulos = Teatro.rotulosDe(d.contienda, { localidad: "en-US", lienzo: { hoy: "Today", hace: (n: number) => `${n} days ago` } });
+  assert.equal(rotulos.dias.length, 8);
+  for (const calidad of ["completa", "ligera", "quieta"]) {
+    const plan = Teatro.plan(calidad, d.contienda);
+    for (const t of [0, 2, 5, 7.3, plan.fin]) Teatro.dibuja(ctx, t, 800, 300, { calidad, contienda: d.contienda, rotulos });
+  }
+  assert.ok(llamadas.includes("fillRect"));
+});
