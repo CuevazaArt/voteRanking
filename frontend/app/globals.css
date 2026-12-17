@@ -1326,3 +1326,75 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .translation-list { list-style: none; padding: 0; display: grid; gap: 16px; }
 .translation-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
 .translation-item textarea { width: 100%; display: block; margin-top: 4px; }
+
+/* ---- El teatro de la portada (components/Teatro.tsx) ----
+   La disputa más reñida de la semana, contada con dibujos. La fiesta completa
+   solo corre cuando la disputa lo amerita (lib/teatro/disputa.ts); si no, se
+   queda el cuadro quieto con el resultado escrito. */
+.teatro {
+  position: relative; overflow: hidden; padding: 18px 16px 16px; margin: 14px 0 18px;
+  background: var(--bg); border: 1px solid color-mix(in srgb, var(--cempasuchil) 45%, var(--line));
+  border-radius: var(--radius);
+}
+.teatro::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: var(--rainbow); }
+.teatro[data-disputa="calma"] { border-color: var(--line); }
+.teatro .eyebrow { margin-top: 4px; }
+.teatro h2 { font-size: clamp(1.6rem, 5vw, 2.6rem); margin: 0 0 2px; overflow-wrap: anywhere; }
+.teatro-donde { margin: 0 0 10px; color: var(--muted); }
+.teatro-escenario { position: relative; margin: 0 -16px; }
+.teatro-escenario canvas { display: block; width: 100%; height: clamp(240px, 30vw, 310px); }
+.teatro[data-disputa="calma"] .teatro-escenario canvas { height: clamp(200px, 24vw, 260px); }
+.teatro-saltar {
+  position: absolute; right: 12px; bottom: 10px;
+  min-height: 44px; padding: 6px 16px; font-size: 0.9rem; color: var(--text);
+  background: color-mix(in srgb, var(--bg) 80%, transparent); border: 1px solid var(--text);
+  box-shadow: none;
+}
+.teatro-saltar:active { transform: none; box-shadow: none; }
+.teatro-resultado {
+  margin: 12px 0; font-size: 1.15rem; font-weight: 700; max-width: 60ch;
+  transition: opacity 0.5s var(--ease);
+}
+.teatro[data-estado="funcion"] .teatro-resultado,
+.teatro[data-estado="funcion"] .teatro-acciones,
+.teatro[data-estado="funcion"] .teatro-datos { opacity: 0.35; }
+.teatro-acciones, .teatro-datos { transition: opacity 0.5s var(--ease); }
+.teatro-acciones { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: center; }
+.teatro-acciones .voto-b { background: var(--turquesa); box-shadow: 0 4px 0 #127a6e; }
+.teatro-acciones .voto-b:active { box-shadow: 0 1px 0 #127a6e; }
+.teatro-datos {
+  list-style: none; padding: 0; margin: 16px 0 0;
+  display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.teatro-datos li {
+  padding: 10px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line);
+  font-size: 0.9rem; color: var(--muted); line-height: 1.25;
+}
+.teatro-datos strong {
+  display: block; font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800;
+  font-size: 1.7rem; color: var(--text);
+}
+.teatro-pie {
+  display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between;
+  margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line);
+}
+.teatro-pie > button { box-shadow: none; background: var(--panel-2); color: var(--text); border: 1px solid var(--line); }
+.teatro-pie > button:active { transform: none; box-shadow: none; }
+.fiesta { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; border: 0; padding: 0; margin: 0; min-width: 0; }
+.fiesta legend { float: left; margin-right: 6px; padding: 0; font-weight: 700; font-size: 0.9rem; }
+.fiesta label { position: relative; display: inline-flex; cursor: pointer; }
+.fiesta input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fiesta span {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--panel-2); font-size: 0.9rem; font-weight: 600;
+}
+.fiesta input:checked + span { background: var(--text); color: var(--tinta); border-color: var(--text); }
+.fiesta input:checked + span::before { content: "✓"; content: "✓" / ""; margin-right: 6px; }
+.fiesta input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
+.fiesta-nota { flex-basis: 100%; margin: 0; font-size: 0.85rem; color: var(--muted); }
+@media (max-width: 560px) {
+  .teatro-datos { grid-template-columns: 1fr; }
+  .teatro-datos li { display: flex; align-items: baseline; gap: 10px; }
+  .teatro-datos strong { font-size: 1.4rem; min-width: 3.2ch; }
+  .teatro-acciones .button-link { flex: 1 1 100%; }
+}

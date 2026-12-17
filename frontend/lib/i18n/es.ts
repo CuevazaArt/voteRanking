@@ -1671,6 +1671,40 @@ export const ES = {
     },
   },
 
+  /** El teatro de la portada: la contienda más reñida de la semana (components/Teatro.tsx). */
+  teatro: {
+    ceja: "La contienda más reñida de la semana",
+    cejaCalma: "Así va la contienda de la semana",
+    titulo: (a: string, b: string) => `${a} contra ${b}`,
+    /** {r}: el nombre del ranking, con enlace. */
+    donde: "en {r}",
+    lidera: (a: string, n: number) => `${a} va arriba por ${votos(n)}.`,
+    cambios: (n: number, d: number) => `Cambiaron de lugar ${n === 1 ? "1 vez" : `${numero(n)} veces`} en ${d === 7 ? "una semana" : dias(d)}.`,
+    sinCambios: (d: number) => `El primer lugar no cambió de manos en ${d === 7 ? "una semana" : dias(d)}.`,
+    llamado: "Tu voto puede decidirlo.",
+    calma: "Esta semana va tranquila: no hay fiesta, pero tu voto puede cambiar eso.",
+    /** Lo que separa dos frases seguidas: un espacio, salvo en japonés. */
+    entreFrases: " ",
+    votarPor: (x: string) => `Votar por ${x}`,
+    verRanking: "Ver el ranking completo",
+    datoDiferencia: (n: number): string => (n === 1 ? "voto de diferencia" : "votos de diferencia"),
+    datoCambios: (n: number): string => (n === 1 ? "cambio de líder" : "cambios de líder"),
+    datoVotos: (d: number) => `votos en ${dias(d)}`,
+    saltar: "Saltar",
+    otra: "Ver otra vez",
+    verFuncion: "Ver la función",
+    fiesta: "Ajustar la fiesta",
+    calidades: { completa: "Completa", ligera: "Ligera", quieta: "Quieta" },
+    notas: {
+      completa: "Completa: la función entera, con luces, chispas y un reposo que respira.",
+      ligera: "Ligera: la mitad del tiempo, pocas chispas, sin focos ni destello.",
+      quieta: "Quieta: solo el resultado, sin movimiento. La función sale si la pides.",
+    },
+    menosMovimiento: "Tu equipo pide reducir el movimiento.",
+    enPausa: "Las animaciones del sitio están en pausa.",
+    /** Lo que se escribe dentro del escenario, debajo de las barras. */
+    lienzo: { hoy: "Hoy", hace: (d: number) => (d === 7 ? "Hace una semana" : `Hace ${dias(d)}`) },
+  },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
   dibujos: {
     "planeta-mercurio": "Mercurio, gris y lleno de cráteres, entre estrellas.",

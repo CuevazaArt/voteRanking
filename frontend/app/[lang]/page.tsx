@@ -6,14 +6,16 @@ import GrandRanking from "@/components/GrandRanking";
 import { Enlace } from "@/components/Idioma";
 import ParadigmNote from "@/components/ParadigmNote";
 import SearchBox from "@/components/SearchBox";
+import Teatro from "@/components/Teatro";
 import TimelineChart from "@/components/TimelineChart";
 import TrendCarousel from "@/components/TrendCarousel";
-import { fetchConfig, fetchHome, fetchRankings, fetchTimeline, fetchTrends } from "@/lib/api";
+import { fetchConfig, fetchHistory, fetchHome, fetchRanking, fetchRankings, fetchTimeline, fetchTrends } from "@/lib/api";
 import { daysLeft, lastDay, pretty } from "@/lib/explorer";
 import { textos } from "@/lib/i18n";
-import { colorFor } from "@/lib/palette";
+import { colorFor, PALETTE } from "@/lib/palette";
 import { deTendencias } from "@/lib/siguiente";
-import type { RankingSummary } from "@/lib/types";
+import { armaDisputa, preferida, type Disputa } from "@/lib/teatro/disputa";
+import type { RankingSummary, Trend } from "@/lib/types";
 
 export const revalidate = 15;
 
@@ -31,6 +33,20 @@ function byCommunity(rankings: RankingSummary[]) {
 const href = (community: string, ranking: string) =>
   `/r/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}`;
 
+// El teatro: la disputa más reñida de la semana (lib/teatro/disputa.ts). Solo
+// pide la tabla y la historia de ese ranking; si algo no llega, no hay teatro.
+async function disputaDeLaSemana(lista: Trend[], demo: boolean, lang: string): Promise<Disputa | null> {
+  const trend = preferida(lista);
+  if (!trend) return null;
+  const [filas, history] = await Promise.all([
+    fetchRanking(trend.community, trend.ranking, "today", undefined, lang),
+    fetchHistory(trend.community, trend.ranking, undefined, lang),
+  ]);
+  // No se mezclan datos reales con los de muestra.
+  if (filas.demo !== demo || history.demo !== demo) return null;
+  return armaDisputa({ trend, filas: filas.data, history: history.data }, Math.floor(Date.now() / 1000), colorFor, PALETTE);
+}
+
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   const t = textos(lang);
@@ -45,12 +61,14 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const paradigm = config.data.paradigm;
   const current = trends.data.rankings.find((t) => t.season && t.season_ends_at);
   const left = daysLeft(current?.season_ends_at);
+  const disputa = await disputaDeLaSemana(trends.data.rankings, trends.demo, lang);
   return (
     <>
       <section className="hero" aria-labelledby="titulo">
         <Banderines />
         <h1 id="titulo">{PORTADA.inicio.titulo}</h1>
         <p className="lead">{PORTADA.inicio.entrada}</p>
+        {disputa && <Teatro disputa={disputa} />}
         <SearchBox big />
         {current?.season && current.season_ends_at && left !== null && (
           <p className="season-banner">
