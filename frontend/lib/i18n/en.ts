@@ -1674,6 +1674,13 @@ export const EN: Textos = {
     lienzo: { hoy: "Today", hace: (d: number) => (d === 7 ? "A week ago" : `${dias(d)} ago`) },
   },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
+  teatroPrueba: {
+    titulo: "The theater, as a test",
+    entrada: "This is how the home page theater looks with a made-up contest, so you can see it before there are real votes. The names and votes are not real, and the buttons here don’t vote.",
+    verComo: "View as",
+    fiesta: "Close race",
+    calma: "Calm week",
+  },
   dibujos: {
     "planeta-mercurio": "Mercury, gray and covered in craters, among the stars.",
     venus: "Venus, golden, wrapped in bands of clouds.",

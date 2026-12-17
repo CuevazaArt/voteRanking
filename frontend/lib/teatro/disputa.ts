@@ -242,3 +242,35 @@ export function armaDisputa(
     dias: criterio.dias,
   };
 }
+
+/**
+ * Una disputa ya armada a partir de una contienda inventada, para la página de
+ * prueba (/teatro). Se decide fiesta o calma con el mismo criterio que la portada.
+ */
+export function disputaDeMuestra(contienda: Contienda, criterio: Criterio = CRITERIO_DE_FIESTA): Disputa {
+  const r = resumenDe(contienda);
+  return {
+    community: contienda.comunidad,
+    ranking: contienda.ranking,
+    estado: estadoDe(r, criterio),
+    contienda,
+    lider: { id: r.lider.id, nombre: r.lider.nombre },
+    retador: { id: r.retador.id, nombre: r.retador.nombre },
+    margen: r.margen,
+    cambios: r.cambios,
+    votosDelPeriodo: r.votosDelPeriodo,
+    dias: criterio.dias,
+  };
+}
+
+/** La misma contienda, pero con el líder muy adelante y sin cambios: una semana tranquila. */
+export function contiendaTranquila(contienda: Contienda): Contienda {
+  const orden = contienda.candidatos.slice().sort((a, b) => ultimo(b.serie) - ultimo(a.serie));
+  const lider = orden[0];
+  return {
+    ...contienda,
+    candidatos: contienda.candidatos.map((c) =>
+      c.id === lider.id ? { ...c, serie: c.serie.map((v, i) => Math.round(v * (1.25 + i * 0.04))) } : c,
+    ),
+  };
+}

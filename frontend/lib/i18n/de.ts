@@ -1718,6 +1718,13 @@ export const DE: Textos = {
     lienzo: { hoy: "Heute", hace: (d: number) => (d === 7 ? "Vor einer Woche" : `Vor ${numero(d)} Tagen`) },
   },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
+  teatroPrueba: {
+    titulo: "Das Theater als Test",
+    entrada: "So sieht das Theater der Startseite mit einem erfundenen Duell aus, damit du es siehst, bevor es echte Stimmen gibt. Namen und Stimmen sind nicht echt, und die Knöpfe hier stimmen nicht ab.",
+    verComo: "Ansehen als",
+    fiesta: "Knappes Rennen",
+    calma: "Ruhige Woche",
+  },
   dibujos: {
     "planeta-mercurio": "Merkur, grau und voller Krater, zwischen Sternen.",
     venus: "Venus, golden, in Wolkenbänder gehüllt.",
