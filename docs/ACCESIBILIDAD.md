@@ -18,6 +18,18 @@ axe corre sobre jsdom, sin navegador, así que revisa el HTML que manda el servi
 - **Lo que aparece después de cargar:** la hoja de voto abierta, el menú de idioma desplegado, las gráficas dibujadas, la sesión del foro. Eso se revisa a mano.
 - **La página que no existe:** Next 15 la manda vacía y la pinta el navegador (docs/DEFECTOS.md, M6).
 
+## La revisión en un navegador de verdad
+
+`frontend/navegador/accesibilidad.test.ts` corre en GitHub justo después, en el paso "Revisar en un navegador de verdad". Abre el sitio compilado en Chromium con Playwright y le pasa axe a lo que ya está pintado, con las mismas reglas de WCAG 2.2 A y AA:
+
+- **Contraste pintado:** aquí sí corre la regla `color-contrast`, sobre los colores que de verdad quedan en pantalla.
+- **Gráficas dibujadas**, en computadora (1280 × 900) y en celular (390 × 844, con toques), donde también se revisa el tamaño de los toques.
+- **La hoja de voto abierta:** el foco queda dentro, axe la revisa, Escape la cierra y el foco vuelve al botón Votar.
+- **El menú de idioma desplegado.**
+- **El teclado:** el primer Tab llega a "Saltar al contenido" y Enter lleva al contenido.
+
+La prueba usa "reducir movimiento" para revisar la página quieta. Para correrla en tu computadora: `npm run build`, `npx playwright install chromium` y `npm run test:navegador`. Para agregar una página, súmala a `PAGINAS_ESCRITORIO` o `PAGINAS_CELULAR`.
+
 ## Lo que ya está hecho a mano
 
 - Enlace "Saltar al contenido", regiones con nombre (cabecera, navegación, principal, pie) y un solo `h1` por página.
@@ -31,4 +43,4 @@ axe corre sobre jsdom, sin navegador, así que revisa el HTML que manda el servi
 
 - Lector de pantalla real (NVDA en Windows, VoiceOver en iPhone y Mac, TalkBack en Android) en el flujo completo de voto.
 - Teléfono real: tamaño de los toques y zoom al 200 %.
-- El plugin Axe de Deque (revisión con navegador y teclado guiado) cuando esté configurado.
+- El plugin Axe de Deque (revisión guiada de teclado) cuando esté configurado. La revisión automática en navegador ya corre en cada cambio.

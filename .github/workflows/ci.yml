@@ -45,6 +45,13 @@ jobs:
           fi
       - name: Revisar la página compilada
         run: npm run test:compilado
+      # La misma revisión de accesibilidad, en Chromium de verdad: contraste
+      # pintado, gráficas dibujadas, hoja de voto, menú de idioma, celular y
+      # teclado (navegador/accesibilidad.test.ts).
+      - name: Instalar Chromium para la revisión en navegador
+        run: npx playwright install --with-deps chromium
+      - name: Revisar en un navegador de verdad
+        run: npm run test:navegador
 
   lector:
     name: Lector (Python)
