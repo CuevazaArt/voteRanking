@@ -1,0 +1,120 @@
+// La accesibilidad de lo que de verdad llega al navegador (docs/ACCESIBILIDAD.md).
+// Estas pruebas corren después de `npm run build`: levantan el sitio con
+// `next start`, sin lector (usa los datos de ejemplo de lib/demo.ts), piden
+// las páginas principales y les pasan axe-core, el revisor abierto de Deque,
+// con las reglas de WCAG 2.2 A y AA y sus buenas prácticas.
+//
+// axe corre aquí sobre jsdom, sin navegador: revisa el HTML que manda el
+// servidor (nombres, etiquetas, encabezados, regiones, idioma, tablas...).
+// No puede medir colores pintados, así que el contraste lo revisa
+// lib/verbena.test.ts con los colores de la identidad, y no ve lo que solo
+// aparece después en el navegador (la hoja de voto abierta, las gráficas
+// dibujadas). Eso queda para la revisión a mano con lector de pantalla.
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, type ChildProcess } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import { JSDOM } from "jsdom";
+import { CODIGOS } from "../lib/i18n/idiomas.ts";
+
+const RAIZ = fileURLToPath(new URL("..", import.meta.url));
+const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
+const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+const PUERTO = 3188;
+const SITIO = `http://127.0.0.1:${PUERTO}`;
+
+/** Las páginas que se revisan: la portada en cada idioma y las demás en español. */
+export const PAGINAS: readonly string[] = [
+  ...CODIGOS.map((idioma) => `/${idioma}`),
+  "/es/r/magos/mas-poderoso",
+  "/es/r/postres/mejor-postre",
+  "/es/r/postres/mejor-postre-es",
+  "/en/r/magos/mas-poderoso",
+  "/es/voto/magos/mas-poderoso/merlin",
+  "/es/buscar",
+  "/es/buscar?q=mago",
+  "/es/red",
+  "/es/foro",
+  "/es/mis-votos",
+  "/es/contacto",
+  "/es/guia/wallet",
+  "/es/apoyar",
+  "/es/identidad",
+  "/es/no-existe",
+];
+
+/**
+ * Las reglas que axe no puede juzgar sin navegador. `color-contrast` necesita
+ * colores pintados (lo cubre lib/verbena.test.ts).
+ */
+const SIN_NAVEGADOR = { "color-contrast": { enabled: false } };
+
+type Falla = { regla: string; impacto: string; ayuda: string; donde: string[] };
+
+/** Pasa axe a un HTML y devuelve lo que no cumple, en palabras. */
+export async function revisar(html: string, url: string): Promise<Falla[]> {
+  const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
+  try {
+    dom.window.eval(AXE);
+    const axe = (dom.window as unknown as { axe: { run: (d: unknown, o: unknown) => Promise<AxeResultado> } }).axe;
+    const r = await axe.run(dom.window.document, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] },
+      rules: SIN_NAVEGADOR,
+      resultTypes: ["violations"],
+    });
+    return r.violations.map((v) => ({
+      regla: v.id, impacto: v.impact ?? "?", ayuda: v.help,
+      donde: v.nodes.slice(0, 5).map((n) => n.target.join(" ")),
+    }));
+  } finally {
+    dom.window.close();
+  }
+}
+type AxeResultado = {
+  violations: { id: string; impact?: string; help: string; nodes: { target: string[] }[] }[];
+};
+
+const enPalabras = (fallas: Falla[]) =>
+  fallas.map((f) => `- [${f.impacto}] ${f.regla}: ${f.ayuda}\n    ${f.donde.join("\n    ")}`).join("\n");
+
+let servidor: ChildProcess | null = null;
+let salida = "";
+
+before(async () => {
+  assert.ok(existsSync(NEXT), "falta next: corre antes npm ci y npm run build");
+  servidor = spawn(process.execPath, [NEXT, "start", "-p", String(PUERTO), "-H", "127.0.0.1"], {
+    cwd: RAIZ,
+    env: { ...process.env, NEXT_PUBLIC_INDEXER_URL: "http://127.0.0.1:9", NEXT_TELEMETRY_DISABLED: "1" },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  servidor.stdout?.on("data", (d) => { salida += String(d); });
+  servidor.stderr?.on("data", (d) => { salida += String(d); });
+  const limite = Date.now() + 60_000;
+  for (;;) {
+    try {
+      if ((await fetch(`${SITIO}/es`, { redirect: "manual" })).status < 500) return;
+    } catch { /* todavía no escucha */ }
+    if (servidor.exitCode !== null || Date.now() > limite) {
+      throw new Error(`el sitio compilado no arrancó:\n${salida}`);
+    }
+    await new Promise((listo) => setTimeout(listo, 300));
+  }
+});
+
+after(() => { servidor?.kill(); });
+
+for (const ruta of PAGINAS) {
+  test(`${ruta}: cumple WCAG 2.2 AA según axe`, async () => {
+    const res = await fetch(`${SITIO}${ruta}`, { redirect: "manual" });
+    const html = await res.text();
+    assert.ok(res.status === 200 || (ruta === "/es/no-existe" && res.status === 404), `respondió ${res.status}\n${salida}`);
+    // El idioma de la página es el de la dirección: así el lector de
+    // pantalla pronuncia con la voz correcta.
+    const idioma = ruta.split("/")[1];
+    assert.match(html, new RegExp(`<html[^>]* lang="${idioma}"`), "falta lang en <html>");
+    const fallas = await revisar(html, `${SITIO}${ruta}`);
+    assert.equal(fallas.length, 0, `axe encontró problemas en ${ruta}:\n${enPalabras(fallas)}`);
+  });
+}
