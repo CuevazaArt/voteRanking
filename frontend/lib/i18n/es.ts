@@ -1129,10 +1129,10 @@ export const ES = {
             "El nombre público de tu wallet, como un número de cuenta. Empieza con la letra r. La puedes enseñar sin miedo.",
         },
         {
-          palabra: "Frase secreta",
+          palabra: "Clave secreta",
           explicacion:
-            "Las palabras que te da Xaman para recuperar tu wallet. Es como la llave de tu casa: "
-            + "quien la tenga se queda con tu wallet. {b:Nunca se la enseñes a nadie}.",
+            "La llave de tu wallet, la que sirve para recuperarla. Xaman te la da como {b:números secretos}: "
+            + "8 filas de 6 números. Quien la tenga se queda con tu wallet. {b:Nunca se la enseñes a nadie}.",
         },
         {
           palabra: "Firmar",
@@ -1150,8 +1150,8 @@ export const ES = {
       lista: [
         "Instala {b:Xaman} en tu celular desde la tienda oficial de aplicaciones. Es gratis.",
         "Abre Xaman y crea una cuenta nueva. Úsala solo para jugar, nunca una donde tengas XRP de verdad.",
-        "Xaman te mostrará tu frase secreta. Escríbela en papel y guárdala bien. "
-        + "{b:No le tomes foto ni la compartas}: ni voteRanking ni nadie de soporte te la va a pedir.",
+        "Xaman te mostrará tus números secretos: 8 filas de 6 números. Escríbelos en papel y guárdalos bien. "
+        + "{b:No les tomes foto ni los compartas}: ni voteRanking ni nadie de soporte te los va a pedir.",
         "Enciende el modo de pruebas: en Xaman abre {b:Settings}, luego {b:Advanced}, y enciende {b:Developer mode}.",
         "Cambia a la red de práctica: en {b:Home} toca el botón de red, arriba a la derecha, y elige {b:XRPL Testnet}.",
         "Pide tu XRP de prueba: en {b:Home} toca {b:Activate your account} y luego {b:Activate account}. "
@@ -1180,7 +1180,7 @@ export const ES = {
     cuidado: {
       titulo: "Tres reglas para cuidarte",
       lista: [
-        "Tu frase secreta es solo tuya. Si alguien te la pide, es una trampa.",
+        "Tu clave secreta es solo tuya. Si alguien te la pide, es una trampa.",
         "voteRanking nunca ve tus claves: solo tu dirección y los votos que firmas.",
         "Firma solo lo que entiendes. Si Xaman te muestra otra red u otro monto, cancela.",
       ],
@@ -1209,8 +1209,16 @@ export const ES = {
         {
           pregunta: "¿Qué pasa si pierdo mi celular?",
           respuesta:
-            "Instalas Xaman en el nuevo y recuperas tu wallet con tu frase secreta. Sin la frase no hay forma de "
-            + "recuperarla: por eso va en papel.",
+            "Instalas Xaman en el nuevo y recuperas tu wallet con tus números secretos. Sin ellos no hay forma de "
+            + "recuperarla: por eso van en papel.",
+        },
+        {
+          pregunta: "Vi una clave que empieza con «s». ¿Es la mía?",
+          respuesta:
+            "Una clave secreta puede verse de tres formas, según dónde se creó la cuenta. Xaman da 8 filas de 6 números. "
+            + "El grifo de xrpl.org, si le pides una cuenta nueva, muestra una clave que empieza con «s». Otras wallets "
+            + "dan una frase de 12 o 24 palabras. Si creaste tu cuenta en Xaman, tu clave son tus números: una clave con "
+            + "«s» del grifo es de otra cuenta. Las tres se cuidan igual y ninguna se le enseña a nadie.",
         },
         {
           pregunta: "¿Qué ve voteRanking de mi wallet?",

@@ -1110,10 +1110,10 @@ export const PT: Textos = {
             "O nome público da sua carteira, como um número de conta. Começa com a letra r. Pode mostrar sem medo.",
         },
         {
-          palabra: "Frase secreta",
+          palabra: "Chave secreta",
           explicacion:
-            "As palavras que o Xaman te dá para recuperar sua carteira. É como a chave da sua casa: "
-            + "quem tiver fica com sua carteira. {b:Nunca mostre para ninguém}.",
+            "A chave da sua carteira, a que serve para recuperá-la. O Xaman te dá como {b:números secretos}: "
+            + "8 linhas de 6 dígitos. Quem tiver fica com sua carteira. {b:Nunca mostre para ninguém}.",
         },
         {
           palabra: "Assinar",
@@ -1131,7 +1131,7 @@ export const PT: Textos = {
       lista: [
         "Instale o {b:Xaman} no celular pela loja oficial de apps. É grátis.",
         "Abra o Xaman e crie uma conta nova. Use só para brincar, nunca uma conta com XRP de verdade.",
-        "O Xaman vai mostrar sua frase secreta. Escreva no papel e guarde bem. "
+        "O Xaman vai mostrar seus números secretos: 8 linhas de 6 dígitos. Escreva no papel e guarde bem. "
         + "{b:Não tire foto nem compartilhe}: nem o voteRanking nem ninguém do suporte vai pedir isso.",
         "Ligue o modo de testes: no Xaman abra {b:Settings}, depois {b:Advanced}, e ligue {b:Developer mode}.",
         "Mude para a rede de treino: em {b:Home}, toque no botão de rede no canto superior direito e escolha {b:XRPL Testnet}.",
@@ -1161,7 +1161,7 @@ export const PT: Textos = {
     cuidado: {
       titulo: "Três regras para se proteger",
       lista: [
-        "Sua frase secreta é só sua. Se alguém pedir, é golpe.",
+        "Sua chave secreta é só sua. Se alguém pedir, é golpe.",
         "O voteRanking nunca vê suas chaves: só seu endereço e os votos que você assina.",
         "Assine só o que você entende. Se o Xaman mostrar outra rede ou outro valor, cancele.",
       ],
@@ -1190,8 +1190,16 @@ export const PT: Textos = {
         {
           pregunta: "E se eu perder o celular?",
           respuesta:
-            "Instale o Xaman no novo e recupere sua carteira com sua frase secreta. Sem a frase não tem como "
-            + "recuperar: por isso ela vai no papel.",
+            "Instale o Xaman no novo e recupere sua carteira com seus números secretos. Sem eles não tem como "
+            + "recuperar: por isso eles vão no papel.",
+        },
+        {
+          pregunta: "Vi uma chave que começa com \"s\". Ela é minha?",
+          respuesta:
+            "Uma chave secreta pode ter três formas, dependendo de onde a conta foi criada. O Xaman dá 8 linhas de 6 dígitos. "
+            + "O faucet do xrpl.org, se você pedir uma conta nova, mostra uma chave que começa com \"s\". Outras carteiras "
+            + "dão uma frase de 12 ou 24 palavras. Se você criou sua conta no Xaman, sua chave são seus números: uma chave com "
+            + "\"s\" do faucet é de outra conta. As três merecem o mesmo cuidado, e nenhuma se mostra para ninguém.",
         },
         {
           pregunta: "O que o voteRanking vê da minha carteira?",
