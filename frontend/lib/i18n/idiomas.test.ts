@@ -68,6 +68,7 @@ test("una dirección sin idioma va al inglés, o al idioma elegido con el botón
   assert.equal(rutaConIdioma("/postulados/mango.svg"), null);
   assert.equal(rutaConIdioma("/marcas/xrpl-evm-simbolo.svg"), null);
   assert.equal(rutaConIdioma("/favicon.ico"), null);
+  assert.equal(rutaConIdioma("/iconos/apple-touch-icon.png"), null);
 });
 
 test("ningún archivo de public/ se manda a una página con idioma", () => {

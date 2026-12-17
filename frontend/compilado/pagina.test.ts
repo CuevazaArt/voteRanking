@@ -56,3 +56,15 @@ for (const idioma of CODIGOS) {
     assert.match(html, new RegExp(`<meta name="twitter:image" content="[^"]*/${idioma}/imagen"`));
   });
 }
+
+// El ícono del sitio (lib/iconos.ts): la pestaña y la pantalla de inicio del
+// teléfono lo piden por estas etiquetas de <head>.
+for (const idioma of CODIGOS) {
+  test(`${idioma}: la portada anuncia el ícono del sitio`, () => {
+    const html = existsSync(pagina(idioma)) ? readFileSync(pagina(idioma), "utf8") : "";
+    const cabeza = html.slice(0, html.indexOf("<body"));
+    assert.match(cabeza, /<link rel="icon" href="\/favicon\.ico"/);
+    assert.match(cabeza, /<link rel="icon" href="\/iconos\/icono-192\.png" type="image\/png" sizes="192x192"/);
+    assert.match(cabeza, /<link rel="apple-touch-icon" href="\/iconos\/apple-touch-icon\.png" sizes="180x180"/);
+  });
+}

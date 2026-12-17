@@ -16,5 +16,5 @@ export function middleware(req: NextRequest) {
 
 // Fuera quedan el puente del foro, lo interno de Next y los archivos sueltos.
 export const config = {
-  matcher: ["/((?!api/|_next/|postulados/|marcas/|favicon.ico|robots.txt|sitemap.xml).*)"],
+  matcher: ["/((?!api/|_next/|postulados/|marcas/|iconos/|favicon.ico|robots.txt|sitemap.xml).*)"],
 };
