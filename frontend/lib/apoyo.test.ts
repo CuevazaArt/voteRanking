@@ -119,9 +119,9 @@ test("la transacción es un pago en drops a la cuenta del proyecto, con una sola
 });
 
 test("sin cuenta o con un monto raro no se arma ninguna transacción", () => {
-  assert.throws(() => transaccionDeApoyo("", 1_000_000), /cuenta del proyecto/);
+  assert.throws(() => transaccionDeApoyo("", 1_000_000), /project account/);
   for (const monto of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 60]) {
-    assert.throws(() => transaccionDeApoyo(PROYECTO, monto), /entero positivo/, String(monto));
+    assert.throws(() => transaccionDeApoyo(PROYECTO, monto), /positive whole number/, String(monto));
   }
 });
 

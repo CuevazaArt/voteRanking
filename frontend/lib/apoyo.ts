@@ -128,8 +128,8 @@ export function memoDeApoyo() {
  * pedir la firma si falta la cuenta o el monto no es un entero positivo.
  */
 export function transaccionDeApoyo(cuentaDelProyecto: string, unidades: number) {
-  if (!cuentaDelProyecto) throw new Error("Falta la cuenta del proyecto");
-  if (!Number.isSafeInteger(unidades) || unidades <= 0) throw new Error("El monto debe ser un entero positivo");
+  if (!cuentaDelProyecto) throw new Error("The project account is missing");
+  if (!Number.isSafeInteger(unidades) || unidades <= 0) throw new Error("The amount must be a positive whole number");
   return {
     TransactionType: "Payment" as const,
     Destination: cuentaDelProyecto,

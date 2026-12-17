@@ -1,27 +1,27 @@
-# Seguridad
+# Security
 
-voteRanking es un prototipo experimental que hoy solo funciona en la **Testnet de XRPL**: no mueve dinero real. Aun así, si encuentras un fallo de seguridad queremos saberlo antes de que se haga público.
+voteRanking is an experimental prototype that today runs only on the **XRPL Testnet**: it moves no real money. Even so, if you find a security flaw we want to know before it becomes public.
 
-## Cómo avisar de un fallo
+## How to report a flaw
 
-1. Entra a la pestaña **Security** de este repositorio y pulsa **Report a vulnerability**. El aviso llega en privado a quien mantiene el proyecto.
-2. Cuenta qué encontraste, cómo se reproduce y qué podría hacer alguien con ello.
+1. Open this repository's **Security** tab and press **Report a vulnerability**. The report reaches the project's maintainer privately.
+2. Tell us what you found, how to reproduce it and what someone could do with it.
 
-Por favor **no abras un issue público ni un pull request con los detalles**: quedarían a la vista de todos antes de poder corregirlos. Si el botón no aparece, abre un issue que diga solo que quieres reportar un fallo de seguridad, sin detalles, y te contactamos.
+Please **don't open a public issue or pull request with the details**: everyone would see them before we could fix it. If the button isn't there, open an issue that only says you want to report a security flaw, with no details, and we'll get in touch.
 
-## Qué nos interesa
+## What we care about
 
-- Formas de entrar al foro como otra wallet, o de actuar como moderador o admin sin serlo.
-- Formas de alterar votos, rankings o la huella de una ronda.
-- Código o HTML que se ejecute en el navegador de otra persona (XSS) y similares.
-- Secretos o datos personales a la vista en el repositorio, su historial o los servicios públicos.
+- Ways to sign in to the forum as another wallet, or to act as a moderator or admin without being one.
+- Ways to change votes, rankings or a round's fingerprint.
+- Code or HTML that runs in someone else's browser (XSS) and the like.
+- Secrets or personal data exposed in the repository, its history or the public services.
 
-## Qué esperar
+## What to expect
 
-Es un proyecto pequeño y en etapa temprana: respondemos en cuanto podemos, sin plazos garantizados ni recompensas por ahora. Damos crédito a quien reporta, si así lo quiere.
+This is a small, early-stage project: we answer as soon as we can, with no guaranteed timelines and no rewards for now. We credit the reporter, if they want.
 
-## Para quien desarrolla
+## For developers
 
-- Los secretos viven fuera del repositorio: ver [docs/SECRETOS.md](docs/SECRETOS.md).
-- Nunca se suben archivos `.env` ni llaves; el `.gitignore` de la raíz los frena.
-- Los cambios entran por pull request, con las pruebas automáticas en verde.
+- Secrets live outside the repository: see [docs/SECRETOS.md](docs/SECRETOS.md).
+- `.env` files and keys are never committed; the root `.gitignore` blocks them.
+- Changes come in through pull requests, with the automated tests green.

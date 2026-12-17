@@ -50,3 +50,18 @@ test("each old address redirects for good to a page that exists, with and withou
     assert.ok(regla?.permanent, vieja);
   }
 });
+
+test("each old ranking address leads to a ranking that exists in a catalog", async () => {
+  const { RANKINGS_MUDADOS, rutasMudadas } = await import("../next.config.mjs");
+  const { readFileSync } = await import("node:fs");
+  const catalogos = ["../data/catalogos/cripto-y-codigo.json", "../data/catalogos/opinion-general.json",
+    "../indexer/voteranking_indexer/catalogo_ejemplo.json"];
+  const existen = new Set(catalogos.flatMap((c) => JSON.parse(readFileSync(join(FRONT, c), "utf8")).rankings
+    .map((r: { community: string; slug: string }) => `${r.community}/${r.slug}`)));
+  const fuentes = new Set(rutasMudadas.map((r: { source: string }) => r.source));
+  for (const [vieja, nueva] of RANKINGS_MUDADOS as [string, string][]) {
+    assert.ok(existen.has(nueva), nueva);
+    assert.ok(!existen.has(vieja), vieja);
+    assert.ok(fuentes.has(`/r/${vieja}/:rest*`) && fuentes.has(`/:lang(${CODIGOS.join("|")})/r/${vieja}/:rest*`), vieja);
+  }
+});
