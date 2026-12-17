@@ -126,7 +126,7 @@ test("la web no carga nada de ninguna red: ni programas ni imágenes", () => {
 });
 
 test("cada red tiene su logotipo, copiado sin tocar de su archivo", () => {
-  const carpeta = new URL("../public/marcas/redes/", import.meta.url);
+  const carpeta = new URL("../public/brands/social/", import.meta.url);
   const archivos = readdirSync(carpeta).filter((a) => a.endsWith(".svg")).sort();
   assert.deepEqual(archivos, REDES.map((r) => `${r.id}.svg`).sort());
   assert.deepEqual(Object.keys(LOGOS).sort(), REDES.map((r) => r.id).sort());

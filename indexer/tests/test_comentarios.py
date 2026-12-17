@@ -150,7 +150,7 @@ def test_withdrawing_and_sharing_a_comment(magos, forum):
     c = forum.comment(fan, community, ranking, "Zatanna merece entrar", now=NOW, lang="es")
     shared = forum.shared_comment(c["id"])
     assert shared["body"] == "Zatanna merece entrar" and shared["author"] == FANS[0]
-    assert shared["ranking"] == {"community": "magos", "slug": "mas-poderoso",
+    assert shared["ranking"] == {"community": "wizards", "slug": "most-powerful",
                                  "title": "Which wizard is the most powerful?"}
 
     # Un mensaje de un hilo normal no es un comentario para compartir.

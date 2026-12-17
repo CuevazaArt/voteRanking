@@ -162,14 +162,14 @@ def via_lactea(l: Lienzo) -> None:
     l.elipse(96, 130, 6, 10, "#0f0b24")
 
 
-registrar("figura-del-cielo-mas-bella", ["orion", "osa-mayor", "casiopea", "escorpio", "cruz-del-sur", "pleyades", "via-lactea"], {
+registrar("loveliest-night-sky-sight", ["orion", "big-dipper", "cassiopeia", "scorpius", "southern-cross", "pleiades", "milky-way"], {
     "orion": (TURQUESA, "Orión", "A star map of Orion: a reddish star at one shoulder, a bluish star at one foot and three stars in a row for his belt.", orion),
-    "osa-mayor": (ROSA, "Osa Mayor", "A star map of the Big Dipper: seven stars joined in the shape of a ladle.", osa_mayor),
-    "casiopea": (LIMA, "Casiopea", "A star map of Cassiopeia: five bright stars joined in the shape of a W.", casiopea),
-    "escorpio": (JACARANDA, "Escorpio", "A star map of Scorpius: claws at the top, a big red star at its heart and a long tail curling into a stinger.", escorpio),
-    "cruz-del-sur": (MANDARINA, "Cruz del Sur", "A star map of the Southern Cross: four bright stars in the shape of a cross and a fainter fifth one.", cruz_del_sur),
-    "pleyades": (CEMPASUCHIL, "Pléyades", "The Pleiades: a tight cluster of blue-white stars wrapped in a soft blue haze.", pleyades),
-    "via-lactea": (TURQUESA, "Vía Láctea", "The bright band of the Milky Way crossing the night sky above a dark hill with a cactus.", via_lactea),
+    "big-dipper": (ROSA, "Osa Mayor", "A star map of the Big Dipper: seven stars joined in the shape of a ladle.", osa_mayor),
+    "cassiopeia": (LIMA, "Casiopea", "A star map of Cassiopeia: five bright stars joined in the shape of a W.", casiopea),
+    "scorpius": (JACARANDA, "Escorpio", "A star map of Scorpius: claws at the top, a big red star at its heart and a long tail curling into a stinger.", escorpio),
+    "southern-cross": (MANDARINA, "Cruz del Sur", "A star map of the Southern Cross: four bright stars in the shape of a cross and a fainter fifth one.", cruz_del_sur),
+    "pleiades": (CEMPASUCHIL, "Pléyades", "The Pleiades: a tight cluster of blue-white stars wrapped in a soft blue haze.", pleyades),
+    "milky-way": (TURQUESA, "Vía Láctea", "The bright band of the Milky Way crossing the night sky above a dark hill with a cactus.", via_lactea),
 })
 
 
@@ -336,15 +336,15 @@ def uranio(l: Lienzo) -> None:
     _casilla(l, "U", LIMA, 40)
 
 
-registrar("elemento-mas-fascinante", ["hidrogeno", "helio", "carbono", "oxigeno", "hierro", "oro", "plata", "mercurio", "silicio", "uranio"], {
-    "hidrogeno": (ROSA, "Hidrógeno", "The hydrogen square of the periodic table, marked H, beside a shining star.", hidrogeno),
-    "helio": (CEMPASUCHIL, "Helio", "The helium square of the periodic table, marked He, beside a pink balloon floating up.", helio),
-    "carbono": (JACARANDA, "Carbono", "The carbon square of the periodic table, marked C, with a pencil and a cut diamond.", carbono),
-    "oxigeno": (LIMA, "Oxígeno", "The oxygen square of the periodic table, marked O, with a flame and air bubbles.", oxigeno),
-    "hierro": (TURQUESA, "Hierro", "The iron square of the periodic table, marked Fe, with an anvil, a hammer and sparks.", hierro),
-    "oro": (JACARANDA, "Oro", "The gold square of the periodic table, marked Au, with a shining gold nugget.", oro),
-    "plata": (ROSA, "Plata", "The silver square of the periodic table, marked Ag, with an old hand mirror.", plata),
-    "mercurio": (MANDARINA, "Mercurio", "The mercury square of the periodic table, marked Hg, with round drops of liquid metal.", mercurio),
-    "silicio": (CEMPASUCHIL, "Silicio", "The silicon square of the periodic table, marked Si, with a pile of sand and a chip.", silicio),
-    "uranio": (TURQUESA, "Uranio", "The uranium square of the periodic table, marked U, with a rock that glows faintly green.", uranio),
+registrar("most-fascinating-element", ["hydrogen", "helium", "carbon", "oxygen", "iron", "gold", "silver", "mercury-element", "silicon", "uranium"], {
+    "hydrogen": (ROSA, "Hidrógeno", "The hydrogen square of the periodic table, marked H, beside a shining star.", hidrogeno),
+    "helium": (CEMPASUCHIL, "Helio", "The helium square of the periodic table, marked He, beside a pink balloon floating up.", helio),
+    "carbon": (JACARANDA, "Carbono", "The carbon square of the periodic table, marked C, with a pencil and a cut diamond.", carbono),
+    "oxygen": (LIMA, "Oxígeno", "The oxygen square of the periodic table, marked O, with a flame and air bubbles.", oxigeno),
+    "iron": (TURQUESA, "Hierro", "The iron square of the periodic table, marked Fe, with an anvil, a hammer and sparks.", hierro),
+    "gold": (JACARANDA, "Oro", "The gold square of the periodic table, marked Au, with a shining gold nugget.", oro),
+    "silver": (ROSA, "Plata", "The silver square of the periodic table, marked Ag, with an old hand mirror.", plata),
+    "mercury-element": (MANDARINA, "Mercurio", "The mercury square of the periodic table, marked Hg, with round drops of liquid metal.", mercurio),
+    "silicon": (CEMPASUCHIL, "Silicio", "The silicon square of the periodic table, marked Si, with a pile of sand and a chip.", silicio),
+    "uranium": (TURQUESA, "Uranio", "The uranium square of the periodic table, marked U, with a rock that glows faintly green.", uranio),
 })

@@ -1,82 +1,84 @@
 # voteRanking
 
-> Nombre provisional.
+> Working name.
 
-> ⚠️ **Prototipo experimental, solo en la Testnet de XRPL.** No usa dinero real ni XRP con valor. Se ofrece **tal cual, sin garantías** de ningún tipo. No es una oferta, una apuesta ni una inversión. El código no tiene habilitada la red principal.
+> ⚠️ **Experimental prototype, XRPL Testnet only.** It uses no real money and no XRP with value. It is offered **as is, with no warranty** of any kind. It is not an offer, a bet or an investment. Mainnet is not enabled in the code.
 
-**El Polymarket del rankeo:** una plataforma de clasificación y ordenación colectiva donde las comunidades de fans votan el orden de las cosas que les importan. Nadie gana dinero por acertar: el premio es posicionar tu elemento por encima de otro y ganar tu propia posición como fan.
+**The Polymarket of ranking:** a platform for collective ranking where fan communities vote on the order of the things they care about. Nobody wins money for being right: the prize is putting your pick above another and earning your own standing as a fan.
 
-## Ideas clave
+## Key ideas
 
-- **Votos en XRPL:** cada voto es un pago con memo desde tu wallet. Un voto gratis por wallet, ranking y temporada; revotar cuesta drops de forma cuadrática.
-- **Se celebra votar:** fanfarria y papel picado volando por la pantalla.
-- **Clasificación multidimensional:** taxonomía (categoría, clase, tipo) y dimensiones que la comunidad hace evolucionar, con un ranking general.
-- **El fan también se rankea:** visionario, constante, influyente.
-- **Comunidad:** foro general, redes sin fines de lucro y donación voluntaria de arte oficial y fan art.
+- **Votes on XRPL:** each vote is a payment with a memo from your wallet. One free vote per wallet, ranking and season; voting again costs drops on a quadratic curve.
+- **Voting is a celebration:** fanfare and papel picado flying across the screen.
+- **Multidimensional ranking:** a taxonomy (category, class, type) and dimensions the community grows over time, with a general ranking.
+- **Fans get ranked too:** visionary, steady, influential.
+- **Community:** a general forum, non-profit social channels and voluntary donation of official art and fan art.
 
-## Contenido del repositorio
+## What's in the repository
 
-| Carpeta | Qué hay |
+The design documents in `docs/` are written in Spanish for now.
+
+| Folder | What's there |
 |---|---|
-| [docs/DISENO.md](docs/DISENO.md) | Documento de diseño: decisiones, propuestas y puntos abiertos. |
-| [docs/legal/](docs/legal/) | Borradores legales (términos, donaciones, contenido, privacidad) para revisión de un abogado. |
-| [docs/LICENCIA-CODIGO.md](docs/LICENCIA-CODIGO.md) | Por qué AGPL-3.0 y qué falta revisar. |
-| [docs/COMPARACION-CADENAS.md](docs/COMPARACION-CADENAS.md) | XRPL frente a Ethereum, Base y XRPL EVM. |
-| [docs/MULTICADENA.md](docs/MULTICADENA.md) | Núcleo listo para varias cadenas, lanzando solo en XRPL. |
-| [docs/RECURSOS_Y_STACK.md](docs/RECURSOS_Y_STACK.md) | Propuesta de recursos, tecnologías y costos por etapa para crecer. |
-| [docs/PLAN_ALPHA.md](docs/PLAN_ALPHA.md) | Plan de la versión alpha: stack, hitos y costos. |
-| [docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md) | El modelo de datos: la red, las reglas del voto con ejemplos, temporadas e historia. |
-| [docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md) | Cómo se vota en la web, el modo práctica y la celebración del voto. |
-| [docs/PORTADA.md](docs/PORTADA.md) | La portada: el ranking general de temas, el reposo, la fiesta y el carrusel de tendencias. |
-| [docs/APOYO.md](docs/APOYO.md) | El botón Apoyar: aporte voluntario en XRP de prueba, por qué no cuenta como voto y cómo sumar otras formas. |
-| [docs/COMPARTIR.md](docs/COMPARTIR.md) | Los botones para compartir en redes: cuáles funcionan, cuáles esperan, reglas de marca y la imagen de vista previa. |
-| [docs/IDIOMAS.md](docs/IDIOMAS.md) | Los seis idiomas de la web, el botón de idioma y cómo sumar otro. |
-| [docs/REGIONES.md](docs/REGIONES.md) | Rankings hermanos por región y el que los agrupa: las cinco elecciones, cómo suma y qué falta. |
-| [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md) | Paso a paso para abrir Vercel, Render y Neon y publicar. |
-| [docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md) | El foro propio y el ciclo de cada ranking, de la postulación a la lista final con su huella en XRPL. |
-| [docs/CATALOGOS.md](docs/CATALOGOS.md) | Los catálogos fundadores, con sus títulos y textos. |
-| [docs/POSTULADO_TIPO.md](docs/POSTULADO_TIPO.md) | Qué es un postulado (un candidato con su etiqueta completa). |
-| [docs/REGLAMENTO_POSTULACION.md](docs/REGLAMENTO_POSTULACION.md) | Primer reglamento para postular, pendiente de abogado. |
-| [docs/IDENTIDAD.md](docs/IDENTIDAD.md) | La identidad visual y sonora "Verbena". |
-| [docs/SONIDO_Y_ANIMACION.md](docs/SONIDO_Y_ANIMACION.md) | Gráficas, animación y sonido sintetizado de la fiesta. |
-| [docs/PERMANENCIA.md](docs/PERMANENCIA.md) | Lo que invita a quedarse tras votar: rivalidad, siguiente ranking, foro y Mis votos. |
-| [docs/INDICATIVOS.md](docs/INDICATIVOS.md) | La franja "Dónde vive voteRanking": cadena y wallet. |
-| [docs/SECRETOS.md](docs/SECRETOS.md) | Los secretos en Bitwarden y cómo llegan a Render y Vercel. |
-| [docs/SEGURIDAD_LECTOR.md](docs/SEGURIDAD_LECTOR.md) | Escrituras del lector solo por la web, límite por visitante y cómo activar la llave del puente. |
-| [frontend/](frontend/) | Interfaz: Next.js, ECharts, wallet Xaman y celebración del voto. |
-| [indexer/](indexer/) | Lector en Python con un adaptador por cadena (hoy XRPL con xrpl-py), FastAPI y PostgreSQL. |
+| [docs/DISENO.md](docs/DISENO.md) | Design document: decisions, proposals and open points. |
+| [docs/legal/](docs/legal/) | Legal drafts (terms, donations, content, privacy) for a lawyer to review. |
+| [docs/LICENCIA-CODIGO.md](docs/LICENCIA-CODIGO.md) | Why AGPL-3.0 and what is left to review. |
+| [docs/COMPARACION-CADENAS.md](docs/COMPARACION-CADENAS.md) | XRPL compared with Ethereum, Base and XRPL EVM. |
+| [docs/MULTICADENA.md](docs/MULTICADENA.md) | A core ready for several chains, launching only on XRPL. |
+| [docs/RECURSOS_Y_STACK.md](docs/RECURSOS_Y_STACK.md) | Proposed resources, technologies and costs for each stage of growth. |
+| [docs/PLAN_ALPHA.md](docs/PLAN_ALPHA.md) | The alpha plan: stack, milestones and costs. |
+| [docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md) | The data model: the network, voting rules with examples, seasons and history. |
+| [docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md) | How voting works on the site, practice mode and the vote celebration. |
+| [docs/PORTADA.md](docs/PORTADA.md) | The home page: the general ranking of topics, the calm state, the party and the trends carousel. |
+| [docs/APOYO.md](docs/APOYO.md) | The Contribute button: a voluntary contribution in test XRP, why it doesn't count as a vote and how to add other ways. |
+| [docs/COMPARTIR.md](docs/COMPARTIR.md) | The share buttons: which work, which are coming, brand rules and the preview image. |
+| [docs/IDIOMAS.md](docs/IDIOMAS.md) | The site's six languages, the language button and how to add another. |
+| [docs/REGIONES.md](docs/REGIONES.md) | Sibling rankings by region and the one that groups them: the five choices, how it adds up and what's missing. |
+| [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md) | Step by step to open Vercel, Render and Neon and publish. |
+| [docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md) | The forum and each ranking's cycle, from nomination to the final list with its fingerprint on XRPL. |
+| [docs/CATALOGOS.md](docs/CATALOGOS.md) | The founding catalogs, with their titles and texts. |
+| [docs/POSTULADO_TIPO.md](docs/POSTULADO_TIPO.md) | What a nominee is (a candidate with its full label). |
+| [docs/REGLAMENTO_POSTULACION.md](docs/REGLAMENTO_POSTULACION.md) | First nomination rules, pending a lawyer. |
+| [docs/IDENTIDAD.md](docs/IDENTIDAD.md) | The "Verbena" visual and sound identity. |
+| [docs/SONIDO_Y_ANIMACION.md](docs/SONIDO_Y_ANIMACION.md) | Charts, animation and the party's synthesized sound. |
+| [docs/PERMANENCIA.md](docs/PERMANENCIA.md) | What invites people to stay after voting: rivalry, next ranking, forum and My votes. |
+| [docs/INDICATIVOS.md](docs/INDICATIVOS.md) | The "Where voteRanking lives" strip: chain and wallet. |
+| [docs/SECRETOS.md](docs/SECRETOS.md) | Secrets in Bitwarden and how they reach Render and Vercel. |
+| [docs/SEGURIDAD_LECTOR.md](docs/SEGURIDAD_LECTOR.md) | Lector writes only through the site, the per-visitor limit and how to turn on the bridge key. |
+| [frontend/](frontend/) | The interface: Next.js, ECharts, Xaman wallet and the vote celebration. |
+| [indexer/](indexer/) | The lector (indexer) in Python, with one adapter per chain (today XRPL with xrpl-py), FastAPI and PostgreSQL. |
 
-## Arrancar en local
+## Run it locally
 
 ```bash
-# 1. Lector y API (puerto 8000). Necesita un PostgreSQL: ver indexer/README.md
+# 1. Lector and API (port 8000). Needs PostgreSQL: see indexer/README.md
 cd indexer && python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env   # pon tu cuenta de Testnet y DATABASE_URL
+cp .env.example .env   # set your Testnet account and DATABASE_URL
 set -a && . ./.env && set +a
-python -m voteranking_indexer serve   # lee la Testnet y sirve la API en un solo proceso
+python -m voteranking_indexer serve   # reads the Testnet and serves the API in one process
 
-# 2. Interfaz (puerto 3000). Necesita Node 24 (ver frontend/package.json)
+# 2. Interface (port 3000). Needs Node 24 (see frontend/package.json)
 cd frontend && npm install
-cp .env.example .env.local   # pon tu clave de API de Xaman; sin ella se vota en modo práctica
+cp .env.example .env.local   # set your Xaman API key; without it, voting runs in practice mode
 npm run dev
 ```
 
-Sin el lector corriendo, la interfaz muestra datos de ejemplo. Sin clave de Xaman, la interfaz vota en modo práctica: una wallet de mentira cuyos votos se quedan en el navegador.
+Without the lector running, the interface shows sample data. Without a Xaman key, the interface votes in practice mode: a pretend wallet whose votes stay in the browser.
 
-## Pruebas y publicación
+## Tests and publishing
 
-- **Pruebas automáticas:** en cada push y PR, GitHub Actions corre las pruebas unitarias de la web, revisa sus tipos y la compila; corre `pytest` del lector contra un PostgreSQL de verdad; y prueba las herramientas de secretos e imágenes ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
-- **Publicación:** la web va en Vercel (carpeta `frontend/`) y el lector en Render con [render.yaml](render.yaml). El lector guarda todo en la base PostgreSQL de Neon, conectada por `DATABASE_URL`. Guía: [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md).
+- **Automated tests:** on every push and PR, GitHub Actions runs the site's unit tests, checks its types and builds it; runs the lector's `pytest` against a real PostgreSQL; and tests the secrets and image tools ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
+- **Publishing:** the site runs on Vercel (folder `frontend/`) and the lector on Render with [render.yaml](render.yaml). The lector keeps everything in Neon's PostgreSQL database, connected through `DATABASE_URL`. Guide: [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md).
 
-## Estado
+## Status
 
-Versión alpha en construcción. El modelo de datos ya tiene red, dimensiones, temporadas e historia ([docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md)); la interfaz ya los muestra y ya se puede votar, por ahora en modo práctica ([docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md)). El foro y el ciclo de los rankings ya están construidos ([docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md)). Falta probar con Xaman y la Testnet de verdad el voto y la entrada al foro, y falta el ranking de fans. La economía se decide más adelante.
+Alpha under construction. The data model already has the network, dimensions, seasons and history ([docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md)); the interface shows them and voting works ([docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md)). The forum and the ranking cycle are built ([docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md)). Still to do: a real vote and forum sign-in with Xaman on the Testnet, and the fan ranking. The economics will be decided later.
 
-## Aviso
+## Notice
 
-voteRanking no tiene relación con los dueños de los personajes, obras o marcas que aparecen en los rankings. Los candidatos se nombran solo en texto; las imágenes oficiales se usan únicamente con licencia y el fan art se muestra siempre como fan art.
+voteRanking has no relationship with the owners of the characters, works or brands that appear in the rankings. Candidates are named in text only; official images are used only under license, and fan art is always shown as fan art.
 
-## Licencia
+## License
 
-El código se publica bajo la [GNU AGPL-3.0](LICENSE). **Es una elección provisional, pendiente de revisión con un abogado.** Los textos legales de `docs/legal/` son borradores y no forman parte de esta licencia.
+The code is published under the [GNU AGPL-3.0](LICENSE). **This is a provisional choice, pending review with a lawyer.** The legal texts in `docs/legal/` are drafts and are not part of this license.

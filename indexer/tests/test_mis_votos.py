@@ -9,16 +9,16 @@ from conftest import vote
 
 
 def _segundo_ranking(pool) -> None:
-    """magos/mas-sabio: otro ranking de la misma comunidad, con una temporada abierta."""
+    """wizards/mas-sabio: otro ranking de la misma comunidad, con una temporada abierta."""
     with pool.connection() as conn:
         catalog.load(conn, {
             "nodes": [
-                {"kind": "comunidad", "slug": "magos"},
+                {"kind": "comunidad", "slug": "wizards"},
                 {"kind": "candidato", "slug": "merlin"},
                 {"kind": "candidato", "slug": "gandalf"},
             ],
             "rankings": [{
-                "community": "magos", "slug": "mas-sabio", "title": "¿Qué mago es el más sabio?",
+                "community": "wizards", "slug": "mas-sabio", "title": "¿Qué mago es el más sabio?",
                 "status": "consolidated", "joined_at": "2026-05-01T00:00:00Z",
                 "seasons": [{"number": 1, "starts_at": "2026-07-01T00:00:00Z"}],
                 "candidates": ["merlin", "gandalf"],
@@ -40,7 +40,7 @@ def test_wallet_rankings_gathers_every_ranking_of_the_wallet(store, pool, magos)
     assert (mine["wallet"], mine["chain"]) == ("w1", "xrpl-testnet")
     # El ranking del voto más reciente va primero.
     assert [(r["community"], r["ranking"]) for r in mine["rankings"]] == [
-        ("magos", "mas-sabio"), ("magos", "mas-poderoso"),
+        ("wizards", "mas-sabio"), ("wizards", "most-powerful"),
     ]
     sabio, poderoso = mine["rankings"]
     assert (sabio["title"], sabio["season"], sabio["season_ends_at"]) == ("¿Qué mago es el más sabio?", 1, None)
@@ -48,14 +48,14 @@ def test_wallet_rankings_gathers_every_ranking_of_the_wallet(store, pool, magos)
     assert [(r["candidate"], r["votes"]) for r in sabio["rows"]] == [("merlin", 2), ("gandalf", 0)]
     # Cada ranking trae el estado de la wallet y la tabla completa, como en su propia página.
     assert poderoso["season"] == 2
-    assert poderoso["status"] == store.wallet_status("w1", "magos", "mas-poderoso")
+    assert poderoso["status"] == store.wallet_status("w1", "wizards", "most-powerful")
     assert (poderoso["status"]["votes"], poderoso["status"]["paid_votes"]) == (2, 1)
-    assert poderoso["rows"] == store.ranking("magos", "mas-poderoso")
+    assert poderoso["rows"] == store.ranking("wizards", "most-powerful")
     assert [(r["candidate"], r["votes"]) for r in poderoso["rows"]][:2] == [("gandalf", 2), ("merlin", 1)]
     assert poderoso["last_vote"] < sabio["last_vote"]
 
     # Otra wallet solo ve lo suyo; una que no ha votado, nada.
-    assert [r["ranking"] for r in store.wallet_rankings("w2")["rankings"]] == ["mas-poderoso"]
+    assert [r["ranking"] for r in store.wallet_rankings("w2")["rankings"]] == ["most-powerful"]
     assert store.wallet_rankings("nadie")["rankings"] == []
     # En otra cadena la misma dirección es otra wallet.
     assert store.wallet_rankings("w1", chain="otra-cadena")["rankings"] == []
@@ -87,7 +87,7 @@ def test_wallet_rankings_endpoint(store, pool, magos):
         vote("D", "w1", "merlin", "2026-08-02 09:00", ranking="mas-sabio"),
     ], None)
     found = client.get("/wallets/w1/votes").json()
-    assert [r["ranking"] for r in found["rankings"]] == ["mas-sabio", "mas-poderoso"]
+    assert [r["ranking"] for r in found["rankings"]] == ["mas-sabio", "most-powerful"]
     assert found["rankings"][0]["rows"][0]["candidate"] == "merlin"
     # El límite se respeta y nunca baja de uno.
     assert [r["ranking"] for r in client.get("/wallets/w1/votes?limit=1").json()["rankings"]] == ["mas-sabio"]

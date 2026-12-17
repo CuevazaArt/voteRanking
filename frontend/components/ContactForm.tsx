@@ -49,7 +49,7 @@ export default function ContactForm() {
   // El boleto se pide al abrir el formulario: el servidor no lo acepta antes
   // de unos segundos, y nadie escribe un asunto serio tan rápido.
   const pedirBoleto = useCallback(async (): Promise<BoletoEnMano> => {
-    const nuevo = await forumApi<Boleto>("contacto/boleto");
+    const nuevo = await forumApi<Boleto>("contact/ticket");
     boleto.current = { ...nuevo, pedidoEn: Date.now() };
     return boleto.current;
   }, []);
@@ -97,7 +97,7 @@ export default function ContactForm() {
         if (!enMano || boletoVencido(enMano.expires_at, Date.now())) enMano = await pedirBoleto();
         await pausa(esperaDelBoleto(enMano.pedidoEn, enMano.min_seconds, Date.now()));
         try {
-          dado = await forumApi<Recibo>("contacto", {
+          dado = await forumApi<Recibo>("contact", {
             method: "POST", body: cuerpoDelEnvio(borrador, enMano.ticket, idioma, trampa),
           });
         } catch (err) {
@@ -268,7 +268,7 @@ export default function ContactForm() {
       <aside className="contact-before" aria-labelledby={`${id}-antes`}>
         <h3 id={`${id}-antes`}>{t.antes.titulo}</h3>
         <ul>
-          <li><Rico frase={t.antes.foro} con={{ enlace: (texto) => <Enlace href="/foro">{texto}</Enlace> }} /></li>
+          <li><Rico frase={t.antes.foro} con={{ enlace: (texto) => <Enlace href="/forum">{texto}</Enlace> }} /></li>
           <li>
             <Rico
               frase={t.antes.seguridad}
@@ -279,7 +279,7 @@ export default function ContactForm() {
       </aside>
 
       {can(member, "admin") && (
-        <p className="note"><Enlace href="/contacto/bandeja">{F.bandeja}</Enlace></p>
+        <p className="note"><Enlace href="/contact/inbox">{F.bandeja}</Enlace></p>
       )}
     </section>
   );

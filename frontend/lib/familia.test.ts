@@ -19,7 +19,7 @@ const GRUPO: FichaDeFamilia = {
 };
 /** La ficha del hermano en español: el lector manda a los otros hermanos y el nombre del que agrupa. */
 const HERMANO_ES: FichaDeFamilia = { ...ES, group: "mejor-fruta", is_group: false, regions: [EN, JA] };
-const SUELTO: FichaDeFamilia = { ranking: "mas-poderoso", title: "¿Qué mago es el más poderoso?" };
+const SUELTO: FichaDeFamilia = { ranking: "most-powerful", title: "¿Qué mago es el más poderoso?" };
 
 const fila = (candidate: string, votes: number, extra: Partial<RankingRow> = {}): RankingRow => ({
   position: 0, candidate, name: candidate, votes, fans: votes, first_vote: votes ? 100 : null, ...extra,
@@ -67,7 +67,7 @@ test("la gráfica por región: una serie por hermano, con ceros donde no hay vot
       { region: "region-es", ranking: "mejor-fruta-es", votes: 1 },
       { region: "region-ja", ranking: "mejor-fruta-ja", votes: 2 },
     ] }),
-    fila("fresa", 1, { regions: [{ region: "region-es", ranking: "mejor-fruta-es", votes: 1 }] }),
+    fila("strawberry", 1, { regions: [{ region: "region-es", ranking: "mejor-fruta-es", votes: 1 }] }),
     fila("kiwi", 0, { regions: [{ region: "region-ja", ranking: "mejor-fruta-ja", votes: 0 }] }),
   ];
   const series = porRegion(rows, hermanosDe(GRUPO, "region-ja"));
@@ -83,10 +83,10 @@ test("la gráfica por región: una serie por hermano, con ceros donde no hay vot
 
 test("sumar hermanos: voto por voto, un candidato repetido sale una vez", () => {
   const suma = sumarHermanos([
-    { region: "region-es", ranking: "mejor-fruta-es", rows: [fila("mango", 1), fila("fresa", 1, { first_vote: 50 })] },
+    { region: "region-es", ranking: "mejor-fruta-es", rows: [fila("mango", 1), fila("strawberry", 1, { first_vote: 50 })] },
     { region: "region-ja", ranking: "mejor-fruta-ja", rows: [fila("mango", 2, { first_vote: 20 }), fila("kiwi", 0)] },
   ]);
-  assert.deepEqual(suma.map((r) => [r.candidate, r.votes, r.position]), [["mango", 3, 1], ["fresa", 1, 2], ["kiwi", 0, 3]]);
+  assert.deepEqual(suma.map((r) => [r.candidate, r.votes, r.position]), [["mango", 3, 1], ["strawberry", 1, 2], ["kiwi", 0, 3]]);
   assert.equal(suma[0].first_vote, 20, "el primer voto es el más antiguo de sus regiones");
   assert.deepEqual(suma[0].regions, [
     { region: "region-es", ranking: "mejor-fruta-es", votes: 1 },
@@ -95,18 +95,18 @@ test("sumar hermanos: voto por voto, un candidato repetido sale una vez", () => 
   assert.equal(suma[2].first_vote, null);
   // No pesa igual cada región: una región con muchos votos manda más.
   const desigual = sumarHermanos([
-    { region: "region-es", ranking: "a", rows: [fila("mango", 1), fila("fresa", 0)] },
-    { region: "region-ja", ranking: "b", rows: [fila("fresa", 5), fila("mango", 0)] },
+    { region: "region-es", ranking: "a", rows: [fila("mango", 1), fila("strawberry", 0)] },
+    { region: "region-ja", ranking: "b", rows: [fila("strawberry", 5), fila("mango", 0)] },
   ]);
-  assert.deepEqual(desigual.map((r) => [r.candidate, r.votes]), [["fresa", 5], ["mango", 1]]);
+  assert.deepEqual(desigual.map((r) => [r.candidate, r.votes]), [["strawberry", 5], ["mango", 1]]);
 });
 
 test("sumar hermanos: un empate lo decide quién aparece primero", () => {
   const suma = sumarHermanos([
-    { region: "region-es", ranking: "a", rows: [fila("mango", 0), fila("fresa", 0)] },
+    { region: "region-es", ranking: "a", rows: [fila("mango", 0), fila("strawberry", 0)] },
     { region: "region-ja", ranking: "b", rows: [fila("kiwi", 0), fila("mango", 0)] },
   ]);
-  assert.deepEqual(suma.map((r) => r.candidate), ["mango", "fresa", "kiwi"]);
+  assert.deepEqual(suma.map((r) => r.candidate), ["mango", "strawberry", "kiwi"]);
   assert.deepEqual(sumarHermanos([]), []);
 });
 

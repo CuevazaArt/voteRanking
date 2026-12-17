@@ -43,7 +43,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
   const { lang } = await params;
   const t = textos(lang);
-  const imagen = { url: `/${lang}/imagen`, width: 1200, height: 630, alt: t.sitio.titulo };
+  const imagen = { url: `/${lang}/image`, width: 1200, height: 630, alt: t.sitio.titulo };
   return {
     // Para que las imágenes de compartir tengan dirección completa.
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -90,14 +90,14 @@ export default async function RootLayout({ children, params }: Props) {
             <ul>
               <li><Enlace href="/#tendencias">{nav.tendencias}</Enlace></li>
               <li><Enlace href="/#rankings">{nav.rankings}</Enlace></li>
-              <li><Enlace href="/red">{nav.red}</Enlace></li>
-              <li><Enlace href="/buscar">{nav.buscar}</Enlace></li>
-              <li><Enlace href="/foro">{nav.foro}</Enlace></li>
-              <li><Enlace href="/guia/wallet">{nav.guia}</Enlace></li>
+              <li><Enlace href="/network">{nav.red}</Enlace></li>
+              <li><Enlace href="/search">{nav.buscar}</Enlace></li>
+              <li><Enlace href="/forum">{nav.foro}</Enlace></li>
+              <li><Enlace href="/guide/wallet">{nav.guia}</Enlace></li>
             </ul>
           </nav>
           <div className="header-tools">
-            <Enlace href="/apoyar" className="support-link">
+            <Enlace href="/contribute" className="support-link">
               <span aria-hidden="true">♥</span> {t.apoyo.boton}
             </Enlace>
             <SelectorDeIdioma />
@@ -115,13 +115,13 @@ export default async function RootLayout({ children, params }: Props) {
           </p>
           <p>{t.pie.marcas}</p>
           <p>
-            <Enlace href="/mis-votos">{t.permanencia.misVotos.enlace}</Enlace>
+            <Enlace href="/my-votes">{t.permanencia.misVotos.enlace}</Enlace>
             {" · "}
-            <Enlace href="/apoyar">{t.apoyo.enlaceDelPie}</Enlace>
+            <Enlace href="/contribute">{t.apoyo.enlaceDelPie}</Enlace>
             {" · "}
-            <Enlace href="/identidad">{t.pie.identidad}</Enlace>
+            <Enlace href="/identity">{t.pie.identidad}</Enlace>
             {" · "}
-            <Enlace href="/contacto">{t.pie.contacto}</Enlace>
+            <Enlace href="/contact">{t.pie.contacto}</Enlace>
           </p>
           <p className="pie-legales">
             <Enlace href={RUTAS_LEGALES.soporte}>{legales.soporte}</Enlace>

@@ -2,7 +2,7 @@
 // cuentas pequeñas que no dependen de React (se prueban en forum.test.ts).
 //
 // El foro vive en el servidor del lector. La web lo llama por su propio
-// puente (/api/foro/...), que guarda la sesión en una cookie del sitio.
+// puente (/api/forum/...), que guarda la sesión en una cookie del sitio.
 
 import { fechaOficial } from "./fechas.ts";
 

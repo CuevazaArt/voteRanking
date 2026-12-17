@@ -25,7 +25,7 @@ export function fold(text: string): string {
     .join(" ");
 }
 
-/** "mas-poderoso" -> "Mas poderoso". Solo para slugs sin nombre visible. */
+/** "most-powerful" -> "Mas poderoso". Solo para slugs sin nombre visible. */
 export const pretty = (slug: string) =>
   slug.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 

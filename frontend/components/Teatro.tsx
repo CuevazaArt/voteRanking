@@ -42,7 +42,7 @@ const calidadGuardada = (): Calidad | null => {
   return CALIDADES.includes(v as Calidad) ? (v as Calidad) : null;
 };
 
-// `muestra`: la página de prueba (/teatro) usa una contienda inventada, así que
+// `muestra`: la página de prueba (/theater) usa una contienda inventada, así que
 // no enlaza a un ranking que no existe.
 export default function Teatro({ disputa, muestra = false }: { disputa: Disputa; muestra?: boolean }) {
   const t = useTextos();

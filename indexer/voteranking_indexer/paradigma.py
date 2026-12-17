@@ -41,7 +41,7 @@ SEASONS_AHEAD = 4
 # El fundador eligió (14 de diciembre de 2026) esta forma ("B") para empezar,
 # con etapas hacia un "campeón de campeones" ("C") temporada por temporada.
 GENERAL_COMMUNITY = "voteranking"
-GENERAL_RANKING = "gran-ranking"
+GENERAL_RANKING = "grand-ranking"
 # Puntaje de tendencia del carrusel. Cada voto suma 1 y cada fan distinto
 # suma TREND_FAN_WEIGHT; todo pierde la mitad cada TREND_HALF_LIFE_HOURS.
 # Un cambio de líder en las últimas 24 horas multiplica por

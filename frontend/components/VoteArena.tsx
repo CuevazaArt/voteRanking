@@ -216,7 +216,7 @@ export default function VoteArena({
       {summary}
       {!account ? (
         <p className="summary">
-          <Rico frase={t.sinWallet} con={{ guia: (texto) => <Enlace href="/guia/wallet">{texto}</Enlace> }} />
+          <Rico frase={t.sinWallet} con={{ guia: (texto) => <Enlace href="/guide/wallet">{texto}</Enlace> }} />
         </p>
       ) : !free ? (
         <p className="summary">{t.sinVotar}</p>
@@ -227,7 +227,7 @@ export default function VoteArena({
             con={{ nombre: <strong>{nameOf(free.candidate)}</strong> }}
           />{" "}
           {t.pagados(paidLeft, status.max_paid_votes, formatXrp(status.next_cost_drops, todos.localidad))}{" "}
-          <Enlace href="/mis-votos">{p.misVotos.enlace}</Enlace>
+          <Enlace href="/my-votes">{p.misVotos.enlace}</Enlace>
         </p>
       )}
       {carrera && (

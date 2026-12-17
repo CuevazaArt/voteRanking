@@ -41,13 +41,13 @@ export function idiomaDe(valor: unknown): Idioma {
   return esIdioma(valor) ? valor : IDIOMA_POR_DEFECTO;
 }
 
-/** El idioma con el que empieza una ruta ("/ja/foro" -> "ja"), o null si no trae. */
+/** El idioma con el que empieza una ruta ("/ja/forum" -> "ja"), o null si no trae. */
 export function idiomaDeRuta(ruta: string): Idioma | null {
   const primero = ruta.split(/[/?#]/)[1] ?? "";
   return esIdioma(primero) ? primero : null;
 }
 
-/** La ruta sin su idioma: "/ja/foro" -> "/foro", "/ja" -> "/". */
+/** La ruta sin su idioma: "/ja/forum" -> "/forum", "/ja" -> "/". */
 export function sinIdioma(ruta: string): string {
   const idioma = idiomaDeRuta(ruta);
   if (!idioma) return ruta || "/";
@@ -56,7 +56,7 @@ export function sinIdioma(ruta: string): string {
 }
 
 /**
- * Un enlace interno con su idioma delante: ("ja", "/foro") -> "/ja/foro",
+ * Un enlace interno con su idioma delante: ("ja", "/forum") -> "/ja/forum",
  * ("ja", "/#rankings") -> "/ja#rankings". Lo que no es una ruta del sitio
  * (otra web, un ancla suelta, un correo) se deja igual.
  */
@@ -68,7 +68,7 @@ export function conIdioma(idioma: Idioma, destino: string): string {
   return `/${idioma}${limpio}`;
 }
 
-/** La misma página en otro idioma: ("/es/foro?x=1", "de") -> "/de/foro?x=1". */
+/** La misma página en otro idioma: ("/es/forum?x=1", "de") -> "/de/forum?x=1". */
 export function enOtroIdioma(ruta: string, idioma: Idioma): string {
   return conIdioma(idioma, sinIdioma(ruta));
 }
@@ -78,7 +78,7 @@ export function enOtroIdioma(ruta: string, idioma: Idioma): string {
 // icono, robots.txt). Cada carpeta de `public/` tiene que estar aquí y en el
 // `matcher` de middleware.ts: si falta, sus archivos se mandan a una página
 // con idioma que no existe y no cargan. La prueba lo vigila.
-const SIN_IDIOMA = /^\/(api|_next|postulados|marcas|iconos|escenas)(\/|$)|^\/(favicon\.ico|robots\.txt|sitemap\.xml)$/;
+const SIN_IDIOMA = /^\/(api|_next|candidates|brands|icons|scenes|postulados|marcas|iconos|escenas)(\/|$)|^\/(favicon\.ico|robots\.txt|sitemap\.xml)$/;
 
 /**
  * A dónde mandar una dirección que llegó sin idioma, o null si ya lo trae o

@@ -14,7 +14,7 @@ const AHORA = Date.UTC(2026, 11, 15, 18) / 1000;
 const PALETA = ["#ff5fa8", "#ffb52e", "#bde84a", "#5fb4ff"] as const;
 
 const tendencia = (ranking: string, podio: [string, number][], extra: Partial<Trend> = {}): Trend => ({
-  community: "sabores", ranking, title: ranking, season: 1, recent_votes: 10, recent_fans: 5,
+  community: "flavors", ranking, title: ranking, season: 1, recent_votes: 10, recent_fans: 5,
   last_vote: AHORA, votes: 100,
   podium: podio.map(([candidate, votes], i) => ({ candidate, votes, position: i + 1 })),
   mover: null, ...extra,
@@ -32,7 +32,7 @@ test("preferida: gana la más cerrada con movimiento, y sin dos con votos no hay
   const cerca = tendencia("cerca", [["c", 100], ["d", 98]], { recent_votes: 40 });
   const solo = tendencia("solo", [["e", 50]]);
   assert.equal(preferida([lejos, cerca, solo])?.ranking, "cerca");
-  assert.equal(preferida([solo, tendencia("cero", [["f", 3], ["g", 0]])]), null);
+  assert.equal(preferida([solo, tendencia("zero", [["f", 3], ["g", 0]])]), null);
   assert.equal(preferida([]), null);
 });
 
@@ -120,7 +120,7 @@ test("armaDisputa: arma la escena con nombres, colores distintos arriba y la ser
   };
   const d = armaDisputa({ trend, filas, history }, AHORA, () => PALETA[0], PALETA);
   assert.ok(d);
-  assert.equal(d.community, "sabores");
+  assert.equal(d.community, "flavors");
   assert.equal(d.ranking, "antojitos");
   assert.deepEqual(d.contienda.candidatos.map((c) => c.id), ["tamal", "elote", "churro"]);
   assert.equal(d.lider.nombre, "Tamal");

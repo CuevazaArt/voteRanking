@@ -38,7 +38,7 @@ test("fold ignora mayúsculas, acentos y guiones como el lector", () => {
 });
 
 test("nombres visibles", () => {
-  assert.equal(displayName({ candidate: "mas-poderoso" }), "Mas poderoso");
+  assert.equal(displayName({ candidate: "most-powerful" }), "Most powerful");
   assert.equal(displayName({ candidate: "merlin", name: "Merlín" }), "Merlín");
 });
 
@@ -134,29 +134,29 @@ test("búsqueda sin la API, con las mismas reglas que /search", () => {
   const rows = standings(members, [{ candidate: "merlin", wallet: "a", at: 1 }]);
   const catalog: CatalogForSearch = {
     nodes: [
-      { kind: "comunidad", slug: "magos", name: "Magos" },
-      { kind: "dimension", slug: "carisma", name: "Carisma" },
+      { kind: "comunidad", slug: "wizards", name: "Magos" },
+      { kind: "dimension", slug: "charisma", name: "Carisma" },
       ...members.map((m) => ({ kind: "candidato", slug: m.slug, name: m.name ?? m.slug })),
     ],
     rankings: [
-      { community: "magos", community_name: "Magos", ranking: "mas-carismatico", title: "¿Más carisma?",
-        dimension: "carisma", dimension_name: "Carisma", general: "mas-poderoso",
+      { community: "wizards", community_name: "Magos", ranking: "most-charismatic", title: "¿Más carisma?",
+        dimension: "charisma", dimension_name: "Carisma", general: "most-powerful",
         candidates: ["merlin", "gandalf"], rows },
-      { community: "magos", community_name: "Magos", ranking: "mas-poderoso", title: "¿Qué mago es el más poderoso?",
+      { community: "wizards", community_name: "Magos", ranking: "most-powerful", title: "¿Qué mago es el más poderoso?",
         candidates: ["merlin", "gandalf", "dumbledore"], rows },
     ],
   };
   const merlin = searchCatalog(catalog, "MERLIN");
   assert.deepEqual(merlin.candidates.map((c) => c.slug), ["merlin"]);
   assert.deepEqual(merlin.candidates[0].rankings.map((r) => [r.ranking, r.position]), [
-    ["mas-poderoso", 1], ["mas-carismatico", 1],
+    ["most-powerful", 1], ["most-charismatic", 1],
   ]);
   // El general antes que sus dimensiones.
-  assert.deepEqual(searchCatalog(catalog, "magos").rankings.map((r) => r.ranking), [
-    "mas-poderoso", "mas-carismatico",
+  assert.deepEqual(searchCatalog(catalog, "wizards").rankings.map((r) => r.ranking), [
+    "most-powerful", "most-charismatic",
   ]);
-  const carisma = searchCatalog(catalog, "carisma");
-  assert.deepEqual(carisma.nodes.map((n) => [n.slug, n.rankings]), [["carisma", 1]]);
+  const carisma = searchCatalog(catalog, "charisma");
+  assert.deepEqual(carisma.nodes.map((n) => [n.slug, n.rankings]), [["charisma", 1]]);
   assert.deepEqual(searchCatalog(catalog, "  ").rankings, []);
   assert.deepEqual(searchCatalog(catalog, "zzz").candidates, []);
 });
@@ -174,8 +174,8 @@ test("el eje general del radar se nombra en el idioma de la página", () => {
   const radar = {
     view: "today" as const,
     axes: [
-      { ranking: "mejor-de-la-historia", title: "¿Quién es el mejor?", dimension: null, label: "General", total: 2 },
-      { ranking: "mas-veloz", title: "¿Quién es el más veloz?", dimension: "velocidad", label: "Velocidad", total: 0 },
+      { ranking: "greatest-of-all-time", title: "¿Quién es el mejor?", dimension: null, label: "General", total: 2 },
+      { ranking: "fastest", title: "¿Quién es el más veloz?", dimension: "speed", label: "Velocidad", total: 0 },
     ],
     candidates: [{ candidate: "senna", values: [100, 0], positions: [1, null] }],
   };

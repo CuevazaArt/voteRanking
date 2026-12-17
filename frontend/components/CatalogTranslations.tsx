@@ -38,7 +38,7 @@ export default function CatalogTranslations() {
   const cargar = useCallback(async () => {
     setProblema("");
     try {
-      setDatos(await forumApi<Revision>(`traducciones?lang=${lang}${solo ? "&status=pending" : ""}`));
+      setDatos(await forumApi<Revision>(`translations?lang=${lang}${solo ? "&status=pending" : ""}`));
     } catch (err) {
       setDatos(null);
       setProblema(decir(err));
@@ -103,7 +103,7 @@ function Fila({ item, lang, onSaved }: { item: Item; lang: string; onSaved: () =
     setBusy(true);
     setNota("");
     try {
-      await forumApi("traducciones", { method: "POST", body: { source: item.source, lang, text: texto, reviewed: true } });
+      await forumApi("translations", { method: "POST", body: { source: item.source, lang, text: texto, reviewed: true } });
       setNota(t.guardado);
       onSaved();
     } catch (err) {

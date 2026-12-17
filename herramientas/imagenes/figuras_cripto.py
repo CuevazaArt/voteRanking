@@ -741,54 +741,54 @@ def llave_en_una_captura(l: Lienzo) -> None:
 AVISO_EXPRESION = ("Expresión de la cultura cripto contada con un símbolo propio, sin letras ni logotipos. Revisar con "
                    "abogado que la frase del catálogo no sea marca registrada en algún país.")
 
-registrar("frase-mas-temida", ["codigo-heredado", "despliego-el-viernes", "es-un-cambio-pequeno", "tienes-cinco-minutos",
-                               "funciona-no-lo-toques", "vamos-a-migrar"], {
-    "codigo-heredado": (JACARANDA, "«Código heredado»", "A speech bubble under a storm cloud holding a dusty old chest covered in cobwebs.", codigo_heredado),
-    "despliego-el-viernes": (SANDIA, "«Despliego el viernes»", "A speech bubble under a storm cloud holding a calendar with the fifth day crossed out and a rocket taking off.", despliego_el_viernes),
-    "es-un-cambio-pequeno": (CEMPASUCHIL, "«Es un cambio pequeño»", "A speech bubble under a storm cloud where a tiny domino starts a row of ever bigger dominoes falling.", es_un_cambio_pequeno),
-    "tienes-cinco-minutos": (CIELO, "«¿Tienes cinco minutos?»", "A speech bubble under a storm cloud holding a clock with a thin slice marked, wrapped in many extra spiraling laps.", tienes_cinco_minutos),
-    "funciona-no-lo-toques": (TURQUESA, "«Funciona, no lo toques»", "A speech bubble under a storm cloud holding a wobbly stack of balanced stones and a do-not-touch hand sign.", funciona_no_lo_toques),
-    "vamos-a-migrar": (ROSA, "«Vamos a migrar»", "A speech bubble under a storm cloud holding a pile of moving boxes and an arrow toward a new house.", vamos_a_migrar),
+registrar("most-dreaded-phrase", ["legacy-code", "deploy-on-friday", "small-change", "got-five-minutes",
+                               "it-works-dont-touch-it", "we-will-migrate"], {
+    "legacy-code": (JACARANDA, "«Código heredado»", "A speech bubble under a storm cloud holding a dusty old chest covered in cobwebs.", codigo_heredado),
+    "deploy-on-friday": (SANDIA, "«Despliego el viernes»", "A speech bubble under a storm cloud holding a calendar with the fifth day crossed out and a rocket taking off.", despliego_el_viernes),
+    "small-change": (CEMPASUCHIL, "«Es un cambio pequeño»", "A speech bubble under a storm cloud where a tiny domino starts a row of ever bigger dominoes falling.", es_un_cambio_pequeno),
+    "got-five-minutes": (CIELO, "«¿Tienes cinco minutos?»", "A speech bubble under a storm cloud holding a clock with a thin slice marked, wrapped in many extra spiraling laps.", tienes_cinco_minutos),
+    "it-works-dont-touch-it": (TURQUESA, "«Funciona, no lo toques»", "A speech bubble under a storm cloud holding a wobbly stack of balanced stones and a do-not-touch hand sign.", funciona_no_lo_toques),
+    "we-will-migrate": (ROSA, "«Vamos a migrar»", "A speech bubble under a storm cloud holding a pile of moving boxes and an arrow toward a new house.", vamos_a_migrar),
 })
 
-registrar("idea-criptografica-mas-elegante", ["funcion-hash", "firma-digital", "arbol-de-merkle", "curva-eliptica",
-                                              "conocimiento-cero", "multifirma", "llave-publica"], {
-    "funcion-hash": (TURQUESA, "La función hash", "Long colored lines of text pour into a funnel and come out as a small golden fingerprint.", funcion_hash),
-    "firma-digital": (SANDIA, "La firma digital", "A message sealed with red wax by one key and checked with a green check mark by another.", firma_digital),
-    "arbol-de-merkle": (CIELO, "El árbol de Merkle", "Eight small boxes at the bottom join two by two, level after level, into one shining root box at the top.", arbol_de_merkle),
-    "curva-eliptica": (JACARANDA, "La curva elíptica", "A smooth curve on a grid where a line through two pink points finds a third golden point.", curva_eliptica),
-    "conocimiento-cero": (CEMPASUCHIL, "La prueba de conocimiento cero", "A ring-shaped cave with a secret door at the back; one person comes out on the side the watcher asked for.", conocimiento_cero),
-    "multifirma": (MANDARINA, "La multifirma", "A heavy wooden door with three colored locks and three matching keys.", multifirma),
-    "llave-publica": (NOPAL, "La criptografía de llave pública", "An open padlock travels to another person while its key stays in a safe at home.", llave_publica),
+registrar("most-elegant-crypto-idea", ["hash-function", "digital-signature", "merkle-tree", "elliptic-curve",
+                                              "zero-knowledge-proof", "multisignature", "public-key-cryptography"], {
+    "hash-function": (TURQUESA, "La función hash", "Long colored lines of text pour into a funnel and come out as a small golden fingerprint.", funcion_hash),
+    "digital-signature": (SANDIA, "La firma digital", "A message sealed with red wax by one key and checked with a green check mark by another.", firma_digital),
+    "merkle-tree": (CIELO, "El árbol de Merkle", "Eight small boxes at the bottom join two by two, level after level, into one shining root box at the top.", arbol_de_merkle),
+    "elliptic-curve": (JACARANDA, "La curva elíptica", "A smooth curve on a grid where a line through two pink points finds a third golden point.", curva_eliptica),
+    "zero-knowledge-proof": (CEMPASUCHIL, "La prueba de conocimiento cero", "A ring-shaped cave with a secret door at the back; one person comes out on the side the watcher asked for.", conocimiento_cero),
+    "multisignature": (MANDARINA, "La multifirma", "A heavy wooden door with three colored locks and three matching keys.", multifirma),
+    "public-key-cryptography": (NOPAL, "La criptografía de llave pública", "An open padlock travels to another person while its key stays in a safe at home.", llave_publica),
 })
 
-registrar("mejor-mecanismo-de-consenso", ["prueba-de-trabajo", "prueba-de-participacion", "consenso-por-validadores",
-                                          "tolerancia-bizantina", "prueba-de-autoridad", "grafo-aciclico-dirigido"], {
-    "prueba-de-trabajo": (CEMPASUCHIL, "La prueba de trabajo", "Four groups of puzzle pieces; the first one to finish proposes a golden block.", prueba_de_trabajo),
-    "prueba-de-participacion": (LIMA, "La prueba de participación", "Four nodes drop coins into a glass urn under a golden block.", prueba_de_participacion),
-    "consenso-por-validadores": (TURQUESA, "El consenso por listas de validadores", "Four nodes, each holding a checked list, all agreeing on one golden check mark in the center.", consenso_por_validadores),
-    "tolerancia-bizantina": (JACARANDA, "La tolerancia a fallas bizantinas", "Colored tents around a walled city send each other messages; two gray ones lie, and the rest still agree.", tolerancia_bizantina),
-    "prueba-de-autoridad": (ROSA, "La prueba de autoridad", "Three figures with name plates stand in a row and sign in turns, one pen passing to the next.", prueba_de_autoridad),
-    "grafo-aciclico-dirigido": (CIELO, "El grafo acíclico dirigido", "A net of dots joined by arrows that always move forward and never turn back.", grafo_aciclico_dirigido),
+registrar("best-consensus", ["proof-of-work", "proof-of-stake", "validator-list-consensus",
+                                          "byzantine-fault-tolerance", "proof-of-authority", "directed-acyclic-graph"], {
+    "proof-of-work": (CEMPASUCHIL, "La prueba de trabajo", "Four groups of puzzle pieces; the first one to finish proposes a golden block.", prueba_de_trabajo),
+    "proof-of-stake": (LIMA, "La prueba de participación", "Four nodes drop coins into a glass urn under a golden block.", prueba_de_participacion),
+    "validator-list-consensus": (TURQUESA, "El consenso por listas de validadores", "Four nodes, each holding a checked list, all agreeing on one golden check mark in the center.", consenso_por_validadores),
+    "byzantine-fault-tolerance": (JACARANDA, "La tolerancia a fallas bizantinas", "Colored tents around a walled city send each other messages; two gray ones lie, and the rest still agree.", tolerancia_bizantina),
+    "proof-of-authority": (ROSA, "La prueba de autoridad", "Three figures with name plates stand in a row and sign in turns, one pen passing to the next.", prueba_de_autoridad),
+    "directed-acyclic-graph": (CIELO, "El grafo acíclico dirigido", "A net of dots joined by arrows that always move forward and never turn back.", grafo_aciclico_dirigido),
 })
 
-registrar("expresion-cripto-mas-iconica", ["hodl", "gm", "wagmi", "sin-tus-llaves", "wen", "pocos-entienden", "a-la-luna"], {
+registrar("most-iconic-crypto-phrase", ["hodl", "gm", "wagmi", "not-your-keys", "wen", "few-understand", "to-the-moon"], {
     "hodl": (CEMPASUCHIL, "HODL", "A neon sign on a brick wall of two hands tightly gripping a coin.", hodl, AVISO_EXPRESION),
     "gm": (MANDARINA, "gm", "A neon sign on a brick wall of a rising sun and a steaming cup.", gm, AVISO_EXPRESION),
     "wagmi": (LIMA, "WAGMI", "A neon sign on a brick wall of five people holding hands.", wagmi, AVISO_EXPRESION),
-    "sin-tus-llaves": (TURQUESA, "«Sin tus llaves no son tus monedas»", "A neon sign on a brick wall of a key joined to a coin.", sin_tus_llaves),
+    "not-your-keys": (TURQUESA, "«Sin tus llaves no son tus monedas»", "A neon sign on a brick wall of a key joined to a coin.", sin_tus_llaves),
     "wen": (CIELO, "«wen»", "A neon sign on a brick wall of an hourglass beside a huge question mark.", wen),
-    "pocos-entienden": (JACARANDA, "«Pocos entienden»", "A single glowing neon figure among many dark, unlit figures on a brick wall.", pocos_entienden),
-    "a-la-luna": (ROSA, "«A la luna»", "A neon sign on a brick wall of a rocket flying toward the moon.", a_la_luna),
+    "few-understand": (JACARANDA, "«Pocos entienden»", "A single glowing neon figure among many dark, unlit figures on a brick wall.", pocos_entienden),
+    "to-the-moon": (ROSA, "«A la luna»", "A neon sign on a brick wall of a rocket flying toward the moon.", a_la_luna),
 })
 
-registrar("peor-pesadilla-cripto", ["perder-la-frase-de-recuperacion", "enviar-a-la-direccion-equivocada",
-                                    "olvidar-la-etiqueta-de-destino", "firmar-en-un-sitio-falso",
-                                    "comision-mas-cara-que-el-envio", "llave-en-una-captura"], {
-    "perder-la-frase-de-recuperacion": (JACARANDA, "Perder la frase de recuperación", "A person searching a chest of drawers pulled wide open, with loose papers all over the floor.", perder_la_frase_de_recuperacion),
-    "enviar-a-la-direccion-equivocada": (SANDIA, "Enviar a la dirección equivocada", "A parcel flying past a green mailbox straight toward the wrong red one.", enviar_a_la_direccion_equivocada),
-    "olvidar-la-etiqueta-de-destino": (CEMPASUCHIL, "Olvidar la etiqueta de destino", "A parcel with a blank label in front of a building with many identical doors.", olvidar_la_etiqueta_de_destino),
-    "firmar-en-un-sitio-falso": (ROSA, "Firmar en un sitio falso", "Two identical doors; a mask peeks out from behind the second one.", firmar_en_un_sitio_falso),
-    "comision-mas-cara-que-el-envio": (MANDARINA, "Pagar más de comisión que lo enviado", "A huge truck carrying a single tiny coin.", comision_mas_cara_que_el_envio),
-    "llave-en-una-captura": (TURQUESA, "Guardar la llave en una captura", "A phone gallery of everyday photos where one picture, outlined in red, shows a key.", llave_en_una_captura),
+registrar("worst-crypto-nightmare", ["lost-recovery-phrase", "wrong-address",
+                                    "forgotten-destination-tag", "fake-site-signature",
+                                    "paying-more-in-fees", "key-in-a-screenshot"], {
+    "lost-recovery-phrase": (JACARANDA, "Perder la frase de recuperación", "A person searching a chest of drawers pulled wide open, with loose papers all over the floor.", perder_la_frase_de_recuperacion),
+    "wrong-address": (SANDIA, "Enviar a la dirección equivocada", "A parcel flying past a green mailbox straight toward the wrong red one.", enviar_a_la_direccion_equivocada),
+    "forgotten-destination-tag": (CEMPASUCHIL, "Olvidar la etiqueta de destino", "A parcel with a blank label in front of a building with many identical doors.", olvidar_la_etiqueta_de_destino),
+    "fake-site-signature": (ROSA, "Firmar en un sitio falso", "Two identical doors; a mask peeks out from behind the second one.", firmar_en_un_sitio_falso),
+    "paying-more-in-fees": (MANDARINA, "Pagar más de comisión que lo enviado", "A huge truck carrying a single tiny coin.", comision_mas_cara_que_el_envio),
+    "key-in-a-screenshot": (TURQUESA, "Guardar la llave en una captura", "A phone gallery of everyday photos where one picture, outlined in red, shows a key.", llave_en_una_captura),
 })

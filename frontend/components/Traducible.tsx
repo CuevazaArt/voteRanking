@@ -28,7 +28,7 @@ export function useTraducible(kind: "post" | "thread", id: number, idiomaDelText
     setBusy(true);
     setNota("");
     try {
-      setTraduccion(await forumApi<Traduccion>("traducir", {
+      setTraduccion(await forumApi<Traduccion>("translate", {
         method: "POST", body: { target_kind: kind, target_id: id, lang: idioma },
       }));
       setViendo(true);

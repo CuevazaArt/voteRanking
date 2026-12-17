@@ -13,7 +13,7 @@
 // los colores de frontend/lib/verbena.ts y las gemas del logo A (diamante del
 // primer lugar, rubíes del segundo, esmeraldas del tercero). Todo se traza
 // aquí: no hay imágenes ni audios de terceros. Las tarjetas de los candidatos
-// son los dibujos propios del banco (public/escenas/).
+// son los dibujos propios del banco (public/scenes/).
 //
 
 // ------------------------------------------------------------ identidad
@@ -439,12 +439,12 @@ const tx = (op) => (op && op.textos) || TEXTOS[(op && op.idioma) || "en"] || TEX
 const ARBOLES = [
   { id: "ceiba", nombre: "Ceiba", color: V.rosa },
   { id: "baobab", nombre: "Baobab", color: V.turquesa },
-  { id: "secuoya", nombre: "Sequoia", nombreEs: "Secuoya", color: V.lima },
+  { id: "sequoia", nombre: "Sequoia", nombreEs: "Secuoya", color: V.lima },
   { id: "jacaranda", nombre: "Jacaranda", color: V.jacaranda },
-  { id: "ahuehuete", nombre: "Ahuehuete", color: V.cempasuchil },
-  { id: "roble", nombre: "Oak", nombreEs: "Roble", color: V.cempasuchil },
-  { id: "sauce-lloron", nombre: "Weeping willow", nombreEs: "Sauce llorón", color: V.lima },
-  { id: "olivo", nombre: "Olive tree", nombreEs: "Olivo", color: V.rosa },
+  { id: "montezuma-cypress", nombre: "Ahuehuete", color: V.cempasuchil },
+  { id: "oak", nombre: "Oak", nombreEs: "Roble", color: V.cempasuchil },
+  { id: "weeping-willow", nombre: "Weeping willow", nombreEs: "Sauce llorón", color: V.lima },
+  { id: "olive-tree", nombre: "Olive tree", nombreEs: "Olivo", color: V.rosa },
 ];
 const nombreDe = (c, op) => ((op && op.nombres && op.nombres[c.id]) || (op && op.idioma === "es" && c.nombreEs) || c.nombre);
 

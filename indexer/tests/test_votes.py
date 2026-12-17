@@ -16,7 +16,7 @@ PROJECT = "rProjectAccountXXXXXXXXXXXXXXXXXX"
 
 
 def payment(hash_, wallet, candidate, drops, ledger=10, index=0):
-    memo = build_memo(VoteMemo("magos", "mas-poderoso", candidate))
+    memo = build_memo(VoteMemo("wizards", "most-powerful", candidate))
     return {
         "hash": hash_,
         "ledger_index": ledger,
@@ -57,16 +57,16 @@ def test_votes_and_ranking(store, magos):
     client = TestClient(create_app(store))
     summary = client.get("/rankings").json()
     assert [(r["community"], r["ranking"], r["votes"], r["season"]) for r in summary] == [
-        ("magos", "mas-poderoso", 3, 2)
+        ("wizards", "most-powerful", 3, 2)
     ]
     assert len(client.get("/timeline").json()) == 3
-    status = client.get("/rankings/magos/mas-poderoso/wallet/rFan1").json()
+    status = client.get("/rankings/wizards/most-powerful/wallet/rFan1").json()
     assert (status["votes"], status["next_cost_drops"]) == (2, 4000)
     assert status["free_vote"]["candidate"] == "merlin"
     # Una wallet que no ha votado: su siguiente voto es el gratis.
-    fresh = client.get("/rankings/magos/mas-poderoso/wallet/rNadie").json()
+    fresh = client.get("/rankings/wizards/most-powerful/wallet/rNadie").json()
     assert (fresh["votes"], fresh["next_cost_drops"], fresh["free_vote"]) == (0, 0, None)
-    assert client.get("/rankings/magos/no-existe").status_code == 404
+    assert client.get("/rankings/wizards/no-existe").status_code == 404
     assert client.get("/health").json()["ok"] is True
 
 
@@ -114,7 +114,7 @@ def test_a_failed_payment_gets_a_verdict_but_never_counts(store, magos):
     answer = client.get("/votes/xrpl-testnet/F2").json()
     assert (answer["found"], answer["accepted"], answer["reason"]) == (True, False, engine.PAYMENT_FAILED)
     assert (answer["paid_drops"], answer["candidate"], answer["position"]) == (0, "gandalf", None)
-    status = client.get("/rankings/magos/mas-poderoso/wallet/rFan1").json()
+    status = client.get("/rankings/wizards/most-powerful/wallet/rFan1").json()
     assert (status["votes"], status["next_cost_drops"]) == (1, 1000)
 
     # Reconstruir desde la bitácora da los mismos veredictos.
@@ -204,7 +204,7 @@ def test_moving_the_free_vote(store, magos):
     timeline = {v["wallet"] + ":" + v["candidate"]: v for v in store.timeline() if v["wallet"] == "w1"}
     assert timeline["w1:merlin"]["in_force"] is False
     assert timeline["w1:dumbledore"]["in_force"] is True and timeline["w1:dumbledore"]["moved"] is True
-    status = store.wallet_status("w1", "magos", "mas-poderoso")
+    status = store.wallet_status("w1", "wizards", "most-powerful")
     assert status["votes"] == 1 and status["free_vote"]["candidate"] == "dumbledore"
 
 
@@ -219,7 +219,7 @@ def test_paid_votes_stay_put_and_plain_votes_never_move(store, magos):
     # Mover el gratis no arrastra al pagado, y el costo del siguiente no baja.
     ingest(vote("D", "w1", "dumbledore", "2026-08-03 10:00", move=True))
     assert table(store) == [("gandalf", 1), ("dumbledore", 1), ("merlin", 0)]
-    status = store.wallet_status("w1", "magos", "mas-poderoso")
+    status = store.wallet_status("w1", "wizards", "most-powerful")
     assert (status["votes"], status["next_cost_drops"]) == (2, 4000)
     # Si aún no hay voto gratis, un memo de "mover" simplemente lo estrena.
     ingest(vote("E", "w2", "merlin", "2026-08-03 11:00", move=True))
@@ -245,4 +245,4 @@ def test_per_ranking_rules(store, magos, pool):
         vote("C", "w1", "gandalf", "2026-08-01 10:02", move=True),
     ], None)
     assert [v[0] for v in verdicts(pool).values()] == [True, True, True]
-    assert store.ranking_info("magos", "mas-poderoso")["cost_unit"] == 50
+    assert store.ranking_info("wizards", "most-powerful")["cost_unit"] == 50

@@ -556,7 +556,7 @@ def ocho_espacios(l: Lienzo) -> None:
 AVISO = ("Metáfora propia, sin logo, mascota ni colores de marca. El nombre puede ser marca registrada; revisar el uso "
          "de nombres con abogado junto con los demás del catálogo.")
 
-registrar("mejor-editor", ["vim", "neovim", "emacs", "nano", "helix", "ed", "vs-code"], {
+registrar("best-editor", ["vim", "neovim", "emacs", "nano", "helix", "ed", "vs-code"], {
     "vim": (LIMA, "Vim", "Two hands on a keyboard while, far in the back, a mouse sits covered in dust and cobwebs.", vim),
     "neovim": (TURQUESA, "Neovim", "An old wooden workshop with hand tools on the walls, lit by modern hanging lamps.", neovim),
     "emacs": (JACARANDA, "Emacs", "A desk whose top and open drawers unfold into a colorful miniature city.", emacs),
@@ -566,7 +566,7 @@ registrar("mejor-editor", ["vim", "neovim", "emacs", "nano", "helix", "ed", "vs-
     "vs-code": (MANDARINA, "Visual Studio Code", "A busy market square with striped stalls, each one offering a different tool.", vs_code, AVISO),
 })
 
-registrar("mejor-sistema-operativo", ["linux", "freebsd", "openbsd", "macos", "windows", "plan-9"], {
+registrar("best-os", ["linux", "freebsd", "openbsd", "macos", "windows", "plan-9"], {
     "linux": (LIMA, "Linux", "A wide forest of different trees while many hands in different skin tones plant new saplings.", linux, AVISO),
     "freebsd": (CEMPASUCHIL, "FreeBSD", "A solid stone house with a large window showing a tidy library inside.", freebsd, AVISO),
     "openbsd": (TURQUESA, "OpenBSD", "A small stone fortress on a sea cliff with a single heavy wooden door.", openbsd, AVISO),
@@ -575,18 +575,18 @@ registrar("mejor-sistema-operativo", ["linux", "freebsd", "openbsd", "macos", "w
     "plan-9": (ROSA, "Plan 9", "An elegant, almost empty futuristic city of slender towers seen from far away at dusk.", plan_9),
 })
 
-registrar("mejor-control-de-versiones", ["git", "mercurial", "subversion", "fossil", "cvs", "carpeta-final-v2"], {
+registrar("best-version-control", ["git", "mercurial", "subversion", "fossil", "cvs", "final-final-v2-folder"], {
     "git": (MANDARINA, "Git", "A tree whose branches split apart and join together again, with colored fruit where they meet.", git, AVISO),
     "mercurial": (JACARANDA, "Mercurial", "An old glass thermometer on a wooden stand beside an open logbook.", mercurial),
     "subversion": (CEMPASUCHIL, "Subversion", "A central archive of shelves with marked boxes and a single counter with a bell in front.", subversion),
     "fossil": (CEMPASUCHIL, "Fossil", "An insect preserved inside a glowing drop of amber.", fossil),
     "cvs": (TURQUESA, "CVS", "An old wooden card catalog with one drawer pulled out, full of yellowed cards.", cvs),
-    "carpeta-final-v2": (ROSA, "La carpeta «final_final_v2»", "A computer screen crowded with folders that all look almost the same.", carpeta_final_v2),
+    "final-final-v2-folder": (ROSA, "La carpeta «final_final_v2»", "A computer screen crowded with folders that all look almost the same.", carpeta_final_v2),
 })
 
-registrar("tabuladores-o-espacios", ["tabuladores", "dos-espacios", "cuatro-espacios", "ocho-espacios"], {
-    "tabuladores": (TURQUESA, "Tabuladores", "Rows of colored code blocks whose indentation is marked by a single arrow per level.", tabuladores),
-    "dos-espacios": (CEMPASUCHIL, "Dos espacios", "Rows of colored code blocks with short indentation, two small dots per level.", dos_espacios),
-    "cuatro-espacios": (ROSA, "Cuatro espacios", "Rows of colored code blocks with medium indentation, four small dots per level.", cuatro_espacios),
-    "ocho-espacios": (JACARANDA, "Ocho espacios", "Rows of colored code blocks with very wide indentation, eight small dots per level.", ocho_espacios),
+registrar("tabs-or-spaces", ["tabs", "two-spaces", "four-spaces", "eight-spaces"], {
+    "tabs": (TURQUESA, "Tabuladores", "Rows of colored code blocks whose indentation is marked by a single arrow per level.", tabuladores),
+    "two-spaces": (CEMPASUCHIL, "Dos espacios", "Rows of colored code blocks with short indentation, two small dots per level.", dos_espacios),
+    "four-spaces": (ROSA, "Cuatro espacios", "Rows of colored code blocks with medium indentation, four small dots per level.", cuatro_espacios),
+    "eight-spaces": (JACARANDA, "Ocho espacios", "Rows of colored code blocks with very wide indentation, eight small dots per level.", ocho_espacios),
 })

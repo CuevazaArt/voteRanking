@@ -63,8 +63,8 @@ def ts(text: str) -> int:
     return int(datetime.fromisoformat(text).replace(tzinfo=timezone.utc).timestamp())
 
 
-def vote(tx, wallet, candidate, at, amount=1, *, move=False, ranking="mas-poderoso",
-         community="magos", chain="xrpl-testnet", block=None, index=0) -> ChainVote:
+def vote(tx, wallet, candidate, at, amount=1, *, move=False, ranking="most-powerful",
+         community="wizards", chain="xrpl-testnet", block=None, index=0) -> ChainVote:
     when = ts(at) if isinstance(at, str) else at
     memo = VoteMemo(community, ranking, candidate, move=move, version=1 if move else 0)
     return ChainVote(chain, tx, block if block is not None else when // 4, when, wallet, memo, amount, index)
@@ -78,19 +78,19 @@ def store(pool):
 
 @pytest.fixture
 def magos(pool):
-    """magos/mas-poderoso con tres miembros fundadores y dos temporadas:
+    """wizards/most-powerful con tres miembros fundadores y dos temporadas:
     la 1 es junio de 2026 (ya cerrada) y la 2 corre desde julio, sin fin."""
     with pool.connection() as conn:
         catalog.load(conn, {
             "nodes": [
-                {"kind": "comunidad", "slug": "magos"},
+                {"kind": "comunidad", "slug": "wizards"},
                 {"kind": "candidato", "slug": "merlin"},
                 {"kind": "candidato", "slug": "gandalf"},
                 {"kind": "candidato", "slug": "dumbledore"},
                 {"kind": "candidato", "slug": "zatanna"},
             ],
             "rankings": [{
-                "community": "magos", "slug": "mas-poderoso", "title": "Which wizard is the most powerful?",
+                "community": "wizards", "slug": "most-powerful", "title": "Which wizard is the most powerful?",
                 "status": "consolidated", "joined_at": "2026-05-01T00:00:00Z",
                 "seasons": [
                     {"number": 1, "starts_at": "2026-06-01T00:00:00Z", "ends_at": "2026-07-01T00:00:00Z"},
@@ -99,7 +99,7 @@ def magos(pool):
                 "candidates": ["merlin", "gandalf", "dumbledore"],
             }],
         })
-    return "magos", "mas-poderoso"
+    return "wizards", "most-powerful"
 
 
 def verdicts(pool) -> dict:
@@ -109,5 +109,5 @@ def verdicts(pool) -> dict:
     return {r["tx_hash"]: (r["accepted"], r["reason"], r["kind"]) for r in rows}
 
 
-def table(store_, community="magos", ranking="mas-poderoso", **kwargs) -> list[tuple]:
+def table(store_, community="wizards", ranking="most-powerful", **kwargs) -> list[tuple]:
     return [(r["candidate"], r["votes"]) for r in store_.ranking(community, ranking, **kwargs)]

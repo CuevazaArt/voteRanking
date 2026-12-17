@@ -77,30 +77,30 @@ def test_stage_follows_the_cycle():
 
 
 def test_list_hash_is_reproducible_by_anyone():
-    text = ciclo.list_text("magos", "mas-poderoso", 2, "2027-03-22T00:00:00Z",
+    text = ciclo.list_text("wizards", "most-powerful", 2, "2027-03-22T00:00:00Z",
                            ["zatanna", "merlin", "merlin"])
-    assert text == "voteRanking/lista/v1|magos|mas-poderoso|2|2027-03-22T00:00:00Z\nmerlin\nzatanna"
-    digest = ciclo.list_hash("magos", "mas-poderoso", 2, "2027-03-22T00:00:00Z", ["merlin", "zatanna"])
+    assert text == "voteRanking/lista/v1|wizards|most-powerful|2|2027-03-22T00:00:00Z\nmerlin\nzatanna"
+    digest = ciclo.list_hash("wizards", "most-powerful", 2, "2027-03-22T00:00:00Z", ["merlin", "zatanna"])
     assert digest == hashlib.sha256(text.encode()).hexdigest()
-    memo = ciclo.list_memo("magos", "mas-poderoso", 2, digest)
+    memo = ciclo.list_memo("wizards", "most-powerful", 2, digest)
     assert memo["type"] == "voteRanking/lista/v1"
-    assert memo["data"] == f'{{"c":"magos","r":"mas-poderoso","n":2,"h":"{digest}"}}'
+    assert memo["data"] == f'{{"c":"wizards","r":"most-powerful","n":2,"h":"{digest}"}}'
 
 
 def test_check_anchor_accepts_only_the_project_publishing_this_list():
-    digest = ciclo.list_hash("dragones", "mas-temido", 1, "2027-01-26T10:00:00Z", ["smaug", "drogon"])
-    memo = ciclo.list_memo_hex("dragones", "mas-temido", 1, digest)
+    digest = ciclo.list_hash("dragones", "most-dreaded", 1, "2027-01-26T10:00:00Z", ["smaug", "drogon"])
+    memo = ciclo.list_memo_hex("dragones", "most-dreaded", 1, digest)
     good = {"validated": True, "meta": {"TransactionResult": "tesSUCCESS"},
             "tx_json": {"Account": "rProyecto", "TransactionType": "AccountSet", "Memos": [memo]}}
-    assert ciclo.check_anchor(good, "rProyecto", "dragones", "mas-temido", 1, digest) is None
+    assert ciclo.check_anchor(good, "rProyecto", "dragones", "most-dreaded", 1, digest) is None
     # API v1: la transacción viene arriba, sin tx_json.
     v1 = {"validated": True, "meta": {"TransactionResult": "tesSUCCESS"}, **good["tx_json"]}
-    assert ciclo.check_anchor(v1, "rProyecto", "dragones", "mas-temido", 1, digest) is None
+    assert ciclo.check_anchor(v1, "rProyecto", "dragones", "most-dreaded", 1, digest) is None
 
     def broken(**changes):
         tx = {**good["tx_json"], **changes.pop("tx", {})}
         return ciclo.check_anchor({**good, "tx_json": tx, **changes}, "rProyecto", "dragones",
-                                  "mas-temido", 1, digest)
+                                  "most-dreaded", 1, digest)
 
     assert "validated" in broken(validated=False)
     assert "succeed" in broken(meta={"TransactionResult": "tecNO_DST"})
@@ -109,5 +109,5 @@ def test_check_anchor_accepts_only_the_project_publishing_this_list():
     assert "changes nothing" in broken(tx={"Flags": 0x00010000})  # pedir etiqueta de destino
     assert broken(tx={"Flags": 0x80000000}) is None
     assert "changes nothing" in broken(tx={"TransactionType": "Payment"})
-    other = ciclo.list_memo_hex("dragones", "mas-temido", 2, digest)
+    other = ciclo.list_memo_hex("dragones", "most-dreaded", 2, digest)
     assert "memo" in broken(tx={"Memos": [other]})

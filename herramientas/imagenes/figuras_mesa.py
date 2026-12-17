@@ -408,8 +408,8 @@ def helado(l: Lienzo) -> None:
     l.fuera()
 
 
-registrar("platillo-mas-emblematico", ["mole", "tacos-al-pastor", "pozole", "chiles-en-nogada", "tamales", "paella", "ramen",
-                                       "pizza-napolitana", "ceviche", "cuscus"], {
+registrar("most-iconic-dish", ["mole", "tacos-al-pastor", "pozole", "chiles-en-nogada", "tamales", "paella", "ramen",
+                                       "neapolitan-pizza", "ceviche", "couscous"], {
     "mole": (TURQUESA, "Mole", "A plate of dark mole with sesame seeds and red rice, seen from above.", mole),
     "tacos-al-pastor": (CEMPASUCHIL, "Tacos al pastor", "Three tacos al pastor with pineapple, onion and cilantro, with lime halves, seen from above.", tacos_al_pastor),
     "pozole": (JACARANDA, "Pozole", "A clay bowl of red pozole with hominy, lettuce, radish and oregano, seen from above.", pozole),
@@ -417,18 +417,18 @@ registrar("platillo-mas-emblematico", ["mole", "tacos-al-pastor", "pozole", "chi
     "tamales": (LIMA, "Tamales", "Three tamales opened on their corn husks, with red and green fillings, seen from above.", tamales),
     "paella": (TURQUESA, "Paella", "A paella in its wide pan with shrimp, mussels, peas and lemon, seen from above.", paella),
     "ramen": (CEMPASUCHIL, "Ramen", "A bowl of ramen with noodles, halved eggs, sliced pork, scallions and seaweed, with chopsticks, seen from above.", ramen),
-    "pizza-napolitana": (TURQUESA, "Pizza napolitana", "A Neapolitan pizza with a puffy charred crust, tomato, mozzarella and basil on a checkered cloth, seen from above.", pizza_napolitana),
+    "neapolitan-pizza": (TURQUESA, "Pizza napolitana", "A Neapolitan pizza with a puffy charred crust, tomato, mozzarella and basil on a checkered cloth, seen from above.", pizza_napolitana),
     "ceviche": (ROSA, "Ceviche", "A plate of ceviche with white fish, red onion, tomato and cilantro, with lime halves, seen from above.", ceviche),
-    "cuscus": (JACARANDA, "Cuscús", "A large clay plate of couscous with carrot, zucchini and chickpeas arranged like a star, seen from above.", cuscus),
+    "couscous": (JACARANDA, "Cuscús", "A large clay plate of couscous with carrot, zucchini and chickpeas arranged like a star, seen from above.", cuscus),
 })
 
-registrar("mejor-postre", ["flan", "churros", "arroz-con-leche", "pastel-de-tres-leches", "pan-de-muerto", "baklava", "tiramisu", "helado"], {
+registrar("best-dessert", ["flan", "churros", "rice-pudding", "tres-leches-cake", "pan-de-muerto", "baklava", "tiramisu", "ice-cream"], {
     "flan": (TURQUESA, "Flan", "A golden flan with caramel dripping down its sides onto the plate.", flan),
     "churros": (CEMPASUCHIL, "Churros", "Sugar-dusted churros on a plate beside a steaming cup of hot chocolate.", churros),
-    "arroz-con-leche": (ROSA, "Arroz con leche", "A bowl of rice pudding sprinkled with cinnamon, with a cinnamon stick and raisins.", arroz_con_leche),
-    "pastel-de-tres-leches": (LIMA, "Pastel de tres leches", "A moist slice of tres leches cake with whipped cream and a strawberry, in a little pool of milk.", pastel_de_tres_leches),
+    "rice-pudding": (ROSA, "Arroz con leche", "A bowl of rice pudding sprinkled with cinnamon, with a cinnamon stick and raisins.", arroz_con_leche),
+    "tres-leches-cake": (LIMA, "Pastel de tres leches", "A moist slice of tres leches cake with whipped cream and a strawberry, in a little pool of milk.", pastel_de_tres_leches),
     "pan-de-muerto": (CEMPASUCHIL, "Pan de muerto", "A round pan de muerto with crossed dough bones and a ball on top, dusted with sugar.", pan_de_muerto),
     "baklava": (ROSA, "Baklava", "Diamond-shaped pieces of golden layered baklava topped with green pistachio.", baklava),
     "tiramisu": (TURQUESA, "Tiramisú", "A square serving of tiramisu with coffee and cream layers dusted with cocoa, with a spoon.", tiramisu),
-    "helado": (CEMPASUCHIL, "Helado", "Three scoops of pink, mint and chocolate ice cream in a glass cup with a wafer and a cherry.", helado),
+    "ice-cream": (CEMPASUCHIL, "Helado", "Three scoops of pink, mint and chocolate ice cream in a glass cup with a wafer and a cherry.", helado),
 })

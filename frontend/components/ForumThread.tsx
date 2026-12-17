@@ -25,7 +25,7 @@ export default function ForumThread({ id }: { id: number }) {
 
   const load = useCallback(async () => {
     try {
-      setThread(await forumApi<Thread>(`hilos/${id}`));
+      setThread(await forumApi<Thread>(`threads/${id}`));
       setNow(Date.now());
     } catch (err) {
       const p = err as ForumProblem;
@@ -36,14 +36,14 @@ export default function ForumThread({ id }: { id: number }) {
   useEffect(() => { void load(); }, [load, member]);
 
   if (!available) return <><h1>{F.titulo}</h1><ForumDoor /></>;
-  if (missing) return <><h1>{t.noDisponible}</h1><p>{missing}</p><p><Enlace href="/foro">{t.volver}</Enlace></p></>;
+  if (missing) return <><h1>{t.noDisponible}</h1><p>{missing}</p><p><Enlace href="/forum">{t.volver}</Enlace></p></>;
   if (!thread) return <p className="note" aria-live="polite">{t.cargando}</p>;
 
   return (
     <>
       <nav aria-label={t.migas} className="breadcrumb">
         <ol>
-          <li><Enlace href="/foro">{F.titulo}</Enlace></li>
+          <li><Enlace href="/forum">{F.titulo}</Enlace></li>
           {thread.ranking && (
             <li><Enlace href={`/r/${encodeURIComponent(thread.ranking.community)}/${encodeURIComponent(thread.ranking.slug)}`}>
               {thread.ranking.title}</Enlace></li>
@@ -98,7 +98,7 @@ function PostItem({ post, first, now, threadId, onChange }: {
   async function withdraw() {
     if (!window.confirm(t.confirmarRetiro)) return;
     try {
-      await forumApi(`mensajes/${post.id}`, { method: "DELETE" });
+      await forumApi(`posts/${post.id}`, { method: "DELETE" });
       onChange();
     } catch (err) {
       setNote(decir(err));
@@ -159,7 +159,7 @@ export function ReportForm({ kind, targetId, onClose }: { kind: "post" | "thread
     if (!reason) return setProblem(t.elige);
     setBusy(true);
     try {
-      const r = await forumApi<{ already: boolean; hidden: boolean }>("reportes", {
+      const r = await forumApi<{ already: boolean; hidden: boolean }>("reports", {
         method: "POST", body: { target_kind: kind, target_id: targetId, reason, note },
       });
       onClose(r.already ? t.ya : r.hidden ? t.ocultado : t.gracias);
@@ -208,7 +208,7 @@ export function ModTools({ kind, targetId, hidden, locked, reported, onDone }: {
     const check = checkLength(reason, LIMITS.reason, todos.campos.motivo, todos.largo);
     if (check) return setProblem(check);
     try {
-      await forumApi("moderacion", { method: "POST", body: { target_kind: kind, target_id: targetId, action, reason } });
+      await forumApi("moderation", { method: "POST", body: { target_kind: kind, target_id: targetId, action, reason } });
       setAction(null);
       setReason("");
       onDone();
@@ -260,7 +260,7 @@ function Reply({ threadId, onSent }: { threadId: number; onSent: () => void }) {
     if (check) return;
     setBusy(true);
     try {
-      await forumApi(`hilos/${threadId}/mensajes`, { method: "POST", body: { body, lang: idioma } });
+      await forumApi(`threads/${threadId}/posts`, { method: "POST", body: { body, lang: idioma } });
       setBody("");
       onSent();
     } catch (err) {

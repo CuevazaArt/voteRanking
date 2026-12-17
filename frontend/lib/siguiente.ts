@@ -63,7 +63,7 @@ export function deTendencias(tendencias: Tendencia[]): Sugerencia[] {
 
 /** La dirección del foro ya filtrado por un ranking, sin idioma delante. */
 export const foroDe = (community: string, ranking: string) =>
-  `/foro?comunidad=${encodeURIComponent(community)}&ranking=${encodeURIComponent(ranking)}`;
+  `/forum?community=${encodeURIComponent(community)}&ranking=${encodeURIComponent(ranking)}`;
 
 /** La dirección de una sugerencia, sin idioma delante. */
 export const destino = (s: Lugar) => `/r/${encodeURIComponent(s.community)}/${encodeURIComponent(s.ranking)}`;

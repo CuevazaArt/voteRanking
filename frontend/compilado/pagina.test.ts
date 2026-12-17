@@ -50,10 +50,10 @@ for (const idioma of CODIGOS) {
 for (const idioma of CODIGOS) {
   test(`${idioma}: la portada anuncia su tarjeta grande para redes, en su idioma`, () => {
     const html = existsSync(pagina(idioma)) ? readFileSync(pagina(idioma), "utf8") : "";
-    assert.match(html, new RegExp(`<meta property="og:image" content="[^"]*/${idioma}/imagen"`));
+    assert.match(html, new RegExp(`<meta property="og:image" content="[^"]*/${idioma}/image"`));
     assert.ok(html.includes('<meta property="og:image:width" content="1200"'));
     assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image"'));
-    assert.match(html, new RegExp(`<meta name="twitter:image" content="[^"]*/${idioma}/imagen"`));
+    assert.match(html, new RegExp(`<meta name="twitter:image" content="[^"]*/${idioma}/image"`));
   });
 }
 
@@ -64,7 +64,7 @@ for (const idioma of CODIGOS) {
     const html = existsSync(pagina(idioma)) ? readFileSync(pagina(idioma), "utf8") : "";
     const cabeza = html.slice(0, html.indexOf("<body"));
     assert.match(cabeza, /<link rel="icon" href="\/favicon\.ico"/);
-    assert.match(cabeza, /<link rel="icon" href="\/iconos\/icono-192\.png" type="image\/png" sizes="192x192"/);
-    assert.match(cabeza, /<link rel="apple-touch-icon" href="\/iconos\/apple-touch-icon\.png" sizes="180x180"/);
+    assert.match(cabeza, /<link rel="icon" href="\/icons\/icon-192\.png" type="image\/png" sizes="192x192"/);
+    assert.match(cabeza, /<link rel="apple-touch-icon" href="\/icons\/apple-touch-icon\.png" sizes="180x180"/);
   });
 }

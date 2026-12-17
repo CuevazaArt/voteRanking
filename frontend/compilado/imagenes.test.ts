@@ -18,8 +18,8 @@ const SITIO = `http://127.0.0.1:${PUERTO}`;
 
 /** Las tarjetas: la de la portada y la de un ranking, en cada idioma. */
 const IMAGENES: readonly string[] = CODIGOS.flatMap((idioma) => [
-  `/${idioma}/imagen`,
-  `/${idioma}/r/magos/mas-poderoso/imagen`,
+  `/${idioma}/image`,
+  `/${idioma}/r/wizards/most-powerful/imagen`,
 ]);
 
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -67,7 +67,7 @@ for (const ruta of IMAGENES) {
 }
 
 test("una tarjeta de un ranking que no existe responde 404", async () => {
-  const res = await fetch(`${SITIO}/es/r/magos/no-existe/imagen`);
+  const res = await fetch(`${SITIO}/es/r/wizards/no-existe/imagen`);
   await res.text();
   assert.equal(res.status, 404);
 });

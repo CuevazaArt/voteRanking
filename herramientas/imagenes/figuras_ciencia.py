@@ -522,35 +522,35 @@ def monticulo(l: Lienzo) -> None:
 AVISO_ENIAC = ("Máquina histórica; el nombre no es marca vigente conocida. Dibujo propio, no copia de una fotografía "
                "concreta. Confirmar con abogado junto con los demás nombres.")
 
-registrar("maquina-mas-legendaria", ["abaco", "telar-de-jacquard", "maquina-analitica", "maquina-de-turing", "eniac",
-                                     "transistor", "regla-de-calculo"], {
-    "abaco": (MANDARINA, "El ábaco", "An engraving-style wooden abacus with colored beads on five rods.", abaco),
-    "telar-de-jacquard": (ROSA, "El telar de Jacquard", "An engraving-style loom with a zigzag chain of punched cards and a patterned cloth coming out.", telar_de_jacquard),
-    "maquina-analitica": (CEMPASUCHIL, "La máquina analítica", "An engraving-style machine of brass gears stacked in columns.", maquina_analitica),
-    "maquina-de-turing": (SANDIA, "La máquina de Turing", "An engraving-style endless tape of cells with dots, and a red head reading one cell.", maquina_de_turing),
+registrar("most-legendary-machine", ["abacus", "jacquard-loom", "analytical-engine", "turing-machine", "eniac",
+                                     "transistor", "slide-rule"], {
+    "abacus": (MANDARINA, "El ábaco", "An engraving-style wooden abacus with colored beads on five rods.", abaco),
+    "jacquard-loom": (ROSA, "El telar de Jacquard", "An engraving-style loom with a zigzag chain of punched cards and a patterned cloth coming out.", telar_de_jacquard),
+    "analytical-engine": (CEMPASUCHIL, "La máquina analítica", "An engraving-style machine of brass gears stacked in columns.", maquina_analitica),
+    "turing-machine": (SANDIA, "La máquina de Turing", "An engraving-style endless tape of cells with dots, and a red head reading one cell.", maquina_de_turing),
     "eniac": (TURQUESA, "ENIAC", "An engraving-style room of panels full of glowing vacuum tubes, knobs and hanging cables.", eniac, AVISO_ENIAC),
     "transistor": (JACARANDA, "El transistor", "An engraving-style close-up of a small transistor with its three legs.", transistor),
-    "regla-de-calculo": (CIELO, "La regla de cálculo", "An engraving-style slide rule with its middle slide pulled out and a glass cursor with a red line.", regla_de_calculo),
+    "slide-rule": (CIELO, "La regla de cálculo", "An engraving-style slide rule with its middle slide pulled out and a glass cursor with a red line.", regla_de_calculo),
 })
 
-registrar("algoritmo-mas-bello", ["algoritmo-de-euclides", "criba-de-eratostenes", "busqueda-binaria", "quicksort",
-                                  "algoritmo-de-dijkstra", "transformada-rapida-de-fourier", "descenso-de-gradiente"], {
-    "algoritmo-de-euclides": (TURQUESA, "El algoritmo de Euclides", "Two bars, one long and one short, where the long one is trimmed again and again until both are equal.", algoritmo_de_euclides),
-    "criba-de-eratostenes": (CEMPASUCHIL, "La criba de Eratóstenes", "A grid of squares where most are crossed out and the prime ones glow in color.", criba_de_eratostenes),
-    "busqueda-binaria": (JACARANDA, "La búsqueda binaria", "A sorted row of dots split in half again and again until a single glowing dot remains.", busqueda_binaria),
+registrar("most-beautiful-algorithm", ["euclids-algorithm", "sieve-of-eratosthenes", "binary-search", "quicksort",
+                                  "dijkstras-algorithm", "fast-fourier-transform", "gradient-descent"], {
+    "euclids-algorithm": (TURQUESA, "El algoritmo de Euclides", "Two bars, one long and one short, where the long one is trimmed again and again until both are equal.", algoritmo_de_euclides),
+    "sieve-of-eratosthenes": (CEMPASUCHIL, "La criba de Eratóstenes", "A grid of squares where most are crossed out and the prime ones glow in color.", criba_de_eratostenes),
+    "binary-search": (JACARANDA, "La búsqueda binaria", "A sorted row of dots split in half again and again until a single glowing dot remains.", busqueda_binaria),
     "quicksort": (ROSA, "Quicksort", "Bars of different heights split around a golden pivot: short blue ones to the left, tall pink ones to the right.", quicksort),
-    "algoritmo-de-dijkstra": (NOPAL, "El algoritmo de Dijkstra", "A map of dots and paths where the shortest route from green to pink lights up in gold.", algoritmo_de_dijkstra),
-    "transformada-rapida-de-fourier": (CIELO, "La transformada rápida de Fourier", "A complex white wave splitting into three simple colored waves.", transformada_rapida_de_fourier),
-    "descenso-de-gradiente": (LIMA, "El descenso de gradiente", "A golden ball rolling step by step down a slope to the bottom of a valley.", descenso_de_gradiente),
+    "dijkstras-algorithm": (NOPAL, "El algoritmo de Dijkstra", "A map of dots and paths where the shortest route from green to pink lights up in gold.", algoritmo_de_dijkstra),
+    "fast-fourier-transform": (CIELO, "La transformada rápida de Fourier", "A complex white wave splitting into three simple colored waves.", transformada_rapida_de_fourier),
+    "gradient-descent": (LIMA, "El descenso de gradiente", "A golden ball rolling step by step down a slope to the bottom of a valley.", descenso_de_gradiente),
 })
 
-registrar("estructura-de-datos-favorita", ["arreglo", "lista-enlazada", "tabla-hash", "arbol-binario", "grafo", "pila",
-                                           "monticulo"], {
-    "arreglo": (CEMPASUCHIL, "El arreglo", "A row of colored boxes side by side, each with its place marked below.", arreglo),
-    "lista-enlazada": (ROSA, "La lista enlazada", "Separate colored boxes joined by arrows, each pointing to the next, the last one pointing to nothing.", lista_enlazada),
-    "tabla-hash": (JACARANDA, "La tabla hash", "A key goes through a funnel with a gear and drops straight into one lit slot of a column.", tabla_hash),
-    "arbol-binario": (NOPAL, "El árbol binario", "A tree of boxes where each box branches into two.", arbol_binario),
-    "grafo": (TURQUESA, "El grafo", "Colored dots joined by lines in every direction.", grafo),
-    "pila": (MANDARINA, "La pila", "Stacked colored boxes, with arrows showing that you go in and out only at the top.", pila),
-    "monticulo": (CIELO, "El montículo", "A tree of boxes whose fill bars show values, with the fullest box at the top.", monticulo),
+registrar("best-data-structure", ["array", "linked-list", "hash-table", "binary-tree", "graph", "stack",
+                                           "heap"], {
+    "array": (CEMPASUCHIL, "El arreglo", "A row of colored boxes side by side, each with its place marked below.", arreglo),
+    "linked-list": (ROSA, "La lista enlazada", "Separate colored boxes joined by arrows, each pointing to the next, the last one pointing to nothing.", lista_enlazada),
+    "hash-table": (JACARANDA, "La tabla hash", "A key goes through a funnel with a gear and drops straight into one lit slot of a column.", tabla_hash),
+    "binary-tree": (NOPAL, "El árbol binario", "A tree of boxes where each box branches into two.", arbol_binario),
+    "graph": (TURQUESA, "El grafo", "Colored dots joined by lines in every direction.", grafo),
+    "stack": (MANDARINA, "La pila", "Stacked colored boxes, with arrows showing that you go in and out only at the top.", pila),
+    "heap": (CIELO, "El montículo", "A tree of boxes whose fill bars show values, with the fullest box at the top.", monticulo),
 })

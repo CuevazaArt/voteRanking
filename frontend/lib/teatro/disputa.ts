@@ -245,7 +245,7 @@ export function armaDisputa(
 
 /**
  * Una disputa ya armada a partir de una contienda inventada, para la página de
- * prueba (/teatro). Se decide fiesta o calma con el mismo criterio que la portada.
+ * prueba (/theater). Se decide fiesta o calma con el mismo criterio que la portada.
  */
 export function disputaDeMuestra(contienda: Contienda, criterio: Criterio = CRITERIO_DE_FIESTA): Disputa {
   const r = resumenDe(contienda);

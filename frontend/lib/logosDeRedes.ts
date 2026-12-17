@@ -6,7 +6,7 @@
 //
 // Origen: Simple Icons 16.41.0 (paquete npm "simple-icons", licencia CC0-1.0
 // de la colección; las marcas siguen siendo de sus dueños). Los archivos van
-// sin tocar en public/marcas/redes/ y cada trazo de aquí es el de su archivo:
+// sin tocar en public/brands/social/ y cada trazo de aquí es el de su archivo:
 // la prueba (redes.test.ts) compara la huella SHA-256 y el trazo.
 
 export const ORIGEN_DE_LOGOS = "Simple Icons 16.41.0 (simple-icons en npm, CC0-1.0)";

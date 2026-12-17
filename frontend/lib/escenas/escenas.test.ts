@@ -72,7 +72,7 @@ test("los textos y nombres del diccionario llegan al lienzo", () => {
     return textos.some((s) => s.includes(buscado));
   };
   assert.ok(llevaTexto("carrera", t.lienzo.vota, { textos: t.lienzo, nombres: t.nombres }));
-  assert.ok(llevaTexto("nuevo", t.nombres["sauce-lloron"], { textos: t.lienzo, nombres: t.nombres }));
+  assert.ok(llevaTexto("nuevo", t.nombres["weeping-willow"], { textos: t.lienzo, nombres: t.nombres }));
   // Sin diccionario, los textos de fábrica en inglés.
   assert.ok(llevaTexto("carrera", TEXTOS_DE_FABRICA.en.vota));
 });
@@ -90,7 +90,7 @@ test("cada idioma trae la escena, sus textos del lienzo y los nombres de los ár
 
 test("cada árbol de muestra tiene su dibujo, con tamaño propio para el lienzo", () => {
   for (const c of CANDIDATOS_DE_MUESTRA) {
-    const ruta = new URL(`../../public/escenas/${c.id}.svg`, import.meta.url);
+    const ruta = new URL(`../../public/scenes/${c.id}.svg`, import.meta.url);
     assert.ok(existsSync(ruta), c.id);
     const svg = readFileSync(ruta, "utf8");
     assert.match(svg, /^<svg[^>]*\swidth="\d+"[^>]*\sheight="\d+"/, c.id);

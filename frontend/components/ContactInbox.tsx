@@ -33,7 +33,7 @@ export default function ContactInbox() {
     if (filtro !== "all") consulta.set("status", filtro);
     if (antesDe) consulta.set("before", String(antesDe));
     try {
-      const datos = await forumApi<Bandeja>(`contacto/bandeja?${consulta}`);
+      const datos = await forumApi<Bandeja>(`contact/inbox?${consulta}`);
       setMensajes((antes) => (antesDe && antes ? [...antes, ...datos.messages] : datos.messages));
       setCuentas(datos.counts);
       setHayMas(datos.messages.length === POR_PAGINA);
@@ -50,7 +50,7 @@ export default function ContactInbox() {
 
   async function marcar(mensaje: Mensaje, estado: Estado) {
     try {
-      await forumApi(`contacto/bandeja/${mensaje.id}`, { method: "POST", body: { status: estado } });
+      await forumApi(`contact/inbox/${mensaje.id}`, { method: "POST", body: { status: estado } });
       await cargar();
     } catch (err) {
       setFallo(decir(err, t.fallo));

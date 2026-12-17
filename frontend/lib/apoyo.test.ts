@@ -98,8 +98,8 @@ test("la nota de un apoyo no es una nota de voto", () => {
   assert.equal(MEMO_TYPE_APOYO, "voteRanking/apoyo/v0");
   assert.notEqual(MEMO_TYPE_APOYO, MEMO_TYPE);
   assert.notEqual(MEMO_TYPE_APOYO, MEMO_TYPE_V1);
-  assert.notEqual(Memo.MemoType, buildVoteMemo("magos", "mas-poderoso", "merlin").Memo.MemoType);
-  assert.notEqual(Memo.MemoType, buildVoteMemo("magos", "mas-poderoso", "merlin", true).Memo.MemoType);
+  assert.notEqual(Memo.MemoType, buildVoteMemo("wizards", "most-powerful", "merlin").Memo.MemoType);
+  assert.notEqual(Memo.MemoType, buildVoteMemo("wizards", "most-powerful", "merlin", true).Memo.MemoType);
   // Los datos van vacíos: la nota no dice nada de quien apoya ni nombra un candidato.
   assert.deepEqual(JSON.parse(deHex(Memo.MemoData)), {});
   assert.match(Memo.MemoType, /^[0-9A-F]+$/);
@@ -119,9 +119,9 @@ test("la transacción es un pago en drops a la cuenta del proyecto, con una sola
 });
 
 test("sin cuenta o con un monto raro no se arma ninguna transacción", () => {
-  assert.throws(() => transaccionDeApoyo("", 1_000_000), /cuenta del proyecto/);
+  assert.throws(() => transaccionDeApoyo("", 1_000_000), /project account/);
   for (const monto of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 60]) {
-    assert.throws(() => transaccionDeApoyo(PROYECTO, monto), /entero positivo/, String(monto));
+    assert.throws(() => transaccionDeApoyo(PROYECTO, monto), /positive whole number/, String(monto));
   }
 });
 
