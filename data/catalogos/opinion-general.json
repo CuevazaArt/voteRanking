@@ -174,7 +174,7 @@
    "kind": "candidato",
    "slug": "hidrogeno",
    "name": "Hydrogen",
-   "description": "The first and the lightest. Stars are made of it, and everything else is made of stars.",
+   "description": "First in line and lightest of all. Stars are made of it, and nearly everything else was forged inside them.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -203,7 +203,7 @@
    "kind": "candidato",
    "slug": "helio",
    "name": "Helium",
-   "description": "We found it in the Sun before we found it on Earth. It lifts balloons, thins voices and keeps to itself.",
+   "description": "Spotted in the Sun decades before we found it on Earth. It lifts balloons, makes voices squeak and bonds with no one.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -232,7 +232,7 @@
    "kind": "candidato",
    "slug": "carbono",
    "name": "Carbon",
-   "description": "Graphite in your pencil, diamond in the rock, backbone of everything alive. The great architect.",
+   "description": "Graphite in your pencil, diamond in the rock, the backbone of every living thing. The great architect.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -290,7 +290,7 @@
    "kind": "candidato",
    "slug": "hierro",
    "name": "Iron",
-   "description": "Heart of the planet and red of your blood. Forged by stars that have long gone out.",
+   "description": "The heart of the planet and the red in your blood, forged in stars that burned out long ago.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -319,7 +319,7 @@
    "kind": "candidato",
    "slug": "oro",
    "name": "Gold",
-   "description": "It never rusts or fades. Dust of colliding stars, turned into a symbol of what lasts.",
+   "description": "It never rusts and never dims. Dust from colliding stars, turned into the symbol of all that lasts.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -348,7 +348,7 @@
    "kind": "candidato",
    "slug": "plata",
    "name": "Silver",
-   "description": "Mirror of the moon. No metal conducts better or reflects so clearly.",
+   "description": "Mirror of the moon. No metal carries a current better or reflects light more clearly.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -377,7 +377,7 @@
    "kind": "candidato",
    "slug": "mercurio",
    "name": "Mercury (element)",
-   "description": "The metal that refused to sit still: a liquid mirror, beautiful and to be handled with care.",
+   "description": "The metal that refused to sit still: a liquid mirror, lovely and best handled with care.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -551,7 +551,7 @@
    "kind": "candidato",
    "slug": "marte",
    "name": "Mars",
-   "description": "A red desert of sleeping volcanoes and rivers long gone. The neighbor we dream of visiting.",
+   "description": "A red desert of sleeping volcanoes and long-vanished rivers. The neighbor we dream of visiting.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -580,7 +580,7 @@
    "kind": "candidato",
    "slug": "jupiter",
    "name": "Jupiter",
-   "description": "A giant of storms: its Great Red Spot has been spinning for centuries without tiring.",
+   "description": "A giant of storms. Its Great Red Spot, wider than Earth, has been spinning for nearly two centuries.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -638,7 +638,7 @@
    "kind": "candidato",
    "slug": "urano",
    "name": "Uranus",
-   "description": "It rolls on its side, like someone lying down to look at the stars. Pale blue, distant and calm.",
+   "description": "It rolls along on its side, like someone lying back to watch the stars. Pale blue, distant and calm.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -667,7 +667,7 @@
    "kind": "candidato",
    "slug": "neptuno",
    "name": "Neptune",
-   "description": "Deep blue at the frontier. Mathematics found it before telescopes did.",
+   "description": "Deep blue at the frontier. It was found with pencil and paper before any telescope recognized it.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -696,7 +696,7 @@
    "kind": "candidato",
    "slug": "pluton",
    "name": "Pluto (dwarf planet)",
-   "description": "They took away its title, not its charm. It wears a heart of ice for everyone to see.",
+   "description": "They took away its title, not its charm. It wears its heart of ice where everyone can see it.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -725,7 +725,7 @@
    "kind": "candidato",
    "slug": "orion",
    "name": "Orion",
-   "description": "The hunter of the sky. Three stars in a row, his belt, are enough to find him.",
+   "description": "The hunter of the sky. Three stars in a row, his belt, are all you need to find him.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -841,7 +841,7 @@
    "kind": "candidato",
    "slug": "cruz-del-sur",
    "name": "The Southern Cross",
-   "description": "Small and exact. Four stars that tell the sailor where south lies.",
+   "description": "Small and precise. Four stars that show sailors which way is south.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -870,7 +870,7 @@
    "kind": "candidato",
    "slug": "pleyades",
    "name": "The Pleiades",
-   "description": "Seven sisters huddled in a blue cluster. A sowing calendar for half the ancient world.",
+   "description": "Seven sisters huddled in a blue cluster, and the planting calendar of half the ancient world.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -928,7 +928,7 @@
    "kind": "candidato",
    "slug": "ajolote",
    "name": "Axolotl",
-   "description": "A freshwater smile. It refuses to grow up and knows how to rebuild itself.",
+   "description": "A freshwater smile from Xochimilco. It refuses to grow up and can regrow what it loses.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -986,7 +986,7 @@
    "kind": "candidato",
    "slug": "colibri",
    "name": "Hummingbird",
-   "description": "A jewel that hums. It flies backward, hovers in the air and weighs less than a coin.",
+   "description": "A jewel that hums. It flies backward, stands still in midair, and many weigh less than a coin.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1015,7 +1015,7 @@
    "kind": "candidato",
    "slug": "tardigrado",
    "name": "Tardigrade",
-   "description": "A water bear the size of a dot. It survives ice, boiling and even the vacuum of space.",
+   "description": "A water bear the size of a dot. Dried out and curled up, it survives ice, boiling and even the vacuum of space.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1044,7 +1044,7 @@
    "kind": "candidato",
    "slug": "ballena-azul",
    "name": "Blue whale",
-   "description": "The largest animal that has ever lived. Its song travels hundreds of kilometers under the sea.",
+   "description": "The largest animal known to have ever lived. Its song carries for hundreds of kilometers through the sea.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1073,7 +1073,7 @@
    "kind": "candidato",
    "slug": "jaguar",
    "name": "Jaguar",
-   "description": "Lord of the jungle and the night. It wears the starry sky painted on its skin.",
+   "description": "Lord of the jungle and the night. It wears the starry sky painted on its coat.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1131,7 +1131,7 @@
    "kind": "candidato",
    "slug": "mariposa-monarca",
    "name": "Monarch butterfly",
-   "description": "Thousands of kilometers on paper wings, toward a forest none of them has seen before.",
+   "description": "Thousands of kilometers on paper wings, toward a forest in Mexico that none of them has ever seen.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1160,7 +1160,7 @@
    "kind": "candidato",
    "slug": "elefante",
    "name": "Elephant",
-   "description": "A long memory and a soft step. It mourns its dead and cares for its own all its life.",
+   "description": "A long memory and a soft step. It lingers beside its dead, and the whole herd helps raise each calf.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1189,7 +1189,7 @@
    "kind": "candidato",
    "slug": "aguila-real",
    "name": "Golden eagle",
-   "description": "Mistress of the heights. She watches from where no one reaches and strikes like lightning at what she chose.",
+   "description": "Queen of the heights. She watches from where no one can climb and drops like lightning on what she has chosen.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1218,7 +1218,7 @@
    "kind": "candidato",
    "slug": "ahuehuete",
    "name": "Montezuma cypress",
-   "description": "The old man of the water. Its trunk holds centuries and its shade is enough for a whole town.",
+   "description": "The old man of the water, as its Nahuatl name is often read. Its trunk holds centuries; its shade could shelter a town.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1279,7 +1279,7 @@
    "kind": "candidato",
    "slug": "secuoya",
    "name": "Sequoia",
-   "description": "A living tower. When it sprouted, many empires were not yet born; it will still be there when they are forgotten.",
+   "description": "A living tower. When it sprouted, many empires had yet to be born; it will still stand when they are forgotten.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1308,7 +1308,7 @@
    "kind": "candidato",
    "slug": "baobab",
    "name": "Baobab",
-   "description": "It looks planted upside down, roots in the air. It stores water for the drought and shade for the village.",
+   "description": "It looks planted upside down, roots in the air. It saves water for the drought and shade for the village.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1395,7 +1395,7 @@
    "kind": "candidato",
    "slug": "sauce-lloron",
    "name": "Weeping willow",
-   "description": "It lets its branches fall until they touch the water, like someone listening to what the river says.",
+   "description": "It lowers its branches until they brush the water, like someone listening to what the river has to say.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1424,7 +1424,7 @@
    "kind": "candidato",
    "slug": "olivo",
    "name": "Olive tree",
-   "description": "A trunk twisted by the centuries, silver leaves, and it still bears fruit. Patience made tree.",
+   "description": "A trunk twisted by the centuries, silver leaves, and it still bears fruit. Patience in the shape of a tree.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1453,7 +1453,7 @@
    "kind": "candidato",
    "slug": "cempasuchil",
    "name": "Mexican marigold",
-   "description": "A flower of twenty petals and the color of the sun. Its scent lights the way for those coming home.",
+   "description": "Sun-colored, with a Nahuatl name meaning “twenty flower”: petals past counting. On the Day of the Dead, its scent guides souls home.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1485,7 +1485,7 @@
    "kind": "candidato",
    "slug": "dalia",
    "name": "Dahlia",
-   "description": "Geometry in bloom. It was born in these lands and is Mexico's national flower.",
+   "description": "Geometry in bloom. Born in the highlands of Mexico, it is the country's national flower.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1514,7 +1514,7 @@
    "kind": "candidato",
    "slug": "rosa",
    "name": "Rose",
-   "description": "For centuries it has said what we don't dare to. Beautiful and thorny, with no contradiction.",
+   "description": "For centuries it has said what we don't dare to. Beautiful and thorny, and it sees no contradiction.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1543,7 +1543,7 @@
    "kind": "candidato",
    "slug": "girasol",
    "name": "Sunflower",
-   "description": "When young it follows the sun across the sky. When grown, it waits for it facing east.",
+   "description": "Young, it follows the sun across the sky. Grown, it waits for it facing east.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1572,7 +1572,7 @@
    "kind": "candidato",
    "slug": "flor-de-loto",
    "name": "Lotus flower",
-   "description": "Born in the mud and rising clean. Every morning it opens as if nothing had touched it.",
+   "description": "Born in the mud, it rises clean. Each morning it opens as if nothing had ever touched it.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1601,7 +1601,7 @@
    "kind": "candidato",
    "slug": "orquidea",
    "name": "Orchid",
-   "description": "It lives on air and patience. Thousands of shapes, and none of them looks accidental.",
+   "description": "Many live on nothing but air and patience. Tens of thousands of shapes, and not one looks accidental.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1630,7 +1630,7 @@
    "kind": "candidato",
    "slug": "nochebuena",
    "name": "Poinsettia",
-   "description": "The red star of winter. What look like petals are glowing leaves; it left Mexico to decorate the world.",
+   "description": "The red star of winter. What look like petals are blazing leaves; it left Mexico to dress up the world.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1659,7 +1659,7 @@
    "kind": "candidato",
    "slug": "mole",
    "name": "Mole",
-   "description": "Dozens of ingredients and days of patience for a single dark sauce. A feast ground on a stone metate.",
+   "description": "Dozens of ingredients and days of patience for a single dark sauce. A whole fiesta, ground on a stone metate.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1688,7 +1688,7 @@
    "kind": "candidato",
    "slug": "tacos-al-pastor",
    "name": "Tacos al pastor",
-   "description": "The spit turns, the taquero slices, the pineapple flies. The city's night fits in a tortilla.",
+   "description": "The trompo spins, the taquero slices, the pineapple flies. Mexico City's night, folded into a tortilla.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1717,7 +1717,7 @@
    "kind": "candidato",
    "slug": "pozole",
    "name": "Pozole",
-   "description": "Corn that bursts into bloom inside the broth. Served in a deep bowl, for big occasions.",
+   "description": "Corn that bursts into bloom in the broth. Served in deep bowls whenever there's something to celebrate.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1746,7 +1746,7 @@
    "kind": "candidato",
    "slug": "chiles-en-nogada",
    "name": "Chiles en nogada",
-   "description": "Green, white and red on one plate. They arrive with the pomegranate and leave with it.",
+   "description": "Green, white and red on one plate, straight from Puebla. They arrive with pomegranate season and leave with it.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1775,7 +1775,7 @@
    "kind": "candidato",
    "slug": "tamales",
    "name": "Tamales",
-   "description": "A gift wrapped in a husk. Opened in a cloud of steam and shared by the dozen.",
+   "description": "A gift wrapped in a husk, opened in a cloud of steam and shared by the dozen.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1804,7 +1804,7 @@
    "kind": "candidato",
    "slug": "paella",
    "name": "Paella",
-   "description": "Rice turned golden by saffron in an unhurried pan. The best part sticks to the bottom.",
+   "description": "Valencian rice turned gold by saffron in an unhurried pan. The best part sticks to the bottom.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1891,7 +1891,7 @@
    "kind": "candidato",
    "slug": "ceviche",
    "name": "Ceviche",
-   "description": "Lime cooks without a flame. Fresh sea, red onion and a heat that wakes you up.",
+   "description": "Peru's pride: lime that cooks without a flame, fresh sea, red onion and a chili heat that wakes you up.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -1920,7 +1920,7 @@
    "kind": "candidato",
    "slug": "cuscus",
    "name": "Couscous",
-   "description": "Tiny steamed grains, a mountain in the middle of the table. Eaten together, from the same plate.",
+   "description": "Tiny steamed grains heaped into a mountain in the middle of the table. Across the Maghreb, it's eaten together, from one plate.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -2007,7 +2007,7 @@
    "kind": "candidato",
    "slug": "arroz-con-leche",
    "name": "Rice pudding",
-   "description": "Cinnamon, patience and a wooden spoon. It tastes of grandma's house, whether you had one or not.",
+   "description": "Cinnamon, patience and a wooden spoon. It tastes of grandma's house, whether or not you had one.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -2065,7 +2065,7 @@
    "kind": "candidato",
    "slug": "pan-de-muerto",
    "name": "Pan de muerto",
-   "description": "Orange blossom, sugar and memory. Baked every autumn to share the table with those who are gone.",
+   "description": "Orange blossom, sugar and memory. Baked each autumn for the Day of the Dead, to share the table with those who are gone.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -2097,7 +2097,7 @@
    "kind": "candidato",
    "slug": "baklava",
    "name": "Baklava",
-   "description": "Sheets as thin as paper, nuts and honey. Every layer crunches before it sweetens you.",
+   "description": "Paper-thin sheets, nuts and honey. Every layer crunches before it sweetens you.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -2126,7 +2126,7 @@
    "kind": "candidato",
    "slug": "tiramisu",
    "name": "Tiramisu",
-   "description": "Coffee, cocoa and cream in layers. Its name asks to lift your spirits, and it does.",
+   "description": "Coffee, cocoa and mascarpone in layers. Its Italian name means “pick me up,” and it keeps its word.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -2184,7 +2184,7 @@
    "kind": "candidato",
    "slug": "mango",
    "name": "Mango",
-   "description": "Ripe sunshine that drips down to your elbows. There is no elegant way to eat it, and no need for one.",
+   "description": "Ripe sunshine that runs down to your elbows. There's no elegant way to eat it, and no need for one.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -2213,7 +2213,7 @@
    "kind": "candidato",
    "slug": "aguacate",
    "name": "Avocado",
-   "description": "Green gold, butter from a tree. You have to know how to wait for it: yesterday a stone, tomorrow too late.",
+   "description": "Green gold, butter that grows on trees. You have to know how to wait: yesterday a stone, tomorrow too late.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -2329,7 +2329,7 @@
    "kind": "candidato",
    "slug": "pina",
    "name": "Pineapple",
-   "description": "A crown, armor and a golden heart. You have to earn it.",
+   "description": "A crown, a suit of armor and a golden heart. You have to earn it.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -2387,7 +2387,7 @@
    "kind": "candidato",
    "slug": "pitaya",
    "name": "Pitaya",
-   "description": "A gift from the cactus. It blooms at night and keeps a blazing color inside, sprinkled with seeds.",
+   "description": "A gift from the cactus. It blooms by night and hides a blazing color inside, freckled with seeds.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -2474,7 +2474,7 @@
    "kind": "candidato",
    "slug": "verde",
    "name": "Green",
-   "description": "The color life uses to say «I'm still here». Sprout, jungle, go light.",
+   "description": "The color life uses to say “I'm still here.” Sprout, jungle, green light.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -2561,7 +2561,7 @@
    "kind": "candidato",
    "slug": "naranja",
    "name": "Orange",
-   "description": "The sunset and the fruit share a name. Warm without shouting, cheerful without asking permission.",
+   "description": "It borrowed its name from a fruit and its glow from the sunset. Warm without shouting, cheerful without asking permission.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -2648,7 +2648,7 @@
    "kind": "candidato",
    "slug": "circulo",
    "name": "Circle",
-   "description": "No beginning and no end, no corners to hide in. Every point equally close to the center.",
+   "description": "No beginning, no end, no corners to hide in. Every point the same distance from the center.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -2677,7 +2677,7 @@
    "kind": "candidato",
    "slug": "triangulo",
    "name": "Triangle",
-   "description": "Three sides and nothing moves. The sturdiest figure with the least possible.",
+   "description": "Three sides, and nothing wobbles. The sturdiest shape built from the fewest lines.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -2764,7 +2764,7 @@
    "kind": "candidato",
    "slug": "espiral",
    "name": "Spiral",
-   "description": "It turns and moves away without losing its center. The signature of snails and galaxies.",
+   "description": "It turns and drifts outward without losing its center. The signature of snails and galaxies.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -2793,7 +2793,7 @@
    "kind": "candidato",
    "slug": "esfera",
    "name": "Sphere",
-   "description": "The shape drops and planets take when nothing gets in the way. The same from wherever you look.",
+   "description": "The shape drops and planets take when nothing gets in their way. It looks the same from every side.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -2822,7 +2822,7 @@
    "kind": "candidato",
    "slug": "fractal",
    "name": "Fractal",
-   "description": "Look closer and it starts again. The whole repeats itself in each of its parts.",
+   "description": "Look closer and it starts all over again. The whole, repeated in every one of its parts.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -2851,7 +2851,7 @@
    "kind": "candidato",
    "slug": "cero",
    "name": "Zero",
-   "description": "Nothing with a name. It took us millennia to write it down, and without it no sum works out.",
+   "description": "Nothing, given a name. It took us millennia to write it down, and without it no sum adds up.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -2880,7 +2880,7 @@
    "kind": "candidato",
    "slug": "pi",
    "name": "Pi (π)",
-   "description": "It fits in every circle and never ends. Three point one four and an endless line of decimals.",
+   "description": "It fits in every circle and never ends: three point one four, then an endless line of decimals.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3083,7 +3083,7 @@
    "kind": "candidato",
    "slug": "quetzalcoatl",
    "name": "Quetzalcoatl",
-   "description": "The feathered serpent: the earth that learned to fly. Deity of the wind, of knowledge and of the morning star.",
+   "description": "The feathered serpent of Mesoamerica: earth that learned to fly. Deity of wind, of knowledge and of the morning star.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3115,7 +3115,7 @@
    "kind": "candidato",
    "slug": "dragon",
    "name": "Dragon",
-   "description": "Fire with wings in the West, a river with scales in the East. No old map was complete without one.",
+   "description": "Fire with wings in the West, a river in scales in the East. No old bestiary was complete without one.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3144,7 +3144,7 @@
    "kind": "candidato",
    "slug": "fenix",
    "name": "Phoenix",
-   "description": "It burns to ash and from the ash returns. No one knows the art of starting over better.",
+   "description": "It burns to ash and rises from the ash. No one knows the art of starting over better.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3173,7 +3173,7 @@
    "kind": "candidato",
    "slug": "kraken",
    "name": "Kraken",
-   "description": "What sailors swore they had seen: arms like masts rising from the deep.",
+   "description": "What Norse sailors swore they had seen: arms like masts rising from the deep.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3202,7 +3202,7 @@
    "kind": "candidato",
    "slug": "minotauro",
    "name": "Minotaur",
-   "description": "Half bull, half man, whole in his loneliness. The center of every labyrinth.",
+   "description": "Half bull, half man, wholly alone. The dark heart of the labyrinth of Crete.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3260,7 +3260,7 @@
    "kind": "candidato",
    "slug": "nahual",
    "name": "Nahual",
-   "description": "In Mesoamerican tradition, one who knows their other face: a person by day, an animal at night.",
+   "description": "In Mesoamerican tradition, one who knows their other face: a person by day, an animal by night.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3321,7 +3321,7 @@
    "kind": "candidato",
    "slug": "unicornio",
    "name": "Unicorn",
-   "description": "So elusive that seeing one was already the miracle. White, untamed, with a single horn against the world.",
+   "description": "So elusive that just seeing one was the miracle. White, untamed, one horn against the world.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3350,7 +3350,7 @@
    "kind": "candidato",
    "slug": "gran-piramide-de-guiza",
    "name": "The Great Pyramid of Giza",
-   "description": "The oldest of the seven and the only one still standing. Time is afraid of it.",
+   "description": "The oldest of the seven and the only one still standing. Forty-five centuries, and it hasn't budged.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3379,7 +3379,7 @@
    "kind": "candidato",
    "slug": "jardines-colgantes",
    "name": "The Hanging Gardens of Babylon",
-   "description": "Green terraces in the middle of the desert. No one has found their ruins; perhaps that's why they bloom better.",
+   "description": "Green terraces in the middle of the desert. No one has ever found their ruins; perhaps that's why they bloom so well.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3408,7 +3408,7 @@
    "kind": "candidato",
    "slug": "coloso-de-rodas",
    "name": "The Colossus of Rhodes",
-   "description": "A bronze giant at the entrance to the harbor. It stood for half a century and, in memory, forever.",
+   "description": "A bronze giant at the harbor's mouth. It stood for barely half a century, and in memory, forever.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3437,7 +3437,7 @@
    "kind": "candidato",
    "slug": "faro-de-alejandria",
    "name": "The Lighthouse of Alexandria",
-   "description": "A flame at the top of a tower to tell the ships: this way, you're almost there.",
+   "description": "A flame atop a tower, telling every ship: this way, you're almost home.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3466,7 +3466,7 @@
    "kind": "candidato",
    "slug": "templo-de-artemisa",
    "name": "The Temple of Artemis",
-   "description": "A forest of marble columns. Someone burned it to become famous, and it was raised again, more beautiful.",
+   "description": "A forest of marble columns. A man burned it down to make himself famous, and it rose again, more beautiful.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3495,7 +3495,7 @@
    "kind": "candidato",
    "slug": "estatua-de-zeus",
    "name": "The Statue of Zeus at Olympia",
-   "description": "Ivory and gold up to the ceiling. They said that if it stood up, it would break the temple.",
+   "description": "Ivory and gold up to the rafters. It was said that if he stood up, he would lift the roof off the temple.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3553,7 +3553,7 @@
    "kind": "candidato",
    "slug": "teotihuacan",
    "name": "Teotihuacan",
-   "description": "The Mexica found it already silent and called it the city of the gods. Its pyramids still measure the sky.",
+   "description": "The Mexica found it already silent and named it the city of the gods. Its pyramids still take the measure of the sky.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3586,7 +3586,7 @@
    "kind": "candidato",
    "slug": "chichen-itza",
    "name": "Chichen Itza",
-   "description": "At every equinox, a serpent of light and shadow slides down the staircase. The Maya sky, made of stone.",
+   "description": "At every equinox, a serpent of light and shadow slides down its stairway. The Maya sky, carved in stone.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3619,7 +3619,7 @@
    "kind": "candidato",
    "slug": "palenque",
    "name": "Palenque",
-   "description": "Temples the jungle embraced without breaking. Through the mist, the stone still tells the story of its kings.",
+   "description": "Temples the jungle embraced without crushing. Through the mist, the stone still tells of its kings.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3652,7 +3652,7 @@
    "kind": "candidato",
    "slug": "monte-alban",
    "name": "Monte Albán",
-   "description": "A mountain flattened by hand to be closer to the sky. From there you look out over the valleys of Oaxaca.",
+   "description": "The Zapotecs flattened a mountaintop by hand to stand closer to the sky. Below, the valleys of Oaxaca.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3685,7 +3685,7 @@
    "kind": "candidato",
    "slug": "machu-picchu",
    "name": "Machu Picchu",
-   "description": "A stone city among the clouds. The Inca fitted it onto the summit as if the mountain had asked for it.",
+   "description": "A stone city among the clouds. The Inca set it on the summit as if the mountain had asked for it.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3718,7 +3718,7 @@
    "kind": "candidato",
    "slug": "petra",
    "name": "Petra",
-   "description": "A city carved in pink rock at the end of a gorge. You enter through a crack and leave amazed.",
+   "description": "The Nabataeans carved a city into pink rock at the end of a gorge. You enter through a crack and leave amazed.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3750,7 +3750,7 @@
    "kind": "candidato",
    "slug": "angkor-wat",
    "name": "Angkor Wat",
-   "description": "Towers like lotus flowers reflected in the water. The largest temple devotion has ever raised.",
+   "description": "Towers shaped like lotus buds, mirrored in the water. The largest temple devotion has ever raised.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3815,7 +3815,7 @@
    "kind": "candidato",
    "slug": "don-quijote",
    "name": "Don Quixote",
-   "description": "A gentleman who read so much he rode out to fix the world. The windmills are still waiting.",
+   "description": "A gentleman who read so much he rode out to fix the world. The windmills are still waiting for him.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3847,7 +3847,7 @@
    "kind": "candidato",
    "slug": "la-odisea",
    "name": "The Odyssey",
-   "description": "Ten years at sea to get back home. Every journey since then looks a little like this one.",
+   "description": "Ten years of wandering to get back home. Every journey since has looked a little like this one.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3879,7 +3879,7 @@
    "kind": "candidato",
    "slug": "divina-comedia",
    "name": "The Divine Comedy",
-   "description": "Going down to the very depths in order to climb to the stars, with a poet as guide and a love as destination.",
+   "description": "Down to the very depths in order to climb to the stars, with a poet for a guide and a love for a destination.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3911,7 +3911,7 @@
    "kind": "candidato",
    "slug": "frankenstein",
    "name": "Frankenstein",
-   "description": "A creature made of pieces asks why it was abandoned. The monster was never the creature.",
+   "description": "A creature stitched from pieces asks why it was abandoned. The monster was never the creature.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -3975,7 +3975,7 @@
    "kind": "candidato",
    "slug": "los-miserables",
    "name": "Les Misérables",
-   "description": "A stolen loaf of bread and a whole life to redeem it. Compassion as the greatest rebellion.",
+   "description": "A stolen loaf of bread and a whole life spent redeeming it. Compassion as the greatest rebellion.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -4039,7 +4039,7 @@
    "kind": "candidato",
    "slug": "popol-vuh",
    "name": "Popol Vuh",
-   "description": "The sacred book of the K'iche' people: the creation of the world, the hero twins and the people made of corn.",
+   "description": "The sacred book of the K'iche' Maya: the making of the world, the hero twins and the people made of corn.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -4072,7 +4072,7 @@
    "kind": "candidato",
    "slug": "primero-sueno",
    "name": "First Dream",
-   "description": "While the body sleeps, the soul rises wanting to understand everything. Sor Juana's highest night.",
+   "description": "While the body sleeps, the soul climbs, longing to understand everything. Sor Juana's loftiest night.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -4167,7 +4167,7 @@
   {
    "kind": "candidato",
    "slug": "sonata-claro-de-luna",
-   "name": "«Moonlight» Sonata, by Beethoven",
+   "name": "Moonlight Sonata, by Beethoven",
    "description": "Three notes repeating like still water under the moon. Melancholy learned to play the piano.",
    "attrs": {
     "postulado": {
@@ -4200,7 +4200,7 @@
    "kind": "candidato",
    "slug": "la-flauta-magica",
    "name": "The Magic Flute, by Mozart",
-   "description": "A tale of trials and light, with the Queen of the Night singing where almost no one can reach.",
+   "description": "A fairy tale of trials and light, where the Queen of the Night sings higher than almost anyone can reach.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -4232,7 +4232,7 @@
    "kind": "candidato",
    "slug": "el-cascanueces",
    "name": "The Nutcracker, by Tchaikovsky",
-   "description": "Toys that come to life and a sugar fairy dancing over little bells. Christmas made music.",
+   "description": "Toys come to life and a sugar fairy dances over tinkling bells. Christmas turned into music.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -4296,7 +4296,7 @@
    "kind": "candidato",
    "slug": "sobre-las-olas",
    "name": "Over the Waves, by Juventino Rosas",
-   "description": "A Mexican waltz the whole world danced believing it was Viennese. A young man from Guanajuato wrote it.",
+   "description": "A Mexican waltz the whole world danced to, thinking it was Viennese. A young man from Guanajuato wrote it.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -4328,7 +4328,7 @@
    "kind": "candidato",
    "slug": "lluvia-en-el-techo",
    "name": "Rain on the roof",
-   "description": "Thousands of small fingers tapping the tin. Outside, the water; inside, the wish to stay.",
+   "description": "Thousands of tiny fingers drumming on the tin. Outside, the water; inside, the wish to stay put.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -4386,7 +4386,7 @@
    "kind": "candidato",
    "slug": "risa-de-bebe",
    "name": "A baby's laugh",
-   "description": "It doesn't know what it's laughing at, and that's why it's perfect. It catches everyone who hears it.",
+   "description": "It doesn't know what's so funny, and that's why it's perfect. Everyone within earshot catches it.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -4415,7 +4415,7 @@
    "kind": "candidato",
    "slug": "crepitar-del-fuego",
    "name": "A crackling fire",
-   "description": "The firewood talks in sparks. The oldest sound of company.",
+   "description": "The firewood talks in sparks. The oldest sound of company there is.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -4502,7 +4502,7 @@
    "kind": "candidato",
    "slug": "viento-entre-los-arboles",
    "name": "Wind in the trees",
-   "description": "A sea of leaves. The air passes and the whole forest answers it softly.",
+   "description": "A sea of leaves. The air passes through, and the whole forest answers in a whisper.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -4618,7 +4618,7 @@
    "kind": "candidato",
    "slug": "otono",
    "name": "Autumn",
-   "description": "The trees teach how to let go with grace. Golden light, cool air and coffee that finally tastes right.",
+   "description": "The trees show how to let go with grace. Golden light, crisp air and coffee that finally feels right.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -4676,7 +4676,7 @@
    "kind": "candidato",
    "slug": "temporada-de-lluvias",
    "name": "Rainy season",
-   "description": "Every afternoon, right on time, the sky comes down. It smells of wet earth and everything turns green again.",
+   "description": "Every afternoon, right on schedule, the sky comes crashing down. It smells of wet earth, and everything turns green again.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -4705,7 +4705,7 @@
    "kind": "candidato",
    "slug": "lunes",
    "name": "Monday",
-   "description": "The most slandered. Also the only one that hands you the whole week brand new.",
+   "description": "The most slandered day. Also the only one that hands you a whole week, still in its wrapping.",
    "attrs": {
     "postulado": {
      "v": 0,
@@ -5871,7 +5871,7 @@
   {
    "community": "ciencia",
    "slug": "elemento-mas-fascinante",
-   "title": "What is the most fascinating element on the periodic table?",
+   "title": "What is the most fascinating element?",
    "description": "What everything is made of, you included. Vote for the element that amazes you most.",
    "anchor": "quimica",
    "status": "voting",
@@ -5913,8 +5913,8 @@
   {
    "community": "ciencia",
    "slug": "planeta-mas-fascinante",
-   "title": "What is the most fascinating planet in the solar system?",
-   "description": "Our neighbors around the Sun, each with its own character. Vote for the world you'd like to visit.",
+   "title": "What is the most fascinating planet?",
+   "description": "Our neighbors around the Sun, each with a temperament of its own. Which world would you visit first?",
    "anchor": "astronomia",
    "status": "voting",
    "season_plan": {
@@ -5954,8 +5954,8 @@
   {
    "community": "ciencia",
    "slug": "figura-del-cielo-mas-bella",
-   "title": "What is the most beautiful figure in the night sky?",
-   "description": "The same sky your grandparents watched, and their grandparents before them. Vote for the star pattern you most love to find.",
+   "title": "What is the loveliest sight in the night sky?",
+   "description": "The same sky your grandparents watched, and theirs before them. Vote for the star pattern you most love to find.",
    "anchor": "astronomia",
    "status": "voting",
    "season_plan": {
@@ -5994,7 +5994,7 @@
    "community": "naturaleza",
    "slug": "animal-mas-asombroso",
    "title": "What is the most amazing animal?",
-   "description": "Claws, wings, tentacles and incredible talents. Vote for the animal that leaves you most open-mouthed.",
+   "description": "Claws, wings, tentacles and talents that defy belief. Vote for the animal that makes your jaw drop.",
    "anchor": "fauna",
    "status": "voting",
    "season_plan": {
@@ -6080,7 +6080,7 @@
    "community": "naturaleza",
    "slug": "animal-mas-bello",
    "title": "What is the most beautiful animal?",
-   "description": "Colors, shapes and ways of moving. Vote for the animal you find most beautiful.",
+   "description": "Beauty comes in feathers, scales, fur and the way a body moves. Vote for the animal you find most beautiful.",
    "anchor": "fauna",
    "dimension": "belleza",
    "general": "animal-mas-asombroso",
@@ -6164,7 +6164,7 @@
    "community": "naturaleza",
    "slug": "flor-mas-bella",
    "title": "What is the most beautiful flower?",
-   "description": "Color, shape and scent at their best. Vote for the flower you'd put in the middle of the table.",
+   "description": "Color, shape and scent at their peak. Which flower would you set at the center of the table?",
    "anchor": "flora",
    "status": "voting",
    "season_plan": {
@@ -6203,7 +6203,7 @@
    "community": "sabores",
    "slug": "platillo-mas-emblematico",
    "title": "What is the most iconic traditional dish?",
-   "description": "Recipes that tell the story of a people. Vote for the dish that best represents its land.",
+   "description": "Recipes that tell the story of a people. Vote for the dish that tastes most of its homeland.",
    "anchor": "cocina-tradicional",
    "status": "voting",
    "season_plan": {
@@ -6285,7 +6285,7 @@
    "community": "sabores",
    "slug": "fruta-favorita",
    "title": "What is the best fruit?",
-   "description": "Sweet, juicy, in season. Vote for the fruit you'd choose every day.",
+   "description": "Sweet, juicy, in season. Pick the fruit you could eat every single day.",
    "anchor": "frutas",
    "status": "voting",
    "season_plan": {
@@ -6484,7 +6484,7 @@
   {
    "community": "cultura-clasica",
    "slug": "maravilla-del-mundo-antiguo",
-   "title": "What is the greatest wonder of the ancient world?",
+   "title": "What is the greatest of the ancient wonders?",
    "description": "Seven works that amazed antiquity; only one still stands. Vote for the one you'd most have liked to see.",
    "anchor": "maravillas-y-ruinas",
    "status": "voting",
@@ -6563,8 +6563,8 @@
   {
    "community": "cultura-clasica",
    "slug": "obra-literaria-clasica",
-   "title": "What is the greatest classic work of literature?",
-   "description": "Books that have been finding readers for centuries. Vote for the one that marked you most, or the one you most want to read.",
+   "title": "What is the greatest literary classic?",
+   "description": "Books that have been finding readers for centuries. Vote for the one that left its mark on you, or the one you're longing to read.",
    "anchor": "literatura-clasica",
    "status": "voting",
    "season_plan": {
@@ -6644,7 +6644,7 @@
    "community": "vida-cotidiana",
    "slug": "sonido-mas-bonito",
    "title": "What is the loveliest sound in the world?",
-   "description": "Close your eyes and listen. Vote for the sound that makes you feel at peace.",
+   "description": "Close your eyes and listen. Which sound brings you the most peace?",
    "anchor": "sonidos",
    "status": "voting",
    "season_plan": {
