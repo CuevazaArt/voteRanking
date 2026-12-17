@@ -33,7 +33,16 @@ jobs:
       - name: Revisar tipos
         run: npm run typecheck
       - name: Compilar
-        run: npm run build
+        # Además de fallar si la compilación falla, falla si Next escribe una
+        # línea de error (⨯) aunque termine bien: Vercel las cuenta como errores
+        # en su registro de compilación.
+        shell: bash
+        run: |
+          npm run build 2>&1 | tee compilacion.log
+          if grep -n "⨯" compilacion.log; then
+            echo "::error::La compilación escribió líneas de error (⨯); revísalas arriba."
+            exit 1
+          fi
       - name: Revisar la página compilada
         run: npm run test:compilado
 

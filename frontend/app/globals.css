@@ -869,7 +869,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .share-card img:not(.pimg) { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
 
 /* ---- Foro ---- */
-.forum-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+.forum-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .forum-door { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
 .sign-prompt { display: grid; gap: 8px; justify-items: start; }
 

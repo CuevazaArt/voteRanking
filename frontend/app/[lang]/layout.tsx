@@ -23,8 +23,12 @@ import { VERBENA } from "@/lib/verbena";
 const letraDeTitulos = Bricolage_Grotesque({
   subsets: ["latin"], axes: ["wdth"], display: "swap", variable: "--font-display",
 });
+// adjustFontFallback: false porque Next no trae las medidas de esta letra para
+// ajustar la de reserva: al compilar escribía "Failed to find font override
+// values" como error (el "1 error" del registro de Vercel) y de todos modos no
+// ajustaba nada. Mientras carga se ve la letra de reserva de --font-cuerpo.
 const letraDeTexto = Atkinson_Hyperlegible_Next({
-  subsets: ["latin"], display: "swap", variable: "--font-text",
+  subsets: ["latin"], display: "swap", variable: "--font-text", adjustFontFallback: false,
 });
 
 type Props = { children: ReactNode; params: Promise<{ lang: string }> };
