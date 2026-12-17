@@ -1,0 +1,73 @@
+// Las imágenes de vista previa que ven las redes al pegar un enlace
+// (docs/COMPARTIR.md). Corren después de `npm run build`: levantan el sitio
+// con `next start`, sin lector (usa los datos de ejemplo de lib/demo.ts), y
+// piden cada tarjeta. Next las compila sin quejarse aunque Satori no entienda
+// un estilo: el error solo sale al dibujarlas, y entonces la red se queda sin
+// imagen. Por eso aquí se dibujan de verdad.
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, type ChildProcess } from "node:child_process";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { CODIGOS } from "../lib/i18n/idiomas.ts";
+
+const RAIZ = fileURLToPath(new URL("..", import.meta.url));
+const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
+const PUERTO = 3189;
+const SITIO = `http://127.0.0.1:${PUERTO}`;
+
+/** Las tarjetas: la de la portada y la de un ranking, en cada idioma. */
+const IMAGENES: readonly string[] = CODIGOS.flatMap((idioma) => [
+  `/${idioma}/imagen`,
+  `/${idioma}/r/magos/mas-poderoso/imagen`,
+]);
+
+const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+let servidor: ChildProcess | null = null;
+let salida = "";
+
+before(async () => {
+  assert.ok(existsSync(NEXT), "falta next: corre antes npm ci y npm run build");
+  servidor = spawn(process.execPath, [NEXT, "start", "-p", String(PUERTO), "-H", "127.0.0.1"], {
+    cwd: RAIZ,
+    env: { ...process.env, NEXT_PUBLIC_INDEXER_URL: "http://127.0.0.1:9", NEXT_TELEMETRY_DISABLED: "1" },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  servidor.stdout?.on("data", (d) => { salida += String(d); });
+  servidor.stderr?.on("data", (d) => { salida += String(d); });
+  const limite = Date.now() + 60_000;
+  for (;;) {
+    try {
+      if ((await fetch(`${SITIO}/es`, { redirect: "manual" })).status < 500) return;
+    } catch { /* todavía no escucha */ }
+    if (servidor.exitCode !== null || Date.now() > limite) {
+      throw new Error(`el sitio compilado no arrancó:\n${salida}`);
+    }
+    await new Promise((listo) => setTimeout(listo, 300));
+  }
+});
+
+after(() => { servidor?.kill(); });
+
+for (const ruta of IMAGENES) {
+  test(`${ruta}: se dibuja como PNG de 1200 × 630`, async () => {
+    const res = await fetch(`${SITIO}${ruta}`);
+    const cuerpo = new Uint8Array(await res.arrayBuffer());
+    assert.equal(res.status, 200, salida);
+    assert.match(res.headers.get("content-type") ?? "", /^image\/png/);
+    assert.deepEqual([...cuerpo.slice(0, 8)], PNG, `no llegó un PNG:\n${salida}`);
+    // El tamaño viene en la cabecera IHDR: ancho y alto en 4 bytes cada uno.
+    const datos = new DataView(cuerpo.buffer, cuerpo.byteOffset);
+    assert.equal(datos.getUint32(16), 1200);
+    assert.equal(datos.getUint32(20), 630);
+    // Una tarjeta a medias (el dibujo se cortó) pesa muy poco.
+    assert.ok(cuerpo.length > 20_000, `la imagen pesa solo ${cuerpo.length} bytes:\n${salida}`);
+  });
+}
+
+test("una tarjeta de un ranking que no existe responde 404", async () => {
+  const res = await fetch(`${SITIO}/es/r/magos/no-existe/imagen`);
+  await res.text();
+  assert.equal(res.status, 404);
+});
