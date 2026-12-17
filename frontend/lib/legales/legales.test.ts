@@ -142,3 +142,17 @@ test("las direcciones viejas en español redirigen a las nuevas", async () => {
     assert.equal(conIdioma?.permanent, true);
   }
 });
+
+// En el encabezado está el botón para apoyar al proyecto; la página de ayuda
+// no puede llamarse igual (en inglés los dos decían "Support").
+test("la página de ayuda no se llama como el botón de apoyar, en ningún idioma", async () => {
+  const { textos } = await import("../i18n/index.ts");
+  for (const codigo of CODIGOS) {
+    const t = textos(codigo).apoyo;
+    const ayuda = textosLegales(codigo);
+    for (const nombre of [ayuda.enlaces.soporte, ayuda.soporte.titulo]) {
+      assert.notEqual(nombre.toLowerCase(), t.boton.toLowerCase(), `${codigo}: ${nombre}`);
+      assert.notEqual(nombre.toLowerCase(), t.enlaceDelPie.toLowerCase(), `${codigo}: ${nombre}`);
+    }
+  }
+});
