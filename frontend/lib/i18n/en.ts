@@ -657,7 +657,7 @@ export const EN: Textos = {
       nomination: "Nominations",
       ranking_proposal: "Ranking proposals",
     },
-    tipos: { discussion: "Conversation", nomination: "Nomination", ranking_proposal: "Ranking proposal" },
+    tipos: { discussion: "Conversation", nomination: "Nomination", ranking_proposal: "Ranking proposal", comments: "Comments" },
     roles: { fan: "Fan", moderator: "Moderator", admin: "Admin" },
     /** Motivos para reportar algo. */
     motivos: {
@@ -709,6 +709,7 @@ export const EN: Textos = {
         postular: "Sign in to nominate or support. You don't need to sign in to read.",
         equipo: "Sign in if you're on the team. You don't need to sign in to read.",
         bandeja: "Sign in with the admin wallet to read the messages.",
+        comentar: "Sign in to comment. You can read without signing in.",
       },
     },
     firma: {
@@ -733,6 +734,8 @@ export const EN: Textos = {
       translation_limit: "You've asked for a lot of translations today. Try again tomorrow.",
       translation_month: "This month's translations are used up. Try again next month.",
       translation_failed: "Couldn't translate right now. Try again in a little while.",
+      archived: "This ranking already said goodbye, so it doesn't take comments anymore.",
+      comments_hidden: "The team hid the comments on this ranking while they review them.",
       bad_text: "The translation must be between 1 and 4,000 characters.",
       same_lang: "That text is already written in that language.",
       bad_status: "That status doesn't exist.",
@@ -848,6 +851,7 @@ export const EN: Textos = {
         `${campo}: can be up to ${maximo} characters (you're at ${lleva}).`,
     },
     campos: {
+      comentario: "Comment",
       titulo: "Title",
       mensaje: "Message",
       respuesta: "Reply",
@@ -1596,6 +1600,46 @@ export const EN: Textos = {
       responder: "Reply by email",
       mas: "See older ones",
       fallo: "The inbox couldn't be loaded.",
+    },
+  },
+
+  /** Comments on each ranking (docs/COMENTARIOS.md). They live in the forum and are moderated the same way. */
+  comentarios: {
+    titulo: "Comments",
+    entrada: "What fans are saying about this ranking. Be kind: the team moderates.",
+    vacia: "No comments yet. The first one can be yours.",
+    cuenta: (n: number) => `${numero(n)} ${n === 1 ? "comment" : "comments"}`,
+    campo: "Your comment",
+    /** Debajo del campo. */
+    ayuda: (maximo: number) => `Up to ${numero(maximo)} characters. It goes live right away and anyone can read it.`,
+    quedan: (n: number) => (n < 0 ? `${numero(Math.abs(n))} too many` : `${numero(n)} left`),
+    publicar: "Comment",
+    publicando: "Posting…",
+    publicado: "Comment posted.",
+    cerrados: "The team closed comments on this ranking for now. What's already here stays.",
+    ocultos: "The team hid the comments on this ranking while they review them.",
+    despedida: "This ranking said goodbye, so it doesn't take comments anymore.",
+    anteriores: "See older comments",
+    cargando: "Loading comments…",
+    compartir: "Share",
+    /** Para el lector de pantalla: el botón dice "Compartir" y esto dice qué. */
+    compartirQue: "this comment",
+    enlace: "Link to this comment",
+    moderar: "Moderate the whole section",
+    /** El texto que viaja con el enlace del comentario. */
+    textoCompartido: (titulo: string) => `A comment on "${titulo}" on voteRanking.`,
+    /** El encabezado de la hoja de compartir. */
+    sobre: (titulo: string) => `Comment on ${titulo}`,
+    /** La página propia de cada comentario y su imagen de 1200 × 630. */
+    pagina: {
+      tituloDeRespaldo: "Comment",
+      titulo: (titulo: string) => `A comment on ${titulo}`,
+      dijo: "A fan said",
+      ver: "See the ranking and comment",
+      imagen: "The image to share: {descargar:download it}.",
+      alt: (titulo: string) => `Card with a comment on ${titulo}`,
+      pie: "Comment and vote on voteRanking",
+      noExiste: "Not found",
     },
   },
 

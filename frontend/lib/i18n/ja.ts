@@ -633,7 +633,7 @@ export const JA: Textos = {
       nomination: "ノミネート",
       ranking_proposal: "ランキングの提案",
     },
-    tipos: { discussion: "トーク", nomination: "ノミネート", ranking_proposal: "ランキングの提案" },
+    tipos: { discussion: "トーク", nomination: "ノミネート", ranking_proposal: "ランキングの提案", comments: "コメント" },
     roles: { fan: "ファン", moderator: "モデレーター", admin: "管理者" },
     /** Motivos para reportar algo. */
     motivos: {
@@ -684,6 +684,7 @@ export const JA: Textos = {
         postular: "ノミネートや応援をするにはログインしてください。読むだけなら不要です。",
         equipo: "運営チームの方はログインしてください。読むだけなら不要です。",
         bandeja: "メッセージを読むには管理者のウォレットでログインしてください。",
+        comentar: "コメントするにはログインしてください。読むだけならログインは不要です。",
       },
     },
     firma: {
@@ -708,6 +709,8 @@ export const JA: Textos = {
       translation_limit: "今日は翻訳をたくさん使いました。明日また試してください。",
       translation_month: "今月の翻訳枠を使い切りました。来月また試してください。",
       translation_failed: "今は翻訳できませんでした。少ししてからもう一度試してください。",
+      archived: "このランキングはお別れ済みのため、コメントは受け付けていません。",
+      comments_hidden: "チームが確認のため、このランキングのコメントを非表示にしています。",
       bad_text: "翻訳は1〜4000文字で入力してください。",
       same_lang: "その文章はすでにその言語で書かれています。",
       bad_status: "その状態はありません。",
@@ -824,6 +827,7 @@ export const JA: Textos = {
         `${campo}：${maximo}文字まで入力できます（現在${lleva}文字）。`,
     },
     campos: {
+      comentario: "コメント",
       titulo: "タイトル",
       mensaje: "メッセージ",
       respuesta: "返信",
@@ -1557,6 +1561,46 @@ export const JA: Textos = {
       responder: "メールで返信",
       mas: "古いものを見る",
       fallo: "受信箱を読み込めませんでした。",
+    },
+  },
+
+  /** 各ランキングへのコメント（docs/COMENTARIOS.md）。フォーラムの中にあり、同じようにモデレートされます。 */
+  comentarios: {
+    titulo: "コメント",
+    entrada: "このランキングについてのファンの声。やさしい言葉で。チームがモデレートしています。",
+    vacia: "まだコメントはありません。最初のひとことをどうぞ。",
+    cuenta: (n: number) => `コメント${numero(n)}件`,
+    campo: "あなたのコメント",
+    /** Debajo del campo. */
+    ayuda: (maximo: number) => `${numero(maximo)}文字まで。すぐに公開され、だれでも読めます。`,
+    quedan: (n: number) => (n < 0 ? `${numero(Math.abs(n))}文字オーバー` : `残り${numero(n)}文字`),
+    publicar: "コメントする",
+    publicando: "投稿中…",
+    publicado: "コメントを投稿しました。",
+    cerrados: "チームがこのランキングのコメントを一時的に締め切りました。これまでのコメントは残ります。",
+    ocultos: "チームが確認のため、このランキングのコメントを非表示にしています。",
+    despedida: "このランキングはお別れしたため、コメントは受け付けていません。",
+    anteriores: "前のコメントを見る",
+    cargando: "コメントを読み込み中…",
+    compartir: "シェア",
+    /** Para el lector de pantalla: el botón dice "Compartir" y esto dice qué. */
+    compartirQue: "このコメント",
+    enlace: "このコメントへのリンク",
+    moderar: "コメント欄全体をモデレート",
+    /** El texto que viaja con el enlace del comentario. */
+    textoCompartido: (titulo: string) => `voteRankingの「${titulo}」へのコメント。`,
+    /** El encabezado de la hoja de compartir. */
+    sobre: (titulo: string) => `${titulo} へのコメント`,
+    /** La página propia de cada comentario y su imagen de 1200 × 630. */
+    pagina: {
+      tituloDeRespaldo: "コメント",
+      titulo: (titulo: string) => `${titulo} へのコメント`,
+      dijo: "ファンのコメント",
+      ver: "ランキングを見てコメントする",
+      imagen: "シェア用の画像：{descargar:ダウンロード}",
+      alt: (titulo: string) => `${titulo} へのコメントのカード`,
+      pie: "voteRankingでコメントして投票しよう",
+      noExiste: "見つかりません",
     },
   },
 

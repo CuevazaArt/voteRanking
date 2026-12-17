@@ -676,7 +676,7 @@ export const DE: Textos = {
       nomination: "Nominierungen",
       ranking_proposal: "Ranking-Vorschläge",
     },
-    tipos: { discussion: "Gespräch", nomination: "Nominierung", ranking_proposal: "Ranking-Vorschlag" },
+    tipos: { discussion: "Gespräch", nomination: "Nominierung", ranking_proposal: "Ranking-Vorschlag", comments: "Kommentare" },
     /** "Moderation" en vez de "Moderator/in": nombra el rol sin género. */
     roles: { fan: "Fan", moderator: "Moderation", admin: "Admin" },
     /** Motivos para reportar algo. */
@@ -730,6 +730,7 @@ export const DE: Textos = {
         postular: "Melde dich an, um zu nominieren oder zu unterstützen. Lesen geht auch ohne Anmeldung.",
         equipo: "Melde dich an, wenn du zum Team gehörst. Lesen geht auch ohne Anmeldung.",
         bandeja: "Melde dich mit der Admin-Wallet an, um die Nachrichten zu lesen.",
+        comentar: "Melde dich an, um zu kommentieren. Lesen geht auch ohne.",
       },
     },
     firma: {
@@ -754,6 +755,8 @@ export const DE: Textos = {
       translation_limit: "Du hast heute schon viele Übersetzungen angefordert. Versuch es morgen wieder.",
       translation_month: "Die Übersetzungen für diesen Monat sind aufgebraucht. Versuch es nächsten Monat wieder.",
       translation_failed: "Die Übersetzung hat gerade nicht geklappt. Versuch es gleich noch einmal.",
+      archived: "Dieses Ranking hat sich schon verabschiedet und nimmt keine Kommentare mehr an.",
+      comments_hidden: "Das Team hat die Kommentare zu diesem Ranking ausgeblendet, während es sie prüft.",
       bad_text: "Die Übersetzung muss zwischen 1 und 4.000 Zeichen lang sein.",
       same_lang: "Dieser Text ist bereits in dieser Sprache geschrieben.",
       bad_status: "Diesen Status gibt es nicht.",
@@ -872,6 +875,7 @@ export const DE: Textos = {
         `${campo}: höchstens ${maximo} Zeichen (gerade sind es ${lleva}).`,
     },
     campos: {
+      comentario: "Kommentar",
       titulo: "Titel",
       mensaje: "Nachricht",
       respuesta: "Antwort",
@@ -1640,6 +1644,46 @@ export const DE: Textos = {
       responder: "Per E-Mail antworten",
       mas: "Ältere anzeigen",
       fallo: "Das Postfach konnte nicht geladen werden.",
+    },
+  },
+
+  /** Kommentare zu jedem Ranking (docs/COMENTARIOS.md). Sie leben im Forum und werden genauso moderiert. */
+  comentarios: {
+    titulo: "Kommentare",
+    entrada: "Was die Fans zu diesem Ranking sagen. Sei freundlich: Das Team moderiert.",
+    vacia: "Noch keine Kommentare. Der erste kann deiner sein.",
+    cuenta: (n: number) => `${numero(n)} ${n === 1 ? "Kommentar" : "Kommentare"}`,
+    campo: "Dein Kommentar",
+    /** Debajo del campo. */
+    ayuda: (maximo: number) => `Bis zu ${numero(maximo)} Zeichen. Er erscheint sofort und alle können ihn lesen.`,
+    quedan: (n: number) => (n < 0 ? `${numero(Math.abs(n))} zu viel` : `Noch ${numero(n)}`),
+    publicar: "Kommentieren",
+    publicando: "Wird veröffentlicht …",
+    publicado: "Kommentar veröffentlicht.",
+    cerrados: "Das Team hat die Kommentare zu diesem Ranking vorerst geschlossen. Was schon da ist, bleibt.",
+    ocultos: "Das Team hat die Kommentare zu diesem Ranking ausgeblendet, während es sie prüft.",
+    despedida: "Dieses Ranking hat sich verabschiedet und nimmt keine Kommentare mehr an.",
+    anteriores: "Ältere Kommentare ansehen",
+    cargando: "Kommentare werden geladen …",
+    compartir: "Teilen",
+    /** Para el lector de pantalla: el botón dice "Compartir" y esto dice qué. */
+    compartirQue: "diesen Kommentar",
+    enlace: "Link zu diesem Kommentar",
+    moderar: "Den ganzen Bereich moderieren",
+    /** El texto que viaja con el enlace del comentario. */
+    textoCompartido: (titulo: string) => `Ein Kommentar zu „${titulo}“ auf voteRanking.`,
+    /** El encabezado de la hoja de compartir. */
+    sobre: (titulo: string) => `Kommentar zu ${titulo}`,
+    /** La página propia de cada comentario y su imagen de 1200 × 630. */
+    pagina: {
+      tituloDeRespaldo: "Kommentar",
+      titulo: (titulo: string) => `Ein Kommentar zu ${titulo}`,
+      dijo: "Ein Fan schrieb",
+      ver: "Zum Ranking und kommentieren",
+      imagen: "Das Bild zum Teilen: {descargar:herunterladen}.",
+      alt: (titulo: string) => `Karte mit einem Kommentar zu ${titulo}`,
+      pie: "Kommentiere und stimme ab auf voteRanking",
+      noExiste: "Nicht gefunden",
     },
   },
 

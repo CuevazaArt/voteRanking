@@ -57,6 +57,13 @@ def _site_lang(lang: str | None) -> str:
 
 ROLES = ("fan", "moderator", "admin")
 THREAD_KINDS = ("discussion", "ranking_proposal")  # las de postulación nacen al postular
+# El hilo de comentarios de un ranking ('comments') nace con su primer
+# comentario y no sale en la lista general del foro (docs/COMENTARIOS.md).
+COMMENTS_KIND = "comments"
+# Un comentario es corto: cabe en una tarjeta para compartir. PROVISIONAL.
+COMMENT_MAX = 1000
+# Cuántos comentarios trae cada página, como máximo.
+COMMENTS_PAGE_MAX = 50
 REPORT_REASONS = ("spam", "abuse", "off_topic", "illegal", "rights", "other")
 _ADDRESS = re.compile(r"^r[1-9A-HJ-NP-Za-km-z]{24,34}$")
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
@@ -461,6 +468,9 @@ class Forum:
         if kind:
             where.append("t.kind = %s")
             args.append(kind)
+        else:
+            # Los comentarios se leen en la página de su ranking, no como un hilo más.
+            where.append("t.kind <> 'comments'")
         if community and ranking:
             where.append("c.slug = %s AND r.slug = %s")
             args += [community, ranking]
@@ -543,7 +553,8 @@ class Forum:
         title = _text(title, "The title", 3, 140)
         body = _text(body, "The post", 1, 5000)
         with self.pool.connection() as conn:
-            self._limit(conn, "SELECT count(*) AS n FROM forum_threads WHERE author_id = %s AND created_at > %s",
+            self._limit(conn, "SELECT count(*) AS n FROM forum_threads WHERE author_id = %s AND created_at > %s "
+                        "AND kind <> 'comments'",
                         member["id"], now, self.rules.threads_per_day, "new threads")
             ranking_id = self._ranking_row(conn, community, ranking)["id"] if community and ranking else None
             tid = self._insert_thread(conn, member, kind, title, body, ranking_id, now, _site_lang(lang))
@@ -593,6 +604,146 @@ class Forum:
                              "AND NOT EXISTS (SELECT 1 FROM forum_posts WHERE body = %s AND deleted_at IS NULL)",
                              (hashlib.sha256(old["body"].encode("utf-8")).hexdigest(), old["body"]))
 
+    # ================= Comentarios en cada ranking =================
+    # Son los mensajes del hilo 'comments' de cada ranking (migración 0014,
+    # docs/COMENTARIOS.md). Todo lo del foro les aplica: reportes, ocultar,
+    # registro, límites diarios (cuentan como mensajes), retirar y traducir.
+
+    _COMMENT_COLS = (
+        "p.id, p.body, p.lang, p.created_at, p.edited_at, p.hidden_at, p.hidden_reason, p.deleted_at, "
+        "m.address AS author, m.role AS author_role, "
+        "(SELECT count(*) FROM forum_reports fr WHERE fr.target_kind = 'post' AND fr.target_id = p.id "
+        " AND fr.resolved_at IS NULL) AS open_reports"
+    )
+
+    def _comment_out(self, p: dict, viewer: dict | None) -> dict:
+        mod = self._is_mod(viewer)
+        hidden = p["hidden_at"] is not None
+        out = {
+            "id": p["id"], "author": p["author"], "author_role": p["author_role"], "lang": p["lang"],
+            "created_at": _iso(p["created_at"]), "edited_at": _iso(p["edited_at"]),
+            "hidden": hidden, "deleted": p["deleted_at"] is not None,
+            "body": "" if (hidden and not mod) else p["body"],
+            "mine": viewer is not None and viewer["address"] == p["author"],
+        }
+        if mod:
+            out["open_reports"] = p["open_reports"]
+            if hidden:
+                out["hidden_reason"] = p["hidden_reason"]
+        return out
+
+    @staticmethod
+    def _comments_thread(conn: Connection, ranking_id: int) -> dict | None:
+        return conn.execute(
+            "SELECT id, hidden_at, locked_at, post_count FROM forum_threads WHERE ranking_id = %s AND kind = 'comments'",
+            (ranking_id,),
+        ).fetchone()
+
+    def comments(self, community: str, ranking: str, viewer: dict | None = None,
+                 limit: int = 20, before_id: int | None = None) -> dict:
+        """Los comentarios de un ranking, del más nuevo al más viejo.
+
+        Leer no pide wallet. Un comentario oculto sigue en su lugar con un
+        aviso (el equipo lo ve completo); uno retirado por su autor queda como
+        marca vacía. Si el equipo ocultó o cerró la sección entera, se dice.
+        """
+        limit = max(1, min(limit, COMMENTS_PAGE_MAX))
+        with self.pool.connection() as conn:
+            r = self._ranking_row(conn, community, ranking)
+            t = self._comments_thread(conn, r["id"])
+            out = {"ranking": {"community": r["community"], "slug": r["slug"], "title": r["title"]},
+                   "thread_id": None, "hidden": False, "locked": False,
+                   "open": r["status"] != "archived", "count": 0, "comments": [], "more": False,
+                   "max_length": COMMENT_MAX}
+            if t is None:
+                return out
+            hidden = t["hidden_at"] is not None
+            out.update(thread_id=t["id"], hidden=hidden, locked=t["locked_at"] is not None)
+            if hidden and not self._is_mod(viewer):
+                return out
+            out["count"] = conn.execute(
+                "SELECT count(*) AS n FROM forum_posts WHERE thread_id = %s AND deleted_at IS NULL AND hidden_at IS NULL",
+                (t["id"],),
+            ).fetchone()["n"]
+            where, args = "p.thread_id = %s", [t["id"]]
+            if before_id:
+                where += " AND p.id < %s"
+                args.append(before_id)
+            rows = conn.execute(
+                f"SELECT {self._COMMENT_COLS} FROM forum_posts p JOIN forum_members m ON m.id = p.author_id "
+                f"WHERE {where} ORDER BY p.id DESC LIMIT %s",
+                (*args, limit + 1),
+            ).fetchall()
+        out["more"] = len(rows) > limit
+        out["comments"] = [self._comment_out(p, viewer) for p in rows[:limit]]
+        return out
+
+    def comment(self, member: dict | None, community: str, ranking: str, body: str,
+                now: datetime | None = None, lang: str | None = None) -> dict:
+        """Publica un comentario en un ranking. Sale al instante y se modera después."""
+        now = _now(now)
+        member = self._writer(member, now)
+        body = _text(body, "The comment", 1, COMMENT_MAX)
+        with self.pool.connection() as conn:
+            r = self._ranking_row(conn, community, ranking)
+            if r["status"] == "archived":
+                raise ForumError(409, "archived", "This ranking said goodbye and no longer takes comments")
+            self._limit(conn, "SELECT count(*) AS n FROM forum_posts WHERE author_id = %s AND created_at > %s",
+                        member["id"], now, self.rules.posts_per_day, "posts")
+            # El hilo nace con el primer comentario. Si dos llegan a la vez,
+            # el índice único deja uno solo y el segundo usa ese.
+            conn.execute(
+                "INSERT INTO forum_threads (kind, ranking_id, title, author_id, created_at, last_post_at, post_count, lang) "
+                "VALUES ('comments', %s, %s, %s, %s, %s, 0, %s) "
+                "ON CONFLICT (ranking_id) WHERE kind = 'comments' DO NOTHING",
+                (r["id"], f"Comments: {r['title']}"[:140], member["id"], now, now, BASE_LANG),
+            )
+            t = conn.execute(
+                "SELECT id, hidden_at, locked_at FROM forum_threads WHERE ranking_id = %s AND kind = 'comments' FOR UPDATE",
+                (r["id"],),
+            ).fetchone()
+            if t["hidden_at"] is not None:
+                raise ForumError(409, "comments_hidden", "The team hid the comments on this ranking")
+            if t["locked_at"] is not None:
+                raise ForumError(409, "locked", "Comments on this ranking are closed")
+            row = conn.execute(
+                "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang) "
+                "VALUES (%s, %s, %s, %s, %s) RETURNING id",
+                (t["id"], member["id"], body, now, _site_lang(lang)),
+            ).fetchone()
+            conn.execute("UPDATE forum_threads SET last_post_at = %s, post_count = post_count + 1 WHERE id = %s",
+                         (now, t["id"]))
+            p = conn.execute(
+                f"SELECT {self._COMMENT_COLS} FROM forum_posts p JOIN forum_members m ON m.id = p.author_id "
+                "WHERE p.id = %s", (row["id"],),
+            ).fetchone()
+        return self._comment_out(p, member)
+
+    def shared_comment(self, post_id: int) -> dict:
+        """Un comentario para su página y su imagen de compartir.
+
+        Solo lo que el público puede ver: si el comentario, o la sección de
+        comentarios, está oculto o fue retirado, no existe para compartir.
+        """
+        with self.pool.connection() as conn:
+            row = conn.execute(
+                "SELECT p.id, p.body, p.lang, p.created_at, m.address AS author, m.role AS author_role, "
+                "r.slug AS ranking, r.title AS ranking_title, c.slug AS community "
+                "FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id "
+                "JOIN forum_members m ON m.id = p.author_id JOIN rankings r ON r.id = t.ranking_id "
+                "JOIN nodes c ON c.id = r.community_id "
+                "WHERE p.id = %s AND t.kind = 'comments' AND t.hidden_at IS NULL "
+                "AND p.hidden_at IS NULL AND p.deleted_at IS NULL",
+                (post_id,),
+            ).fetchone()
+        if row is None:
+            raise ForumError(404, "not_found", "That comment doesn't exist or isn't public")
+        return {
+            "id": row["id"], "body": row["body"], "lang": row["lang"], "created_at": _iso(row["created_at"]),
+            "author": row["author"], "author_role": row["author_role"],
+            "ranking": {"community": row["community"], "slug": row["ranking"], "title": row["ranking_title"]},
+        }
+
     # ================= Moderación =================
 
     # ¿El reporte `fr` de la wallet `rm` cuenta para ocultar solo? Se mira al
@@ -622,6 +773,11 @@ class Forum:
         with self.pool.connection() as conn:
             target = conn.execute(f"SELECT id, author_id, hidden_at FROM {table} WHERE id = %s FOR UPDATE",
                                   (target_id,)).fetchone()
+            if target is not None and target_kind == "thread" and conn.execute(
+                    "SELECT kind FROM forum_threads WHERE id = %s", (target_id,)).fetchone()["kind"] == COMMENTS_KIND:
+                # Se reporta cada comentario, nunca todos juntos: tres reportes
+                # no deben poder callar los comentarios de un ranking entero.
+                raise ForumError(422, "bad_target", "Report the comment itself, not the whole comments section")
             if target is None:
                 raise ForumError(404, "not_found", "That no longer exists")
             if target["author_id"] == member["id"]:

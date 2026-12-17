@@ -11,8 +11,9 @@ Pedido de Juan (15 de diciembre de 2026): "los botones oficiales, los que logrem
 | Encabezado de cada ranking, botón "Compartir" | El enlace del ranking |
 | Cada candidato: botón con el icono de compartir en su fila (pantallas anchas) y sección plegable dentro de la hoja de voto (cualquier pantalla) | El enlace del ranking, con un texto que nombra al candidato |
 | Hoja de voto, después de votar | La página "Yo voté" de ese voto (`/voto/…`) |
+| Cada comentario, botón "Compartir", y su página propia | La página del comentario (`/r/…/comentario/{id}`), con su captura como vista previa (docs/COMENTARIOS.md) |
 
-En los tres sitios se ve lo mismo (`PanelDeRedes` en `frontend/components/Compartir.tsx`): los botones de las redes, "Copiar enlace", "Más opciones" (el menú para compartir del teléfono, si el navegador lo tiene) y un aviso corto.
+En todos esos sitios se ve lo mismo (`PanelDeRedes` en `frontend/components/Compartir.tsx`): los botones de las redes, "Copiar enlace", "Más opciones" (el menú para compartir del teléfono, si el navegador lo tiene) y un aviso corto.
 
 ## Qué redes y por qué
 

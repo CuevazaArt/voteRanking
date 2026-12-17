@@ -46,6 +46,7 @@ Cada una de estas acciones (pausas, ocultados, decisiones) sigue quedando en el 
 - Lector: `indexer/voteranking_indexer/forum.py` (foro y ciclo), `auth.py` (reto y firma), `ciclo.py` (plazos, huella, revisión de la transacción), migración `0005_foro_y_ciclo.sql`.
 - API: rutas `/foro/...` en `api.py` (entrar, hilos, mensajes, reportes, moderación, equipo, ciclo, postulaciones, cierre y huella).
 - Web: `/foro`, `/foro/hilo/[id]`, `/foro/moderacion`, la sección "ciclo" en cada ranking y el puente `app/api/foro/[...path]/route.ts`.
+- Comentarios en cada ranking: viven en el foro como un hilo de tipo `comments` por ranking (docs/COMENTARIOS.md).
 - Pruebas: `indexer/tests/test_foro.py`, `test_auth.py`, `test_ciclo.py` y `frontend/lib/forum.test.ts`. El recorrido completo de un ranking (postular, curar, cerrar, votar, huella, ronda nueva) está en `test_foro.py`.
 
 ## 6. Variables nuevas

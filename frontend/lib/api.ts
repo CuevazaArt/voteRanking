@@ -28,6 +28,7 @@ import type {
   Trends,
   View,
 } from "./types";
+import type { ComentarioCompartido } from "./comentarios";
 import type { WalletVotes } from "./misVotos";
 import { emptyStatus, type VoteVerdict, type WalletStatus } from "./vote";
 import { conIdioma } from "./traduccion";
@@ -173,3 +174,7 @@ export async function fetchVoteVerdict(chain: string, txHash: string): Promise<V
     return null;
   }
 }
+
+/** Un comentario público, para su página de compartir y su imagen (docs/COMENTARIOS.md). */
+export const fetchComment = (id: number, lang?: string) =>
+  getOrMissing<ComentarioCompartido>(conIdioma(`/foro/comentarios/${id}`, lang), () => null);
