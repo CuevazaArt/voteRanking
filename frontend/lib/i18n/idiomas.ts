@@ -78,7 +78,7 @@ export function enOtroIdioma(ruta: string, idioma: Idioma): string {
 // icono, robots.txt). Cada carpeta de `public/` tiene que estar aquí y en el
 // `matcher` de middleware.ts: si falta, sus archivos se mandan a una página
 // con idioma que no existe y no cargan. La prueba lo vigila.
-const SIN_IDIOMA = /^\/(api|_next|postulados|marcas|iconos)(\/|$)|^\/(favicon\.ico|robots\.txt|sitemap\.xml)$/;
+const SIN_IDIOMA = /^\/(api|_next|postulados|marcas|iconos|escenas)(\/|$)|^\/(favicon\.ico|robots\.txt|sitemap\.xml)$/;
 
 /**
  * A dónde mandar una dirección que llegó sin idioma, o null si ya lo trae o

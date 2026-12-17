@@ -42,6 +42,7 @@ export const PAGINAS: readonly string[] = [
   "/es/guia/wallet",
   "/es/apoyar",
   "/es/identidad",
+  "/es/animaciones",
 ];
 
 /**
