@@ -13,6 +13,7 @@ import SelectorDeIdioma from "@/components/SelectorDeIdioma";
 import { ForumSessionProvider } from "@/components/ForumSession";
 import { WalletChip, WalletProvider } from "@/components/WalletProvider";
 import { GUION_DE_ANIMACIONES } from "@/lib/animaciones";
+import { ICONOS } from "@/lib/iconos";
 import { alternativas, CODIGOS, esIdioma, textos } from "@/lib/i18n";
 import { VERBENA } from "@/lib/verbena";
 
@@ -53,6 +54,8 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
     // Las páginas que traen la suya, como cada ranking, la reemplazan.
     openGraph: { siteName: t.sitio.nombre, type: "website", images: [imagen] },
     twitter: { card: "summary_large_image", images: [imagen.url] },
+    // El ícono del sitio: el podio con gemas (lib/iconos.ts).
+    icons: ICONOS,
   };
 }
 
