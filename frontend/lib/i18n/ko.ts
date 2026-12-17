@@ -647,7 +647,7 @@ export const KO: Textos = {
       nomination: "후보 추천",
       ranking_proposal: "랭킹 제안",
     },
-    tipos: { discussion: "대화", nomination: "후보 추천", ranking_proposal: "랭킹 제안" },
+    tipos: { discussion: "대화", nomination: "후보 추천", ranking_proposal: "랭킹 제안", comments: "댓글" },
     roles: { fan: "팬", moderator: "모더레이터", admin: "관리자" },
     /** Motivos para reportar algo. */
     motivos: {
@@ -697,6 +697,7 @@ export const KO: Textos = {
         postular: "후보를 추천하거나 응원하려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
         equipo: "운영팀이라면 로그인하세요. 읽기만 할 때는 필요 없어요.",
         bandeja: "메시지를 읽으려면 관리자 지갑으로 로그인하세요.",
+        comentar: "댓글을 달려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
       },
     },
     firma: {
@@ -721,6 +722,8 @@ export const KO: Textos = {
       translation_limit: "오늘은 번역을 많이 요청했어요. 내일 다시 시도해 주세요.",
       translation_month: "이번 달 번역을 모두 썼어요. 다음 달에 다시 시도해 주세요.",
       translation_failed: "지금은 번역하지 못했어요. 잠시 후 다시 시도해 주세요.",
+      archived: "이 랭킹은 이미 작별했어요. 더 이상 댓글을 받지 않아요.",
+      comments_hidden: "팀이 검토하는 동안 이 랭킹의 댓글을 숨겼어요.",
       bad_text: "번역은 1자에서 4000자 사이여야 해요.",
       same_lang: "그 글은 이미 그 언어로 쓰여 있어요.",
       bad_status: "그런 상태는 없어요.",
@@ -837,6 +840,7 @@ export const KO: Textos = {
         `${campo}: ${maximo}자까지 쓸 수 있어요 (지금 ${lleva}자).`,
     },
     campos: {
+      comentario: "댓글",
       titulo: "제목",
       mensaje: "메시지",
       respuesta: "답글",
@@ -1576,6 +1580,46 @@ export const KO: Textos = {
       responder: "이메일로 답장",
       mas: "이전 메시지 보기",
       fallo: "문의함을 불러오지 못했어요.",
+    },
+  },
+
+  /** 랭킹마다 달리는 댓글 (docs/COMENTARIOS.md). 포럼 안에 있고 똑같이 관리돼요. */
+  comentarios: {
+    titulo: "댓글",
+    entrada: "이 랭킹에 대한 팬들의 이야기예요. 친절하게 써 주세요. 팀이 관리해요.",
+    vacia: "아직 댓글이 없어요. 첫 댓글을 남겨 보세요.",
+    cuenta: (n: number) => `댓글 ${numero(n)}개`,
+    campo: "내 댓글",
+    /** Debajo del campo. */
+    ayuda: (maximo: number) => `최대 ${numero(maximo)}자. 바로 공개되고 누구나 읽을 수 있어요.`,
+    quedan: (n: number) => (n < 0 ? `${numero(Math.abs(n))}자 초과` : `${numero(n)}자 남음`),
+    publicar: "댓글 달기",
+    publicando: "올리는 중…",
+    publicado: "댓글을 올렸어요.",
+    cerrados: "팀이 이 랭킹의 댓글을 잠시 닫았어요. 지금까지의 댓글은 그대로 있어요.",
+    ocultos: "팀이 검토하는 동안 이 랭킹의 댓글을 숨겼어요.",
+    despedida: "이 랭킹은 작별했어요. 더 이상 댓글을 받지 않아요.",
+    anteriores: "이전 댓글 보기",
+    cargando: "댓글을 불러오는 중…",
+    compartir: "공유",
+    /** Para el lector de pantalla: el botón dice "Compartir" y esto dice qué. */
+    compartirQue: "이 댓글",
+    enlace: "이 댓글 링크",
+    moderar: "댓글 영역 전체 관리",
+    /** El texto que viaja con el enlace del comentario. */
+    textoCompartido: (titulo: string) => `voteRanking의 「${titulo}」에 달린 댓글.`,
+    /** El encabezado de la hoja de compartir. */
+    sobre: (titulo: string) => `${titulo}에 달린 댓글`,
+    /** La página propia de cada comentario y su imagen de 1200 × 630. */
+    pagina: {
+      tituloDeRespaldo: "댓글",
+      titulo: (titulo: string) => `${titulo}에 달린 댓글`,
+      dijo: "팬의 댓글",
+      ver: "랭킹 보고 댓글 달기",
+      imagen: "공유용 이미지: {descargar:다운로드}",
+      alt: (titulo: string) => `${titulo}에 달린 댓글 카드`,
+      pie: "voteRanking에서 댓글 달고 투표하기",
+      noExiste: "찾을 수 없어요",
     },
   },
 

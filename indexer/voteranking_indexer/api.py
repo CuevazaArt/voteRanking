@@ -56,6 +56,11 @@ class NewPost(BaseModel):
     lang: str | None = Field(default=None, max_length=8)
 
 
+class NewComment(BaseModel):
+    body: str = Field(max_length=4000)
+    lang: str | None = Field(default=None, max_length=8)
+
+
 class TranslateRequest(BaseModel):
     target_kind: Literal["post", "thread"]
     target_id: int
@@ -410,6 +415,22 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/foro/pausas")
     def mute(body: Mute, authorization: str | None = Auth) -> dict:
         return forum.mute(viewer(authorization), body.address, body.until, body.reason)
+
+    # ---- Comentarios en cada ranking (docs/COMENTARIOS.md) ----
+
+    @app.get("/foro/rankings/{community}/{ranking}/comentarios")
+    def comments(community: str, ranking: str, before: int | None = None, limit: int = 20,
+                 lang: str | None = None, authorization: str | None = Auth) -> dict:
+        return with_ranking(forum.comments(community, ranking, viewer(authorization), limit, before), lang)
+
+    @app.post("/foro/rankings/{community}/{ranking}/comentarios")
+    def new_comment(community: str, ranking: str, body: NewComment, authorization: str | None = Auth) -> dict:
+        return forum.comment(viewer(authorization), community, ranking, body.body, lang=body.lang)
+
+    @app.get("/foro/comentarios/{post_id}")
+    def shared_comment(post_id: int, lang: str | None = None) -> dict:
+        """Un comentario público, para su página de compartir y su imagen."""
+        return with_ranking(forum.shared_comment(post_id), lang)
 
     # ---- Ciclo de vida de un ranking ----
 

@@ -145,7 +145,7 @@ function PostItem({ post, first, now, threadId, onChange }: {
   );
 }
 
-function ReportForm({ kind, targetId, onClose }: { kind: "post" | "thread"; targetId: number; onClose: (msg: string) => void }) {
+export function ReportForm({ kind, targetId, onClose }: { kind: "post" | "thread"; targetId: number; onClose: (msg: string) => void }) {
   const todos = useTextos().foro;
   const t = todos.hilo.reporte;
   const decir = useDecir();

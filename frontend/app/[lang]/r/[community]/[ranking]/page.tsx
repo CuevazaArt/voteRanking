@@ -10,6 +10,7 @@ import Podium from "@/components/Podium";
 import PositionsChart from "@/components/PositionsChart";
 import RadarChart from "@/components/RadarChart";
 import RankingBars from "@/components/RankingBars";
+import RankingComments from "@/components/RankingComments";
 import RankingCycle from "@/components/RankingCycle";
 import RankingTalk from "@/components/RankingTalk";
 import RegionBars from "@/components/RegionBars";
@@ -344,6 +345,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
         </ChartFigure>
       )}
 
+      <RankingComments community={community} ranking={ranking} titulo={info.title} />
       <RankingTalk community={community} ranking={ranking} />
 
       {info.seasons.length > 0 && <section className="card" aria-labelledby="temporadas-titulo">
