@@ -26,6 +26,7 @@ Cómo leerlo:
 | P12 | Portada en inglés | Un texto corto de la portada se parte en dos líneas. | Por confirmar (la portada espera tus cambios) |
 | P13 | Catálogo de magos | "Merlín" con tilde en Carisma y "Merlin" sin tilde en Más poderoso. | Decisión del equipo (catálogo) |
 | P14 | Ranking, después de votar | Recién votado, el panel decía "lo podrás mover en 8 días" y la hoja "en 7 días": el reloj de la página iba hasta 30 segundos atrasado. | Arreglado en el PR de esta corrección |
+| P15 | Portada | Con lector de pantalla había dos regiones llamadas "Tendencias": la sección y su carrusel. El carrusel pasa a ser un grupo dentro de la sección. Lo encontró la prueba de accesibilidad (docs/ACCESIBILIDAD.md). | Arreglado en el PR de accesibilidad |
 
 ## Mediano
 
@@ -36,6 +37,7 @@ Cómo leerlo:
 | M3 | Identidad | "Ver la despedida" no mostró nada visible en la captura; las otras dos muestras sí. | Por confirmar |
 | M4 | Rankings (modo práctica) | Al pulsar Salir y volver a conectar, la wallet de práctica es otra, pero los votos de práctica siguen ahí porque se guardan por navegador y no por wallet. | Decisión tuya (¿por navegador o por wallet?) |
 | M5 | Contacto | La política de seguridad enlazada pide pulsar "Report a vulnerability", pero ese botón no aparece porque el aviso privado de vulnerabilidades está apagado en GitHub. | Paso tuyo en la configuración de GitHub |
+| M6 | Página que no existe | Next 15 la manda como un cascarón vacío, sin idioma ni contenido, y la pinta el navegador al cargar. Con JavaScript se ve bien; sin él, o para un lector que llega antes de que cargue, la página está en blanco y sin idioma. Hay que probar a mano en un navegador antes de cambiar cómo se arma el 404. | Pendiente |
 
 ## Grande
 
