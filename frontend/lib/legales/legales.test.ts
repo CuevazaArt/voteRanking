@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { diferencias, textosFijos } from "../i18n/comparar.ts";
-import { IDIOMAS } from "../i18n/idiomas.ts";
+import { CODIGOS, IDIOMAS } from "../i18n/idiomas.ts";
 import { partes } from "../i18n/rico.ts";
 import { ES } from "./es.ts";
-import { LEGALES, MARCAS_LEGALES, RUTAS_LEGALES, textosLegales } from "./index.ts";
+import { ANCLA_DE_CONTENIDO, LEGALES, MARCAS_LEGALES, RUTAS_LEGALES, textosLegales } from "./index.ts";
 
 // Soporte, términos y privacidad (docs/LEGALES.md). Las traducciones son
 // borradores y los textos legales esperan a un abogado: estas pruebas no
@@ -22,7 +22,7 @@ test("hay textos legales para cada idioma del botón", () => {
 });
 
 test("las tres direcciones son las que van en la consola de Xaman", () => {
-  assert.deepEqual(RUTAS_LEGALES, { soporte: "/soporte", terminos: "/terminos", privacidad: "/privacidad" });
+  assert.deepEqual(RUTAS_LEGALES, { soporte: "/support", terminos: "/terms", privacidad: "/privacy" });
 });
 
 for (const { codigo } of IDIOMAS) {
@@ -120,5 +120,25 @@ test("las páginas legales dicen lo esencial de los borradores", () => {
   const privacidad = textosFijos(ES.privacidad).join(" ");
   for (const frase of ["públicos y permanentes", "No vendemos datos personales", "fuera de la cadena"]) {
     assert.ok(privacidad.includes(frase), frase);
+  }
+});
+
+// Las direcciones van en inglés (lo que se ve en el mundo, en inglés) y las
+// viejas en español redirigen a las nuevas para siempre, en cada idioma.
+test("el ancla de la política de contenido también va en inglés", () => {
+  assert.equal(ANCLA_DE_CONTENIDO, "content-policy");
+});
+
+test("las direcciones viejas en español redirigen a las nuevas", async () => {
+  const { rutasMudadas } = await import("../../next.config.mjs");
+  const idiomas = new RegExp(`^/:lang\\((.+)\\)/`).exec(rutasMudadas[1].source)?.[1].split("|") ?? [];
+  assert.deepEqual([...idiomas].sort(), [...CODIGOS].sort());
+  for (const [vieja, nueva] of [["soporte", "/support"], ["terminos", "/terms"], ["privacidad", "/privacy"]]) {
+    assert.ok(Object.values(RUTAS_LEGALES).includes(nueva as never), nueva);
+    const sinIdioma = rutasMudadas.find((r: { source: string }) => r.source === `/${vieja}`);
+    const conIdioma = rutasMudadas.find((r: { source: string }) => r.source.endsWith(`/${vieja}`) && r.source.startsWith("/:lang"));
+    assert.deepEqual(sinIdioma, { source: `/${vieja}`, destination: nueva, permanent: true });
+    assert.equal(conIdioma?.destination, `/:lang${nueva}`);
+    assert.equal(conIdioma?.permanent, true);
   }
 });

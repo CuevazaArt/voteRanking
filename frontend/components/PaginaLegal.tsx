@@ -39,7 +39,7 @@ export function conIds(prefijo: string, bloques: Bloque[]): Apartado[] {
 export function Seccion({ apartado, lang }: { apartado: Apartado; lang: string }) {
   const con = piezas(lang);
   return (
-    <section className="card legal-seccion" aria-labelledby={apartado.id} id={`${apartado.id}-apartado`}>
+    <section className="card legal-seccion" aria-labelledby={apartado.id} id={`${apartado.id}-section`}>
       <h2 id={apartado.id}>{apartado.titulo}</h2>
       {apartado.parrafos.map((p, i) => <p key={i}><Rico frase={p} con={con} /></p>)}
       {apartado.puntos.length > 0 && (
@@ -96,7 +96,7 @@ export default function PaginaLegal({ lang, cual, titulo, entrada, dibujo, provi
           <div key={g}>
             {grupo.titulo && <p className="legal-indice-grupo"><a href={`#${grupo.id}`}>{grupo.titulo}</a></p>}
             <ul>
-              {grupo.apartados.map((a) => <li key={a.id}><a href={`#${a.id}-apartado`}>{a.titulo}</a></li>)}
+              {grupo.apartados.map((a) => <li key={a.id}><a href={`#${a.id}-section`}>{a.titulo}</a></li>)}
             </ul>
           </div>
         ))}

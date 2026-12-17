@@ -43,11 +43,11 @@ export const PAGINAS: readonly string[] = [
   "/es/apoyar",
   "/es/identidad",
   "/es/animaciones",
-  "/en/soporte",
-  "/en/terminos",
-  "/en/privacidad",
-  "/es/terminos",
-  "/ja/privacidad",
+  "/en/support",
+  "/en/terms",
+  "/en/privacy",
+  "/es/terms",
+  "/ja/privacy",
 ];
 
 /**
