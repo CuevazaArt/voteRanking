@@ -6,7 +6,7 @@ Uso, desde la raíz del repositorio:
     python herramientas/iconos.py RUTA/AL/logo-1024.png
 
 Necesita Pillow (pip install pillow). Escribe frontend/public/favicon.ico y
-los PNG de frontend/public/iconos/. Si cambian los tamaños, cambia también
+los PNG de frontend/public/icons/. Si cambian los tamaños, cambia también
 ARCHIVOS_DE_ICONO en frontend/lib/iconos.ts: la prueba lo revisa.
 """
 import sys
@@ -26,15 +26,15 @@ def main(origen: str) -> None:
     if dibujo.size != (1024, 1024):
         sys.exit(f"El dibujo debe medir 1024 x 1024 px; mide {dibujo.size}.")
     cerrado = dibujo.crop(CERRADO)
-    iconos = PUBLIC / "iconos"
-    iconos.mkdir(parents=True, exist_ok=True)
+    icons_dir = PUBLIC / "icons"
+    icons_dir.mkdir(parents=True, exist_ok=True)
     fino = Image.LANCZOS
-    dibujo.resize((512, 512), fino).save(iconos / "icono-512.png", optimize=True)
-    dibujo.resize((192, 192), fino).save(iconos / "icono-192.png", optimize=True)
-    dibujo.resize((180, 180), fino).save(iconos / "apple-touch-icon.png", optimize=True)
-    cerrado.resize((32, 32), fino).save(iconos / "icono-32.png", optimize=True)
+    dibujo.resize((512, 512), fino).save(icons_dir / "icon-512.png", optimize=True)
+    dibujo.resize((192, 192), fino).save(icons_dir / "icon-192.png", optimize=True)
+    dibujo.resize((180, 180), fino).save(icons_dir / "apple-touch-icon.png", optimize=True)
+    cerrado.resize((32, 32), fino).save(icons_dir / "icon-32.png", optimize=True)
     cerrado.resize((48, 48), fino).save(PUBLIC / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
-    print(f"Listo: {PUBLIC / 'favicon.ico'} y {iconos}/")
+    print(f"Listo: {PUBLIC / 'favicon.ico'} y {icons_dir}/")
 
 
 if __name__ == "__main__":

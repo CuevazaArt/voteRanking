@@ -90,7 +90,7 @@ test("cada idioma trae la escena, sus textos del lienzo y los nombres de los ár
 
 test("cada árbol de muestra tiene su dibujo, con tamaño propio para el lienzo", () => {
   for (const c of CANDIDATOS_DE_MUESTRA) {
-    const ruta = new URL(`../../public/escenas/${c.id}.svg`, import.meta.url);
+    const ruta = new URL(`../../public/scenes/${c.id}.svg`, import.meta.url);
     assert.ok(existsSync(ruta), c.id);
     const svg = readFileSync(ruta, "utf8");
     assert.match(svg, /^<svg[^>]*\swidth="\d+"[^>]*\sheight="\d+"/, c.id);

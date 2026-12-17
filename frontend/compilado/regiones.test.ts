@@ -45,7 +45,7 @@ before(async () => {
   const limite = Date.now() + 60_000;
   for (;;) {
     try {
-      if ((await fetch(`${SITIO}/es/buscar`, { redirect: "manual" })).status < 500) return;
+      if ((await fetch(`${SITIO}/es/search`, { redirect: "manual" })).status < 500) return;
     } catch { /* todavía no escucha */ }
     if (servidor.exitCode !== null || Date.now() > limite) {
       throw new Error(`el sitio compilado no arrancó:\n${salida}`);
@@ -113,7 +113,7 @@ test("un hermano: se vota en él y enlaza al ranking que agrupa", async () => {
 });
 
 test("la búsqueda pone primero los rankings de tu región y no esconde ninguno", async () => {
-  const { estado, html } = await pedir("/pt/buscar?q=postre");
+  const { estado, html } = await pedir("/pt/search?q=postre");
   assert.equal(estado, 200, salida);
   assert.deepEqual(
     destinos(html, /<section aria-labelledby="res-rankings"[\s\S]*?<\/section>/),

@@ -172,7 +172,7 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
               <button type="button" onClick={() => void wallet.connect()} disabled={wallet.busy} {...acercarse}>
                 {wallet.busy ? t.panel.conectando : practice ? t.panel.conectarPractica : t.panel.conectar}
               </button>
-              <p className="note"><Enlace href="/guia/wallet">{t.panel.guia}</Enlace></p>
+              <p className="note"><Enlace href="/guide/wallet">{t.panel.guia}</Enlace></p>
             </div>
           ) : (
             <div className="support-go">

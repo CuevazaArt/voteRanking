@@ -1860,7 +1860,7 @@ export const PT: Textos = {
     fiesta: "Disputa acirrada",
     calma: "Semana tranquila",
   },
-  /** La página de prueba de las animaciones (/animaciones, lib/escenas). */
+  /** La página de prueba de las animaciones (/animations, lib/escenas). */
   escenasPrueba: {
     titulo: "As animações, em teste",
     entrada: "Sete cenas próprias para os grandes momentos do site, desenhadas com as cores da quermesse. Os candidatos são árvores de exemplo e os votos não são reais.",

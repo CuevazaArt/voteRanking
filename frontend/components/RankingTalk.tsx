@@ -18,7 +18,7 @@ export default function RankingTalk({ community, ranking }: { community: string;
 
   useEffect(() => {
     let alive = true;
-    forumApi<ThreadSummary[]>(`hilos?community=${encodeURIComponent(community)}&ranking=${encodeURIComponent(ranking)}&limit=3`)
+    forumApi<ThreadSummary[]>(`threads?community=${encodeURIComponent(community)}&ranking=${encodeURIComponent(ranking)}&limit=3`)
       .then((found) => {
         if (!alive) return;
         setThreads(found.filter((h) => !h.hidden));
@@ -42,7 +42,7 @@ export default function RankingTalk({ community, ranking }: { community: string;
         <ol className="thread-list">
           {threads.map((h) => (
             <li key={h.id} className="thread-row">
-              <Enlace href={`/foro/hilo/${h.id}`} className="thread-title">{h.title}</Enlace>
+              <Enlace href={`/forum/thread/${h.id}`} className="thread-title">{h.title}</Enlace>
               <span className="thread-meta">
                 <span className={`kind kind-${h.kind}`}>{todos.foro.tipos[h.kind]}</span>
                 <span>{fila.mensajes(h.post_count)}</span>

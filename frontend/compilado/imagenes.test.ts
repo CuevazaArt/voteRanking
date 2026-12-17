@@ -18,7 +18,7 @@ const SITIO = `http://127.0.0.1:${PUERTO}`;
 
 /** Las tarjetas: la de la portada y la de un ranking, en cada idioma. */
 const IMAGENES: readonly string[] = CODIGOS.flatMap((idioma) => [
-  `/${idioma}/imagen`,
+  `/${idioma}/image`,
   `/${idioma}/r/magos/mas-poderoso/imagen`,
 ]);
 

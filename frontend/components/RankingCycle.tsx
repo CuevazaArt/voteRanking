@@ -27,7 +27,7 @@ export default function RankingCycle({ community, ranking }: { community: string
 
   const load = useCallback(async () => {
     try {
-      setCycle(await forumApi<Cycle>(`${path}/ciclo`));
+      setCycle(await forumApi<Cycle>(`${path}/cycle`));
       setNow(Date.now());
     } catch (err) {
       if ((err as ForumProblem).code === "not_found" || (err as ForumProblem).code === "no_server") setCycle(null);
@@ -116,7 +116,7 @@ function NominationRow({ n, round, all, onChange }: { n: Nomination; round: Roun
   async function toggle() {
     setProblem("");
     try {
-      await forumApi(`postulaciones/${n.id}/apoyo`, { method: "POST", body: { on: !n.supported } });
+      await forumApi(`nominations/${n.id}/support`, { method: "POST", body: { on: !n.supported } });
       onChange();
     } catch (err) {
       setProblem(decir(err));
@@ -126,7 +126,7 @@ function NominationRow({ n, round, all, onChange }: { n: Nomination; round: Roun
   async function withdraw() {
     if (!window.confirm(t.confirmarRetiro(n.name || t.oculta))) return;
     try {
-      await forumApi(`postulaciones/${n.id}/retirar`, { method: "POST", body: {} });
+      await forumApi(`nominations/${n.id}/withdraw`, { method: "POST", body: {} });
       onChange();
     } catch (err) {
       setProblem(decir(err));
@@ -140,7 +140,7 @@ function NominationRow({ n, round, all, onChange }: { n: Nomination; round: Roun
           // Su hilo está oculto por moderación: el público no ve el nombre ni el hilo.
           <span className="nomination-name">{t.oculta}</span>
         ) : (
-          <Enlace href={`/foro/hilo/${n.thread_id}`} className="nomination-name">{n.name}</Enlace>
+          <Enlace href={`/forum/thread/${n.thread_id}`} className="nomination-name">{n.name}</Enlace>
         )}
         {n.hidden && n.name && <span className="note">{t.oculta}</span>}
         <span className="nomination-status">{todos.estados[n.status]}</span>
@@ -185,7 +185,7 @@ function Curate({ n, others, onDone }: { n: Nomination; others: Nomination[]; on
     setProblem(check);
     if (check) return;
     try {
-      await forumApi(`postulaciones/${n.id}/decision`, {
+      await forumApi(`nominations/${n.id}/decision`, {
         method: "POST", body: { decision, reason, slug: decision === "approve" ? slug : null, merge_into: decision === "merge" ? target : null },
       });
       setDecision("");
@@ -251,11 +251,11 @@ function Nominate({ path, onDone }: { path: string; onDone: () => void }) {
     if (check) return;
     setBusy(true);
     try {
-      const created = await forumApi<{ thread_id: number }>(`${path}/postulaciones`, { method: "POST", body: { name, description: why, lang: idioma } });
+      const created = await forumApi<{ thread_id: number }>(`${path}/nominations`, { method: "POST", body: { name, description: why, lang: idioma } });
       setName("");
       setWhy("");
       onDone();
-      router.push(ruta(`/foro/hilo/${created.thread_id}`));
+      router.push(ruta(`/forum/thread/${created.thread_id}`));
     } catch (err) {
       setProblem(decir(err));
       setBusy(false);
@@ -287,7 +287,7 @@ function CloseRound({ path, round, now, onDone }: { path: string; round: Round; 
   async function close() {
     if (!window.confirm(t.confirmar)) return;
     try {
-      await forumApi(`${path}/rondas/cerrar`, { method: "POST", body: {} });
+      await forumApi(`${path}/rounds/close`, { method: "POST", body: {} });
       onDone();
     } catch (err) {
       setProblem(decir(err));
@@ -347,7 +347,7 @@ function ListProof({ round, path, onDone }: { round: Round; path: string; onDone
 
   async function verify(hash: string) {
     try {
-      await forumApi(`${path}/rondas/${round.number}/huella`, { method: "POST", body: { tx_hash: hash.trim() } });
+      await forumApi(`${path}/rounds/${round.number}/fingerprint`, { method: "POST", body: { tx_hash: hash.trim() } });
       setTx("");
       onDone();
     } catch (err) {

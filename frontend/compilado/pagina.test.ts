@@ -50,10 +50,10 @@ for (const idioma of CODIGOS) {
 for (const idioma of CODIGOS) {
   test(`${idioma}: la portada anuncia su tarjeta grande para redes, en su idioma`, () => {
     const html = existsSync(pagina(idioma)) ? readFileSync(pagina(idioma), "utf8") : "";
-    assert.match(html, new RegExp(`<meta property="og:image" content="[^"]*/${idioma}/imagen"`));
+    assert.match(html, new RegExp(`<meta property="og:image" content="[^"]*/${idioma}/image"`));
     assert.ok(html.includes('<meta property="og:image:width" content="1200"'));
     assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image"'));
-    assert.match(html, new RegExp(`<meta name="twitter:image" content="[^"]*/${idioma}/imagen"`));
+    assert.match(html, new RegExp(`<meta name="twitter:image" content="[^"]*/${idioma}/image"`));
   });
 }
 

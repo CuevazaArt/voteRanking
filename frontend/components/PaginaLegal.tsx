@@ -14,12 +14,12 @@ function piezas(lang: string) {
   const motivos = textos(lang).contacto.formulario.motivos;
   return {
     b: (texto: string) => <strong>{texto}</strong>,
-    guia: (texto: string) => <Enlace href="/guia/wallet">{texto}</Enlace>,
-    contacto: (texto: string) => <Enlace href="/contacto">{texto}</Enlace>,
+    guia: (texto: string) => <Enlace href="/guide/wallet">{texto}</Enlace>,
+    contacto: (texto: string) => <Enlace href="/contact">{texto}</Enlace>,
     terminos: (texto: string) => <Enlace href={RUTAS_LEGALES.terminos}>{texto}</Enlace>,
     privacidad: (texto: string) => <Enlace href={RUTAS_LEGALES.privacidad}>{texto}</Enlace>,
     politica: (texto: string) => <Enlace href={`${RUTAS_LEGALES.terminos}#${ANCLA_DE_CONTENIDO}`}>{texto}</Enlace>,
-    misVotos: (texto: string) => <Enlace href="/mis-votos">{texto}</Enlace>,
+    misVotos: (texto: string) => <Enlace href="/my-votes">{texto}</Enlace>,
     ayudaXaman: (texto: string) => <a href={AYUDA_XAMAN} rel="noopener noreferrer">{texto}</a>,
     grifo: (texto: string) => <a href={GRIFO} rel="noopener noreferrer">{texto}</a>,
     motivoDatos: <strong>{motivos.privacy}</strong>,

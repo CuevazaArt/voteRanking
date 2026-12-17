@@ -115,4 +115,4 @@ export function escalones<T extends { lugar: number }>(
  * en orden de lugar. Son dibujos del proyecto (lib/imagenes.ts), no
  * candidatos ganando nada.
  */
-export const DIBUJOS_DE_PORTADA = ["/postulados/tierra.svg", "/postulados/ajolote.svg", "/postulados/girasol.svg"] as const;
+export const DIBUJOS_DE_PORTADA = ["/candidates/tierra.svg", "/candidates/ajolote.svg", "/candidates/girasol.svg"] as const;

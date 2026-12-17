@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { HOJA } from "./emblema.ts";
 import { IMAGENES, imagenDe } from "./imagenes.ts";
 
-const carpeta = new URL("../public/postulados/", import.meta.url);
+const carpeta = new URL("../public/candidates/", import.meta.url);
 const catalogos = new URL("../../data/catalogos/", import.meta.url);
 
 interface Nodo { kind: string; slug: string; name: string; attrs?: { postulado?: { avisos?: string[]; imagen?: { fuente?: string } } } }
@@ -17,7 +17,7 @@ for (const archivo of readdirSync(catalogos).filter((nombre) => nombre.endsWith(
 test("cada imagen propia tiene su archivo y su texto alternativo", () => {
   assert.ok(Object.keys(IMAGENES).length >= 20);
   for (const [slug, imagen] of Object.entries(IMAGENES)) {
-    assert.equal(imagen.archivo, `/postulados/${slug}.svg`);
+    assert.equal(imagen.archivo, `/candidates/${slug}.svg`);
     assert.ok(existsSync(new URL(`${slug}.svg`, carpeta)), `falta el archivo de ${slug}`);
     // Sin texto alternativo, una imagen no se muestra (docs/POSTULADO_TIPO.md).
     assert.ok(imagen.alt.length >= 20 && imagen.alt.length <= 140, `texto alternativo de ${slug}`);

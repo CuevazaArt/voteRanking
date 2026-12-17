@@ -1833,7 +1833,7 @@ export const JA: Textos = {
     fiesta: "接戦",
     calma: "穏やかな週",
   },
-  /** La página de prueba de las animaciones (/animaciones, lib/escenas). */
+  /** La página de prueba de las animaciones (/animations, lib/escenas). */
   escenasPrueba: {
     titulo: "アニメーション（テスト）",
     entrada: "サイトの大事な場面のための7つのオリジナルシーンを、お祭りの色で描きました。候補は見本の木で、票数は本物ではありません。",

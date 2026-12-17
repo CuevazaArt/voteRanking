@@ -1916,7 +1916,7 @@ export const DE: Textos = {
     fiesta: "Knappes Rennen",
     calma: "Ruhige Woche",
   },
-  /** La página de prueba de las animaciones (/animaciones, lib/escenas). */
+  /** La página de prueba de las animaciones (/animations, lib/escenas). */
   escenasPrueba: {
     titulo: "Die Animationen im Test",
     entrada: "Sieben eigene Szenen für die großen Momente der Seite, gezeichnet in den Farben des Volksfests. Die Kandidaten sind Beispielbäume, die Stimmen sind nicht echt.",

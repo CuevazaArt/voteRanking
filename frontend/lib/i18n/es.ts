@@ -1904,7 +1904,7 @@ export const ES = {
     fiesta: "Disputa reñida",
     calma: "Semana tranquila",
   },
-  /** La página de prueba de las animaciones (/animaciones, lib/escenas). */
+  /** La página de prueba de las animaciones (/animations, lib/escenas). */
   escenasPrueba: {
     titulo: "Las animaciones, de prueba",
     entrada: "Siete escenas propias para los momentos grandes del sitio, dibujadas con los colores de la verbena. Los candidatos son árboles de muestra y los votos no son reales.",

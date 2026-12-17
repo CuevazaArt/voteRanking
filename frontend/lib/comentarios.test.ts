@@ -10,8 +10,8 @@ const c = (id: number, body = `c${id}`): Comentario => ({
 });
 
 test("cada comentario tiene su propia página", () => {
-  assert.equal(rutaDeComentario("planetas", "general", 12), "/r/planetas/general/comentario/12");
-  assert.equal(rutaDeComentario("a b", "ñ/x", 3), "/r/a%20b/%C3%B1%2Fx/comentario/3");
+  assert.equal(rutaDeComentario("planetas", "general", 12), "/r/planetas/general/comment/12");
+  assert.equal(rutaDeComentario("a b", "ñ/x", 3), "/r/a%20b/%C3%B1%2Fx/comment/3");
 });
 
 test("la wallet se abrevia como en el foro", () => {

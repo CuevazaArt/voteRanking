@@ -110,7 +110,7 @@ export function WalletChip() {
       ) : (
         <span className="wallet-chip wallet-on">
           {/* La dirección lleva a "Mis votos": la cabecera no crece (docs/PERMANENCIA.md). */}
-          <Enlace href="/mis-votos" className="wallet-mine" title={todos.permanencia.misVotos.enlace}>
+          <Enlace href="/my-votes" className="wallet-mine" title={todos.permanencia.misVotos.enlace}>
             <span className="sr-only">{todos.permanencia.misVotos.enlace}{todos.comun.punto}</span>
             <span className="sr-only">{connector.practice ? t.conectadaPractica : t.conectada}</span>
             {connector.practice && <span aria-hidden="true">{t.prefijoPractica}</span>}

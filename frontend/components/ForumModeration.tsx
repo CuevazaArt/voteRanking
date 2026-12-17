@@ -27,7 +27,7 @@ export default function ForumModeration() {
   const loadLog = useCallback(async () => {
     try {
       const [entries, people] = await Promise.all([
-        forumApi<LogEntry[]>("moderacion/registro"), forumApi<Member[]>("equipo"),
+        forumApi<LogEntry[]>("moderation/log"), forumApi<Member[]>("team"),
       ]);
       setLog(entries);
       setTeam(people);
@@ -50,7 +50,7 @@ export default function ForumModeration() {
 
       {available && can(member, "moderator") && <Queue onChange={loadLog} />}
       {available && can(member, "moderator") && (
-        <p className="note"><Enlace href="/foro/traducciones">{t.traducciones.titulo}</Enlace></p>
+        <p className="note"><Enlace href="/forum/translations">{t.traducciones.titulo}</Enlace></p>
       )}
       {available && can(member, "moderator") && !can(member, "admin") && (
         <section className="card" aria-label={t.pausas}><MuteForm onChange={loadLog} /></section>
@@ -103,7 +103,7 @@ function Queue({ onChange }: { onChange: () => void }) {
   const [problem, setProblem] = useState("");
   const load = useCallback(async () => {
     try {
-      setItems(await forumApi<QueueItem[]>("moderacion/cola"));
+      setItems(await forumApi<QueueItem[]>("moderation/queue"));
     } catch (err) {
       setProblem(decir(err));
       setItems([]);
@@ -128,7 +128,7 @@ function Queue({ onChange }: { onChange: () => void }) {
                   con={{
                     reportes: <strong>{t.reportes(q.reports)}</strong>,
                     hilo: (
-                      <Enlace href={`/foro/hilo/${q.thread_id}${q.target_kind === "post" ? `#m${q.target_id}` : ""}`}>
+                      <Enlace href={`/forum/thread/${q.thread_id}${q.target_kind === "post" ? `#m${q.target_id}` : ""}`}>
                         {q.thread_title}
                       </Enlace>
                     ),
@@ -233,7 +233,7 @@ function TeamForm({ team, onChange }: { team: Member[]; onChange: () => void }) 
   async function change(role: "moderator" | "fan", who = address) {
     setProblem("");
     try {
-      await forumApi("equipo", { method: "POST", body: { address: who.trim(), role, reason } });
+      await forumApi("team", { method: "POST", body: { address: who.trim(), role, reason } });
       setAddress("");
       onChange();
     } catch (err) {
@@ -279,7 +279,7 @@ function MuteForm({ onChange }: { onChange: () => void }) {
     if (check) return;
     const until = days > 0 ? new Date(Date.now() + days * 86_400_000).toISOString() : null;
     try {
-      await forumApi("pausas", { method: "POST", body: { address: address.trim(), until, reason } });
+      await forumApi("timeouts", { method: "POST", body: { address: address.trim(), until, reason } });
       setDone(days > 0 ? t.pausada(days) : t.quitada);
       onChange();
     } catch (err) {

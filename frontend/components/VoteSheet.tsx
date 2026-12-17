@@ -135,7 +135,7 @@ export default function VoteSheet({
   // Lo que se comparte: antes de votar, el ranking con el nombre del candidato;
   // después de votar, la página "Voté por X" (docs/COMPARTIR.md).
   const base = `/r/${[community, ranking].map(encodeURIComponent).join("/")}`;
-  const votado = row ? `/voto/${[community, ranking, row.candidate].map(encodeURIComponent).join("/")}` : base;
+  const votado = row ? `/vote/${[community, ranking, row.candidate].map(encodeURIComponent).join("/")}` : base;
 
   const stage = STAGES.findIndex((s) => s.steps.includes(step));
 
@@ -255,7 +255,7 @@ export default function VoteSheet({
               <button type="button" onClick={() => void wallet.connect()} disabled={wallet.busy} {...acercarse}>
                 {wallet.busy ? t.conectar.conectando : practice ? t.conectar.usarPractica : t.conectar.conectarXaman}
               </button>
-              <p className="note"><Enlace href="/guia/wallet">{t.conectar.guia}</Enlace></p>
+              <p className="note"><Enlace href="/guide/wallet">{t.conectar.guia}</Enlace></p>
             </div>
           )}
 
@@ -325,7 +325,7 @@ export default function VoteSheet({
                 </ul>
               )}
               <p className="next-more">
-                <Enlace href="/mis-votos" onClick={salir}>{p.siguiente.misVotos}</Enlace>
+                <Enlace href="/my-votes" onClick={salir}>{p.siguiente.misVotos}</Enlace>
                 <Enlace href={foro} onClick={salir}>{p.siguiente.foro}</Enlace>
               </p>
             </section>

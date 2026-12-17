@@ -16,11 +16,11 @@ export class ForumProblem extends Error {
   }
 }
 
-/** Llama al puente del foro (/api/foro/...). Lanza ForumProblem si algo falla. */
+/** Llama al puente del foro (/api/forum/...). Lanza ForumProblem si algo falla. */
 export async function forumApi<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`/api/foro/${path}`, {
+    res = await fetch(`/api/forum/${path}`, {
       method: init?.method ?? "GET",
       headers: init?.body !== undefined ? { "Content-Type": "application/json" } : undefined,
       body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
@@ -67,7 +67,7 @@ export function ForumSessionProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     try {
-      const data = await forumApi<{ member: Member | null }>("yo");
+      const data = await forumApi<{ member: Member | null }>("me");
       setMember(data.member);
       setAvailable(true);
     } catch (err) {
@@ -87,17 +87,17 @@ export function ForumSessionProvider({ children }: { children: ReactNode }) {
       if (!account) return null;
       let session: { member: Member };
       if (wallet.connector.practice) {
-        session = await forumApi("entrar/practica", { method: "POST", body: { address: practiceForumAddress(account) } });
+        session = await forumApi("sign-in/practice", { method: "POST", body: { address: practiceForumAddress(account) } });
       } else {
         if (!wallet.connector.signOnly) throw new ForumProblem("no_sign");
-        const challenge = await forumApi<{ nonce: string; memo: XrplMemo }>("entrar/reto", { method: "POST", body: { address: account } });
+        const challenge = await forumApi<{ nonce: string; memo: XrplMemo }>("sign-in/challenge", { method: "POST", body: { address: account } });
         const blob = await wallet.connector.signOnly(wallet.chain, signInTransaction(account, challenge.memo), setPrompt);
         setPrompt(null);
         if (!blob) {
           setError(t.firma.sinFirma);
           return null;
         }
-        session = await forumApi("entrar", { method: "POST", body: { nonce: challenge.nonce, signed_blob: blob } });
+        session = await forumApi("sign-in", { method: "POST", body: { nonce: challenge.nonce, signed_blob: blob } });
       }
       setMember(session.member);
       return session.member;
@@ -113,7 +113,7 @@ export function ForumSessionProvider({ children }: { children: ReactNode }) {
   }, [wallet, t, decir]);
 
   const signOut = useCallback(async () => {
-    await forumApi("salir", { method: "POST", body: {} }).catch(() => {});
+    await forumApi("sign-out", { method: "POST", body: {} }).catch(() => {});
     setMember(null);
   }, []);
 

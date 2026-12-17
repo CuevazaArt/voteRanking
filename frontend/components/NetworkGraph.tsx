@@ -39,7 +39,7 @@ export default function NetworkGraph({ network }: { network: Network }) {
     })),
     ...network.nodes.map((n) => ({
       id: n.id, name: n.name, category: index(n.kind), symbolSize: size(n.id, n.kind === "candidato" ? 10 : 14),
-      href: ruta(`/buscar?q=${encodeURIComponent(n.name)}`),
+      href: ruta(`/search?q=${encodeURIComponent(n.name)}`),
     })),
   ];
   const ids = new Set(nodes.map((n) => n.id));

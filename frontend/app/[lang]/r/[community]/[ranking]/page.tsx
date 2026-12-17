@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: { params: Params }) {
   // La vista previa del enlace al pegarlo en redes y mensajeros (docs/COMPARTIR.md).
   const t = textos(lang).compartir.imagen;
   const description = t.descripcion(data.title);
-  const image = { url: conIdioma(idiomaDe(lang), `${pagina}/imagen`), width: 1200, height: 630, alt: t.alt(data.title) };
+  const image = { url: conIdioma(idiomaDe(lang), `${pagina}/image`), width: 1200, height: 630, alt: t.alt(data.title) };
   return {
     ...base,
     description,
@@ -190,7 +190,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
       <nav aria-label={t.migas.etiqueta} className="breadcrumb">
         <ol>
           <li><Enlace href="/">{t.migas.inicio}</Enlace></li>
-          <li><Enlace href={`/buscar?q=${encodeURIComponent(info.community_name ?? community)}`}>{info.community_name ?? pretty(community)}</Enlace></li>
+          <li><Enlace href={`/search?q=${encodeURIComponent(info.community_name ?? community)}`}>{info.community_name ?? pretty(community)}</Enlace></li>
           <li aria-current="page">
             {info.dimension_name ?? (agrupa ? t.regiones.todas : rol === "hermano" ? info.region_name : null) ?? t.general}
           </li>

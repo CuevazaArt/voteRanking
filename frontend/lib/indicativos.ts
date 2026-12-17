@@ -72,7 +72,7 @@ export const EMBLEMA_XRP: EmblemaDeIndicativo = {
  * La guía de marca solo admite blanco o negro y pide no crear variaciones.
  */
 export const LOGO_XRPL_EVM: LogoDeIndicativo = {
-  archivo: "/marcas/xrpl-evm-simbolo.svg",
+  archivo: "/brands/xrpl-evm-simbolo.svg",
   ancho: 273,
   alto: 294,
   sha256: "51971436e52c5800530280d248987dbc2e5ab52edce9fdfd2d196e0e12534b3a",

@@ -1058,7 +1058,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   .ribbon-seg.is-now { outline: 3px solid Highlight; }
 }
 
-/* La página de la identidad (/identidad): la muestra viva de "Verbena". */
+/* La página de la identidad (/identity): la muestra viva de "Verbena". */
 .identidad .banderines { margin-bottom: 18px; }
 .identidad h3 { margin: 22px 0 4px; }
 .id-marca {
@@ -1452,7 +1452,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   .teatro-acciones .button-link { flex: 1 1 100%; }
 }
 
-/* ---- Las animaciones elaboradas, de prueba (/animaciones, components/Escenas.tsx) ----
+/* ---- Las animaciones elaboradas, de prueba (/animations, components/Escenas.tsx) ----
    Una escena por fila, apaisada; en un teléfono angosto, vertical. El lienzo
    es decorativo: debajo va escrito lo que cuenta. */
 .escenas-pagina .banderines { margin-bottom: 18px; }

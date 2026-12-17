@@ -36,7 +36,7 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
         query.set("ranking", sobre.ranking);
       }
       const filtro = query.toString();
-      setThreads(await forumApi<ThreadSummary[]>(`hilos${filtro ? `?${filtro}` : ""}`));
+      setThreads(await forumApi<ThreadSummary[]>(`threads${filtro ? `?${filtro}` : ""}`));
       setNow(Date.now());
     } catch (err) {
       setThreads([]);
@@ -53,7 +53,7 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
         <p className="lead">{t.entrada}</p>
         <ForumDoor />
         <p className="note">
-          <Rico frase={t.moderacion} con={{ enlace: (texto) => <Enlace href="/foro/moderacion">{texto}</Enlace> }} />
+          <Rico frase={t.moderacion} con={{ enlace: (texto) => <Enlace href="/forum/moderation">{texto}</Enlace> }} />
         </p>
       </header>
 
@@ -62,7 +62,7 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
           <Rico frase={p.sobre} con={{
             ranking: <Enlace href={`/r/${encodeURIComponent(sobre.community)}/${encodeURIComponent(sobre.ranking)}`}>{sobre.title}</Enlace>,
           }} />{" "}
-          <Enlace href="/foro">{p.todo}</Enlace>
+          <Enlace href="/forum">{p.todo}</Enlace>
         </p>
       )}
 
@@ -89,7 +89,7 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
             <ol className="thread-list">
               {threads.map((h) => (
                 <li key={h.id} className={h.hidden ? "thread-row is-hidden" : "thread-row"}>
-                  <Enlace href={`/foro/hilo/${h.id}`} className="thread-title">{h.title}</Enlace>
+                  <Enlace href={`/forum/thread/${h.id}`} className="thread-title">{h.title}</Enlace>
                   <span className="thread-meta">
                     <span className={`kind kind-${h.kind}`}>{t.tipos[h.kind]}</span>
                     {h.ranking && <span>{t.fila.en(h.ranking.title)}</span>}
@@ -133,7 +133,7 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
     try {
       // Una conversación abierta desde un ranking queda ligada a él; una propuesta de ranking nuevo, no.
       const liga = sobre && kind === "discussion" ? { community: sobre.community, ranking: sobre.ranking } : {};
-      const thread = await forumApi<{ id: number }>("hilos", { method: "POST", body: { kind, title, body, lang: idioma, ...liga } });
+      const thread = await forumApi<{ id: number }>("threads", { method: "POST", body: { kind, title, body, lang: idioma, ...liga } });
       setTitle("");
       setBody("");
       setCreated(thread.id);
@@ -168,7 +168,7 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
         {problem && <p className="sheet-error" role="alert">{problem}</p>}
         {created && (
           <p role="status">
-            <Rico frase={t.publicado} con={{ ver: (texto) => <Enlace href={`/foro/hilo/${created}`}>{texto}</Enlace> }} />
+            <Rico frase={t.publicado} con={{ ver: (texto) => <Enlace href={`/forum/thread/${created}`}>{texto}</Enlace> }} />
           </p>
         )}
         <button type="submit" disabled={busy}>{busy ? t.publicando : t.publicar}</button>

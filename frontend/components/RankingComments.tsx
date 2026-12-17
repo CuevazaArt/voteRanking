@@ -33,7 +33,7 @@ export default function RankingComments({ community, ranking, titulo }: {
   const [now, setNow] = useState(0);
   const mod = can(member, "moderator");
 
-  const base = `rankings/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}/comentarios`;
+  const base = `rankings/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}/comments`;
 
   const cargar = useCallback(async () => {
     try {
@@ -68,8 +68,8 @@ export default function RankingComments({ community, ranking, titulo }: {
 
   if (!pagina) {
     return problema ? (
-      <section className="card comments" aria-labelledby="comentarios">
-        <h2 id="comentarios">{t.titulo}</h2>
+      <section className="card comments" aria-labelledby="comments">
+        <h2 id="comments">{t.titulo}</h2>
         <p className="sheet-error" role="alert">{problema}</p>
       </section>
     ) : null;
@@ -79,9 +79,9 @@ export default function RankingComments({ community, ranking, titulo }: {
   const aviso = !pagina.open ? t.despedida : pagina.hidden ? t.ocultos : pagina.locked ? t.cerrados : "";
 
   return (
-    <section className="card comments" aria-labelledby="comentarios">
+    <section className="card comments" aria-labelledby="comments">
       <header className="comments-head">
-        <h2 id="comentarios">{t.titulo}</h2>
+        <h2 id="comments">{t.titulo}</h2>
         {pagina.count > 0 && <span className="comments-count">{t.cuenta(pagina.count)}</span>}
       </header>
       <p className="note">{lista.length ? t.entrada : !aviso ? t.vacia : ""}</p>
@@ -112,7 +112,7 @@ export default function RankingComments({ community, ranking, titulo }: {
       )}
       {problema && <p className="sheet-error" role="alert">{problema}</p>}
       {mod && pagina.thread_id && (
-        <p className="note"><Enlace href={`/foro/hilo/${pagina.thread_id}`}>{t.moderar}</Enlace></p>
+        <p className="note"><Enlace href={`/forum/thread/${pagina.thread_id}`}>{t.moderar}</Enlace></p>
       )}
     </section>
   );
@@ -192,7 +192,7 @@ function ItemDeComentario({ c, now, community, ranking, titulo, onCambio }: {
   async function retirar() {
     if (!window.confirm(h.confirmarRetiro)) return;
     try {
-      await forumApi(`mensajes/${c.id}`, { method: "DELETE" });
+      await forumApi(`posts/${c.id}`, { method: "DELETE" });
       onCambio();
     } catch (err) {
       setNota(decir(err));
@@ -200,7 +200,7 @@ function ItemDeComentario({ c, now, community, ranking, titulo, onCambio }: {
   }
 
   return (
-    <li className={c.hidden ? "comment is-hidden" : "comment"} id={`comentario-${c.id}`}>
+    <li className={c.hidden ? "comment is-hidden" : "comment"} id={`comment-${c.id}`}>
       <p className="post-meta">
         <code>{abreviar(c.author)}</code>
         {c.author_role !== "fan" && <span className="role">{todos.foro.roles[c.author_role]}</span>}

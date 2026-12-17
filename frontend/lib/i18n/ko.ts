@@ -1852,7 +1852,7 @@ export const KO: Textos = {
     fiesta: "접전",
     calma: "조용한 한 주",
   },
-  /** La página de prueba de las animaciones (/animaciones, lib/escenas). */
+  /** La página de prueba de las animaciones (/animations, lib/escenas). */
   escenasPrueba: {
     titulo: "애니메이션 (테스트)",
     entrada: "사이트의 중요한 순간을 위한 7개의 자체 장면을 축제의 색으로 그렸습니다. 후보는 예시용 나무이고 득표수는 실제가 아닙니다.",

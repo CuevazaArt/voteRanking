@@ -167,7 +167,7 @@ export const FOLIO = /^VR-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/;
 
 /**
  * Desde dónde escribe la persona, para los límites por día. Lo lee el puente
- * (app/api/foro) de las cabeceras que pone el servidor de la web, y el lector
+ * (app/api/forum) de las cabeceras que pone el servidor de la web, y el lector
  * solo guarda de ello una huella que cambia cada día, nunca la dirección.
  */
 export function visitante(cabeceras: { get(nombre: string): string | null }): string {

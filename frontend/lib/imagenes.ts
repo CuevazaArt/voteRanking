@@ -243,7 +243,7 @@ const DIBUJOS: Record<string, [string, string]> = {
 /** Las imágenes propias, por slug del postulado. */
 export const IMAGENES: Readonly<Record<string, ImagenPropia>> = Object.fromEntries(
   Object.entries(DIBUJOS).map(([slug, [nombre, alt]]): [string, ImagenPropia] =>
-    [slug, { archivo: `/postulados/${slug}.svg`, nombre, alt }]),
+    [slug, { archivo: `/candidates/${slug}.svg`, nombre, alt }]),
 );
 
 /** La imagen propia de un postulado, o null si todavía no tiene. */

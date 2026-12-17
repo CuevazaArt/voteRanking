@@ -23,7 +23,7 @@ function cargarImagenes(): Promise<Imagenes> {
           const img = new Image();
           img.onload = () => listo([c.id, img]);
           img.onerror = () => listo([c.id, null]); // Sin dibujo: la escena pone la inicial.
-          img.src = `/escenas/${c.id}.svg`;
+          img.src = `/scenes/${c.id}.svg`;
         }),
     ),
   ).then((pares) => Object.fromEntries(pares.filter(([, img]) => img)) as Imagenes);

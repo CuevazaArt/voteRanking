@@ -1872,7 +1872,7 @@ export const EN: Textos = {
     fiesta: "Close race",
     calma: "Calm week",
   },
-  /** La página de prueba de las animaciones (/animaciones, lib/escenas). */
+  /** La página de prueba de las animaciones (/animations, lib/escenas). */
   escenasPrueba: {
     titulo: "The animations, as a test",
     entrada: "Seven original scenes for the site’s big moments, drawn in the colors of the street fair. The candidates are sample trees and the votes are not real.",

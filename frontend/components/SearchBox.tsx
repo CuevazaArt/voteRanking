@@ -18,7 +18,7 @@ export default function SearchBox({ defaultValue = "", big = false }: { defaultV
   const ruta = useRuta();
   const angosta = useSyncExternalStore(suscribir, esAngosta, () => false);
   return (
-    <form action={ruta("/buscar")} method="get" role="search" className={big ? "search search-big" : "search"}>
+    <form action={ruta("/search")} method="get" role="search" className={big ? "search search-big" : "search"}>
       <label htmlFor={big ? "buscar-grande" : "buscar"} className="sr-only">
         {t.etiqueta}
       </label>
