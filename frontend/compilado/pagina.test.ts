@@ -45,3 +45,14 @@ for (const idioma of CODIGOS) {
     assert.ok(html.includes('<span class="ambiente-aviso" role="status"></span>'));
   });
 }
+
+// La tarjeta al pegar el enlace de la portada en redes (docs/COMPARTIR.md).
+for (const idioma of CODIGOS) {
+  test(`${idioma}: la portada anuncia su tarjeta grande para redes, en su idioma`, () => {
+    const html = existsSync(pagina(idioma)) ? readFileSync(pagina(idioma), "utf8") : "";
+    assert.match(html, new RegExp(`<meta property="og:image" content="[^"]*/${idioma}/imagen"`));
+    assert.ok(html.includes('<meta property="og:image:width" content="1200"'));
+    assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image"'));
+    assert.match(html, new RegExp(`<meta name="twitter:image" content="[^"]*/${idioma}/imagen"`));
+  });
+}
