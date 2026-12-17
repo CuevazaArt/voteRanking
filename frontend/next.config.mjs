@@ -14,11 +14,27 @@ export const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+// Las páginas de soporte, términos y privacidad nacieron en español
+// (/soporte, /terminos, /privacidad) y se mudaron al inglés, como todo lo que
+// el sitio muestra al mundo (docs/LEGALES.md). Las direcciones viejas siguen
+// funcionando: redirigen para siempre (308) a las nuevas, con o sin idioma.
+export const rutasMudadas = [
+  ["soporte", "support"],
+  ["terminos", "terms"],
+  ["privacidad", "privacy"],
+].flatMap(([vieja, nueva]) => [
+  { source: `/${vieja}`, destination: `/${nueva}`, permanent: true },
+  { source: `/:lang(en|es|ja|ko|pt|de)/${vieja}`, destination: `/:lang/${nueva}`, permanent: true },
+]);
+
 /** @type {import('next').NextConfig} */
 export default {
   reactStrictMode: true,
   // No anunciar con qué está hecho el sitio ("X-Powered-By: Next.js").
   poweredByHeader: false,
+  async redirects() {
+    return rutasMudadas;
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

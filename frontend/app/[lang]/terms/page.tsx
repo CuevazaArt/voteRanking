@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: { params: Params }) {
 export default async function Terminos({ params }: { params: Params }) {
   const { lang } = await params;
   const t = textosLegales(lang).terminos;
-  const terminos = conIds("terminos", t.secciones);
-  const contenido = conIds("contenido", t.contenido.secciones);
+  const terminos = conIds("terms", t.secciones);
+  const contenido = conIds("content", t.contenido.secciones);
   return (
     <PaginaLegal
       lang={lang} cual="terminos" titulo={t.titulo} entrada={t.entrada} dibujo={t.dibujo} provisional

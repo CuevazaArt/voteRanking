@@ -18,10 +18,13 @@ export function textosLegales(idioma: unknown): TextosLegales {
 }
 
 /** Las direcciones de las tres páginas, sin el idioma delante. */
-export const RUTAS_LEGALES = { soporte: "/soporte", terminos: "/terminos", privacidad: "/privacidad" } as const;
+// Las direcciones van en inglés, como todo lo que el sitio muestra al mundo:
+// /en/support, /en/terms y /en/privacy son las de la consola de Xaman. Las
+// primeras (/soporte, /terminos, /privacidad) redirigen aquí (next.config.mjs).
+export const RUTAS_LEGALES = { soporte: "/support", terminos: "/terms", privacidad: "/privacy" } as const;
 
-/** Dónde empieza, dentro de /terminos, la política de contenido y retiro. */
-export const ANCLA_DE_CONTENIDO = "politica-de-contenido";
+/** Dónde empieza, dentro de /terms, la política de contenido y retiro. */
+export const ANCLA_DE_CONTENIDO = "content-policy";
 
 /** El grifo oficial de XRP de prueba (el mismo de la guía de wallet). */
 export const GRIFO = "https://xrpl.org/resources/dev-tools/xrp-faucets";
