@@ -25,7 +25,8 @@ export default function TrendCarousel({ trends }: { trends: Trend[] }) {
   );
   const count = trends.length;
   const current = Math.min(index, Math.max(0, count - 1));
-  const running = playing && !reduced && !hovered && !focused && visible && count > 1;
+  const avanza = playing && !reduced;
+  const running = avanza && !hovered && !focused && visible && count > 1;
 
   useEffect(() => {
     const onVisibility = () => setVisible(document.visibilityState === "visible");
@@ -70,10 +71,11 @@ export default function TrendCarousel({ trends }: { trends: Trend[] }) {
         <button type="button" className="secondary" onClick={() => go(-1)} aria-label={T.carrusel.anterior}>
           <span aria-hidden="true">◀</span>
         </button>
+        {/* El nombre y el texto visible dicen lo mismo, también con "reducir movimiento" (WCAG 2.5.3). */}
         <button type="button" className="secondary carousel-play" onClick={() => setPlaying((p) => !p)}
-                aria-label={playing ? T.carrusel.pausarCarrusel : T.carrusel.reanudarCarrusel} disabled={reduced}>
-          <span aria-hidden="true">{playing && !reduced ? "❚❚" : "▶"}</span>
-          <span className="carousel-play-text">{playing && !reduced ? T.carrusel.pausar : T.carrusel.reanudar}</span>
+                aria-label={avanza ? T.carrusel.pausarCarrusel : T.carrusel.reanudarCarrusel} disabled={reduced}>
+          <span aria-hidden="true">{avanza ? "❚❚" : "▶"}</span>
+          <span className="carousel-play-text">{avanza ? T.carrusel.pausar : T.carrusel.reanudar}</span>
         </button>
         <button type="button" className="secondary" onClick={() => go(1)} aria-label={T.carrusel.siguiente}>
           <span aria-hidden="true">▶</span>
