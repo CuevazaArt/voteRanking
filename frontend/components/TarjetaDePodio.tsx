@@ -1,10 +1,15 @@
 import { PILA_DE_LETRAS } from "@/lib/letrasDeImagen";
 import { PAPELES, VERBENA } from "@/lib/verbena";
+import { escriturasDe } from "@/lib/vistaPrevia";
 
 // Las tarjetas de 1200 × 630 que se ven al pegar un enlace en redes y
 // mensajeros (docs/COMPARTIR.md). No son componentes de la página: las dibuja
 // next/og (Satori) en el servidor, así que solo usan estilos en línea, todo
 // en `display: flex`, y ninguna clase de CSS.
+
+/** El coreano se corta entre palabras, como se escribe; si no, Satori lo
+ * corta a media palabra. El japonés no lleva espacios: ahí no se toca. */
+const cortes = (texto: string) => (escriturasDe(texto).coreano ? { wordBreak: "keep-all" as const } : {});
 
 /** Ocho banderas de papel picado, con los colores de la identidad. */
 const PAPER = [...PAPELES.slice(0, 5), ...PAPELES.slice(0, 3)];
@@ -73,7 +78,7 @@ function Confeti() {
   const piezas: Array<[number, number, string, boolean]> = [
     [30, 40, VERBENA.lima, true], [120, 10, VERBENA.rosa, false], [470, 30, VERBENA.jacaranda, true],
     [520, 120, VERBENA.cempasuchil, false], [10, 170, VERBENA.turquesa, false], [560, 220, VERBENA.lima, true],
-    [80, 250, VERBENA.cempasuchil, true], [430, 200, VERBENA.rosa, false],
+    [250, 10, VERBENA.cempasuchil, true], [500, 160, VERBENA.rosa, false],
   ];
   return (
     <div style={{ display: "flex", position: "absolute", top: 0, left: 0, width: 580, height: 300 }}>
@@ -82,7 +87,7 @@ function Confeti() {
           key={i}
           style={{
             display: "flex", position: "absolute", left: x, top: y, width: rombo ? 16 : 14, height: rombo ? 16 : 14,
-            backgroundColor: color, borderRadius: rombo ? 3 : 7, transform: rombo ? "rotate(45deg)" : "none", opacity: 0.85,
+            backgroundColor: color, borderRadius: rombo ? 3 : 7, ...(rombo ? { transform: "rotate(45deg)" } : {}), opacity: 0.85,
           }}
         />
       ))}
@@ -123,8 +128,8 @@ function Podio({ escalones, ancho }: { escalones: EscalonDibujado[]; ancho: numb
                 <div key={k} style={{ display: "flex", width: 12, height: 12, backgroundColor: VERBENA.noche, transform: "rotate(45deg)", opacity: 0.55 }} />
               ))}
             </div>
-            <div style={{ display: "flex", fontSize: e.centro ? 58 : 48, fontWeight: 800, marginTop: 4 }}>{e.lugar}</div>
-            {e.votos ? <div style={{ display: "flex", fontSize: 24, fontWeight: 500 }}>{e.votos}</div> : null}
+            <div style={{ display: "flex", fontSize: e.centro ? 58 : 48, fontWeight: 800, lineHeight: 1, marginTop: 8 }}>{e.lugar}</div>
+            {e.votos ? <div style={{ display: "flex", fontSize: 24, fontWeight: 500, lineHeight: 1, marginTop: 8 }}>{e.votos}</div> : null}
           </div>
         </div>
       ))}
@@ -175,12 +180,12 @@ export function TarjetaDeRanking(props: {
       <div style={{ display: "flex", flexGrow: 1, padding: "0 40px 0 64px" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", width: 520, paddingBottom: 16 }}>
           <div style={{ display: "flex", fontSize: 26, fontWeight: 500, color: VERBENA.tenue, letterSpacing: 1 }}>{props.etiqueta}</div>
-          <div style={{ display: "flex", fontSize: props.tamano, fontWeight: 800, lineHeight: 1.08, marginTop: 12 }}>{props.titulo}</div>
+          <div style={{ display: "flex", fontSize: props.tamano, fontWeight: 800, lineHeight: 1.08, marginTop: 12, ...cortes(props.titulo) }}>{props.titulo}</div>
           {props.nota ? (
             <div
               style={{
                 display: "flex", fontSize: 30, fontWeight: props.notaResaltada ? 800 : 500, marginTop: 22,
-                color: props.notaResaltada ? VERBENA.cempasuchil : VERBENA.tenue,
+                color: props.notaResaltada ? VERBENA.cempasuchil : VERBENA.tenue, ...cortes(props.nota),
               }}
             >
               {props.nota}
@@ -213,7 +218,7 @@ export function TarjetaDePortada(props: {
             <Marca size={76} />
             <div style={{ display: "flex", fontSize: 64, fontWeight: 800, marginLeft: 18, letterSpacing: -1 }}>{props.nombre}</div>
           </div>
-          <div style={{ display: "flex", fontSize: props.tamano, fontWeight: 800, lineHeight: 1.1, marginTop: 24, color: VERBENA.cempasuchil }}>
+          <div style={{ display: "flex", fontSize: props.tamano, fontWeight: 800, lineHeight: 1.1, marginTop: 24, color: VERBENA.cempasuchil, ...cortes(props.lema) }}>
             {props.lema}
           </div>
         </div>

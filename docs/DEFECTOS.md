@@ -27,6 +27,7 @@ Cómo leerlo:
 | P13 | Catálogo de magos | "Merlín" con tilde en Carisma y "Merlin" sin tilde en Más poderoso. | Decisión del equipo (catálogo) |
 | P14 | Ranking, después de votar | Recién votado, el panel decía "lo podrás mover en 8 días" y la hoja "en 7 días": el reloj de la página iba hasta 30 segundos atrasado. | Arreglado en el PR de esta corrección |
 | P15 | Portada | Con lector de pantalla había dos regiones llamadas "Tendencias": la sección y su carrusel. El carrusel pasa a ser un grupo dentro de la sección. Lo encontró la prueba de accesibilidad (docs/ACCESIBILIDAD.md). | Arreglado en el PR de accesibilidad |
+| P16 | Vista previa al compartir | Todas las tarjetas de vista previa (portada y rankings) respondían 500: Satori no acepta `transform: none` en el confeti. Además el tercer escalón cortaba sus votos, el confeti asomaba detrás de los dibujos y el coreano se partía a media palabra. Lo encontraron las capturas locales; ahora lo vigila `frontend/compilado/imagenes.test.ts`. | Arreglado en el PR de esta corrección |
 
 ## Mediano
 

@@ -88,7 +88,7 @@ export const MAXIMO_DE_TITULO = 110;
 
 export type Escalon = { lugar: number; alto: number; color: string; centro: boolean };
 
-const ALTOS = { 1: 210, 2: 150, 3: 108 } as const;
+const ALTOS = { 1: 214, 2: 160, 3: 126 } as const;
 
 /**
  * Los tres escalones en el orden en que se ven: segundo a la izquierda,
