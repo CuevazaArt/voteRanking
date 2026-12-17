@@ -1418,4 +1418,6 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .escenas-pausa { margin-top: 12px; }
 @media (max-width: 560px) {
   .escena-lienzo canvas { aspect-ratio: 9 / 16; max-height: 82vh; }
+  /* En el teléfono el botón va debajo del lienzo, para no tapar la firma del final. */
+  .escena-boton { position: static; display: block; width: calc(100% - 24px); margin: 10px 12px 12px; }
 }
