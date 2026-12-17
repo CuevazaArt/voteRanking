@@ -668,7 +668,7 @@ export const ES = {
       nomination: "Postulaciones",
       ranking_proposal: "Propuestas de ranking",
     },
-    tipos: { discussion: "Conversación", nomination: "Postulación", ranking_proposal: "Propuesta de ranking" },
+    tipos: { discussion: "Conversación", nomination: "Postulación", ranking_proposal: "Propuesta de ranking", comments: "Comentarios" },
     roles: { fan: "Fan", moderator: "Moderación", admin: "Admin" },
     /** Motivos para reportar algo. */
     motivos: {
@@ -719,6 +719,7 @@ export const ES = {
         postular: "Entra para postular o apoyar. Para leer no hace falta.",
         equipo: "Entra si eres del equipo. Para leer no hace falta.",
         bandeja: "Entra con la wallet del admin para leer los mensajes.",
+        comentar: "Entra para comentar. Para leer no hace falta.",
       },
     },
     firma: {
@@ -743,6 +744,8 @@ export const ES = {
       translation_limit: "Ya pediste muchas traducciones hoy. Vuelve a intentarlo mañana.",
       translation_month: "Las traducciones de este mes ya se usaron. Vuelve a intentarlo el mes que viene.",
       translation_failed: "No se pudo traducir ahora. Vuelve a intentarlo en un rato.",
+      archived: "Este ranking ya se despidió: no recibe comentarios.",
+      comments_hidden: "El equipo ocultó los comentarios de este ranking mientras los revisa.",
       bad_text: "La traducción debe tener entre 1 y 4000 caracteres.",
       same_lang: "Ese texto ya está escrito en ese idioma.",
       bad_status: "Ese estado no existe.",
@@ -859,6 +862,7 @@ export const ES = {
         `${campo}: puede tener hasta ${maximo} caracteres (lleva ${lleva}).`,
     },
     campos: {
+      comentario: "Comentario",
       titulo: "Título",
       mensaje: "Mensaje",
       respuesta: "Respuesta",
@@ -1624,6 +1628,46 @@ export const ES = {
       responder: "Responder por correo",
       mas: "Ver más antiguos",
       fallo: "No se pudo cargar la bandeja.",
+    },
+  },
+
+  /** Comentarios en cada ranking (docs/COMENTARIOS.md). Viven en el foro y se moderan igual. */
+  comentarios: {
+    titulo: "Comentarios",
+    entrada: "Lo que dicen los fans de este ranking. Sé amable: el equipo modera.",
+    vacia: "Todavía no hay comentarios. El primero puede ser el tuyo.",
+    cuenta: (n: number) => `${numero(n)} ${n === 1 ? "comentario" : "comentarios"}`,
+    campo: "Tu comentario",
+    /** Debajo del campo. */
+    ayuda: (maximo: number) => `Hasta ${numero(maximo)} caracteres. Se publica al instante y lo puede leer todo el mundo.`,
+    quedan: (n: number) => (n < 0 ? `Sobran ${numero(Math.abs(n))}` : `Quedan ${numero(n)}`),
+    publicar: "Comentar",
+    publicando: "Publicando…",
+    publicado: "Comentario publicado.",
+    cerrados: "El equipo cerró los comentarios de este ranking por ahora. Lo que ya se dijo sigue aquí.",
+    ocultos: "El equipo ocultó los comentarios de este ranking mientras los revisa.",
+    despedida: "Este ranking se despidió: ya no recibe comentarios.",
+    anteriores: "Ver comentarios anteriores",
+    cargando: "Cargando comentarios…",
+    compartir: "Compartir",
+    /** Para el lector de pantalla: el botón dice "Compartir" y esto dice qué. */
+    compartirQue: "este comentario",
+    enlace: "Enlace a este comentario",
+    moderar: "Moderar la sección completa",
+    /** El texto que viaja con el enlace del comentario. */
+    textoCompartido: (titulo: string) => `Un comentario sobre «${titulo}» en voteRanking.`,
+    /** El encabezado de la hoja de compartir. */
+    sobre: (titulo: string) => `Comentario en ${titulo}`,
+    /** La página propia de cada comentario y su imagen de 1200 × 630. */
+    pagina: {
+      tituloDeRespaldo: "Comentario",
+      titulo: (titulo: string) => `Un comentario sobre ${titulo}`,
+      dijo: "Un fan comentó",
+      ver: "Ver el ranking y comentar",
+      imagen: "La imagen para compartir: {descargar:descargarla}.",
+      alt: (titulo: string) => `Tarjeta con un comentario sobre ${titulo}`,
+      pie: "Comenta y vota en voteRanking",
+      noExiste: "No existe",
     },
   },
 

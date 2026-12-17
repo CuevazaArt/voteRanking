@@ -41,6 +41,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
   const { lang } = await params;
   const t = textos(lang);
+  const imagen = { url: `/${lang}/imagen`, width: 1200, height: 630, alt: t.sitio.titulo };
   return {
     // Para que las imágenes de compartir tengan dirección completa.
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -48,6 +49,10 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
     description: t.sitio.descripcion,
     // La portada en cada idioma; las demás páginas dicen las suyas.
     alternates: { languages: alternativas("/") },
+    // La tarjeta al pegar el enlace en redes y mensajeros (docs/COMPARTIR.md).
+    // Las páginas que traen la suya, como cada ranking, la reemplazan.
+    openGraph: { siteName: t.sitio.nombre, type: "website", images: [imagen] },
+    twitter: { card: "summary_large_image", images: [imagen.url] },
   };
 }
 

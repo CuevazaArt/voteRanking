@@ -643,7 +643,7 @@ export const PT: Textos = {
       nomination: "Indicações",
       ranking_proposal: "Propostas de ranking",
     },
-    tipos: { discussion: "Conversa", nomination: "Indicação", ranking_proposal: "Proposta de ranking" },
+    tipos: { discussion: "Conversa", nomination: "Indicação", ranking_proposal: "Proposta de ranking", comments: "Comentários" },
     roles: { fan: "Fã", moderator: "Moderação", admin: "Admin" },
     /** Motivos para reportar algo. */
     motivos: {
@@ -695,6 +695,7 @@ export const PT: Textos = {
         postular: "Entre para indicar ou apoiar. Para ler, não precisa entrar.",
         equipo: "Entre se você é da equipe. Para ler, não precisa entrar.",
         bandeja: "Entre com a carteira do admin para ler as mensagens.",
+        comentar: "Entre para comentar. Para ler não precisa.",
       },
     },
     firma: {
@@ -719,6 +720,8 @@ export const PT: Textos = {
       translation_limit: "Você já pediu muitas traduções hoje. Tente de novo amanhã.",
       translation_month: "As traduções deste mês acabaram. Tente de novo no mês que vem.",
       translation_failed: "Não deu para traduzir agora. Tente de novo daqui a pouco.",
+      archived: "Este ranking já se despediu: não recebe mais comentários.",
+      comments_hidden: "A equipe ocultou os comentários deste ranking enquanto os revisa.",
       bad_text: "A tradução deve ter entre 1 e 4.000 caracteres.",
       same_lang: "Esse texto já está escrito nesse idioma.",
       bad_status: "Esse estado não existe.",
@@ -834,6 +837,7 @@ export const PT: Textos = {
         `${campo}: pode ter até ${maximo} caracteres (está com ${lleva}).`,
     },
     campos: {
+      comentario: "Comentário",
       titulo: "Título",
       mensaje: "Mensagem",
       respuesta: "Resposta",
@@ -1584,6 +1588,46 @@ export const PT: Textos = {
       responder: "Responder por e-mail",
       mas: "Ver mais antigas",
       fallo: "Não deu para carregar a caixa.",
+    },
+  },
+
+  /** Comentários em cada ranking (docs/COMENTARIOS.md). Ficam no fórum e são moderados do mesmo jeito. */
+  comentarios: {
+    titulo: "Comentários",
+    entrada: "O que os fãs estão dizendo sobre este ranking. Seja gentil: a equipe modera.",
+    vacia: "Ainda não há comentários. O primeiro pode ser o seu.",
+    cuenta: (n: number) => `${numero(n)} ${n === 1 ? "comentário" : "comentários"}`,
+    campo: "Seu comentário",
+    /** Debajo del campo. */
+    ayuda: (maximo: number) => `Até ${numero(maximo)} caracteres. Sai na hora e qualquer pessoa pode ler.`,
+    quedan: (n: number) => (n < 0 ? `${numero(Math.abs(n))} a mais` : `Restam ${numero(n)}`),
+    publicar: "Comentar",
+    publicando: "Publicando…",
+    publicado: "Comentário publicado.",
+    cerrados: "A equipe fechou os comentários deste ranking por enquanto. O que já foi dito continua aqui.",
+    ocultos: "A equipe ocultou os comentários deste ranking enquanto os revisa.",
+    despedida: "Este ranking se despediu: não recebe mais comentários.",
+    anteriores: "Ver comentários anteriores",
+    cargando: "Carregando comentários…",
+    compartir: "Compartilhar",
+    /** Para el lector de pantalla: el botón dice "Compartir" y esto dice qué. */
+    compartirQue: "este comentário",
+    enlace: "Link para este comentário",
+    moderar: "Moderar a seção inteira",
+    /** El texto que viaja con el enlace del comentario. */
+    textoCompartido: (titulo: string) => `Um comentário sobre "${titulo}" no voteRanking.`,
+    /** El encabezado de la hoja de compartir. */
+    sobre: (titulo: string) => `Comentário em ${titulo}`,
+    /** La página propia de cada comentario y su imagen de 1200 × 630. */
+    pagina: {
+      tituloDeRespaldo: "Comentário",
+      titulo: (titulo: string) => `Um comentário sobre ${titulo}`,
+      dijo: "Um fã comentou",
+      ver: "Ver o ranking e comentar",
+      imagen: "A imagem para compartilhar: {descargar:baixe aqui}.",
+      alt: (titulo: string) => `Cartão com um comentário sobre ${titulo}`,
+      pie: "Comente e vote no voteRanking",
+      noExiste: "Não encontrado",
     },
   },
 

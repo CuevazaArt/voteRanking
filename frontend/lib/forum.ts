@@ -10,7 +10,8 @@ export type Role = "fan" | "moderator" | "admin";
 
 export type Member = { address: string; role: Role; muted_until: string | null; practice?: boolean };
 
-export type ThreadKind = "discussion" | "nomination" | "ranking_proposal";
+/** "comments": el hilo de comentarios de un ranking (docs/COMENTARIOS.md). */
+export type ThreadKind = "discussion" | "nomination" | "ranking_proposal" | "comments";
 
 export type ThreadSummary = {
   id: number;
@@ -124,7 +125,9 @@ export type LogEntry = {
 /** La respuesta del puente cuando algo no se pudo. */
 export type ForumFailure = { error: string; detail: string };
 
-export const LIMITS = { title: [3, 140], body: [1, 5000], name: [1, 80], why: [10, 2000], reason: [3, 500] } as const;
+export const LIMITS = {
+  title: [3, 140], body: [1, 5000], name: [1, 80], why: [10, 2000], reason: [3, 500], comment: [1, 1000],
+} as const;
 
 // Los nombres visibles de todo esto viven en el diccionario de cada idioma
 // (lib/i18n): `foro.motivos`, `foro.roles`, `foro.tipos`, `ciclo.estados`,
@@ -152,6 +155,7 @@ export const FORUM_CODES = [
   "bad_decision", "bad_kind", "bad_length", "bad_merge", "bad_reason", "bad_role", "bad_target", "bad_tx", "busy",
   "rate_limited", "chain_unavailable", "no_chain", "no_server", "bad_origin", "bridge_only", "too_big", "bad_server",
   "grouping_ranking", "translation_off", "translation_limit", "translation_month", "translation_failed", "bad_lang",
+  "archived", "comments_hidden",
 ] as const;
 
 const RANK: Record<Role, number> = { fan: 0, moderator: 1, admin: 2 };

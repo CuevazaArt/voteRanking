@@ -6,7 +6,8 @@ import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import { ago, checkLength, LIMITS, type ThreadKind, type ThreadSummary } from "@/lib/forum";
 
-const FILTERS: (ThreadKind | "")[] = ["", "discussion", "nomination", "ranking_proposal"];
+// Los comentarios de cada ranking se leen en su página, no aquí (docs/COMENTARIOS.md).
+const FILTERS: (Exclude<ThreadKind, "comments"> | "")[] = ["", "discussion", "nomination", "ranking_proposal"];
 
 /** El ranking del que se quiere conversar, cuando se llega al foro desde su página. */
 export type Sobre = { community: string; ranking: string; title: string };
