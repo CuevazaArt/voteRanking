@@ -1654,6 +1654,13 @@ export const KO: Textos = {
     lienzo: { hoy: "오늘", hace: (d: number) => (d === 7 ? "일주일 전" : `${numero(d)}일 전`) },
   },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
+  teatroPrueba: {
+    titulo: "극장 (테스트)",
+    entrada: "실제 투표가 모이기 전에 볼 수 있도록 가상의 대결로 홈페이지 극장을 보여 줍니다. 이름과 표는 진짜가 아니며, 여기 버튼으로는 투표되지 않아요.",
+    verComo: "보기",
+    fiesta: "접전",
+    calma: "조용한 한 주",
+  },
   dibujos: {
     "planeta-mercurio": "별들 사이에 떠 있는, 크레이터로 뒤덮인 회색 수성.",
     venus: "구름 띠에 감싸인 황금빛 금성.",

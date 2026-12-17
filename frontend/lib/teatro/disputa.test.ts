@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { History, RankingRow, Trend } from "../types.ts";
 import {
-  armaDisputa, CRITERIO_DE_FIESTA, cierreDe, cortes, estadoDe, preferida, resumenDe, serieDiaria,
+  armaDisputa, contiendaTranquila, CRITERIO_DE_FIESTA, cierreDe, cortes, disputaDeMuestra, estadoDe, preferida,
+  resumenDe, serieDiaria,
   type CandidatoEnEscena, type Contienda,
 } from "./disputa.ts";
 import Teatro from "./escenario.ts";
@@ -158,4 +159,14 @@ test("el escenario dibuja una disputa armada sin romperse, en las tres calidades
     for (const t of [0, 2, 5, 7.3, plan.fin]) Teatro.dibuja(ctx, t, 800, 300, { calidad, contienda: d.contienda, rotulos });
   }
   assert.ok(llamadas.includes("fillRect"));
+});
+
+test("la página de prueba: la contienda de muestra hace fiesta y su versión tranquila no", () => {
+  const fiesta = disputaDeMuestra(Teatro.CONTIENDA);
+  assert.equal(fiesta.estado, "fiesta");
+  assert.equal(fiesta.contienda.candidatos.length, 5);
+  const calma = disputaDeMuestra(contiendaTranquila(Teatro.CONTIENDA));
+  assert.equal(calma.estado, "calma");
+  assert.equal(calma.cambios, 0);
+  assert.equal(calma.lider.id, fiesta.lider.id);
 });

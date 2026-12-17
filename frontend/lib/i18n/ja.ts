@@ -1635,6 +1635,13 @@ export const JA: Textos = {
     lienzo: { hoy: "今日", hace: (d: number) => (d === 7 ? "1週間前" : `${numero(d)}日前`) },
   },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
+  teatroPrueba: {
+    titulo: "劇場（テスト）",
+    entrada: "実際の投票が集まる前に確認できるよう、架空の対決でトップページの劇場を表示しています。名前と票数は本物ではなく、ここのボタンでは投票されません。",
+    verComo: "表示",
+    fiesta: "接戦",
+    calma: "穏やかな週",
+  },
   dibujos: {
     "planeta-mercurio": "星々の中に浮かぶ、灰色でクレーターだらけの水星。",
     venus: "雲の帯に包まれた、金色の金星。",

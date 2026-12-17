@@ -1706,6 +1706,13 @@ export const ES = {
     lienzo: { hoy: "Hoy", hace: (d: number) => (d === 7 ? "Hace una semana" : `Hace ${dias(d)}`) },
   },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
+  teatroPrueba: {
+    titulo: "El teatro, de prueba",
+    entrada: "Así se ve el teatro de la portada con una contienda inventada, para verlo antes de que haya votos reales. Los nombres y los votos no son reales, y aquí los botones no votan.",
+    verComo: "Ver como",
+    fiesta: "Disputa reñida",
+    calma: "Semana tranquila",
+  },
   dibujos: {
     "planeta-mercurio": "Mercurio, gris y lleno de cráteres, entre estrellas.",
     venus: "Venus, dorado, envuelto en bandas de nubes.",

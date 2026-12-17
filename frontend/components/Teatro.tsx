@@ -42,7 +42,9 @@ const calidadGuardada = (): Calidad | null => {
   return CALIDADES.includes(v as Calidad) ? (v as Calidad) : null;
 };
 
-export default function Teatro({ disputa }: { disputa: Disputa }) {
+// `muestra`: la página de prueba (/teatro) usa una contienda inventada, así que
+// no enlaza a un ranking que no existe.
+export default function Teatro({ disputa, muestra = false }: { disputa: Disputa; muestra?: boolean }) {
   const t = useTextos();
   const p = t.teatro;
   const fiesta = disputa.estado === "fiesta";
@@ -267,7 +269,7 @@ export default function Teatro({ disputa }: { disputa: Disputa }) {
       <p className="eyebrow">{fiesta ? p.ceja : p.cejaCalma}</p>
       <h2 id="teatro-titulo">{p.titulo(disputa.lider.nombre, disputa.retador.nombre)}</h2>
       <p className="teatro-donde">
-        <Rico frase={p.donde} con={{ r: <Enlace href={destino}>{disputa.contienda.ranking}</Enlace> }} />
+        <Rico frase={p.donde} con={{ r: muestra ? <span>{disputa.contienda.ranking}</span> : <Enlace href={destino}>{disputa.contienda.ranking}</Enlace> }} />
       </p>
       <div className="teatro-escenario">
         <canvas ref={lienzo} aria-hidden="true" />
@@ -278,11 +280,18 @@ export default function Teatro({ disputa }: { disputa: Disputa }) {
         )}
       </div>
       <p className="teatro-resultado">{frases.join(p.entreFrases)}</p>
-      <div className="teatro-acciones">
-        <Enlace href={`${destino}#votar-titulo`} className="button-link">{p.votarPor(disputa.lider.nombre)}</Enlace>
-        <Enlace href={`${destino}#votar-titulo`} className="button-link voto-b">{p.votarPor(disputa.retador.nombre)}</Enlace>
-        <Enlace href={destino}>{p.verRanking}</Enlace>
-      </div>
+      {muestra ? (
+        <div className="teatro-acciones" aria-hidden="true">
+          <span className="button-link">{p.votarPor(disputa.lider.nombre)}</span>
+          <span className="button-link voto-b">{p.votarPor(disputa.retador.nombre)}</span>
+        </div>
+      ) : (
+        <div className="teatro-acciones">
+          <Enlace href={`${destino}#votar-titulo`} className="button-link">{p.votarPor(disputa.lider.nombre)}</Enlace>
+          <Enlace href={`${destino}#votar-titulo`} className="button-link voto-b">{p.votarPor(disputa.retador.nombre)}</Enlace>
+          <Enlace href={destino}>{p.verRanking}</Enlace>
+        </div>
+      )}
       <ul className="teatro-datos">
         <li><strong>{t.comun.numero(disputa.margen)}</strong> {p.datoDiferencia(disputa.margen)}</li>
         <li><strong>{t.comun.numero(disputa.cambios)}</strong> {p.datoCambios(disputa.cambios)}</li>
