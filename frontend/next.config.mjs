@@ -104,12 +104,6 @@ export const RANKINGS_MUDADOS = [
   ["vida-cotidiana/sonido-mas-bonito", "everyday-life/loveliest-sound"],
   ["vida-cotidiana/mejor-estacion-del-ano", "everyday-life/best-season"],
   ["vida-cotidiana/mejor-dia-de-la-semana", "everyday-life/best-day-of-the-week"],
-  ["magos/mas-poderoso", "wizards/most-powerful"],
-  ["magos/mas-carismatico", "wizards/most-charismatic"],
-  ["kaiju/mas-temible", "kaiju/most-fearsome"],
-  ["pilotos/mejor-de-la-historia", "drivers/greatest-of-all-time"],
-  ["pilotos/mas-veloz", "drivers/fastest"],
-  ["pilotos/mas-constante", "drivers/most-consistent"],
   ["voteranking/gran-ranking", "voteranking/grand-ranking"],
 ];
 export const rutasMudadas = [
