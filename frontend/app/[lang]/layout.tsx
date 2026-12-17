@@ -15,6 +15,7 @@ import { WalletChip, WalletProvider } from "@/components/WalletProvider";
 import { GUION_DE_ANIMACIONES } from "@/lib/animaciones";
 import { ICONOS } from "@/lib/iconos";
 import { alternativas, CODIGOS, esIdioma, textos } from "@/lib/i18n";
+import { RUTAS_LEGALES, textosLegales } from "@/lib/legales";
 import { VERBENA } from "@/lib/verbena";
 
 // Las dos letras de la identidad (docs/IDENTIDAD.md), con licencia libre (OFL).
@@ -66,6 +67,8 @@ export default async function RootLayout({ children, params }: Props) {
   if (!esIdioma(lang)) notFound();
   const t = textos(lang);
   const nav = t.cabecera.navegacion;
+  // Los enlaces del pie a soporte, términos y privacidad (docs/LEGALES.md).
+  const legales = textosLegales(lang).enlaces;
   return (
     // El guion de abajo le pone a <html> la pausa de animaciones que la persona
     // guardó (lib/animaciones.ts), antes de pintar: por eso React no debe
@@ -119,6 +122,13 @@ export default async function RootLayout({ children, params }: Props) {
             <Enlace href="/identidad">{t.pie.identidad}</Enlace>
             {" · "}
             <Enlace href="/contacto">{t.pie.contacto}</Enlace>
+          </p>
+          <p className="pie-legales">
+            <Enlace href={RUTAS_LEGALES.soporte}>{legales.soporte}</Enlace>
+            {" · "}
+            <Enlace href={RUTAS_LEGALES.terminos}>{legales.terminos}</Enlace>
+            {" · "}
+            <Enlace href={RUTAS_LEGALES.privacidad}>{legales.privacidad}</Enlace>
           </p>
         </footer>
         </IdiomaProvider>

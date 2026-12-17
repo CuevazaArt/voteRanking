@@ -868,6 +868,59 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .share-card .share-name { font-size: clamp(2rem, 9vw, 3.4rem); font-weight: 900; line-height: 1.05; margin: 0; }
 .share-card img:not(.pimg) { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
 
+/* ---- Soporte, términos y privacidad (docs/LEGALES.md) ---- */
+.legal { max-width: 72ch; }
+.legal-cabeza {
+  display: grid; gap: 8px 20px; align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 280px);
+}
+@media (max-width: 640px) {
+  .legal-cabeza { grid-template-columns: 1fr; }
+  .legal-cabeza .dibujo-legal { max-width: 260px; justify-self: center; }
+}
+.dibujo-legal svg { display: block; width: 100%; height: auto; overflow: visible; }
+.aviso-legal {
+  border: 2px dashed var(--gold); border-radius: var(--radius);
+  background: rgba(255, 181, 46, 0.1); padding: 12px 16px; margin: 18px 0;
+}
+.aviso-legal h2 { font-size: 1.05rem; margin: 0 0 6px; color: var(--gold); }
+.aviso-legal p { margin: 6px 0; }
+.legal-indice { margin: 18px 0; }
+.legal-indice h2 { font-size: 1rem; margin: 0 0 6px; }
+.legal .legal-indice ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 10px; }
+.legal-indice a { display: inline-block; padding: 6px 0; }
+.legal-indice-grupo { margin: 6px 0 0; font-weight: 800; }
+.legal-parte { margin-top: 36px; }
+.legal-relacionadas { color: var(--muted); }
+
+/* Los movimientos de los dibujos: suaves, y quietos con la pausa de animaciones
+   (las reglas de arriba los dejan en su último cuadro, que se ve completo). */
+.dibujo-legal .dl-mecer, .dibujo-legal .dl-picado, .dibujo-legal .dl-girar,
+.dibujo-legal .dl-titilar, .dibujo-legal .dl-bloque, .dibujo-legal .dl-lapiz { transform-box: fill-box; }
+.dl-mecer { transform-origin: 50% 0; animation: dl-mecer 3.8s ease-in-out infinite alternate; }
+@keyframes dl-mecer { from { transform: rotate(-6deg); } to { transform: rotate(5deg); } }
+.dl-picado { transform-origin: 50% 0; animation: mecer 4.6s ease-in-out infinite alternate; }
+.dl-brillo { animation: dl-brillo 2.6s ease-in-out infinite alternate; }
+@keyframes dl-brillo { from { opacity: 0.08; } to { opacity: 0.28; } }
+.dl-titilar { transform-origin: 50% 50%; animation: dl-titilar 2.2s ease-in-out infinite alternate; }
+@keyframes dl-titilar { from { opacity: 0.25; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+.dl-palomita { stroke-dasharray: 40; animation: dl-trazo 2.8s var(--ease, ease-out) infinite; }
+@keyframes dl-trazo { 0% { stroke-dashoffset: 40; } 40%, 100% { stroke-dashoffset: 0; } }
+.dl-renglon { transform-box: fill-box; transform-origin: 0 50%; animation: dl-renglon 3.2s ease-in-out infinite; }
+@keyframes dl-renglon { 0% { transform: scaleX(0.05); } 80%, 100% { transform: scaleX(1); } }
+.dl-lapiz { animation: dl-lapiz 3.2s ease-in-out infinite; }
+@keyframes dl-lapiz {
+  0% { transform: translate(-66px, 0); }
+  20% { transform: translate(-50px, -3px); }
+  40% { transform: translate(-33px, 0); }
+  60% { transform: translate(-16px, -3px); }
+  80%, 100% { transform: translate(0, 0); }
+}
+.dl-girar { transform-origin: 50% 50%; animation: dl-girar 14s linear infinite; }
+@keyframes dl-girar { to { transform: rotate(360deg); } }
+.dl-bloque { animation: dl-bloque 1.8s ease-in-out infinite alternate; }
+@keyframes dl-bloque { from { opacity: 0.45; } to { opacity: 1; } }
+
 /* ---- Foro ---- */
 .forum-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .forum-door { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
