@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>Hidrógeno</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#ff5fa8" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<defs><clipPath id="r1"><circle cx="120" cy="110" r="86"/></clipPath></defs>
+<g clip-path="url(#r1)">
+<circle cx="120" cy="110" r="86" fill="#221b48"/>
+<circle cx="158" cy="150" r="44" fill="#413144"/>
+<circle cx="158" cy="150" r="32" fill="#604641"/>
+<circle cx="158" cy="150" r="22" fill="#90683b"/>
+</g>
+<path fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M158 132L158 120"/>
+<path fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M170.7 137.3L179.2 128.8"/>
+<path fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M176 150L188 150"/>
+<path fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M170.7 162.7L179.2 171.2"/>
+<path fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M158 168L158 180"/>
+<path fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M145.3 162.7L136.8 171.2"/>
+<path fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M140 150L128 150"/>
+<path fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M145.3 137.3L136.8 128.8"/>
+<path fill="#ffb52e" d="M158 124L165.3 142.7L184 150L165.3 157.3L158 176L150.7 157.3L132 150L150.7 142.7Z"/>
+<circle cx="158" cy="150" r="9" fill="#fff4c8"/>
+<path fill="#0f0b24" d="M132 57L134.6 57.3L137 58.3L139.1 59.9L140.7 62L141.7 64.4L142 67L142 119L141.7 121.6L140.7 124L139.1 126.1L137 127.7L134.6 128.7L132 129L80 129L77.4 128.7L75 127.7L72.9 126.1L71.3 124L70.3 121.6L70 119L70 67L70.3 64.4L71.3 62L72.9 59.9L75 58.3L77.4 57.3L80 57Z"/>
+<path fill="#2fd6c3" d="M128 52L130.6 52.3L133 53.3L135.1 54.9L136.7 57L137.7 59.4L138 62L138 114L137.7 116.6L136.7 119L135.1 121.1L133 122.7L130.6 123.7L128 124L76 124L73.4 123.7L71 122.7L68.9 121.1L67.3 119L66.3 116.6L66 114L66 62L66.3 59.4L67.3 57L68.9 54.9L71 53.3L73.4 52.3L76 52Z"/>
+<path fill="none" stroke="#236b72" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M78 64L88 64"/>
+<path fill="none" stroke="#1a1430" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M86 71.2L86 111.2"/>
+<path fill="none" stroke="#1a1430" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M118 71.2L118 111.2"/>
+<path fill="none" stroke="#1a1430" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M86 91.2L118 91.2"/>
+<path fill="#fff4e4" d="M170 65L171.4 68.6L175 70L171.4 71.4L170 75L168.6 71.4L165 70L168.6 68.6Z"/>
+<path fill="#fff4e4" d="M60 146L61.1 148.9L64 150L61.1 151.1L60 154L58.9 151.1L56 150L58.9 148.9Z"/>
+<path fill="#fff4e4" d="M150 183L150.8 185.2L153 186L150.8 186.8L150 189L149.2 186.8L147 186L149.2 185.2Z"/>
+</svg>

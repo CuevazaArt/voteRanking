@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>La búsqueda binaria</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#b794ff" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<defs><clipPath id="r1"><circle cx="120" cy="110" r="86"/></clipPath></defs>
+<g clip-path="url(#r1)">
+<circle cx="120" cy="110" r="86" fill="#1e1a3a"/>
+<path fill="#b794ff" d="M52 64L62 64L62 76L52 76Z"/>
+<path fill="#bf98e8" d="M66 64L76 64L76 76L66 76Z"/>
+<path fill="#c79bd1" d="M80 64L90 64L90 76L80 76Z"/>
+<path fill="#cf9fb9" d="M94 64L104 64L104 76L94 76Z"/>
+<path fill="#d7a3a2" d="M108 64L118 64L118 76L108 76Z"/>
+<path fill="#dfa68b" d="M122 64L132 64L132 76L122 76Z"/>
+<path fill="#e7aa74" d="M136 64L146 64L146 76L136 76Z"/>
+<path fill="#efae5c" d="M150 64L160 64L160 76L150 76Z"/>
+<path fill="#f7b145" d="M164 64L174 64L174 76L164 76Z"/>
+<path fill="#ffb52e" d="M178 64L188 64L188 76L178 76Z"/>
+<path fill="none" stroke="#ff5fa8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M120 59L120 81"/>
+<circle cx="57" cy="98" r="2.4" fill="#3a3466"/>
+<circle cx="71" cy="98" r="2.4" fill="#3a3466"/>
+<circle cx="85" cy="98" r="2.4" fill="#3a3466"/>
+<circle cx="99" cy="98" r="2.4" fill="#3a3466"/>
+<circle cx="113" cy="98" r="2.4" fill="#3a3466"/>
+<path fill="#dfa68b" d="M122 92L132 92L132 104L122 104Z"/>
+<path fill="#e7aa74" d="M136 92L146 92L146 104L136 104Z"/>
+<path fill="#efae5c" d="M150 92L160 92L160 104L150 104Z"/>
+<path fill="#f7b145" d="M164 92L174 92L174 104L164 104Z"/>
+<path fill="#ffb52e" d="M178 92L188 92L188 104L178 104Z"/>
+<path fill="none" stroke="#ff5fa8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M155 87L155 109"/>
+<circle cx="57" cy="126" r="2.4" fill="#3a3466"/>
+<circle cx="71" cy="126" r="2.4" fill="#3a3466"/>
+<circle cx="85" cy="126" r="2.4" fill="#3a3466"/>
+<circle cx="99" cy="126" r="2.4" fill="#3a3466"/>
+<circle cx="113" cy="126" r="2.4" fill="#3a3466"/>
+<path fill="#dfa68b" d="M122 120L132 120L132 132L122 132Z"/>
+<path fill="#e7aa74" d="M136 120L146 120L146 132L136 132Z"/>
+<circle cx="155" cy="126" r="2.4" fill="#3a3466"/>
+<circle cx="169" cy="126" r="2.4" fill="#3a3466"/>
+<circle cx="183" cy="126" r="2.4" fill="#3a3466"/>
+<path fill="none" stroke="#ff5fa8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M134 115L134 137"/>
+<circle cx="57" cy="154" r="2.4" fill="#3a3466"/>
+<circle cx="71" cy="154" r="2.4" fill="#3a3466"/>
+<circle cx="85" cy="154" r="2.4" fill="#3a3466"/>
+<circle cx="99" cy="154" r="2.4" fill="#3a3466"/>
+<circle cx="113" cy="154" r="2.4" fill="#3a3466"/>
+<circle cx="127" cy="154" r="2.4" fill="#3a3466"/>
+<path fill="#e7aa74" d="M136 148L146 148L146 160L136 160Z"/>
+<circle cx="155" cy="154" r="2.4" fill="#3a3466"/>
+<circle cx="169" cy="154" r="2.4" fill="#3a3466"/>
+<circle cx="183" cy="154" r="2.4" fill="#3a3466"/>
+<path fill="#836035" d="M141 132L147.2 147.8L163 154L147.2 160.2L141 176L134.8 160.2L119 154L134.8 147.8Z"/>
+<path fill="#ffb52e" d="M134 146L148 146L148 162L134 162Z"/>
+</g>
+</svg>

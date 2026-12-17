@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>El montículo</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#5fb4ff" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<defs><clipPath id="r1"><circle cx="120" cy="110" r="86"/></clipPath></defs>
+<g clip-path="url(#r1)">
+<circle cx="120" cy="110" r="86" fill="#202a44"/>
+<path fill="none" stroke="#5a6a9a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M120 66L76 88"/>
+<path fill="none" stroke="#5a6a9a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M120 66L164 88"/>
+<path fill="none" stroke="#5a6a9a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M76 114L59 136"/>
+<path fill="none" stroke="#5a6a9a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M76 114L97 136"/>
+<path fill="none" stroke="#5a6a9a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M164 114L143 136"/>
+<path fill="none" stroke="#5a6a9a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M164 114L181 136"/>
+<path fill="#34406a" d="M104 36L136 36L136 66L104 66Z"/>
+<path fill="#2e365d" d="M104 59.4L136 59.4L136 66L104 66Z"/>
+<path fill="#8f91a1" d="M107.8 40.2L116.8 40.2L116.8 44.4L107.8 44.4Z"/>
+<path fill="#34406a" d="M62 88L90 88L90 114L62 114Z"/>
+<path fill="#2e365d" d="M62 108.3L90 108.3L90 114L62 114Z"/>
+<path fill="#8f91a1" d="M65.4 91.6L73.2 91.6L73.2 95.3L65.4 95.3Z"/>
+<path fill="#34406a" d="M150 88L178 88L178 114L150 114Z"/>
+<path fill="#2e365d" d="M150 108.3L178 108.3L178 114L150 114Z"/>
+<path fill="#8f91a1" d="M153.4 91.6L161.2 91.6L161.2 95.3L153.4 95.3Z"/>
+<path fill="#34406a" d="M48 136L70 136L70 158L48 158Z"/>
+<path fill="#2e365d" d="M48 153.2L70 153.2L70 158L48 158Z"/>
+<path fill="#8f91a1" d="M50.6 139.1L56.8 139.1L56.8 142.2L50.6 142.2Z"/>
+<path fill="#34406a" d="M86 136L108 136L108 158L86 158Z"/>
+<path fill="#2e365d" d="M86 153.2L108 153.2L108 158L86 158Z"/>
+<path fill="#8f91a1" d="M88.6 139.1L94.8 139.1L94.8 142.2L88.6 142.2Z"/>
+<path fill="#34406a" d="M132 136L154 136L154 158L132 158Z"/>
+<path fill="#2e365d" d="M132 153.2L154 153.2L154 158L132 158Z"/>
+<path fill="#8f91a1" d="M134.6 139.1L140.8 139.1L140.8 142.2L134.6 142.2Z"/>
+<path fill="#34406a" d="M170 136L192 136L192 158L170 158Z"/>
+<path fill="#2e365d" d="M170 153.2L192 153.2L192 158L170 158Z"/>
+<path fill="#8f91a1" d="M172.6 139.1L178.8 139.1L178.8 142.2L172.6 142.2Z"/>
+<path fill="#ffb52e" d="M108 40L132 40L132 62L108 62Z"/>
+<path fill="#e9ab6d" d="M66 97.4L86 97.4L86 110L66 110Z"/>
+<path fill="#f1ae58" d="M154 95.6L174 95.6L174 110L154 110Z"/>
+<path fill="#cd9ec0" d="M52 149.8L66 149.8L66 154L52 154Z"/>
+<path fill="#dba496" d="M90 147L104 147L104 154L90 154Z"/>
+<path fill="#d7a3a1" d="M136 147.7L150 147.7L150 154L136 154Z"/>
+<path fill="#c59bd5" d="M174 151.2L188 151.2L188 154L174 154Z"/>
+<path fill="#ffb52e" d="M146 26L148.2 31.8L154 34L148.2 36.2L146 42L143.8 36.2L138 34L143.8 31.8Z"/>
+<path fill="#ffb52e" d="M96 25L97.4 28.6L101 30L97.4 31.4L96 35L94.6 31.4L91 30L94.6 28.6Z"/>
+</g>
+</svg>

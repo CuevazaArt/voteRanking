@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>Cuatro espacios</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#ff5fa8" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<defs><clipPath id="r1"><circle cx="120" cy="110" r="86"/></clipPath></defs>
+<g clip-path="url(#r1)">
+<circle cx="120" cy="110" r="86" fill="#f4d4e0"/>
+<path fill="#1f1a3a" d="M38 42L202 42L202 178L38 178Z"/>
+<path fill="#b794ff" d="M48 52L138 52L138 63L48 63Z"/>
+<circle cx="50" cy="75.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="56" cy="75.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="62" cy="75.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="68" cy="75.5" r="2.2" fill="#b8b0e8"/>
+<path fill="#2fd6c3" d="M72 70L142 70L142 81L72 81Z"/>
+<circle cx="50" cy="93.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="56" cy="93.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="62" cy="93.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="68" cy="93.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="74" cy="93.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="80" cy="93.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="86" cy="93.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="92" cy="93.5" r="2.2" fill="#b8b0e8"/>
+<path fill="#ffb52e" d="M96 88L148 88L148 99L96 99Z"/>
+<circle cx="50" cy="111.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="56" cy="111.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="62" cy="111.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="68" cy="111.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="74" cy="111.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="80" cy="111.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="86" cy="111.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="92" cy="111.5" r="2.2" fill="#b8b0e8"/>
+<path fill="#ffb52e" d="M96 106L148 106L148 117L96 117Z"/>
+<circle cx="50" cy="129.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="56" cy="129.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="62" cy="129.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="68" cy="129.5" r="2.2" fill="#b8b0e8"/>
+<path fill="#2fd6c3" d="M72 124L142 124L142 135L72 135Z"/>
+<circle cx="50" cy="147.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="56" cy="147.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="62" cy="147.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="68" cy="147.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="74" cy="147.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="80" cy="147.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="86" cy="147.5" r="2.2" fill="#b8b0e8"/>
+<circle cx="92" cy="147.5" r="2.2" fill="#b8b0e8"/>
+<path fill="#ffb52e" d="M96 142L148 142L148 153L96 153Z"/>
+<path fill="#b794ff" d="M48 160L138 160L138 171L48 171Z"/>
+</g>
+</svg>

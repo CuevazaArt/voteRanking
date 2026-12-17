@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>La multifirma</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#ff8a4c" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<defs><clipPath id="r1"><circle cx="120" cy="110" r="86"/></clipPath></defs>
+<g clip-path="url(#r1)">
+<circle cx="120" cy="110" r="86" fill="#2a2238"/>
+<path fill="#6a4428" d="M52 36L144 36L144 190L52 190Z"/>
+<path fill="#8a5a34" d="M58 42L138 42L138 190L58 190Z"/>
+<path fill="#7a4e2c" d="M64 44L88 44L88 76L64 76Z"/>
+<path fill="#7a4e2c" d="M64 94L88 94L88 126L64 126Z"/>
+<path fill="#7a4e2c" d="M64 144L88 144L88 176L64 176Z"/>
+<path fill="#7a4e2c" d="M108 44L132 44L132 76L108 76Z"/>
+<path fill="#7a4e2c" d="M108 94L132 94L132 126L108 126Z"/>
+<path fill="#7a4e2c" d="M108 144L132 144L132 176L108 176Z"/>
+<circle cx="128" cy="70" r="10" fill="#ffb52e"/>
+<circle cx="128" cy="68" r="3.4" fill="#1a1430"/>
+<path fill="#1a1430" d="M126.2 69L129.8 69L129 76L127 76Z"/>
+<circle cx="128" cy="110" r="10" fill="#2fd6c3"/>
+<circle cx="128" cy="108" r="3.4" fill="#1a1430"/>
+<path fill="#1a1430" d="M126.2 109L129.8 109L129 116L127 116Z"/>
+<circle cx="128" cy="150" r="10" fill="#ff5fa8"/>
+<circle cx="128" cy="148" r="3.4" fill="#1a1430"/>
+<path fill="#1a1430" d="M126.2 149L129.8 149L129 156L127 156Z"/>
+<circle cx="186" cy="70" r="7.6" fill="#ffb52e"/>
+<circle cx="186" cy="70" r="3.4" fill="#1a1430"/>
+<path fill="none" stroke="#ffb52e" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" d="M179.2 70L157.1 70"/>
+<path fill="none" stroke="#ffb52e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M163.9 70L163.9 63.2"/>
+<path fill="none" stroke="#ffb52e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M157.9 70L157.9 64.9"/>
+<circle cx="190" cy="110" r="7.6" fill="#2fd6c3"/>
+<circle cx="190" cy="110" r="3.4" fill="#1a1430"/>
+<path fill="none" stroke="#2fd6c3" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" d="M183.2 110L161.1 110"/>
+<path fill="none" stroke="#2fd6c3" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M167.9 110L167.9 103.2"/>
+<path fill="none" stroke="#2fd6c3" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M161.9 110L161.9 104.9"/>
+<circle cx="186" cy="150" r="7.6" fill="#ff5fa8"/>
+<circle cx="186" cy="150" r="3.4" fill="#1a1430"/>
+<path fill="none" stroke="#ff5fa8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" d="M179.2 150L157.1 150"/>
+<path fill="none" stroke="#ff5fa8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M163.9 150L163.9 143.2"/>
+<path fill="none" stroke="#ff5fa8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M157.9 150L157.9 144.9"/>
+</g>
+</svg>

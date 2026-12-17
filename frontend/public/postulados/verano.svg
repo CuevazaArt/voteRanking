@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>Verano</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#ffb52e" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<defs><clipPath id="r1"><circle cx="120" cy="110" r="86"/></clipPath></defs>
+<g clip-path="url(#r1)">
+<circle cx="120" cy="110" r="86" fill="#4fc3ff"/>
+<circle cx="120" cy="56" r="20" fill="#fff0a8"/>
+<path fill="none" stroke="#fff0a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M120 30L120 24"/>
+<path fill="none" stroke="#fff0a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M133 33.5L136 28.3"/>
+<path fill="none" stroke="#fff0a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M142.5 43L147.7 40"/>
+<path fill="none" stroke="#fff0a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M146 56L152 56"/>
+<path fill="none" stroke="#fff0a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M142.5 69L147.7 72"/>
+<path fill="none" stroke="#fff0a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M133 78.5L136 83.7"/>
+<path fill="none" stroke="#fff0a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M120 82L120 88"/>
+<path fill="none" stroke="#fff0a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M107 78.5L104 83.7"/>
+<path fill="none" stroke="#fff0a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M97.5 69L92.3 72"/>
+<path fill="none" stroke="#fff0a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M94 56L88 56"/>
+<path fill="none" stroke="#fff0a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M97.5 43L92.3 40"/>
+<path fill="none" stroke="#fff0a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M107 33.5L104 28.3"/>
+<path fill="#1f8fd6" d="M20 128L230 128L230 160L20 160Z"/>
+<path fill="none" stroke="#8fdcff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M30 140C36.7 139.7 56.7 137.7 70 138C83.3 138.3 103.3 141.3 110 142"/>
+<path fill="#ffd88a" d="M20 154C38.3 141.7 85 145.7 120 146C155 146.3 211.7 143.7 230 156C248.3 168.3 266.7 209.3 230 220C193.3 230.7 45 231 10 220C-25 209 1.7 166.3 20 154Z"/>
+</g>
+<path fill="none" stroke="#8a5a2a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M140 186L124 108"/>
+<path fill="#ff7a7a" d="M124 108L80.8 109.1L82 107.4L83.4 105.8L85 104.2L86.8 102.7L88.8 101.3L90.9 99.9L93.2 98.7Z"/>
+<path fill="#fff4e4" d="M124 108L93.2 98.7L95.7 97.5L98.3 96.4L101 95.5L103.8 94.6L106.8 93.9L109.8 93.3L112.9 92.8Z"/>
+<path fill="#ff7a7a" d="M124 108L112.9 92.8L116 92.4L119.2 92.1L122.4 92L125.6 92L128.8 92.1L132 92.4L135.1 92.8Z"/>
+<path fill="#fff4e4" d="M124 108L135.1 92.8L138.2 93.3L141.2 93.9L144.2 94.6L147 95.5L149.7 96.4L152.3 97.5L154.8 98.7Z"/>
+<path fill="#ff7a7a" d="M124 108L154.8 98.7L157.1 99.9L159.2 101.3L161.2 102.7L163 104.2L164.6 105.8L166 107.4L167.2 109.1Z"/>
+<ellipse cx="88" cy="172" rx="12" ry="8" fill="#5fb4ff"/>
+<ellipse cx="88" cy="168" rx="6" ry="3" fill="#c8ecff"/>
+</svg>

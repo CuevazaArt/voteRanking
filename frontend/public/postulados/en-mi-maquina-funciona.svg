@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>«En mi máquina funciona»</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#ff5fa8" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<defs><clipPath id="r1"><circle cx="120" cy="110" r="86"/></clipPath></defs>
+<g clip-path="url(#r1)">
+<circle cx="120" cy="110" r="86" fill="#3e2a4a"/>
+<path fill="#5a3a2a" d="M20 168L220 168L220 210L20 210Z"/>
+<path fill="#d8d0c4" d="M108 70L192 70L192 132L108 132Z"/>
+<path fill="#1a3a2a" d="M114 76L186 76L186 126L114 126Z"/>
+<path fill="none" stroke="#5edb8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M134 100L146 112L168 88"/>
+<path fill="#b8b0a4" d="M140 132L160 132L160 150L140 150Z"/>
+<path fill="#b8b0a4" d="M124 150L176 150L176 158L124 158Z"/>
+<path fill="none" stroke="#af457e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" d="M78.4 106.4L70.4 88.8"/>
+<circle cx="69.4" cy="87.2" r="5.1" fill="#ff5fa8"/>
+<path fill="none" stroke="#af457e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" d="M97.6 106.4L105.6 88.8"/>
+<circle cx="106.6" cy="87.2" r="5.1" fill="#ff5fa8"/>
+<ellipse cx="73.6" cy="161.4" rx="9" ry="5.1" fill="#af457e"/>
+<ellipse cx="102.4" cy="161.4" rx="9" ry="5.1" fill="#af457e"/>
+<path fill="#ff5fa8" d="M120 132C120.4 137.3 118.4 142.8 115.7 147.2C113 151.6 108.6 155.8 104 158.3C99.4 160.9 93.3 162.4 88 162.4C82.7 162.4 76.6 160.9 72 158.3C67.4 155.8 62.5 151.6 60.3 147.2C58 142.8 58.2 137.3 58.6 132C58.9 126.7 60.1 120 62.5 115.2C65 110.4 69 105.7 73.3 102.9C77.5 100.1 83.1 98.4 88 98.4C92.9 98.4 98.5 100.1 102.7 102.9C107 105.7 110.6 110.4 113.5 115.2C116.4 120 119.6 126.7 120 132Z"/>
+<ellipse cx="76.8" cy="117.6" rx="7" ry="4.5" fill="#ffa2c3" transform="rotate(-30 76.8 117.6)"/>
+<circle cx="77.4" cy="128.2" r="8.6" fill="#fff4e4"/>
+<circle cx="80.6" cy="129.4" r="4.2" fill="#1a1430"/>
+<circle cx="79.4" cy="127.8" r="1.3" fill="#fff4e4"/>
+<circle cx="98.6" cy="128.2" r="8.6" fill="#fff4e4"/>
+<circle cx="101.8" cy="129.4" r="4.2" fill="#1a1430"/>
+<circle cx="100.5" cy="127.8" r="1.3" fill="#fff4e4"/>
+<path fill="none" stroke="#1a1430" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" d="M78.4 142.2C80 143.2 84.8 148 88 148C91.2 148 96 143.2 97.6 142.2"/>
+<path fill="none" stroke="#ff5fa8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M110 126C112.3 124.3 120.7 119.7 124 116C127.3 112.3 129 106 130 104"/>
+<path fill="none" stroke="#ff5fa8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M102 146L130 146"/>
+<path fill="#ff7a7a" d="M60 77C57.7 77 53.6 70.9 53 68.6C52.4 66.3 55.3 63.2 56.5 63C57.7 62.8 58.8 67.2 60 67.2C61.2 67.2 62.3 62.8 63.5 63C64.7 63.2 67.6 66.3 67 68.6C66.4 70.9 62.3 77 60 77Z"/>
+<path fill="#ff7a7a" d="M74 61C72.3 61 69.4 56.7 69 55C68.6 53.3 70.7 51.2 71.5 51C72.3 50.8 73.2 54 74 54C74.8 54 75.7 50.8 76.5 51C77.3 51.2 79.4 53.3 79 55C78.6 56.7 75.7 61 74 61Z"/>
+</g>
+</svg>

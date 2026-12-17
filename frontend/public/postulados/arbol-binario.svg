@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>El árbol binario</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#5edb8b" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<defs><clipPath id="r1"><circle cx="120" cy="110" r="86"/></clipPath></defs>
+<g clip-path="url(#r1)">
+<circle cx="120" cy="110" r="86" fill="#202a44"/>
+<path fill="none" stroke="#8a6a4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M120 62L75 86"/>
+<path fill="none" stroke="#8a6a4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M120 62L165 86"/>
+<path fill="none" stroke="#8a6a4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M75 106L59 132"/>
+<path fill="none" stroke="#8a6a4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M75 106L99 132"/>
+<path fill="none" stroke="#8a6a4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M165 106L141 132"/>
+<path fill="none" stroke="#8a6a4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M165 106L181 132"/>
+<path fill="#5edb8b" d="M106 40L134 40L134 62L106 62Z"/>
+<path fill="#4faf77" d="M106 57.2L134 57.2L134 62L106 62Z"/>
+<path fill="#a6e6b3" d="M109.4 43.1L117.2 43.1L117.2 46.2L109.4 46.2Z"/>
+<path fill="#2fd6c3" d="M62 86L88 86L88 106L62 106Z"/>
+<path fill="#2aaba3" d="M62 101.6L88 101.6L88 106L62 106Z"/>
+<path fill="#8de4d2" d="M65.1 88.8L72.4 88.8L72.4 91.6L65.1 91.6Z"/>
+<path fill="#2fd6c3" d="M152 86L178 86L178 106L152 106Z"/>
+<path fill="#2aaba3" d="M152 101.6L178 101.6L178 106L152 106Z"/>
+<path fill="#8de4d2" d="M155.1 88.8L162.4 88.8L162.4 91.6L155.1 91.6Z"/>
+<path fill="#bde84a" d="M48 132L70 132L70 150L48 150Z"/>
+<path fill="#99b944" d="M48 146L70 146L70 150L48 150Z"/>
+<path fill="#dbed8f" d="M50.6 134.5L56.8 134.5L56.8 137L50.6 137Z"/>
+<path fill="#bde84a" d="M88 132L110 132L110 150L88 150Z"/>
+<path fill="#99b944" d="M88 146L110 146L110 150L88 150Z"/>
+<path fill="#dbed8f" d="M90.6 134.5L96.8 134.5L96.8 137L90.6 137Z"/>
+<path fill="#bde84a" d="M130 132L152 132L152 150L130 150Z"/>
+<path fill="#99b944" d="M130 146L152 146L152 150L130 150Z"/>
+<path fill="#dbed8f" d="M132.6 134.5L138.8 134.5L138.8 137L132.6 137Z"/>
+<path fill="#bde84a" d="M170 132L192 132L192 150L170 150Z"/>
+<path fill="#99b944" d="M170 146L192 146L192 150L170 150Z"/>
+<path fill="#dbed8f" d="M172.6 134.5L178.8 134.5L178.8 137L172.6 137Z"/>
+<ellipse cx="60" cy="162" rx="8" ry="3" fill="#3f8268"/>
+<ellipse cx="100" cy="162" rx="8" ry="3" fill="#3f8268"/>
+<ellipse cx="142" cy="162" rx="8" ry="3" fill="#3f8268"/>
+<ellipse cx="182" cy="162" rx="8" ry="3" fill="#3f8268"/>
+</g>
+</svg>

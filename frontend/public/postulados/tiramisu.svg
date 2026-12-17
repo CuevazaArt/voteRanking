@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>Tiramisú</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#2fd6c3" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<defs><clipPath id="r1"><circle cx="120" cy="110" r="86"/></clipPath></defs>
+<g clip-path="url(#r1)">
+<circle cx="120" cy="110" r="86" fill="#f0dcc8"/>
+<path fill="#6a4a3a" d="M20 132C56.7 117.3 195 117.3 230 132C265 146.7 266.7 205.3 230 220C193.3 234.7 45 234.7 10 220C-25 205.3 -16.7 146.7 20 132Z"/>
+<ellipse cx="122" cy="167" rx="74" ry="22" fill="#151026"/>
+<ellipse cx="120" cy="164" rx="74" ry="22" fill="#fbf6ec"/>
+<ellipse cx="120" cy="163" rx="54.8" ry="15" fill="#e7e0d3"/>
+<ellipse cx="120" cy="162" rx="51.8" ry="13.2" fill="#fbf6ec"/>
+<path fill="#6a3a1e" d="M80 160L140 166L140 154L80 148Z"/>
+<path fill="#5a3222" d="M140 166L164 154L164 142L140 154Z"/>
+<path fill="#fbf1dc" d="M80 148L140 154L140 144L80 138Z"/>
+<path fill="#cec5ba" d="M140 154L164 142L164 132L140 144Z"/>
+<path fill="#7a4426" d="M80 138L140 144L140 132L80 126Z"/>
+<path fill="#673a28" d="M140 144L164 132L164 120L140 132Z"/>
+<path fill="#fbf1dc" d="M80 126L140 132L140 122L80 116Z"/>
+<path fill="#cec5ba" d="M140 132L164 120L164 110L140 122Z"/>
+<path fill="#5a2e18" d="M80 116L140 122L164 110L104 104Z"/>
+<circle cx="99.8" cy="113.2" r="1" fill="#8a5030"/>
+<circle cx="134.5" cy="115.3" r="1" fill="#8a5030"/>
+<circle cx="140.4" cy="114.8" r="1" fill="#8a5030"/>
+<circle cx="127" cy="116.7" r="1" fill="#8a5030"/>
+<circle cx="124.3" cy="111.5" r="1" fill="#8a5030"/>
+<circle cx="129.5" cy="116.2" r="1" fill="#8a5030"/>
+<circle cx="128.2" cy="108.4" r="1" fill="#8a5030"/>
+<circle cx="106" cy="108.1" r="1" fill="#8a5030"/>
+<circle cx="124" cy="117.8" r="1" fill="#8a5030"/>
+<circle cx="132.6" cy="118.5" r="1" fill="#8a5030"/>
+<circle cx="142.7" cy="113.8" r="1" fill="#8a5030"/>
+<circle cx="111.4" cy="117.4" r="1" fill="#8a5030"/>
+<circle cx="131" cy="119.4" r="1" fill="#8a5030"/>
+<circle cx="115.4" cy="117.4" r="1" fill="#8a5030"/>
+<circle cx="139.2" cy="110.9" r="1" fill="#8a5030"/>
+<circle cx="117" cy="116.1" r="1" fill="#8a5030"/>
+<circle cx="139.2" cy="109.8" r="1" fill="#8a5030"/>
+<circle cx="109.7" cy="109.1" r="1" fill="#8a5030"/>
+<circle cx="129.6" cy="111.8" r="1" fill="#8a5030"/>
+<circle cx="107.3" cy="117.8" r="1" fill="#8a5030"/>
+<circle cx="111.6" cy="108.3" r="1" fill="#8a5030"/>
+<circle cx="112.9" cy="108.9" r="1" fill="#8a5030"/>
+<circle cx="107.4" cy="111.3" r="1" fill="#8a5030"/>
+<circle cx="133.9" cy="111.8" r="1" fill="#8a5030"/>
+<circle cx="121.5" cy="117" r="1" fill="#8a5030"/>
+<circle cx="132.3" cy="117.7" r="1" fill="#8a5030"/>
+<circle cx="116.5" cy="112.1" r="1" fill="#8a5030"/>
+<circle cx="121.8" cy="119.8" r="1" fill="#8a5030"/>
+<circle cx="119.6" cy="118.8" r="1" fill="#8a5030"/>
+<circle cx="113.8" cy="114.5" r="1" fill="#8a5030"/>
+<path fill="none" stroke="#c8c8d6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M176 170L196 120"/>
+<ellipse cx="198" cy="114" rx="6" ry="9" fill="#c8c8d6" transform="rotate(22 198 114)"/>
+</g>
+</svg>

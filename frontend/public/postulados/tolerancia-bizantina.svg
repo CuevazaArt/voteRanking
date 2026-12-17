@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>La tolerancia a fallas bizantinas</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#b794ff" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<defs><clipPath id="r1"><circle cx="120" cy="110" r="86"/></clipPath></defs>
+<g clip-path="url(#r1)">
+<circle cx="120" cy="110" r="86" fill="#2a2238"/>
+<path fill="#3a3020" d="M20 150L220 150L220 210L20 210Z"/>
+<path fill="#a8906a" d="M96 92L104 92L104 100L96 100Z"/>
+<path fill="#a8906a" d="M108 92L116 92L116 100L108 100Z"/>
+<path fill="#a8906a" d="M120 92L128 92L128 100L120 100Z"/>
+<path fill="#a8906a" d="M132 92L140 92L140 100L132 100Z"/>
+<path fill="#a8906a" d="M144 92L152 92L152 100L144 100Z"/>
+<path fill="#a8906a" d="M94 100L146 100L146 140L94 140Z"/>
+<path fill="#3a2a1a" d="M112 140L128 140L128 124L120 118L112 124Z"/>
+<path fill="#b8a07a" d="M114 72L126 72L126 100L114 100Z"/>
+<path fill="#ff7a7a" d="M110 72L130 72L120 58Z"/>
+<path fill="#2fd6c3" d="M50 114L62 96L74 114Z"/>
+<path fill="#1a1430" d="M60 114L62 104L64 114Z"/>
+<path fill="#ffb52e" d="M72 66L84 48L96 66Z"/>
+<path fill="#1a1430" d="M82 66L84 56L86 66Z"/>
+<path fill="#7a6a8a" d="M144 66L156 48L168 66Z"/>
+<path fill="#1a1430" d="M154 66L156 56L158 66Z"/>
+<path fill="#ff5fa8" d="M166 114L178 96L190 114Z"/>
+<path fill="#1a1430" d="M176 114L178 104L180 114Z"/>
+<path fill="#7a6a8a" d="M144 172L156 154L168 172Z"/>
+<path fill="#1a1430" d="M154 172L156 162L158 172Z"/>
+<path fill="#5fb4ff" d="M72 172L84 154L96 172Z"/>
+<path fill="#1a1430" d="M82 172L84 162L86 172Z"/>
+<path fill="none" stroke="#fff4e4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M62 106C61.9 100.8 57.6 83 61.2 75C64.9 67 80.2 60.8 84 58"/>
+<path fill="#fff4e4" d="M58.6 72.9L68.6 72.9L68.6 79.9L58.6 79.9Z"/>
+<path fill="none" stroke="#fff4e4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M84 58C90 55.8 108 45 120 45C132 45 150 55.8 156 58"/>
+<path fill="#fff4e4" d="M115 44.1L125 44.1L125 51.1L115 51.1Z"/>
+<path fill="none" stroke="#7a6a8a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M156 58C159.8 60.8 175.1 67 178.8 75C182.4 83 178.1 100.8 178 106"/>
+<path fill="#7a6a8a" d="M171.4 72.9L181.4 72.9L181.4 79.9L171.4 79.9Z"/>
+<path fill="none" stroke="#fff4e4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M178 106C178.1 111.9 182.4 131.6 178.8 141.2C175.1 150.9 159.8 160.2 156 164"/>
+<path fill="#fff4e4" d="M171.4 136.5L181.4 136.5L181.4 143.5L171.4 143.5Z"/>
+<path fill="none" stroke="#7a6a8a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M156 164C150 166.2 132 177.5 120 177.5C108 177.5 90 166.2 84 164"/>
+<path fill="#7a6a8a" d="M115 171.3L125 171.3L125 178.3L115 178.3Z"/>
+<path fill="none" stroke="#fff4e4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M84 164C80.2 160.2 64.9 150.9 61.2 141.2C57.6 131.6 61.9 111.9 62 106"/>
+<path fill="#fff4e4" d="M58.6 136.5L68.6 136.5L68.6 143.5L58.6 143.5Z"/>
+</g>
+</svg>
