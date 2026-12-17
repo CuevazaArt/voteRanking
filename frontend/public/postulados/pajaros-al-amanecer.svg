@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>Pájaros al amanecer</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#2fd6c3" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<defs><clipPath id="r1"><circle cx="120" cy="110" r="86"/></clipPath></defs>
+<g clip-path="url(#r1)">
+<circle cx="120" cy="110" r="86" fill="#ff9a6b"/>
+<circle cx="120" cy="110" r="86" fill="#ff9a6b"/>
+<circle cx="120" cy="172" r="80" fill="#ffb47a"/>
+<circle cx="120" cy="172" r="60" fill="#ffc98a"/>
+<circle cx="120" cy="172" r="40" fill="#ffe0a3"/>
+<circle cx="120" cy="172" r="24" fill="#fff0c8"/>
+<path fill="#7a3a6b" d="M20 170C31.7 160 56.7 160.7 80 160C103.3 159.3 135 166.7 160 166C185 165.3 218.3 147 230 156C241.7 165 266.7 209.3 230 220C193.3 230.7 45 228.3 10 220C-25 211.7 8.3 180 20 170Z"/>
+</g>
+<path fill="none" stroke="#5a2a3a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M40 120C50 118.7 80 112.7 100 112C120 111.3 142.3 117.3 160 116C177.7 114.7 198.3 106 206 104"/>
+<path fill="#5edb8b" d="M150 116L150.7 118.4L151.6 120.4L152.7 122.2L153.9 123.9L155.2 125.4L156.5 126.8L158.1 128L159.7 129.1L161.4 130L163.3 130.7L165.3 131.3L167.3 131.8L169.5 132.1L172 132L171.3 129.6L170.4 127.6L169.3 125.8L168.1 124.1L166.8 122.6L165.5 121.2L163.9 120L162.3 118.9L160.6 118L158.7 117.3L156.7 116.7L154.7 116.2L152.5 115.9Z"/>
+<path fill="#5edb8b" d="M80 116L77.9 116.2L76.1 116.7L74.4 117.2L72.8 118L71.4 118.8L70 119.7L68.8 120.8L67.7 122L66.8 123.4L66 124.8L65.2 126.4L64.7 128.1L64.2 129.9L64 132L66.1 131.8L67.9 131.3L69.6 130.8L71.2 130L72.6 129.2L74 128.3L75.2 127.2L76.3 126L77.2 124.6L78 123.2L78.8 121.6L79.3 119.9L79.8 118.1Z"/>
+<ellipse cx="96" cy="100" rx="12" ry="9" fill="#5fb4ff"/>
+<circle cx="105" cy="93" r="7" fill="#5fb4ff"/>
+<path fill="#ffb52e" d="M111 92L118 94L111 96Z"/>
+<circle cx="107" cy="91" r="1.6" fill="#1a1430"/>
+<path fill="#4787bf" d="M86 98L74 92L76 102Z"/>
+<ellipse cx="95" cy="101" rx="7" ry="4" fill="#97ceff" transform="rotate(-10 95 101)"/>
+<ellipse cx="150" cy="98" rx="12" ry="9" fill="#ff5fa8"/>
+<circle cx="141" cy="91" r="7" fill="#ff5fa8"/>
+<path fill="#ffb52e" d="M135 90L128 92L135 94Z"/>
+<circle cx="139" cy="89" r="1.6" fill="#1a1430"/>
+<path fill="#bf477e" d="M160 96L172 90L170 100Z"/>
+<ellipse cx="151" cy="99" rx="7" ry="4" fill="#ff97c6" transform="rotate(10 151 99)"/>
+<ellipse cx="112" cy="70" rx="5.4" ry="4" fill="#fff4e4" transform="rotate(-20 112 70)"/>
+<path fill="none" stroke="#fff4e4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M116.6 69L116.6 50"/>
+<path fill="none" stroke="#fff4e4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M116.6 50C117.7 51 122.1 54 123 56C123.9 58 122.2 61 122 62"/>
+<ellipse cx="132" cy="58" rx="5.4" ry="4" fill="#fff0c8" transform="rotate(-20 132 58)"/>
+<path fill="none" stroke="#fff0c8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M136.6 57L136.6 38"/>
+<path fill="none" stroke="#fff0c8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M136.6 38C137.7 39 142.1 42 143 44C143.9 46 142.2 49 142 50"/>
+<ellipse cx="154" cy="72" rx="5.4" ry="4" fill="#fff4e4" transform="rotate(-20 154 72)"/>
+<path fill="none" stroke="#fff4e4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M158.6 71L158.6 52"/>
+<path fill="none" stroke="#fff4e4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M158.6 52C159.7 53 164.1 56 165 58C165.9 60 164.2 63 164 64"/>
+</svg>

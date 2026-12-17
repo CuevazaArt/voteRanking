@@ -76,6 +76,11 @@ Las pruebas (`sound.test.ts`) vigilan que todo esté en sol mayor, que nada satu
 
 Juan pidió el 15 de diciembre de 2026 imágenes propias para ver el paradigma completo, como primera pasada para seguir trabajándolas.
 
+El 17 de diciembre se sumaron los dibujos de los candidatos fundadores, hechos en el banco de contenido: hoy son 219 imágenes (las 20 primeras y 199 de candidatos fundadores). Hay 256 candidatos dibujados en 35 rankings; los 57 que tienen avisos en su catálogo esperan su revisión y no se publican.
+
+- **Dónde viven sus figuras:** cada tema tiene su módulo en `herramientas/imagenes/` (`figuras_animales.py`, `figuras_cripto.py` y los demás); `registro.py` guarda el color, el título y el texto alternativo de cada una, y `candidatos.py` dice cuáles se publican (`PUBLICADAS`). `dibujar.py` las suma a `IMAGENES`.
+- **Sus nombres y textos** están en los seis diccionarios (`dibujos` e `identidad.nombres`). Las traducciones son borradores, como el resto ([IDIOMAS.md](IDIOMAS.md)).
+
 - **El estilo:** cada imagen es una hoja de papel picado (esquinas redondas arriba, cinco ondas abajo, recortes en el marco) con una ventana redonda. Adentro, la figura en papel recortado: colores planos, sin contornos, sin degradados.
 - **Son dibujos originales del proyecto** (fuente `propia` en `docs/POSTULADO_TIPO.md`). Ningún logotipo, mascota, personaje, póster, foto ni persona real.
 - **Las primeras 20:** los nueve del sistema solar (Mercurio a Plutón), pulpo, mariposa monarca, ajolote, ballena azul, colibrí, girasol, dalia, flor de loto, sandía, fresa y aguacate.
@@ -85,9 +90,9 @@ Juan pidió el 15 de diciembre de 2026 imágenes propias para ver el paradigma c
 
 ### Cómo sumar una imagen
 
-1. Escribe su figura como una función en `herramientas/imagenes/dibujar.py` y regístrala en `IMAGENES`, con el color de su hoja.
+1. Escribe su figura como una función en `herramientas/imagenes/dibujar.py` y regístrala en `IMAGENES`, con el color de su hoja. Para un candidato fundador, escríbela en el módulo de su tema con `registrar(...)` y añade su slug a `PUBLICADAS` en `candidatos.py`.
 2. Desde la raíz del repo: `python herramientas/imagenes/dibujar.py`. Escribe los SVG en `frontend/public/postulados/`. Con `--vista lamina.png` guarda además una lámina para revisar todas juntas (necesita Pillow).
-3. Añade su nombre y su texto alternativo en `frontend/lib/imagenes.ts`.
+3. Añade su nombre y su texto alternativo en `frontend/lib/imagenes.ts`, y sus textos en los seis diccionarios de `frontend/lib/i18n/`.
 4. Corre las pruebas: `npm test` en `frontend` y `python -m unittest discover -s herramientas/imagenes`.
 
 Los SVG no se editan a mano: la prueba de la herramienta falla si un archivo no es igual a lo que la herramienta dibuja.

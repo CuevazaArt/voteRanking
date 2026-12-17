@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>El descenso de gradiente</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#bde84a" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<defs><clipPath id="r1"><circle cx="120" cy="110" r="86"/></clipPath></defs>
+<g clip-path="url(#r1)">
+<circle cx="120" cy="110" r="86" fill="#1e1a3a"/>
+<path fill="#2e3a6a" d="M20 40C26.7 16.7 47.3 55.3 60 70C72.7 84.7 84.3 113 96 128C107.7 143 119.3 156.3 130 160C140.7 163.7 149.7 158.3 160 150C170.3 141.7 182 123.3 192 110C202 96.7 215.3 53.3 220 70C224.7 86.7 253.3 186.7 220 210C186.7 233.3 53.3 238.3 20 210C-13.3 181.7 13.3 63.3 20 40Z"/>
+<path fill="none" stroke="#5fb4ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M20 40C26.7 45 47.3 55.3 60 70C72.7 84.7 84.3 113 96 128C107.7 143 119.3 156.3 130 160C140.7 163.7 149.7 158.3 160 150C170.3 141.7 182 123.3 192 110C202 96.7 215.3 76.7 220 70"/>
+<circle cx="54" cy="53" r="7" fill="#564137"/>
+<path fill="none" stroke="#bc8632" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M60 46L76.1 78.2"/>
+<path fill="#bc8632" d="M78 82L72.3 78L78.3 75Z"/>
+<circle cx="82" cy="93" r="7" fill="#785835"/>
+<path fill="none" stroke="#bc8632" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M88 86L100.3 114.2"/>
+<path fill="#bc8632" d="M102 118L96.5 113.7L102.6 111Z"/>
+<circle cx="106" cy="129" r="7" fill="#9a6f33"/>
+<path fill="none" stroke="#bc8632" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M112 122L116.1 130.2"/>
+<path fill="#bc8632" d="M118 134L112.3 130L118.3 127Z"/>
+<circle cx="122" cy="145" r="7" fill="#bc8632"/>
+<path fill="none" stroke="#bc8632" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M128 138L123.8 138"/>
+<path fill="#bc8632" d="M128 138L121.9 141.4L121.9 134.6Z"/>
+<circle cx="136" cy="146" r="10" fill="#ffb52e"/>
+<ellipse cx="132" cy="142" rx="3" ry="2" fill="#fff4e4" transform="rotate(-30 132 142)"/>
+<path fill="#bde84a" d="M136 166L138.2 171.8L144 174L138.2 176.2L136 182L133.8 176.2L128 174L133.8 171.8Z"/>
+</g>
+</svg>

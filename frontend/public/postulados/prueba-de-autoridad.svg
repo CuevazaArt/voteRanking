@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>La prueba de autoridad</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#ff5fa8" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<defs><clipPath id="r1"><circle cx="120" cy="110" r="86"/></clipPath></defs>
+<g clip-path="url(#r1)">
+<circle cx="120" cy="110" r="86" fill="#1e2236"/>
+<path fill="#2e3456" d="M38 96L86 96L86 160L38 160Z"/>
+<circle cx="62" cy="116" r="12" fill="#2fd6c3"/>
+<circle cx="62" cy="112" r="5" fill="#97e5d4"/>
+<path fill="#2fd6c3" d="M50 132C51.7 129.3 58 124 62 124C66 124 72.3 129.3 74 132C75.7 134.7 75.7 138.7 72 140C68.3 141.3 55.7 141.3 52 140C48.3 138.7 48.3 134.7 50 132Z"/>
+<path fill="#fff4e4" d="M44 146L80 146L80 154L44 154Z"/>
+<path fill="#2fd6c3" d="M48 149L70 149L70 151L48 151Z"/>
+<path fill="#2e3456" d="M96 96L144 96L144 160L96 160Z"/>
+<circle cx="120" cy="116" r="12" fill="#ffb52e"/>
+<circle cx="120" cy="112" r="5" fill="#ffd489"/>
+<path fill="#ffb52e" d="M108 132C109.7 129.3 116 124 120 124C124 124 130.3 129.3 132 132C133.7 134.7 133.7 138.7 130 140C126.3 141.3 113.7 141.3 110 140C106.3 138.7 106.3 134.7 108 132Z"/>
+<path fill="#fff4e4" d="M102 146L138 146L138 154L102 154Z"/>
+<path fill="#ffb52e" d="M106 149L128 149L128 151L106 151Z"/>
+<path fill="#ffb52e" d="M142 85L144 90L149 92L144 94L142 99L140 94L135 92L140 90Z"/>
+<path fill="#2e3456" d="M154 96L202 96L202 160L154 160Z"/>
+<circle cx="178" cy="116" r="12" fill="#ff5fa8"/>
+<circle cx="178" cy="112" r="5" fill="#ffaac6"/>
+<path fill="#ff5fa8" d="M166 132C167.7 129.3 174 124 178 124C182 124 188.3 129.3 190 132C191.7 134.7 191.7 138.7 188 140C184.3 141.3 171.7 141.3 168 140C164.3 138.7 164.3 134.7 166 132Z"/>
+<path fill="#fff4e4" d="M160 146L196 146L196 154L160 154Z"/>
+<path fill="#ff5fa8" d="M164 149L186 149L186 151L164 151Z"/>
+<path fill="none" stroke="#fff4e4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M128 70L110 88"/>
+<path fill="#1a1430" d="M110 88L106 92L112 90Z"/>
+<path fill="none" stroke="#ffb52e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M104 92C102 92.7 95.7 96 92 96C88.3 96 83.7 92.7 82 92"/>
+<path fill="none" stroke="#bc8930" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M140 176L162.6 176"/>
+<path fill="#bc8930" d="M168 176L160.1 180.3L160.1 171.7Z"/>
+<path fill="none" stroke="#bc8930" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M76 176L98.6 176"/>
+<path fill="#bc8930" d="M104 176L96.1 180.3L96.1 171.7Z"/>
+</g>
+</svg>

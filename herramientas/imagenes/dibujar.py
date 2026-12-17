@@ -355,6 +355,13 @@ IMAGENES = {
     "aguacate": (ROSA, "Aguacate", aguacate),
 }
 
+# Los dibujos de los candidatos fundadores, del banco de contenido (candidatos.py).
+import candidatos  # noqa: E402
+
+for _slug in candidatos.PUBLICADAS:
+    _f = candidatos.FIGURAS[_slug]
+    IMAGENES[_slug] = (_f["color"], _f["titulo"], _f["figura"])
+
 
 def dibujar(slug: str) -> tuple[Lienzo, str, str]:
     color, titulo, figura = IMAGENES[slug]

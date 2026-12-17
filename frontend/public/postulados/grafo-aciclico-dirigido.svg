@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>El grafo acíclico dirigido</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#5fb4ff" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<defs><clipPath id="r1"><circle cx="120" cy="110" r="86"/></clipPath></defs>
+<g clip-path="url(#r1)">
+<circle cx="120" cy="110" r="86" fill="#16243a"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M51 90L69.4 107.5"/>
+<path fill="#4a6a9a" d="M72 110L66.2 108.5L70.2 104.3Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M51 90L69.7 66.8"/>
+<path fill="#4a6a9a" d="M72 64L70.9 69.9L66.5 66.3Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M51 130L69.4 112.5"/>
+<path fill="#4a6a9a" d="M72 110L70.2 115.7L66.2 111.5Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M51 130L69.5 149.4"/>
+<path fill="#4a6a9a" d="M72 152L66.3 150.2L70.4 146.2Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M87 64L108.9 51.8"/>
+<path fill="#4a6a9a" d="M112 50L108.8 55.1L106 50.1Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M87 64L109.6 89.3"/>
+<path fill="#4a6a9a" d="M112 92L106.3 90L110.6 86.2Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M87 110L109.1 94.1"/>
+<path fill="#4a6a9a" d="M112 92L109.4 97.4L106 92.7Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M87 110L109.4 131.5"/>
+<path fill="#4a6a9a" d="M112 134L106.2 132.4L110.2 128.3Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M87 152L109.1 136.1"/>
+<path fill="#4a6a9a" d="M112 134L109.4 139.4L106 134.7Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M87 152L109.1 167.9"/>
+<path fill="#4a6a9a" d="M112 170L106 169.3L109.4 164.6Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M127 50L149.3 69.6"/>
+<path fill="#4a6a9a" d="M152 72L146.1 70.7L149.9 66.4Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M127 50L150.8 114.6"/>
+<path fill="#4a6a9a" d="M152 118L147.5 114.1L152.9 112.1Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M127 92L149.2 74.2"/>
+<path fill="#4a6a9a" d="M152 72L149.7 77.5L146.1 73Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M127 92L149.5 115.4"/>
+<path fill="#4a6a9a" d="M152 118L146.3 116.2L150.4 112.2Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M127 134L149 119.9"/>
+<path fill="#4a6a9a" d="M152 118L149.1 123.3L146 118.4Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M127 134L149.4 155.5"/>
+<path fill="#4a6a9a" d="M152 158L146.2 156.4L150.2 152.3Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M127 170L148.8 159.6"/>
+<path fill="#4a6a9a" d="M152 158L148.5 162.9L146 157.7Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M127 170L150.4 121.2"/>
+<path fill="#4a6a9a" d="M152 118L152.3 124L147.1 121.5Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M167 72L185.8 97.1"/>
+<path fill="#4a6a9a" d="M188 100L182.5 97.5L187.1 94.1Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M167 72L186.9 132.6"/>
+<path fill="#4a6a9a" d="M188 136L183.6 131.9L189.1 130.1Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M167 118L185.3 102.3"/>
+<path fill="#4a6a9a" d="M188 100L185.9 105.6L182.1 101.2Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M167 118L185.3 133.7"/>
+<path fill="#4a6a9a" d="M188 136L182.1 134.8L185.9 130.4Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M167 158L185.5 138.6"/>
+<path fill="#4a6a9a" d="M188 136L186.4 141.8L182.3 137.8Z"/>
+<path fill="none" stroke="#4a6a9a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M167 158L186.8 103.4"/>
+<path fill="#4a6a9a" d="M188 100L188.9 105.9L183.5 104Z"/>
+<circle cx="44" cy="90" r="9" fill="#26345a"/>
+<circle cx="44" cy="90" r="6" fill="#2fd6c3"/>
+<circle cx="42.2" cy="88.2" r="1.7" fill="#97e5d4"/>
+<circle cx="44" cy="130" r="9" fill="#26345a"/>
+<circle cx="44" cy="130" r="6" fill="#2fd6c3"/>
+<circle cx="42.2" cy="128.2" r="1.7" fill="#97e5d4"/>
+<circle cx="80" cy="64" r="9" fill="#26345a"/>
+<circle cx="80" cy="64" r="6" fill="#5fb4ff"/>
+<circle cx="78.2" cy="62.2" r="1.7" fill="#afd4f2"/>
+<circle cx="80" cy="110" r="9" fill="#26345a"/>
+<circle cx="80" cy="110" r="6" fill="#5fb4ff"/>
+<circle cx="78.2" cy="108.2" r="1.7" fill="#afd4f2"/>
+<circle cx="80" cy="152" r="9" fill="#26345a"/>
+<circle cx="80" cy="152" r="6" fill="#5fb4ff"/>
+<circle cx="78.2" cy="150.2" r="1.7" fill="#afd4f2"/>
+<circle cx="120" cy="50" r="9" fill="#26345a"/>
+<circle cx="120" cy="50" r="6" fill="#b794ff"/>
+<circle cx="118.2" cy="48.2" r="1.7" fill="#dbc4f2"/>
+<circle cx="120" cy="92" r="9" fill="#26345a"/>
+<circle cx="120" cy="92" r="6" fill="#b794ff"/>
+<circle cx="118.2" cy="90.2" r="1.7" fill="#dbc4f2"/>
+<circle cx="120" cy="134" r="9" fill="#26345a"/>
+<circle cx="120" cy="134" r="6" fill="#b794ff"/>
+<circle cx="118.2" cy="132.2" r="1.7" fill="#dbc4f2"/>
+<circle cx="120" cy="170" r="9" fill="#26345a"/>
+<circle cx="120" cy="170" r="6" fill="#b794ff"/>
+<circle cx="118.2" cy="168.2" r="1.7" fill="#dbc4f2"/>
+<circle cx="160" cy="72" r="9" fill="#26345a"/>
+<circle cx="160" cy="72" r="6" fill="#ff5fa8"/>
+<circle cx="158.2" cy="70.2" r="1.7" fill="#ffaac6"/>
+<circle cx="160" cy="118" r="9" fill="#26345a"/>
+<circle cx="160" cy="118" r="6" fill="#ff5fa8"/>
+<circle cx="158.2" cy="116.2" r="1.7" fill="#ffaac6"/>
+<circle cx="160" cy="158" r="9" fill="#26345a"/>
+<circle cx="160" cy="158" r="6" fill="#ff5fa8"/>
+<circle cx="158.2" cy="156.2" r="1.7" fill="#ffaac6"/>
+<circle cx="196" cy="100" r="9" fill="#26345a"/>
+<circle cx="196" cy="100" r="6" fill="#ffb52e"/>
+<circle cx="194.2" cy="98.2" r="1.7" fill="#ffd489"/>
+<circle cx="196" cy="136" r="9" fill="#26345a"/>
+<circle cx="196" cy="136" r="6" fill="#ffb52e"/>
+<circle cx="194.2" cy="134.2" r="1.7" fill="#ffd489"/>
+</g>
+</svg>

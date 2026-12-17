@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>Guardar la llave en una captura</title>
+<circle cx="120" cy="110" r="87" fill="#1a1430"/>
+<path fill="#2fd6c3" fill-rule="evenodd" d="M10 18Q10 8 20 8H220Q230 8 230 18V214A22 22 0 0 1 186 214A22 22 0 0 1 142 214A22 22 0 0 1 98 214A22 22 0 0 1 54 214A22 22 0 0 1 10 214ZM206 110A86 86 0 1 0 34 110A86 86 0 1 0 206 110ZM36 30A4 4 0 1 0 28 30A4 4 0 1 0 36 30ZM35 21A3 3 0 1 0 29 21A3 3 0 1 0 35 21ZM44 30A3 3 0 1 0 38 30A3 3 0 1 0 44 30ZM35 39A3 3 0 1 0 29 39A3 3 0 1 0 35 39ZM26 30A3 3 0 1 0 20 30A3 3 0 1 0 26 30ZM212 30A4 4 0 1 0 204 30A4 4 0 1 0 212 30ZM211 21A3 3 0 1 0 205 21A3 3 0 1 0 211 21ZM220 30A3 3 0 1 0 214 30A3 3 0 1 0 220 30ZM211 39A3 3 0 1 0 205 39A3 3 0 1 0 211 39ZM202 30A3 3 0 1 0 196 30A3 3 0 1 0 202 30ZM34 190A4 4 0 1 0 26 190A4 4 0 1 0 34 190ZM33 181A3 3 0 1 0 27 181A3 3 0 1 0 33 181ZM42 190A3 3 0 1 0 36 190A3 3 0 1 0 42 190ZM33 199A3 3 0 1 0 27 199A3 3 0 1 0 33 199ZM24 190A3 3 0 1 0 18 190A3 3 0 1 0 24 190ZM214 190A4 4 0 1 0 206 190A4 4 0 1 0 214 190ZM213 181A3 3 0 1 0 207 181A3 3 0 1 0 213 181ZM222 190A3 3 0 1 0 216 190A3 3 0 1 0 222 190ZM213 199A3 3 0 1 0 207 199A3 3 0 1 0 213 199ZM204 190A3 3 0 1 0 198 190A3 3 0 1 0 204 190ZM76 15L82 21L76 27L70 21ZM164 15L170 21L164 27L158 21ZM21.5 104L27.5 110L21.5 116L15.5 110ZM218.5 104L224.5 110L218.5 116L212.5 110ZM37 219A5 5 0 1 0 27 219A5 5 0 1 0 37 219ZM81 219A5 5 0 1 0 71 219A5 5 0 1 0 81 219ZM125 219A5 5 0 1 0 115 219A5 5 0 1 0 125 219ZM169 219A5 5 0 1 0 159 219A5 5 0 1 0 169 219ZM213 219A5 5 0 1 0 203 219A5 5 0 1 0 213 219Z"/>
+<defs><clipPath id="r1"><circle cx="120" cy="110" r="86"/></clipPath></defs>
+<g clip-path="url(#r1)">
+<circle cx="120" cy="110" r="86" fill="#2a2440"/>
+<path fill="#2a2a34" d="M74 30L166 30L166 192L74 192Z"/>
+<path fill="#14121e" d="M80 40L160 40L160 182L80 182Z"/>
+<path fill="#5fb4ff" d="M84 46L106 46L106 72L84 72Z"/>
+<circle cx="99" cy="54" r="3.4" fill="#afd4f2"/>
+<path fill="#4a84c1" d="M84 72L92 61L98 67L106 59L106 72Z"/>
+<path fill="#ff5fa8" d="M109.4 46L131.4 46L131.4 72L109.4 72Z"/>
+<circle cx="124.4" cy="54" r="3.4" fill="#ffaac6"/>
+<path fill="#ba4884" d="M109.4 72L117.4 61L123.4 67L131.4 59L131.4 72Z"/>
+<path fill="#ffb52e" d="M134.8 46L156.8 46L156.8 72L134.8 72Z"/>
+<circle cx="149.8" cy="54" r="3.4" fill="#ffd489"/>
+<path fill="#ba852f" d="M134.8 72L142.8 61L148.8 67L156.8 59L156.8 72Z"/>
+<path fill="#ff8a4c" d="M84 76L106 76L106 102L84 102Z"/>
+<circle cx="99" cy="84" r="3.4" fill="#ffbf98"/>
+<path fill="#ba6744" d="M84 102L92 91L98 97L106 89L106 102Z"/>
+<path fill="#ff7a7a" d="M107.4 74L133.4 74L133.4 104L107.4 104Z"/>
+<path fill="#fff4e4" d="M109.4 76L131.4 76L131.4 102L109.4 102Z"/>
+<circle cx="115.4" cy="89" r="4.4" fill="#ffb52e"/>
+<circle cx="115.4" cy="89" r="1.8" fill="#fff4e4"/>
+<path fill="none" stroke="#ffb52e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M119.4 89L128.4 89"/>
+<path fill="none" stroke="#ffb52e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M125.4 89L125.4 93"/>
+<path fill="#2fd6c3" d="M134.8 76L156.8 76L156.8 102L134.8 102Z"/>
+<circle cx="149.8" cy="84" r="3.4" fill="#97e5d4"/>
+<path fill="#299c97" d="M134.8 102L142.8 91L148.8 97L156.8 89L156.8 102Z"/>
+<path fill="#5edb8b" d="M84 106L106 106L106 132L84 132Z"/>
+<circle cx="99" cy="114" r="3.4" fill="#aee8b8"/>
+<path fill="#4a9f70" d="M84 132L92 121L98 127L106 119L106 132Z"/>
+<path fill="#b794ff" d="M109.4 106L131.4 106L131.4 132L109.4 132Z"/>
+<circle cx="124.4" cy="114" r="3.4" fill="#dbc4f2"/>
+<path fill="#886ec1" d="M109.4 132L117.4 121L123.4 127L131.4 119L131.4 132Z"/>
+<path fill="#3a3a6a" d="M134.8 106L156.8 106L156.8 132L134.8 132Z"/>
+<circle cx="149.8" cy="114" r="3.4" fill="#9c97a7"/>
+<path fill="#302f59" d="M134.8 132L142.8 121L148.8 127L156.8 119L156.8 132Z"/>
+<path fill="#14121e" d="M80 140L160 140L160 182L80 182Z"/>
+<circle cx="120" cy="162" r="7" fill="#3a3a4a"/>
+<path fill="none" stroke="#ff7a7a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M56 70L56 84"/>
+<circle cx="56" cy="92" r="2.6" fill="#ff7a7a"/>
+<path fill="none" stroke="#ff7a7a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M186 86L186 100"/>
+<circle cx="186" cy="108" r="2.6" fill="#ff7a7a"/>
+</g>
+</svg>
