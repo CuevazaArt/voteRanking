@@ -52,9 +52,12 @@ export default function TrendCarousel({ trends }: { trends: Trend[] }) {
   const seconds = Math.round(durations[current] / 1000);
 
   return (
+    // Un grupo y no una región: la sección "Tendencias" que lo contiene ya es
+    // la región con ese nombre, y dos regiones con el mismo nombre confunden
+    // a quien salta entre regiones con el lector de pantalla.
     <div
       className="carousel"
-      role="region"
+      role="group"
       aria-roledescription={T.carrusel.rol}
       aria-label={T.titulo}
       onKeyDown={onKeyDown}
