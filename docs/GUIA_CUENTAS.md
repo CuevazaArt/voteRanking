@@ -22,7 +22,7 @@ Notas:
 
 - **Vercel Hobby es para uso personal y no comercial.** Sirve para la alpha en Testnet. Antes de recibir dinero real hay que pasar al plan Pro ($20 al mes).
 - **Usa "Continuar con GitHub"** en los tres servicios: así no creas contraseñas nuevas y conectar el repositorio es más fácil.
-- **Ten a mano la dirección de tu cuenta de Testnet** (empieza con `r`), la que recibe los votos. Si no tienes una, créala en el faucet oficial de XRPL: https://xrpl.org/resources/dev-tools/xrp-faucets. Solo vas a pegar la **dirección**; la clave secreta (la "seed", que empieza con `s`) no se pega en ningún lado.
+- **Ten a mano la dirección de tu cuenta de Testnet** (empieza con `r`), la que recibe los votos. Si no tienes una, créala en el faucet oficial de XRPL: https://xrpl.org/resources/dev-tools/xrp-faucets. Solo vas a pegar la **dirección**; la clave secreta (la "seed", que empieza con `s`) no se pega en ningún lado. Si la cuenta la creaste en Xaman, su clave secreta no empieza con `s`: son 8 filas de 6 números ("secret numbers"). Las dos formas se cuidan igual y ninguna se pega en ningún lado.
 - **Nunca pegues secretos en GitHub, en un PR ni en el chat.** El único secreto de esta guía es la cadena de conexión de Neon.
 - **Bitwarden es la fuente de verdad de los secretos.** Guarda la cadena de Neon en Bitwarden y cópiala a Render con el script de [SECRETOS.md](SECRETOS.md). También puedes pegarla a mano en Render la primera vez; el script la mantiene al día después.
 

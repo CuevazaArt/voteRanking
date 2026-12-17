@@ -1121,10 +1121,10 @@ export const EN: Textos = {
             "Your wallet's public name, like an account number. It starts with the letter r. It's safe to show it to anyone.",
         },
         {
-          palabra: "Secret phrase",
+          palabra: "Secret key",
           explicacion:
-            "The words Xaman gives you to recover your wallet. It's like the key to your house: "
-            + "whoever has it gets your wallet. {b:Never show it to anyone}.",
+            "The key to your wallet, the one you use to recover it. Xaman gives it to you as {b:secret numbers}: "
+            + "8 rows of 6 digits. Whoever has it gets your wallet. {b:Never show it to anyone}.",
         },
         {
           palabra: "Sign",
@@ -1142,8 +1142,8 @@ export const EN: Textos = {
       lista: [
         "Install {b:Xaman} on your phone from the official app store. It's free.",
         "Open Xaman and create a new account. Use it only for playing, never one that holds real XRP.",
-        "Xaman will show you your secret phrase. Write it on paper and keep it safe. "
-        + "{b:Don't take a photo of it or share it}: neither voteRanking nor any support team will ever ask for it.",
+        "Xaman will show you your secret numbers: 8 rows of 6 digits. Write them on paper and keep them safe. "
+        + "{b:Don't take a photo of them or share them}: neither voteRanking nor any support team will ever ask for them.",
         "Turn on test mode: in Xaman open {b:Settings}, then {b:Advanced}, and turn on {b:Developer mode}.",
         "Switch to the practice network: on {b:Home}, tap the network button at the top right and choose {b:XRPL Testnet}.",
         "Get your test XRP: on {b:Home}, tap {b:Activate your account} and then {b:Activate account}. "
@@ -1172,7 +1172,7 @@ export const EN: Textos = {
     cuidado: {
       titulo: "Three rules to stay safe",
       lista: [
-        "Your secret phrase is yours alone. If someone asks for it, it's a trap.",
+        "Your secret key is yours alone. If someone asks for it, it's a trap.",
         "voteRanking never sees your keys: only your address and the votes you sign.",
         "Only sign what you understand. If Xaman shows a different network or amount, cancel.",
       ],
@@ -1201,8 +1201,16 @@ export const EN: Textos = {
         {
           pregunta: "What if I lose my phone?",
           respuesta:
-            "Install Xaman on the new one and recover your wallet with your secret phrase. Without the phrase there's no way "
-            + "to get it back: that's why it goes on paper.",
+            "Install Xaman on the new one and recover your wallet with your secret numbers. Without them there's no way "
+            + "to get it back: that's why they go on paper.",
+        },
+        {
+          pregunta: "I saw a key that starts with \"s\". Is it mine?",
+          respuesta:
+            "A secret key can look three ways, depending on where the account was made. Xaman gives 8 rows of 6 digits. "
+            + "The xrpl.org faucet, if you ask it for a new account, shows a key that starts with \"s\". Other wallets "
+            + "give a phrase of 12 or 24 words. If you made your account in Xaman, your key is your numbers: an \"s\" key "
+            + "from the faucet belongs to a different account. All three need the same care, and you never show any of them to anyone.",
         },
         {
           pregunta: "What does voteRanking see from my wallet?",

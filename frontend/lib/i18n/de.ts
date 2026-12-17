@@ -1151,10 +1151,10 @@ export const DE: Textos = {
             "Der öffentliche Name deiner Wallet, wie eine Kontonummer. Sie beginnt mit dem Buchstaben r. Du kannst sie ruhig zeigen.",
         },
         {
-          palabra: "Geheimer Satz",
+          palabra: "Geheimer Schlüssel",
           explicacion:
-            "Die Wörter, die Xaman dir gibt, um deine Wallet wiederherzustellen. Sie sind wie dein Haustürschlüssel: "
-            + "Wer sie hat, bekommt deine Wallet. {b:Zeig sie niemals jemandem}.",
+            "Der Schlüssel zu deiner Wallet, mit dem du sie wiederherstellst. Xaman gibt ihn dir als {b:geheime Zahlen}: "
+            + "8 Reihen mit je 6 Ziffern. Wer ihn hat, bekommt deine Wallet. {b:Zeig ihn niemals jemandem}.",
         },
         {
           palabra: "Signieren",
@@ -1172,8 +1172,8 @@ export const DE: Textos = {
       lista: [
         "Installier {b:Xaman} aus dem offiziellen App-Store auf deinem Handy. Es ist kostenlos.",
         "Öffne Xaman und leg ein neues Konto an. Nutz es nur zum Ausprobieren, nie eines mit echtem XRP.",
-        "Xaman zeigt dir deinen geheimen Satz. Schreib ihn auf Papier und bewahr ihn gut auf. "
-        + "{b:Mach kein Foto davon und teil ihn nicht}: Weder voteRanking noch ein Support wird dich je danach fragen.",
+        "Xaman zeigt dir deine geheimen Zahlen: 8 Reihen mit je 6 Ziffern. Schreib sie auf Papier und bewahr sie gut auf. "
+        + "{b:Mach kein Foto davon und teil sie nicht}: Weder voteRanking noch ein Support wird dich je danach fragen.",
         "Schalte den Testmodus ein: Öffne in Xaman {b:Settings}, dann {b:Advanced}, und schalte {b:Developer mode} ein.",
         "Wechsle ins Übungsnetz: Tippe auf {b:Home} oben rechts auf den Netzwerk-Knopf und wähle {b:XRPL Testnet}.",
         "Hol dir Test-XRP: Tippe auf {b:Home} auf {b:Activate your account} und dann auf {b:Activate account}. "
@@ -1202,7 +1202,7 @@ export const DE: Textos = {
     cuidado: {
       titulo: "Drei Regeln für deine Sicherheit",
       lista: [
-        "Dein geheimer Satz gehört nur dir. Wenn jemand danach fragt, ist es eine Falle.",
+        "Dein geheimer Schlüssel gehört nur dir. Wenn jemand danach fragt, ist es eine Falle.",
         "voteRanking sieht nie deine Schlüssel: nur deine Adresse und die Stimmen, die du signierst.",
         "Signier nur, was du verstehst. Zeigt Xaman ein anderes Netz oder einen anderen Betrag, brich ab.",
       ],
@@ -1231,8 +1231,16 @@ export const DE: Textos = {
         {
           pregunta: "Was, wenn ich mein Handy verliere?",
           respuesta:
-            "Installier Xaman auf dem neuen Handy und stell deine Wallet mit deinem geheimen Satz wieder her. Ohne den Satz "
-            + "geht das nicht: Deshalb gehört er auf Papier.",
+            "Installier Xaman auf dem neuen Handy und stell deine Wallet mit deinen geheimen Zahlen wieder her. Ohne sie "
+            + "geht das nicht: Deshalb gehören sie auf Papier.",
+        },
+        {
+          pregunta: "Ich habe einen Schlüssel gesehen, der mit „s“ beginnt. Ist das meiner?",
+          respuesta:
+            "Ein geheimer Schlüssel kann drei Formen haben, je nachdem, wo das Konto erstellt wurde. Xaman gibt 8 Reihen mit je 6 Ziffern. "
+            + "Das Faucet von xrpl.org zeigt einen Schlüssel, der mit „s“ beginnt, wenn du dort ein neues Konto anlegst. Andere Wallets "
+            + "geben einen Satz aus 12 oder 24 Wörtern. Hast du dein Konto in Xaman erstellt, sind deine Zahlen dein Schlüssel: Ein "
+            + "„s“-Schlüssel aus dem Faucet gehört zu einem anderen Konto. Alle drei schützt du gleich, und du zeigst keinen davon jemandem.",
         },
         {
           pregunta: "Was sieht voteRanking von meiner Wallet?",
