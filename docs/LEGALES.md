@@ -1,0 +1,38 @@
+# Soporte, términos y privacidad
+
+Tres páginas del sitio, en los seis idiomas, enlazadas desde el pie. Son las direcciones que pide la consola de Xaman para la app voteRanking:
+
+| Campo en la consola de Xaman | Página | Dirección en inglés |
+|---|---|---|
+| Support URL | Soporte | https://voteranking.vercel.app/en/soporte |
+| Terms of Service URL | Términos de uso (con la política de contenido y retiro) | https://voteranking.vercel.app/en/terminos |
+| Privacy Policy URL | Aviso de privacidad | https://voteranking.vercel.app/en/privacidad |
+
+Como en el resto del sitio, el resto de la dirección no se traduce: `/es/soporte`, `/ja/terminos`, `/de/privacidad`.
+
+## Versión provisional
+
+Términos y privacidad publican los **borradores** de `docs/legal/` (`terminos-de-uso.md`, `contenido-y-retiro.md` y `privacidad.md`) sin añadir nada: solo quitan las rutas del repositorio y ponen enlaces del sitio. Siguen sin revisión de un abogado, y por eso las dos páginas abren con un aviso de **versión provisional** que repite lo que dicen los propios borradores (no es un documento vigente ni consejo legal) y la fecha del borrador. En los idiomas traducidos el aviso añade que la traducción también es borrador.
+
+Si cambia un borrador de `docs/legal/`, se cambia también `frontend/lib/legales/es.ts` y los otros cinco idiomas. La prueba `lib/legales/legales.test.ts` avisa si un borrador gana un apartado que la página no tiene.
+
+Soporte no es un texto legal: ayuda a conectar Xaman y votar en la Testnet, dice qué hacer cuando algo falla y lleva a la guía de wallet, a la ayuda oficial de Xaman y al formulario de contacto. No lleva el aviso.
+
+## Dónde viven
+
+- **Los textos:** `frontend/lib/legales/` (`es.ts` es el de origen; `en.ts`, `ja.ts`, `ko.ts`, `pt.ts`, `de.ts` con la misma forma). Viven aparte de los diccionarios de la interfaz porque son largos y solo los usan páginas del servidor: no viajan al navegador.
+- **Las páginas:** `frontend/app/[lang]/soporte`, `terminos` y `privacidad`, sobre el armazón `components/PaginaLegal.tsx` (título con dibujo, aviso, índice de apartados y una tarjeta por apartado).
+- **Los dibujos:** `components/DibujosLegales.tsx`, propios y con la identidad Verbena: un farolito que alumbra un celular con palomita (soporte), un pergamino de papel picado con un lápiz que escribe (términos) y un candado con cempasúchil junto a tres bloques de cadena (privacidad). Se mueven solo con CSS (clases `.dl-*`), así que obedecen el botón de pausar animaciones y el "reducir movimiento" del sistema; quietos se ven completos.
+
+Las frases pueden traer marcas (`lib/i18n/rico.ts`): `{b:…}` para negritas, `{guia:…}`, `{contacto:…}`, `{terminos:…}`, `{privacidad:…}`, `{politica:…}`, `{misVotos:…}`, `{ayudaXaman:…}`, `{grifo:…}` para enlaces, y `{motivoDatos}`, `{motivoRetiro}`, `{motivoFalla}`, que se cambian por el nombre del motivo tal como sale en el formulario de contacto.
+
+## Pruebas
+
+- `lib/legales/legales.test.ts`: cada idioma con la misma forma y las mismas marcas que el español, sin textos vacíos, sin correos ni rutas del repositorio, sin frases que se quedaron en español, y con todos los apartados de los borradores.
+- `compilado/legales.test.ts` (después de `npm run build`): las 18 páginas existen, en su idioma, con su dibujo con nombre, con el aviso donde toca y con los tres enlaces del pie.
+- `compilado/accesibilidad.test.ts` pasa axe a las tres páginas en inglés, a términos en español y a privacidad en japonés.
+
+## Pendiente
+
+- La revisión de un abogado de los tres borradores, y lo que los propios borradores dejan por definir: entidad responsable, correo de contacto, jurisdicción, ley aplicable y cuánto se guardan los mensajes de contacto.
+- Que una persona que hable cada idioma revise las traducciones.

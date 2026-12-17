@@ -12,3 +12,5 @@ Principio rector: **autoprotector pero a la vez permisivo**. Protege al proyecto
 | [privacidad.md](privacidad.md) | Qué datos se tratan y qué es público en XRPL. |
 
 Pendiente de definir antes de publicar: jurisdicción, entidad legal responsable, edad mínima, datos de contacto y ley aplicable.
+
+Términos (con la política de contenido y retiro) y privacidad se publican en el sitio como **versión provisional**, en `/terminos` y `/privacidad` de cada idioma: ver [docs/LEGALES.md](../LEGALES.md). Si cambias un borrador, cambia también `frontend/lib/legales/`.
