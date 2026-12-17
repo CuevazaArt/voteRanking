@@ -217,13 +217,13 @@ def aguila_real(l: Lienzo) -> None:
     _estrellas(l, ((70, 52, 5), (172, 50, 6)))
 
 
-ORDEN = ["ajolote", "pulpo", "colibri", "tardigrado", "ballena-azul", "jaguar", "cuervo", "mariposa-monarca",
-         "elefante", "aguila-real"]
+ORDEN = ["axolotl", "octopus", "hummingbird", "tardigrade", "blue-whale", "jaguar", "raven", "monarch-butterfly",
+         "elephant", "golden-eagle"]
 
-registrar("animal-mas-asombroso", ORDEN, {
-    "tardigrado": (CEMPASUCHIL, "Tardígrado", "A plump lilac tardigrade with eight stubby legs and tiny claws, walking on a leaf of moss.", tardigrado),
+registrar("most-amazing-animal", ORDEN, {
+    "tardigrade": (CEMPASUCHIL, "Tardígrado", "A plump lilac tardigrade with eight stubby legs and tiny claws, walking on a leaf of moss.", tardigrado),
     "jaguar": (TURQUESA, "Jaguar", "A jaguar's face seen from the front, golden with dark rosettes and green eyes, among jungle leaves.", jaguar),
-    "cuervo": (ROSA, "Cuervo", "A raven perched on a branch against a full moon, with a twig in its beak.", cuervo),
-    "elefante": (LIMA, "Elefante", "An elephant and her calf walking across the savanna at sunset.", elefante),
-    "aguila-real": (JACARANDA, "Águila real", "A golden eagle with its wings spread wide over snowy mountains.", aguila_real),
+    "raven": (ROSA, "Cuervo", "A raven perched on a branch against a full moon, with a twig in its beak.", cuervo),
+    "elephant": (LIMA, "Elefante", "An elephant and her calf walking across the savanna at sunset.", elefante),
+    "golden-eagle": (JACARANDA, "Águila real", "A golden eagle with its wings spread wide over snowy mountains.", aguila_real),
 })

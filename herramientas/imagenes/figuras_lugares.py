@@ -438,18 +438,18 @@ AVISO_PERU = "Perú regula el uso comercial de la imagen de Machu Picchu; revisa
 AVISO_CAMBOYA = "Angkor Wat es símbolo nacional de Camboya (está en su bandera); revisar con abogado su uso en un sitio con apoyos."
 AVISO_EGIPTO = "Egipto regula las réplicas de sus antigüedades; revisar con abogado si aplica a un dibujo propio de la Gran Pirámide."
 
-registrar("maravilla-del-mundo-antiguo", ["gran-piramide-de-guiza", "jardines-colgantes", "coloso-de-rodas", "faro-de-alejandria",
-                                          "templo-de-artemisa", "estatua-de-zeus", "mausoleo-de-halicarnaso"], {
-    "gran-piramide-de-guiza": (TURQUESA, "Gran Pirámide de Guiza", "The Great Pyramid at sunset, with two smaller pyramids behind it and a small caravan crossing the sand.", gran_piramide, AVISO_EGIPTO),
-    "jardines-colgantes": (CEMPASUCHIL, "Jardines Colgantes de Babilonia", "Stone terraces stacked like a staircase, covered in hanging vines and flowers, with palm trees on top and a waterfall at the side.", jardines_colgantes),
-    "coloso-de-rodas": (TURQUESA, "Coloso de Rodas", "A giant bronze figure standing with legs apart over a harbor entrance while a small ship sails beneath it.", coloso_de_rodas),
-    "faro-de-alejandria": (ROSA, "Faro de Alejandría", "A tall three-level stone lighthouse with a fire on top sending beams of light over the night sea.", faro_de_alejandria),
-    "templo-de-artemisa": (JACARANDA, "Templo de Artemisa", "A white marble Greek temple with a row of columns and a triangular pediment, between two cypress trees.", templo_de_artemisa),
-    "estatua-de-zeus": (TURQUESA, "Estatua de Zeus en Olimpia", "A huge seated figure of gold and ivory on a throne, holding a scepter, inside a temple.", estatua_de_zeus),
-    "mausoleo-de-halicarnaso": (CEMPASUCHIL, "Mausoleo de Halicarnaso", "A tall tomb with a stone base, a ring of columns and a stepped roof crowned by a bronze chariot.", mausoleo_de_halicarnaso),
+registrar("greatest-ancient-wonder", ["great-pyramid-of-giza", "hanging-gardens-of-babylon", "colossus-of-rhodes", "lighthouse-of-alexandria",
+                                          "temple-of-artemis", "statue-of-zeus", "mausoleum-at-halicarnassus"], {
+    "great-pyramid-of-giza": (TURQUESA, "Gran Pirámide de Guiza", "The Great Pyramid at sunset, with two smaller pyramids behind it and a small caravan crossing the sand.", gran_piramide, AVISO_EGIPTO),
+    "hanging-gardens-of-babylon": (CEMPASUCHIL, "Jardines Colgantes de Babilonia", "Stone terraces stacked like a staircase, covered in hanging vines and flowers, with palm trees on top and a waterfall at the side.", jardines_colgantes),
+    "colossus-of-rhodes": (TURQUESA, "Coloso de Rodas", "A giant bronze figure standing with legs apart over a harbor entrance while a small ship sails beneath it.", coloso_de_rodas),
+    "lighthouse-of-alexandria": (ROSA, "Faro de Alejandría", "A tall three-level stone lighthouse with a fire on top sending beams of light over the night sea.", faro_de_alejandria),
+    "temple-of-artemis": (JACARANDA, "Templo de Artemisa", "A white marble Greek temple with a row of columns and a triangular pediment, between two cypress trees.", templo_de_artemisa),
+    "statue-of-zeus": (TURQUESA, "Estatua de Zeus en Olimpia", "A huge seated figure of gold and ivory on a throne, holding a scepter, inside a temple.", estatua_de_zeus),
+    "mausoleum-at-halicarnassus": (CEMPASUCHIL, "Mausoleo de Halicarnaso", "A tall tomb with a stone base, a ring of columns and a stepped roof crowned by a bronze chariot.", mausoleo_de_halicarnaso),
 })
 
-registrar("sitio-arqueologico-mas-impresionante", ["teotihuacan", "chichen-itza", "palenque", "monte-alban", "machu-picchu",
+registrar("most-impressive-archaeological-site", ["teotihuacan", "chichen-itza", "palenque", "monte-alban", "machu-picchu",
                                                    "petra", "angkor-wat", "stonehenge"], {
     "teotihuacan": (TURQUESA, "Teotihuacan", "A great stepped pyramid at dusk at the end of a long avenue, with a smaller pyramid and mountains behind.", teotihuacan, AVISO_MEXICO),
     "chichen-itza": (ROSA, "Chichén Itzá", "A stepped pyramid with a central staircase and a temple on top, with the zigzag shadow of a serpent on its stairs.", chichen_itza, AVISO_MEXICO),

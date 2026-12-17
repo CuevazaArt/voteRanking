@@ -63,5 +63,5 @@ test("un postulado sin dibujo no tiene imagen propia (lleva su emblema)", () => 
   assert.equal(imagenDe("no-existe"), null);
   assert.equal(imagenDe("constructor"), null);
   assert.equal(imagenDe("toString"), null);
-  assert.equal(imagenDe("ajolote")?.nombre, "Axolotl");
+  assert.equal(imagenDe("axolotl")?.nombre, "Axolotl");
 });

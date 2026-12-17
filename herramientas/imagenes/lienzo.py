@@ -1,6 +1,6 @@
 """Lienzo de papel picado: dibuja una vez y saca dos cosas iguales.
 
-- El SVG que usa la web (frontend/public/postulados/<slug>.svg).
+- El SVG que usa la web (frontend/public/candidates/<slug>.svg).
 - Una vista PNG para revisar el dibujo sin abrir un navegador (necesita
   Pillow; solo se usa con --vista).
 

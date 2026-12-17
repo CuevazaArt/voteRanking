@@ -22,7 +22,7 @@ FAREWELL = timedelta(hours=paradigma.FAREWELL_HOURS)
 
 
 def _kaiju(conn) -> int:
-    return catalog.ranking_id(conn, "kaiju", "mas-temible")
+    return catalog.ranking_id(conn, "kaiju", "most-fearsome")
 
 
 def _leaves_at(conn):
@@ -54,12 +54,12 @@ def test_the_countdown_starts_when_the_ranking_is_archived(store, portada, pool)
 
 def test_archiving_from_the_catalog_also_starts_it_at_once(pool, portada):
     with pool.connection() as conn:
-        catalog.add_ranking(conn, "kaiju", "mas-temible", "¿Qué kaiju es el más temible?", status="archived")
+        catalog.add_ranking(conn, "kaiju", "most-fearsome", "¿Qué kaiju es el más temible?", status="archived")
         archived_at = conn.execute("SELECT archived_at FROM rankings WHERE id = %s",
                                    (_kaiju(conn),)).fetchone()["archived_at"]
         assert _leaves_at(conn) == archived_at + FAREWELL
         # Si vuelve antes de que termine, la despedida se cancela en ese momento.
-        catalog.add_ranking(conn, "kaiju", "mas-temible", "¿Qué kaiju es el más temible?", status="voting")
+        catalog.add_ranking(conn, "kaiju", "most-fearsome", "¿Qué kaiju es el más temible?", status="voting")
         assert _leaves_at(conn) is None
 
 
@@ -67,9 +67,9 @@ def test_a_late_countdown_never_ends_in_the_past(pool, portada):
     """Si el archivo se hizo a mano y nadie calculó la despedida a tiempo, el
     tema sale cuando se calcula, nunca antes: no se le quitan votos que ya contaron."""
     with pool.connection() as conn:
-        conn.execute("UPDATE rankings SET status = 'archived' WHERE slug = 'mas-temible'")
+        conn.execute("UPDATE rankings SET status = 'archived' WHERE slug = 'most-fearsome'")
         conn.execute("UPDATE rankings SET archived_at = now() - interval '100 hours' "
-                     "WHERE slug = 'mas-temible'")
+                     "WHERE slug = 'most-fearsome'")
     with pool.connection() as conn:
         catalog.sync_general(conn)
         leaves, now = _leaves_at(conn), conn.execute("SELECT now() AS t").fetchone()["t"]
@@ -78,7 +78,7 @@ def test_a_late_countdown_never_ends_in_the_past(pool, portada):
 
 def test_an_archived_ranking_takes_no_more_votes(store, portada, pool):
     archived = _at(portada - DAY)
-    kaiju_vote = lambda tx, who, at: vote(tx, who, "godzilla", at, community="kaiju", ranking="mas-temible")  # noqa: E731
+    kaiju_vote = lambda tx, who, at: vote(tx, who, "godzilla", at, community="kaiju", ranking="most-fearsome")  # noqa: E731
     store.record_vote(kaiju_vote("A", "w1", portada - 2 * DAY))
     with pool.connection() as conn:
         catalog.archive_ranking(conn, _kaiju(conn), at=archived)
@@ -120,9 +120,9 @@ def test_when_the_topic_leaves_positions_and_history_update_at_once(store, porta
     store.ingest("xrpl-testnet", [
         general_vote("G1", "w1", "kaiju", now - 5 * DAY),
         general_vote("G2", "w2", "kaiju", now - 5 * DAY + 60),
-        general_vote("G3", "w3", "magos", now - 5 * DAY + 120),
+        general_vote("G3", "w3", "wizards", now - 5 * DAY + 120),
     ], None)
-    assert _standings(pool) == [("kaiju", 1), ("magos", 2), ("pilotos", 3)]
+    assert _standings(pool) == [("kaiju", 1), ("wizards", 2), ("drivers", 3)]
     archived = _at(now - 4 * DAY)
     with pool.connection() as conn:
         catalog.archive_ranking(conn, _kaiju(conn), at=archived)
@@ -132,12 +132,12 @@ def test_when_the_topic_leaves_positions_and_history_update_at_once(store, porta
     # El lector vuelve a mirar la cadena (sin votos nuevos): la salida se anota sola.
     reader = Store(pool, Rules(cost_unit=1000, move_cooldown_seconds=HOUR), cursor_save_seconds=3600)
     reader.ingest("xrpl-testnet", [], None)
-    assert _standings(pool) == [("magos", 1), ("pilotos", 2)]
-    assert _history(pool)[-2:] == [("magos", leaves, 1, 1, None), ("pilotos", leaves, 2, 0, None)]
+    assert _standings(pool) == [("wizards", 1), ("drivers", 2)]
+    assert _history(pool)[-2:] == [("wizards", leaves, 1, 1, None), ("drivers", leaves, 2, 0, None)]
 
     # El siguiente voto solo anota lo que cambió por él.
-    reader.ingest("xrpl-testnet", [general_vote("G4", "w4", "pilotos", int(time.time()) - HOUR)], None)
-    assert _history(pool)[-1][0] == "pilotos" and _history(pool)[-1][4] == "G4"
+    reader.ingest("xrpl-testnet", [general_vote("G4", "w4", "drivers", int(time.time()) - HOUR)], None)
+    assert _history(pool)[-1][0] == "drivers" and _history(pool)[-1][4] == "G4"
     assert all(h[4] in ("G4", None) for h in _history(pool) if h[1] > leaves)
 
     # Reconstruir de golpe da exactamente lo mismo, en el mismo orden.

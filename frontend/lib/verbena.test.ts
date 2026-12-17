@@ -70,6 +70,6 @@ test("los colores de las gráficas se distinguen del fondo y entre sí", () => {
     }
   }
   // El mismo postulado, el mismo color, siempre.
-  assert.equal(colorFor("ajolote"), colorFor("ajolote"));
-  assert.ok(PALETTE.includes(colorFor("ajolote")));
+  assert.equal(colorFor("axolotl"), colorFor("axolotl"));
+  assert.ok(PALETTE.includes(colorFor("axolotl")));
 });

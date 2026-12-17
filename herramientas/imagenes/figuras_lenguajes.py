@@ -494,12 +494,12 @@ def ensamblador(l: Lienzo) -> None:
 
 
 ORDEN = ["c", "c-plus-plus", "rust", "go", "zig", "python", "javascript", "typescript", "php", "java", "c-sharp",
-         "haskell", "lisp", "elixir", "solidity", "fortran", "cobol", "ensamblador"]
+         "haskell", "lisp", "elixir", "solidity", "fortran", "cobol", "assembly"]
 
 AVISO_NOMBRES = ("El dibujo es una metáfora propia, sin logo, mascota ni colores de marca. El nombre del lenguaje "
                  "puede ser marca registrada; revisar el uso de nombres con abogado junto con los demás del catálogo.")
 
-registrar("mejor-lenguaje", ORDEN, {
+registrar("best", ORDEN, {
     "c": (CEMPASUCHIL, "C", "A steel chisel resting on a half-carved block of granite with clean steps at the top.", c),
     "c-plus-plus": (TURQUESA, "C++", "A Gothic cathedral with towers from different eras, scaffolding on one tower and a crane still building.", c_plus_plus),
     "rust": (MANDARINA, "Rust", "An iron padlock with patches of reddish rust, locked around a heavy chain.", rust, AVISO_NOMBRES),
@@ -517,5 +517,5 @@ registrar("mejor-lenguaje", ORDEN, {
     "solidity": (CEMPASUCHIL, "Solidity", "A paper contract with a red wax seal, encased in a block of glass.", solidity),
     "fortran": (TURQUESA, "Fortran", "A stack of punched cards beside a ruler and a weather map with isobars and a front.", fortran),
     "cobol": (LIMA, "COBOL", "An old ledger open on a desk beside an office stamp and an ink pad.", cobol),
-    "ensamblador": (MANDARINA, "Ensamblador", "A circuit board seen through a magnifying glass while tweezers place a tiny chip.", ensamblador),
+    "assembly": (MANDARINA, "Ensamblador", "A circuit board seen through a magnifying glass while tweezers place a tiny chip.", ensamblador),
 })

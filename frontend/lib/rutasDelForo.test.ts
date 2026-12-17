@@ -15,7 +15,7 @@ test("las rutas del puente se traducen a las del lector", () => {
 
 test("lo que no está en la tabla no llega al lector", () => {
   assert.equal(rutaDelLector(["hilos"]), null);
-  assert.equal(rutaDelLector(["threads", "siete"]), null);
+  assert.equal(rutaDelLector(["threads", "seven"]), null);
   assert.equal(rutaDelLector(["posts"]), null);
   assert.equal(rutaDelLector([]), null);
 });

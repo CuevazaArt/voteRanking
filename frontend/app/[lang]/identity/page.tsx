@@ -23,8 +23,8 @@ const OSCUROS: readonly string[] = ["noche", "noche2"];
 // Postulados del catálogo que todavía no tienen dibujo: llevan su emblema.
 // Sus nombres, en el idioma de la página, vienen de t.nombres.
 const CON_EMBLEMA = [
-  "hidrogeno", "oro", "orion", "via-lactea", "jaguar", "jacaranda", "mole", "mango",
-  "azul", "espiral", "pi", "dragon", "silencio", "primavera", "viernes", "domingo",
+  "hydrogen", "gold", "orion", "milky-way", "jaguar", "jacaranda", "mole", "mango",
+  "blue", "spiral", "pi", "dragon", "silence", "spring", "friday", "sunday",
 ] as const;
 
 // La muestra viva de la identidad "Verbena" (docs/IDENTIDAD.md): todo lo que

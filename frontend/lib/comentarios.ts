@@ -41,7 +41,7 @@ export type ComentarioCompartido = {
 
 const parte = (s: string) => encodeURIComponent(s);
 
-/** La página propia de un comentario, sin idioma delante: "/r/planetas/general/comentario/12". */
+/** La página propia de un comentario, sin idioma delante: "/r/planets/general/comentario/12". */
 export function rutaDeComentario(community: string, ranking: string, id: number): string {
   return `/r/${parte(community)}/${parte(ranking)}/comment/${id}`;
 }

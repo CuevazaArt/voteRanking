@@ -47,7 +47,7 @@ test("los enlaces internos llevan el idioma delante y los de fuera no cambian", 
 });
 
 test("el botón lleva a la misma página en otro idioma", () => {
-  assert.equal(enOtroIdioma("/es/r/frutas/mejor-fruta", "ko"), "/ko/r/frutas/mejor-fruta");
+  assert.equal(enOtroIdioma("/es/r/fruits/mejor-fruta", "ko"), "/ko/r/fruits/mejor-fruta");
   assert.equal(enOtroIdioma("/es", "en"), "/en");
   assert.equal(enOtroIdioma("/es/forum?x=1", "de"), "/de/forum?x=1");
   assert.equal(enOtroIdioma("/perdida", "pt"), "/pt/perdida");

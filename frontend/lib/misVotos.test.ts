@@ -11,7 +11,7 @@ const fila = (candidate: string, votes: number, position: number) =>
   ({ candidate, name: candidate.toUpperCase(), votes, position, fans: votes, first_vote: votes ? 1 : null });
 
 const magos = (overrides: Partial<WalletRanking> = {}): WalletRanking => ({
-  community: "magos", community_name: "Magos", ranking: "mas-poderoso", title: "¿Qué mago es el más poderoso?",
+  community: "wizards", community_name: "Magos", ranking: "most-powerful", title: "¿Qué mago es el más poderoso?",
   season: 2, season_ends_at: new Date((AHORA + 3 * 86400 + 60) * 1000).toISOString(), last_vote: AHORA - 600,
   status: {
     votes: 3, paid_votes: 2, max_paid_votes: 10, next_cost_drops: 9000, season: 2,
@@ -82,7 +82,7 @@ test("en modo práctica el ranking se arma con los votos de este navegador", () 
   votar("D", "yo", "dumbledore", AHORA - 100, 0, true); // mueve su voto gratis
 
   const filas = [fila("merlin", 1, 1), fila("gandalf", 1, 2), fila("dumbledore", 0, 3)];
-  const ficha = { community: "magos", community_name: "Magos", ranking: "mas-poderoso", title: "Magos" };
+  const ficha = { community: "wizards", community_name: "Magos", ranking: "most-powerful", title: "Magos" };
   const temporada = { number: 2, ends_at: null };
   const r = rankingDePractica(ficha, temporada, filas, votos, "yo", reglas);
   assert.ok(r);
@@ -108,7 +108,7 @@ test("los rankings van del voto más reciente al más antiguo", () => {
 
 test("desde la última visita: quién subió, quién bajó y quién solo sumó votos", () => {
   const antes = foto([miRanking(magos(), AHORA)], AHORA);
-  assert.deepEqual(antes.lugares["magos/mas-poderoso/2"], { gandalf: { lugar: 2, votos: 6 }, dumbledore: { lugar: 3, votos: 2 } });
+  assert.deepEqual(antes.lugares["wizards/most-powerful/2"], { gandalf: { lugar: 2, votos: 6 }, dumbledore: { lugar: 3, votos: 2 } });
 
   // Gandalf alcanza el primer lugar; Dumbledore suma votos sin moverse.
   const despues = miRanking(magos({
@@ -147,6 +147,6 @@ test("una foto guardada rota cuenta como sin foto", () => {
     assert.equal(leerFoto(rota), null, String(rota));
   }
   // Una foto con datos raros dentro no rompe la comparación.
-  const rara = leerFoto('{"at":5,"lugares":{"magos/mas-poderoso/2":{"gandalf":{"lugar":"x"},"__proto__":{"lugar":1,"votos":1}}}}');
+  const rara = leerFoto('{"at":5,"lugares":{"wizards/most-powerful/2":{"gandalf":{"lugar":"x"},"__proto__":{"lugar":1,"votos":1}}}}');
   assert.deepEqual(cambios(rara, miRanking(magos(), AHORA)), []);
 });

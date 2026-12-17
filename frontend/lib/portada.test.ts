@@ -29,27 +29,27 @@ test("hitos de votos", () => {
 });
 
 test("niveles de fiesta", () => {
-  const before = snap(["magos", 5], ["kaiju", 4], ["pilotos", 1]);
+  const before = snap(["wizards", 5], ["kaiju", 4], ["drivers", 1]);
   // La primera foto no festeja: no sabemos qué cambió.
   assert.equal(partyLevel(null, before).level, 0);
   // Sin votos nuevos, nada.
   assert.equal(partyLevel(before, before).level, 0);
   // Un voto que no mueve lugares: chispa, sobre quien lo recibió.
-  const spark = partyLevel(before, snap(["magos", 5], ["kaiju", 4], ["pilotos", 2]));
-  assert.deepEqual([spark.level, spark.candidate], [1, "pilotos"]);
+  const spark = partyLevel(before, snap(["wizards", 5], ["kaiju", 4], ["drivers", 2]));
+  assert.deepEqual([spark.level, spark.candidate], [1, "drivers"]);
   // Alguien adelanta un lugar sin tocar el primero: ola.
-  const wave = partyLevel(snap(["magos", 5], ["kaiju", 4], ["pilotos", 3]),
-    snap(["magos", 5], ["pilotos", 5], ["kaiju", 4]));
-  assert.deepEqual([wave.level, wave.candidate], [2, "pilotos"]);
-  assert.deepEqual(wave.reason, { kind: "climbed", name: "pilotos", position: 2 });
-  assert.equal(partyReasonText(wave.reason!, FIESTA), "pilotos subió al 2º lugar");
+  const wave = partyLevel(snap(["wizards", 5], ["kaiju", 4], ["drivers", 3]),
+    snap(["wizards", 5], ["drivers", 5], ["kaiju", 4]));
+  assert.deepEqual([wave.level, wave.candidate], [2, "drivers"]);
+  assert.deepEqual(wave.reason, { kind: "climbed", name: "drivers", position: 2 });
+  assert.equal(partyReasonText(wave.reason!, FIESTA), "drivers subió al 2º lugar");
   // Racha: diez votos o más en diez minutos.
-  assert.equal(partyLevel(before, snap(["magos", 6], ["kaiju", 4], ["pilotos", 1]), { votesLast10m: 10 }).level, 2);
+  assert.equal(partyLevel(before, snap(["wizards", 6], ["kaiju", 4], ["drivers", 1]), { votesLast10m: 10 }).level, 2);
   // Nuevo primer lugar: fiesta.
   const party = partyLevel(before, { rows: [
     { candidate: "kaiju", name: "Kaiju", votes: 6, position: 1 },
-    { candidate: "magos", votes: 5, position: 2 },
-    { candidate: "pilotos", votes: 1, position: 3 },
+    { candidate: "wizards", votes: 5, position: 2 },
+    { candidate: "drivers", votes: 1, position: 3 },
   ] });
   assert.equal(party.level, 3);
   assert.equal(partyReasonText(party.reason!, FIESTA), "Kaiju pasó al primer lugar");

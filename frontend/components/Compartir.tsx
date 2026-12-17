@@ -15,7 +15,7 @@ import { useRuta, useTextos } from "./Idioma";
 const SITIO = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
 
 type Destino = {
-  /** La página que se comparte, sin idioma delante: "/r/planetas/general". */
+  /** La página que se comparte, sin idioma delante: "/r/planets/general". */
   destino: string;
   /** El texto que viaja con el enlace. */
   texto: string;

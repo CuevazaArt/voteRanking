@@ -407,9 +407,9 @@ def test_hiding_a_nomination_thread_hides_its_name(forum):
     admin = enter(forum, ADMIN, t0)
     forum.set_role(admin, MOD, "moderator", now=t0)
     ana, fan = enter(forum, MOD, t0), enter(forum, FANS[0], t0)
-    forum.create_ranking(admin, "dragones", "mas-temido", "¿Cuál es el dragón más temido?", now=t0)
-    bad = forum.nominate(fan, "dragones", "mas-temido", "Nombre Ofensivo", "Una postulación de mal gusto", now=t0)
-    forum.nominate(fan, "dragones", "mas-temido", "Smaug", "El dragón de El Hobbit", now=t0)
+    forum.create_ranking(admin, "dragones", "most-dreaded", "¿Cuál es el dragón más temido?", now=t0)
+    bad = forum.nominate(fan, "dragones", "most-dreaded", "Nombre Ofensivo", "Una postulación de mal gusto", now=t0)
+    forum.nominate(fan, "dragones", "most-dreaded", "Smaug", "El dragón de El Hobbit", now=t0)
 
     forum.moderate(ana, "thread", bad["thread_id"], "hide", "Nombre ofensivo", t0)
     t1 = at("2027-01-19 09:00")
@@ -417,7 +417,7 @@ def test_hiding_a_nomination_thread_hides_its_name(forum):
 
     # El público (con o sin sesión) ve que hubo una postulación, sin su nombre.
     for viewer in (None, fan):
-        noms = forum.cycle("dragones", "mas-temido", viewer, t1)["nominations"]
+        noms = forum.cycle("dragones", "most-dreaded", viewer, t1)["nominations"]
         veiled = next(n for n in noms if n["id"] == bad["id"])
         assert veiled["hidden"] is True and veiled["name"] == ""
         assert veiled["slug"] is None and veiled["reason"] is None
@@ -430,7 +430,7 @@ def test_hiding_a_nomination_thread_hides_its_name(forum):
     assert "Nombre Ofensivo" not in str(forum.log(viewer=fan))
 
     # El equipo lo sigue viendo todo.
-    noms = forum.cycle("dragones", "mas-temido", ana, t1)["nominations"]
+    noms = forum.cycle("dragones", "most-dreaded", ana, t1)["nominations"]
     assert next(n for n in noms if n["id"] == bad["id"])["name"] == "Nombre Ofensivo"
     for team in (ana, admin):
         entry = next(e for e in forum.log(viewer=team) if e["target_kind"] == "nomination")
@@ -438,7 +438,7 @@ def test_hiding_a_nomination_thread_hides_its_name(forum):
 
     # Si se restaura el hilo, el nombre vuelve a verse.
     forum.moderate(ana, "thread", bad["thread_id"], "restore", "Lo revisamos otra vez", t1)
-    noms = forum.cycle("dragones", "mas-temido", None, t1)["nominations"]
+    noms = forum.cycle("dragones", "most-dreaded", None, t1)["nominations"]
     assert next(n for n in noms if n["id"] == bad["id"])["name"] == "Nombre Ofensivo"
 
 
@@ -454,8 +454,8 @@ def test_a_ranking_goes_through_the_whole_cycle(pool, store, forum, chain):
 
     # 1. El admin crea el ranking: abre la ronda fundadora.
     with pytest.raises(ForumError):
-        forum.create_ranking(fans[0], "dragones", "mas-temido", "¿Cuál es el dragón más temido?", now=t0)
-    cycle = forum.create_ranking(admin, "dragones", "mas-temido", "¿Cuál es el dragón más temido?",
+        forum.create_ranking(fans[0], "dragones", "most-dreaded", "¿Cuál es el dragón más temido?", now=t0)
+    cycle = forum.create_ranking(admin, "dragones", "most-dreaded", "¿Cuál es el dragón más temido?",
                                  community_name="Dragones", now=t0)
     assert cycle["ranking"]["stage"] == "nomination"
     assert cycle["current_round"]["phase"] == "nomination"
@@ -463,19 +463,19 @@ def test_a_ranking_goes_through_the_whole_cycle(pool, store, forum, chain):
     assert cycle["current_round"]["closes_at"] == "2027-01-25T12:00:00Z"
 
     # 2. Los fans postulan; postular es apoyar. No se repite un nombre.
-    smaug = forum.nominate(fans[0], "dragones", "mas-temido", "Smaug", "El dragón de El Hobbit", now=t0)
-    drogon = forum.nominate(fans[1], "dragones", "mas-temido", "Drogon", "El más grande de los tres", now=t0)
-    alduin = forum.nominate(fans[2], "dragones", "mas-temido", "Alduin", "Devorador de mundos", now=t0)
-    dup = forum.nominate(fans[3], "dragones", "mas-temido", "Smaug el Dorado", "Es el mismo que Smaug", now=t0)
+    smaug = forum.nominate(fans[0], "dragones", "most-dreaded", "Smaug", "El dragón de El Hobbit", now=t0)
+    drogon = forum.nominate(fans[1], "dragones", "most-dreaded", "Drogon", "El más grande de los tres", now=t0)
+    alduin = forum.nominate(fans[2], "dragones", "most-dreaded", "Alduin", "Devorador de mundos", now=t0)
+    dup = forum.nominate(fans[3], "dragones", "most-dreaded", "Smaug el Dorado", "Es el mismo que Smaug", now=t0)
     with pytest.raises(ForumError) as same:
-        forum.nominate(fans[4], "dragones", "mas-temido", "SMAUG", "Repetido en mayúsculas", now=t0)
+        forum.nominate(fans[4], "dragones", "most-dreaded", "SMAUG", "Repetido en mayúsculas", now=t0)
     assert code(same) == "duplicate"
     forum.support(fans[3], smaug["id"], True, t0)
     forum.support(fans[4], smaug["id"], True, t0)
     forum.support(fans[4], drogon["id"], True, t0)
     forum.support(fans[4], drogon["id"], False, t0)
 
-    noms = {n["name"]: n for n in forum.cycle("dragones", "mas-temido", fans[4], t0)["nominations"]}
+    noms = {n["name"]: n for n in forum.cycle("dragones", "most-dreaded", fans[4], t0)["nominations"]}
     assert noms["Smaug"]["supports"] == 3 and noms["Smaug"]["supported"] is True
     assert noms["Drogon"]["supports"] == 1 and noms["Drogon"]["supported"] is False
     # Cada postulación tiene su hilo para discutirla.
@@ -484,9 +484,9 @@ def test_a_ranking_goes_through_the_whole_cycle(pool, store, forum, chain):
     # 3. Cierra la postulación: ya no se postula, empieza la curación.
     t1 = at("2027-01-19 09:00")
     with pytest.raises(ForumError) as closed:
-        forum.nominate(fans[4], "dragones", "mas-temido", "Tiamat", "Llegué tarde", now=t1)
+        forum.nominate(fans[4], "dragones", "most-dreaded", "Tiamat", "Llegué tarde", now=t1)
     assert code(closed) == "not_nominating"
-    assert forum.cycle("dragones", "mas-temido", None, t1)["ranking"]["stage"] == "curation"
+    assert forum.cycle("dragones", "most-dreaded", None, t1)["ranking"]["stage"] == "curation"
 
     # 4. El equipo cura, siempre con motivo. Un fan no puede.
     with pytest.raises(ForumError):
@@ -501,70 +501,70 @@ def test_a_ranking_goes_through_the_whole_cycle(pool, store, forum, chain):
     # 5. La lista no se cierra antes de tiempo ni con postulaciones sin decidir.
     t2 = at("2027-01-26 10:00")
     with pytest.raises(ForumError) as early:
-        forum.close_round(admin, "dragones", "mas-temido", t1)
+        forum.close_round(admin, "dragones", "most-dreaded", t1)
     assert code(early) == "curating"
     with pytest.raises(ForumError) as pending:
-        forum.close_round(admin, "dragones", "mas-temido", t2)
+        forum.close_round(admin, "dragones", "most-dreaded", t2)
     assert code(pending) == "pending"
     # Hasta que el admin cierra, la gente sigue viendo la curación.
-    assert forum.cycle("dragones", "mas-temido", None, t2)["current_round"]["phase"] == "curation"
+    assert forum.cycle("dragones", "most-dreaded", None, t2)["current_round"]["phase"] == "curation"
     forum.decide(ana, alduin["id"], "reject", "Es de otro universo que este ranking no cubre", now=t2)
     with pytest.raises(ForumError):
-        forum.close_round(ana, "dragones", "mas-temido", t2)  # cerrar es del admin
+        forum.close_round(ana, "dragones", "most-dreaded", t2)  # cerrar es del admin
 
-    closed = forum.close_round(admin, "dragones", "mas-temido", t2)
+    closed = forum.close_round(admin, "dragones", "most-dreaded", t2)
     assert closed["candidates"] == ["smaug", "drogon"]
-    assert closed["hash"] == ciclo.list_hash("dragones", "mas-temido", 1, t2, ["drogon", "smaug"])
-    assert closed["memo"] == ciclo.list_memo_hex("dragones", "mas-temido", 1, closed["hash"])
+    assert closed["hash"] == ciclo.list_hash("dragones", "most-dreaded", 1, t2, ["drogon", "smaug"])
+    assert closed["memo"] == ciclo.list_memo_hex("dragones", "most-dreaded", 1, closed["hash"])
 
     # La primera temporada va del cierre a la siguiente frontera trimestral.
     with pool.connection() as conn:
         seasons = conn.execute(
             "SELECT s.number, s.starts_at, s.ends_at FROM seasons s JOIN rankings r ON r.id = s.ranking_id "
-            "WHERE r.slug = 'mas-temido' ORDER BY s.number").fetchall()
-        status = conn.execute("SELECT status FROM rankings WHERE slug = 'mas-temido'").fetchone()["status"]
+            "WHERE r.slug = 'most-dreaded' ORDER BY s.number").fetchall()
+        status = conn.execute("SELECT status FROM rankings WHERE slug = 'most-dreaded'").fetchone()["status"]
     assert status == "voting"
     assert (seasons[0]["starts_at"], seasons[0]["ends_at"]) == (t2, at("2027-03-01 00:00"))
     assert seasons[1]["starts_at"] == at("2027-03-01 00:00") and len(seasons) == 5
-    assert forum.cycle("dragones", "mas-temido", None, t2)["ranking"]["stage"] == "voting"
+    assert forum.cycle("dragones", "most-dreaded", None, t2)["ranking"]["stage"] == "voting"
 
     # 6. Ya se puede votar por la lista final.
     assert store.record_vote(vote("v1", "rVotante1", "smaug", "2027-02-01 00:00",
-                                  community="dragones", ranking="mas-temido"))
+                                  community="dragones", ranking="most-dreaded"))
     assert not store.record_vote(vote("v2", "rVotante2", "alduin", "2027-02-01 00:00",
-                                      community="dragones", ranking="mas-temido"))
+                                      community="dragones", ranking="most-dreaded"))
     # (Las posiciones se leen "hasta ahora" y estas fechas son futuras: se
     # comprueba el veredicto de cada voto.)
 
     # 7. La huella de la lista se publica en XRPL y se comprueba.
     tx = "AB" * 32
     with pytest.raises(ForumError) as missing:
-        forum.anchor(admin, "dragones", "mas-temido", 1, tx, t2)
+        forum.anchor(admin, "dragones", "most-dreaded", 1, tx, t2)
     assert code(missing) == "bad_anchor"
     chain.txs[tx] = {"validated": True, "meta": {"TransactionResult": "tesSUCCESS"},
                      "tx_json": {"Account": PROJECT, "TransactionType": "AccountSet",
                                  "Memos": [closed["memo"]]}}
-    assert forum.anchor(admin, "dragones", "mas-temido", 1, tx.lower(), t2)["verified"] is True
-    rnd = forum.cycle("dragones", "mas-temido", None, t2)["rounds"][0]
+    assert forum.anchor(admin, "dragones", "most-dreaded", 1, tx.lower(), t2)["verified"] is True
+    rnd = forum.cycle("dragones", "most-dreaded", None, t2)["rounds"][0]
     assert rnd["list_verified"] is True and rnd["list_tx_hash"] == tx
     assert rnd["list_memo"] == closed["memo"]
 
     # 8. Al empezar la temporada 2 se abre sola la ronda de miembros nuevos.
     t3 = at("2027-03-02 12:00")
-    cycle = forum.cycle("dragones", "mas-temido", None, t3)
+    cycle = forum.cycle("dragones", "most-dreaded", None, t3)
     assert cycle["current_round"]["number"] == 2
     assert cycle["current_round"]["kind"] == "new_members"
     assert cycle["current_round"]["opens_at"] == "2027-03-01T00:00:00Z"
-    viserion = forum.nominate(fans[0], "dragones", "mas-temido", "Viserion", "Faltaba en la primera lista", now=t3)
+    viserion = forum.nominate(fans[0], "dragones", "most-dreaded", "Viserion", "Faltaba en la primera lista", now=t3)
     with pytest.raises(ForumError) as member:
-        forum.nominate(fans[1], "dragones", "mas-temido", "smaug", "Otra vez, por si acaso", now=t3)
+        forum.nominate(fans[1], "dragones", "most-dreaded", "smaug", "Otra vez, por si acaso", now=t3)
     assert code(member) == "already_member"
     t4 = at("2027-03-23 00:00")
     # Antes de cerrar la lista, votarlo no cuenta.
     assert not store.record_vote(vote("v3", "rVotante3", "viserion", "2027-03-10 00:00",
-                                      community="dragones", ranking="mas-temido"))
+                                      community="dragones", ranking="most-dreaded"))
     forum.decide(ana, viserion["id"], "approve", "Bien argumentado", slug="viserion", now=t4)
-    forum.close_round(admin, "dragones", "mas-temido", t4)
+    forum.close_round(admin, "dragones", "most-dreaded", t4)
     # El nuevo entra desde abajo, sin votos: su historia en la temporada 2
     # empieza al cerrar la lista.
     with pool.connection() as conn:
@@ -574,7 +574,7 @@ def test_a_ranking_goes_through_the_whole_cycle(pool, store, forum, chain):
             "FROM ranking_candidates rc JOIN nodes n ON n.id = rc.node_id WHERE n.slug = 'viserion'").fetchone()
     assert joined["joined_at"] == t4 and joined["from_round"] and joined["history"] >= 1
     assert store.record_vote(vote("v4", "rVotante3", "viserion", "2027-03-24 00:00",
-                                  community="dragones", ranking="mas-temido"))
+                                  community="dragones", ranking="most-dreaded"))
 
     actions = [e["action"] for e in forum.log(limit=100)]
     for expected in ("ranking_created", "nomination_approved", "nomination_merged", "nomination_rejected",

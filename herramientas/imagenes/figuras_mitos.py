@@ -319,14 +319,14 @@ def unicornio(l: Lienzo) -> None:
 AVISO_QUETZAL = ("Quetzalcóatl es figura religiosa y cultural viva para pueblos de México; aquí es un diseño propio, "
                  "no la copia de ningún relieve. Revisar con abogado y, de ser posible, con alguien de la cultura.")
 
-registrar("criatura-mitologica-mas-poderosa", ["quetzalcoatl", "dragon", "fenix", "kraken", "minotauro", "grifo", "nahual", "sirena", "unicornio"], {
+registrar("most-powerful-mythical-being", ["quetzalcoatl", "dragon", "phoenix", "kraken", "minotaur", "griffin", "nahual", "siren", "unicorn"], {
     "quetzalcoatl": (CEMPASUCHIL, "Quetzalcóatl", "A feathered serpent covered in green and turquoise feathers, with a plumed crest, in front of a golden sun.", quetzalcoatl, AVISO_QUETZAL),
     "dragon": (TURQUESA, "Dragón", "A red dragon with its wings open, standing on a hill under the moon.", dragon),
-    "fenix": (JACARANDA, "Fénix", "A bird of fire with flaming wings spread wide, rising from a nest of ashes.", fenix),
+    "phoenix": (JACARANDA, "Fénix", "A bird of fire with flaming wings spread wide, rising from a nest of ashes.", fenix),
     "kraken": (CEMPASUCHIL, "Kraken", "Huge purple tentacles rising from the sea around a small sailing ship.", kraken),
-    "minotauro": (TURQUESA, "Minotauro", "A small figure with a human body and a bull's head at the center of a round labyrinth.", minotauro),
-    "grifo": (ROSA, "Grifo", "A griffin in profile, with a lion's body and an eagle's head and raised wings.", grifo),
+    "minotaur": (TURQUESA, "Minotauro", "A small figure with a human body and a bull's head at the center of a round labyrinth.", minotauro),
+    "griffin": (ROSA, "Grifo", "A griffin in profile, with a lion's body and an eagle's head and raised wings.", grifo),
     "nahual": (LIMA, "Nahual", "A person standing under the moon whose long shadow on the grass has the shape of a jaguar.", nahual),
-    "sirena": (JACARANDA, "Sirena", "A siren with a turquoise fish tail sitting on a rock at sunset, with a ship in the distance.", sirena),
-    "unicornio": (ROSA, "Unicornio", "A white unicorn with a golden horn and lilac mane in a forest clearing full of flowers.", unicornio),
+    "siren": (JACARANDA, "Sirena", "A siren with a turquoise fish tail sitting on a rock at sunset, with a ship in the distance.", sirena),
+    "unicorn": (ROSA, "Unicornio", "A white unicorn with a golden horn and lilac mane in a forest clearing full of flowers.", unicornio),
 })

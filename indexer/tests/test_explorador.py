@@ -61,14 +61,14 @@ def test_example_catalog_follows_the_paradigm(pool, store):
     with pool.connection() as conn:
         # Una base que ya tenía la temporada 1 abierta, sin fin (como antes).
         catalog.load(conn, {
-            "nodes": [{"kind": "comunidad", "slug": "magos"}, {"kind": "candidato", "slug": "merlin"}],
-            "rankings": [{"community": "magos", "slug": "mas-poderoso", "title": "x",
+            "nodes": [{"kind": "comunidad", "slug": "wizards"}, {"kind": "candidato", "slug": "merlin"}],
+            "rankings": [{"community": "wizards", "slug": "most-powerful", "title": "x",
                           "seasons": [{"number": 1, "starts_at": "2026-12-01T00:00:00Z"}],
                           "candidates": ["merlin"]}],
         })
         catalog.load(conn, catalog.example())
         catalog.load(conn, catalog.example())  # repetir no duplica
-    seasons = store.ranking_info("magos", "mas-poderoso")["seasons"]
+    seasons = store.ranking_info("wizards", "most-powerful")["seasons"]
     assert [(s["number"], s["starts_at"], s["ends_at"]) for s in seasons] == [
         (1, "2026-12-01T00:00:00Z", "2027-03-01T00:00:00Z"),
         (2, "2027-03-01T00:00:00Z", "2027-06-01T00:00:00Z"),
@@ -102,16 +102,16 @@ def test_search(store, example):
     merlin = found["candidates"][0]
     assert merlin["name"] == "Merlin"
     assert {(r["community"], r["ranking"]) for r in merlin["rankings"]} == {
-        ("magos", "mas-poderoso"), ("magos", "mas-carismatico")}
-    # Sin acentos ni guiones: "mas poderoso" encuentra el slug "mas-poderoso".
-    assert [r["ranking"] for r in store.search("mas poderoso")["rankings"]] == ["mas-poderoso"]
+        ("wizards", "most-powerful"), ("wizards", "most-charismatic")}
+    # Sin acentos ni guiones: "most powerful" encuentra el slug "most-powerful".
+    assert [r["ranking"] for r in store.search("most powerful")["rankings"]] == ["most-powerful"]
     # Por comunidad: el general antes que sus dimensiones.
-    assert [r["ranking"] for r in store.search("pilotos")["rankings"]] == [
-        "mejor-de-la-historia", "mas-constante", "mas-veloz"]
+    assert [r["ranking"] for r in store.search("drivers")["rankings"]] == [
+        "greatest-of-all-time", "fastest", "most-consistent"]
     # Una dimensión se encuentra como nodo y por su ranking.
-    carisma = store.search("carisma")
-    assert [r["ranking"] for r in carisma["rankings"]] == ["mas-carismatico"]
-    assert [(n["slug"], n["kind"], n["rankings"]) for n in carisma["nodes"]] == [("carisma", "dimension", 1)]
+    carisma = store.search("charisma")
+    assert [r["ranking"] for r in carisma["rankings"]] == ["most-charismatic"]
+    assert [(n["slug"], n["kind"], n["rankings"]) for n in carisma["nodes"]] == [("charisma", "dimension", 1)]
     # Lo que empieza con el texto sale primero.
     assert [c["slug"] for c in store.search("ga")["candidates"]][:2] == ["gamera", "gandalf"]
 
@@ -132,14 +132,14 @@ def live(pool):
     season = [{"number": 1, "starts_at": start.isoformat()}]
     with pool.connection() as conn:
         catalog.load(conn, {
-            "nodes": [{"kind": "comunidad", "slug": "magos", "name": "Magos"},
+            "nodes": [{"kind": "comunidad", "slug": "wizards", "name": "Magos"},
                       {"kind": "comunidad", "slug": "kaiju", "name": "Kaiju"}]
                      + [{"kind": "candidato", "slug": s} for s in
                         ("merlin", "gandalf", "dumbledore", "godzilla", "mothra")],
             "rankings": [
-                {"community": "magos", "slug": "mas-poderoso", "title": "¿Qué mago es el más poderoso?",
+                {"community": "wizards", "slug": "most-powerful", "title": "¿Qué mago es el más poderoso?",
                  "seasons": season, "candidates": ["merlin", "gandalf", "dumbledore"]},
-                {"community": "kaiju", "slug": "mas-temible", "title": "¿Qué kaiju es el más temible?",
+                {"community": "kaiju", "slug": "most-fearsome", "title": "¿Qué kaiju es el más temible?",
                  "seasons": season, "candidates": ["godzilla", "mothra"]},
             ],
         })
@@ -152,26 +152,26 @@ def test_trends(store, live):
     store.record_vote(vote("A", "w1", "merlin", now - 10 * DAY))
     for i, wallet in enumerate(("k1", "k2", "k3")):
         store.record_vote(vote(f"K{i}", wallet, "godzilla", now - 20 * DAY, community="kaiju",
-                               ranking="mas-temible"))
+                               ranking="most-fearsome"))
     # En la última semana Dumbledore sube del 3º al 1º.
     store.record_vote(vote("B", "w2", "dumbledore", now - 2 * DAY))
     store.record_vote(vote("C", "w3", "dumbledore", now - 1 * DAY))
     trends = TestClient(create_app(store)).get("/trends", params={"days": 7}).json()
     first, second = trends["rankings"]
     assert (first["ranking"], first["recent_votes"], first["recent_fans"], first["votes"]) == (
-        "mas-poderoso", 2, 2, 3)
+        "most-powerful", 2, 2, 3)
     assert [(p["candidate"], p["votes"]) for p in first["podium"]] == [
         ("dumbledore", 2), ("merlin", 1), ("gandalf", 0)]
     assert first["mover"] == {"candidate": "dumbledore", "name": "Dumbledore", "from": 3, "to": 1, "gain": 2}
     assert first["season"] == 1 and first["community_name"] == "Magos"
     # Kaiju no tuvo votos esta semana: queda detrás y sin nadie que suba.
     assert (second["ranking"], second["recent_votes"], second["votes"], second["mover"]) == (
-        "mas-temible", 0, 3, None)
+        "most-fearsome", 0, 3, None)
     # Con un mes de ventana los dos suman 3 votos recientes y 3 en la temporada:
     # desempata el voto más reciente, que es de magos.
     month = store.trends(days=30)["rankings"]
     assert [(r["ranking"], r["recent_votes"]) for r in month[:2]] == [
-        ("mas-poderoso", 3), ("mas-temible", 3)]
+        ("most-powerful", 3), ("most-fearsome", 3)]
     assert len(store.trends(limit=1)["rankings"]) == 1
 
 
@@ -186,19 +186,19 @@ def test_trends_without_votes(store, example):
 
 def test_radar(store, example):
     at = "2026-12-05 12:00"
-    store.record_vote(vote("A", "w1", "senna", at, community="pilotos", ranking="mejor-de-la-historia"))
-    store.record_vote(vote("B", "w2", "fangio", at, community="pilotos", ranking="mejor-de-la-historia"))
-    store.record_vote(vote("C", "w1", "senna", at, community="pilotos", ranking="mas-veloz"))
+    store.record_vote(vote("A", "w1", "senna", at, community="drivers", ranking="greatest-of-all-time"))
+    store.record_vote(vote("B", "w2", "fangio", at, community="drivers", ranking="greatest-of-all-time"))
+    store.record_vote(vote("C", "w1", "senna", at, community="drivers", ranking="fastest"))
     client = TestClient(create_app(store))
-    radar = client.get("/rankings/pilotos/mejor-de-la-historia/radar", params={"view": "alltime"}).json()
+    radar = client.get("/rankings/drivers/greatest-of-all-time/radar", params={"view": "alltime"}).json()
     assert [(a["ranking"], a["label"], a["total"]) for a in radar["axes"]] == [
-        ("mejor-de-la-historia", "General", 2), ("mas-constante", "Consistency", 0),
-        ("mas-veloz", "Speed", 1)]
+        ("greatest-of-all-time", "General", 2), ("fastest", "Speed", 1),
+        ("most-consistent", "Consistency", 0)]
     values = {c["candidate"]: c["values"] for c in radar["candidates"]}
-    assert values["senna"] == [50.0, 0, 100.0]
-    assert values["fangio"] == [50.0, 0, 0.0]
+    assert values["senna"] == [50.0, 100.0, 0]
+    assert values["fangio"] == [50.0, 0.0, 0]
     # Desde una dimensión se ve la misma familia, con el general primero.
-    sibling = store.radar("pilotos", "mas-veloz", "alltime")
-    assert [a["ranking"] for a in sibling["axes"]] == ["mejor-de-la-historia", "mas-constante", "mas-veloz"]
+    sibling = store.radar("drivers", "fastest", "alltime")
+    assert [a["ranking"] for a in sibling["axes"]] == ["greatest-of-all-time", "fastest", "most-consistent"]
     assert sibling["candidates"][0]["candidate"] == "senna"
-    assert client.get("/rankings/pilotos/no-existe/radar").status_code == 404
+    assert client.get("/rankings/drivers/no-existe/radar").status_code == 404

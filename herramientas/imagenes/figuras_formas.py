@@ -87,17 +87,17 @@ def _color(nombre: str, color: str, semilla: int, fondo: str = PAPEL):
 
 
 COLORES = {
-    "azul": ("#2f6bff", ROSA, "Azul", "A splash of bright blue paint on cream paper, with a paintbrush dipped in blue."),
-    "rojo": ("#e8263a", TURQUESA, "Rojo", "A splash of red paint on cream paper, with a paintbrush dipped in red."),
-    "verde": ("#1fae55", JACARANDA, "Verde", "A splash of green paint on cream paper, with a paintbrush dipped in green."),
-    "amarillo": ("#ffc81f", JACARANDA, "Amarillo", "A splash of yellow paint on cream paper, with a paintbrush dipped in yellow."),
-    "morado": ("#7b3fd6", LIMA, "Morado", "A splash of purple paint on cream paper, with a paintbrush dipped in purple."),
-    "naranja": ("#ff7414", TURQUESA, "Naranja", "A splash of orange paint on cream paper, with a paintbrush dipped in orange."),
-    "rosa-mexicano": ("#e4007c", LIMA, "Rosa mexicano", "A splash of Mexican pink paint on cream paper, with a paintbrush dipped in Mexican pink."),
-    "negro": ("#16131f", CEMPASUCHIL, "Negro", "A splash of black paint on cream paper, with a paintbrush dipped in black."),
+    "blue": ("#2f6bff", ROSA, "Azul", "A splash of bright blue paint on cream paper, with a paintbrush dipped in blue."),
+    "red": ("#e8263a", TURQUESA, "Rojo", "A splash of red paint on cream paper, with a paintbrush dipped in red."),
+    "green": ("#1fae55", JACARANDA, "Verde", "A splash of green paint on cream paper, with a paintbrush dipped in green."),
+    "yellow": ("#ffc81f", JACARANDA, "Amarillo", "A splash of yellow paint on cream paper, with a paintbrush dipped in yellow."),
+    "purple": ("#7b3fd6", LIMA, "Morado", "A splash of purple paint on cream paper, with a paintbrush dipped in purple."),
+    "orange": ("#ff7414", TURQUESA, "Naranja", "A splash of orange paint on cream paper, with a paintbrush dipped in orange."),
+    "mexican-pink": ("#e4007c", LIMA, "Rosa mexicano", "A splash of Mexican pink paint on cream paper, with a paintbrush dipped in Mexican pink."),
+    "black": ("#16131f", CEMPASUCHIL, "Negro", "A splash of black paint on cream paper, with a paintbrush dipped in black."),
 }
 
-registrar("color-mas-bello", list(COLORES), {
+registrar("most-beautiful-color", list(COLORES), {
     slug: (hoja_, titulo, alt, _color(slug.replace("-", "_"), color, i + 3))
     for i, (slug, (color, hoja_, titulo, alt)) in enumerate(COLORES.items())
 })
@@ -229,13 +229,13 @@ def fractal(l: Lienzo) -> None:
     l.circulo(104, 188, 3, NOPAL)
 
 
-registrar("figura-mas-perfecta", ["circulo", "triangulo", "cuadrado", "hexagono", "espiral", "esfera", "fractal"], {
-    "circulo": (ROSA, "Círculo", "A circle drawn with a clean turquoise line on graph paper, with its center and radius marked.", circulo),
-    "triangulo": (TURQUESA, "Triángulo", "An equilateral triangle drawn with clean golden lines on graph paper.", triangulo),
-    "cuadrado": (LIMA, "Cuadrado", "A square drawn with clean pink lines on graph paper, with its right angle marked.", cuadrado),
-    "hexagono": (JACARANDA, "Hexágono", "A golden hexagon outlined in white at the center of a honeycomb.", hexagono),
-    "espiral": (CEMPASUCHIL, "Espiral", "A spiral drawn with one clean lilac line on graph paper.", espiral),
-    "esfera": (MANDARINA, "Esfera", "A sky-blue sphere with a soft highlight, clean outline and shadow on graph paper.", esfera),
+registrar("most-perfect-shape", ["circle", "triangle", "square", "hexagon", "spiral", "sphere", "fractal"], {
+    "circle": (ROSA, "Círculo", "A circle drawn with a clean turquoise line on graph paper, with its center and radius marked.", circulo),
+    "triangle": (TURQUESA, "Triángulo", "An equilateral triangle drawn with clean golden lines on graph paper.", triangulo),
+    "square": (LIMA, "Cuadrado", "A square drawn with clean pink lines on graph paper, with its right angle marked.", cuadrado),
+    "hexagon": (JACARANDA, "Hexágono", "A golden hexagon outlined in white at the center of a honeycomb.", hexagono),
+    "spiral": (CEMPASUCHIL, "Espiral", "A spiral drawn with one clean lilac line on graph paper.", espiral),
+    "sphere": (MANDARINA, "Esfera", "A sky-blue sphere with a soft highlight, clean outline and shadow on graph paper.", esfera),
     "fractal": (ROSA, "Fractal", "A green fern-shaped fractal whose branches repeat in smaller and smaller branches.", fractal),
 })
 
@@ -380,13 +380,13 @@ def uno(l: Lienzo) -> None:
     l.destello(186, 128, 5)
 
 
-registrar("numero-mas-fascinante", ["cero", "pi", "numero-e", "numero-aureo", "siete", "infinito", "unidad-imaginaria", "uno"], {
-    "cero": (TURQUESA, "Cero", "A large golden 0 beside an empty woven basket.", cero),
+registrar("most-fascinating-number", ["zero", "pi", "number-e", "golden-ratio", "seven", "infinity", "imaginary-unit", "one"], {
+    "zero": (TURQUESA, "Cero", "A large golden 0 beside an empty woven basket.", cero),
     "pi": (ROSA, "Pi", "A large π beside a circle with its diameter marked.", pi),
-    "numero-e": (JACARANDA, "Número e", "A large letter e beside a curve that rises faster and faster.", numero_e),
-    "numero-aureo": (TURQUESA, "Número áureo", "A large φ beside a golden rectangle divided into squares with a spiral running through them.", numero_aureo),
-    "siete": (JACARANDA, "Siete", "A large 7 beside a rainbow of seven bands resting on two clouds.", siete),
-    "infinito": (CEMPASUCHIL, "Infinito", "A large ∞ above a road that disappears into the horizon at sunset.", infinito),
-    "unidad-imaginaria": (LIMA, "Unidad imaginaria", "A large letter i beside a plane where an arrow turns a quarter turn.", unidad_imaginaria),
-    "uno": (ROSA, "Uno", "A large 1 beside a single smooth stone.", uno),
+    "number-e": (JACARANDA, "Número e", "A large letter e beside a curve that rises faster and faster.", numero_e),
+    "golden-ratio": (TURQUESA, "Número áureo", "A large φ beside a golden rectangle divided into squares with a spiral running through them.", numero_aureo),
+    "seven": (JACARANDA, "Siete", "A large 7 beside a rainbow of seven bands resting on two clouds.", siete),
+    "infinity": (CEMPASUCHIL, "Infinito", "A large ∞ above a road that disappears into the horizon at sunset.", infinito),
+    "imaginary-unit": (LIMA, "Unidad imaginaria", "A large letter i beside a plane where an arrow turns a quarter turn.", unidad_imaginaria),
+    "one": (ROSA, "Uno", "A large 1 beside a single smooth stone.", uno),
 })

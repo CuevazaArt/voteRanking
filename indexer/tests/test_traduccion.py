@@ -166,11 +166,11 @@ def test_founding_catalogs_carry_their_spanish(pool, tr):
 def test_localize_marks_machine_and_reviewed(pool, tr, forum, magos):
     tr.load([{"source": TITLE, "lang": "es", "text": ES},
              {"source": "Merlin", "lang": "ja", "text": "マーリン"}])
-    data = [{"title": TITLE, "slug": "mas-poderoso", "community": {"name": "Wizards"}}]
+    data = [{"title": TITLE, "slug": "most-powerful", "community": {"name": "Wizards"}}]
     out = tr.localize(data, "es")
     assert out[0]["title"] == ES
     assert out[0]["i18n"] == {"title": "auto"}
-    assert out[0]["slug"] == "mas-poderoso" and "i18n" not in out[0]["community"]
+    assert out[0]["slug"] == "most-powerful" and "i18n" not in out[0]["community"]
     assert data[0]["title"] == TITLE, "no toca el original"
     assert tr.localize(data, "fr") is data and tr.localize(data, None) is data
     # Sin traducción, el texto queda en inglés y lo dice, para el atributo lang.

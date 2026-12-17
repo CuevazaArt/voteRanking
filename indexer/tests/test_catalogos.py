@@ -116,13 +116,13 @@ def test_los_catalogos_se_cargan_en_la_base(pool):
         assert total == sum(len(leer(p)["rankings"]) for p in ARCHIVOS)
         miembros = conn.execute(
             "SELECT count(*) AS n FROM ranking_candidates rc JOIN rankings r ON r.id = rc.ranking_id "
-            "JOIN nodes c ON c.id = r.community_id WHERE c.slug = 'lenguajes' AND r.slug = 'mejor-lenguaje'"
+            "JOIN nodes c ON c.id = r.community_id WHERE c.slug = 'languages' AND r.slug = 'best'"
         ).fetchone()["n"]
         assert miembros == 18
         # La etiqueta del postulado se guarda con historia, no en el nodo.
-        attrs = conn.execute("SELECT attrs FROM nodes WHERE slug = 'ajolote'").fetchone()["attrs"]
+        attrs = conn.execute("SELECT attrs FROM nodes WHERE slug = 'axolotl'").fetchone()["attrs"]
         assert "postulado" not in attrs
-        etiqueta = catalog.current_label(conn, "ajolote")
+        etiqueta = catalog.current_label(conn, "axolotl")
         assert etiqueta["image"]["estado"] == "por-hacer"
         assert etiqueta["status"] == "draft" and etiqueta["source"] == "catalogo"
         # Cargar dos veces no inventa versiones.
@@ -131,12 +131,12 @@ def test_los_catalogos_se_cargan_en_la_base(pool):
             1 for p in ARCHIVOS for n in leer(p)["nodes"] if "postulado" in (n.get("attrs") or {}))
         presentacion = conn.execute(
             "SELECT p.attrs FROM ranking_presentations p JOIN rankings r ON r.id = p.ranking_id "
-            "WHERE r.slug = 'mejor-lenguaje' AND p.valid_to IS NULL").fetchone()["attrs"]
+            "WHERE r.slug = 'best' AND p.valid_to IS NULL").fetchone()["attrs"]
         assert presentacion["animacion"]["preset"] == "codigo-que-cae"
         # Las dimensiones son rankings hermanos de su general.
         hermanos = conn.execute(
             "SELECT count(*) AS n FROM rankings d JOIN rankings g ON g.id = d.general_ranking_id "
-            "WHERE g.slug = 'mejor-lenguaje'"
+            "WHERE g.slug = 'best'"
         ).fetchone()["n"]
         assert hermanos == 4
         # Nadie tiene votos: todo postulado empieza en cero.

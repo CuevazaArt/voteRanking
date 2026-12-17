@@ -72,7 +72,7 @@ test("los textos y nombres del diccionario llegan al lienzo", () => {
     return textos.some((s) => s.includes(buscado));
   };
   assert.ok(llevaTexto("carrera", t.lienzo.vota, { textos: t.lienzo, nombres: t.nombres }));
-  assert.ok(llevaTexto("nuevo", t.nombres["sauce-lloron"], { textos: t.lienzo, nombres: t.nombres }));
+  assert.ok(llevaTexto("nuevo", t.nombres["weeping-willow"], { textos: t.lienzo, nombres: t.nombres }));
   // Sin diccionario, los textos de fábrica en inglés.
   assert.ok(llevaTexto("carrera", TEXTOS_DE_FABRICA.en.vota));
 });

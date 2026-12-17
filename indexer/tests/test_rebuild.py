@@ -42,7 +42,7 @@ def test_rebuild_rejudges_after_the_catalog_changes(store, magos, pool):
     store.ingest("xrpl-testnet", [vote("A", "w1", "zatanna", "2026-08-02 10:00")], None)
     assert verdicts(pool)["A"][0] is False
     with pool.connection() as conn:
-        rid = catalog.ranking_id(conn, "magos", "mas-poderoso")
+        rid = catalog.ranking_id(conn, "wizards", "most-powerful")
         catalog.add_candidate(conn, rid, "zatanna", "2026-08-01T00:00:00Z")
     store.rebuild()
     assert verdicts(pool)["A"] == (True, None, "free")
@@ -69,9 +69,9 @@ def test_import_from_the_sqlite_prototype(store, magos, tmp_path):
         "vote_number INTEGER, accepted INTEGER, PRIMARY KEY (chain, tx_hash))"
     )
     rows = [
-        ("xrpl-testnet", "A", 10, 1785578400, "w1", "magos", "mas-poderoso", "merlin", 1, 1, 1),
-        ("xrpl-testnet", "B", 11, 1785578460, "w1", "magos", "mas-poderoso", "merlin", 1000, 2, 1),
-        ("xrpl-testnet", "C", 12, 1785578520, "w2", "magos", "mas-poderoso", "gandalf", 1, 1, 1),
+        ("xrpl-testnet", "A", 10, 1785578400, "w1", "wizards", "most-powerful", "merlin", 1, 1, 1),
+        ("xrpl-testnet", "B", 11, 1785578460, "w1", "wizards", "most-powerful", "merlin", 1000, 2, 1),
+        ("xrpl-testnet", "C", 12, 1785578520, "w2", "wizards", "most-powerful", "gandalf", 1, 1, 1),
     ]
     old.executemany("INSERT INTO votes VALUES (?,?,?,?,?,?,?,?,?,?,?)", rows)
     old.commit()

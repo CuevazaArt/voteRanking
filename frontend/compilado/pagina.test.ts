@@ -64,7 +64,7 @@ for (const idioma of CODIGOS) {
     const html = existsSync(pagina(idioma)) ? readFileSync(pagina(idioma), "utf8") : "";
     const cabeza = html.slice(0, html.indexOf("<body"));
     assert.match(cabeza, /<link rel="icon" href="\/favicon\.ico"/);
-    assert.match(cabeza, /<link rel="icon" href="\/iconos\/icono-192\.png" type="image\/png" sizes="192x192"/);
-    assert.match(cabeza, /<link rel="apple-touch-icon" href="\/iconos\/apple-touch-icon\.png" sizes="180x180"/);
+    assert.match(cabeza, /<link rel="icon" href="\/icons\/icon-192\.png" type="image\/png" sizes="192x192"/);
+    assert.match(cabeza, /<link rel="apple-touch-icon" href="\/icons\/apple-touch-icon\.png" sizes="180x180"/);
   });
 }

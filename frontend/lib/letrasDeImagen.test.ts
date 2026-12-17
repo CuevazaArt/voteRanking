@@ -79,7 +79,7 @@ test("si Google falla o no responde, la imagen sale igual, sin esas letras", asy
 
 test("un dibujo propio entra como SVG en base64; lo que no es SVG se queda fuera", async () => {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg"/>';
-  const ok = await dibujoComoDatos(new URL("https://x.example/candidates/tierra.svg"), falsoFetch({ tierra: new Response(svg) }).traer);
+  const ok = await dibujoComoDatos(new URL("https://x.example/candidates/earth.svg"), falsoFetch({ earth: new Response(svg) }).traer);
   assert.equal(ok, `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`);
   assert.equal(await dibujoComoDatos(new URL("https://x.example/a.svg"), falsoFetch({ "a.svg": new Response("<html>") }).traer), null);
   assert.equal(await dibujoComoDatos(new URL("https://x.example/a.svg"), falsoFetch({}).traer), null);

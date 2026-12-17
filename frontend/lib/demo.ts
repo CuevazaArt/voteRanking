@@ -31,11 +31,11 @@ const KIND_NAMES: Record<string, string> = {
 };
 
 const NODES: { kind: string; kind_name: string; slug: string; name: string }[] = [
-  ["comunidad", "magos", "Wizards"], ["comunidad", "kaiju", "Kaiju"], ["comunidad", "pilotos", "Drivers"],
-  ["categoria", "literatura-fantastica", "Fantasy literature"], ["categoria", "comics", "Comics"],
-  ["categoria", "cine-de-monstruos", "Monster movies"], ["categoria", "formula-1", "Formula 1"],
-  ["dimension", "poder", "Power"], ["dimension", "carisma", "Charisma"],
-  ["dimension", "velocidad", "Speed"], ["dimension", "constancia", "Consistency"],
+  ["comunidad", "wizards", "Wizards"], ["comunidad", "kaiju", "Kaiju"], ["comunidad", "drivers", "Drivers"],
+  ["categoria", "fantasy-literature", "Fantasy literature"], ["categoria", "comics", "Comics"],
+  ["categoria", "monster-movies", "Monster movies"], ["categoria", "formula-1", "Formula 1"],
+  ["dimension", "power", "Power"], ["dimension", "charisma", "Charisma"],
+  ["dimension", "speed", "Speed"], ["dimension", "consistency", "Consistency"],
   ["candidato", "merlin", "Merlin"], ["candidato", "gandalf", "Gandalf"],
   ["candidato", "dumbledore", "Dumbledore"], ["candidato", "rincewind", "Rincewind"],
   ["candidato", "zatanna", "Zatanna"], ["candidato", "godzilla", "Godzilla"],
@@ -46,16 +46,16 @@ const NODES: { kind: string; kind_name: string; slug: string; name: string }[] =
 ].map(([kind, slug, name]) => ({ kind, slug, name, kind_name: KIND_NAMES[kind] ?? kind }));
 
 const EDGES: [string, string, string][] = [
-  ["pertenece-a", "merlin", "magos"], ["pertenece-a", "gandalf", "magos"],
-  ["pertenece-a", "dumbledore", "magos"], ["pertenece-a", "rincewind", "magos"],
-  ["pertenece-a", "zatanna", "magos"], ["pertenece-a", "gandalf", "literatura-fantastica"],
-  ["pertenece-a", "dumbledore", "literatura-fantastica"], ["pertenece-a", "rincewind", "literatura-fantastica"],
+  ["pertenece-a", "merlin", "wizards"], ["pertenece-a", "gandalf", "wizards"],
+  ["pertenece-a", "dumbledore", "wizards"], ["pertenece-a", "rincewind", "wizards"],
+  ["pertenece-a", "zatanna", "wizards"], ["pertenece-a", "gandalf", "fantasy-literature"],
+  ["pertenece-a", "dumbledore", "fantasy-literature"], ["pertenece-a", "rincewind", "fantasy-literature"],
   ["pertenece-a", "zatanna", "comics"], ["pertenece-a", "godzilla", "kaiju"],
   ["pertenece-a", "ghidorah", "kaiju"], ["pertenece-a", "mothra", "kaiju"],
-  ["pertenece-a", "gamera", "kaiju"], ["pertenece-a", "cine-de-monstruos", "kaiju"],
-  ["pertenece-a", "senna", "pilotos"], ["pertenece-a", "schumacher", "pilotos"],
-  ["pertenece-a", "hamilton", "pilotos"], ["pertenece-a", "fangio", "pilotos"],
-  ["pertenece-a", "formula-1", "pilotos"], ["relacionado-con", "merlin", "gandalf"],
+  ["pertenece-a", "gamera", "kaiju"], ["pertenece-a", "monster-movies", "kaiju"],
+  ["pertenece-a", "senna", "drivers"], ["pertenece-a", "schumacher", "drivers"],
+  ["pertenece-a", "hamilton", "drivers"], ["pertenece-a", "fangio", "drivers"],
+  ["pertenece-a", "formula-1", "drivers"], ["relacionado-con", "merlin", "gandalf"],
 ];
 
 type DemoRanking = {
@@ -69,28 +69,28 @@ type DemoRanking = {
 };
 
 const RANKINGS: DemoRanking[] = [
-  { community: "magos", ranking: "mas-poderoso", title: "Which wizard is the most powerful?",
+  { community: "wizards", ranking: "most-powerful", title: "Which wizard is the most powerful?",
     candidates: ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"], votes: 48 },
-  { community: "magos", ranking: "mas-carismatico", title: "Which wizard has the most charisma?",
-    dimension: "carisma", general: "mas-poderoso",
+  { community: "wizards", ranking: "most-charismatic", title: "Which wizard has the most charisma?",
+    dimension: "charisma", general: "most-powerful",
     candidates: ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"], votes: 22 },
-  { community: "kaiju", ranking: "mas-temible", title: "Which kaiju is the most fearsome?",
+  { community: "kaiju", ranking: "most-fearsome", title: "Which kaiju is the most fearsome?",
     candidates: ["godzilla", "ghidorah", "mothra", "gamera"], votes: 36 },
-  { community: "pilotos", ranking: "mejor-de-la-historia", title: "Who is the greatest driver of all time?",
+  { community: "drivers", ranking: "greatest-of-all-time", title: "Who is the greatest driver of all time?",
     candidates: ["senna", "schumacher", "hamilton", "fangio"], votes: 41 },
-  { community: "pilotos", ranking: "mas-veloz", title: "Who is the fastest driver?",
-    dimension: "velocidad", general: "mejor-de-la-historia",
+  { community: "drivers", ranking: "fastest", title: "Who is the fastest driver?",
+    dimension: "speed", general: "greatest-of-all-time",
     candidates: ["senna", "schumacher", "hamilton", "fangio"], votes: 18 },
-  { community: "pilotos", ranking: "mas-constante", title: "Who is the most consistent driver?",
-    dimension: "constancia", general: "mejor-de-la-historia",
+  { community: "drivers", ranking: "most-consistent", title: "Who is the most consistent driver?",
+    dimension: "consistency", general: "greatest-of-all-time",
     candidates: ["senna", "schumacher", "hamilton", "fangio"], votes: 15 },
 ];
 
 // El ranking general de la portada: los fans votan qué tema les importa más.
 // Cada tema es un ranking de arriba (su comunidad). No sale en las listas.
 const GENERAL: DemoRanking = {
-  community: "voteranking", ranking: "gran-ranking", title: "What topic matters most to you?",
-  candidates: ["magos", "kaiju", "pilotos"], votes: 34,
+  community: "voteranking", ranking: "grand-ranking", title: "What topic matters most to you?",
+  candidates: ["wizards", "kaiju", "drivers"], votes: 34,
 };
 
 // Una familia por región de ejemplo (docs/REGIONES.md): un ranking hermano por
@@ -101,15 +101,15 @@ const REGION_NAMES: Record<string, string> = {
   "region-en": "English", "region-es": "Español", "region-ja": "日本語",
   "region-ko": "한국어", "region-pt": "Português", "region-de": "Deutsch",
 };
-const FAMILIA = { community: "postres", ranking: "mejor-postre", title: "What is the best dessert?" };
+const FAMILIA = { community: "desserts", ranking: "best-dessert", title: "What is the best dessert?" };
 type DemoHermano = DemoRanking & { region: string };
 const HERMANOS: DemoHermano[] = ([
-  ["en", ["tarta-de-manzana", "brownie", "tarta-de-queso"], 21],
-  ["es", ["flan", "churros", "tres-leches", "tarta-de-queso"], 27],
-  ["ja", ["mochi", "dorayaki", "tarta-de-queso"], 24],
+  ["en", ["apple-pie", "brownie", "cheesecake"], 21],
+  ["es", ["flan", "churros", "tres-leches-cake", "cheesecake"], 27],
+  ["ja", ["mochi", "dorayaki", "cheesecake"], 24],
   ["ko", ["bingsu", "hotteok", "mochi"], 16],
   ["pt", ["brigadeiro", "pastel-de-nata", "flan"], 19],
-  ["de", ["strudel", "selva-negra", "tarta-de-queso"], 14],
+  ["de", ["strudel", "black-forest-cake", "cheesecake"], 14],
 ] as [string, string[], number][]).map(([idioma, candidates, votes]) => ({
   community: FAMILIA.community, ranking: `${FAMILIA.ranking}-${idioma}`,
   title: `${FAMILIA.title} (${REGION_NAMES[`region-${idioma}`]})`,
@@ -118,14 +118,14 @@ const HERMANOS: DemoHermano[] = ([
 const esElQueAgrupa = (community: string, ranking: string) =>
   community === FAMILIA.community && ranking === FAMILIA.ranking;
 const NODOS_DE_FAMILIA = [
-  ["tarta-de-manzana", "Apple pie"], ["brownie", "Brownie"], ["tarta-de-queso", "Cheesecake"],
-  ["flan", "Flan"], ["churros", "Churros"], ["tres-leches", "Tres leches cake"], ["mochi", "Mochi"],
+  ["apple-pie", "Apple pie"], ["brownie", "Brownie"], ["cheesecake", "Cheesecake"],
+  ["flan", "Flan"], ["churros", "Churros"], ["tres-leches-cake", "Tres leches cake"], ["mochi", "Mochi"],
   ["dorayaki", "Dorayaki"], ["bingsu", "Bingsu"], ["hotteok", "Hotteok"], ["brigadeiro", "Brigadeiro"],
-  ["pastel-de-nata", "Pastel de nata"], ["strudel", "Apple strudel"], ["selva-negra", "Black Forest cake"],
+  ["pastel-de-nata", "Pastel de nata"], ["strudel", "Apple strudel"], ["black-forest-cake", "Black Forest cake"],
 ].map(([slug, name]) => ({ kind: "candidato", kind_name: KIND_NAMES.candidato, slug, name }));
 
 const EXTRA_NAMES: Record<string, string> = {
-  voteranking: "voteRanking", postres: "Desserts",
+  voteranking: "voteRanking", desserts: "Desserts",
   ...Object.fromEntries(NODOS_DE_FAMILIA.map((n) => [n.slug, n.name])),
 };
 

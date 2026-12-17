@@ -333,28 +333,28 @@ def olivo(l: Lienzo) -> None:
         l.circulo(x, y, 3.4, "#3a2f6b")  # aceitunas
 
 
-registrar("flor-mas-bella", ["cempasuchil", "dalia", "rosa", "girasol", "flor-de-loto", "orquidea", "nochebuena"], {
-    "cempasuchil": (TURQUESA, "Cempasúchil", "Three bright orange Mexican marigold flowers on their green stems.", cempasuchil),
-    "rosa": (LIMA, "Rosa", "An open red rose with its stem, leaves and thorns.", rosa),
-    "orquidea": (CEMPASUCHIL, "Orquídea", "A lilac orchid with a pink and yellow lip, clinging to a branch.", orquidea),
-    "nochebuena": (JACARANDA, "Nochebuena", "A poinsettia with red star-shaped leaves and tiny yellow flowers in the center.", nochebuena),
+registrar("most-beautiful-flower", ["mexican-marigold", "dahlia", "rose", "sunflower", "lotus-flower", "orchid", "poinsettia"], {
+    "mexican-marigold": (TURQUESA, "Cempasúchil", "Three bright orange Mexican marigold flowers on their green stems.", cempasuchil),
+    "rose": (LIMA, "Rosa", "An open red rose with its stem, leaves and thorns.", rosa),
+    "orchid": (CEMPASUCHIL, "Orquídea", "A lilac orchid with a pink and yellow lip, clinging to a branch.", orquidea),
+    "poinsettia": (JACARANDA, "Nochebuena", "A poinsettia with red star-shaped leaves and tiny yellow flowers in the center.", nochebuena),
 })
 
-registrar("fruta-favorita", ["mango", "aguacate", "fresa", "platano", "sandia", "pina", "guayaba", "pitaya"], {
+registrar("best-fruit", ["mango", "avocado", "strawberry", "banana", "watermelon", "pineapple", "guava", "pitaya"], {
     "mango": (JACARANDA, "Mango", "A whole mango blushing red and another cut into yellow cubes.", mango),
-    "platano": (CIELO, "Plátano", "A whole banana and another one half peeled.", platano),
-    "pina": (ROSA, "Piña", "A whole pineapple with its green crown and two golden rings.", pina),
-    "guayaba": (CEMPASUCHIL, "Guayaba", "A whole green guava and another split open, pink inside with seeds.", guayaba),
+    "banana": (CIELO, "Plátano", "A whole banana and another one half peeled.", platano),
+    "pineapple": (ROSA, "Piña", "A whole pineapple with its green crown and two golden rings.", pina),
+    "guava": (CEMPASUCHIL, "Guayaba", "A whole green guava and another split open, pink inside with seeds.", guayaba),
     "pitaya": (LIMA, "Pitaya", "A whole pink pitaya with green scales and another split open, red inside with black seeds.", pitaya),
 })
 
-registrar("arbol-mas-majestuoso", ["ahuehuete", "ceiba", "secuoya", "baobab", "jacaranda", "roble", "sauce-lloron", "olivo"], {
-    "ahuehuete": (CEMPASUCHIL, "Ahuehuete", "A Montezuma cypress with an enormous trunk and a dense crown, under the moon.", ahuehuete),
+registrar("most-majestic-tree", ["montezuma-cypress", "ceiba", "sequoia", "baobab", "jacaranda", "oak", "weeping-willow", "olive-tree"], {
+    "montezuma-cypress": (CEMPASUCHIL, "Ahuehuete", "A Montezuma cypress with an enormous trunk and a dense crown, under the moon.", ahuehuete),
     "ceiba": (ROSA, "Ceiba", "A tall ceiba with buttress roots and a wide, flat crown against a blue sky.", ceiba),
-    "secuoya": (LIMA, "Secuoya", "A towering sequoia with a red trunk beside much smaller trees.", secuoya),
+    "sequoia": (LIMA, "Secuoya", "A towering sequoia with a red trunk beside much smaller trees.", secuoya),
     "baobab": (TURQUESA, "Baobab", "A thick-trunked baobab with short branches against the setting sun.", baobab),
     "jacaranda": (JACARANDA, "Jacaranda", "A jacaranda in bloom, with lilac petals on the ground.", jacaranda),
-    "roble": (CEMPASUCHIL, "Roble", "A broad-crowned oak with acorns, against a turquoise sky.", roble),
-    "sauce-lloron": (LIMA, "Sauce llorón", "A weeping willow with long branches hanging over the water, under the moon.", sauce_lloron),
-    "olivo": (ROSA, "Olivo", "An old olive tree with a twisted trunk and silvery leaves.", olivo),
+    "oak": (CEMPASUCHIL, "Roble", "A broad-crowned oak with acorns, against a turquoise sky.", roble),
+    "weeping-willow": (LIMA, "Sauce llorón", "A weeping willow with long branches hanging over the water, under the moon.", sauce_lloron),
+    "olive-tree": (ROSA, "Olivo", "An old olive tree with a twisted trunk and silvery leaves.", olivo),
 })

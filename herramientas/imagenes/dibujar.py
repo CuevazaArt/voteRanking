@@ -29,7 +29,7 @@ from lienzo import (  # noqa: E402
 )
 
 RAIZ = Path(__file__).resolve().parents[2]
-DESTINO = RAIZ / "frontend" / "public" / "postulados"
+DESTINO = RAIZ / "frontend" / "public" / "candidates"
 
 CX, CY = 120.0, 110.0
 
@@ -333,26 +333,26 @@ def aguacate(l: Lienzo) -> None:
 
 IMAGENES = {
     # slug del postulado: (color de la hoja, título que se guarda en el archivo, figura)
-    "planeta-mercurio": (LIMA, "Mercurio", planeta_mercurio),
+    "mercury-planet": (LIMA, "Mercurio", planeta_mercurio),
     "venus": (ROSA, "Venus", venus),
-    "tierra": (CEMPASUCHIL, "La Tierra", tierra),
-    "marte": (TURQUESA, "Marte", marte),
+    "earth": (CEMPASUCHIL, "La Tierra", tierra),
+    "mars": (TURQUESA, "Marte", marte),
     "jupiter": (JACARANDA, "Júpiter", jupiter),
-    "saturno": (TURQUESA, "Saturno", saturno),
-    "urano": (ROSA, "Urano", urano),
-    "neptuno": (LIMA, "Neptuno", neptuno),
-    "pluton": (JACARANDA, "Plutón", pluton),
-    "pulpo": (TURQUESA, "Pulpo", pulpo),
-    "mariposa-monarca": (LIMA, "Mariposa monarca", mariposa_monarca),
-    "ajolote": (JACARANDA, "Ajolote", ajolote),
-    "ballena-azul": (CEMPASUCHIL, "Ballena azul", ballena_azul),
-    "colibri": (ROSA, "Colibrí", colibri),
-    "girasol": (TURQUESA, "Girasol", girasol),
-    "dalia": (LIMA, "Dalia", dalia),
-    "flor-de-loto": (CEMPASUCHIL, "Flor de loto", flor_de_loto),
-    "sandia": (JACARANDA, "Sandía", sandia),
-    "fresa": (TURQUESA, "Fresa", fresa),
-    "aguacate": (ROSA, "Aguacate", aguacate),
+    "saturn": (TURQUESA, "Saturno", saturno),
+    "uranus": (ROSA, "Urano", urano),
+    "neptune": (LIMA, "Neptuno", neptuno),
+    "pluto": (JACARANDA, "Plutón", pluton),
+    "octopus": (TURQUESA, "Pulpo", pulpo),
+    "monarch-butterfly": (LIMA, "Mariposa monarca", mariposa_monarca),
+    "axolotl": (JACARANDA, "Ajolote", ajolote),
+    "blue-whale": (CEMPASUCHIL, "Ballena azul", ballena_azul),
+    "hummingbird": (ROSA, "Colibrí", colibri),
+    "sunflower": (TURQUESA, "Girasol", girasol),
+    "dahlia": (LIMA, "Dalia", dalia),
+    "lotus-flower": (CEMPASUCHIL, "Flor de loto", flor_de_loto),
+    "watermelon": (JACARANDA, "Sandía", sandia),
+    "strawberry": (TURQUESA, "Fresa", fresa),
+    "avocado": (ROSA, "Aguacate", aguacate),
 }
 
 # Los dibujos de los candidatos fundadores, del banco de contenido (candidatos.py).

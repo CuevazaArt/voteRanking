@@ -17,7 +17,7 @@ def test_verdict_of_a_vote_that_counted(store, magos):
     ], None)
     verdict = store.vote_verdict("BB22")
     assert (verdict["accepted"], verdict["reason"], verdict["kind"]) == (True, None, "free")
-    assert (verdict["community"], verdict["ranking"], verdict["candidate"]) == ("magos", "mas-poderoso", "gandalf")
+    assert (verdict["community"], verdict["ranking"], verdict["candidate"]) == ("wizards", "most-powerful", "gandalf")
     assert (verdict["wallet"], verdict["season"], verdict["vote_number"]) == ("w2", 2, 1)
     # Cómo quedó su candidato: primero, con los dos votos.
     assert (verdict["position"], verdict["candidate_votes"]) == (1, 2)
@@ -86,7 +86,7 @@ def test_wallet_status_says_where_each_vote_is(store, magos):
         vote("C", "w1", "gandalf", "2026-08-01 10:20", amount=4000),
         vote("D", "w1", "dumbledore", "2026-08-01 12:00", move=True),
     ], None)
-    status = store.wallet_status("w1", "magos", "mas-poderoso")
+    status = store.wallet_status("w1", "wizards", "most-powerful")
     assert (status["votes"], status["paid_votes"], status["next_cost_drops"]) == (3, 2, 9000)
     assert status["by_candidate"] == [
         {"candidate": "gandalf", "votes": 2, "free": False},
@@ -96,7 +96,7 @@ def test_wallet_status_says_where_each_vote_is(store, magos):
     assert status["free_vote"]["can_move_at"] - status["free_vote"]["cast_at"] == status["move_cooldown_seconds"]
     assert (status["cost_unit"], status["max_paid_votes"]) == (1000, 10)
     # Sin votos: nada que mostrar y el siguiente es el gratis.
-    fresh = store.wallet_status("nadie", "magos", "mas-poderoso")
+    fresh = store.wallet_status("nadie", "wizards", "most-powerful")
     assert (fresh["votes"], fresh["paid_votes"], fresh["by_candidate"], fresh["free_vote"]) == (0, 0, [], None)
 
 
@@ -116,9 +116,9 @@ def test_paid_votes_stop_at_the_cap(pool, magos):
     assert (capped["accepted"], capped["reason"], capped["kind"]) == (False, engine.PAID_CAP, "paid")
     assert store.vote_verdict("E")["accepted"] and store.vote_verdict("F")["accepted"]
     assert table(store) == [("gandalf", 3), ("dumbledore", 1), ("merlin", 0)]
-    status = store.wallet_status("w1", "magos", "mas-poderoso")
+    status = store.wallet_status("w1", "wizards", "most-powerful")
     assert (status["paid_votes"], status["max_paid_votes"]) == (2, 2)
-    assert store.ranking_info("magos", "mas-poderoso")["max_paid_votes"] == 2
+    assert store.ranking_info("wizards", "most-powerful")["max_paid_votes"] == 2
 
 
 def test_the_cap_is_ten_by_default():

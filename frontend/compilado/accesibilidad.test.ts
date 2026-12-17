@@ -28,11 +28,11 @@ const SITIO = `http://127.0.0.1:${PUERTO}`;
 /** Las páginas que se revisan: la portada en cada idioma y las demás en español. */
 export const PAGINAS: readonly string[] = [
   ...CODIGOS.map((idioma) => `/${idioma}`),
-  "/es/r/magos/mas-poderoso",
-  "/es/r/postres/mejor-postre",
-  "/es/r/postres/mejor-postre-es",
-  "/en/r/magos/mas-poderoso",
-  "/es/vote/magos/mas-poderoso/merlin",
+  "/es/r/wizards/most-powerful",
+  "/es/r/desserts/best-dessert",
+  "/es/r/desserts/best-dessert-es",
+  "/en/r/wizards/most-powerful",
+  "/es/vote/wizards/most-powerful/merlin",
   "/es/search",
   "/es/search?q=mago",
   "/es/network",

@@ -37,7 +37,7 @@ def test_cursor_per_chain(store, magos):
     assert sync_once(b, store) == 1
     assert store.cursors() == {"xrpl-testnet": 50, "otra-cadena": 900}
     # el mismo hash en dos cadenas son dos votos distintos
-    assert store.ranking("magos", "mas-poderoso")[0]["votes"] == 2
+    assert store.ranking("wizards", "most-powerful")[0]["votes"] == 2
     # cada cadena retoma desde su propio cursor
     a.votes = []
     sync_once(a, store)
@@ -49,8 +49,8 @@ def test_cursor_per_chain(store, magos):
 
 def test_wallet_counted_within_its_chain(store, magos):
     sync_once(FakeAdapter("xrpl-testnet", [one("xrpl-testnet", "A", "w1")], 1), store)
-    assert store.wallet_votes("w1", "magos", "mas-poderoso", "xrpl-testnet") == 1
-    assert store.wallet_votes("w1", "magos", "mas-poderoso", "otra-cadena") == 0
+    assert store.wallet_votes("w1", "wizards", "most-powerful", "xrpl-testnet") == 1
+    assert store.wallet_votes("w1", "wizards", "most-powerful", "otra-cadena") == 0
 
 
 def test_idle_reader_leaves_the_database_asleep(pool, magos, monkeypatch):

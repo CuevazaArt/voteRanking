@@ -628,35 +628,35 @@ def bebida_energetica(l: Lienzo) -> None:
     l.fuera()
 
 
-registrar("bug-mas-temible", ["error-por-uno", "puntero-nulo", "condicion-de-carrera", "fuga-de-memoria",
-                              "heisenbug", "zonas-horarias", "en-mi-maquina-funciona", "desbordamiento-de-bufer"], {
-    "error-por-uno": (NOPAL, "El error por uno", "A little green monster counting with a raised hand of six fingers, under a row of five slots holding six balls, the last one rolling away.", error_por_uno),
-    "puntero-nulo": (CIELO, "El puntero nulo", "A pale, almost see-through little monster pointing at an empty black hole in the floor.", puntero_nulo),
-    "condicion-de-carrera": (SANDIA, "La condición de carrera", "Two identical little monsters stuck side by side in the same narrow doorway.", condicion_de_carrera),
-    "fuga-de-memoria": (TURQUESA, "La fuga de memoria", "A little monster shaped like a bucket with holes, dripping into a puddle.", fuga_de_memoria),
+registrar("most-fearsome-bug", ["off-by-one", "null-pointer", "race-condition", "memory-leak",
+                              "heisenbug", "time-zones", "works-on-my-machine", "buffer-overflow"], {
+    "off-by-one": (NOPAL, "El error por uno", "A little green monster counting with a raised hand of six fingers, under a row of five slots holding six balls, the last one rolling away.", error_por_uno),
+    "null-pointer": (CIELO, "El puntero nulo", "A pale, almost see-through little monster pointing at an empty black hole in the floor.", puntero_nulo),
+    "race-condition": (SANDIA, "La condición de carrera", "Two identical little monsters stuck side by side in the same narrow doorway.", condicion_de_carrera),
+    "memory-leak": (TURQUESA, "La fuga de memoria", "A little monster shaped like a bucket with holes, dripping into a puddle.", fuga_de_memoria),
     "heisenbug": (JACARANDA, "El heisenbug", "A blurry little monster fading into several faint copies under a magnifying glass.", heisenbug),
-    "zonas-horarias": (MANDARINA, "Las zonas horarias", "A little orange monster loaded with five clocks showing different times, half under a day sky and half under night.", zonas_horarias),
-    "en-mi-maquina-funciona": (ROSA, "«En mi máquina funciona»", "A smiling pink little monster hugging a single computer whose screen shows a green check mark.", en_mi_maquina_funciona),
-    "desbordamiento-de-bufer": (LIMA, "El desbordamiento de búfer", "A big lime little monster overflowing from a glass that is far too small.", desbordamiento_de_bufer),
+    "time-zones": (MANDARINA, "Las zonas horarias", "A little orange monster loaded with five clocks showing different times, half under a day sky and half under night.", zonas_horarias),
+    "works-on-my-machine": (ROSA, "«En mi máquina funciona»", "A smiling pink little monster hugging a single computer whose screen shows a green check mark.", en_mi_maquina_funciona),
+    "buffer-overflow": (LIMA, "El desbordamiento de búfer", "A big lime little monster overflowing from a glass that is far too small.", desbordamiento_de_bufer),
 })
 
-registrar("mejor-metodo-de-depuracion", ["patito-de-hule", "imprimir-en-todos-lados", "depurador", "dormir-y-volver",
-                                         "leer-el-codigo", "preguntar-a-un-colega", "reescribir-todo"], {
-    "patito-de-hule": (CEMPASUCHIL, "Explicárselo al patito de hule", "A person pointing at their screen while explaining it to a yellow rubber duck on the desk.", patito_de_hule),
-    "imprimir-en-todos-lados": (MANDARINA, "Imprimir por todos lados", "A dark code screen crossed by a winding trail of small bright messages, like breadcrumbs.", imprimir_en_todos_lados),
-    "depurador": (CIELO, "El depurador", "A person with a flashlight lighting up a paused program, where a small bug hides in one block.", depurador),
-    "dormir-y-volver": (JACARANDA, "Consultarlo con la almohada", "A person asleep at night beside a switched-off computer, with a glowing light bulb above their head.", dormir_y_volver),
-    "leer-el-codigo": (TURQUESA, "Leer el código con calma", "A gray-haired person calmly reading printed code, with a steaming mug beside them.", leer_el_codigo),
-    "preguntar-a-un-colega": (ROSA, "Preguntarle a un colega", "Two people seen from behind looking at the same screen while one points at a highlighted line.", preguntar_a_un_colega),
-    "reescribir-todo": (SANDIA, "Borrar todo y reescribir", "A huge blank page on a desk beside a wastebasket overflowing with crumpled paper.", reescribir_todo),
+registrar("best-debugging-method", ["rubber-duck", "print-everywhere", "debugger", "sleep-on-it",
+                                         "read-the-code", "ask-a-colleague", "rewrite-everything"], {
+    "rubber-duck": (CEMPASUCHIL, "Explicárselo al patito de hule", "A person pointing at their screen while explaining it to a yellow rubber duck on the desk.", patito_de_hule),
+    "print-everywhere": (MANDARINA, "Imprimir por todos lados", "A dark code screen crossed by a winding trail of small bright messages, like breadcrumbs.", imprimir_en_todos_lados),
+    "debugger": (CIELO, "El depurador", "A person with a flashlight lighting up a paused program, where a small bug hides in one block.", depurador),
+    "sleep-on-it": (JACARANDA, "Consultarlo con la almohada", "A person asleep at night beside a switched-off computer, with a glowing light bulb above their head.", dormir_y_volver),
+    "read-the-code": (TURQUESA, "Leer el código con calma", "A gray-haired person calmly reading printed code, with a steaming mug beside them.", leer_el_codigo),
+    "ask-a-colleague": (ROSA, "Preguntarle a un colega", "Two people seen from behind looking at the same screen while one points at a highlighted line.", preguntar_a_un_colega),
+    "rewrite-everything": (SANDIA, "Borrar todo y reescribir", "A huge blank page on a desk beside a wastebasket overflowing with crumpled paper.", reescribir_todo),
 })
 
-registrar("bebida-del-programador", ["cafe", "te", "mate", "agua", "horchata", "chocolate-caliente", "bebida-energetica"], {
-    "cafe": (MANDARINA, "Café", "A steaming cup of coffee on a saucer beside a keyboard.", cafe),
-    "te": (TURQUESA, "Té", "A cup of tea with the string and tag of its tea bag and a lemon slice, beside a keyboard.", te),
+registrar("programmers-drink", ["coffee", "tea", "mate", "water", "horchata", "hot-chocolate", "energy-drink"], {
+    "coffee": (MANDARINA, "Café", "A steaming cup of coffee on a saucer beside a keyboard.", cafe),
+    "tea": (TURQUESA, "Té", "A cup of tea with the string and tag of its tea bag and a lemon slice, beside a keyboard.", te),
     "mate": (NOPAL, "Mate", "A gourd of mate with its metal straw and a tall thermos beside a keyboard.", mate),
-    "agua": (CIELO, "Agua", "A clear glass of water beside a keyboard.", agua),
+    "water": (CIELO, "Agua", "A clear glass of water beside a keyboard.", agua),
     "horchata": (CEMPASUCHIL, "Horchata", "A tall glass of horchata with ice, ground cinnamon and a cinnamon stick, beside a keyboard.", horchata),
-    "chocolate-caliente": (SANDIA, "Chocolate caliente", "A red mug of hot chocolate with thick froth, steaming beside a keyboard.", chocolate_caliente),
-    "bebida-energetica": (LIMA, "Bebida energética", "A plain open can with no brand on a desk at night, lit by a screen, beside a keyboard.", bebida_energetica),
+    "hot-chocolate": (SANDIA, "Chocolate caliente", "A red mug of hot chocolate with thick froth, steaming beside a keyboard.", chocolate_caliente),
+    "energy-drink": (LIMA, "Bebida energética", "A plain open can with no brand on a desk at night, lit by a screen, beside a keyboard.", bebida_energetica),
 })

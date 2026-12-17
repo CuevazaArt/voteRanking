@@ -9,18 +9,18 @@ from voteranking_indexer.api import create_app
 
 
 def build(conn):
-    for kind, slug in [("comunidad", "pilotos"), ("categoria", "formula-1"), ("categoria", "leyendas"),
+    for kind, slug in [("comunidad", "drivers"), ("categoria", "formula-1"), ("categoria", "leyendas"),
                        ("candidato", "senna"), ("candidato", "fangio"),
-                       ("dimension", "velocidad"), ("dimension", "constancia")]:
+                       ("dimension", "speed"), ("dimension", "consistency")]:
         catalog.add_node(conn, kind, slug)
-    catalog.link(conn, "pertenece-a", "formula-1", "pilotos")
+    catalog.link(conn, "pertenece-a", "formula-1", "drivers")
     # Un nodo puede colgar de varios padres: es una red, no un árbol.
     catalog.link(conn, "pertenece-a", "senna", "formula-1")
     catalog.link(conn, "pertenece-a", "senna", "leyendas")
     catalog.link(conn, "pertenece-a", "senna", "leyendas")  # repetir no duplica
-    general = catalog.add_ranking(conn, "pilotos", "mejor", "¿Quién es el mejor?", anchor="formula-1")
-    catalog.add_ranking(conn, "pilotos", "mas-veloz", "¿Quién es el más veloz?",
-                        dimension="velocidad", general="mejor")
+    general = catalog.add_ranking(conn, "drivers", "mejor", "¿Quién es el mejor?", anchor="formula-1")
+    catalog.add_ranking(conn, "drivers", "fastest", "¿Quién es el más veloz?",
+                        dimension="speed", general="mejor")
     catalog.add_candidate(conn, general, "senna", "2026-06-01T00:00:00Z")
     return general
 
@@ -37,14 +37,14 @@ def test_network_edges(pool, store):
     names = {n["id"]: n["slug"] for n in network["nodes"] + network["rankings"]}
     edges = {(e["type"], names[e["source"]], names[e["target"]]) for e in network["edges"]}
     assert edges == {
-        ("pertenece-a", "formula-1", "pilotos"),
+        ("pertenece-a", "formula-1", "drivers"),
         ("pertenece-a", "senna", "formula-1"),
         ("pertenece-a", "senna", "leyendas"),
         ("compite-en", "senna", "mejor"),
         ("se-ancla-en", "mejor", "formula-1"),
-        ("se-ancla-en", "mas-veloz", "pilotos"),
-        ("mide", "mas-veloz", "velocidad"),
-        ("dimension-de", "mas-veloz", "mejor"),
+        ("se-ancla-en", "fastest", "drivers"),
+        ("mide", "fastest", "speed"),
+        ("dimension-de", "fastest", "mejor"),
     }
 
 
@@ -67,7 +67,7 @@ def test_no_cycles_in_hierarchies(pool):
     with pytest.raises(psycopg.errors.CheckViolation):
         with pool.connection() as conn:
             build(conn)
-            catalog.link(conn, "pertenece-a", "pilotos", "senna")  # senna > formula-1 > pilotos > senna
+            catalog.link(conn, "pertenece-a", "drivers", "senna")  # senna > formula-1 > pilotos > senna
     with pool.connection() as conn:
         build(conn)
         # Las relaciones que no son jerarquía sí pueden ir en los dos sentidos.
@@ -96,7 +96,7 @@ def test_rankings_hang_from_the_right_kind_of_node(pool):
             catalog.add_ranking(conn, "formula-1", "otro", "Otro")
     with pytest.raises(psycopg.errors.ForeignKeyViolation):
         with pool.connection() as conn:  # una dimensión tiene que ser un nodo "dimension"
-            catalog.add_ranking(conn, "pilotos", "raro", "Raro", dimension="senna", general="mejor")
+            catalog.add_ranking(conn, "drivers", "raro", "Raro", dimension="senna", general="mejor")
     with pytest.raises(psycopg.errors.CheckViolation):
         with pool.connection() as conn:  # un ranking hermano necesita decir qué dimensión mide
             conn.execute(
@@ -105,8 +105,8 @@ def test_rankings_hang_from_the_right_kind_of_node(pool):
             )
     with pytest.raises(psycopg.errors.UniqueViolation):
         with pool.connection() as conn:  # un solo ranking por dimensión de un mismo general
-            catalog.add_ranking(conn, "pilotos", "mas-rapido", "Otro de velocidad",
-                                dimension="velocidad", general="mejor")
+            catalog.add_ranking(conn, "drivers", "mas-rapido", "Otro de velocidad",
+                                dimension="speed", general="mejor")
 
 
 def test_example_catalog(pool, store):
@@ -119,11 +119,11 @@ def test_example_catalog(pool, store):
         again = conn.execute("SELECT (SELECT count(*) FROM nodes) AS nodes, (SELECT count(*) FROM edges) "
                              "AS edges, (SELECT count(*) FROM ranking_candidates) AS members").fetchone()
     assert first == again and first["members"] == 29
-    info = store.ranking_info("pilotos", "mejor-de-la-historia")
-    assert [d["dimension"] for d in info["dimensions"]] == ["constancia", "velocidad"]
-    sibling = store.ranking_info("pilotos", "mas-veloz")
-    assert (sibling["general"], sibling["dimension"]) == ("mejor-de-la-historia", "velocidad")
+    info = store.ranking_info("drivers", "greatest-of-all-time")
+    assert [d["dimension"] for d in info["dimensions"]] == ["speed", "consistency"]
+    sibling = store.ranking_info("drivers", "fastest")
+    assert (sibling["general"], sibling["dimension"]) == ("greatest-of-all-time", "speed")
     assert len(store.rankings()) == 7  # 6 de ejemplo y el ranking general de la portada
     # Las dimensiones son rankings hermanos: se votan igual, con el mismo memo.
-    assert [r["candidate"] for r in store.ranking("pilotos", "mas-veloz")] == [
+    assert [r["candidate"] for r in store.ranking("drivers", "fastest")] == [
         "senna", "schumacher", "hamilton", "fangio"]

@@ -98,8 +98,8 @@ test("la nota de un apoyo no es una nota de voto", () => {
   assert.equal(MEMO_TYPE_APOYO, "voteRanking/apoyo/v0");
   assert.notEqual(MEMO_TYPE_APOYO, MEMO_TYPE);
   assert.notEqual(MEMO_TYPE_APOYO, MEMO_TYPE_V1);
-  assert.notEqual(Memo.MemoType, buildVoteMemo("magos", "mas-poderoso", "merlin").Memo.MemoType);
-  assert.notEqual(Memo.MemoType, buildVoteMemo("magos", "mas-poderoso", "merlin", true).Memo.MemoType);
+  assert.notEqual(Memo.MemoType, buildVoteMemo("wizards", "most-powerful", "merlin").Memo.MemoType);
+  assert.notEqual(Memo.MemoType, buildVoteMemo("wizards", "most-powerful", "merlin", true).Memo.MemoType);
   // Los datos van vacíos: la nota no dice nada de quien apoya ni nombra un candidato.
   assert.deepEqual(JSON.parse(deHex(Memo.MemoData)), {});
   assert.match(Memo.MemoType, /^[0-9A-F]+$/);

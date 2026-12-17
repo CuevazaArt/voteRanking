@@ -15,7 +15,7 @@ const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
 const PUERTO = 3187;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
-const HERMANOS = ["en", "es", "ja", "ko", "pt", "de"].map((idioma) => `mejor-postre-${idioma}`);
+const HERMANOS = ["en", "es", "ja", "ko", "pt", "de"].map((idioma) => `best-dessert-${idioma}`);
 
 let servidor: ChildProcess | null = null;
 let salida = "";
@@ -28,7 +28,7 @@ const pedir = async (ruta: string) => {
 /** Los rankings a los que lleva un bloque de la página, en el orden en que salen. */
 const destinos = (html: string, bloque: RegExp) => {
   const [trozo = ""] = html.match(bloque) ?? [];
-  return [...trozo.matchAll(/href="\/[a-z]{2}\/r\/postres\/([^"?#]+)"/g)].map((m) => m[1]);
+  return [...trozo.matchAll(/href="\/[a-z]{2}\/r\/desserts\/([^"?#]+)"/g)].map((m) => m[1]);
 };
 const fichas = (etiqueta: string) => new RegExp(`<nav aria-label="${etiqueta}"[\\s\\S]*?</nav>`);
 
@@ -58,12 +58,12 @@ after(() => { servidor?.kill(); });
 
 test("el ranking que agrupa: suma a sus hermanos, no se vota ahí y tu región va primero", async () => {
   const t = textos("es").ranking;
-  const { estado, html } = await pedir("/es/r/postres/mejor-postre");
+  const { estado, html } = await pedir("/es/r/desserts/best-dessert");
   assert.equal(estado, 200, salida);
   // Las fichas: Español (tu región), todas las regiones y después las demás.
   assert.deepEqual(
     destinos(html, fichas(t.regiones.etiqueta)),
-    ["mejor-postre-es", "mejor-postre", ...HERMANOS.filter((h) => h !== "mejor-postre-es")],
+    ["best-dessert-es", "best-dessert", ...HERMANOS.filter((h) => h !== "best-dessert-es")],
   );
   assert.ok(html.includes(t.regiones.todas));
   assert.ok(html.includes(t.regiones.tuya));
@@ -72,7 +72,7 @@ test("el ranking que agrupa: suma a sus hermanos, no se vota ahí y tu región v
   assert.ok(html.includes(t.regiones.votar.entrada));
   assert.deepEqual(
     destinos(html, /<ul class="region-list">[\s\S]*?<\/ul>/),
-    ["mejor-postre-es", ...HERMANOS.filter((h) => h !== "mejor-postre-es")],
+    ["best-dessert-es", ...HERMANOS.filter((h) => h !== "best-dessert-es")],
   );
   // Voto por voto: 21 + 27 + 24 + 16 + 19 + 14 votos de ejemplo en sus seis regiones.
   assert.ok(html.includes(t.datos.votosEnTemporada(121)), "la suma de los hermanos");
@@ -88,43 +88,43 @@ test("el ranking que agrupa: suma a sus hermanos, no se vota ahí y tu región v
 
 test("el idioma de la dirección decide qué región va primero", async () => {
   const t = textos("ja").ranking;
-  const { estado, html } = await pedir("/ja/r/postres/mejor-postre");
+  const { estado, html } = await pedir("/ja/r/desserts/best-dessert");
   assert.equal(estado, 200, salida);
   assert.deepEqual(
     destinos(html, fichas(t.regiones.etiqueta)),
-    ["mejor-postre-ja", "mejor-postre", ...HERMANOS.filter((h) => h !== "mejor-postre-ja")],
+    ["best-dessert-ja", "best-dessert", ...HERMANOS.filter((h) => h !== "best-dessert-ja")],
   );
   assert.ok(html.includes(`>${t.regiones.votar.titulo}</h2>`));
 });
 
 test("un hermano: se vota en él y enlaza al ranking que agrupa", async () => {
   const t = textos("es").ranking;
-  const { estado, html } = await pedir("/es/r/postres/mejor-postre-es");
+  const { estado, html } = await pedir("/es/r/desserts/best-dessert-es");
   assert.equal(estado, 200, salida);
   assert.deepEqual(
     destinos(html, fichas(t.regiones.etiqueta)),
-    ["mejor-postre-es", "mejor-postre", ...HERMANOS.filter((h) => h !== "mejor-postre-es")],
+    ["best-dessert-es", "best-dessert", ...HERMANOS.filter((h) => h !== "best-dessert-es")],
   );
   // La nota de la cabecera lleva al que agrupa, y aquí sí hay temporadas.
-  assert.deepEqual(destinos(html, /<p class="note region-note">[\s\S]*?<\/p>/), ["mejor-postre"]);
+  assert.deepEqual(destinos(html, /<p class="note region-note">[\s\S]*?<\/p>/), ["best-dessert"]);
   assert.ok(!html.includes(`>${t.regiones.votar.titulo}</h2>`));
   assert.ok(html.includes(`>${t.temporadas.titulo}</h2>`));
   assert.ok(html.includes(t.datos.votosEnTemporada(27)));
 });
 
 test("la búsqueda pone primero los rankings de tu región y no esconde ninguno", async () => {
-  const { estado, html } = await pedir("/pt/search?q=postre");
+  const { estado, html } = await pedir("/pt/search?q=dessert");
   assert.equal(estado, 200, salida);
   assert.deepEqual(
     destinos(html, /<section aria-labelledby="res-rankings"[\s\S]*?<\/section>/),
-    ["mejor-postre-pt", "mejor-postre", ...HERMANOS.filter((h) => h !== "mejor-postre-pt")],
+    ["best-dessert-pt", "best-dessert", ...HERMANOS.filter((h) => h !== "best-dessert-pt")],
   );
   assert.ok(html.includes(textos("pt").buscar.todasLasRegiones));
 });
 
 test("un ranking sin familia por región se ve como antes", async () => {
   const t = textos("es").ranking;
-  const { estado, html } = await pedir("/es/r/magos/mas-poderoso");
+  const { estado, html } = await pedir("/es/r/wizards/most-powerful");
   assert.equal(estado, 200, salida);
   assert.ok(!html.includes(`<nav aria-label="${t.regiones.etiqueta}"`));
   assert.ok(!html.includes(`>${t.regiones.votar.titulo}</h2>`));

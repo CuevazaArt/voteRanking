@@ -191,16 +191,16 @@ def campanas_a_lo_lejos(l: Lienzo) -> None:
                 mezcla(JACARANDA, "#ffd7a8", 0.15 + i * 0.18), 3.4 - i * 0.4)
 
 
-registrar("sonido-mas-bonito", ["lluvia-en-el-techo", "olas-del-mar", "risa-de-bebe", "crepitar-del-fuego", "pajaros-al-amanecer",
-                                "silencio", "viento-entre-los-arboles", "campanas-a-lo-lejos"], {
-    "lluvia-en-el-techo": (CEMPASUCHIL, "Lluvia en el techo", "A little house in the rain, with sound waves rising from its roof.", lluvia_en_el_techo),
-    "olas-del-mar": (ROSA, "Olas del mar", "A wave curling and breaking on the shore, with sound waves drawn beside it.", olas_del_mar),
-    "risa-de-bebe": (TURQUESA, "Risa de bebé", "A baby laughing with closed happy eyes and rosy cheeks, with sound waves on both sides.", risa_de_bebe),
-    "crepitar-del-fuego": (JACARANDA, "Crepitar del fuego", "A campfire at night with sparks flying up and sound waves on both sides.", crepitar_del_fuego),
-    "pajaros-al-amanecer": (TURQUESA, "Pájaros al amanecer", "Two little birds singing on a branch in front of the rising sun, with sound waves.", pajaros_al_amanecer),
-    "silencio": (LIMA, "Silencio", "A calm lake at dawn with the sun's reflection and a single flat sound wave.", silencio),
-    "viento-entre-los-arboles": (MANDARINA, "Viento entre los árboles", "Two trees bending in the wind, with swirling gusts and sound waves among the leaves.", viento_entre_los_arboles),
-    "campanas-a-lo-lejos": (JACARANDA, "Campanas a lo lejos", "A small bell tower far away in a green valley, with sound waves arriving gently.", campanas_a_lo_lejos),
+registrar("loveliest-sound", ["rain-on-the-roof", "ocean-waves", "babys-laugh", "crackling-fire", "birds-at-dawn",
+                                "silence", "wind-in-the-trees", "distant-bells"], {
+    "rain-on-the-roof": (CEMPASUCHIL, "Lluvia en el techo", "A little house in the rain, with sound waves rising from its roof.", lluvia_en_el_techo),
+    "ocean-waves": (ROSA, "Olas del mar", "A wave curling and breaking on the shore, with sound waves drawn beside it.", olas_del_mar),
+    "babys-laugh": (TURQUESA, "Risa de bebé", "A baby laughing with closed happy eyes and rosy cheeks, with sound waves on both sides.", risa_de_bebe),
+    "crackling-fire": (JACARANDA, "Crepitar del fuego", "A campfire at night with sparks flying up and sound waves on both sides.", crepitar_del_fuego),
+    "birds-at-dawn": (TURQUESA, "Pájaros al amanecer", "Two little birds singing on a branch in front of the rising sun, with sound waves.", pajaros_al_amanecer),
+    "silence": (LIMA, "Silencio", "A calm lake at dawn with the sun's reflection and a single flat sound wave.", silencio),
+    "wind-in-the-trees": (MANDARINA, "Viento entre los árboles", "Two trees bending in the wind, with swirling gusts and sound waves among the leaves.", viento_entre_los_arboles),
+    "distant-bells": (JACARANDA, "Campanas a lo lejos", "A small bell tower far away in a green valley, with sound waves arriving gently.", campanas_a_lo_lejos),
 })
 
 
@@ -295,12 +295,12 @@ def temporada_de_lluvias(l: Lienzo) -> None:
     l.fuera()
 
 
-registrar("mejor-estacion-del-ano", ["primavera", "verano", "otono", "invierno", "temporada-de-lluvias"], {
-    "primavera": (ROSA, "Primavera", "A field of freshly opened flowers under a tree covered in pink blossoms.", primavera),
-    "verano": (CEMPASUCHIL, "Verano", "A beach with a high bright sun, a red and white umbrella and a ball on the sand.", verano),
-    "otono": (TURQUESA, "Otoño", "A path between orange and red trees, covered in golden and reddish leaves.", otono),
-    "invierno": (JACARANDA, "Invierno", "A snowy night landscape with a little house whose window glows warm yellow.", invierno),
-    "temporada-de-lluvias": (LIMA, "Temporada de lluvias", "A very green field under dark clouds and steady rain, with puddles.", temporada_de_lluvias),
+registrar("best-season", ["spring", "summer", "autumn", "winter", "rainy-season"], {
+    "spring": (ROSA, "Primavera", "A field of freshly opened flowers under a tree covered in pink blossoms.", primavera),
+    "summer": (CEMPASUCHIL, "Verano", "A beach with a high bright sun, a red and white umbrella and a ball on the sand.", verano),
+    "autumn": (TURQUESA, "Otoño", "A path between orange and red trees, covered in golden and reddish leaves.", otono),
+    "winter": (JACARANDA, "Invierno", "A snowy night landscape with a little house whose window glows warm yellow.", invierno),
+    "rainy-season": (LIMA, "Temporada de lluvias", "A very green field under dark clouds and steady rain, with puddles.", temporada_de_lluvias),
 })
 
 
@@ -433,12 +433,12 @@ def domingo(l: Lienzo) -> None:
     l.trazo([(118, 146), (132, 145)], "#fff0c8", 1.8)
 
 
-registrar("mejor-dia-de-la-semana", ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"], {
-    "lunes": (TURQUESA, "Lunes", "A calendar page with the first day of the week marked, beside a red alarm clock.", lunes),
-    "martes": (JACARANDA, "Martes", "A calendar page with the second day of the week marked, beside a to-do list half crossed out.", martes),
-    "miercoles": (ROSA, "Miércoles", "A calendar page with the middle day of the week marked, beside a hill with a flag at the top.", miercoles),
-    "jueves": (LIMA, "Jueves", "A calendar page with the fourth day of the week marked, beside a steaming cup and a clock.", jueves),
-    "viernes": (TURQUESA, "Viernes", "A calendar page with the fifth day of the week marked, beside colorful streamers and confetti.", viernes),
-    "sabado": (CEMPASUCHIL, "Sábado", "A calendar page with the sixth day of the week marked, beside a ball and a bicycle.", sabado),
-    "domingo": (JACARANDA, "Domingo", "A calendar page with the last day of the week marked, beside a table set for breakfast.", domingo),
+registrar("best-day-of-the-week", ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"], {
+    "monday": (TURQUESA, "Lunes", "A calendar page with the first day of the week marked, beside a red alarm clock.", lunes),
+    "tuesday": (JACARANDA, "Martes", "A calendar page with the second day of the week marked, beside a to-do list half crossed out.", martes),
+    "wednesday": (ROSA, "Miércoles", "A calendar page with the middle day of the week marked, beside a hill with a flag at the top.", miercoles),
+    "thursday": (LIMA, "Jueves", "A calendar page with the fourth day of the week marked, beside a steaming cup and a clock.", jueves),
+    "friday": (TURQUESA, "Viernes", "A calendar page with the fifth day of the week marked, beside colorful streamers and confetti.", viernes),
+    "saturday": (CEMPASUCHIL, "Sábado", "A calendar page with the sixth day of the week marked, beside a ball and a bicycle.", sabado),
+    "sunday": (JACARANDA, "Domingo", "A calendar page with the last day of the week marked, beside a table set for breakfast.", domingo),
 })

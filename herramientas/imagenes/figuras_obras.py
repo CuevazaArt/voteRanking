@@ -476,26 +476,26 @@ def sobre_las_olas(l: Lienzo) -> None:
 AVISO_POPOL = ("El Popol Vuh es texto sagrado del pueblo k'iche'; las grecas son diseño propio de inspiración maya, "
                "sin copiar glifos ni piezas. Revisar con abogado y, de ser posible, con alguien de la cultura.")
 
-registrar("obra-literaria-clasica", ["don-quijote", "la-odisea", "divina-comedia", "frankenstein", "moby-dick", "los-miserables",
-                                     "orgullo-y-prejuicio", "popol-vuh", "primero-sueno"], {
-    "don-quijote": (TURQUESA, "Don Quijote", "A thin knight on a thin horse charging a windmill with his lance at sunset, while his squire watches on a donkey.", don_quijote),
-    "la-odisea": (CEMPASUCHIL, "La Odisea", "A Greek ship with a striped sail, an eye painted on its bow and a row of oars on a rough sea at dusk.", la_odisea),
-    "divina-comedia": (ROSA, "La Divina Comedia", "Two robed figures walking down a spiral of rings that grows darker toward the bottom, under a single star.", divina_comedia),
+registrar("greatest-literary-classic", ["don-quixote", "odyssey", "divine-comedy", "frankenstein", "moby-dick", "les-miserables",
+                                     "pride-and-prejudice", "popol-vuh", "first-dream"], {
+    "don-quixote": (TURQUESA, "Don Quijote", "A thin knight on a thin horse charging a windmill with his lance at sunset, while his squire watches on a donkey.", don_quijote),
+    "odyssey": (CEMPASUCHIL, "La Odisea", "A Greek ship with a striped sail, an eye painted on its bow and a row of oars on a rough sea at dusk.", la_odisea),
+    "divine-comedy": (ROSA, "La Divina Comedia", "Two robed figures walking down a spiral of rings that grows darker toward the bottom, under a single star.", divina_comedia),
     "frankenstein": (JACARANDA, "Frankenstein", "A tall, lonely figure in a long coat, seen from behind, standing in a landscape of ice.", frankenstein),
     "moby-dick": (CEMPASUCHIL, "Moby Dick", "A white whale leaping out of the sea beside a small whaleboat with rowers and a harpoon.", moby_dick),
-    "los-miserables": (TURQUESA, "Los Miserables", "A barricade of furniture and a cartwheel in a Paris street at dusk, with a red flag on top.", los_miserables),
-    "orgullo-y-prejuicio": (LIMA, "Orgullo y prejuicio", "A couple in period clothes cut out in pale paper, facing each other in a ballroom under a chandelier.", orgullo_y_prejuicio),
+    "les-miserables": (TURQUESA, "Los Miserables", "A barricade of furniture and a cartwheel in a Paris street at dusk, with a red flag on top.", los_miserables),
+    "pride-and-prejudice": (LIMA, "Orgullo y prejuicio", "A couple in period clothes cut out in pale paper, facing each other in a ballroom under a chandelier.", orgullo_y_prejuicio),
     "popol-vuh": (ROSA, "Popol Vuh", "A golden ear of corn at the center, surrounded by a ring of stepped patterns inspired by ancient Maya art.", popol_vuh, AVISO_POPOL),
-    "primero-sueno": (CEMPASUCHIL, "Primero sueño", "A night sky seen through the arched window of a cell, above a desk with books, a candle, an inkwell and a quill.", primero_sueno),
+    "first-dream": (CEMPASUCHIL, "Primero sueño", "A night sky seen through the arched window of a cell, above a desk with books, a candle, an inkwell and a quill.", primero_sueno),
 })
 
-registrar("obra-musical-clasica", ["las-cuatro-estaciones", "novena-sinfonia", "sonata-claro-de-luna", "la-flauta-magica",
-                                   "el-cascanueces", "suites-para-violonchelo", "sobre-las-olas"], {
-    "las-cuatro-estaciones": (TURQUESA, "Las cuatro estaciones", "A violin over a wavy musical staff, with a blossom, a sun, an autumn leaf and a snowflake around it.", las_cuatro_estaciones),
-    "novena-sinfonia": (JACARANDA, "Novena sinfonía", "Three rows of singing silhouettes with open mouths under a musical staff and rays of light.", novena_sinfonia),
-    "sonata-claro-de-luna": (CEMPASUCHIL, "Sonata «Claro de luna»", "A grand piano with its lid open under a full moon, with a faint musical staff across the night sky.", sonata_claro_de_luna),
-    "la-flauta-magica": (ROSA, "La flauta mágica", "A silver flute across a starry night with a crescent moon, colored notes and sparkles coming out of it.", la_flauta_magica),
-    "el-cascanueces": (LIMA, "El cascanueces", "A wooden nutcracker soldier with a red coat and a tall black hat, surrounded by snowflakes.", el_cascanueces),
-    "suites-para-violonchelo": (TURQUESA, "Suites para violonchelo", "A lone cello beside an empty chair in a quiet hall, lit by a tall arched window.", suites_para_violonchelo),
-    "sobre-las-olas": (CEMPASUCHIL, "Sobre las olas", "A couple dancing a waltz in front of waves that sway like a musical staff, at sunset.", sobre_las_olas),
+registrar("greatest-classical-music", ["four-seasons", "ninth-symphony", "moonlight-sonata", "magic-flute",
+                                   "nutcracker", "cello-suites", "over-the-waves"], {
+    "four-seasons": (TURQUESA, "Las cuatro estaciones", "A violin over a wavy musical staff, with a blossom, a sun, an autumn leaf and a snowflake around it.", las_cuatro_estaciones),
+    "ninth-symphony": (JACARANDA, "Novena sinfonía", "Three rows of singing silhouettes with open mouths under a musical staff and rays of light.", novena_sinfonia),
+    "moonlight-sonata": (CEMPASUCHIL, "Sonata «Claro de luna»", "A grand piano with its lid open under a full moon, with a faint musical staff across the night sky.", sonata_claro_de_luna),
+    "magic-flute": (ROSA, "La flauta mágica", "A silver flute across a starry night with a crescent moon, colored notes and sparkles coming out of it.", la_flauta_magica),
+    "nutcracker": (LIMA, "El cascanueces", "A wooden nutcracker soldier with a red coat and a tall black hat, surrounded by snowflakes.", el_cascanueces),
+    "cello-suites": (TURQUESA, "Suites para violonchelo", "A lone cello beside an empty chair in a quiet hall, lit by a tall arched window.", suites_para_violonchelo),
+    "over-the-waves": (CEMPASUCHIL, "Sobre las olas", "A couple dancing a waltz in front of waves that sway like a musical staff, at sunset.", sobre_las_olas),
 })
