@@ -1906,6 +1906,9 @@ export const ES = {
   teatro: {
     ceja: "La contienda más reñida de la semana",
     cejaCalma: "Así va la contienda de la semana",
+    cejaEjemplo: "Una contienda de ejemplo para estrenar el escenario",
+    notaEjemplo: "Ejemplo con votos inventados: aquí saldrán las contiendas reales de la semana cuando haya votos.",
+    conSonido: "Ver con sonido",
     titulo: (a: string, b: string) => `${a} contra ${b}`,
     /** {r}: el nombre del ranking, con enlace. */
     donde: "en {r}",

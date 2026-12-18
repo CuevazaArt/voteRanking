@@ -1921,6 +1921,9 @@ export const DE: Textos = {
   teatro: {
     ceja: "Das knappste Duell der Woche",
     cejaCalma: "So steht das Duell der Woche",
+    cejaEjemplo: "Ein Beispielduell für die Bühne",
+    notaEjemplo: "Beispiel mit erfundenen Stimmen: Die echten Duelle der Woche erscheinen hier, sobald abgestimmt wird.",
+    conSonido: "Mit Ton ansehen",
     titulo: (a: string, b: string) => `${a} gegen ${b}`,
     donde: "in {r}",
     lidera: (a: string, n: number) => `${a} liegt mit ${votos(n)} vorn.`,

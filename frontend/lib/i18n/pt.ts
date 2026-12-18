@@ -1865,6 +1865,9 @@ export const PT: Textos = {
   teatro: {
     ceja: "A disputa mais acirrada da semana",
     cejaCalma: "Como está a disputa da semana",
+    cejaEjemplo: "Uma disputa de exemplo para estrear o palco",
+    notaEjemplo: "Exemplo com votos inventados: as disputas reais da semana aparecem aqui quando houver votos.",
+    conSonido: "Ver com som",
     titulo: (a: string, b: string) => `${a} contra ${b}`,
     donde: "em {r}",
     lidera: (a: string, n: number) => `${a} está na frente por ${votos(n)}.`,

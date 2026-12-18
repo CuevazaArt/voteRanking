@@ -369,6 +369,74 @@ function elote(ctx, r) {
   ctx.restore();
 }
 
+/** El café: una taza de barro con su vapor en dos rizos. */
+function cafe(ctx, r) {
+  ctx.save();
+  ctx.fillStyle = V.mandarina;
+  ctx.beginPath();
+  redondeado(ctx, -r * 0.46, -r * 0.12, r * 0.74, r * 0.66, r * 0.16);
+  ctx.fill();
+  ctx.lineWidth = r * 0.11;
+  ctx.strokeStyle = V.mandarina;
+  ctx.beginPath();
+  ctx.arc(r * 0.32, r * 0.2, r * 0.17, -TAU / 4, TAU / 4);
+  ctx.stroke();
+  ctx.fillStyle = V.sombra;
+  ctx.beginPath();
+  redondeado(ctx, -r * 0.4, -r * 0.1, r * 0.62, r * 0.12, r * 0.06);
+  ctx.fill();
+  ctx.strokeStyle = V.papel;
+  ctx.lineWidth = r * 0.07;
+  ctx.lineCap = "round";
+  for (const dx of [-0.2, 0.06]) {
+    ctx.beginPath();
+    ctx.moveTo(r * dx, -r * 0.24);
+    ctx.bezierCurveTo(r * (dx - 0.12), -r * 0.38, r * (dx + 0.12), -r * 0.5, r * dx, -r * 0.66);
+    ctx.stroke();
+  }
+  ctx.fillStyle = V.papel;
+  ctx.beginPath();
+  redondeado(ctx, -r * 0.6, r * 0.56, r * 1.02, r * 0.09, r * 0.045);
+  ctx.fill();
+  ctx.restore();
+}
+
+/** El té: una taza baja con su plato y la etiqueta de la bolsita colgando. */
+function te(ctx, r) {
+  ctx.save();
+  ctx.fillStyle = V.papel;
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.56, -r * 0.06);
+  ctx.lineTo(r * 0.4, -r * 0.06);
+  ctx.quadraticCurveTo(r * 0.36, r * 0.46, -r * 0.08, r * 0.46);
+  ctx.quadraticCurveTo(-r * 0.52, r * 0.46, -r * 0.56, -r * 0.06);
+  ctx.fill();
+  ctx.lineWidth = r * 0.1;
+  ctx.strokeStyle = V.papel;
+  ctx.beginPath();
+  ctx.arc(r * 0.42, r * 0.12, r * 0.14, -TAU / 4, TAU / 4);
+  ctx.stroke();
+  ctx.fillStyle = V.lima;
+  ctx.beginPath();
+  redondeado(ctx, -r * 0.5, -r * 0.06, r * 0.84, r * 0.1, r * 0.05);
+  ctx.fill();
+  ctx.strokeStyle = V.tenue;
+  ctx.lineWidth = r * 0.04;
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.06, -r * 0.04);
+  ctx.lineTo(-r * 0.32, -r * 0.5);
+  ctx.stroke();
+  ctx.fillStyle = V.turquesa;
+  ctx.beginPath();
+  redondeado(ctx, -r * 0.46, -r * 0.68, r * 0.28, r * 0.22, r * 0.05);
+  ctx.fill();
+  ctx.fillStyle = V.turquesa;
+  ctx.beginPath();
+  ctx.ellipse(-r * 0.08, r * 0.56, r * 0.62, r * 0.09, 0, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+}
+
 /** El emblema de un candidato sin dibujo propio: un rombo de papel picado con su inicial. */
 function inicial(ctx, r, candidato) {
   ctx.fillStyle = candidato.color;
@@ -382,7 +450,7 @@ function inicial(ctx, r, candidato) {
 }
 
 /** Los emblemas dibujados a mano que el teatro trae de casa. */
-const EMBLEMAS = { tamal, elote };
+const EMBLEMAS = { tamal, elote, cafe, te };
 
 /**
  * El dibujo de un candidato, como función `(ctx, r)`. Por orden: el dibujo

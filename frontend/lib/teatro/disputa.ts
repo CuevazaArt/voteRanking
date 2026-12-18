@@ -63,7 +63,11 @@ export type Criterio = {
 };
 
 /** Un candidato en el escenario. `serie`: sus votos al empezar el periodo y al cierre de cada día (el último es ahora). */
-export type CandidatoEnEscena = { id: string; nombre: string; color: string; serie: number[] };
+export type CandidatoEnEscena = {
+  id: string; nombre: string; color: string; serie: number[];
+  /** El dibujo del medallón, por nombre (los de casa: tamal, elote, cafe, te). Sin él, el rombo con su inicial. */
+  emblema?: string;
+};
 
 /** Lo que recibe el dibujo del teatro (lib/teatro/escenario.ts). `cierre`: el último día, AAAA-MM-DD en UTC. */
 export type Contienda = { comunidad: string; ranking: string; cierre: string; candidatos: CandidatoEnEscena[] };
@@ -90,6 +94,8 @@ export type Disputa = {
   cambios: number;
   votosDelPeriodo: number;
   dias: number;
+  /** true: los votos son inventados, para mostrar cómo se cuenta una disputa reñida (ver `disputaDeEjemplo`). */
+  ejemplo?: boolean;
 };
 
 const DIA = 86400;
@@ -273,4 +279,45 @@ export function contiendaTranquila(contienda: Contienda): Contienda {
       c.id === lider.id ? { ...c, serie: c.serie.map((v, i) => Math.round(v * (1.25 + i * 0.04))) } : c,
     ),
   };
+}
+
+/**
+ * La disputa de ejemplo de la portada, mientras no haya una de verdad que
+ * merezca fiesta: dos rivales de siempre que se pelean el primer lugar por
+ * muy pocos votos, y un tercero que viene un poco más atrás. Los candidatos
+ * son los del ranking fundador "What is the programmer's official drink?"
+ * (data/catalogos/cripto-y-codigo.json), pero los votos son inventados y la
+ * portada lo dice. Café y té cambian de lugar casi cada día y cierran con
+ * 4 votos de diferencia; el chocolate caliente queda a unos 130 votos.
+ */
+export const EJEMPLO_DE_PORTADA = {
+  community: "dev-craft",
+  ranking: "programmers-drink",
+  titulo: "What is the programmer's official drink?",
+  candidatos: [
+    { id: "coffee", nombre: "Coffee", color: "#ff8a4c", emblema: "cafe", serie: [1210, 1262, 1318, 1371, 1420, 1476, 1529, 1583] },
+    { id: "tea", nombre: "Tea", color: "#2fd6c3", emblema: "te", serie: [1224, 1270, 1309, 1380, 1414, 1481, 1522, 1579] },
+    { id: "hot-chocolate", nombre: "Hot chocolate", color: "#ff5fa8", serie: [1120, 1165, 1212, 1258, 1305, 1352, 1400, 1448] },
+    { id: "mate", nombre: "Mate", color: "#bde84a", serie: [640, 668, 699, 731, 760, 792, 821, 850] },
+    { id: "water", nombre: "Water", color: "#b794ff", serie: [410, 431, 455, 478, 500, 524, 547, 569] },
+  ] as CandidatoEnEscena[],
+} as const;
+
+/**
+ * La disputa de ejemplo ya armada. `titulo` y `nombres` (por id) son los del
+ * idioma de la página, si llegaron del lector; si no, quedan los de arriba en
+ * inglés. `cierre`: el último día de la serie (hoy), para nombrar los días.
+ */
+export function disputaDeEjemplo(
+  opciones: { cierre: string; titulo?: string; nombres?: Map<string, string> },
+  criterio: Criterio = CRITERIO_DE_FIESTA,
+): Disputa {
+  const e = EJEMPLO_DE_PORTADA;
+  const contienda: Contienda = {
+    comunidad: e.community,
+    ranking: opciones.titulo ?? e.titulo,
+    cierre: opciones.cierre,
+    candidatos: e.candidatos.map((c) => ({ ...c, serie: [...c.serie], nombre: opciones.nombres?.get(c.id) ?? c.nombre })),
+  };
+  return { ...disputaDeMuestra(contienda, criterio), community: e.community, ranking: e.ranking, ejemplo: true };
 }
