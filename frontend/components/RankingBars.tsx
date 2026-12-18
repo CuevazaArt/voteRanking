@@ -1,13 +1,13 @@
 "use client";
 import Chart from "./Chart";
-import { colorFor } from "@/lib/palette";
+import { colorEn } from "@/lib/palette";
 import { displayName } from "@/lib/explorer";
 import { medal, withPlaces } from "@/lib/places";
 import type { RankingRow } from "@/lib/types";
 import { GRAFICA } from "@/lib/verbena";
 
 // Barras del ranking: el primero arriba, cada candidato con su color.
-export default function RankingBars({ rows }: { rows: RankingRow[] }) {
+export default function RankingBars({ rows, colores }: { rows: RankingRow[]; colores?: Record<string, string> }) {
   const ordered = withPlaces(rows).reverse();
   const option = {
     backgroundColor: "transparent",
@@ -29,7 +29,7 @@ export default function RankingBars({ rows }: { rows: RankingRow[] }) {
         barMaxWidth: 34,
         data: ordered.map((r) => ({
           value: r.votes,
-          itemStyle: { color: colorFor(r.candidate), borderRadius: [0, 10, 10, 0] },
+          itemStyle: { color: colorEn(colores, r.candidate), borderRadius: [0, 10, 10, 0] },
         })),
         label: { show: true, position: "right", color: GRAFICA.texto, fontWeight: "bold" },
         animationDuration: 1100,

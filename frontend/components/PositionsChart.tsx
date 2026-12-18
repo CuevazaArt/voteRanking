@@ -1,6 +1,6 @@
 "use client";
 import Chart from "./Chart";
-import { colorFor } from "@/lib/palette";
+import { colorEn } from "@/lib/palette";
 import { displayName, positionSeries } from "@/lib/explorer";
 import { fechaOficial } from "@/lib/fechas";
 import type { History, RankingRow } from "@/lib/types";
@@ -9,7 +9,9 @@ import { useZonaLocal } from "./Fecha";
 import { useTextos } from "./Idioma";
 
 // Cómo sube y baja cada candidato a lo largo de la temporada (el 1º arriba).
-export default function PositionsChart({ history, rows, until }: { history: History; rows: RankingRow[]; until: number }) {
+export default function PositionsChart({ history, rows, until, colores }: {
+  history: History; rows: RankingRow[]; until: number; colores?: Record<string, string>;
+}) {
   const t = useTextos();
   const zona = useZonaLocal();
   const series = positionSeries(history, until);
@@ -42,9 +44,9 @@ export default function PositionsChart({ history, rows, until }: { history: Hist
       step: "end",
       smooth: false,
       symbolSize: 7,
-      lineStyle: { width: 4, color: colorFor(candidate) },
-      itemStyle: { color: colorFor(candidate) },
-      endLabel: { show: true, formatter: "{a}", color: colorFor(candidate), fontWeight: "bold" },
+      lineStyle: { width: 4, color: colorEn(colores, candidate) },
+      itemStyle: { color: colorEn(colores, candidate) },
+      endLabel: { show: true, formatter: "{a}", color: colorEn(colores, candidate), fontWeight: "bold" },
       emphasis: { focus: "series" },
       data: points.map(([at, position]) => [at * 1000, position]),
       animationDuration: 1600,

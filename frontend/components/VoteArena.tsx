@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { LayoutGroup, motion } from "motion/react";
 import { fetchVoteVerdict, fetchWalletStatus } from "@/lib/api";
 import { displayName, duration } from "@/lib/explorer";
-import { colorFor } from "@/lib/palette";
+import { colorEn } from "@/lib/palette";
 import { clearPractice, onPracticeChange, readPractice, writePractice } from "@/lib/practice";
 import { withPlaces } from "@/lib/places";
 import { carreraMasCerrada, rivalidad } from "@/lib/rivalidad";
@@ -49,6 +49,8 @@ type Props = {
   // (en la portada, el ranking del tema) y va antes que la lista general.
   siguientes?: Sugerencia[];
   siguienteDe?: (row: RankingRow) => Sugerencia | null;
+  // Colores del ranking entero (lib/palette.ts, coloresDeRanking).
+  colores?: Record<string, string>;
 };
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -64,7 +66,7 @@ async function refreshAtMost(refresh: () => Promise<void>, ms = 5000): Promise<v
 
 export default function VoteArena({
   community, ranking, title, rows, season, projectAccount, costUnit, cooldownSeconds, maxPaid,
-  heading, summary, className, rowNote, onShown, highlight, siguientes, siguienteDe,
+  heading, summary, className, rowNote, onShown, highlight, siguientes, siguienteDe, colores,
 }: Props) {
   const todos = useTextos();
   const t = todos.voto.mesa;
@@ -253,7 +255,7 @@ export default function VoteArena({
             const name = displayName(r);
             const rival = mine ? rivalidad(shown, r.candidate) : null;
             return (
-              <motion.li key={r.candidate} layout style={{ "--accent": colorFor(r.candidate) } as CSSProperties}
+              <motion.li key={r.candidate} layout style={{ "--accent": colorEn(colores, r.candidate) } as CSSProperties}
                          data-mine={mine ? "true" : undefined} data-place={r.rank}
                          data-tied={r.tied ? "true" : undefined}
                          data-leader={r.position === 1 && r.votes > 0 ? "true" : undefined}

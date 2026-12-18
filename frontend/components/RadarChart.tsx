@@ -1,13 +1,13 @@
 "use client";
 import Chart from "./Chart";
-import { colorFor } from "@/lib/palette";
+import { colorEn } from "@/lib/palette";
 import { displayName } from "@/lib/explorer";
 import type { Radar } from "@/lib/types";
 import { GRAFICA } from "@/lib/verbena";
 
 // Cada candidato visto en el ranking general y en sus dimensiones: qué parte
 // de los votos tiene en cada una. Con menos de tres ejes, barras agrupadas.
-export default function RadarChart({ radar }: { radar: Radar }) {
+export default function RadarChart({ radar, colores }: { radar: Radar; colores?: Record<string, string> }) {
   const legend = { type: "scroll", bottom: 0, textStyle: { color: GRAFICA.textoTenue } };
   if (radar.axes.length >= 3) {
     const option = {
@@ -27,9 +27,9 @@ export default function RadarChart({ radar }: { radar: Radar }) {
         data: radar.candidates.map((c) => ({
           name: displayName(c),
           value: c.values,
-          lineStyle: { color: colorFor(c.candidate), width: 3 },
-          itemStyle: { color: colorFor(c.candidate) },
-          areaStyle: { color: colorFor(c.candidate), opacity: 0.12 },
+          lineStyle: { color: colorEn(colores, c.candidate), width: 3 },
+          itemStyle: { color: colorEn(colores, c.candidate) },
+          areaStyle: { color: colorEn(colores, c.candidate), opacity: 0.12 },
         })),
         animationDuration: 1200,
       }],
@@ -46,7 +46,7 @@ export default function RadarChart({ radar }: { radar: Radar }) {
              splitLine: { lineStyle: { color: GRAFICA.guiaSuave } } },
     series: radar.candidates.map((c) => ({
       name: displayName(c), type: "bar", data: c.values,
-      itemStyle: { color: colorFor(c.candidate), borderRadius: [8, 8, 0, 0] },
+      itemStyle: { color: colorEn(colores, c.candidate), borderRadius: [8, 8, 0, 0] },
     })),
   };
   return <Chart option={option} style={{ height: 340 }} />;

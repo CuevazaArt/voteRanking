@@ -26,7 +26,7 @@ import {
 } from "@/lib/explorer";
 import { familiaDe, hermanosDe, papel, porRegion } from "@/lib/familia";
 import { alternativas, conIdioma, idiomaDe, textos, type Textos } from "@/lib/i18n";
-import { colorFor } from "@/lib/palette";
+import { colorEn, colorFor, coloresDeRanking } from "@/lib/palette";
 import { placeShown, withPlaces } from "@/lib/places";
 import { idiomaDeRegion, regionDeIdioma } from "@/lib/regiones";
 import { siguientes } from "@/lib/siguiente";
@@ -185,6 +185,9 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
       ? ` ${t.regiones.grafica.resumen(series.map((g) => t.regiones.grafica.parte(g.nombre, g.total)))}`
       : "");
 
+  // Un color por candidato para todo el ranking: los cercanos no se repiten.
+  const colores = coloresDeRanking(withPlaces(rows.data).map((r) => r.candidate));
+
   return (
     <>
       <nav aria-label={t.migas.etiqueta} className="breadcrumb">
@@ -248,7 +251,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
           rank: r.rank,
           tied: r.tied,
           votes: r.votes,
-          color: colorFor(r.candidate),
+          color: colorEn(colores, r.candidate),
           climbed: view === "today" ? moved.get(r.candidate) ?? 0 : 0,
         }))} />
       )}
@@ -279,6 +282,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
           cooldownSeconds={info.move_cooldown_seconds ?? config.data.move_cooldown_seconds ?? 7 * 86400}
           maxPaid={info.max_paid_votes ?? config.data.paradigm?.max_paid_votes ?? 10}
           siguientes={invitaciones}
+          colores={colores}
         />
       ) : current && (
         <p className="note">
@@ -304,7 +308,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
             : [displayName(r), placeShown(r), r.votes, r.free_votes ?? "", r.paid_votes ?? "", r.fans]),
         }}
       >
-        {series.length ? <RegionBars rows={rows.data} regiones={series} /> : <RankingBars rows={rows.data} />}
+        {series.length ? <RegionBars rows={rows.data} regiones={series} /> : <RankingBars rows={rows.data} colores={colores} />}
       </ChartFigure>
 
       {view === "today" && history.data.changes.length > 0 && (
@@ -321,7 +325,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
             }),
           }}
         >
-          <PositionsChart history={history.data} rows={rows.data} until={until} />
+          <PositionsChart history={history.data} rows={rows.data} until={until} colores={colores} />
         </ChartFigure>
       )}
       {view === "alltime" && (
@@ -341,7 +345,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
             rows: radar.data.candidates.map((c) => [displayName(c), ...c.values.map((v) => `${v}%`)]),
           }}
         >
-          <RadarChart radar={radar.data} />
+          <RadarChart radar={radar.data} colores={colores} />
         </ChartFigure>
       )}
 
