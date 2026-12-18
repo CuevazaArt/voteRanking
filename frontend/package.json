@@ -11,7 +11,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"lib/**/*.test.ts\"",
-    "test:compilado": "node --test \"compilado/*.test.ts\""
+    "test:compilado": "node --test \"compilado/*.test.ts\"",
+    "test:navegador": "node --test \"navegador/*.test.ts\""
   },
   "dependencies": {
     "echarts": "^5.5.0",
@@ -23,11 +24,13 @@
     "xumm": "^1.8.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "axe-core": "^4.14.1",
     "jsdom": "^31.3.0",
+    "playwright": "^1.66.0",
     "typescript": "^5.6.0"
   }
 }

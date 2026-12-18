@@ -1,0 +1,204 @@
+// La accesibilidad en un navegador de verdad (docs/ACCESIBILIDAD.md).
+//
+// compilado/accesibilidad.test.ts pasa axe sobre el HTML que manda el servidor,
+// sin navegador. Esta prueba abre el sitio compilado en Chromium (con
+// Playwright) y revisa lo que solo existe ya pintado:
+//
+// - el contraste de los colores pintados (la regla color-contrast de axe),
+// - las gráficas ya dibujadas,
+// - la hoja de voto abierta y el menú de idioma desplegado,
+// - el tamaño de los toques en un celular,
+// - el teclado: el primer Tab llega a "Saltar al contenido", Escape cierra la
+//   hoja del voto y el foco vuelve al botón que la abrió.
+//
+// Corre después de `npm run build`, con `npm run test:navegador`. Necesita
+// Chromium de Playwright (`npx playwright install chromium`); en GitHub lo
+// instala el paso de la prueba.
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, type ChildProcess } from "node:child_process";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
+import { AxeBuilder } from "@axe-core/playwright";
+
+const RAIZ = fileURLToPath(new URL("..", import.meta.url));
+const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
+const PUERTO = 3189;
+const SITIO = `http://127.0.0.1:${PUERTO}`;
+
+/** Las reglas que se revisan: WCAG 2.2 A y AA y las buenas prácticas de axe. */
+const ETIQUETAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+
+/** Páginas que se revisan pintadas en una pantalla de computadora. */
+export const PAGINAS_ESCRITORIO: readonly string[] = [
+  "/es",
+  "/en",
+  "/ja",
+  "/es/r/wizards/most-powerful",
+  "/en/r/desserts/best-dessert",
+  "/es/r/desserts/best-dessert-es",
+  "/es/network",
+  "/es/search?q=mago",
+  "/es/forum",
+  "/es/my-votes",
+  "/es/contact",
+  "/es/guide/wallet",
+  "/es/contribute",
+  "/en/support",
+  "/en/privacy",
+];
+
+/** Páginas que se revisan en la pantalla de un celular. */
+export const PAGINAS_CELULAR: readonly string[] = [
+  "/es",
+  "/es/r/wizards/most-powerful",
+  "/es/forum",
+];
+
+const RANKING = "/es/r/wizards/most-powerful";
+
+const ESCRITORIO: BrowserContextOptions = { viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" };
+const CELULAR: BrowserContextOptions = {
+  viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, reducedMotion: "reduce",
+};
+
+type Falla = { regla: string; impacto: string; ayuda: string; donde: string[] };
+
+const enPalabras = (fallas: Falla[]) =>
+  fallas.map((f) => `- [${f.impacto}] ${f.regla}: ${f.ayuda}\n    ${f.donde.join("\n    ")}`).join("\n");
+
+/** Pasa axe a la página tal como está pintada (o solo a una parte de ella). */
+async function revisar(pagina: Page, dentroDe?: string): Promise<Falla[]> {
+  let axe = new AxeBuilder({ page: pagina }).withTags(ETIQUETAS);
+  if (dentroDe) axe = axe.include(dentroDe);
+  const r = await axe.analyze();
+  return r.violations.map((v) => ({
+    regla: v.id, impacto: v.impact ?? "?", ayuda: v.help,
+    donde: v.nodes.slice(0, 5).map((n) => `${n.target.join(" ")}${n.failureSummary ? ` (${n.failureSummary.split("\n").slice(1).join(" ").trim()})` : ""}`),
+  }));
+}
+
+/** Abre una página y espera a que termine de cargar y de dibujar las gráficas. */
+async function abrir(navegador: Browser, ruta: string, opciones: BrowserContextOptions): Promise<Page> {
+  const contexto = await navegador.newContext({ ...opciones, locale: ruta.split("/")[1] });
+  const pagina = await contexto.newPage();
+  const res = await pagina.goto(`${SITIO}${ruta}`, { waitUntil: "networkidle" });
+  assert.equal(res?.status(), 200, `${ruta} no respondió 200`);
+  // Las gráficas se dibujan en el navegador después de cargar.
+  await pagina.waitForTimeout(800);
+  return pagina;
+}
+
+let servidor: ChildProcess | null = null;
+let salida = "";
+let navegador: Browser | null = null;
+
+before(async () => {
+  assert.ok(existsSync(NEXT), "falta next: corre antes npm ci y npm run build");
+  servidor = spawn(process.execPath, [NEXT, "start", "-p", String(PUERTO), "-H", "127.0.0.1"], {
+    cwd: RAIZ,
+    env: { ...process.env, NEXT_PUBLIC_INDEXER_URL: "http://127.0.0.1:9", NEXT_TELEMETRY_DISABLED: "1" },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  servidor.stdout?.on("data", (d) => { salida += String(d); });
+  servidor.stderr?.on("data", (d) => { salida += String(d); });
+  const limite = Date.now() + 60_000;
+  for (;;) {
+    try {
+      if ((await fetch(`${SITIO}/es`, { redirect: "manual" })).status < 500) break;
+    } catch { /* todavía no escucha */ }
+    if (servidor.exitCode !== null || Date.now() > limite) {
+      throw new Error(`el sitio compilado no arrancó:\n${salida}`);
+    }
+    await new Promise((listo) => setTimeout(listo, 300));
+  }
+  navegador = await chromium.launch();
+});
+
+after(async () => {
+  await navegador?.close();
+  servidor?.kill();
+});
+
+for (const ruta of PAGINAS_ESCRITORIO) {
+  test(`${ruta} en computadora: cumple WCAG 2.2 AA ya pintada`, async () => {
+    const pagina = await abrir(navegador!, ruta, ESCRITORIO);
+    try {
+      const fallas = await revisar(pagina);
+      assert.equal(fallas.length, 0, `axe encontró problemas en ${ruta}:\n${enPalabras(fallas)}`);
+    } finally {
+      await pagina.context().close();
+    }
+  });
+}
+
+for (const ruta of PAGINAS_CELULAR) {
+  test(`${ruta} en celular: cumple WCAG 2.2 AA, toques incluidos`, async () => {
+    const pagina = await abrir(navegador!, ruta, CELULAR);
+    try {
+      const fallas = await revisar(pagina);
+      assert.equal(fallas.length, 0, `axe encontró problemas en ${ruta} (celular):\n${enPalabras(fallas)}`);
+    } finally {
+      await pagina.context().close();
+    }
+  });
+}
+
+test("el primer Tab llega a «Saltar al contenido» y lleva al contenido", async () => {
+  const pagina = await abrir(navegador!, RANKING, ESCRITORIO);
+  try {
+    await pagina.keyboard.press("Tab");
+    const primero = await pagina.evaluate(() => {
+      const a = document.activeElement as HTMLAnchorElement | null;
+      return { clase: a?.className ?? "", destino: a?.getAttribute("href") ?? "" };
+    });
+    assert.match(primero.clase, /\bskip\b/, "el primer Tab no llegó al enlace para saltar al contenido");
+    assert.equal(primero.destino, "#contenido");
+    await pagina.keyboard.press("Enter");
+    await pagina.waitForTimeout(200);
+    assert.ok(pagina.url().endsWith("#contenido"));
+  } finally {
+    await pagina.context().close();
+  }
+});
+
+test("la hoja de voto abierta cumple WCAG 2.2 AA y se maneja con teclado", async () => {
+  const pagina = await abrir(navegador!, RANKING, ESCRITORIO);
+  try {
+    const boton = pagina.locator('button[aria-haspopup="dialog"][aria-label^="Votar por"]').first();
+    await boton.focus();
+    await pagina.keyboard.press("Enter");
+    const hoja = pagina.locator("dialog[open]");
+    await hoja.waitFor({ state: "visible", timeout: 5000 });
+    await pagina.waitForTimeout(400);
+
+    // El foco queda dentro de la hoja.
+    const dentro = await pagina.evaluate(() => !!document.activeElement?.closest("dialog[open]"));
+    assert.ok(dentro, "al abrir la hoja, el foco no quedó dentro de ella");
+
+    const fallas = await revisar(pagina, "dialog[open]");
+    assert.equal(fallas.length, 0, `axe encontró problemas en la hoja de voto:\n${enPalabras(fallas)}`);
+
+    // Escape la cierra y el foco vuelve al botón que la abrió.
+    await pagina.keyboard.press("Escape");
+    await hoja.waitFor({ state: "detached", timeout: 5000 }).catch(() => undefined);
+    assert.equal(await pagina.locator("dialog[open]").count(), 0, "Escape no cerró la hoja de voto");
+    const devuelto = await boton.evaluate((b) => b === document.activeElement);
+    assert.ok(devuelto, "al cerrar la hoja, el foco no volvió al botón Votar");
+  } finally {
+    await pagina.context().close();
+  }
+});
+
+test("el menú de idioma desplegado cumple WCAG 2.2 AA", async () => {
+  const pagina = await abrir(navegador!, "/es", ESCRITORIO);
+  try {
+    await pagina.locator("details.idioma summary").first().click();
+    await pagina.locator("details.idioma[open] .idioma-lista").first().waitFor({ state: "visible", timeout: 5000 });
+    const fallas = await revisar(pagina, "details.idioma[open]");
+    assert.equal(fallas.length, 0, `axe encontró problemas en el menú de idioma:\n${enPalabras(fallas)}`);
+  } finally {
+    await pagina.context().close();
+  }
+});
