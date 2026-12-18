@@ -5,6 +5,7 @@ import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumS
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import { ago, checkLength, LIMITS, type ThreadKind, type ThreadSummary } from "@/lib/forum";
+import { medir } from "@/components/Medicion";
 
 // Los comentarios de cada ranking se leen en su página, no aquí (docs/COMENTARIOS.md).
 const FILTERS: (Exclude<ThreadKind, "comments"> | "")[] = ["", "discussion", "nomination", "ranking_proposal"];
@@ -137,6 +138,7 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
       setTitle("");
       setBody("");
       setCreated(thread.id);
+      medir("forum_post");
       onCreated();
     } catch (err) {
       setProblem(decir(err));

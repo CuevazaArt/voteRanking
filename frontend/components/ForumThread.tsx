@@ -7,6 +7,7 @@ import { useTraducible } from "@/components/Traducible";
 import {
   ago, can, checkLength, LIMITS, REPORT_REASONS, type Post, type Thread,
 } from "@/lib/forum";
+import { medir } from "@/components/Medicion";
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
@@ -262,6 +263,7 @@ function Reply({ threadId, onSent }: { threadId: number; onSent: () => void }) {
     try {
       await forumApi(`threads/${threadId}/posts`, { method: "POST", body: { body, lang: idioma } });
       setBody("");
+      medir("forum_post");
       onSent();
     } catch (err) {
       setProblem(decir(err));

@@ -1714,6 +1714,46 @@ export const ES = {
   },
 
   /** El formulario de contacto y su bandeja (docs/CONTACTO.md). */
+  medicion: {
+    aviso: {
+      region: "Tu elección sobre la medición",
+      titulo: "¿Nos ayudas a mejorar la alpha?",
+      texto: "Si dices que sí, contamos qué páginas abres y cuándo votas o compartes. Sin dirección IP, sin servicios de fuera, y lo borramos a los 90 días.",
+      si: "Sí, cuenta mis visitas",
+      no: "No, gracias",
+      mas: "Qué contamos",
+    },
+    eleccion: {
+      titulo: "Tu elección sobre la medición",
+      si: "Dijiste que sí. Contamos tus visitas con un código al azar que solo conoce este navegador.",
+      no: "Dijiste que no. No contamos nada de este navegador.",
+      nada: "Todavía no eliges. No contamos nada hasta que digas que sí.",
+      bloqueado: "Tu navegador pide a los sitios que no te rastreen, así que no preguntamos y no contamos nada.",
+      activar: "Contar mis visitas",
+      retirar: "Parar y borrar mis datos",
+      borrando: "Borrando…",
+      borrado: "Listo. Dejamos de contar y borramos lo que envió este navegador.",
+      sinBorrar: "Dejamos de contar, pero no pudimos borrar lo que ya se envió. Inténtalo más tarde o escríbenos desde Contacto.",
+    },
+  },
+  alpha: {
+    titulo: "Bienvenida a la alpha de voteRanking",
+    descripcion: "Te invitamos a probar voteRanking antes de que abra para todos.",
+    entrada: "¡Gracias por venir! Eres de los pocos fans que prueban voteRanking antes que nadie. Todo corre en la Testnet de XRPL: tus votos son registros de verdad, pero el XRP es dinero de prueba sin valor.",
+    probarTitulo: "Qué probar",
+    probar: [
+      "Elige un ranking que te importe y da tu voto gratis. Puedes moverlo después.",
+      "Consigue XRP de prueba para tu wallet y suma un voto pagado. Cada uno cuesta un poco más que el anterior.",
+      "Deja un comentario en un ranking o abre un tema en el foro.",
+      "Comparte con alguien un ranking que te guste.",
+    ],
+    avisarTitulo: "Cuéntanos qué falla",
+    avisar: "Si algo falla, te confunde o va lento, escríbenos desde {contacto:Contacto} y elige “Algo no funciona”. Verás un folio en pantalla.",
+    medirTitulo: "¿Podemos contar tus visitas?",
+    medir: "Nos muestra qué funciona y qué no. Tú decides, y puedes cambiar de opinión cuando quieras en el {privacidad:aviso de privacidad}.",
+    empezar: "Ir a los rankings",
+    guia: "Primero prepara una wallet",
+  },
   contacto: {
     pagina: {
       titulo: "Contacto",

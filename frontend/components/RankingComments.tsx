@@ -11,6 +11,7 @@ import {
 } from "@/lib/comentarios";
 import { ago, can, checkLength, LIMITS } from "@/lib/forum";
 import { cue } from "@/lib/sound";
+import { medir } from "@/components/Medicion";
 
 const POR_PAGINA = 20;
 
@@ -140,6 +141,7 @@ function NuevoComentario({ base, maximo, onListo }: { base: string; maximo: numb
     try {
       const nuevo = await forumApi<Comentario>(base, { method: "POST", body: { body: texto, lang: idioma } });
       setTexto("");
+      medir("comment_post");
       setAviso(t.publicado);
       cue("rise");
       onListo(nuevo);

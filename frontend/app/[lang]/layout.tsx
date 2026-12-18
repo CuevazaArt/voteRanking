@@ -8,6 +8,7 @@ import { Enlace } from "@/components/Idioma";
 import IdiomaProvider from "@/components/idiomas";
 import Indicativos from "@/components/Indicativos";
 import Marca from "@/components/Marca";
+import { MedicionProvider } from "@/components/Medicion";
 import MotionRoot from "@/components/MotionRoot";
 import SelectorDeIdioma from "@/components/SelectorDeIdioma";
 import { ForumSessionProvider } from "@/components/ForumSession";
@@ -105,7 +106,7 @@ export default async function RootLayout({ children, params }: Props) {
             <Ambiente />
           </div>
         </header>
-        <main id="contenido" tabIndex={-1}><MotionRoot>{children}</MotionRoot></main>
+        <main id="contenido" tabIndex={-1}><MedicionProvider><MotionRoot>{children}</MotionRoot></MedicionProvider></main>
         </ForumSessionProvider>
         </WalletProvider>
         <footer className="footer">

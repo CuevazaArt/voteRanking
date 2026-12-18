@@ -1734,6 +1734,46 @@ export const DE: Textos = {
   },
 
   /** El formulario de contacto y su bandeja (docs/CONTACTO.md). */
+  medicion: {
+    aviso: {
+      region: "Deine Wahl zur Messung",
+      titulo: "Hilfst du uns, die Alpha besser zu machen?",
+      texto: "Wenn du zustimmst, zählen wir, welche Seiten du öffnest und wann du abstimmst oder teilst. Keine IP-Adresse, keine fremden Dienste, und nach 90 Tagen löschen wir es.",
+      si: "Ja, zählt meine Besuche",
+      no: "Nein, danke",
+      mas: "Was wir zählen",
+    },
+    eleccion: {
+      titulo: "Deine Wahl zur Messung",
+      si: "Du hast zugestimmt. Wir zählen deine Besuche mit einem zufälligen Code, den nur dieser Browser kennt.",
+      no: "Du hast abgelehnt. Wir zählen nichts von diesem Browser.",
+      nada: "Du hast noch nicht gewählt. Wir zählen nichts, bis du zustimmst.",
+      bloqueado: "Dein Browser bittet Websites, dich nicht zu verfolgen. Darum fragen wir nicht und zählen nichts.",
+      activar: "Meine Besuche zählen",
+      retirar: "Stoppen und meine Daten löschen",
+      borrando: "Wird gelöscht …",
+      borrado: "Erledigt. Wir zählen nicht mehr und haben gelöscht, was dieser Browser gesendet hat.",
+      sinBorrar: "Wir zählen nicht mehr, konnten das bereits Gesendete aber nicht löschen. Versuch es später noch einmal oder schreib uns über Kontakt.",
+    },
+  },
+  alpha: {
+    titulo: "Willkommen in der voteRanking-Alpha",
+    descripcion: "Du bist eingeladen, voteRanking auszuprobieren, bevor es für alle öffnet.",
+    entrada: "Schön, dass du da bist! Du gehörst zu den wenigen Fans, die voteRanking vor allen anderen testen. Alles läuft im XRPL-Testnet: Deine Stimmen sind echte Einträge, aber das XRP ist Testgeld ohne Wert.",
+    probarTitulo: "Was du ausprobieren kannst",
+    probar: [
+      "Such dir ein Ranking aus, das dir wichtig ist, und gib deine kostenlose Stimme ab. Du kannst sie später verschieben.",
+      "Hol dir Test-XRP für deine Wallet und gib eine bezahlte Stimme dazu. Jede kostet etwas mehr als die vorige.",
+      "Schreib einen Kommentar zu einem Ranking oder eröffne ein Thema im Forum.",
+      "Teile ein Ranking, das dir gefällt, mit jemandem.",
+    ],
+    avisarTitulo: "Sag uns, was nicht klappt",
+    avisar: "Wenn etwas fehlschlägt, dich verwirrt oder langsam ist, schreib uns über {contacto:Kontakt} und wähle „Etwas funktioniert nicht“. Du bekommst eine Vorgangsnummer auf dem Bildschirm.",
+    medirTitulo: "Dürfen wir deine Besuche zählen?",
+    medir: "So sehen wir, was funktioniert und was nicht. Du entscheidest und kannst es dir jederzeit auf der {privacidad:Datenschutzseite} anders überlegen.",
+    empezar: "Zu den Rankings",
+    guia: "Zuerst eine Wallet einrichten",
+  },
   contacto: {
     pagina: {
       titulo: "Kontakt",

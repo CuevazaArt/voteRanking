@@ -48,6 +48,8 @@ export const PAGINAS: readonly string[] = [
   "/en/privacy",
   "/es/terms",
   "/ja/privacy",
+  "/en/alpha",
+  "/es/alpha",
 ];
 
 /**

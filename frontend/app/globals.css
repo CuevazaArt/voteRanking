@@ -1474,3 +1474,31 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   /* En el teléfono el botón va debajo del lienzo, para no tapar la firma del final. */
   .escena-boton { position: static; display: block; width: calc(100% - 24px); margin: 10px 12px 12px; }
 }
+
+/* El aviso de permiso para contar visitas (components/Medicion.tsx,
+   docs/MEDICION.md). Va arriba dentro de <main>, no flotando: así nunca tapa
+   el foco y el salto al contenido sigue siendo la primera parada del Tab. */
+.aviso-medicion {
+  margin: 0 auto 1.25rem;
+  max-width: 72rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line-campo);
+  border-left: 6px solid var(--cempasuchil);
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  color: var(--text);
+}
+.aviso-medicion h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+}
+.aviso-medicion p { margin: 0 0 0.75rem; color: var(--text); }
+.aviso-medicion-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.aviso-medicion-botones button { min-height: 44px; }
+.eleccion-medicion { margin-top: 1.25rem; }
+.eleccion-medicion-aviso { margin: 0.75rem 0 0; color: var(--muted); }

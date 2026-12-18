@@ -306,6 +306,7 @@ export const DE: TextosLegales = {
           + "wie viele Übersetzungen jede Besucherin und jeder Besucher anfordert, wird ein Fingerabdruck gespeichert, der sich jeden Tag ändert, nicht deine IP-Adresse. "
           + "Wenn du deinen Beitrag zurückziehst, werden auch seine gespeicherten Übersetzungen gelöscht.",
           "{b:Minimale technische Daten} für den Betrieb der Seite (zum Beispiel Serverprotokolle), so lange aufbewahrt wie nötig.",
+          "{b:Besuche, nur wenn du zustimmst}: Wenn du der Messung im Hinweis der Website zustimmst, zählen wir, welche Seiten du öffnest und wann du eine Wallet verbindest, eine Stimme beginnst, signierst oder abschließt (und an welchem Schritt eine Stimme scheitert), kommentierst, teilst oder eine Kontaktnachricht sendest, zusammen mit der Sprache der Seite und ob du über die Alpha-Einladung gekommen bist. Dein Browser wählt einen zufälligen Code, und wir speichern nur einen signierten Fingerabdruck davon, niemals deine Internetadresse. Wir nutzen keine fremden Analysedienste. Nach 90 Tagen wird es gelöscht, und du kannst es auf dieser Seite jederzeit stoppen und löschen. Wenn dein Browser Websites bittet, dich nicht zu verfolgen, zählen wir nichts.",
         ],
       },
       {

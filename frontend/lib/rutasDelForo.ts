@@ -42,6 +42,9 @@ const TABLA: ReadonlyArray<readonly [string, string]> = [
   ["contact/ticket", "contacto/boleto"],
   ["contact/inbox", "contacto/bandeja"],
   ["contact/inbox/:n", "contacto/bandeja/:n"],
+  ["measure", "medicion"],
+  ["measure/forget", "medicion/olvidar"],
+  ["measure/summary", "medicion/resumen"],
 ];
 
 /** Las rutas del puente, en inglés, para quien quiera listarlas (pruebas, docs). */

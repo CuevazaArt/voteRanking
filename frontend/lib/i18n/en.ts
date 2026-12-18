@@ -1692,6 +1692,46 @@ export const EN: Textos = {
   },
 
   /** El formulario de contacto y su bandeja (docs/CONTACTO.md). */
+  medicion: {
+    aviso: {
+      region: "Your choice about measurement",
+      titulo: "Help us improve the alpha?",
+      texto: "If you say yes, we count which pages you open and when you vote or share. No IP address, no outside services, and we delete it after 90 days.",
+      si: "Yes, count my visits",
+      no: "No thanks",
+      mas: "What we count",
+    },
+    eleccion: {
+      titulo: "Your measurement choice",
+      si: "You said yes. We count your visits with a random code that only this browser knows.",
+      no: "You said no. We count nothing from this browser.",
+      nada: "You haven't chosen yet. We count nothing until you say yes.",
+      bloqueado: "Your browser asks sites not to track you, so we don't ask and we count nothing.",
+      activar: "Count my visits",
+      retirar: "Stop and delete my data",
+      borrando: "Deleting…",
+      borrado: "Done. We stopped counting and deleted what this browser sent.",
+      sinBorrar: "We stopped counting, but couldn't delete what was already sent. Try again later, or write to us from Contact.",
+    },
+  },
+  alpha: {
+    titulo: "Welcome to the voteRanking alpha",
+    descripcion: "You're invited to try voteRanking before it opens to everyone.",
+    entrada: "Thanks for coming! You're one of a few fans trying voteRanking before anyone else. Everything runs on the XRPL Testnet: your votes are real records, but the XRP is test money with no value.",
+    probarTitulo: "What to try",
+    probar: [
+      "Pick a ranking you care about and give your free vote. You can move it later.",
+      "Get test XRP for your wallet and add a paid vote. Each one costs a bit more than the last.",
+      "Leave a comment on a ranking, or start a topic in the forum.",
+      "Share a ranking you like with a friend.",
+    ],
+    avisarTitulo: "Tell us what breaks",
+    avisar: "If something fails, confuses you or feels slow, write to us from {contacto:Contact} and choose “Something isn't working.” You'll get a reference number on screen.",
+    medirTitulo: "Can we count your visits?",
+    medir: "It shows us what works and what doesn't. You decide, and you can change your mind any time on the {privacidad:privacy page}.",
+    empezar: "Go to the rankings",
+    guia: "Set up a wallet first",
+  },
   contacto: {
     pagina: {
       titulo: "Contact",
