@@ -8,6 +8,7 @@
 // - las gráficas ya dibujadas,
 // - la hoja de voto abierta y el menú de idioma desplegado,
 // - el tamaño de los toques en un celular,
+// - el aviso que pide permiso para contar visitas (docs/MEDICION.md),
 // - el teclado: el primer Tab llega a "Saltar al contenido", Escape cierra la
 //   hoja del voto y el foco vuelve al botón que la abrió.
 //
@@ -47,6 +48,8 @@ export const PAGINAS_ESCRITORIO: readonly string[] = [
   "/es/contribute",
   "/en/support",
   "/en/privacy",
+  "/en/alpha",
+  "/es/alpha",
 ];
 
 /** Páginas que se revisan en la pantalla de un celular. */
@@ -54,6 +57,7 @@ export const PAGINAS_CELULAR: readonly string[] = [
   "/es",
   "/es/r/wizards/most-powerful",
   "/es/forum",
+  "/en/alpha",
 ];
 
 const RANKING = "/es/r/wizards/most-powerful";
@@ -198,6 +202,24 @@ test("el menú de idioma desplegado cumple WCAG 2.2 AA", async () => {
     await pagina.locator("details.idioma[open] .idioma-lista").first().waitFor({ state: "visible", timeout: 5000 });
     const fallas = await revisar(pagina, "details.idioma[open]");
     assert.equal(fallas.length, 0, `axe encontró problemas en el menú de idioma:\n${enPalabras(fallas)}`);
+  } finally {
+    await pagina.context().close();
+  }
+});
+
+test("el aviso de medición cumple WCAG 2.2 AA y su respuesta se recuerda", async () => {
+  const pagina = await abrir(navegador!, "/es", ESCRITORIO);
+  try {
+    const aviso = pagina.locator("section.aviso-medicion");
+    await aviso.waitFor({ state: "visible", timeout: 5000 });
+    const fallas = await revisar(pagina, "section.aviso-medicion");
+    assert.equal(fallas.length, 0, `axe encontró problemas en el aviso de medición:\n${enPalabras(fallas)}`);
+    await aviso.locator("button.secondary").click();
+    await aviso.waitFor({ state: "detached", timeout: 5000 });
+    assert.equal(await pagina.evaluate(() => localStorage.getItem("vr_medicion")), "no");
+    await pagina.reload({ waitUntil: "networkidle" });
+    await pagina.waitForTimeout(500);
+    assert.equal(await pagina.locator("section.aviso-medicion").count(), 0, "el aviso volvió después de decir que no");
   } finally {
     await pagina.context().close();
   }
