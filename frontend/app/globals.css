@@ -1412,6 +1412,9 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .teatro-nota-ejemplo { margin: 2px 0 8px; font-size: 0.9rem; color: var(--muted); max-width: 60ch; }
 .teatro-grande .teatro-escenario canvas { height: clamp(300px, 50vw, 540px); }
 .teatro-grande h2 { font-size: clamp(1.8rem, 6vw, 3.2rem); }
+/* La bienvenida de la alpha: el texto sigue angosto, el escenario se abre al ancho. */
+.guide-con-teatro { max-width: 1100px; }
+.guide-con-teatro > :not(.teatro) { max-width: 68ch; }
 .teatro-resultado {
   margin: 12px 0; font-size: 1.15rem; font-weight: 700; max-width: 60ch;
   transition: opacity 0.5s var(--ease);
