@@ -17,6 +17,7 @@ import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
 import { FraseDeRivalidad } from "./Rivalidad";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
+import { medir } from "./Medicion";
 
 export type ConfirmRequest = { candidate: string; move: boolean; amount: number; txid?: string };
 
@@ -77,6 +78,7 @@ export default function VoteSheet({
     if (candidate && !d.open) {
       setStep("choose"); setPrompt(null); setVerdict(null); setError("");
       d.showModal();
+      medir("vote_open");
     }
     if (!candidate && d.open) d.close();
   }, [candidate]);
@@ -114,20 +116,24 @@ export default function VoteSheet({
         (p) => { if (live()) setPrompt(p); },
       );
       if (!result.signed) {
+        medir("vote_failed", "cancelled");
         if (live()) { setStep("choose"); setError(t.errores.cancelada); }
         return;
       }
       // Primer tiempo: el voto quedó firmado.
+      medir("vote_signed", choice.action);
       if (live()) { setStep("signed"); celebrateSigned(choice.action === "paid" ? choice.number : 1); }
       const outcome = await confirm({ candidate: row.candidate, move, amount, txid: result.txid });
       if (!live()) return;
-      if (!outcome) return setStep("late");
+      if (!outcome) { medir("vote_failed", "late"); return setStep("late"); }
       setVerdict(outcome);
-      if (!outcome.accepted) return setStep("rejected");
+      if (!outcome.accepted) { medir("vote_failed", "rejected"); return setStep("rejected"); }
       // Segundo tiempo: la cadena lo confirmó.
       setStep("done");
+      medir(choice.action === "paid" ? "vote_paid" : "vote_free", choice.action);
       celebrateConfirmed(celebrationPower(outcome));
     } catch (err) {
+      medir("vote_failed", "error");
       if (live()) { setStep("choose"); setError(decir(err, t.errores.firma)); }
     }
   }

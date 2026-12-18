@@ -1679,6 +1679,46 @@ export const PT: Textos = {
   },
 
   /** El formulario de contacto y su bandeja (docs/CONTACTO.md). */
+  medicion: {
+    aviso: {
+      region: "Sua escolha sobre a medição",
+      titulo: "Quer nos ajudar a melhorar a alpha?",
+      texto: "Se você disser sim, contamos quais páginas você abre e quando vota ou compartilha. Sem endereço IP, sem serviços de fora, e apagamos depois de 90 dias.",
+      si: "Sim, conte minhas visitas",
+      no: "Não, obrigado",
+      mas: "O que contamos",
+    },
+    eleccion: {
+      titulo: "Sua escolha sobre a medição",
+      si: "Você disse sim. Contamos suas visitas com um código aleatório que só este navegador conhece.",
+      no: "Você disse não. Não contamos nada deste navegador.",
+      nada: "Você ainda não escolheu. Não contamos nada até você dizer sim.",
+      bloqueado: "Seu navegador pede aos sites que não rastreiem você, então não perguntamos e não contamos nada.",
+      activar: "Contar minhas visitas",
+      retirar: "Parar e apagar meus dados",
+      borrando: "Apagando…",
+      borrado: "Pronto. Paramos de contar e apagamos o que este navegador enviou.",
+      sinBorrar: "Paramos de contar, mas não conseguimos apagar o que já foi enviado. Tente mais tarde ou escreva para nós pelo Contato.",
+    },
+  },
+  alpha: {
+    titulo: "Boas-vindas à alpha do voteRanking",
+    descripcion: "Você foi convidado a testar o voteRanking antes de abrir para todos.",
+    entrada: "Obrigado por vir! Você é um dos poucos fãs que testam o voteRanking antes de todo mundo. Tudo roda na Testnet do XRPL: seus votos são registros de verdade, mas o XRP é dinheiro de teste sem valor.",
+    probarTitulo: "O que testar",
+    probar: [
+      "Escolha um ranking que importa para você e dê seu voto grátis. Você pode mudá-lo depois.",
+      "Pegue XRP de teste para sua carteira e some um voto pago. Cada um custa um pouco mais que o anterior.",
+      "Deixe um comentário em um ranking ou abra um tópico no fórum.",
+      "Compartilhe com alguém um ranking de que você gosta.",
+    ],
+    avisarTitulo: "Conte o que quebra",
+    avisar: "Se algo falhar, confundir você ou ficar lento, escreva para nós pelo {contacto:Contato} e escolha “Algo não funciona”. Você verá um número de protocolo na tela.",
+    medirTitulo: "Podemos contar suas visitas?",
+    medir: "Isso nos mostra o que funciona e o que não. Você decide, e pode mudar de ideia quando quiser na {privacidad:página de privacidade}.",
+    empezar: "Ir para os rankings",
+    guia: "Primeiro prepare uma carteira",
+  },
   contacto: {
     pagina: {
       titulo: "Contato",

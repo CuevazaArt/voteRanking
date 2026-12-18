@@ -4,6 +4,7 @@ import { getChain, type ChainInfo } from "@/lib/chains";
 import { walletLabel } from "@/lib/vote";
 import { activeWallet, type WalletConnector } from "@/lib/wallets";
 import { Enlace, useDecir, useTextos } from "./Idioma";
+import { medir } from "./Medicion";
 
 type Wallet = {
   account: string | null;
@@ -44,6 +45,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     try {
       const address = await connector.connect(chain);
       setAccount(address);
+      if (address) medir("wallet_connected");
       return address;
     } catch (err) {
       setError(decir(err, sinConectar));

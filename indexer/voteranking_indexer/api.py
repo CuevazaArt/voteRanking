@@ -24,7 +24,8 @@ from . import paradigma
 from .config import Settings
 from .contact import REASONS as CONTACT_REASONS, Contact
 from .forum import REPORT_REASONS, Forum, ForumError
-from .limits import CHALLENGES_PER_WINDOW, WINDOW_SECONDS, WRITES_PER_WINDOW, RateLimiter
+from .limits import CHALLENGES_PER_WINDOW, MEASURES_PER_WINDOW, WINDOW_SECONDS, WRITES_PER_WINDOW, RateLimiter
+from .measure import Measure
 from .store import Store
 from .traduccion import Translations
 
@@ -152,9 +153,26 @@ class ContactStatus(BaseModel):
     status: Literal["new", "attended", "discarded"]
 
 
+class MeasureEvent(BaseModel):
+    name: str = Field(max_length=32)
+    path: str = Field(default="", max_length=400)
+    detail: str = Field(default="", max_length=64)
+
+
+class MeasureBatch(BaseModel):
+    visitor: str = Field(max_length=64)
+    events: list[MeasureEvent] = Field(max_length=50)
+    lang: str = Field(default="", max_length=8)
+    cohort: str = Field(default="", max_length=16)
+
+
+class MeasureForget(BaseModel):
+    visitor: str = Field(max_length=64)
+
+
 def create_app(store: Store | None = None, settings: Settings | None = None,
                forum: Forum | None = None, contact: Contact | None = None,
-               translations: Translations | None = None) -> FastAPI:
+               translations: Translations | None = None, measure: Measure | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     if store is None:
         from .db import open_pool
@@ -171,6 +189,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     if translations is None:
         translations = Translations(store.pool, settings.translator(), settings.translate_limits(),
                                     secret=settings.contact_key())
+    if measure is None:
+        measure = Measure(store.pool, secret=settings.contact_key())
     tr = translations
     # La documentación automática solo se muestra si se pide (VR_API_DOCS).
     docs = settings.api_docs
@@ -178,6 +198,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                   redoc_url="/redoc" if docs else None, openapi_url="/openapi.json" if docs else None)
     writes = RateLimiter(WRITES_PER_WINDOW, WINDOW_SECONDS)
     challenges = RateLimiter(CHALLENGES_PER_WINDOW, WINDOW_SECONDS)
+    measures = RateLimiter(MEASURES_PER_WINDOW, WINDOW_SECONDS)
     bridge_key = settings.bridge_key.encode()
     if not bridge_key:
         log.warning("VR_BRIDGE_KEY no está puesta: el lector acepta escrituras de cualquier origen")
@@ -195,7 +216,13 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         # El puente dice desde dónde escribe la persona. Con llave es de fiar;
         # sin llave cualquiera podría inventarla, pero es lo mismo que antes.
         visitor = request.headers.get("x-vr-visitante", "")[:64] or (request.client.host if request.client else "") or "desconocido"
-        limiter = challenges if request.url.path == "/foro/entrar/reto" else writes
+        if request.url.path == "/foro/entrar/reto":
+            limiter = challenges
+        elif request.url.path.startswith("/foro/medicion"):
+            # La medición va aparte: contar visitas no debe gastar el cupo del foro.
+            limiter = measures
+        else:
+            limiter = writes
         if not limiter.allow(visitor):
             return JSONResponse({"error": "rate_limited", "detail": "Vas muy rápido. Espera unos minutos y vuelve a intentarlo."},
                                 status_code=429, headers={"Retry-After": str(int(WINDOW_SECONDS))})
@@ -519,5 +546,22 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/foro/contacto/bandeja/{message_id}")
     def contact_status(message_id: int, body: ContactStatus, authorization: str | None = Auth) -> dict:
         return contact.set_status(viewer(authorization), message_id, body.status)
+
+    # ================= Medición (docs/MEDICION.md) =================
+    # La web solo envía después de que la persona dice que sí. Aquí no llega
+    # la dirección de nadie: el puente la usa solo para el freno por visitante.
+
+    @app.post("/foro/medicion")
+    def measure_record(body: MeasureBatch) -> dict:
+        return measure.record(visitor=body.visitor, events=[e.model_dump() for e in body.events],
+                              lang=body.lang, cohort=body.cohort)
+
+    @app.post("/foro/medicion/olvidar")
+    def measure_forget(body: MeasureForget) -> dict:
+        return measure.forget(visitor=body.visitor)
+
+    @app.get("/foro/medicion/resumen")
+    def measure_summary(days: int = 30, authorization: str | None = Auth) -> dict:
+        return measure.summary(viewer(authorization), days)
 
     return app

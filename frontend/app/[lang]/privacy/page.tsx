@@ -1,3 +1,4 @@
+import { EleccionDeMedicion } from "@/components/Medicion";
 import PaginaLegal, { conIds, Seccion } from "@/components/PaginaLegal";
 import { alternativas } from "@/lib/i18n";
 import { RUTAS_LEGALES, textosLegales } from "@/lib/legales";
@@ -23,6 +24,7 @@ export default async function Privacidad({ params }: { params: Params }) {
       indice={[{ apartados }]}
     >
       {apartados.map((a) => <Seccion key={a.id} apartado={a} lang={lang} />)}
+      <EleccionDeMedicion />
     </PaginaLegal>
   );
 }

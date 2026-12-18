@@ -24,6 +24,9 @@ WINDOW_SECONDS = 600
 # Retos de entrada por visitante en la ventana: pedir reto no necesita sesión,
 # así que va aparte y más corto.
 CHALLENGES_PER_WINDOW = 20
+# Envíos de medición por visitante en la ventana (cada uno trae hasta 25
+# eventos): va aparte para que contar visitas no gaste el cupo del foro.
+MEASURES_PER_WINDOW = 40
 # Visitantes recordados como máximo; al pasarlo se olvidan los inactivos.
 MAX_VISITORS = 20_000
 

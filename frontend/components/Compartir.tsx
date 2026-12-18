@@ -5,6 +5,7 @@ import { LOGOS } from "@/lib/logosDeRedes";
 import { botonesDeRedes, conCampana, redesProximas } from "@/lib/redes";
 import { cue } from "@/lib/sound";
 import { useRuta, useTextos } from "./Idioma";
+import { medir } from "./Medicion";
 
 // Los botones para compartir en redes y mensajeros (docs/COMPARTIR.md). Cada
 // botón es un enlace normal a la página de compartir de la red: la web no
@@ -86,7 +87,7 @@ export function PanelDeRedes({ destino, texto }: Destino) {
               className="red" data-red={b.id} href={b.href} target="_blank" rel="noopener noreferrer"
               style={{ "--red": b.color, "--red-tinta": b.tinta } as CSSProperties}
               aria-label={`${rellenar(t.en, { red: b.nombre })} (${t.nuevaPestana})`}
-              onClick={() => cue("tap")}
+              onClick={() => { cue("tap"); medir("share", b.id); }}
             >
               <LogoDeRed id={b.id} />
               {/* Los nombres de las redes son nombres propios: no se traducen. */}
@@ -106,9 +107,9 @@ export function PanelDeRedes({ destino, texto }: Destino) {
         ))}
       </ul>
       <div className="compartir-propios">
-        <button type="button" className="secondary" onClick={() => void copiar()}>{t.copiar}</button>
+        <button type="button" className="secondary" onClick={() => { medir("share", "copy"); void copiar(); }}>{t.copiar}</button>
         {conMenu && (
-          <button type="button" className="secondary" onClick={() => void menu()}>
+          <button type="button" className="secondary" onClick={() => { medir("share", "menu"); void menu(); }}>
             <IconoCompartir />{t.menu}
           </button>
         )}

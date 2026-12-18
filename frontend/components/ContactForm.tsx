@@ -10,6 +10,7 @@ import {
   esperaDelBoleto, fechaDelRecibo, LIMITES, MOTIVOS, revisar, type Boleto, type Borrador, type Campo, type Recibo,
 } from "@/lib/contacto";
 import { can } from "@/lib/forum";
+import { medir } from "@/components/Medicion";
 
 type Falla = { campo: Campo | null; texto: string };
 type BoletoEnMano = Boleto & { pedidoEn: number };
@@ -108,6 +109,7 @@ export default function ContactForm() {
       }
       if (!vivo.current || !dado) return;
       boleto.current = null; // cada boleto sirve una sola vez
+      medir("contact_sent");
       setCerrado(false);
       setCopiado(false);
       setRecibo({ ...dado, correo: cuerpoDelEnvio(borrador, "", idioma).email });
