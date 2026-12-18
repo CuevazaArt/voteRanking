@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { History, RankingRow, Trend } from "../types.ts";
 import {
-  armaDisputa, contiendaTranquila, CRITERIO_DE_FIESTA, cierreDe, cortes, disputaDeMuestra, estadoDe, preferida,
+  armaDisputa, contiendaTranquila, CRITERIO_DE_FIESTA, cierreDe, cortes, disputaDeEjemplo, disputaDeMuestra, EJEMPLO_DE_PORTADA,
+  estadoDe, preferida,
   resumenDe, serieDiaria,
   type CandidatoEnEscena, type Contienda,
 } from "./disputa.ts";
@@ -169,4 +170,72 @@ test("la página de prueba: la contienda de muestra hace fiesta y su versión tr
   assert.equal(calma.estado, "calma");
   assert.equal(calma.cambios, 0);
   assert.equal(calma.lider.id, fiesta.lider.id);
+});
+
+test("la disputa de ejemplo de la portada: dos rivales a muy pocos votos y el tercero un poco más lejos", () => {
+  const d = disputaDeEjemplo({ cierre: "2026-12-18" });
+  assert.equal(d.ejemplo, true);
+  assert.equal(d.estado, "fiesta");
+  assert.equal(d.lider.id, "coffee");
+  assert.equal(d.retador.id, "tea");
+  assert.ok(d.margen > 0 && d.margen <= 5, `margen ${d.margen}`);
+  assert.ok(d.cambios >= 3, `cambios ${d.cambios}`);
+  const finales = d.contienda.candidatos.map((c) => c.serie[c.serie.length - 1]).sort((a, b) => b - a);
+  const distanciaAlTercero = finales[1] - finales[2];
+  assert.ok(distanciaAlTercero > 10 * d.margen && distanciaAlTercero < 0.15 * finales[0], `tercero a ${distanciaAlTercero}`);
+  assert.equal(d.community, "dev-craft");
+  assert.equal(d.ranking, "programmers-drink");
+  for (const c of d.contienda.candidatos) assert.equal(c.serie.length, CRITERIO_DE_FIESTA.dias + 1);
+});
+
+test("la disputa de ejemplo toma el título y los nombres del idioma de la página", () => {
+  const d = disputaDeEjemplo({ cierre: "2026-12-18", titulo: "¿Cuál es la bebida oficial?", nombres: new Map([["coffee", "Café"], ["tea", "Té"]]) });
+  assert.equal(d.contienda.ranking, "¿Cuál es la bebida oficial?");
+  assert.equal(d.lider.nombre, "Café");
+  assert.equal(d.retador.nombre, "Té");
+  assert.equal(d.contienda.candidatos[2].nombre, "Hot chocolate");
+  assert.equal(EJEMPLO_DE_PORTADA.candidatos[0].nombre, "Coffee");
+});
+
+test("la fiesta mediana (Sale la marimba) se dibuja sin romperse y sus notas suenan con el teatro", async () => {
+  const { default: Marimba } = await import("./marimba.ts");
+  const f = Marimba.saleLaMarimba({ numero: "4", rotulo: "votes apart" });
+  assert.ok(f.dur > 10 && f.dur < 16);
+  const llamadas: string[] = [];
+  const textos: unknown[] = [];
+  const ctx = new Proxy({} as Record<string, unknown>, {
+    get(objeto, nombre: string) {
+      if (nombre in objeto) return objeto[nombre];
+      if (nombre === "measureText") return () => ({ width: 10 });
+      if (nombre.startsWith("create")) return () => ({ addColorStop() {} });
+      return (...args: unknown[]) => { llamadas.push(nombre); if (nombre === "fillText") textos.push(args[0]); return args; };
+    },
+    set(objeto, nombre: string, valor) { objeto[nombre] = valor; return true; },
+  });
+  for (const t of [0, 1, 3, 6, 9, 11, 12.5, f.dur]) {
+    f.dibuja(ctx, t, 1100, 520);
+    f.dibuja(ctx, t, 380, 420);
+  }
+  assert.ok(llamadas.includes("fillRect"));
+  assert.ok(textos.includes("4") && textos.includes("votes apart"), "el cartel lleva lo que se le pide");
+  assert.ok(!textos.includes("votos") && !textos.includes("100,000"));
+  const notas = Marimba.notasDeTeatro(f.P, 10);
+  assert.ok(notas.length > 40);
+  assert.ok(notas.every((n) => n.at >= 10 && n.gain > 0 && n.length > 0 && ["marimba", "palma", "sonaja"].includes(n.voice)));
+});
+
+test("el escenario dibuja la disputa de ejemplo con los emblemas de café y té", () => {
+  const d = disputaDeEjemplo({ cierre: "2026-12-18" });
+  assert.notEqual(Teatro.emblemaDe(d.contienda.candidatos[0]), Teatro.emblemaDe(d.contienda.candidatos[1]));
+  const ctx = new Proxy({} as Record<string, unknown>, {
+    get(objeto, nombre: string) {
+      if (nombre in objeto) return objeto[nombre];
+      if (nombre === "measureText") return () => ({ width: 10 });
+      if (nombre.startsWith("create")) return () => ({ addColorStop() {} });
+      return () => undefined;
+    },
+    set(objeto, nombre: string, valor) { objeto[nombre] = valor; return true; },
+  });
+  const plan = Teatro.plan("completa", d.contienda);
+  for (const t of [0, 2, 5, 7.3, plan.fin]) Teatro.dibuja(ctx, t, 1000, 520, { calidad: "completa", contienda: d.contienda, plan });
 });

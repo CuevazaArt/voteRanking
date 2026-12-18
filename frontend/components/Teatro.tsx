@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { animacionesEnPausa, alCambiarAnimaciones } from "@/lib/animaciones";
-import { onSoundMuted, soundEnabled } from "@/lib/sound";
+import { onSoundChange, onSoundMuted, setSoundEnabled, soundEnabled } from "@/lib/sound";
 import { AJUSTES_DEL_TEATRO, type Calidad, type Disputa } from "@/lib/teatro/disputa";
 import { Enlace, useTextos } from "./Idioma";
 import Rico from "./Rico";
@@ -15,13 +15,73 @@ import Rico from "./Rico";
 // el teatro se queda en calma: el reposo quieto, sin función ni botones de
 // fiesta. El resultado siempre está escrito debajo del escenario: nada
 // depende de la animación ni solo del color.
+//
+// En la función completa, después del clímax sale la fiesta mediana ("Sale la
+// marimba", lib/teatro/marimba.ts): el barrio, la marimba, los cohetes y el
+// cartel con la diferencia de votos. Con sonido, el clímax lo pone una pieza
+// de la banda ("El veredicto", public/music), que solo suena tras un toque.
 
 const CLAVE_DE_CALIDAD = "vr-teatro-fiesta";
 const CLAVE_DE_VISITA = "vr-teatro-visto";
 const CALIDADES: Calidad[] = ["completa", "ligera", "quieta"];
 
 type Escenario = typeof import("@/lib/teatro/escenario").default;
-type Motor = { T: Escenario; climax: unknown; rotulos: unknown };
+type Remate = { dur: number; P: unknown; dibuja: (ctx: CanvasRenderingContext2D, t: number, w: number, h: number) => void };
+type Nota = { at: number };
+type Motor = {
+  T: Escenario;
+  climax: { notas: (plan: unknown) => Nota[] };
+  rotulos: unknown;
+  /** La fiesta mediana que sigue al clímax en la función completa. */
+  remate: Remate | null;
+  notasDelRemate: ((P: unknown, desde: number) => Nota[]) | null;
+};
+
+/** Segundos que tarda la noche en cubrir el teatro antes de la fiesta, y en destaparlo después. */
+const FUNDIDO = 0.6;
+/** La pieza del clímax y el segundo en que revienta (medido en el banco de sonido). */
+const PISTA = { nombre: "teatro-veredicto", reventon: 1.56, volumen: 0.6 };
+const NOCHE = "#1a1430";
+
+/**
+ * Toca la pieza del clímax para que reviente `alClimax` segundos después de `inicio`
+ * (en el reloj del audio). Si no llega a tiempo, avisa a `siFalla` con los segundos
+ * de función ya pasados. Devuelve con qué callarla.
+ */
+function tocaPista(audio: AudioContext, inicio: number, alClimax: number, siFalla: (pasados: number) => void) {
+  let callada = false;
+  let fuente: AudioBufferSourceNode | null = null;
+  const volumen = audio.createGain();
+  volumen.gain.value = PISTA.volumen;
+  volumen.connect(audio.destination);
+  const ogg = typeof Audio !== "undefined" && new Audio().canPlayType('audio/ogg; codecs="vorbis"') !== "";
+  fetch(`/music/${PISTA.nombre}.${ogg ? "ogg" : "mp3"}`)
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+    .then((datos) => audio.decodeAudioData(datos))
+    .then((buffer) => {
+      if (callada) return;
+      const cuando = inicio + alClimax - PISTA.reventon;
+      const ahora = audio.currentTime;
+      // Si llegó tarde por menos de lo que tarda en reventar, entra a media pieza; si no, no entra.
+      if (ahora - cuando > PISTA.reventon - 0.1) return siFalla(ahora - inicio);
+      fuente = audio.createBufferSource();
+      fuente.buffer = buffer;
+      fuente.connect(volumen);
+      if (cuando >= ahora) fuente.start(cuando);
+      else fuente.start(ahora, ahora - cuando);
+    })
+    .catch(() => { if (!callada) siFalla(audio.currentTime - inicio); });
+  return () => {
+    callada = true;
+    try {
+      volumen.gain.cancelScheduledValues(audio.currentTime);
+      volumen.gain.setTargetAtTime(0.0001, audio.currentTime, 0.03);
+      fuente?.stop(audio.currentTime + 0.3);
+    } catch {
+      // Ya no había nada que callar.
+    }
+  };
+}
 
 function leer(clave: string, donde: "local" | "sesion"): string | null {
   try {
@@ -43,8 +103,12 @@ const calidadGuardada = (): Calidad | null => {
 };
 
 // `muestra`: la página de prueba (/theater) usa una contienda inventada, así que
-// no enlaza a un ranking que no existe.
-export default function Teatro({ disputa, muestra = false }: { disputa: Disputa; muestra?: boolean }) {
+// no enlaza a un ranking que no existe. `grande`: el escenario de la portada,
+// al frente. Una disputa de ejemplo (`disputa.ejemplo`) lo dice arriba y abajo;
+// sus botones llevan al ranking de verdad solo si `enlazaEjemplo`.
+export default function Teatro({ disputa, muestra = false, grande = false, enlazaEjemplo = false }: {
+  disputa: Disputa; muestra?: boolean; grande?: boolean; enlazaEjemplo?: boolean;
+}) {
   const t = useTextos();
   const p = t.teatro;
   const fiesta = disputa.estado === "fiesta";
@@ -52,12 +116,20 @@ export default function Teatro({ disputa, muestra = false }: { disputa: Disputa;
   const otraRef = useRef<HTMLButtonElement>(null);
   const saltarRef = useRef<HTMLButtonElement>(null);
   const motor = useRef<Motor | null>(null);
-  const reloj = useRef({ inicio: 0, cuadro: 0, ultimo: 0, plan: null as null | { fin: number }, visible: true, callar: null as null | (() => void) });
+  const reloj = useRef({
+    inicio: 0, cuadro: 0, ultimo: 0, plan: null as null | { fin: number; climax: number[] }, visible: true,
+    /** Cuándo termina la función entera (el teatro y, si toca, la fiesta mediana). */
+    fin: 0,
+    /** Si esta función lleva la fiesta mediana después del clímax. */
+    remate: false,
+    callar: null as null | (() => void),
+  });
   const audio = useRef<AudioContext | null>(null);
   const [calidad, setCalidad] = useState<Calidad>(AJUSTES_DEL_TEATRO.calidadDeOmision);
   const [enCurso, setEnCurso] = useState<Calidad>("quieta");
   const [enFuncion, setEnFuncion] = useState(false);
   const [pausa, setPausa] = useState(false);
+  const [sonido, setSonido] = useState(false);
   const enFuncionRef = useRef(false);
   const calidadRef = useRef(calidad);
   const enCursoRef = useRef(enCurso);
@@ -78,10 +150,28 @@ export default function Teatro({ disputa, muestra = false }: { disputa: Disputa;
       c.height = Math.round(h * dpr);
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    m.T.dibuja(ctx, seg, w, h, {
+    const r = reloj.current;
+    const plan = cual === "quieta" ? undefined : r.plan;
+    const teatro = (t: number) => m.T.dibuja(ctx, t, w, h, {
       calidad: cual, tema: AJUSTES_DEL_TEATRO.tema, contienda: disputa.contienda,
-      plan: cual === "quieta" ? undefined : reloj.current.plan, climax: m.climax, rotulos: m.rotulos,
+      plan, climax: m.climax, rotulos: m.rotulos,
     });
+    const noche = (alfa: number) => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alfa));
+      ctx.fillStyle = NOCHE;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    };
+    const remate = r.remate && plan ? m.remate : null;
+    if (!remate || !plan) return teatro(seg);
+    // Después del clímax: la noche cubre el teatro, sale la fiesta mediana y la noche lo vuelve a destapar.
+    const s = seg - plan.fin;
+    if (s < 0) return teatro(seg);
+    if (s < FUNDIDO) { teatro(plan.fin); return noche(s / FUNDIDO); }
+    if (s < FUNDIDO + remate.dur) return remate.dibuja(ctx, s - FUNDIDO, w, h);
+    teatro(seg);
+    if (s < 2 * FUNDIDO + remate.dur) noche(1 - (s - FUNDIDO - remate.dur) / FUNDIDO);
   }, [disputa.contienda]);
 
   const calla = () => {
@@ -103,7 +193,7 @@ export default function Teatro({ disputa, muestra = false }: { disputa: Disputa;
   const paso = useCallback((ahora: number) => {
     const r = reloj.current;
     const seg = (ahora - r.inicio) / 1000;
-    if (enFuncionRef.current && r.plan && seg >= r.plan.fin) reposo();
+    if (enFuncionRef.current && r.plan && seg >= r.fin) reposo();
     const respira = calidadRef.current === "completa" && enCursoRef.current === "completa";
     if (!enFuncionRef.current && !respira) return;
     // En el reposo bastan unos 25 cuadros por segundo, y ninguno si nadie mira.
@@ -123,7 +213,10 @@ export default function Teatro({ disputa, muestra = false }: { disputa: Disputa;
     calla();
     enCursoRef.current = cual;
     setEnCurso(cual);
-    r.plan = m.T.plan(cual, disputa.contienda);
+    const plan = m.T.plan(cual, disputa.contienda);
+    r.plan = plan;
+    r.remate = Boolean(m.remate) && cual === "completa";
+    r.fin = plan.fin + (r.remate && m.remate ? 2 * FUNDIDO + m.remate.dur : 0);
     enFuncionRef.current = true;
     setEnFuncion(true);
     r.inicio = performance.now();
@@ -132,9 +225,23 @@ export default function Teatro({ disputa, muestra = false }: { disputa: Disputa;
         const Ctx = window.AudioContext
           ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
         if (Ctx) {
-          audio.current = audio.current ?? new Ctx();
-          if (audio.current.state === "suspended") void audio.current.resume();
-          r.callar = m.T.tocar(audio.current, m.T.partitura(r.plan, m.climax));
+          const a = audio.current ?? new Ctx();
+          audio.current = a;
+          if (a.state === "suspended") void a.resume();
+          // La presentación y el duelo, con la marimba del teatro; el clímax lo pone la banda.
+          const alClimax = plan.climax[0];
+          let notas = (m.T.partitura(plan, { notas: () => [] }) as Nota[]).filter((n) => n.at < alClimax - 0.01);
+          if (r.remate && m.remate && m.notasDelRemate) notas = notas.concat(m.notasDelRemate(m.remate.P, plan.fin + FUNDIDO));
+          const inicio = a.currentTime + 0.03;
+          const callarNotas = m.T.tocar(a, notas);
+          const callables: (() => void)[] = [callarNotas];
+          // Si la pieza no llega a tiempo, el clímax suena con la marimba de siempre desde donde va.
+          const siFalla = (pasados: number) => {
+            const quedan = m.climax.notas(plan).filter((n) => n.at > pasados).map((n) => ({ ...n, at: n.at - pasados }));
+            if (quedan.length) callables.push(m.T.tocar(a, quedan));
+          };
+          callables.push(tocaPista(a, inicio, alClimax, siFalla));
+          r.callar = () => callables.forEach((c) => c());
         }
       } catch {
         // Sin sonido: la función se ve igual.
@@ -148,7 +255,7 @@ export default function Teatro({ disputa, muestra = false }: { disputa: Disputa;
     const conFoco = document.activeElement === saltarRef.current;
     calla();
     const r = reloj.current;
-    r.inicio = performance.now() - (r.plan?.fin ?? 0) * 1000;
+    r.inicio = performance.now() - r.fin * 1000;
     reposo();
     if (conFoco) requestAnimationFrame(() => otraRef.current?.focus());
   }, [reposo]);
@@ -166,8 +273,9 @@ export default function Teatro({ disputa, muestra = false }: { disputa: Disputa;
     calidadRef.current = elegida ?? AJUSTES_DEL_TEATRO.calidadDeOmision;
 
     (async () => {
-      const [{ default: T }, { default: Pinata }] = await Promise.all([
+      const [{ default: T }, { default: Pinata }, Marimba] = await Promise.all([
         import("@/lib/teatro/escenario"), import("@/lib/teatro/pinata"),
+        fiesta ? import("@/lib/teatro/marimba").then((x) => x.default) : Promise.resolve(null),
       ]);
       if (!vivo) return;
       const c = disputa.contienda;
@@ -175,6 +283,8 @@ export default function Teatro({ disputa, muestra = false }: { disputa: Disputa;
         T,
         climax: Pinata.climax({ piezas: Pinata.PIEZAS_VOTO.concat(Pinata.piezasDeContienda(c)) }),
         rotulos: T.rotulosDe(c, { localidad: t.localidad, lienzo: p.lienzo }),
+        remate: Marimba ? Marimba.saleLaMarimba({ numero: t.comun.numero(disputa.margen), rotulo: p.datoDiferencia(disputa.margen) }) : null,
+        notasDelRemate: Marimba ? Marimba.notasDeTeatro : null,
       };
       pinta(0, "quieta");
       if (!fiesta || inicial === "quieta") return;
@@ -223,6 +333,11 @@ export default function Teatro({ disputa, muestra = false }: { disputa: Disputa;
       }
     });
     const dejarSonido = onSoundMuted(calla);
+    setSonido(soundEnabled());
+    const dejarAjuste = onSoundChange(() => {
+      setSonido(soundEnabled());
+      if (!soundEnabled()) calla();
+    });
     const r = reloj.current;
     return () => {
       vivo = false;
@@ -233,6 +348,7 @@ export default function Teatro({ disputa, muestra = false }: { disputa: Disputa;
       document.removeEventListener("keydown", alEscape);
       dejarPausa();
       dejarSonido();
+      dejarAjuste();
     };
     // Solo al montar: la disputa de la página no cambia mientras se ve.
   }, []);
@@ -248,7 +364,9 @@ export default function Teatro({ disputa, muestra = false }: { disputa: Disputa;
     enCursoRef.current = cual;
     setEnCurso(cual);
     if (motor.current && cual !== "quieta") r.plan = motor.current.T.plan(cual, disputa.contienda);
-    r.inicio = performance.now() - (r.plan?.fin ?? 0) * 1000;
+    r.remate = false;
+    r.fin = r.plan?.fin ?? 0;
+    r.inicio = performance.now() - r.fin * 1000;
     reposo();
     if (cual === "completa") r.cuadro = requestAnimationFrame(paso);
   }
@@ -262,15 +380,26 @@ export default function Teatro({ disputa, muestra = false }: { disputa: Disputa;
     fiesta ? p.llamado : p.calma,
   ];
   const destino = `/r/${encodeURIComponent(disputa.community)}/${encodeURIComponent(disputa.ranking)}`;
+  // El ejemplo de la portada solo enlaza si su ranking existe de verdad; sus votos son inventados.
+  const enlaza = !muestra && (!disputa.ejemplo || enlazaEjemplo);
+  const etiquetaJugar = sonido ? (quieta ? p.verFuncion : p.otra) : p.conSonido;
+  const jugar = () => {
+    if (!sonido) {
+      setSoundEnabled(true);
+      setSonido(true);
+    }
+    funcion(pedida, true);
+  };
 
   return (
-    <section className="teatro" data-estado={enFuncion ? "funcion" : "reposo"} data-disputa={disputa.estado}
+    <section className={grande ? "teatro teatro-grande" : "teatro"} data-estado={enFuncion ? "funcion" : "reposo"} data-disputa={disputa.estado}
              aria-labelledby="teatro-titulo">
-      <p className="eyebrow">{fiesta ? p.ceja : p.cejaCalma}</p>
+      <p className="eyebrow">{disputa.ejemplo ? p.cejaEjemplo : fiesta ? p.ceja : p.cejaCalma}</p>
       <h2 id="teatro-titulo">{p.titulo(disputa.lider.nombre, disputa.retador.nombre)}</h2>
       <p className="teatro-donde">
-        <Rico frase={p.donde} con={{ r: muestra ? <span>{disputa.contienda.ranking}</span> : <Enlace href={destino}>{disputa.contienda.ranking}</Enlace> }} />
+        <Rico frase={p.donde} con={{ r: enlaza ? <Enlace href={destino}>{disputa.contienda.ranking}</Enlace> : <span>{disputa.contienda.ranking}</span> }} />
       </p>
+      {disputa.ejemplo && <p className="teatro-nota-ejemplo">{p.notaEjemplo}</p>}
       <div className="teatro-escenario">
         <canvas ref={lienzo} aria-hidden="true" />
         {fiesta && (
@@ -278,9 +407,14 @@ export default function Teatro({ disputa, muestra = false }: { disputa: Disputa;
             {p.saltar}
           </button>
         )}
+        {fiesta && (
+          <button type="button" className="teatro-jugar" ref={otraRef} hidden={enFuncion} onClick={jugar}>
+            <span aria-hidden="true">▶</span> {etiquetaJugar}
+          </button>
+        )}
       </div>
       <p className="teatro-resultado">{frases.join(p.entreFrases)}</p>
-      {muestra ? (
+      {disputa.ejemplo && !enlaza ? null : muestra ? (
         <div className="teatro-acciones" aria-hidden="true">
           <span className="button-link">{p.votarPor(disputa.lider.nombre)}</span>
           <span className="button-link voto-b">{p.votarPor(disputa.retador.nombre)}</span>
@@ -299,9 +433,6 @@ export default function Teatro({ disputa, muestra = false }: { disputa: Disputa;
       </ul>
       {fiesta && (
         <div className="teatro-pie">
-          <button type="button" className="secondary" ref={otraRef} onClick={() => funcion(pedida, true)}>
-            {quieta ? p.verFuncion : p.otra}
-          </button>
           <fieldset className="fiesta">
             <legend className="fiesta-titulo">{p.fiesta}</legend>
             {CALIDADES.map((c) => (

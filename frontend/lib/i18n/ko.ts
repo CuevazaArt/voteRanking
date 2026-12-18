@@ -1857,6 +1857,9 @@ export const KO: Textos = {
   teatro: {
     ceja: "이번 주 가장 치열한 대결",
     cejaCalma: "이번 주 대결 현황",
+    cejaEjemplo: "무대를 보여 주는 예시 대결",
+    notaEjemplo: "투표 수는 꾸며 낸 예시입니다. 투표가 모이면 이번 주 실제 대결이 여기에 나옵니다.",
+    conSonido: "소리와 함께 보기",
     titulo: (a: string, b: string) => `${a} 대 ${b}`,
     donde: "{r}에서",
     lidera: (a: string, n: number) => `${a}, ${numero(n)}표 차로 앞서고 있어요.`,

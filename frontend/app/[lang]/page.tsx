@@ -14,7 +14,7 @@ import { daysLeft, lastDay, pretty } from "@/lib/explorer";
 import { textos } from "@/lib/i18n";
 import { colorFor, PALETTE } from "@/lib/palette";
 import { deTendencias } from "@/lib/siguiente";
-import { armaDisputa, preferida, type Disputa } from "@/lib/teatro/disputa";
+import { armaDisputa, disputaDeEjemplo, EJEMPLO_DE_PORTADA, preferida, type Disputa } from "@/lib/teatro/disputa";
 import type { RankingSummary, Trend } from "@/lib/types";
 
 export const revalidate = 15;
@@ -47,6 +47,21 @@ async function disputaDeLaSemana(lista: Trend[], demo: boolean, lang: string): P
   return armaDisputa({ trend, filas: filas.data, history: history.data }, Math.floor(Date.now() / 1000), colorFor, PALETTE);
 }
 
+// Mientras no haya una disputa de verdad, el escenario estrena con un ejemplo
+// rotulado como tal: dos rivales del catálogo fundador separados por muy pocos
+// votos (votos inventados). Los nombres van traducidos si el ranking existe.
+async function disputaDeMuestraParaPortada(rankings: RankingSummary[], demo: boolean, lang: string) {
+  const e = EJEMPLO_DE_PORTADA;
+  const existe = !demo ? rankings.find((r) => r.community === e.community && r.ranking === e.ranking) : undefined;
+  let nombres: Map<string, string> | undefined;
+  if (existe) {
+    const filas = await fetchRanking(e.community, e.ranking, "today", undefined, lang);
+    if (!filas.demo) nombres = new Map(filas.data.flatMap((f) => (f.name ? [[f.candidate, f.name] as [string, string]] : [])));
+  }
+  const cierre = new Date().toISOString().slice(0, 10);
+  return { disputa: disputaDeEjemplo({ cierre, titulo: existe?.title, nombres }), enlaza: Boolean(existe) };
+}
+
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   const t = textos(lang);
@@ -61,14 +76,16 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const paradigm = config.data.paradigm;
   const current = trends.data.rankings.find((t) => t.season && t.season_ends_at);
   const left = daysLeft(current?.season_ends_at);
-  const disputa = await disputaDeLaSemana(trends.data.rankings, trends.demo, lang);
+  const real = await disputaDeLaSemana(trends.data.rankings, trends.demo, lang);
+  const ejemplo = real ? null : await disputaDeMuestraParaPortada(rankings.data, rankings.demo, lang);
+  const disputa = real ?? ejemplo?.disputa ?? null;
   return (
     <>
       <section className="hero" aria-labelledby="titulo">
         <Banderines />
         <h1 id="titulo">{PORTADA.inicio.titulo}</h1>
+        {disputa && <Teatro disputa={disputa} grande enlazaEjemplo={Boolean(ejemplo?.enlaza)} />}
         <p className="lead">{PORTADA.inicio.entrada}</p>
-        {disputa && <Teatro disputa={disputa} />}
         <SearchBox big />
         {current?.season && current.season_ends_at && left !== null && (
           <p className="season-banner">

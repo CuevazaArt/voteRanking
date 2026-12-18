@@ -1404,6 +1404,14 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   box-shadow: none;
 }
 .teatro-saltar:active { transform: none; box-shadow: none; }
+.teatro-jugar {
+  position: absolute; right: 12px; bottom: 10px;
+  min-height: 44px; padding: 8px 18px; font-size: 1rem; font-weight: 700;
+}
+.teatro-jugar[hidden], .teatro-saltar[hidden] { display: none; }
+.teatro-nota-ejemplo { margin: 2px 0 8px; font-size: 0.9rem; color: var(--muted); max-width: 60ch; }
+.teatro-grande .teatro-escenario canvas { height: clamp(300px, 50vw, 540px); }
+.teatro-grande h2 { font-size: clamp(1.8rem, 6vw, 3.2rem); }
 .teatro-resultado {
   margin: 12px 0; font-size: 1.15rem; font-weight: 700; max-width: 60ch;
   transition: opacity 0.5s var(--ease);

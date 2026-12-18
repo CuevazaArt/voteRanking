@@ -1877,6 +1877,9 @@ export const EN: Textos = {
   teatro: {
     ceja: "The closest contest of the week",
     cejaCalma: "How this week's contest stands",
+    cejaEjemplo: "A sample contest to show the stage",
+    notaEjemplo: "Example with made-up votes: the real contests of the week show up here once fans vote.",
+    conSonido: "Play with sound",
     titulo: (a: string, b: string) => `${a} vs. ${b}`,
     donde: "in {r}",
     lidera: (a: string, n: number) => `${a} leads by ${votos(n)}.`,

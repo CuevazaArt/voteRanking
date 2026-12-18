@@ -1838,6 +1838,9 @@ export const JA: Textos = {
   teatro: {
     ceja: "今週いちばんの接戦",
     cejaCalma: "今週の勝負のようす",
+    cejaEjemplo: "舞台を見せるための見本の勝負",
+    notaEjemplo: "投票数は架空の見本です。投票が集まると、今週の本当の勝負がここに出ます。",
+    conSonido: "音ありで見る",
     titulo: (a: string, b: string) => `${a} 対 ${b}`,
     donde: "「{r}」にて",
     lidera: (a: string, n: number) => `${a}が${numero(n)}票差でリードしています。`,
