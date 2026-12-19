@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from voteranking_indexer.api import create_app
 from voteranking_indexer.forum import COMMENT_MAX, Forum, ForumError, ForumRules
 
-from test_foro import ADMIN, FANS, MOD, PRACTICE, PROJECT, FakeChain, at, code, enter
+from test_foro import ADMIN, FANS, MOD, PRACTICE, PROJECT, FakeChain, at, code, enter, seasoned
 
 NOW = at("2027-01-04 12:00")
 
@@ -97,13 +97,13 @@ def test_unknown_or_archived_rankings(magos, forum, pool):
     assert page["open"] is False and [c["body"] for c in page["comments"]] == ["Antes de la despedida"]
 
 
-def test_moderating_comments(magos, forum):
+def test_moderating_comments(magos, forum, store):
     community, ranking = magos
     admin = enter(forum, ADMIN, NOW)
     forum.set_role(admin, MOD, "moderator", "Ayuda", now=NOW)
     mod = enter(forum, MOD, NOW)
-    # Fans con más de una semana: sus reportes cuentan para ocultar.
-    fans = [enter(forum, f, NOW - timedelta(days=8)) for f in FANS]
+    # Fans con más de una semana y un voto contado: sus reportes cuentan para ocultar.
+    fans = [enter(forum, seasoned(store, f), NOW - timedelta(days=8)) for f in FANS]
 
     keep = forum.comment(fans[0], community, ranking, "Buen ranking", now=NOW)
     bad = forum.comment(fans[1], community, ranking, "Compra seguidores aquí", now=NOW)

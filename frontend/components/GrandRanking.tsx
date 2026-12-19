@@ -19,6 +19,7 @@ type Props = {
   home: Home;
   projectAccount: string;
   costUnit: number;
+  priceScale?: number | null;
   cooldownSeconds: number;
   maxPaid: number;
   /** Lo que está en tendencia, para invitar a seguir votando tras un voto. */
@@ -35,7 +36,7 @@ const nowSeconds = () => Math.floor(Date.now() / 1000);
 // El ranking general de la portada (docs/PORTADA.md): los fans votan qué tema
 // les importa más. En reposo las barras respiran; cuando llegan votos, la
 // fiesta crece según lo que pasó, con una fiesta grande por minuto a lo más.
-export default function GrandRanking({ home, projectAccount, costUnit, cooldownSeconds, maxPaid, siguientes }: Props) {
+export default function GrandRanking({ home, projectAccount, costUnit, priceScale, cooldownSeconds, maxPaid, siguientes }: Props) {
   const t = useTextos();
   const T = t.portada.granRanking;
   const router = useRouter();
@@ -124,7 +125,7 @@ export default function GrandRanking({ home, projectAccount, costUnit, cooldownS
       <VoteArena
         community={home.community} ranking={home.ranking} title={home.title ?? ""}
         rows={home.rows} season={home.season ?? null} projectAccount={projectAccount}
-        costUnit={costUnit} cooldownSeconds={cooldownSeconds} maxPaid={maxPaid}
+        costUnit={costUnit} priceScale={priceScale} cooldownSeconds={cooldownSeconds} maxPaid={maxPaid}
         heading={home.title ?? T.tituloDeRespaldo}
         summary={
           <p className="grand-summary">

@@ -20,7 +20,11 @@ export type WalletRanking = {
   rows: RankingRow[];
 };
 
-export type WalletVotes = { wallet: string; chain: string; rankings: WalletRanking[] };
+export type WalletVotes = {
+  wallet: string; chain: string; rankings: WalletRanking[];
+  /** La marca pública de una wallet expulsada por fingir ser muchos (docs/SANCIONES.md). */
+  sanction?: { status: "warned" | "banned"; since: string | null } | null;
+};
 
 export type MiCandidato = {
   candidate: string;

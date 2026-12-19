@@ -85,7 +85,8 @@ def test_new_rules_and_rebuild_do_not_change_a_closed_season(pool, three_seasons
     assert table(again, season=1) == first
     assert season_rules(pool)[1] == (1000, HOUR, 2)
     info = again.ranking_info("wizards", "most-powerful")
-    assert info["seasons"][0]["rules"] == {"cost_unit": 1000, "move_cooldown_seconds": HOUR, "max_paid_votes": 2}
+    assert info["seasons"][0]["rules"] == {"cost_unit": 1000, "move_cooldown_seconds": HOUR, "max_paid_votes": 2,
+                                          "price_scale": None}
     # La temporada que corre hoy también se abrió con las reglas de antes.
     assert (info["cost_unit"], info["move_cooldown_seconds"], info["max_paid_votes"]) == (1000, HOUR, 2)
 

@@ -20,12 +20,17 @@ export type WalletStatus = {
   votes: number;
   paid_votes: number;
   max_paid_votes: number;
+  /** El precio del siguiente voto pagado por wallet, sin el freno por candidato. */
   next_cost_drops: number;
+  /** El precio de verdad del siguiente voto pagado a cada candidato (con el freno). */
+  next_cost_by_candidate?: Record<string, number>;
   season: number | null;
   free_vote: { candidate: string; cast_at: number; can_move_at: number } | null;
   by_candidate: WalletVote[];
   cost_unit?: number;
   move_cooldown_seconds?: number;
+  /** Escala k del freno por candidato; null o ausente: sin freno. */
+  price_scale?: number | null;
 };
 
 /** El veredicto de un pago de voto (GET /votes/{cadena}/{tx}). */
@@ -72,6 +77,22 @@ export const emptyStatus = (maxPaid = DEFAULT_MAX_PAID_VOTES): WalletStatus => (
 export function voteCostDrops(voteNumber: number, unitDrops: number): number {
   return unitDrops * Math.max(0, voteNumber - 1) ** 2;
 }
+
+/**
+ * El freno por candidato (cost.py): unidad × (1 + P/k)², redondeado hacia
+ * arriba, con P los votos pagados que el candidato ya tiene en la temporada.
+ * Sin escala no hay freno (0).
+ */
+export function candidateBrakeDrops(candidatePaid: number, unitDrops: number, scale?: number | null): number {
+  if (!scale) return 0;
+  const numerator = BigInt(unitDrops) * BigInt(scale + Math.max(0, candidatePaid)) ** 2n;
+  const denominator = BigInt(scale) * BigInt(scale);
+  return Number((numerator + denominator - 1n) / denominator);
+}
+
+/** Lo que cuesta un voto pagado: el más caro de los dos frenos (por wallet y por candidato). */
+export const paidVoteCostDrops = (voteNumber: number, candidatePaid: number, unitDrops: number, scale?: number | null) =>
+  Math.max(voteCostDrops(voteNumber, unitDrops), candidateBrakeDrops(candidatePaid, unitDrops, scale));
 
 /** Las palabras de la espera en un idioma (`tiempo` del diccionario). */
 export type WaitTexts = {
@@ -141,7 +162,8 @@ export function voteChoices(status: WalletStatus, candidate: string, nowSeconds:
   if (!free) return [{ action: "free", costDrops: 0 }];
   const left = Math.max(0, status.max_paid_votes - status.paid_votes);
   const paid: VoteChoice = {
-    action: "paid", number: status.paid_votes + 2, costDrops: status.next_cost_drops,
+    action: "paid", number: status.paid_votes + 2,
+    costDrops: status.next_cost_by_candidate?.[candidate] ?? status.next_cost_drops,
     available: left > 0, left,
   };
   if (free.candidate === candidate) return [paid];
@@ -170,7 +192,7 @@ export function celebrationPower(verdict: Pick<VoteVerdict, "kind" | "vote_numbe
 export const REJECTIONS = [
   "unknown_ranking", "no_season", "unknown_candidate", "not_yet_member", "retired_candidate",
   "underpaid", "same_candidate", "cooldown", "paid_cap", "archived_ranking",
-  "payment_failed", "grouping_ranking",
+  "payment_failed", "grouping_ranking", "sanctioned_wallet",
 ] as const;
 
 /** Por qué un pago no contó, en palabras para el fan (`voto.rechazos` del diccionario). */
@@ -196,7 +218,16 @@ export type PracticeRules = {
   cooldownSeconds: number;
   maxPaid: number;
   candidates: string[];
+  /** Escala k del freno por candidato; sin ella no hay freno. */
+  priceScale?: number | null;
+  /** Votos pagados de verdad que ya tiene cada candidato (se suman a los de práctica). */
+  candidatePaid?: Record<string, number>;
 };
+
+/** P del freno en práctica: los pagados de verdad más los de práctica de ese candidato. */
+const practiceCandidatePaid = (ledger: PracticeVote[], candidate: string, rules: PracticeRules) =>
+  (rules.candidatePaid?.[candidate] ?? 0)
+  + ledger.filter((v) => v.candidate === candidate && v.kind === "paid" && !v.replaced).length;
 
 export type PracticeRequest = {
   tx: string;
@@ -237,7 +268,8 @@ export function practiceVote(
   } else {
     const paid = mine.filter((v) => v.kind === "paid").length;
     const number = paid + 2;
-    const cost = voteCostDrops(number, rules.costUnit);
+    const cost = paidVoteCostDrops(number, practiceCandidatePaid(ledger, req.candidate, rules), rules.costUnit,
+      rules.priceScale);
     Object.assign(verdict, { kind: "paid", vote_number: number, cost_drops: cost });
     if (paid >= rules.maxPaid) return reject("paid_cap");
     if (req.amount < cost) return reject("underpaid");
@@ -266,6 +298,9 @@ export function practiceStatus(
     paid_votes: paid,
     max_paid_votes: rules.maxPaid,
     next_cost_drops: free ? voteCostDrops(paid + 2, rules.costUnit) : 0,
+    next_cost_by_candidate: Object.fromEntries(rules.candidates.map((c) => [
+      c, free ? paidVoteCostDrops(paid + 2, practiceCandidatePaid(ledger, c, rules), rules.costUnit, rules.priceScale) : 0,
+    ])),
     season,
     free_vote: free
       ? { candidate: free.candidate, cast_at: free.at, can_move_at: free.at + rules.cooldownSeconds }
@@ -273,6 +308,7 @@ export function practiceStatus(
     by_candidate: [...by.values()].sort((a, b) => b.votes - a.votes || a.candidate.localeCompare(b.candidate)),
     cost_unit: rules.costUnit,
     move_cooldown_seconds: rules.cooldownSeconds,
+    price_scale: rules.priceScale ?? null,
   };
 }
 

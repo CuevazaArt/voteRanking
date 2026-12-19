@@ -133,8 +133,9 @@ export const DE: TextosLegales = {
         puntos: [
           "Jede Wallet hat eine Gratis-Stimme pro Ranking und pro Saison; weitere Stimmen kosten Drops gemäß der veröffentlichten Tabelle.",
           "Die Kostenregeln können sich zwischen den Saisons ändern; Änderungen werden angekündigt, bevor sie gelten.",
-          "Es ist verboten, Rankings durch missbräuchliche Automatisierung, Angriffe auf die Plattform oder das Ausnutzen von Fehlern zu manipulieren. "
-          + "voteRanking kann Stimmen, die es als Manipulation erkennt, von der Berechnung ausschließen.",
+          "Bezahlte Stimmen kosten den höheren von zwei Preisen: Der eine steigt mit jeder bezahlten Stimme deiner Wallet, der andere mit den bezahlten Stimmen, die der Kandidat in der Saison schon hat, egal von welcher Wallet. Die Skala wird festgelegt, wenn jede Saison beginnt.",
+          "Fairplay: Viel aus der eigenen Wallet auszugeben ist erlaubt, zu einem Preis, der weiter steigt. Sich als viele Menschen auszugeben nicht: Verboten sind Wallet-Farmen, Bots, gefälschte Konten und Stimmen, die auf Wallets derselben Person oder Gruppe verteilt werden, ebenso Angriffe auf die Plattform und das Ausnutzen von Fehlern.",
+          "Strafe dafür, sich als viele auszugeben: eine Verwarnung an jede beteiligte Wallet, danach der Ausschluss ohne zweite Chance. Ausgeschlossene Wallets verlieren ihre Stimmen und den Zugang zum Forum, werden öffentlich als sanktioniert markiert, und das Konto, das sie finanziert hat, kann auf die schwarze Liste kommen. Wenn du glaubst, dass eine Wallet irrtümlich markiert wurde, sag es uns über das {contacto:Kontaktformular}.",
         ],
       },
       {
@@ -262,10 +263,14 @@ export const DE: TextosLegales = {
         {
           titulo: "4. Moderation",
           parrafos: [
-            "Die Moderation verbindet Meldungen aus der Community mit der Prüfung durch das Team. Die konkreten Moderationsregeln für das Forum "
-            + "und für die Nominierungen werden noch festgelegt.",
+            "Jede Person veröffentlicht in ihrem eigenen Namen, nicht im Namen von voteRanking. Die Moderation verbindet Meldungen der Community mit der Prüfung durch das Team und verringert die Reichweite derer, die Hass verbreiten:",
           ],
-          puntos: [],
+          puntos: [
+            "Erster bestätigter Verstoß: Der Beitrag wird eingeklappt und verliert seine Teilen-Karte.",
+            "Zweiter: Neue Beiträge sehen nur die Person und das Team, bis das Team sie freigibt.",
+            "Dritter: Die Person kann nicht mehr im Forum schreiben.",
+            "Drohungen, persönliche Daten anderer Menschen und Darstellungen sexuellen Kindesmissbrauchs werden entfernt, sobald wir davon erfahren, und zählen als Verstoß.",
+          ],
         },
       ],
     },

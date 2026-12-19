@@ -81,7 +81,8 @@ def test_wallet_rankings_leaves_out_closed_seasons_and_moved_votes(store, magos)
 def test_wallet_rankings_endpoint(store, pool, magos):
     _segundo_ranking(pool)
     client = TestClient(create_app(store))
-    assert client.get("/wallets/w1/votes").json() == {"wallet": "w1", "chain": "xrpl-testnet", "rankings": []}
+    assert client.get("/wallets/w1/votes").json() == {"wallet": "w1", "chain": "xrpl-testnet", "rankings": [],
+                                                      "sanction": None}
     store.ingest("xrpl-testnet", [
         vote("A", "w1", "gandalf", "2026-08-01 10:00"),
         vote("D", "w1", "merlin", "2026-08-02 09:00", ranking="mas-sabio"),

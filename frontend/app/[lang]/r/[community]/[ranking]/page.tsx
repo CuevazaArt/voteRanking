@@ -279,6 +279,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
           community={community} ranking={ranking} title={info.title} rows={rows.data}
           season={open && current ? current.number : null}
           projectAccount={config.data.project_account} costUnit={unit}
+          priceScale={info.price_scale !== undefined ? info.price_scale : config.data.paradigm?.candidate_price_scale}
           cooldownSeconds={info.move_cooldown_seconds ?? config.data.move_cooldown_seconds ?? 7 * 86400}
           maxPaid={info.max_paid_votes ?? config.data.paradigm?.max_paid_votes ?? 10}
           siguientes={invitaciones}

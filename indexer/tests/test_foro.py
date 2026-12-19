@@ -58,6 +58,13 @@ def code(exc_info) -> str:
     return exc_info.value.code
 
 
+def seasoned(store, address: str) -> str:
+    """Le da a la wallet un voto contado por el lector (requiere el catálogo `magos`).
+    Para que su reporte sume hacen falta antigüedad y voto (hallazgo A1)."""
+    store.record_vote(vote(f"s-{address}", address, "merlin", "2026-08-01 10:00"))
+    return address
+
+
 # ================= Sesión =================
 
 def test_signing_a_challenge_opens_a_session(pool):
@@ -206,11 +213,11 @@ def test_leaving_the_admin_list_ends_admin_powers_at_once(pool, forum):
 
 # ================= Hilos, mensajes y moderación =================
 
-def test_posting_reporting_and_moderating(forum):
+def test_posting_reporting_and_moderating(forum, store, magos):
     now = at("2027-01-04 12:00")
     admin, ana = enter(forum, ADMIN, now), enter(forum, MOD, now)
-    # Fans con más de una semana en el foro: sus reportes cuentan para ocultar.
-    fans = [enter(forum, f, now - timedelta(days=8)) for f in FANS]
+    # Fans con más de una semana en el foro y un voto contado: sus reportes cuentan para ocultar.
+    fans = [enter(forum, seasoned(store, f), now - timedelta(days=8)) for f in FANS]
 
     # Leer no pide wallet; escribir sí.
     with pytest.raises(ForumError) as anon:
@@ -317,26 +324,63 @@ def test_only_reports_from_seasoned_wallets_hide(store, magos, forum):
     [item] = forum.queue(admin)
     assert (item["reports"], item["counting_reports"], item["hidden"]) == (3, 0, False)
 
-    # Una cuenta nueva con un voto contado por el lector sí suma.
+    # Una cuenta nueva con un voto contado tampoco suma: hacen falta antigüedad Y voto (hallazgo A1).
     voter = "rVotanteNuevoXXXXXXXXXXXXXXXX"
     assert store.record_vote(vote("v1", voter, "merlin", "2026-08-01 10:00"))
     assert forum.report(enter(forum, voter, now), "thread", tid, "spam", now=now)["hidden"] is False
+    # Siete días en el foro sin ningún voto contado: no suma.
+    assert forum.report(enter(forum, FANS[1], now - timedelta(days=7)), "thread", tid, "abuse",
+                        now=now)["hidden"] is False
     # Un pago que el lector no contó (ranking que no existe) no da antigüedad.
     rejected = "rVotoRechazadoXXXXXXXXXXXXXXX"
     assert not store.record_vote(vote("v2", rejected, "merlin", "2026-08-01 10:00", ranking="no-existe"))
-    assert forum.report(enter(forum, rejected, now), "thread", tid, "spam", now=now)["hidden"] is False
-    # Seis días en el foro aún no bastan; siete sí.
-    assert forum.report(enter(forum, FANS[1], now - timedelta(days=6)), "thread", tid, "abuse",
+    assert forum.report(enter(forum, rejected, now - timedelta(days=30)), "thread", tid, "spam",
                         now=now)["hidden"] is False
-    assert forum.report(enter(forum, FANS[2], now - timedelta(days=7)), "thread", tid, "abuse",
+    # Voto contado y seis días: aún no; siete sí.
+    assert forum.report(enter(forum, seasoned(store, FANS[2]), now - timedelta(days=6)), "thread", tid, "abuse",
+                        now=now)["hidden"] is False
+    assert forum.report(enter(forum, seasoned(store, FANS[3]), now - timedelta(days=7)), "thread", tid, "abuse",
                         now=now)["hidden"] is False
     [item] = forum.queue(admin)
-    assert (item["reports"], item["counting_reports"]) == (7, 2)
-    # El tercero con antigüedad lo oculta, y el registro dice cuántos contaron.
-    assert forum.report(enter(forum, FANS[3], now - timedelta(days=20)), "thread", tid, "abuse",
+    assert (item["reports"], item["counting_reports"]) == (8, 1)
+    assert forum.report(enter(forum, seasoned(store, FANS[4]), now - timedelta(days=20)), "thread", tid, "abuse",
+                        now=now)["hidden"] is False
+    # El tercero con antigüedad y voto lo oculta, y el registro dice cuántos contaron.
+    third = "rTerceraVeteranaXXXXXXXXXXXXX"
+    assert forum.report(enter(forum, seasoned(store, third), now - timedelta(days=20)), "thread", tid, "abuse",
                         now=now)["hidden"] is True
     entry = forum.log()[0]
-    assert entry["action"] == "auto_hide" and entry["details"] == {"reports": 8, "counting": 3}
+    assert entry["action"] == "auto_hide" and entry["details"] == {"reports": 10, "counting": 3}
+
+
+def test_wallets_with_the_same_funder_report_as_one(store, magos, forum, pool):
+    now = at("2027-01-04 12:00")
+    author = enter(forum, FANS[0], now - timedelta(days=30))
+    tid = forum.create_thread(author, "discussion", "Mi hilo", "Algo discutible", now=now)["id"]
+    trio = [f"rHermana{n}XXXXXXXXXXXXXXXXXXXXXXX"[:30] for n in "ABC"]
+    with pool.connection() as conn:
+        for w in trio:
+            conn.execute("INSERT INTO wallet_funders (chain, address, funder) VALUES ('xrpl-testnet', %s, %s)",
+                         (w, "rMismaCuentaQueFondeaXXXXXXXX"))
+    for w in trio:
+        assert forum.report(enter(forum, seasoned(store, w), now - timedelta(days=20)), "thread", tid, "spam",
+                            now=now)["hidden"] is False
+    [item] = forum.queue(enter(forum, ADMIN, now))
+    assert (item["reports"], item["counting_reports"]) == (3, 1)
+
+
+def test_reports_hide_at_most_a_few_posts_a_day(store, magos, pool):
+    now = at("2027-01-04 12:00")
+    forum = Forum(pool, admin_wallets=(ADMIN,), rules=ForumRules(auto_hide_reports=1, auto_hide_per_day=2))
+    author = enter(forum, FANS[0], now - timedelta(days=30))
+    reporter = enter(forum, seasoned(store, FANS[1]), now - timedelta(days=30))
+    hidden = []
+    for n in range(3):
+        tid = forum.create_thread(author, "discussion", f"Hilo {n}", "Texto", now=now)["id"]
+        hidden.append(forum.report(reporter, "thread", tid, "spam", now=now)["hidden"])
+    # Pasado el tope diario, lo reportado espera en la cola sin ocultarse.
+    assert hidden == [True, True, False]
+    assert len(forum.queue(enter(forum, ADMIN, now))) == 3
 
 
 def test_only_the_admin_pauses_moderators(forum):

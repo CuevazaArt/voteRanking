@@ -4,12 +4,13 @@ import { HojaDeCompartir, IconoCompartir } from "@/components/Compartir";
 import { useZonaLocal } from "@/components/Fecha";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { ModTools, ReportForm } from "@/components/ForumThread";
+import { CuerpoDelMensaje, MarcaDeSancion } from "@/components/EstadoDelMensaje";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import { useTraducible } from "@/components/Traducible";
 import {
   abreviar, juntar, quedan, rutaDeComentario, type Comentario, type PaginaDeComentarios,
 } from "@/lib/comentarios";
-import { ago, can, checkLength, LIMITS } from "@/lib/forum";
+import { ago, can, checkLength, LIMITS, shareable } from "@/lib/forum";
 import { cue } from "@/lib/sound";
 import { medir } from "@/components/Medicion";
 
@@ -189,7 +190,8 @@ function ItemDeComentario({ c, now, community, ranking, titulo, onCambio }: {
   const [compartiendo, setCompartiendo] = useState(false);
   const [nota, setNota] = useState("");
   const destino = rutaDeComentario(community, ranking, c.id);
-  const publico = !c.hidden && !c.deleted;
+  // Plegado por una falta, en espera o retirado: no se comparte (escalera de alcance).
+  const publico = shareable(c);
 
   async function retirar() {
     if (!window.confirm(h.confirmarRetiro)) return;
@@ -206,19 +208,24 @@ function ItemDeComentario({ c, now, community, ranking, titulo, onCambio }: {
       <p className="post-meta">
         <code>{abreviar(c.author)}</code>
         {c.author_role !== "fan" && <span className="role">{todos.foro.roles[c.author_role]}</span>}
+        <MarcaDeSancion post={c} />
         <span>{now ? ago(c.created_at, now, todos, zona) : ""}</span>
       </p>
-      {c.deleted ? (
+      {c.removed ? (
+        <p className="note">{todos.foro.estado.retirado}</p>
+      ) : c.deleted ? (
         <p className="note">{h.retirado}</p>
       ) : c.hidden && !mod ? (
         <p className="note">{h.ocultoRevision}</p>
       ) : (
         <div className="post-body">
           {c.hidden && <p className="note">{h.ocultoMod(c.hidden_reason ?? "")}</p>}
-          <div lang={traducible.lang}>
-            {(traducible.texto ?? c.body).split(/\n{2,}/).map((parrafo, i) => <p key={i}>{parrafo}</p>)}
-          </div>
-          {!c.hidden && traducible.controles && <p className="post-meta">{traducible.controles}</p>}
+          <CuerpoDelMensaje post={c}>
+            <div lang={traducible.lang}>
+              {(traducible.texto ?? c.body).split(/\n{2,}/).map((parrafo, i) => <p key={i}>{parrafo}</p>)}
+            </div>
+            {!c.hidden && traducible.controles && <p className="post-meta">{traducible.controles}</p>}
+          </CuerpoDelMensaje>
         </div>
       )}
       {!c.deleted && (
@@ -235,7 +242,8 @@ function ItemDeComentario({ c, now, community, ranking, titulo, onCambio }: {
             <button type="button" className="link-button" onClick={() => setReportando(true)}>{h.reportar}</button>
           )}
           {mod && (c.open_reports ?? 0) > 0 && <span className="note">{h.sinRevisar(c.open_reports ?? 0)}</span>}
-          {mod && <ModTools kind="post" targetId={c.id} hidden={c.hidden} reported={(c.open_reports ?? 0) > 0} onDone={onCambio} />}
+          {mod && <ModTools kind="post" targetId={c.id} hidden={c.hidden} reported={(c.open_reports ?? 0) > 0}
+                            folded={c.folded} pending={c.pending} fan={c.author_role === "fan"} onDone={onCambio} />}
         </div>
       )}
       {reportando && (

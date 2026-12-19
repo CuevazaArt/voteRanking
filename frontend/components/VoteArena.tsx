@@ -33,6 +33,8 @@ type Props = {
   season: number | null;
   projectAccount: string;
   costUnit: number;
+  /** Escala k del freno por candidato (cost.py); null o ausente: sin freno. */
+  priceScale?: number | null;
   cooldownSeconds: number;
   maxPaid: number;
   // Para la portada (docs/PORTADA.md): otro título, una línea bajo cada
@@ -65,7 +67,7 @@ async function refreshAtMost(refresh: () => Promise<void>, ms = 5000): Promise<v
 }
 
 export default function VoteArena({
-  community, ranking, title, rows, season, projectAccount, costUnit, cooldownSeconds, maxPaid,
+  community, ranking, title, rows, season, projectAccount, costUnit, priceScale, cooldownSeconds, maxPaid,
   heading, summary, className, rowNote, onShown, highlight, siguientes, siguienteDe, colores,
 }: Props) {
   const todos = useTextos();
@@ -84,8 +86,12 @@ export default function VoteArena({
   const [now, setNow] = useState(0);
 
   const rules = useMemo<PracticeRules>(
-    () => ({ costUnit, cooldownSeconds, maxPaid, candidates: rows.map((r) => r.candidate) }),
-    [costUnit, cooldownSeconds, maxPaid, rows],
+    () => ({
+      costUnit, cooldownSeconds, maxPaid, candidates: rows.map((r) => r.candidate), priceScale,
+      // En práctica, el freno por candidato parte de los votos pagados de verdad.
+      candidatePaid: Object.fromEntries(rows.map((r) => [r.candidate, r.paid_votes ?? 0])),
+    }),
+    [costUnit, cooldownSeconds, maxPaid, rows, priceScale],
   );
 
   // El reloj solo sirve para decir cuánto falta para mover el voto gratis.
@@ -295,6 +301,7 @@ export default function VoteArena({
           duration(cooldownSeconds, todos.tiempo), maxPaid,
           [2, 3, 4].map((n) => formatXrp(costUnit * (n - 1) ** 2, todos.localidad)),
         )}
+        {(status.price_scale ?? priceScale) ? ` ${t.freno}` : ""}
       </p>
 
       <VoteSheet

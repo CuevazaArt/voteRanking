@@ -26,6 +26,7 @@ from .contact import REASONS as CONTACT_REASONS, Contact
 from .forum import REPORT_REASONS, Forum, ForumError
 from .limits import CHALLENGES_PER_WINDOW, MEASURES_PER_WINDOW, WINDOW_SECONDS, WRITES_PER_WINDOW, RateLimiter
 from .measure import Measure
+from .sanciones import Sanctions
 from .store import Store
 from .traduccion import Translations
 
@@ -85,8 +86,10 @@ class NewReport(BaseModel):
 class Moderation(BaseModel):
     target_kind: Literal["post", "thread"]
     target_id: int
-    action: Literal["hide", "restore", "lock", "unlock"]
+    action: Literal["hide", "restore", "lock", "unlock", "fault", "remove", "approve"]
     reason: str = Field(max_length=1000)
+    # Con "remove": por qué se retira (threat, personal_data, child_abuse, other_illegal).
+    category: str = Field(default="", max_length=40)
 
 
 class RoleChange(BaseModel):
@@ -136,6 +139,22 @@ class Anchor(BaseModel):
     tx_hash: str = Field(max_length=128)
 
 
+class SanctionAction(BaseModel):
+    action: Literal["warn", "ban", "lift"]
+    addresses: list[str] = Field(default_factory=list, max_length=500)
+    reason: str = Field(max_length=500)
+    case: str = Field(default="", max_length=120)
+    # Con "ban": la cuenta que fondeó al grupo va también a la lista negra.
+    funder: str | None = Field(default=None, max_length=64)
+    # Con "ban": expulsar sin advertencia previa (solo para un caso evidente).
+    skip_warning: bool = False
+
+
+class BlacklistChange(BaseModel):
+    funder: str = Field(max_length=64)
+    reason: str = Field(max_length=500)
+
+
 class NewContact(BaseModel):
     ticket: str = Field(max_length=200)
     reason: str = Field(max_length=32)
@@ -172,7 +191,8 @@ class MeasureForget(BaseModel):
 
 def create_app(store: Store | None = None, settings: Settings | None = None,
                forum: Forum | None = None, contact: Contact | None = None,
-               translations: Translations | None = None, measure: Measure | None = None) -> FastAPI:
+               translations: Translations | None = None, measure: Measure | None = None,
+               sanctions: Sanctions | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     if store is None:
         from .db import open_pool
@@ -191,6 +211,9 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                                     secret=settings.contact_key())
     if measure is None:
         measure = Measure(store.pool, secret=settings.contact_key())
+    if sanctions is None:
+        sanctions = Sanctions(store.pool, forum, rebuild=store.rebuild, fetch_account_tx=settings.fetch_account_tx(),
+                              common_funders=settings.common_funders)
     tr = translations
     # La documentación automática solo se muestra si se pide (VR_API_DOCS).
     docs = settings.api_docs
@@ -278,7 +301,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
             "move_cooldown_seconds": settings.move_cooldown_seconds,
             "chains": list(settings.chains),
             # El paradigma inicial de temporadas, espera y rondas. Provisional.
-            "paradigm": paradigma.describe(settings.move_cooldown_seconds, settings.max_paid_votes),
+            "paradigm": paradigma.describe(settings.move_cooldown_seconds, settings.max_paid_votes,
+                                           settings.price_scale),
         }
 
     @app.get("/rankings")
@@ -310,7 +334,9 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         """Los rankings donde una wallet tiene votos vigentes esta temporada
         (la página "Mis votos"). Es lo mismo que ya es público en cada ranking,
         reunido por wallet."""
-        return tr.localize(store.wallet_rankings(wallet[:128], chain[:64], max(1, min(limit, 50))), lang)
+        out = tr.localize(store.wallet_rankings(wallet[:128], chain[:64], max(1, min(limit, 50))), lang)
+        # La marca pública de una wallet expulsada por fingir ser muchos.
+        return {**out, "sanction": sanctions.status_of(wallet[:128]) if chain == forum.chain else None}
 
     @app.get("/votes/{chain}/{tx_hash}")
     def vote(chain: str, tx_hash: str) -> dict:
@@ -389,7 +415,10 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/foro/yo")
     def me(authorization: str | None = Auth) -> dict:
         member = viewer(authorization)
-        return {"member": None if member is None else forum.me(member)}
+        if member is None:
+            return {"member": None}
+        # Su advertencia (o expulsión) por fingir ser muchos, si la tiene.
+        return {"member": {**forum.me(member), "sanction": sanctions.mine(member["address"])}}
 
     @app.get("/foro/hilos")
     def threads(kind: str | None = None, community: str | None = None, ranking: str | None = None,
@@ -425,7 +454,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.post("/foro/moderacion")
     def moderate(body: Moderation, authorization: str | None = Auth) -> dict:
-        return forum.moderate(viewer(authorization), body.target_kind, body.target_id, body.action, body.reason)
+        return forum.moderate(viewer(authorization), body.target_kind, body.target_id, body.action, body.reason,
+                              category=body.category)
 
     @app.get("/foro/moderacion/registro")
     def mod_log(before: int | None = None, limit: int = 50, authorization: str | None = Auth) -> list[dict]:
@@ -442,6 +472,32 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/foro/pausas")
     def mute(body: Mute, authorization: str | None = Auth) -> dict:
         return forum.mute(viewer(authorization), body.address, body.until, body.reason)
+
+    # ---- Sanciones por fingir ser muchos (sanciones.py, docs/SANCIONES.md) ----
+
+    @app.get("/foro/sanciones")
+    def sanctions_overview(authorization: str | None = Auth) -> dict:
+        return sanctions.overview(viewer(authorization))
+
+    @app.post("/foro/sanciones")
+    def sanction(body: SanctionAction, authorization: str | None = Auth) -> dict:
+        actor = viewer(authorization)
+        if body.action == "warn":
+            return sanctions.warn(actor, body.addresses, body.reason, body.case)
+        if body.action == "ban":
+            return sanctions.ban(actor, body.addresses, body.reason, body.case, body.funder,
+                                 require_warning=not body.skip_warning)
+        if len(body.addresses) != 1:
+            raise ForumError(422, "one_wallet", "Lift one wallet at a time")
+        return sanctions.lift(actor, body.addresses[0], body.reason)
+
+    @app.post("/foro/sanciones/origenes")
+    def refresh_funders(authorization: str | None = Auth) -> dict:
+        return sanctions.refresh_funders(viewer(authorization))
+
+    @app.post("/foro/sanciones/lista-negra/quitar")
+    def unlist_funder(body: BlacklistChange, authorization: str | None = Auth) -> dict:
+        return sanctions.unlist(viewer(authorization), body.funder, body.reason)
 
     # ---- Comentarios en cada ranking (docs/COMENTARIOS.md) ----
 

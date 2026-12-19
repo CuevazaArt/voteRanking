@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import {
   celebrationPower, emptyStatus, formatCost, formatXrp, myVotes, paymentDrops, practiceStatus,
   practiceVote, rejectionText, shortAddress, walletLabel, verdictFromStatus, voteChoices, voteCostDrops, waitText, withPracticeVotes,
-  faltaParaMover,
+  faltaParaMover, candidateBrakeDrops, paidVoteCostDrops,
   type PracticeRules, type PracticeVote,
 } from "./vote.ts";
 import { EN } from "./i18n/en.ts";
@@ -200,4 +200,39 @@ test("justo después de votar, la espera para mover es la de la regla aunque el 
   // Con el reloj al día cuenta desde ahora, y pasada la espera no queda nada.
   assert.equal(faltaParaMover(free, 1000 + 86400), 6 * 86400);
   assert.equal(faltaParaMover(free, 1000 + 8 * 86400), 0);
+});
+
+
+// ---- Freno por candidato (cost.py, migración 0016): mismos números que indexer/tests/test_freno.py ----
+
+test("freno por candidato: la tabla de la propuesta y el redondeo hacia arriba", () => {
+  assert.deepEqual([0, 10, 20, 50, 100].map((p) => candidateBrakeDrops(p, 1, 10)), [1, 4, 9, 36, 121]);
+  assert.equal(candidateBrakeDrops(1, 1000, 10), 1210);
+  assert.equal(candidateBrakeDrops(3, 1, 10), 2);
+  assert.equal(candidateBrakeDrops(50, 1000, null), 0);
+  assert.equal(paidVoteCostDrops(2, 0, 1000, 10), 1000);
+  assert.equal(paidVoteCostDrops(5, 10, 1000, 10), 16000);
+  assert.equal(paidVoteCostDrops(2, 100, 1000, 10), 121000);
+  // Cien votos pagados cuestan lo mismo con una wallet o con cien.
+  let many = 0;
+  for (let p = 0; p < 100; p++) many += paidVoteCostDrops(2, p, 1, 10);
+  assert.ok(many > 4300 && many < 4500);
+});
+
+test("freno por candidato en práctica: cuenta los pagados de verdad y los de práctica", () => {
+  const braked: PracticeRules = { ...rules, priceScale: 10, candidatePaid: { merlin: 10 } };
+  const first = practiceVote([], { tx: "a", wallet: "w1", candidate: "gandalf", at: 0, move: false, amount: 0 }, braked);
+  // Con 10 pagados de verdad, el siguiente a merlin cuesta 4 unidades aunque sea el voto 2 de la wallet.
+  const status = practiceStatus(first.ledger, "w1", braked, 2);
+  assert.equal(status.next_cost_drops, 1000);
+  assert.equal(status.next_cost_by_candidate?.merlin, 4000);
+  assert.equal(status.next_cost_by_candidate?.gandalf, 1000);
+  const choice = voteChoices(status, "merlin", 0)[0];
+  assert.equal(choice.action === "paid" && choice.costDrops, 4000);
+  const cheap = practiceVote(first.ledger, { tx: "b", wallet: "w1", candidate: "merlin", at: 10, move: false, amount: 1000 }, braked);
+  assert.equal(cheap.verdict.reason, "underpaid");
+  const fair = practiceVote(first.ledger, { tx: "c", wallet: "w1", candidate: "merlin", at: 10, move: false, amount: 4000 }, braked);
+  assert.equal(fair.verdict.accepted, true);
+  // Un estado viejo del lector, sin precio por candidato: se usa el de la wallet.
+  assert.equal(voteChoices({ ...status, next_cost_by_candidate: undefined }, "merlin", 0)[0].costDrops, 1000);
 });

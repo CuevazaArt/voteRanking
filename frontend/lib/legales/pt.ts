@@ -133,8 +133,9 @@ export const PT: TextosLegales = {
         puntos: [
           "Cada carteira tem um voto grátis por ranking e por temporada; os votos adicionais custam drops conforme a tabela publicada.",
           "As regras de custo podem mudar entre temporadas; as mudanças serão anunciadas antes de entrarem em vigor.",
-          "É proibido manipular rankings por meio de automação abusiva, ataques à plataforma ou exploração de falhas. "
-          + "O voteRanking pode excluir do cálculo os votos que identificar como manipulação.",
+          "Os votos pagos custam o maior de dois preços: um sobe a cada voto pago da sua carteira e o outro com os votos pagos que o candidato já tem na temporada, de qualquer carteira. A escala fica fixa quando cada temporada abre.",
+          "Jogo limpo: gastar muito da sua própria carteira é permitido, a um preço que continua subindo. Fingir ser muitas pessoas não é: são proibidas as fazendas de carteiras, os bots, as contas falsas e os votos divididos entre carteiras controladas pela mesma pessoa ou grupo, assim como os ataques à plataforma e a exploração de falhas.",
+          "Pena por fingir ser muitos: um aviso a cada carteira envolvida e depois a expulsão, sem segunda chance. As carteiras expulsas perdem os votos e o acesso ao fórum, ficam marcadas publicamente como sancionadas, e a conta que as financiou pode entrar na lista negra. Se você acha que uma carteira foi marcada por engano, avise pelo {contacto:formulário de contato}.",
         ],
       },
       {
@@ -262,10 +263,14 @@ export const PT: TextosLegales = {
         {
           titulo: "4. Moderação",
           parrafos: [
-            "A moderação combina denúncias da comunidade e análise da equipe. As regras concretas de moderação do fórum "
-            + "e das indicações ainda serão definidas.",
+            "Cada pessoa publica em seu próprio nome, não no do voteRanking. A moderação combina denúncias da comunidade e revisão da equipe, e reduz o alcance de quem espalha ódio:",
           ],
-          puntos: [],
+          puntos: [
+            "Primeira falta confirmada: a mensagem é recolhida e perde seu cartão para compartilhar.",
+            "Segunda: as novas mensagens só ficam visíveis para a pessoa e para a equipe até a equipe aprová-las.",
+            "Terceira: a pessoa não pode mais escrever no fórum.",
+            "Ameaças, dados pessoais de outras pessoas e material de abuso sexual infantil são removidos assim que somos avisados, e contam como falta.",
+          ],
         },
       ],
     },

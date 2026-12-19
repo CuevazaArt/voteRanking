@@ -49,6 +49,7 @@ export default function ForumModeration() {
       </header>
 
       {available && can(member, "moderator") && <Queue onChange={loadLog} />}
+      {available && can(member, "moderator") && <Farms admin={can(member, "admin")} onChange={loadLog} />}
       {available && can(member, "moderator") && (
         <p className="note"><Enlace href="/forum/translations">{t.traducciones.titulo}</Enlace></p>
       )}
@@ -149,6 +150,159 @@ function Queue({ onChange }: { onChange: () => void }) {
             </li>
           ))}
         </ol>
+      )}
+    </section>
+  );
+}
+
+type Cluster = {
+  funder: string; wallets: number; addresses: string[]; first_seen: string | null; last_seen: string | null;
+  free_votes: number; paid_votes: number; blacklisted: boolean;
+};
+type SanctionRow = {
+  address: string; warned_at: string | null; warn_reason: string | null; banned_at: string | null;
+  ban_reason: string | null; case: string;
+};
+type FarmsView = {
+  clusters: Cluster[]; sanctions: SanctionRow[]; blacklist: { funder: string; reason: string; created_at: string }[];
+  funders_pending: number; min_cluster: number;
+};
+
+/** Granjas de wallets (docs/SANCIONES.md): grupos por cuenta de origen, una
+ * advertencia y luego la expulsión. Advierte el equipo; expulsa solo el admin. */
+function Farms({ admin, onChange }: { admin: boolean; onChange: () => void }) {
+  const todos = useTextos();
+  const t = todos.moderacion.sanciones;
+  const decir = useDecir();
+  const [view, setView] = useState<FarmsView | null>(null);
+  const [problem, setProblem] = useState("");
+  const [status, setStatus] = useState("");
+  const [reasons, setReasons] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setView(await forumApi<FarmsView>("sanctions"));
+    } catch (err) {
+      setProblem(decir(err));
+    }
+  }, [decir]);
+  useEffect(() => { void load(); }, [load]);
+
+  async function act(run: () => Promise<string>) {
+    setProblem(""); setStatus(""); setBusy(true);
+    try {
+      setStatus(await run());
+      await load();
+      onChange();
+    } catch (err) {
+      setProblem(decir(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const readFunders = () => act(async () => {
+    const r = await forumApi<{ checked: number; with_funder: number }>("sanctions/funders", { method: "POST", body: {} });
+    return t.leidas(r.checked, r.with_funder);
+  });
+  const sanction = (c: Cluster, action: "warn" | "ban") => act(async () => {
+    const reason = (reasons[c.funder] ?? "").trim();
+    const check = checkLength(reason, LIMITS.reason, todos.foro.campos.motivo, todos.foro.largo);
+    if (check) throw { origen: "local", message: check };
+    if (action === "ban" && !window.confirm(t.confirmar)) return "";
+    await forumApi("sanctions", { method: "POST", body: {
+      action, addresses: c.addresses, reason, case: c.funder, funder: action === "ban" ? c.funder : null,
+    } });
+    return t.hecho;
+  });
+  const lift = (address: string) => act(async () => {
+    await forumApi("sanctions", { method: "POST", body: { action: "lift", addresses: [address], reason: t.quitar } });
+    return t.hecho;
+  });
+  const unlist = (funder: string) => act(async () => {
+    await forumApi("sanctions/blacklist/remove", { method: "POST", body: { funder, reason: t.sacar } });
+    return t.hecho;
+  });
+
+  return (
+    <section className="card" aria-labelledby="granjas-titulo">
+      <h2 id="granjas-titulo">{t.titulo}</h2>
+      <p className="note">{t.nota}</p>
+      {problem && <p className="sheet-error" role="alert">{problem}</p>}
+      {status && <p role="status">{status}</p>}
+      {view === null ? <p className="note">{todos.comun.cargando}</p> : (
+        <>
+          {view.funders_pending > 0 && (
+            <p>
+              {t.pendientes(view.funders_pending)}{" "}
+              <button type="button" className="secondary" disabled={busy} onClick={() => void readFunders()}>{t.leer}</button>
+            </p>
+          )}
+          {view.clusters.length === 0 ? <p className="note">{t.vacio}</p> : (
+            <ol className="queue">
+              {view.clusters.map((c) => (
+                <li key={c.funder} className="queue-item">
+                  <p>
+                    <Rico frase={t.grupo(c.wallets, c.free_votes, c.paid_votes)} con={{ fondeo: <code>{short(c.funder)}</code> }} />
+                    {c.blacklisted && <strong> {t.enLista}</strong>}
+                  </p>
+                  <p className="note">{c.addresses.map(short).join(", ")}</p>
+                  {!c.blacklisted && (
+                    <form className="forum-form inline-form" onSubmit={(e) => { e.preventDefault(); void sanction(c, "warn"); }}>
+                      <label htmlFor={`granja-${c.funder}`}>{t.motivo}</label>
+                      <input id={`granja-${c.funder}`} maxLength={500} value={reasons[c.funder] ?? ""}
+                             onChange={(e) => setReasons({ ...reasons, [c.funder]: e.target.value })} />
+                      <div className="sheet-actions">
+                        <button type="submit" disabled={busy}>{t.advertir}</button>
+                        {admin && (
+                          <button type="button" className="danger" disabled={busy} onClick={() => void sanction(c, "ban")}>
+                            {t.expulsar}
+                          </button>
+                        )}
+                      </div>
+                    </form>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+          {view.sanctions.length > 0 && (
+            <>
+              <h3>{t.sancionadas}</h3>
+              <ul className="team">
+                {view.sanctions.map((s) => (
+                  <li key={s.address}>
+                    <code>{short(s.address)}</code> {s.banned_at ? t.expulsada : t.advertida}
+                    {(s.ban_reason || s.warn_reason) && <span className="note"> · {s.ban_reason || s.warn_reason}</span>}
+                    {admin && (
+                      <> <button type="button" className="link-button" disabled={busy} onClick={() => void lift(s.address)}>
+                        {t.quitar}<span className="sr-only"> ({s.address})</span>
+                      </button></>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {view.blacklist.length > 0 && (
+            <>
+              <h3>{t.listaNegra}</h3>
+              <ul className="team">
+                {view.blacklist.map((b) => (
+                  <li key={b.funder}>
+                    <code>{short(b.funder)}</code> <span className="note">· {b.reason}</span>
+                    {admin && (
+                      <> <button type="button" className="link-button" disabled={busy} onClick={() => void unlist(b.funder)}>
+                        {t.sacar}<span className="sr-only"> ({b.funder})</span>
+                      </button></>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </>
       )}
     </section>
   );

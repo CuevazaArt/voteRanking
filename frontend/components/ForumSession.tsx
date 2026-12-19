@@ -154,6 +154,21 @@ function SignInPrompt({ prompt }: { prompt: SignPrompt }) {
   );
 }
 
+/** Lo que la propia wallet debe saber al entrar: su advertencia o expulsión
+ * por fingir ser muchos, o su escalón de la escalera de alcance. */
+export function AvisoDeSancion() {
+  const { member } = useForum();
+  const t = useTextos().foro.estado;
+  if (!member) return null;
+  const aviso = member.sanction?.status === "banned" ? t.expulsada
+    : member.sanction?.status === "warned" ? t.advertida(member.sanction.reason ?? "")
+    : member.forum_banned ? t.fuera
+    : member.review_required ? t.revision
+    : "";
+  if (!aviso) return null;
+  return <p className="sanction-notice" role="status">{aviso}</p>;
+}
+
 /** El botón para entrar, o quién está dentro. `para` dice para qué se entra. */
 export function ForumDoor({ para = "escribir" }: { para?: "escribir" | "responder" | "postular" | "equipo" | "bandeja" | "comentar" }) {
   const acercarse = useAlAcercarse();
@@ -165,13 +180,16 @@ export function ForumDoor({ para = "escribir" }: { para?: "escribir" | "responde
   }
   if (member) {
     return (
-      <p className="forum-door">
-        <Rico
-          frase={t.dentro(member.role, Boolean(member.practice))}
-          con={{ direccion: <code>{member.address.slice(0, 6)}…{member.address.slice(-4)}</code> }}
-        />{" "}
-        <button type="button" className="link-button" onClick={() => void signOut()}>{t.salir}</button>
-      </p>
+      <>
+        <p className="forum-door">
+          <Rico
+            frase={t.dentro(member.role, Boolean(member.practice))}
+            con={{ direccion: <code>{member.address.slice(0, 6)}…{member.address.slice(-4)}</code> }}
+          />{" "}
+          <button type="button" className="link-button" onClick={() => void signOut()}>{t.salir}</button>
+        </p>
+        <AvisoDeSancion />
+      </>
     );
   }
   return (

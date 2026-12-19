@@ -5,9 +5,10 @@ import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumS
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import { useTraducible } from "@/components/Traducible";
 import {
-  ago, can, checkLength, LIMITS, REPORT_REASONS, type Post, type Thread,
+  ago, can, checkLength, LIMITS, REMOVAL_CATEGORIES, REPORT_REASONS, type Post, type Thread,
 } from "@/lib/forum";
 import { medir } from "@/components/Medicion";
+import { CuerpoDelMensaje, MarcaDeSancion } from "@/components/EstadoDelMensaje";
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
@@ -111,19 +112,24 @@ function PostItem({ post, first, now, threadId, onChange }: {
       <p className="post-meta">
         <code>{short(post.author)}</code>
         {post.author_role !== "fan" && <span className="role">{todos.foro.roles[post.author_role]}</span>}
+        <MarcaDeSancion post={post} />
         <span>{(first ? t.abrio : t.respondio)(ago(post.created_at, now, todos, zona))}</span>
       </p>
-      {post.deleted ? (
+      {post.removed ? (
+        <p className="note">{todos.foro.estado.retirado}</p>
+      ) : post.deleted ? (
         <p className="note">{t.retirado}</p>
       ) : post.hidden && !mod ? (
         <p className="note">{t.ocultoRevision}</p>
       ) : (
         <div className="post-body">
           {post.hidden && <p className="note">{t.ocultoMod(post.hidden_reason ?? "")}</p>}
-          <div lang={traducible.lang}>
-            {(traducible.texto ?? post.body).split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
-          </div>
-          {!post.hidden && traducible.controles && <p className="post-meta">{traducible.controles}</p>}
+          <CuerpoDelMensaje post={post}>
+            <div lang={traducible.lang}>
+              {(traducible.texto ?? post.body).split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
+            </div>
+            {!post.hidden && traducible.controles && <p className="post-meta">{traducible.controles}</p>}
+          </CuerpoDelMensaje>
         </div>
       )}
       {!post.deleted && (
@@ -134,6 +140,7 @@ function PostItem({ post, first, now, threadId, onChange }: {
           )}
           {mod && (post.open_reports ?? 0) > 0 && <span className="note">{t.sinRevisar(post.open_reports ?? 0)}</span>}
           {mod && <ModTools kind="post" targetId={post.id} hidden={post.hidden} reported={(post.open_reports ?? 0) > 0}
+                            folded={post.folded} pending={post.pending} fan={post.author_role === "fan"}
                             onDone={onChange} />}
         </div>
       )}
@@ -194,44 +201,73 @@ export function ReportForm({ kind, targetId, onClose }: { kind: "post" | "thread
 }
 
 /** Ocultar o dejar visible, cerrar o reabrir. Siempre con motivo, que queda en el registro público. */
-export function ModTools({ kind, targetId, hidden, locked, reported, onDone }: {
-  kind: "post" | "thread"; targetId: number; hidden: boolean; locked?: boolean; reported?: boolean; onDone: () => void;
+type ModAction = "hide" | "restore" | "lock" | "unlock" | "fault" | "remove" | "approve";
+
+export function ModTools({ kind, targetId, hidden, locked, reported, folded, pending, fan = true, onDone }: {
+  kind: "post" | "thread"; targetId: number; hidden: boolean; locked?: boolean; reported?: boolean;
+  /** Escalera de alcance (solo mensajes): ya plegado, esperando aprobación, y si el autor es fan. */
+  folded?: boolean; pending?: boolean; fan?: boolean;
+  onDone: () => void;
 }) {
   const todos = useTextos().foro;
   const t = todos.hilo.mod;
   const decir = useDecir();
-  const [action, setAction] = useState<"hide" | "restore" | "lock" | "unlock" | null>(null);
+  const [action, setAction] = useState<ModAction | null>(null);
   const [reason, setReason] = useState("");
+  const [category, setCategory] = useState("");
   const [problem, setProblem] = useState("");
+  const [result, setResult] = useState("");
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const check = checkLength(reason, LIMITS.reason, todos.campos.motivo, todos.largo);
+    const check = checkLength(reason, LIMITS.reason, todos.campos.motivo, todos.largo)
+      || (action === "remove" && !category ? t.categoria : "");
     if (check) return setProblem(check);
     try {
-      await forumApi("moderation", { method: "POST", body: { target_kind: kind, target_id: targetId, action, reason } });
+      const out = await forumApi<{ step?: "folded" | "review_required" | "forum_banned" }>("moderation", {
+        method: "POST", body: { target_kind: kind, target_id: targetId, action, reason, category },
+      });
+      setResult(out?.step ? t.escalon[out.step] : "");
       setAction(null);
       setReason("");
+      setCategory("");
       onDone();
     } catch (err) {
       setProblem(decir(err));
     }
   }
 
-  const label = { hide: t.ocultar, restore: hidden ? t.dejarVisible : t.seQueda, lock: t.cerrar, unlock: t.reabrir };
+  const label: Record<ModAction, string> = {
+    hide: t.ocultar, restore: hidden ? t.dejarVisible : t.seQueda, lock: t.cerrar, unlock: t.reabrir,
+    fault: t.falta, remove: t.retirar, approve: t.aprobar,
+  };
   const what = kind === "thread" ? t.elHilo : t.elMensaje;
-  const options: ("hide" | "restore" | "lock" | "unlock")[] = [hidden ? "restore" : "hide"];
+  const options: ModAction[] = [hidden ? "restore" : "hide"];
   if (!hidden && reported) options.push("restore");
   if (kind === "thread") options.push(locked ? "unlock" : "lock");
+  if (kind === "post") {
+    if (pending) options.push("approve");
+    if (fan && !folded) options.push("fault");
+    if (fan) options.push("remove");
+  }
 
   return (
     <span className="mod-tools">
       {!action ? options.map((a) => (
-        <button key={a} type="button" className="link-button" onClick={() => setAction(a)}>
+        <button key={a} type="button" className="link-button" onClick={() => { setAction(a); setResult(""); }}>
           {label[a]}<span className="sr-only"> ({what})</span>
         </button>
       )) : (
         <form onSubmit={submit} className="forum-form inline-form">
+          {action === "remove" && (
+            <>
+              <label htmlFor={`categoria-mod-${targetId}`}>{t.categoria}</label>
+              <select id={`categoria-mod-${targetId}`} value={category} onChange={(e) => setCategory(e.target.value)}>
+                <option value="" />
+                {REMOVAL_CATEGORIES.map((c) => <option key={c} value={c}>{t.categorias[c]}</option>)}
+              </select>
+            </>
+          )}
           <label htmlFor={`motivo-mod-${kind}-${targetId}`}>{t.motivo}</label>
           <input id={`motivo-mod-${kind}-${targetId}`} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
           {problem && <p className="sheet-error" role="alert">{problem}</p>}
@@ -241,6 +277,7 @@ export function ModTools({ kind, targetId, hidden, locked, reported, onDone }: {
           </div>
         </form>
       )}
+      {result && <span role="status" className="note">{result}</span>}
     </span>
   );
 }

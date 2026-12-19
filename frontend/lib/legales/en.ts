@@ -128,8 +128,9 @@ export const EN: TextosLegales = {
         puntos: [
           "Each wallet has one free vote per ranking and per season; additional votes cost drops according to the published table.",
           "The cost rules may change between seasons; changes will be announced before they apply.",
-          "Manipulating rankings through abusive automation, attacks on the platform, or exploiting bugs is prohibited. "
-          + "voteRanking may exclude from the count any votes it detects as manipulation.",
+          "Paid votes cost the higher of two prices: one rises with each paid vote from your wallet, the other with the paid votes the candidate already has that season, from any wallet. The scale is fixed when each season opens.",
+          "Fair play: spending a lot from your own wallet is allowed, at a price that keeps rising. Pretending to be many people is not: wallet farms, bots, fake accounts, and votes spread across wallets controlled by the same person or group are prohibited, as are attacks on the platform and exploiting bugs.",
+          "Penalty for pretending to be many: one warning to every wallet involved, then a ban with no second chance. Banned wallets lose their votes and their access to the forum, are publicly marked as sanctioned, and the account that funded them can be blacklisted. If you think a wallet was flagged by mistake, tell us through the {contacto:contact form}.",
         ],
       },
       {
@@ -257,10 +258,14 @@ export const EN: TextosLegales = {
         {
           titulo: "4. Moderation",
           parrafos: [
-            "Moderation combines community reports and review by the team. The specific moderation rules for the forum "
-            + "and for nominations are still to be defined.",
+            "Each person posts in their own name, not voteRanking's. Moderation combines community reports and review by the team, and it limits the reach of whoever spreads hatred:",
           ],
-          puntos: [],
+          puntos: [
+            "First confirmed fault: the post is folded and loses its share card.",
+            "Second: their new posts are only visible to them and the team until the team approves them.",
+            "Third: they can no longer write in the forum.",
+            "Threats, other people's personal data and child sexual abuse material are removed as soon as we're told, and they count as a fault.",
+          ],
         },
       ],
     },

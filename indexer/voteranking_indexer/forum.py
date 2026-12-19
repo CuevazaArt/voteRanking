@@ -27,6 +27,20 @@ Moderación más firme (decisiones del dueño, 15 de diciembre de 2026):
    fundador desde Xaman con la cuenta del proyecto. Lo escrito en el foro
    nunca va a la cadena.
 
+Escalera de alcance y retiro (19 de diciembre de 2026, revisión de ataques;
+migración 0018). Cada quien publica en su nombre; el equipo confirma faltas
+("fault") y reduce el alcance de quien incurre en odio: a la 1ª falta el
+mensaje se pliega y pierde su tarjeta para compartir; desde la 2ª lo nuevo
+que escriba espera aprobación del equipo; a la 3ª ya no escribe en el foro.
+Las amenazas, los datos personales y el abuso infantil se retiran al recibir
+el aviso ("remove": el texto se borra de verdad) y también cuentan como falta.
+
+Reportes más firmes (misma revisión, hallazgo A1): para ocultar solo cuentan
+las wallets con antigüedad Y voto contado, las wallets fondeadas por la misma
+cuenta cuentan como una sola, y los reportes ocultan solos a lo sumo
+`auto_hide_per_day` mensajes al día; pasado el tope, lo reportado espera en
+la cola.
+
 Leer el foro no pide wallet; escribir sí ("solo con wallet hasta alcanzar
 madurez"). Los límites y duraciones son provisionales, como el resto del
 paradigma, y se ajustan con la experiencia.
@@ -65,6 +79,12 @@ COMMENT_MAX = 1000
 # Cuántos comentarios trae cada página, como máximo.
 COMMENTS_PAGE_MAX = 50
 REPORT_REASONS = ("spam", "abuse", "off_topic", "illegal", "rights", "other")
+# La escalera de alcance (migración 0018). PROVISIONAL.
+LADDER_ACTIONS = ("fault", "remove", "approve")
+LADDER_REVIEW = 2  # desde la 2ª falta, lo nuevo espera aprobación
+LADDER_OUT = 3     # a la 3ª, ya no escribe en el foro
+# Lo que se retira al recibir el aviso, sin esperar: obligación legal en casi todos los países.
+REMOVAL_CATEGORIES = ("threat", "personal_data", "child_abuse", "other_illegal")
 _ADDRESS = re.compile(r"^r[1-9A-HJ-NP-Za-km-z]{24,34}$")
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 # Tope de retos vivos en total: frena a quien pide retos sin parar.
@@ -81,15 +101,26 @@ PRACTICE_PREFIX = "rPractica"
 LSF_DISABLE_MASTER = 0x00100000
 
 # Antigüedad para que un reporte cuente para ocultar solo (PROVISIONAL,
-# decisión del dueño del 15 de diciembre de 2026; se ajusta con la
-# experiencia). Al momento de reportar, la wallet debe cumplir una de dos:
-#   - su miembro del foro existe desde hace al menos REPORTER_MIN_AGE_DAYS, o
+# decisión del dueño del 15 de diciembre de 2026, endurecida el 19 de
+# diciembre por el hallazgo A1: tres wallets nuevas que votaban gratis podían
+# ocultar cualquier mensaje). Al momento de reportar, la wallet debe cumplir
+# las dos:
+#   - su miembro del foro existe desde hace al menos REPORTER_MIN_AGE_DAYS, y
 #   - tiene al menos REPORTER_MIN_COUNTED_VOTES votos contados por el lector
 #     (votes.accepted) emitidos antes del reporte.
 # Los reportes de cuentas más nuevas se guardan igual y la moderación los ve
 # en la cola, pero no suman al umbral de ocultado automático.
 REPORTER_MIN_AGE_DAYS = 7
 REPORTER_MIN_COUNTED_VOTES = 1
+
+# ¿La wallet (chain, address) está expulsada por fingir ser muchos, o la
+# fondeó una cuenta de la lista negra? (migración 0017, sanciones.py)
+BANNED_SQL = (
+    "(EXISTS (SELECT 1 FROM wallet_sanctions s WHERE s.chain = {c} AND s.address = {a} "
+    "         AND s.banned_at IS NOT NULL) "
+    " OR EXISTS (SELECT 1 FROM wallet_funders f JOIN funder_blacklist b "
+    "            ON b.chain = f.chain AND b.funder = f.funder WHERE f.chain = {c} AND f.address = {a}))"
+)
 
 
 @dataclass(frozen=True)
@@ -103,6 +134,9 @@ class ForumRules:
     # Con tantos reportes de wallets distintas (y con antigüedad, ver abajo),
     # el mensaje se oculta solo hasta que un moderador lo revise.
     auto_hide_reports: int = 3
+    # Tope de ocultamientos automáticos por día entre todos; pasado el tope,
+    # lo reportado espera en la cola sin ocultarse (hallazgo A1).
+    auto_hide_per_day: int = 10
     # Qué antigüedad necesita quien reporta para que su reporte sume.
     reporter_min_age_days: int = REPORTER_MIN_AGE_DAYS
     reporter_min_counted_votes: int = REPORTER_MIN_COUNTED_VOTES
@@ -246,6 +280,11 @@ class Forum:
 
     def _open_session(self, conn: Connection, address: str, method: str, now: datetime) -> dict:
         role = "admin" if address in self.admin_wallets else "fan"
+        if role != "admin" and conn.execute(
+                "SELECT " + BANNED_SQL.format(c="%(c)s", a="%(a)s") + " AS banned",
+                {"c": self.chain, "a": address}).fetchone()["banned"]:
+            raise ForumError(403, "banned", "This wallet was banned for pretending to be many people. "
+                                            "If you think it's a mistake, write to us through the contact form.")
         member = conn.execute(
             "INSERT INTO forum_members (chain, address, role, created_at, last_seen_at) "
             "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (chain, address) DO UPDATE SET "
@@ -279,7 +318,8 @@ class Forum:
             return None
         with self.pool.connection() as conn:
             row = conn.execute(
-                "SELECT m.id, m.address, m.role, m.muted_until, s.method FROM forum_sessions s "
+                "SELECT m.id, m.address, m.role, m.muted_until, m.review_required_at, m.forum_banned_at, "
+                "s.method FROM forum_sessions s "
                 "JOIN forum_members m ON m.id = s.member_id WHERE s.token_hash = %s "
                 "AND s.revoked_at IS NULL AND s.expires_at > %s AND m.chain = %s",
                 (auth.token_hash(token), _now(now), self.chain),
@@ -314,7 +354,11 @@ class Forum:
                          (_now(now), auth.token_hash(token)))
 
     def me(self, member: dict) -> dict:
-        return self._member_out(member, member.get("method"))
+        out = self._member_out(member, member.get("method"))
+        # La escalera de alcance (migración 0018): qué le toca a esta wallet.
+        out["review_required"] = member.get("review_required_at") is not None
+        out["forum_banned"] = member.get("forum_banned_at") is not None
+        return out
 
     # ================= Permisos y límites =================
 
@@ -342,7 +386,27 @@ class Forum:
         muted = member.get("muted_until")
         if muted is not None and muted > now:
             raise ForumError(403, "muted", f"Your wallet is paused until {ciclo.iso(muted)}")
+        if member.get("forum_banned_at") is not None and member["role"] != "admin":
+            raise ForumError(403, "forum_banned", "After three confirmed faults this wallet can no longer write in the forum")
+        if member["role"] != "admin":
+            with self.pool.connection() as conn:
+                banned = conn.execute("SELECT " + BANNED_SQL.format(c="%(c)s", a="%(a)s") + " AS banned",
+                                      {"c": self.chain, "a": member["address"]}).fetchone()["banned"]
+            if banned:
+                raise ForumError(403, "banned", "This wallet was banned for pretending to be many people")
         return member
+
+    def _starter(self, member: dict | None, now: datetime) -> dict:
+        """Quien abre un hilo o una postulación: con revisión previa, no puede."""
+        member = self._writer(member, now)
+        if member.get("review_required_at") is not None and member["role"] == "fan":
+            raise ForumError(403, "under_review",
+                             "Your new posts wait for the team's approval, so you can't start threads for now")
+        return member
+
+    def _pending(self, member: dict, now: datetime) -> datetime | None:
+        """Si lo que escribe espera aprobación (desde la 2ª falta), desde cuándo."""
+        return now if member.get("review_required_at") is not None and member["role"] == "fan" else None
 
     def _limit(self, conn: Connection, sql: str, member_id: int, now: datetime, limit: int, what: str) -> None:
         count = conn.execute(sql, (member_id, now - timedelta(days=1))).fetchone()["n"]
@@ -445,7 +509,7 @@ class Forum:
         hidden = row["hidden_at"] is not None
         out = {
             "id": row["id"], "kind": row["kind"], "lang": row["lang"],
-            "title": row["title"] if not hidden or self._is_mod(viewer) else "Hilo oculto por moderación",
+            "title": row["title"] if not hidden or self._is_mod(viewer) else "Thread hidden by moderators",
             "author": row["author"], "author_role": row["author_role"],
             "created_at": _iso(row["created_at"]), "last_post_at": _iso(row["last_post_at"]),
             "post_count": row["post_count"], "hidden": hidden, "locked": row["locked_at"] is not None,
@@ -492,31 +556,13 @@ class Forum:
             if row is None or (row["hidden_at"] is not None and not self._is_mod(viewer)):
                 raise ForumError(404, "not_found", "That thread doesn't exist or was hidden")
             posts = conn.execute(
-                "SELECT p.id, p.body, p.lang, p.created_at, p.edited_at, p.hidden_at, p.hidden_reason, p.deleted_at, "
-                "m.address AS author, m.role AS author_role, "
-                "(SELECT count(*) FROM forum_reports fr WHERE fr.target_kind = 'post' AND fr.target_id = p.id "
-                " AND fr.resolved_at IS NULL) AS open_reports "
-                "FROM forum_posts p JOIN forum_members m ON m.id = p.author_id "
-                "WHERE p.thread_id = %s ORDER BY p.id",
-                (thread_id,),
+                f"SELECT {self._COMMENT_COLS} FROM forum_posts p JOIN forum_members m ON m.id = p.author_id "
+                f"WHERE p.thread_id = %s AND {self._VISIBLE} ORDER BY p.id",
+                (thread_id, *self._visible_args(viewer)),
             ).fetchall()
-        mod = self._is_mod(viewer)
         out = self._thread_out(row, viewer)
-        out["posts"] = []
-        for p in posts:
-            hidden = p["hidden_at"] is not None
-            post = {
-                "id": p["id"], "author": p["author"], "author_role": p["author_role"], "lang": p["lang"],
-                "created_at": _iso(p["created_at"]), "edited_at": _iso(p["edited_at"]),
-                "hidden": hidden, "deleted": p["deleted_at"] is not None,
-                "body": "" if (hidden and not mod) else p["body"],
-                "mine": viewer is not None and viewer["address"] == p["author"],
-            }
-            if mod:
-                post["open_reports"] = p["open_reports"]
-                if hidden:
-                    post["hidden_reason"] = p["hidden_reason"]
-            out["posts"].append(post)
+        # Un mensaje de hilo se muestra igual que un comentario de ranking.
+        out["posts"] = [self._comment_out(p, viewer) for p in posts]
         return out
 
     def _ranking_row(self, conn: Connection, community: str, ranking: str) -> dict:
@@ -547,7 +593,7 @@ class Forum:
                       community: str | None = None, ranking: str | None = None,
                       now: datetime | None = None, lang: str | None = None) -> dict:
         now = _now(now)
-        member = self._writer(member, now)
+        member = self._starter(member, now)
         if kind not in THREAD_KINDS:
             raise ForumError(422, "bad_kind", "That thread type doesn't exist")
         title = _text(title, "The title", 3, 140)
@@ -574,14 +620,16 @@ class Forum:
                 raise ForumError(409, "locked", "This thread is closed to replies")
             self._limit(conn, "SELECT count(*) AS n FROM forum_posts WHERE author_id = %s AND created_at > %s",
                         member["id"], now, self.rules.posts_per_day, "posts")
+            pending = self._pending(member, now)
             post_id = conn.execute(
-                "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang) "
-                "VALUES (%s, %s, %s, %s, %s) RETURNING id",
-                (thread_id, member["id"], body, now, _site_lang(lang)),
+                "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang, pending_at) "
+                "VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",
+                (thread_id, member["id"], body, now, _site_lang(lang), pending),
             ).fetchone()["id"]
-            conn.execute("UPDATE forum_threads SET last_post_at = %s, post_count = post_count + 1 WHERE id = %s",
-                         (now, thread_id))
-        return {"id": post_id, "thread_id": thread_id}
+            if pending is None:
+                conn.execute("UPDATE forum_threads SET last_post_at = %s, post_count = post_count + 1 WHERE id = %s",
+                             (now, thread_id))
+        return {"id": post_id, "thread_id": thread_id, "pending": pending is not None}
 
     def delete_own_post(self, member: dict | None, post_id: int, now: datetime | None = None) -> None:
         """El autor retira su mensaje: el texto se borra de verdad."""
@@ -611,10 +659,18 @@ class Forum:
 
     _COMMENT_COLS = (
         "p.id, p.body, p.lang, p.created_at, p.edited_at, p.hidden_at, p.hidden_reason, p.deleted_at, "
+        "p.folded_at, p.pending_at, p.removed_at, "
         "m.address AS author, m.role AS author_role, "
         "(SELECT count(*) FROM forum_reports fr WHERE fr.target_kind = 'post' AND fr.target_id = p.id "
-        " AND fr.resolved_at IS NULL) AS open_reports"
+        " AND fr.resolved_at IS NULL) AS open_reports, "
+        + BANNED_SQL.format(c="m.chain", a="m.address") + " AS author_sanctioned"
     )
+
+    # Lo que espera aprobación solo lo ven su autor y el equipo.
+    _VISIBLE = "(p.pending_at IS NULL OR %s OR p.author_id = %s)"
+
+    def _visible_args(self, viewer: dict | None) -> tuple:
+        return (self._is_mod(viewer), viewer["id"] if viewer else -1)
 
     def _comment_out(self, p: dict, viewer: dict | None) -> dict:
         mod = self._is_mod(viewer)
@@ -625,6 +681,14 @@ class Forum:
             "hidden": hidden, "deleted": p["deleted_at"] is not None,
             "body": "" if (hidden and not mod) else p["body"],
             "mine": viewer is not None and viewer["address"] == p["author"],
+            # Marca pública: el autor fue expulsado por fingir ser muchos.
+            "author_sanctioned": bool(p.get("author_sanctioned")),
+            # Escalera de alcance: plegado por una falta (se abre a pedido y no
+            # se comparte), en espera de aprobación (solo lo ven su autor y el
+            # equipo) o retirado por el equipo (amenaza, datos personales…).
+            "folded": p.get("folded_at") is not None,
+            "pending": p.get("pending_at") is not None,
+            "removed": p.get("removed_at") is not None,
         }
         if mod:
             out["open_reports"] = p["open_reports"]
@@ -662,10 +726,11 @@ class Forum:
             if hidden and not self._is_mod(viewer):
                 return out
             out["count"] = conn.execute(
-                "SELECT count(*) AS n FROM forum_posts WHERE thread_id = %s AND deleted_at IS NULL AND hidden_at IS NULL",
+                "SELECT count(*) AS n FROM forum_posts WHERE thread_id = %s AND deleted_at IS NULL AND hidden_at IS NULL "
+                "AND pending_at IS NULL",
                 (t["id"],),
             ).fetchone()["n"]
-            where, args = "p.thread_id = %s", [t["id"]]
+            where, args = f"p.thread_id = %s AND {self._VISIBLE}", [t["id"], *self._visible_args(viewer)]
             if before_id:
                 where += " AND p.id < %s"
                 args.append(before_id)
@@ -706,13 +771,15 @@ class Forum:
                 raise ForumError(409, "comments_hidden", "The team hid the comments on this ranking")
             if t["locked_at"] is not None:
                 raise ForumError(409, "locked", "Comments on this ranking are closed")
+            pending = self._pending(member, now)
             row = conn.execute(
-                "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang) "
-                "VALUES (%s, %s, %s, %s, %s) RETURNING id",
-                (t["id"], member["id"], body, now, _site_lang(lang)),
+                "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang, pending_at) "
+                "VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",
+                (t["id"], member["id"], body, now, _site_lang(lang), pending),
             ).fetchone()
-            conn.execute("UPDATE forum_threads SET last_post_at = %s, post_count = post_count + 1 WHERE id = %s",
-                         (now, t["id"]))
+            if pending is None:
+                conn.execute("UPDATE forum_threads SET last_post_at = %s, post_count = post_count + 1 WHERE id = %s",
+                             (now, t["id"]))
             p = conn.execute(
                 f"SELECT {self._COMMENT_COLS} FROM forum_posts p JOIN forum_members m ON m.id = p.author_id "
                 "WHERE p.id = %s", (row["id"],),
@@ -733,7 +800,8 @@ class Forum:
                 "JOIN forum_members m ON m.id = p.author_id JOIN rankings r ON r.id = t.ranking_id "
                 "JOIN nodes c ON c.id = r.community_id "
                 "WHERE p.id = %s AND t.kind = 'comments' AND t.hidden_at IS NULL "
-                "AND p.hidden_at IS NULL AND p.deleted_at IS NULL",
+                # Plegado por una falta o en espera de aprobación: no tiene tarjeta para compartir.
+                "AND p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.folded_at IS NULL AND p.pending_at IS NULL",
                 (post_id,),
             ).fetchone()
         if row is None:
@@ -751,9 +819,15 @@ class Forum:
     # votos contados por el lector (ver REPORTER_MIN_AGE_DAYS, provisional).
     _SENIOR_REPORT = (
         "(rm.created_at <= fr.created_at - %(min_age_days)s * interval '1 day' "
-        " OR (SELECT count(*) FROM votes v JOIN wallets w ON w.id = v.wallet_id "
+        " AND (SELECT count(*) FROM votes v JOIN wallets w ON w.id = v.wallet_id "
         "     WHERE w.chain = rm.chain AND w.address = rm.address AND v.accepted "
         "     AND v.cast_at <= fr.created_at) >= %(min_votes)s)"
+    )
+    # Quién cuenta como un mismo reportero: las wallets fondeadas por la misma
+    # cuenta (sanciones.py) son una sola; si no se sabe el origen, cada una.
+    _REPORTER_KEY = (
+        "COALESCE((SELECT 'f:' || wf.funder FROM wallet_funders wf WHERE wf.chain = rm.chain "
+        "          AND wf.address = rm.address AND wf.funder IS NOT NULL), 'w:' || rm.address)"
     )
 
     def _senior_args(self) -> dict:
@@ -794,14 +868,20 @@ class Forum:
             except errors.UniqueViolation:
                 return {"reported": True, "already": True, "hidden": target["hidden_at"] is not None}
             counts = conn.execute(
-                f"SELECT count(*) AS n, count(*) FILTER (WHERE {self._SENIOR_REPORT}) AS counting "
+                f"SELECT count(*) AS n, count(DISTINCT {self._REPORTER_KEY}) FILTER (WHERE {self._SENIOR_REPORT}) "
+                "AS counting "
                 "FROM forum_reports fr JOIN forum_members rm ON rm.id = fr.reporter_id "
                 "WHERE fr.target_kind = %(kind)s AND fr.target_id = %(id)s AND fr.resolved_at IS NULL",
                 {"kind": target_kind, "id": target_id, **self._senior_args()},
             ).fetchone()
             hidden = target["hidden_at"] is not None
             # Solo suman los reportes de wallets con antigüedad (REPORTER_MIN_AGE_DAYS).
-            if not hidden and counts["counting"] >= self.rules.auto_hide_reports:
+            today = conn.execute(
+                "SELECT count(*) AS n FROM moderation_log WHERE action = 'auto_hide' AND at > %s",
+                (now - timedelta(days=1),),
+            ).fetchone()["n"]
+            if not hidden and counts["counting"] >= self.rules.auto_hide_reports \
+                    and today < self.rules.auto_hide_per_day:
                 conn.execute(f"UPDATE {table} SET hidden_at = %s, hidden_reason = %s WHERE id = %s",
                              (now, "Oculto por reportes, pendiente de revisión", target_id))
                 self._log(conn, now, None, "auto_hide", target_kind, target_id,
@@ -816,7 +896,7 @@ class Forum:
         with self.pool.connection() as conn:
             rows = conn.execute(
                 "SELECT fr.target_kind, fr.target_id, count(*) AS reports, "
-                f"count(*) FILTER (WHERE {self._SENIOR_REPORT}) AS counting, "
+                f"count(DISTINCT {self._REPORTER_KEY}) FILTER (WHERE {self._SENIOR_REPORT}) AS counting, "
                 "array_agg(DISTINCT fr.reason ORDER BY fr.reason) AS reasons, "
                 "array_remove(array_agg(NULLIF(fr.note, '') ORDER BY fr.id), NULL) AS notes, "
                 "min(fr.created_at) AS first_at FROM forum_reports fr "
@@ -853,12 +933,25 @@ class Forum:
         return out
 
     def moderate(self, actor: dict | None, target_kind: str, target_id: int, action: str,
-                 reason: str, now: datetime | None = None) -> dict:
+                 reason: str, now: datetime | None = None, category: str = "") -> dict:
         """hide, restore (de un mensaje o hilo), lock y unlock (de un hilo).
-        Resuelve los reportes abiertos de ese mensaje o hilo."""
+        Resuelve los reportes abiertos de ese mensaje o hilo.
+
+        La escalera de alcance (migración 0018), solo para mensajes:
+        - fault: una falta confirmada (odio). Pliega el mensaje y sube un
+          escalón a su autor.
+        - remove: retiro al recibir el aviso (amenaza, datos personales, abuso
+          infantil u otro contenido ilegal). Borra el texto de verdad y cuenta
+          como falta.
+        - approve: aprueba un mensaje que esperaba revisión.
+        """
         now = _now(now)
         actor = self._require(actor, "moderator", now)
         reason = _text(reason, "The reason", 3, 500)
+        if action in LADDER_ACTIONS:
+            if target_kind != "post":
+                raise ForumError(422, "bad_action", "That action is only for posts")
+            return self._ladder(actor, target_id, action, reason, category, now)
         table = {"post": "forum_posts", "thread": "forum_threads"}.get(target_kind)
         if table is None:
             raise ForumError(422, "bad_target", "Only posts or threads can be moderated")
@@ -871,19 +964,86 @@ class Forum:
         if action not in sets or (action in ("lock", "unlock") and target_kind != "thread"):
             raise ForumError(422, "bad_action", "That action doesn't exist for this")
         assignment, resolution = sets[action]
+        if action == "restore" and target_kind == "post":
+            # Restaurar también despliega (la falta queda contada).
+            assignment += ", folded_at = NULL"
         with self.pool.connection() as conn:
             row = conn.execute(f"UPDATE {table} SET {assignment} WHERE id = %(id)s RETURNING id",
                                {"now": now, "reason": reason, "id": target_id}).fetchone()
             if row is None:
                 raise ForumError(404, "not_found", "That no longer exists")
             if resolution:
-                conn.execute(
-                    "UPDATE forum_reports SET resolved_at = %s, resolved_by = %s, resolution = %s "
-                    "WHERE target_kind = %s AND target_id = %s AND resolved_at IS NULL",
-                    (now, actor["id"], resolution, target_kind, target_id),
-                )
+                self._resolve(conn, target_kind, target_id, actor, resolution, now)
             self._log(conn, now, actor, action, target_kind, target_id, reason)
         return {"ok": True}
+
+    @staticmethod
+    def _resolve(conn: Connection, target_kind: str, target_id: int, actor: dict, resolution: str,
+                 now: datetime) -> None:
+        conn.execute(
+            "UPDATE forum_reports SET resolved_at = %s, resolved_by = %s, resolution = %s "
+            "WHERE target_kind = %s AND target_id = %s AND resolved_at IS NULL",
+            (now, actor["id"], resolution, target_kind, target_id),
+        )
+
+    def _ladder(self, actor: dict, post_id: int, action: str, reason: str, category: str,
+                now: datetime) -> dict:
+        with self.pool.connection() as conn:
+            post = conn.execute(
+                "SELECT p.id, p.thread_id, p.author_id, p.body, p.pending_at, p.deleted_at, m.role, m.address "
+                "FROM forum_posts p JOIN forum_members m ON m.id = p.author_id WHERE p.id = %s FOR UPDATE OF p",
+                (post_id,),
+            ).fetchone()
+            if post is None:
+                raise ForumError(404, "not_found", "That no longer exists")
+            if action == "approve":
+                if post["pending_at"] is None:
+                    raise ForumError(409, "not_pending", "That post isn't waiting for approval")
+                conn.execute("UPDATE forum_posts SET pending_at = NULL WHERE id = %s", (post_id,))
+                conn.execute("UPDATE forum_threads SET last_post_at = GREATEST(last_post_at, %s), "
+                             "post_count = post_count + 1 WHERE id = %s", (now, post["thread_id"]))
+                self._log(conn, now, actor, "approve", "post", post_id, reason)
+                return {"ok": True}
+            if post["role"] != "fan":
+                raise ForumError(403, "team_member", "Faults are for fans; talk to the admin about a team member")
+            if action == "remove":
+                if category not in REMOVAL_CATEGORIES:
+                    raise ForumError(422, "bad_category", "Choose why it's removed")
+                old_body = post["body"]
+                conn.execute(
+                    "UPDATE forum_posts SET body = '', removed_at = %s, deleted_at = COALESCE(deleted_at, %s), "
+                    "hidden_reason = %s WHERE id = %s",
+                    (now, now, reason, post_id),
+                )
+                if old_body:
+                    conn.execute("DELETE FROM translations WHERE scope = 'forum' AND source_hash = %s",
+                                 (hashlib.sha256(old_body.encode("utf-8")).hexdigest(),))
+                self._resolve(conn, "post", post_id, actor, "hidden", now)
+                kind = "removed"
+            else:
+                conn.execute("UPDATE forum_posts SET folded_at = COALESCE(folded_at, %s) WHERE id = %s",
+                             (now, post_id))
+                self._resolve(conn, "post", post_id, actor, "hidden", now)
+                kind = "fault"
+            counted = conn.execute(
+                "INSERT INTO forum_strikes (member_id, post_id, kind, category, at, by_id) "
+                "VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (post_id) DO NOTHING RETURNING id",
+                (post["author_id"], post_id, kind, category[:40], now, actor["id"]),
+            ).fetchone() is not None
+            strikes = conn.execute("SELECT count(*) AS n FROM forum_strikes WHERE member_id = %s",
+                                   (post["author_id"],)).fetchone()["n"]
+            step = "folded"
+            if strikes >= LADDER_REVIEW:
+                conn.execute("UPDATE forum_members SET review_required_at = COALESCE(review_required_at, %s) "
+                             "WHERE id = %s", (now, post["author_id"]))
+                step = "review_required"
+            if strikes >= LADDER_OUT:
+                conn.execute("UPDATE forum_members SET forum_banned_at = COALESCE(forum_banned_at, %s) "
+                             "WHERE id = %s", (now, post["author_id"]))
+                step = "forum_banned"
+            self._log(conn, now, actor, action, "post", post_id, reason,
+                      {"strikes": strikes, "step": step, "category": category[:40], "address": post["address"]})
+        return {"ok": True, "strikes": strikes, "step": step, "counted": counted}
 
     def keep(self, actor: dict | None, target_kind: str, target_id: int, reason: str,
              now: datetime | None = None) -> dict:
@@ -1123,7 +1283,7 @@ class Forum:
                  description: str, now: datetime | None = None, lang: str | None = None) -> dict:
         """Un fan postula un candidato. Abre su hilo de discusión."""
         now = _now(now)
-        member = self._writer(member, now)
+        member = self._starter(member, now)
         name = _text(name, "The name", 1, 80)
         description = _text(description, "Why you nominate it", 10, 2000)
         with self.pool.connection() as conn:

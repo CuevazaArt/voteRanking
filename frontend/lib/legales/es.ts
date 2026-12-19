@@ -136,8 +136,9 @@ export const ES: TextosLegales = {
         puntos: [
           "Cada wallet tiene un voto gratis por ranking y por temporada; los votos adicionales cuestan drops según la tabla publicada.",
           "Las reglas de costo pueden cambiar entre temporadas; los cambios se anunciarán antes de aplicarse.",
-          "Se prohíbe manipular rankings mediante automatización abusiva, ataques a la plataforma o explotación de fallos. "
-          + "voteRanking puede excluir del cálculo los votos que detecte como manipulación.",
+          "Los votos pagados cuestan el mayor de dos precios: uno sube con cada voto pagado de tu wallet y el otro con los votos pagados que el candidato ya tiene en la temporada, de cualquier wallet. La escala queda fija al abrirse cada temporada.",
+          "Juego limpio: gastar mucho desde tu propia wallet está permitido, a un precio que sigue subiendo. Fingir ser muchas personas no: se prohíben las granjas de wallets, los bots, las cuentas falsas y los votos repartidos entre wallets que controla una misma persona o grupo, igual que los ataques a la plataforma y la explotación de fallos.",
+          "Pena por fingir ser muchos: una advertencia a cada wallet involucrada y después la expulsión, sin segunda oportunidad. Las wallets expulsadas pierden sus votos y el acceso al foro, quedan marcadas en público como sancionadas, y la cuenta que las fondeó puede entrar en la lista negra. Si crees que una wallet se marcó por error, avísanos desde el {contacto:formulario de contacto}.",
         ],
       },
       {
@@ -265,10 +266,14 @@ export const ES: TextosLegales = {
         {
           titulo: "4. Moderación",
           parrafos: [
-            "La moderación combina reportes de la comunidad y revisión del equipo. Las reglas concretas de moderación del foro "
-            + "y de las postulaciones están por definir.",
+            "Cada persona publica en su nombre, no en el de voteRanking. La moderación combina reportes de la comunidad y revisión del equipo, y reduce el alcance de quien difunde odio:",
           ],
-          puntos: [],
+          puntos: [
+            "Primera falta confirmada: el mensaje se pliega y pierde su tarjeta para compartir.",
+            "Segunda: sus mensajes nuevos solo los ven esa persona y el equipo hasta que el equipo los apruebe.",
+            "Tercera: ya no puede escribir en el foro.",
+            "Las amenazas, los datos personales de otras personas y el material de abuso sexual infantil se retiran en cuanto nos avisan, y cuentan como falta.",
+          ],
         },
       ],
     },

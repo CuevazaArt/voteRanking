@@ -120,7 +120,7 @@ export const fetchConfig = () =>
       provisional: true, season_months: 3, first_season_starts_at: "2026-12-01T00:00:00Z",
       move_cooldown_seconds: 7 * 86400,
       new_member_round: { when: "season_start", nomination_days: 14, curation_days: 7 }, cost_formula: "quadratic",
-      max_paid_votes: 10,
+      max_paid_votes: 10, candidate_price_scale: 10,
       trend: { half_life_hours: 24, fan_weight: 2, leader_bonus: 0.5, new_boost: 3, new_days: 7 },
     },
   }));
@@ -156,6 +156,8 @@ export async function fetchWalletVotes(wallet: string, chain = "xrpl-testnet", l
     return {
       wallet, chain,
       rankings: data.rankings.map((r) => ({ ...r, status: { ...emptyStatus(), ...r.status }, rows: r.rows ?? [] })),
+      // La marca pública de una wallet expulsada por fingir ser muchos (docs/SANCIONES.md).
+      sanction: data.sanction ?? null,
     };
   } catch {
     return null;
