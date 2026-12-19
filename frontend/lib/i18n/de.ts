@@ -274,6 +274,7 @@ export const DE: Textos = {
       + `verschieben kannst: ${espera}. Zu Beginn jeder Saison gibt es eine Runde für neue Kandidaten: `
       + `${dias(diasParaPostular)} Zeit zum Nominieren.`,
     tope: (n: number) => `Bis zu ${n} bezahlte Stimmen pro Wallet in jeder Saison.`,
+    freno: "Bezahlte Stimmen werden außerdem teurer, je mehr bezahlte Stimmen ein Kandidat in der Saison sammelt.",
     cierre: "Sie werden mit der Erfahrung angepasst.",
   },
 
@@ -519,7 +520,7 @@ export const DE: Textos = {
         ? "Deine Gratis-Stimme liegt bei {nombre}, und du kannst sie schon verschieben."
         : `Deine Gratis-Stimme liegt bei {nombre}. Noch ${espera}, dann kannst du sie verschieben.`),
       pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
-        ? `Du hast noch ${quedan} von ${tope} bezahlten Stimmen; die nächste kostet ${costo}.`
+        ? `Du hast noch ${quedan} von ${tope} bezahlten Stimmen; die nächste kostet ab ${costo}.`
         : `Du hast deine ${tope} bezahlten Stimmen dieser Saison schon genutzt.`),
       practicaFuerte: "Übungsmodus.",
       practica:
@@ -534,6 +535,10 @@ export const DE: Textos = {
         `Gratis-Stimme: eine pro Wallet in jeder Saison. Du kannst sie verschieben, Wartezeit dazwischen: ${espera}. `
         + `Bezahlte Stimmen: bis zu ${tope} pro Saison, jede teurer als die davor (${precios.join(", ")}…), `
         + "und sie bleiben fest. Das sind vorläufige Werte.",
+      /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
+      freno:
+        "Je mehr bezahlte Stimmen ein Kandidat in der Saison schon hat, egal von wem, desto teurer wird die nächste: "
+        + "Stimmen auf viele Wallets zu verteilen macht sie nicht billiger.",
     },
     hoja: {
       pasos: {

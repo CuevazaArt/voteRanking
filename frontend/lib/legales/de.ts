@@ -133,8 +133,9 @@ export const DE: TextosLegales = {
         puntos: [
           "Jede Wallet hat eine Gratis-Stimme pro Ranking und pro Saison; weitere Stimmen kosten Drops gemäß der veröffentlichten Tabelle.",
           "Die Kostenregeln können sich zwischen den Saisons ändern; Änderungen werden angekündigt, bevor sie gelten.",
-          "Es ist verboten, Rankings durch missbräuchliche Automatisierung, Angriffe auf die Plattform oder das Ausnutzen von Fehlern zu manipulieren. "
-          + "voteRanking kann Stimmen, die es als Manipulation erkennt, von der Berechnung ausschließen.",
+          "Bezahlte Stimmen kosten den höheren von zwei Preisen: Der eine steigt mit jeder bezahlten Stimme deiner Wallet, der andere mit den bezahlten Stimmen, die der Kandidat in der Saison schon hat, egal von welcher Wallet. Die Skala wird festgelegt, wenn jede Saison beginnt.",
+          "Fairplay: Viel aus der eigenen Wallet auszugeben ist erlaubt, zu einem Preis, der weiter steigt. Sich als viele Menschen auszugeben nicht: Verboten sind Wallet-Farmen, Bots, gefälschte Konten und Stimmen, die auf Wallets derselben Person oder Gruppe verteilt werden, ebenso Angriffe auf die Plattform und das Ausnutzen von Fehlern.",
+          "Strafe dafür, sich als viele auszugeben: eine Verwarnung an jede beteiligte Wallet, danach der Ausschluss ohne zweite Chance. Ausgeschlossene Wallets verlieren ihre Stimmen und den Zugang zum Forum, werden öffentlich als sanktioniert markiert, und das Konto, das sie finanziert hat, kann auf die schwarze Liste kommen. Wenn du glaubst, dass eine Wallet irrtümlich markiert wurde, sag es uns über das {contacto:Kontaktformular}.",
         ],
       },
       {

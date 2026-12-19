@@ -91,6 +91,7 @@ export type RankingInfo = {
   move_cooldown_seconds: number;
   cost_unit: number;
   max_paid_votes?: number; // tope de votos pagados por wallet y temporada
+  price_scale?: number | null; // escala del freno por candidato (cost.py); null: sin freno
   seasons: SeasonInfo[];
 };
 
@@ -189,6 +190,7 @@ export type Paradigm = {
   new_member_round: { when: string; nomination_days: number; curation_days?: number };
   cost_formula: string;
   max_paid_votes?: number;
+  candidate_price_scale?: number | null; // freno por candidato para las temporadas que se abran
   trend?: { half_life_hours: number; fan_weight: number; leader_bonus: number; new_boost: number; new_days: number };
 };
 

@@ -263,6 +263,7 @@ export const KO: Textos = {
       `시즌은 ${meses}개월, 무료 표를 다시 옮기려면 ${espera} 대기, 시즌이 시작될 때마다 새 후보 라운드가 열리고 `
       + `후보 추천 기간은 ${diasParaPostular}일이에요.`,
     tope: (n: number) => `유료 표는 시즌마다 지갑 하나에 최대 ${n}표예요.`,
+    freno: "후보가 시즌 동안 유료 표를 모을수록 유료 표 가격도 올라가요.",
     cierre: "운영해 보면서 조정할 거예요.",
   },
 
@@ -505,7 +506,7 @@ export const KO: Textos = {
         ? "무료 표를 준 후보: {nombre}. 이제 옮길 수 있어요."
         : `무료 표를 준 후보: {nombre}. 옮길 수 있을 때까지 ${espera} 남았어요.`),
       pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
-        ? `유료 표가 ${tope}표 중 ${quedan}표 남았어요. 다음 표 비용: ${costo}.`
+        ? `유료 표가 ${tope}표 중 ${quedan}표 남았어요. 다음 표 비용: ${costo}부터.`
         : `이번 시즌 유료 표 ${tope}표를 모두 썼어요.`),
       practicaFuerte: "연습 모드.",
       practica:
@@ -520,6 +521,10 @@ export const KO: Textos = {
         `무료 표: 시즌마다 지갑 하나에 1표이고, ${espera}마다 옮길 수 있어요. `
         + `유료 표: 시즌마다 최대 ${tope}표이고, 살 때마다 이전보다 비싸지며(${precios.join(", ")}…) `
         + "한번 주면 옮길 수 없어요. 모두 임시 설정값이에요.",
+      /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
+      freno:
+        "후보가 이번 시즌에 받은 유료 표가 (누구에게서든) 많을수록 다음 표가 비싸져요. "
+        + "여러 지갑으로 나눠도 싸지지 않아요.",
     },
     hoja: {
       pasos: { etiqueta: "투표 단계", elegir: "선택", firmar: "서명", confirmar: "확정", listo: "완료: " },

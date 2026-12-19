@@ -71,6 +71,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           home={general}
           projectAccount={config.data.project_account}
           costUnit={config.data.cost_unit_drops}
+          priceScale={config.data.paradigm?.candidate_price_scale}
           cooldownSeconds={config.data.move_cooldown_seconds ?? 7 * 86400}
           maxPaid={config.data.paradigm?.max_paid_votes ?? 10}
           siguientes={trends.demo && !home.demo ? [] : deTendencias(trends.data.rankings)}

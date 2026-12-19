@@ -276,6 +276,7 @@ export const ES = {
       `temporadas de ${meses} meses, ${espera} de espera para mover tu voto gratis y una ronda de `
       + `candidatos nuevos al inicio de cada temporada, con ${diasParaPostular} días para postular.`,
     tope: (n: number) => `Hasta ${n} votos pagados por wallet en cada temporada.`,
+    freno: "Los votos pagados también suben de precio conforme un candidato junta votos pagados en la temporada.",
     cierre: "Se ajustarán con la experiencia.",
   },
 
@@ -525,7 +526,7 @@ export const ES = {
         ? "Tu voto gratis está con {nombre} y ya lo puedes mover."
         : `Tu voto gratis está con {nombre}; lo podrás mover en ${espera}.`),
       pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
-        ? `${quedan === 1 ? "Te queda 1" : `Te quedan ${quedan}`} de ${tope} votos pagados; el siguiente cuesta ${costo}.`
+        ? `${quedan === 1 ? "Te queda 1" : `Te quedan ${quedan}`} de ${tope} votos pagados; el siguiente cuesta desde ${costo}.`
         : `Ya usaste tus ${tope} votos pagados de esta temporada.`),
       practicaFuerte: "Modo práctica.",
       practica:
@@ -540,6 +541,10 @@ export const ES = {
         `Voto gratis: uno por wallet en cada temporada, y se puede mover cada ${espera}. `
         + `Votos pagados: hasta ${tope} por temporada, cada uno más caro que el anterior (${precios.join(", ")}…), `
         + "y quedan fijos. Son valores provisionales.",
+      /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
+      freno:
+        "Mientras más votos pagados junta un candidato en la temporada, de quien sea, más cuesta el siguiente: "
+        + "repartir votos entre muchas wallets no los abarata.",
     },
     hoja: {
       pasos: { etiqueta: "Pasos del voto", elegir: "Elegir", firmar: "Firmar", confirmar: "Confirmar", listo: "Listo: " },

@@ -30,7 +30,7 @@ from psycopg_pool import ConnectionPool
 
 from . import engine, paradigma
 from .chains import ChainVote
-from .cost import vote_cost_drops
+from .cost import paid_vote_cost_drops
 from .engine import Rules
 
 # Margen para dar por leída la cadena hasta cierta hora antes de cerrar una
@@ -276,7 +276,8 @@ class Store:
     @staticmethod
     def _season(conn: Connection, ranking_id: int, number: int | None = None) -> dict | None:
         """La temporada pedida; sin número, la que corre hoy o la última que hubo."""
-        cols = "id, number, starts_at, ends_at, cost_unit, move_cooldown_seconds, max_paid_votes"
+        cols = ("id, number, starts_at, ends_at, cost_unit, move_cooldown_seconds, max_paid_votes, "
+                "price_scale, price_grace")
         if number is not None:
             return conn.execute(
                 f"SELECT {cols} FROM seasons WHERE ranking_id = %s AND number = %s",
@@ -294,11 +295,13 @@ class Store:
         if season is not None and season.get("cost_unit") is not None:
             return {"cost_unit": int(season["cost_unit"]),
                     "move_cooldown_seconds": season["move_cooldown_seconds"],
-                    "max_paid_votes": season["max_paid_votes"]}
+                    "max_paid_votes": season["max_paid_votes"],
+                    "price_scale": season.get("price_scale")}
         cooldown, unit = info["move_cooldown_seconds"], info["cost_unit"]
         return {"cost_unit": self.rules.cost_unit if unit is None else int(unit),
                 "move_cooldown_seconds": self.rules.move_cooldown_seconds if cooldown is None else cooldown,
-                "max_paid_votes": self.rules.max_paid_votes}
+                "max_paid_votes": self.rules.max_paid_votes,
+                "price_scale": self.rules.price_scale}
 
     def ranking(self, community: str, ranking: str, view: str = "today",
                 season: int | None = None) -> list[dict] | None:
@@ -448,7 +451,7 @@ class Store:
             current = self._season(conn, info["id"])
             seasons = conn.execute(
                 "SELECT s.number, s.starts_at, s.ends_at, p.hash, p.total_votes, "
-                "       s.cost_unit, s.move_cooldown_seconds, s.max_paid_votes FROM seasons s "
+                "       s.cost_unit, s.move_cooldown_seconds, s.max_paid_votes, s.price_scale FROM seasons s "
                 "LEFT JOIN season_snapshots p ON p.season_id = s.id WHERE s.ranking_id = %s ORDER BY s.number",
                 (info["id"],),
             ).fetchall()
@@ -482,7 +485,7 @@ class Store:
                  # Las reglas que la temporada guardó al abrirse; vacío si aún no abre.
                  "rules": None if s["cost_unit"] is None else {
                      "cost_unit": int(s["cost_unit"]), "move_cooldown_seconds": s["move_cooldown_seconds"],
-                     "max_paid_votes": s["max_paid_votes"]}}
+                     "max_paid_votes": s["max_paid_votes"], "price_scale": s["price_scale"]}}
                 for s in seasons
             ],
         }
@@ -492,13 +495,14 @@ class Store:
         """Cómo va una wallet en la temporada que corre: cuántos votos lleva,
         cuánto cuesta el siguiente y dónde está su voto gratis."""
         empty = {"votes": 0, "paid_votes": 0, "max_paid_votes": self.rules.max_paid_votes,
-                 "next_cost_drops": 0, "season": None, "free_vote": None, "by_candidate": []}
+                 "next_cost_drops": 0, "next_cost_by_candidate": {}, "season": None, "free_vote": None,
+                 "by_candidate": []}
         with self.pool.connection() as conn:
             info = self._ranking(conn, community, ranking)
             if info is None:
                 return empty
             season = conn.execute(
-                "SELECT id, number, cost_unit, move_cooldown_seconds, max_paid_votes "
+                "SELECT id, number, cost_unit, move_cooldown_seconds, max_paid_votes, price_scale "
                 "FROM seasons WHERE ranking_id = %s AND starts_at <= now() "
                 "AND (ends_at IS NULL OR ends_at > now())",
                 (info["id"],),
@@ -512,6 +516,15 @@ class Store:
                 "WHERE w.chain = %s AND w.address = %s AND v.season_id = %s "
                 "AND v.accepted AND v.replaced_at IS NULL",
                 (chain, wallet, season["id"]),
+            ).fetchall()
+            # Los votos pagados que ya tiene cada candidato (el freno por candidato).
+            candidate_paid = conn.execute(
+                "SELECT n.slug, count(v.tx_hash) FILTER (WHERE v.kind = 'paid' AND v.accepted) AS paid "
+                "FROM ranking_candidates rc JOIN nodes n ON n.id = rc.node_id "
+                "LEFT JOIN votes v ON v.candidate_id = rc.id AND v.season_id = %s "
+                "WHERE rc.ranking_id = %s AND rc.joined_at <= now() "
+                "AND (rc.retired_at IS NULL OR rc.retired_at > now()) GROUP BY n.slug",
+                (season["id"], info["id"]),
             ).fetchall()
         free = next((v for v in votes if v["kind"] == "free"), None)
         rules = self._rules_of(info, season)
@@ -529,8 +542,14 @@ class Store:
             "paid_votes": paid,
             "max_paid_votes": rules["max_paid_votes"],
             # Sin voto gratis todavía, el siguiente es el gratis. Los pagados se
-            # numeran desde el 2, como en engine.apply_vote.
-            "next_cost_drops": vote_cost_drops(paid + 2, unit) if free else 0,
+            # numeran desde el 2, como en engine.apply_vote. `next_cost_drops`
+            # es el precio por wallet sin freno; el de verdad depende del
+            # candidato (freno por candidato) y va en `next_cost_by_candidate`.
+            "next_cost_drops": paid_vote_cost_drops(paid + 2, 0, unit, None) if free else 0,
+            "next_cost_by_candidate": {
+                c["slug"]: paid_vote_cost_drops(paid + 2, c["paid"], unit, rules["price_scale"]) if free else 0
+                for c in candidate_paid
+            },
             "season": season["number"],
             "free_vote": free and {
                 "candidate": free["candidate"],
@@ -540,6 +559,7 @@ class Store:
             "by_candidate": sorted(mine.values(), key=lambda e: (-e["votes"], e["candidate"])),
             "cost_unit": unit,
             "move_cooldown_seconds": cooldown,
+            "price_scale": rules["price_scale"],
         }
 
     def wallet_rankings(self, wallet: str, chain: str = "xrpl-testnet", limit: int = 30) -> dict:

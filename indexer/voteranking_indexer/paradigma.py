@@ -32,6 +32,16 @@ NEW_MEMBER_ROUND_DAYS = 14
 CURATION_DAYS = 7
 # Tope de votos pagados por wallet, ranking y temporada (el gratis va aparte).
 MAX_PAID_VOTES = 10
+# Freno de precio por candidato (cost.py). El fundador aprobó el 19 de
+# diciembre de 2026 que el precio del voto pagado suba también con los votos
+# pagados que el candidato ya tiene en la temporada: unidad × (1 + P/k)².
+# PRICE_SCALE es k: con 10, el voto pagado número 11 a un candidato cuesta
+# 4 unidades, el 21 cuesta 9 y el 101 cuesta 121. El valor es del fundador y
+# está por confirmar; se cambia con VR_PRICE_SCALE y queda fijo en cada
+# temporada al abrirse. PRICE_GRACE son los votos de margen cuando dos fans
+# pagan a la vez el mismo precio (VR_PRICE_GRACE).
+PRICE_SCALE = 10
+PRICE_GRACE = 2
 # Cuántas temporadas se dejan escritas por adelantado en el catálogo de
 # ejemplo: un año. Si se acaban sin renovar, no se puede votar ("sin temporada").
 SEASONS_AHEAD = 4
@@ -99,7 +109,8 @@ def season_plan(first_starts_at: str | datetime = FIRST_SEASON_STARTS_AT,
     return seasons
 
 
-def describe(move_cooldown_seconds: int, max_paid_votes: int = MAX_PAID_VOTES) -> dict:
+def describe(move_cooldown_seconds: int, max_paid_votes: int = MAX_PAID_VOTES,
+             price_scale: int | None = PRICE_SCALE) -> dict:
     """Lo que la web muestra como "valores provisionales"."""
     return {
         "provisional": True,
@@ -110,6 +121,9 @@ def describe(move_cooldown_seconds: int, max_paid_votes: int = MAX_PAID_VOTES) -
                              "curation_days": CURATION_DAYS},
         "cost_formula": "quadratic",
         "max_paid_votes": max_paid_votes,
+        # El freno por candidato: precio = unidad × (1 + P/k)², P = votos
+        # pagados que el candidato ya tiene en la temporada. None = sin freno.
+        "candidate_price_scale": price_scale,
         "trend": {"half_life_hours": TREND_HALF_LIFE_HOURS, "fan_weight": TREND_FAN_WEIGHT,
                   "leader_bonus": TREND_LEADER_BONUS, "new_boost": TREND_NEW_BOOST,
                   "new_days": TREND_NEW_DAYS},

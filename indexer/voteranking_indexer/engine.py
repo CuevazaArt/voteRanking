@@ -9,9 +9,11 @@ Reglas (docs/DATOS_EN_RED.md las explica con ejemplos):
 1. Un voto solo cuenta si su ranking existe, hay una temporada que cubre la
    hora del voto en la cadena y el candidato ya es miembro del ranking.
 2. El primer voto de una wallet en la temporada es su voto gratis.
-3. Los siguientes son pagados: el voto número n cuesta unidad × (n-1)² y
-   queda fijo en su candidato toda la temporada. Hay un tope de votos
-   pagados por wallet en cada temporada de un ranking.
+3. Los siguientes son pagados y quedan fijos en su candidato toda la
+   temporada. Cuestan lo más caro de dos frenos (cost.py): por wallet, el
+   voto número n cuesta unidad × (n-1)²; por candidato, unidad × (1 + P/k)²,
+   con P los votos pagados que el candidato ya tiene en la temporada. Hay un
+   tope de votos pagados por wallet en cada temporada de un ranking.
 4. El voto gratis se puede mover a otro candidato con un memo que lo pide
    de forma explícita, respetando un tiempo de espera entre cambios. El voto
    anterior no se borra: deja de estar vigente y queda en la historia.
@@ -25,7 +27,8 @@ Reglas (docs/DATOS_EN_RED.md las explica con ejemplos):
 Cuando un miembro se retira, las posiciones y la historia de su temporada se
 recalculan en ese instante (`settle_retirements`), no con el siguiente voto.
 
-Las reglas con números (unidad del precio, espera y tope de pagados) quedan
+Las reglas con números (unidad del precio, espera, tope de pagados y la
+escala y el margen del freno por candidato) quedan
 fijas en cada temporada cuando empieza (migración 0010): un voto se juzga
 siempre con las de su temporada, aunque después cambien las variables de
 entorno. `Rules` solo dice cuáles toman las temporadas que se abran.
@@ -40,7 +43,7 @@ from decimal import Decimal
 
 from psycopg import Connection
 
-from .cost import vote_cost_drops
+from .cost import paid_vote_cost_drops
 from .paradigma import MAX_PAID_VOTES
 
 # Por qué un pago no contó como voto.
@@ -68,6 +71,11 @@ class Rules:
     cost_unit: int               # unidad del costo cuadrático, en la unidad mínima de la cadena
     move_cooldown_seconds: int   # espera entre un cambio del voto gratis y el siguiente
     max_paid_votes: int = MAX_PAID_VOTES  # tope de votos pagados por wallet y temporada
+    # Escala k del freno por candidato (cost.py). None = sin freno. El lector
+    # toma la de VR_PRICE_SCALE (10 por omisión, paradigma.py).
+    price_scale: int | None = None
+    # Votos de margen del freno cuando dos fans pagan a la vez el mismo precio.
+    price_grace: int = 0
 
 
 def lock(conn: Connection) -> None:
@@ -86,27 +94,25 @@ def fix_season_rules(conn: Connection, rules: Rules, as_of: datetime,
     return conn.execute(
         "UPDATE seasons s SET cost_unit = COALESCE(r.cost_unit, %(unit)s), "
         "  move_cooldown_seconds = COALESCE(r.move_cooldown_seconds, %(cooldown)s), "
-        "  max_paid_votes = %(cap)s, rules_fixed_at = now() "
+        "  max_paid_votes = %(cap)s, price_scale = %(scale)s, price_grace = %(grace)s, "
+        "  rules_fixed_at = now() "
         "FROM rankings r WHERE r.id = s.ranking_id AND s.rules_fixed_at IS NULL "
         "AND s.starts_at <= %(at)s AND (%(season)s::bigint IS NULL OR s.id = %(season)s)",
         {"unit": rules.cost_unit, "cooldown": rules.move_cooldown_seconds, "cap": rules.max_paid_votes,
-         "at": as_of, "season": season_id},
+         "scale": rules.price_scale, "grace": rules.price_grace, "at": as_of, "season": season_id},
     ).rowcount
 
 
 def season_rules(conn: Connection, rules: Rules, season_id: int, at: datetime) -> Rules:
     """Las reglas de una temporada; si aún no las guardó (empieza ahora), las fija."""
-    row = conn.execute(
-        "SELECT cost_unit, move_cooldown_seconds, max_paid_votes FROM seasons WHERE id = %s",
-        (season_id,),
-    ).fetchone()
+    sql = ("SELECT cost_unit, move_cooldown_seconds, max_paid_votes, price_scale, price_grace "
+           "FROM seasons WHERE id = %s")
+    row = conn.execute(sql, (season_id,)).fetchone()
     if row["cost_unit"] is None:
         fix_season_rules(conn, rules, at, season_id)
-        row = conn.execute(
-            "SELECT cost_unit, move_cooldown_seconds, max_paid_votes FROM seasons WHERE id = %s",
-            (season_id,),
-        ).fetchone()
-    return Rules(int(row["cost_unit"]), row["move_cooldown_seconds"], row["max_paid_votes"])
+        row = conn.execute(sql, (season_id,)).fetchone()
+    return Rules(int(row["cost_unit"]), row["move_cooldown_seconds"], row["max_paid_votes"],
+                 row["price_scale"], row["price_grace"] or 0)
 
 
 def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
@@ -199,12 +205,22 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
             (v["wallet_id"], season["id"]),
         ).fetchone()["n"]
         number = paid + 2
-        cost = vote_cost_drops(number, fixed.cost_unit)
+        # El freno por candidato: los votos pagados que ya tiene en la
+        # temporada, de cualquier wallet (los votos llegan en orden de cadena,
+        # así que todos los guardados son anteriores a este).
+        candidate_paid = candidate_paid_votes(conn, season["id"], candidate["id"])
+        cost = paid_vote_cost_drops(number, candidate_paid, fixed.cost_unit, fixed.price_scale)
         verdict.update(kind="paid", vote_number=number, cost=cost)
         if paid >= fixed.max_paid_votes:
             return reject(PAID_CAP)
         if v["amount"] < cost:
-            return reject(UNDERPAID)
+            # Margen para pagos que se cruzaron: quien vio el precio unos votos
+            # antes (a lo sumo price_grace) y pagó ese precio, cuenta igual.
+            floor = paid_vote_cost_drops(number, max(0, candidate_paid - fixed.price_grace),
+                                         fixed.cost_unit, fixed.price_scale)
+            if v["amount"] < floor:
+                return reject(UNDERPAID)
+            verdict["cost"] = int(v["amount"])
 
     _catch_up(conn, season, at)
     if replaced_tx is not None:
@@ -218,6 +234,15 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
     if conn.execute("SELECT 1 FROM season_snapshots WHERE season_id = %s", (season["id"],)).fetchone():
         snapshot_season(conn, season["id"])  # voto leído tarde: la foto se rehace
     return True
+
+
+def candidate_paid_votes(conn: Connection, season_id: int, candidate_id: int) -> int:
+    """Los votos pagados que cuentan para un candidato en una temporada (P del freno)."""
+    return conn.execute(
+        "SELECT count(*) AS n FROM votes WHERE season_id = %s AND candidate_id = %s "
+        "AND accepted AND kind = 'paid'",
+        (season_id, candidate_id),
+    ).fetchone()["n"]
 
 
 def _save(conn: Connection, verdict: dict) -> None:

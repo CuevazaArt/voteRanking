@@ -7,7 +7,7 @@ import os
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
-from .paradigma import MAX_PAID_VOTES, MOVE_COOLDOWN_SECONDS
+from .paradigma import MAX_PAID_VOTES, MOVE_COOLDOWN_SECONDS, PRICE_GRACE, PRICE_SCALE
 
 # Prototipo experimental: solo se permiten nodos de la Testnet o Devnet de XRPL.
 # No hay camino a la red principal (mainnet) habilitado.
@@ -66,6 +66,10 @@ class Settings:
     move_cooldown_seconds: int = MOVE_COOLDOWN_SECONDS
     # Tope de votos pagados por wallet, ranking y temporada (propuesta "media").
     max_paid_votes: int = MAX_PAID_VOTES
+    # Freno de precio por candidato (cost.py): escala k y votos de margen.
+    # 0 en VR_PRICE_SCALE apaga el freno para las temporadas que se abran.
+    price_scale: int | None = PRICE_SCALE
+    price_grace: int = PRICE_GRACE
     # Cada cuánto se guarda el avance de lectura cuando no llegan votos. Es
     # largo a propósito: la base de Neon se duerme si nadie la toca, y así no
     # gasta horas del plan gratis.
@@ -108,6 +112,8 @@ class Settings:
             database_url=os.environ.get("DATABASE_URL", ""),
             move_cooldown_seconds=int(os.environ.get("VR_MOVE_COOLDOWN_SECONDS", str(MOVE_COOLDOWN_SECONDS))),
             max_paid_votes=int(os.environ.get("VR_MAX_PAID_VOTES", str(MAX_PAID_VOTES))),
+            price_scale=int(os.environ.get("VR_PRICE_SCALE", str(PRICE_SCALE))) or None,
+            price_grace=int(os.environ.get("VR_PRICE_GRACE", str(PRICE_GRACE))),
             cursor_save_seconds=float(os.environ.get("VR_CURSOR_SAVE_SECONDS", "3600")),
             seed_example=os.environ.get("VR_SEED_EXAMPLE", "").lower() in {"1", "true", "si", "sí"},
             admin_wallets=tuple(w.strip() for w in os.environ.get("VR_ADMIN_WALLETS", "").split(",") if w.strip()),
@@ -168,7 +174,8 @@ class Settings:
         """Las reglas generales del voto (ver engine.py)."""
         from .engine import Rules
 
-        return Rules(self.cost_unit_drops, self.move_cooldown_seconds, self.max_paid_votes)
+        return Rules(self.cost_unit_drops, self.move_cooldown_seconds, self.max_paid_votes,
+                     self.price_scale, self.price_grace)
 
     def adapters(self) -> list:
         """Un adaptador por cada cadena activa (ver chains/__init__.py)."""

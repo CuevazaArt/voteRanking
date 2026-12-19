@@ -28,7 +28,9 @@ voteRanking es una plataforma de clasificación y ordenación colectiva. Las com
 
 - Cada wallet tiene un voto gratis por ranking y por temporada; los votos adicionales cuestan drops según la tabla publicada.
 - Las reglas de costo pueden cambiar entre temporadas; los cambios se anunciarán antes de aplicarse.
-- Se prohíbe manipular rankings mediante automatización abusiva, ataques a la plataforma o explotación de fallos. voteRanking puede excluir del cálculo los votos que detecte como manipulación.
+- Los votos pagados cuestan el mayor de dos precios: uno sube con cada voto pagado de tu wallet y el otro con los votos pagados que el candidato ya tiene en la temporada, de cualquier wallet. La escala queda fija al abrirse cada temporada.
+- Juego limpio: gastar mucho desde tu propia wallet está permitido, a un precio que sigue subiendo. Fingir ser muchas personas no: se prohíben las granjas de wallets, los bots, las cuentas falsas y los votos repartidos entre wallets que controla una misma persona o grupo, igual que los ataques a la plataforma y la explotación de fallos.
+- Pena por fingir ser muchos: una advertencia a cada wallet involucrada y después la expulsión, sin segunda oportunidad. Las wallets expulsadas pierden sus votos y el acceso al foro, quedan marcadas en público como sancionadas, y la cuenta que las fondeó puede entrar en la lista negra. Si crees que una wallet se marcó por error, avísanos desde el formulario de contacto.
 
 ## 5. Contenido de los usuarios
 

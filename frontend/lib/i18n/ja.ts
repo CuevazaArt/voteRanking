@@ -254,6 +254,7 @@ export const JA: Textos = {
       `1シーズンは${meses}か月、無料票を動かせるのは${espera}ごと、各シーズンの初めに新しい候補のラウンドがあり、`
       + `ノミネート期間は${diasParaPostular}日です。`,
     tope: (n: number) => `有料票は各シーズン、ウォレット1つにつき${n}票までです。`,
+    freno: "候補者がシーズン中に有料票を集めるほど、有料票の値段も上がります。",
     cierre: "運用しながら調整していきます。",
   },
 
@@ -490,7 +491,7 @@ export const JA: Textos = {
         ? "あなたの無料票は{nombre}に入っています。もう動かせます。"
         : `あなたの無料票は{nombre}に入っています。あと${espera}で動かせます。`),
       pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
-        ? `有料票は${tope}票のうち、あと${quedan}票使えます。次の1票は${costo}です。`
+        ? `有料票は${tope}票のうち、あと${quedan}票使えます。次の1票は${costo}からです。`
         : `今シーズンの有料票${tope}票は使い切りました。`),
       practicaFuerte: "練習モード。",
       practica:
@@ -505,6 +506,10 @@ export const JA: Textos = {
         `無料票：シーズンごとにウォレット1つにつき1票。${espera}ごとに動かせます。`
         + `有料票：シーズンごとに${tope}票まで。1票ごとに前より高くなり（${precios.join("、")}…）、`
         + "入れたあとは固定されます。いずれも暫定の値です。",
+      /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
+      freno:
+        "候補者が今シーズン集めた有料票が（誰からでも）多いほど、次の1票は高くなります。"
+        + "たくさんのウォレットに分けても安くはなりません。",
     },
     hoja: {
       pasos: { etiqueta: "投票のステップ", elegir: "選ぶ", firmar: "署名", confirmar: "確定", listo: "完了：" },

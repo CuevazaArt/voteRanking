@@ -15,7 +15,8 @@ export default function ParadigmNote({ paradigm }: { paradigm?: Paradigm }) {
         duration(paradigm.move_cooldown_seconds, t.tiempo),
         paradigm.new_member_round.nomination_days,
       )}
-      {paradigm.max_paid_votes ? ` ${t.paradigma.tope(paradigm.max_paid_votes)}` : ""}{" "}
+      {paradigm.max_paid_votes ? ` ${t.paradigma.tope(paradigm.max_paid_votes)}` : ""}
+      {paradigm.candidate_price_scale ? ` ${t.paradigma.freno}` : ""}{" "}
       {t.paradigma.cierre}
     </p>
   );

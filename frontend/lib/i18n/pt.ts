@@ -259,6 +259,7 @@ export const PT: Textos = {
       `temporadas de ${meses} meses, ${espera} de espera para mover seu voto grátis e uma rodada de `
       + `novos candidatos no início de cada temporada, com ${diasParaPostular} dias para indicar.`,
     tope: (n: number) => `Até ${n} votos pagos por carteira em cada temporada.`,
+    freno: "Os votos pagos também ficam mais caros conforme um candidato junta votos pagos na temporada.",
     cierre: "Vão ser ajustados com a experiência.",
   },
 
@@ -497,7 +498,7 @@ export const PT: Textos = {
         ? "Seu voto grátis está com {nombre} e você já pode movê-lo."
         : `Seu voto grátis está com {nombre}; você vai poder movê-lo em ${espera}.`),
       pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
-        ? `Você ainda tem ${quedan} de ${tope} votos pagos; o próximo custa ${costo}.`
+        ? `Você ainda tem ${quedan} de ${tope} votos pagos; o próximo custa a partir de ${costo}.`
         : `Você já usou seus ${tope} votos pagos desta temporada.`),
       practicaFuerte: "Modo de treino.",
       practica:
@@ -512,6 +513,10 @@ export const PT: Textos = {
         `Voto grátis: um por carteira em cada temporada, e dá para movê-lo a cada ${espera}. `
         + `Votos pagos: até ${tope} por temporada, cada um mais caro que o anterior (${precios.join(", ")}…), `
         + "e ficam fixos. São valores provisórios.",
+      /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
+      freno:
+        "Quanto mais votos pagos um candidato já juntou na temporada, de quem for, mais caro fica o próximo: "
+        + "dividir votos entre muitas carteiras não os deixa mais baratos.",
     },
     hoja: {
       pasos: {

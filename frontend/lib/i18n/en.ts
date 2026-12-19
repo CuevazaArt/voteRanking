@@ -273,6 +273,7 @@ export const EN: Textos = {
       `${meses}-month seasons, a wait of ${espera} to move your vote for free, and a round for new `
       + `candidates at the start of each season, with ${diasParaPostular} days to nominate.`,
     tope: (n: number) => `Up to ${n} paid votes per wallet each season.`,
+    freno: "Paid votes also get pricier as a candidate gathers paid votes in the season.",
     cierre: "We'll tune them as we learn.",
   },
 
@@ -514,7 +515,7 @@ export const EN: Textos = {
         ? "Your free vote is with {nombre}, and you can move it now."
         : `Your free vote is with {nombre}; you can move it in ${espera}.`),
       pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
-        ? `You have ${quedan} of ${tope} paid votes left; the next one costs ${costo}.`
+        ? `You have ${quedan} of ${tope} paid votes left; the next one starts at ${costo}.`
         : `You've used all ${tope} of your paid votes this season.`),
       practicaFuerte: "Practice mode.",
       practica:
@@ -529,6 +530,10 @@ export const EN: Textos = {
         `Free vote: one per wallet each season, and you can move it every ${espera}. `
         + `Paid votes: up to ${tope} per season, each one pricier than the last (${precios.join(", ")}…), `
         + "and they're locked in. These settings are provisional.",
+      /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
+      freno:
+        "The more paid votes a candidate already has this season, from anyone, the pricier the next one: "
+        + "spreading votes across many wallets doesn't make them cheaper.",
     },
     hoja: {
       pasos: { etiqueta: "Voting steps", elegir: "Choose", firmar: "Sign", confirmar: "Confirm", listo: "Done: " },

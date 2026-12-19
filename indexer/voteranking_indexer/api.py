@@ -278,7 +278,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
             "move_cooldown_seconds": settings.move_cooldown_seconds,
             "chains": list(settings.chains),
             # El paradigma inicial de temporadas, espera y rondas. Provisional.
-            "paradigm": paradigma.describe(settings.move_cooldown_seconds, settings.max_paid_votes),
+            "paradigm": paradigma.describe(settings.move_cooldown_seconds, settings.max_paid_votes,
+                                           settings.price_scale),
         }
 
     @app.get("/rankings")
