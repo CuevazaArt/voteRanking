@@ -36,6 +36,10 @@ from datetime import datetime, timedelta, timezone
 CHALLENGE_MEMO_TYPE = "voteRanking/entrar/v1"
 CHALLENGE_TTL = timedelta(minutes=10)
 SESSION_TTL = timedelta(days=30)
+# La sesión de quien modera o administra dura menos: una cookie robada da
+# poderes de equipo por 12 horas, no por un mes (revisión de ataques, hallazgo
+# A4, 19 de diciembre de 2026). PROVISIONAL.
+TEAM_SESSION_TTL = timedelta(hours=12)
 
 # Campos que puede llevar el AccountSet del reto. Cualquier otro (SetFlag,
 # ClearFlag, Domain, EmailHash, TransferRate, NFTokenMinter...) cambiaría la

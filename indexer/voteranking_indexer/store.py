@@ -92,6 +92,9 @@ class Store:
         self.rules = rules
         self.cursor_save_seconds = cursor_save_seconds
         self._lock = threading.Lock()
+        # Sube cada vez que cambia lo calculado (un voto nuevo, un recálculo):
+        # el caché de lecturas (cache.py) descarta lo guardado antes.
+        self.version = 0
         self._started = time.monotonic()
         self._saved_at: dict[str, float] = {}
         with pool.connection() as conn:
@@ -121,6 +124,7 @@ class Store:
         with self._lock, self.pool.connection() as conn:
             engine.lock(conn)
             self._exits.reload(conn)
+            self.version += 1
             return self._record(conn, vote)
 
     def ingest(self, chain: str, votes: Iterable[ChainVote], cursor: int | None,
@@ -154,6 +158,7 @@ class Store:
                     self._exits.settle(conn, self._read_until())
                     engine.close_due_seasons(conn, self._read_until())
                 self._saved_at[chain] = now
+                self.version += 1  # votos, despedidas o temporadas cerradas: el caché se descarta
             if cursor is not None:
                 self._cursors[chain] = cursor
             return new
@@ -197,6 +202,7 @@ class Store:
         """Recalcula todo lo calculado repasando la bitácora."""
         with self._lock, self.pool.connection() as conn:
             summary = engine.rebuild(conn, self.rules, self._read_until())
+            self.version += 1
             self._exits = engine.Exits(conn)
             self._exits.settled_until = self._read_until()
             return summary
@@ -220,6 +226,7 @@ class Store:
             )
             self._cursors.clear()
             self._read_at.clear()
+            self.version += 1
             self._exits = engine.Exits(conn)
 
     # ---- Consultas de la API ----

@@ -29,3 +29,14 @@ El cambio no rompe nada mientras la llave no esté puesta: sin `VR_BRIDGE_KEY`, 
 3. **Después Render:** servicio `voteranking-lector` → Environment → `VR_BRIDGE_KEY` con el mismo valor.
 
 En ese orden, porque si el lector exige la llave antes de que la web la mande, el foro y el contacto dejan de poder escribir. Si algún día hay que rotarla: pon la nueva en Vercel, publica, y luego cámbiala en Render.
+
+## Fase 1 de la revisión de ataques (19 de diciembre de 2026)
+
+Endurecimiento acordado con Juan ("endureceremos durante la alpha activa y beta"); los números son provisionales.
+
+- **Límite de lecturas por visitante** (hallazgo A3): 300 lecturas por minuto y 40 búsquedas por minuto (`VR_LECTURAS_POR_MINUTO`, `VR_BUSQUEDAS_POR_MINUTO`; 0 lo apaga). El visitante es la primera dirección de `X-Forwarded-For`, que pone Render; vive solo en memoria, nunca en la base. El servidor de la web lee con la llave del puente (`VR_BRIDGE_KEY`) y no tiene límite, porque lee por todos.
+- **Caché corto** (A3): las lecturas públicas (rankings, portada, tendencias, línea de tiempo, red, búsqueda, configuración) se contestan de memoria hasta 60 segundos (`VR_CACHE_SEGUNDOS`; 0 lo apaga). Se vacía solo con un voto nuevo, un recálculo o cualquier escritura aceptada, así que nadie ve la tabla vieja después de votar. Nunca guarda la wallet de nadie, el veredicto de un voto ni el foro. La cabecera `X-VR-Cache` dice `hit` o `miss`.
+- **Aviso de cuota de Neon** (A3): el flujo `.github/workflows/neon-cuota.yml` lee cada día las horas de cómputo del mes y abre un issue si pasan la mitad de la cuota gratis o si al ritmo actual se acabarían. Necesita los secretos de GitHub `NEON_API_KEY` y `NEON_PROJECT_ID` (primero en Bitwarden).
+- **Respaldo diario cifrado** (M1): `.github/workflows/respaldo.yml` guarda cada día un `pg_dump` cifrado con AES-256 como artefacto por 14 días. Necesita `RESPALDO_DATABASE_URL` (mejor un rol de solo lectura) y `RESPALDO_FRASE`. El repositorio es público, por eso la copia nunca sale sin cifrar.
+- **Sesión de equipo de 12 horas** (A4): moderadores y admin vuelven a firmar cada 12 horas; los fans siguen con 30 días.
+- **Cupo aparte para avisos legales** (M2): los mensajes de retiro y privacidad tienen su propio tope diario (100), así que llenar el formulario con otros motivos no los bloquea.

@@ -85,6 +85,11 @@ class Settings:
     bridge_key: str = field(default="", repr=False)
     # Mostrar /docs y /openapi.json. Apagado por omisión en producción.
     api_docs: bool = False
+    # Freno de lecturas y caché corto (limits.py, cache.py; hallazgo A3).
+    # 0 apaga cada uno. PROVISIONALES.
+    reads_per_minute: int = 300
+    searches_per_minute: int = 40
+    cache_seconds: float = 60
     # Traducción a pedido (docs/TRADUCCION.md). Sin clave, el botón Traducir
     # del foro dice que no está disponible y no se gasta nada. La clave de la
     # API de Anthropic va primero a Bitwarden (vr-produccion) y de ahí a Render.
@@ -115,6 +120,9 @@ class Settings:
             contact_secret=os.environ.get("VR_CONTACT_SECRET", ""),
             bridge_key=os.environ.get("VR_BRIDGE_KEY", "").strip(),
             api_docs=os.environ.get("VR_API_DOCS", "").lower() in {"1", "true", "si", "sí"},
+            reads_per_minute=int(os.environ.get("VR_LECTURAS_POR_MINUTO", "300")),
+            searches_per_minute=int(os.environ.get("VR_BUSQUEDAS_POR_MINUTO", "40")),
+            cache_seconds=float(os.environ.get("VR_CACHE_SEGUNDOS", "60")),
             translate_key=os.environ.get("VR_TRADUCIR_CLAVE", "").strip(),
             translate_model=os.environ.get("VR_TRADUCIR_MODELO", "claude-haiku-5-5").strip() or "claude-haiku-5-5",
             translate_per_day=int(os.environ.get("VR_TRADUCIR_POR_DIA", "40")),

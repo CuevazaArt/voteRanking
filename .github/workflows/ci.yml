@@ -103,3 +103,5 @@ jobs:
         run: python -m unittest discover -s herramientas/secretos -v
       - name: Pruebas de las imágenes
         run: python -m unittest discover -s herramientas/imagenes -v
+      - name: Pruebas del aviso de cuota de Neon
+        run: python -m unittest discover -s herramientas/neon -v

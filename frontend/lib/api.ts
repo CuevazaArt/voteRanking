@@ -45,9 +45,20 @@ const REVALIDATE_SECONDS = 15;
 // revisión de tipos corre antes de que Next genere sus propias declaraciones.
 const CACHED: RequestInit & { next: { revalidate: number } } = { next: { revalidate: REVALIDATE_SECONDS } };
 
+/**
+ * En el servidor de la web, las lecturas llevan la llave del puente: el lector
+ * no le pone límite de lecturas, porque lee por todos los visitantes
+ * (revisión de ataques, hallazgo A3). En el navegador no hay llave: la
+ * condición corta antes de mirar el entorno.
+ */
+function delServidor(init: RequestInit): RequestInit {
+  const llave = typeof window === "undefined" ? process.env.VR_BRIDGE_KEY : undefined;
+  return llave ? { ...init, headers: { "X-VR-Puente": llave } } : init;
+}
+
 async function get<T>(path: string, fallback: () => T): Promise<Loaded<T>> {
   try {
-    const res = await fetch(`${BASE}${path}`, CACHED);
+    const res = await fetch(`${BASE}${path}`, delServidor(CACHED));
     if (!res.ok) throw new Error(String(res.status));
     return { data: (await res.json()) as T, demo: false };
   } catch {
@@ -58,7 +69,7 @@ async function get<T>(path: string, fallback: () => T): Promise<Loaded<T>> {
 /** Como `get`, pero un 404 de la API es "no existe" (null), no una falla. */
 async function getOrMissing<T>(path: string, fallback: () => T | null): Promise<Loaded<T | null>> {
   try {
-    const res = await fetch(`${BASE}${path}`, CACHED);
+    const res = await fetch(`${BASE}${path}`, delServidor(CACHED));
     if (res.status === 404) return { data: null, demo: false };
     if (!res.ok) throw new Error(String(res.status));
     return { data: (await res.json()) as T, demo: false };

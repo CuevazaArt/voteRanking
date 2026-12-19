@@ -4,7 +4,8 @@ Decisiones del fundador (14 de diciembre de 2026, "Construye con las cuatro"):
 
 1. El foro vive en este servicio y en la misma base que el lector. La web
    solo hace de puente, para que la sesión quede en una cookie del sitio.
-2. Se entra firmando un reto con la wallet (auth.py). La sesión dura 30 días.
+2. Se entra firmando un reto con la wallet (auth.py). La sesión dura 30 días
+   (12 horas para moderadores y admin desde el 19 de diciembre de 2026).
 3. Roles **fan**, **moderador** y **admin**. El admin es la wallet del
    fundador (variable VR_ADMIN_WALLETS) y nombra moderadores. Los fans
    postulan y apoyan; el equipo cura. Los mensajes salen al instante y se
@@ -258,7 +259,8 @@ class Forum:
             (self.chain, address, role, now, now),
         ).fetchone()
         token, digest = auth.new_token()
-        expires = now + auth.SESSION_TTL
+        # Equipo: 12 horas; fans: 30 días (auth.TEAM_SESSION_TTL).
+        expires = now + (auth.TEAM_SESSION_TTL if member["role"] in ("moderator", "admin") else auth.SESSION_TTL)
         conn.execute(
             "INSERT INTO forum_sessions (token_hash, member_id, created_at, expires_at, method) "
             "VALUES (%s, %s, %s, %s, %s)",

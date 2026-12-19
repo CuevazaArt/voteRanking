@@ -27,6 +27,15 @@ CHALLENGES_PER_WINDOW = 20
 # Envíos de medición por visitante en la ventana (cada uno trae hasta 25
 # eventos): va aparte para que contar visitas no gaste el cupo del foro.
 MEASURES_PER_WINDOW = 40
+# Lecturas por visitante en una ventana de READ_WINDOW_SECONDS (revisión de
+# ataques, hallazgo A3, 19 de diciembre de 2026). Generoso para una persona
+# que navega; corta a un bot que consulta sin parar. La búsqueda va aparte y
+# más corta porque no se puede guardar en caché (cada palabra es otra
+# pregunta). Se cambian con VR_LECTURAS_POR_MINUTO y VR_BUSQUEDAS_POR_MINUTO
+# (0 apaga el límite). PROVISIONAL.
+READS_PER_WINDOW = 300
+SEARCHES_PER_WINDOW = 40
+READ_WINDOW_SECONDS = 60
 # Visitantes recordados como máximo; al pasarlo se olvidan los inactivos.
 MAX_VISITORS = 20_000
 

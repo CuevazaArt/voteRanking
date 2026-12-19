@@ -17,14 +17,17 @@ from typing import Literal
 import psycopg.errors
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from . import paradigma
 from .config import Settings
 from .contact import REASONS as CONTACT_REASONS, Contact
 from .forum import REPORT_REASONS, Forum, ForumError
-from .limits import CHALLENGES_PER_WINDOW, MEASURES_PER_WINDOW, WINDOW_SECONDS, WRITES_PER_WINDOW, RateLimiter
+from .cache import ReadCache, cacheable
+from .limits import (
+    CHALLENGES_PER_WINDOW, MEASURES_PER_WINDOW, READ_WINDOW_SECONDS, WINDOW_SECONDS, WRITES_PER_WINDOW, RateLimiter,
+)
 from .measure import Measure
 from .store import Store
 from .traduccion import Translations
@@ -202,6 +205,63 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     bridge_key = settings.bridge_key.encode()
     if not bridge_key:
         log.warning("VR_BRIDGE_KEY no está puesta: el lector acepta escrituras de cualquier origen")
+    reads = RateLimiter(settings.reads_per_minute, READ_WINDOW_SECONDS)
+    searches = RateLimiter(settings.searches_per_minute, READ_WINDOW_SECONDS)
+    cache = ReadCache(settings.cache_seconds)
+    # Sube con cada escritura aceptada: el caché de lecturas se descarta.
+    written = {"version": 0}
+    app.state.read_cache = cache
+
+    def from_bridge(request: Request) -> bool:
+        """¿Llega del servidor de la web, con la llave del puente?"""
+        given = request.headers.get("x-vr-puente", "").encode()
+        return bool(bridge_key) and hmac.compare_digest(given, bridge_key)
+
+    def reader(request: Request) -> str:
+        """Quién lee, para el límite de lecturas. Render pone la dirección de
+        quien se conecta al principio de X-Forwarded-For; solo vive en memoria."""
+        forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+        return forwarded[:64] or (request.client.host if request.client else "") or "desconocido"
+
+    @app.middleware("http")
+    async def cache_reads(request: Request, call_next):
+        """Lecturas públicas: de memoria por unos segundos (cache.py, hallazgo A3)."""
+        path = request.url.path
+        if request.method != "GET" or not cacheable(path) or request.headers.get("authorization"):
+            return await call_next(request)
+        key = f"{path}?{'&'.join(sorted(f'{k}={v}' for k, v in request.query_params.multi_items()))}"
+        version = store.version * 1_000_003 + written["version"]
+        hit = cache.get(key, version)
+        if hit is not None:
+            return Response(content=hit[0], media_type=hit[1], headers={"X-VR-Cache": "hit"})
+        response = await call_next(request)
+        if response.status_code != 200:
+            return response
+        body = b"".join([chunk async for chunk in response.body_iterator])
+        media = response.media_type or response.headers.get("content-type", "application/json")
+        cache.put(key, version, body, media)
+        return Response(content=body, status_code=200, media_type=media, headers={"X-VR-Cache": "miss"})
+
+    @app.middleware("http")
+    async def guard_reads(request: Request, call_next):
+        """Límite de lecturas por visitante (limits.py, hallazgo A3). El servidor de
+        la web, con la llave del puente, no tiene límite: lee por todos."""
+        if request.method != "GET" or request.url.path == "/health" or from_bridge(request):
+            return await call_next(request)
+        visitor = reader(request)
+        limiter = searches if request.url.path == "/search" else reads
+        if limiter.limit > 0 and not limiter.allow(visitor):
+            return JSONResponse({"error": "rate_limited", "detail": "You're going too fast. Wait a minute and try again."},
+                                status_code=429, headers={"Retry-After": str(int(READ_WINDOW_SECONDS))})
+        return await call_next(request)
+
+    @app.middleware("http")
+    async def forget_after_writes(request: Request, call_next):
+        """Una escritura aceptada (catálogo, foro, traducciones) descarta el caché de lecturas."""
+        response = await call_next(request)
+        if request.method not in READ_METHODS and response.status_code < 400:
+            written["version"] += 1
+        return response
 
     @app.middleware("http")
     async def guard_writes(request: Request, call_next):
@@ -211,7 +271,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         if bridge_key:
             given = request.headers.get("x-vr-puente", "").encode()
             if not hmac.compare_digest(given, bridge_key):
-                return JSONResponse({"error": "bridge_only", "detail": "Esta acción solo se puede hacer desde voteRanking"},
+                return JSONResponse({"error": "bridge_only", "detail": "This can only be done from voteRanking"},
                                     status_code=403)
         # El puente dice desde dónde escribe la persona. Con llave es de fiar;
         # sin llave cualquiera podría inventarla, pero es lo mismo que antes.
@@ -224,7 +284,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         else:
             limiter = writes
         if not limiter.allow(visitor):
-            return JSONResponse({"error": "rate_limited", "detail": "Vas muy rápido. Espera unos minutos y vuelve a intentarlo."},
+            return JSONResponse({"error": "rate_limited", "detail": "You're going too fast. Wait a few minutes and try again."},
                                 status_code=429, headers={"Retry-After": str(int(WINDOW_SECONDS))})
         return await call_next(request)
 
@@ -242,7 +302,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def number_too_big(_request: Request, _exc: Exception) -> JSONResponse:
         # Un número que no cabe en la base (por ejemplo un id enorme) es un
         # dato mal formado, no una falla del servidor.
-        return JSONResponse({"error": "bad_number", "detail": "Ese número está fuera de rango"},
+        return JSONResponse({"error": "bad_number", "detail": "That number is out of range"},
                             status_code=422)
 
     def token(authorization: str | None) -> str | None:
