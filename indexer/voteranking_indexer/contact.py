@@ -38,6 +38,8 @@ from psycopg_pool import ConnectionPool
 from .forum import Forum, ForumError
 
 REASONS = ("privacy", "takedown", "press", "support", "other")
+# Los motivos con valor legal tienen su propio cupo diario (ContactRules.legal_per_day).
+LEGAL_REASONS = ("privacy", "takedown")
 STATUSES = ("new", "attended", "discarded")
 # Letras del folio: sin I, L, O ni U, que se confunden al dictarlas o copiarlas.
 _FOLIO_LETTERS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
@@ -57,6 +59,10 @@ class ContactRules:
     per_visitor_per_day: int = 3
     per_email_per_day: int = 3
     total_per_day: int = 200
+    # Cupo aparte para los avisos de retiro y de privacidad, que tienen valor
+    # legal: llenar el tope general con otros motivos no debe bloquearlos
+    # (revisión de ataques, hallazgo M2, 19 de diciembre de 2026).
+    legal_per_day: int = 100
     # Detalle mínimo del mensaje, en caracteres.
     min_detail: int = 40
 
@@ -161,7 +167,8 @@ class Contact:
             conn.execute("SELECT pg_advisory_xact_lock(%s)", (0x636F6E74,))  # "cont"
             conn.execute("DELETE FROM contact_tickets WHERE used_at < %s", (since,))
             row = conn.execute(
-                "SELECT count(*) AS total, "
+                "SELECT count(*) FILTER (WHERE reason NOT IN ('takedown', 'privacy')) AS total, "
+                "count(*) FILTER (WHERE reason IN ('takedown', 'privacy')) AS legal, "
                 "count(*) FILTER (WHERE visitor_hash = ANY(%s)) AS visitor, "
                 "count(*) FILTER (WHERE email = %s) AS email, "
                 "max(folio) FILTER (WHERE body_hash = %s) AS same "
@@ -172,7 +179,8 @@ class Contact:
                 raise ForumError(409, "duplicate", "We already received that message. There's no need to send it again.")
             if row["visitor"] >= self.rules.per_visitor_per_day or row["email"] >= self.rules.per_email_per_day:
                 raise ForumError(429, "rate_limited", "You've reached the daily message limit. Come back tomorrow.")
-            if row["total"] >= self.rules.total_per_day:
+            legal = reason in LEGAL_REASONS
+            if (row["legal"] >= self.rules.legal_per_day) if legal else (row["total"] >= self.rules.total_per_day):
                 raise ForumError(429, "contact_full", "Too many messages arrived today. Try again tomorrow.")
             try:
                 with conn.transaction():

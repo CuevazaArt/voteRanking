@@ -226,11 +226,29 @@ def test_three_messages_a_day_per_email(contact):
 def test_a_daily_total_protects_the_inbox(contact):
     for n in range(6):
         send(contact, at=T0 + timedelta(minutes=n), body=f"{MENSAJE} Parte {n}.", email=f"p{n}@ejemplo.org",
+             visitor=f"198.51.100.{n}", reason="support")
+    with pytest.raises(ForumError) as err:
+        send(contact, at=T0 + timedelta(hours=1), body=MENSAJE + " Uno más.", email="mas@ejemplo.org",
+             visitor="198.51.100.99", reason="press")
+    assert code(err) == "contact_full" and err.value.status == 429
+    # Los avisos de retiro y privacidad tienen su propio cupo: el tope general no los bloquea (hallazgo M2).
+    out = send(contact, at=T0 + timedelta(hours=1), body=MENSAJE + " Mis datos.", email="datos@ejemplo.org",
+               visitor="198.51.100.98", reason="privacy")
+    assert out["reason"] == "privacy"
+
+
+def test_legal_notices_have_their_own_daily_cap(pool):
+    contact = Contact(pool, secret="llave-de-prueba", rules=ContactRules(total_per_day=6, legal_per_day=2))
+    for n in range(2):
+        send(contact, at=T0 + timedelta(minutes=n), body=f"{MENSAJE} Parte {n}.", email=f"p{n}@ejemplo.org",
              visitor=f"198.51.100.{n}")
     with pytest.raises(ForumError) as err:
         send(contact, at=T0 + timedelta(hours=1), body=MENSAJE + " Uno más.", email="mas@ejemplo.org",
              visitor="198.51.100.99")
-    assert code(err) == "contact_full" and err.value.status == 429
+    assert code(err) == "contact_full"
+    # Otros motivos siguen con su propio cupo.
+    send(contact, at=T0 + timedelta(hours=1), body=MENSAJE + " Prensa.", email="prensa@ejemplo.org",
+         visitor="198.51.100.97", reason="press")
 
 
 def test_calls_that_skip_the_site_share_one_allowance(contact):

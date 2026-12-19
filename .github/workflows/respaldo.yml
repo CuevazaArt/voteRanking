@@ -1,0 +1,59 @@
+# Respaldo diario de la base (revisión de ataques, hallazgo M1, 19 de diciembre de 2026).
+# En el plan gratis de Neon un borrado solo se puede deshacer dentro de las
+# últimas 6 horas. Los votos se reconstruyen desde la cadena; el foro, los
+# comentarios y el contacto no. Este flujo guarda cada día una copia cifrada
+# como artefacto de GitHub por 14 días.
+#
+# El repositorio es público: cualquiera con cuenta de GitHub puede bajar un
+# artefacto, por eso la copia va cifrada (AES-256 con la frase de
+# RESPALDO_FRASE) y nunca sale sin cifrar del runner. Necesita los secretos
+# RESPALDO_DATABASE_URL (mejor un rol de solo lectura) y RESPALDO_FRASE,
+# primero en Bitwarden. Sin ellos no hace nada. Para restaurar:
+#   gpg --decrypt voteranking.dump.gpg > voteranking.dump
+#   pg_restore --no-owner -d "$DESTINO" voteranking.dump
+name: Respaldo de la base
+
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Revisar los secretos
+        id: secretos
+        env:
+          URL: ${{ secrets.RESPALDO_DATABASE_URL }}
+          FRASE: ${{ secrets.RESPALDO_FRASE }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$FRASE" ]; then
+            echo "Faltan RESPALDO_DATABASE_URL o RESPALDO_FRASE: no se respalda."
+            echo "listo=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "listo=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Copiar y cifrar
+        if: steps.secretos.outputs.listo == 'true'
+        env:
+          URL: ${{ secrets.RESPALDO_DATABASE_URL }}
+          FRASE: ${{ secrets.RESPALDO_FRASE }}
+        run: |
+          set -euo pipefail
+          # pg_dump de la misma versión mayor que la base (PostgreSQL 18), desde el espejo público de la imagen oficial.
+          docker run --rm -e URL public.ecr.aws/docker/library/postgres:18 \
+            sh -c 'pg_dump --format=custom --no-owner --no-privileges "$URL"' \
+            | gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase-fd 3 \
+                  --output voteranking.dump.gpg 3<<<"$FRASE"
+          ls -l voteranking.dump.gpg
+      - uses: actions/upload-artifact@v4
+        if: steps.secretos.outputs.listo == 'true'
+        with:
+          name: respaldo-${{ github.run_id }}
+          path: voteranking.dump.gpg
+          retention-days: 14
+          if-no-files-found: error

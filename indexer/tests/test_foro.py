@@ -700,3 +700,14 @@ def test_the_forum_api(store, forum):
     preflight = client.options("/foro/hilos", headers={"Origin": "https://otro.example",
                                                          "Access-Control-Request-Method": "POST"})
     assert "POST" not in preflight.headers.get("access-control-allow-methods", "")
+
+
+def test_team_sessions_last_twelve_hours(forum):
+    """Una cookie de equipo robada da poderes por 12 horas, no por un mes (hallazgo A4)."""
+    now = at("2027-01-04 12:00")
+    with forum.pool.connection() as conn:
+        admin = forum._open_session(conn, ADMIN, "wallet", now)
+        fan = forum._open_session(conn, FANS[0], "wallet", now)
+    assert forum.session(admin["token"], now + timedelta(hours=11))["role"] == "admin"
+    assert forum.session(admin["token"], now + timedelta(hours=13)) is None
+    assert forum.session(fan["token"], now + timedelta(days=29)) is not None
