@@ -8,7 +8,17 @@ import { fechaOficial } from "./fechas.ts";
 
 export type Role = "fan" | "moderator" | "admin";
 
-export type Member = { address: string; role: Role; muted_until: string | null; practice?: boolean };
+/** Advertencia o expulsión por fingir ser muchos (docs/SANCIONES.md). */
+export type Sanction = { status: "warned" | "banned"; since: string | null; reason?: string };
+
+export type Member = {
+  address: string; role: Role; muted_until: string | null; practice?: boolean;
+  /** Solo en /me: su advertencia o expulsión por fingir ser muchos. */
+  sanction?: Sanction | null;
+  /** Solo en /me: la escalera de alcance (2ª falta: revisión previa; 3ª: fuera del foro). */
+  review_required?: boolean;
+  forum_banned?: boolean;
+};
 
 /** "comments": el hilo de comentarios de un ranking (docs/COMENTARIOS.md). */
 export type ThreadKind = "discussion" | "nomination" | "ranking_proposal" | "comments";
@@ -45,6 +55,12 @@ export type Post = {
   hidden_reason?: string | null;
   /** Idioma en que se escribió (docs/TRADUCCION.md). Sin él, inglés, el idioma base. */
   lang?: string;
+  /** El autor fue expulsado por fingir ser muchos (marca pública). */
+  author_sanctioned?: boolean;
+  /** Escalera de alcance: plegado por una falta, en espera de aprobación o retirado por el equipo. */
+  folded?: boolean;
+  pending?: boolean;
+  removed?: boolean;
 };
 
 export type Thread = ThreadSummary & { posts: Post[] };
@@ -140,8 +156,15 @@ export const REPORT_REASONS = ["spam", "abuse", "off_topic", "illegal", "rights"
 export const LOG_ACTIONS = [
   "hide", "restore", "lock", "unlock", "auto_hide", "set_role", "mute", "unmute", "ranking_created",
   "round_opened", "nomination_approved", "nomination_merged", "nomination_rejected", "round_closed", "list_anchored",
-  "translation_saved",
+  "translation_saved", "fault", "remove", "approve", "warn_wallets", "ban_wallets", "lift_sanction", "unlist_funder",
 ] as const;
+
+/** Por qué el equipo retira un mensaje al recibir el aviso (escalera de alcance). */
+export const REMOVAL_CATEGORIES = ["threat", "personal_data", "child_abuse", "other_illegal"] as const;
+
+/** ¿Se puede compartir este mensaje? Plegado, en espera o retirado, no tiene tarjeta. */
+export const shareable = (p: Pick<Post, "hidden" | "deleted" | "folded" | "pending" | "removed">) =>
+  !p.hidden && !p.deleted && !p.folded && !p.pending && !p.removed;
 
 /** Los códigos con que el servidor del foro (y el puente de la web) dicen que
  * algo no se pudo. El servidor contesta en inglés, el idioma base; cada idioma
@@ -155,7 +178,7 @@ export const FORUM_CODES = [
   "bad_decision", "bad_kind", "bad_length", "bad_merge", "bad_reason", "bad_role", "bad_target", "bad_tx", "busy",
   "rate_limited", "chain_unavailable", "no_chain", "no_server", "bad_origin", "bridge_only", "too_big", "bad_server",
   "grouping_ranking", "translation_off", "translation_limit", "translation_month", "translation_failed", "bad_lang",
-  "archived", "comments_hidden",
+  "archived", "comments_hidden", "banned", "forum_banned", "under_review",
 ] as const;
 
 const RANK: Record<Role, number> = { fan: 0, moderator: 1, admin: 2 };

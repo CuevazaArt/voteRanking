@@ -270,6 +270,16 @@ export const PT: Textos = {
   },
 
   ranking: {
+    /** De qué está hecho cada voto (lib/composicion.ts): gratis contra pagados, y fans. */
+    composicion: {
+      gratis: "Votos de carinho (grátis)",
+      pagados: "Empurrões comprados (pagos)",
+      fans: "Fãs",
+      leyenda: "Liso: votos de carinho, grátis e móveis. Listrado: empurrões comprados, pagos e fixos. Pagar é permitido; só fica à vista.",
+      /** `{nombre}` llega como pieza. */
+      otro: "Só no carinho, {nombre} ganharia: o dinheiro empurra uma barra, mas não compra carinho.",
+      igual: "{nombre} também lidera só no carinho.",
+    },
     podio: "Pódio",
     subio: (n: number) => `subiu ${n} ${n === 1 ? "posição" : "posições"}`,
     vistas: {
@@ -607,6 +617,7 @@ export const PT: Textos = {
       archived_ranking: "Esse ranking já foi arquivado: não recebe mais votos.",
       grouping_ranking: "Esse ranking soma os votos das suas regiões: vota-se no ranking de cada região.",
       payment_failed: "O pagamento falhou na rede, então não foi contado como voto.",
+      sanctioned_wallet: "Esta carteira foi expulsa por fingir ser muitas pessoas, então os votos dela não contam.",
       otro: "O pagamento não contou porque não cumpriu as regras do voto.",
     },
     gratis: "grátis",
@@ -714,6 +725,22 @@ export const PT: Textos = {
     },
     /** Lo que puede fallar, por código: los avisos que nacen en el navegador
      * y, además, una frase para cada código del servidor del foro. */
+    /** Sanciones y escalera de alcance (docs/SANCIONES.md): lo que ve la propia wallet y su marca pública. */
+    estado: {
+      /** `motivo` es lo que escribió el equipo al advertir. */
+      advertida: (motivo: string) =>
+        `Aviso da equipe: ${motivo}. As regras proíbem fingir ser muitas pessoas (fazendas de carteiras, bots, contas falsas). `
+        + "Só existe um aviso: na próxima vez, estas carteiras são expulsas.",
+      expulsada: "Esta carteira foi expulsa por fingir ser muitas pessoas: os votos dela não contam e ela não pode escrever no fórum.",
+      revision: "Depois de duas faltas confirmadas, o que você escreve espera a aprovação da equipe antes que outros vejam.",
+      fuera: "Depois de três faltas confirmadas, esta carteira não pode mais escrever no fórum.",
+      plegado: "Recolhido pela equipe por quebrar as regras.",
+      mostrar: "Mostrar mesmo assim",
+      pendiente: "Esperando a aprovação da equipe: só você e a equipe podem ver.",
+      retirado: "Removido pela equipe.",
+      sancionada: "Sancionada",
+      sancionadaTitulo: "Expulsa por fingir ser muitas pessoas",
+    },
     errores: {
       error: "Algo deu errado no fórum.",
       offline: "Sem conexão. Confira sua internet e tente de novo.",
@@ -727,6 +754,9 @@ export const PT: Textos = {
       translation_failed: "Não deu para traduzir agora. Tente de novo daqui a pouco.",
       archived: "Este ranking já se despediu: não recebe mais comentários.",
       comments_hidden: "A equipe ocultou os comentários deste ranking enquanto os revisa.",
+      banned: "Esta carteira foi expulsa por fingir ser muitas pessoas. Se você acha que é um engano, escreva pelo formulário de contato.",
+      forum_banned: "Depois de três faltas confirmadas, esta carteira não pode mais escrever no fórum.",
+      under_review: "Suas novas mensagens esperam a aprovação da equipe, então por enquanto você não pode abrir tópicos nem indicações.",
       bad_text: "A tradução deve ter entre 1 e 4.000 caracteres.",
       same_lang: "Esse texto já está escrito nesse idioma.",
       bad_status: "Esse estado não existe.",
@@ -831,6 +861,13 @@ export const PT: Textos = {
         elMensaje: "a mensagem",
         motivo: "Motivo (vai para o registro público)",
         cancelar: "Cancelar",
+        falta: "Confirmar uma falta",
+        retirar: "Remover já",
+        aprobar: "Aprovar",
+        categoria: "Por que é removido",
+        categorias: { threat: "Ameaça", personal_data: "Dados pessoais", child_abuse: "Abuso infantil", other_illegal: "Outro conteúdo ilegal" },
+        /** Lo que pasó con el autor tras la falta. */
+        escalon: { folded: "Falta 1: a mensagem fica recolhida.", review_required: "Falta 2: as novas mensagens esperam aprovação.", forum_banned: "Falta 3: não pode mais escrever no fórum." },
       },
       responder: { titulo: "Responder", publicando: "Publicando…", publicar: "Publicar resposta" },
     },
@@ -1012,6 +1049,13 @@ export const PT: Textos = {
         round_closed: "Fechou a lista: {que}",
         list_anchored: "Publicou na XRPL o hash da lista: {que}",
         translation_saved: "Revisou {que}",
+        fault: "Confirmou uma falta em {que}",
+        remove: "Removeu {que}",
+        approve: "Aprovou {que}",
+        warn_wallets: "Avisou {que}",
+        ban_wallets: "Expulsou {que}",
+        lift_sanction: "Retirou uma sanção de {que}",
+        unlist_funder: "Tirou {que} da lista negra",
       },
       objetos: {
         translation: "uma tradução do catálogo",
@@ -1020,6 +1064,7 @@ export const PT: Textos = {
         member: "uma carteira",
         ranking: "o ranking",
         nomination: "a indicação",
+        wallet: "um grupo de carteiras",
       },
       ronda: (n: number) => `rodada ${n}`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
@@ -1037,6 +1082,30 @@ export const PT: Textos = {
       nuevas: (n: number) => (n === 1 ? " (1 é de uma carteira nova: não conta para ocultar)" : ` (${numero(n)} são de carteiras novas: não contam para ocultar)`),
       sinTexto: "Sem texto",
       detalle: (motivos: string) => `Motivos: ${motivos}. Autoria: {autor}.`,
+    },
+    /** Granjas de wallets: quien finge ser muchos (docs/SANCIONES.md). */
+    sanciones: {
+      titulo: "Fazendas de carteiras",
+      nota: "Carteiras financiadas pela mesma conta que votam juntas. É um sinal para a equipe, não uma prova: as corretoras e a torneira da Testnet financiam muitos fãs reais. Primeiro um aviso, depois a expulsão.",
+      leer: "Ler da rede quem as financiou",
+      pendientes: (n: number) => `${n === 1 ? "1 carteira ainda não teve" : `${numero(n)} carteiras ainda não tiveram`} a conta de origem lida.`,
+      leidas: (n: number, con: number) => `Verifiquei ${numero(n)}; ${numero(con)} com conta de origem.`,
+      vacio: "Não há grupos de carteiras que votam com a mesma conta de origem.",
+      /** `{fondeo}` llega como pieza. */
+      grupo: (wallets: number, gratis: number, pagados: number) =>
+        `${numero(wallets)} carteiras financiadas por {fondeo}: ${numero(gratis)} votos grátis e ${numero(pagados)} pagos.`,
+      motivo: "Motivo (as carteiras veem)",
+      advertir: "Avisar este grupo",
+      expulsar: "Expulsar este grupo e pôr a conta de origem na lista negra",
+      confirmar: "A expulsão não tem segunda chance e todos os votos são recontados. Expulsar estas carteiras?",
+      enLista: "Conta de origem na lista negra",
+      sancionadas: "Carteiras sancionadas",
+      advertida: "avisada",
+      expulsada: "expulsa",
+      quitar: "Retirar (erro da equipe)",
+      listaNegra: "Contas de origem na lista negra",
+      sacar: "Tirar (erro da equipe)",
+      hecho: "Pronto.",
     },
     admin: "Ferramentas do admin",
     ranking: {
@@ -1562,6 +1631,7 @@ export const PT: Textos = {
       ligado: "Seu tópico vai ficar ligado a este ranking.",
     },
     misVotos: {
+      sancionada: "Esta carteira foi expulsa por fingir ser muitas pessoas: os votos dela não contam.",
       titulo: "Meus votos",
       descripcion: "Onde estão seus votos desta temporada, como vão seus favoritos e o que mudou desde sua última visita.",
       entrada: "Seus votos desta temporada em um só lugar: como vão seus favoritos e quantos votos faltam para eles subirem.",

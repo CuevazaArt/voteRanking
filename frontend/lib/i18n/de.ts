@@ -286,6 +286,16 @@ export const DE: Textos = {
   },
 
   ranking: {
+    /** De qué está hecho cada voto (lib/composicion.ts): gratis contra pagados, y fans. */
+    composicion: {
+      gratis: "Herzstimmen (gratis)",
+      pagados: "Gekaufte Schübe (bezahlt)",
+      fans: "Fans",
+      leyenda: "Voll: Herzstimmen, gratis und verschiebbar. Gestreift: gekaufte Schübe, bezahlt und fest. Bezahlen ist erlaubt; man sieht es nur.",
+      /** `{nombre}` llega como pieza. */
+      otro: "Mit Herz allein würde {nombre} gewinnen: Geld schiebt einen Balken, aber Zuneigung kauft es nicht.",
+      igual: "{nombre} liegt auch mit Herzstimmen allein vorn.",
+    },
     podio: "Podium",
     subio: (n: number) => `${n} ${n === 1 ? "Platz" : "Plätze"} hoch`,
     vistas: {
@@ -640,6 +650,7 @@ export const DE: Textos = {
       archived_ranking: "Dieses Ranking wurde archiviert und nimmt keine Stimmen mehr an.",
       grouping_ranking: "Dieses Ranking zählt die Stimmen seiner Regionen zusammen: Abgestimmt wird im Ranking jeder Region.",
       payment_failed: "Die Zahlung ist im Netzwerk fehlgeschlagen und wurde deshalb nicht als Stimme gezählt.",
+      sanctioned_wallet: "Diese Wallet wurde ausgeschlossen, weil sie sich als viele Menschen ausgegeben hat, deshalb zählen ihre Stimmen nicht.",
       otro: "Die Zahlung hat nicht gezählt, weil sie die Regeln der Abstimmung nicht erfüllt hat.",
     },
     gratis: "gratis",
@@ -749,6 +760,22 @@ export const DE: Textos = {
     },
     /** Lo que puede fallar, por código: los avisos que nacen en el navegador y,
      * además, la versión en alemán de cada aviso del servidor del foro. */
+    /** Sanciones y escalera de alcance (docs/SANCIONES.md): lo que ve la propia wallet y su marca pública. */
+    estado: {
+      /** `motivo` es lo que escribió el equipo al advertir. */
+      advertida: (motivo: string) =>
+        `Verwarnung vom Team: ${motivo}. Die Regeln verbieten, sich als viele Menschen auszugeben (Wallet-Farmen, Bots, gefälschte Konten). `
+        + "Es gibt nur eine Verwarnung: Beim nächsten Mal werden diese Wallets ausgeschlossen.",
+      expulsada: "Diese Wallet wurde ausgeschlossen, weil sie sich als viele Menschen ausgegeben hat: Ihre Stimmen zählen nicht und sie kann nicht im Forum schreiben.",
+      revision: "Nach zwei bestätigten Verstößen wartet, was du schreibst, auf die Freigabe durch das Team, bevor andere es sehen.",
+      fuera: "Nach drei bestätigten Verstößen kann diese Wallet nicht mehr im Forum schreiben.",
+      plegado: "Vom Team eingeklappt, weil es gegen die Regeln verstößt.",
+      mostrar: "Trotzdem anzeigen",
+      pendiente: "Wartet auf die Freigabe durch das Team: Nur du und das Team sehen es.",
+      retirado: "Vom Team entfernt.",
+      sancionada: "Sanktioniert",
+      sancionadaTitulo: "Ausgeschlossen, weil sie sich als viele ausgegeben hat",
+    },
     errores: {
       error: "Im Forum ist etwas schiefgegangen.",
       offline: "Keine Verbindung. Prüf dein Internet und versuch es noch einmal.",
@@ -762,6 +789,9 @@ export const DE: Textos = {
       translation_failed: "Die Übersetzung hat gerade nicht geklappt. Versuch es gleich noch einmal.",
       archived: "Dieses Ranking hat sich schon verabschiedet und nimmt keine Kommentare mehr an.",
       comments_hidden: "Das Team hat die Kommentare zu diesem Ranking ausgeblendet, während es sie prüft.",
+      banned: "Diese Wallet wurde ausgeschlossen, weil sie sich als viele Menschen ausgegeben hat. Wenn du glaubst, dass das ein Fehler ist, schreib uns über das Kontaktformular.",
+      forum_banned: "Nach drei bestätigten Verstößen kann diese Wallet nicht mehr im Forum schreiben.",
+      under_review: "Deine neuen Beiträge warten auf die Freigabe durch das Team, deshalb kannst du gerade keine Threads oder Nominierungen starten.",
       bad_text: "Die Übersetzung muss zwischen 1 und 4.000 Zeichen lang sein.",
       same_lang: "Dieser Text ist bereits in dieser Sprache geschrieben.",
       bad_status: "Diesen Status gibt es nicht.",
@@ -869,6 +899,13 @@ export const DE: Textos = {
         elMensaje: "Nachricht",
         motivo: "Grund (wird im Protokoll veröffentlicht)",
         cancelar: "Abbrechen",
+        falta: "Verstoß bestätigen",
+        retirar: "Sofort entfernen",
+        aprobar: "Freigeben",
+        categoria: "Warum es entfernt wird",
+        categorias: { threat: "Drohung", personal_data: "Persönliche Daten", child_abuse: "Kindesmissbrauch", other_illegal: "Anderer illegaler Inhalt" },
+        /** Lo que pasó con el autor tras la falta. */
+        escalon: { folded: "Verstoß 1: Der Beitrag wird eingeklappt.", review_required: "Verstoß 2: Neue Beiträge warten auf Freigabe.", forum_banned: "Verstoß 3: Kein Schreiben im Forum mehr." },
       },
       responder: { titulo: "Antworten", publicando: "Wird veröffentlicht…", publicar: "Antwort veröffentlichen" },
     },
@@ -1053,6 +1090,13 @@ export const DE: Textos = {
         round_closed: "Liste geschlossen: {que}",
         list_anchored: "Fingerabdruck auf XRPL veröffentlicht: {que}",
         translation_saved: "{que} geprüft",
+        fault: "Bestätigte einen Verstoß in {que}",
+        remove: "Entfernte {que}",
+        approve: "Gab {que} frei",
+        warn_wallets: "Verwarnte {que}",
+        ban_wallets: "Schloss {que} aus",
+        lift_sanction: "Hob eine Sanktion gegen {que} auf",
+        unlist_funder: "Nahm {que} von der schwarzen Liste",
       },
       objetos: {
         translation: "Katalogübersetzung",
@@ -1061,6 +1105,7 @@ export const DE: Textos = {
         member: "eine Wallet",
         ranking: "das Ranking",
         nomination: "die Nominierung",
+        wallet: "eine Gruppe von Wallets",
       },
       ronda: (n: number) => `Runde ${n}`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
@@ -1078,6 +1123,30 @@ export const DE: Textos = {
       nuevas: (n: number) => (n === 1 ? " (1 davon von einer neuen Wallet: zählt nicht fürs Ausblenden)" : ` (${numero(n)} davon von neuen Wallets: zählen nicht fürs Ausblenden)`),
       sinTexto: "Ohne Text",
       detalle: (motivos: string) => `Gründe: ${motivos}. Geschrieben von {autor}.`,
+    },
+    /** Granjas de wallets: quien finge ser muchos (docs/SANCIONES.md). */
+    sanciones: {
+      titulo: "Wallet-Farmen",
+      nota: "Wallets, die vom selben Konto finanziert wurden und gemeinsam abstimmen. Das ist ein Hinweis für das Team, kein Beweis: Börsen und der Testnet-Faucet finanzieren viele echte Fans. Zuerst eine Verwarnung, dann der Ausschluss.",
+      leer: "Finanzierende Konten aus der Chain lesen",
+      pendientes: (n: number) => `Bei ${numero(n)} ${n === 1 ? "Wallet" : "Wallets"} wurde das finanzierende Konto noch nicht gelesen.`,
+      leidas: (n: number, con: number) => `${numero(n)} geprüft; ${numero(con)} mit finanzierendem Konto.`,
+      vacio: "Keine Gruppen von abstimmenden Wallets mit demselben finanzierenden Konto.",
+      /** `{fondeo}` llega como pieza. */
+      grupo: (wallets: number, gratis: number, pagados: number) =>
+        `${numero(wallets)} Wallets, finanziert von {fondeo}: ${numero(gratis)} Gratis- und ${numero(pagados)} bezahlte Stimmen.`,
+      motivo: "Grund (die Wallets sehen ihn)",
+      advertir: "Diese Gruppe verwarnen",
+      expulsar: "Diese Gruppe ausschließen und ihr finanzierendes Konto auf die schwarze Liste setzen",
+      confirmar: "Beim Ausschluss gibt es keine zweite Chance, und alle Stimmen werden neu gezählt. Diese Wallets ausschließen?",
+      enLista: "Finanzierendes Konto auf der schwarzen Liste",
+      sancionadas: "Sanktionierte Wallets",
+      advertida: "verwarnt",
+      expulsada: "ausgeschlossen",
+      quitar: "Aufheben (Fehler des Teams)",
+      listaNegra: "Finanzierende Konten auf der schwarzen Liste",
+      sacar: "Entfernen (Fehler des Teams)",
+      hecho: "Erledigt.",
     },
     admin: "Admin-Werkzeuge",
     ranking: {
@@ -1604,6 +1673,7 @@ export const DE: Textos = {
       ligado: "Dein Thread wird mit diesem Ranking verknüpft.",
     },
     misVotos: {
+      sancionada: "Diese Wallet wurde ausgeschlossen, weil sie sich als viele Menschen ausgegeben hat: Ihre Stimmen zählen nicht.",
       titulo: "Meine Stimmen",
       descripcion:
         "Wo deine Stimmen in dieser Saison liegen, wie es deinen Favoriten geht und was sich seit deinem letzten Besuch getan hat.",

@@ -156,6 +156,8 @@ export async function fetchWalletVotes(wallet: string, chain = "xrpl-testnet", l
     return {
       wallet, chain,
       rankings: data.rankings.map((r) => ({ ...r, status: { ...emptyStatus(), ...r.status }, rows: r.rows ?? [] })),
+      // La marca pública de una wallet expulsada por fingir ser muchos (docs/SANCIONES.md).
+      sanction: data.sanction ?? null,
     };
   } catch {
     return null;

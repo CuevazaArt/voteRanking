@@ -285,6 +285,16 @@ export const EN: Textos = {
   },
 
   ranking: {
+    /** De qué está hecho cada voto (lib/composicion.ts): gratis contra pagados, y fans. */
+    composicion: {
+      gratis: "Love votes (free)",
+      pagados: "Bought boosts (paid)",
+      fans: "Fans",
+      leyenda: "Solid: love votes, free and movable. Striped: bought boosts, paid and locked in. Paying is allowed; it just shows.",
+      /** `{nombre}` llega como pieza. */
+      otro: "Love alone would crown {nombre}: money can push a bar, but it can't buy love.",
+      igual: "{nombre} also leads on love votes alone.",
+    },
     podio: "Podium",
     /** Va después de una flecha hacia arriba: "▲ up 2 places". */
     subio: (n: number) => `up ${n} ${n === 1 ? "place" : "places"}`,
@@ -621,6 +631,7 @@ export const EN: Textos = {
       archived_ranking: "That ranking has been archived and no longer takes votes.",
       grouping_ranking: "That ranking adds up the votes of its regions: you vote in each region's ranking.",
       payment_failed: "The payment failed on the network, so it wasn't counted as a vote.",
+      sanctioned_wallet: "This wallet was banned for pretending to be many people, so its votes don't count.",
       otro: "The payment didn't count because it didn't meet the voting rules.",
     },
     gratis: "free",
@@ -728,6 +739,22 @@ export const EN: Textos = {
     },
     /** Lo que puede fallar, por código: los avisos que nacen en el navegador y,
      * después, la versión en inglés de cada aviso del servidor del foro. */
+    /** Sanciones y escalera de alcance (docs/SANCIONES.md): lo que ve la propia wallet y su marca pública. */
+    estado: {
+      /** `motivo` es lo que escribió el equipo al advertir. */
+      advertida: (motivo: string) =>
+        `Warning from the team: ${motivo}. The rules forbid pretending to be many people (wallet farms, bots, fake accounts). `
+        + "There's only one warning: next time, these wallets are banned.",
+      expulsada: "This wallet was banned for pretending to be many people: its votes don't count and it can't write in the forum.",
+      revision: "After two confirmed faults, what you write waits for the team's approval before others see it.",
+      fuera: "After three confirmed faults, this wallet can no longer write in the forum.",
+      plegado: "Folded by the team for breaking the rules.",
+      mostrar: "Show it anyway",
+      pendiente: "Waiting for the team's approval: only you and the team can see it.",
+      retirado: "Removed by the team.",
+      sancionada: "Sanctioned",
+      sancionadaTitulo: "Banned for pretending to be many people",
+    },
     errores: {
       error: "Something went wrong in the forum.",
       offline: "No connection. Check your internet and try again.",
@@ -741,6 +768,9 @@ export const EN: Textos = {
       translation_failed: "Couldn't translate right now. Try again in a little while.",
       archived: "This ranking already said goodbye, so it doesn't take comments anymore.",
       comments_hidden: "The team hid the comments on this ranking while they review them.",
+      banned: "This wallet was banned for pretending to be many people. If you think it's a mistake, write to us through the contact form.",
+      forum_banned: "After three confirmed faults, this wallet can no longer write in the forum.",
+      under_review: "Your new posts wait for the team's approval, so you can't start threads or nominations for now.",
       bad_text: "The translation must be between 1 and 4,000 characters.",
       same_lang: "That text is already written in that language.",
       bad_status: "That status doesn't exist.",
@@ -845,6 +875,13 @@ export const EN: Textos = {
         elMensaje: "the post",
         motivo: "Reason (published in the log)",
         cancelar: "Cancel",
+        falta: "Confirm a fault",
+        retirar: "Remove now",
+        aprobar: "Approve",
+        categoria: "Why it's removed",
+        categorias: { threat: "Threat", personal_data: "Personal data", child_abuse: "Child abuse", other_illegal: "Other illegal content" },
+        /** Lo que pasó con el autor tras la falta. */
+        escalon: { folded: "Fault 1: the post is folded.", review_required: "Fault 2: their new posts wait for approval.", forum_banned: "Fault 3: they can no longer write in the forum." },
       },
       responder: { titulo: "Reply", publicando: "Posting…", publicar: "Post reply" },
     },
@@ -1024,6 +1061,13 @@ export const EN: Textos = {
         round_closed: "Closed the list for {que}",
         list_anchored: "Published the fingerprint of {que} on XRPL",
         translation_saved: "Reviewed {que}",
+        fault: "Confirmed a fault in {que}",
+        remove: "Removed {que}",
+        approve: "Approved {que}",
+        warn_wallets: "Warned {que}",
+        ban_wallets: "Banned {que}",
+        lift_sanction: "Lifted a sanction on {que}",
+        unlist_funder: "Took {que} off the blacklist",
       },
       objetos: {
         translation: "a catalog translation",
@@ -1032,6 +1076,7 @@ export const EN: Textos = {
         member: "a wallet",
         ranking: "the ranking",
         nomination: "the nomination",
+        wallet: "a group of wallets",
       },
       ronda: (n: number) => `round ${n}`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
@@ -1049,6 +1094,30 @@ export const EN: Textos = {
       nuevas: (n: number) => (n === 1 ? " (1 is from a new wallet and doesn't count toward hiding)" : ` (${numero(n)} are from new wallets and don't count toward hiding)`),
       sinTexto: "No text",
       detalle: (motivos: string) => `Reasons: ${motivos}. Author: {autor}.`,
+    },
+    /** Granjas de wallets: quien finge ser muchos (docs/SANCIONES.md). */
+    sanciones: {
+      titulo: "Wallet farms",
+      nota: "Wallets funded by the same account that vote together. It's a signal for the team, not proof: exchanges and the Testnet faucet fund many real fans. One warning first, then a ban.",
+      leer: "Read funding accounts from the chain",
+      pendientes: (n: number) => `${numero(n)} ${n === 1 ? "wallet still has" : "wallets still have"} no funding account read.`,
+      leidas: (n: number, con: number) => `Checked ${numero(n)}; ${numero(con)} with a funding account.`,
+      vacio: "No groups of voting wallets with the same funding account.",
+      /** `{fondeo}` llega como pieza. */
+      grupo: (wallets: number, gratis: number, pagados: number) =>
+        `${numero(wallets)} wallets funded by {fondeo}: ${numero(gratis)} free and ${numero(pagados)} paid votes.`,
+      motivo: "Reason (the wallets see it)",
+      advertir: "Warn this group",
+      expulsar: "Ban this group and blacklist its funder",
+      confirmar: "Banning has no second chance and every vote gets recounted. Ban these wallets?",
+      enLista: "Funder on the blacklist",
+      sancionadas: "Sanctioned wallets",
+      advertida: "warned",
+      expulsada: "banned",
+      quitar: "Lift (team mistake)",
+      listaNegra: "Blacklisted funders",
+      sacar: "Remove (team mistake)",
+      hecho: "Done.",
     },
     admin: "Admin tools",
     ranking: {
@@ -1573,6 +1642,7 @@ export const EN: Textos = {
       ligado: "Your thread will be linked to this ranking.",
     },
     misVotos: {
+      sancionada: "This wallet was banned for pretending to be many people: its votes don't count.",
       titulo: "My votes",
       descripcion: "Where your votes are this season, how your favorites are doing, and what changed since your last visit.",
       entrada: "Your votes for this season in one place: how your favorites are doing and how many votes they need to move up.",

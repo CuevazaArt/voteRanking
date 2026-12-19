@@ -263,10 +263,14 @@ export const PT: TextosLegales = {
         {
           titulo: "4. Moderação",
           parrafos: [
-            "A moderação combina denúncias da comunidade e análise da equipe. As regras concretas de moderação do fórum "
-            + "e das indicações ainda serão definidas.",
+            "Cada pessoa publica em seu próprio nome, não no do voteRanking. A moderação combina denúncias da comunidade e revisão da equipe, e reduz o alcance de quem espalha ódio:",
           ],
-          puntos: [],
+          puntos: [
+            "Primeira falta confirmada: a mensagem é recolhida e perde seu cartão para compartilhar.",
+            "Segunda: as novas mensagens só ficam visíveis para a pessoa e para a equipe até a equipe aprová-las.",
+            "Terceira: a pessoa não pode mais escrever no fórum.",
+            "Ameaças, dados pessoais de outras pessoas e material de abuso sexual infantil são removidos assim que somos avisados, e contam como falta.",
+          ],
         },
       ],
     },

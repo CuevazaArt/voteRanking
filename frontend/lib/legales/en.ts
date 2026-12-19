@@ -258,10 +258,14 @@ export const EN: TextosLegales = {
         {
           titulo: "4. Moderation",
           parrafos: [
-            "Moderation combines community reports and review by the team. The specific moderation rules for the forum "
-            + "and for nominations are still to be defined.",
+            "Each person posts in their own name, not voteRanking's. Moderation combines community reports and review by the team, and it limits the reach of whoever spreads hatred:",
           ],
-          puntos: [],
+          puntos: [
+            "First confirmed fault: the post is folded and loses its share card.",
+            "Second: their new posts are only visible to them and the team until the team approves them.",
+            "Third: they can no longer write in the forum.",
+            "Threats, other people's personal data and child sexual abuse material are removed as soon as we're told, and they count as a fault.",
+          ],
         },
       ],
     },

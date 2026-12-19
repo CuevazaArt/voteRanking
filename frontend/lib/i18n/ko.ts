@@ -275,6 +275,16 @@ export const KO: Textos = {
   },
 
   ranking: {
+    /** De qué está hecho cada voto (lib/composicion.ts): gratis contra pagados, y fans. */
+    composicion: {
+      gratis: "애정 표 (무료)",
+      pagados: "산 밀어주기 (유료)",
+      fans: "팬",
+      leyenda: "단색: 애정 표, 무료이고 옮길 수 있어요. 줄무늬: 산 밀어주기, 유료이고 고정돼요. 돈을 내는 건 자유지만, 다 보여요.",
+      /** `{nombre}` llega como pieza. */
+      otro: "애정 표만 보면 {nombre}가 1위예요. 돈으로 막대는 밀 수 있어도 애정은 살 수 없어요.",
+      igual: "{nombre}는 애정 표만으로도 1위예요.",
+    },
     podio: "시상대",
     subio: (n: number) => `${n}계단 상승`,
     vistas: {
@@ -611,6 +621,7 @@ export const KO: Textos = {
       archived_ranking: "그 랭킹은 보관되어 더 이상 표를 받지 않아요.",
       grouping_ranking: "그 랭킹은 각 지역의 표를 더하는 랭킹이에요. 투표는 지역별 랭킹에서 해요.",
       payment_failed: "결제가 네트워크에서 실패해서 표로 세지 않았어요.",
+      sanctioned_wallet: "이 지갑은 여러 사람인 척해서 퇴출되었기 때문에 표가 세지지 않아요.",
       otro: "투표 규칙에 맞지 않아서 이 결제는 표로 세지 않았어요.",
     },
     gratis: "무료",
@@ -716,6 +727,22 @@ export const KO: Textos = {
     },
     /** Lo que puede fallar, por código: los avisos del navegador y, además,
      * una frase para cada código del servidor del foro (FORUM_CODES). */
+    /** Sanciones y escalera de alcance (docs/SANCIONES.md): lo que ve la propia wallet y su marca pública. */
+    estado: {
+      /** `motivo` es lo que escribió el equipo al advertir. */
+      advertida: (motivo: string) =>
+        `팀의 경고: ${motivo}. 규칙상 여러 사람인 척하는 것(지갑 농장, 봇, 가짜 계정)은 금지돼요. `
+        + "경고는 한 번뿐이에요. 다음에는 이 지갑들이 퇴출됩니다.",
+      expulsada: "이 지갑은 여러 사람인 척해서 퇴출되었어요. 표는 세지지 않고 포럼에도 글을 쓸 수 없어요.",
+      revision: "위반이 두 번 확인되어, 내가 쓴 글은 다른 사람에게 보이기 전에 팀의 승인을 기다려요.",
+      fuera: "위반이 세 번 확인되어 이 지갑은 더 이상 포럼에 글을 쓸 수 없어요.",
+      plegado: "규칙 위반으로 팀이 접어 두었어요.",
+      mostrar: "그래도 보기",
+      pendiente: "팀의 승인을 기다리는 중이에요. 나와 팀만 볼 수 있어요.",
+      retirado: "팀이 삭제했어요.",
+      sancionada: "제재됨",
+      sancionadaTitulo: "여러 사람인 척해서 퇴출됨",
+    },
     errores: {
       error: "포럼에서 문제가 생겼어요.",
       offline: "연결이 끊겼어요. 인터넷을 확인하고 다시 시도해 주세요.",
@@ -729,6 +756,9 @@ export const KO: Textos = {
       translation_failed: "지금은 번역하지 못했어요. 잠시 후 다시 시도해 주세요.",
       archived: "이 랭킹은 이미 작별했어요. 더 이상 댓글을 받지 않아요.",
       comments_hidden: "팀이 검토하는 동안 이 랭킹의 댓글을 숨겼어요.",
+      banned: "이 지갑은 여러 사람인 척해서 퇴출되었어요. 실수라고 생각하면 문의 양식으로 알려 주세요.",
+      forum_banned: "위반이 세 번 확인되어 이 지갑은 더 이상 포럼에 글을 쓸 수 없어요.",
+      under_review: "새 글은 팀의 승인을 기다리기 때문에 지금은 스레드나 후보 추천을 시작할 수 없어요.",
       bad_text: "번역은 1자에서 4000자 사이여야 해요.",
       same_lang: "그 글은 이미 그 언어로 쓰여 있어요.",
       bad_status: "그런 상태는 없어요.",
@@ -834,6 +864,13 @@ export const KO: Textos = {
         elMensaje: "메시지",
         motivo: "사유 (기록에 공개돼요)",
         cancelar: "취소",
+        falta: "위반 확인",
+        retirar: "바로 삭제",
+        aprobar: "승인",
+        categoria: "삭제 이유",
+        categorias: { threat: "협박", personal_data: "개인 정보", child_abuse: "아동 학대", other_illegal: "기타 불법 콘텐츠" },
+        /** Lo que pasó con el autor tras la falta. */
+        escalon: { folded: "위반 1회: 글이 접혀요.", review_required: "위반 2회: 새 글은 승인을 기다려요.", forum_banned: "위반 3회: 더 이상 포럼에 글을 쓸 수 없어요." },
       },
       responder: { titulo: "답글 달기", publicando: "올리는 중…", publicar: "답글 올리기" },
     },
@@ -1017,6 +1054,13 @@ export const KO: Textos = {
         round_closed: "명단 확정: {que}",
         list_anchored: "XRPL에 해시 게시: {que}",
         translation_saved: "{que} 검토",
+        fault: "{que}의 위반 확인",
+        remove: "{que} 삭제",
+        approve: "{que} 승인",
+        warn_wallets: "{que}에 경고",
+        ban_wallets: "{que} 퇴출",
+        lift_sanction: "{que}의 제재 해제",
+        unlist_funder: "{que}를 블랙리스트에서 제외",
       },
       objetos: {
         translation: "카탈로그 번역",
@@ -1025,6 +1069,7 @@ export const KO: Textos = {
         member: "지갑",
         ranking: "랭킹",
         nomination: "후보 추천",
+        wallet: "지갑 그룹",
       },
       ronda: (n: number) => `${n}라운드`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
@@ -1042,6 +1087,30 @@ export const KO: Textos = {
       nuevas: (n: number) => ` (그중 ${cuenta(n, "건")}은 새 지갑의 신고라 숨김 기준에 들지 않아요)`,
       sinTexto: "내용 없음",
       detalle: (motivos: string) => `사유: ${motivos}. 작성자: {autor}.`,
+    },
+    /** Granjas de wallets: quien finge ser muchos (docs/SANCIONES.md). */
+    sanciones: {
+      titulo: "지갑 농장",
+      nota: "같은 계정에서 자금을 받아 함께 투표하는 지갑들이에요. 증거가 아니라 팀을 위한 신호예요. 거래소와 Testnet 파우셋은 많은 진짜 팬에게 자금을 줘요. 먼저 경고하고, 그다음 퇴출해요.",
+      leer: "체인에서 자금 출처 읽기",
+      pendientes: (n: number) => `아직 자금 출처를 읽지 않은 지갑: ${numero(n)}개.`,
+      leidas: (n: number, con: number) => `${numero(n)}개를 확인했고, ${numero(con)}개는 자금 출처가 있어요.`,
+      vacio: "같은 자금 출처로 투표하는 지갑 그룹이 없어요.",
+      /** `{fondeo}` llega como pieza. */
+      grupo: (wallets: number, gratis: number, pagados: number) =>
+        `{fondeo}가 자금을 댄 지갑 ${numero(wallets)}개: 무료 표 ${numero(gratis)}, 유료 표 ${numero(pagados)}.`,
+      motivo: "이유 (지갑에 보여요)",
+      advertir: "이 그룹에 경고",
+      expulsar: "이 그룹을 퇴출하고 자금 출처를 블랙리스트에 올리기",
+      confirmar: "퇴출에는 두 번째 기회가 없고 모든 표를 다시 세요. 이 지갑들을 퇴출할까요?",
+      enLista: "자금 출처가 블랙리스트에 있음",
+      sancionadas: "제재된 지갑",
+      advertida: "경고됨",
+      expulsada: "퇴출됨",
+      quitar: "해제 (팀의 실수)",
+      listaNegra: "블랙리스트의 자금 출처",
+      sacar: "제외 (팀의 실수)",
+      hecho: "완료했어요.",
     },
     admin: "관리자 도구",
     ranking: {
@@ -1565,6 +1634,7 @@ export const KO: Textos = {
       ligado: "새 스레드는 이 랭킹에 연결돼요.",
     },
     misVotos: {
+      sancionada: "이 지갑은 여러 사람인 척해서 퇴출되었기 때문에 표가 세지지 않아요.",
       titulo: "내 표",
       descripcion: "이번 시즌 내 표가 어디에 있는지, 내 후보들의 순위가 어떤지, 지난 방문 이후 무엇이 바뀌었는지 보여 드려요.",
       entrada: "이번 시즌 내 표를 한곳에서 확인하세요. 내 후보들의 순위와 올라가기까지 남은 표 수를 볼 수 있어요.",

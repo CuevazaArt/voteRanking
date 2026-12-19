@@ -34,6 +34,8 @@ async function dePractica(wallet: string, lang: string): Promise<WalletRanking[]
       costUnit: info.data.cost_unit,
       cooldownSeconds: info.data.move_cooldown_seconds,
       maxPaid: info.data.max_paid_votes ?? 10,
+      priceScale: info.data.price_scale,
+      candidatePaid: Object.fromEntries(filas.data.map((f) => [f.candidate, f.paid_votes ?? 0])),
     });
   }));
   return porUltimoVoto(armados.filter((r): r is WalletRanking => r !== null));
@@ -62,7 +64,7 @@ function fotoAnterior(wallet: string, hoy: Foto): Foto | null {
 type Estado =
   | { fase: "cargando" }
   | { fase: "falla" }
-  | { fase: "listo"; rankings: MiRanking[]; antes: Foto | null; ahora: number };
+  | { fase: "listo"; rankings: MiRanking[]; antes: Foto | null; ahora: number; sancionada?: boolean };
 
 // Lo que cambia de la página "Mis votos": depende de la wallet conectada.
 export default function MyVotes() {
@@ -82,14 +84,14 @@ export default function MyVotes() {
     let alive = true;
     setEstado({ fase: "cargando" });
     (async () => {
-      const crudos = practice
-        ? await dePractica(account, idioma)
-        : (await fetchWalletVotes(account, chainId, idioma))?.rankings ?? null;
+      const remoto = practice ? null : await fetchWalletVotes(account, chainId, idioma);
+      const crudos = practice ? await dePractica(account, idioma) : remoto?.rankings ?? null;
       if (!alive) return;
       if (!crudos) return setEstado({ fase: "falla" });
       const ahora = Math.floor(Date.now() / 1000);
       const rankings = crudos.map((r) => miRanking(r, ahora)).filter((r) => r.candidatos.length > 0);
-      setEstado({ fase: "listo", rankings, antes: fotoAnterior(account, foto(rankings, ahora)), ahora });
+      setEstado({ fase: "listo", rankings, antes: fotoAnterior(account, foto(rankings, ahora)), ahora,
+                  sancionada: remoto?.sanction?.status === "banned" });
     })().catch(() => { if (alive) setEstado({ fase: "falla" }); });
     return () => { alive = false; };
   }, [account, practice, chainId, idioma]);
@@ -111,10 +113,12 @@ export default function MyVotes() {
   if (estado.fase === "cargando") return <p className="note" aria-live="polite">{t.cargando}</p>;
   if (estado.fase === "falla") return <p className="sheet-error" role="alert">{t.sinLector}</p>;
 
-  const { rankings, antes, ahora } = estado;
+  const { rankings, antes, ahora, sancionada } = estado;
+  const aviso = sancionada ? <p className="sanction-notice" role="status">{t.sancionada}</p> : null;
   if (!rankings.length) {
     return (
       <section className="card my-door">
+        {aviso}
         <p>{t.vacio}</p>
         <p className="my-actions"><Enlace href="/" className="button-link">{t.irARankings}</Enlace></p>
         {practice && <p className="practice-note">{t.practica}</p>}
@@ -128,6 +132,7 @@ export default function MyVotes() {
 
   return (
     <>
+      {aviso}
       <p className="my-summary" aria-live="polite">
         <strong>{t.resumen(rankings.length, votosVigentes(rankings))}</strong>
       </p>

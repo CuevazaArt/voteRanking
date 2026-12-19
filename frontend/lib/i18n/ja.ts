@@ -265,6 +265,16 @@ export const JA: Textos = {
   },
 
   ranking: {
+    /** De qué está hecho cada voto (lib/composicion.ts): gratis contra pagados, y fans. */
+    composicion: {
+      gratis: "愛の票（無料）",
+      pagados: "買ったひと押し（有料）",
+      fans: "ファン",
+      leyenda: "塗りつぶし：愛の票。無料で動かせます。しま模様：買ったひと押し。有料で固定です。お金を払うのは自由ですが、ちゃんと見えます。",
+      /** `{nombre}` llega como pieza. */
+      otro: "愛の票だけなら{nombre}が1位です。お金でバーは押せても、愛は買えません。",
+      igual: "{nombre}は愛の票だけでも1位です。",
+    },
     podio: "表彰台",
     subio: (n: number) => `${n}ランクアップ`,
     vistas: {
@@ -597,6 +607,7 @@ export const JA: Textos = {
       archived_ranking: "そのランキングはアーカイブ済みのため、投票を受け付けていません。",
       grouping_ranking: "そのランキングは各地域の票を合計するものです。投票は各地域のランキングで行います。",
       payment_failed: "支払いがネットワーク上で失敗したため、票として数えられませんでした。",
+      sanctioned_wallet: "このウォレットは大勢のふりをしたため追放されたので、票は数えられません。",
       otro: "投票のルールに合わなかったため、この支払いは票として数えられませんでした。",
     },
     gratis: "無料",
@@ -703,6 +714,22 @@ export const JA: Textos = {
     },
     /** Lo que puede fallar, por código: los avisos que nacen en el navegador
      * y, además, los del servidor del foro (que en español ya llegan escritos). */
+    /** Sanciones y escalera de alcance (docs/SANCIONES.md): lo que ve la propia wallet y su marca pública. */
+    estado: {
+      /** `motivo` es lo que escribió el equipo al advertir. */
+      advertida: (motivo: string) =>
+        `チームからの警告：${motivo}。ルールでは大勢のふりをすること（ウォレットファーム、ボット、偽のアカウント）は禁止です。`
+        + "警告は1回だけです。次はこれらのウォレットが追放されます。",
+      expulsada: "このウォレットは大勢のふりをしたため追放されました。票は数えられず、フォーラムにも書き込めません。",
+      revision: "違反が2回確認されたため、あなたの投稿は他の人に表示される前にチームの承認を待ちます。",
+      fuera: "違反が3回確認されたため、このウォレットはフォーラムに書き込めなくなりました。",
+      plegado: "ルール違反のため、チームが折りたたみました。",
+      mostrar: "それでも表示する",
+      pendiente: "チームの承認待ちです。あなたとチームだけに表示されています。",
+      retirado: "チームが削除しました。",
+      sancionada: "制裁済み",
+      sancionadaTitulo: "大勢のふりをしたため追放",
+    },
     errores: {
       error: "フォーラムで問題が起きました。",
       offline: "接続がありません。インターネットを確認して、もう一度お試しください。",
@@ -716,6 +743,9 @@ export const JA: Textos = {
       translation_failed: "今は翻訳できませんでした。少ししてからもう一度試してください。",
       archived: "このランキングはお別れ済みのため、コメントは受け付けていません。",
       comments_hidden: "チームが確認のため、このランキングのコメントを非表示にしています。",
+      banned: "このウォレットは大勢のふりをしたため追放されました。間違いだと思う場合は、お問い合わせフォームからご連絡ください。",
+      forum_banned: "違反が3回確認されたため、このウォレットはフォーラムに書き込めなくなりました。",
+      under_review: "新しい投稿はチームの承認待ちになるため、今はスレッドや候補の推薦を始められません。",
       bad_text: "翻訳は1〜4000文字で入力してください。",
       same_lang: "その文章はすでにその言語で書かれています。",
       bad_status: "その状態はありません。",
@@ -821,6 +851,13 @@ export const JA: Textos = {
         elMensaje: "メッセージ",
         motivo: "理由（記録に公開されます）",
         cancelar: "キャンセル",
+        falta: "違反を確認",
+        retirar: "すぐに削除",
+        aprobar: "承認",
+        categoria: "削除の理由",
+        categorias: { threat: "脅迫", personal_data: "個人情報", child_abuse: "児童虐待", other_illegal: "その他の違法なコンテンツ" },
+        /** Lo que pasó con el autor tras la falta. */
+        escalon: { folded: "違反1回目：投稿は折りたたまれます。", review_required: "違反2回目：新しい投稿は承認待ちになります。", forum_banned: "違反3回目：フォーラムに書き込めなくなります。" },
       },
       responder: { titulo: "返信する", publicando: "投稿中…", publicar: "返信を投稿する" },
     },
@@ -998,6 +1035,13 @@ export const JA: Textos = {
         round_closed: "{que}のリストを確定しました",
         list_anchored: "{que}のハッシュをXRPLに公開しました",
         translation_saved: "{que}を確認しました",
+        fault: "{que}の違反を確認しました",
+        remove: "{que}を削除しました",
+        approve: "{que}を承認しました",
+        warn_wallets: "{que}に警告しました",
+        ban_wallets: "{que}を追放しました",
+        lift_sanction: "{que}の制裁を解除しました",
+        unlist_funder: "{que}をブラックリストから外しました",
       },
       objetos: {
         translation: "カタログの翻訳",
@@ -1006,6 +1050,7 @@ export const JA: Textos = {
         member: "ウォレット",
         ranking: "ランキング",
         nomination: "候補",
+        wallet: "ウォレットのグループ",
       },
       ronda: (n: number) => `ラウンド${n}`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
@@ -1023,6 +1068,30 @@ export const JA: Textos = {
       nuevas: (n: number) => `（うち${cuenta(n, "件")}は新しいウォレットからで、非表示の判定には数えません）`,
       sinTexto: "本文なし",
       detalle: (motivos: string) => `理由：${motivos}。投稿者：{autor}`,
+    },
+    /** Granjas de wallets: quien finge ser muchos (docs/SANCIONES.md). */
+    sanciones: {
+      titulo: "ウォレットファーム",
+      nota: "同じアカウントから資金を受け、一緒に投票しているウォレットです。チームへの手がかりであって証拠ではありません。取引所やTestnetのフォーセットは多くの本物のファンに資金を出しています。まず警告し、その後に追放します。",
+      leer: "資金元をチェーンから読み込む",
+      pendientes: (n: number) => `資金元をまだ読み込んでいないウォレット：${numero(n)}件。`,
+      leidas: (n: number, con: number) => `${numero(n)}件を確認し、${numero(con)}件で資金元がわかりました。`,
+      vacio: "同じ資金元で投票しているウォレットのグループはありません。",
+      /** `{fondeo}` llega como pieza. */
+      grupo: (wallets: number, gratis: number, pagados: number) =>
+        `{fondeo}が資金を出したウォレット${numero(wallets)}件：無料票${numero(gratis)}、有料票${numero(pagados)}。`,
+      motivo: "理由（ウォレットに表示されます）",
+      advertir: "このグループに警告",
+      expulsar: "このグループを追放し、資金元をブラックリストに入れる",
+      confirmar: "追放に二度目のチャンスはなく、すべての票が数え直されます。これらのウォレットを追放しますか？",
+      enLista: "資金元はブラックリスト入り",
+      sancionadas: "制裁されたウォレット",
+      advertida: "警告済み",
+      expulsada: "追放済み",
+      quitar: "解除（チームの誤り）",
+      listaNegra: "ブラックリストの資金元",
+      sacar: "外す（チームの誤り）",
+      hecho: "完了しました。",
     },
     admin: "管理者ツール",
     ranking: {
@@ -1546,6 +1615,7 @@ export const JA: Textos = {
       ligado: "あなたのスレッドはこのランキングに結び付けられます。",
     },
     misVotos: {
+      sancionada: "このウォレットは大勢のふりをしたため追放されたので、票は数えられません。",
       titulo: "自分の票",
       descripcion: "今シーズンの自分の票がどこにあるか、お気に入りの順位、前回の訪問からの変化が分かります。",
       entrada: "今シーズンの自分の票をひとつの場所で。お気に入りの順位と、順位が上がるまであと何票かが分かります。",
