@@ -23,6 +23,9 @@ Reglas (docs/DATOS_EN_RED.md las explica con ejemplos):
    archivó (`archived_at`).
 7. El ranking que agrupa a sus hermanos por región no recibe votos propios:
    suma los de sus hermanos (migración 0011). Se vota en el de cada región.
+8. Una wallet expulsada por fingir ser muchos, o fondeada por una cuenta en
+   la lista negra, no cuenta ningún voto (migración 0017, sanciones.py). Es
+   retroactivo: al expulsar se recalcula todo (`rebuild`).
 
 Cuando un miembro se retira, las posiciones y la historia de su temporada se
 recalculan en ese instante (`settle_retirements`), no con el siguiente voto.
@@ -59,6 +62,7 @@ PAID_CAP = "paid_cap"                      # ya usó todos sus votos pagados de 
 ARCHIVED_RANKING = "archived_ranking"      # el ranking ya estaba archivado
 PAYMENT_FAILED = "payment_failed"          # la red registró el pago pero falló (tec*): no entregó nada
 GROUP_RANKING = "grouping_ranking"         # el ranking agrupa a sus hermanos por región: se vota en ellos
+SANCTIONED = "sanctioned_wallet"           # la wallet fue expulsada por fingir ser muchos (sanciones.py)
 
 _ENGINE_LOCK = 0x766F7466  # un solo proceso aplica votos a la vez
 
@@ -177,6 +181,9 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
     if candidate["retired_at"] is not None and candidate["retired_at"] <= at:
         return reject(RETIRED_CANDIDATE)
 
+    if is_sanctioned(conn, v["wallet_id"]):
+        return reject(SANCTIONED)
+
     free = conn.execute(
         "SELECT tx_hash, candidate_id, cast_at, weight FROM votes "
         "WHERE wallet_id = %s AND season_id = %s AND accepted AND kind = 'free' "
@@ -234,6 +241,19 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
     if conn.execute("SELECT 1 FROM season_snapshots WHERE season_id = %s", (season["id"],)).fetchone():
         snapshot_season(conn, season["id"])  # voto leído tarde: la foto se rehace
     return True
+
+
+def is_sanctioned(conn: Connection, wallet_id: int) -> bool:
+    """¿La wallet está expulsada, o la fondeó una cuenta de la lista negra?"""
+    return conn.execute(
+        "SELECT EXISTS (SELECT 1 FROM wallets w "
+        "  LEFT JOIN wallet_sanctions s ON s.chain = w.chain AND s.address = w.address "
+        "       AND s.banned_at IS NOT NULL "
+        "  LEFT JOIN wallet_funders f ON f.chain = w.chain AND f.address = w.address "
+        "  LEFT JOIN funder_blacklist b ON b.chain = f.chain AND b.funder = f.funder "
+        "  WHERE w.id = %s AND (s.address IS NOT NULL OR b.funder IS NOT NULL)) AS banned",
+        (wallet_id,),
+    ).fetchone()["banned"]
 
 
 def candidate_paid_votes(conn: Connection, season_id: int, candidate_id: int) -> int:

@@ -98,6 +98,9 @@ class Settings:
     # entre todos (2 millones son unos pocos dólares con Claude Haiku 5.5).
     translate_per_day: int = 40
     translate_month_chars: int = 2_000_000
+    # Cuentas que fondean a muchos fans reales (el grifo de Testnet, exchanges):
+    # no forman grupo de granja ni pueden ir a la lista negra (sanciones.py).
+    common_funders: tuple[str, ...] = ()
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -125,6 +128,8 @@ class Settings:
             translate_model=os.environ.get("VR_TRADUCIR_MODELO", "claude-haiku-5-5").strip() or "claude-haiku-5-5",
             translate_per_day=int(os.environ.get("VR_TRADUCIR_POR_DIA", "40")),
             translate_month_chars=int(os.environ.get("VR_TRADUCIR_MES_CARACTERES", "2000000")),
+            common_funders=tuple(w.strip() for w in os.environ.get("VR_FONDEADORES_COMUNES", "").split(",")
+                                 if w.strip()),
         )
 
     def translator(self):
@@ -167,6 +172,20 @@ class Settings:
             from xrpl.models.requests import AccountInfo
 
             return JsonRpcClient(url).request(AccountInfo(account=address, ledger_index="validated")).result
+
+        return fetch
+
+    def fetch_account_tx(self):
+        """Lee la transacción más vieja de una cuenta de XRPL (para saber quién la fondeó)."""
+        url = self.xrpl_url
+
+        def fetch(address: str) -> dict:
+            from xrpl.clients import JsonRpcClient
+            from xrpl.models.requests import AccountTx
+
+            return JsonRpcClient(url).request(
+                AccountTx(account=address, forward=True, limit=1, ledger_index_min=-1, ledger_index_max=-1)
+            ).result
 
         return fetch
 
