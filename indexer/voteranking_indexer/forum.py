@@ -680,14 +680,20 @@ class Forum:
     @staticmethod
     def _candidates(conn: Connection, ranking_id: int | None, posts: list[dict]) -> list[dict]:
         """Los candidatos de un ranking, para elegir favorito y para nombrar el de
-        cada mensaje. Uno ya retirado solo viene si alguien lo defendió antes."""
+        cada mensaje, en el orden del ranking de hoy: así la web los pinta con los
+        mismos colores que en su página. Uno ya retirado va al final, y solo si
+        alguien lo defendió antes."""
         if ranking_id is None:
             return []
         named = [p["backs"] for p in posts if p["backs"]]
         rows = conn.execute(
             "SELECT n.slug::text AS candidate, n.name, rc.retired_at IS NOT NULL AS retired "
             "FROM ranking_candidates rc JOIN nodes n ON n.id = rc.node_id "
-            "WHERE rc.ranking_id = %s AND (rc.retired_at IS NULL OR n.slug = ANY(%s)) ORDER BY n.name, rc.id",
+            "LEFT JOIN seasons s ON s.ranking_id = rc.ranking_id AND s.starts_at <= now() "
+            "     AND (s.ends_at IS NULL OR s.ends_at > now()) "
+            "LEFT JOIN standings st ON st.season_id = s.id AND st.candidate_id = rc.id "
+            "WHERE rc.ranking_id = %s AND (rc.retired_at IS NULL OR n.slug = ANY(%s)) "
+            "ORDER BY rc.retired_at IS NOT NULL, st.position NULLS LAST, rc.joined_at, rc.id",
             (ranking_id, named),
         ).fetchall()
         return [dict(r) for r in rows]

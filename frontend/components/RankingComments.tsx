@@ -299,7 +299,6 @@ function ItemDeComentario({ c, now, community, ranking, titulo, candidatos, reac
           </CuerpoDelMensaje>
         </div>
       )}
-      <Reacciones post={c} puede={reacciona} />
       {!c.deleted && (
         <div className="post-actions">
           {responder && !campo && (
@@ -321,6 +320,7 @@ function ItemDeComentario({ c, now, community, ranking, titulo, candidatos, reac
           {mod && (c.open_reports ?? 0) > 0 && <span className="note">{h.sinRevisar(c.open_reports ?? 0)}</span>}
           {mod && <ModTools kind="post" targetId={c.id} hidden={c.hidden} reported={(c.open_reports ?? 0) > 0}
                             folded={c.folded} pending={c.pending} fan={c.author_role === "fan"} onDone={onCambio} />}
+          <Reacciones post={c} puede={reacciona} />
         </div>
       )}
       {reportando && (

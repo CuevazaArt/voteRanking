@@ -1652,7 +1652,9 @@ button.danger { background: var(--rosa); color: var(--tinta); }
 .tag-you, .tag-author { padding: 0 9px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; color: var(--text); border: 1px solid currentColor; }
 .tag-author { color: var(--gold); }
 /* Reacciones y el favorito que defiende cada mensaje (sección 10). */
-.reactions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 0; }
+.reactions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.reactions:has(.reaction-menu:not([hidden])) { flex-basis: 100%; }
+.post-meta { align-items: center; }
 .reactions > .link-button { min-height: 44px; }
 .reaction {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px; border-radius: 999px;

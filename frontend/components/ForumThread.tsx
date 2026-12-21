@@ -4,7 +4,7 @@ import {
   useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode,
 } from "react";
 import { CampoDeRespuesta, ContestaA, Respuestas, useRecorrido, type Recorrido } from "@/components/Conversacion";
-import { Bandos, Defiende, ElegirFavorito } from "@/components/Favorito";
+import { Bandos, colorDelFavorito, Defiende, ElegirFavorito } from "@/components/Favorito";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import Reacciones from "@/components/Reacciones";
@@ -14,7 +14,6 @@ import {
   admiteRespuestas, anotarVisita, armarRamas, CLAVE_DE_VISITAS, contestable, leerVisitas, nuevosDesde, ordenarRamas,
   ORDENES_DE_RAMAS, type OrdenDeRamas,
 } from "@/lib/conversacion";
-import { colorFor } from "@/lib/palette";
 import {
   ago, can, checkLength, LIMITS, REMOVAL_CATEGORIES, REPORT_REASONS, type Candidato, type Post, type Thread,
 } from "@/lib/forum";
@@ -201,7 +200,7 @@ export default function ForumThread({ id }: { id: number }) {
       {ramas.length > 0 && (
         <ol className="posts branches">
           {ramas.map((rama) => (
-            <li key={rama.raiz.id} className="branch-group" style={{ "--accent": rama.raiz.backs ? colorFor(rama.raiz.backs) : colorDelHilo(thread) } as CSSProperties}>
+            <li key={rama.raiz.id} className="branch-group" style={{ "--accent": rama.raiz.backs ? colorDelFavorito(rama.raiz.backs, candidatos) : colorDelHilo(thread) } as CSSProperties}>
               <ol className="posts">{pintar(rama.raiz)}</ol>
               <Respuestas rama={rama} recorrido={recorrido}>{(post) => pintar(post)}</Respuestas>
             </li>
@@ -284,7 +283,6 @@ function PostItem({ post, presenta, now, thread, nuevo, recorrido, reacciona, re
           </CuerpoDelMensaje>
         </div>
       )}
-      <Reacciones post={post} puede={reacciona} />
       {!post.deleted && (
         <div className="post-actions">
           {responder && !campo && (
@@ -300,6 +298,7 @@ function PostItem({ post, presenta, now, thread, nuevo, recorrido, reacciona, re
           {mod && <ModTools kind="post" targetId={post.id} hidden={post.hidden} reported={(post.open_reports ?? 0) > 0}
                             folded={post.folded} pending={post.pending} fan={post.author_role === "fan"}
                             onDone={onChange} />}
+          <Reacciones post={post} puede={reacciona} />
         </div>
       )}
       {reporting && (
