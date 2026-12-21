@@ -4,6 +4,7 @@ import { displayName } from "@/lib/explorer";
 import { textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
 import { withPlaces } from "@/lib/places";
+import { sitioALaVista } from "@/lib/vistaPrevia";
 import { PAPELES, VERBENA } from "@/lib/verbena";
 
 type Params = Promise<{ lang: string; community: string; ranking: string; candidate: string }>;
@@ -24,6 +25,7 @@ export async function GET(_request: Request, { params }: { params: Params }) {
   if (!info.data || !row) return new Response(t.noExiste, { status: 404 });
   const name = displayName(row);
   const accent = colorFor(candidate);
+  const sitio = sitioALaVista();
 
   return new ImageResponse(
     (
@@ -66,7 +68,10 @@ export async function GET(_request: Request, { params }: { params: Params }) {
             padding: "22px 70px", fontSize: 30, backgroundColor: VERBENA.noche2,
           }}
         >
-          <div style={{ display: "flex", fontWeight: 800 }}>voteRanking</div>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <div style={{ display: "flex", fontWeight: 800 }}>voteRanking</div>
+            {sitio ? <div style={{ display: "flex", marginLeft: 20, fontSize: 25, color: VERBENA.tenue }}>{sitio}</div> : null}
+          </div>
           <div style={{ display: "flex", color: VERBENA.cempasuchil }}>
             {t.pieDeImagen(row.rank, row.votes)}
           </div>

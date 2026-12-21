@@ -33,7 +33,7 @@ Solo estos eventos (lista cerrada en `measure.py` y en la migración 0015):
 | `vote_signed` | Al firmar en la wallet (detalle: `free`, `move` o `paid`) |
 | `vote_failed` | Si el voto no llega (detalle: `cancelled` si se canceló la firma, `rejected` si el lector lo rechazó, `late` si la confirmación tardó, `error` si falló la wallet o la red) |
 | `vote_free` / `vote_paid` | Cuando la cadena confirma el voto (detalle: el tipo) |
-| `share` | Al compartir (detalle: red, `copy` o `menu`) |
+| `share` | Al compartir (detalle: red, `copy`, `menu` o `image` si se guardó la tarjeta) |
 | `comment_post` | Al publicar un comentario en un ranking |
 | `forum_post` | Al abrir un tema o responder en el foro |
 | `contact_sent` | Al enviar el formulario de contacto |

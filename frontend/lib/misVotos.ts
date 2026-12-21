@@ -38,6 +38,8 @@ export type MiCandidato = {
   /** Votos del candidato en la temporada. */
   total: number;
   rivalidad: Rivalidad | null;
+  /** El pago de mi voto vigente más reciente aquí (lib/explorador.ts). */
+  tx?: string;
 };
 
 export type MiRanking = {
@@ -70,6 +72,7 @@ export function miRanking(r: WalletRanking, ahora: number): MiRanking {
     return [{
       candidate: v.candidate, name: fila.name, mios: v.votes, gratis: v.free,
       lugar: fila.rank, empatado: fila.tied, total: fila.votes, rivalidad: rivalidad(filas, v.candidate),
+      tx: v.last_tx,
     }];
   });
   candidatos.sort((a, b) => a.lugar - b.lugar || b.mios - a.mios || a.candidate.localeCompare(b.candidate));

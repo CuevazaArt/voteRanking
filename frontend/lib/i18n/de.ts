@@ -21,9 +21,9 @@ const minutos = (n: number) => cuenta(n, "Minute", "Minuten");
 const segundos = (n: number) => cuenta(n, "Sekunde", "Sekunden");
 const SITIO = {
   nombre: "voteRanking",
-  lema: "Die Preisverleihung, die nie endet",
+  lema: "Ordne, was du liebst. Gemeinsam, live.",
   /** El título de la pestaña del navegador en la portada. */
-  titulo: "voteRanking: die Preisverleihung, die nie endet",
+  titulo: "voteRanking: Ordne, was du liebst. Gemeinsam, live.",
   descripcion:
     "Rankings, über die Fans abstimmen: öffentlich, offen und für immer. "
     + "Bestimm die Reihenfolge von allem, was du liebst – jede Stimme steht auf XRPL.",
@@ -422,6 +422,11 @@ export const DE: Textos = {
     candidato: (nombre: string) => `${nombre} teilen`,
     cerrar: "Schließen",
     menu: "Weitere Optionen",
+    menuImagen: "Mit Bild teilen",
+    masFormas: "Weitere Wege zum Teilen",
+    guardar: "Bild speichern",
+    preparando: "Das Bild wird vorbereitet…",
+    otraVez: "Fertig. Tipp noch einmal, um zu teilen.",
     copiar: "Link kopieren",
     copiado: "Link kopiert.",
     sinCopiar: "Der Link ließ sich nicht kopieren. Kopiere ihn aus der Adressleiste.",
@@ -429,13 +434,15 @@ export const DE: Textos = {
     en: "Auf {red} teilen",
     nuevaPestana: "öffnet sich in einem neuen Tab",
     proximamente: "Demnächst",
-    proximasNota: "Die ausgegrauten lassen sich vom Web aus noch nicht nutzen. Sie kommen später.",
+    proximasNota: "Die ausgegrauten nehmen vom Web aus noch keine Links an. Speichere das Bild und poste es in ihrer App.",
     aviso:
       "Die Namen und Logos der Netzwerke gehören ihren Inhabern und stehen hier nur, um zu sagen, wohin jeder Knopf führt. "
       + "voteRanking lädt nichts von ihnen, bis du einen antippst. Kein Sponsoring, keine Partnerschaft, keine Zugehörigkeit.",
     /** `titulo` es el del ranking, que ya termina con su signo. */
     textoRanking: (titulo: string) => `${titulo} Stimm auf voteRanking ab.`,
     textoCandidato: (nombre: string, titulo: string) => `Stimm für ${nombre} in „${titulo}“ ab.`,
+    textoSubio: (nombre: string, puesto: number) => `${nombre} ist gerade auf Platz ${numero(puesto)} geklettert. Noch eine Stimme?`,
+    textoMapa: "Schau mal, worüber hier abgestimmt wird.",
     imagen: {
       alt: (titulo: string) => `Karte zum Ranking: ${titulo}`,
       podio: "Das Podium von heute",
@@ -443,6 +450,12 @@ export const DE: Textos = {
       sinVotos: "Noch keine Stimmen: Die erste könnte deine sein",
       descripcion: (titulo: string) => `${titulo} Schau dir das Podium von heute an und stimm auf voteRanking ab.`,
     },
+  },
+  cadena: {
+    verVoto: "Deine Stimme auf der Blockchain ansehen",
+    aviso: "Der Explorer ist öffentlich: Er zeigt deine Adresse und alle Stimmen, die du damit signiert hast.",
+    contar: "Zähl selbst nach",
+    contarNota: "Jede Stimme ist eine Zahlung an dieses Konto, mit einer Notiz, für wen sie ist.",
   },
   red: {
     titulo: "Das Netz",
@@ -633,7 +646,7 @@ export const DE: Textos = {
         volver: "Zurück",
       },
       /** El texto que se comparte después de votar. */
-      compartir: (nombre: string, ranking: string) => `Ich habe in „${ranking}“ für ${nombre} gestimmt. Und du?`,
+      compartir: (nombre: string) => `Ich bin für ${nombre}. Wer macht mit?`,
       sigue: "Du kannst dieses Fenster schließen: Deine Stimme ist weiter unterwegs.",
     },
     /** Por qué un pago no contó como voto. */
@@ -658,6 +671,11 @@ export const DE: Textos = {
 
   /** La wallet en la cabecera y lo que puede fallar al usarla. */
   wallet: {
+    xaman: {
+      obtener: "Xaman holen",
+      cuenta: "So erstellst du dein Konto",
+      nota: "Beide Seiten sind von Xaman selbst und auf Englisch. Kauf keine XRP: Im Testnet sind Test-XRP kostenlos.",
+    },
     conectando: "Wird verbunden…",
     practica: "Übungs-Wallet",
     conectar: "Wallet verbinden",
@@ -1353,8 +1371,8 @@ export const DE: Textos = {
     pasos: {
       titulo: "Deine Wallet in sechs Schritten",
       lista: [
-        "Installier {b:Xaman} aus dem offiziellen App-Store auf deinem Handy. Es ist kostenlos.",
-        "Öffne Xaman und leg ein neues Konto an. Nutz es nur zum Ausprobieren, nie eines mit echtem XRP.",
+        "Installier {xaman:Xaman} aus dem offiziellen App-Store auf deinem Handy. Es ist kostenlos.",
+        "Öffne Xaman und leg ein neues Konto an. Nutz es nur zum Ausprobieren, nie eines mit echtem XRP. Die {cuenta:Hilfe von Xaman} zeigt es Schritt für Schritt, auf Englisch.",
         "Xaman zeigt dir deine geheimen Zahlen: 8 Reihen mit je 6 Ziffern. Schreib sie auf Papier und bewahr sie gut auf. "
         + "{b:Mach kein Foto davon und teil sie nicht}: Weder voteRanking noch ein Support wird dich je danach fragen.",
         "Schalte den Testmodus ein: Öffne in Xaman {b:Settings}, dann {b:Advanced}, und schalte {b:Developer mode} ein.",
@@ -1366,6 +1384,10 @@ export const DE: Textos = {
       nota:
         "Die Menünamen stehen auf Englisch, weil sie in Xaman so heißen. "
         + "Wenn etwas nicht passt, folge der {ayuda:offiziellen Hilfe von Xaman}.",
+    },
+    mas: {
+      titulo: "Gut zu wissen",
+      texto: "Eine Wallet ist nicht nur für voteRanking da. Man nutzt sie auch, um Zahlungen zu senden und sich bei anderen Apps auf dem XRP Ledger anzumelden. An digitalen Ausweisen und Zeugnissen wird gearbeitet.",
     },
     voto: {
       titulo: "Deine erste Stimme",
@@ -1430,6 +1452,10 @@ export const DE: Textos = {
           respuesta: "Deine öffentliche Adresse, die Stimmen, die du signierst, und was du uns sagst: deinen Spitznamen und eine Altersgruppe. Nie deine Schlüssel: Signiert wird in Xaman.",
         },
       ],
+    },
+    aprender: {
+      titulo: "Neugierig? So funktioniert es",
+      texto: "XRPL hat ein {glosario:Blockchain-Glossar} und einen {curso:Grundkurs}, beide auf Englisch. Du kannst auch den {explorador:Testnet-Explorer} öffnen und zusehen, wie Zahlungen eingetragen werden.",
     },
     verRankings: "Zu den Rankings",
   },
@@ -1968,6 +1994,7 @@ export const DE: Textos = {
         "Schreib dem Team von voteRanking: zu deinen Daten, zum Entfernen eines Inhalts, für Presseanfragen "
         + "oder bei einem Problem mit der Website. Nach dem Senden bekommst du eine Vorgangsnummer.",
       entrada: "Für Anliegen, um die sich das Team kümmern muss. Deine Nachricht liest ein Mensch.",
+      sinWallet: "Du brauchst weder Wallet noch Konto.",
     },
     antes: {
       titulo: "Bevor du schreibst",

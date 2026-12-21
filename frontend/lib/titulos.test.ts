@@ -14,6 +14,11 @@ for (const [codigo, t] of Object.entries(DICCIONARIOS)) {
     assert.ok(titulo.startsWith(t.noEncontrado.titulo));
   });
 
+  test(`${codigo}: la portada, la pestaña y la escena dicen el mismo lema`, () => {
+    assert.ok(t.sitio.titulo.startsWith(t.sitio.nombre) && t.sitio.titulo.endsWith(t.sitio.lema), t.sitio.titulo);
+    assert.equal(t.portada.inicio.titulo, t.sitio.lema);
+  });
+
   test(`${codigo}: el ejemplo corto del buscador cabe en un teléfono angosto`, () => {
     const { ejemplo, ejemploCorto } = t.buscar.caja;
     assert.ok(ejemploCorto.length < ejemplo.length, ejemploCorto);

@@ -26,9 +26,9 @@ const minutos = (n: number) => cuenta(n, "分");
 const segundos = (n: number) => cuenta(n, "秒");
 const SITIO = {
   nombre: "voteRanking",
-  lema: "終わらない授賞式",
+  lema: "好きなものを、みんなで、ライブでランキング。",
   /** El título de la pestaña del navegador en la portada. */
-  titulo: "voteRanking：終わらない授賞式",
+  titulo: "voteRanking：好きなものを、みんなで、ライブでランキング。",
   descripcion:
     "ファンの投票で決まるランキング。ずっと公開されていて、誰でも参加できます。"
     + "好きなものの順位を選びましょう。1票1票がXRPLに記録されます。",
@@ -397,6 +397,11 @@ export const JA: Textos = {
     candidato: (nombre: string) => `${nombre}をシェア`,
     cerrar: "閉じる",
     menu: "その他の方法",
+    menuImagen: "画像つきでシェア",
+    masFormas: "ほかの方法でシェア",
+    guardar: "画像を保存",
+    preparando: "画像を準備しています…",
+    otraVez: "準備できました。もう一度押すとシェアできます。",
     copiar: "リンクをコピー",
     copiado: "リンクをコピーしました。",
     sinCopiar: "リンクをコピーできませんでした。アドレスバーからコピーしてください。",
@@ -404,13 +409,15 @@ export const JA: Textos = {
     en: "{red}でシェア",
     nuevaPestana: "新しいタブで開きます",
     proximamente: "近日対応",
-    proximasNota: "グレーのものは、まだウェブから利用できません。今後対応する予定です。",
+    proximasNota: "グレーのものは、まだウェブからリンクを送れません。画像を保存して、そのアプリから投稿してください。",
     aviso:
       "各サービスの名称とロゴはそれぞれの権利者のもので、ボタンの行き先を示すためだけに表示しています。"
       + "ボタンを押すまで、voteRankingが各サービスから何かを読み込むことはありません。協賛・提携・関連はありません。",
     /** `titulo` es el del ranking, que ya termina con su signo. */
     textoRanking: (titulo: string) => `${titulo} voteRankingで投票しよう。`,
     textoCandidato: (nombre: string, titulo: string) => `「${titulo}」で${nombre}に投票しよう。`,
+    textoSubio: (nombre: string, puesto: number) => `${nombre}が${lugar(puesto)}に上がりました。もう1票いかがですか？`,
+    textoMapa: "ここではこんなものに投票できます。",
     imagen: {
       alt: (titulo: string) => `ランキングのカード：${titulo}`,
       podio: "現在の表彰台",
@@ -418,6 +425,12 @@ export const JA: Textos = {
       sinVotos: "まだ票がありません。最初の1票をどうぞ",
       descripcion: (titulo: string) => `${titulo} 現在の表彰台をチェックして、voteRankingで投票しよう。`,
     },
+  },
+  cadena: {
+    verVoto: "台帳で自分の票を見る",
+    aviso: "エクスプローラーは公開されています。あなたのアドレスと、そのアドレスで署名したすべての票が表示されます。",
+    contar: "票数を自分で確かめる",
+    contarNota: "1票ごとに、だれへの票かを書いたメモつきで、このアカウントに支払いが送られます。",
   },
   red: {
     titulo: "ネットワーク",
@@ -590,7 +603,7 @@ export const JA: Textos = {
         volver: "戻る",
       },
       /** El texto que se comparte después de votar. */
-      compartir: (nombre: string, ranking: string) => `「${ranking}」で${nombre}に投票しました。あなたは？`,
+      compartir: (nombre: string) => `私は${nombre}推し。一緒に応援しませんか？`,
       sigue: "このシートは閉じても大丈夫です。票はそのまま届きます。",
     },
     /** Por qué un pago no contó como voto. */
@@ -615,6 +628,11 @@ export const JA: Textos = {
 
   /** La wallet en la cabecera y lo que puede fallar al usarla. */
   wallet: {
+    xaman: {
+      obtener: "Xamanを入手する",
+      cuenta: "アカウントの作り方",
+      nota: "どちらもXamanの公式ページ（英語）です。XRPを買う必要はありません。TestnetのテストXRPは無料です。",
+    },
     conectando: "接続中…",
     practica: "練習用ウォレット",
     conectar: "ウォレットを接続する",
@@ -1298,8 +1316,8 @@ export const JA: Textos = {
     pasos: {
       titulo: "6つのステップでウォレットを作る",
       lista: [
-        "公式のアプリストアからスマホに{b:Xaman}をインストールします。無料です。",
-        "Xamanを開いて新しいアカウントを作ります。遊び専用にして、本物のXRPが入ったアカウントは使わないでください。",
+        "公式のアプリストアからスマホに{xaman:Xaman}をインストールします。無料です。",
+        "Xamanを開いて新しいアカウントを作ります。遊び専用にして、本物のXRPが入ったアカウントは使わないでください。{cuenta:Xamanのヘルプ}（英語）に手順があります。",
         "Xamanにシークレットナンバー（6けたの数字が8行）が表示されます。紙に書いて大切に保管してください。"
         + "{b:写真を撮ったり人に教えたりしないでください}。voteRankingもサポート担当も、それを尋ねることはありません。",
         "テストモードをオンにします。Xamanで{b:Settings}、{b:Advanced}の順に開き、{b:Developer mode}をオンにします。",
@@ -1311,6 +1329,10 @@ export const JA: Textos = {
       nota:
         "メニューの名前が英語なのは、Xamanでそう表示されるからです。"
         + "違うところがあれば、{ayuda:Xamanの公式ヘルプ}に従ってください。",
+    },
+    mas: {
+      titulo: "豆知識",
+      texto: "ウォレットはvoteRankingだけのものではありません。送金や、XRP Ledgerのほかのアプリへのサインインにも使われています。デジタルの身分証や卒業証書の開発も進んでいます。",
     },
     voto: {
       titulo: "初めての投票",
@@ -1375,6 +1397,10 @@ export const JA: Textos = {
           respuesta: "公開アドレス、署名した投票、そしてあなたが教えてくれた情報（ニックネームと年齢の範囲）です。鍵を見ることはありません。署名はXamanの中で行われます。",
         },
       ],
+    },
+    aprender: {
+      titulo: "気になりますか？仕組みを見てみましょう",
+      texto: "XRPLには{glosario:ブロックチェーン用語集}と{curso:入門コース}があります（英語）。{explorador:Testnetのエクスプローラー}を開くと、支払いが書き込まれていく様子も見られます。",
     },
     verRankings: "ランキングを見る",
   },
@@ -1888,6 +1914,7 @@ export const JA: Textos = {
       descripcion:
         "ご自身のデータ、コンテンツの削除、取材、サイトの不具合について、voteRankingの運営に連絡できます。送信すると受付番号が表示されます。",
       entrada: "運営の対応が必要なご用件はこちらへ。メッセージは運営の担当者が直接読みます。",
+      sinWallet: "ウォレットもアカウントも必要ありません。",
     },
     antes: {
       titulo: "書く前に",

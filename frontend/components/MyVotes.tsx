@@ -12,10 +12,13 @@ import { colorFor } from "@/lib/palette";
 import { allPractice } from "@/lib/practice";
 import { destino, foroDe } from "@/lib/siguiente";
 import { formatXrp, waitText } from "@/lib/vote";
+import BotonCompartir from "./Compartir";
+import EnlacesDeXaman from "./EnlacesDeXaman";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
 import { FraseDeRivalidad } from "./Rivalidad";
+import VotoEnLaCadena from "./VotoEnLaCadena";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 
 const TOPE = 30; // los mismos rankings que manda el lector, como mucho
@@ -110,6 +113,7 @@ export default function MyVotes() {
           <Enlace href="/">{t.irARankings}</Enlace>
         </p>
         {wallet.error && <p className="sheet-error" role="alert">{wallet.error}</p>}
+        <EnlacesDeXaman />
       </section>
     );
   }
@@ -162,9 +166,10 @@ export default function MyVotes() {
       {practice && <p className="practice-note">{t.practica}</p>}
 
       <ul className="my-list">
-        {rankings.map((r, i) => <Ranking key={`${r.community}/${r.ranking}`} r={r} movidos={movidos[i] ?? []} />)}
+        {rankings.map((r, i) => <Ranking key={`${r.community}/${r.ranking}`} r={r} movidos={movidos[i] ?? []} cadena={chainId} />)}
       </ul>
 
+      {rankings.some((r) => r.candidatos.some((c) => c.tx)) && <p className="note">{todos.cadena.aviso}</p>}
       <p className="note">
         {!practice && member?.votes_hidden && <><strong>{todos.cuenta.oculto.titulo}.</strong> {todos.cuenta.oculto.aqui} </>}
         {!practice && votesFrom === "sesion" ? t.soloTu : t.privacidad}
@@ -173,7 +178,7 @@ export default function MyVotes() {
   );
 }
 
-function Ranking({ r, movidos }: { r: MiRanking; movidos: Cambio[] }) {
+function Ranking({ r, movidos, cadena }: { r: MiRanking; movidos: Cambio[]; cadena: string }) {
   const todos = useTextos();
   const idioma = useIdioma();
   const t = todos.permanencia.misVotos;
@@ -221,6 +226,16 @@ function Ranking({ r, movidos }: { r: MiRanking; movidos: Cambio[] }) {
                                   t={todos.permanencia.rivalidad} />
               </span>
             )}
+            <span className="my-tools">
+              <BotonCompartir
+                breve etiqueta={todos.compartir.candidato(nombreDe(c.candidate))} sobre={nombreDe(c.candidate)}
+                destino={`/vote/${[r.community, r.ranking, c.candidate].map(encodeURIComponent).join("/")}`}
+                texto={movidos.some((m) => m.candidate === c.candidate && m.tipo === "subio")
+                  ? todos.compartir.textoSubio(nombreDe(c.candidate), c.lugar)
+                  : todos.voto.hoja.compartir(nombreDe(c.candidate))}
+              />
+              <VotoEnLaCadena cadena={cadena} tx={c.tx} de={nombreDe(c.candidate)} sinAviso />
+            </span>
           </li>
         ))}
       </ul>

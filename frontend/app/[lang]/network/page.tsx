@@ -1,3 +1,4 @@
+import BotonCompartir from "@/components/Compartir";
 import DemoNotice from "@/components/DemoNotice";
 import { Enlace } from "@/components/Idioma";
 import NetworkGraph from "@/components/NetworkGraph";
@@ -16,7 +17,8 @@ export const revalidate = 60;
 
 export default async function NetworkPage({ params }: { params: Params }) {
   const { lang } = await params;
-  const t = textos(lang).red;
+  const todos = textos(lang);
+  const t = todos.red;
   const { data, demo } = await fetchNetwork(lang);
   const names = new Map<string, string>([
     ...data.nodes.map((n) => [n.id, n.name] as [string, string]),
@@ -30,6 +32,8 @@ export default async function NetworkPage({ params }: { params: Params }) {
     <>
       <h1>{t.titulo}</h1>
       <p className="lead">{t.entrada}</p>
+      {/* El mapa no tiene tarjeta propia: viaja con la de la portada. */}
+      <BotonCompartir destino="/network" imagen="/image" texto={todos.compartir.textoMapa} sobre={t.titulo} />
       <DemoNotice show={demo} />
       <section className="card" aria-labelledby="grafo-titulo">
         <h2 id="grafo-titulo">{t.mapa.titulo}</h2>

@@ -20,6 +20,7 @@ export default async function ContactPage({ params }: { params: Params }) {
       <Banderines />
       <h1>{t.titulo}</h1>
       <p className="lead">{t.entrada}</p>
+      <p className="sin-wallet"><strong>{t.sinWallet}</strong></p>
       <ContactForm />
     </article>
   );

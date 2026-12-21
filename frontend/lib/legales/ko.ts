@@ -67,7 +67,7 @@ export const KO: TextosLegales = {
       {
         titulo: "문의하기",
         parrafos: [
-          "팀의 도움이 필요하면 {contacto:문의 양식}을 이용하세요. 가장 가까운 사유를 고르세요.",
+          "팀의 도움이 필요하면 {contacto:문의 양식}을 이용하세요. 지갑도 계정도 필요 없어요. 가장 가까운 사유를 고르세요.",
         ],
         puntos: [
           "{motivoFalla}: 사이트의 무언가가 작동하지 않을 때.",

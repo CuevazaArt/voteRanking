@@ -3,8 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { IMAGENES } from "./imagenes.ts";
 import {
-  anchoVisual, DIBUJOS_DE_PORTADA, escalones, escriturasDe, MAXIMO_DE_TITULO, podioDeImagen, recortar,
-  tamanoDeTitulo, type FilaDePodio,
+  anchoVisual, DIBUJOS_DE_PORTADA, escalones, escriturasDe, MAXIMO_DE_TITULO, podioDeImagen, recortar, sitioALaVista, tamanoDeTitulo, type FilaDePodio,
 } from "./vistaPrevia.ts";
 
 const nombre = (f: FilaDePodio) => f.name ?? f.candidate;
@@ -101,4 +100,13 @@ test("se distinguen las escrituras que piden su propia letra", () => {
 test("los dibujos de la portada son dibujos propios registrados", () => {
   const archivos = new Set(Object.values(IMAGENES).map((i) => i.archivo));
   for (const archivo of DIBUJOS_DE_PORTADA) assert.ok(archivos.has(archivo), archivo);
+});
+
+test("la dirección del sitio sale al pie solo si es la pública", () => {
+  assert.equal(sitioALaVista("https://voteranking.vercel.app"), "voteranking.vercel.app");
+  assert.equal(sitioALaVista("https://www.voteranking.example/en"), "voteranking.example");
+  for (const mala of ["", "http://localhost:3000", "https://localhost", "voteranking.app", undefined]) {
+    if (mala === undefined && process.env.NEXT_PUBLIC_SITE_URL) continue;
+    assert.equal(sitioALaVista(mala), "", String(mala));
+  }
 });
