@@ -1,4 +1,4 @@
--- 0023: las etapas que un fan ya ganó en sus misiones.
+-- 0024: las etapas que un fan ya ganó en sus misiones.
 --
 -- Puntos 9, 14 y 37 de la revisión de la alpha (21 de diciembre de 2026). El
 -- avance NO se guarda: se calcula de los votos y del foro cada vez que su

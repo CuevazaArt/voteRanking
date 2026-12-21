@@ -241,7 +241,8 @@ def test_a_season_that_closes_leaves_its_seal(store, magos, misiones):
         vote("C", ME, "merlin", "2026-07-20 10:00"),
         *[vote(f"D{n}", ME, "merlin", f"2026-07-20 11:{n:02d}", amount=1_000_000) for n in range(4)],
     ], None)
-    assert misiones(ME, "2026-06-30 23:59")["seasons"] == []
+    before = misiones(ME, "2026-06-30 23:59")
+    assert before["seasons"] == [] and before["season_ends_at"] == "2026-07-01T00:00:00Z"
     shelf = misiones(ME, "2026-08-01 00:00")
     seal, = shelf["seasons"]
     assert (seal["season"], seal["closed"], seal["rankings"], seal["votes"]) == (1, "2026-07-01", 1, 2)
