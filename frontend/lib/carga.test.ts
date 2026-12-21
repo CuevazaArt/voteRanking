@@ -39,8 +39,8 @@ test("cada gráfica tiene registradas sus series y componentes", () => {
   const registro = leer("components/GraficaECharts.tsx");
   const graficas = CODIGO.filter((ruta) => /from "\.\/Chart"|from "@\/components\/Chart"/.test(leer(ruta)));
   assert.ok(graficas.length >= 4, "no se encontraron las gráficas");
-  // Los "type" que no son series: ejes, leyenda, dataZoom y axisPointer.
-  const NO_SON_SERIES = new Set(["category", "value", "time", "log", "scroll", "plain", "inside", "slider", "shadow", "line", "cross"]);
+  // Los "type" que no son series: ejes, leyenda, dataZoom (y su acción), axisPointer y degradados.
+  const NO_SON_SERIES = new Set(["category", "value", "time", "log", "scroll", "plain", "inside", "slider", "shadow", "line", "cross", "radial", "dataZoom"]);
   const COMPONENTES: Record<string, string> = {
     tooltip: "TooltipComponent", legend: "LegendComponent", grid: "GridComponent", xAxis: "GridComponent",
     radar: "RadarComponent", dataZoom: "DataZoomComponent", labelLayout: "LabelLayout",
@@ -97,4 +97,13 @@ test("la librería de Xaman solo llega con import() dinámico", () => {
     }
   }
   assert.match(leer("lib/wallets/xaman.ts"), /import\("xumm"\)/);
+});
+
+test("el dibujo de las fiestas se descarga solo cuando hace falta", () => {
+  const PESADOS = /\/fiesta\/(funcion|motor|hitos|voto|rafagas|piezas|catalogo|musica)$/;
+  for (const ruta of CODIGO.filter((r) => !r.startsWith("lib/fiesta/") && !r.startsWith("lib/teatro/"))) {
+    for (const origen of importaciones(leer(ruta))) {
+      assert.doesNotMatch(origen, PESADOS, `${ruta} trae ${origen} desde el arranque`);
+    }
+  }
 });

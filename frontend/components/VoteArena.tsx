@@ -17,6 +17,7 @@ import {
   type PracticeRules, type PracticeVote, type VoteVerdict, type WalletStatus,
 } from "@/lib/vote";
 import AnimatedNumber from "./AnimatedNumber";
+import CierreDeTemporada from "./CierreDeTemporada";
 import { HojaDeCompartir, IconoCompartir } from "./Compartir";
 import { Enlace, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
@@ -31,6 +32,8 @@ type Props = {
   title: string;
   rows: RankingRow[]; // la tabla de la temporada que corre
   season: number | null;
+  /** Cuándo cierra la temporada, como lo manda el lector; sin fecha no hay cuenta regresiva. */
+  seasonEndsAt?: string | null;
   projectAccount: string;
   costUnit: number;
   /** Escala k del freno por candidato (cost.py); null o ausente: sin freno. */
@@ -67,7 +70,7 @@ async function refreshAtMost(refresh: () => Promise<void>, ms = 5000): Promise<v
 }
 
 export default function VoteArena({
-  community, ranking, title, rows, season, projectAccount, costUnit, priceScale, cooldownSeconds, maxPaid,
+  community, ranking, title, rows, season, seasonEndsAt, projectAccount, costUnit, priceScale, cooldownSeconds, maxPaid,
   heading, summary, className, rowNote, onShown, highlight, siguientes, siguienteDe, colores,
 }: Props) {
   const todos = useTextos();
@@ -223,6 +226,7 @@ export default function VoteArena({
   return (
     <section className={`card arena ${className ?? ""}`} aria-labelledby="votar-titulo">
       <h2 id="votar-titulo">{heading ?? t.titulo}</h2>
+      <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={!account || ((practice || remote !== null) && !free && !status.hidden)} principal conFecha />
       {summary}
       {!account ? (
         <p className="summary">
@@ -309,6 +313,7 @@ export default function VoteArena({
       </p>
 
       <VoteSheet
+        season={season} seasonEndsAt={seasonEndsAt}
         row={targetRow} rows={shown} community={community} ranking={ranking} title={title}
         status={status} statusKnown={remoteKnown} now={now} projectAccount={projectAccount}
         cooldownSeconds={cooldownSeconds} siguientes={invitaciones} confirm={confirm} onClose={() => setTarget(null)}

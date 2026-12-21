@@ -40,7 +40,7 @@ En las páginas del servidor los textos se piden con `textos(lang)`; en los comp
 
 ## Qué se traduce y qué no
 
-**Se traduce** toda la interfaz: cabecera y pie, portada, página de ranking y sus gráficas, el voto y la fiesta, la página para compartir un voto y su imagen, la red, el buscador, el foro, el ciclo de postulación, la moderación, la guía de la wallet, la página de identidad, los avisos de error de la wallet, las descripciones de los dibujos y los resúmenes para lector de pantalla.
+**Se traduce** toda la interfaz: cabecera y pie, portada, página de ranking y sus gráficas, el voto y la fiesta, la página para compartir un voto y su imagen, La Galaxia, el buscador, el foro, el ciclo de postulación, la moderación, la guía de la wallet, la página de identidad, los avisos de error de la wallet, las descripciones de los dibujos y los resúmenes para lector de pantalla.
 
 **No se traduce todavía** lo que es contenido, no interfaz:
 
@@ -108,6 +108,7 @@ Lo que la pasada de pulido dejó anotado para quien revise cada idioma. No son e
 - Títulos en volitivo llano (投票しよう, 作ろう) y 「読むのは誰でもOK。」 junto al resto en です/ます.
 - 「入れてから7日たつと動かせます」 y 「無料票を動かせるのは7日ごと」: si expresan bien la espera.
 - 「パペルピカド（切り紙飾り）」 y センパスーチル en la portada.
+- 「銀河」 como nombre de la página del mapa y 「星系」 para los rankings (21 de diciembre de 2026).
 
 **Coreano**
 
@@ -117,6 +118,7 @@ Lo que la pasada de pulido dejó anotado para quien revise cada idioma. No son e
 - "자리 잡음" y "큐레이션 중" como etiquetas de etapa; "버림 / 버리기" para descartar un mensaje.
 - "응원하기" sirve a la vez para apoyar al proyecto y para respaldar una postulación.
 - "포셋(faucet)": confirmar el término que usa la comunidad coreana de XRPL.
+- "은하" como nombre de la página del mapa y "항성계" para los rankings (21 de diciembre de 2026).
 
 **Portugués (Brasil)**
 

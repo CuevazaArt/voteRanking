@@ -69,6 +69,25 @@ export const JA: Textos = {
     utc: (fecha: string, local: string | null) => (local ? `${fecha}（UTC、現地時間: ${local}）` : `${fecha}（UTC）`),
   },
 
+  /** La cuenta regresiva al cierre de la temporada (components/CierreDeTemporada.tsx). */
+  cierre: {
+    /** Mientras el navegador dice la hora. */
+    temporada: (n: number) => `シーズン${n}開催中`,
+    /** `tiempo` llega ya escrito: "69 días", "6 días y 23 horas". */
+    faltan: (n: number, tiempo: string) => `シーズン${n}の終了まであと${tiempo}`,
+    /** Junta las dos medidas de `tiempo`. */
+    y: (a: string, b: string) => `${a}${b}`,
+    /** Con la fecha exacta ya escrita, en UTC y en la hora de quien visita. */
+    fecha: (fecha: string) => `終了日時：${fecha}`,
+    cerrada: (n: number) => `シーズン${n}は終了しました。たくさんの投票をありがとうございました。`,
+    teEspera: "無料票がまだ残っています。あなたの1票を待っています。",
+    /** En la última hora. */
+    margen: "票はネットワークが承認した時刻で数えます。数分の余裕をもって投票しましょう。",
+    /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
+    porVotar: (n: number) => `${numero(n)}件のランキングが、あなたの無料票を待っています。`,
+    elegir: "ランキングを選ぶ",
+  },
+
   cabecera: {
     saltar: "本文へスキップ",
     inicio: "voteRankingのホーム",
@@ -76,7 +95,7 @@ export const JA: Textos = {
     navegacion: {
       tendencias: "トレンド",
       rankings: "ランキング",
-      red: "ネットワーク",
+      red: "銀河",
       buscar: "検索",
       foro: "審査員ルーム",
       guia: "ウォレットガイド",
@@ -138,12 +157,6 @@ export const JA: Textos = {
       entrada:
         "ここでは、決めるのはあなたです。好きなものの順位に投票しましょう。1票1票がブロックチェーンに刻まれ、"
         + "誰でも見られます。見てまわるだけならウォレットは不要。必要なのは投票するときだけです。",
-    },
-
-    /** `faltan` son los días que faltan (0 = cierra hoy); `cierre` llega ya escrito ("2027年2月28日"). */
-    temporada: (temporada: number, cierre: string, faltan: number) => {
-      if (faltan <= 0) return `シーズン${temporada}は今日で終了です。投票できるのは今日までです。`;
-      return `シーズン${temporada}開催中、${cierre}まで。投票できるのはあと${dias(faltan)}です。`;
     },
 
     granRanking: {
@@ -222,7 +235,7 @@ export const JA: Textos = {
           ? `今シーズン${votos(enTemporada)}`
           : `今シーズン${votos(enTemporada)}、通算${votos(enTotal)}`,
       dimensiones: (ranking: string) => `${ranking}の観点`,
-      red: "ネットワーク全体を見る",
+      red: "銀河を探検する",
     },
 
     pulso: {
@@ -319,7 +332,6 @@ export const JA: Textos = {
     datos: {
       /** `rango` llega ya escrito ("2026年12月1日〜2027年2月28日"). */
       temporada: (n: number, rango: string) => `シーズン${n}：${rango}`,
-      quedan: (n: number) => `あと${dias(n)}`,
       votosEnTotal: (n: number) => `通算${votos(n)}`,
       votosEnTemporada: (n: number) => `今シーズン${votos(n)}`,
     },
@@ -433,22 +445,43 @@ export const JA: Textos = {
     contarNota: "1票ごとに、だれへの票かを書いたメモつきで、このアカウントに支払いが送られます。",
   },
   red: {
-    titulo: "ネットワーク",
+    titulo: "銀河",
     entrada:
-      "voteRankingは決まった形のツリーではありません。コミュニティ、カテゴリ、観点、候補がつながるネットワークです。"
-      + "ひとつの候補が、いくつもの枝に同時にいることもあります。この図は、その見方のひとつです。",
+      "コミュニティは銀河、ランキングは星系、候補は星です。星は票が入るほど明るく輝きます。"
+      + "ひとつの候補が、いくつもの星系で輝くこともあります。",
     mapa: {
-      titulo: "マップ",
+      titulo: "星図",
       resumen: (nodos: number, rankings: number, relaciones: number) =>
-        `ノード${cuenta(nodos, "個")}、ランキング${cuenta(rankings, "件")}、つながり${cuenta(relaciones, "件")}。`
-        + "ひし形はランキングで、タップすると開きます。"
-        + "ドラッグで移動、ピンチやホイールで拡大できます。",
+        `いまはランキングが${cuenta(rankings, "件")}、見つけられるものが${cuenta(nodos, "個")}、つながりが${cuenta(relaciones, "件")}あります。`
+        + "気になるものをタップすると、そこへ飛んでいきます。",
+      gestos: "ドラッグで移動できます。拡大するには、ピンチするか、ボタンを使うか、Ctrlキーを押しながらホイールを回してください。",
+      controles: "マップの操作",
+      acercar: "拡大",
+      alejar: "縮小",
+      centrar: "全体を表示",
+      todo: "銀河全体",
+      sorpresa: "おまかせで見る",
+      buscar: "銀河の中を検索",
+      filtros: "マップに表示するもの",
+      activos: "今週投票があったもの",
+      camino: "銀河での現在地",
+      viendoTodo: (desde: number, hasta: number, total: number) =>
+        `コミュニティ${numero(total)}件のうち${numero(desde)}〜${numero(hasta)}件目と、そのまわりを表示しています。`,
+      viendo: (desde: number, hasta: number, total: number) =>
+        `つながり${cuenta(total, "件")}のうち${numero(desde)}〜${numero(hasta)}件目を表示しています。`,
+      nada: "この条件で表示できるものはありません。",
+      anteriores: "前へ",
+      siguientes: "次へ",
+      abrirRanking: "このランキングを開く",
+      verDondeCompite: "参加中のランキングと順位を見る",
+      votosRecientes: (n: number) => `この7日間で${votos(n)}`,
+      enlaces: (n: number) => `つながり${cuenta(n, "件")}`,
     },
     lista: {
-      titulo: "リストで見るネットワーク",
-      resumen: "マップと同じ内容です。じっくり読みたいときや、スクリーンリーダーで読むときにどうぞ。",
-      porComunidad: "コミュニティ別のランキング",
-      todas: (n: number) => `すべてのつながり（${cuenta(n, "件")}）`,
+      titulo: "リストで見る",
+      resumen: "マップと同じ内容です。じっくり読みたいときや、キーボード、スクリーンリーダーで使うときにどうぞ。",
+      porComunidad: "コミュニティとそのランキング",
+      alrededor: (nombre: string) => `「${nombre}」のまわり`,
     },
     /** Cada relación, como frase: {a} y {b} son los dos extremos y {r:…} lo que los une. */
     relaciones: {
@@ -460,8 +493,22 @@ export const JA: Textos = {
       "se-ancla-en": "{a}は{b}{r:に紐づいています}",
       mide: "{a}は{b}{r:を測ります}",
       "dimension-de": "{a}は{b}{r:の観点です}",
+      "de-region": "{a}は{b}{r:の地域のものです}",
+      "de-comunidad": "{a}は{b}{r:のコミュニティにあります}",
     },
     tipos: {
+      ranking: "ランキング",
+      comunidad: "コミュニティ",
+      categoria: "カテゴリ",
+      dimension: "観点",
+      candidato: "候補",
+      region: "地域",
+      clase: "クラス",
+      tipo: "タイプ",
+      otro: "その他",
+    },
+    /** Los tipos en plural, en los botones que filtran el mapa. */
+    plurales: {
       ranking: "ランキング",
       comunidad: "コミュニティ",
       categoria: "カテゴリ",
@@ -480,12 +527,23 @@ export const JA: Textos = {
       ejemplo: "ランキング、候補、コミュニティ…",
       ejemploCorto: "ランキングや候補…",
       boton: "検索する",
+      sugerencias: "検索候補",
+      cuantas: (n: number) => `検索候補が${cuenta(n, "件")}あります。上下の矢印キーで選べます。`,
+      sinSugerencias: "検索候補はありません。Enterキーで検索します。",
+      tambien: (nombre: string) => `別名「${nombre}」`,
+      parecido: "近いもの",
     },
     titulo: "検索",
-    entrada: "ランキング、候補、コミュニティ、観点を探せます。アクセント記号は付けなくても大丈夫です。",
+    entrada:
+      "ランキング、候補、コミュニティ、観点を、サイトの6つの言語のどれでも検索できます。"
+      + "ひらがなとカタカナの違いや、少しの打ち間違いは気にしなくて大丈夫です。",
     resultados: (n: number, q: string) => `「${q}」の検索結果：${cuenta(n, "件")}`,
     nada: (q: string) => `「${q}」に一致するものはありません。`,
-    prueba: "別の言葉で試すか、{rankings:すべてのランキング}や{red:ネットワーク}を見てみましょう。",
+    parecidos: (q: string) => `「${q}」にぴったり一致するものはありません。近いものを表示しています。`,
+    verTodos: (n: number) => `${cuenta(n, "件")}すべて見る`,
+    volverATodo: "すべての検索結果に戻る",
+    verEnElMapa: "マップで見る",
+    prueba: "別の言葉で試すか、{rankings:すべてのランキング}や{red:銀河}を見てみましょう。",
     rankings: "ランキング",
     dimension: (nombre: string) => `観点：${nombre}`,
     region: (nombre: string) => `地域：${nombre}`,
@@ -496,8 +554,8 @@ export const JA: Textos = {
     sinLugar: "{ranking}に参加中",
     votosHoy: (n: number) => `今シーズン${votos(n)}`,
     sinRanking: "まだどのランキングにも参加していません",
-    enLaRed: "ネットワーク内",
-    verEnLaRed: "ネットワークで見る",
+    enLaRed: "銀河の中",
+    verEnLaRed: "銀河を探検する",
   },
 
   /** Votar: la mesa de candidatos y la hoja que sube al tocar "投票する". */
@@ -2153,6 +2211,56 @@ export const JA: Textos = {
     verComo: "表示",
     fiesta: "接戦",
     calma: "穏やかな週",
+  },
+  /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
+  fiestasPrueba: {
+    titulo: "お祝いのテストページ",
+    entrada: "サイトのお祝いを、本番の前にすべて見られるページです。ここでは投票されません。票数は例です。",
+    pausa: "このブラウザでは動きを止めています。節目のお祝いは静止画で表示され、ほかのお祝いは表示されません。動きのボタンはページ上部にあります。",
+    sonido: "音はオフです。ページ上部のボタンでオンにできます。",
+    voto: {
+      titulo: "投票したとき",
+      entrada: "ページ全体の上に表示されます。タップするかEscキーを押すと終わります。",
+      nombres: {
+        firma: "投票に署名",
+        gratis: "無料票の承認",
+        pagado: "有料票の承認",
+        maximo: "いちばん大きな有料票",
+        apoyo: "応援ありがとう",
+        despedida: "テーマのお別れ",
+        cierre: "シーズンの終了",
+      },
+    },
+    hitos: {
+      titulo: "節目を祝う7つのお祭り",
+      entrada: "小さいものから大きいものまで。ランキングにたくさんの票が集まったときに登場します。",
+      nombres: {
+        primeraGuirnalda: "はじめてのガーランド",
+        redoble: "ドラムロール",
+        farolesYCohetes: "ちょうちんと花火",
+        saleLaMarimba: "マリンバの登場",
+        feria: "縁日",
+        verbenaMayor: "大きな街のお祭り",
+        granPinata: "大きなピニャータ",
+      },
+      ver: "再生",
+      detener: "停止",
+      ejemplo: (n: number) => `例：${votos(n)}`,
+      /** El rótulo pintado en el cartel, bajo el número. */
+      rotulo: "票",
+    },
+    cuenta: {
+      titulo: "カウントダウン",
+      entrada: "終了が近づくと、このように変わります。ここの日付は例です。本当の終了日時はトップページと各ランキングにあります。",
+      lejos: "69日前",
+      semana: "最後の1週間",
+      dia: "最終日",
+      final: "最後の15秒を見る",
+    },
+    teatro: {
+      titulo: "劇場のピニャータ",
+      texto: "トップページのお祝いには専用のページがあります：{teatro:劇場}。",
+    },
   },
   /** La página de prueba de las animaciones (/animations, lib/escenas). */
   escenasPrueba: {

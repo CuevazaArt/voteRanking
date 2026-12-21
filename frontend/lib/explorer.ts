@@ -118,11 +118,6 @@ export function rangoOficial(
   return t.tiempo.utc(oficial, local);
 }
 
-export function daysLeft(endsAt: string | null | undefined, now = Date.now()): number | null {
-  if (!endsAt) return null;
-  return Math.max(0, Math.ceil((new Date(endsAt).getTime() - now) / (DAY * 1000)));
-}
-
 export function duration(seconds: number, t: TimeTexts): string {
   if (seconds % DAY === 0) return t.dias(seconds / DAY);
   if (seconds % 3600 === 0) return t.horas(seconds / 3600);

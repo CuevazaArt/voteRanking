@@ -117,6 +117,32 @@ def test_search(store, example):
     assert [c["slug"] for c in store.search("ga")["candidates"]][:2] == ["gamera", "gandalf"]
 
 
+def test_search_adds_what_the_site_already_found(store, example):
+    """La web busca en seis idiomas y con errores de dedo; el lector pone la ficha."""
+    client = TestClient(create_app(store))
+    network = client.get("/network").json()
+    merlin = next(n["id"] for n in network["nodes"] if n["slug"] == "merlin")
+    drivers = next(r["id"] for r in network["rankings"] if r["slug"] == "greatest-of-all-time")
+    found = client.get("/search", params={"q": "mrlin", "ids": f"{merlin},{drivers}"}).json()
+    assert [c["slug"] for c in found["candidates"]] == ["merlin"]
+    assert found["candidates"][0]["rankings"][0]["position"] >= 1
+    assert [r["ranking"] for r in found["rankings"]] == ["greatest-of-all-time"]
+    # Lo pedido va antes que lo que coincide, aunque el límite sea corto.
+    found = client.get("/search", params={"q": "ga", "limit": 1, "ids": merlin}).json()
+    assert [c["slug"] for c in found["candidates"]] == ["merlin"]
+    # Lo que no es un id no rompe nada ni trae nada.
+    for raro in ("node:", "node:x", "ranking:9999999999999999999999", "otra:1", "node:²", ",,", "node:999999"):
+        found = client.get("/search", params={"q": "zzz-no-existe", "ids": raro})
+        assert found.status_code == 200 and found.json()["candidates"] == [] and found.json()["rankings"] == []
+
+
+def test_fold_keeps_japanese_and_korean_letters():
+    assert fold("  Más-Poderoso ÑANDÚ ") == "mas poderoso nandu"
+    # "ガンダルフ" no es "カンタルフ", y una sílaba coreana sigue siendo una.
+    assert fold("ガンダルフ") == "ガンダルフ"
+    assert fold("고양이") == "고양이"
+
+
 @pytest.mark.parametrize("query", ["", "   ", "%", "_", "zzz-no-existe"])
 def test_search_without_results(store, example, query):
     found = store.search(query)

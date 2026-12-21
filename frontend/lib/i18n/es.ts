@@ -71,6 +71,25 @@ export const ES = {
     utc: (fecha: string, local: string | null) => (local ? `${fecha} (UTC; en tu hora: ${local})` : `${fecha} (UTC)`),
   },
 
+  /** La cuenta regresiva al cierre de la temporada (components/CierreDeTemporada.tsx). */
+  cierre: {
+    /** Mientras el navegador dice la hora. */
+    temporada: (n: number) => `Temporada ${n} en marcha`,
+    /** `tiempo` llega ya escrito: "69 días", "6 días y 23 horas". */
+    faltan: (n: number, tiempo: string) => `La temporada ${n} cierra en ${tiempo}`,
+    /** Junta las dos medidas de `tiempo`. */
+    y: (a: string, b: string) => `${a} y ${b}`,
+    /** Con la fecha exacta ya escrita, en UTC y en la hora de quien visita. */
+    fecha: (fecha: string) => `Cierra el ${fecha}`,
+    cerrada: (n: number) => `La temporada ${n} ya cerró. Gracias por cada voto.`,
+    teEspera: "Tu voto gratis todavía te espera.",
+    /** En la última hora. */
+    margen: "Tu voto cuenta a la hora en que la red lo confirma: date unos minutos de margen.",
+    /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
+    porVotar: (n: number) => (n === 1 ? "1 ranking todavía espera tu voto gratis." : `${numero(n)} rankings todavía esperan tu voto gratis.`),
+    elegir: "Elige uno",
+  },
+
   cabecera: {
     saltar: "Saltar al contenido",
     inicio: "voteRanking, inicio",
@@ -79,7 +98,7 @@ export const ES = {
     navegacion: {
       tendencias: "Tendencias",
       rankings: "Rankings",
-      red: "La red",
+      red: "La Galaxia",
       buscar: "Buscar",
       foro: "Sala del jurado",
       guia: "Guía de wallet",
@@ -148,16 +167,6 @@ export const ES = {
       entrada:
         "Aquí el jurado eres tú. Vota el orden de lo que amas: cada voto queda escrito en la cadena, "
         + "a la vista de todos. Para explorar no necesitas wallet; solo para votar.",
-    },
-
-    /**
-     * El aviso de temporada. `dias` son los días que faltan para el cierre
-     * (0 = cierra hoy) y `cierre` es el último día, ya escrito ("28 feb 2027").
-     */
-    temporada: (temporada: number, cierre: string, faltan: number) => {
-      if (faltan <= 0) return `La temporada ${temporada} cierra hoy. Es el último día para votar.`;
-      const falta = faltan === 1 ? "Queda 1 día" : `Quedan ${numero(faltan)} días`;
-      return `Temporada ${temporada} en marcha, hasta el ${cierre}. ${falta} para votar.`;
     },
 
     granRanking: {
@@ -245,7 +254,7 @@ export const ES = {
           ? `${votos(enTemporada)} esta temporada`
           : `${votos(enTemporada)} esta temporada, ${numero(enTotal)} en total`,
       dimensiones: (ranking: string) => `Dimensiones de ${ranking}`,
-      red: "Explorar la red completa",
+      red: "Explorar La Galaxia",
     },
 
     pulso: {
@@ -346,7 +355,6 @@ export const ES = {
     datos: {
       /** `rango` llega ya escrito ("del 1 dic 2026 al 28 feb 2027"). */
       temporada: (n: number, rango: string) => `Temporada ${n}: ${rango}`,
-      quedan: (n: number) => (n === 1 ? "Queda 1 día" : `Quedan ${dias(n)}`),
       votosEnTotal: (n: number) => `${votos(n)} en total`,
       votosEnTemporada: (n: number) => `${votos(n)} en esta temporada`,
     },
@@ -475,22 +483,43 @@ export const ES = {
     contarNota: "Cada voto es un pago a esta cuenta, con una nota que dice para quién es.",
   },
   red: {
-    titulo: "La red",
+    titulo: "La Galaxia",
     entrada:
-      "voteRanking no es un árbol fijo: es una red de comunidades, categorías, dimensiones y candidatos. "
-      + "Un candidato puede estar en varias ramas a la vez. Este dibujo es una forma de verla.",
+      "Cada comunidad es una galaxia, cada ranking es un sistema y cada candidato, una estrella que brilla más cuando recibe votos. "
+      + "Un candidato puede brillar en varios sistemas a la vez.",
     mapa: {
-      titulo: "El mapa",
+      titulo: "El mapa estelar",
       resumen: (nodos: number, rankings: number, relaciones: number) =>
-        `${cuenta(nodos, "nodo", "nodos")}, ${cuenta(rankings, "ranking", "rankings")} y `
-        + `${cuenta(relaciones, "relación", "relaciones")}. Los rombos son rankings: tócalos para abrirlos. `
-        + "Arrastra para mover y pellizca o usa la rueda para acercar.",
+        `Por ahora tiene ${cuenta(rankings, "ranking", "rankings")} y ${cuenta(nodos, "cosa", "cosas")} por descubrir, `
+        + `con ${cuenta(relaciones, "relación", "relaciones")} entre todo. Toca lo que quieras y viaja hasta ahí.`,
+      gestos: "Arrastra para mover. Para acercar, pellizca, usa los botones o gira la rueda con Ctrl.",
+      controles: "Moverse por el mapa",
+      acercar: "Acercar",
+      alejar: "Alejar",
+      centrar: "Ver todo el dibujo",
+      todo: "Toda La Galaxia",
+      sorpresa: "Sorpréndeme",
+      buscar: "Busca algo en La Galaxia",
+      filtros: "Qué se ve en el mapa",
+      activos: "Con votos esta semana",
+      camino: "Dónde estás en La Galaxia",
+      viendoTodo: (desde: number, hasta: number, total: number) =>
+        `Comunidades ${numero(desde)} a ${numero(hasta)} de ${numero(total)}, con lo que tienen alrededor.`,
+      viendo: (desde: number, hasta: number, total: number) =>
+        `Se ven ${numero(desde)} a ${numero(hasta)} de ${cuenta(total, "relación", "relaciones")}.`,
+      nada: "Con estos filtros no hay nada que mostrar.",
+      anteriores: "Anteriores",
+      siguientes: "Siguientes",
+      abrirRanking: "Abrir este ranking",
+      verDondeCompite: "Ver dónde compite y en qué lugar va",
+      votosRecientes: (n: number) => `${votos(n)} en los últimos 7 días`,
+      enlaces: (n: number) => cuenta(n, "relación", "relaciones"),
     },
     lista: {
-      titulo: "La red en lista",
-      resumen: "Lo mismo que el mapa, para leer con calma o con lector de pantalla.",
-      porComunidad: "Rankings por comunidad",
-      todas: (n: number) => `Todas las relaciones (${numero(n)})`,
+      titulo: "Lo mismo, en lista",
+      resumen: "Todo lo que se ve en el mapa, para leer con calma, con teclado o con lector de pantalla.",
+      porComunidad: "Comunidades y sus rankings",
+      alrededor: (nombre: string) => `Alrededor de ${nombre}`,
     },
     /** Cada relación, como frase: {a} y {b} son los dos extremos y {r:…} lo que los une. */
     relaciones: {
@@ -502,6 +531,8 @@ export const ES = {
       "se-ancla-en": "{a} {r:se ancla en} {b}",
       mide: "{a} {r:mide} {b}",
       "dimension-de": "{a} {r:es dimensión de} {b}",
+      "de-region": "{a} {r:es de la región} {b}",
+      "de-comunidad": "{a} {r:es de la comunidad} {b}",
     },
     /** Los tipos de nodo, en la leyenda del mapa. */
     tipos: {
@@ -515,6 +546,18 @@ export const ES = {
       tipo: "Tipo",
       otro: "Otro",
     },
+    /** Los tipos en plural, en los botones que filtran el mapa. */
+    plurales: {
+      ranking: "Rankings",
+      comunidad: "Comunidades",
+      categoria: "Categorías",
+      dimension: "Dimensiones",
+      candidato: "Candidatos",
+      region: "Regiones",
+      clase: "Clases",
+      tipo: "Tipos",
+      otro: "Otros",
+    },
   },
 
   buscar: {
@@ -524,12 +567,23 @@ export const ES = {
       /** El ejemplo corto, para pantallas angostas donde el largo no cabe. */
       ejemploCorto: "Ranking o candidato…",
       boton: "Buscar",
+      sugerencias: "Sugerencias",
+      cuantas: (n: number) => `${cuenta(n, "sugerencia", "sugerencias")}. Elige con las flechas arriba y abajo.`,
+      sinSugerencias: "Sin sugerencias. Pulsa Entrar para buscar.",
+      tambien: (nombre: string) => `también “${nombre}”`,
+      parecido: "Lo más parecido",
     },
     titulo: "Buscar",
-    entrada: "Encuentra un ranking, un candidato, una comunidad o una dimensión. No importan los acentos.",
+    entrada:
+      "Encuentra un ranking, un candidato, una comunidad o una dimensión, en cualquiera de los seis idiomas del sitio. "
+      + "No importan los acentos ni un error de dedo.",
     resultados: (n: number, q: string) => `${cuenta(n, "resultado", "resultados")} para «${q}».`,
     nada: (q: string) => `Nada coincide con «${q}».`,
-    prueba: "Prueba con otra palabra, o explora {rankings:todos los rankings} y {red:la red}.",
+    parecidos: (q: string) => `Nada se llama exactamente “${q}”. Esto es lo más parecido.`,
+    verTodos: (n: number) => `Ver los ${numero(n)}`,
+    volverATodo: "Volver a todos los resultados",
+    verEnElMapa: "Ver en el mapa",
+    prueba: "Prueba con otra palabra, o explora {rankings:todos los rankings} y {red:La Galaxia}.",
     rankings: "Rankings",
     dimension: (nombre: string) => `dimensión ${nombre}`,
     region: (nombre: string) => `región ${nombre}`,
@@ -540,8 +594,8 @@ export const ES = {
     sinLugar: "En {ranking}",
     votosHoy: (n: number) => `${votos(n)} esta temporada`,
     sinRanking: "todavía no compite en ningún ranking",
-    enLaRed: "En la red",
-    verEnLaRed: "Verla en la red",
+    enLaRed: "En La Galaxia",
+    verEnLaRed: "Explorar La Galaxia",
   },
   /** Votar: la mesa de candidatos y la hoja que sube al tocar "Votar". */
   voto: {
@@ -2245,6 +2299,56 @@ export const ES = {
     verComo: "Ver como",
     fiesta: "Disputa reñida",
     calma: "Semana tranquila",
+  },
+  /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
+  fiestasPrueba: {
+    titulo: "Las fiestas, de prueba",
+    entrada: "Todas las fiestas del sitio, para verlas antes de que llegue su momento. Aquí nada vota y los números de votos son de ejemplo.",
+    pausa: "Las animaciones están en pausa en este navegador: las fiestas por hitos muestran un cuadro fijo y las demás no salen. El botón de animaciones está en la cabecera.",
+    sonido: "El sonido está apagado: se enciende con el botón de la cabecera.",
+    voto: {
+      titulo: "Cuando votas",
+      entrada: "Salen encima de toda la página. Un toque o la tecla Escape las termina.",
+      nombres: {
+        firma: "Voto firmado",
+        gratis: "Voto gratis confirmado",
+        pagado: "Voto pagado confirmado",
+        maximo: "El voto pagado más grande",
+        apoyo: "Gracias por tu apoyo",
+        despedida: "Se despide un tema",
+        cierre: "Cierra la temporada",
+      },
+    },
+    hitos: {
+      titulo: "Las siete fiestas por hitos",
+      entrada: "De la más chica a la más grande, para cuando un ranking junte muchos votos.",
+      nombres: {
+        primeraGuirnalda: "Primera guirnalda",
+        redoble: "Redoble",
+        farolesYCohetes: "Faroles y cohetes",
+        saleLaMarimba: "Sale la marimba",
+        feria: "La feria",
+        verbenaMayor: "Verbena mayor",
+        granPinata: "La gran piñata",
+      },
+      ver: "Ver",
+      detener: "Detener",
+      ejemplo: (n: number) => `Ejemplo: ${votos(n)}`,
+      /** El rótulo pintado en el cartel, bajo el número. */
+      rotulo: "votos",
+    },
+    cuenta: {
+      titulo: "La cuenta regresiva",
+      entrada: "Así cambia conforme se acerca el cierre. Las fechas de aquí son inventadas; la de verdad está en la portada y en cada ranking.",
+      lejos: "A 69 días",
+      semana: "En la última semana",
+      dia: "El último día",
+      final: "Ver los últimos 15 segundos",
+    },
+    teatro: {
+      titulo: "La piñata del teatro",
+      texto: "La fiesta de la portada tiene su propia página: {teatro:el teatro}.",
+    },
   },
   /** La página de prueba de las animaciones (/animations, lib/escenas). */
   escenasPrueba: {

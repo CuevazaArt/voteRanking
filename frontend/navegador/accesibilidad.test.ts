@@ -39,14 +39,17 @@ export const PAGINAS_ESCRITORIO: readonly string[] = [
   "/es/r/wizards/most-powerful",
   "/en/r/desserts/best-dessert",
   "/es/r/desserts/best-dessert-es",
-  "/es/network",
+  "/es/galaxy",
+  "/en/galaxy?at=ranking:1",
   "/es/search?q=mago",
+  "/en/search?q=mrlin",
   "/es/forum",
   "/en/archive",
   "/es/my-votes",
   "/es/contact",
   "/es/guide/wallet",
   "/es/contribute",
+  "/en/parties",
   "/en/support",
   "/en/privacy",
   "/en/alpha",
@@ -58,6 +61,7 @@ export const PAGINAS_CELULAR: readonly string[] = [
   "/es",
   "/es/r/wizards/most-powerful",
   "/es/forum",
+  "/es/galaxy",
   "/en/archive",
   "/en/alpha",
 ];
@@ -222,6 +226,59 @@ test("el aviso de medición cumple WCAG 2.2 AA y su respuesta se recuerda", asyn
     await pagina.reload({ waitUntil: "networkidle" });
     await pagina.waitForTimeout(500);
     assert.equal(await pagina.locator("section.aviso-medicion").count(), 0, "el aviso volvió después de decir que no");
+  } finally {
+    await pagina.context().close();
+  }
+});
+
+test("las sugerencias del buscador se recorren con el teclado y cumplen WCAG 2.2 AA", async () => {
+  const pagina = await abrir(navegador!, "/en/search", ESCRITORIO);
+  try {
+    const campo = pagina.locator("#buscar-grande");
+    await campo.fill("mrlin"); // con un error de dedo
+    const opcion = pagina.locator("[role=option]").first();
+    await opcion.waitFor();
+    assert.match(await opcion.innerText(), /Merlin/);
+    assert.equal(await campo.getAttribute("aria-expanded"), "true");
+    await pagina.keyboard.press("ArrowDown");
+    assert.equal(await campo.getAttribute("aria-activedescendant"), await opcion.getAttribute("id"));
+    const fallas = await revisar(pagina);
+    assert.equal(fallas.length, 0, `axe encontró problemas con las sugerencias abiertas:\n${enPalabras(fallas)}`);
+    // Escape cierra la lista sin borrar lo escrito; abajo la vuelve a abrir.
+    await pagina.keyboard.press("Escape");
+    assert.equal(await campo.getAttribute("aria-expanded"), "false");
+    assert.equal(await campo.inputValue(), "mrlin");
+    await pagina.keyboard.press("ArrowDown");
+    await pagina.keyboard.press("Enter");
+    await pagina.waitForURL(/\/en\/(r|galaxy)/);
+  } finally {
+    await pagina.context().close();
+  }
+});
+
+test("la galaxia se recorre: buscar, filtrar, volver, y la dirección vieja sigue sirviendo", async () => {
+  const pagina = await abrir(navegador!, "/en/network", ESCRITORIO);
+  try {
+    assert.ok(pagina.url().endsWith("/en/galaxy"), "la dirección anterior no llevó a la nueva");
+    await pagina.locator("#buscar-mapa").fill("wizrds"); // con un error de dedo
+    await pagina.locator(".mapa [role=option]").first().click();
+    await pagina.waitForURL(/\/en\/galaxy\?at=node:/);
+    await pagina.locator(".mapa-ficha").waitFor();
+    const lista = pagina.locator(".edges > li");
+    const antes = await lista.count();
+    const filtro = pagina.locator(".mapa-filtros button[aria-pressed=true]").first();
+    await filtro.click();
+    await pagina.waitForURL(/show=/);
+    await pagina.waitForFunction((n) => document.querySelectorAll(".edges > li").length < n, antes);
+    // Acercar y ver todo: los botones dicen en qué estado están.
+    const [acercar, alejar, todo] = await pagina.locator(".mapa-controles button").all();
+    assert.equal(await alejar.isDisabled(), true);
+    await acercar.click();
+    await pagina.waitForFunction(() => !document.querySelector<HTMLButtonElement>(".mapa-controles button:nth-child(2)")!.disabled);
+    await todo.click();
+    await pagina.waitForFunction(() => document.querySelector<HTMLButtonElement>(".mapa-controles button:nth-child(2)")!.disabled);
+    await pagina.goBack();
+    await pagina.waitForFunction((n) => document.querySelectorAll(".edges > li").length === n, antes);
   } finally {
     await pagina.context().close();
   }

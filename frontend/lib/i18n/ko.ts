@@ -68,6 +68,25 @@ export const KO: Textos = {
     utc: (fecha: string, local: string | null) => (local ? `${fecha} (UTC, 현지 시간: ${local})` : `${fecha} (UTC)`),
   },
 
+  /** La cuenta regresiva al cierre de la temporada (components/CierreDeTemporada.tsx). */
+  cierre: {
+    /** Mientras el navegador dice la hora. */
+    temporada: (n: number) => `시즌 ${n} 진행 중`,
+    /** `tiempo` llega ya escrito: "69 días", "6 días y 23 horas". */
+    faltan: (n: number, tiempo: string) => `시즌 ${n} 마감까지 ${tiempo} 남았어요`,
+    /** Junta las dos medidas de `tiempo`. */
+    y: (a: string, b: string) => `${a} ${b}`,
+    /** Con la fecha exacta ya escrita, en UTC y en la hora de quien visita. */
+    fecha: (fecha: string) => `마감: ${fecha}`,
+    cerrada: (n: number) => `시즌 ${n}이(가) 끝났어요. 모든 투표에 감사해요.`,
+    teEspera: "무료 표가 아직 당신을 기다리고 있어요.",
+    /** En la última hora. */
+    margen: "표는 네트워크가 확인한 시각을 기준으로 세요. 몇 분 여유를 두고 투표하세요.",
+    /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
+    porVotar: (n: number) => `랭킹 ${numero(n)}개가 아직 무료 표를 기다리고 있어요.`,
+    elegir: "하나 고르기",
+  },
+
   cabecera: {
     saltar: "본문으로 건너뛰기",
     inicio: "voteRanking 홈",
@@ -76,7 +95,7 @@ export const KO: Textos = {
     navegacion: {
       tendencias: "트렌드",
       rankings: "랭킹",
-      red: "네트워크",
+      red: "은하",
       buscar: "검색",
       foro: "심사위원실",
       guia: "지갑 가이드",
@@ -138,16 +157,6 @@ export const KO: Textos = {
       entrada:
         "여기서는 여러분이 심사위원이에요. 좋아하는 것들의 순위에 투표하세요. 모든 표는 블록체인에 기록되어 "
         + "누구나 볼 수 있어요. 둘러보는 데는 지갑이 필요 없어요. 투표할 때만 필요해요.",
-    },
-
-    /**
-     * El aviso de temporada. `faltan` son los días que faltan para el cierre
-     * (0 = cierra hoy) y `cierre` es el último día, ya escrito ("2027년 2월 28일").
-     */
-    temporada: (temporada: number, cierre: string, faltan: number) => {
-      if (faltan <= 0) return `시즌 ${temporada}, 오늘 마감이에요. 투표할 수 있는 마지막 날이에요.`;
-      const falta = faltan === 1 ? "하루" : dias(faltan);
-      return `시즌 ${temporada} 진행 중, ${cierre}까지예요. 투표할 수 있는 날이 ${falta} 남았어요.`;
     },
 
     granRanking: {
@@ -231,7 +240,7 @@ export const KO: Textos = {
           ? `이번 시즌 ${votos(enTemporada)}`
           : `이번 시즌 ${votos(enTemporada)}, 누적 ${votos(enTotal)}`,
       dimensiones: (ranking: string) => `${ranking}의 부문`,
-      red: "네트워크 전체 둘러보기",
+      red: "은하 둘러보기",
     },
 
     pulso: {
@@ -329,7 +338,6 @@ export const KO: Textos = {
     datos: {
       /** `rango` llega ya escrito ("2026년 12월 1일 ~ 2027년 2월 28일"). */
       temporada: (n: number, rango: string) => `시즌 ${n}: ${rango}`,
-      quedan: (n: number) => `${dias(n)} 남음`,
       votosEnTotal: (n: number) => `누적 ${votos(n)}`,
       votosEnTemporada: (n: number) => `이번 시즌 ${votos(n)}`,
     },
@@ -445,21 +453,43 @@ export const KO: Textos = {
     contarNota: "표 하나하나가 누구에게 주는 표인지 적힌 메모와 함께 이 계정으로 보내는 결제예요.",
   },
   red: {
-    titulo: "네트워크",
+    titulo: "은하",
     entrada:
-      "voteRanking은 고정된 나무 구조가 아니에요. 커뮤니티, 카테고리, 부문, 후보가 서로 이어진 네트워크예요. "
-      + "후보 하나가 여러 가지에 동시에 속할 수 있어요. 이 그림은 그 네트워크를 보는 한 가지 방법이에요.",
+      "커뮤니티는 은하, 랭킹은 항성계, 후보는 별이에요. 별은 표를 받을수록 더 밝게 빛나요. "
+      + "후보 하나가 여러 항성계에서 동시에 빛날 수도 있어요.",
     mapa: {
-      titulo: "지도",
+      titulo: "별 지도",
       resumen: (nodos: number, rankings: number, relaciones: number) =>
-        `노드 ${cuenta(nodos, "개")}, 랭킹 ${cuenta(rankings, "개")}, 관계 ${cuenta(relaciones, "개")}. `
-        + "마름모는 랭킹이에요. 누르면 열려요. 끌어서 움직이고, 두 손가락으로 벌리거나 휠을 돌려서 확대하세요.",
+        `지금은 랭킹 ${cuenta(rankings, "개")}, 찾아볼 것 ${cuenta(nodos, "개")}, 관계 ${cuenta(relaciones, "개")}가 있어요. `
+        + "아무거나 누르면 그쪽으로 날아가요.",
+      gestos: "끌어서 움직이세요. 확대하려면 두 손가락으로 벌리거나, 버튼을 쓰거나, Ctrl을 누른 채 휠을 돌리세요.",
+      controles: "지도 움직이기",
+      acercar: "확대",
+      alejar: "축소",
+      centrar: "전체 그림 보기",
+      todo: "은하 전체",
+      sorpresa: "아무거나 보여 줘",
+      buscar: "은하에서 찾기",
+      filtros: "지도에 표시할 것",
+      activos: "이번 주에 투표가 있었던 것",
+      camino: "은하에서 지금 있는 곳",
+      viendoTodo: (desde: number, hasta: number, total: number) =>
+        `커뮤니티 ${numero(total)}개 중 ${numero(desde)}~${numero(hasta)}번째와 그 주변을 보고 있어요.`,
+      viendo: (desde: number, hasta: number, total: number) =>
+        `관계 ${cuenta(total, "개")} 중 ${numero(desde)}~${numero(hasta)}번째를 보고 있어요.`,
+      nada: "이 조건으로 보여 줄 것이 없어요.",
+      anteriores: "이전",
+      siguientes: "다음",
+      abrirRanking: "이 랭킹 열기",
+      verDondeCompite: "어느 랭킹에서 몇 위인지 보기",
+      votosRecientes: (n: number) => `최근 7일 동안 ${votos(n)}`,
+      enlaces: (n: number) => `관계 ${cuenta(n, "개")}`,
     },
     lista: {
-      titulo: "목록으로 보는 네트워크",
-      resumen: "지도와 같은 내용이에요. 천천히 읽거나 스크린 리더로 듣기 좋아요.",
-      porComunidad: "커뮤니티별 랭킹",
-      todas: (n: number) => `모든 관계 (${numero(n)})`,
+      titulo: "같은 내용을 목록으로",
+      resumen: "지도에 보이는 모든 것이에요. 천천히 읽거나 키보드, 스크린 리더로 쓰기 좋아요.",
+      porComunidad: "커뮤니티와 랭킹",
+      alrededor: (nombre: string) => `“${nombre}” 주변`,
     },
     /**
      * Cada relación, como frase: {a} y {b} son los dos extremos y {r:…} lo que los une.
@@ -474,9 +504,23 @@ export const KO: Textos = {
       "se-ancla-en": "{a}: {b}{r:에 뿌리를 두고 있어요}",
       mide: "{a}: {b}{r: 기준으로 순위를 매겨요}",
       "dimension-de": "{a}: {b}{r:의 부문이에요}",
+      "de-region": "{a}: {b}{r: 지역 랭킹이에요}",
+      "de-comunidad": "{a}: {b}{r: 커뮤니티 랭킹이에요}",
     },
     /** Los tipos de nodo, en la leyenda del mapa. */
     tipos: {
+      ranking: "랭킹",
+      comunidad: "커뮤니티",
+      categoria: "카테고리",
+      dimension: "부문",
+      candidato: "후보",
+      region: "지역",
+      clase: "분류",
+      tipo: "유형",
+      otro: "기타",
+    },
+    /** Los tipos en plural, en los botones que filtran el mapa. */
+    plurales: {
       ranking: "랭킹",
       comunidad: "커뮤니티",
       categoria: "카테고리",
@@ -495,12 +539,23 @@ export const KO: Textos = {
       ejemplo: "랭킹, 후보, 커뮤니티를 검색해 보세요…",
       ejemploCorto: "랭킹이나 후보…",
       boton: "검색",
+      sugerencias: "추천 검색어",
+      cuantas: (n: number) => `추천 검색어 ${cuenta(n, "개")}. 위아래 화살표로 고르세요.`,
+      sinSugerencias: "추천 검색어가 없어요. Enter를 누르면 검색해요.",
+      tambien: (nombre: string) => `다른 이름 “${nombre}”`,
+      parecido: "가장 비슷한 결과",
     },
     titulo: "검색",
-    entrada: "랭킹, 후보, 커뮤니티, 부문을 찾아보세요. 악센트 부호는 빼고 써도 찾아 줘요.",
+    entrada:
+      "랭킹, 후보, 커뮤니티, 부문을 사이트의 여섯 언어 중 어느 것으로든 찾을 수 있어요. "
+      + "초성만 써도 되고, 작은 오타도 괜찮아요.",
     resultados: (n: number, q: string) => `“${q}” 검색 결과 ${cuenta(n, "개")}.`,
     nada: (q: string) => `“${q}”에 맞는 결과가 없어요.`,
-    prueba: "다른 단어로 검색하거나 {rankings:모든 랭킹}과 {red:네트워크}를 둘러보세요.",
+    parecidos: (q: string) => `“${q}”와 정확히 일치하는 것이 없어요. 가장 비슷한 결과예요.`,
+    verTodos: (n: number) => `${cuenta(n, "개")} 모두 보기`,
+    volverATodo: "모든 결과로 돌아가기",
+    verEnElMapa: "지도에서 보기",
+    prueba: "다른 단어로 검색하거나 {rankings:모든 랭킹}과 {red:은하}를 둘러보세요.",
     rankings: "랭킹",
     dimension: (nombre: string) => `${nombre} 부문`,
     region: (nombre: string) => `${nombre} 지역`,
@@ -511,8 +566,8 @@ export const KO: Textos = {
     sinLugar: "{ranking}에서 경쟁 중",
     votosHoy: (n: number) => `이번 시즌 ${votos(n)}`,
     sinRanking: "아직 어느 랭킹에도 참가하지 않았어요",
-    enLaRed: "네트워크에서",
-    verEnLaRed: "네트워크에서 보기",
+    enLaRed: "은하에서",
+    verEnLaRed: "은하 둘러보기",
   },
 
   /** Votar: la mesa de candidatos y la hoja que sube al tocar "투표하기". */
@@ -2172,6 +2227,56 @@ export const KO: Textos = {
     verComo: "보기",
     fiesta: "접전",
     calma: "조용한 한 주",
+  },
+  /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
+  fiestasPrueba: {
+    titulo: "파티 미리 보기",
+    entrada: "사이트의 모든 파티를 제때가 오기 전에 볼 수 있는 페이지예요. 여기서는 투표되지 않고, 득표 수는 예시예요.",
+    pausa: "이 브라우저에서는 애니메이션이 멈춰 있어요. 기념 파티는 정지 화면으로 보이고 나머지는 나오지 않아요. 애니메이션 버튼은 페이지 위쪽에 있어요.",
+    sonido: "소리가 꺼져 있어요. 페이지 위쪽 버튼으로 켤 수 있어요.",
+    voto: {
+      titulo: "투표할 때",
+      entrada: "페이지 전체 위에 나와요. 탭하거나 Esc 키를 누르면 끝나요.",
+      nombres: {
+        firma: "투표 서명",
+        gratis: "무료 표 확인",
+        pagado: "유료 표 확인",
+        maximo: "가장 큰 유료 표",
+        apoyo: "응원 고마워요",
+        despedida: "주제와의 작별",
+        cierre: "시즌 마감",
+      },
+    },
+    hitos: {
+      titulo: "일곱 가지 기념 파티",
+      entrada: "가장 작은 것부터 가장 큰 것까지, 랭킹에 표가 많이 모였을 때 열려요.",
+      nombres: {
+        primeraGuirnalda: "첫 갈런드",
+        redoble: "드럼 롤",
+        farolesYCohetes: "등불과 폭죽",
+        saleLaMarimba: "마림바 등장",
+        feria: "장터",
+        verbenaMayor: "큰 거리 축제",
+        granPinata: "커다란 피냐타",
+      },
+      ver: "재생",
+      detener: "정지",
+      ejemplo: (n: number) => `예시: ${votos(n)}`,
+      /** El rótulo pintado en el cartel, bajo el número. */
+      rotulo: "표",
+    },
+    cuenta: {
+      titulo: "카운트다운",
+      entrada: "마감이 다가오면 이렇게 바뀌어요. 여기 날짜는 예시예요. 진짜 마감은 첫 페이지와 각 랭킹에 있어요.",
+      lejos: "69일 전",
+      semana: "마지막 일주일",
+      dia: "마지막 날",
+      final: "마지막 15초 보기",
+    },
+    teatro: {
+      titulo: "극장의 피냐타",
+      texto: "첫 페이지의 파티는 따로 볼 수 있어요: {teatro:극장}.",
+    },
   },
   /** La página de prueba de las animaciones (/animations, lib/escenas). */
   escenasPrueba: {
