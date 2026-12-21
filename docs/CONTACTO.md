@@ -40,6 +40,7 @@ Todos los números son provisionales, como el resto del paradigma: están en `Co
 En la tabla `contact_messages` (migración `0008_contacto.sql`): folio, motivo, nombre, correo, contenido señalado, mensaje, idioma de la página, fecha y estado.
 
 - **No se guarda la dirección de internet.** Solo una huella que cambia cada día y que sirve para contar los envíos; con ella no se puede seguir a nadie de un día a otro.
+- **La huella no se puede deshacer.** Desde el 21 de diciembre de 2026 lleva una sal al azar de ese día (`huella.py`, tabla `daily_salts`), que se borra a los dos días como mucho. Antes, quien tuviera la llave del servidor podía probar todas las direcciones hasta dar con la buena; las huellas guardadas antes de ese cambio siguen teniendo ese límite.
 - Los mensajes **nunca** entran al registro público de moderación.
 - La tabla `contact_tickets` guarda los boletos ya usados durante un día, para que no sirvan dos veces.
 - **Pendiente con abogado:** cuánto tiempo se conservan los mensajes. Hoy no se borran solos.

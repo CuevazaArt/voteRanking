@@ -147,6 +147,13 @@ def test_it_is_a_signal_and_hides_nothing(quick, forum, magos, post, mod):
     assert forum.queue(mod) == []  # tampoco suma a los reportes con motivo del foro
 
 
+def test_a_paused_wallet_cannot_report(quick, forum, magos, post, pool, mod):
+    fan = enter(forum, FANS[0])
+    forum.mute(mod, FANS[0], NOW + timedelta(days=1), "reportes falsos")
+    fails("muted", lambda: quick.send(enter(forum, FANS[0]), "post", post))
+    assert rows(pool) == [] and fan
+
+
 # ================= La vista del equipo =================
 
 def test_only_the_team_sees_the_signals(quick, forum, magos):
@@ -227,7 +234,7 @@ def test_closing_the_account_deletes_its_reports(quick, forum, magos, post, pool
     fan = enter(forum, FANS[0])
     forum.comment(fan, *magos, "Hola")  # con mensajes, la fila de la cuenta se queda
     quick.send(fan, "post", post)
-    forum._close_account(fan)
+    forum._close_account(fan, NOW)
     assert rows(pool) == []
 
 

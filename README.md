@@ -45,6 +45,8 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/PERMANENCIA.md](docs/PERMANENCIA.md) | What invites people to stay after voting: rivalry, next ranking, forum and My votes. |
 | [docs/INDICATIVOS.md](docs/INDICATIVOS.md) | The "Where voteRanking lives" strip: chain and wallet. |
 | [docs/SECRETOS.md](docs/SECRETOS.md) | Secrets in Bitwarden and how they reach Render and Vercel. |
+| [docs/REPORTE_RAPIDO.md](docs/REPORTE_RAPIDO.md) | Draft: the one-tap report, what it stores, the daily fingerprint and the questions for a lawyer. |
+| [docs/GUIA_ATAQUE.md](docs/GUIA_ATAQUE.md) | What to do during an attack when one person moderates. |
 | [docs/SEGURIDAD_LECTOR.md](docs/SEGURIDAD_LECTOR.md) | Lector writes only through the site, the per-visitor limit and how to turn on the bridge key. |
 | [frontend/](frontend/) | The interface: Next.js, ECharts, Xaman wallet and the vote celebration. |
 | [indexer/](indexer/) | The lector (indexer) in Python, with one adapter per chain (today XRPL with xrpl-py), FastAPI and PostgreSQL. |

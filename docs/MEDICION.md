@@ -55,7 +55,7 @@ wallet, la IP, el texto escrito ni el navegador.
   visitante, aparte del cupo del foro). No se escribe en ningún lado.
 - Topes diarios que cortan en silencio, sin error para la persona: 2000 eventos
   por visitante y 50 000 en total. Máximo 25 eventos por lote.
-- Cada vez que llega un lote se borran las filas de más de 90 días.
+- Cada vez que llega un lote se borran las filas de más de 90 días. Si no llega ninguno, las borra el lector cada hora (`housekeeping.py`).
 
 ## Rutas del lector
 

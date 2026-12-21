@@ -20,6 +20,10 @@ Origen: Juan eligió "13 y 18" el 21 de diciembre de 2026, sujeto al abogado. Re
 >
 > **Your avatar** is drawn from your public address. We don't store it.
 >
+> **Your topics and language.** You can choose up to three topics to put first on your home page. Only you see them. We also keep the language you use the site in, which others can see next to your nickname. You can delete either one at any time. We never guess anything about you from your votes.
+>
+> **Deleting your account.** You can delete it yourself. Your nickname, topics, and language are erased right away, and your age range 30 days after you gave it. Your posts stay without your nickname unless you remove them first.
+>
 > **What stays public.** Your votes are on the XRP Ledger for anyone who knows your address. We can't change or delete them.
 
 ## Dudas para el abogado
@@ -28,4 +32,5 @@ Origen: Juan eligió "13 y 18" el 21 de diciembre de 2026, sujeto al abogado. Re
 2. ¿La pregunta por años cumplidos, sin fecha, vale como pregunta neutral?
 3. ¿Hay que conservar alguna prueba de que se preguntó la edad?
 4. Los pagos enviados directo por XRPL no pasan por el sitio: ¿basta decirlo, o el ranking debe dejar de contar los de cuentas que no dijeron tener 18?
-5. ¿Los avisos de "13 a 17" cambian qué datos o mediciones se permiten para esas cuentas?
+5. Al borrar la cuenta, el rango de edad se conserva hasta 30 días y los mensajes se quedan sin apodo. ¿Es aceptable, o hay que borrar también los mensajes?
+6. ¿Los avisos de "13 a 17" cambian qué datos o mediciones se permiten para esas cuentas?

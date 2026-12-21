@@ -52,6 +52,8 @@ type Wallet = {
   /** El servidor no abrió la cuenta por la edad: se desconecta y este navegador
    * no vuelve a intentarlo en un día. */
   noAccount(): Promise<void>;
+  /** La persona borró su cuenta: aquí no queda nada de ella. */
+  accountDeleted(): Promise<void>;
 };
 
 const WalletContext = createContext<Wallet | null>(null);
@@ -232,6 +234,20 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     setAccount(null);
   }, [connector]);
 
+  const accountDeleted = useCallback(async () => {
+    try {
+      // La foto de sus votos que "Mis votos" compara entre visitas.
+      for (const almacen of [localStorage, sessionStorage]) {
+        for (const clave of Object.keys(almacen)) if (clave.startsWith("vr-mis-votos:")) almacen.removeItem(clave);
+      }
+    } catch {
+      // Sin almacenamiento no había nada que borrar.
+    }
+    setMember(null); // el servidor ya cerró las sesiones
+    await connector.disconnect().catch(() => {});
+    setAccount(null);
+  }, [connector]);
+
   const askToPay = useCallback(async () => {
     if (connector.practice || !rules?.pay_permit || !account) return;
     await forumApi("account/payment-permit", { method: "POST", body: { address: account } });
@@ -244,9 +260,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     () => ({
       account, address, state, busy, error, chain, connector, connect, disconnect, prepare,
       member, setMember, rules, available, setAvailable, ready, quickReport, votesFrom, refresh, askToPay, noAccount,
+      accountDeleted,
     }),
     [account, address, state, busy, error, chain, connector, connect, disconnect, prepare,
-     member, rules, available, ready, quickReport, votesFrom, refresh, askToPay, noAccount],
+     member, rules, available, ready, quickReport, votesFrom, refresh, askToPay, noAccount, accountDeleted],
   );
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
 }

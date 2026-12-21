@@ -31,6 +31,8 @@ PAY_MIN_AGE = 18
 MAX_AGE = 120
 # Quien se equivocó, o cumplió 18, puede contestar otra vez pasado este tiempo.
 AGE_AGAIN = timedelta(days=30)
+# Los gustos que caben en una cuenta (docs/CUENTA.md).
+MAX_TASTES = 3
 # Espera entre un apodo escrito y el siguiente. Borrarlo se puede siempre.
 NICKNAME_AGAIN = timedelta(hours=24)
 NICKNAME_MIN, NICKNAME_MAX = 3, 24

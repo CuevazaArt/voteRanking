@@ -2,7 +2,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { forumApi } from "@/lib/forumApi";
 import { useIdioma, useTextos } from "./Idioma";
+import { useWallet } from "./WalletProvider";
 import { enOtroIdioma, GALLETA_DE_IDIOMA, IDIOMAS, VIDA_DE_LA_GALLETA, type Idioma } from "@/lib/i18n/idiomas";
 import { cue } from "@/lib/sound";
 
@@ -16,6 +18,7 @@ export default function SelectorDeIdioma() {
   const t = useTextos().idioma;
   const ruta = usePathname() ?? "/";
   const caja = useRef<HTMLDetailsElement>(null);
+  const { member, setMember } = useWallet();
   // Lo que sigue a la ruta (?vista=barras, #rankings): se conserva al cambiar.
   const [cola, setCola] = useState("");
   const actual = IDIOMAS.find((i) => i.codigo === idioma) ?? IDIOMAS[0];
@@ -54,6 +57,11 @@ export default function SelectorDeIdioma() {
   function elegir(codigo: Idioma) {
     document.cookie = `${GALLETA_DE_IDIOMA}=${codigo}; path=/; max-age=${VIDA_DE_LA_GALLETA}; samesite=lax`;
     if (codigo !== idioma) cue("switch");
+    // Si su cuenta guarda el idioma, se queda con el nuevo. Si lo borró, no vuelve solo.
+    if (member?.language && member.language !== codigo) {
+      setMember({ ...member, language: codigo });
+      void forumApi("account/language", { method: "POST", body: { lang: codigo } }).catch(() => {});
+    }
   }
 
   return (

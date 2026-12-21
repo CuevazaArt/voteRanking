@@ -707,6 +707,12 @@ html[data-animaciones="pausadas"] *::after {
 .account-nick label, .age-sheet label { font-weight: 700; }
 .account-row { display: flex; gap: 8px; }
 .account-row input { flex: 1; min-width: 0; }
+.account-tastes { display: grid; gap: 8px; }
+.account-tastes .chips { margin: 0; gap: 8px; }
+.account-tastes .chip { min-height: 44px; padding: 6px 14px; }
+.account-tastes .chip[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.account-delete { display: grid; gap: 8px; border: 1px solid var(--rosa); border-radius: 12px; padding: 12px; }
+.account-delete ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
 .account-switch { display: grid; gap: 6px; }
 /* El botón entero prende y apaga: el dibujo solo muestra cómo está. */
 button.switch {
@@ -831,11 +837,13 @@ button.secondary, .button-link.secondary {
 .carousel-controls button { min-width: 44px; min-height: 44px; padding: 0 12px; }
 .carousel-play { display: inline-flex; gap: 6px; align-items: center; }
 .carousel-count { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
-.carousel-viewport { position: relative; min-height: 260px; }
+/* Las láminas entran de lado: sin recortar, en el teléfono ensanchaban toda la
+   página un instante. El margen deja sitio al borde de foco. */
+.carousel-viewport { position: relative; min-height: 260px; overflow-x: clip; margin-inline: -6px; padding-inline: 6px; }
 .carousel-slide .trend { animation: none; }
 .carousel-slide .trend h3 { font-size: clamp(1.2rem, 3vw, 1.6rem); }
 .carousel-progress {
-  position: absolute; left: 12px; right: 12px; bottom: 6px; height: 4px; border-radius: 999px;
+  position: absolute; left: 18px; right: 18px; bottom: 6px; height: 4px; border-radius: 999px;
   background: rgba(255, 255, 255, 0.12); overflow: hidden; pointer-events: none;
 }
 .carousel-progress span {

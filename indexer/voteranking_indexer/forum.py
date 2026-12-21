@@ -71,6 +71,12 @@ def _site_lang(lang: str | None) -> str:
     lang = (lang or "").strip().lower()[:2]
     return lang if lang in SITE_LANGS else BASE_LANG
 
+# Los gustos del miembro `m`, solo para él: no salen en ninguna lectura pública.
+# Un tema que se quedó sin rankings no cuenta: si no, ocuparía un lugar sin verse.
+_TASTES = ("ARRAY(SELECT tn.slug::text FROM member_tastes mt JOIN nodes tn ON tn.id = mt.node_id "
+           "WHERE mt.member_id = {m}.id AND tn.retired_at IS NULL AND EXISTS (SELECT 1 FROM rankings tr "
+           " WHERE tr.community_id = tn.id AND tr.status <> 'archived') ORDER BY tn.slug) AS tastes")
+
 ROLES = ("fan", "moderator", "admin")
 THREAD_KINDS = ("discussion", "ranking_proposal")  # las de postulación nacen al postular
 # El hilo de comentarios de un ranking ('comments') nace con su primer
@@ -244,6 +250,7 @@ class Forum:
 
     @staticmethod
     def _room_for_challenge(conn: Connection, now: datetime) -> None:
+        Forum._forget_closed(conn, now)  # limpieza de paso
         live = conn.execute("SELECT count(*) AS n FROM auth_challenges WHERE used_at IS NULL AND expires_at > %s",
                             (now,)).fetchone()["n"]
         if live >= MAX_LIVE_CHALLENGES:
@@ -355,12 +362,14 @@ class Forum:
         member = conn.execute(
             "INSERT INTO forum_members (chain, address, role, created_at, last_seen_at) "
             "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (chain, address) DO UPDATE SET "
-            "last_seen_at = EXCLUDED.last_seen_at, "
+            # Volver después de borrar la cuenta abre una nueva.
+            "last_seen_at = EXCLUDED.last_seen_at, closed_at = NULL, "
             # La lista de admins manda: quien está en ella es admin; quien
             # salió de ella deja de serlo (los moderadores se quedan).
             "role = CASE WHEN EXCLUDED.role = 'admin' THEN 'admin' "
             "            WHEN forum_members.role = 'admin' THEN 'fan' ELSE forum_members.role END "
-            "RETURNING id, address, role, muted_until, nickname, nickname_custom, age_range, votes_hidden",
+            "RETURNING id, address, role, muted_until, nickname, nickname_custom, age_range, votes_hidden, "
+            f"language, {_TASTES.format(m='forum_members')}",
             (self.chain, address, role, now, now),
         ).fetchone()
         if member["nickname"] is None:
@@ -387,7 +396,8 @@ class Forum:
         """Lo que la propia persona ve de su cuenta. El rango de edad nunca sale en otro lado."""
         return {**Forum._member_out(row, method), "nickname": row.get("nickname"),
                 "nickname_custom": bool(row.get("nickname_custom")), "age": row.get("age_range"),
-                "votes_hidden": bool(row.get("votes_hidden"))}
+                "votes_hidden": bool(row.get("votes_hidden")),
+                "tastes": list(row.get("tastes") or ()), "language": row.get("language")}
 
     def session(self, token: str | None, now: datetime | None = None) -> dict | None:
         """El miembro de una sesión vigente, o None."""
@@ -396,7 +406,8 @@ class Forum:
         with self.pool.connection() as conn:
             row = conn.execute(
                 "SELECT m.id, m.address, m.role, m.muted_until, m.review_required_at, m.forum_banned_at, "
-                "m.nickname, m.nickname_custom, m.nickname_set_at, m.age_range, m.age_set_at, m.votes_hidden, "
+                "m.nickname, m.nickname_custom, m.nickname_set_at, m.age_range, m.age_set_at, m.votes_hidden, m.language, "
+                f"{_TASTES.format(m='m')}, "
                 "s.method FROM forum_sessions s "
                 "JOIN forum_members m ON m.id = s.member_id WHERE s.token_hash = %s "
                 "AND s.revoked_at IS NULL AND s.expires_at > %s AND m.chain = %s",
@@ -449,7 +460,9 @@ class Forum:
         """Lo que la web necesita saber de las cuentas de este servidor."""
         return {"single_signature": self.sign_in_proof is not None, "pay_permit": True,
                 # La lista de votos de cada quien solo la ve su dueño, con sesión.
-                "owner_votes": True}
+                "owner_votes": True,
+                # Cuántos gustos caben; con esto la web sabe que puede ofrecerlos.
+                "max_tastes": account.MAX_TASTES}
 
     def set_age(self, member: dict | None, years: int, now: datetime | None = None) -> dict | None:
         """Guarda el rango de edad, nunca la edad. Con menos de 13 no hay cuenta:
@@ -463,7 +476,7 @@ class Forum:
         if current is not None and chosen != current and now < since + account.AGE_AGAIN:
             raise ForumError(409, "age_set", "You already answered this. You can change it 30 days after answering.")
         if chosen is None:
-            self._close_account(member)
+            self._close_account(member, now)
             return None
         if chosen != current:
             with self.pool.connection() as conn:
@@ -471,22 +484,84 @@ class Forum:
                              (chosen, now, member["id"]))
         return self.me({**member, "age_range": chosen, "age_set_at": now})
 
-    def _close_account(self, member: dict) -> None:
-        """Quita la cuenta. Si la wallet ya había escrito algo, su fila se queda
-        (los mensajes la necesitan) pero sin apodo ni edad."""
+    def _close_account(self, member: dict, now: datetime, keep_age: bool = False) -> None:
+        """Quita la cuenta: sesiones, apodo, gustos, idioma, reacciones y voto
+        oculto. Si la wallet ya había escrito algo, o el equipo la frenó, su fila se queda (los
+        mensajes y la moderación la necesitan) pero sin nada de eso.
+
+        Con `keep_age` el rango de edad se queda hasta cumplir 30 días de
+        contestado: si no, borrar la cuenta serviría para contestar otra edad."""
         with self.pool.connection() as conn:
             conn.execute("DELETE FROM forum_sessions WHERE member_id = %s", (member["id"],))
+            conn.execute("DELETE FROM member_tastes WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM forum_reactions WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM quick_reports WHERE member_id = %s", (member["id"],))
             conn.execute("UPDATE forum_members SET nickname = NULL, nickname_key = NULL, nickname_custom = false, "
-                         "nickname_set_at = NULL, age_range = NULL, age_set_at = NULL, votes_hidden = false "
-                         "WHERE id = %s", (member["id"],))
+                         "nickname_set_at = NULL, votes_hidden = false, language = NULL, closed_at = %s "
+                         "WHERE id = %s", (now, member["id"]))
+            if not keep_age:
+                conn.execute("UPDATE forum_members SET age_range = NULL, age_set_at = NULL WHERE id = %s",
+                             (member["id"],))
+            self._forget_closed(conn, now)
+
+    @staticmethod
+    def _forget_closed(conn: Connection, now: datetime) -> None:
+        """Lo que queda de las cuentas borradas: el rango de edad se va a los 30
+        días de contestado, y la fila entera si nada más la necesita."""
+        gone = conn.execute(
+            "UPDATE forum_members SET age_range = NULL, age_set_at = NULL "
+            "WHERE closed_at IS NOT NULL AND (age_set_at IS NULL OR age_set_at <= %s) "
+            "RETURNING id", (now - account.AGE_AGAIN,)).fetchall()
+        for row in gone:
             try:
                 with conn.transaction():
-                    conn.execute("DELETE FROM forum_members WHERE id = %s AND role = 'fan' AND muted_until IS NULL "
-                                 "AND review_required_at IS NULL AND forum_banned_at IS NULL", (member["id"],))
+                    deleted = conn.execute(
+                        "DELETE FROM forum_members WHERE id = %s AND role = 'fan' AND muted_until IS NULL "
+                        "AND review_required_at IS NULL AND forum_banned_at IS NULL RETURNING id", (row["id"],)).fetchone()
             except errors.ForeignKeyViolation:
-                pass
+                deleted = None
+            if deleted is None:  # se queda por sus mensajes: ya no hay nada más que revisar
+                conn.execute("UPDATE forum_members SET closed_at = NULL WHERE id = %s", (row["id"],))
+
+    def delete_account(self, member: dict | None, now: datetime | None = None) -> None:
+        """La persona borra su cuenta (docs/CUENTA.md). Sus votos se quedan: están
+        en XRPL. Sus mensajes también, sin apodo; se retiran uno por uno."""
+        self._close_account(self._require(member), _now(now), keep_age=True)
+
+    # ---- Gustos e idioma ----
+
+    def taste_options(self) -> list[dict]:
+        """Los temas que se pueden elegir: las comunidades con algún ranking abierto."""
+        with self.pool.connection() as conn:
+            return conn.execute(
+                "SELECT c.slug::text AS slug, c.name FROM nodes c WHERE c.retired_at IS NULL AND c.slug <> %s "
+                "AND EXISTS (SELECT 1 FROM rankings r WHERE r.community_id = c.id AND r.status <> 'archived') "
+                "ORDER BY c.name, c.slug", (paradigma.GENERAL_COMMUNITY,)).fetchall()
+
+    def set_tastes(self, member: dict | None, tastes: list[str]) -> dict:
+        """Guarda hasta tres gustos, los que la persona eligió. Una lista vacía los borra."""
+        member = self._require(member)
+        wanted = list(dict.fromkeys(tastes))
+        if len(wanted) > account.MAX_TASTES:
+            raise ForumError(422, "too_many_tastes", f"Choose up to {account.MAX_TASTES} topics")
+        if not set(wanted) <= {o["slug"] for o in self.taste_options()}:
+            raise ForumError(422, "bad_taste", "One of those topics isn't in the catalog anymore")
+        with self.pool.connection() as conn:
+            conn.execute("DELETE FROM member_tastes WHERE member_id = %s", (member["id"],))
+            conn.execute("INSERT INTO member_tastes (member_id, node_id) "
+                         "SELECT %s, id FROM nodes WHERE slug = ANY(%s) AND retired_at IS NULL AND EXISTS "
+                         "(SELECT 1 FROM rankings r WHERE r.community_id = nodes.id)", (member["id"], wanted))
+        return self.me({**member, "tastes": sorted(wanted)})
+
+    def set_language(self, member: dict | None, lang: str | None) -> dict:
+        """Recuerda el idioma en que la persona usa el sitio, o lo borra con None."""
+        member = self._require(member)
+        code = None if lang is None else lang.strip().lower()
+        if code is not None and code not in SITE_LANGS:
+            raise ForumError(422, "bad_lang", "That language isn't on the site")
+        with self.pool.connection() as conn:
+            conn.execute("UPDATE forum_members SET language = %s WHERE id = %s", (code, member["id"]))
+        return self.me({**member, "language": code})
 
     def set_nickname(self, member: dict | None, raw: str, now: datetime | None = None) -> dict:
         now = _now(now)
@@ -544,14 +619,15 @@ class Forum:
         return {"address": address, "nickname": name}
 
     def identities(self, addresses: list[str]) -> dict[str, dict]:
-        """El apodo público de varias wallets. Las que no tienen cuenta no salen."""
+        """Lo público de varias cuentas: el apodo y, si lo guardaron, el idioma. Los
+        gustos nunca. Las wallets sin cuenta no salen."""
         wanted = list(dict.fromkeys(a for a in addresses if _ADDRESS.match(a)))[:MAX_IDENTITIES]
         if not wanted:
             return {}
         with self.pool.connection() as conn:
-            rows = conn.execute("SELECT address, nickname FROM forum_members WHERE chain = %s "
+            rows = conn.execute("SELECT address, nickname, language FROM forum_members WHERE chain = %s "
                                 "AND address = ANY(%s) AND nickname IS NOT NULL", (self.chain, wanted)).fetchall()
-        return {r["address"]: {"nickname": r["nickname"]} for r in rows}
+        return {r["address"]: {"nickname": r["nickname"], "language": r["language"]} for r in rows}
 
     def payment_permit(self, member: dict | None, address: str) -> dict:
         """¿Puede pagar esta cuenta? La web lo pregunta justo antes de cada pago.

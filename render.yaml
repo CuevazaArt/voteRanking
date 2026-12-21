@@ -55,3 +55,7 @@ services:
       # una sola firma; sin ella la web pide dos, como antes (docs/CUENTA.md).
       - key: VR_XAMAN_API_KEY
         sync: false
+      # El reporte de un toque (docs/REPORTE_RAPIDO.md). Con 1 se enciende. BORRADOR:
+      # antes de abrir al público lo revisa un abogado.
+      - key: VR_REPORTE_RAPIDO
+        sync: false

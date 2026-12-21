@@ -85,6 +85,9 @@ class QuickReports:
         now = _now(now)
         if not self.enabled:
             raise ForumError(404, "not_found", "Quick reports are off")
+        if member is not None and Forum._paused(member, now):
+            # La pausa dice que mientras dure no se puede reportar.
+            raise ForumError(403, "muted", f"Your wallet is paused until {_iso(member['muted_until'])}")
         with self.pool.connection() as conn:
             purge(conn, now, self.rules.keep_days)
             if kind in ("ranking", "candidate"):
