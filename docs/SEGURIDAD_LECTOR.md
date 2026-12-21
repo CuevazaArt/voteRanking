@@ -40,3 +40,7 @@ Endurecimiento acordado con Juan ("endureceremos durante la alpha activa y beta"
 - **Respaldo diario cifrado** (M1): `.github/workflows/respaldo.yml` guarda cada día un `pg_dump` cifrado con AES-256 como artefacto por 14 días. Necesita `RESPALDO_DATABASE_URL` (mejor un rol de solo lectura) y `RESPALDO_FRASE`. El repositorio es público, por eso la copia nunca sale sin cifrar.
 - **Sesión de equipo de 12 horas** (A4): moderadores y admin vuelven a firmar cada 12 horas; los fans siguen con 30 días.
 - **Cupo aparte para avisos legales** (M2): los mensajes de retiro y privacidad tienen su propio tope diario (100), así que llenar el formulario con otros motivos no los bloquea.
+
+## La cuenta del fan (21 de diciembre de 2026)
+
+Entrar con una sola firma, el comprobante de Xaman y el permiso para pagar tienen su propio documento, con la tabla de qué se revisa y qué ataque frena: [CUENTA.md](CUENTA.md).

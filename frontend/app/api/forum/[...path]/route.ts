@@ -11,7 +11,7 @@ import { rutaDelLector } from "@/lib/rutasDelForo";
 const INDEXER = process.env.INDEXER_URL ?? process.env.NEXT_PUBLIC_INDEXER_URL ?? "";
 const COOKIE = "vr_forum";
 const COOKIE_PATH = "/api/forum";
-const SIGN_IN = new Set(["sign-in", "sign-in/practice"]);
+const SIGN_IN = new Set(["sign-in", "sign-in/practice", "sign-in/receipt"]);
 
 type Ctx = { params: Promise<{ path: string[] }> };
 
@@ -65,10 +65,13 @@ async function relay(req: NextRequest, { params }: Ctx) {
   // contacto solo guarda de eso una huella que cambia cada día (docs/CONTACTO.md).
   if (write) Object.assign(headers, cabecerasDelPuente(process.env.VR_BRIDGE_KEY, req.headers));
 
+  const joined = parts.join("/");
   let upstream: Response;
   try {
     upstream = await fetch(url, { method: req.method, headers, body, cache: "no-store" });
   } catch {
+    // Salir siempre funciona en este navegador, aunque el servidor no conteste.
+    if (joined === "sign-out") return signedOut(NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } }));
     return fail(503, "no_server", "The forum server isn't responding right now. Try again in a moment.");
   }
   const text = await upstream.text();
@@ -79,7 +82,6 @@ async function relay(req: NextRequest, { params }: Ctx) {
     return fail(502, "bad_server", "The forum server sent a response we couldn't understand");
   }
 
-  const joined = parts.join("/");
   // Al entrar, el token pasa a la cookie y se quita de la respuesta.
   if (upstream.ok && SIGN_IN.has(joined) && data && typeof data === "object" && "token" in data) {
     const { token: fresh, expires_at, ...rest } = data as { token: string; expires_at: string };
@@ -92,10 +94,13 @@ async function relay(req: NextRequest, { params }: Ctx) {
   }
   const res = NextResponse.json(data, { status: upstream.status, headers: { "Cache-Control": "no-store" } });
   // Al salir, o si la sesión ya no vale, se borra la cookie.
-  const expired = joined === "me" && token && (data as { member?: unknown } | null)?.member === null;
-  if (joined === "sign-out" || expired) {
-    res.cookies.set(COOKIE, "", { httpOnly: true, path: COOKIE_PATH, maxAge: 0 });
-  }
+  // Lo mismo si la cuenta se cerró por la edad (docs/CUENTA.md).
+  const expired = (joined === "me" || joined === "account/age") && upstream.ok && token && (data as { member?: unknown } | null)?.member === null;
+  return joined === "sign-out" || expired ? signedOut(res) : res;
+}
+
+function signedOut(res: NextResponse): NextResponse {
+  res.cookies.set(COOKIE, "", { httpOnly: true, path: COOKIE_PATH, maxAge: 0 });
   return res;
 }
 

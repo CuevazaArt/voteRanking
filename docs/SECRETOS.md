@@ -13,6 +13,7 @@ Dos: **`DATABASE_URL`**, la conexión a Neon que usa el lector en Render, y **`V
 | `VR_PROJECT_ACCOUNT`, `VR_ADMIN_WALLETS` | No: direcciones públicas | Render |
 | `VR_XRPL_URL`, `VR_CHAINS`, `VR_COST_UNIT_DROPS` y demás `VR_*` | No: reglas y ajustes | `render.yaml` |
 | `NEXT_PUBLIC_XAMAN_API_KEY` | No: pública por diseño, va en el navegador | Vercel |
+| `VR_XAMAN_API_KEY` | No: el mismo valor de la fila anterior | Render (docs/CUENTA.md) |
 | `NEXT_PUBLIC_INDEXER_URL`, `NEXT_PUBLIC_SITE_URL`, `INDEXER_URL` | No: direcciones | Vercel |
 | `TEST_DATABASE_URL` | No: base desechable de las pruebas | `.github/workflows/ci.yml` |
 

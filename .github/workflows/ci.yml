@@ -53,6 +53,36 @@ jobs:
       - name: Revisar en un navegador de verdad
         run: npm run test:navegador
 
+  # La cuenta del fan con la librería de Xaman y un Xaman de mentira. Va aparte
+  # porque necesita el sitio compilado con una clave de Xaman (esta es inventada).
+  cuenta:
+    name: Web (cuenta con una firma)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_PUBLIC_XAMAN_API_KEY: 6b0b1c1e-0000-4000-8000-0000000000aa
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/package.json
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Conectar, entrar, edad, apodo y salir
+        run: npm run test:cuenta
+      - name: Guardar las capturas
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: capturas-cuenta
+          path: frontend/capturas
+          retention-days: 7
+
   lector:
     name: Lector (Python)
     runs-on: ubuntu-latest

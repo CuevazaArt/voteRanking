@@ -2,6 +2,7 @@
 import { useZonaLocal } from "@/components/Fecha";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
+import Identidad from "@/components/Identidad";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import { useTraducible } from "@/components/Traducible";
 import {
@@ -9,8 +10,6 @@ import {
 } from "@/lib/forum";
 import { medir } from "@/components/Medicion";
 import { CuerpoDelMensaje, MarcaDeSancion } from "@/components/EstadoDelMensaje";
-
-const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 // Un hilo con sus mensajes. Los moderadores ven lo oculto y pueden actuar.
 export default function ForumThread({ id }: { id: number }) {
@@ -110,7 +109,7 @@ function PostItem({ post, first, now, threadId, onChange }: {
   return (
     <li className={post.hidden ? "post is-hidden" : "post"} id={`m${post.id}`}>
       <p className="post-meta">
-        <code>{short(post.author)}</code>
+        <Identidad address={post.author} />
         {post.author_role !== "fan" && <span className="role">{todos.foro.roles[post.author_role]}</span>}
         <MarcaDeSancion post={post} />
         <span>{(first ? t.abrio : t.respondio)(ago(post.created_at, now, todos, zona))}</span>

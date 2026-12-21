@@ -69,7 +69,8 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
     p === "minimo" ? t.problemas.minimo(limits.min)
       : p === "maximo" ? t.problemas.maximo(limits.max)
         : t.problemas[p];
-  const blocked = !practice && !projectAccount;
+  const menor = wallet.member?.age === "teen";
+  const blocked = menor || (!practice && !projectAccount);
 
   async function support(event: FormEvent) {
     event.preventDefault();
@@ -97,6 +98,7 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
           setStep("choose"); setError(t.firma.sinFirma);
           return;
         }
+        await wallet.askToPay(); // 18 años para pagar (docs/CUENTA.md)
         const result = await wallet.connector.signAndSubmit(
           wallet.chain, transaccionDeApoyo(projectAccount, leido.unidades),
           (p) => { if (live()) setPrompt(p); },
@@ -164,7 +166,7 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
           )}
 
           <p className="note">{practice ? t.panel.dePractica : t.panel.deTestnet}</p>
-          {blocked && <p className="sheet-error">{t.panel.sinCuenta}</p>}
+          {blocked && <p className="sheet-error">{menor ? todos.cuenta.edad.sinApoyos : t.panel.sinCuenta}</p>}
 
           {!wallet.account ? (
             <div className="support-go">

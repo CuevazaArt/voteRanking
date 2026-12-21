@@ -17,4 +17,4 @@ export function activeWallet(family: ChainFamily): WalletConnector {
 }
 
 export { WalletProblem } from "./types";
-export type { SignPrompt, SignResult, VoteRequest, WalletConnector, WalletProblemCode } from "./types";
+export type { SignedIn, SignPrompt, SignResult, VoteRequest, WalletConnector, WalletProblemCode } from "./types";

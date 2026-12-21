@@ -18,6 +18,11 @@ export type Member = {
   /** Solo en /me: la escalera de alcance (2ª falta: revisión previa; 3ª: fuera del foro). */
   review_required?: boolean;
   forum_banned?: boolean;
+  /** Solo la propia persona: su apodo, si lo escribió ella, y su rango de edad
+   * (null: no ha contestado). Un lector anterior no los manda (docs/CUENTA.md). */
+  nickname?: string | null;
+  nickname_custom?: boolean;
+  age?: "teen" | "adult" | null;
 };
 
 /** "comments": el hilo de comentarios de un ranking (docs/COMENTARIOS.md). */
@@ -157,6 +162,7 @@ export const LOG_ACTIONS = [
   "hide", "restore", "lock", "unlock", "auto_hide", "set_role", "mute", "unmute", "ranking_created",
   "round_opened", "nomination_approved", "nomination_merged", "nomination_rejected", "round_closed", "list_anchored",
   "translation_saved", "fault", "remove", "approve", "warn_wallets", "ban_wallets", "lift_sanction", "unlist_funder",
+  "nickname_reset",
 ] as const;
 
 /** Por qué el equipo retira un mensaje al recibir el aviso (escalera de alcance). */
@@ -179,6 +185,9 @@ export const FORUM_CODES = [
   "rate_limited", "chain_unavailable", "no_chain", "no_server", "bad_origin", "bridge_only", "too_big", "bad_server",
   "grouping_ranking", "translation_off", "translation_limit", "translation_month", "translation_failed", "bad_lang",
   "archived", "comments_hidden", "banned", "forum_banned", "under_review",
+  "single_off", "bad_receipt", "old_receipt", "receipt_unavailable", "wrong_network", "wrong_wallet",
+  "bad_age", "age_set", "age_required", "pay_age",
+  "nickname_length", "nickname_letters", "nickname_taken", "nickname_reserved", "nickname_soon",
 ] as const;
 
 const RANK: Record<Role, number> = { fan: 0, moderator: 1, admin: 2 };
