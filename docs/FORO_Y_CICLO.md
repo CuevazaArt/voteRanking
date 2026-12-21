@@ -1,5 +1,7 @@
 # Foro y ciclo
 
+> **Nombre visible.** Desde el 21 de diciembre de 2026 el foro se llama **Jury Room** (Sala del jurado), por decisión de Juan: ahí el fan es el jurado que propone, discute y defiende a su favorito. Aquí se le sigue diciendo "foro", que es como se llama en el código, y su dirección sigue siendo `/forum` para no romper enlaces. Ver la sección 9.
+
 El foro propio de voteRanking y el ciclo de vida de cada ranking, de la postulación a la lista final con su huella en XRPL. Construido en diciembre de 2026, sin cuentas todavía: lo que depende de Xaman y de la Testnet está escrito pero **falta probarlo de verdad** (ver "Lo que falta verificar").
 
 ## 1. Lo que decidió Juan (13 de diciembre de 2026, "Construye con las cuatro")
@@ -63,3 +65,33 @@ Cada una de estas acciones (pausas, ocultados, decisiones) sigue quedando en el 
 - La publicación real de la huella desde Xaman y su revisión en la Testnet.
 - El aspecto en pantalla de las páginas del foro y de la cinta del ciclo.
 - Wallets que firman con llave regular: hoy no pueden entrar.
+
+## 8. Conversaciones fáciles de seguir (21 de diciembre de 2026)
+
+Punto 47 de la revisión de la alpha.
+
+**La portada del foro.** Cada hilo es una tarjeta con el color de su comunidad y el dibujo de quien va arriba hoy en su ranking. Se ve cómo empieza, cuántas personas conversan, cuántos mensajes hubo en el último día y cuántos son nuevos para quien mira. Se filtra por tipo y por tema, y se ordena por actividad, por fecha o por número de mensajes.
+
+**Un hilo.** Un mensaje y todo lo que se le contestó forman una **rama**, con un solo nivel de sangría: con más, en un celular no queda ancho para leer. Cuando alguien contesta a otra respuesta, se dice en palabras ("contesta a rAbC…wXyZ") con un enlace. Una rama larga enseña tres respuestas y un botón para las demás. Las ramas se pliegan una por una o todas, se ordenan de tres maneras, y un botón lleva de un mensaje nuevo al siguiente. Cada mensaje tiene su dirección (`#m123`).
+
+**Qué cambia en la base.** La migración `0020_respuestas.sql` agrega dos columnas a `forum_posts`: `reply_to` (a cuál contesta) y `branch_id` (cuál abrió la rama). Solo agrega; los mensajes de antes quedan sin respuesta asignada. Para quitarla, las instrucciones están dentro del archivo. Contestar al mensaje que abre el hilo es contestar al hilo.
+
+**Lo nuevo desde la última visita** se guarda solo en el navegador (`vr-foro-visto`, hasta 200 hilos). Ningún servidor sabe qué leyó cada quien.
+
+**No cambió:** leer sin wallet, los límites diarios, los reportes, la moderación, la escalera de alcance y la traducción. No se puede contestar a un mensaje oculto, retirado o en espera.
+
+**Con un lector anterior** la web sigue funcionando: sin `reply_to` no se ofrece contestar a un mensaje, y el orden y el filtro los hace el navegador.
+
+**Por decidir (Juan):** reacciones a los mensajes y mostrar a qué candidato apoya quien escribe. Las dos piden datos nuevos.
+
+Piezas: `lib/conversacion.ts` (ramas, orden, lo nuevo), `components/Conversacion.tsx`, `components/ThreadCard.tsx`, `ForumHome.tsx`, `ForumThread.tsx`. Pruebas: `lib/conversacion.test.ts`, `navegador/foro.test.ts` e `indexer/tests/test_conversacion.py`.
+
+## 9. El nombre: Jury Room
+
+| Inglés | Español | Japonés | Coreano | Portugués | Alemán |
+| --- | --- | --- | --- | --- | --- |
+| Jury Room | Sala del jurado | 審査員ルーム | 심사위원실 | Sala do júri | Jury-Raum |
+
+- Las traducciones son **borradores**: falta el oído de alguien nativo.
+- **Textos legales: borrador pendiente.** Los términos, la privacidad y la política de contenido (`frontend/lib/legales/` y `docs/legal/`) todavía dicen "foro". No se cambiaron aquí; quien los revise debe decidir si dicen "Jury Room (el foro)" y dónde.
+- Los avisos que el lector manda en inglés como respaldo siguen diciendo "forum"; la web enseña los suyos.

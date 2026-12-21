@@ -28,6 +28,7 @@ import {
 import { familiaDe, hermanosDe, papel, porRegion } from "@/lib/familia";
 import { alternativas, conIdioma, idiomaDe, textos, type Textos } from "@/lib/i18n";
 import { colorEn, colorFor, coloresDeRanking } from "@/lib/palette";
+import { enlaceDelHistorico } from "@/lib/pasadas";
 import { placeShown, withPlaces } from "@/lib/places";
 import { idiomaDeRegion, regionDeIdioma } from "@/lib/regiones";
 import { siguientes } from "@/lib/siguiente";
@@ -35,7 +36,9 @@ import type { RankingInfo, SeasonInfo } from "@/lib/types";
 import { esAutomatica, idiomaOriginal } from "@/lib/traduccion";
 
 type Params = Promise<{ lang: string; community: string; ranking: string }>;
-type SearchParams = Promise<{ vista?: string | string[]; temporada?: string | string[] }>;
+// `vista` y `temporada` son los nombres viejos, en español, de lo mismo: los
+// enlaces que ya se compartieron siguen funcionando.
+type SearchParams = Promise<Partial<Record<"view" | "season" | "vista" | "temporada", string | string[]>>>;
 
 function seasonState(s: SeasonInfo, now: number): "current" | "upcoming" | "closed" {
   if (Date.parse(s.starts_at) > now) return "upcoming";
@@ -123,7 +126,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
   const todos = textos(lang);
   const t = todos.ranking;
   const query = await searchParams;
-  const view = parseView(query.vista);
+  const view = parseView(query.view ?? query.vista);
   const infoLoaded = await fetchRankingInfo(community, ranking, lang);
   const info = infoLoaded.data;
   if (!info) notFound();
@@ -131,7 +134,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
   const now = Date.now();
   const started = info.seasons.filter((s) => Date.parse(s.starts_at) <= now);
   const current = started.find((s) => seasonState(s, now) === "current") ?? started[started.length - 1];
-  const asked = parseSeason(query.temporada);
+  const asked = parseSeason(query.season ?? query.temporada);
   const season = (view === "today" && asked && started.find((s) => s.number === asked)) || current;
   const seasonNumber = season && season.number !== current?.number ? season.number : undefined;
 
@@ -175,8 +178,12 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
   const until = Math.floor(Math.min(now, season?.ends_at ? Date.parse(season.ends_at) : now) / 1000);
   const unit = info.cost_unit ?? config.data.cost_unit_drops;
   // Se vota sobre la tabla de la temporada que corre, no sobre el histórico ni una temporada pasada.
-  const open = Boolean(current && seasonState(current, now) === "current");
-  const votable = current && view === "today" && seasonNumber === undefined;
+  // Un ranking archivado tampoco recibe votos, aunque su temporada siga en el
+  // calendario: el lector los rechaza, y un voto pagado se perdería.
+  const archivado = info.status === "archived";
+  const open = !archivado && Boolean(current && seasonState(current, now) === "current");
+  const votable = !archivado && current && view === "today" && seasonNumber === undefined;
+  const pasadas = enlaceDelHistorico({ community, ranking });
   const col = t.grafica.columnas;
   // En el que agrupa, cada barra se parte por región.
   const series = agrupa ? porRegion(rows.data, regiones) : [];
@@ -237,7 +244,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
           <ul className="chips">
             {started.map((s) => (
               <li key={s.number}>
-                <Enlace className="chip" href={s.number === current?.number ? base : `${base}?temporada=${s.number}`}
+                <Enlace className="chip" href={s.number === current?.number ? base : `${base}?season=${s.number}`}
                         aria-current={s.number === season?.number ? "page" : undefined}>{s.number}</Enlace>
               </li>
             ))}
@@ -276,6 +283,10 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
             ))}
           </ul>
         </section>
+      ) : archivado ? (
+        <p className="note">
+          <Rico frase={todos.historico.yaNoSeVota} con={{ pasadas: (texto) => <Enlace href={pasadas}>{texto}</Enlace> }} />
+        </p>
       ) : votable ? (
         <VoteArena
           community={community} ranking={ranking} title={info.title} rows={rows.data}
@@ -374,6 +385,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
             </tbody>
           </table>
         </div>
+        <p><Enlace href={pasadas}>{todos.historico.deEsteRanking}</Enlace></p>
       </section>}
 
       <ParadigmNote paradigm={config.data.paradigm} />

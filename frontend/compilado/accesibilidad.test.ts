@@ -37,6 +37,8 @@ export const PAGINAS: readonly string[] = [
   "/es/search?q=mago",
   "/es/network",
   "/es/forum",
+  "/es/past-votes",
+  "/en/past-votes",
   "/es/my-votes",
   "/es/contact",
   "/es/guide/wallet",

@@ -254,3 +254,64 @@ export type Departed = {
 };
 
 export type Loaded<T> = { data: T; demo: boolean };
+
+// ---- El histórico: las votaciones que ya terminaron (docs/HISTORICO.md) ----
+
+/** El resultado final de un ranking en una temporada, tal como se guardó al cerrar. */
+export type PastResult = {
+  i18n?: MarcasDeTraduccion;
+  lang_of?: Partial<Record<string, string>>;
+  community: string;
+  community_name?: string;
+  ranking: string;
+  title: string;
+  status: string;
+  region?: string | null;
+  region_name?: string | null;
+  season: number;
+  starts_at: string;
+  ends_at: string;
+  hash: string;
+  total_votes: number;
+  fans: number;
+  rows: PastRow[];
+};
+
+export type PastRow = {
+  position: number;
+  candidate: string;
+  name?: string;
+  votes: number;
+  free_votes: number;
+  paid_votes: number;
+  fans: number;
+  rank?: number;
+  tied?: boolean;
+};
+
+export type ArchivedRanking = {
+  lang_of?: Partial<Record<string, string>>;
+  community: string;
+  community_name?: string;
+  ranking: string;
+  title: string;
+  archived_at: string;
+  region?: string | null;
+  region_name?: string | null;
+  votes: number; // de todas sus temporadas
+  leader: { candidate: string; name?: string; votes: number } | null;
+};
+
+export type PastVotes = {
+  /** Las temporadas con resultados, la más nueva primero. `period` es el día en que empezó. */
+  periods: { period: string; number: number; starts_at: string; ends_at: string; rankings: number; votes: number }[];
+  /** La que se está viendo; null si no hay ninguna o si se ve un solo ranking. */
+  period: string | null;
+  running: { number: number; starts_at: string; ends_at: string; rankings: number; votes: number } | null;
+  communities: { community: string; community_name?: string; rankings: number }[];
+  results: PastResult[];
+  total: number;
+  limit: number;
+  offset: number;
+  archived: ArchivedRanking[];
+};
