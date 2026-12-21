@@ -121,7 +121,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             </ul>
           </section>
         ))}
-        <p><Enlace href="/network" className="button-link">{PORTADA.rankings.red}</Enlace></p>
+        <p><Enlace href="/galaxy" className="button-link">{PORTADA.rankings.red}</Enlace></p>
       </section>
 
       <section className="card" aria-labelledby="pulso-titulo">

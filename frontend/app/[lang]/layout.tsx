@@ -91,7 +91,7 @@ export default async function RootLayout({ children, params }: Props) {
             <ul>
               <li><Enlace href="/#tendencias">{nav.tendencias}</Enlace></li>
               <li><Enlace href="/#rankings">{nav.rankings}</Enlace></li>
-              <li><Enlace href="/network">{nav.red}</Enlace></li>
+              <li><Enlace href="/galaxy">{nav.red}</Enlace></li>
               <li><Enlace href="/search">{nav.buscar}</Enlace></li>
               <li><Enlace href="/forum">{nav.foro}</Enlace></li>
               <li><Enlace href="/guide/wallet">{nav.guia}</Enlace></li>

@@ -154,11 +154,11 @@ Además de lo que ya había (`/health`, `/config`, `/rankings`, `/timeline`):
 | `/votes/{cadena}/{tx}` | El veredicto de un pago de voto: si contó, de qué tipo fue, de dónde se movió y cómo quedó su candidato; o por qué no contó. `found: false` mientras el lector no lo lee. La web lo usa para confirmar el voto recién firmado. |
 | `/network` | La red completa: nodos, rankings y relaciones vigentes. |
 | `/rankings/{comunidad}/{ranking}/radar` | El ranking y sus dimensiones hermanas lado a lado: qué parte de los votos de cada eje tiene cada candidato. Acepta `?view=alltime`. |
-| `/search?q=` | Buscador de rankings, candidatos y nodos. No distingue acentos ni mayúsculas; primero lo que empieza con lo escrito. |
+| `/search?q=` | Buscador de rankings, candidatos y nodos. No distingue acentos ni mayúsculas; primero lo que empieza con lo escrito. Con `&ids=node:12,ranking:3` suma la ficha de lo que la web ya encontró en otro idioma o con un error de dedo ([BUSQUEDA.md](BUSQUEDA.md)). |
 | `/trends?days=7` | Tendencias de la portada, ordenadas por su puntaje (votos y fans recientes que se enfrían, cambio de líder, rankings nuevos), con su podio y quién subió más en esos días. Ver [PORTADA.md](PORTADA.md). |
 | `/home` | La portada: el ranking general de temas, cada tema con su ranking más votado y su líder, y el pulso de los últimos votos. Un tema que se despide trae `leaves_at`; los que salieron hace poco vienen en `departed`. |
 
-El explorador de la web (portada, buscador, páginas de ranking y la red) usa todo esto. Mientras no haya lector encendido, la web muestra datos de demostración y lo avisa.
+El explorador de la web (portada, buscador, páginas de ranking y [La Galaxia](GALAXIA.md)) usa todo esto. Mientras no haya lector encendido, la web muestra datos de demostración y lo avisa.
 
 ## 6. Cuidado con las horas gratis de Neon
 

@@ -2,7 +2,7 @@
 import EChartsReactCore from "echarts-for-react/lib/core";
 import type { EChartsReactProps } from "echarts-for-react/lib/types";
 import * as echarts from "echarts/core";
-import { BarChart, GraphChart, LineChart, RadarChart, ScatterChart } from "echarts/charts";
+import { BarChart, EffectScatterChart, GraphChart, LineChart, LinesChart, RadarChart, ScatterChart } from "echarts/charts";
 import {
   DataZoomComponent, GridComponent, LegendComponent, RadarComponent, TooltipComponent,
 } from "echarts/components";
@@ -14,13 +14,14 @@ import { CanvasRenderer } from "echarts/renderers";
 // componente (p. ej. "pie" o "visualMap"), hay que sumarlo aquí o no se pinta.
 //
 // - Series: barras (RankingBars, RadarChart con pocos ejes), líneas
-//   (PositionsChart), radar (RadarChart), red (NetworkGraph) y puntos
+//   (PositionsChart), radar (RadarChart), red (NetworkGraph, con las
+//   luces que viajan, "lines", y los que laten, "effectScatter") y puntos
 //   (TimelineChart, la gráfica de la portada).
 // - Componentes: tooltip (trae el axisPointer), leyenda (también la que se
 //   desplaza), rejilla con ejes, radar y dataZoom (deslizador y rueda).
 // - LabelLayout: "labelLayout: { hideOverlap }" de la red.
 echarts.use([
-  BarChart, GraphChart, LineChart, RadarChart, ScatterChart,
+  BarChart, EffectScatterChart, GraphChart, LineChart, LinesChart, RadarChart, ScatterChart,
   DataZoomComponent, GridComponent, LegendComponent, RadarComponent, TooltipComponent,
   LabelLayout, CanvasRenderer,
 ]);

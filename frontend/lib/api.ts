@@ -56,9 +56,9 @@ function delServidor(init: RequestInit): RequestInit {
   return llave ? { ...init, headers: { "X-VR-Puente": llave } } : init;
 }
 
-async function get<T>(path: string, fallback: () => T): Promise<Loaded<T>> {
+async function get<T>(path: string, fallback: () => T, revalidate = REVALIDATE_SECONDS): Promise<Loaded<T>> {
   try {
-    const res = await fetch(`${BASE}${path}`, delServidor(CACHED));
+    const res = await fetch(`${BASE}${path}`, delServidor({ ...CACHED, next: { revalidate } } as RequestInit));
     if (!res.ok) throw new Error(String(res.status));
     return { data: (await res.json()) as T, demo: false };
   } catch {
@@ -90,14 +90,20 @@ export const fetchTrends = (days = 7, limit = 6, lang?: string) =>
 // La portada: el ranking general de temas y el pulso para la fiesta.
 export const fetchHome = (lang?: string) => get<Home>(conIdioma("/home", lang), demoHome);
 
-export const fetchSearch = (query: string, lang?: string) =>
-  get<SearchResult>(conIdioma(`/search?q=${part(query)}`, lang), () => demoSearch(query));
+// `ids` pide también la ficha de lo que ya encontró la web (lib/busqueda.ts):
+// "node:12", "ranking:3". Un lector que no los conoce los ignora.
+export const fetchSearch = (query: string, lang?: string, ids: string[] = []) =>
+  get<SearchResult>(
+    conIdioma(`/search?q=${part(query)}&limit=50${ids.length ? `&ids=${part(ids.join(","))}` : ""}`, lang),
+    () => demoSearch(query),
+  );
 
-export const fetchNetwork = (lang?: string) => get<Network>(conIdioma("/network", lang), demoNetwork);
+export const fetchNetwork = (lang?: string, revalidate?: number) =>
+  get<Network>(conIdioma("/network", lang), demoNetwork, revalidate);
 
 // Solo los votos vigentes: un voto gratis que se movió ya no suma donde estaba.
-export const fetchTimeline = async (lang?: string): Promise<Loaded<TimelineVote[]>> => {
-  const loaded = await get<TimelineVote[]>(conIdioma("/timeline", lang), demoTimeline);
+export const fetchTimeline = async (lang?: string, limit?: number): Promise<Loaded<TimelineVote[]>> => {
+  const loaded = await get<TimelineVote[]>(conIdioma(`/timeline${limit ? `?limit=${limit}` : ""}`, lang), demoTimeline);
   return { ...loaded, data: loaded.data.filter((v) => v.in_force !== false) };
 };
 
