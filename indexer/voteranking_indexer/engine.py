@@ -467,6 +467,41 @@ def close_due_seasons(conn: Connection, as_of: datetime | None) -> int:
     return len(due)
 
 
+def keep_results(conn: Connection) -> int:
+    """Copia aparte los resultados finales, justo antes de olvidar la cadena.
+
+    Solo lo que tiene votos: tras un reinicio, las temporadas viejas se cierran
+    otra vez en cero, y un segundo reinicio no debe pisar con eso lo guardado.
+    Devuelve cuántas temporadas quedaron a salvo.
+    """
+    kept = conn.execute(
+        "INSERT INTO saved_results (season_id, taken_at, total_votes, fans, hash) "
+        "SELECT p.season_id, p.taken_at, p.total_votes, "
+        "       (SELECT count(DISTINCT v.wallet_id) FROM votes v WHERE v.season_id = p.season_id "
+        "          AND v.accepted AND v.replaced_at IS NULL), p.hash "
+        "FROM season_snapshots p WHERE p.total_votes > 0 "
+        "ON CONFLICT (season_id) DO UPDATE SET taken_at = excluded.taken_at, total_votes = excluded.total_votes, "
+        "  fans = excluded.fans, hash = excluded.hash, saved_at = now()"
+    ).rowcount
+    conn.execute("DELETE FROM saved_result_rows g USING season_snapshots p "
+                 "WHERE p.season_id = g.season_id AND p.total_votes > 0")
+    conn.execute(
+        "INSERT INTO saved_result_rows (season_id, candidate_id, position, votes, free_votes, paid_votes, fans) "
+        "SELECT x.season_id, x.candidate_id, x.position, x.votes, x.free_votes, x.paid_votes, x.fans "
+        "FROM season_snapshot_rows x JOIN season_snapshots p ON p.season_id = x.season_id WHERE p.total_votes > 0"
+    )
+    conn.execute(
+        "INSERT INTO saved_farewells (ranking_id, candidate_id, votes, total_votes) "
+        "SELECT DISTINCT ON (a.ranking_id) a.ranking_id, a.candidate_id, a.votes, "
+        "       sum(a.votes) OVER (PARTITION BY a.ranking_id) "
+        "FROM alltime_standings a JOIN rankings r ON r.id = a.ranking_id "
+        "WHERE r.status = 'archived' AND a.votes > 0 ORDER BY a.ranking_id, a.position "
+        "ON CONFLICT (ranking_id) DO UPDATE SET candidate_id = excluded.candidate_id, votes = excluded.votes, "
+        "  total_votes = excluded.total_votes, saved_at = now()"
+    )
+    return kept
+
+
 def rebuild(conn: Connection, rules: Rules, as_of: datetime | None) -> dict:
     """Borra todo lo calculado y lo vuelve a calcular repasando la bitácora.
 

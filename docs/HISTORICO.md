@@ -11,7 +11,7 @@ La página es `/{idioma}/archive`. Se llama **The Archive** (El Archivo) por dec
 - Filtros por temporada y por tema, y páginas de 24 resultados.
 - Desde cada resultado se va a la gráfica de cómo se movió esa temporada y a todas las temporadas de ese ranking.
 
-Los datos son las fotos que el lector ya tomaba al cerrar cada temporada (`season_snapshots`, docs/DATOS_EN_RED.md). No hay tablas nuevas ni migración.
+Los datos son las fotos que el lector ya tomaba al cerrar cada temporada (`season_snapshots`, docs/DATOS_EN_RED.md). Desde el 21 de diciembre de 2026 hay además una copia aparte para cuando la red de pruebas se reinicia (sección 5, migración 0024).
 
 **Hoy está vacía a propósito.** Al 21 de diciembre de 2026 ninguna temporada ha cerrado: la primera de los 43 rankings termina el 28 de febrero de 2027 (UTC). Mientras tanto la página dice cuándo llegará el primer resultado.
 
@@ -19,7 +19,8 @@ Los datos son las fotos que el lector ya tomaba al cerrar cada temporada (`seaso
 
 | Qué | Consecuencia |
 | --- | --- |
-| **Si la Testnet se reinicia, las fotos se borran** | El lector olvida la bitácora y todo lo calculado (`forget_chain`), y las votaciones pasadas se pierden. Conservarlas aparte es una decisión de Juan. |
+| La temporada que está en curso cuando la Testnet se reinicia | Sus votos se borran con la red y la temporada sigue desde cero. Solo se conservan las que ya cerraron (sección 5). |
+| La gráfica voto por voto de un resultado conservado | Se fue con la red. Queda el orden final. |
 | Las fotos se pueden rehacer | Un voto leído tarde, `rebuild` o una wallet expulsada después cambian un resultado pasado, y su huella. Publicar la huella en XRPL sigue abierto. |
 | Los nombres de entonces | Se enseñan los de hoy. |
 | Quién se retiró a media temporada | No sale en el orden final. |
@@ -33,3 +34,14 @@ Su página sigue abierta con su tabla, sus gráficas y sus temporadas. Antes seg
 - Lector: `indexer/voteranking_indexer/pasadas.py`, ruta `GET /past-votes`. Un lector anterior responde 404 y la página queda en su estado vacío.
 - Web: `app/[lang]/archive/page.tsx`, `lib/pasadas.ts`; textos en la sección `historico` de cada diccionario.
 - Pruebas: `indexer/tests/test_historico.py`, `lib/pasadas.test.ts` y las de accesibilidad.
+
+## 5. Si la Testnet se reinicia
+
+Decisión de Juan (21 de diciembre de 2026): "Guardarlos aparte".
+
+Cuando la red de pruebas se reinicia, el lector olvida todo lo leído de la cadena y vuelve a empezar (docs/DATOS_EN_RED.md). Justo antes, en la misma transacción, `engine.keep_results` copia a `saved_results` y `saved_result_rows` el resultado de cada temporada cerrada que tuvo votos, con su huella y sus fans, y a `saved_farewells` quién quedó arriba en cada ranking archivado. Solo se copian cuentas por candidato, igual que en las fotos: **ninguna wallet**.
+
+- **Qué se enseña.** La vista `past_results` usa la foto de la red de hoy; si falta o quedó en cero, usa la copia. Un segundo reinicio no pisa lo guardado con ceros.
+- **Cómo se nota.** `GET /past-votes` marca esos resultados con `saved: true` y la página lo dice: sus votos ya no están en la cadena y la huella no se puede comprobar ahí.
+- **`resync` a mano** hace la misma copia. Si la red no se había reiniciado, al releerla vuelven sus votos y manda su foto.
+- **Una expulsión posterior** ya no cambia un resultado guardado: sus votos no están para volver a contarlos.

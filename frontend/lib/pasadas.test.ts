@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  consultaDelLector, enlaceDelHistorico, ganadores, hayPasado, leerConsulta, parteDelPrimero,
+  consultaDelLector, enlaceDelHistorico, ganadores, hayPasado, leerConsulta, paginaDelResultado, parteDelPrimero,
 } from "./pasadas.ts";
 
 test("la dirección se lee sin confiar en ella", () => {
@@ -35,6 +35,12 @@ test("el primer lugar puede ser de varios o de nadie", () => {
   assert.deepEqual(ganadores([fila("a", 1, 3, 1), fila("b", 2, 3, 1)]).map((r) => r.candidate), ["a", "b"]);
   assert.deepEqual(ganadores([fila("a", 1, 0, 1), fila("b", 2, 0, 1)]), []);
   assert.equal(hayPasado({ periods: [] }), false);
+});
+
+test("un resultado guardado de una red reiniciada no lleva a una gráfica vacía", () => {
+  const r = { community: "science", ranking: "best", season: 2 };
+  assert.equal(paginaDelResultado(r), "/r/science/best?season=2");
+  assert.equal(paginaDelResultado({ ...r, saved: true }), "/r/science/best");
 });
 
 test("las barras se miden contra el primero", () => {
