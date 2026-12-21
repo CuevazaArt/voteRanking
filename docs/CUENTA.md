@@ -74,6 +74,8 @@ avatarSvg(wallet)                        // para imágenes de compartir
 
 **Qué alcanza a frenar el sitio y qué no.** Antes de cada pago, la web le pide permiso al servidor, que lo niega si la cuenta no dijo tener 18 o más. Eso frena los pagos hechos **desde nuestra web**. No frena un pago enviado directo a la cuenta del proyecto desde cualquier wallet, porque ese va por XRPL y no pasa por nosotros. Tampoco comprueba que la edad sea cierta. Hoy el lector cuenta esos pagos directos con las reglas de siempre: dejar de contarlos sería una regla nueva, y decide Juan.
 
+Ocultar los votos en el sitio es otro interruptor de la cuenta: [VOTO_OCULTO.md](VOTO_OCULTO.md).
+
 ## 7. Encenderlo
 
 1. **Render**, servicio `voteranking-lector` → Environment → `VR_XAMAN_API_KEY`, con el mismo valor que `NEXT_PUBLIC_XAMAN_API_KEY` en Vercel. No es secreta. El "API Secret" no se usa ni se guarda.

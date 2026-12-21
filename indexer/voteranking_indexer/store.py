@@ -88,6 +88,13 @@ def _iso(value: datetime | None) -> str | None:
     return None if value is None else value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
+# La wallet `w`, ¿oculta sus votos? Toda lectura pública que diga de quién es un
+# voto pasa por aquí (docs/VOTO_OCULTO.md).
+HIDDEN = ("EXISTS (SELECT 1 FROM forum_members hm WHERE hm.chain = w.chain "
+          "AND hm.address = w.address AND hm.votes_hidden)")
+VISIBLE_WALLET = f"CASE WHEN {HIDDEN} THEN NULL ELSE w.address END"
+
+
 class Store:
     def __init__(self, pool: ConnectionPool, rules: Rules, cursor_save_seconds: float = 3600) -> None:
         self.pool = pool
@@ -499,13 +506,35 @@ class Store:
             ],
         }
 
+    def votes_hidden(self, wallet: str, chain: str = "xrpl-testnet") -> bool:
+        """¿El dueño de esta wallet pidió que el sitio no diga cómo vota?"""
+        with self.pool.connection() as conn:
+            return conn.execute(
+                "SELECT EXISTS (SELECT 1 FROM forum_members WHERE chain = %s AND address = %s "
+                "AND votes_hidden) AS hidden", (chain, wallet)).fetchone()["hidden"]
+
+    def public_wallet_status(self, wallet: str, community: str, ranking: str,
+                             chain: str = "xrpl-testnet") -> dict:
+        """Lo que cualquiera puede preguntar de una wallet en un ranking. Con el
+        voto oculto no sale nada: ni cuántos votos lleva ni qué precio le toca,
+        que también lo delataría (docs/VOTO_OCULTO.md)."""
+        if self.votes_hidden(wallet, chain):
+            return {**self._no_status(), "hidden": True}
+        return {**self.wallet_status(wallet, community, ranking, chain), "hidden": False}
+
+    def _no_status(self) -> dict:
+        return {"votes": 0, "paid_votes": 0, "max_paid_votes": self.rules.max_paid_votes,
+                "next_cost_drops": 0, "next_cost_by_candidate": {}, "season": None, "free_vote": None,
+                "by_candidate": []}
+
     def wallet_status(self, wallet: str, community: str, ranking: str,
                       chain: str = "xrpl-testnet") -> dict:
         """Cómo va una wallet en la temporada que corre: cuántos votos lleva,
-        cuánto cuesta el siguiente y dónde está su voto gratis."""
-        empty = {"votes": 0, "paid_votes": 0, "max_paid_votes": self.rules.max_paid_votes,
-                 "next_cost_drops": 0, "next_cost_by_candidate": {}, "season": None, "free_vote": None,
-                 "by_candidate": []}
+        cuánto cuesta el siguiente y dónde está su voto gratis.
+
+        No mira si el voto es oculto: es para su dueño. Hacia afuera se usa
+        `public_wallet_status`."""
+        empty = self._no_status()
         with self.pool.connection() as conn:
             info = self._ranking(conn, community, ranking)
             if info is None:
@@ -579,8 +608,8 @@ class Store:
         wallet ahí (igual que `wallet_status`) y la tabla del ranking, para que
         la web arme la página "Mis votos" con una sola llamada.
 
-        Reúne por wallet lo que ya es público en la cadena y en cada ranking;
-        no guarda ni revela nada nuevo.
+        Es para su dueño, con sesión (GET /foro/cuenta/votos): el sitio no arma
+        la lista de votos de nadie más (docs/VOTO_OCULTO.md).
         """
         with self.pool.connection() as conn:
             found = conn.execute(
@@ -622,7 +651,7 @@ class Store:
             row = conn.execute(
                 "SELECT v.accepted, v.reason, v.kind, v.vote_number, v.cost, v.cast_at, "
                 "       v.moved_from_tx IS NOT NULL AS moved, cv.amount, cv.community, cv.ranking, "
-                "       cv.candidate, w.address AS wallet, s.number AS season, "
+                f"       cv.candidate, {VISIBLE_WALLET} AS wallet, s.number AS season, "
                 "       st.position, st.votes AS candidate_votes, pn.slug AS moved_from, "
                 # El lugar que se muestra: con los mismos votos, el mismo (1, 1, 3).
                 "       (SELECT count(*) + 1 FROM standings o WHERE o.season_id = st.season_id "
@@ -672,11 +701,12 @@ class Store:
 
         `in_force` es falso en un voto gratis que después se movió a otro
         candidato; `moved` es verdadero en el voto que llegó por un cambio.
+        `wallet` va vacía si su dueño oculta sus votos.
         """
         with self.pool.connection() as conn:
             rows = conn.execute(
                 "SELECT v.cast_at, v.chain, c.slug AS community, r.slug AS ranking, n.slug AS candidate, "
-                "       w.address AS wallet, v.kind, v.moved_from_tx IS NOT NULL AS moved, "
+                f"       {VISIBLE_WALLET} AS wallet, v.kind, v.moved_from_tx IS NOT NULL AS moved, "
                 "       v.replaced_at IS NULL AS in_force "
                 "FROM votes v JOIN wallets w ON w.id = v.wallet_id "
                 "JOIN rankings r ON r.id = v.ranking_id JOIN nodes c ON c.id = r.community_id "
@@ -690,7 +720,8 @@ class Store:
 
     def history(self, community: str, ranking: str, season: int | None = None) -> dict | None:
         """La historia de posiciones de una temporada: una fila cada vez que
-        un miembro cambió de posición o de votos."""
+        un miembro cambió de posición o de votos. `tx_hash` es el pago que lo
+        movió; va vacío si su dueño oculta sus votos, porque lleva a su wallet."""
         with self.pool.connection() as conn:
             info = self._ranking(conn, community, ranking)
             if info is None:
@@ -699,7 +730,10 @@ class Store:
             if current is None:
                 return {"season": None, "changes": []}
             rows = conn.execute(
-                "SELECT h.at, n.slug AS candidate, h.position, h.votes, h.chain, h.tx_hash "
+                "SELECT h.at, n.slug AS candidate, h.position, h.votes, h.chain, "
+                "       CASE WHEN EXISTS (SELECT 1 FROM chain_votes cv JOIN wallets w ON w.id = cv.wallet_id "
+                f"                        WHERE cv.chain = h.chain AND cv.tx_hash = h.tx_hash AND {HIDDEN}) "
+                "            THEN NULL ELSE h.tx_hash END AS tx_hash "
                 "FROM position_history h JOIN ranking_candidates rc ON rc.id = h.candidate_id "
                 "JOIN nodes n ON n.id = rc.node_id WHERE h.season_id = %s ORDER BY h.at, h.id",
                 (current["id"],),

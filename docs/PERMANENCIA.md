@@ -27,9 +27,9 @@ Los textos están en la sección `permanencia` de cada diccionario (`frontend/li
 
 ## La ruta nueva del lector
 
-`GET /wallets/{wallet}/votes?chain=xrpl-testnet&limit=30` devuelve, para una wallet, cada ranking donde tiene votos vigentes en la temporada que corre: el estado de la wallet ahí (el mismo de `GET /rankings/{comunidad}/{ranking}/wallets/{wallet}`) y la tabla de esa temporada. El límite máximo es 50 rankings. No cuenta los votos gratis que ya se movieron ni las temporadas cerradas.
+`GET /foro/cuenta/votos?limit=30` devuelve, para la wallet de la sesión, cada ranking donde tiene votos vigentes en la temporada que corre: el estado de la wallet ahí y la tabla de esa temporada. El límite máximo es 50 rankings. No cuenta los votos gratis que ya se movieron ni las temporadas cerradas.
 
-La web la llama solo desde el navegador, cuando alguien abre "Mis votos" con su wallet conectada, y no la guarda en caché.
+La web la llama solo desde el navegador, por el puente, cuando alguien abre "Mis votos" con su sesión, y no la guarda en caché. Al principio era una ruta pública por wallet; desde el 21 de diciembre de 2026 es solo de su dueño ([VOTO_OCULTO.md](VOTO_OCULTO.md)).
 
 ## Ver el voto en la cadena
 
@@ -43,7 +43,7 @@ El explorador enseña la dirección de la wallet y todo lo que ha firmado: se av
 
 ## Privacidad
 
-- La ruta no revela nada nuevo: los votos de una wallet ya son públicos en la cadena y, ranking por ranking, en el lector. Lo nuevo es que los reúne en una sola respuesta, para cualquier wallet que se pregunte. Si más adelante se quiere que solo la dueña de la wallet vea ese resumen, hace falta que la wallet firme una sesión, como en el foro. Es una decisión de Juan.
+- La lista de votos de cada quien solo la ve su dueño. Los votos siguen siendo públicos en la cadena, y ranking por ranking en el lector si la persona no los oculta.
 - "Qué cambió desde tu última visita" se compara en el navegador. La foto de cómo iban los favoritos se guarda solo ahí (`localStorage`, clave `vr-mis-votos:{wallet}`); ningún servidor sabe cuándo fue la última visita. Dentro de la misma pestaña se conserva la foto anterior, para que recargar la página no borre los cambios.
 - En modo práctica, "Mis votos" se arma con los votos guardados en el navegador y no llama a la ruta nueva.
 - La página `/mis-votos` pide a los buscadores que no la indexen: sin wallet no dice nada propio.

@@ -275,7 +275,19 @@ export default function VoteSheet({
             </div>
           )}
 
-          {step === "choose" && wallet.account && (
+          {/* Con el voto oculto, el sitio no sabe qué ofrecerle a quien no abrió su
+              sesión: ofrecer "gratis" a ciegas mandaría un pago que no cuenta. */}
+          {step === "choose" && wallet.account && status.hidden && (
+            <div className="choices">
+              <p>{todos.cuenta.oculto.entra}</p>
+              <button type="button" onClick={() => void wallet.connect()} disabled={wallet.busy} {...acercarse}>
+                {wallet.busy ? t.conectar.conectando : todos.cuenta.estado.vencida}
+              </button>
+              {wallet.error && <p className="sheet-error" role="alert">{wallet.error}</p>}
+            </div>
+          )}
+
+          {step === "choose" && wallet.account && !status.hidden && (
             <ul className="choices">
               {!practice && !statusKnown && (
                 <li className="note">{t.opciones.sinLector}</li>

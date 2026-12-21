@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getChain, type ChainInfo } from "@/lib/chains";
-import { alcanza, esDeOtraWallet, estadoDeCuenta, type EstadoDeCuenta, type ReglasDeCuenta, type Reto } from "@/lib/cuenta";
+import { alcanza, deDondeLeer, esDeOtraWallet, estadoDeCuenta, type EstadoDeCuenta, type ReglasDeCuenta, type Reto } from "@/lib/cuenta";
 import type { Member } from "@/lib/forum";
 import { forumApi, ForumProblem } from "@/lib/forumApi";
 import { activeWallet, type SignedIn, type WalletConnector } from "@/lib/wallets";
@@ -41,6 +41,8 @@ type Wallet = {
   available: boolean;
   setAvailable(si: boolean): void;
   ready: boolean;
+  /** De dónde se leen los votos de esta persona (docs/VOTO_OCULTO.md). */
+  votesFrom: ReturnType<typeof deDondeLeer>;
   refresh(): Promise<void>;
   /** Le pregunta al servidor si esta cuenta puede pagar. Lanza ForumProblem si
    * no puede (docs/CUENTA.md: 18 años). Con un lector anterior no pregunta. */
@@ -233,13 +235,14 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   const state = estadoDeCuenta(account, member);
   const address = account ?? member?.address ?? null;
+  const votesFrom = deDondeLeer(rules, member, address);
   const value = useMemo(
     () => ({
       account, address, state, busy, error, chain, connector, connect, disconnect, prepare,
-      member, setMember, rules, available, setAvailable, ready, refresh, askToPay, noAccount,
+      member, setMember, rules, available, setAvailable, ready, votesFrom, refresh, askToPay, noAccount,
     }),
     [account, address, state, busy, error, chain, connector, connect, disconnect, prepare,
-     member, rules, available, ready, refresh, askToPay, noAccount],
+     member, rules, available, ready, votesFrom, refresh, askToPay, noAccount],
   );
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
 }

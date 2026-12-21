@@ -765,6 +765,17 @@ export const DE: Textos = {
       /** Lo usa la moderación. */
       equipo: { titulo: "Einen Spitznamen zurücksetzen", boton: "Spitznamen zurücksetzen", listo: (n: string) => `Fertig. Der neue Spitzname ist ${n}.` },
     },
+    /** El voto oculto (docs/VOTO_OCULTO.md). Nunca se le llama "secreto". */
+    oculto: {
+      titulo: "Auf voteRanking verborgen",
+      que: "Deine Stimmen zählen genauso, aber diese Website sagt nicht, dass es deine sind. Das gilt auch für Stimmen, die du schon abgegeben hast.",
+      enXrpl: "Das ist keine geheime Wahl: Wer deine Wallet-Adresse kennt, kann sie weiterhin auf dem XRP Ledger sehen.",
+      prendido: "Eingeschaltet. Die Website sagt nicht mehr, welche Stimmen deine sind.",
+      apagado: "Ausgeschaltet. Die Website kann wieder sagen, welche Stimmen deine sind.",
+      fallo: "Das ließ sich nicht ändern",
+      aqui: "Die Website sagt nicht, dass das deine Stimmen sind.",
+      entra: "Deine Stimmen sind hier verborgen. Melde dich noch einmal an, um sie zu sehen und abzustimmen.",
+    },
     edad: {
       titulo: "Eine Frage, dann ist dein Konto fertig",
       campo: "Wie alt bist du, in Jahren?",
@@ -1867,6 +1878,9 @@ export const DE: Textos = {
         nada: (hace: string) => `Seit deinem letzten Besuch (${hace}) hat sich bei deinen Favoriten nichts bewegt.`,
       },
       practica: "Übungsmodus: Diese Stimmen bleiben nur in diesem Browser.",
+      soloTuya: "Diese Liste kannst nur du sehen. Melde dich mit deiner Wallet an, um sie zu öffnen.",
+      soloTu:
+        "Hier kannst nur du diese Liste sehen. Deine Stimmen bleiben auf dem XRP Ledger öffentlich. Was sich seit deinem letzten Besuch geändert hat, wird in diesem Browser verglichen und auf keinem Server gespeichert.",
       privacidad:
         "Diese Seite sammelt, was ohnehin öffentlich ist: die gültigen Stimmen deiner Wallet in jedem Ranking. "
         + "Was sich seit deinem letzten Besuch geändert hat, wird in diesem Browser verglichen und auf keinem Server gespeichert.",
