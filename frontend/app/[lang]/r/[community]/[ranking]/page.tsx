@@ -302,6 +302,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
           maxPaid={info.max_paid_votes ?? config.data.paradigm?.max_paid_votes ?? 10}
           siguientes={invitaciones}
           colores={colores}
+          conCinta
         />
       ) : current && (
         <p className="note">

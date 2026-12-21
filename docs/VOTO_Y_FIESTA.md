@@ -115,8 +115,8 @@ WCAG 2.3.1 pide no pasar de tres destellos por segundo en un área grande. Los d
 - En el duelo del teatro, antes de que reviente la piñata, los dos medallones van y vienen con cada golpe: ahí el área que cambia llega a 49%. Ya era así antes de crecer.
 - No es una herramienta certificada (PEAT o el análisis Harding). Conviene pasar una antes de salir de la alpha.
 
-### Lo que falta colgar aquí (puntos 41 y 42)
+### Lo que falta colgar aquí (punto 41)
 
-- `celebrateConfirmed()` y las demás de `lib/celebrate.ts` devuelven una promesa que se cumple cuando la fiesta termina: `"completa"`, `"cortada"` (la persona la cerró) o `"quieta"` (sin animación). **El Ranking Ribbon** entra ahí: de cerca, en el candidato del voto, y luego se aleja.
+- `celebrateConfirmed()` y las demás de `lib/celebrate.ts` devuelven una promesa que se cumple cuando la fiesta termina: `"completa"`, `"cortada"` (la persona la cerró) o `"quieta"` (sin animación). **El Ranking Ribbon** ya entra ahí ([CINTA.md](CINTA.md), sección 5): espera de cerca, en el candidato del voto, y al terminar la fiesta se aleja.
 - Cada guion trae `momentos` (`lib/fiesta/voto.ts`): a qué segundo entra **el avatar**, a cuál **su premio** y a cuál el Ribbon. Los cañones salen de las orillas y dejan el centro libre para ellos.
 - Con `"quieta"` y `"cortada"` el avatar, el premio y el Ribbon se muestran igual, sin moverse: son información, no adorno.

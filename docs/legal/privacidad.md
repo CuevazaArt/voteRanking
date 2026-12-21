@@ -15,6 +15,7 @@ voteRanking no puede borrar ni ocultar esos datos de la red.
 
 - **Dirección de wallet y votos**, leídos de XRPL para calcular rankings y el ranking de fans.
 - **Datos que decidas aportar**, como un alias, tu participación en el foro o el crédito de una donación.
+- **Tu cinta (Ranking Ribbon)**, si acomodas alguna con tu cuenta abierta: el orden que le das a un ranking. Solo la ves tú, no cuenta como voto y la puedes borrar cuando quieras (ver `docs/CINTA.md`). Sin cuenta se queda en tu navegador.
 - **Lo que escribas en el formulario de contacto**: tu nombre, tu correo, el motivo y el mensaje, con su fecha, para poder atenderte. Solo lo lee el equipo. No se guarda tu dirección de internet: solo una huella que cambia cada día y sirve para limitar los envíos. El tiempo que se conservan estos mensajes está [pendiente].
 - **Traducciones del foro** (propuesta, ver `docs/TRADUCCION.md`): cuando alguien toca **Traducir** en un mensaje del foro, el texto de ese mensaje se envía a un proveedor de traducción automática y la traducción se guarda para mostrarla a quien la pida después. Para limitar cuántas traducciones pide cada visitante se guarda una huella que cambia cada día, no tu dirección de internet. Si retiras tu mensaje, también se borran sus traducciones guardadas.
 - **Datos técnicos mínimos** para operar el sitio (por ejemplo, registros del servidor), conservados el tiempo necesario.

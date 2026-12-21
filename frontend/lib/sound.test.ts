@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  countdownNotes, cueNotes, fanfareNotes, farewellNotes, settingValue, signedNotes, SOUND_DEFAULTS, soundOnNotes,
+  countdownNotes, cueNotes, fanfareNotes, farewellNotes, ribbonDropNotes, ribbonFreq, settingValue, signedNotes, SOUND_DEFAULTS, soundOnNotes,
   thanksNotes, type Note,
 } from "./sound.ts";
 
@@ -13,7 +13,7 @@ const marimba = (notes: Note[]) => notes.filter((n) => n.voice === "marimba");
 const everything = (): Note[] => [
   ...[1, 2, 3, 5, 10].flatMap((power) => fanfareNotes(power)), ...signedNotes(),
   ...CUES.flatMap((c) => cueNotes(c)), ...countdownNotes(), ...countdownNotes(true), ...farewellNotes(),
-  ...[1, 3, 5].flatMap((power) => thanksNotes(power)), ...soundOnNotes(),
+  ...[1, 3, 5].flatMap((power) => thanksNotes(power)), ...soundOnNotes(), ...ribbonDropNotes(0, 10), ...ribbonDropNotes(5, 10),
 ];
 
 test("la fanfarria crece con el peso del voto", () => {
@@ -172,4 +172,16 @@ test("el saludo al encender es corto, sube y es más suave que la fanfarria", ()
     assert.ok(teclas[i].freq > teclas[i - 1].freq && teclas[i].at > teclas[i - 1].at, "sube tecla por tecla");
   }
   assert.ok(saludo.some((n) => n.voice === "sonaja"));
+});
+
+test("la cinta: entre más arriba cae la pieza, más aguda suena", () => {
+  for (const total of [2, 5, 10, 14, 18]) {
+    const notas = Array.from({ length: total }, (_, i) => ribbonFreq(i, total));
+    for (let i = 1; i < total; i++) assert.ok(notas[i] < notas[i - 1], `${total} piezas, lugar ${i + 1}`);
+  }
+  assert.ok(ribbonFreq(0, 1) > 0);
+  // El primer lugar se premia con un acorde; los demás, un golpe corto.
+  assert.ok(ribbonDropNotes(0, 10).length > ribbonDropNotes(1, 10).length);
+  assert.ok(end(ribbonDropNotes(3, 10)) < 0.6);
+  assert.ok(loudest(ribbonDropNotes(0, 10)) <= loudest(fanfareNotes(1)), "acompaña, no compite con la fanfarria");
 });

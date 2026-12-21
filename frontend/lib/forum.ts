@@ -204,7 +204,7 @@ export const FORUM_CODES = [
   "single_off", "bad_receipt", "old_receipt", "receipt_unavailable", "wrong_network", "wrong_wallet",
   "bad_age", "age_set", "age_required", "pay_age",
   "nickname_length", "nickname_letters", "nickname_taken", "nickname_reserved", "nickname_soon",
-  "bad_reply",
+  "bad_reply", "ribbon_changed",
 ] as const;
 
 const RANK: Record<Role, number> = { fan: 0, moderator: 1, admin: 2 };

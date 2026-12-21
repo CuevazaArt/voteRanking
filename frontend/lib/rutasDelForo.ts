@@ -21,6 +21,7 @@ const TABLA: ReadonlyArray<readonly [string, string]> = [
   ["account/votes", "cuenta/votos"],
   ["account/votes/:c/:r", "cuenta/votos/:c/:r"],
   ["account/votes-hidden", "cuenta/votos-ocultos"],
+  ["account/ribbons/:c/:r", "cuenta/cintas/:c/:r"],
   ["account/payment-permit", "cuenta/permiso-de-pago"],
   ["config", "config"],
   ["threads", "hilos"],

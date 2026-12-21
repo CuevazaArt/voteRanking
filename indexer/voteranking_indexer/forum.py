@@ -442,7 +442,9 @@ class Forum:
         """Lo que la web necesita saber de las cuentas de este servidor."""
         return {"single_signature": self.sign_in_proof is not None, "pay_permit": True,
                 # La lista de votos de cada quien solo la ve su dueño, con sesión.
-                "owner_votes": True}
+                "owner_votes": True,
+                # Guarda la cinta de cada fan (cintas.py).
+                "ribbons": True}
 
     def set_age(self, member: dict | None, years: int, now: datetime | None = None) -> dict | None:
         """Guarda el rango de edad, nunca la edad. Con menos de 13 no hay cuenta:
@@ -469,6 +471,7 @@ class Forum:
         (los mensajes la necesitan) pero sin apodo ni edad."""
         with self.pool.connection() as conn:
             conn.execute("DELETE FROM forum_sessions WHERE member_id = %s", (member["id"],))
+            conn.execute("DELETE FROM fan_ribbons WHERE member_id = %s", (member["id"],))
             conn.execute("UPDATE forum_members SET nickname = NULL, nickname_key = NULL, nickname_custom = false, "
                          "nickname_set_at = NULL, age_range = NULL, age_set_at = NULL, votes_hidden = false "
                          "WHERE id = %s", (member["id"],))

@@ -11,6 +11,8 @@ export type ReglasDeCuenta = {
   single_signature: boolean; pay_permit: boolean;
   /** La lista de votos de cada quien solo la ve su dueño (docs/VOTO_OCULTO.md). */
   owner_votes?: boolean;
+  /** Guarda la cinta de cada fan (docs/CINTA.md). */
+  ribbons?: boolean;
 };
 
 /** De dónde se leen los votos de la wallet de esta persona: con su sesión, de la

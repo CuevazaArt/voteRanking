@@ -17,6 +17,7 @@ import {
   type PracticeRules, type PracticeVote, type VoteVerdict, type WalletStatus,
 } from "@/lib/vote";
 import AnimatedNumber from "./AnimatedNumber";
+import Cinta from "./Cinta";
 import CierreDeTemporada from "./CierreDeTemporada";
 import { HojaDeCompartir, IconoCompartir } from "./Compartir";
 import { Enlace, useTextos } from "./Idioma";
@@ -56,6 +57,8 @@ type Props = {
   siguienteDe?: (row: RankingRow) => Sugerencia | null;
   // Colores del ranking entero (lib/palette.ts, coloresDeRanking).
   colores?: Record<string, string>;
+  /** Muestra debajo la cinta del fan (docs/CINTA.md). */
+  conCinta?: boolean;
 };
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -71,7 +74,7 @@ async function refreshAtMost(refresh: () => Promise<void>, ms = 5000): Promise<v
 
 export default function VoteArena({
   community, ranking, title, rows, season, seasonEndsAt, projectAccount, costUnit, priceScale, cooldownSeconds, maxPaid,
-  heading, summary, className, rowNote, onShown, highlight, siguientes, siguienteDe, colores,
+  heading, summary, className, rowNote, onShown, highlight, siguientes, siguienteDe, colores, conCinta,
 }: Props) {
   const todos = useTextos();
   const t = todos.voto.mesa;
@@ -224,6 +227,7 @@ export default function VoteArena({
   }
 
   return (
+    <>
     <section className={`card arena ${className ?? ""}`} aria-labelledby="votar-titulo">
       <h2 id="votar-titulo">{heading ?? t.titulo}</h2>
       <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={!account || ((practice || remote !== null) && !free && !status.hidden)} principal conFecha />
@@ -316,7 +320,7 @@ export default function VoteArena({
         season={season} seasonEndsAt={seasonEndsAt}
         row={targetRow} rows={shown} community={community} ranking={ranking} title={title}
         status={status} statusKnown={remoteKnown} now={now} projectAccount={projectAccount}
-        cooldownSeconds={cooldownSeconds} siguientes={invitaciones} confirm={confirm} onClose={() => setTarget(null)}
+        cooldownSeconds={cooldownSeconds} siguientes={invitaciones} colores={colores} confirm={confirm} onClose={() => setTarget(null)}
       />
       <HojaDeCompartir
         abierta={sharedRow !== null}
@@ -326,5 +330,12 @@ export default function VoteArena({
         onClose={() => setShared(null)}
       />
     </section>
+    {conCinta && (
+      <Cinta
+        community={community} ranking={ranking} rows={shown} status={status} now={now} colores={colores} onVote={setTarget}
+        statusKnown={practice || (remote !== null && remoteKnown)}
+      />
+    )}
+    </>
   );
 }

@@ -16,7 +16,7 @@ export class ForumProblem extends Error {
 }
 
 /** Llama al puente del foro. Lanza ForumProblem si algo falla. */
-export async function forumApi<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+export async function forumApi<T>(path: string, init?: { method?: string; body?: unknown; keepalive?: boolean }): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`/api/forum/${path}`, {
@@ -25,6 +25,7 @@ export async function forumApi<T>(path: string, init?: { method?: string; body?:
       body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
       credentials: "same-origin",
       cache: "no-store",
+      keepalive: init?.keepalive, // que lo último guardado llegue aunque la página se esté cerrando
     });
   } catch {
     throw new ForumProblem("offline");

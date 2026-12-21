@@ -11,6 +11,7 @@ import {
   type VoteChoice, type VoteVerdict, type WalletStatus,
 } from "@/lib/vote";
 import type { SignPrompt } from "@/lib/wallets";
+import CintaTrasVotar from "./CintaTrasVotar";
 import CierreDeTemporada from "./CierreDeTemporada";
 import { PanelDeRedes } from "./Compartir";
 import EnlacesDeXaman from "./EnlacesDeXaman";
@@ -39,6 +40,8 @@ type Props = {
   cooldownSeconds: number;
   /** A dónde invitar cuando el voto queda confirmado (lib/siguiente.ts). */
   siguientes?: Sugerencia[];
+  /** Los colores del ranking entero (lib/palette.ts). */
+  colores?: Record<string, string>;
   /** Espera a que el voto firmado quede confirmado. null: el lector aún no lo ve. */
   confirm(req: ConfirmRequest): Promise<VoteVerdict | null>;
   onClose(): void;
@@ -56,7 +59,7 @@ const STAGES: { label: "elegir" | "firmar" | "confirmar"; steps: Step[] }[] = [
 // firmar y la fiesta grande cuando la cadena confirma.
 export default function VoteSheet({
   row, rows, community, ranking, title, season, seasonEndsAt, status, statusKnown, now, projectAccount, cooldownSeconds,
-  siguientes = [], confirm, onClose,
+  siguientes = [], colores, confirm, onClose,
 }: Props) {
   const wallet = useWallet();
   const acercarse = useAlAcercarse();
@@ -74,6 +77,7 @@ export default function VoteSheet({
   const [prompt, setPrompt] = useState<SignPrompt | null>(null);
   const [verdict, setVerdict] = useState<VoteVerdict | null>(null);
   const [error, setError] = useState("");
+  const [fiestaAcabo, setFiestaAcabo] = useState(false); // la cinta espera a que termine para empezar a moverse
   const [tx, setTx] = useState<string | undefined>(undefined); // el pago del voto, para verlo en la cadena
 
   const candidate = row?.candidate ?? null;
@@ -82,7 +86,7 @@ export default function VoteSheet({
     if (!d) return;
     run.current += 1;
     if (candidate && !d.open) {
-      setStep("choose"); setPrompt(null); setVerdict(null); setError(""); setTx(undefined);
+      setStep("choose"); setPrompt(null); setVerdict(null); setError(""); setTx(undefined); setFiestaAcabo(false);
       d.showModal();
       medir("vote_open");
       prepareParty();
@@ -116,7 +120,7 @@ export default function VoteSheet({
     }
     const move = choice.action === "move";
     const amount = paymentDrops(choice, wallet.chain.minPayment);
-    setStep("sign"); setPrompt(null); setError(""); setTx(undefined);
+    setStep("sign"); setPrompt(null); setError(""); setTx(undefined); setFiestaAcabo(false);
     try {
       // El servidor confirma que esta cuenta puede pagar (docs/CUENTA.md).
       if (choice.action === "paid") await wallet.askToPay();
@@ -140,7 +144,7 @@ export default function VoteSheet({
       // Segundo tiempo: la cadena lo confirmó.
       setStep("done");
       medir(choice.action === "paid" ? "vote_paid" : "vote_free", choice.action);
-      celebrateConfirmed(celebrationPower(outcome));
+      void celebrateConfirmed(celebrationPower(outcome)).then(() => { if (live()) setFiestaAcabo(true); });
     } catch (err) {
       medir("vote_failed", "error");
       if (live()) { setStep("choose"); setError(decir(err, t.errores.firma)); }
@@ -261,6 +265,14 @@ export default function VoteSheet({
             {error && <p className="sheet-error">{error}</p>}
             {wallet.error && !wallet.account && <p className="sheet-error">{wallet.error}</p>}
           </div>
+
+          {step === "done" && verdict && (
+            <CintaTrasVotar
+              rows={conVotos(rows, row.candidate, verdict.candidate_votes)} votado={row.candidate}
+              mios={status.by_candidate.map((v) => v.candidate)} empieza={fiestaAcabo} colores={colores}
+              destino={`${base}#my-ribbon`} alSalir={salir}
+            />
+          )}
 
           {(step === "done" || step === "rejected" || step === "late") && (
             <VotoEnLaCadena cadena={wallet.chain.id} tx={tx} />

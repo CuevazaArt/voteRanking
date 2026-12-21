@@ -20,6 +20,8 @@ Origen: Juan eligió "13 y 18" el 21 de diciembre de 2026, sujeto al abogado. Re
 >
 > **Your avatar** is drawn from your public address. We don't store it.
 >
+> **Your ribbons.** If you put a ranking in your own order, we keep that order in your account. Only you see it, it isn't a vote, and you can erase it at any time.
+>
 > **What stays public.** Your votes are on the XRP Ledger for anyone who knows your address. We can't change or delete them.
 
 ## Dudas para el abogado

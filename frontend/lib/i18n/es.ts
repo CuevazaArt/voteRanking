@@ -933,6 +933,7 @@ export const ES = {
       nickname_reserved: "Ese apodo podría confundirse con el equipo o con alguien muy conocido. Prueba otro.",
       nickname_soon: "Puedes cambiar tu apodo una vez al día. Borrarlo se puede siempre.",
       bad_reply: "Ese mensaje ya no se puede contestar.",
+      ribbon_changed: "Cambiaron los candidatos de este ranking. Recarga la página e inténtalo de nuevo.",
       bad_text: "La traducción debe tener entre 1 y 4000 caracteres.",
       same_lang: "Ese texto ya está escrito en ese idioma.",
       bad_status: "Ese estado no existe.",
@@ -2184,6 +2185,85 @@ export const ES = {
     },
   },
 
+  /** La cinta de cada fan, "Ranking Ribbon" (docs/CINTA.md). PROVISIONAL. El nombre no se traduce. */
+  cinta: {
+    titulo: "Tu Ranking Ribbon",
+    entrada: "Acomoda este ranking a tu manera, con lo mejor a la izquierda. Solo tú ves tu cinta, no cuesta nada y no cuenta como voto.",
+    buscar: "Buscar una pieza",
+    noHay: "No hay ninguna pieza con ese nombre.",
+    mejor: "Lo mejor",
+    como: "Toca una pieza para levantarla, o déjala presionada y arrástrala.",
+    comoRaton: "Arrastra una pieza a su lugar, o tócala para levantarla.",
+    teclado:
+      "Con las flechas recorres la cinta. Enter levanta una pieza: entonces las flechas la mueven, Enter la suelta y "
+      + "Escape la regresa a donde estaba.",
+    /** Cómo se lee una pieza: "Té, 2º de 10 en tu cinta". */
+    pieza: (nombre: string, lugar: string, total: number) => `${nombre}, ${lugar} de ${total} en tu cinta`,
+    /** El lugar que le da la comunidad, debajo de cada pieza. */
+    todos: (lugar: string) => `Todos: ${lugar}`,
+    tuVoto: "Tu voto está aquí",
+    nueva: "Nueva",
+    mandos: {
+      grupo: (nombre: string) => `Mover ${nombre}`,
+      lugar: (lugar: string, total: number) => `${lugar} de ${total}`,
+      primero: "Al principio",
+      sube: "Un lugar arriba",
+      baja: "Un lugar abajo",
+      ultimo: "Al final",
+      hablar: "Conversarlo en la Sala del jurado",
+      soltar: "Listo",
+    },
+    avisos: {
+      levantada: (nombre: string, lugar: string) => `${nombre}, en la mano. Va en el ${lugar}.`,
+      movida: (nombre: string, lugar: string, total: number) => `${nombre}: ahora ${lugar} de ${total}.`,
+      soltada: (nombre: string, lugar: string) => `${nombre} se queda en el ${lugar}.`,
+      devuelta: (nombre: string, lugar: string) => `${nombre} regresó al ${lugar}.`,
+      hallada: (nombre: string, lugar: string, total: number) => `${nombre} va en el ${lugar} de ${total}.`,
+      deshecho: "Se deshizo el último cambio.",
+      vacia: "La cinta volvió al orden de todos.",
+    },
+    deshacer: "Deshacer",
+    empezar: "Empezar de nuevo",
+    guardado: {
+      navegador: "Guardada en este navegador.",
+      sinLugar: "Este navegador no deja guardar: tu cinta dura mientras no cierres la página.",
+      conectar: "Conecta tu wallet para tenerla en tu cuenta",
+      guardando: "Guardando…",
+      cuenta: "Guardada en tu cuenta.",
+      falla: "No se pudo guardar tu cinta.",
+      leer: "No se pudo leer la cinta de tu cuenta.",
+      otraVez: "Intentar de nuevo",
+    },
+    /** Al entrar, si había una cinta en el navegador y otra en la cuenta. */
+    dos: {
+      titulo: "Tienes dos cintas de este ranking. ¿Con cuál te quedas?",
+      navegador: "La de este navegador",
+      cuenta: "La de mi cuenta",
+    },
+    /** El primer lugar puede volverse el voto de siempre, con su precio a la vista. */
+    voto: {
+      antes: "Pon a tu favorito en el primer lugar y, si quieres, hazlo tu voto.",
+      primero: "Primero en tu cinta: {nombre}.",
+      hacer: "Que este sea mi voto",
+      empujar: "Darle un Empujón",
+      yaEsta: "Tu voto ya está con {nombre}.",
+      sinCosto: "Es tu voto de la temporada y no cuesta nada.",
+      mueve: (de: string) => `Mueve tu voto, que está con ${de}. No cuesta nada.`,
+      costo: (precio: string) => `Un Empujón cuesta ${precio}.`,
+      espera: (de: string, tiempo: string) => `Tu voto está con ${de} y podrás moverlo en ${tiempo}.`,
+      tope: "Ya usaste todos tus Empujones de esta temporada.",
+      luego: "Verás el precio antes de firmar.",
+    },
+    /** La cámara de después del voto: primero tu favorito de cerca, luego la cinta entera. */
+    camara: {
+      titulo: "Tu lugar en la cinta",
+      cima: (nombre: string, total: number) => `${nombre} va en la cima de ${total}.`,
+      faltan: (nombre: string, lugar: string, total: number, votos: number) =>
+        `${nombre}: ${lugar} de ${total}, a ${votos === 1 ? "un voto" : `${votos} votos`} de la cima.`,
+      otraVez: "Verlo otra vez",
+      acomodar: "Acomodar mi propia cinta",
+    },
+  },
   /** La página de votaciones terminadas (docs/HISTORICO.md). El nombre es provisional: lo elige Juan. */
   historico: {
     titulo: "Votaciones pasadas",

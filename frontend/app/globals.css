@@ -1863,3 +1863,149 @@ button.danger { background: var(--rosa); color: var(--tinta); }
   .thread-card, .thread-open, .past-card, .thread-tools, .thread-new, .tag-new, .post.is-new, .branch { border: 1px solid CanvasText; }
   .past-bar span { background: CanvasText !important; }
 }
+
+/* ---- La cinta, "Ranking Ribbon" (components/Cinta.tsx, docs/CINTA.md) ----
+   Un listón que corre de izquierda a derecha con las piezas prendidas en él.
+   Lo que pasa al arrastrar lo mueve Motion; aquí va cómo se ve. */
+.cinta { overflow: hidden; scroll-margin-top: 16px; }
+.cinta-buscar { display: grid; grid-template-columns: auto minmax(0, 280px); align-items: center; gap: 6px 10px; margin: 12px 0 0; }
+.cinta-buscar label { font-weight: 700; }
+.cinta-buscar input {
+  width: 100%; min-height: 44px; padding: 8px 16px; font: inherit; color: var(--text);
+  background: rgba(0, 0, 0, 0.25); border: 1px solid var(--line-campo); border-radius: 999px;
+}
+.cinta-buscar .note { grid-column: 1 / -1; margin: 0; }
+.cinta-mejor { margin: 14px 0 0; font-weight: 800; color: var(--gold); }
+.cinta-mejor span { display: inline-block; }
+.cinta-riel {
+  margin: 0 -16px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scrollbar-color: var(--line-campo) transparent; scrollbar-width: thin;
+}
+.cinta-riel[data-en-mano] { cursor: grabbing; }
+.cinta-tira { position: relative; height: 212px; min-width: 100%; }
+
+/* El listón: raso con brillo, y cortado en pico donde termina. */
+.cinta-banda {
+  position: absolute; left: 0; right: 0; top: 50%; height: 46px; margin-top: -18px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 38%, rgba(26, 20, 48, 0.34)),
+    linear-gradient(90deg, #ffb52e, #ff5fa8 30%, #b794ff 62%, #2fd6c3);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 50%, 100% 100%, 0 100%);
+}
+.cinta-piezas { position: absolute; top: 0; bottom: 0; margin: 0; padding: 0; list-style: none; }
+.cinta-pieza { position: absolute; left: 0; top: 34px; width: var(--pieza); z-index: 1; }
+.cinta-pieza[data-elegida] { z-index: 3; }
+.cinta-pieza[data-en-mano] { z-index: 5; }
+.cinta-cuerpo { transform-origin: 50% 90%; }
+.cinta-pieza button {
+  position: relative; display: grid; justify-items: center; align-content: start; gap: 4px;
+  width: 100%; height: 146px; padding: 8px 6px 6px; border-radius: 16px;
+  color: var(--text); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, var(--bg-3)), var(--bg-2));
+  border: 2px solid var(--accent); box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42);
+  cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: box-shadow 0.2s var(--ease), filter 0.15s var(--ease);
+}
+.cinta-pieza button:active { transform: none; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42); }
+.cinta-pieza[data-primero] button { border-color: var(--gold); box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42), 0 0 22px rgba(255, 181, 46, 0.45); }
+.cinta-pieza[data-elegida] button {
+  /* La levantada se arrastra con el dedo sin esperar: la página no se la disputa. */
+  touch-action: none; box-shadow: 0 20px 18px -6px rgba(0, 0, 0, 0.6), 0 0 0 3px var(--text);
+}
+.cinta-pieza[data-en-mano] button { cursor: grabbing; box-shadow: 0 34px 26px -8px rgba(0, 0, 0, 0.62), 0 0 0 3px var(--text); }
+.cinta-pieza .pimg, .camara-pieza .pimg { pointer-events: none; -webkit-user-drag: none; }
+.cinta-pieza[data-hallada] button { animation: cinta-hallada 0.9s var(--ease) 2; outline: 3px solid var(--focus); outline-offset: 3px; }
+@keyframes cinta-hallada { 40% { filter: brightness(1.5); transform: scale(1.08) rotate(-2deg); } }
+.cinta-lugar { font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.05rem; line-height: 1.1; }
+.cinta-nombre {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  max-width: 100%; min-height: 2.2em; font-size: 0.82rem; line-height: 1.1; text-align: center; overflow-wrap: anywhere;
+}
+.cinta-todos { font-size: 0.72rem; font-weight: 600; color: var(--muted); line-height: 1; white-space: nowrap; }
+.cinta-mia {
+  position: absolute; top: -9px; right: -7px; display: grid; place-items: center; min-width: 30px; height: 30px;
+  border-radius: 50%; background: var(--gold); color: var(--tinta); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+.cinta-nueva {
+  position: absolute; top: -9px; left: -6px; padding: 2px 8px; border-radius: 999px;
+  background: var(--lima); color: var(--tinta); font-size: 0.72rem; font-weight: 800;
+}
+/* Dónde caería: el punto del boceto, sobre el listón. */
+.cinta-hueco {
+  position: absolute; top: 50%; width: 18px; height: 18px; margin: -4px 0 0 -9px; border-radius: 50%; z-index: 0;
+  background: var(--text); box-shadow: 0 0 0 5px rgba(255, 244, 228, 0.35), 0 0 24px 8px rgba(255, 244, 228, 0.5);
+  transition: left 0.16s var(--ease);
+}
+.cinta-hueco::after {
+  content: ""; position: absolute; left: 50%; bottom: 100%; height: 64px; border-left: 3px dotted rgba(255, 244, 228, 0.7); margin-left: -1.5px;
+}
+/* El golpe al caer: un anillo que se abre desde el listón. En el primer lugar, dos y dorados. */
+.cinta-golpe {
+  position: absolute; left: 50%; bottom: 10px; width: 130px; height: 44px; margin-left: -65px; border-radius: 50%; pointer-events: none;
+  border: 4px solid var(--accent); animation: cinta-golpe 0.55s var(--ease) 0.09s both;
+}
+.cinta-pieza[data-primero] .cinta-golpe { border-color: var(--gold); box-shadow: 0 0 30px 6px rgba(255, 181, 46, 0.55); animation-duration: 0.85s; }
+@keyframes cinta-golpe {
+  from { transform: scale(0.3); opacity: 1; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+/* El hueco de los mandos tiene su alto reservado: levantar una pieza no empuja la página. */
+.cinta-mandos { min-height: 104px; margin-top: 10px; }
+.cinta-mandos p { margin: 0; }
+.cinta-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cinta-botones > p { flex: 1 0 100%; }
+.cinta-botones button { padding: 8px 14px; }
+.cinta-botones button[aria-disabled] { opacity: 0.55; cursor: not-allowed; }
+.cinta-foro { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
+.cinta-raton { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .cinta-dedo { display: none; }
+  .cinta-raton { display: inline; }
+}
+.cinta-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.cinta-guardado { flex: 1 1 240px; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; color: var(--muted); }
+.cinta-guardado .link-button { min-height: 44px; }
+.cinta-voto {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 14px 0 0; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+}
+.cinta-voto > p { flex: 1 1 220px; margin: 0; }
+.cinta-voto-img { display: block; width: 52px; }
+.cinta-dos {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; padding: 12px 14px;
+  border: 1px solid var(--gold); border-radius: 14px;
+}
+.cinta-dos p { flex: 1 0 100%; margin: 0; font-weight: 700; }
+
+/* La cámara de después del voto (components/CintaTrasVotar.tsx). */
+.camara { display: grid; gap: 8px; }
+.camara h3 { margin: 0; font-size: 1.1rem; }
+.camara-vista {
+  position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--line); cursor: pointer;
+  background: radial-gradient(ellipse at 50% 120%, rgba(255, 95, 168, 0.28), transparent 70%), rgba(0, 0, 0, 0.28);
+}
+.camara-vista + .camara-vista { margin-top: 8px; }
+.camara-tira { position: absolute; left: 0; top: 0; height: 100%; transform-origin: 0 58%; }
+.camara-tira .cinta-banda { top: 58%; margin-top: -23px; left: -14px; right: -26px; }
+.camara-pieza {
+  position: absolute; top: 58%; margin-top: -72px; display: grid; justify-items: center; align-content: start; gap: 4px;
+  height: 130px; padding: 8px 6px; border-radius: 16px; font-weight: 700; color: var(--text);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, var(--bg-3)), var(--bg-2)); border: 2px solid var(--accent);
+}
+.camara-pieza[data-mia] { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold), 0 0 34px rgba(255, 181, 46, 0.6); }
+.camara-marca {
+  position: absolute; top: 8px; transform: translateX(-50%); display: grid; justify-items: center; gap: 2px;
+  padding: 4px 6px; border-radius: 12px; background: var(--gold); color: var(--tinta); font-size: 0.78rem; line-height: 1;
+  opacity: 0; transition: opacity 0.35s var(--ease) 0.75s;
+}
+.camara-marca::after {
+  content: ""; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--gold); border-bottom: 0;
+}
+.camara-vista[data-lejos] .camara-marca { opacity: 1; }
+.camara-vista[data-lejos] .cinta-mia { visibility: hidden; }
+.camara .camara-dice { font-weight: 700; }
+
+@media (forced-colors: active) {
+  .cinta-banda { border: 2px solid CanvasText; }
+  .cinta-pieza[data-elegida] button, .camara-pieza[data-mia] { outline: 3px solid Highlight; }
+  .cinta-mia, .cinta-nueva, .camara-marca { border: 1px solid CanvasText; }
+}

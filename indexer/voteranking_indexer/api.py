@@ -12,7 +12,7 @@ import hmac
 import logging
 from dataclasses import asdict
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 import psycopg.errors
 from fastapi import FastAPI, Header, HTTPException, Request
@@ -21,12 +21,14 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from . import paradigma
+from .cintas import Ribbons
 from .config import Settings
 from .contact import REASONS as CONTACT_REASONS, Contact
 from .forum import REPORT_REASONS, Forum, ForumError
 from .cache import ReadCache, cacheable
 from .limits import (
-    CHALLENGES_PER_WINDOW, MEASURES_PER_WINDOW, READ_WINDOW_SECONDS, WINDOW_SECONDS, WRITES_PER_WINDOW, RateLimiter,
+    CHALLENGES_PER_WINDOW, MEASURES_PER_WINDOW, READ_WINDOW_SECONDS, RIBBONS_PER_WINDOW, WINDOW_SECONDS,
+    WRITES_PER_WINDOW, RateLimiter,
 )
 from .measure import Measure
 from .pasadas import past_votes
@@ -184,6 +186,11 @@ class BlacklistChange(BaseModel):
     reason: str = Field(max_length=500)
 
 
+class RibbonOrder(BaseModel):
+    # Del mejor al menos mejor, por su slug.
+    order: list[Annotated[str, Field(max_length=64)]] = Field(max_length=200)
+
+
 class NewContact(BaseModel):
     ticket: str = Field(max_length=200)
     reason: str = Field(max_length=32)
@@ -244,6 +251,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     if sanctions is None:
         sanctions = Sanctions(store.pool, forum, rebuild=store.rebuild, fetch_account_tx=settings.fetch_account_tx(),
                               common_funders=settings.common_funders)
+    ribbons = Ribbons(forum)
     tr = translations
     # La documentación automática solo se muestra si se pide (VR_API_DOCS).
     docs = settings.api_docs
@@ -252,6 +260,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     writes = RateLimiter(WRITES_PER_WINDOW, WINDOW_SECONDS)
     challenges = RateLimiter(CHALLENGES_PER_WINDOW, WINDOW_SECONDS)
     measures = RateLimiter(MEASURES_PER_WINDOW, WINDOW_SECONDS)
+    ribbon_saves = RateLimiter(RIBBONS_PER_WINDOW, WINDOW_SECONDS)
     bridge_key = settings.bridge_key.encode()
     if not bridge_key:
         log.warning("VR_BRIDGE_KEY no está puesta: el lector acepta escrituras de cualquier origen")
@@ -309,7 +318,10 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     async def forget_after_writes(request: Request, call_next):
         """Una escritura aceptada (catálogo, foro, traducciones) descarta el caché de lecturas."""
         response = await call_next(request)
-        if request.method not in READ_METHODS and response.status_code < 400:
+        # La cinta de un fan solo la ve él: no cambia ninguna lectura pública, y
+        # vaciar el caché por cada movimiento despertaría la base sin motivo.
+        private = request.url.path.startswith("/foro/cuenta/cintas/")
+        if request.method not in READ_METHODS and response.status_code < 400 and not private:
             written["version"] += 1
         return response
 
@@ -331,6 +343,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         elif request.url.path.startswith("/foro/medicion"):
             # La medición va aparte: contar visitas no debe gastar el cupo del foro.
             limiter = measures
+        elif request.url.path.startswith("/foro/cuenta/cintas/"):
+            limiter = ribbon_saves
         else:
             limiter = writes
         if not limiter.allow(visitor):
@@ -539,6 +553,20 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/foro/cuenta/votos-ocultos")
     def hide_votes(body: HideVotes, authorization: str | None = Auth) -> dict:
         return {"member": forum.set_votes_hidden(viewer(authorization), body.hidden)}
+
+    # ---- La cinta de cada fan (docs/CINTA.md): solo de su dueño, nunca un voto ----
+
+    @app.get("/foro/cuenta/cintas/{community}/{ranking}")
+    def own_ribbon(community: str, ranking: str, authorization: str | None = Auth) -> dict:
+        return ribbons.get(viewer(authorization), community, ranking)
+
+    @app.post("/foro/cuenta/cintas/{community}/{ranking}")
+    def save_ribbon(community: str, ranking: str, body: RibbonOrder, authorization: str | None = Auth) -> dict:
+        return ribbons.save(viewer(authorization), community, ranking, body.order)
+
+    @app.delete("/foro/cuenta/cintas/{community}/{ranking}")
+    def delete_ribbon(community: str, ranking: str, authorization: str | None = Auth) -> dict:
+        return ribbons.delete(viewer(authorization), community, ranking)
 
     @app.post("/foro/cuenta/permiso-de-pago")
     def payment_permit(body: Address, authorization: str | None = Auth) -> dict:
