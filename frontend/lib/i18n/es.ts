@@ -2041,8 +2041,8 @@ export const ES = {
 
   /** La página de votaciones terminadas (docs/HISTORICO.md). El nombre es provisional: lo elige Juan. */
   historico: {
-    titulo: "Votaciones pasadas",
-    enlace: "Votaciones pasadas",
+    titulo: "El Archivo",
+    enlace: "El Archivo",
     descripcion: "Cómo terminó cada temporada de cada ranking: el orden final, los votos y los fans.",
     entrada: "Cómo terminó cada temporada de cada ranking, y los rankings que ya se despidieron.",
     vacio: {
@@ -2061,7 +2061,7 @@ export const ES = {
     filtrar: "Filtrar",
     /** Cuando se ve la vida de un solo ranking. */
     vida: "Todas las temporadas terminadas de {ranking}.",
-    verTodo: "Ver todas las votaciones pasadas",
+    verTodo: "Ver todo El Archivo",
     cuantos: (n: number) => `${cuenta(n, "resultado final", "resultados finales")}`,
     nada: "Aquí no hay ninguna temporada terminada.",
     primero: "Primer lugar",
@@ -2086,7 +2086,7 @@ export const ES = {
       lider: "Arriba de siempre: {nombre}",
       sinVotos: "Se despidió sin votos",
     },
-    deEsteRanking: "Votaciones pasadas de este ranking",
+    deEsteRanking: "Este ranking en El Archivo",
     /** En la página de un ranking archivado, en lugar de las barras para votar. */
     yaNoSeVota: "Este ranking ya se despidió y no recibe votos. {pasadas:Mira cómo terminó cada temporada}.",
   },

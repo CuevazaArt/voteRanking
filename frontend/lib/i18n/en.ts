@@ -2005,8 +2005,8 @@ export const EN: Textos = {
     },
   },
   historico: {
-    titulo: "Past votes",
-    enlace: "Past votes",
+    titulo: "The Archive",
+    enlace: "The Archive",
     descripcion: "How every season of every ranking ended: the final order, the votes, and the fans.",
     entrada: "How every season of every ranking ended, plus the rankings that already said goodbye.",
     vacio: {
@@ -2023,7 +2023,7 @@ export const EN: Textos = {
     todosLosTemas: "All topics",
     filtrar: "Filter",
     vida: "Every finished season of {ranking}.",
-    verTodo: "See all past votes",
+    verTodo: "See the whole Archive",
     cuantos: (n: number) => cuenta(n, "final result", "final results"),
     nada: "There are no finished seasons here.",
     primero: "First place",
@@ -2047,7 +2047,7 @@ export const EN: Textos = {
       lider: "All-time leader: {nombre}",
       sinVotos: "Said goodbye with no votes",
     },
-    deEsteRanking: "Past votes in this ranking",
+    deEsteRanking: "This ranking in The Archive",
     yaNoSeVota: "This ranking said goodbye and doesn't take votes anymore. {pasadas:See how each season ended}.",
   },
 

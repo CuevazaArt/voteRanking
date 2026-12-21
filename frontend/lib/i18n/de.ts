@@ -2049,8 +2049,8 @@ export const DE: Textos = {
     },
   },
   historico: {
-    titulo: "Vergangene Abstimmungen",
-    enlace: "Vergangene Abstimmungen",
+    titulo: "Das Archiv",
+    enlace: "Das Archiv",
     descripcion: "Wie jede Saison jedes Rankings ausging: die Endreihenfolge, die Stimmen und die Fans.",
     entrada: "Wie jede Saison jedes Rankings ausging, und die Rankings, die sich schon verabschiedet haben.",
     vacio: {
@@ -2067,7 +2067,7 @@ export const DE: Textos = {
     todosLosTemas: "Alle Themen",
     filtrar: "Filtern",
     vida: "Alle beendeten Saisons von {ranking}.",
-    verTodo: "Alle vergangenen Abstimmungen",
+    verTodo: "Das ganze Archiv ansehen",
     cuantos: (n: number) => cuenta(n, "Endergebnis", "Endergebnisse"),
     nada: "Hier gibt es keine beendete Saison.",
     primero: "Erster Platz",
@@ -2091,7 +2091,7 @@ export const DE: Textos = {
       lider: "Ewiger Spitzenreiter: {nombre}",
       sinVotos: "Ohne Stimmen verabschiedet",
     },
-    deEsteRanking: "Vergangene Abstimmungen dieses Rankings",
+    deEsteRanking: "Dieses Ranking im Archiv",
     yaNoSeVota: "Dieses Ranking hat sich verabschiedet und nimmt keine Stimmen mehr an. {pasadas:Sieh dir an, wie jede Saison ausging}.",
   },
 

@@ -1966,8 +1966,8 @@ export const JA: Textos = {
     },
   },
   historico: {
-    titulo: "過去の投票",
-    enlace: "過去の投票",
+    titulo: "アーカイブ",
+    enlace: "アーカイブ",
     descripcion: "各ランキングの各シーズンの結果。最終順位、票数、参加したファンの数を見られます。",
     entrada: "各ランキングのシーズンがどう終わったか、そしてお別れしたランキングを見られます。",
     vacio: {
@@ -1984,7 +1984,7 @@ export const JA: Textos = {
     todosLosTemas: "すべてのテーマ",
     filtrar: "絞り込む",
     vida: "{ranking}の終了したシーズン一覧。",
-    verTodo: "過去の投票をすべて見る",
+    verTodo: "アーカイブをすべて見る",
     cuantos: (n: number) => `最終結果${cuenta(n, "件")}`,
     nada: "ここに終了したシーズンはありません。",
     primero: "1位",
@@ -2008,7 +2008,7 @@ export const JA: Textos = {
       lider: "通算1位：{nombre}",
       sinVotos: "投票がないままお別れしました",
     },
-    deEsteRanking: "このランキングの過去の投票",
+    deEsteRanking: "このランキングをアーカイブで見る",
     yaNoSeVota: "このランキングはお別れ済みで、もう投票できません。{pasadas:各シーズンの結果を見る}。",
   },
 

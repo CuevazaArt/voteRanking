@@ -1985,8 +1985,8 @@ export const KO: Textos = {
     },
   },
   historico: {
-    titulo: "지난 투표",
-    enlace: "지난 투표",
+    titulo: "아카이브",
+    enlace: "아카이브",
     descripcion: "모든 랭킹의 시즌별 결과예요. 최종 순위, 표 수, 참여한 팬 수를 볼 수 있어요.",
     entrada: "각 랭킹의 시즌이 어떻게 끝났는지, 그리고 이미 작별한 랭킹을 볼 수 있어요.",
     vacio: {
@@ -2003,7 +2003,7 @@ export const KO: Textos = {
     todosLosTemas: "모든 주제",
     filtrar: "필터 적용",
     vida: "{ranking}의 끝난 시즌 전체예요.",
-    verTodo: "지난 투표 모두 보기",
+    verTodo: "아카이브 전체 보기",
     cuantos: (n: number) => `최종 결과 ${cuenta(n, "개")}`,
     nada: "여기에는 끝난 시즌이 없어요.",
     primero: "1위",
@@ -2027,7 +2027,7 @@ export const KO: Textos = {
       lider: "역대 1위: {nombre}",
       sinVotos: "표 없이 작별했어요",
     },
-    deEsteRanking: "이 랭킹의 지난 투표",
+    deEsteRanking: "아카이브에서 이 랭킹 보기",
     yaNoSeVota: "이 랭킹은 이미 작별해서 더 이상 투표할 수 없어요. {pasadas:시즌별 결과 보기}.",
   },
 

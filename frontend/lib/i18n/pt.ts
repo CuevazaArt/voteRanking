@@ -1993,8 +1993,8 @@ export const PT: Textos = {
     },
   },
   historico: {
-    titulo: "Votações passadas",
-    enlace: "Votações passadas",
+    titulo: "O Arquivo",
+    enlace: "O Arquivo",
     descripcion: "Como terminou cada temporada de cada ranking: a ordem final, os votos e os fãs.",
     entrada: "Como terminou cada temporada de cada ranking, e os rankings que já se despediram.",
     vacio: {
@@ -2011,7 +2011,7 @@ export const PT: Textos = {
     todosLosTemas: "Todos os temas",
     filtrar: "Filtrar",
     vida: "Todas as temporadas encerradas de {ranking}.",
-    verTodo: "Ver todas as votações passadas",
+    verTodo: "Ver O Arquivo inteiro",
     cuantos: (n: number) => cuenta(n, "resultado final", "resultados finais"),
     nada: "Não há nenhuma temporada encerrada aqui.",
     primero: "Primeiro lugar",
@@ -2035,7 +2035,7 @@ export const PT: Textos = {
       lider: "Líder de todos os tempos: {nombre}",
       sinVotos: "Despediu-se sem votos",
     },
-    deEsteRanking: "Votações passadas deste ranking",
+    deEsteRanking: "Este ranking em O Arquivo",
     yaNoSeVota: "Este ranking já se despediu e não recebe mais votos. {pasadas:Veja como terminou cada temporada}.",
   },
 
