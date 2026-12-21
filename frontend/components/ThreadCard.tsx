@@ -75,6 +75,7 @@ export default function ThreadCard({ hilo: h, now, zona, nuevos }: {
           <span className="thread-count">{t.fila.mensajes(h.post_count)}</span>
           {(h.people ?? 0) > 1 && <span>{t.lista.personas(h.people!)}</span>}
           {(h.posts_today ?? 0) > 0 && <span className="thread-today">{t.lista.hoy(h.posts_today!)}</span>}
+          {(h.support ?? 0) > 0 && <span className="thread-support">{t.lista.apoyo(h.support!)}</span>}
           <span>{t.fila.ultimo(ago(h.last_post_at, now, todos, zona))}</span>
         </p>
       </div>

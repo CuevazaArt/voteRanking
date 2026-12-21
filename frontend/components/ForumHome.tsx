@@ -142,7 +142,7 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
             <label>
               <span>{t.lista.orden}</span>
               <select value={orden} onChange={(e) => setOrden(e.target.value as OrdenDeHilos)}>
-                {ORDENES_DE_HILOS.map((o) => <option key={o} value={o}>{t.lista.ordenes[o]}</option>)}
+                {ORDENES_DE_HILOS.filter((o) => o !== "support" || threads?.some((h) => h.support !== undefined)).map((o) => <option key={o} value={o}>{t.lista.ordenes[o]}</option>)}
               </select>
             </label>
             {!sobre && temas.length > 1 && (

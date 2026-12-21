@@ -4,17 +4,19 @@ import {
   useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode,
 } from "react";
 import { CampoDeRespuesta, ContestaA, Respuestas, useRecorrido, type Recorrido } from "@/components/Conversacion";
+import { Bandos, Defiende, ElegirFavorito } from "@/components/Favorito";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
+import Reacciones from "@/components/Reacciones";
 import { colorDelHilo, DibujoDelHilo } from "@/components/ThreadCard";
 import { useTraducible } from "@/components/Traducible";
 import {
   admiteRespuestas, anotarVisita, armarRamas, CLAVE_DE_VISITAS, contestable, leerVisitas, nuevosDesde, ordenarRamas,
   ORDENES_DE_RAMAS, type OrdenDeRamas,
 } from "@/lib/conversacion";
-import { PALETTE } from "@/lib/palette";
+import { colorFor } from "@/lib/palette";
 import {
-  ago, can, checkLength, LIMITS, REMOVAL_CATEGORIES, REPORT_REASONS, type Post, type Thread,
+  ago, can, checkLength, LIMITS, REMOVAL_CATEGORIES, REPORT_REASONS, type Candidato, type Post, type Thread,
 } from "@/lib/forum";
 import { medir } from "@/components/Medicion";
 import { CuerpoDelMensaje, MarcaDeSancion } from "@/components/EstadoDelMensaje";
@@ -106,6 +108,9 @@ export default function ForumThread({ id }: { id: number }) {
   const conRespuestas = ramas.filter((x) => x.respuestas.length > 0).map((x) => x.raiz.id);
   const todoPlegado = conRespuestas.length > 0 && conRespuestas.every((x) => recorrido.plegadas.has(x));
   const abierto = !thread.hidden && !thread.locked;
+  const candidatos = thread.candidates ?? [];
+  // Un lector anterior no sabe de reacciones: tampoco se ofrece ordenar por ellas.
+  const ordenes = ORDENES_DE_RAMAS.filter((o) => o !== "apoyadas" || thread.posts.some((p) => p.support !== undefined));
   const responde = abierto && Boolean(member) && admiteRespuestas(thread.posts);
 
   function siguienteNuevo() {
@@ -128,9 +133,10 @@ export default function ForumThread({ id }: { id: number }) {
     <PostItem
       key={post.id} post={post} now={now} thread={thread} presenta={Boolean(extra.presenta)} onChange={load}
       nuevo={marcados.has(post.id)} recorrido={recorrido}
+      reacciona={abierto && Boolean(member) && !post.mine && contestable(post)}
       responder={responde && !extra.presenta && contestable(post) ? () => { setAviso(""); setContestando(post.id); } : undefined}
       campo={contestando === post.id && (
-        <CampoDeRespuesta a={post} ruta={`threads/${thread.id}/posts`} limite={LIMITS.body} medida="forum_post"
+        <CampoDeRespuesta a={post} ruta={`threads/${thread.id}/posts`} limite={LIMITS.body} medida="forum_post" candidatos={candidatos}
                           onListo={(n) => void publicada(n)} onCancelar={() => setContestando(null)} />
       )}
     />
@@ -164,6 +170,7 @@ export default function ForumThread({ id }: { id: number }) {
           </div>
         </header>
         {presenta && <ol className="posts">{pintar(presenta, { presenta: true })}</ol>}
+        <Bandos posts={thread.posts} candidatos={candidatos} />
       </div>
 
       <div className="thread-tools" role="group" aria-label={c.herramientas}>
@@ -177,7 +184,7 @@ export default function ForumThread({ id }: { id: number }) {
           <label>
             <span className="sr-only">{c.orden}</span>
             <select value={orden} onChange={(e) => { setOrden(e.target.value as OrdenDeRamas); setPaso(0); }}>
-              {ORDENES_DE_RAMAS.map((o) => <option key={o} value={o}>{c.ordenes[o]}</option>)}
+              {ordenes.map((o) => <option key={o} value={o}>{c.ordenes[o]}</option>)}
             </select>
           </label>
         )}
@@ -194,7 +201,7 @@ export default function ForumThread({ id }: { id: number }) {
       {ramas.length > 0 && (
         <ol className="posts branches">
           {ramas.map((rama) => (
-            <li key={rama.raiz.id} className="branch-group" style={{ "--accent": PALETTE[rama.raiz.id % PALETTE.length] } as CSSProperties}>
+            <li key={rama.raiz.id} className="branch-group" style={{ "--accent": rama.raiz.backs ? colorFor(rama.raiz.backs) : colorDelHilo(thread) } as CSSProperties}>
               <ol className="posts">{pintar(rama.raiz)}</ol>
               <Respuestas rama={rama} recorrido={recorrido}>{(post) => pintar(post)}</Respuestas>
             </li>
@@ -207,7 +214,7 @@ export default function ForumThread({ id }: { id: number }) {
       ) : thread.locked ? (
         <p className="note">{t.notaCerrado}</p>
       ) : member ? (
-        <Reply threadId={thread.id} onSent={(n) => void publicada(n)} />
+        <Reply threadId={thread.id} candidatos={candidatos} onSent={(n) => void publicada(n)} />
       ) : (
         <ForumDoor para="responder" />
       )}
@@ -215,11 +222,11 @@ export default function ForumThread({ id }: { id: number }) {
   );
 }
 
-function PostItem({ post, presenta, now, thread, nuevo, recorrido, responder, campo, onChange }: {
+function PostItem({ post, presenta, now, thread, nuevo, recorrido, reacciona, responder, campo, onChange }: {
   post: Post;
   /** Es el mensaje que presenta el hilo. */
   presenta: boolean;
-  now: number; thread: Thread; nuevo: boolean; recorrido: Recorrido;
+  now: number; thread: Thread; nuevo: boolean; recorrido: Recorrido; reacciona: boolean;
   /** Abre el campo para contestarle; sin él, no se puede. */
   responder?: () => void;
   campo: ReactNode;
@@ -258,6 +265,7 @@ function PostItem({ post, presenta, now, thread, nuevo, recorrido, responder, ca
         <span>{(presenta ? t.abrio : t.respondio)(ago(post.created_at, now, todos, zona))}</span>
         <ContestaA post={post} posts={thread.posts} recorrido={recorrido} />
         {nuevo && <span className="tag-new">{c.nuevo}</span>}
+        <Defiende post={post} candidatos={thread.candidates ?? []} />
       </p>
       {post.removed ? (
         <p className="note">{todos.foro.estado.retirado}</p>
@@ -276,6 +284,7 @@ function PostItem({ post, presenta, now, thread, nuevo, recorrido, responder, ca
           </CuerpoDelMensaje>
         </div>
       )}
+      <Reacciones post={post} puede={reacciona} />
       {!post.deleted && (
         <div className="post-actions">
           {responder && !campo && (
@@ -432,12 +441,13 @@ export function ModTools({ kind, targetId, hidden, locked, reported, folded, pen
   );
 }
 
-function Reply({ threadId, onSent }: { threadId: number; onSent: (id: number) => void }) {
+function Reply({ threadId, candidatos, onSent }: { threadId: number; candidatos: readonly Candidato[]; onSent: (id: number) => void }) {
   const todos = useTextos().foro;
   const t = todos.hilo.responder;
   const idioma = useIdioma();
   const decir = useDecir();
   const [body, setBody] = useState("");
+  const [favorito, setFavorito] = useState("");
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -448,7 +458,9 @@ function Reply({ threadId, onSent }: { threadId: number; onSent: (id: number) =>
     if (check) return;
     setBusy(true);
     try {
-      const nuevo = await forumApi<{ id: number }>(`threads/${threadId}/posts`, { method: "POST", body: { body, lang: idioma } });
+      const nuevo = await forumApi<{ id: number }>(`threads/${threadId}/posts`, {
+        method: "POST", body: { body, lang: idioma, ...(favorito && { backs: favorito }) },
+      });
       setBody("");
       medir("forum_post");
       onSent(nuevo.id);
@@ -463,6 +475,7 @@ function Reply({ threadId, onSent }: { threadId: number; onSent: (id: number) =>
     <form className="card forum-form" onSubmit={submit} noValidate>
       <label htmlFor="respuesta"><strong>{todos.conversacion.responderAlHilo}</strong></label>
       <textarea id="respuesta" rows={4} value={body} maxLength={LIMITS.body[1]} onChange={(e) => setBody(e.target.value)} />
+      <ElegirFavorito id="respuesta-favorito" candidatos={candidatos} valor={favorito} onCambio={setFavorito} />
       {problem && <p className="sheet-error" role="alert">{problem}</p>}
       <button type="submit" disabled={busy}>{busy ? t.publicando : t.publicar}</button>
     </form>

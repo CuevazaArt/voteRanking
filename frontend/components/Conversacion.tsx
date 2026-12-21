@@ -1,12 +1,13 @@
 "use client";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { forumApi } from "@/components/ForumSession";
+import { ElegirFavorito } from "@/components/Favorito";
 import { useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import { medir } from "@/components/Medicion";
 import Rico from "@/components/Rico";
 import { abreviar } from "@/lib/comentarios";
 import { aLaVista, type Rama } from "@/lib/conversacion";
-import { checkLength, type Post } from "@/lib/forum";
+import { checkLength, type Candidato, type Post } from "@/lib/forum";
 import { cue } from "@/lib/sound";
 
 // Las piezas para seguir una conversación (docs/FORO_Y_CICLO.md, sección 8).
@@ -107,12 +108,14 @@ export function ContestaA({ post, posts, recorrido }: { post: Post; posts: reado
 }
 
 /** El campo para contestar a un mensaje, justo debajo de él. */
-export function CampoDeRespuesta({ a, ruta, limite, medida, onListo, onCancelar }: {
+export function CampoDeRespuesta({ a, ruta, limite, medida, candidatos = [], onListo, onCancelar }: {
   a: Pick<Post, "id" | "author">;
   /** A dónde se manda: "threads/7/posts" o "rankings/…/comments". */
   ruta: string;
   limite: readonly [number, number];
   medida: "forum_post" | "comment_post";
+  /** De quiénes se puede ser favorito aquí. */
+  candidatos?: readonly Candidato[];
   onListo: (id: number) => void;
   onCancelar: () => void;
 }) {
@@ -123,6 +126,7 @@ export function CampoDeRespuesta({ a, ruta, limite, medida, onListo, onCancelar 
   const id = useId();
   const campo = useRef<HTMLTextAreaElement>(null);
   const [texto, setTexto] = useState("");
+  const [favorito, setFavorito] = useState("");
   const [problema, setProblema] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => { campo.current?.focus(); }, []);
@@ -134,7 +138,7 @@ export function CampoDeRespuesta({ a, ruta, limite, medida, onListo, onCancelar 
     if (revision) return;
     setBusy(true);
     try {
-      const nuevo = await forumApi<{ id: number }>(ruta, { method: "POST", body: { body: texto, lang: idioma, reply_to: a.id } });
+      const nuevo = await forumApi<{ id: number }>(ruta, { method: "POST", body: { body: texto, lang: idioma, reply_to: a.id, ...(favorito && { backs: favorito }) } });
       medir(medida);
       cue("rise");
       onListo(nuevo.id);
@@ -149,6 +153,7 @@ export function CampoDeRespuesta({ a, ruta, limite, medida, onListo, onCancelar 
           onKeyDown={(e) => { if (e.key === "Escape" && !texto.trim()) onCancelar(); }}>
       <label htmlFor={id}>{t.responderA(abreviar(a.author))}</label>
       <textarea id={id} ref={campo} rows={3} value={texto} maxLength={limite[1]} onChange={(e) => setTexto(e.target.value)} />
+      <ElegirFavorito id={`${id}-favorito`} candidatos={candidatos} valor={favorito} onCambio={setFavorito} />
       {problema && <p className="sheet-error" role="alert">{problema}</p>}
       <div className="sheet-actions">
         <button type="submit" disabled={busy}>{busy ? todos.hilo.responder.publicando : todos.hilo.responder.publicar}</button>

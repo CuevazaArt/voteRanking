@@ -20,6 +20,10 @@ export type Member = {
   forum_banned?: boolean;
 };
 
+/** Las reacciones a un mensaje, en el orden en que se ofrecen. Ninguna es negativa. */
+export const REACCIONES = ["applause", "good_point", "convinced", "fun"] as const;
+export type Reaccion = (typeof REACCIONES)[number];
+
 /** "comments": el hilo de comentarios de un ranking (docs/COMENTARIOS.md). */
 export type ThreadKind = "discussion" | "nomination" | "ranking_proposal" | "comments";
 
@@ -47,6 +51,8 @@ export type ThreadSummary = {
   people?: number;
   /** Mensajes de las últimas 24 horas. */
   posts_today?: number;
+  /** Cuánta gente apoyó algo de lo que se dice en él. */
+  support?: number;
   /** El candidato que va arriba hoy en su ranking: su dibujo representa al hilo. */
   face?: string | null;
 };
@@ -75,9 +81,21 @@ export type Post = {
   reply_to?: number | null;
   /** El mensaje que abrió su rama (lib/conversacion.ts). */
   branch?: number | null;
+  // Un lector anterior a la migración 0021 no manda lo que sigue.
+  /** El favorito que quien escribe eligió defender (lib/reacciones.ts), o null. */
+  backs?: string | null;
+  /** Cuánta gente puso cada reacción; solo las que alguien usó. */
+  reactions?: Partial<Record<Reaccion, number>>;
+  /** Las que puso quien mira. */
+  reacted?: Reaccion[];
+  /** Cuánta gente reaccionó, de cualquier forma. */
+  support?: number;
 };
 
-export type Thread = ThreadSummary & { posts: Post[] };
+/** Un candidato que se puede elegir como favorito. `retired`: ya no, pero alguien lo defendió antes. */
+export type Candidato = { candidate: string; name?: string; retired?: boolean; i18n?: Record<string, string> };
+
+export type Thread = ThreadSummary & { posts: Post[]; candidates?: Candidato[] };
 
 export type NominationStatus = "pending" | "approved" | "merged" | "rejected" | "withdrawn";
 
@@ -193,7 +211,7 @@ export const FORUM_CODES = [
   "rate_limited", "chain_unavailable", "no_chain", "no_server", "bad_origin", "bridge_only", "too_big", "bad_server",
   "grouping_ranking", "translation_off", "translation_limit", "translation_month", "translation_failed", "bad_lang",
   "archived", "comments_hidden", "banned", "forum_banned", "under_review",
-  "bad_reply",
+  "bad_reply", "bad_favorite", "own_post", "bad_reaction",
 ] as const;
 
 const RANK: Record<Role, number> = { fan: 0, moderator: 1, admin: 2 };
