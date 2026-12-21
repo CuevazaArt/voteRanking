@@ -444,19 +444,22 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         return tr.localize(found(store.radar(community, ranking, view)), lang)
 
     @app.get("/search")
-    def search(q: str = "", limit: int = 20, lang: str | None = None) -> dict:
+    def search(q: str = "", limit: int = 20, lang: str | None = None, ids: str = "") -> dict:
         """Rankings, candidatos y nodos de la red que coinciden con `q`.
+
+        `ids`, separados por comas, suma la ficha de lo que la web ya encontró
+        (docs/BUSQUEDA.md); se leen como mucho 60.
 
         Con `lang`, también encuentra lo que coincide con la traducción (quien
         busca "monster" en inglés encuentra lo escrito en español)."""
         q, limit = q[:100], max(1, min(limit, 50))
-        found_ = store.search(q, limit)
+        found_ = store.search(q, limit, ids[:2000].split(",")[:60] if ids else ())
         for source in tr.search_sources(q, lang):
             more = store.search(source, limit)
             for key in ("rankings", "candidates", "nodes"):
                 have = {repr(sorted(x.items())) for x in found_.get(key, [])}
                 found_[key] = found_.get(key, []) + [x for x in more.get(key, []) if repr(sorted(x.items())) not in have]
-                found_[key] = found_[key][:limit]
+                found_[key] = found_[key][:max(limit, 60 if ids else 0)]
         return tr.localize(found_, lang)
 
     @app.get("/trends")

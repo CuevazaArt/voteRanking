@@ -51,8 +51,10 @@ def _unix(value: datetime | None) -> int | None:
 
 def fold(text: str) -> str:
     """Igual que vr_fold en la base: sin mayúsculas, acentos ni guiones."""
-    plain = unicodedata.normalize("NFKD", text.lower())
-    plain = "".join(ch for ch in plain if not unicodedata.combining(ch))
+    plain = unicodedata.normalize("NFD", text.lower())
+    # Solo los acentos del alfabeto latino: en japonés, quitarle la marca a "が"
+    # la vuelve otra letra, y en coreano hay que volver a juntar cada sílaba.
+    plain = unicodedata.normalize("NFC", "".join(ch for ch in plain if not "\u0300" <= ch <= "\u036f"))
     return " ".join(plain.replace("-", " ").replace("_", " ").split())
 
 
@@ -762,12 +764,21 @@ class Store:
 
     # ---- Explorador: buscador, tendencias y radar ----
 
-    def search(self, query: str, limit: int = 20) -> dict:
+    def search(self, query: str, limit: int = 20, ids: Iterable[str] = ()) -> dict:
         """Busca rankings, candidatos y el resto de la red por nombre o slug.
 
         No distingue mayúsculas, acentos ni guiones. Lo que empieza con el
         texto buscado sale primero.
+
+        `ids` ("node:12", "ranking:3") son cosas que la web ya encontró por su
+        cuenta, en otro idioma o con un error de dedo (docs/BUSQUEDA.md): se
+        suma su ficha, con su lugar y sus votos. Van antes que lo demás.
         """
+        wanted: dict[str, list[int]] = {"node": [], "ranking": []}
+        for item in ids:
+            kind, _, number = item.partition(":")
+            if kind in wanted and number.isascii() and number.isdigit() and len(number) <= 18:
+                wanted[kind].append(int(number))
         text = fold(query)
         empty = {"query": query, "rankings": [], "candidates": [], "nodes": []}
         if not text:
@@ -783,22 +794,22 @@ class Store:
                 "LEFT JOIN nodes d ON d.id = r.dimension_id "
                 "LEFT JOIN nodes rg ON rg.id = r.region_id "
                 "LEFT JOIN rankings gr ON gr.id = r.group_ranking_id "
-                "WHERE r.status <> 'archived' AND ("
+                "WHERE r.status <> 'archived' AND (r.id = ANY(%(ids)s::bigint[]) OR "
                 "   vr_fold(r.title) LIKE %(p)s OR vr_fold(r.slug) LIKE %(p)s "
                 "   OR vr_fold(c.name) LIKE %(p)s OR vr_fold(c.slug) LIKE %(p)s "
                 "   OR vr_fold(d.name) LIKE %(p)s OR vr_fold(r.description) LIKE %(p)s "
                 "   OR vr_fold(rg.name) LIKE %(p)s) "
-                "ORDER BY (vr_fold(r.title) LIKE %(x)s OR vr_fold(r.slug) LIKE %(x)s) DESC, "
+                "ORDER BY r.id = ANY(%(ids)s::bigint[]) DESC, (vr_fold(r.title) LIKE %(x)s OR vr_fold(r.slug) LIKE %(x)s) DESC, "
                 "         r.general_ranking_id IS NOT NULL, c.slug, r.slug LIMIT %(n)s",
-                {"p": pattern, "x": prefix, "n": limit},
+                {"p": pattern, "x": prefix, "n": max(limit, len(wanted["ranking"])), "ids": wanted["ranking"]},
             ).fetchall()
             nodes = conn.execute(
                 "SELECT n.id, n.kind::text AS kind, k.name AS kind_name, n.slug::text AS slug, n.name "
                 "FROM nodes n JOIN node_kinds k ON k.slug = n.kind "
-                "WHERE n.retired_at IS NULL AND (vr_fold(n.name) LIKE %(p)s OR vr_fold(n.slug) LIKE %(p)s) "
-                "ORDER BY (vr_fold(n.name) LIKE %(x)s OR vr_fold(n.slug) LIKE %(x)s) DESC, "
+                "WHERE n.retired_at IS NULL AND (n.id = ANY(%(ids)s::bigint[]) OR vr_fold(n.name) LIKE %(p)s OR vr_fold(n.slug) LIKE %(p)s) "
+                "ORDER BY n.id = ANY(%(ids)s::bigint[]) DESC, (vr_fold(n.name) LIKE %(x)s OR vr_fold(n.slug) LIKE %(x)s) DESC, "
                 "         n.kind = 'candidato' DESC, n.name LIMIT %(n)s",
-                {"p": pattern, "x": prefix, "n": limit},
+                {"p": pattern, "x": prefix, "n": max(limit, len(wanted["node"])), "ids": wanted["node"]},
             ).fetchall()
             ids = [n["id"] for n in nodes]
             # Dónde compite cada nodo encontrado y en qué lugar va hoy.

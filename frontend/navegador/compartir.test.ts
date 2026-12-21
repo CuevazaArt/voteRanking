@@ -244,7 +244,7 @@ test("al confirmarse un voto, compartir lleva la imagen del voto y su texto cort
   }
 });
 
-for (const [nombre, ruta] of [["guia", "/en/guide/wallet"], ["contacto", "/en/contact"], ["mapa", "/en/network"]] as const) {
+for (const [nombre, ruta] of [["guia", "/en/guide/wallet"], ["contacto", "/en/contact"], ["mapa", "/en/galaxy"]] as const) {
   test(`${ruta} en celular y en computadora no se desborda`, async () => {
     for (const [tamano, opciones] of [["celular", CELULAR], ["computadora", ESCRITORIO]] as const) {
       const pagina = await abrir(ruta, opciones, tamano === "celular" ? { archivos: true } : null);
