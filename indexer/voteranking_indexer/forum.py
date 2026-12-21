@@ -127,6 +127,11 @@ BANNED_SQL = (
 )
 
 
+# Las reacciones a un mensaje (migración 0022). Ninguna es negativa: para lo
+# que no va están los reportes.
+REACTIONS = ("applause", "good_point", "convinced", "fun")
+
+
 @dataclass(frozen=True)
 class ForumRules:
     """Límites provisionales del foro (por wallet, en 24 horas)."""
@@ -135,6 +140,8 @@ class ForumRules:
     posts_per_day: int = 40
     nominations_per_day: int = 5
     reports_per_day: int = 20
+    # Poner y quitar reacciones: cada cambio cuenta uno.
+    reactions_per_day: int = 300
     # Con tantos reportes de wallets distintas (y con antigüedad, ver abajo),
     # el mensaje se oculta solo hasta que un moderador lo revise.
     auto_hide_reports: int = 3
@@ -469,6 +476,7 @@ class Forum:
         (los mensajes la necesitan) pero sin apodo ni edad."""
         with self.pool.connection() as conn:
             conn.execute("DELETE FROM forum_sessions WHERE member_id = %s", (member["id"],))
+            conn.execute("DELETE FROM forum_reactions WHERE member_id = %s", (member["id"],))
             conn.execute("UPDATE forum_members SET nickname = NULL, nickname_key = NULL, nickname_custom = false, "
                          "nickname_set_at = NULL, age_range = NULL, age_set_at = NULL, votes_hidden = false "
                          "WHERE id = %s", (member["id"],))
@@ -690,8 +698,15 @@ class Forum:
 
     # ================= Hilos y mensajes =================
 
+    # Quién cuenta como una misma persona al reportar y al reaccionar: las wallets fondeadas por la misma
+    # cuenta (sanciones.py) son una sola; si no se sabe el origen, cada una.
+    _SAME_PERSON = (
+        "COALESCE((SELECT 'f:' || wf.funder FROM wallet_funders wf WHERE wf.chain = rm.chain "
+        "          AND wf.address = rm.address AND wf.funder IS NOT NULL), 'w:' || rm.address)"
+    )
+
     _THREAD_COLS = (
-        "t.id, t.kind, t.title, t.created_at, t.last_post_at, t.post_count, t.hidden_at, t.hidden_reason, "
+        "t.id, t.kind, t.ranking_id, t.title, t.created_at, t.last_post_at, t.post_count, t.hidden_at, t.hidden_reason, "
         "t.locked_at, t.lang, m.address AS author, m.role AS author_role, c.slug AS community, r.slug AS ranking, "
         "r.title AS ranking_title, c.name AS community_name, n.id AS nomination_id, n.status AS nomination_status"
     )
@@ -704,7 +719,12 @@ class Forum:
         "(SELECT count(DISTINCT p.author_id) FROM forum_posts p WHERE p.thread_id = t.id "
         " AND p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.pending_at IS NULL) AS people, "
         "(SELECT count(*) FROM forum_posts p WHERE p.thread_id = t.id AND p.created_at > %s "
-        " AND p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.pending_at IS NULL) AS posts_today"
+        " AND p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.pending_at IS NULL) AS posts_today, "
+        # Cuánta gente apoyó algo de este hilo.
+        "(SELECT count(DISTINCT " + _SAME_PERSON + ") FROM forum_reactions fx "
+        " JOIN forum_posts p ON p.id = fx.post_id JOIN forum_members rm ON rm.id = fx.member_id "
+        " WHERE p.thread_id = t.id AND p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.pending_at IS NULL "
+        " AND NOT " + BANNED_SQL.format(c="rm.chain", a="rm.address") + ") AS support"
     )
     # El candidato que va arriba hoy en su ranking: su dibujo representa al hilo.
     _THREAD_FACE = (
@@ -720,6 +740,7 @@ class Forum:
         "active": "t.last_post_at DESC, t.id DESC",
         "new": "t.created_at DESC, t.id DESC",
         "replies": "t.post_count DESC, t.last_post_at DESC, t.id DESC",
+        "support": "support DESC, t.last_post_at DESC, t.id DESC",
     }
     _THREAD_FROM = (
         "FROM forum_threads t JOIN forum_members m ON m.id = t.author_id "
@@ -749,7 +770,7 @@ class Forum:
             out["hidden_reason"] = row["hidden_reason"]
         if "excerpt" in row:
             out.update(excerpt="" if hidden else row["excerpt"] or "", people=row["people"],
-                       posts_today=row["posts_today"])
+                       posts_today=row["posts_today"], support=row["support"])
         if "face" in row:
             out["face"] = row["face"]
         return out
@@ -800,7 +821,11 @@ class Forum:
                 f"WHERE p.thread_id = %s AND {self._VISIBLE} ORDER BY p.id",
                 (thread_id, *self._visible_args(viewer)),
             ).fetchall()
+            self._add_reactions(conn, posts, viewer)
+            candidates = self._candidates(conn, row["ranking_id"], posts)
         out = self._thread_out(row, viewer)
+        # De quiénes se puede ser favorito aquí; vacío si el hilo no es de un ranking.
+        out["candidates"] = candidates
         # Un mensaje de hilo se muestra igual que un comentario de ranking.
         out["posts"] = [self._comment_out(p, viewer) for p in posts]
         return out
@@ -817,21 +842,23 @@ class Forum:
         return row
 
     def _insert_thread(self, conn: Connection, member: dict, kind: str, title: str, body: str,
-                       ranking_id: int | None, now: datetime, lang: str = BASE_LANG) -> int:
+                       ranking_id: int | None, now: datetime, lang: str = BASE_LANG,
+                       backs: int | None = None) -> int:
         tid = conn.execute(
             "INSERT INTO forum_threads (kind, ranking_id, title, author_id, created_at, last_post_at, post_count, lang) "
             "VALUES (%s, %s, %s, %s, %s, %s, 1, %s) RETURNING id",
             (kind, ranking_id, title, member["id"], now, now, lang),
         ).fetchone()["id"]
         conn.execute(
-            "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang) VALUES (%s, %s, %s, %s, %s)",
-            (tid, member["id"], body, now, lang),
+            "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang, backs_id) "
+            "VALUES (%s, %s, %s, %s, %s, %s)",
+            (tid, member["id"], body, now, lang, backs),
         )
         return tid
 
     def create_thread(self, member: dict | None, kind: str, title: str, body: str,
                       community: str | None = None, ranking: str | None = None,
-                      now: datetime | None = None, lang: str | None = None) -> dict:
+                      now: datetime | None = None, lang: str | None = None, backs: str | None = None) -> dict:
         now = _now(now)
         member = self._starter(member, now)
         if kind not in THREAD_KINDS:
@@ -843,8 +870,108 @@ class Forum:
                         "AND kind <> 'comments'",
                         member["id"], now, self.rules.threads_per_day, "new threads")
             ranking_id = self._ranking_row(conn, community, ranking)["id"] if community and ranking else None
-            tid = self._insert_thread(conn, member, kind, title, body, ranking_id, now, _site_lang(lang))
+            tid = self._insert_thread(conn, member, kind, title, body, ranking_id, now, _site_lang(lang),
+                                      self._favorite(conn, ranking_id, backs))
         return self.thread(tid, member)
+
+    # ================= El favorito y las reacciones (migración 0022) =================
+
+    @staticmethod
+    def _candidates(conn: Connection, ranking_id: int | None, posts: list[dict]) -> list[dict]:
+        """Los candidatos de un ranking, para elegir favorito y para nombrar el de
+        cada mensaje, en el orden del ranking de hoy: así la web los pinta con los
+        mismos colores que en su página. Uno ya retirado va al final, y solo si
+        alguien lo defendió antes."""
+        if ranking_id is None:
+            return []
+        named = [p["backs"] for p in posts if p["backs"]]
+        rows = conn.execute(
+            "SELECT n.slug::text AS candidate, n.name, rc.retired_at IS NOT NULL AS retired "
+            "FROM ranking_candidates rc JOIN nodes n ON n.id = rc.node_id "
+            "LEFT JOIN seasons s ON s.ranking_id = rc.ranking_id AND s.starts_at <= now() "
+            "     AND (s.ends_at IS NULL OR s.ends_at > now()) "
+            "LEFT JOIN standings st ON st.season_id = s.id AND st.candidate_id = rc.id "
+            "WHERE rc.ranking_id = %s AND (rc.retired_at IS NULL OR n.slug = ANY(%s)) "
+            "ORDER BY rc.retired_at IS NOT NULL, st.position NULLS LAST, rc.joined_at, rc.id",
+            (ranking_id, named),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    @staticmethod
+    def _favorite(conn: Connection, ranking_id: int | None, slug: str | None) -> int | None:
+        """El favorito que la persona eligió al escribir. Nunca se deduce de sus votos."""
+        if not slug:
+            return None
+        row = conn.execute(
+            "SELECT rc.id FROM ranking_candidates rc JOIN nodes n ON n.id = rc.node_id "
+            "WHERE rc.ranking_id = %s AND n.slug = %s AND rc.retired_at IS NULL",
+            (ranking_id, slug),
+        ).fetchone() if ranking_id is not None else None
+        if row is None:
+            raise ForumError(409, "bad_favorite", "That candidate isn't in this ranking anymore")
+        return row["id"]
+
+    def _add_reactions(self, conn: Connection, posts: list[dict], viewer: dict | None) -> None:
+        """Cuántas reacciones de cada tipo tiene cada mensaje y cuáles son mías.
+        Nunca se dice de quién son las demás."""
+        found = conn.execute(
+            f"SELECT fx.post_id, fx.kind, count(DISTINCT {self._SAME_PERSON}) AS n, "
+            "bool_or(fx.member_id = %s) AS mine "
+            "FROM forum_reactions fx JOIN forum_members rm ON rm.id = fx.member_id "
+            "WHERE fx.post_id = ANY(%s) AND NOT " + BANNED_SQL.format(c="rm.chain", a="rm.address") +
+            " GROUP BY GROUPING SETS ((fx.post_id, fx.kind), (fx.post_id))",
+            (viewer["id"] if viewer else -1, [p["id"] for p in posts]),
+        ).fetchall() if posts else []
+        by_post: dict[int, dict] = {}
+        for f in found:
+            of = by_post.setdefault(f["post_id"], {"reactions": {}, "reacted": [], "support": 0})
+            if f["kind"] is None:
+                of["support"] = f["n"]
+            else:
+                of["reactions"][f["kind"]] = f["n"]
+                if f["mine"]:
+                    of["reacted"].append(f["kind"])
+        for p in posts:
+            p.update(by_post.get(p["id"], {"reactions": {}, "reacted": [], "support": 0}))
+
+    def react(self, member: dict | None, post_id: int, kind: str, on: bool = True,
+              now: datetime | None = None) -> dict:
+        """Pone o quita una reacción: una de cada tipo por persona y mensaje."""
+        now = _now(now)
+        member = self._writer(member, now)
+        if kind not in REACTIONS:
+            raise ForumError(422, "bad_reaction", "That reaction doesn't exist")
+        with self.pool.connection() as conn:
+            p = conn.execute(
+                "SELECT p.id, p.author_id, t.locked_at, t.kind, r.status FROM forum_posts p "
+                "JOIN forum_threads t ON t.id = p.thread_id LEFT JOIN rankings r ON r.id = t.ranking_id "
+                "WHERE p.id = %s AND p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.pending_at IS NULL "
+                "AND t.hidden_at IS NULL", (post_id,)).fetchone()
+            if p is None:
+                raise ForumError(404, "not_found", "That no longer exists")
+            if p["author_id"] == member["id"]:
+                raise ForumError(409, "own_post", "Reactions are for what other people write")
+            if p["locked_at"] is not None:
+                raise ForumError(409, "locked", "This thread is closed to replies")
+            if p["kind"] == COMMENTS_KIND and p["status"] == "archived":
+                raise ForumError(409, "archived", "This ranking said goodbye and no longer takes comments")
+            used = conn.execute(
+                "INSERT INTO forum_reaction_quota AS q (member_id, day, used) VALUES (%s, %s, 1) "
+                "ON CONFLICT (member_id) DO UPDATE SET day = EXCLUDED.day, "
+                "used = CASE WHEN q.day = EXCLUDED.day THEN q.used + 1 ELSE 1 END RETURNING used",
+                (member["id"], now.date())).fetchone()["used"]
+            if used > self.rules.reactions_per_day:
+                raise ForumError(429, "rate_limited", f"You've reached the limit of {self.rules.reactions_per_day} "
+                                                      "reactions per day. Come back tomorrow.")
+            if on:
+                conn.execute("INSERT INTO forum_reactions (post_id, member_id, kind, created_at) "
+                             "VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING", (post_id, member["id"], kind, now))
+            else:
+                conn.execute("DELETE FROM forum_reactions WHERE post_id = %s AND member_id = %s AND kind = %s",
+                             (post_id, member["id"], kind))
+            out = {"id": post_id}
+            self._add_reactions(conn, [out], member)
+        return out
 
     @staticmethod
     def _answers(conn: Connection, thread_id: int, reply_to: int | None) -> tuple[int | None, int | None]:
@@ -872,12 +999,12 @@ class Forum:
         return parent["id"], parent["branch_id"] or parent["id"]
 
     def reply(self, member: dict | None, thread_id: int, body: str, now: datetime | None = None,
-              lang: str | None = None, reply_to: int | None = None) -> dict:
+              lang: str | None = None, reply_to: int | None = None, backs: str | None = None) -> dict:
         now = _now(now)
         member = self._writer(member, now)
         body = _text(body, "The post", 1, 5000)
         with self.pool.connection() as conn:
-            t = conn.execute("SELECT hidden_at, locked_at FROM forum_threads WHERE id = %s FOR UPDATE",
+            t = conn.execute("SELECT hidden_at, locked_at, ranking_id FROM forum_threads WHERE id = %s FOR UPDATE",
                              (thread_id,)).fetchone()
             if t is None or t["hidden_at"] is not None:
                 raise ForumError(404, "not_found", "That thread doesn't exist or was hidden")
@@ -889,8 +1016,9 @@ class Forum:
             parent, branch = self._answers(conn, thread_id, reply_to)
             post_id = conn.execute(
                 "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang, pending_at, "
-                "reply_to, branch_id) VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
-                (thread_id, member["id"], body, now, _site_lang(lang), pending, parent, branch),
+                "reply_to, branch_id, backs_id) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+                (thread_id, member["id"], body, now, _site_lang(lang), pending, parent, branch,
+                 self._favorite(conn, t["ranking_id"], backs)),
             ).fetchone()["id"]
             if pending is None:
                 conn.execute("UPDATE forum_threads SET last_post_at = %s, post_count = post_count + 1 WHERE id = %s",
@@ -905,12 +1033,13 @@ class Forum:
             old = conn.execute("SELECT body FROM forum_posts WHERE id = %s AND author_id = %s FOR UPDATE",
                                (post_id, member["id"])).fetchone() or {"body": ""}
             row = conn.execute(
-                "UPDATE forum_posts SET body = '', deleted_at = %s WHERE id = %s AND author_id = %s "
+                "UPDATE forum_posts SET body = '', backs_id = NULL, deleted_at = %s WHERE id = %s AND author_id = %s "
                 "AND deleted_at IS NULL RETURNING id",
                 (now, post_id, member["id"]),
             ).fetchone()
             if row is None:
                 raise ForumError(404, "not_found", "That post isn't yours or was already removed")
+            conn.execute("DELETE FROM forum_reactions WHERE post_id = %s", (post_id,))
             # Retirar es de verdad: también se borran sus traducciones guardadas
             # (la huella es la de traduccion.fingerprint).
             if old["body"]:
@@ -926,6 +1055,8 @@ class Forum:
     _COMMENT_COLS = (
         "p.id, p.body, p.lang, p.created_at, p.edited_at, p.hidden_at, p.hidden_reason, p.deleted_at, "
         "p.folded_at, p.pending_at, p.removed_at, p.reply_to, p.branch_id, "
+        "(SELECT bn.slug::text FROM ranking_candidates bc JOIN nodes bn ON bn.id = bc.node_id "
+        " WHERE bc.id = p.backs_id) AS backs, "
         "m.address AS author, m.role AS author_role, "
         "(SELECT count(*) FROM forum_reports fr WHERE fr.target_kind = 'post' AND fr.target_id = p.id "
         " AND fr.resolved_at IS NULL) AS open_reports, "
@@ -946,6 +1077,11 @@ class Forum:
             "created_at": _iso(p["created_at"]), "edited_at": _iso(p["edited_at"]),
             # A qué mensaje contesta y el primero de su rama; vacíos si no contesta a ninguno.
             "reply_to": p["reply_to"], "branch": p["branch_id"],
+            # El favorito que defiende, si eligió uno, y las reacciones. Lo que
+            # no se puede leer tampoco enseña a quién defendía ni cuánto gustó.
+            "backs": None if hidden and not mod else p["backs"],
+            "reactions": {} if hidden else p["reactions"], "reacted": [] if hidden else p["reacted"],
+            "support": 0 if hidden else p["support"],
             "hidden": hidden, "deleted": p["deleted_at"] is not None,
             "body": "" if (hidden and not mod) else p["body"],
             "mine": viewer is not None and viewer["address"] == p["author"],
@@ -990,7 +1126,8 @@ class Forum:
                    "thread_id": None, "hidden": False, "locked": False,
                    "open": r["status"] != "archived", "count": 0, "comments": [], "more": False,
                    # La web ofrece "Responder" solo si el lector sabe guardarlo.
-                   "replies": True, "max_length": COMMENT_MAX}
+                   "replies": True, "max_length": COMMENT_MAX,
+                   "candidates": self._candidates(conn, r["id"], [])}
             if t is None:
                 return out
             hidden = t["hidden_at"] is not None
@@ -1014,13 +1151,16 @@ class Forum:
             rows += conn.execute(
                 f"SELECT {self._COMMENT_COLS} FROM forum_posts p JOIN forum_members m ON m.id = p.author_id "
                 f"WHERE {where} AND p.branch_id = ANY(%s) ORDER BY p.id DESC",
-                (*args, [r["id"] for r in rows]),
+                (*args, [p["id"] for p in rows]),
             ).fetchall() if rows else []
+            self._add_reactions(conn, rows, viewer)
+            out["candidates"] = self._candidates(conn, r["id"], rows)
         out["comments"] = [self._comment_out(p, viewer) for p in sorted(rows, key=lambda p: -p["id"])]
         return out
 
     def comment(self, member: dict | None, community: str, ranking: str, body: str,
-                now: datetime | None = None, lang: str | None = None, reply_to: int | None = None) -> dict:
+                now: datetime | None = None, lang: str | None = None, reply_to: int | None = None,
+                backs: str | None = None) -> dict:
         """Publica un comentario en un ranking, o la respuesta a uno (`reply_to`).
         Sale al instante y se modera después."""
         now = _now(now)
@@ -1052,8 +1192,9 @@ class Forum:
             parent, branch = self._answers(conn, t["id"], reply_to)
             row = conn.execute(
                 "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang, pending_at, "
-                "reply_to, branch_id) VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
-                (t["id"], member["id"], body, now, _site_lang(lang), pending, parent, branch),
+                "reply_to, branch_id, backs_id) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+                (t["id"], member["id"], body, now, _site_lang(lang), pending, parent, branch,
+                 self._favorite(conn, r["id"], backs)),
             ).fetchone()
             if pending is None:
                 conn.execute("UPDATE forum_threads SET last_post_at = %s, post_count = post_count + 1 WHERE id = %s",
@@ -1062,6 +1203,7 @@ class Forum:
                 f"SELECT {self._COMMENT_COLS} FROM forum_posts p JOIN forum_members m ON m.id = p.author_id "
                 "WHERE p.id = %s", (row["id"],),
             ).fetchone()
+            self._add_reactions(conn, [p], member)
         return self._comment_out(p, member)
 
     def shared_comment(self, post_id: int) -> dict:
@@ -1101,12 +1243,7 @@ class Forum:
         "     WHERE w.chain = rm.chain AND w.address = rm.address AND v.accepted "
         "     AND v.cast_at <= fr.created_at) >= %(min_votes)s)"
     )
-    # Quién cuenta como un mismo reportero: las wallets fondeadas por la misma
-    # cuenta (sanciones.py) son una sola; si no se sabe el origen, cada una.
-    _REPORTER_KEY = (
-        "COALESCE((SELECT 'f:' || wf.funder FROM wallet_funders wf WHERE wf.chain = rm.chain "
-        "          AND wf.address = rm.address AND wf.funder IS NOT NULL), 'w:' || rm.address)"
-    )
+    _REPORTER_KEY = _SAME_PERSON
 
     def _senior_args(self) -> dict:
         return {"min_age_days": self.rules.reporter_min_age_days,
@@ -1289,10 +1426,11 @@ class Forum:
                     raise ForumError(422, "bad_category", "Choose why it's removed")
                 old_body = post["body"]
                 conn.execute(
-                    "UPDATE forum_posts SET body = '', removed_at = %s, deleted_at = COALESCE(deleted_at, %s), "
+                    "UPDATE forum_posts SET body = '', backs_id = NULL, removed_at = %s, deleted_at = COALESCE(deleted_at, %s), "
                     "hidden_reason = %s WHERE id = %s",
                     (now, now, reason, post_id),
                 )
+                conn.execute("DELETE FROM forum_reactions WHERE post_id = %s", (post_id,))
                 if old_body:
                     conn.execute("DELETE FROM translations WHERE scope = 'forum' AND source_hash = %s",
                                  (hashlib.sha256(old_body.encode("utf-8")).hexdigest(),))

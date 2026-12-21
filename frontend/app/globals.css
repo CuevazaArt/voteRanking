@@ -1807,6 +1807,33 @@ button.danger { background: var(--rosa); color: var(--tinta); }
 .reply-form { margin: 6px 0 4px; padding: 10px 12px; border-radius: 12px; background: rgba(0, 0, 0, 0.22); }
 .tag-you, .tag-author { padding: 0 9px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; color: var(--text); border: 1px solid currentColor; }
 .tag-author { color: var(--gold); }
+/* Reacciones y el favorito que defiende cada mensaje (sección 10). */
+.reactions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.reactions:has(.reaction-menu:not([hidden])) { flex-basis: 100%; }
+.post-meta { align-items: center; }
+.reactions > .link-button { min-height: 44px; }
+.reaction {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px; border-radius: 999px;
+  font-weight: 700; font-size: 0.92rem; color: var(--text); background: var(--bg-3); box-shadow: none;
+  border: 1px solid var(--line-campo);
+}
+span.reaction { min-height: 32px; }
+.reaction svg { color: var(--accent); flex: none; }
+.reaction[aria-pressed="true"] { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 24%, var(--bg)); }
+.reaction-menu { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
+.reaction-menu[hidden] { display: none; }
+.backs {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 4px; border-radius: 999px; color: var(--text);
+  border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--bg));
+}
+.sides { margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line-campo); }
+.sides h2 { font-size: 1rem; margin: 0 0 8px; }
+.sides ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.pick-favorite { display: grid; gap: 4px; }
+.pick-favorite-row { display: flex; align-items: center; gap: 10px; }
+.pick-favorite-row select { flex: 1; min-width: 0; min-height: 44px; }
+.pick-favorite .note { margin: 0; }
+.thread-support { color: var(--gold); font-weight: 700; }
 @media (min-width: 720px) { .branch { margin-left: 22px; padding-left: 18px; } }
 @media (max-width: 520px) {
   .thread-card { grid-template-columns: 56px minmax(0, 1fr); padding: 14px; gap: 12px; }

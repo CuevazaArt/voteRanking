@@ -32,10 +32,13 @@ export const admiteRespuestas = (posts: readonly Post[]) => posts.some((p) => p.
 export const contestable = (p: Pick<Post, "hidden" | "deleted" | "pending" | "removed">) =>
   !p.hidden && !p.deleted && !p.pending && !p.removed;
 
-export const ORDENES_DE_RAMAS = ["viejas", "nuevas", "respondidas"] as const;
+export const ORDENES_DE_RAMAS = ["viejas", "nuevas", "respondidas", "apoyadas"] as const;
 export type OrdenDeRamas = (typeof ORDENES_DE_RAMAS)[number];
 
 const ultimo = (r: Rama) => r.respuestas.at(-1)?.id ?? r.raiz.id;
+
+/** Lo que más apoyo juntó en la rama: una respuesta muy apoyada también la sube. */
+const apoyo = (r: Rama) => Math.max(r.raiz.support ?? 0, ...r.respuestas.map((p) => p.support ?? 0));
 
 /** El orden de las ramas. Dentro de cada una, las respuestas van siempre como llegaron. */
 export function ordenarRamas<T extends Post>(ramas: readonly Rama<T>[], orden: OrdenDeRamas): Rama<T>[] {
@@ -45,6 +48,7 @@ export function ordenarRamas<T extends Post>(ramas: readonly Rama<T>[], orden: O
   if (orden === "respondidas") {
     return lista.sort((a, b) => b.respuestas.length - a.respuestas.length || a.raiz.id - b.raiz.id);
   }
+  if (orden === "apoyadas") return lista.sort((a, b) => apoyo(b) - apoyo(a) || a.raiz.id - b.raiz.id);
   return lista.sort((a, b) => a.raiz.id - b.raiz.id);
 }
 
@@ -109,7 +113,7 @@ export const nuevosEnHilo = (h: Pick<ThreadSummary, "id" | "post_count">, visita
 
 // ---- La lista del foro ----
 
-export const ORDENES_DE_HILOS = ["active", "new", "replies"] as const;
+export const ORDENES_DE_HILOS = ["active", "new", "replies", "support"] as const;
 export type OrdenDeHilos = (typeof ORDENES_DE_HILOS)[number];
 
 /** El mismo orden que da el lector, para juntar páginas y para un lector
@@ -119,6 +123,7 @@ export function ordenarHilos(hilos: readonly ThreadSummary[], orden: OrdenDeHilo
   const activo = (a: ThreadSummary, b: ThreadSummary) => t(b.last_post_at) - t(a.last_post_at) || b.id - a.id;
   return [...hilos].sort((a, b) =>
     orden === "new" ? t(b.created_at) - t(a.created_at) || b.id - a.id
+      : orden === "support" ? (b.support ?? 0) - (a.support ?? 0) || activo(a, b)
       : orden === "replies" ? b.post_count - a.post_count || activo(a, b)
       : activo(a, b));
 }
