@@ -11,6 +11,7 @@ import {
   type VoteChoice, type VoteVerdict, type WalletStatus,
 } from "@/lib/vote";
 import type { SignPrompt } from "@/lib/wallets";
+import CierreDeTemporada from "./CierreDeTemporada";
 import { PanelDeRedes } from "./Compartir";
 import { Enlace, useDecir, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
@@ -27,6 +28,8 @@ type Props = {
   community: string;
   ranking: string;
   title: string;
+  season: number;
+  seasonEndsAt?: string | null;
   status: WalletStatus;
   statusKnown: boolean; // false: el lector no respondió y el costo puede no ser exacto
   now: number;
@@ -50,7 +53,7 @@ const STAGES: { label: "elegir" | "firmar" | "confirmar"; steps: Step[] }[] = [
 // pasos (elegir, firmar, confirmar) y celebra en dos tiempos: un destello al
 // firmar y la fiesta grande cuando la cadena confirma.
 export default function VoteSheet({
-  row, rows, community, ranking, title, status, statusKnown, now, projectAccount, cooldownSeconds,
+  row, rows, community, ranking, title, season, seasonEndsAt, status, statusKnown, now, projectAccount, cooldownSeconds,
   siguientes = [], confirm, onClose,
 }: Props) {
   const wallet = useWallet();
@@ -185,6 +188,7 @@ export default function VoteSheet({
             {step === "done" ? t.titulo.confirmado : step === "rejected" ? t.titulo.rechazado : t.titulo.votarPor(name)}
           </h2>
           <p className="sheet-ranking">{title}</p>
+          {step === "choose" && <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={!status.free_vote} />}
           {step === "choose" && rival && (
             <p className="sheet-rival"><FraseDeRivalidad de={rival} nombre={name} nombreDe={nameOf} t={p.rivalidad} /></p>
           )}

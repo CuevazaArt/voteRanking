@@ -68,6 +68,25 @@ export const PT: Textos = {
     utc: (fecha: string, local: string | null) => (local ? `${fecha} (UTC; no seu horário: ${local})` : `${fecha} (UTC)`),
   },
 
+  /** La cuenta regresiva al cierre de la temporada (components/CierreDeTemporada.tsx). */
+  cierre: {
+    /** Mientras el navegador dice la hora. */
+    temporada: (n: number) => `Temporada ${n} rolando`,
+    /** `tiempo` llega ya escrito: "69 días", "6 días y 23 horas". */
+    faltan: (n: number, tiempo: string) => `A temporada ${n} fecha em ${tiempo}`,
+    /** Junta las dos medidas de `tiempo`. */
+    y: (a: string, b: string) => `${a} e ${b}`,
+    /** Con la fecha exacta ya escrita, en UTC y en la hora de quien visita. */
+    fecha: (fecha: string) => `Fecha em ${fecha}`,
+    cerrada: (n: number) => `A temporada ${n} já fechou. Obrigado por cada voto.`,
+    teEspera: "Seu voto grátis ainda está esperando você.",
+    /** En la última hora. */
+    margen: "Seu voto conta na hora em que a rede confirma: deixe alguns minutos de folga.",
+    /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
+    porVotar: (n: number) => (n === 1 ? "1 ranking ainda espera seu voto grátis." : `${numero(n)} rankings ainda esperam seu voto grátis.`),
+    elegir: "Escolha um",
+  },
+
   cabecera: {
     saltar: "Pular para o conteúdo",
     inicio: "voteRanking, início",
@@ -139,13 +158,6 @@ export const PT: Textos = {
       entrada:
         "Aqui o júri é você. Vote na ordem do que você ama: cada voto fica gravado na blockchain, "
         + "à vista de todo mundo. Para explorar, não precisa de carteira; só para votar.",
-    },
-
-    /** `faltan` son los días que faltan para el cierre (0 = cierra hoy). */
-    temporada: (temporada: number, cierre: string, faltan: number) => {
-      if (faltan <= 0) return `A temporada ${temporada} fecha hoje. É o último dia para votar.`;
-      const falta = faltan === 1 ? "Falta 1 dia" : `Faltam ${numero(faltan)} dias`;
-      return `Temporada ${temporada} rolando, até ${cierre}. ${falta} para votar.`;
     },
 
     granRanking: {
@@ -324,7 +336,6 @@ export const PT: Textos = {
     datos: {
       /** `rango` llega ya escrito ("de 1 de dez. de 2026 a 28 de fev. de 2027"). */
       temporada: (n: number, rango: string) => `Temporada ${n}: ${rango}`,
-      quedan: (n: number) => (n === 1 ? "Falta 1 dia" : `Faltam ${dias(n)}`),
       votosEnTotal: (n: number) => `${votos(n)} no total`,
       votosEnTemporada: (n: number) => `${votos(n)} nesta temporada`,
     },
@@ -1977,6 +1988,56 @@ export const PT: Textos = {
     verComo: "Ver como",
     fiesta: "Disputa acirrada",
     calma: "Semana tranquila",
+  },
+  /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
+  fiestasPrueba: {
+    titulo: "As festas, em teste",
+    entrada: "Todas as festas do site, para ver cada uma antes de chegar a hora. Aqui nada vota, e os números de votos são exemplos.",
+    pausa: "As animações estão pausadas neste navegador: as festas por marcos mostram um quadro parado e as outras não aparecem. O botão de animações fica no cabeçalho.",
+    sonido: "O som está desligado: ligue com o botão do cabeçalho.",
+    voto: {
+      titulo: "Quando você vota",
+      entrada: "Aparecem por cima da página inteira. Um toque ou a tecla Escape encerra.",
+      nombres: {
+        firma: "Voto assinado",
+        gratis: "Voto grátis confirmado",
+        pagado: "Voto pago confirmado",
+        maximo: "O maior voto pago",
+        apoyo: "Obrigado pelo apoio",
+        despedida: "Um tema se despede",
+        cierre: "A temporada fecha",
+      },
+    },
+    hitos: {
+      titulo: "As sete festas por marcos",
+      entrada: "Da menor à maior, para quando um ranking juntar muitos votos.",
+      nombres: {
+        primeraGuirnalda: "Primeira guirlanda",
+        redoble: "Rufar de tambores",
+        farolesYCohetes: "Lanternas e foguetes",
+        saleLaMarimba: "Lá vem a marimba",
+        feria: "A feira",
+        verbenaMayor: "A grande festa de rua",
+        granPinata: "A grande piñata",
+      },
+      ver: "Ver",
+      detener: "Parar",
+      ejemplo: (n: number) => `Exemplo: ${votos(n)}`,
+      /** El rótulo pintado en el cartel, bajo el número. */
+      rotulo: "votos",
+    },
+    cuenta: {
+      titulo: "A contagem regressiva",
+      entrada: "É assim que ela muda quando o fim se aproxima. As datas daqui são inventadas; a de verdade está na página inicial e em cada ranking.",
+      lejos: "Faltando 69 dias",
+      semana: "Na última semana",
+      dia: "No último dia",
+      final: "Ver os últimos 15 segundos",
+    },
+    teatro: {
+      titulo: "A piñata do teatro",
+      texto: "A festa da página inicial tem sua própria página: {teatro:o teatro}.",
+    },
   },
   /** La página de prueba de las animaciones (/animations, lib/escenas). */
   escenasPrueba: {

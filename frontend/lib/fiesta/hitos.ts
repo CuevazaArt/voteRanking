@@ -1022,7 +1022,7 @@ function feria(o = {}) {
   const frase = (n) => P.t0 + n * 4 * P.compas;
   const cohetes = [
     ...[1, 2, 3, 4].flatMap((n) => tanda(frase(n), frase(n) + 0.9, 3, { semilla: 200 + n * 7, corre: n * 2 })),
-    ...tanda(fin.acorde, fin.acorde + 4.4, 14, { semilla: 240, corre: 1, r: 240, papel: 40 }),
+    ...tanda(fin.acorde + 0.4, fin.acorde + 4.9, 14, { semilla: 240, corre: 1, r: 240, papel: 40 }),
   ];
   salva(P, fin.acorde + 1.6, 6);
   salva(P, fin.acorde + 3.2, 10);
@@ -1096,7 +1096,7 @@ function verbenaMayor(o = {}) {
   const cohetes = [
     ...[13, 17, 21].flatMap((n, i) => tanda(compas(n), compas(n) + 1.4, 5, { semilla: 300 + i * 9, corre: i * 3 })),
     ...tanda(fin.redobles[0], fin.redobles[fin.redobles.length - 1], 6, { semilla: 340, corre: 2, n: 260 }),
-    ...tanda(fin.acorde, fin.acorde + 6.2, 20, { semilla: 360, corre: 4, r: 260, n: 270, papel: 50 }),
+    ...tanda(fin.acorde + 0.4, fin.acorde + 6.6, 20, { semilla: 360, corre: 4, r: 260, n: 270, papel: 50 }),
   ];
   salva(P, fin.acorde + 1.6, 6);
   salva(P, fin.acorde + 3.2, 6);

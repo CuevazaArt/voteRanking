@@ -68,6 +68,25 @@ export const KO: Textos = {
     utc: (fecha: string, local: string | null) => (local ? `${fecha} (UTC, 현지 시간: ${local})` : `${fecha} (UTC)`),
   },
 
+  /** La cuenta regresiva al cierre de la temporada (components/CierreDeTemporada.tsx). */
+  cierre: {
+    /** Mientras el navegador dice la hora. */
+    temporada: (n: number) => `시즌 ${n} 진행 중`,
+    /** `tiempo` llega ya escrito: "69 días", "6 días y 23 horas". */
+    faltan: (n: number, tiempo: string) => `시즌 ${n} 마감까지 ${tiempo} 남았어요`,
+    /** Junta las dos medidas de `tiempo`. */
+    y: (a: string, b: string) => `${a} ${b}`,
+    /** Con la fecha exacta ya escrita, en UTC y en la hora de quien visita. */
+    fecha: (fecha: string) => `마감: ${fecha}`,
+    cerrada: (n: number) => `시즌 ${n}이(가) 끝났어요. 모든 투표에 감사해요.`,
+    teEspera: "무료 표가 아직 당신을 기다리고 있어요.",
+    /** En la última hora. */
+    margen: "표는 네트워크가 확인한 시각을 기준으로 세요. 몇 분 여유를 두고 투표하세요.",
+    /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
+    porVotar: (n: number) => `랭킹 ${numero(n)}개가 아직 무료 표를 기다리고 있어요.`,
+    elegir: "하나 고르기",
+  },
+
   cabecera: {
     saltar: "본문으로 건너뛰기",
     inicio: "voteRanking 홈",
@@ -138,16 +157,6 @@ export const KO: Textos = {
       entrada:
         "여기서는 여러분이 심사위원이에요. 좋아하는 것들의 순위에 투표하세요. 모든 표는 블록체인에 기록되어 "
         + "누구나 볼 수 있어요. 둘러보는 데는 지갑이 필요 없어요. 투표할 때만 필요해요.",
-    },
-
-    /**
-     * El aviso de temporada. `faltan` son los días que faltan para el cierre
-     * (0 = cierra hoy) y `cierre` es el último día, ya escrito ("2027년 2월 28일").
-     */
-    temporada: (temporada: number, cierre: string, faltan: number) => {
-      if (faltan <= 0) return `시즌 ${temporada}, 오늘 마감이에요. 투표할 수 있는 마지막 날이에요.`;
-      const falta = faltan === 1 ? "하루" : dias(faltan);
-      return `시즌 ${temporada} 진행 중, ${cierre}까지예요. 투표할 수 있는 날이 ${falta} 남았어요.`;
     },
 
     granRanking: {
@@ -329,7 +338,6 @@ export const KO: Textos = {
     datos: {
       /** `rango` llega ya escrito ("2026년 12월 1일 ~ 2027년 2월 28일"). */
       temporada: (n: number, rango: string) => `시즌 ${n}: ${rango}`,
-      quedan: (n: number) => `${dias(n)} 남음`,
       votosEnTotal: (n: number) => `누적 ${votos(n)}`,
       votosEnTemporada: (n: number) => `이번 시즌 ${votos(n)}`,
     },
@@ -1969,6 +1977,56 @@ export const KO: Textos = {
     verComo: "보기",
     fiesta: "접전",
     calma: "조용한 한 주",
+  },
+  /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
+  fiestasPrueba: {
+    titulo: "파티 미리 보기",
+    entrada: "사이트의 모든 파티를 제때가 오기 전에 볼 수 있는 페이지예요. 여기서는 투표되지 않고, 득표 수는 예시예요.",
+    pausa: "이 브라우저에서는 애니메이션이 멈춰 있어요. 기념 파티는 정지 화면으로 보이고 나머지는 나오지 않아요. 애니메이션 버튼은 페이지 위쪽에 있어요.",
+    sonido: "소리가 꺼져 있어요. 페이지 위쪽 버튼으로 켤 수 있어요.",
+    voto: {
+      titulo: "투표할 때",
+      entrada: "페이지 전체 위에 나와요. 탭하거나 Esc 키를 누르면 끝나요.",
+      nombres: {
+        firma: "투표 서명",
+        gratis: "무료 표 확인",
+        pagado: "유료 표 확인",
+        maximo: "가장 큰 유료 표",
+        apoyo: "응원 고마워요",
+        despedida: "주제와의 작별",
+        cierre: "시즌 마감",
+      },
+    },
+    hitos: {
+      titulo: "일곱 가지 기념 파티",
+      entrada: "가장 작은 것부터 가장 큰 것까지, 랭킹에 표가 많이 모였을 때 열려요.",
+      nombres: {
+        primeraGuirnalda: "첫 갈런드",
+        redoble: "드럼 롤",
+        farolesYCohetes: "등불과 폭죽",
+        saleLaMarimba: "마림바 등장",
+        feria: "장터",
+        verbenaMayor: "큰 거리 축제",
+        granPinata: "커다란 피냐타",
+      },
+      ver: "재생",
+      detener: "정지",
+      ejemplo: (n: number) => `예시: ${votos(n)}`,
+      /** El rótulo pintado en el cartel, bajo el número. */
+      rotulo: "표",
+    },
+    cuenta: {
+      titulo: "카운트다운",
+      entrada: "마감이 다가오면 이렇게 바뀌어요. 여기 날짜는 예시예요. 진짜 마감은 첫 페이지와 각 랭킹에 있어요.",
+      lejos: "69일 전",
+      semana: "마지막 일주일",
+      dia: "마지막 날",
+      final: "마지막 15초 보기",
+    },
+    teatro: {
+      titulo: "극장의 피냐타",
+      texto: "첫 페이지의 파티는 따로 볼 수 있어요: {teatro:극장}.",
+    },
   },
   /** La página de prueba de las animaciones (/animations, lib/escenas). */
   escenasPrueba: {

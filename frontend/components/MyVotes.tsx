@@ -1,7 +1,8 @@
 "use client";
 import { useZonaLocal } from "./Fecha";
 import { useEffect, useState, type CSSProperties } from "react";
-import { fetchRanking, fetchRankingInfo, fetchWalletVotes } from "@/lib/api";
+import { fetchRanking, fetchRankingInfo, fetchRankings, fetchWalletVotes } from "@/lib/api";
+import { votosQueEsperan } from "@/lib/cierre";
 import { displayName } from "@/lib/explorer";
 import { ago } from "@/lib/forum";
 import {
@@ -12,6 +13,7 @@ import { colorFor } from "@/lib/palette";
 import { allPractice } from "@/lib/practice";
 import { destino, foroDe } from "@/lib/siguiente";
 import { formatXrp, waitText } from "@/lib/vote";
+import CierreDeTemporada from "./CierreDeTemporada";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
@@ -64,7 +66,9 @@ function fotoAnterior(wallet: string, hoy: Foto): Foto | null {
 type Estado =
   | { fase: "cargando" }
   | { fase: "falla" }
-  | { fase: "listo"; rankings: MiRanking[]; antes: Foto | null; ahora: number; sancionada?: boolean };
+  | { fase: "listo"; rankings: MiRanking[]; antes: Foto | null; ahora: number; sancionada?: boolean;
+      /** En cuántos rankings no ha usado su voto gratis; 0 si no se sabe. */
+      esperan: number };
 
 // Lo que cambia de la página "Mis votos": depende de la wallet conectada.
 export default function MyVotes() {
@@ -84,14 +88,19 @@ export default function MyVotes() {
     let alive = true;
     setEstado({ fase: "cargando" });
     (async () => {
-      const remoto = practice ? null : await fetchWalletVotes(account, chainId, idioma);
+      const [remoto, abiertos] = await Promise.all([
+        practice ? null : fetchWalletVotes(account, chainId, idioma),
+        fetchRankings(idioma).catch(() => null),
+      ]);
       const crudos = practice ? await dePractica(account, idioma) : remoto?.rankings ?? null;
       if (!alive) return;
       if (!crudos) return setEstado({ fase: "falla" });
       const ahora = Math.floor(Date.now() / 1000);
       const rankings = crudos.map((r) => miRanking(r, ahora)).filter((r) => r.candidatos.length > 0);
       setEstado({ fase: "listo", rankings, antes: fotoAnterior(account, foto(rankings, ahora)), ahora,
-                  sancionada: remoto?.sanction?.status === "banned" });
+                  sancionada: remoto?.sanction?.status === "banned",
+                  // Con la lista cortada en el tope no se sabe cuántos faltan: mejor no decirlo.
+                  esperan: abiertos && crudos.length < TOPE ? votosQueEsperan(abiertos.data, rankings) : 0 });
     })().catch(() => { if (alive) setEstado({ fase: "falla" }); });
     return () => { alive = false; };
   }, [account, practice, chainId, idioma]);
@@ -113,13 +122,19 @@ export default function MyVotes() {
   if (estado.fase === "cargando") return <p className="note" aria-live="polite">{t.cargando}</p>;
   if (estado.fase === "falla") return <p className="sheet-error" role="alert">{t.sinLector}</p>;
 
-  const { rankings, antes, ahora, sancionada } = estado;
+  const { rankings, antes, ahora, sancionada, esperan } = estado;
+  const invitacion = esperan > 0 && !sancionada && (
+    <p className="my-waiting">
+      {todos.cierre.porVotar(esperan)} <Enlace href="/#rankings">{todos.cierre.elegir}</Enlace>
+    </p>
+  );
   const aviso = sancionada ? <p className="sanction-notice" role="status">{t.sancionada}</p> : null;
   if (!rankings.length) {
     return (
       <section className="card my-door">
         {aviso}
         <p>{t.vacio}</p>
+        {invitacion}
         <p className="my-actions"><Enlace href="/" className="button-link">{t.irARankings}</Enlace></p>
         {practice && <p className="practice-note">{t.practica}</p>}
       </section>
@@ -136,6 +151,7 @@ export default function MyVotes() {
       <p className="my-summary" aria-live="polite">
         <strong>{t.resumen(rankings.length, votosVigentes(rankings))}</strong>
       </p>
+      {invitacion}
       {huboVisita && antes && (
         <p className="my-since">
           {movidos.every((m) => m.length === 0)
@@ -165,13 +181,13 @@ function Ranking({ r, movidos }: { r: MiRanking; movidos: Cambio[] }) {
   const datos = [
     r.communityName,
     r.season !== null ? t.temporada(r.season) : null,
-    r.dias !== null ? todos.ranking.datos.quedan(r.dias) : null,
   ].filter(Boolean);
 
   return (
     <li className="card my-ranking" aria-labelledby={id}>
       <h2 id={id}><Enlace href={destino(r)}>{r.title}</Enlace></h2>
       <p className="my-meta">{datos.join(todos.comun.punto)}</p>
+      {r.season !== null && <CierreDeTemporada endsAt={r.cierra} season={r.season} espera={!r.gratis} className="cierre-dato" />}
 
       {movidos.length > 0 && (
         <ul className="my-changes">

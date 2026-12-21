@@ -127,12 +127,16 @@ export function guionDelCierre(): Guion {
   return { ...voto, rafagas: [...voto.rafagas, ...salva, ...lluvia({ t0: t, dura: 1, n: 500, vida: 2.6, semilla: 63 })], dura, truenos: [...voto.truenos, t, t + 0.36, t + 0.72], momentos: momentosDe(dura) };
 }
 
-/** La versión ligera de un guion: la fiesta como era antes, sin cohetes ni luces. */
-export function aligera(g: Guion, parte: number): Guion {
-  const rafagas = g.rafagas
+/** Las piezas de una fiesta en calidad ligera: una parte del papel, sin cohetes ni luces. */
+export function aligeraRafagas(rafagas: readonly Rafaga[], parte: number): Rafaga[] {
+  return rafagas
     .filter((r) => r.clase !== "chispa" && r.clase !== "fulgor" && r.clase !== "anillo" && r.clase !== "humo")
     .map((r) => ({ ...r, n: Math.max(1, Math.round(r.n * parte)) }));
-  return { ...g, rafagas, truenos: [], dura: Math.min(g.dura, 4) };
+}
+
+/** La versión ligera de un guion: la fiesta como era antes. */
+export function aligera(g: Guion, parte: number): Guion {
+  return { ...g, rafagas: aligeraRafagas(g.rafagas, parte), truenos: [], dura: Math.min(g.dura, 4) };
 }
 
 export { PAPELES };

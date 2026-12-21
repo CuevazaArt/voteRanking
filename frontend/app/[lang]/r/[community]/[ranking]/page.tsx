@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import ChartFigure from "@/components/ChartFigure";
+import CierreDeTemporada from "@/components/CierreDeTemporada";
 import BotonCompartir from "@/components/Compartir";
 import DemoNotice from "@/components/DemoNotice";
 import { Fecha, RangoDeTemporada } from "@/components/Fecha";
@@ -21,7 +22,7 @@ import {
   fetchConfig, fetchHistory, fetchRadar, fetchRanking, fetchRankingInfo, fetchTrends,
 } from "@/lib/api";
 import {
-  daysLeft, describeRanking, displayName, movement, parseSeason, parseView,
+  describeRanking, displayName, movement, parseSeason, parseView,
   pretty, radarEnIdioma,
 } from "@/lib/explorer";
 import { familiaDe, hermanosDe, papel, porRegion } from "@/lib/familia";
@@ -172,7 +173,6 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
   const total = rows.data.reduce((sum, r) => sum + r.votes, 0);
   const moved = movement(history.data);
   const until = Math.floor(Math.min(now, season?.ends_at ? Date.parse(season.ends_at) : now) / 1000);
-  const left = season && seasonState(season, now) === "current" ? daysLeft(season.ends_at, now) : null;
   const unit = info.cost_unit ?? config.data.cost_unit_drops;
   // Se vota sobre la tabla de la temporada que corre, no sobre el histórico ni una temporada pasada.
   const open = Boolean(current && seasonState(current, now) === "current");
@@ -209,7 +209,9 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
         <ul className="facts">
           <li>{(t.estado as Record<string, string>)[info.status] ?? info.status}</li>
           {season && <li><RangoDeTemporada inicio={season.starts_at} fin={season.ends_at} numero={season.number} /></li>}
-          {left !== null && <li>{t.datos.quedan(left)}</li>}
+          {season?.ends_at && seasonState(season, now) === "current" && (
+            <li><CierreDeTemporada endsAt={season.ends_at} season={season.number} className="cierre-dato" principal={!votable || agrupa} /></li>
+          )}
           <li>{view === "alltime" ? t.datos.votosEnTotal(total) : t.datos.votosEnTemporada(total)}</li>
           {agrupa && <li>{t.regiones.suma(regiones.length)}</li>}
           {esAutomatica(info) && <li className="traducible-auto">{todos.foro.hilo.traduccion.automatica}</li>}
@@ -277,7 +279,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
       ) : votable ? (
         <VoteArena
           community={community} ranking={ranking} title={info.title} rows={rows.data}
-          season={open && current ? current.number : null}
+          season={open && current ? current.number : null} seasonEndsAt={current?.ends_at}
           projectAccount={config.data.project_account} costUnit={unit}
           priceScale={info.price_scale !== undefined ? info.price_scale : config.data.paradigm?.candidate_price_scale}
           cooldownSeconds={info.move_cooldown_seconds ?? config.data.move_cooldown_seconds ?? 7 * 86400}

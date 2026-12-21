@@ -98,3 +98,12 @@ test("la librería de Xaman solo llega con import() dinámico", () => {
   }
   assert.match(leer("lib/wallets/xaman.ts"), /import\("xumm"\)/);
 });
+
+test("el dibujo de las fiestas se descarga solo cuando hace falta", () => {
+  const PESADOS = /\/fiesta\/(funcion|motor|hitos|voto|rafagas|piezas|catalogo|musica)$/;
+  for (const ruta of CODIGO.filter((r) => !r.startsWith("lib/fiesta/") && !r.startsWith("lib/teatro/"))) {
+    for (const origen of importaciones(leer(ruta))) {
+      assert.doesNotMatch(origen, PESADOS, `${ruta} trae ${origen} desde el arranque`);
+    }
+  }
+});

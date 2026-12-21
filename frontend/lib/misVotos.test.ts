@@ -33,18 +33,17 @@ test("cada ranking dice dónde están mis votos, en qué lugar van y a cuánto e
   assert.deepEqual(r.candidatos[1].rivalidad, { tipo: "persigue", faltan: 4, rival: "gandalf", lugar: 2 });
   assert.deepEqual(r.gratis, { candidate: "dumbledore", espera: 3000 });
   assert.deepEqual([r.pagadosQuedan, r.topePagados, r.siguienteCosto], [8, 10, 9000]);
-  assert.equal(r.dias, 4); // tres días y un minuto: se cuenta el día que empieza
+  assert.equal(r.cierra, magos().season_ends_at, "la fecha del lector, tal cual");
   assert.equal(votosVigentes([r, r]), 6);
 });
 
-test("el voto gratis que ya se puede mover no deja espera, y una temporada sin fin no cuenta días", () => {
+test("el voto gratis que ya se puede mover no deja espera, y una temporada sin fin no inventa un cierre", () => {
   const r = miRanking(magos({
     season_ends_at: null,
     status: { ...magos().status, free_vote: { candidate: "dumbledore", cast_at: AHORA - 9000, can_move_at: AHORA - 10 } },
   }), AHORA);
   assert.equal(r.gratis?.espera, 0);
-  assert.equal(r.dias, null);
-  assert.equal(miRanking(magos({ season_ends_at: new Date((AHORA - 5) * 1000).toISOString() }), AHORA).dias, 0);
+  assert.equal(r.cierra, null);
 });
 
 test("los empates se dicen, y un candidato que ya no está en la tabla se salta", () => {
