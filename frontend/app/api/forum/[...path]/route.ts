@@ -36,7 +36,7 @@ async function relay(req: NextRequest, { params }: Ctx) {
     return fail(404, "not_found", "That forum address doesn't exist");
   }
   if (!INDEXER) {
-    return fail(503, "no_server", "The forum opens once its server is up and running. Meanwhile, you can explore the rankings.");
+    return fail(503, "no_server", "The Jury Room opens once its server is up and running. Meanwhile, you can explore the rankings.");
   }
   const write = req.method !== "GET";
   if (write && !sameOrigin(req)) return fail(403, "bad_origin", "This can only be done from voteRanking");
@@ -69,14 +69,14 @@ async function relay(req: NextRequest, { params }: Ctx) {
   try {
     upstream = await fetch(url, { method: req.method, headers, body, cache: "no-store" });
   } catch {
-    return fail(503, "no_server", "The forum server isn't responding right now. Try again in a moment.");
+    return fail(503, "no_server", "The Jury Room server isn't responding right now. Try again in a moment.");
   }
   const text = await upstream.text();
   let data: unknown = null;
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
-    return fail(502, "bad_server", "The forum server sent a response we couldn't understand");
+    return fail(502, "bad_server", "The Jury Room server sent a response we couldn't understand");
   }
 
   const joined = parts.join("/");

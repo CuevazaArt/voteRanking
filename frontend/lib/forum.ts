@@ -37,8 +37,18 @@ export type ThreadSummary = {
   hidden_reason?: string | null;
   /** Idioma en que se escribió el título (docs/TRADUCCION.md). Sin él, inglés, el idioma base. */
   lang?: string;
-  ranking: { community: string; slug: string; title: string; i18n?: Record<string, string> } | null;
+  ranking: { community: string; community_name?: string; slug: string; title: string; i18n?: Record<string, string> } | null;
   nomination: { id: number; status: NominationStatus } | null;
+  // Solo en la lista, para ver de un vistazo de qué va cada hilo. Un lector
+  // anterior a la migración 0020 no los manda.
+  /** Cómo empieza su primer mensaje; vacío si ya no se puede leer. */
+  excerpt?: string;
+  /** Cuántas wallets conversan. */
+  people?: number;
+  /** Mensajes de las últimas 24 horas. */
+  posts_today?: number;
+  /** El candidato que va arriba hoy en su ranking: su dibujo representa al hilo. */
+  face?: string | null;
 };
 
 export type Post = {
@@ -61,6 +71,10 @@ export type Post = {
   folded?: boolean;
   pending?: boolean;
   removed?: boolean;
+  /** A qué mensaje contesta, o null si a ninguno. Un lector anterior a la migración 0020 no lo manda. */
+  reply_to?: number | null;
+  /** El mensaje que abrió su rama (lib/conversacion.ts). */
+  branch?: number | null;
 };
 
 export type Thread = ThreadSummary & { posts: Post[] };
@@ -179,6 +193,7 @@ export const FORUM_CODES = [
   "rate_limited", "chain_unavailable", "no_chain", "no_server", "bad_origin", "bridge_only", "too_big", "bad_server",
   "grouping_ranking", "translation_off", "translation_limit", "translation_month", "translation_failed", "bad_lang",
   "archived", "comments_hidden", "banned", "forum_banned", "under_review",
+  "bad_reply",
 ] as const;
 
 const RANK: Record<Role, number> = { fan: 0, moderator: 1, admin: 2 };
