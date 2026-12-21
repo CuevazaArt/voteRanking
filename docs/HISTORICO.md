@@ -1,8 +1,8 @@
-# Votaciones pasadas
+# The Archive (El Archivo): las votaciones pasadas
 
 Punto 44 de la revisión de la alpha (21 de diciembre de 2026): una consulta histórica de todas las votaciones previas.
 
-La página es `/{idioma}/past-votes`. Se llama "Past votes" mientras Juan elige su nombre. Se llega desde el pie de todas las páginas y desde cada ranking.
+La página es `/{idioma}/archive`. Se llama **The Archive** (El Archivo) por decisión de Juan, el mismo día. En japonés, coreano, portugués y alemán es アーカイブ, 아카이브, O Arquivo y Das Archiv: **borradores**, falta el oído de alguien nativo. Se llega desde el pie de todas las páginas y desde cada ranking.
 
 ## 1. Qué enseña
 
@@ -31,5 +31,5 @@ Su página sigue abierta con su tabla, sus gráficas y sus temporadas. Antes seg
 ## 4. Dónde está cada cosa
 
 - Lector: `indexer/voteranking_indexer/pasadas.py`, ruta `GET /past-votes`. Un lector anterior responde 404 y la página queda en su estado vacío.
-- Web: `app/[lang]/past-votes/page.tsx`, `lib/pasadas.ts`; textos en la sección `historico` de cada diccionario.
+- Web: `app/[lang]/archive/page.tsx`, `lib/pasadas.ts`; textos en la sección `historico` de cada diccionario.
 - Pruebas: `indexer/tests/test_historico.py`, `lib/pasadas.test.ts` y las de accesibilidad.

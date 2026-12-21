@@ -13,12 +13,12 @@ test("la dirección se lee sin confiar en ella", () => {
 });
 
 test("los enlaces llevan solo lo necesario y vuelven a leerse igual", () => {
-  assert.equal(enlaceDelHistorico(), "/past-votes");
+  assert.equal(enlaceDelHistorico(), "/archive");
   assert.equal(enlaceDelHistorico({ season: "2026-12-01", community: "science", page: 2 }),
-    "/past-votes?season=2026-12-01&community=science&page=2");
+    "/archive?season=2026-12-01&community=science&page=2");
   // La vida de un ranking trae todas sus temporadas.
   assert.equal(enlaceDelHistorico({ season: "2026-12-01", community: "science", ranking: "best" }),
-    "/past-votes?community=science&ranking=best");
+    "/archive?community=science&ranking=best");
   const consulta = { season: "2026-12-01", community: "science", page: 2 };
   const url = new URL(enlaceDelHistorico(consulta), "http://x");
   assert.deepEqual(leerConsulta(Object.fromEntries(url.searchParams)), consulta);

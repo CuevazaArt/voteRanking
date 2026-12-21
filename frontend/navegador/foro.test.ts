@@ -28,6 +28,8 @@ const hace = (horas: number) => new Date(Date.now() - horas * 3_600_000).toISOSt
 const mensaje = (id: number, body: string, reply_to: number | null = null, branch: number | null = null) => ({
   id, author: id % 2 ? OTRA : YO, author_role: "fan", lang: "en", created_at: hace(40 - id), edited_at: null, reply_to, branch,
   hidden: false, deleted: false, body, mine: id % 2 === 0, author_sanctioned: false, folded: false, pending: false, removed: false,
+  backs: id === 9 ? "neptune" : id === 2 ? "jupiter" : null,
+  reactions: id === 3 ? { applause: 2, fun: 1 } : {}, reacted: [] as string[], support: id === 3 ? 3 : 0,
 });
 
 const HILO = {
@@ -35,6 +37,7 @@ const HILO = {
   created_at: hace(39), last_post_at: hace(1), post_count: 10, hidden: false, locked: false,
   ranking: { community: "science", community_name: "Science", slug: "most-fascinating-planet", title: "What is the most fascinating planet?" },
   nomination: null,
+  candidates: [{ candidate: "jupiter", name: "Jupiter" }, { candidate: "neptune", name: "Neptune" }, { candidate: "saturn", name: "Saturn" }],
 };
 
 function mensajes() {
@@ -48,7 +51,7 @@ function mensajes() {
 }
 
 const LISTA = [
-  { ...HILO, excerpt: "Which one would you miss more?", people: 2, posts_today: 3, face: "saturn" },
+  { ...HILO, excerpt: "Which one would you miss more?", people: 2, posts_today: 3, support: 3, face: "saturn" },
   { ...HILO, id: 8, kind: "ranking_proposal", title: "Which board game ruins the most friendships?", ranking: null, post_count: 1,
     excerpt: "People would vote for the game that ends with somebody leaving the table.", people: 1, posts_today: 0, face: null },
   { ...HILO, id: 9, title: "Mango season should count double", post_count: 4, people: 4, posts_today: 0, face: "mango",
@@ -66,11 +69,18 @@ async function abrir(ruta: string, opciones: BrowserContextOptions) {
     if (camino === "me") return route.fulfill({ json: { member: { address: YO, role: "fan", muted_until: null } } });
     if (camino === "threads") return route.fulfill({ json: LISTA });
     if (camino === "threads/7/posts" && pedido.method() === "POST") {
-      const cuerpo = pedido.postDataJSON() as { body: string; reply_to?: number };
+      const cuerpo = pedido.postDataJSON() as { body: string; reply_to?: number; backs?: string };
       mandados.push(cuerpo);
       const padre = posts.find((p) => p.id === cuerpo.reply_to);
-      posts.push(mensaje(12, cuerpo.body, cuerpo.reply_to ?? null, padre ? padre.branch ?? padre.id : null));
+      posts.push({ ...mensaje(12, cuerpo.body, cuerpo.reply_to ?? null, padre ? padre.branch ?? padre.id : null), backs: cuerpo.backs ?? null });
       return route.fulfill({ status: 201, json: { id: 12 } });
+    }
+    if (camino === "posts/3/reactions") {
+      const { kind, on } = pedido.postDataJSON() as { kind: string; on: boolean };
+      mandados.push({ kind, on });
+      return route.fulfill({ json: on
+        ? { id: 3, reactions: { applause: 2, fun: 1, convinced: 1 }, reacted: [kind], support: 4 }
+        : { id: 3, reactions: { applause: 2, fun: 1 }, reacted: [], support: 3 } });
     }
     if (camino === "threads/7") return route.fulfill({ json: { ...HILO, post_count: posts.length, posts } });
     return route.fulfill({ status: 404, json: { error: "not_found", detail: "" } });
@@ -148,6 +158,8 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       assert.equal(await pagina.locator(".branch-group").count(), 2);
       await pagina.locator("#m9 .reply-button").click();
       await pagina.locator(".reply-form textarea").waitFor();
+      await pagina.locator("#m3 .reactions .link-button").click();
+      assert.equal(await pagina.locator("#m3 .reaction-menu .reaction").count(), 4);
       await cumple(pagina, `el hilo (${nombre})`);
       await cabe(pagina, `el hilo (${nombre})`);
     } finally {
@@ -191,13 +203,41 @@ test("contestar a un mensaje lo pone en su rama y lleva a él", async () => {
     const campo = pagina.locator(".reply-form textarea");
     assert.ok(await campo.evaluate((c) => c === document.activeElement), "el campo no recibió el foco");
     await campo.fill("Saturn has the rings.");
+    // El favorito empieza vacío: solo va si la persona lo elige.
+    assert.equal(await pagina.locator(".reply-form select").inputValue(), "");
+    await pagina.locator(".reply-form select").selectOption("saturn");
     await pagina.locator('.reply-form button[type="submit"]').click();
     await pagina.waitForFunction(() => document.activeElement?.id === "m12", undefined, { timeout: 5000 });
-    assert.deepEqual(mandados, [{ body: "Saturn has the rings.", lang: "en", reply_to: 4 }]);
+    assert.deepEqual(mandados, [{ body: "Saturn has the rings.", lang: "en", reply_to: 4, backs: "saturn" }]);
     // En la rama del 2, aunque se le contestó al 4, y dice a quién contesta.
     assert.equal(await pagina.locator(".branch-group").first().locator("#m12").count(), 1);
     assert.equal(await pagina.locator("#m12 .reply-to").count(), 1);
+    assert.match(await pagina.locator("#m12 .backs").innerText(), /Defends\s+Saturn/);
     assert.equal(await pagina.locator(".reply-form").count(), 0);
+  } finally {
+    await pagina.context().close();
+  }
+});
+
+test("una reacción se pone, se cuenta y se quita; lo propio no se reacciona", async () => {
+  const { pagina, mandados } = await abrir("/en/forum/thread/7", ESCRITORIO);
+  try {
+    const de = pagina.locator("#m3 .reactions");
+    await de.waitFor();
+    assert.equal(await pagina.locator("#m2 .reactions").count(), 0);
+    await de.locator(".link-button").click();
+    await de.locator(".reaction-menu .reaction").filter({ hasText: "You convinced me" }).click();
+    const mia = de.locator(':scope > .reaction[aria-pressed="true"]');
+    await mia.waitFor();
+    assert.equal(await mia.getAttribute("aria-label"), "You convinced me: 1 person");
+    await pagina.waitForFunction(() => !document.querySelector("#m3 .reaction-menu:not([hidden])"));
+    await mia.click();
+    await mia.waitFor({ state: "detached" });
+    assert.deepEqual(mandados, [{ kind: "convinced", on: true }, { kind: "convinced", on: false }]);
+    // Quién defiende a quién, de un vistazo, y el orden por apoyo.
+    assert.equal(await pagina.locator(".sides li").count(), 2);
+    await pagina.locator(".thread-tools select").selectOption("apoyadas");
+    assert.equal(await pagina.locator(".branch-group .post").first().getAttribute("id"), "m2");
   } finally {
     await pagina.context().close();
   }

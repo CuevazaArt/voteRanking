@@ -5,7 +5,7 @@
 import { SLUG } from "./forum.ts";
 import type { PastRow, PastVotes } from "./types.ts";
 
-export const RUTA_DEL_HISTORICO = "/past-votes";
+export const RUTA_DEL_HISTORICO = "/archive";
 export const RESULTADOS_POR_PAGINA = 24;
 
 export type Consulta = {

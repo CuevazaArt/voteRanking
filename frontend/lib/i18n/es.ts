@@ -815,7 +815,7 @@ export const ES = {
     borrar: {
       boton: "Borrar mi cuenta",
       titulo: "¿Borrar tu cuenta?",
-      seVa: "Se borran tu apodo, tu avatar, tus temas y tu idioma, y tu sesión se cierra en todos tus aparatos.",
+      seVa: "Se borran tu apodo, tu avatar, tus temas, tu idioma y tus reacciones, y tu sesión se cierra en todos tus aparatos.",
       votos: "Tus votos se quedan: están escritos en XRP Ledger y nadie los puede borrar. Si estaban ocultos aquí, dejan de estarlo.",
       mensajes: "Tus mensajes y comentarios se quedan sin tu apodo, junto a tu dirección abreviada. Si no quieres dejarlos, retíralos antes de borrar tu cuenta.",
       edad: "Guardamos tu rango de edad hasta 30 días después de que contestaste. Luego también se borra.",
@@ -971,6 +971,9 @@ export const ES = {
       nickname_reserved: "Ese apodo podría confundirse con el equipo o con alguien muy conocido. Prueba otro.",
       nickname_soon: "Puedes cambiar tu apodo una vez al día. Borrarlo se puede siempre.",
       bad_reply: "Ese mensaje ya no se puede contestar.",
+      bad_favorite: "Ese candidato ya no está en este ranking.",
+      own_post: "Las reacciones son para lo que escriben los demás.",
+      bad_reaction: "Esa reacción no existe.",
       bad_text: "La traducción debe tener entre 1 y 4000 caracteres.",
       same_lang: "Ese texto ya está escrito en ese idioma.",
       bad_status: "Ese estado no existe.",
@@ -1031,11 +1034,12 @@ export const ES = {
     lista: {
       herramientas: "Ordenar y filtrar",
       orden: "Ordenar por",
-      ordenes: { active: "Actividad reciente", new: "Más nuevos", replies: "Más mensajes" },
+      ordenes: { active: "Actividad reciente", new: "Más nuevos", replies: "Más mensajes", support: "Lo más apoyado" },
       tema: "Tema",
       todos: "Todos los temas",
       personas: (n: number) => cuenta(n, "persona", "personas"),
       hoy: (n: number) => `${numero(n)} hoy`,
+      apoyo: (n: number) => `le gustó a ${cuenta(n, "persona", "personas")}`,
       nuevos: (n: number) => cuenta(n, "nuevo", "nuevos"),
       abrir: "Abrir un hilo",
       cerrar: "Cerrar el formulario",
@@ -1048,7 +1052,7 @@ export const ES = {
       herramientas: "Navegar el hilo",
       mensajes: (n: number) => cuenta(n, "mensaje", "mensajes"),
       orden: "Orden",
-      ordenes: { viejas: "Del principio", nuevas: "Lo último primero", respondidas: "Más respondidos" },
+      ordenes: { viejas: "Del principio", nuevas: "Lo último primero", respondidas: "Más respondidos", apoyadas: "Lo más apoyado" },
       ver: (n: number) => `Ver ${cuenta(n, "respuesta", "respuestas")}`,
       plegar: (n: number) => `Plegar ${cuenta(n, "respuesta", "respuestas")}`,
       verMas: (n: number) => `Ver ${cuenta(n, "respuesta más", "respuestas más")}`,
@@ -1067,6 +1071,22 @@ export const ES = {
       siguienteNuevo: (i: number, n: number) => `Siguiente nuevo (${numero(i)} de ${numero(n)})`,
       publicada: "Respuesta publicada.",
       cancelar: "Cancelar",
+    },
+    /** Reacciones a un mensaje: ninguna es negativa (docs/FORO_Y_CICLO.md, sección 10). */
+    reacciones: {
+      etiqueta: "Reacciones",
+      poner: "Reaccionar",
+      tipos: { applause: "Aplauso", good_point: "Buen punto", convinced: "Me convenciste", fun: "Qué divertido" },
+      cuantas: (que: string, n: number) => `${que}: ${cuenta(n, "persona", "personas")}`,
+    },
+    /** El favorito que defiende un mensaje: lo elige quien escribe. */
+    favorito: {
+      campo: "Tu favorito",
+      ninguno: "Sin favorito",
+      nota: "Tu mensaje llevará su color. Solo lo eliges tú: nunca sale de tus votos.",
+      defiende: "Defiende a {quien}",
+      bandos: "A quién se defiende aquí",
+      bando: (quien: string, n: number) => `${quien}: ${cuenta(n, "persona", "personas")}`,
     },
     hilo: {
       noDisponible: "Hilo no disponible",
@@ -2224,8 +2244,8 @@ export const ES = {
 
   /** La página de votaciones terminadas (docs/HISTORICO.md). El nombre es provisional: lo elige Juan. */
   historico: {
-    titulo: "Votaciones pasadas",
-    enlace: "Votaciones pasadas",
+    titulo: "El Archivo",
+    enlace: "El Archivo",
     descripcion: "Cómo terminó cada temporada de cada ranking: el orden final, los votos y los fans.",
     entrada: "Cómo terminó cada temporada de cada ranking, y los rankings que ya se despidieron.",
     vacio: {
@@ -2244,7 +2264,7 @@ export const ES = {
     filtrar: "Filtrar",
     /** Cuando se ve la vida de un solo ranking. */
     vida: "Todas las temporadas terminadas de {ranking}.",
-    verTodo: "Ver todas las votaciones pasadas",
+    verTodo: "Ver todo El Archivo",
     cuantos: (n: number) => `${cuenta(n, "resultado final", "resultados finales")}`,
     nada: "Aquí no hay ninguna temporada terminada.",
     primero: "Primer lugar",
@@ -2269,7 +2289,7 @@ export const ES = {
       lider: "Arriba de siempre: {nombre}",
       sinVotos: "Se despidió sin votos",
     },
-    deEsteRanking: "Votaciones pasadas de este ranking",
+    deEsteRanking: "Este ranking en El Archivo",
     /** En la página de un ranking archivado, en lugar de las barras para votar. */
     yaNoSeVota: "Este ranking ya se despidió y no recibe votos. {pasadas:Mira cómo terminó cada temporada}.",
   },
