@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { celebrateConfirmed, celebrateSigned } from "@/lib/celebrate";
+import { celebrateConfirmed, celebrateSigned, prepareParty } from "@/lib/celebrate";
 import { displayName, duration, pretty } from "@/lib/explorer";
 import { conVotos, rivalidad } from "@/lib/rivalidad";
 import { placeShown } from "@/lib/places";
@@ -79,6 +79,7 @@ export default function VoteSheet({
       setStep("choose"); setPrompt(null); setVerdict(null); setError("");
       d.showModal();
       medir("vote_open");
+      prepareParty();
     }
     if (!candidate && d.open) d.close();
   }, [candidate]);
