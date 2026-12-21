@@ -105,7 +105,7 @@ Todo está en `frontend/lib/fiesta/ajustes.ts`:
 - **Motor** (`lib/fiesta/motor.ts`): la tarjeta gráfica (WebGL) dibuja miles de piezas de una vez. Donde no hay WebGL, un dibujo en 2D saca hasta 700 por cuadro. No se agregó ninguna dependencia, y nada de esto se descarga hasta que hace falta.
 - **Afloja sola**: empieza según el equipo, mide sus propios cuadros y, si no alcanza, baja a la mitad, a la cuarta parte o (sin tarjeta gráfica) a la séptima, con piezas más grandes, para seguir viéndose llena.
 - **Encima de todo**: el lienzo va en la capa superior del navegador. Antes la fiesta quedaba escondida detrás de la hoja del voto.
-- Un toque o Escape la termina. En pausa no sale nada; las calidades "ligera" y "quieta" del teatro valen para todas.
+- Un toque o Escape la termina; ese Escape no cierra la hoja del voto, el siguiente sí. En pausa no sale nada; las calidades "ligera" y "quieta" del teatro valen para todas.
 
 ### Destellos
 

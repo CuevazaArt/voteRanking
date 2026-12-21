@@ -413,6 +413,7 @@ test("con menos movimiento: dos imágenes fijas, y la cinta se acomoda igual", a
     const antes = await orden(p);
     await pieza(p, 1).click();
     await p.getByRole("button", { name: "To the top" }).click();
+    await p.waitForTimeout(120); // un par de cuadros: con movimiento tardaría mucho más
     assert.equal((await aLaVista(p))[0], antes[1], "llega sin volar");
     const hoja = await votar(p, 1);
     assert.equal(await hoja.locator(".camara-vista").count(), 2);

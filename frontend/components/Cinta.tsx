@@ -185,6 +185,8 @@ export default function Cinta({ community, ranking, rows, status, statusKnown, n
     const alMover = (e: PointerEvent) => {
       const g = gesto.current;
       if (!g || !e.isPrimary) return;
+      // Soltó el botón fuera de la ventana: el navegador no avisó.
+      if (!g.tacto && e.buttons === 0) return terminar(true);
       g.antes = g.ahora;
       g.ahora = e.clientX;
       const lejos = Math.hypot(e.clientX - g.x0, e.clientY - g.y0);
@@ -248,7 +250,8 @@ export default function Cinta({ community, ranking, rows, status, statusKnown, n
   }, [enMano, seguir]);
 
   const alPresionar = (e: ReactPointerEvent, slug: string) => {
-    if (e.button !== 0 || !e.isPrimary || gesto.current) return;
+    if (e.button !== 0 || !e.isPrimary) return;
+    if (gesto.current) terminar(true);
     const tacto = e.pointerType === "touch";
     gesto.current = {
       slug, tacto, x0: e.clientX, y0: e.clientY, corrido0: riel.current?.scrollLeft ?? 0, ahora: e.clientX, antes: e.clientX,

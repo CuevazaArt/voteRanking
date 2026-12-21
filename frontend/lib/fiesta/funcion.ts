@@ -111,7 +111,13 @@ export function ponEnEscena(guion: Guion): Promise<FinDeFiesta> {
     const dejar = alCambiarAnimaciones(() => { if (animacionesEnPausa()) termina("cortada"); });
     // Un toque en cualquier parte (o Escape) la despide, sin robarse el toque.
     const alTocar = () => { if (performance.now() - empieza > GRACIA_MS) corta(); };
-    const alTeclear = (e: KeyboardEvent) => { if (e.key === "Escape") corta(); };
+    const alTeclear = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || corte !== null) return;
+      // Este Escape es para la fiesta: sin esto cerraba también la hoja del voto,
+      // y la persona se quedaba sin ver el resultado. El siguiente ya la cierra.
+      e.preventDefault();
+      corta();
+    };
     document.addEventListener("pointerdown", alTocar, true);
     document.addEventListener("keydown", alTeclear, true);
 
