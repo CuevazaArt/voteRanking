@@ -1,0 +1,39 @@
+// La llamada al puente del foro (/api/forum/...), donde también vive la cuenta
+// del fan. La sesión va en una cookie del sitio que esta página no puede leer.
+
+/** Un error del foro. `code` dice qué pasó; la frase para la persona sale del
+ * diccionario del idioma (`useDecir()`), y si ese idioma no la trae, se usa
+ * `message`: lo que escribió el servidor del foro. */
+export class ForumProblem extends Error {
+  readonly origen = "foro";
+  code: string;
+  status: number;
+  constructor(code: string, message = "", status = 0) {
+    super(message);
+    this.code = code;
+    this.status = status;
+  }
+}
+
+/** Llama al puente del foro. Lanza ForumProblem si algo falla. */
+export async function forumApi<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/forum/${path}`, {
+      method: init?.method ?? "GET",
+      headers: init?.body !== undefined ? { "Content-Type": "application/json" } : undefined,
+      body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+  } catch {
+    throw new ForumProblem("offline");
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const detail = data?.detail;
+    const code = typeof data?.error === "string" ? data.error : Array.isArray(detail) ? "bad_data" : "error";
+    throw new ForumProblem(code, typeof detail === "string" ? detail : "", res.status);
+  }
+  return data as T;
+}

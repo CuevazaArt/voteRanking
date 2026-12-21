@@ -4,6 +4,7 @@ import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/googl
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import Ambiente from "@/components/Ambiente";
+import { AccountChip } from "@/components/Cuenta";
 import { Enlace } from "@/components/Idioma";
 import IdiomaProvider from "@/components/idiomas";
 import Indicativos from "@/components/Indicativos";
@@ -12,7 +13,7 @@ import { MedicionProvider } from "@/components/Medicion";
 import MotionRoot from "@/components/MotionRoot";
 import SelectorDeIdioma from "@/components/SelectorDeIdioma";
 import { ForumSessionProvider } from "@/components/ForumSession";
-import { WalletChip, WalletProvider } from "@/components/WalletProvider";
+import { WalletProvider } from "@/components/WalletProvider";
 import { GUION_DE_ANIMACIONES } from "@/lib/animaciones";
 import { ICONOS } from "@/lib/iconos";
 import { alternativas, CODIGOS, esIdioma, textos } from "@/lib/i18n";
@@ -102,7 +103,7 @@ export default async function RootLayout({ children, params }: Props) {
               <span aria-hidden="true">♥</span> {t.apoyo.boton}
             </Enlace>
             <SelectorDeIdioma />
-            <WalletChip />
+            <AccountChip />
             <Ambiente />
           </div>
         </header>

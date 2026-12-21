@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
-import { fetchComment } from "@/lib/api";
+import { fetchComment, fetchIdentities } from "@/lib/api";
 import { abreviar, extracto, letraDeImagen } from "@/lib/comentarios";
+import { avatarSvg } from "@/lib/avatar";
 import { idiomaDe, textos } from "@/lib/i18n";
 import { sitioALaVista } from "@/lib/vistaPrevia";
 import { PAPELES, VERBENA } from "@/lib/verbena";
@@ -13,8 +14,8 @@ const MAXIMO = 280;
 
 // La captura de un comentario (docs/COMENTARIOS.md): 1200 × 630 para que se vea
 // bien al pegar su enlace en redes y mensajeros, o para bajarla y subirla como
-// imagen. Lleva el comentario (recortado si es largo), quién lo dijo con la
-// wallet abreviada y el título del ranking.
+// imagen. Lleva el comentario (recortado si es largo), quién lo dijo (su
+// avatar y su apodo, docs/CUENTA.md) y el título del ranking.
 export async function GET(_request: Request, { params }: { params: Params }) {
   const { lang, community, ranking, id } = await params;
   const idioma = idiomaDe(lang);
@@ -25,6 +26,8 @@ export async function GET(_request: Request, { params }: { params: Params }) {
     return new Response(t.noExiste, { status: 404 });
   }
   const texto = extracto(c.body.replace(/\s+/g, " "), MAXIMO);
+  const apodo = (await fetchIdentities([c.author]))?.[c.author]?.nickname ?? abreviar(c.author);
+  const retrato = `data:image/svg+xml;base64,${Buffer.from(avatarSvg(c.author, 104)).toString("base64")}`;
 
   return new ImageResponse(
     (
@@ -56,7 +59,10 @@ export async function GET(_request: Request, { params }: { params: Params }) {
           >
             {`“${texto}”`}
           </div>
-          <div style={{ display: "flex", fontSize: 28, marginTop: 22, color: VERBENA.tenue }}>{abreviar(c.author)}</div>
+          <div style={{ display: "flex", alignItems: "center", fontSize: 28, marginTop: 22, color: VERBENA.tenue }}>
+            <img src={retrato} width={52} height={52} style={{ borderRadius: 26, marginRight: 14 }} />
+            {apodo}
+          </div>
         </div>
         <div
           style={{

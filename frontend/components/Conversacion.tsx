@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { forumApi } from "@/components/ForumSession";
+import { useNombre } from "@/components/Identidad";
 import { useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import { medir } from "@/components/Medicion";
 import Rico from "@/components/Rico";
-import { abreviar } from "@/lib/comentarios";
 import { aLaVista, type Rama } from "@/lib/conversacion";
 import { checkLength, type Post } from "@/lib/forum";
 import { cue } from "@/lib/sound";
@@ -90,7 +90,11 @@ function Flecha() {
   );
 }
 
-/** "contesta a rAbC…wXyZ", con el enlace al mensaje. Solo cuando no es el que
+function Nombre({ de }: { de: string }) {
+  return <>{useNombre(de)}</>;
+}
+
+/** "contesta a Violet Axolotl", con el enlace al mensaje. Solo cuando no es el que
  * abrió la rama: ese está justo arriba y ya se entiende. */
 export function ContestaA({ post, posts, recorrido }: { post: Post; posts: readonly Post[]; recorrido: Recorrido }) {
   const t = useTextos().foro.conversacion;
@@ -100,7 +104,7 @@ export function ContestaA({ post, posts, recorrido }: { post: Post; posts: reado
   return (
     <span className="reply-to">
       <Rico frase={t.contestaA} con={{
-        quien: <button type="button" className="link-button" onClick={() => recorrido.irA(padre)}>{abreviar(padre.author)}</button>,
+        quien: <button type="button" className="link-button" onClick={() => recorrido.irA(padre)}><Nombre de={padre.author} /></button>,
       }} />
     </span>
   );
@@ -121,6 +125,7 @@ export function CampoDeRespuesta({ a, ruta, limite, medida, onListo, onCancelar 
   const idioma = useIdioma();
   const decir = useDecir();
   const id = useId();
+  const quien = useNombre(a.author);
   const campo = useRef<HTMLTextAreaElement>(null);
   const [texto, setTexto] = useState("");
   const [problema, setProblema] = useState("");
@@ -147,7 +152,7 @@ export function CampoDeRespuesta({ a, ruta, limite, medida, onListo, onCancelar 
   return (
     <form className="forum-form reply-form" onSubmit={mandar} noValidate
           onKeyDown={(e) => { if (e.key === "Escape" && !texto.trim()) onCancelar(); }}>
-      <label htmlFor={id}>{t.responderA(abreviar(a.author))}</label>
+      <label htmlFor={id}>{t.responderA(quien)}</label>
       <textarea id={id} ref={campo} rows={3} value={texto} maxLength={limite[1]} onChange={(e) => setTexto(e.target.value)} />
       {problema && <p className="sheet-error" role="alert">{problema}</p>}
       <div className="sheet-actions">

@@ -316,6 +316,7 @@ function AdminTools({ team, onChange }: { team: Member[]; onChange: () => void }
       <NewRanking />
       <TeamForm team={team} onChange={onChange} />
       <MuteForm onChange={onChange} />
+      <NicknameForm onChange={onChange} />
     </section>
   );
 }
@@ -412,6 +413,49 @@ function TeamForm({ team, onChange }: { team: Member[]; onChange: () => void }) 
           </button>
         </p>
       ))}
+    </form>
+  );
+}
+
+/** Cambia por uno al azar un apodo ofensivo o que suplanta a alguien (docs/CUENTA.md). */
+function NicknameForm({ onChange }: { onChange: () => void }) {
+  const todos = useTextos();
+  const t = todos.cuenta.apodo.equipo;
+  const p = todos.moderacion.pausa;
+  const decir = useDecir();
+  const [address, setAddress] = useState("");
+  const [reason, setReason] = useState("");
+  const [problem, setProblem] = useState("");
+  const [done, setDone] = useState("");
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setDone("");
+    const check = checkLength(reason, LIMITS.reason, todos.foro.campos.motivo, todos.foro.largo);
+    setProblem(check);
+    if (check) return;
+    try {
+      const { nickname } = await forumApi<{ nickname: string }>("moderation/nickname", {
+        method: "POST", body: { address: address.trim(), reason },
+      });
+      setDone(t.listo(nickname));
+      setAddress("");
+      onChange();
+    } catch (err) {
+      setProblem(decir(err));
+    }
+  }
+
+  return (
+    <form className="forum-form" onSubmit={submit}>
+      <h3>{t.titulo}</h3>
+      <label htmlFor="nick-wallet">{p.wallet}</label>
+      <input id="nick-wallet" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="r…" />
+      <label htmlFor="nick-reason">{p.motivo}</label>
+      <input id="nick-reason" value={reason} onChange={(e) => setReason(e.target.value)} />
+      {problem && <p className="sheet-error" role="alert">{problem}</p>}
+      <button type="submit">{t.boton}</button>
+      <p role="status" className="note">{done}</p>
     </form>
   );
 }

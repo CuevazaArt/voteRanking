@@ -1,43 +1,14 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useDecir, useTextos } from "@/components/Idioma";
+import Identidad from "@/components/Identidad";
 import Rico from "@/components/Rico";
 import { useAlAcercarse, useWallet } from "@/components/WalletProvider";
 import { practiceForumAddress, signInTransaction, type Member, type XrplMemo } from "@/lib/forum";
+import { forumApi, ForumProblem } from "@/lib/forumApi";
 import type { SignPrompt } from "@/lib/wallets";
 
-/** Un error del foro. `code` dice qué pasó; la frase para la persona sale del
- * diccionario del idioma (`useDecir()`), y si ese idioma no la trae, se usa
- * `message`: lo que escribió el servidor del foro. */
-export class ForumProblem extends Error {
-  readonly origen = "foro";
-  constructor(public code: string, message = "", public status = 0) {
-    super(message);
-  }
-}
-
-/** Llama al puente del foro (/api/forum/...). Lanza ForumProblem si algo falla. */
-export async function forumApi<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
-  let res: Response;
-  try {
-    res = await fetch(`/api/forum/${path}`, {
-      method: init?.method ?? "GET",
-      headers: init?.body !== undefined ? { "Content-Type": "application/json" } : undefined,
-      body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
-      credentials: "same-origin",
-      cache: "no-store",
-    });
-  } catch {
-    throw new ForumProblem("offline");
-  }
-  const data = await res.json().catch(() => null);
-  if (!res.ok) {
-    const detail = data?.detail;
-    const code = typeof data?.error === "string" ? data.error : Array.isArray(detail) ? "bad_data" : "error";
-    throw new ForumProblem(code, typeof detail === "string" ? detail : "", res.status);
-  }
-  return data as T;
-}
+export { forumApi, ForumProblem };
 
 type Session = {
   member: Member | null;
@@ -46,45 +17,37 @@ type Session = {
   ready: boolean;
   busy: boolean;
   error: string;
-  signIn(): Promise<Member | null>;
+  signIn(): Promise<void>;
+  /** Cierra la sesión y desconecta la wallet: son la misma cuenta. */
   signOut(): Promise<void>;
   refresh(): Promise<void>;
 };
 
 const SessionContext = createContext<Session | null>(null);
 
-// Quién está dentro del foro. Leer no pide entrar; escribir sí.
+// Quién está dentro del foro. Leer no pide entrar; escribir sí. La sesión vive
+// en WalletProvider, porque se abre con la misma firma que conecta la wallet
+// (docs/CUENTA.md). Aquí queda el camino de dos firmas, que se usa mientras el
+// lector no revise comprobantes, y el de práctica, que solo existe en desarrollo.
 export function ForumSessionProvider({ children }: { children: ReactNode }) {
   const wallet = useWallet();
+  const { member, available, ready, refresh, setMember, setAvailable } = wallet;
   const t = useTextos().foro;
   const decir = useDecir();
-  const [member, setMember] = useState<Member | null>(null);
-  const [available, setAvailable] = useState(true);
-  const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [prompt, setPrompt] = useState<SignPrompt | null>(null);
-
-  const refresh = useCallback(async () => {
-    try {
-      const data = await forumApi<{ member: Member | null }>("me");
-      setMember(data.member);
-      setAvailable(true);
-    } catch (err) {
-      if (err instanceof ForumProblem && err.code === "no_server") setAvailable(false);
-    } finally {
-      setReady(true);
-    }
-  }, []);
-
-  useEffect(() => { void refresh(); }, [refresh]);
 
   const signIn = useCallback(async () => {
     setBusy(true);
     setError("");
     try {
+      if (wallet.rules?.single_signature && wallet.connector.signInOnce) {
+        await wallet.connect(); // la misma firma abre la sesión
+        return;
+      }
       const account = wallet.account ?? (await wallet.connect());
-      if (!account) return null;
+      if (!account) return;
       let session: { member: Member };
       if (wallet.connector.practice) {
         session = await forumApi("sign-in/practice", { method: "POST", body: { address: practiceForumAddress(account) } });
@@ -95,31 +58,25 @@ export function ForumSessionProvider({ children }: { children: ReactNode }) {
         setPrompt(null);
         if (!blob) {
           setError(t.firma.sinFirma);
-          return null;
+          return;
         }
         session = await forumApi("sign-in", { method: "POST", body: { nonce: challenge.nonce, signed_blob: blob } });
       }
       setMember(session.member);
-      return session.member;
     } catch (err) {
       const problem = err as ForumProblem;
       setError(decir(err, t.errores.entrar));
       if (problem.code === "no_server") setAvailable(false);
-      return null;
     } finally {
       setPrompt(null);
       setBusy(false);
     }
-  }, [wallet, t, decir]);
+  }, [wallet, t, decir, setMember, setAvailable]);
 
-  const signOut = useCallback(async () => {
-    await forumApi("sign-out", { method: "POST", body: {} }).catch(() => {});
-    setMember(null);
-  }, []);
-
+  const signOut = wallet.disconnect;
   const value = useMemo(
-    () => ({ member, available, ready, busy, error, signIn, signOut, refresh }),
-    [member, available, ready, busy, error, signIn, signOut, refresh],
+    () => ({ member, available, ready, busy: busy || wallet.busy, error: error || (member ? "" : wallet.error), signIn, signOut, refresh }),
+    [member, available, ready, busy, wallet.busy, error, wallet.error, signIn, signOut, refresh],
   );
   return (
     <SessionContext.Provider value={value}>
@@ -184,7 +141,7 @@ export function ForumDoor({ para = "escribir" }: { para?: "escribir" | "responde
         <p className="forum-door">
           <Rico
             frase={t.dentro(member.role, Boolean(member.practice))}
-            con={{ direccion: <code>{member.address.slice(0, 6)}…{member.address.slice(-4)}</code> }}
+            con={{ direccion: <Identidad address={member.address} /> }}
           />{" "}
           <button type="button" className="link-button" onClick={() => void signOut()}>{t.salir}</button>
         </p>

@@ -697,10 +697,6 @@ export const KO: Textos = {
     conectando: "연결 중…",
     practica: "연습용 지갑",
     conectar: "지갑 연결하기",
-    conectadaPractica: "연습용 지갑 연결됨: ",
-    conectada: "지갑 연결됨: ",
-    prefijoPractica: "연습: ",
-    salir: "연결 끊기",
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "지갑을 연결하지 못했어요",
@@ -710,6 +706,54 @@ export const KO: Textos = {
       sin_solicitud: "Xaman이 서명 요청을 만들지 못했어요",
       sin_cuenta: "지갑을 읽지 못했어요",
       sin_firma: "Xaman에서 서명이 돌아오지 않았어요",
+      cancelada: "서명하지 않아서 아무것도 연결되지 않았어요. 언제든 다시 시도할 수 있어요.",
+      otra_ventana: "다른 브라우저에서 시작했거나 시간이 지난 서명이에요. 여기서 다시 연결해 주세요.",
+    },
+  },
+
+  /** La cuenta del fan en la cabecera: estado, apodo, dirección y edad (docs/CUENTA.md).
+   * La pregunta de la edad es neutral: ningún texto dice qué respuesta deja pasar. */
+  cuenta: {
+    abrir: "내 계정",
+    cerrar: "닫기",
+    estado: { dentro: "연결됨", practica: "연습", vencida: "다시 서명하기" },
+    vencida: "Xaman은 서명을 24시간 동안 기억해요. 투표하려면 한 번 더 서명해 주세요. 그동안에도 읽고 쓸 수 있어요.",
+    salir: "로그아웃",
+    salirNota: "로그아웃하면 이 브라우저에서 세션이 끝나고 지갑 연결도 끊겨요. 표는 그대로 남아요.",
+    direccion: {
+      titulo: "내 지갑 주소",
+      copiar: "주소 복사",
+      copiada: "복사했어요",
+      sinCopiar: "복사하지 못했어요. 선택해서 직접 복사해 주세요.",
+      publica: "여기서는 이 주소 대신 닉네임을 보여 줘요. 편의를 위한 것이지 익명은 아니에요. 내 표는 XRP Ledger에 공개돼 있어요.",
+    },
+    apodo: {
+      campo: "닉네임",
+      guardar: "저장",
+      reglas: "3~24자: 글자, 숫자, 띄어쓰기, 하이픈. 하루에 한 번 바꿀 수 있어요.",
+      borrar: "내 닉네임 삭제",
+      otro: "다른 이름 받기",
+      guardado: "저장했어요.",
+      borrado: (n: string) => `됐어요. 새 이름: ${n}.`,
+      fallo: "닉네임을 바꾸지 못했어요",
+      /** Lo usa la moderación. */
+      equipo: { titulo: "닉네임 초기화", boton: "초기화하기", listo: (n: string) => `됐어요. 새 닉네임: ${n}.` },
+    },
+    edad: {
+      titulo: "계정을 마무리할 질문 하나",
+      campo: "나이가 몇 살인가요?",
+      nota: "연령대만 저장하고 정확한 나이는 저장하지 않아요.",
+      seguir: "계속",
+      ahoraNo: "나중에 할게요, 로그아웃",
+      numero: "나이를 숫자로 적어 주세요.",
+      fallo: "답변을 저장하지 못했어요",
+      sinCuenta: { titulo: "답해 주셔서 고마워요", texto: "지금은 계정을 만들어 드릴 수 없어요. 사이트는 계속 자유롭게 둘러볼 수 있어요.", seguir: "계속 둘러보기" },
+      sinPagos: "이 계정에서는 유료 표를 쓸 수 없어요. 무료 표는 똑같이 반영돼요.",
+      sinApoyos: "이 계정에서는 후원 결제를 쓸 수 없어요. 도와주려는 마음 고마워요!",
+    },
+    errores: {
+      salir: "오프라인이라 이 브라우저에는 아직 로그인돼 있어요. 연결되면 다시 시도해 주세요.",
+      pausa: "지금은 이 브라우저에서 계정을 만들 수 없어요. 계속 둘러볼 수 있어요.",
     },
   },
 
@@ -769,7 +813,7 @@ export const KO: Textos = {
       dentro: (rol: string, practica: boolean) =>
         `{direccion}${rol === "admin" ? " (관리자)" : rol === "moderator" ? " (모더레이터)" : ""}`
         + `${practica ? " 연습용 지갑으로" : " 지갑으로"} 로그인했어요.`,
-      salir: "심사위원실 로그아웃",
+      salir: "로그아웃",
       entrando: "로그인 중…",
       entrar: "지갑으로 로그인",
       para: {
@@ -824,6 +868,21 @@ export const KO: Textos = {
       banned: "이 지갑은 여러 사람인 척해서 퇴출되었어요. 실수라고 생각하면 문의 양식으로 알려 주세요.",
       forum_banned: "위반이 세 번 확인되어 이 지갑은 더 이상 심사위원실에 글을 쓸 수 없어요.",
       under_review: "새 글은 팀의 승인을 기다리기 때문에 지금은 스레드나 후보 추천을 시작할 수 없어요.",
+      single_off: "서명 한 번으로 로그인하는 기능은 아직 서버에서 준비 중이에요.",
+      bad_receipt: "Xaman에서 서명을 확인하지 못했어요. 다시 시도해 주세요.",
+      old_receipt: "이전 방문 때의 서명이에요. 다시 로그인해 주세요.",
+      receipt_unavailable: "지금은 Xaman에서 서명을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.",
+      wrong_network: "지갑이 다른 네트워크에 있어요. Xaman에서 XRPL Testnet으로 바꾸고 다시 연결해 주세요.",
+      wrong_wallet: "다른 지갑으로 로그인돼 있어요. 로그아웃하고 이 지갑을 연결해 주세요.",
+      bad_age: "나이를 숫자로 적어 주세요.",
+      age_set: "이미 답한 질문이에요. 답한 지 30일이 지나면 바꿀 수 있어요.",
+      age_required: "먼저 계정을 마무리해 주세요. 나이가 빠져 있어요.",
+      pay_age: "이 계정에서는 결제를 쓸 수 없어요. 무료 표는 똑같이 반영돼요.",
+      nickname_length: "닉네임은 3~24자예요.",
+      nickname_letters: "글자, 숫자, 띄어쓰기, 하이픈을 쓰고 글자를 하나 이상 넣어 주세요.",
+      nickname_taken: "이미 있는 닉네임이거나 똑같이 읽히는 닉네임이에요. 다른 이름을 써 보세요.",
+      nickname_reserved: "팀이나 유명인으로 오해받을 수 있는 닉네임이에요. 다른 이름을 써 보세요.",
+      nickname_soon: "닉네임은 하루에 한 번 바꿀 수 있어요. 삭제는 언제든 할 수 있어요.",
       bad_reply: "이 글에는 더 이상 답글을 달 수 없어요.",
       bad_text: "번역은 1자에서 4000자 사이여야 해요.",
       same_lang: "그 글은 이미 그 언어로 쓰여 있어요.",
@@ -1164,6 +1223,7 @@ export const KO: Textos = {
         ban_wallets: "{que} 퇴출",
         lift_sanction: "{que}의 제재 해제",
         unlist_funder: "{que}를 블랙리스트에서 제외",
+        nickname_reset: "{que}의 닉네임을 초기화",
       },
       objetos: {
         translation: "카탈로그 번역",
@@ -1388,7 +1448,7 @@ export const KO: Textos = {
         },
         {
           pregunta: "voteRanking은 내 지갑에서 무엇을 보나요?",
-          respuesta: "공개 주소와 내가 서명한 표뿐이에요. 키는 절대 보지 않아요. 서명은 Xaman 안에서 이루어져요.",
+          respuesta: "공개 주소와 서명한 표, 그리고 직접 알려 준 닉네임과 연령대만 봐요. 키는 절대 보지 않아요. 서명은 Xaman 안에서 이루어져요.",
         },
       ],
     },
