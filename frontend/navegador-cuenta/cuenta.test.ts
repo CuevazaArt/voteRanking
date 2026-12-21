@@ -479,7 +479,7 @@ test("hasta tres temas, que van primero en el inicio y se borran con un toque", 
       await hoja(pagina).getByRole("status").getByText(`Saved: ${i + 2} of 3`).waitFor();
     }
     // El cuarto no entra, y se dice por qué.
-    await tema("Science").click();
+    await tema("Science").click({ force: true });
     await hoja(pagina).getByRole("status").getByText("That makes 3").waitFor();
     assert.equal(mundo.sesion?.tastes.length, 3);
     await sinFallasDeAccesibilidad(pagina, "dialog.account-sheet");
@@ -530,7 +530,7 @@ test("borrar la cuenta dice qué se queda, pide confirmar y no deja nada aquí",
     await chip(pagina).click();
     await hoja(pagina).getByRole("button", { name: "Delete my account" }).click();
     await hoja(pagina).getByRole("heading", { name: "Delete your account?" }).waitFor();
-    await hoja(pagina).getByText("Your votes stay").waitFor();
+    await hoja(pagina).getByText("Your votes stay: they're written").waitFor();
     assert.ok(mundo.sesion, "abrir la pregunta no borra nada");
     await sinFallasDeAccesibilidad(pagina, "dialog.account-sheet");
     await cabe(pagina, "dialog.account-sheet");

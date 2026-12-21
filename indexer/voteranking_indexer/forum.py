@@ -72,8 +72,10 @@ def _site_lang(lang: str | None) -> str:
     return lang if lang in SITE_LANGS else BASE_LANG
 
 # Los gustos del miembro `m`, solo para él: no salen en ninguna lectura pública.
+# Un tema que se quedó sin rankings no cuenta: si no, ocuparía un lugar sin verse.
 _TASTES = ("ARRAY(SELECT tn.slug::text FROM member_tastes mt JOIN nodes tn ON tn.id = mt.node_id "
-           "WHERE mt.member_id = {m}.id AND tn.retired_at IS NULL ORDER BY tn.slug) AS tastes")
+           "WHERE mt.member_id = {m}.id AND tn.retired_at IS NULL AND EXISTS (SELECT 1 FROM rankings tr "
+           " WHERE tr.community_id = tn.id AND tr.status <> 'archived') ORDER BY tn.slug) AS tastes")
 
 ROLES = ("fan", "moderator", "admin")
 THREAD_KINDS = ("discussion", "ranking_proposal")  # las de postulación nacen al postular

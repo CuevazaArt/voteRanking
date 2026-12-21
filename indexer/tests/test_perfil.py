@@ -74,6 +74,16 @@ def test_up_to_three_tastes_chosen_changed_and_erased(forum):
     assert code(forum.set_tastes, None, ["science"]) == "login_required"
 
 
+def test_a_topic_that_left_the_catalog_does_not_take_a_place(forum):
+    ana = enter(forum)
+    forum.set_tastes(ana, ["flavors", "nature", "science"])
+    with forum.pool.connection() as conn:
+        conn.execute("UPDATE rankings SET status = 'archived' WHERE community_id = (SELECT id FROM nodes WHERE slug = 'nature')")
+    ana = {**forum.session(ana["token"], NOW)}
+    assert ana["tastes"] == ["flavors", "science"]
+    assert forum.set_tastes(ana, ["flavors", "science", "wizards"])["tastes"] == ["flavors", "science", "wizards"]
+
+
 def test_votes_never_become_tastes(forum, store):
     ana = enter(forum)
     store.ingest("xrpl-testnet", [vote("A", ANA, "gandalf", "2026-08-01 10:00")], None)
