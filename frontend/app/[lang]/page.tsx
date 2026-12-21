@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Frases from "@/components/Frases";
 import Banderines from "@/components/Banderines";
 import CelebrationDemo from "@/components/CelebrationDemo";
 import DemoNotice from "@/components/DemoNotice";
@@ -52,7 +53,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     <>
       <section className="hero" aria-labelledby="titulo">
         <Banderines />
-        <h1 id="titulo">{PORTADA.inicio.titulo}</h1>
+        <h1 id="titulo"><Frases texto={PORTADA.inicio.titulo} /></h1>
         <Teatro disputa={disputa} grande enlazaEjemplo={enlazaEjemplo} />
         <p className="lead">{PORTADA.inicio.entrada}</p>
         <SearchBox big />

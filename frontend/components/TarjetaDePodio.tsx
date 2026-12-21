@@ -1,6 +1,6 @@
 import { PILA_DE_LETRAS } from "@/lib/letrasDeImagen";
 import { PAPELES, VERBENA } from "@/lib/verbena";
-import { escriturasDe } from "@/lib/vistaPrevia";
+import { escriturasDe, sitioALaVista } from "@/lib/vistaPrevia";
 
 // Las tarjetas de 1200 × 630 que se ven al pegar un enlace en redes y
 // mensajeros (docs/COMPARTIR.md). No son componentes de la página: las dibuja
@@ -138,6 +138,7 @@ function Podio({ escalones, ancho }: { escalones: EscalonDibujado[]; ancho: numb
 }
 
 function Pie({ invitacion }: { invitacion: string }) {
+  const sitio = sitioALaVista();
   return (
     <div
       style={{
@@ -149,6 +150,7 @@ function Pie({ invitacion }: { invitacion: string }) {
       <div style={{ display: "flex", alignItems: "center", fontWeight: 800 }}>
         <Marca size={40} />
         <div style={{ display: "flex", marginLeft: 14 }}>voteRanking</div>
+        {sitio ? <div style={{ display: "flex", marginLeft: 20, fontSize: 25, color: VERBENA.tenue }}>{sitio}</div> : null}
       </div>
       <div style={{ display: "flex", color: VERBENA.cempasuchil, fontWeight: 800 }}>{`${invitacion} →`}</div>
     </div>

@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { fetchComment } from "@/lib/api";
 import { abreviar, extracto, letraDeImagen } from "@/lib/comentarios";
 import { idiomaDe, textos } from "@/lib/i18n";
+import { sitioALaVista } from "@/lib/vistaPrevia";
 import { PAPELES, VERBENA } from "@/lib/verbena";
 
 type Params = Promise<{ lang: string; community: string; ranking: string; id: string }>;
@@ -64,7 +65,7 @@ export async function GET(_request: Request, { params }: { params: Params }) {
           }}
         >
           <div style={{ display: "flex", fontWeight: 800 }}>{extracto(c.ranking.title, 48)}</div>
-          <div style={{ display: "flex", color: VERBENA.cempasuchil }}>{t.pie}</div>
+          <div style={{ display: "flex", color: VERBENA.cempasuchil }}>{sitioALaVista() || t.pie}</div>
         </div>
       </div>
     ),

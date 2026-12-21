@@ -65,7 +65,7 @@ export const EN: TextosLegales = {
       },
       {
         titulo: "Write to us",
-        parrafos: ["For anything that needs the team, use the {contacto:contact form}. Pick the reason that fits best:"],
+        parrafos: ["For anything that needs the team, use the {contacto:contact form}. No wallet or account needed. Pick the reason that fits best:"],
         puntos: [
           "{motivoFalla}: if something on the site isn't working.",
           "{motivoDatos}: to ask for access to, correction of, or deletion of your data.",

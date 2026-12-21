@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import BotonCompartir from "@/components/Compartir";
 import DemoNotice from "@/components/DemoNotice";
 import { Enlace } from "@/components/Idioma";
 import MarcaDeTipo from "@/components/MarcaDeTipo";
@@ -66,6 +67,11 @@ export default async function NetworkPage({ params, searchParams }: { params: Pa
     <>
       <h1>{t.titulo}</h1>
       <p className="lead">{t.entrada}</p>
+      {/* Se comparte la vista que se está mirando. El mapa no tiene tarjeta propia: viaja con la de la portada. */}
+      <BotonCompartir
+        destino={direccion({ ...aqui, pagina: vista.pagina })} imagen="/image" texto={todos.compartir.textoMapa}
+        sobre={quien ? quien.nombre : t.titulo}
+      />
       <DemoNotice show={demo} />
       <section className="card mapa" aria-labelledby="grafo-titulo">
         <h2 id="grafo-titulo">{t.mapa.titulo}</h2>

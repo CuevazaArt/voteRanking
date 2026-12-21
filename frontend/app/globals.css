@@ -131,6 +131,10 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* Portada */
 .hero { padding: 8px 0 8px; }
+.frase { display: inline-block; }
+:lang(ko) .frase { word-break: keep-all; }
+/* En japonés no hay espacios: así "ランキング" no se parte (donde el navegador sabe hacerlo). */
+:lang(ja) .frase { font-size: 0.9em; word-break: auto-phrase; }
 
 /* Los banderines: una hilera de papel picado que cuelga sobre el título y se mece. */
 .banderines {
@@ -661,9 +665,9 @@ html[data-animaciones="pausadas"] *::after {
   min-height: 32px; padding: 4px 6px; font-weight: 600; color: var(--link);
   background: none; border-radius: 6px; text-decoration: underline; text-underline-offset: 3px;
 }
-button.secondary {
+button.secondary, .button-link.secondary {
   color: var(--text);
-  background: var(--panel-2); border: 1px solid var(--line);
+  background: var(--panel-2); border: 1px solid var(--line); box-shadow: none;
 }
 
 /* ---- Donde se vota ---- */
@@ -679,7 +683,7 @@ button.secondary {
 .arena-list li {
   display: grid; align-items: center; gap: 4px 12px;
   grid-template-columns: 2.2rem 44px minmax(0, 1fr) auto;
-  grid-template-areas: "place img name button" "place img votes button" "bar bar bar bar";
+  grid-template-areas: "place img name name" "place img votes votes" "bar bar bar bar" "button button button share";
   padding: 10px 12px; border-radius: 14px;
   background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
   border-left: 5px solid var(--accent, var(--line));
@@ -695,6 +699,7 @@ button.secondary {
 .arena-bar { grid-area: bar; height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
 .arena-bar span { display: block; height: 100%; background: var(--accent, var(--link)); border-radius: 999px; transform-origin: left; }
 .arena-list button { grid-area: button; }
+@media (max-width: 639px) { .arena-list button { margin-top: 8px; } }
 
 /* ---- Portada: el ranking general (docs/PORTADA.md) ---- */
 .arena-note { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
@@ -844,8 +849,8 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 @media (min-width: 640px) {
   dialog.sheet { margin: auto; border-bottom: 1px solid var(--line); border-radius: 22px; }
   .arena-list li {
-    grid-template-columns: 2.6rem 52px minmax(0, 1.2fr) minmax(80px, 1fr) auto auto;
-    grid-template-areas: "place img name bar votes button";
+    grid-template-columns: 2.6rem 52px minmax(0, 1fr) auto; row-gap: 8px;
+    grid-template-areas: "place img name button" "place img votes share" "bar bar bar bar";
   }
   .arena-img { width: 52px; }
 }
@@ -860,7 +865,11 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
    escrito. */
 .compartir { display: grid; gap: 12px; }
 .compartir-icono { flex: none; }
-.compartir-boton { margin-top: 10px; }
+/* El botón de un toque y, en el teléfono, la puerta a las redes a su lado. */
+.compartir-rapido { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px; }
+.compartir-rapido .link-button { min-height: 44px; }
+.compartir-rapido [role="status"] { margin: 0; }
+.compartir-rapido [role="status"]:empty { display: none; }
 .redes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .red {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -905,14 +914,13 @@ details.sheet-share summary {
   cursor: pointer; font-weight: 700; color: var(--link); min-height: 44px; display: flex; align-items: center; gap: 6px;
 }
 details.sheet-share[open] summary { margin-bottom: 8px; }
-/* En el celular, compartir un candidato vive en la hoja del voto: la fila no tiene sitio para otro botón. */
-.arena-list .arena-share { grid-area: share; display: none; width: 44px; padding: 0; }
-@media (min-width: 640px) {
+/* En el celular, Votar y Compartir van bajo el nombre, que así cabe entero. En una sola línea hace falta más ancho. */
+.arena-list .arena-share { grid-area: share; padding: 8px 14px; }
+@media (min-width: 820px) {
   .arena-list li {
     grid-template-columns: 2.6rem 52px minmax(0, 1.2fr) minmax(80px, 1fr) auto auto auto;
     grid-template-areas: "place img name bar votes button share";
   }
-  .arena-list .arena-share { display: inline-flex; }
 }
 @media (prefers-reduced-motion: reduce) {
   html:not([data-animaciones="activas"]) .redes li { animation: none; }
@@ -926,7 +934,25 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   .red[data-estado="proximamente"] { border: 2px dashed GrayText; color: GrayText; }
 }
 
+/* ---- Enlaces de la cadena y de Xaman (lib/explorador.ts) ---- */
+.voto-en-cadena { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.voto-en-cadena a, .check-count a, .xaman-enlaces a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.voto-en-cadena .note, .xaman-enlaces .note { margin: 0; }
+.check-count { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.xaman-enlaces ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 18px; }
+
 /* ---- Guía de wallet y página para compartir ---- */
+.guide-aside {
+  margin: 0 0 14px; padding: 12px 16px; border-radius: 12px;
+  background: rgba(47, 214, 195, 0.12); border: 1px solid var(--turquesa);
+}
+.guide-aside h3 { margin: 0 0 4px; font-size: 1.02rem; }
+.guide-aside p { margin: 0; font-size: 0.95rem; }
+/* Al lado de los pasos donde cabe; arriba de ellos en el celular. */
+@media (min-width: 760px) {
+  .guide-aside { float: right; width: 232px; margin: 0 0 12px 20px; }
+}
+
 .guide { max-width: 68ch; }
 /* En una página angosta la hilera no cabe entera: se quedan los banderines
    que caben completos, centrados, en vez de cortar los de las orillas. */
@@ -1290,12 +1316,14 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .my-candidates li {
   display: grid; align-items: center; gap: 2px 12px;
   grid-template-columns: 48px minmax(0, 1fr);
-  grid-template-areas: "img name" "img place" "rival rival";
+  grid-template-areas: "img name" "img place" "rival rival" "tools tools";
   padding: 10px 12px; border-radius: 14px;
   background: rgba(255, 181, 46, 0.08); border: 1px solid var(--line);
   border-left: 5px solid var(--accent, var(--gold));
 }
 .my-img { grid-area: img; display: block; width: 48px; }
+.my-tools { grid-area: tools; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 4px; }
+.my-tools .compartir-rapido { margin-top: 0; }
 .my-name { grid-area: name; font-weight: 800; overflow-wrap: anywhere; }
 .my-place { grid-area: place; color: var(--muted); font-size: 0.92rem; }
 .my-rival { grid-area: rival; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); font-size: 0.95rem; }

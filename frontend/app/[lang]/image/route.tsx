@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { MEDALLAS, TarjetaDePortada } from "@/components/TarjetaDePodio";
 import { esIdioma, textos } from "@/lib/i18n";
 import { cargarLetras, dibujoComoDatos } from "@/lib/letrasDeImagen";
-import { DIBUJOS_DE_PORTADA, escalones, tamanoDeTitulo } from "@/lib/vistaPrevia";
+import { DIBUJOS_DE_PORTADA, escalones, sitioALaVista, tamanoDeTitulo } from "@/lib/vistaPrevia";
 
 type Params = Promise<{ lang: string }>;
 
@@ -25,7 +25,7 @@ export async function GET(request: Request, { params }: { params: Params }) {
   ).map((e) => ({ alto: e.alto, color: e.color, centro: e.centro, lugar: todos.comun.lugar(e.lugar), dibujo: e.quien?.dibujo }));
 
   const letras = await cargarLetras([
-    { texto: [nombre, lema, invitacion, "→", "voteRanking", ...pisos.map((p) => p.lugar)].join(""), peso: 800 },
+    { texto: [nombre, lema, invitacion, "→", "voteRanking", sitioALaVista(), ...pisos.map((p) => p.lugar)].join(""), peso: 800 },
   ]);
 
   return new ImageResponse(
