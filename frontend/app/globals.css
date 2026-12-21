@@ -131,6 +131,8 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* Portada */
 .hero { padding: 8px 0 8px; }
+.frase { display: inline-block; }
+:lang(ko) .frase { word-break: keep-all; }
 
 /* Los banderines: una hilera de papel picado que cuelga sobre el título y se mece. */
 .banderines {
