@@ -119,6 +119,8 @@ export default async function RootLayout({ children, params }: Props) {
           <p>
             <Enlace href="/my-votes">{t.permanencia.misVotos.enlace}</Enlace>
             {" · "}
+            <Enlace href="/past-votes">{t.historico.enlace}</Enlace>
+            {" · "}
             <Enlace href="/contribute">{t.apoyo.enlaceDelPie}</Enlace>
             {" · "}
             <Enlace href="/identity">{t.pie.identidad}</Enlace>
