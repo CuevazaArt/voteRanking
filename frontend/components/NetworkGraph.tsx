@@ -156,7 +156,8 @@ export default function NetworkGraph({ vista }: { vista: Vista }) {
     };
     const porId = new Map(vista.nodos.map((n) => [n.id, n]));
     const curva = 0.14;
-    const nodos = vista.nodos.map((n) => {
+    const recorridos: number[] = [];
+    const nodos = vista.nodos.map((n, i) => {
       const color = colorDe(n);
       // Lo que queda arriba de su comunidad lleva el nombre arriba: abajo taparía el sol.
       const [suyo, de] = [lugares.get(n.id), lugares.get(n.padre ?? "")];
@@ -166,7 +167,7 @@ export default function NetworkGraph({ vista }: { vista: Vista }) {
       // Junto a la orilla, el nombre se recorre hacia adentro en vez de salir cortado.
       const mitad = Math.max(...nombre.split("\n").map(largoDe)) * letra * 0.32 + 6;
       const enX = ((suyo?.x ?? 0) + 0.5) * (caja?.w ?? 0);
-      const recorre = cerca ? 0 : Math.max(0, mitad - enX) + Math.min(0, (caja?.w ?? 0) - mitad - enX);
+      recorridos[i] = cerca ? 0 : Math.max(0, mitad - enX) + Math.min(0, (caja?.w ?? 0) - mitad - enX);
       const lado = Math.max(n.anillo === 2 ? 14 : 20, medida(n) * escala);
       const sol = n.kind === "comunidad";
       return {
@@ -183,8 +184,8 @@ export default function NetworkGraph({ vista }: { vista: Vista }) {
         label: {
           // De lejos, solo las comunidades y lo que se mueve; al acercarse, todos los nombres.
           // Durante el viaje, ninguno: se encimarían.
-          show: quieto && (Boolean(vista.centro) || n.anillo === 0 || Boolean(n.votos) || seLee),
-          formatter: nombre.replaceAll("{", "("), offset: [recorre, 0], position: arriba ? "top" : "bottom", distance: 5,
+          show: quieto && (Boolean(vista.centro) || n.anillo === 0 || (Boolean(n.votos) && (caja?.w ?? 0) > 600) || seLee),
+          formatter: nombre.replaceAll("{", "("), position: arriba ? "top" : "bottom", distance: 5,
           color: n.anillo === 2 ? GRAFICA.textoTenue : GRAFICA.texto,
           fontSize: letra,
           fontWeight: n.anillo === 0 ? 800 : 500,
@@ -247,7 +248,8 @@ export default function NetworkGraph({ vista }: { vista: Vista }) {
         {
           id: "red", type: "graph", coordinateSystem: "cartesian2d", layout: "none", zlevel: 1,
           data: nodos, links: lineas, categories: [{ name: "" }],
-          labelLayout: { hideOverlap: true },
+          labelLayout: (p: { dataIndex?: number; dataType?: string }) =>
+            ({ hideOverlap: true, dx: p.dataType === "node" ? recorridos[p.dataIndex ?? -1] ?? 0 : 0 }),
           emphasis: { focus: "adjacency", scale: 1.18, label: { show: true }, lineStyle: { width: 3, opacity: 0.9 } },
           blur: { itemStyle: { opacity: 0.25 }, lineStyle: { opacity: 0.06 }, label: { opacity: 0.25 } },
         },
