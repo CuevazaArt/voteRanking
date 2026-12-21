@@ -688,10 +688,6 @@ export const DE: Textos = {
     conectando: "Wird verbunden…",
     practica: "Übungs-Wallet",
     conectar: "Wallet verbinden",
-    conectadaPractica: "Übungs-Wallet verbunden: ",
-    conectada: "Wallet verbunden: ",
-    prefijoPractica: "Übung: ",
-    salir: "Trennen",
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "Deine Wallet konnte nicht verbunden werden",
@@ -701,6 +697,54 @@ export const DE: Textos = {
       sin_solicitud: "Xaman hat die Anfrage nicht erstellt",
       sin_cuenta: "Deine Wallet konnte nicht gelesen werden",
       sin_firma: "Xaman hat keine Signatur zurückgegeben",
+      cancelada: "Du hast nicht signiert, also wurde nichts verbunden. Du kannst es jederzeit noch einmal versuchen.",
+      otra_ventana: "Diese Signatur wurde in einem anderen Browser oder vor längerer Zeit gestartet. Verbinde dich hier noch einmal.",
+    },
+  },
+
+  /** La cuenta del fan en la cabecera: estado, apodo, dirección y edad (docs/CUENTA.md).
+   * La pregunta de la edad es neutral: ningún texto dice qué respuesta deja pasar. */
+  cuenta: {
+    abrir: "Dein Konto",
+    cerrar: "Schließen",
+    estado: { dentro: "Verbunden", practica: "Übung", vencida: "Neu signieren" },
+    vencida: "Xaman merkt sich deine Signatur 24 Stunden lang. Signiere noch einmal, um abzustimmen. Lesen und schreiben kannst du weiterhin.",
+    salir: "Abmelden",
+    salirNota: "Beim Abmelden endet deine Sitzung und deine Wallet wird in diesem Browser getrennt. Deine Stimmen bleiben.",
+    direccion: {
+      titulo: "Deine Wallet-Adresse",
+      copiar: "Adresse kopieren",
+      copiada: "Kopiert",
+      sinCopiar: "Das Kopieren hat nicht geklappt. Markiere sie und kopiere sie von Hand.",
+      publica: "Hier zeigen wir deinen Spitznamen statt dieser Adresse. Das ist bequem, aber nicht anonym: Deine Stimmen sind auf dem XRP Ledger öffentlich.",
+    },
+    apodo: {
+      campo: "Spitzname",
+      guardar: "Speichern",
+      reglas: "3 bis 24 Zeichen: Buchstaben, Zahlen, Leerzeichen und Bindestriche. Du kannst ihn einmal am Tag ändern.",
+      borrar: "Meinen Spitznamen löschen",
+      otro: "Gib mir einen anderen",
+      guardado: "Gespeichert.",
+      borrado: (n: string) => `Fertig. Jetzt bist du ${n}.`,
+      fallo: "Dein Spitzname konnte nicht geändert werden",
+      /** Lo usa la moderación. */
+      equipo: { titulo: "Einen Spitznamen zurücksetzen", boton: "Spitznamen zurücksetzen", listo: (n: string) => `Fertig. Der neue Spitzname ist ${n}.` },
+    },
+    edad: {
+      titulo: "Eine Frage, dann ist dein Konto fertig",
+      campo: "Wie alt bist du, in Jahren?",
+      nota: "Wir speichern nur eine Altersgruppe, nie dein genaues Alter.",
+      seguir: "Weiter",
+      ahoraNo: "Jetzt nicht, abmelden",
+      numero: "Schreib dein Alter in Jahren, mit Ziffern.",
+      fallo: "Deine Antwort konnte nicht gespeichert werden",
+      sinCuenta: { titulo: "Danke für deine Antwort", texto: "Wir können dir gerade kein Konto einrichten. Alles hier bleibt zum Anschauen offen.", seguir: "Weiter stöbern" },
+      sinPagos: "Bezahlte Stimmen sind für dieses Konto nicht verfügbar. Deine Gratis-Stimme zählt genauso.",
+      sinApoyos: "Unterstützungszahlungen sind für dieses Konto nicht verfügbar. Danke, dass du helfen möchtest!",
+    },
+    errores: {
+      salir: "Du bist offline, deshalb bist du in diesem Browser noch angemeldet. Versuch es wieder, wenn du verbunden bist.",
+      pausa: "In diesem Browser können wir gerade kein Konto einrichten. Du kannst weiter stöbern.",
     },
   },
 
@@ -764,7 +808,7 @@ export const DE: Textos = {
       dentro: (rol: string, practica: boolean) =>
         `Du bist angemeldet als {direccion}${rol === "admin" ? " (Admin)" : rol === "moderator" ? " (Moderation)" : ""}`
         + `${practica ? " mit einer Übungs-Wallet" : ""}.`,
-      salir: "Jury-Raum verlassen",
+      salir: "Abmelden",
       entrando: "Anmeldung läuft…",
       entrar: "Mit deiner Wallet anmelden",
       para: {
@@ -819,6 +863,21 @@ export const DE: Textos = {
       banned: "Diese Wallet wurde ausgeschlossen, weil sie sich als viele Menschen ausgegeben hat. Wenn du glaubst, dass das ein Fehler ist, schreib uns über das Kontaktformular.",
       forum_banned: "Nach drei bestätigten Verstößen kann diese Wallet nicht mehr im Jury-Raum schreiben.",
       under_review: "Deine neuen Beiträge warten auf die Freigabe durch das Team, deshalb kannst du gerade keine Threads oder Nominierungen starten.",
+      single_off: "Das Anmelden mit einer einzigen Signatur ist auf dem Server noch nicht bereit.",
+      bad_receipt: "Wir konnten deine Signatur nicht mit Xaman bestätigen. Versuch es noch einmal.",
+      old_receipt: "Diese Signatur stammt von einem früheren Besuch. Melde dich noch einmal an.",
+      receipt_unavailable: "Wir konnten deine Signatur gerade nicht mit Xaman prüfen. Versuch es gleich noch einmal.",
+      wrong_network: "Deine Wallet ist in einem anderen Netzwerk. Wechsle in Xaman zu XRPL Testnet und verbinde sie noch einmal.",
+      wrong_wallet: "Du bist mit einer anderen Wallet angemeldet. Melde dich ab und verbinde diese.",
+      bad_age: "Schreib dein Alter in Jahren, mit Ziffern.",
+      age_set: "Das hast du schon beantwortet. Ändern kannst du es 30 Tage nach deiner Antwort.",
+      age_required: "Mach dafür zuerst dein Konto fertig: Dein Alter fehlt noch.",
+      pay_age: "Zahlungen sind für dieses Konto nicht verfügbar. Deine Gratis-Stimme zählt genauso.",
+      nickname_length: "Ein Spitzname hat 3 bis 24 Zeichen.",
+      nickname_letters: "Nimm Buchstaben, Zahlen, Leerzeichen und Bindestriche, mit mindestens einem Buchstaben.",
+      nickname_taken: "Diesen Spitznamen, oder einen, der sich genauso liest, gibt es schon. Probier einen anderen.",
+      nickname_reserved: "Dieser Spitzname könnte mit dem Team oder einer sehr bekannten Person verwechselt werden. Probier einen anderen.",
+      nickname_soon: "Du kannst deinen Spitznamen einmal am Tag ändern. Löschen geht jederzeit.",
       bad_reply: "Auf diesen Beitrag kann man nicht mehr antworten.",
       bad_text: "Die Übersetzung muss zwischen 1 und 4.000 Zeichen lang sein.",
       same_lang: "Dieser Text ist bereits in dieser Sprache geschrieben.",
@@ -1162,6 +1221,7 @@ export const DE: Textos = {
         ban_wallets: "Schloss {que} aus",
         lift_sanction: "Hob eine Sanktion gegen {que} auf",
         unlist_funder: "Nahm {que} von der schwarzen Liste",
+        nickname_reset: "Setzte den Spitznamen von {que} zurück",
       },
       objetos: {
         translation: "Katalogübersetzung",
@@ -1387,7 +1447,7 @@ export const DE: Textos = {
         },
         {
           pregunta: "Was sieht voteRanking von meiner Wallet?",
-          respuesta: "Nur deine öffentliche Adresse und die Stimmen, die du signierst. Nie deine Schlüssel: Signiert wird in Xaman.",
+          respuesta: "Deine öffentliche Adresse, die Stimmen, die du signierst, und was du uns sagst: deinen Spitznamen und eine Altersgruppe. Nie deine Schlüssel: Signiert wird in Xaman.",
         },
       ],
     },

@@ -118,6 +118,8 @@ export default function VoteSheet({
     const amount = paymentDrops(choice, wallet.chain.minPayment);
     setStep("sign"); setPrompt(null); setError(""); setTx(undefined);
     try {
+      // El servidor confirma que esta cuenta puede pagar (docs/CUENTA.md).
+      if (choice.action === "paid") await wallet.askToPay();
       const result = await wallet.connector.signVote(
         { chain: wallet.chain, projectAccount, community, ranking, candidate: row.candidate, amount, move },
         (p) => { if (live()) setPrompt(p); },
@@ -301,7 +303,9 @@ export default function VoteSheet({
                       {t.opciones.moverEspera(nameOf(choice.from), waitText(choice.availableAt - now, todos.tiempo))}
                     </p>
                   ))}
-                  {choice.action === "paid" && (choice.available ? (
+                  {choice.action === "paid" && (wallet.member?.age === "teen" ? (
+                    <p className="note">{todos.cuenta.edad.sinPagos}</p>
+                  ) : choice.available ? (
                     <>
                       <button type="button" className={choices[0] === choice ? undefined : "secondary"} onClick={() => void cast(choice)}>
                         {t.opciones.pagado(formatXrp(choice.costDrops, todos.localidad))}

@@ -657,10 +657,6 @@ export const PT: Textos = {
     conectando: "Conectando…",
     practica: "Carteira de treino",
     conectar: "Conectar carteira",
-    conectadaPractica: "Carteira de treino conectada: ",
-    conectada: "Carteira conectada: ",
-    prefijoPractica: "Treino: ",
-    salir: "Sair",
     /** `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "Não deu para conectar sua carteira",
@@ -670,6 +666,54 @@ export const PT: Textos = {
       sin_solicitud: "O Xaman não criou o pedido",
       sin_cuenta: "Não deu para ler sua carteira",
       sin_firma: "O Xaman não devolveu a assinatura",
+      cancelada: "Você não assinou, então nada foi conectado. Pode tentar de novo quando quiser.",
+      otra_ventana: "Essa assinatura começou em outro navegador ou faz um tempo. Conecte de novo aqui.",
+    },
+  },
+
+  /** La cuenta del fan en la cabecera: estado, apodo, dirección y edad (docs/CUENTA.md).
+   * La pregunta de la edad es neutral: ningún texto dice qué respuesta deja pasar. */
+  cuenta: {
+    abrir: "Sua conta",
+    cerrar: "Fechar",
+    estado: { dentro: "Conectada", practica: "Treino", vencida: "Assine de novo" },
+    vencida: "O Xaman lembra da sua assinatura por 24 horas. Assine mais uma vez para votar. Enquanto isso, você pode continuar lendo e escrevendo.",
+    salir: "Sair",
+    salirNota: "Sair encerra sua sessão e desconecta sua carteira neste navegador. Seus votos continuam lá.",
+    direccion: {
+      titulo: "O endereço da sua carteira",
+      copiar: "Copiar endereço",
+      copiada: "Copiado",
+      sinCopiar: "Não deu para copiar. Selecione e copie à mão.",
+      publica: "Aqui mostramos seu apelido em vez deste endereço. É uma comodidade, não anonimato: seus votos são públicos no XRP Ledger.",
+    },
+    apodo: {
+      campo: "Apelido",
+      guardar: "Salvar",
+      reglas: "De 3 a 24 caracteres: letras, números, espaços e hifens. Você pode mudar uma vez por dia.",
+      borrar: "Apagar meu apelido",
+      otro: "Quero outro",
+      guardado: "Salvo.",
+      borrado: (n: string) => `Pronto. Agora você é ${n}.`,
+      fallo: "Não deu para mudar seu apelido",
+      /** Lo usa la moderación. */
+      equipo: { titulo: "Remover um apelido", boton: "Remover apelido", listo: (n: string) => `Pronto. O novo apelido é ${n}.` },
+    },
+    edad: {
+      titulo: "Uma pergunta para terminar sua conta",
+      campo: "Quantos anos você tem?",
+      nota: "Só guardamos uma faixa de idade, nunca sua idade exata.",
+      seguir: "Continuar",
+      ahoraNo: "Agora não, sair",
+      numero: "Escreva sua idade em anos, com números.",
+      fallo: "Não deu para salvar sua resposta",
+      sinCuenta: { titulo: "Obrigado por responder", texto: "Por enquanto não podemos abrir uma conta para você. Tudo aqui continua aberto para você ver.", seguir: "Continuar explorando" },
+      sinPagos: "Os votos pagos não estão disponíveis nesta conta. Seu voto grátis vale do mesmo jeito.",
+      sinApoyos: "Os pagamentos de apoio não estão disponíveis nesta conta. Obrigado por querer ajudar!",
+    },
+    errores: {
+      salir: "Você está sem conexão, então sua sessão continua aberta neste navegador. Tente de novo quando ela voltar.",
+      pausa: "Por enquanto não podemos abrir uma conta neste navegador. Você pode continuar explorando.",
     },
   },
 
@@ -731,7 +775,7 @@ export const PT: Textos = {
       dentro: (rol: string, practica: boolean) =>
         `Você entrou como {direccion}${rol === "admin" ? " (admin)" : rol === "moderator" ? " (moderação)" : ""}`
         + `${practica ? " com uma carteira de treino" : ""}.`,
-      salir: "Sair da Sala do júri",
+      salir: "Sair",
       entrando: "Entrando…",
       entrar: "Entrar com sua carteira",
       para: {
@@ -786,6 +830,21 @@ export const PT: Textos = {
       banned: "Esta carteira foi expulsa por fingir ser muitas pessoas. Se você acha que é um engano, escreva pelo formulário de contato.",
       forum_banned: "Depois de três faltas confirmadas, esta carteira não pode mais escrever na Sala do júri.",
       under_review: "Suas novas mensagens esperam a aprovação da equipe, então por enquanto você não pode abrir tópicos nem indicações.",
+      single_off: "Entrar com uma só assinatura ainda não está pronto no servidor.",
+      bad_receipt: "Não conseguimos confirmar sua assinatura com o Xaman. Tente de novo.",
+      old_receipt: "Essa assinatura é de uma visita anterior. Entre de novo.",
+      receipt_unavailable: "Não conseguimos verificar sua assinatura com o Xaman agora. Tente daqui a pouco.",
+      wrong_network: "Sua carteira está em outra rede. No Xaman, mude para XRPL Testnet e conecte de novo.",
+      wrong_wallet: "Sua sessão é de outra carteira. Saia e conecte esta.",
+      bad_age: "Escreva sua idade em anos, com números.",
+      age_set: "Você já respondeu a isso. Dá para mudar 30 dias depois da resposta.",
+      age_required: "Para fazer isso, termine sua conta primeiro: falta sua idade.",
+      pay_age: "Os pagamentos não estão disponíveis nesta conta. Seu voto grátis vale do mesmo jeito.",
+      nickname_length: "Um apelido tem de 3 a 24 caracteres.",
+      nickname_letters: "Use letras, números, espaços e hifens, com pelo menos uma letra.",
+      nickname_taken: "Alguém já tem esse apelido, ou um que se lê igual. Tente outro.",
+      nickname_reserved: "Esse apelido pode ser confundido com a equipe ou com alguém muito conhecido. Tente outro.",
+      nickname_soon: "Você pode mudar seu apelido uma vez por dia. Apagar, pode sempre.",
       bad_reply: "Não dá mais para responder a essa mensagem.",
       bad_text: "A tradução deve ter entre 1 e 4.000 caracteres.",
       same_lang: "Esse texto já está escrito nesse idioma.",
@@ -1123,6 +1182,7 @@ export const PT: Textos = {
         ban_wallets: "Expulsou {que}",
         lift_sanction: "Retirou uma sanção de {que}",
         unlist_funder: "Tirou {que} da lista negra",
+        nickname_reset: "Trocou o apelido de {que}",
       },
       objetos: {
         translation: "uma tradução do catálogo",
@@ -1348,7 +1408,7 @@ export const PT: Textos = {
         },
         {
           pregunta: "O que o voteRanking vê da minha carteira?",
-          respuesta: "Só seu endereço público e os votos que você assina. Nunca suas chaves: a assinatura acontece dentro do Xaman.",
+          respuesta: "Seu endereço público, os votos que você assina e o que você nos conta: seu apelido e uma faixa de idade. Nunca suas chaves: a assinatura acontece dentro do Xaman.",
         },
       ],
     },

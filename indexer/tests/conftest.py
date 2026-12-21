@@ -44,6 +44,26 @@ def pool():
         admin.close()
 
 
+@pytest.fixture(autouse=True)
+def grown_up_accounts(request, monkeypatch):
+    """Las cuentas que abren las pruebas ya contestaron que tienen 18 o más, como
+    casi todas las de verdad. Las pruebas de la cuenta misma (test_cuenta.py)
+    llevan la marca `new_accounts` y empiezan sin contestar."""
+    if request.node.get_closest_marker("new_accounts"):
+        return
+    from voteranking_indexer.forum import Forum
+
+    original = Forum._open_session
+
+    def open_session(self, conn, address, method, now):
+        out = original(self, conn, address, method, now)
+        conn.execute("UPDATE forum_members SET age_range = 'adult', age_set_at = %s "
+                     "WHERE chain = %s AND address = %s AND age_range IS NULL", (now, self.chain, address))
+        return out
+
+    monkeypatch.setattr(Forum, "_open_session", open_session)
+
+
 # ---- Un catálogo pequeño y fechas fijas para probar las reglas ----
 
 from datetime import datetime, timezone  # noqa: E402

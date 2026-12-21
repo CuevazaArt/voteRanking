@@ -81,8 +81,9 @@ def test_signing_a_challenge_opens_a_session(pool):
                            memos=[Memo(memo_type=memo["MemoType"], memo_data=memo["MemoData"])]), wallet).blob()
 
     session = forum.verify(challenge["nonce"], blob, now + timedelta(minutes=2))
-    assert session["member"] == {"address": wallet.classic_address, "role": "fan", "muted_until": None,
-                                 "practice": False}
+    own = session["member"]
+    assert (own["address"], own["role"], own["muted_until"], own["practice"]) == (
+        wallet.classic_address, "fan", None, False)
     member = forum.session(session["token"], now + timedelta(days=29))
     assert member["address"] == wallet.classic_address
     assert forum.session(session["token"], now + timedelta(days=31)) is None
@@ -675,7 +676,7 @@ def test_curation_and_closing_recheck_names(pool, forum):
 
 def test_the_forum_api(store, forum):
     client = TestClient(create_app(store, forum=forum))
-    assert client.get("/foro/yo").json() == {"member": None}
+    assert client.get("/foro/yo").json()["member"] is None
     denied = client.post("/foro/hilos", json={"title": "Hola", "body": "Sin wallet"})
     assert denied.status_code == 401 and denied.json()["error"] == "login_required"
 
@@ -695,7 +696,7 @@ def test_the_forum_api(store, forum):
     challenge = client.post("/foro/entrar/reto", json={"address": FANS[1]}).json()
     assert challenge["memo"]["Memo"]["MemoType"] == auth.CHALLENGE_MEMO_TYPE.encode().hex().upper()
     assert client.post("/foro/salir", headers=headers).json() == {"ok": True}
-    assert client.get("/foro/yo", headers=headers).json() == {"member": None}
+    assert client.get("/foro/yo", headers=headers).json()["member"] is None
     # Las escrituras no se abren a otros orígenes.
     preflight = client.options("/foro/hilos", headers={"Origin": "https://otro.example",
                                                          "Access-Control-Request-Method": "POST"})
