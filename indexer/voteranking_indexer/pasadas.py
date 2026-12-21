@@ -3,10 +3,14 @@
 Pedido del fundador (21 de diciembre de 2026, punto 44 de la revisión de la
 alpha): "consulta histórica de todas las votaciones previas".
 
-No guarda nada nuevo. Lee las fotos que el lector ya toma al cerrar cada
-temporada (`season_snapshots` y `season_snapshot_rows`, engine.py): el orden
-final, los votos gratis y pagados, los fans y la huella. Una temporada sale
-aquí cuando tiene su foto, un par de minutos después de su cierre.
+Lee las fotos que el lector ya toma al cerrar cada temporada
+(`season_snapshots` y `season_snapshot_rows`, engine.py): el orden final, los
+votos gratis y pagados, los fans y la huella. Una temporada sale aquí cuando
+tiene su foto, un par de minutos después de su cierre.
+
+Si la red de pruebas se reinicia, esas fotos se borran con lo demás leído de
+la cadena. Antes, `engine.keep_results` copia los resultados a `saved_results`
+(migración 0027), y la vista `past_results` los sigue enseñando.
 
 Las temporadas se agrupan por la fecha en que empezaron y no por su número:
 un ranking que nace a media vida del sitio tiene su temporada 1 cuando los
@@ -29,7 +33,7 @@ PAGE_MAX = 60
 # temporada. Un ranking archivado conserva en el calendario las temporadas que
 # ya no jugó, y sus fotos vacías no son una votación.
 _CLOSED = (
-    "FROM season_snapshots p JOIN seasons s ON s.id = p.season_id "
+    "FROM past_results p JOIN seasons s ON s.id = p.season_id "
     "JOIN rankings r ON r.id = s.ranking_id JOIN nodes c ON c.id = r.community_id "
     "LEFT JOIN nodes rg ON rg.id = r.region_id "
     "WHERE (r.archived_at IS NULL OR r.archived_at > s.starts_at)"
@@ -79,10 +83,10 @@ def past_votes(pool: ConnectionPool, period: str | None = None, community: str |
         results = conn.execute(
             "SELECT s.id AS season_id, c.slug::text AS community, c.name AS community_name, "
             "       r.slug::text AS ranking, r.title, r.status, rg.slug::text AS region, rg.name AS region_name, "
-            "       s.number AS season, s.starts_at, s.ends_at, p.hash, p.total_votes, "
+            "       s.number AS season, s.starts_at, s.ends_at, p.hash, p.total_votes, p.saved, "
             # Wallets distintas: quien votó por dos candidatos cuenta una vez.
-            "       (SELECT count(DISTINCT v.wallet_id) FROM votes v WHERE v.season_id = s.id "
-            f"          AND v.accepted AND v.replaced_at IS NULL) AS fans {_CLOSED}{where} "
+            "       COALESCE(p.fans, (SELECT count(DISTINCT v.wallet_id) FROM votes v WHERE v.season_id = s.id "
+            f"          AND v.accepted AND v.replaced_at IS NULL)) AS fans {_CLOSED}{where} "
             "ORDER BY s.starts_at DESC, p.total_votes DESC, c.slug, r.slug LIMIT %(limit)s OFFSET %(offset)s",
             args,
         ).fetchall()
@@ -126,10 +130,13 @@ def _final_order(conn: Connection, season_ids: list[int]) -> dict[int, list[dict
     out: dict[int, list[dict]] = {}
     for row in conn.execute(
         "SELECT x.season_id, x.position, n.slug::text AS candidate, n.name, x.votes, x.free_votes, "
-        "       x.paid_votes, x.fans FROM season_snapshot_rows x "
+        "       x.paid_votes, x.fans FROM past_results p JOIN ("
+        "  SELECT false AS saved, f.* FROM season_snapshot_rows f WHERE f.season_id = ANY(%(ids)s) "
+        "  UNION ALL SELECT true, g.* FROM saved_result_rows g WHERE g.season_id = ANY(%(ids)s)"
+        ") x ON x.season_id = p.season_id AND x.saved = p.saved "
         "JOIN ranking_candidates rc ON rc.id = x.candidate_id JOIN nodes n ON n.id = rc.node_id "
-        "WHERE x.season_id = ANY(%s) ORDER BY x.season_id, x.position",
-        (season_ids,),
+        "ORDER BY x.season_id, x.position",
+        {"ids": season_ids},
     ).fetchall():
         for key in ("votes", "free_votes", "paid_votes"):
             row[key] = _num(row[key])
@@ -154,6 +161,15 @@ def _archived(conn: Connection) -> list[dict]:
         "ORDER BY a.ranking_id, a.position",
         ([r["id"] for r in rows],),
     ).fetchall()} if rows else {}
+    # Los que se despidieron en una red que ya se reinició: lo que se guardó.
+    for kept in conn.execute(
+        "SELECT g.ranking_id, n.slug::text AS candidate, n.name, g.votes, g.total_votes AS total "
+        "FROM saved_farewells g JOIN ranking_candidates rc ON rc.id = g.candidate_id "
+        "JOIN nodes n ON n.id = rc.node_id WHERE g.ranking_id = ANY(%s)",
+        ([r["id"] for r in rows],),
+    ).fetchall():
+        if not (standing.get(kept["ranking_id"]) or {}).get("total"):
+            standing[kept["ranking_id"]] = kept
     for r in rows:
         top = standing.get(r.pop("id"))
         r["archived_at"] = _iso(r["archived_at"])

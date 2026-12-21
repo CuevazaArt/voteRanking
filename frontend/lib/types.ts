@@ -275,6 +275,8 @@ export type PastResult = {
   hash: string;
   total_votes: number;
   fans: number;
+  /** Guardado aparte porque la red de pruebas se reinició: sus votos ya no están en la cadena. */
+  saved?: boolean;
   rows: PastRow[];
 };
 

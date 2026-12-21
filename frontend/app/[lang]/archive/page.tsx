@@ -9,7 +9,8 @@ import { displayName, pretty } from "@/lib/explorer";
 import { alternativas, conIdioma, idiomaDe, textos, type Textos } from "@/lib/i18n";
 import { colorEn, colorFor, coloresDeRanking } from "@/lib/palette";
 import {
-  consultaDelLector, enlaceDelHistorico, ganadores, hayPasado, leerConsulta, parteDelPrimero, RUTA_DEL_HISTORICO,
+  consultaDelLector, enlaceDelHistorico, ganadores, hayPasado, leerConsulta, paginaDelResultado, parteDelPrimero,
+  RUTA_DEL_HISTORICO,
 } from "@/lib/pasadas";
 import { withPlaces } from "@/lib/places";
 import { idiomaDeRegion } from "@/lib/regiones";
@@ -164,7 +165,7 @@ function Resultado({ r, todos, conHermanas }: { r: PastResult; todos: Textos; co
         {todos.comun.punto}{t.temporada(r.season)}
       </p>
       <h2 id={id} lang={idiomaOriginal(r, "title")}>
-        <Enlace href={`${paginaDe(r.community, r.ranking)}?season=${r.season}`}>{r.title}</Enlace>
+        <Enlace href={paginaDelResultado(r)}>{r.title}</Enlace>
       </h2>
       <p className="tile-meta">
         <RangoDeTemporada inicio={r.starts_at} fin={r.ends_at} />{todos.comun.punto}{todos.comun.votos(r.total_votes)}{todos.comun.punto}{t.fans(r.fans)}
@@ -207,10 +208,14 @@ function Resultado({ r, todos, conHermanas }: { r: PastResult; todos: Textos; co
           <p className="note past-hash">{t.huella}: <code>{r.hash}</code></p>
         </details>
       )}
+      {r.saved && <p className="note">{t.guardado}</p>}
       <p className="past-links">
-        <Enlace href={`${paginaDe(r.community, r.ranking)}?season=${r.season}#historia-titulo`}>
-          {t.verComoTermino}<span className="sr-only">: {r.title}</span>
-        </Enlace>
+        {/* Un resultado guardado ya no tiene su historia voto por voto. */}
+        {!r.saved && (
+          <Enlace href={`${paginaDelResultado(r)}#historia-titulo`}>
+            {t.verComoTermino}<span className="sr-only">: {r.title}</span>
+          </Enlace>
+        )}
         {conHermanas && (
           <Enlace href={enlaceDelHistorico({ community: r.community, ranking: r.ranking })}>
             {t.susTemporadas}<span className="sr-only">: {r.title}</span>

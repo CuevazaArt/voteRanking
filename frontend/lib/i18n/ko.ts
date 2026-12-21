@@ -2249,6 +2249,7 @@ export const KO: Textos = {
     susTemporadas: "모든 시즌 보기",
     huella: "해시",
     notaHuella: "시즌이 끝나면 결과를 해시와 함께 저장해요. 체인을 읽으면 누구나 같은 해시를 계산할 수 있어요.",
+    guardado: "테스트 네트워크가 초기화되기 전에 저장한 결과예요. 투표가 더 이상 체인에 없어서 해시를 체인에서 확인할 수 없어요.",
     paginas: "결과 페이지",
     siguientes: "다음",
     anteriores: "이전",

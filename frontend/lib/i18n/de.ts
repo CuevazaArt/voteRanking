@@ -2311,6 +2311,7 @@ export const DE: Textos = {
     susTemporadas: "Alle Saisons",
     huella: "Hash",
     notaHuella: "Wenn eine Saison endet, wird ihr Ergebnis mit einem Hash gespeichert, den alle aus der Chain nachrechnen können.",
+    guardado: "Ergebnis von vor dem Neustart des Testnetzes. Die Stimmen sind nicht mehr auf der Chain, deshalb lässt sich der Hash dort nicht prüfen.",
     paginas: "Ergebnisseiten",
     siguientes: "Weiter",
     anteriores: "Zurück",
