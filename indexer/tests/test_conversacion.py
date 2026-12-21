@@ -81,6 +81,8 @@ def test_the_list_shows_what_each_thread_is_about(magos, forum, store):  # noqa:
     assert by_id[wizard]["excerpt"] == "Gandalf no llega tarde" and len(by_id[loose]["excerpt"]) == 280
     assert (by_id[wizard]["people"], by_id[wizard]["posts_today"], by_id[wizard]["face"]) == (2, 2, "gandalf")
     assert by_id[loose]["face"] is None
+    # Al abrirlo lleva el mismo dibujo.
+    assert forum.thread(wizard)["face"] == "gandalf"
 
     order = lambda sort: [t["id"] for t in forum.threads(sort=sort, now=later(10))]  # noqa: E731
     assert order("active") == [wizard, loose] and order("new") == [loose, wizard] and order("replies") == [wizard, loose]
