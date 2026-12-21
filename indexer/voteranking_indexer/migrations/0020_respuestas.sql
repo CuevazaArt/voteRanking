@@ -1,4 +1,4 @@
--- 0019: responder a un mensaje en particular.
+-- 0020: responder a un mensaje en particular.
 --
 -- Pedido del fundador el 21 de diciembre de 2026 (punto 47 de la revisión de
 -- la alpha): "posibilidad de desarrollar conversaciones y discuciones de forma
