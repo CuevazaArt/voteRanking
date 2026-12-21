@@ -47,3 +47,9 @@ test("el dibujo no lleva la dirección, ni entera ni en pedazos", () => {
     for (let i = 0; i + 6 <= w.length; i++) assert.ok(!svg.includes(w.slice(i, i + 6)));
   }
 });
+
+test("sin cuenta no hay criatura: todos llevan la misma silueta", () => {
+  assert.deepEqual(trazos(null), trazos(null));
+  assert.equal(trazos(null).length, 2);
+  assert.match(avatarSvg(null, 24), /^<svg .*width="24"/);
+});

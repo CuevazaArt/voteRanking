@@ -6,6 +6,7 @@ import DemoNotice from "@/components/DemoNotice";
 import GrandRanking from "@/components/GrandRanking";
 import { Enlace } from "@/components/Idioma";
 import ParadigmNote from "@/components/ParadigmNote";
+import PorGustos from "@/components/PorGustos";
 import SearchBox from "@/components/SearchBox";
 import Teatro from "@/components/Teatro";
 import TimelineChart from "@/components/TimelineChart";
@@ -87,8 +88,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
       <section id="rankings" aria-labelledby="rankings-titulo">
         <h2 id="rankings-titulo">{PORTADA.rankings.titulo}</h2>
-        {byCommunity(listed).map(([slug, group]) => (
-          <section key={slug} className="community" aria-labelledby={`comunidad-${slug}`}
+        <PorGustos partes={byCommunity(listed).map(([slug, group]) => ({ tema: slug, nodo: (
+          <section className="community" aria-labelledby={`comunidad-${slug}`}
                    style={{ "--accent": colorFor(slug) } as CSSProperties}>
             <h3 id={`comunidad-${slug}`}>{group.name}</h3>
             <ul className="tiles">
@@ -121,7 +122,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               ))}
             </ul>
           </section>
-        ))}
+        ) }))} />
         <p><Enlace href="/network" className="button-link">{PORTADA.rankings.red}</Enlace></p>
       </section>
 

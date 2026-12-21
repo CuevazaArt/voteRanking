@@ -8,6 +8,7 @@ Conectar la wallet abre la cuenta. Mirar, buscar y leer nunca la piden.
 2. **"Xaman por ahora".** En la alpha, la firma la comprueba Xaman y nuestro servidor revisa el comprobante que emite. Que la compruebe nuestro servidor queda **para antes de la red principal**.
 3. **"Apodo y avatar"** en lugar de la dirección. La foto propia no está decidida.
 4. **"13 y 18".** 13 años para tener cuenta y 18 para pagar, **sujeto a la revisión del abogado**.
+5. **"Tres gustos e idioma"** y **"Lo mínimo"** en el perfil. No se guardan correo, país, género, edad exacta, ubicación ni cómo se enteró, y nada se deduce de los votos.
 
 ## 2. Por qué hace falta un comprobante
 
@@ -76,14 +77,34 @@ avatarSvg(wallet)                        // para imágenes de compartir
 
 Ocultar los votos en el sitio es otro interruptor de la cuenta: [VOTO_OCULTO.md](VOTO_OCULTO.md).
 
-## 7. Encenderlo
+## 7. Temas, idioma y borrar la cuenta
+
+| Dato | Quién lo ve | Para qué | Cómo se borra |
+| --- | --- | --- | --- |
+| Hasta tres temas del catálogo | Solo la persona | Sus tendencias y sus rankings salen primero en el inicio | "Clear my topics", o tocando cada uno |
+| Idioma | Público, junto al apodo (`/identities`) | Abrir el sitio en él en un aparato donde no ha elegido otro | "Delete my language" |
+
+- Los temas se ofrecen una vez, al abrir la cuenta, sin nada marcado y con "Skip". Son las comunidades del catálogo con algún ranking abierto.
+- El idioma sale del que ya usa el sitio, sin preguntar. Lo que se elige con el botón de la cabecera manda en ese navegador y actualiza la cuenta. Si la persona lo borró, no vuelve solo.
+- El avance de misiones, cuando exista, lleva su propio interruptor en esta misma hoja (`components/Cuenta.tsx`).
+
+**Borrar la cuenta** quita apodo, avatar, temas, idioma y voto oculto, y cierra la sesión en todos los aparatos. Antes de confirmar se dice qué se queda:
+
+- Los **votos**, porque están en XRPL.
+- Los **mensajes**, sin apodo y con la dirección abreviada. Quien no tiene cuenta sale con una silueta igual para todos, no con su criatura.
+- El **rango de edad**, hasta 30 días después de contestarlo. Si no, borrar la cuenta serviría para contestar otra edad y pagar.
+- Las pausas y faltas de moderación: borrar la cuenta no las quita.
+
+Lo que otra función guarde por miembro debe borrarse aquí también: `ON DELETE CASCADE` hacia `forum_members` y una línea en `Forum._close_account`.
+
+## 8. Encenderlo
 
 1. **Render**, servicio `voteranking-lector` → Environment → `VR_XAMAN_API_KEY`, con el mismo valor que `NEXT_PUBLIC_XAMAN_API_KEY` en Vercel. No es secreta. El "API Secret" no se usa ni se guarda.
-2. Publicar el lector (al fusionar a `main`). La migración `0019` se aplica sola.
+2. Publicar el lector (al fusionar a `main`). Las migraciones se aplican solas.
 
 Sin esa variable, o con un lector anterior, la web usa el método de dos firmas: nada se rompe. Si el sitio cambia de dominio, se pone en `VR_SITE_DOMAIN`.
 
-## 8. Lo que falta verificar
+## 9. Lo que falta verificar
 
 - **Con Xaman de verdad**, en Testnet: que el comprobante traiga `state`, `client_id` y `network_type` como dice su documentación. Las pruebas usan llaves y un Xaman de mentira. Si falta algo, el lector lo escribe en su registro ("Comprobante de Xaman sin el dato…") y no deja entrar.
 - En el celular, la vuelta desde la app de Xaman a la página.

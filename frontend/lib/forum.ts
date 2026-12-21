@@ -25,6 +25,10 @@ export type Member = {
   age?: "teen" | "adult" | null;
   /** Solo la propia persona: si el sitio calla de quién son sus votos (docs/VOTO_OCULTO.md). */
   votes_hidden?: boolean;
+  /** Solo la propia persona: los temas que eligió. Nadie más los ve ni se deducen de sus votos. */
+  tastes?: string[];
+  /** El idioma que guarda su cuenta; null: no lo guarda. */
+  language?: string | null;
 };
 
 /** "comments": el hilo de comentarios de un ranking (docs/COMENTARIOS.md). */
@@ -203,6 +207,7 @@ export const FORUM_CODES = [
   "archived", "comments_hidden", "banned", "forum_banned", "under_review",
   "single_off", "bad_receipt", "old_receipt", "receipt_unavailable", "wrong_network", "wrong_wallet",
   "bad_age", "age_set", "age_required", "pay_age",
+  "too_many_tastes", "bad_taste",
   "nickname_length", "nickname_letters", "nickname_taken", "nickname_reserved", "nickname_soon",
   "bad_reply",
 ] as const;

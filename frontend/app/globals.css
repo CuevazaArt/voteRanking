@@ -606,6 +606,12 @@ html[data-animaciones="pausadas"] *::after {
 .account-nick label, .age-sheet label { font-weight: 700; }
 .account-row { display: flex; gap: 8px; }
 .account-row input { flex: 1; min-width: 0; }
+.account-tastes { display: grid; gap: 8px; }
+.account-tastes .chips { margin: 0; gap: 8px; }
+.account-tastes .chip { min-height: 44px; padding: 6px 14px; }
+.account-tastes .chip[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.account-delete { display: grid; gap: 8px; border: 1px solid var(--rosa); border-radius: 12px; padding: 12px; }
+.account-delete ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
 .account-switch { display: grid; gap: 6px; }
 /* El botón entero prende y apaga: el dibujo solo muestra cómo está. */
 button.switch {
