@@ -151,6 +151,23 @@ async function sinFallasDeAccesibilidad(pagina: Page, donde: string) {
   assert.deepEqual(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), []);
 }
 
+/** Nada se sale de la pantalla a lo ancho, y lo que se toca mide al menos 44 px de alto. */
+async function cabe(pagina: Page, donde: string) {
+  const mal = await pagina.locator(donde).evaluate((caja) => {
+    const ancho = document.documentElement.clientWidth;
+    const fuera = [caja, ...caja.querySelectorAll("*")].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.width > 1 && r.height > 1 && (r.right > ancho + 1 || r.left < -1);
+    });
+    const chicos = [...caja.querySelectorAll("button:not(.link-button), input")].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.height > 0 && r.height < 43.5;
+    });
+    return [...fuera, ...chicos].map((e) => `${e.tagName}.${e.className} ${JSON.stringify(e.getBoundingClientRect())}`);
+  });
+  assert.deepEqual(mal, []);
+}
+
 const conectar = (pagina: Page) => pagina.getByRole("button", { name: "Connect wallet" }).first();
 const chip = (pagina: Page) => pagina.locator(".account-chip");
 const edad = (pagina: Page) => pagina.locator("dialog.age-sheet");
@@ -169,6 +186,7 @@ for (const celular of [false, true]) {
       await edad(pagina).getByRole("heading").waitFor();
       assert.equal(await edad(pagina).getByRole("textbox").inputValue(), "");
       await sinFallasDeAccesibilidad(pagina, "dialog.age-sheet");
+      await cabe(pagina, "dialog.age-sheet");
       await pagina.screenshot({ path: `${CAPTURAS}${nombre}-2-edad.png` });
       await edad(pagina).getByRole("textbox").fill("doce");
       await edad(pagina).getByRole("button", { name: "Continue" }).click();
@@ -180,11 +198,13 @@ for (const celular of [false, true]) {
       assert.match(await chip(pagina).innerText(), /Violet Axolotl\s+Connected/);
       assert.ok(!(await pagina.locator("header").innerText()).includes(ANA.slice(0, 6)), "la dirección no sale en la cabecera");
       await sinFallasDeAccesibilidad(pagina, "header");
+      await cabe(pagina, ".account-chip");
       await pagina.screenshot({ path: `${CAPTURAS}${nombre}-3-dentro.png` });
 
       await chip(pagina).click();
       await hoja(pagina).getByText(ANA).waitFor();
       await sinFallasDeAccesibilidad(pagina, "dialog.account-sheet");
+      await cabe(pagina, "dialog.account-sheet");
       await pagina.screenshot({ path: `${CAPTURAS}${nombre}-4-cuenta.png` });
       await hoja(pagina).getByRole("textbox").fill("Ana Luz");
       await hoja(pagina).getByRole("button", { name: "Save" }).click();

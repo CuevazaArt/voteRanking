@@ -111,10 +111,11 @@ function guardarPendiente(nonce: string | null): void {
 
 /** Quita de la dirección una respuesta de Xaman que este navegador no pidió: un
  * enlace ajeno no debe meter a nadie en la cuenta de otra persona. */
-function quitarRespuestaAjena(): boolean {
-  if (vuelveDeXaman(window.location.search, leerPendiente(), Date.now()) !== "ajena") return false;
+let huboAjena = false; // puede quitarla una hoja de voto antes de que resume() la vea
+function quitarRespuestaAjena(): void {
+  if (vuelveDeXaman(window.location.search, leerPendiente(), Date.now()) !== "ajena") return;
+  huboAjena = true;
   window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
-  return true;
 }
 
 /** Abre Xaman para una firma sin pago, atada a `nonce`. */
@@ -162,7 +163,11 @@ export const xaman: WalletConnector = {
 
   async resume() {
     if (!API_KEY) return null;
-    if (quitarRespuestaAjena()) throw new WalletProblem("otra_ventana");
+    quitarRespuestaAjena();
+    if (huboAjena) {
+      huboAjena = false;
+      throw new WalletProblem("otra_ventana");
+    }
     const pendiente = leerPendiente();
     if (!pendiente || vuelveDeXaman(window.location.search, pendiente, Date.now()) === "no") {
       guardarPendiente(null);
