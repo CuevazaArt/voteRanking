@@ -131,5 +131,5 @@ Lo que la pasada de pulido dejó anotado para quien revise cada idioma. No son e
 - El botón de votar pasó de "Stimmen" a "Abstimmen" (dos letras más): verlo en la fila de candidatos en un teléfono.
 - "Kandidat / Kandidaten" en masculino genérico, mientras los roles van neutros ("Moderation").
 - "Allzeit" como nombre de vista; "Kuratierung" como etapa; "Folie" para cada lámina del carrusel.
-- "Die Preisverleihung, die nie endet" (título) y "Papel picado" sin traducir.
+- "Papel picado" sin traducir.
 - "Knopf" frente a "Button" y "Handy": registro.
