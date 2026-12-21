@@ -6,6 +6,7 @@ import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumS
 import { Enlace, useDecir, useIdioma, useRuta, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import { ModTools } from "@/components/ForumThread";
+import Senales from "@/components/Senales";
 import {
   ago, can, checkLength, describeLog, LIMITS, SLUG, suggestSlug,
   type LogEntry, type Member, type QueueItem,
@@ -49,6 +50,7 @@ export default function ForumModeration() {
       </header>
 
       {available && can(member, "moderator") && <Queue onChange={loadLog} />}
+      {available && can(member, "moderator") && <Senales />}
       {available && can(member, "moderator") && <Farms admin={can(member, "admin")} onChange={loadLog} />}
       {available && can(member, "moderator") && (
         <p className="note"><Enlace href="/forum/translations">{t.traducciones.titulo}</Enlace></p>

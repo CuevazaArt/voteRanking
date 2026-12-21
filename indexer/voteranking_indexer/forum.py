@@ -477,6 +477,7 @@ class Forum:
         with self.pool.connection() as conn:
             conn.execute("DELETE FROM forum_sessions WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM forum_reactions WHERE member_id = %s", (member["id"],))
+            conn.execute("DELETE FROM quick_reports WHERE member_id = %s", (member["id"],))
             conn.execute("UPDATE forum_members SET nickname = NULL, nickname_key = NULL, nickname_custom = false, "
                          "nickname_set_at = NULL, age_range = NULL, age_set_at = NULL, votes_hidden = false "
                          "WHERE id = %s", (member["id"],))

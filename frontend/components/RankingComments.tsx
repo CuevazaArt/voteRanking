@@ -1,11 +1,12 @@
 "use client";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import BotonDeReporte, { NotaDeReporte } from "@/components/BotonDeReporte";
 import { CampoDeRespuesta, ContestaA, Respuestas, useRecorrido } from "@/components/Conversacion";
 import { HojaDeCompartir, IconoCompartir } from "@/components/Compartir";
 import { useZonaLocal } from "@/components/Fecha";
 import { Defiende, ElegirFavorito } from "@/components/Favorito";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
-import { ModTools, ReportForm } from "@/components/ForumThread";
+import { ConMotivo, ModTools, ReportForm } from "@/components/ForumThread";
 import { CuerpoDelMensaje, MarcaDeSancion } from "@/components/EstadoDelMensaje";
 import Identidad, { useNombre } from "@/components/Identidad";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
@@ -164,6 +165,7 @@ export default function RankingComments({ community, ranking, titulo }: {
         </ol>
       )}
 
+      {lista.length > 0 && <NotaDeReporte />}
       {pagina.more && (
         <p className="comments-more">
           <button type="button" className="secondary" onClick={() => void anteriores()} disabled={cargandoMas}>
@@ -317,8 +319,9 @@ function ItemDeComentario({ c, now, community, ranking, titulo, candidatos, reac
           {publico && <Enlace href={destino} className="link-button">{t.enlace}</Enlace>}
           {c.mine && <button type="button" className="link-button" onClick={retirar}>{h.retirar}</button>}
           {member && !c.mine && !reportando && (
-            <button type="button" className="link-button" onClick={() => setReportando(true)}>{h.reportar}</button>
+            <ConMotivo onClick={() => setReportando(true)} />
           )}
+          {!c.mine && !c.hidden && <BotonDeReporte que={{ kind: "post", id: c.id }} sobre={nombre} />}
           {mod && (c.open_reports ?? 0) > 0 && <span className="note">{h.sinRevisar(c.open_reports ?? 0)}</span>}
           {mod && <ModTools kind="post" targetId={c.id} hidden={c.hidden} reported={(c.open_reports ?? 0) > 0}
                             folded={c.folded} pending={c.pending} fan={c.author_role === "fan"} onDone={onCambio} />}

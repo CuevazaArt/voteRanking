@@ -109,6 +109,9 @@ class Settings:
     # entre todos (2 millones son unos pocos dólares con Claude Haiku 5.5).
     translate_per_day: int = 40
     translate_month_chars: int = 2_000_000
+    # El reporte de un toque (quick_reports.py). Apagado hasta que un abogado lo
+    # revise: VR_REPORTE_RAPIDO=1 lo enciende, y la web enseña el botón sola.
+    quick_reports: bool = False
     # Cuentas que fondean a muchos fans reales (el grifo de Testnet, exchanges):
     # no forman grupo de granja ni pueden ir a la lista negra (sanciones.py).
     common_funders: tuple[str, ...] = ()
@@ -144,6 +147,7 @@ class Settings:
             translate_model=os.environ.get("VR_TRADUCIR_MODELO", "claude-haiku-5-5").strip() or "claude-haiku-5-5",
             translate_per_day=int(os.environ.get("VR_TRADUCIR_POR_DIA", "40")),
             translate_month_chars=int(os.environ.get("VR_TRADUCIR_MES_CARACTERES", "2000000")),
+            quick_reports=os.environ.get("VR_REPORTE_RAPIDO", "").lower() in {"1", "true", "si", "sí"},
             common_funders=tuple(w.strip() for w in os.environ.get("VR_FONDEADORES_COMUNES", "").split(",")
                                  if w.strip()),
         )

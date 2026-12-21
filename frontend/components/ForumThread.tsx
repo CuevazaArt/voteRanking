@@ -3,6 +3,7 @@ import { useZonaLocal } from "@/components/Fecha";
 import {
   useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode,
 } from "react";
+import BotonDeReporte, { NotaDeReporte } from "@/components/BotonDeReporte";
 import { CampoDeRespuesta, ContestaA, Respuestas, useRecorrido, type Recorrido } from "@/components/Conversacion";
 import { Bandos, colorDelFavorito, Defiende, ElegirFavorito } from "@/components/Favorito";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
@@ -19,6 +20,7 @@ import {
   ago, can, checkLength, LIMITS, REMOVAL_CATEGORIES, REPORT_REASONS, type Candidato, type Post, type Thread,
 } from "@/lib/forum";
 import { medir } from "@/components/Medicion";
+import { useWallet } from "@/components/WalletProvider";
 import { CuerpoDelMensaje, MarcaDeSancion } from "@/components/EstadoDelMensaje";
 
 const SIN_NUEVOS: ReadonlySet<number> = new Set();
@@ -208,6 +210,8 @@ export default function ForumThread({ id }: { id: number }) {
         </ol>
       )}
 
+      <NotaDeReporte />
+
       {thread.hidden ? (
         <p className="note">{t.notaOculto}</p>
       ) : thread.locked ? (
@@ -293,7 +297,10 @@ function PostItem({ post, presenta, now, thread, nuevo, recorrido, reacciona, re
           )}
           {post.mine && <button type="button" className="link-button" onClick={withdraw}>{t.retirar}</button>}
           {member && !post.mine && !reporting && (
-            <button type="button" className="link-button" onClick={() => setReporting(true)}>{t.reportar}</button>
+            <ConMotivo onClick={() => setReporting(true)} />
+          )}
+          {!post.mine && !post.hidden && (
+            <BotonDeReporte que={presenta ? { kind: "thread", id: thread.id } : { kind: "post", id: post.id }} sobre={nombre} />
           )}
           {mod && (post.open_reports ?? 0) > 0 && <span className="note">{t.sinRevisar(post.open_reports ?? 0)}</span>}
           {mod && <ModTools kind="post" targetId={post.id} hidden={post.hidden} reported={(post.open_reports ?? 0) > 0}
@@ -309,6 +316,18 @@ function PostItem({ post, presenta, now, thread, nuevo, recorrido, reacciona, re
       {note && <p role="status" className="note">{note}</p>}
       {campo}
     </li>
+  );
+}
+
+/** Abre el reporte con motivo, el que cuenta para ocultar. Con el de un toque a la
+ * vista (docs/REPORTE_RAPIDO.md) dice en qué se distingue. */
+export function ConMotivo({ onClick }: { onClick: () => void }) {
+  const todos = useTextos();
+  const { quickReport } = useWallet();
+  return (
+    <button type="button" className="link-button" onClick={onClick}>
+      {quickReport ? todos.reporte.conMotivo : todos.foro.hilo.reportar}
+    </button>
   );
 }
 

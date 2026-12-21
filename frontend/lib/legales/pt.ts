@@ -309,6 +309,9 @@ export const PT: TextosLegales = {
           + "traduções cada visitante pede, é guardada uma marca que muda todo dia, não o seu endereço de internet. Se você remover "
           + "sua mensagem, as traduções guardadas dela também são apagadas.",
           "{b:Dados técnicos mínimos} para operar o site (por exemplo, registros do servidor), guardados pelo tempo necessário.",
+          "{b:Denúncias de um toque}: quando você toca em Denunciar, guardamos o que foi denunciado, a página, a hora e o idioma da página. Se a sua conta está aberta, "
+          + "guardamos também a sua carteira; se não, uma impressão que muda todo dia, nunca o seu endereço de internet. Só a equipe vê. "
+          + "Tudo é apagado depois de 30 dias, um prazo que um advogado ainda precisa revisar.",
           "{b:Visitas, só se você disser sim}: se você aceitar a medição no aviso do site, contamos quais páginas você abre e quando conecta uma carteira, começa, assina ou conclui um voto (e em que passo um voto falha), comenta, compartilha ou envia uma mensagem de contato, junto com o idioma da página e se você chegou pelo convite da alpha. Seu navegador escolhe um código aleatório e guardamos só uma impressão assinada dele, nunca seu endereço de internet. Não usamos serviços de análise de fora. É apagado depois de 90 dias, e você pode parar e apagar quando quiser nesta página. Se seu navegador pede aos sites que não rastreiem você, não contamos nada.",
         ],
       },

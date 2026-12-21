@@ -41,6 +41,8 @@ type Wallet = {
   available: boolean;
   setAvailable(si: boolean): void;
   ready: boolean;
+  /** ¿Está encendido el reporte de un toque? (docs/REPORTE_RAPIDO.md) */
+  quickReport: boolean;
   /** De dónde se leen los votos de esta persona (docs/VOTO_OCULTO.md). */
   votesFrom: ReturnType<typeof deDondeLeer>;
   refresh(): Promise<void>;
@@ -54,7 +56,7 @@ type Wallet = {
 
 const WalletContext = createContext<Wallet | null>(null);
 
-type Yo = { member: Member | null; account?: ReglasDeCuenta };
+type Yo = { member: Member | null; account?: ReglasDeCuenta; quick_report?: boolean };
 
 /** Hasta cuándo este navegador no ofrece abrir cuenta. No dice por qué. */
 const PAUSA = "vr-cuenta-pausa";
@@ -88,6 +90,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [rules, setRules] = useState<ReglasDeCuenta | null>(null);
   const [available, setAvailable] = useState(true);
   const [ready, setReady] = useState(false);
+  const [quickReport, setQuickReport] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const reto = useRef<Reto | null>(null);
@@ -99,6 +102,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       const data = await forumApi<Yo>("me");
       setMember(data.member);
       setRules(data.account ?? null);
+      setQuickReport(data.quick_report === true);
       setAvailable(true);
       return data;
     } catch (err) {
@@ -239,10 +243,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       account, address, state, busy, error, chain, connector, connect, disconnect, prepare,
-      member, setMember, rules, available, setAvailable, ready, votesFrom, refresh, askToPay, noAccount,
+      member, setMember, rules, available, setAvailable, ready, quickReport, votesFrom, refresh, askToPay, noAccount,
     }),
     [account, address, state, busy, error, chain, connector, connect, disconnect, prepare,
-     member, rules, available, ready, votesFrom, refresh, askToPay, noAccount],
+     member, rules, available, ready, quickReport, votesFrom, refresh, askToPay, noAccount],
   );
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
 }

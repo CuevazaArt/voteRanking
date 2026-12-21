@@ -1288,6 +1288,34 @@ export const KO: Textos = {
       sinTexto: "내용 없음",
       detalle: (motivos: string) => `사유: ${motivos}. 작성자: {autor}.`,
     },
+    /** Los reportes de un toque, solo para el equipo (docs/REPORTE_RAPIDO.md). */
+    senales: {
+      titulo: "빠른 신호",
+      nota: (dias: number) => `한 번 눌러 보낸 신고예요. 누른 횟수가 아니라 사람 수를 세고, 아무것도 숨기지 않아요. ${cuenta(dias, "일")} 뒤에 삭제돼요.`,
+      apagado: "신고 버튼이 꺼져 있어요.",
+      resumen: (personas: number, cosas: number) => `지난 24시간 동안 ${cuenta(personas, "명")}. 살펴볼 항목 ${cuenta(cosas, "개")}.`,
+      vacio: "살펴볼 신호가 없어요.",
+      /** `{que}` llega como pieza. */
+      tipos: {
+        ranking: "랭킹: {que}", candidate: "후보: {que}", thread: "스레드: {que}", post: "메시지: {que}", image: "이미지: {que}",
+      },
+      personas: (n: number, dia: number, hora: number) => `${cuenta(n, "명")}: 지난 24시간 ${cuenta(dia, "명")}, 지난 1시간 ${cuenta(hora, "명")}`,
+      sinCuenta: (n: number) => `계정 없음 ${cuenta(n, "명")} (하루에 한 번씩 세요)`,
+      autor: "작성자: {autor}",
+      otras: (n: number) => `같은 작성자의 다른 항목 ${cuenta(n, "개")}에도 신호가 있어요`,
+      formales: (n: number) => `사유가 있는 신고 ${cuenta(n, "건")}, “검토 대기”에 있어요`,
+      /** `{origen}` llega como pieza. */
+      mismoOrigen: (n: number) => `신고한 지갑 중 ${cuenta(n, "개")}의 자금 출처가 {origen}이에요. 한 무리일 수 있어요.`,
+      origenDelAutor: (n: number) => `지갑 ${cuenta(n, "개")}가 작성자와 자금 출처가 같아요.`,
+      sinLeer: (n: number) => `아직 자금 출처를 읽지 않은 지갑 ${cuenta(n, "개")}. 아래 “지갑 농장”에서 읽을 수 있어요.`,
+      quienes: (n: number) => `신고한 지갑 ${cuenta(n, "개")}`,
+      sancionada: "퇴출됨",
+      mas: (n: number) => `외 ${cuenta(n, "개")}`,
+      detalle: (idiomas: string, paginas: string) => [idiomas && `언어: ${idiomas}.`, paginas && `페이지: ${paginas}.`].filter(Boolean).join(" "),
+      cuando: (primero: string, ultimo: string) => `처음: ${primero}. 최근: ${ultimo}.`,
+      yaOculto: "이미 숨김",
+      revisado: "확인함으로 표시",
+    },
     /** Granjas de wallets: quien finge ser muchos (docs/SANCIONES.md). */
     sanciones: {
       titulo: "지갑 농장",
@@ -2099,6 +2127,17 @@ export const KO: Textos = {
       mas: "이전 메시지 보기",
       fallo: "문의함을 불러오지 못했어요.",
     },
+  },
+
+  /** El reporte de un toque (docs/REPORTE_RAPIDO.md): el botón solo cambia de palabra. */
+  reporte: {
+    boton: "신고",
+    enviado: "보냄",
+    /** Para el lector de pantalla: qué se reporta, cuando no es un candidato con nombre. */
+    esteRanking: "이 랭킹",
+    /** El reporte del foro que pide un motivo, para que no se confunda con el de un toque. */
+    conMotivo: "사유와 함께 신고",
+    contacto: "답변이 필요하세요? {contacto:문의해 주세요}.",
   },
 
   /** 랭킹마다 달리는 댓글 (docs/COMENTARIOS.md). 포럼 안에 있고 똑같이 관리돼요. */
