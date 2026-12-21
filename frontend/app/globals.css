@@ -133,6 +133,8 @@ a:hover { text-decoration-thickness: 2px; }
 .hero { padding: 8px 0 8px; }
 .frase { display: inline-block; }
 :lang(ko) .frase { word-break: keep-all; }
+/* En japonés no hay espacios: así "ランキング" no se parte (donde el navegador sabe hacerlo). */
+:lang(ja) .frase { font-size: 0.9em; word-break: auto-phrase; }
 
 /* Los banderines: una hilera de papel picado que cuelga sobre el título y se mece. */
 .banderines {
