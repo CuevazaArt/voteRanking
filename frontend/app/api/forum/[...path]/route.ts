@@ -105,8 +105,8 @@ async function relay(req: NextRequest, { params }: Ctx) {
   }
   const res = NextResponse.json(data, { status: upstream.status, headers: { "Cache-Control": "no-store" } });
   // Al salir, o si la sesión ya no vale, se borra la cookie.
-  // Lo mismo si la cuenta se cerró por la edad (docs/CUENTA.md).
-  const expired = (joined === "me" || joined === "account/age") && upstream.ok && token && (data as { member?: unknown } | null)?.member === null;
+  // Lo mismo si la cuenta se cerró por la edad o la persona la borró (docs/CUENTA.md).
+  const expired = ["me", "account/age", "account"].includes(joined) && upstream.ok && token && (data as { member?: unknown } | null)?.member === null;
   return joined === "sign-out" || expired ? signedOut(res) : res;
 }
 

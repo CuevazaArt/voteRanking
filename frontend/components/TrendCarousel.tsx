@@ -4,14 +4,19 @@ import { useCallback, useEffect, useMemo, useState, type KeyboardEvent } from "r
 import { useReducedMotion } from "@/lib/motion";
 import { slideDurations, step } from "@/lib/portada";
 import type { Trend } from "@/lib/types";
+import { gustosPrimero } from "@/lib/cuenta";
 import { useTextos } from "./Idioma";
+import { useGustos } from "./PorGustos";
 import TrendCard from "./TrendCard";
 
 // El carrusel de tendencias de la portada (docs/PORTADA.md). Cada lámina se
 // queda según su puntaje: lo más relevante, más tiempo; lo demás, más breve.
 // Se pausa con su botón, al pasar el puntero o el foco por encima y cuando la
 // pestaña no se ve. Con "reducir movimiento" no avanza solo.
-export default function TrendCarousel({ trends }: { trends: Trend[] }) {
+// Las de los temas que eligió la persona van primero (docs/CUENTA.md).
+export default function TrendCarousel({ trends: todas }: { trends: Trend[] }) {
+  const gustos = useGustos();
+  const trends = useMemo(() => gustosPrimero(todas, (t) => t.community, gustos), [todas, gustos]);
   const T = useTextos().portada.tendencias;
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);

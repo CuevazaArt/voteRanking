@@ -219,7 +219,7 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       await publicada.waitFor();
       await pagina.getByRole("button", { name: "Add fan art" }).click();
       await pagina.getByLabel("Reply to the thread").fill("Here is mine.");
-      const publicar = pagina.locator("form.card").getByRole("button", { name: /^(Post|Publish|Reply)/ });
+      const publicar = pagina.locator("form.card").getByRole("button", { name: "Post reply" });
       await publicar.click();
       assert.match(await pagina.locator("form.card .sheet-error").innerText(), /Choose an image/);
       assert.equal(mundo.posts.length, 2, "sin imagen completa no se publica nada");

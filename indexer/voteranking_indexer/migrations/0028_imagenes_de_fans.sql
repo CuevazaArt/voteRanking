@@ -1,4 +1,4 @@
--- 0026: las imágenes de los fans: foto de avatar y fan art del Jury Room.
+-- 0028: las imágenes de los fans: foto de avatar y fan art del Jury Room.
 --
 -- Decidido por el fundador el 21 de diciembre de 2026 (puntos 10 y 16 de la
 -- revisión de la alpha): se guardan en "Cloudflare R2", con revisión previa, y

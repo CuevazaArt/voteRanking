@@ -282,7 +282,7 @@ def test_possible_child_abuse_is_sealed_not_shown_and_not_erased(images, forum, 
     assert images.photo(ana)["latest"] == {"id": up["id"], "status": "rejected", "reason": "other"}
     assert "child_abuse" not in str(forum.log())
     assert fails(images.upload, ana, "avatar", picture(), declared=True, now=NOW + timedelta(days=9)) == "images_blocked"
-    forum._close_account(ana)
+    forum.delete_account(ana, NOW)
     images.sweep(NOW)
     with forum.pool.connection() as conn:
         assert conn.execute("SELECT sealed_from FROM fan_images").fetchone()["sealed_from"] == ANA
@@ -350,8 +350,8 @@ def test_closing_the_account_erases_its_images(images, forum, storage):
     leo = enter(forum, LEO)  # sin nada escrito, se borra entera
     images.upload(leo, "avatar", picture(), declared=True, now=NOW)
     assert len(storage.files) == 3
-    forum._close_account(ana)
-    forum._close_account(leo)
+    forum.delete_account(ana, NOW)
+    forum.delete_account(leo, NOW)
     images.sweep(NOW)
     assert storage.files == {}
 
@@ -465,6 +465,13 @@ def test_the_whole_trip_through_the_api(images, forum, store, storage):
     assert api.delete("/foro/cuenta/foto", headers=auth(ana)).json()["photo"] == {"url": None, "latest": None}
     assert "photo" not in api.get("/identities", params={"wallets": ANA}).json()["identities"][ANA]
     api.delete(f"/foro/mensajes/{post}", headers=auth(ana))
+    assert storage.files == {}
+
+
+def test_deleting_the_account_from_the_site_erases_its_photo(images, forum, store, storage):
+    ana = enter(forum, ANA)
+    images.upload(ana, "avatar", picture(), declared=True, now=NOW)
+    assert client(forum, store, images).delete("/foro/cuenta", headers=auth(ana)).json() == {"member": None}
     assert storage.files == {}
 
 

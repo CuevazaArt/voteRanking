@@ -21,7 +21,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from . import paradigma
+from . import account, paradigma
 from .config import Settings
 from .contact import REASONS as CONTACT_REASONS, Contact
 from .forum import REPORT_REASONS, Forum, ForumError
@@ -80,6 +80,15 @@ class Age(BaseModel):
 
 class Nickname(BaseModel):
     nickname: str = Field(max_length=100)
+
+
+class Tastes(BaseModel):
+    tastes: list[str] = Field(max_length=20)
+
+
+class Language(BaseModel):
+    # null: que el servidor lo olvide.
+    lang: str | None = Field(max_length=8)
 
 
 class HideVotes(BaseModel):
@@ -604,6 +613,27 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/foro/moderacion/imagenes/{image_id}")
     def decide_image(image_id: int, body: ImageDecision, authorization: str | None = Auth) -> dict:
         return images.decide(viewer(authorization), image_id, body.decision, body.reason)
+
+    # ---- Gustos, idioma y borrar la cuenta (docs/CUENTA.md) ----
+
+    @app.get("/foro/cuenta/gustos")
+    def taste_options(lang: str | None = None) -> dict:
+        """Los temas del catálogo que se pueden elegir. Es la misma lista para todos."""
+        return {"options": tr.localize(forum.taste_options(), lang), "max": account.MAX_TASTES}
+
+    @app.post("/foro/cuenta/gustos")
+    def set_tastes(body: Tastes, authorization: str | None = Auth) -> dict:
+        return {"member": forum.set_tastes(viewer(authorization), body.tastes)}
+
+    @app.post("/foro/cuenta/idioma")
+    def set_language(body: Language, authorization: str | None = Auth) -> dict:
+        return {"member": forum.set_language(viewer(authorization), body.lang)}
+
+    @app.delete("/foro/cuenta")
+    def delete_account(authorization: str | None = Auth) -> dict:
+        forum.delete_account(viewer(authorization))
+        images.sweep()  # sus imágenes se van con ella
+        return {"member": None}
 
     # ---- Mis votos y el voto oculto (docs/VOTO_OCULTO.md) ----
 

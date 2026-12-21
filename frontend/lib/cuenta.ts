@@ -6,6 +6,7 @@
 // 13 años para tener cuenta y 18 para pagar. Mirar no pide nada.
 import type { Member } from "./forum.ts";
 import type { OfertaDeImagenes } from "./fotos.ts";
+import { esIdioma, type Idioma } from "./i18n/idiomas.ts";
 
 /** Lo que el lector dice de sus cuentas en /me. Uno anterior no lo manda. */
 export type ReglasDeCuenta = {
@@ -14,6 +15,8 @@ export type ReglasDeCuenta = {
   owner_votes?: boolean;
   /** Qué imágenes se pueden subir; null, están apagadas (docs/IMAGENES.md). */
   images?: OfertaDeImagenes | null;
+  /** Cuántos gustos caben. Un lector anterior no lo manda y no se ofrecen. */
+  max_tastes?: number;
 };
 
 /** De dónde se leen los votos de la wallet de esta persona: con su sesión, de la
@@ -40,6 +43,28 @@ export type EstadoDeCuenta =
 export function estadoDeCuenta(wallet: string | null, member: Pick<Member, "address"> | null): EstadoDeCuenta {
   if (wallet) return member ? "dentro" : "solo_wallet";
   return member ? "vencida" : "fuera";
+}
+
+/** Lo de los temas elegidos va primero; lo demás conserva su orden. */
+export function gustosPrimero<T>(lista: readonly T[], tema: (cosa: T) => string, gustos: readonly string[]): T[] {
+  if (!gustos.length) return [...lista];
+  const elegido = (cosa: T) => gustos.includes(tema(cosa));
+  return [...lista.filter(elegido), ...lista.filter((cosa) => !elegido(cosa))];
+}
+
+/** Al tocar un tema: se quita si estaba, y no entra si ya no cabe. */
+export function alternarGusto(gustos: readonly string[], tema: string, tope: number): string[] {
+  if (gustos.includes(tema)) return gustos.filter((g) => g !== tema);
+  return gustos.length < tope ? [...gustos, tema] : [...gustos];
+}
+
+/** A qué idioma llevar a quien entró en un navegador donde nunca eligió uno: el
+ * de su cuenta. Lo elegido con el botón de este navegador siempre manda. */
+export function idiomaDeLaCuenta(
+  member: Pick<Member, "language"> | null, actual: Idioma, elegidoAqui: boolean,
+): Idioma | null {
+  const suyo = member?.language;
+  return !elegidoAqui && esIdioma(suyo) && suyo !== actual ? suyo : null;
 }
 
 /** ¿Falta preguntar la edad? Un lector anterior no manda `age` y no se pregunta;

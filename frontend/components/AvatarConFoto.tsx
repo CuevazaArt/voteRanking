@@ -4,7 +4,7 @@ import Avatar from "./Avatar";
 
 /** La foto de una wallet si tiene, y si no, o si la foto no carga, su criatura
  * (docs/IMAGENES.md). */
-export default function AvatarConFoto({ address, foto, size = 32 }: { address: string; foto?: string | null; size?: number }) {
+export default function AvatarConFoto({ address, foto, size = 32 }: { address: string | null; foto?: string | null; size?: number }) {
   const [rota, setRota] = useState("");
   if (!foto || rota === foto) return <Avatar address={address} size={size} />;
   return (
