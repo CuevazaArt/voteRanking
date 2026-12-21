@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Frases from "@/components/Frases";
 import Banderines from "@/components/Banderines";
 import CelebrationDemo from "@/components/CelebrationDemo";
 import CierreDeTemporada from "@/components/CierreDeTemporada";
@@ -52,7 +53,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     <>
       <section className="hero" aria-labelledby="titulo">
         <Banderines />
-        <h1 id="titulo">{PORTADA.inicio.titulo}</h1>
+        <h1 id="titulo"><Frases texto={PORTADA.inicio.titulo} /></h1>
         <Teatro disputa={disputa} grande enlazaEjemplo={enlazaEjemplo} />
         {/* Pegada al teatro: es donde se mira primero, y el último día manda. */}
         {current?.season && <CierreDeTemporada endsAt={current.season_ends_at} season={current.season} conFecha className="season-banner" />}

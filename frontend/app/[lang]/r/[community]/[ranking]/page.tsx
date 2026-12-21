@@ -25,8 +25,10 @@ import {
   describeRanking, displayName, movement, parseSeason, parseView,
   pretty, radarEnIdioma,
 } from "@/lib/explorer";
+import { enlaceDeCuenta } from "@/lib/explorador";
 import { familiaDe, hermanosDe, papel, porRegion } from "@/lib/familia";
 import { alternativas, conIdioma, idiomaDe, textos, type Textos } from "@/lib/i18n";
+import { getChain } from "@/lib/chains";
 import { colorEn, colorFor, coloresDeRanking } from "@/lib/palette";
 import { enlaceDelHistorico } from "@/lib/pasadas";
 import { placeShown, withPlaces } from "@/lib/places";
@@ -192,6 +194,9 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
       ? ` ${t.regiones.grafica.resumen(series.map((g) => t.regiones.grafica.parte(g.nombre, g.total)))}`
       : "");
 
+  // Dónde comprobar el conteo: la cuenta que recibe los votos, en el explorador público.
+  const cuenta = demo ? null : enlaceDeCuenta(getChain(config.data.chains?.[0]).id, config.data.project_account);
+
   // Un color por candidato para todo el ranking: los cercanos no se repiten.
   const colores = coloresDeRanking(withPlaces(rows.data).map((r) => r.candidate));
 
@@ -324,6 +329,15 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
       >
         {series.length ? <RegionBars rows={rows.data} regiones={series} /> : <RankingBars rows={rows.data} colores={colores} />}
       </ChartFigure>
+
+      {cuenta && (
+        <p className="note check-count">
+          <a href={cuenta} target="_blank" rel="noopener noreferrer">
+            {todos.cadena.contar}<span className="sr-only"> ({todos.compartir.nuevaPestana})</span>
+          </a>
+          <span>{todos.cadena.contarNota}</span>
+        </p>
+      )}
 
       {view === "today" && history.data.changes.length > 0 && (
         <ChartFigure

@@ -13,10 +13,12 @@ import {
 import type { SignPrompt } from "@/lib/wallets";
 import CierreDeTemporada from "./CierreDeTemporada";
 import { PanelDeRedes } from "./Compartir";
+import EnlacesDeXaman from "./EnlacesDeXaman";
 import { Enlace, useDecir, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
 import { FraseDeRivalidad } from "./Rivalidad";
+import VotoEnLaCadena from "./VotoEnLaCadena";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 import { medir } from "./Medicion";
 
@@ -72,6 +74,7 @@ export default function VoteSheet({
   const [prompt, setPrompt] = useState<SignPrompt | null>(null);
   const [verdict, setVerdict] = useState<VoteVerdict | null>(null);
   const [error, setError] = useState("");
+  const [tx, setTx] = useState<string | undefined>(undefined); // el pago del voto, para verlo en la cadena
 
   const candidate = row?.candidate ?? null;
   useEffect(() => {
@@ -79,7 +82,7 @@ export default function VoteSheet({
     if (!d) return;
     run.current += 1;
     if (candidate && !d.open) {
-      setStep("choose"); setPrompt(null); setVerdict(null); setError("");
+      setStep("choose"); setPrompt(null); setVerdict(null); setError(""); setTx(undefined);
       d.showModal();
       medir("vote_open");
       prepareParty();
@@ -113,7 +116,7 @@ export default function VoteSheet({
     }
     const move = choice.action === "move";
     const amount = paymentDrops(choice, wallet.chain.minPayment);
-    setStep("sign"); setPrompt(null); setError("");
+    setStep("sign"); setPrompt(null); setError(""); setTx(undefined);
     try {
       const result = await wallet.connector.signVote(
         { chain: wallet.chain, projectAccount, community, ranking, candidate: row.candidate, amount, move },
@@ -126,7 +129,7 @@ export default function VoteSheet({
       }
       // Primer tiempo: el voto quedó firmado.
       medir("vote_signed", choice.action);
-      if (live()) { setStep("signed"); celebrateSigned(choice.action === "paid" ? choice.number : 1); }
+      if (live()) { setTx(result.txid); setStep("signed"); celebrateSigned(choice.action === "paid" ? choice.number : 1); }
       const outcome = await confirm({ candidate: row.candidate, move, amount, txid: result.txid });
       if (!live()) return;
       if (!outcome) { medir("vote_failed", "late"); return setStep("late"); }
@@ -257,6 +260,10 @@ export default function VoteSheet({
             {wallet.error && !wallet.account && <p className="sheet-error">{wallet.error}</p>}
           </div>
 
+          {(step === "done" || step === "rejected" || step === "late") && (
+            <VotoEnLaCadena cadena={wallet.chain.id} tx={tx} />
+          )}
+
           {step === "choose" && !wallet.account && (
             <div className="choices">
               <p>
@@ -267,6 +274,7 @@ export default function VoteSheet({
                 {wallet.busy ? t.conectar.conectando : practice ? t.conectar.usarPractica : t.conectar.conectarXaman}
               </button>
               <p className="note"><Enlace href="/guide/wallet">{t.conectar.guia}</Enlace></p>
+              <EnlacesDeXaman />
             </div>
           )}
 
@@ -313,7 +321,7 @@ export default function VoteSheet({
           {step === "done" && (
             <section className="sheet-share" aria-labelledby="voto-compartir">
               <h3 id="voto-compartir">{t.acciones.compartir}</h3>
-              <PanelDeRedes destino={votado} texto={t.compartir(name, title)} />
+              <PanelDeRedes destino={votado} texto={t.compartir(name)} prepararYa />
             </section>
           )}
           </div>

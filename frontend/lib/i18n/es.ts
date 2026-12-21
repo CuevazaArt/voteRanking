@@ -21,9 +21,9 @@ const minutos = (n: number) => cuenta(n, "minuto", "minutos");
 const segundos = (n: number) => cuenta(n, "segundo", "segundos");
 const SITIO = {
   nombre: "voteRanking",
-  lema: "La premiación que nunca termina",
+  lema: "Ordena lo que amas. Entre todos, en vivo.",
   /** El título de la pestaña del navegador en la portada. */
-  titulo: "voteRanking: la premiación que nunca termina",
+  titulo: "voteRanking: Ordena lo que amas. Entre todos, en vivo.",
   descripcion:
     "Rankings votados por sus fans: públicos, abiertos y para siempre. "
     + "Elige el orden de lo que amas; cada voto queda escrito en XRPL.",
@@ -436,6 +436,15 @@ export const ES = {
     cerrar: "Cerrar",
     /** Abre el menú de compartir del teléfono o del navegador. */
     menu: "Más opciones",
+    /** Como `menu`, cuando el menú también se puede llevar la imagen. */
+    menuImagen: "Compartir con imagen",
+    /** En el teléfono, junto al botón rápido: abre la hoja con las redes. */
+    masFormas: "Más formas de compartir",
+    /** Descarga la tarjeta, para publicarla desde cualquier aplicación. */
+    guardar: "Guardar imagen",
+    preparando: "Preparando la imagen…",
+    /** El navegador pide otro toque si la imagen tardó en llegar. */
+    otraVez: "Lista. Toca otra vez para compartir.",
     copiar: "Copiar enlace",
     copiado: "Enlace copiado.",
     sinCopiar: "No se pudo copiar el enlace. Cópialo de la barra de direcciones.",
@@ -445,13 +454,17 @@ export const ES = {
     nuevaPestana: "se abre en otra pestaña",
     /** El estado va escrito en cada red que todavía no se puede atender. */
     proximamente: "Próximamente",
-    proximasNota: "Las que están en gris todavía no se pueden usar desde la web. Llegarán después.",
+    proximasNota: "Las que están en gris todavía no reciben enlaces desde la web. Guarda la imagen y publícala desde su aplicación.",
     aviso:
       "Los nombres y logotipos de las redes son de sus dueños y aparecen solo para decir a dónde lleva cada botón. "
       + "voteRanking no carga nada de ellas hasta que tocas uno. No hay patrocinio, alianza ni afiliación.",
     /** El texto que viaja con el enlace. `titulo` es el del ranking, que ya termina con su signo. */
     textoRanking: (titulo: string) => `${titulo} Vota en voteRanking.`,
     textoCandidato: (nombre: string, titulo: string) => `Vota por ${nombre} en «${titulo}».`,
+    /** Desde "Mis votos", cuando un favorito subió de lugar. */
+    textoSubio: (nombre: string, puesto: number) => `${nombre} subió al ${lugar(puesto)} lugar. ¿Un voto más?`,
+    /** Desde el mapa de la red. */
+    textoMapa: "Mira todo lo que se vota aquí.",
     /** La imagen de vista previa del enlace de un ranking. */
     imagen: {
       alt: (titulo: string) => `Tarjeta del ranking: ${titulo}`,
@@ -460,6 +473,14 @@ export const ES = {
       sinVotos: "Todavía sin votos: el primero puede ser el tuyo",
       descripcion: (titulo: string) => `${titulo} Mira el podio de hoy y vota en voteRanking.`,
     },
+  },
+  /** Los enlaces al explorador público de la cadena (lib/explorador.ts). */
+  cadena: {
+    verVoto: "Mira tu voto en la cadena",
+    /** El explorador enseña la dirección: se avisa antes de abrirlo. */
+    aviso: "El explorador es público: muestra tu dirección y todos los votos que has firmado con ella.",
+    contar: "Comprueba el conteo",
+    contarNota: "Cada voto es un pago a esta cuenta, con una nota que dice para quién es.",
   },
   red: {
     titulo: "La red",
@@ -633,7 +654,7 @@ export const ES = {
         volver: "Volver",
       },
       /** El texto que se comparte después de votar. */
-      compartir: (nombre: string, ranking: string) => `Voté por ${nombre} en «${ranking}». ¿Y tú?`,
+      compartir: (nombre: string) => `Voy con ${nombre}. ¿Quién se suma?`,
       sigue: "Puedes cerrar esta hoja: el voto sigue su camino.",
     },
     /** Por qué un pago no contó como voto. */
@@ -658,6 +679,12 @@ export const ES = {
 
   /** La wallet en la cabecera y lo que puede fallar al usarla. */
   wallet: {
+    /** Para quien todavía no tiene Xaman (components/EnlacesDeXaman.tsx). */
+    xaman: {
+      obtener: "Consigue Xaman",
+      cuenta: "Cómo crear tu cuenta",
+      nota: "Las dos páginas son de Xaman y están en inglés. No compres XRP: en la Testnet el de prueba es gratis.",
+    },
     conectando: "Conectando…",
     practica: "Wallet de práctica",
     conectar: "Conectar wallet",
@@ -1272,8 +1299,8 @@ export const ES = {
     pasos: {
       titulo: "Crea tu wallet en seis pasos",
       lista: [
-        "Instala {b:Xaman} en tu celular desde la tienda oficial de aplicaciones. Es gratis.",
-        "Abre Xaman y crea una cuenta nueva. Úsala solo para jugar, nunca una donde tengas XRP de verdad.",
+        "Instala {xaman:Xaman} en tu celular desde la tienda oficial de aplicaciones. Es gratis.",
+        "Abre Xaman y crea una cuenta nueva. Úsala solo para jugar, nunca una donde tengas XRP de verdad. {cuenta:La ayuda de Xaman} lo muestra paso a paso, en inglés.",
         "Xaman te mostrará tus números secretos: 8 filas de 6 números. Escríbelos en papel y guárdalos bien. "
         + "{b:No les tomes foto ni los compartas}: ni voteRanking ni nadie de soporte te los va a pedir.",
         "Enciende el modo de pruebas: en Xaman abre {b:Settings}, luego {b:Advanced}, y enciende {b:Developer mode}.",
@@ -1285,6 +1312,11 @@ export const ES = {
       nota:
         "Los nombres de los menús están en inglés porque así aparecen en Xaman. "
         + "Si algo no coincide, sigue la {ayuda:ayuda oficial de Xaman}.",
+    },
+    /** El recuadro al lado de los seis pasos: para qué más sirve una wallet. Sin promesas de dinero. */
+    mas: {
+      titulo: "Para que lo sepas",
+      texto: "Una wallet no es solo para voteRanking. También se usa para enviar pagos y entrar a otras apps de XRP Ledger. Se están construyendo identificaciones y diplomas digitales.",
     },
     voto: {
       titulo: "Tu primer voto",
@@ -1349,6 +1381,10 @@ export const ES = {
           respuesta: "Solo tu dirección pública y los votos que firmas. Nunca tus claves: la firma ocurre dentro de Xaman.",
         },
       ],
+    },
+    aprender: {
+      titulo: "¿Te dio curiosidad? Mira cómo funciona",
+      texto: "XRPL tiene un {glosario:glosario de blockchain} y un {curso:curso básico}, los dos en inglés. También puedes abrir el {explorador:explorador de la Testnet} y ver los pagos según se escriben.",
     },
     verRankings: "Ver los rankings",
   },
@@ -1886,6 +1922,7 @@ export const ES = {
         "Escribe al equipo de voteRanking sobre tus datos, el retiro de un contenido, prensa o un problema "
         + "con el sitio. Al enviar recibes un folio.",
       entrada: "Para los asuntos que necesitan al equipo. Tu mensaje lo lee una persona.",
+      sinWallet: "No hace falta wallet ni cuenta.",
     },
     /** Lo que no va por aquí. `{enlace:…}` envuelve las palabras que llevan a ese lugar. */
     antes: {

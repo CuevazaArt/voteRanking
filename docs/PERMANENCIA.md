@@ -31,6 +31,16 @@ Los textos están en la sección `permanencia` de cada diccionario (`frontend/li
 
 La web la llama solo desde el navegador, cuando alguien abre "Mis votos" con su wallet conectada, y no la guarda en caché.
 
+## Ver el voto en la cadena
+
+Pedido de Juan (21 de diciembre de 2026, punto 32 de la revisión de la alpha): "algun enlace a la exploracion de la blockchain". Tres enlaces, cada uno donde da curiosidad (`frontend/lib/explorador.ts`):
+
+- **"Mira tu voto en la cadena"**, al confirmarse el voto y en cada favorito de "Mis votos": el pago del voto en el explorador público de la red. En "Mis votos" sale el pago vigente más reciente (`last_tx`, que manda el lector en `by_candidate`). Un voto de práctica no tiene pago y no lo muestra.
+- **"Comprueba el conteo"**, en cada ranking: la cuenta que recibe los votos. No sale con datos de ejemplo.
+- **"¿Te dio curiosidad?"**, en la guía de wallet: el glosario y el curso básico de XRPL, y el explorador.
+
+El explorador enseña la dirección de la wallet y todo lo que ha firmado: se avisa en una línea antes de abrirlo. Hay que volver a pensarlo junto con ocultar la wallet y con el voto oculto (puntos 24 y 28 de la revisión).
+
 ## Privacidad
 
 - La ruta no revela nada nuevo: los votos de una wallet ya son públicos en la cadena y, ranking por ranking, en el lector. Lo nuevo es que los reúne en una sola respuesta, para cualquier wallet que se pregunte. Si más adelante se quiere que solo la dueña de la wallet vea ese resumen, hace falta que la wallet firme una sesión, como en el foro. Es una decisión de Juan.

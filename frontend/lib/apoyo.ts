@@ -140,19 +140,6 @@ export function transaccionDeApoyo(cuentaDelProyecto: string, unidades: number) 
 
 // ---- Después de apoyar ----
 
-// El explorador oficial de cada red de prueba, para ver la transacción.
-const EXPLORADORES: Record<string, string> = {
-  "xrpl-testnet": "https://testnet.xrpl.org/transactions/",
-  "xrpl-devnet": "https://devnet.xrpl.org/transactions/",
-};
-
-/** Enlace para ver un apoyo en la cadena, o null si no hay con qué armarlo. */
-export function enlaceDelExplorador(cadena: string, txid: string | null | undefined): string | null {
-  const base = EXPLORADORES[cadena];
-  if (!base || !txid || !/^[0-9A-Fa-f]{64}$/.test(txid)) return null;
-  return `${base}${txid.toUpperCase()}`;
-}
-
 /**
  * Qué tan grande es la fiesta de gracias, de 1 a 5, según el monto: el
  * sugerido más chico da 1 y cada escalón multiplica el monto por cinco.

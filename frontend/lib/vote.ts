@@ -13,7 +13,11 @@ export const DEFAULT_MAX_PAID_VOTES = 10;
 
 // ---- Formas ----
 
-export type WalletVote = { candidate: string; votes: number; free: boolean };
+export type WalletVote = {
+  candidate: string; votes: number; free: boolean;
+  /** El pago del voto vigente más reciente, para verlo en la cadena. Falta en el modo práctica. */
+  last_tx?: string;
+};
 
 /** Cómo va una wallet en la temporada que corre (GET /rankings/…/wallet/…). */
 export type WalletStatus = {
