@@ -77,7 +77,7 @@ export default function MyVotes() {
   const t = todos.permanencia.misVotos;
   const wallet = useWallet();
   const acercarse = useAlAcercarse();
-  const { account, connector, busy } = wallet;
+  const { address: account, connector, busy } = wallet;
   const practice = connector.practice;
   const chainId = wallet.chain.id;
   const [estado, setEstado] = useState<Estado>({ fase: "cargando" });

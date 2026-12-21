@@ -636,10 +636,6 @@ export const JA: Textos = {
     conectando: "接続中…",
     practica: "練習用ウォレット",
     conectar: "ウォレットを接続する",
-    conectadaPractica: "接続中の練習用ウォレット：",
-    conectada: "接続中のウォレット：",
-    prefijoPractica: "練習：",
-    salir: "切断する",
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "ウォレットを接続できませんでした",
@@ -649,6 +645,54 @@ export const JA: Textos = {
       sin_solicitud: "Xamanがリクエストを作成できませんでした",
       sin_cuenta: "ウォレットを読み取れませんでした",
       sin_firma: "Xamanから署名が返ってきませんでした",
+      cancelada: "署名されなかったため、何も接続されていません。いつでもやり直せます。",
+      otra_ventana: "その署名は、別のブラウザーで始めたものか、時間が経ったものです。ここでもう一度接続してください。",
+    },
+  },
+
+  /** La cuenta del fan en la cabecera: estado, apodo, dirección y edad (docs/CUENTA.md).
+   * La pregunta de la edad es neutral: ningún texto dice qué respuesta deja pasar. */
+  cuenta: {
+    abrir: "あなたのアカウント",
+    cerrar: "閉じる",
+    estado: { dentro: "接続中", practica: "練習", vencida: "もう一度署名する" },
+    vencida: "Xamanが署名を覚えているのは24時間です。投票するには、もう一度署名してください。その間も、読んだり書いたりできます。",
+    salir: "ログアウト",
+    salirNota: "ログアウトすると、このブラウザーのセッションが終了し、ウォレットの接続も切れます。投票はそのまま残ります。",
+    direccion: {
+      titulo: "ウォレットのアドレス",
+      copiar: "アドレスをコピー",
+      copiada: "コピーしました",
+      sinCopiar: "コピーできませんでした。選択して手動でコピーしてください。",
+      publica: "このサイトでは、アドレスの代わりにニックネームを表示します。便利にするためのもので、匿名にはなりません。投票はXRP Ledger上で公開されています。",
+    },
+    apodo: {
+      campo: "ニックネーム",
+      guardar: "保存",
+      reglas: "3〜24文字。文字、数字、スペース、ハイフンが使えます。変更は1日1回です。",
+      borrar: "ニックネームを削除",
+      otro: "別の名前にする",
+      guardado: "保存しました。",
+      borrado: (n: string) => `完了です。新しい名前は${n}です。`,
+      fallo: "ニックネームを変更できませんでした",
+      /** Lo usa la moderación. */
+      equipo: { titulo: "ニックネームをリセット", boton: "リセットする", listo: (n: string) => `完了です。新しいニックネームは${n}です。` },
+    },
+    edad: {
+      titulo: "アカウントの作成まで、あと1つだけ質問です",
+      campo: "何歳ですか？",
+      nota: "保存するのは年齢の範囲だけです。正確な年齢は保存しません。",
+      seguir: "続ける",
+      ahoraNo: "今はやめてログアウト",
+      numero: "年齢を数字で入力してください。",
+      fallo: "回答を保存できませんでした",
+      sinCuenta: { titulo: "回答ありがとうございます", texto: "今はアカウントを作成できません。サイトの内容は、これからも自由にご覧いただけます。", seguir: "続けて見る" },
+      sinPagos: "このアカウントでは有料票は使えません。無料票は同じように数えられます。",
+      sinApoyos: "このアカウントでは応援の支払いは利用できません。お気持ちをありがとうございます！",
+    },
+    errores: {
+      salir: "オフラインのため、このブラウザーではまだログイン中です。接続が戻ったらもう一度お試しください。",
+      pausa: "今はこのブラウザーでアカウントを作成できません。そのままご覧いただけます。",
     },
   },
 
@@ -709,7 +753,7 @@ export const JA: Textos = {
       dentro: (rol: string, practica: boolean) =>
         `{direccion}${rol === "admin" ? "（管理者）" : rol === "moderator" ? "（モデレーター）" : ""}として`
         + `${practica ? "練習用ウォレットで" : ""}ログイン中です。`,
-      salir: "審査員ルームからログアウトする",
+      salir: "ログアウト",
       entrando: "ログイン中…",
       entrar: "ウォレットでログインする",
       para: {
@@ -764,6 +808,21 @@ export const JA: Textos = {
       banned: "このウォレットは大勢のふりをしたため追放されました。間違いだと思う場合は、お問い合わせフォームからご連絡ください。",
       forum_banned: "違反が3回確認されたため、このウォレットは審査員ルームに書き込めなくなりました。",
       under_review: "新しい投稿はチームの承認待ちになるため、今はスレッドや候補の推薦を始められません。",
+      single_off: "1回の署名でのログインは、サーバーでまだ準備中です。",
+      bad_receipt: "Xamanで署名を確認できませんでした。もう一度お試しください。",
+      old_receipt: "その署名は以前のものです。もう一度ログインしてください。",
+      receipt_unavailable: "今はXamanで署名を確認できません。少し待ってからもう一度お試しください。",
+      wrong_network: "ウォレットが別のネットワークになっています。XamanでXRPL Testnetに切り替えて、もう一度接続してください。",
+      wrong_wallet: "別のウォレットでログインしています。ログアウトして、このウォレットを接続してください。",
+      bad_age: "年齢を数字で入力してください。",
+      age_set: "この質問にはもう回答済みです。変更できるのは、回答から30日後です。",
+      age_required: "先にアカウントを完成させてください。年齢がまだ入力されていません。",
+      pay_age: "このアカウントでは支払いは利用できません。無料票は同じように数えられます。",
+      nickname_length: "ニックネームは3〜24文字です。",
+      nickname_letters: "文字、数字、スペース、ハイフンを使い、文字を1つ以上入れてください。",
+      nickname_taken: "そのニックネーム、または同じように読める名前がすでに使われています。別の名前をお試しください。",
+      nickname_reserved: "運営や有名人と間違われるおそれがあります。別の名前をお試しください。",
+      nickname_soon: "ニックネームの変更は1日1回です。削除はいつでもできます。",
       bad_reply: "この投稿にはもう返信できません。",
       bad_text: "翻訳は1〜4000文字で入力してください。",
       same_lang: "その文章はすでにその言語で書かれています。",
@@ -1098,6 +1157,7 @@ export const JA: Textos = {
         ban_wallets: "{que}を追放しました",
         lift_sanction: "{que}の制裁を解除しました",
         unlist_funder: "{que}をブラックリストから外しました",
+        nickname_reset: "{que}のニックネームをリセットしました",
       },
       objetos: {
         translation: "カタログの翻訳",
@@ -1323,7 +1383,7 @@ export const JA: Textos = {
         },
         {
           pregunta: "voteRankingには、ウォレットの何が見えますか？",
-          respuesta: "公開アドレスと、あなたが署名した票だけです。秘密のキーは見えません。署名はXamanの中で行われます。",
+          respuesta: "公開アドレス、署名した投票、そしてあなたが教えてくれた情報（ニックネームと年齢の範囲）です。鍵を見ることはありません。署名はXamanの中で行われます。",
         },
       ],
     },

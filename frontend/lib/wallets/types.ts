@@ -21,7 +21,7 @@ export type SignResult = { signed: boolean; txid?: string };
 /** Lo que puede fallar en una wallet. La frase para la persona vive en el
  * diccionario de cada idioma (`wallet.errores`), por código. */
 export type WalletProblemCode =
-  | "sin_clave" | "no_es_prueba" | "no_lista" | "sin_solicitud" | "sin_cuenta" | "sin_firma";
+  | "sin_clave" | "no_es_prueba" | "no_lista" | "sin_solicitud" | "sin_cuenta" | "sin_firma" | "cancelada" | "otra_ventana";
 
 export class WalletProblem extends Error {
   readonly origen = "wallet";
@@ -31,6 +31,9 @@ export class WalletProblem extends Error {
   }
 }
 
+/** Lo que deja la firma única: la cuenta y el comprobante que revisa el lector. */
+export type SignedIn = { address: string; receipt: string };
+
 export type WalletConnector = {
   id: string;
   label: string; // nombre visible de la wallet
@@ -38,6 +41,13 @@ export type WalletConnector = {
   practice: boolean;
   // Conecta la wallet y devuelve su dirección en esa cadena.
   connect(chain: ChainInfo): Promise<string>;
+  // La firma única: conecta y devuelve un comprobante atado a `nonce`
+  // (docs/CUENTA.md). La wallet que no la tiene entra con `signOnly`.
+  signInOnce?(chain: ChainInfo, nonce: string): Promise<SignedIn>;
+  // Termina una firma única que volvió recargando la página (celular), o null.
+  resume?(): Promise<(SignedIn & { nonce: string }) | null>;
+  // Olvida en este navegador la firma anterior, sin abrir nada.
+  forget?(): void;
   // La dirección de una sesión anterior, si sigue abierta. No abre nada.
   restore?(chain: ChainInfo): Promise<string | null>;
   // Empieza a descargar lo que la wallet necesita para firmar, sin abrir nada.

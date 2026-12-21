@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import BotonCompartir from "@/components/Compartir";
+import Identidad from "@/components/Identidad";
 import { Enlace } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import { fetchComment } from "@/lib/api";
-import { abreviar, rutaDeComentario } from "@/lib/comentarios";
+import { rutaDeComentario } from "@/lib/comentarios";
 import { alternativas, conIdioma, idiomaDe, textos } from "@/lib/i18n";
 
 type Params = Promise<{ lang: string; community: string; ranking: string; id: string }>;
@@ -51,7 +52,7 @@ export default async function ComentarioCompartido({ params }: { params: Params 
       <p>{t.pagina.dijo}</p>
       <blockquote className="comment-quote" lang={c.lang}>
         {c.body.split(/\n{2,}/).map((parrafo, i) => <p key={i}>{parrafo}</p>)}
-        <footer><code>{abreviar(c.author)}</code></footer>
+        <footer><Identidad address={c.author} /></footer>
       </blockquote>
       <p className="lead">{c.ranking.title}</p>
       <Enlace href={`/r/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}#comments`} className="button-link">

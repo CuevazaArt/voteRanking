@@ -50,3 +50,8 @@ services:
       # con ella el lector solo acepta escrituras que llegan por la web.
       - key: VR_BRIDGE_KEY
         sync: false
+      # La API Key de la app de Xaman, la misma que NEXT_PUBLIC_XAMAN_API_KEY en
+      # Vercel. No es secreta (el "API Secret" no se usa). Con ella se entra con
+      # una sola firma; sin ella la web pide dos, como antes (docs/CUENTA.md).
+      - key: VR_XAMAN_API_KEY
+        sync: false
