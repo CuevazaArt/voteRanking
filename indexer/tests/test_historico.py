@@ -7,7 +7,6 @@ from fastapi.testclient import TestClient
 
 from voteranking_indexer import catalog
 from voteranking_indexer.api import create_app
-from voteranking_indexer.config import Settings
 from voteranking_indexer.pasadas import past_votes
 
 from conftest import vote
@@ -108,7 +107,7 @@ def test_the_api_serves_it_translated(pasado):
         conn.execute("INSERT INTO translations (scope, source_hash, source_text, source_lang, lang, text, origin, status) "
                      "VALUES ('catalog', encode(sha256('Which dragon is the fiercest?'), 'hex'), "
                      "'Which dragon is the fiercest?', 'en', 'es', '¿Qué dragón es el más fiero?', 'machine', 'draft')")
-    api = TestClient(create_app(store=pasado, settings=Settings()))
+    api = TestClient(create_app(store=pasado))
     got = api.get("/past-votes", params={"period": "2026-07-01", "lang": "es"})
     assert got.status_code == 200 and got.json()["results"][0]["title"] == "¿Qué dragón es el más fiero?"
     # Es una lectura pública: la segunda vez sale de memoria.
