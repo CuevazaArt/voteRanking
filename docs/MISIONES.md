@@ -53,7 +53,7 @@ La tabla `fan_stages` (migración `0024`) guarda cada etapa que su dueño ya vio
 
 Se anota cuando la persona abre su estantería. Una etapa que nadie ha visto todavía puede no llegar a existir si el hecho que la daba desaparece antes.
 
-La única excepción es una wallet expulsada por fingir ser muchas personas ([SANCIONES.md](SANCIONES.md)): sus votos no cuentan y su estantería sale vacía. Si se le levanta la sanción, vuelve como estaba. Quien tiene una falta confirmada en el Jury Room conserva lo suyo, pero desde ese día sus mensajes ya no suman a Destilar, Ayudar ni Diseñar.
+Hay dos excepciones. Al **borrar la cuenta** se borran también las etapas guardadas; si la persona vuelve, su estantería se calcula otra vez con los votos que siguen en la red y los mensajes que dejó. La otra es una wallet expulsada por fingir ser muchas personas ([SANCIONES.md](SANCIONES.md)): sus votos no cuentan y su estantería sale vacía. Si se le levanta la sanción, vuelve como estaba. Quien tiene una falta confirmada en el Jury Room conserva lo suyo, pero desde ese día sus mensajes ya no suman a Destilar, Ayudar ni Diseñar.
 
 ## Sellos
 

@@ -819,7 +819,7 @@ export const ES = {
     borrar: {
       boton: "Borrar mi cuenta",
       titulo: "¿Borrar tu cuenta?",
-      seVa: "Se borran tu apodo, tu avatar, tus temas, tu idioma y tus reacciones, y tu sesión se cierra en todos tus aparatos.",
+      seVa: "Se borran tu apodo, tu avatar, tus temas, tu idioma, tus reacciones y lo guardado de tus misiones, y tu sesión se cierra en todos tus aparatos.",
       votos: "Tus votos se quedan: están escritos en XRP Ledger y nadie los puede borrar. Si estaban ocultos aquí, dejan de estarlo.",
       mensajes: "Tus mensajes y comentarios se quedan sin tu apodo, junto a tu dirección abreviada. Si no quieres dejarlos, retíralos antes de borrar tu cuenta.",
       edad: "Guardamos tu rango de edad hasta 30 días después de que contestaste. Luego también se borra.",

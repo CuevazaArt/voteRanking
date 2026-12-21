@@ -799,7 +799,7 @@ export const EN: Textos = {
     borrar: {
       boton: "Delete my account",
       titulo: "Delete your account?",
-      seVa: "Your nickname, avatar, topics, language, and reactions are deleted, and you're signed out on every device.",
+      seVa: "Your nickname, avatar, topics, language, reactions, and saved mission stages are deleted, and you're signed out on every device.",
       votos: "Your votes stay: they're written on the XRP Ledger and nobody can delete them. If they were hidden here, they stop being hidden.",
       mensajes: "Your posts and comments stay without your nickname, next to your shortened wallet address. If you don't want that, remove them before you delete your account.",
       edad: "We keep your age range until 30 days after you answered. Then it's deleted too.",

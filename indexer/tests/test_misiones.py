@@ -271,3 +271,14 @@ def test_a_banned_wallet_loses_its_missions(store, magos, forum):  # noqa: F811
     # Expulsada ya no puede entrar, pero su sesión anterior tampoco le enseña nada.
     shelf = missions.shelf(me, at("2026-07-03 00:00"))
     assert shelf["banned"] and stages(shelf) == {} and shelf["stamps"] == [] and shelf["seasons"] == []
+
+
+def test_deleting_the_account_erases_the_saved_stages(store, magos, forum):  # noqa: F811
+    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00")], None)
+    missions, me = Missions(store.pool, XRPL), enter(forum, ME, at("2026-07-03 00:00"))
+    missions.shelf(me, at("2026-07-03 00:00"))
+    with store.pool.connection() as conn:
+        assert conn.execute("SELECT count(*) AS n FROM fan_stages").fetchone()["n"] > 0
+    forum.delete_account(me, at("2026-07-03 00:00"))
+    with store.pool.connection() as conn:
+        assert conn.execute("SELECT count(*) AS n FROM fan_stages").fetchone()["n"] == 0

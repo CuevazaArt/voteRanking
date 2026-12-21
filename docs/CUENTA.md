@@ -86,9 +86,9 @@ Ocultar los votos en el sitio es otro interruptor de la cuenta: [VOTO_OCULTO.md]
 
 - Los temas se ofrecen una vez, al abrir la cuenta, sin nada marcado y con "Skip". Son las comunidades del catálogo con algún ranking abierto.
 - El idioma sale del que ya usa el sitio, sin preguntar. Lo que se elige con el botón de la cabecera manda en ese navegador y actualiza la cuenta. Si la persona lo borró, no vuelve solo.
-- El avance de misiones, cuando exista, lleva su propio interruptor en esta misma hoja (`components/Cuenta.tsx`).
+- La estantería de misiones es solo de su dueño ([MISIONES.md](MISIONES.md)). Cuando haya un perfil que la muestre, llevará su propio interruptor en esta misma hoja (`components/Cuenta.tsx`).
 
-**Borrar la cuenta** quita apodo, avatar, temas, idioma, reacciones y voto oculto, y cierra la sesión en todos los aparatos. Antes de confirmar se dice qué se queda:
+**Borrar la cuenta** quita apodo, avatar, temas, idioma, reacciones, etapas guardadas de las misiones y voto oculto, y cierra la sesión en todos los aparatos. Antes de confirmar se dice qué se queda:
 
 - Los **votos**, porque están en XRPL.
 - Los **mensajes**, sin apodo y con la dirección abreviada. Quien no tiene cuenta sale con una silueta igual para todos, no con su criatura.

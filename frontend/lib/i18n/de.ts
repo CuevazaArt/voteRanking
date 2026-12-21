@@ -814,7 +814,7 @@ export const DE: Textos = {
     borrar: {
       boton: "Mein Konto löschen",
       titulo: "Dein Konto löschen?",
-      seVa: "Dein Spitzname, dein Avatar, deine Themen, deine Sprache und deine Reaktionen werden gelöscht, und du wirst auf allen Geräten abgemeldet.",
+      seVa: "Dein Spitzname, dein Avatar, deine Themen, deine Sprache, deine Reaktionen und die gespeicherten Stufen deiner Missionen werden gelöscht, und du wirst auf allen Geräten abgemeldet.",
       votos: "Deine Stimmen bleiben: Sie stehen auf dem XRP Ledger, und niemand kann sie löschen. Waren sie hier verborgen, sind sie es danach nicht mehr.",
       mensajes: "Deine Beiträge und Kommentare bleiben ohne deinen Spitznamen, neben deiner gekürzten Wallet-Adresse. Wenn du sie nicht dalassen willst, zieh sie zurück, bevor du dein Konto löschst.",
       edad: "Deine Altersgruppe behalten wir bis 30 Tage nach deiner Antwort. Dann wird auch sie gelöscht.",

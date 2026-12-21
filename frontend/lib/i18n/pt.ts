@@ -786,7 +786,7 @@ export const PT: Textos = {
     borrar: {
       boton: "Apagar minha conta",
       titulo: "Apagar sua conta?",
-      seVa: "Seu apelido, seu avatar, seus temas, seu idioma e suas reações são apagados, e sua sessão é encerrada em todos os aparelhos.",
+      seVa: "Seu apelido, seu avatar, seus temas, seu idioma, suas reações e as etapas guardadas das suas missões são apagados, e sua sessão é encerrada em todos os aparelhos.",
       votos: "Seus votos ficam: estão escritos no XRP Ledger e ninguém pode apagá-los. Se estavam ocultos aqui, deixam de estar.",
       mensajes: "Suas mensagens e comentários ficam sem seu apelido, ao lado do seu endereço abreviado. Se não quiser deixá-los, retire-os antes de apagar a conta.",
       edad: "Guardamos sua faixa de idade até 30 dias depois da sua resposta. Depois ela também é apagada.",
