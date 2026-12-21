@@ -702,6 +702,17 @@ export const EN: Textos = {
       /** Lo usa la moderación. */
       equipo: { titulo: "Reset a nickname", boton: "Reset nickname", listo: (n: string) => `Done. Its new nickname is ${n}.` },
     },
+    /** El voto oculto (docs/VOTO_OCULTO.md). Nunca se le llama "secreto". */
+    oculto: {
+      titulo: "Hidden on voteRanking",
+      que: "Your votes count the same, but this site doesn't say they're yours. It covers the votes you already cast too.",
+      enXrpl: "It isn't a secret vote: anyone who knows your wallet address can still see it on the XRP Ledger.",
+      prendido: "On. The site no longer says which votes are yours.",
+      apagado: "Off. The site can say which votes are yours again.",
+      fallo: "It couldn't be changed",
+      aqui: "The site doesn't say these votes are yours.",
+      entra: "Your votes are hidden here. Sign in again to see them and vote.",
+    },
     edad: {
       titulo: "One question to finish your account",
       campo: "How old are you, in years?",
@@ -1790,6 +1801,9 @@ export const EN: Textos = {
         nada: (hace: string) => `Since your last visit (${hace}), nothing moved among your favorites.`,
       },
       practica: "Practice mode: these votes live only in this browser.",
+      soloTuya: "Only you can see this list. Sign in with your wallet to open it.",
+      soloTu:
+        "Only you can see this list here. Your votes are still public on the XRP Ledger. What changed since your last visit is compared in this browser and isn't stored on any server.",
       privacidad:
         "This page gathers what is already public: your wallet's current votes in each ranking. "
         + "What changed since your last visit is compared in this browser and isn't stored on any server.",

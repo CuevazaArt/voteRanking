@@ -1,0 +1,47 @@
+# El voto oculto: "Hidden on voteRanking"
+
+Decidido por Juan el 21 de diciembre de 2026 ("Sí, así"). Un interruptor para toda la cuenta, **apagado de origen**. El voto cuenta igual, pero el sitio no dice de quién es.
+
+No se llama "secreto" en ningún idioma, porque no lo es: en XRP Ledger cualquiera que conozca la dirección lo ve. El interruptor lo dice ahí mismo.
+
+## Qué cambia al prenderlo
+
+Cubre los votos de antes y los que vengan. Apagarlo los vuelve a mostrar.
+
+| Dónde | Qué pasa con el voto oculto |
+| --- | --- |
+| Tablas, historia, tendencias, portada, "The Galaxy" | Nada: cuenta igual |
+| `GET /timeline` (el pulso de votos) | El punto se queda y `wallet` va vacía |
+| `GET /votes/{cadena}/{tx}` | El veredicto se queda y `wallet` va vacía |
+| `GET /rankings/…/history` | `tx_hash` va vacío, porque con él XRPL dice la wallet |
+| `GET /rankings/…/wallet/{wallet}` | Solo `hidden: true`: ni votos ni precio, que diría cuántos pagó |
+
+Lo que **no** cambia, a propósito: la sanción de una wallet expulsada sigue siendo pública ([SANCIONES.md](SANCIONES.md)), y el equipo sigue viendo los grupos de wallets con el mismo origen y cuántos votos suman, sin el detalle de por quién votaron.
+
+Las imágenes para compartir nunca llevaron la wallet de quien votó: la de "Voté por X" dice el candidato, y compartirla es decisión de cada quien.
+
+## "Mis votos" es solo de su dueño
+
+Esto vale para todas las cuentas, con el interruptor prendido o apagado:
+
+- `GET /foro/cuenta/votos` y `GET /foro/cuenta/votos/{comunidad}/{ranking}` contestan lo de quien abrió la sesión, y de nadie más. No aceptan otra dirección.
+- `GET /wallets/{wallet}/votes`, que antes le daba esa lista a cualquiera, ahora contesta 403 (`owner_only`) y la sanción pública, si la hay.
+
+La página del inicio tampoco manda ya la dirección de quien votó: la gráfica no la usa.
+
+## Lo que no alcanza a tapar
+
+- **XRPL.** Quien tenga la dirección ve los pagos con su ranking y su candidato.
+- **Atar cabos.** El pulso muestra la hora de cada voto. Alguien que compare esas horas con la cadena llega a la misma respuesta que ya tenía en XRPL.
+- **Lo que ya se copió** antes de prenderlo.
+- Si la persona borra su cuenta, el interruptor se borra con ella y sus votos dejan de estar ocultos aquí.
+
+## Cómo está hecho
+
+`forum_members.votes_hidden` (migración `0021`). En `store.py`, `HIDDEN` y `VISIBLE_WALLET` son el único lugar que decide si se dice de quién es un voto: **toda lectura pública nueva que lleve la wallet o el pago de un voto debe usarlos**.
+
+La prueba `test_no_public_read_says_who_voted` recorre sola todas las lecturas sin sesión del lector, también las que se agreguen después, y falla si una dice la wallet o el pago de quien se ocultó.
+
+La web pregunta con la sesión si el lector lo anuncia (`owner_votes` en `/foro/yo`). Con un lector anterior usa la ruta de antes y no enseña el interruptor.
+
+Si alguien oculta sus votos y su sesión se cierra, la hoja de voto le pide entrar antes de ofrecerle un voto: sin saber qué lleva, podría ofrecerle como gratis uno que ya no lo es.

@@ -54,7 +54,7 @@ after(async () => {
   servidor?.kill();
 });
 
-type Fan = { address: string; nickname: string; nickname_custom: boolean; age: string | null };
+type Fan = { address: string; nickname: string; nickname_custom: boolean; age: string | null; votes_hidden: boolean };
 type Mundo = {
   /** Las ventanas de Xaman que se abrieron: cada una es una firma. */
   firmas: URL[];
@@ -94,7 +94,7 @@ async function visita(cambios: Partial<Mundo> = {}, celular = false): Promise<{ 
     switch (camino) {
       case "me":
         return dar(mundo.nuevo
-          ? { member: miembro(mundo.sesion), account: { single_signature: true, pay_permit: true } }
+          ? { member: miembro(mundo.sesion), account: { single_signature: true, pay_permit: true, owner_votes: true } }
           : { member: null });
       case "sign-in/receipt/challenge":
         nonce += 1;
@@ -102,7 +102,7 @@ async function visita(cambios: Partial<Mundo> = {}, celular = false): Promise<{ 
       case "sign-in/receipt": {
         assert.equal(cuerpo.nonce, mundo.firmas.at(-1)?.searchParams.get("state") ?? cuerpo.nonce, "el comprobante va con su reto");
         const { sub } = JSON.parse(Buffer.from(cuerpo.receipt.split(".")[1], "base64url").toString());
-        mundo.sesion = { address: sub, nickname: "Violet Axolotl", nickname_custom: false, age: null };
+        mundo.sesion = { address: sub, nickname: "Violet Axolotl", nickname_custom: false, age: null, votes_hidden: false };
         return dar({ member: miembro(mundo.sesion) });
       }
       case "account/age":
@@ -112,6 +112,9 @@ async function visita(cambios: Partial<Mundo> = {}, celular = false): Promise<{ 
       case "account/nickname":
         Object.assign(mundo.sesion!, metodo === "DELETE"
           ? { nickname: "Sunny Otter", nickname_custom: false } : { nickname: cuerpo.nickname, nickname_custom: true });
+        return dar({ member: miembro(mundo.sesion) });
+      case "account/votes-hidden":
+        mundo.sesion!.votes_hidden = cuerpo.hidden;
         return dar({ member: miembro(mundo.sesion) });
       case "sign-out":
         mundo.sesion = null;
@@ -374,6 +377,57 @@ test("con el lector de hoy, conectar sigue funcionando como antes", async () => 
     assert.equal(await hoja(pagina).getByRole("textbox").count(), 0, "sin apodos no se ofrece cambiarlo");
     await hoja(pagina).getByRole("button", { name: "Sign out" }).click();
     await conectar(pagina).waitFor();
+  } finally {
+    await contexto.close();
+  }
+});
+
+for (const celular of [false, true]) {
+  test(`el voto oculto se prende y se apaga desde la cuenta (${celular ? "celular" : "computadora"})`, async () => {
+    const { pagina, mundo, contexto } = await visita({}, celular);
+    try {
+      await llegar(pagina);
+      await conectar(pagina).click();
+      await edad(pagina).getByRole("textbox").fill("34");
+      await edad(pagina).getByRole("button", { name: "Continue" }).click();
+      await chip(pagina).click();
+      const interruptor = hoja(pagina).getByRole("switch", { name: "Hidden on voteRanking" });
+      assert.equal(await interruptor.getAttribute("aria-checked"), "false", "empieza apagado");
+      await hoja(pagina).getByText("It isn't a secret vote").waitFor();
+      await interruptor.focus();
+      await pagina.keyboard.press("Space");
+      await hoja(pagina).getByRole("status").getByText("no longer says").waitFor();
+      assert.equal(await interruptor.getAttribute("aria-checked"), "true");
+      assert.equal(mundo.sesion?.votes_hidden, true);
+      await sinFallasDeAccesibilidad(pagina, "dialog.account-sheet");
+      await cabe(pagina, "dialog.account-sheet");
+      await interruptor.scrollIntoViewIfNeeded();
+      await pagina.screenshot({ path: `${CAPTURAS}${celular ? "celular" : "computadora"}-8-voto-oculto.png` });
+      // Se queda al recargar, y se apaga igual de fácil.
+      await llegar(pagina);
+      await chip(pagina).click();
+      assert.equal(await interruptor.getAttribute("aria-checked"), "true");
+      await interruptor.click();
+      await hoja(pagina).getByRole("status").getByText("Off.").waitFor();
+      assert.equal(mundo.sesion?.votes_hidden, false);
+    } finally {
+      await contexto.close();
+    }
+  });
+}
+
+test("si el cambio no se guarda, el interruptor no miente", async () => {
+  const { pagina, contexto } = await visita({ falla: { ruta: "account/votes-hidden", status: 500, error: "error" } });
+  try {
+    await llegar(pagina);
+    await conectar(pagina).click();
+    await edad(pagina).getByRole("textbox").fill("34");
+    await edad(pagina).getByRole("button", { name: "Continue" }).click();
+    await chip(pagina).click();
+    const interruptor = hoja(pagina).getByRole("switch");
+    await interruptor.click();
+    await hoja(pagina).getByRole("alert").waitFor();
+    assert.equal(await interruptor.getAttribute("aria-checked"), "false");
   } finally {
     await contexto.close();
   }
