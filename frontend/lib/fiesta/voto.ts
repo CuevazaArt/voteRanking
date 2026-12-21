@@ -3,7 +3,7 @@
 // la temporada. Cada una es un guion: qué estalla, a qué hora y cuánto dura
 // (docs/VOTO_Y_FIESTA.md, sección 8). Lógica pura: se cuenta y se mide sin
 // dibujar. Quien las pone en pantalla es lib/fiesta/funcion.ts.
-import type { Rafaga } from "./rafagas.ts";
+import { espaciaDestellos, type Rafaga } from "./rafagas.ts";
 import { canon, cohete, lluvia, PAPELES, reventon } from "./piezas.ts";
 
 /**
@@ -90,7 +90,7 @@ export function guionDelVoto(fuerza = 1): Guion {
   } else {
     rafagas.push(...canon({ t0: tercera, x: 0.5, n: papel * 0.1, v: 2900, abanico: 1.1, semilla: 17 }));
   }
-  return { rafagas, dura, guirnalda: true, truenos, momentos: momentosDe(dura) };
+  return { rafagas: espaciaDestellos(rafagas), dura, guirnalda: true, truenos, momentos: momentosDe(dura) };
 }
 
 /** Las gracias por un apoyo: el papel salta desde las dos orillas, como un aplauso, sin cohetes ni destellos. */
@@ -124,7 +124,7 @@ export function guionDelCierre(): Guion {
   const t = voto.dura - 1.2;
   const salva = [0.14, 0.5, 0.86].flatMap((x, i) => cohete({ t: t + i * 0.36, x, y: 0.26, r: 280, n: 220, semilla: 60 + i, tipo: "palmera", fulgor: 0.3, papel: 120 }));
   const dura = voto.dura + 1.6;
-  return { ...voto, rafagas: [...voto.rafagas, ...salva, ...lluvia({ t0: t, dura: 1, n: 500, vida: 2.6, semilla: 63 })], dura, truenos: [...voto.truenos, t, t + 0.36, t + 0.72], momentos: momentosDe(dura) };
+  return { ...voto, rafagas: espaciaDestellos([...voto.rafagas, ...salva, ...lluvia({ t0: t, dura: 1, n: 500, vida: 2.6, semilla: 63 })]), dura, truenos: [...voto.truenos, t, t + 0.36, t + 0.72], momentos: momentosDe(dura) };
 }
 
 /** Las piezas de una fiesta en calidad ligera: una parte del papel, sin cohetes ni luces. */

@@ -16,6 +16,7 @@
 import Marimba from "../teatro/marimba.ts";
 import { celdasDe } from "./catalogo.ts";
 import { canon, cohete as fuegos, lluvia, reventon as estalla } from "./piezas.ts";
+import { espaciaDestellos } from "./rafagas.ts";
 
 const {
   V, PAPELES, TAU, limita, avance, suave, rebote, mezcla, azar, mezclaColor, medidas, rombo, redondeado, telon, velo,
@@ -1022,7 +1023,7 @@ function feria(o = {}) {
   const frase = (n) => P.t0 + n * 4 * P.compas;
   const cohetes = [
     ...[1, 2, 3, 4].flatMap((n) => tanda(frase(n), frase(n) + 0.9, 3, { semilla: 200 + n * 7, corre: n * 2 })),
-    ...tanda(fin.acorde + 0.4, fin.acorde + 4.9, 14, { semilla: 240, corre: 1, r: 240, papel: 40 }),
+    ...tanda(fin.acorde, fin.acorde + 4.4, 14, { semilla: 240, corre: 1, r: 240, papel: 40 }),
   ];
   salva(P, fin.acorde + 1.6, 6);
   salva(P, fin.acorde + 3.2, 10);
@@ -1096,7 +1097,7 @@ function verbenaMayor(o = {}) {
   const cohetes = [
     ...[13, 17, 21].flatMap((n, i) => tanda(compas(n), compas(n) + 1.4, 5, { semilla: 300 + i * 9, corre: i * 3 })),
     ...tanda(fin.redobles[0], fin.redobles[fin.redobles.length - 1], 6, { semilla: 340, corre: 2, n: 260 }),
-    ...tanda(fin.acorde + 0.4, fin.acorde + 6.6, 20, { semilla: 360, corre: 4, r: 260, n: 270, papel: 50 }),
+    ...tanda(fin.acorde, fin.acorde + 6.2, 20, { semilla: 360, corre: 4, r: 260, n: 270, papel: 50 }),
   ];
   salva(P, fin.acorde + 1.6, 6);
   salva(P, fin.acorde + 3.2, 6);
@@ -1285,13 +1286,20 @@ export type FichaDeFiesta = {
   arma(o?: { numero?: (n: number) => string; rotulo?: string }): FiestaArmada;
 };
 
+/** Ninguna fiesta se arma sin separar antes sus destellos. */
+const sinParpadeo = (arma: FichaDeFiesta["arma"]): FichaDeFiesta["arma"] => (o) => {
+  const f = arma(o);
+  f.rafagas = espaciaDestellos(f.rafagas);
+  return f;
+};
+
 /** Las siete, en orden. */
 export const FIESTAS: FichaDeFiesta[] = [
-  { n: 1, clave: "primeraGuirnalda", votos: VOTOS[0], antes: { piezas: 130, dura: 4 }, arma: primeraGuirnalda },
-  { n: 2, clave: "redoble", votos: VOTOS[1], antes: { piezas: 298, dura: 6 }, arma: redoble },
-  { n: 3, clave: "farolesYCohetes", votos: VOTOS[2], antes: { piezas: 318, dura: 9 }, arma: farolesYCohetes },
-  { n: 4, clave: "saleLaMarimba", votos: VOTOS[3], antes: { piezas: 476, dura: 13.6 }, arma: saleLaMarimba },
-  { n: 5, clave: "feria", votos: VOTOS[4], antes: { piezas: 704, dura: 20.6 }, arma: feria },
-  { n: 6, clave: "verbenaMayor", votos: VOTOS[5], antes: { piezas: 1158, dura: 31.5 }, arma: verbenaMayor },
-  { n: 7, clave: "granPinata", votos: VOTOS[6], maxima: true, antes: { piezas: 1742, dura: 11.2 }, arma: granPinata },
+  { n: 1, clave: "primeraGuirnalda", votos: VOTOS[0], antes: { piezas: 130, dura: 4 }, arma: sinParpadeo(primeraGuirnalda) },
+  { n: 2, clave: "redoble", votos: VOTOS[1], antes: { piezas: 298, dura: 6 }, arma: sinParpadeo(redoble) },
+  { n: 3, clave: "farolesYCohetes", votos: VOTOS[2], antes: { piezas: 318, dura: 9 }, arma: sinParpadeo(farolesYCohetes) },
+  { n: 4, clave: "saleLaMarimba", votos: VOTOS[3], antes: { piezas: 476, dura: 13.6 }, arma: sinParpadeo(saleLaMarimba) },
+  { n: 5, clave: "feria", votos: VOTOS[4], antes: { piezas: 704, dura: 20.6 }, arma: sinParpadeo(feria) },
+  { n: 6, clave: "verbenaMayor", votos: VOTOS[5], antes: { piezas: 1158, dura: 31.5 }, arma: sinParpadeo(verbenaMayor) },
+  { n: 7, clave: "granPinata", votos: VOTOS[6], maxima: true, antes: { piezas: 1742, dura: 11.2 }, arma: sinParpadeo(granPinata) },
 ];

@@ -184,6 +184,26 @@ export function maximoEnVuelo(e: Espectaculo, paso = 0.1): number {
   return maximo;
 }
 
+/** Desde este radio un fulgor cuenta como destello grande. */
+export const DESTELLO_GRANDE = 240;
+
+/**
+ * Separa los destellos grandes: si dos caen demasiado juntos, se queda el
+ * mayor y el otro se encoge. Así ninguna fiesta pasa de los que permite
+ * AJUSTES_DE_FIESTA, aunque alguien le agregue cohetes.
+ */
+export function espaciaDestellos(rafagas: readonly Rafaga[]): Rafaga[] {
+  const entre = 1.02 / AJUSTES_DE_FIESTA.destellosPorSegundo;
+  const horas: number[] = [];
+  const chicos = new Set<Rafaga>();
+  rafagas.filter((r) => r.clase === "fulgor" && r.tam[1] >= DESTELLO_GRANDE).sort((a, b) => b.tam[1] - a.tam[1]).forEach((r) => {
+    if (horas.some((h) => Math.abs(h - r.t0) < entre)) chicos.add(r);
+    else horas.push(r.t0);
+  });
+  const tope = DESTELLO_GRANDE - 40;
+  return rafagas.map((r) => (chicos.has(r) ? { ...r, tam: [Math.min(r.tam[0], tope), tope] as const } : r));
+}
+
 /** El mayor número de fulgores que se encienden dentro de un mismo segundo. */
 export function destellosEnUnSegundo(rafagas: readonly Rafaga[], desdeRadio = 0): number {
   const horas = rafagas.filter((r) => r.clase === "fulgor" && r.tam[1] >= desdeRadio).map((r) => r.t0).sort((a, b) => a - b);

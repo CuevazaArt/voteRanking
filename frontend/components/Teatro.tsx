@@ -334,8 +334,8 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
         remate,
         notasDelRemate: Marimba ? Marimba.notasDeTeatro : null,
         vuela: F && {
-          F, reventon: (plan) => F.arma(climax.rafagas(plan) as Rafaga[], 7), catalogo: F.pintaCatalogo(piezas),
-          remate: remate ? F.arma(remate.rafagas, 7) : null, unidad: (w, h) => Marimba?.medidas(w, h).u ?? 1,
+          F, reventon: (plan) => F.arma(F.espaciaDestellos(climax.rafagas(plan) as Rafaga[]), 7), catalogo: F.pintaCatalogo(piezas),
+          remate: remate ? F.arma(F.espaciaDestellos(remate.rafagas as Rafaga[]), 7) : null, unidad: (w, h) => Marimba?.medidas(w, h).u ?? 1,
         },
       };
       pinta(0, "quieta");

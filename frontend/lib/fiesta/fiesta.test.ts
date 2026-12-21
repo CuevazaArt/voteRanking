@@ -8,7 +8,7 @@ import { AJUSTES_DE_FIESTA, NIVELES, nivelInicial, pulso, VENTANA_DE_CUADROS } f
 import { leerCalidad } from "./calidad.ts";
 import { FIESTAS } from "./hitos.ts";
 import { VOCES_CONOCIDAS } from "./musica.ts";
-import { arma, destellosEnUnSegundo, maximoEnVuelo, piezasEnTotal, piezasEnVuelo, POR_PIEZA, vuelo } from "./rafagas.ts";
+import { arma, DESTELLO_GRANDE, destellosEnUnSegundo, espaciaDestellos, maximoEnVuelo, piezasEnTotal, piezasEnVuelo, POR_PIEZA, vuelo } from "./rafagas.ts";
 import { aligera, ANTES, guionDeDespedida, guionDeFirma, guionDelApoyo, guionDelCierre, guionDelVoto, type Guion } from "./voto.ts";
 
 const DEL_VOTO: [string, Guion, { piezas: number; dura: number }][] = [
@@ -53,13 +53,20 @@ test("nunca más de tres destellos grandes en un segundo", () => {
   const tope = AJUSTES_DE_FIESTA.destellosPorSegundo;
   assert.ok(tope <= 3, "WCAG 2.3.1");
   for (const { clave, fiesta } of HITOS) {
-    const n = destellosEnUnSegundo(fiesta.rafagas, 240);
+    const n = destellosEnUnSegundo(fiesta.rafagas, DESTELLO_GRANDE);
     assert.ok(n <= tope, `${clave}: ${n}`);
   }
   for (const [nombre, g] of [...DEL_VOTO, ["cierre", guionDelCierre()] as const]) {
-    const n = destellosEnUnSegundo(g.rafagas, 240);
+    const n = destellosEnUnSegundo(g.rafagas, DESTELLO_GRANDE);
     assert.ok(n <= tope, `${nombre}: ${n}`);
   }
+});
+
+test("dos destellos grandes pegados se separan: se queda el mayor", () => {
+  const f = (t0: number, r: number) => ({ clase: "fulgor", n: 1, t0, x: 0.5, y: 0.5, v: 0, vida: 0.4, tam: [r, r], colores: ["#fff"] }) as const;
+  const r = espaciaDestellos([f(1, 300), f(1.1, 400), f(1.2, 100), f(2, 300)]);
+  assert.deepEqual(r.map((x) => x.tam[1] >= DESTELLO_GRANDE), [false, true, false, true]);
+  assert.equal(r[2].tam[1], 100, "los chicos no se tocan");
 });
 
 test("la versión ligera queda en un décimo, sin luces ni truenos, y no se alarga", () => {
