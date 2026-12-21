@@ -517,11 +517,11 @@ class Store:
             if season is None:
                 return empty
             votes = conn.execute(
-                "SELECT v.kind, v.cast_at, n.slug AS candidate FROM votes v "
+                "SELECT v.kind, v.cast_at, v.tx_hash, n.slug AS candidate FROM votes v "
                 "JOIN wallets w ON w.id = v.wallet_id "
                 "JOIN ranking_candidates rc ON rc.id = v.candidate_id JOIN nodes n ON n.id = rc.node_id "
                 "WHERE w.chain = %s AND w.address = %s AND v.season_id = %s "
-                "AND v.accepted AND v.replaced_at IS NULL",
+                "AND v.accepted AND v.replaced_at IS NULL ORDER BY v.cast_at, v.tx_hash",
                 (chain, wallet, season["id"]),
             ).fetchall()
             # Los votos pagados que ya tiene cada candidato (el freno por candidato).
@@ -544,6 +544,8 @@ class Store:
             entry = mine.setdefault(v["candidate"], {"candidate": v["candidate"], "votes": 0, "free": False})
             entry["votes"] += 1
             entry["free"] = entry["free"] or v["kind"] == "free"
+            # El pago de su voto más reciente ahí, para verlo en el explorador.
+            entry["last_tx"] = v["tx_hash"]
         return {
             "votes": len(votes),
             "paid_votes": paid,

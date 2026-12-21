@@ -5,7 +5,7 @@ import { displayName } from "@/lib/explorer";
 import { textos } from "@/lib/i18n";
 import { imagenDe } from "@/lib/imagenes";
 import { cargarLetras, dibujoComoDatos } from "@/lib/letrasDeImagen";
-import { escalones, MAXIMO_DE_TITULO, podioDeImagen, recortar, tamanoDeTitulo } from "@/lib/vistaPrevia";
+import { escalones, MAXIMO_DE_TITULO, podioDeImagen, recortar, sitioALaVista, tamanoDeTitulo } from "@/lib/vistaPrevia";
 
 type Params = Promise<{ lang: string; community: string; ranking: string }>;
 
@@ -44,7 +44,7 @@ export async function GET(request: Request, { params }: { params: Params }) {
     dibujo: e.quien?.dibujo,
   }));
 
-  const negritas = [titulo, "voteRanking", t.invitacion, "→", ...pisos.map((p) => `${p.nombre ?? ""}${p.lugar}`)];
+  const negritas = [titulo, "voteRanking", sitioALaVista(), t.invitacion, "→", ...pisos.map((p) => `${p.nombre ?? ""}${p.lugar}`)];
   const normales = [t.podio, ...pisos.map((p) => p.votos ?? "")];
   if (nota) (sinVotos ? negritas : normales).push(nota);
   const letras = await cargarLetras([{ texto: negritas.join(""), peso: 800 }, { texto: normales.join(""), peso: 500 }]);
