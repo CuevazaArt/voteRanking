@@ -29,7 +29,7 @@ Pedido de Juan (21 de diciembre de 2026, puntos 6, 7 y 51 de la revisión de la 
 
 La lógica está en `frontend/lib/compartirRapido.ts`, con sus pruebas; `frontend/navegador/compartir.test.ts` la recorre en Chromium con un menú de mentira.
 
-**Los textos son borradores: los elige Juan.** Al votar: "I back Tea. Who's with me?" (`voto.hoja.compartir`). Al subir de lugar: "Tea just climbed to 2nd. One more vote?" (`compartir.textoSubio`). Desde el mapa: "Look what's voted on here." (`compartir.textoMapa`).
+**Los textos los eligió Juan el 21 de diciembre de 2026.** Al votar: "I back Tea. Who's with me?" (`voto.hoja.compartir`). Al subir de lugar: "Tea just climbed to 2nd. One more vote?" (`compartir.textoSubio`). Desde el mapa: "Look what's voted on here." (`compartir.textoMapa`).
 
 **El avatar del fan** todavía no está en esta parte: llega con la cuenta, que se construye aparte. Cuando exista, su tarjeta será otra dirección de imagen y entra por la propiedad `imagen` de `BotonCompartir` y `PanelDeRedes` (hoy la usa el mapa); nada más cambia. Esa tarjeta debe usar el avatar y el apodo, nunca la wallet.
 
