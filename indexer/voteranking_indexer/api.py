@@ -55,6 +55,8 @@ class NewThread(BaseModel):
     ranking: str | None = Field(default=None, max_length=64)
     # El idioma en que se escribe (el de la página). Si falta, español.
     lang: str | None = Field(default=None, max_length=8)
+    # El favorito que defiende (candidato del ranking del hilo); vacío, ninguno.
+    backs: str | None = Field(default=None, max_length=64)
 
 
 class NewPost(BaseModel):
@@ -62,12 +64,19 @@ class NewPost(BaseModel):
     # El mensaje del mismo hilo al que contesta; vacío, contesta al hilo.
     reply_to: int | None = None
     lang: str | None = Field(default=None, max_length=8)
+    backs: str | None = Field(default=None, max_length=64)
 
 
 class NewComment(BaseModel):
     body: str = Field(max_length=4000)
     reply_to: int | None = None
     lang: str | None = Field(default=None, max_length=8)
+    backs: str | None = Field(default=None, max_length=64)
+
+
+class Reaction(BaseModel):
+    kind: Literal["applause", "good_point", "convinced", "fun"]
+    on: bool = True
 
 
 class TranslateRequest(BaseModel):
@@ -343,7 +352,9 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def with_ranking(thread: dict, lang: str | None) -> dict:
         """El ranking de un hilo, con su pregunta en el idioma de la página."""
         if thread.get("ranking"):
-            return {**thread, "ranking": tr.localize(thread["ranking"], lang)}
+            thread = {**thread, "ranking": tr.localize(thread["ranking"], lang)}
+        if thread.get("candidates"):
+            thread = {**thread, "candidates": tr.localize(thread["candidates"], lang)}
         return thread
 
     def found(value):
@@ -505,17 +516,21 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/foro/hilos")
     def new_thread(body: NewThread, authorization: str | None = Auth) -> dict:
         return forum.create_thread(viewer(authorization), body.kind, body.title, body.body,
-                                   body.community, body.ranking, lang=body.lang)
+                                   body.community, body.ranking, lang=body.lang, backs=body.backs)
 
     @app.post("/foro/hilos/{thread_id}/mensajes")
     def new_post(thread_id: int, body: NewPost, authorization: str | None = Auth) -> dict:
         return forum.reply(viewer(authorization), thread_id, body.body, lang=body.lang,
-                           reply_to=body.reply_to)
+                           reply_to=body.reply_to, backs=body.backs)
 
     @app.delete("/foro/mensajes/{post_id}")
     def delete_post(post_id: int, authorization: str | None = Auth) -> dict:
         forum.delete_own_post(viewer(authorization), post_id)
         return {"ok": True}
+
+    @app.post("/foro/mensajes/{post_id}/reacciones")
+    def react(post_id: int, body: Reaction, authorization: str | None = Auth) -> dict:
+        return forum.react(viewer(authorization), post_id, body.kind, body.on)
 
     @app.post("/foro/reportes")
     def report(body: NewReport, authorization: str | None = Auth) -> dict:
@@ -582,7 +597,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/foro/rankings/{community}/{ranking}/comentarios")
     def new_comment(community: str, ranking: str, body: NewComment, authorization: str | None = Auth) -> dict:
         return forum.comment(viewer(authorization), community, ranking, body.body, lang=body.lang,
-                             reply_to=body.reply_to)
+                             reply_to=body.reply_to, backs=body.backs)
 
     @app.get("/foro/comentarios/{post_id}")
     def shared_comment(post_id: int, lang: str | None = None) -> dict:
