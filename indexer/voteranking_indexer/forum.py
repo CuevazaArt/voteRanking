@@ -495,8 +495,34 @@ class Forum:
     _THREAD_COLS = (
         "t.id, t.kind, t.title, t.created_at, t.last_post_at, t.post_count, t.hidden_at, t.hidden_reason, "
         "t.locked_at, t.lang, m.address AS author, m.role AS author_role, c.slug AS community, r.slug AS ranking, "
-        "r.title AS ranking_title, n.id AS nomination_id, n.status AS nomination_status"
+        "r.title AS ranking_title, c.name AS community_name, n.id AS nomination_id, n.status AS nomination_status"
     )
+    # Lo que deja ver de un vistazo de qué va cada hilo, solo en la lista: cómo
+    # empieza, cuánta gente conversa y cuánto se movió en el día.
+    _THREAD_GLANCE = (
+        "(SELECT CASE WHEN p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.folded_at IS NULL "
+        "        AND p.pending_at IS NULL THEN left(p.body, 280) ELSE '' END "
+        " FROM forum_posts p WHERE p.thread_id = t.id ORDER BY p.id LIMIT 1) AS excerpt, "
+        "(SELECT count(DISTINCT p.author_id) FROM forum_posts p WHERE p.thread_id = t.id "
+        " AND p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.pending_at IS NULL) AS people, "
+        "(SELECT count(*) FROM forum_posts p WHERE p.thread_id = t.id AND p.created_at > %s "
+        " AND p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.pending_at IS NULL) AS posts_today"
+    )
+    # El candidato que va arriba hoy en su ranking: su dibujo representa al hilo.
+    _THREAD_FACE = (
+        "(SELECT fn.slug::text FROM ranking_candidates rc JOIN nodes fn ON fn.id = rc.node_id "
+        " LEFT JOIN seasons fs ON fs.ranking_id = rc.ranking_id AND fs.starts_at <= now() "
+        "      AND (fs.ends_at IS NULL OR fs.ends_at > now()) "
+        " LEFT JOIN standings st ON st.season_id = fs.id AND st.candidate_id = rc.id "
+        " WHERE rc.ranking_id = t.ranking_id AND rc.retired_at IS NULL "
+        " ORDER BY st.position NULLS LAST, rc.joined_at, rc.id LIMIT 1) AS face"
+    )
+    # Cómo se puede ordenar la lista. El desempate por id deja las páginas firmes.
+    THREAD_SORTS = {
+        "active": "t.last_post_at DESC, t.id DESC",
+        "new": "t.created_at DESC, t.id DESC",
+        "replies": "t.post_count DESC, t.last_post_at DESC, t.id DESC",
+    }
     _THREAD_FROM = (
         "FROM forum_threads t JOIN forum_members m ON m.id = t.author_id "
         "LEFT JOIN rankings r ON r.id = t.ranking_id LEFT JOIN nodes c ON c.id = r.community_id "
@@ -516,18 +542,28 @@ class Forum:
             "created_at": _iso(row["created_at"]), "last_post_at": _iso(row["last_post_at"]),
             "post_count": row["post_count"], "hidden": hidden, "locked": row["locked_at"] is not None,
             "ranking": None if row["ranking"] is None else {
-                "community": row["community"], "slug": row["ranking"], "title": row["ranking_title"]},
+                "community": row["community"], "community_name": row["community_name"],
+                "slug": row["ranking"], "title": row["ranking_title"]},
             "nomination": None if row["nomination_id"] is None else {
                 "id": row["nomination_id"], "status": row["nomination_status"]},
         }
         if hidden and self._is_mod(viewer):
             out["hidden_reason"] = row["hidden_reason"]
+        if "excerpt" in row:
+            out.update(excerpt="" if hidden else row["excerpt"] or "", people=row["people"],
+                       posts_today=row["posts_today"])
+        if "face" in row:
+            out["face"] = row["face"]
         return out
 
     def threads(self, viewer: dict | None = None, kind: str | None = None,
                 community: str | None = None, ranking: str | None = None,
-                limit: int = 30, before_id: int | None = None) -> list[dict]:
-        """Hilos recientes. Los ocultos solo los ven los moderadores."""
+                limit: int = 30, before_id: int | None = None, sort: str = "active", offset: int = 0,
+                now: datetime | None = None) -> list[dict]:
+        """La lista de hilos, por actividad si no se pide otro orden. Los
+        ocultos solo los ven los moderadores. Con `community` sin `ranking`,
+        los de todos los rankings de esa comunidad. Las páginas van con
+        `offset`; `before_id` sigue para quien ya lo usaba."""
         where, args = ["TRUE"], []
         if not self._is_mod(viewer):
             where.append("t.hidden_at IS NULL")
@@ -540,20 +576,24 @@ class Forum:
         if community and ranking:
             where.append("c.slug = %s AND r.slug = %s")
             args += [community, ranking]
+        elif community:
+            where.append("c.slug = %s")
+            args.append(community)
         if before_id:
             where.append("t.id < %s")
             args.append(before_id)
         with self.pool.connection() as conn:
             rows = conn.execute(
-                f"SELECT {self._THREAD_COLS} {self._THREAD_FROM} WHERE {' AND '.join(where)} "
-                "ORDER BY t.last_post_at DESC, t.id DESC LIMIT %s",
-                (*args, max(1, min(limit, 100))),
+                f"SELECT {self._THREAD_COLS}, {self._THREAD_GLANCE}, {self._THREAD_FACE} {self._THREAD_FROM} "
+                f"WHERE {' AND '.join(where)} "
+                f"ORDER BY {self.THREAD_SORTS.get(sort, self.THREAD_SORTS['active'])} LIMIT %s OFFSET %s",
+                (_now(now) - timedelta(days=1), *args, max(1, min(limit, 100)), max(0, offset)),
             ).fetchall()
         return [self._thread_out(r, viewer) for r in rows]
 
     def thread(self, thread_id: int, viewer: dict | None = None) -> dict:
         with self.pool.connection() as conn:
-            row = conn.execute(f"SELECT {self._THREAD_COLS} {self._THREAD_FROM} WHERE t.id = %s",
+            row = conn.execute(f"SELECT {self._THREAD_COLS}, {self._THREAD_FACE} {self._THREAD_FROM} WHERE t.id = %s",
                                (thread_id,)).fetchone()
             if row is None or (row["hidden_at"] is not None and not self._is_mod(viewer)):
                 raise ForumError(404, "not_found", "That thread doesn't exist or was hidden")
@@ -608,8 +648,33 @@ class Forum:
             tid = self._insert_thread(conn, member, kind, title, body, ranking_id, now, _site_lang(lang))
         return self.thread(tid, member)
 
+    @staticmethod
+    def _answers(conn: Connection, thread_id: int, reply_to: int | None) -> tuple[int | None, int | None]:
+        """A qué mensaje contesta y de qué rama es (migración 0020).
+
+        Solo se contesta un mensaje público del mismo hilo: contestar uno
+        oculto, retirado o en espera diría que existe a quien no lo ve.
+        """
+        if reply_to is None:
+            return None, None
+        parent = conn.execute(
+            "SELECT p.id, p.branch_id, t.kind <> 'comments' AND p.id = (SELECT min(f.id) FROM forum_posts f "
+            "  WHERE f.thread_id = p.thread_id) AS opens "
+            "FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id "
+            "WHERE p.id = %s AND p.thread_id = %s AND p.hidden_at IS NULL "
+            "AND p.deleted_at IS NULL AND p.pending_at IS NULL",
+            (reply_to, thread_id),
+        ).fetchone()
+        if parent is None:
+            raise ForumError(409, "bad_reply", "That post can't be replied to anymore")
+        if parent["opens"]:
+            # Contestar al mensaje que abre el hilo es contestar al hilo: si no,
+            # la conversación entera quedaría en una sola rama.
+            return None, None
+        return parent["id"], parent["branch_id"] or parent["id"]
+
     def reply(self, member: dict | None, thread_id: int, body: str, now: datetime | None = None,
-              lang: str | None = None) -> dict:
+              lang: str | None = None, reply_to: int | None = None) -> dict:
         now = _now(now)
         member = self._writer(member, now)
         body = _text(body, "The post", 1, 5000)
@@ -623,10 +688,11 @@ class Forum:
             self._limit(conn, "SELECT count(*) AS n FROM forum_posts WHERE author_id = %s AND created_at > %s",
                         member["id"], now, self.rules.posts_per_day, "posts")
             pending = self._pending(member, now)
+            parent, branch = self._answers(conn, thread_id, reply_to)
             post_id = conn.execute(
-                "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang, pending_at) "
-                "VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",
-                (thread_id, member["id"], body, now, _site_lang(lang), pending),
+                "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang, pending_at, "
+                "reply_to, branch_id) VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+                (thread_id, member["id"], body, now, _site_lang(lang), pending, parent, branch),
             ).fetchone()["id"]
             if pending is None:
                 conn.execute("UPDATE forum_threads SET last_post_at = %s, post_count = post_count + 1 WHERE id = %s",
@@ -661,7 +727,7 @@ class Forum:
 
     _COMMENT_COLS = (
         "p.id, p.body, p.lang, p.created_at, p.edited_at, p.hidden_at, p.hidden_reason, p.deleted_at, "
-        "p.folded_at, p.pending_at, p.removed_at, "
+        "p.folded_at, p.pending_at, p.removed_at, p.reply_to, p.branch_id, "
         "m.address AS author, m.role AS author_role, "
         "(SELECT count(*) FROM forum_reports fr WHERE fr.target_kind = 'post' AND fr.target_id = p.id "
         " AND fr.resolved_at IS NULL) AS open_reports, "
@@ -680,6 +746,8 @@ class Forum:
         out = {
             "id": p["id"], "author": p["author"], "author_role": p["author_role"], "lang": p["lang"],
             "created_at": _iso(p["created_at"]), "edited_at": _iso(p["edited_at"]),
+            # A qué mensaje contesta y el primero de su rama; vacíos si no contesta a ninguno.
+            "reply_to": p["reply_to"], "branch": p["branch_id"],
             "hidden": hidden, "deleted": p["deleted_at"] is not None,
             "body": "" if (hidden and not mod) else p["body"],
             "mine": viewer is not None and viewer["address"] == p["author"],
@@ -712,6 +780,9 @@ class Forum:
         Leer no pide wallet. Un comentario oculto sigue en su lugar con un
         aviso (el equipo lo ve completo); uno retirado por su autor queda como
         marca vacía. Si el equipo ocultó o cerró la sección entera, se dice.
+
+        Las páginas cuentan comentarios que no contestan a otro; cada uno llega
+        con todas sus respuestas, para que una conversación nunca salga partida.
         """
         limit = max(1, min(limit, COMMENTS_PAGE_MAX))
         with self.pool.connection() as conn:
@@ -720,7 +791,8 @@ class Forum:
             out = {"ranking": {"community": r["community"], "slug": r["slug"], "title": r["title"]},
                    "thread_id": None, "hidden": False, "locked": False,
                    "open": r["status"] != "archived", "count": 0, "comments": [], "more": False,
-                   "max_length": COMMENT_MAX}
+                   # La web ofrece "Responder" solo si el lector sabe guardarlo.
+                   "replies": True, "max_length": COMMENT_MAX}
             if t is None:
                 return out
             hidden = t["hidden_at"] is not None
@@ -733,21 +805,26 @@ class Forum:
                 (t["id"],),
             ).fetchone()["n"]
             where, args = f"p.thread_id = %s AND {self._VISIBLE}", [t["id"], *self._visible_args(viewer)]
-            if before_id:
-                where += " AND p.id < %s"
-                args.append(before_id)
+            page = " AND p.id < %s" if before_id else ""
             rows = conn.execute(
                 f"SELECT {self._COMMENT_COLS} FROM forum_posts p JOIN forum_members m ON m.id = p.author_id "
-                f"WHERE {where} ORDER BY p.id DESC LIMIT %s",
-                (*args, limit + 1),
+                f"WHERE {where} AND p.branch_id IS NULL{page} ORDER BY p.id DESC LIMIT %s",
+                (*args, *([before_id] if before_id else []), limit + 1),
             ).fetchall()
-        out["more"] = len(rows) > limit
-        out["comments"] = [self._comment_out(p, viewer) for p in rows[:limit]]
+            out["more"] = len(rows) > limit
+            rows = rows[:limit]
+            rows += conn.execute(
+                f"SELECT {self._COMMENT_COLS} FROM forum_posts p JOIN forum_members m ON m.id = p.author_id "
+                f"WHERE {where} AND p.branch_id = ANY(%s) ORDER BY p.id DESC",
+                (*args, [r["id"] for r in rows]),
+            ).fetchall() if rows else []
+        out["comments"] = [self._comment_out(p, viewer) for p in sorted(rows, key=lambda p: -p["id"])]
         return out
 
     def comment(self, member: dict | None, community: str, ranking: str, body: str,
-                now: datetime | None = None, lang: str | None = None) -> dict:
-        """Publica un comentario en un ranking. Sale al instante y se modera después."""
+                now: datetime | None = None, lang: str | None = None, reply_to: int | None = None) -> dict:
+        """Publica un comentario en un ranking, o la respuesta a uno (`reply_to`).
+        Sale al instante y se modera después."""
         now = _now(now)
         member = self._writer(member, now)
         body = _text(body, "The comment", 1, COMMENT_MAX)
@@ -774,10 +851,11 @@ class Forum:
             if t["locked_at"] is not None:
                 raise ForumError(409, "locked", "Comments on this ranking are closed")
             pending = self._pending(member, now)
+            parent, branch = self._answers(conn, t["id"], reply_to)
             row = conn.execute(
-                "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang, pending_at) "
-                "VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",
-                (t["id"], member["id"], body, now, _site_lang(lang), pending),
+                "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang, pending_at, "
+                "reply_to, branch_id) VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+                (t["id"], member["id"], body, now, _site_lang(lang), pending, parent, branch),
             ).fetchone()
             if pending is None:
                 conn.execute("UPDATE forum_threads SET last_post_at = %s, post_count = post_count + 1 WHERE id = %s",

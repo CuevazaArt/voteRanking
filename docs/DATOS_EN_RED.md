@@ -152,6 +152,7 @@ Además de lo que ya había (`/health`, `/config`, `/rankings`, `/timeline`):
 | `/rankings/{comunidad}/{ranking}/history` | Historia de posiciones de una temporada. |
 | `/rankings/{comunidad}/{ranking}/wallet/{wallet}` | Cuántos votos lleva esa wallet, cuántos pagados de su tope, cuánto cuesta el siguiente, dónde está cada voto vigente, dónde está su voto gratis y desde cuándo puede moverlo. |
 | `/votes/{cadena}/{tx}` | El veredicto de un pago de voto: si contó, de qué tipo fue, de dónde se movió y cómo quedó su candidato; o por qué no contó. `found: false` mientras el lector no lo lee. La web lo usa para confirmar el voto recién firmado. |
+| `/past-votes` | Los resultados finales de todas las temporadas cerradas y los rankings archivados. Acepta `?period=2026-12-01` (el día en que empezó), `community`, `ranking`, `limit` y `offset`. Ver [HISTORICO.md](HISTORICO.md). |
 | `/network` | La red completa: nodos, rankings y relaciones vigentes. |
 | `/rankings/{comunidad}/{ranking}/radar` | El ranking y sus dimensiones hermanas lado a lado: qué parte de los votos de cada eje tiene cada candidato. Acepta `?view=alltime`. |
 | `/search?q=` | Buscador de rankings, candidatos y nodos. No distingue acentos ni mayúsculas; primero lo que empieza con lo escrito. |

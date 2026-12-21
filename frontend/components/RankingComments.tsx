@@ -1,5 +1,6 @@
 "use client";
-import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { CampoDeRespuesta, ContestaA, Respuestas, useRecorrido } from "@/components/Conversacion";
 import { HojaDeCompartir, IconoCompartir } from "@/components/Compartir";
 import { useZonaLocal } from "@/components/Fecha";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
@@ -10,6 +11,7 @@ import { useTraducible } from "@/components/Traducible";
 import {
   abreviar, juntar, quedan, rutaDeComentario, type Comentario, type PaginaDeComentarios,
 } from "@/lib/comentarios";
+import { armarRamas, contestable } from "@/lib/conversacion";
 import { ago, can, checkLength, LIMITS, shareable } from "@/lib/forum";
 import { cue } from "@/lib/sound";
 import { medir } from "@/components/Medicion";
@@ -33,6 +35,11 @@ export default function RankingComments({ community, ranking, titulo }: {
   const [problema, setProblema] = useState("");
   const [cargandoMas, setCargandoMas] = useState(false);
   const [now, setNow] = useState(0);
+  const [contestando, setContestando] = useState<number | null>(null);
+  const [aviso, setAviso] = useState("");
+  const pendiente = useRef<number | null>(null);
+  const recorrido = useRecorrido("comment-");
+  const { irA } = recorrido;
   const mod = can(member, "moderator");
 
   const base = `rankings/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}/comments`;
@@ -53,8 +60,20 @@ export default function RankingComments({ community, ranking, titulo }: {
   // Al entrar o salir cambia lo que se ve (lo propio, lo oculto para el equipo).
   useEffect(() => { void cargar(); }, [cargar, member]);
 
+  // La respuesta recién publicada: se lleva a la persona a ella.
+  useEffect(() => {
+    const c = lista.find((x) => x.id === pendiente.current);
+    if (!c) return;
+    pendiente.current = null;
+    irA(c);
+  }, [lista, irA]);
+
+  // Las ramas, de la más nueva a la más vieja por el comentario que las abrió:
+  // así las páginas nunca se mueven de lugar cuando alguien contesta.
+  const ramas = armarRamas(lista).reverse();
+
   async function anteriores() {
-    const ultimo = lista.at(-1);
+    const ultimo = ramas.at(-1)?.raiz;
     if (!ultimo || !pagina) return;
     setCargandoMas(true);
     try {
@@ -78,7 +97,38 @@ export default function RankingComments({ community, ranking, titulo }: {
   }
 
   const abierta = pagina.open && !pagina.locked && !pagina.hidden;
-  const aviso = !pagina.open ? t.despedida : pagina.hidden ? t.ocultos : pagina.locked ? t.cerrados : "";
+  const cierre = !pagina.open ? t.despedida : pagina.hidden ? t.ocultos : pagina.locked ? t.cerrados : "";
+
+  const responde = abierta && Boolean(member) && Boolean(pagina.replies);
+  const pintar = (c: Comentario) => (
+    <ItemDeComentario
+      key={c.id} c={c} now={now} community={community} ranking={ranking} titulo={titulo} onCambio={cargar}
+      aQuien={<ContestaA post={c} posts={lista} recorrido={recorrido} />}
+      responder={responde && contestable(c) ? () => { setAviso(""); setContestando(c.id); } : undefined}
+      campo={contestando === c.id && (
+        <CampoDeRespuesta a={c} ruta={base} limite={[LIMITS.comment[0], pagina.max_length || LIMITS.comment[1]]} medida="comment_post"
+                          onCancelar={() => setContestando(null)}
+                          onListo={(id) => void respondido(id)} />
+      )}
+    />
+  );
+  // Se pide solo la rama donde cayó la respuesta, que puede ser de una página
+  // vieja; lo demás que ya se veía se queda.
+  async function respondido(id: number) {
+    const rama = lista.find((c) => c.id === contestando);
+    setContestando(null);
+    setAviso(todos.foro.conversacion.publicada);
+    pendiente.current = id;
+    try {
+      const raiz = rama?.branch ?? rama?.id ?? id;
+      const p = await forumApi<PaginaDeComentarios>(`${base}?limit=1&before=${raiz + 1}&lang=${idioma}`);
+      setLista((actual) => juntar(actual, p.comments));
+      setPagina((actual) => actual && { ...actual, count: p.count });
+      setNow(Date.now());
+    } catch (err) {
+      setProblema(decir(err));
+    }
+  }
 
   return (
     <section className="card comments" aria-labelledby="comments">
@@ -86,8 +136,8 @@ export default function RankingComments({ community, ranking, titulo }: {
         <h2 id="comments">{t.titulo}</h2>
         {pagina.count > 0 && <span className="comments-count">{t.cuenta(pagina.count)}</span>}
       </header>
-      <p className="note">{lista.length ? t.entrada : !aviso ? t.vacia : ""}</p>
-      {aviso && <p className="note comments-closed">{aviso}</p>}
+      <p className="note">{lista.length ? t.entrada : !cierre ? t.vacia : ""}</p>
+      {cierre && <p className="note comments-closed">{cierre}</p>}
 
       {abierta && (member ? (
         <NuevoComentario base={base} maximo={pagina.max_length || LIMITS.comment[1]}
@@ -96,11 +146,14 @@ export default function RankingComments({ community, ranking, titulo }: {
         <ForumDoor para="comentar" />
       ))}
 
+      <p role="status" className="sr-only">{aviso}</p>
       {lista.length > 0 && (
-        <ol className="comment-list">
-          {lista.map((c) => (
-            <ItemDeComentario key={c.id} c={c} now={now} community={community} ranking={ranking} titulo={titulo}
-                              onCambio={cargar} />
+        <ol className="comment-list branches">
+          {ramas.map((rama) => (
+            <li key={rama.raiz.id} className="branch-group">
+              <ol className="comment-list">{pintar(rama.raiz)}</ol>
+              <Respuestas rama={rama} recorrido={recorrido}>{pintar}</Respuestas>
+            </li>
           ))}
         </ol>
       )}
@@ -175,8 +228,13 @@ function NuevoComentario({ base, maximo, onListo }: { base: string; maximo: numb
   );
 }
 
-function ItemDeComentario({ c, now, community, ranking, titulo, onCambio }: {
-  c: Comentario; now: number; community: string; ranking: string; titulo: string; onCambio: () => void;
+function ItemDeComentario({ c, now, community, ranking, titulo, aQuien, responder, campo, onCambio }: {
+  c: Comentario; now: number; community: string; ranking: string; titulo: string;
+  aQuien: ReactNode;
+  /** Abre el campo para contestarle; sin él, no se puede. */
+  responder?: () => void;
+  campo: ReactNode;
+  onCambio: () => void;
 }) {
   const { member } = useForum();
   const todos = useTextos();
@@ -204,12 +262,14 @@ function ItemDeComentario({ c, now, community, ranking, titulo, onCambio }: {
   }
 
   return (
-    <li className={c.hidden ? "comment is-hidden" : "comment"} id={`comment-${c.id}`}>
+    <li className={c.hidden ? "comment is-hidden" : "comment"} id={`comment-${c.id}`} tabIndex={-1}>
       <p className="post-meta">
         <code>{abreviar(c.author)}</code>
         {c.author_role !== "fan" && <span className="role">{todos.foro.roles[c.author_role]}</span>}
         <MarcaDeSancion post={c} />
+        {c.mine && <span className="tag-you">{todos.foro.conversacion.tu}</span>}
         <span>{now ? ago(c.created_at, now, todos, zona) : ""}</span>
+        {aQuien}
       </p>
       {c.removed ? (
         <p className="note">{todos.foro.estado.retirado}</p>
@@ -230,6 +290,11 @@ function ItemDeComentario({ c, now, community, ranking, titulo, onCambio }: {
       )}
       {!c.deleted && (
         <div className="post-actions">
+          {responder && !campo && (
+            <button type="button" className="link-button reply-button" onClick={responder}>
+              {todos.foro.conversacion.responder}<span className="sr-only"> ({abreviar(c.author)})</span>
+            </button>
+          )}
           {publico && (
             <button type="button" className="link-button comment-share" aria-haspopup="dialog"
                     onClick={() => { cue("tap"); setCompartiendo(true); }}>
@@ -250,6 +315,7 @@ function ItemDeComentario({ c, now, community, ranking, titulo, onCambio }: {
         <ReportForm kind="post" targetId={c.id} onClose={(msg) => { setReportando(false); setNota(msg); onCambio(); }} />
       )}
       {nota && <p role="status" className="note">{nota}</p>}
+      {campo}
       {publico && (
         <HojaDeCompartir abierta={compartiendo} destino={destino} texto={t.textoCompartido(titulo)}
                          sobre={t.sobre(titulo)} onClose={() => setCompartiendo(false)} />
