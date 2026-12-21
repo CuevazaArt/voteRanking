@@ -551,6 +551,7 @@ th { font-weight: 700; color: var(--muted); }
 .mapa-lienzo > [aria-hidden] > div { height: 100% !important; }
 .mapa-marco[aria-busy="true"] .mapa-lienzo { opacity: 0.75; transition: opacity 0.3s 0.25s; }
 .mapa-controles { position: absolute; z-index: 2; right: 12px; top: 12px; display: grid; gap: 8px; }
+@media (max-width: 640px) { .mapa-controles { grid-auto-flow: column; } }
 .mapa-controles button { width: 44px; height: 44px; padding: 0; background: rgba(37, 29, 69, 0.92); border-color: var(--line-campo); }
 .mapa-atajos, .mapa-paginas { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
 .mapa-cuenta { margin: 10px 0 0; }

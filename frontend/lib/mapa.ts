@@ -312,10 +312,16 @@ export function acomodar(vista: Vista, aspecto: number): Acomodo {
     const a = acomodarCon(vista, estira);
     if (!mejor || pide(a) < pide(mejor)) mejor = a;
   }
+  // En una pantalla alta y angosta, las comunidades van mejor en dos columnas:
+  // cada nombre tiene su media pantalla y ninguno tapa a otro.
+  if (!vista.centro && aspecto < 0.8) {
+    const a = acomodarCon(vista, 1, 2);
+    if (pide(a) < pide(mejor!) * 1.25) mejor = a;
+  }
   return mejor!;
 }
 
-function acomodarCon(vista: Vista, estira: number): Acomodo {
+function acomodarCon(vista: Vista, estira: number, columnas = 0): Acomodo {
   const puntos = new Map<string, Punto>();
   const hijos = new Map<string, NodoDeVista[]>();
   for (const n of vista.nodos) if (n.padre) hijos.set(n.padre, [...(hijos.get(n.padre) ?? []), n]);
@@ -347,10 +353,20 @@ function acomodarCon(vista: Vista, estira: number): Acomodo {
       return { n, suyos, lugares, radio: Math.max(48, radio + 34) };
     }).sort((a, b) => b.radio - a.radio);
     const puestos: { x: number; y: number; radio: number }[] = [];
-    for (const d of discos) {
+    const lado = Math.max(0, ...discos.map((d) => d.radio));
+    let fondo = 0;
+    for (const [i, d] of discos.entries()) {
       let x = 0;
       let y = 0;
-      for (let paso = 0; paso < 4000; paso++) {
+      if (columnas) {
+        // Por filas; abajo de cada galaxia solo va su nombre, así que pide menos que arriba.
+        const fila = discos.slice(i - (i % columnas), i - (i % columnas) + columnas);
+        const arriba = Math.max(...fila.map((f) => f.radio));
+        if (i % columnas === 0) fondo += arriba;
+        x = (i % columnas - (fila.length - 1) / 2) * 2 * lado;
+        y = fondo;
+        if (i % columnas === fila.length - 1) fondo += 78;
+      } else for (let paso = 0; paso < 4000; paso++) {
         const a = paso * 0.35;
         const r = 5 * a;
         x = Math.cos(a) * r * estira;

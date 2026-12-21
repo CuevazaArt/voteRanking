@@ -163,7 +163,7 @@ export default function NetworkGraph({ vista }: { vista: Vista }) {
       const [suyo, de] = [lugares.get(n.id), lugares.get(n.padre ?? "")];
       const arriba = !vista.centro && suyo && de && suyo.y < de.y - 0.02;
       const letra = n.anillo === 0 ? 14 : n.anillo === 1 ? 12 : 11;
-      const nombre = renglones(n.nombre, n.anillo === 0 ? 22 : 18);
+      const nombre = renglones(n.nombre, n.anillo === 0 && (caja?.w ?? 0) > 600 ? 22 : 18);
       // Junto a la orilla, el nombre se recorre hacia adentro en vez de salir cortado.
       const mitad = Math.max(...nombre.split("\n").map(largoDe)) * letra * 0.32 + 6;
       const enX = ((suyo?.x ?? 0) + 0.5) * (caja?.w ?? 0);
