@@ -27,6 +27,7 @@ const TABLA: ReadonlyArray<readonly [string, string]> = [
   ["threads/:n", "hilos/:n"],
   ["threads/:n/posts", "hilos/:n/mensajes"],
   ["posts/:n", "mensajes/:n"],
+  ["posts/:n/reactions", "mensajes/:n/reacciones"],
   ["reports", "reportes"],
   ["moderation", "moderacion"],
   ["moderation/queue", "moderacion/cola"],

@@ -3,17 +3,19 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type R
 import { CampoDeRespuesta, ContestaA, Respuestas, useRecorrido } from "@/components/Conversacion";
 import { HojaDeCompartir, IconoCompartir } from "@/components/Compartir";
 import { useZonaLocal } from "@/components/Fecha";
+import { Defiende, ElegirFavorito } from "@/components/Favorito";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { ModTools, ReportForm } from "@/components/ForumThread";
 import { CuerpoDelMensaje, MarcaDeSancion } from "@/components/EstadoDelMensaje";
 import Identidad, { useNombre } from "@/components/Identidad";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
+import Reacciones from "@/components/Reacciones";
 import { useTraducible } from "@/components/Traducible";
 import {
   juntar, quedan, rutaDeComentario, type Comentario, type PaginaDeComentarios,
 } from "@/lib/comentarios";
 import { armarRamas, contestable } from "@/lib/conversacion";
-import { ago, can, checkLength, LIMITS, shareable } from "@/lib/forum";
+import { ago, can, checkLength, LIMITS, shareable, type Candidato } from "@/lib/forum";
 import { cue } from "@/lib/sound";
 import { medir } from "@/components/Medicion";
 
@@ -100,14 +102,17 @@ export default function RankingComments({ community, ranking, titulo }: {
   const abierta = pagina.open && !pagina.locked && !pagina.hidden;
   const cierre = !pagina.open ? t.despedida : pagina.hidden ? t.ocultos : pagina.locked ? t.cerrados : "";
 
+  const candidatos = pagina.candidates ?? [];
   const responde = abierta && Boolean(member) && Boolean(pagina.replies);
   const pintar = (c: Comentario) => (
     <ItemDeComentario
       key={c.id} c={c} now={now} community={community} ranking={ranking} titulo={titulo} onCambio={cargar}
+      candidatos={candidatos} reacciona={abierta && Boolean(member) && !c.mine && contestable(c)}
       aQuien={<ContestaA post={c} posts={lista} recorrido={recorrido} />}
       responder={responde && contestable(c) ? () => { setAviso(""); setContestando(c.id); } : undefined}
       campo={contestando === c.id && (
         <CampoDeRespuesta a={c} ruta={base} limite={[LIMITS.comment[0], pagina.max_length || LIMITS.comment[1]]} medida="comment_post"
+                          candidatos={candidatos}
                           onCancelar={() => setContestando(null)}
                           onListo={(id) => void respondido(id)} />
       )}
@@ -141,7 +146,7 @@ export default function RankingComments({ community, ranking, titulo }: {
       {cierre && <p className="note comments-closed">{cierre}</p>}
 
       {abierta && (member ? (
-        <NuevoComentario base={base} maximo={pagina.max_length || LIMITS.comment[1]}
+        <NuevoComentario base={base} candidatos={candidatos} maximo={pagina.max_length || LIMITS.comment[1]}
                          onListo={(c) => { setLista((actual) => juntar(actual, [c])); setPagina({ ...pagina, count: pagina.count + 1 }); setNow(Date.now()); }} />
       ) : (
         <ForumDoor para="comentar" />
@@ -174,13 +179,16 @@ export default function RankingComments({ community, ranking, titulo }: {
   );
 }
 
-function NuevoComentario({ base, maximo, onListo }: { base: string; maximo: number; onListo: (c: Comentario) => void }) {
+function NuevoComentario({ base, maximo, candidatos, onListo }: {
+  base: string; maximo: number; candidatos: readonly Candidato[]; onListo: (c: Comentario) => void;
+}) {
   const todos = useTextos();
   const t = todos.comentarios;
   const idioma = useIdioma();
   const decir = useDecir();
   const id = useId();
   const [texto, setTexto] = useState("");
+  const [favorito, setFavorito] = useState("");
   const [problema, setProblema] = useState("");
   const [aviso, setAviso] = useState("");
   const [busy, setBusy] = useState(false);
@@ -194,7 +202,7 @@ function NuevoComentario({ base, maximo, onListo }: { base: string; maximo: numb
     if (revision) return;
     setBusy(true);
     try {
-      const nuevo = await forumApi<Comentario>(base, { method: "POST", body: { body: texto, lang: idioma } });
+      const nuevo = await forumApi<Comentario>(base, { method: "POST", body: { body: texto, lang: idioma, ...(favorito && { backs: favorito }) } });
       setTexto("");
       medir("comment_post");
       setAviso(t.publicado);
@@ -220,6 +228,7 @@ function NuevoComentario({ base, maximo, onListo }: { base: string; maximo: numb
           {t.quedan(restan)}
         </span>
       </p>
+      <ElegirFavorito id={`${id}-favorito`} candidatos={candidatos} valor={favorito} onCambio={setFavorito} />
       {problema && <p className="sheet-error" role="alert">{problema}</p>}
       <div className="sheet-actions">
         <button type="submit" disabled={busy}>{busy ? t.publicando : t.publicar}</button>
@@ -229,8 +238,9 @@ function NuevoComentario({ base, maximo, onListo }: { base: string; maximo: numb
   );
 }
 
-function ItemDeComentario({ c, now, community, ranking, titulo, aQuien, responder, campo, onCambio }: {
+function ItemDeComentario({ c, now, community, ranking, titulo, candidatos, reacciona, aQuien, responder, campo, onCambio }: {
   c: Comentario; now: number; community: string; ranking: string; titulo: string;
+  candidatos: readonly Candidato[]; reacciona: boolean;
   aQuien: ReactNode;
   /** Abre el campo para contestarle; sin él, no se puede. */
   responder?: () => void;
@@ -272,6 +282,7 @@ function ItemDeComentario({ c, now, community, ranking, titulo, aQuien, responde
         {c.mine && <span className="tag-you">{todos.foro.conversacion.tu}</span>}
         <span>{now ? ago(c.created_at, now, todos, zona) : ""}</span>
         {aQuien}
+        <Defiende post={c} candidatos={candidatos} />
       </p>
       {c.removed ? (
         <p className="note">{todos.foro.estado.retirado}</p>
@@ -311,6 +322,7 @@ function ItemDeComentario({ c, now, community, ranking, titulo, aQuien, responde
           {mod && (c.open_reports ?? 0) > 0 && <span className="note">{h.sinRevisar(c.open_reports ?? 0)}</span>}
           {mod && <ModTools kind="post" targetId={c.id} hidden={c.hidden} reported={(c.open_reports ?? 0) > 0}
                             folded={c.folded} pending={c.pending} fan={c.author_role === "fan"} onDone={onCambio} />}
+          <Reacciones post={c} puede={reacciona} />
         </div>
       )}
       {reportando && (
