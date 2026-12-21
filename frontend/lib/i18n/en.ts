@@ -2315,6 +2315,7 @@ export const EN: Textos = {
     susTemporadas: "All its seasons",
     huella: "Fingerprint",
     notaHuella: "When a season closes, its result is saved with a fingerprint anyone can recalculate by reading the chain.",
+    guardado: "Result saved from before the test network restarted. Its votes are no longer on the chain, so the fingerprint can't be checked there.",
     paginas: "Result pages",
     siguientes: "Next",
     anteriores: "Previous",

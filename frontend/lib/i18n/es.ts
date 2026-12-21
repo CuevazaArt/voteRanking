@@ -2365,6 +2365,8 @@ export const ES = {
     susTemporadas: "Todas sus temporadas",
     huella: "Huella",
     notaHuella: "Al cerrar una temporada se guarda su resultado con una huella que cualquiera puede recalcular leyendo la cadena.",
+    /** En un resultado que sobrevivió a un reinicio de la red de pruebas. */
+    guardado: "Resultado guardado de antes de que la red de pruebas se reiniciara. Sus votos ya no están en la cadena, así que la huella no se puede comprobar ahí.",
     paginas: "Páginas de resultados",
     siguientes: "Siguientes",
     anteriores: "Anteriores",
