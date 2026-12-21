@@ -11,7 +11,7 @@ Pedido de Juan (15 de diciembre de 2026): "los botones oficiales, los que logrem
 | Encabezado de cada ranking, botón "Compartir" (un toque) | El enlace del ranking |
 | "Mis votos", botón "Compartir" en cada favorito (un toque) | La página "Yo voté" de ese favorito; si subió de lugar desde la última visita, el texto lo cuenta |
 | El mapa de la red, botón "Compartir" (un toque) | El enlace del mapa, con la tarjeta de la portada |
-| Cada candidato: botón con el icono y la palabra "Compartir" en su fila (en el celular, debajo de Votar) y sección plegable dentro de la hoja de voto (cualquier pantalla) | El enlace del ranking, con un texto que nombra al candidato |
+| Cada candidato: botón con el icono y la palabra "Compartir" en su fila (en el celular, junto a Votar, bajo el nombre) y sección plegable dentro de la hoja de voto (cualquier pantalla) | El enlace del ranking, con un texto que nombra al candidato |
 | Hoja de voto, después de votar | La página "Yo voté" de ese voto (`/voto/…`) |
 | Cada comentario, botón "Compartir", y su página propia | La página del comentario (`/r/…/comentario/{id}`), con su captura como vista previa (docs/COMENTARIOS.md) |
 

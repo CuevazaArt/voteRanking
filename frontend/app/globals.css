@@ -601,7 +601,7 @@ button.secondary, .button-link.secondary {
 .arena-list li {
   display: grid; align-items: center; gap: 4px 12px;
   grid-template-columns: 2.2rem 44px minmax(0, 1fr) auto;
-  grid-template-areas: "place img name button" "place img votes share" "bar bar bar bar";
+  grid-template-areas: "place img name name" "place img votes votes" "bar bar bar bar" "button button button share";
   padding: 10px 12px; border-radius: 14px;
   background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
   border-left: 5px solid var(--accent, var(--line));
@@ -617,6 +617,7 @@ button.secondary, .button-link.secondary {
 .arena-bar { grid-area: bar; height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
 .arena-bar span { display: block; height: 100%; background: var(--accent, var(--link)); border-radius: 999px; transform-origin: left; }
 .arena-list button { grid-area: button; }
+@media (max-width: 639px) { .arena-list button { margin-top: 8px; } }
 
 /* ---- Portada: el ranking general (docs/PORTADA.md) ---- */
 .arena-note { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
@@ -765,7 +766,10 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 
 @media (min-width: 640px) {
   dialog.sheet { margin: auto; border-bottom: 1px solid var(--line); border-radius: 22px; }
-  .arena-list li { grid-template-columns: 2.6rem 52px minmax(0, 1fr) auto; }
+  .arena-list li {
+    grid-template-columns: 2.6rem 52px minmax(0, 1fr) auto; row-gap: 8px;
+    grid-template-areas: "place img name button" "place img votes share" "bar bar bar bar";
+  }
   .arena-img { width: 52px; }
 }
 @media (forced-colors: active) {
@@ -828,7 +832,7 @@ details.sheet-share summary {
   cursor: pointer; font-weight: 700; color: var(--link); min-height: 44px; display: flex; align-items: center; gap: 6px;
 }
 details.sheet-share[open] summary { margin-bottom: 8px; }
-/* En el celular, Compartir va debajo de Votar. En una sola línea hace falta más ancho: con menos, parte los nombres. */
+/* En el celular, Votar y Compartir van bajo el nombre, que así cabe entero. En una sola línea hace falta más ancho. */
 .arena-list .arena-share { grid-area: share; padding: 8px 14px; }
 @media (min-width: 820px) {
   .arena-list li {
