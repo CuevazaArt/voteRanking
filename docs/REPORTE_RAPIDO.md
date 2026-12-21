@@ -6,7 +6,7 @@ Pedido por Juan el 21 de diciembre de 2026 (punto 29 de la revisión de la alpha
 
 ## 1. Qué ve la persona
 
-Una bandera con la palabra **Report** en cada candidato, comentario, mensaje, hilo y ranking. No pide wallet ni motivo.
+Una bandera con la palabra **Report** en cada candidato, comentario, mensaje, hilo, ranking y fan art publicado. No pide wallet ni motivo.
 
 - Un toque lo manda y la palabra cambia a **Sent**. No hay ninguna otra respuesta: ni aviso, ni folio, ni seguimiento.
 - Si no se pudo mandar (sin conexión, o pasado el tope del día) vuelve a decir **Report**. Nunca dice "Sent" sin que sea verdad.
@@ -69,12 +69,9 @@ El enlace lleva a lo reportado, donde ya están las herramientas de moderación.
 
 En `QuickReportRules`: 30 reportes por persona al día y 2,000 entre todos. Además vale el límite general de escrituras (60 cada 10 minutos por visitante). Una wallet en pausa no puede reportar.
 
-## 5. Imágenes: listo para enganchar
+## 5. El fan art
 
-Las fotos y el fan art se construyen aparte. El tipo `image` ya cabe en la tabla, en la API y en la vista. Falta, cuando entren:
-
-1. Pasar a `QuickReports(..., image_target=...)` una función que reciba la conexión y el número de la imagen, y devuelva `title` y `author` (o `None` si no existe).
-2. Poner `<BotonDeReporte que={{ kind: "image", id }} sobre={…} />` junto a cada imagen.
+Las imágenes están apagadas (`IMAGENES.md`). Cuando se enciendan, cada fan art publicado lleva su propia bandera al pie; lo que espera revisión no, porque nadie más lo ve. La foto de avatar no lleva bandera propia: sale en todas partes, y se reporta con el mensaje de quien la usa.
 
 ## 6. Dudas para el abogado
 

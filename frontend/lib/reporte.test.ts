@@ -24,6 +24,7 @@ test("la vista del equipo lleva a lo reportado", () => {
   assert.equal(dondeMirar({ kind: "post", id: 7, thread_id: 3 }), "/forum/thread/3#m7");
   assert.equal(dondeMirar({ kind: "thread", id: 3, thread_id: 3 }), "/forum/thread/3");
   assert.equal(dondeMirar({ kind: "candidate", id: 9, community: "wizards", ranking: "best" }), "/r/wizards/best");
+  assert.equal(dondeMirar({ kind: "image", id: 9, thread_id: 3, post_id: 7 }), "/forum/thread/3#m7");
   assert.equal(dondeMirar({ kind: "image", id: 9 }), null);
 });
 

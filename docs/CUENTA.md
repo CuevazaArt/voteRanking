@@ -6,7 +6,7 @@ Conectar la wallet abre la cuenta. Mirar, buscar y leer nunca la piden.
 
 1. **"Una sola firma".** La misma firma, sin pago, conecta la wallet y abre la sesión. Antes eran dos. Votar sigue pidiendo su propia firma de pago.
 2. **"Xaman por ahora".** En la alpha, la firma la comprueba Xaman y nuestro servidor revisa el comprobante que emite. Que la compruebe nuestro servidor queda **para antes de la red principal**.
-3. **"Apodo y avatar"** en lugar de la dirección. La foto propia no está decidida.
+3. **"Apodo y avatar"** en lugar de la dirección. La foto propia es opcional y está lista pero apagada: [IMAGENES.md](IMAGENES.md).
 4. **"13 y 18".** 13 años para tener cuenta y 18 para pagar, **sujeto a la revisión del abogado**.
 5. **"Tres gustos e idioma"** y **"Lo mínimo"** en el perfil. No se guardan correo, país, género, edad exacta, ubicación ni cómo se enteró, y nada se deduce de los votos.
 
@@ -88,7 +88,7 @@ Ocultar los votos en el sitio es otro interruptor de la cuenta: [VOTO_OCULTO.md]
 - El idioma sale del que ya usa el sitio, sin preguntar. Lo que se elige con el botón de la cabecera manda en ese navegador y actualiza la cuenta. Si la persona lo borró, no vuelve solo.
 - El avance de misiones, cuando exista, lleva su propio interruptor en esta misma hoja (`components/Cuenta.tsx`).
 
-**Borrar la cuenta** quita apodo, avatar, temas, idioma, reacciones y voto oculto, y cierra la sesión en todos los aparatos. Antes de confirmar se dice qué se queda:
+**Borrar la cuenta** quita apodo, avatar, temas, idioma, reacciones, voto oculto y las imágenes (foto y fan art), y cierra la sesión en todos los aparatos. Antes de confirmar se dice qué se queda:
 
 - Los **votos**, porque están en XRPL.
 - Los **mensajes**, sin apodo y con la dirección abreviada. Quien no tiene cuenta sale con una silueta igual para todos, no con su criatura.

@@ -24,6 +24,10 @@ CHAIN_HOSTS = {
 }
 
 
+# Direcciones de prueba o ajenas: por ellas el filtro de imágenes no trabaja.
+NOT_OWN_DOMAINS = (".r2.dev", ".r2.cloudflarestorage.com", ".vercel.app", ".onrender.com", ".workers.dev", ".pages.dev")
+
+
 def check_chains_and_node(chains: tuple[str, ...], url: str) -> None:
     """Hoy hay un solo nodo (VR_XRPL_URL): sirve a una sola cadena, y de su red.
 
@@ -115,6 +119,20 @@ class Settings:
     # Cuentas que fondean a muchos fans reales (el grifo de Testnet, exchanges):
     # no forman grupo de granja ni pueden ir a la lista negra (sanciones.py).
     common_funders: tuple[str, ...] = ()
+    # Las imágenes de los fans (images.py, docs/IMAGENES.md). APAGADAS mientras
+    # falte cualquiera de estos datos. Encenderlas es decisión del fundador.
+    images: tuple[str, ...] = ()  # "avatar", "fan_art"
+    # Que él confirme que el filtro contra material de abuso infantil ya está
+    # encendido en su dominio: el servidor no lo puede comprobar.
+    images_filter_on: bool = False
+    images_url: str = ""  # el dominio propio que sirve el cubo público
+    images_trusted_after: int | None = None  # None: todas esperan revisión
+    r2_account: str = ""
+    r2_jurisdiction: str = ""  # "eu" si los cubos se crearon con esa jurisdicción
+    r2_bucket_review: str = ""
+    r2_bucket_public: str = ""
+    r2_key_id: str = field(default="", repr=False)
+    r2_secret: str = field(default="", repr=False)
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -150,7 +168,44 @@ class Settings:
             quick_reports=os.environ.get("VR_REPORTE_RAPIDO", "").lower() in {"1", "true", "si", "sí"},
             common_funders=tuple(w.strip() for w in os.environ.get("VR_FONDEADORES_COMUNES", "").split(",")
                                  if w.strip()),
+            images=tuple(k.strip() for k in os.environ.get("VR_IMAGENES", "").split(",") if k.strip()),
+            images_filter_on=os.environ.get("VR_IMAGENES_FILTRO", "").strip().lower() == "encendido",
+            images_url=os.environ.get("VR_IMAGENES_URL", "").strip().rstrip("/"),
+            images_trusted_after=parse_trusted(os.environ.get("VR_IMAGENES_SIN_ESPERA_DESDE", "")),
+            r2_account=os.environ.get("VR_R2_CUENTA", "").strip(),
+            r2_jurisdiction=os.environ.get("VR_R2_JURISDICCION", "").strip().lower(),
+            r2_bucket_review=os.environ.get("VR_R2_CUBO_REVISION", "").strip(),
+            r2_bucket_public=os.environ.get("VR_R2_CUBO_PUBLICO", "").strip(),
+            r2_key_id=os.environ.get("VR_R2_CLAVE_ID", "").strip(),
+            r2_secret=os.environ.get("VR_R2_CLAVE_SECRETA", "").strip(),
         )
+
+    def images_missing(self) -> list[str]:
+        """Qué falta para encender las imágenes. Vacía: todo listo."""
+        needed = {"VR_IMAGENES": self.images, "VR_IMAGENES_FILTRO": self.images_filter_on,
+                  "VR_IMAGENES_URL": self.images_url, "VR_R2_CUENTA": self.r2_account,
+                  "VR_R2_CUBO_REVISION": self.r2_bucket_review, "VR_R2_CUBO_PUBLICO": self.r2_bucket_public,
+                  "VR_R2_CLAVE_ID": self.r2_key_id, "VR_R2_CLAVE_SECRETA": self.r2_secret}
+        missing = [name for name, value in needed.items() if not value]
+        if self.images_url:
+            url = urlparse(self.images_url)
+            # El filtro de Cloudflare solo revisa lo que pasa por un dominio propio.
+            if url.scheme != "https" or not url.hostname or url.path or url.hostname.endswith(NOT_OWN_DOMAINS):
+                missing.append("VR_IMAGENES_URL (un dominio propio con https, sin nada después)")
+        if self.r2_bucket_review and self.r2_bucket_review == self.r2_bucket_public:
+            missing.append("VR_R2_CUBO_REVISION (un cubo distinto del público)")
+        return missing
+
+    def image_storage(self):
+        """El almacén de las imágenes, o None si faltan las claves o los cubos.
+        Existe aunque las subidas estén apagadas: borrar tiene que servir siempre."""
+        if not (self.r2_account and self.r2_bucket_review and self.r2_bucket_public and self.r2_key_id and self.r2_secret):
+            return None
+        from .storage import R2Storage
+
+        zone = f".{self.r2_jurisdiction}" if self.r2_jurisdiction else ""
+        return R2Storage(f"https://{self.r2_account}{zone}.r2.cloudflarestorage.com", self.r2_key_id, self.r2_secret,
+                         {"review": self.r2_bucket_review, "public": self.r2_bucket_public})
 
     def translator(self):
         """Quien traduce a pedido, o None si no hay clave (no se gasta nada)."""
@@ -233,6 +288,16 @@ class Settings:
             raise SystemExit("Falta VR_PROJECT_ACCOUNT (ver .env.example)")
         check_chains_and_node(self.chains, self.xrpl_url)
         return [REGISTRY[c](c, self.xrpl_url, self.project_account) for c in self.chains]
+
+
+def parse_trusted(value: str) -> int | None:
+    """Desde cuántas imágenes aprobadas un fan publica sin espera. Vacío: nunca."""
+    value = value.strip()
+    if not value:
+        return None
+    if not value.isdigit() or int(value) < 1:
+        raise SystemExit("VR_IMAGENES_SIN_ESPERA_DESDE es un número desde 1, o vacío para revisar todas")
+    return int(value)
 
 
 def parse_chains(value: str) -> tuple[str, ...]:

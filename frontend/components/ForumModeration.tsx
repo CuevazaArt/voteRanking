@@ -7,6 +7,7 @@ import { Enlace, useDecir, useIdioma, useRuta, useTextos } from "@/components/Id
 import Rico from "@/components/Rico";
 import { ModTools } from "@/components/ForumThread";
 import Senales from "@/components/Senales";
+import ImageTray from "@/components/ImageTray";
 import {
   ago, can, checkLength, describeLog, LIMITS, SLUG, suggestSlug,
   type LogEntry, type Member, type QueueItem,
@@ -51,6 +52,7 @@ export default function ForumModeration() {
 
       {available && can(member, "moderator") && <Queue onChange={loadLog} />}
       {available && can(member, "moderator") && <Senales />}
+      {available && <ImageTray onChange={loadLog} />}
       {available && can(member, "moderator") && <Farms admin={can(member, "admin")} onChange={loadLog} />}
       {available && can(member, "moderator") && (
         <p className="note"><Enlace href="/forum/translations">{t.traducciones.titulo}</Enlace></p>

@@ -21,6 +21,9 @@ Guía corta para la alpha, donde modera una sola persona (Juan, 21 de diciembre 
 
 Lo que frena solo: 40 mensajes y 5 hilos por wallet al día, 60 escrituras cada 10 minutos por visitante.
 
+### Imágenes que no deberían estar
+Hoy las imágenes están apagadas. Cuando se enciendan, en la alpha ninguna sale sin que tú la apruebes, y las ya publicadas se quitan desde su bandeja, en Moderación. Para cortar todo de golpe, vacía `VR_IMAGENES` en Render (`GUIA_IMAGENES.md`).
+
 ### Votos de una granja
 1. *Granjas de wallets* → **Leer de la cadena quién las fondeó**. Lee 25 por vez: repite hasta que no falten.
 2. Revisa que la cuenta de origen no sea un exchange ni el grifo de Testnet. Si lo es, agrégala a `VR_FONDEADORES_COMUNES` en Render; no expulses a ese grupo.

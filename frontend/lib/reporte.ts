@@ -4,7 +4,7 @@
 // Pedido por el fundador (21 de diciembre de 2026): una bandera sin respuesta,
 // como señal rápida para el equipo. No oculta nada.
 
-/** Lo que se puede reportar. `image` espera a las fotos y el fan art. */
+/** Lo que se puede reportar. `image` es el fan art ya publicado (docs/IMAGENES.md). */
 export type Reportable =
   | { kind: "ranking"; community: string; ranking: string }
   | { kind: "candidate"; community: string; ranking: string; candidate: string }
@@ -25,7 +25,7 @@ export function cuerpoDelReporte(que: Reportable, pagina: string, idioma: string
 export type Senal = {
   kind: Reportable["kind"]; id: number; title: string;
   community?: string; ranking?: string; ranking_title?: string; candidate?: string;
-  thread_id?: number; excerpt?: string; hidden?: boolean; author?: string;
+  thread_id?: number; post_id?: number; excerpt?: string; hidden?: boolean; author?: string;
   people: number; signed_out: number; last_day: number; last_hour: number;
   first_at: string; last_at: string;
   langs: Record<string, number>; pages: string[];
@@ -39,9 +39,10 @@ export type VistaDeSenales = {
 
 /** Dónde se mira lo reportado. La dirección se arma aquí: la página que mandó
  * quien reporta se enseña como texto y nunca se enlaza. */
-export function dondeMirar(s: Pick<Senal, "kind" | "id" | "community" | "ranking" | "thread_id">): string | null {
+export function dondeMirar(s: Pick<Senal, "kind" | "id" | "community" | "ranking" | "thread_id" | "post_id">): string | null {
   if (s.kind === "thread") return `/forum/thread/${s.id}`;
   if (s.kind === "post" && s.thread_id) return `/forum/thread/${s.thread_id}#m${s.id}`;
+  if (s.kind === "image" && s.thread_id && s.post_id) return `/forum/thread/${s.thread_id}#m${s.post_id}`;
   if (s.community && s.ranking) return `/r/${encodeURIComponent(s.community)}/${encodeURIComponent(s.ranking)}`;
   return null;
 }

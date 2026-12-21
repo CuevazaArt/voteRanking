@@ -24,7 +24,6 @@ import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Callable
 
 from psycopg import Connection
 from psycopg_pool import ConnectionPool
@@ -61,8 +60,7 @@ def purge(conn: Connection, now: datetime, keep_days: int = QuickReportRules.kee
 
 class QuickReports:
     def __init__(self, pool: ConnectionPool, forum: Forum, *, secret: str, enabled: bool = False,
-                 rules: QuickReportRules | None = None, common_funders: tuple[str, ...] = (),
-                 image_target: Callable[[Connection, int], dict | None] | None = None) -> None:
+                 rules: QuickReportRules | None = None, common_funders: tuple[str, ...] = ()) -> None:
         if not secret:
             raise ValueError("El reporte de un toque necesita una llave para firmar las huellas")
         self.pool = pool
@@ -71,9 +69,6 @@ class QuickReports:
         self.rules = rules or QuickReportRules()
         # El grifo y los exchanges fondean a muchos fans reales: no unen a nadie.
         self.common_funders = frozenset(common_funders)
-        # Para engancharse cuando entren las fotos y el fan art: recibe el id y
-        # devuelve lo mismo que `_target` (al menos `title` y `author`), o None.
-        self.image_target = image_target
         self._print = DailyPrint(secret, "reporte")
 
     # ================= Reportar =================
@@ -159,8 +154,14 @@ class QuickReports:
                 "SELECT t.title, t.id AS thread_id, m.address AS author, t.hidden_at IS NOT NULL AS hidden "
                 "FROM forum_threads t JOIN forum_members m ON m.id = t.author_id WHERE t.id = %s AND t.kind <> %s",
                 (target_id, COMMENTS_KIND)).fetchone()
-        if kind == "image" and self.image_target is not None:
-            return self.image_target(conn, target_id)
+        if kind == "image":
+            # El fan art de un mensaje (images.py). Lo que espera revisión no se
+            # reporta: nadie más lo ve. La foto de avatar se reporta con su mensaje.
+            return conn.execute(
+                "SELECT t.title, i.alt AS excerpt, p.thread_id, i.post_id, m.address AS author, "
+                "i.status <> 'published' AS gone FROM fan_images i JOIN forum_posts p ON p.id = i.post_id "
+                "JOIN forum_threads t ON t.id = p.thread_id LEFT JOIN forum_members m ON m.id = i.member_id "
+                "WHERE i.id = %s", (target_id,)).fetchone()
         return None
 
     # ================= La vista del equipo =================

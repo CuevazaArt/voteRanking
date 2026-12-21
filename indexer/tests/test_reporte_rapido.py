@@ -118,14 +118,23 @@ def test_what_does_not_exist_is_not_reported(quick, forum, magos, post, pool):
     assert rows(pool) == []
 
 
-def test_images_wait_for_their_own_part(quick, pool, forum, mod):
-    """Las fotos y el fan art todavía no existen: el tipo ya cabe y solo falta quién las busque."""
-    fails("not_found", lambda: quick.send(None, "image", 7, visitor="1.1.1.1"))
-    ready = QuickReports(pool, forum, secret="llave", enabled=True,
-                         image_target=lambda conn, n: {"title": f"Drawing {n}", "author": AUTHOR} if n == 7 else None)
-    ready.send(None, "image", 7, visitor="1.1.1.1", now=NOW)
-    (t,) = ready.overview(mod, NOW)["targets"]
-    assert (t["kind"], t["title"], t["author"]) == ("image", "Drawing 7", AUTHOR)
+def test_only_a_published_image_can_be_reported(quick, forum, post, pool, mod):
+    def image(status):
+        with pool.connection() as conn:
+            conn.execute("DELETE FROM fan_images")
+            return conn.execute(
+                "INSERT INTO fan_images (member_id, kind, post_id, status, object_key, width, height, alt, declared_at, "
+                "declaration, created_at) SELECT author_id, 'fan_art', id, %s, %s, 640, 640, 'A wizard on a hill', "
+                "now(), 'v1', now() FROM forum_posts WHERE id = %s RETURNING id",
+                (status, "x.webp" if status in ("waiting", "published") else None, post)).fetchone()["id"]
+
+    fails("not_found", lambda: quick.send(None, "image", image("waiting"), visitor="1.1.1.1"))
+    published = image("published")
+    fails("own_content", lambda: quick.send(enter(forum, AUTHOR), "image", published))
+    quick.send(None, "image", published, visitor="1.1.1.1", now=NOW)
+    (t,) = quick.overview(mod, NOW)["targets"]
+    assert (t["kind"], t["excerpt"], t["post_id"], t["author"]) == ("image", "A wizard on a hill", post, AUTHOR)
+    fails("not_found", lambda: quick.send(None, "image", image("removed"), visitor="1.1.1.1"))
 
 
 def test_limits_per_person_and_for_everyone(pool, forum, magos, post):

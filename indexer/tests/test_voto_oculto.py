@@ -50,7 +50,7 @@ def public_reads(site) -> dict[str, str]:
     """Todas las lecturas sin sesión del lector, con lo que contesta cada una.
     Sale de la lista de rutas: una nueva entra sola en la prueba."""
     values = {"community": "wizards", "ranking": "most-powerful", "chain": "xrpl-testnet", "wallet": LEO,
-              "tx_hash": "AAA1", "thread_id": "1", "post_id": "1", "number": "1", "message_id": "1"}
+              "tx_hash": "AAA1", "thread_id": "1", "post_id": "1", "number": "1", "message_id": "1", "image_id": "1"}
     queries = {"/search": "?q=gandalf", "/identities": f"?wallets={LEO}", "/timeline": "?limit=1000"}
     out = {}
     for route in site.app.routes:

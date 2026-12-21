@@ -63,7 +63,10 @@ const COMENTARIOS = {
 const HILO = {
   id: 7, kind: "discussion", lang: "en", title: "Merlin or Morgana?", author: OTRA, author_role: "fan", created_at: hace(9), last_post_at: hace(1),
   post_count: 2, hidden: false, locked: false, ranking: null, nomination: null, candidates: [],
-  posts: [comentario(1, "Who wins a duel?", OTRA), comentario(2, "Morgana, by cunning.", OTRA)],
+  posts: [comentario(1, "Who wins a duel?", OTRA), {
+    ...comentario(2, "Morgana, by cunning.", OTRA),
+    image: { id: 33, status: "published", url: "/icon.svg", width: 64, height: 64, alt: "Morgana with a raven" },
+  }],
 };
 const cartera = (n: number) => `rReporta${"ABCDEFG"[n]}XXXXXXXXXXXXXXXXXXXXXXXXX`;
 const SENALES = {
@@ -244,11 +247,14 @@ test("en comentarios y en un hilo se reporta lo ajeno, no lo propio", async () =
     await captura(pagina, "comentarios-celular", ".comments");
     await pagina.goto(`${SITIO}/en/forum/thread/7`, { waitUntil: "networkidle" });
     await pagina.locator("#m1 .report-flag").click();
-    await pagina.locator("#m2 .report-flag").click();
-    await pagina.locator('#m2 .report-flag[data-enviado="true"]').waitFor();
+    // El fan art de un mensaje lleva su propia bandera.
+    await pagina.locator("#m2 .fan-art .report-flag").click();
+    await pagina.locator("#m2 .post-actions .report-flag").click();
+    await pagina.waitForFunction(() => document.querySelectorAll('#m2 .report-flag[data-enviado="true"]').length === 2);
     assert.deepEqual(mandados, [
       { kind: "post", id: 2, page: RANKING, lang: "en" },
       { kind: "thread", id: 7, page: "/en/forum/thread/7", lang: "en" },
+      { kind: "image", id: 33, page: "/en/forum/thread/7", lang: "en" },
       { kind: "post", id: 2, page: "/en/forum/thread/7", lang: "en" },
     ]);
     await revisar(pagina, "el hilo");

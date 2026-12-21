@@ -36,6 +36,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/REGIONES.md](docs/REGIONES.md) | Sibling rankings by region and the one that groups them: the five choices, how it adds up and what's missing. |
 | [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md) | Step by step to open Vercel, Render and Neon and publish. |
 | [docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md) | The forum and each ranking's cycle, from nomination to the final list with its fingerprint on XRPL. |
+| [docs/IMAGENES.md](docs/IMAGENES.md) | Fan images: profile photos and fan art, reviewed before publishing. Off for now; [how to turn them on](docs/GUIA_IMAGENES.md). |
 | [docs/HISTORICO.md](docs/HISTORICO.md) | The Archive: how every closed season ended, archived rankings and what isn't kept. |
 | [docs/CATALOGOS.md](docs/CATALOGOS.md) | The founding catalogs, with their titles and texts. |
 | [docs/POSTULADO_TIPO.md](docs/POSTULADO_TIPO.md) | What a nominee is (a candidate with its full label). |

@@ -59,3 +59,5 @@ services:
       # antes de abrir al público lo revisa un abogado.
       - key: VR_REPORTE_RAPIDO
         sync: false
+      # Las imágenes de los fans (docs/IMAGENES.md) están APAGADAS: sus variables
+      # no van aquí a propósito. Se agregan a mano con docs/GUIA_IMAGENES.md.

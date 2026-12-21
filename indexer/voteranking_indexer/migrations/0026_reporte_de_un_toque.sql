@@ -18,9 +18,8 @@ CREATE TABLE daily_salts (
 
 CREATE TABLE quick_reports (
     id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    -- 'image' espera a las fotos y el fan art: todavía no hay imágenes que reportar.
     target_kind  text NOT NULL CHECK (target_kind IN ('ranking', 'candidate', 'thread', 'post', 'image')),
-    -- rankings, ranking_candidates, forum_threads o forum_posts, según el tipo.
+    -- rankings, ranking_candidates, forum_threads, forum_posts o fan_images, según el tipo.
     target_id    bigint NOT NULL,
     page         text NOT NULL DEFAULT '',
     lang         text NOT NULL DEFAULT '',
