@@ -1,4 +1,4 @@
-"""Reacciones a un mensaje y el favorito que defiende (migración 0021), contra PostgreSQL de verdad."""
+"""Reacciones a un mensaje y el favorito que defiende (migración 0022), contra PostgreSQL de verdad."""
 
 from datetime import timedelta
 
@@ -108,3 +108,13 @@ def test_threads_by_support_and_the_route(store, forum):  # noqa: F811
     assert api.post(path, json={"kind": "fun"}).status_code == 401
     listed = api.get("/foro/hilos", params={"sort": "support"}).json()
     assert [(t["id"], t["support"]) for t in listed] == [(one["id"], 1), (two["id"], 0)]
+
+
+def test_a_closed_account_takes_its_reactions_along(forum):  # noqa: F811
+    ana, beto = enter(forum, FANS[0], NOW), enter(forum, FANS[1], NOW)
+    tid = forum.create_thread(ana, "discussion", "Hilo", "Hola", now=NOW)["id"]
+    forum.reply(beto, tid, "Escribí algo", now=later(1))  # así su fila se queda
+    post = forum.thread(tid)["posts"][0]["id"]
+    forum.react(beto, post, "fun", now=later(1))
+    assert forum.set_age(beto, 12, later(2)) is None
+    assert forum.thread(tid)["posts"][0]["reactions"] == {}

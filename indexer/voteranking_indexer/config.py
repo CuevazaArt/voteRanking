@@ -87,6 +87,12 @@ class Settings:
     # Vercel). Con ella puesta, el lector solo acepta escrituras del foro y
     # del contacto que llegan por el puente. Sin ella, acepta como antes.
     bridge_key: str = field(default="", repr=False)
+    # El sitio que se nombra en lo que firma la wallet para entrar (auth.py).
+    site_domain: str = "voteranking.vercel.app"
+    # La API Key pública de la app de Xaman, la misma que usa la web
+    # (NEXT_PUBLIC_XAMAN_API_KEY). Con ella se entra con una sola firma y el
+    # comprobante de Xaman (receipts.py). Sin ella, la web pide dos, como antes.
+    xaman_api_key: str = ""
     # Mostrar /docs y /openapi.json. Apagado por omisión en producción.
     api_docs: bool = False
     # Freno de lecturas y caché corto (limits.py, cache.py; hallazgo A3).
@@ -128,6 +134,8 @@ class Settings:
             forum_practice=os.environ.get("VR_FORUM_PRACTICE", "").lower() in {"1", "true", "si", "sí"},
             contact_secret=os.environ.get("VR_CONTACT_SECRET", ""),
             bridge_key=os.environ.get("VR_BRIDGE_KEY", "").strip(),
+            site_domain=os.environ.get("VR_SITE_DOMAIN", "").strip() or "voteranking.vercel.app",
+            xaman_api_key=os.environ.get("VR_XAMAN_API_KEY", "").strip(),
             api_docs=os.environ.get("VR_API_DOCS", "").lower() in {"1", "true", "si", "sí"},
             reads_per_minute=int(os.environ.get("VR_LECTURAS_POR_MINUTO", "300")),
             searches_per_minute=int(os.environ.get("VR_BUSQUEDAS_POR_MINUTO", "40")),
@@ -158,6 +166,15 @@ class Settings:
         if self.contact_secret:
             return self.contact_secret
         return hashlib.sha256(f"voteranking-contacto:{self.database_url}".encode()).hexdigest()
+
+    def sign_in_proof(self):
+        """Quien revisa la firma única, o None si no está configurado. Para que
+        la compruebe este servidor, se cambia aquí (docs/CUENTA.md)."""
+        if not self.xaman_api_key:
+            return None
+        from .receipts import XamanReceipts
+
+        return XamanReceipts(self.xaman_api_key, self.chains[0])
 
     def fetch_tx(self):
         """Lee una transacción de XRPL por su hash (para comprobar la huella de una lista)."""

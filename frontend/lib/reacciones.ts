@@ -5,7 +5,7 @@ import type { Candidato, Post, Reaccion } from "./forum.ts";
 
 type Reacciones = Pick<Post, "reactions" | "reacted" | "support">;
 
-/** ¿El lector sabe guardar reacciones y favoritos? (migración 0021) */
+/** ¿El lector sabe guardar reacciones y favoritos? (migración 0022) */
 export const admiteReacciones = (post: Pick<Post, "reactions">) => post.reactions !== undefined;
 
 /** Cómo queda un mensaje al poner o quitar una reacción, antes de que conteste el servidor. */

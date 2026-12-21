@@ -114,6 +114,8 @@ export default function VoteSheet({
     const amount = paymentDrops(choice, wallet.chain.minPayment);
     setStep("sign"); setPrompt(null); setError(""); setTx(undefined);
     try {
+      // El servidor confirma que esta cuenta puede pagar (docs/CUENTA.md).
+      if (choice.action === "paid") await wallet.askToPay();
       const result = await wallet.connector.signVote(
         { chain: wallet.chain, projectAccount, community, ranking, candidate: row.candidate, amount, move },
         (p) => { if (live()) setPrompt(p); },
@@ -273,7 +275,19 @@ export default function VoteSheet({
             </div>
           )}
 
-          {step === "choose" && wallet.account && (
+          {/* Con el voto oculto, el sitio no sabe qué ofrecerle a quien no abrió su
+              sesión: ofrecer "gratis" a ciegas mandaría un pago que no cuenta. */}
+          {step === "choose" && wallet.account && status.hidden && (
+            <div className="choices">
+              <p>{todos.cuenta.oculto.entra}</p>
+              <button type="button" onClick={() => void wallet.connect()} disabled={wallet.busy} {...acercarse}>
+                {wallet.busy ? t.conectar.conectando : todos.cuenta.estado.vencida}
+              </button>
+              {wallet.error && <p className="sheet-error" role="alert">{wallet.error}</p>}
+            </div>
+          )}
+
+          {step === "choose" && wallet.account && !status.hidden && (
             <ul className="choices">
               {!practice && !statusKnown && (
                 <li className="note">{t.opciones.sinLector}</li>
@@ -296,7 +310,9 @@ export default function VoteSheet({
                       {t.opciones.moverEspera(nameOf(choice.from), waitText(choice.availableAt - now, todos.tiempo))}
                     </p>
                   ))}
-                  {choice.action === "paid" && (choice.available ? (
+                  {choice.action === "paid" && (wallet.member?.age === "teen" ? (
+                    <p className="note">{todos.cuenta.edad.sinPagos}</p>
+                  ) : choice.available ? (
                     <>
                       <button type="button" className={choices[0] === choice ? undefined : "secondary"} onClick={() => void cast(choice)}>
                         {t.opciones.pagado(formatXrp(choice.costDrops, todos.localidad))}

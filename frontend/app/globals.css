@@ -580,9 +580,56 @@ html[data-animaciones="pausadas"] *::after {
   min-height: 44px; padding: 6px 14px; font-size: 0.9rem; color: var(--text);
   background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px;
 }
-.wallet-on { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
-.wallet-on .link-button { min-height: 44px; padding: 4px 10px; }
-.wallet-on code { font-size: 0.85rem; }
+
+/* La cuenta del fan (components/Cuenta.tsx, docs/CUENTA.md). */
+.avatar { display: block; flex: none; border-radius: 50%; }
+.wallet-slot { position: relative; }
+.account-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 4px 5px; text-align: left; }
+.account-who { display: grid; line-height: 1.2; min-width: 0; }
+.account-name { max-width: 13ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.account-state { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: 0.8rem; font-weight: 400; }
+/* El punto acompaña al estado escrito; nunca es la única señal. */
+.account-dot { width: 9px; height: 9px; flex: none; border-radius: 50%; background: #5edb8b; }
+[data-estado="vencida"] .account-dot, .account-state[data-estado="vencida"] .account-dot { background: none; border: 2px solid var(--gold); }
+.account-error {
+  position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; width: max-content; max-width: min(300px, 80vw);
+  padding: 10px 12px; font-size: 0.9rem; color: var(--text);
+  background: var(--panel-2); border: 1px solid var(--rosa); border-radius: 12px;
+}
+.account-sheet, .age-sheet { max-width: 480px; }
+.account-sheet h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.account-head { display: flex; align-items: center; gap: 14px; }
+.account-head h2 { overflow-wrap: anywhere; }
+.account-head .account-state { font-size: 0.95rem; }
+.account-again { display: grid; gap: 10px; justify-items: start; border-left: 4px solid var(--gold); padding-left: 12px; }
+.account-nick { display: grid; gap: 6px; }
+.account-nick label, .age-sheet label { font-weight: 700; }
+.account-row { display: flex; gap: 8px; }
+.account-row input { flex: 1; min-width: 0; }
+.account-switch { display: grid; gap: 6px; }
+/* El botón entero prende y apaga: el dibujo solo muestra cómo está. */
+button.switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px;
+  padding: 8px 12px; text-align: start; font-weight: 700; color: var(--text);
+  background: rgba(0, 0, 0, 0.25); border: 1px solid var(--line-campo); border-radius: 12px; box-shadow: none;
+}
+.switch-track {
+  flex: none; width: 48px; height: 28px; padding: 3px; border-radius: 999px;
+  border: 2px solid var(--muted); display: flex; align-items: center; transition: background 0.15s;
+}
+.switch-track > span { width: 18px; height: 18px; border-radius: 50%; background: var(--muted); transition: transform 0.15s; }
+.switch[aria-checked="true"] .switch-track { border-color: var(--gold); background: var(--gold); }
+.switch[aria-checked="true"] .switch-track > span { background: var(--tinta); transform: translateX(20px); }
+@media (forced-colors: active) { .switch-track > span { background: ButtonText; } }
+@media (prefers-reduced-motion: reduce) { .switch-track, .switch-track > span { transition: none; } }
+.account-address code { overflow-wrap: anywhere; font-size: 0.95rem; }
+.account-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.sheet-body .account-copy { margin-top: 6px; }
+.age-sheet .age-field { width: 6ch; font-size: 1.4rem; text-align: center; }
+.account-note:empty { display: none; }
+/* Una persona en medio de un texto: avatar y apodo (components/Identidad.tsx). */
+.identidad { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
+.identidad-apodo { color: var(--text); overflow-wrap: anywhere; }
 .link-button {
   min-height: 32px; padding: 4px 6px; font-weight: 600; color: var(--link);
   background: none; border-radius: 6px; text-decoration: underline; text-underline-offset: 3px;
@@ -975,7 +1022,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 
 .forum-form { display: grid; gap: 6px; max-width: 70ch; margin: 14px 0; }
 .forum-form label { font-weight: 600; margin-top: 6px; }
-.forum-form input, .forum-form textarea, .forum-form select {
+.forum-form input, .forum-form textarea, .forum-form select, .account-row input, .age-field {
   font: inherit; color: var(--text); background: rgba(0, 0, 0, 0.35);
   border: 1px solid var(--line-campo); border-radius: 10px; padding: 10px 12px; min-height: 44px;
 }
@@ -1206,8 +1253,6 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 }
 
 /* La dirección de la wallet lleva a "Mis votos" sin hacer crecer la cabecera. */
-.wallet-mine { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); text-underline-offset: 3px; }
-.wallet-mine:hover code, .wallet-mine:focus-visible code { color: var(--gold); }
 
 /* La página "Mis votos". */
 .my-summary {

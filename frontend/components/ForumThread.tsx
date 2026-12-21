@@ -6,6 +6,7 @@ import {
 import { CampoDeRespuesta, ContestaA, Respuestas, useRecorrido, type Recorrido } from "@/components/Conversacion";
 import { Bandos, colorDelFavorito, Defiende, ElegirFavorito } from "@/components/Favorito";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
+import Identidad, { useNombre } from "@/components/Identidad";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import Reacciones from "@/components/Reacciones";
 import { colorDelHilo, DibujoDelHilo } from "@/components/ThreadCard";
@@ -20,7 +21,6 @@ import {
 import { medir } from "@/components/Medicion";
 import { CuerpoDelMensaje, MarcaDeSancion } from "@/components/EstadoDelMensaje";
 
-const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 const SIN_NUEVOS: ReadonlySet<number> = new Set();
 
 /** Lo que había leído esta persona antes de esta visita, y anota la de ahora.
@@ -238,6 +238,7 @@ function PostItem({ post, presenta, now, thread, nuevo, recorrido, reacciona, re
   const c = todos.foro.conversacion;
   const decir = useDecir();
   const mod = can(member, "moderator");
+  const nombre = useNombre(post.author);
   const [reporting, setReporting] = useState(false);
   const [note, setNote] = useState("");
   const traducible = useTraducible("post", post.id, post.lang);
@@ -255,7 +256,7 @@ function PostItem({ post, presenta, now, thread, nuevo, recorrido, reacciona, re
   return (
     <li className={`post${post.hidden ? " is-hidden" : ""}${nuevo ? " is-new" : ""}`} id={`m${post.id}`} tabIndex={-1}>
       <p className="post-meta">
-        <code>{short(post.author)}</code>
+        <Identidad address={post.author} />
         {post.mine && <span className="tag-you">{c.tu}</span>}
         {/* Quien abrió el hilo: se reconoce en medio de una conversación larga. */}
         {!presenta && !post.mine && thread.kind !== "comments" && post.author === thread.author && <span className="tag-author">{c.autor}</span>}
@@ -287,7 +288,7 @@ function PostItem({ post, presenta, now, thread, nuevo, recorrido, reacciona, re
         <div className="post-actions">
           {responder && !campo && (
             <button type="button" className="link-button reply-button" onClick={responder}>
-              {c.responder}<span className="sr-only"> ({short(post.author)})</span>
+              {c.responder}<span className="sr-only"> ({nombre})</span>
             </button>
           )}
           {post.mine && <button type="button" className="link-button" onClick={withdraw}>{t.retirar}</button>}

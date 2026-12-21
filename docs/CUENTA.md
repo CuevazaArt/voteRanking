@@ -1,0 +1,91 @@
+# La cuenta del fan
+
+Conectar la wallet abre la cuenta. Mirar, buscar y leer nunca la piden.
+
+## 1. Lo que decidió Juan (21 de diciembre de 2026)
+
+1. **"Una sola firma".** La misma firma, sin pago, conecta la wallet y abre la sesión. Antes eran dos. Votar sigue pidiendo su propia firma de pago.
+2. **"Xaman por ahora".** En la alpha, la firma la comprueba Xaman y nuestro servidor revisa el comprobante que emite. Que la compruebe nuestro servidor queda **para antes de la red principal**.
+3. **"Apodo y avatar"** en lugar de la dirección. La foto propia no está decidida.
+4. **"13 y 18".** 13 años para tener cuenta y 18 para pagar, **sujeto a la revisión del abogado**.
+
+## 2. Por qué hace falta un comprobante
+
+En el navegador, Xaman solo acepta solicitudes nuestras después de que la persona ya firmó con ellos (su inicio de sesión OAuth2). Pedir además nuestro reto son dos firmas. La única forma de que nuestro texto sea lo primero que se firma es crear la solicitud desde el servidor, con el "API Secret" de Xaman, y eso obliga a mover también los pagos: es lo que queda para antes de la red principal.
+
+Mientras, el recorrido es este:
+
+1. La web pide un **reto** al lector: un número de un solo uso que vence en 10 minutos.
+2. Se abre la ventana de Xaman con el reto y la red de prueba en la solicitud. La persona firma una vez.
+3. Xaman entrega un **comprobante** (un JWT firmado con su llave privada). La web lo manda al lector.
+4. El lector lo revisa con las **llaves públicas** de Xaman y abre la sesión. Aquí no se guarda ningún secreto de Xaman, y el comprobante tampoco: solo su huella, para que no sirva dos veces.
+
+## 3. Qué se revisa (`receipts.py`)
+
+| Se revisa | Qué frena |
+| --- | --- |
+| La firma, solo RS256 y con las llaves públicas de Xaman | Un comprobante inventado, cambiado o firmado con otro método |
+| El emisor y la app para la que se emitió | Uno de otro sitio que también usa Xaman |
+| El vencimiento, y que sea **posterior** al reto | Uno viejo, o robado del navegador (duran 24 horas) |
+| El reto, si el comprobante lo trae | Uno de otro intento |
+| Uso único del reto y del comprobante | Repetir una firma |
+| La red | Uno de la red principal |
+| La cuenta: bien formada, confirmada por Xaman y que exista en la red | Una cuenta que la persona no controla |
+
+En la web, un enlace con el comprobante de otra persona no hace nada: solo se atiende la respuesta a una firma que pidió ese mismo navegador.
+
+La **firma directa** (`auth.py`) sigue en pie para wallets que firman sin intermediario. Su texto va ahora en inglés y nombra el sitio y la red, así una firma hecha para otro dominio no entra.
+
+**Lo que se acepta al confiar en Xaman:** si alguien controlara el inicio de sesión de Xaman, podría entrar como cualquier wallet, la del admin incluida. No podría votar ni mover fondos: eso siempre lo firma la wallet.
+
+### Cambiar de comprobador
+
+`Forum` solo conoce la forma `SignInProof` (una función `check`). Para que compruebe nuestro servidor: escribir otra clase con esa forma y devolverla en `Settings.sign_in_proof()`. Las rutas, la base y las pantallas no cambian. Del lado de la web, el conector cambia lo que hace `signInOnce`.
+
+## 4. La sesión
+
+- Dura 30 días (12 horas para el equipo). La cookie es del sitio y el código de la página no la puede leer.
+- Xaman olvida la firma a las **24 horas**. La cuenta sigue abierta para leer y escribir, y la cabecera dice "Sign in again": para votar se firma una vez más. Este límite es de Xaman; se quita cuando los pagos se creen desde el servidor.
+- **Salir** es uno solo: cierra la sesión y desconecta la wallet en ese navegador. Los votos se quedan.
+
+## 5. Avatar y apodo
+
+- **Avatar** (`frontend/lib/avatar.ts`): una criatura original que sale de la dirección. La misma wallet lleva siempre la misma. No se guarda en ningún lado. No muestra la dirección, pero quien ya la tiene puede calcular el dibujo: no es un disfraz.
+- **Apodo** (`account.py`): sale al azar ("Violet Axolotl"), es único y se puede cambiar una vez al día. Borrarlo se puede siempre: se borra de verdad y sale otro al azar.
+- Dos apodos que se leen igual cuentan como el mismo ("Ana Luz", "ana-luz", "4na Luz"). No se aceptan nombres del equipo ni de una lista corta de personas famosas, que **no puede ser completa**: lo que falte lo cambia el equipo en Moderación, "Reset a nickname".
+- Es comodidad, no anonimato. La hoja de la cuenta lo dice: los votos son públicos en XRPL.
+
+**Para mostrar a una persona en cualquier página:**
+
+```tsx
+<Identidad address={post.author} />      // avatar y apodo, en línea
+<Avatar address={wallet} size={88} />    // solo el dibujo
+avatarSvg(wallet)                        // para imágenes de compartir
+```
+
+`Identidad` junta las consultas de toda la página y, si alguien no tiene cuenta, muestra la dirección abreviada.
+
+## 6. La edad
+
+- Se pregunta una vez, al abrir la cuenta, con un campo vacío: "How old are you, in years?". Ningún texto dice qué respuesta deja pasar.
+- Se guarda **el rango** (13 a 17, o 18 o más), nunca la edad ni la fecha. Se puede corregir a los 30 días.
+- Con menos de 13 no hay cuenta. No se guarda la respuesta: se cierra la sesión y se borra la cuenta recién creada. Ese navegador no ofrece abrir otra durante un día.
+- Con 13 a 17 se vota gratis y se escribe, pero no se paga: ni votos pagados ni apoyos.
+
+**Qué alcanza a frenar el sitio y qué no.** Antes de cada pago, la web le pide permiso al servidor, que lo niega si la cuenta no dijo tener 18 o más. Eso frena los pagos hechos **desde nuestra web**. No frena un pago enviado directo a la cuenta del proyecto desde cualquier wallet, porque ese va por XRPL y no pasa por nosotros. Tampoco comprueba que la edad sea cierta. Hoy el lector cuenta esos pagos directos con las reglas de siempre: dejar de contarlos sería una regla nueva, y decide Juan.
+
+Ocultar los votos en el sitio es otro interruptor de la cuenta: [VOTO_OCULTO.md](VOTO_OCULTO.md).
+
+## 7. Encenderlo
+
+1. **Render**, servicio `voteranking-lector` → Environment → `VR_XAMAN_API_KEY`, con el mismo valor que `NEXT_PUBLIC_XAMAN_API_KEY` en Vercel. No es secreta. El "API Secret" no se usa ni se guarda.
+2. Publicar el lector (al fusionar a `main`). La migración `0019` se aplica sola.
+
+Sin esa variable, o con un lector anterior, la web usa el método de dos firmas: nada se rompe. Si el sitio cambia de dominio, se pone en `VR_SITE_DOMAIN`.
+
+## 8. Lo que falta verificar
+
+- **Con Xaman de verdad**, en Testnet: que el comprobante traiga `state`, `client_id` y `network_type` como dice su documentación. Las pruebas usan llaves y un Xaman de mentira. Si falta algo, el lector lo escribe en su registro ("Comprobante de Xaman sin el dato…") y no deja entrar.
+- En el celular, la vuelta desde la app de Xaman a la página.
+- Los apodos y textos en japonés, coreano, portugués y alemán, con una persona nativa.
+- El abogado: edades, la pregunta, y el borrador [legal/borrador-cuenta-y-edad.md](legal/borrador-cuenta-y-edad.md).

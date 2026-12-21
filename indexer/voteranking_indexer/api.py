@@ -67,6 +67,28 @@ class NewPost(BaseModel):
     backs: str | None = Field(default=None, max_length=64)
 
 
+class SignedOnce(BaseModel):
+    nonce: str = Field(max_length=64)
+    receipt: str = Field(max_length=8000)
+
+
+class Age(BaseModel):
+    years: int
+
+
+class Nickname(BaseModel):
+    nickname: str = Field(max_length=100)
+
+
+class HideVotes(BaseModel):
+    hidden: bool
+
+
+class NicknameReset(BaseModel):
+    address: str = Field(max_length=64)
+    reason: str = Field(max_length=1000)
+
+
 class NewComment(BaseModel):
     body: str = Field(max_length=4000)
     reply_to: int | None = None
@@ -219,6 +241,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
             store.pool, chain=settings.chains[0], admin_wallets=settings.admin_wallets,
             practice_login=settings.forum_practice, project_account=settings.project_account,
             vote_rules=store.rules, fetch_tx=settings.fetch_tx(), fetch_account=settings.fetch_account(),
+            site=settings.site_domain, sign_in_proof=settings.sign_in_proof(),
         )
     if contact is None:
         contact = Contact(store.pool, secret=settings.contact_key())
@@ -312,7 +335,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         # El puente dice desde dónde escribe la persona. Con llave es de fiar;
         # sin llave cualquiera podría inventarla, pero es lo mismo que antes.
         visitor = request.headers.get("x-vr-visitante", "")[:64] or (request.client.host if request.client else "") or "desconocido"
-        if request.url.path == "/foro/entrar/reto":
+        if request.url.path in ("/foro/entrar/reto", "/foro/entrar/comprobante/reto"):
             limiter = challenges
         elif request.url.path.startswith("/foro/medicion"):
             # La medición va aparte: contar visitas no debe gastar el cupo del foro.
@@ -348,6 +371,10 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     def viewer(authorization: str | None) -> dict | None:
         return forum.session(token(authorization))
+
+    def owner(authorization: str | None) -> str:
+        """La wallet de quien pregunta, con su sesión abierta."""
+        return forum._require(viewer(authorization))["address"]
 
     def with_ranking(thread: dict, lang: str | None) -> dict:
         """El ranking de un hilo, con su pregunta en el idioma de la página."""
@@ -402,16 +429,18 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def wallet(
         community: str, ranking: str, wallet: str, chain: str = "xrpl-testnet"
     ) -> dict:
-        return store.wallet_status(wallet, community, ranking, chain)
+        """Cómo va una wallet en un ranking. Con el voto oculto solo dice `hidden`;
+        su dueño lo ve completo en /foro/cuenta/votos/{comunidad}/{ranking}."""
+        return store.public_wallet_status(wallet, community, ranking, chain)
 
     @app.get("/wallets/{wallet}/votes")
-    def wallet_votes(wallet: str, chain: str = "xrpl-testnet", limit: int = 30, lang: str | None = None) -> dict:
-        """Los rankings donde una wallet tiene votos vigentes esta temporada
-        (la página "Mis votos"). Es lo mismo que ya es público en cada ranking,
-        reunido por wallet."""
-        out = tr.localize(store.wallet_rankings(wallet[:128], chain[:64], max(1, min(limit, 50))), lang)
-        # La marca pública de una wallet expulsada por fingir ser muchos.
-        return {**out, "sanction": sanctions.status_of(wallet[:128]) if chain == forum.chain else None}
+    def wallet_votes(wallet: str, chain: str = "xrpl-testnet") -> JSONResponse:
+        """La lista de votos de una wallet ya no se le da a cualquiera: solo a su
+        dueño, con sesión, en /foro/cuenta/votos (docs/VOTO_OCULTO.md). La
+        sanción sí es pública (docs/SANCIONES.md) y se sigue diciendo."""
+        return JSONResponse(status_code=403, content={
+            "error": "owner_only", "detail": "Only its owner can see this list. Sign in with that wallet.",
+            "sanction": sanctions.status_of(wallet[:128]) if chain == forum.chain else None})
 
     @app.get("/votes/{chain}/{tx_hash}")
     def vote(chain: str, tx_hash: str) -> dict:
@@ -478,6 +507,60 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def sign_in(body: SignedChallenge) -> dict:
         return forum.verify(body.nonce, body.signed_blob)
 
+    # La firma única: conecta la wallet y abre la sesión (receipts.py).
+    @app.post("/foro/entrar/comprobante/reto")
+    def start_sign_in() -> dict:
+        return forum.start_sign_in()
+
+    @app.post("/foro/entrar/comprobante")
+    def finish_sign_in(body: SignedOnce) -> dict:
+        return forum.finish_sign_in(body.nonce, body.receipt)
+
+    # ---- La cuenta: apodo, edad y permiso para pagar (account.py) ----
+
+    @app.post("/foro/cuenta/edad")
+    def set_age(body: Age, authorization: str | None = Auth) -> dict:
+        return {"member": forum.set_age(viewer(authorization), body.years)}
+
+    @app.post("/foro/cuenta/apodo")
+    def set_nickname(body: Nickname, authorization: str | None = Auth) -> dict:
+        return {"member": forum.set_nickname(viewer(authorization), body.nickname)}
+
+    @app.delete("/foro/cuenta/apodo")
+    def delete_nickname(authorization: str | None = Auth) -> dict:
+        return {"member": forum.delete_nickname(viewer(authorization))}
+
+    # ---- Mis votos y el voto oculto (docs/VOTO_OCULTO.md) ----
+
+    @app.get("/foro/cuenta/votos")
+    def own_votes(limit: int = 30, lang: str | None = None, authorization: str | None = Auth) -> dict:
+        """Los rankings donde quien pregunta tiene votos vigentes esta temporada."""
+        address = owner(authorization)
+        out = tr.localize(store.wallet_rankings(address, forum.chain, max(1, min(limit, 50))), lang)
+        return {**out, "sanction": sanctions.status_of(address)}
+
+    @app.get("/foro/cuenta/votos/{community}/{ranking}")
+    def own_status(community: str, ranking: str, authorization: str | None = Auth) -> dict:
+        """Cómo va quien pregunta en un ranking, esté oculto o no su voto."""
+        return store.wallet_status(owner(authorization), community, ranking, forum.chain)
+
+    @app.post("/foro/cuenta/votos-ocultos")
+    def hide_votes(body: HideVotes, authorization: str | None = Auth) -> dict:
+        return {"member": forum.set_votes_hidden(viewer(authorization), body.hidden)}
+
+    @app.post("/foro/cuenta/permiso-de-pago")
+    def payment_permit(body: Address, authorization: str | None = Auth) -> dict:
+        return forum.payment_permit(viewer(authorization), body.address)
+
+    @app.post("/foro/moderacion/apodo")
+    def reset_nickname(body: NicknameReset, authorization: str | None = Auth) -> dict:
+        return forum.reset_nickname(viewer(authorization), body.address, body.reason)
+
+    @app.get("/identities")
+    def identities(wallets: str = "") -> dict:
+        """El apodo de varias wallets, separadas por comas. Es público."""
+        return {"identities": forum.identities(wallets[:3000].split(","))}
+
     @app.post("/foro/entrar/practica")
     def practice(body: Address) -> dict:
         return forum.practice_login(body.address)
@@ -497,10 +580,13 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/foro/yo")
     def me(authorization: str | None = Auth) -> dict:
         member = viewer(authorization)
+        # `account`: qué sabe hacer este servidor con las cuentas. La web lo usa
+        # para seguir funcionando con un lector que todavía no lo trae.
+        rules = forum.account_rules()
         if member is None:
-            return {"member": None}
+            return {"member": None, "account": rules}
         # Su advertencia (o expulsión) por fingir ser muchos, si la tiene.
-        return {"member": {**forum.me(member), "sanction": sanctions.mine(member["address"])}}
+        return {"member": {**forum.me(member), "sanction": sanctions.mine(member["address"])}, "account": rules}
 
     @app.get("/foro/hilos")
     def threads(kind: str | None = None, community: str | None = None, ranking: str | None = None,

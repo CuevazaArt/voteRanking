@@ -208,7 +208,8 @@ export type TimelineVote = {
   community: string;
   ranking: string;
   candidate: string;
-  wallet: string;
+  /** null: su dueño oculta sus votos (docs/VOTO_OCULTO.md). */
+  wallet?: string | null;
   kind?: "free" | "paid";
   moved?: boolean; // llegó por un cambio del voto gratis
   in_force?: boolean; // false: voto gratis que después se movió a otro candidato

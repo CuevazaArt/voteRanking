@@ -58,8 +58,9 @@ from typing import Callable
 from psycopg import Connection, errors
 from psycopg_pool import ConnectionPool
 
-from . import auth, catalog, ciclo, engine, paradigma
+from . import account, auth, catalog, ciclo, engine, paradigma
 from .idiomas import BASE_LANG, SITE_LANGS
+from .receipts import ProofError, SignInProof
 
 # Los idiomas del sitio (frontend/lib/i18n). Cada hilo y cada mensaje guarda
 # en cuál se escribió, para ofrecer la traducción a quien lee en otro
@@ -94,6 +95,8 @@ MAX_LIVE_CHALLENGES = 5000
 # puede invalidar a propósito el reto que otra persona está firmando); solo
 # se descartan los más viejos cuando una wallet pasa de este número.
 MAX_LIVE_CHALLENGES_PER_WALLET = 10
+# Cuántos apodos se piden de una vez, como máximo.
+MAX_IDENTITIES = 60
 # Las wallets de la entrada de práctica empiezan así (lib/forum.ts). El
 # servidor lo exige para que nadie entre sin firmar con la dirección de otra
 # persona.
@@ -124,7 +127,7 @@ BANNED_SQL = (
 )
 
 
-# Las reacciones a un mensaje (migración 0021). Ninguna es negativa: para lo
+# Las reacciones a un mensaje (migración 0022). Ninguna es negativa: para lo
 # que no va están los reportes.
 REACTIONS = ("applause", "good_point", "convinced", "fun")
 
@@ -193,7 +196,8 @@ class Forum:
                  project_account: str = "", rules: ForumRules | None = None,
                  vote_rules: engine.Rules | None = None,
                  fetch_tx: Callable[[str], dict] | None = None,
-                 fetch_account: Callable[[str], dict] | None = None) -> None:
+                 fetch_account: Callable[[str], dict] | None = None,
+                 site: str = auth.SITE_DOMAIN, sign_in_proof: SignInProof | None = None) -> None:
         self.pool = pool
         self.chain = chain
         self.admin_wallets = frozenset(admin_wallets)
@@ -205,6 +209,10 @@ class Forum:
         self.fetch_tx = fetch_tx
         # Lee una cuenta de la cadena (para saber si su llave maestra sigue activa).
         self.fetch_account = fetch_account
+        # El sitio que se nombra en lo que firma la wallet.
+        self.site = site
+        # Quien revisa la firma única (receipts.py). Sin él, solo la firma directa.
+        self.sign_in_proof = sign_in_proof
 
     # ================= Sesión =================
 
@@ -212,7 +220,7 @@ class Forum:
         """Un reto para que la wallet lo firme."""
         if not _ADDRESS.match(address or ""):
             raise ForumError(422, "bad_address", "That doesn't look like an XRPL address")
-        ch = auth.new_challenge(address, _now(now))
+        ch = auth.new_challenge(address, _now(now), site=self.site, chain=self.chain)
         with self.pool.connection() as conn:
             # Limpieza de paso: los retos vencidos ya no sirven.
             conn.execute("DELETE FROM auth_challenges WHERE expires_at < %s", (_now(now) - timedelta(days=1),))
@@ -223,10 +231,7 @@ class Forum:
                 " ORDER BY created_at DESC, nonce OFFSET %s)",
                 (self.chain, address, MAX_LIVE_CHALLENGES_PER_WALLET - 1),
             )
-            live = conn.execute("SELECT count(*) AS n FROM auth_challenges WHERE used_at IS NULL AND expires_at > %s",
-                                (_now(now),)).fetchone()["n"]
-            if live >= MAX_LIVE_CHALLENGES:
-                raise ForumError(429, "busy", "Too many sign-ins are in progress. Try again in a few minutes.")
+            self._room_for_challenge(conn, _now(now))
             conn.execute(
                 "INSERT INTO auth_challenges (nonce, chain, address, message, created_at, expires_at) "
                 "VALUES (%s, %s, %s, %s, %s, %s)",
@@ -237,16 +242,67 @@ class Forum:
             "memo": auth.challenge_memo(ch.message),
         }
 
+    @staticmethod
+    def _room_for_challenge(conn: Connection, now: datetime) -> None:
+        live = conn.execute("SELECT count(*) AS n FROM auth_challenges WHERE used_at IS NULL AND expires_at > %s",
+                            (now,)).fetchone()["n"]
+        if live >= MAX_LIVE_CHALLENGES:
+            raise ForumError(429, "busy", "Too many sign-ins are in progress. Try again in a few minutes.")
+
+    def start_sign_in(self, now: datetime | None = None) -> dict:
+        """El primer paso de la firma única: un número de un solo uso. Todavía no
+        se sabe qué wallet va a firmar."""
+        if self.sign_in_proof is None:
+            raise ForumError(404, "single_off", "Signing in with one signature isn't set up on this server")
+        now = _now(now)
+        nonce, expires = auth.new_nonce(), now + auth.CHALLENGE_TTL
+        with self.pool.connection() as conn:
+            conn.execute("DELETE FROM auth_challenges WHERE expires_at < %s", (now - timedelta(days=1),))
+            self._room_for_challenge(conn, now)
+            conn.execute(
+                "INSERT INTO auth_challenges (nonce, chain, message, created_at, expires_at, method) "
+                "VALUES (%s, %s, '', %s, %s, 'receipt')", (nonce, self.chain, now, expires))
+        return {"nonce": nonce, "expires_at": _iso(expires)}
+
+    def finish_sign_in(self, nonce: str, proof: str, now: datetime | None = None) -> dict:
+        """Revisa el comprobante de la firma única y abre la sesión."""
+        if self.sign_in_proof is None:
+            raise ForumError(404, "single_off", "Signing in with one signature isn't set up on this server")
+        now = _now(now)
+        gone = ForumError(401, "bad_challenge", "The challenge expired or was already used. Try again.")
+        with self.pool.connection() as conn:
+            row = conn.execute(
+                "SELECT created_at FROM auth_challenges WHERE nonce = %s AND method = 'receipt' "
+                "AND used_at IS NULL AND expires_at > %s AND chain = %s", (nonce, now, self.chain)).fetchone()
+        if row is None:
+            raise gone
+        # Fuera de la base: revisar puede pedirle a Xaman sus llaves públicas.
+        try:
+            proven = self.sign_in_proof.check(proof, nonce=nonce, issued_after=row["created_at"], now=now)
+        except ProofError as exc:
+            raise ForumError(exc.status, exc.code, str(exc)) from exc
+        self._check_account(proven.address)
+        with self.pool.connection() as conn:
+            try:
+                used = conn.execute(
+                    "UPDATE auth_challenges SET used_at = %s, proof_hash = %s WHERE nonce = %s "
+                    "AND used_at IS NULL RETURNING nonce", (now, proven.proof_hash, nonce)).fetchone()
+            except errors.UniqueViolation as exc:
+                raise gone from exc
+            if used is None:
+                raise gone
+            return self._open_session(conn, proven.address, "receipt", now)
+
     def verify(self, nonce: str, signed_blob: str, now: datetime | None = None) -> dict:
         """Revisa el reto firmado y abre una sesión."""
         now = _now(now)
         try:
-            address, text = auth.read_signed_challenge(signed_blob)
+            address, text = auth.read_signed_challenge(signed_blob, self.chain)
         except auth.AuthError as exc:
             raise ForumError(401, "bad_signature", str(exc)) from exc
         with self.pool.connection() as conn:
             row = conn.execute(
-                "UPDATE auth_challenges SET used_at = %s WHERE nonce = %s AND used_at IS NULL "
+                "UPDATE auth_challenges SET used_at = %s WHERE nonce = %s AND method = 'wallet' AND used_at IS NULL "
                 "AND expires_at > %s AND chain = %s RETURNING address, message",
                 (now, nonce, now, self.chain),
             ).fetchone()
@@ -254,11 +310,14 @@ class Forum:
                 raise ForumError(401, "bad_challenge", "The challenge expired or was already used. Try again.")
             if row["address"] != address or row["message"] != text:
                 raise ForumError(401, "bad_challenge", "The signature doesn't match this challenge")
-            self._check_master_key(address)
+            if not auth.challenge_is_for(text, self.site, self.chain):
+                raise ForumError(401, "bad_challenge", "The signature was made for another site")
+            self._check_account(address, master_key=True)
             return self._open_session(conn, address, "wallet", now)
 
-    def _check_master_key(self, address: str) -> None:
-        """La firma usa la llave maestra: la cuenta debe existir y no tenerla desactivada."""
+    def _check_account(self, address: str, master_key: bool = False) -> None:
+        """La cuenta debe existir en la red. Con la firma directa, que usa la llave
+        maestra, tampoco debe tenerla desactivada."""
         if self.fetch_account is None:
             return
         try:
@@ -268,7 +327,7 @@ class Forum:
         data = result.get("account_data") if isinstance(result, dict) else None
         if not data:
             raise ForumError(401, "no_account", "That account doesn't exist on the network yet. Activate it with test XRP.")
-        if int(data.get("Flags", 0)) & LSF_DISABLE_MASTER:
+        if master_key and int(data.get("Flags", 0)) & LSF_DISABLE_MASTER:
             raise ForumError(401, "master_disabled",
                              "That account turned off its master key; for now you can only sign in with it")
 
@@ -301,9 +360,11 @@ class Forum:
             # salió de ella deja de serlo (los moderadores se quedan).
             "role = CASE WHEN EXCLUDED.role = 'admin' THEN 'admin' "
             "            WHEN forum_members.role = 'admin' THEN 'fan' ELSE forum_members.role END "
-            "RETURNING id, address, role, muted_until",
+            "RETURNING id, address, role, muted_until, nickname, nickname_custom, age_range, votes_hidden",
             (self.chain, address, role, now, now),
         ).fetchone()
+        if member["nickname"] is None:
+            member["nickname"] = account.assign_nickname(conn, member["id"], now)
         token, digest = auth.new_token()
         # Equipo: 12 horas; fans: 30 días (auth.TEAM_SESSION_TTL).
         expires = now + (auth.TEAM_SESSION_TTL if member["role"] in ("moderator", "admin") else auth.SESSION_TTL)
@@ -312,7 +373,7 @@ class Forum:
             "VALUES (%s, %s, %s, %s, %s)",
             (digest, member["id"], now, expires, method),
         )
-        return {"token": token, "expires_at": _iso(expires), "member": self._member_out(member, method)}
+        return {"token": token, "expires_at": _iso(expires), "member": self._own_out(member, method)}
 
     @staticmethod
     def _member_out(row: dict, method: str | None = None) -> dict:
@@ -321,6 +382,13 @@ class Forum:
             out["practice"] = method == "practice"
         return out
 
+    @staticmethod
+    def _own_out(row: dict, method: str | None) -> dict:
+        """Lo que la propia persona ve de su cuenta. El rango de edad nunca sale en otro lado."""
+        return {**Forum._member_out(row, method), "nickname": row.get("nickname"),
+                "nickname_custom": bool(row.get("nickname_custom")), "age": row.get("age_range"),
+                "votes_hidden": bool(row.get("votes_hidden"))}
+
     def session(self, token: str | None, now: datetime | None = None) -> dict | None:
         """El miembro de una sesión vigente, o None."""
         if not token:
@@ -328,6 +396,7 @@ class Forum:
         with self.pool.connection() as conn:
             row = conn.execute(
                 "SELECT m.id, m.address, m.role, m.muted_until, m.review_required_at, m.forum_banned_at, "
+                "m.nickname, m.nickname_custom, m.nickname_set_at, m.age_range, m.age_set_at, m.votes_hidden, "
                 "s.method FROM forum_sessions s "
                 "JOIN forum_members m ON m.id = s.member_id WHERE s.token_hash = %s "
                 "AND s.revoked_at IS NULL AND s.expires_at > %s AND m.chain = %s",
@@ -336,6 +405,11 @@ class Forum:
         if row is None:
             return None
         member = dict(row)
+        if member["nickname"] is None:
+            # Entró antes de que hubiera apodos (migración 0019).
+            with self.pool.connection() as conn:
+                member["nickname"] = account.assign_nickname(conn, member["id"], _now(now))
+            member["nickname_custom"], member["nickname_set_at"] = False, _now(now)
         if member["method"] == "practice":
             # Sin firma no hay poderes de equipo, y con la práctica apagada no hay sesión.
             if not self.practice_login_enabled:
@@ -363,11 +437,132 @@ class Forum:
                          (_now(now), auth.token_hash(token)))
 
     def me(self, member: dict) -> dict:
-        out = self._member_out(member, member.get("method"))
+        out = self._own_out(member, member.get("method"))
         # La escalera de alcance (migración 0018): qué le toca a esta wallet.
         out["review_required"] = member.get("review_required_at") is not None
         out["forum_banned"] = member.get("forum_banned_at") is not None
         return out
+
+    # ================= La cuenta: apodo y edad (account.py) =================
+
+    def account_rules(self) -> dict:
+        """Lo que la web necesita saber de las cuentas de este servidor."""
+        return {"single_signature": self.sign_in_proof is not None, "pay_permit": True,
+                # La lista de votos de cada quien solo la ve su dueño, con sesión.
+                "owner_votes": True}
+
+    def set_age(self, member: dict | None, years: int, now: datetime | None = None) -> dict | None:
+        """Guarda el rango de edad, nunca la edad. Con menos de 13 no hay cuenta:
+        se cierra la sesión y no queda anotado por qué. Devuelve None en ese caso."""
+        now = _now(now)
+        member = self._require(member)
+        if not 1 <= years <= account.MAX_AGE:
+            raise ForumError(422, "bad_age", "Write your age in years, using numbers")
+        current, since = member.get("age_range"), member.get("age_set_at")
+        chosen = account.age_range(years)
+        if current is not None and chosen != current and now < since + account.AGE_AGAIN:
+            raise ForumError(409, "age_set", "You already answered this. You can change it 30 days after answering.")
+        if chosen is None:
+            self._close_account(member)
+            return None
+        if chosen != current:
+            with self.pool.connection() as conn:
+                conn.execute("UPDATE forum_members SET age_range = %s, age_set_at = %s WHERE id = %s",
+                             (chosen, now, member["id"]))
+        return self.me({**member, "age_range": chosen, "age_set_at": now})
+
+    def _close_account(self, member: dict) -> None:
+        """Quita la cuenta. Si la wallet ya había escrito algo, su fila se queda
+        (los mensajes la necesitan) pero sin apodo ni edad."""
+        with self.pool.connection() as conn:
+            conn.execute("DELETE FROM forum_sessions WHERE member_id = %s", (member["id"],))
+            conn.execute("DELETE FROM forum_reactions WHERE member_id = %s", (member["id"],))
+            conn.execute("UPDATE forum_members SET nickname = NULL, nickname_key = NULL, nickname_custom = false, "
+                         "nickname_set_at = NULL, age_range = NULL, age_set_at = NULL, votes_hidden = false "
+                         "WHERE id = %s", (member["id"],))
+            try:
+                with conn.transaction():
+                    conn.execute("DELETE FROM forum_members WHERE id = %s AND role = 'fan' AND muted_until IS NULL "
+                                 "AND review_required_at IS NULL AND forum_banned_at IS NULL", (member["id"],))
+            except errors.ForeignKeyViolation:
+                pass
+
+    def set_nickname(self, member: dict | None, raw: str, now: datetime | None = None) -> dict:
+        now = _now(now)
+        member = self._require(member)
+        try:
+            name = account.clean_nickname(raw)
+        except account.NicknameError as exc:
+            raise ForumError(422, exc.code, str(exc)) from exc
+        if name == member.get("nickname"):
+            return self.me(member)
+        since = member.get("nickname_set_at")
+        if member.get("nickname_custom") and since is not None and now < since + account.NICKNAME_AGAIN:
+            raise ForumError(429, "nickname_soon", "You can change your nickname once a day. You can delete it anytime.")
+        with self.pool.connection() as conn:
+            try:
+                conn.execute(
+                    "UPDATE forum_members SET nickname = %s, nickname_key = %s, nickname_custom = true, "
+                    "nickname_set_at = %s WHERE id = %s",
+                    (name, account.nickname_key(name), now, member["id"]))
+            except errors.UniqueViolation as exc:
+                raise ForumError(409, "nickname_taken", "Someone already has that nickname, or one that reads the same") from exc
+        return self.me({**member, "nickname": name, "nickname_custom": True})
+
+    def delete_nickname(self, member: dict | None, now: datetime | None = None) -> dict:
+        """Borra el apodo de verdad y pone otro al azar. Se puede siempre."""
+        now = _now(now)
+        member = self._require(member)
+        with self.pool.connection() as conn:
+            name = account.assign_nickname(conn, member["id"], now)
+        return self.me({**member, "nickname": name, "nickname_custom": False})
+
+    def set_votes_hidden(self, member: dict | None, hidden: bool) -> dict:
+        """Prende o apaga "Hidden on voteRanking" para toda la cuenta: los votos de
+        antes y los que vengan (docs/VOTO_OCULTO.md)."""
+        member = self._require(member)
+        with self.pool.connection() as conn:
+            conn.execute("UPDATE forum_members SET votes_hidden = %s WHERE id = %s", (hidden, member["id"]))
+        return self.me({**member, "votes_hidden": hidden})
+
+    def reset_nickname(self, actor: dict | None, address: str, reason: str, now: datetime | None = None) -> dict:
+        """El equipo cambia por uno al azar un apodo ofensivo o que suplanta a alguien.
+        El apodo quitado no se copia al registro público."""
+        now = _now(now)
+        actor = self._require(actor, "moderator", now)
+        reason = _text(reason, "The reason", 3, 500)
+        with self.pool.connection() as conn:
+            target = conn.execute("SELECT id, role FROM forum_members WHERE chain = %s AND address = %s FOR UPDATE",
+                                  (self.chain, address)).fetchone()
+            if target is None:
+                raise ForumError(404, "not_found", "That wallet isn't in the forum")
+            if target["role"] != "fan" and actor["role"] != "admin":
+                raise ForumError(403, "admin_only", "Only the admin can do that to someone on the team")
+            name = account.assign_nickname(conn, target["id"], now)
+            self._log(conn, now, actor, "nickname_reset", "member", target["id"], reason, {"address": address})
+        return {"address": address, "nickname": name}
+
+    def identities(self, addresses: list[str]) -> dict[str, dict]:
+        """El apodo público de varias wallets. Las que no tienen cuenta no salen."""
+        wanted = list(dict.fromkeys(a for a in addresses if _ADDRESS.match(a)))[:MAX_IDENTITIES]
+        if not wanted:
+            return {}
+        with self.pool.connection() as conn:
+            rows = conn.execute("SELECT address, nickname FROM forum_members WHERE chain = %s "
+                                "AND address = ANY(%s) AND nickname IS NOT NULL", (self.chain, wanted)).fetchall()
+        return {r["address"]: {"nickname": r["nickname"]} for r in rows}
+
+    def payment_permit(self, member: dict | None, address: str) -> dict:
+        """¿Puede pagar esta cuenta? La web lo pregunta justo antes de cada pago.
+        Un pago directo en XRPL no pasa por aquí (account.py)."""
+        member = self._require(member)
+        if member["address"] != address:
+            raise ForumError(409, "wrong_wallet", "You're signed in with another wallet. Sign out and connect this one.")
+        if member.get("age_range") is None:
+            raise ForumError(403, "age_required", "Tell us your age to use your account")
+        if member["age_range"] != "adult":
+            raise ForumError(403, "pay_age", "Payments aren't available for this account. Your free vote still counts.")
+        return {"ok": True}
 
     # ================= Permisos y límites =================
 
@@ -392,6 +587,10 @@ class Forum:
 
     def _writer(self, member: dict | None, now: datetime) -> dict:
         member = self._require(member)
+        # Sin contestar la edad la cuenta no está completa (account.py). La
+        # entrada de práctica solo existe en desarrollo y no la necesita.
+        if member.get("age_range") is None and member.get("method") != "practice":
+            raise ForumError(403, "age_required", "Tell us your age to use your account")
         muted = member.get("muted_until")
         if muted is not None and muted > now:
             raise ForumError(403, "muted", f"Your wallet is paused until {ciclo.iso(muted)}")
@@ -675,7 +874,7 @@ class Forum:
                                       self._favorite(conn, ranking_id, backs))
         return self.thread(tid, member)
 
-    # ================= El favorito y las reacciones (migración 0021) =================
+    # ================= El favorito y las reacciones (migración 0022) =================
 
     @staticmethod
     def _candidates(conn: Connection, ranking_id: int | None, posts: list[dict]) -> list[dict]:

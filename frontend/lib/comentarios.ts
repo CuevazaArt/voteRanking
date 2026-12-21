@@ -28,7 +28,7 @@ export type PaginaDeComentarios = {
   max_length: number;
   /** El lector sabe guardar a quién contesta cada comentario (migración 0020). */
   replies?: boolean;
-  /** De quiénes se puede ser favorito aquí (migración 0021). */
+  /** De quiénes se puede ser favorito aquí (migración 0022). */
   candidates?: Candidato[];
 };
 

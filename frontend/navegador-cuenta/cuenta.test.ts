@@ -1,0 +1,434 @@
+// La cuenta del fan en un navegador de verdad (docs/CUENTA.md): conectar y
+// entrar con una sola firma, la edad, el apodo y la salida.
+//
+// Usa la librería de Xaman de verdad con un Xaman de mentira: la ventana que
+// abre la contesta esta prueba, y el servidor del foro también es de mentira
+// (el de verdad se prueba en indexer/tests/test_cuenta.py). Necesita un sitio
+// compilado con una clave de Xaman, que no es la que usan las otras pruebas:
+//
+//   NEXT_PUBLIC_XAMAN_API_KEY=6b0b1c1e-0000-4000-8000-0000000000aa npm run build
+//   npm run test:cuenta
+//
+// Deja capturas en capturas/ para revisarlas a ojo.
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, type ChildProcess } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { AxeBuilder } from "@axe-core/playwright";
+
+const RAIZ = fileURLToPath(new URL("..", import.meta.url));
+const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
+const CAPTURAS = fileURLToPath(new URL("../capturas/", import.meta.url));
+const PUERTO = 3190;
+const SITIO = `http://127.0.0.1:${PUERTO}`;
+const ANA = "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh";
+const LEO = "rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe";
+const ETIQUETAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+
+let servidor: ChildProcess | null = null;
+let salida = "";
+let navegador: Browser | null = null;
+
+before(async () => {
+  mkdirSync(CAPTURAS, { recursive: true });
+  servidor = spawn(process.execPath, [NEXT, "start", "-p", String(PUERTO), "-H", "127.0.0.1"], {
+    cwd: RAIZ, env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" }, stdio: ["ignore", "pipe", "pipe"],
+  });
+  servidor.stdout?.on("data", (d) => { salida += String(d); });
+  servidor.stderr?.on("data", (d) => { salida += String(d); });
+  const limite = Date.now() + 60_000;
+  for (;;) {
+    try {
+      if ((await fetch(`${SITIO}/en`, { redirect: "manual" })).status < 500) break;
+    } catch { /* todavía no escucha */ }
+    if (servidor.exitCode !== null || Date.now() > limite) throw new Error(`el sitio compilado no arrancó:\n${salida}`);
+    await new Promise((listo) => setTimeout(listo, 300));
+  }
+  navegador = await chromium.launch();
+});
+
+after(async () => {
+  await navegador?.close();
+  servidor?.kill();
+});
+
+type Fan = { address: string; nickname: string; nickname_custom: boolean; age: string | null; votes_hidden: boolean };
+type Mundo = {
+  /** Las ventanas de Xaman que se abrieron: cada una es una firma. */
+  firmas: URL[];
+  llamadas: string[];
+  sesion: Fan | null;
+  /** Qué hace la persona en Xaman. */
+  enXaman: "firma" | "cancela";
+  cuenta: string;
+  /** false: el lector publicado hoy, que no sabe de firmas únicas ni de cuentas. */
+  nuevo: boolean;
+  falla?: { ruta: string; status: number; error: string };
+};
+
+const jwt = (sub: string) => {
+  const parte = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
+  const ahora = Math.floor(Date.now() / 1000);
+  return `${parte({ alg: "RS256" })}.${parte({ sub, iat: ahora, exp: ahora + 86_400, network_type: "TESTNET" })}.firma`;
+};
+
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
+
+async function visita(cambios: Partial<Mundo> = {}, celular = false): Promise<{ pagina: Page; mundo: Mundo; contexto: BrowserContext }> {
+  const mundo: Mundo = { firmas: [], llamadas: [], sesion: null, enXaman: "firma", cuenta: ANA, nuevo: true, ...cambios };
+  const contexto = await navegador!.newContext({
+    locale: "en", reducedMotion: "reduce",
+    ...(celular ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } }),
+  });
+  const miembro = (f: Fan | null) => f && ({ role: "fan", muted_until: null, practice: false, ...f });
+  let nonce = 0;
+  await contexto.route("**/api/forum/**", async (ruta) => {
+    const camino = new URL(ruta.request().url()).pathname.replace("/api/forum/", "");
+    const metodo = ruta.request().method();
+    mundo.llamadas.push(`${metodo} ${camino}`);
+    const dar = (json: object, status = 200) => ruta.fulfill({ status, json });
+    if (mundo.falla?.ruta === camino) return dar({ error: mundo.falla.error, detail: "nope" }, mundo.falla.status);
+    const cuerpo = ruta.request().postDataJSON() ?? {};
+    switch (camino) {
+      case "me":
+        return dar(mundo.nuevo
+          ? { member: miembro(mundo.sesion), account: { single_signature: true, pay_permit: true, owner_votes: true } }
+          : { member: null });
+      case "sign-in/receipt/challenge":
+        nonce += 1;
+        return dar({ nonce: `reto-${nonce}`, expires_at: new Date(Date.now() + 600_000).toISOString() });
+      case "sign-in/receipt": {
+        assert.equal(cuerpo.nonce, mundo.firmas.at(-1)?.searchParams.get("state") ?? cuerpo.nonce, "el comprobante va con su reto");
+        const { sub } = JSON.parse(Buffer.from(cuerpo.receipt.split(".")[1], "base64url").toString());
+        mundo.sesion = { address: sub, nickname: "Violet Axolotl", nickname_custom: false, age: null, votes_hidden: false };
+        return dar({ member: miembro(mundo.sesion) });
+      }
+      case "account/age":
+        if (cuerpo.years < 13) { mundo.sesion = null; return dar({ member: null }); }
+        mundo.sesion!.age = cuerpo.years < 18 ? "teen" : "adult";
+        return dar({ member: miembro(mundo.sesion) });
+      case "account/nickname":
+        Object.assign(mundo.sesion!, metodo === "DELETE"
+          ? { nickname: "Sunny Otter", nickname_custom: false } : { nickname: cuerpo.nickname, nickname_custom: true });
+        return dar({ member: miembro(mundo.sesion) });
+      case "account/votes-hidden":
+        mundo.sesion!.votes_hidden = cuerpo.hidden;
+        return dar({ member: miembro(mundo.sesion) });
+      case "sign-out":
+        mundo.sesion = null;
+        return dar({ ok: true });
+      default:
+        return dar({ error: "no_server", detail: "" }, 503);
+    }
+  });
+  // Xaman de mentira: la ventana contesta como lo hace la suya.
+  await contexto.route("https://oauth2.xumm.app/**", async (ruta) => {
+    const url = new URL(ruta.request().url());
+    if (url.pathname === "/userinfo") {
+      return ruta.fulfill({ json: { sub: mundo.cuenta, account: mundo.cuenta }, headers: CORS });
+    }
+    mundo.firmas.push(url);
+    const vuelta = `${SITIO}/en?access_token=${jwt(mundo.cuenta)}&state=${url.searchParams.get("state")}&token_type=bearer`;
+    const mensaje = mundo.enXaman === "firma"
+      ? { source: "xumm_sign_request_resolved", options: { full_redirect_uri: vuelta } }
+      : { source: "xumm_sign_request_rejected", options: { error_description: "cancelled" } };
+    return ruta.fulfill({
+      contentType: "text/html",
+      body: `<script>opener.postMessage(${JSON.stringify(JSON.stringify(mensaje))}, "*"); close();</script>`,
+    });
+  });
+  await contexto.route("https://xumm.app/**", (ruta) =>
+    ruta.fulfill({ json: { pong: true, auth: {}, jwtData: { sub: mundo.cuenta } }, headers: CORS }));
+  const pagina = await contexto.newPage();
+  return { pagina, mundo, contexto };
+}
+
+async function llegar(pagina: Page, ruta = "/en") {
+  await pagina.goto(`${SITIO}${ruta}`, { waitUntil: "networkidle" });
+}
+
+async function sinFallasDeAccesibilidad(pagina: Page, donde: string) {
+  const r = await new AxeBuilder({ page: pagina }).withTags(ETIQUETAS).include(donde).analyze();
+  assert.deepEqual(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), []);
+}
+
+/** Nada se sale de la pantalla a lo ancho, y lo que se toca mide al menos 44 px de alto. */
+async function cabe(pagina: Page, donde: string) {
+  const mal = await pagina.locator(donde).evaluate((caja) => {
+    const ancho = document.documentElement.clientWidth;
+    const fuera = [caja, ...caja.querySelectorAll("*")].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.width > 1 && r.height > 1 && (r.right > ancho + 1 || r.left < -1);
+    });
+    const chicos = [...caja.querySelectorAll("button:not(.link-button), input")].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.height > 0 && r.height < 43.5;
+    });
+    return [...fuera, ...chicos].map((e) => `${e.tagName}.${e.className} ${JSON.stringify(e.getBoundingClientRect())}`);
+  });
+  assert.deepEqual(mal, []);
+}
+
+const conectar = (pagina: Page) => pagina.getByRole("button", { name: "Connect wallet" }).first();
+const chip = (pagina: Page) => pagina.locator(".account-chip");
+const edad = (pagina: Page) => pagina.locator("dialog.age-sheet");
+const hoja = (pagina: Page) => pagina.locator("dialog.account-sheet");
+
+for (const celular of [false, true]) {
+  test(`una sola firma conecta y entra (${celular ? "celular" : "computadora"})`, async () => {
+    const { pagina, mundo, contexto } = await visita({}, celular);
+    const nombre = celular ? "celular" : "computadora";
+    try {
+      await llegar(pagina);
+      assert.equal(mundo.firmas.length, 0, "mirar no pide nada");
+      await pagina.screenshot({ path: `${CAPTURAS}${nombre}-1-antes.png` });
+      await conectar(pagina).click();
+      // La edad: una pregunta neutral, sin empezar con una respuesta puesta.
+      await edad(pagina).getByRole("heading").waitFor();
+      assert.equal(await edad(pagina).getByRole("textbox").inputValue(), "");
+      await sinFallasDeAccesibilidad(pagina, "dialog.age-sheet");
+      await cabe(pagina, "dialog.age-sheet");
+      await pagina.screenshot({ path: `${CAPTURAS}${nombre}-2-edad.png` });
+      await edad(pagina).getByRole("textbox").fill("doce");
+      await edad(pagina).getByRole("button", { name: "Continue" }).click();
+      await edad(pagina).getByRole("alert").waitFor();
+      await edad(pagina).getByRole("textbox").fill("34");
+      await edad(pagina).getByRole("button", { name: "Continue" }).click();
+      await edad(pagina).waitFor({ state: "hidden" });
+
+      assert.match(await chip(pagina).innerText(), /Violet Axolotl\s+Connected/);
+      assert.ok(!(await pagina.locator("header").innerText()).includes(ANA.slice(0, 6)), "la dirección no sale en la cabecera");
+      await sinFallasDeAccesibilidad(pagina, "header");
+      await cabe(pagina, ".account-chip");
+      await pagina.screenshot({ path: `${CAPTURAS}${nombre}-3-dentro.png` });
+
+      await chip(pagina).click();
+      await hoja(pagina).getByText(ANA).waitFor();
+      await sinFallasDeAccesibilidad(pagina, "dialog.account-sheet");
+      await cabe(pagina, "dialog.account-sheet");
+      await pagina.screenshot({ path: `${CAPTURAS}${nombre}-4-cuenta.png` });
+      await hoja(pagina).getByRole("textbox").fill("Ana Luz");
+      await hoja(pagina).getByRole("button", { name: "Save" }).click();
+      await hoja(pagina).getByRole("heading", { name: "Ana Luz" }).waitFor();
+      await hoja(pagina).getByRole("button", { name: "Delete my nickname" }).click();
+      await hoja(pagina).getByRole("heading", { name: "Sunny Otter" }).waitFor();
+
+      assert.equal(mundo.firmas.length, 1, "fue una sola firma");
+      assert.equal(mundo.firmas[0].searchParams.get("force_network"), "TESTNET");
+      assert.match(mundo.firmas[0].searchParams.get("state") ?? "", /^reto-\d+$/);
+
+      await hoja(pagina).getByRole("button", { name: "Sign out" }).click();
+      await conectar(pagina).waitFor();
+      assert.equal(mundo.sesion, null);
+      assert.equal(await pagina.evaluate(() => localStorage.getItem("XummPkceJwt")), null, "la firma se olvida en el navegador");
+    } finally {
+      await contexto.close();
+    }
+  });
+}
+
+test("al volver, la sesión sigue abierta sin firmar otra vez", async () => {
+  const { pagina, mundo, contexto } = await visita();
+  try {
+    await llegar(pagina);
+    await conectar(pagina).click();
+    await edad(pagina).getByRole("textbox").fill("34");
+    await edad(pagina).getByRole("button", { name: "Continue" }).click();
+    await chip(pagina).getByText("Connected").waitFor();
+    await llegar(pagina, "/en/forum");
+    await chip(pagina).getByText("Connected").waitFor();
+    assert.equal(mundo.firmas.length, 1);
+    // Cuando Xaman olvida la firma (24 horas), la cuenta sigue y se dice qué falta.
+    await pagina.evaluate(() => localStorage.removeItem("XummPkceJwt"));
+    await llegar(pagina, "/en/forum");
+    await chip(pagina).getByText("Sign in again").waitFor();
+    await chip(pagina).click();
+    await sinFallasDeAccesibilidad(pagina, "dialog.account-sheet");
+    await pagina.screenshot({ path: `${CAPTURAS}computadora-5-firma-vencida.png` });
+    await hoja(pagina).getByRole("button", { name: "Sign in again" }).click();
+    await hoja(pagina).getByText("Connected").waitFor();
+    assert.equal(mundo.firmas.length, 2);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("cancelar en Xaman no conecta nada y se puede volver a intentar con otro reto", async () => {
+  const { pagina, mundo, contexto } = await visita({ enXaman: "cancela" });
+  try {
+    await llegar(pagina);
+    await conectar(pagina).click();
+    await pagina.locator(".account-error").getByText("You didn't sign").waitFor();
+    assert.equal(mundo.sesion, null);
+    mundo.enXaman = "firma";
+    await conectar(pagina).click();
+    await edad(pagina).getByRole("heading").waitFor();
+    const [uno, dos] = mundo.firmas.map((u) => u.searchParams.get("state"));
+    assert.notEqual(uno, dos);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("sin edad para tener cuenta: se dice con amabilidad, y mirar sigue abierto", async () => {
+  const { pagina, mundo, contexto } = await visita();
+  try {
+    await llegar(pagina);
+    await conectar(pagina).click();
+    await edad(pagina).getByRole("textbox").fill("12");
+    await edad(pagina).getByRole("button", { name: "Continue" }).click();
+    await edad(pagina).getByRole("heading", { name: "Thanks for answering" }).waitFor();
+    await sinFallasDeAccesibilidad(pagina, "dialog.age-sheet");
+    await pagina.screenshot({ path: `${CAPTURAS}computadora-6-sin-cuenta.png` });
+    await edad(pagina).getByRole("button", { name: "Keep exploring" }).click();
+    // Este navegador no deja probar otra respuesta enseguida.
+    await conectar(pagina).click();
+    await pagina.locator(".account-error").waitFor();
+    assert.equal(mundo.firmas.length, 1);
+    assert.equal(mundo.sesion, null);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("Escape en la pregunta de la edad sale: no queda una cuenta a medias", async () => {
+  const { pagina, mundo, contexto } = await visita();
+  try {
+    await llegar(pagina);
+    await conectar(pagina).click();
+    await edad(pagina).getByRole("textbox").waitFor();
+    await pagina.keyboard.press("Escape");
+    await conectar(pagina).waitFor();
+    assert.ok(mundo.llamadas.includes("POST sign-out"));
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("en otra red se dice qué hacer, y la wallet no queda conectada", async () => {
+  const { pagina, contexto } = await visita({ falla: { ruta: "sign-in/receipt", status: 401, error: "wrong_network" } });
+  try {
+    await llegar(pagina);
+    await conectar(pagina).click();
+    await pagina.locator(".account-error").getByText("switch to XRPL Testnet").waitFor();
+    await pagina.screenshot({ path: `${CAPTURAS}computadora-7-otra-red.png` });
+    assert.equal(await conectar(pagina).count(), 1);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("si Xaman vuelve recargando la página, la firma no se pierde", async () => {
+  const { pagina, mundo, contexto } = await visita({}, true);
+  try {
+    await llegar(pagina);
+    await pagina.evaluate(() => localStorage.setItem("vr-firma", JSON.stringify({ nonce: "reto-9", vence: Date.now() + 600_000 })));
+    await llegar(pagina, `/en?access_token=${jwt(ANA)}&state=reto-9&token_type=bearer`);
+    await edad(pagina).getByRole("heading").waitFor();
+    assert.equal(mundo.sesion?.address, ANA);
+    assert.equal(mundo.firmas.length, 0, "sin abrir otra ventana");
+    assert.ok(!pagina.url().includes("access_token"), "el comprobante sale de la dirección");
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("un enlace ajeno con el comprobante de otra persona no mete a nadie en su cuenta", async () => {
+  const { pagina, mundo, contexto } = await visita();
+  try {
+    await llegar(pagina, `/en?access_token=${jwt(LEO)}&state=reto-ajeno&token_type=bearer`);
+    await conectar(pagina).waitFor();
+    assert.ok(!pagina.url().includes("access_token"));
+    assert.ok(!mundo.llamadas.includes("POST sign-in/receipt"));
+    await pagina.locator(".account-error").getByText("started in another browser").waitFor();
+    // Tampoco al abrir una hoja de voto, que carga la librería de Xaman.
+    await conectar(pagina).hover();
+    await pagina.waitForTimeout(1500);
+    assert.equal(await pagina.evaluate(() => localStorage.getItem("XummPkceJwt")), null);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("con el lector de hoy, la vuelta de Xaman recargando la página también conecta", async () => {
+  const { pagina, contexto } = await visita({ nuevo: false }, true);
+  try {
+    await llegar(pagina);
+    await pagina.evaluate(() => localStorage.setItem("vr-firma", JSON.stringify({ nonce: "mio", vence: Date.now() + 600_000 })));
+    await llegar(pagina, `/en?access_token=${jwt(ANA)}&state=mio&token_type=bearer`);
+    await chip(pagina).getByText("Connected").waitFor();
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("con el lector de hoy, conectar sigue funcionando como antes", async () => {
+  const { pagina, mundo, contexto } = await visita({ nuevo: false });
+  try {
+    await llegar(pagina);
+    await conectar(pagina).click();
+    await chip(pagina).getByText("Connected").waitFor();
+    assert.equal(await edad(pagina).isVisible(), false);
+    assert.ok(!mundo.llamadas.some((l) => l.includes("receipt")));
+    await chip(pagina).click();
+    await hoja(pagina).getByText(ANA).waitFor();
+    assert.equal(await hoja(pagina).getByRole("textbox").count(), 0, "sin apodos no se ofrece cambiarlo");
+    await hoja(pagina).getByRole("button", { name: "Sign out" }).click();
+    await conectar(pagina).waitFor();
+  } finally {
+    await contexto.close();
+  }
+});
+
+for (const celular of [false, true]) {
+  test(`el voto oculto se prende y se apaga desde la cuenta (${celular ? "celular" : "computadora"})`, async () => {
+    const { pagina, mundo, contexto } = await visita({}, celular);
+    try {
+      await llegar(pagina);
+      await conectar(pagina).click();
+      await edad(pagina).getByRole("textbox").fill("34");
+      await edad(pagina).getByRole("button", { name: "Continue" }).click();
+      await chip(pagina).click();
+      const interruptor = hoja(pagina).getByRole("switch", { name: "Hidden on voteRanking" });
+      assert.equal(await interruptor.getAttribute("aria-checked"), "false", "empieza apagado");
+      await hoja(pagina).getByText("It isn't a secret vote").waitFor();
+      await interruptor.focus();
+      await pagina.keyboard.press("Space");
+      await hoja(pagina).getByRole("status").getByText("no longer says").waitFor();
+      assert.equal(await interruptor.getAttribute("aria-checked"), "true");
+      assert.equal(mundo.sesion?.votes_hidden, true);
+      await sinFallasDeAccesibilidad(pagina, "dialog.account-sheet");
+      await cabe(pagina, "dialog.account-sheet");
+      await interruptor.scrollIntoViewIfNeeded();
+      await pagina.screenshot({ path: `${CAPTURAS}${celular ? "celular" : "computadora"}-8-voto-oculto.png` });
+      // Se queda al recargar, y se apaga igual de fácil.
+      await llegar(pagina);
+      await chip(pagina).click();
+      assert.equal(await interruptor.getAttribute("aria-checked"), "true");
+      await interruptor.click();
+      await hoja(pagina).getByRole("status").getByText("Off.").waitFor();
+      assert.equal(mundo.sesion?.votes_hidden, false);
+    } finally {
+      await contexto.close();
+    }
+  });
+}
+
+test("si el cambio no se guarda, el interruptor no miente", async () => {
+  const { pagina, contexto } = await visita({ falla: { ruta: "account/votes-hidden", status: 500, error: "error" } });
+  try {
+    await llegar(pagina);
+    await conectar(pagina).click();
+    await edad(pagina).getByRole("textbox").fill("34");
+    await edad(pagina).getByRole("button", { name: "Continue" }).click();
+    await chip(pagina).click();
+    const interruptor = hoja(pagina).getByRole("switch");
+    await interruptor.click();
+    await hoja(pagina).getByRole("alert").waitFor();
+    assert.equal(await interruptor.getAttribute("aria-checked"), "false");
+  } finally {
+    await contexto.close();
+  }
+});

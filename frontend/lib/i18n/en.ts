@@ -660,10 +660,6 @@ export const EN: Textos = {
     conectando: "Connecting…",
     practica: "Practice wallet",
     conectar: "Connect wallet",
-    conectadaPractica: "Practice wallet connected: ",
-    conectada: "Wallet connected: ",
-    prefijoPractica: "Practice: ",
-    salir: "Disconnect",
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "We couldn't connect your wallet",
@@ -673,6 +669,65 @@ export const EN: Textos = {
       sin_solicitud: "Xaman didn't create the request",
       sin_cuenta: "We couldn't read your wallet",
       sin_firma: "Xaman didn't return the signature",
+      cancelada: "You didn't sign, so nothing was connected. You can try again anytime.",
+      otra_ventana: "That signature started in another browser or a while ago. Connect again here.",
+    },
+  },
+
+  /** La cuenta del fan en la cabecera: estado, apodo, dirección y edad (docs/CUENTA.md).
+   * La pregunta de la edad es neutral: ningún texto dice qué respuesta deja pasar. */
+  cuenta: {
+    abrir: "Your account",
+    cerrar: "Close",
+    estado: { dentro: "Connected", practica: "Practice", vencida: "Sign in again" },
+    vencida: "Xaman remembers your signature for 24 hours. Sign once more to vote. You can keep reading and writing in the meantime.",
+    salir: "Sign out",
+    salirNota: "Signing out closes your session and disconnects your wallet in this browser. Your votes stay.",
+    direccion: {
+      titulo: "Your wallet address",
+      copiar: "Copy address",
+      copiada: "Copied",
+      sinCopiar: "It couldn't be copied. Select it and copy it by hand.",
+      publica: "Here we show your nickname instead of this address. It's a convenience, not anonymity: your votes are public on the XRP Ledger.",
+    },
+    apodo: {
+      campo: "Nickname",
+      guardar: "Save",
+      reglas: "3 to 24 characters: letters, numbers, spaces, and hyphens. You can change it once a day.",
+      borrar: "Delete my nickname",
+      otro: "Give me another one",
+      guardado: "Saved.",
+      borrado: (n: string) => `Done. Now you're ${n}.`,
+      fallo: "Your nickname couldn't be changed",
+      /** Lo usa la moderación. */
+      equipo: { titulo: "Reset a nickname", boton: "Reset nickname", listo: (n: string) => `Done. Its new nickname is ${n}.` },
+    },
+    /** El voto oculto (docs/VOTO_OCULTO.md). Nunca se le llama "secreto". */
+    oculto: {
+      titulo: "Hidden on voteRanking",
+      que: "Your votes count the same, but this site doesn't say they're yours. It covers the votes you already cast too.",
+      enXrpl: "It isn't a secret vote: anyone who knows your wallet address can still see it on the XRP Ledger.",
+      prendido: "On. The site no longer says which votes are yours.",
+      apagado: "Off. The site can say which votes are yours again.",
+      fallo: "It couldn't be changed",
+      aqui: "The site doesn't say these votes are yours.",
+      entra: "Your votes are hidden here. Sign in again to see them and vote.",
+    },
+    edad: {
+      titulo: "One question to finish your account",
+      campo: "How old are you, in years?",
+      nota: "We only keep an age range, never your exact age.",
+      seguir: "Continue",
+      ahoraNo: "Not now, sign out",
+      numero: "Write your age in years, using numbers.",
+      fallo: "Your answer couldn't be saved",
+      sinCuenta: { titulo: "Thanks for answering", texto: "We can't open an account for you right now. Everything here stays open for you to look at.", seguir: "Keep exploring" },
+      sinPagos: "Paid votes aren't available for this account. Your free vote counts all the same.",
+      sinApoyos: "Support payments aren't available for this account. Thank you for wanting to help!",
+    },
+    errores: {
+      salir: "You're offline, so you're still signed in on this browser. Try again when you're back.",
+      pausa: "We can't open an account in this browser right now. You can keep exploring.",
     },
   },
 
@@ -734,7 +789,7 @@ export const EN: Textos = {
       dentro: (rol: string, practica: boolean) =>
         `You're signed in as {direccion}${rol === "admin" ? " (admin)" : rol === "moderator" ? " (moderator)" : ""}`
         + `${practica ? " with a practice wallet" : ""}.`,
-      salir: "Sign out of the Jury Room",
+      salir: "Sign out",
       entrando: "Signing in…",
       entrar: "Sign in with your wallet",
       para: {
@@ -789,6 +844,21 @@ export const EN: Textos = {
       banned: "This wallet was banned for pretending to be many people. If you think it's a mistake, write to us through the contact form.",
       forum_banned: "After three confirmed faults, this wallet can no longer write in the Jury Room.",
       under_review: "Your new posts wait for the team's approval, so you can't start threads or nominations for now.",
+      single_off: "Signing in with one signature isn't ready on the server yet.",
+      bad_receipt: "We couldn't confirm your signature with Xaman. Try again.",
+      old_receipt: "That signature is from an earlier visit. Sign in again.",
+      receipt_unavailable: "We couldn't check your signature with Xaman right now. Try again in a moment.",
+      wrong_network: "Your wallet is on another network. In Xaman, switch to XRPL Testnet and connect again.",
+      wrong_wallet: "You're signed in with another wallet. Sign out and connect this one.",
+      bad_age: "Write your age in years, using numbers.",
+      age_set: "You already answered this. You can change it 30 days after answering.",
+      age_required: "To do this, finish your account first: we're missing your age.",
+      pay_age: "Payments aren't available for this account. Your free vote counts all the same.",
+      nickname_length: "A nickname has 3 to 24 characters.",
+      nickname_letters: "Use letters, numbers, spaces, and hyphens, with at least one letter.",
+      nickname_taken: "Someone already has that nickname, or one that reads the same. Try another.",
+      nickname_reserved: "That nickname could pass for the team or a well-known person. Try another.",
+      nickname_soon: "You can change your nickname once a day. You can delete it anytime.",
       bad_reply: "That post can't be replied to anymore.",
       bad_favorite: "That candidate isn't in this ranking anymore.",
       own_post: "Reactions are for what other people write.",
@@ -1142,6 +1212,7 @@ export const EN: Textos = {
         ban_wallets: "Banned {que}",
         lift_sanction: "Lifted a sanction on {que}",
         unlist_funder: "Took {que} off the blacklist",
+        nickname_reset: "Reset the nickname of {que}",
       },
       objetos: {
         translation: "a catalog translation",
@@ -1366,7 +1437,7 @@ export const EN: Textos = {
         },
         {
           pregunta: "What does voteRanking see from my wallet?",
-          respuesta: "Only your public address and the votes you sign. Never your keys: signing happens inside Xaman.",
+          respuesta: "Your public address, the votes you sign, and what you tell us: your nickname and an age range. Never your keys: signing happens inside Xaman.",
         },
       ],
     },
@@ -1748,6 +1819,9 @@ export const EN: Textos = {
         nada: (hace: string) => `Since your last visit (${hace}), nothing moved among your favorites.`,
       },
       practica: "Practice mode: these votes live only in this browser.",
+      soloTuya: "Only you can see this list. Sign in with your wallet to open it.",
+      soloTu:
+        "Only you can see this list here. Your votes are still public on the XRP Ledger. What changed since your last visit is compared in this browser and isn't stored on any server.",
       privacidad:
         "This page gathers what is already public: your wallet's current votes in each ranking. "
         + "What changed since your last visit is compared in this browser and isn't stored on any server.",

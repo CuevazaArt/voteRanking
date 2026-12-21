@@ -680,10 +680,6 @@ export const ES = {
     conectando: "Conectando…",
     practica: "Wallet de práctica",
     conectar: "Conectar wallet",
-    conectadaPractica: "Wallet de práctica conectada: ",
-    conectada: "Wallet conectada: ",
-    prefijoPractica: "Práctica: ",
-    salir: "Salir",
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "No se pudo conectar tu wallet",
@@ -693,6 +689,65 @@ export const ES = {
       sin_solicitud: "Xaman no creó la solicitud",
       sin_cuenta: "No se pudo leer tu wallet",
       sin_firma: "Xaman no devolvió la firma",
+      cancelada: "No firmaste, así que no se conectó nada. Puedes intentarlo cuando quieras.",
+      otra_ventana: "Esa firma empezó en otro navegador o hace un rato. Conecta otra vez aquí.",
+    },
+  },
+
+  /** La cuenta del fan en la cabecera: estado, apodo, dirección y edad (docs/CUENTA.md).
+   * La pregunta de la edad es neutral: ningún texto dice qué respuesta deja pasar. */
+  cuenta: {
+    abrir: "Tu cuenta",
+    cerrar: "Cerrar",
+    estado: { dentro: "Conectada", practica: "Práctica", vencida: "Firma otra vez" },
+    vencida: "Xaman recuerda tu firma por 24 horas. Firma una vez más para votar. Mientras, puedes seguir leyendo y escribiendo.",
+    salir: "Salir",
+    salirNota: "Salir cierra tu sesión y desconecta tu wallet en este navegador. Tus votos se quedan.",
+    direccion: {
+      titulo: "La dirección de tu wallet",
+      copiar: "Copiar dirección",
+      copiada: "Copiada",
+      sinCopiar: "No se pudo copiar. Selecciónala y cópiala a mano.",
+      publica: "Aquí mostramos tu apodo en lugar de esta dirección. Es comodidad, no anonimato: tus votos son públicos en XRP Ledger.",
+    },
+    apodo: {
+      campo: "Apodo",
+      guardar: "Guardar",
+      reglas: "De 3 a 24 caracteres: letras, números, espacios y guiones. Puedes cambiarlo una vez al día.",
+      borrar: "Borrar mi apodo",
+      otro: "Dame otro",
+      guardado: "Guardado.",
+      borrado: (n: string) => `Listo. Ahora eres ${n}.`,
+      fallo: "No se pudo cambiar tu apodo",
+      /** Lo usa la moderación. */
+      equipo: { titulo: "Quitar un apodo", boton: "Quitar apodo", listo: (n: string) => `Listo. Su apodo nuevo es ${n}.` },
+    },
+    /** El voto oculto (docs/VOTO_OCULTO.md). Nunca se le llama "secreto". */
+    oculto: {
+      titulo: "Oculto en voteRanking",
+      que: "Tus votos cuentan igual, pero este sitio no dice que son tuyos. También cubre los que ya diste.",
+      enXrpl: "No es un voto secreto: quien conozca la dirección de tu wallet lo puede ver en XRP Ledger.",
+      prendido: "Prendido. El sitio ya no dice cuáles votos son tuyos.",
+      apagado: "Apagado. El sitio puede volver a decir cuáles votos son tuyos.",
+      fallo: "No se pudo cambiar",
+      aqui: "El sitio no dice que estos votos son tuyos.",
+      entra: "Tus votos están ocultos aquí. Entra otra vez para verlos y votar.",
+    },
+    edad: {
+      titulo: "Una pregunta para terminar tu cuenta",
+      campo: "¿Cuántos años tienes?",
+      nota: "Solo guardamos un rango de edad, nunca tu edad exacta.",
+      seguir: "Continuar",
+      ahoraNo: "Ahora no, salir",
+      numero: "Escribe tu edad en años, con números.",
+      fallo: "No se pudo guardar tu respuesta",
+      sinCuenta: { titulo: "Gracias por contestar", texto: "Por ahora no podemos abrirte una cuenta. Todo lo demás sigue abierto para que lo mires.", seguir: "Seguir explorando" },
+      sinPagos: "Los votos pagados no están disponibles en esta cuenta. Tu voto gratis cuenta igual.",
+      sinApoyos: "Los pagos de apoyo no están disponibles en esta cuenta. ¡Gracias por querer ayudar!",
+    },
+    errores: {
+      salir: "No tienes conexión, así que tu sesión sigue abierta en este navegador. Inténtalo cuando vuelva.",
+      pausa: "Por ahora no podemos abrir una cuenta en este navegador. Puedes seguir explorando.",
     },
   },
 
@@ -753,7 +808,7 @@ export const ES = {
       dentro: (rol: string, practica: boolean) =>
         `Estás dentro como {direccion}${rol === "admin" ? " (admin)" : rol === "moderator" ? " (moderación)" : ""}`
         + `${practica ? " con una wallet de práctica" : ""}.`,
-      salir: "Salir de la Sala del jurado",
+      salir: "Salir",
       entrando: "Entrando…",
       entrar: "Entrar con tu wallet",
       para: {
@@ -808,6 +863,21 @@ export const ES = {
       banned: "Esta wallet fue expulsada por fingir ser muchas personas. Si crees que es un error, escríbenos desde el formulario de contacto.",
       forum_banned: "Tras tres faltas confirmadas, esta wallet ya no puede escribir en la Sala del jurado.",
       under_review: "Lo nuevo que escribes espera la aprobación del equipo, así que por ahora no puedes abrir hilos ni postulaciones.",
+      single_off: "Entrar con una sola firma todavía no está listo en el servidor.",
+      bad_receipt: "No pudimos confirmar tu firma con Xaman. Inténtalo otra vez.",
+      old_receipt: "Esa firma es de una visita anterior. Entra otra vez.",
+      receipt_unavailable: "Ahora no pudimos revisar tu firma con Xaman. Inténtalo en un momento.",
+      wrong_network: "Tu wallet está en otra red. En Xaman, cambia a XRPL Testnet y conecta otra vez.",
+      wrong_wallet: "Tu sesión es de otra wallet. Sal y conecta esta.",
+      bad_age: "Escribe tu edad en años, con números.",
+      age_set: "Ya contestaste esto. Puedes cambiarlo 30 días después de contestar.",
+      age_required: "Para hacer esto, primero termina tu cuenta: falta tu edad.",
+      pay_age: "Los pagos no están disponibles en esta cuenta. Tu voto gratis cuenta igual.",
+      nickname_length: "Un apodo tiene de 3 a 24 caracteres.",
+      nickname_letters: "Usa letras, números, espacios y guiones, con al menos una letra.",
+      nickname_taken: "Alguien ya tiene ese apodo, o uno que se lee igual. Prueba otro.",
+      nickname_reserved: "Ese apodo podría confundirse con el equipo o con alguien muy conocido. Prueba otro.",
+      nickname_soon: "Puedes cambiar tu apodo una vez al día. Borrarlo se puede siempre.",
       bad_reply: "Ese mensaje ya no se puede contestar.",
       bad_favorite: "Ese candidato ya no está en este ranking.",
       own_post: "Las reacciones son para lo que escriben los demás.",
@@ -1165,6 +1235,7 @@ export const ES = {
         ban_wallets: "Expulsó a {que}",
         lift_sanction: "Quitó una sanción a {que}",
         unlist_funder: "Sacó a {que} de la lista negra",
+        nickname_reset: "Cambió el apodo de {que}",
       },
       objetos: {
         translation: "una traducción del catálogo",
@@ -1390,7 +1461,7 @@ export const ES = {
         },
         {
           pregunta: "¿Qué ve voteRanking de mi wallet?",
-          respuesta: "Solo tu dirección pública y los votos que firmas. Nunca tus claves: la firma ocurre dentro de Xaman.",
+          respuesta: "Tu dirección pública, los votos que firmas y lo que tú nos dices: tu apodo y un rango de edad. Nunca tus claves: la firma ocurre dentro de Xaman.",
         },
       ],
     },
@@ -1783,6 +1854,9 @@ export const ES = {
         nada: (hace: string) => `Desde tu última visita (${hace}), nada se movió entre tus favoritos.`,
       },
       practica: "Modo práctica: estos votos viven solo en este navegador.",
+      soloTuya: "Solo tú puedes ver esta lista. Entra con tu wallet para abrirla.",
+      soloTu:
+        "Aquí solo tú puedes ver esta lista. Tus votos siguen siendo públicos en XRP Ledger. Lo que cambió desde tu última visita se compara en este navegador y no se guarda en ningún servidor.",
       privacidad:
         "Esta página reúne lo que ya es público: los votos vigentes de tu wallet en cada ranking. "
         + "Lo que cambió desde tu última visita se compara en este navegador y no se guarda en ningún servidor.",

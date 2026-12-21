@@ -7,11 +7,12 @@ import { Defiende, ElegirFavorito } from "@/components/Favorito";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { ModTools, ReportForm } from "@/components/ForumThread";
 import { CuerpoDelMensaje, MarcaDeSancion } from "@/components/EstadoDelMensaje";
+import Identidad, { useNombre } from "@/components/Identidad";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import Reacciones from "@/components/Reacciones";
 import { useTraducible } from "@/components/Traducible";
 import {
-  abreviar, juntar, quedan, rutaDeComentario, type Comentario, type PaginaDeComentarios,
+  juntar, quedan, rutaDeComentario, type Comentario, type PaginaDeComentarios,
 } from "@/lib/comentarios";
 import { armarRamas, contestable } from "@/lib/conversacion";
 import { ago, can, checkLength, LIMITS, shareable, type Candidato } from "@/lib/forum";
@@ -253,6 +254,7 @@ function ItemDeComentario({ c, now, community, ranking, titulo, candidatos, reac
   const zona = useZonaLocal();
   const decir = useDecir();
   const mod = can(member, "moderator");
+  const nombre = useNombre(c.author);
   const traducible = useTraducible("post", c.id, c.lang);
   const [reportando, setReportando] = useState(false);
   const [compartiendo, setCompartiendo] = useState(false);
@@ -274,7 +276,7 @@ function ItemDeComentario({ c, now, community, ranking, titulo, candidatos, reac
   return (
     <li className={c.hidden ? "comment is-hidden" : "comment"} id={`comment-${c.id}`} tabIndex={-1}>
       <p className="post-meta">
-        <code>{abreviar(c.author)}</code>
+        <Identidad address={c.author} />
         {c.author_role !== "fan" && <span className="role">{todos.foro.roles[c.author_role]}</span>}
         <MarcaDeSancion post={c} />
         {c.mine && <span className="tag-you">{todos.foro.conversacion.tu}</span>}
@@ -303,7 +305,7 @@ function ItemDeComentario({ c, now, community, ranking, titulo, candidatos, reac
         <div className="post-actions">
           {responder && !campo && (
             <button type="button" className="link-button reply-button" onClick={responder}>
-              {todos.foro.conversacion.responder}<span className="sr-only"> ({abreviar(c.author)})</span>
+              {todos.foro.conversacion.responder}<span className="sr-only"> ({nombre})</span>
             </button>
           )}
           {publico && (
