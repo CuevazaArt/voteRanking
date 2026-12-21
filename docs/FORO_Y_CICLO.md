@@ -82,7 +82,7 @@ Punto 47 de la revisión de la alpha.
 
 **Con un lector anterior** la web sigue funcionando: sin `reply_to` no se ofrece contestar a un mensaje, y el orden y el filtro los hace el navegador.
 
-**Por decidir (Juan):** reacciones a los mensajes y mostrar a qué candidato apoya quien escribe. Las dos piden datos nuevos.
+**Reacciones y favorito:** Juan los aprobó el mismo día; ver la sección 10.
 
 Piezas: `lib/conversacion.ts` (ramas, orden, lo nuevo), `components/Conversacion.tsx`, `components/ThreadCard.tsx`, `ForumHome.tsx`, `ForumThread.tsx`. Pruebas: `lib/conversacion.test.ts`, `navegador/foro.test.ts` e `indexer/tests/test_conversacion.py`.
 
@@ -95,3 +95,30 @@ Piezas: `lib/conversacion.ts` (ramas, orden, lo nuevo), `components/Conversacion
 - Las traducciones son **borradores**: falta el oído de alguien nativo.
 - **Textos legales: borrador pendiente.** Los términos, la privacidad y la política de contenido (`frontend/lib/legales/` y `docs/legal/`) todavía dicen "foro". No se cambiaron aquí; quien los revise debe decidir si dicen "Jury Room (el foro)" y dónde.
 - Los avisos que el lector manda en inglés como respaldo siguen diciendo "forum"; la web enseña los suyos.
+
+## 10. Reacciones y el favorito que defiende cada mensaje (21 de diciembre de 2026)
+
+Juan lo aprobó con estas palabras: "Reacciones y su favorito".
+
+**Reacciones.** Cuatro propias: aplauso, buen punto, me convenciste y qué divertido. **Ninguna es negativa**; para lo que no va están los reportes. Cada persona pone una de cada tipo por mensaje y la puede quitar. Se ve cuántas hay, nunca de quién son. No se reacciona a lo propio ni a algo oculto, retirado, en espera o cerrado.
+
+**Lo más apoyado.** La lista de hilos y cada conversación se pueden ordenar así. El apoyo cuenta personas, no toques: quien pone tres reacciones suma una. En una rama manda su mensaje más apoyado, así una buena respuesta también la sube. Los comentarios de un ranking siguen del más nuevo al más viejo.
+
+**El favorito.** Al escribir en un hilo o en los comentarios de un ranking se puede elegir a quién se defiende. El mensaje lleva su dibujo y su color, que marcan al favorito y no a la persona. Arriba del hilo se ve a quién se defiende y cuántas personas lo hacen; cada una cuenta con lo último que eligió.
+
+**Cruce con el voto oculto.** El favorito empieza siempre vacío, se puede dejar así y **nunca se llena con los votos de nadie**, ni como sugerencia. El campo lo dice.
+
+**Contra el abuso (provisional).**
+
+| Qué | Valor | Dónde se cambia |
+| --- | --- | --- |
+| Cambios de reacción al día por wallet (poner y quitar cuentan) | 300 | `ForumRules.reactions_per_day` |
+| Wallets fondeadas por la misma cuenta | Cuentan como una sola | `_SAME_PERSON` en `forum.py` |
+| Wallets expulsadas | Sus reacciones no cuentan | `BANNED_SQL` |
+| Quien está en pausa o fuera | No reacciona | `_writer` |
+
+**Qué cambia en la base.** La migración `0021_reacciones_y_favorito.sql` solo agrega: la columna `forum_posts.backs_id` y las tablas `forum_reactions` y `forum_reaction_quota`. Trae adentro cómo quitarla. Retirar un mensaje borra sus reacciones y su favorito.
+
+**Para el abogado.** La política de privacidad dice que se guarda "la participación en el foro"; conviene que nombre las reacciones y el favorito.
+
+Piezas: `lib/reacciones.ts`, `components/Reacciones.tsx`, `components/Favorito.tsx`. Pruebas: `indexer/tests/test_reacciones.py`, `lib/reacciones.test.ts` y `navegador/foro.test.ts`.

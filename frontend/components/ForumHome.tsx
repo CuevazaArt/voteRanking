@@ -1,6 +1,7 @@
 "use client";
 import { useZonaLocal } from "@/components/Fecha";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { ElegirFavorito } from "@/components/Favorito";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
@@ -10,7 +11,7 @@ import {
   type OrdenDeHilos, type TemaDelForo, type Visitas,
 } from "@/lib/conversacion";
 import { pretty } from "@/lib/explorer";
-import { checkLength, LIMITS, type ThreadKind, type ThreadSummary } from "@/lib/forum";
+import { checkLength, LIMITS, type Candidato, type ThreadKind, type ThreadSummary } from "@/lib/forum";
 import { medir } from "@/components/Medicion";
 
 // Los comentarios de cada ranking se leen en su página, no aquí (docs/COMENTARIOS.md).
@@ -18,7 +19,7 @@ const FILTERS: (Exclude<ThreadKind, "comments"> | "")[] = ["", "discussion", "no
 const POR_PAGINA = 24;
 
 /** El ranking del que se quiere conversar, cuando se llega al foro desde su página. */
-export type Sobre = { community: string; ranking: string; title: string };
+export type Sobre = { community: string; ranking: string; title: string; candidates?: Candidato[] };
 
 // La portada del foro: los hilos como tarjetas, con filtros, orden y un
 // formulario para abrir uno. Con `sobre`, solo los hilos de ese ranking, y el
@@ -198,6 +199,7 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState<number | null>(null);
+  const [favorito, setFavorito] = useState("");
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -208,7 +210,7 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
     setBusy(true);
     try {
       // Una conversación abierta desde un ranking queda ligada a él; una propuesta de ranking nuevo, no.
-      const liga = sobre && kind === "discussion" ? { community: sobre.community, ranking: sobre.ranking } : {};
+      const liga = sobre && kind === "discussion" ? { community: sobre.community, ranking: sobre.ranking, ...(favorito && { backs: favorito }) } : {};
       const thread = await forumApi<{ id: number }>("threads", { method: "POST", body: { kind, title, body, lang: idioma, ...liga } });
       setTitle("");
       setBody("");
@@ -240,6 +242,9 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
         <textarea id="hilo-mensaje" rows={5} value={body} maxLength={LIMITS.body[1]} onChange={(e) => setBody(e.target.value)} />
         {kind === "ranking_proposal" && (
           <p className="note">{t.nota}</p>
+        )}
+        {sobre && kind === "discussion" && (
+          <ElegirFavorito id="hilo-favorito" candidatos={sobre.candidates ?? []} valor={favorito} onCambio={setFavorito} />
         )}
         {sobre && kind === "discussion" && <p className="note">{ligado}</p>}
         {problem && <p className="sheet-error" role="alert">{problem}</p>}
