@@ -423,12 +423,12 @@ const cifra = (n) => Math.round(n).toLocaleString("en-US");
 const TEXTOS = {
   en: {
     nuevoPrimero: "NEW No. 1!", entraPodio: "ON THE PODIUM!", votoListo: "Vote counted!", votoPagado: "Power vote!",
-    votos: "votes", lema: "The awards that never end", nuevoCandidato: "NEW CANDIDATE", llega: "joins the ranking",
+    votos: "votes", lema: "Rank what you love. Together, live.", nuevoCandidato: "NEW CANDIDATE", llega: "joins the ranking",
     carrera: "Most majestic tree", carreraSub: "Fans set the order", vota: "Cast your vote",
   },
   es: {
     nuevoPrimero: "¡NUEVO PRIMER LUGAR!", entraPodio: "¡AL PODIO!", votoListo: "¡Voto contado!", votoPagado: "¡Voto con fuerza!",
-    votos: "votos", lema: "La premiación que nunca termina", nuevoCandidato: "NUEVO CANDIDATO", llega: "entra al ranking",
+    votos: "votos", lema: "Ordena lo que amas. Entre todos, en vivo.", nuevoCandidato: "NUEVO CANDIDATO", llega: "entra al ranking",
     carrera: "El árbol más majestuoso", carreraSub: "Los fans deciden el orden", vota: "Emite tu voto",
   },
 };

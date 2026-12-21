@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
-  aUnidades, enlaceDelExplorador, formaParaCadena, formatoDeMonto, fuerzaDelApoyo, leerMonto,
+  aUnidades, formaParaCadena, formatoDeMonto, fuerzaDelApoyo, leerMonto,
   transaccionDeApoyo, type ProblemaDeMonto,
 } from "@/lib/apoyo";
+import { enlaceDeTransaccion } from "@/lib/explorador";
 import { celebrateSupport } from "@/lib/celebrate";
 import type { SignPrompt } from "@/lib/wallets";
 import { Enlace, useDecir, useTextos } from "./Idioma";
@@ -116,7 +117,7 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
     }
   }
 
-  const explorer = done ? enlaceDelExplorador(wallet.chain.id, done.txid) : null;
+  const explorer = done ? enlaceDeTransaccion(wallet.chain.id, done.txid) : null;
 
   return (
     <section className="card support" aria-labelledby={`${id}-titulo`}>

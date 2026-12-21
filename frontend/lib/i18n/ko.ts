@@ -22,9 +22,9 @@ const minutos = (n: number) => cuenta(n, "분");
 const segundos = (n: number) => cuenta(n, "초");
 const SITIO = {
   nombre: "voteRanking",
-  lema: "끝나지 않는 시상식",
+  lema: "좋아하는 것을 다 함께, 실시간으로 랭킹하세요.",
   /** El título de la pestaña del navegador en la portada. */
-  titulo: "voteRanking: 끝나지 않는 시상식",
+  titulo: "voteRanking: 좋아하는 것을 다 함께, 실시간으로 랭킹하세요.",
   descripcion:
     "팬들의 투표로 만드는 랭킹이에요. 누구나 볼 수 있고, 언제나 열려 있고, 영원히 남아요. "
     + "좋아하는 것들의 순위를 직접 정해 보세요. 모든 표는 XRPL에 기록돼요.",
@@ -409,6 +409,11 @@ export const KO: Textos = {
     candidato: (nombre: string) => `${nombre} 공유하기`,
     cerrar: "닫기",
     menu: "다른 방법",
+    menuImagen: "이미지와 함께 공유",
+    masFormas: "다른 방법으로 공유",
+    guardar: "이미지 저장",
+    preparando: "이미지를 준비하고 있어요…",
+    otraVez: "준비됐어요. 한 번 더 누르면 공유할 수 있어요.",
     copiar: "링크 복사",
     copiado: "링크를 복사했어요.",
     sinCopiar: "링크를 복사하지 못했어요. 주소창에서 복사해 주세요.",
@@ -416,13 +421,15 @@ export const KO: Textos = {
     en: "{red}에 공유",
     nuevaPestana: "새 탭에서 열려요",
     proximamente: "곧 지원 예정",
-    proximasNota: "회색으로 표시된 곳은 아직 웹에서 쓸 수 없어요. 곧 지원할 예정이에요.",
+    proximasNota: "회색으로 표시된 곳은 아직 웹에서 링크를 받지 못해요. 이미지를 저장해서 해당 앱에서 올려 주세요.",
     aviso:
       "각 서비스의 이름과 로고는 해당 권리자의 것이며, 버튼이 어디로 연결되는지 알려 드리기 위해서만 표시해요. "
       + "버튼을 누르기 전에는 voteRanking이 해당 서비스에서 아무것도 불러오지 않아요. 후원, 제휴, 소속 관계는 없어요.",
     /** `titulo` es el del ranking, que ya termina con su signo. */
     textoRanking: (titulo: string) => `${titulo} voteRanking에서 투표해요.`,
     textoCandidato: (nombre: string, titulo: string) => `“${titulo}”에서 ${nombre}에 투표해요.`,
+    textoSubio: (nombre: string, puesto: number) => `방금 ${lugar(puesto)}로 올라섰어요: ${nombre}. 한 표 더 어때요?`,
+    textoMapa: "여기서는 이런 것들에 투표해요.",
     imagen: {
       alt: (titulo: string) => `랭킹 카드: ${titulo}`,
       podio: "지금의 시상대",
@@ -430,6 +437,12 @@ export const KO: Textos = {
       sinVotos: "아직 표가 없어요. 첫 표의 주인공이 되어 보세요",
       descripcion: (titulo: string) => `${titulo} 지금의 시상대를 확인하고 voteRanking에서 투표해요.`,
     },
+  },
+  cadena: {
+    verVoto: "원장에서 내 표 보기",
+    aviso: "탐색기는 누구나 볼 수 있어요. 내 주소와 그 주소로 서명한 모든 표가 보여요.",
+    contar: "집계를 직접 확인하기",
+    contarNota: "표 하나하나가 누구에게 주는 표인지 적힌 메모와 함께 이 계정으로 보내는 결제예요.",
   },
   red: {
     titulo: "네트워크",
@@ -604,7 +617,7 @@ export const KO: Textos = {
         volver: "돌아가기",
       },
       /** El texto que se comparte después de votar. */
-      compartir: (nombre: string, ranking: string) => `“${ranking}”에서 내 한 표는 ${nombre}! 여러분의 선택은?`,
+      compartir: (nombre: string) => `내 선택은 ${nombre}! 함께할 사람?`,
       sigue: "이 창은 닫아도 돼요. 표는 계속 처리되고 있어요.",
     },
     /** Por qué un pago no contó como voto. */
@@ -629,6 +642,11 @@ export const KO: Textos = {
 
   /** La wallet en la cabecera y lo que puede fallar al usarla. */
   wallet: {
+    xaman: {
+      obtener: "Xaman 받기",
+      cuenta: "계정 만드는 방법",
+      nota: "두 페이지 모두 Xaman 공식 페이지이고 영어로 되어 있어요. XRP를 살 필요는 없어요. Testnet의 테스트 XRP는 무료예요.",
+    },
     conectando: "연결 중…",
     practica: "연습용 지갑",
     conectar: "지갑 연결하기",
@@ -1263,8 +1281,8 @@ export const KO: Textos = {
     pasos: {
       titulo: "여섯 단계로 지갑 만들기",
       lista: [
-        "공식 앱스토어에서 휴대폰에 {b:Xaman}을 설치하세요. 무료예요.",
-        "Xaman을 열고 새 계정을 만드세요. 연습용으로만 쓰고, 진짜 XRP가 든 계정은 쓰지 마세요.",
+        "공식 앱스토어에서 휴대폰에 {xaman:Xaman}을 설치하세요. 무료예요.",
+        "Xaman을 열고 새 계정을 만드세요. 연습용으로만 쓰고, 진짜 XRP가 든 계정은 쓰지 마세요. {cuenta:Xaman 도움말}(영어)에서 단계별로 볼 수 있어요.",
         "Xaman이 비밀 숫자(6자리 숫자 8줄)를 보여 줘요. 종이에 적어서 잘 보관하세요. "
         + "{b:사진을 찍거나 공유하지 마세요}. voteRanking도, 어떤 고객지원도 절대 물어보지 않아요.",
         "테스트 모드를 켜세요. Xaman에서 {b:Settings}, {b:Advanced}를 차례로 열고 {b:Developer mode}를 켜요.",
@@ -1276,6 +1294,10 @@ export const KO: Textos = {
       nota:
         "메뉴 이름이 영어인 건 Xaman에서 그렇게 나오기 때문이에요. "
         + "다른 부분이 있으면 {ayuda:Xaman 공식 도움말}을 따라 주세요.",
+    },
+    mas: {
+      titulo: "알아 두면 좋아요",
+      texto: "지갑은 voteRanking에서만 쓰는 게 아니에요. 송금하거나 다른 XRP Ledger 앱에 로그인할 때도 써요. 디지털 신분증과 졸업장도 개발되고 있어요.",
     },
     voto: {
       titulo: "첫 투표",
@@ -1340,6 +1362,10 @@ export const KO: Textos = {
           respuesta: "공개 주소와 내가 서명한 표뿐이에요. 키는 절대 보지 않아요. 서명은 Xaman 안에서 이루어져요.",
         },
       ],
+    },
+    aprender: {
+      titulo: "궁금한가요? 어떻게 돌아가는지 알아보세요",
+      texto: "XRPL에는 {glosario:블록체인 용어집}과 {curso:기초 강좌}가 있어요(영어). {explorador:Testnet 탐색기}를 열면 결제가 기록되는 모습도 볼 수 있어요.",
     },
     verRankings: "랭킹 보기",
   },
@@ -1851,6 +1877,7 @@ export const KO: Textos = {
       descripcion:
         "내 데이터, 콘텐츠 삭제, 취재, 사이트 문제에 대해 voteRanking 팀에 글을 남기세요. 보내면 접수 번호를 받아요.",
       entrada: "팀의 도움이 필요한 일을 위한 곳이에요. 메시지는 사람이 직접 읽어요.",
+      sinWallet: "지갑도 계정도 필요 없어요.",
     },
     antes: {
       titulo: "쓰기 전에",

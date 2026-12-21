@@ -16,7 +16,7 @@ export interface PodiumPlace {
   tied?: boolean;
   votes: number;
   color: string;
-  /** Lugares que subió en la temporada, si subió. */
+  /** Lugares que subió en la temporada. Quien bajó llega en negativo y no se anuncia. */
   climbed?: number;
 }
 
@@ -51,7 +51,7 @@ export default function Podium({ places }: { places: PodiumPlace[] }) {
             <span className="place-votes">
               <AnimatedNumber value={p.votes} unidad={t.comun.unidadDeVotos} />
             </span>
-            {p.climbed ? (
+            {p.climbed && p.climbed > 0 ? (
               <span className="mover">▲ {t.ranking.subio(p.climbed)}</span>
             ) : null}
           </motion.li>

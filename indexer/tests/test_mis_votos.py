@@ -73,7 +73,8 @@ def test_wallet_rankings_leaves_out_closed_seasons_and_moved_votes(store, magos)
     # Un voto movido aparece una sola vez, donde está ahora.
     moved = store.wallet_rankings("w2")["rankings"]
     assert len(moved) == 1
-    assert moved[0]["status"]["by_candidate"] == [{"candidate": "dumbledore", "votes": 1, "free": True}]
+    assert moved[0]["status"]["by_candidate"] == [
+        {"candidate": "dumbledore", "votes": 1, "free": True, "last_tx": "B"}]
     # Un pago que no contó no crea nada.
     assert store.wallet_rankings("w3")["rankings"] == []
 
