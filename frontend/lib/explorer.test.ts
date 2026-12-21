@@ -43,7 +43,8 @@ test("nombres visibles", () => {
 });
 
 test("parámetros de la dirección", () => {
-  assert.equal(parseView("historico"), "alltime");
+  assert.equal(parseView("alltime"), "alltime");
+  assert.equal(parseView("historico"), "alltime"); // los enlaces viejos siguen sirviendo
   assert.equal(parseView(undefined), "today");
   assert.equal(parseView(["historico", "x"]), "alltime");
   assert.equal(parseView("cualquier-cosa"), "today");

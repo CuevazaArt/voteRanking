@@ -1527,3 +1527,141 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .folded-post > summary::-webkit-details-marker { display: none; }
 .folded-post[open] > summary .link-button { display: none; }
 button.danger { background: var(--rosa); color: var(--tinta); }
+
+/* ---- El foro como tarjetas (docs/FORO_Y_CICLO.md, sección 8) ---- */
+.chip-discussion { border-color: var(--turquesa); }
+.chip-nomination { border-color: var(--lima); }
+.chip-ranking_proposal { border-color: var(--gold); }
+.forum-tools, .past-topic { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0; }
+.forum-tools label, .past-topic label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 600; }
+.forum-tools select, .thread-tools select, .past-topic select {
+  font: inherit; color: var(--text); background: var(--bg-2); max-width: 100%;
+  border: 1px solid var(--line-campo); border-radius: 10px; padding: 8px 10px; min-height: 44px;
+}
+.forum-tools > button { margin-left: auto; }
+
+.thread-cards {
+  display: grid; gap: 14px; list-style: none; padding: 0; margin: 14px 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+}
+.thread-card {
+  --accent: var(--jacaranda);
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start;
+  padding: 16px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 34%, var(--bg)), var(--bg-2) 62%);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.thread-card:hover, .thread-card:focus-within {
+  transform: translateY(-3px); box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.thread-face { display: block; line-height: 0; }
+.thread-card:hover .thread-face { transform: rotate(-4deg) scale(1.05); }
+.thread-face { transition: transform 0.25s var(--ease); }
+.thread-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 6px; color: var(--muted); font-size: 0.85rem; }
+.thread-card .kind { background: var(--bg); }
+.thread-card .thread-title { margin: 0; font-size: 1.3rem; overflow-wrap: anywhere; }
+.thread-card .thread-title a { color: var(--text); text-decoration: none; }
+.thread-where { margin: 2px 0 0; color: var(--accent); font-weight: 600; font-size: 0.9rem; }
+.thread-excerpt { margin: 6px 0 0; overflow-wrap: anywhere; }
+.thread-card .thread-meta { margin-top: 10px; }
+.thread-count { font-weight: 700; color: var(--text); }
+.thread-today { color: var(--lima); font-weight: 700; }
+.thread-new, .tag-new {
+  padding: 1px 10px; border-radius: 999px; font-weight: 800; font-size: 0.8rem; color: var(--tinta); background: var(--lima);
+}
+
+/* Un hilo: su tema arriba, como cartel, y la conversación en ramas. */
+.thread-open {
+  --accent: var(--jacaranda);
+  margin: 12px 0; padding: 16px; border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); border-top: 8px solid var(--accent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 30%, var(--bg)), var(--bg-2) 55%);
+}
+.thread-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+.thread-head .thread-h1 { margin: 0 0 6px; overflow-wrap: anywhere; }
+.thread-head .kind { background: var(--bg); }
+.thread-open .posts { margin: 12px 0 0; }
+.thread-open .post { background: none; border: 0; padding: 0; margin: 0; }
+.thread-open .post-body { font-size: 1.1rem; max-width: 70ch; }
+
+/* La barra para moverse por el hilo se queda a la vista. */
+.thread-tools {
+  position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+  margin: 14px 0; padding: 8px 14px; border-radius: 14px; background: var(--bg-3); border: 1px solid var(--line-campo);
+}
+.thread-total { font-weight: 700; }
+.thread-jump { background: var(--lima); box-shadow: none; padding: 6px 16px; }
+.thread-answer { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; margin-left: auto; }
+.post, .comment, #respuesta { scroll-margin-top: 84px; }
+
+.branches { display: grid; gap: 14px; }
+.branch-group { --accent: var(--turquesa); min-width: 0; }
+.branch-group > .posts, .branch-group > .comment-list { margin: 0; }
+.branch-group .post { margin: 0; }
+.branch-group > .posts > .post { border-left: 6px solid var(--accent); }
+.comment-list .branch-group:nth-child(3n + 2) { --accent: var(--rosa); }
+.comment-list .branch-group:nth-child(3n) { --accent: var(--cempasuchil); }
+.branch-group .comment::before { background: var(--accent); }
+.post:focus, .comment:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+.post.is-new { border-color: var(--lima); }
+/* Un solo nivel de sangría: con más, en un celular no queda ancho para leer. */
+.branch { margin-left: 10px; padding-left: 14px; border-left: 3px solid color-mix(in srgb, var(--accent) 65%, transparent); }
+.branch-replies { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.branch-fold, .branch-more { min-height: 44px; gap: 8px; text-align: left; }
+.branch-arrow { transition: transform 0.2s var(--ease); }
+.branch-fold[aria-expanded="false"] .branch-arrow { transform: rotate(-90deg); }
+.reply-to .link-button { min-height: 24px; padding: 0; font: inherit; }
+.reply-button { font-weight: 800; }
+.reply-form { margin: 6px 0 4px; padding: 10px 12px; border-radius: 12px; background: rgba(0, 0, 0, 0.22); }
+.tag-you, .tag-author { padding: 0 9px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; color: var(--text); border: 1px solid currentColor; }
+.tag-author { color: var(--gold); }
+@media (min-width: 720px) { .branch { margin-left: 22px; padding-left: 18px; } }
+@media (max-width: 520px) {
+  .thread-card { grid-template-columns: 56px minmax(0, 1fr); padding: 14px; gap: 12px; }
+  .thread-card .pimg { width: 56px; height: 56px; }
+  .thread-head { grid-template-columns: 60px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .thread-head .pimg { width: 60px; height: 60px; }
+  .thread-tools { gap: 4px 10px; padding: 6px 10px; }
+  .post, .comment, #respuesta { scroll-margin-top: 130px; }
+}
+
+/* ---- Votaciones pasadas (docs/HISTORICO.md) ---- */
+.past-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding: 24px; }
+.past-empty > div { flex: 1 1 300px; }
+.past-when { font-size: 1.15rem; font-weight: 700; color: var(--gold); }
+.past-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; }
+.past-filters .chip { min-height: 44px; padding: 4px 18px; }
+.past-list {
+  display: grid; gap: 16px; list-style: none; padding: 0; margin: 14px 0; align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+}
+.past-card {
+  --accent: var(--jacaranda);
+  padding: 16px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 30%, var(--bg)), var(--bg-2) 60%);
+}
+.past-card h2 { font-size: 1.4rem; margin: 0 0 4px; }
+.past-card h2 a { color: var(--text); text-decoration: none; }
+.past-card h2 a:hover { text-decoration: underline; }
+.past-winner { display: flex; align-items: center; gap: 14px; margin: 14px 0; }
+.past-winner p { margin: 0; display: grid; min-width: 0; overflow-wrap: anywhere; }
+.past-winner strong { font-family: var(--font-titulo); font-stretch: 75%; font-size: 1.6rem; line-height: 1.1; }
+.past-first { color: var(--gold); font-weight: 700; }
+.past-faces { display: flex; flex: none; line-height: 0; }
+.past-faces .pimg + .pimg { margin-left: -18px; }
+.past-none { margin: 14px 0; font-style: italic; color: var(--muted); }
+.past-order td:first-child { font-weight: 800; }
+.past-order tbody th { color: var(--text); width: 100%; }
+.past-order .data-table th:nth-child(2), .past-order th:nth-child(2) { text-align: left; }
+.past-bar { display: block; height: 6px; margin-top: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); }
+.past-bar span { display: block; height: 100%; border-radius: inherit; }
+.past-hash { overflow-wrap: anywhere; }
+.past-links { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 6px 0 0; }
+.past-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.past-pages { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 18px 0; }
+.past-archived { margin-top: 32px; }
+
+@media (forced-colors: active) {
+  .thread-card, .thread-open, .past-card, .thread-tools, .thread-new, .tag-new, .post.is-new, .branch { border: 1px solid CanvasText; }
+  .past-bar span { background: CanvasText !important; }
+}

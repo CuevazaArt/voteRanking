@@ -495,7 +495,7 @@ class Forum:
     _THREAD_COLS = (
         "t.id, t.kind, t.title, t.created_at, t.last_post_at, t.post_count, t.hidden_at, t.hidden_reason, "
         "t.locked_at, t.lang, m.address AS author, m.role AS author_role, c.slug AS community, r.slug AS ranking, "
-        "r.title AS ranking_title, n.id AS nomination_id, n.status AS nomination_status"
+        "r.title AS ranking_title, c.name AS community_name, n.id AS nomination_id, n.status AS nomination_status"
     )
     # Lo que deja ver de un vistazo de qué va cada hilo, solo en la lista: cómo
     # empieza, cuánta gente conversa, cuánto se movió en el día y qué dibujo lo
@@ -540,7 +540,8 @@ class Forum:
             "created_at": _iso(row["created_at"]), "last_post_at": _iso(row["last_post_at"]),
             "post_count": row["post_count"], "hidden": hidden, "locked": row["locked_at"] is not None,
             "ranking": None if row["ranking"] is None else {
-                "community": row["community"], "slug": row["ranking"], "title": row["ranking_title"]},
+                "community": row["community"], "community_name": row["community_name"],
+                "slug": row["ranking"], "title": row["ranking_title"]},
             "nomination": None if row["nomination_id"] is None else {
                 "id": row["nomination_id"], "status": row["nomination_status"]},
         }
@@ -653,12 +654,19 @@ class Forum:
         if reply_to is None:
             return None, None
         parent = conn.execute(
-            "SELECT id, branch_id FROM forum_posts WHERE id = %s AND thread_id = %s AND hidden_at IS NULL "
-            "AND deleted_at IS NULL AND pending_at IS NULL",
+            "SELECT p.id, p.branch_id, t.kind <> 'comments' AND p.id = (SELECT min(f.id) FROM forum_posts f "
+            "  WHERE f.thread_id = p.thread_id) AS opens "
+            "FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id "
+            "WHERE p.id = %s AND p.thread_id = %s AND p.hidden_at IS NULL "
+            "AND p.deleted_at IS NULL AND p.pending_at IS NULL",
             (reply_to, thread_id),
         ).fetchone()
         if parent is None:
             raise ForumError(409, "bad_reply", "That post can't be replied to anymore")
+        if parent["opens"]:
+            # Contestar al mensaje que abre el hilo es contestar al hilo: si no,
+            # la conversación entera quedaría en una sola rama.
+            return None, None
         return parent["id"], parent["branch_id"] or parent["id"]
 
     def reply(self, member: dict | None, thread_id: int, body: str, now: datetime | None = None,

@@ -21,13 +21,14 @@ def test_replies_keep_their_branch(forum):  # noqa: F811
     ana, beto = enter(forum, FANS[0], NOW), enter(forum, FANS[1], NOW)
     tid = forum.create_thread(ana, "discussion", "El mejor dragón", "¿Cuál y por qué?", now=NOW)["id"]
     first = forum.thread(tid)["posts"][0]["id"]
+    # Contestar al mensaje que abre el hilo es contestar al hilo: abre una rama nueva.
     a = forum.reply(beto, tid, "Fafnir", now=later(1), reply_to=first)["id"]
     b = forum.reply(ana, tid, "¿Por qué Fafnir?", now=later(2), reply_to=a)["id"]
     c = forum.reply(beto, tid, "Por el tesoro", now=later(3), reply_to=b)["id"]
     suelto = forum.reply(ana, tid, "Otra cosa", now=later(4))["id"]
     posts = {p["id"]: (p["reply_to"], p["branch"]) for p in forum.thread(tid)["posts"]}
     # Una respuesta a la respuesta sigue en la misma rama.
-    assert posts == {first: (None, None), a: (first, first), b: (a, first), c: (b, first), suelto: (None, None)}
+    assert posts == {first: (None, None), a: (None, None), b: (a, a), c: (b, a), suelto: (None, None)}
 
 
 def test_only_public_posts_of_the_same_thread_take_replies(forum):  # noqa: F811
@@ -98,11 +99,12 @@ def test_the_api_takes_replies(store, forum):  # noqa: F811
     token = api.post("/foro/entrar/practica", json={"address": PRACTICE}).json()["token"]
     auth = {"Authorization": f"Bearer {token}"}
     tid = api.post("/foro/hilos", json={"title": "Hola foro", "body": "Primer mensaje"}, headers=auth).json()["id"]
-    first = api.get(f"/foro/hilos/{tid}").json()["posts"][0]["id"]
-    assert api.post(f"/foro/hilos/{tid}/mensajes", json={"body": "Va", "reply_to": first}, headers=auth).status_code == 200
     # Sin decir a quién, sigue funcionando como siempre.
-    assert api.post(f"/foro/hilos/{tid}/mensajes", json={"body": "Va"}, headers=auth).status_code == 200
+    sent = api.post(f"/foro/hilos/{tid}/mensajes", json={"body": "Va"}, headers=auth)
+    assert sent.status_code == 200
+    assert api.post(f"/foro/hilos/{tid}/mensajes", json={"body": "Va", "reply_to": sent.json()["id"]},
+                    headers=auth).status_code == 200
     bad = api.post(f"/foro/hilos/{tid}/mensajes", json={"body": "Va", "reply_to": 10**6}, headers=auth)
     assert (bad.status_code, bad.json()["error"]) == (409, "bad_reply")
-    assert [p["reply_to"] for p in api.get(f"/foro/hilos/{tid}").json()["posts"]] == [None, first, None]
+    assert [p["reply_to"] for p in api.get(f"/foro/hilos/{tid}").json()["posts"]] == [None, None, sent.json()["id"]]
     assert api.get("/foro/hilos", params={"sort": "new", "offset": 0}).json()[0]["people"] == 1

@@ -697,7 +697,7 @@ export const ES = {
     },
     cargandoHilos: "Cargando hilos…",
     vacio: "Todavía no hay hilos aquí.",
-    vacioDentro: "Abre el primero abajo.",
+    vacioDentro: "Abre el primero con el botón de arriba.",
     vacioFuera: "Entra con tu wallet para abrir el primero.",
     fila: {
       en: (ranking: string) => `en ${ranking}`,
@@ -781,6 +781,7 @@ export const ES = {
       banned: "Esta wallet fue expulsada por fingir ser muchas personas. Si crees que es un error, escríbenos desde el formulario de contacto.",
       forum_banned: "Tras tres faltas confirmadas, esta wallet ya no puede escribir en el foro.",
       under_review: "Lo nuevo que escribes espera la aprobación del equipo, así que por ahora no puedes abrir hilos ni postulaciones.",
+      bad_reply: "Ese mensaje ya no se puede contestar.",
       bad_text: "La traducción debe tener entre 1 y 4000 caracteres.",
       same_lang: "Ese texto ya está escrito en ese idioma.",
       bad_status: "Ese estado no existe.",
@@ -837,6 +838,47 @@ export const ES = {
       too_big: "Eso es demasiado grande para enviarlo.",
       bad_server: "El servidor del foro mandó una respuesta que no pudimos entender.",
     } as Record<string, string>,
+    /** La lista de hilos: orden, filtro y lo que se ve de cada uno (docs/FORO_Y_CICLO.md, sección 8). */
+    lista: {
+      herramientas: "Ordenar y filtrar",
+      orden: "Ordenar por",
+      ordenes: { active: "Actividad reciente", new: "Más nuevos", replies: "Más mensajes" },
+      tema: "Tema",
+      todos: "Todos los temas",
+      personas: (n: number) => cuenta(n, "persona", "personas"),
+      hoy: (n: number) => `${numero(n)} hoy`,
+      nuevos: (n: number) => cuenta(n, "nuevo", "nuevos"),
+      abrir: "Abrir un hilo",
+      cerrar: "Cerrar el formulario",
+      mas: "Ver más hilos",
+      cargando: "Cargando más hilos…",
+      nadaAqui: "Ningún hilo coincide con este filtro.",
+    },
+    /** Seguir una conversación: ramas de respuestas, orden y lo nuevo desde la última visita. */
+    conversacion: {
+      herramientas: "Navegar el hilo",
+      mensajes: (n: number) => cuenta(n, "mensaje", "mensajes"),
+      orden: "Orden",
+      ordenes: { viejas: "Del principio", nuevas: "Lo último primero", respondidas: "Más respondidos" },
+      ver: (n: number) => `Ver ${cuenta(n, "respuesta", "respuestas")}`,
+      plegar: (n: number) => `Plegar ${cuenta(n, "respuesta", "respuestas")}`,
+      verMas: (n: number) => `Ver ${cuenta(n, "respuesta más", "respuestas más")}`,
+      plegarTodo: "Plegar todo",
+      desplegarTodo: "Desplegar todo",
+      responder: "Responder",
+      /** Para el lector de pantalla y el campo; `quien` es una wallet abreviada. */
+      responderA: (quien: string) => `Responder a ${quien}`,
+      responderAlHilo: "Responder al hilo",
+      /** `{quien}` es un enlace al mensaje al que contesta. */
+      contestaA: "contesta a {quien}",
+      autor: "Abrió el hilo",
+      tu: "Tú",
+      nuevo: "Nuevo",
+      irANuevo: (n: number) => `Ir a lo nuevo (${numero(n)})`,
+      siguienteNuevo: (i: number, n: number) => `Siguiente nuevo (${numero(i)} de ${numero(n)})`,
+      publicada: "Respuesta publicada.",
+      cancelar: "Cancelar",
+    },
     hilo: {
       noDisponible: "Hilo no disponible",
       volver: "Volver al foro",
@@ -1977,6 +2019,57 @@ export const ES = {
     },
   },
 
+  /** La página de votaciones terminadas (docs/HISTORICO.md). El nombre es provisional: lo elige Juan. */
+  historico: {
+    titulo: "Votaciones pasadas",
+    enlace: "Votaciones pasadas",
+    descripcion: "Cómo terminó cada temporada de cada ranking: el orden final, los votos y los fans.",
+    entrada: "Cómo terminó cada temporada de cada ranking, y los rankings que ya se despidieron.",
+    vacio: {
+      titulo: "Todavía no termina ninguna temporada",
+      /** `{fecha}` llega como pieza, con su hora UTC. */
+      cierra: (n: number) => `La temporada ${n} cierra el {fecha}.`,
+      guarda: "Ese día, cada ranking deja aquí su orden final, sus votos y cuántos fans votaron.",
+      votar: "Mientras tanto, {rankings:vota en los rankings}: lo que elijas cuenta para ese resultado.",
+    },
+    enCurso: (n: number, rankings: number, total: number) =>
+      `Temporada ${n} en curso: ${cuenta(rankings, "ranking", "rankings")} y ${votos(total)} hasta ahora.`,
+    temporadas: "Temporada",
+    temporada: (n: number) => `Temporada ${n}`,
+    tema: "Tema",
+    todosLosTemas: "Todos los temas",
+    filtrar: "Filtrar",
+    /** Cuando se ve la vida de un solo ranking. */
+    vida: "Todas las temporadas terminadas de {ranking}.",
+    verTodo: "Ver todas las votaciones pasadas",
+    cuantos: (n: number) => `${cuenta(n, "resultado final", "resultados finales")}`,
+    nada: "Aquí no hay ninguna temporada terminada.",
+    primero: "Primer lugar",
+    empate: "Empate en primer lugar",
+    sinVotos: "Nadie votó en esta temporada.",
+    fans: (n: number) => cuenta(n, "fan", "fans"),
+    orden: (n: number) => `Orden final (${numero(n)})`,
+    /** Para el lector de pantalla: la tabla del orden final. */
+    tabla: (titulo: string, n: number) => `Orden final de ${titulo}, temporada ${n}`,
+    verComoTermino: "Ver cómo se movió",
+    susTemporadas: "Todas sus temporadas",
+    huella: "Huella",
+    notaHuella: "Al cerrar una temporada se guarda su resultado con una huella que cualquiera puede recalcular leyendo la cadena.",
+    paginas: "Páginas de resultados",
+    siguientes: "Siguientes",
+    anteriores: "Anteriores",
+    archivados: {
+      titulo: "Rankings archivados",
+      entrada: "Ya no reciben votos, pero su historia sigue abierta.",
+      ninguno: "Ningún ranking se ha despedido todavía.",
+      desde: "Se despidió el {fecha}",
+      lider: "Arriba de siempre: {nombre}",
+      sinVotos: "Se despidió sin votos",
+    },
+    deEsteRanking: "Votaciones pasadas de este ranking",
+    /** En la página de un ranking archivado, en lugar de las barras para votar. */
+    yaNoSeVota: "Este ranking ya se despidió y no recibe votos. {pasadas:Mira cómo terminó cada temporada}.",
+  },
   /** El teatro de la portada: la contienda más reñida de la semana (components/Teatro.tsx). */
   teatro: {
     ceja: "La contienda más reñida de la semana",
