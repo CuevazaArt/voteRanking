@@ -16,6 +16,7 @@ from typing import Literal
 
 import psycopg.errors
 from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
@@ -24,6 +25,7 @@ from . import account, paradigma
 from .config import Settings
 from .contact import REASONS as CONTACT_REASONS, Contact
 from .forum import REPORT_REASONS, Forum, ForumError
+from .images import ImageRules, Images
 from .cache import ReadCache, cacheable
 from .limits import (
     CHALLENGES_PER_WINDOW, MEASURES_PER_WINDOW, READ_WINDOW_SECONDS, WINDOW_SECONDS, WRITES_PER_WINDOW, RateLimiter,
@@ -202,6 +204,11 @@ class BlacklistChange(BaseModel):
     reason: str = Field(max_length=500)
 
 
+class ImageDecision(BaseModel):
+    decision: Literal["publish", "reject", "remove"]
+    reason: str = Field(default="", max_length=32)
+
+
 class NewContact(BaseModel):
     ticket: str = Field(max_length=200)
     reason: str = Field(max_length=32)
@@ -239,7 +246,7 @@ class MeasureForget(BaseModel):
 def create_app(store: Store | None = None, settings: Settings | None = None,
                forum: Forum | None = None, contact: Contact | None = None,
                translations: Translations | None = None, measure: Measure | None = None,
-               sanctions: Sanctions | None = None) -> FastAPI:
+               sanctions: Sanctions | None = None, images: Images | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     if store is None:
         from .db import open_pool
@@ -262,6 +269,15 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     if sanctions is None:
         sanctions = Sanctions(store.pool, forum, rebuild=store.rebuild, fetch_account_tx=settings.fetch_account_tx(),
                               common_funders=settings.common_funders)
+    if images is None:
+        # Apagadas mientras falte un solo dato (docs/IMAGENES.md).
+        missing = settings.images_missing()
+        if settings.images and missing:
+            log.warning("Las imágenes de los fans siguen apagadas. Falta: %s", ", ".join(missing))
+        images = Images(store.pool, forum, storage=settings.image_storage(), base_url=settings.images_url,
+                        kinds=() if missing else settings.images,
+                        rules=ImageRules(trusted_after=settings.images_trusted_after))
+        images.sweep()  # lo que un corte dejó a medias
     tr = translations
     # La documentación automática solo se muestra si se pide (VR_API_DOCS).
     docs = settings.api_docs
@@ -392,6 +408,21 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         if thread.get("candidates"):
             thread = {**thread, "candidates": tr.localize(thread["candidates"], lang)}
         return thread
+
+    def with_images(posts: list[dict], authorization: str | None) -> None:
+        if images.kinds:
+            images.attach(posts, viewer(authorization))
+
+    async def upload(request: Request, kind: str, authorization: str | None, **kwargs) -> dict:
+        """El archivo llega tal cual, sin formulario. Se deja de leer al pasar del tope."""
+        images._on(kind)
+        data = bytearray()
+        async for chunk in request.stream():
+            data += chunk
+            if len(data) > images.rules.max_bytes:
+                raise ForumError(413, "image_too_big", f"The image is over {images.rules.max_bytes // 1024 // 1024} MB")
+        return await run_in_threadpool(
+            lambda: images.upload(viewer(authorization), kind, bytes(data), **kwargs))
 
     def found(value):
         if value is None:
@@ -532,7 +563,10 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.post("/foro/cuenta/edad")
     def set_age(body: Age, authorization: str | None = Auth) -> dict:
-        return {"member": forum.set_age(viewer(authorization), body.years)}
+        member = forum.set_age(viewer(authorization), body.years)
+        if member is None:  # la cuenta se cerró: sus imágenes se van con ella
+            images.sweep()
+        return {"member": member}
 
     @app.post("/foro/cuenta/apodo")
     def set_nickname(body: Nickname, authorization: str | None = Auth) -> dict:
@@ -541,6 +575,44 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.delete("/foro/cuenta/apodo")
     def delete_nickname(authorization: str | None = Auth) -> dict:
         return {"member": forum.delete_nickname(viewer(authorization))}
+
+    # ---- Las imágenes de los fans (images.py, docs/IMAGENES.md) ----
+
+    @app.post("/foro/cuenta/foto")
+    async def upload_photo(request: Request, declared: bool = False, authorization: str | None = Auth) -> dict:
+        await upload(request, "avatar", authorization, declared=declared)
+        return {"photo": await run_in_threadpool(lambda: images.photo(viewer(authorization)))}
+
+    @app.delete("/foro/cuenta/foto")
+    def delete_photo(authorization: str | None = Auth) -> dict:
+        member = viewer(authorization)
+        images.withdraw(member, "avatar")
+        return {"photo": images.photo(member)}
+
+    @app.post("/foro/mensajes/{post_id}/imagen")
+    async def upload_fan_art(post_id: int, request: Request, declared: bool = False, alt: str = "",
+                             authorization: str | None = Auth) -> dict:
+        return await upload(request, "fan_art", authorization, declared=declared, alt=alt[:1000], post_id=post_id)
+
+    @app.delete("/foro/mensajes/{post_id}/imagen")
+    def delete_fan_art(post_id: int, authorization: str | None = Auth) -> dict:
+        images.withdraw(viewer(authorization), "fan_art", post_id)
+        return {"ok": True}
+
+    @app.get("/foro/imagenes/{image_id}/archivo")
+    def image_file(image_id: int, authorization: str | None = Auth) -> Response:
+        """Una imagen en espera, para su autor o para quien revisa."""
+        return Response(content=images.file(viewer(authorization), image_id), media_type="image/webp",
+                        headers={"Cache-Control": "private, no-store"})
+
+    @app.get("/foro/moderacion/imagenes")
+    def image_tray(status: Literal["waiting", "published"] = "waiting", before: int | None = None, limit: int = 20,
+                   authorization: str | None = Auth) -> dict:
+        return images.tray(viewer(authorization), status, before, limit)
+
+    @app.post("/foro/moderacion/imagenes/{image_id}")
+    def decide_image(image_id: int, body: ImageDecision, authorization: str | None = Auth) -> dict:
+        return images.decide(viewer(authorization), image_id, body.decision, body.reason)
 
     # ---- Gustos, idioma y borrar la cuenta (docs/CUENTA.md) ----
 
@@ -560,6 +632,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.delete("/foro/cuenta")
     def delete_account(authorization: str | None = Auth) -> dict:
         forum.delete_account(viewer(authorization))
+        images.sweep()  # sus imágenes se van con ella
         return {"member": None}
 
     # ---- Mis votos y el voto oculto (docs/VOTO_OCULTO.md) ----
@@ -591,7 +664,10 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/identities")
     def identities(wallets: str = "") -> dict:
         """El apodo de varias wallets, separadas por comas. Es público."""
-        return {"identities": forum.identities(wallets[:3000].split(","))}
+        people = forum.identities(wallets[:3000].split(","))
+        for address, url in images.avatars(list(people)).items():
+            people[address]["photo"] = url
+        return {"identities": people}
 
     @app.post("/foro/entrar/practica")
     def practice(body: Address) -> dict:
@@ -614,11 +690,12 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         member = viewer(authorization)
         # `account`: qué sabe hacer este servidor con las cuentas. La web lo usa
         # para seguir funcionando con un lector que todavía no lo trae.
-        rules = forum.account_rules()
+        rules = {**forum.account_rules(), "images": images.offer(member)}
         if member is None:
             return {"member": None, "account": rules}
         # Su advertencia (o expulsión) por fingir ser muchos, si la tiene.
-        return {"member": {**forum.me(member), "sanction": sanctions.mine(member["address"])}, "account": rules}
+        return {"member": {**forum.me(member), "sanction": sanctions.mine(member["address"]),
+                           "photo": images.photo(member)}, "account": rules}
 
     @app.get("/foro/hilos")
     def threads(kind: str | None = None, community: str | None = None, ranking: str | None = None,
@@ -629,7 +706,9 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.get("/foro/hilos/{thread_id}")
     def thread(thread_id: int, lang: str | None = None, authorization: str | None = Auth) -> dict:
-        return with_ranking(forum.thread(thread_id, viewer(authorization)), lang)
+        found_ = forum.thread(thread_id, viewer(authorization))
+        with_images(found_["posts"], authorization)
+        return with_ranking(found_, lang)
 
     @app.post("/foro/hilos")
     def new_thread(body: NewThread, authorization: str | None = Auth) -> dict:
@@ -644,6 +723,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.delete("/foro/mensajes/{post_id}")
     def delete_post(post_id: int, authorization: str | None = Auth) -> dict:
         forum.delete_own_post(viewer(authorization), post_id)
+        images.sweep()  # su imagen se borra con él
         return {"ok": True}
 
     @app.post("/foro/mensajes/{post_id}/reacciones")
@@ -660,8 +740,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.post("/foro/moderacion")
     def moderate(body: Moderation, authorization: str | None = Auth) -> dict:
-        return forum.moderate(viewer(authorization), body.target_kind, body.target_id, body.action, body.reason,
-                              category=body.category)
+        out = forum.moderate(viewer(authorization), body.target_kind, body.target_id, body.action, body.reason,
+                             category=body.category)
+        if body.action == "remove":
+            images.sweep()  # y la imagen del mensaje retirado
+        return out
 
     @app.get("/foro/moderacion/registro")
     def mod_log(before: int | None = None, limit: int = 50, authorization: str | None = Auth) -> list[dict]:
@@ -710,7 +793,9 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/foro/rankings/{community}/{ranking}/comentarios")
     def comments(community: str, ranking: str, before: int | None = None, limit: int = 20,
                  lang: str | None = None, authorization: str | None = Auth) -> dict:
-        return with_ranking(forum.comments(community, ranking, viewer(authorization), limit, before), lang)
+        page = forum.comments(community, ranking, viewer(authorization), limit, before)
+        with_images(page["comments"], authorization)
+        return with_ranking(page, lang)
 
     @app.post("/foro/rankings/{community}/{ranking}/comentarios")
     def new_comment(community: str, ranking: str, body: NewComment, authorization: str | None = Auth) -> dict:
