@@ -116,5 +116,6 @@ def test_a_closed_account_takes_its_reactions_along(forum):  # noqa: F811
     forum.reply(beto, tid, "Escribí algo", now=later(1))  # así su fila se queda
     post = forum.thread(tid)["posts"][0]["id"]
     forum.react(beto, post, "fun", now=later(1))
-    assert forum.set_age(beto, 12, later(2)) is None
+    # La edad se puede corregir a los 30 días (docs/CUENTA.md).
+    assert forum.set_age(beto, 12, NOW + timedelta(days=40)) is None
     assert forum.thread(tid)["posts"][0]["reactions"] == {}
