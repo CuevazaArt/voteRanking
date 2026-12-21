@@ -74,7 +74,7 @@ Punto 47 de la revisión de la alpha.
 
 **Un hilo.** Un mensaje y todo lo que se le contestó forman una **rama**, con un solo nivel de sangría: con más, en un celular no queda ancho para leer. Cuando alguien contesta a otra respuesta, se dice en palabras ("contesta a rAbC…wXyZ") con un enlace. Una rama larga enseña tres respuestas y un botón para las demás. Las ramas se pliegan una por una o todas, se ordenan de tres maneras, y un botón lleva de un mensaje nuevo al siguiente. Cada mensaje tiene su dirección (`#m123`).
 
-**Qué cambia en la base.** La migración `0019_respuestas.sql` agrega dos columnas a `forum_posts`: `reply_to` (a cuál contesta) y `branch_id` (cuál abrió la rama). Solo agrega; los mensajes de antes quedan sin respuesta asignada. Para quitarla, las instrucciones están dentro del archivo. Contestar al mensaje que abre el hilo es contestar al hilo.
+**Qué cambia en la base.** La migración `0020_respuestas.sql` agrega dos columnas a `forum_posts`: `reply_to` (a cuál contesta) y `branch_id` (cuál abrió la rama). Solo agrega; los mensajes de antes quedan sin respuesta asignada. Para quitarla, las instrucciones están dentro del archivo. Contestar al mensaje que abre el hilo es contestar al hilo.
 
 **Lo nuevo desde la última visita** se guarda solo en el navegador (`vr-foro-visto`, hasta 200 hilos). Ningún servidor sabe qué leyó cada quien.
 

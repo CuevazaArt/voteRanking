@@ -650,7 +650,7 @@ class Forum:
 
     @staticmethod
     def _answers(conn: Connection, thread_id: int, reply_to: int | None) -> tuple[int | None, int | None]:
-        """A qué mensaje contesta y de qué rama es (migración 0019).
+        """A qué mensaje contesta y de qué rama es (migración 0020).
 
         Solo se contesta un mensaje público del mismo hilo: contestar uno
         oculto, retirado o en espera diría que existe a quien no lo ve.

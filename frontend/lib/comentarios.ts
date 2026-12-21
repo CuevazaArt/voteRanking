@@ -26,7 +26,7 @@ export type PaginaDeComentarios = {
   /** Hay comentarios más viejos que pedir. */
   more: boolean;
   max_length: number;
-  /** El lector sabe guardar a quién contesta cada comentario (migración 0019). */
+  /** El lector sabe guardar a quién contesta cada comentario (migración 0020). */
   replies?: boolean;
 };
 

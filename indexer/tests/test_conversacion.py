@@ -1,4 +1,4 @@
-"""Responder a un mensaje en particular y ver los hilos de un vistazo (migración 0019), contra PostgreSQL de verdad."""
+"""Responder a un mensaje en particular y ver los hilos de un vistazo (migración 0020), contra PostgreSQL de verdad."""
 
 from datetime import timedelta
 

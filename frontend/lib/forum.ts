@@ -40,7 +40,7 @@ export type ThreadSummary = {
   ranking: { community: string; community_name?: string; slug: string; title: string; i18n?: Record<string, string> } | null;
   nomination: { id: number; status: NominationStatus } | null;
   // Solo en la lista, para ver de un vistazo de qué va cada hilo. Un lector
-  // anterior a la migración 0019 no los manda.
+  // anterior a la migración 0020 no los manda.
   /** Cómo empieza su primer mensaje; vacío si ya no se puede leer. */
   excerpt?: string;
   /** Cuántas wallets conversan. */
@@ -71,7 +71,7 @@ export type Post = {
   folded?: boolean;
   pending?: boolean;
   removed?: boolean;
-  /** A qué mensaje contesta, o null si a ninguno. Un lector anterior a la migración 0019 no lo manda. */
+  /** A qué mensaje contesta, o null si a ninguno. Un lector anterior a la migración 0020 no lo manda. */
   reply_to?: number | null;
   /** El mensaje que abrió su rama (lib/conversacion.ts). */
   branch?: number | null;

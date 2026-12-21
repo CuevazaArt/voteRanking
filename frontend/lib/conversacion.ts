@@ -12,7 +12,7 @@ import type { Post, ThreadSummary } from "./forum.ts";
 export type Rama<T extends Post = Post> = { raiz: T; respuestas: T[] };
 
 /** Junta los mensajes en ramas, en el orden en que llegaron. Con un lector
- * anterior a la migración 0019 nadie contesta a nadie: cada mensaje es su rama. */
+ * anterior a la migración 0020 nadie contesta a nadie: cada mensaje es su rama. */
 export function armarRamas<T extends Post>(posts: readonly T[]): Rama<T>[] {
   const enOrden = [...posts].sort((a, b) => a.id - b.id);
   const ramas = new Map<number, Rama<T>>();
