@@ -6,7 +6,7 @@ Conectar la wallet abre la cuenta. Mirar, buscar y leer nunca la piden.
 
 1. **"Una sola firma".** La misma firma, sin pago, conecta la wallet y abre la sesión. Antes eran dos. Votar sigue pidiendo su propia firma de pago.
 2. **"Xaman por ahora".** En la alpha, la firma la comprueba Xaman y nuestro servidor revisa el comprobante que emite. Que la compruebe nuestro servidor queda **para antes de la red principal**.
-3. **"Apodo y avatar"** en lugar de la dirección. La foto propia no está decidida.
+3. **"Apodo y avatar"** en lugar de la dirección. La foto propia es opcional y está lista pero apagada: [IMAGENES.md](IMAGENES.md).
 4. **"13 y 18".** 13 años para tener cuenta y 18 para pagar, **sujeto a la revisión del abogado**.
 
 ## 2. Por qué hace falta un comprobante
