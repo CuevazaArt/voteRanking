@@ -286,7 +286,7 @@ export default function VoteArena({
                                aria-label={t.votarPor(name)} aria-haspopup="dialog">
                   {t.votar}
                 </motion.button>
-                {/* En pantallas anchas, compartir va en la fila, con su palabra; en el celular vive en la hoja del voto. */}
+                {/* Compartir va en cada fila, con su palabra; en el celular, debajo de Votar. */}
                 <button type="button" className="secondary arena-share" onClick={() => { cue("tap"); setShared(r.candidate); }}
                         aria-label={todos.compartir.candidato(name)} aria-haspopup="dialog">
                   <IconoCompartir />{todos.compartir.boton}

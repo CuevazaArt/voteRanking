@@ -195,12 +195,15 @@ test("el botón de cada fila dice «Share» y su nombre dice a quién", async ()
     await fila.scrollIntoViewIfNeeded();
     assert.equal((await fila.innerText()).trim(), "Share");
     assert.match(await fila.getAttribute("aria-label") ?? "", /^Share \S+/);
-    // Ningún texto se sale de su fila, tampoco en el ancho más angosto donde el botón aparece.
-    for (const ancho of [1280, 760, 640]) {
+    // En ningún ancho se sale un texto de su fila, se esconde el botón ni se parte un nombre de una palabra.
+    for (const ancho of [1280, 820, 760, 640, 390, 320]) {
       await pagina.setViewportSize({ width: ancho, height: 900 });
-      const seSale = await pagina.evaluate(() => [...document.querySelectorAll(".arena-list li")]
-        .some((li) => li.scrollWidth > li.clientWidth + 1));
-      assert.equal(seSale, false, `las filas se desbordan a ${ancho} px`);
+      await fila.scrollIntoViewIfNeeded();
+      assert.equal(await fila.isVisible(), true, `falta el botón a ${ancho} px`);
+      const mal = await pagina.evaluate(() => [...document.querySelectorAll<HTMLElement>(".arena-list li")]
+        .filter((li) => li.scrollWidth > li.clientWidth + 1
+          || li.querySelector<HTMLElement>(".arena-name")!.offsetHeight > 40).map((li) => li.innerText));
+      assert.deepEqual(mal, [], `las filas no caben a ${ancho} px`);
       await captura(pagina, `filas-${ancho}`);
     }
     await fila.click();

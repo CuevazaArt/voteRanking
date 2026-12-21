@@ -601,7 +601,7 @@ button.secondary, .button-link.secondary {
 .arena-list li {
   display: grid; align-items: center; gap: 4px 12px;
   grid-template-columns: 2.2rem 44px minmax(0, 1fr) auto;
-  grid-template-areas: "place img name button" "place img votes button" "bar bar bar bar";
+  grid-template-areas: "place img name button" "place img votes share" "bar bar bar bar";
   padding: 10px 12px; border-radius: 14px;
   background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
   border-left: 5px solid var(--accent, var(--line));
@@ -765,10 +765,7 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 
 @media (min-width: 640px) {
   dialog.sheet { margin: auto; border-bottom: 1px solid var(--line); border-radius: 22px; }
-  .arena-list li {
-    grid-template-columns: 2.6rem 52px minmax(0, 1.2fr) minmax(80px, 1fr) auto auto;
-    grid-template-areas: "place img name bar votes button";
-  }
+  .arena-list li { grid-template-columns: 2.6rem 52px minmax(0, 1fr) auto; }
   .arena-img { width: 52px; }
 }
 @media (forced-colors: active) {
@@ -831,14 +828,13 @@ details.sheet-share summary {
   cursor: pointer; font-weight: 700; color: var(--link); min-height: 44px; display: flex; align-items: center; gap: 6px;
 }
 details.sheet-share[open] summary { margin-bottom: 8px; }
-/* En el celular, compartir un candidato vive en la hoja del voto: la fila no tiene sitio para otro botón. */
-.arena-list .arena-share { grid-area: share; display: none; padding: 8px 14px; }
-@media (min-width: 640px) {
+/* En el celular, Compartir va debajo de Votar. En una sola línea hace falta más ancho: con menos, parte los nombres. */
+.arena-list .arena-share { grid-area: share; padding: 8px 14px; }
+@media (min-width: 820px) {
   .arena-list li {
     grid-template-columns: 2.6rem 52px minmax(0, 1.2fr) minmax(80px, 1fr) auto auto auto;
     grid-template-areas: "place img name bar votes button share";
   }
-  .arena-list .arena-share { display: inline-flex; }
 }
 @media (prefers-reduced-motion: reduce) {
   html:not([data-animaciones="activas"]) .redes li { animation: none; }
