@@ -103,9 +103,10 @@ export const fetchPastVotes = (query: string, lang?: string) =>
   getOrMissing<PastVotes>(conIdioma(`/past-votes${query}`, lang), () => demoPastVotes(query));
 
 // Solo los votos vigentes: un voto gratis que se movió ya no suma donde estaba.
+// La dirección de quien votó no se dibuja, así que tampoco viaja en la página.
 export const fetchTimeline = async (lang?: string): Promise<Loaded<TimelineVote[]>> => {
   const loaded = await get<TimelineVote[]>(conIdioma("/timeline", lang), demoTimeline);
-  return { ...loaded, data: loaded.data.filter((v) => v.in_force !== false) };
+  return { ...loaded, data: loaded.data.filter((v) => v.in_force !== false).map(({ wallet: _, ...voto }) => voto) };
 };
 
 export function fetchRanking(community: string, ranking: string, view: View = "today", season?: number, lang?: string) {
@@ -157,15 +158,21 @@ export async function fetchIdentities(wallets: string[]): Promise<Record<string,
   }
 }
 
+// Lo que solo ve su dueño pasa por el puente, que lleva la sesión (lib/forumApi.ts).
+const PUENTE = "/api/forum";
+
 // El estado de una wallet cambia con cada voto: nunca se guarda en caché.
 // `null` si el lector no responde (la web lo dice en vez de inventar un estado).
+// Con sesión, su dueño lo ve completo aunque oculte sus votos (docs/VOTO_OCULTO.md).
 export async function fetchWalletStatus(
-  community: string, ranking: string, wallet: string, chain = "xrpl-testnet",
+  community: string, ranking: string, wallet: string, chain = "xrpl-testnet", conSesion = false,
 ): Promise<WalletStatus | null> {
   if (!BASE) return null;
-  const path = `${rankingPath(community, ranking)}/wallet/${part(wallet)}?chain=${part(chain)}`;
+  const path = conSesion
+    ? `${PUENTE}/account/votes/${part(community)}/${part(ranking)}`
+    : `${BASE}${rankingPath(community, ranking)}/wallet/${part(wallet)}?chain=${part(chain)}`;
   try {
-    const res = await fetch(`${BASE}${path}`, { cache: "no-store" });
+    const res = await fetch(path, { cache: "no-store" });
     if (!res.ok) return null;
     const data = (await res.json()) as Partial<WalletStatus>;
     return { ...emptyStatus(), ...data };
@@ -176,10 +183,17 @@ export async function fetchWalletStatus(
 
 // Los rankings donde una wallet tiene votos vigentes esta temporada (la página
 // "Mis votos"). Nunca se guarda en caché. `null` si el lector no responde.
-export async function fetchWalletVotes(wallet: string, chain = "xrpl-testnet", lang?: string): Promise<WalletVotes | null> {
+// `conSesion`: la pide su dueño por el puente. La ruta pública solo existe en un
+// lector anterior al voto oculto.
+export async function fetchWalletVotes(
+  wallet: string, chain = "xrpl-testnet", lang?: string, conSesion = false,
+): Promise<WalletVotes | null> {
   if (!BASE) return null;
+  const path = conSesion
+    ? `${PUENTE}${conIdioma("/account/votes", lang)}`
+    : `${BASE}${conIdioma(`/wallets/${part(wallet)}/votes?chain=${part(chain)}`, lang)}`;
   try {
-    const res = await fetch(`${BASE}${conIdioma(`/wallets/${part(wallet)}/votes?chain=${part(chain)}`, lang)}`, { cache: "no-store" });
+    const res = await fetch(path, { cache: "no-store" });
     if (!res.ok) return null;
     const data = (await res.json()) as Partial<WalletVotes>;
     if (!Array.isArray(data.rankings)) return null;

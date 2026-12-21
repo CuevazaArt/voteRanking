@@ -193,7 +193,7 @@ export default function VoteSheet({
             {step === "done" ? t.titulo.confirmado : step === "rejected" ? t.titulo.rechazado : t.titulo.votarPor(name)}
           </h2>
           <p className="sheet-ranking">{title}</p>
-          {step === "choose" && <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={!status.free_vote} />}
+          {step === "choose" && <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={statusKnown && !status.free_vote && !status.hidden} />}
           {step === "choose" && rival && (
             <p className="sheet-rival"><FraseDeRivalidad de={rival} nombre={name} nombreDe={nameOf} t={p.rivalidad} /></p>
           )}
@@ -280,7 +280,19 @@ export default function VoteSheet({
             </div>
           )}
 
-          {step === "choose" && wallet.account && (
+          {/* Con el voto oculto, el sitio no sabe qué ofrecerle a quien no abrió su
+              sesión: ofrecer "gratis" a ciegas mandaría un pago que no cuenta. */}
+          {step === "choose" && wallet.account && status.hidden && (
+            <div className="choices">
+              <p>{todos.cuenta.oculto.entra}</p>
+              <button type="button" onClick={() => void wallet.connect()} disabled={wallet.busy} {...acercarse}>
+                {wallet.busy ? t.conectar.conectando : todos.cuenta.estado.vencida}
+              </button>
+              {wallet.error && <p className="sheet-error" role="alert">{wallet.error}</p>}
+            </div>
+          )}
+
+          {step === "choose" && wallet.account && !status.hidden && (
             <ul className="choices">
               {!practice && !statusKnown && (
                 <li className="note">{t.opciones.sinLector}</li>

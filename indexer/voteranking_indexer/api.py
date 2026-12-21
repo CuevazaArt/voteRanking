@@ -77,6 +77,10 @@ class Nickname(BaseModel):
     nickname: str = Field(max_length=100)
 
 
+class HideVotes(BaseModel):
+    hidden: bool
+
+
 class NicknameReset(BaseModel):
     address: str = Field(max_length=64)
     reason: str = Field(max_length=1000)
@@ -359,6 +363,10 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def viewer(authorization: str | None) -> dict | None:
         return forum.session(token(authorization))
 
+    def owner(authorization: str | None) -> str:
+        """La wallet de quien pregunta, con su sesión abierta."""
+        return forum._require(viewer(authorization))["address"]
+
     def with_ranking(thread: dict, lang: str | None) -> dict:
         """El ranking de un hilo, con su pregunta en el idioma de la página."""
         if thread.get("ranking"):
@@ -410,16 +418,18 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def wallet(
         community: str, ranking: str, wallet: str, chain: str = "xrpl-testnet"
     ) -> dict:
-        return store.wallet_status(wallet, community, ranking, chain)
+        """Cómo va una wallet en un ranking. Con el voto oculto solo dice `hidden`;
+        su dueño lo ve completo en /foro/cuenta/votos/{comunidad}/{ranking}."""
+        return store.public_wallet_status(wallet, community, ranking, chain)
 
     @app.get("/wallets/{wallet}/votes")
-    def wallet_votes(wallet: str, chain: str = "xrpl-testnet", limit: int = 30, lang: str | None = None) -> dict:
-        """Los rankings donde una wallet tiene votos vigentes esta temporada
-        (la página "Mis votos"). Es lo mismo que ya es público en cada ranking,
-        reunido por wallet."""
-        out = tr.localize(store.wallet_rankings(wallet[:128], chain[:64], max(1, min(limit, 50))), lang)
-        # La marca pública de una wallet expulsada por fingir ser muchos.
-        return {**out, "sanction": sanctions.status_of(wallet[:128]) if chain == forum.chain else None}
+    def wallet_votes(wallet: str, chain: str = "xrpl-testnet") -> JSONResponse:
+        """La lista de votos de una wallet ya no se le da a cualquiera: solo a su
+        dueño, con sesión, en /foro/cuenta/votos (docs/VOTO_OCULTO.md). La
+        sanción sí es pública (docs/SANCIONES.md) y se sigue diciendo."""
+        return JSONResponse(status_code=403, content={
+            "error": "owner_only", "detail": "Only its owner can see this list. Sign in with that wallet.",
+            "sanction": sanctions.status_of(wallet[:128]) if chain == forum.chain else None})
 
     @app.get("/votes/{chain}/{tx_hash}")
     def vote(chain: str, tx_hash: str) -> dict:
@@ -508,6 +518,24 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.delete("/foro/cuenta/apodo")
     def delete_nickname(authorization: str | None = Auth) -> dict:
         return {"member": forum.delete_nickname(viewer(authorization))}
+
+    # ---- Mis votos y el voto oculto (docs/VOTO_OCULTO.md) ----
+
+    @app.get("/foro/cuenta/votos")
+    def own_votes(limit: int = 30, lang: str | None = None, authorization: str | None = Auth) -> dict:
+        """Los rankings donde quien pregunta tiene votos vigentes esta temporada."""
+        address = owner(authorization)
+        out = tr.localize(store.wallet_rankings(address, forum.chain, max(1, min(limit, 50))), lang)
+        return {**out, "sanction": sanctions.status_of(address)}
+
+    @app.get("/foro/cuenta/votos/{community}/{ranking}")
+    def own_status(community: str, ranking: str, authorization: str | None = Auth) -> dict:
+        """Cómo va quien pregunta en un ranking, esté oculto o no su voto."""
+        return store.wallet_status(owner(authorization), community, ranking, forum.chain)
+
+    @app.post("/foro/cuenta/votos-ocultos")
+    def hide_votes(body: HideVotes, authorization: str | None = Auth) -> dict:
+        return {"member": forum.set_votes_hidden(viewer(authorization), body.hidden)}
 
     @app.post("/foro/cuenta/permiso-de-pago")
     def payment_permit(body: Address, authorization: str | None = Auth) -> dict:

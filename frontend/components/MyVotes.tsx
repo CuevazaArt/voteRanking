@@ -69,6 +69,7 @@ function fotoAnterior(wallet: string, hoy: Foto): Foto | null {
 type Estado =
   | { fase: "cargando" }
   | { fase: "falla" }
+  | { fase: "entrar" }
   | { fase: "listo"; rankings: MiRanking[]; antes: Foto | null; ahora: number; sancionada?: boolean;
       /** En cuántos rankings no ha usado su voto gratis; 0 si no se sabe. */
       esperan: number };
@@ -81,18 +82,20 @@ export default function MyVotes() {
   const t = todos.permanencia.misVotos;
   const wallet = useWallet();
   const acercarse = useAlAcercarse();
-  const { address: account, connector, busy } = wallet;
+  const { address: account, connector, busy, ready, votesFrom, member } = wallet;
   const practice = connector.practice;
   const chainId = wallet.chain.id;
   const [estado, setEstado] = useState<Estado>({ fase: "cargando" });
 
   useEffect(() => {
-    if (!account) return;
+    if (!account || (!practice && !ready)) return;
     let alive = true;
+    // La lista es solo de su dueño: sin sesión no se pide (docs/VOTO_OCULTO.md).
+    if (!practice && votesFrom === "falta_entrar") return setEstado({ fase: "entrar" });
     setEstado({ fase: "cargando" });
     (async () => {
       const [remoto, abiertos] = await Promise.all([
-        practice ? null : fetchWalletVotes(account, chainId, idioma),
+        practice ? null : fetchWalletVotes(account, chainId, idioma, votesFrom === "sesion"),
         fetchRankings(idioma).catch(() => null),
       ]);
       const crudos = practice ? await dePractica(account, idioma) : remoto?.rankings ?? null;
@@ -106,7 +109,7 @@ export default function MyVotes() {
                   esperan: abiertos && crudos.length < TOPE ? votosQueEsperan(abiertos.data, rankings) : 0 });
     })().catch(() => { if (alive) setEstado({ fase: "falla" }); });
     return () => { alive = false; };
-  }, [account, practice, chainId, idioma]);
+  }, [account, practice, chainId, idioma, ready, votesFrom]);
 
   if (!account) {
     return (
@@ -120,6 +123,19 @@ export default function MyVotes() {
         </p>
         {wallet.error && <p className="sheet-error" role="alert">{wallet.error}</p>}
         <EnlacesDeXaman />
+      </section>
+    );
+  }
+  if (estado.fase === "entrar") {
+    return (
+      <section className="card my-door">
+        <p>{t.soloTuya}</p>
+        <p className="my-actions">
+          <button type="button" disabled={busy} onClick={() => void wallet.connect()} {...acercarse}>
+            {busy ? todos.wallet.conectando : todos.cuenta.estado.vencida}
+          </button>
+        </p>
+        {wallet.error && <p className="sheet-error" role="alert">{wallet.error}</p>}
       </section>
     );
   }
@@ -170,7 +186,10 @@ export default function MyVotes() {
       </ul>
 
       {rankings.some((r) => r.candidatos.some((c) => c.tx)) && <p className="note">{todos.cadena.aviso}</p>}
-      <p className="note">{t.privacidad}</p>
+      <p className="note">
+        {!practice && member?.votes_hidden && <><strong>{todos.cuenta.oculto.titulo}.</strong> {todos.cuenta.oculto.aqui} </>}
+        {!practice && votesFrom === "sesion" ? t.soloTu : t.privacidad}
+      </p>
     </>
   );
 }

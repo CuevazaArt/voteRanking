@@ -353,7 +353,7 @@ class Forum:
             # salió de ella deja de serlo (los moderadores se quedan).
             "role = CASE WHEN EXCLUDED.role = 'admin' THEN 'admin' "
             "            WHEN forum_members.role = 'admin' THEN 'fan' ELSE forum_members.role END "
-            "RETURNING id, address, role, muted_until, nickname, nickname_custom, age_range",
+            "RETURNING id, address, role, muted_until, nickname, nickname_custom, age_range, votes_hidden",
             (self.chain, address, role, now, now),
         ).fetchone()
         if member["nickname"] is None:
@@ -379,7 +379,8 @@ class Forum:
     def _own_out(row: dict, method: str | None) -> dict:
         """Lo que la propia persona ve de su cuenta. El rango de edad nunca sale en otro lado."""
         return {**Forum._member_out(row, method), "nickname": row.get("nickname"),
-                "nickname_custom": bool(row.get("nickname_custom")), "age": row.get("age_range")}
+                "nickname_custom": bool(row.get("nickname_custom")), "age": row.get("age_range"),
+                "votes_hidden": bool(row.get("votes_hidden"))}
 
     def session(self, token: str | None, now: datetime | None = None) -> dict | None:
         """El miembro de una sesión vigente, o None."""
@@ -388,7 +389,7 @@ class Forum:
         with self.pool.connection() as conn:
             row = conn.execute(
                 "SELECT m.id, m.address, m.role, m.muted_until, m.review_required_at, m.forum_banned_at, "
-                "m.nickname, m.nickname_custom, m.nickname_set_at, m.age_range, m.age_set_at, "
+                "m.nickname, m.nickname_custom, m.nickname_set_at, m.age_range, m.age_set_at, m.votes_hidden, "
                 "s.method FROM forum_sessions s "
                 "JOIN forum_members m ON m.id = s.member_id WHERE s.token_hash = %s "
                 "AND s.revoked_at IS NULL AND s.expires_at > %s AND m.chain = %s",
@@ -439,7 +440,9 @@ class Forum:
 
     def account_rules(self) -> dict:
         """Lo que la web necesita saber de las cuentas de este servidor."""
-        return {"single_signature": self.sign_in_proof is not None, "pay_permit": True}
+        return {"single_signature": self.sign_in_proof is not None, "pay_permit": True,
+                # La lista de votos de cada quien solo la ve su dueño, con sesión.
+                "owner_votes": True}
 
     def set_age(self, member: dict | None, years: int, now: datetime | None = None) -> dict | None:
         """Guarda el rango de edad, nunca la edad. Con menos de 13 no hay cuenta:
@@ -467,7 +470,8 @@ class Forum:
         with self.pool.connection() as conn:
             conn.execute("DELETE FROM forum_sessions WHERE member_id = %s", (member["id"],))
             conn.execute("UPDATE forum_members SET nickname = NULL, nickname_key = NULL, nickname_custom = false, "
-                         "nickname_set_at = NULL, age_range = NULL, age_set_at = NULL WHERE id = %s", (member["id"],))
+                         "nickname_set_at = NULL, age_range = NULL, age_set_at = NULL, votes_hidden = false "
+                         "WHERE id = %s", (member["id"],))
             try:
                 with conn.transaction():
                     conn.execute("DELETE FROM forum_members WHERE id = %s AND role = 'fan' AND muted_until IS NULL "
@@ -504,6 +508,14 @@ class Forum:
         with self.pool.connection() as conn:
             name = account.assign_nickname(conn, member["id"], now)
         return self.me({**member, "nickname": name, "nickname_custom": False})
+
+    def set_votes_hidden(self, member: dict | None, hidden: bool) -> dict:
+        """Prende o apaga "Hidden on voteRanking" para toda la cuenta: los votos de
+        antes y los que vengan (docs/VOTO_OCULTO.md)."""
+        member = self._require(member)
+        with self.pool.connection() as conn:
+            conn.execute("UPDATE forum_members SET votes_hidden = %s WHERE id = %s", (hidden, member["id"]))
+        return self.me({**member, "votes_hidden": hidden})
 
     def reset_nickname(self, actor: dict | None, address: str, reason: str, now: datetime | None = None) -> dict:
         """El equipo cambia por uno al azar un apodo ofensivo o que suplanta a alguien.

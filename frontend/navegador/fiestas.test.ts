@@ -22,7 +22,7 @@ import { chromium, type Browser, type BrowserContextOptions, type Page } from "p
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
-const PUERTO = 3191;
+const PUERTO = 3193;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
 
 const ESCRITORIO: BrowserContextOptions = { viewport: { width: 1280, height: 800 }, reducedMotion: "no-preference" };

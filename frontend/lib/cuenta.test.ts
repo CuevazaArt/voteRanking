@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  alcanza, conRetoYRed, cuentaDelComprobante, esDeOtraWallet, estadoDeCuenta, faltaLaEdad, leerEdad, vuelveDeXaman,
+  alcanza, conRetoYRed, cuentaDelComprobante, deDondeLeer, esDeOtraWallet, estadoDeCuenta, faltaLaEdad, leerEdad, vuelveDeXaman,
 } from "./cuenta.ts";
 import type { Member } from "./forum.ts";
 import { CODIGOS, textos } from "./i18n/index.ts";
@@ -81,4 +81,25 @@ test("un reto a punto de vencer no se usa", () => {
   assert.equal(alcanza(null, AHORA), false);
   assert.equal(alcanza({ nonce: "a", vence: AHORA + 10 * 60_000 }, AHORA), true);
   assert.equal(alcanza({ nonce: "a", vence: AHORA + 2 * 60_000 }, AHORA), false);
+});
+
+test("los votos propios se leen con la sesión, y nunca con la de otra wallet", () => {
+  const nuevo = { single_signature: true, pay_permit: true, owner_votes: true };
+  assert.equal(deDondeLeer(nuevo, fan(), ANA), "sesion");
+  assert.equal(deDondeLeer(nuevo, null, ANA), "falta_entrar");
+  assert.equal(deDondeLeer(nuevo, fan({ address: "rOtra" }), ANA), "falta_entrar");
+  // La entrada de práctica no demuestra de quién es la wallet.
+  assert.equal(deDondeLeer(nuevo, fan({ practice: true }), ANA), "falta_entrar");
+  // Un lector anterior solo tiene la ruta pública.
+  assert.equal(deDondeLeer(null, null, ANA), "publica");
+  assert.equal(deDondeLeer({ single_signature: true, pay_permit: true }, fan(), ANA), "publica");
+});
+
+test("el voto oculto no se vende como secreto, en ningún idioma", () => {
+  for (const codigo of CODIGOS) {
+    const { titulo, que, enXrpl } = textos(codigo).cuenta.oculto;
+    assert.match(titulo, /voteRanking/, codigo); // dice dónde se oculta
+    assert.doesNotMatch(titulo + que, /secret|secreto|秘密|비밀|geheim/i, codigo);
+    assert.match(enXrpl, /XRP Ledger/, codigo); // y dónde se sigue viendo
+  }
 });

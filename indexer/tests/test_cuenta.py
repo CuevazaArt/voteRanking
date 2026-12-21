@@ -294,7 +294,7 @@ def test_the_whole_trip_through_the_api(store):
     client = TestClient(create_app(store, settings, forum))
     bridge = {"X-VR-Puente": "llave", "X-VR-Visitante": "1.2.3.4"}
 
-    assert client.get("/foro/yo").json() == {"member": None, "account": {"single_signature": True, "pay_permit": True}}
+    assert client.get("/foro/yo").json() == {"member": None, "account": {"single_signature": True, "pay_permit": True, "owner_votes": True}}
     assert client.post("/foro/entrar/comprobante/reto").json()["error"] == "bridge_only"
     nonce = client.post("/foro/entrar/comprobante/reto", headers=bridge).json()["nonce"]
     session = client.post("/foro/entrar/comprobante", headers=bridge, json={"nonce": nonce, "receipt": f"ok:{ANA}:1"}).json()

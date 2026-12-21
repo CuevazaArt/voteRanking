@@ -699,6 +699,17 @@ export const PT: Textos = {
       /** Lo usa la moderación. */
       equipo: { titulo: "Remover um apelido", boton: "Remover apelido", listo: (n: string) => `Pronto. O novo apelido é ${n}.` },
     },
+    /** El voto oculto (docs/VOTO_OCULTO.md). Nunca se le llama "secreto". */
+    oculto: {
+      titulo: "Oculto no voteRanking",
+      que: "Seus votos contam do mesmo jeito, mas este site não diz que são seus. Vale também para os que você já deu.",
+      enXrpl: "Não é um voto secreto: quem conhece o endereço da sua carteira ainda pode vê-lo no XRP Ledger.",
+      prendido: "Ligado. O site não diz mais quais votos são seus.",
+      apagado: "Desligado. O site pode voltar a dizer quais votos são seus.",
+      fallo: "Não foi possível mudar",
+      aqui: "O site não diz que estes votos são seus.",
+      entra: "Seus votos estão ocultos aqui. Entre de novo para vê-los e votar.",
+    },
     edad: {
       titulo: "Uma pergunta para terminar sua conta",
       campo: "Quantos anos você tem?",
@@ -1790,6 +1801,9 @@ export const PT: Textos = {
         nada: (hace: string) => `Desde sua última visita (${hace}), nada mudou entre seus favoritos.`,
       },
       practica: "Modo de treino: estes votos ficam só neste navegador.",
+      soloTuya: "Só você pode ver esta lista. Entre com sua carteira para abri-la.",
+      soloTu:
+        "Aqui, só você pode ver esta lista. Seus votos continuam públicos no XRP Ledger. O que mudou desde sua última visita é comparado neste navegador e não fica guardado em nenhum servidor.",
       privacidad:
         "Esta página reúne o que já é público: os votos em vigor da sua carteira em cada ranking. "
         + "O que mudou desde sua última visita é comparado neste navegador e não fica guardado em nenhum servidor.",

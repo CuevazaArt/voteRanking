@@ -81,6 +81,8 @@ export default function VoteArena({
   const practice = wallet.connector.practice;
   const account = wallet.account;
   const chainId = wallet.chain.id;
+  // Con sesión se pide lo propio; sin ella, lo público, que con el voto oculto viene vacío.
+  const conSesion = wallet.votesFrom === "sesion";
   const [ledger, setLedger] = useState<PracticeVote[]>([]);
   const [remote, setRemote] = useState<WalletStatus | null>(null);
   const [remoteKnown, setRemoteKnown] = useState(true);
@@ -113,10 +115,10 @@ export default function VoteArena({
 
   const refresh = useCallback(async () => {
     if (practice || !account) return setRemote(null);
-    const found = await fetchWalletStatus(community, ranking, account, chainId);
+    const found = await fetchWalletStatus(community, ranking, account, chainId, conSesion);
     setRemoteKnown(found !== null);
     setRemote(found);
-  }, [practice, account, community, ranking, chainId]);
+  }, [practice, account, community, ranking, chainId, conSesion]);
   useEffect(() => { void refresh(); }, [refresh]);
 
   const status = useMemo<WalletStatus>(() => {
@@ -181,7 +183,7 @@ export default function VoteArena({
         verdict = await fetchVoteVerdict(chainId, txid);
       } else {
         // Sin el identificador del pago, se mira si la wallet ya tiene el voto.
-        const seen = await fetchWalletStatus(community, ranking, account, chainId);
+        const seen = await fetchWalletStatus(community, ranking, account, chainId, conSesion);
         verdict = verdictFromStatus(before, seen, candidate, move);
       }
       if (verdict) {
@@ -197,7 +199,7 @@ export default function VoteArena({
     // estado otra vez para no ofrecer el precio de antes.
     await refreshAtMost(refresh);
     return null;
-  }, [practice, account, community, ranking, season, rules, rows, chainId, refresh, router]);
+  }, [practice, account, community, ranking, season, rules, rows, chainId, conSesion, refresh, router]);
 
   const free = status.free_vote;
   const paidLeft = Math.max(0, status.max_paid_votes - status.paid_votes);
@@ -224,12 +226,14 @@ export default function VoteArena({
   return (
     <section className={`card arena ${className ?? ""}`} aria-labelledby="votar-titulo">
       <h2 id="votar-titulo">{heading ?? t.titulo}</h2>
-      <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={!free} principal conFecha />
+      <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={!account || ((practice || remote !== null) && !free && !status.hidden)} principal conFecha />
       {summary}
       {!account ? (
         <p className="summary">
           <Rico frase={t.sinWallet} con={{ guia: (texto) => <Enlace href="/guide/wallet">{texto}</Enlace> }} />
         </p>
+      ) : status.hidden ? (
+        <p className="summary">{todos.cuenta.oculto.entra}</p>
       ) : !free ? (
         <p className="summary">{t.sinVotar}</p>
       ) : (

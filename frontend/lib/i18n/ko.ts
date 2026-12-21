@@ -700,6 +700,17 @@ export const KO: Textos = {
       /** Lo usa la moderación. */
       equipo: { titulo: "닉네임 초기화", boton: "초기화하기", listo: (n: string) => `됐어요. 새 닉네임: ${n}.` },
     },
+    /** El voto oculto (docs/VOTO_OCULTO.md). Nunca se le llama "secreto". */
+    oculto: {
+      titulo: "voteRanking에서 숨김",
+      que: "표는 똑같이 반영되지만, 이 사이트는 내 표라고 알려 주지 않아요. 이미 던진 표도 포함돼요.",
+      enXrpl: "비밀 투표는 아니에요. 지갑 주소를 아는 사람은 XRP Ledger에서 여전히 볼 수 있어요.",
+      prendido: "켰어요. 이제 사이트는 어떤 표가 내 것인지 알려 주지 않아요.",
+      apagado: "껐어요. 사이트가 어떤 표가 내 것인지 다시 알려 줄 수 있어요.",
+      fallo: "바꾸지 못했어요",
+      aqui: "사이트는 이 표가 내 것이라고 알려 주지 않아요.",
+      entra: "내 표는 여기서 숨겨져 있어요. 표를 보고 투표하려면 다시 로그인해 주세요.",
+    },
     edad: {
       titulo: "계정을 마무리할 질문 하나",
       campo: "나이가 몇 살인가요?",
@@ -1790,6 +1801,9 @@ export const KO: Textos = {
         nada: (hace: string) => `지난 방문(${hace}) 이후 내 후보들의 순위에 변화가 없어요.`,
       },
       practica: "연습 모드: 이 표는 이 브라우저에만 저장돼요.",
+      soloTuya: "이 목록은 나만 볼 수 있어요. 지갑으로 로그인해서 열어 주세요.",
+      soloTu:
+        "여기서 이 목록은 나만 볼 수 있어요. 내 표는 XRP Ledger에 계속 공개돼 있어요. 지난 방문 이후의 변화는 이 브라우저 안에서만 비교하고 어떤 서버에도 저장하지 않아요.",
       privacidad:
         "이 페이지는 이미 공개된 정보, 즉 각 랭킹에서 내 지갑이 넣은 유효한 표를 모아 보여 줘요. "
         + "지난 방문 이후의 변화는 이 브라우저 안에서만 비교하고 어떤 서버에도 저장하지 않아요.",
