@@ -485,8 +485,8 @@ class Forum:
         return self.me({**member, "age_range": chosen, "age_set_at": now})
 
     def _close_account(self, member: dict, now: datetime, keep_age: bool = False) -> None:
-        """Quita la cuenta: sesiones, apodo, gustos, idioma, reacciones, etapas de
-        las misiones y voto oculto. Si la wallet ya había escrito algo, o el equipo la frenó, su fila se queda (los
+        """Quita la cuenta: sesiones, apodo, gustos, idioma, reacciones, etapas y
+        sellos de las misiones y voto oculto. Si la wallet ya había escrito algo, o el equipo la frenó, su fila se queda (los
         mensajes y la moderación la necesitan) pero sin nada de eso.
 
         Con `keep_age` el rango de edad se queda hasta cumplir 30 días de
@@ -496,6 +496,7 @@ class Forum:
             conn.execute("DELETE FROM member_tastes WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM forum_reactions WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM fan_stages WHERE member_id = %s", (member["id"],))
+            conn.execute("DELETE FROM fan_seals WHERE member_id = %s", (member["id"],))
             conn.execute("UPDATE forum_members SET nickname = NULL, nickname_key = NULL, nickname_custom = false, "
                          "nickname_set_at = NULL, votes_hidden = false, language = NULL, closed_at = %s "
                          "WHERE id = %s", (now, member["id"]))

@@ -51,9 +51,11 @@ En un solo archivo: `indexer/voteranking_indexer/misiones.json`. La web lleva un
 
 La tabla `fan_stages` (migración `0024`) guarda cada etapa que su dueño ya vio ganada, con su fecha. Es un piso: si una regla se endurece, alguien retira su reacción o un mensaje se borra, la etapa se queda.
 
-Se anota cuando la persona abre su estantería. Una etapa que nadie ha visto todavía puede no llegar a existir si el hecho que la daba desaparece antes.
+Los sellos ya vistos se guardan igual, en `fan_seals`. Así, si la red de pruebas se reinicia y sus votos se borran, la estantería y los sellos siguen ahí.
 
-Hay dos excepciones. Al **borrar la cuenta** se borran también las etapas guardadas; si la persona vuelve, su estantería se calcula otra vez con los votos que siguen en la red y los mensajes que dejó. La otra es una wallet expulsada por fingir ser muchas personas ([SANCIONES.md](SANCIONES.md)): sus votos no cuentan y su estantería sale vacía. Si se le levanta la sanción, vuelve como estaba. Quien tiene una falta confirmada en el Jury Room conserva lo suyo, pero desde ese día sus mensajes ya no suman a Destilar, Ayudar ni Diseñar.
+Las dos cosas se anotan cuando la persona abre su estantería. Lo que nadie ha visto todavía puede no llegar a existir si el hecho que lo daba desaparece antes: un mensaje borrado, o un reinicio de la red de pruebas.
+
+Hay dos excepciones. Al **borrar la cuenta** se borran también las etapas y los sellos guardados; si la persona vuelve, su estantería se calcula otra vez con los votos que siguen en la red y los mensajes que dejó. La otra es una wallet expulsada por fingir ser muchas personas ([SANCIONES.md](SANCIONES.md)): sus votos no cuentan y su estantería sale vacía. Si se le levanta la sanción, vuelve como estaba. Quien tiene una falta confirmada en el Jury Room conserva lo suyo, pero desde ese día sus mensajes ya no suman a Destilar, Ayudar ni Diseñar.
 
 ## Sellos
 

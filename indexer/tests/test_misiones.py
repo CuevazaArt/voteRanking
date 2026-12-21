@@ -279,6 +279,22 @@ def test_deleting_the_account_erases_the_saved_stages(store, magos, forum):  # n
     missions.shelf(me, at("2026-07-03 00:00"))
     with store.pool.connection() as conn:
         assert conn.execute("SELECT count(*) AS n FROM fan_stages").fetchone()["n"] > 0
+        assert conn.execute("SELECT count(*) AS n FROM fan_seals").fetchone()["n"] > 0
     forum.delete_account(me, at("2026-07-03 00:00"))
     with store.pool.connection() as conn:
         assert conn.execute("SELECT count(*) AS n FROM fan_stages").fetchone()["n"] == 0
+        assert conn.execute("SELECT count(*) AS n FROM fan_seals").fetchone()["n"] == 0
+
+
+def test_a_testnet_restart_takes_nothing_from_the_shelf(store, magos, misiones):
+    store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-06-10 10:00")], None)
+    before = misiones(ME, "2026-08-01 00:00")
+    store.forget_chain()
+    after = misiones(ME, "2026-08-01 01:00")
+    assert before["seasons"] and after["seasons"] == before["seasons"]
+    assert before["stamps"] and after["stamps"] == before["stamps"]
+    assert stages(after) == stages(before) != {}
+    # Lo que vote en la red nueva se suma como siempre.
+    store.ingest(XRPL, [vote("B", ME, "merlin", "2026-08-02 10:00")], None)
+    again = misiones(ME, "2026-08-02 11:00")
+    assert again["seasons"] == before["seasons"] and again["stamps"][0]["candidate"] == "merlin"

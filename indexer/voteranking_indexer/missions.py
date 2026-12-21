@@ -15,7 +15,8 @@ Los números viven todos en `misiones.json`. Aquí está cómo se cuenta:
    vota en todo el primer día.
 3. Una pieza se abre cuando la anterior de su rama llega a color. Lo que el
    fan hizo antes de abrirla ya cuenta.
-4. La única memoria es `fan_stages`: las etapas ya vistas, como piso.
+4. La única memoria son `fan_stages`, las etapas ya vistas, como piso, y
+   `fan_seals`, los sellos ya vistos, por si la red de pruebas se reinicia.
 
 Todo es privado: solo su dueño lo lee, con su sesión, así que no revela un
 voto oculto (docs/VOTO_OCULTO.md).
@@ -30,6 +31,7 @@ from importlib.resources import files
 from typing import Iterable, NamedTuple
 
 from psycopg import Connection
+from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
 from .forum import BANNED_SQL, Forum
@@ -115,9 +117,36 @@ class Missions:
             floor = self._floor(conn, member_id)
             pieces = self._grow(steps, floor, now)
             self._remember(conn, member_id, pieces, floor)
-            seasons = self._seasons(found, steps, floor, now)
-            return {**self._out(conn, pieces, found.rankings, now), "stamps": self._stamps(found),
-                    "seasons": seasons, "banned": False}
+            stamps, seasons = self._keep(conn, member_id, self._stamps(found), self._seasons(found, steps, floor, now))
+            out = self._out(conn, pieces, found.rankings, now)
+            self._load_rankings(conn, found.rankings, stamps)
+            return {**out, "banned": False, "seasons": sorted(seasons.values(), key=lambda s: s["ends_at"], reverse=True),
+                    "stamps": sorted(({**found.rankings[r], **s} for r, s in stamps.items() if r in found.rankings),
+                                     key=lambda s: s["last_vote"], reverse=True)}
+
+    # ---- Lo que se guarda de los sellos ----
+
+    @staticmethod
+    def _keep(conn: Connection, member_id: int, stamps: dict[int, dict],
+              seasons: dict[str, dict]) -> tuple[dict[int, dict], dict[str, dict]]:
+        """Los sellos de hoy más los que ya se vieron. Si la red de pruebas se
+        reinicia, sus votos se borran (Store.forget_chain) y el sello se queda.
+        Manda el de hoy, salvo el de una temporada cerrada que ahora diga menos."""
+        kept: dict[str, dict[str, dict]] = {"ranking": {}, "season": {}}
+        for r in conn.execute("SELECT kind, key, data FROM fan_seals WHERE member_id = %s", (member_id,)).fetchall():
+            kept[r["kind"]][r["key"]] = r["data"]
+        ranking = {**kept["ranking"], **{str(k): s for k, s in stamps.items()}}
+        season = dict(kept["season"])
+        for key, seal in seasons.items():
+            if key not in season or seal["votes"] >= season[key]["votes"]:
+                season[key] = seal
+        new = [(member_id, kind, key, Jsonb(data)) for kind, all_ in (("ranking", ranking), ("season", season))
+               for key, data in all_.items() if kept[kind].get(key) != data]
+        if new:
+            with conn.cursor() as cur:
+                cur.executemany("INSERT INTO fan_seals (member_id, kind, key, data) VALUES (%s, %s, %s, %s) "
+                                "ON CONFLICT (member_id, kind, key) DO UPDATE SET data = excluded.data", new)
+        return {int(k): s for k, s in ranking.items()}, season
 
     # ---- Leer ----
 
@@ -408,20 +437,19 @@ class Missions:
     # ---- Los sellos ----
 
     @staticmethod
-    def _stamps(found: _Votes) -> list[dict]:
+    def _stamps(found: _Votes) -> dict[int, dict]:
         """Un sello por ranking donde votó, con su favorito de la última vez."""
         out: dict[int, dict] = {}
         for v in found.votes:
-            stamp = out.setdefault(v["ranking_id"], {**found.rankings[v["ranking_id"]],
-                                                     "first_vote": _iso(v["cast_at"]), "votes": 0})
+            stamp = out.setdefault(v["ranking_id"], {"first_vote": _iso(v["cast_at"]), "votes": 0})
             if v["in_force"]:
                 stamp["votes"] += 1
                 stamp.update(candidate=v["candidate"], name=v["candidate_name"], season=v["season"],
                              last_vote=_iso(v["cast_at"]))
-        return sorted(out.values(), key=lambda s: s["last_vote"], reverse=True)
+        return out
 
     def _seasons(self, found: _Votes, steps: dict[str, list[Step]], floor: dict[str, dict[int, dict]],
-                 now: datetime) -> list[dict]:
+                 now: datetime) -> dict[str, dict]:
         """Un sello por temporada cerrada donde votó, con la estantería como
         quedó ese día. Se agrupan por fecha de cierre, no por número: un ranking
         nuevo va en su temporada 1 cuando los demás van en la 3."""
@@ -429,16 +457,16 @@ class Missions:
         for v in found.votes:
             if v["ends_at"] is not None and v["ends_at"] <= now and v["in_force"]:
                 closed.setdefault(v["ends_at"], []).append(v)
-        out = []
-        for ends_at, votes in sorted(closed.items(), reverse=True):
+        out = {}
+        for ends_at, votes in closed.items():
             numbers = [v["season"] for v in votes]
             pieces = self._grow(steps, floor, ends_at - timedelta(microseconds=1))
-            out.append({
+            out[_iso(ends_at)] = {
                 "season": max(set(numbers), key=lambda n: (numbers.count(n), n)),
                 "closed": ends_at.astimezone(timezone.utc).date().isoformat(), "ends_at": _iso(ends_at),
                 "rankings": len({v["ranking_id"] for v in votes}), "votes": len(votes),
                 "shelf": {p["piece"]: p["stage"] for p in pieces.values()},
-            })
+            }
         return out
 
     # ---- Lo que sale ----

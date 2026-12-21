@@ -8,7 +8,7 @@
 -- ("lo ganado nunca se quita"). docs/MISIONES.md.
 --
 -- Es privado: solo se lee con la sesión de su dueño (docs/VOTO_OCULTO.md), y
--- se va con la cuenta. Para quitarlo: DROP TABLE fan_stages;
+-- se va con la cuenta. Para quitarlo: DROP TABLE fan_seals, fan_stages;
 
 CREATE TABLE fan_stages (
     member_id  bigint NOT NULL REFERENCES forum_members ON DELETE CASCADE,
@@ -18,4 +18,14 @@ CREATE TABLE fan_stages (
     -- El ranking que la hizo crecer, para la tarjeta. Vacío: no salió de uno.
     ranking_id bigint REFERENCES rankings,
     PRIMARY KEY (member_id, piece, stage)
+);
+
+-- Los sellos ya vistos, uno por ranking y uno por temporada cerrada. Cuando la
+-- red de pruebas se reinicia sus votos se borran, y el sello se queda.
+CREATE TABLE fan_seals (
+    member_id  bigint NOT NULL REFERENCES forum_members ON DELETE CASCADE,
+    kind       text NOT NULL CHECK (kind IN ('ranking', 'season')),
+    key        text NOT NULL,   -- el id del ranking, o la fecha de cierre
+    data       jsonb NOT NULL,
+    PRIMARY KEY (member_id, kind, key)
 );
