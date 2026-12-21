@@ -1,0 +1,105 @@
+import type { ReactNode } from "react";
+import { avatarSvg } from "@/lib/avatar";
+import { PILA_DE_LETRAS } from "@/lib/letrasDeImagen";
+import { piezaSvg } from "@/lib/misiones/dibujos";
+import { VERBENA } from "@/lib/verbena";
+import { escriturasDe, sitioALaVista } from "@/lib/vistaPrevia";
+
+// Las tarjetas de las misiones, de 1200 × 630 (docs/MISIONES.md). Las dibuja
+// next/og (Satori) en el servidor: solo estilos en línea y todo en `flex`.
+// Llevan el avatar y el apodo de su dueño, nunca su wallet.
+
+const datos = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+const cortes = (texto: string) => (escriturasDe(texto).coreano ? { wordBreak: "keep-all" as const } : {});
+
+export type Dueno = { address: string; apodo: string };
+
+function Marco({ children, dueno, pregunta }: { children: ReactNode; dueno: Dueno; pregunta: string }) {
+  const sitio = sitioALaVista();
+  return (
+    <div
+      style={{
+        width: "100%", height: "100%", display: "flex", flexDirection: "column", color: VERBENA.papel, fontFamily: PILA_DE_LETRAS,
+        backgroundColor: VERBENA.noche, backgroundImage: `linear-gradient(135deg, ${VERBENA.noche3} 0%, ${VERBENA.noche} 70%)`,
+      }}
+    >
+      <div style={{ display: "flex", flexGrow: 1 }}>{children}</div>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 56px", backgroundColor: VERBENA.noche2 }}>
+        <div style={{ display: "flex", alignItems: "center" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={datos(avatarSvg(dueno.address, 128))} width={64} height={64} style={{ borderRadius: 32 }} alt="" />
+          <div style={{ display: "flex", marginLeft: 18, fontSize: 32, fontWeight: 800 }}>{dueno.apodo}</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+          <div style={{ display: "flex", fontSize: 28, fontWeight: 800, color: VERBENA.cempasuchil }}>{pregunta}</div>
+          <div style={{ display: "flex", fontSize: 24, color: VERBENA.tenue }}>{["voteRanking", sitio].filter(Boolean).join(" · ")}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Una pieza y la etapa a la que llegó. `ranking` va solo si su dueño no oculta sus votos. */
+export function TarjetaDePieza({ pieza, etapa, nombre, objeto, letrero, ranking, dueno, pregunta }: {
+  pieza: string; etapa: number; nombre: string; objeto: string; letrero: string; ranking: string | null; dueno: Dueno; pregunta: string;
+}) {
+  return (
+    <Marco dueno={dueno} pregunta={pregunta}>
+      <div style={{ display: "flex", width: 520, alignItems: "center", justifyContent: "center" }}>
+        <div
+          style={{
+            display: "flex", width: 430, height: 430, borderRadius: 215, alignItems: "center", justifyContent: "center",
+            backgroundColor: VERBENA.noche3, border: `6px solid ${VERBENA.linea}`,
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={datos(piezaSvg(pieza, etapa, 640))} width={330} height={330} alt="" />
+        </div>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, flexShrink: 1, width: 600, justifyContent: "center", paddingRight: 56 }}>
+        <div style={{ display: "flex", fontSize: 36, color: VERBENA.tenue, ...cortes(nombre) }}>{nombre}</div>
+        <div style={{ display: "flex", fontSize: 78, fontWeight: 800, lineHeight: 1.05, marginTop: 6, ...cortes(objeto) }}>{objeto}</div>
+        <div style={{ display: "flex", fontSize: 34, fontWeight: 800, marginTop: 18, color: VERBENA.cempasuchil, ...cortes(letrero) }}>{letrero}</div>
+        {ranking ? <div style={{ display: "flex", fontSize: 32, marginTop: 24, lineHeight: 1.2, ...cortes(ranking) }}>{ranking}</div> : null}
+      </div>
+    </Marco>
+  );
+}
+
+/** La estantería entera, como quedó al cerrar una temporada. */
+export function TarjetaDeEstanteria({ titulo, temporada, resumen, piezas, dueno, pregunta }: {
+  titulo: string; temporada: string; resumen: string; piezas: { pieza: string; etapa: number }[]; dueno: Dueno; pregunta: string;
+}) {
+  const filas = [piezas.slice(0, 7), piezas.slice(7)];
+  return (
+    <Marco dueno={dueno} pregunta={pregunta}>
+      <div style={{ display: "flex", flexDirection: "column", width: "100%", padding: "30px 56px 0" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ display: "flex", fontSize: 56, fontWeight: 800, ...cortes(titulo) }}>{titulo}</div>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+            <div
+              style={{
+                display: "flex", fontSize: 32, fontWeight: 800, color: VERBENA.noche, backgroundColor: VERBENA.cempasuchil,
+                padding: "6px 24px", borderRadius: 30,
+              }}
+            >
+              {temporada}
+            </div>
+            <div style={{ display: "flex", fontSize: 24, marginTop: 6, color: VERBENA.tenue }}>{resumen}</div>
+          </div>
+        </div>
+        {filas.map((fila, i) => (
+          <div key={i} style={{ display: "flex", flexDirection: "column", marginTop: i ? 14 : 18 }}>
+            <div style={{ display: "flex", justifyContent: "space-around", padding: "0 12px" }}>
+              {fila.map((p) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={p.pieza} src={datos(piezaSvg(p.pieza, p.etapa, 256, p.etapa ? 1 : 0.35))} width={138} height={138} alt="" />
+              ))}
+            </div>
+            <div style={{ display: "flex", height: 14, marginTop: 4, borderRadius: 7, backgroundColor: "#c9803f" }} />
+          </div>
+        ))}
+      </div>
+    </Marco>
+  );
+}

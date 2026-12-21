@@ -1,4 +1,5 @@
 import Banderines from "@/components/Banderines";
+import Estanteria from "@/components/Estanteria";
 import MyVotes from "@/components/MyVotes";
 import { alternativas, textos } from "@/lib/i18n";
 
@@ -26,6 +27,7 @@ export default async function MyVotesPage({ params }: { params: Params }) {
       <Banderines />
       <h1>{t.titulo}</h1>
       <p className="lead">{t.entrada}</p>
+      <Estanteria />
       <MyVotes />
     </article>
   );

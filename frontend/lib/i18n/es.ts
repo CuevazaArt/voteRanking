@@ -19,6 +19,10 @@ const dias = (n: number) => cuenta(n, "día", "días");
 const horas = (n: number) => cuenta(n, "hora", "horas");
 const minutos = (n: number) => cuenta(n, "minuto", "minutos");
 const segundos = (n: number) => cuenta(n, "segundo", "segundos");
+/** "1 paso", "2 pasos". */
+const pasos = (n: number) => `${numero(n)} ${n === 1 ? "paso" : "pasos"}`;
+/** "El gatito" dentro de una frase: "el gatito". */
+const minuscula = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const SITIO = {
   nombre: "voteRanking",
   lema: "Ordena lo que amas. Entre todos, en vivo.",
@@ -2204,6 +2208,89 @@ export const ES = {
     },
   },
 
+  /** Las misiones coleccionistas (docs/MISIONES.md). */
+  misiones: {
+    titulo: "Misiones",
+    enlace: "Misiones",
+    descripcion: "Trece piezas que empiezan como un boceto y crecen con tus votos y con lo que aportas en la Sala del jurado.",
+    entrada: "Trece piezas empiezan como un boceto y crecen con lo que haces aquí. Tu primer voto abre cuatro caminos.",
+    etapas: ["Boceto", "Papel", "Color", "Vida", "Fiesta"],
+    ramas: { root: "El comienzo", explore: "Explorar", back: "Apoyar a tus favoritos", community: "Hacer comunidad", return: "Volver" },
+    piezas: {
+      evolve: { nombre: "Evolucionar", objeto: "El gatito", como: "Crece con cada voto que das." },
+      arrive: { nombre: "Llegar", objeto: "La montaña", como: "Vota en rankings donde no habías votado." },
+      complete: { nombre: "Completar", objeto: "El pergamino", como: "Vota en todos los rankings de una comunidad." },
+      open: { nombre: "Abrir", objeto: "La bóveda", como: "Vota en comunidades distintas." },
+      climb: { nombre: "Subir", objeto: "El tren", como: "Vota por alguien y mira cómo sube de lugar." },
+      repair: { nombre: "Reparar", objeto: "La placa", como: "Apoya a quien tiene menos votos en su ranking." },
+      build: { nombre: "Construir", objeto: "El puente", como: "Vota en los distintos lados de un tema: el mejor, el más rápido, el más elegante…" },
+      sculpt: { nombre: "Esculpir", objeto: "El bloque", como: "Llega más adelante, con una herramienta que todavía estamos construyendo." },
+      distill: { nombre: "Destilar", objeto: "El perfume", como: "Escribe en la Sala del jurado mensajes que otros fans apoyen." },
+      help: { nombre: "Ayudar", objeto: "El carro", como: "Respóndele a alguien nuevo en la Sala del jurado." },
+      design: { nombre: "Diseñar", objeto: "La mesa de dibujo", como: "Postula a un candidato y logra que lo aprueben." },
+      fill: { nombre: "Llenar", objeto: "El barril", como: "Vuelve a votar o a conversar en semanas distintas." },
+      cook: { nombre: "Cocinar", objeto: "La estufa", como: "Participa en la primera o la última semana de una temporada." },
+    },
+    pieza: {
+      sinEmpezar: "Sin empezar",
+      etapa: (nombre: string, n: number) => `${nombre}, etapa ${n} de 5`,
+      falta: (n: number, etapa: string) => `${n === 1 ? "Falta 1 paso" : `Faltan ${numero(n)} pasos`} para ${etapa}`,
+      esperan: (n: number) => `${n === 1 ? "1 paso más entra" : `${numero(n)} pasos más entran`} en los próximos días.`,
+      completa: "¡Completa!",
+      cerrada: (objeto: string, etapa: string) => `Se abre cuando ${minuscula(objeto)} llega a ${etapa}. Lo que ya hiciste cuenta.`,
+      conElPrimerVoto: "Se abre con tu primer voto.",
+      pronto: "Más adelante",
+      nueva: "¡Creció!",
+      crecioCon: "Creció con {ranking}",
+      avance: (objeto: string) => `Avance: ${minuscula(objeto)}`,
+    },
+    compartir: {
+      boton: (objeto: string) => `Compartir: ${minuscula(objeto)}`,
+      texto: (objeto: string, etapa: string) => `${objeto} de mi estantería llegó a ${etapa} en voteRanking. ¿Tú por qué votas?`,
+      leon: "Mi gatito ya es un león en voteRanking. ¿Tú por qué votas?",
+      estanteria: (n: number) => `Así quedó mi estantería en la temporada ${n} de voteRanking. ¿Tú por qué votas?`,
+      pregunta: "¿Tú por qué votas?",
+    },
+    estanteria: {
+      titulo: "Tu estantería",
+      resumen: (empezadas: number, total: number) => `${empezadas} de ${total} piezas en marcha.`,
+      cerca: "La más cercana: {pieza}. {falta}.",
+      ver: "Ver todas las misiones",
+      cargando: "Buscando tu estantería…",
+      sinLector: "No pudimos leer tu estantería ahora. Prueba en un rato.",
+      crecieron: (nombres: string) => `Desde tu última visita creció: ${nombres}.`,
+      soloTuya: "Solo tú ves tu estantería. Los demás ven una pieza cuando tú la compartes.",
+      sancionada: "Esta wallet fue expulsada por fingir ser muchas personas: sus misiones ya no cuentan.",
+    },
+    muestra: {
+      titulo: "Mira cómo crecen",
+      texto: "Conecta tu wallet para empezar tu estantería. Mientras, elige una etapa y mira las piezas.",
+      elegir: "Etapa",
+    },
+    reglas: {
+      titulo: "Cómo funciona",
+      pagar: (voto: number, empujon: number) => `Tu voto vale ${pasos(voto)} y un Empujón, ${numero(empujon)}. El Empujón solo acelera: ninguna pieza lo necesita para completarse.`,
+      tope: (n: number) => `Cada pieza recibe hasta ${pasos(n)} al día. Lo que pase de ahí entra en los días siguientes.`,
+      nunca: "Lo que ganas no se te quita, faltar no te cuesta nada y nada depende de la suerte.",
+      jurado: (horas: number, fans: number) => `En la Sala del jurado, un mensaje cuenta cuando sigue a la vista después de ${horas} horas y lo apoyaron ${fans} fans distintos. Participar nunca da votos.`,
+      dibujos: "Los dibujos son una primera versión.",
+    },
+    sellos: {
+      titulo: "Sellos de tus rankings",
+      entrada: "Uno por cada ranking donde votaste, con tu favorito.",
+      favorito: "Tu favorito: {nombre}",
+    },
+    temporadas: {
+      titulo: "Sellos de temporada",
+      entrada: "Al cerrar cada temporada recibes su sello y una imagen de toda tu estantería, lista para compartir.",
+      primero: "El primero llega cuando cierre esta temporada: {fecha}.",
+      sello: (n: number) => `Temporada ${n}`,
+      detalle: (rankings: number, v: number) => `${votos(v)} en ${rankings === 1 ? "1 ranking" : `${numero(rankings)} rankings`}`,
+      compartir: (n: number) => `Compartir la estantería de la temporada ${n}`,
+      miEstanteria: "Mi estantería",
+    },
+    fiesta: { ya: "Es semana de fiesta: votar o conversar hoy hace crecer la estufa.", proxima: "La próxima semana de fiesta empieza el {fecha}." },
+  },
   /** La página de votaciones terminadas (docs/HISTORICO.md). El nombre es provisional: lo elige Juan. */
   historico: {
     titulo: "El Archivo",

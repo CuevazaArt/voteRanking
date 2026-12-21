@@ -463,7 +463,12 @@ class Missions:
                             for n, r in p["reached"].items()],
             })
         party = next(((a, b) for a, b in self._parties(conn) if b > now), None)
-        return {"pieces": out,
+        # El próximo cierre: el que comparten más rankings abiertos.
+        closing = conn.execute(
+            "SELECT s.ends_at FROM seasons s JOIN rankings r ON r.id = s.ranking_id WHERE s.starts_at <= %(now)s "
+            "AND s.ends_at > %(now)s AND (r.archived_at IS NULL OR r.archived_at > %(now)s) "
+            "GROUP BY s.ends_at ORDER BY count(*) DESC, s.ends_at LIMIT 1", {"now": now}).fetchone()
+        return {"pieces": out, "season_ends_at": _iso(closing["ends_at"]) if closing else None,
                 "party": party and {"starts_at": _iso(party[0]), "ends_at": _iso(party[1]), "on": party[0] <= now}}
 
 

@@ -73,7 +73,8 @@ function useCompartir({ destino, texto, imagen }: Destino) {
 
   const camino = ruta(destino);
   const url = `${origen}${camino}`;
-  const tarjeta = ruta(imagen ?? `${destino}/image`);
+  // Las tarjetas que se dibujan con la sesión de su dueño viven en el puente (/api) y no llevan idioma delante.
+  const tarjeta = imagen?.startsWith("/api/") ? imagen : ruta(imagen ?? `${destino}/image`);
   const archivo = nombreDeImagen(destino);
 
   // La imagen se pide una vez, cuando la persona se acerca al botón: el

@@ -46,6 +46,8 @@ export const PAGINAS_ESCRITORIO: readonly string[] = [
   "/es/forum",
   "/en/archive",
   "/es/my-votes",
+  "/en/missions",
+  "/es/missions",
   "/es/contact",
   "/es/guide/wallet",
   "/es/contribute",

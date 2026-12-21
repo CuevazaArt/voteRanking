@@ -1890,3 +1890,111 @@ span.reaction { min-height: 32px; }
   .thread-card, .thread-open, .past-card, .thread-tools, .thread-new, .tag-new, .post.is-new, .branch { border: 1px solid CanvasText; }
   .past-bar span { background: CanvasText !important; }
 }
+
+/* ---- Las misiones (docs/MISIONES.md) ---- */
+.mision-dibujo { display: block; max-width: 100%; height: auto; overflow: visible; }
+.mision-dibujo[data-etapa="0"] { opacity: 0.35; }
+.mision-dibujo path { transform-box: fill-box; transform-origin: center; }
+.mision-mecer { transform-origin: 0 50% !important; animation: mision-mecer 2.8s ease-in-out infinite alternate; }
+.mision-flotar { animation: mision-flotar 2.4s ease-in-out infinite alternate; }
+.mision-latir { animation: mision-latir 2.2s ease-in-out infinite alternate; }
+@keyframes mision-mecer { from { transform: skewY(-7deg); } to { transform: skewY(9deg); } }
+@keyframes mision-flotar { from { transform: translateY(1px); } to { transform: translateY(-2px); } }
+@keyframes mision-latir { from { transform: scale(0.94); } to { transform: scale(1.06); } }
+
+/* La estantería corta: las piezas de pie sobre sus tablas. */
+.estanteria { margin-bottom: 20px; }
+.repisas, .guide .repisas {
+  --alto: 132px;
+  list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 14px 0;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+}
+.repisas li {
+  display: grid; justify-items: center; align-content: end; text-align: center; min-width: 0; padding: 0 4px;
+}
+.repisas .mision-dibujo { padding-bottom: 2px; }
+.repisa-nombre {
+  width: calc(100% + 8px); margin-top: 2px; padding: 6px 2px 0; border-top: 6px solid #c9803f;
+  font-weight: 700; font-size: 0.86rem; line-height: 1.2; overflow-wrap: anywhere;
+}
+.repisa-etapa { color: var(--muted); font-size: 0.8rem; }
+.repisas li[data-nueva] .repisa-nombre { border-top-color: var(--lima); }
+.repisas li[data-nueva] .repisa-etapa { color: var(--lima); font-weight: 700; }
+.mision-crecio { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; border-left: 4px solid var(--lima); background: rgba(189, 232, 74, 0.1); }
+
+/* La muestra para quien todavía no conecta. */
+.mision-etapas { border: 0; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.mision-etapas legend { padding: 0; margin-bottom: 6px; font-weight: 700; }
+.mision-etapas label {
+  position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 6px 16px; border-radius: 999px;
+  border: 2px solid var(--line-campo); font-weight: 700; cursor: pointer;
+}
+.mision-etapas label[data-elegida] { background: var(--cempasuchil); border-color: var(--cempasuchil); color: var(--tinta); }
+.mision-etapas input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.mision-etapas label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* El árbol: la raíz arriba y cuatro ramas que bajan de ella. */
+.arbol { --rama: var(--jacaranda); margin: 24px 0; }
+.arbol ol { list-style: none; margin: 0; padding: 0; }
+.arbol h2 { font-size: 1.25rem; margin: 0 0 12px; }
+.arbol-raiz { max-width: 420px; margin: 0 auto; }
+.arbol-raiz h2 { text-align: center; }
+.arbol-raiz .mision { border-color: var(--cempasuchil); }
+.arbol-ramas { position: relative; display: grid; gap: 28px 18px; margin-top: 28px; padding-top: 28px; }
+.arbol-ramas::before {
+  content: ""; position: absolute; left: 50%; top: -28px; height: 46px; border-left: 4px dotted var(--line-campo);
+}
+.arbol-ramas section[data-rama="explore"] { --rama: var(--turquesa); }
+.arbol-ramas section[data-rama="back"] { --rama: var(--rosa); }
+.arbol-ramas section[data-rama="community"] { --rama: var(--jacaranda); }
+.arbol-ramas section[data-rama="return"] { --rama: var(--lima); }
+.arbol-ramas h2 { border-top: 4px solid var(--rama); padding-top: 10px; }
+.mision {
+  position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 4px 14px; align-items: start;
+  padding: 14px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--bg-2);
+}
+.arbol-ramas .mision + .mision { margin-top: 26px; }
+.arbol-ramas .mision + .mision::before {
+  content: ""; position: absolute; left: 64px; top: -28px; height: 26px; border-left: 4px dotted var(--rama);
+}
+.mision[data-estado="open"] { border-color: color-mix(in srgb, var(--rama) 55%, var(--line)); }
+.mision[data-estado="locked"], .mision[data-estado="soon"] { border-style: dashed; background: transparent; }
+.mision[data-nueva] { box-shadow: 0 0 0 3px var(--lima); }
+.mision-pedestal { display: grid; place-items: center; width: 104px; min-height: 104px; border-radius: 50%; background: var(--panel); }
+.mision-datos { min-width: 0; }
+.mision-datos > * { margin: 0 0 6px; }
+.mision-datos h3 { font-size: 1.3rem; }
+.mision-objeto { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; font-weight: 700; }
+.mision-etapa { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+.mision-nueva { color: var(--lima); font-size: 0.9rem; }
+.mision-falta { font-weight: 700; }
+.mision-barra {
+  appearance: none; display: block; width: 100%; height: 12px; border: 0; border-radius: 6px; overflow: hidden; background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line-campo);
+}
+.mision-barra::-webkit-progress-bar { background: transparent; }
+.mision-barra::-webkit-progress-value { background: var(--rama); border-radius: 6px; transition: width 0.6s var(--ease); }
+.mision-barra::-moz-progress-bar { background: var(--rama); border-radius: 6px; }
+.arbol-raiz .mision-barra { --rama: var(--cempasuchil); }
+@media (min-width: 760px) { .arbol-ramas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Los sellos: uno por temporada y uno por ranking. */
+.sellos-temporada { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 14px; }
+.sellos-temporada li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; align-items: center; }
+.sellos-temporada p { margin: 0 0 4px; }
+.sello-temporada {
+  display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; transform: rotate(-9deg);
+  color: var(--cempasuchil); border: 4px double var(--cempasuchil); outline: 2px dashed var(--cempasuchil); outline-offset: -14px;
+  font-family: var(--font-titulo); font-weight: 800; font-size: 2.2rem;
+}
+.sellos { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.sellos li {
+  display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; min-width: 0;
+  padding: 14px 10px; border: 2px dashed var(--line-campo); border-radius: 12px;
+}
+.sello-dibujo { position: relative; display: block; }
+.sello-dibujo .avatar { position: absolute; right: -10px; bottom: -6px; border-radius: 50%; border: 2px solid var(--bg); }
+@media (forced-colors: active) {
+  .mision-etapas label[data-elegida] { outline: 3px solid Highlight; }
+  .mision-barra { border: 1px solid CanvasText; }
+}
