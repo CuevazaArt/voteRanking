@@ -1,0 +1,163 @@
+"""El histórico: todas las votaciones que ya terminaron (docs/HISTORICO.md).
+
+Pedido del fundador (21 de diciembre de 2026, punto 44 de la revisión de la
+alpha): "consulta histórica de todas las votaciones previas".
+
+No guarda nada nuevo. Lee las fotos que el lector ya toma al cerrar cada
+temporada (`season_snapshots` y `season_snapshot_rows`, engine.py): el orden
+final, los votos gratis y pagados, los fans y la huella. Una temporada sale
+aquí cuando tiene su foto, un par de minutos después de su cierre.
+
+Las temporadas se agrupan por la fecha en que empezaron y no por su número:
+un ranking que nace a media vida del sitio tiene su temporada 1 cuando los
+demás van en la 3.
+"""
+
+from __future__ import annotations
+
+from datetime import date
+
+from psycopg import Connection
+from psycopg_pool import ConnectionPool
+
+from .store import _iso, _mark_ties, _num
+
+# Resultados por página, como máximo.
+PAGE_MAX = 60
+
+# Las fotos que cuentan: las de rankings que seguían abiertos cuando empezó la
+# temporada. Un ranking archivado conserva en el calendario las temporadas que
+# ya no jugó, y sus fotos vacías no son una votación.
+_CLOSED = (
+    "FROM season_snapshots p JOIN seasons s ON s.id = p.season_id "
+    "JOIN rankings r ON r.id = s.ranking_id JOIN nodes c ON c.id = r.community_id "
+    "LEFT JOIN nodes rg ON rg.id = r.region_id "
+    "WHERE (r.archived_at IS NULL OR r.archived_at > s.starts_at)"
+)
+
+
+def _day(value: str | None) -> date | None:
+    try:
+        return date.fromisoformat((value or "")[:10])
+    except ValueError:
+        return None
+
+
+def past_votes(pool: ConnectionPool, period: str | None = None, community: str | None = None,
+               ranking: str | None = None, limit: int = 30, offset: int = 0) -> dict:
+    """Los resultados finales, por temporada o por ranking.
+
+    - `period`: el día en que empezó la temporada ("2026-12-01"). Sin él, la
+      última que cerró.
+    - `community`: solo los rankings de esa comunidad.
+    - `community` y `ranking`: la vida entera de ese ranking, todas sus
+      temporadas de la más nueva a la más vieja; `period` no aplica.
+    """
+    limit, offset = max(1, min(limit, PAGE_MAX)), max(0, offset)
+    with pool.connection() as conn:
+        periods = conn.execute(
+            "SELECT (s.starts_at AT TIME ZONE 'UTC')::date AS day, min(s.starts_at) AS starts_at, "
+            "       max(s.ends_at) AS ends_at, mode() WITHIN GROUP (ORDER BY s.number) AS number, "
+            f"      count(*) AS rankings, sum(p.total_votes) AS votes {_CLOSED} "
+            "GROUP BY 1 ORDER BY 1 DESC"
+        ).fetchall()
+        life = bool(community and ranking)
+        asked = _day(period)
+        chosen = None if life or not periods else (
+            asked if asked in {p["day"] for p in periods} else periods[0]["day"])
+        where, args = "", {"limit": limit, "offset": offset}
+        if life:
+            where += " AND c.slug = %(community)s AND r.slug = %(ranking)s"
+            args.update(community=community, ranking=ranking)
+        else:
+            where += " AND (s.starts_at AT TIME ZONE 'UTC')::date = %(day)s"
+            args["day"] = chosen
+            if community:
+                where += " AND c.slug = %(community)s"
+                args["community"] = community
+        total = conn.execute(f"SELECT count(*) AS n {_CLOSED}{where}", args).fetchone()["n"]
+        results = conn.execute(
+            "SELECT s.id AS season_id, c.slug::text AS community, c.name AS community_name, "
+            "       r.slug::text AS ranking, r.title, r.status, rg.slug::text AS region, rg.name AS region_name, "
+            "       s.number AS season, s.starts_at, s.ends_at, p.hash, p.total_votes, "
+            # Wallets distintas: quien votó por dos candidatos cuenta una vez.
+            "       (SELECT count(DISTINCT v.wallet_id) FROM votes v WHERE v.season_id = s.id "
+            f"          AND v.accepted AND v.replaced_at IS NULL) AS fans {_CLOSED}{where} "
+            "ORDER BY s.starts_at DESC, p.total_votes DESC, c.slug, r.slug LIMIT %(limit)s OFFSET %(offset)s",
+            args,
+        ).fetchall()
+        rows = _final_order(conn, [r["season_id"] for r in results])
+        communities = conn.execute(
+            "SELECT c.slug::text AS community, c.name AS community_name, count(DISTINCT r.id) AS rankings "
+            f"{_CLOSED} GROUP BY 1, 2 ORDER BY 2"
+        ).fetchall()
+        running = conn.execute(
+            "SELECT s.number, s.starts_at, s.ends_at, count(*) AS rankings, "
+            "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v JOIN seasons x ON x.id = v.season_id "
+            "          WHERE x.starts_at = s.starts_at AND x.ends_at = s.ends_at "
+            "          AND v.accepted AND v.replaced_at IS NULL) AS votes "
+            "FROM seasons s JOIN rankings r ON r.id = s.ranking_id "
+            "WHERE r.status <> 'archived' AND s.starts_at <= now() AND s.ends_at > now() "
+            "GROUP BY s.number, s.starts_at, s.ends_at ORDER BY count(*) DESC, s.ends_at LIMIT 1"
+        ).fetchone()
+        archived = _archived(conn)
+    for r in results:
+        r["rows"] = rows.get(r.pop("season_id"), [])
+        r["starts_at"], r["ends_at"] = _iso(r["starts_at"]), _iso(r["ends_at"])
+        r["total_votes"] = _num(r["total_votes"])
+    return {
+        "periods": [{"period": p["day"].isoformat(), "number": p["number"], "starts_at": _iso(p["starts_at"]),
+                     "ends_at": _iso(p["ends_at"]), "rankings": p["rankings"], "votes": _num(p["votes"])}
+                    for p in periods],
+        "period": chosen.isoformat() if chosen else None,
+        "running": running and {
+            "number": running["number"], "starts_at": _iso(running["starts_at"]),
+            "ends_at": _iso(running["ends_at"]), "rankings": running["rankings"], "votes": _num(running["votes"])},
+        "communities": communities,
+        "results": results, "total": total, "limit": limit, "offset": offset,
+        "archived": archived,
+    }
+
+
+def _final_order(conn: Connection, season_ids: list[int]) -> dict[int, list[dict]]:
+    """El orden final guardado de cada temporada, con los lugares compartidos."""
+    if not season_ids:
+        return {}
+    out: dict[int, list[dict]] = {}
+    for row in conn.execute(
+        "SELECT x.season_id, x.position, n.slug::text AS candidate, n.name, x.votes, x.free_votes, "
+        "       x.paid_votes, x.fans FROM season_snapshot_rows x "
+        "JOIN ranking_candidates rc ON rc.id = x.candidate_id JOIN nodes n ON n.id = rc.node_id "
+        "WHERE x.season_id = ANY(%s) ORDER BY x.season_id, x.position",
+        (season_ids,),
+    ).fetchall():
+        for key in ("votes", "free_votes", "paid_votes"):
+            row[key] = _num(row[key])
+        out.setdefault(row.pop("season_id"), []).append(row)
+    for rows in out.values():
+        _mark_ties(rows)
+    return out
+
+
+def _archived(conn: Connection) -> list[dict]:
+    """Los rankings que ya se despidieron, con quién quedó arriba de siempre."""
+    rows = conn.execute(
+        "SELECT r.id, c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, r.title, "
+        "       r.archived_at, rg.slug::text AS region, rg.name AS region_name "
+        "FROM rankings r JOIN nodes c ON c.id = r.community_id LEFT JOIN nodes rg ON rg.id = r.region_id "
+        "WHERE r.status = 'archived' ORDER BY r.archived_at DESC, c.slug, r.slug LIMIT 200"
+    ).fetchall()
+    standing = {r["ranking_id"]: r for r in conn.execute(
+        "SELECT DISTINCT ON (a.ranking_id) a.ranking_id, n.slug::text AS candidate, n.name, a.votes, "
+        "       sum(a.votes) OVER (PARTITION BY a.ranking_id) AS total "
+        "FROM alltime_standings a JOIN nodes n ON n.id = a.node_id WHERE a.ranking_id = ANY(%s) "
+        "ORDER BY a.ranking_id, a.position",
+        ([r["id"] for r in rows],),
+    ).fetchall()} if rows else {}
+    for r in rows:
+        top = standing.get(r.pop("id"))
+        r["archived_at"] = _iso(r["archived_at"])
+        r["votes"] = _num(top["total"]) if top else 0
+        r["leader"] = {"candidate": top["candidate"], "name": top["name"], "votes": _num(top["votes"])} \
+            if top and top["votes"] > 0 else None
+    return rows

@@ -38,6 +38,8 @@ export const PAGINAS: readonly string[] = [
   "/es/galaxy",
   "/ja/galaxy?at=ranking:1",
   "/es/forum",
+  "/es/past-votes",
+  "/en/past-votes",
   "/es/my-votes",
   "/es/contact",
   "/es/guide/wallet",

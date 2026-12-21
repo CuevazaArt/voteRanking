@@ -9,7 +9,7 @@ export default function ViewTabs({ base, view }: { base: string; view: View }) {
   const t = useTextos().ranking.vistas;
   const tabs: { key: View; label: string; hint: string; href: string }[] = [
     { key: "today", label: t.hoy, hint: t.hoyNota, href: base },
-    { key: "alltime", label: t.historico, hint: t.historicoNota, href: `${base}?vista=historico` },
+    { key: "alltime", label: t.historico, hint: t.historicoNota, href: `${base}?view=alltime` },
   ];
   return (
     <nav aria-label={t.etiqueta} className="tabs">

@@ -44,6 +44,7 @@ export const PAGINAS_ESCRITORIO: readonly string[] = [
   "/es/search?q=mago",
   "/en/search?q=mrlin",
   "/es/forum",
+  "/en/past-votes",
   "/es/my-votes",
   "/es/contact",
   "/es/guide/wallet",
@@ -60,6 +61,7 @@ export const PAGINAS_CELULAR: readonly string[] = [
   "/es/r/wizards/most-powerful",
   "/es/forum",
   "/es/galaxy",
+  "/en/past-votes",
   "/en/alpha",
 ];
 

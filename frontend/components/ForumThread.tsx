@@ -1,9 +1,18 @@
 "use client";
 import { useZonaLocal } from "@/components/Fecha";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode,
+} from "react";
+import { CampoDeRespuesta, ContestaA, Respuestas, useRecorrido, type Recorrido } from "@/components/Conversacion";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
+import { colorDelHilo, DibujoDelHilo } from "@/components/ThreadCard";
 import { useTraducible } from "@/components/Traducible";
+import {
+  admiteRespuestas, anotarVisita, armarRamas, CLAVE_DE_VISITAS, contestable, leerVisitas, nuevosDesde, ordenarRamas,
+  ORDENES_DE_RAMAS, type OrdenDeRamas,
+} from "@/lib/conversacion";
+import { PALETTE } from "@/lib/palette";
 import {
   ago, can, checkLength, LIMITS, REMOVAL_CATEGORIES, REPORT_REASONS, type Post, type Thread,
 } from "@/lib/forum";
@@ -11,23 +20,64 @@ import { medir } from "@/components/Medicion";
 import { CuerpoDelMensaje, MarcaDeSancion } from "@/components/EstadoDelMensaje";
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+const SIN_NUEVOS: ReadonlySet<number> = new Set();
 
-// Un hilo con sus mensajes. Los moderadores ven lo oculto y pueden actuar.
+/** Lo que había leído esta persona antes de esta visita, y anota la de ahora.
+ * Dentro de la misma pestaña se conserva lo de antes, para que recargar no
+ * borre las marcas de "Nuevo". Todo se queda en este navegador. */
+function visitar(thread: Thread): number | null {
+  const deAntes = `${CLAVE_DE_VISITAS}:${thread.id}`;
+  try {
+    const visitas = leerVisitas(localStorage.getItem(CLAVE_DE_VISITAS));
+    const guardado = sessionStorage.getItem(deAntes);
+    const antes = guardado !== null ? Number(guardado) || null : visitas[thread.id]?.hasta ?? null;
+    if (guardado === null) sessionStorage.setItem(deAntes, String(antes ?? 0));
+    localStorage.setItem(CLAVE_DE_VISITAS, JSON.stringify(
+      anotarVisita(visitas, thread.id, thread.posts, thread.post_count, Date.now()),
+    ));
+    return antes;
+  } catch {
+    return null; // Sin almacenamiento no hay marcas, y el hilo se lee igual.
+  }
+}
+
+// Un hilo y su conversación, en ramas (docs/FORO_Y_CICLO.md, sección 8). Los
+// moderadores ven lo oculto y pueden actuar.
 export default function ForumThread({ id }: { id: number }) {
   const { member, available } = useForum();
   const todos = useTextos();
   const F = todos.foro;
   const t = F.hilo;
+  const c = F.conversacion;
   const decir = useDecir();
   const [thread, setThread] = useState<Thread | null>(null);
   const [missing, setMissing] = useState("");
   const [now, setNow] = useState(0);
+  const [orden, setOrden] = useState<OrdenDeRamas>("viejas");
+  const [nuevos, setNuevos] = useState<number[]>([]);
+  const [paso, setPaso] = useState(0); // cuántos de los nuevos ya se recorrieron
+  const [contestando, setContestando] = useState<number | null>(null);
+  const [aviso, setAviso] = useState("");
+  // undefined: todavía no se sabe; null: es la primera visita.
+  const antes = useRef<number | null | undefined>(undefined);
+  // El mensaje al que hay que llegar en cuanto esté pintado.
+  const pendiente = useRef<number | null>(null);
+  const recorrido = useRecorrido("m");
+  const { irA } = recorrido;
   const mod = can(member, "moderator");
   const titulo = useTraducible("thread", id, thread?.lang);
 
   const load = useCallback(async () => {
     try {
-      setThread(await forumApi<Thread>(`threads/${id}`));
+      const llega = await forumApi<Thread>(`threads/${id}`);
+      const previo = visitar(llega);
+      if (antes.current === undefined) {
+        antes.current = previo;
+        // Un enlace a un mensaje (#m12): los mensajes llegan después que la página.
+        pendiente.current = Number(/^#m(\d{1,12})$/.exec(location.hash)?.[1]) || null;
+      }
+      setThread(llega);
+      setNuevos(nuevosDesde(llega.posts, antes.current));
       setNow(Date.now());
     } catch (err) {
       const p = err as ForumProblem;
@@ -36,10 +86,55 @@ export default function ForumThread({ id }: { id: number }) {
   }, [id, decir]);
 
   useEffect(() => { void load(); }, [load, member]);
+  useEffect(() => {
+    const post = thread?.posts.find((p) => p.id === pendiente.current);
+    if (!post) return;
+    pendiente.current = null;
+    irA(post);
+  }, [thread, irA]);
+
+  const marcados = useMemo(() => (nuevos.length ? new Set(nuevos) : SIN_NUEVOS), [nuevos]);
 
   if (!available) return <><h1>{F.titulo}</h1><ForumDoor /></>;
   if (missing) return <><h1>{t.noDisponible}</h1><p>{missing}</p><p><Enlace href="/forum">{t.volver}</Enlace></p></>;
   if (!thread) return <p className="note" aria-live="polite">{t.cargando}</p>;
+
+  // El primer mensaje presenta el tema. En la sección de comentarios de un
+  // ranking (que el equipo abre aquí para moderar) no hay uno que presente.
+  const presenta = thread.kind === "comments" ? null : thread.posts[0] ?? null;
+  const ramas = ordenarRamas(armarRamas(presenta ? thread.posts.slice(1) : thread.posts), orden);
+  const conRespuestas = ramas.filter((x) => x.respuestas.length > 0).map((x) => x.raiz.id);
+  const todoPlegado = conRespuestas.length > 0 && conRespuestas.every((x) => recorrido.plegadas.has(x));
+  const abierto = !thread.hidden && !thread.locked;
+  const responde = abierto && Boolean(member) && admiteRespuestas(thread.posts);
+
+  function siguienteNuevo() {
+    // Se recorren en el orden en que se ven, no en el que llegaron.
+    const enPantalla = [...(presenta ? [presenta] : []), ...ramas.flatMap((x) => [x.raiz, ...x.respuestas])]
+      .filter((p) => marcados.has(p.id));
+    if (!enPantalla.length) return;
+    irA(enPantalla[paso % enPantalla.length]);
+    setPaso((paso % enPantalla.length) + 1);
+  }
+
+  async function publicada(nuevo: number) {
+    setContestando(null);
+    setAviso(c.publicada);
+    pendiente.current = nuevo;
+    await load();
+  }
+
+  const pintar = (post: Post, extra: { presenta?: boolean } = {}) => (
+    <PostItem
+      key={post.id} post={post} now={now} thread={thread} presenta={Boolean(extra.presenta)} onChange={load}
+      nuevo={marcados.has(post.id)} recorrido={recorrido}
+      responder={responde && !extra.presenta && contestable(post) ? () => { setAviso(""); setContestando(post.id); } : undefined}
+      campo={contestando === post.id && (
+        <CampoDeRespuesta a={post} ruta={`threads/${thread.id}/posts`} limite={LIMITS.body} medida="forum_post"
+                          onListo={(n) => void publicada(n)} onCancelar={() => setContestando(null)} />
+      )}
+    />
+  );
 
   return (
     <>
@@ -53,30 +148,66 @@ export default function ForumThread({ id }: { id: number }) {
           <li aria-current="page">{F.tipos[thread.kind]}</li>
         </ol>
       </nav>
-      <header className="forum-head">
-        <h1 className="thread-h1" lang={titulo.lang}>{titulo.texto ?? thread.title}</h1>
-        {titulo.controles && <p className="thread-meta">{titulo.controles}</p>}
-        <p className="thread-meta">
-          <span className={`kind kind-${thread.kind}`}>{F.tipos[thread.kind]}</span>
-          {thread.nomination && <span>{t.postulacion(todos.ciclo.estados[thread.nomination.status])}</span>}
-          {thread.locked && <span>{t.cerrado}</span>}
-          {thread.hidden && <span>{t.oculto(thread.hidden_reason ?? "")}</span>}
-        </p>
-        {mod && <ModTools kind="thread" targetId={thread.id} hidden={thread.hidden} locked={thread.locked} onDone={load} />}
-      </header>
+      <div className="thread-open" style={{ "--accent": colorDelHilo(thread) } as CSSProperties}>
+        <header className="thread-head">
+          <span className="thread-face"><DibujoDelHilo hilo={thread} size={88} /></span>
+          <div>
+            <h1 className="thread-h1" lang={titulo.lang}>{titulo.texto ?? thread.title}</h1>
+            {titulo.controles && <p className="thread-meta">{titulo.controles}</p>}
+            <p className="thread-meta">
+              <span className={`kind kind-${thread.kind}`}>{F.tipos[thread.kind]}</span>
+              {thread.nomination && <span>{t.postulacion(todos.ciclo.estados[thread.nomination.status])}</span>}
+              {thread.locked && <span>{t.cerrado}</span>}
+              {thread.hidden && <span>{t.oculto(thread.hidden_reason ?? "")}</span>}
+            </p>
+            {mod && <ModTools kind="thread" targetId={thread.id} hidden={thread.hidden} locked={thread.locked} onDone={load} />}
+          </div>
+        </header>
+        {presenta && <ol className="posts">{pintar(presenta, { presenta: true })}</ol>}
+      </div>
 
-      <ol className="posts">
-        {thread.posts.map((post, index) => (
-          <PostItem key={post.id} post={post} first={index === 0} now={now} threadId={thread.id} onChange={load} />
-        ))}
-      </ol>
+      <div className="thread-tools" role="group" aria-label={c.herramientas}>
+        <span className="thread-total">{c.mensajes(thread.posts.length)}</span>
+        {nuevos.length > 0 && (
+          <button type="button" className="thread-jump" onClick={siguienteNuevo}>
+            {paso === 0 ? c.irANuevo(nuevos.length) : c.siguienteNuevo((paso % nuevos.length) + 1, nuevos.length)}
+          </button>
+        )}
+        {ramas.length > 1 && (
+          <label>
+            <span className="sr-only">{c.orden}</span>
+            <select value={orden} onChange={(e) => { setOrden(e.target.value as OrdenDeRamas); setPaso(0); }}>
+              {ORDENES_DE_RAMAS.map((o) => <option key={o} value={o}>{c.ordenes[o]}</option>)}
+            </select>
+          </label>
+        )}
+        {conRespuestas.length > 1 && (
+          <button type="button" className="link-button"
+                  onClick={() => recorrido.setPlegadas(todoPlegado ? new Set() : new Set(conRespuestas))}>
+            {todoPlegado ? c.desplegarTodo : c.plegarTodo}
+          </button>
+        )}
+        {abierto && member && <a className="thread-answer" href="#respuesta">{c.responderAlHilo}</a>}
+      </div>
+      <p role="status" className="sr-only">{aviso}</p>
+
+      {ramas.length > 0 && (
+        <ol className="posts branches">
+          {ramas.map((rama) => (
+            <li key={rama.raiz.id} className="branch-group" style={{ "--accent": PALETTE[rama.raiz.id % PALETTE.length] } as CSSProperties}>
+              <ol className="posts">{pintar(rama.raiz)}</ol>
+              <Respuestas rama={rama} recorrido={recorrido}>{(post) => pintar(post)}</Respuestas>
+            </li>
+          ))}
+        </ol>
+      )}
 
       {thread.hidden ? (
         <p className="note">{t.notaOculto}</p>
       ) : thread.locked ? (
         <p className="note">{t.notaCerrado}</p>
       ) : member ? (
-        <Reply threadId={thread.id} onSent={load} />
+        <Reply threadId={thread.id} onSent={(n) => void publicada(n)} />
       ) : (
         <ForumDoor para="responder" />
       )}
@@ -84,13 +215,21 @@ export default function ForumThread({ id }: { id: number }) {
   );
 }
 
-function PostItem({ post, first, now, threadId, onChange }: {
-  post: Post; first: boolean; now: number; threadId: number; onChange: () => void;
+function PostItem({ post, presenta, now, thread, nuevo, recorrido, responder, campo, onChange }: {
+  post: Post;
+  /** Es el mensaje que presenta el hilo. */
+  presenta: boolean;
+  now: number; thread: Thread; nuevo: boolean; recorrido: Recorrido;
+  /** Abre el campo para contestarle; sin él, no se puede. */
+  responder?: () => void;
+  campo: ReactNode;
+  onChange: () => void;
 }) {
   const { member } = useForum();
   const todos = useTextos();
   const zona = useZonaLocal();
   const t = todos.foro.hilo;
+  const c = todos.foro.conversacion;
   const decir = useDecir();
   const mod = can(member, "moderator");
   const [reporting, setReporting] = useState(false);
@@ -108,12 +247,17 @@ function PostItem({ post, first, now, threadId, onChange }: {
   }
 
   return (
-    <li className={post.hidden ? "post is-hidden" : "post"} id={`m${post.id}`}>
+    <li className={`post${post.hidden ? " is-hidden" : ""}${nuevo ? " is-new" : ""}`} id={`m${post.id}`} tabIndex={-1}>
       <p className="post-meta">
         <code>{short(post.author)}</code>
+        {post.mine && <span className="tag-you">{c.tu}</span>}
+        {/* Quien abrió el hilo: se reconoce en medio de una conversación larga. */}
+        {!presenta && !post.mine && thread.kind !== "comments" && post.author === thread.author && <span className="tag-author">{c.autor}</span>}
         {post.author_role !== "fan" && <span className="role">{todos.foro.roles[post.author_role]}</span>}
         <MarcaDeSancion post={post} />
-        <span>{(first ? t.abrio : t.respondio)(ago(post.created_at, now, todos, zona))}</span>
+        <span>{(presenta ? t.abrio : t.respondio)(ago(post.created_at, now, todos, zona))}</span>
+        <ContestaA post={post} posts={thread.posts} recorrido={recorrido} />
+        {nuevo && <span className="tag-new">{c.nuevo}</span>}
       </p>
       {post.removed ? (
         <p className="note">{todos.foro.estado.retirado}</p>
@@ -134,6 +278,11 @@ function PostItem({ post, first, now, threadId, onChange }: {
       )}
       {!post.deleted && (
         <div className="post-actions">
+          {responder && !campo && (
+            <button type="button" className="link-button reply-button" onClick={responder}>
+              {c.responder}<span className="sr-only"> ({short(post.author)})</span>
+            </button>
+          )}
           {post.mine && <button type="button" className="link-button" onClick={withdraw}>{t.retirar}</button>}
           {member && !post.mine && !reporting && (
             <button type="button" className="link-button" onClick={() => setReporting(true)}>{t.reportar}</button>
@@ -145,10 +294,11 @@ function PostItem({ post, first, now, threadId, onChange }: {
         </div>
       )}
       {reporting && (
-        <ReportForm kind={first ? "thread" : "post"} targetId={first ? threadId : post.id}
+        <ReportForm kind={presenta ? "thread" : "post"} targetId={presenta ? thread.id : post.id}
                     onClose={(msg) => { setReporting(false); setNote(msg); onChange(); }} />
       )}
       {note && <p role="status" className="note">{note}</p>}
+      {campo}
     </li>
   );
 }
@@ -282,7 +432,7 @@ export function ModTools({ kind, targetId, hidden, locked, reported, folded, pen
   );
 }
 
-function Reply({ threadId, onSent }: { threadId: number; onSent: () => void }) {
+function Reply({ threadId, onSent }: { threadId: number; onSent: (id: number) => void }) {
   const todos = useTextos().foro;
   const t = todos.hilo.responder;
   const idioma = useIdioma();
@@ -298,10 +448,10 @@ function Reply({ threadId, onSent }: { threadId: number; onSent: () => void }) {
     if (check) return;
     setBusy(true);
     try {
-      await forumApi(`threads/${threadId}/posts`, { method: "POST", body: { body, lang: idioma } });
+      const nuevo = await forumApi<{ id: number }>(`threads/${threadId}/posts`, { method: "POST", body: { body, lang: idioma } });
       setBody("");
       medir("forum_post");
-      onSent();
+      onSent(nuevo.id);
     } catch (err) {
       setProblem(decir(err));
     } finally {
@@ -311,7 +461,7 @@ function Reply({ threadId, onSent }: { threadId: number; onSent: () => void }) {
 
   return (
     <form className="card forum-form" onSubmit={submit} noValidate>
-      <label htmlFor="respuesta"><strong>{t.titulo}</strong></label>
+      <label htmlFor="respuesta"><strong>{todos.conversacion.responderAlHilo}</strong></label>
       <textarea id="respuesta" rows={4} value={body} maxLength={LIMITS.body[1]} onChange={(e) => setBody(e.target.value)} />
       {problem && <p className="sheet-error" role="alert">{problem}</p>}
       <button type="submit" disabled={busy}>{busy ? t.publicando : t.publicar}</button>

@@ -29,6 +29,7 @@ from .limits import (
     CHALLENGES_PER_WINDOW, MEASURES_PER_WINDOW, READ_WINDOW_SECONDS, WINDOW_SECONDS, WRITES_PER_WINDOW, RateLimiter,
 )
 from .measure import Measure
+from .pasadas import past_votes
 from .sanciones import Sanctions
 from .store import Store
 from .traduccion import Translations
@@ -58,11 +59,14 @@ class NewThread(BaseModel):
 
 class NewPost(BaseModel):
     body: str = Field(max_length=12000)
+    # El mensaje del mismo hilo al que contesta; vacío, contesta al hilo.
+    reply_to: int | None = None
     lang: str | None = Field(default=None, max_length=8)
 
 
 class NewComment(BaseModel):
     body: str = Field(max_length=4000)
+    reply_to: int | None = None
     lang: str | None = Field(default=None, max_length=8)
 
 
@@ -439,6 +443,13 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         """La portada: el ranking general de temas y el pulso para la fiesta."""
         return tr.localize(store.home(), lang)
 
+    @app.get("/past-votes")
+    def past(period: str | None = None, community: str | None = None, ranking: str | None = None,
+             limit: int = 30, offset: int = 0, lang: str | None = None) -> dict:
+        """Las votaciones que ya terminaron, con su orden final (docs/HISTORICO.md)."""
+        return tr.localize(past_votes(store.pool, period, (community or "")[:64] or None,
+                                      (ranking or "")[:64] or None, limit, offset), lang)
+
     @app.get("/timeline")
     def timeline(limit: int = 200, lang: str | None = None) -> list[dict]:
         return tr.localize(store.timeline(max(1, min(limit, 1000))), lang)
@@ -486,8 +497,9 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/foro/hilos")
     def threads(kind: str | None = None, community: str | None = None, ranking: str | None = None,
                 before: int | None = None, limit: int = 30, lang: str | None = None,
-                authorization: str | None = Auth) -> list[dict]:
-        return [with_ranking(t, lang) for t in forum.threads(viewer(authorization), kind, community, ranking, limit, before)]
+                sort: str = "active", offset: int = 0, authorization: str | None = Auth) -> list[dict]:
+        return [with_ranking(t, lang) for t in forum.threads(viewer(authorization), kind, community, ranking, limit,
+                                                             before, sort=sort, offset=offset)]
 
     @app.get("/foro/hilos/{thread_id}")
     def thread(thread_id: int, lang: str | None = None, authorization: str | None = Auth) -> dict:
@@ -500,7 +512,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.post("/foro/hilos/{thread_id}/mensajes")
     def new_post(thread_id: int, body: NewPost, authorization: str | None = Auth) -> dict:
-        return forum.reply(viewer(authorization), thread_id, body.body, lang=body.lang)
+        return forum.reply(viewer(authorization), thread_id, body.body, lang=body.lang,
+                           reply_to=body.reply_to)
 
     @app.delete("/foro/mensajes/{post_id}")
     def delete_post(post_id: int, authorization: str | None = Auth) -> dict:
@@ -571,7 +584,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.post("/foro/rankings/{community}/{ranking}/comentarios")
     def new_comment(community: str, ranking: str, body: NewComment, authorization: str | None = Auth) -> dict:
-        return forum.comment(viewer(authorization), community, ranking, body.body, lang=body.lang)
+        return forum.comment(viewer(authorization), community, ranking, body.body, lang=body.lang,
+                             reply_to=body.reply_to)
 
     @app.get("/foro/comentarios/{post_id}")
     def shared_comment(post_id: int, lang: str | None = None) -> dict:
