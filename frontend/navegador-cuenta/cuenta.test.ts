@@ -319,7 +319,23 @@ test("un enlace ajeno con el comprobante de otra persona no mete a nadie en su c
     await conectar(pagina).waitFor();
     assert.ok(!pagina.url().includes("access_token"));
     assert.ok(!mundo.llamadas.includes("POST sign-in/receipt"));
+    await pagina.locator(".account-error").getByText("started in another browser").waitFor();
+    // Tampoco al abrir una hoja de voto, que carga la librería de Xaman.
+    await conectar(pagina).hover();
+    await pagina.waitForTimeout(1500);
     assert.equal(await pagina.evaluate(() => localStorage.getItem("XummPkceJwt")), null);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("con el lector de hoy, la vuelta de Xaman recargando la página también conecta", async () => {
+  const { pagina, contexto } = await visita({ nuevo: false }, true);
+  try {
+    await llegar(pagina);
+    await pagina.evaluate(() => localStorage.setItem("vr-firma", JSON.stringify({ nonce: "mio", vence: Date.now() + 600_000 })));
+    await llegar(pagina, `/en?access_token=${jwt(ANA)}&state=mio&token_type=bearer`);
+    await chip(pagina).getByText("Connected").waitFor();
   } finally {
     await contexto.close();
   }

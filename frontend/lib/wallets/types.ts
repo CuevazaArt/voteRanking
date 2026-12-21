@@ -1,5 +1,4 @@
 import type { ChainInfo } from "@/lib/chains";
-import type { Reto } from "@/lib/cuenta";
 
 // Lo que necesita cualquier wallet para emitir un voto, sea cual sea la cadena.
 export type VoteRequest = {
@@ -22,7 +21,7 @@ export type SignResult = { signed: boolean; txid?: string };
 /** Lo que puede fallar en una wallet. La frase para la persona vive en el
  * diccionario de cada idioma (`wallet.errores`), por código. */
 export type WalletProblemCode =
-  | "sin_clave" | "no_es_prueba" | "no_lista" | "sin_solicitud" | "sin_cuenta" | "sin_firma" | "cancelada";
+  | "sin_clave" | "no_es_prueba" | "no_lista" | "sin_solicitud" | "sin_cuenta" | "sin_firma" | "cancelada" | "otra_ventana";
 
 export class WalletProblem extends Error {
   readonly origen = "wallet";
@@ -46,7 +45,7 @@ export type WalletConnector = {
   // (docs/CUENTA.md). La wallet que no la tiene entra con `signOnly`.
   signInOnce?(chain: ChainInfo, nonce: string): Promise<SignedIn>;
   // Termina una firma única que volvió recargando la página (celular), o null.
-  resume?(pending: Reto | null): Promise<SignedIn | null>;
+  resume?(): Promise<(SignedIn & { nonce: string }) | null>;
   // Olvida en este navegador la firma anterior, sin abrir nada.
   forget?(): void;
   // La dirección de una sesión anterior, si sigue abierta. No abre nada.

@@ -652,6 +652,7 @@ export const EN: Textos = {
       sin_cuenta: "We couldn't read your wallet",
       sin_firma: "Xaman didn't return the signature",
       cancelada: "You didn't sign, so nothing was connected. You can try again anytime.",
+      otra_ventana: "That signature started in another browser or a while ago. Connect again here.",
     },
   },
 

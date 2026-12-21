@@ -642,6 +642,7 @@ export const KO: Textos = {
       sin_cuenta: "지갑을 읽지 못했어요",
       sin_firma: "Xaman에서 서명이 돌아오지 않았어요",
       cancelada: "서명하지 않아서 아무것도 연결되지 않았어요. 언제든 다시 시도할 수 있어요.",
+      otra_ventana: "다른 브라우저에서 시작했거나 시간이 지난 서명이에요. 여기서 다시 연결해 주세요.",
     },
   },
 

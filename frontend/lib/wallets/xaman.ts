@@ -1,7 +1,7 @@
 import type { Xumm } from "xumm";
 import { buildVoteMemo } from "@/lib/memo";
 import type { ChainInfo } from "@/lib/chains";
-import { CLAVE_DEL_COMPROBANTE, cuentaDelComprobante, vuelveDeXaman } from "@/lib/cuenta";
+import { CLAVE_DEL_COMPROBANTE, cuentaDelComprobante, vuelveDeXaman, type Reto } from "@/lib/cuenta";
 import { atarReto, type Hilo } from "./hiloDeXaman";
 import { WalletProblem, type SignedIn, type SignPrompt, type WalletConnector } from "./types";
 
@@ -16,6 +16,9 @@ let cargando: Promise<Xumm> | null = null;
 
 function cargarXumm(): Promise<Xumm> {
   if (!API_KEY) return Promise.reject(new WalletProblem("sin_clave"));
+  // La librería lee la dirección de la página en cuanto existe: lo que no pidió
+  // este navegador se quita antes.
+  quitarRespuestaAjena();
   cargando ??= import("xumm").then(({ Xumm }) => (xumm ??= new Xumm(API_KEY)));
   // Si la descarga falla (sin red), el siguiente intento vuelve a probar.
   cargando.catch(() => { cargando = null; });
@@ -83,6 +86,50 @@ const guardado = () => {
   }
 };
 
+// La firma en camino. En el celular, Xaman puede volver recargando la página:
+// este apunte es lo que permite saber que la respuesta es a una firma nuestra.
+const PENDIENTE = "vr-firma";
+const VIDA_DE_LA_FIRMA = 10 * 60_000;
+
+function leerPendiente(): Reto | null {
+  try {
+    const { nonce, vence } = JSON.parse(localStorage.getItem(PENDIENTE) ?? "") as Partial<Reto>;
+    return typeof nonce === "string" && typeof vence === "number" ? { nonce, vence } : null;
+  } catch {
+    return null;
+  }
+}
+
+function guardarPendiente(nonce: string | null): void {
+  try {
+    if (nonce) localStorage.setItem(PENDIENTE, JSON.stringify({ nonce, vence: Date.now() + VIDA_DE_LA_FIRMA }));
+    else localStorage.removeItem(PENDIENTE);
+  } catch {
+    // Sin almacenamiento, la firma solo sirve si la página no se recarga.
+  }
+}
+
+/** Quita de la dirección una respuesta de Xaman que este navegador no pidió: un
+ * enlace ajeno no debe meter a nadie en la cuenta de otra persona. */
+function quitarRespuestaAjena(): boolean {
+  if (vuelveDeXaman(window.location.search, leerPendiente(), Date.now()) !== "ajena") return false;
+  window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
+  return true;
+}
+
+/** Abre Xaman para una firma sin pago, atada a `nonce`. */
+async function firmarUnaVez(chain: ChainInfo, nonce: string): Promise<SignedIn> {
+  if (!chain.xamanNetwork) throw new WalletProblem("no_es_prueba", chain.name);
+  const x = await getXumm();
+  atarReto((window as unknown as { _XummPkce?: Hilo })._XummPkce, nonce, chain.xamanNetwork);
+  guardarPendiente(nonce);
+  try {
+    return leerFlujo((await x.authorize()) as Flujo);
+  } finally {
+    guardarPendiente(null);
+  }
+}
+
 /** La librería mira la dirección cuando la página terminó de cargar. */
 const cargada = () =>
   document.readyState === "complete"
@@ -100,35 +147,34 @@ export const xaman: WalletConnector = {
     if (API_KEY) cargarXumm().catch(() => {});
   },
 
-  async connect() {
-    const x = await getXumm();
-    return leerFlujo((await x.authorize()) as Flujo).address;
+  async connect(chain) {
+    return (await firmarUnaVez(chain, crypto.randomUUID())).address;
   },
 
   async signInOnce(chain, nonce) {
-    if (!chain.xamanNetwork) throw new WalletProblem("no_es_prueba", chain.name);
-    const x = await getXumm();
     // Una firma anterior no abre una cuenta nueva: el lector la rechazaría.
     if (guardado()) {
-      await x.logout();
+      await (await getXumm()).logout();
       this.forget?.();
     }
-    atarReto((window as unknown as { _XummPkce?: Hilo })._XummPkce, nonce, chain.xamanNetwork);
-    return leerFlujo((await x.authorize()) as Flujo);
+    return firmarUnaVez(chain, nonce);
   },
 
-  async resume(pendiente) {
+  async resume() {
     if (!API_KEY) return null;
-    const vuelve = vuelveDeXaman(window.location.search, pendiente, Date.now());
-    if (vuelve === "no") return null;
-    if (vuelve === "ajena") {
-      // Se quita de la dirección sin leerla.
-      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
+    if (quitarRespuestaAjena()) throw new WalletProblem("otra_ventana");
+    const pendiente = leerPendiente();
+    if (!pendiente || vuelveDeXaman(window.location.search, pendiente, Date.now()) === "no") {
+      guardarPendiente(null);
       return null;
     }
-    await cargada();
-    const x = await cargarXumm();
-    return leerFlujo((await x.authorize()) as Flujo);
+    try {
+      await cargada();
+      const x = await cargarXumm();
+      return { ...leerFlujo((await x.authorize()) as Flujo), nonce: pendiente.nonce };
+    } finally {
+      guardarPendiente(null);
+    }
   },
 
   async restore() {

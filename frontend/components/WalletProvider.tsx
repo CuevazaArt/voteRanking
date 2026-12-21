@@ -54,25 +54,6 @@ const WalletContext = createContext<Wallet | null>(null);
 
 type Yo = { member: Member | null; account?: ReglasDeCuenta };
 
-/** El reto de una firma en camino: en el celular, Xaman puede volver recargando la página. */
-const PENDIENTE = "vr-firma";
-const leerPendiente = (): Reto | null => {
-  try {
-    const { nonce, vence } = JSON.parse(localStorage.getItem(PENDIENTE) ?? "") as Partial<Reto>;
-    return typeof nonce === "string" && typeof vence === "number" ? { nonce, vence } : null;
-  } catch {
-    return null;
-  }
-};
-const guardarPendiente = (reto: Reto | null) => {
-  try {
-    if (reto) localStorage.setItem(PENDIENTE, JSON.stringify(reto));
-    else localStorage.removeItem(PENDIENTE);
-  } catch {
-    // Sin almacenamiento, la firma solo sirve si la página no se recarga.
-  }
-};
-
 /** Hasta cuándo este navegador no ofrece abrir cuenta. No dice por qué. */
 const PAUSA = "vr-cuenta-pausa";
 const enPausa = () => {
@@ -155,23 +136,20 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       const data = await yo();
       if (!alive) return;
       const una = Boolean(data?.account?.single_signature && connector.signInOnce);
-      if (una) {
-        const pendiente = leerPendiente();
-        try {
-          const vuelta = await connector.resume?.(pendiente);
-          if (vuelta && pendiente) {
+      try {
+        const vuelta = await connector.resume?.();
+        if (vuelta && alive) {
+          if (una) {
             setBusy(true);
-            await abrir(vuelta, pendiente.nonce);
-            medir("wallet_connected");
-            return;
-          }
-        } catch (err) {
-          if (alive) setError(decir(err, sinConectar));
+            await abrir(vuelta, vuelta.nonce);
+          } else setAccount(vuelta.address);
+          medir("wallet_connected");
           return;
-        } finally {
-          guardarPendiente(null);
-          if (alive) setBusy(false);
         }
+      } catch (err) {
+        if (alive) setError(decir(err, sinConectar));
+      } finally {
+        if (alive) setBusy(false);
       }
       const found = await connector.restore?.(chain).catch(() => null);
       if (!alive || !found) return;
@@ -209,7 +187,6 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       }
       const listo = alcanza(reto.current, Date.now()) ? reto.current : await (pidiendo.current ?? pedirReto());
       reto.current = null; // cada reto sirve para un intento
-      guardarPendiente(listo);
       const firmado = await connector.signInOnce!(chain, listo.nonce);
       await abrir(firmado, listo.nonce);
       medir("wallet_connected");
@@ -218,7 +195,6 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setError(decir(err, sinConectar));
       return null;
     } finally {
-      guardarPendiente(null);
       setBusy(false);
     }
   }, [connector, chain, unaFirma, abrir, decir, sinConectar, sinCuenta]);

@@ -663,6 +663,7 @@ export const ES = {
       sin_cuenta: "No se pudo leer tu wallet",
       sin_firma: "Xaman no devolvió la firma",
       cancelada: "No firmaste, así que no se conectó nada. Puedes intentarlo cuando quieras.",
+      otra_ventana: "Esa firma empezó en otro navegador o hace un rato. Conecta otra vez aquí.",
     },
   },
 

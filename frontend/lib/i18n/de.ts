@@ -671,6 +671,7 @@ export const DE: Textos = {
       sin_cuenta: "Deine Wallet konnte nicht gelesen werden",
       sin_firma: "Xaman hat keine Signatur zurückgegeben",
       cancelada: "Du hast nicht signiert, also wurde nichts verbunden. Du kannst es jederzeit noch einmal versuchen.",
+      otra_ventana: "Diese Signatur wurde in einem anderen Browser oder vor längerer Zeit gestartet. Verbinde dich hier noch einmal.",
     },
   },
 

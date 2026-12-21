@@ -638,6 +638,7 @@ export const PT: Textos = {
       sin_cuenta: "Não deu para ler sua carteira",
       sin_firma: "O Xaman não devolveu a assinatura",
       cancelada: "Você não assinou, então nada foi conectado. Pode tentar de novo quando quiser.",
+      otra_ventana: "Essa assinatura começou em outro navegador ou faz um tempo. Conecte de novo aqui.",
     },
   },
 

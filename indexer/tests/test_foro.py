@@ -696,7 +696,7 @@ def test_the_forum_api(store, forum):
     challenge = client.post("/foro/entrar/reto", json={"address": FANS[1]}).json()
     assert challenge["memo"]["Memo"]["MemoType"] == auth.CHALLENGE_MEMO_TYPE.encode().hex().upper()
     assert client.post("/foro/salir", headers=headers).json() == {"ok": True}
-    assert client.get("/foro/yo", headers=headers).json() == {"member": None}
+    assert client.get("/foro/yo", headers=headers).json()["member"] is None
     # Las escrituras no se abren a otros orígenes.
     preflight = client.options("/foro/hilos", headers={"Origin": "https://otro.example",
                                                          "Access-Control-Request-Method": "POST"})
