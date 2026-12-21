@@ -25,6 +25,8 @@ const PUERTO = 3190;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
 const ANA = "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh";
 const LEO = "rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe";
+const TEMAS = [["flavors", "Flavors"], ["nature", "Nature"], ["planets", "Planets"], ["science", "Science"], ["wizards", "Wizards"]]
+  .map(([slug, name]) => ({ slug, name }));
 const ETIQUETAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
 let servidor: ChildProcess | null = null;
@@ -54,7 +56,7 @@ after(async () => {
   servidor?.kill();
 });
 
-type Fan = { address: string; nickname: string; nickname_custom: boolean; age: string | null; votes_hidden: boolean };
+type Fan = { address: string; nickname: string; nickname_custom: boolean; age: string | null; votes_hidden: boolean; tastes: string[]; language: string | null };
 type Mundo = {
   /** Las ventanas de Xaman que se abrieron: cada una es una firma. */
   firmas: URL[];
@@ -94,7 +96,7 @@ async function visita(cambios: Partial<Mundo> = {}, celular = false): Promise<{ 
     switch (camino) {
       case "me":
         return dar(mundo.nuevo
-          ? { member: miembro(mundo.sesion), account: { single_signature: true, pay_permit: true, owner_votes: true } }
+          ? { member: miembro(mundo.sesion), account: { single_signature: true, pay_permit: true, owner_votes: true, max_tastes: 3 } }
           : { member: null });
       case "sign-in/receipt/challenge":
         nonce += 1;
@@ -102,7 +104,7 @@ async function visita(cambios: Partial<Mundo> = {}, celular = false): Promise<{ 
       case "sign-in/receipt": {
         assert.equal(cuerpo.nonce, mundo.firmas.at(-1)?.searchParams.get("state") ?? cuerpo.nonce, "el comprobante va con su reto");
         const { sub } = JSON.parse(Buffer.from(cuerpo.receipt.split(".")[1], "base64url").toString());
-        mundo.sesion = { address: sub, nickname: "Violet Axolotl", nickname_custom: false, age: null, votes_hidden: false };
+        mundo.sesion = { address: sub, nickname: "Violet Axolotl", nickname_custom: false, age: null, votes_hidden: false, tastes: [], language: null };
         return dar({ member: miembro(mundo.sesion) });
       }
       case "account/age":
@@ -113,6 +115,17 @@ async function visita(cambios: Partial<Mundo> = {}, celular = false): Promise<{ 
         Object.assign(mundo.sesion!, metodo === "DELETE"
           ? { nickname: "Sunny Otter", nickname_custom: false } : { nickname: cuerpo.nickname, nickname_custom: true });
         return dar({ member: miembro(mundo.sesion) });
+      case "account/tastes":
+        if (metodo === "GET") return dar({ max: 3, options: TEMAS });
+        mundo.sesion!.tastes = cuerpo.tastes;
+        return dar({ member: miembro(mundo.sesion) });
+      case "account/language":
+        mundo.sesion!.language = cuerpo.lang;
+        return dar({ member: miembro(mundo.sesion) });
+      case "account":
+        assert.equal(metodo, "DELETE");
+        mundo.sesion = null;
+        return dar({ member: null });
       case "account/votes-hidden":
         mundo.sesion!.votes_hidden = cuerpo.hidden;
         return dar({ member: miembro(mundo.sesion) });
@@ -174,6 +187,14 @@ async function cabe(pagina: Page, donde: string) {
 const conectar = (pagina: Page) => pagina.getByRole("button", { name: "Connect wallet" }).first();
 const chip = (pagina: Page) => pagina.locator(".account-chip");
 const edad = (pagina: Page) => pagina.locator("dialog.age-sheet");
+/** Contesta la edad y se salta los gustos, como quien tiene prisa. */
+async function abrirCuenta(pagina: Page) {
+  await conectar(pagina).click();
+  await edad(pagina).getByRole("textbox").fill("34");
+  await edad(pagina).getByRole("button", { name: "Continue" }).click();
+  await edad(pagina).getByRole("button", { name: "Skip" }).click();
+  await edad(pagina).waitFor({ state: "hidden" });
+}
 const hoja = (pagina: Page) => pagina.locator("dialog.account-sheet");
 
 for (const celular of [false, true]) {
@@ -196,7 +217,17 @@ for (const celular of [false, true]) {
       await edad(pagina).getByRole("alert").waitFor();
       await edad(pagina).getByRole("textbox").fill("34");
       await edad(pagina).getByRole("button", { name: "Continue" }).click();
+      // Los gustos se ofrecen una vez, sin nada marcado, y se pueden saltar.
+      await edad(pagina).getByRole("heading", { name: "Which topics do you like most?" }).waitFor();
+      await edad(pagina).getByRole("button", { name: "Flavors" }).waitFor();
+      assert.equal(await edad(pagina).locator('[aria-pressed="true"]').count(), 0);
+      await sinFallasDeAccesibilidad(pagina, "dialog.age-sheet");
+      await cabe(pagina, "dialog.age-sheet");
+      await pagina.screenshot({ path: `${CAPTURAS}${nombre}-2b-temas.png` });
+      await edad(pagina).getByRole("button", { name: "Skip" }).click();
       await edad(pagina).waitFor({ state: "hidden" });
+      assert.deepEqual(mundo.sesion?.tastes, []);
+      assert.equal(mundo.sesion?.language, "en", "el idioma sale del sitio");
 
       assert.match(await chip(pagina).innerText(), /Violet Axolotl\s+Connected/);
       assert.ok(!(await pagina.locator("header").innerText()).includes(ANA.slice(0, 6)), "la dirección no sale en la cabecera");
@@ -233,9 +264,7 @@ test("al volver, la sesión sigue abierta sin firmar otra vez", async () => {
   const { pagina, mundo, contexto } = await visita();
   try {
     await llegar(pagina);
-    await conectar(pagina).click();
-    await edad(pagina).getByRole("textbox").fill("34");
-    await edad(pagina).getByRole("button", { name: "Continue" }).click();
+    await abrirCuenta(pagina);
     await chip(pagina).getByText("Connected").waitFor();
     await llegar(pagina, "/en/forum");
     await chip(pagina).getByText("Connected").waitFor();
@@ -387,9 +416,7 @@ for (const celular of [false, true]) {
     const { pagina, mundo, contexto } = await visita({}, celular);
     try {
       await llegar(pagina);
-      await conectar(pagina).click();
-      await edad(pagina).getByRole("textbox").fill("34");
-      await edad(pagina).getByRole("button", { name: "Continue" }).click();
+      await abrirCuenta(pagina);
       await chip(pagina).click();
       const interruptor = hoja(pagina).getByRole("switch", { name: "Hidden on voteRanking" });
       assert.equal(await interruptor.getAttribute("aria-checked"), "false", "empieza apagado");
@@ -420,14 +447,101 @@ test("si el cambio no se guarda, el interruptor no miente", async () => {
   const { pagina, contexto } = await visita({ falla: { ruta: "account/votes-hidden", status: 500, error: "error" } });
   try {
     await llegar(pagina);
-    await conectar(pagina).click();
-    await edad(pagina).getByRole("textbox").fill("34");
-    await edad(pagina).getByRole("button", { name: "Continue" }).click();
+    await abrirCuenta(pagina);
     await chip(pagina).click();
     const interruptor = hoja(pagina).getByRole("switch");
     await interruptor.click();
     await hoja(pagina).getByRole("alert").waitFor();
     assert.equal(await interruptor.getAttribute("aria-checked"), "false");
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("hasta tres temas, que van primero en el inicio y se borran con un toque", async () => {
+  const { pagina, mundo, contexto } = await visita({}, true);
+  try {
+    await llegar(pagina);
+    const orden = () => pagina.locator("#rankings h3").allInnerTexts();
+    const antes = await orden();
+    assert.ok(antes.length > 1, "la portada de muestra tiene varios temas");
+    // El último tema de la portada, sea cual sea, para que se note el cambio.
+    const id = await pagina.locator("#rankings h3").last().getAttribute("id");
+    const ultimo = { slug: id!.replace("comunidad-", ""), name: antes.at(-1)! };
+    TEMAS.unshift(ultimo);
+    await abrirCuenta(pagina);
+    await chip(pagina).click();
+    const tema = (name: string) => hoja(pagina).getByRole("button", { name, exact: false }).first();
+    await tema(ultimo.name).click();
+    await hoja(pagina).getByRole("status").getByText("Saved: 1 of 3").waitFor();
+    for (const [i, name] of ["Flavors", "Nature"].entries()) {
+      await tema(name).click();
+      await hoja(pagina).getByRole("status").getByText(`Saved: ${i + 2} of 3`).waitFor();
+    }
+    // El cuarto no entra, y se dice por qué.
+    await tema("Science").click({ force: true });
+    await hoja(pagina).getByRole("status").getByText("That makes 3").waitFor();
+    assert.equal(mundo.sesion?.tastes.length, 3);
+    await sinFallasDeAccesibilidad(pagina, "dialog.account-sheet");
+    await cabe(pagina, "dialog.account-sheet");
+    await pagina.screenshot({ path: `${CAPTURAS}celular-9-temas.png` });
+    await hoja(pagina).getByRole("button", { name: "Close" }).click();
+    assert.equal((await orden())[0], ultimo.name, "su tema va primero");
+    await pagina.getByText("Your topics go first").waitFor();
+    await chip(pagina).click();
+    await hoja(pagina).getByRole("button", { name: "Clear my topics" }).click();
+    await hoja(pagina).getByRole("status").getByText("We no longer keep your topics").waitFor();
+    assert.deepEqual(mundo.sesion?.tastes, []);
+    await hoja(pagina).getByRole("button", { name: "Close" }).click();
+    assert.deepEqual(await orden(), antes);
+  } finally {
+    TEMAS.shift();
+    await contexto.close();
+  }
+});
+
+test("la cuenta abre en su idioma donde nadie eligió otro, y se puede borrar", async () => {
+  const sesion: Fan = { address: ANA, nickname: "Violet Axolotl", nickname_custom: false, age: "adult", votes_hidden: false, tastes: [], language: "de" };
+  const { pagina, mundo, contexto } = await visita({ sesion });
+  try {
+    await llegar(pagina, "/en/guide/wallet");
+    await pagina.waitForURL(/\/de\/guide\/wallet/);
+    // Aquí ya eligió: el botón manda, y la cuenta se queda con lo nuevo.
+    await pagina.locator("details.idioma summary").click();
+    await pagina.locator("details.idioma").getByRole("link", { name: "English" }).click();
+    await pagina.waitForURL(/\/en\/guide\/wallet/);
+    await pagina.waitForFunction(() => document.documentElement.lang === "en");
+    assert.equal(mundo.sesion?.language, "en");
+    await llegar(pagina);
+    await chip(pagina).click();
+    await hoja(pagina).getByRole("button", { name: "Delete my language" }).click();
+    await hoja(pagina).getByText("Your account doesn't keep a language.").waitFor();
+    assert.equal(mundo.sesion?.language, null);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("borrar la cuenta dice qué se queda, pide confirmar y no deja nada aquí", async () => {
+  const { pagina, mundo, contexto } = await visita({}, true);
+  try {
+    await llegar(pagina);
+    await abrirCuenta(pagina);
+    await chip(pagina).click();
+    await hoja(pagina).getByRole("button", { name: "Delete my account" }).click();
+    await hoja(pagina).getByRole("heading", { name: "Delete your account?" }).waitFor();
+    await hoja(pagina).getByText("Your votes stay: they're written").waitFor();
+    assert.ok(mundo.sesion, "abrir la pregunta no borra nada");
+    await sinFallasDeAccesibilidad(pagina, "dialog.account-sheet");
+    await cabe(pagina, "dialog.account-sheet");
+    await hoja(pagina).getByRole("button", { name: "Keep my account" }).scrollIntoViewIfNeeded();
+    await pagina.screenshot({ path: `${CAPTURAS}celular-10-borrar.png` });
+    await hoja(pagina).getByRole("button", { name: "Keep my account" }).click();
+    await hoja(pagina).getByRole("button", { name: "Delete my account" }).click();
+    await hoja(pagina).locator(".account-delete").getByRole("button", { name: "Delete my account" }).click();
+    await conectar(pagina).waitFor();
+    assert.equal(mundo.sesion, null);
+    assert.equal(await pagina.evaluate(() => localStorage.getItem("XummPkceJwt")), null);
   } finally {
     await contexto.close();
   }

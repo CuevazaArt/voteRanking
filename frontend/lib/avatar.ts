@@ -151,9 +151,17 @@ function boca(c: Criatura): Trazo[] {
   }
 }
 
+/** Sin cuenta (nunca la abrió, o la borró) no hay criatura: una silueta igual
+ * para todos (docs/CUENTA.md). */
+const SILUETA: Trazo[] = [
+  { d: "M0 0H64V64H0Z", fill: "#30265a" },
+  { d: circulo(32, 25, 11) + "M10 60C10 46 20 40 32 40C44 40 54 46 54 60Z", fill: "#c4b9dd" },
+];
+
 /** Los trazos del avatar, de atrás hacia adelante, en una caja de 64 × 64. El
  * primero es el fondo y llena la caja: quien lo pinta la recorta en círculo. */
-export function trazos(direccion: string): Trazo[] {
+export function trazos(direccion: string | null): Trazo[] {
+  if (direccion === null) return SILUETA;
   const c = criatura(direccion);
   return [
     { d: "M0 0H64V64H0Z", fill: c.fondo },
@@ -164,7 +172,7 @@ export function trazos(direccion: string): Trazo[] {
 }
 
 /** El avatar como SVG suelto, para una imagen o un archivo. */
-export function avatarSvg(direccion: string, lado = 64): string {
+export function avatarSvg(direccion: string | null, lado = 64): string {
   const cuerpo = trazos(direccion)
     .map((t) => `<path d="${t.d}" fill="${t.fill ?? "none"}"${t.stroke ? ` stroke="${t.stroke}" stroke-width="${t.width}" stroke-linecap="round"` : ""}/>`)
     .join("");
