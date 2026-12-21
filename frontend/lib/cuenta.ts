@@ -7,7 +7,21 @@
 import type { Member } from "./forum.ts";
 
 /** Lo que el lector dice de sus cuentas en /me. Uno anterior no lo manda. */
-export type ReglasDeCuenta = { single_signature: boolean; pay_permit: boolean };
+export type ReglasDeCuenta = {
+  single_signature: boolean; pay_permit: boolean;
+  /** La lista de votos de cada quien solo la ve su dueño (docs/VOTO_OCULTO.md). */
+  owner_votes?: boolean;
+};
+
+/** De dónde se leen los votos de la wallet de esta persona: con su sesión, de la
+ * ruta pública (un lector anterior, que no tiene otra) o de ningún lado hasta
+ * que entre. */
+export function deDondeLeer(
+  rules: ReglasDeCuenta | null, member: Pick<Member, "address" | "practice"> | null, wallet: string | null,
+): "sesion" | "publica" | "falta_entrar" {
+  if (!rules?.owner_votes) return "publica";
+  return member && !member.practice && member.address === wallet ? "sesion" : "falta_entrar";
+}
 
 export type EstadoDeCuenta =
   /** Sin wallet ni sesión. */

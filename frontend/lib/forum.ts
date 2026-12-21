@@ -23,6 +23,8 @@ export type Member = {
   nickname?: string | null;
   nickname_custom?: boolean;
   age?: "teen" | "adult" | null;
+  /** Solo la propia persona: si el sitio calla de quién son sus votos (docs/VOTO_OCULTO.md). */
+  votes_hidden?: boolean;
 };
 
 /** "comments": el hilo de comentarios de un ranking (docs/COMENTARIOS.md). */

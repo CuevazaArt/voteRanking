@@ -122,6 +122,7 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
           )}
 
           {member && "nickname" in member && <Apodo member={member} />}
+          {member && !member.practice && typeof member.votes_hidden === "boolean" && <VotosOcultos member={member} />}
 
           <section aria-labelledby={`${id}-wallet`}>
             <h3 id={`${id}-wallet`}>{t.direccion.titulo}</h3>
@@ -193,6 +194,45 @@ function Apodo({ member }: { member: Member }) {
       <p role="status" className="account-note">{nota}</p>
       {problema && <p className="sheet-error" role="alert">{problema}</p>}
     </form>
+  );
+}
+
+/** "Hidden on voteRanking": un interruptor para toda la cuenta (docs/VOTO_OCULTO.md). */
+function VotosOcultos({ member }: { member: Member }) {
+  const { setMember } = useWallet();
+  const t = useTextos().cuenta.oculto;
+  const decir = useDecir();
+  const id = useId();
+  const [ocupado, setOcupado] = useState(false);
+  const [nota, setNota] = useState("");
+  const [problema, setProblema] = useState("");
+  const prendido = Boolean(member.votes_hidden);
+
+  async function cambiar() {
+    if (ocupado) return;
+    setOcupado(true); setNota(""); setProblema("");
+    try {
+      const { member: nuevo } = await forumApi<{ member: Member }>("account/votes-hidden", { method: "POST", body: { hidden: !prendido } });
+      setMember({ ...member, ...nuevo });
+      setNota(nuevo.votes_hidden ? t.prendido : t.apagado);
+    } catch (err) {
+      setProblema(decir(err, t.fallo));
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  return (
+    <div className="account-switch">
+      <button type="button" role="switch" className="switch" aria-checked={prendido} aria-describedby={`${id}-que`}
+              aria-disabled={ocupado || undefined} onClick={() => void cambiar()}>
+        <span>{t.titulo}</span>
+        <span className="switch-track" aria-hidden="true"><span /></span>
+      </button>
+      <p id={`${id}-que`} className="note">{t.que} {t.enXrpl}</p>
+      <p role="status" className="account-note">{nota}</p>
+      {problema && <p className="sheet-error" role="alert">{problema}</p>}
+    </div>
   );
 }
 

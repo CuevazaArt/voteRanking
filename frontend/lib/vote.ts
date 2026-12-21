@@ -31,6 +31,9 @@ export type WalletStatus = {
   move_cooldown_seconds?: number;
   /** Escala k del freno por candidato; null o ausente: sin freno. */
   price_scale?: number | null;
+  /** Su dueño oculta sus votos y quien pregunta no es él: lo demás viene vacío
+   * (docs/VOTO_OCULTO.md). No significa que no haya votado. */
+  hidden?: boolean;
 };
 
 /** El veredicto de un pago de voto (GET /votes/{cadena}/{tx}). */
