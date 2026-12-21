@@ -504,12 +504,12 @@ test("la cuenta abre en su idioma donde nadie eligió otro, y se puede borrar", 
   const sesion: Fan = { address: ANA, nickname: "Violet Axolotl", nickname_custom: false, age: "adult", votes_hidden: false, tastes: [], language: "de" };
   const { pagina, mundo, contexto } = await visita({ sesion });
   try {
-    await llegar(pagina, "/en/network");
-    await pagina.waitForURL(/\/de\/network/);
+    await llegar(pagina, "/en/guide/wallet");
+    await pagina.waitForURL(/\/de\/guide\/wallet/);
     // Aquí ya eligió: el botón manda, y la cuenta se queda con lo nuevo.
     await pagina.locator("details.idioma summary").click();
     await pagina.locator("details.idioma").getByRole("link", { name: "English" }).click();
-    await pagina.waitForURL(/\/en\/network/);
+    await pagina.waitForURL(/\/en\/guide\/wallet/);
     await pagina.waitForFunction(() => document.documentElement.lang === "en");
     assert.equal(mundo.sesion?.language, "en");
     await llegar(pagina);

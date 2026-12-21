@@ -39,8 +39,8 @@ test("cada gráfica tiene registradas sus series y componentes", () => {
   const registro = leer("components/GraficaECharts.tsx");
   const graficas = CODIGO.filter((ruta) => /from "\.\/Chart"|from "@\/components\/Chart"/.test(leer(ruta)));
   assert.ok(graficas.length >= 4, "no se encontraron las gráficas");
-  // Los "type" que no son series: ejes, leyenda, dataZoom y axisPointer.
-  const NO_SON_SERIES = new Set(["category", "value", "time", "log", "scroll", "plain", "inside", "slider", "shadow", "line", "cross"]);
+  // Los "type" que no son series: ejes, leyenda, dataZoom (y su acción), axisPointer y degradados.
+  const NO_SON_SERIES = new Set(["category", "value", "time", "log", "scroll", "plain", "inside", "slider", "shadow", "line", "cross", "radial", "dataZoom"]);
   const COMPONENTES: Record<string, string> = {
     tooltip: "TooltipComponent", legend: "LegendComponent", grid: "GridComponent", xAxis: "GridComponent",
     radar: "RadarComponent", dataZoom: "DataZoomComponent", labelLayout: "LabelLayout",

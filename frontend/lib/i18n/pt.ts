@@ -75,7 +75,7 @@ export const PT: Textos = {
     navegacion: {
       tendencias: "Tendências",
       rankings: "Rankings",
-      red: "A rede",
+      red: "A Galáxia",
       buscar: "Buscar",
       foro: "Sala do júri",
       guia: "Guia da carteira",
@@ -227,7 +227,7 @@ export const PT: Textos = {
           ? `${votos(enTemporada)} nesta temporada`
           : `${votos(enTemporada)} nesta temporada, ${numero(enTotal)} no total`,
       dimensiones: (ranking: string) => `Dimensões de ${ranking}`,
-      red: "Explorar a rede completa",
+      red: "Explorar A Galáxia",
     },
 
     pulso: {
@@ -440,22 +440,43 @@ export const PT: Textos = {
     contarNota: "Cada voto é um pagamento para esta conta, com uma nota que diz para quem é.",
   },
   red: {
-    titulo: "A rede",
+    titulo: "A Galáxia",
     entrada:
-      "O voteRanking não é uma árvore fixa: é uma rede de comunidades, categorias, dimensões e candidatos. "
-      + "Um candidato pode estar em vários ramos ao mesmo tempo. Este desenho é um jeito de enxergar essa rede.",
+      "Cada comunidade é uma galáxia, cada ranking é um sistema e cada candidato, uma estrela que brilha mais quando recebe votos. "
+      + "Um candidato pode brilhar em vários sistemas ao mesmo tempo.",
     mapa: {
-      titulo: "O mapa",
+      titulo: "O mapa estelar",
       resumen: (nodos: number, rankings: number, relaciones: number) =>
-        `${cuenta(nodos, "nó", "nós")}, ${cuenta(rankings, "ranking", "rankings")} e `
-        + `${cuenta(relaciones, "relação", "relações")}. Os losangos são rankings: toque neles para abrir. `
-        + "Arraste para mover e use o gesto de pinça ou a rodinha do mouse para aproximar.",
+        `Por enquanto, tem ${cuenta(rankings, "ranking", "rankings")} e ${cuenta(nodos, "coisa", "coisas")} para descobrir, `
+        + `com ${cuenta(relaciones, "relação", "relações")} entre tudo. Toque no que quiser e viaje até lá.`,
+      gestos: "Arraste para mover. Para aproximar, use o gesto de pinça, os botões ou a rodinha do mouse com Ctrl.",
+      controles: "Andar pelo mapa",
+      acercar: "Aproximar",
+      alejar: "Afastar",
+      centrar: "Ver o desenho inteiro",
+      todo: "A Galáxia inteira",
+      sorpresa: "Me surpreenda",
+      buscar: "Busque algo na Galáxia",
+      filtros: "O que aparece no mapa",
+      activos: "Com votos nesta semana",
+      camino: "Onde você está na Galáxia",
+      viendoTodo: (desde: number, hasta: number, total: number) =>
+        `Comunidades ${numero(desde)} a ${numero(hasta)} de ${numero(total)}, com o que há em volta.`,
+      viendo: (desde: number, hasta: number, total: number) =>
+        `Mostrando ${numero(desde)} a ${numero(hasta)} de ${cuenta(total, "relação", "relações")}.`,
+      nada: "Com esses filtros, não há nada para mostrar.",
+      anteriores: "Anteriores",
+      siguientes: "Próximos",
+      abrirRanking: "Abrir este ranking",
+      verDondeCompite: "Ver onde compete e em que lugar está",
+      votosRecientes: (n: number) => `${votos(n)} nos últimos 7 dias`,
+      enlaces: (n: number) => cuenta(n, "relação", "relações"),
     },
     lista: {
-      titulo: "A rede em lista",
-      resumen: "O mesmo que o mapa, para ler com calma ou com leitor de tela.",
-      porComunidad: "Rankings por comunidade",
-      todas: (n: number) => `Todas as relações (${numero(n)})`,
+      titulo: "O mesmo, em lista",
+      resumen: "Tudo o que aparece no mapa, para ler com calma, com o teclado ou com leitor de tela.",
+      porComunidad: "Comunidades e seus rankings",
+      alrededor: (nombre: string) => `Em volta de ${nombre}`,
     },
     /** Cada relación, como frase: {a} y {b} son los dos extremos y {r:…} lo que los une. */
     relaciones: {
@@ -467,6 +488,8 @@ export const PT: Textos = {
       "se-ancla-en": "{a} {r:se ancora em} {b}",
       mide: "{a} {r:mede} {b}",
       "dimension-de": "{a} {r:é dimensão de} {b}",
+      "de-region": "{a} {r:é da região} {b}",
+      "de-comunidad": "{a} {r:é da comunidade} {b}",
     },
     tipos: {
       ranking: "Ranking",
@@ -479,6 +502,18 @@ export const PT: Textos = {
       tipo: "Tipo",
       otro: "Outro",
     },
+    /** Los tipos en plural, en los botones que filtran el mapa. */
+    plurales: {
+      ranking: "Rankings",
+      comunidad: "Comunidades",
+      categoria: "Categorias",
+      dimension: "Dimensões",
+      candidato: "Candidatos",
+      region: "Regiões",
+      clase: "Classes",
+      tipo: "Tipos",
+      otro: "Outros",
+    },
   },
 
   buscar: {
@@ -487,12 +522,23 @@ export const PT: Textos = {
       ejemplo: "Busque um ranking, um candidato, uma comunidade…",
       ejemploCorto: "Ranking ou candidato…",
       boton: "Buscar",
+      sugerencias: "Sugestões",
+      cuantas: (n: number) => `${cuenta(n, "sugestão", "sugestões")}. Escolha com as setas para cima e para baixo.`,
+      sinSugerencias: "Sem sugestões. Aperte Enter para buscar.",
+      tambien: (nombre: string) => `também “${nombre}”`,
+      parecido: "O mais parecido",
     },
     titulo: "Buscar",
-    entrada: "Encontre um ranking, um candidato, uma comunidade ou uma dimensão. Os acentos não importam.",
+    entrada:
+      "Encontre um ranking, um candidato, uma comunidade ou uma dimensão, em qualquer um dos seis idiomas do site. "
+      + "Acentos e pequenos erros de digitação não importam.",
     resultados: (n: number, q: string) => `${cuenta(n, "resultado", "resultados")} para “${q}”.`,
     nada: (q: string) => `Nenhum resultado para “${q}”.`,
-    prueba: "Tente outra palavra ou explore {rankings:todos os rankings} e {red:a rede}.",
+    parecidos: (q: string) => `Nada se chama exatamente “${q}”. Isto é o mais parecido.`,
+    verTodos: (n: number) => `Ver todos os ${numero(n)}`,
+    volverATodo: "Voltar a todos os resultados",
+    verEnElMapa: "Ver no mapa",
+    prueba: "Tente outra palavra ou explore {rankings:todos os rankings} e {red:A Galáxia}.",
     rankings: "Rankings",
     dimension: (nombre: string) => `dimensão ${nombre}`,
     region: (nombre: string) => `região ${nombre}`,
@@ -503,8 +549,8 @@ export const PT: Textos = {
     sinLugar: "Em {ranking}",
     votosHoy: (n: number) => `${votos(n)} nesta temporada`,
     sinRanking: "ainda não compete em nenhum ranking",
-    enLaRed: "Na rede",
-    verEnLaRed: "Ver na rede",
+    enLaRed: "Na Galáxia",
+    verEnLaRed: "Explorar A Galáxia",
   },
 
   /** Votar: la mesa de candidatos y la hoja (painel) que sube al tocar "Votar". */

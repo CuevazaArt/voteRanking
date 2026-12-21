@@ -37,7 +37,10 @@ export const PAGINAS_MUDADAS = [
   ["identidad", "identity"],
   ["imagen", "image"],
   ["mis-votos", "my-votes"],
-  ["red", "network"],
+  // La página del mapa: nació en /red, se mudó a /network y desde el 21 de
+  // diciembre de 2026 se llama The Galaxy.
+  ["red", "galaxy"],
+  ["network", "galaxy"],
   ["teatro", "theater"],
   ["voto/:community/:ranking/:candidate/imagen", "vote/:community/:ranking/:candidate/image"],
   ["voto/:community/:ranking/:candidate", "vote/:community/:ranking/:candidate"],

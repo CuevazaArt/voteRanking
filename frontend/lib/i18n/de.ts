@@ -77,7 +77,7 @@ export const DE: Textos = {
     navegacion: {
       tendencias: "Trends",
       rankings: "Rankings",
-      red: "Das Netz",
+      red: "Die Galaxie",
       buscar: "Suche",
       foro: "Jury-Raum",
       guia: "Wallet-Anleitung",
@@ -241,7 +241,7 @@ export const DE: Textos = {
           ? `${votos(enTemporada)} in dieser Saison`
           : `${votos(enTemporada)} in dieser Saison, ${numero(enTotal)} insgesamt`,
       dimensiones: (ranking: string) => `Dimensionen von ${ranking}`,
-      red: "Das ganze Netz erkunden",
+      red: "Die Galaxie erkunden",
     },
 
     pulso: {
@@ -458,22 +458,43 @@ export const DE: Textos = {
     contarNota: "Jede Stimme ist eine Zahlung an dieses Konto, mit einer Notiz, für wen sie ist.",
   },
   red: {
-    titulo: "Das Netz",
+    titulo: "Die Galaxie",
     entrada:
-      "voteRanking ist kein starrer Baum, sondern ein Netz aus Communitys, Kategorien, Dimensionen und "
-      + "Kandidaten. Ein Kandidat kann an mehreren Ästen zugleich hängen. Diese Zeichnung ist eine Art, es zu sehen.",
+      "Jede Community ist eine Galaxie, jedes Ranking ein Sternensystem und jeder Kandidat ein Stern, der heller leuchtet, wenn er Stimmen bekommt. "
+      + "Ein Kandidat kann in mehreren Systemen zugleich leuchten.",
     mapa: {
-      titulo: "Die Karte",
+      titulo: "Die Sternenkarte",
       resumen: (nodos: number, rankings: number, relaciones: number) =>
-        `${cuenta(nodos, "Knoten", "Knoten")}, ${cuenta(rankings, "Ranking", "Rankings")} und `
-        + `${cuenta(relaciones, "Verbindung", "Verbindungen")}. Die Rauten sind Rankings: Tipp sie an, um sie zu `
-        + "öffnen. Zieh, um die Karte zu bewegen; zum Zoomen zieh zwei Finger auseinander oder nimm das Mausrad.",
+        `Bisher gibt es ${cuenta(rankings, "Ranking", "Rankings")} und ${cuenta(nodos, "Ding", "Dinge")} zu entdecken, `
+        + `mit ${cuenta(relaciones, "Verbindung", "Verbindungen")} dazwischen. Tipp etwas an und flieg hin.`,
+      gestos: "Zieh, um die Karte zu bewegen. Zum Zoomen zieh zwei Finger auseinander, nimm die Knöpfe oder dreh das Mausrad mit Strg.",
+      controles: "Durch die Karte bewegen",
+      acercar: "Vergrößern",
+      alejar: "Verkleinern",
+      centrar: "Ganze Zeichnung zeigen",
+      todo: "Die ganze Galaxie",
+      sorpresa: "Überrasch mich",
+      buscar: "Such etwas in der Galaxie",
+      filtros: "Auf der Karte zeigen",
+      activos: "Mit Stimmen diese Woche",
+      camino: "Wo du in der Galaxie bist",
+      viendoTodo: (desde: number, hasta: number, total: number) =>
+        `Communitys ${numero(desde)} bis ${numero(hasta)} von ${numero(total)}, mit allem, was drumherum ist.`,
+      viendo: (desde: number, hasta: number, total: number) =>
+        `Du siehst ${numero(desde)} bis ${numero(hasta)} von ${cuenta(total, "Verbindung", "Verbindungen")}.`,
+      nada: "Mit diesen Filtern gibt es nichts zu zeigen.",
+      anteriores: "Zurück",
+      siguientes: "Weiter",
+      abrirRanking: "Dieses Ranking öffnen",
+      verDondeCompite: "Sehen, wo und auf welchem Platz",
+      votosRecientes: (n: number) => `${votos(n)} in den letzten 7 Tagen`,
+      enlaces: (n: number) => cuenta(n, "Verbindung", "Verbindungen"),
     },
     lista: {
-      titulo: "Das Netz als Liste",
-      resumen: "Dasselbe wie die Karte, zum Lesen in Ruhe oder mit Screenreader.",
-      porComunidad: "Rankings nach Community",
-      todas: (n: number) => `Alle Verbindungen (${numero(n)})`,
+      titulo: "Dasselbe als Liste",
+      resumen: "Alles, was auf der Karte zu sehen ist, zum Lesen in Ruhe, mit der Tastatur oder mit Screenreader.",
+      porComunidad: "Communitys und ihre Rankings",
+      alrededor: (nombre: string) => `Rund um ${nombre}`,
     },
     /** Cada relación, como frase: {a} y {b} son los dos extremos y {r:…} lo que los une. */
     relaciones: {
@@ -485,6 +506,8 @@ export const DE: Textos = {
       "se-ancla-en": "{a} {r:ist verankert in} {b}",
       mide: "{a} {r:misst} {b}",
       "dimension-de": "{a} {r:ist Dimension von} {b}",
+      "de-region": "{a} {r:ist aus der Region} {b}",
+      "de-comunidad": "{a} {r:gehört zur Community} {b}",
     },
     /** Los tipos de nodo, en la leyenda del mapa. */
     tipos: {
@@ -498,6 +521,18 @@ export const DE: Textos = {
       tipo: "Typ",
       otro: "Sonstiges",
     },
+    /** Los tipos en plural, en los botones que filtran el mapa. */
+    plurales: {
+      ranking: "Rankings",
+      comunidad: "Communitys",
+      categoria: "Kategorien",
+      dimension: "Dimensionen",
+      candidato: "Kandidaten",
+      region: "Regionen",
+      clase: "Klassen",
+      tipo: "Typen",
+      otro: "Andere",
+    },
   },
 
   buscar: {
@@ -506,15 +541,24 @@ export const DE: Textos = {
       ejemplo: "Such ein Ranking, einen Kandidaten, eine Community…",
       ejemploCorto: "Ranking oder Kandidat…",
       boton: "Suchen",
+      sugerencias: "Vorschläge",
+      cuantas: (n: number) => `${cuenta(n, "Vorschlag", "Vorschläge")}. Wähl mit den Pfeiltasten nach oben und unten.`,
+      sinSugerencias: "Keine Vorschläge. Drück die Eingabetaste, um zu suchen.",
+      tambien: (nombre: string) => `auch „${nombre}“`,
+      parecido: "Am ähnlichsten",
     },
     titulo: "Suche",
     /** La búsqueda quita los signos diacríticos, así que tampoco importan las diéresis. */
     entrada:
-      "Finde ein Ranking, einen Kandidaten, eine Community oder eine Dimension. "
-      + "Akzente und Umlaute spielen keine Rolle.",
+      "Finde ein Ranking, einen Kandidaten, eine Community oder eine Dimension, in jeder der sechs Sprachen der Seite. "
+      + "Umlaute und kleine Tippfehler sind egal.",
     resultados: (n: number, q: string) => `${cuenta(n, "Ergebnis", "Ergebnisse")} für „${q}“.`,
     nada: (q: string) => `Nichts passt zu „${q}“.`,
-    prueba: "Probier ein anderes Wort oder erkunde {rankings:alle Rankings} und {red:das Netz}.",
+    parecidos: (q: string) => `Nichts heißt genau „${q}“. Das hier ist am ähnlichsten.`,
+    verTodos: (n: number) => `Alle ${numero(n)} zeigen`,
+    volverATodo: "Zurück zu allen Ergebnissen",
+    verEnElMapa: "Auf der Karte zeigen",
+    prueba: "Probier ein anderes Wort oder erkunde {rankings:alle Rankings} und {red:Die Galaxie}.",
     rankings: "Rankings",
     dimension: (nombre: string) => `Dimension ${nombre}`,
     region: (nombre: string) => `Region ${nombre}`,
@@ -525,8 +569,8 @@ export const DE: Textos = {
     sinLugar: "In {ranking}",
     votosHoy: (n: number) => `${votos(n)} in dieser Saison`,
     sinRanking: "tritt noch in keinem Ranking an",
-    enLaRed: "Im Netz",
-    verEnLaRed: "Im Netz ansehen",
+    enLaRed: "In der Galaxie",
+    verEnLaRed: "Die Galaxie erkunden",
   },
 
   /** Votar: la mesa de candidatos y la hoja que sube al tocar "Abstimmen". */

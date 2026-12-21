@@ -10,7 +10,7 @@ Pedido de Juan (15 de diciembre de 2026): "los botones oficiales, los que logrem
 | --- | --- |
 | Encabezado de cada ranking, botón "Compartir" (un toque) | El enlace del ranking |
 | "Mis votos", botón "Compartir" en cada favorito (un toque) | La página "Yo voté" de ese favorito; si subió de lugar desde la última visita, el texto lo cuenta |
-| El mapa de la red, botón "Compartir" (un toque) | El enlace del mapa, con la tarjeta de la portada |
+| The Galaxy, el mapa, botón "Compartir" (un toque) | El enlace de la vista que se está mirando (centro y filtros), con la tarjeta de la portada |
 | Cada candidato: botón con el icono y la palabra "Compartir" en su fila (en el celular, junto a Votar, bajo el nombre) y sección plegable dentro de la hoja de voto (cualquier pantalla) | El enlace del ranking, con un texto que nombra al candidato |
 | Hoja de voto, después de votar | La página "Yo voté" de ese voto (`/voto/…`) |
 | Cada comentario, botón "Compartir", y su página propia | La página del comentario (`/r/…/comentario/{id}`), con su captura como vista previa (docs/COMENTARIOS.md) |
@@ -29,7 +29,7 @@ Pedido de Juan (21 de diciembre de 2026, puntos 6, 7 y 51 de la revisión de la 
 
 La lógica está en `frontend/lib/compartirRapido.ts`, con sus pruebas; `frontend/navegador/compartir.test.ts` la recorre en Chromium con un menú de mentira.
 
-**Los textos son borradores: los elige Juan.** Al votar: "I back Tea. Who's with me?" (`voto.hoja.compartir`). Al subir de lugar: "Tea just climbed to 2nd. One more vote?" (`compartir.textoSubio`). Desde el mapa: "Look what's voted on here." (`compartir.textoMapa`).
+**Los textos los eligió Juan el 21 de diciembre de 2026.** Al votar: "I back Tea. Who's with me?" (`voto.hoja.compartir`). Al subir de lugar: "Tea just climbed to 2nd. One more vote?" (`compartir.textoSubio`). Desde el mapa: "Look what's voted on here." (`compartir.textoMapa`).
 
 **El avatar del fan** todavía no está en esta parte: llega con la cuenta, que se construye aparte. Cuando exista, su tarjeta será otra dirección de imagen y entra por la propiedad `imagen` de `BotonCompartir` y `PanelDeRedes` (hoy la usa el mapa); nada más cambia. Esa tarjeta debe usar el avatar y el apodo, nunca la wallet.
 
