@@ -29,6 +29,7 @@ from .limits import (
     CHALLENGES_PER_WINDOW, MEASURES_PER_WINDOW, READ_WINDOW_SECONDS, WINDOW_SECONDS, WRITES_PER_WINDOW, RateLimiter,
 )
 from .measure import Measure
+from .missions import Missions
 from .pasadas import past_votes
 from .sanciones import Sanctions
 from .store import Store
@@ -253,6 +254,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     if sanctions is None:
         sanctions = Sanctions(store.pool, forum, rebuild=store.rebuild, fetch_account_tx=settings.fetch_account_tx(),
                               common_funders=settings.common_funders)
+    missions = Missions(store.pool, forum.chain)
     tr = translations
     # La documentación automática solo se muestra si se pide (VR_API_DOCS).
     docs = settings.api_docs
@@ -546,6 +548,19 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def own_status(community: str, ranking: str, authorization: str | None = Auth) -> dict:
         """Cómo va quien pregunta en un ranking, esté oculto o no su voto."""
         return store.wallet_status(owner(authorization), community, ranking, forum.chain)
+
+    # ---- Las misiones (missions.py, docs/MISIONES.md) ----
+
+    @app.get("/missions")
+    def mission_rules() -> dict:
+        """Las piezas y cuánto pide cada etapa. No dice nada de nadie."""
+        return missions.public_rules()
+
+    @app.get("/foro/cuenta/misiones")
+    def own_missions(lang: str | None = None, authorization: str | None = Auth) -> dict:
+        """La estantería de quien pregunta. Solo la ve su dueño: con ella se
+        podría saber en qué votó."""
+        return tr.localize(missions.shelf(viewer(authorization)), lang)
 
     @app.post("/foro/cuenta/votos-ocultos")
     def hide_votes(body: HideVotes, authorization: str | None = Auth) -> dict:

@@ -1,0 +1,26 @@
+{
+  "_nota": "Los números y las reglas de las misiones, todos aquí (docs/MISIONES.md). Son de partida, no medidos: se cambian sin tocar el código. La web usa una copia: frontend/lib/misiones/reglas.json (una prueba exige que sean iguales).",
+  "steps_per_vote": 1,
+  "steps_per_boost": 2,
+  "steps_per_day": 10,
+  "opens_at_stage": 3,
+  "post_wait_hours": 48,
+  "post_supporters": 3,
+  "newcomer_days": 14,
+  "party_days": 7,
+  "pieces": [
+    {"id": "evolve",   "branch": "root",      "after": null,      "stages": [1, 3, 8, 15, 30],   "boost": true},
+    {"id": "arrive",   "branch": "explore",   "after": "evolve",  "stages": [1, 5, 12, 25, 40],  "boost": false},
+    {"id": "complete", "branch": "explore",   "after": "arrive",  "stages": [1, 2, 3, 5, 8],     "boost": false},
+    {"id": "open",     "branch": "explore",   "after": "complete","stages": [1, 3, 5, 7, 10],    "boost": false},
+    {"id": "climb",    "branch": "back",      "after": "evolve",  "stages": [1, 3, 6, 10, 15],   "boost": true},
+    {"id": "repair",   "branch": "back",      "after": "climb",   "stages": [1, 2, 4, 7, 12],    "boost": true},
+    {"id": "build",    "branch": "back",      "after": "repair",  "stages": [1, 2, 4, 6, 8],     "boost": false},
+    {"id": "sculpt",   "branch": "back",      "after": "build",   "stages": [1, 3, 6, 10, 15],   "boost": false, "soon": true},
+    {"id": "distill",  "branch": "community", "after": "evolve",  "stages": [1, 3, 6, 10, 15],   "boost": false},
+    {"id": "help",     "branch": "community", "after": "distill", "stages": [1, 2, 4, 7, 12],    "boost": false},
+    {"id": "design",   "branch": "community", "after": "help",    "stages": [1, 2, 3, 5, 8],     "boost": false},
+    {"id": "fill",     "branch": "return",    "after": "evolve",  "stages": [1, 2, 4, 6, 10],    "boost": false},
+    {"id": "cook",     "branch": "return",    "after": "fill",    "stages": [1, 2, 4, 6, 10],    "boost": false}
+  ]
+}
