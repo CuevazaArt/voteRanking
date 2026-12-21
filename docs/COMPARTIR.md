@@ -31,7 +31,7 @@ La lógica está en `frontend/lib/compartirRapido.ts`, con sus pruebas; `fronten
 
 **Los textos son borradores: los elige Juan.** Al votar: "I back Tea. Who's with me?" (`voto.hoja.compartir`). Al subir de lugar: "Tea just climbed to 2nd. One more vote?" (`compartir.textoSubio`). Desde el mapa: "Look what's voted on here." (`compartir.textoMapa`).
 
-**El avatar del fan** todavía no existe: depende de la cuenta, que Juan no ha decidido. Cuando exista, su tarjeta será otra dirección de imagen y entra por la propiedad `imagen` de `BotonCompartir` y `PanelDeRedes` (hoy la usa el mapa); nada más cambia. Esa tarjeta debe usar el avatar y el apodo, nunca la wallet.
+**El avatar del fan** todavía no está en esta parte: llega con la cuenta, que se construye aparte. Cuando exista, su tarjeta será otra dirección de imagen y entra por la propiedad `imagen` de `BotonCompartir` y `PanelDeRedes` (hoy la usa el mapa); nada más cambia. Esa tarjeta debe usar el avatar y el apodo, nunca la wallet.
 
 Falta probarlo en teléfonos de verdad (iPhone y Android) y ver qué hace cada aplicación con la imagen y el texto.
 
@@ -52,7 +52,7 @@ Falta probarlo en teléfonos de verdad (iPhone y Android) y ver qué hace cada a
 
 Quedaron fuera de la lista: **KakaoTalk** (compartir pide cargar su programa, una clave de aplicación y aprobación previa de la marca) y **Discord** (no se encontró un enlace para compartir).
 
-Los enlaces de Facebook y Reddit se anotan como `documentado: false` en `frontend/lib/redes.ts`. Ninguno de los siete enlaces se abrió en un navegador al preparar este cambio: conviene tocar cada botón una vez en la web publicada.
+Los enlaces de Facebook y Reddit se anotan como `documentado: false` en `frontend/lib/redes.ts`. El 21 de diciembre de 2026 se abrieron en un navegador de escritorio, sin sesión y sin publicar nada: WhatsApp y Telegram muestran el texto y el enlace; X, Threads y Facebook piden iniciar sesión y conservan el enlace en la dirección (X y Threads, también el texto); Bluesky abre, pero sin sesión no se ve el mensaje. Reddit no se pudo comprobar. Falta tocar cada botón con la sesión iniciada y en un teléfono.
 
 ## Las reglas
 
