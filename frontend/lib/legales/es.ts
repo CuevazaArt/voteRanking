@@ -72,7 +72,7 @@ export const ES: TextosLegales = {
       {
         titulo: "Escríbenos",
         parrafos: [
-          "Para lo que necesite al equipo, usa el {contacto:formulario de contacto}. Elige el motivo que más se parezca:",
+          "Para lo que necesite al equipo, usa el {contacto:formulario de contacto}. No hace falta wallet ni cuenta. Elige el motivo que más se parezca:",
         ],
         puntos: [
           "{motivoFalla}: si algo del sitio no funciona.",

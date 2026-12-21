@@ -8,12 +8,32 @@ Pedido de Juan (15 de diciembre de 2026): "los botones oficiales, los que logrem
 
 | Lugar | Qué comparte |
 | --- | --- |
-| Encabezado de cada ranking, botón "Compartir" | El enlace del ranking |
-| Cada candidato: botón con el icono de compartir en su fila (pantallas anchas) y sección plegable dentro de la hoja de voto (cualquier pantalla) | El enlace del ranking, con un texto que nombra al candidato |
+| Encabezado de cada ranking, botón "Compartir" (un toque) | El enlace del ranking |
+| "Mis votos", botón "Compartir" en cada favorito (un toque) | La página "Yo voté" de ese favorito; si subió de lugar desde la última visita, el texto lo cuenta |
+| El mapa de la red, botón "Compartir" (un toque) | El enlace del mapa, con la tarjeta de la portada |
+| Cada candidato: botón con el icono y la palabra "Compartir" en su fila (pantallas anchas) y sección plegable dentro de la hoja de voto (cualquier pantalla) | El enlace del ranking, con un texto que nombra al candidato |
 | Hoja de voto, después de votar | La página "Yo voté" de ese voto (`/voto/…`) |
 | Cada comentario, botón "Compartir", y su página propia | La página del comentario (`/r/…/comentario/{id}`), con su captura como vista previa (docs/COMENTARIOS.md) |
 
-En todos esos sitios se ve lo mismo (`PanelDeRedes` en `frontend/components/Compartir.tsx`): los botones de las redes, "Copiar enlace", "Más opciones" (el menú para compartir del teléfono, si el navegador lo tiene) y un aviso corto.
+En todos esos sitios se ve lo mismo (`PanelDeRedes` en `frontend/components/Compartir.tsx`): "Compartir con imagen" (el menú del teléfono, si el navegador lo tiene), "Copiar enlace", "Guardar imagen", los botones de las redes y un aviso corto.
+
+## Compartir en un toque
+
+Pedido de Juan (21 de diciembre de 2026, puntos 6, 7 y 51 de la revisión de la alpha): que el botón se entienda, que se pueda mandar la imagen y un "boton de compartir rápido [...] y un texto breve en redes sociales con retroenlace a nuestra web".
+
+- **En el teléfono** (pantalla táctil con menú de compartir), el botón abre el menú del sistema con la imagen, el texto y el enlace ya puestos. Al lado queda "Más formas de compartir", con las redes. Por ese menú la imagen llega también a Instagram, TikTok o LINE si están instaladas, sin usar sus programas; en la hoja siguen en gris como "Próximamente".
+- **En la computadora**, el botón copia el enlace, lo dice, y abre la hoja con las redes.
+- **Salidas alternas:** si el navegador no acepta imágenes en el menú, se comparte el enlace; si la imagen tarda más de 2.5 segundos, se comparte sin ella; si el navegador ya no acepta el toque, pide otro; si el menú falla, se abre la hoja. "Guardar imagen" descarga la tarjeta para subirla a mano. Si la persona cierra el menú, no se le insiste.
+- **El enlace de vuelta no se pierde:** cuando va la imagen, el enlace viaja dentro del texto, porque varias aplicaciones ignoran el campo de la dirección si llega un archivo. Además, cada tarjeta lleva escrita al pie la dirección del sitio (`sitioALaVista`, sale de `NEXT_PUBLIC_SITE_URL`), por si la imagen viaja sola.
+- La imagen se pide cuando la persona se acerca al botón, no al abrir la página: no gasta datos de quien solo mira.
+
+La lógica está en `frontend/lib/compartirRapido.ts`, con sus pruebas; `frontend/navegador/compartir.test.ts` la recorre en Chromium con un menú de mentira.
+
+**Los textos son borradores: los elige Juan.** Al votar: "I back Tea. Who's with me?" (`voto.hoja.compartir`). Al subir de lugar: "Tea just climbed to 2nd. One more vote?" (`compartir.textoSubio`). Desde el mapa: "Look what's voted on here." (`compartir.textoMapa`).
+
+**El avatar del fan** todavía no existe: depende de la cuenta, que Juan no ha decidido. Cuando exista, su tarjeta será otra dirección de imagen y entra por la propiedad `imagen` de `BotonCompartir` y `PanelDeRedes` (hoy la usa el mapa); nada más cambia. Esa tarjeta debe usar el avatar y el apodo, nunca la wallet.
+
+Falta probarlo en teléfonos de verdad (iPhone y Android) y ver qué hace cada aplicación con la imagen y el texto.
 
 ## Qué redes y por qué
 
@@ -54,7 +74,7 @@ Cada botón lleva el logotipo de su red junto al nombre. En las activas va del c
 
 No vienen de los kits oficiales de cada marca: varios piden aceptar sus condiciones para descargarlos, y aceptar condiciones es un paso de Juan. Vienen de **Simple Icons 16.41.0** (paquete `simple-icons` de npm, descargado el 15 de diciembre de 2026). La colección se publica bajo CC0-1.0 y no pide aceptar nada para usarla. Su propio aviso (`DISCLAIMER.md` del paquete) dice que las marcas siguen siendo de sus dueños, que CC0 no quiere decir que cada icono lo sea, y que pide a quien los usa conseguir los permisos de cada marca. Ninguna de las diez entradas trae una licencia propia en los datos del paquete.
 
-Los archivos están sin tocar en `frontend/public/marcas/redes/`:
+Los archivos están sin tocar en `frontend/public/brands/social/`:
 
 | Red | Archivo | Huella SHA-256 (primeros 12) |
 | --- | --- | --- |
@@ -95,7 +115,7 @@ Los colores de WhatsApp, Telegram, Facebook y Reddit son los de uso común y no 
 ### Para cambiar a los archivos oficiales
 
 1. Descargar el archivo del kit oficial de la red, aceptando sus condiciones si las pide (paso de Juan).
-2. Copiarlo a `frontend/public/marcas/redes/` sin modificarlo, en lugar del de Simple Icons.
+2. Copiarlo a `frontend/public/brands/social/` sin modificarlo, en lugar del de Simple Icons.
 3. Pasar su trazo y su huella a `frontend/lib/logosDeRedes.ts` y anotar aquí de dónde salió y qué pide su guía.
 
 ## La imagen de vista previa del ranking

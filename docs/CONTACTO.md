@@ -9,6 +9,7 @@ Los tres borradores legales que pedían un contacto ya apuntan aquí: privacidad
 ## 1. Qué ve la persona
 
 1. En el pie de todas las páginas hay un enlace, **Contacto**, que lleva a `/contacto` (en los seis idiomas).
+   La página dice arriba que no hace falta wallet ni cuenta (lo mismo dice Ayuda al mandar a este formulario).
 2. Elige sobre qué escribe: **Mis datos**, **Retirar un contenido**, **Prensa y colaboraciones**, **Algo no funciona** u **Otro asunto**. Cada motivo explica en una línea para qué sirve.
 3. Escribe su nombre, su correo (solo para responderle; no se publica) y el mensaje. Si pide un retiro, dice también qué contenido: su enlace, o el ranking y el candidato.
 4. Marca una casilla: confirma que lo que escribe es verdadero y que es un asunto real.

@@ -69,7 +69,7 @@ export const DE: TextosLegales = {
       {
         titulo: "Schreib uns",
         parrafos: [
-          "Für alles, wofür du das Team brauchst, nutz das {contacto:Kontaktformular}. Wähl den Grund, der am besten passt:",
+          "Für alles, wofür du das Team brauchst, nutz das {contacto:Kontaktformular}. Du brauchst weder Wallet noch Konto. Wähl den Grund, der am besten passt:",
         ],
         puntos: [
           "{motivoFalla}: wenn auf der Seite etwas nicht funktioniert.",

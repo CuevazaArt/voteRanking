@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { abrirMenu, aLoMas, modoRapido, nombreDeImagen, puedeConImagen, traerImagen } from "@/lib/compartirRapido";
 import { rellenar } from "@/lib/i18n/rico";
 import { LOGOS } from "@/lib/logosDeRedes";
 import { botonesDeRedes, conCampana, redesProximas } from "@/lib/redes";
@@ -11,6 +12,10 @@ import { medir } from "./Medicion";
 // botón es un enlace normal a la página de compartir de la red: la web no
 // carga nada de ninguna red. Cada uno lleva el logotipo de la red, dibujado
 // aquí mismo (lib/logosDeRedes.ts), y su nombre escrito.
+//
+// El botón rápido (`BotonCompartir`) resuelve en un toque: en el teléfono abre
+// el menú del sistema con la imagen, el texto y el enlace; en la computadora
+// copia el enlace y abre la hoja con las redes (lib/compartirRapido.ts).
 
 /** La dirección del sitio mientras la página todavía no corre en el navegador. */
 const SITIO = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
@@ -20,6 +25,12 @@ type Destino = {
   destino: string;
   /** El texto que viaja con el enlace. */
   texto: string;
+  /**
+   * La imagen que se comparte, sin idioma delante. Si falta, es la tarjeta de
+   * la propia página (`destino` + "/image"). Cuando la cuenta del fan tenga
+   * avatar, aquí entra la dirección de su tarjeta (docs/COMPARTIR.md).
+   */
+  imagen?: string;
 };
 
 // Un dibujo propio: una flecha que sale de una caja. No es el icono de ninguna red.
@@ -45,41 +56,111 @@ function LogoDeRed({ id }: { id: string }) {
   );
 }
 
-/** Los botones: copiar el enlace, el menú del sistema, una red por botón y, en gris, las que vienen. */
-export function PanelDeRedes({ destino, texto }: Destino) {
-  const t = useTextos().compartir;
+/** Lo que hace falta para compartir algo desde este navegador: direcciones, imagen y menú. */
+function useCompartir({ destino, texto, imagen }: Destino) {
   const ruta = useRuta();
   const [origen, setOrigen] = useState(SITIO);
   const [conMenu, setConMenu] = useState(false);
-  const [aviso, setAviso] = useState("");
+  const [conImagen, setConImagen] = useState(false);
+  const [modo, setModo] = useState<"menu" | "enlace">("enlace");
 
   useEffect(() => {
     setOrigen(location.origin);
     setConMenu(typeof navigator.share === "function");
+    setConImagen(puedeConImagen(navigator));
+    setModo(modoRapido(navigator, window.matchMedia("(pointer: coarse)").matches));
   }, []);
 
-  const url = `${origen}${ruta(destino)}`;
+  const camino = ruta(destino);
+  const url = `${origen}${camino}`;
+  const tarjeta = ruta(imagen ?? `${destino}/image`);
+  const archivo = nombreDeImagen(destino);
 
-  async function copiar() {
+  // La imagen se pide una vez, cuando la persona se acerca al botón: el
+  // navegador solo deja abrir el menú unos segundos después del toque.
+  const pedida = useRef<{ de: string; imagen: Promise<File | null> } | null>(null);
+  const preparar = useCallback((): Promise<File | null> => {
+    if (!conImagen) return Promise.resolve(null);
+    if (pedida.current?.de !== tarjeta) {
+      const imagen = traerImagen(tarjeta, archivo);
+      pedida.current = { de: tarjeta, imagen };
+      // Si no llegó, el siguiente intento la vuelve a pedir.
+      void imagen.then((f) => { if (!f && pedida.current?.imagen === imagen) pedida.current = null; });
+    }
+    return pedida.current.imagen;
+  }, [conImagen, tarjeta, archivo]);
+
+  const alAcercarse = useMemo(() => {
+    const ir = () => { void preparar(); };
+    return { onPointerEnter: ir, onTouchStart: ir, onFocus: ir };
+  }, [preparar]);
+
+  const abrir = useCallback(
+    async () => abrirMenu(navigator, texto, url, await aLoMas(preparar())),
+    [preparar, texto, url],
+  );
+
+  return { url, camino, tarjeta, archivo, conMenu, conImagen, modo, preparar, alAcercarse, abrir };
+}
+
+type Panel = Destino & {
+  /** Pide la imagen al mostrarse: donde compartir es lo más probable (la hoja abierta, el voto confirmado). */
+  prepararYa?: boolean;
+  /** En la computadora, copia el enlace al mostrarse: la persona ya tocó "Compartir". */
+  copiarYa?: boolean;
+};
+
+/** Los botones: el menú del sistema, copiar el enlace, guardar la imagen, una red por botón y, en gris, las que vienen. */
+export function PanelDeRedes({ prepararYa, copiarYa, ...que }: Panel) {
+  const t = useTextos().compartir;
+  const { url, camino, tarjeta, archivo, conMenu, conImagen, modo, preparar, alAcercarse, abrir } = useCompartir(que);
+  const { texto } = que;
+  const [aviso, setAviso] = useState("");
+
+  useEffect(() => { if (prepararYa && modo === "menu") void preparar(); }, [prepararYa, modo, preparar]);
+
+  const copiar = useCallback(async (aLaVista: boolean) => {
     try {
-      await navigator.clipboard.writeText(conCampana(url, "enlace"));
+      await navigator.clipboard.writeText(conCampana(`${location.origin}${camino}`, "enlace"));
       cue("switch");
       setAviso(t.copiado);
     } catch {
-      setAviso(t.sinCopiar);
+      // Si nadie pidió copiar con su propio toque, no se avisa de una falla que no buscó.
+      if (aLaVista) setAviso(t.sinCopiar);
     }
-  }
+  }, [camino, t]);
+
+  const yaCopio = useRef(false);
+  useEffect(() => {
+    if (!copiarYa || yaCopio.current) return;
+    yaCopio.current = true;
+    if (modoRapido(navigator, window.matchMedia("(pointer: coarse)").matches) === "enlace") {
+      medir("share", "copy");
+      void copiar(false);
+    }
+  }, [copiarYa, copiar]);
 
   async function menu() {
-    try {
-      await navigator.share({ title: "voteRanking", text: texto, url: conCampana(url, "menu") });
-    } catch {
-      // La persona cerró el menú de compartir: no pasa nada.
-    }
+    setAviso(conImagen ? t.preparando : "");
+    const resultado = await abrir();
+    setAviso(resultado === "repetir" ? t.otraVez : "");
+    if (resultado === "falla") void copiar(true);
   }
 
   return (
     <div className="compartir">
+      <div className="compartir-propios">
+        {conMenu && (
+          <button type="button" className={modo === "menu" ? undefined : "secondary"} {...alAcercarse}
+                  onClick={() => { medir("share", "menu"); void menu(); }}>
+            <IconoCompartir />{conImagen ? t.menuImagen : t.menu}
+          </button>
+        )}
+        <button type="button" className="secondary" onClick={() => { medir("share", "copy"); void copiar(true); }}>{t.copiar}</button>
+        {/* La salida para cualquier otra aplicación: la tarjeta, para subirla a mano. */}
+        <a className="button-link secondary" href={tarjeta} download={archivo} onClick={() => medir("share", "image")}>{t.guardar}</a>
+        <p role="status" className="note">{aviso}</p>
+      </div>
       <ul className="redes" aria-label={t.lista}>
         {botonesDeRedes(texto, url).map((b) => (
           <li key={b.id}>
@@ -106,15 +187,6 @@ export function PanelDeRedes({ destino, texto }: Destino) {
           </li>
         ))}
       </ul>
-      <div className="compartir-propios">
-        <button type="button" className="secondary" onClick={() => { medir("share", "copy"); void copiar(); }}>{t.copiar}</button>
-        {conMenu && (
-          <button type="button" className="secondary" onClick={() => { medir("share", "menu"); void menu(); }}>
-            <IconoCompartir />{t.menu}
-          </button>
-        )}
-        <p role="status" className="note">{aviso}</p>
-      </div>
       <p className="compartir-aviso">{t.proximasNota} {t.aviso}</p>
     </div>
   );
@@ -128,7 +200,7 @@ type Hoja = Destino & {
 };
 
 /** La hoja de compartir: sube desde abajo en el celular, igual que la del voto. */
-export function HojaDeCompartir({ abierta, destino, texto, sobre, onClose }: Hoja) {
+export function HojaDeCompartir({ abierta, destino, texto, imagen, sobre, onClose }: Hoja) {
   const t = useTextos().compartir;
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -159,26 +231,62 @@ export function HojaDeCompartir({ abierta, destino, texto, sobre, onClose }: Hoj
           </button>
           <h2 id={id} ref={heading} tabIndex={-1}>{t.titulo}</h2>
           <p className="sheet-ranking">{sobre}</p>
-          <PanelDeRedes destino={destino} texto={texto} />
+          <PanelDeRedes destino={destino} texto={texto} imagen={imagen} prepararYa copiarYa />
         </div>
       )}
     </dialog>
   );
 }
 
-/** Un botón "Compartir" que abre su hoja. */
-export default function BotonCompartir({ destino, texto, sobre }: Destino & { sobre: string }) {
+type Boton = Destino & {
+  sobre: string;
+  /** El nombre completo para el lector de pantalla cuando hay varios botones en la página ("Compartir a Saturno"). */
+  etiqueta?: string;
+  /** Sin el segundo botón ("Más formas"): para listas, donde sobraría en cada fila. */
+  breve?: boolean;
+  children?: ReactNode;
+};
+
+/**
+ * El botón "Compartir" de un toque. En el teléfono abre el menú del sistema;
+ * al lado queda "Más formas de compartir", con las redes. En la computadora
+ * copia el enlace y abre la hoja con las redes. Si el menú falla, abre la hoja.
+ */
+export default function BotonCompartir({ sobre, etiqueta, breve, children, ...que }: Boton) {
   const t = useTextos().compartir;
+  const { modo, conImagen, alAcercarse, abrir } = useCompartir(que);
   const [abierta, setAbierta] = useState(false);
+  const [aviso, setAviso] = useState("");
+
+  async function rapido() {
+    cue("tap");
+    if (modo === "enlace") return setAbierta(true);
+    medir("share", "menu");
+    // Solo se avisa si la imagen de verdad se hace esperar.
+    const reloj = setTimeout(() => setAviso(t.preparando), conImagen ? 400 : 60_000);
+    const resultado = await abrir();
+    clearTimeout(reloj);
+    setAviso(resultado === "repetir" ? t.otraVez : "");
+    if (resultado === "falla") setAbierta(true);
+  }
+
   return (
-    <>
+    <div className="compartir-rapido">
       <button
-        type="button" className="secondary compartir-boton" aria-haspopup="dialog"
-        onClick={() => { cue("tap"); setAbierta(true); }}
+        type="button" className="secondary compartir-boton" aria-label={etiqueta}
+        aria-haspopup={modo === "enlace" ? "dialog" : undefined}
+        {...(modo === "menu" ? alAcercarse : {})}
+        onClick={() => void rapido()}
       >
-        <IconoCompartir />{t.boton}
+        <IconoCompartir />{children ?? t.boton}
       </button>
-      <HojaDeCompartir abierta={abierta} destino={destino} texto={texto} sobre={sobre} onClose={() => setAbierta(false)} />
-    </>
+      {modo === "menu" && !breve && (
+        <button type="button" className="link-button" aria-haspopup="dialog" onClick={() => { cue("tap"); setAbierta(true); }}>
+          {t.masFormas}
+        </button>
+      )}
+      <span role="status" className="note">{aviso}</span>
+      <HojaDeCompartir {...que} abierta={abierta} sobre={sobre} onClose={() => setAbierta(false)} />
+    </div>
   );
 }
