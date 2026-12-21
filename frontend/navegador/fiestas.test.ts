@@ -16,7 +16,7 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
 
@@ -29,6 +29,13 @@ const ESCRITORIO: BrowserContextOptions = { viewport: { width: 1280, height: 800
 const CELULAR: BrowserContextOptions = {
   viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: "no-preference",
 };
+/** Si se pide (en GitHub), aquí se guarda cómo se ve cada cosa. */
+const CAPTURAS = process.env.CAPTURAS;
+async function captura(p: Page, nombre: string) {
+  if (!CAPTURAS) return;
+  mkdirSync(CAPTURAS, { recursive: true });
+  await p.screenshot({ path: `${CAPTURAS}/${nombre}.png`, scale: "css" });
+}
 const LIENZO = "canvas.fiesta-encima";
 
 let servidor: ChildProcess | null = null;
@@ -104,6 +111,7 @@ test("la fiesta sale por encima de la hoja del voto, no estorba y se quita sola"
       const encima = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
       return { capa: c.matches(":popover-open"), toques: getComputedStyle(c).pointerEvents, debajo: encima?.tagName };
     }, LIENZO);
+    await captura(p, "voto-sobre-la-hoja");
     assert.ok(lugar.capa, "el lienzo está en la capa superior, delante del diálogo");
     assert.equal(lugar.toques, "none");
     assert.notEqual(lugar.debajo, "CANVAS", "los toques pasan a la hoja");
@@ -139,6 +147,7 @@ test("las siete fiestas por hitos dibujan y se detienen", async () => {
       await botones.nth(i).click();
       assert.match(await botones.nth(i).getAttribute("aria-label") ?? "", /^Play/, `la ${i + 1} se detuvo`);
       assert.ok(await llenura(p, ".fiestas-escenario canvas") > 0.9, `la ${i + 1} dejó su cuadro`);
+      await captura(p, `hito-${i + 1}-celular`);
     }
   });
 });
@@ -150,13 +159,30 @@ test("la cuenta regresiva llega a cero, avisa y trae su fiesta", async () => {
     assert.match(await cuentas.nth(0).innerText(), /closes in 69 days/);
     assert.match(await cuentas.nth(1).innerText(), /closes in 5 days and 7 hours[\s\S]*still waiting/);
     assert.match(await cuentas.nth(2).innerText(), /closes in 5 hours and 1 minute/);
+    await p.locator("#fiestas-cuenta").scrollIntoViewIfNeeded();
+    await captura(p, "cuenta-etapas");
     await p.locator("section:has(#fiestas-cuenta) button").click();
     const ultima = p.locator("section:has(#fiestas-cuenta) > .cierre");
-    assert.match(await ultima.locator("[role=timer]").innerText(), /closes in 1\d seconds/);
+    await ultima.getByText(/closes in 1\d seconds/).waitFor({ timeout: 3_000 });
     await p.locator(LIENZO).waitFor({ state: "attached", timeout: 25_000 });
     assert.match(await ultima.locator("[role=timer]").innerText(), /Season 1 is closed/);
+    await p.waitForTimeout(1_500);
+    await captura(p, "cierre-de-temporada");
     assert.match(await ultima.locator("[role=status]").innerText(), /Season 1 is closed/, "el lector de pantalla se entera");
   });
+});
+
+test("la cuenta del cierre está en la portada y en cada ranking, con su fecha exacta", async () => {
+  for (const [ruta, nombre] of [["/en", "portada"], ["/en/r/wizards/most-powerful", "ranking"]]) {
+    await conPagina(ruta, CELULAR, async (p) => {
+      // Con los datos de muestra, la temporada 1 cierra el 1 de marzo de 2027 a medianoche UTC.
+      const cuenta = p.locator(ruta === "/en" ? ".cierre.season-banner" : ".arena .cierre").first();
+      await cuenta.waitFor({ state: "visible" });
+      assert.equal(await cuenta.locator("time").getAttribute("datetime").then((d) => Date.parse(d ?? "")), Date.UTC(2027, 2, 1));
+      await cuenta.scrollIntoViewIfNeeded();
+      await captura(p, `cuenta-${nombre}-celular`);
+    });
+  }
 });
 
 /** Corre una fiesta y cuenta los cuadros que de verdad se pintaron. */

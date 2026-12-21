@@ -52,6 +52,18 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Revisar en un navegador de verdad
         run: npm run test:navegador
+        env:
+          CAPTURAS: ${{ runner.temp }}/capturas
+      # Cómo se ven las fiestas y la cuenta del cierre, con datos de prueba:
+      # la vista previa de Vercel pide la cuenta del proyecto para entrar.
+      - name: Guardar las capturas
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: capturas
+          path: ${{ runner.temp }}/capturas
+          retention-days: 14
+          if-no-files-found: ignore
 
   lector:
     name: Lector (Python)

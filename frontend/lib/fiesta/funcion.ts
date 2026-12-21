@@ -2,7 +2,7 @@
 // el motor (lib/fiesta/motor.ts) y el reloj. Mide cuánto tarda cada cuadro y
 // afloja sola si el equipo no puede. Solo hay una fiesta a la vez.
 import { alCambiarAnimaciones, animacionesEnPausa } from "../animaciones.ts";
-import { AJUSTES_DE_FIESTA, nivelInicial, pulso, type Nivel } from "./ajustes.ts";
+import { AJUSTES_DE_FIESTA, NIVELES, nivelInicial, pulso, type Nivel } from "./ajustes.ts";
 import { calidadGuardada } from "./calidad.ts";
 import { drawGarland } from "./guirnalda.ts";
 import { creaMotor } from "./motor.ts";
@@ -73,12 +73,18 @@ export function ponEnEscena(guion: Guion): Promise<FinDeFiesta> {
   }
   const W = innerWidth;
   const H = innerHeight;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  lienzo.width = Math.round(W * dpr);
-  lienzo.height = Math.round(H * dpr);
   const motor = creaMotor(arma(g.rafagas, 1 + Math.floor(Math.random() * 1e6)));
   const ritmo = pulso(motor.via === "2d" ? 2 : nivelDeEsteEquipo());
   const escena = { W, H, u: unidad(W, H) };
+  // El lienzo pierde nitidez con el nivel: en un equipo lento, llenar la pantalla cuesta más que las piezas.
+  let dpr = 0;
+  const mide = (nivel: Nivel) => {
+    const pide = Math.min(NIVELES[nivel].puntos, window.devicePixelRatio || 1);
+    if (pide === dpr) return;
+    dpr = pide;
+    lienzo.width = Math.round(W * dpr);
+    lienzo.height = Math.round(H * dpr);
+  };
   // La hora del dibujo queda a la vista de las pruebas en navegador y de quien mida.
   lienzo.dataset.via = motor.via;
 
@@ -117,17 +123,17 @@ export function ponEnEscena(guion: Guion): Promise<FinDeFiesta> {
       const nivel = ritmo.cuadro(ahora - antes);
       antes = ahora;
       lienzo.dataset.nivel = String(nivel);
+      mide(nivel);
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx!.clearRect(0, 0, W, H);
       const alfa = Math.max(0, Math.min(1, adios, (g.dura - t) / 0.7));
-      motor.pinta(ctx!, "fondo", t, { ...escena, alfa }, nivel);
       if (g.guirnalda) {
         ctx!.save();
         ctx!.globalAlpha = alfa;
         drawGarland(ctx!, t * 1000, g.dura * 1000, W);
         ctx!.restore();
       }
-      motor.pinta(ctx!, "frente", t, { ...escena, alfa }, nivel);
+      motor.pinta(ctx!, "todo", t, { ...escena, alfa }, nivel);
       requestAnimationFrame(cuadro);
     }
     requestAnimationFrame(cuadro);

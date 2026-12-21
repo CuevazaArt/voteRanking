@@ -122,6 +122,8 @@ test("la fiesta afloja sola cuando el equipo no puede, y no se asusta por un tro
   assert.equal(corre(() => 33), 2);
   assert.equal(corre(() => 70, 0, 3 + VENTANA_DE_CUADROS), 2, "muy lento baja dos de una vez");
   assert.equal(corre(() => 8, 2), 2, "a media fiesta no sube");
+  assert.equal(corre(() => 33, 2), 2, "la mínima es solo para quien va muy lento");
+  assert.equal(corre(() => 70), 3);
 });
 
 test("un equipo modesto empieza con menos, y con menos piezas cada una crece", () => {

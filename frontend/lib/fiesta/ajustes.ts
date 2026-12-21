@@ -20,9 +20,10 @@ export const NIVELES = [
   { nombre: "alta", parte: 1, tamano: 1, puntos: 2 },
   { nombre: "media", parte: 0.5, tamano: 1.25, puntos: 1.5 },
   { nombre: "baja", parte: 0.25, tamano: 1.55, puntos: 1 },
+  { nombre: "mínima", parte: 0.14, tamano: 1.9, puntos: 0.6 },
 ] as const;
 
-export type Nivel = 0 | 1 | 2;
+export type Nivel = 0 | 1 | 2 | 3;
 
 /** Con qué nivel empezar, según lo que el navegador dice del equipo. */
 export function nivelInicial(equipo: { nucleos?: number; memoria?: number }): Nivel {
@@ -43,7 +44,8 @@ const MUY_LENTO_MS = 45;
 /**
  * El pulso de la fiesta: se le dice cuánto tardó cada cuadro y contesta con el
  * nivel que toca. Usa la mediana, para que un tropiezo suelto no la apague.
- * Solo baja: subir a media fiesta se vería como un salto.
+ * Solo baja: subir a media fiesta se vería como un salto. Al último nivel, el
+ * de los equipos sin tarjeta gráfica, llega solo quien va muy lento.
  */
 export function pulso(inicial: Nivel) {
   let nivel: Nivel = inicial;
@@ -53,13 +55,13 @@ export function pulso(inicial: Nivel) {
     get nivel() { return nivel; },
     cuadro(ms: number): Nivel {
       vistos++;
-      if (vistos <= CUADROS_DE_ARRANQUE || nivel === 2) return nivel;
+      if (vistos <= CUADROS_DE_ARRANQUE || nivel === 3) return nivel;
       ventana.push(ms);
       if (ventana.length < VENTANA_DE_CUADROS) return nivel;
       const mediana = ventana.sort((a, b) => a - b)[Math.floor(ventana.length / 2)];
       ventana = [];
-      if (mediana > MUY_LENTO_MS) nivel = 2;
-      else if (mediana > LENTO_MS) nivel = (nivel + 1) as Nivel;
+      if (mediana > MUY_LENTO_MS) nivel = nivel === 2 ? 3 : 2;
+      else if (mediana > LENTO_MS && nivel < 2) nivel = (nivel + 1) as Nivel;
       return nivel;
     },
   };

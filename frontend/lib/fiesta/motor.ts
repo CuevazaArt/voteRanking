@@ -123,8 +123,8 @@ const TIRA = Array.from({ length: PASOS_DE_LISTON + 1 }, (_, i) => {
 }).flat();
 
 export type Motor = {
-  /** Estampa en `ctx` las piezas de una capa a la hora `t`. */
-  pinta(ctx: CanvasRenderingContext2D, capa: Capa, t: number, escena: Escena, nivel: Nivel): void;
+  /** Estampa en `ctx` las piezas de una capa a la hora `t`, o de las dos de un solo golpe, que cuesta la mitad. */
+  pinta(ctx: CanvasRenderingContext2D, capa: Capa | "todo", t: number, escena: Escena, nivel: Nivel): void;
   /** Suelta la memoria de la tarjeta gráfica. */
   suelta(): void;
   /** Con qué dibuja, para contarlo en las pruebas y en la página de muestra. */
@@ -133,7 +133,10 @@ export type Motor = {
 
 /** Qué tanto se abre un cañón a lo ancho: en un teléfono de pie, más de lo que dice su ancho, para que el papel no caiga en dos columnas. */
 const campoX = (W: number, u: number) => Math.max(W / 1600, u * 0.62);
-const vivos = (e: Espectaculo, capa: Capa, t: number) => e.tramos.filter((x) => x.capa === capa && t >= x.t0 && t <= x.t1);
+const vivos = (e: Espectaculo, capa: Capa | "todo", t: number) => {
+  const vuelan = e.tramos.filter((x) => (capa === "todo" || x.capa === capa) && t >= x.t0 && t <= x.t1);
+  return capa === "todo" ? [...vuelan.filter((x) => x.capa === "fondo"), ...vuelan.filter((x) => x.capa === "frente")] : vuelan;
+};
 const cuantas = (tramo: Tramo, nivel: Nivel) =>
   tramo.clase === "humo" || tramo.clase === "anillo" || tramo.clase === "fulgor" ? tramo.n : Math.ceil(tramo.n * NIVELES[nivel].parte);
 
