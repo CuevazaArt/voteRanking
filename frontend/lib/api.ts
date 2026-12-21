@@ -6,6 +6,7 @@ import {
   demoHome,
   demoInfo,
   demoNetwork,
+  demoPastVotes,
   demoRadar,
   demoRanking,
   demoRankings,
@@ -19,6 +20,7 @@ import type {
   Home,
   Loaded,
   Network,
+  PastVotes,
   Radar,
   RankingInfo,
   RankingRow,
@@ -94,6 +96,11 @@ export const fetchSearch = (query: string, lang?: string) =>
   get<SearchResult>(conIdioma(`/search?q=${part(query)}`, lang), () => demoSearch(query));
 
 export const fetchNetwork = (lang?: string) => get<Network>(conIdioma("/network", lang), demoNetwork);
+
+// Las votaciones que ya terminaron (docs/HISTORICO.md). null: el lector que
+// responde es anterior a esta página y todavía no las sabe contar.
+export const fetchPastVotes = (query: string, lang?: string) =>
+  getOrMissing<PastVotes>(conIdioma(`/past-votes${query}`, lang), () => demoPastVotes(query));
 
 // Solo los votos vigentes: un voto gratis que se movió ya no suma donde estaba.
 export const fetchTimeline = async (lang?: string): Promise<Loaded<TimelineVote[]>> => {

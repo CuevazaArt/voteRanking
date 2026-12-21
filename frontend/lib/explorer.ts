@@ -56,10 +56,10 @@ export type SummaryTexts = {
 
 // ---- Parámetros de la dirección ----
 
-/** `?vista=historico` es el histórico; cualquier otra cosa, el de hoy. */
+/** `?view=alltime` es el histórico (antes, `?vista=historico`); cualquier otra cosa, el de hoy. */
 export function parseView(value: string | string[] | undefined): View {
   const v = Array.isArray(value) ? value[0] : value;
-  return v === "historico" ? "alltime" : "today";
+  return v === "alltime" || v === "historico" ? "alltime" : "today";
 }
 
 export function parseSeason(value: string | string[] | undefined): number | undefined {

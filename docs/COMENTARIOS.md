@@ -8,6 +8,7 @@ Pedido del dueño del proyecto (15 de diciembre de 2026): una comunidad chica qu
 - Un comentario es un mensaje del foro. Cada ranking tiene un solo hilo de tipo `comments` que nace con el primer comentario. Por eso hereda todo lo del foro sin código nuevo de moderación: sesión con la wallet, reportes (tres reportes de wallets con antigüedad lo ocultan solos), ocultar sin borrar, cerrar, retirar lo propio, el registro de moderación y el botón **Traducir** (docs/TRADUCCION.md).
 - Los hilos de comentarios **no** salen en la lista del foro ni en "Conversación sobre este ranking"; viven en el ranking. El equipo los ve en la cola de moderación como cualquier reporte, y desde la sección hay un enlace "Moderar la sección completa" (solo para moderación) que abre el hilo en el foro para cerrarlo u ocultarlo entero.
 - Cada comentario tiene su propia página, `/{idioma}/r/{comunidad}/{ranking}/comentario/{id}`, con el comentario, el ranking y un botón para ir a comentar y votar. Su vista previa al pegar el enlace en redes es una **captura de 1200 × 630** (`.../comentario/{id}/imagen`) con el comentario, la wallet abreviada y el título del ranking. La misma imagen se puede descargar desde esa página para subirla como foto.
+- Se puede **contestar a un comentario**, con las mismas ramas que un hilo del foro (docs/FORO_Y_CICLO.md, sección 8).
 - El botón **Compartir** de cada comentario abre la misma hoja de redes que el resto del sitio (docs/COMPARTIR.md), con el enlace del comentario.
 - Solo se comparte lo público: un comentario oculto o retirado, o de una sección oculta, no tiene página ni imagen (404). La página tampoco muestra un comentario si el número no corresponde al ranking de la dirección.
 
@@ -17,7 +18,7 @@ Pedido del dueño del proyecto (15 de diciembre de 2026): una comunidad chica qu
 | --- | --- | --- |
 | Largo de un comentario | 1 a 1000 caracteres | `COMMENT_MAX` en `forum.py` y `LIMITS.comment` en `lib/forum.ts` |
 | Límite diario | Cuentan dentro de los 40 mensajes al día del foro; no gastan el límite de hilos nuevos | `ForumRules.posts_per_day` |
-| Orden | Del más nuevo al más viejo, 20 por página, con "Ver comentarios anteriores" | `RankingComments.tsx` (`POR_PAGINA`) |
+| Orden | Del más nuevo al más viejo, 20 por página, con "Ver comentarios anteriores". Cuentan los que abren rama; cada uno llega con todas sus respuestas | `RankingComments.tsx` (`POR_PAGINA`) |
 | Comentario oculto | Se ve un aviso "oculto por moderación" en su lugar; moderación ve el texto | `_comment_out` en `forum.py` |
 | Reportes de fans | Se reporta un comentario, no la sección entera | `report()` en `forum.py` (`bad_target`) |
 | Ranking archivado | Se leen los comentarios, pero ya no se comenta | `comment()` en `forum.py` (`archived`) |

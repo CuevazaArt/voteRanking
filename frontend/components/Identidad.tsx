@@ -54,6 +54,11 @@ export function useApodo(address: string): string | null {
   return guardados.get(address)?.apodo ?? null;
 }
 
+/** Cómo nombrar a alguien dentro de una frase: su apodo o su dirección abreviada. */
+export function useNombre(address: string): string {
+  return useApodo(address) ?? shortAddress(address);
+}
+
 /**
  * Avatar y apodo de una wallet, en línea con el texto. `conDireccion` agrega la
  * dirección abreviada: solo para el equipo, que la necesita para moderar.

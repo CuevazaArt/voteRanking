@@ -3,19 +3,12 @@ import Chart from "./Chart";
 import { useTextos } from "./Idioma";
 import Rico from "./Rico";
 import { colorEn } from "@/lib/palette";
-import { composicion, veredictoOrganico } from "@/lib/composicion";
+import { composicion, RAYADO, SIN_RAYAS, veredictoOrganico } from "@/lib/composicion";
 import { escapeHtml } from "@/lib/escape";
 import { displayName } from "@/lib/explorer";
 import { medal, withPlaces } from "@/lib/places";
 import type { RankingRow } from "@/lib/types";
 import { GRAFICA } from "@/lib/verbena";
-
-// Rayas sobre el color del candidato: así se ve el empujón comprado aun sin
-// distinguir colores (y la gráfica dice lo mismo en su tabla).
-const RAYADO = {
-  symbol: "rect", symbolSize: 1, dashArrayX: [1, 0], dashArrayY: [3, 4], rotation: -Math.PI / 4,
-  color: "rgba(26, 20, 48, 0.55)",
-};
 
 // Barras del ranking: el primero arriba, cada candidato con su color. Con el
 // desglose de la temporada, cada barra se parte en votos de cariño (gratis,
@@ -43,7 +36,7 @@ export default function RankingBars({ rows, colores }: { rows: RankingRow[]; col
         data: partes.map((p, i) => ({
           value: p.gratis,
           itemStyle: {
-            color: colorEn(colores, ordered[i].candidate), borderRadius: p.pagados ? 0 : [0, 10, 10, 0], decal: "none",
+            color: colorEn(colores, ordered[i].candidate), borderRadius: p.pagados ? 0 : [0, 10, 10, 0], ...(conPagados && { decal: SIN_RAYAS }),
           },
         })),
         // Sin pagados en la fila, el total va al final de la parte lisa.
