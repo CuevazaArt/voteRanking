@@ -31,9 +31,9 @@ const enumerar = (nombres: string[]) => {
 };
 const SITIO = {
   nombre: "voteRanking",
-  lema: "The awards show that never ends",
+  lema: "Rank what you love. Together, live.",
   /** El título de la pestaña del navegador en la portada. */
-  titulo: "voteRanking: the awards show that never ends",
+  titulo: "voteRanking: Rank what you love. Together, live.",
   descripcion:
     "Fan-voted rankings: public, open, and forever. "
     + "Pick the order of what you love; every vote is written on XRPL.",
@@ -420,6 +420,11 @@ export const EN: Textos = {
     candidato: (nombre: string) => `Share ${nombre}`,
     cerrar: "Close",
     menu: "More options",
+    menuImagen: "Share with image",
+    masFormas: "More ways to share",
+    guardar: "Save image",
+    preparando: "Getting the image ready…",
+    otraVez: "Ready. Tap again to share.",
     copiar: "Copy link",
     copiado: "Link copied.",
     sinCopiar: "Couldn't copy the link. Copy it from the address bar.",
@@ -427,13 +432,15 @@ export const EN: Textos = {
     en: "Share on {red}",
     nuevaPestana: "opens in a new tab",
     proximamente: "Coming soon",
-    proximasNota: "The grayed-out ones aren't available from the web yet. They're coming later.",
+    proximasNota: "The grayed-out ones can't take links from the web yet. Save the image and post it from their app.",
     aviso:
       "Network names and logos belong to their owners and appear only to say where each button takes you. "
       + "voteRanking loads nothing from them until you tap one. No sponsorship, partnership, or affiliation.",
     /** `titulo` es el del ranking, que ya termina con su signo. */
     textoRanking: (titulo: string) => `${titulo} Vote on voteRanking.`,
     textoCandidato: (nombre: string, titulo: string) => `Vote for ${nombre} in “${titulo}”.`,
+    textoSubio: (nombre: string, puesto: number) => `${nombre} just climbed to ${lugar(puesto)}. One more vote?`,
+    textoMapa: "Look what's voted on here.",
     imagen: {
       alt: (titulo: string) => `Ranking card: ${titulo}`,
       podio: "Today's podium",
@@ -441,6 +448,12 @@ export const EN: Textos = {
       sinVotos: "No votes yet: the first one could be yours",
       descripcion: (titulo: string) => `${titulo} See today's podium and vote on voteRanking.`,
     },
+  },
+  cadena: {
+    verVoto: "See your vote on the ledger",
+    aviso: "The explorer is public: it shows your address and every vote you've signed with it.",
+    contar: "Check the count yourself",
+    contarNota: "Every vote is a payment to this account, with a note saying who it's for.",
   },
   red: {
     titulo: "The network",
@@ -613,8 +626,8 @@ export const EN: Textos = {
         otraVez: "Vote again",
         volver: "Back",
       },
-      /** El texto que se comparte después de votar. El título del ranking ya trae su signo. */
-      compartir: (nombre: string, ranking: string) => `My vote in “${ranking}” goes to ${nombre}. Who gets yours?`,
+      /** El texto que se comparte después de votar. */
+      compartir: (nombre: string) => `I back ${nombre}. Who's with me?`,
       sigue: "You can close this sheet: your vote is still on its way.",
     },
     /** Por qué un pago no contó como voto. */
@@ -639,6 +652,11 @@ export const EN: Textos = {
 
   /** La wallet en la cabecera y lo que puede fallar al usarla. */
   wallet: {
+    xaman: {
+      obtener: "Get Xaman",
+      cuenta: "How to create your account",
+      nota: "Both pages are Xaman's own. Don't buy XRP: on the Testnet, test XRP is free.",
+    },
     conectando: "Connecting…",
     practica: "Practice wallet",
     conectar: "Connect wallet",
@@ -1252,8 +1270,8 @@ export const EN: Textos = {
     pasos: {
       titulo: "Create your wallet in six steps",
       lista: [
-        "Install {b:Xaman} on your phone from the official app store. It's free.",
-        "Open Xaman and create a new account. Use it only for playing, never one that holds real XRP.",
+        "Install {xaman:Xaman} on your phone from the official app store. It's free.",
+        "Open Xaman and create a new account. Use it only for playing, never one that holds real XRP. {cuenta:Xaman's help} shows it step by step.",
         "Xaman will show you your secret numbers: 8 rows of 6 digits. Write them on paper and keep them safe. "
         + "{b:Don't take a photo of them or share them}: neither voteRanking nor any support team will ever ask for them.",
         "Turn on test mode: in Xaman open {b:Settings}, then {b:Advanced}, and turn on {b:Developer mode}.",
@@ -1265,6 +1283,10 @@ export const EN: Textos = {
       nota:
         "The menu names are in English because that's how they appear in Xaman. "
         + "If something doesn't match, follow {ayuda:Xaman's official help}.",
+    },
+    mas: {
+      titulo: "Good to know",
+      texto: "A wallet isn't only for voteRanking. People also use one to send payments and sign in to other XRP Ledger apps. Digital IDs and diplomas are being built too.",
     },
     voto: {
       titulo: "Your first vote",
@@ -1329,6 +1351,10 @@ export const EN: Textos = {
           respuesta: "Only your public address and the votes you sign. Never your keys: signing happens inside Xaman.",
         },
       ],
+    },
+    aprender: {
+      titulo: "Curious? Learn how it works",
+      texto: "XRPL has a {glosario:blockchain glossary} and a {curso:basics course}. You can also open the {explorador:Testnet explorer} and watch payments as they get written.",
     },
     verRankings: "See the rankings",
   },
@@ -1852,6 +1878,7 @@ export const EN: Textos = {
         "Write to the voteRanking team about your data, taking content down, press, or a problem "
         + "with the site. When you send it, you get a reference number.",
       entrada: "For matters that need the team. A real person reads your message.",
+      sinWallet: "No wallet or account needed.",
     },
     antes: {
       titulo: "Before you write",

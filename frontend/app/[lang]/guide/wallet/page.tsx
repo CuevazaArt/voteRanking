@@ -1,5 +1,7 @@
 import { Enlace } from "@/components/Idioma";
 import Rico from "@/components/Rico";
+import { DEFAULT_CHAIN } from "@/lib/chains";
+import { explorador, FUERA } from "@/lib/explorador";
 import { alternativas, textos } from "@/lib/i18n";
 
 type Params = Promise<{ lang: string }>;
@@ -17,6 +19,11 @@ const GRIFO = "https://xrpl.org/resources/dev-tools/xrp-faucets";
 const PIEZAS = {
   b: (texto: string) => <strong>{texto}</strong>,
   grifo: (texto: string) => <a href={GRIFO} rel="noopener noreferrer">{texto}</a>,
+  xaman: (texto: string) => <a href={FUERA.xaman} rel="noopener noreferrer">{texto}</a>,
+  cuenta: (texto: string) => <a href={FUERA.cuentaDeXaman} rel="noopener noreferrer">{texto}</a>,
+  glosario: (texto: string) => <a href={FUERA.glosario} rel="noopener noreferrer">{texto}</a>,
+  curso: (texto: string) => <a href={FUERA.curso} rel="noopener noreferrer">{texto}</a>,
+  explorador: (texto: string) => <a href={explorador(DEFAULT_CHAIN) ?? undefined} rel="noopener noreferrer">{texto}</a>,
   ayuda: (texto: string) => <a href="https://help.xaman.app" rel="noopener noreferrer">{texto}</a>,
 };
 
@@ -49,6 +56,11 @@ export default async function WalletGuide({ params }: { params: Params }) {
 
       <section className="card" aria-labelledby="pasos-titulo">
         <h2 id="pasos-titulo">{t.pasos.titulo}</h2>
+        {/* De lado y breve: para qué más sirve una wallet. */}
+        <aside className="guide-aside" aria-labelledby="mas-titulo">
+          <h3 id="mas-titulo">{t.mas.titulo}</h3>
+          <p>{t.mas.texto}</p>
+        </aside>
         <ol>
           {t.pasos.lista.map((paso, i) => (
             <li key={i}><Rico frase={paso} con={PIEZAS} /></li>
@@ -82,6 +94,11 @@ export default async function WalletGuide({ params }: { params: Params }) {
             <p>{duda.respuesta}</p>
           </div>
         ))}
+      </section>
+
+      <section className="card" aria-labelledby="aprender-titulo">
+        <h2 id="aprender-titulo">{t.aprender.titulo}</h2>
+        <p><Rico frase={t.aprender.texto} con={PIEZAS} /></p>
       </section>
 
       <p><Enlace href="/#rankings" className="button-link">{t.verRankings}</Enlace></p>

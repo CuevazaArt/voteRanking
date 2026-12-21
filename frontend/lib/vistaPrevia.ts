@@ -27,6 +27,22 @@ export function podioDeImagen(rows: FilaDePodio[], nombreDe: (fila: FilaDePodio)
     .map((r) => ({ candidato: r.candidate, nombre: nombreDe(r), lugar: r.rank, votos: r.votes }));
 }
 
+/**
+ * La dirección del sitio escrita al pie de las tarjetas ("voteranking.vercel.app"):
+ * cuando la imagen viaja sola (Instagram, TikTok), es la única forma de volver.
+ * Sale de NEXT_PUBLIC_SITE_URL, así que cambia sola con el dominio. Vacía si
+ * falta o si es la de una computadora local.
+ */
+export function sitioALaVista(url: string | undefined = process.env.NEXT_PUBLIC_SITE_URL): string {
+  try {
+    const { protocol, hostname } = new URL(url ?? "");
+    if (protocol !== "https:" || !hostname.includes(".")) return "";
+    return hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Cómo se acomoda la tarjeta. También lógica pura, para que la prueba vea lo
 // mismo que dibuja la ruta (components/TarjetaDePodio.tsx).

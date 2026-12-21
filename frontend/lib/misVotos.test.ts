@@ -37,6 +37,13 @@ test("cada ranking dice dónde están mis votos, en qué lugar van y a cuánto e
   assert.equal(votosVigentes([r, r]), 6);
 });
 
+test("cada candidato lleva el pago de mi voto más reciente, si el lector lo manda", () => {
+  const status = magos().status;
+  const [gandalf, dumbledore] = status.by_candidate;
+  const r = miRanking(magos({ status: { ...status, by_candidate: [{ ...gandalf, last_tx: "AB" }, dumbledore] } }), AHORA);
+  assert.deepEqual(r.candidatos.map((c) => c.tx), ["AB", undefined]);
+});
+
 test("el voto gratis que ya se puede mover no deja espera, y una temporada sin fin no cuenta días", () => {
   const r = miRanking(magos({
     season_ends_at: null,

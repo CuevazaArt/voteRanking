@@ -22,9 +22,9 @@ const minutos = (n: number) => cuenta(n, "minuto", "minutos");
 const segundos = (n: number) => cuenta(n, "segundo", "segundos");
 const SITIO = {
   nombre: "voteRanking",
-  lema: "A premiação que nunca acaba",
+  lema: "Ordene o que você ama. Juntos, ao vivo.",
   /** El título de la pestaña del navegador en la portada. */
-  titulo: "voteRanking: a premiação que nunca acaba",
+  titulo: "voteRanking: Ordene o que você ama. Juntos, ao vivo.",
   descripcion:
     "Rankings votados pelos fãs: públicos, abertos e para sempre. "
     + "Escolha a ordem do que você ama; cada voto fica gravado na XRPL.",
@@ -404,6 +404,11 @@ export const PT: Textos = {
     candidato: (nombre: string) => `Compartilhar ${nombre}`,
     cerrar: "Fechar",
     menu: "Mais opções",
+    menuImagen: "Compartilhar com imagem",
+    masFormas: "Mais formas de compartilhar",
+    guardar: "Salvar imagem",
+    preparando: "Preparando a imagem…",
+    otraVez: "Pronta. Toque de novo para compartilhar.",
     copiar: "Copiar link",
     copiado: "Link copiado.",
     sinCopiar: "Não deu para copiar o link. Copie da barra de endereços.",
@@ -411,13 +416,15 @@ export const PT: Textos = {
     en: "Compartilhar no {red}",
     nuevaPestana: "abre em outra aba",
     proximamente: "Em breve",
-    proximasNota: "As que estão em cinza ainda não funcionam pela web. Elas chegam depois.",
+    proximasNota: "As que estão em cinza ainda não recebem links pela web. Salve a imagem e publique pelo aplicativo delas.",
     aviso:
       "Os nomes e logotipos das redes são de seus donos e aparecem só para dizer aonde cada botão leva. "
       + "O voteRanking não carrega nada delas até você tocar em um botão. Não há patrocínio, parceria nem afiliação.",
     /** `titulo` es el del ranking, que ya termina con su signo. */
     textoRanking: (titulo: string) => `${titulo} Vote no voteRanking.`,
     textoCandidato: (nombre: string, titulo: string) => `Vote em ${nombre} em “${titulo}”.`,
+    textoSubio: (nombre: string, puesto: number) => `${nombre} acabou de subir para o ${lugar(puesto)} lugar. Mais um voto?`,
+    textoMapa: "Olha só o que se vota aqui.",
     imagen: {
       alt: (titulo: string) => `Cartão do ranking: ${titulo}`,
       podio: "O pódio de hoje",
@@ -425,6 +432,12 @@ export const PT: Textos = {
       sinVotos: "Ainda sem votos: o primeiro pode ser o seu",
       descripcion: (titulo: string) => `${titulo} Veja o pódio de hoje e vote no voteRanking.`,
     },
+  },
+  cadena: {
+    verVoto: "Veja seu voto na blockchain",
+    aviso: "O explorador é público: mostra seu endereço e todos os votos que você assinou com ele.",
+    contar: "Confira a contagem",
+    contarNota: "Cada voto é um pagamento para esta conta, com uma nota que diz para quem é.",
   },
   red: {
     titulo: "A rede",
@@ -600,7 +613,7 @@ export const PT: Textos = {
         volver: "Voltar",
       },
       /** El texto que se comparte después de votar. */
-      compartir: (nombre: string, ranking: string) => `Votei em ${nombre} em “${ranking}”. E você?`,
+      compartir: (nombre: string) => `Meu voto é de ${nombre}. Quem vem junto?`,
       sigue: "Pode fechar este painel: o voto segue seu caminho.",
     },
     /** Por qué un pago no contó como voto. */
@@ -625,6 +638,11 @@ export const PT: Textos = {
 
   /** La wallet (carteira) en la cabecera y lo que puede fallar al usarla. */
   wallet: {
+    xaman: {
+      obtener: "Baixar o Xaman",
+      cuenta: "Como criar sua conta",
+      nota: "As duas páginas são do Xaman e estão em inglês. Não compre XRP: na Testnet, o XRP de teste é grátis.",
+    },
     conectando: "Conectando…",
     practica: "Carteira de treino",
     conectar: "Conectar carteira",
@@ -1241,8 +1259,8 @@ export const PT: Textos = {
     pasos: {
       titulo: "Crie sua carteira em seis passos",
       lista: [
-        "Instale o {b:Xaman} no celular pela loja oficial de apps. É grátis.",
-        "Abra o Xaman e crie uma conta nova. Use só para brincar, nunca uma conta com XRP de verdade.",
+        "Instale o {xaman:Xaman} no celular pela loja oficial de apps. É grátis.",
+        "Abra o Xaman e crie uma conta nova. Use só para brincar, nunca uma conta com XRP de verdade. A {cuenta:ajuda do Xaman} mostra passo a passo, em inglês.",
         "O Xaman vai mostrar seus números secretos: 8 linhas de 6 dígitos. Escreva no papel e guarde bem. "
         + "{b:Não tire foto nem compartilhe}: nem o voteRanking nem ninguém do suporte vai pedir isso.",
         "Ligue o modo de testes: no Xaman abra {b:Settings}, depois {b:Advanced}, e ligue {b:Developer mode}.",
@@ -1254,6 +1272,10 @@ export const PT: Textos = {
       nota:
         "Os nomes dos menus estão em inglês porque é assim que aparecem no Xaman. "
         + "Se algo não bater, siga a {ayuda:ajuda oficial do Xaman}.",
+    },
+    mas: {
+      titulo: "Bom saber",
+      texto: "Uma carteira não serve só para o voteRanking. Ela também é usada para enviar pagamentos e entrar em outros apps do XRP Ledger. Identidades e diplomas digitais estão sendo construídos.",
     },
     voto: {
       titulo: "Seu primeiro voto",
@@ -1318,6 +1340,10 @@ export const PT: Textos = {
           respuesta: "Só seu endereço público e os votos que você assina. Nunca suas chaves: a assinatura acontece dentro do Xaman.",
         },
       ],
+    },
+    aprender: {
+      titulo: "Ficou curioso? Veja como funciona",
+      texto: "O XRPL tem um {glosario:glossário de blockchain} e um {curso:curso básico}, os dois em inglês. Você também pode abrir o {explorador:explorador da Testnet} e ver os pagamentos sendo registrados.",
     },
     verRankings: "Ver os rankings",
   },
@@ -1839,6 +1865,7 @@ export const PT: Textos = {
         "Escreva para a equipe do voteRanking sobre seus dados, a retirada de um conteúdo, imprensa ou um "
         + "problema no site. Ao enviar, você recebe um protocolo.",
       entrada: "Para os assuntos que precisam da equipe. Uma pessoa de verdade lê a sua mensagem.",
+      sinWallet: "Não precisa de carteira nem de conta.",
     },
     antes: {
       titulo: "Antes de escrever",

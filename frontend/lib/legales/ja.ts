@@ -65,7 +65,7 @@ export const JA: TextosLegales = {
       },
       {
         titulo: "お問い合わせ",
-        parrafos: ["チームへのご用件は、{contacto:お問い合わせフォーム}をご利用ください。いちばん近い理由を選んでください："],
+        parrafos: ["チームへのご用件は、{contacto:お問い合わせフォーム}をご利用ください。ウォレットもアカウントも必要ありません。いちばん近い理由を選んでください："],
         puntos: [
           "{motivoFalla}：サイトの一部が動かないとき。",
           "{motivoDatos}：自分のデータの開示、訂正、削除を求めるとき。",
