@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
-import ThreadCard from "@/components/ThreadCard";
+import ThreadCard, { EmblemaDelJurado } from "@/components/ThreadCard";
 import {
   CLAVE_DE_VISITAS, leerVisitas, nuevosEnHilo, ordenarHilos, ORDENES_DE_HILOS, sumarHilos, temasDe,
   type OrdenDeHilos, type TemaDelForo, type Visitas,
@@ -104,9 +104,12 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
 
   return (
     <>
-      <header className="forum-head">
-        <h1>{t.titulo}</h1>
-        <p className="lead">{t.entrada}</p>
+      <header className="forum-head jury-head">
+        <EmblemaDelJurado size={112} />
+        <div>
+          <h1>{t.titulo}</h1>
+          <p className="lead">{t.entrada}</p>
+        </div>
         <ForumDoor />
         <p className="note">
           <Rico frase={t.moderacion} con={{ enlace: (texto) => <Enlace href="/forum/moderation">{texto}</Enlace> }} />

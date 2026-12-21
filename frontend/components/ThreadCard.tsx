@@ -26,6 +26,18 @@ const RECORTES: Record<ThreadKind, string> = {
   comments: "M52 58H188A14 14 0 0 1 202 72V132A14 14 0 0 1 188 146H128L98 174V146H52A14 14 0 0 1 38 132V72A14 14 0 0 1 52 58Z",
 };
 
+// El emblema de la sala: tres personas del jurado en su estrado.
+const JURADO = "M100 70A20 20 0 1 0 140 70A20 20 0 1 0 100 70Z M42 88A16 16 0 1 0 74 88A16 16 0 1 0 42 88Z M166 88A16 16 0 1 0 198 88A16 16 0 1 0 166 88Z "
+  + "M86 136C86 88 154 88 154 136Z M34 136C34 100 80 100 80 136Z M160 136C160 100 206 100 206 136Z M30 144H210V164H30Z";
+
+export function EmblemaDelJurado({ size }: { size: number }) {
+  return (
+    <svg className="pimg" viewBox="0 0 240 240" width={size} height={size} aria-hidden="true" focusable="false">
+      <path fill={VERBENA.cempasuchil} fillRule="evenodd" d={HOJA + JURADO} />
+    </svg>
+  );
+}
+
 type Que = Pick<ThreadSummary, "kind" | "ranking" | "face">;
 
 export const colorDelHilo = (h: Que) => (h.ranking ? colorFor(h.ranking.community) : COLOR_DEL_TIPO[h.kind]);

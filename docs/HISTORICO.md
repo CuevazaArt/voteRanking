@@ -8,7 +8,7 @@ La página es `/{idioma}/past-votes`. Se llama "Past votes" mientras Juan elige 
 
 - **Los resultados finales** de cada temporada cerrada de cada ranking: ganador (o empate), orden completo, votos gratis y pagados, fans y la huella de la foto.
 - **Los rankings archivados**, que ya no salen en la portada ni en el buscador, con enlace a su página.
-- Filtros por temporada y por tema, y páginas de 12 resultados.
+- Filtros por temporada y por tema, y páginas de 24 resultados.
 - Desde cada resultado se va a la gráfica de cómo se movió esa temporada y a todas las temporadas de ese ranking.
 
 Los datos son las fotos que el lector ya tomaba al cerrar cada temporada (`season_snapshots`, docs/DATOS_EN_RED.md). No hay tablas nuevas ni migración.

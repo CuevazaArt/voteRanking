@@ -498,8 +498,7 @@ class Forum:
         "r.title AS ranking_title, c.name AS community_name, n.id AS nomination_id, n.status AS nomination_status"
     )
     # Lo que deja ver de un vistazo de qué va cada hilo, solo en la lista: cómo
-    # empieza, cuánta gente conversa, cuánto se movió en el día y qué dibujo lo
-    # representa (quien va arriba hoy en su ranking).
+    # empieza, cuánta gente conversa y cuánto se movió en el día.
     _THREAD_GLANCE = (
         "(SELECT CASE WHEN p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.folded_at IS NULL "
         "        AND p.pending_at IS NULL THEN left(p.body, 280) ELSE '' END "
@@ -507,7 +506,10 @@ class Forum:
         "(SELECT count(DISTINCT p.author_id) FROM forum_posts p WHERE p.thread_id = t.id "
         " AND p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.pending_at IS NULL) AS people, "
         "(SELECT count(*) FROM forum_posts p WHERE p.thread_id = t.id AND p.created_at > %s "
-        " AND p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.pending_at IS NULL) AS posts_today, "
+        " AND p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.pending_at IS NULL) AS posts_today"
+    )
+    # El candidato que va arriba hoy en su ranking: su dibujo representa al hilo.
+    _THREAD_FACE = (
         "(SELECT fn.slug::text FROM ranking_candidates rc JOIN nodes fn ON fn.id = rc.node_id "
         " LEFT JOIN seasons fs ON fs.ranking_id = rc.ranking_id AND fs.starts_at <= now() "
         "      AND (fs.ends_at IS NULL OR fs.ends_at > now()) "
@@ -549,7 +551,9 @@ class Forum:
             out["hidden_reason"] = row["hidden_reason"]
         if "excerpt" in row:
             out.update(excerpt="" if hidden else row["excerpt"] or "", people=row["people"],
-                       posts_today=row["posts_today"], face=row["face"])
+                       posts_today=row["posts_today"])
+        if "face" in row:
+            out["face"] = row["face"]
         return out
 
     def threads(self, viewer: dict | None = None, kind: str | None = None,
@@ -580,7 +584,7 @@ class Forum:
             args.append(before_id)
         with self.pool.connection() as conn:
             rows = conn.execute(
-                f"SELECT {self._THREAD_COLS}, {self._THREAD_GLANCE} {self._THREAD_FROM} "
+                f"SELECT {self._THREAD_COLS}, {self._THREAD_GLANCE}, {self._THREAD_FACE} {self._THREAD_FROM} "
                 f"WHERE {' AND '.join(where)} "
                 f"ORDER BY {self.THREAD_SORTS.get(sort, self.THREAD_SORTS['active'])} LIMIT %s OFFSET %s",
                 (_now(now) - timedelta(days=1), *args, max(1, min(limit, 100)), max(0, offset)),
@@ -589,7 +593,7 @@ class Forum:
 
     def thread(self, thread_id: int, viewer: dict | None = None) -> dict:
         with self.pool.connection() as conn:
-            row = conn.execute(f"SELECT {self._THREAD_COLS} {self._THREAD_FROM} WHERE t.id = %s",
+            row = conn.execute(f"SELECT {self._THREAD_COLS}, {self._THREAD_FACE} {self._THREAD_FROM} WHERE t.id = %s",
                                (thread_id,)).fetchone()
             if row is None or (row["hidden_at"] is not None and not self._is_mod(viewer)):
                 raise ForumError(404, "not_found", "That thread doesn't exist or was hidden")

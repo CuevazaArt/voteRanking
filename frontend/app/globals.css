@@ -1529,6 +1529,14 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 button.danger { background: var(--rosa); color: var(--tinta); }
 
 /* ---- El foro como tarjetas (docs/FORO_Y_CICLO.md, sección 8) ---- */
+.jury-head {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 22px; align-items: center; margin-bottom: 16px;
+  padding: 20px 24px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--gold) 26%, var(--bg)), color-mix(in srgb, var(--rosa) 22%, var(--bg)) 45%, var(--bg-2) 80%);
+}
+.jury-head > :nth-child(n + 3) { grid-column: 1 / -1; margin: 8px 0 0; }
+.jury-head h1 { margin: 0 0 6px; }
+.jury-head .lead { margin: 0; }
 .chip-discussion { border-color: var(--turquesa); }
 .chip-nomination { border-color: var(--lima); }
 .chip-ranking_proposal { border-color: var(--gold); }
@@ -1621,8 +1629,14 @@ button.danger { background: var(--rosa); color: var(--tinta); }
   .thread-card .pimg { width: 56px; height: 56px; }
   .thread-head { grid-template-columns: 60px minmax(0, 1fr); gap: 12px; align-items: start; }
   .thread-head .pimg { width: 60px; height: 60px; }
-  .thread-tools { gap: 4px 10px; padding: 6px 10px; }
-  .post, .comment, #respuesta { scroll-margin-top: 130px; }
+  /* La barra se queda arriba al bajar: en el teléfono ocupa lo menos posible.
+     El campo para responder al hilo ya está al final. */
+  .thread-tools { gap: 4px 10px; padding: 4px 8px; }
+  .thread-total, .thread-answer { display: none; }
+  .thread-tools .link-button { margin-left: auto; }
+  .jury-head { padding: 16px; gap: 4px 14px; }
+  .jury-head > .pimg { width: 72px; height: 72px; }
+  .post, .comment, #respuesta { scroll-margin-top: 112px; }
 }
 
 /* ---- Votaciones pasadas (docs/HISTORICO.md) ---- */
