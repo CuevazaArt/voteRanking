@@ -81,7 +81,7 @@ export const ES = {
       rankings: "Rankings",
       red: "La red",
       buscar: "Buscar",
-      foro: "Foro",
+      foro: "Sala del jurado",
       guia: "Guía de wallet",
     },
     sonido: "Sonido",
@@ -671,11 +671,11 @@ export const ES = {
 
   /** El foro: hilos, mensajes, reportes. */
   foro: {
-    titulo: "Foro",
-    tituloHilo: "Hilo del foro",
+    titulo: "Sala del jurado",
+    tituloHilo: "Hilo de la Sala del jurado",
     entrada:
-      "Aquí se postulan candidatos, se discuten las listas y se proponen rankings nuevos. Cualquiera puede leer; "
-      + "para escribir se entra con la wallet.",
+      "Aquí el jurado eres tú: propón candidatos y rankings nuevos, discútelos y defiende a tu favorito. "
+      + "Cualquiera puede leer; para escribir se entra con la wallet.",
     moderacion: "{enlace:Moderación y registro público}: qué se ocultó, quién lo decidió y por qué.",
     filtros: {
       etiqueta: "Tipo de hilo",
@@ -721,12 +721,12 @@ export const ES = {
       publicar: "Publicar hilo",
     },
     puerta: {
-      cerrado: "El foro se abre cuando su servidor esté en marcha. Mientras, puedes explorar los rankings.",
+      cerrado: "La Sala del jurado se abre cuando su servidor esté en marcha. Mientras, puedes explorar los rankings.",
       /** `{direccion}` es la wallet, abreviada. */
       dentro: (rol: string, practica: boolean) =>
         `Estás dentro como {direccion}${rol === "admin" ? " (admin)" : rol === "moderator" ? " (moderación)" : ""}`
         + `${practica ? " con una wallet de práctica" : ""}.`,
-      salir: "Salir del foro",
+      salir: "Salir de la Sala del jurado",
       entrando: "Entrando…",
       entrar: "Entrar con tu wallet",
       para: {
@@ -739,12 +739,12 @@ export const ES = {
       },
     },
     firma: {
-      fuerte: "Firma en Xaman para entrar al foro.",
+      fuerte: "Firma en Xaman para entrar a la Sala del jurado.",
       texto: "Firmar no cuesta nada y no se envía a la cadena.",
       aviso: "Te enviamos un aviso al celular.",
       abrelo: "Ábrelo con el botón o escanea el código.",
       abrir: "Abrir Xaman",
-      qrAlt: "Código QR para firmar la entrada al foro",
+      qrAlt: "Código QR para firmar la entrada a la Sala del jurado",
       sinFirma: "No firmaste, así que no entraste. Puedes intentarlo cuando quieras.",
     },
     /** Lo que puede fallar, por código. En español, los avisos del servidor
@@ -755,9 +755,9 @@ export const ES = {
       advertida: (motivo: string) =>
         `Advertencia del equipo: ${motivo}. Las reglas prohíben fingir ser muchas personas (granjas de wallets, bots, cuentas falsas). `
         + "Solo hay una advertencia: la próxima vez, estas wallets quedan expulsadas.",
-      expulsada: "Esta wallet fue expulsada por fingir ser muchas personas: sus votos no cuentan y no puede escribir en el foro.",
+      expulsada: "Esta wallet fue expulsada por fingir ser muchas personas: sus votos no cuentan y no puede escribir en la Sala del jurado.",
       revision: "Tras dos faltas confirmadas, lo que escribes espera la aprobación del equipo antes de que otros lo vean.",
-      fuera: "Tras tres faltas confirmadas, esta wallet ya no puede escribir en el foro.",
+      fuera: "Tras tres faltas confirmadas, esta wallet ya no puede escribir en la Sala del jurado.",
       plegado: "Plegado por el equipo por romper las reglas.",
       mostrar: "Mostrarlo de todos modos",
       pendiente: "Espera la aprobación del equipo: solo lo ven tú y el equipo.",
@@ -766,11 +766,11 @@ export const ES = {
       sancionadaTitulo: "Expulsada por fingir ser muchas personas",
     },
     errores: {
-      error: "Algo falló en el foro.",
+      error: "Algo falló en la Sala del jurado.",
       offline: "No hay conexión. Revisa tu internet e inténtalo otra vez.",
       bad_data: "Revisa los datos: algo no tiene el formato esperado.",
-      no_sign: "Esta wallet todavía no puede firmar para entrar al foro.",
-      practice_disabled: "El foro no acepta wallets de práctica. Para escribir hará falta Xaman, que todavía no está listo en la web. Leer sigue abierto para todos.",
+      no_sign: "Esta wallet todavía no puede firmar para entrar a la Sala del jurado.",
+      practice_disabled: "La Sala del jurado no acepta wallets de práctica. Para escribir hará falta Xaman, que todavía no está listo en la web. Leer sigue abierto para todos.",
       grouping_ranking: "Este ranking suma los votos de sus regiones: las rondas se abren en el ranking de cada región.",
       translation_off: "La traducción no está disponible por ahora.",
       translation_limit: "Ya pediste muchas traducciones hoy. Vuelve a intentarlo mañana.",
@@ -779,7 +779,7 @@ export const ES = {
       archived: "Este ranking ya se despidió: no recibe comentarios.",
       comments_hidden: "El equipo ocultó los comentarios de este ranking mientras los revisa.",
       banned: "Esta wallet fue expulsada por fingir ser muchas personas. Si crees que es un error, escríbenos desde el formulario de contacto.",
-      forum_banned: "Tras tres faltas confirmadas, esta wallet ya no puede escribir en el foro.",
+      forum_banned: "Tras tres faltas confirmadas, esta wallet ya no puede escribir en la Sala del jurado.",
       under_review: "Lo nuevo que escribes espera la aprobación del equipo, así que por ahora no puedes abrir hilos ni postulaciones.",
       bad_reply: "Ese mensaje ya no se puede contestar.",
       bad_text: "La traducción debe tener entre 1 y 4000 caracteres.",
@@ -787,7 +787,7 @@ export const ES = {
       bad_status: "Ese estado no existe.",
       bad_lang: "Ese idioma no está en el sitio.",
       admin_only: "Solo el admin puede pausar o quitar la pausa a alguien de moderación.",
-      entrar: "No se pudo entrar al foro.",
+      entrar: "No se pudo entrar a la Sala del jurado.",
       // Avisos del servidor del foro: el servidor contesta en inglés, el idioma
       // base, así que cada idioma trae aquí su frase para cada código.
       bad_challenge: "El reto venció o ya se usó. Vuelve a intentarlo.",
@@ -796,7 +796,7 @@ export const ES = {
       master_disabled: "Esa cuenta tiene apagada su llave maestra; firma con la llave que usa ahora.",
       no_account: "Esa cuenta todavía no existe en la red. Actívala con XRP de prueba.",
       forbidden: "No tienes permiso para hacer esto.",
-      muted: "Tu wallet está en pausa en el foro por ahora.",
+      muted: "Tu wallet está en pausa en la Sala del jurado por ahora.",
       signature_required: "El admin siempre entra con la firma de su wallet.",
       not_found: "Eso ya no existe o no se encontró.",
       already_member: "Ese candidato ya compite en este ranking.",
@@ -832,11 +832,11 @@ export const ES = {
       rate_limited: "Llegaste al límite de hoy. Vuelve mañana.",
       chain_unavailable: "No pudimos consultar tu cuenta en XRPL. Inténtalo en un momento.",
       no_chain: "Este servidor no puede leer la cadena ahora.",
-      no_server: "El foro abre cuando su servidor esté en marcha. Mientras, puedes explorar los rankings.",
+      no_server: "La Sala del jurado abre cuando su servidor esté en marcha. Mientras, puedes explorar los rankings.",
       bad_origin: "Esto solo se puede hacer desde voteRanking.",
-      bridge_only: "El servidor del foro no aceptó la solicitud. Inténtalo en unos minutos.",
+      bridge_only: "El servidor de la Sala del jurado no aceptó la solicitud. Inténtalo en unos minutos.",
       too_big: "Eso es demasiado grande para enviarlo.",
-      bad_server: "El servidor del foro mandó una respuesta que no pudimos entender.",
+      bad_server: "El servidor de la Sala del jurado mandó una respuesta que no pudimos entender.",
     } as Record<string, string>,
     /** La lista de hilos: orden, filtro y lo que se ve de cada uno (docs/FORO_Y_CICLO.md, sección 8). */
     lista: {
@@ -881,7 +881,7 @@ export const ES = {
     },
     hilo: {
       noDisponible: "Hilo no disponible",
-      volver: "Volver al foro",
+      volver: "Volver a la Sala del jurado",
       cargando: "Cargando el hilo…",
       migas: "Estás en",
       postulacion: (estado: string) => `Postulación: ${estado}`,
@@ -934,7 +934,7 @@ export const ES = {
         categoria: "Por qué se retira",
         categorias: { threat: "Amenaza", personal_data: "Datos personales", child_abuse: "Abuso infantil", other_illegal: "Otro contenido ilegal" },
         /** Lo que pasó con el autor tras la falta. */
-        escalon: { folded: "Falta 1: el mensaje queda plegado.", review_required: "Falta 2: lo nuevo que escriba espera aprobación.", forum_banned: "Falta 3: ya no puede escribir en el foro." },
+        escalon: { folded: "Falta 1: el mensaje queda plegado.", review_required: "Falta 2: lo nuevo que escriba espera aprobación.", forum_banned: "Falta 3: ya no puede escribir en la Sala del jurado." },
       },
       responder: { titulo: "Responder", publicando: "Publicando…", publicar: "Publicar respuesta" },
     },
@@ -1077,10 +1077,10 @@ export const ES = {
       guardado: "Guardado.",
       estados: {"missing": "Sin traducir", "draft": "Borrador automático", "reviewed": "Revisada"},
       cuenta: "{revisadas} revisadas, {borradores} borradores y {faltan} sin traducir.",
-      mes: "Traducción del foro: {usado} de {tope} caracteres este mes.",
-      apagada: "La traducción del foro está apagada: falta la clave del proveedor.",
+      mes: "Traducción de la Sala del jurado: {usado} de {tope} caracteres este mes.",
+      apagada: "La traducción de la Sala del jurado está apagada: falta la clave del proveedor.",
     },
-    tituloDePagina: "Moderación del foro",
+    tituloDePagina: "Moderación de la Sala del jurado",
     titulo: "Moderación",
     entrada:
       "Los mensajes salen al instante y se revisan después. Lo que se oculta no se borra, y cada decisión queda aquí "
@@ -1686,18 +1686,18 @@ export const ES = {
           : "En tendencia esta semana"),
       },
       misVotos: "Ver mis votos",
-      foro: "Conversar en el foro",
+      foro: "Conversar en la Sala del jurado",
     },
     /** La conversación de un ranking en el foro. */
     conversacion: {
       titulo: "Conversación",
-      entrada: "Lo que la comunidad dice de este ranking en el foro.",
+      entrada: "Lo que la comunidad dice de este ranking en la Sala del jurado.",
       vacia: "Todavía nadie abre una conversación sobre este ranking. La primera puede ser tuya.",
-      ver: "Ver la conversación en el foro",
+      ver: "Ver la conversación en la Sala del jurado",
       abrir: "Abrir una conversación",
       /** En el foro, cuando se llega desde un ranking. `{ranking}` es su título. */
       sobre: "Hilos sobre {ranking}.",
-      todo: "Ver todo el foro",
+      todo: "Ver toda la Sala del jurado",
       ligado: "Tu hilo quedará ligado a este ranking.",
     },
     misVotos: {
@@ -1824,9 +1824,9 @@ export const ES = {
       texto:
         "Hoy se apoya con XRP en la Testnet. Más adelante queremos sumar otras criptomonedas y otros "
         + "medios de pago.",
-      sinPagar: "También apoyas sin pagar nada: vota, propón rankings en el foro y comparte tus favoritos.",
+      sinPagar: "También apoyas sin pagar nada: vota, propón rankings en la Sala del jurado y comparte tus favoritos.",
       votar: "Ir a votar",
-      foro: "Ir al foro",
+      foro: "Ir a la Sala del jurado",
     },
   },
 
@@ -1861,7 +1861,7 @@ export const ES = {
     probar: [
       "Elige un ranking que te importe y da tu voto gratis. Puedes moverlo después.",
       "Consigue XRP de prueba para tu wallet y suma un voto pagado. Cada uno cuesta un poco más que el anterior.",
-      "Deja un comentario en un ranking o abre un tema en el foro.",
+      "Deja un comentario en un ranking o abre un tema en la Sala del jurado.",
       "Comparte con alguien un ranking que te guste.",
     ],
     avisarTitulo: "Cuéntanos qué falla",
@@ -1882,7 +1882,7 @@ export const ES = {
     /** Lo que no va por aquí. `{enlace:…}` envuelve las palabras que llevan a ese lugar. */
     antes: {
       titulo: "Antes de escribir",
-      foro: "Las ideas, las opiniones y los rankings nuevos van en {enlace:el foro}.",
+      foro: "Las ideas, las opiniones y los rankings nuevos van en {enlace:la Sala del jurado}.",
       seguridad: "Un fallo de seguridad se avisa en privado: {enlace:cómo avisar}.",
     },
     formulario: {

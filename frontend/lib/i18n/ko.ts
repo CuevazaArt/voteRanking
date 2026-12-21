@@ -78,7 +78,7 @@ export const KO: Textos = {
       rankings: "랭킹",
       red: "네트워크",
       buscar: "검색",
-      foro: "포럼",
+      foro: "심사위원실",
       guia: "지갑 가이드",
     },
     sonido: "소리",
@@ -650,11 +650,11 @@ export const KO: Textos = {
 
   /** El foro: hilos (스레드), mensajes (메시지), reportes (신고). */
   foro: {
-    titulo: "포럼",
-    tituloHilo: "포럼 스레드",
+    titulo: "심사위원실",
+    tituloHilo: "심사위원실 스레드",
     entrada:
-      "여기서 후보를 추천하고, 명단을 두고 이야기하고, 새 랭킹을 제안해요. 읽기는 누구나 할 수 있고, "
-      + "글을 쓰려면 지갑으로 로그인하세요.",
+      "여기서는 여러분이 심사위원이에요. 후보와 새 랭킹을 제안하고, 함께 토론하고, 좋아하는 후보를 응원하세요. "
+      + "읽기는 누구나 할 수 있고, 글을 쓰려면 지갑으로 로그인하세요.",
     moderacion: "{enlace:모더레이션과 공개 기록}: 무엇을 숨겼는지, 누가 왜 결정했는지 볼 수 있어요.",
     filtros: {
       etiqueta: "스레드 종류",
@@ -699,12 +699,12 @@ export const KO: Textos = {
       publicar: "스레드 올리기",
     },
     puerta: {
-      cerrado: "포럼은 서버가 켜지면 열려요. 그동안 랭킹을 둘러보세요.",
+      cerrado: "심사위원실은 서버가 켜지면 열려요. 그동안 랭킹을 둘러보세요.",
       /** `{direccion}` es la wallet, abreviada. Siempre termina en "지갑으로", que no cambia. */
       dentro: (rol: string, practica: boolean) =>
         `{direccion}${rol === "admin" ? " (관리자)" : rol === "moderator" ? " (모더레이터)" : ""}`
         + `${practica ? " 연습용 지갑으로" : " 지갑으로"} 로그인했어요.`,
-      salir: "포럼 로그아웃",
+      salir: "심사위원실 로그아웃",
       entrando: "로그인 중…",
       entrar: "지갑으로 로그인",
       para: {
@@ -717,12 +717,12 @@ export const KO: Textos = {
       },
     },
     firma: {
-      fuerte: "포럼에 로그인하려면 Xaman에서 서명하세요.",
+      fuerte: "심사위원실에 로그인하려면 Xaman에서 서명하세요.",
       texto: "서명은 무료이고 블록체인으로 전송되지 않아요.",
       aviso: "휴대폰으로 알림을 보냈어요.",
       abrelo: "버튼으로 열거나 코드를 스캔하세요.",
       abrir: "Xaman 열기",
-      qrAlt: "포럼 로그인 서명용 QR 코드",
+      qrAlt: "심사위원실 로그인 서명용 QR 코드",
       sinFirma: "서명하지 않아서 로그인되지 않았어요. 언제든 다시 시도할 수 있어요.",
     },
     /** Lo que puede fallar, por código: los avisos del navegador y, además,
@@ -733,9 +733,9 @@ export const KO: Textos = {
       advertida: (motivo: string) =>
         `팀의 경고: ${motivo}. 규칙상 여러 사람인 척하는 것(지갑 농장, 봇, 가짜 계정)은 금지돼요. `
         + "경고는 한 번뿐이에요. 다음에는 이 지갑들이 퇴출됩니다.",
-      expulsada: "이 지갑은 여러 사람인 척해서 퇴출되었어요. 표는 세지지 않고 포럼에도 글을 쓸 수 없어요.",
+      expulsada: "이 지갑은 여러 사람인 척해서 퇴출되었어요. 표는 세지지 않고 심사위원실에도 글을 쓸 수 없어요.",
       revision: "위반이 두 번 확인되어, 내가 쓴 글은 다른 사람에게 보이기 전에 팀의 승인을 기다려요.",
-      fuera: "위반이 세 번 확인되어 이 지갑은 더 이상 포럼에 글을 쓸 수 없어요.",
+      fuera: "위반이 세 번 확인되어 이 지갑은 더 이상 심사위원실에 글을 쓸 수 없어요.",
       plegado: "규칙 위반으로 팀이 접어 두었어요.",
       mostrar: "그래도 보기",
       pendiente: "팀의 승인을 기다리는 중이에요. 나와 팀만 볼 수 있어요.",
@@ -744,11 +744,11 @@ export const KO: Textos = {
       sancionadaTitulo: "여러 사람인 척해서 퇴출됨",
     },
     errores: {
-      error: "포럼에서 문제가 생겼어요.",
+      error: "심사위원실에서 문제가 생겼어요.",
       offline: "연결이 끊겼어요. 인터넷을 확인하고 다시 시도해 주세요.",
       bad_data: "입력 내용을 확인해 주세요. 형식이 맞지 않는 항목이 있어요.",
-      no_sign: "이 지갑은 아직 포럼 로그인용 서명을 할 수 없어요.",
-      practice_disabled: "포럼은 연습용 지갑을 받지 않아요. 글을 쓰려면 Xaman이 필요한데, 사이트에서는 아직 준비 중이에요. 읽기는 누구나 할 수 있어요.",
+      no_sign: "이 지갑은 아직 심사위원실 로그인용 서명을 할 수 없어요.",
+      practice_disabled: "심사위원실은 연습용 지갑을 받지 않아요. 글을 쓰려면 Xaman이 필요한데, 사이트에서는 아직 준비 중이에요. 읽기는 누구나 할 수 있어요.",
       grouping_ranking: "이 랭킹은 각 지역의 표를 더하는 랭킹이에요. 라운드는 지역별 랭킹에서 열어요.",
       translation_off: "지금은 번역을 쓸 수 없어요.",
       translation_limit: "오늘은 번역을 많이 요청했어요. 내일 다시 시도해 주세요.",
@@ -757,14 +757,14 @@ export const KO: Textos = {
       archived: "이 랭킹은 이미 작별했어요. 더 이상 댓글을 받지 않아요.",
       comments_hidden: "팀이 검토하는 동안 이 랭킹의 댓글을 숨겼어요.",
       banned: "이 지갑은 여러 사람인 척해서 퇴출되었어요. 실수라고 생각하면 문의 양식으로 알려 주세요.",
-      forum_banned: "위반이 세 번 확인되어 이 지갑은 더 이상 포럼에 글을 쓸 수 없어요.",
+      forum_banned: "위반이 세 번 확인되어 이 지갑은 더 이상 심사위원실에 글을 쓸 수 없어요.",
       under_review: "새 글은 팀의 승인을 기다리기 때문에 지금은 스레드나 후보 추천을 시작할 수 없어요.",
       bad_reply: "이 글에는 더 이상 답글을 달 수 없어요.",
       bad_text: "번역은 1자에서 4000자 사이여야 해요.",
       same_lang: "그 글은 이미 그 언어로 쓰여 있어요.",
       bad_status: "그런 상태는 없어요.",
       bad_lang: "그 언어는 이 사이트에 없어요.",
-      entrar: "포럼에 로그인하지 못했어요.",
+      entrar: "심사위원실에 로그인하지 못했어요.",
       // Los códigos del servidor del foro.
       bad_challenge: "인증 요청이 만료됐거나 이미 사용됐어요. 다시 시도해 주세요.",
       bad_signature: "이 지갑에 맞는 서명이 아니에요.",
@@ -772,7 +772,7 @@ export const KO: Textos = {
       master_disabled: "이 계정은 마스터 키가 꺼져 있어요. 지금 쓰는 키로 서명해 주세요.",
       no_account: "이 계정은 아직 네트워크에 없어요. 테스트용 XRP로 활성화해 주세요.",
       forbidden: "이 작업을 할 권한이 없어요.",
-      muted: "이 지갑은 지금 포럼에서 일시 정지된 상태예요.",
+      muted: "이 지갑은 지금 심사위원실에서 일시 정지된 상태예요.",
       signature_required: "관리자는 항상 지갑으로 서명해서 로그인해요.",
       not_found: "더 이상 없거나 찾을 수 없어요.",
       already_member: "그 후보는 이미 이 랭킹에서 겨루고 있어요.",
@@ -809,11 +809,11 @@ export const KO: Textos = {
       rate_limited: "오늘 한도를 다 썼어요. 내일 다시 와 주세요.",
       chain_unavailable: "XRPL에서 내 계정을 조회하지 못했어요. 잠시 후 다시 시도해 주세요.",
       no_chain: "지금은 이 서버가 블록체인을 읽을 수 없어요.",
-      no_server: "포럼은 서버가 켜지면 열려요. 그동안 랭킹을 둘러보세요.",
+      no_server: "심사위원실은 서버가 켜지면 열려요. 그동안 랭킹을 둘러보세요.",
       bad_origin: "이 작업은 voteRanking에서만 할 수 있어요.",
-      bridge_only: "포럼 서버가 요청을 받지 않았어요. 몇 분 뒤에 다시 시도해 주세요.",
+      bridge_only: "심사위원실 서버가 요청을 받지 않았어요. 몇 분 뒤에 다시 시도해 주세요.",
       too_big: "보내기에는 너무 커요.",
-      bad_server: "포럼 서버가 알 수 없는 응답을 보냈어요.",
+      bad_server: "심사위원실 서버가 알 수 없는 응답을 보냈어요.",
     } as Record<string, string>,
     lista: {
       herramientas: "정렬과 필터",
@@ -854,7 +854,7 @@ export const KO: Textos = {
     },
     hilo: {
       noDisponible: "볼 수 없는 스레드예요",
-      volver: "포럼으로 돌아가기",
+      volver: "심사위원실로 돌아가기",
       cargando: "스레드 불러오는 중…",
       migas: "현재 위치",
       postulacion: (estado: string) => `후보 추천: ${estado}`,
@@ -908,7 +908,7 @@ export const KO: Textos = {
         categoria: "삭제 이유",
         categorias: { threat: "협박", personal_data: "개인 정보", child_abuse: "아동 학대", other_illegal: "기타 불법 콘텐츠" },
         /** Lo que pasó con el autor tras la falta. */
-        escalon: { folded: "위반 1회: 글이 접혀요.", review_required: "위반 2회: 새 글은 승인을 기다려요.", forum_banned: "위반 3회: 더 이상 포럼에 글을 쓸 수 없어요." },
+        escalon: { folded: "위반 1회: 글이 접혀요.", review_required: "위반 2회: 새 글은 승인을 기다려요.", forum_banned: "위반 3회: 더 이상 심사위원실에 글을 쓸 수 없어요." },
       },
       responder: { titulo: "답글 달기", publicando: "올리는 중…", publicar: "답글 올리기" },
     },
@@ -1054,10 +1054,10 @@ export const KO: Textos = {
       guardado: "저장했어요.",
       estados: {"missing": "번역 없음", "draft": "자동 번역 초안", "reviewed": "검토 완료"},
       cuenta: "검토 완료 {revisadas}개, 초안 {borradores}개, 번역 없음 {faltan}개.",
-      mes: "포럼 번역: 이번 달 {tope}자 중 {usado}자.",
-      apagada: "포럼 번역이 꺼져 있어요. 제공자 키가 없어요.",
+      mes: "심사위원실 번역: 이번 달 {tope}자 중 {usado}자.",
+      apagada: "심사위원실 번역이 꺼져 있어요. 제공자 키가 없어요.",
     },
-    tituloDePagina: "포럼 모더레이션",
+    tituloDePagina: "심사위원실 모더레이션",
     titulo: "모더레이션",
     entrada:
       "메시지는 바로 올라가고 검토는 나중에 해요. 숨긴 글은 지워지지 않고, 모든 결정은 사유와 함께 여기에 남아요. "
@@ -1659,16 +1659,16 @@ export const KO: Textos = {
           : "이번 주 인기 급상승"),
       },
       misVotos: "내 표 보기",
-      foro: "포럼에서 이야기하기",
+      foro: "심사위원실에서 이야기하기",
     },
     conversacion: {
       titulo: "대화",
-      entrada: "이 랭킹에 대해 커뮤니티가 포럼에서 나누는 이야기예요.",
+      entrada: "이 랭킹에 대해 커뮤니티가 심사위원실에서 나누는 이야기예요.",
       vacia: "아직 이 랭킹에 대한 대화가 없어요. 첫 대화를 열어 보세요.",
-      ver: "포럼에서 대화 보기",
+      ver: "심사위원실에서 대화 보기",
       abrir: "대화 시작하기",
       sobre: "{ranking} 관련 스레드.",
-      todo: "포럼 전체 보기",
+      todo: "심사위원실 전체 보기",
       ligado: "새 스레드는 이 랭킹에 연결돼요.",
     },
     misVotos: {
@@ -1780,9 +1780,9 @@ export const KO: Textos = {
     otras: {
       titulo: "다른 응원 방법",
       texto: "지금은 Testnet의 XRP로 응원해요. 앞으로 다른 암호화폐와 결제 수단도 추가하려고 해요.",
-      sinPagar: "돈을 내지 않고도 응원할 수 있어요. 투표하고, 포럼에서 랭킹을 제안하고, 좋아하는 것을 공유해 보세요.",
+      sinPagar: "돈을 내지 않고도 응원할 수 있어요. 투표하고, 심사위원실에서 랭킹을 제안하고, 좋아하는 것을 공유해 보세요.",
       votar: "투표하러 가기",
-      foro: "포럼으로 가기",
+      foro: "심사위원실로 가기",
     },
   },
 
@@ -1817,7 +1817,7 @@ export const KO: Textos = {
     probar: [
       "관심 있는 랭킹을 골라 무료 한 표를 던져 보세요. 나중에 옮길 수 있어요.",
       "지갑에 테스트용 XRP를 받아 유료 표를 더해 보세요. 한 표마다 조금씩 비싸져요.",
-      "랭킹에 댓글을 남기거나 포럼에 주제를 열어 보세요.",
+      "랭킹에 댓글을 남기거나 심사위원실에 주제를 열어 보세요.",
       "마음에 드는 랭킹을 누군가에게 공유해 보세요.",
     ],
     avisarTitulo: "고장 난 곳을 알려 주세요",
@@ -1836,7 +1836,7 @@ export const KO: Textos = {
     },
     antes: {
       titulo: "쓰기 전에",
-      foro: "아이디어, 의견, 새 랭킹 제안은 {enlace:포럼}에 올려 주세요.",
+      foro: "아이디어, 의견, 새 랭킹 제안은 {enlace:심사위원실}에 올려 주세요.",
       seguridad: "보안 문제는 비공개로 알려 주세요: {enlace:알리는 방법}.",
     },
     formulario: {
