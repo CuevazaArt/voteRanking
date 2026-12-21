@@ -1,11 +1,13 @@
 "use client";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from "react";
-import { faltaLaEdad, leerEdad } from "@/lib/cuenta";
+import { alternarGusto, faltaLaEdad, idiomaDeLaCuenta, leerEdad } from "@/lib/cuenta";
 import type { Member } from "@/lib/forum";
 import { forumApi } from "@/lib/forumApi";
+import { enOtroIdioma, GALLETA_DE_IDIOMA, IDIOMAS, VIDA_DE_LA_GALLETA } from "@/lib/i18n/idiomas";
 import { walletLabel } from "@/lib/vote";
 import Avatar from "./Avatar";
-import { Enlace, useDecir, useTextos } from "./Idioma";
+import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 
 // La cuenta del fan en la cabecera (docs/CUENTA.md): conectar, ver quién está
@@ -17,6 +19,7 @@ export function AccountChip() {
   const todos = useTextos();
   const t = todos.cuenta;
   const acercarse = useAlAcercarse();
+  useIdiomaDeLaCuenta();
   const root = useRef<HTMLSpanElement>(null);
   const used = useRef(false); // la persona acaba de usar el botón: el foco se queda en él
   const [abierta, setAbierta] = useState(false);
@@ -63,6 +66,21 @@ export function AccountChip() {
   );
 }
 
+/** Quien entra en un navegador donde nunca eligió idioma llega al de su cuenta. */
+function useIdiomaDeLaCuenta() {
+  const { member } = useWallet();
+  const idioma = useIdioma();
+  const ruta = usePathname() ?? "/";
+  const router = useRouter();
+  useEffect(() => {
+    const elegidoAqui = document.cookie.split("; ").some((c) => c.startsWith(`${GALLETA_DE_IDIOMA}=`));
+    const suyo = idiomaDeLaCuenta(member, idioma, elegidoAqui);
+    if (!suyo) return;
+    document.cookie = `${GALLETA_DE_IDIOMA}=${suyo}; path=/; max-age=${VIDA_DE_LA_GALLETA}; samesite=lax`;
+    router.replace(enOtroIdioma(ruta, suyo) + window.location.search + window.location.hash, { scroll: false });
+  }, [member, idioma, ruta, router]);
+}
+
 /** Abre o cierra un <dialog> según `abierta`. */
 function useHoja(abierta: boolean): RefObject<HTMLDialogElement | null> {
   const hoja = useRef<HTMLDialogElement>(null);
@@ -78,7 +96,7 @@ function useHoja(abierta: boolean): RefObject<HTMLDialogElement | null> {
 function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }: {
   abierta: boolean; address: string; nombre: string; estado: string; puedeVotar: boolean; onClose(): void;
 }) {
-  const { member, connector, state, busy, error, connect, disconnect } = useWallet();
+  const { member, rules, connector, state, busy, error, connect, disconnect } = useWallet();
   const todos = useTextos();
   const t = todos.cuenta;
   const acercarse = useAlAcercarse();
@@ -122,6 +140,13 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
           )}
 
           {member && "nickname" in member && <Apodo member={member} />}
+          {member && !member.practice && rules?.max_tastes && (
+            <section aria-labelledby={`${id}-gustos`}>
+              <h3 id={`${id}-gustos`}>{t.gustos.titulo}</h3>
+              <Gustos member={member} tope={rules.max_tastes} />
+            </section>
+          )}
+          {member && !member.practice && rules?.max_tastes && <IdiomaGuardado member={member} />}
           {member && !member.practice && typeof member.votes_hidden === "boolean" && <VotosOcultos member={member} />}
 
           <section aria-labelledby={`${id}-wallet`}>
@@ -144,6 +169,7 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
             <button type="button" className="secondary" onClick={() => void disconnect()}>{t.salir}</button>
           </div>
           <p className="note">{t.salirNota}</p>
+          {member && !member.practice && rules?.max_tastes && <BorrarCuenta />}
         </div>
       )}
     </dialog>
@@ -236,14 +262,178 @@ function VotosOcultos({ member }: { member: Member }) {
   );
 }
 
+/** Hasta tres temas del catálogo, privados. Cada toque se guarda; "borrar" los quita todos. */
+function Gustos({ member, tope }: { member: Member; tope: number }) {
+  const { setMember } = useWallet();
+  const idioma = useIdioma();
+  const t = useTextos().cuenta.gustos;
+  const decir = useDecir();
+  const id = useId();
+  const [temas, setTemas] = useState<{ slug: string; name: string }[] | null>(null);
+  const [nota, setNota] = useState("");
+  const [problema, setProblema] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const gustos = member.tastes ?? [];
+  const lleno = gustos.length >= tope;
+
+  useEffect(() => {
+    let alive = true;
+    forumApi<{ options: { slug: string; name: string }[] }>(`account/tastes?lang=${idioma}`)
+      .then((r) => { if (alive) setTemas(r.options); })
+      .catch((err) => { if (alive) setProblema(decir(err, t.fallo)); });
+    return () => { alive = false; };
+    // Solo cambia con el idioma: `decir` es otra función en cada pintada.
+  }, [idioma]);
+
+  async function guardar(nuevos: string[]) {
+    if (ocupado) return;
+    setOcupado(true); setNota(""); setProblema("");
+    try {
+      const { member: nuevo } = await forumApi<{ member: Member }>("account/tastes", { method: "POST", body: { tastes: nuevos } });
+      setMember({ ...member, ...nuevo });
+      setNota(nuevos.length ? t.van(nuevos.length, tope) : t.borrados);
+    } catch (err) {
+      setProblema(decir(err, t.fallo));
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  return (
+    <div className="account-tastes">
+      <p id={`${id}-que`} className="note">{t.que(tope)}</p>
+      {temas && (
+        <ul className="chips" aria-describedby={`${id}-que`}>
+          {temas.map((o) => {
+            const puesto = gustos.includes(o.slug);
+            return (
+              <li key={o.slug}>
+                <button type="button" className="chip" aria-pressed={puesto} aria-disabled={(!puesto && lleno) || undefined}
+                        onClick={() => {
+                          if (!puesto && lleno) setNota(t.lleno(tope));
+                          else void guardar(alternarGusto(gustos, o.slug, tope));
+                        }}>
+                  {puesto && <span aria-hidden="true">✓ </span>}{o.name}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p role="status" className="account-note">{nota}</p>
+      {problema && <p className="sheet-error" role="alert">{problema}</p>}
+      {gustos.length > 0 && (
+        <p className="account-copy">
+          <button type="button" className="link-button" onClick={() => void guardar([])}>{t.borrar}</button>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** El idioma que recuerda la cuenta: sale del que ya usa el sitio, y se puede borrar. */
+function IdiomaGuardado({ member }: { member: Member }) {
+  const { setMember } = useWallet();
+  const idioma = useIdioma();
+  const t = useTextos().cuenta.idioma;
+  const decir = useDecir();
+  const id = useId();
+  const [problema, setProblema] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const guardado = IDIOMAS.find((i) => i.codigo === member.language);
+  const actual = IDIOMAS.find((i) => i.codigo === idioma) ?? IDIOMAS[0];
+
+  async function guardar(lang: string | null) {
+    if (ocupado) return;
+    setOcupado(true); setProblema("");
+    try {
+      const { member: nuevo } = await forumApi<{ member: Member }>("account/language", { method: "POST", body: { lang } });
+      setMember({ ...member, ...nuevo });
+    } catch (err) {
+      setProblema(decir(err, t.fallo));
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  return (
+    <section aria-labelledby={`${id}-idioma`}>
+      <h3 id={`${id}-idioma`}>{t.titulo}</h3>
+      <p role="status">{guardado ? <strong lang={guardado.codigo}>{guardado.nombre}</strong> : t.sin}</p>
+      <p className="note">{t.que}</p>
+      <p className="account-copy">
+        <button type="button" className="link-button" onClick={() => void guardar(guardado ? null : actual.codigo)}>
+          {guardado ? t.borrar : t.guardar(actual.nombre)}
+        </button>
+      </p>
+      {problema && <p className="sheet-error" role="alert">{problema}</p>}
+    </section>
+  );
+}
+
+/** Borrar la cuenta: dice qué se va y qué se queda antes de hacerlo. */
+function BorrarCuenta() {
+  const { accountDeleted } = useWallet();
+  const t = useTextos().cuenta.borrar;
+  const decir = useDecir();
+  const id = useId();
+  const [abierto, setAbierto] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const [problema, setProblema] = useState("");
+  const titulo = useRef<HTMLHeadingElement>(null);
+  const boton = useRef<HTMLButtonElement>(null);
+  const abrio = useRef(false);
+  useEffect(() => {
+    if (abierto) { abrio.current = true; titulo.current?.focus(); }
+    else if (abrio.current) boton.current?.focus();
+  }, [abierto]);
+
+  async function borrar() {
+    setOcupado(true); setProblema("");
+    try {
+      await forumApi("account", { method: "DELETE" });
+      await accountDeleted();
+    } catch (err) {
+      setProblema(decir(err, t.fallo));
+      setOcupado(false);
+    }
+  }
+
+  if (!abierto) {
+    return (
+      <p className="account-copy">
+        <button ref={boton} type="button" className="link-button" onClick={() => setAbierto(true)}>{t.boton}</button>
+      </p>
+    );
+  }
+  return (
+    <section className="account-delete" aria-labelledby={`${id}-borrar`}>
+      <h3 id={`${id}-borrar`} ref={titulo} tabIndex={-1}>{t.titulo}</h3>
+      <ul>
+        <li>{t.seVa}</li>
+        <li>{t.votos}</li>
+        <li>{t.mensajes}</li>
+        <li>{t.edad}</li>
+      </ul>
+      {problema && <p className="sheet-error" role="alert">{problema}</p>}
+      <div className="sheet-actions">
+        <button type="button" className="danger" disabled={ocupado} onClick={() => void borrar()}>{t.confirmar}</button>
+        <button type="button" className="secondary" disabled={ocupado} onClick={() => { setProblema(""); setAbierto(false); }}>{t.cancelar}</button>
+      </div>
+    </section>
+  );
+}
+
 /**
  * La edad, una vez, al abrir la cuenta. La pregunta es neutral: no dice qué
  * respuesta deja pasar ni para qué se usa cada una. Se escribe un número y el
  * servidor guarda solo el rango (docs/CUENTA.md).
  */
 function PreguntaDeEdad() {
-  const { member, setMember, disconnect, noAccount } = useWallet();
-  const t = useTextos().cuenta.edad;
+  const { member, setMember, disconnect, noAccount, rules } = useWallet();
+  const idioma = useIdioma();
+  const cuenta = useTextos().cuenta;
+  const t = cuenta.edad;
   const decir = useDecir();
   const id = useId();
   const campo = useRef<HTMLInputElement>(null);
@@ -251,8 +441,13 @@ function PreguntaDeEdad() {
   const [ocupado, setOcupado] = useState(false);
   const [problema, setProblema] = useState("");
   const [sinCuenta, setSinCuenta] = useState(false);
+  // Recién abierta la cuenta se ofrecen los gustos, una sola vez y sin insistir.
+  const [conGustos, setConGustos] = useState(false);
   const falta = faltaLaEdad(member);
-  const hoja = useHoja(falta || sinCuenta);
+  const eligiendo = conGustos && Boolean(member && rules?.max_tastes);
+  const hoja = useHoja(falta || sinCuenta || eligiendo);
+  const paso = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (eligiendo) paso.current?.focus(); }, [eligiendo]);
   useEffect(() => { if (falta) { setTexto(""); setProblema(""); } }, [falta]);
 
   async function contestar(e: FormEvent) {
@@ -266,8 +461,16 @@ function PreguntaDeEdad() {
     setOcupado(true); setProblema("");
     try {
       const { member: nuevo } = await forumApi<{ member: Member | null }>("account/age", { method: "POST", body: { years: edad.anos } });
-      if (nuevo) setMember({ ...member, ...nuevo });
-      else {
+      if (nuevo) {
+        setMember({ ...member, ...nuevo });
+        if (rules?.max_tastes) {
+          setConGustos(true);
+          // El idioma sale del sitio: no se pregunta (y se borra desde la cuenta).
+          const { member: conIdioma } = await forumApi<{ member: Member }>("account/language", { method: "POST", body: { lang: idioma } })
+            .catch(() => ({ member: null }));
+          if (conIdioma) setMember({ ...member, ...conIdioma });
+        }
+      } else {
         setSinCuenta(true);
         await noAccount();
       }
@@ -281,13 +484,29 @@ function PreguntaDeEdad() {
   return (
     <dialog ref={hoja} className="sheet age-sheet" aria-labelledby={`${id}-titulo`}
             // Escape es "ahora no": sin contestar no queda una cuenta a medias.
-            onCancel={(e) => { e.preventDefault(); if (sinCuenta) setSinCuenta(false); else if (!ocupado) void disconnect(); }}>
+            onCancel={(e) => {
+              e.preventDefault();
+              if (sinCuenta) setSinCuenta(false);
+              else if (eligiendo) setConGustos(false);
+              else if (!ocupado) void disconnect();
+            }}>
       {sinCuenta ? (
         <div className="sheet-body">
           <h2 id={`${id}-titulo`}>{t.sinCuenta.titulo}</h2>
           <p>{t.sinCuenta.texto}</p>
           <div className="sheet-actions">
             <button type="button" onClick={() => setSinCuenta(false)}>{t.sinCuenta.seguir}</button>
+          </div>
+        </div>
+      ) : eligiendo && member ? (
+        <div className="sheet-body">
+          <h2 id={`${id}-titulo`} ref={paso} tabIndex={-1}>{cuenta.gustos.pregunta}</h2>
+          <Gustos member={member} tope={rules!.max_tastes!} />
+          <p className="note">{cuenta.gustos.idioma}</p>
+          <div className="sheet-actions">
+            <button type="button" className={member.tastes?.length ? undefined : "secondary"} onClick={() => setConGustos(false)}>
+              {member.tastes?.length ? cuenta.gustos.listo : cuenta.gustos.saltar}
+            </button>
           </div>
         </div>
       ) : falta && (

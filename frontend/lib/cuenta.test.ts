@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  alcanza, conRetoYRed, cuentaDelComprobante, deDondeLeer, esDeOtraWallet, estadoDeCuenta, faltaLaEdad, leerEdad, vuelveDeXaman,
+  alcanza, alternarGusto, conRetoYRed, cuentaDelComprobante, deDondeLeer, esDeOtraWallet, gustosPrimero, idiomaDeLaCuenta, estadoDeCuenta, faltaLaEdad, leerEdad, vuelveDeXaman,
 } from "./cuenta.ts";
 import type { Member } from "./forum.ts";
 import { CODIGOS, textos } from "./i18n/index.ts";
@@ -101,5 +101,39 @@ test("el voto oculto no se vende como secreto, en ningún idioma", () => {
     assert.match(titulo, /voteRanking/, codigo); // dice dónde se oculta
     assert.doesNotMatch(titulo + que, /secret|secreto|秘密|비밀|geheim/i, codigo);
     assert.match(enXrpl, /XRP Ledger/, codigo); // y dónde se sigue viendo
+  }
+});
+
+test("los temas elegidos van primero, y lo demás conserva su orden", () => {
+  const lista = ["a", "b", "c", "d"].map((tema) => ({ tema }));
+  const orden = (gustos: string[]) => gustosPrimero(lista, (x) => x.tema, gustos).map((x) => x.tema).join("");
+  assert.equal(orden([]), "abcd");
+  assert.equal(orden(["d", "b"]), "bdac");
+  assert.equal(orden(["ya-no-existe"]), "abcd");
+  assert.equal(lista.map((x) => x.tema).join(""), "abcd", "no cambia la lista original");
+});
+
+test("al tocar un tema se pone o se quita, sin pasar del tope", () => {
+  assert.deepEqual(alternarGusto([], "a", 3), ["a"]);
+  assert.deepEqual(alternarGusto(["a", "b"], "a", 3), ["b"]);
+  assert.deepEqual(alternarGusto(["a", "b", "c"], "d", 3), ["a", "b", "c"]);
+  assert.deepEqual(alternarGusto(["a", "b", "c"], "c", 3), ["a", "b"]);
+});
+
+test("el idioma de la cuenta solo manda donde nadie eligió otro", () => {
+  assert.equal(idiomaDeLaCuenta(fan({ language: "ja" }), "en", false), "ja");
+  assert.equal(idiomaDeLaCuenta(fan({ language: "ja" }), "en", true), null);
+  assert.equal(idiomaDeLaCuenta(fan({ language: "ja" }), "ja", false), null);
+  for (const nada of [null, fan(), fan({ language: null }), fan({ language: "xx" })]) {
+    assert.equal(idiomaDeLaCuenta(nada, "en", false), null);
+  }
+});
+
+test("borrar la cuenta dice en cada idioma que los votos se quedan en la cadena", () => {
+  for (const codigo of CODIGOS) {
+    const t = textos(codigo).cuenta;
+    assert.match(t.borrar.votos, /XRP Ledger/, codigo);
+    assert.match(t.borrar.edad, /30/, codigo);
+    assert.match(t.gustos.que(3), /3/, codigo);
   }
 });

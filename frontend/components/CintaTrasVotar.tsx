@@ -54,6 +54,7 @@ export default function CintaTrasVotar({ rows, votado, mios, empieza, destino, a
   const suya = filas.find((f) => f.candidate === votado);
   const caja = useRef<HTMLDivElement>(null);
   const [ancho, setAncho] = useState(0);
+  const [vez, setVez] = useState(0); // cada vez que se repite la película
   useEffect(() => {
     const d = caja.current;
     if (!d) return;
@@ -79,30 +80,40 @@ export default function CintaTrasVotar({ rows, votado, mios, empieza, destino, a
       <div ref={caja} aria-hidden="true">
         {ancho > 0 && (quieto ? (
           <>
-            <Vista filas={filas} suyos={suyos} encuadre={deCerca(filas.indexOf(suya), ancho)} address={address} colores={colores} />
-            <Vista filas={filas} suyos={suyos} encuadre={deLejos(total, ancho)} address={address} colores={colores} />
+            <Vista filas={filas} suyos={suyos} encuadre={deCerca(filas.indexOf(suya), ancho)} address={address} colores={colores} votado={votado} />
+            <Vista filas={filas} suyos={suyos} encuadre={deLejos(total, ancho)} address={address} colores={colores} votado={votado} />
           </>
         ) : (
-          <Recorrido filas={filas} suyos={suyos} paradas={recorrido(lugares, total, ancho)} address={address} empieza={empieza} colores={colores} />
+          <Recorrido filas={filas} suyos={suyos} paradas={recorrido(lugares, total, ancho)} address={address} empieza={empieza} colores={colores} votado={votado}
+                     vez={vez} repetir={() => setVez((n) => n + 1)} />
         ))}
       </div>
       <p className="camara-dice">
         {faltan === 0 ? t.cima(nombre, total) : t.faltan(nombre, todos.comun.lugar(suya.rank), total, faltan)}
       </p>
-      <p><Enlace href={destino} onClick={alSalir}>{t.acomodar}</Enlace></p>
+      <p className="camara-sigue">
+        <Enlace href={destino} onClick={alSalir}>{t.acomodar}</Enlace>
+        {!quieto && empieza && (
+          <button type="button" className="link-button" onClick={() => setVez((n) => n + 1)}>{t.otraVez}</button>
+        )}
+      </p>
     </section>
   );
 }
 
-type Dibujo = { filas: (RankingRow & { rank: number })[]; suyos: Set<string>; address: string | null; colores?: Record<string, string> };
+/** Dónde pasa el listón, desde arriba, y cuánto sobresale una pieza por encima de él (globals.css, .camara-pieza). */
+const LISTON = ALTO * 0.58, SOBRE = 74;
+
+type Dibujo = { votado: string; filas: (RankingRow & { rank: number })[]; suyos: Set<string>; address: string | null; colores?: Record<string, string> };
 
 /** La película: se detiene en cada favorito y luego se aleja. Un toque la termina o la repite. */
-function Recorrido({ filas, suyos, paradas, address, empieza, colores }: Dibujo & { paradas: Encuadre[]; empieza: boolean }) {
+function Recorrido({ filas, suyos, paradas, address, empieza, colores, votado, vez, repetir }: Dibujo & {
+  paradas: Encuadre[]; empieza: boolean; vez: number; repetir(): void;
+}) {
   const inicio = paradas[0];
   const x = useMotionValue(inicio.x);
   const escala = useMotionValue(inicio.escala);
   const [lejos, setLejos] = useState(false);
-  const [vez, setVez] = useState(0);
   const corte = useRef<(() => void) | null>(null);
   const llave = paradas.map((p) => `${p.x}:${p.escala}`).join("|");
   const guion = useRef(paradas);
@@ -145,11 +156,11 @@ function Recorrido({ filas, suyos, paradas, address, empieza, colores }: Dibujo 
 
   return (
     <div className="camara-vista" data-lejos={lejos ? "true" : undefined} style={{ height: ALTO }}
-         onClick={() => (lejos ? setVez((n) => n + 1) : corte.current?.())}>
+         onClick={() => (lejos ? repetir() : corte.current?.())}>
       <motion.div className="camara-tira" style={{ x, scale: escala, width: filas.length * PASO }}>
         <Tira filas={filas} suyos={suyos} address={address} colores={colores} />
       </motion.div>
-      <Marcas filas={filas} suyos={suyos} address={address} encuadre={paradas[paradas.length - 1]} />
+      <Marcas filas={filas} suyos={suyos} address={address} votado={votado} encuadre={paradas[paradas.length - 1]} />
     </div>
   );
 }
@@ -164,12 +175,12 @@ function Vista({ encuadre, ...dibujo }: Dibujo & { encuadre: Encuadre }) {
       }}>
         <Tira {...dibujo} />
       </div>
-      {lejos && <Marcas filas={dibujo.filas} suyos={dibujo.suyos} address={dibujo.address} encuadre={encuadre} />}
+      {lejos && <Marcas filas={dibujo.filas} suyos={dibujo.suyos} address={dibujo.address} votado={dibujo.votado} encuadre={encuadre} />}
     </div>
   );
 }
 
-function Tira({ filas, suyos, address, colores }: Dibujo) {
+function Tira({ filas, suyos, address, colores }: Omit<Dibujo, "votado">) {
   const lugar = useTextos().comun.lugar;
   return (
     <>
@@ -188,13 +199,14 @@ function Tira({ filas, suyos, address, colores }: Dibujo) {
 }
 
 /** De lejos las piezas son chicas: una marca del tamaño de siempre dice dónde está cada favorito. */
-function Marcas({ filas, suyos, address, encuadre }: Omit<Dibujo, "colores"> & { encuadre: Encuadre }) {
+function Marcas({ filas, suyos, address, encuadre, votado }: Omit<Dibujo, "colores"> & { encuadre: Encuadre }) {
   const lugar = useTextos().comun.lugar;
   return (
     <>
       {filas.map((f, i) => suyos.has(f.candidate) && (
-        <span key={f.candidate} className="camara-marca" style={{ left: encuadre.x + (i + 0.5) * PASO * encuadre.escala }}>
-          {address ? <Avatar address={address} size={24} /> : "♥"}
+        <span key={f.candidate} className="camara-marca" data-votado={f.candidate === votado ? "true" : undefined}
+              style={{ left: encuadre.x + (i + 0.5) * PASO * encuadre.escala, bottom: ALTO - LISTON + SOBRE * encuadre.escala + 9 }}>
+          {address ? <Avatar address={address} size={f.candidate === votado ? 38 : 22} /> : "♥"}
           <b>{lugar(f.rank)}</b>
         </span>
       ))}

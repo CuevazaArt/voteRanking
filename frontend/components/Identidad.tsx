@@ -12,11 +12,12 @@ import { useWallet } from "./WalletProvider";
 //
 // El apodo se pide al lector una sola vez por wallet y en grupos: una página
 // con cien comentarios hace una o dos consultas. Quien no tiene cuenta (o si el
-// lector no contesta) sale con su dirección abreviada, como antes.
+// lector no contesta) sale con su dirección abreviada, como antes. Sin cuenta
+// tampoco lleva criatura: quien borró la suya se lleva también su avatar.
 
 const VIDA = 5 * 60_000;
 const POR_CONSULTA = 50;
-const guardados = new Map<string, { apodo: string | null; hasta: number }>();
+const guardados = new Map<string, { apodo: string | null; sinCuenta: boolean; hasta: number }>();
 const porPedir = new Set<string>();
 const oyentes = new Set<() => void>();
 let cita: ReturnType<typeof setTimeout> | null = null;
@@ -30,7 +31,9 @@ async function pedir(): Promise<void> {
     const llegan = await fetchIdentities(grupo);
     // Si el lector no contestó, se vuelve a preguntar pronto.
     const hasta = Date.now() + (llegan ? VIDA : 20_000);
-    for (const a of grupo) guardados.set(a, { apodo: llegan?.[a]?.nickname ?? null, hasta });
+    for (const a of grupo) guardados.set(a, {
+      apodo: llegan?.[a]?.nickname ?? null, sinCuenta: llegan !== null && !llegan[a], hasta,
+    });
   }
   for (const avisar of oyentes) avisar();
 }
@@ -67,9 +70,10 @@ export default function Identidad({ address, size = 24, conDireccion = false }: 
   address: string; size?: number; conDireccion?: boolean;
 }) {
   const apodo = useApodo(address);
+  const sinCuenta = !apodo && Boolean(guardados.get(address)?.sinCuenta);
   return (
     <span className="identidad">
-      <Avatar address={address} size={size} />
+      <Avatar address={sinCuenta ? null : address} size={size} />
       {apodo ? <strong className="identidad-apodo">{apodo}</strong> : <code>{shortAddress(address)}</code>}
       {apodo && conDireccion && <code>{shortAddress(address)}</code>}
     </span>

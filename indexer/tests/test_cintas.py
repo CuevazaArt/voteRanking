@@ -118,7 +118,7 @@ def test_closing_the_account_erases_the_ribbons(site, pool):
     # Con algo escrito en el foro, la fila del miembro se queda: la cinta no.
     member = site.forum.session(ana["Authorization"][7:])
     site.forum.create_thread(member, "discussion", "A title for the thread", "Something long enough to be posted here.")
-    site.forum._close_account(member)
+    site.forum.delete_account(member)
     with pool.connection() as conn:
         assert conn.execute("SELECT count(*) AS n FROM forum_members WHERE address = %s", (ANA,)).fetchone()["n"] == 1
         assert conn.execute("SELECT count(*) AS n FROM fan_ribbons").fetchone()["n"] == 0

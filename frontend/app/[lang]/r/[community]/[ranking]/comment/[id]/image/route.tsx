@@ -26,8 +26,11 @@ export async function GET(_request: Request, { params }: { params: Params }) {
     return new Response(t.noExiste, { status: 404 });
   }
   const texto = extracto(c.body.replace(/\s+/g, " "), MAXIMO);
-  const apodo = (await fetchIdentities([c.author]))?.[c.author]?.nickname ?? abreviar(c.author);
-  const retrato = `data:image/svg+xml;base64,${Buffer.from(avatarSvg(c.author, 104)).toString("base64")}`;
+  const cuentas = await fetchIdentities([c.author]);
+  const apodo = cuentas?.[c.author]?.nickname ?? abreviar(c.author);
+  // Quien no tiene cuenta, o la borró, sale con la silueta.
+  const dibujo = cuentas && !cuentas[c.author] ? null : c.author;
+  const retrato = `data:image/svg+xml;base64,${Buffer.from(avatarSvg(dibujo, 104)).toString("base64")}`;
 
   return new ImageResponse(
     (

@@ -396,8 +396,8 @@ test("después de votar: primero de cerca, luego la cinta entera con su marca", 
     const marca = (await vista.locator(".camara-marca").first().boundingBox())!;
     assert.ok(marca.x >= caja.x - 1 && marca.x + marca.width <= caja.x + caja.width + 1);
     assert.match(await hoja.locator(".camara-dice").innerText(), /(\d+(st|nd|rd|th) of \d+, \d+ votes? from the top|is at the top of \d+)/);
-    // Un toque la repite.
-    await vista.click();
+    // Se puede repetir, tocándola o con su botón.
+    await hoja.getByRole("button", { name: "See it again" }).click();
     await p.waitForTimeout(150);
     assert.equal(await vista.getAttribute("data-lejos"), null);
     // Y de ahí se va a acomodar la propia.
