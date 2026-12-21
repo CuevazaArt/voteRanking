@@ -101,3 +101,20 @@ def test_only_the_token_hash_is_kept():
     token, digest = auth.new_token()
     assert len(token) >= 40 and token not in digest
     assert auth.token_hash(token) == digest
+
+
+def test_the_signed_text_names_the_site_and_the_network():
+    message = auth.new_challenge("rX", NOW, site="voteranking.example", chain="xrpl-testnet").message
+    assert auth.challenge_is_for(message, "voteranking.example", "xrpl-testnet")
+    assert not auth.challenge_is_for(message, "evil.example", "xrpl-testnet")
+    assert not auth.challenge_is_for(message, "voteranking.example", "xrpl-mainnet")
+    # Un sitio que contiene el nombre del nuestro no pasa por el nuestro.
+    assert not auth.challenge_is_for(message, "voteranking", "xrpl-testnet")
+
+
+def test_a_signature_for_another_network_is_refused():
+    wallet = Wallet.create()
+    message = auth.new_challenge(wallet.classic_address, NOW).message
+    assert auth.read_signed_challenge(signed_challenge(wallet, message, network_id=1))[0] == wallet.classic_address
+    with pytest.raises(auth.AuthError, match="another network"):
+        auth.read_signed_challenge(signed_challenge(wallet, message, network_id=21337))

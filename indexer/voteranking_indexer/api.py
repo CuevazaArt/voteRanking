@@ -61,6 +61,24 @@ class NewPost(BaseModel):
     lang: str | None = Field(default=None, max_length=8)
 
 
+class SignedOnce(BaseModel):
+    nonce: str = Field(max_length=64)
+    receipt: str = Field(max_length=8000)
+
+
+class Age(BaseModel):
+    years: int
+
+
+class Nickname(BaseModel):
+    nickname: str = Field(max_length=100)
+
+
+class NicknameReset(BaseModel):
+    address: str = Field(max_length=64)
+    reason: str = Field(max_length=1000)
+
+
 class NewComment(BaseModel):
     body: str = Field(max_length=4000)
     lang: str | None = Field(default=None, max_length=8)
@@ -206,6 +224,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
             store.pool, chain=settings.chains[0], admin_wallets=settings.admin_wallets,
             practice_login=settings.forum_practice, project_account=settings.project_account,
             vote_rules=store.rules, fetch_tx=settings.fetch_tx(), fetch_account=settings.fetch_account(),
+            site=settings.site_domain, sign_in_proof=settings.sign_in_proof(),
         )
     if contact is None:
         contact = Contact(store.pool, secret=settings.contact_key())
@@ -299,7 +318,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         # El puente dice desde dónde escribe la persona. Con llave es de fiar;
         # sin llave cualquiera podría inventarla, pero es lo mismo que antes.
         visitor = request.headers.get("x-vr-visitante", "")[:64] or (request.client.host if request.client else "") or "desconocido"
-        if request.url.path == "/foro/entrar/reto":
+        if request.url.path in ("/foro/entrar/reto", "/foro/entrar/comprobante/reto"):
             limiter = challenges
         elif request.url.path.startswith("/foro/medicion"):
             # La medición va aparte: contar visitas no debe gastar el cupo del foro.
@@ -456,6 +475,42 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def sign_in(body: SignedChallenge) -> dict:
         return forum.verify(body.nonce, body.signed_blob)
 
+    # La firma única: conecta la wallet y abre la sesión (receipts.py).
+    @app.post("/foro/entrar/comprobante/reto")
+    def start_sign_in() -> dict:
+        return forum.start_sign_in()
+
+    @app.post("/foro/entrar/comprobante")
+    def finish_sign_in(body: SignedOnce) -> dict:
+        return forum.finish_sign_in(body.nonce, body.receipt)
+
+    # ---- La cuenta: apodo, edad y permiso para pagar (account.py) ----
+
+    @app.post("/foro/cuenta/edad")
+    def set_age(body: Age, authorization: str | None = Auth) -> dict:
+        return {"member": forum.set_age(viewer(authorization), body.years)}
+
+    @app.post("/foro/cuenta/apodo")
+    def set_nickname(body: Nickname, authorization: str | None = Auth) -> dict:
+        return {"member": forum.set_nickname(viewer(authorization), body.nickname)}
+
+    @app.delete("/foro/cuenta/apodo")
+    def delete_nickname(authorization: str | None = Auth) -> dict:
+        return {"member": forum.delete_nickname(viewer(authorization))}
+
+    @app.post("/foro/cuenta/permiso-de-pago")
+    def payment_permit(body: Address, authorization: str | None = Auth) -> dict:
+        return forum.payment_permit(viewer(authorization), body.address)
+
+    @app.post("/foro/moderacion/apodo")
+    def reset_nickname(body: NicknameReset, authorization: str | None = Auth) -> dict:
+        return forum.reset_nickname(viewer(authorization), body.address, body.reason)
+
+    @app.get("/identities")
+    def identities(wallets: str = "") -> dict:
+        """El apodo de varias wallets, separadas por comas. Es público."""
+        return {"identities": forum.identities(wallets[:3000].split(","))}
+
     @app.post("/foro/entrar/practica")
     def practice(body: Address) -> dict:
         return forum.practice_login(body.address)
@@ -475,10 +530,13 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/foro/yo")
     def me(authorization: str | None = Auth) -> dict:
         member = viewer(authorization)
+        # `account`: qué sabe hacer este servidor con las cuentas. La web lo usa
+        # para seguir funcionando con un lector que todavía no lo trae.
+        rules = forum.account_rules()
         if member is None:
-            return {"member": None}
+            return {"member": None, "account": rules}
         # Su advertencia (o expulsión) por fingir ser muchos, si la tiene.
-        return {"member": {**forum.me(member), "sanction": sanctions.mine(member["address"])}}
+        return {"member": {**forum.me(member), "sanction": sanctions.mine(member["address"])}, "account": rules}
 
     @app.get("/foro/hilos")
     def threads(kind: str | None = None, community: str | None = None, ranking: str | None = None,

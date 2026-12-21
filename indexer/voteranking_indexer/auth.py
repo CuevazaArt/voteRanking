@@ -1,4 +1,9 @@
-"""Entrar al foro con la wallet, sin contraseñas ni pagos.
+"""Entrar con la firma directa de la wallet, sin contraseñas ni pagos.
+
+Desde el 21 de diciembre de 2026, con Xaman se entra con una sola firma y su
+comprobante (receipts.py). Este camino, que comprueba la firma de la wallet
+aquí mismo, sigue en pie para las wallets que firman directo y mientras el
+comprobante no esté configurado.
 
 Decidido por el fundador el 14 de diciembre de 2026: el servidor da un reto
 de un solo uso, la wallet lo firma y este servidor revisa la firma. No se
@@ -33,7 +38,12 @@ import secrets
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
-CHALLENGE_MEMO_TYPE = "voteRanking/entrar/v1"
+CHALLENGE_MEMO_TYPE = "voteRanking/sign-in/v2"
+# El sitio que se nombra en lo que firma la wallet (VR_SITE_DOMAIN). Una firma
+# hecha para otro sitio no abre sesión en este.
+SITE_DOMAIN = "voteranking.vercel.app"
+# El número de cada red de prueba, por si la wallet lo pone en la transacción.
+NETWORK_IDS = {"xrpl-testnet": 1, "xrpl-devnet": 2}
 CHALLENGE_TTL = timedelta(minutes=10)
 SESSION_TTL = timedelta(days=30)
 # La sesión de quien modera o administra dura menos: una cookie robada da
@@ -67,19 +77,29 @@ class Challenge:
     expires_at: datetime
 
 
-def new_challenge(address: str, now: datetime | None = None) -> Challenge:
-    """Un reto nuevo para esa wallet. El texto es legible en la wallet."""
+def new_challenge(address: str, now: datetime | None = None, *, site: str = SITE_DOMAIN,
+                  chain: str = "xrpl-testnet") -> Challenge:
+    """Un reto nuevo para esa wallet. El texto es legible en la wallet, en inglés
+    (el idioma base), y nombra el sitio y la red para los que vale."""
     now = (now or datetime.now(timezone.utc)).replace(microsecond=0)
     nonce = secrets.token_hex(16)
     expires = now + CHALLENGE_TTL
     message = "\n".join([
-        "Entrar al foro de voteRanking (Testnet).",
-        "Firmar no cuesta nada y no se envía a la cadena.",
+        "Sign in to voteRanking.",
+        "Signing is free and nothing is sent to the ledger.",
+        f"Site: {site}",
+        f"Network: {chain}",
         f"Wallet: {address}",
-        f"Reto: {nonce}",
-        f"Vence: {expires.isoformat().replace('+00:00', 'Z')}",
+        f"Challenge: {nonce}",
+        f"Expires: {expires.isoformat().replace('+00:00', 'Z')}",
     ])
     return Challenge(nonce, message, expires)
+
+
+def challenge_is_for(message: str, site: str, chain: str) -> bool:
+    """¿Lo firmado nombra este sitio y esta red?"""
+    lines = message.split("\n")
+    return f"Site: {site}" in lines and f"Network: {chain}" in lines
 
 
 def challenge_memo(message: str) -> dict:
@@ -102,7 +122,7 @@ def _memo_text(tx: dict) -> str | None:
     return None
 
 
-def read_signed_challenge(signed_blob: str) -> tuple[str, str]:
+def read_signed_challenge(signed_blob: str, chain: str = "xrpl-testnet") -> tuple[str, str]:
     """Revisa la transacción firmada. Devuelve (wallet, texto del memo).
 
     Lanza AuthError si la firma no vale o la transacción podría cambiar algo.
@@ -119,6 +139,8 @@ def read_signed_challenge(signed_blob: str) -> tuple[str, str]:
     extra = set(tx) - _ALLOWED_FIELDS
     if extra:
         raise AuthError("The signature carries account changes; for safety it isn't accepted")
+    if "NetworkID" in tx and tx["NetworkID"] != NETWORK_IDS.get(chain):
+        raise AuthError("The signature is for another network")
     if int(tx.get("Flags", 0)) & ~_FULLY_CANONICAL:
         raise AuthError("The signature carries account changes; for safety it isn't accepted")
     try:
@@ -143,6 +165,11 @@ def read_signed_challenge(signed_blob: str) -> tuple[str, str]:
     if text is None:
         raise AuthError("The signature doesn't carry the sign-in challenge")
     return tx["Account"], text
+
+
+def new_nonce() -> str:
+    """El número de un solo uso con el que se pide un comprobante (receipts.py)."""
+    return secrets.token_hex(16)
 
 
 def new_token() -> tuple[str, str]:
