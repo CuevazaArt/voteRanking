@@ -2194,6 +2194,7 @@ export const JA: Textos = {
     susTemporadas: "全シーズンを見る",
     huella: "ハッシュ",
     notaHuella: "シーズンが終わると、結果がハッシュとともに保存されます。チェーンを読めば誰でも同じハッシュを計算できます。",
+    guardado: "テストネットがリセットされる前に保存された結果です。投票はもうチェーン上にないため、ハッシュをそこで確認することはできません。",
     paginas: "結果のページ",
     siguientes: "次へ",
     anteriores: "前へ",

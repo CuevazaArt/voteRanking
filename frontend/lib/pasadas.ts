@@ -57,6 +57,13 @@ export function consultaDelLector({ season, community, ranking, page }: Consulta
   return `?${q}`;
 }
 
+/** La gráfica de una temporada, en la página de su ranking. Un resultado guardado de
+ *  antes de un reinicio de la red ya no la tiene: se va a la página, sin temporada. */
+export const paginaDelResultado = (r: { community: string; ranking: string; season: number; saved?: boolean }): string => {
+  const pagina = `/r/${encodeURIComponent(r.community)}/${encodeURIComponent(r.ranking)}`;
+  return r.saved ? pagina : `${pagina}?season=${r.season}`;
+};
+
 /** ¿Terminó ya alguna temporada? */
 export const hayPasado = (d: Pick<PastVotes, "periods">) => d.periods.length > 0;
 

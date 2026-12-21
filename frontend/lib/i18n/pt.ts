@@ -2220,6 +2220,7 @@ export const PT: Textos = {
     susTemporadas: "Todas as suas temporadas",
     huella: "Hash",
     notaHuella: "Quando uma temporada fecha, o resultado é salvo com um hash que qualquer pessoa pode recalcular lendo a blockchain.",
+    guardado: "Resultado salvo de antes de a rede de testes ser reiniciada. Os votos não estão mais na blockchain, então o hash não pode ser conferido lá.",
     paginas: "Páginas de resultados",
     siguientes: "Próximos",
     anteriores: "Anteriores",

@@ -226,9 +226,11 @@ class Store:
 
     def forget_chain(self) -> None:
         """Olvida todo lo leído de la cadena para volver a leerla desde el
-        inicio. El catálogo no se toca."""
+        inicio. El catálogo no se toca, y los resultados de las temporadas
+        cerradas se guardan antes, en la misma transacción (engine.keep_results)."""
         with self._lock, self.pool.connection() as conn:
             engine.lock(conn)
+            engine.keep_results(conn)
             conn.execute(
                 "TRUNCATE votes, standings, position_history, season_snapshot_rows, "
                 "season_snapshots, chain_votes, cursors RESTART IDENTITY"
@@ -468,7 +470,7 @@ class Store:
             seasons = conn.execute(
                 "SELECT s.number, s.starts_at, s.ends_at, p.hash, p.total_votes, "
                 "       s.cost_unit, s.move_cooldown_seconds, s.max_paid_votes, s.price_scale FROM seasons s "
-                "LEFT JOIN season_snapshots p ON p.season_id = s.id WHERE s.ranking_id = %s ORDER BY s.number",
+                "LEFT JOIN past_results p ON p.season_id = s.id WHERE s.ranking_id = %s ORDER BY s.number",
                 (info["id"],),
             ).fetchall()
         rules = self._rules_of(info, current)

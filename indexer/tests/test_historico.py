@@ -112,3 +112,59 @@ def test_the_api_serves_it_translated(pasado):
     assert got.status_code == 200 and got.json()["results"][0]["title"] == "¿Qué dragón es el más fiero?"
     # Es una lectura pública: la segunda vez sale de memoria.
     assert api.get("/past-votes", params={"period": "2026-07-01", "lang": "es"}).headers["X-VR-Cache"] == "hit"
+
+
+# ---- Un reinicio de la red de pruebas ----
+
+LATER = datetime(2026, 8, 6, tzinfo=timezone.utc)
+
+
+def same_but_saved(before: dict) -> dict:
+    return {**before, "results": [{**r, "saved": True} for r in before["results"]]}
+
+
+def test_the_results_survive_a_network_restart(pasado):
+    """Decisión de Juan (21 dic 2026): los resultados se guardan aparte."""
+    june, july = past_votes(pasado.pool, "2026-06-01"), past_votes(pasado.pool, "2026-07-01")
+    life = past_votes(pasado.pool, community="dragons", ranking="fiercest")
+    assert not any(r["saved"] for r in june["results"] + july["results"])
+    pasado.forget_chain()
+    assert past_votes(pasado.pool, "2026-06-01") == same_but_saved(june)
+    # El lector relee la red nueva, que está vacía: cierra otra vez todo, en cero.
+    pasado.close_due_seasons(LATER)
+    with pasado.pool.connection() as conn:
+        assert conn.execute("SELECT count(*) AS n FROM season_snapshots WHERE total_votes = 0").fetchone()["n"] >= 4
+    for _ in range(2):  # y un segundo reinicio tampoco lo borra
+        assert past_votes(pasado.pool, "2026-06-01") == same_but_saved(june)
+        assert past_votes(pasado.pool, "2026-07-01") == same_but_saved(july)
+        assert past_votes(pasado.pool, community="dragons", ranking="fiercest") == same_but_saved(life)
+        pasado.forget_chain()
+        pasado.close_due_seasons(LATER)
+    # La página del ranking enseña la misma huella que El Archivo.
+    seasons = pasado.ranking_info("wizards", "most-powerful")["seasons"]
+    assert seasons[0]["snapshot_hash"] == june["results"][0]["hash"] and seasons[0]["total_votes"] == 3
+
+
+def test_reading_the_same_network_again_goes_back_to_its_own_results(pasado):
+    """`resync` sin reinicio: la red vuelve a dar los votos y su foto manda."""
+    before = past_votes(pasado.pool, "2026-07-01")
+    pasado.forget_chain()
+    pasado.ingest("xrpl-testnet", [
+        vote("D3", "w3", "smaug", "2026-07-05 10:00", ranking="fiercest", community="dragons")], None, read_at=LATER)
+    after = past_votes(pasado.pool, "2026-07-01")
+    assert [(r["saved"], r["rows"][0]["candidate"]) for r in after["results"]] == [(False, "smaug")]
+    # Lo que ya no volvió sigue guardado, y olvidar otra vez guarda lo más nuevo.
+    assert all(r["saved"] for r in past_votes(pasado.pool, "2026-06-01")["results"])
+    pasado.forget_chain()
+    again = past_votes(pasado.pool, "2026-07-01")["results"][0]
+    assert again["saved"] and again["rows"][0]["candidate"] == "smaug" and len(again["rows"]) == 2
+    assert again["hash"] != before["results"][0]["hash"]
+
+
+def test_what_is_saved_names_no_wallet(pasado):
+    pasado.forget_chain()
+    with pasado.pool.connection() as conn:
+        columns = {r["column_name"] for r in conn.execute(
+            "SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() "
+            "AND table_name LIKE 'saved\\_%%'").fetchall()}
+    assert columns and not any("wallet" in c or "address" in c or "tx" in c for c in columns)
