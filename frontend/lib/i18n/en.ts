@@ -2180,6 +2180,7 @@ export const EN: Textos = {
     deshacer: "Undo",
     empezar: "Start over",
     guardado: {
+      sola: "It saves itself as soon as you move a piece.",
       navegador: "Saved in this browser.",
       sinLugar: "This browser doesn't allow saving, so your ribbon lasts until you close the page.",
       conectar: "Connect your wallet to keep it in your account",

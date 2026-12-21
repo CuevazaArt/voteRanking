@@ -2143,6 +2143,7 @@ export const JA: Textos = {
     deshacer: "元に戻す",
     empezar: "最初からやり直す",
     guardado: {
+      sola: "ピースを動かすと自動で保存されます。",
       navegador: "このブラウザに保存しました。",
       sinLugar: "このブラウザでは保存できません。リボンはページを閉じるまで残ります。",
       conectar: "ウォレットを接続してアカウントに保存する",

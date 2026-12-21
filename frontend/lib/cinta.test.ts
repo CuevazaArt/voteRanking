@@ -69,7 +69,7 @@ test("de cerca caben la pieza y sus dos vecinas; de lejos, la cinta entera", () 
     for (const total of [2, 10, 18]) {
       const lejos = deLejos(total, ancho);
       assert.ok(lejos.x >= -0.01 && lejos.x + total * PASO * lejos.escala <= ancho + 0.01, `${total} en ${ancho}`);
-      assert.ok(lejos.escala <= 1);
+      assert.ok(lejos.escala < cerca.escala, "siempre se nota que se alejó");
     }
   }
 });

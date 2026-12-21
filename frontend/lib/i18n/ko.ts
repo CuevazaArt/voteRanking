@@ -2159,6 +2159,7 @@ export const KO: Textos = {
     deshacer: "되돌리기",
     empezar: "처음부터 다시",
     guardado: {
+      sola: "조각을 옮기면 저절로 저장돼요.",
       navegador: "이 브라우저에 저장했어요.",
       sinLugar: "이 브라우저에서는 저장할 수 없어요. 페이지를 닫을 때까지만 남아 있어요.",
       conectar: "지갑을 연결해 내 계정에 보관하기",

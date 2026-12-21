@@ -403,7 +403,10 @@ test("después de votar: primero de cerca, luego la cinta entera con su marca", 
     // Y de ahí se va a acomodar la propia.
     await hoja.getByRole("link", { name: "Arrange my own ribbon" }).click();
     await p.locator("dialog[open]").waitFor({ state: "detached" });
-    assert.match(p.url(), /#my-ribbon$/);
+    await p.waitForURL(/#my-ribbon$/, { timeout: 5_000 });
+    await p.waitForTimeout(900);
+    const arriba = (await p.locator("#my-ribbon").boundingBox())!.y;
+    assert.ok(arriba > -40 && arriba < 500, `la cinta quedó a la vista (${arriba})`);
     assert.equal(await p.locator(".cinta-pieza .cinta-mia").count(), 1, "mi voto se ve en mi cinta");
   });
 });

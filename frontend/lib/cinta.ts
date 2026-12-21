@@ -77,9 +77,9 @@ export function deCerca(lugar: number, ancho: number, paso = PASO): Encuadre {
   return { x: ancho / 2 - (lugar + 0.5) * paso * escala, escala, en: lugar };
 }
 
-/** De lejos: la cinta completa, centrada. */
+/** De lejos: la cinta completa, centrada. Con pocas piezas tampoco llega a su tamaño: arriba va la marca de cada favorito. */
 export function deLejos(total: number, ancho: number, paso = PASO): Encuadre {
-  const escala = Math.min(1, ancho / (paso * Math.max(1, total)));
+  const escala = Math.min(0.72, ancho / (paso * Math.max(1, total)));
   return { x: (ancho - total * paso * escala) / 2, escala, en: null };
 }
 

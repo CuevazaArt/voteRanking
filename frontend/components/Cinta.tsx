@@ -482,7 +482,7 @@ function Guardado({ c, decir, conectar }: {
   const t = useTextos().cinta.guardado;
   const falla = c.estado === "falla" || c.estado === "sinLeer";
   const dice = {
-    cargando: "", vacia: "", navegador: t.navegador, sinLugar: t.sinLugar, guardando: t.guardando, cuenta: t.cuenta,
+    cargando: t.sola, vacia: t.sola, navegador: t.navegador, sinLugar: t.sinLugar, guardando: t.guardando, cuenta: t.cuenta,
     falla: decir(c.error, t.falla), sinLeer: t.leer,
   }[c.estado];
   return (

@@ -2170,6 +2170,7 @@ export const PT: Textos = {
     deshacer: "Desfazer",
     empezar: "Começar de novo",
     guardado: {
+      sola: "Ela é salva sozinha assim que você move uma peça.",
       navegador: "Salva neste navegador.",
       sinLugar: "Este navegador não permite salvar: sua fita dura até você fechar a página.",
       conectar: "Conecte sua wallet para guardá-la na sua conta",

@@ -1868,32 +1868,33 @@ button.danger { background: var(--rosa); color: var(--tinta); }
    Un listón que corre de izquierda a derecha con las piezas prendidas en él.
    Lo que pasa al arrastrar lo mueve Motion; aquí va cómo se ve. */
 .cinta { overflow: hidden; scroll-margin-top: 16px; }
-.cinta-buscar { display: grid; grid-template-columns: auto minmax(0, 280px); align-items: center; gap: 6px 10px; margin: 12px 0 0; }
+.cinta-buscar { display: grid; grid-template-columns: auto minmax(0, 280px); align-items: center; justify-content: start; gap: 6px 10px; margin: 12px 0 0; }
 .cinta-buscar label { font-weight: 700; }
 .cinta-buscar input {
   width: 100%; min-height: 44px; padding: 8px 16px; font: inherit; color: var(--text);
   background: rgba(0, 0, 0, 0.25); border: 1px solid var(--line-campo); border-radius: 999px;
 }
 .cinta-buscar .note { grid-column: 1 / -1; margin: 0; }
-.cinta-mejor { margin: 14px 0 0; font-weight: 800; color: var(--gold); }
+.cinta-mejor { margin: 14px 0 -26px; font-weight: 800; color: var(--gold); }
 .cinta-mejor span { display: inline-block; }
 .cinta-riel {
   margin: 0 -16px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
   scrollbar-color: var(--line-campo) transparent; scrollbar-width: thin;
 }
 .cinta-riel[data-en-mano] { cursor: grabbing; }
-.cinta-tira { position: relative; height: 212px; min-width: 100%; }
+/* Arriba queda aire para la pieza en la mano: lo que se sale de aquí se corta. */
+.cinta-tira { position: relative; height: 246px; min-width: 100%; }
 
 /* El listón: raso con brillo, y cortado en pico donde termina. */
 .cinta-banda {
-  position: absolute; left: 0; right: 0; top: 50%; height: 46px; margin-top: -18px;
+  position: absolute; left: 0; right: 0; top: 116px; height: 46px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 38%, rgba(26, 20, 48, 0.34)),
     linear-gradient(90deg, #ffb52e, #ff5fa8 30%, #b794ff 62%, #2fd6c3);
   clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 50%, 100% 100%, 0 100%);
 }
 .cinta-piezas { position: absolute; top: 0; bottom: 0; margin: 0; padding: 0; list-style: none; }
-.cinta-pieza { position: absolute; left: 0; top: 34px; width: var(--pieza); z-index: 1; }
+.cinta-pieza { position: absolute; left: 0; top: 64px; width: var(--pieza); z-index: 1; }
 .cinta-pieza[data-elegida] { z-index: 3; }
 .cinta-pieza[data-en-mano] { z-index: 5; }
 .cinta-cuerpo { transform-origin: 50% 90%; }
@@ -1918,7 +1919,9 @@ button.danger { background: var(--rosa); color: var(--tinta); }
 .cinta-lugar { font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.05rem; line-height: 1.1; }
 .cinta-nombre {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-  max-width: 100%; min-height: 2.2em; font-size: 0.82rem; line-height: 1.1; text-align: center; overflow-wrap: anywhere;
+  max-width: 100%; min-height: 2.1em; text-align: center; overflow-wrap: anywhere;
+  /* La letra apretada de los títulos: así caben los nombres largos sin partirse. */
+  font-family: var(--font-titulo); font-stretch: 75%; font-weight: 700; font-size: 0.95rem; line-height: 1.05;
 }
 .cinta-todos { font-size: 0.72rem; font-weight: 600; color: var(--muted); line-height: 1; white-space: nowrap; }
 .cinta-mia {
@@ -1929,14 +1932,15 @@ button.danger { background: var(--rosa); color: var(--tinta); }
   position: absolute; top: -9px; left: -6px; padding: 2px 8px; border-radius: 999px;
   background: var(--lima); color: var(--tinta); font-size: 0.72rem; font-weight: 800;
 }
-/* Dónde caería: el punto del boceto, sobre el listón. */
+/* Dónde caería: su silueta sobre el listón, con el punto del boceto. */
 .cinta-hueco {
-  position: absolute; top: 50%; width: 18px; height: 18px; margin: -4px 0 0 -9px; border-radius: 50%; z-index: 0;
-  background: var(--text); box-shadow: 0 0 0 5px rgba(255, 244, 228, 0.35), 0 0 24px 8px rgba(255, 244, 228, 0.5);
+  position: absolute; top: 64px; width: var(--pieza); height: 146px; margin-left: calc(var(--pieza) / -2); z-index: 0;
+  border: 3px dashed rgba(255, 244, 228, 0.75); border-radius: 16px; background: rgba(26, 20, 48, 0.5);
   transition: left 0.16s var(--ease);
 }
 .cinta-hueco::after {
-  content: ""; position: absolute; left: 50%; bottom: 100%; height: 64px; border-left: 3px dotted rgba(255, 244, 228, 0.7); margin-left: -1.5px;
+  content: ""; position: absolute; left: 50%; top: calc(100% + 6px); width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+  background: var(--text); box-shadow: 0 0 18px 6px rgba(255, 244, 228, 0.55);
 }
 /* El golpe al caer: un anillo que se abre desde el listón. En el primer lugar, dos y dorados. */
 .cinta-golpe {
@@ -1949,11 +1953,17 @@ button.danger { background: var(--rosa); color: var(--tinta); }
   to { transform: scale(1.6); opacity: 0; }
 }
 /* El hueco de los mandos tiene su alto reservado: levantar una pieza no empuja la página. */
-.cinta-mandos { min-height: 104px; margin-top: 10px; }
+.cinta-mandos { min-height: 190px; margin-top: 4px; }
+@media (min-width: 640px) { .cinta-mandos { min-height: 104px; } }
 .cinta-mandos p { margin: 0; }
-.cinta-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.cinta-botones > p { flex: 1 0 100%; }
-.cinta-botones button { padding: 8px 14px; }
+.cinta-botones { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8px; }
+.cinta-botones > p { grid-column: 1 / -1; }
+.cinta-botones button { padding: 8px 10px; line-height: 1.15; }
+@media (min-width: 640px) {
+  .cinta-botones { display: flex; flex-wrap: wrap; }
+  .cinta-botones > p { flex: 1 0 100%; }
+  .cinta-botones button { padding: 8px 14px; }
+}
 .cinta-botones button[aria-disabled] { opacity: 0.55; cursor: not-allowed; }
 .cinta-foro { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
 .cinta-raton { display: none; }
@@ -1985,7 +1995,7 @@ button.danger { background: var(--rosa); color: var(--tinta); }
 }
 .camara-vista + .camara-vista { margin-top: 8px; }
 .camara-tira { position: absolute; left: 0; top: 0; height: 100%; transform-origin: 0 58%; }
-.camara-tira .cinta-banda { top: 58%; margin-top: -23px; left: -14px; right: -26px; }
+.camara-tira .cinta-banda { top: 58%; margin-top: -30px; left: -14px; right: -26px; }
 .camara-pieza {
   position: absolute; top: 58%; margin-top: -72px; display: grid; justify-items: center; align-content: start; gap: 4px;
   height: 130px; padding: 8px 6px; border-radius: 16px; font-weight: 700; color: var(--text);

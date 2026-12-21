@@ -2225,6 +2225,7 @@ export const ES = {
     deshacer: "Deshacer",
     empezar: "Empezar de nuevo",
     guardado: {
+      sola: "Se guarda sola en cuanto mueves una pieza.",
       navegador: "Guardada en este navegador.",
       sinLugar: "Este navegador no deja guardar: tu cinta dura mientras no cierres la página.",
       conectar: "Conecta tu wallet para tenerla en tu cuenta",

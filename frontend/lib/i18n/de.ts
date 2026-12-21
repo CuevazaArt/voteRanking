@@ -2222,6 +2222,7 @@ export const DE: Textos = {
     deshacer: "Rückgängig",
     empezar: "Neu anfangen",
     guardado: {
+      sola: "Es speichert sich von selbst, sobald du ein Teil bewegst.",
       navegador: "In diesem Browser gespeichert.",
       sinLugar: "Dieser Browser erlaubt kein Speichern: Dein Band bleibt, bis du die Seite schließt.",
       conectar: "Verbinde deine Wallet, um es in deinem Konto zu behalten",
