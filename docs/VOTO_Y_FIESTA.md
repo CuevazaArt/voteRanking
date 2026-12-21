@@ -19,7 +19,7 @@ Las reglas las aplica el lector (`indexer/voteranking_indexer/engine.py`); los v
 2. **Toca Votar.** Sube una hoja desde abajo (en el celular) con tres pasos: elegir, firmar, confirmar.
 3. **Elige.** La hoja solo ofrece lo que esa wallet puede hacer con ese candidato: dar su voto gratis; moverlo aquí (o cuánto falta para poder); sumar un voto pagado, con su precio y cuántos le quedan.
 4. **Firma.** En el celular, un botón abre Xaman; en la computadora se muestra un código QR. Primer tiempo de la fiesta: un destello y dos notas.
-5. **Se confirma.** La web pregunta al lector por ese pago (`/votes/{cadena}/{tx}`). Segundo tiempo: guirnalda de papel picado, confeti, fanfarria, vibración y el sello "Voto confirmado". La tabla se reacomoda sola. Si el pago no contó, la hoja dice por qué.
+5. **Se confirma.** La web pregunta al lector por ese pago (`/votes/{cadena}/{tx}`). Segundo tiempo: guirnalda de papel picado, tres oleadas de papel y listones, cohetes, fanfarria, vibración y el sello "Voto confirmado". La tabla se reacomoda sola. Si el pago no contó, la hoja dice por qué.
 6. **Comparte.** Bajo "Compartir" están los botones de las redes, "Copiar enlace" y el menú del celular, todos con un enlace a `/voto/…`, que lleva la imagen "Voté por X" (ver `COMPARTIR.md`).
 
 Quien nunca ha usado una wallet tiene la guía en `/guia/wallet`.
@@ -70,3 +70,53 @@ Nada de esto se pudo probar sin cuentas:
 - Sonidos con archivos: la identidad visual propia ya existe ([IDENTIDAD.md](IDENTIDAD.md), "Verbena") y la fiesta suena con sonido sintetizado; si algún día llegan archivos de audio, ya tienen dónde recibirse.
 - Antispam entre wallets y entre cadenas: quien reparte su dinero en muchas wallets esquiva el precio creciente. Sigue abierto en [MULTICADENA.md](MULTICADENA.md).
 - El valor de la unidad del precio, antes de la red principal, junto con lo fiscal.
+
+## 8. Las fiestas grandes
+
+El 21 de diciembre de 2026 Juan pidió que las fiestas y las piñatas crecieran diez veces, se vieran más saturadas y duraran más. Se ven todas, con su botón, en la página de prueba **`/parties`** (en cada idioma: `/en/parties`, `/es/parties`…); la piñata del teatro, en **`/theater`** y en la portada.
+
+### Cuánto crecieron
+
+| Fiesta | Antes | Ahora |
+|---|---|---|
+| Voto gratis confirmado | 220 piezas, 3.2 s | unas 3,900 piezas, 5.2 s |
+| Voto pagado más grande | 600 piezas, 5.2 s | unas 11,000 piezas, 8.2 s |
+| 1 · Primera guirnalda | 130, 4 s | unas 1,400, 6 s |
+| 2 · Redoble | 298, 6 s | unas 3,600, 8.4 s |
+| 3 · Faroles y cohetes | 318, 9 s | unas 6,000, 12 s |
+| 4 · Sale la marimba | 476, 13.6 s | unas 7,800, 17 s |
+| 5 · La feria | 704, 20.6 s | unas 13,700, 25 s |
+| 6 · Verbena mayor | 1,158, 31.5 s | unas 24,000, 37 s |
+| 7 · La gran piñata (la máxima) | 1,742, 11.2 s | unas 27,000, 14.8 s, con el cielo más lleno de todas |
+
+`lib/fiesta/fiesta.test.ts` vigila que cada una traiga al menos diez veces lo de antes, dure más y supere a la anterior.
+
+### Cómo se ajusta la intensidad
+
+Todo está en `frontend/lib/fiesta/ajustes.ts`:
+
+- `intensidad`: multiplica todas las piezas. `1` es lo de hoy, `0.5` la mitad, `1.5` una y media.
+- `ligera`: qué parte queda en la calidad "ligera" (un décimo, como eran antes).
+- `NIVELES`: cuánto se dibuja en un equipo rápido, medio o modesto.
+
+### Cómo está hecho
+
+- **Ráfagas** (`lib/fiesta/rafagas.ts`): una fiesta es una lista de puñados de piezas (papel, listones, chispas, humo, anillos). Cada pieza vuela con una fórmula: la misma hora da siempre el mismo lugar.
+- **Motor** (`lib/fiesta/motor.ts`): la tarjeta gráfica (WebGL) dibuja miles de piezas de una vez. Donde no hay WebGL, un dibujo en 2D saca hasta 700 por cuadro. No se agregó ninguna dependencia, y nada de esto se descarga hasta que hace falta.
+- **Afloja sola**: empieza según el equipo, mide sus propios cuadros y, si no alcanza, baja a la mitad o a la cuarta parte con piezas más grandes, para seguir viéndose llena.
+- **Encima de todo**: el lienzo va en la capa superior del navegador. Antes la fiesta quedaba escondida detrás de la hoja del voto.
+- Un toque o Escape la termina. En pausa no sale nada; las calidades "ligera" y "quieta" del teatro valen para todas.
+
+### Destellos
+
+WCAG 2.3.1 pide no pasar de tres destellos por segundo en un área grande. Los destellos grandes se separan solos (`espaciaDestellos`) y una prueba lo cuida. Medidas propias, cuadro por cuadro, el 21 de diciembre de 2026: ningún destello de pantalla completa, y ninguna zona de 10° del campo visual destella entera más de dos veces por segundo. En manchas de 1°, el área que parpadea más de tres veces por segundo queda en 24% o menos del campo en las siete fiestas y las del voto. Lo que no cubre esa medida:
+
+- El papel que cruza rápido sí cambia mucho la luz punto por punto, como en cualquier lluvia de confeti.
+- En el duelo del teatro, antes de que reviente la piñata, los dos medallones van y vienen con cada golpe: ahí el área que cambia llega a 49%. Ya era así antes de crecer.
+- No es una herramienta certificada (PEAT o el análisis Harding). Conviene pasar una antes de salir de la alpha.
+
+### Lo que falta colgar aquí (puntos 41 y 42)
+
+- `celebrateConfirmed()` y las demás de `lib/celebrate.ts` devuelven una promesa que se cumple cuando la fiesta termina: `"completa"`, `"cortada"` (la persona la cerró) o `"quieta"` (sin animación). **El Ranking Ribbon** entra ahí: de cerca, en el candidato del voto, y luego se aleja.
+- Cada guion trae `momentos` (`lib/fiesta/voto.ts`): a qué segundo entra **el avatar**, a cuál **su premio** y a cuál el Ribbon. Los cañones salen de las orillas y dejan el centro libre para ellos.
+- Con `"quieta"` y `"cortada"` el avatar, el premio y el Ribbon se muestran igual, sin moverse: son información, no adorno.
