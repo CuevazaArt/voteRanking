@@ -139,6 +139,7 @@ test("los nombres largos se parten en renglones, también sin espacios", () => {
   assert.equal(renglones("What is the best dessert?"), "What is the best\ndessert?");
   assert.equal(renglones("いちばん魅力的な惑星は？", 18), "いちばん魅力的な惑星\nは？");
   assert.ok(renglones("uno dos tres cuatro cinco seis siete ocho nueve diez once doce", 10).endsWith("…"));
+  assert.equal(renglones("Programmiersprachen", 18), "Programmiersprachen"); // una letra de más no la parte
   assert.equal(renglones(""), "");
 });
 

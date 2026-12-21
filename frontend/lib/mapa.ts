@@ -403,6 +403,8 @@ export function renglones(nombre: string, largo = 18, maximo = 3): string {
     if (largoDe(junta) <= largo) { actual = junta; continue; }
     if (actual) salida.push(actual);
     actual = "";
+    // Una palabra apenas más larga que el renglón se queda entera.
+    if (!ANCHA.test(palabra) && palabra.length <= largo + 6) { actual = palabra; continue; }
     for (const c of palabra) {
       // Un signo de cierre no empieza renglón.
       if (largoDe(actual + c) > largo && !/[?!.,;:)？！。、」）…]/.test(c)) { salida.push(actual); actual = ""; }
