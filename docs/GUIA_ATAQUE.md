@@ -43,7 +43,7 @@ No hay que hacer nada: acepta 3 al día por visitante y 200 en total. Los avisos
 
 ## El freno de emergencia: que nadie escriba
 
-Pon en Render un `VR_BRIDGE_KEY` distinto al de Vercel. El lector rechaza todo lo que se escribe: mensajes, reportes, contacto y entradas nuevas. **También lo tuyo:** no podrás moderar hasta volver a poner la misma llave en los dos lados, así que oculta antes lo urgente. Leer sigue funcionando (con muchas visitas a la vez puede ir más lento, porque sin la llave la web también tiene límite de lecturas), y los votos que ya van a la cadena se siguen contando.
+Pon en Render un `VR_BRIDGE_KEY` distinto al de Vercel. El lector rechaza todo lo que se escribe: mensajes, reportes, contacto y entradas nuevas. **También lo tuyo:** no podrás moderar hasta volver a poner la misma llave en los dos lados, así que oculta antes lo urgente. Leer sigue funcionando (con muchas visitas a la vez, alguna página puede enseñar datos de ejemplo, porque sin la llave la web también tiene límite de lecturas), y los votos que ya van a la cadena se siguen contando.
 
 Para apagar solo el reporte de un toque, quita `VR_REPORTE_RAPIDO` en Render.
 

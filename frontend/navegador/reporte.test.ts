@@ -181,7 +181,9 @@ for (const [nombre, vista] of [["celular", CELULAR], ["computadora", ESCRITORIO]
       await merlin.click();
       await pagina.locator('.arena-list .report-flag[data-enviado="true"]').waitFor();
       assert.match(await merlin.innerText(), /^Sent/);
-      await merlin.click(); // otro toque no manda otro
+      // Otro toque no manda otro. Con force: el botón ya se declara apagado y
+      // Playwright esperaría a que se encendiera.
+      await merlin.click({ force: true });
       assert.deepEqual(mandados, [{ kind: "candidate", community: "wizards", ranking: "most-powerful", candidate: "merlin", page: RANKING, lang: "en" }]);
       assert.equal(await pagina.locator("dialog[open]").count(), 0);
       // El foco se queda donde estaba, y el aviso formal está a un paso.
