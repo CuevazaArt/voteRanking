@@ -80,7 +80,7 @@ El 21 de diciembre de 2026 Juan pidió que las fiestas y las piñatas crecieran 
 | Fiesta | Antes | Ahora |
 |---|---|---|
 | Voto gratis confirmado | 220 piezas, 3.2 s | unas 3,900 piezas, 5.2 s |
-| Voto pagado más grande | 600 piezas, 5.2 s | unas 11,000 piezas, 8.2 s |
+| Voto pagado más grande | 600 piezas, 5.2 s | unas 13,000 piezas, 8.2 s |
 | 1 · Primera guirnalda | 130, 4 s | unas 1,400, 6 s |
 | 2 · Redoble | 298, 6 s | unas 3,600, 8.4 s |
 | 3 · Faroles y cohetes | 318, 9 s | unas 6,000, 12 s |

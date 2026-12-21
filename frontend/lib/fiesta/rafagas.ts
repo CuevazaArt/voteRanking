@@ -160,7 +160,7 @@ export function vuelo(vx: number, vy: number, g: number, k: number, tau: number)
 
 /** Cuántas piezas trae una fiesta en total (sin contar luz ni humo). */
 export function piezasEnTotal(rafagas: readonly Rafaga[]): number {
-  return rafagas.reduce((s, r) => s + (ES_PIEZA.has(r.clase) ? r.n : 0), 0);
+  return rafagas.reduce((s, r) => s + (ES_PIEZA.has(r.clase) ? Math.round(r.n) : 0), 0);
 }
 
 /** Cuántas piezas vuelan a la hora `t`. */
