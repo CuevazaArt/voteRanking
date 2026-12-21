@@ -211,7 +211,7 @@ function plan(calidad, contienda) {
   const p = ligera
     ? { calidad: "ligera", presenta: [0, 1.0], duelo: [1.0, 3.7], climax: [3.7, 4.2], fin: 5.0,
         chispas: 0.35, luces: false, temblor: false, respira: false }
-    : { calidad: "completa", presenta: [0, 1.8], duelo: [1.8, 7.0], climax: [7.0, 7.7], fin: 9.2,
+    : { calidad: "completa", presenta: [0, 1.8], duelo: [1.8, 7.0], climax: [7.0, 7.7], fin: 12,
         chispas: 1, luces: true, temblor: true, respira: true };
   // Un golpe por cada punto de la serie: el choque inicial y uno por día.
   // En la función completa los golpes se aprietan hacia el final.
@@ -240,6 +240,24 @@ function impulso(t, P) {
   const k = golpeActual(t, P);
   if (k < 0 || t >= P.climax[1]) return 0;
   return Math.exp(-(t - P.golpes[k]) * 8);
+}
+
+/** Lo que deben separarse dos golpes de luz: menos de tres por segundo (WCAG 2.3.1). */
+const ENTRE_LUCES = 0.36;
+
+/**
+ * El mismo impulso, pero para lo que brilla. Los golpes se aprietan hacia el
+ * final y suenan todos; la luz se salta los que llegan demasiado pronto, para
+ * no parpadear.
+ */
+function impulsoDeLuz(t, P) {
+  if (t >= P.climax[1]) return 0;
+  let ultimo = -Infinity;
+  for (const g of P.golpes) {
+    if (g > t) break;
+    if (g - ultimo >= ENTRE_LUCES) ultimo = g;
+  }
+  return Math.exp(-(t - ultimo) * 8);
 }
 
 /**
@@ -797,6 +815,7 @@ function duelo(ctx, M, tema, c, R, t, P, tiempoQuieto, op) {
   const cabezaL = t < g[0] ? mezcla(izq, centro, entrada) : xm;
   const cabezaR = t < g[0] ? mezcla(der, centro, entrada) : xm;
   const imp = impulso(t, P);
+  const luz = impulsoDeLuz(t, P);
   const calma = avance(t, P.climax[1], P.fin);
   const pelea = avance(t, g[0], P.duelo[1]) * (1 - calma);
   const aparece = suave(avance(t, P.duelo[0], P.duelo[0] + 0.3));
@@ -817,7 +836,7 @@ function duelo(ctx, M, tema, c, R, t, P, tiempoQuieto, op) {
   if (t >= g[0]) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    resplandor(ctx, xm, y, (70 + 130 * pelea + 90 * imp) * M.u, tema.luces[0], 0.2 + 0.25 * pelea + 0.35 * imp + respiro);
+    resplandor(ctx, xm, y, (70 + 130 * pelea + 90 * luz) * M.u, tema.luces[0], 0.2 + 0.25 * pelea + 0.35 * luz + respiro);
     ctx.restore();
   }
   if (C.fondo) C.fondo(ctx, E);
@@ -1014,7 +1033,7 @@ function tocar(audio, notas) {
 /** Lo que usa una pieza de fuera (otro clímax, otro set) para dibujar con la misma mano que el teatro. */
 const taller = {
   TAU, PAPELES, limita, avance, suave, entra, rebote, mezcla, azar, rgba, redondeado, rombo, letra,
-  resplandor, chispa, corona, medidas, golpeActual, impulso, luzDelClimax, marimba, palma, sonaja,
+  resplandor, chispa, corona, medidas, golpeActual, impulso, impulsoDeLuz, luzDelClimax, marimba, palma, sonaja,
 };
 
 const Teatro = {

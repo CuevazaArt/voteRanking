@@ -23,12 +23,14 @@
 //  - ligera: se mece poco, no gotea ni brilla, y revienta con pocas piezas y sin destello.
 //  - quieta: no hay piñata; queda el reposo de siempre, con la corona puesta.
 // Todo es puro (el mismo segundo da el mismo dibujo) y propio del proyecto.
+import { canon, cohete, lluvia, reventon } from "../fiesta/piezas.ts";
+import { celdasDe } from "../fiesta/catalogo.ts";
 import T from "./escenario.ts";
 
 const V = T.V;
 const {
   TAU, PAPELES, avance, suave, rebote, mezcla, azar, rgba, redondeado, rombo, resplandor, chispa, corona,
-  golpeActual, impulso, luzDelClimax, marimba, palma, sonaja,
+  golpeActual, impulso, impulsoDeLuz, luzDelClimax, marimba, palma, sonaja,
 } = T.taller;
 
 // ------------------------------------------------------------ los sets de piezas
@@ -301,6 +303,38 @@ function siembra(P, piezas, semilla, E) {
   return brotes.sort((a, b) => a.valor - b.valor);
 }
 
+/** La unidad en que vuelan las ráfagas del reventón: en pantalla ancha, más lejos; en el teléfono, más cerca. */
+const unidadDe = (M) => M.u * (M.movil ? 0.62 : 1.35);
+
+/**
+ * Lo que revienta en la función completa: diez veces más piezas que cuando
+ * nació la piñata (52 más 24 papeles) y en tres oleadas. Son ráfagas
+ * (lib/fiesta/rafagas.ts) que dibuja el motor de quien pone el teatro en
+ * escena; `ancla` es el corazón de la piñata, que se sabe al dibujar.
+ */
+function rafagasDelReventon(P, piezas) {
+  const c0 = P.climax[0];
+  const [comun, rara] = [celdasDe(piezas, 1), celdasDe(piezas, 2)];
+  const brota = (t0, dura, n, v, abanico, semilla, parteRara) => {
+    const base = { clase: "pieza", x: 0, y: 0, ancla: true, escala: "pareja", t0, dura, ang: -TAU / 4, abanico, v, vMin: 0.35, g: 560, k: 1.7, vida: 2.8, colores: [V.papel] };
+    const raras = rara.length ? Math.round(n * parteRara) : 0;
+    return [
+      { ...base, n: n - raras, tam: [7, 9.5], celdas: comun, semilla },
+      ...(raras ? [{ ...base, n: raras, tam: [11, 14], celdas: rara, semilla: semilla + 1 }] : []),
+    ];
+  };
+  return [
+    ...reventon({ t0: c0, n: 420, listones: 36, chispas: 240, r: 300, ancla: true, semilla: 91, vida: 3.2, fulgor: 0.3 }),
+    ...brota(c0, 0.05, 240, 800, TAU, 95, 0.25),
+    ...brota(c0 + 0.05, 1.2, 320, 900, 2.7, 97, 0.4),
+    ...canon({ t0: c0 + 1, x: 0.03, n: 200, ang: -1.2, listones: 12, semilla: 101 }),
+    ...canon({ t0: c0 + 1.06, x: 0.97, n: 200, ang: -1.94, listones: 12, semilla: 102 }),
+    ...lluvia({ t0: c0 + 1.5, dura: 1.5, n: 320, listones: 14, vida: 3.4, semilla: 103 }),
+    ...[[0.45, 0.16, 0.3], [0.95, 0.84, 0.26], [1.5, 0.3, 0.2], [2.05, 0.72, 0.36], [2.6, 0.12, 0.4]].flatMap(([dt, x, y], i) =>
+      cohete({ t: c0 + dt, x, y, r: 150 + 25 * (i % 2), n: 150, semilla: 110 + i, fulgor: 0.3 })),
+  ];
+}
+
 /** Por dónde viene la corona en el tramo `p` (de 0, saliendo de la piñata, a 1, puesta). */
 function vueloDeCorona(p, desde, hasta, alto) {
   const e = p * p * (3 - 2 * p);
@@ -320,6 +354,12 @@ function climax(opciones) {
   const op = opciones || {};
   const piezas = op.piezas || PIEZAS_VOTO;
   const semilla = op.semilla || 2026;
+  // Si quien llama trae motor (`estampa`), el reventón de la función completa lo pone él.
+  const conMotor = (P) => Boolean(op.estampa) && P.calidad === "completa";
+  const estampa = (ctx, E, capa) => op.estampa(ctx, capa, E.t, {
+    W: E.M.W, H: E.M.H, u: unidadDe(E.M), ancla: { x: choque(E, E.P.climax[0]), y: sitio(E).cy },
+    alfa: 1 - avance(E.t, E.P.fin - 0.7, E.P.fin - 0.05),
+  });
   // La siembra se guarda por contienda y calidad: el guion solo depende de eso.
   const guardadas = new WeakMap();
   const brotesDe = (E) => {
@@ -332,6 +372,7 @@ function climax(opciones) {
   return {
     id: "pinata",
     piezas,
+    rafagas: (P) => rafagasDelReventon(P, piezas),
 
     /** La luz: el brillo de la piñata, que crece con los golpes, y el único destello, al reventar. */
     fondo(ctx, E) {
@@ -343,7 +384,7 @@ function climax(opciones) {
         const g = P.golpes;
         if (t < g[0]) return;
         const nivel = Math.max(0, golpeActual(t, P)) / (g.length - 1);
-        const imp = impulso(t, P);
+        const imp = impulsoDeLuz(t, P);
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
         resplandor(ctx, E.x, S.cy, S.R * (1.5 + 1.5 * nivel + 0.8 * imp), tema.luces[0], 0.08 + 0.2 * nivel + 0.2 * imp);
@@ -351,6 +392,7 @@ function climax(opciones) {
         return;
       }
       luzDelClimax(ctx, M, tema, t, P, choque(E, c0), S.cy);
+      if (conMotor(P)) estampa(ctx, E, "fondo");
     },
 
     /** Lo que cuelga: el lazo de lado a lado y la piñata, que baja, se mece, se agrieta y se hincha. */
@@ -394,7 +436,7 @@ function climax(opciones) {
       ctx.translate(0, S.cuelga);
       const escala = 1 + 0.1 * imp + 0.2 * hincha;
       ctx.scale(escala, escala);
-      dibujaPinata(ctx, S.cuerpo, paleta, Math.max(0, k - 1), completa ? 0.35 + 0.65 * Math.max(imp, hincha) : 0);
+      dibujaPinata(ctx, S.cuerpo, paleta, Math.max(0, k - 1), completa ? 0.35 + 0.65 * Math.max(impulsoDeLuz(t, P), hincha) : 0);
       ctx.restore();
       // La marca de cada golpe, justo debajo.
       if (k >= 0 && imp > 0.3) {
@@ -415,7 +457,7 @@ function climax(opciones) {
       const S = sitio(E);
       const u = M.u;
       // En pantalla ancha lo que brota vuela más lejos; en el teléfono, menos y más chico.
-      const esc = u * (M.movil ? 0.62 : 1.35);
+      const esc = unidadDe(M);
       const talla = u * (M.movil ? 0.78 : 1);
       const completa = P.calidad === "completa";
       const paleta = paletaDe(tema);
@@ -464,8 +506,8 @@ function climax(opciones) {
           }
           ctx.restore();
         }
-        // El papel picado menudo, solo en la función completa.
-        if (completa) {
+        // El papel picado menudo, solo en la función completa y si no lo pone el motor.
+        if (completa && !conMotor(P)) {
           const rnd = azar(semilla + 31);
           ctx.save();
           ctx.globalAlpha = seVa;
@@ -492,7 +534,7 @@ function climax(opciones) {
       ctx.save();
       for (const b of brotesDe(E)) {
         const tau = t - b.nace;
-        if (tau < 0) continue;
+        if (tau < 0 || (conMotor(P) && !b.goteo)) continue;
         const x0 = b.goteo ? E.pista.izq + ancho * b.donde : xb;
         const y0 = b.goteo ? yb + S.cuerpo : yb;
         const [x, y] = vuelo(x0, y0, b.ang, b.v * esc, tau, 820 * u);
@@ -520,6 +562,7 @@ function climax(opciones) {
         ctx.restore();
       }
       ctx.restore();
+      if (conMotor(P)) estampa(ctx, E, "frente");
 
       // La corona: sale del corazón de la piñata y va a posarse en quien va arriba.
       const sale = c0 + 0.06;

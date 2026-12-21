@@ -194,10 +194,33 @@ a:hover { text-decoration-thickness: 2px; }
 .sugerencia-texto small { color: var(--muted); overflow-wrap: anywhere; }
 
 .season-banner {
-  display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline;
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 12px 16px; margin: 16px 0;
 }
+
+/* La cuenta regresiva al cierre de la temporada (components/CierreDeTemporada.tsx):
+   discreta de lejos, con color la última semana y a toda voz el último día. */
+.cierre { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; margin: 0 0 12px; }
+.cierre p { margin: 0; }
+.cierre-cuenta { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cierre-fecha { color: var(--muted); font-size: 0.9rem; }
+.cierre-espera { font-weight: 700; color: var(--lima); }
+.cierre-margen { flex-basis: 100%; color: var(--muted); font-size: 0.9rem; }
+.cierre.season-banner { margin: 16px 0; }
+.cierre[data-etapa="semana"] .cierre-cuenta { color: var(--cempasuchil); }
+.cierre[data-etapa="dia"], .cierre[data-etapa="final"] {
+  padding: 12px 16px; border: 2px solid var(--cempasuchil); border-radius: var(--radius); background: var(--bg-2);
+}
+.cierre[data-etapa="dia"] .cierre-cuenta, .cierre[data-etapa="final"] .cierre-cuenta {
+  font-family: var(--font-titulo); font-size: clamp(1.25rem, 5vw, 1.7rem); line-height: 1.2; color: var(--cempasuchil);
+}
+.cierre[data-etapa="final"] { border-color: var(--rosa); }
+.cierre[data-etapa="final"] .cierre-cuenta { color: var(--rosa); }
+/* Como un dato más entre otros: sin caja ni letra grande. */
+.cierre.cierre-dato { margin: 0; padding: 0; border: 0; background: none; }
+.cierre.cierre-dato .cierre-cuenta { font-family: inherit; font-size: inherit; font-weight: inherit; line-height: inherit; }
+.my-ranking .cierre-dato { margin: 0 0 10px; font-size: 0.9rem; }
+.my-waiting { margin: 0 0 14px; font-weight: 700; }
 
 section { scroll-margin-top: 16px; }
 
@@ -1678,6 +1701,16 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .folded-post > summary::-webkit-details-marker { display: none; }
 .folded-post[open] > summary .link-button { display: none; }
 button.danger { background: var(--rosa); color: var(--tinta); }
+
+/* La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
+.fiestas-voto, .fiestas-hitos { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.fiestas-hitos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.fiestas-hitos li { display: grid; gap: 2px; }
+.fiestas-escenario { margin: 0 -16px; background: #1a1430; }
+.fiestas-escenario canvas { display: block; width: 100%; height: clamp(360px, 56vw, 620px); }
+.fiestas-cuentas { display: grid; gap: 4px; margin: 0; }
+.fiestas-cuentas dt { color: var(--muted); font-size: 0.9rem; }
+.fiestas-cuentas dd { margin: 0; }
 
 /* ---- El foro como tarjetas (docs/FORO_Y_CICLO.md, sección 8) ---- */
 .jury-head {
