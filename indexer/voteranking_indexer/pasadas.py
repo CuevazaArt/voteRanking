@@ -10,7 +10,7 @@ tiene su foto, un par de minutos después de su cierre.
 
 Si la red de pruebas se reinicia, esas fotos se borran con lo demás leído de
 la cadena. Antes, `engine.keep_results` copia los resultados a `saved_results`
-(migración 0024), y la vista `past_results` los sigue enseñando.
+(migración 0027), y la vista `past_results` los sigue enseñando.
 
 Las temporadas se agrupan por la fecha en que empezaron y no por su número:
 un ranking que nace a media vida del sitio tiene su temporada 1 cuando los

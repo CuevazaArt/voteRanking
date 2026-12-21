@@ -11,7 +11,7 @@ La página es `/{idioma}/archive`. Se llama **The Archive** (El Archivo) por dec
 - Filtros por temporada y por tema, y páginas de 24 resultados.
 - Desde cada resultado se va a la gráfica de cómo se movió esa temporada y a todas las temporadas de ese ranking.
 
-Los datos son las fotos que el lector ya tomaba al cerrar cada temporada (`season_snapshots`, docs/DATOS_EN_RED.md). Desde el 21 de diciembre de 2026 hay además una copia aparte para cuando la red de pruebas se reinicia (sección 5, migración 0024).
+Los datos son las fotos que el lector ya tomaba al cerrar cada temporada (`season_snapshots`, docs/DATOS_EN_RED.md). Desde el 21 de diciembre de 2026 hay además una copia aparte para cuando la red de pruebas se reinicia (sección 5, migración 0027).
 
 **Hoy está vacía a propósito.** Al 21 de diciembre de 2026 ninguna temporada ha cerrado: la primera de los 43 rankings termina el 28 de febrero de 2027 (UTC). Mientras tanto la página dice cuándo llegará el primer resultado.
 

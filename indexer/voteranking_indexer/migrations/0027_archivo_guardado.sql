@@ -1,4 +1,4 @@
--- 0024: los resultados finales, a salvo de un reinicio de la red de pruebas.
+-- 0027: los resultados finales, a salvo de un reinicio de la red de pruebas.
 --
 -- Decisión de Juan (21 de diciembre de 2026): "Guardarlos aparte". Las fotos
 -- de 0003 son estado calculado: cuando la Testnet se reinicia, el lector
