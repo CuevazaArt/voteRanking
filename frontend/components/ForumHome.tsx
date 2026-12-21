@@ -1,6 +1,7 @@
 "use client";
 import { useZonaLocal } from "@/components/Fecha";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useFanArt } from "@/components/Fotos";
 import { ElegirFavorito } from "@/components/Favorito";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
@@ -200,22 +201,24 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState<number | null>(null);
   const [favorito, setFavorito] = useState("");
+  const arte = useFanArt();
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     const check = checkLength(title, LIMITS.title, todos.campos.titulo, todos.largo)
-      || checkLength(body, LIMITS.body, todos.campos.mensaje, todos.largo);
+      || checkLength(body, LIMITS.body, todos.campos.mensaje, todos.largo) || arte.falta();
     setProblem(check);
     if (check) return;
     setBusy(true);
     try {
       // Una conversación abierta desde un ranking queda ligada a él; una propuesta de ranking nuevo, no.
       const liga = sobre && kind === "discussion" ? { community: sobre.community, ranking: sobre.ranking, ...(favorito && { backs: favorito }) } : {};
-      const thread = await forumApi<{ id: number }>("threads", { method: "POST", body: { kind, title, body, lang: idioma, ...liga } });
+      const thread = await forumApi<{ id: number; posts: { id: number }[] }>("threads", { method: "POST", body: { kind, title, body, lang: idioma, ...liga } });
       setTitle("");
       setBody("");
       setCreated(thread.id);
       medir("forum_post");
+      setProblem((await arte.subir(thread.posts[0].id)).problema ?? "");
       onCreated();
     } catch (err) {
       setProblem(decir(err));
@@ -247,6 +250,7 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
           <ElegirFavorito id="hilo-favorito" candidatos={sobre.candidates ?? []} valor={favorito} onCambio={setFavorito} />
         )}
         {sobre && kind === "discussion" && <p className="note">{ligado}</p>}
+        {arte.campo}
         {problem && <p className="sheet-error" role="alert">{problem}</p>}
         {created && (
           <p role="status">

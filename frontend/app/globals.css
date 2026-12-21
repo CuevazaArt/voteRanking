@@ -708,6 +708,46 @@ html[data-animaciones="pausadas"] *::after {
 .account-row { display: flex; gap: 8px; }
 .account-row input { flex: 1; min-width: 0; }
 .account-switch { display: grid; gap: 6px; }
+/* Las imágenes de los fans (components/Fotos.tsx, ImageTray.tsx; docs/IMAGENES.md). */
+.avatar-photo { object-fit: cover; background: var(--bg-3); }
+.account-photo { display: grid; gap: 8px; }
+.account-photo > p { margin: 0; }
+.image-waiting { display: flex; align-items: center; gap: 12px; }
+.image-fields, .image-attach { display: grid; gap: 8px; min-width: 0; }
+.image-fields .note { margin: 0; }
+.image-fields label { font-weight: 700; }
+.image-fields input[type="file"] { width: 100%; min-height: 48px; padding: 10px; }
+.image-fields .image-mine { align-items: flex-start; padding: 8px 0; font-weight: 400; }
+.image-mine input { flex: none; margin-top: 2px; }
+.image-attach { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; justify-items: start; }
+.image-attach .image-fields { width: 100%; }
+.image-preview { max-width: 100%; max-height: 260px; width: auto; height: auto; border-radius: 14px; justify-self: start; }
+.image-preview.is-round, .image-card .is-round { width: 128px; height: 128px; border-radius: 50%; object-fit: cover; }
+.image-add { display: inline-flex; align-items: center; gap: 8px; }
+.fan-art { display: grid; gap: 6px; justify-items: start; margin-top: 10px; }
+.fan-art form { width: 100%; }
+.fan-art figure { margin: 0; max-width: 100%; }
+.fan-art figure img {
+  display: block; max-width: 100%; max-height: 70vh; width: auto; height: auto;
+  border-radius: 14px; border: 1px solid var(--line); background: var(--bg-3);
+}
+.fan-art .is-waiting img { border: 2px dashed var(--gold); }
+.fan-art figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; }
+.fan-art-tag {
+  padding: 2px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
+  color: var(--tinta); background: var(--turquesa);
+}
+.image-tray { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 14px; }
+.image-card {
+  display: grid; gap: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+}
+@media (min-width: 720px) { .image-card { grid-template-columns: 280px minmax(0, 1fr); } }
+.image-card-view { display: grid; place-items: center; min-height: 180px; border-radius: 12px; background: rgba(0, 0, 0, 0.3); }
+.image-card-view.is-covered { border: 2px dashed var(--line-campo); }
+.image-card-view img { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; border-radius: 12px; }
+.image-card-body { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.image-card-body > * { margin: 0; }
+.image-seal { margin: 0; padding: 10px 12px; border-left: 4px solid var(--rosa); background: rgba(0, 0, 0, 0.25); border-radius: 0 10px 10px 0; }
 /* El botón entero prende y apaga: el dibujo solo muestra cómo está. */
 button.switch {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px;

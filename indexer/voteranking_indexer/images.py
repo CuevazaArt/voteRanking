@@ -184,6 +184,18 @@ class Images:
                 "min_side": self.rules.min_side, "all_reviewed": self.rules.trusted_after is None,
                 "reviewer": self.rules.reviewer}
 
+    def offer(self, member: dict | None) -> dict | None:
+        """Lo mismo, y si esta persona puede subir ahora: `blocked` dice por qué no."""
+        out = self.describe()
+        if out is None or member is None:
+            return out
+        try:
+            with self.pool.connection() as conn:
+                self._check(conn, member, "avatar", None, _now(None))
+            return {**out, "blocked": None}
+        except ForumError as exc:
+            return {**out, "blocked": exc.code}
+
     def _on(self, kind: str) -> Storage:
         if kind not in self.kinds or self.storage is None:
             raise ForumError(404, "images_off", "Images aren't available yet")

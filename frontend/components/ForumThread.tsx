@@ -8,6 +8,7 @@ import { Bandos, colorDelFavorito, Defiende, ElegirFavorito } from "@/components
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import Identidad, { useNombre } from "@/components/Identidad";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
+import { FanArt, useFanArt } from "@/components/Fotos";
 import Reacciones from "@/components/Reacciones";
 import { colorDelHilo, DibujoDelHilo } from "@/components/ThreadCard";
 import { useTraducible } from "@/components/Traducible";
@@ -281,6 +282,7 @@ function PostItem({ post, presenta, now, thread, nuevo, recorrido, reacciona, re
               {(traducible.texto ?? post.body).split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
             </div>
             {!post.hidden && traducible.controles && <p className="post-meta">{traducible.controles}</p>}
+            <FanArt post={post} onChange={onChange} />
           </CuerpoDelMensaje>
         </div>
       )}
@@ -450,10 +452,11 @@ function Reply({ threadId, candidatos, onSent }: { threadId: number; candidatos:
   const [favorito, setFavorito] = useState("");
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
+  const arte = useFanArt();
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const check = checkLength(body, LIMITS.body, todos.campos.respuesta, todos.largo);
+    const check = checkLength(body, LIMITS.body, todos.campos.respuesta, todos.largo) || arte.falta();
     setProblem(check);
     if (check) return;
     setBusy(true);
@@ -463,6 +466,7 @@ function Reply({ threadId, candidatos, onSent }: { threadId: number; candidatos:
       });
       setBody("");
       medir("forum_post");
+      setProblem((await arte.subir(nuevo.id)).problema ?? "");
       onSent(nuevo.id);
     } catch (err) {
       setProblem(decir(err));
@@ -476,6 +480,7 @@ function Reply({ threadId, candidatos, onSent }: { threadId: number; candidatos:
       <label htmlFor="respuesta"><strong>{todos.conversacion.responderAlHilo}</strong></label>
       <textarea id="respuesta" rows={4} value={body} maxLength={LIMITS.body[1]} onChange={(e) => setBody(e.target.value)} />
       <ElegirFavorito id="respuesta-favorito" candidatos={candidatos} valor={favorito} onCambio={setFavorito} />
+      {arte.campo}
       {problem && <p className="sheet-error" role="alert">{problem}</p>}
       <button type="submit" disabled={busy}>{busy ? t.publicando : t.publicar}</button>
     </form>

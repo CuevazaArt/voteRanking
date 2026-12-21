@@ -437,6 +437,9 @@ def test_the_whole_trip_through_the_api(images, forum, store, storage):
     ana, admin = enter(forum, ANA, since=NOW - timedelta(days=8)), enter(forum, ADMIN, since=NOW)
     offered = api.get("/foro/yo", headers=auth(ana)).json()["account"]["images"]
     assert offered["kinds"] == ["avatar", "fan_art"] and offered["per_day"] == 3 and offered["all_reviewed"]
+    assert offered["blocked"] is None
+    leo = enter(forum, LEO, since=NOW)
+    assert api.get("/foro/yo", headers=auth(leo)).json()["account"]["images"]["blocked"] == "images_new"
     assert api.post("/foro/cuenta/foto", content=picture(), headers=auth(ana)).json()["error"] == "image_not_declared"
     big = api.post("/foro/cuenta/foto?declared=true", content=b"x" * (RULES.max_bytes + 1), headers=auth(ana))
     assert (big.status_code, big.json()["error"]) == (413, "image_too_big")

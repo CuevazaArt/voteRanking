@@ -4,7 +4,8 @@ import { faltaLaEdad, leerEdad } from "@/lib/cuenta";
 import type { Member } from "@/lib/forum";
 import { forumApi } from "@/lib/forumApi";
 import { walletLabel } from "@/lib/vote";
-import Avatar from "./Avatar";
+import AvatarConFoto from "./AvatarConFoto";
+import { FotoDeCuenta } from "./Fotos";
 import { Enlace, useDecir, useTextos } from "./Idioma";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 
@@ -41,7 +42,7 @@ export function AccountChip() {
       ) : (
         <button type="button" className="wallet-chip account-chip" aria-haspopup="dialog" data-estado={state}
                 onClick={() => setAbierta(true)}>
-          <Avatar address={address} size={32} />
+          <AvatarConFoto address={address} foto={member?.photo?.url} size={32} />
           <span className="account-who">
             <span className="sr-only">{t.abrir}{todos.comun.punto}</span>
             <span className="account-name">{nombre}</span>
@@ -105,7 +106,7 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
             <span aria-hidden="true">✕</span><span className="sr-only">{t.cerrar}</span>
           </button>
           <div className="account-head">
-            <Avatar address={address} size={88} />
+            <AvatarConFoto address={address} foto={member?.photo?.url} size={88} />
             <div>
               <h2 id={`${id}-titulo`}>{nombre}</h2>
               <p className="account-state" data-estado={state}><span className="account-dot" aria-hidden="true" />{estado}</p>
@@ -122,6 +123,7 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
           )}
 
           {member && "nickname" in member && <Apodo member={member} />}
+          {member && <FotoDeCuenta member={member} />}
           {member && !member.practice && typeof member.votes_hidden === "boolean" && <VotosOcultos member={member} />}
 
           <section aria-labelledby={`${id}-wallet`}>

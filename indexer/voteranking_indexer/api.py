@@ -660,7 +660,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         member = viewer(authorization)
         # `account`: qué sabe hacer este servidor con las cuentas. La web lo usa
         # para seguir funcionando con un lector que todavía no lo trae.
-        rules = {**forum.account_rules(), "images": images.describe()}
+        rules = {**forum.account_rules(), "images": images.offer(member)}
         if member is None:
             return {"member": None, "account": rules}
         # Su advertencia (o expulsión) por fingir ser muchos, si la tiene.
