@@ -79,6 +79,25 @@ export const EN: Textos = {
     utc: (fecha: string, local: string | null) => (local ? `${fecha} (UTC; your time: ${local})` : `${fecha} (UTC)`),
   },
 
+  /** La cuenta regresiva al cierre de la temporada (components/CierreDeTemporada.tsx). */
+  cierre: {
+    /** Mientras el navegador dice la hora. */
+    temporada: (n: number) => `Season ${n} is on`,
+    /** `tiempo` llega ya escrito: "69 días", "6 días y 23 horas". */
+    faltan: (n: number, tiempo: string) => `Season ${n} closes in ${tiempo}`,
+    /** Junta las dos medidas de `tiempo`. */
+    y: (a: string, b: string) => `${a} and ${b}`,
+    /** Con la fecha exacta ya escrita, en UTC y en la hora de quien visita. */
+    fecha: (fecha: string) => `Closes ${fecha}`,
+    cerrada: (n: number) => `Season ${n} is closed. Thanks for every vote.`,
+    teEspera: "Your free vote is still waiting for you.",
+    /** En la última hora. */
+    margen: "Your vote counts at the time the network confirms it, so leave yourself a few minutes.",
+    /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
+    porVotar: (n: number) => `${cuenta(n, "ranking still has", "rankings still have")} your free vote waiting.`,
+    elegir: "Pick one",
+  },
+
   cabecera: {
     saltar: "Skip to content",
     inicio: "voteRanking, home",
@@ -149,15 +168,6 @@ export const EN: Textos = {
       entrada:
         "You're the jury here. Vote on the order of what you love: every vote is written on-chain "
         + "for everyone to see. You don't need a wallet to explore, only to vote.",
-    },
-
-    /**
-     * El aviso de temporada. `faltan` son los días que faltan para el cierre
-     * (0 = cierra hoy) y `cierre` es el último día, ya escrito ("Feb 28, 2027").
-     */
-    temporada: (temporada: number, cierre: string, faltan: number) => {
-      if (faltan <= 0) return `Season ${temporada} closes today. It's the last day to vote.`;
-      return `Season ${temporada} is on through ${cierre}. ${dias(faltan)} left to vote.`;
     },
 
     granRanking: {
@@ -340,7 +350,6 @@ export const EN: Textos = {
     datos: {
       /** `rango` llega ya escrito ("Dec 1, 2026 – Feb 28, 2027"). */
       temporada: (n: number, rango: string) => `Season ${n}: ${rango}`,
-      quedan: (n: number) => `${dias(n)} left`,
       votosEnTotal: (n: number) => `${votos(n)} all-time`,
       votosEnTemporada: (n: number) => `${votos(n)} this season`,
     },
@@ -2258,6 +2267,56 @@ export const EN: Textos = {
     verComo: "View as",
     fiesta: "Close race",
     calma: "Calm week",
+  },
+  /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
+  fiestasPrueba: {
+    titulo: "The parties, as a test",
+    entrada: "Every party on the site, so you can see each one before its moment comes. Nothing here votes, and the vote counts are examples.",
+    pausa: "Animations are paused in this browser: the milestone parties show a still frame, and the others don’t play. The animations button is in the header.",
+    sonido: "Sound is off. Turn it on with the button in the header.",
+    voto: {
+      titulo: "When you vote",
+      entrada: "These play over the whole page. A tap or the Escape key ends them.",
+      nombres: {
+        firma: "Vote signed",
+        gratis: "Free vote confirmed",
+        pagado: "Paid vote confirmed",
+        maximo: "The biggest paid vote",
+        apoyo: "Thanks for your support",
+        despedida: "A topic says goodbye",
+        cierre: "The season closes",
+      },
+    },
+    hitos: {
+      titulo: "The seven milestone parties",
+      entrada: "From the smallest to the biggest, for when a ranking gathers a lot of votes.",
+      nombres: {
+        primeraGuirnalda: "First garland",
+        redoble: "Drumroll",
+        farolesYCohetes: "Lanterns and rockets",
+        saleLaMarimba: "Here comes the marimba",
+        feria: "The fair",
+        verbenaMayor: "The grand street party",
+        granPinata: "The great piñata",
+      },
+      ver: "Play",
+      detener: "Stop",
+      ejemplo: (n: number) => `Example: ${votos(n)}`,
+      /** El rótulo pintado en el cartel, bajo el número. */
+      rotulo: "votes",
+    },
+    cuenta: {
+      titulo: "The countdown",
+      entrada: "This is how it changes as the close gets near. The dates here are made up; the real one is on the home page and in every ranking.",
+      lejos: "69 days out",
+      semana: "The last week",
+      dia: "The last day",
+      final: "See the last 15 seconds",
+    },
+    teatro: {
+      titulo: "The theater piñata",
+      texto: "The home page party has its own page: {teatro:the theater}.",
+    },
   },
   /** La página de prueba de las animaciones (/animations, lib/escenas). */
   escenasPrueba: {

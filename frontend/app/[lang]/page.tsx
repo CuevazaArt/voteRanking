@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import Frases from "@/components/Frases";
 import Banderines from "@/components/Banderines";
 import CelebrationDemo from "@/components/CelebrationDemo";
+import CierreDeTemporada from "@/components/CierreDeTemporada";
 import DemoNotice from "@/components/DemoNotice";
 import GrandRanking from "@/components/GrandRanking";
 import { Enlace } from "@/components/Idioma";
@@ -12,7 +13,7 @@ import Teatro from "@/components/Teatro";
 import TimelineChart from "@/components/TimelineChart";
 import TrendCarousel from "@/components/TrendCarousel";
 import { fetchConfig, fetchHome, fetchRankings, fetchTimeline, fetchTrends } from "@/lib/api";
-import { daysLeft, lastDay, pretty } from "@/lib/explorer";
+import { pretty } from "@/lib/explorer";
 import { textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
 import { deTendencias } from "@/lib/siguiente";
@@ -48,7 +49,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const listed = rankings.data.filter((r) => !(r.community === general.community && r.ranking === general.ranking));
   const paradigm = config.data.paradigm;
   const current = trends.data.rankings.find((t) => t.season && t.season_ends_at);
-  const left = daysLeft(current?.season_ends_at);
   const { disputa, enlazaEjemplo } = await disputaParaEscenario(trends, rankings, lang);
   return (
     <>
@@ -56,14 +56,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <Banderines />
         <h1 id="titulo"><Frases texto={PORTADA.inicio.titulo} /></h1>
         <Teatro disputa={disputa} grande enlazaEjemplo={enlazaEjemplo} />
+        {/* Pegada al teatro: es donde se mira primero, y el último día manda. */}
+        {current?.season && <CierreDeTemporada endsAt={current.season_ends_at} season={current.season} conFecha className="season-banner" />}
         <p className="lead">{PORTADA.inicio.entrada}</p>
         <SearchBox big />
-        {current?.season && current.season_ends_at && left !== null && (
-          <p className="season-banner">
-            <span aria-hidden="true">🎉</span>{" "}
-            {PORTADA.temporada(current.season, lastDay(current.season_ends_at, t.localidad), left)}
-          </p>
-        )}
       </section>
 
       <DemoNotice show={demo} />

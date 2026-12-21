@@ -69,6 +69,25 @@ export const JA: Textos = {
     utc: (fecha: string, local: string | null) => (local ? `${fecha}（UTC、現地時間: ${local}）` : `${fecha}（UTC）`),
   },
 
+  /** La cuenta regresiva al cierre de la temporada (components/CierreDeTemporada.tsx). */
+  cierre: {
+    /** Mientras el navegador dice la hora. */
+    temporada: (n: number) => `シーズン${n}開催中`,
+    /** `tiempo` llega ya escrito: "69 días", "6 días y 23 horas". */
+    faltan: (n: number, tiempo: string) => `シーズン${n}の終了まであと${tiempo}`,
+    /** Junta las dos medidas de `tiempo`. */
+    y: (a: string, b: string) => `${a}${b}`,
+    /** Con la fecha exacta ya escrita, en UTC y en la hora de quien visita. */
+    fecha: (fecha: string) => `終了日時：${fecha}`,
+    cerrada: (n: number) => `シーズン${n}は終了しました。たくさんの投票をありがとうございました。`,
+    teEspera: "無料票がまだ残っています。あなたの1票を待っています。",
+    /** En la última hora. */
+    margen: "票はネットワークが承認した時刻で数えます。数分の余裕をもって投票しましょう。",
+    /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
+    porVotar: (n: number) => `${numero(n)}件のランキングが、あなたの無料票を待っています。`,
+    elegir: "ランキングを選ぶ",
+  },
+
   cabecera: {
     saltar: "本文へスキップ",
     inicio: "voteRankingのホーム",
@@ -138,12 +157,6 @@ export const JA: Textos = {
       entrada:
         "ここでは、決めるのはあなたです。好きなものの順位に投票しましょう。1票1票がブロックチェーンに刻まれ、"
         + "誰でも見られます。見てまわるだけならウォレットは不要。必要なのは投票するときだけです。",
-    },
-
-    /** `faltan` son los días que faltan (0 = cierra hoy); `cierre` llega ya escrito ("2027年2月28日"). */
-    temporada: (temporada: number, cierre: string, faltan: number) => {
-      if (faltan <= 0) return `シーズン${temporada}は今日で終了です。投票できるのは今日までです。`;
-      return `シーズン${temporada}開催中、${cierre}まで。投票できるのはあと${dias(faltan)}です。`;
     },
 
     granRanking: {
@@ -319,7 +332,6 @@ export const JA: Textos = {
     datos: {
       /** `rango` llega ya escrito ("2026年12月1日〜2027年2月28日"). */
       temporada: (n: number, rango: string) => `シーズン${n}：${rango}`,
-      quedan: (n: number) => `あと${dias(n)}`,
       votosEnTotal: (n: number) => `通算${votos(n)}`,
       votosEnTemporada: (n: number) => `今シーズン${votos(n)}`,
     },
@@ -2219,6 +2231,56 @@ export const JA: Textos = {
     verComo: "表示",
     fiesta: "接戦",
     calma: "穏やかな週",
+  },
+  /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
+  fiestasPrueba: {
+    titulo: "お祝いのテストページ",
+    entrada: "サイトのお祝いを、本番の前にすべて見られるページです。ここでは投票されません。票数は例です。",
+    pausa: "このブラウザでは動きを止めています。節目のお祝いは静止画で表示され、ほかのお祝いは表示されません。動きのボタンはページ上部にあります。",
+    sonido: "音はオフです。ページ上部のボタンでオンにできます。",
+    voto: {
+      titulo: "投票したとき",
+      entrada: "ページ全体の上に表示されます。タップするかEscキーを押すと終わります。",
+      nombres: {
+        firma: "投票に署名",
+        gratis: "無料票の承認",
+        pagado: "有料票の承認",
+        maximo: "いちばん大きな有料票",
+        apoyo: "応援ありがとう",
+        despedida: "テーマのお別れ",
+        cierre: "シーズンの終了",
+      },
+    },
+    hitos: {
+      titulo: "節目を祝う7つのお祭り",
+      entrada: "小さいものから大きいものまで。ランキングにたくさんの票が集まったときに登場します。",
+      nombres: {
+        primeraGuirnalda: "はじめてのガーランド",
+        redoble: "ドラムロール",
+        farolesYCohetes: "ちょうちんと花火",
+        saleLaMarimba: "マリンバの登場",
+        feria: "縁日",
+        verbenaMayor: "大きな街のお祭り",
+        granPinata: "大きなピニャータ",
+      },
+      ver: "再生",
+      detener: "停止",
+      ejemplo: (n: number) => `例：${votos(n)}`,
+      /** El rótulo pintado en el cartel, bajo el número. */
+      rotulo: "票",
+    },
+    cuenta: {
+      titulo: "カウントダウン",
+      entrada: "終了が近づくと、このように変わります。ここの日付は例です。本当の終了日時はトップページと各ランキングにあります。",
+      lejos: "69日前",
+      semana: "最後の1週間",
+      dia: "最終日",
+      final: "最後の15秒を見る",
+    },
+    teatro: {
+      titulo: "劇場のピニャータ",
+      texto: "トップページのお祝いには専用のページがあります：{teatro:劇場}。",
+    },
   },
   /** La página de prueba de las animaciones (/animations, lib/escenas). */
   escenasPrueba: {

@@ -133,13 +133,12 @@ test("español: los botones dicen lo que hacen", () => {
   assert.match(ES.portada.fiesta.celebrarFuerte, /^Celebrar /);
 });
 
-test("español: el aviso de temporada cuida el singular y el último día", () => {
-  const aviso = ES.portada.temporada;
-  assert.equal(aviso(1, "28 feb 2027", 77), "Temporada 1 en marcha, hasta el 28 feb 2027. Quedan 77 días para votar.");
-  assert.match(aviso(1, "28 feb 2027", 1), /Queda 1 día para votar\.$/);
-  assert.doesNotMatch(aviso(1, "28 feb 2027", 1), /Quedan 1/);
-  assert.equal(aviso(2, "31 may 2027", 0), "La temporada 2 cierra hoy. Es el último día para votar.");
-  assert.match(aviso(3, "31 ago 2027", 1200), /Quedan 1,200 días/);
+test("español: la cuenta del cierre se lee de corrido y cuida el singular", () => {
+  const c = ES.cierre;
+  assert.equal(c.faltan(1, ES.tiempo.dias(69)), "La temporada 1 cierra en 69 días");
+  assert.equal(c.faltan(1, c.y(ES.tiempo.dias(1), ES.tiempo.horas(1))), "La temporada 1 cierra en 1 día y 1 hora");
+  assert.equal(c.porVotar(12), "12 rankings todavía esperan tu voto gratis.");
+  assert.equal(c.porVotar(1), "1 ranking todavía espera tu voto gratis.");
 });
 
 test("español: los votos se cuentan en singular y en plural", () => {

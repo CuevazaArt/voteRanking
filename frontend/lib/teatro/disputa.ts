@@ -51,7 +51,8 @@ export const AJUSTES_DEL_TEATRO = {
   calidadDeOmision: "completa" as Calidad,
 };
 
-export type Calidad = "completa" | "ligera" | "quieta";
+export type { Calidad } from "../fiesta/calidad.ts";
+import type { Calidad } from "../fiesta/calidad.ts";
 
 export type Criterio = {
   dias: number;

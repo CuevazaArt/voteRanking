@@ -69,6 +69,25 @@ export const DE: Textos = {
     utc: (fecha: string, local: string | null) => (local ? `${fecha} (UTC; deine Ortszeit: ${local})` : `${fecha} (UTC)`),
   },
 
+  /** La cuenta regresiva al cierre de la temporada (components/CierreDeTemporada.tsx). */
+  cierre: {
+    /** Mientras el navegador dice la hora. */
+    temporada: (n: number) => `Saison ${n} läuft`,
+    /** `tiempo` llega ya escrito: "69 días", "6 días y 23 horas". */
+    faltan: (n: number, tiempo: string) => `Saison ${n}: noch ${tiempo} bis zum Schluss`,
+    /** Junta las dos medidas de `tiempo`. */
+    y: (a: string, b: string) => `${a} und ${b}`,
+    /** Con la fecha exacta ya escrita, en UTC y en la hora de quien visita. */
+    fecha: (fecha: string) => `Schluss am ${fecha}`,
+    cerrada: (n: number) => `Saison ${n} ist zu Ende. Danke für jede Stimme.`,
+    teEspera: "Deine Gratis-Stimme wartet noch auf dich.",
+    /** En la última hora. */
+    margen: "Deine Stimme zählt, sobald das Netzwerk sie bestätigt. Lass dir also ein paar Minuten Luft.",
+    /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
+    porVotar: (n: number) => (n === 1 ? "1 Ranking wartet noch auf deine Gratis-Stimme." : `${numero(n)} Rankings warten noch auf deine Gratis-Stimme.`),
+    elegir: "Eins aussuchen",
+  },
+
   cabecera: {
     saltar: "Zum Inhalt springen",
     inicio: "voteRanking, Startseite",
@@ -141,15 +160,6 @@ export const DE: Textos = {
       entrada:
         "Hier bist du die Jury. Bestimm die Reihenfolge von allem, was du liebst: Jede Stimme steht auf der "
         + "Blockchain, für alle sichtbar. Zum Erkunden brauchst du keine Wallet; nur zum Abstimmen.",
-    },
-
-    /**
-     * El aviso de temporada. `faltan` son los días que faltan para el cierre
-     * (0 = cierra hoy) y `cierre` es el último día, ya escrito ("28. Feb. 2027").
-     */
-    temporada: (temporada: number, cierre: string, faltan: number) => {
-      if (faltan <= 0) return `Saison ${temporada} endet heute. Letzter Tag zum Abstimmen.`;
-      return `Saison ${temporada} läuft bis zum ${cierre}. Noch ${dias(faltan)} zum Abstimmen.`;
     },
 
     granRanking: {
@@ -340,7 +350,6 @@ export const DE: Textos = {
     datos: {
       /** `rango` llega ya escrito ("1. Dez. 2026 bis 28. Feb. 2027"). */
       temporada: (n: number, rango: string) => `Saison ${n}: ${rango}`,
-      quedan: (n: number) => `Noch ${dias(n)}`,
       votosEnTotal: (n: number) => `${votos(n)} insgesamt`,
       votosEnTemporada: (n: number) => `${votos(n)} in dieser Saison`,
     },
@@ -2300,6 +2309,56 @@ export const DE: Textos = {
     verComo: "Ansehen als",
     fiesta: "Knappes Rennen",
     calma: "Ruhige Woche",
+  },
+  /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
+  fiestasPrueba: {
+    titulo: "Die Partys zum Ausprobieren",
+    entrada: "Alle Partys der Seite, damit du jede sehen kannst, bevor ihr Moment kommt. Hier wird nicht abgestimmt, und die Stimmenzahlen sind Beispiele.",
+    pausa: "Animationen sind in diesem Browser pausiert: Die Meilenstein-Partys zeigen ein Standbild, die anderen laufen nicht. Der Knopf für Animationen ist oben auf der Seite.",
+    sonido: "Der Ton ist aus. Du schaltest ihn mit dem Knopf oben auf der Seite ein.",
+    voto: {
+      titulo: "Wenn du abstimmst",
+      entrada: "Sie laufen über der ganzen Seite. Ein Tippen oder die Escape-Taste beendet sie.",
+      nombres: {
+        firma: "Stimme signiert",
+        gratis: "Gratis-Stimme bestätigt",
+        pagado: "Bezahlte Stimme bestätigt",
+        maximo: "Die größte bezahlte Stimme",
+        apoyo: "Danke für deine Unterstützung",
+        despedida: "Ein Thema verabschiedet sich",
+        cierre: "Die Saison endet",
+      },
+    },
+    hitos: {
+      titulo: "Die sieben Meilenstein-Partys",
+      entrada: "Von der kleinsten bis zur größten, für Rankings mit richtig vielen Stimmen.",
+      nombres: {
+        primeraGuirnalda: "Erste Girlande",
+        redoble: "Trommelwirbel",
+        farolesYCohetes: "Laternen und Raketen",
+        saleLaMarimba: "Die Marimba kommt",
+        feria: "Der Jahrmarkt",
+        verbenaMayor: "Das große Straßenfest",
+        granPinata: "Die große Piñata",
+      },
+      ver: "Abspielen",
+      detener: "Stoppen",
+      ejemplo: (n: number) => `Beispiel: ${votos(n)}`,
+      /** El rótulo pintado en el cartel, bajo el número. */
+      rotulo: "Stimmen",
+    },
+    cuenta: {
+      titulo: "Der Countdown",
+      entrada: "So verändert er sich, wenn das Ende näher rückt. Die Daten hier sind erfunden; das echte steht auf der Startseite und in jedem Ranking.",
+      lejos: "69 Tage vorher",
+      semana: "In der letzten Woche",
+      dia: "Am letzten Tag",
+      final: "Die letzten 15 Sekunden ansehen",
+    },
+    teatro: {
+      titulo: "Die Piñata im Theater",
+      texto: "Die Party der Startseite hat ihre eigene Seite: {teatro:das Theater}.",
+    },
   },
   /** La página de prueba de las animaciones (/animations, lib/escenas). */
   escenasPrueba: {

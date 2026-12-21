@@ -3,7 +3,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  daysLeft,
   describeRanking,
   displayName,
   duration,
@@ -79,10 +78,6 @@ test("temporadas: el fin no se incluye y se muestra en UTC", () => {
   assert.match(seasonRange("2026-12-01T00:00:00Z", null, ES), /sin fecha de fin/);
   // En cada idioma, con sus fechas y sus palabras.
   assert.equal(seasonRange("2026-12-01T00:00:00Z", "2027-03-01T00:00:00Z", EN), "Dec 1, 2026 – Feb 28, 2027");
-  const now = Date.parse("2027-02-27T12:00:00Z");
-  assert.equal(daysLeft("2027-03-01T00:00:00Z", now), 2);
-  assert.equal(daysLeft("2027-01-01T00:00:00Z", now), 0);
-  assert.equal(daysLeft(null, now), null);
 });
 
 test("duraciones en palabras", () => {

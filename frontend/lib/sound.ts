@@ -17,7 +17,7 @@ export type SoundName = "signed" | "confirmed" | Cue | "tick" | "farewell" | "th
  * Las voces de la identidad "Verbena" (docs/IDENTIDAD.md): una marimba de
  * madera, palmas y una sonaja. Sin voz, la nota suena con su onda tal cual.
  */
-export type Voice = "marimba" | "palma" | "sonaja";
+export type Voice = "marimba" | "palma" | "sonaja" | "trueno";
 
 export interface Note {
   /** Frecuencia en Hz. En palmas y sonaja no hay nota: es el color del ruido. */
@@ -79,6 +79,18 @@ export function fanfareNotes(power: number): Note[] {
     notes.push(palma(end));
   }
   return notes;
+}
+
+/**
+ * El trueno de los cohetes de la fiesta: un golpe grave y lejano y, detrás,
+ * el chisporroteo. Muy por debajo de la fanfarria: acompaña, no asusta.
+ * `times` son los segundos en que se abre cada cohete.
+ */
+export function thunderNotes(times: readonly number[]): Note[] {
+  return times.flatMap((at, i) => [
+    { freq: 150 - (i % 3) * 18, at, length: 0.38, gain: 0.13, wave: "sine" as const, voice: "trueno" as const },
+    sonaja(at + 0.16, 0.022), sonaja(at + 0.25, 0.018), sonaja(at + 0.37, 0.012),
+  ]);
 }
 
 /** Primer tiempo del voto, al firmar: dos notas que suben y dejan la frase abierta. */
@@ -318,6 +330,9 @@ function play(notes: Note[]) {
     } else if (note.voice === "palma") {
       // Varias manos: tres golpes de ruido casi juntos.
       for (const lag of [0, 0.012, 0.026]) burst(ctx, out, "bandpass", note.freq, 1.2, t + lag, note.gain, note.length);
+    } else if (note.voice === "trueno") {
+      burst(ctx, out, "lowpass", note.freq * 2.4, 0.8, t, note.gain * 2, note.length);
+      tone(ctx, out, "sine", note.freq * 0.5, t, note.gain, note.length * 0.7);
     } else if (note.voice === "sonaja") {
       burst(ctx, out, "highpass", note.freq, 0.7, t, note.gain, note.length);
     } else {
@@ -365,6 +380,11 @@ export function signedSound() {
 /** La fanfarria de un voto confirmado, si el sonido está encendido. */
 export function fanfare(power: number) {
   party("confirmed", () => fanfareNotes(power));
+}
+
+/** Los truenos de los cohetes, si el sonido está encendido. No avisa: la fanfarria ya lo hizo. */
+export function thunder(times: readonly number[]) {
+  if (soundEnabled()) play(thunderNotes(times));
 }
 
 /** Un sonido corto de la interfaz, solo si la persona los encendió. */

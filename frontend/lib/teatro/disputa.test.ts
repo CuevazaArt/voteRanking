@@ -200,7 +200,7 @@ test("la disputa de ejemplo toma el título y los nombres del idioma de la pági
 test("la fiesta mediana (Sale la marimba) se dibuja sin romperse y sus notas suenan con el teatro", async () => {
   const { default: Marimba } = await import("./marimba.ts");
   const f = Marimba.saleLaMarimba({ numero: "4", rotulo: "votes apart" });
-  assert.ok(f.dur > 10 && f.dur < 16);
+  assert.ok(f.dur >= 15 && f.dur <= 20, "dura más que la de antes (13.6 s) sin hacerse eterna");
   const llamadas: string[] = [];
   const textos: unknown[] = [];
   const ctx = new Proxy({} as Record<string, unknown>, {

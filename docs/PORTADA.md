@@ -59,6 +59,24 @@ El ranking general no entra en las tendencias: tiene su lugar arriba.
 
 **Carrusel:** las 6 tendencias con más puntaje. Cada lámina dura 4 segundos más una parte de 40 segundos proporcional a su puntaje, con tope de 12 segundos. Así lo más fuerte se queda unos 12 y lo demás pasa más breve. Los puntos de abajo son más anchos para las láminas que se quedan más.
 
+### La cuenta regresiva al cierre
+
+`components/CierreDeTemporada.tsx` y `lib/cierre.ts`. Dice cuánto falta para que cierre la votación, con la fecha que manda el lector (`season_ends_at` o `ends_at`). Un ranking sin fecha no muestra cuenta. Está pegada al teatro de la portada, en el ranking general, en cada ranking, en la hoja del voto y en "Mis votos". Sus etapas se ven en `/parties`.
+
+| Falta | Qué dice |
+|---|---|
+| Más de 7 días | Los días, discreta |
+| 7 días o menos | Días y horas, con color; si no se ha usado, "Tu voto gratis todavía te espera" |
+| Un día o menos | Horas y minutos, en grande |
+| Una hora o menos | Minutos y segundos, y que el voto cuenta a la hora en que la red lo confirma |
+| Los últimos 10 segundos | Un golpe de marimba por segundo, si el sonido está encendido |
+| Cero | "La temporada ya cerró" y la fiesta del cierre, para quien la vio llegar |
+
+- La fecha exacta va en UTC y, al lado, en la hora de quien visita. La temporada 1 cierra el 1 de marzo de 2027 a las 0:00 UTC: el 28 de febrero a las 18:00 en la Ciudad de México.
+- En los últimos dos días se corrige con la hora del servidor (`/api/clock`), por si el reloj del equipo anda mal.
+- El lector de pantalla solo la oye al cruzar un día, una hora, diez minutos, un minuto y el cierre.
+- "Mis votos" dice además en cuántos rankings sigue sin usarse el voto gratis.
+
 ## 5. Accesibilidad
 
 - El carrusel tiene botones de anterior, siguiente y pausa, y puntos para saltar a cada lámina; todos miden al menos 44 píxeles.
