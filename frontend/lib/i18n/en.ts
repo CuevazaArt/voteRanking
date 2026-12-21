@@ -31,9 +31,9 @@ const enumerar = (nombres: string[]) => {
 };
 const SITIO = {
   nombre: "voteRanking",
-  lema: "The awards show that never ends",
+  lema: "Rank what you love. Together, live.",
   /** El título de la pestaña del navegador en la portada. */
-  titulo: "voteRanking: the awards show that never ends",
+  titulo: "voteRanking: Rank what you love. Together, live.",
   descripcion:
     "Fan-voted rankings: public, open, and forever. "
     + "Pick the order of what you love; every vote is written on XRPL.",

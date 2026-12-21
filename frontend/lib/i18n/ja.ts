@@ -26,9 +26,9 @@ const minutos = (n: number) => cuenta(n, "分");
 const segundos = (n: number) => cuenta(n, "秒");
 const SITIO = {
   nombre: "voteRanking",
-  lema: "終わらない授賞式",
+  lema: "好きなものを、みんなで、ライブでランキング。",
   /** El título de la pestaña del navegador en la portada. */
-  titulo: "voteRanking：終わらない授賞式",
+  titulo: "voteRanking：好きなものを、みんなで、ライブでランキング。",
   descripcion:
     "ファンの投票で決まるランキング。ずっと公開されていて、誰でも参加できます。"
     + "好きなものの順位を選びましょう。1票1票がXRPLに記録されます。",

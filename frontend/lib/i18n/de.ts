@@ -21,9 +21,9 @@ const minutos = (n: number) => cuenta(n, "Minute", "Minuten");
 const segundos = (n: number) => cuenta(n, "Sekunde", "Sekunden");
 const SITIO = {
   nombre: "voteRanking",
-  lema: "Die Preisverleihung, die nie endet",
+  lema: "Ordne, was du liebst. Gemeinsam, live.",
   /** El título de la pestaña del navegador en la portada. */
-  titulo: "voteRanking: die Preisverleihung, die nie endet",
+  titulo: "voteRanking: Ordne, was du liebst. Gemeinsam, live.",
   descripcion:
     "Rankings, über die Fans abstimmen: öffentlich, offen und für immer. "
     + "Bestimm die Reihenfolge von allem, was du liebst – jede Stimme steht auf XRPL.",

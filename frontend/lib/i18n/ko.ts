@@ -22,9 +22,9 @@ const minutos = (n: number) => cuenta(n, "분");
 const segundos = (n: number) => cuenta(n, "초");
 const SITIO = {
   nombre: "voteRanking",
-  lema: "끝나지 않는 시상식",
+  lema: "좋아하는 것을 다 함께, 실시간으로 랭킹하세요.",
   /** El título de la pestaña del navegador en la portada. */
-  titulo: "voteRanking: 끝나지 않는 시상식",
+  titulo: "voteRanking: 좋아하는 것을 다 함께, 실시간으로 랭킹하세요.",
   descripcion:
     "팬들의 투표로 만드는 랭킹이에요. 누구나 볼 수 있고, 언제나 열려 있고, 영원히 남아요. "
     + "좋아하는 것들의 순위를 직접 정해 보세요. 모든 표는 XRPL에 기록돼요.",

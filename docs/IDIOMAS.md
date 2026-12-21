@@ -91,10 +91,14 @@ Acuerdos de la pasada de pulido del 15 de diciembre de 2026, para que los seis d
 
 Lo que la pasada de pulido dejó anotado para quien revise cada idioma. No son errores confirmados: son los puntos donde hace falta el oído de una persona nativa.
 
+**El lema, en los seis idiomas**
+
+- Juan eligió el 21 de diciembre de 2026 "Rank what you love. Together, live." y "Ordena lo que amas. Entre todos, en vivo.". En japonés, coreano, portugués y alemán es un borrador: 「好きなものを、みんなで、ライブでランキング。」, "좋아하는 것을 다 함께, 실시간으로 랭킹하세요.", "Ordene o que você ama. Juntos, ao vivo." y "Ordne, was du liebst. Gemeinsam, live.".
+
 **Inglés**
 
 - "Check the box" y las comas en serie siguen el uso de Estados Unidos; confirmar que esa es la variante que se quiere.
-- "The awards show that never ends" (título) y el tono de fiesta de la portada.
+- El tono de fiesta de la portada.
 
 **Japonés**
 

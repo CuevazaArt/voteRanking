@@ -258,3 +258,22 @@ for (const [nombre, ruta] of [["guia", "/en/guide/wallet"], ["contacto", "/en/co
     }
   });
 }
+
+for (const idioma of ["en", "es", "ja", "ko", "pt", "de"]) {
+  test(`/${idioma}: el lema cabe en la portada, también en un celular angosto`, async () => {
+    const pagina = await abrir(`/${idioma}`, CELULAR, null);
+    try {
+      for (const ancho of [390, 320]) {
+        await pagina.setViewportSize({ width: ancho, height: 844 });
+        const medida = await pagina.locator("h1#titulo").evaluate((h) => ({
+          renglones: Math.round(h.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(h).lineHeight)),
+          sobra: h.scrollWidth - h.clientWidth,
+        }));
+        assert.ok(medida.sobra <= 1 && medida.renglones <= 4, `${ancho} px: ${JSON.stringify(medida)}`);
+        await captura(pagina, `lema-${idioma}-${ancho}`);
+      }
+    } finally {
+      await pagina.context().close();
+    }
+  });
+}
