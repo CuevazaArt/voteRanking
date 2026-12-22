@@ -2369,6 +2369,7 @@ export const EN: Textos = {
       nueva: "It grew!",
       crecioCon: "Grew with {ranking}",
       avance: (objeto: string) => `Progress: ${minuscula(objeto)}`,
+      sonar: (objeto: string) => `Play the tune: ${minuscula(objeto)}`,
     },
     compartir: {
       boton: (objeto: string) => `Share: ${minuscula(objeto)}`,
@@ -2376,6 +2377,7 @@ export const EN: Textos = {
       leon: "My kitten just became a lion on voteRanking. What are you voting for?",
       estanteria: (n: number) => `This is my shelf after season ${n} on voteRanking. What are you voting for?`,
       pregunta: "What are you voting for?",
+      camino: "From sketch to party",
     },
     estanteria: {
       titulo: "Your shelf",
@@ -2399,7 +2401,7 @@ export const EN: Textos = {
       tope: (n: number) => `Each piece takes in up to ${pasos(n)} a day. Anything over that comes in on the following days.`,
       nunca: "What you earn is never taken away, missing a day costs you nothing, and nothing depends on luck.",
       jurado: (horas: number, fans: number) => `In the Jury Room, a post counts once it's still up after ${horas} hours and ${fans} different fans have supported it. Taking part never gives you votes.`,
-      dibujos: "The drawings are a first version.",
+      dibujos: "Every piece starts as a pencil sketch, turns to paper, takes color, comes alive, and ends in a party. Each one has its own tune, which grows with it.",
     },
     sellos: {
       titulo: "Your ranking stamps",
@@ -2416,6 +2418,35 @@ export const EN: Textos = {
       miEstanteria: "My shelf",
     },
     fiesta: { ya: "It's party week: voting or talking today makes the stove grow.", proxima: "The next party week starts on {fecha}." },
+  },
+
+  momento: {
+    /** Después de votar: el avatar del fan entra a la fiesta, y luego lo que ganó. */
+    entra: (apodo: string, nombre: string) => `${apodo} joins the party for ${nombre}.`,
+    premio: "What you won",
+    crecio: (objeto: string, etapa: string) => `${objeto} grew: now it's ${etapa}.`,
+    completa: (objeto: string) => `You finished it: ${minuscula(objeto)}!`,
+    cerca: (objeto: string, falta: string) => `${objeto}: ${falta}.`,
+    sello: (ranking: string) => `New stamp on your shelf: ${ranking}`,
+    estanteria: "See your shelf",
+    invita: "Thirteen pieces grow with your votes. See them on your shelf.",
+    practica: "Practice votes don't grow pieces. A real vote does.",
+    frase: {
+      campo: (nombre: string) => `Say something to ${nombre}`,
+      ayuda: "It shows in this ranking's comments, with your nickname.",
+      oculto: "Your votes are hidden on voteRanking, but this comment is public.",
+      publicar: "Post",
+      publicando: "Posting…",
+      publicada: "Posted!",
+      ver: "See the comments",
+    },
+  },
+
+  /** Junto a cada candidato: quién votó ahí (solo uno mismo) y quiénes hablan por él en los comentarios. */
+  voces: {
+    tuVoto: (nombre: string) => `Your vote is with ${nombre}`,
+    etiqueta: (n: number, nombre: string) => `${cuenta(n, "fan speaks", "fans speak")} up for ${nombre}`,
+    mas: (n: number) => `+${numero(n)}`,
   },
   cinta: {
     titulo: "Your Ranking Ribbon",
@@ -2540,6 +2571,8 @@ export const EN: Textos = {
   },
 
   teatro: {
+    /** Sobre el escenario, del lado de quien lleva el voto de la persona. */
+    tuLado: (nombre: string) => `You're with ${nombre}`,
     ceja: "The closest contest of the week",
     cejaCalma: "How this week's contest stands",
     cejaEjemplo: "A sample contest to show the stage",

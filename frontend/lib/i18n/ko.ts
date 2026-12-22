@@ -2347,6 +2347,7 @@ export const KO: Textos = {
       nueva: "자랐어요!",
       crecioCon: "{ranking} 덕분에 자랐어요",
       avance: (objeto: string) => `진행 상황: ${objeto}`,
+      sonar: (objeto: string) => `${objeto}의 멜로디 듣기`,
     },
     compartir: {
       boton: (objeto: string) => `공유: ${objeto}`,
@@ -2354,6 +2355,7 @@ export const KO: Textos = {
       leon: "voteRanking에서 제 아기 고양이가 사자가 됐어요. 당신은 무엇에 투표하나요?",
       estanteria: (n: number) => `voteRanking 시즌 ${n}을 마친 제 선반이에요. 당신은 무엇에 투표하나요?`,
       pregunta: "당신은 무엇에 투표하나요?",
+      camino: "스케치에서 축제까지",
     },
     estanteria: {
       titulo: "내 선반",
@@ -2377,7 +2379,7 @@ export const KO: Textos = {
       tope: (n: number) => `작품마다 하루에 ${pasos(n)}까지 더해져요. 넘친 걸음은 다음 날부터 이어서 더해져요.`,
       nunca: "얻은 것은 사라지지 않고, 쉬어도 손해가 없고, 운에 맡기는 것도 없어요.",
       jurado: (horas: number, fans: number) => `심사위원실의 글은 ${horas}시간 뒤에도 남아 있고 서로 다른 팬 ${fans}명이 지지하면 세요. 참여한다고 표가 생기지는 않아요.`,
-      dibujos: "그림은 첫 번째 버전이에요.",
+      dibujos: "모든 조각은 연필 스케치로 시작해 종이가 되고, 색을 입고, 살아 움직이다가 축제로 끝납니다. 조각마다 고유한 멜로디가 있고, 조각과 함께 자랍니다.",
     },
     sellos: {
       titulo: "내 랭킹 도장",
@@ -2394,6 +2396,35 @@ export const KO: Textos = {
       miEstanteria: "내 선반",
     },
     fiesta: { ya: "축제 주간이에요. 오늘 투표하거나 이야기하면 가스레인지가 자라요.", proxima: "다음 축제 주간은 {fecha}에 시작해요." },
+  },
+
+  momento: {
+    /** Después de votar: el avatar del fan entra a la fiesta, y luego lo que ganó. */
+    entra: (apodo: string, nombre: string) => `${apodo} 님이 ${nombre}의 파티에 들어왔어요.`,
+    premio: "이번에 얻은 것",
+    crecio: (objeto: string, etapa: string) => `${objeto}: 자라서 이제 ‘${etapa}’ 단계예요.`,
+    completa: (objeto: string) => `${objeto} 완성!`,
+    cerca: (objeto: string, falta: string) => `${objeto}: ${falta}.`,
+    sello: (ranking: string) => `선반에 새 스탬프: ${ranking}`,
+    estanteria: "내 선반 보기",
+    invita: "13개의 조각이 투표와 함께 자랍니다. 내 선반에서 확인하세요.",
+    practica: "연습 투표로는 조각이 자라지 않아요. 실제 투표로 자랍니다.",
+    frase: {
+      campo: (nombre: string) => `${nombre}에게 한마디`,
+      ayuda: "이 랭킹의 댓글에 닉네임과 함께 표시됩니다.",
+      oculto: "voteRanking에서 내 투표는 숨겨져 있지만, 이 댓글은 공개됩니다.",
+      publicar: "올리기",
+      publicando: "올리는 중…",
+      publicada: "올렸어요!",
+      ver: "댓글 보기",
+    },
+  },
+
+  /** Junto a cada candidato: quién votó ahí (solo uno mismo) y quiénes hablan por él en los comentarios. */
+  voces: {
+    tuVoto: (nombre: string) => `내 표는 ${nombre}에게 있어요`,
+    etiqueta: (n: number, nombre: string) => `팬 ${numero(n)}명이 ${nombre} 편에서 말하고 있어요`,
+    mas: (n: number) => `+${numero(n)}`,
   },
   cinta: {
     titulo: "나의 Ranking Ribbon",
@@ -2517,6 +2548,8 @@ export const KO: Textos = {
   },
 
   teatro: {
+    /** Sobre el escenario, del lado de quien lleva el voto de la persona. */
+    tuLado: (nombre: string) => `${nombre} 편이에요`,
     ceja: "이번 주 가장 치열한 대결",
     cejaCalma: "이번 주 대결 현황",
     cejaEjemplo: "무대를 보여 주는 예시 대결",

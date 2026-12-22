@@ -2358,6 +2358,7 @@ export const PT: Textos = {
       nueva: "Cresceu!",
       crecioCon: "Cresceu com {ranking}",
       avance: (objeto: string) => `Progresso: ${minuscula(objeto)}`,
+      sonar: (objeto: string) => `Tocar a melodia: ${minuscula(objeto)}`,
     },
     compartir: {
       boton: (objeto: string) => `Compartilhar: ${minuscula(objeto)}`,
@@ -2365,6 +2366,7 @@ export const PT: Textos = {
       leon: "Meu gatinho já virou leão no voteRanking. E você, vota em quê?",
       estanteria: (n: number) => `Assim ficou minha estante na temporada ${n} do voteRanking. E você, vota em quê?`,
       pregunta: "E você, vota em quê?",
+      camino: "Do esboço à festa",
     },
     estanteria: {
       titulo: "Sua estante",
@@ -2388,7 +2390,7 @@ export const PT: Textos = {
       tope: (n: number) => `Cada peça recebe até ${pasos(n)} por dia. O que passar disso entra nos dias seguintes.`,
       nunca: "O que você ganha não é tirado, faltar não custa nada e nada depende da sorte.",
       jurado: (horas: number, fans: number) => `Na Sala do júri, uma mensagem conta quando continua visível depois de ${horas} horas e ${fans} fãs diferentes a apoiaram. Participar nunca dá votos.`,
-      dibujos: "Os desenhos são uma primeira versão.",
+      dibujos: "Cada peça começa como um esboço a lápis, vira papel, ganha cor, ganha vida e termina em festa. Cada uma tem a sua melodia, que cresce com ela.",
     },
     sellos: {
       titulo: "Selos dos seus rankings",
@@ -2405,6 +2407,35 @@ export const PT: Textos = {
       miEstanteria: "Minha estante",
     },
     fiesta: { ya: "É semana de festa: votar ou conversar hoje faz o fogão crescer.", proxima: "A próxima semana de festa começa em {fecha}." },
+  },
+
+  momento: {
+    /** Después de votar: el avatar del fan entra a la fiesta, y luego lo que ganó. */
+    entra: (apodo: string, nombre: string) => `${apodo} entra na festa por ${nombre}.`,
+    premio: "O que você ganhou",
+    crecio: (objeto: string, etapa: string) => `${objeto} cresceu: chegou a ${etapa}.`,
+    completa: (objeto: string) => `Você terminou: ${minuscula(objeto)}!`,
+    cerca: (objeto: string, falta: string) => `${objeto}: ${falta}.`,
+    sello: (ranking: string) => `Selo novo na sua estante: ${ranking}`,
+    estanteria: "Ver sua estante",
+    invita: "Treze peças crescem com os seus votos. Veja na sua estante.",
+    practica: "Votos de treino não fazem as peças crescerem. Um voto de verdade, sim.",
+    frase: {
+      campo: (nombre: string) => `Diga algo para ${nombre}`,
+      ayuda: "Aparece nos comentários deste ranking, com o seu apelido.",
+      oculto: "Seus votos estão ocultos no voteRanking, mas este comentário é público.",
+      publicar: "Publicar",
+      publicando: "Publicando…",
+      publicada: "Publicado!",
+      ver: "Ver os comentários",
+    },
+  },
+
+  /** Junto a cada candidato: quién votó ahí (solo uno mismo) y quiénes hablan por él en los comentarios. */
+  voces: {
+    tuVoto: (nombre: string) => `Seu voto está com ${nombre}`,
+    etiqueta: (n: number, nombre: string) => `${cuenta(n, "fã fala", "fãs falam")} por ${nombre}`,
+    mas: (n: number) => `+${numero(n)}`,
   },
   cinta: {
     titulo: "Seu Ranking Ribbon",
@@ -2529,6 +2560,8 @@ export const PT: Textos = {
   },
 
   teatro: {
+    /** Sobre el escenario, del lado de quien lleva el voto de la persona. */
+    tuLado: (nombre: string) => `Você está com ${nombre}`,
     ceja: "A disputa mais acirrada da semana",
     cejaCalma: "Como está a disputa da semana",
     cejaEjemplo: "Uma disputa de exemplo para estrear o palco",
