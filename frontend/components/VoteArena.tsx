@@ -25,6 +25,8 @@ import { Enlace, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
 import { FraseDeCarrera, rivalidadCorta } from "./Rivalidad";
+import Avatar from "./Avatar";
+import { useVoces, VocesDe } from "./Voces";
 import VoteSheet, { type ConfirmRequest } from "./VoteSheet";
 import { useWallet } from "./WalletProvider";
 
@@ -219,6 +221,8 @@ export default function VoteArena({
     [community, ranking, targetRow, siguienteDe, siguientes],
   );
   const sharedRow = shown.find((r) => r.candidate === shared) ?? null;
+  // Junto a cada candidato, quiénes hablan por él en los comentarios (solo en la página del ranking).
+  const voces = useVoces(community, ranking, Boolean(conCinta));
 
   if (season === null) {
     return (
@@ -282,7 +286,11 @@ export default function VoteArena({
                          data-leader={r.position === 1 && r.votes > 0 ? "true" : undefined}
                          data-highlight={highlight === r.candidate ? "true" : undefined}>
                 <span className="arena-place">{todos.comun.lugar(r.rank)}</span>
-                <span className="arena-img"><PostuladoImagen slug={r.candidate} size={52} /></span>
+                <span className="arena-img">
+                  <PostuladoImagen slug={r.candidate} size={52} />
+                  {/* Su avatar, pegado a su elección. Solo lo ve quien votó. */}
+                  {mine && wallet.address && <span className="arena-yo" aria-hidden="true"><Avatar address={wallet.address} size={24} /></span>}
+                </span>
                 <span className="arena-name">
                   {name}
                   {mine && (
@@ -292,6 +300,7 @@ export default function VoteArena({
                   )}
                   {rival && <span className="arena-rival">{rivalidadCorta(rival, p.rivalidad)}</span>}
                   {rowNote && <span className="arena-note">{rowNote(r)}</span>}
+                  <VocesDe voces={voces[r.candidate]} nombre={name} />
                 </span>
                 <span className="arena-votes"><AnimatedNumber value={r.votes} unidad={todos.comun.unidadDeVotos} /></span>
                 <span className="arena-bar" aria-hidden="true">

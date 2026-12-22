@@ -13,6 +13,7 @@ import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import { FanArt, useFanArt } from "@/components/Fotos";
 import Reacciones from "@/components/Reacciones";
 import { useTraducible } from "@/components/Traducible";
+import { VOZ_NUEVA } from "@/components/Voces";
 import {
   juntar, quedan, rutaDeComentario, type Comentario, type PaginaDeComentarios,
 } from "@/lib/comentarios";
@@ -64,6 +65,12 @@ export default function RankingComments({ community, ranking, titulo }: {
 
   // Al entrar o salir cambia lo que se ve (lo propio, lo oculto para el equipo).
   useEffect(() => { void cargar(); }, [cargar, member]);
+  // Una frase dejada al votar (components/MomentoDelFan.tsx) también es un comentario de aquí.
+  useEffect(() => {
+    const alLlegar = () => void cargar();
+    window.addEventListener(VOZ_NUEVA, alLlegar);
+    return () => window.removeEventListener(VOZ_NUEVA, alLlegar);
+  }, [cargar]);
 
   // La respuesta recién publicada: se lleva a la persona a ella.
   useEffect(() => {

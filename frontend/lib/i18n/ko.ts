@@ -2401,6 +2401,7 @@ export const KO: Textos = {
   momento: {
     /** Después de votar: el avatar del fan entra a la fiesta, y luego lo que ganó. */
     entra: (apodo: string, nombre: string) => `${apodo} 님이 ${nombre}의 파티에 들어왔어요.`,
+    entraTu: (nombre: string) => `${nombre}의 파티에 들어왔어요.`,
     premio: "이번에 얻은 것",
     crecio: (objeto: string, etapa: string) => `${objeto}: 자라서 이제 ‘${etapa}’ 단계예요.`,
     completa: (objeto: string) => `${objeto} 완성!`,

@@ -1,0 +1,203 @@
+/* El arte de las misiones y el momento del fan después de votar
+   (docs/MISIONES.md, "El arte"; docs/MOMENTO_DEL_FAN.md). Va en su propio
+   archivo, cargado después de globals.css, para no cruzarse con el estilo
+   general del sitio. Usa sus colores (las variables de :root): si el sitio
+   cambia de disfraz por temporada, esto cambia con él. */
+
+/* ---- Cómo se mueve una pieza con vida (lib/misiones/arte/formas.ts, `Movimiento`) ----
+   Mecer, flotar y latir ya están en globals.css. Con las animaciones en pausa
+   todo queda quieto y a la vista: ninguna capa se esconde al detenerse. */
+.mision-girar { animation: mision-girar 16s linear infinite; }
+.mision-parpadear { animation: mision-parpadear 4.6s ease-in-out infinite; }
+.mision-brillar { animation: mision-brillar 1.9s ease-in-out infinite alternate; }
+.mision-humo { animation: mision-humo 3.3s ease-out infinite; }
+.mision-andar { animation: mision-andar 3.2s ease-in-out infinite alternate; }
+.mision-caer { animation: mision-caer 1.9s ease-in infinite; }
+.mision-temblar { animation: mision-temblar 0.7s ease-in-out infinite alternate; }
+@keyframes mision-girar { to { transform: rotate(360deg); } }
+@keyframes mision-parpadear { 0%, 91%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.12); } }
+@keyframes mision-brillar { from { opacity: calc(var(--o, 1) * 0.3); transform: scale(0.82); } to { opacity: var(--o, 1); transform: scale(1.04); } }
+@keyframes mision-humo {
+  0% { transform: translateY(2px) scale(0.7); opacity: 0; }
+  25% { opacity: var(--o, 1); }
+  100% { transform: translateY(-7px) scale(1.2); opacity: 0; }
+}
+@keyframes mision-andar { from { transform: translateX(-1.4px); } to { transform: translateX(2.4px); } }
+@keyframes mision-caer {
+  0% { transform: translateY(-2px); opacity: 0; }
+  20% { opacity: var(--o, 1); }
+  100% { transform: translateY(6px); opacity: 0; }
+}
+@keyframes mision-temblar { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg) translateY(-0.6px); } }
+
+/* La pieza que acaba de crecer, o la que está sonando, da un brinco. */
+.mision[data-nueva] .mision-dibujo, .mision[data-sonando] .mision-dibujo, .premio-pieza[data-nueva] .mision-dibujo {
+  animation: mision-brinco 0.9s var(--ease) 2;
+}
+@keyframes mision-brinco {
+  0%, 100% { transform: none; }
+  30% { transform: translateY(-9%) scale(1.08, 0.94); }
+  60% { transform: translateY(0) scale(0.95, 1.06); }
+}
+
+/* ---- El árbol de logros ---- */
+/* El pedestal madura con la pieza: papel cuadriculado para el boceto, mesa de
+   recortes para el papel, el color de su rama, un halo cuando tiene vida y
+   rayos de fiesta cuando está terminada. */
+.mision .mision-pedestal {
+  position: relative; isolation: isolate; align-content: center; padding-bottom: 12px;
+  background: var(--panel); border: 2px dashed var(--line-campo); transition: border-color 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+.mision[data-etapa="1"] .mision-pedestal {
+  border-style: solid; border-color: var(--line);
+  background:
+    repeating-linear-gradient(0deg, rgba(196, 185, 221, 0.13) 0 1px, transparent 1px 13px),
+    repeating-linear-gradient(90deg, rgba(196, 185, 221, 0.13) 0 1px, transparent 1px 13px), var(--bg);
+}
+.mision[data-etapa="2"] .mision-pedestal { border-style: solid; border-color: var(--line-campo); background: var(--bg-3); box-shadow: 3px 4px 0 rgba(7, 4, 26, 0.5); }
+.mision[data-etapa="3"] .mision-pedestal { border-style: solid; border-color: var(--rama); background: color-mix(in srgb, var(--rama) 16%, var(--bg-2)); }
+.mision[data-etapa="4"] .mision-pedestal {
+  border-style: solid; border-color: var(--rama); background: color-mix(in srgb, var(--rama) 20%, var(--bg-2));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--rama) 28%, transparent), 0 0 22px color-mix(in srgb, var(--rama) 45%, transparent);
+  animation: pedestal-halo 2.6s ease-in-out infinite alternate;
+}
+.mision[data-etapa="5"] .mision-pedestal {
+  border: 3px solid var(--cempasuchil); background: var(--bg-3);
+  box-shadow: 0 0 0 4px rgba(255, 181, 46, 0.25), 0 0 26px rgba(255, 181, 46, 0.5);
+}
+.mision[data-etapa="5"] .mision-pedestal::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 181, 46, 0.34) 0 12deg, transparent 12deg 30deg);
+  animation: pedestal-rayos 26s linear infinite;
+}
+.arbol-raiz .mision { --rama: var(--cempasuchil); }
+@keyframes pedestal-halo { from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--rama) 20%, transparent), 0 0 10px color-mix(in srgb, var(--rama) 30%, transparent); } }
+@keyframes pedestal-rayos { to { transform: rotate(360deg); } }
+
+/* Los cinco peldaños bajo la pieza: cuántas etapas lleva. Adorno: la etapa va escrita al lado. */
+.mision-peldanos { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); display: flex; gap: 4px; }
+.mision-peldanos i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--line-campo); background: var(--bg); }
+.mision-peldanos i[data-hecho] { border-color: var(--rama); background: var(--rama); }
+.mision[data-etapa="5"] .mision-peldanos i { border-color: var(--cempasuchil); background: var(--cempasuchil); }
+
+/* Las ramas: una enredadera que se pinta cuando la pieza de abajo ya se abrió. */
+.arbol-ramas .mision + .mision::before { border-left: 4px dotted var(--line-campo); }
+.arbol-ramas .mision + .mision[data-estado="open"]::before { border-left: 4px solid var(--rama); }
+.arbol-ramas .mision + .mision[data-estado="open"]::after {
+  content: ""; position: absolute; left: 58px; top: -20px; width: 16px; height: 10px; border-radius: 0 10px 0 10px;
+  background: var(--rama); transform: rotate(-24deg); transform-origin: 8px 10px;
+}
+.arbol-ramas h2 { display: flex; align-items: center; gap: 10px; }
+.rama-emblema { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--rama) 22%, var(--bg-2)); border: 2px solid var(--rama); }
+.rama-emblema svg { display: block; }
+/* El tronco, de la raíz a las ramas. */
+.arbol .arbol-ramas::before { content: none; }
+.arbol-tronco { display: block; width: 100%; height: 46px; margin: 0 0 -28px; overflow: visible; }
+.arbol-tronco path { fill: none; stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.arbol-tronco .tronco-ancho { display: none; }
+@media (min-width: 760px) {
+  .arbol-tronco .tronco-ancho { display: block; }
+  .arbol-tronco .tronco-angosto { display: none; }
+}
+.arbol .arbol-ramas { margin-top: 0; }
+
+/* El botón que toca la tonada de la pieza. */
+.mision-sonar { display: inline-flex; align-items: center; gap: 6px; }
+.mision-sonar svg { flex: none; }
+.mision-acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* La muestra de las cinco etapas, lado a lado, para quien todavía no entra. */
+.mision-cinco { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.mision-cinco li { display: grid; justify-items: center; gap: 2px; text-align: center; font-size: 0.82rem; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.mision-cinco li[data-elegida] { color: var(--cempasuchil); }
+.mision-cinco .mision-dibujo { width: 100%; max-width: 84px; }
+
+/* ---- El momento del fan: después de votar (components/MomentoDelFan.tsx) ---- */
+.momento-escena {
+  position: relative; height: 150px; margin: 0 -18px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--accent, var(--jacaranda)) 34%, transparent) 0%, transparent 62%);
+}
+/* El reflector. */
+.momento-luz {
+  position: absolute; left: 50%; top: -12px; width: 250px; height: 172px; transform: translateX(-50%); z-index: -1;
+  background: linear-gradient(180deg, rgba(255, 244, 228, 0.3), rgba(255, 244, 228, 0.03));
+  clip-path: polygon(41% 0, 59% 0, 100% 100%, 0 100%);
+}
+.momento-rayos {
+  position: absolute; left: 50%; top: 50%; width: 420px; height: 420px; margin: -210px 0 0 -210px; z-index: -2; border-radius: 50%; opacity: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 181, 46, 0.3) 0 10deg, transparent 10deg 24deg); transition: opacity 0.8s var(--ease);
+}
+.momento[data-completo] .momento-rayos { opacity: 1; animation: pedestal-rayos 30s linear infinite; }
+.momento-tarima {
+  position: absolute; left: 50%; bottom: 10px; width: min(300px, 78%); height: 14px; transform: translateX(-50%); border-radius: 999px;
+  background: var(--accent, var(--jacaranda)); box-shadow: 0 5px 0 rgba(7, 4, 26, 0.55);
+}
+.momento-favorito, .momento-fan { position: absolute; bottom: 22px; left: 50%; display: block; }
+.momento-favorito { margin-left: -24px; }
+.momento-favorito .pimg, .momento-favorito svg { display: block; border-radius: 18px; }
+.momento-fan { margin-left: -92px; z-index: 1; }
+.momento-fan .avatar { display: block; border-radius: 50%; border: 3px solid var(--text); box-shadow: 0 4px 0 rgba(7, 4, 26, 0.5); }
+/* Los brazos con que abraza a su favorito. */
+.momento-brazos { position: absolute; left: 44px; top: 26px; overflow: visible; }
+.momento-corazon { position: absolute; left: 62px; top: -8px; }
+.momento-globo {
+  position: absolute; left: calc(50% - 150px); top: 8px; max-width: 132px; padding: 5px 9px; border-radius: 12px 12px 12px 2px;
+  background: var(--text); color: var(--tinta); font-size: 0.82rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.momento-dice { font-weight: 700; }
+
+/* Lo que ganó. */
+.premio { display: grid; gap: 10px; padding: 12px; border-radius: var(--radius); border: 2px solid var(--cempasuchil); background: rgba(255, 181, 46, 0.08); }
+.premio h3 { margin: 0; font-size: 1.05rem; }
+.premio ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.premio li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 4px 12px; align-items: center; }
+.premio-pieza { position: relative; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--bg-3); border: 2px solid var(--line-campo); }
+.premio-pieza[data-nueva] { border-color: var(--cempasuchil); box-shadow: 0 0 18px rgba(255, 181, 46, 0.45); }
+.premio-pieza .premio-antes { position: absolute; inset: 0; display: grid; place-items: center; animation: premio-se-va 0.9s var(--ease) 0.5s both; }
+.premio-pieza .premio-ahora { animation: premio-llega 0.9s var(--ease) 0.5s both; }
+@keyframes premio-se-va { to { opacity: 0; transform: scale(0.6) rotate(-14deg); } }
+@keyframes premio-llega { from { opacity: 0; transform: scale(0.5) rotate(10deg); } 60% { transform: scale(1.14); } }
+.premio-dato { min-width: 0; display: grid; gap: 4px; }
+.premio-dato strong { overflow-wrap: anywhere; }
+.premio-dato .mision-barra { --rama: var(--cempasuchil); }
+.premio-sello { position: relative; display: grid; place-items: center; width: 76px; height: 76px; }
+.premio-sello .pimg, .premio-sello > svg:first-child { border-radius: 14px; transform: rotate(-7deg); outline: 2px dashed var(--cempasuchil); outline-offset: 3px; }
+.premio-sello .avatar { position: absolute; right: -2px; bottom: -2px; border-radius: 50%; border: 2px solid var(--bg); }
+.premio-invita { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: center; }
+
+/* Una frase para su favorito. */
+.frase { display: grid; gap: 6px; }
+.frase label { font-weight: 700; }
+.frase-fila { display: flex; gap: 8px; }
+.frase-fila input { flex: 1; min-width: 0; }
+.frase .note { margin: 0; }
+
+/* ---- Junto a cada candidato: tu avatar y las voces de quienes hablan por él ---- */
+.arena-img { position: relative; }
+.arena-yo { position: absolute; right: -8px; bottom: -6px; display: block; line-height: 0; animation: voz-llega 0.5s var(--ease) backwards; }
+.arena-yo .avatar { border-radius: 50%; border: 2px solid var(--text); }
+.voces { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-weight: 400; font-size: 0.88rem; color: var(--muted); text-decoration: none; min-height: 28px; max-width: 100%; }
+.voces:hover .voces-frase, .voces:focus-visible .voces-frase { text-decoration: underline; }
+.voces-caras { flex: none; display: flex; align-items: center; }
+.voces-caras .avatar { border-radius: 50%; border: 2px solid var(--bg-2); margin-left: -7px; }
+.voces-caras .avatar:first-child { margin-left: 0; }
+.voces-mas { margin-left: 4px; font-weight: 700; color: var(--text); }
+.voces-frase { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.voces-frase::before { content: "“"; }
+.voces-frase::after { content: "”"; }
+@keyframes voz-llega { from { transform: scale(0) rotate(-30deg); } 70% { transform: scale(1.2); } }
+
+/* En el teatro: de qué lado está el voto de la persona. */
+.teatro-tulado {
+  position: absolute; left: 12px; top: 10px; z-index: 1; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 4px 12px 4px 4px;
+  border-radius: 999px; background: rgba(26, 20, 48, 0.86); border: 2px solid var(--cempasuchil); font-weight: 700; font-size: 0.9rem; max-width: calc(100% - 24px);
+}
+.teatro-tulado .avatar { flex: none; border-radius: 50%; }
+.teatro-tulado span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (forced-colors: active) {
+  .mision .mision-pedestal, .premio, .premio-pieza, .teatro-tulado { border: 2px solid CanvasText; }
+  .mision-peldanos i[data-hecho] { background: Highlight; border-color: Highlight; }
+  .momento-globo { border: 1px solid CanvasText; }
+}

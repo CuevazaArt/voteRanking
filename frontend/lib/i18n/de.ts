@@ -2463,6 +2463,7 @@ export const DE: Textos = {
   momento: {
     /** Después de votar: el avatar del fan entra a la fiesta, y luego lo que ganó. */
     entra: (apodo: string, nombre: string) => `${apodo} kommt für ${nombre} zur Party.`,
+    entraTu: (nombre: string) => `Du kommst für ${nombre} zur Party.`,
     premio: "Das hast du gewonnen",
     crecio: (objeto: string, etapa: string) => `${objeto} ist gewachsen: jetzt ${etapa}.`,
     completa: (objeto: string) => `Geschafft: ${objeto}!`,

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { celebrateConfirmed, celebrateSigned, prepareParty } from "@/lib/celebrate";
 import { displayName, duration, pretty } from "@/lib/explorer";
+import { colorEn } from "@/lib/palette";
 import { conVotos, rivalidad } from "@/lib/rivalidad";
 import { placeShown } from "@/lib/places";
 import { destino, foroDe, type Sugerencia } from "@/lib/siguiente";
@@ -12,6 +13,7 @@ import {
 } from "@/lib/vote";
 import type { SignPrompt } from "@/lib/wallets";
 import CintaTrasVotar from "./CintaTrasVotar";
+import { EscenaDelFan, PremioDelFan, useMomento } from "./MomentoDelFan";
 import CierreDeTemporada from "./CierreDeTemporada";
 import { PanelDeRedes } from "./Compartir";
 import EnlacesDeXaman from "./EnlacesDeXaman";
@@ -102,6 +104,10 @@ export default function VoteSheet({
   }, [step, candidate, connected]);
 
   const practice = wallet.connector.practice;
+  const momento = useMomento({
+    abierta: Boolean(candidate), activo: step === "done" && Boolean(verdict), fuerza: verdict ? celebrationPower(verdict) : 1,
+    community, ranking, fiestaAcabo, practica: Boolean(practice),
+  });
   const name = row ? displayName(row) : "";
   const nameOf = (slug: string | null | undefined) => {
     const found = rows.find((r) => r.candidate === slug);
@@ -144,7 +150,8 @@ export default function VoteSheet({
       // Segundo tiempo: la cadena lo confirmó.
       setStep("done");
       medir(choice.action === "paid" ? "vote_paid" : "vote_free", choice.action);
-      void celebrateConfirmed(celebrationPower(outcome)).then(() => { if (live()) setFiestaAcabo(true); });
+      // Con la fiesta encima entra su avatar y sale lo que ganó (MomentoDelFan); al terminar, el Ribbon.
+      void celebrateConfirmed(celebrationPower(outcome), momento.otroVoto()).then(() => { if (live()) setFiestaAcabo(true); });
     } catch (err) {
       medir("vote_failed", "error");
       if (live()) { setStep("choose"); setError(decir(err, t.errores.firma)); }
@@ -192,7 +199,9 @@ export default function VoteSheet({
               </li>
             ))}
           </ol>
-          <span className="sheet-img"><PostuladoImagen slug={row.candidate} size={96} /></span>
+          {step === "done" && verdict
+            ? <EscenaDelFan momento={momento} slug={row.candidate} nombre={name} color={colorEn(colores, row.candidate)} />
+            : <span className="sheet-img"><PostuladoImagen slug={row.candidate} size={96} /></span>}
           <h2 id="voto-titulo" ref={heading} tabIndex={-1}>
             {step === "done" ? t.titulo.confirmado : step === "rejected" ? t.titulo.rechazado : t.titulo.votarPor(name)}
           </h2>
@@ -265,6 +274,11 @@ export default function VoteSheet({
             {error && <p className="sheet-error">{error}</p>}
             {wallet.error && !wallet.account && <p className="sheet-error">{wallet.error}</p>}
           </div>
+
+          {step === "done" && verdict && (
+            <PremioDelFan momento={momento} community={community} ranking={ranking} candidate={row.candidate} nombre={name}
+                          practica={Boolean(practice)} alSalir={salir} />
+          )}
 
           {step === "done" && verdict && (
             <CintaTrasVotar

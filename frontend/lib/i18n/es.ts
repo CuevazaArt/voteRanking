@@ -2470,6 +2470,7 @@ export const ES = {
   momento: {
     /** Después de votar: el avatar del fan entra a la fiesta, y luego lo que ganó. */
     entra: (apodo: string, nombre: string) => `${apodo} entra a la fiesta por ${nombre}.`,
+    entraTu: (nombre: string) => `Entras a la fiesta por ${nombre}.`,
     premio: "Lo que ganaste",
     crecio: (objeto: string, etapa: string) => `${objeto} creció: llegó a ${etapa}.`,
     completa: (objeto: string) => `¡Terminaste: ${minuscula(objeto)}!`,

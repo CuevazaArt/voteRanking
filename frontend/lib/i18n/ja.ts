@@ -2385,6 +2385,7 @@ export const JA: Textos = {
   momento: {
     /** Después de votar: el avatar del fan entra a la fiesta, y luego lo que ganó. */
     entra: (apodo: string, nombre: string) => `${apodo}さんが${nombre}のパーティーに参加しました。`,
+    entraTu: (nombre: string) => `${nombre}のパーティーに参加しました。`,
     premio: "今回の成果",
     crecio: (objeto: string, etapa: string) => `${objeto}が育ちました：「${etapa}」になりました。`,
     completa: (objeto: string) => `${objeto}が完成しました！`,

@@ -87,3 +87,11 @@ export default function Identidad({ address, size = 24, conDireccion = false }: 
     </span>
   );
 }
+
+/** Solo la cara de una wallet: su foto o su criatura, o la silueta de quien ya no tiene cuenta. Es adorno: el nombre va aparte. */
+export function Cara({ address, size = 24 }: { address: string; size?: number }) {
+  const apodo = useApodo(address);
+  const foto = useFoto(address);
+  const sinCuenta = !apodo && Boolean(guardados.get(address)?.sinCuenta);
+  return <AvatarConFoto address={sinCuenta ? null : address} foto={foto} size={size} />;
+}

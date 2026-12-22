@@ -74,8 +74,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ card
   return dibujar(
     <TarjetaDePieza
       pieza={pieza.piece} etapa={pieza.stage} nombre={nombre} objeto={objeto} letrero={letrero} ranking={ranking}
-      dueno={dueno} pregunta={pregunta}
-    />, [fijos, objeto, letrero].join(""), [nombre, ranking ?? "", "voteRanking · ", sitioALaVista()].join(""));
+      camino={t.compartir.camino} dueno={dueno} pregunta={pregunta}
+    />, [fijos, objeto, letrero].join(""), [nombre, ranking ?? "", t.compartir.camino, "voteRanking · ", sitioALaVista()].join(""));
 }
 
 async function dibujar(tarjeta: React.ReactElement, gruesas: string, medias: string) {

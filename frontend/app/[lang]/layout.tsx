@@ -1,4 +1,5 @@
 import "../globals.css";
+import "../arte.css";
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import { notFound } from "next/navigation";
