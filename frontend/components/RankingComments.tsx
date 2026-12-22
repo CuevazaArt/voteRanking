@@ -9,6 +9,7 @@ import { ModTools, ReportForm } from "@/components/ForumThread";
 import { CuerpoDelMensaje, MarcaDeSancion } from "@/components/EstadoDelMensaje";
 import Identidad, { useNombre } from "@/components/Identidad";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
+import { FanArt, useFanArt } from "@/components/Fotos";
 import Reacciones from "@/components/Reacciones";
 import { useTraducible } from "@/components/Traducible";
 import {
@@ -193,10 +194,11 @@ function NuevoComentario({ base, maximo, candidatos, onListo }: {
   const [aviso, setAviso] = useState("");
   const [busy, setBusy] = useState(false);
   const restan = quedan(texto, maximo);
+  const arte = useFanArt();
 
   async function mandar(event: FormEvent) {
     event.preventDefault();
-    const revision = checkLength(texto, [LIMITS.comment[0], maximo], todos.foro.campos.comentario, todos.foro.largo);
+    const revision = checkLength(texto, [LIMITS.comment[0], maximo], todos.foro.campos.comentario, todos.foro.largo) || arte.falta();
     setProblema(revision);
     setAviso("");
     if (revision) return;
@@ -207,7 +209,9 @@ function NuevoComentario({ base, maximo, candidatos, onListo }: {
       medir("comment_post");
       setAviso(t.publicado);
       cue("rise");
-      onListo(nuevo);
+      const { imagen, problema: sinImagen } = await arte.subir(nuevo.id);
+      setProblema(sinImagen ?? "");
+      onListo({ ...nuevo, image: imagen });
     } catch (err) {
       setProblema(decir(err));
     } finally {
@@ -229,6 +233,7 @@ function NuevoComentario({ base, maximo, candidatos, onListo }: {
         </span>
       </p>
       <ElegirFavorito id={`${id}-favorito`} candidatos={candidatos} valor={favorito} onCambio={setFavorito} />
+      {arte.campo}
       {problema && <p className="sheet-error" role="alert">{problema}</p>}
       <div className="sheet-actions">
         <button type="submit" disabled={busy}>{busy ? t.publicando : t.publicar}</button>
@@ -298,6 +303,7 @@ function ItemDeComentario({ c, now, community, ranking, titulo, candidatos, reac
               {(traducible.texto ?? c.body).split(/\n{2,}/).map((parrafo, i) => <p key={i}>{parrafo}</p>)}
             </div>
             {!c.hidden && traducible.controles && <p className="post-meta">{traducible.controles}</p>}
+            <FanArt post={c} onChange={onCambio} />
           </CuerpoDelMensaje>
         </div>
       )}

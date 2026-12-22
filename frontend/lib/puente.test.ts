@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cabecerasDelPuente, cuerpoAnunciadoDemasiadoGrande, MAX_CUERPO } from "./puente.ts";
+import { cabecerasDelPuente, cuerpoAnunciadoDemasiadoGrande, entregaImagen, MAX_CUERPO, MAX_IMAGEN, recibeImagen } from "./puente.ts";
 
 const cabeceras = (valores: Record<string, string>) => ({ get: (n: string) => valores[n.toLowerCase()] ?? null });
 
@@ -21,4 +21,14 @@ test("un cuerpo anunciado demasiado grande se rechaza antes de leerlo", () => {
   assert.equal(cuerpoAnunciadoDemasiadoGrande(cabeceras({ "content-length": String(MAX_CUERPO + 1) })), true);
   assert.equal(cuerpoAnunciadoDemasiadoGrande(cabeceras({ "content-length": "120" })), false);
   assert.equal(cuerpoAnunciadoDemasiadoGrande(cabeceras({})), false);
+});
+
+test("solo las rutas de imágenes aceptan un archivo grande", () => {
+  assert.equal(recibeImagen("account/photo"), true);
+  assert.equal(recibeImagen("posts/12/image"), true);
+  for (const ruta of ["posts/12", "threads", "posts/x/image", "account/photos"]) assert.equal(recibeImagen(ruta), false, ruta);
+  assert.equal(entregaImagen("images/7/file"), true);
+  assert.equal(entregaImagen("images/7"), false);
+  assert.equal(cuerpoAnunciadoDemasiadoGrande(cabeceras({ "content-length": String(MAX_CUERPO + 1) }), MAX_IMAGEN), false);
+  assert.equal(cuerpoAnunciadoDemasiadoGrande(cabeceras({ "content-length": String(MAX_IMAGEN + 1) }), MAX_IMAGEN), true);
 });

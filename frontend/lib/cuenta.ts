@@ -5,6 +5,7 @@
 // wallet y abre la cuenta; se muestra apodo y avatar en lugar de la dirección;
 // 13 años para tener cuenta y 18 para pagar. Mirar no pide nada.
 import type { Member } from "./forum.ts";
+import type { OfertaDeImagenes } from "./fotos.ts";
 import { esIdioma, type Idioma } from "./i18n/idiomas.ts";
 
 /** Lo que el lector dice de sus cuentas en /me. Uno anterior no lo manda. */
@@ -14,6 +15,8 @@ export type ReglasDeCuenta = {
   owner_votes?: boolean;
   /** Guarda la cinta de cada fan (docs/CINTA.md). */
   ribbons?: boolean;
+  /** Qué imágenes se pueden subir; null, están apagadas (docs/IMAGENES.md). */
+  images?: OfertaDeImagenes | null;
   /** Cuántos gustos caben. Un lector anterior no lo manda y no se ofrecen. */
   max_tastes?: number;
 };

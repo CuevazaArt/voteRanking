@@ -10,6 +10,7 @@ Principio rector: **autoprotector pero a la vez permisivo**. Protege al proyecto
 | [licencia-donaciones.md](licencia-donaciones.md) | Cómo se dona material oficial y fan art al proyecto. |
 | [contenido-y-retiro.md](contenido-y-retiro.md) | Qué contenido se permite y cómo pedir que se retire. |
 | [borrador-cuenta-y-edad.md](borrador-cuenta-y-edad.md) | Propuesta de edad mínima (13 y 18) y de los datos de la cuenta. Sin publicar. |
+| [borrador-imagenes.md](borrador-imagenes.md) | La casilla, las reglas y los datos de las fotos y el fan art. Sin publicar. |
 | [privacidad.md](privacidad.md) | Qué datos se tratan y qué es público en XRPL. |
 
 Pendiente de definir antes de publicar: jurisdicción, entidad legal responsable, edad mínima, datos de contacto y ley aplicable.

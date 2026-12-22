@@ -154,11 +154,11 @@ export { voteCostDrops } from "./vote";
 
 /** El apodo público de varias wallets (docs/CUENTA.md). Las que no tienen cuenta
  * no vienen. null si el lector no contesta o es anterior a los apodos. */
-export async function fetchIdentities(wallets: string[]): Promise<Record<string, { nickname: string }> | null> {
+export async function fetchIdentities(wallets: string[]): Promise<Record<string, { nickname: string; photo?: string }> | null> {
   try {
     const res = await fetch(`${BASE}/identities?wallets=${wallets.map(part).join(",")}`, delServidor(CACHED));
     if (!res.ok) return null;
-    return ((await res.json()) as { identities: Record<string, { nickname: string }> }).identities;
+    return ((await res.json()) as { identities: Record<string, { nickname: string; photo?: string }> }).identities;
   } catch {
     return null;
   }

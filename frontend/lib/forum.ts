@@ -5,6 +5,7 @@
 // puente (/api/forum/...), que guarda la sesión en una cookie del sitio.
 
 import { fechaOficial } from "./fechas.ts";
+import type { ImagenDeFan, MiFoto } from "./fotos.ts";
 
 export type Role = "fan" | "moderator" | "admin";
 
@@ -25,6 +26,8 @@ export type Member = {
   age?: "teen" | "adult" | null;
   /** Solo la propia persona: si el sitio calla de quién son sus votos (docs/VOTO_OCULTO.md). */
   votes_hidden?: boolean;
+  /** Solo la propia persona: su foto de avatar (docs/IMAGENES.md). */
+  photo?: MiFoto | null;
   /** Solo la propia persona: los temas que eligió. Nadie más los ve ni se deducen de sus votos. */
   tastes?: string[];
   /** El idioma que guarda su cuenta; null: no lo guarda. */
@@ -92,6 +95,8 @@ export type Post = {
   reply_to?: number | null;
   /** El mensaje que abrió su rama (lib/conversacion.ts). */
   branch?: number | null;
+  /** Su fan art, si lleva (docs/IMAGENES.md). En espera, solo le llega a su autor y a quien revisa. */
+  image?: ImagenDeFan;
   // Un lector anterior a la migración 0022 no manda lo que sigue.
   /** El favorito que quien escribe eligió defender (lib/reacciones.ts), o null. */
   backs?: string | null;
@@ -200,7 +205,7 @@ export const LOG_ACTIONS = [
   "hide", "restore", "lock", "unlock", "auto_hide", "set_role", "mute", "unmute", "ranking_created",
   "round_opened", "nomination_approved", "nomination_merged", "nomination_rejected", "round_closed", "list_anchored",
   "translation_saved", "fault", "remove", "approve", "warn_wallets", "ban_wallets", "lift_sanction", "unlist_funder",
-  "nickname_reset",
+  "nickname_reset", "image_removed",
 ] as const;
 
 /** Por qué el equipo retira un mensaje al recibir el aviso (escalera de alcance). */
@@ -228,6 +233,9 @@ export const FORUM_CODES = [
   "too_many_tastes", "bad_taste",
   "nickname_length", "nickname_letters", "nickname_taken", "nickname_reserved", "nickname_soon",
   "ribbon_changed",
+  "image_missing", "image_too_big", "image_too_large", "image_too_small", "image_bad", "image_not_declared", "image_alt",
+  "image_exists", "image_decided", "images_off", "images_new", "images_day", "images_full", "images_blocked",
+  "images_busy", "images_down",
   "bad_reply", "bad_favorite", "own_post", "bad_reaction",
 ] as const;
 

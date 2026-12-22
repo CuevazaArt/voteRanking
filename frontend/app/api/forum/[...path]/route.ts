@@ -5,7 +5,7 @@
 // leer. El token nunca llega al navegador como texto.
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
-import { cabecerasDelPuente, cuerpoAnunciadoDemasiadoGrande, MAX_CUERPO } from "@/lib/puente";
+import { cabecerasDelPuente, cuerpoAnunciadoDemasiadoGrande, entregaImagen, MAX_CUERPO, MAX_IMAGEN, recibeImagen } from "@/lib/puente";
 import { rutaDelLector } from "@/lib/rutasDelForo";
 
 const INDEXER = process.env.INDEXER_URL ?? process.env.NEXT_PUBLIC_INDEXER_URL ?? "";
@@ -40,9 +40,11 @@ async function relay(req: NextRequest, { params }: Ctx) {
   }
   const write = req.method !== "GET";
   if (write && !sameOrigin(req)) return fail(403, "bad_origin", "This can only be done from voteRanking");
-  if (write && cuerpoAnunciadoDemasiadoGrande(req.headers)) {
-    return fail(413, "too_big", "That's too long to send in one go");
-  }
+  const joined = parts.join("/");
+  const imagen = req.method === "POST" && recibeImagen(joined);
+  const tope = imagen ? MAX_IMAGEN : MAX_CUERPO;
+  const grande = () => fail(413, imagen ? "image_too_big" : "too_big", "That's too long to send in one go");
+  if (write && cuerpoAnunciadoDemasiadoGrande(req.headers, tope)) return grande();
 
   // The browser sees English addresses; the lector keeps its own (lib/rutasDelForo.ts).
   const lector = rutaDelLector(parts);
@@ -53,11 +55,15 @@ async function relay(req: NextRequest, { params }: Ctx) {
   const token = jar.get(COOKIE)?.value;
   const headers: Record<string, string> = { Accept: "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
-  let body: string | undefined;
-  if (write && req.method !== "DELETE") {
-    const text = await req.text();
-    body = text;
-    if (text.length > MAX_CUERPO) return fail(413, "too_big", "That's too long to send in one go");
+  let body: string | ArrayBuffer | undefined;
+  if (imagen) {
+    // Una imagen pasa tal cual, sin tocarla: el lector comprueba qué es (docs/IMAGENES.md).
+    body = await req.arrayBuffer();
+    if (body.byteLength > tope) return grande();
+    headers["Content-Type"] = "application/octet-stream";
+  } else if (write && req.method !== "DELETE") {
+    body = await req.text();
+    if (body.length > tope) return grande();
     headers["Content-Type"] = "application/json";
   }
   // En cada escritura el puente se identifica ante el lector y le dice desde
@@ -65,7 +71,6 @@ async function relay(req: NextRequest, { params }: Ctx) {
   // contacto solo guarda de eso una huella que cambia cada día (docs/CONTACTO.md).
   if (write) Object.assign(headers, cabecerasDelPuente(process.env.VR_BRIDGE_KEY, req.headers));
 
-  const joined = parts.join("/");
   let upstream: Response;
   try {
     upstream = await fetch(url, { method: req.method, headers, body, cache: "no-store" });
@@ -73,6 +78,12 @@ async function relay(req: NextRequest, { params }: Ctx) {
     // Salir siempre funciona en este navegador, aunque el servidor no conteste.
     if (joined === "sign-out") return signedOut(NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } }));
     return fail(503, "no_server", "The Jury Room server isn't responding right now. Try again in a moment.");
+  }
+  // Una imagen en espera, para su autor o para quien revisa. Nunca se guarda en ninguna caché.
+  if (upstream.ok && entregaImagen(joined) && upstream.headers.get("content-type") === "image/webp") {
+    return new NextResponse(await upstream.arrayBuffer(), {
+      headers: { "Content-Type": "image/webp", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" },
+    });
   }
   const text = await upstream.text();
   let data: unknown = null;
