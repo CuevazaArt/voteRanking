@@ -39,8 +39,8 @@ test("costo: el primero es gratis y luego sube al cuadrado", () => {
   assert.equal(formatXrp(1500, L), "0.0015 XRP");
   assert.equal(formatXrp(2_500_000, L), "2.5 XRP");
   assert.equal(formatXrp(2_500_000, "de-DE"), "2,5 XRP");
-  assert.equal(formatCost(0, L, ES.voto.gratis), "gratis");
-  assert.equal(formatCost(0, EN.localidad, EN.voto.gratis), "free");
+  assert.equal(formatCost(0, L, ES.voto.gratis), "sin precio");
+  assert.equal(formatCost(0, EN.localidad, EN.voto.gratis), "no price");
   assert.equal(formatCost(4000, L, ES.voto.gratis), "0.004 XRP");
 });
 
@@ -56,7 +56,7 @@ test("textos cortos", () => {
   assert.equal(waitText(5, T), "menos de un minuto");
   assert.equal(waitText(HOUR, EN.tiempo), "1 hour");
   assert.match(rejectionText("cooldown", R), /tiempo de espera/);
-  assert.match(rejectionText("paid_cap", R), /todos tus votos pagados/);
+  assert.match(rejectionText("paid_cap", R), /todos tus Empujones/);
   assert.match(rejectionText("archived_ranking", R), /archivado/);
   // Un pago que la red registró como fallido (tec*) también recibe respuesta.
   assert.match(rejectionText("payment_failed", R), /falló en la red/);

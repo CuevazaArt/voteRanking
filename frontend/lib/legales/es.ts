@@ -17,7 +17,7 @@ export const ES: TextosLegales = {
       + "consejo legal. Debe revisarlo un abogado de la jurisdicción donde opere el proyecto antes de "
       + "publicarse como definitivo, así que puede cambiar.",
     traduccion: "",
-    fecha: "Borrador del 17 de diciembre de 2026.",
+    fecha: "Borrador del 22 de diciembre de 2026.",
   },
 
   soporte: {
@@ -131,12 +131,12 @@ export const ES: TextosLegales = {
         ],
       },
       {
-        titulo: "4. Voto gratis y reglas",
+        titulo: "4. Tu voto, Empujones y reglas",
         parrafos: [],
         puntos: [
-          "Cada wallet tiene un voto gratis por ranking y por temporada; los votos adicionales cuestan drops según la tabla publicada.",
+          "Cada wallet tiene un voto por ranking y por temporada, llamado «Tu voto». No tiene precio más allá del monto y la comisión mínimos de la propia red. Los votos adicionales, llamados «Empujones», cuestan drops según la tabla publicada.",
           "Las reglas de costo pueden cambiar entre temporadas; los cambios se anunciarán antes de aplicarse.",
-          "Los votos pagados cuestan el mayor de dos precios: uno sube con cada voto pagado de tu wallet y el otro con los votos pagados que el candidato ya tiene en la temporada, de cualquier wallet. La escala queda fija al abrirse cada temporada.",
+          "Los Empujones cuestan el mayor de dos precios: uno sube con cada Empujón de tu wallet y el otro con los Empujones que el candidato ya tiene en la temporada, de cualquier wallet. La escala queda fija al abrirse cada temporada.",
           "Juego limpio: gastar mucho desde tu propia wallet está permitido, a un precio que sigue subiendo. Fingir ser muchas personas no: se prohíben las granjas de wallets, los bots, las cuentas falsas y los votos repartidos entre wallets que controla una misma persona o grupo, igual que los ataques a la plataforma y la explotación de fallos.",
           "Pena por fingir ser muchos: una advertencia a cada wallet involucrada y después la expulsión, sin segunda oportunidad. Las wallets expulsadas pierden sus votos y el acceso al foro, quedan marcadas en público como sancionadas, y la cuenta que las fondeó puede entrar en la lista negra. Si crees que una wallet se marcó por error, avísanos desde el {contacto:formulario de contacto}.",
         ],

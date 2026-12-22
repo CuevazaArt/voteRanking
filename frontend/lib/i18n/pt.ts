@@ -81,11 +81,11 @@ export const PT: Textos = {
     /** Con la fecha exacta ya escrita, en UTC y en la hora de quien visita. */
     fecha: (fecha: string) => `Fecha em ${fecha}`,
     cerrada: (n: number) => `A temporada ${n} já fechou. Obrigado por cada voto.`,
-    teEspera: "Seu voto grátis ainda está esperando você.",
+    teEspera: "Seu voto ainda está esperando você.",
     /** En la última hora. */
     margen: "Seu voto conta na hora em que a rede confirma: deixe alguns minutos de folga.",
     /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
-    porVotar: (n: number) => (n === 1 ? "1 ranking ainda espera seu voto grátis." : `${numero(n)} rankings ainda esperam seu voto grátis.`),
+    porVotar: (n: number) => (n === 1 ? "1 ranking ainda espera seu voto." : `${numero(n)} rankings ainda esperam seu voto.`),
     elegir: "Escolha um",
   },
 
@@ -160,6 +160,49 @@ export const PT: Textos = {
       entrada:
         "Aqui o júri é você. Vote na ordem do que você ama: cada voto fica gravado na blockchain, "
         + "à vista de todo mundo. Para explorar, não precisa de carteira; só para votar.",
+    },
+
+    /** La bienvenida (docs/BIENVENIDA.md): por qué votar, cómo se vota y dónde vive el sitio. */
+    bienvenida: {
+      etiqueta: "Primeira vez aqui?",
+      titulo: "Seu voto move a lista. Todo mundo vê acontecer.",
+      entrada: "O voteRanking coloca em ordem o que você ama, ao vivo, com os votos de todo mundo.",
+      ocultar: "Ocultar as boas-vindas",
+      mostrar: "Como funciona o voteRanking",
+      /** El dibujo: alguien vota en su celular y la barra de su favorito crece. */
+      escena: {
+        /** Lo que se ve en el dibujo, para quien no lo ve. */
+        descripcion: "Um desenho: num celular, alguém vota no axolote. A barra dele cresce e fica a um voto do primeiro lugar.",
+        votar: "Votar",
+        tuVoto: "Seu voto: 1",
+        aUno: "A 1 voto do topo!",
+      },
+      pasos: {
+        titulo: "Em três passos",
+        lista: [
+          { titulo: "Escolha", texto: "Ache seu favorito em qualquer ranking." },
+          { titulo: "Vote", texto: "Diga “fui eu” com um app no celular." },
+          { titulo: "Veja", texto: "A barra cresce e a lista inteira se reorganiza." },
+        ],
+      },
+      donde: {
+        titulo: "Onde ele mora?",
+        texto: "Num site: dá para olhar tudo sem conta. Cada voto fica escrito num caderno público que qualquer pessoa pode abrir e contar.",
+      },
+      razones: {
+        titulo: "Por que participar?",
+        lista: [
+          { titulo: "Faz diferença", texto: "Um voto pode virar uma disputa apertada." },
+          { titulo: "Dá para conferir", texto: "Cada voto fica escrito no XRP Ledger. Hoje, na rede de teste dele." },
+          { titulo: "Você leva algo", texto: "Cada voto monta uma peça da sua estante." },
+          { titulo: "É uma festa", texto: "Cada voto acende luzes e música." },
+        ],
+      },
+      elegir: "Escolha seu favorito",
+      wallet: "Prepare sua carteira",
+      /** La elección guardada sin wallet (lib/eleccion.ts). `{nombre}` llega como pieza. */
+      enEspera: (ranking: string) => `Sua escolha em ${ranking} é {nombre}. Ainda não conta.`,
+      hacerContar: "Fazer valer",
     },
 
     granRanking: {
@@ -270,10 +313,10 @@ export const PT: Textos = {
     fuerte: "Valores provisórios:",
     /** `espera` llega ya escrita ("7 dias"). */
     nota: (meses: number, espera: string, diasParaPostular: number) =>
-      `temporadas de ${meses} meses, ${espera} de espera para mover seu voto grátis e uma rodada de `
+      `temporadas de ${meses} meses, ${espera} de espera para mover seu voto e uma rodada de `
       + `novos candidatos no início de cada temporada, com ${diasParaPostular} dias para indicar.`,
-    tope: (n: number) => `Até ${n} votos pagos por carteira em cada temporada.`,
-    freno: "Os votos pagos também ficam mais caros conforme um candidato junta votos pagos na temporada.",
+    tope: (n: number) => `Até ${n} Empurrões por carteira em cada temporada.`,
+    freno: "Os Empurrões também ficam mais caros conforme um candidato junta Empurrões na temporada.",
     cierre: "Vão ser ajustados com a experiência.",
   },
 
@@ -286,13 +329,13 @@ export const PT: Textos = {
   ranking: {
     /** De qué está hecho cada voto (lib/composicion.ts): gratis contra pagados, y fans. */
     composicion: {
-      gratis: "Votos de carinho (grátis)",
-      pagados: "Empurrões comprados (pagos)",
+      gratis: "Votos de fãs",
+      pagados: "Empurrões",
       fans: "Fãs",
-      leyenda: "Liso: votos de carinho, grátis e móveis. Listrado: empurrões comprados, pagos e fixos. Pagar é permitido; só fica à vista.",
+      leyenda: "Liso: votos de fãs, um por fã e móveis. Listrado: Empurrões, pagos e fixos. Pagar é permitido; só fica à vista.",
       /** `{nombre}` llega como pieza. */
       otro: "Só no carinho, {nombre} ganharia: o dinheiro empurra uma barra, mas não compra carinho.",
-      igual: "{nombre} também lidera só no carinho.",
+      igual: "{nombre} também lidera só com os votos de fãs.",
     },
     podio: "Pódio",
     subio: (n: number) => `subiu ${n} ${n === 1 ? "posição" : "posições"}`,
@@ -323,7 +366,7 @@ export const PT: Textos = {
       hermano: (region: string) => `Região ${region}. Os votos daqui também contam em {todas:todas as regiões}.`,
       votar: {
         titulo: "Vote na sua região",
-        entrada: "Aqui não se vota: este ranking soma os votos das suas regiões. Sua carteira tem um voto grátis em cada uma.",
+        entrada: "Aqui não se vota: este ranking soma os votos das suas regiões. Sua carteira tem um voto em cada uma.",
         ir: (region: string) => `Votar em ${region}`,
         votos: (n: number) => votos(n),
       },
@@ -355,8 +398,8 @@ export const PT: Textos = {
         votos: "Votos",
         fans: "Fãs",
         temporadasConVotos: "Temporadas com votos",
-        gratis: "Grátis",
-        pagados: "Pagos",
+        gratis: "Votos de fãs",
+        pagados: "Empurrões",
         fecha: "Data",
       },
     },
@@ -572,33 +615,39 @@ export const PT: Textos = {
       titulo: "Vote",
       sinTemporada: "Não há nenhuma temporada aberta agora, então por enquanto não dá para votar.",
       sinWallet:
-        "Seu primeiro voto da temporada é grátis e você pode movê-lo. Para explorar, não precisa de carteira: "
-        + "só pedimos quando você tocar em Votar. {guia:Como criar uma carteira de teste}.",
-      sinVotar: "Você ainda não votou nesta temporada: seu primeiro voto é grátis.",
+        "Toque em Votar para escolher seu favorito. Seu voto não tem preço e você pode movê-lo. "
+        + "Com uma carteira, ele passa a contar: {guia:como criar uma de teste}.",
+      sinVotar: "Você ainda não votou nesta temporada: seu voto está esperando você.",
       /** `{nombre}` es el candidato que tiene el voto gratis. */
       gratisCon: (yaSePuedeMover: boolean, espera: string) => (yaSePuedeMover
-        ? "Seu voto grátis está com {nombre} e você já pode movê-lo."
-        : `Seu voto grátis está com {nombre}; você vai poder movê-lo em ${espera}.`),
+        ? "Seu voto está com {nombre} e você já pode movê-lo."
+        : `Seu voto está com {nombre}; você vai poder movê-lo em ${espera}.`),
       pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
-        ? `Você ainda tem ${quedan} de ${tope} votos pagos; o próximo custa a partir de ${costo}.`
-        : `Você já usou seus ${tope} votos pagos desta temporada.`),
+        ? `Você ainda tem ${quedan} de ${tope} Empurrões; o próximo custa a partir de ${costo}.`
+        : `Você já usou seus ${tope} Empurrões desta temporada.`),
       practicaFuerte: "Modo de treino.",
       practica:
         "Ainda não há conexão com o Xaman: estes votos ficam guardados só neste navegador e não vão para a "
         + "blockchain. Servem para sentir como é votar.",
       borrar: "Apagar meus votos de treino",
-      tuVotoGratis: "Seu voto grátis",
+      tuVotoGratis: "Seu voto",
+      /** Sin wallet, tocar Votar guarda la elección en el navegador (lib/eleccion.ts). `{nombre}` llega como pieza. */
+      tuEleccion: "Sua escolha",
+      eleccionSinContar: "ainda não conta",
+      eleccionEnEspera: "Você escolheu {nombre}. Ainda não conta: conecte uma carteira para valer.",
+      hacerContar: "Fazer valer",
+      quitarEleccion: "Tirar minha escolha",
       votosTuyos: (n: number) => (n === 1 ? "1 voto seu" : `${n} votos seus`),
       votarPor: (nombre: string) => `Votar em ${nombre}`,
       votar: "Votar",
       reglas: (espera: string, tope: number, precios: string[]) =>
-        `Voto grátis: um por carteira em cada temporada, e dá para movê-lo a cada ${espera}. `
-        + `Votos pagos: até ${tope} por temporada, cada um mais caro que o anterior (${precios.join(", ")}…), `
+        `Seu voto: um por carteira em cada temporada, sem preço, e dá para movê-lo a cada ${espera}. `
+        + `Empurrões: até ${tope} por temporada, cada um mais caro que o anterior (${precios.join(", ")}…), `
         + "e ficam fixos. São valores provisórios.",
       /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
       freno:
-        "Quanto mais votos pagos um candidato já juntou na temporada, de quem for, mais caro fica o próximo: "
-        + "dividir votos entre muitas carteiras não os deixa mais baratos.",
+        "Quanto mais Empurrões um candidato já juntou na temporada, de quem for, mais caro fica o próximo: "
+        + "dividir entre muitas carteiras não os deixa mais baratos.",
     },
     hoja: {
       pasos: {
@@ -627,10 +676,10 @@ export const PT: Textos = {
       },
       hecho: {
         sello: "Voto confirmado",
-        movido: (de: string, a: string) => `Você moveu seu voto grátis de ${de} para ${a}.`,
-        pagado: (nombre: string) => `Seu voto pago já conta para ${nombre} e fica fixo a temporada toda.`,
+        movido: (de: string, a: string) => `Você moveu seu voto de ${de} para ${a}.`,
+        pagado: (nombre: string) => `Seu Empurrão já conta para ${nombre} e fica fixo a temporada toda.`,
         gratis: (nombre: string, espera: string) =>
-          `Seu voto grátis está com ${nombre}. Você vai poder movê-lo em ${espera}.`,
+          `Seu voto está com ${nombre}. Você vai poder movê-lo em ${espera}.`,
         /** `{nombre}`, `{lugar}` (el número solo; aquí se le pone el "º") y `{votos}` llegan como piezas. */
         posicion: (votos: number) => `{nombre} está em {lugar}º lugar com {votos} ${votos === 1 ? "voto" : "votos"}.`,
         practica: "Foi um voto de treino: ficou guardado só neste navegador.",
@@ -643,7 +692,7 @@ export const PT: Textos = {
         firma: "Não deu para assinar o voto.",
       },
       conectar: {
-        gratis: "Seu primeiro voto da temporada é grátis.",
+        gratis: "Seu voto não tem preço. Só a taxa mínima da rede.",
         practica:
           "Ainda não há conexão com o Xaman, então a votação é com uma carteira de treino: nada vai para a blockchain.",
         xaman: "Para votar, conecte sua carteira Xaman na Testnet.",
@@ -651,20 +700,24 @@ export const PT: Textos = {
         usarPractica: "Usar a carteira de treino",
         conectarXaman: "Conectar o Xaman",
         guia: "Não tem carteira? Veja como criar uma de teste",
+        /** Lo que dice la hoja a quien eligió sin wallet. */
+        elegido: (nombre: string) => `${nombre} é a sua escolha!`,
+        sinContar: "Ainda não conta. Conecte uma carteira para valer.",
+        guardado: "Sua escolha fica guardada neste navegador enquanto você prepara sua carteira.",
       },
       opciones: {
         sinLector: "Não conseguimos ler seus votos na blockchain, então o custo mostrado pode não ser exato.",
-        gratis: (nombre: string) => `Dar meu voto grátis para ${nombre}`,
-        gratisNota: (espera: string) => `Não custa nada, e você vai poder movê-lo em ${espera}.`,
-        mover: "Mover meu voto grátis para cá",
-        moverNota: (de: string) => `Agora ele está com ${de}. Mover não custa nada.`,
+        gratis: (nombre: string) => `Dar meu voto para ${nombre}`,
+        gratisNota: (espera: string) => `Sem preço, só a taxa mínima da rede. Você vai poder movê-lo em ${espera}.`,
+        mover: "Mover meu voto para cá",
+        moverNota: (de: string) => `Agora ele está com ${de}. Mover não tem preço.`,
         moverEspera: (de: string, espera: string) =>
-          `Seu voto grátis está com ${de}. Você vai poder movê-lo para cá em ${espera}.`,
-        pagado: (costo: string) => `Somar um voto pago por ${costo}`,
+          `Seu voto está com ${de}. Você vai poder movê-lo para cá em ${espera}.`,
+        pagado: (costo: string) => `Somar um Empurrão por ${costo}`,
         pagadoNota: (numero: number, tope: number, nombre: string) =>
-          `Seria seu ${lugar(numero)} voto pago de ${tope} nesta temporada, e ele fica fixo em ${nombre}. `
+          `Seria seu ${lugar(numero)} Empurrão de ${tope} nesta temporada, e ele fica fixo em ${nombre}. `
           + "Cada um custa mais que o anterior. Na Testnet, o pagamento é com XRP de teste, sem valor.",
-        pagadoTope: (tope: number) => `Você já usou seus ${tope} votos pagos desta temporada.`,
+        pagadoTope: (tope: number) => `Você já usou seus ${tope} Empurrões desta temporada.`,
       },
       acciones: {
         compartir: "Compartilhar",
@@ -683,16 +736,16 @@ export const PT: Textos = {
       not_yet_member: "Esse candidato ainda não tinha entrado no ranking.",
       retired_candidate: "Esse candidato já foi retirado do ranking.",
       underpaid: "O pagamento não foi suficiente para cobrir o custo desse voto.",
-      same_candidate: "Seu voto grátis já estava com esse candidato.",
-      cooldown: "Ainda não passou o tempo de espera para mover seu voto grátis.",
-      paid_cap: "Você já usou todos os seus votos pagos desta temporada.",
+      same_candidate: "Seu voto já estava com esse candidato.",
+      cooldown: "Ainda não passou o tempo de espera para mover seu voto.",
+      paid_cap: "Você já usou todos os seus Empurrões desta temporada.",
       archived_ranking: "Esse ranking já foi arquivado: não recebe mais votos.",
       grouping_ranking: "Esse ranking soma os votos das suas regiões: vota-se no ranking de cada região.",
       payment_failed: "O pagamento falhou na rede, então não foi contado como voto.",
       sanctioned_wallet: "Esta carteira foi expulsa por fingir ser muitas pessoas, então os votos dela não contam.",
       otro: "O pagamento não contou porque não cumpriu as regras do voto.",
     },
-    gratis: "grátis",
+    gratis: "sem preço",
   },
 
   /** La wallet (carteira) en la cabecera y lo que puede fallar al usarla. */
@@ -804,7 +857,7 @@ export const PT: Textos = {
       numero: "Escreva sua idade em anos, com números.",
       fallo: "Não deu para salvar sua resposta",
       sinCuenta: { titulo: "Obrigado por responder", texto: "Por enquanto não podemos abrir uma conta para você. Tudo aqui continua aberto para você ver.", seguir: "Continuar explorando" },
-      sinPagos: "Os votos pagos não estão disponíveis nesta conta. Seu voto grátis vale do mesmo jeito.",
+      sinPagos: "Os Empurrões não estão disponíveis nesta conta. Seu voto vale do mesmo jeito.",
       sinApoyos: "Os pagamentos de apoio não estão disponíveis nesta conta. Obrigado por querer ajudar!",
     },
     errores: {
@@ -1010,7 +1063,7 @@ export const PT: Textos = {
       bad_age: "Escreva sua idade em anos, com números.",
       age_set: "Você já respondeu a isso. Dá para mudar 30 dias depois da resposta.",
       age_required: "Para fazer isso, termine sua conta primeiro: falta sua idade.",
-      pay_age: "Os pagamentos não estão disponíveis nesta conta. Seu voto grátis vale do mesmo jeito.",
+      pay_age: "Os pagamentos não estão disponíveis nesta conta. Seu voto vale do mesmo jeito.",
       too_many_tastes: "Você pode escolher até três temas.",
       bad_taste: "Esse tema não está mais no catálogo. Recarregue a página e escolha de novo.",
       nickname_length: "Um apelido tem de 3 a 24 caracteres.",
@@ -1459,7 +1512,7 @@ export const PT: Textos = {
       vacio: "Não há grupos de carteiras que votam com a mesma conta de origem.",
       /** `{fondeo}` llega como pieza. */
       grupo: (wallets: number, gratis: number, pagados: number) =>
-        `${numero(wallets)} carteiras financiadas por {fondeo}: ${numero(gratis)} votos grátis e ${numero(pagados)} pagos.`,
+        `${numero(wallets)} carteiras financiadas por {fondeo}: ${numero(gratis)} votos de fãs e ${numero(pagados)} Empurrões.`,
       motivo: "Motivo (as carteiras veem)",
       advertir: "Avisar este grupo",
       expulsar: "Expulsar este grupo e pôr a conta de origem na lista negra",
@@ -1520,6 +1573,25 @@ export const PT: Textos = {
     entrada:
       "Você não precisa saber nada de blockchain nem de criptomoedas. Aqui explicamos tudo do zero, passo a passo. "
       + "Nesta fase, tudo acontece numa rede de treino: você não usa dinheiro de verdade e não precisa comprar nada.",
+    /** El dibujo del inicio de la guía (components/Diagramas.tsx): la wallet escribe y la blockchain recuerda. */
+    diagrama: {
+      tituloA: "Sua carteira escreve.",
+      tituloB: "A blockchain lembra.",
+      /** Lo que se ve en el dibujo, para quien no lo ve. */
+      descripcion: "Um desenho: um celular com uma carteira assina um voto no axolote. O voto viaja até um caderno público que muitos computadores copiam. A chave secreta fica no celular.",
+      miWallet: "Minha carteira",
+      yoVoto: (nombre: string) => `Eu voto em ${nombre}`,
+      firmar: "Assinar",
+      fuiYo: "“Sim, fui eu”",
+      clave: "Chave secreta",
+      claveNota: "fica com você, sempre",
+      tuVoto: "seu voto",
+      cuaderno: "Um caderno público",
+      noSeBorra: "não dá para apagar",
+      computadoras: "Muitos computadores",
+      computadorasNota: "guardam a mesma cópia",
+      trampa: "Se alguém pedir sua chave secreta, é golpe. Mesmo que diga que somos nós.",
+    },
     palabras: {
       titulo: "Primeiro, oito palavras",
       entrada: "Você vai ver estas palavras no guia e no Xaman. Elas querem dizer o seguinte:",
@@ -1592,14 +1664,14 @@ export const PT: Textos = {
       lista: [
         "No voteRanking, abra um ranking e toque em {b:Votar} ao lado do seu favorito.",
         "Toque em {b:Conectar o Xaman}. No computador você verá um código QR: escaneie com o Xaman. No celular, o Xaman abre pela página.",
-        "Escolha {b:Dar meu voto grátis para …}. Seu primeiro voto de cada temporada não custa nada.",
+        "Escolha {b:Dar meu voto para …}. Seu voto não tem preço.",
         "O Xaman mostra o que você vai assinar. Confira duas coisas: que diga {b:XRPL Testnet} e que o valor seja "
-        + "minúsculo (0,000001 XRP no voto grátis).",
+        + "minúsculo (0,000001 XRP no seu voto).",
         "Se estiver tudo certo, deslize para assinar. Se algo parecer estranho, cancele: nada é enviado.",
         "Volte ao voteRanking. Primeiro você verá {b:Assinado!} e, alguns segundos depois, {b:Voto confirmado!} Pronto, você votou!",
       ],
       pagado:
-        "Quer dar mais força ao seu favorito? Você pode somar votos pagos com XRP de teste. "
+        "Quer dar mais força ao seu favorito? Some um Empurrão com XRP de teste. "
         + "Cada um custa um pouco mais que o anterior, e a página mostra o preço antes de você assinar.",
     },
     cuidado: {
@@ -1616,15 +1688,15 @@ export const PT: Textos = {
         {
           pregunta: "Votar custa alguma coisa?",
           respuesta:
-            "Em cada ranking, seu primeiro voto da temporada é grátis e você pode mudá-lo de lugar. Os outros são pagos com "
+            "Em cada ranking você tem um voto por temporada, sem preço, e pode mudá-lo de lugar. Os votos extras são Empurrões, pagos com "
             + "XRP de teste, que não vale dinheiro. Cada voto é um pagamento mínimo na Testnet com uma nota que diz "
             + "em quem você vota: por isso qualquer pessoa pode contar os votos.",
         },
         {
-          pregunta: "Se é grátis, por que o Xaman diz que estou mandando XRP?",
+          pregunta: "Se meu voto não tem preço, por que o Xaman diz que estou mandando XRP?",
           respuesta:
             "Para ficar escrito no caderno, o voto precisa viajar como um pagamento com sua nota. "
-            + "O voto grátis manda o mínimo que a rede aceita, 0,000001 XRP de teste, mais uma taxa igualmente pequena.",
+            + "Seu voto manda o mínimo que a rede aceita, 0,000001 XRP de teste, mais uma taxa igualmente pequena.",
         },
         {
           pregunta: "Dá para explorar sem carteira?",
@@ -1986,7 +2058,7 @@ export const PT: Textos = {
       motivos: {
         tema: "Escolha seu favorito dentro deste tema",
         dimension: "Outro olhar sobre o mesmo ranking",
-        region: "O mesmo ranking em outra região: lá você tem outro voto grátis",
+        region: "O mesmo ranking em outra região: lá você tem outro voto",
         tendencia: (recientes: number) => (recientes > 0
           ? `Em alta: ${votos(recientes)} nesta semana`
           : "Em alta nesta semana"),
@@ -2013,7 +2085,7 @@ export const PT: Textos = {
       sinWallet: "Conecte sua carteira para ver onde estão seus votos. Para explorar os rankings você não precisa dela.",
       cargando: "Procurando seus votos…",
       sinLector: "Não deu para ler seus votos agora. Tente de novo daqui a pouco.",
-      vacio: "Você ainda não votou nesta temporada. Seu primeiro voto em cada ranking é grátis.",
+      vacio: "Você ainda não votou nesta temporada. Seu voto está esperando em cada ranking.",
       irARankings: "Ver os rankings",
       resumen: (rankings: number, vigentes: number) =>
         `Você tem ${votos(vigentes)} em ${cuenta(rankings, "ranking", "rankings")}.`,
@@ -2159,8 +2231,8 @@ export const PT: Textos = {
     entrada: "Obrigado por vir! Você é um dos poucos fãs que testam o voteRanking antes de todo mundo. Tudo roda na Testnet do XRPL: seus votos são registros de verdade, mas o XRP é dinheiro de teste sem valor.",
     probarTitulo: "O que testar",
     probar: [
-      "Escolha um ranking que importa para você e dê seu voto grátis. Você pode mudá-lo depois.",
-      "Pegue XRP de teste para sua carteira e some um voto pago. Cada um custa um pouco mais que o anterior.",
+      "Escolha um ranking que importa para você e dê a ele o seu voto. Você pode mudá-lo depois.",
+      "Pegue XRP de teste para sua carteira e some um Empurrão. Cada um custa um pouco mais que o anterior.",
       "Deixe um comentário em um ranking ou abra um tópico na Sala do júri.",
       "Compartilhe com alguém um ranking de que você gosta.",
     ],
@@ -2650,9 +2722,9 @@ export const PT: Textos = {
       entrada: "Aparecem por cima da página inteira. Um toque ou a tecla Escape encerra.",
       nombres: {
         firma: "Voto assinado",
-        gratis: "Voto grátis confirmado",
-        pagado: "Voto pago confirmado",
-        maximo: "O maior voto pago",
+        gratis: "Seu voto confirmado",
+        pagado: "Empurrão confirmado",
+        maximo: "O maior Empurrão",
         apoyo: "Obrigado pelo apoio",
         despedida: "Um tema se despede",
         cierre: "A temporada fecha",
@@ -2700,7 +2772,7 @@ export const PT: Textos = {
     escenas: {
       telon: { titulo: "Começa o show", texto: "A abertura: refletores e bandeirinhas, o logo cresce coluna por coluna, saem as gemas, cai o nome e estouram fogos." },
       voto: { titulo: "Voto contado", texto: "A cédula se dobra em losango, voa até a coluna do seu candidato, a coluna cresce e chega o carimbo." },
-      "voto-pagado": { titulo: "Voto com força", texto: "O mesmo com um voto pago: chegam moedas e a coluna cresce mais." },
+      "voto-pagado": { titulo: "Empurrão", texto: "O mesmo com um Empurrão: chegam moedas e a coluna cresce mais." },
       relevo: { titulo: "Novo líder", texto: "O segundo lugar alcança e ultrapassa o primeiro, e o diamante pula para o novo topo." },
       podio: { titulo: "No pódio", texto: "O terceiro lugar sai do pódio e um candidato novo sobe com um jato de papel." },
       nuevo: { titulo: "Candidato novo", texto: "Desce uma lanterna de papel, abre-se em gomos e aparece o cartão do candidato com zero votos." },
@@ -2710,7 +2782,7 @@ export const PT: Textos = {
       nuevoPrimero: "NOVO 1º LUGAR!",
       entraPodio: "NO PÓDIO!",
       votoListo: "Voto contado!",
-      votoPagado: "Voto com força!",
+      votoPagado: "Empurrão!",
       votos: "votos",
       nuevoCandidato: "CANDIDATO NOVO",
       llega: "entra no ranking",
