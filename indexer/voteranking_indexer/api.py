@@ -25,6 +25,7 @@ from . import account, paradigma
 from .cintas import Ribbons
 from .config import Settings
 from .contact import REASONS as CONTACT_REASONS, Contact
+from .fans import By, Fans, Period
 from .forum import REPORT_REASONS, Forum, ForumError
 from .images import ImageRules, Images
 from .cache import ReadCache, cacheable
@@ -102,6 +103,10 @@ class Language(BaseModel):
 
 class HideVotes(BaseModel):
     hidden: bool
+
+
+class FanRankingChoice(BaseModel):
+    show: bool
 
 
 class NicknameReset(BaseModel):
@@ -290,6 +295,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
             practice_login=settings.forum_practice, project_account=settings.project_account,
             vote_rules=store.rules, fetch_tx=settings.fetch_tx(), fetch_account=settings.fetch_account(),
             site=settings.site_domain, sign_in_proof=settings.sign_in_proof(),
+            common_funders=settings.common_funders,
         )
     if contact is None:
         contact = Contact(store.pool, secret=settings.contact_key())
@@ -301,8 +307,9 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     if sanctions is None:
         sanctions = Sanctions(store.pool, forum, rebuild=store.rebuild, fetch_account_tx=settings.fetch_account_tx(),
                               common_funders=settings.common_funders)
-    missions = Missions(store.pool, forum.chain)
+    missions = Missions(store.pool, forum.chain, same_person=forum._SAME_PERSON)
     ribbons = Ribbons(forum)
+    fans = Fans(forum)
     if quick_reports is None:
         quick_reports = QuickReports(store.pool, forum, secret=settings.contact_key(), enabled=settings.quick_reports,
                                      common_funders=settings.common_funders)
@@ -702,6 +709,24 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         """La estantería de quien pregunta. Solo la ve su dueño: con ella se
         podría saber en qué votó."""
         return tr.localize(missions.shelf(viewer(authorization)), lang)
+
+    # ---- El ranking de fans (fans.py, docs/RANKING_DE_FANS.md) ----
+
+    @app.get("/fans")
+    def fan_ranking(by: By = "overall", period: Period = "season") -> dict:
+        """Quienes quisieron salir, con su apodo y sus puntos. Nadie con los votos ocultos."""
+        board = fans.board(by, period)
+        photos = images.avatars([r["address"] for r in board["rows"]])
+        return {**board, "rows": [{**r, "photo": photos.get(r["address"])} for r in board["rows"]]}
+
+    @app.get("/foro/cuenta/ranking-de-fans")
+    def own_fan_place(period: Period = "season", lang: str | None = None, authorization: str | None = Auth) -> dict:
+        """Los puntos y el lugar de quien pregunta, haya entrado al ranking o no. Solo suyo."""
+        return tr.localize(fans.mine(viewer(authorization), period), lang)
+
+    @app.post("/foro/cuenta/ranking-de-fans")
+    def join_fan_ranking(body: FanRankingChoice, authorization: str | None = Auth) -> dict:
+        return {"member": fans.show(viewer(authorization), body.show)}
 
     @app.post("/foro/cuenta/votos-ocultos")
     def hide_votes(body: HideVotes, authorization: str | None = Auth) -> dict:

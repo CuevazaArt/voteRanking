@@ -88,10 +88,12 @@ class _Votes:
 
 
 class Missions:
-    def __init__(self, pool: ConnectionPool, chain: str, rules: dict | None = None) -> None:
+    def __init__(self, pool: ConnectionPool, chain: str, rules: dict | None = None,
+                 same_person: str = Forum._SAME_PERSON) -> None:
         self.pool = pool
         self.chain = chain
         self.rules = rules or RULES
+        self.same_person = same_person
 
     # ---- Lo público: las reglas, sin nada de nadie ----
 
@@ -282,6 +284,13 @@ class Missions:
         "AND p.folded_at IS NULL AND p.pending_at IS NULL AND t.hidden_at IS NULL"
     )
 
+    # A qué mensaje contesta uno. Contestar el que abre la conversación se guarda
+    # sin `reply_to` (Forum._answers): también es responderle a quien la abrió.
+    _ANSWERED = (
+        "COALESCE(p.reply_to, CASE WHEN t.kind <> 'comments' "
+        "THEN (SELECT min(f.id) FROM forum_posts f WHERE f.thread_id = t.id) END)"
+    )
+
     def _posts(self, conn: Connection, member_id: int, now: datetime) -> list[dict]:
         return conn.execute(
             "SELECT p.id, p.created_at, t.ranking_id FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id "
@@ -318,7 +327,7 @@ class Missions:
             "  AND EXISTS (SELECT 1 FROM wallets w JOIN votes v ON v.wallet_id = w.id AND v.accepted "
             "              WHERE w.chain = rm.chain AND w.address = rm.address) "
             "  AND NOT " + BANNED_SQL.format(c="rm.chain", a="rm.address") +
-            "  GROUP BY fx.post_id, " + Forum._SAME_PERSON +
+            "  GROUP BY fx.post_id, " + self.same_person +
             ") f WHERE f.n = %(need)s",
             {"posts": [p["id"] for p in posts], "me": member_id, "now": now, "need": need},
         ).fetchall()
@@ -332,7 +341,7 @@ class Missions:
         rows = conn.execute(
             "SELECT DISTINCT ON (o.author_id) p.created_at, t.ranking_id "
             "FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id "
-            "JOIN forum_posts o ON o.id = p.reply_to JOIN forum_members a ON a.id = o.author_id "
+            f"JOIN forum_posts o ON o.id = {self._ANSWERED} JOIN forum_members a ON a.id = o.author_id "
             "WHERE p.author_id = %(me)s AND o.author_id <> %(me)s "
             f"AND {self._VISIBLE} AND p.created_at <= %(now)s "
             "AND a.created_at > p.created_at - make_interval(days => %(days)s) "
