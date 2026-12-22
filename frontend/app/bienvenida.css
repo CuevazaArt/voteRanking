@@ -50,12 +50,13 @@ html[data-bienvenida="oculta"] .bienvenida h2 { font-size: 1.15rem; max-width: n
 }
 .bv-telefono, .dwallet-telefono {
   position: relative; display: grid; justify-items: center; gap: 6px; align-content: start;
-  width: 108px; padding: 16px 8px 14px; margin-bottom: 16px;
+  width: 108px; padding: 16px 6px 24px; margin-bottom: 18px;
   border: 5px solid var(--text); border-radius: 24px; background: var(--tinta); text-align: center;
 }
 .bv-muesca { width: 34px; height: 5px; border-radius: 99px; background: var(--bg-3); }
 .bv-telefono .pimg { width: 64px; height: 64px; }
-.bv-telefono strong, .dwallet-telefono strong { font-size: 0.9rem; line-height: 1.15; overflow-wrap: anywhere; }
+.bv-telefono strong, .dwallet-telefono strong { font-size: 0.82rem; line-height: 1.15; overflow-wrap: anywhere; }
+:lang(ko) .bv-telefono, :lang(ko) .dwallet-telefono { word-break: keep-all; }
 .bv-telefono small, .dwallet-telefono small { color: var(--muted); font-size: 0.78rem; line-height: 1.2; }
 .bv-boton {
   white-space: nowrap; padding: 5px 16px; border-radius: 999px; font-weight: 800; font-size: 0.92rem;
@@ -111,7 +112,8 @@ html[data-bienvenida="oculta"] .bienvenida h2 { font-size: 1.15rem; max-width: n
 
 @media (min-width: 560px) {
   .bv-escena { grid-template-columns: auto 90px minmax(0, 1fr); padding: 26px 26px 0; gap: 0; }
-  .bv-telefono, .dwallet-telefono { width: 148px; padding: 18px 12px 18px; gap: 8px; margin-bottom: 22px; }
+  .bv-telefono, .dwallet-telefono { width: 148px; padding: 18px 12px 26px; gap: 8px; margin-bottom: 22px; }
+  .bv-telefono strong, .dwallet-telefono strong { font-size: 0.95rem; }
   .bv-telefono .pimg { width: 84px; height: 84px; }
   .bv-camino { display: block; width: 90px; height: 120px; align-self: center; }
   .bv-podio { gap: 12px; padding-top: 40px; }
@@ -208,7 +210,7 @@ html[data-bienvenida="oculta"] .bienvenida h2 { font-size: 1.15rem; max-width: n
 .dwallet {
   display: grid; gap: 14px 10px; align-items: center; justify-items: center;
   grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: "telefono cuaderno" "clave copias";
+  grid-template-areas: "telefono cuaderno" "flecha flecha" "clave copias";
   padding: 18px 12px 16px; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--line);
   text-align: center;
 }
@@ -222,7 +224,7 @@ html[data-bienvenida="oculta"] .bienvenida h2 { font-size: 1.15rem; max-width: n
 .dwallet-clave { grid-area: clave; }
 .dwallet-clave svg { width: 62px; height: auto; fill: none; stroke: var(--gold); stroke-width: 6; stroke-linecap: round; }
 .dwallet-clave strong { color: var(--gold); font-size: 1rem; }
-.dwallet-flecha { display: none; }
+.dwallet-flecha { grid-area: flecha; display: grid; justify-items: center; width: min(100%, 220px); }
 .dwallet-flecha span { color: var(--lima); font-weight: 800; }
 .dwallet-flecha svg { width: 100%; height: 20px; fill: none; stroke: var(--lima); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .dwallet-cuaderno { grid-area: cuaderno; display: grid; gap: 6px; justify-items: center; width: 100%; max-width: 200px; }
@@ -256,7 +258,7 @@ html[data-bienvenida="oculta"] .bienvenida h2 { font-size: 1.15rem; max-width: n
     padding: 24px 20px; column-gap: 14px; row-gap: 6px;
   }
   .dwallet-clave { align-self: end; }
-  .dwallet-flecha { display: grid; grid-area: flecha; width: 100%; align-self: start; justify-items: center; }
+  .dwallet-flecha { width: 100%; align-self: start; }
   .dwallet-monitores { flex-direction: column; }
   .dwallet-monitores svg { width: 52px; }
 }
@@ -279,4 +281,20 @@ html[data-bienvenida="oculta"] .bienvenida h2 { font-size: 1.15rem; max-width: n
 @media (forced-colors: active) {
   .bienvenida-etiqueta, .bv-boton, .bv-globo, .bv-mas, .eleccion-sello, .guide .diagrama-trampa,
   .bienvenida-numero, .bv-columna { border: 1px solid CanvasText; }
+}
+
+/* En pantallas anchas el celular del dibujo de la portada crece con la escena. */
+@media (min-width: 900px) {
+  .bv-escena { grid-template-columns: auto 110px minmax(0, 1fr); }
+  .bv-telefono { width: 184px; padding: 22px 14px 30px; gap: 10px; border-width: 6px; border-radius: 30px; }
+  .bv-telefono .pimg { width: 108px; height: 108px; }
+  .bv-telefono strong { font-size: 1.15rem; }
+  .bv-telefono small { font-size: 0.9rem; }
+  .bv-telefono .bv-boton { font-size: 1.05rem; padding: 7px 24px; }
+  .bv-telefono .dibujo-cara { width: 52px; height: 52px; right: -26px; bottom: -22px; }
+  .bv-camino { width: 110px; height: 140px; }
+  .bv-barra[data-lugar="1"] .bv-columna { height: 210px; }
+  .bv-barra[data-lugar="2"] .bv-columna { height: 160px; }
+  .bv-barra[data-lugar="3"] .bv-columna { height: 116px; }
+  .bv-imagen .pimg { width: 84px; height: 84px; }
 }

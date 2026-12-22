@@ -117,6 +117,7 @@ test("la portada dice por qué votar antes de la mesa de votación", async () =>
     assert.deepEqual(await fallasDeAxe(p, "section.bienvenida"), []);
     await b.scrollIntoViewIfNeeded();
     await captura(p, "1-portada-computadora", "section.bienvenida");
+    if (CAPTURAS) await p.screenshot({ path: `${CAPTURAS}/bienvenida-0-portada-entera.png`, fullPage: true });
     // "Pick your favorite" lleva a la mesa.
     await b.locator(".bienvenida-acciones a").first().click();
     await p.waitForTimeout(400);
