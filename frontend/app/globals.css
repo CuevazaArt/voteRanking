@@ -2252,7 +2252,7 @@ span.reaction { min-height: 32px; }
 @keyframes cinta-hallada { 40% { filter: brightness(1.5); transform: scale(1.08) rotate(-2deg); } }
 .cinta-lugar { font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.05rem; line-height: 1.1; }
 /* Del cuarto lugar en adelante, el número va en una pastilla del color de la pieza; los tres primeros llevan medalla. */
-.cinta-lugar[data-medalla] { font-size: 1.45rem; line-height: 1; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35)); }
+.cinta-lugar[data-medalla] { font-size: 1.3rem; line-height: 1; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35)); }
 .cinta-pieza .cinta-lugar:not([data-medalla]), .camara-pieza .cinta-lugar:not([data-medalla]) {
   min-width: 38px; padding: 1px 9px 2px; border-radius: 999px; text-align: center;
   background: var(--accent); color: var(--tinta); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
@@ -2264,7 +2264,7 @@ span.reaction { min-height: 32px; }
 @keyframes cinta-tic-b { 45% { transform: scale(1.38) rotate(6deg); } }
 .cinta-nombre {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-  max-width: 100%; min-height: 2.1em; text-align: center; overflow-wrap: anywhere;
+  max-width: 100%; min-height: 2.1em; margin-top: 2px; text-align: center; overflow-wrap: anywhere;
   /* La letra apretada de los títulos: así caben los nombres largos sin partirse. */
   font-family: var(--font-titulo); font-stretch: 75%; font-weight: 700; font-size: 0.95rem; line-height: 1.05;
 }

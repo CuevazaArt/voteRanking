@@ -392,7 +392,7 @@ export default function Cinta({ community, ranking, rows, status, statusKnown, n
                     onContextMenu={(e) => { if (gesto.current?.tacto) e.preventDefault(); }}
                   >
                     <Lugar va={va} medalla={va < 3}>{medal(va + 1, 1) ?? lugar(va + 1)}</Lugar>
-                    <PostuladoImagen slug={slug} size={64} />
+                    <PostuladoImagen slug={slug} size={62} />
                     <span className="cinta-nombre" aria-hidden="true">{nombreDe(slug)}</span>
                     <span className="sr-only">{t.pieza(nombreDe(slug), lugar(n + 1), total)}. </span>
                     {fila && <span className="cinta-todos">{t.todos(lugar(fila.rank))}</span>}

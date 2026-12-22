@@ -189,7 +189,7 @@ function Tira({ filas, suyos, address, colores }: Omit<Dibujo, "votado">) {
         <span key={f.candidate} className="camara-pieza" data-mia={suyos.has(f.candidate) ? "true" : undefined}
               style={{ left: i * PASO + (PASO - PIEZA) / 2, width: PIEZA, "--accent": colorEn(colores, f.candidate) } as CSSProperties}>
           <span className="cinta-lugar" data-medalla={medal(f.rank, f.votes) ? "true" : undefined}>{medal(f.rank, f.votes) ?? lugar(f.rank)}</span>
-          <PostuladoImagen slug={f.candidate} size={64} />
+          <PostuladoImagen slug={f.candidate} size={62} />
           <span className="cinta-nombre">{displayName(f)}</span>
           {suyos.has(f.candidate) && <span className="cinta-mia">{address ? <Avatar address={address} size={26} /> : "♥"}</span>}
         </span>
