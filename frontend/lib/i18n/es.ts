@@ -2018,7 +2018,7 @@ export const ES = {
       "winter-lights": "Del 1 de diciembre al 6 de enero",
       carnival: "Febrero",
       hanami: "Del 15 de marzo al 20 de abril",
-      verbena: "Septiembre",
+      verbena: "Del 2 al 6 de mayo y del 13 al 17 de septiembre",
       "harvest-moon": "Del 1 al 14 de octubre",
       halloween: "Del 15 al 31 de octubre",
     },

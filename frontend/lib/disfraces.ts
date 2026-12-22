@@ -2,7 +2,10 @@
 // diciembre de 2026, punto 17 de la revisión de la alpha: "Base neutra y
 // temporadas". La base se queda todo el año (fondo de noche, colores vivos y
 // confeti, sin símbolos de un país) y encima va un disfraz que cambia con la
-// época. Verbena, la identidad de la alpha, pasó a ser el disfraz de septiembre.
+// época. Verbena, la identidad de la alpha, pasó a ser un disfraz. El 22 de
+// diciembre Juan fijó cuándo sale: "se puede usar durantes las fiestas patrias
+// principales 5 de mayo y 16 de septiembre (el dia de muertos es otra fecha
+// mexa pero no saturemos)".
 //
 // Un disfraz cambia solo adornos: la guirnalda, el dibujo del cielo, el listón
 // del Ranking Ribbon y el marco de los dibujos. Nunca cambia un texto, un
@@ -21,15 +24,18 @@ type Dia = readonly [number, number];
 
 /**
  * El calendario: cada disfraz con su primer y su último día, los dos incluidos.
- * El resto del año va la base. PROVISIONAL: las fechas son una propuesta que
- * Juan confirma; cambiar una es cambiar un renglón aquí y el mismo en
- * GUION_DE_DISFRAZ (la prueba avisa si dejan de coincidir).
+ * El resto del año va la base. Un disfraz puede salir más de una vez: Verbena
+ * sale en torno al 5 de mayo y al 16 de septiembre (decisión de Juan). Cuántos
+ * días dura cada vez no lo dijo: de tres días antes a un día después, de forma
+ * PROVISIONAL, igual que las demás fechas. Cambiar una es cambiar un renglón
+ * aquí y el mismo en GUION_DE_DISFRAZ (la prueba avisa si dejan de coincidir).
  */
 export const TEMPORADAS: readonly { id: Exclude<IdDeDisfraz, "base">; desde: Dia; hasta: Dia }[] = [
   { id: "winter-lights", desde: [12, 1], hasta: [1, 6] },
   { id: "carnival", desde: [2, 1], hasta: [2, 29] },
   { id: "hanami", desde: [3, 15], hasta: [4, 20] },
-  { id: "verbena", desde: [9, 1], hasta: [9, 30] },
+  { id: "verbena", desde: [5, 2], hasta: [5, 6] },
+  { id: "verbena", desde: [9, 13], hasta: [9, 17] },
   { id: "harvest-moon", desde: [10, 1], hasta: [10, 14] },
   { id: "halloween", desde: [10, 15], hasta: [10, 31] },
 ];
@@ -69,7 +75,7 @@ export const GUION_DE_DISFRAZ =
   'try{var d="base",g=null;try{g=localStorage.getItem("vr-disfraz")}catch(e){}'
   + 'if(["base","winter-lights","carnival","hanami","verbena","harvest-moon","halloween"].indexOf(g)>=0)d=g;'
   + 'else{var n=new Date(),h=(n.getMonth()+1)*100+n.getDate();'
-  + 'd=h>=1201||h<=106?"winter-lights":h>=201&&h<=229?"carnival":h>=315&&h<=420?"hanami":h>=901&&h<=930?"verbena":h>=1001&&h<=1014?"harvest-moon":h>=1015&&h<=1031?"halloween":"base"}'
+  + 'd=h>=1201||h<=106?"winter-lights":h>=201&&h<=229?"carnival":h>=315&&h<=420?"hanami":h>=502&&h<=506||h>=913&&h<=917?"verbena":h>=1001&&h<=1014?"harvest-moon":h>=1015&&h<=1031?"halloween":"base"}'
   + 'document.documentElement.setAttribute("data-disfraz",d)}catch(e){}';
 
 // ---- Lo que sigue solo corre en el navegador ----

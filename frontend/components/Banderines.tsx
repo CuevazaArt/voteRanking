@@ -32,8 +32,8 @@ export function Guirnalda({ disfraz, cuantos = CUANTOS, muestra }: { disfraz: Id
 }
 
 // La guirnalda de las páginas principales (docs/DISFRACES.md): la hilera de
-// adornos del disfraz de la temporada. En la base son banderines de fiesta; en
-// septiembre, el papel picado de Verbena. Solo adorna: no dice nada que no
+// adornos del disfraz de la temporada. En la base son banderines de fiesta; con
+// Verbena, su papel picado. Solo adorna: no dice nada que no
 // esté escrito en otra parte, por eso queda oculta para lectores de pantalla.
 //
 // El servidor no sabe qué día es para quien mira: manda la de la base y la

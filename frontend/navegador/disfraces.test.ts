@@ -1,7 +1,7 @@
 // Los disfraces de temporada (docs/DISFRACES.md), en un navegador de verdad:
 //
 // - la página se pone sola el disfraz de la fecha, antes de pintar: luces de
-//   invierno en diciembre, la base en julio, Verbena en septiembre;
+//   invierno en diciembre, la base en julio, Verbena el 5 de mayo y el 16 de septiembre;
 // - la guirnalda es la del disfraz, y nunca se ve la de otro;
 // - el marco de papel picado de los dibujos solo sale con Verbena: en lo demás
 //   son medallones;
@@ -92,7 +92,7 @@ const recorte = (p: Page) => p.locator(".pimg").first().evaluate((e) => getCompu
 test("la página se pone el disfraz de la fecha, con su guirnalda", async () => {
   const casos: [string, IdDeDisfraz][] = [
     ["2026-12-22", "winter-lights"], ["2027-01-06", "winter-lights"], ["2027-02-10", "carnival"], ["2027-04-01", "hanami"],
-    ["2027-07-04", "base"], ["2027-09-15", "verbena"], ["2027-10-05", "harvest-moon"], ["2027-10-31", "halloween"], ["2027-11-15", "base"],
+    ["2027-05-05", "verbena"], ["2027-07-04", "base"], ["2027-09-01", "base"], ["2027-09-16", "verbena"], ["2027-10-05", "harvest-moon"], ["2027-10-31", "halloween"], ["2027-11-15", "base"],
   ];
   for (const [dia, disfraz] of casos) {
     await conPagina("/en", dia, async (p) => {
@@ -128,8 +128,8 @@ test("el papel picado es de Verbena: en lo demás, los dibujos van en medallón"
   await conPagina("/en/identity", "2026-12-22", async (p) => {
     assert.match(await recorte(p), /^circle\(/, "con luces de invierno, medallón");
   });
-  await conPagina("/en/identity", "2027-09-15", async (p) => {
-    assert.equal(await recorte(p), "none", "en septiembre, la hoja entera");
+  await conPagina("/en/identity", "2027-09-16", async (p) => {
+    assert.equal(await recorte(p), "none", "el 16 de septiembre, la hoja entera");
     await captura(p, "disfraz-verbena-dibujos", ".id-galeria");
   });
 });

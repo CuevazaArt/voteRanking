@@ -1983,7 +1983,7 @@ export const KO: Textos = {
       "winter-lights": "12월 1일~1월 6일",
       carnival: "2월",
       hanami: "3월 15일~4월 20일",
-      verbena: "9월",
+      verbena: "5월 2일~6일, 9월 13일~17일",
       "harvest-moon": "10월 1일~14일",
       halloween: "10월 15일~31일",
     },

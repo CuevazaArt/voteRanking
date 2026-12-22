@@ -1983,7 +1983,7 @@ export const PT: Textos = {
       "winter-lights": "De 1º de dezembro a 6 de janeiro",
       carnival: "Fevereiro",
       hanami: "De 15 de março a 20 de abril",
-      verbena: "Setembro",
+      verbena: "De 2 a 6 de maio e de 13 a 17 de setembro",
       "harvest-moon": "De 1º a 14 de outubro",
       halloween: "De 15 a 31 de outubro",
     },

@@ -2019,7 +2019,7 @@ export const DE: Textos = {
       "winter-lights": "1. Dezember bis 6. Januar",
       carnival: "Februar",
       hanami: "15. März bis 20. April",
-      verbena: "September",
+      verbena: "2. bis 6. Mai und 13. bis 17. September",
       "harvest-moon": "1. bis 14. Oktober",
       halloween: "15. bis 31. Oktober",
     },

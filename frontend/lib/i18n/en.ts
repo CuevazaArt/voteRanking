@@ -1993,7 +1993,7 @@ export const EN: Textos = {
       "winter-lights": "December 1 to January 6",
       carnival: "February",
       hanami: "March 15 to April 20",
-      verbena: "September",
+      verbena: "May 2 to 6 and September 13 to 17",
       "harvest-moon": "October 1 to 14",
       halloween: "October 15 to 31",
     },

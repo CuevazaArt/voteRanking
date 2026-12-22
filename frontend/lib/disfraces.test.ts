@@ -34,7 +34,7 @@ function vestir(mes: number, dia: number, guardado: string | null | Error = null
 const DIAS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].flatMap((cuantos, m) => Array.from({ length: cuantos }, (_, d) => [m + 1, d + 1] as const));
 
 test("cada disfraz tiene su temporada y fuera de ellas va la base", () => {
-  assert.deepEqual(TEMPORADAS.map((t) => t.id).sort(), IDS_DE_DISFRAZ.filter((id) => id !== "base").sort());
+  assert.deepEqual([...new Set(TEMPORADAS.map((t) => t.id))].sort(), IDS_DE_DISFRAZ.filter((id) => id !== "base").sort());
   assert.equal(disfrazDelDia(12, 22), "winter-lights");
   assert.equal(disfrazDelDia(12, 1), "winter-lights");
   assert.equal(disfrazDelDia(1, 6), "winter-lights", "la temporada cruza el año nuevo");
@@ -42,7 +42,12 @@ test("cada disfraz tiene su temporada y fuera de ellas va la base", () => {
   assert.equal(disfrazDelDia(2, 29), "carnival");
   assert.equal(disfrazDelDia(4, 1), "hanami");
   assert.equal(disfrazDelDia(7, 4), "base");
-  assert.equal(disfrazDelDia(9, 15), "verbena", "Verbena es el disfraz de septiembre");
+  // Verbena, en las dos fiestas patrias que dijo Juan y nada más (22 dic 2026).
+  assert.equal(disfrazDelDia(5, 5), "verbena");
+  assert.equal(disfrazDelDia(9, 16), "verbena");
+  assert.equal(disfrazDelDia(9, 15), "verbena", "la noche del 15 ya es fiesta");
+  for (const [mes, dia] of [[5, 1], [5, 7], [9, 1], [9, 12], [9, 18], [9, 30], [11, 2]]) assert.equal(disfrazDelDia(mes, dia), "base", `${mes}/${dia}`);
+  assert.equal(TEMPORADAS.filter((t) => t.id === "verbena").length, 2);
   assert.equal(disfrazDelDia(10, 14), "harvest-moon");
   assert.equal(disfrazDelDia(10, 15), "halloween");
   assert.equal(disfrazDelDia(11, 1), "base");
@@ -75,7 +80,7 @@ test("lo que alguien se probó manda sobre la fecha, y lo que no es un disfraz n
   assert.equal(vestir(12, 22, "<script>"), "winter-lights");
   assert.equal(vestir(12, 22, ""), "winter-lights");
   // Un navegador que no deja guardar nada: la página se viste igual, con la fecha.
-  assert.equal(vestir(9, 2, new Error("sin permiso")), "verbena");
+  assert.equal(vestir(9, 16, new Error("sin permiso")), "verbena");
   assert.ok(esDisfraz("verbena") && !esDisfraz("Verbena") && !esDisfraz(null) && !esDisfraz("toString"));
 });
 
@@ -118,7 +123,7 @@ test("cada guirnalda está completa y se ve sobre la noche", () => {
   for (const color of COLORES_DE_GUIRNALDA) assert.ok(contraste(color, VERBENA.noche) >= 4.5, `${color} sobre la noche`);
 });
 
-test("la base no cuelga papel picado: ese es el disfraz de septiembre", () => {
+test("la base no cuelga papel picado: ese es el disfraz de Verbena", () => {
   const dibujo = (id: keyof typeof GUIRNALDAS) => JSON.stringify(GUIRNALDAS[id].colgantes);
   assert.notEqual(dibujo("base"), dibujo("verbena"));
   // Las ondas de la orilla del papel picado no están en la base.

@@ -1,6 +1,8 @@
 # Base neutra y disfraces de temporada
 
-Punto 17 de la revisión de la alpha. A Juan le criticaron la interfaz como "amexicanada" y el 21 de diciembre de 2026 decidió: **"Base neutra y temporadas"**. Fondo de noche, colores vivos y confeti todo el año, sin símbolos de un país; los adornos cambian por época, y Verbena (la identidad elegida el 15 de diciembre) pasa a ser el disfraz de septiembre.
+Punto 17 de la revisión de la alpha. A Juan le criticaron la interfaz como "amexicanada" y el 21 de diciembre de 2026 decidió: **"Base neutra y temporadas"**. Fondo de noche, colores vivos y confeti todo el año, sin símbolos de un país; los adornos cambian por época, y Verbena (la identidad elegida el 15 de diciembre) pasa a ser uno de los disfraces.
+
+El 22 de diciembre de 2026 (01:06 UTC) fijó cuándo sale Verbena: **"el skin "amexicanado" se puede usar durantes las fiestas patrias principales 5 de mayo y 16 de septiembre (el dia de muertos es otra fecha mexa pero no saturemos)"**. Antes iba todo septiembre.
 
 Todo lo de este documento es **provisional y fácil de cambiar**: las fechas, los nombres y los dibujos esperan la confirmación de Juan en su segunda revisión.
 
@@ -24,10 +26,11 @@ Un disfraz **nunca** cambia un texto, un color de texto ni dónde están las cos
 | Winter lights | 1 de diciembre a 6 de enero | Focos de colores que titilan y copos de nieve | Alemán |
 | Carnival | Febrero | Serpentinas y antifaces | Portugués |
 | Cherry blossom | 15 de marzo a 20 de abril | Flores de cerezo y pétalos | Japonés |
-| Verbena | Septiembre | Papel picado | Español |
+| Verbena | 2 a 6 de mayo y 13 a 17 de septiembre | Papel picado | Español |
 | Harvest moon | 1 a 14 de octubre | Luna llena, caquis y espigas | Coreano |
 | Halloween | 15 a 31 de octubre | Murciélagos, calabazas y fantasmas | Inglés |
 
+- Verbena sale en las dos fiestas patrias que dijo Juan. Cuántos días dura no lo dijo: va de tres días antes a un día después de cada fecha, de forma provisional. El Día de Muertos queda fuera, por decisión suya.
 - La idea del ciclo viene del documento de propuestas: una fiesta por cada idioma del sitio, para que ningún país sea "el normal".
 - La fecha es la de quien mira (la hora de su dispositivo).
 - Carnaval y la luna de cosecha caen en días distintos cada año; aquí llevan fechas fijas y aproximadas.

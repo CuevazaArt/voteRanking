@@ -1967,7 +1967,7 @@ export const JA: Textos = {
       "winter-lights": "12月1日〜1月6日",
       carnival: "2月",
       hanami: "3月15日〜4月20日",
-      verbena: "9月",
+      verbena: "5月2日〜6日、9月13日〜17日",
       "harvest-moon": "10月1日〜14日",
       halloween: "10月15日〜31日",
     },
