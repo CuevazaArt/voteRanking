@@ -124,8 +124,10 @@
   clip-path: polygon(41% 0, 59% 0, 100% 100%, 0 100%);
 }
 .momento-rayos {
-  position: absolute; left: 50%; top: 50%; width: 420px; height: 420px; margin: -210px 0 0 -210px; z-index: -2; border-radius: 50%; opacity: 0;
-  background: repeating-conic-gradient(from 0deg, rgba(255, 181, 46, 0.3) 0 10deg, transparent 10deg 24deg); transition: opacity 0.8s var(--ease);
+  /* Un sol que sale detrás de la tarima y se apaga hacia las orillas, para que no se le vea el corte. */
+  position: absolute; left: 50%; top: 100%; width: 420px; height: 420px; margin: -224px 0 0 -210px; z-index: -2; border-radius: 50%; opacity: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 181, 46, 0.34) 0 10deg, transparent 10deg 24deg); transition: opacity 0.8s var(--ease);
+  -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 66%); mask-image: radial-gradient(circle, #000 18%, transparent 66%);
 }
 .momento[data-completo] .momento-rayos { opacity: 1; animation: pedestal-rayos 30s linear infinite; }
 .momento-tarima {
@@ -138,7 +140,7 @@
 .momento-fan { margin-left: -92px; z-index: 1; }
 .momento-fan .avatar { display: block; border-radius: 50%; border: 3px solid var(--text); box-shadow: 0 4px 0 rgba(7, 4, 26, 0.5); }
 /* Los brazos con que abraza a su favorito. */
-.momento-brazos { position: absolute; left: 44px; top: 26px; overflow: visible; }
+.momento-brazos { position: absolute; left: 58px; top: 24px; overflow: visible; }
 .momento-corazon { position: absolute; left: 62px; top: -8px; }
 .momento-globo {
   position: absolute; left: calc(50% - 150px); top: 8px; max-width: 132px; padding: 5px 9px; border-radius: 12px 12px 12px 2px;

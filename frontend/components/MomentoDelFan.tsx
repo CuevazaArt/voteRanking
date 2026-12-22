@@ -154,8 +154,9 @@ export function EscenaDelFan({ momento, slug, nombre, color, muestra }: {
           <AvatarConFoto address={address} foto={member?.photo?.url} size={64} />
           {dentro && (
             <>
-              <svg className="momento-brazos" width="34" height="24" viewBox="0 0 34 24">
-                <path d="M2 6Q18 0 31 9M2 18Q18 24 31 14" fill="none" stroke="var(--text)" strokeWidth="5" strokeLinecap="round" />
+              <svg className="momento-brazos" width="30" height="28" viewBox="0 0 30 28">
+                <path d="M3 6Q15 1 26 8M3 22Q15 27 26 20" fill="none" stroke="var(--tinta)" strokeWidth="8" strokeLinecap="round" />
+                <path d="M3 6Q15 1 26 8M3 22Q15 27 26 20" fill="none" stroke="var(--text)" strokeWidth="5" strokeLinecap="round" />
               </svg>
               <svg className="momento-corazon" width="18" height="18" viewBox="0 0 18 18">
                 <path d="M9 16L2 8.6A3.9 3.9 0 0 1 9 5A3.9 3.9 0 0 1 16 8.6Z" fill="var(--rosa)" stroke="var(--tinta)" strokeWidth="1.4" />
