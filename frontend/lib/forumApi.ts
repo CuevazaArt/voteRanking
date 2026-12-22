@@ -1,3 +1,5 @@
+import type { Member } from "./forum";
+
 // La llamada al puente del foro (/api/forum/...), donde también vive la cuenta
 // del fan. La sesión va en una cookie del sitio que esta página no puede leer.
 
@@ -43,4 +45,9 @@ export async function forumApi<T>(path: string, init?: {
     throw new ForumProblem(code, typeof detail === "string" ? detail : "", res.status);
   }
   return data as T;
+}
+
+/** Entra al ranking de fans o se sale (docs/RANKING_DE_FANS.md). Devuelve la cuenta como quedó. */
+export async function salirEnElRanking(show: boolean): Promise<Member> {
+  return (await forumApi<{ member: Member }>("account/fan-ranking", { method: "POST", body: { show } })).member;
 }

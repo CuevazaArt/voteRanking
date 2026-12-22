@@ -123,6 +123,8 @@ export default async function RootLayout({ children, params }: Props) {
             {" · "}
             <Enlace href="/missions">{t.misiones.enlace}</Enlace>
             {" · "}
+            <Enlace href="/fans">{t.fans.enlace}</Enlace>
+            {" · "}
             <Enlace href="/archive">{t.historico.enlace}</Enlace>
             {" · "}
             <Enlace href="/contribute">{t.apoyo.enlaceDelPie}</Enlace>
