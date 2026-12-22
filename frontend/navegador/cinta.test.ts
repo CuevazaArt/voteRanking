@@ -19,7 +19,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
-const PUERTO = 3196;
+const PUERTO = 3205;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
 const RUTA = "/en/r/wizards/most-powerful";
 

@@ -118,15 +118,19 @@ function quitarRespuestaAjena(): void {
   window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
 }
 
+let firmando = false; // hay una ventana de Xaman abierta desde esta página
+
 /** Abre Xaman para una firma sin pago, atada a `nonce`. */
 async function firmarUnaVez(chain: ChainInfo, nonce: string): Promise<SignedIn> {
   if (!chain.xamanNetwork) throw new WalletProblem("no_es_prueba", chain.name);
   const x = await getXumm();
   atarReto((window as unknown as { _XummPkce?: Hilo })._XummPkce, nonce, chain.xamanNetwork);
+  firmando = true;
   guardarPendiente(nonce);
   try {
     return leerFlujo((await x.authorize()) as Flujo);
   } finally {
+    firmando = false;
     guardarPendiente(null);
   }
 }
@@ -162,7 +166,9 @@ export const xaman: WalletConnector = {
   },
 
   async resume() {
-    if (!API_KEY) return null;
+    // Con el servidor lento, la persona puede tocar "Conectar" antes de que se
+    // llegue aquí. El apunte es de esa firma: borrarlo la perdería a la vuelta.
+    if (!API_KEY || firmando) return null;
     quitarRespuestaAjena();
     if (huboAjena) {
       huboAjena = false;

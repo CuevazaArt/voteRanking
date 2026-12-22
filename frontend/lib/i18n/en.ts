@@ -29,6 +29,9 @@ const enumerar = (nombres: string[]) => {
   if (nombres.length === 2) return `${nombres[0]} and ${nombres[1]}`;
   return `${nombres.slice(0, -1).join(", ")}, and ${nombres.at(-1)}`;
 };
+const pasos = (n: number) => cuenta(n, "step", "steps");
+/** "The kitten" inside a sentence: "the kitten". */
+const minuscula = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const SITIO = {
   nombre: "voteRanking",
   lema: "Rank what you love. Together, live.",
@@ -796,7 +799,7 @@ export const EN: Textos = {
     borrar: {
       boton: "Delete my account",
       titulo: "Delete your account?",
-      seVa: "Your nickname, avatar, topics, language, reactions, and ribbons are deleted, and you're signed out on every device.",
+      seVa: "Your nickname, avatar, topics, language, reactions, ribbons, and saved mission stages are deleted, and you're signed out on every device.",
       imagenes: "Your photo and the images you posted are deleted too.",
       votos: "Your votes stay: they're written on the XRP Ledger and nobody can delete them. If they were hidden here, they stop being hidden.",
       mensajes: "Your posts and comments stay without your nickname, next to your shortened wallet address. If you don't want that, remove them before you delete your account.",
@@ -2331,6 +2334,88 @@ export const EN: Textos = {
       pie: "Comment and vote on voteRanking",
       noExiste: "Not found",
     },
+  },
+  misiones: {
+    titulo: "Missions",
+    enlace: "Missions",
+    descripcion: "Thirteen pieces that start as a sketch and grow with your votes and with what you bring to the Jury Room.",
+    entrada: "Thirteen pieces start as a sketch and grow with what you do here. Your first vote opens four paths.",
+    etapas: ["Sketch", "Paper", "Color", "Alive", "Party"],
+    ramas: { root: "The start", explore: "Explore", back: "Back your favorites", community: "Build community", return: "Come back" },
+    piezas: {
+      evolve: { nombre: "Evolve", objeto: "The kitten", como: "Grows with every vote you cast." },
+      arrive: { nombre: "Arrive", objeto: "The mountain", como: "Vote in rankings you haven't voted in before." },
+      complete: { nombre: "Complete", objeto: "The scroll", como: "Vote in every ranking of a community." },
+      open: { nombre: "Open", objeto: "The vault", como: "Vote in different communities." },
+      climb: { nombre: "Climb", objeto: "The train", como: "Vote for someone and watch them move up." },
+      repair: { nombre: "Repair", objeto: "The plaque", como: "Back whoever has the fewest votes in their ranking." },
+      build: { nombre: "Build", objeto: "The bridge", como: "Vote on the different sides of one topic: the best, the fastest, the most elegant…" },
+      sculpt: { nombre: "Sculpt", objeto: "The block", como: "Coming later, with a tool we're still building." },
+      distill: { nombre: "Distill", objeto: "The perfume", como: "Write Jury Room posts that other fans support." },
+      help: { nombre: "Help", objeto: "The cart", como: "Reply to someone new in the Jury Room." },
+      design: { nombre: "Design", objeto: "The drawing table", como: "Nominate a candidate and get it approved." },
+      fill: { nombre: "Fill", objeto: "The barrel", como: "Come back to vote or talk in different weeks." },
+      cook: { nombre: "Cook", objeto: "The stove", como: "Take part in the first or last week of a season." },
+    },
+    pieza: {
+      sinEmpezar: "Not started",
+      etapa: (nombre: string, n: number) => `${nombre}, stage ${n} of 5`,
+      falta: (n: number, etapa: string) => `${pasos(n)} to ${etapa}`,
+      esperan: (n: number) => `${numero(n)} more ${n === 1 ? "step comes" : "steps come"} in over the next few days.`,
+      completa: "Finished!",
+      cerrada: (objeto: string, etapa: string) => `Opens when ${minuscula(objeto)} reaches ${etapa}. What you've already done counts.`,
+      conElPrimerVoto: "Opens with your first vote.",
+      pronto: "Coming later",
+      nueva: "It grew!",
+      crecioCon: "Grew with {ranking}",
+      avance: (objeto: string) => `Progress: ${minuscula(objeto)}`,
+    },
+    compartir: {
+      boton: (objeto: string) => `Share: ${minuscula(objeto)}`,
+      texto: (objeto: string, etapa: string) => `${objeto} on my shelf just reached ${etapa} on voteRanking. What are you voting for?`,
+      leon: "My kitten just became a lion on voteRanking. What are you voting for?",
+      estanteria: (n: number) => `This is my shelf after season ${n} on voteRanking. What are you voting for?`,
+      pregunta: "What are you voting for?",
+    },
+    estanteria: {
+      titulo: "Your shelf",
+      resumen: (empezadas: number, total: number) => `${empezadas} of ${total} pieces under way.`,
+      cerca: "Closest to growing: {pieza}. {falta}.",
+      ver: "See all missions",
+      cargando: "Looking for your shelf…",
+      sinLector: "We couldn't read your shelf right now. Try again in a little while.",
+      crecieron: (nombres: string) => `Since your last visit, this grew: ${nombres}.`,
+      soloTuya: "Only you see your shelf. Others see a piece when you share it.",
+      sancionada: "This wallet was banned for pretending to be many people: its missions no longer count.",
+    },
+    muestra: {
+      titulo: "See how they grow",
+      texto: "Connect your wallet to start your shelf. Meanwhile, pick a stage and look at the pieces.",
+      elegir: "Stage",
+    },
+    reglas: {
+      titulo: "How it works",
+      pagar: (voto: number, empujon: number) => `Your vote is worth ${pasos(voto)} and a Boost is worth ${numero(empujon)}. A Boost only speeds things up: no piece needs one to be finished.`,
+      tope: (n: number) => `Each piece takes in up to ${pasos(n)} a day. Anything over that comes in on the following days.`,
+      nunca: "What you earn is never taken away, missing a day costs you nothing, and nothing depends on luck.",
+      jurado: (horas: number, fans: number) => `In the Jury Room, a post counts once it's still up after ${horas} hours and ${fans} different fans have supported it. Taking part never gives you votes.`,
+      dibujos: "The drawings are a first version.",
+    },
+    sellos: {
+      titulo: "Your ranking stamps",
+      entrada: "One for every ranking you voted in, with your favorite.",
+      favorito: "Your favorite: {nombre}",
+    },
+    temporadas: {
+      titulo: "Season seals",
+      entrada: "When a season closes, you get its seal and a picture of your whole shelf, ready to share.",
+      primero: "The first one arrives when this season closes: {fecha}.",
+      sello: (n: number) => `Season ${n}`,
+      detalle: (rankings: number, v: number) => `${votos(v)} across ${cuenta(rankings, "ranking", "rankings")}`,
+      compartir: (n: number) => `Share the shelf from season ${n}`,
+      miEstanteria: "My shelf",
+    },
+    fiesta: { ya: "It's party week: voting or talking today makes the stove grow.", proxima: "The next party week starts on {fecha}." },
   },
   cinta: {
     titulo: "Your Ranking Ribbon",
