@@ -15,6 +15,8 @@ export type ReglasDeCuenta = {
   owner_votes?: boolean;
   /** Guarda la cinta de cada fan (docs/CINTA.md). */
   ribbons?: boolean;
+  /** Tiene el ranking de fans (docs/RANKING_DE_FANS.md). */
+  fan_ranking?: boolean;
   /** Qué imágenes se pueden subir; null, están apagadas (docs/IMAGENES.md). */
   images?: OfertaDeImagenes | null;
   /** Cuántos gustos caben. Un lector anterior no lo manda y no se ofrecen. */

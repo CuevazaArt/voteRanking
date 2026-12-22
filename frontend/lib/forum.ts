@@ -26,6 +26,8 @@ export type Member = {
   age?: "teen" | "adult" | null;
   /** Solo la propia persona: si el sitio calla de quién son sus votos (docs/VOTO_OCULTO.md). */
   votes_hidden?: boolean;
+  /** Solo la propia persona: si quiso salir en el ranking de fans (docs/RANKING_DE_FANS.md). */
+  fan_ranking?: boolean;
   /** Solo la propia persona: su foto de avatar (docs/IMAGENES.md). */
   photo?: MiFoto | null;
   /** Solo la propia persona: los temas que eligió. Nadie más los ve ni se deducen de sus votos. */
@@ -232,7 +234,7 @@ export const FORUM_CODES = [
   "bad_age", "age_set", "age_required", "pay_age",
   "too_many_tastes", "bad_taste",
   "nickname_length", "nickname_letters", "nickname_taken", "nickname_reserved", "nickname_soon",
-  "ribbon_changed",
+  "ribbon_changed", "votes_hidden",
   "image_missing", "image_too_big", "image_too_large", "image_too_small", "image_bad", "image_not_declared", "image_alt",
   "image_exists", "image_decided", "images_off", "images_new", "images_day", "images_full", "images_blocked",
   "images_busy", "images_down",
