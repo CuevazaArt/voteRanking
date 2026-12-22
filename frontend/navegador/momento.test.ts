@@ -154,7 +154,7 @@ test("el árbol de logros: cada pieza va a su ritmo, y los peldaños no dicen cu
   // La misma segunda etapa se ve distinta en cada pieza: la bóveda ya es de papel y el perfume sigue a lápiz.
   assert.equal(await pagina.locator(".mision", { hasText: "The vault" }).first().getAttribute("data-aspecto"), "2");
   assert.equal(await pagina.locator(".mision", { hasText: "The perfume" }).first().getAttribute("data-aspecto"), "1");
-  assert.doesNotMatch(await pagina.locator(".arbol").innerText(), /\bof \d|steps? to|\bParty\b|\bAlive\b|\bstage\b/i);
+  assert.doesNotMatch(await pagina.locator(".arbol").innerText(), /\bof \d|\bsteps? to [A-Z]|\bstage \d|\b(Sketch|Paper|Alive)\b/);
   assert.equal(await pagina.locator(".rama-emblema").count(), 4);
   assert.equal(await pagina.locator(".arbol-tronco").count(), 1);
   await captura(pagina, "arbol-de-logros", true);

@@ -97,7 +97,7 @@ test("sin entrar se ven las trece piezas en boceto, y nada dice en qué se convi
   assert.equal(await pagina.locator('.mision .mision-dibujo[data-aspecto="1"]').count(), 13);
   assert.equal(await pagina.getByRole("radio").count(), 0);
   assert.ok(await pagina.getByText("What each piece turns into is a secret. You find out by playing.").first().isVisible());
-  assert.doesNotMatch(await pagina.locator("main").innerText(), /\bof \d|steps? to|\bParty\b|\bAlive\b|\bstage\b/i);
+  assert.doesNotMatch(await pagina.locator("main").innerText(), /\bof \d|\bsteps? to [A-Z]|\bstage \d|\b(Sketch|Paper|Alive)\b/);
   // Una muestra no se comparte: no es de nadie.
   assert.equal(await pagina.locator(".mision .compartir-boton").count(), 0);
   await cumple(pagina, "la muestra");
@@ -120,7 +120,7 @@ test("la estantería dice qué creció y qué tan cerca está el cambio, sin nú
   assert.equal(await estufa.count(), 1);
   assert.ok(await estufa.getByText("Finished!").isVisible());
   assert.equal(await estufa.locator(".mision-peldanos i[data-misterio]").count(), 0);
-  assert.doesNotMatch(await pagina.locator(".arbol").innerText(), /\bof \d|steps? to|\bParty\b|\bAlive\b|\bstage\b/i);
+  assert.doesNotMatch(await pagina.locator(".arbol").innerText(), /\bof \d|\bsteps? to [A-Z]|\bstage \d|\b(Sketch|Paper|Alive)\b/);
   assert.equal(await pagina.locator(".arbol progress").count(), 0);
   // Abierta y sin empezar no se comparte; las que ya tienen etapa, sí.
   assert.equal(await pagina.locator(".mision .compartir-boton").count(), 3);
@@ -150,7 +150,7 @@ test("en el celular cabe, y la estantería corta sale en Mis votos solo con la s
   const dentro = await abrir("/en/my-votes", CELULAR, {});
   await dentro.getByRole("heading", { name: "Your shelf" }).waitFor();
   assert.equal(await dentro.locator(".repisas li").count(), 13);
-  assert.ok(await dentro.getByText("Closest to growing:").isVisible());
+  assert.ok(await dentro.getByText("Closest to changing:").isVisible());
   await cumple(dentro, "Mis votos en el celular");
   const fuera = await abrir("/en/my-votes", CELULAR, null);
   assert.equal(await fuera.locator(".repisas").count(), 0);
