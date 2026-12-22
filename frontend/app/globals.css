@@ -722,9 +722,13 @@ html[data-animaciones="pausadas"] *::after {
 .image-fields, .image-attach { display: grid; gap: 8px; min-width: 0; }
 .image-fields .note { margin: 0; }
 .image-fields label { font-weight: 700; }
-.image-fields input[type="file"] { width: 100%; min-height: 48px; padding: 10px; }
-.image-fields .image-mine { align-items: flex-start; padding: 8px 0; font-weight: 400; }
-.image-mine input { flex: none; margin-top: 2px; }
+.image-fields input[type="file"] { width: 100%; min-height: 48px; padding: 8px; }
+.image-fields input[type="file"]::file-selector-button {
+  min-height: 32px; margin-right: 12px; padding: 4px 14px; font: inherit; font-weight: 700; color: var(--text);
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
+}
+.image-fields .image-mine { padding: 8px 0; font-weight: 400; }
+.image-mine input { flex: none; }
 .image-attach { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; justify-items: start; }
 .image-attach .image-fields { width: 100%; }
 .image-preview { max-width: 100%; max-height: 260px; width: auto; height: auto; border-radius: 14px; justify-self: start; }

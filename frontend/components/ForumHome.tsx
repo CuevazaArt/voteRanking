@@ -201,7 +201,7 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState<number | null>(null);
   const [favorito, setFavorito] = useState("");
-  const arte = useFanArt();
+  const arte = useFanArt(() => setProblem(""));
 
   async function submit(event: FormEvent) {
     event.preventDefault();

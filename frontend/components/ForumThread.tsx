@@ -471,7 +471,7 @@ function Reply({ threadId, candidatos, onSent }: { threadId: number; candidatos:
   const [favorito, setFavorito] = useState("");
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
-  const arte = useFanArt();
+  const arte = useFanArt(() => setProblem(""));
 
   async function submit(event: FormEvent) {
     event.preventDefault();

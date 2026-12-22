@@ -196,7 +196,7 @@ function NuevoComentario({ base, maximo, candidatos, onListo }: {
   const [aviso, setAviso] = useState("");
   const [busy, setBusy] = useState(false);
   const restan = quedan(texto, maximo);
-  const arte = useFanArt();
+  const arte = useFanArt(() => setProblema(""));
 
   async function mandar(event: FormEvent) {
     event.preventDefault();
