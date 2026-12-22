@@ -19,7 +19,8 @@ export { setSoundEnabled, soundEnabled } from "./sound";
 export type { FinDeFiesta } from "./fiesta/funcion";
 
 /** Una vibración corta en el celular. Cuenta como movimiento: se omite con las animaciones en pausa. */
-function haptic(pattern: number[]) {
+export function haptic(pattern: number[]) {
+  if (animacionesEnPausa()) return;
   try {
     navigator.vibrate?.(pattern);
   } catch {
