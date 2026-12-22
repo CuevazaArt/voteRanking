@@ -6,7 +6,8 @@ import type { Member } from "@/lib/forum";
 import { forumApi } from "@/lib/forumApi";
 import { enOtroIdioma, GALLETA_DE_IDIOMA, IDIOMAS, VIDA_DE_LA_GALLETA } from "@/lib/i18n/idiomas";
 import { walletLabel } from "@/lib/vote";
-import Avatar from "./Avatar";
+import AvatarConFoto from "./AvatarConFoto";
+import { FotoDeCuenta } from "./Fotos";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 
@@ -44,7 +45,7 @@ export function AccountChip() {
       ) : (
         <button type="button" className="wallet-chip account-chip" aria-haspopup="dialog" data-estado={state}
                 onClick={() => setAbierta(true)}>
-          <Avatar address={address} size={32} />
+          <AvatarConFoto address={address} foto={member?.photo?.url} size={32} />
           <span className="account-who">
             <span className="sr-only">{t.abrir}{todos.comun.punto}</span>
             <span className="account-name">{nombre}</span>
@@ -123,7 +124,7 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
             <span aria-hidden="true">✕</span><span className="sr-only">{t.cerrar}</span>
           </button>
           <div className="account-head">
-            <Avatar address={address} size={88} />
+            <AvatarConFoto address={address} foto={member?.photo?.url} size={88} />
             <div>
               <h2 id={`${id}-titulo`}>{nombre}</h2>
               <p className="account-state" data-estado={state}><span className="account-dot" aria-hidden="true" />{estado}</p>
@@ -140,6 +141,7 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
           )}
 
           {member && "nickname" in member && <Apodo member={member} />}
+          {member && <FotoDeCuenta member={member} />}
           {member && !member.practice && rules?.max_tastes && (
             <section aria-labelledby={`${id}-gustos`}>
               <h3 id={`${id}-gustos`}>{t.gustos.titulo}</h3>
@@ -373,7 +375,7 @@ function IdiomaGuardado({ member }: { member: Member }) {
 
 /** Borrar la cuenta: dice qué se va y qué se queda antes de hacerlo. */
 function BorrarCuenta() {
-  const { accountDeleted } = useWallet();
+  const { accountDeleted, rules } = useWallet();
   const t = useTextos().cuenta.borrar;
   const decir = useDecir();
   const id = useId();
@@ -411,6 +413,7 @@ function BorrarCuenta() {
       <h3 id={`${id}-borrar`} ref={titulo} tabIndex={-1}>{t.titulo}</h3>
       <ul>
         <li>{t.seVa}</li>
+        {rules?.images && <li>{t.imagenes}</li>}
         <li>{t.votos}</li>
         <li>{t.mensajes}</li>
         <li>{t.edad}</li>

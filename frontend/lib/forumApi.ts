@@ -16,13 +16,17 @@ export class ForumProblem extends Error {
 }
 
 /** Llama al puente del foro. Lanza ForumProblem si algo falla. */
-export async function forumApi<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+export async function forumApi<T>(path: string, init?: {
+  method?: string; body?: unknown;
+  /** Un archivo, que viaja tal cual en lugar de `body`. */
+  file?: Blob;
+}): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`/api/forum/${path}`, {
       method: init?.method ?? "GET",
       headers: init?.body !== undefined ? { "Content-Type": "application/json" } : undefined,
-      body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
+      body: init?.file ?? (init?.body !== undefined ? JSON.stringify(init.body) : undefined),
       credentials: "same-origin",
       cache: "no-store",
     });
