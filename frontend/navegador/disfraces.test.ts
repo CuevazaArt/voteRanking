@@ -21,7 +21,7 @@ import { IDS_DE_DISFRAZ, type IdDeDisfraz } from "../lib/disfraces.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
-const PUERTO = 3231;
+const PUERTO = 3277;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
 
 const ESCRITORIO: BrowserContextOptions = { viewport: { width: 1280, height: 900 }, reducedMotion: "no-preference" };

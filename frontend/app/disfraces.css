@@ -113,6 +113,12 @@ html:not([data-disfraz="verbena"]) .pimg {
   clip-path: circle(39.6% at 50% 45.83%);
   transform-origin: 50% 45.83%; translate: 0 4.17%; scale: 1.263;
 }
+/* El sello del premio (app/arte.css) lleva un borde punteado en la imagen, y
+   el recorte redondo se lo comería: aquí el punteado va en un aro alrededor. */
+html:not([data-disfraz="verbena"]) .premio-sello:has(.pimg)::before {
+  content: ""; position: absolute; inset: -4px; border-radius: 50%;
+  border: 2px dashed var(--cempasuchil); pointer-events: none;
+}
 
 /* ---- El probador de /identity (components/Disfraz.tsx) ---- */
 .probador { margin-top: 14px; }
