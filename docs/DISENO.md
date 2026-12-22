@@ -133,9 +133,8 @@ Ejemplo: Fantasía → Personajes → Magos → Magos de memorabilia → Merlín
 
 Lo que gana el fan es **su propia posición en un ranking de fans**. [Decidido]
 
-- Se premia a quien **apoyó temprano** a candidatos que después subieron. [Propuesta]
-- Dimensiones del fan: **visionario** (apoya antes), **constante** (vota cada temporada), **influyente** (otros le siguen). [Propuesta]
-- Ese peso ganado puede dar más alcance a sus votos futuros, sin cobrarle más. [Propuesta]
+- Es **opcional** para cada fan, **no cuenta el dinero** y **nunca da más peso al voto**: un fan sigue siendo un voto. [Decidido, 21 de diciembre de 2026. Cierra la idea anterior de que el lugar ganado diera más alcance a los votos futuros]
+- Dimensiones del fan: **visionario** (apoyó antes a quien después subió), **constante** (vuelve semana tras semana) y **buen jurado** (sus mensajes ayudaron). "Buen jurado" reemplaza a "influyente", porque medir a quién sigue la gente obligaría a rastrearla. [Construido con números de partida: [RANKING_DE_FANS.md](RANKING_DE_FANS.md)]
 
 ## 7. Interfaz
 
