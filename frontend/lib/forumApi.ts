@@ -20,6 +20,8 @@ export async function forumApi<T>(path: string, init?: {
   method?: string; body?: unknown;
   /** Un archivo, que viaja tal cual en lugar de `body`. */
   file?: Blob;
+  /** Que llegue aunque la página se esté cerrando. */
+  keepalive?: boolean;
 }): Promise<T> {
   let res: Response;
   try {
@@ -29,6 +31,7 @@ export async function forumApi<T>(path: string, init?: {
       body: init?.file ?? (init?.body !== undefined ? JSON.stringify(init.body) : undefined),
       credentials: "same-origin",
       cache: "no-store",
+      keepalive: init?.keepalive,
     });
   } catch {
     throw new ForumProblem("offline");

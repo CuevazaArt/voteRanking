@@ -461,6 +461,8 @@ class Forum:
         return {"single_signature": self.sign_in_proof is not None, "pay_permit": True,
                 # La lista de votos de cada quien solo la ve su dueño, con sesión.
                 "owner_votes": True,
+                # Guarda la cinta de cada fan (cintas.py).
+                "ribbons": True,
                 # Cuántos gustos caben; con esto la web sabe que puede ofrecerlos.
                 "max_tastes": account.MAX_TASTES}
 
@@ -485,14 +487,16 @@ class Forum:
         return self.me({**member, "age_range": chosen, "age_set_at": now})
 
     def _close_account(self, member: dict, now: datetime, keep_age: bool = False) -> None:
-        """Quita la cuenta: sesiones, apodo, gustos, idioma, reacciones, etapas y
-        sellos de las misiones y voto oculto. Si la wallet ya había escrito algo, o el equipo la frenó, su fila se queda (los
+        """Quita la cuenta: sesiones, apodo, gustos, idioma, reacciones, cintas,
+        etapas y sellos de las misiones y voto oculto. Si la wallet ya había
+        escrito algo, o el equipo la frenó, su fila se queda (los
         mensajes y la moderación la necesitan) pero sin nada de eso.
 
         Con `keep_age` el rango de edad se queda hasta cumplir 30 días de
         contestado: si no, borrar la cuenta serviría para contestar otra edad."""
         with self.pool.connection() as conn:
             conn.execute("DELETE FROM forum_sessions WHERE member_id = %s", (member["id"],))
+            conn.execute("DELETE FROM fan_ribbons WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM member_tastes WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM forum_reactions WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM fan_stages WHERE member_id = %s", (member["id"],))

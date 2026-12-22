@@ -75,7 +75,7 @@ avatarSvg(wallet)                        // para imágenes de compartir
 
 **Qué alcanza a frenar el sitio y qué no.** Antes de cada pago, la web le pide permiso al servidor, que lo niega si la cuenta no dijo tener 18 o más. Eso frena los pagos hechos **desde nuestra web**. No frena un pago enviado directo a la cuenta del proyecto desde cualquier wallet, porque ese va por XRPL y no pasa por nosotros. Tampoco comprueba que la edad sea cierta. Hoy el lector cuenta esos pagos directos con las reglas de siempre: dejar de contarlos sería una regla nueva, y decide Juan.
 
-Ocultar los votos en el sitio es otro interruptor de la cuenta: [VOTO_OCULTO.md](VOTO_OCULTO.md).
+Ocultar los votos en el sitio es otro interruptor de la cuenta: [VOTO_OCULTO.md](VOTO_OCULTO.md). La cuenta guarda también la cinta que cada fan acomoda, que solo ve él: [CINTA.md](CINTA.md).
 
 ## 7. Temas, idioma y borrar la cuenta
 
@@ -88,7 +88,7 @@ Ocultar los votos en el sitio es otro interruptor de la cuenta: [VOTO_OCULTO.md]
 - El idioma sale del que ya usa el sitio, sin preguntar. Lo que se elige con el botón de la cabecera manda en ese navegador y actualiza la cuenta. Si la persona lo borró, no vuelve solo.
 - La estantería de misiones es solo de su dueño ([MISIONES.md](MISIONES.md)). Cuando haya un perfil que la muestre, llevará su propio interruptor en esta misma hoja (`components/Cuenta.tsx`).
 
-**Borrar la cuenta** quita apodo, avatar, temas, idioma, reacciones, etapas y sellos de las misiones, voto oculto y las imágenes (foto y fan art), y cierra la sesión en todos los aparatos. Antes de confirmar se dice qué se queda:
+**Borrar la cuenta** quita apodo, avatar, temas, idioma, reacciones, cintas, etapas y sellos de las misiones, voto oculto y las imágenes (foto y fan art), y cierra la sesión en todos los aparatos. Antes de confirmar se dice qué se queda:
 
 - Los **votos**, porque están en XRPL.
 - Los **mensajes**, sin apodo y con la dirección abreviada. Quien no tiene cuenta sale con una silueta igual para todos, no con su criatura.

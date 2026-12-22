@@ -232,6 +232,7 @@ export const FORUM_CODES = [
   "bad_age", "age_set", "age_required", "pay_age",
   "too_many_tastes", "bad_taste",
   "nickname_length", "nickname_letters", "nickname_taken", "nickname_reserved", "nickname_soon",
+  "ribbon_changed",
   "image_missing", "image_too_big", "image_too_large", "image_too_small", "image_bad", "image_not_declared", "image_alt",
   "image_exists", "image_decided", "images_off", "images_new", "images_day", "images_full", "images_blocked",
   "images_busy", "images_down",

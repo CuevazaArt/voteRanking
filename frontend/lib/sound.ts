@@ -11,7 +11,7 @@
 
 export type Cue = "tap" | "switch" | "rise" | "fall";
 /** Los sonidos que pueden venir de un archivo: los dos tiempos del voto, los de la interfaz, la despedida y las gracias. */
-export type SoundName = "signed" | "confirmed" | Cue | "tick" | "farewell" | "thanks" | "on";
+export type SoundName = "signed" | "confirmed" | Cue | "tick" | "farewell" | "thanks" | "on" | "ribbon";
 
 /**
  * Las voces de la identidad "Verbena" (docs/IDENTIDAD.md): una marimba de
@@ -154,6 +154,28 @@ export function thanksNotes(power = 1): Note[] {
   // El aplauso: palmas sueltas que se van apagando.
   for (let i = 0; i < 2 + fuerza * 2; i++) notes.push(palma(acorde + 0.22 + i * 0.11, 0.13 - i * 0.006));
   return notes;
+}
+
+// La cinta (Ranking Ribbon): cada lugar es una tecla. Con pocas piezas, la
+// escala de cinco notas, que suena bien en cualquier orden; con más, la mayor.
+const CINCO_NOTAS = [196, 220, 246.94, 293.66, 329.63, SOL4, LA4, SI4, RE5, MI5, SOL5, LA5, SI5, RE6];
+const SIETE_NOTAS = [
+  196, 220, 246.94, 261.63, 293.66, 329.63, 369.99, SOL4, LA4, SI4, DO5, RE5, MI5, FA5, SOL5, LA5, SI5, DO6, RE6,
+];
+
+/** La tecla de un lugar de la cinta (desde 0): entre más arriba, más aguda. */
+export function ribbonFreq(place: number, total: number): number {
+  const teclas = total <= CINCO_NOTAS.length ? CINCO_NOTAS : SIETE_NOTAS;
+  const parte = total > 1 ? Math.min(1, Math.max(0, place / (total - 1))) : 0;
+  return teclas[Math.round((1 - parte) * (teclas.length - 1))];
+}
+
+/** Una pieza de la cinta cae en su lugar: golpe de madera y su nota. En el primero, además, un acorde y la sonaja. */
+export function ribbonDropNotes(place: number, total: number): Note[] {
+  const nota = ribbonFreq(place, total);
+  const golpe: Note[] = [marimba(nota, 0, 0.17, 0.5), marimba(nota / 2, 0, 0.09, 0.3)];
+  if (place > 0) return golpe;
+  return [...golpe, marimba(SOL5, 0.09, 0.12, 0.4), marimba(SI5, 0.18, 0.12, 0.4), marimba(RE6, 0.27, 0.14, 0.9), sonaja(0.27, 0.05)];
 }
 
 /**
@@ -405,6 +427,16 @@ export function farewell() {
 /** Las gracias por un apoyo al proyecto, si el sonido está encendido. */
 export function thanks(power = 1) {
   party("thanks", () => thanksNotes(power));
+}
+
+/** Una pieza de la cinta cae en su lugar, si el sonido está encendido. */
+export function ribbonDrop(place: number, total: number) {
+  party("ribbon", () => ribbonDropNotes(place, total));
+}
+
+/** Una pieza pasa por encima de un lugar mientras la arrastran: su nota, apenas. */
+export function ribbonPass(place: number, total: number) {
+  if (soundEnabled()) play([marimba(ribbonFreq(place, total), 0, 0.045, 0.12)]);
 }
 
 /**
