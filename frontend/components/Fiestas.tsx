@@ -10,6 +10,7 @@ import { onSoundChange, onSoundMuted, soundEnabled } from "@/lib/sound";
 import type { Textos } from "@/lib/i18n/es";
 import CierreDeTemporada from "./CierreDeTemporada";
 import { Enlace, useTextos } from "./Idioma";
+import MomentoDeMuestra from "./MomentoDeMuestra";
 import Rico from "./Rico";
 
 type ClaveDeVoto = keyof Textos["fiestasPrueba"]["voto"]["nombres"];
@@ -206,6 +207,11 @@ export default function Fiestas() {
             <li key={clave}><button type="button" onClick={() => void sale()}>{t.voto.nombres[clave]}</button></li>
           ))}
         </ul>
+      </section>
+      <section className="card" aria-labelledby="fiestas-momento">
+        <h2 id="fiestas-momento">{t.momento.titulo}</h2>
+        <p className="summary">{t.momento.entrada}</p>
+        <MomentoDeMuestra />
       </section>
       <section className="card" aria-labelledby="fiestas-hitos">
         <h2 id="fiestas-hitos">{t.hitos.titulo}</h2>

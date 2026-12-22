@@ -6,6 +6,7 @@ import { AJUSTES_DEL_TEATRO, type Calidad, type Disputa } from "@/lib/teatro/dis
 import { calidadGuardada, CALIDADES, CLAVE_DE_CALIDAD } from "@/lib/fiesta/calidad";
 import { Enlace, useTextos } from "./Idioma";
 import Rico from "./Rico";
+import TuLado from "./TuLado";
 import type { Pulso } from "@/lib/fiesta/ajustes";
 import type { Motor as MotorDeFiesta } from "@/lib/fiesta/motor";
 import type { Capa, Espectaculo, Rafaga } from "@/lib/fiesta/rafagas";
@@ -456,6 +457,7 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
       {disputa.ejemplo && <p className="teatro-nota-ejemplo">{p.notaEjemplo}</p>}
       <div className="teatro-escenario">
         <canvas ref={lienzo} aria-hidden="true" />
+        {!muestra && <TuLado disputa={disputa} />}
         {fiesta && (
           <button type="button" className="teatro-saltar" ref={saltarRef} hidden={!enFuncion} onClick={salta}>
             {p.saltar}

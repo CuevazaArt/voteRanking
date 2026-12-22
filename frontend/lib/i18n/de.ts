@@ -2482,6 +2482,7 @@ export const DE: Textos = {
       nueva: "Gewachsen!",
       crecioCon: "Gewachsen mit {ranking}",
       avance: (objeto: string) => `Fortschritt: ${objeto}`,
+      sonar: (objeto: string) => `Melodie abspielen: ${objeto}`,
     },
     compartir: {
       boton: (objeto: string) => `Teilen: ${objeto}`,
@@ -2489,6 +2490,7 @@ export const DE: Textos = {
       leon: "Mein Kätzchen ist auf voteRanking zum Löwen geworden. Wofür stimmst du?",
       estanteria: (n: number) => `So sieht mein Regal nach Saison ${n} auf voteRanking aus. Wofür stimmst du?`,
       pregunta: "Wofür stimmst du?",
+      camino: "Von der Skizze zum Fest",
     },
     estanteria: {
       titulo: "Dein Regal",
@@ -2512,7 +2514,7 @@ export const DE: Textos = {
       tope: (n: number) => `Jedes Stück nimmt bis zu ${pasos(n)} am Tag auf. Was darüber liegt, kommt an den nächsten Tagen dazu.`,
       nunca: "Was du verdient hast, bleibt dir, ein Tag Pause kostet dich nichts, und nichts hängt vom Glück ab.",
       jurado: (horas: number, fans: number) => `Im Jury-Raum zählt ein Beitrag, wenn er nach ${horas} Stunden noch zu sehen ist und ${fans} verschiedene Fans ihn unterstützt haben. Mitmachen bringt nie Stimmen.`,
-      dibujos: "Die Zeichnungen sind eine erste Fassung.",
+      dibujos: "Jedes Stück beginnt als Bleistiftskizze, wird zu Papier, bekommt Farbe, erwacht zum Leben und endet als Fest. Jedes hat seine eigene Melodie, die mit ihm wächst.",
     },
     sellos: {
       titulo: "Stempel deiner Rankings",
@@ -2529,6 +2531,36 @@ export const DE: Textos = {
       miEstanteria: "Mein Regal",
     },
     fiesta: { ya: "Es ist Festwoche: Wer heute abstimmt oder mitredet, lässt den Herd wachsen.", proxima: "Die nächste Festwoche beginnt am {fecha}." },
+  },
+
+  momento: {
+    /** Después de votar: el avatar del fan entra a la fiesta, y luego lo que ganó. */
+    entra: (apodo: string, nombre: string) => `${apodo} kommt für ${nombre} zur Party.`,
+    entraTu: (nombre: string) => `Du kommst für ${nombre} zur Party.`,
+    premio: "Das hast du gewonnen",
+    crecio: (objeto: string, etapa: string) => `${objeto} ist gewachsen: jetzt ${etapa}.`,
+    completa: (objeto: string) => `Geschafft: ${objeto}!`,
+    cerca: (objeto: string, falta: string) => `${objeto}: ${falta}.`,
+    sello: (ranking: string) => `Neuer Stempel in deinem Regal: ${ranking}`,
+    estanteria: "Dein Regal ansehen",
+    invita: "Dreizehn Stücke wachsen mit deinen Stimmen. Sieh sie dir in deinem Regal an.",
+    practica: "Übungsstimmen lassen keine Stücke wachsen. Eine echte Stimme schon.",
+    frase: {
+      campo: (nombre: string) => `Sag ${nombre} etwas`,
+      ayuda: "Erscheint in den Kommentaren dieses Rankings, mit deinem Spitznamen.",
+      oculto: "Deine Stimmen sind auf voteRanking verborgen, aber dieser Kommentar ist öffentlich.",
+      publicar: "Posten",
+      publicando: "Wird gepostet…",
+      publicada: "Gepostet!",
+      ver: "Kommentare ansehen",
+    },
+  },
+
+  /** Junto a cada candidato: quién votó ahí (solo uno mismo) y quiénes hablan por él en los comentarios. */
+  voces: {
+    tuVoto: (nombre: string) => `Deine Stimme ist bei ${nombre}`,
+    etiqueta: (n: number, nombre: string) => `${cuenta(n, "Fan spricht", "Fans sprechen")} für ${nombre}`,
+    mas: (n: number) => `+${numero(n)}`,
   },
   fans: {
     titulo: "Fan-Ranking",
@@ -2722,6 +2754,8 @@ export const DE: Textos = {
   },
 
   teatro: {
+    /** Sobre el escenario, del lado de quien lleva el voto de la persona. */
+    tuLado: (nombre: string) => `Du bist bei ${nombre}`,
     ceja: "Das knappste Duell der Woche",
     cejaCalma: "So steht das Duell der Woche",
     cejaEjemplo: "Ein Beispielduell für die Bühne",
@@ -2764,6 +2798,14 @@ export const DE: Textos = {
   },
   /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
   fiestasPrueba: {
+    /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
+    momento: {
+      titulo: "Nach der Stimme",
+      entrada: "Dein Avatar kommt zur Party, dann siehst du, was du gewonnen hast, und danach kommt das Ranking Ribbon. Beispieldaten: Hier wird nichts abgestimmt.",
+      crece: "Ein Stück wächst",
+      termina: "Ein Stück wird fertig",
+      cerca: "Fast geschafft",
+    },
     titulo: "Die Partys zum Ausprobieren",
     entrada: "Alle Partys der Seite, damit du jede sehen kannst, bevor ihr Moment kommt. Hier wird nicht abgestimmt, und die Stimmenzahlen sind Beispiele.",
     pausa: "Animationen sind in diesem Browser pausiert: Die Meilenstein-Partys zeigen ein Standbild, die anderen laufen nicht. Der Knopf für Animationen ist oben auf der Seite.",

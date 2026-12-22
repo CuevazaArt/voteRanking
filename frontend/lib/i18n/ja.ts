@@ -2407,6 +2407,7 @@ export const JA: Textos = {
       nueva: "育ちました！",
       crecioCon: "{ranking} で育ちました",
       avance: (objeto: string) => `進み具合：${objeto}`,
+      sonar: (objeto: string) => `${objeto}のメロディを聞く`,
     },
     compartir: {
       boton: (objeto: string) => `シェア：${objeto}`,
@@ -2414,6 +2415,7 @@ export const JA: Textos = {
       leon: "voteRankingで、うちの子猫がライオンになりました。あなたは何に投票する？",
       estanteria: (n: number) => `voteRankingのシーズン${n}を終えた私の棚です。あなたは何に投票する？`,
       pregunta: "あなたは何に投票する？",
+      camino: "スケッチからお祭りまで",
     },
     estanteria: {
       titulo: "あなたの棚",
@@ -2437,7 +2439,7 @@ export const JA: Textos = {
       tope: (n: number) => `1つの作品に加わるのは1日${pasos(n)}までです。超えた分は翌日以降に加わります。`,
       nunca: "手に入れたものはなくなりません。休んでも損はなく、運に左右されることもありません。",
       jurado: (horas: number, fans: number) => `審査員ルームの投稿は、${horas}時間後も表示されていて、${fans}人の別々のファンに支持されると数えられます。参加しても票は増えません。`,
-      dibujos: "絵は最初のバージョンです。",
+      dibujos: "どのピースも鉛筆のスケッチから始まり、紙になり、色がつき、動き出し、最後はお祭りになります。それぞれにメロディがあり、ピースと一緒に育ちます。",
     },
     sellos: {
       titulo: "ランキングのスタンプ",
@@ -2454,6 +2456,36 @@ export const JA: Textos = {
       miEstanteria: "私の棚",
     },
     fiesta: { ya: "お祭り週間です。今日投票や会話をすると、コンロが育ちます。", proxima: "次のお祭り週間は{fecha}に始まります。" },
+  },
+
+  momento: {
+    /** Después de votar: el avatar del fan entra a la fiesta, y luego lo que ganó. */
+    entra: (apodo: string, nombre: string) => `${apodo}さんが${nombre}のパーティーに参加しました。`,
+    entraTu: (nombre: string) => `${nombre}のパーティーに参加しました。`,
+    premio: "今回の成果",
+    crecio: (objeto: string, etapa: string) => `${objeto}が育ちました：「${etapa}」になりました。`,
+    completa: (objeto: string) => `${objeto}が完成しました！`,
+    cerca: (objeto: string, falta: string) => `${objeto}：${falta}。`,
+    sello: (ranking: string) => `棚に新しいスタンプ：${ranking}`,
+    estanteria: "自分の棚を見る",
+    invita: "13個のピースが投票で育ちます。自分の棚で見てみましょう。",
+    practica: "練習の投票ではピースは育ちません。本番の投票で育ちます。",
+    frase: {
+      campo: (nombre: string) => `${nombre}にひとこと`,
+      ayuda: "このランキングのコメントに、ニックネームつきで表示されます。",
+      oculto: "voteRankingでは投票を非表示にしていますが、このコメントは公開されます。",
+      publicar: "投稿する",
+      publicando: "投稿中…",
+      publicada: "投稿しました！",
+      ver: "コメントを見る",
+    },
+  },
+
+  /** Junto a cada candidato: quién votó ahí (solo uno mismo) y quiénes hablan por él en los comentarios. */
+  voces: {
+    tuVoto: (nombre: string) => `あなたの票は${nombre}に入っています`,
+    etiqueta: (n: number, nombre: string) => `${numero(n)}人のファンが${nombre}を応援しています`,
+    mas: (n: number) => `+${numero(n)}`,
   },
   fans: {
     titulo: "ファンランキング",
@@ -2646,6 +2678,8 @@ export const JA: Textos = {
   },
 
   teatro: {
+    /** Sobre el escenario, del lado de quien lleva el voto de la persona. */
+    tuLado: (nombre: string) => `あなたは${nombre}の味方`,
     ceja: "今週いちばんの接戦",
     cejaCalma: "今週の勝負のようす",
     cejaEjemplo: "舞台を見せるための見本の勝負",
@@ -2688,6 +2722,14 @@ export const JA: Textos = {
   },
   /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
   fiestasPrueba: {
+    /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
+    momento: {
+      titulo: "投票のあと",
+      entrada: "あなたのアバターがパーティーに加わり、次に今回の成果が表示され、そのあとRanking Ribbonが続きます。サンプルデータです。ここでは投票されません。",
+      crece: "ピースが育つ",
+      termina: "ピースが完成する",
+      cerca: "あと少し",
+    },
     titulo: "お祝いのテストページ",
     entrada: "サイトのお祝いを、本番の前にすべて見られるページです。ここでは投票されません。票数は例です。",
     pausa: "このブラウザでは動きを止めています。節目のお祝いは静止画で表示され、ほかのお祝いは表示されません。動きのボタンはページ上部にあります。",

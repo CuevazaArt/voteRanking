@@ -93,6 +93,8 @@ async function abrir(ruta: string, opciones: BrowserContextOptions, dentro: { oc
 }
 
 async function cumple(pagina: Page, donde: string) {
+  // Al refrescar sus datos Next quita el título un instante y lo vuelve a poner: se espera a que esté.
+  await pagina.waitForFunction(() => document.title.length > 0);
   const r = await new AxeBuilder({ page: pagina }).withTags(ETIQUETAS).analyze();
   assert.deepEqual(r.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`), [], donde);
   const sobra = await pagina.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

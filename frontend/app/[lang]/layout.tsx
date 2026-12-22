@@ -1,4 +1,6 @@
 import "../globals.css";
+// El arte de las misiones y el momento del fan llevan su propia hoja (docs/MOMENTO_DEL_FAN.md).
+import "../arte.css";
 // La bienvenida y los dibujos explicativos llevan su propia hoja (docs/BIENVENIDA.md).
 import "../bienvenida.css";
 import type { Metadata } from "next";

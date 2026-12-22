@@ -61,10 +61,17 @@ export function celebrateSigned(power = 1) {
   return party((g) => g.guionDeFirma(power), [20]);
 }
 
-/** Segundo tiempo: la cadena confirmó el voto. La fiesta grande. */
-export function celebrateConfirmed(power = 1) {
+/**
+ * Segundo tiempo: la cadena confirmó el voto. La fiesta grande. `breve`: la
+ * versión corta, de cuatro segundos y con la mitad del papel, para quien ya
+ * votó varias veces hoy (lib/momento.ts).
+ */
+export function celebrateConfirmed(power = 1, breve = false) {
   fanfare(power + 1);
-  return party((g) => g.guionDelVoto(power), power >= 3 ? [30, 50, 30, 50, 90] : [30, 50, 60]);
+  return party(
+    (g) => (breve ? g.aligera(g.guionDelVoto(power), 0.5) : g.guionDelVoto(power)),
+    power >= 3 ? [30, 50, 30, 50, 90] : [30, 50, 60],
+  );
 }
 
 /**
