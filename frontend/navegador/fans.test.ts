@@ -157,6 +157,8 @@ test("sin entrar se ve la tabla, y cada medida cambia el orden", async () => {
   await pagina.locator(".fans-podio li").first().getByText("7 points").waitFor();
   assert.equal(await pagina.locator('.fans-podio li[data-lugar="1"]').count(), 2);
   assert.equal(await pagina.getByRole("link", { name: /^Steady/ }).getAttribute("aria-current"), "page");
+  // Al cambiar de pestaña Next quita el título un instante y lo vuelve a poner.
+  await pagina.waitForFunction(() => document.title.startsWith("Fan Ranking"));
   await cumple(pagina, "la medida Steady");
 });
 
