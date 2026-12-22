@@ -97,7 +97,7 @@ test("sin entrar se ven las trece piezas y se cambia de etapa con el teclado", a
   await pagina.keyboard.press("ArrowRight");
   await pagina.keyboard.press("ArrowRight");
   assert.ok(await pagina.getByRole("radio", { name: "Party" }).isChecked());
-  assert.equal(await pagina.locator('.mision-dibujo[data-etapa="5"]').count(), 13);
+  assert.equal(await pagina.locator('.mision .mision-dibujo[data-etapa="5"]').count(), 13);
   // Una muestra no se comparte: no es de nadie.
   assert.equal(await pagina.locator(".mision .compartir-boton").count(), 0);
   await cumple(pagina, "la muestra");

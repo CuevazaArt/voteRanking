@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { textos, IDIOMAS } from "../i18n/index.ts";
-import { ETAPAS, PIEZAS_DIBUJADAS, piezaSvg, trazosDePieza } from "./dibujos.ts";
+import { detalleDePieza, ETAPAS, papelDe, PIEZAS_DIBUJADAS, piezaSvg, trazosDePieza } from "./dibujos.ts";
+import { duracionDePieza, notasDePieza, notasEnEtapa, PIEZAS_CON_SONIDO } from "./sonidos.ts";
 import {
   crecieron, destinoDeLaPieza, etapas, laMasCercana, leerEtapas, muestra, parteDelCamino, PIEZAS, REGLAS, RAMAS, type Pieza,
 } from "./index.ts";
@@ -26,16 +27,54 @@ test("las trece piezas tienen dibujo y texto en cada idioma", () => {
   }
 });
 
-test("cada etapa agrega: el dibujo nunca pierde trazos y la 1 es solo contorno", () => {
+test("cada etapa agrega: el dibujo nunca pierde detalle y la 1 es solo lápiz", () => {
   for (const id of PIEZAS) {
-    const cuantos = Array.from({ length: ETAPAS }, (_, i) => trazosDePieza(id, i + 1).length);
-    // Una capa puede reemplazar a otra (la grieta por la costura), pero nunca quedan menos.
-    for (let i = 1; i < cuantos.length; i += 1) assert.ok(cuantos[i] >= cuantos[i - 1], `${id}: ${cuantos}`);
+    const detalle = Array.from({ length: ETAPAS }, (_, i) => detalleDePieza(id, i + 1));
+    // Una capa puede reemplazar a otra (el gatito por el león), pero cada etapa trae más que la anterior.
+    for (let i = 1; i < detalle.length; i += 1) assert.ok(detalle[i] > detalle[i - 1], `${id}: ${detalle}`);
+    // Empieza primitiva: unas cuantas formas. Y termina con mucho más que eso.
+    assert.ok(detalle[0] <= 6, `${id} empieza con ${detalle[0]} formas`);
+    assert.ok(detalle[4] >= detalle[0] * 3, `${id}: ${detalle}`);
     assert.ok(trazosDePieza(id, 1).every((t) => !t.fill && t.stroke));
+    // El papel no lleva color: solo los papeles de recorte, la tinta y la sombra.
+    for (const t of trazosDePieza(id, 2)) {
+      const color = t.fill ?? t.stroke;
+      assert.match(color!, /^#(fff4e4|e8cfa6|b98d5e|c9bfe6|7d70a8|2c2352|07041a|4b3d7c)$/, `${id} en papel: ${color}`);
+    }
     assert.ok(trazosDePieza(id, 3).every((t) => !t.anima), id);
-    assert.ok(trazosDePieza(id, 5).some((t) => t.anima), id);
-    assert.doesNotMatch(piezaSvg(id, 5), /undefined|NaN/);
+    assert.ok(trazosDePieza(id, 4).some((t) => t.anima), id);
+    assert.ok(trazosDePieza(id, 5).filter((t) => t.anima).length >= trazosDePieza(id, 4).filter((t) => t.anima).length, id);
+    for (let e = 0; e <= ETAPAS; e += 1) {
+      const svg = piezaSvg(id, e);
+      assert.doesNotMatch(svg, /undefined|NaN/, `${id} ${e}`);
+      // Nada se sale mucho de su caja de 64 × 64.
+      for (const d of svg.match(/ d="[^"]*"/g) ?? []) {
+        for (const n of d.match(/-?\d+(\.\d+)?/g) ?? []) assert.ok(Math.abs(Number(n)) < 90, `${id} ${e}: ${n}`);
+      }
+    }
   }
+  assert.equal(papelDe("#fff4e4"), "#fff4e4");
+});
+
+test("cada pieza tiene su tonada, que crece con la etapa", () => {
+  assert.deepEqual([...PIEZAS_CON_SONIDO].sort(), [...PIEZAS].sort());
+  const firmas = new Set<string>();
+  for (const id of PIEZAS) {
+    let antes = 0;
+    for (let e = 1; e <= ETAPAS; e += 1) {
+      const notas = notasDePieza(id, e);
+      assert.ok(notas.length > antes, `${id} ${e}`);
+      antes = notas.length;
+      assert.equal(notas.filter((n) => n.voice === "marimba" && n.gain > 0.12).length, notasEnEtapa(e), `${id} ${e}`);
+      // Suave y corta: nunca tapa la fanfarria del voto.
+      assert.ok(notas.every((n) => n.gain <= 0.16 && n.at >= 0 && Number.isFinite(n.freq)), `${id} ${e}`);
+      assert.ok(duracionDePieza(id, e) < 2.2, `${id} ${e}: ${duracionDePieza(id, e)}`);
+    }
+    assert.equal(notasDePieza(id, 1).length, 1);
+    firmas.add(notasDePieza(id, 5).map((n) => Math.round(n.freq)).join(","));
+  }
+  assert.equal(firmas.size, PIEZAS.length, "dos piezas suenan igual");
+  assert.deepEqual(notasDePieza("no-existe", 3), []);
 });
 
 test("la barra va de la etapa que tiene a la que sigue", () => {

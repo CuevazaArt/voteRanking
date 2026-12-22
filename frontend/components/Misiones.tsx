@@ -1,9 +1,10 @@
 "use client";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   deLaRama, destinoDeLaPieza, muestra, parteDelCamino, RAMAS, rankingDe, REGLAS, tarjetaDeLaEstanteria, tarjetaDeLaPieza,
   type Misiones as Datos, type Pieza,
 } from "@/lib/misiones";
+import { BotonDeTonada, EmblemaDeRama, Peldanos, Tronco } from "./ArteDelArbol";
 import Avatar from "./Avatar";
 import BotonCompartir from "./Compartir";
 import { LoQueCrecio } from "./Estanteria";
@@ -62,6 +63,15 @@ function Muestra({ falla }: { falla: boolean }) {
             </label>
           ))}
         </fieldset>
+        {/* La misma pieza en sus cinco etapas, lado a lado: de un vistazo se ve cómo madura. */}
+        <ol className="mision-cinco" aria-hidden="true">
+          {t.etapas.map((nombre, i) => (
+            <li key={nombre} data-elegida={etapa === i + 1 || undefined}>
+              <PiezaDeMision pieza="evolve" etapa={i + 1} size={84} quieta={etapa !== i + 1} />
+              {nombre}
+            </li>
+          ))}
+        </ol>
         {!wallet.address && (
           <p className="my-actions">
             <button type="button" disabled={wallet.busy} onClick={() => void wallet.connect()} {...acercarse}>
@@ -89,10 +99,11 @@ function Arbol({ piezas, ...comun }: { piezas: Pieza[] } & Comun) {
         <h2 id={`${id}-root`}>{t.ramas.root}</h2>
         <ol><Mision p={raiz} {...comun} /></ol>
       </section>
+      <Tronco vivo={raiz.stage > 0} />
       <div className="arbol-ramas">
         {RAMAS.map((rama) => (
           <section key={rama} data-rama={rama} aria-labelledby={`${id}-${rama}`}>
-            <h2 id={`${id}-${rama}`}>{t.ramas[rama]}</h2>
+            <h2 id={`${id}-${rama}`}><EmblemaDeRama rama={rama} />{t.ramas[rama]}</h2>
             <ol>{deLaRama(piezas, rama).map((p) => <Mision key={p.piece} p={p} {...comun} />)}</ol>
           </section>
         ))}
@@ -110,9 +121,22 @@ function Mision({ p, nuevas = [], fiesta, deMuestra }: { p: Pieza } & Comun) {
   const etapa = p.stage ? t.etapas[p.stage - 1] : "";
   const oculto = Boolean(member?.votes_hidden);
   const crecioCon = deMuestra ? null : rankingDe(p);
+  // Mientras suena su tonada, la pieza baila.
+  const [sonando, setSonando] = useState(false);
+  const cita = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (cita.current) clearTimeout(cita.current); }, []);
+  const alSonar = (segundos: number) => {
+    if (cita.current) clearTimeout(cita.current);
+    setSonando(true);
+    cita.current = setTimeout(() => setSonando(false), Math.max(900, segundos * 1000));
+  };
   return (
-    <li className="mision" data-estado={p.state} data-etapa={p.stage} data-nueva={nuevas.includes(p.piece) || undefined}>
-      <span className="mision-pedestal"><PiezaDeMision pieza={p.piece} etapa={p.stage} size={104} /></span>
+    <li className="mision" data-estado={p.state} data-etapa={p.stage} data-nueva={nuevas.includes(p.piece) || undefined}
+        data-sonando={sonando || undefined}>
+      <span className="mision-pedestal">
+        <PiezaDeMision pieza={p.piece} etapa={p.stage} size={92} />
+        <Peldanos etapa={p.stage} />
+      </span>
       <div className="mision-datos">
         <h3>{nombre}</h3>
         <p className="mision-objeto">
@@ -153,12 +177,17 @@ function Mision({ p, nuevas = [], fiesta, deMuestra }: { p: Pieza } & Comun) {
             }} />
           </p>
         )}
-        {!deMuestra && p.stage > 0 && (
-          <BotonCompartir
-            breve sobre={objeto} etiqueta={t.compartir.boton(objeto)}
-            destino={destinoDeLaPieza(p, oculto)} imagen={tarjetaDeLaPieza(p.piece, idioma)}
-            texto={p.piece === "evolve" && p.stage >= 4 ? t.compartir.leon : t.compartir.texto(objeto, etapa)}
-          />
+        {p.stage > 0 && (
+          <div className="mision-acciones">
+            {!deMuestra && (
+              <BotonCompartir
+                breve sobre={objeto} etiqueta={t.compartir.boton(objeto)}
+                destino={destinoDeLaPieza(p, oculto)} imagen={tarjetaDeLaPieza(p.piece, idioma)}
+                texto={p.piece === "evolve" && p.stage >= 4 ? t.compartir.leon : t.compartir.texto(objeto, etapa)}
+              />
+            )}
+            <BotonDeTonada pieza={p.piece} etapa={p.stage} objeto={objeto} alSonar={alSonar} />
+          </div>
         )}
       </div>
     </li>

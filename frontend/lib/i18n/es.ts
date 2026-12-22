@@ -2520,6 +2520,7 @@ export const ES = {
       nueva: "¡Creció!",
       crecioCon: "Creció con {ranking}",
       avance: (objeto: string) => `Avance: ${minuscula(objeto)}`,
+      sonar: (objeto: string) => `Tocar su tonada: ${minuscula(objeto)}`,
     },
     compartir: {
       boton: (objeto: string) => `Compartir: ${minuscula(objeto)}`,
@@ -2527,6 +2528,7 @@ export const ES = {
       leon: "Mi gatito ya es un león en voteRanking. ¿Tú por qué votas?",
       estanteria: (n: number) => `Así quedó mi estantería en la temporada ${n} de voteRanking. ¿Tú por qué votas?`,
       pregunta: "¿Tú por qué votas?",
+      camino: "Del boceto a la fiesta",
     },
     estanteria: {
       titulo: "Tu estantería",
@@ -2550,7 +2552,7 @@ export const ES = {
       tope: (n: number) => `Cada pieza recibe hasta ${pasos(n)} al día. Lo que pase de ahí entra en los días siguientes.`,
       nunca: "Lo que ganas no se te quita, faltar no te cuesta nada y nada depende de la suerte.",
       jurado: (horas: number, fans: number) => `En la Sala del jurado, un mensaje cuenta cuando sigue a la vista después de ${horas} horas y lo apoyaron ${fans} fans distintos. Participar nunca da votos.`,
-      dibujos: "Los dibujos son una primera versión.",
+      dibujos: "Cada pieza empieza como un boceto a lápiz, pasa a papel, toma color, cobra vida y termina en fiesta. Cada una tiene su tonada, que crece con ella.",
     },
     sellos: {
       titulo: "Sellos de tus rankings",
@@ -2567,6 +2569,36 @@ export const ES = {
       miEstanteria: "Mi estantería",
     },
     fiesta: { ya: "Es semana de fiesta: votar o conversar hoy hace crecer la estufa.", proxima: "La próxima semana de fiesta empieza el {fecha}." },
+  },
+
+  momento: {
+    /** Después de votar: el avatar del fan entra a la fiesta, y luego lo que ganó. */
+    entra: (apodo: string, nombre: string) => `${apodo} entra a la fiesta por ${nombre}.`,
+    entraTu: (nombre: string) => `Entras a la fiesta por ${nombre}.`,
+    premio: "Lo que ganaste",
+    crecio: (objeto: string, etapa: string) => `${objeto} creció: llegó a ${etapa}.`,
+    completa: (objeto: string) => `¡Terminaste: ${minuscula(objeto)}!`,
+    cerca: (objeto: string, falta: string) => `${objeto}: ${falta}.`,
+    sello: (ranking: string) => `Sello nuevo en tu estantería: ${ranking}`,
+    estanteria: "Ver tu estantería",
+    invita: "Trece piezas crecen con tus votos. Míralas en tu estantería.",
+    practica: "Los votos de práctica no hacen crecer piezas. Un voto de verdad, sí.",
+    frase: {
+      campo: (nombre: string) => `Dile algo a ${nombre}`,
+      ayuda: "Sale en los comentarios de este ranking, con tu apodo.",
+      oculto: "Tus votos están ocultos en voteRanking, pero este comentario es público.",
+      publicar: "Publicar",
+      publicando: "Publicando…",
+      publicada: "¡Publicado!",
+      ver: "Ver los comentarios",
+    },
+  },
+
+  /** Junto a cada candidato: quién votó ahí (solo uno mismo) y quiénes hablan por él en los comentarios. */
+  voces: {
+    tuVoto: (nombre: string) => `Tu voto está con ${nombre}`,
+    etiqueta: (n: number, nombre: string) => `${cuenta(n, "fan habla", "fans hablan")} por ${nombre}`,
+    mas: (n: number) => `+${numero(n)}`,
   },
   /** El ranking de fans (docs/RANKING_DE_FANS.md). */
   fans: {
@@ -2775,6 +2807,8 @@ export const ES = {
   },
   /** El teatro de la portada: la contienda más reñida de la semana (components/Teatro.tsx). */
   teatro: {
+    /** Sobre el escenario, del lado de quien lleva el voto de la persona. */
+    tuLado: (nombre: string) => `Estás con ${nombre}`,
     ceja: "La contienda más reñida de la semana",
     cejaCalma: "Así va la contienda de la semana",
     cejaEjemplo: "Una contienda de ejemplo para estrenar el escenario",
@@ -2820,6 +2854,14 @@ export const ES = {
   },
   /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
   fiestasPrueba: {
+    /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
+    momento: {
+      titulo: "Después de votar",
+      entrada: "Tu avatar entra a la fiesta, luego ves lo que ganaste y después viene el Ranking Ribbon. Datos de muestra: aquí nada vota.",
+      crece: "Una pieza crece",
+      termina: "Una pieza se termina",
+      cerca: "Ya casi",
+    },
     titulo: "Las fiestas, de prueba",
     entrada: "Todas las fiestas del sitio, para verlas antes de que llegue su momento. Aquí nada vota y los números de votos son de ejemplo.",
     pausa: "Las animaciones están en pausa en este navegador: las fiestas por hitos muestran un cuadro fijo y las demás no salen. El botón de animaciones está en la cabecera.",
