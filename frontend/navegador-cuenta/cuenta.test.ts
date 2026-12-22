@@ -375,6 +375,30 @@ test("si Xaman vuelve recargando la página, la firma no se pierde", async () =>
   }
 });
 
+test("si la wallet despierta antes de que conteste el servidor, la vuelta de Xaman no se pierde", async () => {
+  const { pagina, mundo, contexto } = await visita({ tarda: 2500 }, true);
+  try {
+    await firmaPedida(contexto, "reto-9");
+    await pagina.goto(`${SITIO}/en?access_token=${jwt(ANA)}&state=reto-9&token_type=bearer`, { waitUntil: "load" });
+    // Un dedo cerca del botón con el servidor lento: la librería de Xaman nace
+    // ya, lee la respuesta de la dirección y la borra antes de que la página mire.
+    await assert.doesNotReject(async () => {
+      for (let i = 0; i < 40 && pagina.url().includes("access_token"); i += 1) {
+        await conectar(pagina).focus();
+        await pagina.waitForTimeout(50);
+        await conectar(pagina).blur();
+      }
+    });
+    assert.ok(!pagina.url().includes("access_token"), "la librería ya se llevó la respuesta");
+    assert.ok(!mundo.llamadas.some((l) => l.includes("receipt")), "y el servidor todavía no contesta");
+    await edad(pagina).getByRole("heading").waitFor();
+    assert.equal(mundo.sesion?.address, ANA);
+    assert.equal(mundo.firmas.length, 0, "sin abrir otra ventana");
+  } finally {
+    await contexto.close();
+  }
+});
+
 test("tocar Conectar antes de que conteste el servidor no pierde la firma en camino", async () => {
   const { pagina, contexto } = await visita({ enXaman: "espera", tarda: 3000 });
   try {

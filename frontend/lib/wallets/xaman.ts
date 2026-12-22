@@ -13,12 +13,17 @@ export const XAMAN_READY = API_KEY !== "";
 // persona se acerca al botón de conectar (`prepare`), y después se reutiliza.
 let xumm: Xumm | null = null;
 let cargando: Promise<Xumm> | null = null;
+// La librería, al nacer, lee de la dirección la respuesta de Xaman y la borra.
+// Si nace antes de que resume() mire (un dedo cerca del botón, una hoja de voto
+// abierta, el servidor lento), la vuelta ya no está en la dirección: se apunta.
+let vueltaVista = false;
 
 function cargarXumm(): Promise<Xumm> {
   if (!API_KEY) return Promise.reject(new WalletProblem("sin_clave"));
   // La librería lee la dirección de la página en cuanto existe: lo que no pidió
   // este navegador se quita antes.
   quitarRespuestaAjena();
+  if (vuelveDeXaman(window.location.search, leerPendiente(), Date.now()) === "si") vueltaVista = true;
   cargando ??= import("xumm").then(({ Xumm }) => (xumm ??= new Xumm(API_KEY)));
   // Si la descarga falla (sin red), el siguiente intento vuelve a probar.
   cargando.catch(() => { cargando = null; });
@@ -175,7 +180,9 @@ export const xaman: WalletConnector = {
       throw new WalletProblem("otra_ventana");
     }
     const pendiente = leerPendiente();
-    if (!pendiente || vuelveDeXaman(window.location.search, pendiente, Date.now()) === "no") {
+    const vuelve = vueltaVista || vuelveDeXaman(window.location.search, pendiente, Date.now()) !== "no";
+    vueltaVista = false;
+    if (!pendiente || !vuelve) {
       guardarPendiente(null);
       return null;
     }

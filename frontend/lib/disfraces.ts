@@ -72,11 +72,11 @@ export const ATRIBUTO_DE_DISFRAZ = "data-disfraz";
  * día, que diga lo mismo que TEMPORADAS.
  */
 export const GUION_DE_DISFRAZ =
-  'try{var d="base",g=null;try{g=localStorage.getItem("vr-disfraz")}catch(e){}'
+  '(function(){try{var d="base",g=null;try{g=localStorage.getItem("vr-disfraz")}catch(e){}'
   + 'if(["base","winter-lights","carnival","hanami","verbena","harvest-moon","halloween"].indexOf(g)>=0)d=g;'
   + 'else{var n=new Date(),h=(n.getMonth()+1)*100+n.getDate();'
   + 'd=h>=1201||h<=106?"winter-lights":h>=201&&h<=229?"carnival":h>=315&&h<=420?"hanami":h>=502&&h<=506||h>=913&&h<=917?"verbena":h>=1001&&h<=1014?"harvest-moon":h>=1015&&h<=1031?"halloween":"base"}'
-  + 'document.documentElement.setAttribute("data-disfraz",d)}catch(e){}';
+  + 'document.documentElement.setAttribute("data-disfraz",d)}catch(e){}})()';
 
 // ---- Lo que sigue solo corre en el navegador ----
 
