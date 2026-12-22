@@ -1,4 +1,6 @@
 import "../globals.css";
+// Lo que cambia con el disfraz de la temporada (docs/DISFRACES.md).
+import "../disfraces.css";
 // El arte de las misiones y el momento del fan llevan su propia hoja (docs/MOMENTO_DEL_FAN.md).
 import "../arte.css";
 // La bienvenida y los dibujos explicativos llevan su propia hoja (docs/BIENVENIDA.md).
@@ -19,6 +21,7 @@ import SelectorDeIdioma from "@/components/SelectorDeIdioma";
 import { ForumSessionProvider } from "@/components/ForumSession";
 import { WalletProvider } from "@/components/WalletProvider";
 import { GUION_DE_ANIMACIONES } from "@/lib/animaciones";
+import { GUION_DE_DISFRAZ } from "@/lib/disfraces";
 import { ICONOS } from "@/lib/iconos";
 import { alternativas, CODIGOS, esIdioma, textos } from "@/lib/i18n";
 import { RUTAS_LEGALES, textosLegales } from "@/lib/legales";
@@ -78,10 +81,12 @@ export default async function RootLayout({ children, params }: Props) {
   return (
     // El guion de abajo le pone a <html> la pausa de animaciones que la persona
     // guardó (lib/animaciones.ts), antes de pintar: por eso React no debe
-    // extrañarse de ese atributo.
+    // extrañarse de ese atributo. El otro guion le pone el disfraz de la
+    // temporada (lib/disfraces.ts), también antes de pintar.
     <html lang={lang} className={`${letraDeTitulos.variable} ${letraDeTexto.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: GUION_DE_ANIMACIONES }} />
+        <script dangerouslySetInnerHTML={{ __html: GUION_DE_DISFRAZ }} />
       </head>
       <body>
         <IdiomaProvider idioma={lang}>

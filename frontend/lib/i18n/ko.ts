@@ -1733,15 +1733,15 @@ export const KO: Textos = {
 
   /** La página de muestra de la identidad "Verbena". */
   identidad: {
-    titulo: "아이덴티티: Verbena",
+    titulo: "모습과 소리",
     descripcion: "voteRanking의 모습과 소리를 소개해요. 색, 글꼴, 로고, 소리, 그리고 직접 그린 이미지까지.",
-    encabezado: "Verbena: voteRanking은 이렇게 보이고 이렇게 들려요",
+    encabezado: "voteRanking은 이렇게 보이고 이렇게 들려요",
     entrada:
-      "동네 축제의 밤이에요. 파펠 피카도(papel picado, 종이를 오려 만든 멕시코 장식), 깃발 장식, 그리고 마림바. "
-      + "이 페이지는 아이덴티티 견본이에요. 여기서 보고 듣는 것이 사이트 전체에서 그대로 쓰여요.",
+      "일 년 내내 밤하늘과 선명한 색, 그리고 색종이 조각이 함께해요. 그 위에 계절마다 바뀌는 옷을 입어요. "
+      + "이 페이지는 그 견본이에요. 여기서 보고 듣는 것이 사이트 전체에서 그대로 쓰여요.",
     marca: {
       titulo: "로고",
-      nota: "파펠 피카도로 만든 시상대예요. 막대 세 개에 1위, 2위, 3위의 색을 입혔어요.",
+      nota: "보석으로 꾸민 시상대예요. 막대 세 개 가운데 가장 높은 가운데 막대가 1위예요.",
     },
     colores: {
       titulo: "색",
@@ -1749,10 +1749,10 @@ export const KO: Textos = {
         noche: "밤",
         noche2: "깊은 밤",
         papel: "종이",
-        cempasuchil: "셈파수칠(금잔화)",
+        cempasuchil: "골드",
         turquesa: "터키석",
         rosa: "분홍",
-        jacaranda: "자카란다",
+        jacaranda: "바이올렛",
         lima: "라임",
       },
       usos: {
@@ -2025,14 +2025,45 @@ export const KO: Textos = {
     imagenes: {
       titulo: "직접 그린 이미지",
       nota: (n: number) =>
-        `프로젝트가 직접 그린 그림이에요. 둥근 창이 난 파펠 피카도 종이 같은 모양이에요. 먼저 ${n}점을 소개해요.`,
+        `프로젝트가 직접 그린 그림이에요. 하나하나 둥근 메달에 담았어요. 옷에 따라 테두리가 바뀌어요. 먼저 ${n}점을 소개해요.`,
     },
     emblemas: {
       titulo: "엠블럼",
       nota:
-        "후보에게 아직 그림이 없으면 엠블럼을 달아요. 같은 종이에, 후보 이름에서 만들어지는 꽃무늬를 "
-        + "오려 낸 거예요. 같은 후보는 늘 같은 엠블럼을 달아요.",
+        "후보에게 아직 그림이 없으면 엠블럼을 달아요. 후보 이름에서 만들어지는 꽃무늬를 "
+        + "오려 낸 메달이에요. 같은 후보는 늘 같은 엠블럼을 달아요.",
     },
+  },
+
+  /** Los disfraces de temporada (docs/DISFRACES.md) y su probador en /identity. */
+  disfraces: {
+    titulo: "옷장",
+    entrada:
+      "사이트는 일 년 내내 밤하늘과 선명한 색, 색종이 조각을 그대로 지켜요. 계절에 따라 바뀌는 건 옷이에요. "
+      + "가랜드, 하늘, Ranking Ribbon의 리본, 그림의 테두리가 바뀌어요.",
+    grupo: "옷을 입어 보세요",
+    nombres: {
+      base: "색종이의 밤",
+      "winter-lights": "겨울 불빛",
+      carnival: "카니발",
+      hanami: "벚꽃",
+      verbena: "Verbena",
+      "harvest-moon": "한가위 보름달",
+      halloween: "핼러윈",
+    },
+    fechas: {
+      base: "그 밖의 기간",
+      "winter-lights": "12월 1일~1월 6일",
+      carnival: "2월",
+      hanami: "3월 15일~4월 20일",
+      verbena: "5월 2일~6일, 9월 13일~17일",
+      "harvest-moon": "10월 1일~14일",
+      halloween: "10월 15일~31일",
+    },
+    hoy: "오늘의 옷",
+    deHoy: (nombre: string) => `오늘 사이트는 ‘${nombre}’ 옷을 입었어요.`,
+    probando: (nombre: string) => `‘${nombre}’ 옷을 입어 보는 중이에요. 이 브라우저에서만 보여요.`,
+    volver: "오늘의 옷으로 돌아가기",
   },
 
   permanencia: {

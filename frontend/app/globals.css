@@ -1,8 +1,10 @@
 /* voteRanking: la fiesta de los gráficos coloridos, accesible primero.
    Móvil primero; los colores de texto cumplen contraste AA sobre el fondo de noche.
-   Identidad "Verbena" (15 dic 2026, elección de Juan; docs/IDENTIDAD.md): noche
-   de feria con papel picado. Los colores viven aquí y en lib/verbena.ts, que
-   prueba su contraste; si cambias uno, cambia los dos. */
+   Esta es la base neutra (21 dic 2026, decisión de Juan; docs/IDENTIDAD.md):
+   noche, colores vivos y confeti todo el año, sin símbolos de un país. Lo que
+   cambia con la temporada va en app/disfraces.css; Verbena, la identidad del
+   15 de diciembre, es el disfraz del 5 de mayo y del 16 de septiembre. Los colores viven aquí y en
+   lib/verbena.ts, que prueba su contraste; si cambias uno, cambia los dos. */
 
 :root {
   color-scheme: dark;
@@ -33,6 +35,11 @@
   --silver: var(--turquesa);    /* segundo lugar */
   --bronze: var(--rosa);        /* tercer lugar */
   --rainbow: linear-gradient(90deg, #ff5fa8, #ffb52e, #bde84a, #2fd6c3, #b794ff);
+  /* Lo que cambia con el disfraz de la temporada (app/disfraces.css): las dos
+     luces del cielo y los colores del listón del Ranking Ribbon. */
+  --cielo-brillo: rgba(255, 95, 168, 0.10);
+  --cielo-alto: #30265a;
+  --liston: linear-gradient(90deg, #ffb52e, #ff5fa8 30%, #b794ff 62%, #2fd6c3);
   --radius: 16px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Las dos letras de la identidad solo traen el alfabeto latino: el japonés
@@ -53,8 +60,8 @@ body {
   font-size: 1rem;
   line-height: 1.5;
   background:
-    radial-gradient(ellipse at 80% -10%, rgba(255, 95, 168, 0.10) 0%, transparent 45%),
-    radial-gradient(circle at 15% 0%, #30265a 0%, var(--bg) 60%) fixed;
+    radial-gradient(ellipse at 80% -10%, var(--cielo-brillo) 0%, transparent 45%),
+    radial-gradient(circle at 15% 0%, var(--cielo-alto) 0%, var(--bg) 60%) fixed;
   background-color: var(--bg);
   color: var(--text);
   min-height: 100vh;
@@ -136,24 +143,9 @@ a:hover { text-decoration-thickness: 2px; }
 /* En japonés no hay espacios: así "ランキング" no se parte (donde el navegador sabe hacerlo). */
 :lang(ja) .frase { font-size: 0.9em; word-break: auto-phrase; }
 
-/* Los banderines: una hilera de papel picado que cuelga sobre el título y se mece. */
-.banderines {
-  position: relative; display: flex; gap: 10px; justify-content: center;
-  height: 66px; margin: 0 -16px 14px; padding-top: 4px; overflow: hidden;
-}
-.banderines::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 2px;
-  background: color-mix(in srgb, var(--text) 70%, transparent);
-}
-.banderines svg { flex: none; transform-origin: 50% 0; animation: mecer 4.6s ease-in-out infinite alternate; }
-.banderines svg:nth-child(3n + 1) { animation-delay: -1.3s; }
-.banderines svg:nth-child(3n + 2) { animation-delay: -2.9s; animation-duration: 5.4s; }
-@keyframes mecer {
-  from { transform: rotate(-3.5deg); }
-  to { transform: rotate(3.5deg); }
-}
+/* La guirnalda sobre el título (.banderines) cambia con el disfraz de la temporada: vive en app/disfraces.css. */
 
-/* La imagen de un postulado: su dibujo propio o su emblema de papel picado. */
+/* La imagen de un postulado: su dibujo propio o su emblema. Su marco también es del disfraz (app/disfraces.css). */
 .pimg { display: block; max-width: 100%; height: auto; }
 .arena-img { grid-area: img; display: block; width: 44px; }
 .place-img { display: block; justify-self: center; margin-bottom: 6px; }
@@ -1310,8 +1302,9 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 }
 
 /* La página de la identidad (/identity): la muestra viva de "Verbena". */
-.identidad .banderines { margin-bottom: 18px; }
-.identidad h3 { margin: 22px 0 4px; }
+/* Su clase es .pagina-identidad: .identidad es una persona en medio de un texto (components/Identidad.tsx). */
+.pagina-identidad .banderines { margin-bottom: 18px; }
+.pagina-identidad h3 { margin: 22px 0 4px; }
 .id-marca {
   display: flex; align-items: center; gap: 12px; margin: 4px 0 8px;
   font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: clamp(2rem, 9vw, 3.2rem); line-height: 1;
@@ -2174,15 +2167,54 @@ span.reaction { min-height: 32px; }
 }
 .cinta-riel[data-en-mano] { cursor: grabbing; }
 /* Arriba queda aire para la pieza en la mano: lo que se sale de aquí se corta. */
-.cinta-tira { position: relative; height: 246px; min-width: 100%; }
+.cinta-tira { position: relative; height: 254px; min-width: 100%; }
 
-/* El listón: raso con brillo, y cortado en pico donde termina. */
+/* El listón: raso con brillo, tejido y pespunte, cortado en pico donde termina.
+   Sus colores (--liston) cambian con el disfraz de la temporada (app/disfraces.css). */
 .cinta-banda {
-  position: absolute; left: 0; right: 0; top: 116px; height: 46px;
+  position: absolute; left: 0; right: 0; top: 116px; height: 46px; overflow: hidden;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 38%, rgba(26, 20, 48, 0.34)),
-    linear-gradient(90deg, #ffb52e, #ff5fa8 30%, #b794ff 62%, #2fd6c3);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 36%, rgba(26, 20, 48, 0.36)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0 2px, transparent 2px 6px),
+    var(--liston);
   clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 50%, 100% 100%, 0 100%);
+}
+/* El pespunte de las dos orillas. */
+.cinta-banda::before {
+  content: ""; position: absolute; inset: 5px 0;
+  border-top: 2px dashed rgba(255, 244, 228, 0.5); border-bottom: 2px dashed rgba(26, 20, 48, 0.4);
+}
+/* Un destello que recorre el listón de punta a punta y descansa. */
+.cinta-banda::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -200px; width: 160px;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.5) 50%, transparent 80%);
+  animation: cinta-destello 7s ease-in-out 1.2s infinite;
+}
+@keyframes cinta-destello {
+  0% { transform: translateX(0); }
+  45%, 100% { transform: translateX(calc(var(--ancho, 1300px) + 400px)); }
+}
+/* La roseta de premio de donde sale el listón, del lado de lo mejor. */
+.cinta-roseta { position: absolute; left: -2px; top: 107px; width: 64px; height: 64px; z-index: 1; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.4)); }
+.cinta-roseta svg { display: block; transform-origin: 50% 50%; }
+.cinta-roseta-vuelo ellipse { fill: var(--rosa); }
+.cinta-roseta-vuelo ellipse:nth-child(even) { fill: color-mix(in srgb, var(--rosa) 72%, var(--tinta)); }
+.cinta-roseta-aro { fill: var(--gold); }
+.cinta-roseta-centro { fill: var(--bg-2); }
+.cinta-roseta-estrella { fill: var(--gold); }
+.cinta-roseta[data-fiesta="a"] svg { animation: cinta-roseta-a 0.9s var(--ease) 0.1s; }
+.cinta-roseta[data-fiesta="b"] svg { animation: cinta-roseta-b 0.9s var(--ease) 0.1s; }
+@keyframes cinta-roseta-a { 40% { transform: rotate(200deg) scale(1.35); } to { transform: rotate(360deg); } }
+@keyframes cinta-roseta-b { 40% { transform: rotate(200deg) scale(1.35); } to { transform: rotate(360deg); } }
+/* La onda que corre por el listón desde donde cayó una pieza. */
+.cinta-onda {
+  position: absolute; top: 112px; width: 150px; height: 54px; margin-left: -75px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 68%);
+  animation: cinta-onda 0.65s var(--ease) 0.12s forwards;
+}
+@keyframes cinta-onda {
+  from { opacity: 0.95; transform: scaleX(0.3); }
+  to { opacity: 0; transform: scaleX(3.4); }
 }
 .cinta-piezas { position: absolute; top: 0; bottom: 0; margin: 0; padding: 0; list-style: none; }
 .cinta-pieza { position: absolute; left: 0; top: 64px; width: var(--pieza); z-index: 1; }
@@ -2190,8 +2222,8 @@ span.reaction { min-height: 32px; }
 .cinta-pieza[data-en-mano] { z-index: 5; }
 .cinta-cuerpo { transform-origin: 50% 90%; }
 .cinta-pieza button {
-  position: relative; display: grid; justify-items: center; align-content: start; gap: 4px;
-  width: 100%; height: 146px; padding: 8px 6px 6px; border-radius: 16px;
+  position: relative; display: grid; justify-items: center; align-content: start; gap: 3px;
+  width: 100%; height: 154px; padding: 7px 6px 6px; border-radius: 16px;
   color: var(--text); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, var(--bg-3)), var(--bg-2));
   border: 2px solid var(--accent); box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42);
   cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
@@ -2203,14 +2235,36 @@ span.reaction { min-height: 32px; }
   /* La levantada se arrastra con el dedo sin esperar: la página no se la disputa. */
   touch-action: none; box-shadow: 0 20px 18px -6px rgba(0, 0, 0, 0.6), 0 0 0 3px var(--text);
 }
-.cinta-pieza[data-en-mano] button { cursor: grabbing; box-shadow: 0 34px 26px -8px rgba(0, 0, 0, 0.62), 0 0 0 3px var(--text); }
+.cinta-pieza[data-en-mano] button {
+  cursor: grabbing;
+  box-shadow: 0 38px 28px -8px rgba(0, 0, 0, 0.62), 0 0 0 3px var(--text), 0 0 34px 6px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+/* Un brillo de esmalte en la mitad de arriba de cada pieza. */
+.cinta-pieza button::before {
+  content: ""; position: absolute; inset: 0 0 52% 0; border-radius: 14px 14px 40% 40%; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0));
+}
+/* Al buscar, la cinta baja la luz y la pieza hallada queda bajo el reflector. */
+.cinta-riel[data-buscando] .cinta-pieza:not([data-hallada]) .cinta-cuerpo { filter: brightness(0.78) saturate(0.7); }
+.cinta-cuerpo { transition: filter 0.25s var(--ease); }
 .cinta-pieza .pimg, .camara-pieza .pimg { pointer-events: none; -webkit-user-drag: none; }
 .cinta-pieza[data-hallada] button { animation: cinta-hallada 0.9s var(--ease) 2; outline: 3px solid var(--focus); outline-offset: 3px; }
 @keyframes cinta-hallada { 40% { filter: brightness(1.5); transform: scale(1.08) rotate(-2deg); } }
 .cinta-lugar { font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.05rem; line-height: 1.1; }
+/* Del cuarto lugar en adelante, el número va en una pastilla del color de la pieza; los tres primeros llevan medalla. */
+.cinta-lugar[data-medalla] { font-size: 1.3rem; line-height: 1; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35)); }
+.cinta-pieza .cinta-lugar:not([data-medalla]), .camara-pieza .cinta-lugar:not([data-medalla]) {
+  min-width: 38px; padding: 1px 9px 2px; border-radius: 999px; text-align: center;
+  background: var(--accent); color: var(--tinta); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+/* El lugar salta cada vez que cambia: al abrir hueco, toda la fila hace la ola. */
+.cinta-lugar[data-tic="a"] { animation: cinta-tic-a 0.34s var(--ease); }
+.cinta-lugar[data-tic="b"] { animation: cinta-tic-b 0.34s var(--ease); }
+@keyframes cinta-tic-a { 45% { transform: scale(1.38) rotate(-6deg); } }
+@keyframes cinta-tic-b { 45% { transform: scale(1.38) rotate(6deg); } }
 .cinta-nombre {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-  max-width: 100%; min-height: 2.1em; text-align: center; overflow-wrap: anywhere;
+  max-width: 100%; min-height: 2.1em; margin-top: 2px; text-align: center; overflow-wrap: anywhere;
   /* La letra apretada de los títulos: así caben los nombres largos sin partirse. */
   font-family: var(--font-titulo); font-stretch: 75%; font-weight: 700; font-size: 0.95rem; line-height: 1.05;
 }
@@ -2225,7 +2279,7 @@ span.reaction { min-height: 32px; }
 }
 /* Dónde caería: su silueta sobre el listón, con el punto del boceto. */
 .cinta-hueco {
-  position: absolute; top: 64px; width: var(--pieza); height: 146px; margin-left: calc(var(--pieza) / -2); z-index: 0;
+  position: absolute; top: 64px; width: var(--pieza); height: 154px; margin-left: calc(var(--pieza) / -2); z-index: 0;
   border: 3px dashed rgba(255, 244, 228, 0.75); border-radius: 16px; background: rgba(26, 20, 48, 0.5);
   transition: left 0.16s var(--ease);
 }
@@ -2243,6 +2297,46 @@ span.reaction { min-height: 32px; }
   from { transform: scale(0.3); opacity: 1; }
   to { transform: scale(1.6); opacity: 0; }
 }
+/* El aplastón al caer: la pieza se achata contra el listón y se recompone. */
+.cinta-rebote { transform-origin: 50% 100%; }
+.cinta-rebote[data-rebote="a"] { animation: cinta-rebote-a 0.52s var(--ease) 0.08s; }
+.cinta-rebote[data-rebote="b"] { animation: cinta-rebote-b 0.52s var(--ease) 0.08s; }
+@keyframes cinta-rebote-a { 0% { transform: scale(1.1, 0.84); } 38% { transform: scale(0.95, 1.07); } 68% { transform: scale(1.03, 0.98); } }
+@keyframes cinta-rebote-b { 0% { transform: scale(1.1, 0.84); } 38% { transform: scale(0.95, 1.07); } 68% { transform: scale(1.03, 0.98); } }
+/* Las vecinas sienten el golpe: se hacen a un lado y regresan. */
+.cinta-rebote[data-empuje="izq-a"] { animation: cinta-empuje-izq-a 0.42s var(--ease) 0.1s; }
+.cinta-rebote[data-empuje="izq-b"] { animation: cinta-empuje-izq-b 0.42s var(--ease) 0.1s; }
+.cinta-rebote[data-empuje="der-a"] { animation: cinta-empuje-der-a 0.42s var(--ease) 0.1s; }
+.cinta-rebote[data-empuje="der-b"] { animation: cinta-empuje-der-b 0.42s var(--ease) 0.1s; }
+@keyframes cinta-empuje-izq-a { 35% { transform: translateX(-9px) rotate(-3deg); } }
+@keyframes cinta-empuje-izq-b { 35% { transform: translateX(-9px) rotate(-3deg); } }
+@keyframes cinta-empuje-der-a { 35% { transform: translateX(9px) rotate(3deg); } }
+@keyframes cinta-empuje-der-b { 35% { transform: translateX(9px) rotate(3deg); } }
+/* Topó con la orilla: dice que no con la cabeza. */
+.cinta-rebote[data-tope="a"] { animation: cinta-tope-a 0.36s var(--ease); }
+.cinta-rebote[data-tope="b"] { animation: cinta-tope-b 0.36s var(--ease); }
+@keyframes cinta-tope-a { 20% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 80% { transform: translateX(-3px); } }
+@keyframes cinta-tope-b { 20% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 80% { transform: translateX(-3px); } }
+/* Las chispas de la caída: salen de detrás de la pieza y asoman por sus orillas. */
+.cinta-chispas { position: absolute; left: 50%; top: 77px; width: 0; height: 0; pointer-events: none; }
+.cinta-chispas i {
+  position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 3px; background: var(--c); opacity: 0;
+  animation: cinta-chispa 0.72s cubic-bezier(0.12, 0.75, 0.3, 1) calc(0.1s + var(--t)) forwards;
+}
+.cinta-chispas i[data-forma="tira"] { width: 5px; height: 15px; }
+.cinta-chispas i[data-forma="estrella"] {
+  left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 0;
+  clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 80% 100%, 50% 76%, 20% 100%, 30% 60%, 0 38%, 38% 36%);
+}
+.cinta-chispas[data-primero] i { animation-duration: 0.95s; }
+@keyframes cinta-chispa {
+  0% { opacity: 1; transform: rotate(var(--a)) translateX(38px) scale(1); translate: 0 0; }
+  65% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(0.4) rotate(220deg); translate: 0 26px; }
+}
+/* El hueco respira mientras la pieza va en la mano. */
+.cinta-hueco { animation: cinta-respira 0.9s ease-in-out infinite alternate; }
+@keyframes cinta-respira { from { opacity: 0.72; } to { opacity: 1; } }
 /* El hueco de los mandos tiene su alto reservado: levantar una pieza no empuja la página. */
 .cinta-mandos { min-height: 190px; margin-top: 4px; }
 @media (min-width: 640px) { .cinta-mandos { min-height: 104px; } }
@@ -2288,8 +2382,8 @@ span.reaction { min-height: 32px; }
 .camara-tira { position: absolute; left: 0; top: 0; height: 100%; transform-origin: 0 58%; }
 .camara-tira .cinta-banda { top: 58%; margin-top: -30px; left: -14px; right: -26px; }
 .camara-pieza {
-  position: absolute; top: 58%; margin-top: -72px; display: grid; justify-items: center; align-content: start; gap: 4px;
-  height: 130px; padding: 8px 6px; border-radius: 16px; font-weight: 700; color: var(--text);
+  position: absolute; top: 58%; margin-top: -78px; display: grid; justify-items: center; align-content: start; gap: 4px;
+  height: 138px; padding: 7px 6px; border-radius: 16px; font-weight: 700; color: var(--text);
   background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, var(--bg-3)), var(--bg-2)); border: 2px solid var(--accent);
 }
 .camara-pieza[data-mia] { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold), 0 0 34px rgba(255, 181, 46, 0.6); }
@@ -2304,6 +2398,15 @@ span.reaction { min-height: 32px; }
 }
 .camara-vista[data-lejos] .camara-marca { opacity: 1; }
 .camara-vista[data-lejos] .cinta-mia { visibility: hidden; }
+/* El aspecto de la cámara (punto 42): viñeta de reflector, el favorito late y su marca rebota. */
+.camara-vista::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(ellipse at 50% 58%, transparent 42%, rgba(10, 6, 24, 0.6) 100%);
+}
+.camara-pieza[data-mia] { animation: camara-late 1.1s ease-in-out infinite alternate; }
+@keyframes camara-late { to { transform: scale(1.06); } }
+.camara-vista[data-lejos] .camara-marca { animation: camara-bota 0.8s ease-in-out 1.1s infinite alternate; }
+@keyframes camara-bota { to { transform: translateX(-50%) translateY(-5px); } }
 .camara .camara-dice { font-weight: 700; }
 .camara-sigue { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
 .camara-sigue > * { display: inline-flex; align-items: center; min-height: 44px; }

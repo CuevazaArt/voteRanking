@@ -1,8 +1,8 @@
-# Identidad visual y sonora: "Verbena"
+# Identidad visual y sonora
 
-Juan eligió el 15 de diciembre de 2026 la dirección **Verbena** para la alpha, entre tres propuestas (Verbena, Gala abierta y Tablero arcade). Es una noche de feria: papel picado, banderines y marimba. Este documento dice qué la compone y dónde vive cada pieza en el código.
+**Desde el 21 de diciembre de 2026 la identidad es una base neutra con disfraces de temporada** (decisión de Juan, punto 17 de la revisión de la alpha; ver [DISFRACES.md](DISFRACES.md)). La base es lo que describe este documento, sin los símbolos de un país: noche, colores vivos y confeti todo el año. **Verbena**, la dirección que Juan eligió el 15 de diciembre de 2026 entre tres propuestas (Verbena, Gala abierta y Tablero arcade), es ahora un disfraz: su papel picado y sus banderines salen en torno al 5 de mayo y al 16 de septiembre.
 
-La muestra viva está en la web, en `/identidad` (enlace en el pie de cada página): colores, letra, marca, todos los sonidos con su botón, las imágenes propias y los emblemas.
+La muestra viva está en la web, en `/identity` (enlace en el pie de cada página): el guardarropa de disfraces, colores, letra, marca, todos los sonidos con su botón, las imágenes propias y los emblemas.
 
 ## Los colores
 
@@ -13,10 +13,10 @@ La muestra viva está en la web, en `/identidad` (enlace en el pie de cada pági
 | Línea | `#40337a` | Bordes |
 | Papel | `#fff4e4` | El texto |
 | Tenue | `#c4b9dd` | El texto secundario |
-| Cempasúchil | `#ffb52e` | El primer lugar y el botón principal (con tinta de noche encima) |
+| Oro (en el código, `cempasuchil`) | `#ffb52e` | El primer lugar y el botón principal (con tinta de noche encima) |
 | Turquesa | `#2fd6c3` | El segundo lugar y los enlaces |
 | Rosa | `#ff5fa8` | El tercer lugar y los avisos de error |
-| Jacaranda | `#b794ff` | Las tarjetas y las guías de las gráficas |
+| Violeta (en el código, `jacaranda`) | `#b794ff` | Las tarjetas y las guías de las gráficas |
 | Lima | `#bde84a` | Lo que salió bien: voto firmado, voto confirmado |
 
 - Viven en dos lugares que deben coincidir: las variables de `frontend/app/globals.css` (para los estilos) y `frontend/lib/verbena.ts` (para las gráficas, la marca, el papel picado y la imagen de compartir). La prueba `verbena.test.ts` falla si dejan de coincidir.
@@ -32,13 +32,14 @@ La muestra viva está en la web, en `/identidad` (enlace en el pie de cada pági
 
 ## La marca
 
-Un podio de papel picado: tres barras con rombos recortados y los colores de los tres primeros lugares (turquesa, cempasúchil al centro y más alta, rosa). Vive en `frontend/components/Marca.tsx`. Es un dibujo propio; el nombre "voteRanking" se escribe siempre con la letra de títulos.
+Un podio con gemas: tres barras sobre una base, la más alta al centro (el primer lugar), con un diamante, rubíes y esmeraldas. Es el mismo dibujo del ícono del sitio (`lib/iconos.ts`). Vive en `frontend/components/Marca.tsx`, es un dibujo propio y no cambia con el disfraz; el nombre "voteRanking" se escribe siempre con la letra de títulos. Hasta el 21 de diciembre de 2026 las barras llevaban rombos recortados, como papel picado.
 
 ## Los motivos
 
-- **Banderines** de papel picado que se mecen despacio (`components/Banderines.tsx`). Con las animaciones en pausa se quedan quietos.
+- **La guirnalda** de las páginas principales (`components/Banderines.tsx`): banderines de fiesta en la base y, con cada disfraz, sus propios adornos ([DISFRACES.md](DISFRACES.md)). Con las animaciones en pausa se queda quieta.
 - **Botones de pastilla** con sombra dura: se hunden al tocarlos.
-- **Papel picado** en la fiesta del voto (`lib/celebrate.ts`), con los colores de la identidad.
+- **Medallones:** los dibujos de los postulados se ven en una ventana redonda con un aro de su color. Con el disfraz de Verbena se ve la hoja entera de papel picado.
+- **Papel picado** en la fiesta del voto (`lib/celebrate.ts`), con los colores de la identidad. Es de Verbena y sigue ahí todo el año: las fiestas no se tocaron en este cambio.
 - Todo adorno está oculto para lectores de pantalla y no dice nada que no esté escrito en otra parte.
 
 ## El sonido

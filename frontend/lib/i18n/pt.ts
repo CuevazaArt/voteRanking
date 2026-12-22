@@ -1732,16 +1732,16 @@ export const PT: Textos = {
 
   /** La página de muestra de la identidad "Verbena" (el nombre no se traduce). */
   identidad: {
-    titulo: "Identidade: Verbena",
+    titulo: "A cara e o som",
     descripcion:
       "A cara e o som do voteRanking: as cores, a tipografia, a marca, os sons e as imagens próprias.",
-    encabezado: "Verbena: essa é a cara e esse é o som do voteRanking",
+    encabezado: "Essa é a cara e esse é o som do voteRanking",
     entrada:
-      "Uma noite de festa de bairro: papel picado, bandeirinhas e uma marimba. Esta página é a amostra da "
-      + "identidade. O que você vê e ouve aqui é o mesmo que o site inteiro usa.",
+      "Céu de noite, cores vivas e confete o ano inteiro. Por cima vai uma fantasia que muda com a temporada. "
+      + "Esta página é a amostra: o que você vê e ouve aqui é o mesmo que o site inteiro usa.",
     marca: {
       titulo: "A marca",
-      nota: "Um pódio de papel picado: três barras com as cores dos três primeiros lugares.",
+      nota: "Um pódio com gemas: três barras, e a mais alta, a do primeiro lugar, no centro.",
     },
     colores: {
       titulo: "As cores",
@@ -1749,10 +1749,10 @@ export const PT: Textos = {
         noche: "Noite",
         noche2: "Noite alta",
         papel: "Papel",
-        cempasuchil: "Cempasúchil",
+        cempasuchil: "Ouro",
         turquesa: "Turquesa",
         rosa: "Rosa",
-        jacaranda: "Jacarandá",
+        jacaranda: "Violeta",
         lima: "Limão",
       },
       usos: {
@@ -2025,14 +2025,45 @@ export const PT: Textos = {
     imagenes: {
       titulo: "As imagens próprias",
       nota: (n: number) =>
-        `Desenhos originais do projeto, como folhas de papel picado com uma janela redonda. Estes são os primeiros ${n}.`,
+        `Desenhos originais do projeto, cada um em um medalhão redondo. A fantasia muda a moldura. Estes são os primeiros ${n}.`,
     },
     emblemas: {
       titulo: "Os emblemas",
       nota:
-        "Enquanto um indicado não tem desenho, ele leva um emblema: a mesma folha de papel com uma roseta "
+        "Enquanto um indicado não tem desenho, ele leva um emblema: um medalhão com uma roseta "
         + "recortada que nasce do nome dele. O mesmo indicado leva sempre o mesmo emblema.",
     },
+  },
+
+  /** Los disfraces de temporada (docs/DISFRACES.md) y su probador en /identity. */
+  disfraces: {
+    titulo: "O guarda-roupa",
+    entrada:
+      "O site mantém o ano inteiro o céu de noite, as cores vivas e o confete. Com a temporada muda a fantasia: "
+      + "a guirlanda, o céu, a fita do seu Ranking Ribbon e a moldura dos desenhos.",
+    grupo: "Experimente uma fantasia",
+    nombres: {
+      base: "Noite de confete",
+      "winter-lights": "Luzes de inverno",
+      carnival: "Carnaval",
+      hanami: "Cerejeiras em flor",
+      verbena: "Verbena",
+      "harvest-moon": "Lua da colheita",
+      halloween: "Halloween",
+    },
+    fechas: {
+      base: "O resto do ano",
+      "winter-lights": "De 1º de dezembro a 6 de janeiro",
+      carnival: "Fevereiro",
+      hanami: "De 15 de março a 20 de abril",
+      verbena: "De 2 a 6 de maio e de 13 a 17 de setembro",
+      "harvest-moon": "De 1º a 14 de outubro",
+      halloween: "De 15 a 31 de outubro",
+    },
+    hoy: "A de hoje",
+    deHoy: (nombre: string) => `Hoje o site está usando ${nombre}.`,
+    probando: (nombre: string) => `Você está experimentando ${nombre}, só neste navegador.`,
+    volver: "Voltar à fantasia de hoje",
   },
 
   permanencia: {

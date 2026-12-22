@@ -1742,16 +1742,16 @@ export const EN: Textos = {
 
   /** La página de muestra de la identidad "Verbena". */
   identidad: {
-    titulo: "Identity: Verbena",
+    titulo: "Look and sound",
     descripcion:
       "How voteRanking looks and sounds: the colors, the type, the logo, the sounds, and our own artwork.",
-    encabezado: "Verbena: how voteRanking looks and sounds",
+    encabezado: "How voteRanking looks and sounds",
     entrada:
-      "A night at the fair: papel picado, bunting, and a marimba. This page is the showcase for the identity. "
-      + "What you see and hear here is exactly what the whole site uses.",
+      "A night sky, bright colors, and confetti all year. On top goes a costume that changes with the season. "
+      + "This page is the showcase: what you see and hear here is exactly what the whole site uses.",
     marca: {
       titulo: "The logo",
-      nota: "A papel picado podium: three bars in the colors of the top three places.",
+      nota: "A podium with gems: three bars, with the tallest one, 1st place, in the middle.",
     },
     colores: {
       titulo: "The colors",
@@ -1759,10 +1759,10 @@ export const EN: Textos = {
         noche: "Night",
         noche2: "Late night",
         papel: "Paper",
-        cempasuchil: "Cempasúchil",
+        cempasuchil: "Gold",
         turquesa: "Turquoise",
         rosa: "Pink",
-        jacaranda: "Jacaranda",
+        jacaranda: "Violet",
         lima: "Lime",
       },
       usos: {
@@ -2035,14 +2035,45 @@ export const EN: Textos = {
     imagenes: {
       titulo: "Our own artwork",
       nota: (n: number) =>
-        `Original drawings from the project, like sheets of papel picado with a round window. These are the first ${n}.`,
+        `Original drawings from the project, each in a round medallion. The costume changes the frame. These are the first ${n}.`,
     },
     emblemas: {
       titulo: "The emblems",
       nota:
-        "Until a nominee has a drawing, it wears an emblem: the same sheet of paper with a cut-out rosette "
+        "Until a nominee has a drawing, it wears an emblem: a medallion with a cut-out rosette "
         + "that comes from its name. The same nominee always wears the same emblem.",
     },
+  },
+
+  /** Los disfraces de temporada (docs/DISFRACES.md) y su probador en /identity. */
+  disfraces: {
+    titulo: "The wardrobe",
+    entrada:
+      "All year long the site keeps its night sky, its bright colors, and its confetti. What changes with the season "
+      + "is the costume: the garland, the sky, the ribbon of your Ranking Ribbon, and the frame around the drawings.",
+    grupo: "Try on a costume",
+    nombres: {
+      base: "Confetti night",
+      "winter-lights": "Winter lights",
+      carnival: "Carnival",
+      hanami: "Cherry blossom",
+      verbena: "Verbena",
+      "harvest-moon": "Harvest moon",
+      halloween: "Halloween",
+    },
+    fechas: {
+      base: "The rest of the year",
+      "winter-lights": "December 1 to January 6",
+      carnival: "February",
+      hanami: "March 15 to April 20",
+      verbena: "May 2 to 6 and September 13 to 17",
+      "harvest-moon": "October 1 to 14",
+      halloween: "October 15 to 31",
+    },
+    hoy: "Today's",
+    deHoy: (nombre: string) => `Today the site is wearing ${nombre}.`,
+    probando: (nombre: string) => `You're trying on ${nombre}, only in this browser.`,
+    volver: "Back to today's costume",
   },
 
   permanencia: {

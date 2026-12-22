@@ -116,6 +116,13 @@ test("con el ratón: la pieza se levanta, las vecinas se abren y se queda donde 
     assert.deepEqual(await orden(p), antes, "todavía no cambia nada");
     await captura(p, "ribbon-arrastrando-computadora", ".cinta");
     await p.mouse.up();
+    // El jugo de la caída: chispas, la onda del listón, el aplastón y el empujón a las vecinas.
+    await p.waitForTimeout(240);
+    assert.ok(await p.locator(".cinta-chispas i").count() >= 10, "saltan chispas");
+    assert.equal(await p.locator(".cinta-onda").count(), 1, "la onda corre por el listón");
+    assert.equal(await p.locator(".cinta-rebote[data-rebote]").count(), 1, "la pieza se aplasta al caer");
+    assert.equal(await p.locator(".cinta-rebote[data-empuje]").count(), 2, "las dos vecinas sienten el golpe");
+    await captura(p, "ribbon-cayendo", ".cinta");
     await asentada(p);
     const espero = [antes[0], antes[3], antes[1], antes[2], ...antes.slice(4)];
     assert.deepEqual(await orden(p), espero);
@@ -208,6 +215,15 @@ test("con el teclado: recorrer, levantar, mover, soltar y arrepentirse", async (
     assert.equal(await foco(), antes[2]);
     assert.equal((await orden(p))[0], antes[2]);
     assert.match(await aviso(p), /now 1st of/);
+    // Caer en el primer lugar se festeja: gira la roseta y las chispas son las grandes.
+    assert.equal(await p.locator(".cinta-roseta[data-fiesta]").count(), 1);
+    assert.equal(await p.locator(".cinta-chispas[data-primero]").count(), 1);
+    await p.waitForTimeout(260);
+    await captura(p, "ribbon-primer-lugar", ".cinta");
+    // Más allá de la orilla no hay nada: la pieza topa y se queda.
+    await p.keyboard.press("ArrowLeft");
+    assert.equal(await p.locator(".cinta-rebote[data-tope]").count(), 1, "en la orilla, la pieza topa");
+    assert.equal((await orden(p))[0], antes[2]);
     await p.keyboard.press("Escape");
     assert.deepEqual(await orden(p), antes, "Escape la regresa a donde estaba");
     assert.equal(await foco(), antes[2]);
@@ -418,6 +434,8 @@ test("con menos movimiento: dos imágenes fijas, y la cinta se acomoda igual", a
     await p.getByRole("button", { name: "To the top" }).click();
     await p.waitForTimeout(120); // un par de cuadros: con movimiento tardaría mucho más
     assert.equal((await aLaVista(p))[0], antes[1], "llega sin volar");
+    const chispas = await p.locator(".cinta-chispas i").evaluateAll((l) => l.filter((e) => getComputedStyle(e).opacity !== "0").length);
+    assert.equal(chispas, 0, "y sin chispas");
     const hoja = await votar(p, 1);
     assert.equal(await hoja.locator(".camara-vista").count(), 2);
     await hoja.locator(".camara").scrollIntoViewIfNeeded();
