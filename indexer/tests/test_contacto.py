@@ -70,10 +70,10 @@ def test_the_visitor_address_is_never_stored(contact, pool):
     send(contact, visitor="203.0.113.7")
     (row,) = rows(pool)
     assert "203.0.113.7" not in " ".join(str(v) for v in row.values())
-    # La huella cambia cada día: no sirve para seguir a nadie.
-    today, yesterday = contact._visitor_hashes("203.0.113.7", T0)
-    assert row["visitor_hash"] == today != yesterday
-    assert contact._visitor_hashes("203.0.113.7", T0 + timedelta(days=1))[1] == today
+    # La huella cambia cada día: no sirve para seguir a nadie (test_huella.py).
+    with pool.connection() as conn:
+        tomorrow, today = contact._print.last_day(conn, "203.0.113.7", T0 + timedelta(days=1))
+    assert row["visitor_hash"] == today != tomorrow
 
 
 def test_each_folio_is_different(contact):

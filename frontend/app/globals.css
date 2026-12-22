@@ -1041,6 +1041,34 @@ details.sheet-share[open] summary { margin-bottom: 8px; }
     grid-template-areas: "place img name bar votes button share";
   }
 }
+/* ---- El reporte de un toque (docs/REPORTE_RAPIDO.md) ----
+   Discreto a propósito: en gris, sin competir con Votar ni Compartir. */
+.report-flag {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 6px;
+  color: var(--muted); font-size: 0.85rem; text-decoration: none;
+}
+.report-flag:hover { color: var(--text); }
+.report-flag .bandera { fill: none; }
+.report-flag:hover .bandera, .report-flag[data-enviado] .bandera { fill: currentColor; }
+.report-flag[aria-disabled] { cursor: default; }
+.report-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.report-note { margin: 0; }
+.report-note a { display: inline-flex; align-items: center; min-height: 44px; }
+.arena-list .report-flag { grid-area: report; justify-self: end; margin-top: 0; }
+.arena-list.con-reporte li { grid-template-areas: "place img name name" "place img votes report" "bar bar bar bar" "button button button share"; }
+@media (min-width: 640px) {
+  .arena-list.con-reporte li { grid-template-areas: "place img name button" "place img votes share" "bar bar bar report"; }
+}
+@media (min-width: 820px) {
+  .arena-list.con-reporte li {
+    grid-template-columns: 2.6rem 52px minmax(0, 1.2fr) minmax(60px, 1fr) auto auto auto auto;
+    grid-template-areas: "place img name bar votes button share report";
+  }
+}
+.signal > p { margin: 4px 0; }
+.signal-facts { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 4px; }
+.signal-group { border-left: 4px solid var(--gold); padding: 4px 10px; background: rgba(255, 181, 46, 0.08); border-radius: 6px; }
+.signal summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--link); }
 @media (prefers-reduced-motion: reduce) {
   html:not([data-animaciones="activas"]) .redes li { animation: none; }
   html:not([data-animaciones="activas"]) a.red,

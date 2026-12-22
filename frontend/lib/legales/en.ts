@@ -304,6 +304,9 @@ export const EN: TextosLegales = {
           + "each visitor requests, a fingerprint that changes every day is stored, not your internet address. If you take your message down, "
           + "its stored translations are deleted too.",
           "{b:Minimal technical data} to run the site (for example, server logs), kept for as long as needed.",
+          "{b:One-tap reports}: when you tap Report, we store what you reported, the page, the time, and the page's language. If your account is open, "
+          + "we store your wallet too; if not, a fingerprint that changes every day, never your internet address. Only the team sees it. "
+          + "It is deleted after 30 days, a period still under legal review.",
           "{b:Visits, only if you say yes}: if you accept measurement in the site's notice, we count which pages you open and when you connect a wallet, start, sign or finish a vote (and at which step a vote fails), comment, share, or send a contact message, along with the page's language and whether you came through the alpha invitation. Your browser picks a random code, and we store only a signed fingerprint of it, never your internet address. We don't use outside analytics services. It is deleted after 90 days, and you can stop and delete it at any time on this page. If your browser asks sites not to track you, we count nothing.",
         ],
       },

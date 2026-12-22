@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import ChartFigure from "@/components/ChartFigure";
 import CierreDeTemporada from "@/components/CierreDeTemporada";
+import BotonDeReporte from "@/components/BotonDeReporte";
 import BotonCompartir from "@/components/Compartir";
 import DemoNotice from "@/components/DemoNotice";
 import { Fecha, RangoDeTemporada } from "@/components/Fecha";
@@ -237,6 +238,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
         <Regiones info={info} lang={lang} t={t} punto={punto} />
         <Family info={info} lang={lang} t={t} />
         <BotonCompartir destino={base} texto={todos.compartir.textoRanking(info.title)} sobre={info.title} />
+        {!demo && <BotonDeReporte que={{ kind: "ranking", community, ranking }} sobre={todos.reporte.esteRanking} conNota />}
       </header>
 
       <DemoNotice show={demo} />
@@ -303,6 +305,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
           siguientes={invitaciones}
           colores={colores}
           conCinta
+          reportable={!demo}
         />
       ) : current && (
         <p className="note">

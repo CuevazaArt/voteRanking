@@ -34,12 +34,18 @@ from .limits import (
 )
 from .measure import Measure
 from .pasadas import past_votes
+from .quick_reports import QuickReports
 from .sanciones import Sanctions
 from .store import Store
 from .traduccion import Translations
 
 log = logging.getLogger(__name__)
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
+# Escrituras que no cambian nada de lo que se lee en público: no descartan el
+# caché de lecturas. Si lo hicieran, bastaría con mandar visitas o reportes sin
+# parar para que cada lectura llegara a la base (hallazgo A3).
+QUIET_WRITES = ("/foro/medicion", "/foro/contacto", "/foro/senales", "/foro/moderacion/senales",
+                "/foro/cuenta/cintas/")  # la cinta de un fan solo la ve él (cintas.py)
 
 
 class Address(BaseModel):
@@ -132,6 +138,23 @@ class NewReport(BaseModel):
     target_id: int
     reason: str = Field(max_length=32)
     note: str = Field(default="", max_length=1000)
+
+
+class QuickReport(BaseModel):
+    kind: Literal["ranking", "candidate", "thread", "post", "image"]
+    # Un hilo, un mensaje o una imagen, por su número.
+    id: int | None = None
+    # Un ranking o un candidato, por sus nombres.
+    community: str = Field(default="", max_length=64)
+    ranking: str = Field(default="", max_length=64)
+    candidate: str = Field(default="", max_length=64)
+    page: str = Field(default="", max_length=400)
+    lang: str = Field(default="", max_length=8)
+
+
+class SignalReview(BaseModel):
+    kind: Literal["ranking", "candidate", "thread", "post", "image"]
+    id: int
 
 
 class Moderation(BaseModel):
@@ -253,7 +276,8 @@ class MeasureForget(BaseModel):
 def create_app(store: Store | None = None, settings: Settings | None = None,
                forum: Forum | None = None, contact: Contact | None = None,
                translations: Translations | None = None, measure: Measure | None = None,
-               sanctions: Sanctions | None = None, images: Images | None = None) -> FastAPI:
+               sanctions: Sanctions | None = None, images: Images | None = None,
+               quick_reports: QuickReports | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     if store is None:
         from .db import open_pool
@@ -277,6 +301,9 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         sanctions = Sanctions(store.pool, forum, rebuild=store.rebuild, fetch_account_tx=settings.fetch_account_tx(),
                               common_funders=settings.common_funders)
     ribbons = Ribbons(forum)
+    if quick_reports is None:
+        quick_reports = QuickReports(store.pool, forum, secret=settings.contact_key(), enabled=settings.quick_reports,
+                                     common_funders=settings.common_funders)
     if images is None:
         # Apagadas mientras falte un solo dato (docs/IMAGENES.md).
         missing = settings.images_missing()
@@ -352,10 +379,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     async def forget_after_writes(request: Request, call_next):
         """Una escritura aceptada (catálogo, foro, traducciones) descarta el caché de lecturas."""
         response = await call_next(request)
-        # La cinta de un fan solo la ve él: no cambia ninguna lectura pública, y
-        # vaciar el caché por cada movimiento despertaría la base sin motivo.
-        private = request.url.path.startswith("/foro/cuenta/cintas/")
-        if request.method not in READ_METHODS and response.status_code < 400 and not private:
+        if request.method not in READ_METHODS and response.status_code < 400 \
+                and not request.url.path.startswith(QUIET_WRITES):
             written["version"] += 1
         return response
 
@@ -720,10 +745,10 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         # para seguir funcionando con un lector que todavía no lo trae.
         rules = {**forum.account_rules(), "images": images.offer(member)}
         if member is None:
-            return {"member": None, "account": rules}
+            return {"member": None, "account": rules, "quick_report": quick_reports.enabled}
         # Su advertencia (o expulsión) por fingir ser muchos, si la tiene.
         return {"member": {**forum.me(member), "sanction": sanctions.mine(member["address"]),
-                           "photo": images.photo(member)}, "account": rules}
+                           "photo": images.photo(member)}, "account": rules, "quick_report": quick_reports.enabled}
 
     @app.get("/foro/hilos")
     def threads(kind: str | None = None, community: str | None = None, ranking: str | None = None,
@@ -761,6 +786,25 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/foro/reportes")
     def report(body: NewReport, authorization: str | None = Auth) -> dict:
         return forum.report(viewer(authorization), body.target_kind, body.target_id, body.reason, body.note)
+
+    # ---- El reporte de un toque (docs/REPORTE_RAPIDO.md): una señal, no pide wallet ----
+
+    @app.post("/foro/senales")
+    def quick_report(body: QuickReport, authorization: str | None = Auth,
+                     x_vr_visitante: str | None = Header(default=None)) -> dict:
+        # Como en el contacto: de la dirección solo queda una huella diaria, y
+        # con la cuenta abierta ni eso.
+        return quick_reports.send(viewer(authorization), body.kind, body.id, community=body.community,
+                                  ranking=body.ranking, candidate=body.candidate, page=body.page, lang=body.lang,
+                                  visitor=(x_vr_visitante or "")[:64] or None)
+
+    @app.get("/foro/moderacion/senales")
+    def signals(authorization: str | None = Auth) -> dict:
+        return quick_reports.overview(viewer(authorization))
+
+    @app.post("/foro/moderacion/senales/revisar")
+    def review_signals(body: SignalReview, authorization: str | None = Auth) -> dict:
+        return quick_reports.review(viewer(authorization), body.kind, body.id)
 
     @app.get("/foro/moderacion/cola")
     def queue(authorization: str | None = Auth) -> list[dict]:

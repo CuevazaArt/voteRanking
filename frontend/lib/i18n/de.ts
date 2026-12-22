@@ -1455,6 +1455,34 @@ export const DE: Textos = {
       sinTexto: "Ohne Text",
       detalle: (motivos: string) => `Gründe: ${motivos}. Geschrieben von {autor}.`,
     },
+    /** Los reportes de un toque, solo para el equipo (docs/REPORTE_RAPIDO.md). */
+    senales: {
+      titulo: "Schnelle Hinweise",
+      nota: (dias: number) => `Meldungen mit einem Tippen. Sie zählen Personen, nicht Tipper, und blenden nichts aus. Nach ${cuenta(dias, "Tag", "Tagen")} werden sie gelöscht.`,
+      apagado: "Der Knopf „Melden“ ist ausgeschaltet.",
+      resumen: (personas: number, cosas: number) => `${cuenta(personas, "Person", "Personen")} in den letzten 24 Stunden. Noch anzusehen: ${numero(cosas)}.`,
+      vacio: "Keine Hinweise, die du dir ansehen musst.",
+      /** `{que}` llega como pieza. */
+      tipos: {
+        ranking: "Ranking: {que}", candidate: "Kandidat: {que}", thread: "Thread: {que}", post: "Nachricht in: {que}", image: "Bild: {que}",
+      },
+      personas: (n: number, dia: number, hora: number) => `${cuenta(n, "Person", "Personen")}: ${numero(dia)} in den letzten 24 Stunden, ${numero(hora)} in der letzten Stunde`,
+      sinCuenta: (n: number) => `${numero(n)} ohne Konto (zählen einmal pro Tag)`,
+      autor: "Geschrieben von: {autor}",
+      otras: (n: number) => (n === 1 ? "1 weiterer Beitrag derselben Person hat Hinweise" : `${numero(n)} weitere Beiträge derselben Person haben Hinweise`),
+      formales: (n: number) => `${cuenta(n, "Meldung", "Meldungen")} mit Begründung, unter „Zu prüfen“`,
+      /** `{origen}` llega como pieza. */
+      mismoOrigen: (n: number) => `${cuenta(n, "meldende Wallet wurde", "meldende Wallets wurden")} von {origen} finanziert. Das kann eine Gruppe sein.`,
+      origenDelAutor: (n: number) => `${cuenta(n, "Wallet hat", "Wallets haben")} dasselbe finanzierende Konto wie die Person, die das geschrieben hat.`,
+      sinLeer: (n: number) => `Bei ${cuenta(n, "Wallet", "Wallets")} wurde das finanzierende Konto noch nicht gelesen. Das geht unten unter „Wallet-Farmen“.`,
+      quienes: (n: number) => (n === 1 ? "Die Wallet, die das gemeldet hat" : `Die ${numero(n)} Wallets, die das gemeldet haben`),
+      sancionada: "ausgeschlossen",
+      mas: (n: number) => `und ${numero(n)} weitere`,
+      detalle: (idiomas: string, paginas: string) => [idiomas && `Sprachen: ${idiomas}.`, paginas && `Seiten: ${paginas}.`].filter(Boolean).join(" "),
+      cuando: (primero: string, ultimo: string) => `Zuerst: ${primero}. Zuletzt: ${ultimo}.`,
+      yaOculto: "Schon ausgeblendet",
+      revisado: "Als gesehen markieren",
+    },
     /** Granjas de wallets: quien finge ser muchos (docs/SANCIONES.md). */
     sanciones: {
       titulo: "Wallet-Farmen",
@@ -2294,6 +2322,17 @@ export const DE: Textos = {
       mas: "Ältere anzeigen",
       fallo: "Das Postfach konnte nicht geladen werden.",
     },
+  },
+
+  /** El reporte de un toque (docs/REPORTE_RAPIDO.md): el botón solo cambia de palabra. */
+  reporte: {
+    boton: "Melden",
+    enviado: "Gesendet",
+    /** Para el lector de pantalla: qué se reporta, cuando no es un candidato con nombre. */
+    esteRanking: "dieses Ranking",
+    /** El reporte del foro que pide un motivo, para que no se confunda con el de un toque. */
+    conMotivo: "Mit Begründung melden",
+    contacto: "Brauchst du eine Antwort? {contacto:Schreib uns}.",
   },
 
   /** Kommentare zu jedem Ranking (docs/COMENTARIOS.md). Sie leben im Forum und werden genauso moderiert. */

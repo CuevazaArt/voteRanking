@@ -44,7 +44,7 @@ Juan eligió el 16 de diciembre de 2026 la mezcla entre las tres opciones de la 
 | `status` | `draft` (sin revisar) o `reviewed`. Una revisada lleva `reviewed_by`. |
 | `model` | Qué la tradujo, si fue máquina. |
 
-**Tabla `translation_usage`.** Cada traducción pagada: fecha, huella diaria del visitante, alcance y caracteres. Sirve para los topes y para saber el gasto del mes. No guarda la dirección de internet: la huella cambia cada día.
+**Tabla `translation_usage`.** Cada traducción pagada: fecha, huella diaria del visitante, alcance y caracteres. Sirve para los topes y para saber el gasto del mes. No guarda la dirección de internet: la huella cambia cada día y, borrada la sal de ese día, ya no se puede deshacer (`huella.py`).
 
 ## Cómo fluye
 

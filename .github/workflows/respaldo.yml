@@ -44,9 +44,11 @@ jobs:
           FRASE: ${{ secrets.RESPALDO_FRASE }}
         run: |
           set -euo pipefail
+          # Sin las sales de la huella diaria (indexer/.../huella.py): se borran en dos
+          # días para que nadie deshaga una huella, y una copia las guardaría 14.
           # pg_dump de la misma versión mayor que la base (PostgreSQL 18), desde el espejo público de la imagen oficial.
           docker run --rm -e URL public.ecr.aws/docker/library/postgres:18 \
-            sh -c 'pg_dump --format=custom --no-owner --no-privileges "$URL"' \
+            sh -c 'pg_dump --format=custom --no-owner --no-privileges --exclude-table-data="*.daily_salts" "$URL"' \
             | gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase-fd 3 \
                   --output voteranking.dump.gpg 3<<<"$FRASE"
           ls -l voteranking.dump.gpg

@@ -498,6 +498,7 @@ class Forum:
             conn.execute("DELETE FROM fan_ribbons WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM member_tastes WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM forum_reactions WHERE member_id = %s", (member["id"],))
+            conn.execute("DELETE FROM quick_reports WHERE member_id = %s", (member["id"],))
             conn.execute("UPDATE forum_members SET nickname = NULL, nickname_key = NULL, nickname_custom = false, "
                          "nickname_set_at = NULL, votes_hidden = false, language = NULL, closed_at = %s "
                          "WHERE id = %s", (now, member["id"]))
