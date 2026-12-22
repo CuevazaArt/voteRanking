@@ -14,7 +14,7 @@ export const DE: TextosLegales = {
       + "stellt keine Rechtsberatung dar. Eine Anwältin oder ein Anwalt in der Rechtsordnung, in der das Projekt "
       + "betrieben wird, muss ihn prüfen, bevor er als endgültig veröffentlicht wird; er kann sich also noch ändern.",
     traduccion: "Dieser Text wurde aus dem Spanischen übersetzt, und auch die Übersetzung ist ein Entwurf.",
-    fecha: "Entwurf vom 17. Dezember 2026.",
+    fecha: "Entwurf vom 22. Dezember 2026.",
   },
 
   soporte: {
@@ -128,12 +128,12 @@ export const DE: TextosLegales = {
         ],
       },
       {
-        titulo: "4. Gratis-Stimme und Regeln",
+        titulo: "4. Deine Stimme, Schübe und Regeln",
         parrafos: [],
         puntos: [
-          "Jede Wallet hat eine Gratis-Stimme pro Ranking und pro Saison; weitere Stimmen kosten Drops gemäß der veröffentlichten Tabelle.",
+          "Jede Wallet hat eine Stimme pro Ranking und pro Saison, genannt „Deine Stimme“. Über den Mindestbetrag und die Gebühr des Netzwerks selbst hinaus hat sie keinen Preis. Weitere Stimmen, genannt „Schübe“, kosten Drops gemäß der veröffentlichten Tabelle.",
           "Die Kostenregeln können sich zwischen den Saisons ändern; Änderungen werden angekündigt, bevor sie gelten.",
-          "Bezahlte Stimmen kosten den höheren von zwei Preisen: Der eine steigt mit jeder bezahlten Stimme deiner Wallet, der andere mit den bezahlten Stimmen, die der Kandidat in der Saison schon hat, egal von welcher Wallet. Die Skala wird festgelegt, wenn jede Saison beginnt.",
+          "Schübe kosten den höheren von zwei Preisen: Der eine steigt mit jedem Schub deiner Wallet, der andere mit den Schüben, die der Kandidat in der Saison schon hat, egal von welcher Wallet. Die Skala wird festgelegt, wenn jede Saison beginnt.",
           "Fairplay: Viel aus der eigenen Wallet auszugeben ist erlaubt, zu einem Preis, der weiter steigt. Sich als viele Menschen auszugeben nicht: Verboten sind Wallet-Farmen, Bots, gefälschte Konten und Stimmen, die auf Wallets derselben Person oder Gruppe verteilt werden, ebenso Angriffe auf die Plattform und das Ausnutzen von Fehlern.",
           "Strafe dafür, sich als viele auszugeben: eine Verwarnung an jede beteiligte Wallet, danach der Ausschluss ohne zweite Chance. Ausgeschlossene Wallets verlieren ihre Stimmen und den Zugang zum Forum, werden öffentlich als sanktioniert markiert, und das Konto, das sie finanziert hat, kann auf die schwarze Liste kommen. Wenn du glaubst, dass eine Wallet irrtümlich markiert wurde, sag es uns über das {contacto:Kontaktformular}.",
         ],

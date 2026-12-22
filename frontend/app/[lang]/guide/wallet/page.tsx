@@ -1,3 +1,5 @@
+import { EleccionEnEspera } from "@/components/BienvenidaViva";
+import { DiagramaDeWallet, IconoDePalabra } from "@/components/Diagramas";
 import { Enlace } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import { DEFAULT_CHAIN } from "@/lib/chains";
@@ -35,11 +37,21 @@ const PIEZAS = {
 // porque así salen en la app.
 export default async function WalletGuide({ params }: { params: Params }) {
   const { lang } = await params;
-  const t = textos(lang).guia;
+  const todos = textos(lang);
+  const t = todos.guia;
   return (
     <article className="guide">
       <h1>{t.titulo}</h1>
       <p className="lead">{t.entrada}</p>
+      {/* Quien eligió a su favorito sin wallet lo encuentra aquí esperando (lib/eleccion.ts). */}
+      <EleccionEnEspera />
+
+      {/* La idea entera en un dibujo, antes de las palabras (docs/BIENVENIDA.md). */}
+      <section className="card diagrama" aria-labelledby="diagrama-titulo">
+        <h2 id="diagrama-titulo"><span>{t.diagrama.tituloA}</span> <span>{t.diagrama.tituloB}</span></h2>
+        <DiagramaDeWallet t={t.diagrama} nombres={todos.identidad.nombres} />
+        <p className="diagrama-trampa">{t.diagrama.trampa}</p>
+      </section>
 
       <section className="card" aria-labelledby="palabras-titulo">
         <h2 id="palabras-titulo">{t.palabras.titulo}</h2>
@@ -47,7 +59,7 @@ export default async function WalletGuide({ params }: { params: Params }) {
         <dl className="palabras">
           {t.palabras.lista.map((p, i) => (
             <div key={i}>
-              <dt>{p.palabra}</dt>
+              <dt><IconoDePalabra i={i} />{p.palabra}</dt>
               <dd><Rico frase={p.explicacion} con={PIEZAS} /></dd>
             </div>
           ))}

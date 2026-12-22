@@ -1,5 +1,8 @@
 import "../globals.css";
+// Lo que cambia con el disfraz de la temporada (docs/DISFRACES.md).
 import "../disfraces.css";
+// La bienvenida y los dibujos explicativos llevan su propia hoja (docs/BIENVENIDA.md).
+import "../bienvenida.css";
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import { notFound } from "next/navigation";
