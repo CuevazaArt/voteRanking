@@ -25,13 +25,13 @@ Todo pasa dentro de la hoja del voto, con la fiesta por encima.
 
 1. **La fiesta** empieza al confirmarse el voto, como antes.
 2. **Entra el avatar** (a los 1.6 segundos): salta al escenario, bajo el reflector, y abraza a su favorito. Debajo se lee "Violet Axolotl joins the party for Merlin."
-3. **Lo que ganó** (cuando va el 62% de la fiesta): las piezas de misión que subieron de etapa con ese voto, cada una cambiando del dibujo de antes al nuevo, con lo que le falta para la siguiente. Si es su primer voto en ese ranking, también el sello nuevo. Si una pieza se terminó, la fiesta sube de nivel en lugar de empezar otra encima.
+3. **Lo que ganó** (cuando va el 62% de la fiesta): las piezas de misión que subieron de etapa con ese voto, cada una cambiando del dibujo de antes al nuevo. No dice a qué etapa llegó ni cuánto falta para la siguiente: la evolución es secreta ([MISIONES.md](MISIONES.md), "El secreto"), y el dibujo nuevo es la sorpresa. Si es su primer voto en ese ranking, también el sello nuevo. Si una pieza se terminó, la fiesta sube de nivel en lugar de empezar otra encima.
 4. **Una frase para su favorito** (opcional): un campo corto, "Say something to Merlin".
 5. **El Ranking Ribbon**, cuando la fiesta termina ([CINTA.md](CINTA.md), sección 5).
 
 Reglas:
 
-- **Nunca dice "no ganaste".** Si ninguna pieza subió, enseña la que quedó más cerca de crecer, con su barra.
+- **Nunca dice "no ganaste".** Si ninguna pieza subió, enseña la que quedó más cerca de cambiar, con una pista sin números ("It's about to change!").
 - **Versión breve**: desde el quinto voto del día en ese navegador, la fiesta dura cuatro segundos, con la mitad del papel, y el avatar y el premio llegan enseguida.
 - **Con las animaciones en pausa** sale todo de una vez, sin moverse: es información, no adorno. Un toque o Escape cortan la fiesta y el premio aparece al momento.
 - **En modo práctica** el avatar entra igual, y en lugar del premio se lee que los votos de práctica no hacen crecer piezas.

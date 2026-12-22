@@ -22,13 +22,13 @@ const RANKING = { community: "languages", community_name: "Languages", ranking: 
 
 function estanteria(): Misiones {
   const cambios: Partial<Record<string, Partial<Pieza>>> = {
-    evolve: { stage: 3, steps: 10, waiting: 7, next: { stage: 4, at: 15, missing: 5 }, reached: [{ stage: 3, at: "2026-12-20T00:00:00Z", ranking: RANKING }] },
+    evolve: { stage: 4, steps: 10, waiting: 7, next: { stage: 5, at: 11, missing: 1 }, reached: [{ stage: 4, at: "2026-12-20T00:00:00Z", ranking: RANKING }] },
     arrive: { stage: 1, steps: 4, next: { stage: 2, at: 5, missing: 1 }, reached: [{ stage: 1, at: "2026-12-19T00:00:00Z", ranking: RANKING }] },
     climb: { stage: 0, steps: 0, next: { stage: 1, at: 1, missing: 1 } },
     cook: { stage: 5, steps: 10 },
   };
   return {
-    pieces: muestra(0).map((p) => ({ ...p, state: p.state === "soon" ? "soon" : "locked", stage: 0, steps: 0,
+    pieces: muestra().map((p) => ({ ...p, state: p.state === "soon" ? "soon" : "locked", stage: 0, steps: 0,
       ...(cambios[p.piece] ? { state: "open" as const, ...cambios[p.piece] } : {}) })),
     party: { starts_at: "2027-02-22T00:00:00Z", ends_at: "2027-03-01T00:00:00Z", on: false },
     season_ends_at: "2027-06-01T00:00:00Z",
@@ -90,27 +90,38 @@ before(async () => {
 
 after(async () => { await navegador?.close(); servidor?.kill(); });
 
-test("sin entrar se ven las trece piezas y se cambia de etapa con el teclado", async () => {
+test("sin entrar se ven las trece piezas en boceto, y nada dice en qué se convierten", async () => {
   const pagina = await abrir("/en/missions", ESCRITORIO, null);
   assert.equal(await pagina.locator(".mision").count(), 13);
-  await pagina.getByRole("radio", { name: "Color" }).focus();
-  await pagina.keyboard.press("ArrowRight");
-  await pagina.keyboard.press("ArrowRight");
-  assert.ok(await pagina.getByRole("radio", { name: "Party" }).isChecked());
-  assert.equal(await pagina.locator('.mision .mision-dibujo[data-etapa="5"]').count(), 13);
+  // Todas a lápiz: lo único que no es secreto. Ya no hay etapas que elegir.
+  assert.equal(await pagina.locator('.mision .mision-dibujo[data-aspecto="1"]').count(), 13);
+  assert.equal(await pagina.getByRole("radio").count(), 0);
+  assert.ok(await pagina.getByText("What each piece turns into is a secret. You find out by playing.").first().isVisible());
+  assert.doesNotMatch(await pagina.locator("main").innerText(), /\bof \d|steps? to|\bParty\b|\bAlive\b|\bstage\b/i);
   // Una muestra no se comparte: no es de nadie.
   assert.equal(await pagina.locator(".mision .compartir-boton").count(), 0);
   await cumple(pagina, "la muestra");
 });
 
-test("la estantería dice cuánto falta, qué creció y qué sigue cerrado", async () => {
+test("la estantería dice qué creció y qué tan cerca está el cambio, sin números ni etapas por venir", async () => {
   const pagina = await abrir("/en/missions", ESCRITORIO, {});
   const gatito = pagina.locator(".mision").first();
-  await gatito.getByText("5 steps to Alive").waitFor();
+  // Cuántas formas lleva, nunca de cuántas; y una pista en lugar de la cuenta de pasos.
+  await gatito.getByText("4th form").waitFor();
+  assert.ok(await gatito.getByText("It's about to change!").isVisible());
+  assert.equal(await gatito.locator(".mision-peldanos i[data-hecho]").count(), 4);
+  assert.equal(await gatito.locator(".mision-peldanos i[data-misterio]").count(), 1);
   assert.ok(await gatito.getByText("7 more steps come in over the next few days.").isVisible());
   assert.ok(await gatito.getByText("It grew!").isVisible());
   assert.ok(await pagina.getByText("Since your last visit, this grew: The kitten.").isVisible());
-  assert.ok(await pagina.getByText("Opens when the mountain reaches Color.").isVisible());
+  assert.ok(await pagina.getByText("Opens once the mountain has grown a bit more.").isVisible());
+  // La estufa llegó a su última etapa: lo dice, y ya no le late ningún peldaño.
+  const estufa = pagina.locator(".mision[data-completa]");
+  assert.equal(await estufa.count(), 1);
+  assert.ok(await estufa.getByText("Finished!").isVisible());
+  assert.equal(await estufa.locator(".mision-peldanos i[data-misterio]").count(), 0);
+  assert.doesNotMatch(await pagina.locator(".arbol").innerText(), /\bof \d|steps? to|\bParty\b|\bAlive\b|\bstage\b/i);
+  assert.equal(await pagina.locator(".arbol progress").count(), 0);
   // Abierta y sin empezar no se comparte; las que ya tienen etapa, sí.
   assert.equal(await pagina.locator(".mision .compartir-boton").count(), 3);
   assert.ok(await pagina.getByRole("button", { name: "Share the shelf from season 1" }).isVisible());
@@ -127,7 +138,7 @@ test("el enlace de una pieza lleva a su ranking; con el voto oculto, a las misio
   };
   const abierto = await enlace(false);
   assert.match(abierto, /\/en\/r\/languages\/best\?piece=evolve&via=whatsapp$/);
-  assert.match(abierto, /The kitten on my shelf just reached Color/);
+  assert.match(abierto, /The kitten on my shelf just changed/);
   assert.doesNotMatch(abierto, new RegExp(YO));
   const oculto = await enlace(true);
   assert.match(oculto, /\/en\/missions\?piece=evolve&via=whatsapp$/);

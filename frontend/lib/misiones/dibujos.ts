@@ -3,13 +3,19 @@
 // primitivos y al ir votando se van llenando de detalles y avanzando en
 // complegidad y madurez, incluso pueden estar animados y con sonidos".
 //
-// Cinco etapas, iguales para todas:
+// Cinco aspectos, por los que una pieza madura:
 //   1 Boceto  unas cuantas formas a lápiz, con sus líneas de guía.
 //   2 Papel   recortes de papel sin color, con su sombra.
 //   3 Color   el dibujo entero, entintado.
 //   4 Vida    más detalle, y se mueve.
 //   5 Fiesta  la pieza madura, con destellos; es cuando suena completa
 //             (lib/misiones/sonidos.ts).
+//
+// Pero cada pieza tiene su propio número de etapas, de 4 a 9, y su propio
+// camino por esos aspectos (lib/misiones/arte/caminos.ts): Juan pidió, el 22
+// de diciembre de 2026, que la evolución sea secreta e irregular. Una etapa
+// intermedia (madurez 2.5) se dibuja como el aspecto de abajo y ya trae la
+// mitad de lo que agrega el de arriba.
 //
 // Cada pieza es una lista de capas (lib/misiones/arte/): cada capa dice desde
 // qué etapa sale y hasta cuál. Nadie más en el código sabe cómo se dibuja una
@@ -20,6 +26,7 @@
 // Formas propias, en una caja de 64 × 64. Sin React ni navegador, porque
 // también las dibuja el servidor en las imágenes.
 import { luminancia } from "../verbena.ts";
+import { CAMINOS } from "./arte/caminos.ts";
 import { COMUNIDAD } from "./arte/comunidad.ts";
 import { EXPLORAR } from "./arte/explorar.ts";
 import { circulo, destello, LIMA, ORO, PAPEL, ROSA, TINTA, TURQUESA, type Capa, type Movimiento } from "./arte/formas.ts";
@@ -28,7 +35,7 @@ import { RESPALDAR } from "./arte/respaldar.ts";
 import { VOLVER } from "./arte/volver.ts";
 
 export type { Movimiento } from "./arte/formas.ts";
-/** Un trazo del dibujo, listo para pintarse. `anima` solo llega desde la etapa 4. */
+/** Un trazo del dibujo, listo para pintarse. `anima` solo llega cuando la pieza ya tiene vida. */
 export type Trazo = {
   d: string; fill?: string; stroke?: string; width?: number; dash?: string; opacity?: number;
   /** Cuánto se corre, en la caja de 64: la sombra del papel y el segundo trazo del lápiz. */
@@ -36,7 +43,8 @@ export type Trazo = {
   anima?: Movimiento; retraso?: number;
 };
 
-export const ETAPAS = 5;
+/** Los aspectos por los que madura una pieza: lápiz, papel, color, vida y fiesta. */
+export const ASPECTOS = 5;
 
 const PIEZAS: Record<string, Capa[]> = { ...RAIZ, ...EXPLORAR, ...RESPALDAR, ...COMUNIDAD, ...VOLVER };
 export const PIEZAS_DIBUJADAS: readonly string[] = Object.keys(PIEZAS);
@@ -49,12 +57,33 @@ const DESTELLOS: Capa[] = [
   { d: destello(5.5, 47, 3.2), fill: TURQUESA, desde: 5, anima: "brillar", retraso: 3, luz: true },
 ];
 
-const etapaValida = (etapa: number) => Math.max(1, Math.min(ETAPAS, Math.trunc(etapa) || 1));
-const capasDe = (pieza: string, n: number): Capa[] =>
-  [...(PIEZAS[pieza] ?? []), ...DESTELLOS].filter((c) => (c.desde ?? 1) <= n && n <= (c.hasta ?? ETAPAS));
+const CINCO: readonly number[] = [1, 2, 3, 4, 5];
+const caminoDe = (pieza: string): readonly number[] => CAMINOS[pieza] ?? CINCO;
+/** Cuántas etapas tiene una pieza. Es dato del código: la página no lo enseña. */
+export const etapasDe = (pieza: string): number => caminoDe(pieza).length;
+/** ¿Es la última etapa de la pieza? */
+export const esLaUltima = (pieza: string, etapa: number): boolean => etapa >= etapasDe(pieza);
+/** La madurez de una pieza en una etapa: de 1 (lápiz) a 5 (fiesta), a veces con medio. Con etapa 0, el boceto. */
+export function madurezDe(pieza: string, etapa: number): number {
+  const camino = caminoDe(pieza);
+  const n = Math.max(1, Math.min(camino.length, Math.trunc(etapa) || 1));
+  return camino[n - 1];
+}
+/** El aspecto con que se pinta: 1 lápiz, 2 papel, 3 color, 4 vida, 5 fiesta. */
+export const aspectoDe = (pieza: string, etapa: number): number => Math.floor(madurezDe(pieza, etapa));
+
+const todas = (pieza: string): Capa[] => [...(PIEZAS[pieza] ?? []), ...DESTELLOS];
+/** Las capas de una madurez. Con medio: las del entero de abajo y la primera mitad de las que estrena el de arriba. */
+function capasDe(pieza: string, madurez: number): Capa[] {
+  const base = Math.floor(madurez), parte = madurez - base;
+  const capas = todas(pieza);
+  const estrena = capas.filter((c) => (c.desde ?? 1) === base + 1);
+  const asoman = new Set(estrena.slice(0, Math.ceil(estrena.length * parte)));
+  return capas.filter((c) => ((c.desde ?? 1) <= base && base <= (c.hasta ?? ASPECTOS)) || asoman.has(c));
+}
 
 /** Cuántas capas lleva una pieza en una etapa: la medida de su detalle. */
-export const detalleDePieza = (pieza: string, etapa: number): number => capasDe(pieza, etapaValida(etapa)).length;
+export const detalleDePieza = (pieza: string, etapa: number): number => capasDe(pieza, madurezDe(pieza, etapa)).length;
 
 // ---- 1. Boceto: lápiz sobre el fondo, con las guías de quien empieza a dibujar ----
 const GRAFITO = "#e4dcf7";
@@ -113,11 +142,12 @@ const deColor = (c: Capa, vivo: boolean): Trazo => {
  * devuelve el boceto: la página lo pinta tenue, como lo que todavía no empieza.
  */
 export function trazosDePieza(pieza: string, etapa: number): Trazo[] {
-  const n = etapaValida(etapa);
-  const capas = capasDe(pieza, n);
-  if (n === 1) return [...GUIAS, ...capas.flatMap(aLapiz)];
-  if (n === 2) return capas.flatMap(dePapel);
-  return capas.map((c) => deColor(c, n >= 4));
+  const madurez = madurezDe(pieza, etapa);
+  const aspecto = Math.floor(madurez);
+  const capas = capasDe(pieza, madurez);
+  if (aspecto === 1) return [...GUIAS, ...capas.flatMap(aLapiz)];
+  if (aspecto === 2) return capas.flatMap(dePapel);
+  return capas.map((c) => deColor(c, aspecto >= 4));
 }
 
 const atributos = (t: Trazo): string => [

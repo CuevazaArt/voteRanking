@@ -1,5 +1,5 @@
 "use client";
-import { laMasCercana, type Pieza } from "@/lib/misiones";
+import { laMasCercana, terminada, type Pieza } from "@/lib/misiones";
 import { Enlace, useTextos } from "./Idioma";
 import PiezaDeMision from "./PiezaDeMision";
 import Rico from "./Rico";
@@ -14,7 +14,9 @@ export function Repisas({ piezas, nuevas = [], size = 72 }: { piezas: readonly P
         <li key={p.piece} data-etapa={p.stage} data-nueva={nuevas.includes(p.piece) || undefined}>
           <PiezaDeMision pieza={p.piece} etapa={p.stage} size={size} />
           <span className="repisa-nombre">{t.piezas[p.piece].nombre}</span>
-          <span className="repisa-etapa">{p.stage ? t.etapas[p.stage - 1] : p.state === "soon" ? t.pieza.pronto : t.pieza.sinEmpezar}</span>
+          <span className="repisa-etapa">
+            {terminada(p) ? t.pieza.completa : p.stage ? t.pieza.forma(p.stage) : p.state === "soon" ? t.pieza.pronto : t.pieza.sinEmpezar}
+          </span>
         </li>
       ))}
     </ul>
@@ -58,10 +60,7 @@ function Contenido({ piezas, nuevas }: { piezas: Pieza[]; nuevas: Pieza["piece"]
       <p>{t.estanteria.resumen(piezas.filter((p) => p.stage > 0).length, piezas.length)}</p>
       {cerca?.next && (
         <p className="mision-cerca">
-          <Rico frase={t.estanteria.cerca} con={{
-            pieza: <strong>{t.piezas[cerca.piece].objeto}</strong>,
-            falta: t.pieza.falta(cerca.next.missing, t.etapas[cerca.next.stage - 1]),
-          }} />{" "}{t.piezas[cerca.piece].como}
+          <Rico frase={t.estanteria.cerca} con={{ pieza: <strong>{t.piezas[cerca.piece].objeto}</strong> }} />{" "}{t.piezas[cerca.piece].como}
         </p>
       )}
       <p className="note">{t.estanteria.soloTuya}</p>

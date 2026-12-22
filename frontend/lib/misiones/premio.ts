@@ -4,7 +4,8 @@
 //
 // Nunca dice "no ganaste": si ninguna pieza subió de etapa, enseña la que
 // quedó más cerca de crecer.
-import { laMasCercana, type IdDePieza, type Misiones, type Pieza, type SelloDeRanking } from "./index.ts";
+import { esLaUltima } from "./dibujos.ts";
+import { laMasCercana, pistaDe, type IdDePieza, type Misiones, type Pieza, type Pista, type SelloDeRanking } from "./index.ts";
 
 /** Una pieza que subió de etapa con este voto. */
 export type Subida = { piece: IdDePieza; de: number; a: number; next: Pieza["next"] };
@@ -18,7 +19,7 @@ export type Premio = {
   avance: Avance | null;
   /** El sello del ranking, si este fue su primer voto ahí. */
   sello: SelloDeRanking | null;
-  /** Alguna pieza llegó a la fiesta: la celebración sube de nivel. */
+  /** Alguna pieza llegó a su última etapa: la celebración sube de nivel. */
   completo: boolean;
 };
 
@@ -44,7 +45,8 @@ export function premioDelVoto(
       : Math.max(0, ...p.reached.filter((r) => Date.parse(r.at) < desde - RECIENTE).map((r) => r.stage));
     if (p.stage > de) subieron.push({ piece: p.piece, de, a: p.stage, next: p.next });
   }
-  subieron.sort((x, y) => y.a - x.a || (y.a - y.de) - (x.a - x.de));
+  // Primero las que se terminaron; luego las que más crecieron de un golpe.
+  subieron.sort((x, y) => Number(esLaUltima(y.piece, y.a)) - Number(esLaUltima(x.piece, x.a)) || (y.a - y.de) - (x.a - x.de) || y.a - x.a);
 
   let avance: Avance | null = null;
   if (!subieron.length) {
@@ -60,9 +62,13 @@ export function premioDelVoto(
 
   return {
     subieron: subieron.slice(0, A_LA_VISTA), cuantas: subieron.length, avance, sello,
-    completo: subieron.some((s) => s.a === 5),
+    completo: subieron.some((s) => esLaUltima(s.piece, s.a)),
   };
 }
 
 /** ¿Hay algo que enseñar? */
 export const hayPremio = (p: Premio | null): p is Premio => Boolean(p && (p.subieron.length || p.avance || p.sello));
+
+/** Qué tan cerca quedó de cambiar la pieza que avanzó, sin números. Si apenas se movió: lejos. */
+export const pistaDelAvance = (a: Avance): Pista =>
+  pistaDe({ piece: a.piece, steps: a.ahora, stage: a.stage, next: a.next, state: "open" }) ?? "lejos";
