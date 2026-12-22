@@ -5,7 +5,7 @@ import { TarjetaDeEstanteria, TarjetaDePieza } from "@/components/TarjetaDeMisio
 import { textos } from "@/lib/i18n";
 import { rellenar } from "@/lib/i18n/rico";
 import { cargarLetras } from "@/lib/letrasDeImagen";
-import { esPieza, PIEZAS, rankingDe, type Misiones } from "@/lib/misiones";
+import { esPieza, PIEZAS, rankingDe, terminada, type Misiones } from "@/lib/misiones";
 import type { Member } from "@/lib/forum";
 import { shortAddress } from "@/lib/vote";
 import { recortar, sitioALaVista } from "@/lib/vistaPrevia";
@@ -67,15 +67,16 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ card
   const pieza = datos.pieces.find((p) => p.piece === card);
   if (!pieza?.stage) return nada(404);
   const { nombre, objeto } = t.piezas[pieza.piece];
-  const letrero = t.pieza.etapa(t.etapas[pieza.stage - 1], pieza.stage);
+  // Sin decir cuántas etapas tiene la pieza ni cómo se llama la que sigue: eso es secreto.
+  const letrero = terminada(pieza) ? t.pieza.completa : t.pieza.forma(pieza.stage);
   // Con el voto oculto la tarjeta no dice en qué ranking votó.
   const titulo = yo.member.votes_hidden ? null : rankingDe(pieza)?.title ?? null;
   const ranking = titulo && rellenar(t.pieza.crecioCon, { ranking: recortar(titulo, 90) });
   return dibujar(
     <TarjetaDePieza
       pieza={pieza.piece} etapa={pieza.stage} nombre={nombre} objeto={objeto} letrero={letrero} ranking={ranking}
-      camino={t.compartir.camino} dueno={dueno} pregunta={pregunta}
-    />, [fijos, objeto, letrero].join(""), [nombre, ranking ?? "", t.compartir.camino, "voteRanking · ", sitioALaVista()].join(""));
+      dueno={dueno} pregunta={pregunta}
+    />, [fijos, objeto, letrero].join(""), [nombre, ranking ?? "", "voteRanking · ", sitioALaVista()].join(""));
 }
 
 async function dibujar(tarjeta: React.ReactElement, gruesas: string, medias: string) {

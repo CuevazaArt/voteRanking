@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { celebrate, celebrateConfirmed } from "@/lib/celebrate";
+import { etapasDe } from "@/lib/misiones/dibujos";
 import type { Premio } from "@/lib/misiones/premio";
 import { notasDePieza } from "@/lib/misiones/sonidos";
 import { tiemposDelMomento, type Fase } from "@/lib/momento";
@@ -16,15 +17,17 @@ import { EscenaDelFan, PremioDelFan, type Momento } from "./MomentoDelFan";
 const FAN = { address: "rMuestraDeVoteRankingXXXXXXXXXXXXXX", apodo: "Whistling Parrot" };
 const FAVORITO = { slug: "axolotl", nombre: "Axolotl" };
 const SIN_PREMIO: Premio = { subieron: [], cuantas: 0, avance: null, sello: null, completo: false };
+// Las piezas de la muestra van al principio de su camino, o en sombra: la página
+// de prueba es pública y la evolución de cada pieza es secreta.
 const CASOS = {
   crece: {
-    ...SIN_PREMIO, cuantas: 1, subieron: [{ piece: "evolve", de: 2, a: 3, next: { stage: 4, at: 15, missing: 7 } }],
+    ...SIN_PREMIO, cuantas: 1, subieron: [{ piece: "evolve", de: 1, a: 2, next: { stage: 3, at: 5, missing: 2 } }],
     sello: {
       community: "animals", community_name: "Animals", ranking: "most-amazing", title: "Which animal is the most amazing?",
       first_vote: "2026-12-22T00:00:00Z", last_vote: "2026-12-22T00:00:00Z", votes: 1, candidate: FAVORITO.slug, name: FAVORITO.nombre, season: 1,
     },
   },
-  termina: { ...SIN_PREMIO, cuantas: 1, completo: true, subieron: [{ piece: "arrive", de: 4, a: 5, next: null }] },
+  termina: { ...SIN_PREMIO, cuantas: 1, completo: true, subieron: [{ piece: "arrive", de: etapasDe("arrive") - 1, a: etapasDe("arrive"), next: null }] },
   cerca: { ...SIN_PREMIO, avance: { piece: "build", stage: 2, next: { stage: 3, at: 4, missing: 1 }, antes: 2, ahora: 3 } },
 } satisfies Record<string, Premio>;
 type Caso = keyof typeof CASOS;

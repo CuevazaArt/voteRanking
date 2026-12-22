@@ -5,8 +5,9 @@ import { celebrate } from "@/lib/celebrate";
 import type { Comentario } from "@/lib/comentarios";
 import { checkLength, LIMITS } from "@/lib/forum";
 import { forumApi, type ForumProblem } from "@/lib/forumApi";
-import { etapas, parteDelCamino, type Misiones } from "@/lib/misiones";
-import { hayPremio, premioDelVoto, type Premio } from "@/lib/misiones/premio";
+import { etapas, type Misiones } from "@/lib/misiones";
+import { aspectoDe, esLaUltima } from "@/lib/misiones/dibujos";
+import { hayPremio, pistaDelAvance, premioDelVoto, type Premio } from "@/lib/misiones/premio";
 import { notasDePieza } from "@/lib/misiones/sonidos";
 import {
   CLAVE_DE_VOTOS_DE_HOY, LARGO_DE_LA_FRASE, otroVotoDeHoy, tiemposDelMomento, VOTOS_PARA_LA_BREVE, type Fase,
@@ -188,6 +189,8 @@ export function PremioDelFan({ momento, community, ranking, candidate, nombre, p
   if (momento.fase !== "premio") return null;
   if (practica) return <p className="note">{t.practica}</p>;
   const { premio } = momento;
+  // En la página de prueba las piezas ya crecidas salen en sombra: enseñarlas contaría el secreto.
+  const velada = (pieza: string, etapa: number) => Boolean(muestra) && aspectoDe(pieza, etapa) > 2;
   return (
     <>
       {!member && !muestra && (
@@ -203,24 +206,22 @@ export function PremioDelFan({ momento, community, ranking, candidate, nombre, p
             {premio.subieron.map((s) => (
               <li key={s.piece}>
                 <span className="premio-pieza" data-nueva="true" aria-hidden="true">
-                  <span className="premio-antes"><PiezaDeMision pieza={s.piece} etapa={s.de} size={64} quieta /></span>
-                  <span className="premio-ahora"><PiezaDeMision pieza={s.piece} etapa={s.a} size={64} /></span>
+                  <span className="premio-antes"><PiezaDeMision pieza={s.piece} etapa={s.de} size={64} quieta velada={velada(s.piece, s.de)} /></span>
+                  <span className="premio-ahora"><PiezaDeMision pieza={s.piece} etapa={s.a} size={64} velada={velada(s.piece, s.a)} /></span>
                 </span>
                 <div className="premio-dato">
-                  <strong>{s.a === 5 ? t.completa(m.piezas[s.piece].objeto) : t.crecio(m.piezas[s.piece].objeto, m.etapas[s.a - 1])}</strong>
-                  {s.next && s.next.missing > 0 && <span className="note">{m.pieza.falta(s.next.missing, m.etapas[s.next.stage - 1])}</span>}
+                  {/* Sin decir a qué llegó ni cuánto falta: el dibujo nuevo es la sorpresa. */}
+                  <strong>{esLaUltima(s.piece, s.a) ? t.completa(m.piezas[s.piece].objeto) : t.crecio(m.piezas[s.piece].objeto)}</strong>
                 </div>
               </li>
             ))}
             {premio.avance && (
               <li>
-                <span className="premio-pieza" aria-hidden="true"><PiezaDeMision pieza={premio.avance.piece} etapa={premio.avance.stage} size={64} /></span>
+                <span className="premio-pieza" data-pista={pistaDelAvance(premio.avance)} aria-hidden="true">
+                  <PiezaDeMision pieza={premio.avance.piece} etapa={premio.avance.stage} size={64} velada={velada(premio.avance.piece, premio.avance.stage)} />
+                </span>
                 <div className="premio-dato">
-                  <strong>
-                    {t.cerca(m.piezas[premio.avance.piece].objeto, m.pieza.falta(premio.avance.next.missing, m.etapas[premio.avance.next.stage - 1]))}
-                  </strong>
-                  <progress className="mision-barra" max={1} aria-label={m.pieza.avance(m.piezas[premio.avance.piece].objeto)}
-                            value={parteDelCamino({ piece: premio.avance.piece, steps: premio.avance.ahora, stage: premio.avance.stage, next: premio.avance.next })} />
+                  <strong>{t.cerca(m.piezas[premio.avance.piece].objeto, m.pieza.pista[pistaDelAvance(premio.avance)])}</strong>
                 </div>
               </li>
             )}

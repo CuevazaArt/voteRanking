@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import {
-  deLaRama, destinoDeLaPieza, muestra, parteDelCamino, RAMAS, rankingDe, REGLAS, tarjetaDeLaEstanteria, tarjetaDeLaPieza,
+  deLaRama, destinoDeLaPieza, muestra, pistaDe, RAMAS, rankingDe, tarjetaDeLaEstanteria, tarjetaDeLaPieza, terminada,
   type Misiones as Datos, type Pieza,
 } from "@/lib/misiones";
+import { aspectoDe } from "@/lib/misiones/dibujos";
 import { BotonDeTonada, EmblemaDeRama, Peldanos, Tronco } from "./ArteDelArbol";
 import Avatar from "./Avatar";
 import BotonCompartir from "./Compartir";
@@ -18,7 +19,9 @@ import { useAlAcercarse, useWallet } from "./WalletProvider";
 
 // La página de las misiones (docs/MISIONES.md): el árbol de las trece piezas,
 // los sellos de cada ranking y los de cada temporada. Con la sesión abierta es
-// la estantería de la persona; sin ella, una muestra que enseña las cinco etapas.
+// la estantería de la persona; sin ella, una muestra con las trece en boceto.
+// La página nunca enseña en qué se convierte una pieza ni cuántas etapas tiene
+// (Juan, 22 de diciembre de 2026: "debe ser secreto ... debe ser misterioso").
 
 export default function Misiones() {
   const t = useTextos().misiones;
@@ -33,7 +36,7 @@ export default function Misiones() {
       <p className="my-summary">
         <strong>{t.estanteria.resumen(datos.pieces.filter((p) => p.stage > 0).length, datos.pieces.length)}</strong>
       </p>
-      <p className="note">{t.estanteria.soloTuya}</p>
+      <p className="note">{t.estanteria.soloTuya} {t.secreto}</p>
       <Arbol piezas={datos.pieces} nuevas={nuevas} fiesta={datos.party} />
       <Temporadas datos={datos} />
       <Sellos datos={datos} />
@@ -47,31 +50,13 @@ function Muestra({ falla }: { falla: boolean }) {
   const wallet = useWallet();
   const acercarse = useAlAcercarse();
   const id = useId();
-  const [etapa, setEtapa] = useState(3);
   return (
     <>
       {falla && <p className="sheet-error" role="alert">{t.estanteria.sinLector}</p>}
       <section className="card mision-muestra" aria-labelledby={id}>
         <h2 id={id}>{t.muestra.titulo}</h2>
         <p>{t.muestra.texto}</p>
-        <fieldset className="mision-etapas">
-          <legend>{t.muestra.elegir}</legend>
-          {t.etapas.map((nombre, i) => (
-            <label key={nombre} data-elegida={etapa === i + 1 || undefined}>
-              <input type="radio" name={id} value={i + 1} checked={etapa === i + 1} onChange={() => setEtapa(i + 1)} />
-              {nombre}
-            </label>
-          ))}
-        </fieldset>
-        {/* La misma pieza en sus cinco etapas, lado a lado: de un vistazo se ve cómo madura. */}
-        <ol className="mision-cinco" aria-hidden="true">
-          {t.etapas.map((nombre, i) => (
-            <li key={nombre} data-elegida={etapa === i + 1 || undefined}>
-              <PiezaDeMision pieza="evolve" etapa={i + 1} size={84} quieta={etapa !== i + 1} />
-              {nombre}
-            </li>
-          ))}
-        </ol>
+        <p className="note">{t.secreto}</p>
         {!wallet.address && (
           <p className="my-actions">
             <button type="button" disabled={wallet.busy} onClick={() => void wallet.connect()} {...acercarse}>
@@ -81,7 +66,7 @@ function Muestra({ falla }: { falla: boolean }) {
         )}
         {wallet.error && <p className="sheet-error" role="alert">{wallet.error}</p>}
       </section>
-      <Arbol piezas={muestra(etapa)} deMuestra />
+      <Arbol piezas={muestra()} deMuestra />
     </>
   );
 }
@@ -118,7 +103,8 @@ function Mision({ p, nuevas = [], fiesta, deMuestra }: { p: Pieza } & Comun) {
   const { member } = useWallet();
   const t = todos.misiones;
   const { nombre, objeto, como } = t.piezas[p.piece];
-  const etapa = p.stage ? t.etapas[p.stage - 1] : "";
+  const completa = !deMuestra && terminada(p);
+  const pista = deMuestra || p.stage === 0 ? null : pistaDe(p);
   const oculto = Boolean(member?.votes_hidden);
   const crecioCon = deMuestra ? null : rankingDe(p);
   // Mientras suena su tonada, la pieza baila.
@@ -131,36 +117,31 @@ function Mision({ p, nuevas = [], fiesta, deMuestra }: { p: Pieza } & Comun) {
     cita.current = setTimeout(() => setSonando(false), Math.max(900, segundos * 1000));
   };
   return (
-    <li className="mision" data-estado={p.state} data-etapa={p.stage} data-nueva={nuevas.includes(p.piece) || undefined}
-        data-sonando={sonando || undefined}>
+    <li className="mision" data-estado={p.state} data-etapa={p.stage} data-aspecto={p.stage > 0 ? aspectoDe(p.piece, p.stage) : 0}
+        data-completa={completa || undefined} data-pista={pista ?? undefined}
+        data-nueva={nuevas.includes(p.piece) || undefined} data-sonando={sonando || undefined}>
       <span className="mision-pedestal">
         <PiezaDeMision pieza={p.piece} etapa={p.stage} size={92} />
-        <Peldanos etapa={p.stage} />
+        {!deMuestra && <Peldanos pieza={p.piece} etapa={p.stage} />}
       </span>
       <div className="mision-datos">
         <h3>{nombre}</h3>
         <p className="mision-objeto">
           {objeto}
-          {p.stage > 0 && <span className="mision-etapa">{t.pieza.etapa(etapa, p.stage)}</span>}
+          {!deMuestra && p.stage > 0 && <span className="mision-etapa">{t.pieza.forma(p.stage)}</span>}
           {nuevas.includes(p.piece) && <span className="mision-nueva">{t.pieza.nueva}</span>}
         </p>
         <p>{como}</p>
         {!deMuestra && p.state === "locked" && (
           <p className="note">
             {p.after === "evolve" ? t.pieza.conElPrimerVoto
-              : t.pieza.cerrada(t.piezas[p.after!].objeto, t.etapas[REGLAS.opens_at_stage - 1])}
+              : t.pieza.cerrada(t.piezas[p.after!].objeto)}
           </p>
         )}
-        {p.next && (
-          <>
-            <progress className="mision-barra" max={1} value={parteDelCamino(p)} aria-label={t.pieza.avance(objeto)} />
-            <p className="mision-falta">
-              {p.next.missing > 0 && t.pieza.falta(p.next.missing, t.etapas[p.next.stage - 1])}
-            </p>
-          </>
-        )}
+        {/* Sin números ni barra: solo qué tan cerca se siente el siguiente cambio. */}
+        {pista && <p className="mision-pista" data-pista={pista}><i aria-hidden="true" />{t.pieza.pista[pista]}</p>}
         {p.waiting > 0 && p.state === "open" && p.next && <p className="note">{t.pieza.esperan(p.waiting)}</p>}
-        {!deMuestra && p.stage === 5 && <p className="mision-falta">{t.pieza.completa}</p>}
+        {completa && <p className="mision-falta">{t.pieza.completa}</p>}
         {p.piece === "cook" && fiesta && p.state !== "soon" && (
           <p className="note">
             {fiesta.on ? t.fiesta.ya : <Rico frase={t.fiesta.proxima} con={{ fecha: <Fecha iso={fiesta.starts_at} /> }} />}
@@ -183,7 +164,7 @@ function Mision({ p, nuevas = [], fiesta, deMuestra }: { p: Pieza } & Comun) {
               <BotonCompartir
                 breve sobre={objeto} etiqueta={t.compartir.boton(objeto)}
                 destino={destinoDeLaPieza(p, oculto)} imagen={tarjetaDeLaPieza(p.piece, idioma)}
-                texto={p.piece === "evolve" && p.stage >= 4 ? t.compartir.leon : t.compartir.texto(objeto, etapa)}
+                texto={p.piece === "evolve" && aspectoDe(p.piece, p.stage) >= 4 ? t.compartir.leon : t.compartir.texto(objeto)}
               />
             )}
             <BotonDeTonada pieza={p.piece} etapa={p.stage} objeto={objeto} alSonar={alSonar} />

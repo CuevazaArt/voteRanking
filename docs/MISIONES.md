@@ -15,33 +15,54 @@ Sale de los puntos 9, 14, 15 y 37 de la revisión de la alpha (21 de diciembre d
 | **El avance se calcula fuera de la cadena**, desde los votos y los mensajes que ya guarda el lector | **Provisional: falta que Juan lo confirme al ver la vista previa** |
 | Todos los números (`misiones.json`) | De partida, sin medir |
 | Los dibujos, su movimiento y su tonada | Hechos el 22 de diciembre de 2026 (punto 8). **El estilo lo confirma Juan al verlos**: ver "El arte" |
+| **La evolución es secreta y cada pieza tiene su propio número de etapas** (de 4 a 9) | Pedido por Juan el 22 de diciembre de 2026: ver "El secreto" |
 
 **Por qué fuera de la cadena, mientras se confirma.** No hay token propio y los NFT están en pausa, así que en XRPL no habría dónde poner una pieza. Los votos sí están en la red: quien quiera comprobar una pieza hecha con votos puede rehacer la cuenta con ellos y con estas reglas. Las piezas del Jury Room dependen de nuestros datos. Si más adelante una pieza se guarda en la red, el cálculo de hoy serviría para saber a quién le toca cuál.
 
 ## Cómo crece una pieza
 
-Cada pieza junta **pasos**. Con cierto número pasa de etapa: Boceto, Papel, Color, Vida y Fiesta.
+Cada pieza junta **pasos**. Con cierto número pasa de etapa. **Cada pieza tiene su propio número de etapas, de 4 a 9**, y ninguna va al mismo ritmo que otra: ver "El secreto".
 
 - Un voto propio da 1 paso y un Empujón pagado da 2, solo en las tres piezas que lo aceptan (Evolucionar, Escalar y Reparar). En las demás, pagar no cambia nada.
 - Entran hasta 10 pasos por día y pieza (UTC). Los que sobran **no se pierden**: entran en los días siguientes, y la página dice cuántos esperan.
-- El primer voto abre las cuatro ramas a la vez. En cada rama, la siguiente pieza se abre cuando la anterior llega a Color. Lo hecho antes de abrirla ya cuenta.
-- La página dice siempre cuánto falta. No hay cajas al azar, ni plazos para perder algo, ni premio por compartir.
+- El primer voto abre las cuatro ramas a la vez. En cada rama, la siguiente pieza se abre cuando la anterior llega a su tercera etapa. Lo hecho antes de abrirla ya cuenta.
+- La página **no dice cuántos pasos faltan ni cuántas etapas quedan**: da una pista sin números ("Something is stirring…", "It's getting restless…", "It's about to change!"). Sigue sin haber cajas al azar, plazos para perder algo ni premio por compartir: lo que cuenta un paso está escrito en cada pieza, y con los mismos pasos siempre pasa lo mismo.
 
-| Rama | Pieza | Qué da un paso | Pasos por etapa |
-| --- | --- | --- | --- |
-| Raíz | Evolucionar | Cada voto. Mover el propio no es otro voto | 1, 3, 8, 15, 30 |
-| Explorar | Llegar | Cada ranking nuevo donde votó | 1, 5, 12, 25, 40 |
-| Explorar | Completar | Cada comunidad donde votó en todos los rankings abiertos (dos o más) | 1, 2, 3, 5, 8 |
-| Explorar | Abrir | Cada comunidad nueva | 1, 3, 5, 7, 10 |
-| Respaldar | Escalar | Un candidato suyo que sube de lugar después de su voto; una vez por candidato y temporada | 1, 3, 6, 10, 15 |
-| Respaldar | Reparar | Votar por quien iba con menos votos | 1, 2, 4, 7, 12 |
-| Respaldar | Construir | Cada ranking que se une a otro (el general o sus dimensiones) | 1, 2, 4, 6, 8 |
-| Respaldar | Esculpir | "Próximamente": espera al Ribbon | 1, 3, 6, 10, 15 |
-| Comunidad | Destilar | Un mensaje que sigue a la vista 48 horas y que apoyaron 3 personas distintas con voto contado | 1, 3, 6, 10, 15 |
-| Comunidad | Ayudar | Responder a alguien con cuenta de 14 días o menos, también contestando la conversación que abrió; cada persona cuenta una vez, a las 48 horas | 1, 2, 4, 7, 12 |
-| Comunidad | Diseñar | Un candidato que postuló y se aprobó | 1, 2, 3, 5, 8 |
-| Volver | Llenar | Cada semana distinta con un voto o un mensaje. No es una racha: faltar no borra nada | 1, 2, 4, 6, 10 |
-| Volver | Cocinar | Cada día con un voto o un mensaje en los primeros o los últimos 7 días de una temporada | 1, 2, 4, 6, 10 |
+| Rama | Pieza | Qué da un paso |
+| --- | --- | --- |
+| Raíz | Evolucionar | Cada voto. Mover el propio no es otro voto |
+| Explorar | Llegar | Cada ranking nuevo donde votó |
+| Explorar | Completar | Cada comunidad donde votó en todos los rankings abiertos (dos o más) |
+| Explorar | Abrir | Cada comunidad nueva |
+| Respaldar | Escalar | Un candidato suyo que sube de lugar después de su voto; una vez por candidato y temporada |
+| Respaldar | Reparar | Votar por quien iba con menos votos |
+| Respaldar | Construir | Cada ranking que se une a otro (el general o sus dimensiones) |
+| Respaldar | Esculpir | "Próximamente": espera al Ribbon |
+| Comunidad | Destilar | Un mensaje que sigue a la vista 48 horas y que apoyaron 3 personas distintas con voto contado |
+| Comunidad | Ayudar | Responder a alguien con cuenta de 14 días o menos, también contestando la conversación que abrió; cada persona cuenta una vez, a las 48 horas |
+| Comunidad | Diseñar | Un candidato que postuló y se aprobó |
+| Volver | Llenar | Cada semana distinta con un voto o un mensaje. No es una racha: faltar no borra nada |
+| Volver | Cocinar | Cada día con un voto o un mensaje en los primeros o los últimos 7 días de una temporada |
+
+Cuántos pasos pide cada etapa de cada pieza está en `misiones.json` (abajo) y no en este documento, a propósito.
+
+## El secreto
+
+Palabras de Juan (22 de diciembre de 2026): "debe ser secreto la evolución de los logros si no pierden la gracia, y la cantidad de evoluciones o progreso debe ser irregular e inconsistente (unos serán 9 avances otros serán 4 o 7 u 8), debe ser misterioso".
+
+Qué se hizo:
+
+- **Cada pieza tiene sus etapas**, entre 4 y 9. Cuántas son es el largo de su lista `stages` en `misiones.json`; cómo se ve cada una está en `frontend/lib/misiones/arte/caminos.ts`. Una prueba exige que las dos listas midan lo mismo.
+- **La página no enseña lo que viene.** Quien no ha conectado su wallet ve las trece piezas en boceto y nada más. Cada fan ve solo la etapa en la que va: "4th form", sin "de cuántas". Los peldaños bajo la pieza son los que ya subió; mientras no termina, al final hay uno que late, y nadie sabe si el que sigue es el último.
+- **Sin barra ni cuenta de pasos**: una pista de tres niveles, y la pieza misma se inquieta cuando está por cambiar.
+- **Al terminar sí se dice**: "Finished!", con su fiesta. Es la única etapa que se ve de fiesta.
+- **Lo que se comparte** es la pieza como la tiene su dueño ese día: la tarjeta ya no lleva la fila con todas las etapas. Quien comparte decide presumir la suya; nadie ve las de los demás.
+- **La página de prueba de las fiestas** (`/parties`) es pública: ahí las piezas ya crecidas salen en sombra.
+- **Este documento tampoco lo cuenta**: no describe en qué se convierte cada pieza.
+
+Lo que **no** es secreto de verdad: el repositorio es público, así que quien lea el código de `frontend/lib/misiones/arte/` puede ver los dibujos y las listas. Guardarlos fuera del repositorio (un almacén privado que el sitio lea al dibujar) es una decisión de arquitectura que le toca a Juan, y no se hizo.
+
+Por confirmar con Juan: cuántas etapas tiene cada pieza y su ritmo; que no haya barra ni números; que al terminar se diga; que las tarjetas compartidas enseñen el dibujo real y no una sombra.
 
 ## Dónde se cambian los números
 
@@ -78,55 +99,44 @@ El 21 de diciembre Juan eligió además que las misiones se vean en el perfil "s
 
 Palabras de Juan (21 de diciembre de 2026): "los diferentes assets empiesan siendo muy primitivos y al ir votando se van llenando de detalles y avanzando en complegidad y madurez, incluso pueden estar animados y con sonidos y o musica o hapticas".
 
-### Las cinco etapas
+### Los cinco aspectos
 
-| Etapa | Cómo se ve | Qué suena al tocar ♪ |
+Una pieza madura pasando por cinco aspectos. No todas pasan por todos, ni se quedan lo mismo en cada uno: eso depende de su camino ("El secreto").
+
+| Aspecto | Cómo se ve | Qué suena al tocar ♪ |
 | --- | --- | --- |
 | 1 Boceto | Unas cuantas formas a lápiz, con sus líneas de guía | Un solo golpe de madera |
-| 2 Papel | Recortes de papel sin color, con su sombra | 3 notas |
-| 3 Color | El dibujo entero, entintado | 5 notas |
-| 4 Vida | Más detalle, y se mueve | 7 notas y una palmada |
-| 5 Fiesta | La pieza madura, con destellos | La tonada entera (9 notas), a dos voces, con palmas y sonaja |
+| 2 Papel | Recortes de papel sin color, con su sombra | Unas pocas notas |
+| 3 Color | El dibujo entero, entintado | Media tonada |
+| 4 Vida | Más detalle, y se mueve | Casi toda, y una palmada |
+| 5 Fiesta | La pieza madura, con destellos. Solo la última etapa | La tonada entera (9 notas), a dos voces, con palmas y sonaja |
 
-La pieza no solo cambia de técnica: **madura**. Lo que pasa en cada una:
+Entre un aspecto y el siguiente puede haber una etapa intermedia: se dibuja como el de abajo y ya asoma la mitad de lo que trae el de arriba. Así una pieza de nueve etapas cambia un poco cada vez, y una de cuatro da saltos grandes.
 
-| Pieza | De... | ...a |
-| --- | --- | --- |
-| Evolucionar | un gatito | un león con melena y corona |
-| Llegar | un triángulo | la montaña con quien la sube, que planta la bandera y hay música |
-| Completar | un rollo vacío | el pergamino con sus nueve símbolos y su sello de cera |
-| Abrir | una caja con una rueda | la bóveda abierta, con lo que guardaba. Se abre con los botones de la rueda, no con llaves |
-| Escalar | una raya | la vía con su tren, su vagón y su humo |
-| Reparar | una placa rota | la placa unida con oro, con su estrella |
-| Construir | una tabla entre dos orillas | el puente colgante con luces, banderas y una barca |
-| Esculpir | un bloque | una figura con laurel en su pedestal |
-| Destilar | un matraz | el alambique y, al final, un frasco de perfume |
-| Ayudar | un carro al pie de la rampa | el carro arriba, con los tres que lo subieron celebrando |
-| Diseñar | un tablero vacío | el plano, la lámpara y un papalote que despega de la hoja |
-| Llenar | un barril vacío | el barril lleno, con aros de oro. Guarda agua de fruta |
-| Cocinar | una estufa con su olla | la estufa con el pastel de la fiesta |
+La pieza no solo cambia de técnica: **madura**, y termina siendo otra cosa. Qué cosa, no se escribe aquí.
 
-Elecciones de gusto que **faltan por confirmar con Juan**: el estilo de las cinco etapas; el perfume en lugar de licor y la bóveda sin llaves (por los menores y para no confundir con la llave de la wallet); el agua de fruta del barril; qué figura sale del bloque; el pastel; el papalote; y las tonadas.
+Elecciones de gusto que **faltan por confirmar con Juan** (él ya vio las piezas en las capturas del 22 de diciembre): el estilo de los cinco aspectos, en qué termina cada pieza y las tonadas.
 
 ### Dónde está y cómo se cambia
 
 - `frontend/lib/misiones/arte/`: una lista de capas por pieza (`raiz.ts`, `explorar.ts`, `respaldar.ts`, `comunidad.ts`, `volver.ts`) y las formas y colores comunes (`formas.ts`). Cada capa dice desde qué etapa sale (`desde`), hasta cuál (`hasta`) y cómo se mueve (`anima`).
-- `frontend/lib/misiones/dibujos.ts`: convierte las capas en trazos según la etapa (lápiz, papel o color). La página, la estantería, el momento después de votar y las tarjetas le piden el dibujo a `trazosDePieza(pieza, etapa)`: basta con cambiar las capas y el arte nuevo sale en todos lados.
+- `frontend/lib/misiones/arte/caminos.ts`: el camino de cada pieza, una lista con la madurez de cada etapa (de 1 a 5, a veces con medio). Para darle a una pieza más o menos etapas se cambia esta lista y la de `misiones.json`.
+- `frontend/lib/misiones/dibujos.ts`: convierte las capas en trazos según la madurez de la etapa (lápiz, papel o color). La página, la estantería, el momento después de votar y las tarjetas le piden el dibujo a `trazosDePieza(pieza, etapa)`: basta con cambiar las capas y el arte nuevo sale en todos lados.
 - `frontend/lib/misiones/sonidos.ts`: la tonada de cada pieza, nueve teclas de la escala de la fiesta. Se sintetiza con las voces del sitio; no hay archivos de audio.
 - `frontend/app/arte.css`: los movimientos, el árbol y el momento del fan. Los colores salen de las variables del sitio: un disfraz de temporada los cambia sin tocar las formas.
-- Las pruebas (`lib/misiones/misiones.test.ts`) cuidan que cada etapa traiga más detalle que la anterior, que el boceto sea solo lápiz, que el papel no lleve color y que no haya dos tonadas iguales.
+- Las pruebas (`lib/misiones/misiones.test.ts`) cuidan que cada pieza tenga de 4 a 9 etapas y que no todas tengan las mismas, que cada etapa se vea distinta de la anterior, que el boceto sea solo lápiz, que el papel no lleve color, que no haya dos tonadas iguales y que ningún texto del sitio diga cuántas etapas hay ni cómo se llaman.
 
 El movimiento se apaga con "reducir movimiento" y con la pausa del sitio; quieta, la pieza se ve completa. La tonada suena al tocar el botón ♪ de la pieza, y sola únicamente cuando una pieza crece después de un voto y el sonido del sitio está encendido.
 
 ### El árbol y las tarjetas (punto 37)
 
-- **El pedestal madura con la pieza**: papel cuadriculado para el boceto, mesa de recortes para el papel, el color de su rama, un halo cuando tiene vida y rayos de oro cuando está terminada. Debajo, cinco peldaños dicen la etapa.
+- **El pedestal madura con la pieza**: papel cuadriculado para el boceto, mesa de recortes para el papel, el color de su rama, un halo cuando tiene vida y rayos de oro cuando está terminada. Debajo van los peldaños que ya subió; los que faltan no se pintan.
 - **Las ramas** llevan su emblema (brújula, escudo, globos de conversación, flecha que vuelve) y una enredadera que se pinta cuando la pieza de abajo ya se abrió. El tronco baja de la raíz a las dos primeras.
-- **La tarjeta de una pieza** lleva su camino: las cinco etapas en fila, a color las que ya ganó y en boceto las que faltan. El aro del medallón cambia de color con la etapa.
+- **La tarjeta de una pieza** enseña la pieza como está hoy y cuántas formas lleva, sin las etapas de antes ni las que faltan. El aro del medallón cambia de color con su aspecto.
 
 ### Háptica: proyecto, sin construir
 
-El 15 de diciembre Juan dejó la háptica para después, documentada. Lo que se propone para las piezas, cuando se retome: una vibración corta al subir de etapa (20 ms), dos al llegar a Vida (20, 40, 20) y el patrón de la fiesta al terminarla (30, 50, 30, 50, 90, el mismo del voto pagado). Hoy lo único que vibra es el voto, como antes. Nada de esto está en el código.
+El 15 de diciembre Juan dejó la háptica para después, documentada. Lo que se propone para las piezas, cuando se retome: una vibración corta al subir de etapa (20 ms), dos cuando la pieza cobra vida (20, 40, 20) y el patrón de la fiesta al terminarla (30, 50, 30, 50, 90, el mismo del voto pagado). Hoy lo único que vibra es el voto, como antes. Nada de esto está en el código.
 
 ## Lo que no hace
 

@@ -2491,7 +2491,8 @@ export const ES = {
     enlace: "Misiones",
     descripcion: "Trece piezas que empiezan como un boceto y crecen con tus votos y con lo que aportas en la Sala del jurado.",
     entrada: "Trece piezas empiezan como un boceto y crecen con lo que haces aquí. Tu primer voto abre cuatro caminos.",
-    etapas: ["Boceto", "Papel", "Color", "Vida", "Fiesta"],
+    /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
+    secreto: "En qué se convierte cada pieza es un secreto. Se descubre jugando.",
     ramas: { root: "El comienzo", explore: "Explorar", back: "Apoyar a tus favoritos", community: "Hacer comunidad", return: "Volver" },
     piezas: {
       evolve: { nombre: "Evolucionar", objeto: "El gatito", como: "Crece con cada voto que das." },
@@ -2510,30 +2511,30 @@ export const ES = {
     },
     pieza: {
       sinEmpezar: "Sin empezar",
-      etapa: (nombre: string, n: number) => `${nombre}, etapa ${n} de 5`,
-      falta: (n: number, etapa: string) => `${n === 1 ? "Falta 1 paso" : `Faltan ${numero(n)} pasos`} para ${etapa}`,
+      /** La etapa en que va, sin decir cuántas tiene: cada pieza tiene las suyas y es un secreto. */
+      forma: (n: number) => `${n}.ª forma`,
+      /** Qué tan cerca está de cambiar, sin números. */
+      pista: { lejos: "Algo se mueve…", medio: "Se está inquietando…", cerca: "¡Está por cambiar!" },
       esperan: (n: number) => `${n === 1 ? "1 paso más entra" : `${numero(n)} pasos más entran`} en los próximos días.`,
       completa: "¡Completa!",
-      cerrada: (objeto: string, etapa: string) => `Se abre cuando ${minuscula(objeto)} llega a ${etapa}. Lo que ya hiciste cuenta.`,
+      cerrada: (objeto: string) => `Se abre cuando ${minuscula(objeto)} crezca un poco más. Lo que ya hiciste cuenta.`,
       conElPrimerVoto: "Se abre con tu primer voto.",
       pronto: "Más adelante",
       nueva: "¡Creció!",
       crecioCon: "Creció con {ranking}",
-      avance: (objeto: string) => `Avance: ${minuscula(objeto)}`,
       sonar: (objeto: string) => `Tocar su tonada: ${minuscula(objeto)}`,
     },
     compartir: {
       boton: (objeto: string) => `Compartir: ${minuscula(objeto)}`,
-      texto: (objeto: string, etapa: string) => `${objeto} de mi estantería llegó a ${etapa} en voteRanking. ¿Tú por qué votas?`,
-      leon: "Mi gatito ya es un león en voteRanking. ¿Tú por qué votas?",
+      texto: (objeto: string) => `${objeto} de mi estantería acaba de cambiar en voteRanking. ¿Tú por qué votas?`,
+      leon: "Mi gatito ya no es un gatito en voteRanking. ¿Tú por qué votas?",
       estanteria: (n: number) => `Así quedó mi estantería en la temporada ${n} de voteRanking. ¿Tú por qué votas?`,
       pregunta: "¿Tú por qué votas?",
-      camino: "Del boceto a la fiesta",
     },
     estanteria: {
       titulo: "Tu estantería",
       resumen: (empezadas: number, total: number) => `${empezadas} de ${total} piezas en marcha.`,
-      cerca: "La más cercana: {pieza}. {falta}.",
+      cerca: "La más cercana a cambiar: {pieza}.",
       ver: "Ver todas las misiones",
       cargando: "Buscando tu estantería…",
       sinLector: "No pudimos leer tu estantería ahora. Prueba en un rato.",
@@ -2542,9 +2543,8 @@ export const ES = {
       sancionada: "Esta wallet fue expulsada por fingir ser muchas personas: sus misiones ya no cuentan.",
     },
     muestra: {
-      titulo: "Mira cómo crecen",
-      texto: "Conecta tu wallet para empezar tu estantería. Mientras, elige una etapa y mira las piezas.",
-      elegir: "Etapa",
+      titulo: "Trece bocetos",
+      texto: "Todas las piezas empiezan así. Conecta tu wallet y descubre en qué se convierten las tuyas.",
     },
     reglas: {
       titulo: "Cómo funciona",
@@ -2552,7 +2552,7 @@ export const ES = {
       tope: (n: number) => `Cada pieza recibe hasta ${pasos(n)} al día. Lo que pase de ahí entra en los días siguientes.`,
       nunca: "Lo que ganas no se te quita, faltar no te cuesta nada y nada depende de la suerte.",
       jurado: (horas: number, fans: number) => `En la Sala del jurado, un mensaje cuenta cuando sigue a la vista después de ${horas} horas y lo apoyaron ${fans} fans distintos. Participar nunca da votos.`,
-      dibujos: "Cada pieza empieza como un boceto a lápiz, pasa a papel, toma color, cobra vida y termina en fiesta. Cada una tiene su tonada, que crece con ella.",
+      dibujos: "Cada pieza empieza como un boceto a lápiz. En qué se convierte, y cuántas veces cambia, es un secreto: ninguna crece igual que otra. Cada una tiene su tonada, que crece con ella.",
     },
     sellos: {
       titulo: "Sellos de tus rankings",
@@ -2576,9 +2576,9 @@ export const ES = {
     entra: (apodo: string, nombre: string) => `${apodo} entra a la fiesta por ${nombre}.`,
     entraTu: (nombre: string) => `Entras a la fiesta por ${nombre}.`,
     premio: "Lo que ganaste",
-    crecio: (objeto: string, etapa: string) => `${objeto} creció: llegó a ${etapa}.`,
+    crecio: (objeto: string) => `¡${objeto} cambió!`,
     completa: (objeto: string) => `¡Terminaste: ${minuscula(objeto)}!`,
-    cerca: (objeto: string, falta: string) => `${objeto}: ${falta}.`,
+    cerca: (objeto: string, falta: string) => `${objeto}: ${falta}`,
     sello: (ranking: string) => `Sello nuevo en tu estantería: ${ranking}`,
     estanteria: "Ver tu estantería",
     invita: "Trece piezas crecen con tus votos. Míralas en tu estantería.",
@@ -2857,7 +2857,7 @@ export const ES = {
     /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
     momento: {
       titulo: "Después de votar",
-      entrada: "Tu avatar entra a la fiesta, luego ves lo que ganaste y después viene el Ranking Ribbon. Datos de muestra: aquí nada vota.",
+      entrada: "Tu avatar entra a la fiesta, luego ves lo que ganaste y después viene el Ranking Ribbon. Datos de muestra: aquí nada vota. Las piezas ya crecidas salen en sombra, para no contar su secreto.",
       crece: "Una pieza crece",
       termina: "Una pieza se termina",
       cerca: "Ya casi",

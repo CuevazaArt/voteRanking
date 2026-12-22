@@ -2433,7 +2433,8 @@ export const PT: Textos = {
     enlace: "Missões",
     descripcion: "Treze peças que começam como um esboço e crescem com seus votos e com o que você traz para a Sala do júri.",
     entrada: "Treze peças começam como um esboço e crescem com o que você faz aqui. Seu primeiro voto abre quatro caminhos.",
-    etapas: ["Esboço", "Papel", "Cor", "Vida", "Festa"],
+    /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
+    secreto: "No que cada peça se transforma é segredo. Você descobre jogando.",
     ramas: { root: "O começo", explore: "Explorar", back: "Apoiar seus favoritos", community: "Criar comunidade", return: "Voltar" },
     piezas: {
       evolve: { nombre: "Evoluir", objeto: "O gatinho", como: "Cresce a cada voto que você dá." },
@@ -2452,30 +2453,30 @@ export const PT: Textos = {
     },
     pieza: {
       sinEmpezar: "Não começou",
-      etapa: (nombre: string, n: number) => `${nombre}, etapa ${n} de 5`,
-      falta: (n: number, etapa: string) => `${n === 1 ? "Falta 1 passo" : `Faltam ${numero(n)} passos`} para ${etapa}`,
+      /** La etapa en que va, sin decir cuántas tiene: cada pieza tiene las suyas y es un secreto. */
+      forma: (n: number) => `${n}.ª forma`,
+      /** Qué tan cerca está de cambiar, sin números. */
+      pista: { lejos: "Algo se mexe…", medio: "Está se agitando…", cerca: "Está prestes a mudar!" },
       esperan: (n: number) => `${n === 1 ? "Mais 1 passo entra" : `Mais ${numero(n)} passos entram`} nos próximos dias.`,
       completa: "Completa!",
-      cerrada: (objeto: string, etapa: string) => `Abre quando ${minuscula(objeto)} chega a ${etapa}. O que você já fez conta.`,
+      cerrada: (objeto: string) => `Abre quando ${minuscula(objeto)} crescer um pouco mais. O que você já fez conta.`,
       conElPrimerVoto: "Abre com seu primeiro voto.",
       pronto: "Mais adiante",
       nueva: "Cresceu!",
       crecioCon: "Cresceu com {ranking}",
-      avance: (objeto: string) => `Progresso: ${minuscula(objeto)}`,
       sonar: (objeto: string) => `Tocar a melodia: ${minuscula(objeto)}`,
     },
     compartir: {
       boton: (objeto: string) => `Compartilhar: ${minuscula(objeto)}`,
-      texto: (objeto: string, etapa: string) => `${objeto} da minha estante chegou a ${etapa} no voteRanking. E você, vota em quê?`,
-      leon: "Meu gatinho já virou leão no voteRanking. E você, vota em quê?",
+      texto: (objeto: string) => `${objeto} da minha estante acabou de mudar no voteRanking. E você, vota em quê?`,
+      leon: "Meu gatinho já não é um gatinho no voteRanking. E você, vota em quê?",
       estanteria: (n: number) => `Assim ficou minha estante na temporada ${n} do voteRanking. E você, vota em quê?`,
       pregunta: "E você, vota em quê?",
-      camino: "Do esboço à festa",
     },
     estanteria: {
       titulo: "Sua estante",
       resumen: (empezadas: number, total: number) => `${empezadas} de ${total} peças em andamento.`,
-      cerca: "A mais perto de crescer: {pieza}. {falta}.",
+      cerca: "A mais perto de mudar: {pieza}.",
       ver: "Ver todas as missões",
       cargando: "Procurando sua estante…",
       sinLector: "Não conseguimos ler sua estante agora. Tente de novo daqui a pouco.",
@@ -2484,9 +2485,8 @@ export const PT: Textos = {
       sancionada: "Esta wallet foi expulsa por fingir ser muitas pessoas: suas missões não contam mais.",
     },
     muestra: {
-      titulo: "Veja como elas crescem",
-      texto: "Conecte sua wallet para começar sua estante. Enquanto isso, escolha uma etapa e veja as peças.",
-      elegir: "Etapa",
+      titulo: "Treze esboços",
+      texto: "Todas as peças começam assim. Conecte sua wallet e descubra no que as suas se transformam.",
     },
     reglas: {
       titulo: "Como funciona",
@@ -2494,7 +2494,7 @@ export const PT: Textos = {
       tope: (n: number) => `Cada peça recebe até ${pasos(n)} por dia. O que passar disso entra nos dias seguintes.`,
       nunca: "O que você ganha não é tirado, faltar não custa nada e nada depende da sorte.",
       jurado: (horas: number, fans: number) => `Na Sala do júri, uma mensagem conta quando continua visível depois de ${horas} horas e ${fans} fãs diferentes a apoiaram. Participar nunca dá votos.`,
-      dibujos: "Cada peça começa como um esboço a lápis, vira papel, ganha cor, ganha vida e termina em festa. Cada uma tem a sua melodia, que cresce com ela.",
+      dibujos: "Cada peça começa como um esboço a lápis. No que ela se transforma, e quantas vezes muda, é segredo: nenhuma cresce igual à outra. Cada uma tem a sua melodia, que cresce com ela.",
     },
     sellos: {
       titulo: "Selos dos seus rankings",
@@ -2518,9 +2518,9 @@ export const PT: Textos = {
     entra: (apodo: string, nombre: string) => `${apodo} entra na festa por ${nombre}.`,
     entraTu: (nombre: string) => `Você entra na festa por ${nombre}.`,
     premio: "O que você ganhou",
-    crecio: (objeto: string, etapa: string) => `${objeto} cresceu: chegou a ${etapa}.`,
+    crecio: (objeto: string) => `${objeto} mudou!`,
     completa: (objeto: string) => `Você terminou: ${minuscula(objeto)}!`,
-    cerca: (objeto: string, falta: string) => `${objeto}: ${falta}.`,
+    cerca: (objeto: string, falta: string) => `${objeto}: ${falta}`,
     sello: (ranking: string) => `Selo novo na sua estante: ${ranking}`,
     estanteria: "Ver sua estante",
     invita: "Treze peças crescem com os seus votos. Veja na sua estante.",
@@ -2781,7 +2781,7 @@ export const PT: Textos = {
     /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
     momento: {
       titulo: "Depois do voto",
-      entrada: "Seu avatar entra na festa, depois você vê o que ganhou e, em seguida, vem o Ranking Ribbon. Dados de exemplo: aqui nada vota.",
+      entrada: "Seu avatar entra na festa, depois você vê o que ganhou e, em seguida, vem o Ranking Ribbon. Dados de exemplo: aqui nada vota. As peças já crescidas aparecem em sombra, para não contar o segredo.",
       crece: "Uma peça cresce",
       termina: "Uma peça fica pronta",
       cerca: "Quase lá",

@@ -2444,7 +2444,8 @@ export const EN: Textos = {
     enlace: "Missions",
     descripcion: "Thirteen pieces that start as a sketch and grow with your votes and with what you bring to the Jury Room.",
     entrada: "Thirteen pieces start as a sketch and grow with what you do here. Your first vote opens four paths.",
-    etapas: ["Sketch", "Paper", "Color", "Alive", "Party"],
+    /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
+    secreto: "What each piece turns into is a secret. You find out by playing.",
     ramas: { root: "The start", explore: "Explore", back: "Back your favorites", community: "Build community", return: "Come back" },
     piezas: {
       evolve: { nombre: "Evolve", objeto: "The kitten", como: "Grows with every vote you cast." },
@@ -2463,30 +2464,30 @@ export const EN: Textos = {
     },
     pieza: {
       sinEmpezar: "Not started",
-      etapa: (nombre: string, n: number) => `${nombre}, stage ${n} of 5`,
-      falta: (n: number, etapa: string) => `${pasos(n)} to ${etapa}`,
+      /** La etapa en que va, sin decir cuántas tiene: cada pieza tiene las suyas y es un secreto. */
+      forma: (n: number) => `${lugar(n)} form`,
+      /** Qué tan cerca está de cambiar, sin números. */
+      pista: { lejos: "Something is stirring…", medio: "It's getting restless…", cerca: "It's about to change!" },
       esperan: (n: number) => `${numero(n)} more ${n === 1 ? "step comes" : "steps come"} in over the next few days.`,
       completa: "Finished!",
-      cerrada: (objeto: string, etapa: string) => `Opens when ${minuscula(objeto)} reaches ${etapa}. What you've already done counts.`,
+      cerrada: (objeto: string) => `Opens once ${minuscula(objeto)} has grown a bit more. What you've already done counts.`,
       conElPrimerVoto: "Opens with your first vote.",
       pronto: "Coming later",
       nueva: "It grew!",
       crecioCon: "Grew with {ranking}",
-      avance: (objeto: string) => `Progress: ${minuscula(objeto)}`,
       sonar: (objeto: string) => `Play the tune: ${minuscula(objeto)}`,
     },
     compartir: {
       boton: (objeto: string) => `Share: ${minuscula(objeto)}`,
-      texto: (objeto: string, etapa: string) => `${objeto} on my shelf just reached ${etapa} on voteRanking. What are you voting for?`,
-      leon: "My kitten just became a lion on voteRanking. What are you voting for?",
+      texto: (objeto: string) => `${objeto} on my shelf just changed on voteRanking. What are you voting for?`,
+      leon: "My kitten isn't a kitten anymore on voteRanking. What are you voting for?",
       estanteria: (n: number) => `This is my shelf after season ${n} on voteRanking. What are you voting for?`,
       pregunta: "What are you voting for?",
-      camino: "From sketch to party",
     },
     estanteria: {
       titulo: "Your shelf",
       resumen: (empezadas: number, total: number) => `${empezadas} of ${total} pieces under way.`,
-      cerca: "Closest to growing: {pieza}. {falta}.",
+      cerca: "Closest to changing: {pieza}.",
       ver: "See all missions",
       cargando: "Looking for your shelf…",
       sinLector: "We couldn't read your shelf right now. Try again in a little while.",
@@ -2495,9 +2496,8 @@ export const EN: Textos = {
       sancionada: "This wallet was banned for pretending to be many people: its missions no longer count.",
     },
     muestra: {
-      titulo: "See how they grow",
-      texto: "Connect your wallet to start your shelf. Meanwhile, pick a stage and look at the pieces.",
-      elegir: "Stage",
+      titulo: "Thirteen sketches",
+      texto: "Every piece starts like this. Connect your wallet and find out what yours turn into.",
     },
     reglas: {
       titulo: "How it works",
@@ -2505,7 +2505,7 @@ export const EN: Textos = {
       tope: (n: number) => `Each piece takes in up to ${pasos(n)} a day. Anything over that comes in on the following days.`,
       nunca: "What you earn is never taken away, missing a day costs you nothing, and nothing depends on luck.",
       jurado: (horas: number, fans: number) => `In the Jury Room, a post counts once it's still up after ${horas} hours and ${fans} different fans have supported it. Taking part never gives you votes.`,
-      dibujos: "Every piece starts as a pencil sketch, turns to paper, takes color, comes alive, and ends in a party. Each one has its own tune, which grows with it.",
+      dibujos: "Every piece starts as a pencil sketch. What it turns into, and how many times it changes, is a secret: no two grow alike. Each one has its own tune, which grows with it.",
     },
     sellos: {
       titulo: "Your ranking stamps",
@@ -2529,9 +2529,9 @@ export const EN: Textos = {
     entra: (apodo: string, nombre: string) => `${apodo} joins the party for ${nombre}.`,
     entraTu: (nombre: string) => `You join the party for ${nombre}.`,
     premio: "What you won",
-    crecio: (objeto: string, etapa: string) => `${objeto} grew: now it's ${etapa}.`,
+    crecio: (objeto: string) => `${objeto} changed!`,
     completa: (objeto: string) => `You finished it: ${minuscula(objeto)}!`,
-    cerca: (objeto: string, falta: string) => `${objeto}: ${falta}.`,
+    cerca: (objeto: string, falta: string) => `${objeto}: ${falta}`,
     sello: (ranking: string) => `New stamp on your shelf: ${ranking}`,
     estanteria: "See your shelf",
     invita: "Thirteen pieces grow with your votes. See them on your shelf.",
@@ -2792,7 +2792,7 @@ export const EN: Textos = {
     /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
     momento: {
       titulo: "After the vote",
-      entrada: "Your avatar joins the party, then you see what you won, and then comes the Ranking Ribbon. Sample data: nothing here votes.",
+      entrada: "Your avatar joins the party, then you see what you won, and then comes the Ranking Ribbon. Sample data: nothing here votes. Grown pieces show as shadows here, so their secret stays safe.",
       crece: "A piece grows",
       termina: "A piece is finished",
       cerca: "Almost there",

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { Comentario } from "./comentarios.ts";
 import { guionDelVoto } from "./fiesta/voto.ts";
 import { muestra, type Misiones, type Pieza, type SelloDeRanking } from "./misiones/index.ts";
-import { hayPremio, premioDelVoto } from "./misiones/premio.ts";
+import { hayPremio, pistaDelAvance, premioDelVoto } from "./misiones/premio.ts";
 import { duraLaFiesta, otroVotoDeHoy, tiemposDelMomento, VOTOS_PARA_LA_BREVE } from "./momento.ts";
 import { vocesPorCandidato } from "./voces.ts";
 
@@ -44,16 +44,20 @@ test("los votos de hoy se cuentan por día, en este navegador", () => {
 });
 
 test("lo que ganó: las piezas que subieron, las terminadas primero", () => {
-  const antes = estanteria({ evolve: { stage: 4, steps: 29 }, arrive: { stage: 1, steps: 4 }, open: { stage: 2, steps: 4 } });
+  // La bóveda tiene cuatro etapas y el gatito nueve: la misma etapa 4 es el final de una y la mitad del otro.
+  const antes = estanteria({ evolve: { stage: 3, steps: 7 }, arrive: { stage: 1, steps: 4 }, open: { stage: 3, steps: 9 } });
   const despues = estanteria({
-    evolve: { stage: 5, steps: 30, next: null }, arrive: { stage: 2, steps: 5, next: { stage: 3, at: 12, missing: 7 } },
-    open: { stage: 2, steps: 4 },
+    evolve: { stage: 4, steps: 8, next: { stage: 5, at: 11, missing: 3 } }, arrive: { stage: 2, steps: 5, next: { stage: 3, at: 12, missing: 7 } },
+    open: { stage: 4, steps: 10, next: null },
   }, [SELLO]);
   const premio = premioDelVoto(antes, despues, AQUI);
-  assert.deepEqual(premio.subieron.map((s) => [s.piece, s.de, s.a]), [["evolve", 4, 5], ["arrive", 1, 2]]);
-  assert.equal(premio.cuantas, 2);
+  assert.deepEqual(premio.subieron.map((s) => [s.piece, s.de, s.a]), [["open", 3, 4], ["evolve", 3, 4], ["arrive", 1, 2]]);
+  assert.equal(premio.cuantas, 3);
   assert.equal(premio.completo, true);
   assert.equal(premio.avance, null);
+  // Sin la bóveda nada se terminó: el gatito en su etapa 4 va a medio camino.
+  const sinBoveda = estanteria({ evolve: { stage: 4, steps: 8, next: { stage: 5, at: 11, missing: 3 } }, arrive: { stage: 1, steps: 4 }, open: { stage: 3, steps: 9 } });
+  assert.equal(premioDelVoto(antes, sinBoveda, AQUI).completo, false);
   // Primer voto en este ranking: llega su sello.
   assert.equal(premio.sello?.candidate, "python");
   assert.ok(hayPremio(premio));
@@ -67,6 +71,8 @@ test("si nada subió no dice que no ganó: enseña la pieza que quedó más cerc
   const premio = premioDelVoto(antes, despues, AQUI);
   assert.deepEqual(premio.subieron, []);
   assert.deepEqual(premio.avance, { piece: "evolve", stage: 2, next: { stage: 3, at: 8, missing: 2 }, antes: 5, ahora: 6 });
+  // Lo que se le dice no lleva números: del paso 3 al 8, con 6 va a medias.
+  assert.equal(pistaDelAvance(premio.avance!), "medio");
   assert.equal(premio.sello, null);
   assert.equal(premio.completo, false);
   // Con todo terminado no hay nada más cerca: no se inventa un premio.

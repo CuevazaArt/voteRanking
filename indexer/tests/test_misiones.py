@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from voteranking_indexer import catalog
 from voteranking_indexer.api import create_app
-from voteranking_indexer.missions import RULES, Missions, Step, drip
+from voteranking_indexer.missions import MAX_STAGES, RULES, Missions, Step, drip
 
 from conftest import vote
 from test_foro import ADMIN, FANS, PRACTICE, at, chain, enter, forum  # noqa: F401 (son fixtures)
@@ -44,12 +44,14 @@ def test_the_rules_make_sense():
     seen = {}
     assert len(pieces) == 13 and pieces[0]["after"] is None
     for p in pieces:
-        assert len(p["stages"]) == 5 and p["stages"][0] >= 1
+        assert 4 <= len(p["stages"]) <= MAX_STAGES and p["stages"][0] >= 1
         assert p["stages"] == sorted(set(p["stages"])), p["id"]
         # Cada pieza cuelga de una que ya salió, y sigue en su rama.
         if p["after"] is not None:
             assert seen[p["after"]] in ("root", p["branch"])
         seen[p["id"]] = p["branch"]
+    # Cada pieza crece a su manera: no todas tienen las mismas etapas (22 dic 2026: "debe ser misterioso").
+    assert len({len(p["stages"]) for p in pieces}) >= 5
     # Cuatro ramas que se abren a la vez, y el Ribbon todavía no existe.
     assert len([p for p in pieces if p["after"] == "evolve"]) == 4
     assert [p["id"] for p in pieces if p.get("soon")] == ["sculpt"]
@@ -101,10 +103,11 @@ def test_every_voting_piece_can_be_finished_without_paying(fundadores, misiones)
         votes.append(vote(f"m{n}", ME, r["candidates"][-1], when, ranking=r["ranking"], community=r["community"]))
     store.ingest(XRPL, votes, None)
     shelf = misiones(ME, "2027-02-28 12:00")
-    full = {p["piece"] for p in shelf["pieces"] if p["stage"] == 5}
+    last = {p["id"]: len(p["stages"]) for p in RULES["pieces"]}
+    full = {p["piece"] for p in shelf["pieces"] if p["stage"] == last[p["piece"]]}
     # Diez semanas distintas no caben en 42 días: esa y las del Jury Room van aparte.
     assert full == {"evolve", "arrive", "complete", "open", "climb", "repair", "build"}
-    assert by_piece(shelf)["fill"]["stage"] == 4 and by_piece(shelf)["sculpt"]["state"] == "soon"
+    assert by_piece(shelf)["fill"]["stage"] == 5 and by_piece(shelf)["sculpt"]["state"] == "soon"
     assert len(shelf["stamps"]) == len(rankings)
 
 
@@ -132,9 +135,9 @@ def test_a_boost_only_speeds_up(store, magos, misiones):
     ], None)
     kitten = by_piece(misiones(ME, "2026-07-02 12:00"))["evolve"]
     # 1 + 8 × 2 = 17 pasos, pero hoy entran diez.
-    assert (kitten["steps"], kitten["waiting"], kitten["stage"]) == (10, 7, 3)
+    assert (kitten["steps"], kitten["waiting"], kitten["stage"]) == (10, 7, 4)
     kitten = by_piece(misiones(ME, "2026-07-03 12:00"))["evolve"]
-    assert (kitten["steps"], kitten["waiting"], kitten["stage"]) == (17, 0, 4)
+    assert (kitten["steps"], kitten["waiting"], kitten["stage"]) == (17, 0, 6)
     # En lo que cuenta lugares distintos, empujar no agrega nada.
     assert by_piece(misiones(ME, "2026-07-03 12:00"))["arrive"]["steps"] == 1
 
@@ -247,7 +250,7 @@ def test_a_season_that_closes_leaves_its_seal(store, magos, misiones):
     seal, = shelf["seasons"]
     assert (seal["season"], seal["closed"], seal["rankings"], seal["votes"]) == (1, "2026-07-01", 1, 2)
     # La estantería del sello es la de ese día, no la de hoy.
-    assert seal["shelf"]["evolve"] == 2 and by_piece(shelf)["evolve"]["stage"] == 3
+    assert seal["shelf"]["evolve"] == 2 and by_piece(shelf)["evolve"]["stage"] == 5
 
 
 def test_only_the_owner_sees_the_shelf(store, magos, forum):  # noqa: F811

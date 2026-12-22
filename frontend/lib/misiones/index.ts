@@ -3,6 +3,7 @@
 // solo se ordena para mostrarlo. Los números están en reglas.json, que es una
 // copia de indexer/voteranking_indexer/misiones.json: se cambian allá y se
 // copian (una prueba del lector exige que sean iguales).
+import { esLaUltima } from "./dibujos.ts";
 import REGLAS_JSON from "./reglas.json" with { type: "json" };
 
 export type Rama = "root" | "explore" | "back" | "community" | "return";
@@ -26,7 +27,7 @@ export type Pieza = {
   /** Pasos ganados que entran en los próximos días, por el tope diario. */
   waiting: number;
   state: "open" | "locked" | "soon";
-  /** 0: todavía nada. 1 a 5: boceto, papel, color, vida, fiesta. */
+  /** 0: todavía nada. De 1 en adelante: sus etapas, que no son las mismas en cada pieza (de 4 a 9). */
   stage: number;
   next: { stage: number; at: number; missing: number } | null;
   reached: { stage: number; at: string; ranking: RankingDeMision | null }[];
@@ -56,7 +57,7 @@ export const reglaDe = (id: IdDePieza): Regla => REGLAS.pieces.find((p) => p.id 
 
 /** Cuánto lleva hacia la siguiente etapa, de 0 a 1. */
 export function parteDelCamino(p: Pick<Pieza, "piece" | "steps" | "stage" | "next">): number {
-  if (!p.next) return p.stage >= 5 ? 1 : 0;
+  if (!p.next) return esLaUltima(p.piece, p.stage) ? 1 : 0;
   const desde = p.stage ? reglaDe(p.piece).stages[p.stage - 1] : 0;
   return Math.max(0, Math.min(1, (p.steps - desde) / Math.max(1, p.next.at - desde)));
 }
@@ -64,11 +65,28 @@ export function parteDelCamino(p: Pick<Pieza, "piece" | "steps" | "stage" | "nex
 /** Las piezas de una rama, en el orden en que se abren. */
 export const deLaRama = (piezas: readonly Pieza[], rama: Rama): Pieza[] => piezas.filter((p) => p.branch === rama);
 
-/** La estantería de muestra: todas las piezas en la misma etapa. Es para quien todavía no tiene la suya. */
-export function muestra(etapa: number): Pieza[] {
+/**
+ * Qué tan cerca está de cambiar, sin números: la página no dice cuántos pasos
+ * faltan ni cuántas etapas quedan (22 de diciembre de 2026: "debe ser
+ * misterioso"). Sin pista: todavía no se mueve desde su último cambio.
+ */
+export type Pista = "lejos" | "medio" | "cerca";
+export function pistaDe(p: Pick<Pieza, "piece" | "steps" | "stage" | "next" | "state">): Pista | null {
+  if (!p.next || p.state !== "open") return null;
+  const parte = parteDelCamino(p);
+  if (p.next.missing <= 1 || parte >= 2 / 3) return "cerca";
+  if (parte <= 0) return null;
+  return parte >= 1 / 3 ? "medio" : "lejos";
+}
+
+/** ¿Llegó a su última etapa? */
+export const terminada = (p: Pick<Pieza, "piece" | "stage">): boolean => p.stage > 0 && esLaUltima(p.piece, p.stage);
+
+/** La estantería de muestra, para quien todavía no tiene la suya: todas en boceto, que es como empiezan. */
+export function muestra(): Pieza[] {
   return REGLAS.pieces.map((r) => ({
     piece: r.id, branch: r.branch, after: r.after, waiting: 0, reached: [], next: null,
-    state: r.soon ? "soon" : "open", stage: etapa, steps: r.stages[etapa - 1] ?? 0,
+    state: r.soon ? "soon" : "open", stage: 1, steps: r.stages[0] ?? 0,
   }));
 }
 
@@ -89,7 +107,7 @@ export function leerEtapas(texto: string | null): Etapas | null {
     const v: unknown = JSON.parse(texto ?? "");
     if (!v || typeof v !== "object" || Array.isArray(v)) return null;
     return Object.fromEntries(Object.entries(v).filter(([k, n]) =>
-      (PIEZAS as readonly string[]).includes(k) && Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 5));
+      (PIEZAS as readonly string[]).includes(k) && Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 9));
   } catch {
     return null;
   }

@@ -2409,7 +2409,8 @@ export const JA: Textos = {
     enlace: "ミッション",
     descripcion: "スケッチから始まる13の作品。あなたの投票と、審査員ルームでの参加で育っていきます。",
     entrada: "13の作品はスケッチから始まり、ここでの行動で育ちます。最初の1票で4つの道が開きます。",
-    etapas: ["スケッチ", "紙", "色", "命", "お祭り"],
+    /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
+    secreto: "それぞれのピースが何になるかは秘密です。遊びながら見つけてください。",
     ramas: { root: "はじまり", explore: "探検する", back: "推しを応援する", community: "仲間をつくる", return: "また来る" },
     piezas: {
       evolve: { nombre: "進化する", objeto: "子猫", como: "投票するたびに育ちます。" },
@@ -2428,30 +2429,30 @@ export const JA: Textos = {
     },
     pieza: {
       sinEmpezar: "まだ始まっていません",
-      etapa: (nombre: string, n: number) => `${nombre}（5段階中${n}）`,
-      falta: (n: number, etapa: string) => `「${etapa}」まであと${numero(n)}歩`,
+      /** La etapa en que va, sin decir cuántas tiene: cada pieza tiene las suyas y es un secreto. */
+      forma: (n: number) => `第${n}形態`,
+      /** Qué tan cerca está de cambiar, sin números. */
+      pista: { lejos: "何かが動きはじめました…", medio: "そわそわしています…", cerca: "もうすぐ変わりそう！" },
       esperan: (n: number) => `あと${numero(n)}歩が、これから数日で加わります。`,
       completa: "完成！",
-      cerrada: (objeto: string, etapa: string) => `「${objeto}」が「${etapa}」になると開きます。これまでの行動も数えられます。`,
+      cerrada: (objeto: string) => `「${objeto}」がもう少し育つと開きます。これまでの行動も数えられます。`,
       conElPrimerVoto: "最初の1票で開きます。",
       pronto: "後日登場",
       nueva: "育ちました！",
       crecioCon: "{ranking} で育ちました",
-      avance: (objeto: string) => `進み具合：${objeto}`,
       sonar: (objeto: string) => `${objeto}のメロディを聞く`,
     },
     compartir: {
       boton: (objeto: string) => `シェア：${objeto}`,
-      texto: (objeto: string, etapa: string) => `voteRankingの棚で「${objeto}」が「${etapa}」になりました。あなたは何に投票する？`,
-      leon: "voteRankingで、うちの子猫がライオンになりました。あなたは何に投票する？",
+      texto: (objeto: string) => `voteRankingの棚で「${objeto}」が姿を変えました。あなたは何に投票する？`,
+      leon: "voteRankingで、うちの子猫はもう子猫ではありません。あなたは何に投票する？",
       estanteria: (n: number) => `voteRankingのシーズン${n}を終えた私の棚です。あなたは何に投票する？`,
       pregunta: "あなたは何に投票する？",
-      camino: "スケッチからお祭りまで",
     },
     estanteria: {
       titulo: "あなたの棚",
       resumen: (empezadas: number, total: number) => `${total}作品のうち${empezadas}作品が進行中です。`,
-      cerca: "もうすぐ育つのは「{pieza}」。{falta}。",
+      cerca: "もうすぐ変わりそうなのは「{pieza}」。",
       ver: "すべてのミッションを見る",
       cargando: "あなたの棚を探しています…",
       sinLector: "いまは棚を読み込めませんでした。しばらくしてからもう一度お試しください。",
@@ -2460,9 +2461,8 @@ export const JA: Textos = {
       sancionada: "このウォレットは、大勢を装ったため追放されました。ミッションは数えられません。",
     },
     muestra: {
-      titulo: "育つ様子を見る",
-      texto: "ウォレットを接続すると、あなたの棚が始まります。まずは段階を選んで作品を見てみましょう。",
-      elegir: "段階",
+      titulo: "13枚のスケッチ",
+      texto: "どのピースもここから始まります。ウォレットを接続して、あなたのピースが何になるか確かめてください。",
     },
     reglas: {
       titulo: "しくみ",
@@ -2470,7 +2470,7 @@ export const JA: Textos = {
       tope: (n: number) => `1つの作品に加わるのは1日${pasos(n)}までです。超えた分は翌日以降に加わります。`,
       nunca: "手に入れたものはなくなりません。休んでも損はなく、運に左右されることもありません。",
       jurado: (horas: number, fans: number) => `審査員ルームの投稿は、${horas}時間後も表示されていて、${fans}人の別々のファンに支持されると数えられます。参加しても票は増えません。`,
-      dibujos: "どのピースも鉛筆のスケッチから始まり、紙になり、色がつき、動き出し、最後はお祭りになります。それぞれにメロディがあり、ピースと一緒に育ちます。",
+      dibujos: "どのピースも鉛筆のスケッチから始まります。何になるのか、何回変わるのかは秘密で、同じ育ち方をするピースはありません。それぞれにメロディがあり、ピースと一緒に育ちます。",
     },
     sellos: {
       titulo: "ランキングのスタンプ",
@@ -2494,9 +2494,9 @@ export const JA: Textos = {
     entra: (apodo: string, nombre: string) => `${apodo}さんが${nombre}のパーティーに参加しました。`,
     entraTu: (nombre: string) => `${nombre}のパーティーに参加しました。`,
     premio: "今回の成果",
-    crecio: (objeto: string, etapa: string) => `${objeto}が育ちました：「${etapa}」になりました。`,
+    crecio: (objeto: string) => `${objeto}が姿を変えました！`,
     completa: (objeto: string) => `${objeto}が完成しました！`,
-    cerca: (objeto: string, falta: string) => `${objeto}：${falta}。`,
+    cerca: (objeto: string, falta: string) => `${objeto}：${falta}`,
     sello: (ranking: string) => `棚に新しいスタンプ：${ranking}`,
     estanteria: "自分の棚を見る",
     invita: "13個のピースが投票で育ちます。自分の棚で見てみましょう。",
@@ -2756,7 +2756,7 @@ export const JA: Textos = {
     /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
     momento: {
       titulo: "投票のあと",
-      entrada: "あなたのアバターがパーティーに加わり、次に今回の成果が表示され、そのあとRanking Ribbonが続きます。サンプルデータです。ここでは投票されません。",
+      entrada: "あなたのアバターがパーティーに加わり、次に今回の成果が表示され、そのあとRanking Ribbonが続きます。サンプルデータです。ここでは投票されません。育ったピースは秘密を守るため、ここでは影で表示されます。",
       crece: "ピースが育つ",
       termina: "ピースが完成する",
       cerca: "あと少し",

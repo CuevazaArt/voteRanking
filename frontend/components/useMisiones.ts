@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { celebrate } from "@/lib/celebrate";
 import { forumApi } from "@/lib/forumApi";
-import { crecieron, etapas, leerEtapas, type Etapas, type IdDePieza, type Misiones } from "@/lib/misiones";
+import { crecieron, etapas, leerEtapas, terminada, type Etapas, type IdDePieza, type Misiones } from "@/lib/misiones";
 import { useIdioma } from "./Idioma";
 import { useWallet } from "./WalletProvider";
 
@@ -50,7 +50,7 @@ export function useMisiones(): EstadoDeMisiones {
       const nuevas = crecieron(antes, datos.pieces);
       setEstado({ fase: "listo", datos, nuevas: nuevas.map((p) => p.piece) });
       // Una fiesta por visita: chica al subir de etapa, más grande al completar una pieza.
-      if (primeraVez && nuevas.length) celebrate(nuevas.some((p) => p.stage === 5) ? 4 : 1);
+      if (primeraVez && nuevas.length) celebrate(nuevas.some(terminada) ? 4 : 1);
     }).catch(() => { if (vivo) setEstado({ fase: "falla" }); });
     return () => { vivo = false; };
   }, [ready, quien, idioma]);

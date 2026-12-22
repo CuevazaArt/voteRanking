@@ -2484,7 +2484,8 @@ export const DE: Textos = {
     enlace: "Missionen",
     descripcion: "Dreizehn Stücke, die als Skizze beginnen und mit deinen Stimmen und deinen Beiträgen im Jury-Raum wachsen.",
     entrada: "Dreizehn Stücke beginnen als Skizze und wachsen mit dem, was du hier tust. Deine erste Stimme öffnet vier Wege.",
-    etapas: ["Skizze", "Papier", "Farbe", "Leben", "Fest"],
+    /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
+    secreto: "Was aus jedem Stück wird, bleibt geheim. Du findest es beim Spielen heraus.",
     ramas: { root: "Der Anfang", explore: "Entdecken", back: "Favoriten unterstützen", community: "Gemeinschaft aufbauen", return: "Wiederkommen" },
     piezas: {
       evolve: { nombre: "Entwickeln", objeto: "Das Kätzchen", como: "Wächst mit jeder Stimme, die du abgibst." },
@@ -2503,30 +2504,30 @@ export const DE: Textos = {
     },
     pieza: {
       sinEmpezar: "Noch nicht begonnen",
-      etapa: (nombre: string, n: number) => `${nombre}, Stufe ${n} von 5`,
-      falta: (n: number, etapa: string) => `Noch ${pasos(n)} bis ${etapa}`,
+      /** La etapa en que va, sin decir cuántas tiene: cada pieza tiene las suyas y es un secreto. */
+      forma: (n: number) => `${n}. Form`,
+      /** Qué tan cerca está de cambiar, sin números. */
+      pista: { lejos: "Da regt sich etwas …", medio: "Es wird unruhig …", cerca: "Gleich verändert es sich!" },
       esperan: (n: number) => `${n === 1 ? "1 weiterer Schritt kommt" : `${numero(n)} weitere Schritte kommen`} in den nächsten Tagen dazu.`,
       completa: "Fertig!",
-      cerrada: (objeto: string, etapa: string) => `Öffnet sich, sobald die Stufe ${etapa} erreicht ist: ${objeto}. Was du schon getan hast, zählt mit.`,
+      cerrada: (objeto: string) => `Öffnet sich, sobald dieses Stück noch etwas gewachsen ist: ${objeto}. Was du schon getan hast, zählt mit.`,
       conElPrimerVoto: "Öffnet sich mit deiner ersten Stimme.",
       pronto: "Kommt später",
       nueva: "Gewachsen!",
       crecioCon: "Gewachsen mit {ranking}",
-      avance: (objeto: string) => `Fortschritt: ${objeto}`,
       sonar: (objeto: string) => `Melodie abspielen: ${objeto}`,
     },
     compartir: {
       boton: (objeto: string) => `Teilen: ${objeto}`,
-      texto: (objeto: string, etapa: string) => `${objeto} in meinem Regal hat auf voteRanking die Stufe ${etapa} erreicht. Wofür stimmst du?`,
-      leon: "Mein Kätzchen ist auf voteRanking zum Löwen geworden. Wofür stimmst du?",
+      texto: (objeto: string) => `${objeto} in meinem Regal hat sich auf voteRanking gerade verändert. Wofür stimmst du?`,
+      leon: "Mein Kätzchen ist auf voteRanking kein Kätzchen mehr. Wofür stimmst du?",
       estanteria: (n: number) => `So sieht mein Regal nach Saison ${n} auf voteRanking aus. Wofür stimmst du?`,
       pregunta: "Wofür stimmst du?",
-      camino: "Von der Skizze zum Fest",
     },
     estanteria: {
       titulo: "Dein Regal",
       resumen: (empezadas: number, total: number) => `${empezadas} von ${total} Stücken sind begonnen.`,
-      cerca: "Wächst als Nächstes: {pieza}. {falta}.",
+      cerca: "Verändert sich als Nächstes: {pieza}.",
       ver: "Alle Missionen ansehen",
       cargando: "Dein Regal wird gesucht …",
       sinLector: "Wir konnten dein Regal gerade nicht lesen. Versuch es gleich noch einmal.",
@@ -2535,9 +2536,8 @@ export const DE: Textos = {
       sancionada: "Diese Wallet wurde gesperrt, weil sie sich als viele Personen ausgab: Ihre Missionen zählen nicht mehr.",
     },
     muestra: {
-      titulo: "Sieh, wie sie wachsen",
-      texto: "Verbinde deine Wallet, um dein Regal zu beginnen. Wähl solange eine Stufe und sieh dir die Stücke an.",
-      elegir: "Stufe",
+      titulo: "Dreizehn Skizzen",
+      texto: "So beginnt jedes Stück. Verbinde deine Wallet und finde heraus, was aus deinen wird.",
     },
     reglas: {
       titulo: "So funktioniert es",
@@ -2545,7 +2545,7 @@ export const DE: Textos = {
       tope: (n: number) => `Jedes Stück nimmt bis zu ${pasos(n)} am Tag auf. Was darüber liegt, kommt an den nächsten Tagen dazu.`,
       nunca: "Was du verdient hast, bleibt dir, ein Tag Pause kostet dich nichts, und nichts hängt vom Glück ab.",
       jurado: (horas: number, fans: number) => `Im Jury-Raum zählt ein Beitrag, wenn er nach ${horas} Stunden noch zu sehen ist und ${fans} verschiedene Fans ihn unterstützt haben. Mitmachen bringt nie Stimmen.`,
-      dibujos: "Jedes Stück beginnt als Bleistiftskizze, wird zu Papier, bekommt Farbe, erwacht zum Leben und endet als Fest. Jedes hat seine eigene Melodie, die mit ihm wächst.",
+      dibujos: "Jedes Stück beginnt als Bleistiftskizze. Was daraus wird und wie oft es sich verändert, bleibt geheim: Keines wächst wie ein anderes. Jedes hat seine eigene Melodie, die mit ihm wächst.",
     },
     sellos: {
       titulo: "Stempel deiner Rankings",
@@ -2569,9 +2569,9 @@ export const DE: Textos = {
     entra: (apodo: string, nombre: string) => `${apodo} kommt für ${nombre} zur Party.`,
     entraTu: (nombre: string) => `Du kommst für ${nombre} zur Party.`,
     premio: "Das hast du gewonnen",
-    crecio: (objeto: string, etapa: string) => `${objeto} ist gewachsen: jetzt ${etapa}.`,
+    crecio: (objeto: string) => `${objeto} hat sich verändert!`,
     completa: (objeto: string) => `Geschafft: ${objeto}!`,
-    cerca: (objeto: string, falta: string) => `${objeto}: ${falta}.`,
+    cerca: (objeto: string, falta: string) => `${objeto}: ${falta}`,
     sello: (ranking: string) => `Neuer Stempel in deinem Regal: ${ranking}`,
     estanteria: "Dein Regal ansehen",
     invita: "Dreizehn Stücke wachsen mit deinen Stimmen. Sieh sie dir in deinem Regal an.",
@@ -2832,7 +2832,7 @@ export const DE: Textos = {
     /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
     momento: {
       titulo: "Nach der Stimme",
-      entrada: "Dein Avatar kommt zur Party, dann siehst du, was du gewonnen hast, und danach kommt das Ranking Ribbon. Beispieldaten: Hier wird nichts abgestimmt.",
+      entrada: "Dein Avatar kommt zur Party, dann siehst du, was du gewonnen hast, und danach kommt das Ranking Ribbon. Beispieldaten: Hier wird nichts abgestimmt. Gewachsene Stücke erscheinen hier als Schatten, damit ihr Geheimnis sicher bleibt.",
       crece: "Ein Stück wächst",
       termina: "Ein Stück wird fertig",
       cerca: "Fast geschafft",

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { avatarSvg } from "@/lib/avatar";
 import { PILA_DE_LETRAS } from "@/lib/letrasDeImagen";
-import { piezaSvg } from "@/lib/misiones/dibujos";
+import { aspectoDe, piezaSvg } from "@/lib/misiones/dibujos";
 import { VERBENA } from "@/lib/verbena";
 import { escriturasDe, sitioALaVista } from "@/lib/vistaPrevia";
 
@@ -49,30 +49,31 @@ function rayosSvg(color: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="520" viewBox="0 0 520 520">${rayos}</svg>`;
 }
 
-/** El aro del medallón madura con la pieza: de la línea tenue del boceto al oro de la fiesta. */
+/** El aro del medallón madura con el aspecto de la pieza: de la línea tenue del boceto al oro de la fiesta. */
 const ARO = [VERBENA.linea, VERBENA.tenue, VERBENA.turquesa, VERBENA.rosa, VERBENA.cempasuchil];
 
 /**
- * Una pieza y la etapa a la que llegó, con su camino: las cinco etapas en
- * fila, a color las que ya ganó y en boceto las que faltan. `ranking` va solo
- * si su dueño no oculta sus votos.
+ * Una pieza como la tiene su dueño hoy. No enseña las etapas de antes ni las
+ * que faltan, ni dice cuántas son: quien la recibe ve lo que su dueño quiso
+ * presumir y nada más. `ranking` va solo si su dueño no oculta sus votos.
  */
-export function TarjetaDePieza({ pieza, etapa, nombre, objeto, letrero, ranking, camino, dueno, pregunta }: {
-  pieza: string; etapa: number; nombre: string; objeto: string; letrero: string; ranking: string | null; camino: string;
+export function TarjetaDePieza({ pieza, etapa, nombre, objeto, letrero, ranking, dueno, pregunta }: {
+  pieza: string; etapa: number; nombre: string; objeto: string; letrero: string; ranking: string | null;
   dueno: Dueno; pregunta: string;
 }) {
-  const aro = ARO[Math.max(1, Math.min(5, etapa)) - 1];
+  const aspecto = aspectoDe(pieza, etapa);
+  const aro = ARO[aspecto - 1];
   return (
     <Marco dueno={dueno} pregunta={pregunta}>
       <div style={{ display: "flex", position: "relative", width: 520, alignItems: "center", justifyContent: "center" }}>
-        {etapa >= 4 ? (
+        {aspecto >= 4 ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={datos(rayosSvg(aro))} width={520} height={520} alt="" style={{ position: "absolute", left: 0, top: 5 }} />
         ) : null}
         <div
           style={{
             display: "flex", width: 400, height: 400, borderRadius: 200, alignItems: "center", justifyContent: "center",
-            backgroundColor: VERBENA.noche3, border: `${etapa >= 3 ? 10 : 6}px ${etapa === 1 ? "dashed" : "solid"} ${aro}`,
+            backgroundColor: VERBENA.noche3, border: `${aspecto >= 3 ? 10 : 6}px ${aspecto === 1 ? "dashed" : "solid"} ${aro}`,
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -81,26 +82,9 @@ export function TarjetaDePieza({ pieza, etapa, nombre, objeto, letrero, ranking,
       </div>
       <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, flexShrink: 1, width: 600, justifyContent: "center", paddingRight: 56 }}>
         <div style={{ display: "flex", fontSize: 32, color: VERBENA.tenue, ...cortes(nombre) }}>{nombre}</div>
-        <div style={{ display: "flex", fontSize: 72, fontWeight: 800, lineHeight: 1.05, marginTop: 4, ...cortes(objeto) }}>{objeto}</div>
-        <div style={{ display: "flex", fontSize: 32, fontWeight: 800, marginTop: 12, color: VERBENA.cempasuchil, ...cortes(letrero) }}>{letrero}</div>
-        {ranking ? <div style={{ display: "flex", fontSize: 28, marginTop: 14, lineHeight: 1.2, ...cortes(ranking) }}>{ranking}</div> : null}
-        <div style={{ display: "flex", fontSize: 22, marginTop: 22, color: VERBENA.tenue, ...cortes(camino) }}>{camino}</div>
-        <div style={{ display: "flex", marginTop: 8 }}>
-          {[1, 2, 3, 4, 5].map((n) => (
-            <div
-              key={n}
-              style={{
-                display: "flex", width: 88, height: 88, marginRight: 12, borderRadius: 44, alignItems: "center", justifyContent: "center",
-                backgroundColor: n <= etapa ? VERBENA.noche3 : VERBENA.noche2,
-                border: `${n === etapa ? 5 : 3}px solid ${n === etapa ? VERBENA.cempasuchil : n < etapa ? ARO[n - 1] : VERBENA.linea}`,
-              }}
-            >
-              {/* Lo que falta se ve en boceto, tenue: se sabe que hay más, sin enseñarlo todo. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={datos(piezaSvg(pieza, n <= etapa ? n : 1, 256, n <= etapa ? 1 : 0.3))} width={66} height={66} alt="" />
-            </div>
-          ))}
-        </div>
+        <div style={{ display: "flex", fontSize: 76, fontWeight: 800, lineHeight: 1.05, marginTop: 4, ...cortes(objeto) }}>{objeto}</div>
+        <div style={{ display: "flex", fontSize: 36, fontWeight: 800, marginTop: 14, color: VERBENA.cempasuchil, ...cortes(letrero) }}>{letrero}</div>
+        {ranking ? <div style={{ display: "flex", fontSize: 30, marginTop: 16, lineHeight: 1.2, ...cortes(ranking) }}>{ranking}</div> : null}
       </div>
     </Marco>
   );

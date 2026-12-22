@@ -2422,7 +2422,8 @@ export const KO: Textos = {
     enlace: "미션",
     descripcion: "스케치로 시작하는 열세 개의 작품이에요. 내 투표와 심사위원실에서의 참여로 자라나요.",
     entrada: "열세 개의 작품이 스케치로 시작해 여기서 하는 활동으로 자라요. 첫 투표가 네 갈래 길을 열어요.",
-    etapas: ["스케치", "종이", "색", "생명", "축제"],
+    /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
+    secreto: "조각이 무엇이 되는지는 비밀이에요. 직접 해 보며 알아보세요.",
     ramas: { root: "시작", explore: "탐험하기", back: "최애 응원하기", community: "함께 만들기", return: "다시 오기" },
     piezas: {
       evolve: { nombre: "진화하기", objeto: "아기 고양이", como: "투표할 때마다 자라요." },
@@ -2441,30 +2442,30 @@ export const KO: Textos = {
     },
     pieza: {
       sinEmpezar: "아직 시작 전",
-      etapa: (nombre: string, n: number) => `${nombre}, 5단계 중 ${n}단계`,
-      falta: (n: number, etapa: string) => `‘${etapa}’까지 ${numero(n)}걸음`,
+      /** La etapa en que va, sin decir cuántas tiene: cada pieza tiene las suyas y es un secreto. */
+      forma: (n: number) => `${n}번째 모습`,
+      /** Qué tan cerca está de cambiar, sin números. */
+      pista: { lejos: "무언가 꿈틀거려요…", medio: "점점 들썩여요…", cerca: "곧 변할 것 같아요!" },
       esperan: (n: number) => `${numero(n)}걸음이 앞으로 며칠에 걸쳐 더해져요.`,
       completa: "완성!",
-      cerrada: (objeto: string, etapa: string) => `‘${objeto}’ 작품이 ‘${etapa}’ 단계가 되면 열려요. 지금까지 한 활동도 세요.`,
+      cerrada: (objeto: string) => `‘${objeto}’ 작품이 조금 더 자라면 열려요. 지금까지 한 활동도 세요.`,
       conElPrimerVoto: "첫 투표로 열려요.",
       pronto: "나중에 만나요",
       nueva: "자랐어요!",
       crecioCon: "{ranking} 덕분에 자랐어요",
-      avance: (objeto: string) => `진행 상황: ${objeto}`,
       sonar: (objeto: string) => `${objeto}의 멜로디 듣기`,
     },
     compartir: {
       boton: (objeto: string) => `공유: ${objeto}`,
-      texto: (objeto: string, etapa: string) => `voteRanking 내 선반의 ‘${objeto}’ 작품이 ‘${etapa}’ 단계가 됐어요. 당신은 무엇에 투표하나요?`,
-      leon: "voteRanking에서 제 아기 고양이가 사자가 됐어요. 당신은 무엇에 투표하나요?",
+      texto: (objeto: string) => `voteRanking 내 선반의 ‘${objeto}’ 작품이 방금 모습을 바꿨어요. 당신은 무엇에 투표하나요?`,
+      leon: "voteRanking에서 제 아기 고양이는 이제 아기 고양이가 아니에요. 당신은 무엇에 투표하나요?",
       estanteria: (n: number) => `voteRanking 시즌 ${n}을 마친 제 선반이에요. 당신은 무엇에 투표하나요?`,
       pregunta: "당신은 무엇에 투표하나요?",
-      camino: "스케치에서 축제까지",
     },
     estanteria: {
       titulo: "내 선반",
       resumen: (empezadas: number, total: number) => `작품 ${total}개 중 ${empezadas}개가 진행 중이에요.`,
-      cerca: "곧 자랄 작품: {pieza}. {falta}.",
+      cerca: "곧 변할 작품: {pieza}.",
       ver: "모든 미션 보기",
       cargando: "내 선반을 찾는 중…",
       sinLector: "지금은 선반을 읽지 못했어요. 잠시 후 다시 시도해 주세요.",
@@ -2473,9 +2474,8 @@ export const KO: Textos = {
       sancionada: "여러 사람인 척해서 추방된 지갑이에요. 이 지갑의 미션은 더 이상 세지 않아요.",
     },
     muestra: {
-      titulo: "자라는 모습 보기",
-      texto: "지갑을 연결하면 내 선반이 시작돼요. 그동안 단계를 골라 작품을 구경해 보세요.",
-      elegir: "단계",
+      titulo: "열세 장의 스케치",
+      texto: "모든 조각은 이렇게 시작해요. 지갑을 연결하고 내 조각이 무엇이 되는지 알아보세요.",
     },
     reglas: {
       titulo: "이렇게 진행돼요",
@@ -2483,7 +2483,7 @@ export const KO: Textos = {
       tope: (n: number) => `작품마다 하루에 ${pasos(n)}까지 더해져요. 넘친 걸음은 다음 날부터 이어서 더해져요.`,
       nunca: "얻은 것은 사라지지 않고, 쉬어도 손해가 없고, 운에 맡기는 것도 없어요.",
       jurado: (horas: number, fans: number) => `심사위원실의 글은 ${horas}시간 뒤에도 남아 있고 서로 다른 팬 ${fans}명이 지지하면 세요. 참여한다고 표가 생기지는 않아요.`,
-      dibujos: "모든 조각은 연필 스케치로 시작해 종이가 되고, 색을 입고, 살아 움직이다가 축제로 끝납니다. 조각마다 고유한 멜로디가 있고, 조각과 함께 자랍니다.",
+      dibujos: "모든 조각은 연필 스케치로 시작합니다. 무엇이 되는지, 몇 번 변하는지는 비밀이고, 똑같이 자라는 조각은 없습니다. 조각마다 고유한 멜로디가 있고, 조각과 함께 자랍니다.",
     },
     sellos: {
       titulo: "내 랭킹 도장",
@@ -2507,9 +2507,9 @@ export const KO: Textos = {
     entra: (apodo: string, nombre: string) => `${apodo} 님이 ${nombre}의 파티에 들어왔어요.`,
     entraTu: (nombre: string) => `${nombre}의 파티에 들어왔어요.`,
     premio: "이번에 얻은 것",
-    crecio: (objeto: string, etapa: string) => `${objeto}: 자라서 이제 ‘${etapa}’ 단계예요.`,
+    crecio: (objeto: string) => `${objeto}: 모습이 변했어요!`,
     completa: (objeto: string) => `${objeto} 완성!`,
-    cerca: (objeto: string, falta: string) => `${objeto}: ${falta}.`,
+    cerca: (objeto: string, falta: string) => `${objeto}: ${falta}`,
     sello: (ranking: string) => `선반에 새 스탬프: ${ranking}`,
     estanteria: "내 선반 보기",
     invita: "13개의 조각이 투표와 함께 자랍니다. 내 선반에서 확인하세요.",
@@ -2769,7 +2769,7 @@ export const KO: Textos = {
     /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
     momento: {
       titulo: "투표한 뒤",
-      entrada: "내 아바타가 파티에 들어오고, 이번에 얻은 것이 나온 다음 Ranking Ribbon이 이어집니다. 예시 데이터이며, 여기서는 투표되지 않습니다.",
+      entrada: "내 아바타가 파티에 들어오고, 이번에 얻은 것이 나온 다음 Ranking Ribbon이 이어집니다. 예시 데이터이며, 여기서는 투표되지 않습니다. 자란 조각은 비밀을 지키기 위해 여기서는 그림자로 보여요.",
       crece: "조각이 자라요",
       termina: "조각이 완성돼요",
       cerca: "거의 다 왔어요",

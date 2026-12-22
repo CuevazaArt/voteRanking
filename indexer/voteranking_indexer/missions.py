@@ -13,8 +13,11 @@ Los números viven todos en `misiones.json`. Aquí está cómo se cuenta:
 2. Un paso que pasa del tope del día no se pierde: entra al día siguiente
    (`drip`). El tope frena a quien paga mucho de golpe sin castigar a quien
    vota en todo el primer día.
-3. Una pieza se abre cuando la anterior de su rama llega a color. Lo que el
-   fan hizo antes de abrirla ya cuenta.
+3. Una pieza se abre cuando la anterior de su rama llega a su tercera etapa.
+   Lo que el fan hizo antes de abrirla ya cuenta.
+3b. Cada pieza tiene su propio número de etapas, de 4 a 9, y la página no dice
+   cuántas ni en qué se convierte (palabras del fundador, 22 de diciembre de
+   2026: "debe ser secreto ... debe ser misterioso").
 4. La única memoria son `fan_stages`, las etapas ya vistas, como piso, y
    `fan_seals`, los sellos ya vistos, por si la red de pruebas se reinicia.
 
@@ -38,7 +41,9 @@ from .forum import BANNED_SQL, Forum
 from .store import _iso
 
 RULES: dict = json.loads((files("voteranking_indexer") / "misiones.json").read_text(encoding="utf-8"))
-STAGES = 5
+# Cuántas etapas caben en una pieza. Cada una tiene las suyas, de 4 a 9: el
+# largo de su lista `stages` (fan_stages no guarda más, migración 0030).
+MAX_STAGES = 9
 
 
 class Step(NamedTuple):
@@ -399,11 +404,12 @@ class Missions:
         for piece in self.rules["pieces"]:
             pid, parent = piece["id"], piece["after"]
             credits, waiting = drip((s for s in steps.get(pid, []) if s.at <= now), self.rules["steps_per_day"], now)
-            kept = {n: r for n, r in floor.get(pid, {}).items() if r["at"] <= now}
+            # Una etapa guardada que la pieza ya no tiene (se acortó su lista) no cuenta.
+            kept = {n: r for n, r in floor.get(pid, {}).items() if r["at"] <= now and n <= len(piece["stages"])}
             if parent is None:
                 opened: datetime | None = datetime.min.replace(tzinfo=timezone.utc)
             else:
-                # La raíz abre las cuatro ramas con el primer voto; las demás, al llegar a color.
+                # La raíz abre las cuatro ramas con el primer voto; las demás, al llegar a su tercera etapa.
                 root = out[parent]["branch"] == "root"
                 opened = out[parent]["reached"].get(1 if root else opens, {}).get("at")
                 if kept and opened is None:
@@ -491,7 +497,7 @@ class Missions:
                             "waiting": 0, "stage": 0, "next": None, "reached": [],
                             "state": "soon" if rule.get("soon") else "locked"})
                 continue
-            following = rule["stages"][p["stage"]] if p["stage"] < STAGES else None
+            following = rule["stages"][p["stage"]] if p["stage"] < len(rule["stages"]) else None
             out.append({
                 **p,
                 "next": None if following is None or p["state"] != "open" else

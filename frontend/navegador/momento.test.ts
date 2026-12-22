@@ -9,6 +9,7 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
+import { etapasDe } from "../lib/misiones/dibujos.ts";
 import { muestra, type Misiones, type Pieza } from "../lib/misiones/index.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
@@ -30,18 +31,18 @@ async function captura(p: Page, nombre: string, entera = false) {
 const YO = "rFanDePruebaXXXXXXXXXXXXXXXXXXXXXX";
 const RANKING = { community: "wizards", community_name: "Wizards", ranking: "most-powerful", title: "Which wizard is the most powerful?" };
 
-/** Una estantería con piezas en todas las etapas, para ver el árbol entero. */
+/** Una estantería con piezas en etapas muy distintas (dos ya terminadas), para ver el árbol entero. */
 function estanteria(): Misiones {
   const etapas: Record<string, number> = {
-    evolve: 5, arrive: 4, complete: 3, open: 2, climb: 3, repair: 1, build: 0, distill: 2, help: 0, fill: 4, cook: 5,
+    evolve: etapasDe("evolve"), arrive: 4, complete: 3, open: 2, climb: 6, repair: 1, build: 0, distill: 2, help: 0, fill: 4, cook: etapasDe("cook"),
   };
   return {
-    pieces: muestra(0).map((p): Pieza => {
+    pieces: muestra().map((p): Pieza => {
       const stage = etapas[p.piece];
       if (stage === undefined) return { ...p, state: p.state === "soon" ? "soon" : "locked", stage: 0, steps: 0 };
       return {
         ...p, state: "open", stage, steps: stage * 2,
-        next: stage < 5 ? { stage: stage + 1, at: stage * 2 + 3, missing: 3 } : null,
+        next: stage < etapasDe(p.piece) ? { stage: stage + 1, at: stage * 2 + 3, missing: 3 } : null,
         reached: stage ? [{ stage, at: "2026-12-20T00:00:00Z", ranking: RANKING }] : [],
       };
     }),
@@ -117,41 +118,49 @@ before(async () => {
 
 after(async () => { await navegador?.close(); servidor?.kill(); });
 
-test("las trece piezas se ven en sus cinco etapas, y cada una toca su tonada", async () => {
+test("quien todavía no juega ve trece bocetos con su tonada, y ninguna etapa por venir", async () => {
   const { pagina, errores } = await abrir("/en/missions", QUIETO, false);
-  // La tira del gatito enseña las cinco etapas de un vistazo.
-  assert.deepEqual(await pagina.locator(".mision-cinco .mision-dibujo").evaluateAll((l) => l.map((e) => e.getAttribute("data-etapa"))), ["1", "2", "3", "4", "5"]);
-  for (const [i, etapa] of ["Sketch", "Paper", "Color", "Alive", "Party"].entries()) {
-    await pagina.getByRole("radio", { name: etapa }).check();
-    assert.equal(await pagina.locator(`.mision .mision-dibujo[data-etapa="${i + 1}"]`).count(), 13);
-    // Cada etapa trae más dibujo que la anterior.
-    await captura(pagina, `piezas-${i + 1}-${etapa.toLowerCase()}`, true);
-  }
-  // El boceto es solo lápiz; la fiesta se mueve.
-  await pagina.getByRole("radio", { name: "Sketch" }).check();
+  // Ya no hay tira con el camino ni botones para ver las etapas: la evolución es secreta.
+  assert.equal(await pagina.locator(".mision-cinco").count(), 0);
+  assert.equal(await pagina.getByRole("radio").count(), 0);
+  assert.equal(await pagina.locator('.mision .mision-dibujo[data-aspecto="1"]').count(), 13);
+  // El boceto es solo lápiz, y no se mueve.
   assert.equal(await pagina.locator(".mision .mision-dibujo path[fill]:not([fill='none'])").count(), 0);
-  await pagina.getByRole("radio", { name: "Party" }).check();
-  assert.ok(await pagina.locator(".mision .mision-dibujo path[class^='mision-']").count() > 60);
+  assert.equal(await pagina.locator(".mision .mision-dibujo path[class^='mision-']").count(), 0);
+  assert.equal(await pagina.locator(".mision-peldanos").count(), 0);
   // El botón de la tonada: uno por pieza, con su nombre, y la pieza baila mientras suena.
   assert.equal(await pagina.getByRole("button", { name: /^Play the tune: / }).count(), 13);
   await pagina.getByRole("button", { name: "Play the tune: the kitten" }).click();
   await pagina.locator(".mision[data-sonando]").waitFor();
+  await captura(pagina, "piezas-en-boceto", true);
   await cumple(pagina, "la muestra de las piezas");
   assert.deepEqual(errores, []);
 });
 
-test("el árbol de logros: pedestales, peldaños y ramas maduran con cada pieza", async () => {
+test("el árbol de logros: cada pieza va a su ritmo, y los peldaños no dicen cuántos faltan", async () => {
   const { pagina, errores } = await abrir("/en/missions", QUIETO, true);
-  await pagina.locator('.mision[data-etapa="5"]').first().waitFor();
-  // Los peldaños dicen la etapa: la montaña va en la cuarta.
+  // Dos terminadas: el gatito (nueve etapas) y la estufa (cinco).
+  await pagina.locator(".mision[data-completa]").first().waitFor();
+  assert.equal(await pagina.locator(".mision[data-completa]").count(), 2);
+  assert.equal(await pagina.locator('.mision[data-aspecto="5"]').count(), 2);
+  // La montaña va en la cuarta: cuatro peldaños ganados y uno que late, sin decir cuántos quedan.
   const montana = pagina.locator(".mision", { hasText: "The mountain" }).first();
   assert.equal(await montana.locator(".mision-peldanos i[data-hecho]").count(), 4);
+  assert.equal(await montana.locator(".mision-peldanos i[data-misterio]").count(), 1);
+  assert.ok(await montana.getByText("4th form").isVisible());
+  const gatito = pagina.locator(".mision", { hasText: "The kitten" }).first();
+  assert.equal(await gatito.locator(".mision-peldanos i[data-hecho]").count(), 9);
+  assert.equal(await gatito.locator(".mision-peldanos i[data-misterio]").count(), 0);
+  // La misma segunda etapa se ve distinta en cada pieza: la bóveda ya es de papel y el perfume sigue a lápiz.
+  assert.equal(await pagina.locator(".mision", { hasText: "The vault" }).first().getAttribute("data-aspecto"), "2");
+  assert.equal(await pagina.locator(".mision", { hasText: "The perfume" }).first().getAttribute("data-aspecto"), "1");
+  assert.doesNotMatch(await pagina.locator(".arbol").innerText(), /\bof \d|\bsteps? to [A-Z]|\bstage \d|\b(Sketch|Paper|Alive)\b/);
   assert.equal(await pagina.locator(".rama-emblema").count(), 4);
   assert.equal(await pagina.locator(".arbol-tronco").count(), 1);
   await captura(pagina, "arbol-de-logros", true);
   await cumple(pagina, "el árbol");
   const { pagina: celular } = await abrir("/es/missions", CELULAR, true);
-  await celular.locator('.mision[data-etapa="5"]').first().waitFor();
+  await celular.locator(".mision[data-completa]").first().waitFor();
   await captura(celular, "arbol-en-el-celular", true);
   await cumple(celular, "el árbol en el celular");
   assert.deepEqual(errores, []);
@@ -166,8 +175,10 @@ test("después de votar entra el avatar del fan, y luego lo que ganó", async ()
   await pagina.getByText("Whistling Parrot joins the party for Axolotl.").waitFor({ timeout: 4_000 });
   assert.equal(await pagina.locator(".premio").count(), 0);
   await pagina.locator(".premio").waitFor({ timeout: 6_000 });
-  assert.ok(await pagina.getByText("The kitten grew: now it's Color.").isVisible());
-  assert.ok(await pagina.getByText("7 steps to Alive").isVisible());
+  // No dice a qué llegó ni cuánto falta: el dibujo nuevo es la sorpresa.
+  assert.ok(await pagina.getByText("The kitten changed!").isVisible());
+  assert.doesNotMatch(await pagina.locator(".premio").innerText(), /steps? to|\bof \d/i);
+  assert.equal(await pagina.locator(".premio .mision-dibujo[data-velada]").count(), 0);
   assert.ok(await pagina.getByText("New stamp on your shelf: Which animal is the most amazing?").isVisible());
   await pagina.locator("canvas.fiesta-encima").waitFor({ state: "detached", timeout: 12_000 });
   await pagina.locator(".momento-muestra").scrollIntoViewIfNeeded();
@@ -175,7 +186,8 @@ test("después de votar entra el avatar del fan, y luego lo que ganó", async ()
   await cumple(pagina, "el momento del fan");
   // Si no creció nada, no dice "no ganaste": enseña lo que falta.
   await muestra.getByRole("button", { name: "Almost there" }).click();
-  await pagina.getByText("The bridge: 1 step to Color.").waitFor({ timeout: 8_000 });
+  await pagina.getByText("The bridge: It's about to change!").waitFor({ timeout: 8_000 });
+  assert.equal(await pagina.locator(".premio progress").count(), 0);
   await captura(pagina, "momento-ya-casi");
   assert.deepEqual(errores, []);
 
@@ -183,6 +195,8 @@ test("después de votar entra el avatar del fan, y luego lo que ganó", async ()
   const { pagina: quieta } = await abrir("/en/parties", QUIETO, false);
   await quieta.locator(".fiestas-momento").getByRole("button", { name: "A piece is finished" }).click();
   await quieta.getByText("You finished it: the mountain!").waitFor({ timeout: 1_500 });
+  // La página de prueba es pública: la pieza terminada sale en sombra, sin contar en qué se convirtió.
+  assert.equal(await quieta.locator(".premio .mision-dibujo[data-velada]").count(), 2);
   assert.ok(await quieta.getByText("Whistling Parrot joins the party for Axolotl.").isVisible());
   assert.equal(await quieta.locator("canvas.fiesta-encima").count(), 0);
   await quieta.locator(".momento-muestra").scrollIntoViewIfNeeded();

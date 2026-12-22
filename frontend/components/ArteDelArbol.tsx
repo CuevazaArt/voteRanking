@@ -1,20 +1,26 @@
 "use client";
-import { ETAPAS } from "@/lib/misiones/dibujos";
+import { esLaUltima } from "@/lib/misiones/dibujos";
 import type { Rama } from "@/lib/misiones";
 import { duracionDePieza, notasDePieza } from "@/lib/misiones/sonidos";
 import { audition } from "@/lib/sound";
 import { useTextos } from "./Idioma";
 
 // El arte del árbol de logros (docs/MISIONES.md, "El arte"; punto 37 de la
-// revisión de la alpha): los peldaños de cada pieza, el emblema de cada rama,
+// revisión de la alpha): los peldaños que ya subió cada pieza, el emblema de cada rama,
 // el tronco que las une y el botón que toca la tonada. Todo es adorno salvo el
 // botón: lo que cuenta ya va escrito junto a cada pieza.
 
-/** Cinco peldaños bajo la pieza: cuántas etapas lleva. */
-export function Peldanos({ etapa }: { etapa: number }) {
+/**
+ * Los peldaños bajo la pieza: uno por cada etapa que ya lleva. No se pintan los
+ * que faltan, porque cuántos son es un secreto: mientras la pieza no termine,
+ * al final va uno que late, y cuando termina, todos se vuelven de oro.
+ */
+export function Peldanos({ pieza, etapa }: { pieza: string; etapa: number }) {
+  if (etapa <= 0) return null;
   return (
     <span className="mision-peldanos" aria-hidden="true">
-      {Array.from({ length: ETAPAS }, (_, i) => <i key={i} data-hecho={i < etapa || undefined} />)}
+      {Array.from({ length: etapa }, (_, i) => <i key={i} data-hecho="true" />)}
+      {!esLaUltima(pieza, etapa) && <i data-misterio="true" />}
     </span>
   );
 }
