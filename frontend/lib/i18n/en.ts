@@ -93,11 +93,11 @@ export const EN: Textos = {
     /** Con la fecha exacta ya escrita, en UTC y en la hora de quien visita. */
     fecha: (fecha: string) => `Closes ${fecha}`,
     cerrada: (n: number) => `Season ${n} is closed. Thanks for every vote.`,
-    teEspera: "Your free vote is still waiting for you.",
+    teEspera: "Your vote is still waiting for you.",
     /** En la última hora. */
     margen: "Your vote counts at the time the network confirms it, so leave yourself a few minutes.",
     /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
-    porVotar: (n: number) => `${cuenta(n, "ranking still has", "rankings still have")} your free vote waiting.`,
+    porVotar: (n: number) => `${cuenta(n, "ranking still has", "rankings still have")} your vote waiting.`,
     elegir: "Pick one",
   },
 
@@ -171,6 +171,49 @@ export const EN: Textos = {
       entrada:
         "You're the jury here. Vote on the order of what you love: every vote is written on-chain "
         + "for everyone to see. You don't need a wallet to explore, only to vote.",
+    },
+
+    /** La bienvenida (docs/BIENVENIDA.md): por qué votar, cómo se vota y dónde vive el sitio. */
+    bienvenida: {
+      etiqueta: "New here?",
+      titulo: "Your vote moves the list. Everyone sees it move.",
+      entrada: "voteRanking puts the things you love in order, live, with everyone's votes.",
+      ocultar: "Hide the welcome",
+      mostrar: "How voteRanking works",
+      /** El dibujo: alguien vota en su celular y la barra de su favorito crece. */
+      escena: {
+        /** Lo que se ve en el dibujo, para quien no lo ve. */
+        descripcion: "A drawing: on a phone, a fan votes for the axolotl. Its bar grows and ends up one vote away from first place.",
+        votar: "Vote",
+        tuVoto: "Your vote: 1",
+        aUno: "1 vote from the top!",
+      },
+      pasos: {
+        titulo: "Three steps",
+        lista: [
+          { titulo: "Pick", texto: "Choose your favorite in any ranking." },
+          { titulo: "Vote", texto: "Say “it was me” with an app on your phone." },
+          { titulo: "Watch", texto: "The bar grows and the whole list reorders." },
+        ],
+      },
+      donde: {
+        titulo: "Where does it live?",
+        texto: "On a website: look around without an account. Each vote is written in a public notebook that anyone can open and count.",
+      },
+      razones: {
+        titulo: "Why join in?",
+        lista: [
+          { titulo: "It counts", texto: "One vote can flip a close race." },
+          { titulo: "Anyone can check it", texto: "Every vote is written on the XRP Ledger. Today, on its test network." },
+          { titulo: "You keep something", texto: "Every vote builds a piece for your shelf." },
+          { titulo: "It's a party", texto: "Every vote sets off lights and music." },
+        ],
+      },
+      elegir: "Pick your favorite",
+      wallet: "Set up a wallet",
+      /** La elección guardada sin wallet (lib/eleccion.ts). `{nombre}` llega como pieza. */
+      enEspera: (ranking: string) => `Your pick in ${ranking} is {nombre}. It isn't counted yet.`,
+      hacerContar: "Make it count",
     },
 
     granRanking: {
@@ -283,10 +326,10 @@ export const EN: Textos = {
     fuerte: "Provisional settings:",
     /** `espera` llega ya escrita ("7 days"). */
     nota: (meses: number, espera: string, diasParaPostular: number) =>
-      `${meses}-month seasons, a wait of ${espera} to move your vote for free, and a round for new `
+      `${meses}-month seasons, a wait of ${espera} to move your vote, and a round for new `
       + `candidates at the start of each season, with ${diasParaPostular} days to nominate.`,
-    tope: (n: number) => `Up to ${n} paid votes per wallet each season.`,
-    freno: "Paid votes also get pricier as a candidate gathers paid votes in the season.",
+    tope: (n: number) => `Up to ${n} Boosts per wallet each season.`,
+    freno: "Boosts also get pricier as a candidate gathers Boosts in the season.",
     cierre: "We'll tune them as we learn.",
   },
 
@@ -300,13 +343,13 @@ export const EN: Textos = {
   ranking: {
     /** De qué está hecho cada voto (lib/composicion.ts): gratis contra pagados, y fans. */
     composicion: {
-      gratis: "Love votes (free)",
-      pagados: "Bought boosts (paid)",
+      gratis: "Fan votes",
+      pagados: "Boosts",
       fans: "Fans",
-      leyenda: "Solid: love votes, free and movable. Striped: bought boosts, paid and locked in. Paying is allowed; it just shows.",
+      leyenda: "Solid: fan votes, one per fan and movable. Striped: Boosts, paid and locked in. Paying is allowed; it just shows.",
       /** `{nombre}` llega como pieza. */
       otro: "Love alone would crown {nombre}: money can push a bar, but it can't buy love.",
-      igual: "{nombre} also leads on love votes alone.",
+      igual: "{nombre} also leads on fan votes alone.",
     },
     podio: "Podium",
     /** Va después de una flecha hacia arriba: "▲ up 2 places". */
@@ -338,7 +381,7 @@ export const EN: Textos = {
       hermano: (region: string) => `${region} region. Its votes also count in {todas:all regions}.`,
       votar: {
         titulo: "Vote in your region",
-        entrada: "You can't vote here: this ranking adds up the votes of its regions. Your wallet has one free vote in each of them.",
+        entrada: "You can't vote here: this ranking adds up the votes of its regions. Your wallet has one vote in each of them.",
         ir: (region: string) => `Vote in ${region}`,
         votos: (n: number) => votos(n),
       },
@@ -370,8 +413,8 @@ export const EN: Textos = {
         votos: "Votes",
         fans: "Fans",
         temporadasConVotos: "Seasons with votes",
-        gratis: "Free",
-        pagados: "Paid",
+        gratis: "Fan votes",
+        pagados: "Boosts",
         fecha: "Date",
       },
     },
@@ -588,33 +631,39 @@ export const EN: Textos = {
       titulo: "Vote",
       sinTemporada: "There's no open season right now, so voting is on hold for the moment.",
       sinWallet:
-        "Your first vote of the season is free, and you can move it. You don't need a wallet to explore: "
-        + "we only ask for one when you tap Vote. {guia:How to create a test wallet}.",
-      sinVotar: "You haven't voted this season yet: your first vote is free.",
+        "Tap Vote to pick your favorite. Your vote has no price, and you can move it. "
+        + "A wallet makes it count: {guia:how to create a test one}.",
+      sinVotar: "You haven't voted this season yet: your vote is waiting.",
       /** `{nombre}` es el candidato que tiene el voto gratis. */
       gratisCon: (yaSePuedeMover: boolean, espera: string) => (yaSePuedeMover
-        ? "Your free vote is with {nombre}, and you can move it now."
-        : `Your free vote is with {nombre}; you can move it in ${espera}.`),
+        ? "Your vote is with {nombre}, and you can move it now."
+        : `Your vote is with {nombre}; you can move it in ${espera}.`),
       pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
-        ? `You have ${quedan} of ${tope} paid votes left; the next one starts at ${costo}.`
-        : `You've used all ${tope} of your paid votes this season.`),
+        ? `You have ${quedan} of ${tope} Boosts left; the next one starts at ${costo}.`
+        : `You've used all ${tope} of your Boosts this season.`),
       practicaFuerte: "Practice mode.",
       practica:
         "There's no connection to Xaman yet: these votes are saved only in this browser and don't go on-chain. "
         + "They're here so you can get a feel for voting.",
       borrar: "Delete my practice votes",
-      tuVotoGratis: "Your free vote",
+      tuVotoGratis: "Your vote",
+      /** Sin wallet, tocar Votar guarda la elección en el navegador (lib/eleccion.ts). `{nombre}` llega como pieza. */
+      tuEleccion: "Your pick",
+      eleccionSinContar: "not counted yet",
+      eleccionEnEspera: "You picked {nombre}. Not counted yet: connect a wallet to make it count.",
+      hacerContar: "Make it count",
+      quitarEleccion: "Remove my pick",
       votosTuyos: (n: number) => `${votos(n)} from you`,
       votarPor: (nombre: string) => `Vote for ${nombre}`,
       votar: "Vote",
       reglas: (espera: string, tope: number, precios: string[]) =>
-        `Free vote: one per wallet each season, and you can move it every ${espera}. `
-        + `Paid votes: up to ${tope} per season, each one pricier than the last (${precios.join(", ")}…), `
+        `Your vote: one per wallet each season, at no price, and you can move it every ${espera}. `
+        + `Boosts: up to ${tope} per season, each one pricier than the last (${precios.join(", ")}…), `
         + "and they're locked in. These settings are provisional.",
       /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
       freno:
-        "The more paid votes a candidate already has this season, from anyone, the pricier the next one: "
-        + "spreading votes across many wallets doesn't make them cheaper.",
+        "The more Boosts a candidate already has this season, from anyone, the pricier the next one: "
+        + "spreading them across many wallets doesn't make them cheaper.",
     },
     hoja: {
       pasos: { etiqueta: "Voting steps", elegir: "Choose", firmar: "Sign", confirmar: "Confirm", listo: "Done: " },
@@ -641,10 +690,10 @@ export const EN: Textos = {
       },
       hecho: {
         sello: "Vote confirmed",
-        movido: (de: string, a: string) => `You moved your free vote from ${de} to ${a}.`,
-        pagado: (nombre: string) => `Your paid vote now counts for ${nombre} and is locked in for the whole season.`,
+        movido: (de: string, a: string) => `You moved your vote from ${de} to ${a}.`,
+        pagado: (nombre: string) => `Your Boost now counts for ${nombre} and is locked in for the whole season.`,
         gratis: (nombre: string, espera: string) =>
-          `Your free vote is with ${nombre}. You can move it in ${espera}.`,
+          `Your vote is with ${nombre}. You can move it in ${espera}.`,
         /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
         posicion: (n: number) => `{nombre} is #{lugar} with {votos} ${n === 1 ? "vote" : "votes"}.`,
         practica: "That was a practice vote: it was saved only in this browser.",
@@ -657,27 +706,31 @@ export const EN: Textos = {
         firma: "The vote couldn't be signed.",
       },
       conectar: {
-        gratis: "Your first vote of the season is free.",
+        gratis: "Your vote has no price. Just the network's tiny fee.",
         practica: "There's no connection to Xaman yet, so you vote with a practice wallet: nothing goes on-chain.",
         xaman: "To vote, connect your Xaman wallet on the Testnet.",
         conectando: "Connecting…",
         usarPractica: "Use the practice wallet",
         conectarXaman: "Connect Xaman",
         guia: "No wallet? Here's how to create a test one",
+        /** Lo que dice la hoja a quien eligió sin wallet. */
+        elegido: (nombre: string) => `${nombre} is your pick!`,
+        sinContar: "Not counted yet. Connect a wallet to make it count.",
+        guardado: "Your pick stays saved in this browser while you set up a wallet.",
       },
       opciones: {
         sinLector: "We couldn't read your votes from the chain, so the cost shown may not be exact.",
-        gratis: (nombre: string) => `Give my free vote to ${nombre}`,
-        gratisNota: (espera: string) => `It costs nothing, and you can move it in ${espera}.`,
-        mover: "Move my free vote here",
-        moverNota: (de: string) => `It's with ${de} right now. Moving it is free.`,
+        gratis: (nombre: string) => `Give my vote to ${nombre}`,
+        gratisNota: (espera: string) => `No price, just the network's tiny fee. You can move it in ${espera}.`,
+        mover: "Move my vote here",
+        moverNota: (de: string) => `It's with ${de} right now. Moving it has no price.`,
         moverEspera: (de: string, espera: string) =>
-          `Your free vote is with ${de}. You can move it here in ${espera}.`,
-        pagado: (costo: string) => `Add a paid vote for ${costo}`,
+          `Your vote is with ${de}. You can move it here in ${espera}.`,
+        pagado: (costo: string) => `Add a Boost for ${costo}`,
         pagadoNota: (cual: number, tope: number, nombre: string) =>
-          `This would be your ${lugar(cual)} of ${tope} paid votes this season, and it's locked in with ${nombre}. `
+          `This would be your ${lugar(cual)} of ${tope} Boosts this season, and it's locked in with ${nombre}. `
           + "Each one costs more than the last. On the Testnet you pay with test XRP, which has no value.",
-        pagadoTope: (tope: number) => `You've used all ${tope} of your paid votes this season.`,
+        pagadoTope: (tope: number) => `You've used all ${tope} of your Boosts this season.`,
       },
       acciones: {
         compartir: "Share",
@@ -696,16 +749,16 @@ export const EN: Textos = {
       not_yet_member: "That candidate hadn't joined the ranking yet.",
       retired_candidate: "That candidate has been removed from the ranking.",
       underpaid: "The payment wasn't enough to cover the cost of that vote.",
-      same_candidate: "Your free vote was already with that candidate.",
-      cooldown: "The wait to move your free vote isn't over yet.",
-      paid_cap: "You've already used all your paid votes this season.",
+      same_candidate: "Your vote was already with that candidate.",
+      cooldown: "The wait to move your vote isn't over yet.",
+      paid_cap: "You've already used all your Boosts this season.",
       archived_ranking: "That ranking has been archived and no longer takes votes.",
       grouping_ranking: "That ranking adds up the votes of its regions: you vote in each region's ranking.",
       payment_failed: "The payment failed on the network, so it wasn't counted as a vote.",
       sanctioned_wallet: "This wallet was banned for pretending to be many people, so its votes don't count.",
       otro: "The payment didn't count because it didn't meet the voting rules.",
     },
-    gratis: "free",
+    gratis: "no price",
   },
 
   /** La wallet en la cabecera y lo que puede fallar al usarla. */
@@ -817,7 +870,7 @@ export const EN: Textos = {
       numero: "Write your age in years, using numbers.",
       fallo: "Your answer couldn't be saved",
       sinCuenta: { titulo: "Thanks for answering", texto: "We can't open an account for you right now. Everything here stays open for you to look at.", seguir: "Keep exploring" },
-      sinPagos: "Paid votes aren't available for this account. Your free vote counts all the same.",
+      sinPagos: "Boosts aren't available for this account. Your vote counts all the same.",
       sinApoyos: "Support payments aren't available for this account. Thank you for wanting to help!",
     },
     errores: {
@@ -1023,7 +1076,7 @@ export const EN: Textos = {
       bad_age: "Write your age in years, using numbers.",
       age_set: "You already answered this. You can change it 30 days after answering.",
       age_required: "To do this, finish your account first: we're missing your age.",
-      pay_age: "Payments aren't available for this account. Your free vote counts all the same.",
+      pay_age: "Payments aren't available for this account. Your vote counts all the same.",
       too_many_tastes: "You can choose up to three topics.",
       bad_taste: "That topic isn't in the catalog anymore. Reload the page and choose again.",
       nickname_length: "A nickname has 3 to 24 characters.",
@@ -1469,7 +1522,7 @@ export const EN: Textos = {
       vacio: "No groups of voting wallets with the same funding account.",
       /** `{fondeo}` llega como pieza. */
       grupo: (wallets: number, gratis: number, pagados: number) =>
-        `${numero(wallets)} wallets funded by {fondeo}: ${numero(gratis)} free and ${numero(pagados)} paid votes.`,
+        `${numero(wallets)} wallets funded by {fondeo}: ${numero(gratis)} fan votes and ${numero(pagados)} Boosts.`,
       motivo: "Reason (the wallets see it)",
       advertir: "Warn this group",
       expulsar: "Ban this group and blacklist its funder",
@@ -1529,6 +1582,25 @@ export const EN: Textos = {
     entrada:
       "You don't need to know anything about blockchain or crypto. We'll explain everything from scratch, step by step. "
       + "Right now everything happens on a practice network: you don't use real money and you don't have to buy anything.",
+    /** El dibujo del inicio de la guía (components/Diagramas.tsx): la wallet escribe y la blockchain recuerda. */
+    diagrama: {
+      tituloA: "Your wallet writes.",
+      tituloB: "The blockchain remembers.",
+      /** Lo que se ve en el dibujo, para quien no lo ve. */
+      descripcion: "A drawing: a phone with a wallet signs a vote for the axolotl. The vote travels to a public notebook that many computers copy. The secret key stays on the phone.",
+      miWallet: "My wallet",
+      yoVoto: (nombre: string) => `I vote for ${nombre}`,
+      firmar: "Sign",
+      fuiYo: "“Yes, it was me”",
+      clave: "Secret key",
+      claveNota: "stays with you, always",
+      tuVoto: "your vote",
+      cuaderno: "One public notebook",
+      noSeBorra: "can't be erased",
+      computadoras: "Many computers",
+      computadorasNota: "keep the same copy",
+      trampa: "If anyone asks for your secret key, it's a trap. Even if they say they're us.",
+    },
     palabras: {
       titulo: "First, eight words",
       entrada: "You'll see these words in this guide and in Xaman. Here's what they mean:",
@@ -1601,14 +1673,14 @@ export const EN: Textos = {
       lista: [
         "On voteRanking, open a ranking and tap {b:Vote} next to your favorite.",
         "Tap {b:Connect Xaman}. On a computer you'll see a QR code: scan it with Xaman. On your phone, Xaman opens from the page.",
-        "Choose {b:Give my free vote to …}. Your first vote each season costs nothing.",
+        "Choose {b:Give my vote to …}. Your vote has no price.",
         "Xaman shows you what you're about to sign. Check two things: that it says {b:XRPL Testnet} and that the amount is "
-        + "tiny (0.000001 XRP for the free vote).",
+        + "tiny (0.000001 XRP for your vote).",
         "If everything looks right, slide to sign. If something seems off, cancel: nothing gets sent.",
         "Go back to voteRanking. First you'll see {b:Signed!} and, a few seconds later, {b:Vote confirmed!} That's it, you voted!",
       ],
       pagado:
-        "Want to give your favorite an extra push? You can add paid votes with test XRP. "
+        "Want to give your favorite an extra push? Add a Boost with test XRP. "
         + "Each one costs a bit more than the last, and the page tells you the price before you sign.",
     },
     cuidado: {
@@ -1625,15 +1697,15 @@ export const EN: Textos = {
         {
           pregunta: "Does voting cost anything?",
           respuesta:
-            "In each ranking, your first vote of the season is free and you can move it. The rest are paid with "
+            "In each ranking you get one vote per season, at no price, and you can move it. Extra votes are Boosts, paid with "
             + "test XRP, which isn't worth any money. Each vote is a tiny payment on the Testnet with a note saying "
             + "who you're voting for: that's why anyone can count the votes.",
         },
         {
-          pregunta: "If it's free, why does Xaman say I'm sending XRP?",
+          pregunta: "If my vote has no price, why does Xaman say I'm sending XRP?",
           respuesta:
             "To get written in the notebook, the vote has to travel as a payment with its note. "
-            + "The free vote sends the smallest amount the network accepts, 0.000001 test XRP, plus an equally tiny fee.",
+            + "Your vote sends the smallest amount the network accepts, 0.000001 test XRP, plus an equally tiny fee.",
         },
         {
           pregunta: "Can I explore without a wallet?",
@@ -1995,7 +2067,7 @@ export const EN: Textos = {
       motivos: {
         tema: "Pick your favorite within this topic",
         dimension: "Another angle on the same ranking",
-        region: "The same ranking in another region: you have another free vote there",
+        region: "The same ranking in another region: you have another vote there",
         tendencia: (recientes: number) => (recientes > 0
           ? `Trending: ${votos(recientes)} this week`
           : "Trending this week"),
@@ -2022,7 +2094,7 @@ export const EN: Textos = {
       sinWallet: "Connect your wallet to see where your votes are. You don't need it to explore the rankings.",
       cargando: "Looking for your votes…",
       sinLector: "We couldn't read your votes right now. Try again in a little while.",
-      vacio: "You haven't voted this season yet. Your first vote in each ranking is free.",
+      vacio: "You haven't voted this season yet. Your vote is waiting in each ranking.",
       irARankings: "See the rankings",
       resumen: (rankings: number, vigentes: number) =>
         `You have ${votos(vigentes)} across ${cuenta(rankings, "ranking", "rankings")}.`,
@@ -2170,8 +2242,8 @@ export const EN: Textos = {
     entrada: "Thanks for coming! You're one of a few fans trying voteRanking before anyone else. Everything runs on the XRPL Testnet: your votes are real records, but the XRP is test money with no value.",
     probarTitulo: "What to try",
     probar: [
-      "Pick a ranking you care about and give your free vote. You can move it later.",
-      "Get test XRP for your wallet and add a paid vote. Each one costs a bit more than the last.",
+      "Pick a ranking you care about and give it your vote. You can move it later.",
+      "Get test XRP for your wallet and add a Boost. Each one costs a bit more than the last.",
       "Leave a comment on a ranking, or start a topic in the Jury Room.",
       "Share a ranking you like with a friend.",
     ],
@@ -2591,9 +2663,9 @@ export const EN: Textos = {
       entrada: "These play over the whole page. A tap or the Escape key ends them.",
       nombres: {
         firma: "Vote signed",
-        gratis: "Free vote confirmed",
-        pagado: "Paid vote confirmed",
-        maximo: "The biggest paid vote",
+        gratis: "Your vote confirmed",
+        pagado: "Boost confirmed",
+        maximo: "The biggest Boost",
         apoyo: "Thanks for your support",
         despedida: "A topic says goodbye",
         cierre: "The season closes",
@@ -2641,7 +2713,7 @@ export const EN: Textos = {
     escenas: {
       telon: { titulo: "The show begins", texto: "The opening: spotlights and bunting, the logo grows column by column, the gems come out, the name drops in and fireworks burst." },
       voto: { titulo: "Vote counted", texto: "The ballot folds into a diamond, flies to its candidate’s column, the column grows and the stamp lands." },
-      "voto-pagado": { titulo: "Power vote", texto: "The same with a paid vote: coins arrive and the column grows more." },
+      "voto-pagado": { titulo: "Boost", texto: "The same with a Boost: coins arrive and the column grows more." },
       relevo: { titulo: "New leader", texto: "Second place catches up and passes first, and the diamond jumps to the new top." },
       podio: { titulo: "On the podium", texto: "Third place drops off the podium and a new candidate climbs up in a burst of paper." },
       nuevo: { titulo: "New candidate", texto: "A paper lantern comes down, opens into segments and reveals the candidate’s card with zero votes." },
@@ -2651,7 +2723,7 @@ export const EN: Textos = {
       nuevoPrimero: "NEW No. 1!",
       entraPodio: "ON THE PODIUM!",
       votoListo: "Vote counted!",
-      votoPagado: "Power vote!",
+      votoPagado: "Boost!",
       votos: "votes",
       nuevoCandidato: "NEW CANDIDATE",
       llega: "joins the ranking",

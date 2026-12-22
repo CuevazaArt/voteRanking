@@ -644,7 +644,7 @@ class Forum:
         if member.get("age_range") is None:
             raise ForumError(403, "age_required", "Tell us your age to use your account")
         if member["age_range"] != "adult":
-            raise ForumError(403, "pay_age", "Payments aren't available for this account. Your free vote still counts.")
+            raise ForumError(403, "pay_age", "Payments aren't available for this account. Your vote still counts.")
         return {"ok": True}
 
     # ================= Permisos y límites =================

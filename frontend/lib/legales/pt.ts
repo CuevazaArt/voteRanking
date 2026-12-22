@@ -14,7 +14,7 @@ export const PT: TextosLegales = {
       + "aconselhamento jurídico. Ele precisa ser revisado por um advogado da jurisdição onde o projeto operar antes "
       + "de ser publicado como definitivo, então pode mudar.",
     traduccion: "Este texto foi traduzido do espanhol, e a tradução também é um rascunho.",
-    fecha: "Rascunho de 17 de dezembro de 2026.",
+    fecha: "Rascunho de 22 de dezembro de 2026.",
   },
 
   soporte: {
@@ -128,12 +128,12 @@ export const PT: TextosLegales = {
         ],
       },
       {
-        titulo: "4. Voto grátis e regras",
+        titulo: "4. Seu voto, Empurrões e regras",
         parrafos: [],
         puntos: [
-          "Cada carteira tem um voto grátis por ranking e por temporada; os votos adicionais custam drops conforme a tabela publicada.",
+          "Cada carteira tem um voto por ranking e por temporada, chamado “Seu voto”. Ele não tem preço além do valor e da taxa mínimos da própria rede. Os votos adicionais, chamados “Empurrões”, custam drops conforme a tabela publicada.",
           "As regras de custo podem mudar entre temporadas; as mudanças serão anunciadas antes de entrarem em vigor.",
-          "Os votos pagos custam o maior de dois preços: um sobe a cada voto pago da sua carteira e o outro com os votos pagos que o candidato já tem na temporada, de qualquer carteira. A escala fica fixa quando cada temporada abre.",
+          "Os Empurrões custam o maior de dois preços: um sobe a cada Empurrão da sua carteira e o outro com os Empurrões que o candidato já tem na temporada, de qualquer carteira. A escala fica fixa quando cada temporada abre.",
           "Jogo limpo: gastar muito da sua própria carteira é permitido, a um preço que continua subindo. Fingir ser muitas pessoas não é: são proibidas as fazendas de carteiras, os bots, as contas falsas e os votos divididos entre carteiras controladas pela mesma pessoa ou grupo, assim como os ataques à plataforma e a exploração de falhas.",
           "Pena por fingir ser muitos: um aviso a cada carteira envolvida e depois a expulsão, sem segunda chance. As carteiras expulsas perdem os votos e o acesso ao fórum, ficam marcadas publicamente como sancionadas, e a conta que as financiou pode entrar na lista negra. Se você acha que uma carteira foi marcada por engano, avise pelo {contacto:formulário de contato}.",
         ],

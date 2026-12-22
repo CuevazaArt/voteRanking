@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { celebrateConfirmed, celebrateSigned, prepareParty } from "@/lib/celebrate";
+import { celebrateConfirmed, celebrateSigned, haptic, prepareParty } from "@/lib/celebrate";
+import { ELECCION_SIN_WALLET, elegir, olvidarEleccion } from "@/lib/eleccion";
 import { displayName, duration, pretty } from "@/lib/explorer";
 import { conVotos, rivalidad } from "@/lib/rivalidad";
 import { placeShown } from "@/lib/places";
 import { destino, foroDe, type Sugerencia } from "@/lib/siguiente";
+import { cue } from "@/lib/sound";
 import type { RankingRow } from "@/lib/types";
 import {
   celebrationPower, formatXrp, paymentDrops, rejectionText, voteChoices, waitText,
@@ -79,6 +81,7 @@ export default function VoteSheet({
   const [error, setError] = useState("");
   const [fiestaAcabo, setFiestaAcabo] = useState(false); // la cinta espera a que termine para empezar a moverse
   const [tx, setTx] = useState<string | undefined>(undefined); // el pago del voto, para verlo en la cadena
+  const [recienElegido, setRecienElegido] = useState(false); // la elección sin wallet se celebra una sola vez
 
   const candidate = row?.candidate ?? null;
   useEffect(() => {
@@ -87,6 +90,7 @@ export default function VoteSheet({
     run.current += 1;
     if (candidate && !d.open) {
       setStep("choose"); setPrompt(null); setVerdict(null); setError(""); setTx(undefined); setFiestaAcabo(false);
+      setRecienElegido(false);
       d.showModal();
       medir("vote_open");
       prepareParty();
@@ -103,6 +107,19 @@ export default function VoteSheet({
 
   const practice = wallet.connector.practice;
   const name = row ? displayName(row) : "";
+
+  // La diversión primero (docs/BIENVENIDA.md): sin wallet, tocar Votar guarda
+  // la elección en este navegador y la hoja dice que todavía no cuenta.
+  const sinWallet = ELECCION_SIN_WALLET && !wallet.account && !wallet.address;
+  useEffect(() => {
+    if (!candidate || !sinWallet) return;
+    if (elegir({ community, ranking, season, candidate, name, title })) {
+      setRecienElegido(true);
+      cue("rise");
+      haptic([15]);
+    }
+    // El nombre y el título acompañan al candidato: se guarda al abrir la hoja o al saberse que no hay wallet.
+  }, [candidate, sinWallet, community, ranking, season]);
   const nameOf = (slug: string | null | undefined) => {
     const found = rows.find((r) => r.candidate === slug);
     return found ? displayName(found) : pretty(slug ?? "");
@@ -143,6 +160,7 @@ export default function VoteSheet({
       if (!outcome.accepted) { medir("vote_failed", "rejected"); return setStep("rejected"); }
       // Segundo tiempo: la cadena lo confirmó.
       setStep("done");
+      olvidarEleccion(community, ranking); // el voto ya cuenta: la elección en espera se cumple
       medir(choice.action === "paid" ? "vote_paid" : "vote_free", choice.action);
       void celebrateConfirmed(celebrationPower(outcome)).then(() => { if (live()) setFiestaAcabo(true); });
     } catch (err) {
@@ -280,6 +298,12 @@ export default function VoteSheet({
 
           {step === "choose" && !wallet.account && (
             <div className="choices">
+              {sinWallet && (
+                <div className={recienElegido ? "eleccion eleccion-nueva" : "eleccion"}>
+                  <p className="eleccion-sello"><span aria-hidden="true">♥ </span>{t.conectar.elegido(name)}</p>
+                  <p className="eleccion-aviso">{t.conectar.sinContar}</p>
+                </div>
+              )}
               <p>
                 {t.conectar.gratis}{" "}
                 {practice ? t.conectar.practica : t.conectar.xaman}
@@ -287,6 +311,7 @@ export default function VoteSheet({
               <button type="button" onClick={() => void wallet.connect()} disabled={wallet.busy} {...acercarse}>
                 {wallet.busy ? t.conectar.conectando : practice ? t.conectar.usarPractica : t.conectar.conectarXaman}
               </button>
+              {sinWallet && <p className="note">{t.conectar.guardado}</p>}
               <p className="note"><Enlace href="/guide/wallet">{t.conectar.guia}</Enlace></p>
               <EnlacesDeXaman />
             </div>
