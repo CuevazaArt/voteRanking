@@ -22,7 +22,7 @@ import { useWallet } from "./WalletProvider";
 /** Lo que tarda en ir de un favorito a otro, en alejarse, y lo que se detiene en cada uno (segundos).
  * Con tres favoritos dura menos de cinco segundos: no hace falta un botón de pausa (WCAG 2.2.2). */
 const VIAJE = 0.6, LEJOS = 1.1, PARADA = 0.85;
-const ALTO = 178;
+const ALTO = 226;
 
 type Props = {
   rows: RankingRow[];
@@ -102,7 +102,7 @@ export default function CintaTrasVotar({ rows, votado, mios, empieza, destino, a
 }
 
 /** Dónde pasa el listón, desde arriba, y cuánto sobresale una pieza por encima de él (globals.css, .camara-pieza). */
-const LISTON = ALTO * 0.58, SOBRE = 74;
+const LISTON = ALTO * 0.58, SOBRE = 78;
 
 type Dibujo = { votado: string; filas: (RankingRow & { rank: number })[]; suyos: Set<string>; address: string | null; colores?: Record<string, string> };
 
@@ -188,8 +188,8 @@ function Tira({ filas, suyos, address, colores }: Omit<Dibujo, "votado">) {
       {filas.map((f, i) => (
         <span key={f.candidate} className="camara-pieza" data-mia={suyos.has(f.candidate) ? "true" : undefined}
               style={{ left: i * PASO + (PASO - PIEZA) / 2, width: PIEZA, "--accent": colorEn(colores, f.candidate) } as CSSProperties}>
-          <span className="cinta-lugar">{medal(f.rank, f.votes) ?? lugar(f.rank)}</span>
-          <PostuladoImagen slug={f.candidate} size={56} />
+          <span className="cinta-lugar" data-medalla={medal(f.rank, f.votes) ? "true" : undefined}>{medal(f.rank, f.votes) ?? lugar(f.rank)}</span>
+          <PostuladoImagen slug={f.candidate} size={64} />
           <span className="cinta-nombre">{displayName(f)}</span>
           {suyos.has(f.candidate) && <span className="cinta-mia">{address ? <Avatar address={address} size={26} /> : "♥"}</span>}
         </span>
@@ -206,7 +206,7 @@ function Marcas({ filas, suyos, address, encuadre, votado }: Omit<Dibujo, "color
       {filas.map((f, i) => suyos.has(f.candidate) && (
         <span key={f.candidate} className="camara-marca" data-votado={f.candidate === votado ? "true" : undefined}
               style={{ left: encuadre.x + (i + 0.5) * PASO * encuadre.escala, bottom: ALTO - LISTON + SOBRE * encuadre.escala + 9 }}>
-          {address ? <Avatar address={address} size={f.candidate === votado ? 38 : 22} /> : "♥"}
+          {address ? <Avatar address={address} size={f.candidate === votado ? 34 : 22} /> : "♥"}
           <b>{lugar(f.rank)}</b>
         </span>
       ))}

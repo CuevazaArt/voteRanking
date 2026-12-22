@@ -36,7 +36,7 @@ export default async function Identidad({ params }: { params: Params }) {
   const todos = textos(lang);
   const t = todos.identidad;
   return (
-    <article className="identidad">
+    <article className="pagina-identidad">
       <Banderines />
       <h1>{t.encabezado}</h1>
       <p className="lead">{t.entrada}</p>

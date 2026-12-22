@@ -43,6 +43,8 @@ Un disfraz **nunca** cambia un texto, un color de texto ni dónde están las cos
 
 Los dibujos de los postulados y los emblemas se trazaron como hojas de papel picado con una ventana redonda. Esa hoja es de Verbena. En la base y en los demás disfraces se ve solo la ventana, como un **medallón** con un aro del color del postulado. Es un recorte por hoja de estilos del mismo archivo: no se rehízo ninguno de los 219 dibujos.
 
+**Las tarjetas para compartir** (las imágenes que se ven al pegar un enlace en redes y mensajeros) llevan siempre la base: banderines de fiesta, la marca con gemas y los dibujos en medallón. No cambian con la temporada, porque una tarjeta pegada en un chat se queda ahí meses.
+
 ## 4. El probador
 
 En `/identity` hay un guardarropa ("The wardrobe") con los siete disfraces. Tocar uno lo pone **solo en ese navegador** (`localStorage`, `vr-disfraz`), para verlo sin esperar a su temporada. "Back to today's costume" regresa al de la fecha.
@@ -52,6 +54,5 @@ En `/identity` hay un guardarropa ("The wardrobe") con los siete disfraces. Toca
 - **La piñata y las fiestas.** Juan pidió más de ellas en el punto 45 ("fiestas y piñatas x10"). La guirnalda que baja en la fiesta del voto sigue siendo de papel picado.
 - **El teatro y las animaciones del banco** (`lib/teatro`, `lib/escenas`): siguen en estilo de papel recortado.
 - **El sonido.** La marimba sigue igual; el documento de propuestas sugería que cada disfraz cambiara el timbre. Nadie ha oído todavía el sonido.
-- **Las tarjetas para compartir** (las imágenes que se ven al pegar un enlace): siguen con banderines de papel picado.
 - **Los platillos.** El documento de propuestas notó que 5 de los 10 platillos del ranking de comida tradicional son mexicanos. Cambiarlos es cambiar el catálogo publicado y pide el sí de Juan.
 - **Los nombres internos** de las variables (`--cempasuchil`, `--jacaranda`, `VERBENA`): no se ven en el sitio. En `/identity` esos colores ya se llaman Gold y Violet.

@@ -175,7 +175,7 @@ test("ningún disfraz rompe la accesibilidad ni ensancha la página", async () =
     for (const opciones of [ESCRITORIO, CELULAR]) {
       await conPagina("/en/identity", "2027-07-04", async (p) => {
         assert.equal(await puesto(p), disfraz);
-        const { violations } = await new AxeBuilder({ page: p }).include(".identidad")
+        const { violations } = await new AxeBuilder({ page: p }).include(".pagina-identidad")
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
         assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html.slice(0, 160)).join(" | ")}`), [], disfraz);
         const ancho = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -8,7 +8,7 @@ import { PAPELES, VERBENA } from "@/lib/verbena";
 
 type Params = Promise<{ lang: string; community: string; ranking: string; id: string }>;
 
-// Una tira de papel picado arriba, como en la imagen "Voté por X".
+// Una tira de banderines arriba, como en la imagen "Voté por X".
 const PAPER = [...PAPELES.slice(0, 5), ...PAPELES.slice(0, 3)];
 const MAXIMO = 280;
 
@@ -43,13 +43,9 @@ export async function GET(_request: Request, { params }: { params: Params }) {
       >
         <div style={{ display: "flex", justifyContent: "space-between", padding: "0 30px" }}>
           {PAPER.map((color, i) => (
-            <div
-              key={i}
-              style={{
-                display: "flex", width: 118, height: 64 + (i % 2) * 12, backgroundColor: color,
-                borderBottomLeftRadius: 24, borderBottomRightRadius: 24,
-              }}
-            />
+            <svg key={i} width={118} height={74 + (i % 2) * 14} viewBox={`0 0 118 ${74 + (i % 2) * 14}`}>
+              <path d={`M3 0H115L62 ${74 + (i % 2) * 14 - 5}Q59 ${74 + (i % 2) * 14} 56 ${74 + (i % 2) * 14 - 5}Z`} fill={color} />
+            </svg>
           ))}
         </div>
         <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "center", padding: "0 76px" }}>

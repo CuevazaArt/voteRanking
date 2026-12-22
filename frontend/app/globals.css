@@ -1302,8 +1302,9 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 }
 
 /* La página de la identidad (/identity): la muestra viva de "Verbena". */
-.identidad .banderines { margin-bottom: 18px; }
-.identidad h3 { margin: 22px 0 4px; }
+/* Su clase es .pagina-identidad: .identidad es una persona en medio de un texto (components/Identidad.tsx). */
+.pagina-identidad .banderines { margin-bottom: 18px; }
+.pagina-identidad h3 { margin: 22px 0 4px; }
 .id-marca {
   display: flex; align-items: center; gap: 12px; margin: 4px 0 8px;
   font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: clamp(2rem, 9vw, 3.2rem); line-height: 1;
@@ -2087,7 +2088,7 @@ span.reaction { min-height: 32px; }
 }
 .cinta-riel[data-en-mano] { cursor: grabbing; }
 /* Arriba queda aire para la pieza en la mano: lo que se sale de aquí se corta. */
-.cinta-tira { position: relative; height: 246px; min-width: 100%; }
+.cinta-tira { position: relative; height: 254px; min-width: 100%; }
 
 /* El listón: raso con brillo, tejido y pespunte, cortado en pico donde termina.
    Sus colores (--liston) cambian con el disfraz de la temporada (app/disfraces.css). */
@@ -2142,8 +2143,8 @@ span.reaction { min-height: 32px; }
 .cinta-pieza[data-en-mano] { z-index: 5; }
 .cinta-cuerpo { transform-origin: 50% 90%; }
 .cinta-pieza button {
-  position: relative; display: grid; justify-items: center; align-content: start; gap: 4px;
-  width: 100%; height: 146px; padding: 8px 6px 6px; border-radius: 16px;
+  position: relative; display: grid; justify-items: center; align-content: start; gap: 3px;
+  width: 100%; height: 154px; padding: 7px 6px 6px; border-radius: 16px;
   color: var(--text); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, var(--bg-3)), var(--bg-2));
   border: 2px solid var(--accent); box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42);
   cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
@@ -2172,7 +2173,8 @@ span.reaction { min-height: 32px; }
 @keyframes cinta-hallada { 40% { filter: brightness(1.5); transform: scale(1.08) rotate(-2deg); } }
 .cinta-lugar { font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.05rem; line-height: 1.1; }
 /* Del cuarto lugar en adelante, el número va en una pastilla del color de la pieza; los tres primeros llevan medalla. */
-.cinta-pieza .cinta-lugar:not([data-medalla]) {
+.cinta-lugar[data-medalla] { font-size: 1.45rem; line-height: 1; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35)); }
+.cinta-pieza .cinta-lugar:not([data-medalla]), .camara-pieza .cinta-lugar:not([data-medalla]) {
   min-width: 38px; padding: 1px 9px 2px; border-radius: 999px; text-align: center;
   background: var(--accent); color: var(--tinta); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
 }
@@ -2198,7 +2200,7 @@ span.reaction { min-height: 32px; }
 }
 /* Dónde caería: su silueta sobre el listón, con el punto del boceto. */
 .cinta-hueco {
-  position: absolute; top: 64px; width: var(--pieza); height: 146px; margin-left: calc(var(--pieza) / -2); z-index: 0;
+  position: absolute; top: 64px; width: var(--pieza); height: 154px; margin-left: calc(var(--pieza) / -2); z-index: 0;
   border: 3px dashed rgba(255, 244, 228, 0.75); border-radius: 16px; background: rgba(26, 20, 48, 0.5);
   transition: left 0.16s var(--ease);
 }
@@ -2237,19 +2239,19 @@ span.reaction { min-height: 32px; }
 @keyframes cinta-tope-a { 20% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 80% { transform: translateX(-3px); } }
 @keyframes cinta-tope-b { 20% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 80% { transform: translateX(-3px); } }
 /* Las chispas de la caída: salen de detrás de la pieza y asoman por sus orillas. */
-.cinta-chispas { position: absolute; left: 50%; top: 73px; width: 0; height: 0; pointer-events: none; }
+.cinta-chispas { position: absolute; left: 50%; top: 77px; width: 0; height: 0; pointer-events: none; }
 .cinta-chispas i {
-  position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 2px; background: var(--c); opacity: 0;
+  position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 3px; background: var(--c); opacity: 0;
   animation: cinta-chispa 0.72s cubic-bezier(0.12, 0.75, 0.3, 1) calc(0.1s + var(--t)) forwards;
 }
-.cinta-chispas i[data-forma="tira"] { width: 4px; height: 13px; }
+.cinta-chispas i[data-forma="tira"] { width: 5px; height: 15px; }
 .cinta-chispas i[data-forma="estrella"] {
-  left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 0;
+  left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 0;
   clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 80% 100%, 50% 76%, 20% 100%, 30% 60%, 0 38%, 38% 36%);
 }
 .cinta-chispas[data-primero] i { animation-duration: 0.95s; }
 @keyframes cinta-chispa {
-  0% { opacity: 1; transform: rotate(var(--a)) translateX(30px) scale(1); translate: 0 0; }
+  0% { opacity: 1; transform: rotate(var(--a)) translateX(38px) scale(1); translate: 0 0; }
   65% { opacity: 1; }
   100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(0.4) rotate(220deg); translate: 0 26px; }
 }
@@ -2301,8 +2303,8 @@ span.reaction { min-height: 32px; }
 .camara-tira { position: absolute; left: 0; top: 0; height: 100%; transform-origin: 0 58%; }
 .camara-tira .cinta-banda { top: 58%; margin-top: -30px; left: -14px; right: -26px; }
 .camara-pieza {
-  position: absolute; top: 58%; margin-top: -72px; display: grid; justify-items: center; align-content: start; gap: 4px;
-  height: 130px; padding: 8px 6px; border-radius: 16px; font-weight: 700; color: var(--text);
+  position: absolute; top: 58%; margin-top: -78px; display: grid; justify-items: center; align-content: start; gap: 4px;
+  height: 138px; padding: 7px 6px; border-radius: 16px; font-weight: 700; color: var(--text);
   background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, var(--bg-3)), var(--bg-2)); border: 2px solid var(--accent);
 }
 .camara-pieza[data-mia] { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold), 0 0 34px rgba(255, 181, 46, 0.6); }

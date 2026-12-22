@@ -249,7 +249,8 @@ export default function Cinta({ community, ranking, rows, status, statusKnown, n
       const caja = r.getBoundingClientRect();
       const izq = caja.left + ORILLA - g.ahora;
       const der = g.ahora - (caja.right - ORILLA);
-      const empuje = izq > 0 ? -izq : der > 0 ? der : 0;
+      // Solo si el dedo fue hacia esa orilla: levantar una pieza que ya estaba junto a ella no corre la cinta.
+      const empuje = izq > 0 && g.ahora < g.x0 - 8 ? -izq : der > 0 && g.ahora > g.x0 + 8 ? der : 0;
       if (empuje) { r.scrollLeft += Math.min(Math.max(empuje * 0.22, -16), 16); seguir(); }
       if (g.antes === g.ahora) mandos.current.get(g.slug)?.giro.set(0);
       g.antes = g.ahora;
@@ -391,7 +392,7 @@ export default function Cinta({ community, ranking, rows, status, statusKnown, n
                     onContextMenu={(e) => { if (gesto.current?.tacto) e.preventDefault(); }}
                   >
                     <Lugar va={va} medalla={va < 3}>{medal(va + 1, 1) ?? lugar(va + 1)}</Lugar>
-                    <PostuladoImagen slug={slug} size={56} />
+                    <PostuladoImagen slug={slug} size={64} />
                     <span className="cinta-nombre" aria-hidden="true">{nombreDe(slug)}</span>
                     <span className="sr-only">{t.pieza(nombreDe(slug), lugar(n + 1), total)}. </span>
                     {fila && <span className="cinta-todos">{t.todos(lugar(fila.rank))}</span>}
@@ -457,7 +458,7 @@ const CHISPAS = ["var(--accent)", "var(--gold)", "var(--text)", "var(--rosa)", "
  * cuenta, no del azar: la misma caída se ve igual en el servidor y en la página.
  */
 function Chispas({ primero }: { primero: boolean }) {
-  const cuantas = primero ? 18 : 10;
+  const cuantas = primero ? 22 : 14;
   return (
     <span className="cinta-chispas" aria-hidden="true" data-primero={primero ? "true" : undefined}>
       {Array.from({ length: cuantas }, (_, i) => {
