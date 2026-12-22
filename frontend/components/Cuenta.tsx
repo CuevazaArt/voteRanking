@@ -1,9 +1,9 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import { alternarGusto, faltaLaEdad, idiomaDeLaCuenta, leerEdad } from "@/lib/cuenta";
 import type { Member } from "@/lib/forum";
-import { forumApi } from "@/lib/forumApi";
+import { forumApi, salirEnElRanking } from "@/lib/forumApi";
 import { enOtroIdioma, GALLETA_DE_IDIOMA, IDIOMAS, VIDA_DE_LA_GALLETA } from "@/lib/i18n/idiomas";
 import { walletLabel } from "@/lib/vote";
 import AvatarConFoto from "./AvatarConFoto";
@@ -150,6 +150,7 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
           )}
           {member && !member.practice && rules?.max_tastes && <IdiomaGuardado member={member} />}
           {member && !member.practice && typeof member.votes_hidden === "boolean" && <VotosOcultos member={member} />}
+          {member && !member.practice && rules?.fan_ranking && <EnElRankingDeFans member={member} />}
 
           <section aria-labelledby={`${id}-wallet`}>
             <h3 id={`${id}-wallet`}>{t.direccion.titulo}</h3>
@@ -225,26 +226,31 @@ function Apodo({ member }: { member: Member }) {
   );
 }
 
-/** "Hidden on voteRanking": un interruptor para toda la cuenta (docs/VOTO_OCULTO.md). */
-function VotosOcultos({ member }: { member: Member }) {
-  const { setMember } = useWallet();
-  const t = useTextos().cuenta.oculto;
+/** Un interruptor de la cuenta: guarda al tocarlo y dice qué pasó. */
+function Interruptor({ titulo, que, prendido, impedido, guardar, dicho, fallo }: {
+  titulo: string; que: ReactNode; prendido: boolean;
+  /** Por qué no se puede tocar ahora. */
+  impedido?: string;
+  guardar(on: boolean): Promise<Member>; dicho(m: Member): string; fallo: string;
+}) {
+  const { member, setMember } = useWallet();
   const decir = useDecir();
   const id = useId();
   const [ocupado, setOcupado] = useState(false);
   const [nota, setNota] = useState("");
   const [problema, setProblema] = useState("");
-  const prendido = Boolean(member.votes_hidden);
 
   async function cambiar() {
     if (ocupado) return;
-    setOcupado(true); setNota(""); setProblema("");
+    setNota(""); setProblema("");
+    if (impedido) return setNota(impedido);
+    setOcupado(true);
     try {
-      const { member: nuevo } = await forumApi<{ member: Member }>("account/votes-hidden", { method: "POST", body: { hidden: !prendido } });
+      const nuevo = await guardar(!prendido);
       setMember({ ...member, ...nuevo });
-      setNota(nuevo.votes_hidden ? t.prendido : t.apagado);
+      setNota(dicho(nuevo));
     } catch (err) {
-      setProblema(decir(err, t.fallo));
+      setProblema(decir(err, fallo));
     } finally {
       setOcupado(false);
     }
@@ -253,14 +259,42 @@ function VotosOcultos({ member }: { member: Member }) {
   return (
     <div className="account-switch">
       <button type="button" role="switch" className="switch" aria-checked={prendido} aria-describedby={`${id}-que`}
-              aria-disabled={ocupado || undefined} onClick={() => void cambiar()}>
-        <span>{t.titulo}</span>
+              aria-disabled={ocupado || Boolean(impedido) || undefined} onClick={() => void cambiar()}>
+        <span>{titulo}</span>
         <span className="switch-track" aria-hidden="true"><span /></span>
       </button>
-      <p id={`${id}-que`} className="note">{t.que} {t.enXrpl}</p>
+      <p id={`${id}-que`} className="note">{que}</p>
       <p role="status" className="account-note">{nota}</p>
       {problema && <p className="sheet-error" role="alert">{problema}</p>}
     </div>
+  );
+}
+
+/** "Hidden on voteRanking": un interruptor para toda la cuenta (docs/VOTO_OCULTO.md). */
+function VotosOcultos({ member }: { member: Member }) {
+  const todos = useTextos();
+  const t = todos.cuenta.oculto;
+  return (
+    <Interruptor
+      titulo={t.titulo} prendido={Boolean(member.votes_hidden)} fallo={t.fallo}
+      que={<>{t.que} {t.enXrpl}{member.fan_ranking && <> {todos.fans.cuenta.alOcultar}</>}</>}
+      guardar={async (hidden) => (await forumApi<{ member: Member }>("account/votes-hidden", { method: "POST", body: { hidden } })).member}
+      dicho={(m) => (m.votes_hidden ? t.prendido : t.apagado)}
+    />
+  );
+}
+
+/** Salir o no en el ranking de fans (docs/RANKING_DE_FANS.md). Apagado de origen. */
+function EnElRankingDeFans({ member }: { member: Member }) {
+  const todos = useTextos();
+  const t = todos.fans.cuenta;
+  return (
+    <Interruptor
+      titulo={t.titulo} prendido={Boolean(member.fan_ranking)} fallo={todos.fans.mio.fallo}
+      impedido={member.votes_hidden ? t.conOculto : undefined}
+      que={<>{t.que}{member.votes_hidden && <> {t.conOculto}</>}</>}
+      guardar={salirEnElRanking} dicho={(m) => (m.fan_ranking ? t.prendido : t.apagado)}
+    />
   );
 }
 

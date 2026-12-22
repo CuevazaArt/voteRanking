@@ -2076,6 +2076,85 @@ span.reaction { min-height: 32px; }
   .mision-barra { border: 1px solid CanvasText; }
 }
 
+/* ---- El ranking de fans (components/TablaDeFans.tsx, docs/RANKING_DE_FANS.md) ----
+   Cada medida tiene su color en toda la página: pestaña, dibujo, barra y regla.
+   El color acompaña; la palabra y el número siempre van escritos. */
+[data-medida] { --medida: var(--cempasuchil); }
+[data-medida="visionary"] { --medida: var(--jacaranda); }
+[data-medida="steady"] { --medida: var(--turquesa); }
+[data-medida="juror"] { --medida: var(--rosa); }
+.marca-de-medida { flex: none; vertical-align: -4px; color: var(--medida); }
+.fans-medidas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 24px; }
+.fans-medidas .tab { padding: 10px 14px; border-width: 2px; border-color: color-mix(in srgb, var(--medida) 45%, var(--line)); }
+.fans-medidas .tab strong { overflow-wrap: anywhere; }
+.fans-medidas .tab[aria-current="page"] { background: var(--medida); border-color: var(--medida); }
+.fans-medidas .tab[aria-current="page"] .marca-de-medida { color: var(--tinta); }
+.fans-medidas .tab[aria-current="page"] small { color: var(--tinta); }
+.fans-periodo .chip { min-height: 44px; padding: 6px 18px; }
+
+.fan-mio { border: 2px solid var(--line-campo); }
+.fan-mio[data-dentro] { border-color: var(--cempasuchil); background: linear-gradient(150deg, rgba(255, 181, 46, 0.16), var(--panel) 55%); }
+.fan-mio h2 { margin-top: 0; }
+.fan-mio-cabeza { display: flex; align-items: center; gap: 16px; }
+.fan-mio-cabeza p { margin: 0; }
+.fan-mio-lugar { display: grid; }
+.fan-mio-lugar strong { font-family: var(--font-titulo); font-stretch: 75%; font-size: clamp(1.8rem, 7vw, 2.6rem); line-height: 1.05; }
+.fan-mio-lugar span { color: var(--muted); }
+.fan-medidas { list-style: none; margin: 16px 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+.fan-medidas li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; align-items: center;
+  padding: 10px 14px; border-radius: 14px; background: var(--bg-2); border-left: 6px solid var(--medida);
+}
+.fan-medidas .marca-de-medida { grid-row: span 2; align-self: center; }
+.fan-medidas .note { grid-column: 2; margin: 0; }
+.fan-medidas li:has(.note) .marca-de-medida { grid-row: span 3; }
+.fan-aviso { padding: 10px 14px; border-radius: 12px; border-left: 4px solid var(--turquesa); background: rgba(47, 214, 195, 0.1); }
+.fan-adelantos { margin: 0 0 14px; }
+.fan-adelantos summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--link); }
+.fan-adelantos ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+
+.fans-podio { margin-top: 26px; }
+.podium-big.fans-podio li { background: linear-gradient(170deg, color-mix(in srgb, var(--medal) 34%, transparent), var(--panel) 70%); min-width: 0; align-content: start; }
+/* Con un empate en el podio la medalla es la del lugar, no la de la columna. */
+.podium-big.fans-podio li[data-lugar="1"] { --medal: var(--gold); }
+.podium-big.fans-podio li[data-lugar="2"] { --medal: var(--silver); }
+.podium-big.fans-podio li[data-lugar="3"] { --medal: var(--bronze); }
+.fan-retrato { display: block; padding: 5px; border-radius: 50%; border: 4px solid var(--medal); box-shadow: 0 0 26px color-mix(in srgb, var(--medal) 45%, transparent); }
+.fans-podio .place-name, .fans-lista .place-name { overflow-wrap: anywhere; line-height: 1.2; }
+.fans-podio .place-votes { color: var(--text); font-weight: 700; }
+.fan-tu { display: inline-block; padding: 0 10px; border-radius: 999px; background: var(--lima); color: var(--tinta); font-size: 0.85rem; font-weight: 800; vertical-align: 2px; }
+.fan-partes { display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--muted); font-size: 0.9rem; }
+.fans-podio .fan-partes { justify-content: center; margin-top: 6px; }
+.fans-lista { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 8px; }
+.fans-lista li {
+  display: grid; grid-template-columns: minmax(3ch, auto) 48px minmax(0, 1fr) auto; gap: 6px 14px; align-items: center;
+  padding: 12px 16px; border-radius: var(--radius); background: var(--bg-2); border: 2px solid var(--line);
+}
+.fans-lista .place-number { font-size: 1.5rem; }
+.fans-lista .place-name { font-size: 1.1rem; }
+.fan-datos { display: grid; gap: 2px; min-width: 0; }
+.fan-puntos { font-weight: 800; white-space: nowrap; }
+.fan-barra { grid-column: 1 / -1; display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--bg); }
+.fan-barra span { background: var(--medida); transition: width 0.6s var(--ease); }
+.fans-podio li[data-yo], .fans-lista li[data-yo] { box-shadow: 0 0 0 4px var(--lima); }
+.fans-reglas dl { margin: 0 0 14px; display: grid; gap: 12px; }
+.fans-reglas dl > div { border-left: 6px solid var(--medida); padding-left: 14px; }
+.fans-reglas dt { font-weight: 800; }
+.fans-reglas dd { margin: 0; max-width: 70ch; }
+@media (min-width: 720px) {
+  .fans-medidas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .podium-big.fans-podio[data-cuantos="2"] { grid-template-columns: 1fr 1fr; }
+  .podium-big.fans-podio[data-cuantos="1"] { grid-template-columns: minmax(0, 420px); justify-content: center; }
+  .podium-big.fans-podio[data-cuantos="2"] .place-1 { order: 1; padding-top: 16px; }
+  .podium-big.fans-podio[data-cuantos="2"] .place-2 { order: 2; }
+  .fans-reglas dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (forced-colors: active) {
+  .fan-barra { border: 1px solid CanvasText; }
+  .fan-barra span { background: Highlight; }
+  .fans-podio li[data-yo], .fans-lista li[data-yo] { outline: 4px solid Highlight; }
+}
+
 /* ---- La cinta, "Ranking Ribbon" (components/Cinta.tsx, docs/CINTA.md) ----
    Un listón que corre de izquierda a derecha con las piezas prendidas en él.
    Lo que pasa al arrastrar lo mueve Motion; aquí va cómo se ve. */

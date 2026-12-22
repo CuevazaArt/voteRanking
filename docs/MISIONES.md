@@ -38,7 +38,7 @@ Cada pieza junta **pasos**. Con cierto número pasa de etapa: Boceto, Papel, Col
 | Respaldar | Construir | Cada ranking que se une a otro (el general o sus dimensiones) | 1, 2, 4, 6, 8 |
 | Respaldar | Esculpir | "Próximamente": espera al Ribbon | 1, 3, 6, 10, 15 |
 | Comunidad | Destilar | Un mensaje que sigue a la vista 48 horas y que apoyaron 3 personas distintas con voto contado | 1, 3, 6, 10, 15 |
-| Comunidad | Ayudar | Responder a alguien con cuenta de 14 días o menos; cada persona cuenta una vez, a las 48 horas | 1, 2, 4, 7, 12 |
+| Comunidad | Ayudar | Responder a alguien con cuenta de 14 días o menos, también contestando la conversación que abrió; cada persona cuenta una vez, a las 48 horas | 1, 2, 4, 7, 12 |
 | Comunidad | Diseñar | Un candidato que postuló y se aprobó | 1, 2, 3, 5, 8 |
 | Volver | Llenar | Cada semana distinta con un voto o un mensaje. No es una racha: faltar no borra nada | 1, 2, 4, 6, 10 |
 | Volver | Cocinar | Cada día con un voto o un mensaje en los primeros o los últimos 7 días de una temporada | 1, 2, 4, 6, 10 |
