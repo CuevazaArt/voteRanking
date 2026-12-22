@@ -28,7 +28,7 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
-from . import engine, paradigma
+from . import engine, housekeeping, paradigma
 from .chains import ChainVote
 from .cost import paid_vote_cost_drops
 from .engine import Rules
@@ -168,6 +168,9 @@ class Store:
                     engine.close_due_seasons(conn, self._read_until())
                 self._saved_at[chain] = now
                 self.version += 1  # votos, despedidas o temporadas cerradas: el caché se descarta
+                # La base ya está despierta: una vez por hora como mucho, se borra lo vencido.
+                if due:
+                    housekeeping.sweep(self.pool)
             if cursor is not None:
                 self._cursors[chain] = cursor
             return new

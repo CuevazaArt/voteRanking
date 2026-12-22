@@ -312,6 +312,9 @@ export const ES: TextosLegales = {
           + "pide cada visitante se guarda una huella que cambia cada día, no tu dirección de internet. Si retiras tu mensaje, también se "
           + "borran sus traducciones guardadas.",
           "{b:Datos técnicos mínimos} para operar el sitio (por ejemplo, registros del servidor), conservados el tiempo necesario.",
+          "{b:Reportes de un toque}: al tocar Reportar guardamos qué reportaste, la página, la hora y el idioma de la página. Si tu cuenta está abierta, "
+          + "también tu wallet; si no, una huella que cambia cada día, nunca tu dirección de internet. Solo lo ve el equipo. "
+          + "Se borra a los 30 días, un plazo que un abogado aún debe revisar.",
           "{b:Visitas, solo si dices que sí}: si aceptas la medición en el aviso del sitio, contamos qué páginas abres y cuándo conectas una wallet, empiezas, firmas o terminas un voto (y en qué paso falla un voto), comentas, compartes o envías un mensaje de contacto, junto con el idioma de la página y si llegaste por la invitación de la alpha. Tu navegador elige un código al azar y guardamos solo una huella firmada de él, nunca tu dirección de internet. No usamos servicios de análisis de fuera. Se borra a los 90 días, y puedes parar y borrarlo cuando quieras en esta página. Si tu navegador pide a los sitios que no te rastreen, no contamos nada.",
         ],
       },

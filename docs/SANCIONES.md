@@ -11,7 +11,7 @@ Los términos de uso (sección 4) lo dicen en los seis idiomas del sitio.
 
 ## 2. Pena por fingir ser muchos (`sanciones.py`, migración 0017)
 
-1. **Detección (señal, no prueba).** El equipo abre *Moderación → Granjas de wallets*. El botón "Leer de la cadena quién las fondeó" pregunta a XRPL qué cuenta activó cada wallet que votó (es público: en XRPL toda cuenta nace de un pago de otra). Las wallets con la misma cuenta de origen forman un grupo desde 3.
+1. **Detección (señal, no prueba).** El equipo abre *Moderación → Granjas de wallets*. El botón "Leer de la cadena quién las fondeó" pregunta a XRPL qué cuenta activó cada wallet que votó (o que usó el reporte de un toque, `REPORTE_RAPIDO.md`) (es público: en XRPL toda cuenta nace de un pago de otra). Las wallets con la misma cuenta de origen forman un grupo desde 3.
    - El grifo de Testnet y los exchanges fondean a miles de fans reales. Sus direcciones van en `VR_FONDEADORES_COMUNES` (Render, separadas por comas): no forman grupo ni pueden ir a la lista negra. **Antes de abrir la alfa hay que poner ahí la dirección del grifo de Testnet**; si no, todas las wallets de prueba aparecen como un solo grupo.
    - Un nodo de Testnet guarda poca historia: si ya no tiene la transacción que creó la cuenta, el origen queda vacío y esa wallet no forma grupo.
 2. **Advertencia (una sola).** Un moderador advierte al grupo con un motivo. Cada wallet lo ve al entrar al foro, con la regla que rompió. Sus votos siguen contando.

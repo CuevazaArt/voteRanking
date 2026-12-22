@@ -1404,6 +1404,34 @@ export const JA: Textos = {
       sinTexto: "本文なし",
       detalle: (motivos: string) => `理由：${motivos}。投稿者：{autor}`,
     },
+    /** Los reportes de un toque, solo para el equipo (docs/REPORTE_RAPIDO.md). */
+    senales: {
+      titulo: "クイックシグナル",
+      nota: (dias: number) => `ワンタップの報告です。タップ数ではなく人数を数え、何も非表示にしません。${cuenta(dias, "日")}後に削除されます。`,
+      apagado: "「報告」ボタンはオフになっています。",
+      resumen: (personas: number, cosas: number) => `過去24時間で${cuenta(personas, "人")}。確認待ちは${cuenta(cosas, "件")}。`,
+      vacio: "確認待ちのシグナルはありません。",
+      /** `{que}` llega como pieza. */
+      tipos: {
+        ranking: "ランキング：{que}", candidate: "候補：{que}", thread: "スレッド：{que}", post: "メッセージ：{que}", image: "画像：{que}",
+      },
+      personas: (n: number, dia: number, hora: number) => `${cuenta(n, "人")}：過去24時間で${cuenta(dia, "人")}、過去1時間で${cuenta(hora, "人")}`,
+      sinCuenta: (n: number) => `アカウントなし：${cuenta(n, "人")}（1日ごとに数えます）`,
+      autor: "投稿者：{autor}",
+      otras: (n: number) => `同じ投稿者のほかの${cuenta(n, "件")}にもシグナルがあります`,
+      formales: (n: number) => `理由付きの報告：${cuenta(n, "件")}（「確認待ち」にあります）`,
+      /** `{origen}` llega como pieza. */
+      mismoOrigen: (n: number) => `報告したウォレットのうち${cuenta(n, "件")}の資金元は{origen}です。グループかもしれません。`,
+      origenDelAutor: (n: number) => `${cuenta(n, "件")}のウォレットが投稿者と同じ資金元です。`,
+      sinLeer: (n: number) => `資金元をまだ読み込んでいないウォレット：${cuenta(n, "件")}。下の「ウォレットファーム」で読み込めます。`,
+      quienes: (n: number) => `報告したウォレット（${cuenta(n, "件")}）`,
+      sancionada: "追放済み",
+      mas: (n: number) => `ほか${cuenta(n, "件")}`,
+      detalle: (idiomas: string, paginas: string) => [idiomas && `言語：${idiomas}。`, paginas && `ページ：${paginas}。`].filter(Boolean).join(""),
+      cuando: (primero: string, ultimo: string) => `最初：${primero}。最新：${ultimo}。`,
+      yaOculto: "非表示済み",
+      revisado: "確認済みにする",
+    },
     /** Granjas de wallets: quien finge ser muchos (docs/SANCIONES.md). */
     sanciones: {
       titulo: "ウォレットファーム",
@@ -2215,6 +2243,17 @@ export const JA: Textos = {
       mas: "古いものを見る",
       fallo: "受信箱を読み込めませんでした。",
     },
+  },
+
+  /** El reporte de un toque (docs/REPORTE_RAPIDO.md): el botón solo cambia de palabra. */
+  reporte: {
+    boton: "報告",
+    enviado: "送信済み",
+    /** Para el lector de pantalla: qué se reporta, cuando no es un candidato con nombre. */
+    esteRanking: "このランキング",
+    /** El reporte del foro que pide un motivo, para que no se confunda con el de un toque. */
+    conMotivo: "理由を付けて報告",
+    contacto: "返答が必要ですか？{contacto:お問い合わせはこちら}。",
   },
 
   /** 各ランキングへのコメント（docs/COMENTARIOS.md）。フォーラムの中にあり、同じようにモデレートされます。 */

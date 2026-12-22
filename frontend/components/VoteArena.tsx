@@ -17,6 +17,7 @@ import {
   type PracticeRules, type PracticeVote, type VoteVerdict, type WalletStatus,
 } from "@/lib/vote";
 import AnimatedNumber from "./AnimatedNumber";
+import BotonDeReporte, { NotaDeReporte } from "./BotonDeReporte";
 import CierreDeTemporada from "./CierreDeTemporada";
 import { HojaDeCompartir, IconoCompartir } from "./Compartir";
 import { Enlace, useTextos } from "./Idioma";
@@ -54,6 +55,8 @@ type Props = {
   // (en la portada, el ranking del tema) y va antes que la lista general.
   siguientes?: Sugerencia[];
   siguienteDe?: (row: RankingRow) => Sugerencia | null;
+  // El reporte de un toque en cada fila (docs/REPORTE_RAPIDO.md). La portada no lo lleva.
+  reportable?: boolean;
   // Colores del ranking entero (lib/palette.ts, coloresDeRanking).
   colores?: Record<string, string>;
 };
@@ -71,7 +74,7 @@ async function refreshAtMost(refresh: () => Promise<void>, ms = 5000): Promise<v
 
 export default function VoteArena({
   community, ranking, title, rows, season, seasonEndsAt, projectAccount, costUnit, priceScale, cooldownSeconds, maxPaid,
-  heading, summary, className, rowNote, onShown, highlight, siguientes, siguienteDe, colores,
+  heading, summary, className, rowNote, onShown, highlight, siguientes, siguienteDe, colores, reportable = false,
 }: Props) {
   const todos = useTextos();
   const t = todos.voto.mesa;
@@ -263,7 +266,7 @@ export default function VoteArena({
       )}
 
       <LayoutGroup>
-        <ol className="arena-list">
+        <ol className={reportable && wallet.quickReport ? "arena-list con-reporte" : "arena-list"}>
           {shown.map((r) => {
             const mine = myVotes(status, r.candidate);
             const name = displayName(r);
@@ -299,11 +302,13 @@ export default function VoteArena({
                         aria-label={todos.compartir.candidato(name)} aria-haspopup="dialog">
                   <IconoCompartir />{todos.compartir.boton}
                 </button>
+                {reportable && <BotonDeReporte que={{ kind: "candidate", community, ranking, candidate: r.candidate }} sobre={name} />}
               </motion.li>
             );
           })}
         </ol>
       </LayoutGroup>
+      {reportable && <NotaDeReporte />}
       <p className="note">
         {t.reglas(
           duration(cooldownSeconds, todos.tiempo), maxPaid,
