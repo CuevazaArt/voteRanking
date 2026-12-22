@@ -201,3 +201,8 @@
   .mision-peldanos i[data-hecho] { background: Highlight; border-color: Highlight; }
   .momento-globo { border: 1px solid CanvasText; }
 }
+
+/* La muestra del momento en la página de prueba de las fiestas: dentro de una tarjeta, no de la hoja del voto. */
+.momento-muestra { display: grid; gap: 12px; max-width: 520px; margin-top: 14px; }
+.momento-muestra .momento-escena { margin: 0; border-radius: var(--radius); }
+.momento-muestra p { margin: 0; }

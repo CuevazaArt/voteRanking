@@ -2656,6 +2656,14 @@ export const DE: Textos = {
   },
   /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
   fiestasPrueba: {
+    /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
+    momento: {
+      titulo: "Nach der Stimme",
+      entrada: "Dein Avatar kommt zur Party, dann siehst du, was du gewonnen hast, und danach kommt das Ranking Ribbon. Beispieldaten: Hier wird nichts abgestimmt.",
+      crece: "Ein Stück wächst",
+      termina: "Ein Stück wird fertig",
+      cerca: "Fast geschafft",
+    },
     titulo: "Die Partys zum Ausprobieren",
     entrada: "Alle Partys der Seite, damit du jede sehen kannst, bevor ihr Moment kommt. Hier wird nicht abgestimmt, und die Stimmenzahlen sind Beispiele.",
     pausa: "Animationen sind in diesem Browser pausiert: Die Meilenstein-Partys zeigen ein Standbild, die anderen laufen nicht. Der Knopf für Animationen ist oben auf der Seite.",

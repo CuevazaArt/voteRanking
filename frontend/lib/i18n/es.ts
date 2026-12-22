@@ -2678,6 +2678,14 @@ export const ES = {
   },
   /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
   fiestasPrueba: {
+    /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
+    momento: {
+      titulo: "Después de votar",
+      entrada: "Tu avatar entra a la fiesta, luego ves lo que ganaste y después viene el Ranking Ribbon. Datos de muestra: aquí nada vota.",
+      crece: "Una pieza crece",
+      termina: "Una pieza se termina",
+      cerca: "Ya casi",
+    },
     titulo: "Las fiestas, de prueba",
     entrada: "Todas las fiestas del sitio, para verlas antes de que llegue su momento. Aquí nada vota y los números de votos son de ejemplo.",
     pausa: "Las animaciones están en pausa en este navegador: las fiestas por hitos muestran un cuadro fijo y las demás no salen. El botón de animaciones está en la cabecera.",

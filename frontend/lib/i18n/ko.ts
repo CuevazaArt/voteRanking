@@ -2593,6 +2593,14 @@ export const KO: Textos = {
   },
   /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
   fiestasPrueba: {
+    /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
+    momento: {
+      titulo: "투표한 뒤",
+      entrada: "내 아바타가 파티에 들어오고, 이번에 얻은 것이 나온 다음 Ranking Ribbon이 이어집니다. 예시 데이터이며, 여기서는 투표되지 않습니다.",
+      crece: "조각이 자라요",
+      termina: "조각이 완성돼요",
+      cerca: "거의 다 왔어요",
+    },
     titulo: "파티 미리 보기",
     entrada: "사이트의 모든 파티를 제때가 오기 전에 볼 수 있는 페이지예요. 여기서는 투표되지 않고, 득표 수는 예시예요.",
     pausa: "이 브라우저에서는 애니메이션이 멈춰 있어요. 기념 파티는 정지 화면으로 보이고 나머지는 나오지 않아요. 애니메이션 버튼은 페이지 위쪽에 있어요.",

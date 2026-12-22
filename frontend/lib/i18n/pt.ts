@@ -2605,6 +2605,14 @@ export const PT: Textos = {
   },
   /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
   fiestasPrueba: {
+    /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
+    momento: {
+      titulo: "Depois do voto",
+      entrada: "Seu avatar entra na festa, depois você vê o que ganhou e, em seguida, vem o Ranking Ribbon. Dados de exemplo: aqui nada vota.",
+      crece: "Uma peça cresce",
+      termina: "Uma peça fica pronta",
+      cerca: "Quase lá",
+    },
     titulo: "As festas, em teste",
     entrada: "Todas as festas do site, para ver cada uma antes de chegar a hora. Aqui nada vota, e os números de votos são exemplos.",
     pausa: "As animações estão pausadas neste navegador: as festas por marcos mostram um quadro parado e as outras não aparecem. O botão de animações fica no cabeçalho.",

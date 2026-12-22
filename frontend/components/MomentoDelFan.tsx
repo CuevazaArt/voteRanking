@@ -126,12 +126,18 @@ export function useMomento({ abierta, activo, fuerza, community, ranking, fiesta
 }
 
 /** El escenario: el favorito bajo el reflector y el avatar del fan, que salta a abrazarlo. */
-export function EscenaDelFan({ momento, slug, nombre, color }: { momento: Momento; slug: string; nombre: string; color?: string }) {
+export function EscenaDelFan({ momento, slug, nombre, color, muestra }: {
+  momento: Momento; slug: string; nombre: string; color?: string;
+  /** Para la página de prueba: un fan inventado en lugar de quien mira. */
+  muestra?: { address: string; apodo: string };
+}) {
   const t = useTextos().momento;
   const quieto = useReducedMotion();
-  const { address, member } = useWallet();
+  const wallet = useWallet();
+  const address = muestra?.address ?? wallet.address;
+  const member = muestra ? null : wallet.member;
   const dentro = quieto || momento.fase !== "espera";
-  const apodo = member?.nickname;
+  const apodo = muestra?.apodo ?? member?.nickname;
   return (
     <div className="momento" data-fase={momento.fase} data-completo={momento.premio?.completo || undefined}>
       <div className="momento-escena" aria-hidden="true" style={{ "--accent": color } as CSSProperties}>
@@ -166,20 +172,24 @@ export function EscenaDelFan({ momento, slug, nombre, color }: { momento: Moment
 }
 
 /** Lo que ganó con este voto, y el campo para dejarle una frase a su favorito. */
-export function PremioDelFan({ momento, community, ranking, candidate, nombre, practica, alSalir }: {
+export function PremioDelFan({ momento, community, ranking, candidate, nombre, practica, alSalir, muestra }: {
   momento: Momento; community: string; ranking: string; candidate: string; nombre: string; practica: boolean; alSalir(): void;
+  /** Para la página de prueba: un fan inventado, sin invitación ni campo para escribir. */
+  muestra?: { address: string; apodo: string };
 }) {
   const todos = useTextos();
   const t = todos.momento;
   const m = todos.misiones;
-  const { address, member } = useWallet();
+  const wallet = useWallet();
+  const address = muestra?.address ?? wallet.address;
+  const member = muestra ? null : wallet.member;
   const id = useId();
   if (momento.fase !== "premio") return null;
   if (practica) return <p className="note">{t.practica}</p>;
   const { premio } = momento;
   return (
     <>
-      {!member && (
+      {!member && !muestra && (
         <p className="premio-invita">
           <PiezaDeMision pieza="evolve" etapa={1} size={56} quieta />
           <span>{t.invita} <Enlace href="/missions" onClick={alSalir}>{t.estanteria}</Enlace></span>

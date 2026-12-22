@@ -2577,6 +2577,14 @@ export const JA: Textos = {
   },
   /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
   fiestasPrueba: {
+    /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
+    momento: {
+      titulo: "投票のあと",
+      entrada: "あなたのアバターがパーティーに加わり、次に今回の成果が表示され、そのあとRanking Ribbonが続きます。サンプルデータです。ここでは投票されません。",
+      crece: "ピースが育つ",
+      termina: "ピースが完成する",
+      cerca: "あと少し",
+    },
     titulo: "お祝いのテストページ",
     entrada: "サイトのお祝いを、本番の前にすべて見られるページです。ここでは投票されません。票数は例です。",
     pausa: "このブラウザでは動きを止めています。節目のお祝いは静止画で表示され、ほかのお祝いは表示されません。動きのボタンはページ上部にあります。",

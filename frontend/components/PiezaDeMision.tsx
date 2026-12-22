@@ -18,7 +18,10 @@ export default function PiezaDeMision({ pieza, etapa, size = 96, quieta = false 
           opacity={t.opacity} strokeLinecap="round" strokeLinejoin="round"
           transform={t.dx != null || t.dy != null ? `translate(${t.dx ?? 0} ${t.dy ?? 0})` : undefined}
           className={t.anima && !quieta ? `mision-${t.anima}` : undefined}
-          style={t.anima && !quieta && t.retraso ? { animationDelay: `${t.retraso * -0.37}s` } : undefined}
+          style={t.anima && !quieta ? {
+            ...(t.retraso ? { animationDelay: `${t.retraso * -0.37}s` } : null),
+            ...(t.opacity != null ? { ["--o" as string]: t.opacity } : null),
+          } : undefined}
         />
       ))}
     </svg>
