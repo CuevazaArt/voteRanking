@@ -12,7 +12,7 @@ import PostuladoImagen from "./PostuladoImagen";
 // saber está, además, escrito fuera del dibujo.
 
 /** Los tres candidatos de ejemplo: dibujos propios del proyecto (lib/imagenes.ts). */
-export const EJEMPLO = { favorito: "axolotl", lider: "octopus", tercero: "hummingbird" } as const;
+export const EJEMPLO = { favorito: "axolotl", lider: "octopus", tercero: "jaguar" } as const;
 
 type Nombres = Record<string, string>;
 
@@ -40,25 +40,25 @@ export function EscenaDelVoto({ t, nombres }: { t: Textos["portada"]["bienvenida
     { slug: EJEMPLO.tercero, lugar: 3 },
   ];
   return (
-    <div className="escena" role="img" aria-label={t.descripcion}>
-      <div className="escena-telefono">
-        <span className="escena-muesca" />
+    <div className="bv-escena" role="img" aria-label={t.descripcion}>
+      <div className="bv-telefono">
+        <span className="bv-muesca" />
         <PostuladoImagen slug={EJEMPLO.favorito} size={84} />
         <strong>{nombres[EJEMPLO.favorito]}</strong>
-        <span className="escena-boton">{t.votar}</span>
+        <span className="bv-boton">{t.votar}</span>
         <small>{t.tuVoto}</small>
         <Cara />
       </div>
-      <Camino className="escena-camino" />
-      <div className="escena-podio">
-        <span className="escena-globo">{t.aUno}</span>
+      <Camino className="bv-camino" />
+      <div className="bv-podio">
+        <span className="bv-globo">{t.aUno}</span>
         {barras.map(({ slug, lugar }) => (
-          <div key={slug} className="escena-barra" data-lugar={lugar}>
-            <span className="escena-imagen">
+          <div key={slug} className="bv-barra" data-lugar={lugar}>
+            <span className="bv-imagen">
               <PostuladoImagen slug={slug} size={72} />
-              {slug === EJEMPLO.favorito && <span className="escena-mas">+1</span>}
+              {slug === EJEMPLO.favorito && <span className="bv-mas">+1</span>}
             </span>
-            <span className="escena-columna">
+            <span className="bv-columna">
               <b>{lugar}</b>
               <span>{nombres[slug]}</span>
             </span>
@@ -84,7 +84,7 @@ export function DiagramaDeWallet({ t, nombres }: { t: Textos["guia"]["diagrama"]
   return (
     <div className="dwallet" role="img" aria-label={t.descripcion}>
       <div className="dwallet-telefono">
-        <span className="escena-muesca" />
+        <span className="bv-muesca" />
         <small>{t.miWallet}</small>
         <svg className="dwallet-cartera" viewBox="0 0 96 60" aria-hidden="true" focusable="false">
           <rect x="2" y="2" width="84" height="56" rx="10" />
@@ -93,7 +93,7 @@ export function DiagramaDeWallet({ t, nombres }: { t: Textos["guia"]["diagrama"]
           <circle cx="75" cy="34" r="3.6" className="tinta" />
         </svg>
         <strong>{t.yoVoto(favorito)}</strong>
-        <span className="escena-boton">{t.firmar}</span>
+        <span className="bv-boton">{t.firmar}</span>
         <small>{t.fuiYo}</small>
         <Cara />
       </div>

@@ -18,7 +18,7 @@ Entre el teatro y el gran ranking va la sección de bienvenida (`components/Bien
 - La tercera razón ("You keep something") habla de la estantería de las misiones ([MISIONES.md](MISIONES.md)), que ya existe.
 - La segunda dice "Today, on its test network": mientras el sitio viva en la Testnet, hay que decirlo.
 - Se puede plegar con "Hide the welcome". El navegador lo recuerda (`lib/bienvenida.ts`, clave `vr-bienvenida`) y quien vuelve la encuentra plegada, con el título y el botón "How voteRanking works".
-- Provisional: el titular, las cuatro razones, los tres candidatos del ejemplo (ajolote, pulpo y colibrí, dibujos propios) y que la sección vaya abierta para todos la primera vez.
+- Provisional: el titular, las cuatro razones, los tres candidatos del ejemplo (ajolote, pulpo y jaguar, dibujos propios) y que la sección vaya abierta para todos la primera vez.
 
 ## 2. La diversión primero, la wallet después (provisional)
 

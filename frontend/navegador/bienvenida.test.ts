@@ -104,8 +104,8 @@ test("la portada dice por qué votar antes de la mesa de votación", async () =>
     // Cuatro razones, tres pasos, el dibujo con su descripción y los dos botones.
     assert.equal(await b.locator(".bienvenida-razones li").count(), 4);
     assert.equal(await b.locator(".bienvenida-pasos li").count(), 3);
-    assert.match((await b.locator(".escena").getAttribute("aria-label")) ?? "", /axolotl/i);
-    assert.equal(await b.locator(".escena .pimg").count(), 4);
+    assert.match((await b.locator(".bv-escena").getAttribute("aria-label")) ?? "", /axolotl/i);
+    assert.equal(await b.locator(".bv-escena .pimg").count(), 4);
     assert.equal(await b.locator(".bienvenida-acciones a").count(), 2);
     // Va antes de la mesa de votación.
     const antes = await p.evaluate(() => {
@@ -269,7 +269,7 @@ test("la guía empieza con el dibujo de la wallet y cumple WCAG 2.2 AA", async (
   await conPagina(ESCRITORIO, "/en/guide/wallet", async (p) => {
     const d = p.locator(".guide section.diagrama");
     await d.waitFor({ state: "visible" });
-    assert.equal(await d.locator("h2").innerText(), "Your wallet writes. The blockchain remembers.");
+    assert.match(await d.locator("h2").innerText(), /^Your wallet writes\.\s+The blockchain remembers\.$/);
     assert.match((await d.locator(".dwallet").getAttribute("aria-label")) ?? "", /secret key stays on the phone/i);
     assert.match(await d.locator(".diagrama-trampa").innerText(), /it's a trap/);
     // El dibujo va antes de las ocho palabras, que siguen escritas como texto.
