@@ -1,0 +1,145 @@
+/* Los disfraces de temporada (lib/disfraces.ts, docs/DISFRACES.md).
+   Decisión de Juan del 21 de diciembre de 2026: "Base neutra y temporadas".
+   La base (app/globals.css) se queda todo el año: noche, colores vivos y
+   confeti. Aquí va lo que cambia con el disfraz que el guion puso en
+   <html data-disfraz="…">: la guirnalda, el cielo, el listón del Ranking
+   Ribbon y el marco de los dibujos. Un disfraz nunca cambia un color de
+   texto: el contraste es el de la base. */
+
+/* ---- La guirnalda (components/Banderines.tsx) ---- */
+.banderines {
+  position: relative; display: flex; gap: 10px; justify-content: center;
+  height: 66px; margin: 0 -16px 14px; padding-top: 4px; overflow: hidden;
+}
+/* El hilo del que cuelga todo. */
+.banderines::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 2px;
+  background: color-mix(in srgb, var(--text) 70%, transparent);
+}
+.banderines svg { flex: none; transform-origin: 50% 0; }
+.banderines svg:nth-child(3n + 1) { animation-delay: -1.3s; }
+.banderines svg:nth-child(3n + 2) { animation-delay: -2.9s; animation-duration: 5.4s; }
+/* Se mecen del hilo: banderines, papel picado, antifaces, caquis. */
+.banderines[data-gesto="mecer"] svg { animation: mecer 4.6s ease-in-out infinite alternate; }
+@keyframes mecer {
+  from { transform: rotate(-3.5deg); }
+  to { transform: rotate(3.5deg); }
+}
+/* Titilan como focos, cada uno con el color de su vidrio. Suave: nunca un destello. */
+.banderines[data-gesto="titilar"] svg {
+  filter: drop-shadow(0 0 6px currentColor); animation: titilar 2.6s ease-in-out infinite alternate;
+}
+.banderines[data-gesto="titilar"] svg:nth-child(3n + 2) { animation-duration: 3.4s; }
+@keyframes titilar {
+  from { opacity: 0.62; filter: drop-shadow(0 0 2px currentColor); }
+  to { opacity: 1; filter: drop-shadow(0 0 9px currentColor); }
+}
+/* Flotan: flores, murciélagos y fantasmas. */
+.banderines[data-gesto="flotar"] svg { animation: flotar 3.8s ease-in-out infinite alternate; }
+@keyframes flotar {
+  from { transform: translateY(-1px) rotate(-4deg); }
+  to { transform: translateY(4px) rotate(4deg); }
+}
+/* El servidor manda la guirnalda de la base; si la página lleva otro disfraz,
+   se esconde hasta que llega la suya. Así no se ve el cambio de ropa. */
+html[data-disfraz="winter-lights"] .banderines:not(.banderines-muestra):not([data-de="winter-lights"]),
+html[data-disfraz="carnival"] .banderines:not(.banderines-muestra):not([data-de="carnival"]),
+html[data-disfraz="hanami"] .banderines:not(.banderines-muestra):not([data-de="hanami"]),
+html[data-disfraz="verbena"] .banderines:not(.banderines-muestra):not([data-de="verbena"]),
+html[data-disfraz="harvest-moon"] .banderines:not(.banderines-muestra):not([data-de="harvest-moon"]),
+html[data-disfraz="halloween"] .banderines:not(.banderines-muestra):not([data-de="halloween"]),
+html[data-disfraz="base"] .banderines:not(.banderines-muestra):not([data-de="base"]) { visibility: hidden; }
+
+/* ---- El cielo y el listón de cada disfraz ----
+   --cielo-brillo y --cielo-alto: las dos luces del fondo (body, globals.css).
+   --liston: los colores del listón del Ranking Ribbon (.cinta-banda). */
+html[data-disfraz="winter-lights"] {
+  --cielo-brillo: rgba(95, 180, 255, 0.16); --cielo-alto: #26265e;
+  --liston: linear-gradient(90deg, #2fd6c3, #5fb4ff 30%, #fff4e4 52%, #ff5fa8 76%, #ffb52e);
+}
+html[data-disfraz="carnival"] {
+  --cielo-brillo: rgba(255, 181, 46, 0.14); --cielo-alto: #3a2459;
+  --liston: linear-gradient(90deg, #ff5fa8, #ffb52e 22%, #bde84a 42%, #2fd6c3 62%, #5fb4ff 80%, #b794ff);
+}
+html[data-disfraz="hanami"] {
+  --cielo-brillo: rgba(255, 194, 221, 0.17); --cielo-alto: #3a2757;
+  --liston: linear-gradient(90deg, #ffc2dd, #ff5fa8 45%, #b794ff);
+}
+html[data-disfraz="harvest-moon"] {
+  --cielo-brillo: rgba(255, 181, 46, 0.2); --cielo-alto: #2c2452;
+  --liston: linear-gradient(90deg, #ffb52e, #ff8a4c 40%, #ff5fa8 75%, #b794ff);
+}
+html[data-disfraz="halloween"] {
+  --cielo-brillo: rgba(255, 138, 76, 0.15); --cielo-alto: #2f2059;
+  --liston: linear-gradient(90deg, #ff8a4c, #ffb52e 28%, #b794ff 60%, #bde84a);
+}
+/* Luces de invierno: nieve quieta en lugar de estrellas. */
+html[data-disfraz="winter-lights"] body::before {
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, rgba(255, 244, 228, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 33% 72%, rgba(255, 244, 228, 0.55), transparent),
+    radial-gradient(2.5px 2.5px at 58% 26%, rgba(255, 244, 228, 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 76% 64%, rgba(255, 244, 228, 0.6), transparent),
+    radial-gradient(2px 2px at 88% 12%, rgba(95, 180, 255, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 46% 90%, rgba(255, 244, 228, 0.5), transparent),
+    radial-gradient(2.5px 2.5px at 22% 48%, rgba(255, 244, 228, 0.5), transparent),
+    radial-gradient(1.5px 1.5px at 66% 44%, rgba(47, 214, 195, 0.55), transparent),
+    radial-gradient(2px 2px at 5% 82%, rgba(255, 244, 228, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 94% 52%, rgba(255, 244, 228, 0.5), transparent);
+  background-size: 360px 360px;
+}
+/* Cerezos en flor: el cielo se llena de motas rosas. */
+html[data-disfraz="hanami"] body::before {
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, rgba(255, 194, 221, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 33% 72%, rgba(255, 244, 228, 0.4), transparent),
+    radial-gradient(2.5px 2.5px at 58% 26%, rgba(255, 95, 168, 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 76% 64%, rgba(255, 194, 221, 0.6), transparent),
+    radial-gradient(2px 2px at 88% 12%, rgba(255, 194, 221, 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 46% 90%, rgba(255, 244, 228, 0.35), transparent),
+    radial-gradient(2px 2px at 22% 48%, rgba(255, 95, 168, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 66% 44%, rgba(255, 194, 221, 0.5), transparent);
+}
+
+/* ---- El marco de los dibujos (components/PostuladoImagen.tsx) ----
+   Los dibujos propios y los emblemas se trazaron como hojas de papel picado
+   con una ventana redonda (herramientas/imagenes/lienzo.py). Esa hoja es de
+   Verbena: en la base y en los demás disfraces se ve solo la ventana, como un
+   medallón con un aro del color del postulado. Es un recorte del mismo
+   archivo: la ventana mide 86 de radio y está en (120, 110) de una caja de
+   240; el aro llega a 95. Se usan `translate` y `scale` sueltos para no
+   pisar las animaciones que mueven la imagen con `transform`. */
+html:not([data-disfraz="verbena"]) .pimg {
+  clip-path: circle(39.6% at 50% 45.83%);
+  transform-origin: 50% 45.83%; translate: 0 4.17%; scale: 1.263;
+}
+
+/* ---- El probador de /identity (components/Disfraz.tsx) ---- */
+.probador { margin-top: 14px; }
+.probador-lista { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.probador-opcion {
+  position: relative; display: grid; gap: 2px; align-content: start; padding: 10px 12px 12px;
+  border: 2px solid var(--line); border-radius: 16px; background: var(--panel); cursor: pointer;
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease), transform 0.15s var(--ease);
+}
+.probador-opcion:hover { transform: translateY(-2px); background: var(--panel-2); }
+.probador-opcion input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.probador-opcion:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+.probador-opcion[data-puesto] { border-color: var(--gold); background: var(--panel-2); }
+/* El puesto lleva palomita además del borde: el color no es la única señal. */
+.probador-opcion[data-puesto]::after {
+  content: "✓"; position: absolute; top: 8px; right: 10px; display: grid; place-items: center;
+  width: 24px; height: 24px; border-radius: 50%; background: var(--gold); color: var(--tinta); font-weight: 800; font-size: 0.9rem;
+}
+.probador-muestra { display: block; height: 58px; overflow: hidden; pointer-events: none; }
+.probador-muestra .banderines { height: 66px; margin: 0; gap: 2px; justify-content: flex-start; transform: scale(0.78); transform-origin: 0 0; width: 128%; }
+.probador-hoy {
+  justify-self: start; margin-top: 4px; padding: 1px 9px; border-radius: 999px;
+  background: var(--lima); color: var(--tinta); font-size: 0.78rem; font-weight: 800;
+}
+.probador-dice { margin: 14px 0 8px; font-weight: 700; }
+
+@media (forced-colors: active) {
+  .probador-opcion[data-puesto] { outline: 3px solid Highlight; }
+  .probador-hoy { border: 1px solid CanvasText; }
+}

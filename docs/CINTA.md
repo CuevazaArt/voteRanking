@@ -32,8 +32,39 @@ Está en la página de cada ranking con temporada abierta, debajo de la tabla (`
 Arrastrar nunca es la única manera (WCAG 2.5.7). Cada movimiento se anuncia al lector de pantalla y se puede deshacer.
 
 - **Sonido:** cada lugar es una tecla; entre más arriba, más aguda. El primer lugar suena con un acorde. Obedece al botón de sonido de la cabecera.
-- **Vibración:** solo donde el navegador la tiene. **Safari en iPhone no la ofrece**: ahí el tacto es movimiento y sonido.
-- **Animaciones en pausa:** las piezas llegan a su lugar sin volar, y no vibra.
+- **Animaciones en pausa:** las piezas llegan a su lugar sin volar, sin chispas, y no vibra.
+
+### El aspecto, el tacto y el jugo (punto 3, 22 de diciembre de 2026)
+
+Su boceto pide "Diseño con haptico y jugo". Esto es lo que se ve, se oye y se siente; no cambia qué significa soltar, el conteo ni el precio.
+
+| Momento | Qué pasa |
+| --- | --- |
+| En reposo | El listón es de raso tejido, con pespunte en las orillas y un destello que lo recorre. Sale de una **roseta de premio** del lado de lo mejor y termina cortado en pico. Sus colores cambian con el disfraz de la temporada ([DISFRACES.md](DISFRACES.md)) |
+| Cada pieza | Lleva un brillo de esmalte. Los tres primeros lugares llevan medalla; los demás, su número en una pastilla del color de la pieza |
+| Al levantarla | Sube, crece y la rodea un resplandor de su color. En el listón queda su hueco, que respira |
+| Al llevarla | Se inclina hacia donde va, las vecinas le abren lugar y el número de cada una salta al cambiar: la fila hace la ola |
+| Al soltarla | Cae con peso y se aplasta contra el listón, saltan chispas de detrás de ella, una onda corre por el listón y las dos vecinas se hacen a un lado |
+| En el primer lugar | Más chispas, doradas, y la roseta gira |
+| En la orilla | Si se le pide ir más allá, la pieza dice que no con una sacudida |
+| Al buscar | La cinta baja la luz y la pieza hallada queda bajo el reflector |
+
+**El tacto** (`lib/tacto.ts`): cada gesto tiene su vibración, corta y distinta, para saber qué pasó sin mirar.
+
+| Gesto | Vibración (milisegundos: vibra, calla, vibra) |
+| --- | --- |
+| Levantar | 12 |
+| Pasar sobre otro lugar | 5 |
+| Soltar | 18, 28, 8 |
+| Caer en el primer lugar | 20, 36, 26, 36, 44 |
+| Topar con la orilla | 34 |
+| Regresar a donde estaba | 8, 44, 8 |
+
+- Ninguna dura más de 200 ms ni tiene un pulso de más de 60 ms; una prueba lo vigila.
+- Solo vibra donde el navegador la tiene. **Safari en iPhone no la ofrece**: ahí el tacto es movimiento y sonido.
+- Son **provisionales**: el proyecto de háptica de todo el sitio sigue esperando la evaluación de Juan (15 de diciembre: "dejemos pendiente el haptico para despues pero documenta su proyecto"). Estos son solo los de la cinta.
+
+**Después de votar** (punto 42): la cámara lleva una viñeta de reflector, el favorito late y su marca rebota al quedar la cinta entera.
 - Una pieza que entró al ranking después de guardar la cinta va al final, con la marca "New". Quien salió ya no se dibuja.
 
 ## 4. Dónde se guarda
@@ -62,5 +93,5 @@ Dura menos de cinco segundos. Un toque la termina, y otro la repite. Con menos m
 ## 6. Lo que falta
 
 - Probarla en teléfonos de verdad: la vibración en Android, y arrastrar en Safari de iPhone.
-- El dibujo final (bloque 1). El listón y las piezas usan lo que el sitio ya tenía.
+- Sentir el jugo y la vibración en un teléfono: se revisó en capturas y con pruebas en Chromium, no con la mano.
 - Los textos en japonés, coreano, portugués y alemán son borradores sin revisión nativa.

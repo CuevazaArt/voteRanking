@@ -1,4 +1,5 @@
 import Banderines from "@/components/Banderines";
+import Probador from "@/components/Disfraz";
 import Marca from "@/components/Marca";
 import PostuladoImagen from "@/components/PostuladoImagen";
 import SonidosDeMuestra from "@/components/SonidosDeMuestra";
@@ -27,11 +28,13 @@ const CON_EMBLEMA = [
   "blue", "spiral", "pi", "dragon", "silence", "spring", "friday", "sunday",
 ] as const;
 
-// La muestra viva de la identidad "Verbena" (docs/IDENTIDAD.md): todo lo que
-// se ve aquí sale de las mismas piezas que usa el resto del sitio.
+// La muestra viva de la identidad (docs/IDENTIDAD.md): todo lo que se ve aquí
+// sale de las mismas piezas que usa el resto del sitio. Trae el probador de
+// los disfraces de temporada (docs/DISFRACES.md).
 export default async function Identidad({ params }: { params: Params }) {
   const { lang } = await params;
-  const t = textos(lang).identidad;
+  const todos = textos(lang);
+  const t = todos.identidad;
   return (
     <article className="identidad">
       <Banderines />
@@ -42,6 +45,12 @@ export default async function Identidad({ params }: { params: Params }) {
         <h2 id="id-marca">{t.marca.titulo}</h2>
         <p className="id-marca"><Marca /> voteRanking</p>
         <p className="note">{t.marca.nota}</p>
+      </section>
+
+      <section className="card" aria-labelledby="id-disfraces">
+        <h2 id="id-disfraces">{todos.disfraces.titulo}</h2>
+        <p className="note">{todos.disfraces.entrada}</p>
+        <Probador />
       </section>
 
       <section className="card" aria-labelledby="id-colores">

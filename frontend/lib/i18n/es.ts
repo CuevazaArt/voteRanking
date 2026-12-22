@@ -1694,16 +1694,16 @@ export const ES = {
 
   /** La página de muestra de la identidad "Verbena". */
   identidad: {
-    titulo: "Identidad: Verbena",
+    titulo: "Así se ve y así suena",
     descripcion:
       "Cómo se ve y cómo suena voteRanking: los colores, la letra, la marca, los sonidos y las imágenes propias.",
-    encabezado: "Verbena: así se ve y así suena voteRanking",
+    encabezado: "Así se ve y así suena voteRanking",
     entrada:
-      "Una noche de feria: papel picado, banderines y una marimba. Esta página es la muestra de la identidad. "
-      + "Lo que ves y oyes aquí es lo mismo que usa todo el sitio.",
+      "Cielo de noche, colores vivos y confeti todo el año. Encima va un disfraz que cambia con la temporada. "
+      + "Esta página es la muestra: lo que ves y oyes aquí es lo mismo que usa todo el sitio.",
     marca: {
       titulo: "La marca",
-      nota: "Un podio de papel picado: tres barras con los colores de los tres primeros lugares.",
+      nota: "Un podio con gemas: tres barras, y la más alta, la del primer lugar, al centro.",
     },
     colores: {
       titulo: "Los colores",
@@ -1711,10 +1711,10 @@ export const ES = {
         noche: "Noche",
         noche2: "Noche alta",
         papel: "Papel",
-        cempasuchil: "Cempasúchil",
+        cempasuchil: "Oro",
         turquesa: "Turquesa",
         rosa: "Rosa",
-        jacaranda: "Jacaranda",
+        jacaranda: "Violeta",
         lima: "Lima",
       },
       usos: {
@@ -1987,14 +1987,45 @@ export const ES = {
     imagenes: {
       titulo: "Las imágenes propias",
       nota: (n: number) =>
-        `Dibujos originales del proyecto, como hojas de papel picado con una ventana redonda. Estos son los primeros ${n}.`,
+        `Dibujos originales del proyecto, cada uno en un medallón redondo. El disfraz les cambia el marco. Estos son los primeros ${n}.`,
     },
     emblemas: {
       titulo: "Los emblemas",
       nota:
-        "Mientras un postulado no tiene dibujo, lleva un emblema: la misma hoja de papel con una roseta "
+        "Mientras un postulado no tiene dibujo, lleva un emblema: un medallón con una roseta "
         + "recortada que sale de su nombre. El mismo postulado lleva siempre el mismo emblema.",
     },
+  },
+
+  /** Los disfraces de temporada (docs/DISFRACES.md) y su probador en /identity. */
+  disfraces: {
+    titulo: "El guardarropa",
+    entrada:
+      "El sitio conserva todo el año su cielo de noche, sus colores vivos y su confeti. Con la temporada cambia "
+      + "el disfraz: la guirnalda, el cielo, el listón de tu Ranking Ribbon y el marco de los dibujos.",
+    grupo: "Pruébate un disfraz",
+    nombres: {
+      base: "Noche de confeti",
+      "winter-lights": "Luces de invierno",
+      carnival: "Carnaval",
+      hanami: "Cerezos en flor",
+      verbena: "Verbena",
+      "harvest-moon": "Luna de cosecha",
+      halloween: "Halloween",
+    },
+    fechas: {
+      base: "El resto del año",
+      "winter-lights": "Del 1 de diciembre al 6 de enero",
+      carnival: "Febrero",
+      hanami: "Del 15 de marzo al 20 de abril",
+      verbena: "Septiembre",
+      "harvest-moon": "Del 1 al 14 de octubre",
+      halloween: "Del 15 al 31 de octubre",
+    },
+    hoy: "El de hoy",
+    deHoy: (nombre: string) => `Hoy el sitio lleva ${nombre}.`,
+    probando: (nombre: string) => `Te estás probando ${nombre}, solo en este navegador.`,
+    volver: "Volver al disfraz de hoy",
   },
 
   /**

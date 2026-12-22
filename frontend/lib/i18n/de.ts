@@ -1695,16 +1695,16 @@ export const DE: Textos = {
 
   /** La página de muestra de la identidad "Verbena". */
   identidad: {
-    titulo: "Identität: Verbena",
+    titulo: "Aussehen und Klang",
     descripcion:
       "So sieht voteRanking aus, und so klingt es: die Farben, die Schrift, das Logo, die Töne und die eigenen Bilder.",
-    encabezado: "Verbena: So sieht voteRanking aus, und so klingt es",
+    encabezado: "So sieht voteRanking aus, und so klingt es",
     entrada:
-      "Eine Nacht auf dem Volksfest: Papel picado (bunte Fähnchen aus Scherenschnitt-Papier), Wimpel und eine "
-      + "Marimba. Diese Seite zeigt die Identität. Was du hier siehst und hörst, nutzt die ganze Website genauso.",
+      "Nachthimmel, leuchtende Farben und Konfetti das ganze Jahr. Darüber kommt ein Kostüm, das mit der Jahreszeit "
+      + "wechselt. Diese Seite ist das Schaufenster: Was du hier siehst und hörst, nutzt die ganze Website genauso.",
     marca: {
       titulo: "Das Logo",
-      nota: "Ein Podium aus Papel picado: drei Balken in den Farben der ersten drei Plätze.",
+      nota: "Ein Podium mit Edelsteinen: drei Balken, der höchste in der Mitte ist der 1. Platz.",
     },
     colores: {
       titulo: "Die Farben",
@@ -1712,10 +1712,10 @@ export const DE: Textos = {
         noche: "Nacht",
         noche2: "Tiefe Nacht",
         papel: "Papier",
-        cempasuchil: "Cempasúchil",
+        cempasuchil: "Gold",
         turquesa: "Türkis",
         rosa: "Rosa",
-        jacaranda: "Jacaranda",
+        jacaranda: "Violett",
         lima: "Limette",
       },
       usos: {
@@ -1988,14 +1988,45 @@ export const DE: Textos = {
     imagenes: {
       titulo: "Die eigenen Bilder",
       nota: (n: number) =>
-        `Originalzeichnungen des Projekts, wie Blätter aus Papel picado mit einem runden Fenster. Das sind die ersten ${n}.`,
+        `Originalzeichnungen des Projekts, jede in einem runden Medaillon. Das Kostüm ändert den Rahmen. Das sind die ersten ${n}.`,
     },
     emblemas: {
       titulo: "Die Embleme",
       nota:
-        "Solange ein Kandidat keine Zeichnung hat, trägt er ein Emblem: dasselbe Papierblatt mit einer "
+        "Solange ein Kandidat keine Zeichnung hat, trägt er ein Emblem: ein Medaillon mit einer "
         + "ausgeschnittenen Rosette, die aus seinem Namen entsteht. Derselbe Kandidat trägt immer dasselbe Emblem.",
     },
+  },
+
+  /** Los disfraces de temporada (docs/DISFRACES.md) y su probador en /identity. */
+  disfraces: {
+    titulo: "Die Garderobe",
+    entrada:
+      "Das ganze Jahr behält die Website ihren Nachthimmel, ihre leuchtenden Farben und ihr Konfetti. Mit der Jahreszeit "
+      + "wechselt das Kostüm: die Girlande, der Himmel, das Band deines Ranking Ribbon und der Rahmen der Zeichnungen.",
+    grupo: "Probier ein Kostüm an",
+    nombres: {
+      base: "Konfettinacht",
+      "winter-lights": "Winterlichter",
+      carnival: "Karneval",
+      hanami: "Kirschblüte",
+      verbena: "Verbena",
+      "harvest-moon": "Erntemond",
+      halloween: "Halloween",
+    },
+    fechas: {
+      base: "Der Rest des Jahres",
+      "winter-lights": "1. Dezember bis 6. Januar",
+      carnival: "Februar",
+      hanami: "15. März bis 20. April",
+      verbena: "September",
+      "harvest-moon": "1. bis 14. Oktober",
+      halloween: "15. bis 31. Oktober",
+    },
+    hoy: "Das von heute",
+    deHoy: (nombre: string) => `Heute trägt die Website ${nombre}.`,
+    probando: (nombre: string) => `Du probierst gerade ${nombre} an, nur in diesem Browser.`,
+    volver: "Zurück zum Kostüm von heute",
   },
 
   permanencia: {

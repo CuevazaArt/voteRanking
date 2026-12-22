@@ -1645,15 +1645,15 @@ export const JA: Textos = {
 
   /** La página de muestra de la identidad "Verbena". */
   identidad: {
-    titulo: "アイデンティティ：Verbena",
+    titulo: "見た目と音",
     descripcion: "voteRankingの見た目と音：色、書体、ロゴ、サウンド、オリジナルのイラスト。",
-    encabezado: "Verbena：voteRankingの見た目と音",
+    encabezado: "voteRankingの見た目と音",
     entrada:
-      "お祭りの夜。パペルピカド（メキシコの切り紙飾り）、旗飾り、そしてマリンバ。このページはアイデンティティの見本です。"
+      "一年じゅう、夜空と鮮やかな色と紙ふぶき。その上に、季節ごとに変わる衣装をまといます。このページはその見本です。"
       + "ここで見えるもの、聞こえるものは、サイト全体で使っているものと同じです。",
     marca: {
       titulo: "ロゴ",
-      nota: "パペルピカドの表彰台：上位3つの色をまとった3本のバーです。",
+      nota: "宝石をあしらった表彰台：3本のバーで、まんなかのいちばん高いバーが1位です。",
     },
     colores: {
       titulo: "色",
@@ -1661,10 +1661,10 @@ export const JA: Textos = {
         noche: "夜",
         noche2: "夜更け",
         papel: "紙",
-        cempasuchil: "センパスーチル",
+        cempasuchil: "ゴールド",
         turquesa: "ターコイズ",
         rosa: "ローズ",
-        jacaranda: "ジャカランダ",
+        jacaranda: "バイオレット",
         lima: "ライム",
       },
       usos: {
@@ -1936,14 +1936,45 @@ export const JA: Textos = {
     imagenes: {
       titulo: "オリジナルのイラスト",
       nota: (n: number) =>
-        `プロジェクトのオリジナルのイラストです。丸い窓のあるパペルピカドの紙のように描いています。これは最初の${n}点です。`,
+        `プロジェクトのオリジナルのイラストです。ひとつずつ丸いメダルに収めています。衣装によって枠が変わります。これは最初の${n}点です。`,
     },
     emblemas: {
       titulo: "エンブレム",
       nota:
-        "イラストがまだない候補には、エンブレムが付きます。同じ紙に、名前から生まれる花形の模様を切り抜いたものです。"
+        "イラストがまだない候補には、エンブレムが付きます。名前から生まれる花形の模様を切り抜いたメダルです。"
         + "同じ候補には、いつも同じエンブレムが付きます。",
     },
+  },
+
+  /** Los disfraces de temporada (docs/DISFRACES.md) y su probador en /identity. */
+  disfraces: {
+    titulo: "衣装部屋",
+    entrada:
+      "サイトは一年じゅう、夜空と鮮やかな色と紙ふぶきをそのまま保ちます。季節で変わるのは衣装です。 "
+      + "ガーランド、空、Ranking Ribbonのリボン、イラストの枠が変わります。",
+    grupo: "衣装を試着する",
+    nombres: {
+      base: "紙ふぶきの夜",
+      "winter-lights": "冬のイルミネーション",
+      carnival: "カーニバル",
+      hanami: "お花見",
+      verbena: "Verbena",
+      "harvest-moon": "中秋の名月",
+      halloween: "ハロウィン",
+    },
+    fechas: {
+      base: "それ以外の季節",
+      "winter-lights": "12月1日〜1月6日",
+      carnival: "2月",
+      hanami: "3月15日〜4月20日",
+      verbena: "9月",
+      "harvest-moon": "10月1日〜14日",
+      halloween: "10月15日〜31日",
+    },
+    hoy: "今日の衣装",
+    deHoy: (nombre: string) => `今日のサイトの衣装は「${nombre}」です。`,
+    probando: (nombre: string) => `「${nombre}」を試着中です。このブラウザだけに表示されます。`,
+    volver: "今日の衣装に戻す",
   },
 
   permanencia: {
