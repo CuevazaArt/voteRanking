@@ -1454,6 +1454,34 @@ export const ES = {
       sinTexto: "Sin texto",
       detalle: (motivos: string) => `Motivos: ${motivos}. Autor: {autor}.`,
     },
+    /** Los reportes de un toque, solo para el equipo (docs/REPORTE_RAPIDO.md). */
+    senales: {
+      titulo: "Señales rápidas",
+      nota: (dias: number) => `Reportes de un toque. Cuentan personas, no toques, y no ocultan nada. Se borran a los ${cuenta(dias, "día", "días")}.`,
+      apagado: "El botón Reportar está apagado.",
+      resumen: (personas: number, cosas: number) => `${cuenta(personas, "persona", "personas")} en las últimas 24 horas. ${cuenta(cosas, "cosa", "cosas")} por mirar.`,
+      vacio: "No hay señales por mirar.",
+      /** `{que}` llega como pieza. */
+      tipos: {
+        ranking: "Ranking: {que}", candidate: "Candidato: {que}", thread: "Hilo: {que}", post: "Mensaje en: {que}", image: "Imagen: {que}",
+      },
+      personas: (n: number, dia: number, hora: number) => `${cuenta(n, "persona", "personas")}: ${numero(dia)} en las últimas 24 horas, ${numero(hora)} en la última hora`,
+      sinCuenta: (n: number) => `${numero(n)} sin cuenta (cuentan una vez por día)`,
+      autor: "Autor: {autor}",
+      otras: (n: number) => (n === 1 ? "1 cosa más del mismo autor tiene señales" : `${numero(n)} cosas más del mismo autor tienen señales`),
+      formales: (n: number) => `${cuenta(n, "reporte", "reportes")} con motivo, en “Por revisar”`,
+      /** `{origen}` llega como pieza. */
+      mismoOrigen: (n: number) => `A ${cuenta(n, "wallet", "wallets")} de las que reportan las fondeó {origen}. Puede ser un grupo.`,
+      origenDelAutor: (n: number) => `${cuenta(n, "wallet comparte", "wallets comparten")} cuenta de origen con el autor.`,
+      sinLeer: (n: number) => `Falta leer el origen de ${cuenta(n, "wallet", "wallets")}. Se lee abajo, en “Granjas de wallets”.`,
+      quienes: (n: number) => (n === 1 ? "La wallet que lo reportó" : `Las ${numero(n)} wallets que lo reportaron`),
+      sancionada: "expulsada",
+      mas: (n: number) => `y ${numero(n)} más`,
+      detalle: (idiomas: string, paginas: string) => [idiomas && `Idiomas: ${idiomas}.`, paginas && `Páginas: ${paginas}.`].filter(Boolean).join(" "),
+      cuando: (primero: string, ultimo: string) => `Primera: ${primero}. Última: ${ultimo}.`,
+      yaOculto: "Ya está oculto",
+      revisado: "Marcar como visto",
+    },
     /** Granjas de wallets: quien finge ser muchos (docs/SANCIONES.md). */
     sanciones: {
       titulo: "Granjas de wallets",
@@ -2299,6 +2327,17 @@ export const ES = {
       mas: "Ver más antiguos",
       fallo: "No se pudo cargar la bandeja.",
     },
+  },
+
+  /** El reporte de un toque (docs/REPORTE_RAPIDO.md): el botón solo cambia de palabra. */
+  reporte: {
+    boton: "Reportar",
+    enviado: "Enviado",
+    /** Para el lector de pantalla: qué se reporta, cuando no es un candidato con nombre. */
+    esteRanking: "este ranking",
+    /** El reporte del foro que pide un motivo, para que no se confunda con el de un toque. */
+    conMotivo: "Reportar con motivo",
+    contacto: "¿Necesitas respuesta? {contacto:Escríbenos}.",
   },
 
   /** Comentarios en cada ranking (docs/COMENTARIOS.md). Viven en el foro y se moderan igual. */

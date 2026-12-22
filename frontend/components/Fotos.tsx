@@ -5,6 +5,7 @@ import {
   enEspera, LARGO_DE_DESCRIPCION, ofrece, revisarArchivo, type ImagenDeFan, type MiFoto, type OfertaDeImagenes,
 } from "@/lib/fotos";
 import type { Member, Post } from "@/lib/forum";
+import BotonDeReporte from "./BotonDeReporte";
 import Identidad from "./Identidad";
 import { useDecir, useTextos } from "./Idioma";
 import { useWallet } from "./WalletProvider";
@@ -278,6 +279,7 @@ function Lamina({ imagen, autor, propia }: { imagen: ImagenDeFan; autor: string;
       <figcaption>
         <span className="fan-art-tag">{t.arte.etiqueta}</span> <Identidad address={autor} />
         {espera && <span className="note">{propia ? t.arte.espera : t.arte.esperaEquipo}</span>}
+        {!espera && !propia && <BotonDeReporte que={{ kind: "image", id: imagen.id }} sobre={imagen.alt || t.arte.etiqueta} />}
       </figcaption>
     </figure>
   );

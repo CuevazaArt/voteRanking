@@ -40,6 +40,14 @@ log = logging.getLogger(__name__)
 MIN_CLUSTER = 3
 # Cuántos orígenes se leen de la cadena en cada pasada, para no saturar el nodo.
 FUNDERS_PER_REFRESH = 25
+# Wallets de quien ya se quiere saber el origen: las que votaron y las que
+# usaron el reporte de un toque (quick_reports.py).
+_KNOWN_WALLETS = (
+    "(SELECT chain, address, first_seen_at FROM wallets UNION ALL "
+    " SELECT m.chain, m.address, m.created_at FROM forum_members m "
+    " WHERE EXISTS (SELECT 1 FROM quick_reports q WHERE q.member_id = m.id) "
+    " AND NOT EXISTS (SELECT 1 FROM wallets v WHERE v.chain = m.chain AND v.address = m.address))"
+)
 # Cuántos grupos y wallets por grupo se muestran.
 MAX_CLUSTERS = 50
 MAX_WALLETS_SHOWN = 40
@@ -154,7 +162,7 @@ class Sanctions:
                 (self.chain,),
             ).fetchall()
             pending = conn.execute(
-                "SELECT count(*) AS n FROM wallets w WHERE w.chain = %s AND NOT EXISTS "
+                f"SELECT count(*) AS n FROM {_KNOWN_WALLETS} w WHERE w.chain = %s AND NOT EXISTS "
                 "(SELECT 1 FROM wallet_funders f WHERE f.chain = w.chain AND f.address = w.address)",
                 (self.chain,),
             ).fetchone()["n"]
@@ -178,13 +186,13 @@ class Sanctions:
 
     def refresh_funders(self, actor: dict | None, limit: int = FUNDERS_PER_REFRESH,
                         now: datetime | None = None) -> dict:
-        """Lee de la cadena quién fondeó a las wallets que votaron y aún no se sabe."""
+        """Lee de la cadena quién fondeó a las wallets que votaron o reportaron y aún no se sabe."""
         self.forum._require(actor, "moderator", now)
         if self.fetch_account_tx is None:
             raise ForumError(503, "chain_unavailable", "This server can't read the chain right now")
         with self.pool.connection() as conn:
             todo = [r["address"] for r in conn.execute(
-                "SELECT w.address FROM wallets w WHERE w.chain = %s AND NOT EXISTS "
+                f"SELECT w.address FROM {_KNOWN_WALLETS} w WHERE w.chain = %s AND NOT EXISTS "
                 "(SELECT 1 FROM wallet_funders f WHERE f.chain = w.chain AND f.address = w.address) "
                 "ORDER BY w.first_seen_at LIMIT %s",
                 (self.chain, max(1, min(limit, 100))),
