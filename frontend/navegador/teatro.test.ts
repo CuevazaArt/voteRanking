@@ -131,6 +131,55 @@ const abre = async (p: Page) => {
   await p.waitForTimeout(300);
 };
 
+/** La esquina de la marimba no tapa nada que se lea o se toque: su rincón es el de lib/teatro/marimba.ts. */
+async function rinconLibre(p: Page) {
+  const choca = await p.evaluate(() => {
+    const c = document.querySelector(".teatro canvas")!.getBoundingClientRect();
+    const ancho = Math.min(300, 60 + c.width * 0.26);
+    const u = ancho / 620;
+    const caja = { l: c.right - ancho - 50 * u - 8, t: c.bottom - 14 - 262 * u, r: c.right, b: c.bottom };
+    return [...document.querySelectorAll(".teatro-escenario button, .teatro-escenario a, .teatro-cuenta")].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.width > 0 && !e.closest(".cinta-riel") && r.right > caja.l && r.left < caja.r && r.bottom > caja.t && r.top < caja.b;
+    }).map((e) => e.className + " " + e.textContent);
+  });
+  assert.deepEqual(choca, []);
+}
+
+test("la marimba y la cinta son una escena: ella toca en su esquina y las piezas caen; en computadora y en celular", async () => {
+  await Promise.all(([["computadora", ESCRITORIO], ["celular", CELULAR]] as const).map(([nombre, como]) => conPortada(como, "en", async (p) => {
+    await escenario(p).scrollIntoViewIfNeeded();
+    await p.locator('.teatro[data-estado="funcion"][data-vista="cinta"]').waitFor({ timeout: 60_000 });
+    const alto = () => p.locator(".teatro-escenario").evaluate((e) => Math.round(e.getBoundingClientRect().height));
+    await p.locator(".teatro-rival").first().waitFor({ state: "attached" });
+    await p.locator(".teatro .cinta-riel").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await p.waitForTimeout(700);
+    await captura(p, `escena-1-frente-a-frente-${nombre}`);
+    const primero = await alto();
+    await p.waitForTimeout(750);
+    await captura(p, `escena-2-volando-${nombre}`);
+    await p.waitForFunction(() => !document.querySelector(".teatro-rival, .teatro [data-espera]"), undefined, { timeout: 20_000 });
+    assert.equal(await p.locator(".teatro").getAttribute("data-estado"), "funcion", "las piezas llegaron y la marimba sigue tocando");
+    assert.equal(await p.locator(".teatro canvas").evaluate((c) => getComputedStyle(c).visibility), "visible");
+    await rinconLibre(p);
+    await captura(p, `escena-3-todas-en-la-cinta-${nombre}`);
+    // La cinta ya se usa aunque la marimba siga.
+    await pieza(p, 1).focus();
+    await p.keyboard.press("Enter");
+    await p.keyboard.press("ArrowLeft");
+    assert.deepEqual((await orden(p)).slice(0, 2), ["Tea", "Coffee"]);
+    await p.keyboard.press("Enter");
+    await p.waitForTimeout(1_500);
+    await captura(p, `escena-4-la-fiesta-${nombre}`);
+    await p.locator('.teatro[data-estado="reposo"]').waitFor({ timeout: 30_000 });
+    assert.deepEqual((await orden(p)).slice(0, 2), ["Tea", "Coffee"], "al terminar la fiesta, el orden de la persona se queda");
+    await p.waitForTimeout(300);
+    assert.ok(Math.abs(await alto() - primero) < 90, `la escena no brinca: ${primero} y ${await alto()}`);
+    await rinconLibre(p);
+    await captura(p, `escena-5-en-reposo-${nombre}`);
+  })));
+});
+
 test("al terminar la función, los dos rivales vuelan a su lugar y las demás piezas llegan después", async () => {
   await conPortada(ESCRITORIO, "en", async (p) => {
     await escenario(p).scrollIntoViewIfNeeded();
@@ -139,12 +188,8 @@ test("al terminar la función, los dos rivales vuelan a su lugar y las demás pi
     assert.equal(await p.locator(".teatro-rival").count(), 2);
     assert.deepEqual((await p.locator(".teatro-rival .cinta-nombre").allInnerTexts()).sort(), ["Coffee", "Tea"]);
     assert.equal(await p.locator(".teatro .cinta-pieza[data-espera]").count(), 5, "la cinta guarda sus huecos");
-    await p.waitForTimeout(500);
-    await captura(p, "teatro-1-rivales-frente-a-frente");
-    await p.waitForTimeout(560);
-    await captura(p, "teatro-2-volando-a-la-cinta");
     await p.locator(".teatro-rival").first().waitFor({ state: "detached", timeout: 5_000 });
-    await p.waitForFunction(() => !document.querySelector(".teatro-rival, .teatro [data-espera]"), undefined, { timeout: 5_000 });
+    await p.waitForFunction(() => !document.querySelector(".teatro-rival, .teatro [data-espera]"), undefined, { timeout: 15_000 });
     await p.waitForTimeout(700);
     assert.deepEqual(await orden(p), ["Coffee", "Tea", "Hot chocolate", "Mate", "Water"]);
     assert.match(await cuenta(p), /Tea is 5 votes away from passing Coffee/);

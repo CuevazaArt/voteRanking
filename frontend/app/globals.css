@@ -1669,6 +1669,29 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .teatro[data-vista="cinta"] .teatro-escenario canvas { position: absolute; inset: 0; height: 100%; visibility: hidden; }
 .teatro[data-vista="cinta"] .teatro-tulado { display: none; }
 .teatro[data-vista="cinta"] .teatro-botones { position: static; padding: 0 16px 16px; justify-content: flex-start; }
+/* La marimba y la cinta son una escena (docs/CINTA.md, sección 6): el lienzo queda
+   detrás, con la guirnalda arriba y la marimba chica en la esquina de abajo. Aquí
+   se les guarda su lugar; las medidas son las de rincon() en lib/teatro/marimba.ts. */
+.teatro[data-vista="cinta"][data-marimba] .teatro-escenario { background: #1a1430; }
+.teatro[data-vista="cinta"][data-marimba] .teatro-escenario canvas { visibility: visible; }
+.teatro[data-vista="cinta"][data-marimba] .teatro-cinta { padding-top: 58px; }
+.teatro[data-vista="cinta"][data-marimba] .teatro-botones {
+  align-items: flex-end; align-content: flex-end; min-height: 100px; max-width: calc(100% - min(300px, 60px + 26%) - 18px);
+}
+/* Durante la función los botones esperan sin dejar su hueco: la escena no cambia de tamaño. */
+.teatro[data-vista="cinta"][data-marimba] .teatro-botones[hidden] { display: flex; visibility: hidden; }
+.teatro[data-vista="cinta"] .teatro-saltar { right: auto; left: 16px; bottom: 16px; z-index: 7; }
+/* Lo que se lee va sobre su propia noche: detrás hay estrellas, cohetes y confeti. */
+.teatro[data-marimba] :is(.teatro-cinta-titulo, .teatro-cinta-como) {
+  width: fit-content; padding: 2px 10px; margin-left: -10px; border-radius: 10px; background: rgba(26, 20, 48, 0.82);
+}
+.teatro[data-marimba] .teatro-cinta-como { position: relative; z-index: 1; }
+.teatro[data-marimba] .teatro-cuenta { padding: 10px 14px; margin: 0 -10px; border-radius: 14px; background: rgba(26, 20, 48, 0.86); }
+.teatro[data-marimba] .teatro-cinta .cinta-mandos { width: fit-content; max-width: 100%; padding: 0 10px 6px; margin: 4px -10px 0; border-radius: 12px; background: rgba(26, 20, 48, 0.82); }
+@media (min-width: 640px) {
+  .teatro[data-vista="cinta"][data-marimba] .teatro-cinta { padding-top: 88px; }
+  .teatro[data-vista="cinta"][data-marimba] .teatro-botones { min-height: 156px; }
+}
 .teatro-cinta { position: relative; min-height: 300px; padding: 16px 16px 14px; }
 .teatro-cinta-titulo { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.7rem); }
 .teatro-cinta-como { margin: 2px 0 -30px; max-width: 64ch; color: var(--muted); }
@@ -1680,6 +1703,9 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .teatro-cinta .cinta-pieza[data-espera] .cinta-rebote { opacity: 0; scale: 0.5; translate: 0 -34px; transition: none; }
 /* Un rival ya llegó volando a su tamaño: la pieza lo releva en el acto. */
 .teatro-cinta .cinta-rebote[data-rebote] { transition: none; }
+/* Con la marimba, la pieza cae de más arriba y toca el listón junto con su nota. */
+.teatro-cinta[data-musica] .cinta-rebote { transition-duration: 0.12s, 0.26s, 0.26s; transition-timing-function: ease-in; }
+.teatro-cinta[data-musica] .cinta-pieza[data-espera] .cinta-rebote { scale: 0.92; translate: 0 -72px; }
 /* Los votos que le faltarían para ese lugar, prendidos a la pieza. */
 .cinta-falta {
   position: absolute; top: -13px; right: -9px; z-index: 2; min-width: 38px; padding: 3px 9px 4px; border-radius: 999px; text-align: center;
@@ -1724,9 +1750,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   margin: 12px 0; font-size: 1.15rem; font-weight: 700; max-width: 60ch;
   transition: opacity 0.5s var(--ease);
 }
-.teatro[data-estado="funcion"] .teatro-resultado,
-.teatro[data-estado="funcion"] .teatro-acciones,
-.teatro[data-estado="funcion"] .teatro-datos { opacity: 0.35; }
+.teatro[data-estado="funcion"][data-vista="duelo"] :is(.teatro-resultado, .teatro-acciones, .teatro-datos) { opacity: 0.35; }
 .teatro-acciones, .teatro-datos { transition: opacity 0.5s var(--ease); }
 .teatro-acciones { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: center; }
 .teatro-acciones .voto-b { background: var(--turquesa); box-shadow: 0 4px 0 #127a6e; }

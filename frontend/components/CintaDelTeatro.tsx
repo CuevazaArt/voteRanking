@@ -23,24 +23,33 @@ import { useWallet } from "./WalletProvider";
 // PROVISIONAL, para ver la idea: el orden no cuenta como voto, no se guarda y
 // no sale de esta página. La cuenta está en lib/cintaVotos.ts.
 
+/** La marimba que toca mientras llegan las piezas: cuándo empezó (reloj de la página, ms) y en qué segundo cae cada una. */
+export type Musica = { inicio: number; caen: number[] };
+
 type Props = {
   disputa: Disputa;
   /** Los dos rivales entran volando desde el escenario. Sin esto, la cinta aparece puesta. */
   entrada: boolean;
   /** La función sonaba: las caídas de la entrada también. */
   conSonido: boolean;
+  /** Con la marimba, cada pieza cae con una nota de su melodía. Sin ella, a su paso. */
+  musica?: Musica;
   /** Los enlaces van a un ranking que existe. */
   enlaza: boolean;
   /** La página del ranking, sin idioma delante. */
   destino: string;
 };
 
-/** Los dos rivales se miran un momento antes de volar, y lo que tarda cada vuelo (segundos). Con las demás piezas, unos tres segundos. */
+/** Los dos rivales se miran un momento antes de volar, y lo que tarda cada vuelo (segundos). */
 const DUELO = 0.75, VUELO = 0.8, ENTRE = 0.28, DESPUES = 0.09;
+/** Lo más que tardan en brotar todas las demás, sean cuantas sean. */
+const TODAS = 1.8;
+/** Una pieza se suelta este rato antes de su nota, para tocar el listón justo con ella. */
+const CAIDA = 0.26;
 /** Cuántos nombres caben en la frase cuando hacen falta varios. */
 const NOMBRES = 3;
 
-export default function CintaDelTeatro({ disputa, entrada, conSonido, enlaza, destino }: Props) {
+export default function CintaDelTeatro({ disputa, entrada, conSonido, musica, enlaza, destino }: Props) {
   const todos = useTextos();
   const t = todos.teatro.cinta;
   const quieto = useReducedMotion();
@@ -88,41 +97,57 @@ export default function CintaDelTeatro({ disputa, entrada, conSonido, enlaza, de
   const vuela = entrada && !quieto;
   const [esperan, setEsperan] = useState<ReadonlySet<string>>(() => new Set(vuela ? comunidad : []));
   const capa = useRef<HTMLDivElement>(null);
+  const relojes = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [vuelos, setVuelos] = useState<Vuelo[]>([]);
   useLayoutEffect(() => {
     const c = capa.current?.getBoundingClientRect();
     if (!vuela || !c) return;
     const rivales = [disputa.lider.id, disputa.retador.id];
     const grande = c.width < 560 ? 1.15 : 1.5;
+    // En qué segundo, desde ahora, cae cada pieza: con su nota, o a su paso si no hay marimba.
+    const pasados = musica ? (performance.now() - musica.inicio) / 1000 : 0;
+    const resto = comunidad.filter((s) => !rivales.includes(s));
+    const brota = Math.min(DESPUES, TODAS / Math.max(1, resto.length));
+    const cuando = (i: number) => (musica ? musica.caen[i] - pasados
+      : i < 2 ? DUELO + VUELO + i * ENTRE : DUELO + VUELO + ENTRE + (i - 2) * brota);
     setVuelos(rivales.flatMap((slug, i) => {
       const caja = mando.current?.caja(slug);
       const pieza = piezas.get(slug);
       if (!caja || !pieza) return [];
       return [{
-        pieza, espera: DUELO + i * ENTRE, escala: grande,
+        pieza, espera: Math.max(0.3, cuando(i) - VUELO), escala: grande,
         x: caja.left - c.left, y: caja.top - c.top,
         // Frente a frente, donde estaban en el escenario: uno de cada lado.
         x0: c.width * (i === 0 ? 0.27 : 0.73) - caja.width / 2, y0: Math.max(caja.top - c.top, 70),
       }];
     }));
-    // Las demás brotan después, una por una.
-    const resto = comunidad.filter((s) => !rivales.includes(s));
-    const relojes = resto.map((slug, i) => setTimeout(
-      () => setEsperan((e) => new Set([...e].filter((s) => s !== slug))), (DUELO + ENTRE + VUELO + i * DESPUES) * 1000));
-    return () => relojes.forEach(clearTimeout);
+    // Las demás, después: una por una, o de varias en varias si son muchas.
+    const juntas = new Map<number, string[]>();
+    resto.forEach((slug, i) => {
+      const t = Math.round(cuando(i + 2) * 1000);
+      juntas.set(t, [...(juntas.get(t) ?? []), slug]);
+    });
+    const a = (ms: number, hacer: () => void) => relojes.current.push(setTimeout(hacer, Math.max(0, ms)));
+    for (const [t, slugs] of juntas) {
+      a(musica ? t - CAIDA * 1000 : t, () => setEsperan((e) => new Set([...e].filter((s) => !slugs.includes(s)))));
+      // La nota ya la toca la marimba: la pieza solo golpea el listón.
+      if (musica) a(t, () => mando.current?.llegar(slugs[0], false));
+    }
+    return () => relojes.current.forEach(clearTimeout);
     // Solo al salir a escena: la disputa de la página no cambia mientras se ve.
   }, []);
   const aterriza = useCallback((slug: string) => {
     setVuelos((v) => v.filter((x) => x.pieza.id !== slug));
     setEsperan((e) => new Set([...e].filter((s) => s !== slug)));
-    mando.current?.llegar(slug, conSonido);
-  }, [conSonido]);
-  // Si se pausan las animaciones a media entrada, todas quedan puestas.
+    mando.current?.llegar(slug, conSonido && !musica);
+  }, [conSonido, musica]);
+  // Si se pausan las animaciones o alguien salta la función a media entrada, todas quedan puestas.
   useEffect(() => {
-    if (!quieto) return;
+    if (entrada && !quieto) return;
+    relojes.current.forEach(clearTimeout);
     setVuelos([]);
     setEsperan(new Set());
-  }, [quieto]);
+  }, [entrada, quieto]);
 
   // ---- Las sugerencias ----
 
@@ -140,7 +165,7 @@ export default function CintaDelTeatro({ disputa, entrada, conSonido, enlaza, de
     : t.da(nombreDe(apoyar.slug), plan.fans);
 
   return (
-    <div className="teatro-cinta" ref={capa} data-entrando={vuelos.length ? "true" : undefined} style={{ "--paso": `${PASO}px`, "--pieza": `${PIEZA}px` } as CSSProperties}>
+    <div className="teatro-cinta" ref={capa} data-entrando={vuelos.length ? "true" : undefined} data-musica={musica ? "true" : undefined} style={{ "--paso": `${PASO}px`, "--pieza": `${PIEZA}px` } as CSSProperties}>
       <h3 className="teatro-cinta-titulo">{t.titulo}</h3>
       <p className="teatro-cinta-como">{t.como}</p>
       <CintaRiel
