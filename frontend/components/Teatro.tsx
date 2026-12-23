@@ -376,6 +376,8 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
       await Promise.race([letras, new Promise((listo) => setTimeout(listo, 1200))]).catch(() => {});
       if (!vivo) return;
       const empieza = () => {
+        // Quien ya abrió la cinta con el botón la está usando: la función no se la quita.
+        if (vistaRef.current.que === "cinta") return;
         guardar(CLAVE_DE_VISITA, "1", "sesion");
         funcion(inicial, false);
       };

@@ -6,7 +6,7 @@
 // - bajar a alguien se cuenta como los votos que otros necesitan para rebasarlo,
 // - no manda ningún voto ni guarda nada,
 // - con menos movimiento no hay función ni vuelo: la cinta se abre con un botón,
-// - compartir y la Sala del jurado van juntos, aquí y en la hoja del voto.
+// - compartir y la Sala del jurado van juntos (en la hoja del voto, cinta.test.ts).
 //
 // En inglés el lector no trae contiendas y sale el ejemplo (café contra té); en
 // español trae una de verdad, con ocho candidatos, empates y uno sin votos.
@@ -120,9 +120,11 @@ const pieza = (p: Page, n: number) => p.locator(".teatro .cinta-pieza button").n
 const orden = (p: Page) => p.locator(".teatro .cinta-pieza .cinta-nombre").allInnerTexts();
 const cuenta = (p: Page) => p.locator(".teatro-cuenta-frase").innerText();
 const consejo = (p: Page) => p.locator(".teatro-cuenta-consejo").innerText();
-const abre = async (p: Page, boton = "See the ribbon") => {
-  if (await p.locator(".teatro-saltar").isVisible()) await p.locator(".teatro-saltar").click();
-  if (!(await p.locator(".teatro-cinta").count())) await p.getByRole("button", { name: boton }).click();
+/** La cinta puesta, sin esperar la función: se salta. Con menos movimiento no hay función y se abre con el botón. */
+const abre = async (p: Page) => {
+  await escenario(p).scrollIntoViewIfNeeded();
+  if (await p.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)) await p.locator(".teatro-ver").click();
+  else await p.locator(".teatro-saltar").click();
   await p.locator(".teatro-cinta").waitFor();
   await p.locator(".teatro .cinta-riel").scrollIntoViewIfNeeded();
   await p.waitForTimeout(300);
@@ -151,6 +153,7 @@ test("al terminar la función, los dos rivales vuelan a su lugar y las demás pi
     await p.getByRole("button", { name: "Back to the duel" }).click();
     assert.equal(await p.locator(".teatro-cinta").count(), 0);
     assert.ok(await p.locator(".teatro canvas").isVisible());
+    await captura(p, "teatro-6-de-vuelta-al-duelo");
   });
 });
 
@@ -236,7 +239,7 @@ test("compartir y la Sala del jurado, juntos: en el duelo y en la cinta, y lleva
 
 test("una contienda de verdad: van todos, con empatados y sin votos, y no se dice que son inventados", async () => {
   await conPortada(ESCRITORIO, "es", async (p) => {
-    await abre(p, "Ver la cinta");
+    await abre(p);
     assert.deepEqual(await orden(p), FRUTAS.map(([, nombre]) => nombre));
     assert.match(await cuenta(p), /A? ?Guayaba está a 1 voto de pasar a Piña/);
     assert.match(await consejo(p), /Con tu voto basta/);
@@ -247,33 +250,6 @@ test("una contienda de verdad: van todos, con empatados y sin votos, y no se dic
     assert.match(await cuenta(p), /A Membrillo le faltan 41 votos para pasar a Mango/);
     await captura(p, "teatro-real-es");
   });
-});
-
-test("en la hoja del voto, compartir y la Sala del jurado también van juntos", async () => {
-  const contexto = await navegador!.newContext({ ...CELULAR, reducedMotion: "reduce", locale: "en-US" });
-  const p = await contexto.newPage();
-  try {
-    await p.goto(`${SITIO}/en/r/wizards/most-powerful`, { waitUntil: "networkidle" });
-    await p.locator(".arena-list button").first().click();
-    const hoja = p.locator("dialog.sheet[open]");
-    await hoja.waitFor();
-    const juntos = hoja.locator(".juntos");
-    assert.equal(await juntos.locator("a").getAttribute("href"), "/en/forum?community=wizards&ranking=most-powerful");
-    await juntos.scrollIntoViewIfNeeded();
-    if (CAPTURAS) await p.screenshot({ path: `${CAPTURAS}/hoja-del-voto-celular.png` });
-    // En una pantalla táctil sin menú del sistema se abre la hoja de redes encima, y Escape cierra solo esa.
-    await juntos.getByRole("button", { name: "Share" }).click();
-    await p.locator("dialog[open]").nth(1).waitFor();
-    await p.keyboard.press("Escape");
-    await p.waitForTimeout(300);
-    assert.equal(await p.locator("dialog[open]").count(), 1, "la hoja del voto sigue abierta");
-    const { violations } = await new AxeBuilder({ page: p }).include("dialog.sheet").withTags(ETIQUETAS).analyze();
-    assert.deepEqual(violations.map((v) => v.id), []);
-    await juntos.locator("a").click();
-    await p.waitForURL(/\/en\/forum\?/);
-  } finally {
-    await contexto.close();
-  }
 });
 
 test("la cinta del teatro cabe en los seis idiomas en un celular angosto", async () => {
