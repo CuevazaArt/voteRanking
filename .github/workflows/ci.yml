@@ -17,6 +17,7 @@ jobs:
   web:
     name: Web (Next.js)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: frontend
@@ -70,6 +71,7 @@ jobs:
   cuenta:
     name: Web (cuenta con una firma)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: frontend
@@ -98,6 +100,7 @@ jobs:
   lector:
     name: Lector (Python)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: indexer
@@ -133,6 +136,7 @@ jobs:
   herramientas:
     name: Herramientas (secretos e imágenes)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # El sincronizador de secretos se prueba sin red y sin Bitwarden:
     # no necesita ningún secreto de GitHub. La herramienta de imágenes
     # se prueba sin instalar nada.
