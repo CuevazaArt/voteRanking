@@ -2929,6 +2929,50 @@ export const DE: Textos = {
       invitar: "Fans einladen",
     },
   },
+  /** La cinta como mapa, cuando son muchos (components/CintaMapa.tsx, docs/CINTA_DE_TODOS.md). */
+  cintaMapa: {
+    buscar: "Kandidaten suchen",
+    ir: "Los",
+    noHay: "Unter diesem Namen gibt es niemanden.",
+    irALugar: "Zu Platz",
+    podio: "Das Podium",
+    /** Los lugares llegan escritos: "11º", "100º". */
+    tramo: (a: string, b: string) => `${a} bis ${b}`,
+    sinVotos: "Noch keine Stimmen",
+    cuantas: (n: number) => cuenta(n, "Kandidat", "Kandidaten"),
+    verTodo: "Ganzes Band ansehen",
+    anterior: "Frühere Plätze",
+    siguiente: "Spätere Plätze",
+    monton: (n: number) => `${numero(n)} gleichauf`,
+    /** `lugar`, completo: "8º lugar". */
+    comparten: (n: number, lugar: string) => `${numero(n)} teilen sich: ${lugar}`,
+    montonSinVotos: (n: number) => `${numero(n)} noch ohne Stimmen`,
+    verMas: (n: number) => `Mehr zeigen (noch ${numero(n)})`,
+    favoritos: "Deine Stimmen",
+    pieza: (nombre: string, lugar: string) => `${nombre}: ${lugar}`,
+    mover: "Verschieben auf Platz",
+    moverBoton: "Verschieben",
+    recorrer: "Wisch über das Band oder nimm die Pfeiltasten. Tipp auf ein Stück, um mehr zu sehen.",
+    verRanking: "Zu diesem Ranking",
+    volverAlMonton: "Zurück zum Gleichstand",
+  },
+  /** La cinta de todos los candidatos (/ribbon). PROVISIONAL. */
+  todos: {
+    titulo: "Das Band für alle",
+    entrada: "Alle Kandidaten der Seite auf einem einzigen Band, die besten links.",
+    regla: "Der Platz richtet sich nach dem Anteil der Stimmen im eigenen Ranking. So gewinnt ein großes Ranking nicht gegen ein kleines, nur weil es groß ist.",
+    noEsVoto: "Nur zum Anschauen: Das ist keine Stimme und ändert kein Ranking.",
+    resumen: (n: number, r: number, v: number) => `${cuenta(n, "Kandidat", "Kandidaten")} aus ${cuenta(r, "Ranking", "Rankings")}. Insgesamt ${votos(v)}.`,
+    muestra: "Beispiel: Diese Stimmen sind erfunden und zeigen, wie das Band funktioniert. Die echten erscheinen hier, sobald es welche gibt.",
+    muestraGrande: (n: number) => `Test mit ${numero(n)} erfundenen Kandidaten: So verhält sich das Band, wenn es viele sind.`,
+    candidatoDePrueba: (n: number) => `Kandidat ${numero(n)}`,
+    rankingDePrueba: (n: number) => `Test-Ranking ${numero(n)}`,
+    /** Los votos de un candidato dentro de su ranking. */
+    detalle: (v: number, total: number, ranking: string) => `${votos(v)} von ${numero(total)} in „${ranking}“`,
+    parte: (parte: number) => parte.toLocaleString(LOCALIDAD, { style: "percent", maximumFractionDigits: 1 }),
+    enlace: "Das Band für alle ansehen",
+    compartir: "Schau, wie alle auf einem einzigen Band stehen.",
+  },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
   teatroPrueba: {
     titulo: "Das Theater als Test",

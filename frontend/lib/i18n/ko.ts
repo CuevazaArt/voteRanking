@@ -2866,6 +2866,50 @@ export const KO: Textos = {
       invitar: "팬 초대하기",
     },
   },
+  /** La cinta como mapa, cuando son muchos (components/CintaMapa.tsx, docs/CINTA_DE_TODOS.md). */
+  cintaMapa: {
+    buscar: "후보 찾기",
+    ir: "이동",
+    noHay: "그 이름의 후보가 없어요.",
+    irALugar: "순위로 이동",
+    podio: "시상대",
+    /** Los lugares llegan escritos: "11º", "100º". */
+    tramo: (a: string, b: string) => `${a}~${b}`,
+    sinVotos: "아직 표가 없어요",
+    cuantas: (n: number) => cuenta(n, "개 후보"),
+    verTodo: "리본 전체 보기",
+    anterior: "앞 순위",
+    siguiente: "다음 순위",
+    monton: (n: number) => `${numero(n)}개 동률`,
+    /** `lugar`, completo: "8º lugar". */
+    comparten: (n: number, lugar: string) => `${lugar}에 ${numero(n)}개 후보가 함께 있어요`,
+    montonSinVotos: (n: number) => `아직 표가 없는 후보 ${numero(n)}개`,
+    verMas: (n: number) => `더 보기 (${numero(n)}개 남음)`,
+    favoritos: "내 표",
+    pieza: (nombre: string, lugar: string) => `${nombre}: ${lugar}`,
+    mover: "옮길 순위",
+    moverBoton: "옮기기",
+    recorrer: "리본을 밀거나 화살표 키로 둘러보세요. 조각을 누르면 자세한 정보가 나와요.",
+    verRanking: "이 랭킹 보기",
+    volverAlMonton: "동률 목록으로 돌아가기",
+  },
+  /** La cinta de todos los candidatos (/ribbon). PROVISIONAL. */
+  todos: {
+    titulo: "모두의 리본",
+    entrada: "사이트의 모든 후보를 리본 하나에 모았어요. 왼쪽일수록 순위가 높아요.",
+    regla: "순위는 각 후보가 자기 랭킹에서 받은 표의 비율로 정해요. 그래서 사람이 많은 랭킹이라고 유리하지 않아요.",
+    noEsVoto: "보기만 하는 리본이에요. 투표가 아니고, 어떤 랭킹도 바뀌지 않아요.",
+    resumen: (n: number, r: number, v: number) => `랭킹 ${numero(r)}개의 후보 ${numero(n)}개. 모두 ${votos(v)}.`,
+    muestra: "예시예요. 리본이 어떻게 움직이는지 보여 주려고 지어낸 표예요. 진짜 표가 생기면 여기에 나와요.",
+    muestraGrande: (n: number) => `지어낸 후보 ${numero(n)}개로 하는 테스트예요. 후보가 많을 때 리본이 어떻게 움직이는지 볼 수 있어요.`,
+    candidatoDePrueba: (n: number) => `후보 ${numero(n)}`,
+    rankingDePrueba: (n: number) => `테스트 랭킹 ${numero(n)}`,
+    /** Los votos de un candidato dentro de su ranking. */
+    detalle: (v: number, total: number, ranking: string) => `“${ranking}”에서 ${numero(total)}표 중 ${votos(v)}`,
+    parte: (parte: number) => parte.toLocaleString(LOCALIDAD, { style: "percent", maximumFractionDigits: 1 }),
+    enlace: "모두의 리본 보기",
+    compartir: "모두의 순위를 리본 하나로 보세요.",
+  },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
   teatroPrueba: {
     titulo: "극장 (테스트)",

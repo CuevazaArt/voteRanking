@@ -51,6 +51,7 @@ export const PAGINAS_ESCRITORIO: readonly string[] = [
   "/es/contact",
   "/es/guide/wallet",
   "/es/contribute",
+  "/en/ribbon",
   "/en/parties",
   "/en/support",
   "/en/privacy",

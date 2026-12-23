@@ -767,6 +767,50 @@ class Store:
             ).fetchall()
         return {"nodes": nodes, "rankings": rankings, "edges": edges}
 
+    def everyone(self) -> dict:
+        """Todos los candidatos con los votos que tienen hoy en su ranking.
+
+        Es para la cinta de todos (docs/CINTA_DE_TODOS.md), que solo se mira:
+        la web los ordena por la parte de los votos de su ranking. Aquí no se
+        cuenta nada distinto, son los mismos votos de `ranking()`.
+
+        Una vez por ranking: sin las dimensiones (repetirían a los mismos), sin
+        los hermanos por región (van sumados en el que los agrupa) y sin el
+        ranking general, que ordena temas.
+        """
+        gc = paradigma.GENERAL_COMMUNITY
+        with self.pool.connection() as conn:
+            rankings = conn.execute(
+                "SELECT r.id, c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, "
+                "       r.title, cur.id AS season_id, "
+                "       EXISTS (SELECT 1 FROM rankings h WHERE h.group_ranking_id = r.id) AS is_group "
+                "FROM rankings r JOIN nodes c ON c.id = r.community_id "
+                "LEFT JOIN LATERAL (SELECT s.id FROM seasons s WHERE s.ranking_id = r.id "
+                "     AND s.starts_at <= now() ORDER BY s.starts_at DESC LIMIT 1) cur ON true "
+                "WHERE r.status <> 'archived' AND r.general_ranking_id IS NULL "
+                "  AND r.group_ranking_id IS NULL AND c.slug <> %s ORDER BY c.slug, r.slug",
+                (gc,),
+            ).fetchall()
+            rows = conn.execute(
+                "SELECT s.id AS season_id, n.slug::text AS candidate, n.name, st.votes "
+                "FROM seasons s CROSS JOIN LATERAL "
+                "     season_standings_at(s.id, LEAST(now(), COALESCE(s.ends_at, 'infinity'::timestamptz))) st "
+                "JOIN nodes n ON n.id = st.node_id WHERE s.id = ANY(%s) ORDER BY s.id, st.position",
+                ([r["season_id"] for r in rankings if r["season_id"] is not None and not r["is_group"]],),
+            ).fetchall()
+            by_season: dict[int, list[dict]] = {}
+            for r in rows:
+                by_season.setdefault(r["season_id"], []).append(r)
+            out = []
+            for r in rankings:
+                own = self._group_rows(conn, r["id"], "today") if r["is_group"] else by_season.get(r["season_id"], [])
+                out.append({
+                    "community": r["community"], "community_name": r["community_name"], "ranking": r["ranking"],
+                    "title": r["title"],
+                    "candidates": [{"candidate": c["candidate"], "name": c["name"], "votes": _num(c["votes"])} for c in own],
+                })
+        return {"rankings": [r for r in out if r["candidates"]]}
+
     # ---- Explorador: buscador, tendencias y radar ----
 
     def search(self, query: str, limit: int = 20, ids: Iterable[str] = ()) -> dict:

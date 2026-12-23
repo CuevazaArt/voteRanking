@@ -280,6 +280,23 @@ export function disputaDeMuestra(contienda: Contienda, criterio: Criterio = CRIT
   };
 }
 
+/**
+ * La misma disputa con muchos más candidatos inventados detrás, para probar la
+ * cinta del teatro como mapa (/theater?pieces=1000). Hay empates y los últimos
+ * no tienen votos. En el duelo y en el marcador salen los de siempre.
+ */
+export function conMuchos(d: Disputa, n: number, dibujos: readonly string[], nombre: (i: number) => string, color: (id: string) => string): Disputa {
+  const ya = new Set(d.tabla.map((p) => p.id));
+  const libres = dibujos.filter((x) => !ya.has(x));
+  const menor = Math.min(...d.tabla.map((p) => p.votos));
+  const resto = Array.from({ length: Math.max(0, n - d.tabla.length) }, (_, i): EnLaCinta => {
+    const id = libres[i] ?? `sample-${i + 1}`;
+    const votos = i >= (n - d.tabla.length) * 0.93 ? 0 : Math.floor((menor * 0.98) / (1 + i / 9));
+    return { id, nombre: nombre(d.tabla.length + i + 1), color: color(id), votos };
+  });
+  return { ...d, tabla: [...d.tabla, ...resto] };
+}
+
 /** La misma contienda, pero con el líder muy adelante y sin cambios: una semana tranquila. */
 export function contiendaTranquila(contienda: Contienda): Contienda {
   const orden = contienda.candidatos.slice().sort((a, b) => ultimo(b.serie) - ultimo(a.serie));

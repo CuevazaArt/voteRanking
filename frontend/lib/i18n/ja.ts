@@ -2853,6 +2853,50 @@ export const JA: Textos = {
       invitar: "ファンを誘う",
     },
   },
+  /** La cinta como mapa, cuando son muchos (components/CintaMapa.tsx, docs/CINTA_DE_TODOS.md). */
+  cintaMapa: {
+    buscar: "候補を探す",
+    ir: "移動",
+    noHay: "その名前の候補はいません。",
+    irALugar: "順位で探す",
+    podio: "表彰台",
+    /** Los lugares llegan escritos: "11º", "100º". */
+    tramo: (a: string, b: string) => `${a}〜${b}`,
+    sinVotos: "まだ票がありません",
+    cuantas: (n: number) => cuenta(n, "候補"),
+    verTodo: "リボン全体を見る",
+    anterior: "前の順位",
+    siguiente: "次の順位",
+    monton: (n: number) => `${numero(n)}候補が同率`,
+    /** `lugar`, completo: "8º lugar". */
+    comparten: (n: number, lugar: string) => `${numero(n)}候補が${lugar}で並んでいます`,
+    montonSinVotos: (n: number) => `まだ票がない候補：${numero(n)}`,
+    verMas: (n: number) => `もっと見る（残り${numero(n)}）`,
+    favoritos: "あなたの票",
+    pieza: (nombre: string, lugar: string) => `${nombre}：${lugar}`,
+    mover: "動かす順位",
+    moverBoton: "動かす",
+    recorrer: "リボンをスワイプするか、矢印キーで見て回れます。ピースをタップすると詳しい情報が出ます。",
+    verRanking: "このランキングを見る",
+    volverAlMonton: "同率の一覧に戻る",
+  },
+  /** La cinta de todos los candidatos (/ribbon). PROVISIONAL. */
+  todos: {
+    titulo: "みんなのリボン",
+    entrada: "サイトのすべての候補が1本のリボンに並びます。左ほど上位です。",
+    regla: "順位は、それぞれのランキングで集めた票の割合で決まります。だから、参加者が多いランキングだからといって有利にはなりません。",
+    noEsVoto: "見るだけのリボンです。投票ではなく、どのランキングも変わりません。",
+    resumen: (n: number, r: number, v: number) => `${cuenta(r, "ランキング")}の${cuenta(n, "候補")}。合計${votos(v)}。`,
+    muestra: "サンプルです。リボンの動きを見せるための架空の票です。本物の票が入ると、ここに表示されます。",
+    muestraGrande: (n: number) => `架空の${numero(n)}候補でのテストです。数が多いときのリボンの動きを確かめられます。`,
+    candidatoDePrueba: (n: number) => `候補${numero(n)}`,
+    rankingDePrueba: (n: number) => `テスト用ランキング${numero(n)}`,
+    /** Los votos de un candidato dentro de su ranking. */
+    detalle: (v: number, total: number, ranking: string) => `「${ranking}」の${numero(total)}票のうち${votos(v)}`,
+    parte: (parte: number) => parte.toLocaleString(LOCALIDAD, { style: "percent", maximumFractionDigits: 1 }),
+    enlace: "みんなのリボンを見る",
+    compartir: "みんなの順位を1本のリボンで見てみて。",
+  },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
   teatroPrueba: {
     titulo: "劇場（テスト）",

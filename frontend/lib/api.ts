@@ -25,6 +25,7 @@ import type {
   RankingInfo,
   RankingRow,
   RankingSummary,
+  TodosLosCandidatos,
   SearchResult,
   TimelineVote,
   Trends,
@@ -86,6 +87,10 @@ const rankingPath = (community: string, ranking: string) => `/rankings/${part(co
 
 // `lang` pide los textos del catálogo traducidos (docs/TRADUCCION.md).
 export const fetchRankings = (lang?: string) => get<RankingSummary[]>(conIdioma("/rankings", lang), demoRankings);
+
+/** Todos los candidatos con sus votos de hoy (docs/CINTA_DE_TODOS.md). null: el lector que responde es anterior a esta página, o no responde. */
+export const fetchEveryone = async (lang?: string): Promise<TodosLosCandidatos | null> =>
+  (await getOrMissing<TodosLosCandidatos>(conIdioma("/everyone", lang), () => null)).data;
 
 export const fetchTrends = (days = 7, limit = 6, lang?: string) =>
   get<Trends>(conIdioma(`/trends?days=${days}&limit=${limit}`, lang), () => demoTrends(days, limit));

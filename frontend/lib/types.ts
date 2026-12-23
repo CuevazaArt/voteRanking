@@ -24,6 +24,14 @@ export type RankingSummary = {
   alltime_votes?: number;
 };
 
+/** Todos los candidatos de los rankings principales con sus votos de hoy (`/everyone`, docs/CINTA_DE_TODOS.md). */
+export type TodosLosCandidatos = {
+  rankings: {
+    community: string; community_name?: string; ranking: string; title?: string;
+    candidates: { candidate: string; name?: string; votes: number }[];
+  }[];
+};
+
 export type RankingRow = {
   position: number;
   candidate: string;

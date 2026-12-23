@@ -604,6 +604,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def timeline(limit: int = 200, lang: str | None = None) -> list[dict]:
         return tr.localize(store.timeline(max(1, min(limit, 1000))), lang)
 
+    @app.get("/everyone")
+    def everyone(lang: str | None = None) -> dict:
+        """Todos los candidatos con sus votos de hoy, por ranking: para mirarlos juntos."""
+        return tr.localize(store.everyone(), lang)
+
     @app.get("/network")
     def network(lang: str | None = None) -> dict:
         return tr.localize(store.network(), lang)

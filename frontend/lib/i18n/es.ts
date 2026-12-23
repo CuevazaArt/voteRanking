@@ -2962,6 +2962,50 @@ export const ES = {
       invitar: "Invitar fans",
     },
   },
+  /** La cinta como mapa, cuando son muchos (components/CintaMapa.tsx, docs/CINTA_DE_TODOS.md). */
+  cintaMapa: {
+    buscar: "Buscar un candidato",
+    ir: "Ir",
+    noHay: "No hay nadie con ese nombre.",
+    irALugar: "Ir al lugar",
+    podio: "El podio",
+    /** Los lugares llegan escritos: "11º", "100º". */
+    tramo: (a: string, b: string) => `Del ${a} al ${b}`,
+    sinVotos: "Sin votos todavía",
+    cuantas: (n: number) => cuenta(n, "candidato", "candidatos"),
+    verTodo: "Ver la cinta entera",
+    anterior: "Los de antes",
+    siguiente: "Los que siguen",
+    monton: (n: number) => `${numero(n)} empatados`,
+    /** `lugar`, completo: "8º lugar". */
+    comparten: (n: number, lugar: string) => `${numero(n)} comparten el ${lugar}`,
+    montonSinVotos: (n: number) => `${numero(n)} todavía sin votos`,
+    verMas: (n: number) => `Ver más (quedan ${numero(n)})`,
+    favoritos: "Tus votos",
+    pieza: (nombre: string, lugar: string) => `${nombre}: ${lugar}`,
+    mover: "Llevar al lugar",
+    moverBoton: "Mover",
+    recorrer: "Desliza la cinta o usa las flechas para recorrerla. Toca una pieza para ver sus datos.",
+    verRanking: "Ver su ranking",
+    volverAlMonton: "Volver a los empatados",
+  },
+  /** La cinta de todos los candidatos (/ribbon). PROVISIONAL. */
+  todos: {
+    titulo: "La cinta de todos",
+    entrada: "Todos los candidatos del sitio en una sola cinta, lo mejor a la izquierda.",
+    regla: "Cada quien va según la parte de los votos que tiene en su propio ranking. Así, un ranking con mucha gente no le gana a uno chico solo por ser grande.",
+    noEsVoto: "Es solo para mirar: no es un voto y no cambia ningún ranking.",
+    resumen: (n: number, r: number, v: number) => `${cuenta(n, "candidato", "candidatos")} de ${cuenta(r, "ranking", "rankings")}. ${votos(v)} en total.`,
+    muestra: "Muestra: estos votos son inventados, para ver cómo funciona la cinta. Los de verdad saldrán aquí cuando los haya.",
+    muestraGrande: (n: number) => `Prueba con ${numero(n)} candidatos inventados, para ver cómo se comporta la cinta cuando son muchos.`,
+    candidatoDePrueba: (n: number) => `Candidato ${numero(n)}`,
+    rankingDePrueba: (n: number) => `Ranking de prueba ${numero(n)}`,
+    /** Los votos de un candidato dentro de su ranking. */
+    detalle: (v: number, total: number, ranking: string) => `${votos(v)} de ${numero(total)} en «${ranking}»`,
+    parte: (parte: number) => parte.toLocaleString(LOCALIDAD, { style: "percent", maximumFractionDigits: 1 }),
+    enlace: "Ver la cinta de todos",
+    compartir: "Mira cómo van todos en una sola cinta.",
+  },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
   teatroPrueba: {
     titulo: "El teatro, de prueba",

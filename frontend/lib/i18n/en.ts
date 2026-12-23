@@ -2889,6 +2889,50 @@ export const EN: Textos = {
       invitar: "Invite fans",
     },
   },
+  /** La cinta como mapa, cuando son muchos (components/CintaMapa.tsx, docs/CINTA_DE_TODOS.md). */
+  cintaMapa: {
+    buscar: "Find a candidate",
+    ir: "Go",
+    noHay: "There's no one with that name.",
+    irALugar: "Go to place",
+    podio: "The podium",
+    /** Los lugares llegan escritos: "11º", "100º". */
+    tramo: (a: string, b: string) => `${a} to ${b}`,
+    sinVotos: "No votes yet",
+    cuantas: (n: number) => cuenta(n, "candidate", "candidates"),
+    verTodo: "See the whole ribbon",
+    anterior: "Earlier places",
+    siguiente: "Later places",
+    monton: (n: number) => `${numero(n)} tied`,
+    /** `lugar`, completo: "8º lugar". */
+    comparten: (n: number, lugar: string) => `${numero(n)} share ${lugar}`,
+    montonSinVotos: (n: number) => `${numero(n)} with no votes yet`,
+    verMas: (n: number) => `Show more (${numero(n)} left)`,
+    favoritos: "Your votes",
+    pieza: (nombre: string, lugar: string) => `${nombre}: ${lugar}`,
+    mover: "Move to place",
+    moverBoton: "Move",
+    recorrer: "Swipe the ribbon or use the arrow keys to look around. Tap a piece to see its details.",
+    verRanking: "See its ranking",
+    volverAlMonton: "Back to the tie",
+  },
+  /** La cinta de todos los candidatos (/ribbon). PROVISIONAL. */
+  todos: {
+    titulo: "Everyone's ribbon",
+    entrada: "Every candidate on the site on a single ribbon, best on the left.",
+    regla: "Each one is placed by the share of the votes it holds in its own ranking. That way a crowded ranking doesn't beat a small one just by being big.",
+    noEsVoto: "It's only for looking: it isn't a vote and it changes no ranking.",
+    resumen: (n: number, r: number, v: number) => `${cuenta(n, "candidate", "candidates")} from ${cuenta(r, "ranking", "rankings")}. ${votos(v)} in all.`,
+    muestra: "Sample: these votes are made up, to show how the ribbon works. The real ones will show here once there are some.",
+    muestraGrande: (n: number) => `Test with ${numero(n)} made-up candidates, to see how the ribbon behaves when there are many.`,
+    candidatoDePrueba: (n: number) => `Candidate ${numero(n)}`,
+    rankingDePrueba: (n: number) => `Test ranking ${numero(n)}`,
+    /** Los votos de un candidato dentro de su ranking. */
+    detalle: (v: number, total: number, ranking: string) => `${votos(v)} of ${numero(total)} in “${ranking}”`,
+    parte: (parte: number) => parte.toLocaleString(LOCALIDAD, { style: "percent", maximumFractionDigits: 1 }),
+    enlace: "See everyone's ribbon",
+    compartir: "See how everyone is doing on a single ribbon.",
+  },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
   teatroPrueba: {
     titulo: "The theater, as a test",

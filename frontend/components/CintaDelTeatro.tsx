@@ -4,9 +4,11 @@ import { animate, motion, useMotionValue } from "motion/react";
 import { fetchWalletStatus } from "@/lib/api";
 import { mover, PASO, PIEZA } from "@/lib/cinta";
 import { conMiVoto, leerOrden, votosQueFaltan, type Falta, type MiVoto } from "@/lib/cintaVotos";
+import { CABEN } from "@/lib/mapaDeCinta";
 import { useReducedMotion } from "@/lib/motion";
 import { withPlaces } from "@/lib/places";
 import type { Disputa, EnLaCinta } from "@/lib/teatro/disputa";
+import CintaMapa from "./CintaMapa";
 import CintaRiel, { type MandoDelRiel } from "./CintaRiel";
 import CompartirYForo from "./CompartirYForo";
 import { Enlace, useTextos } from "./Idioma";
@@ -73,6 +75,8 @@ export default function CintaDelTeatro({ disputa, entrada, conSonido, musica, en
     ver.orden.map((slug, i) => ({ slug, position: i + 1, votes: (piezas.get(slug)?.votos ?? 0) + (faltan.get(slug) ?? 0) })), { recompute: true },
   ).map((x) => [x.slug, x]));
   const mio = useMiVoto(disputa);
+  const suVoto = mio === "nosesabe" ? null : mio.con;
+  const deLaPersona = useMemo(() => new Set(suVoto ? [suVoto] : []), [suVoto]);
 
   const frase = useCallback((nuevo: string[], slug: string | null) => {
     const l = leerOrden(filas, nuevo, slug);
@@ -94,7 +98,7 @@ export default function CintaDelTeatro({ disputa, entrada, conSonido, musica, en
 
   // ---- La entrada: del escenario a la cinta ----
 
-  const vuela = entrada && !quieto;
+  const vuela = entrada && !quieto && tabla.length <= CABEN;
   const [esperan, setEsperan] = useState<ReadonlySet<string>>(() => new Set(vuela ? comunidad : []));
   const capa = useRef<HTMLDivElement>(null);
   const relojes = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -164,33 +168,55 @@ export default function CintaDelTeatro({ disputa, entrada, conSonido, musica, en
     : plan.hace === "mueve" ? t.mueve(nombreDe(suyo.con ?? ""), nombreDe(apoyar.slug), plan.fans)
     : t.da(nombreDe(apoyar.slug), plan.fans);
 
+  const cuenta = (
+    <div className="teatro-cuenta" data-tipo={lectura.tipo}>
+      <p className="teatro-cuenta-frase">{frase(ver.orden, ver.slug)}</p>
+      {consejo && <p className="teatro-cuenta-consejo">{consejo}</p>}
+      <p className="note">{disputa.ejemplo ? `${t.inventados}${todos.teatro.entreFrases}` : ""}{t.momento}</p>
+    </div>
+  );
+
   return (
     <div className="teatro-cinta" ref={capa} data-entrando={vuelos.length ? "true" : undefined} data-musica={musica ? "true" : undefined} style={{ "--paso": `${PASO}px`, "--pieza": `${PIEZA}px` } as CSSProperties}>
       <h3 className="teatro-cinta-titulo"><span>{t.titulo}</span></h3>
       <p className="teatro-cinta-como">{t.como}</p>
-      <CintaRiel
-        mando={mando} orden={orden} cambiar={cambiar} alPasar={alPasar} nombreDe={nombreDe} colores={colores} esperan={esperan} lugares={lugares}
-        leer={(nombre, lugar, total) => t.pieza(nombre, lugar, total)} consecuencia={frase}
-        detalle={(slug) => {
-          const suyos = faltan.get(slug) ?? 0;
-          return (
-            <>
-              <span className="cinta-todos">{t.votos(piezas.get(slug)?.votos ?? 0)}</span>
-              {suyos > 0 && (
-                <span className="cinta-falta">
-                  <span aria-hidden="true">+{todos.comun.numero(suyos)}</span><span className="sr-only">. {t.leFaltan(nombreDe(slug), suyos)}</span>
-                </span>
-              )}
-            </>
-          );
-        }}
-      >
-        <div className="teatro-cuenta" data-tipo={lectura.tipo}>
-          <p className="teatro-cuenta-frase">{frase(ver.orden, ver.slug)}</p>
-          {consejo && <p className="teatro-cuenta-consejo">{consejo}</p>}
-          <p className="note">{disputa.ejemplo ? `${t.inventados}${todos.teatro.entreFrases}` : ""}{t.momento}</p>
-        </div>
-      </CintaRiel>
+      {tabla.length > CABEN ? (
+        // Con muchos, la cinta es un mapa: se busca la pieza y se escribe el lugar (docs/CINTA_DE_TODOS.md).
+        <>
+          <CintaMapa
+            mias={deLaPersona} mover={(slug, lugar) => cambiar(mover(orden, slug, lugar - 1), slug)}
+            piezas={orden.map((slug) => {
+              const p = piezas.get(slug);
+              return {
+                id: slug, slug, nombre: nombreDe(slug), color: p?.color ?? "var(--link)", dato: t.votos(p?.votos ?? 0), falta: faltan.get(slug),
+                // Los que no tienen votos ni les harían falta esperan juntos al final.
+                lugar: p?.votos || faltan.get(slug) ? lugares.get(slug)?.rank ?? null : null,
+              };
+            })}
+          />
+          {cuenta}
+        </>
+      ) : (
+        <CintaRiel
+          mando={mando} orden={orden} cambiar={cambiar} alPasar={alPasar} nombreDe={nombreDe} colores={colores} esperan={esperan} lugares={lugares}
+          leer={(nombre, lugar, total) => t.pieza(nombre, lugar, total)} consecuencia={frase}
+          detalle={(slug) => {
+            const suyos = faltan.get(slug) ?? 0;
+            return (
+              <>
+                <span className="cinta-todos">{t.votos(piezas.get(slug)?.votos ?? 0)}</span>
+                {suyos > 0 && (
+                  <span className="cinta-falta">
+                    <span aria-hidden="true">+{todos.comun.numero(suyos)}</span><span className="sr-only">. {t.leFaltan(nombreDe(slug), suyos)}</span>
+                  </span>
+                )}
+              </>
+            );
+          }}
+        >
+          {cuenta}
+        </CintaRiel>
+      )}
       <div className="teatro-cinta-pie">
         {cerca ? (
           <button type="button" onClick={() => {

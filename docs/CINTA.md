@@ -106,6 +106,7 @@ Sus palabras: "en el espacio de esa imagen me imagino el ribbon interactivo, don
 
 - La frase y los datos están en la página desde el principio para el lector de pantalla. También se ven de inmediato sin JavaScript, con las animaciones en pausa, con la fiesta en "Still" y al saltar la función.
 - La fiesta "Light" lleva los mismos tres momentos, más corta y sin papel ni cohetes del motor.
+- Con más de 24 candidatos la cinta se vuelve un mapa: [CINTA_DE_TODOS.md](CINTA_DE_TODOS.md), sección 3.
 - Con muchos candidatos la entrada no se alarga: todos caen antes de que acabe la melodía.
 - La fiesta 4 de `/parties` sigue con la marimba grande y su cartel.
 

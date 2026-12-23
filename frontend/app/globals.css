@@ -2528,8 +2528,96 @@ span.reaction { min-height: 32px; }
 .camara-sigue { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
 .camara-sigue > * { display: inline-flex; align-items: center; min-height: 44px; }
 
+/* ---- La cinta como mapa (components/CintaMapa.tsx, docs/CINTA_DE_TODOS.md) ----
+   De lejos, el podio y los tramos sobre el listón; de cerca, un tramo abierto. */
+.mapa-buscar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 26px; margin: 12px 0 0; }
+.mapa-buscar form, .mapa-ficha-mandos form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.mapa-buscar label, .mapa-ficha-mandos label { font-weight: 700; }
+.mapa-buscar input, .mapa-ficha-mandos input {
+  min-height: 44px; padding: 8px 16px; font: inherit; color: var(--text); background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--line-campo); border-radius: 999px; min-width: 0;
+}
+.mapa-buscar input[type="search"] { flex: 1 1 96px; width: 96px; }
+@media (min-width: 640px) {
+  .mapa-buscar form[role="search"] { display: grid; grid-template-columns: auto 220px auto; }
+  .mapa-buscar form[role="search"] input { width: 100%; }
+  .mapa-buscar .note { grid-column: 1 / -1; }
+}
+.mapa-buscar input[type="number"], .mapa-ficha-mandos input[type="number"] { width: 6.5em; }
+.mapa-buscar .note { flex: 1 0 100%; margin: 0; }
+.mapa-mias { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 4px 0 0; font-weight: 700; }
+.mapa-mias ul, .mapa-del-monton { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+.mapa-lejos { position: relative; margin-top: 14px; }
+.mapa-lejos .cinta-banda { left: -16px; right: -16px; top: 74px; }
+.mapa-lejos ol { margin: 0; padding: 0; list-style: none; }
+.mapa-lejos > ol { position: relative; display: grid; gap: 12px; }
+.mapa-podio > ol { display: grid; grid-template-columns: repeat(3, minmax(0, 122px)); gap: 10px; justify-content: center; padding-top: 14px; }
+.mapa-podio > ol > li, .mapa-riel .cinta-piezas > li { position: relative; }
+.mapa-riel .cinta-piezas > li { position: absolute; top: 44px; width: var(--pieza); }
+.mapa-pieza, .mapa-tramo button {
+  position: relative; color: var(--text); border-radius: 16px; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42);
+}
+.mapa-pieza {
+  display: grid; justify-items: center; align-content: start; gap: 3px; width: 100%; min-height: 168px; padding: 8px 6px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, var(--bg-3)), var(--bg-2)); border: 2px solid var(--accent);
+}
+.mapa-pieza:active, .mapa-tramo button:active { transform: translateY(2px); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.42); }
+[data-primero] > .mapa-pieza { border-color: var(--gold); box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42), 0 0 22px rgba(255, 181, 46, 0.45); }
+.mapa-pieza[aria-pressed="true"] { outline: 3px solid var(--text); outline-offset: 3px; }
+.mapa-pieza .cinta-nombre { max-width: 100%; }
+.mapa-pieza .cinta-lugar:not([data-medalla]) { padding: 2px 10px 3px; border-radius: 999px; color: var(--tinta); background: var(--accent); }
+/* Un montón: dos dibujos encimados, y la orilla de otras piezas detrás. */
+.mapa-dibujo { display: grid; }
+.mapa-dibujo > * { grid-area: 1 / 1; }
+.mapa-dibujo[data-monton] > :first-child { translate: -12px 0; z-index: 1; }
+.mapa-dibujo[data-monton] > :last-child { translate: 14px 3px; filter: brightness(0.7); }
+.mapa-pieza:has([data-monton]) { box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42), 5px -5px 0 -1px var(--bg-2), 5px -5px 0 1px var(--accent), 10px -10px 0 -2px var(--bg-2), 10px -10px 0 0 var(--accent); }
+.mapa-corazon { position: absolute; top: 6px; right: 8px; color: var(--rosa); }
+
+.mapa-tramo button {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; width: 100%; min-height: 72px; padding: 10px 16px; text-align: left;
+  background: var(--bg-3); border: 2px solid var(--line-campo); font-weight: 400;
+}
+.mapa-tramo strong { font-family: var(--font-titulo); font-stretch: 75%; font-size: 1.35rem; line-height: 1.15; }
+.mapa-muestra { display: flex; grid-column: 2; grid-row: 1 / span 2; }
+.mapa-muestra > * + * { margin-left: -12px; }
+.mapa-tramo button:hover { border-color: var(--gold); }
+@media (min-width: 900px) {
+  .mapa-lejos > ol { grid-template-columns: minmax(330px, 2.4fr); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; }
+  .mapa-tramo button { grid-template-columns: 1fr; justify-items: center; align-content: center; min-height: 150px; padding: 12px 8px; text-align: center; }
+  .mapa-muestra { grid-column: 1; grid-row: auto; }
+  .mapa-podio > ol { justify-content: start; }
+  .teatro .mapa-lejos > ol { grid-template-columns: minmax(330px, 2.4fr); }
+}
+
+.mapa-cerca { animation: mapa-abre 0.35s var(--ease); }
+@keyframes mapa-abre { from { opacity: 0; transform: scale(0.94); } }
+.mapa-camino { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; }
+.mapa-camino h3 { margin: 0; flex: 1 1 auto; }
+.mapa-camino small { font-size: 0.95rem; font-weight: 400; color: var(--muted); }
+.mapa-pasos { display: flex; gap: 8px; }
+.mapa-pasos button:disabled { opacity: 0.5; }
+.mapa-riel { cursor: grab; user-select: none; -webkit-user-select: none; }
+.mapa-riel:active { cursor: grabbing; }
+.mapa-riel .pimg { pointer-events: none; }
+.mapa-riel .mapa-pieza { cursor: pointer; }
+.mapa-como { margin: 0 0 10px; }
+.mapa-ficha-cinta { display: grid; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--bg-2); border: 1px solid var(--line-campo); }
+.mapa-ficha-cinta p { margin: 0; }
+.mapa-ficha-quien { display: flex; align-items: center; gap: 14px; }
+.mapa-ficha-quien p { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.mapa-ficha-quien strong { font-size: 1.2rem; }
+.mapa-ficha-mandos { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.mapa-ficha-mandos:empty { display: none; }
+.mapa-del-monton button { display: inline-flex; align-items: center; gap: 8px; }
+.todos h2 { font-size: 1.15rem; margin: 0; }
+.teatro .mapa-cinta { margin-bottom: 14px; padding-top: 32px; }
+.teatro .mapa-cinta .secondary { background: #43377a; }
+
 @media (forced-colors: active) {
   .cinta-banda { border: 2px solid CanvasText; }
   .cinta-pieza[data-elegida] button, .camara-pieza[data-mia] { outline: 3px solid Highlight; }
   .cinta-mia, .cinta-nueva, .cinta-falta, .camara-marca { border: 1px solid CanvasText; }
+  .mapa-pieza[aria-pressed="true"] { outline: 3px solid Highlight; }
 }
