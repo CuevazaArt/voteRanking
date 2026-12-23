@@ -133,7 +133,7 @@ export function FotoDeCuenta({ member }: { member: Member }) {
           e.preventDefault();
           void hacer(() => mandar("account/photo", borrador, "avatar", oferta), t.enviada);
         }}>
-          <Campos tipo="avatar" oferta={oferta} valor={borrador} onCambio={setBorrador} />
+          <Campos tipo="avatar" oferta={oferta} valor={borrador} onCambio={(b) => { setBorrador(b); setProblema(""); }} />
           <div className="sheet-actions">
             <button type="submit" disabled={ocupado}>{ocupado ? t.enviando : t.enviar}</button>
             <button type="button" className="secondary" disabled={ocupado} onClick={() => { setAbierta(false); setProblema(""); }}>{t.cancelar}</button>
@@ -164,12 +164,12 @@ export function FotoDeCuenta({ member }: { member: Member }) {
  * Para agregar un dibujo mientras se escribe. El mensaje se publica primero y la
  * imagen se cuelga de él; si la imagen falla, el mensaje ya está a salvo.
  *
- *   const arte = useFanArt();
+ *   const arte = useFanArt(() => setProblema(""));  // al corregir, el aviso viejo se va
  *   {arte.campo}                       // en el formulario
  *   arte.falta()                       // antes de publicar: qué falta, o ""
  *   await arte.subir(nuevo.id)         // después: la imagen, o qué pasó con ella
  */
-export function useFanArt(): {
+export function useFanArt(alCambiar: () => void): {
   campo: ReactNode; falta(): string; subir(post: number): Promise<{ imagen?: ImagenDeFan; problema?: string }>;
 } {
   const { rules, member } = useWallet();
@@ -189,8 +189,8 @@ export function useFanArt(): {
       <fieldset className="image-attach">
         <legend>{t.arte.etiqueta}</legend>
         {oferta.blocked ? <p className="note">{decir(new ForumProblem(oferta.blocked))}</p>
-          : <Campos tipo="fan_art" oferta={oferta} valor={borrador} onCambio={setBorrador} />}
-        <button type="button" className="link-button" onClick={cerrar}>{t.arte.sinImagen}</button>
+          : <Campos tipo="fan_art" oferta={oferta} valor={borrador} onCambio={(b) => { setBorrador(b); alCambiar(); }} />}
+        <button type="button" className="link-button" onClick={() => { cerrar(); alCambiar(); }}>{t.arte.sinImagen}</button>
       </fieldset>
     ),
     falta: () => {
@@ -256,10 +256,10 @@ export function FanArt({ post, onChange }: { post: Post; onChange: () => void })
           e.preventDefault();
           void hacer(() => mandar(`posts/${post.id}/image`, borrador, "fan_art", oferta));
         }}>
-          <Campos tipo="fan_art" oferta={oferta} valor={borrador} onCambio={setBorrador} />
+          <Campos tipo="fan_art" oferta={oferta} valor={borrador} onCambio={(b) => { setBorrador(b); setProblema(""); }} />
           <div className="sheet-actions">
             <button type="submit" disabled={ocupado}>{ocupado ? t.enviando : t.enviar}</button>
-            <button type="button" className="secondary" disabled={ocupado} onClick={() => setAbierto(false)}>{t.cancelar}</button>
+            <button type="button" className="secondary" disabled={ocupado} onClick={() => { setAbierto(false); setProblema(""); }}>{t.cancelar}</button>
           </div>
         </form>
       )}

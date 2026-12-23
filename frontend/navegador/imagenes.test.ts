@@ -65,8 +65,8 @@ function nuevoMundo(): Mundo {
       }),
     ],
     espera: [
-      { id: 31, kind: "fan_art", status: "waiting", width: 640, height: 640, alt: "A jaguar made of stars", created_at: hace(3),
-        author: ANA, nickname: APODOS[ANA], post_id: 2, thread_id: 7, excerpt: "My jaguar for the animals ranking.", decided_at: null },
+      { id: 31, kind: "fan_art", status: "waiting", width: 640, height: 640, alt: "A planet with rings", created_at: hace(3),
+        author: ANA, nickname: APODOS[ANA], post_id: 2, thread_id: 7, excerpt: "My planet for the contest.", decided_at: null },
       { id: 32, kind: "avatar", status: "waiting", width: 256, height: 256, alt: "", created_at: hace(1),
         author: LEO, nickname: APODOS[LEO], post_id: null, thread_id: null, excerpt: "", decided_at: null },
     ],
@@ -129,6 +129,9 @@ const lector: Server = createServer((req, res) => {
         mundo.decisiones.push({ id: decide[1], ...(JSON.parse(cuerpo.toString()) as { decision: string; reason: string }) });
         mundo.espera = mundo.espera.filter((i) => String(i.id) !== decide[1]);
         return json({ ok: true });
+      }
+      if (ruta === "GET moderacion/senales") {
+        return json({ enabled: false, keep_days: 30, targets_total: 0, people_last_day: 0, targets: [] });
       }
       if (ruta === "GET sanciones") return json({ clusters: [], sanctions: [], blacklist: [], funders_pending: 0, min_cluster: 3 });
     }
@@ -229,7 +232,8 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       await publicar.click();
       assert.match(await pagina.locator("form.card .sheet-error").innerText(), /Check the box/);
       await pagina.getByRole("checkbox").check();
-      await pagina.locator(".image-preview").scrollIntoViewIfNeeded();
+      assert.equal(await pagina.locator("form.card .sheet-error").count(), 0, "al corregir, el aviso viejo se va");
+      await pagina.locator(".image-preview").evaluate((i) => i.scrollIntoView({ block: "center" }));
       await cumple(pagina, `el formulario con imagen (${nombre})`);
       await foto(pagina, `subir-${nombre}`);
       await publicar.click();
@@ -243,7 +247,7 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       assert.match((await mia.getAttribute("src"))!, /^\/api\/forum\/images\/33\/file$/);
       assert.ok(await mia.evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth === 640)));
       await pagina.getByText("Waiting for review. For now, only you can see it.").waitFor();
-      await publicada.scrollIntoViewIfNeeded();
+      await publicada.evaluate((i) => i.scrollIntoView({ block: "center" }));
       await cumple(pagina, `el hilo con fan art (${nombre})`);
       await foto(pagina, `hilo-${nombre}`);
     } finally {
@@ -262,6 +266,7 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       await hoja.getByRole("button", { name: "Send for review" }).click();
       assert.match(await hoja.locator(".sheet-error").innerText(), /JPG, PNG, or WebP/);
       await hoja.getByLabel("Choose an image").setInputFiles(archivo());
+      assert.equal(await hoja.locator(".sheet-error").count(), 0, "al corregir, el aviso viejo se va");
       await hoja.getByRole("checkbox").check();
       await cumple(pagina, `la hoja de la cuenta con foto (${nombre})`);
       await foto(pagina, `foto-${nombre}`);
@@ -285,7 +290,7 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       const primera = tarjetas.first();
       assert.equal(await primera.getByRole("button", { name: "Approve" }).isDisabled(), true, "no se aprueba a ciegas");
       await primera.getByRole("button", { name: /Show image/ }).click();
-      await primera.getByRole("img", { name: "A jaguar made of stars" }).waitFor();
+      await primera.getByRole("img", { name: "A planet with rings" }).waitFor();
       await primera.scrollIntoViewIfNeeded();
       await cumple(pagina, `la bandeja (${nombre})`);
       await foto(pagina, `bandeja-${nombre}`);

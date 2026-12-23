@@ -203,7 +203,7 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState<number | null>(null);
   const [favorito, setFavorito] = useState("");
-  const arte = useFanArt();
+  const arte = useFanArt(() => setProblem(""));
 
   async function publicar(texto: { title: string; text: string }): Promise<number> {
     // Una conversación abierta desde un ranking queda ligada a él; una propuesta de ranking nuevo, no.
