@@ -1678,6 +1678,8 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 /* Mientras no llega, la pieza guarda su hueco; al llegar, brota. */
 .teatro-cinta .cinta-rebote { transition: opacity 0.3s var(--ease), scale 0.4s var(--ease), translate 0.4s var(--ease); }
 .teatro-cinta .cinta-pieza[data-espera] .cinta-rebote { opacity: 0; scale: 0.5; translate: 0 -34px; transition: none; }
+/* Un rival ya llegó volando a su tamaño: la pieza lo releva en el acto. */
+.teatro-cinta .cinta-rebote[data-rebote] { transition: none; }
 /* Los votos que le faltarían para ese lugar, prendidos a la pieza. */
 .cinta-falta {
   position: absolute; top: -13px; right: -9px; z-index: 2; min-width: 38px; padding: 3px 9px 4px; border-radius: 999px; text-align: center;
