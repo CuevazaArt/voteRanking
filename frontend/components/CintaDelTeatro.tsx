@@ -5,6 +5,7 @@ import { fetchWalletStatus } from "@/lib/api";
 import { mover, PASO, PIEZA } from "@/lib/cinta";
 import { conMiVoto, leerOrden, votosQueFaltan, type Falta, type MiVoto } from "@/lib/cintaVotos";
 import { useReducedMotion } from "@/lib/motion";
+import { withPlaces } from "@/lib/places";
 import type { Disputa, EnLaCinta } from "@/lib/teatro/disputa";
 import CintaRiel, { type MandoDelRiel } from "./CintaRiel";
 import CompartirYForo from "./CompartirYForo";
@@ -58,6 +59,10 @@ export default function CintaDelTeatro({ disputa, entrada, conSonido, enlaza, de
   const ver = previo ?? { orden, slug: movida };
   const lectura = leerOrden(filas, ver.orden, ver.slug);
   const faltan = votosQueFaltan(filas, ver.orden);
+  /** Los lugares de ese orden si llegaran esos votos: los empatados de hoy comparten el suyo. */
+  const lugares = new Map(withPlaces(
+    ver.orden.map((slug, i) => ({ slug, position: i + 1, votes: (piezas.get(slug)?.votos ?? 0) + (faltan.get(slug) ?? 0) })), { recompute: true },
+  ).map((x) => [x.slug, x]));
   const mio = useMiVoto(disputa);
 
   const frase = useCallback((nuevo: string[], slug: string | null) => {
@@ -135,11 +140,11 @@ export default function CintaDelTeatro({ disputa, entrada, conSonido, enlaza, de
     : t.da(nombreDe(apoyar.slug), plan.fans);
 
   return (
-    <div className="teatro-cinta" ref={capa} style={{ "--paso": `${PASO}px`, "--pieza": `${PIEZA}px` } as CSSProperties}>
+    <div className="teatro-cinta" ref={capa} data-entrando={vuelos.length ? "true" : undefined} style={{ "--paso": `${PASO}px`, "--pieza": `${PIEZA}px` } as CSSProperties}>
       <h3 className="teatro-cinta-titulo">{t.titulo}</h3>
       <p className="teatro-cinta-como">{t.como}</p>
       <CintaRiel
-        mando={mando} orden={orden} cambiar={cambiar} alPasar={alPasar} nombreDe={nombreDe} colores={colores} esperan={esperan}
+        mando={mando} orden={orden} cambiar={cambiar} alPasar={alPasar} nombreDe={nombreDe} colores={colores} esperan={esperan} lugares={lugares}
         leer={(nombre, lugar, total) => t.pieza(nombre, lugar, total)} consecuencia={frase}
         detalle={(slug) => {
           const suyos = faltan.get(slug) ?? 0;

@@ -47,6 +47,8 @@ type Props = {
   hallada?: string | null;
   /** Lo que cada pieza lleva además de su lugar, su dibujo y su nombre. */
   detalle?(slug: string): ReactNode;
+  /** El lugar que se muestra, si no es el que ocupa: con los mismos votos se comparte (lib/places.ts). */
+  lugares?: ReadonlyMap<string, { rank: number; votes: number }>;
   /** Cómo se lee una pieza. Sin él, "Té, 2º de 10 en tu cinta". */
   leer?(nombre: string, lugar: string, total: number): string;
   /** Lo que se agrega al aviso para el lector de pantalla después de mover. */
@@ -75,7 +77,7 @@ type Gesto = {
 };
 
 export default function CintaRiel({
-  mando, orden, cambiar, nombreDe, colores, hallada = null, detalle, leer, consecuencia, alPasar, esperan, otros, children,
+  mando, orden, cambiar, nombreDe, colores, hallada = null, detalle, lugares, leer, consecuencia, alPasar, esperan, otros, children,
 }: Props) {
   const todos = useTextos();
   const t = todos.cinta;
@@ -360,6 +362,9 @@ export default function CintaRiel({
           <ol className="cinta-piezas" style={{ left: MARGEN }}>
             {orden.map((slug, n) => {
               const va = viaje ? lugarAbierto(n, viaje.desde, viaje.hacia) : n;
+              // Sin votos no hay medalla: todavía no hay podio.
+              const visto = lugares?.get(slug) ?? { rank: va + 1, votes: 1 };
+              const premio = medal(visto.rank, visto.votes);
               return (
                 <Pieza
                   key={slug} slug={slug} va={va} enMano={viaje?.slug === slug} elegida={elegida === slug} quieto={quieto} espera={esperan?.has(slug) ?? false}
@@ -375,10 +380,10 @@ export default function CintaRiel({
                     onKeyDown={(e) => alTeclear(e, slug)} onFocus={() => setPaso(slug)}
                     onContextMenu={(e) => { if (gesto.current?.tacto) e.preventDefault(); }}
                   >
-                    <Lugar va={va} medalla={va < 3}>{medal(va + 1, 1) ?? lugar(va + 1)}</Lugar>
+                    <Lugar va={va} medalla={premio !== null}>{premio ?? lugar(visto.rank)}</Lugar>
                     <PostuladoImagen slug={slug} size={62} />
                     <span className="cinta-nombre" aria-hidden="true">{nombreDe(slug)}</span>
-                    <span className="sr-only">{(leer ?? t.pieza)(nombreDe(slug), lugar(n + 1), total)}. </span>
+                    <span className="sr-only">{(leer ?? t.pieza)(nombreDe(slug), lugar(lugares?.get(slug)?.rank ?? n + 1), total)}. </span>
                     {detalle?.(slug)}
                   </button>
                 </Pieza>

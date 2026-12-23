@@ -23,7 +23,7 @@ type Props = {
 };
 
 export default function CompartirYForo({ community, ranking, destino, texto, sobre, alSalir, children }: Props) {
-  const t = useTextos().cinta.mandos;
+  const todos = useTextos();
   return (
     <div className="juntos">
       <BotonCompartir destino={destino} texto={texto} sobre={sobre}>{children}</BotonCompartir>
@@ -32,7 +32,8 @@ export default function CompartirYForo({ community, ranking, destino, texto, sob
           <path fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"
                 d="M4 5h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM20 9a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1v3l-4-3h-4" />
         </svg>
-        {t.hablar}
+        {/* Corto, para que quepan los dos en la misma línea de un celular; completo, para quien lo oye. */}
+        <span aria-hidden="true">{todos.cabecera.navegacion.foro}</span><span className="sr-only">{todos.cinta.mandos.hablar}</span>
       </Enlace>
     </div>
   );

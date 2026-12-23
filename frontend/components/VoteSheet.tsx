@@ -197,7 +197,8 @@ export default function VoteSheet({
       ref={dialog}
       className={step === "done" ? "sheet sheet-done" : "sheet"}
       aria-labelledby="voto-titulo"
-      onClose={onClose}
+      // La hoja de compartir se abre encima de esta y React sube su cierre hasta aquí: no es el de esta hoja.
+      onClose={(e) => { if (e.target === dialog.current) onClose(); }}
       onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}
     >
       {row && (

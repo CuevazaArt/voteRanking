@@ -1684,9 +1684,12 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.1rem; line-height: 1.1;
   color: var(--tinta); background: var(--lima); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
 }
+/* Mientras vuelan los rivales, el texto espera: pasan por encima de él. */
+.teatro-cuenta, .teatro-cinta .cinta-mandos, .teatro-cinta-como { transition: opacity 0.4s var(--ease); }
+.teatro-cinta[data-entrando] :is(.teatro-cuenta, .cinta-mandos, .teatro-cinta-como) { opacity: 0; transition: none; }
 /* La cuenta: lo primero que se lee debajo del listón. Su alto está reservado para que la página no brinque al arrastrar. */
-.teatro-cuenta { display: grid; align-content: start; gap: 4px; min-height: 168px; max-width: 68ch; }
-@media (min-width: 640px) { .teatro-cuenta { min-height: 118px; } }
+.teatro-cuenta { display: grid; align-content: start; gap: 4px; min-height: 150px; max-width: 68ch; }
+@media (min-width: 640px) { .teatro-cuenta { min-height: 104px; } }
 .teatro-cuenta p { margin: 0; }
 .teatro-cuenta-frase { font-size: 1.25rem; font-weight: 800; line-height: 1.3; }
 .teatro-cuenta-consejo { font-weight: 700; color: var(--gold); }
