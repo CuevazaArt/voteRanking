@@ -10,11 +10,11 @@ Todo lo de este documento es **provisional y fácil de cambiar**: las fechas, lo
 
 | Se queda todo el año (la base) | Cambia con el disfraz |
 | --- | --- |
-| El fondo de noche y los colores (`lib/verbena.ts`, `app/globals.css`) | La guirnalda sobre el título de las páginas principales |
+| El fondo de noche y los colores (`lib/verbena.ts`, `app/globals.css`) | La guirnalda sobre el título de las páginas principales, la del teatro y la de la fiesta del voto |
 | Las dos letras | Las dos luces del cielo y sus motas |
 | La marca: el podio con gemas, igual al ícono del sitio | Los colores del listón del Ranking Ribbon |
 | El contraste de todo texto | El marco de los dibujos de los postulados |
-| Botones, tarjetas, gráficas y fiestas | |
+| Botones, tarjetas, gráficas y lo demás de las fiestas | |
 
 Un disfraz **nunca** cambia un texto, un color de texto ni dónde están las cosas. Una prueba lo vigila (`lib/disfraces.test.ts`): la hoja de los disfraces no puede tocar `--text`, `--muted`, `--bg`, `--link`, `--gold` ni `--tinta`.
 
@@ -52,10 +52,21 @@ Los dibujos de los postulados y los emblemas se trazaron como hojas de papel pic
 
 En `/identity` hay un guardarropa ("The wardrobe") con los siete disfraces. Tocar uno lo pone **solo en ese navegador** (`localStorage`, `vr-disfraz`), para verlo sin esperar a su temporada. "Back to today's costume" regresa al de la fecha.
 
-## 5. Lo que este cambio no tocó
+## 5. La guirnalda del teatro y la de la fiesta del voto
 
-- **La piñata y las fiestas.** Juan pidió más de ellas en el punto 45 ("fiestas y piñatas x10"). La guirnalda que baja en la fiesta del voto sigue siendo de papel picado.
-- **El teatro y las animaciones del banco** (`lib/teatro`, `lib/escenas`): siguen en estilo de papel recortado.
-- **El sonido.** La marimba sigue igual; el documento de propuestas sugería que cada disfraz cambiara el timbre. Nadie ha oído todavía el sonido.
+Hasta el 23 de diciembre de 2026 colgaban papel picado todo el año, aunque la base ya era neutra. Ese día (22:06 UTC) Juan eligió: **"Que cambie"**. Ahora las dos siguen al disfraz puesto: banderines de fiesta en la base, focos en Winter lights, y papel picado **solo con Verbena**.
+
+- Son los mismos colgantes de `lib/guirnaldas.ts`, pasados al lienzo por `lib/fiesta/colgantes.ts`. Con Verbena se dibuja el papel picado de siempre, sin cambios.
+- La fiesta toma el disfraz al empezar (`disfrazPuesto()`) y no cambia de ropa a la mitad.
+- Los focos titilan despacio y nunca se apagan: no son destellos.
+- La guirnalda de la fiesta del voto es también la de las gracias por un apoyo, la despedida de un tema y el cierre de la temporada: es una sola pieza (`lib/fiesta/guirnalda.ts`).
+- En `/parties`, la fiesta 4 ("Sale la marimba") sigue al disfraz porque es la misma que cierra el teatro. Las otras seis son de muestra, esperan la evaluación de Juan y siguen con su papel picado.
+- La ayuda de "Prueba la fiesta" decía que en pausa no cae "papel picado"; ahora dice confeti, en los seis idiomas.
+
+### Lo que no se tocó
+
+- **La piñata y la marimba.** Se quedan iguales, por decisión de Juan. Pidió más fiestas y piñatas en el punto 45 ("fiestas y piñatas x10").
+- **Las animaciones del banco** (`lib/escenas`): siguen en estilo de papel recortado.
+- **El sonido.** Sigue igual; el documento de propuestas sugería que cada disfraz cambiara el timbre. Nadie ha oído todavía el sonido.
 - **Los platillos.** El documento de propuestas notó que 5 de los 10 platillos del ranking de comida tradicional son mexicanos. Cambiarlos es cambiar el catálogo publicado y pide el sí de Juan.
 - **Los nombres internos** de las variables (`--cempasuchil`, `--jacaranda`, `VERBENA`): no se ven en el sitio. En `/identity` esos colores ya se llaman Gold y Violet.

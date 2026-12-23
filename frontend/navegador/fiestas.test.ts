@@ -67,8 +67,9 @@ after(async () => {
   servidor?.kill();
 });
 
-async function conPagina(ruta: string, opciones: BrowserContextOptions, prueba: (p: Page) => Promise<void>) {
+async function conPagina(ruta: string, opciones: BrowserContextOptions, prueba: (p: Page) => Promise<void>, disfraz?: string) {
   const contexto = await navegador!.newContext({ ...opciones, locale: "en-US" });
+  if (disfraz) await contexto.addInitScript((id) => localStorage.setItem("vr-disfraz", id), disfraz);
   const pagina = await contexto.newPage();
   const errores: string[] = [];
   pagina.on("pageerror", (e) => errores.push(String(e)));
@@ -119,6 +120,18 @@ test("la fiesta sale por encima de la hoja del voto, no estorba y se quita sola"
     await p.locator(LIENZO).waitFor({ state: "detached", timeout: 12_000 });
     assert.equal(await p.locator("dialog[open]").count(), 1, "la hoja sigue abierta");
   });
+});
+
+test("la guirnalda de la fiesta del voto sigue al disfraz: papel picado solo con Verbena", async () => {
+  for (const id of ["base", "verbena", "winter-lights"]) {
+    await conPagina("/en/parties", ESCRITORIO, async (p) => {
+      await p.locator(".fiestas-voto button").nth(3).click();
+      await p.locator(`${LIENZO}[data-guirnalda="${id}"]`).waitFor({ state: "attached" });
+      await p.waitForTimeout(1_300);
+      await captura(p, `voto-guirnalda-${id}`);
+      assert.ok(await llenura(p, LIENZO) > 0.05, `${id}: hay fiesta pintada`);
+    }, id);
+  }
 });
 
 test("Escape termina la fiesta, y con las animaciones en pausa no sale", async () => {

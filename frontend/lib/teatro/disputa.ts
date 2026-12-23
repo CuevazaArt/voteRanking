@@ -83,6 +83,9 @@ export type Resumen = {
 
 export type Estado = "fiesta" | "calma";
 
+/** Una pieza de la cinta del teatro. */
+export type EnLaCinta = { id: string; nombre: string; color: string; votos: number };
+
 export type Disputa = {
   community: string;
   ranking: string;
@@ -95,6 +98,8 @@ export type Disputa = {
   cambios: number;
   votosDelPeriodo: number;
   dias: number;
+  /** La tabla entera de hoy, del primero al último: la cinta del teatro acomoda a todos (docs/CINTA.md). */
+  tabla: EnLaCinta[];
   /** true: los votos son inventados, para mostrar cómo se cuenta una disputa reñida (ver `disputaDeEjemplo`). */
   ejemplo?: boolean;
 };
@@ -247,6 +252,10 @@ export function armaDisputa(
     cambios: r.cambios,
     votosDelPeriodo: r.votosDelPeriodo,
     dias: criterio.dias,
+    // Con todos, también quien no tiene votos. Los empates quedan como los da el lector.
+    tabla: [...filas].sort((a, b) => b.votes - a.votes).map((f) => ({
+      id: f.candidate, nombre: f.name ?? f.candidate, color: colores.get(f.candidate) ?? colorDe(f.candidate), votos: f.votes,
+    })),
   };
 }
 
@@ -267,7 +276,25 @@ export function disputaDeMuestra(contienda: Contienda, criterio: Criterio = CRIT
     cambios: r.cambios,
     votosDelPeriodo: r.votosDelPeriodo,
     dias: criterio.dias,
+    tabla: contienda.candidatos.map((c) => ({ id: c.id, nombre: c.nombre, color: c.color, votos: ultimo(c.serie) })).sort((a, b) => b.votos - a.votos),
   };
+}
+
+/**
+ * La misma disputa con muchos más candidatos inventados detrás, para probar la
+ * cinta del teatro como mapa (/theater?pieces=1000). Hay empates y los últimos
+ * no tienen votos. En el duelo y en el marcador salen los de siempre.
+ */
+export function conMuchos(d: Disputa, n: number, dibujos: readonly string[], nombre: (i: number) => string, color: (id: string) => string): Disputa {
+  const ya = new Set(d.tabla.map((p) => p.id));
+  const libres = dibujos.filter((x) => !ya.has(x));
+  const menor = Math.min(...d.tabla.map((p) => p.votos));
+  const resto = Array.from({ length: Math.max(0, n - d.tabla.length) }, (_, i): EnLaCinta => {
+    const id = libres[i] ?? `sample-${i + 1}`;
+    const votos = i >= (n - d.tabla.length) * 0.93 ? 0 : Math.floor((menor * 0.98) / (1 + i / 9));
+    return { id, nombre: nombre(d.tabla.length + i + 1), color: color(id), votos };
+  });
+  return { ...d, tabla: [...d.tabla, ...resto] };
 }
 
 /** La misma contienda, pero con el líder muy adelante y sin cambios: una semana tranquila. */

@@ -487,3 +487,31 @@ test("cabe y se lee en los seis idiomas en un celular angosto", async () => {
     await contexto.close();
   }
 });
+
+test("en la hoja del voto, compartir y la Sala del jurado van juntos y a la vista, antes y después de votar", async () => {
+  await conPagina({ ...CELULAR, reducedMotion: "reduce" }, async (p) => {
+    const foro = "/en/forum?community=wizards&ranking=most-powerful";
+    await p.locator(".arena-list li button:not(.arena-share)").first().click();
+    const hoja = p.locator("dialog.sheet[open]");
+    await hoja.waitFor();
+    const juntos = hoja.locator(".juntos");
+    assert.equal(await juntos.count(), 1);
+    assert.equal(await juntos.locator("a").getAttribute("href"), foro);
+    await juntos.scrollIntoViewIfNeeded();
+    await captura(p, "hoja-del-voto-antes");
+    // La hoja de redes se abre encima, y Escape cierra solo esa.
+    await juntos.getByRole("button", { name: "Share" }).click();
+    await p.locator("dialog[open]").nth(1).waitFor();
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(300);
+    assert.equal(await p.locator("dialog[open]").count(), 1, "la hoja del voto sigue abierta");
+    await p.keyboard.press("Escape");
+    await hoja.waitFor({ state: "detached" });
+    await votar(p, 1);
+    assert.equal(await juntos.count(), 1);
+    await juntos.scrollIntoViewIfNeeded();
+    await captura(p, "hoja-del-voto-despues");
+    await juntos.locator("a").click();
+    await p.waitForURL(/\/en\/forum\?community=wizards/);
+  });
+});

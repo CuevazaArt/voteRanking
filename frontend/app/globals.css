@@ -1677,11 +1677,107 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   box-shadow: none;
 }
 .teatro-saltar:active { transform: none; box-shadow: none; }
-.teatro-jugar {
-  position: absolute; right: 12px; bottom: 10px;
-  min-height: 44px; padding: 8px 18px; font-size: 1rem; font-weight: 700;
+.teatro-saltar[hidden], .teatro-botones[hidden] { display: none; }
+.teatro-botones { position: absolute; right: 12px; bottom: 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.teatro-jugar { min-height: 44px; padding: 8px 18px; font-size: 1rem; font-weight: 700; }
+.teatro-ver {
+  min-height: 44px; padding: 8px 16px; font-size: 1rem; font-weight: 700; color: var(--text);
+  background: color-mix(in srgb, var(--bg) 86%, transparent); border: 1px solid var(--text); box-shadow: none;
 }
-.teatro-jugar[hidden], .teatro-saltar[hidden] { display: none; }
+.teatro-ver:active { transform: none; box-shadow: none; }
+
+/* La cinta toma el escenario (components/CintaDelTeatro.tsx, docs/CINTA.md): la
+   misma noche con la que termina la fiesta, dos focos y el listón. El lienzo
+   espera detrás, con su tamaño, para cuando se vuelva al duelo. */
+.teatro[data-vista="cinta"] .teatro-escenario {
+  background:
+    radial-gradient(ellipse 42% 62% at 27% 0%, color-mix(in srgb, var(--cempasuchil) 26%, transparent), transparent 70%),
+    radial-gradient(ellipse 42% 62% at 73% 0%, color-mix(in srgb, var(--rosa) 24%, transparent), transparent 70%),
+    #1a1430;
+}
+.teatro[data-vista="cinta"] .teatro-escenario canvas { position: absolute; inset: 0; height: 100%; visibility: hidden; }
+.teatro[data-vista="cinta"] .teatro-tulado { display: none; }
+.teatro[data-vista="cinta"] .teatro-botones { position: relative; right: auto; bottom: auto; padding: 0 16px 16px; justify-content: flex-start; }
+/* La marimba y la cinta son una escena (docs/CINTA.md, sección 6): el lienzo queda
+   detrás, con la guirnalda, el barrio y la marimba chica arriba a la derecha, y la
+   cinta en la plaza. Las medidas son las de rincon() en lib/teatro/marimba.ts. */
+.teatro[data-vista="cinta"][data-marimba] .teatro-escenario { background: #30265a; }
+.teatro[data-vista="cinta"][data-marimba] .teatro-escenario canvas { visibility: visible; pointer-events: none; }
+.teatro[data-marimba] .teatro-cinta-pie :is(.secondary, .juntos-foro, .compartir-rapido button), .teatro[data-marimba] .teatro-cinta .cinta-botones .secondary { background: #43377a; }
+.teatro[data-vista="cinta"][data-marimba] .teatro-cinta { padding-top: 60px; }
+.teatro[data-marimba] .teatro-cinta-titulo { min-height: calc(24px + 11vw); max-width: calc(100% - min(300px, 60px + 26%) - 20px); }
+/* Durante la función los botones esperan sin dejar su hueco: la escena no cambia de tamaño. */
+.teatro[data-vista="cinta"][data-marimba] .teatro-botones[hidden] { display: flex; visibility: hidden; }
+.teatro[data-vista="cinta"] .teatro-saltar { bottom: 16px; z-index: 7; }
+/* Lo que se lee va sobre su propia noche: detrás hay casas, cohetes y confeti. */
+.teatro[data-marimba] .teatro-cinta-titulo span, .teatro[data-marimba] .teatro-cinta-como {
+  width: fit-content; padding: 2px 10px; margin-left: -10px; border-radius: 10px; background: rgba(26, 20, 48, 0.82);
+}
+.teatro[data-marimba] .teatro-cuenta { padding: 10px 14px; margin: 0 -10px; border-radius: 14px; background: rgba(26, 20, 48, 0.86); }
+.teatro[data-marimba] .teatro-cinta .cinta-mandos { width: fit-content; max-width: 100%; padding: 0 10px 6px; margin: 4px -10px 0; border-radius: 12px; background: rgba(26, 20, 48, 0.82); }
+@media (min-width: 640px) {
+  .teatro[data-vista="cinta"][data-marimba] .teatro-cinta { padding-top: 96px; }
+  .teatro[data-marimba] .teatro-cinta-titulo { min-height: 0; }
+  .teatro[data-marimba] .teatro-cinta-como { max-width: min(64ch, 100% - 340px); margin-bottom: 0; }
+}
+/* Con la función por delante, lo escrito debajo no adelanta quién gana: sale con el marcador.
+   Está en la página desde el principio, para el lector de pantalla y para quien no ve animaciones. */
+.teatro[data-secreto] :is(.teatro-resultado, .teatro-datos) { opacity: 0; }
+@media (scripting: none) { .teatro[data-secreto] :is(.teatro-resultado, .teatro-datos) { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-animaciones="activas"]) .teatro[data-secreto] .teatro-resultado { opacity: 1; }
+  html:not([data-animaciones="activas"]) .teatro[data-secreto] .teatro-datos { opacity: 1; }
+}
+html[data-animaciones="pausadas"] .teatro[data-secreto] .teatro-resultado { opacity: 1; }
+html[data-animaciones="pausadas"] .teatro[data-secreto] .teatro-datos { opacity: 1; }
+.teatro-cinta { position: relative; min-height: 300px; padding: 16px 16px 14px; }
+.teatro-cinta-titulo { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.7rem); }
+.teatro-cinta-como { margin: 2px 0 -30px; max-width: 64ch; color: var(--muted); }
+.teatro-cinta .cinta-mandos { min-height: 0; }
+.teatro-cinta .cinta-botones { margin-top: 10px; }
+.teatro-cinta .cinta-mandos .note { margin-top: 8px; }
+/* Mientras no llega, la pieza guarda su hueco; al llegar, brota. */
+.teatro-cinta .cinta-rebote { transition: opacity 0.3s var(--ease), scale 0.4s var(--ease), translate 0.4s var(--ease); }
+.teatro-cinta .cinta-pieza[data-espera] .cinta-rebote { opacity: 0; scale: 0.5; translate: 0 -34px; transition: none; }
+/* Un rival ya llegó volando a su tamaño: la pieza lo releva en el acto. */
+.teatro-cinta .cinta-rebote[data-rebote] { transition: none; }
+/* Con la marimba, la pieza cae de más arriba y toca el listón junto con su nota. */
+.teatro-cinta[data-musica] .cinta-rebote { transition-duration: 0.12s, 0.26s, 0.26s; transition-timing-function: ease-in; }
+.teatro-cinta[data-musica] .cinta-pieza[data-espera] .cinta-rebote { scale: 0.92; translate: 0 -72px; }
+/* Los votos que le faltarían para ese lugar, prendidos a la pieza. */
+.cinta-falta {
+  position: absolute; top: -13px; right: -9px; z-index: 2; min-width: 38px; padding: 3px 9px 4px; border-radius: 999px; text-align: center;
+  font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.1rem; line-height: 1.1;
+  color: var(--tinta); background: var(--lima); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+/* Mientras vuelan los rivales, el texto espera: pasan por encima de él. */
+.teatro-cuenta, .teatro-cinta .cinta-mandos, .teatro-cinta-como { transition: opacity 0.4s var(--ease); }
+.teatro-cinta[data-entrando] :is(.teatro-cuenta, .cinta-mandos, .teatro-cinta-como) { opacity: 0; transition: none; }
+/* La cuenta: lo primero que se lee debajo del listón. Su alto está reservado para que la página no brinque al arrastrar. */
+.teatro-cuenta { display: grid; align-content: start; gap: 4px; min-height: 150px; max-width: 68ch; }
+@media (min-width: 640px) { .teatro-cuenta { min-height: 104px; } }
+.teatro-cuenta p { margin: 0; }
+.teatro-cuenta-frase { font-size: 1.25rem; font-weight: 800; line-height: 1.3; }
+.teatro-cuenta-consejo { font-weight: 700; color: var(--gold); }
+.teatro-cinta-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 12px; }
+.teatro-cinta-pie .voto-b { background: var(--turquesa); box-shadow: 0 4px 0 #127a6e; }
+.teatro-cinta-pie .voto-b:active { box-shadow: 0 1px 0 #127a6e; }
+/* Un rival en vuelo: la misma pieza de la cinta, más grande. */
+.teatro-rival {
+  position: absolute; left: 0; top: 0; z-index: 6; display: grid; justify-items: center; align-content: start; gap: 3px;
+  width: var(--pieza); height: 154px; padding: 28px 6px 6px; border-radius: 16px; pointer-events: none; color: var(--text);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, var(--bg-3)), var(--bg-2)); border: 2px solid var(--accent);
+  box-shadow: 0 30px 26px -8px rgba(0, 0, 0, 0.6), 0 0 34px 6px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+/* Compartir y la Sala del jurado, juntos (components/CompartirYForo.tsx). */
+.juntos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.juntos .compartir-rapido { margin-top: 0; }
+.juntos .juntos-foro {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  color: var(--text); background: var(--panel-2); border: 1px solid var(--line-campo); box-shadow: none;
+}
+.juntos .juntos-foro:active { transform: none; box-shadow: none; }
+.juntos .juntos-foro svg { flex: none; }
 .teatro-nota-ejemplo { margin: 2px 0 8px; font-size: 0.9rem; color: var(--muted); max-width: 60ch; }
 .teatro-grande .teatro-escenario canvas { height: clamp(300px, 50vw, 540px); }
 .teatro-grande h2 { font-size: clamp(1.8rem, 6vw, 3.2rem); }
@@ -1690,12 +1786,8 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .guide-con-teatro > :not(.teatro) { max-width: 68ch; }
 .teatro-resultado {
   margin: 12px 0; font-size: 1.15rem; font-weight: 700; max-width: 60ch;
-  transition: opacity 0.5s var(--ease);
 }
-.teatro[data-estado="funcion"] .teatro-resultado,
-.teatro[data-estado="funcion"] .teatro-acciones,
-.teatro[data-estado="funcion"] .teatro-datos { opacity: 0.35; }
-.teatro-acciones, .teatro-datos { transition: opacity 0.5s var(--ease); }
+.teatro-resultado, .teatro-datos { transition: opacity 0.5s var(--ease); }
 .teatro-acciones { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: center; }
 .teatro-acciones .voto-b { background: var(--turquesa); box-shadow: 0 4px 0 #127a6e; }
 .teatro-acciones .voto-b:active { box-shadow: 0 1px 0 #127a6e; }
@@ -1733,7 +1825,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   .teatro-datos { grid-template-columns: 1fr; }
   .teatro-datos li { display: flex; align-items: baseline; gap: 10px; }
   .teatro-datos strong { font-size: 1.4rem; min-width: 3.2ch; }
-  .teatro-acciones .button-link { flex: 1 1 100%; }
+  .teatro-acciones > .button-link, .teatro-cinta-pie > .button-link, .teatro-cinta-pie > button { flex: 1 1 100%; }
 }
 
 /* ---- Las animaciones elaboradas, de prueba (/animations, components/Escenas.tsx) ----
@@ -2440,8 +2532,104 @@ span.reaction { min-height: 32px; }
 .camara-sigue { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
 .camara-sigue > * { display: inline-flex; align-items: center; min-height: 44px; }
 
+/* ---- La cinta como mapa (components/CintaMapa.tsx, docs/CINTA_DE_TODOS.md) ----
+   De lejos, el podio y los tramos sobre el listón; de cerca, un tramo abierto. */
+.mapa-buscar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 26px; margin: 12px 0 0; }
+.mapa-buscar form, .mapa-ficha-mandos form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.mapa-buscar label, .mapa-ficha-mandos label { font-weight: 700; }
+.mapa-buscar input, .mapa-ficha-mandos input {
+  min-height: 44px; padding: 8px 16px; font: inherit; color: var(--text); background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--line-campo); border-radius: 999px; min-width: 0;
+}
+.mapa-buscar input[type="search"] { flex: 1 1 96px; width: 96px; }
+@media (min-width: 640px) {
+  .mapa-buscar form[role="search"] { display: grid; grid-template-columns: auto 220px auto; }
+  .mapa-buscar form[role="search"] input { width: 100%; }
+  .mapa-buscar .note { grid-column: 1 / -1; }
+}
+.mapa-buscar input[type="number"], .mapa-ficha-mandos input[type="number"] { width: 6.5em; }
+.mapa-buscar .note { flex: 1 0 100%; margin: 0; }
+.mapa-mias { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 4px 0 0; font-weight: 700; }
+.mapa-mias ul, .mapa-del-monton { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+.mapa-lejos { position: relative; margin-top: 14px; }
+.mapa-lejos .cinta-banda { left: -16px; right: -16px; top: 74px; }
+.mapa-lejos ol { margin: 0; padding: 0; list-style: none; }
+.mapa-lejos > ol { position: relative; display: grid; gap: 12px; }
+.mapa-podio > ol { display: grid; grid-template-columns: repeat(3, minmax(0, 122px)); gap: 10px; justify-content: center; padding-top: 14px; }
+/* Nadie tiene lugar todavía: los tres escalones, libres, y qué hace falta. */
+.mapa-libre { display: grid; justify-items: center; gap: 8px; padding: 14px 16px; border: 2px dashed var(--gold); border-radius: 16px; background: var(--bg-2); text-align: center; }
+.mapa-libre p { margin: 0; max-width: 34em; }
+.mapa-escalones { display: flex; align-items: end; gap: 6px; }
+.mapa-escalones > span { display: grid; align-items: start; justify-content: center; width: 58px; height: 44px; padding-top: 6px; border: 2px dashed var(--line-campo); border-bottom-style: solid; border-radius: 8px 8px 0 0; font-size: 1.3rem; line-height: 1.2; }
+.mapa-escalones > [data-escalon="1"] { height: 62px; }
+.mapa-escalones > [data-escalon="3"] { height: 36px; }
+.mapa-cerca > .mapa-libre { margin-top: 14px; }
+.mapa-podio > ol > li, .mapa-riel .cinta-piezas > li { position: relative; }
+.mapa-riel .cinta-piezas > li { position: absolute; top: 44px; width: var(--pieza); }
+.mapa-pieza, .mapa-tramo button {
+  position: relative; color: var(--text); border-radius: 16px; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42);
+}
+.mapa-pieza {
+  display: grid; justify-items: center; align-content: start; gap: 3px; width: 100%; min-height: 168px; padding: 8px 6px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, var(--bg-3)), var(--bg-2)); border: 2px solid var(--accent);
+}
+.mapa-pieza:active, .mapa-tramo button:active { transform: translateY(2px); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.42); }
+[data-primero] > .mapa-pieza { border-color: var(--gold); box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42), 0 0 22px rgba(255, 181, 46, 0.45); }
+.mapa-pieza[aria-pressed="true"] { outline: 3px solid var(--text); outline-offset: 3px; }
+.mapa-pieza .cinta-nombre { max-width: 100%; }
+.mapa-pieza .cinta-lugar:not([data-medalla]) { padding: 2px 10px 3px; border-radius: 999px; color: var(--tinta); background: var(--accent); }
+/* Un montón: dos dibujos encimados, y la orilla de otras piezas detrás. */
+.mapa-dibujo { display: grid; }
+.mapa-dibujo > * { grid-area: 1 / 1; }
+.mapa-dibujo[data-monton] > :first-child { translate: -12px 0; z-index: 1; }
+.mapa-dibujo[data-monton] > :last-child { translate: 14px 3px; filter: brightness(0.7); }
+.mapa-pieza:has([data-monton]) { box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42), 5px -5px 0 -1px var(--bg-2), 5px -5px 0 1px var(--accent), 10px -10px 0 -2px var(--bg-2), 10px -10px 0 0 var(--accent); }
+.mapa-corazon { position: absolute; top: 6px; right: 8px; color: var(--rosa); }
+
+.mapa-tramo button {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; width: 100%; min-height: 72px; padding: 10px 16px; text-align: left;
+  background: var(--bg-3); border: 2px solid var(--line-campo); font-weight: 400;
+}
+.mapa-tramo strong { font-family: var(--font-titulo); font-stretch: 75%; font-size: 1.35rem; line-height: 1.15; }
+.mapa-muestra { display: flex; grid-column: 2; grid-row: 1 / span 2; }
+.mapa-muestra > * + * { margin-left: -12px; }
+.mapa-tramo button:hover { border-color: var(--gold); }
+@media (min-width: 900px) {
+  .mapa-lejos > ol { grid-template-columns: minmax(330px, 2.4fr); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; }
+  .mapa-tramo button { grid-template-columns: 1fr; justify-items: center; align-content: center; min-height: 150px; padding: 12px 8px; text-align: center; }
+  .mapa-muestra { grid-column: 1; grid-row: auto; }
+  .mapa-podio > ol { justify-content: start; }
+  .teatro .mapa-lejos > ol { grid-template-columns: minmax(330px, 2.4fr); }
+}
+
+.mapa-cerca { animation: mapa-abre 0.35s var(--ease); }
+@keyframes mapa-abre { from { opacity: 0; transform: scale(0.94); } }
+.mapa-camino { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; }
+.mapa-camino h3 { margin: 0; flex: 1 1 auto; }
+.mapa-camino small { font-size: 0.95rem; font-weight: 400; color: var(--muted); }
+.mapa-pasos { display: flex; gap: 8px; }
+.mapa-pasos button:disabled { opacity: 0.5; }
+.mapa-riel { cursor: grab; user-select: none; -webkit-user-select: none; }
+.mapa-riel:active { cursor: grabbing; }
+.mapa-riel .pimg { pointer-events: none; }
+.mapa-riel .mapa-pieza { cursor: pointer; }
+.mapa-como { margin: 0 0 10px; }
+.mapa-ficha-cinta { display: grid; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--bg-2); border: 1px solid var(--line-campo); }
+.mapa-ficha-cinta p { margin: 0; }
+.mapa-ficha-quien { display: flex; align-items: center; gap: 14px; }
+.mapa-ficha-quien p { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.mapa-ficha-quien strong { font-size: 1.2rem; }
+.mapa-ficha-mandos { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.mapa-ficha-mandos:empty { display: none; }
+.mapa-del-monton button { display: inline-flex; align-items: center; gap: 8px; }
+.todos h2 { font-size: 1.15rem; margin: 0; }
+.teatro .mapa-cinta { margin-bottom: 14px; padding-top: 32px; }
+.teatro .mapa-cinta .secondary { background: #43377a; }
+
 @media (forced-colors: active) {
   .cinta-banda { border: 2px solid CanvasText; }
   .cinta-pieza[data-elegida] button, .camara-pieza[data-mia] { outline: 3px solid Highlight; }
-  .cinta-mia, .cinta-nueva, .camara-marca { border: 1px solid CanvasText; }
+  .cinta-mia, .cinta-nueva, .cinta-falta, .camara-marca { border: 1px solid CanvasText; }
+  .mapa-pieza[aria-pressed="true"] { outline: 3px solid Highlight; }
 }

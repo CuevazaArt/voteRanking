@@ -4,7 +4,7 @@
 // El teatro de la portada (nació como muestra el 15 de diciembre de 2026).
 //
 // Al cargar la portada, el escenario cuenta en pocos segundos la contienda
-// más reñida del periodo: presenta el ranking, pone frente a frente a los dos
+// más reñida del periodo: pone frente a frente a los dos
 // de arriba, que se empujan con chispas y luces según quién iba ganando cada
 // día, llega a un clímax y se apacigua hasta el reposo, donde queda el
 // marcador real y la invitación a votar.
@@ -202,16 +202,16 @@ function letra(ctx, px, peso, familia) {
 
 /**
  * Los tiempos de la función, en segundos, según la calidad de la fiesta:
- *  - "completa": presentación, duelo, clímax y reposo con luces, chispas y temblor.
+ *  - "completa": duelo, clímax y reposo con luces, chispas y temblor.
  *  - "ligera": lo mismo en la mitad del tiempo, con pocas chispas, sin focos ni temblor.
  * La calidad "quieta" no tiene guion: muestra el último cuadro, sin moverse.
  */
 function plan(calidad, contienda) {
   const ligera = calidad === "ligera";
   const p = ligera
-    ? { calidad: "ligera", presenta: [0, 1.0], duelo: [1.0, 3.7], climax: [3.7, 4.2], fin: 5.0,
+    ? { calidad: "ligera", presenta: [0, 0.3], duelo: [0.3, 3.0], climax: [3.0, 3.5], fin: 4.3,
         chispas: 0.35, luces: false, temblor: false, respira: false }
-    : { calidad: "completa", presenta: [0, 1.8], duelo: [1.8, 7.0], climax: [7.0, 7.7], fin: 12,
+    : { calidad: "completa", presenta: [0, 0.6], duelo: [0.6, 5.8], climax: [5.8, 6.5], fin: 10.2,
         chispas: 1, luces: true, temblor: true, respira: true };
   // Un golpe por cada punto de la serie: el choque inicial y uno por día.
   // En la función completa los golpes se aprietan hacia el final.
@@ -603,51 +603,51 @@ function ambiente(ctx, M, tema, tiempo) {
   }
 }
 
-// ------------------------------------------------------------ primer acto: la presentación
+// ------------------------------------------------------------ el marcador
 
-/** Las cinco barras del ranking como estaban al empezar el periodo; las dos de arriba quedan marcadas. */
-function presentacion(ctx, M, c, t, P, alfa, rotulos) {
+/**
+ * El ranking con los votos de hoy, en barras: el segundo momento de la función
+ * (components/Teatro.tsx), después de que el duelo dice quién gana y con la
+ * marimba tocando a un lado. Antes abría la función y adelantaba el final.
+ * Las barras crecen de abajo hacia arriba; la primera llega al último, con su
+ * corona. `caja`: de qué renglón a qué renglón (`arriba`, `abajo`). `t`, en
+ * segundos desde que sale.
+ */
+function marcador(ctx, t, W, H, caja, contienda, rotulos, alfa = 1) {
   if (alfa <= 0) return;
-  const filas = c.candidatos.slice().sort((a, b) => b.serie[0] - a.serie[0]);
-  const tope = Math.max(...c.candidatos.map((x) => ultimo(x.serie)));
-  const arriba = 52 * M.u;
-  const altoFila = (M.H - arriba - 14) / filas.length;
-  const barra = Math.min(30 * M.u, altoFila * 0.58);
-  const etiqueta = M.movil ? 76 : 118;
-  const valor = M.movil ? 44 : 62;
+  const M = medidas(W, H);
+  const filas = contienda.candidatos.slice().sort((a, b) => ultimo(b.serie) - ultimo(a.serie));
+  const tope = Math.max(1, ultimo(filas[0].serie));
+  const altoFila = (caja.abajo - caja.arriba) / filas.length;
+  const barra = Math.min(34 * M.u, altoFila * 0.6);
+  const etiqueta = M.movil ? 88 : 150;
+  const valor = M.movil ? 52 : 76;
   const x0 = M.margen + etiqueta;
-  const largo = M.W - M.margen - valor - x0;
-  const marca = suave(avance(t, P.presenta[1] * 0.5, P.presenta[1] * 0.8));
+  const largo = W - M.margen - valor - x0;
   ctx.save();
   filas.forEach((f, i) => {
-    const p = suave(avance(t, 0.07 * i, 0.07 * i + 0.5));
-    const y = arriba + altoFila * (i + 0.5);
-    const w = largo * (f.serie[0] / tope) * p;
-    const deArriba = i < 2;
-    ctx.globalAlpha = alfa * p * (deArriba ? 1 : mezcla(1, 0.32, marca));
+    const sale = 0.35 + 0.34 * (filas.length - 1 - i);
+    const p = suave(avance(t, sale, sale + 0.55));
+    if (p <= 0) return;
+    const y = caja.arriba + altoFila * (i + 0.5);
+    const w = Math.max(largo * (ultimo(f.serie) / tope) * p, barra);
+    ctx.globalAlpha = alfa * Math.min(1, p * 2);
     ctx.fillStyle = V.papel;
-    letra(ctx, M.movil ? 15 : 19, 800);
+    letra(ctx, Math.min(M.movil ? 16 : 22, altoFila * 0.6), 800);
     ctx.textAlign = "right"; ctx.textBaseline = "middle";
-    ctx.fillText(f.nombre, x0 - 10, y);
+    ctx.fillText(f.nombre, x0 - 10, y, etiqueta - 4);
     ctx.fillStyle = f.color;
-    ctx.beginPath(); redondeado(ctx, x0, y - barra / 2, Math.max(w, barra), barra, barra / 2); ctx.fill();
-    ctx.fillStyle = V.tenue;
-    letra(ctx, M.movil ? 13 : 15, 600, CUERPO);
+    ctx.beginPath(); redondeado(ctx, x0, y - barra / 2, w, barra, barra / 2); ctx.fill();
+    ctx.fillStyle = V.papel;
+    letra(ctx, Math.min(M.movil ? 14 : 18, altoFila * 0.55), 700, CUERPO);
     ctx.textAlign = "left";
-    ctx.fillText(rotulos.numero(f.serie[0]), x0 + Math.max(w, barra) + 8, y);
-    if (deArriba && marca > 0) {
-      ctx.globalAlpha = alfa * marca;
-      ctx.strokeStyle = V.papel;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      redondeado(ctx, x0 - 4, y - barra / 2 - 4, Math.max(w, barra) + 8, barra + 8, barra / 2 + 4);
-      ctx.stroke();
-    }
+    ctx.fillText(rotulos.numero(Math.round(ultimo(f.serie) * p)), x0 + w + 8, y);
+    if (i === 0) corona(ctx, x0 + w - barra * 0.6, y - barra * 0.42, barra * 1.1, rebote(avance(t, sale + 0.5, sale + 0.9)), 0);
   });
   ctx.restore();
 }
 
-// ------------------------------------------------------------ segundo acto: el duelo
+// ------------------------------------------------------------ el duelo
 
 function focos(ctx, M, tema, t, x, fuerza, barrido) {
   if (fuerza <= 0) return;
@@ -812,13 +812,17 @@ function duelo(ctx, M, tema, c, R, t, P, tiempoQuieto, op) {
   const xm = izq + ancho * s;
   const entrada = entra(avance(t, P.duelo[0], g[0]));
   const centro = izq + ancho / 2;
-  const cabezaL = t < g[0] ? mezcla(izq, centro, entrada) : xm;
-  const cabezaR = t < g[0] ? mezcla(der, centro, entrada) : xm;
+  // Abren enteros, cada uno en su esquina de la pista.
+  const orilla = r * 2.1;
+  const cabezaL = t < g[0] ? mezcla(izq + orilla, centro, entrada) : xm;
+  const cabezaR = t < g[0] ? mezcla(der - orilla, centro, entrada) : xm;
   const imp = impulso(t, P);
   const luz = impulsoDeLuz(t, P);
   const calma = avance(t, P.climax[1], P.fin);
   const pelea = avance(t, g[0], P.duelo[1]) * (1 - calma);
-  const aparece = suave(avance(t, P.duelo[0], P.duelo[0] + 0.3));
+  // Los dos están en su esquina desde el primer cuadro; los votos y el día llegan con el primer choque.
+  const aparece = 1;
+  const cuentan = avance(t, g[0], g[0] + 0.3);
   // Los medallones chocan en el punto de encuentro y rebotan un poco.
   const hueco = r * 0.28 * imp;
   const golpe = 1 + 0.16 * imp;
@@ -876,9 +880,11 @@ function duelo(ctx, M, tema, c, R, t, P, tiempoQuieto, op) {
     ctx.fillStyle = V.papel;
     letra(ctx, tamNombre, 800);
     ctx.fillText(quien.nombre, x, yNombre);
+    ctx.globalAlpha = cuentan;
     ctx.fillStyle = quien.color;
     letra(ctx, tamCuenta, 800);
     ctx.fillText(rotulos.numero(cuenta(t, P, quien.serie)), x, yCuenta);
+    ctx.globalAlpha = aparece;
   }
 
   medallon(ctx, xL, y, r, R.lider, golpe, op.emblemas);
@@ -895,7 +901,7 @@ function duelo(ctx, M, tema, c, R, t, P, tiempoQuieto, op) {
   const anchoTexto = ctx.measureText(texto).width + 22;
   const yDia = 24 * M.u;
   ctx.save();
-  ctx.globalAlpha = aparece;
+  ctx.globalAlpha = cuentan;
   ctx.translate(M.W / 2, yDia);
   const latido = 1 + 0.12 * imp;
   ctx.scale(latido, latido);
@@ -938,8 +944,7 @@ function dibuja(ctx, t, W, H, opciones) {
   ctx.fillStyle = V.noche;
   ctx.fillRect(0, 0, W, H);
   ambiente(ctx, M, tema, reloj);
-  presentacion(ctx, M, c, t, P, 1 - avance(t, P.duelo[0] - 0.05, P.duelo[0] + 0.3), op.rotulos);
-  if (t >= P.duelo[0]) duelo(ctx, M, tema, c, R, t, P, reloj, op);
+  duelo(ctx, M, tema, c, R, t, P, reloj, op);
   adornos(ctx, M, tema, reloj);
   ctx.restore();
 }
@@ -960,8 +965,8 @@ function partitura(P, climaxElegido) {
   const SOL5 = 783.99, LA5 = 880, SI5 = 987.77;
   const escala = [SOL4, LA4, SI4, DO5, RE5, MI5, FA5, SOL5, LA5, SI5];
   const notas = [];
-  // Presentación: tres teclas que abren el telón.
-  [SOL4, SI4, RE5].forEach((f, i) => notas.push(marimba(f, P.presenta[0] + 0.1 + i * 0.16 * (P.presenta[1] / 1.8), 0.07, 0.3)));
+  // Tres teclas que abren el telón.
+  [SOL4, SI4, RE5].forEach((f, i) => notas.push(marimba(f, P.presenta[0] + 0.1 + i * 0.16, 0.07, 0.3)));
   // Duelo: cada golpe sube un escalón, en terceras, con una palmada.
   P.golpes.forEach((at, k) => {
     const i = Math.min(k, escala.length - 3);
@@ -1038,7 +1043,7 @@ const taller = {
 
 const Teatro = {
   V, TEMAS, CONTIENDA, EMBLEMAS, CLIMAX_DESTELLO, LENGUA_BASE, resumen, puntajeDeRina, plan, reparto, cuenta,
-  dibuja, partitura, tocar, miles, rotulosDe, emblemaDe, taller,
+  dibuja, marcador, partitura, tocar, miles, rotulosDe, emblemaDe, taller,
 };
 
 export default Teatro;

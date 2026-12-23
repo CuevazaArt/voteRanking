@@ -14,6 +14,7 @@
 // Las notas salen con la forma de las del teatro (lib/teatro/escenario.ts),
 // así que el mismo `tocar` las toca.
 
+import { colgantesDe, pintaEnElHilo } from "../fiesta/colgantes.ts";
 import { canon, cohete as fuegos, lluvia } from "../fiesta/piezas.ts";
 
 // ------------------------------------------------------------ identidad
@@ -118,7 +119,8 @@ function bandera(ctx, w, h, color, flor) {
 }
 
 /**
- * Una guirnalda de papel picado de lado a lado.
+ * Una guirnalda de lado a lado: de papel picado o, con `disfraz`, la suya
+ * (docs/DISFRACES.md).
  * modo "cae": baja entera desde arriba. modo "tiende": se tiende de izquierda
  * a derecha y cada bandera aparece cuando el cordón llega a ella.
  */
@@ -132,6 +134,7 @@ function guirnalda(ctx, t, M, o) {
   const y0 = (o.y ?? 14) * u;
   const yEn = (x) => y0 + comba * 4 * (x / W) * (1 - x / W);
   const tiende = o.modo === "tiende";
+  const otra = o.disfraz ? colgantesDe(o.disfraz) : null;
   const dur = o.dur || 1.6;
   const p = tiende ? avance(t, o.t0, o.t0 + dur) : 1;
   if (t < o.t0) return;
@@ -154,6 +157,12 @@ function guirnalda(ctx, t, M, o) {
     }
     ctx.save();
     ctx.translate(x, yEn(x));
+    if (otra) {
+      ctx.scale(escala, escala);
+      pintaEnElHilo(ctx, otra, i, t, w);
+      ctx.restore();
+      continue;
+    }
     ctx.rotate(Math.sin(t * 2.4 + i * 1.3 + (o.fase || 0)) * 0.07);
     ctx.scale(escala, escala);
     bandera(ctx, w, h, PAPELES[(i + (o.color || 0)) % PAPELES.length], (i + (o.color || 0)) % 2 === 1);
@@ -652,14 +661,29 @@ const tiempos = (P, compas, cuantos, cada = 3) => {
 };
 
 
+/**
+ * El rincón de la marimba cuando acompaña al marcador y a la cinta: chica, a la
+ * derecha y parada en la orilla de la plaza, debajo de la guirnalda. Todo se
+ * mide desde arriba, para que siga en su lugar aunque el escenario crezca.
+ * `ancho`, `x` (su centro) y `suelo`, en pixeles. app/globals.css le guarda ese
+ * lugar (.teatro[data-marimba]): si cambia aquí, cambia allá.
+ */
+function rincon(W) {
+  const ancho = Math.min(300, 60 + W * 0.26);
+  const u = ancho / 620;
+  return { ancho, u, x: W - ancho / 2 - 30 * u - 8, suelo: Math.round(W < 640 ? 52 + 262 * u : 72 + 270 * u) };
+}
+
 // 4 ── Sale la marimba ──────────────────────────────────────────────
 /**
  * La fiesta 4 de la escalera, "Sale la marimba", con el cartel que pida quien
- * la llama (`numero` grande y `rotulo` debajo, ya en el idioma de la página).
+ * la llama (`numero` grande y `rotulo` debajo, ya en el idioma de la página) y
+ * la guirnalda del `disfraz` que lleve la página; sin decirlo, la de la base.
  * El papel, los listones y los cohetes son ráfagas (lib/fiesta/rafagas.ts):
  * las dibuja el motor de quien la pone en escena, con `estampa(capa)`.
  */
 function saleLaMarimba(o = {}) {
+  const disfraz = o.disfraz ?? "base";
   const numero = o.numero ?? "";
   const rotulo = o.rotulo ?? "";
   const P = partitura(0.15, 1.1);
@@ -690,7 +714,33 @@ function saleLaMarimba(o = {}) {
     ...lluvia({ t0: fin.acorde + 1.2, dura: 3, n: 900, listones: 30, vida: 4, semilla: 38 }),
   ];
   return {
-    dur, postal: 10.9, P, rafagas,
+    dur, postal: 10.9, P, rafagas, disfraz, rincon,
+    /** Cuándo termina la versión corta: suena el acorde final y ya. */
+    corta: fin.acorde + 1.2,
+    /**
+     * La misma fiesta, de fondo del marcador y de la cinta (docs/CINTA.md,
+     * sección 6): arriba la guirnalda y el barrio, con la marimba chica en su
+     * esquina; abajo la plaza, donde va lo demás. Sin cartel: la diferencia ya
+     * está escrita. En `dur` queda el cuadro de reposo.
+     */
+    acompana(ctx, t, W, H, estampa = (_capa) => {}) {
+      const R = rincon(W);
+      const M = { W, H, u: R.u, retrato: W < 640, suelo: R.suelo };
+      telon(ctx, M);
+      estrellas(ctx, t, { ...M, H: R.suelo }, { n: W < 640 ? 10 : 20, t0: 0, t1: 2.5, bajo: 0.8, semilla: 12 });
+      if (W >= 760) luna(ctx, t, M, { t0: 0.2, dur: 3.4, x: W * 0.63, y: R.suelo - 78, r: 60 });
+      casas(ctx, t, M, { semilla: 21, luz: (i, n) => 0.3 + (i / n) * 2.4 });
+      estampa("fondo");
+      cohete(ctx, t, { ...M, suelo: H }, { t0: P.t0 + 4 * P.compas, x: W * 0.1, y: R.suelo * 0.7, r: 150, colores: [V.jacaranda, V.papel, V.cempasuchil] });
+      cohete(ctx, t, { ...M, suelo: H }, { t0: fin.acorde, x: W * 0.46, y: R.suelo * 0.6, r: 190, colores: [V.rosa, V.cempasuchil, V.papel] });
+      cohete(ctx, t, { ...M, suelo: H }, { t0: fin.acorde + 0.28, x: W * 0.9, y: H * 0.72, r: 170, colores: [V.lima, V.turquesa, V.papel], giro: -0.2 });
+      cohete(ctx, t, { ...M, suelo: H }, { t0: fin.acorde + 0.56, x: W * 0.24, y: H * 0.8, r: 150, colores: [V.cempasuchil, V.rosa, V.papel] });
+      const g = Math.max(0.36, Math.min(0.56, W / 2000));
+      guirnalda(ctx, t, { W, u: g }, { t0: 0, modo: "cae", disfraz, y: 10, comba: 24 });
+      marimba(ctx, t, M, { t0: 0.25, x: R.x, y: M.suelo, w: R.ancho, golpes: P.golpes, terceras: P.terceras });
+      estampa("frente");
+      velo(ctx, M, 1 - avance(t, 0, 0.5));
+    },
     dibuja(ctx, t, W, H, estampa = (_capa) => {}) {
       const M = medidas(W, H);
       const { u, suelo } = M;
@@ -704,7 +754,7 @@ function saleLaMarimba(o = {}) {
       estampa("fondo");
       casas(ctx, t, M, { semilla: 21, luz: (i, n) => 0.3 + (i / n) * 2.4 });
       faroles(ctx, t, M, { t0: 0.3, y: 150, comba: 44, enciende: prende });
-      guirnalda(ctx, t, M, { t0: 0, modo: "cae" });
+      guirnalda(ctx, t, M, { t0: 0, modo: "cae", disfraz });
       marimba(ctx, t, M, { t0: 0.25, x: W / 2, y: suelo, w: Math.min(W * 0.86, 620 * u), golpes: P.golpes, terceras: P.terceras });
       estampa("frente");
       cartel(ctx, t, M, { t0: fin.acorde, x: W / 2, y: H * 0.46, numero, rotulo });

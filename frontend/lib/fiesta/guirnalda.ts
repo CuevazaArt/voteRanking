@@ -1,5 +1,8 @@
-// La guirnalda de papel picado que baja con las fiestas de la página
-// (docs/IDENTIDAD.md). Nació en lib/celebrate.ts.
+// La guirnalda que baja con las fiestas de la página (docs/IDENTIDAD.md):
+// lleva los adornos del disfraz puesto (docs/DISFRACES.md) y, con Verbena, su
+// papel picado. Nació en lib/celebrate.ts.
+import type { IdDeDisfraz } from "../disfraces.ts";
+import { colgantesDe, pintaEnElHilo } from "./colgantes.ts";
 import { PAPELES } from "./piezas.ts";
 
 /** Una banderita de papel picado: orilla en ondas y recortes que dejan ver el fondo. */
@@ -35,7 +38,8 @@ function flag(ctx: CanvasRenderingContext2D, w: number, h: number, color: string
 }
 
 /** La guirnalda: cae desde arriba, se mece y se desvanece. `t` y `duration`, en milisegundos. */
-export function drawGarland(ctx: CanvasRenderingContext2D, t: number, duration: number, width: number) {
+export function drawGarland(ctx: CanvasRenderingContext2D, t: number, duration: number, width: number, disfraz: IdDeDisfraz) {
+  const otra = colgantesDe(disfraz);
   const count = Math.max(5, Math.min(12, Math.floor(width / 96)));
   const gap = width / count;
   const w = Math.min(96, gap * 0.82);
@@ -60,8 +64,11 @@ export function drawGarland(ctx: CanvasRenderingContext2D, t: number, duration: 
     const x = gap * (i + 0.5);
     ctx.save();
     ctx.translate(x, y(x));
-    ctx.rotate(Math.sin(t / 420 + i * 1.3) * 0.07);
-    flag(ctx, w, h, PAPELES[i % PAPELES.length]);
+    if (otra) pintaEnElHilo(ctx, otra, i, t / 1000, w);
+    else {
+      ctx.rotate(Math.sin(t / 420 + i * 1.3) * 0.07);
+      flag(ctx, w, h, PAPELES[i % PAPELES.length]);
+    }
     ctx.restore();
   }
   ctx.restore();

@@ -90,7 +90,56 @@ Al confirmarse el voto, la hoja enseña la cinta **de la comunidad** (`component
 
 Dura menos de cinco segundos. Un toque la termina, y otro la repite. Con menos movimiento son dos imágenes fijas: la de cerca y la completa. Se aleja hasta el ranking votado, no hasta todo el sitio: eso depende de la posición general.
 
-## 6. Lo que falta
+## 6. La cinta en el teatro de la portada
+
+> **PROVISIONAL.** Juan la pidió el 23 de diciembre de 2026 para ver la idea: "por lo pronto construyelo para ver su paradigma y lo revisamos a posteriori".
+
+Sus palabras: "en el espacio de esa imagen me imagino el ribbon interactivo, donde tomarian su lugar los competidores anteriores y donde se colocan en sus respectivos lugares de la cinta y hay la oportunidad de reordenar a gusto del usuario y calculando lo que implicaria moverlo en votos... aqui podemos colocar sugerencias u otros comentarios de utilidad".
+
+**Los tres momentos** (`components/Teatro.tsx`). Juan, el mismo día: "la cinta integrada en la animacion de la marimba, la marimba mas pequeña y en una esquina", y luego: "propongo que el 2do sea el primero, el 1ro y 3ro se fucionen en uno solo con la info y la marimba y el ribbon [...] sea el momento final, quedando 3 momento principales".
+
+| Momento | Qué se ve | Dura (completa) |
+| --- | --- | --- |
+| 1 · El duelo | Los dos rivales, sin votos ni corona hasta que chocan. Lo que dice quién va ganando (la frase y los datos debajo del escenario) todavía no se ve | 10 s |
+| 2 · El marcador | Las barras de todos con los votos de hoy, del último al primero, y la marimba chica en su esquina. Salen la frase y los datos | 5 s |
+| 3 · La cinta | La marimba sigue, los rivales vuelan a su lugar y cada pieza cae con una nota de la melodía (`lib/teatro/compas.ts`). Cierra con papel y cohetes, y ahí se queda | 12 s |
+
+- La frase y los datos están en la página desde el principio para el lector de pantalla. También se ven de inmediato sin JavaScript, con las animaciones en pausa, con la fiesta en "Still" y al saltar la función.
+- La fiesta "Light" lleva los mismos tres momentos, más corta y sin papel ni cohetes del motor.
+- Con más de 24 candidatos la cinta se vuelve un mapa: [CINTA_DE_TODOS.md](CINTA_DE_TODOS.md), sección 3.
+- Con muchos candidatos la entrada no se alarga: todos caen antes de que acabe la melodía.
+- La fiesta 4 de `/parties` sigue con la marimba grande y su cartel.
+
+**Qué se puede hacer** (`components/CintaDelTeatro.tsx`):
+
+1. La cinta se usa desde que caen las piezas, aunque la marimba siga tocando.
+2. Es la misma cinta de la página del ranking (`components/CintaRiel.tsx` es el riel que comparten): ratón, dedo, botones y teclado.
+3. Al mover una pieza, y mientras va en la mano, la frase de abajo dice qué haría falta. Cada pieza que necesita votos lleva cuántos, por ejemplo "+5".
+4. Debajo va lo que la persona puede hacer: su voto de hoy, a cuántos fans invitar, y los botones de votar, compartir e ir a la Sala del jurado.
+5. "Back to the duel" regresa al escenario y "See the ribbon" vuelve a la cinta. Con las animaciones en pausa, con la fiesta en "Still" o en una semana tranquila no hay vuelo: se llega con ese botón.
+
+**La cuenta** (`lib/cintaVotos.ts`, con pruebas):
+
+- Con los mismos votos se comparte el lugar, así que pasar a alguien pide la diferencia **más uno**: con 4 de diferencia, 5.
+- No hay votos en contra. Bajar a una pieza se cuenta como los votos que las otras necesitan para rebasarla.
+- Es lo menos que pediría ese orden, contado de abajo hacia arriba.
+- Si la persona ya votó por otro y puede mover su voto, moverlo cuenta doble contra ese otro: uno que llega y uno que se va.
+- "Invita a 4 fans" supone un voto por fan.
+
+**Lo que no hace:** no cuenta como voto, no se guarda (tampoco en la cinta propia) y no manda nada. No cambian el memo, el conteo ni el precio. Con la contienda de ejemplo dice que los votos son inventados.
+
+**Abierto, para discutir con Juan.** Sus palabras: "a discusion mayor despues ya que generara sesgos y comportamientos que podriamos no desear". Nada de esto está decidido:
+
+- Cómo se dice que bajar a alguien es que otros lo rebasen, y si conviene ofrecerlo.
+- Los votos frente al precio: hoy la cinta solo habla de votos y no enseña ningún precio ni menciona los Empujones.
+- Los sesgos: poner una meta de votos puede empujar a votar contra alguien, a pagar por un lugar o a sumarse al que va ganando.
+- Si lo que se acomoda aquí debe pasar a la cinta propia.
+
+Para quitarla sin tocar lo demás: en `Teatro.tsx`, que `vista` sea siempre "duelo".
+
+**Compartir y conversar, juntos** (`components/CompartirYForo.tsx`). Juan, el mismo día: "acerca botones al foro y compartir en redes cercanos en esa interface". Van en el teatro, en su cinta y en la hoja del voto, antes y después de votar. Llevan al ranking de esa contienda. Si el ejemplo de la portada no tiene un ranking de verdad detrás, no salen.
+
+## 7. Lo que falta
 
 - Probarla en teléfonos de verdad: la vibración en Android, y arrastrar en Safari de iPhone.
 - Sentir el jugo y la vibración en un teléfono: se revisó en capturas y con pruebas en Chromium, no con la mano.

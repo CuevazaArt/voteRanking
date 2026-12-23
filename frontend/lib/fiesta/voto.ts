@@ -18,7 +18,7 @@ export type Guion = {
   rafagas: Rafaga[];
   /** Segundos que dura en pantalla. */
   dura: number;
-  /** Si baja la guirnalda de papel picado. */
+  /** Si baja la guirnalda: la del disfraz puesto (docs/DISFRACES.md). */
   guirnalda: boolean;
   /** A qué hora truena cada cohete, para que el sonido lo acompañe. */
   truenos: number[];
