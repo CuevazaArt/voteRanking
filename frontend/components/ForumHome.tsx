@@ -1,6 +1,7 @@
 "use client";
 import { useZonaLocal } from "@/components/Fecha";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useAsistente } from "@/components/AsistenteDePropuestas";
 import { useFanArt } from "@/components/Fotos";
 import { ElegirFavorito } from "@/components/Favorito";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
@@ -190,6 +191,7 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
 
 function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre }) {
   const ligado = useTextos().permanencia.conversacion.ligado;
+  const { revisando } = useTextos().asistente;
   const todos = useTextos().foro;
   const t = todos.nuevo;
   const idioma = useIdioma();
@@ -203,23 +205,33 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
   const [favorito, setFavorito] = useState("");
   const arte = useFanArt();
 
+  async function publicar(texto: { title: string; text: string }): Promise<number> {
+    // Una conversación abierta desde un ranking queda ligada a él; una propuesta de ranking nuevo, no.
+    const liga = sobre && kind === "discussion" ? { community: sobre.community, ranking: sobre.ranking, ...(favorito && { backs: favorito }) } : {};
+    const thread = await forumApi<{ id: number; posts: { id: number }[] }>("threads", {
+      method: "POST", body: { kind, title: texto.title, body: texto.text, lang: idioma, ...liga },
+    });
+    setTitle("");
+    setBody("");
+    medir("forum_post");
+    setProblem((await arte.subir(thread.posts[0].id)).problema ?? "");
+    onCreated();
+    return thread.id;
+  }
+  const asistente = useAsistente({ kind: "ranking", escrito: { title, text: body }, publicar, campo: "hilo-titulo" });
+  const conAsistente = asistente.encendido && kind === "ranking_proposal";
+
   async function submit(event: FormEvent) {
     event.preventDefault();
+    setCreated(null);
     const check = checkLength(title, LIMITS.title, todos.campos.titulo, todos.largo)
       || checkLength(body, LIMITS.body, todos.campos.mensaje, todos.largo) || arte.falta();
     setProblem(check);
     if (check) return;
+    if (conAsistente) return asistente.enviar();
     setBusy(true);
     try {
-      // Una conversación abierta desde un ranking queda ligada a él; una propuesta de ranking nuevo, no.
-      const liga = sobre && kind === "discussion" ? { community: sobre.community, ranking: sobre.ranking, ...(favorito && { backs: favorito }) } : {};
-      const thread = await forumApi<{ id: number; posts: { id: number }[] }>("threads", { method: "POST", body: { kind, title, body, lang: idioma, ...liga } });
-      setTitle("");
-      setBody("");
-      setCreated(thread.id);
-      medir("forum_post");
-      setProblem((await arte.subir(thread.posts[0].id)).problema ?? "");
-      onCreated();
+      setCreated(await publicar({ title, text: body }));
     } catch (err) {
       setProblem(decir(err));
     } finally {
@@ -257,7 +269,8 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
             <Rico frase={t.publicado} con={{ ver: (texto) => <Enlace href={`/forum/thread/${created}`}>{texto}</Enlace> }} />
           </p>
         )}
-        <button type="submit" disabled={busy}>{busy ? t.publicando : t.publicar}</button>
+        <button type="submit" disabled={busy || asistente.ocupado}>{asistente.ocupado ? revisando : busy ? t.publicando : t.publicar}</button>
+        {conAsistente && asistente.panel}
       </form>
     </section>
   );
