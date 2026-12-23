@@ -2863,6 +2863,7 @@ export const JA: Textos = {
     /** Los lugares llegan escritos: "11º", "100º". */
     tramo: (a: string, b: string) => `${a}〜${b}`,
     sinVotos: "まだ票がありません",
+    espera: "まだ票が少なめ",
     cuantas: (n: number) => cuenta(n, "候補"),
     verTodo: "リボン全体を見る",
     anterior: "前の順位",
@@ -2885,6 +2886,8 @@ export const JA: Textos = {
     titulo: "みんなのリボン",
     entrada: "サイトのすべての候補が1本のリボンに並びます。左ほど上位です。",
     regla: "順位は、それぞれのランキングで集めた票の割合で決まります。だから、参加者が多いランキングだからといって有利にはなりません。",
+    minimo: (n: number) => `候補に順位がつくのは、ランキングの票が${numero(n)}票に届いてからです。`,
+    podioVacio: (n: number) => `表彰台はまだ空いています。ランキングの票が${numero(n)}票に届くと、候補に順位がつきます。`,
     noEsVoto: "見るだけのリボンです。投票ではなく、どのランキングも変わりません。",
     resumen: (n: number, r: number, v: number) => `${cuenta(r, "ランキング")}の${cuenta(n, "候補")}。合計${votos(v)}。`,
     muestra: "サンプルです。リボンの動きを見せるための架空の票です。本物の票が入ると、ここに表示されます。",

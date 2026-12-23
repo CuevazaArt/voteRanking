@@ -2876,6 +2876,7 @@ export const KO: Textos = {
     /** Los lugares llegan escritos: "11º", "100º". */
     tramo: (a: string, b: string) => `${a}~${b}`,
     sinVotos: "아직 표가 없어요",
+    espera: "아직 표가 적어요",
     cuantas: (n: number) => cuenta(n, "개 후보"),
     verTodo: "리본 전체 보기",
     anterior: "앞 순위",
@@ -2898,6 +2899,8 @@ export const KO: Textos = {
     titulo: "모두의 리본",
     entrada: "사이트의 모든 후보를 리본 하나에 모았어요. 왼쪽일수록 순위가 높아요.",
     regla: "순위는 각 후보가 자기 랭킹에서 받은 표의 비율로 정해요. 그래서 사람이 많은 랭킹이라고 유리하지 않아요.",
+    minimo: (n: number) => `랭킹에 표가 ${numero(n)}표 모여야 후보의 순위가 정해져요.`,
+    podioVacio: (n: number) => `시상대가 아직 비어 있어요. 랭킹에 표가 ${numero(n)}표 모이면 후보의 순위가 정해져요.`,
     noEsVoto: "보기만 하는 리본이에요. 투표가 아니고, 어떤 랭킹도 바뀌지 않아요.",
     resumen: (n: number, r: number, v: number) => `랭킹 ${numero(r)}개의 후보 ${numero(n)}개. 모두 ${votos(v)}.`,
     muestra: "예시예요. 리본이 어떻게 움직이는지 보여 주려고 지어낸 표예요. 진짜 표가 생기면 여기에 나와요.",

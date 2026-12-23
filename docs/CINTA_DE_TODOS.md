@@ -1,6 +1,6 @@
 # La cinta de todos los candidatos, y la cinta como mapa
 
-> **PROVISIONAL.** Juan la aprobó el 23 de diciembre de 2026 para verla. No está decidida ni publicada.
+> **PROVISIONAL.** Juan la aprobó el 23 de diciembre de 2026, primero para verla y luego para publicarla en la alpha. Lo de la sección 4 sigue abierto.
 
 ## 1. Qué pidió Juan
 
@@ -12,11 +12,13 @@
 
 Todos los candidatos en una sola cinta, lo mejor a la izquierda. **Solo se mira:** no es un voto, no se acomoda y no cambia el conteo.
 
-**La regla.** Los votos de dos rankings no se comparan entre sí: uno puede tener diez veces más gente. Cada candidato va según **la parte de los votos de su propio ranking** que tiene. Con 3 de 4 votos (75 %) va antes que uno con 60 de 100 (60 %).
+**La regla.** Los votos de dos rankings no se comparan entre sí: uno puede tener diez veces más gente. Cada candidato va según **la parte de los votos de su propio ranking** que tiene. Con 9 de 12 votos (75 %) va antes que uno con 60 de 100 (60 %).
 
 - La misma parte comparte lugar. Se compara cruzando, sin dividir (`lib/todos.ts`).
 - Van los rankings principales. Quedan fuera las dimensiones, el ranking general de temas y los archivados. Los hermanos por región van sumados, en el ranking que los agrupa.
 - Quien compite en dos rankings sale dos veces, una por cada uno.
+- **Mínimo de 10 votos** (`MINIMO`, en `lib/todos.ts`; Juan lo aprobó el 23 de diciembre). Mientras un ranking no los junta, sus candidatos no toman lugar: van en un tramo aparte, "Few votes yet", con su parte y sus votos a la vista. Así el único voto de un ranking no pone a su candidato en 100 %, arriba de todos. El 10 cuenta los votos del ranking, no los del candidato.
+- Si nadie tiene lugar todavía, en vez del podio salen sus tres escalones libres y la frase que dice qué falta.
 - Quienes no tienen votos van al final, sin lugar.
 
 Los datos salen de `GET /everyone` del lector: los mismos votos vigentes de cada tabla. Si el lector es anterior a esta página, no responde, o no hay ningún voto, sale una **muestra con votos inventados** y la página lo dice. Solo enlaza a rankings que existen.
@@ -43,7 +45,6 @@ Con más de 24 piezas (`CABEN`, en `lib/mapaDeCinta.ts`) la cinta se vuelve un m
 
 ## 4. Abierto, para discutir con Juan
 
-- **Pocos votos.** Un ranking con un solo voto pone a su candidato en 100 %, arriba de todos. Se puede pedir un mínimo de votos para entrar al podio. Hoy no lo hay; cada pieza dice cuántos votos tiene su ranking.
 - **Rankings chicos.** Con cuatro candidatos es más fácil tener una parte grande que con dieciocho.
 - **El nombre.** "Everyone's ribbon" es provisional.
 - **Desde cuántas piezas** la cinta se vuelve mapa, y dónde se cortan los tramos.

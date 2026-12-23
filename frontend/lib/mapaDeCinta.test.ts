@@ -29,6 +29,14 @@ test("los empatados van en un montón, y un montón no se parte entre dos tramos
   assert.deepEqual(montones(fila(0, 300)).map((m) => m.piezas.length), [300]);
 });
 
+test("quienes esperan van en su propio tramo, cada uno solo, antes de los que no tienen votos", () => {
+  const piezas = [{ id: "a", lugar: 1 }, { id: "b", lugar: null, espera: true }, { id: "c", lugar: null, espera: true }, { id: "d", lugar: null }, { id: "e", lugar: null }];
+  const mapa = tramos(piezas);
+  assert.deepEqual(mapa.map((t) => [t.id, t.tipo, t.montones.length, t.cuantas]), [["1", "podio", 1, 1], ["espera", "espera", 2, 2], ["sinVotos", "sinVotos", 1, 2]]);
+  assert.deepEqual(hallarEn(mapa, "c"), { tramo: 1, monton: 1 });
+  assert.deepEqual(enElLugar(mapa, 5), { tramo: 0, monton: 0 });
+});
+
 test("hallar una pieza y un lugar", () => {
   const mapa = tramos(fila(1000, 4));
   assert.deepEqual(hallarEn(mapa, "p1"), { tramo: 0, monton: 0 });

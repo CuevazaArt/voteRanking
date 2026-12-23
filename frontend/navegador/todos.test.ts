@@ -34,10 +34,18 @@ async function captura(p: Page, nombre: string, sel = "main") {
 const TODOS = {
   rankings: [
     { community: "flavors", community_name: "Sabores", ranking: "best-fruit", title: "¿Cuál es la mejor fruta?",
-      candidates: [{ candidate: "mango", name: "Mango", votes: 3 }, { candidate: "strawberry", name: "Fresa", votes: 1 }, { candidate: "guava", name: "Guayaba", votes: 0 }] },
+      candidates: [{ candidate: "mango", name: "Mango", votes: 9 }, { candidate: "strawberry", name: "Fresa", votes: 3 }, { candidate: "guava", name: "Guayaba", votes: 0 }] },
     { community: "science", community_name: "Ciencia", ranking: "most-fascinating-planet", title: "¿Cuál es el planeta más fascinante?",
       candidates: [{ candidate: "saturn", name: "Saturno", votes: 60 }, { candidate: "earth", name: "Tierra", votes: 40 }] },
   ],
+};
+
+/** Un sitio que empieza: 40 candidatos y dos votos, cada uno en un ranking. Nadie llega a los 10 que pide el podio. */
+const EMPIEZA = {
+  rankings: Array.from({ length: 5 }, (_, r) => ({
+    community: "flavors", community_name: "Flavors", ranking: `r-${r}`, title: `Ranking ${r}`,
+    candidates: Array.from({ length: 8 }, (_, c) => ({ candidate: ["mango", "strawberry", "guava", "banana", "pineapple", "watermelon", "coffee", "tea"][c], name: `N${r}-${c}`, votes: r < 2 && c === 0 ? 1 : 0 })),
+  })),
 };
 
 let sitio: ChildProcess | null = null;
@@ -50,6 +58,7 @@ before(async () => {
   lector = createServer((pedido, respuesta) => {
     const ruta = new URL(pedido.url!, "http://lector");
     const cuerpo = ruta.pathname === "/everyone" && ruta.searchParams.get("lang") === "es" ? TODOS
+      : ruta.pathname === "/everyone" && ruta.searchParams.get("lang") !== "en" ? EMPIEZA
       : ruta.pathname === "/rankings" ? [{ community: "flavors", ranking: "best-fruit", title: "What is the best fruit?", votes: 0 }]
       : ruta.pathname === "/rankings/flavors/best-fruit" ? [{ position: 1, candidate: "mango", name: "Mango", votes: 0 }]
       : null;
@@ -95,12 +104,39 @@ const sinDesborde = async (p: Page, que: string) =>
 test("con votos de verdad: cada quien por su parte, sin aviso de muestra y con el enlace a su ranking", async () => {
   await conPagina("/es/ribbon", ESCRITORIO, async (p) => {
     assert.equal(await p.locator(".demo").count(), 0);
-    // 3 de 4 le gana a 60 de 100, aunque sean menos votos. Con pocas, van todas en fila.
+    // 9 de 12 le gana a 60 de 100, aunque sean menos votos. Con pocas, van todas en fila.
     assert.deepEqual(await p.locator(".mapa-riel .cinta-nombre").allInnerTexts(), ["Mango", "Saturno", "Tierra", "Fresa", "Guayaba"]);
     await p.locator(".mapa-riel .mapa-pieza").first().click();
-    assert.match(await p.locator(".mapa-ficha-cinta").innerText(), /3 votos de 4 en «¿Cuál es la mejor fruta\?»/);
+    assert.match(await p.locator(".mapa-ficha-cinta").innerText(), /9 votos de 12 en «¿Cuál es la mejor fruta\?»/);
     assert.equal(await p.locator(".mapa-ficha-cinta a").getAttribute("href"), "/es/r/flavors/best-fruit");
   });
+});
+
+test("con dos votos en todo el sitio: el podio sale libre y dice qué falta; los del único voto esperan aparte", async () => {
+  for (const [idioma, como, frase, espera] of [
+    ["pt", ESCRITORIO, /pódio está livre[\s\S]*10 votos/, "Ainda com poucos votos"],
+    ["pt", CELULAR, /pódio está livre[\s\S]*10 votos/, "Ainda com poucos votos"],
+    ["de", { ...CELULAR, viewport: { width: 320, height: 720 } }, /Podium ist noch frei[\s\S]*10 Stimmen/, "Noch wenige Stimmen"],
+    ["ja", { ...CELULAR, viewport: { width: 320, height: 720 } }, /表彰台[\s\S]*10票/, "まだ票が少なめ"],
+    ["ko", { ...CELULAR, viewport: { width: 320, height: 720 } }, /시상대[\s\S]*10표/, "아직 표가 적어요"],
+  ] as const) {
+    await conPagina(`/${idioma}/ribbon`, como, async (p) => {
+      assert.equal(await p.locator(".demo").count(), 0, "son votos de verdad");
+      assert.match(await p.locator(".mapa-libre").innerText(), frase);
+      assert.equal(await p.locator(".mapa-lejos .mapa-pieza").count(), 0, "nadie en el podio");
+      const tramos = p.locator(".mapa-tramo button");
+      assert.equal(await tramos.count(), 2);
+      assert.equal(await tramos.first().locator("strong").innerText(), espera);
+      await sinDesborde(p, `${idioma} con el podio libre`);
+      await captura(p, `podio-libre-${idioma}-${como.viewport!.width}`);
+      await revisa(p, `${idioma} con el podio libre`);
+      await tramos.first().click();
+      assert.equal(await p.locator(".mapa-riel .mapa-pieza").count(), 2, "cada quien en su pieza, no en un montón");
+      await p.locator(".mapa-riel .mapa-pieza").first().click();
+      assert.match(await p.locator(".mapa-ficha-cinta").innerText(), new RegExp(espera));
+      await sinDesborde(p, `${idioma} de cerca`);
+    });
+  }
 });
 
 test("sin votos o con un lector anterior: la muestra dice que es inventada y solo enlaza lo que existe", async () => {

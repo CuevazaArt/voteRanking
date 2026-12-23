@@ -11,18 +11,21 @@
 /** Con más piezas que esto, la cinta se vuelve mapa. Con menos se ven todas en fila, como siempre. */
 export const CABEN = 24;
 
-/** Lo que el mapa necesita de una pieza. `lugar`: null si todavía no tiene votos. */
-export type EnElMapa = { id: string; lugar: number | null };
+/**
+ * Lo que el mapa necesita de una pieza. `lugar`: null si todavía no tiene uno,
+ * por no tener votos o (`espera`) porque su ranking todavía tiene muy pocos.
+ */
+export type EnElMapa = { id: string; lugar: number | null; espera?: boolean };
 
 /** Las que comparten lugar, juntas. Con una sola, es la pieza y ya. */
 export type Monton<P extends EnElMapa> = { lugar: number | null; piezas: P[] };
 
-/** Junta a las que comparten lugar. `piezas` llega en orden; las que no tienen votos quedan en un montón al final. */
+/** Junta a las que comparten lugar. `piezas` llega en orden; las que no tienen votos quedan en un montón al final. Las que esperan no empatan con nadie: cada una va sola. */
 export function montones<P extends EnElMapa>(piezas: readonly P[]): Monton<P>[] {
   const lista: Monton<P>[] = [];
   for (const p of piezas) {
     const ultimo = lista.at(-1);
-    if (ultimo && ultimo.lugar === p.lugar) ultimo.piezas.push(p);
+    if (ultimo && ultimo.lugar === p.lugar && !p.espera && !ultimo.piezas[0].espera) ultimo.piezas.push(p);
     else lista.push({ lugar: p.lugar, piezas: [p] });
   }
   return lista;
@@ -30,9 +33,9 @@ export function montones<P extends EnElMapa>(piezas: readonly P[]): Monton<P>[] 
 
 export type Tramo<P extends EnElMapa> = {
   id: string;
-  /** "podio", un tramo de lugares, o quienes todavía no tienen votos. */
-  tipo: "podio" | "lugares" | "sinVotos";
-  /** Del lugar tal al lugar tal. En "sinVotos", nulos. */
+  /** "podio", un tramo de lugares, quienes esperan más votos en su ranking, o quienes todavía no tienen. */
+  tipo: "podio" | "lugares" | "espera" | "sinVotos";
+  /** Del lugar tal al lugar tal. En "espera" y "sinVotos", nulos. */
   desde: number | null; hasta: number | null;
   montones: Monton<P>[];
   /** Cuántas piezas hay, contando las de cada montón. */
@@ -48,17 +51,18 @@ function inicio(lugar: number): number {
 
 /**
  * El mapa de lejos: el podio, del 4 al 10, del 11 al 100, del 101 al 1,000… y
- * al final quienes no tienen votos. Con mil o con cien mil piezas son siempre
+ * al final quienes esperan y quienes no tienen votos. Con mil o con cien mil piezas son siempre
  * unas cuantas paradas. Un montón nunca se parte entre dos tramos.
  */
 export function tramos<P extends EnElMapa>(piezas: readonly P[]): Tramo<P>[] {
   const lista: Tramo<P>[] = [];
   for (const m of montones(piezas)) {
     const desde = m.lugar === null ? null : inicio(m.lugar);
-    const id = desde === null ? "0" : String(desde);
+    const tipo = desde === null ? (m.piezas[0].espera ? "espera" : "sinVotos") : desde === 1 ? "podio" : "lugares";
+    const id = desde === null ? tipo : String(desde);
     let t = lista.at(-1);
     if (!t || t.id !== id) {
-      t = { id, tipo: desde === null ? "sinVotos" : desde === 1 ? "podio" : "lugares", desde: m.lugar, hasta: m.lugar, montones: [], cuantas: 0 };
+      t = { id, tipo, desde: m.lugar, hasta: m.lugar, montones: [], cuantas: 0 };
       lista.push(t);
     }
     t.montones.push(m);

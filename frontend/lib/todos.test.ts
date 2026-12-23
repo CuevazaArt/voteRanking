@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { imagenDe } from "./imagenes.ts";
 import { tramos } from "./mapaDeCinta.ts";
-import { enFila, hayVotos, MUESTRA, muestraGrande, pruebaDe, vestir } from "./todos.ts";
+import { enFila, hayVotos, MINIMO, MUESTRA, muestraGrande, pruebaDe, vestir } from "./todos.ts";
 
 const r = (ranking: string, votos: Record<string, number>, community = "c") =>
   ({ community, ranking, candidates: Object.entries(votos).map(([candidate, votes]) => ({ candidate, votes })) });
@@ -18,16 +18,31 @@ test("ordena por la parte de los votos de su propio ranking, no por el número d
 });
 
 test("la misma parte comparte lugar, aunque una división no lo diría igual; antes va quien juntó más votos", () => {
-  const fila = enFila([r("x", { a: 1, b: 2 }), r("y", { c: 2, d: 4 }), r("z", { e: 1, f: 9 })]);
+  const fila = enFila([r("x", { a: 4, b: 8 }), r("y", { c: 8, d: 16 }), r("z", { e: 1, f: 9 })]);
   assert.deepEqual(orden(fila), ["f:1", "d:2", "b:2", "c:4", "a:4", "e:6"]);
 });
 
 test("sin votos van al final, sin lugar; un ranking vacío no divide entre cero", () => {
-  const fila = enFila([r("x", { a: 0, b: 0 }), r("y", { c: 0, d: 1 })]);
+  const fila = enFila([r("x", { a: 0, b: 0 }), r("y", { c: 0, d: 10 })]);
   assert.deepEqual(orden(fila), ["d:1", "a:null", "b:null", "c:null"]);
   assert.deepEqual(enFila([]), []);
   assert.equal(hayVotos([r("x", { a: 0 })]), false);
   assert.equal(hayVotos([r("x", { a: 1 })]), true);
+});
+
+test("un ranking con menos de 10 votos no da lugar: el único voto no llega al podio", () => {
+  assert.equal(MINIMO, 10);
+  const fila = enFila([r("uno", { solo: 1, nadie: 0 }), r("nueve", { a: 9 }), r("diez", { b: 6, c: 4 }), r("grande", { d: 30, e: 70 })]);
+  // Primero los que tienen lugar, luego los que esperan, al final los que no tienen votos.
+  assert.deepEqual(orden(fila), ["e:1", "b:2", "c:3", "d:4", "a:null", "solo:null", "nadie:null"]);
+  assert.deepEqual(fila.filter((p) => p.espera).map((p) => p.candidate), ["a", "solo"]);
+  // El que junta los 10 deja de esperar.
+  assert.deepEqual(orden(enFila([r("nueve", { a: 9, z: 1 })])), ["a:1", "z:2"]);
+});
+
+test("con los pocos votos de un sitio que empieza, nadie toma lugar y no hay podio", () => {
+  const fila = enFila([r("x", { a: 1, b: 0 }), r("y", { c: 1, d: 0, e: 0 })]);
+  assert.deepEqual(tramos(fila).map((t) => [t.tipo, t.cuantas, t.montones.length]), [["espera", 2, 2], ["sinVotos", 3, 1]]);
 });
 
 test("quien compite en dos rankings sale una vez por cada uno, y no toca lo que recibe", () => {

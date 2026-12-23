@@ -6,7 +6,7 @@ import { fetchEveryone, fetchRanking, fetchRankings } from "@/lib/api";
 import { displayName } from "@/lib/explorer";
 import { alternativas, textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
-import { enFila, hayVotos, MUESTRA, muestraGrande, pruebaDe, vestir, type Conocido } from "@/lib/todos";
+import { enFila, hayVotos, MINIMO, MUESTRA, muestraGrande, pruebaDe, vestir, type Conocido } from "@/lib/todos";
 import type { TodosLosCandidatos } from "@/lib/types";
 
 type Params = Promise<{ lang: string }>;
@@ -50,7 +50,7 @@ export default async function RibbonPage({ params, searchParams }: { params: Par
     : deVerdad ? { rankings: deHoy!.rankings, existen: null } : await laMuestra(lang);
   const fila = enFila(rankings);
   const piezas = fila.map((p): PiezaDelMapa => ({
-    id: p.id, slug: p.candidate, nombre: p.nombre, lugar: p.lugar, color: colorFor(p.ranking),
+    id: p.id, slug: p.candidate, nombre: p.nombre, lugar: p.lugar, espera: p.espera, color: colorFor(p.ranking),
     dato: t.parte(p.total ? p.votos / p.total : 0), detalle: t.detalle(p.votos, p.total, p.titulo),
     href: !existen || existen.has(`${p.community}/${p.ranking}`) ? `/r/${encodeURIComponent(p.community)}/${encodeURIComponent(p.ranking)}` : undefined,
   }));
@@ -61,8 +61,8 @@ export default async function RibbonPage({ params, searchParams }: { params: Par
       {!deVerdad && <p className="demo" role="note">{prueba ? t.muestraGrande(prueba) : t.muestra}</p>}
       <section className="card todos" aria-labelledby="todos-resumen">
         <h2 id="todos-resumen">{t.resumen(fila.length, rankings.length, fila.reduce((n, p) => n + p.votos, 0))}</h2>
-        <CintaDeTodos piezas={piezas} deVerdad={deVerdad} />
-        <p>{t.regla}</p>
+        <CintaDeTodos piezas={piezas} deVerdad={deVerdad} podioVacio={t.podioVacio(MINIMO)} />
+        <p>{t.regla} {t.minimo(MINIMO)}</p>
         <p className="note">{t.noEsVoto}</p>
       </section>
       <div className="juntos">

@@ -2972,6 +2972,8 @@ export const ES = {
     /** Los lugares llegan escritos: "11º", "100º". */
     tramo: (a: string, b: string) => `Del ${a} al ${b}`,
     sinVotos: "Sin votos todavía",
+    /** Tienen votos, pero su ranking todavía no junta los que hacen falta para tomar lugar. */
+    espera: "Pocos votos todavía",
     cuantas: (n: number) => cuenta(n, "candidato", "candidatos"),
     verTodo: "Ver la cinta entera",
     anterior: "Los de antes",
@@ -2994,6 +2996,9 @@ export const ES = {
     titulo: "La cinta de todos",
     entrada: "Todos los candidatos del sitio en una sola cinta, lo mejor a la izquierda.",
     regla: "Cada quien va según la parte de los votos que tiene en su propio ranking. Así, un ranking con mucha gente no le gana a uno chico solo por ser grande.",
+    /** Cuántos votos pide un ranking (MINIMO, lib/todos.ts). El segundo va donde iría el podio cuando nadie llega. */
+    minimo: (n: number) => `Un ranking necesita ${numero(n)} votos para que sus candidatos tomen lugar.`,
+    podioVacio: (n: number) => `El podio está libre. Un candidato toma su lugar cuando su ranking junta ${numero(n)} votos.`,
     noEsVoto: "Es solo para mirar: no es un voto y no cambia ningún ranking.",
     resumen: (n: number, r: number, v: number) => `${cuenta(n, "candidato", "candidatos")} de ${cuenta(r, "ranking", "rankings")}. ${votos(v)} en total.`,
     muestra: "Muestra: estos votos son inventados, para ver cómo funciona la cinta. Los de verdad saldrán aquí cuando los haya.",

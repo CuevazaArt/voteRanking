@@ -2899,6 +2899,7 @@ export const EN: Textos = {
     /** Los lugares llegan escritos: "11º", "100º". */
     tramo: (a: string, b: string) => `${a} to ${b}`,
     sinVotos: "No votes yet",
+    espera: "Few votes yet",
     cuantas: (n: number) => cuenta(n, "candidate", "candidates"),
     verTodo: "See the whole ribbon",
     anterior: "Earlier places",
@@ -2921,6 +2922,8 @@ export const EN: Textos = {
     titulo: "Everyone's ribbon",
     entrada: "Every candidate on the site on a single ribbon, best on the left.",
     regla: "Each one is placed by the share of the votes it holds in its own ranking. That way a crowded ranking doesn't beat a small one just by being big.",
+    minimo: (n: number) => `A ranking needs ${numero(n)} votes before its candidates take a place.`,
+    podioVacio: (n: number) => `The podium is open. A candidate takes a place once its ranking reaches ${numero(n)} votes.`,
     noEsVoto: "It's only for looking: it isn't a vote and it changes no ranking.",
     resumen: (n: number, r: number, v: number) => `${cuenta(n, "candidate", "candidates")} from ${cuenta(r, "ranking", "rankings")}. ${votos(v)} in all.`,
     muestra: "Sample: these votes are made up, to show how the ribbon works. The real ones will show here once there are some.",

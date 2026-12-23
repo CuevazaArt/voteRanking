@@ -2939,6 +2939,7 @@ export const DE: Textos = {
     /** Los lugares llegan escritos: "11º", "100º". */
     tramo: (a: string, b: string) => `${a} bis ${b}`,
     sinVotos: "Noch keine Stimmen",
+    espera: "Noch wenige Stimmen",
     cuantas: (n: number) => cuenta(n, "Kandidat", "Kandidaten"),
     verTodo: "Ganzes Band ansehen",
     anterior: "Frühere Plätze",
@@ -2961,6 +2962,8 @@ export const DE: Textos = {
     titulo: "Das Band für alle",
     entrada: "Alle Kandidaten der Seite auf einem einzigen Band, die besten links.",
     regla: "Der Platz richtet sich nach dem Anteil der Stimmen im eigenen Ranking. So gewinnt ein großes Ranking nicht gegen ein kleines, nur weil es groß ist.",
+    minimo: (n: number) => `Ein Ranking braucht ${numero(n)} Stimmen, bevor seine Kandidaten einen Platz bekommen.`,
+    podioVacio: (n: number) => `Das Podium ist noch frei. Kandidaten bekommen einen Platz, sobald ihr Ranking ${numero(n)} Stimmen hat.`,
     noEsVoto: "Nur zum Anschauen: Das ist keine Stimme und ändert kein Ranking.",
     resumen: (n: number, r: number, v: number) => `${cuenta(n, "Kandidat", "Kandidaten")} aus ${cuenta(r, "Ranking", "Rankings")}. Insgesamt ${votos(v)}.`,
     muestra: "Beispiel: Diese Stimmen sind erfunden und zeigen, wie das Band funktioniert. Die echten erscheinen hier, sobald es welche gibt.",

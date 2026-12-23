@@ -2888,6 +2888,7 @@ export const PT: Textos = {
     /** Los lugares llegan escritos: "11º", "100º". */
     tramo: (a: string, b: string) => `Do ${a} ao ${b}`,
     sinVotos: "Ainda sem votos",
+    espera: "Ainda com poucos votos",
     cuantas: (n: number) => cuenta(n, "candidato", "candidatos"),
     verTodo: "Ver a fita inteira",
     anterior: "Os anteriores",
@@ -2910,6 +2911,8 @@ export const PT: Textos = {
     titulo: "A fita de todos",
     entrada: "Todos os candidatos do site em uma única fita, os melhores à esquerda.",
     regla: "Cada um fica no lugar da parte dos votos que tem no próprio ranking. Assim, um ranking com muita gente não ganha de um pequeno só por ser grande.",
+    minimo: (n: number) => `Um ranking precisa de ${numero(n)} votos para que os candidatos dele tenham lugar.`,
+    podioVacio: (n: number) => `O pódio está livre. Um candidato ocupa um lugar quando o ranking dele chega a ${numero(n)} votos.`,
     noEsVoto: "É só para olhar: não é um voto e não muda nenhum ranking.",
     resumen: (n: number, r: number, v: number) => `${cuenta(n, "candidato", "candidatos")} de ${cuenta(r, "ranking", "rankings")}. ${votos(v)} no total.`,
     muestra: "Exemplo: estes votos são inventados, para mostrar como a fita funciona. Os de verdade vão aparecer aqui quando houver.",

@@ -9,7 +9,7 @@ import { useWallet } from "./WalletProvider";
  * Lo único que depende de la persona es dónde van sus votos: los pide con su
  * sesión y los ve solo ella.
  */
-export default function CintaDeTodos({ piezas, deVerdad }: { piezas: readonly PiezaDelMapa[]; deVerdad: boolean }) {
+export default function CintaDeTodos({ piezas, deVerdad, podioVacio }: { piezas: readonly PiezaDelMapa[]; deVerdad: boolean; podioVacio: string }) {
   const { account, chain, connector, votesFrom } = useWallet();
   const [mias, setMias] = useState<ReadonlySet<string>>(new Set());
   const pregunta = deVerdad && Boolean(account) && !connector.practice && votesFrom !== "falta_entrar";
@@ -23,5 +23,5 @@ export default function CintaDeTodos({ piezas, deVerdad }: { piezas: readonly Pi
     }).catch(() => undefined);
     return () => { vivo = false; };
   }, [account, pregunta, chain.id, votesFrom]);
-  return <CintaMapa piezas={piezas} mias={mias} />;
+  return <CintaMapa piezas={piezas} mias={mias} podioVacio={podioVacio} />;
 }

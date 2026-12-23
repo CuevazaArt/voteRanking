@@ -21,8 +21,10 @@ export type PiezaDelMapa = {
   /** Para su dibujo. */
   slug: string;
   nombre: string;
-  /** null: todavía sin votos. */
+  /** null: todavía sin lugar. */
   lugar: number | null;
+  /** Sin lugar, pero no por falta de votos propios: su ranking todavía tiene muy pocos. */
+  espera?: boolean;
   color: string;
   /** Lo que se lee en la pieza bajo el nombre, ya escrito: "41.7%", "1,583 votos". */
   dato: string;
@@ -40,13 +42,15 @@ type Props = {
   mias?: ReadonlySet<string>;
   /** Se puede acomodar: lleva la pieza a ese lugar. Sin esto, es solo para mirar. */
   mover?(id: string, lugar: number): void;
+  /** Lo que se dice donde iría el podio cuando nadie tiene lugar todavía. */
+  podioVacio?: string;
 };
 
 /** Cuántos de un montón se enseñan de una vez. */
 const DEL_MONTON = 24;
 type Sitio = { tramo: string; monton: number };
 
-export default function CintaMapa({ piezas, mias, mover }: Props) {
+export default function CintaMapa({ piezas, mias, mover, podioVacio }: Props) {
   const todos = useTextos();
   const t = todos.cintaMapa;
   const idioma = useIdioma();
@@ -72,7 +76,7 @@ export default function CintaMapa({ piezas, mias, mover }: Props) {
   const elegida = monton && (monton.piezas.length === 1 ? monton.piezas[0] : monton.piezas.find((p) => p.id === sitio?.id));
 
   const nombreDelTramo = (x: Tramo<PiezaDelMapa>) =>
-    (x.tipo === "sinVotos" ? t.sinVotos : x.tipo === "podio" ? t.podio
+    (x.tipo === "sinVotos" ? t.sinVotos : x.tipo === "espera" ? t.espera : x.tipo === "podio" ? t.podio
       : x.desde === x.hasta ? lugarDe(x.desde!) : t.tramo(lugarDe(x.desde!), lugarDe(x.hasta!)));
 
   /** Abre el tramo donde está esa pieza (o ese lugar), la deja al centro y la elige. */
@@ -92,13 +96,15 @@ export default function CintaMapa({ piezas, mias, mover }: Props) {
     irA(hallarEn(mapa, id), id);
   }, [mapa, irA]);
 
+  /** Nadie tiene lugar: en vez del podio van sus tres escalones libres y por qué. */
+  const libre = podioVacio && !piezas.some((p) => p.lugar !== null) ? <PodioLibre texto={podioVacio} /> : null;
   const favoritas = mias?.size ? piezas.filter((p) => mias.has(p.id)) : [];
 
   return (
     <div className="mapa-cinta" data-vista={tramo ? "cerca" : "lejos"} style={{ "--pieza": `${PIEZA_DEL_MAPA}px` } as CSSProperties}>
       <Buscador piezas={piezas} idioma={idioma} hallada={(p) => {
         irA(hallarEn(mapa, p.id), p.id);
-        setAviso(t.pieza(p.nombre, p.lugar ? lugarDe(p.lugar) : t.sinVotos));
+        setAviso(t.pieza(p.nombre, p.lugar ? lugarDe(p.lugar) : p.espera ? t.espera : t.sinVotos));
       }} lugar={(n) => irA(enElLugar(mapa, n), null)} tope={piezas.filter((p) => p.lugar !== null).length} />
 
       {favoritas.length > 0 && (
@@ -120,6 +126,7 @@ export default function CintaMapa({ piezas, mias, mover }: Props) {
         <div className="mapa-lejos">
           <span className="cinta-banda" aria-hidden="true" />
           <ol>
+            {libre && <li className="mapa-podio">{libre}</li>}
             {mapa.map((x) => (x.tipo === "podio" ? (
               <li key={x.id} className="mapa-podio">
                 <ol aria-label={t.podio}>
@@ -145,6 +152,7 @@ export default function CintaMapa({ piezas, mias, mover }: Props) {
         </div>
       ) : (
         <div className="mapa-cerca">
+          {pocas && libre}
           {!pocas && (
             <div className="mapa-camino">
               <button type="button" className="secondary" onClick={() => { setAbierto(null); setSitio(null); }}><span aria-hidden="true">←</span> {t.verTodo}</button>
@@ -178,6 +186,16 @@ export default function CintaMapa({ piezas, mias, mover }: Props) {
   );
 }
 
+/** El podio cuando nadie ha llegado: los tres lugares, libres, y qué hace falta. */
+function PodioLibre({ texto }: { texto: string }) {
+  return (
+    <div className="mapa-libre">
+      <span className="mapa-escalones" aria-hidden="true">{[2, 1, 3].map((n) => <span key={n} data-escalon={n}>{medal(n, 1)}</span>)}</span>
+      <p>{texto}</p>
+    </div>
+  );
+}
+
 /** Lo que se ve en una pieza o en un montón. */
 function Cara({ monton, mias }: { monton: Monton<PiezaDelMapa>; mias?: ReadonlySet<string> }) {
   const todos = useTextos();
@@ -195,7 +213,7 @@ function Cara({ monton, mias }: { monton: Monton<PiezaDelMapa>; mias?: ReadonlyS
         {varias && <PostuladoImagen slug={monton.piezas[1].slug} size={62} />}
       </span>
       <span className="cinta-nombre">{varias ? t.monton(monton.piezas.length) : p.nombre}</span>
-      <span className="cinta-todos">{monton.lugar === null ? t.sinVotos : p.dato}</span>
+      <span className="cinta-todos">{monton.lugar === null && !p.espera ? t.sinVotos : p.dato}</span>
       {!varias && Boolean(p.falta) && <span className="cinta-falta" aria-hidden="true">+{todos.comun.numero(p.falta!)}</span>}
       {monton.piezas.some((x) => mias?.has(x.id)) && <span className="mapa-corazon"><span aria-hidden="true">♥</span><span className="sr-only">. {t.favoritos}</span></span>}
     </>
@@ -382,7 +400,7 @@ function Ficha({ pieza: p, tope, mia, volver, mover }: { pieza: PiezaDelMapa; to
         <PostuladoImagen slug={p.slug} size={56} />
         <p>
           <strong>{p.nombre}</strong>
-          <span>{p.lugar === null ? t.sinVotos : todos.comun.lugarLargo(p.lugar)}{todos.comun.punto}{p.dato}{mia ? `${todos.comun.punto}♥ ${t.favoritos}` : ""}</span>
+          <span>{p.lugar === null ? (p.espera ? t.espera : t.sinVotos) : todos.comun.lugarLargo(p.lugar)}{todos.comun.punto}{p.dato}{mia ? `${todos.comun.punto}♥ ${t.favoritos}` : ""}</span>
           {p.detalle && <span>{p.detalle}</span>}
         </p>
       </div>

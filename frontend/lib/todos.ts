@@ -20,16 +20,26 @@ export type PiezaDeTodos = {
   votos: number;
   /** Los votos de todo su ranking. */
   total: number;
-  /** Su lugar en la cinta: los que tienen la misma parte comparten lugar. null: todavía sin votos. */
+  /** Su lugar en la cinta: los que tienen la misma parte comparten lugar. null: todavía sin votos, o en espera. */
   lugar: number | null;
+  /** Tiene votos, pero su ranking no llega a MINIMO: va después de los que tienen lugar. */
+  espera: boolean;
 };
+
+/**
+ * Los votos que pide un ranking para que sus candidatos tomen lugar. Sin esto,
+ * el único voto de un ranking pondría a su candidato en 100 %, arriba de todos.
+ * Juan lo aprobó el 23 de diciembre de 2026.
+ */
+export const MINIMO = 10;
 
 /** ¿Qué parte es mayor? Se compara cruzando, sin dividir: 1 de 3 y 2 de 6 son la misma. */
 const porParte = (a: PiezaDeTodos, b: PiezaDeTodos) => b.votos * Math.max(1, a.total) - a.votos * Math.max(1, b.total);
 
 /**
  * Todos en fila: de la parte más grande a la más chica. Con la misma parte va
- * antes quien juntó más votos (comparten lugar); al final, quienes no tienen.
+ * antes quien juntó más votos (comparten lugar). Después, sin lugar, quienes
+ * esperan a que su ranking junte MINIMO votos; al final, quienes no tienen.
  */
 export function enFila(rankings: TodosLosCandidatos["rankings"]): PiezaDeTodos[] {
   const piezas = rankings.flatMap((r) => {
@@ -37,11 +47,13 @@ export function enFila(rankings: TodosLosCandidatos["rankings"]): PiezaDeTodos[]
     return r.candidates.map((c): PiezaDeTodos => ({
       id: `${r.community}/${r.ranking}/${c.candidate}`, community: r.community, ranking: r.ranking,
       titulo: r.title ?? pretty(r.ranking), candidate: c.candidate, nombre: displayName(c), votos: c.votes, total, lugar: null,
+      espera: c.votes > 0 && total < MINIMO,
     }));
   });
-  piezas.sort((a, b) => porParte(a, b) || b.votos - a.votos || (a.id < b.id ? -1 : 1));
+  const grupo = (p: PiezaDeTodos) => (!p.votos ? 2 : p.espera ? 1 : 0);
+  piezas.sort((a, b) => grupo(a) - grupo(b) || porParte(a, b) || b.votos - a.votos || (a.id < b.id ? -1 : 1));
   piezas.forEach((p, i) => {
-    if (!p.votos) return;
+    if (grupo(p)) return;
     const antes = piezas[i - 1];
     p.lugar = antes && porParte(antes, p) === 0 ? antes.lugar : i + 1;
   });
