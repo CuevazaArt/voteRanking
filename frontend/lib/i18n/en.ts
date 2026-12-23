@@ -310,7 +310,7 @@ export const EN: Textos = {
       titulo: "Try the party",
       texto:
         "This is what a confirmed vote looks and sounds like. Sound starts muted: turn it on with the button "
-        + "in the header. With animations paused, no papel picado falls.",
+        + "in the header. With animations paused, no confetti falls.",
       celebrar: "Celebrate a vote",
       celebrarFuerte: "Celebrate a big vote",
       sonidosDeInterfaz: "Interface sounds",

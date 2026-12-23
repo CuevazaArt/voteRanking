@@ -317,7 +317,7 @@ export const ES = {
       titulo: "Prueba la fiesta",
       texto:
         "Así se ve y así suena un voto confirmado. El sonido empieza apagado: se enciende con el botón de "
-        + "la cabecera. Con las animaciones en pausa no cae papel picado.",
+        + "la cabecera. Con las animaciones en pausa no cae confeti.",
       celebrar: "Celebrar un voto",
       celebrarFuerte: "Celebrar un voto fuerte",
       sonidosDeInterfaz: "Sonidos de la interfaz",

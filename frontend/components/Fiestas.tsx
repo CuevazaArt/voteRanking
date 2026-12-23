@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { alCambiarAnimaciones, animacionesEnPausa } from "@/lib/animaciones";
+import { disfrazPuesto } from "@/lib/disfraces";
 import {
   celebrateConfirmed, celebrateFarewell, celebrateSeasonClose, celebrateSigned, celebrateSupport,
 } from "@/lib/celebrate";
@@ -67,7 +68,7 @@ function Hitos() {
     const calidad = F.calidadGuardada() ?? "completa";
     const quieta = fija || animacionesEnPausa() || calidad === "quieta";
     const ficha = F.FIESTAS.find((f) => f.clave === clave)!;
-    const fiesta = ficha.arma({ numero: todos.comun.numero, rotulo: t.rotulo });
+    const fiesta = ficha.arma({ numero: todos.comun.numero, rotulo: t.rotulo, disfraz: disfrazPuesto() });
     const rafagas = calidad === "ligera" ? F.aligeraRafagas(fiesta.rafagas, F.AJUSTES_DE_FIESTA.ligera) : fiesta.rafagas;
     const motor = F.creaMotor(F.arma(rafagas, 1), fiesta.piezas ? F.pintaCatalogo(fiesta.piezas) : null);
     const ritmo = F.pulso(motor.via === "2d" ? 2 : F.nivelDeEsteEquipo());

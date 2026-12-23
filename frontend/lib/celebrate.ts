@@ -1,7 +1,7 @@
 // La fiesta del voto, en dos tiempos (docs/DISENO.md, sección 4):
 //   1. Al firmar: un estallido corto. El voto va en camino.
-//   2. Al confirmarse en la cadena: la fiesta grande, con una guirnalda de
-//      papel picado, cañones de papel, listones, cohetes y la fanfarria.
+//   2. Al confirmarse en la cadena: la fiesta grande, con la guirnalda
+//      del disfraz puesto (docs/DISFRACES.md), cañones de papel, listones, cohetes y la fanfarria.
 // También da las gracias por un apoyo al proyecto (docs/APOYO.md), despide a
 // los temas que se van y cierra la temporada.
 // `power` va de 1 (voto gratis) hacia arriba: más papel, más notas, más rato.

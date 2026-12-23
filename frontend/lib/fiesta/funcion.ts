@@ -2,6 +2,7 @@
 // el motor (lib/fiesta/motor.ts) y el reloj. Mide cuánto tarda cada cuadro y
 // afloja sola si el equipo no puede. Solo hay una fiesta a la vez.
 import { alCambiarAnimaciones, animacionesEnPausa } from "../animaciones.ts";
+import { disfrazPuesto } from "../disfraces.ts";
 import { AJUSTES_DE_FIESTA, NIVELES, nivelInicial, pulso, type Nivel } from "./ajustes.ts";
 import { calidadGuardada } from "./calidad.ts";
 import { drawGarland } from "./guirnalda.ts";
@@ -74,6 +75,8 @@ export function ponEnEscena(guion: Guion): Promise<FinDeFiesta> {
   const W = innerWidth;
   const H = innerHeight;
   const motor = creaMotor(arma(g.rafagas, 1 + Math.floor(Math.random() * 1e6)));
+  // La guirnalda viste como la página; no cambia de ropa a media fiesta.
+  const disfraz = disfrazPuesto();
   const ritmo = pulso(motor.via === "2d" ? 2 : nivelDeEsteEquipo());
   const escena = { W, H, u: unidad(W, H) };
   // El lienzo pierde nitidez con el nivel: en un equipo lento, llenar la pantalla cuesta más que las piezas.
@@ -87,6 +90,7 @@ export function ponEnEscena(guion: Guion): Promise<FinDeFiesta> {
   };
   // La hora del dibujo queda a la vista de las pruebas en navegador y de quien mida.
   lienzo.dataset.via = motor.via;
+  if (g.guirnalda) lienzo.dataset.guirnalda = disfraz;
 
   return new Promise((listo) => {
     const empieza = performance.now();
@@ -136,7 +140,7 @@ export function ponEnEscena(guion: Guion): Promise<FinDeFiesta> {
       if (g.guirnalda) {
         ctx!.save();
         ctx!.globalAlpha = alfa;
-        drawGarland(ctx!, t * 1000, g.dura * 1000, W);
+        drawGarland(ctx!, t * 1000, g.dura * 1000, W, disfraz);
         ctx!.restore();
       }
       motor.pinta(ctx!, "todo", t, { ...escena, alfa }, nivel);

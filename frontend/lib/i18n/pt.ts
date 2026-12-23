@@ -297,7 +297,7 @@ export const PT: Textos = {
       titulo: "Experimente a festa",
       texto:
         "É assim que um voto confirmado aparece e soa. O som começa desligado: ligue no botão do cabeçalho. "
-        + "Com as animações em pausa, não cai papel picado.",
+        + "Com as animações em pausa, não cai confete.",
       celebrar: "Comemorar um voto",
       celebrarFuerte: "Comemorar um voto forte",
       sonidosDeInterfaz: "Sons da interface",

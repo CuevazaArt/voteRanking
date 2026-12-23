@@ -13,6 +13,7 @@
 //  - lo que vuela (papel, listones, cohetes, premios): ráfagas que dibuja el
 //    motor. `estampa(capa)` las pone en su sitio, entre el fondo y el cartel.
 // Todo es propio: colores de "Verbena" y música en sol mayor.
+import type { IdDeDisfraz } from "../disfraces.ts";
 import Marimba from "../teatro/marimba.ts";
 import { celdasDe } from "./catalogo.ts";
 import { canon, cohete as fuegos, lluvia, reventon as estalla } from "./piezas.ts";
@@ -56,7 +57,7 @@ const salva = (P, hora, aplausos = 6) => {
 };
 
 /** El rótulo del cartel: lo pone quien llama, en su idioma. */
-const letrero = (o, votos) => ({ numero: o.numero ? o.numero(votos) : String(votos), rotulo: o.rotulo || "" });
+const letrero = (o, votos) => ({ numero: o.numero ? o.numero(votos) : String(votos), rotulo: o.rotulo || "", disfraz: o.disfraz });
 
 // ------------------------------------------------------------ lo que hay en la plaza
 
@@ -1282,8 +1283,8 @@ export type FichaDeFiesta = {
   maxima?: boolean;
   /** Cuántas piezas y segundos traía antes de crecer; las pruebas comparan contra esto. */
   antes: { piezas: number; dura: number };
-  /** La arma con el cartel en el idioma de la página. */
-  arma(o?: { numero?: (n: number) => string; rotulo?: string }): FiestaArmada;
+  /** La arma con el cartel en el idioma de la página. Solo la 4, que también cierra el teatro, sigue al disfraz. */
+  arma(o?: { numero?: (n: number) => string; rotulo?: string; disfraz?: IdDeDisfraz }): FiestaArmada;
 };
 
 /** Ninguna fiesta se arma sin separar antes sus destellos. */

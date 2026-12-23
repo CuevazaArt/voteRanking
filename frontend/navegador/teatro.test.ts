@@ -97,8 +97,9 @@ after(async () => {
   lector?.close();
 });
 
-async function conPortada(opciones: BrowserContextOptions, idioma: string, prueba: (p: Page) => Promise<void>) {
+async function conPortada(opciones: BrowserContextOptions, idioma: string, prueba: (p: Page) => Promise<void>, disfraz?: string) {
   const contexto = await navegador!.newContext({ ...opciones, locale: "en-US" });
+  if (disfraz) await contexto.addInitScript((id) => localStorage.setItem("vr-disfraz", id), disfraz);
   const p = await contexto.newPage();
   const errores: string[] = [];
   const mandados: string[] = [];
@@ -155,6 +156,17 @@ test("al terminar la función, los dos rivales vuelan a su lugar y las demás pi
     assert.ok(await p.locator(".teatro canvas").isVisible());
     await captura(p, "teatro-6-de-vuelta-al-duelo");
   });
+});
+
+test("la guirnalda del teatro sigue al disfraz: papel picado solo con Verbena", async () => {
+  // El disfraz se fija a mano, como en el guardarropa de /identity: la prueba no depende del día en que corra.
+  await Promise.all(["base", "verbena", "winter-lights"].map((id) => conPortada(ESCRITORIO, "en", async (p) => {
+    await escenario(p).scrollIntoViewIfNeeded();
+    await p.locator(`.teatro canvas[data-guirnalda="${id}"]`).waitFor({ state: "attached", timeout: 60_000 });
+    assert.equal(await p.locator("html").getAttribute("data-disfraz"), id);
+    await p.waitForTimeout(2_600);
+    await captura(p, `teatro-guirnalda-${id}`);
+  }, id)));
 });
 
 test("con el ratón: la cuenta cambia al pasar por cada lugar, y al soltar se queda", async () => {

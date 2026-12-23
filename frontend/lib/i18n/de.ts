@@ -308,7 +308,7 @@ export const DE: Textos = {
       titulo: "Probier die Party aus",
       texto:
         "So sieht eine bestätigte Stimme aus, und so klingt sie. Der Ton ist am Anfang aus: Du schaltest ihn "
-        + "mit dem Knopf in der Kopfzeile ein. Sind die Animationen pausiert, fällt kein Papel picado.",
+        + "mit dem Knopf in der Kopfzeile ein. Sind die Animationen pausiert, fällt kein Konfetti.",
       celebrar: "Eine Stimme feiern",
       celebrarFuerte: "Eine starke Stimme feiern",
       sonidosDeInterfaz: "Töne der Oberfläche",

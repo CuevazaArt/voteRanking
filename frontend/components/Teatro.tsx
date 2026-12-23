@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { animacionesEnPausa, alCambiarAnimaciones } from "@/lib/animaciones";
+import { disfrazPuesto } from "@/lib/disfraces";
 import { onSoundChange, onSoundMuted, setSoundEnabled, soundEnabled } from "@/lib/sound";
 import { AJUSTES_DEL_TEATRO, type Calidad, type Disputa } from "@/lib/teatro/disputa";
 import { calidadGuardada, CALIDADES, CLAVE_DE_CALIDAD } from "@/lib/fiesta/calidad";
@@ -41,7 +42,7 @@ const CLAVE_DE_VISITA = "vr-teatro-visto";
 
 type Escenario = typeof import("@/lib/teatro/escenario").default;
 type Remate = {
-  dur: number; P: unknown;
+  dur: number; P: unknown; disfraz: string;
   dibuja: (ctx: CanvasRenderingContext2D, t: number, w: number, h: number, estampa?: (capa: Capa) => void) => void;
 };
 type Fiesta = typeof import("@/lib/fiesta/motor") & typeof import("@/lib/fiesta/funcion") & typeof import("@/lib/fiesta/ajustes");
@@ -187,6 +188,7 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
       ctx.restore();
     };
     const remate = r.remate && plan ? m.remate : null;
+    delete c.dataset.guirnalda;
     if (!remate || !plan) return teatro(seg);
     // Después del clímax: la noche cubre el teatro y sale la fiesta mediana.
     const s = seg - plan.fin;
@@ -194,6 +196,8 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
     if (s < FUNDIDO) { teatro(plan.fin); return noche(s / FUNDIDO); }
     if (s < FUNDIDO + remate.dur) {
       const f = r.motores;
+      // Qué guirnalda cuelga, a la vista de las pruebas en navegador.
+      c.dataset.guirnalda = remate.disfraz;
       return remate.dibuja(ctx, s - FUNDIDO, w, h, (capa) =>
         f?.remate?.pinta(ctx, capa, s - FUNDIDO, { W: w, H: h, u: m.vuela?.unidad(w, h) ?? 1 }, f.ritmo.nivel));
     }
@@ -356,7 +360,7 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
           f?.reventon.pinta(ctx, capa, seg, escena, f.ritmo.nivel);
         } : undefined,
       });
-      const remate = Marimba ? Marimba.saleLaMarimba({ numero: t.comun.numero(disputa.margen), rotulo: p.datoDiferencia(disputa.margen) }) : null;
+      const remate = Marimba ? Marimba.saleLaMarimba({ numero: t.comun.numero(disputa.margen), rotulo: p.datoDiferencia(disputa.margen), disfraz: disfrazPuesto() }) : null;
       motor.current = {
         T,
         climax,
