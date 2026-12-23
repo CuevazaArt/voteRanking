@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   aUnidades, FORMAS_DE_APOYO, formaParaCadena, formasActivas, formatoDeMonto,
-  fuerzaDelApoyo, leerMonto, MEMO_TYPE_APOYO, memoDeApoyo, transaccionDeApoyo, type FormaDeApoyo,
+  fuerzaDelApoyo, leerMonto, MEMO_TYPE_APOYO, memoDeApoyo, problemaAlEscribir, transaccionDeApoyo, type FormaDeApoyo,
 } from "./apoyo.ts";
 import { CHAINS } from "./chains.ts";
 import { MEMO_TYPE, MEMO_TYPE_V1, buildVoteMemo } from "./memo.ts";
@@ -80,6 +80,18 @@ test("un monto mal escrito no llega a la wallet", () => {
   assert.equal(problema("999999999999"), "maximo");
   // Demasiados dígitos: ni siquiera se intenta convertir.
   assert.equal(problema("1".repeat(30)), "formato");
+});
+
+test("el aviso sale mientras se escribe, sin regañar a medio número", () => {
+  // Defecto P11: con 5000 no salía nada hasta pulsar el botón, que paga.
+  assert.equal(problemaAlEscribir("5000", xrp), "maximo");
+  assert.equal(problemaAlEscribir("1000.000001", xrp), "maximo");
+  assert.equal(problemaAlEscribir("0.05", xrp), "minimo");
+  assert.equal(problemaAlEscribir("0.0", xrp), "minimo");
+  for (const texto of ["abc", "5 XRP", "-", "1.2.", "1,000.5"]) assert.equal(problemaAlEscribir(texto, xrp), "formato", texto);
+  // Lo que todavía puede acabar bien espera: "0" va camino de "0.5".
+  for (const texto of ["", "  ", "0", "0.", "0,", "."]) assert.equal(problemaAlEscribir(texto, xrp), null, texto);
+  for (const texto of ["0.1", "2,5", "3.", "1000"]) assert.equal(problemaAlEscribir(texto, xrp), null, texto);
 });
 
 test("el monto se escribe como lo lee la gente", () => {

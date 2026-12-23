@@ -16,7 +16,7 @@ axe corre sobre jsdom, sin navegador, así que revisa el HTML que manda el servi
 
 - **Contraste:** axe no puede medir colores pintados. Lo cubre `lib/verbena.test.ts`, que revisa que cada color de la identidad cumpla AA sobre los tres fondos.
 - **Lo que aparece después de cargar:** la hoja de voto abierta, el menú de idioma desplegado, las gráficas dibujadas, la sesión del foro. Eso se revisa a mano.
-- **La página que no existe:** Next 15 la manda vacía y la pinta el navegador (docs/DEFECTOS.md, M6).
+- **La página que no existe:** Next 15 la manda vacía y la pinta el navegador (docs/DEFECTOS.md, M6: probado a mano el 23 de diciembre).
 
 ## La revisión en un navegador de verdad
 

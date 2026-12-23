@@ -66,7 +66,7 @@ Los textos viven en el sistema de idiomas ([IDIOMAS.md](IDIOMAS.md)): la secció
 
 - Es una página con su propia dirección, no una ventana encima de otra: se puede enlazar, y funciona con teclado y lector de pantalla sin trampas de foco.
 - Los montos son un grupo de opciones nativo (`fieldset` con botones de radio): se recorren con las flechas y el lector dice cuál está elegido. El elegido lleva una palomita además del color.
-- El campo de "Otro monto" tiene etiqueta visible, dice sus límites y, si algo está mal, explica qué hacer; el error se anuncia.
+- El campo de "Otro monto" tiene etiqueta visible, dice sus límites y, si algo está mal, explica qué hacer; el error se anuncia. Avisa mientras se escribe si seguir tecleando ya no lo arregla ("5000"), y si no, al salir del campo ("0").
 - En cada cambio de paso el foco va al título del paso.
 - Controles de al menos 44 píxeles. El corazón del botón solo late al pasar el cursor o el foco, y no late con "reducir movimiento".
 - Con "reducir movimiento" no hay papel picado ni vibración: quedan el sonido (si está encendido) y el sello fijo.

@@ -132,6 +132,7 @@ test("búsqueda sin la API, con las mismas reglas que /search", () => {
     nodes: [
       { kind: "comunidad", slug: "wizards", name: "Magos" },
       { kind: "dimension", slug: "charisma", name: "Carisma" },
+      { kind: "categoria", slug: "fantasy", name: "Fantasía" },
       ...members.map((m) => ({ kind: "candidato", slug: m.slug, name: m.name ?? m.slug })),
     ],
     rankings: [
@@ -141,6 +142,7 @@ test("búsqueda sin la API, con las mismas reglas que /search", () => {
       { community: "wizards", community_name: "Magos", ranking: "most-powerful", title: "¿Qué mago es el más poderoso?",
         candidates: ["merlin", "gandalf", "dumbledore"], rows },
     ],
+    edges: [["pertenece-a", "fantasy", "wizards"], ["pertenece-a", "dumbledore", "fantasy"]],
   };
   const merlin = searchCatalog(catalog, "MERLIN");
   assert.deepEqual(merlin.candidates.map((c) => c.slug), ["merlin"]);
@@ -153,6 +155,8 @@ test("búsqueda sin la API, con las mismas reglas que /search", () => {
   ]);
   const carisma = searchCatalog(catalog, "charisma");
   assert.deepEqual(carisma.nodes.map((n) => [n.slug, n.rankings]), [["charisma", 1]]);
+  // Una categoría cuenta los rankings donde compite lo que hay dentro (defecto M2).
+  assert.deepEqual(searchCatalog(catalog, "fantasy").nodes.map((n) => [n.slug, n.rankings]), [["fantasy", 1]]);
   assert.deepEqual(searchCatalog(catalog, "  ").rankings, []);
   assert.deepEqual(searchCatalog(catalog, "zzz").candidates, []);
 });

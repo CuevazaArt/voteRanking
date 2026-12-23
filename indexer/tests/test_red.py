@@ -48,6 +48,36 @@ def test_network_edges(pool, store):
     }
 
 
+def test_search_counts_what_competes_inside(pool, store):
+    """Defecto M2: una categoría o clase sin rankings propios decía "0 rankings"."""
+    with pool.connection() as conn:
+        for kind, slug in [("comunidad", "nature"), ("categoria", "flora"), ("clase", "flowers"), ("clase", "ferns"),
+                           ("candidato", "rose"), ("candidato", "tulip")]:
+            catalog.add_node(conn, kind, slug)
+        catalog.link(conn, "pertenece-a", "flora", "nature")
+        catalog.link(conn, "subcategoria-de", "flowers", "flora")
+        catalog.link(conn, "pertenece-a", "ferns", "flora")
+        for flower in ("rose", "tulip"):
+            catalog.link(conn, "pertenece-a", flower, "flowers")
+        flower = catalog.add_ranking(conn, "nature", "flower", "Best flower?", anchor="flora")
+        color = catalog.add_ranking(conn, "nature", "color", "Best color?")
+        old = catalog.add_ranking(conn, "nature", "old", "An old one?", anchor="flora")
+        for ranking, slug in [(flower, "rose"), (flower, "tulip"), (color, "rose"), (old, "rose")]:
+            catalog.add_candidate(conn, ranking, slug, "2026-06-01T00:00:00Z")
+        catalog.archive_ranking(conn, old)
+
+    def count(slug):
+        return next(n["rankings"] for n in store.search(slug)["nodes"] if n["slug"] == slug)
+
+    # Sin repetir y sin el archivado; la comunidad sigue contando los suyos.
+    assert {s: count(s) for s in ("nature", "flora", "flowers", "ferns")} == {
+        "nature": 2, "flora": 2, "flowers": 2, "ferns": 0}
+    # Una flor que deja la clase deja de sumar ahí.
+    with pool.connection() as conn:
+        catalog.unlink(conn, "pertenece-a", "rose", "flowers")
+    assert count("flowers") == 1
+
+
 def test_relations_keep_their_history(pool):
     with pool.connection() as conn:
         build(conn)

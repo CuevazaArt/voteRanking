@@ -1,0 +1,100 @@
+// Defectos chicos de docs/DEFECTOS.md, comprobados en un navegador de verdad
+// para que no vuelvan. Usa los datos de ejemplo y la wallet de práctica: nunca
+// se pulsa el botón que paga.
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, type ChildProcess } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
+
+const RAIZ = fileURLToPath(new URL("..", import.meta.url));
+const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
+const PUERTO = 3283;
+const SITIO = `http://127.0.0.1:${PUERTO}`;
+
+let servidor: ChildProcess | null = null;
+let salida = "";
+let navegador: Browser | null = null;
+
+before(async () => {
+  servidor = spawn(process.execPath, [NEXT, "start", "-p", String(PUERTO), "-H", "127.0.0.1"], {
+    cwd: RAIZ,
+    env: { ...process.env, NEXT_PUBLIC_INDEXER_URL: "http://127.0.0.1:9", NEXT_TELEMETRY_DISABLED: "1" },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  servidor.stdout?.on("data", (d) => { salida += String(d); });
+  servidor.stderr?.on("data", (d) => { salida += String(d); });
+  const limite = Date.now() + 60_000;
+  for (;;) {
+    try {
+      if ((await fetch(`${SITIO}/en`, { redirect: "manual" })).status < 500) break;
+    } catch { /* todavía no escucha */ }
+    if (servidor.exitCode !== null || Date.now() > limite) throw new Error(`el sitio compilado no arrancó:\n${salida}`);
+    await new Promise((listo) => setTimeout(listo, 300));
+  }
+  navegador = await chromium.launch();
+});
+
+after(async () => {
+  await navegador?.close();
+  servidor?.kill();
+});
+
+async function en(ruta: string, opciones: BrowserContextOptions, prueba: (pagina: Page) => Promise<void>) {
+  const contexto = await navegador!.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce", ...opciones });
+  const pagina = await contexto.newPage();
+  pagina.setDefaultTimeout(10_000);
+  // Ya se respondió el aviso de medición: no tapa los botones.
+  await pagina.addInitScript(() => localStorage.setItem("vr_medicion", "no"));
+  try {
+    await pagina.goto(`${SITIO}${ruta}`, { waitUntil: "networkidle" });
+    await prueba(pagina);
+  } finally {
+    await contexto.close();
+  }
+}
+
+test("P11: el monto fuera de rango avisa mientras se escribe, sin pulsar nada", () => en("/en/contribute", {}, async (pagina) => {
+  // El radio vive escondido dentro de su etiqueta: se elige como lo haría un dedo.
+  await pagina.locator("label.amount").last().click();
+  const campo = pagina.locator(".amount-field input");
+  const aviso = pagina.locator(".amount-field .sheet-error");
+  await campo.pressSequentially("500");
+  assert.equal(await aviso.count(), 0);
+  await campo.press("0");
+  assert.equal(await aviso.innerText(), "The largest amount is 1,000 XRP.");
+  assert.equal(await campo.getAttribute("aria-invalid"), "true");
+  assert.ok((await campo.getAttribute("aria-describedby"))?.includes((await aviso.getAttribute("id"))!));
+  // Al corregirlo se va, y camino de "0.5" no regaña.
+  await campo.fill("0");
+  assert.equal(await aviso.count(), 0);
+  // Si se queda ahí, sí: avisa al salir del campo.
+  await campo.blur();
+  assert.equal(await aviso.innerText(), "The smallest amount is 0.1 XRP.");
+  await campo.fill("0.5");
+  assert.equal(await aviso.count(), 0);
+  // Otro monto de la lista también lo quita.
+  await campo.fill("5000");
+  await pagina.locator("label.amount").first().click();
+  assert.equal(await aviso.count(), 0);
+}));
+
+test("M2: una categoría dice cuántos rankings tiene lo que hay dentro", () => en("/en/search?q=formula", {}, async (pagina) => {
+  const fila = pagina.locator("section[aria-labelledby=res-red] li", { hasText: "Formula 1" });
+  assert.match(await fila.innerText(), /Formula 1.*3 rankings/s);
+}));
+
+for (const width of [1440, 1280, 500, 390]) {
+  test(`P12: "on-chain" no se parte en la portada a ${width} px`, () => en("/en", { viewport: { width, height: 900 } }, async (pagina) => {
+    const palabra = pagina.locator(".hero .lead .entera", { hasText: "on-chain" });
+    assert.equal(await palabra.evaluate((el) => el.getClientRects().length), 1);
+    // Y nada de esto ensancha la página.
+    assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  }));
+}
+
+test("M3: «Ver la despedida» baja la guirnalda y el papel", () => en("/es/identity", { reducedMotion: "no-preference" }, async (pagina) => {
+  await pagina.getByRole("button", { name: "Ver la despedida" }).click();
+  await pagina.locator("canvas.fiesta-encima").waitFor({ state: "attached" });
+  // Con las animaciones en pausa no sale nada, a propósito, igual que las otras dos muestras.
+}));

@@ -834,13 +834,28 @@ class Store:
                 "ORDER BY r.general_ranking_id IS NOT NULL, c.slug, r.slug",
                 (ids,),
             ).fetchall() if ids else []
-            # Cuántos rankings cuelgan de cada nodo que no es candidato.
+            # Cuántos rankings tiene cada nodo que no es candidato: los que
+            # cuelgan de él y, si no es una comunidad (que ya tiene los suyos),
+            # aquellos donde compite lo que hay dentro. "Flores" no tiene
+            # rankings propios, pero sus flores sí compiten (defecto M2).
             anchored = conn.execute(
-                "SELECT n.id, count(DISTINCT r.id) AS rankings FROM nodes n "
-                "LEFT JOIN rankings r ON (r.anchor_node_id = n.id OR r.community_id = n.id "
-                "     OR r.dimension_id = n.id) AND r.status <> 'archived' "
-                "WHERE n.id = ANY(%s) GROUP BY n.id",
-                (ids,),
+                "WITH RECURSIVE inside(root, node) AS ("
+                "  SELECT n.id, n.id FROM nodes n "
+                "  WHERE n.id = ANY(%(ids)s) AND n.kind NOT IN ('comunidad', 'candidato') "
+                "  UNION "
+                "  SELECT i.root, e.from_node FROM inside i JOIN edges e ON e.to_node = i.node "
+                "  WHERE e.valid_to IS NULL AND e.type IN ('pertenece-a', 'subcategoria-de')), "
+                "found AS ("
+                "  SELECT n.id AS node, r.id AS ranking FROM nodes n "
+                "  JOIN rankings r ON (r.anchor_node_id = n.id OR r.community_id = n.id OR r.dimension_id = n.id) "
+                "  WHERE n.id = ANY(%(ids)s) AND r.status <> 'archived' "
+                "  UNION "
+                "  SELECT i.root, r.id FROM inside i "
+                "  JOIN nodes c ON c.id = i.node AND c.kind = 'candidato' AND c.retired_at IS NULL "
+                "  JOIN ranking_candidates rc ON rc.node_id = c.id AND rc.retired_at IS NULL AND rc.joined_at <= now() "
+                "  JOIN rankings r ON r.id = rc.ranking_id AND r.status <> 'archived') "
+                "SELECT node AS id, count(*) AS rankings FROM found GROUP BY node",
+                {"ids": ids},
             ).fetchall() if ids else []
         counts = {a["id"]: a["rankings"] for a in anchored}
         by_node: dict[int, list[dict]] = {}
