@@ -1648,11 +1648,67 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   box-shadow: none;
 }
 .teatro-saltar:active { transform: none; box-shadow: none; }
-.teatro-jugar {
-  position: absolute; right: 12px; bottom: 10px;
-  min-height: 44px; padding: 8px 18px; font-size: 1rem; font-weight: 700;
+.teatro-saltar[hidden], .teatro-botones[hidden] { display: none; }
+.teatro-botones { position: absolute; right: 12px; bottom: 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.teatro-jugar { min-height: 44px; padding: 8px 18px; font-size: 1rem; font-weight: 700; }
+.teatro-ver {
+  min-height: 44px; padding: 8px 16px; font-size: 1rem; font-weight: 700; color: var(--text);
+  background: color-mix(in srgb, var(--bg) 86%, transparent); border: 1px solid var(--text); box-shadow: none;
 }
-.teatro-jugar[hidden], .teatro-saltar[hidden] { display: none; }
+.teatro-ver:active { transform: none; box-shadow: none; }
+
+/* La cinta toma el escenario (components/CintaDelTeatro.tsx, docs/CINTA.md): la
+   misma noche con la que termina la fiesta, dos focos y el listón. El lienzo
+   espera detrás, con su tamaño, para cuando se vuelva al duelo. */
+.teatro[data-vista="cinta"] .teatro-escenario {
+  background:
+    radial-gradient(ellipse 42% 62% at 27% 0%, color-mix(in srgb, var(--cempasuchil) 26%, transparent), transparent 70%),
+    radial-gradient(ellipse 42% 62% at 73% 0%, color-mix(in srgb, var(--rosa) 24%, transparent), transparent 70%),
+    #1a1430;
+}
+.teatro[data-vista="cinta"] .teatro-escenario canvas { position: absolute; inset: 0; height: 100%; visibility: hidden; }
+.teatro[data-vista="cinta"] .teatro-tulado { display: none; }
+.teatro[data-vista="cinta"] .teatro-botones { position: static; padding: 0 16px 16px; justify-content: flex-start; }
+.teatro-cinta { position: relative; min-height: 300px; padding: 16px 16px 14px; }
+.teatro-cinta-titulo { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.7rem); }
+.teatro-cinta-como { margin: 2px 0 -30px; max-width: 64ch; color: var(--muted); }
+.teatro-cinta .cinta-mandos { min-height: 0; }
+.teatro-cinta .cinta-botones { margin-top: 10px; }
+.teatro-cinta .cinta-mandos .note { margin-top: 8px; }
+/* Mientras no llega, la pieza guarda su hueco; al llegar, brota. */
+.teatro-cinta .cinta-rebote { transition: opacity 0.3s var(--ease), scale 0.4s var(--ease), translate 0.4s var(--ease); }
+.teatro-cinta .cinta-pieza[data-espera] .cinta-rebote { opacity: 0; scale: 0.5; translate: 0 -34px; transition: none; }
+/* Los votos que le faltarían para ese lugar, prendidos a la pieza. */
+.cinta-falta {
+  position: absolute; top: -13px; right: -9px; z-index: 2; min-width: 38px; padding: 3px 9px 4px; border-radius: 999px; text-align: center;
+  font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.1rem; line-height: 1.1;
+  color: var(--tinta); background: var(--lima); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+/* La cuenta: lo primero que se lee debajo del listón. Su alto está reservado para que la página no brinque al arrastrar. */
+.teatro-cuenta { display: grid; align-content: start; gap: 4px; min-height: 168px; max-width: 68ch; }
+@media (min-width: 640px) { .teatro-cuenta { min-height: 118px; } }
+.teatro-cuenta p { margin: 0; }
+.teatro-cuenta-frase { font-size: 1.25rem; font-weight: 800; line-height: 1.3; }
+.teatro-cuenta-consejo { font-weight: 700; color: var(--gold); }
+.teatro-cinta-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 12px; }
+.teatro-cinta-pie .voto-b { background: var(--turquesa); box-shadow: 0 4px 0 #127a6e; }
+.teatro-cinta-pie .voto-b:active { box-shadow: 0 1px 0 #127a6e; }
+/* Un rival en vuelo: la misma pieza de la cinta, más grande. */
+.teatro-rival {
+  position: absolute; left: 0; top: 0; z-index: 6; display: grid; justify-items: center; align-content: start; gap: 3px;
+  width: var(--pieza); height: 154px; padding: 28px 6px 6px; border-radius: 16px; pointer-events: none; color: var(--text);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, var(--bg-3)), var(--bg-2)); border: 2px solid var(--accent);
+  box-shadow: 0 30px 26px -8px rgba(0, 0, 0, 0.6), 0 0 34px 6px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+/* Compartir y la Sala del jurado, juntos (components/CompartirYForo.tsx). */
+.juntos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.juntos .compartir-rapido { margin-top: 0; }
+.juntos .juntos-foro {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  color: var(--text); background: var(--panel-2); border: 1px solid var(--line-campo); box-shadow: none;
+}
+.juntos .juntos-foro:active { transform: none; box-shadow: none; }
+.juntos .juntos-foro svg { flex: none; }
 .teatro-nota-ejemplo { margin: 2px 0 8px; font-size: 0.9rem; color: var(--muted); max-width: 60ch; }
 .teatro-grande .teatro-escenario canvas { height: clamp(300px, 50vw, 540px); }
 .teatro-grande h2 { font-size: clamp(1.8rem, 6vw, 3.2rem); }
@@ -1704,7 +1760,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   .teatro-datos { grid-template-columns: 1fr; }
   .teatro-datos li { display: flex; align-items: baseline; gap: 10px; }
   .teatro-datos strong { font-size: 1.4rem; min-width: 3.2ch; }
-  .teatro-acciones .button-link { flex: 1 1 100%; }
+  .teatro-acciones > .button-link, .teatro-cinta-pie > .button-link, .teatro-cinta-pie > button { flex: 1 1 100%; }
 }
 
 /* ---- Las animaciones elaboradas, de prueba (/animations, components/Escenas.tsx) ----
@@ -2414,5 +2470,5 @@ span.reaction { min-height: 32px; }
 @media (forced-colors: active) {
   .cinta-banda { border: 2px solid CanvasText; }
   .cinta-pieza[data-elegida] button, .camara-pieza[data-mia] { outline: 3px solid Highlight; }
-  .cinta-mia, .cinta-nueva, .camara-marca { border: 1px solid CanvasText; }
+  .cinta-mia, .cinta-nueva, .cinta-falta, .camara-marca { border: 1px solid CanvasText; }
 }

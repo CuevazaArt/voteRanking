@@ -6,7 +6,7 @@ import { displayName, duration, pretty } from "@/lib/explorer";
 import { colorEn } from "@/lib/palette";
 import { conVotos, rivalidad } from "@/lib/rivalidad";
 import { placeShown } from "@/lib/places";
-import { destino, foroDe, type Sugerencia } from "@/lib/siguiente";
+import { destino, type Sugerencia } from "@/lib/siguiente";
 import { cue } from "@/lib/sound";
 import type { RankingRow } from "@/lib/types";
 import {
@@ -18,6 +18,7 @@ import CintaTrasVotar from "./CintaTrasVotar";
 import { EscenaDelFan, PremioDelFan, useMomento } from "./MomentoDelFan";
 import CierreDeTemporada from "./CierreDeTemporada";
 import { PanelDeRedes } from "./Compartir";
+import CompartirYForo from "./CompartirYForo";
 import EnlacesDeXaman from "./EnlacesDeXaman";
 import { Enlace, useDecir, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
@@ -190,7 +191,6 @@ export default function VoteSheet({
     : null;
   // Al salir hacia otra página, la hoja se cierra: no debe seguir abierta sobre otro ranking.
   const salir = () => dialog.current?.close();
-  const foro = foroDe(community, ranking);
 
   return (
     <dialog
@@ -292,6 +292,10 @@ export default function VoteSheet({
             {error && <p className="sheet-error">{error}</p>}
             {wallet.error && !wallet.account && <p className="sheet-error">{wallet.error}</p>}
           </div>
+
+          {step === "done" && (
+            <CompartirYForo community={community} ranking={ranking} destino={votado} sobre={name} texto={t.compartir(name)} alSalir={salir} />
+          )}
 
           {step === "done" && verdict && (
             <PremioDelFan momento={momento} community={community} ranking={ranking} candidate={row.candidate} nombre={name}
@@ -412,15 +416,12 @@ export default function VoteSheet({
               )}
               <p className="next-more">
                 <Enlace href="/my-votes" onClick={salir}>{p.siguiente.misVotos}</Enlace>
-                <Enlace href={foro} onClick={salir}>{p.siguiente.foro}</Enlace>
               </p>
             </section>
           )}
           {step === "choose" && (
-            <details className="sheet-share">
-              <summary>{todos.compartir.candidato(name)}</summary>
-              <PanelDeRedes destino={base} texto={todos.compartir.textoCandidato(name, title)} />
-            </details>
+            <CompartirYForo community={community} ranking={ranking} destino={base} sobre={name}
+                            texto={todos.compartir.textoCandidato(name, title)} alSalir={salir} />
           )}
 
           {(step === "done" || step === "rejected" || step === "late") && (

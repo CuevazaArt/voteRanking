@@ -22,6 +22,9 @@ const segundos = (n: number) => cuenta(n, "segundo", "segundos");
 /** "1 paso", "2 pasos". */
 const pasos = (n: number) => `${numero(n)} ${n === 1 ? "paso" : "pasos"}`;
 /** "El gatito" dentro de una frase: "el gatito". */
+/** "a", "a y b", "a, b y c". */
+const enumerar = (partes: string[]) =>
+  (partes.length < 2 ? partes.join("") : `${partes.slice(0, -1).join(", ")} y ${partes[partes.length - 1]}`);
 const minuscula = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const SITIO = {
   nombre: "voteRanking",
@@ -2843,6 +2846,41 @@ export const ES = {
     enPausa: "Las animaciones del sitio están en pausa.",
     /** Lo que se escribe dentro del escenario, debajo de las barras. */
     lienzo: { hoy: "Hoy", hace: (d: number) => (d === 7 ? "Hace una semana" : `Hace ${dias(d)}`) },
+    /** La cinta que toma el escenario después de la fiesta (docs/CINTA.md, components/CintaDelTeatro.tsx). */
+    cinta: {
+      ver: "Ver la cinta",
+      duelo: "Volver al duelo",
+      titulo: "Dónde va cada quien hoy",
+      como: "Mueve una pieza y mira cuántos votos harían falta. No es un voto y solo tú lo ves.",
+      pieza: (nombre: string, lugar: string, total: number) => `${nombre}, ${lugar} de ${total} en esta cinta`,
+      votos: (n: number) => votos(n),
+      /** El orden de hoy: a quién le falta menos para subir. */
+      hoy: (a: string, b: string, n: number) => `Ahora mismo, ${a} está a ${votos(n)} de pasar a ${b}.`,
+      sinVotos: "Todavía no hay votos: el primero pone a una pieza hasta arriba.",
+      sube: (a: string, b: string, n: number) => `A ${a} le ${n === 1 ? "falta" : "faltan"} ${votos(n)} para pasar a ${b}.`,
+      enTotal: (n: number) => `El orden completo pediría ${votos(n)}.`,
+      /** No hay votos en contra: bajar a alguien es que otros lo rebasen. `lugar`: "3º lugar". */
+      baja: (a: string, lugar: string, lista: string) => `No hay votos en contra. Para que ${a} quede en ${lugar}, otros tienen que rebasarlo: ${lista}.`,
+      /** Una parte de `lista`, y lo que se lee en la pieza. */
+      leFaltan: (a: string, n: number) => `a ${a} le ${n === 1 ? "falta" : "faltan"} ${votos(n)}`,
+      masPiezas: (n: number) => cuenta(n, "pieza más", "piezas más"),
+      lista: (partes: string[]): string => enumerar(partes),
+      varios: (lista: string, n: number) => `Este orden pediría ${votos(n)}: ${lista}.`,
+      /** Lo que la persona puede hacer hoy. `fans`: cuántos más harían falta, con un voto cada uno. */
+      da: (_a: string, fans: number): string => (fans > 0 ? `Tú puedes darle 1 hoy. Invita a ${cuenta(fans, "fan más", "fans más")}.` : "Con tu voto basta."),
+      mueve: (de: string, a: string, fans: number) =>
+        `Tu voto está con ${de}. Si lo mueves a ${a}, ${fans > 0 ? `${fans === 1 ? "falta" : "faltan"} ${cuenta(fans, "fan más", "fans más")}` : "con eso basta"}.`,
+      yaVotaste: (a: string, fans: number) => `Tu voto ya está con ${a}. Invita a ${cuenta(fans, "fan más", "fans más")}.`,
+      espera: (de: string, fans: number) => `Tu voto está con ${de} y todavía no se puede mover. Invita a ${cuenta(fans, "fan", "fans")}.`,
+      cadaQuien: (fans: number) => `Son ${cuenta(fans, "fan", "fans")} con un voto cada uno.`,
+      inventados: "Estos votos son inventados.",
+      momento: "Es una cuenta de este momento: los demás siguen votando.",
+      /** `lugar`: "1º lugar". */
+      probar: (a: string, lugar: string) => `Probar con ${a} en ${lugar}`,
+      volver: "Volver al orden de hoy",
+      devuelta: "La cinta volvió al orden de hoy.",
+      invitar: "Invitar fans",
+    },
   },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
   teatroPrueba: {

@@ -9,9 +9,10 @@ Pedido de Juan (15 de diciembre de 2026): "los botones oficiales, los que logrem
 | Lugar | Qué comparte |
 | --- | --- |
 | Encabezado de cada ranking, botón "Compartir" (un toque) | El enlace del ranking |
+| El teatro de la portada y su cinta, junto al botón de la Sala del jurado (un toque) | El enlace del ranking de esa contienda |
 | "Mis votos", botón "Compartir" en cada favorito (un toque) | La página "Yo voté" de ese favorito; si subió de lugar desde la última visita, el texto lo cuenta |
 | The Galaxy, el mapa, botón "Compartir" (un toque) | El enlace de la vista que se está mirando (centro y filtros), con la tarjeta de la portada |
-| Cada candidato: botón con el icono y la palabra "Compartir" en su fila (en el celular, junto a Votar, bajo el nombre) y sección plegable dentro de la hoja de voto (cualquier pantalla) | El enlace del ranking, con un texto que nombra al candidato |
+| Cada candidato: botón con el icono y la palabra "Compartir" en su fila (en el celular, junto a Votar, bajo el nombre) y botón a la vista dentro de la hoja de voto, junto al de la Sala del jurado (`CompartirYForo.tsx`, 23 de diciembre de 2026) | El enlace del ranking, con un texto que nombra al candidato |
 | Hoja de voto, después de votar | La página "Yo voté" de ese voto (`/voto/…`) |
 | Cada comentario, botón "Compartir", y su página propia | La página del comentario (`/r/…/comentario/{id}`), con su captura como vista previa (docs/COMENTARIOS.md) |
 | Cada pieza y cada sello de temporada, en `/missions` | El ranking que hizo crecer la pieza, o `/missions` si sus votos están ocultos. La tarjeta se dibuja con la sesión del fan (docs/MISIONES.md) |
