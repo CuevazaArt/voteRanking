@@ -166,7 +166,7 @@ export default function CintaDelTeatro({ disputa, entrada, conSonido, musica, en
 
   return (
     <div className="teatro-cinta" ref={capa} data-entrando={vuelos.length ? "true" : undefined} data-musica={musica ? "true" : undefined} style={{ "--paso": `${PASO}px`, "--pieza": `${PIEZA}px` } as CSSProperties}>
-      <h3 className="teatro-cinta-titulo">{t.titulo}</h3>
+      <h3 className="teatro-cinta-titulo"><span>{t.titulo}</span></h3>
       <p className="teatro-cinta-como">{t.como}</p>
       <CintaRiel
         mando={mando} orden={orden} cambiar={cambiar} alPasar={alPasar} nombreDe={nombreDe} colores={colores} esperan={esperan} lugares={lugares}

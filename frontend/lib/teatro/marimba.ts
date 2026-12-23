@@ -662,14 +662,16 @@ const tiempos = (P, compas, cuantos, cada = 3) => {
 
 
 /**
- * El rincón de la marimba cuando acompaña a la cinta: chica y abajo a la
- * derecha. `ancho` y `x` (su centro), en pixeles. app/globals.css le guarda
- * ese lugar (.teatro[data-marimba]): si cambia aquí, cambia allá.
+ * El rincón de la marimba cuando acompaña al marcador y a la cinta: chica, a la
+ * derecha y parada en la orilla de la plaza, debajo de la guirnalda. Todo se
+ * mide desde arriba, para que siga en su lugar aunque el escenario crezca.
+ * `ancho`, `x` (su centro) y `suelo`, en pixeles. app/globals.css le guarda ese
+ * lugar (.teatro[data-marimba]): si cambia aquí, cambia allá.
  */
 function rincon(W) {
   const ancho = Math.min(300, 60 + W * 0.26);
   const u = ancho / 620;
-  return { ancho, u, x: W - ancho / 2 - 30 * u - 8 };
+  return { ancho, u, x: W - ancho / 2 - 30 * u - 8, suelo: Math.round(W < 640 ? 52 + 262 * u : 72 + 270 * u) };
 }
 
 // 4 ── Sale la marimba ──────────────────────────────────────────────
@@ -713,26 +715,28 @@ function saleLaMarimba(o = {}) {
   ];
   return {
     dur, postal: 10.9, P, rafagas, disfraz, rincon,
+    /** Cuándo termina la versión corta: suena el acorde final y ya. */
+    corta: fin.acorde + 1.2,
     /**
-     * La misma fiesta, de fondo de la cinta (docs/CINTA.md, sección 6): el
-     * barrio abajo, la guirnalda arriba y la marimba chica en su esquina. La
-     * cinta la pone encima components/CintaDelTeatro.tsx. Sin cartel: la
-     * diferencia la dice la cuenta. En `dur` queda el cuadro de reposo.
+     * La misma fiesta, de fondo del marcador y de la cinta (docs/CINTA.md,
+     * sección 6): arriba la guirnalda y el barrio, con la marimba chica en su
+     * esquina; abajo la plaza, donde va lo demás. Sin cartel: la diferencia ya
+     * está escrita. En `dur` queda el cuadro de reposo.
      */
     acompana(ctx, t, W, H, estampa = (_capa) => {}) {
       const R = rincon(W);
-      const M = { W, H, u: R.u, retrato: W < 640, suelo: H - 14 };
+      const M = { W, H, u: R.u, retrato: W < 640, suelo: R.suelo };
       telon(ctx, M);
-      estrellas(ctx, t, M, { n: W < 640 ? 14 : 26, t0: 0, t1: 2.5, bajo: 0.8, semilla: 12 });
-      if (W >= 760) luna(ctx, t, M, { t0: 0.2, dur: 3.4, x: W * 0.86, y: H - 250, r: 74 });
-      cohete(ctx, t, M, { t0: P.t0 + 4 * P.compas, x: W * 0.1, y: H * 0.62, r: 150, colores: [V.jacaranda, V.papel, V.cempasuchil] });
-      cohete(ctx, t, M, { t0: fin.acorde, x: W * 0.5, y: H * 0.66, r: 190, colores: [V.rosa, V.cempasuchil, V.papel] });
-      cohete(ctx, t, M, { t0: fin.acorde + 0.28, x: W * 0.92, y: H * 0.58, r: 170, colores: [V.lima, V.turquesa, V.papel], giro: -0.2 });
-      cohete(ctx, t, M, { t0: fin.acorde + 0.56, x: W * 0.24, y: H * 0.7, r: 150, colores: [V.cempasuchil, V.rosa, V.papel] });
-      estampa("fondo");
+      estrellas(ctx, t, { ...M, H: R.suelo }, { n: W < 640 ? 10 : 20, t0: 0, t1: 2.5, bajo: 0.8, semilla: 12 });
+      if (W >= 760) luna(ctx, t, M, { t0: 0.2, dur: 3.4, x: W * 0.63, y: R.suelo - 78, r: 60 });
       casas(ctx, t, M, { semilla: 21, luz: (i, n) => 0.3 + (i / n) * 2.4 });
+      estampa("fondo");
+      cohete(ctx, t, { ...M, suelo: H }, { t0: P.t0 + 4 * P.compas, x: W * 0.1, y: R.suelo * 0.7, r: 150, colores: [V.jacaranda, V.papel, V.cempasuchil] });
+      cohete(ctx, t, { ...M, suelo: H }, { t0: fin.acorde, x: W * 0.46, y: R.suelo * 0.6, r: 190, colores: [V.rosa, V.cempasuchil, V.papel] });
+      cohete(ctx, t, { ...M, suelo: H }, { t0: fin.acorde + 0.28, x: W * 0.9, y: H * 0.72, r: 170, colores: [V.lima, V.turquesa, V.papel], giro: -0.2 });
+      cohete(ctx, t, { ...M, suelo: H }, { t0: fin.acorde + 0.56, x: W * 0.24, y: H * 0.8, r: 150, colores: [V.cempasuchil, V.rosa, V.papel] });
       const g = Math.max(0.36, Math.min(0.56, W / 2000));
-      guirnalda(ctx, t, { W, u: g }, { t0: 0, modo: "cae", disfraz, y: 12, comba: 26 });
+      guirnalda(ctx, t, { W, u: g }, { t0: 0, modo: "cae", disfraz, y: 10, comba: 24 });
       marimba(ctx, t, M, { t0: 0.25, x: R.x, y: M.suelo, w: R.ancho, golpes: P.golpes, terceras: P.terceras });
       estampa("frente");
       velo(ctx, M, 1 - avance(t, 0, 0.5));

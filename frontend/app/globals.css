@@ -1670,27 +1670,32 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .teatro[data-vista="cinta"] .teatro-tulado { display: none; }
 .teatro[data-vista="cinta"] .teatro-botones { position: static; padding: 0 16px 16px; justify-content: flex-start; }
 /* La marimba y la cinta son una escena (docs/CINTA.md, sección 6): el lienzo queda
-   detrás, con la guirnalda arriba y la marimba chica en la esquina de abajo. Aquí
-   se les guarda su lugar; las medidas son las de rincon() en lib/teatro/marimba.ts. */
-.teatro[data-vista="cinta"][data-marimba] .teatro-escenario { background: #1a1430; }
+   detrás, con la guirnalda, el barrio y la marimba chica arriba a la derecha, y la
+   cinta en la plaza. Las medidas son las de rincon() en lib/teatro/marimba.ts. */
+.teatro[data-vista="cinta"][data-marimba] .teatro-escenario { background: #30265a; }
 .teatro[data-vista="cinta"][data-marimba] .teatro-escenario canvas { visibility: visible; }
-.teatro[data-vista="cinta"][data-marimba] .teatro-cinta { padding-top: 58px; }
-.teatro[data-vista="cinta"][data-marimba] .teatro-botones {
-  align-items: flex-end; align-content: flex-end; min-height: 100px; max-width: calc(100% - min(300px, 60px + 26%) - 18px);
-}
+.teatro[data-vista="cinta"][data-marimba] .teatro-cinta { padding-top: 60px; }
+.teatro[data-marimba] .teatro-cinta-titulo { min-height: calc(24px + 11vw); max-width: calc(100% - min(300px, 60px + 26%) - 20px); }
 /* Durante la función los botones esperan sin dejar su hueco: la escena no cambia de tamaño. */
 .teatro[data-vista="cinta"][data-marimba] .teatro-botones[hidden] { display: flex; visibility: hidden; }
-.teatro[data-vista="cinta"] .teatro-saltar { right: auto; left: 16px; bottom: 16px; z-index: 7; }
-/* Lo que se lee va sobre su propia noche: detrás hay estrellas, cohetes y confeti. */
-.teatro[data-marimba] :is(.teatro-cinta-titulo, .teatro-cinta-como) {
+.teatro[data-vista="cinta"] .teatro-saltar { bottom: 16px; z-index: 7; }
+/* Lo que se lee va sobre su propia noche: detrás hay casas, cohetes y confeti. */
+.teatro[data-marimba] .teatro-cinta-titulo span, .teatro[data-marimba] .teatro-cinta-como {
   width: fit-content; padding: 2px 10px; margin-left: -10px; border-radius: 10px; background: rgba(26, 20, 48, 0.82);
 }
-.teatro[data-marimba] .teatro-cinta-como { position: relative; z-index: 1; }
 .teatro[data-marimba] .teatro-cuenta { padding: 10px 14px; margin: 0 -10px; border-radius: 14px; background: rgba(26, 20, 48, 0.86); }
 .teatro[data-marimba] .teatro-cinta .cinta-mandos { width: fit-content; max-width: 100%; padding: 0 10px 6px; margin: 4px -10px 0; border-radius: 12px; background: rgba(26, 20, 48, 0.82); }
 @media (min-width: 640px) {
-  .teatro[data-vista="cinta"][data-marimba] .teatro-cinta { padding-top: 88px; }
-  .teatro[data-vista="cinta"][data-marimba] .teatro-botones { min-height: 156px; }
+  .teatro[data-vista="cinta"][data-marimba] .teatro-cinta { padding-top: 96px; }
+  .teatro[data-marimba] .teatro-cinta-titulo { min-height: 0; }
+  .teatro[data-marimba] .teatro-cinta-como { max-width: min(64ch, 100% - 340px); margin-bottom: 0; }
+}
+/* Con la función por delante, lo escrito debajo no adelanta quién gana: sale con el marcador.
+   Está en la página desde el principio, para el lector de pantalla y para quien no ve animaciones. */
+.teatro[data-secreto] :is(.teatro-resultado, .teatro-datos) { opacity: 0; }
+@media (scripting: none) { .teatro[data-secreto] :is(.teatro-resultado, .teatro-datos) { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-animaciones="activas"]) .teatro[data-secreto] :is(.teatro-resultado, .teatro-datos) { opacity: 1; }
 }
 .teatro-cinta { position: relative; min-height: 300px; padding: 16px 16px 14px; }
 .teatro-cinta-titulo { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.7rem); }
@@ -1748,10 +1753,8 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .guide-con-teatro > :not(.teatro) { max-width: 68ch; }
 .teatro-resultado {
   margin: 12px 0; font-size: 1.15rem; font-weight: 700; max-width: 60ch;
-  transition: opacity 0.5s var(--ease);
 }
-.teatro[data-estado="funcion"][data-vista="duelo"] :is(.teatro-resultado, .teatro-acciones, .teatro-datos) { opacity: 0.35; }
-.teatro-acciones, .teatro-datos { transition: opacity 0.5s var(--ease); }
+.teatro-resultado, .teatro-datos { transition: opacity 0.5s var(--ease); }
 .teatro-acciones { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: center; }
 .teatro-acciones .voto-b { background: var(--turquesa); box-shadow: 0 4px 0 #127a6e; }
 .teatro-acciones .voto-b:active { box-shadow: 0 1px 0 #127a6e; }

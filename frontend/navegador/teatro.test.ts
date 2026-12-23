@@ -137,47 +137,75 @@ async function rinconLibre(p: Page) {
     const c = document.querySelector(".teatro canvas")!.getBoundingClientRect();
     const ancho = Math.min(300, 60 + c.width * 0.26);
     const u = ancho / 620;
-    const caja = { l: c.right - ancho - 50 * u - 8, t: c.bottom - 14 - 262 * u, r: c.right, b: c.bottom };
-    return [...document.querySelectorAll(".teatro-escenario button, .teatro-escenario a, .teatro-cuenta")].filter((e) => {
+    const suelo = c.width < 640 ? 52 + 262 * u : 72 + 270 * u;
+    const caja = { l: c.right - ancho - 50 * u - 8, t: c.top + suelo - 230 * u, r: c.right, b: c.top + suelo };
+    return [...document.querySelectorAll(".teatro-escenario button, .teatro-escenario a, .teatro-cuenta, .teatro-cinta-titulo span, .teatro-cinta-como")].filter((e) => {
       const r = e.getBoundingClientRect();
-      return r.width > 0 && !e.closest(".cinta-riel") && r.right > caja.l && r.left < caja.r && r.bottom > caja.t && r.top < caja.b;
-    }).map((e) => e.className + " " + e.textContent);
+      return r.width > 0 && r.right > caja.l && r.left < caja.r && r.bottom > caja.t && r.top < caja.b;
+    }).map((e) => `${e.className} ${e.textContent}`);
   });
   assert.deepEqual(choca, []);
 }
+const seVe = (p: Page, sel: string) => p.locator(sel).evaluate((e) => Number(getComputedStyle(e).opacity));
 
-test("la marimba y la cinta son una escena: ella toca en su esquina y las piezas caen; en computadora y en celular", async () => {
+test("tres momentos: el duelo sin adelantar quién gana, el marcador con la marimba y la cinta; en computadora y en celular", async () => {
   await Promise.all(([["computadora", ESCRITORIO], ["celular", CELULAR]] as const).map(([nombre, como]) => conPortada(como, "en", async (p) => {
-    await escenario(p).scrollIntoViewIfNeeded();
-    await p.locator('.teatro[data-estado="funcion"][data-vista="cinta"]').waitFor({ timeout: 60_000 });
-    const alto = () => p.locator(".teatro-escenario").evaluate((e) => Math.round(e.getBoundingClientRect().height));
+    // Al cargar: los dos rivales, y lo que dice quién va ganando todavía no se ve. El lector de pantalla ya lo tiene.
+    await p.locator(".teatro[data-secreto]").waitFor({ timeout: 10_000 });
+    assert.equal(await seVe(p, ".teatro-resultado"), 0);
+    assert.equal(await seVe(p, ".teatro-datos"), 0);
+    assert.match(await p.locator(".teatro-resultado").innerText(), /Coffee leads by 4 votes/);
+    await p.locator(".teatro canvas").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await p.locator('.teatro[data-estado="funcion"][data-momento="duelo"]').waitFor({ timeout: 20_000 });
+    await captura(p, `momento-1-al-cargar-${nombre}`);
+    await p.waitForTimeout(3_600);
+    assert.equal(await seVe(p, ".teatro-resultado"), 0, "a media pelea sigue sin decirse");
+    await captura(p, `momento-1-el-duelo-${nombre}`);
+
+    await p.locator('.teatro[data-momento="marcador"]').waitFor({ timeout: 30_000 });
+    assert.equal(await p.locator(".teatro[data-secreto]").count(), 0);
+    await p.waitForTimeout(3_300);
+    assert.equal(await seVe(p, ".teatro-resultado"), 1);
+    await captura(p, `momento-2-marcador-y-marimba-${nombre}`);
+
+    await p.locator('.teatro[data-momento="cinta"][data-estado="funcion"]').waitFor({ timeout: 10_000 });
     await p.locator(".teatro-rival").first().waitFor({ state: "attached" });
-    await p.locator(".teatro .cinta-riel").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
-    await p.waitForTimeout(700);
-    await captura(p, `escena-1-frente-a-frente-${nombre}`);
+    const alto = () => p.locator(".teatro-escenario").evaluate((e) => Math.round(e.getBoundingClientRect().height));
     const primero = await alto();
-    await p.waitForTimeout(750);
-    await captura(p, `escena-2-volando-${nombre}`);
+    await p.waitForTimeout(900);
+    await captura(p, `momento-3-volando-${nombre}`);
     await p.waitForFunction(() => !document.querySelector(".teatro-rival, .teatro [data-espera]"), undefined, { timeout: 20_000 });
     assert.equal(await p.locator(".teatro").getAttribute("data-estado"), "funcion", "las piezas llegaron y la marimba sigue tocando");
-    assert.equal(await p.locator(".teatro canvas").evaluate((c) => getComputedStyle(c).visibility), "visible");
     await rinconLibre(p);
-    await captura(p, `escena-3-todas-en-la-cinta-${nombre}`);
     // La cinta ya se usa aunque la marimba siga.
     await pieza(p, 1).focus();
     await p.keyboard.press("Enter");
     await p.keyboard.press("ArrowLeft");
     assert.deepEqual((await orden(p)).slice(0, 2), ["Tea", "Coffee"]);
     await p.keyboard.press("Enter");
-    await p.waitForTimeout(1_500);
-    await captura(p, `escena-4-la-fiesta-${nombre}`);
+    await p.waitForTimeout(1_800);
+    await captura(p, `momento-3-la-fiesta-${nombre}`);
     await p.locator('.teatro[data-estado="reposo"]').waitFor({ timeout: 30_000 });
     assert.deepEqual((await orden(p)).slice(0, 2), ["Tea", "Coffee"], "al terminar la fiesta, el orden de la persona se queda");
     await p.waitForTimeout(300);
     assert.ok(Math.abs(await alto() - primero) < 90, `la escena no brinca: ${primero} y ${await alto()}`);
+    assert.equal(await p.locator(".teatro canvas").evaluate((c) => getComputedStyle(c).visibility), "visible");
     await rinconLibre(p);
-    await captura(p, `escena-5-en-reposo-${nombre}`);
+    await captura(p, `momento-3-en-reposo-${nombre}`);
   })));
+});
+
+test("saltar el duelo enseña el resultado y la cinta; con la fiesta en quieta se ve desde el principio", async () => {
+  await conPortada(ESCRITORIO, "en", async (p) => {
+    await abre(p);
+    assert.equal(await p.locator(".teatro[data-secreto]").count(), 0);
+    await p.waitForTimeout(700);
+    assert.equal(await seVe(p, ".teatro-resultado"), 1);
+  });
+  await conPortada({ ...ESCRITORIO, reducedMotion: "reduce" }, "en", async (p) => {
+    assert.equal(await seVe(p, ".teatro-resultado"), 1);
+    assert.equal(await seVe(p, ".teatro-datos"), 1);
+  });
 });
 
 test("al terminar la función, los dos rivales vuelan a su lugar y las demás piezas llegan después", async () => {
