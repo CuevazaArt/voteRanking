@@ -1243,6 +1243,31 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .comment-quote footer { font-size: 0.9rem; font-weight: 400; color: var(--muted); }
 .report-form { margin: 8px 0; }
 
+/* El asistente de propuestas (docs/ASISTENTE.md). La luz se dice con palabras;
+   el color y la forma solo acompañan. */
+.asistente {
+  --luz: var(--lima);
+  border: 1px solid var(--line); border-left: 6px solid var(--luz); border-radius: 12px;
+  background: var(--panel); padding: 12px 14px; margin: 10px 0;
+}
+.asistente > :first-child { margin-top: 0; }
+.asistente > :last-child { margin-bottom: 0; }
+.asistente p { margin: 6px 0; }
+.asistente h3 { margin: 4px 0; font-size: 1.25rem; }
+.asistente figure { margin: 10px 0; }
+.asistente figcaption { font-size: 0.9rem; color: var(--muted); }
+.asistente blockquote { margin: 4px 0; overflow-wrap: anywhere; white-space: pre-line; }
+.asistente-yellow { --luz: var(--cempasuchil); }
+.asistente-red { --luz: var(--rosa); }
+.asistente-luz { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 700; }
+.asistente-luz span { width: 14px; height: 14px; border-radius: 50%; background: var(--luz); }
+.asistente-yellow .asistente-luz span { border-radius: 2px; transform: rotate(45deg); }
+.asistente-red .asistente-luz span { border-radius: 2px; }
+.asistente .sheet-actions { margin-top: 10px; }
+.asistente-peticiones h3 { font-size: 1rem; margin: 14px 0 4px; }
+.asistente-peticiones ul { list-style: none; padding: 0; margin: 0; }
+.asistente-peticiones li { border-top: 1px solid var(--line); padding: 8px 0; overflow-wrap: anywhere; }
+
 .queue-item, .team li, .mod-log li { border-top: 1px solid var(--line); padding: 10px 0; }
 
 /* ---- El ciclo de un ranking ---- */

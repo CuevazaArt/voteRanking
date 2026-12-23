@@ -113,6 +113,14 @@ class Settings:
     # entre todos (2 millones son unos pocos dólares con Claude Haiku 5.5).
     translate_per_day: int = 40
     translate_month_chars: int = 2_000_000
+    # El asistente de propuestas con IA (docs/ASISTENTE.md). APAGADO hasta que el
+    # fundador lo encienda: hace falta VR_ASISTENTE=1 y una clave. Todo lo demás
+    # es PROVISIONAL. Sin clave propia usa la de la traducción.
+    assistant: bool = False
+    assistant_key: str = field(default="", repr=False)
+    assistant_model: str = "claude-haiku-5-5"
+    assistant_per_day: int = 10
+    assistant_per_month: int = 3000
     # El reporte de un toque (quick_reports.py). Apagado hasta que un abogado lo
     # revise: VR_REPORTE_RAPIDO=1 lo enciende, y la web enseña el botón sola.
     quick_reports: bool = False
@@ -165,6 +173,11 @@ class Settings:
             translate_model=os.environ.get("VR_TRADUCIR_MODELO", "claude-haiku-5-5").strip() or "claude-haiku-5-5",
             translate_per_day=int(os.environ.get("VR_TRADUCIR_POR_DIA", "40")),
             translate_month_chars=int(os.environ.get("VR_TRADUCIR_MES_CARACTERES", "2000000")),
+            assistant=os.environ.get("VR_ASISTENTE", "").strip().lower() in {"1", "true", "si", "sí"},
+            assistant_key=os.environ.get("VR_ASISTENTE_CLAVE", "").strip(),
+            assistant_model=os.environ.get("VR_ASISTENTE_MODELO", "").strip() or "claude-haiku-5-5",
+            assistant_per_day=int(os.environ.get("VR_ASISTENTE_POR_DIA", "").strip() or "10"),
+            assistant_per_month=int(os.environ.get("VR_ASISTENTE_MES", "").strip() or "3000"),
             quick_reports=os.environ.get("VR_REPORTE_RAPIDO", "").lower() in {"1", "true", "si", "sí"},
             common_funders=tuple(w.strip() for w in os.environ.get("VR_FONDEADORES_COMUNES", "").split(",")
                                  if w.strip()),
@@ -219,6 +232,20 @@ class Settings:
         from .traduccion import Limits
 
         return Limits(per_visitor_day=self.translate_per_day, month_chars=self.translate_month_chars)
+
+    def proposal_reviewer(self):
+        """Quien revisa las propuestas, o None: apagado o sin clave (no se gasta nada)."""
+        key = self.assistant_key or self.translate_key
+        if not (self.assistant and key):
+            return None
+        from .proposal_rules import ClaudeReviewer
+
+        return ClaudeReviewer(key, self.assistant_model)
+
+    def assistant_limits(self):
+        from .proposal_assistant import AssistantLimits
+
+        return AssistantLimits(per_member_day=self.assistant_per_day, per_month=self.assistant_per_month)
 
     def contact_key(self) -> str:
         """La llave de los boletos del formulario de contacto (contact.py)."""

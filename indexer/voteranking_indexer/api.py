@@ -36,6 +36,7 @@ from .limits import (
 from .measure import Measure
 from .missions import Missions
 from .pasadas import past_votes
+from .proposal_assistant import ProposalAssistant
 from .quick_reports import QuickReports
 from .sanciones import Sanctions
 from .store import Store
@@ -46,7 +47,7 @@ READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 # Escrituras que no cambian nada de lo que se lee en público: no descartan el
 # caché de lecturas. Si lo hicieran, bastaría con mandar visitas o reportes sin
 # parar para que cada lectura llegara a la base (hallazgo A3).
-QUIET_WRITES = ("/foro/medicion", "/foro/contacto", "/foro/senales", "/foro/moderacion/senales",
+QUIET_WRITES = ("/foro/medicion", "/foro/contacto", "/foro/senales", "/foro/moderacion/senales", "/foro/propuestas",
                 "/foro/cuenta/cintas/")  # la cinta de un fan solo la ve él (cintas.py)
 
 
@@ -156,6 +157,21 @@ class QuickReport(BaseModel):
     candidate: str = Field(default="", max_length=64)
     page: str = Field(default="", max_length=400)
     lang: str = Field(default="", max_length=8)
+
+
+class ProposalCheck(BaseModel):
+    kind: Literal["ranking", "candidate"]
+    title: str = Field(max_length=400)
+    text: str = Field(max_length=12000)
+    # Solo para un candidato: el ranking al que va.
+    community: str | None = Field(default=None, max_length=64)
+    ranking: str | None = Field(default=None, max_length=64)
+    lang: str | None = Field(default=None, max_length=8)
+
+
+class ProposalDecision(BaseModel):
+    decision: Literal["approve", "decline", "seen"]
+    reason: str = Field(default="", max_length=1000)
 
 
 class SignalReview(BaseModel):
@@ -283,7 +299,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                forum: Forum | None = None, contact: Contact | None = None,
                translations: Translations | None = None, measure: Measure | None = None,
                sanctions: Sanctions | None = None, images: Images | None = None,
-               quick_reports: QuickReports | None = None) -> FastAPI:
+               quick_reports: QuickReports | None = None, assistant: ProposalAssistant | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     if store is None:
         from .db import open_pool
@@ -313,6 +329,12 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     if quick_reports is None:
         quick_reports = QuickReports(store.pool, forum, secret=settings.contact_key(), enabled=settings.quick_reports,
                                      common_funders=settings.common_funders)
+    if assistant is None:
+        # Apagado sin VR_ASISTENTE=1 (docs/ASISTENTE.md).
+        reviewer = settings.proposal_reviewer()
+        if settings.assistant and reviewer is None:
+            log.warning("El asistente de propuestas sigue apagado. Falta VR_ASISTENTE_CLAVE (o VR_TRADUCIR_CLAVE)")
+        assistant = ProposalAssistant(store.pool, forum, reviewer, settings.assistant_limits())
     if images is None:
         # Apagadas mientras falte un solo dato (docs/IMAGENES.md).
         missing = settings.images_missing()
@@ -784,11 +806,13 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         # `account`: qué sabe hacer este servidor con las cuentas. La web lo usa
         # para seguir funcionando con un lector que todavía no lo trae.
         rules = {**forum.account_rules(), "images": images.offer(member)}
+        # Qué está encendido en este servidor.
+        on = {"quick_report": quick_reports.enabled, "assistant": assistant.enabled}
         if member is None:
-            return {"member": None, "account": rules, "quick_report": quick_reports.enabled}
+            return {"member": None, "account": rules, **on}
         # Su advertencia (o expulsión) por fingir ser muchos, si la tiene.
         return {"member": {**forum.me(member), "sanction": sanctions.mine(member["address"]),
-                           "photo": images.photo(member)}, "account": rules, "quick_report": quick_reports.enabled}
+                           "photo": images.photo(member)}, "account": rules, **on}
 
     @app.get("/foro/hilos")
     def threads(kind: str | None = None, community: str | None = None, ranking: str | None = None,
@@ -805,8 +829,13 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.post("/foro/hilos")
     def new_thread(body: NewThread, authorization: str | None = Auth) -> dict:
-        return forum.create_thread(viewer(authorization), body.kind, body.title, body.body,
-                                   body.community, body.ranking, lang=body.lang, backs=body.backs)
+        member = viewer(authorization)
+        proposal = body.kind == "ranking_proposal"
+        checked = assistant.before_publishing(member, "ranking", body.title, body.body) if proposal else None
+        out = forum.create_thread(member, body.kind, body.title, body.body,
+                                  body.community, body.ranking, lang=body.lang, backs=body.backs)
+        assistant.published(checked, out["id"], body.title, body.body)
+        return out
 
     @app.post("/foro/hilos/{thread_id}/mensajes")
     def new_post(thread_id: int, body: NewPost, authorization: str | None = Auth) -> dict:
@@ -845,6 +874,29 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.post("/foro/moderacion/senales/revisar")
     def review_signals(body: SignalReview, authorization: str | None = Auth) -> dict:
         return quick_reports.review(viewer(authorization), body.kind, body.id)
+
+    # ---- El asistente de propuestas (docs/ASISTENTE.md): orienta, no decide ----
+
+    @app.post("/foro/propuestas/revisar")
+    def check_proposal(body: ProposalCheck, authorization: str | None = Auth) -> dict:
+        return assistant.check(viewer(authorization), body.kind, body.title, body.text, body.community, body.ranking,
+                               lang=body.lang)
+
+    @app.get("/foro/propuestas")
+    def own_proposals(authorization: str | None = Auth) -> list[dict]:
+        return assistant.mine(viewer(authorization))
+
+    @app.post("/foro/propuestas/{check_id}/persona")
+    def ask_person(check_id: int, authorization: str | None = Auth) -> dict:
+        return assistant.ask_person(viewer(authorization), check_id)
+
+    @app.get("/foro/moderacion/propuestas")
+    def proposal_tray(authorization: str | None = Auth) -> dict:
+        return assistant.tray(viewer(authorization))
+
+    @app.post("/foro/moderacion/propuestas/{check_id}")
+    def decide_proposal(check_id: int, body: ProposalDecision, authorization: str | None = Auth) -> dict:
+        return assistant.decide(viewer(authorization), check_id, body.decision, body.reason)
 
     @app.get("/foro/moderacion/cola")
     def queue(authorization: str | None = Auth) -> list[dict]:
@@ -937,8 +989,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.post("/foro/rankings/{community}/{ranking}/postulaciones")
     def nominate(community: str, ranking: str, body: NewNomination, authorization: str | None = Auth) -> dict:
-        return forum.nominate(viewer(authorization), community, ranking, body.name, body.description,
-                              lang=body.lang)
+        member = viewer(authorization)
+        checked = assistant.before_publishing(member, "candidate", body.name, body.description, community, ranking)
+        out = forum.nominate(member, community, ranking, body.name, body.description, lang=body.lang)
+        assistant.published(checked, out["thread_id"], body.name, body.description)
+        return out
 
     @app.post("/foro/postulaciones/{nomination_id}/apoyo")
     def support(nomination_id: int, body: Support, authorization: str | None = Auth) -> dict:

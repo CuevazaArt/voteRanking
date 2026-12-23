@@ -43,6 +43,8 @@ type Wallet = {
   ready: boolean;
   /** ¿Está encendido el reporte de un toque? (docs/REPORTE_RAPIDO.md) */
   quickReport: boolean;
+  /** ¿Está encendido el asistente de propuestas? (docs/ASISTENTE.md) */
+  assistant: boolean;
   /** De dónde se leen los votos de esta persona (docs/VOTO_OCULTO.md). */
   votesFrom: ReturnType<typeof deDondeLeer>;
   refresh(): Promise<void>;
@@ -58,7 +60,7 @@ type Wallet = {
 
 const WalletContext = createContext<Wallet | null>(null);
 
-type Yo = { member: Member | null; account?: ReglasDeCuenta; quick_report?: boolean };
+type Yo = { member: Member | null; account?: ReglasDeCuenta; quick_report?: boolean; assistant?: boolean };
 
 /** Hasta cuándo este navegador no ofrece abrir cuenta. No dice por qué. */
 const PAUSA = "vr-cuenta-pausa";
@@ -93,6 +95,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [available, setAvailable] = useState(true);
   const [ready, setReady] = useState(false);
   const [quickReport, setQuickReport] = useState(false);
+  const [assistant, setAssistant] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const reto = useRef<Reto | null>(null);
@@ -105,6 +108,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setMember(data.member);
       setRules(data.account ?? null);
       setQuickReport(data.quick_report === true);
+      setAssistant(data.assistant === true);
       setAvailable(true);
       return data;
     } catch (err) {
@@ -259,11 +263,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       account, address, state, busy, error, chain, connector, connect, disconnect, prepare,
-      member, setMember, rules, available, setAvailable, ready, quickReport, votesFrom, refresh, askToPay, noAccount,
+      member, setMember, rules, available, setAvailable, ready, quickReport, assistant, votesFrom, refresh, askToPay, noAccount,
       accountDeleted,
     }),
     [account, address, state, busy, error, chain, connector, connect, disconnect, prepare,
-     member, rules, available, ready, quickReport, votesFrom, refresh, askToPay, noAccount, accountDeleted],
+     member, rules, available, ready, quickReport, assistant, votesFrom, refresh, askToPay, noAccount, accountDeleted],
   );
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from "react";
+import { useAsistente } from "@/components/AsistenteDePropuestas";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { Enlace, useDecir, useIdioma, useRuta, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
@@ -61,7 +62,7 @@ export default function RankingCycle({ community, ranking }: { community: string
               ))}
             </ol>
           )}
-          {round.phase === "nomination" && (member ? <Nominate path={path} onDone={load} /> : <ForumDoor para="postular" />)}
+          {round.phase === "nomination" && (member ? <Nominate path={path} sobre={{ community, ranking }} onDone={load} /> : <ForumDoor para="postular" />)}
         </>
       )}
 
@@ -231,7 +232,7 @@ function Curate({ n, others, onDone }: { n: Nomination; others: Nomination[]; on
   );
 }
 
-function Nominate({ path, onDone }: { path: string; onDone: () => void }) {
+function Nominate({ path, sobre, onDone }: { path: string; sobre: { community: string; ranking: string }; onDone: () => void }) {
   const router = useRouter();
   const ruta = useRuta();
   const todos = useTextos();
@@ -243,19 +244,27 @@ function Nominate({ path, onDone }: { path: string; onDone: () => void }) {
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
 
+  async function publicar(texto: { title: string; text: string }): Promise<number> {
+    const created = await forumApi<{ thread_id: number }>(`${path}/nominations`, {
+      method: "POST", body: { name: texto.title, description: texto.text, lang: idioma },
+    });
+    setName("");
+    setWhy("");
+    onDone();
+    return created.thread_id;
+  }
+  const asistente = useAsistente({ kind: "candidate", sobre, escrito: { title: name, text: why }, publicar, campo: "postular-nombre" });
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     const check = checkLength(name, LIMITS.name, todos.foro.campos.nombre, todos.foro.largo)
       || checkLength(why, LIMITS.why, todos.foro.campos.porQue, todos.foro.largo);
     setProblem(check);
     if (check) return;
+    if (asistente.encendido) return asistente.enviar();
     setBusy(true);
     try {
-      const created = await forumApi<{ thread_id: number }>(`${path}/nominations`, { method: "POST", body: { name, description: why, lang: idioma } });
-      setName("");
-      setWhy("");
-      onDone();
-      router.push(ruta(`/forum/thread/${created.thread_id}`));
+      router.push(ruta(`/forum/thread/${await publicar({ title: name, text: why })}`));
     } catch (err) {
       setProblem(decir(err));
       setBusy(false);
@@ -271,7 +280,8 @@ function Nominate({ path, onDone }: { path: string; onDone: () => void }) {
       <textarea id="postular-por-que" rows={3} value={why} maxLength={2000} onChange={(e) => setWhy(e.target.value)} />
       <p className="note">{t.nota}</p>
       {problem && <p className="sheet-error" role="alert">{problem}</p>}
-      <button type="submit" disabled={busy}>{busy ? t.postulando : t.postular}</button>
+      <button type="submit" disabled={busy || asistente.ocupado}>{asistente.ocupado ? todos.asistente.revisando : busy ? t.postulando : t.postular}</button>
+      {asistente.panel}
     </form>
   );
 }

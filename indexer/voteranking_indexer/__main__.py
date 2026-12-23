@@ -14,8 +14,10 @@
                                            # (sin archivo: los de muestra, traducciones_muestra.json)
     python -m voteranking_indexer traducciones borrador en   # la máquina traduce lo que falta
                                            # (necesita VR_TRADUCIR_CLAVE; cuenta para el tope del mes)
+    python -m voteranking_indexer asistente probar   # mide al asistente de propuestas con el modelo
+                                           # de verdad (necesita clave; cuesta centavos; docs/ASISTENTE.md)
 
-Todos, menos check, necesitan DATABASE_URL (PostgreSQL). La API escucha en el puerto de la
+Todos, menos check y asistente, necesitan DATABASE_URL (PostgreSQL). La API escucha en el puerto de la
 variable PORT (8000 si no existe).
 """
 
@@ -65,6 +67,26 @@ def check_catalogs(paths: list[str]) -> dict[str, dict]:
     return loaded
 
 
+def try_assistant(settings: Settings) -> None:
+    """Pasa los ejemplos por el modelo de verdad. No toca la base ni enciende nada."""
+    from dataclasses import replace
+
+    from .proposal_rules import measure, sample_cases
+
+    reviewer = replace(settings, assistant=True).proposal_reviewer()
+    if reviewer is None:
+        raise SystemExit("Falta VR_ASISTENTE_CLAVE (o VR_TRADUCIR_CLAVE): sin ella no se revisa nada")
+    results = measure(reviewer, sample_cases())
+    for r in results:
+        v = r["verdict"]
+        mark = "bien" if r["reason_ok"] else "luz bien" if r["light_ok"] else "MAL"
+        print(f"{mark:9} {r['error'] or v.light + ' ' + v.reason:28} {r['proposal'].title}")
+        if v and v.title:
+            print(f"{'':9} {'corrige a':28} {v.title}")
+    print(f"\n{reviewer.model}: motivo {sum(r['reason_ok'] for r in results)} de {len(results)}, "
+          f"luz {sum(r['light_ok'] for r in results)} de {len(results)}")
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     command = sys.argv[1] if len(sys.argv) > 1 else "serve"
@@ -74,6 +96,9 @@ def main() -> None:
             log.info("%s: sin problemas", path)
         return
     settings = Settings.from_env()
+    if command == "asistente" and args == ["probar"]:
+        try_assistant(settings)
+        return
 
     if command in ("serve", "sync", "api"):
         import uvicorn

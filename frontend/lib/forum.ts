@@ -207,7 +207,7 @@ export const LOG_ACTIONS = [
   "hide", "restore", "lock", "unlock", "auto_hide", "set_role", "mute", "unmute", "ranking_created",
   "round_opened", "nomination_approved", "nomination_merged", "nomination_rejected", "round_closed", "list_anchored",
   "translation_saved", "fault", "remove", "approve", "warn_wallets", "ban_wallets", "lift_sanction", "unlist_funder",
-  "nickname_reset", "image_removed",
+  "nickname_reset", "image_removed", "proposal_approved", "proposal_declined",
 ] as const;
 
 /** Por qué el equipo retira un mensaje al recibir el aviso (escalera de alcance). */
@@ -239,6 +239,7 @@ export const FORUM_CODES = [
   "image_exists", "image_decided", "images_off", "images_new", "images_day", "images_full", "images_blocked",
   "images_busy", "images_down",
   "bad_reply", "bad_favorite", "own_post", "bad_reaction",
+  "assistant_off", "assistant_busy", "needs_person",
 ] as const;
 
 const RANK: Record<Role, number> = { fan: 0, moderator: 1, admin: 2 };
