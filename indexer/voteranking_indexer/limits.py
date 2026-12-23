@@ -27,6 +27,10 @@ CHALLENGES_PER_WINDOW = 20
 # Envíos de medición por visitante en la ventana (cada uno trae hasta 25
 # eventos): va aparte para que contar visitas no gaste el cupo del foro.
 MEASURES_PER_WINDOW = 40
+# Guardados de la cinta (Ranking Ribbon) por visitante en la ventana: la web
+# guarda sola un momento después de cada movimiento, y acomodar varias cintas
+# no debe gastar el cupo del foro.
+RIBBONS_PER_WINDOW = 200
 # Lecturas por visitante en una ventana de READ_WINDOW_SECONDS (revisión de
 # ataques, hallazgo A3, 19 de diciembre de 2026). Generoso para una persona
 # que navega; corta a un bot que consulta sin parar. La búsqueda va aparte y

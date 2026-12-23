@@ -44,6 +44,8 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/IDENTIDAD.md](docs/IDENTIDAD.md) | The "Verbena" visual and sound identity. |
 | [docs/SONIDO_Y_ANIMACION.md](docs/SONIDO_Y_ANIMACION.md) | Charts, animation and the party's synthesized sound. |
 | [docs/PERMANENCIA.md](docs/PERMANENCIA.md) | What invites people to stay after voting: rivalry, next ranking, forum and My votes. |
+| [docs/MISIONES.md](docs/MISIONES.md) | The collectible missions: thirteen pieces that grow with votes and the Jury Room, season seals and where to change the numbers. |
+| [docs/RANKING_DE_FANS.md](docs/RANKING_DE_FANS.md) | The Fan Ranking: optional for every fan, how points are earned without money, and how it protects hidden votes. |
 | [docs/INDICATIVOS.md](docs/INDICATIVOS.md) | The "Where voteRanking lives" strip: chain and wallet. |
 | [docs/SECRETOS.md](docs/SECRETOS.md) | Secrets in Bitwarden and how they reach Render and Vercel. |
 | [docs/REPORTE_RAPIDO.md](docs/REPORTE_RAPIDO.md) | Draft: the one-tap report, what it stores, the daily fingerprint and the questions for a lawyer. |

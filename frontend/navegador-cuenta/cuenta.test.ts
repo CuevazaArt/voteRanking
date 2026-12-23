@@ -63,10 +63,12 @@ type Mundo = {
   llamadas: string[];
   sesion: Fan | null;
   /** Qué hace la persona en Xaman. */
-  enXaman: "firma" | "cancela";
+  enXaman: "firma" | "cancela" | "espera";
   cuenta: string;
   /** false: el lector publicado hoy, que no sabe de firmas únicas ni de cuentas. */
   nuevo: boolean;
+  /** Lo que tarda el lector en decir quién está dentro, en milisegundos. */
+  tarda?: number;
   falla?: { ruta: string; status: number; error: string };
 };
 
@@ -95,6 +97,7 @@ async function visita(cambios: Partial<Mundo> = {}, celular = false): Promise<{ 
     const cuerpo = ruta.request().postDataJSON() ?? {};
     switch (camino) {
       case "me":
+        if (mundo.tarda) await new Promise((listo) => setTimeout(listo, mundo.tarda));
         return dar(mundo.nuevo
           ? { member: miembro(mundo.sesion), account: { single_signature: true, pay_permit: true, owner_votes: true, max_tastes: 3 } }
           : { member: null });
@@ -149,7 +152,7 @@ async function visita(cambios: Partial<Mundo> = {}, celular = false): Promise<{ 
       : { source: "xumm_sign_request_rejected", options: { error_description: "cancelled" } };
     return ruta.fulfill({
       contentType: "text/html",
-      body: `<script>opener.postMessage(${JSON.stringify(JSON.stringify(mensaje))}, "*"); close();</script>`,
+      body: mundo.enXaman === "espera" ? "<p>Xaman</p>" : `<script>opener.postMessage(${JSON.stringify(JSON.stringify(mensaje))}, "*"); close();</script>`,
     });
   });
   await contexto.route("https://xumm.app/**", (ruta) =>
@@ -161,6 +164,15 @@ async function visita(cambios: Partial<Mundo> = {}, celular = false): Promise<{ 
 async function llegar(pagina: Page, ruta = "/en") {
   await pagina.goto(`${SITIO}${ruta}`, { waitUntil: "networkidle" });
 }
+
+/** Este navegador ya había pedido una firma cuando la página vuelve a cargar. Se
+ * apunta antes que nada: puesto desde fuera, compite con la página al arrancar. */
+const firmaPedida = (contexto: BrowserContext, nonce: string) =>
+  contexto.addInitScript((n) => {
+    if (sessionStorage.getItem("pedida")) return;
+    sessionStorage.setItem("pedida", "sí");
+    localStorage.setItem("vr-firma", JSON.stringify({ nonce: n, vence: Date.now() + 600_000 }));
+  }, nonce);
 
 async function sinFallasDeAccesibilidad(pagina: Page, donde: string) {
   const r = await new AxeBuilder({ page: pagina }).withTags(ETIQUETAS).include(donde).analyze();
@@ -352,13 +364,54 @@ test("en otra red se dice qué hacer, y la wallet no queda conectada", async () 
 test("si Xaman vuelve recargando la página, la firma no se pierde", async () => {
   const { pagina, mundo, contexto } = await visita({}, true);
   try {
-    await llegar(pagina);
-    await pagina.evaluate(() => localStorage.setItem("vr-firma", JSON.stringify({ nonce: "reto-9", vence: Date.now() + 600_000 })));
+    await firmaPedida(contexto, "reto-9");
     await llegar(pagina, `/en?access_token=${jwt(ANA)}&state=reto-9&token_type=bearer`);
     await edad(pagina).getByRole("heading").waitFor();
     assert.equal(mundo.sesion?.address, ANA);
     assert.equal(mundo.firmas.length, 0, "sin abrir otra ventana");
     assert.ok(!pagina.url().includes("access_token"), "el comprobante sale de la dirección");
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("si la wallet despierta antes de que conteste el servidor, la vuelta de Xaman no se pierde", async () => {
+  const { pagina, mundo, contexto } = await visita({ tarda: 2500 }, true);
+  try {
+    await firmaPedida(contexto, "reto-9");
+    await pagina.goto(`${SITIO}/en?access_token=${jwt(ANA)}&state=reto-9&token_type=bearer`, { waitUntil: "load" });
+    // Un dedo cerca del botón con el servidor lento: la librería de Xaman nace
+    // ya, lee la respuesta de la dirección y la borra antes de que la página mire.
+    await assert.doesNotReject(async () => {
+      for (let i = 0; i < 40 && pagina.url().includes("access_token"); i += 1) {
+        await conectar(pagina).focus();
+        await pagina.waitForTimeout(50);
+        await conectar(pagina).blur();
+      }
+    });
+    assert.ok(!pagina.url().includes("access_token"), "la librería ya se llevó la respuesta");
+    assert.ok(!mundo.llamadas.some((l) => l.includes("receipt")), "y el servidor todavía no contesta");
+    await edad(pagina).getByRole("heading").waitFor();
+    assert.equal(mundo.sesion?.address, ANA);
+    assert.equal(mundo.firmas.length, 0, "sin abrir otra ventana");
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("tocar Conectar antes de que conteste el servidor no pierde la firma en camino", async () => {
+  const { pagina, contexto } = await visita({ enXaman: "espera", tarda: 3000 });
+  try {
+    await pagina.goto(`${SITIO}/en`, { waitUntil: "load" });
+    const contesta = pagina.waitForResponse("**/api/forum/me");
+    const ventana = contexto.waitForEvent("page");
+    await conectar(pagina).click();
+    await ventana;
+    const apunte = () => pagina.evaluate(() => localStorage.getItem("vr-firma"));
+    assert.ok(await apunte(), "la firma pedida queda apuntada");
+    await contesta;
+    await pagina.waitForTimeout(500);
+    assert.ok(await apunte(), "y sigue ahí cuando el servidor contesta");
   } finally {
     await contexto.close();
   }
@@ -384,8 +437,7 @@ test("un enlace ajeno con el comprobante de otra persona no mete a nadie en su c
 test("con el lector de hoy, la vuelta de Xaman recargando la página también conecta", async () => {
   const { pagina, contexto } = await visita({ nuevo: false }, true);
   try {
-    await llegar(pagina);
-    await pagina.evaluate(() => localStorage.setItem("vr-firma", JSON.stringify({ nonce: "mio", vence: Date.now() + 600_000 })));
+    await firmaPedida(contexto, "mio");
     await llegar(pagina, `/en?access_token=${jwt(ANA)}&state=mio&token_type=bearer`);
     await chip(pagina).getByText("Connected").waitFor();
   } finally {

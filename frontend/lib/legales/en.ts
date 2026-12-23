@@ -13,7 +13,7 @@ export const EN: TextosLegales = {
       + "A lawyer in the jurisdiction where the project operates must review it before it is published as final, "
       + "so it may change.",
     traduccion: "This text was translated from Spanish, and the translation is a draft too.",
-    fecha: "Draft of December 17, 2026.",
+    fecha: "Draft of December 22, 2026.",
   },
 
   soporte: {
@@ -123,12 +123,12 @@ export const EN: TextosLegales = {
         ],
       },
       {
-        titulo: "4. Free vote and rules",
+        titulo: "4. Your vote, Boosts, and rules",
         parrafos: [],
         puntos: [
-          "Each wallet has one free vote per ranking and per season; additional votes cost drops according to the published table.",
+          "Each wallet has one vote per ranking and per season, called “Your vote”. It has no price beyond the network's own minimum amount and fee. Additional votes, called “Boosts”, cost drops according to the published table.",
           "The cost rules may change between seasons; changes will be announced before they apply.",
-          "Paid votes cost the higher of two prices: one rises with each paid vote from your wallet, the other with the paid votes the candidate already has that season, from any wallet. The scale is fixed when each season opens.",
+          "Boosts cost the higher of two prices: one rises with each Boost from your wallet, the other with the Boosts the candidate already has that season, from any wallet. The scale is fixed when each season opens.",
           "Fair play: spending a lot from your own wallet is allowed, at a price that keeps rising. Pretending to be many people is not: wallet farms, bots, fake accounts, and votes spread across wallets controlled by the same person or group are prohibited, as are attacks on the platform and exploiting bugs.",
           "Penalty for pretending to be many: one warning to every wallet involved, then a ban with no second chance. Banned wallets lose their votes and their access to the forum, are publicly marked as sanctioned, and the account that funded them can be blacklisted. If you think a wallet was flagged by mistake, tell us through the {contacto:contact form}.",
         ],

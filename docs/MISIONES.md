@@ -1,0 +1,155 @@
+# Las misiones coleccionistas
+
+Trece piezas que empiezan como un boceto y crecen con los votos del fan y con lo que hace en el Jury Room. Viven en su estantería, en "My votes" y en `/missions`.
+
+Sale de los puntos 9, 14, 15 y 37 de la revisión de la alpha (21 de diciembre de 2026).
+
+## Qué está decidido y qué no
+
+| Punto | Estado |
+| --- | --- |
+| Pagar solo acelera; toda pieza se completa sin pagar | Decidido por Juan |
+| Un voto propio por ranking y temporada, sin límite por día ("Como hoy") | Decidido por Juan |
+| El Jury Room suma avance y nunca votos ("Avance en misiones") | Decidido por Juan |
+| Al cerrar la temporada: un sello y la imagen de toda la estantería ("Sello y estantería"). Lo ganado no se quita | Decidido por Juan |
+| **El avance se calcula fuera de la cadena**, desde los votos y los mensajes que ya guarda el lector | **Provisional: falta que Juan lo confirme al ver la vista previa** |
+| Todos los números (`misiones.json`) | De partida, sin medir |
+| Los dibujos, su movimiento y su tonada | Hechos el 22 de diciembre de 2026 (punto 8). **El estilo lo confirma Juan al verlos**: ver "El arte" |
+| **La evolución es secreta y cada pieza tiene su propio número de etapas** (de 4 a 9) | Pedido por Juan el 22 de diciembre de 2026: ver "El secreto" |
+
+**Por qué fuera de la cadena, mientras se confirma.** No hay token propio y los NFT están en pausa, así que en XRPL no habría dónde poner una pieza. Los votos sí están en la red: quien quiera comprobar una pieza hecha con votos puede rehacer la cuenta con ellos y con estas reglas. Las piezas del Jury Room dependen de nuestros datos. Si más adelante una pieza se guarda en la red, el cálculo de hoy serviría para saber a quién le toca cuál.
+
+## Cómo crece una pieza
+
+Cada pieza junta **pasos**. Con cierto número pasa de etapa. **Cada pieza tiene su propio número de etapas, de 4 a 9**, y ninguna va al mismo ritmo que otra: ver "El secreto".
+
+- Un voto propio da 1 paso y un Empujón pagado da 2, solo en las tres piezas que lo aceptan (Evolucionar, Escalar y Reparar). En las demás, pagar no cambia nada.
+- Entran hasta 10 pasos por día y pieza (UTC). Los que sobran **no se pierden**: entran en los días siguientes, y la página dice cuántos esperan.
+- El primer voto abre las cuatro ramas a la vez. En cada rama, la siguiente pieza se abre cuando la anterior llega a su tercera etapa. Lo hecho antes de abrirla ya cuenta.
+- La página **no dice cuántos pasos faltan ni cuántas etapas quedan**: da una pista sin números ("Something is stirring…", "It's getting restless…", "It's about to change!"). Sigue sin haber cajas al azar, plazos para perder algo ni premio por compartir: lo que cuenta un paso está escrito en cada pieza, y con los mismos pasos siempre pasa lo mismo.
+
+| Rama | Pieza | Qué da un paso |
+| --- | --- | --- |
+| Raíz | Evolucionar | Cada voto. Mover el propio no es otro voto |
+| Explorar | Llegar | Cada ranking nuevo donde votó |
+| Explorar | Completar | Cada comunidad donde votó en todos los rankings abiertos (dos o más) |
+| Explorar | Abrir | Cada comunidad nueva |
+| Respaldar | Escalar | Un candidato suyo que sube de lugar después de su voto; una vez por candidato y temporada |
+| Respaldar | Reparar | Votar por quien iba con menos votos |
+| Respaldar | Construir | Cada ranking que se une a otro (el general o sus dimensiones) |
+| Respaldar | Esculpir | "Próximamente": espera al Ribbon |
+| Comunidad | Destilar | Un mensaje que sigue a la vista 48 horas y que apoyaron 3 personas distintas con voto contado |
+| Comunidad | Ayudar | Responder a alguien con cuenta de 14 días o menos, también contestando la conversación que abrió; cada persona cuenta una vez, a las 48 horas |
+| Comunidad | Diseñar | Un candidato que postuló y se aprobó |
+| Volver | Llenar | Cada semana distinta con un voto o un mensaje. No es una racha: faltar no borra nada |
+| Volver | Cocinar | Cada día con un voto o un mensaje en los primeros o los últimos 7 días de una temporada |
+
+Cuántos pasos pide cada etapa de cada pieza está en `misiones.json` (abajo) y no en este documento, a propósito.
+
+## El secreto
+
+Palabras de Juan (22 de diciembre de 2026): "debe ser secreto la evolución de los logros si no pierden la gracia, y la cantidad de evoluciones o progreso debe ser irregular e inconsistente (unos serán 9 avances otros serán 4 o 7 u 8), debe ser misterioso".
+
+Qué se hizo:
+
+- **Cada pieza tiene sus etapas**, entre 4 y 9. Cuántas son es el largo de su lista `stages` en `misiones.json`; cómo se ve cada una está en `frontend/lib/misiones/arte/caminos.ts`. Una prueba exige que las dos listas midan lo mismo.
+- **La página no enseña lo que viene.** Quien no ha conectado su wallet ve las trece piezas en boceto y nada más. Cada fan ve solo la etapa en la que va: "4th form", sin "de cuántas". Los peldaños bajo la pieza son los que ya subió; mientras no termina, al final hay uno que late, y nadie sabe si el que sigue es el último.
+- **Sin barra ni cuenta de pasos**: una pista de tres niveles, y la pieza misma se inquieta cuando está por cambiar.
+- **Al terminar sí se dice**: "Finished!", con su fiesta. Es la única etapa que se ve de fiesta.
+- **Lo que se comparte** es la pieza como la tiene su dueño ese día: la tarjeta ya no lleva la fila con todas las etapas. Quien comparte decide presumir la suya; nadie ve las de los demás.
+- **La página de prueba de las fiestas** (`/parties`) es pública: ahí las piezas ya crecidas salen en sombra.
+- **Este documento tampoco lo cuenta**: no describe en qué se convierte cada pieza.
+
+Lo que **no** es secreto de verdad: el repositorio es público, así que quien lea el código de `frontend/lib/misiones/arte/` puede ver los dibujos y las listas. Guardarlos fuera del repositorio (un almacén privado que el sitio lea al dibujar) es una decisión de arquitectura que le toca a Juan, y no se hizo.
+
+Por confirmar con Juan: cuántas etapas tiene cada pieza y su ritmo; que no haya barra ni números; que al terminar se diga; que las tarjetas compartidas enseñen el dibujo real y no una sombra.
+
+## Dónde se cambian los números
+
+En un solo archivo: `indexer/voteranking_indexer/misiones.json`. La web lleva una copia en `frontend/lib/misiones/reglas.json` para dibujar el árbol aunque el lector no conteste. Se cambian las dos: una prueba falla si no son iguales. Como el avance se recalcula, un cambio vale también para lo ya hecho.
+
+## Lo ganado nunca se quita
+
+La tabla `fan_stages` (migración `0024`) guarda cada etapa que su dueño ya vio ganada, con su fecha. Es un piso: si una regla se endurece, alguien retira su reacción o un mensaje se borra, la etapa se queda.
+
+Los sellos ya vistos se guardan igual, en `fan_seals`. Así, si la red de pruebas se reinicia y sus votos se borran, la estantería y los sellos siguen ahí.
+
+Las dos cosas se anotan cuando la persona abre su estantería. Lo que nadie ha visto todavía puede no llegar a existir si el hecho que lo daba desaparece antes: un mensaje borrado, o un reinicio de la red de pruebas.
+
+Hay dos excepciones. Al **borrar la cuenta** se borran también las etapas y los sellos guardados; si la persona vuelve, su estantería se calcula otra vez con los votos que siguen en la red y los mensajes que dejó. La otra es una wallet expulsada por fingir ser muchas personas ([SANCIONES.md](SANCIONES.md)): sus votos no cuentan y su estantería sale vacía. Si se le levanta la sanción, vuelve como estaba. Quien tiene una falta confirmada en el Jury Room conserva lo suyo, pero desde ese día sus mensajes ya no suman a Destilar, Ayudar ni Diseñar.
+
+## Sellos
+
+- **Uno por ranking** donde votó, con su favorito más reciente.
+- **Uno por temporada cerrada** en la que votó: cuántos rankings, cuántos votos y la estantería como quedó ese día. La primera cierra el 1 de marzo de 2027 a las 00:00 UTC (28 de febrero, 18:00 en Ciudad de México).
+
+El sello se arma solo cuando el cierre ya pasó; nadie tiene que correr nada. Las temporadas se agrupan por su fecha de cierre, porque un ranking nuevo va en su temporada 1 cuando los demás van en otra.
+
+## Qué ven los demás
+
+Nada, salvo lo que el fan comparta. La estantería la lee solo su dueño, con su sesión (`GET /foro/cuenta/misiones`); `GET /missions` da las reglas, que son de todos. Quien no ha entrado ve las trece piezas de muestra, sin datos de nadie.
+
+- **La tarjeta sale solo al pedirla.** Se dibuja con la sesión de su dueño, no se guarda en ninguna caché y lleva el apodo y el avatar, nunca la wallet.
+- **El enlace** lleva al ranking que hizo crecer la pieza, con `?piece=…&via=…`. No abre la estantería de nadie.
+- **Con los votos ocultos** ([VOTO_OCULTO.md](VOTO_OCULTO.md)), la tarjeta no nombra el ranking y el enlace lleva a `/missions`. La tarjeta sí dice la pieza y su etapa: compartirla es decisión del fan.
+
+El 21 de diciembre Juan eligió además que las misiones se vean en el perfil "si el fan quiere". Ese perfil todavía no existe: cuando se haga, necesita su propio interruptor, apagado de origen.
+
+## El arte
+
+Palabras de Juan (21 de diciembre de 2026): "los diferentes assets empiesan siendo muy primitivos y al ir votando se van llenando de detalles y avanzando en complegidad y madurez, incluso pueden estar animados y con sonidos y o musica o hapticas".
+
+### Los cinco aspectos
+
+Una pieza madura pasando por cinco aspectos. No todas pasan por todos, ni se quedan lo mismo en cada uno: eso depende de su camino ("El secreto").
+
+| Aspecto | Cómo se ve | Qué suena al tocar ♪ |
+| --- | --- | --- |
+| 1 Boceto | Unas cuantas formas a lápiz, con sus líneas de guía | Un solo golpe de madera |
+| 2 Papel | Recortes de papel sin color, con su sombra | Unas pocas notas |
+| 3 Color | El dibujo entero, entintado | Media tonada |
+| 4 Vida | Más detalle, y se mueve | Casi toda, y una palmada |
+| 5 Fiesta | La pieza madura, con destellos. Solo la última etapa | La tonada entera (9 notas), a dos voces, con palmas y sonaja |
+
+Entre un aspecto y el siguiente puede haber una etapa intermedia: se dibuja como el de abajo y ya asoma la mitad de lo que trae el de arriba. Así una pieza de nueve etapas cambia un poco cada vez, y una de cuatro da saltos grandes.
+
+La pieza no solo cambia de técnica: **madura**, y termina siendo otra cosa. Qué cosa, no se escribe aquí.
+
+Elecciones de gusto que **faltan por confirmar con Juan** (él ya vio las piezas en las capturas del 22 de diciembre): el estilo de los cinco aspectos, en qué termina cada pieza y las tonadas.
+
+### Dónde está y cómo se cambia
+
+- `frontend/lib/misiones/arte/`: una lista de capas por pieza (`raiz.ts`, `explorar.ts`, `respaldar.ts`, `comunidad.ts`, `volver.ts`) y las formas y colores comunes (`formas.ts`). Cada capa dice desde qué etapa sale (`desde`), hasta cuál (`hasta`) y cómo se mueve (`anima`).
+- `frontend/lib/misiones/arte/caminos.ts`: el camino de cada pieza, una lista con la madurez de cada etapa (de 1 a 5, a veces con medio). Para darle a una pieza más o menos etapas se cambia esta lista y la de `misiones.json`.
+- `frontend/lib/misiones/dibujos.ts`: convierte las capas en trazos según la madurez de la etapa (lápiz, papel o color). La página, la estantería, el momento después de votar y las tarjetas le piden el dibujo a `trazosDePieza(pieza, etapa)`: basta con cambiar las capas y el arte nuevo sale en todos lados.
+- `frontend/lib/misiones/sonidos.ts`: la tonada de cada pieza, nueve teclas de la escala de la fiesta. Se sintetiza con las voces del sitio; no hay archivos de audio.
+- `frontend/app/arte.css`: los movimientos, el árbol y el momento del fan. Los colores salen de las variables del sitio: un disfraz de temporada los cambia sin tocar las formas.
+- Las pruebas (`lib/misiones/misiones.test.ts`) cuidan que cada pieza tenga de 4 a 9 etapas y que no todas tengan las mismas, que cada etapa se vea distinta de la anterior, que el boceto sea solo lápiz, que el papel no lleve color, que no haya dos tonadas iguales y que ningún texto del sitio diga cuántas etapas hay ni cómo se llaman.
+
+El movimiento se apaga con "reducir movimiento" y con la pausa del sitio; quieta, la pieza se ve completa. La tonada suena al tocar el botón ♪ de la pieza, y sola únicamente cuando una pieza crece después de un voto y el sonido del sitio está encendido.
+
+### El árbol y las tarjetas (punto 37)
+
+- **El pedestal madura con la pieza**: papel cuadriculado para el boceto, mesa de recortes para el papel, el color de su rama, un halo cuando tiene vida y rayos de oro cuando está terminada. Debajo van los peldaños que ya subió; los que faltan no se pintan.
+- **Las ramas** llevan su emblema (brújula, escudo, globos de conversación, flecha que vuelve) y una enredadera que se pinta cuando la pieza de abajo ya se abrió. El tronco baja de la raíz a las dos primeras.
+- **La tarjeta de una pieza** enseña la pieza como está hoy y cuántas formas lleva, sin las etapas de antes ni las que faltan. El aro del medallón cambia de color con su aspecto.
+
+### Háptica: proyecto, sin construir
+
+El 15 de diciembre Juan dejó la háptica para después, documentada. Lo que se propone para las piezas, cuando se retome: una vibración corta al subir de etapa (20 ms), dos cuando la pieza cobra vida (20, 40, 20) y el patrón de la fiesta al terminarla (30, 50, 30, 50, 90, el mismo del voto pagado). Hoy lo único que vibra es el voto, como antes. Nada de esto está en el código.
+
+## Lo que no hace
+
+- **No cuenta a quien llega por un enlace compartido.** Haría falta medir un hecho nuevo, y eso cambia el permiso de medición y el texto de privacidad ([MEDICION.md](MEDICION.md)). Lo decide Juan.
+- **Esculpir y la estantería completa** esperan al Ribbon.
+- **No avisa** cuando una pieza crece: se ve al volver ("Creció desde tu última visita", guardado en el navegador).
+- El modo práctica no hace crecer piezas, porque sus votos viven solo en el navegador.
+
+## Dónde está
+
+- `indexer/voteranking_indexer/missions.py` y `tests/test_misiones.py`: el cálculo y sus pruebas.
+- `frontend/lib/misiones/`: reglas, arte, tonadas y lógica sin React, con pruebas. `premio.ts` dice qué ganó un fan con un voto ([MOMENTO_DEL_FAN.md](MOMENTO_DEL_FAN.md)).
+- `frontend/components/Misiones.tsx`, `Estanteria.tsx`, `PiezaDeMision.tsx`, `ArteDelArbol.tsx`, `TarjetaDeMision.tsx`.
+- `frontend/compilado/misiones.test.ts` (las tarjetas) y `frontend/navegador/misiones.test.ts` (la página en Chromium, con accesibilidad y celular).
+
+Los textos en japonés, coreano, portugués y alemán son borradores, como el resto ([IDIOMAS.md](IDIOMAS.md)).

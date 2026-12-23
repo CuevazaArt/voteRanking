@@ -12,6 +12,8 @@ Pedido de Juan (15 de diciembre de 2026): "agrega todas las ideas de esfurso med
 | Siguiente ranking | En la hoja de voto, cuando el voto queda confirmado ("Sigue votando"). En pantallas anchas va al lado de la confirmación, para verse sin desplazarse; en teléfono, debajo de "Compartir" | Hasta tres invitaciones: el ranking del tema que se votó en la portada, el general y las otras dimensiones del mismo ranking, y lo que está en tendencia |
 | Conversación en el foro | En la página de cada ranking (sección "Conversación"), en la hoja de voto y en "Mis votos" | Los últimos tres hilos ligados a ese ranking y la puerta al foro ya filtrado por él |
 | Mis votos | Página `/mis-votos`. Se llega desde la dirección de la wallet en la cabecera, desde el resumen de la tabla, desde la hoja de voto y desde el pie | Los rankings donde la wallet tiene votos vigentes esta temporada, cómo va cada favorito, su rivalidad y qué cambió desde la última visita |
+| Misiones | "Mis votos" y `/missions` | Trece piezas que crecen con los votos y el Jury Room, cuánto falta para cada etapa y el sello de cada temporada ([MISIONES.md](MISIONES.md)) |
+| Ranking de fans | `/fans`, "Mis votos" y la hoja de la cuenta | El lugar del fan, si quiere salir, y cuánto subió desde su última visita ([RANKING_DE_FANS.md](RANKING_DE_FANS.md)) |
 
 La cabecera no crece: no hay una pestaña nueva. La dirección de la wallet conectada, que ya estaba ahí, ahora es el enlace a "Mis votos".
 

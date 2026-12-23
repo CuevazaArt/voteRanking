@@ -8,6 +8,8 @@ No se llama "secreto" en ningún idioma, porque no lo es: en XRP Ledger cualquie
 
 Cubre los votos de antes y los que vengan. Apagarlo los vuelve a mostrar.
 
+También saca a la persona del ranking de fans ([RANKING_DE_FANS.md](RANKING_DE_FANS.md)), porque sus puntos salen de sus votos. Apagarlo no la regresa: volver a entrar es otra decisión suya.
+
 | Dónde | Qué pasa con el voto oculto |
 | --- | --- |
 | Tablas, historia, tendencias, portada, "The Galaxy" | Nada: cuenta igual |
@@ -26,6 +28,7 @@ Esto vale para todas las cuentas, con el interruptor prendido o apagado:
 
 - `GET /foro/cuenta/votos` y `GET /foro/cuenta/votos/{comunidad}/{ranking}` contestan lo de quien abrió la sesión, y de nadie más. No aceptan otra dirección.
 - `GET /wallets/{wallet}/votes`, que antes le daba esa lista a cualquiera, ahora contesta 403 (`owner_only`) y la sanción pública, si la hay.
+- `GET /foro/cuenta/misiones` da la estantería solo a su dueño. Con el voto oculto, la tarjeta de una pieza no nombra el ranking y su enlace lleva a `/missions` ([MISIONES.md](MISIONES.md)).
 
 La página del inicio tampoco manda ya la dirección de quien votó: la gráfica no la usa.
 
@@ -39,6 +42,8 @@ La página del inicio tampoco manda ya la dirección de quien votó: la gráfica
 ## Cómo está hecho
 
 `forum_members.votes_hidden` (migración `0021`). En `store.py`, `HIDDEN` y `VISIBLE_WALLET` son el único lugar que decide si se dice de quién es un voto: **toda lectura pública nueva que lleve la wallet o el pago de un voto debe usarlos**.
+
+El ranking de fans lleva además un candado en la base: con `votes_hidden` prendido, `fan_ranking_at` tiene que estar vacío (migración `0029`).
 
 La prueba `test_no_public_read_says_who_voted` recorre sola todas las lecturas sin sesión del lector, también las que se agreguen después, y falla si una dice la wallet o el pago de quien se ocultó.
 

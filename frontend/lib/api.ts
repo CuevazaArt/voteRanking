@@ -31,6 +31,7 @@ import type {
   View,
 } from "./types";
 import type { ComentarioCompartido } from "./comentarios";
+import type { Medida, Periodo, TablaDeFans } from "./fans";
 import type { WalletVotes } from "./misVotos";
 import { emptyStatus, type VoteVerdict, type WalletStatus } from "./vote";
 import { conIdioma } from "./traduccion";
@@ -134,6 +135,23 @@ export const fetchRadar = (community: string, ranking: string, view: View = "tod
     conIdioma(`${rankingPath(community, ranking)}/radar${view === "alltime" ? "?view=alltime" : ""}`, lang),
     () => demoRadar(community, ranking, view),
   );
+
+/**
+ * El ranking de fans (docs/RANKING_DE_FANS.md). No se guarda en la CDN: quien se
+ * sale u oculta sus votos desaparece en la siguiente visita. El lector ya lo
+ * contesta de memoria. null si no responde o es uno anterior; nunca se
+ * inventan fans de ejemplo.
+ */
+export async function fetchFans(por: Medida, periodo: Periodo): Promise<TablaDeFans | null> {
+  try {
+    const res = await fetch(`${BASE}/fans?by=${por}&period=${periodo}`, delServidor({ cache: "no-store" }));
+    if (!res.ok) return null;
+    const data = (await res.json()) as TablaDeFans;
+    return Array.isArray(data.rows) ? data : null;
+  } catch {
+    return null;
+  }
+}
 
 export const fetchConfig = () =>
   get<Config>("/config", () => ({

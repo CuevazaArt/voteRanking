@@ -12,6 +12,9 @@
 // huella = ハッシュ, dimensión = 観点, portada = ホーム. Quien compite en un
 // ranking es siempre 候補 (nunca メンバー). El lector de la cadena no se nombra
 // en los textos al público: se dice 集計 (el conteo) o チェーン (la cadena).
+// El voto de cada wallet por ranking y temporada es あなたの1票 (nunca 無料票);
+// los votos extra pagados son ひと押し y se cuentan con 回. Los votos de fans en
+// las gráficas son ファンの票. Sin costo se dice 値段はありません, no 無料.
 import type { Textos } from "./es.ts";
 
 const LOCALIDAD = "ja-JP";
@@ -24,6 +27,7 @@ const dias = (n: number) => cuenta(n, "日");
 const horas = (n: number) => cuenta(n, "時間");
 const minutos = (n: number) => cuenta(n, "分");
 const segundos = (n: number) => cuenta(n, "秒");
+const pasos = (n: number) => `${numero(n)}歩`;
 const SITIO = {
   nombre: "voteRanking",
   lema: "好きなものを、みんなで、ライブでランキング。",
@@ -80,11 +84,11 @@ export const JA: Textos = {
     /** Con la fecha exacta ya escrita, en UTC y en la hora de quien visita. */
     fecha: (fecha: string) => `終了日時：${fecha}`,
     cerrada: (n: number) => `シーズン${n}は終了しました。たくさんの投票をありがとうございました。`,
-    teEspera: "無料票がまだ残っています。あなたの1票を待っています。",
+    teEspera: "あなたの1票がまだ残っています。",
     /** En la última hora. */
     margen: "票はネットワークが承認した時刻で数えます。数分の余裕をもって投票しましょう。",
     /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
-    porVotar: (n: number) => `${numero(n)}件のランキングが、あなたの無料票を待っています。`,
+    porVotar: (n: number) => `${numero(n)}件のランキングが、あなたの1票を待っています。`,
     elegir: "ランキングを選ぶ",
   },
 
@@ -157,6 +161,49 @@ export const JA: Textos = {
       entrada:
         "ここでは、決めるのはあなたです。好きなものの順位に投票しましょう。1票1票がブロックチェーンに刻まれ、"
         + "誰でも見られます。見てまわるだけならウォレットは不要。必要なのは投票するときだけです。",
+    },
+
+    /** La bienvenida (docs/BIENVENIDA.md): por qué votar, cómo se vota y dónde vive el sitio. */
+    bienvenida: {
+      etiqueta: "はじめての方へ",
+      titulo: "あなたの1票で、順位が動く。みんながそれを見ています。",
+      entrada: "voteRankingは、あなたの好きなものの順位を、みんなの票でライブに決める場所です。",
+      ocultar: "案内を閉じる",
+      mostrar: "voteRankingのしくみ",
+      /** El dibujo: alguien vota en su celular y la barra de su favorito crece. */
+      escena: {
+        /** Lo que se ve en el dibujo, para quien no lo ve. */
+        descripcion: "イラスト：スマホで、ファンがアホロートルに投票しています。バーが伸びて、1位まであと1票になります。",
+        votar: "投票する",
+        tuVoto: "あなたの票：1票",
+        aUno: "1位まであと1票！",
+      },
+      pasos: {
+        titulo: "3つのステップ",
+        lista: [
+          { titulo: "選ぶ", texto: "好きなランキングで、お気に入りを選びます。" },
+          { titulo: "投票する", texto: "スマホのアプリで「私です」と伝えます。" },
+          { titulo: "見る", texto: "バーが伸びて、ランキング全体が並び替わります。" },
+        ],
+      },
+      donde: {
+        titulo: "どこにあるの？",
+        texto: "ウェブサイトです。アカウントなしで見てまわれます。票は1票ずつ、誰でも開いて数えられる公開のノートに書き込まれます。",
+      },
+      razones: {
+        titulo: "なぜ参加するの？",
+        lista: [
+          { titulo: "1票が効く", texto: "接戦は、1票でひっくり返ることがあります。" },
+          { titulo: "誰でも確かめられる", texto: "票はすべてXRP Ledgerに書き込まれます。いまはテスト用のネットワークです。" },
+          { titulo: "手元に残る", texto: "投票するたびに、あなたの棚の作品が育ちます。" },
+          { titulo: "毎回がお祝い", texto: "投票するたびに、光と音楽がはじけます。" },
+        ],
+      },
+      elegir: "お気に入りを選ぶ",
+      wallet: "ウォレットを準備する",
+      /** La elección guardada sin wallet (lib/eleccion.ts). `{nombre}` llega como pieza. */
+      enEspera: (ranking: string) => `${ranking}であなたが選んだのは{nombre}です。まだ票として数えられていません。`,
+      hacerContar: "1票にする",
     },
 
     granRanking: {
@@ -264,10 +311,10 @@ export const JA: Textos = {
     fuerte: "暫定の値：",
     /** `espera` llega ya escrita ("7日"). */
     nota: (meses: number, espera: string, diasParaPostular: number) =>
-      `1シーズンは${meses}か月、無料票を動かせるのは${espera}ごと、各シーズンの初めに新しい候補のラウンドがあり、`
+      `1シーズンは${meses}か月、あなたの票を動かせるのは${espera}ごと、各シーズンの初めに新しい候補のラウンドがあり、`
       + `ノミネート期間は${diasParaPostular}日です。`,
-    tope: (n: number) => `有料票は各シーズン、ウォレット1つにつき${n}票までです。`,
-    freno: "候補者がシーズン中に有料票を集めるほど、有料票の値段も上がります。",
+    tope: (n: number) => `ひと押しは各シーズン、ウォレット1つにつき${n}回までです。`,
+    freno: "候補がシーズン中にひと押しを集めるほど、ひと押しの値段も上がります。",
     cierre: "運用しながら調整していきます。",
   },
 
@@ -280,13 +327,13 @@ export const JA: Textos = {
   ranking: {
     /** De qué está hecho cada voto (lib/composicion.ts): gratis contra pagados, y fans. */
     composicion: {
-      gratis: "愛の票（無料）",
-      pagados: "買ったひと押し（有料）",
+      gratis: "ファンの票",
+      pagados: "ひと押し",
       fans: "ファン",
-      leyenda: "塗りつぶし：愛の票。無料で動かせます。しま模様：買ったひと押し。有料で固定です。お金を払うのは自由ですが、ちゃんと見えます。",
+      leyenda: "塗りつぶし：ファンの票。ファン1人につき1票で、動かせます。しま模様：ひと押し。有料で固定です。お金を払うのは自由ですが、ちゃんと見えます。",
       /** `{nombre}` llega como pieza. */
-      otro: "愛の票だけなら{nombre}が1位です。お金でバーは押せても、愛は買えません。",
-      igual: "{nombre}は愛の票だけでも1位です。",
+      otro: "愛だけで決めるなら{nombre}が1位です。お金でバーは押せても、愛は買えません。",
+      igual: "{nombre}はファンの票だけでも1位です。",
     },
     podio: "表彰台",
     subio: (n: number) => `${n}ランクアップ`,
@@ -317,7 +364,7 @@ export const JA: Textos = {
       hermano: (region: string) => `地域：${region}。この地域の票は{todas:すべての地域}にも加算されます。`,
       votar: {
         titulo: "あなたの地域で投票",
-        entrada: "ここでは投票できません。このランキングは各地域の票を合計したものです。ウォレットは地域ごとに無料票を1票持っています。",
+        entrada: "ここでは投票できません。このランキングは各地域の票を合計したものです。あなたのウォレットには、地域ごとに1票あります。",
         ir: (region: string) => `${region}で投票する`,
         votos: (n: number) => votos(n),
       },
@@ -349,8 +396,8 @@ export const JA: Textos = {
         votos: "票数",
         fans: "ファン",
         temporadasConVotos: "票が入ったシーズン数",
-        gratis: "無料",
-        pagados: "有料",
+        gratis: "ファンの票",
+        pagados: "ひと押し",
         fecha: "日付",
       },
     },
@@ -564,32 +611,38 @@ export const JA: Textos = {
       titulo: "投票しよう",
       sinTemporada: "いま開催中のシーズンがないため、今は投票できません。",
       sinWallet:
-        "シーズン最初の1票は無料で、あとから動かせます。見てまわるだけならウォレットは不要です。"
-        + "接続をお願いするのは「投票する」を押したときだけです。{guia:テスト用ウォレットの作り方}",
-      sinVotar: "今シーズンはまだ投票していません。最初の1票は無料です。",
+        "「投票する」を押して、お気に入りを選びましょう。あなたの1票に値段はなく、あとから動かせます。"
+        + "ウォレットがあれば、票として数えられます。{guia:テスト用ウォレットの作り方}",
+      sinVotar: "今シーズンはまだ投票していません。あなたの1票が待っています。",
       /** `{nombre}` es el candidato que tiene el voto gratis. */
       gratisCon: (yaSePuedeMover: boolean, espera: string) => (yaSePuedeMover
-        ? "あなたの無料票は{nombre}に入っています。もう動かせます。"
-        : `あなたの無料票は{nombre}に入っています。あと${espera}で動かせます。`),
+        ? "あなたの1票は{nombre}に入っています。もう動かせます。"
+        : `あなたの1票は{nombre}に入っています。あと${espera}で動かせます。`),
       pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
-        ? `有料票は${tope}票のうち、あと${quedan}票使えます。次の1票は${costo}からです。`
-        : `今シーズンの有料票${tope}票は使い切りました。`),
+        ? `ひと押しは${tope}回のうち、あと${quedan}回使えます。次の1回は${costo}からです。`
+        : `今シーズンのひと押し${tope}回は使い切りました。`),
       practicaFuerte: "練習モード。",
       practica:
         "Xamanにまだ接続できないため、この票はこのブラウザにだけ保存され、チェーンには送られません。"
         + "投票の感覚を試すためのものです。",
       borrar: "練習の票を消す",
-      tuVotoGratis: "あなたの無料票",
+      tuVotoGratis: "あなたの1票",
+      /** Sin wallet, tocar Votar guarda la elección en el navegador (lib/eleccion.ts). `{nombre}` llega como pieza. */
+      tuEleccion: "あなたの選択",
+      eleccionSinContar: "まだ数えられていません",
+      eleccionEnEspera: "{nombre}を選びました。まだ票として数えられていません。ウォレットを接続すると、1票になります。",
+      hacerContar: "1票にする",
+      quitarEleccion: "選択を取り消す",
       votosTuyos: (n: number) => `あなたの票：${votos(n)}`,
       votarPor: (nombre: string) => `${nombre}に投票する`,
       votar: "投票する",
       reglas: (espera: string, tope: number, precios: string[]) =>
-        `無料票：シーズンごとにウォレット1つにつき1票。${espera}ごとに動かせます。`
-        + `有料票：シーズンごとに${tope}票まで。1票ごとに前より高くなり（${precios.join("、")}…）、`
+        `あなたの1票：シーズンごとにウォレット1つにつき1票。値段はなく、${espera}ごとに動かせます。`
+        + `ひと押し：シーズンごとに${tope}回まで。1回ごとに前より高くなり（${precios.join("、")}…）、`
         + "入れたあとは固定されます。いずれも暫定の値です。",
       /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
       freno:
-        "候補者が今シーズン集めた有料票が（誰からでも）多いほど、次の1票は高くなります。"
+        "候補が今シーズン集めたひと押しが（誰からでも）多いほど、次の1回は高くなります。"
         + "たくさんのウォレットに分けても安くはなりません。",
     },
     hoja: {
@@ -617,10 +670,10 @@ export const JA: Textos = {
       },
       hecho: {
         sello: "投票確定",
-        movido: (de: string, a: string) => `無料票を${de}から${a}に動かしました。`,
-        pagado: (nombre: string) => `有料票が${nombre}に加わりました。シーズン中ずっと固定されます。`,
+        movido: (de: string, a: string) => `あなたの1票を${de}から${a}に動かしました。`,
+        pagado: (nombre: string) => `あなたのひと押しが${nombre}に加わりました。シーズン中ずっと固定されます。`,
         gratis: (nombre: string, espera: string) =>
-          `あなたの無料票は${nombre}に入っています。あと${espera}で動かせます。`,
+          `あなたの1票は${nombre}に入っています。あと${espera}で動かせます。`,
         /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
         posicion: (_votos: number) => "{nombre}は現在{lugar}位、{votos}票です。",
         practica: "練習の票でした。このブラウザにだけ保存されています。",
@@ -633,27 +686,31 @@ export const JA: Textos = {
         firma: "票に署名できませんでした。",
       },
       conectar: {
-        gratis: "シーズン最初の1票は無料です。",
+        gratis: "あなたの1票に値段はありません。かかるのは、ネットワークのごく小さな手数料だけです。",
         practica: "Xamanにまだ接続できないため、練習用ウォレットで投票します。チェーンには何も送られません。",
         xaman: "投票するには、TestnetでXamanウォレットを接続してください。",
         conectando: "接続中…",
         usarPractica: "練習用ウォレットを使う",
         conectarXaman: "Xamanを接続する",
         guia: "ウォレットがまだありませんか？テスト用の作り方はこちら",
+        /** Lo que dice la hoja a quien eligió sin wallet. */
+        elegido: (nombre: string) => `${nombre}を選びました！`,
+        sinContar: "まだ票として数えられていません。ウォレットを接続すると、あなたの1票になります。",
+        guardado: "ウォレットを準備するあいだ、あなたの選択はこのブラウザに保存されています。",
       },
       opciones: {
         sinLector: "チェーンからあなたの票を読み込めなかったため、表示中の料金は正確でないことがあります。",
-        gratis: (nombre: string) => `無料票を${nombre}に入れる`,
-        gratisNota: (espera: string) => `無料です。入れてから${espera}たつと動かせます。`,
-        mover: "無料票をここに動かす",
-        moverNota: (de: string) => `いまは${de}に入っています。動かすのは無料です。`,
+        gratis: (nombre: string) => `私の1票を${nombre}に入れる`,
+        gratisNota: (espera: string) => `値段はなく、ネットワークのごく小さな手数料だけです。入れてから${espera}たつと動かせます。`,
+        mover: "私の1票をここに動かす",
+        moverNota: (de: string) => `いまは${de}に入っています。動かすのにも値段はありません。`,
         moverEspera: (de: string, espera: string) =>
-          `あなたの無料票は${de}に入っています。あと${espera}でここに動かせます。`,
-        pagado: (costo: string) => `${costo}で有料票を1票追加する`,
+          `あなたの1票は${de}に入っています。あと${espera}でここに動かせます。`,
+        pagado: (costo: string) => `${costo}でひと押しする`,
         pagadoNota: (numero: number, tope: number, nombre: string) =>
-          `今シーズンの有料票${tope}票のうち${numero}票目で、${nombre}に固定されます。`
-          + "1票ごとに前より高くなります。Testnetでは、価値のないテスト用XRPで支払います。",
-        pagadoTope: (tope: number) => `今シーズンの有料票${tope}票は使い切りました。`,
+          `今シーズンのひと押し${tope}回のうち${numero}回目で、${nombre}に固定されます。`
+          + "1回ごとに前より高くなります。Testnetでは、価値のないテスト用XRPで支払います。",
+        pagadoTope: (tope: number) => `今シーズンのひと押し${tope}回は使い切りました。`,
       },
       acciones: {
         compartir: "シェアする",
@@ -672,16 +729,16 @@ export const JA: Textos = {
       not_yet_member: "その候補はまだランキングに入っていませんでした。",
       retired_candidate: "その候補はすでにランキングから外れています。",
       underpaid: "支払いがその票の料金に足りませんでした。",
-      same_candidate: "あなたの無料票は、すでにその候補に入っていました。",
-      cooldown: "無料票を動かすための待ち時間が、まだ過ぎていません。",
-      paid_cap: "今シーズンの有料票はすべて使い切りました。",
+      same_candidate: "あなたの1票は、すでにその候補に入っていました。",
+      cooldown: "あなたの1票を動かすための待ち時間が、まだ過ぎていません。",
+      paid_cap: "今シーズンのひと押しはすべて使い切りました。",
       archived_ranking: "そのランキングはアーカイブ済みのため、投票を受け付けていません。",
       grouping_ranking: "そのランキングは各地域の票を合計するものです。投票は各地域のランキングで行います。",
       payment_failed: "支払いがネットワーク上で失敗したため、票として数えられませんでした。",
       sanctioned_wallet: "このウォレットは大勢のふりをしたため追放されたので、票は数えられません。",
       otro: "投票のルールに合わなかったため、この支払いは票として数えられませんでした。",
     },
-    gratis: "無料",
+    gratis: "値段なし",
   },
 
   /** La wallet en la cabecera y lo que puede fallar al usarla. */
@@ -775,7 +832,7 @@ export const JA: Textos = {
     borrar: {
       boton: "アカウントを削除する",
       titulo: "アカウントを削除しますか？",
-      seVa: "ニックネーム、アバター、テーマ、言語、リアクションが削除され、すべての端末でログアウトします。",
+      seVa: "ニックネーム、アバター、テーマ、言語、リアクション、リボン、保存されたミッションの段階、ファンランキングの順位が削除され、すべての端末でログアウトします。",
       imagenes: "写真と、投稿した画像も削除されます。",
       votos: "投票は残ります。XRP Ledgerに記録されているため、誰にも削除できません。ここで非表示にしていた場合は、非表示ではなくなります。",
       mensajes: "投稿とコメントは、ニックネームなしで、短縮したウォレットアドレスとともに残ります。残したくない場合は、アカウントを削除する前に取り下げてください。",
@@ -793,7 +850,7 @@ export const JA: Textos = {
       numero: "年齢を数字で入力してください。",
       fallo: "回答を保存できませんでした",
       sinCuenta: { titulo: "回答ありがとうございます", texto: "今はアカウントを作成できません。サイトの内容は、これからも自由にご覧いただけます。", seguir: "続けて見る" },
-      sinPagos: "このアカウントでは有料票は使えません。無料票は同じように数えられます。",
+      sinPagos: "このアカウントではひと押しは使えません。あなたの1票は同じように数えられます。",
       sinApoyos: "このアカウントでは応援の支払いは利用できません。お気持ちをありがとうございます！",
     },
     errores: {
@@ -998,7 +1055,7 @@ export const JA: Textos = {
       bad_age: "年齢を数字で入力してください。",
       age_set: "この質問にはもう回答済みです。変更できるのは、回答から30日後です。",
       age_required: "先にアカウントを完成させてください。年齢がまだ入力されていません。",
-      pay_age: "このアカウントでは支払いは利用できません。無料票は同じように数えられます。",
+      pay_age: "このアカウントでは支払いは利用できません。あなたの1票は同じように数えられます。",
       too_many_tastes: "選べるテーマは3つまでです。",
       bad_taste: "そのテーマはもうカタログにありません。ページを再読み込みして、もう一度選んでください。",
       nickname_length: "ニックネームは3〜24文字です。",
@@ -1007,6 +1064,8 @@ export const JA: Textos = {
       nickname_reserved: "運営や有名人と間違われるおそれがあります。別の名前をお試しください。",
       nickname_soon: "ニックネームの変更は1日1回です。削除はいつでもできます。",
       bad_reply: "この投稿にはもう返信できません。",
+      ribbon_changed: "このランキングの候補が変わりました。ページを再読み込みして、もう一度お試しください。",
+      votes_hidden: "voteRankingであなたの票が非表示になっています。ファンランキングに載るには、アカウントで非表示をやめてください。",
       image_missing: "画像を選んでください。",
       image_too_big: "画像のファイルサイズが大きすぎます。もっと軽い画像をお試しください。",
       image_too_large: "画像のピクセル数が多すぎます。小さくしてもう一度お試しください。",
@@ -1442,7 +1501,7 @@ export const JA: Textos = {
       vacio: "同じ資金元で投票しているウォレットのグループはありません。",
       /** `{fondeo}` llega como pieza. */
       grupo: (wallets: number, gratis: number, pagados: number) =>
-        `{fondeo}が資金を出したウォレット${numero(wallets)}件：無料票${numero(gratis)}、有料票${numero(pagados)}。`,
+        `{fondeo}が資金を出したウォレット${numero(wallets)}件：ファンの票${numero(gratis)}、ひと押し${numero(pagados)}。`,
       motivo: "理由（ウォレットに表示されます）",
       advertir: "このグループに警告",
       expulsar: "このグループを追放し、資金元をブラックリストに入れる",
@@ -1503,6 +1562,25 @@ export const JA: Textos = {
     entrada:
       "ブロックチェーンや暗号資産のことは何も知らなくて大丈夫です。ここでゼロから一歩ずつ説明します。"
       + "今の段階では、すべて練習用のネットワークで行われます。本物のお金は使わず、何も買う必要はありません。",
+    /** El dibujo del inicio de la guía (components/Diagramas.tsx): la wallet escribe y la blockchain recuerda. */
+    diagrama: {
+      tituloA: "あなたのウォレットが書く。",
+      tituloB: "ブロックチェーンが覚えている。",
+      /** Lo que se ve en el dibujo, para quien no lo ve. */
+      descripcion: "イラスト：ウォレットの入ったスマホが、アホロートルへの1票に署名します。票は、たくさんのコンピューターが写しを持つ公開のノートへ届きます。秘密のキーはスマホに残ったままです。",
+      miWallet: "私のウォレット",
+      yoVoto: (nombre: string) => `${nombre}に投票します`,
+      firmar: "署名する",
+      fuiYo: "「はい、私です」",
+      clave: "秘密のキー",
+      claveNota: "いつもあなたの手元に",
+      tuVoto: "あなたの1票",
+      cuaderno: "ひとつの公開ノート",
+      noSeBorra: "消せません",
+      computadoras: "たくさんのコンピューター",
+      computadorasNota: "同じ写しを持っています",
+      trampa: "秘密のキーを聞いてくる人がいたら、それはワナです。voteRankingを名乗っていても同じです。",
+    },
     palabras: {
       titulo: "まずは8つのことば",
       entrada: "このガイドやXamanで出てくることばです。意味はこうです。",
@@ -1575,15 +1653,15 @@ export const JA: Textos = {
       lista: [
         "voteRankingでランキングを開き、お気に入りの横にある{b:投票する}をタップします。",
         "{b:Xamanを接続する}をタップします。パソコンではQRコードが出るので、Xamanで読み取ります。スマホでは、ページからXamanが開きます。",
-        "{b:無料票を…に入れる}を選びます。各シーズンの最初の1票は無料です。",
+        "{b:私の1票を…に入れる}を選びます。あなたの1票に値段はありません。",
         "Xamanに署名する内容が表示されます。2つを確認してください：{b:XRPL Testnet}と表示されていること、"
-        + "金額がごく小さいこと（無料票なら0.000001 XRP）。",
+        + "金額がごく小さいこと（あなたの1票なら0.000001 XRP）。",
         "問題なければ、スライドして署名します。おかしいと思ったらキャンセルしてください。何も送られません。",
         "voteRankingに戻ります。まず{b:署名できました！}、数秒後に{b:投票が確定しました！}と表示されます。これで投票完了です！",
       ],
       pagado:
-        "お気に入りをもっと応援したいときは、テスト用XRPで有料票を追加できます。"
-        + "1票ごとに少しずつ高くなり、署名する前にページが値段を教えてくれます。",
+        "お気に入りをもっと応援したいときは、テスト用XRPでひと押しできます。"
+        + "1回ごとに少しずつ高くなり、署名する前にページが値段を教えてくれます。",
     },
     cuidado: {
       titulo: "身を守る3つのルール",
@@ -1599,15 +1677,15 @@ export const JA: Textos = {
         {
           pregunta: "投票にお金はかかりますか？",
           respuesta:
-            "どのランキングでも、シーズン最初の1票は無料で、あとから動かせます。2票目からはテスト用XRPで支払いますが、"
+            "どのランキングでも、シーズンごとに1票あります。値段はなく、あとから動かせます。追加の票は「ひと押し」と呼び、テスト用XRPで支払いますが、"
             + "お金としての価値はありません。1票は、誰に投票するかを書いたメモ付きの、Testnet上のごく小さな支払いです。"
             + "だから誰でも票を数えられます。",
         },
         {
-          pregunta: "無料なのに、なぜXamanにXRPを送ると表示されるのですか？",
+          pregunta: "私の1票に値段はないのに、なぜXamanにXRPを送ると表示されるのですか？",
           respuesta:
             "票をノートに書き込むには、メモ付きの支払いとして届ける必要があるからです。"
-            + "無料票はネットワークが受け付ける最小額の0.000001テスト用XRPと、同じくらい小さな手数料だけを送ります。",
+            + "あなたの1票は、ネットワークが受け付ける最小額の0.000001テスト用XRPと、同じくらい小さな手数料だけを送ります。",
         },
         {
           pregunta: "ウォレットなしでも見てまわれますか？",
@@ -1643,15 +1721,15 @@ export const JA: Textos = {
 
   /** La página de muestra de la identidad "Verbena". */
   identidad: {
-    titulo: "アイデンティティ：Verbena",
+    titulo: "見た目と音",
     descripcion: "voteRankingの見た目と音：色、書体、ロゴ、サウンド、オリジナルのイラスト。",
-    encabezado: "Verbena：voteRankingの見た目と音",
+    encabezado: "voteRankingの見た目と音",
     entrada:
-      "お祭りの夜。パペルピカド（メキシコの切り紙飾り）、旗飾り、そしてマリンバ。このページはアイデンティティの見本です。"
+      "一年じゅう、夜空と鮮やかな色と紙ふぶき。その上に、季節ごとに変わる衣装をまといます。このページはその見本です。"
       + "ここで見えるもの、聞こえるものは、サイト全体で使っているものと同じです。",
     marca: {
       titulo: "ロゴ",
-      nota: "パペルピカドの表彰台：上位3つの色をまとった3本のバーです。",
+      nota: "宝石をあしらった表彰台：3本のバーで、まんなかのいちばん高いバーが1位です。",
     },
     colores: {
       titulo: "色",
@@ -1659,10 +1737,10 @@ export const JA: Textos = {
         noche: "夜",
         noche2: "夜更け",
         papel: "紙",
-        cempasuchil: "センパスーチル",
+        cempasuchil: "ゴールド",
         turquesa: "ターコイズ",
         rosa: "ローズ",
-        jacaranda: "ジャカランダ",
+        jacaranda: "バイオレット",
         lima: "ライム",
       },
       usos: {
@@ -1934,14 +2012,45 @@ export const JA: Textos = {
     imagenes: {
       titulo: "オリジナルのイラスト",
       nota: (n: number) =>
-        `プロジェクトのオリジナルのイラストです。丸い窓のあるパペルピカドの紙のように描いています。これは最初の${n}点です。`,
+        `プロジェクトのオリジナルのイラストです。ひとつずつ丸いメダルに収めています。衣装によって枠が変わります。これは最初の${n}点です。`,
     },
     emblemas: {
       titulo: "エンブレム",
       nota:
-        "イラストがまだない候補には、エンブレムが付きます。同じ紙に、名前から生まれる花形の模様を切り抜いたものです。"
+        "イラストがまだない候補には、エンブレムが付きます。名前から生まれる花形の模様を切り抜いたメダルです。"
         + "同じ候補には、いつも同じエンブレムが付きます。",
     },
+  },
+
+  /** Los disfraces de temporada (docs/DISFRACES.md) y su probador en /identity. */
+  disfraces: {
+    titulo: "衣装部屋",
+    entrada:
+      "サイトは一年じゅう、夜空と鮮やかな色と紙ふぶきをそのまま保ちます。季節で変わるのは衣装です。 "
+      + "ガーランド、空、Ranking Ribbonのリボン、イラストの枠が変わります。",
+    grupo: "衣装を試着する",
+    nombres: {
+      base: "紙ふぶきの夜",
+      "winter-lights": "冬のイルミネーション",
+      carnival: "カーニバル",
+      hanami: "お花見",
+      verbena: "Verbena",
+      "harvest-moon": "中秋の名月",
+      halloween: "ハロウィン",
+    },
+    fechas: {
+      base: "それ以外の季節",
+      "winter-lights": "12月1日〜1月6日",
+      carnival: "2月",
+      hanami: "3月15日〜4月20日",
+      verbena: "5月2日〜6日、9月13日〜17日",
+      "harvest-moon": "10月1日〜14日",
+      halloween: "10月15日〜31日",
+    },
+    hoy: "今日の衣装",
+    deHoy: (nombre: string) => `今日のサイトの衣装は「${nombre}」です。`,
+    probando: (nombre: string) => `「${nombre}」を試着中です。このブラウザだけに表示されます。`,
+    volver: "今日の衣装に戻す",
   },
 
   permanencia: {
@@ -1967,7 +2076,7 @@ export const JA: Textos = {
       motivos: {
         tema: "このテーマの中でお気に入りを選ぶ",
         dimension: "同じランキングを別の観点で",
-        region: "同じランキングの別の地域：そこでも無料票が1票あります",
+        region: "同じランキングの別の地域：そこでももう1票あります",
         tendencia: (recientes: number) => (recientes > 0
           ? `急上昇：今週${votos(recientes)}`
           : "今週の急上昇"),
@@ -1994,7 +2103,7 @@ export const JA: Textos = {
       sinWallet: "ウォレットを接続すると、自分の票がどこにあるか見られます。ランキングを見るだけなら不要です。",
       cargando: "あなたの票を探しています…",
       sinLector: "今は票を読み込めませんでした。少ししてからもう一度お試しください。",
-      vacio: "今シーズンはまだ投票していません。各ランキングの最初の1票は無料です。",
+      vacio: "今シーズンはまだ投票していません。どのランキングでも、あなたの1票が待っています。",
       irARankings: "ランキングを見る",
       resumen: (rankings: number, vigentes: number) =>
         `${cuenta(rankings, "件")}のランキングに${votos(vigentes)}を入れています。`,
@@ -2132,8 +2241,8 @@ export const JA: Textos = {
     entrada: "来てくれてありがとう！あなたは誰よりも先にvoteRankingを試す、数少ないファンの一人です。すべてXRPLのテストネットで動いています。投票は本物の記録ですが、XRPは価値のないテスト用のお金です。",
     probarTitulo: "試してほしいこと",
     probar: [
-      "気になるランキングを選んで、無料の一票を入れてみてください。あとで動かせます。",
-      "ウォレットにテスト用のXRPを入れて、有料の票を足してみてください。一票ごとに少しずつ高くなります。",
+      "気になるランキングを選んで、あなたの1票を入れてみてください。あとで動かせます。",
+      "ウォレットにテスト用のXRPを入れて、ひと押ししてみてください。1回ごとに少しずつ高くなります。",
       "ランキングにコメントを残すか、審査員ルームで話題を立ててみてください。",
       "気に入ったランキングを誰かにシェアしてみてください。",
     ],
@@ -2295,6 +2404,262 @@ export const JA: Textos = {
       noExiste: "見つかりません",
     },
   },
+  misiones: {
+    titulo: "ミッション",
+    enlace: "ミッション",
+    descripcion: "スケッチから始まる13の作品。あなたの投票と、審査員ルームでの参加で育っていきます。",
+    entrada: "13の作品はスケッチから始まり、ここでの行動で育ちます。最初の1票で4つの道が開きます。",
+    /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
+    secreto: "それぞれのピースが何になるかは秘密です。遊びながら見つけてください。",
+    ramas: { root: "はじまり", explore: "探検する", back: "推しを応援する", community: "仲間をつくる", return: "また来る" },
+    piezas: {
+      evolve: { nombre: "進化する", objeto: "子猫", como: "投票するたびに育ちます。" },
+      arrive: { nombre: "たどり着く", objeto: "山", como: "まだ投票したことのないランキングに投票しましょう。" },
+      complete: { nombre: "そろえる", objeto: "巻物", como: "コミュニティのすべてのランキングに投票しましょう。" },
+      open: { nombre: "開ける", objeto: "金庫", como: "いろいろなコミュニティで投票しましょう。" },
+      climb: { nombre: "のぼる", objeto: "列車", como: "投票した候補の順位が上がるのを見届けましょう。" },
+      repair: { nombre: "直す", objeto: "プレート", como: "ランキングでいちばん票の少ない候補を応援しましょう。" },
+      build: { nombre: "建てる", objeto: "橋", como: "1つのテーマのいろいろな面に投票しましょう。最高、最速、最もエレガントなど。" },
+      sculpt: { nombre: "彫る", objeto: "石のかたまり", como: "いま作っている道具といっしょに、後日登場します。" },
+      distill: { nombre: "蒸留する", objeto: "香水", como: "審査員ルームで、ほかのファンに支持される投稿を書きましょう。" },
+      help: { nombre: "助ける", objeto: "荷車", como: "審査員ルームに来たばかりの人に返信しましょう。" },
+      design: { nombre: "設計する", objeto: "製図台", como: "候補を推薦して、承認されましょう。" },
+      fill: { nombre: "満たす", objeto: "たる", como: "別の週にまた来て、投票や会話をしましょう。" },
+      cook: { nombre: "料理する", objeto: "コンロ", como: "シーズンの最初か最後の週に参加しましょう。" },
+    },
+    pieza: {
+      sinEmpezar: "まだ始まっていません",
+      /** La etapa en que va, sin decir cuántas tiene: cada pieza tiene las suyas y es un secreto. */
+      forma: (n: number) => `第${n}形態`,
+      /** Qué tan cerca está de cambiar, sin números. */
+      pista: { lejos: "何かが動きはじめました…", medio: "そわそわしています…", cerca: "もうすぐ変わりそう！" },
+      esperan: (n: number) => `あと${numero(n)}歩が、これから数日で加わります。`,
+      completa: "完成！",
+      cerrada: (objeto: string) => `「${objeto}」がもう少し育つと開きます。これまでの行動も数えられます。`,
+      conElPrimerVoto: "最初の1票で開きます。",
+      pronto: "後日登場",
+      nueva: "育ちました！",
+      crecioCon: "{ranking} で育ちました",
+      sonar: (objeto: string) => `${objeto}のメロディを聞く`,
+    },
+    compartir: {
+      boton: (objeto: string) => `シェア：${objeto}`,
+      texto: (objeto: string) => `voteRankingの棚で「${objeto}」が姿を変えました。あなたは何に投票する？`,
+      leon: "voteRankingで、うちの子猫はもう子猫ではありません。あなたは何に投票する？",
+      estanteria: (n: number) => `voteRankingのシーズン${n}を終えた私の棚です。あなたは何に投票する？`,
+      pregunta: "あなたは何に投票する？",
+    },
+    estanteria: {
+      titulo: "あなたの棚",
+      resumen: (empezadas: number, total: number) => `${total}作品のうち${empezadas}作品が進行中です。`,
+      cerca: "もうすぐ変わりそうなのは「{pieza}」。",
+      ver: "すべてのミッションを見る",
+      cargando: "あなたの棚を探しています…",
+      sinLector: "いまは棚を読み込めませんでした。しばらくしてからもう一度お試しください。",
+      crecieron: (nombres: string) => `前回の訪問から育ったもの：${nombres}`,
+      soloTuya: "棚を見られるのはあなただけです。ほかの人に見えるのは、あなたがシェアした作品だけです。",
+      sancionada: "このウォレットは、大勢を装ったため追放されました。ミッションは数えられません。",
+    },
+    muestra: {
+      titulo: "13枚のスケッチ",
+      texto: "どのピースもここから始まります。ウォレットを接続して、あなたのピースが何になるか確かめてください。",
+    },
+    reglas: {
+      titulo: "しくみ",
+      pagar: (voto: number, empujon: number) => `あなたの1票は${pasos(voto)}、ひと押しは${pasos(empujon)}です。ひと押しは早めるだけで、なくてもすべての作品を完成できます。`,
+      tope: (n: number) => `1つの作品に加わるのは1日${pasos(n)}までです。超えた分は翌日以降に加わります。`,
+      nunca: "手に入れたものはなくなりません。休んでも損はなく、運に左右されることもありません。",
+      jurado: (horas: number, fans: number) => `審査員ルームの投稿は、${horas}時間後も表示されていて、${fans}人の別々のファンに支持されると数えられます。参加しても票は増えません。`,
+      dibujos: "どのピースも鉛筆のスケッチから始まります。何になるのか、何回変わるのかは秘密で、同じ育ち方をするピースはありません。それぞれにメロディがあり、ピースと一緒に育ちます。",
+    },
+    sellos: {
+      titulo: "ランキングのスタンプ",
+      entrada: "投票したランキングごとに1つ、あなたの推しといっしょに。",
+      favorito: "あなたの推し：{nombre}",
+    },
+    temporadas: {
+      titulo: "シーズンの証",
+      entrada: "シーズンが終わるたびに、その証と、シェアできる棚全体の画像が届きます。",
+      primero: "最初の証は、今のシーズンが終わると届きます：{fecha}",
+      sello: (n: number) => `シーズン${n}`,
+      detalle: (rankings: number, v: number) => `${numero(rankings)}件のランキングに${votos(v)}`,
+      compartir: (n: number) => `シーズン${n}の棚をシェア`,
+      miEstanteria: "私の棚",
+    },
+    fiesta: { ya: "お祭り週間です。今日投票や会話をすると、コンロが育ちます。", proxima: "次のお祭り週間は{fecha}に始まります。" },
+  },
+
+  momento: {
+    /** Después de votar: el avatar del fan entra a la fiesta, y luego lo que ganó. */
+    entra: (apodo: string, nombre: string) => `${apodo}さんが${nombre}のパーティーに参加しました。`,
+    entraTu: (nombre: string) => `${nombre}のパーティーに参加しました。`,
+    premio: "今回の成果",
+    crecio: (objeto: string) => `${objeto}が姿を変えました！`,
+    completa: (objeto: string) => `${objeto}が完成しました！`,
+    cerca: (objeto: string, falta: string) => `${objeto}：${falta}`,
+    sello: (ranking: string) => `棚に新しいスタンプ：${ranking}`,
+    estanteria: "自分の棚を見る",
+    invita: "13個のピースが投票で育ちます。自分の棚で見てみましょう。",
+    practica: "練習の投票ではピースは育ちません。本番の投票で育ちます。",
+    frase: {
+      campo: (nombre: string) => `${nombre}にひとこと`,
+      ayuda: "このランキングのコメントに、ニックネームつきで表示されます。",
+      oculto: "voteRankingでは投票を非表示にしていますが、このコメントは公開されます。",
+      publicar: "投稿する",
+      publicando: "投稿中…",
+      publicada: "投稿しました！",
+      ver: "コメントを見る",
+    },
+  },
+
+  /** Junto a cada candidato: quién votó ahí (solo uno mismo) y quiénes hablan por él en los comentarios. */
+  voces: {
+    tuVoto: (nombre: string) => `あなたの票は${nombre}に入っています`,
+    etiqueta: (n: number, nombre: string) => `${numero(n)}人のファンが${nombre}を応援しています`,
+    mas: (n: number) => `+${numero(n)}`,
+  },
+  fans: {
+    titulo: "ファンランキング",
+    enlace: "ファンランキング",
+    descripcion: "推しを早く見つけ、また来て、審査員ルームで助け合うファンのランキング。参加は自由で、お金は一切数えません。",
+    entrada: "このランキングで順位が上がるのは、あなた自身です。載るのは参加を選んだファンだけ。お金は一切数えません。",
+    medida: "並べ方",
+    medidas: {
+      overall: { nombre: "総合", que: "3つの合計" },
+      visionary: { nombre: "先見の明", que: "みんなより先に応援" },
+      steady: { nombre: "継続", que: "何週も通っている" },
+      juror: { nombre: "名審査員", que: "審査員ルームで活躍" },
+    },
+    periodo: "期間",
+    temporada: (n: number) => `シーズン${n}`,
+    siempre: "全期間",
+    puntos: (n: number) => cuenta(n, "点"),
+    unidad: (_n: number): string => "点",
+    cuantos: (n: number) => `ポイントのあるファン：${cuenta(n, "人")}`,
+    primeros: (n: number, total: number) => `${numero(total)}人のうち、上位${numero(n)}人を表示しています。`,
+    podio: "上位のファン",
+    lista: "みんなの順位",
+    tu: "あなた",
+    vacio: { titulo: "表彰台はまだ空いています", texto: "まだ誰もポイントを持っていません。最初の1点はあなたかもしれません。" },
+    sinLista: "いまはファンランキングを読み込めませんでした。しばらくしてからもう一度お試しください。",
+    mio: {
+      titulo: "あなたの順位",
+      cargando: "ポイントを数えています…",
+      falla: "いまはポイントを読み込めませんでした。しばらくしてからもう一度お試しください。",
+      conectar: "ウォレットを接続すると、あなたのポイントが見られます。ここに載るかどうかは、そのあとで選べます。",
+      estas: (lugar: string) => `あなたは${lugar}です`,
+      estarias: (lugar: string) => `参加すると${lugar}です`,
+      empatado: "同順位あり",
+      sinPuntos: "まだポイントがありません。今週、投票するか審査員ルームに書き込むと、最初の1点が入ります。",
+      soloTu: "ランキングに参加していないので、これが見えるのはあなただけです。",
+      seVe: "参加すると、ニックネーム、アバター、順位、ポイントが全員に表示されます。誰に投票したかは、ランキングには出ません。",
+      entrar: "ランキングに載る",
+      salir: "ランキングから抜ける",
+      dentro: "参加しました！あなたの順位がみんなに表示されます。",
+      fuera: "完了しました。ランキングには表示されません。",
+      fallo: "変更できませんでした",
+      oculto: "voteRankingであなたの票を非表示にしているため、このランキングには載れません。参加するには、アカウントで非表示をやめてください。",
+      subio: (n: number) => `前回の訪問から${cuenta(n, "つ")}上がりました`,
+      adelantos: "あなたが先に見つけた推し",
+      adelantosNota: "このリストが見えるのはあなただけです。",
+      adelanto: (n: number) => `{ranking} の {nombre}：あなたのあとに${cuenta(n, "人")}のファンが来ました。`,
+      compartir: "自分の順位をシェア",
+      texto: (lugar: string) => `voteRankingのファンランキングで${lugar}です。あなたが誰よりも先に見つけた推しは？`,
+      ver: "ファンランキングを見る",
+      sancionada: "このウォレットは、大勢を装ったため追放されました。このランキングには載りません。",
+    },
+    reglas: {
+      titulo: "しくみ",
+      visionary: (n: number) => `あなたが票を入れたあとに${n}人以上のファンが続き、その推しの順位が上がると1点。`,
+      steady: "投票するか審査員ルームに書き込んだ週ごとに1点。休んだ週があっても減りません。",
+      juror: (fans: number, horas: number, dia: number) =>
+        `${fans}人のファンに支持された投稿ごとに1点、新しく来た人への返信も1人につき1点。${horas}時間後に数えられ、1日${dia}点までです。`,
+      dinero: "ひと押しは、自分のものもほかの人のものも数えません。",
+      peso: "順位が上がっても、あなたの1票の重さは変わりません。",
+      libre: "載るのは自分で選んだときだけ。いつでも抜けられます。",
+    },
+    cuenta: {
+      titulo: "ファンランキングに載る",
+      que: "ニックネーム、アバター、順位、ポイントが全員に表示されます。",
+      prendido: "オンにしました。ファンランキングに載っています。",
+      apagado: "オフにしました。ファンランキングには載りません。",
+      conOculto: "票を非表示にしている間は選べません。",
+      alOcultar: "オンにすると、ファンランキングからも外れます。",
+    },
+  },
+  cinta: {
+    titulo: "あなたのRanking Ribbon",
+    entrada: "このランキングを自分の順番に並べよう。左がいちばん。リボンはあなただけに見え、費用はかからず、投票には数えません。",
+    buscar: "ピースを探す",
+    noHay: "その名前のピースはありません。",
+    mejor: "いちばん",
+    como: "ピースをタップで持ち上げ、長押しでドラッグできます。",
+    comoRaton: "ピースをドラッグして置くか、クリックで持ち上げます。",
+    teclado:
+      "矢印キーでリボンを移動。Enterでピースを持ち上げ、矢印キーで動かし、Enterで置きます。Escapeで元の場所に戻ります。",
+    pieza: (nombre: string, lugar: string, total: number) => `${nombre}、あなたのリボンで${total}個中${lugar}`,
+    todos: (lugar: string) => `みんな：${lugar}`,
+    tuVoto: "あなたの1票はここ",
+    nueva: "新着",
+    mandos: {
+      grupo: (nombre: string) => `${nombre}を動かす`,
+      lugar: (lugar: string, total: number) => `${total}個中${lugar}`,
+      primero: "先頭へ",
+      sube: "1つ上へ",
+      baja: "1つ下へ",
+      ultimo: "最後へ",
+      hablar: "審査員ルームで話す",
+      soltar: "完了",
+    },
+    avisos: {
+      levantada: (nombre: string, lugar: string) => `${nombre}を持ち上げました。今は${lugar}です。`,
+      movida: (nombre: string, lugar: string, total: number) => `${nombre}は${total}個中${lugar}になりました。`,
+      soltada: (nombre: string, lugar: string) => `${nombre}を${lugar}に置きました。`,
+      devuelta: (nombre: string, lugar: string) => `${nombre}を${lugar}に戻しました。`,
+      hallada: (nombre: string, lugar: string, total: number) => `${nombre}は${total}個中${lugar}です。`,
+      deshecho: "最後の変更を取り消しました。",
+      vacia: "リボンをみんなの順番に戻しました。",
+    },
+    deshacer: "元に戻す",
+    empezar: "最初からやり直す",
+    guardado: {
+      sola: "ピースを動かすと自動で保存されます。",
+      navegador: "このブラウザに保存しました。",
+      sinLugar: "このブラウザでは保存できません。リボンはページを閉じるまで残ります。",
+      conectar: "ウォレットを接続してアカウントに保存する",
+      guardando: "保存中…",
+      cuenta: "アカウントに保存しました。",
+      falla: "リボンを保存できませんでした。",
+      leer: "アカウントのリボンを読み込めませんでした。",
+      otraVez: "もう一度試す",
+    },
+    dos: {
+      titulo: "このランキングのリボンが2つあります。どちらを残しますか？",
+      navegador: "このブラウザのリボン",
+      cuenta: "アカウントのリボン",
+    },
+    voto: {
+      antes: "推しを先頭に置いたら、そのまま自分の1票にできます。",
+      primero: "あなたのリボンの先頭：{nombre}",
+      hacer: "これを私の1票にする",
+      empujar: "ひと押しする",
+      yaEsta: "あなたの1票はもう{nombre}に入っています。",
+      sinCosto: "今シーズンのあなたの1票です。費用はかかりません。",
+      mueve: (de: string) => `${de}に入れた1票を移します。費用はかかりません。`,
+      costo: (precio: string) => `ひと押しは${precio}です。`,
+      espera: (de: string, tiempo: string) => `あなたの1票は${de}に入っています。あと${tiempo}で移せます。`,
+      tope: "今シーズンのひと押しはすべて使いました。",
+      luego: "署名の前に金額を確認できます。",
+    },
+    camara: {
+      titulo: "リボンでの位置",
+      cima: (nombre: string, total: number) => `${nombre}は${total}個の頂点にいます。`,
+      faltan: (nombre: string, lugar: string, total: number, votos: number) =>
+        `${nombre}は${total}個中${lugar}、頂点まであと${votos}票。`,
+      otraVez: "もう一度見る",
+      acomodar: "自分のリボンを並べる",
+    },
+  },
   historico: {
     titulo: "アーカイブ",
     enlace: "アーカイブ",
@@ -2344,6 +2709,8 @@ export const JA: Textos = {
   },
 
   teatro: {
+    /** Sobre el escenario, del lado de quien lleva el voto de la persona. */
+    tuLado: (nombre: string) => `あなたは${nombre}の味方`,
     ceja: "今週いちばんの接戦",
     cejaCalma: "今週の勝負のようす",
     cejaEjemplo: "舞台を見せるための見本の勝負",
@@ -2386,6 +2753,14 @@ export const JA: Textos = {
   },
   /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
   fiestasPrueba: {
+    /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
+    momento: {
+      titulo: "投票のあと",
+      entrada: "あなたのアバターがパーティーに加わり、次に今回の成果が表示され、そのあとRanking Ribbonが続きます。サンプルデータです。ここでは投票されません。育ったピースは秘密を守るため、ここでは影で表示されます。",
+      crece: "ピースが育つ",
+      termina: "ピースが完成する",
+      cerca: "あと少し",
+    },
     titulo: "お祝いのテストページ",
     entrada: "サイトのお祝いを、本番の前にすべて見られるページです。ここでは投票されません。票数は例です。",
     pausa: "このブラウザでは動きを止めています。節目のお祝いは静止画で表示され、ほかのお祝いは表示されません。動きのボタンはページ上部にあります。",
@@ -2395,9 +2770,9 @@ export const JA: Textos = {
       entrada: "ページ全体の上に表示されます。タップするかEscキーを押すと終わります。",
       nombres: {
         firma: "投票に署名",
-        gratis: "無料票の承認",
-        pagado: "有料票の承認",
-        maximo: "いちばん大きな有料票",
+        gratis: "あなたの1票の承認",
+        pagado: "ひと押しの承認",
+        maximo: "いちばん大きなひと押し",
         apoyo: "応援ありがとう",
         despedida: "テーマのお別れ",
         cierre: "シーズンの終了",
@@ -2445,7 +2820,7 @@ export const JA: Textos = {
     escenas: {
       telon: { titulo: "ショーの始まり", texto: "オープニング：スポットライトと旗飾り、ロゴが柱ごとに伸び、宝石が現れ、名前が落ちてきて花火が上がります。" },
       voto: { titulo: "投票完了", texto: "投票用紙がひし形に折られて候補の柱へ飛び、柱が伸びてスタンプが押されます。" },
-      "voto-pagado": { titulo: "パワー投票", texto: "有料の投票の場合：コインが届き、柱がさらに大きく伸びます。" },
+      "voto-pagado": { titulo: "ひと押し", texto: "ひと押しの場合：コインが届き、柱がさらに大きく伸びます。" },
       relevo: { titulo: "首位交代", texto: "2位が1位に追いついて抜き去り、ダイヤが新しい首位へ跳び移ります。" },
       podio: { titulo: "表彰台へ", texto: "3位が表彰台から降り、新しい候補が紙吹雪とともに上がります。" },
       nuevo: { titulo: "新しい候補", texto: "紙のちょうちんが降りてきて花びらのように開き、0票の候補カードが現れます。" },
@@ -2455,7 +2830,7 @@ export const JA: Textos = {
       nuevoPrimero: "新しい1位！",
       entraPodio: "表彰台へ！",
       votoListo: "投票完了！",
-      votoPagado: "パワー投票！",
+      votoPagado: "ひと押し！",
       votos: "票",
       nuevoCandidato: "新しい候補",
       llega: "ランキングに登場",

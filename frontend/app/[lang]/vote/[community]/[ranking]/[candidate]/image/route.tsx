@@ -9,7 +9,7 @@ import { PAPELES, VERBENA } from "@/lib/verbena";
 
 type Params = Promise<{ lang: string; community: string; ranking: string; candidate: string }>;
 
-// Ocho banderas de papel picado, con los colores de la identidad.
+// Ocho banderines de fiesta, con los colores de la identidad: los de la base (docs/DISFRACES.md).
 const PAPER = [...PAPELES.slice(0, 5), ...PAPELES.slice(0, 3)];
 
 // La imagen "Voté por X" (docs/DISENO.md, sección 8), de 1200 × 630 para que
@@ -38,16 +38,10 @@ export async function GET(_request: Request, { params }: { params: Params }) {
       >
         <div style={{ display: "flex", justifyContent: "space-between", padding: "0 30px" }}>
           {PAPER.map((color, i) => (
-            <div
-              key={i}
-              style={{
-                display: "flex", width: 118, height: 92 + (i % 2) * 14, backgroundColor: color,
-                borderBottomLeftRadius: 28, borderBottomRightRadius: 28,
-                alignItems: "center", justifyContent: "center",
-              }}
-            >
-              <div style={{ display: "flex", width: 34, height: 34, backgroundColor: VERBENA.noche, transform: "rotate(45deg)" }} />
-            </div>
+            <svg key={i} width={118} height={104 + (i % 2) * 16} viewBox={`0 0 118 ${104 + (i % 2) * 16}`}>
+              <path d={`M3 0H115L62 ${104 + (i % 2) * 16 - 5}Q59 ${104 + (i % 2) * 16} 56 ${104 + (i % 2) * 16 - 5}Z`} fill={color} />
+              <circle cx={59} cy={(104 + (i % 2) * 16) * 0.3} r={(104 + (i % 2) * 16) * 0.11} fill={VERBENA.noche} />
+            </svg>
           ))}
         </div>
         <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "center", padding: "0 70px" }}>

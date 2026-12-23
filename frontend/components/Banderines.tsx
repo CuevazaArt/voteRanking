@@ -1,25 +1,44 @@
-import { PAPELES } from "@/lib/verbena";
+"use client";
+import type { IdDeDisfraz } from "@/lib/disfraces";
+import { GUIRNALDAS, type Colgante } from "@/lib/guirnaldas";
+import { useDisfraz } from "@/lib/usarDisfraz";
 
 const CUANTOS = 16;
-// Dos banderas de papel picado que se alternan: una con rombo y otra con flor.
-const ROMBO =
-  "M0 0H56V52a7 7 0 0 1-14 0a7 7 0 0 1-14 0a7 7 0 0 1-14 0a7 7 0 0 1-14 0zM28 12l11 13-11 13-11-13z"
-  + "M12 9a3 3 0 1 0-6 0a3 3 0 1 0 6 0zM50 9a3 3 0 1 0-6 0a3 3 0 1 0 6 0zM12 42a3 3 0 1 0-6 0a3 3 0 1 0 6 0zM50 42a3 3 0 1 0-6 0a3 3 0 1 0 6 0z";
-const FLOR =
-  "M0 0H56V52a7 7 0 0 1-14 0a7 7 0 0 1-14 0a7 7 0 0 1-14 0a7 7 0 0 1-14 0zM33 25a5 5 0 1 0-10 0a5 5 0 1 0 10 0z"
-  + "M32 13a4 4 0 1 0-8 0a4 4 0 1 0 8 0zM32 37a4 4 0 1 0-8 0a4 4 0 1 0 8 0zM20 25a4 4 0 1 0-8 0a4 4 0 1 0 8 0zM44 25a4 4 0 1 0-8 0a4 4 0 1 0 8 0z"
-  + "M11 8l3 3-3 3-3-3zM45 8l3 3-3 3-3-3zM11 39l3 3-3 3-3-3zM45 39l3 3-3 3-3-3z";
 
-// La hilera de banderines de la portada. Solo adorna: no dice nada que no
-// esté escrito en otra parte, por eso queda oculta para lectores de pantalla.
-export default function Banderines() {
+/** Un colgante de la guirnalda, dibujado en su caja de 56 × 60. */
+export function ColganteDibujado({ capas, lado = 56 }: { capas: Colgante; lado?: number }) {
+  // El foco brilla con el color de su vidrio: la capa más grande que no es línea.
+  const luz = capas.find((c) => !c.trazo && c.d.length > 60)?.color ?? capas[0].color;
   return (
-    <div className="banderines" aria-hidden="true">
-      {Array.from({ length: CUANTOS }, (_, i) => (
-        <svg key={i} viewBox="0 0 56 60" width={56} height={60} focusable="false">
-          <path fill={PAPELES[i % 5]} fillRule="evenodd" d={i % 2 ? FLOR : ROMBO} />
-        </svg>
-      ))}
+    <svg viewBox="0 0 56 60" width={lado} height={(lado * 60) / 56} focusable="false" style={{ color: luz }}>
+      {capas.map((c, i) => (c.trazo ? (
+        <path key={i} d={c.d} fill="none" stroke={c.color} strokeWidth={c.trazo} strokeLinecap="round" strokeLinejoin="round" opacity={c.alfa} />
+      ) : (
+        <path key={i} d={c.d} fill={c.color} fillRule={c.recortes ? "evenodd" : undefined} opacity={c.alfa} />
+      )))}
+    </svg>
+  );
+}
+
+/** La hilera de un disfraz, tal cual: para la página y para el probador. */
+/** `muestra`: está en el probador, a la vista aunque la página lleve otro disfraz. */
+export function Guirnalda({ disfraz, cuantos = CUANTOS, muestra }: { disfraz: IdDeDisfraz; cuantos?: number; muestra?: boolean }) {
+  const g = GUIRNALDAS[disfraz];
+  return (
+    <div className={muestra ? "banderines banderines-muestra" : "banderines"} data-de={disfraz} data-gesto={g.gesto} aria-hidden="true">
+      {Array.from({ length: cuantos }, (_, i) => <ColganteDibujado key={i} capas={g.colgantes[i % g.colgantes.length]} />)}
     </div>
   );
+}
+
+// La guirnalda de las páginas principales (docs/DISFRACES.md): la hilera de
+// adornos del disfraz de la temporada. En la base son banderines de fiesta; con
+// Verbena, su papel picado. Solo adorna: no dice nada que no
+// esté escrito en otra parte, por eso queda oculta para lectores de pantalla.
+//
+// El servidor no sabe qué día es para quien mira: manda la de la base y la
+// página se pone la suya al cargar. Mientras tanto, la hoja de estilos esconde
+// la que no corresponde (app/disfraces.css), para que no se vea el cambio.
+export default function Banderines() {
+  return <Guirnalda disfraz={useDisfraz()} />;
 }

@@ -53,7 +53,7 @@ import hashlib
 import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Callable
+from typing import Callable, Iterable
 
 from psycopg import Connection, errors
 from psycopg_pool import ConnectionPool
@@ -133,6 +133,17 @@ BANNED_SQL = (
 )
 
 
+def same_person_sql(common_funders: Iterable[str] = (), alias: str = "rm") -> str:
+    """De qué persona es una wallet: la cuenta que la fondeó, si se sabe. Una
+    cuenta de `common_funders` (el faucet de la Testnet, un exchange) fondea a
+    miles de fans distintos y no une a nadie."""
+    known = ", ".join(f"'{a}'" for a in sorted(common_funders) if a.isalnum())
+    skip = f"AND wf.funder NOT IN ({known}) " if known else ""
+    return ("COALESCE((SELECT 'f:' || wf.funder FROM wallet_funders wf WHERE wf.chain = " + alias + ".chain "
+            "          AND wf.address = " + alias + ".address AND wf.funder IS NOT NULL " + skip + "), "
+            "'w:' || " + alias + ".address)")
+
+
 # Las reacciones a un mensaje (migración 0022). Ninguna es negativa: para lo
 # que no va están los reportes.
 REACTIONS = ("applause", "good_point", "convinced", "fun")
@@ -203,7 +214,8 @@ class Forum:
                  vote_rules: engine.Rules | None = None,
                  fetch_tx: Callable[[str], dict] | None = None,
                  fetch_account: Callable[[str], dict] | None = None,
-                 site: str = auth.SITE_DOMAIN, sign_in_proof: SignInProof | None = None) -> None:
+                 site: str = auth.SITE_DOMAIN, sign_in_proof: SignInProof | None = None,
+                 common_funders: Iterable[str] = ()) -> None:
         self.pool = pool
         self.chain = chain
         self.admin_wallets = frozenset(admin_wallets)
@@ -217,6 +229,12 @@ class Forum:
         self.fetch_account = fetch_account
         # El sitio que se nombra en lo que firma la wallet.
         self.site = site
+        # El faucet y los exchanges: fondean a mucha gente y no la hacen una sola
+        # persona al contar apoyos. En los reportes sí siguen contando como una
+        # (_REPORTER_KEY): ahí el cuidado es que nadie oculte mensajes en grupo.
+        self.common_funders = frozenset(common_funders)
+        strict, self._SAME_PERSON = Forum._SAME_PERSON, same_person_sql(self.common_funders)
+        self._THREAD_GLANCE = Forum._THREAD_GLANCE.replace(strict, self._SAME_PERSON)
         # Quien revisa la firma única (receipts.py). Sin él, solo la firma directa.
         self.sign_in_proof = sign_in_proof
 
@@ -397,6 +415,8 @@ class Forum:
         return {**Forum._member_out(row, method), "nickname": row.get("nickname"),
                 "nickname_custom": bool(row.get("nickname_custom")), "age": row.get("age_range"),
                 "votes_hidden": bool(row.get("votes_hidden")),
+                # ¿Quiso salir en el ranking de fans? (fans.py)
+                "fan_ranking": row.get("fan_ranking_at") is not None,
                 "tastes": list(row.get("tastes") or ()), "language": row.get("language")}
 
     def session(self, token: str | None, now: datetime | None = None) -> dict | None:
@@ -407,6 +427,7 @@ class Forum:
             row = conn.execute(
                 "SELECT m.id, m.address, m.role, m.muted_until, m.review_required_at, m.forum_banned_at, "
                 "m.nickname, m.nickname_custom, m.nickname_set_at, m.age_range, m.age_set_at, m.votes_hidden, m.language, "
+                "m.fan_ranking_at, "
                 f"{_TASTES.format(m='m')}, "
                 "s.method FROM forum_sessions s "
                 "JOIN forum_members m ON m.id = s.member_id WHERE s.token_hash = %s "
@@ -461,6 +482,10 @@ class Forum:
         return {"single_signature": self.sign_in_proof is not None, "pay_permit": True,
                 # La lista de votos de cada quien solo la ve su dueño, con sesión.
                 "owner_votes": True,
+                # Guarda la cinta de cada fan (cintas.py).
+                "ribbons": True,
+                # Tiene el ranking de fans (fans.py).
+                "fan_ranking": True,
                 # Cuántos gustos caben; con esto la web sabe que puede ofrecerlos.
                 "max_tastes": account.MAX_TASTES}
 
@@ -485,19 +510,24 @@ class Forum:
         return self.me({**member, "age_range": chosen, "age_set_at": now})
 
     def _close_account(self, member: dict, now: datetime, keep_age: bool = False) -> None:
-        """Quita la cuenta: sesiones, apodo, gustos, idioma, reacciones y voto
-        oculto. Si la wallet ya había escrito algo, o el equipo la frenó, su fila se queda (los
+        """Quita la cuenta: sesiones, apodo, gustos, idioma, reacciones, cintas,
+        etapas y sellos de las misiones, ranking de fans y voto oculto. Si la wallet ya había
+        escrito algo, o el equipo la frenó, su fila se queda (los
         mensajes y la moderación la necesitan) pero sin nada de eso.
 
         Con `keep_age` el rango de edad se queda hasta cumplir 30 días de
         contestado: si no, borrar la cuenta serviría para contestar otra edad."""
         with self.pool.connection() as conn:
             conn.execute("DELETE FROM forum_sessions WHERE member_id = %s", (member["id"],))
+            conn.execute("DELETE FROM fan_ribbons WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM member_tastes WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM forum_reactions WHERE member_id = %s", (member["id"],))
+            conn.execute("DELETE FROM fan_stages WHERE member_id = %s", (member["id"],))
+            conn.execute("DELETE FROM fan_seals WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM quick_reports WHERE member_id = %s", (member["id"],))
             conn.execute("UPDATE forum_members SET nickname = NULL, nickname_key = NULL, nickname_custom = false, "
-                         "nickname_set_at = NULL, votes_hidden = false, language = NULL, closed_at = %s "
+                         "nickname_set_at = NULL, votes_hidden = false, language = NULL, "
+                         "fan_ranking_at = NULL, closed_at = %s "
                          "WHERE id = %s", (now, member["id"]))
             if not keep_age:
                 conn.execute("UPDATE forum_members SET age_range = NULL, age_set_at = NULL WHERE id = %s",
@@ -595,11 +625,15 @@ class Forum:
 
     def set_votes_hidden(self, member: dict | None, hidden: bool) -> dict:
         """Prende o apaga "Hidden on voteRanking" para toda la cuenta: los votos de
-        antes y los que vengan (docs/VOTO_OCULTO.md)."""
+        antes y los que vengan (docs/VOTO_OCULTO.md). Prenderlo saca a la persona
+        del ranking de fans, y apagarlo no la regresa: volver es decisión suya."""
         member = self._require(member)
         with self.pool.connection() as conn:
-            conn.execute("UPDATE forum_members SET votes_hidden = %s WHERE id = %s", (hidden, member["id"]))
-        return self.me({**member, "votes_hidden": hidden})
+            conn.execute("UPDATE forum_members SET votes_hidden = %(on)s, "
+                         "fan_ranking_at = CASE WHEN %(on)s THEN NULL ELSE fan_ranking_at END WHERE id = %(id)s",
+                         {"on": hidden, "id": member["id"]})
+        return self.me({**member, "votes_hidden": hidden,
+                        "fan_ranking_at": None if hidden else member.get("fan_ranking_at")})
 
     def reset_nickname(self, actor: dict | None, address: str, reason: str, now: datetime | None = None) -> dict:
         """El equipo cambia por uno al azar un apodo ofensivo o que suplanta a alguien.
@@ -638,7 +672,7 @@ class Forum:
         if member.get("age_range") is None:
             raise ForumError(403, "age_required", "Tell us your age to use your account")
         if member["age_range"] != "adult":
-            raise ForumError(403, "pay_age", "Payments aren't available for this account. Your free vote still counts.")
+            raise ForumError(403, "pay_age", "Payments aren't available for this account. Your vote still counts.")
         return {"ok": True}
 
     # ================= Permisos y límites =================
@@ -777,10 +811,7 @@ class Forum:
 
     # Quién cuenta como una misma persona al reportar y al reaccionar: las wallets fondeadas por la misma
     # cuenta (sanciones.py) son una sola; si no se sabe el origen, cada una.
-    _SAME_PERSON = (
-        "COALESCE((SELECT 'f:' || wf.funder FROM wallet_funders wf WHERE wf.chain = rm.chain "
-        "          AND wf.address = rm.address AND wf.funder IS NOT NULL), 'w:' || rm.address)"
-    )
+    _SAME_PERSON = same_person_sql()
 
     _THREAD_COLS = (
         "t.id, t.kind, t.ranking_id, t.title, t.created_at, t.last_post_at, t.post_count, t.hidden_at, t.hidden_reason, "

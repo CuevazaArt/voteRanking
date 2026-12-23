@@ -1,0 +1,97 @@
+# El Ranking Ribbon: la cinta de cada fan
+
+> **PROVISIONAL.** Juan pidió la cinta el 21 de diciembre de 2026 (puntos 3, 4 y 42 de su revisión de la alpha). Sobre qué significa el orden dijo: "dejalo provicional como creas mejor pero a discutir mas a fondo despues". Lo de abajo es una elección de Claude para que la pueda probar.
+
+## 1. Qué pidió
+
+- "se trata de una cinta horizontal que expone el orden de las posiciones sobre una cinta; a la izquierda se ubican los mejores y a la derecha los menos mejores en orden descendente."
+- "se puede arrastrar en ambos sentidos, asi se le puede dar un lugar en especifico si un usuario tiene varios favoritos pero el mismo sabe que tienen diferentes lugares".
+- Después de votar: "luego precentar el rankingribbon, de cerca donde estn los candidato(s) del usuario de "cerca" y luego alejarlo para ver su ubucacion en el contexto general".
+
+## 2. Lo provisional
+
+1. Cada fan acomoda y guarda **su propia cinta**, una por ranking. No se firma, no se paga y **no cuenta como voto**.
+2. La comunidad se sigue contando con los votos de siempre. No cambian el memo, el conteo, el precio ni las reglas.
+3. La cinta es **solo de su dueño**: ninguna lectura del lector la enseña a otra persona, ni sumada con las demás.
+4. El primer lugar de la cinta ofrece **"Make this my vote"**, que abre la hoja del voto normal. Junto al botón va el precio que tendría ese voto. Si su voto ya está ahí, ofrece un Boost.
+
+**Lo que decide Juan, cuando la haya probado:** si el orden completo cuenta como voto y cómo, y si habrá una posición general para todos los elementos del sitio. Las opciones están en el punto 4 del documento "Revisión de la alpha: observaciones y propuestas".
+
+## 3. Cómo se usa
+
+Está en la página de cada ranking con temporada abierta, debajo de la tabla (`#my-ribbon`).
+
+| Con | Se hace |
+| --- | --- |
+| Ratón | Arrastrar la pieza, o un clic para levantarla |
+| Dedo | Dejarla presionada un cuarto de segundo y arrastrar. Deslizar sin esperar recorre la cinta. La que ya está levantada se arrastra de una vez |
+| Botones | Con una pieza levantada: al principio, un lugar arriba, un lugar abajo, al final |
+| Teclado | Flechas para recorrer, Enter para levantar, flechas, Inicio y Fin para mover, Enter para soltar, Escape para regresarla |
+| Buscador | Lleva la cinta hasta la pieza y la enciende; Enter la levanta |
+
+Arrastrar nunca es la única manera (WCAG 2.5.7). Cada movimiento se anuncia al lector de pantalla y se puede deshacer.
+
+- **Sonido:** cada lugar es una tecla; entre más arriba, más aguda. El primer lugar suena con un acorde. Obedece al botón de sonido de la cabecera.
+- **Animaciones en pausa:** las piezas llegan a su lugar sin volar, sin chispas, y no vibra.
+
+### El aspecto, el tacto y el jugo (punto 3, 22 de diciembre de 2026)
+
+Su boceto pide "Diseño con haptico y jugo". Esto es lo que se ve, se oye y se siente; no cambia qué significa soltar, el conteo ni el precio.
+
+| Momento | Qué pasa |
+| --- | --- |
+| En reposo | El listón es de raso tejido, con pespunte en las orillas y un destello que lo recorre. Sale de una **roseta de premio** del lado de lo mejor y termina cortado en pico. Sus colores cambian con el disfraz de la temporada ([DISFRACES.md](DISFRACES.md)) |
+| Cada pieza | Lleva un brillo de esmalte. Los tres primeros lugares llevan medalla; los demás, su número en una pastilla del color de la pieza |
+| Al levantarla | Sube, crece y la rodea un resplandor de su color. En el listón queda su hueco, que respira |
+| Al llevarla | Se inclina hacia donde va, las vecinas le abren lugar y el número de cada una salta al cambiar: la fila hace la ola |
+| Al soltarla | Cae con peso y se aplasta contra el listón, saltan chispas de detrás de ella, una onda corre por el listón y las dos vecinas se hacen a un lado |
+| En el primer lugar | Más chispas, doradas, y la roseta gira |
+| En la orilla | Si se le pide ir más allá, la pieza dice que no con una sacudida |
+| Al buscar | La cinta baja la luz y la pieza hallada queda bajo el reflector |
+
+**El tacto** (`lib/tacto.ts`): cada gesto tiene su vibración, corta y distinta, para saber qué pasó sin mirar.
+
+| Gesto | Vibración (milisegundos: vibra, calla, vibra) |
+| --- | --- |
+| Levantar | 12 |
+| Pasar sobre otro lugar | 5 |
+| Soltar | 18, 28, 8 |
+| Caer en el primer lugar | 20, 36, 26, 36, 44 |
+| Topar con la orilla | 34 |
+| Regresar a donde estaba | 8, 44, 8 |
+
+- Ninguna dura más de 200 ms ni tiene un pulso de más de 60 ms; una prueba lo vigila.
+- Solo vibra donde el navegador la tiene. **Safari en iPhone no la ofrece**: ahí el tacto es movimiento y sonido.
+- Son **provisionales**: el proyecto de háptica de todo el sitio sigue esperando la evaluación de Juan (15 de diciembre: "dejemos pendiente el haptico para despues pero documenta su proyecto"). Estos son solo los de la cinta.
+
+**Después de votar** (punto 42): la cámara lleva una viñeta de reflector, el favorito late y su marca rebota al quedar la cinta entera.
+- Una pieza que entró al ranking después de guardar la cinta va al final, con la marca "New". Quien salió ya no se dibuja.
+
+## 4. Dónde se guarda
+
+- **Con la cuenta abierta**, en la cuenta, sola, un momento después de cada movimiento.
+- **Sin cuenta**, en ese navegador (`localStorage`, `vr-cintas`). Al abrir la cuenta pasa a ella y se quita del navegador.
+- Si había una distinta en cada lado, la página pregunta con cuál quedarse y no pisa ninguna antes.
+- Si la cuenta no contesta, lo que se acomode queda en el navegador.
+
+"Start over" la borra de verdad. Cerrar la cuenta borra todas.
+
+En el lector: tabla `fan_ribbons` (migración `0025`), `cintas.py` y las rutas `GET`, `POST` y `DELETE /foro/cuenta/cintas/{comunidad}/{ranking}`. La web pregunta primero si el lector las tiene (`ribbons` en `/foro/yo`); con uno anterior, la cinta vive en el navegador y nada se rompe. Guardar una cinta no vacía el caché de lecturas, y tiene su propio cupo para no gastar el del foro.
+
+**Para las misiones (Esculpir):** `cintas.complete_count(conn, member_id)`, o en SQL `SELECT count(*) FROM fan_ribbons WHERE member_id = … AND complete`. `complete` dice que la cinta traía a todos los que competían al guardarla.
+
+## 5. Después de votar
+
+Al confirmarse el voto, la hoja enseña la cinta **de la comunidad** (`components/CintaTrasVotar.tsx`), detenida de cerca en el candidato del voto. Cuando termina la fiesta empieza la cámara:
+
+1. Se detiene en cada favorito del fan, del mejor colocado al último, hasta tres.
+2. Se aleja hasta que cabe el ranking entero, con una marca (su avatar y el lugar) sobre cada favorito.
+3. Debajo queda escrito, por ejemplo: "Tea is 2nd of 10, 1 vote from the top."
+
+Dura menos de cinco segundos. Un toque la termina, y otro la repite. Con menos movimiento son dos imágenes fijas: la de cerca y la completa. Se aleja hasta el ranking votado, no hasta todo el sitio: eso depende de la posición general.
+
+## 6. Lo que falta
+
+- Probarla en teléfonos de verdad: la vibración en Android, y arrastrar en Safari de iPhone.
+- Sentir el jugo y la vibración en un teléfono: se revisó en capturas y con pruebas en Chromium, no con la mano.
+- Los textos en japonés, coreano, portugués y alemán son borradores sin revisión nativa.

@@ -105,7 +105,7 @@ Todo está en `frontend/lib/fiesta/ajustes.ts`:
 - **Motor** (`lib/fiesta/motor.ts`): la tarjeta gráfica (WebGL) dibuja miles de piezas de una vez. Donde no hay WebGL, un dibujo en 2D saca hasta 700 por cuadro. No se agregó ninguna dependencia, y nada de esto se descarga hasta que hace falta.
 - **Afloja sola**: empieza según el equipo, mide sus propios cuadros y, si no alcanza, baja a la mitad, a la cuarta parte o (sin tarjeta gráfica) a la séptima, con piezas más grandes, para seguir viéndose llena.
 - **Encima de todo**: el lienzo va en la capa superior del navegador. Antes la fiesta quedaba escondida detrás de la hoja del voto.
-- Un toque o Escape la termina. En pausa no sale nada; las calidades "ligera" y "quieta" del teatro valen para todas.
+- Un toque o Escape la termina; ese Escape no cierra la hoja del voto, el siguiente sí. En pausa no sale nada; las calidades "ligera" y "quieta" del teatro valen para todas.
 
 ### Destellos
 
@@ -115,8 +115,10 @@ WCAG 2.3.1 pide no pasar de tres destellos por segundo en un área grande. Los d
 - En el duelo del teatro, antes de que reviente la piñata, los dos medallones van y vienen con cada golpe: ahí el área que cambia llega a 49%. Ya era así antes de crecer.
 - No es una herramienta certificada (PEAT o el análisis Harding). Conviene pasar una antes de salir de la alpha.
 
-### Lo que falta colgar aquí (puntos 41 y 42)
+### Lo que se cuelga de la fiesta (puntos 41 y 42)
 
-- `celebrateConfirmed()` y las demás de `lib/celebrate.ts` devuelven una promesa que se cumple cuando la fiesta termina: `"completa"`, `"cortada"` (la persona la cerró) o `"quieta"` (sin animación). **El Ranking Ribbon** entra ahí: de cerca, en el candidato del voto, y luego se aleja.
-- Cada guion trae `momentos` (`lib/fiesta/voto.ts`): a qué segundo entra **el avatar**, a cuál **su premio** y a cuál el Ribbon. Los cañones salen de las orillas y dejan el centro libre para ellos.
+- `celebrateConfirmed()` y las demás de `lib/celebrate.ts` devuelven una promesa que se cumple cuando la fiesta termina: `"completa"`, `"cortada"` (la persona la cerró) o `"quieta"` (sin animación). **El Ranking Ribbon** entra ahí ([CINTA.md](CINTA.md), sección 5).
+- Cada guion trae `momentos` (`lib/fiesta/voto.ts`): a qué segundo entra **el avatar** y a cuál **su premio**. Ya están construidos: [MOMENTO_DEL_FAN.md](MOMENTO_DEL_FAN.md). Los cañones salen de las orillas y dejan el centro libre para ellos.
 - Con `"quieta"` y `"cortada"` el avatar, el premio y el Ribbon se muestran igual, sin moverse: son información, no adorno.
+- `celebrateConfirmed(fuerza, true)` saca la versión breve: cuatro segundos y la mitad del papel, para quien ya votó varias veces hoy.
+

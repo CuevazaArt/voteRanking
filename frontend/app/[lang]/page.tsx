@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Frases from "@/components/Frases";
 import Banderines from "@/components/Banderines";
+import Bienvenida from "@/components/Bienvenida";
 import CelebrationDemo from "@/components/CelebrationDemo";
 import CierreDeTemporada from "@/components/CierreDeTemporada";
 import DemoNotice from "@/components/DemoNotice";
@@ -63,6 +64,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       </section>
 
       <DemoNotice show={demo} />
+
+      {/* Por qué votar, cómo se entra y qué es esto, antes de la mesa de votación (docs/BIENVENIDA.md). */}
+      <Bienvenida t={t} destino={general.ranking ? "#votar-titulo" : "#rankings"} />
 
       {general.ranking && (
         <GrandRanking

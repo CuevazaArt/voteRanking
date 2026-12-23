@@ -20,9 +20,13 @@ Origen: Juan eligió "13 y 18" el 21 de diciembre de 2026, sujeto al abogado. Re
 >
 > **Your avatar** is drawn from your public address. We don't store it.
 >
+> **Your ribbons.** If you put a ranking in your own order, we keep that order in your account. Only you see it, it isn't a vote, and you can erase it at any time.
+>
+> **The Fan Ranking.** You're not in it unless you ask to be. If you join, everyone sees your nickname, your avatar, your place, and your points, which come from your votes and your Jury Room posts. Money never counts. You can leave at any time, and hiding your votes takes you off it.
+>
 > **Your topics and language.** You can choose up to three topics to put first on your home page. Only you see them. We also keep the language you use the site in, which others can see next to your nickname. You can delete either one at any time. We never guess anything about you from your votes.
 >
-> **Deleting your account.** You can delete it yourself. Your nickname, topics, and language are erased right away, and your age range 30 days after you gave it. Your posts stay without your nickname unless you remove them first.
+> **Deleting your account.** You can delete it yourself. Your nickname, topics, language, ribbons, and place in the Fan Ranking are erased right away, and your age range 30 days after you gave it. Your posts stay without your nickname unless you remove them first.
 >
 > **What stays public.** Your votes are on the XRP Ledger for anyone who knows your address. We can't change or delete them.
 
