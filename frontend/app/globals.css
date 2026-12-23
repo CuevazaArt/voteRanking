@@ -1695,8 +1695,11 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .teatro[data-secreto] :is(.teatro-resultado, .teatro-datos) { opacity: 0; }
 @media (scripting: none) { .teatro[data-secreto] :is(.teatro-resultado, .teatro-datos) { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-animaciones="activas"]) .teatro[data-secreto] :is(.teatro-resultado, .teatro-datos) { opacity: 1; }
+  html:not([data-animaciones="activas"]) .teatro[data-secreto] .teatro-resultado { opacity: 1; }
+  html:not([data-animaciones="activas"]) .teatro[data-secreto] .teatro-datos { opacity: 1; }
 }
+html[data-animaciones="pausadas"] .teatro[data-secreto] .teatro-resultado { opacity: 1; }
+html[data-animaciones="pausadas"] .teatro[data-secreto] .teatro-datos { opacity: 1; }
 .teatro-cinta { position: relative; min-height: 300px; padding: 16px 16px 14px; }
 .teatro-cinta-titulo { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.7rem); }
 .teatro-cinta-como { margin: 2px 0 -30px; max-width: 64ch; color: var(--muted); }
