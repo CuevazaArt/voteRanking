@@ -812,8 +812,10 @@ function duelo(ctx, M, tema, c, R, t, P, tiempoQuieto, op) {
   const xm = izq + ancho * s;
   const entrada = entra(avance(t, P.duelo[0], g[0]));
   const centro = izq + ancho / 2;
-  const cabezaL = t < g[0] ? mezcla(izq, centro, entrada) : xm;
-  const cabezaR = t < g[0] ? mezcla(der, centro, entrada) : xm;
+  // Abren enteros, cada uno en su esquina de la pista.
+  const orilla = r * 2.1;
+  const cabezaL = t < g[0] ? mezcla(izq + orilla, centro, entrada) : xm;
+  const cabezaR = t < g[0] ? mezcla(der - orilla, centro, entrada) : xm;
   const imp = impulso(t, P);
   const luz = impulsoDeLuz(t, P);
   const calma = avance(t, P.climax[1], P.fin);

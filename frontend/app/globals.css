@@ -1668,12 +1668,13 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 }
 .teatro[data-vista="cinta"] .teatro-escenario canvas { position: absolute; inset: 0; height: 100%; visibility: hidden; }
 .teatro[data-vista="cinta"] .teatro-tulado { display: none; }
-.teatro[data-vista="cinta"] .teatro-botones { position: static; padding: 0 16px 16px; justify-content: flex-start; }
+.teatro[data-vista="cinta"] .teatro-botones { position: relative; right: auto; bottom: auto; padding: 0 16px 16px; justify-content: flex-start; }
 /* La marimba y la cinta son una escena (docs/CINTA.md, sección 6): el lienzo queda
    detrás, con la guirnalda, el barrio y la marimba chica arriba a la derecha, y la
    cinta en la plaza. Las medidas son las de rincon() en lib/teatro/marimba.ts. */
 .teatro[data-vista="cinta"][data-marimba] .teatro-escenario { background: #30265a; }
-.teatro[data-vista="cinta"][data-marimba] .teatro-escenario canvas { visibility: visible; }
+.teatro[data-vista="cinta"][data-marimba] .teatro-escenario canvas { visibility: visible; pointer-events: none; }
+.teatro[data-marimba] .teatro-cinta-pie :is(.secondary, .juntos-foro, .compartir-rapido button), .teatro[data-marimba] .teatro-cinta .cinta-botones .secondary { background: #43377a; }
 .teatro[data-vista="cinta"][data-marimba] .teatro-cinta { padding-top: 60px; }
 .teatro[data-marimba] .teatro-cinta-titulo { min-height: calc(24px + 11vw); max-width: calc(100% - min(300px, 60px + 26%) - 20px); }
 /* Durante la función los botones esperan sin dejar su hueco: la escena no cambia de tamaño. */
