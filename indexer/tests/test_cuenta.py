@@ -296,7 +296,7 @@ def test_the_whole_trip_through_the_api(store):
 
     assert client.get("/foro/yo").json() == {"member": None, "account": {
         "single_signature": True, "pay_permit": True, "owner_votes": True, "ribbons": True, "fan_ranking": True, "max_tastes": 3,
-        "images": None}, "quick_report": False}
+        "images": None}, "quick_report": False, "assistant": False}
     assert client.post("/foro/entrar/comprobante/reto").json()["error"] == "bridge_only"
     nonce = client.post("/foro/entrar/comprobante/reto", headers=bridge).json()["nonce"]
     session = client.post("/foro/entrar/comprobante", headers=bridge, json={"nonce": nonce, "receipt": f"ok:{ANA}:1"}).json()
