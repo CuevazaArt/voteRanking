@@ -1,6 +1,6 @@
 # Borrador: cuenta y edad mínima
 
-> **BORRADOR, sin publicar.** Preparado sin asesoría legal para que lo revise un abogado. Los términos y el aviso de privacidad del sitio (`/terms`, `/privacy`) **no se han cambiado** y todavía no dicen esto.
+> **BORRADOR.** Preparado sin asesoría legal para que lo revise un abogado. La parte del aviso de privacidad ya está en [privacidad.md](privacidad.md) y en `/privacy`, con más detalle (24 de diciembre de 2026). La parte de los términos sigue **sin publicar**: `/terms` todavía no dice esto.
 
 Origen: Juan eligió "13 y 18" el 21 de diciembre de 2026, sujeto al abogado. Reemplazaría la postura provisional anterior, que admitía a menores de 13 con permiso de sus padres.
 

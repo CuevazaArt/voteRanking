@@ -20,7 +20,7 @@ export default async function Privacidad({ params }: { params: Params }) {
   const apartados = conIds("privacy", t.secciones);
   return (
     <PaginaLegal
-      lang={lang} cual="privacidad" titulo={t.titulo} entrada={t.entrada} dibujo={t.dibujo} provisional
+      lang={lang} cual="privacidad" titulo={t.titulo} entrada={t.entrada} dibujo={t.dibujo} provisional fecha={t.fecha}
       indice={[{ apartados }]}
     >
       {apartados.map((a) => <Seccion key={a.id} apartado={a} lang={lang} />)}

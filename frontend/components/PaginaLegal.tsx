@@ -64,12 +64,14 @@ type Props = {
   dibujo: string;
   /** Términos y privacidad llevan el aviso de versión provisional; soporte no. */
   provisional: boolean;
+  /** La fecha del texto, si no es la de los términos. */
+  fecha?: string;
   /** Los grupos de apartados del índice; cada uno puede llevar un encabezado. */
   indice: { titulo?: string; id?: string; apartados: Apartado[] }[];
   children: ReactNode;
 };
 
-export default function PaginaLegal({ lang, cual, titulo, entrada, dibujo, provisional, indice, children }: Props) {
+export default function PaginaLegal({ lang, cual, titulo, entrada, dibujo, provisional, fecha, indice, children }: Props) {
   const t = textosLegales(lang);
   return (
     <article className="guide legal">
@@ -86,7 +88,7 @@ export default function PaginaLegal({ lang, cual, titulo, entrada, dibujo, provi
           <h2 id="aviso-legal-titulo">{t.aviso.titulo}</h2>
           <p>{t.aviso.texto}</p>
           {t.aviso.traduccion && <p>{t.aviso.traduccion}</p>}
-          <p className="note">{t.aviso.fecha}</p>
+          <p className="note">{fecha ?? t.aviso.fecha}</p>
         </aside>
       )}
 
