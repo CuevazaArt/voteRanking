@@ -71,7 +71,14 @@ export type ThreadSummary = {
   support?: number;
   /** El candidato que va arriba hoy en su ranking: su dibujo representa al hilo. */
   face?: string | null;
+  /** ¿Espera que otra persona le conteste por primera vez? */
+  waiting?: boolean;
+  /** Si son los comentarios de un ranking, el que enseña su tarjeta. */
+  comment?: number | null;
 };
+
+/** Lo público de un hilo, para el título y la imagen de su enlace. */
+export type HiloCompartido = Pick<ThreadSummary, "id" | "kind" | "lang" | "title" | "author" | "ranking" | "face"> & { body: string };
 
 export type Post = {
   id: number;

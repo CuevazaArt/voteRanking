@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { Enlace, useTextos } from "@/components/Idioma";
 import PostuladoImagen from "@/components/PostuladoImagen";
 import { extracto } from "@/lib/comentarios";
+import { direccionDelHilo } from "@/lib/conversacion";
 import { HOJA } from "@/lib/emblema";
 import { ago, type ThreadKind, type ThreadSummary } from "@/lib/forum";
 import { colorFor } from "@/lib/palette";
@@ -56,20 +57,23 @@ export default function ThreadCard({ hilo: h, now, zona, nuevos }: {
 }) {
   const todos = useTextos();
   const t = todos.foro;
+  const deRanking = h.kind === "comments" && h.ranking !== null;
   return (
     <li className={h.hidden ? "thread-card is-hidden" : "thread-card"} style={{ "--accent": colorDelHilo(h) } as CSSProperties}>
       <span className="thread-face"><DibujoDelHilo hilo={h} size={72} /></span>
       <div className="thread-what">
         <p className="thread-tags">
           <span className={`kind kind-${h.kind}`}>{t.tipos[h.kind]}</span>
+          {h.waiting && <span className="thread-waiting">{t.lista.sinRespuesta}</span>}
           {nuevos > 0 && <span className="thread-new">{t.lista.nuevos(nuevos)}</span>}
           {h.locked && <span>{t.fila.cerrado}</span>}
           {h.hidden && <span>{t.fila.oculto}</span>}
         </p>
-        <h2 className="thread-title" lang={h.lang}>
-          <Enlace href={`/forum/thread/${h.id}`} className="stretched">{h.title}</Enlace>
+        {/* La tarjeta de los comentarios de un ranking lleva su pregunta, ya en el idioma de la página. */}
+        <h2 className="thread-title" lang={deRanking ? undefined : h.lang}>
+          <Enlace href={direccionDelHilo(h)} className="stretched">{deRanking ? h.ranking!.title : h.title}</Enlace>
         </h2>
-        {h.ranking && <p className="thread-where">{t.fila.en(h.ranking.title)}</p>}
+        {h.ranking && !deRanking && <p className="thread-where">{t.fila.en(h.ranking.title)}</p>}
         {h.excerpt && <p className="thread-excerpt" lang={h.lang}>{extracto(h.excerpt, 150)}</p>}
         <p className="thread-meta">
           <span className="thread-count">{t.fila.mensajes(h.post_count)}</span>

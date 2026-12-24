@@ -836,6 +836,21 @@ class Forum:
         " WHERE p.thread_id = t.id AND p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.pending_at IS NULL "
         " AND NOT " + BANNED_SQL.format(c="rm.chain", a="rm.address") + ") AS support"
     )
+    # Lo que cualquiera puede leer ahora mismo.
+    _PUBLIC = "{p}.hidden_at IS NULL AND {p}.deleted_at IS NULL AND {p}.pending_at IS NULL AND {p}.folded_at IS NULL"
+    # ¿Espera el mensaje `p` a que otra persona le conteste? En un comentario de
+    # ranking cuenta su rama; en un hilo, todo lo que se escribió después.
+    _UNANSWERED = (
+        "NOT EXISTS (SELECT 1 FROM forum_posts a WHERE a.thread_id = p.thread_id AND a.author_id <> p.author_id "
+        " AND (t.kind <> 'comments' OR a.branch_id = p.id) AND " + _PUBLIC.format(p="a") + ")"
+    )
+    # Hilos que esperan su primera respuesta: nadie más que su autor ha escrito.
+    _THREAD_WAITING = (
+        "(t.hidden_at IS NULL AND t.locked_at IS NULL AND EXISTS (SELECT 1 FROM forum_posts p WHERE p.thread_id = t.id "
+        " AND " + _PUBLIC.format(p="p") + " AND " + _UNANSWERED +
+        " AND CASE WHEN t.kind = 'comments' THEN p.branch_id IS NULL "
+        "     ELSE p.id = (SELECT min(f.id) FROM forum_posts f WHERE f.thread_id = t.id) END))"
+    )
     # El candidato que va arriba hoy en su ranking: su dibujo representa al hilo.
     _THREAD_FACE = (
         "(SELECT fn.slug::text FROM ranking_candidates rc JOIN nodes fn ON fn.id = rc.node_id "
@@ -883,25 +898,36 @@ class Forum:
                        posts_today=row["posts_today"], support=row["support"])
         if "face" in row:
             out["face"] = row["face"]
+        if "waiting" in row:
+            out["waiting"] = row["waiting"]
+            # En los comentarios de un ranking, cuál se enseña en su tarjeta.
+            out["comment"] = row["comment_id"]
         return out
 
     def threads(self, viewer: dict | None = None, kind: str | None = None,
                 community: str | None = None, ranking: str | None = None,
                 limit: int = 30, before_id: int | None = None, sort: str = "active", offset: int = 0,
-                now: datetime | None = None) -> list[dict]:
+                now: datetime | None = None, comments: bool = False, waiting: bool = False) -> list[dict]:
         """La lista de hilos, por actividad si no se pide otro orden. Los
         ocultos solo los ven los moderadores. Con `community` sin `ranking`,
         los de todos los rankings de esa comunidad. Las páginas van con
-        `offset`; `before_id` sigue para quien ya lo usaba."""
+        `offset`; `before_id` sigue para quien ya lo usaba.
+
+        Con `comments`, los comentarios de cada ranking salen también, en una
+        sola tarjeta por ranking con el más nuevo (o, con `waiting`, el más viejo
+        que nadie ha contestado). Los de un ranking archivado no: ya no se
+        comenta en él. Con `waiting`, solo lo que espera su primera respuesta."""
         where, args = ["TRUE"], []
         if not self._is_mod(viewer):
             where.append("t.hidden_at IS NULL")
         if kind:
             where.append("t.kind = %s")
             args.append(kind)
-        else:
-            # Los comentarios se leen en la página de su ranking, no como un hilo más.
+        elif not comments:
             where.append("t.kind <> 'comments'")
+        where.append("(t.kind <> 'comments' OR (shown.id IS NOT NULL AND r.status <> 'archived'))")
+        if waiting:
+            where.append(self._THREAD_WAITING)
         if community and ranking:
             where.append("c.slug = %s AND r.slug = %s")
             args += [community, ranking]
@@ -912,13 +938,38 @@ class Forum:
             where.append("t.id < %s")
             args.append(before_id)
         with self.pool.connection() as conn:
+            pick = f"p.branch_id IS NULL AND {self._UNANSWERED} ORDER BY p.id" if waiting else "TRUE ORDER BY p.id DESC"
             rows = conn.execute(
-                f"SELECT {self._THREAD_COLS}, {self._THREAD_GLANCE}, {self._THREAD_FACE} {self._THREAD_FROM} "
+                f"SELECT {self._THREAD_COLS}, {self._THREAD_GLANCE}, {self._THREAD_FACE}, "
+                f"{self._THREAD_WAITING} AS waiting, shown.id AS comment_id, shown.body AS comment_body, shown.lang AS comment_lang {self._THREAD_FROM} "
+                "LEFT JOIN LATERAL (SELECT p.id, left(p.body, 280) AS body, p.lang FROM forum_posts p "
+                f" WHERE t.kind = 'comments' AND p.thread_id = t.id AND {self._PUBLIC.format(p='p')} "
+                f" AND {pick} LIMIT 1) shown ON TRUE "
                 f"WHERE {' AND '.join(where)} "
                 f"ORDER BY {self.THREAD_SORTS.get(sort, self.THREAD_SORTS['active'])} LIMIT %s OFFSET %s",
                 (_now(now) - timedelta(days=1), *args, max(1, min(limit, 100)), max(0, offset)),
             ).fetchall()
+        for r in rows:
+            if r["comment_id"] is not None:
+                r["excerpt"], r["lang"] = r["comment_body"], r["comment_lang"]
         return [self._thread_out(r, viewer) for r in rows]
+
+    def shared_thread(self, thread_id: int) -> dict:
+        """Un hilo para su tarjeta al compartirlo: el título, cómo empieza y su ranking.
+
+        Solo si el mensaje que lo abre está a la vista de todos: oculto,
+        retirado, en espera o plegado por una falta, no tiene tarjeta. Los
+        comentarios de un ranking tienen la suya, uno por uno."""
+        with self.pool.connection() as conn:
+            row = conn.execute(
+                f"SELECT {self._THREAD_COLS}, {self._THREAD_FACE}, left(op.body, 400) AS opening {self._THREAD_FROM} "
+                "JOIN forum_posts op ON op.id = (SELECT min(f.id) FROM forum_posts f WHERE f.thread_id = t.id) "
+                f"WHERE t.id = %s AND t.kind <> 'comments' AND t.hidden_at IS NULL AND {self._PUBLIC.format(p='op')}",
+                (thread_id,)).fetchone()
+        if row is None:
+            raise ForumError(404, "not_found", "That thread doesn't exist or isn't public")
+        out = self._thread_out(row, None)
+        return {**{k: out[k] for k in ("id", "kind", "lang", "title", "author", "ranking", "face")}, "body": row["opening"]}
 
     def thread(self, thread_id: int, viewer: dict | None = None) -> dict:
         with self.pool.connection() as conn:
@@ -1218,7 +1269,7 @@ class Forum:
         ).fetchone()
 
     def comments(self, community: str, ranking: str, viewer: dict | None = None,
-                 limit: int = 20, before_id: int | None = None) -> dict:
+                 limit: int = 20, before_id: int | None = None, include: int | None = None) -> dict:
         """Los comentarios de un ranking, del más nuevo al más viejo.
 
         Leer no pide wallet. Un comentario oculto sigue en su lugar con un
@@ -1227,6 +1278,9 @@ class Forum:
 
         Las páginas cuentan comentarios que no contestan a otro; cada uno llega
         con todas sus respuestas, para que una conversación nunca salga partida.
+
+        `include` es un comentario al que alguien llega por su enlace: si no cae
+        en la página, su conversación viene además, y `included` dice cuál es.
         """
         limit = max(1, min(limit, COMMENTS_PAGE_MAX))
         with self.pool.connection() as conn:
@@ -1258,6 +1312,14 @@ class Forum:
             ).fetchall()
             out["more"] = len(rows) > limit
             rows = rows[:limit]
+            if include:
+                extra = conn.execute(
+                    f"SELECT {self._COMMENT_COLS} FROM forum_posts p JOIN forum_members m ON m.id = p.author_id "
+                    f"WHERE {where} AND p.id = (SELECT COALESCE(x.branch_id, x.id) FROM forum_posts x "
+                    "WHERE x.id = %s AND x.thread_id = p.thread_id)", (*args, include)).fetchone()
+                if extra is not None and extra["id"] not in {p["id"] for p in rows}:
+                    rows.append(extra)
+                    out["included"] = extra["id"]
             rows += conn.execute(
                 f"SELECT {self._COMMENT_COLS} FROM forum_posts p JOIN forum_members m ON m.id = p.author_id "
                 f"WHERE {where} AND p.branch_id = ANY(%s) ORDER BY p.id DESC",

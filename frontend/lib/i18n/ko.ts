@@ -956,6 +956,7 @@ export const KO: Textos = {
       etiqueta: "스레드 종류",
       todo: "전체",
       discussion: "대화",
+      comments: "랭킹 댓글",
       nomination: "후보 추천",
       ranking_proposal: "랭킹 제안",
     },
@@ -973,7 +974,6 @@ export const KO: Textos = {
     cargandoHilos: "스레드 불러오는 중…",
     vacio: "여기에는 아직 스레드가 없어요.",
     vacioDentro: "위 버튼으로 첫 스레드를 열어 보세요.",
-    vacioFuera: "지갑으로 로그인해서 첫 스레드를 열어 보세요.",
     fila: {
       en: (ranking: string) => `랭킹: ${ranking}`,
       mensajes: (n: number) => `메시지 ${cuenta(n, "개")}`,
@@ -1005,11 +1005,9 @@ export const KO: Textos = {
       entrar: "지갑으로 로그인",
       para: {
         escribir: "글을 쓰려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
-        responder: "답글을 달려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
         postular: "후보를 추천하거나 응원하려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
         equipo: "운영팀이라면 로그인하세요. 읽기만 할 때는 필요 없어요.",
         bandeja: "메시지를 읽으려면 관리자 지갑으로 로그인하세요.",
-        comentar: "댓글을 달려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
       },
     },
     firma: {
@@ -1152,6 +1150,26 @@ export const KO: Textos = {
       too_big: "보내기에는 너무 커요.",
       bad_server: "심사위원실 서버가 알 수 없는 응답을 보냈어요.",
     } as Record<string, string>,
+    /** A la vista en la portada y junto a donde se escribe. */
+    reglas: {
+      titulo: "심사위원실 규칙",
+      lista: ["최애를 지켜 주세요.", "사람이 아니라 생각에 반박하세요.", "새로 온 사람을 반겨 주세요."],
+    },
+    /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
+    firmar: {
+      boton: "로그인하고 올리기",
+      nota: "먼저 쓰고 서명은 나중에 하세요. 글은 이 브라우저에 남고, 로그인한 뒤 버튼을 다시 누르기 전에는 공개되지 않아요.",
+      lista: "로그인했어요. 쓴 글도 그대로 있어요. 한 번 더 읽고 버튼을 누르면 올라가요.",
+      guardado: "쓰던 글을 이 브라우저에 보관했어요. 아직 올라가지 않았어요.",
+      descartar: "버리기",
+    },
+    /** El enlace de una conversación, al pegarlo en una red o un mensajero. */
+    compartir: {
+      /** `ranking` llega vacío si no es de ninguno. */
+      descripcion: (ranking: string) =>
+        ranking ? `voteRanking 심사위원실에서 "${ranking}"에 대해 나누는 대화예요.` : "voteRanking 심사위원실에서 나누는 대화예요.",
+      alt: (titulo: string) => `대화 "${titulo}" 카드`,
+    },
     lista: {
       herramientas: "정렬과 필터",
       orden: "정렬",
@@ -1167,6 +1185,10 @@ export const KO: Textos = {
       mas: "스레드 더 보기",
       cargando: "스레드를 더 불러오는 중…",
       nadaAqui: "이 조건에 맞는 스레드가 없어요.",
+      /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
+      espera: "첫 답글을 기다리는 글",
+      sinRespuesta: "첫 답글을 남겨 보세요",
+      nadieEspera: "기다리는 사람이 없어요. 모든 대화에 답글이 있어요.",
     },
     conversacion: {
       herramientas: "스레드 둘러보기",

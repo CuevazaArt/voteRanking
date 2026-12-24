@@ -2,6 +2,7 @@
 import { useZonaLocal } from "@/components/Fecha";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useAsistente } from "@/components/AsistenteDePropuestas";
+import { favoritoVigente, hayBorrador, PieDePublicar, Reglas, useBorrador, useEntrada } from "@/components/Borrador";
 import { useFanArt } from "@/components/Fotos";
 import { ElegirFavorito } from "@/components/Favorito";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
@@ -16,8 +17,8 @@ import { pretty } from "@/lib/explorer";
 import { checkLength, LIMITS, type Candidato, type ThreadKind, type ThreadSummary } from "@/lib/forum";
 import { medir } from "@/components/Medicion";
 
-// Los comentarios de cada ranking se leen en su página, no aquí (docs/COMENTARIOS.md).
-const FILTERS: (Exclude<ThreadKind, "comments"> | "")[] = ["", "discussion", "nomination", "ranking_proposal"];
+// Los comentarios de cada ranking salen con una sola tarjeta, que lleva a su página (docs/COMENTARIOS.md).
+const FILTERS: (ThreadKind | "")[] = ["", "discussion", "comments", "nomination", "ranking_proposal"];
 const POR_PAGINA = 24;
 
 /** El ranking del que se quiere conversar, cuando se llega al foro desde su página. */
@@ -37,6 +38,9 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
   const [kind, setKind] = useState<ThreadKind | "">("");
   const [orden, setOrden] = useState<OrdenDeHilos>("active");
   const [tema, setTema] = useState("");
+  // Solo lo que nadie ha contestado. `sabeEsperar`: el lector sabe decirlo; uno anterior no.
+  const [espera, setEspera] = useState(false);
+  const [sabeEsperar, setSabeEsperar] = useState(false);
   const [temas, setTemas] = useState<TemaDelForo[]>([]);
   const [threads, setThreads] = useState<ThreadSummary[] | null>(null);
   const [hayMas, setHayMas] = useState(false);
@@ -49,7 +53,8 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
   const pedido = useRef(0);
 
   const pedir = useCallback((offset: number) => {
-    const query = new URLSearchParams({ sort: orden, limit: String(POR_PAGINA), lang: idioma });
+    const query = new URLSearchParams({ sort: orden, limit: String(POR_PAGINA), lang: idioma, comments: "1" });
+    if (espera) query.set("waiting", "1");
     if (offset) query.set("offset", String(offset));
     if (kind) query.set("kind", kind);
     if (sobre) {
@@ -57,7 +62,7 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
       query.set("ranking", sobre.ranking);
     } else if (tema) query.set("community", tema);
     return forumApi<ThreadSummary[]>(`threads?${query}`);
-  }, [kind, orden, tema, idioma, sobre?.community, sobre?.ranking]);
+  }, [kind, orden, tema, espera, idioma, sobre?.community, sobre?.ranking]);
 
   const load = useCallback(async () => {
     const mio = ++pedido.current;
@@ -66,6 +71,7 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
       const llegan = await pedir(0);
       if (mio !== pedido.current) return;
       setThreads(llegan);
+      if (llegan.some((h) => h.waiting !== undefined)) setSabeEsperar(true);
       setTemas((antes) => temasDe(llegan, antes, pretty, todos.localidad));
       setHayMas(llegan.length === POR_PAGINA);
       setNow(Date.now());
@@ -81,6 +87,9 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
   useEffect(() => {
     try { setVisitas(leerVisitas(localStorage.getItem(CLAVE_DE_VISITAS))); } catch { /* sin almacenamiento, sin marcas */ }
   }, []);
+  // Lo que quedó a medias en otra visita se encuentra abierto.
+  const clave = sobre ? `abrir:${sobre.community}/${sobre.ranking}` : "abrir";
+  useEffect(() => { if (hayBorrador(clave)) setEscribiendo(true); }, [clave]);
 
   async function mas() {
     if (!threads) return;
@@ -103,7 +112,7 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
 
   // El lector ya filtra por tema y ordena; uno anterior no, y aquí se completa.
   const visibles = threads && ordenarHilos(threads.filter((h) => !tema || h.ranking?.community === tema), orden);
-  const filtrado = Boolean(kind || tema);
+  const filtrado = Boolean(kind || tema || espera);
 
   return (
     <>
@@ -130,6 +139,7 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
 
       {available && (
         <>
+          <Reglas />
           <nav aria-label={t.filtros.etiqueta} className="forum-kinds">
             <ul className="chips">
               {FILTERS.map((f) => (
@@ -142,6 +152,11 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
             </ul>
           </nav>
           <div className="forum-tools" role="group" aria-label={t.lista.herramientas}>
+            {sabeEsperar && (
+              <button type="button" className="chip chip-waiting" aria-pressed={espera} onClick={() => setEspera(!espera)}>
+                {t.lista.espera}
+              </button>
+            )}
             <label>
               <span>{t.lista.orden}</span>
               <select value={orden} onChange={(e) => setOrden(e.target.value as OrdenDeHilos)}>
@@ -157,20 +172,18 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
                 </select>
               </label>
             )}
-            {member && (
-              <button type="button" aria-expanded={escribiendo} aria-controls="abrir-hilo" onClick={() => setEscribiendo(!escribiendo)}>
-                {escribiendo ? t.lista.cerrar : t.lista.abrir}
-              </button>
-            )}
+            <button type="button" className="forum-open" aria-expanded={escribiendo} aria-controls="abrir-hilo" onClick={() => setEscribiendo(!escribiendo)}>
+              {escribiendo ? t.lista.cerrar : t.lista.abrir}
+            </button>
           </div>
           {/* Se esconde sin borrarse: lo que alguien ya escribió sigue ahí al volver a abrirlo. */}
-          {member && <div id="abrir-hilo" hidden={!escribiendo}><NewThread onCreated={load} sobre={sobre} /></div>}
+          <div id="abrir-hilo" hidden={!escribiendo}><NewThread onCreated={load} sobre={sobre} clave={clave} /></div>
 
           {failure && <p className="sheet-error" role="alert">{failure}</p>}
           {visibles === null ? (
             <p className="note" aria-live="polite">{t.cargandoHilos}</p>
           ) : visibles.length === 0 ? (
-            !failure && <p className="note">{filtrado ? t.lista.nadaAqui : <>{t.vacio} {member ? t.vacioDentro : t.vacioFuera}</>}</p>
+            !failure && <p className="note">{espera ? t.lista.nadieEspera : filtrado ? t.lista.nadaAqui : <>{t.vacio} {t.vacioDentro}</>}</p>
           ) : (
             <ol className="thread-cards">
               {visibles.map((h) => <ThreadCard key={h.id} hilo={h} now={now} zona={zona} nuevos={nuevosEnHilo(h, visitas)} />)}
@@ -189,20 +202,20 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
   );
 }
 
-function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre }) {
+function NewThread({ onCreated, sobre, clave }: { onCreated: () => void; sobre?: Sobre; clave: string }) {
   const ligado = useTextos().permanencia.conversacion.ligado;
   const { revisando } = useTextos().asistente;
   const todos = useTextos().foro;
   const t = todos.nuevo;
   const idioma = useIdioma();
   const decir = useDecir();
-  const [kind, setKind] = useState<"discussion" | "ranking_proposal">("discussion");
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
+  const borrador = useBorrador(clave);
+  const entrada = useEntrada();
+  const { titulo: title = "", texto: body, tipo: kind = "discussion" } = borrador.valor;
+  const favorito = favoritoVigente(borrador.valor, sobre?.candidates ?? []);
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState<number | null>(null);
-  const [favorito, setFavorito] = useState("");
   const arte = useFanArt(() => setProblem(""));
 
   async function publicar(texto: { title: string; text: string }): Promise<number> {
@@ -211,8 +224,7 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
     const thread = await forumApi<{ id: number; posts: { id: number }[] }>("threads", {
       method: "POST", body: { kind, title: texto.title, body: texto.text, lang: idioma, ...liga },
     });
-    setTitle("");
-    setBody("");
+    borrador.limpiar();
     medir("forum_post");
     setProblem((await arte.subir(thread.posts[0].id)).problema ?? "");
     onCreated();
@@ -228,6 +240,7 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
       || checkLength(body, LIMITS.body, todos.campos.mensaje, todos.largo) || arte.falta();
     setProblem(check);
     if (check) return;
+    if (!entrada.dentro) return entrada.entrar();
     if (conAsistente) return asistente.enviar();
     setBusy(true);
     try {
@@ -246,20 +259,20 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
         <fieldset>
           <legend>{t.que}</legend>
           <label className="check"><input type="radio" name="kind" checked={kind === "discussion"}
-                 onChange={() => setKind("discussion")} /> {t.conversacion}</label>
+                 onChange={() => borrador.cambiar({ tipo: "discussion" })} /> {t.conversacion}</label>
           <label className="check"><input type="radio" name="kind" checked={kind === "ranking_proposal"}
-                 onChange={() => setKind("ranking_proposal")} /> {t.propuesta}</label>
+                 onChange={() => borrador.cambiar({ tipo: "ranking_proposal" })} /> {t.propuesta}</label>
         </fieldset>
         <label htmlFor="hilo-titulo">{t.campoTitulo}</label>
-        <input id="hilo-titulo" value={title} maxLength={LIMITS.title[1]} onChange={(e) => setTitle(e.target.value)}
+        <input id="hilo-titulo" value={title} maxLength={LIMITS.title[1]} onChange={(e) => borrador.cambiar({ titulo: e.target.value })}
                placeholder={kind === "ranking_proposal" ? t.ejemplo : ""} />
         <label htmlFor="hilo-mensaje">{t.campoMensaje}</label>
-        <textarea id="hilo-mensaje" rows={5} value={body} maxLength={LIMITS.body[1]} onChange={(e) => setBody(e.target.value)} />
+        <textarea id="hilo-mensaje" rows={5} value={body} maxLength={LIMITS.body[1]} onChange={(e) => borrador.cambiar({ texto: e.target.value })} />
         {kind === "ranking_proposal" && (
           <p className="note">{t.nota}</p>
         )}
         {sobre && kind === "discussion" && (
-          <ElegirFavorito id="hilo-favorito" candidatos={sobre.candidates ?? []} valor={favorito} onCambio={setFavorito} />
+          <ElegirFavorito id="hilo-favorito" candidatos={sobre.candidates ?? []} valor={favorito} onCambio={(favorito) => borrador.cambiar({ favorito })} />
         )}
         {sobre && kind === "discussion" && <p className="note">{ligado}</p>}
         {arte.campo}
@@ -269,7 +282,8 @@ function NewThread({ onCreated, sobre }: { onCreated: () => void; sobre?: Sobre 
             <Rico frase={t.publicado} con={{ ver: (texto) => <Enlace href={`/forum/thread/${created}`}>{texto}</Enlace> }} />
           </p>
         )}
-        <button type="submit" disabled={busy || asistente.ocupado}>{asistente.ocupado ? revisando : busy ? t.publicando : t.publicar}</button>
+        <PieDePublicar entrada={entrada} borrador={borrador} ocupado={busy || asistente.ocupado}
+                       publicar={t.publicar} publicando={asistente.ocupado ? revisando : t.publicando} />
         {conAsistente && asistente.panel}
       </form>
     </section>

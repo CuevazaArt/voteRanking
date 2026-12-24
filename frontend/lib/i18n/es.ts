@@ -992,6 +992,7 @@ export const ES = {
       etiqueta: "Tipo de hilo",
       todo: "Todo",
       discussion: "Conversaciones",
+      comments: "Comentarios de rankings",
       nomination: "Postulaciones",
       ranking_proposal: "Propuestas de ranking",
     },
@@ -1009,7 +1010,6 @@ export const ES = {
     cargandoHilos: "Cargando hilos…",
     vacio: "Todavía no hay hilos aquí.",
     vacioDentro: "Abre el primero con el botón de arriba.",
-    vacioFuera: "Entra con tu wallet para abrir el primero.",
     fila: {
       en: (ranking: string) => `en ${ranking}`,
       mensajes: (n: number) => cuenta(n, "mensaje", "mensajes"),
@@ -1042,11 +1042,9 @@ export const ES = {
       entrar: "Entrar con tu wallet",
       para: {
         escribir: "Entra para escribir. Para leer no hace falta.",
-        responder: "Entra para responder. Para leer no hace falta.",
         postular: "Entra para postular o apoyar. Para leer no hace falta.",
         equipo: "Entra si eres del equipo. Para leer no hace falta.",
         bandeja: "Entra con la wallet del admin para leer los mensajes.",
-        comentar: "Entra para comentar. Para leer no hace falta.",
       },
     },
     firma: {
@@ -1191,6 +1189,26 @@ export const ES = {
       bad_server: "El servidor de la Sala del jurado mandó una respuesta que no pudimos entender.",
     } as Record<string, string>,
     /** La lista de hilos: orden, filtro y lo que se ve de cada uno (docs/FORO_Y_CICLO.md, sección 8). */
+    /** A la vista en la portada y junto a donde se escribe. */
+    reglas: {
+      titulo: "Reglas de la casa",
+      lista: ["Defiende a tu favorito.", "Discute ideas, no a las personas.", "Recibe bien a quien llega."],
+    },
+    /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
+    firmar: {
+      boton: "Entra para publicar",
+      nota: "Escribe primero y firma después. Tu texto se queda en este navegador y nada sale hasta que entres y pulses el botón otra vez.",
+      lista: "Ya entraste y tu texto sigue aquí. Léelo una vez más y pulsa el botón para publicarlo.",
+      guardado: "Guardamos en este navegador lo que escribiste. Todavía no se publica.",
+      descartar: "Descartarlo",
+    },
+    /** El enlace de una conversación, al pegarlo en una red o un mensajero. */
+    compartir: {
+      /** `ranking` llega vacío si no es de ninguno. */
+      descripcion: (ranking: string) =>
+        ranking ? `Una conversación sobre «${ranking}» en la Sala del jurado de voteRanking.` : "Una conversación en la Sala del jurado de voteRanking.",
+      alt: (titulo: string) => `Tarjeta con la conversación «${titulo}»`,
+    },
     lista: {
       herramientas: "Ordenar y filtrar",
       orden: "Ordenar por",
@@ -1206,6 +1224,10 @@ export const ES = {
       mas: "Ver más hilos",
       cargando: "Cargando más hilos…",
       nadaAqui: "Ningún hilo coincide con este filtro.",
+      /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
+      espera: "Esperan su primera respuesta",
+      sinRespuesta: "Sé quien conteste primero",
+      nadieEspera: "Nadie está esperando: todas las conversaciones tienen respuesta.",
     },
     /** Seguir una conversación: ramas de respuestas, orden y lo nuevo desde la última visita. */
     conversacion: {

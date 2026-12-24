@@ -32,6 +32,7 @@ import type {
   View,
 } from "./types";
 import type { ComentarioCompartido } from "./comentarios";
+import type { HiloCompartido } from "./forum";
 import type { Medida, Periodo, TablaDeFans } from "./fans";
 import type { WalletVotes } from "./misVotos";
 import { emptyStatus, type VoteVerdict, type WalletStatus } from "./vote";
@@ -253,3 +254,7 @@ export async function fetchVoteVerdict(chain: string, txHash: string): Promise<V
 /** Un comentario público, para su página de compartir y su imagen (docs/COMENTARIOS.md). */
 export const fetchComment = (id: number, lang?: string) =>
   getOrMissing<ComentarioCompartido>(conIdioma(`/foro/comentarios/${id}`, lang), () => null);
+
+/** Lo público de un hilo, para el título y la imagen de su enlace. Con un lector anterior, null. */
+export const fetchThreadCard = (id: number, lang?: string) =>
+  getOrMissing<HiloCompartido>(conIdioma(`/foro/hilos/${id}/tarjeta`, lang), () => null);

@@ -3,6 +3,7 @@ import { useZonaLocal } from "@/components/Fecha";
 import {
   useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode,
 } from "react";
+import { favoritoVigente, PieDePublicar, respuestaGuardada, useBorrador, useEntrada } from "@/components/Borrador";
 import BotonDeReporte, { NotaDeReporte } from "@/components/BotonDeReporte";
 import { CampoDeRespuesta, ContestaA, Respuestas, useRecorrido, type Recorrido } from "@/components/Conversacion";
 import { Bandos, colorDelFavorito, Defiende, ElegirFavorito } from "@/components/Favorito";
@@ -61,6 +62,8 @@ export default function ForumThread({ id }: { id: number }) {
   const [nuevos, setNuevos] = useState<number[]>([]);
   const [paso, setPaso] = useState(0); // cuántos de los nuevos ya se recorrieron
   const [contestando, setContestando] = useState<number | null>(null);
+  // La respuesta que quedó a medias en otra visita: su campo se abre solo, sin llevarse el foco.
+  const [aMedias, setAMedias] = useState<number | null>(null);
   const [aviso, setAviso] = useState("");
   // undefined: todavía no se sabe; null: es la primera visita.
   const antes = useRef<number | null | undefined>(undefined);
@@ -79,6 +82,9 @@ export default function ForumThread({ id }: { id: number }) {
         antes.current = previo;
         // Un enlace a un mensaje (#m12): los mensajes llegan después que la página.
         pendiente.current = Number(/^#m(\d{1,12})$/.exec(location.hash)?.[1]) || null;
+        const media = respuestaGuardada(`hilo:${id}`);
+        setAMedias(media);
+        setContestando(media);
       }
       setThread(llega);
       setNuevos(nuevosDesde(llega.posts, antes.current));
@@ -113,7 +119,7 @@ export default function ForumThread({ id }: { id: number }) {
   const candidatos = thread.candidates ?? [];
   // Un lector anterior no sabe de reacciones: tampoco se ofrece ordenar por ellas.
   const ordenes = ORDENES_DE_RAMAS.filter((o) => o !== "apoyadas" || thread.posts.some((p) => p.support !== undefined));
-  const responde = abierto && Boolean(member) && admiteRespuestas(thread.posts);
+  const responde = abierto && admiteRespuestas(thread.posts);
 
   function siguienteNuevo() {
     // Se recorren en el orden en que se ven, no en el que llegaron.
@@ -136,9 +142,9 @@ export default function ForumThread({ id }: { id: number }) {
       key={post.id} post={post} now={now} thread={thread} presenta={Boolean(extra.presenta)} onChange={load}
       nuevo={marcados.has(post.id)} recorrido={recorrido}
       reacciona={abierto && Boolean(member) && !post.mine && contestable(post)}
-      responder={responde && !extra.presenta && contestable(post) ? () => { setAviso(""); setContestando(post.id); } : undefined}
-      campo={contestando === post.id && (
-        <CampoDeRespuesta a={post} ruta={`threads/${thread.id}/posts`} limite={LIMITS.body} medida="forum_post" candidatos={candidatos}
+      responder={responde && !extra.presenta && contestable(post) ? () => { setAviso(""); setAMedias(null); setContestando(post.id); } : undefined}
+      campo={responde && contestando === post.id && contestable(post) && (
+        <CampoDeRespuesta a={post} clave={`hilo:${thread.id}:m${post.id}`} enfocar={aMedias !== post.id} ruta={`threads/${thread.id}/posts`} limite={LIMITS.body} medida="forum_post" candidatos={candidatos}
                           onListo={(n) => void publicada(n)} onCancelar={() => setContestando(null)} />
       )}
     />
@@ -196,7 +202,7 @@ export default function ForumThread({ id }: { id: number }) {
             {todoPlegado ? c.desplegarTodo : c.plegarTodo}
           </button>
         )}
-        {abierto && member && <a className="thread-answer" href="#respuesta">{c.responderAlHilo}</a>}
+        {abierto && <a className="thread-answer" href="#respuesta">{c.responderAlHilo}</a>}
       </div>
       <p role="status" className="sr-only">{aviso}</p>
 
@@ -217,10 +223,8 @@ export default function ForumThread({ id }: { id: number }) {
         <p className="note">{t.notaOculto}</p>
       ) : thread.locked ? (
         <p className="note">{t.notaCerrado}</p>
-      ) : member ? (
-        <Reply threadId={thread.id} candidatos={candidatos} onSent={(n) => void publicada(n)} />
       ) : (
-        <ForumDoor para="responder" />
+        <Reply threadId={thread.id} candidatos={candidatos} onSent={(n) => void publicada(n)} />
       )}
     </>
   );
@@ -467,8 +471,10 @@ function Reply({ threadId, candidatos, onSent }: { threadId: number; candidatos:
   const t = todos.hilo.responder;
   const idioma = useIdioma();
   const decir = useDecir();
-  const [body, setBody] = useState("");
-  const [favorito, setFavorito] = useState("");
+  const borrador = useBorrador(`hilo:${threadId}`);
+  const entrada = useEntrada();
+  const body = borrador.valor.texto;
+  const favorito = favoritoVigente(borrador.valor, candidatos);
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
   const arte = useFanArt(() => setProblem(""));
@@ -478,12 +484,13 @@ function Reply({ threadId, candidatos, onSent }: { threadId: number; candidatos:
     const check = checkLength(body, LIMITS.body, todos.campos.respuesta, todos.largo) || arte.falta();
     setProblem(check);
     if (check) return;
+    if (!entrada.dentro) return entrada.entrar();
     setBusy(true);
     try {
       const nuevo = await forumApi<{ id: number }>(`threads/${threadId}/posts`, {
         method: "POST", body: { body, lang: idioma, ...(favorito && { backs: favorito }) },
       });
-      setBody("");
+      borrador.limpiar();
       medir("forum_post");
       setProblem((await arte.subir(nuevo.id)).problema ?? "");
       onSent(nuevo.id);
@@ -497,11 +504,11 @@ function Reply({ threadId, candidatos, onSent }: { threadId: number; candidatos:
   return (
     <form className="card forum-form" onSubmit={submit} noValidate>
       <label htmlFor="respuesta"><strong>{todos.conversacion.responderAlHilo}</strong></label>
-      <textarea id="respuesta" rows={4} value={body} maxLength={LIMITS.body[1]} onChange={(e) => setBody(e.target.value)} />
-      <ElegirFavorito id="respuesta-favorito" candidatos={candidatos} valor={favorito} onCambio={setFavorito} />
+      <textarea id="respuesta" rows={4} value={body} maxLength={LIMITS.body[1]} onChange={(e) => borrador.cambiar({ texto: e.target.value })} />
+      <ElegirFavorito id="respuesta-favorito" candidatos={candidatos} valor={favorito} onCambio={(favorito) => borrador.cambiar({ favorito })} />
       {arte.campo}
       {problem && <p className="sheet-error" role="alert">{problem}</p>}
-      <button type="submit" disabled={busy}>{busy ? t.publicando : t.publicar}</button>
+      <PieDePublicar entrada={entrada} borrador={borrador} ocupado={busy} publicar={t.publicar} publicando={t.publicando} />
     </form>
   );
 }
