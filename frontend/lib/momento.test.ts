@@ -45,9 +45,9 @@ test("los votos de hoy se cuentan por día, en este navegador", () => {
 
 test("lo que ganó: las piezas que subieron, las terminadas primero", () => {
   // La bóveda tiene cuatro etapas y el gatito nueve: la misma etapa 4 es el final de una y la mitad del otro.
-  const antes = estanteria({ evolve: { stage: 3, steps: 7 }, arrive: { stage: 1, steps: 4 }, open: { stage: 3, steps: 9 } });
+  const antes = estanteria({ evolve: { stage: 3, steps: 15 }, arrive: { stage: 1, steps: 8 }, open: { stage: 3, steps: 9 } });
   const despues = estanteria({
-    evolve: { stage: 4, steps: 8, next: { stage: 5, at: 11, missing: 3 } }, arrive: { stage: 2, steps: 5, next: { stage: 3, at: 12, missing: 7 } },
+    evolve: { stage: 4, steps: 16, next: { stage: 5, at: 21, missing: 5 } }, arrive: { stage: 2, steps: 9, next: { stage: 3, at: 14, missing: 5 } },
     open: { stage: 4, steps: 10, next: null },
   }, [SELLO]);
   const premio = premioDelVoto(antes, despues, AQUI);
@@ -56,7 +56,7 @@ test("lo que ganó: las piezas que subieron, las terminadas primero", () => {
   assert.equal(premio.completo, true);
   assert.equal(premio.avance, null);
   // Sin la bóveda nada se terminó: el gatito en su etapa 4 va a medio camino.
-  const sinBoveda = estanteria({ evolve: { stage: 4, steps: 8, next: { stage: 5, at: 11, missing: 3 } }, arrive: { stage: 1, steps: 4 }, open: { stage: 3, steps: 9 } });
+  const sinBoveda = estanteria({ evolve: { stage: 4, steps: 16, next: { stage: 5, at: 21, missing: 5 } }, arrive: { stage: 1, steps: 8 }, open: { stage: 3, steps: 9 } });
   assert.equal(premioDelVoto(antes, sinBoveda, AQUI).completo, false);
   // Primer voto en este tema: llega su sello.
   assert.equal(premio.sello?.candidate, "python");
@@ -66,12 +66,12 @@ test("lo que ganó: las piezas que subieron, las terminadas primero", () => {
 });
 
 test("si nada subió no dice que no ganó: enseña la pieza que quedó más cerca", () => {
-  const antes = estanteria({ evolve: { stage: 2, steps: 5, next: { stage: 3, at: 8, missing: 3 } }, arrive: { stage: 1, steps: 1, next: { stage: 2, at: 5, missing: 4 } } }, [SELLO]);
-  const despues = estanteria({ evolve: { stage: 2, steps: 6, next: { stage: 3, at: 8, missing: 2 } }, arrive: { stage: 1, steps: 1, next: { stage: 2, at: 5, missing: 4 } } }, [SELLO]);
+  const antes = estanteria({ evolve: { stage: 2, steps: 7, next: { stage: 3, at: 11, missing: 4 } }, arrive: { stage: 1, steps: 1, next: { stage: 2, at: 9, missing: 8 } } }, [SELLO]);
+  const despues = estanteria({ evolve: { stage: 2, steps: 8, next: { stage: 3, at: 11, missing: 3 } }, arrive: { stage: 1, steps: 1, next: { stage: 2, at: 9, missing: 8 } } }, [SELLO]);
   const premio = premioDelVoto(antes, despues, AQUI);
   assert.deepEqual(premio.subieron, []);
-  assert.deepEqual(premio.avance, { piece: "evolve", stage: 2, next: { stage: 3, at: 8, missing: 2 }, antes: 5, ahora: 6 });
-  // Lo que se le dice no lleva números: del paso 3 al 8, con 6 va a medias.
+  assert.deepEqual(premio.avance, { piece: "evolve", stage: 2, next: { stage: 3, at: 11, missing: 3 }, antes: 7, ahora: 8 });
+  // Lo que se le dice no lleva números: del paso 6 al 11, con 8 va a medias.
   assert.equal(pistaDelAvance(premio.avance!), "medio");
   assert.equal(premio.sello, null);
   assert.equal(premio.completo, false);
@@ -85,7 +85,7 @@ test("si nada subió no dice que no ganó: enseña la pieza que quedó más cerc
 test("sin la estantería de antes, cuenta lo que se ganó hace un momento", () => {
   const ahora = Date.parse("2026-12-22T00:30:00Z");
   const despues = estanteria({
-    evolve: { stage: 3, steps: 8, reached: [
+    evolve: { stage: 3, steps: 11, reached: [
       { stage: 1, at: "2026-12-01T00:00:00Z", topic: null }, { stage: 2, at: "2026-12-10T00:00:00Z", topic: null },
       { stage: 3, at: "2026-12-22T00:29:40Z", topic: null },
     ] },

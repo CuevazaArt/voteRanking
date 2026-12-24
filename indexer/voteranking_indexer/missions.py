@@ -18,6 +18,9 @@ Los números viven todos en `misiones.json`. Aquí está cómo se cuenta:
 3b. Cada pieza tiene su propio número de etapas, de 4 a 9, y la página no dice
    cuántas ni en qué se convierte (palabras del fundador, 22 de diciembre de
    2026: "debe ser secreto ... debe ser misterioso").
+3c. Entre una etapa y la siguiente van 5 pasos o más en las piezas que pueden
+   sumar uno con cada voto (palabras del fundador, 24 de diciembre de 2026:
+   "por lo menos unos 5 votos"). docs/MISIONES.md, "El ritmo".
 4. La única memoria son `fan_stages`, las etapas ya vistas, como piso, y
    `fan_seals`, los sellos ya vistos, por si la red de pruebas se reinicia.
 
