@@ -28,9 +28,12 @@ export const FAMILIA_COREANA = "Noto Sans KR";
 /** El orden de búsqueda de letras para el estilo `fontFamily` de la imagen. */
 export const PILA_DE_LETRAS = `"${FAMILIA_DE_TITULOS}", "${FAMILIA_JAPONESA}", "${FAMILIA_COREANA}", sans-serif`;
 
-/** Cada letra distinta una sola vez: así la dirección de la petición queda corta. */
+/**
+ * Cada letra distinta una sola vez: así la dirección de la petición queda corta. Los diez números van
+ * siempre: si no, cada voto nuevo cambiaba la petición y la imagen volvía a esperar a Google.
+ */
 export function letrasUnicas(texto: string): string {
-  return [...new Set([...texto.replace(/\s/g, "")])].sort().join("");
+  return [...new Set([...`${texto.replace(/\s/g, "")}0123456789`])].sort().join("");
 }
 
 /** La dirección de Google Fonts que entrega solo esas letras de esa familia y ese peso. */

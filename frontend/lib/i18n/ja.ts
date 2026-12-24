@@ -2303,6 +2303,7 @@ export const JA: Textos = {
     /** `{nombre}` es el candidato del que se habla y `{rival}` el que tiene enfrente. */
     rivalidad: {
       lider: (ventaja: number) => `{nombre}が首位です。{rival}に${votos(ventaja)}差をつけています。`,
+      liderDeTodos: (ventaja: number) => `{nombre}が首位です。ほかの全候補に${votos(ventaja)}差をつけています。`,
       empate: (puesto: number, otros: number) => (otros === 1
         ? `{nombre}は{rival}と${lugar(puesto)}で並んでいます。1票で決まります。`
         : `{nombre}はほか${numero(otros)}候補と${lugar(puesto)}で並んでいます。1票で決まります。`),
@@ -2315,6 +2316,8 @@ export const JA: Textos = {
       },
       carrera: (faltan: number, puesto: number) =>
         `いちばんの接戦：{persigue}は${lugar(puesto)}の{lider}まであと${votos(faltan)}です。`,
+      carreraDeVarios: (cuantos: number, faltan: number, puesto: number) =>
+        `いちばんの接戦：${numero(cuantos)}候補が${lugar(puesto)}の{lider}まであと${votos(faltan)}です。`,
       carreraEmpate: (puesto: number) => `${lugar(puesto)}は{a}と{b}が同率です。1票で決まります。`,
     },
     siguiente: {

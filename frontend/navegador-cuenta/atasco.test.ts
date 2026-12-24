@@ -336,6 +336,26 @@ test("recargar con el voto ya firmado lo retoma: no se pide otro pago", async ()
   }
 });
 
+test("volver con el voto ya contado y Xaman sin contestar: se confirma, sin un aviso de error", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true });
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    await votar(pagina);
+    await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
+    m.solicitudes[0].txid = "TX1";
+    m.votos.push(m.solicitudes[0]);
+    await contexto.route("https://xumm.app/api/**", (ruta) => ruta.fulfill({ status: 503, headers: CORS }));
+    await pagina.reload({ waitUntil: "load" });
+    await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
+    assert.equal(await hoja(pagina).getByText("couldn't check").count(), 0);
+    assert.equal(m.solicitudes.length, 1);
+    await pagina.screenshot({ path: `${CAPTURAS}espera-volver-ya-contado.png` });
+  } finally {
+    await contexto.close();
+  }
+});
+
 test("cancelar la firma, o cerrar la hoja, la cancela también en Xaman", async () => {
   const { m, contexto, pagina } = await visita({ dentro: true, celular: false });
   try {

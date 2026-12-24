@@ -1,13 +1,14 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { VOTO_A_LA_VISTA_MS } from "@/lib/alDia";
 import { fetchVoteVerdict, fetchWalletStatus } from "@/lib/api";
 import { alCambiarElVoto, avisarVoto } from "@/lib/hojaDeLaBarra";
 import { withPlaces } from "@/lib/places";
 import { onPracticeChange, readPractice, writePractice } from "@/lib/practice";
 import type { RankingRow } from "@/lib/types";
 import {
-  emptyStatus, pagoNuevo, practiceStatus, practiceVote, verdictFromStatus, withPracticeVotes,
+  emptyStatus, pagoDelVotoLibre, pagoNuevo, practiceStatus, practiceVote, verdictFromStatus, withPracticeVotes,
   type PracticeRules, type PracticeVote, type WalletStatus,
 } from "@/lib/vote";
 import { esperarVeredicto, NO_ENTRO, resultadoDe, type Resultado } from "@/lib/veredicto";
@@ -139,6 +140,8 @@ export function useVotar({ galaxy, topic, rows, season, costUnit, priceScale, co
     await refreshAtMost(refresh);
     if (final && final !== NO_ENTRO) {
       router.refresh(); // la tabla y las gráficas, con el voto nuevo
+      // Si alguien abrió el tema segundos antes, esa lectura todavía no lo trae: se mira otra vez.
+      setTimeout(() => router.refresh(), VOTO_A_LA_VISTA_MS);
       avisar();
     }
     return final;
@@ -150,6 +153,11 @@ export function useVotar({ galaxy, topic, rows, season, costUnit, priceScale, co
     account ? pagoNuevo(before, await fetchWalletStatus(topic, account, chainId, conSesion), candidate) : null
   ), [account, topic, chainId, conSesion]);
 
+  // Y al retomar uno en una página recién abierta: ¿el voto sin precio ya está ahí?
+  const contado = useCallback(async (candidate: string): Promise<string | null> => (
+    account ? pagoDelVotoLibre(await fetchWalletStatus(topic, account, chainId, conSesion), candidate) : null
+  ), [account, topic, chainId, conSesion]);
+
   const resuelto = useCallback(async (txid: string, limite: number | null) => resultadoDe(await fetchVoteVerdict(chainId, txid), limite), [chainId]);
 
   return {
@@ -158,7 +166,7 @@ export function useVotar({ galaxy, topic, rows, season, costUnit, priceScale, co
     sabido: remote !== null,
     /** Lo que la hoja del voto (VoteSheet) necesita, tal cual. */
     paraLaHoja: {
-      status, statusKnown: remoteKnown, now, confirm, resuelto,
+      status, statusKnown: remoteKnown, now, confirm, contado, resuelto,
       statusReady: !account || Boolean(practice) || remote !== null || !remoteKnown,
       visto: remote ? visto : undefined,
     },

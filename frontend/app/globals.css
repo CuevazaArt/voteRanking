@@ -1246,7 +1246,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 
 .forum-form { display: grid; gap: 6px; max-width: 70ch; margin: 14px 0; }
 .forum-form label { font-weight: 600; margin-top: 6px; }
-.forum-form input, .forum-form textarea, .forum-form select, .account-row input, .age-field {
+.forum-form input, .forum-form textarea, .forum-form select, .account-row input, .frase-fila input, .age-field {
   font: inherit; color: var(--text); background: rgba(0, 0, 0, 0.35);
   border: 1px solid var(--line-campo); border-radius: 10px; padding: 10px 12px; min-height: 44px;
 }
@@ -2652,7 +2652,7 @@ span.reaction { min-height: 32px; }
 }
 .camara-marca[data-votado] { z-index: 2; padding: 4px 7px 5px; font-size: 1rem; box-shadow: 0 0 26px rgba(255, 181, 46, 0.55); }
 .camara-marca::after {
-  content: ""; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--gold); border-bottom: 0;
+  content: ""; position: absolute; left: calc(50% + var(--punta, 0px)); top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--gold); border-bottom: 0;
 }
 .camara-vista[data-lejos] .camara-marca { opacity: 1; }
 .camara-vista[data-lejos] .cinta-mia { visibility: hidden; }

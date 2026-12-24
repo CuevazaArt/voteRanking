@@ -2371,6 +2371,7 @@ export const ES = {
     /** `{nombre}` es el candidato del que se habla y `{rival}` el que tiene enfrente. */
     rivalidad: {
       lider: (ventaja: number) => `{nombre} va en primer lugar, con ${votos(ventaja)} de ventaja sobre {rival}.`,
+      liderDeTodos: (ventaja: number) => `{nombre} va en primer lugar, con ${votos(ventaja)} de ventaja sobre los demás.`,
       empate: (puesto: number, otros: number) => (otros === 1
         ? `{nombre} empata en el ${lugar(puesto)} lugar con {rival}: un voto rompe el empate.`
         : `{nombre} empata en el ${lugar(puesto)} lugar con otros ${numero(otros)}: un voto rompe el empate.`),
@@ -2385,6 +2386,8 @@ export const ES = {
       /** La carrera más cerrada de la tabla. `{persigue}`, `{lider}`, `{a}` y `{b}` son nombres. */
       carrera: (faltan: number, puesto: number) =>
         `La carrera más cerrada: {persigue} está a ${votos(faltan)} de alcanzar a {lider} en el ${lugar(puesto)} lugar.`,
+      carreraDeVarios: (cuantos: number, faltan: number, puesto: number) =>
+        `La carrera más cerrada: ${numero(cuantos)} candidatos están a ${votos(faltan)} de alcanzar a {lider} en el ${lugar(puesto)} lugar.`,
       carreraEmpate: (puesto: number) => `Empate en el ${lugar(puesto)} lugar entre {a} y {b}: un voto lo rompe.`,
     },
     /** En la hoja del voto, cuando el voto queda confirmado. */

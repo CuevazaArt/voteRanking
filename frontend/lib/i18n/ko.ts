@@ -2316,6 +2316,7 @@ export const KO: Textos = {
     /** `{nombre}` es el candidato del que se habla y `{rival}` el que tiene enfrente. Sin partículas pegadas a los nombres. */
     rivalidad: {
       lider: (ventaja: number) => `{nombre}: 1위예요. {rival}보다 ${votos(ventaja)} 앞서 있어요.`,
+      liderDeTodos: (ventaja: number) => `{nombre}: 1위예요. 다른 모든 후보보다 ${votos(ventaja)} 앞서 있어요.`,
       empate: (puesto: number, otros: number) => (otros === 1
         ? `{nombre}: 공동 ${lugar(puesto)}예요(상대: {rival}). 한 표면 순위가 갈려요.`
         : `{nombre}: 다른 후보 ${cuenta(otros, "개")}와 공동 ${lugar(puesto)}예요. 한 표면 순위가 갈려요.`),
@@ -2328,6 +2329,8 @@ export const KO: Textos = {
       },
       carrera: (faltan: number, puesto: number) =>
         `가장 치열한 승부: {persigue}, ${lugar(puesto)} {lider}까지 ${votos(faltan)} 남았어요.`,
+      carreraDeVarios: (cuantos: number, faltan: number, puesto: number) =>
+        `가장 치열한 승부: 후보 ${numero(cuantos)}명, ${lugar(puesto)} {lider}까지 ${votos(faltan)} 남았어요.`,
       carreraEmpate: (puesto: number) => `공동 ${lugar(puesto)}: {a} 대 {b}. 한 표로 갈려요.`,
     },
     siguiente: {

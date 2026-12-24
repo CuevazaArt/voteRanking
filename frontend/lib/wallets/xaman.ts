@@ -276,7 +276,7 @@ export const xaman: WalletConnector = {
     this.forget?.();
   },
 
-  async signVote({ chain, projectAccount, galaxy, topic, candidate, amount, move }, alPedir, { signal, seen, settled, opened, dispatched, resumeOnly } = {}) {
+  async signVote({ chain, projectAccount, galaxy, topic, candidate, amount, move }, alPedir, { signal, seen, settled, opened, dispatched, resumeOnly, unanswered } = {}) {
     return firmar(chain, {
       tx: {
         TransactionType: "Payment",
@@ -286,7 +286,7 @@ export const xaman: WalletConnector = {
         LastLedgerSequence: LEDGERS_PARA_ENTRAR,
       },
       ranura: "voto", voto: { galaxy, topic, candidate, move: Boolean(move) }, monto: amount, regreso: regreso(),
-    }, { alPedir, alAbrir: opened, alEnviar: dispatched, corte: signal, visto: seen, resuelto: settled, soloRetomar: resumeOnly });
+    }, { alPedir, alAbrir: opened, alEnviar: dispatched, corte: signal, visto: seen, resuelto: settled, soloRetomar: resumeOnly, alNoSaber: unanswered });
   },
 
   pendingVote(cuenta) {

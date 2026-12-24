@@ -51,6 +51,8 @@ export type SignExtras = {
   dispatched?: (result: string, server?: string) => void;
   /** Solo retoma la solicitud que quedó en camino; si ya se cerró, no crea otra. */
   resumeOnly?: boolean;
+  /** La wallet no contestó cómo va la solicitud en camino, y por qué. */
+  unanswered?: (why: string) => void;
 };
 
 /** Lo que puede fallar en una wallet. La frase para la persona vive en el

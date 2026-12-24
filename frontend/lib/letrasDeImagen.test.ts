@@ -13,8 +13,9 @@ const HOJA = `@font-face {
 }`;
 
 test("cada letra va una sola vez y sin espacios", () => {
-  assert.equal(letrasUnicas("hola  hola"), "ahlo");
-  assert.equal(letrasUnicas("日本 日本"), "日本".split("").sort().join(""));
+  assert.equal(letrasUnicas("hola  hola"), "0123456789ahlo");
+  assert.equal(letrasUnicas("日本 日本"), ["日", "本"].sort().reduce((s, l) => s + l, "0123456789"));
+  assert.equal(letrasUnicas("1 voto"), letrasUnicas("20 voto"), "un voto más no cambia lo que se pide");
 });
 
 test("la dirección pide la familia, el peso y solo esas letras", () => {
