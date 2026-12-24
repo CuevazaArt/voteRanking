@@ -79,7 +79,7 @@ El lema (`description`) y el texto alternativo ya están escritos (`"textos": "l
 `indexer/voteranking_indexer/postulado.py` revisa un catálogo antes de cargarlo: slugs, clases, relaciones sin ciclos, dimensiones bien atadas a su general, al menos 2 candidatos por ranking, límites de título y lema, y que un postulado `listo` tenga lema, texto alternativo y ningún aviso pendiente.
 
 ```
-python -m voteranking_indexer check ../data/catalogos/cripto-y-codigo.json ../data/catalogos/opinion-general.json
+python -m voteranking_indexer check voteranking_indexer/fundacion/cripto-y-codigo.json voteranking_indexer/fundacion/opinion-general.json
 ```
 
 `check` no necesita base. `seed` corre la misma revisión y no carga nada si encuentra problemas.

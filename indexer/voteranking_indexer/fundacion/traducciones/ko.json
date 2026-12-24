@@ -1,0 +1,1973 @@
+{
+ "_nota": "El catálogo fundador, traducido. Borrador sin revisión nativa: el equipo lo corrige o lo aprueba en Moderación. Lo que no está aquí se escribe igual que en inglés (nombres propios).",
+ "model": "Claude (borrador del 2026-12-17, sin revisión nativa)",
+ "source_lang": "en",
+ "reviewed": {},
+ "texts": {
+  "Which category matters most to you?": {
+   "ko": "어떤 카테고리가 가장 중요한가요?"
+  },
+  "Every category holds its own topics. Here the categories compete with each other, and whichever finishes on top wins the season.": {
+   "ko": "카테고리마다 고유한 주제가 있어요. 여기서는 카테고리끼리 겨루고, 맨 위에서 끝나는 카테고리가 시즌 우승이에요."
+  },
+  "Languages": {
+   "ko": "언어"
+  },
+  "The craft of programming": {
+   "ko": "프로그래머의 일"
+  },
+  "Blockchain ideas": {
+   "ko": "블록체인 아이디어"
+  },
+  "History of computing": {
+   "ko": "컴퓨팅의 역사"
+  },
+  "Programming languages": {
+   "ko": "프로그래밍 언어"
+  },
+  "Systems languages": {
+   "ko": "시스템 언어"
+  },
+  "Web languages": {
+   "ko": "웹 언어"
+  },
+  "Functional languages": {
+   "ko": "함수형 언어"
+  },
+  "General-purpose languages": {
+   "ko": "범용 언어"
+  },
+  "Veteran languages": {
+   "ko": "베테랑 언어"
+  },
+  "Smart contract languages": {
+   "ko": "스마트 컨트랙트 언어"
+  },
+  "Tools": {
+   "ko": "도구"
+  },
+  "Programmer culture": {
+   "ko": "개발자 문화"
+  },
+  "Cryptography": {
+   "ko": "암호학"
+  },
+  "Consensus": {
+   "ko": "합의 알고리즘"
+  },
+  "Crypto culture": {
+   "ko": "크립토 문화"
+  },
+  "Machines": {
+   "ko": "기계"
+  },
+  "Algorithms": {
+   "ko": "알고리즘"
+  },
+  "Data structures": {
+   "ko": "자료구조"
+  },
+  "C family": {
+   "ko": "C 계열"
+  },
+  "Elegance": {
+   "ko": "우아함"
+  },
+  "Execution speed": {
+   "ko": "실행 속도"
+  },
+  "Readability": {
+   "ko": "가독성"
+  },
+  "Dread": {
+   "ko": "두려움"
+  },
+  "C": {
+   "ko": "C 언어"
+  },
+  "Little more than the machine, and nothing less. Half a century holding up the world without asking for thanks.": {
+   "ko": "기계에서 겨우 한 걸음, 그러나 결코 모자라지 않다. 반세기 동안 고맙다는 말도 바라지 않고 세상을 떠받쳐 왔다."
+  },
+  "A cathedral that is never finished: every new standard adds a tower, and no one knows all its doors.": {
+   "ko": "영원히 완공되지 않는 대성당. 새 표준이 나올 때마다 탑이 하나씩 늘고, 그 모든 문을 아는 사람은 없다."
+  },
+  "A stern guardian at memory's gate: whatever it argues with you about today won't break tomorrow.": {
+   "ko": "메모리의 문을 지키는 엄격한 수문장. 오늘 수문장과 실랑이한 코드는 내일 무너지지 않는다."
+  },
+  "Pack light and get going. Simplicity as a courtesy among everyone who shares the code.": {
+   "ko": "짐은 가볍게 꾸리고, 이제 가자. 코드를 함께 나누는 모두에게 건네는 예의로서의 단순함."
+  },
+  "Nothing hidden, nothing extra: a young blade that wants to see the machine laid bare.": {
+   "ko": "숨긴 것도, 남는 것도 없다. 기계를 맨몸 그대로 보고 싶어 하는 젊은 칼날."
+  },
+  "It reads almost the way you think. The common tongue where science, the web and curiosity shake hands.": {
+   "ko": "생각하는 그대로 읽힌다. 과학과 웹과 호기심이 악수하는 공용어."
+  },
+  "Born in ten days, it learned to run everywhere. Chaotic, ubiquitous, impossible not to love a little.": {
+   "ko": "열흘 만에 태어나 어디서든 달리는 법을 배웠다. 혼란스럽고, 어디에나 있고, 조금은 사랑할 수밖에 없다."
+  },
+  "A vine on a trellis: the same drive, but every branch declares what it is before it grows.": {
+   "ko": "시렁을 타고 오르는 덩굴. 기세는 그대로지만, 가지마다 자라기 전에 자기가 무엇인지 선언한다."
+  },
+  "Pronounced dead a thousand times, it still serves much of the web, holding no grudges and taking no breaks.": {
+   "ko": "천 번이나 사망 선고를 받고도 여전히 웹의 상당 부분을 서빙한다. 원한도 없이, 쉬는 날도 없이."
+  },
+  "It travels inside its own virtual machine and feels at home anywhere. Ceremonious and sturdy, like paperwork done right.": {
+   "ko": "자기만의 가상 머신을 타고 여행하며 어디서든 제집처럼 지낸다. 격식 있고 튼튼하다. 제대로 처리된 서류처럼."
+  },
+  "It began as an echo and found its own voice: tidy order, fine tools and a note that stays sharp.": {
+   "ko": "메아리로 시작해 제 목소리를 찾았다. 단정한 질서, 좋은 도구, 그리고 반음 올라 또렷하게 울리는 음 하나."
+  },
+  "Functions as clear as glass. Nothing here ever changes, and yet learning it changes you.": {
+   "ko": "유리처럼 투명한 함수들. 여기서는 아무것도 변하지 않는데, 배우고 나면 내가 변해 있다."
+  },
+  "Parentheses within parentheses, like a secret that explains itself. The grandparent who still dreams the farthest.": {
+   "ko": "괄호 속의 괄호, 스스로를 설명하는 비밀처럼. 아직도 가장 멀리 꿈꾸는 할아버지."
+  },
+  "A thousand tiny processes that fall and pick themselves back up. The calm of knowing failure is part of the plan.": {
+   "ko": "넘어지고 다시 일어나는 수천 개의 작은 프로세스. 실패도 계획의 일부라는 걸 아는 평온."
+  },
+  "Here code is a commitment: what is signed stays written, and every slip is paid for in plain sight.": {
+   "ko": "여기서 코드는 약속이다. 서명한 것은 기록으로 남고, 모든 실수는 모두가 보는 앞에서 대가를 치른다."
+  },
+  "The pioneer that taught the machine to read formulas, back in 1957. It still computes the weather and the stars.": {
+   "ko": "1957년, 기계에게 수식 읽는 법을 가르친 개척자. 지금도 날씨와 별을 계산한다."
+  },
+  "An old clerk who never missed a day of work. Retired in speech after speech, it keeps balancing the world's books.": {
+   "ko": "하루도 결근한 적 없는 노련한 사무원. 숱한 연설에서 은퇴를 선고받고도 여전히 세상의 장부를 맞추고 있다."
+  },
+  "Assembly": {
+   "ko": "어셈블리어"
+  },
+  "No interpreters, no small talk: speaking to the silicon almost in its own tongue, one instruction at a time.": {
+   "ko": "통역도, 잡담도 없다. 명령어 하나씩, 거의 실리콘의 모국어로 말을 건다."
+  },
+  "A language spoken with the hands. Getting in is easy; the real legend is knowing how to get out.": {
+   "ko": "손으로 말하는 언어. 들어가기는 쉽다. 진짜 전설은 나오는 법을 아는 것."
+  },
+  "Old-school craft in a new workshop: the same dance of keys, now under modern lights.": {
+   "ko": "새 작업장으로 옮겨 온 옛 장인의 솜씨. 같은 키의 춤을 이제 현대식 조명 아래서."
+  },
+  "It isn't an editor: it's a world where, incidentally, you can also edit text.": {
+   "ko": "에디터가 아니다. 덤으로 텍스트 편집도 할 수 있는 하나의 세계다."
+  },
+  "Small, honest, always at hand. The instructions sit at the bottom of the screen and nobody gets lost.": {
+   "ko": "작고, 정직하고, 언제나 가까이 있다. 사용법이 화면 아래에 적혀 있어 아무도 길을 잃지 않는다."
+  },
+  "Select first, act second. A young spiral that learned from its elders.": {
+   "ko": "먼저 고르고, 그다음에 실행한다. 선배들에게서 배운 젊은 나선."
+  },
+  "The standard editor. It answers every mistake with a single question mark and trusts you to know why.": {
+   "ko": "표준 에디터. 모든 실수에 물음표 하나로 답하고, 이유는 알아서 깨달으리라 믿는다."
+  },
+  "The big town square with room for everyone: whatever you need, some stall already has an extension for it.": {
+   "ko": "모두를 위한 자리가 있는 큰 장터. 무엇이 필요하든, 어느 좌판엔가 이미 그 확장 기능이 있다."
+  },
+  "A forest nobody planted alone. It grows in phones, in servers and in the stubbornness of those who share it.": {
+   "ko": "누구 하나 혼자 심지 않은 숲. 휴대폰에서, 서버에서, 그리고 함께 나누려는 사람들의 고집 속에서 자란다."
+  },
+  "A well-built house that comes with its manual: here everything is exactly where it should be.": {
+   "ko": "설명서가 딸려 오는 잘 지은 집. 여기서는 모든 것이 있어야 할 자리에 정확히 있다."
+  },
+  "Locked down out of the box, and on principle. It prefers one well-bolted door to a hundred showy windows.": {
+   "ko": "처음부터, 그리고 원칙대로 단단히 잠겨 있다. 화려한 창문 백 개보다 빗장 단단한 문 하나를 택한다."
+  },
+  "A polished showcase on Unix foundations. Everything in its place, and a terminal for those who know where to look.": {
+   "ko": "Unix 토대 위의 매끈한 진열장. 모든 것이 제자리에 있고, 어디를 봐야 할지 아는 사람에게는 터미널도 있다."
+  },
+  "Almost everyone's desktop. Between reboots and nostalgia, it's where most of us learned to click.": {
+   "ko": "거의 모두의 데스크톱. 재부팅과 향수 사이에서, 우리 대부분이 클릭을 배운 곳."
+  },
+  "The future that came too late: here truly everything is a file, and almost nobody came to see it.": {
+   "ko": "너무 늦게 도착한 미래. 여기서는 정말로 모든 것이 파일이지만, 보러 온 사람은 거의 없었다."
+  },
+  "A tree of histories where nothing is ever truly lost, even when the branch is hard to find.": {
+   "ko": "무엇 하나 진짜로 사라지지 않는 이야기의 나무. 브랜치를 찾기 어려울 때조차."
+  },
+  "Its command is hg, the chemical symbol for quicksilver. Swift, fluid, fewer scares, and a loyal crowd that stays.": {
+   "ko": "명령어는 hg, 수은의 원소 기호다. 날렵하고 유연하며 놀랄 일은 적고, 떠나지 않는 충성스러운 팬들이 있다."
+  },
+  "One truth, kept at the center, every change numbered in turn. As orderly as a notary's archive.": {
+   "ko": "중심에 지켜 둔 하나의 진실, 차례로 번호가 매겨지는 모든 변경. 공증 사무소의 서고처럼 질서정연하다."
+  },
+  "Everything in one file: the code, its history, even its conversations, like an insect caught in amber.": {
+   "ko": "모든 것이 파일 하나에. 코드도, 그 역사도, 오간 대화까지도. 호박 속에 갇힌 곤충처럼."
+  },
+  "A pioneer of shared repositories. Today a memory; back then, how a whole generation kept from stepping on each other's work.": {
+   "ko": "공유 저장소의 개척자. 오늘날에는 추억이지만, 그 시절 한 세대가 서로의 작업을 밟지 않는 방법이었다."
+  },
+  "The “final_final_v2” folder": {
+   "ko": "‘최종_진짜최종_v2’ 폴더"
+  },
+  "Version control for the people: now_for_real, this_is_the_one, definitive_3. We've all been there.": {
+   "ko": "모두의 버전 관리: 진짜최종, 이게진짜, 최최종_3. 누구나 한 번쯤 겪어 봤다."
+  },
+  "Tabs": {
+   "ko": "탭"
+  },
+  "One key and whatever width you like. Freedom fits in one invisible character.": {
+   "ko": "키 하나에, 너비는 원하는 대로. 자유는 보이지 않는 문자 하나에 담긴다."
+  },
+  "Two spaces": {
+   "ko": "스페이스 두 칸"
+  },
+  "Barely one step inward. For those who nest deeply and don't want to fall off the screen.": {
+   "ko": "겨우 한 걸음 안으로. 깊이 중첩하면서도 화면 밖으로 떨어지고 싶지 않은 이들을 위해."
+  },
+  "Four spaces": {
+   "ko": "스페이스 네 칸"
+  },
+  "The middle ground turned habit: neither cramped nor wasteful, the step almost everyone takes.": {
+   "ko": "습관이 된 중용. 비좁지도 헤프지도 않은, 거의 모두가 내딛는 걸음."
+  },
+  "Eight spaces": {
+   "ko": "스페이스 여덟 칸"
+  },
+  "Indentation with a long stride. If your code no longer fits, maybe it has too many levels.": {
+   "ko": "성큼성큼 큰 보폭의 들여쓰기. 코드가 화면에 더는 안 들어간다면, 어쩌면 단계가 너무 많은 건지도."
+  },
+  "The off-by-one error": {
+   "ko": "하나 차이 오류(off-by-one)"
+  },
+  "You counted right, almost. The loop ran once too often or once too few, and that's where the monster lives.": {
+   "ko": "제대로 셌다. 거의. 루프가 한 번 더 돌았거나 한 번 덜 돌았고, 괴물은 바로 거기 산다."
+  },
+  "The null pointer": {
+   "ko": "널 포인터"
+  },
+  "Pointing at nothing and asking it to answer. Its own inventor priced the mistake at a billion dollars, and it's still collecting interest.": {
+   "ko": "아무것도 없는 곳을 가리키며 대답하라고 한다. 발명자 본인이 10억 달러짜리 실수라 했고, 이자는 아직도 불어나는 중이다."
+  },
+  "The race condition": {
+   "ko": "경쟁 상태(레이스 컨디션)"
+  },
+  "Two threads reach the same door at the same time. Sometimes one gets through, sometimes the other, sometimes disaster.": {
+   "ko": "두 스레드가 같은 문 앞에 동시에 도착한다. 어떤 때는 이쪽이, 어떤 때는 저쪽이 통과하고, 어떤 때는 재앙이 벌어진다."
+  },
+  "The memory leak": {
+   "ko": "메모리 누수"
+  },
+  "Drop by drop, without a sound. One day the program asks for a little more and there's nothing left.": {
+   "ko": "한 방울씩, 소리도 없이. 어느 날 프로그램이 조금만 더 달라고 하면, 남은 게 없다."
+  },
+  "The heisenbug": {
+   "ko": "하이젠버그"
+  },
+  "It exists until you look at it. Attach the debugger and it dissolves with a smile.": {
+   "ko": "들여다보기 전까지만 존재한다. 디버거를 붙이면 미소를 지으며 사라진다."
+  },
+  "Time zones": {
+   "ko": "시간대(타임존)"
+  },
+  "Time isn't a line: it's a patchwork map of daylight saving rules and their exceptions.": {
+   "ko": "시간은 선이 아니다. 서머타임 규칙과 그 예외들로 누덕누덕 기운 지도다."
+  },
+  "“It works on my machine”": {
+   "ko": "“제 컴퓨터에선 되는데요”"
+  },
+  "The phrase that closes the ticket and opens the tragedy. This bug only lives far from home.": {
+   "ko": "티켓을 닫고 비극을 여는 한마디. 이 버그는 집을 떠나야만 살아난다."
+  },
+  "The buffer overflow": {
+   "ko": "버퍼 오버플로"
+  },
+  "One glass, too much water, and what spills lands exactly where it shouldn't.": {
+   "ko": "잔 하나에 물이 너무 많고, 넘친 물은 하필 가면 안 될 곳에 떨어진다."
+  },
+  "Explaining it to the rubber duck": {
+   "ko": "고무 오리에게 설명하기"
+  },
+  "You walk it through step by step and, mid-sentence, you answer your own question. The duck never fails.": {
+   "ko": "한 단계씩 차근차근 설명하다 보면, 말하는 도중에 스스로 답을 찾는다. 오리는 절대 실패하지 않는다."
+  },
+  "Print statements everywhere": {
+   "ko": "여기저기 print 찍기"
+  },
+  "“Got here.” “Now here.” Breadcrumbs in the console, all the way to the witch's house.": {
+   "ko": "“여기까지 옴.” “이제 여기.” 콘솔에 떨군 빵 부스러기를 따라 마녀의 집까지."
+  },
+  "The debugger": {
+   "ko": "디버거"
+  },
+  "Freezing time and walking among the variables, one step at a time, flashlight in hand.": {
+   "ko": "시간을 멈추고 변수들 사이를 한 걸음씩 걷는다. 손전등을 손에 들고."
+  },
+  "Sleeping on it": {
+   "ko": "하룻밤 자고 다시 보기"
+  },
+  "The bug is still there at dawn, but you're not the same person. Sometimes the fix arrives in a dream.": {
+   "ko": "새벽이 와도 버그는 그대로지만, 나는 어제의 내가 아니다. 가끔은 해결책이 꿈속에서 찾아온다."
+  },
+  "Reading the code calmly": {
+   "ko": "차분히 코드 읽기"
+  },
+  "No magic, no shortcuts: sitting down and reading what it says, not what you thought you wrote.": {
+   "ko": "마법도, 지름길도 없다. 앉아서, 썼다고 생각한 것이 아니라 실제로 적힌 것을 읽는다."
+  },
+  "Asking a colleague": {
+   "ko": "동료에게 물어보기"
+  },
+  "Two pairs of eyes catch what one misses. And the answer almost always begins with “Have you tried…?”": {
+   "ko": "두 쌍의 눈은 한 쌍이 놓친 것을 잡아낸다. 그리고 대답은 거의 언제나 “혹시 이거 해 봤어?”로 시작한다."
+  },
+  "Deleting it all and starting over": {
+   "ko": "다 지우고 처음부터 다시 하기"
+  },
+  "Scorched earth and a blank page. This time it'll come out right, we tell ourselves every time.": {
+   "ko": "초토화, 그리고 빈 페이지. 이번엔 잘될 거라고, 매번 스스로에게 말한다."
+  },
+  "Coffee": {
+   "ko": "커피"
+  },
+  "Black fuel of the small hours. For generations it has turned sleep into lines of code.": {
+   "ko": "새벽의 검은 연료. 여러 세대에 걸쳐 잠을 코드 한 줄 한 줄로 바꿔 왔다."
+  },
+  "Tea": {
+   "ko": "차"
+  },
+  "Calm that also compiles. For those who prefer to think slowly and make fewer mistakes.": {
+   "ko": "컴파일도 되는 평온. 천천히 생각하고 실수를 덜 하고 싶은 이들을 위해."
+  },
+  "Mate": {
+   "ko": "마테차"
+  },
+  "A Guaraní gift, brewed and passed hand to hand. In the Southern Cone, code runs on yerba and conversation.": {
+   "ko": "우려서 손에서 손으로 돌려 마시는 과라니 사람들의 선물. 남미 남부에서 코드는 마테 잎과 수다로 돌아간다."
+  },
+  "Water": {
+   "ko": "물"
+  },
+  "The sensible choice everyone recommends and few pick. Your body is infrastructure too.": {
+   "ko": "모두가 권하지만 고르는 사람은 적은 현명한 선택. 몸도 인프라다."
+  },
+  "Horchata": {
+   "ko": "오르차타"
+  },
+  "Sweet, ice-cold and with cinnamon: the agua fresca that proves not every commit needs caffeine.": {
+   "ko": "달콤하고, 얼음처럼 차갑고, 계피 향이 난다. 모든 커밋에 카페인이 필요한 건 아님을 증명하는 멕시코의 시원한 음료."
+  },
+  "Hot chocolate": {
+   "ko": "핫초코"
+  },
+  "Foam whipped with a wooden molinillo for long nights. It warms your hands while the compiler does its thing.": {
+   "ko": "긴 밤을 위해 나무 거품기 몰리니요로 거품을 낸다. 컴파일러가 제 할 일을 하는 동안 두 손을 녹여 준다."
+  },
+  "Energy drink": {
+   "ko": "에너지 드링크"
+  },
+  "A loan of energy at a high interest rate. The release ships today; the bill arrives tomorrow.": {
+   "ko": "고금리로 빌려 쓰는 에너지. 릴리스는 오늘 나가고, 청구서는 내일 날아온다."
+  },
+  "“Legacy code”": {
+   "ko": "“레거시 코드”"
+  },
+  "Nobody knows who wrote it or why it works. All anyone knows is that everything depends on it.": {
+   "ko": "누가 왜 썼는지, 왜 돌아가는지 아무도 모른다. 아는 건 모든 게 거기에 달려 있다는 것뿐."
+  },
+  "“I'll deploy on Friday”": {
+   "ko": "“금요일에 배포할게요”"
+  },
+  "Courage or recklessness: decided on Saturday, before dawn, with the phone ringing.": {
+   "ko": "용기인가, 무모함인가. 토요일 동트기 전, 울리는 전화와 함께 판가름 난다."
+  },
+  "“It's a small change”": {
+   "ko": "“간단한 수정이에요”"
+  },
+  "One line, they said. Three days later, the line has a full name and a follow-up meeting.": {
+   "ko": "한 줄이라고 했다. 사흘 뒤, 그 한 줄에는 정식 이름과 후속 회의가 생겼다."
+  },
+  "“Got five minutes?”": {
+   "ko": "“5분만 시간 돼요?”"
+  },
+  "It's never five. The shortest question for the longest afternoon.": {
+   "ko": "5분인 적은 없다. 가장 짧은 질문이 가장 긴 오후를 부른다."
+  },
+  "“It works, don't touch it”": {
+   "ko": "“잘 돌아가면 건드리지 마”"
+  },
+  "Ancient wisdom engraved over the servers: what mystery holds up, let no one refactor.": {
+   "ko": "서버 위에 새겨진 옛 지혜. 신비가 떠받치는 것은 그 누구도 리팩터링하지 말지어다."
+  },
+  "“We're going to migrate”": {
+   "ko": "“이번에 마이그레이션합니다”"
+  },
+  "Four words, two systems running side by side, and an “almost there” that keeps celebrating birthdays.": {
+   "ko": "한마디 말, 나란히 돌아가는 두 시스템, 그리고 해마다 생일을 맞는 “거의 다 됐어요”."
+  },
+  "The hash function": {
+   "ko": "해시 함수"
+  },
+  "A whole text boiled down to a fingerprint. Change a single comma and the fingerprint becomes a stranger.": {
+   "ko": "글 전체를 지문 하나로 졸여 낸다. 쉼표 하나만 바꿔도 그 지문은 낯선 사람이 된다."
+  },
+  "The digital signature": {
+   "ko": "디지털 서명"
+  },
+  "Only you could have signed it; anyone can check it. Proof of authorship with no notary in the middle.": {
+   "ko": "서명은 나만 할 수 있고, 확인은 누구나 할 수 있다. 공증인 없이 이루어지는 저작 증명."
+  },
+  "The Merkle tree": {
+   "ko": "머클 트리"
+  },
+  "From thousands of leaves, a single root. One look at it tells you whether anyone touched the forest.": {
+   "ko": "수천 장의 잎에서 단 하나의 뿌리로. 그 뿌리만 보면 누가 숲을 건드렸는지 알 수 있다."
+  },
+  "The elliptic curve": {
+   "ko": "타원 곡선"
+  },
+  "A smooth line on the plane where adding is easy and retracing your steps is all but impossible.": {
+   "ko": "평면 위의 매끄러운 선. 더하기는 쉽고, 되짚어 가기는 거의 불가능하다."
+  },
+  "The zero-knowledge proof": {
+   "ko": "영지식 증명"
+  },
+  "Proving you know the secret without saying a single word of it. Magic with math inside.": {
+   "ko": "비밀을 한 마디도 말하지 않고 그 비밀을 안다는 걸 증명한다. 속에 수학이 든 마법."
+  },
+  "Multisignature": {
+   "ko": "다중 서명(멀티시그)"
+  },
+  "Several keys, a single door. No hand alone decides what belongs to everyone.": {
+   "ko": "열쇠는 여러 개, 문은 하나. 모두의 것을 어느 한 손이 혼자 정하지 않는다."
+  },
+  "Public-key cryptography": {
+   "ko": "공개 키 암호"
+  },
+  "A padlock you give away open and a key that never leaves your pocket. That's how two strangers talk.": {
+   "ko": "열어 둔 채 나눠 주는 자물쇠와 주머니 밖으로 나가지 않는 열쇠. 낯선 두 사람은 그렇게 대화한다."
+  },
+  "Proof of work": {
+   "ko": "작업 증명"
+  },
+  "Truth earned by effort: anyone who wants to rewrite history must sweat through every page of it.": {
+   "ko": "노력으로 얻어 낸 진실. 역사를 다시 쓰려는 자는 그 모든 페이지마다 땀을 흘려야 한다."
+  },
+  "Proof of stake": {
+   "ko": "지분 증명"
+  },
+  "Those who leave a pledge look after the house more carefully. Agreement rests on what each one has at stake.": {
+   "ko": "담보를 맡긴 사람이 집을 더 소중히 돌본다. 합의는 저마다 걸어 둔 것 위에 선다."
+  },
+  "Validator-list consensus": {
+   "ko": "검증자 목록 합의"
+  },
+  "Known voices listening to one another. Round after round, agreement arrives in seconds.": {
+   "ko": "서로에게 귀 기울이는 낯익은 목소리들. 라운드를 거듭하며, 몇 초 만에 합의에 이른다."
+  },
+  "Byzantine fault tolerance": {
+   "ko": "비잔틴 장애 허용"
+  },
+  "Even if a few generals lie, the army agrees on the hour, as long as the traitors are fewer than a third.": {
+   "ko": "장군 몇이 거짓말을 해도 군대는 공격 시각에 합의한다. 배신자가 3분의 1보다 적기만 하다면."
+  },
+  "Proof of authority": {
+   "ko": "권한 증명"
+  },
+  "Few signers, names in plain view. Each one's reputation is what stays as collateral.": {
+   "ko": "소수의 서명자, 훤히 드러난 이름. 각자의 평판이 담보로 남는다."
+  },
+  "The directed acyclic graph": {
+   "ko": "방향성 비순환 그래프(DAG)"
+  },
+  "No single line: each transaction rests on earlier ones and history is woven like a net.": {
+   "ko": "한 줄로 늘어서지 않는다. 거래마다 앞선 거래에 기대고, 역사는 그물처럼 짜인다."
+  },
+  "A 2013 forum typo that became a creed: holding on through every storm without glancing at the chart.": {
+   "ko": "2013년 어느 포럼의 오타가 신조가 되었다. 차트는 흘끗 보지도 않고 모든 폭풍을 버틴다는 것."
+  },
+  "Two letters to say good morning. The shortest greeting of the most sleepless community.": {
+   "ko": "좋은 아침을 전하는 두 글자. 가장 잠 없는 커뮤니티의 가장 짧은 인사."
+  },
+  "“We're all gonna make it.” Optimism in capital letters, in chorus and against all evidence.": {
+   "ko": "“우리 모두 해낼 거야.” 대문자로 쓴 낙관, 다 함께 합창으로, 모든 증거에 맞서서."
+  },
+  "“Not your keys, not your coins”": {
+   "ko": "“네 키가 아니면 네 코인도 아니다”"
+  },
+  "The first commandment of self-custody: whatever you don't hold yourself, luck holds for you.": {
+   "ko": "셀프 커스터디의 첫 번째 계명. 직접 쥐고 있지 않은 것은 운이 대신 쥐고 있다."
+  },
+  "When? The eternal question, misspelled on purpose and never answered with a date.": {
+   "ko": "언제? 일부러 틀리게 쓰고, 날짜로 된 대답은 한 번도 듣지 못한 영원한 질문."
+  },
+  "“Few understand”": {
+   "ko": "“소수만 이해한다”"
+  },
+  "The phrase that turns any hunch into prophecy. Understanding is optional; nodding along is not.": {
+   "ko": "어떤 감이든 예언으로 바꿔 주는 한마디. 이해는 선택, 고개 끄덕이기는 필수."
+  },
+  "“To the moon”": {
+   "ko": "“투 더 문”"
+  },
+  "Official destination of every hope. One-way ticket; the return trip isn't in the brochure.": {
+   "ko": "모든 희망의 공식 목적지. 편도 티켓, 돌아오는 길은 안내 책자에 없다."
+  },
+  "Losing the recovery phrase": {
+   "ko": "복구 구문 잃어버리기"
+  },
+  "Twelve words on a piece of paper nobody can find anymore. The door is still there; the key isn't.": {
+   "ko": "이제는 아무도 찾지 못하는 종이 한 장 위의 단어 열두 개. 문은 그대로인데, 열쇠가 없다."
+  },
+  "Sending to the wrong address": {
+   "ko": "엉뚱한 주소로 보내기"
+  },
+  "One character off and a button with no way back. The chain doesn't know “sorry, my mistake”.": {
+   "ko": "글자 하나 틀리고, 되돌릴 수 없는 버튼. 체인은 “미안, 내 실수”를 모른다."
+  },
+  "Forgetting the destination tag": {
+   "ko": "데스티네이션 태그 빼먹기"
+  },
+  "It reached the right building, but without the apartment number. And the doorman isn't answering.": {
+   "ko": "건물은 제대로 찾아갔는데 호수가 빠졌다. 그리고 경비실은 전화를 받지 않는다."
+  },
+  "Signing on a fake site": {
+   "ko": "가짜 사이트에서 서명하기"
+  },
+  "It looked identical. One letter changed in the address, and your signature went straight to the thief.": {
+   "ko": "똑같아 보였다. 주소에서 글자 하나가 바뀌어 있었고, 내 서명은 곧장 도둑에게 갔다."
+  },
+  "Paying more in fees than you sent": {
+   "ko": "보낸 금액보다 수수료를 더 내기"
+  },
+  "Sending one coin and paying three for the trip. The network was full and you were in a hurry.": {
+   "ko": "코인 하나를 보내면서 운임으로 셋을 낸다. 네트워크는 붐볐고, 나는 급했다."
+  },
+  "Keeping your key in a screenshot": {
+   "ko": "키를 스크린샷으로 보관하기"
+  },
+  "The treasure key among cat photos and grocery receipts, backed up in someone else's cloud.": {
+   "ko": "고양이 사진과 장 본 영수증 사이에 놓인 보물 열쇠. 남의 클라우드에 백업까지 되어서."
+  },
+  "The abacus": {
+   "ko": "주판"
+  },
+  "Beads slid by fingertips. Millennia before silicon, we were already thinking by moving stones.": {
+   "ko": "손끝으로 밀어 올린 알. 실리콘보다 수천 년 앞서, 우리는 이미 돌을 옮기며 생각했다."
+  },
+  "The Jacquard loom": {
+   "ko": "자카드 직기"
+  },
+  "Punched cards that dictated flowers to silk. That's where thread learned to obey a program.": {
+   "ko": "비단에게 꽃무늬를 불러 준 천공 카드. 실이 프로그램에 따르는 법을 배운 곳."
+  },
+  "The Analytical Engine": {
+   "ko": "해석 기관"
+  },
+  "Babbage never got to build it, yet it already held everything: memory, a mill for calculating, and a brass dream.": {
+   "ko": "배비지는 끝내 만들지 못했지만, 이미 모든 것을 품고 있었다. 기억 장치, 계산하는 방앗간, 그리고 황동빛 꿈."
+  },
+  "The Turing machine": {
+   "ko": "튜링 머신"
+  },
+  "An infinite tape and a head that reads and writes. It doesn't exist, and every machine that does fits inside it.": {
+   "ko": "무한한 테이프와 읽고 쓰는 헤드 하나. 실재하지 않지만, 실재하는 모든 기계가 그 안에 들어간다."
+  },
+  "A whole room of glowing tubes, out-calculating anyone alive. One of electronics' first great roars, in 1945.": {
+   "ko": "빛나는 진공관이 방 하나를 가득 채우고, 살아 있는 누구보다 빨리 계산했다. 1945년, 전자 공학의 첫 거대한 포효 가운데 하나."
+  },
+  "The transistor": {
+   "ko": "트랜지스터"
+  },
+  "A switch with no moving parts. Multiplied by billions, it thinks.": {
+   "ko": "움직이는 부품 없는 스위치. 수십억 개를 모으면, 생각을 한다."
+  },
+  "The slide rule": {
+   "ko": "계산자(슬라이드 룰)"
+  },
+  "Logarithms in your shirt pocket. With it, bridges and routes to the Moon were drawn.": {
+   "ko": "셔츠 주머니 속의 로그. 그것으로 다리를 설계하고, 달까지 가는 길을 그렸다."
+  },
+  "Euclid's algorithm": {
+   "ko": "유클리드 호제법"
+  },
+  "Subtract and subtract again until only what's shared remains. Twenty-three centuries without a line to fix.": {
+   "ko": "빼고 또 빼서, 공통된 것만 남을 때까지. 이천삼백 년 동안 고칠 줄이 하나도 없었다."
+  },
+  "The sieve of Eratosthenes": {
+   "ko": "에라토스테네스의 체"
+  },
+  "Cross out the multiples and the primes are what remains, like gold left shining in the prospector's pan.": {
+   "ko": "배수를 지워 나가면 남는 것이 소수다. 사금 채취꾼의 체에 반짝이며 남은 금처럼."
+  },
+  "Binary search": {
+   "ko": "이진 탐색"
+  },
+  "Split the doubt in half, and again. Twenty questions are enough to find a needle among a million.": {
+   "ko": "의심을 반으로, 또 반으로. 스무고개면 백만 개 속 바늘 하나도 찾아낸다."
+  },
+  "Quicksort": {
+   "ko": "퀵 정렬"
+  },
+  "Pick a pivot, divide, repeat. Order is born from disorder, wisely divided.": {
+   "ko": "피벗을 고르고, 나누고, 반복한다. 무질서를 현명하게 나누면 질서가 태어난다."
+  },
+  "Dijkstra's algorithm": {
+   "ko": "다익스트라 알고리즘"
+  },
+  "Always the nearest node next, never a guess. Your map still leans on that idea to find the way home.": {
+   "ko": "언제나 다음은 가장 가까운 노드, 짐작은 없다. 지도 앱은 지금도 그 생각에 기대어 집으로 가는 길을 찾는다."
+  },
+  "The fast Fourier transform": {
+   "ko": "고속 푸리에 변환"
+  },
+  "Every signal is a choir. This is the ear that separates each voice, and does it in time.": {
+   "ko": "모든 신호는 합창이다. 이것은 목소리 하나하나를 가려 듣는 귀, 그것도 제때에."
+  },
+  "Gradient descent": {
+   "ko": "경사 하강법"
+  },
+  "Walking down the mountain blind, feeling for the slope. Step by step, that's how machines learn.": {
+   "ko": "눈을 가린 채 비탈을 더듬으며 산을 내려간다. 한 걸음씩, 기계는 그렇게 배운다."
+  },
+  "The array": {
+   "ko": "배열"
+  },
+  "Cells in a row, each with its number. The simplest way to say: I know where everything is.": {
+   "ko": "한 줄로 늘어선 칸, 칸마다 번호. 모든 게 어디 있는지 안다고 말하는 가장 단순한 방법."
+  },
+  "The linked list": {
+   "ko": "연결 리스트"
+  },
+  "Each link only knows the next one. A line of hands held in the dark.": {
+   "ko": "고리 하나는 다음 고리만 안다. 어둠 속에서 맞잡은 손들의 행렬."
+  },
+  "The hash table": {
+   "ko": "해시 테이블"
+  },
+  "You ask for a name and it answers instantly, like a librarian with a prodigious memory.": {
+   "ko": "이름을 물으면 곧바로 답한다. 놀라운 기억력을 가진 사서처럼."
+  },
+  "The binary tree": {
+   "ko": "이진 트리"
+  },
+  "It grows downward and decides at every branch: left or right. That's how a forest of data is ordered.": {
+   "ko": "아래로 자라며 가지마다 정한다. 왼쪽, 아니면 오른쪽. 데이터의 숲은 그렇게 정리된다."
+  },
+  "The graph": {
+   "ko": "그래프"
+  },
+  "Points and ties, nothing more. With that you can draw cities, friendships and the whole network.": {
+   "ko": "점과 연결, 그게 전부다. 그것만으로 도시도, 우정도, 네트워크 전체도 그릴 수 있다."
+  },
+  "The stack": {
+   "ko": "스택"
+  },
+  "Last in, first out. Like plates in the cupboard, like the papers piling up on your desk.": {
+   "ko": "나중에 들어온 것이 먼저 나간다. 찬장 속 접시처럼, 책상 위에 쌓여 가는 서류처럼."
+  },
+  "The heap": {
+   "ko": "힙"
+  },
+  "At the top, always the most important. Just enough order to know who's next.": {
+   "ko": "맨 위에는 언제나 가장 중요한 것. 다음 차례가 누구인지 알 만큼의 질서."
+  },
+  "What is the best programming language?": {
+   "ko": "최고의 프로그래밍 언어는?"
+  },
+  "The trade's longest-running argument finally gets a scoreboard. Vote for the language you'd defend long after dessert.": {
+   "ko": "업계에서 가장 오래된 논쟁에 드디어 점수판이 생겼어요. 밥 먹고 디저트까지 다 먹은 뒤에도 끝까지 편들 언어에 투표하세요."
+  },
+  "What is the most elegant language?": {
+   "ko": "가장 우아한 언어는?"
+  },
+  "Saying much with little. Crown the language whose code looks most beautifully written, even if it isn't the one you use every day.": {
+   "ko": "적은 말로 많은 것을 말하기. 매일 쓰는 언어가 아니더라도, 코드가 가장 아름답게 써지는 언어에 왕관을 씌워 주세요."
+  },
+  "What is the fastest language?": {
+   "ko": "가장 빠른 언어는?"
+  },
+  "When every millisecond counts. Vote for the language that runs fastest once it hits its stride.": {
+   "ko": "1밀리초가 아쉬울 때. 제 속도가 붙었을 때 가장 빨리 달리는 언어에 투표하세요."
+  },
+  "What is the most readable language?": {
+   "ko": "가장 읽기 쉬운 언어는?"
+  },
+  "Code gets written once and read for years. Vote for the language you understand at first glance.": {
+   "ko": "코드는 한 번 쓰고 몇 년 동안 읽어요. 한눈에 이해되는 언어에 투표하세요."
+  },
+  "What is the most dreaded language?": {
+   "ko": "가장 두려운 언어는?"
+  },
+  "The one that steals your sleep, the one nobody wants to inherit. Vote for the language that inspires the most respect, or the most fear.": {
+   "ko": "잠을 빼앗는 언어, 아무도 물려받고 싶지 않은 언어. 가장 큰 경외심, 혹은 가장 큰 두려움을 주는 언어에 투표하세요."
+  },
+  "What is the best code editor?": {
+   "ko": "최고의 코드 에디터는?"
+  },
+  "The keyboard's oldest holy war. Pick your side and let the votes do the talking.": {
+   "ko": "키보드 위에서 가장 오래된 성전(聖戰). 편을 고르고, 나머지는 표가 말하게 하세요."
+  },
+  "What is the best operating system for coding?": {
+   "ko": "코딩하기 가장 좋은 운영체제는?"
+  },
+  "Where your terminal lives. Vote for the system you'd choose to work in, not the one that came with the machine.": {
+   "ko": "터미널이 사는 곳. 컴퓨터에 깔려 나온 시스템 말고, 직접 골라서 일하고 싶은 시스템에 투표하세요."
+  },
+  "What is the best version control system?": {
+   "ko": "최고의 버전 관리 시스템은?"
+  },
+  "Keeping the past without losing the present. Vote for the tool that best looks after everyone's work.": {
+   "ko": "현재를 잃지 않고 과거를 지키기. 모두의 작업을 가장 잘 지켜 주는 도구에 투표하세요."
+  },
+  "Tabs or spaces?": {
+   "ko": "탭이냐, 스페이스냐?"
+  },
+  "One keystroke or several: the question that has split teams and ended friendships. Here, the votes settle it.": {
+   "ko": "키를 한 번 누르느냐, 여러 번 누르느냐. 팀을 갈라놓고 우정을 끝장낸 질문이에요. 여기서는 표로 결판을 내요."
+  },
+  "What is the most fearsome bug?": {
+   "ko": "가장 무서운 버그는?"
+  },
+  "Everyone has met one at three in the morning. Vote for the monster that has haunted you the most.": {
+   "ko": "누구나 새벽 세 시에 한 번쯤 마주쳤죠. 여러분을 가장 괴롭힌 괴물에 투표하세요."
+  },
+  "What is the best way to hunt down a bug?": {
+   "ko": "버그를 잡는 최고의 방법은?"
+  },
+  "When nothing works, everyone has a ritual. Vote for the one that has truly saved your skin.": {
+   "ko": "아무것도 안 될 때, 누구에게나 나름의 의식이 있어요. 정말로 여러분을 살려 준 방법에 투표하세요."
+  },
+  "What is the programmer's official drink?": {
+   "ko": "프로그래머의 공식 음료는?"
+  },
+  "There's always something within reach of the keyboard. Vote for what keeps the whole guild switched on.": {
+   "ko": "키보드 옆에는 늘 뭔가가 놓여 있죠. 업계 전체를 깨어 있게 하는 음료에 투표하세요."
+  },
+  "What is the most dreaded phrase in the trade?": {
+   "ko": "업계에서 가장 무서운 한마디는?"
+  },
+  "Innocent words that herald a storm. Vote for the one that makes your blood run cold.": {
+   "ko": "폭풍을 예고하는 순진한 말들. 등골을 서늘하게 하는 한마디에 투표하세요."
+  },
+  "What is the most elegant cryptographic idea?": {
+   "ko": "가장 우아한 암호학 아이디어는?"
+  },
+  "Math that keeps secrets and builds trust between strangers. Vote for the idea that dazzles you most.": {
+   "ko": "비밀을 지키고 낯선 사람들 사이에 신뢰를 쌓는 수학. 가장 눈부신 아이디어에 투표하세요."
+  },
+  "What is the best consensus mechanism?": {
+   "ko": "최고의 합의 알고리즘은?"
+  },
+  "How thousands of machines that have never met come to agree. Vote for the idea, not for a network or a coin.": {
+   "ko": "서로 만난 적 없는 수천 대의 컴퓨터가 어떻게 뜻을 모을까요? 네트워크나 코인이 아니라, 아이디어에 투표하세요."
+  },
+  "What is the most iconic phrase in crypto?": {
+   "ko": "크립토에서 가장 상징적인 한마디는?"
+  },
+  "The slang of a community that never logs off. Vote for the phrase that sums it up best.": {
+   "ko": "절대 로그아웃하지 않는 커뮤니티의 은어. 그 세계를 가장 잘 요약하는 한마디에 투표하세요."
+  },
+  "What is the worst crypto nightmare?": {
+   "ko": "최악의 크립토 악몽은?"
+  },
+  "Mistakes with no undo button. Vote for the one you fear most and, while you're at it, check your backups.": {
+   "ko": "되돌리기 버튼이 없는 실수들. 가장 두려운 실수에 투표하고, 하는 김에 백업도 확인해 보세요."
+  },
+  "What is the most legendary machine in computing?": {
+   "ko": "컴퓨팅 역사상 가장 전설적인 기계는?"
+  },
+  "From wooden beads to silicon. Vote for the invention without which none of this would exist.": {
+   "ko": "나무 구슬에서 실리콘까지. 이것이 없었다면 지금의 그 무엇도 존재하지 않았을 발명품에 투표하세요."
+  },
+  "What is the most beautiful algorithm?": {
+   "ko": "가장 아름다운 알고리즘은?"
+  },
+  "Recipes so clean they read like poems. Vote for the one that made you stop and say “that's beautiful.”": {
+   "ko": "시처럼 읽힐 만큼 깔끔한 레시피들. 여러분을 멈춰 세우고 “아름답다”라고 말하게 한 알고리즘에 투표하세요."
+  },
+  "What is the best data structure?": {
+   "ko": "최고의 자료구조는?"
+  },
+  "The shapes the world takes to fit inside a machine. Vote for your favorite.": {
+   "ko": "세상이 기계 속에 들어가려고 갖추는 모양들. 가장 좋아하는 자료구조에 투표하세요."
+  },
+  "Science and the cosmos": {
+   "ko": "과학과 우주"
+  },
+  "Nature": {
+   "ko": "자연"
+  },
+  "Flavors": {
+   "ko": "맛"
+  },
+  "Shapes, colors and numbers": {
+   "ko": "모양, 색, 숫자"
+  },
+  "Classical culture": {
+   "ko": "고전 문화"
+  },
+  "Everyday life": {
+   "ko": "일상"
+  },
+  "Chemistry": {
+   "ko": "화학"
+  },
+  "Astronomy": {
+   "ko": "천문학"
+  },
+  "Fauna": {
+   "ko": "동물"
+  },
+  "Flora": {
+   "ko": "식물"
+  },
+  "Traditional cooking": {
+   "ko": "전통 요리"
+  },
+  "Desserts": {
+   "ko": "디저트"
+  },
+  "Fruits": {
+   "ko": "과일"
+  },
+  "Colors": {
+   "ko": "색"
+  },
+  "Geometry": {
+   "ko": "기하학"
+  },
+  "Numbers": {
+   "ko": "숫자"
+  },
+  "Mythology": {
+   "ko": "신화"
+  },
+  "Wonders and ruins": {
+   "ko": "불가사의와 유적"
+  },
+  "Classic literature": {
+   "ko": "고전 문학"
+  },
+  "Classical music": {
+   "ko": "클래식 음악"
+  },
+  "Time and the calendar": {
+   "ko": "시간과 달력"
+  },
+  "Sounds": {
+   "ko": "소리"
+  },
+  "Metals": {
+   "ko": "금속"
+  },
+  "Gases": {
+   "ko": "기체"
+  },
+  "Planets": {
+   "ko": "행성"
+  },
+  "Figures in the sky": {
+   "ko": "밤하늘의 별 그림"
+  },
+  "Birds": {
+   "ko": "새"
+  },
+  "Mammals": {
+   "ko": "포유류"
+  },
+  "Trees": {
+   "ko": "나무"
+  },
+  "Flowers": {
+   "ko": "꽃"
+  },
+  "Intelligence": {
+   "ko": "지능"
+  },
+  "Beauty": {
+   "ko": "아름다움"
+  },
+  "Hydrogen": {
+   "ko": "수소"
+  },
+  "First in line and lightest of all. Stars are made of it, and nearly everything else was forged inside them.": {
+   "ko": "줄의 맨 앞, 무엇보다 가벼운 원소. 별은 수소로 이루어지고, 거의 모든 것은 그 별 속에서 벼려졌다."
+  },
+  "Helium": {
+   "ko": "헬륨"
+  },
+  "Spotted in the Sun decades before we found it on Earth. It lifts balloons, makes voices squeak and bonds with no one.": {
+   "ko": "지구에서 찾기 수십 년 전, 태양에서 먼저 발견됐다. 풍선을 띄우고, 목소리를 가늘게 바꾸고, 누구와도 손잡지 않는다."
+  },
+  "Carbon": {
+   "ko": "탄소"
+  },
+  "Graphite in your pencil, diamond in the rock, the backbone of every living thing. The great architect.": {
+   "ko": "연필 속 흑연, 바위 속 다이아몬드, 모든 생명의 뼈대. 위대한 건축가."
+  },
+  "Oxygen": {
+   "ko": "산소"
+  },
+  "Invisible and urgent. It feeds the fire, rusts the iron and keeps you company with every breath.": {
+   "ko": "보이지 않지만 한시도 없어선 안 될 것. 불길을 키우고, 쇠를 녹슬게 하고, 숨 쉴 때마다 곁에 있어 준다."
+  },
+  "Iron": {
+   "ko": "철"
+  },
+  "The heart of the planet and the red in your blood, forged in stars that burned out long ago.": {
+   "ko": "행성의 심장이자 핏속의 붉은빛. 오래전에 다 타 버린 별 속에서 벼려졌다."
+  },
+  "Gold": {
+   "ko": "금"
+  },
+  "It never rusts and never dims. Dust from colliding stars, turned into the symbol of all that lasts.": {
+   "ko": "녹슬지도, 빛바래지도 않는다. 충돌한 별들의 먼지가 변치 않는 모든 것의 상징이 되었다."
+  },
+  "Silver": {
+   "ko": "은"
+  },
+  "Mirror of the moon. No metal carries a current better or reflects light more clearly.": {
+   "ko": "달의 거울. 어떤 금속보다 전기를 잘 통하고, 어떤 금속보다 빛을 맑게 비춘다."
+  },
+  "Mercury (element)": {
+   "ko": "수은"
+  },
+  "The metal that refused to sit still: a liquid mirror, lovely and best handled with care.": {
+   "ko": "가만히 있기를 거부한 금속. 흐르는 거울, 아름답지만 조심히 다뤄야 한다."
+  },
+  "Silicon": {
+   "ko": "규소(실리콘)"
+  },
+  "Sand that learned to think. From the beach to the chip, the cleverest stone in the world.": {
+   "ko": "생각하는 법을 배운 모래. 해변에서 칩까지, 세상에서 가장 영리한 돌."
+  },
+  "Uranium": {
+   "ko": "우라늄"
+  },
+  "Immense power asleep in a heavy nucleus. Light or shadow, depending on the hand that wakes it.": {
+   "ko": "무거운 원자핵 속에 잠든 거대한 힘. 깨우는 손에 따라 빛도, 그림자도 된다."
+  },
+  "Mercury (planet)": {
+   "ko": "수성"
+  },
+  "The swift messenger: it circles the Sun in eighty-eight days, scorched by day and frozen by night.": {
+   "ko": "날쌘 전령. 88일 만에 태양을 한 바퀴 돌고, 낮에는 타오르고 밤에는 얼어붙는다."
+  },
+  "Venus": {
+   "ko": "금성"
+  },
+  "Evening star and morning star. Under its shining veil it hides a furnace.": {
+   "ko": "저녁에는 개밥바라기, 새벽에는 샛별. 빛나는 베일 아래 용광로를 숨기고 있다."
+  },
+  "Earth": {
+   "ko": "지구"
+  },
+  "A blue marble in the dark. As far as we know, the only place where someone asks questions.": {
+   "ko": "어둠 속의 푸른 구슬. 우리가 아는 한, 누군가 질문을 던지는 유일한 곳."
+  },
+  "Mars": {
+   "ko": "화성"
+  },
+  "A red desert of sleeping volcanoes and long-vanished rivers. The neighbor we dream of visiting.": {
+   "ko": "잠든 화산과 오래전 사라진 강들이 남은 붉은 사막. 언젠가 찾아가길 꿈꾸는 이웃."
+  },
+  "Jupiter": {
+   "ko": "목성"
+  },
+  "A giant of storms. Its Great Red Spot, wider than Earth, has been spinning for nearly two centuries.": {
+   "ko": "폭풍의 거인. 지구보다 넓은 대적점은 거의 두 세기째 소용돌이치고 있다."
+  },
+  "Saturn": {
+   "ko": "토성"
+  },
+  "A jewel with rings of ice. So light it would float, if there were a sea to put it in.": {
+   "ko": "얼음 고리를 두른 보석. 담글 바다만 있다면 물에 뜰 만큼 가볍다."
+  },
+  "Uranus": {
+   "ko": "천왕성"
+  },
+  "It rolls along on its side, like someone lying back to watch the stars. Pale blue, distant and calm.": {
+   "ko": "옆으로 누운 채 굴러간다. 별을 보려고 드러누운 사람처럼. 창백한 푸른빛, 멀고 고요하다."
+  },
+  "Neptune": {
+   "ko": "해왕성"
+  },
+  "Deep blue at the frontier. It was found with pencil and paper before any telescope recognized it.": {
+   "ko": "경계에 선 깊은 푸른빛. 망원경이 알아보기도 전에 연필과 종이로 먼저 찾아냈다."
+  },
+  "Pluto (dwarf planet)": {
+   "ko": "명왕성(왜행성)"
+  },
+  "They took away its title, not its charm. It wears its heart of ice where everyone can see it.": {
+   "ko": "빼앗긴 건 칭호일 뿐, 매력은 그대로다. 얼음으로 된 하트를 모두가 볼 수 있는 곳에 달고 있다."
+  },
+  "Orion": {
+   "ko": "오리온자리"
+  },
+  "The hunter of the sky. Three stars in a row, his belt, are all you need to find him.": {
+   "ko": "하늘의 사냥꾼. 나란히 선 세 별, 그의 허리띠만 찾으면 된다."
+  },
+  "The Big Dipper": {
+   "ko": "북두칠성"
+  },
+  "A ladle of seven stars that points north. A compass for sailors and grandparents.": {
+   "ko": "북쪽을 가리키는 일곱 별의 국자. 뱃사람과 할머니 할아버지들의 나침반."
+  },
+  "Cassiopeia": {
+   "ko": "카시오페이아자리"
+  },
+  "A queen seated on a W of stars, circling the pole without falling off her throne.": {
+   "ko": "별들로 된 W 위에 앉은 왕비. 왕좌에서 떨어지지 않고 북극 둘레를 돈다."
+  },
+  "Scorpius": {
+   "ko": "전갈자리"
+  },
+  "A hook of light with a red heart. Antares beats where the scorpion keeps its fire.": {
+   "ko": "붉은 심장을 품은 빛의 갈고리. 전갈이 불씨를 간직한 자리에서 안타레스가 뛴다."
+  },
+  "The Southern Cross": {
+   "ko": "남십자성"
+  },
+  "Small and precise. Four stars that show sailors which way is south.": {
+   "ko": "작고 정확하다. 뱃사람에게 남쪽이 어디인지 알려 주는 네 개의 별."
+  },
+  "The Pleiades": {
+   "ko": "플레이아데스 성단"
+  },
+  "Seven sisters huddled in a blue cluster, and the planting calendar of half the ancient world.": {
+   "ko": "푸른 성단에 옹기종기 모인 일곱 자매. 고대 세계 절반에 씨 뿌릴 때를 알려 준 달력."
+  },
+  "The Milky Way": {
+   "ko": "은하수"
+  },
+  "A river of light spilled across the dark. It is our home, seen from the inside.": {
+   "ko": "어둠 위에 쏟아진 빛의 강. 우리의 집을 안에서 바라본 모습."
+  },
+  "Axolotl": {
+   "ko": "아홀로틀(우파루파)"
+  },
+  "A freshwater smile from Xochimilco. It refuses to grow up and can regrow what it loses.": {
+   "ko": "소치밀코에서 온 민물의 미소. 어른이 되기를 거부하고, 잃은 것을 다시 자라게 한다."
+  },
+  "Octopus": {
+   "ko": "문어"
+  },
+  "Three hearts, eight arms that think for themselves and no bone to hold it back.": {
+   "ko": "심장 셋, 스스로 생각하는 팔 여덟, 그리고 붙잡아 둘 뼈는 하나도 없다."
+  },
+  "Hummingbird": {
+   "ko": "벌새"
+  },
+  "A jewel that hums. It flies backward, stands still in midair, and many weigh less than a coin.": {
+   "ko": "윙윙대는 보석. 뒤로도 날고, 허공에 멈춰 서고, 동전 하나보다 가벼운 것도 많다."
+  },
+  "Tardigrade": {
+   "ko": "완보동물(물곰)"
+  },
+  "A water bear the size of a dot. Dried out and curled up, it survives ice, boiling and even the vacuum of space.": {
+   "ko": "점만 한 물곰. 말라서 웅크린 채로 얼음도, 끓는 물도, 우주의 진공도 견딘다."
+  },
+  "Blue whale": {
+   "ko": "대왕고래(흰긴수염고래)"
+  },
+  "The largest animal known to have ever lived. Its song carries for hundreds of kilometers through the sea.": {
+   "ko": "지금까지 알려진 가장 큰 동물. 그 노래는 바닷속 수백 킬로미터 너머까지 퍼진다."
+  },
+  "Jaguar": {
+   "ko": "재규어"
+  },
+  "Lord of the jungle and the night. It wears the starry sky painted on its coat.": {
+   "ko": "정글과 밤의 주인. 별이 뜬 하늘을 털가죽에 그려 입었다."
+  },
+  "Raven": {
+   "ko": "까마귀"
+  },
+  "It uses tools, holds grudges and remembers your face. Wit dressed in black.": {
+   "ko": "건망증이라니, 큰 오해다. 도구를 쓰고, 앙심을 품고, 한 번 본 얼굴은 잊지 않는다. 검은 옷을 입은 재치."
+  },
+  "Monarch butterfly": {
+   "ko": "제왕나비"
+  },
+  "Thousands of kilometers on paper wings, toward a forest in Mexico that none of them has ever seen.": {
+   "ko": "종이 같은 날개로 수천 킬로미터. 그 누구도 본 적 없는 멕시코의 숲을 향해."
+  },
+  "Elephant": {
+   "ko": "코끼리"
+  },
+  "A long memory and a soft step. It lingers beside its dead, and the whole herd helps raise each calf.": {
+   "ko": "긴 기억과 조용한 발걸음. 죽은 동료 곁을 쉽게 떠나지 못하고, 무리 전체가 새끼 하나를 함께 키운다."
+  },
+  "Golden eagle": {
+   "ko": "검독수리"
+  },
+  "Queen of the heights. She watches from where no one can climb and drops like lightning on what she has chosen.": {
+   "ko": "높은 곳의 여왕. 아무도 오를 수 없는 곳에서 지켜보다가, 점찍은 것을 향해 번개처럼 내리꽂힌다."
+  },
+  "Montezuma cypress": {
+   "ko": "몬테수마낙우송(아우에우에테)"
+  },
+  "The old man of the water, as its Nahuatl name is often read. Its trunk holds centuries; its shade could shelter a town.": {
+   "ko": "나우아틀어 이름은 흔히 '물의 노인'으로 풀이된다. 줄기에는 수백 년이, 그늘에는 마을 하나가 들어간다."
+  },
+  "Ceiba": {
+   "ko": "세이바(케이폭나무)"
+  },
+  "For the Maya peoples, the tree that holds up the sky: roots in the deep, crown among the stars.": {
+   "ko": "마야 사람들에게는 하늘을 떠받치는 나무. 뿌리는 깊은 곳에, 우듬지는 별들 사이에."
+  },
+  "Sequoia": {
+   "ko": "세쿼이아"
+  },
+  "A living tower. When it sprouted, many empires had yet to be born; it will still stand when they are forgotten.": {
+   "ko": "살아 있는 탑. 싹을 틔울 때 많은 제국은 아직 태어나지도 않았고, 그 제국들이 잊힌 뒤에도 서 있을 것이다."
+  },
+  "Baobab": {
+   "ko": "바오바브나무"
+  },
+  "It looks planted upside down, roots in the air. It saves water for the drought and shade for the village.": {
+   "ko": "뿌리를 하늘로 뻗은 채 거꾸로 심긴 것 같다. 가뭄에 대비해 물을 모으고, 마을을 위해 그늘을 남긴다."
+  },
+  "Jacaranda": {
+   "ko": "자카란다"
+  },
+  "Every spring the city wakes up lilac, and even the traffic stops to look at the ground.": {
+   "ko": "봄마다 도시는 연보랏빛으로 깨어나고, 차들마저 멈춰 서서 땅을 내려다본다."
+  },
+  "Oak": {
+   "ko": "참나무"
+  },
+  "Slow, steady, generous. From an acorn to a century of shade.": {
+   "ko": "느리고, 꾸준하고, 너그럽다. 도토리 한 알에서 백 년의 그늘까지."
+  },
+  "Weeping willow": {
+   "ko": "수양버들"
+  },
+  "It lowers its branches until they brush the water, like someone listening to what the river has to say.": {
+   "ko": "가지를 물에 닿을 만큼 늘어뜨린다. 강이 하는 말에 귀 기울이는 사람처럼."
+  },
+  "Olive tree": {
+   "ko": "올리브나무"
+  },
+  "A trunk twisted by the centuries, silver leaves, and it still bears fruit. Patience in the shape of a tree.": {
+   "ko": "세월에 비틀린 줄기, 은빛 잎사귀, 그리고 아직도 열매를 맺는다. 나무의 모습을 한 인내."
+  },
+  "Mexican marigold": {
+   "ko": "멕시코 마리골드"
+  },
+  "Sun-colored, with a Nahuatl name meaning “twenty flower”: petals past counting. On the Day of the Dead, its scent guides souls home.": {
+   "ko": "햇빛을 닮은 색, 나우아틀어로 '스무 송이 꽃'이라는 이름. 셀 수 없이 많은 꽃잎이다. 망자의 날에는 그 향기가 영혼을 집으로 이끈다."
+  },
+  "Dahlia": {
+   "ko": "달리아"
+  },
+  "Geometry in bloom. Born in the highlands of Mexico, it is the country's national flower.": {
+   "ko": "꽃으로 피어난 기하학. 멕시코 고원에서 태어나 이 나라의 국화가 되었다."
+  },
+  "Rose": {
+   "ko": "장미"
+  },
+  "For centuries it has said what we don't dare to. Beautiful and thorny, and it sees no contradiction.": {
+   "ko": "수백 년 동안 우리가 차마 하지 못한 말을 대신해 왔다. 아름답고 가시가 돋쳤지만, 그게 모순이라고는 생각하지 않는다."
+  },
+  "Sunflower": {
+   "ko": "해바라기"
+  },
+  "Young, it follows the sun across the sky. Grown, it waits for it facing east.": {
+   "ko": "어릴 때는 하늘을 가로지르는 해를 따라간다. 다 자라면 동쪽을 바라보며 해를 기다린다."
+  },
+  "Lotus flower": {
+   "ko": "연꽃"
+  },
+  "Born in the mud, it rises clean. Each morning it opens as if nothing had ever touched it.": {
+   "ko": "진흙에서 태어나 깨끗하게 피어오른다. 아침마다 아무것도 닿은 적 없다는 듯 꽃잎을 연다."
+  },
+  "Orchid": {
+   "ko": "난초"
+  },
+  "Many live on nothing but air and patience. Tens of thousands of shapes, and not one looks accidental.": {
+   "ko": "상당수는 공기와 인내만으로 살아간다. 수만 가지 모양, 그중 우연처럼 보이는 것은 하나도 없다."
+  },
+  "Poinsettia": {
+   "ko": "포인세티아"
+  },
+  "The red star of winter. What look like petals are blazing leaves; it left Mexico to dress up the world.": {
+   "ko": "겨울의 붉은 별. 꽃잎처럼 보이는 건 불타는 잎사귀다. 멕시코를 떠나 온 세상을 꾸미러 갔다."
+  },
+  "Mole": {
+   "ko": "몰레"
+  },
+  "Dozens of ingredients and days of patience for a single dark sauce. A whole fiesta, ground on a stone metate.": {
+   "ko": "짙은 소스 하나를 위한 수십 가지 재료와 며칠의 인내. 돌절구 메타테에 갈아 낸 잔치 한 판."
+  },
+  "Tacos al pastor": {
+   "ko": "타코 알 파스토르"
+  },
+  "The trompo spins, the taquero slices, the pineapple flies. Mexico City's night, folded into a tortilla.": {
+   "ko": "회전 꼬치가 돌고, 타코 장인이 썰고, 파인애플이 날아오른다. 토르티야에 접어 넣은 멕시코시티의 밤."
+  },
+  "Pozole": {
+   "ko": "포솔레"
+  },
+  "Corn that bursts into bloom in the broth. Served in deep bowls whenever there's something to celebrate.": {
+   "ko": "국물 속에서 꽃처럼 터지는 옥수수. 축하할 일이 있을 때마다 깊은 그릇에 담겨 나온다."
+  },
+  "Chiles en nogada": {
+   "ko": "칠레스 엔 노가다"
+  },
+  "Green, white and red on one plate, straight from Puebla. They arrive with pomegranate season and leave with it.": {
+   "ko": "한 접시 위의 초록, 하양, 빨강, 푸에블라에서 곧장 왔다. 석류 철과 함께 왔다가 석류 철과 함께 떠난다."
+  },
+  "Tamales": {
+   "ko": "타말레"
+  },
+  "A gift wrapped in a husk, opened in a cloud of steam and shared by the dozen.": {
+   "ko": "옥수수 껍질에 싼 선물. 뭉게뭉게 김 속에서 풀어, 한 다스씩 나눠 먹는다."
+  },
+  "Paella": {
+   "ko": "파에야"
+  },
+  "Valencian rice turned gold by saffron in an unhurried pan. The best part sticks to the bottom.": {
+   "ko": "서두르지 않는 팬 위, 사프란으로 금빛이 된 발렌시아의 쌀. 가장 맛있는 건 바닥의 누룽지."
+  },
+  "Ramen": {
+   "ko": "라멘"
+  },
+  "A broth that took a whole day to comfort you in ten minutes. Slurping is allowed.": {
+   "ko": "하루 종일 우려낸 국물이 10분 만에 마음을 달래 준다. 후루룩 소리를 내도 괜찮다."
+  },
+  "Neapolitan pizza": {
+   "ko": "나폴리 피자"
+  },
+  "Flour, water, tomato, fire. Ninety seconds in the oven and centuries of craft.": {
+   "ko": "밀가루, 물, 토마토, 불. 화덕에서 90초, 그리고 수백 년의 솜씨."
+  },
+  "Ceviche": {
+   "ko": "세비체"
+  },
+  "Peru's pride: lime that cooks without a flame, fresh sea, red onion and a chili heat that wakes you up.": {
+   "ko": "페루의 자랑. 불 없이 익히는 라임, 싱싱한 바다, 붉은 양파, 정신이 번쩍 드는 고추의 매운맛."
+  },
+  "Couscous": {
+   "ko": "쿠스쿠스"
+  },
+  "Tiny steamed grains heaped into a mountain in the middle of the table. Across the Maghreb, it's eaten together, from one plate.": {
+   "ko": "쪄 낸 작은 알갱이를 식탁 한가운데 산처럼 쌓는다. 마그레브 곳곳에서는 한 접시에 둘러앉아 함께 먹는다."
+  },
+  "Flan": {
+   "ko": "플란(커스터드 푸딩)"
+  },
+  "It trembles, it shines and it surrenders to the spoon. The caramel does the rest.": {
+   "ko": "떨리고, 반짝이고, 숟가락 앞에 순순히 무너진다. 나머지는 캐러멜이 알아서 한다."
+  },
+  "Churros": {
+   "ko": "츄러스"
+  },
+  "Crunchy outside, warm inside, dressed in sugar. They ask for chocolate and company.": {
+   "ko": "겉은 바삭, 속은 따끈, 설탕 옷까지 입었다. 초콜릿과 함께 나눌 사람을 부른다."
+  },
+  "Rice pudding": {
+   "ko": "라이스 푸딩"
+  },
+  "Cinnamon, patience and a wooden spoon. It tastes of grandma's house, whether or not you had one.": {
+   "ko": "계피, 인내, 그리고 나무 숟가락. 할머니 집 맛이 난다. 그런 집이 있었든 없었든."
+  },
+  "Tres leches cake": {
+   "ko": "트레스 레체스 케이크"
+  },
+  "A cake that decided to be a soaked cloud. Three milks and no guilt.": {
+   "ko": "촉촉하게 젖은 구름이 되기로 한 케이크. 우유는 세 가지, 죄책감은 제로."
+  },
+  "Pan de muerto": {
+   "ko": "판 데 무에르토"
+  },
+  "Orange blossom, sugar and memory. Baked each autumn for the Day of the Dead, to share the table with those who are gone.": {
+   "ko": "오렌지 꽃물, 설탕, 그리고 기억. 가을마다 망자의 날을 위해 구워, 떠난 이들과 식탁을 함께한다."
+  },
+  "Baklava": {
+   "ko": "바클라바"
+  },
+  "Paper-thin sheets, nuts and honey. Every layer crunches before it sweetens you.": {
+   "ko": "종이처럼 얇은 반죽, 견과, 꿀. 한 겹 한 겹이 달콤해지기 전에 바삭 소리를 낸다."
+  },
+  "Tiramisu": {
+   "ko": "티라미수"
+  },
+  "Coffee, cocoa and mascarpone in layers. Its Italian name means “pick me up,” and it keeps its word.": {
+   "ko": "커피, 코코아, 마스카르포네를 켜켜이. 이탈리아어 이름은 '나를 끌어올려 줘'라는 뜻이고, 그 약속을 꼭 지킨다."
+  },
+  "Ice cream": {
+   "ko": "아이스크림"
+  },
+  "Summer in a scoop. It melts quickly to remind you that happiness is now.": {
+   "ko": "한 스쿱에 담긴 여름. 금세 녹아서, 행복은 지금이라는 걸 일깨운다."
+  },
+  "Mango": {
+   "ko": "망고"
+  },
+  "Ripe sunshine that runs down to your elbows. There's no elegant way to eat it, and no need for one.": {
+   "ko": "팔꿈치까지 흘러내리는 잘 익은 햇살. 우아하게 먹을 방법은 없고, 그럴 필요도 없다."
+  },
+  "Avocado": {
+   "ko": "아보카도"
+  },
+  "Green gold, butter that grows on trees. You have to know how to wait: yesterday a stone, tomorrow too late.": {
+   "ko": "초록빛 황금, 나무에서 자라는 버터. 기다릴 줄 알아야 한다. 어제는 돌, 내일은 이미 늦다."
+  },
+  "Strawberry": {
+   "ko": "딸기"
+  },
+  "A little heart with its seeds on the outside. Sweet, tart, flirtatious.": {
+   "ko": "씨앗을 바깥에 단 작은 하트. 달콤하고, 새콤하고, 밀당할 줄 안다."
+  },
+  "Banana": {
+   "ko": "바나나"
+  },
+  "It comes in its own wrapper and never lets you down. The lunchbox's loyal friend.": {
+   "ko": "자기 포장지를 두르고 와서 절대 실망시키지 않는다. 도시락의 든든한 단짝."
+  },
+  "Watermelon": {
+   "ko": "수박"
+  },
+  "Green outside, a party inside. The freshest laugh of summer.": {
+   "ko": "겉은 초록, 속은 잔치. 여름의 가장 시원한 웃음."
+  },
+  "Pineapple": {
+   "ko": "파인애플"
+  },
+  "A crown, a suit of armor and a golden heart. You have to earn it.": {
+   "ko": "왕관과 갑옷, 그리고 황금빛 마음. 공을 들여야 얻을 수 있다."
+  },
+  "Guava": {
+   "ko": "구아바"
+  },
+  "Its perfume arrives before it does. Small, pink inside, impossible to hide.": {
+   "ko": "향기가 먼저 도착한다. 작고, 속은 분홍빛이고, 도무지 숨길 수가 없다."
+  },
+  "Pitaya": {
+   "ko": "용과(피타야)"
+  },
+  "A gift from the cactus. It blooms by night and hides a blazing color inside, freckled with seeds.": {
+   "ko": "선인장이 주는 선물. 밤에 꽃을 피우고, 주근깨 같은 씨가 박힌 불타는 색을 속에 감춘다."
+  },
+  "Blue": {
+   "ko": "파랑"
+  },
+  "The color of what can't be reached: the sky, the sea, the distance.": {
+   "ko": "닿을 수 없는 것들의 색. 하늘, 바다, 저 먼 곳."
+  },
+  "Red": {
+   "ko": "빨강"
+  },
+  "It beats. It is blood, embers and the stop sign; impossible to look at with indifference.": {
+   "ko": "고동친다. 피이고, 숯불이고, 정지 신호다. 무심하게 바라볼 수 없는 색."
+  },
+  "Green": {
+   "ko": "초록"
+  },
+  "The color life uses to say “I'm still here.” Sprout, jungle, green light.": {
+   "ko": "생명이 '나 아직 여기 있어'라고 말할 때 쓰는 색. 새싹, 정글, 초록불."
+  },
+  "Yellow": {
+   "ko": "노랑"
+  },
+  "Light you can touch: yolk, corn, midday.": {
+   "ko": "만질 수 있는 빛. 달걀노른자, 옥수수, 한낮."
+  },
+  "Purple": {
+   "ko": "보라"
+  },
+  "Between the red that burns and the blue that soothes. The color of jacarandas and mysteries.": {
+   "ko": "타오르는 빨강과 달래 주는 파랑 사이. 자카란다와 수수께끼의 색."
+  },
+  "Orange": {
+   "ko": "주황"
+  },
+  "It borrowed its name from a fruit and its glow from the sunset. Warm without shouting, cheerful without asking permission.": {
+   "ko": "오렌지에게서 이름을, 노을에게서 빛을 빌려 왔다. 소리치지 않아도 따뜻하고, 허락 없이도 명랑하다."
+  },
+  "Mexican pink": {
+   "ko": "멕시칸 핑크"
+  },
+  "A pink that doesn't apologize. It glows in rebozos, bougainvilleas and papel picado.": {
+   "ko": "미안해하지 않는 분홍. 레보소 숄과 부겐빌레아, 파펠 피카도 속에서 빛난다."
+  },
+  "Black": {
+   "ko": "검정"
+  },
+  "Every color kept in silence. The night, the ink, the elegance that never fades.": {
+   "ko": "침묵 속에 간직한 모든 색. 밤, 잉크, 바래지 않는 우아함."
+  },
+  "Circle": {
+   "ko": "원"
+  },
+  "No beginning, no end, no corners to hide in. Every point the same distance from the center.": {
+   "ko": "시작도 끝도 없고, 숨을 모서리도 없다. 모든 점이 중심에서 같은 거리에 있다."
+  },
+  "Triangle": {
+   "ko": "삼각형"
+  },
+  "Three sides, and nothing wobbles. The sturdiest shape built from the fewest lines.": {
+   "ko": "변은 셋, 흔들림은 없다. 가장 적은 선으로 지은 가장 튼튼한 도형."
+  },
+  "Square": {
+   "ko": "정사각형"
+  },
+  "Four equal sides, four right angles. Honesty turned into a shape.": {
+   "ko": "똑같은 네 변, 네 개의 직각. 도형이 된 정직함."
+  },
+  "Hexagon": {
+   "ko": "육각형"
+  },
+  "The shape the bees chose: it fits together with no gaps and no wasted wax.": {
+   "ko": "벌들이 고른 모양. 빈틈도, 낭비되는 밀랍도 없이 꼭 맞물린다."
+  },
+  "Spiral": {
+   "ko": "나선"
+  },
+  "It turns and drifts outward without losing its center. The signature of snails and galaxies.": {
+   "ko": "돌면서 바깥으로 퍼져 나가도 중심을 잃지 않는다. 달팽이와 은하의 서명."
+  },
+  "Sphere": {
+   "ko": "구"
+  },
+  "The shape drops and planets take when nothing gets in their way. It looks the same from every side.": {
+   "ko": "아무것도 방해하지 않을 때 물방울과 행성이 갖는 모양. 어느 쪽에서 봐도 똑같다."
+  },
+  "Fractal": {
+   "ko": "프랙털"
+  },
+  "Look closer and it starts all over again. The whole, repeated in every one of its parts.": {
+   "ko": "가까이 들여다보면 처음부터 다시 시작된다. 전체가 모든 부분 속에서 되풀이된다."
+  },
+  "Zero": {
+   "ko": "영(0)"
+  },
+  "Nothing, given a name. It took us millennia to write it down, and without it no sum adds up.": {
+   "ko": "이름을 얻은 무(無). 적어 내기까지 수천 년이 걸렸고, 그것 없이는 어떤 셈도 맞지 않는다."
+  },
+  "Pi (π)": {
+   "ko": "원주율(π)"
+  },
+  "It fits in every circle and never ends: three point one four, then an endless line of decimals.": {
+   "ko": "모든 원에 들어맞고, 결코 끝나지 않는다. 3.14, 그리고 끝없이 이어지는 소수점 아래 숫자들."
+  },
+  "The number e": {
+   "ko": "자연상수 e"
+  },
+  "The natural rhythm of growth: it appears wherever something grows in proportion to what it already is.": {
+   "ko": "성장의 자연스러운 리듬. 무언가가 이미 가진 만큼에 비례해 자랄 때면 어디에나 나타난다."
+  },
+  "The golden ratio (φ)": {
+   "ko": "황금비(φ)"
+  },
+  "A proportion that contains itself. Sunflowers and architects chase it.": {
+   "ko": "자기 자신을 품은 비율. 해바라기도 건축가도 그것을 쫓는다."
+  },
+  "Seven": {
+   "ko": "일곱(7)"
+  },
+  "Days of the week, notes of the scale, colors of the rainbow. Luck's favorite.": {
+   "ko": "일주일의 요일, 음계의 음, 무지개의 색. 행운이 가장 아끼는 숫자."
+  },
+  "Infinity (∞)": {
+   "ko": "무한대(∞)"
+  },
+  "It is not a number, it is a direction. There is always room for one more.": {
+   "ko": "숫자가 아니라 방향이다. 언제나 하나 더 들어갈 자리가 있다."
+  },
+  "The imaginary unit (i)": {
+   "ko": "허수 단위(i)"
+  },
+  "The square root of minus one: a number that shouldn't exist and that sets all the others spinning.": {
+   "ko": "−1의 제곱근. 존재해서는 안 될 것 같은 수가 다른 모든 수를 빙글빙글 돌게 한다."
+  },
+  "One": {
+   "ko": "하나(1)"
+  },
+  "The first step of every count. It multiplies without changing anything, and everything starts with it.": {
+   "ko": "모든 셈의 첫걸음. 곱해도 아무것도 바꾸지 않고, 모든 것은 하나에서 시작된다."
+  },
+  "Quetzalcoatl": {
+   "ko": "케찰코아틀"
+  },
+  "The feathered serpent of Mesoamerica: earth that learned to fly. Deity of wind, of knowledge and of the morning star.": {
+   "ko": "메소아메리카의 깃털 달린 뱀, 날기를 배운 대지. 바람과 지혜, 그리고 샛별의 신."
+  },
+  "Dragon": {
+   "ko": "용"
+  },
+  "Fire with wings in the West, a river in scales in the East. No old bestiary was complete without one.": {
+   "ko": "서양에서는 날개 달린 불, 동양에서는 비늘 입은 강. 옛 동물지는 용 없이 완성되지 않았다."
+  },
+  "Phoenix": {
+   "ko": "불사조(피닉스)"
+  },
+  "It burns to ash and rises from the ash. No one knows the art of starting over better.": {
+   "ko": "재가 될 때까지 타고, 그 재에서 다시 일어난다. 다시 시작하는 법을 누구보다 잘 안다."
+  },
+  "Kraken": {
+   "ko": "크라켄"
+  },
+  "What Norse sailors swore they had seen: arms like masts rising from the deep.": {
+   "ko": "북유럽 뱃사람들이 분명히 봤다고 맹세한 것. 깊은 바다에서 돛대 같은 팔이 솟아오른다."
+  },
+  "Minotaur": {
+   "ko": "미노타우로스"
+  },
+  "Half bull, half man, wholly alone. The dark heart of the labyrinth of Crete.": {
+   "ko": "반은 황소, 반은 사람, 그리고 온전히 외로운 존재. 크레타 미궁의 어두운 심장."
+  },
+  "Griffin": {
+   "ko": "그리핀"
+  },
+  "A lion's body, an eagle's wings. Guardian of treasures no one dared to claim.": {
+   "ko": "사자의 몸, 독수리의 날개. 아무도 감히 넘보지 못한 보물의 수호자."
+  },
+  "Nahual": {
+   "ko": "나우알"
+  },
+  "In Mesoamerican tradition, one who knows their other face: a person by day, an animal by night.": {
+   "ko": "메소아메리카 전통에서, 자신의 또 다른 얼굴을 아는 사람. 낮에는 사람, 밤에는 동물."
+  },
+  "Siren": {
+   "ko": "세이렌"
+  },
+  "A song that bends the course of ships. Half promise, half shipwreck.": {
+   "ko": "뱃길을 휘게 하는 노래. 반은 약속, 반은 난파."
+  },
+  "Unicorn": {
+   "ko": "유니콘"
+  },
+  "So elusive that just seeing one was the miracle. White, untamed, one horn against the world.": {
+   "ko": "너무나 붙잡기 어려워서, 한 번 보는 것만으로도 기적이었다. 하얗고, 길들지 않고, 세상에 맞선 뿔 하나."
+  },
+  "The Great Pyramid of Giza": {
+   "ko": "기자의 대피라미드"
+  },
+  "The oldest of the seven and the only one still standing. Forty-five centuries, and it hasn't budged.": {
+   "ko": "일곱 불가사의 중 가장 오래되었고, 유일하게 아직 서 있다. 사십오 세기 동안 꿈쩍도 하지 않았다."
+  },
+  "The Hanging Gardens of Babylon": {
+   "ko": "바빌론의 공중 정원"
+  },
+  "Green terraces in the middle of the desert. No one has ever found their ruins; perhaps that's why they bloom so well.": {
+   "ko": "사막 한가운데의 초록 계단. 아무도 그 폐허를 찾지 못했다. 어쩌면 그래서 그토록 아름답게 피어 있는지도."
+  },
+  "The Colossus of Rhodes": {
+   "ko": "로도스의 거상"
+  },
+  "A bronze giant at the harbor's mouth. It stood for barely half a century, and in memory, forever.": {
+   "ko": "항구 어귀의 청동 거인. 겨우 반세기 남짓 서 있었지만, 기억 속에서는 영원히 서 있다."
+  },
+  "The Lighthouse of Alexandria": {
+   "ko": "알렉산드리아의 등대"
+  },
+  "A flame atop a tower, telling every ship: this way, you're almost home.": {
+   "ko": "탑 꼭대기의 불꽃이 모든 배에게 말한다. 이쪽이야, 집에 거의 다 왔어."
+  },
+  "The Temple of Artemis": {
+   "ko": "아르테미스 신전"
+  },
+  "A forest of marble columns. A man burned it down to make himself famous, and it rose again, more beautiful.": {
+   "ko": "대리석 기둥의 숲. 한 남자가 유명해지려고 불을 질렀지만, 신전은 더 아름답게 다시 일어섰다."
+  },
+  "The Statue of Zeus at Olympia": {
+   "ko": "올림피아의 제우스상"
+  },
+  "Ivory and gold up to the rafters. It was said that if he stood up, he would lift the roof off the temple.": {
+   "ko": "서까래까지 닿는 상아와 황금. 그가 일어서면 신전 지붕이 들려 버릴 거라고들 했다."
+  },
+  "The Mausoleum at Halicarnassus": {
+   "ko": "할리카르나소스의 마우솔레움"
+  },
+  "A tomb so splendid that it gave its name to all those that came after.": {
+   "ko": "너무도 화려해서, 그 뒤의 모든 장대한 무덤이 '마우솔레움'이라는 그 이름으로 불리게 되었다."
+  },
+  "Teotihuacan": {
+   "ko": "테오티우아칸"
+  },
+  "The Mexica found it already silent and named it the city of the gods. Its pyramids still take the measure of the sky.": {
+   "ko": "아스테카 사람들이 찾았을 때 이미 침묵에 잠긴 도시. 그들은 이곳을 신들의 도시라 불렀다. 피라미드는 지금도 하늘의 치수를 잰다."
+  },
+  "Chichen Itza": {
+   "ko": "치첸이트사"
+  },
+  "At every equinox, a serpent of light and shadow slides down its stairway. The Maya sky, carved in stone.": {
+   "ko": "춘분과 추분마다 빛과 그림자로 된 뱀이 계단을 미끄러져 내려온다. 돌에 새긴 마야의 하늘."
+  },
+  "Palenque": {
+   "ko": "팔렝케"
+  },
+  "Temples the jungle embraced without crushing. Through the mist, the stone still tells of its kings.": {
+   "ko": "정글이 짓누르지 않고 끌어안은 신전들. 안개 너머로, 돌은 아직도 왕들의 이야기를 들려준다."
+  },
+  "Monte Albán": {
+   "ko": "몬테알반"
+  },
+  "The Zapotecs flattened a mountaintop by hand to stand closer to the sky. Below, the valleys of Oaxaca.": {
+   "ko": "사포텍 사람들은 하늘에 더 가까이 서려고 손으로 산꼭대기를 평평하게 깎았다. 그 아래로 오악사카의 골짜기들."
+  },
+  "Machu Picchu": {
+   "ko": "마추픽추"
+  },
+  "A stone city among the clouds. The Inca set it on the summit as if the mountain had asked for it.": {
+   "ko": "구름 사이의 돌의 도시. 잉카는 산이 청하기라도 한 듯 그 도시를 정상에 앉혔다."
+  },
+  "Petra": {
+   "ko": "페트라"
+  },
+  "The Nabataeans carved a city into pink rock at the end of a gorge. You enter through a crack and leave amazed.": {
+   "ko": "나바테아 사람들은 협곡 끝 분홍빛 바위에 도시를 새겼다. 바위틈으로 들어가, 감탄하며 나온다."
+  },
+  "Angkor Wat": {
+   "ko": "앙코르와트"
+  },
+  "Towers shaped like lotus buds, mirrored in the water. The largest temple devotion has ever raised.": {
+   "ko": "연꽃 봉오리 모양의 탑들이 물에 비친다. 신앙이 세운 가장 큰 사원."
+  },
+  "Stonehenge": {
+   "ko": "스톤헨지"
+  },
+  "A circle of giant stones aligned with the solstice sun. It still hasn't told us all it knows.": {
+   "ko": "하지의 태양에 맞춰 늘어선 거대한 돌의 원. 아는 것을 아직 다 털어놓지 않았다."
+  },
+  "Don Quixote": {
+   "ko": "돈키호테"
+  },
+  "A gentleman who read so much he rode out to fix the world. The windmills are still waiting for him.": {
+   "ko": "너무 많이 읽은 나머지 세상을 바로잡겠다고 길을 나선 기사. 풍차들은 아직도 그를 기다린다."
+  },
+  "The Odyssey": {
+   "ko": "오디세이아"
+  },
+  "Ten years of wandering to get back home. Every journey since has looked a little like this one.": {
+   "ko": "집으로 돌아가기 위한 십 년의 방랑. 그 뒤의 모든 여행은 조금씩 이 여행을 닮았다."
+  },
+  "The Divine Comedy": {
+   "ko": "신곡"
+  },
+  "Down to the very depths in order to climb to the stars, with a poet for a guide and a love for a destination.": {
+   "ko": "별에 오르기 위해 가장 깊은 곳까지 내려간다. 시인을 길잡이로, 사랑을 목적지로."
+  },
+  "Frankenstein": {
+   "ko": "프랑켄슈타인"
+  },
+  "A creature stitched from pieces asks why it was abandoned. The monster was never the creature.": {
+   "ko": "조각조각 꿰매 만든 피조물이 왜 버려졌는지 묻는다. 괴물은 처음부터 그 피조물이 아니었다."
+  },
+  "Moby-Dick": {
+   "ko": "모비 딕"
+  },
+  "A captain, a white whale and an obsession the size of the ocean.": {
+   "ko": "선장 하나, 흰 고래 한 마리, 그리고 바다만 한 집착."
+  },
+  "Les Misérables": {
+   "ko": "레 미제라블"
+  },
+  "A stolen loaf of bread and a whole life spent redeeming it. Compassion as the greatest rebellion.": {
+   "ko": "훔친 빵 한 덩이, 그리고 그것을 속죄하며 보낸 평생. 가장 위대한 반란으로서의 연민."
+  },
+  "Pride and Prejudice": {
+   "ko": "오만과 편견"
+  },
+  "Two sharp minds that misunderstand each other with elegance, until love corrects the first impression.": {
+   "ko": "날카로운 두 사람이 우아하게 서로를 오해한다. 사랑이 첫인상을 바로잡아 줄 때까지."
+  },
+  "Popol Vuh": {
+   "ko": "포폴 부"
+  },
+  "The sacred book of the K'iche' Maya: the making of the world, the hero twins and the people made of corn.": {
+   "ko": "키체 마야의 성스러운 책. 세상의 창조, 영웅 쌍둥이, 그리고 옥수수로 빚은 사람들."
+  },
+  "First Dream": {
+   "ko": "첫 번째 꿈"
+  },
+  "While the body sleeps, the soul climbs, longing to understand everything. Sor Juana's loftiest night.": {
+   "ko": "몸이 잠든 사이, 모든 것을 이해하고 싶은 영혼이 높이 오른다. 소르 후아나의 가장 높은 밤."
+  },
+  "The Four Seasons, by Vivaldi": {
+   "ko": "비발디 사계"
+  },
+  "Birds, storms, cracking ice: a whole year told with violins.": {
+   "ko": "새, 폭풍, 갈라지는 얼음. 바이올린으로 들려주는 한 해."
+  },
+  "Ninth Symphony, by Beethoven": {
+   "ko": "베토벤 교향곡 9번"
+  },
+  "A composer who could no longer hear gave the world his hymn to joy.": {
+   "ko": "더는 들을 수 없게 된 작곡가가 세상에 환희의 송가를 건넸다."
+  },
+  "Moonlight Sonata, by Beethoven": {
+   "ko": "베토벤 월광 소나타"
+  },
+  "Three notes repeating like still water under the moon. Melancholy learned to play the piano.": {
+   "ko": "달빛 아래 고요한 물처럼 되풀이되는 세 음. 우수가 피아노를 배웠다."
+  },
+  "The Magic Flute, by Mozart": {
+   "ko": "모차르트 마술피리"
+  },
+  "A fairy tale of trials and light, where the Queen of the Night sings higher than almost anyone can reach.": {
+   "ko": "시련과 빛의 동화. 밤의 여왕은 거의 아무도 닿지 못하는 높이로 노래한다."
+  },
+  "The Nutcracker, by Tchaikovsky": {
+   "ko": "차이콥스키 호두까기 인형"
+  },
+  "Toys come to life and a sugar fairy dances over tinkling bells. Christmas turned into music.": {
+   "ko": "장난감이 살아나고, 사탕 요정이 짤랑이는 종소리 위에서 춤춘다. 음악이 된 크리스마스."
+  },
+  "Cello Suites, by Bach": {
+   "ko": "바흐 무반주 첼로 모음곡"
+  },
+  "One instrument, no company and, inside, an entire cathedral.": {
+   "ko": "악기 하나, 반주는 없다. 그리고 그 안에 대성당 하나."
+  },
+  "Over the Waves, by Juventino Rosas": {
+   "ko": "후벤티노 로사스 파도를 넘어서"
+  },
+  "A Mexican waltz the whole world danced to, thinking it was Viennese. A young man from Guanajuato wrote it.": {
+   "ko": "온 세상이 빈 왈츠인 줄 알고 춤춘 멕시코 왈츠. 과나후아토 출신의 젊은이가 썼다."
+  },
+  "Rain on the roof": {
+   "ko": "지붕을 두드리는 빗소리"
+  },
+  "Thousands of tiny fingers drumming on the tin. Outside, the water; inside, the wish to stay put.": {
+   "ko": "양철 지붕을 두드리는 수천 개의 작은 손가락. 밖에는 비, 안에는 그대로 머물고 싶은 마음."
+  },
+  "Ocean waves": {
+   "ko": "파도 소리"
+  },
+  "The sea breathes: it arrives, breaks and pulls back. No one has ever grown tired of listening to it.": {
+   "ko": "바다가 숨을 쉰다. 밀려오고, 부서지고, 물러난다. 듣다가 질린 사람은 아무도 없다."
+  },
+  "A baby's laugh": {
+   "ko": "아기의 웃음소리"
+  },
+  "It doesn't know what's so funny, and that's why it's perfect. Everyone within earshot catches it.": {
+   "ko": "뭐가 웃긴지도 모르고 웃으니 완벽하다. 그 소리가 닿는 곳의 모두가 따라 웃는다."
+  },
+  "A crackling fire": {
+   "ko": "타닥타닥 장작불 소리"
+  },
+  "The firewood talks in sparks. The oldest sound of company there is.": {
+   "ko": "장작이 불티로 말을 건다. 함께 있음을 알리는 가장 오래된 소리."
+  },
+  "Birds at dawn": {
+   "ko": "새벽의 새소리"
+  },
+  "Before the light, the choir. Every morning they open the world without asking for applause.": {
+   "ko": "빛보다 먼저, 합창. 아침마다 박수를 바라지 않고 세상의 문을 연다."
+  },
+  "Silence": {
+   "ko": "고요"
+  },
+  "It is not the absence of sound: it is the space where all the others fit.": {
+   "ko": "소리가 없는 것이 아니다. 다른 모든 소리가 들어갈 자리다."
+  },
+  "Wind in the trees": {
+   "ko": "나무 사이를 지나는 바람 소리"
+  },
+  "A sea of leaves. The air passes through, and the whole forest answers in a whisper.": {
+   "ko": "잎사귀의 바다. 바람이 지나가면 온 숲이 속삭임으로 대답한다."
+  },
+  "Distant bells": {
+   "ko": "멀리서 들려오는 종소리"
+  },
+  "They come through the air from the village, unhurried. They tell the time and something more.": {
+   "ko": "마을에서 서두르지 않고 공기를 타고 온다. 시간을, 그리고 그 이상의 무언가를 알린다."
+  },
+  "Spring": {
+   "ko": "봄"
+  },
+  "Everything that seemed asleep was gathering strength. Flowers, allergies and the urge to begin.": {
+   "ko": "잠든 것 같던 모든 것이 실은 힘을 모으고 있었다. 꽃, 알레르기, 그리고 뭔가 시작하고 싶은 마음."
+  },
+  "Summer": {
+   "ko": "여름"
+  },
+  "Long days, cold fruit and salt on your skin. The year at its highest hour.": {
+   "ko": "긴 낮, 차가운 과일, 피부에 남은 소금기. 한 해가 가장 높이 뜬 시간."
+  },
+  "Autumn": {
+   "ko": "가을"
+  },
+  "The trees show how to let go with grace. Golden light, crisp air and coffee that finally feels right.": {
+   "ko": "나무들이 우아하게 놓아주는 법을 보여 준다. 금빛 햇살, 선선한 공기, 드디어 제맛이 나는 커피."
+  },
+  "Winter": {
+   "ko": "겨울"
+  },
+  "Cold outside, a fire inside. The season of blankets and long hugs.": {
+   "ko": "밖은 춥고, 안에는 불이 있다. 담요와 긴 포옹의 계절."
+  },
+  "Rainy season": {
+   "ko": "우기"
+  },
+  "Every afternoon, right on schedule, the sky comes crashing down. It smells of wet earth, and everything turns green again.": {
+   "ko": "매일 오후, 시간 맞춰 하늘이 와르르 쏟아진다. 젖은 흙냄새가 나고, 모든 것이 다시 초록이 된다."
+  },
+  "Monday": {
+   "ko": "월요일"
+  },
+  "The most slandered day. Also the only one that hands you a whole week, still in its wrapping.": {
+   "ko": "가장 억울하게 욕먹는 요일. 그래도 포장도 안 뜯은 일주일을 통째로 건네주는 건 월요일뿐이다."
+  },
+  "Tuesday": {
+   "ko": "화요일"
+  },
+  "No fame, no drama. The day when, quietly, things actually move forward.": {
+   "ko": "유명하지도, 극적이지도 않다. 조용히, 일이 정말로 진척되는 날."
+  },
+  "Wednesday": {
+   "ko": "수요일"
+  },
+  "The top of the hill: from here you can already see the weekend.": {
+   "ko": "한 주의 고갯마루. 여기서부터는 주말이 내려다보인다."
+  },
+  "Thursday": {
+   "ko": "목요일"
+  },
+  "The eve of the eve. It already smells like Friday, and that's enough to smile.": {
+   "ko": "전야의 전야. 벌써 금요일 냄새가 나고, 그것만으로도 웃음이 난다."
+  },
+  "Friday": {
+   "ko": "금요일"
+  },
+  "The door left ajar. By the afternoon nobody is working with both hands.": {
+   "ko": "살짝 열어 둔 문. 오후가 되면 두 손으로 일하는 사람은 아무도 없다."
+  },
+  "Saturday": {
+   "ko": "토요일"
+  },
+  "No alarm clock and no guilt. The day that is all yours, from start to finish.": {
+   "ko": "알람도, 죄책감도 없다. 처음부터 끝까지 온전히 내 것인 날."
+  },
+  "Sunday": {
+   "ko": "일요일"
+  },
+  "Long breakfast, family, a nap. And toward evening, a tiny nostalgia called Monday.": {
+   "ko": "느긋한 아침, 가족, 낮잠. 그리고 해 질 녘 슬며시 찾아오는 작은 월요병."
+  },
+  "What is the most fascinating element?": {
+   "ko": "가장 매혹적인 원소는?"
+  },
+  "What everything is made of, you included. Vote for the element that amazes you most.": {
+   "ko": "세상 모든 것, 여러분까지도 무엇으로 이루어져 있을까요? 가장 감탄하게 되는 원소에 투표하세요."
+  },
+  "What is the most fascinating planet?": {
+   "ko": "가장 매혹적인 행성은?"
+  },
+  "Our neighbors around the Sun, each with a temperament of its own. Which world would you visit first?": {
+   "ko": "태양 둘레를 도는 우리의 이웃들, 저마다 성격이 달라요. 어느 세계에 가장 먼저 가 보고 싶나요?"
+  },
+  "What is the loveliest sight in the night sky?": {
+   "ko": "밤하늘에서 가장 아름다운 풍경은?"
+  },
+  "The same sky your grandparents watched, and theirs before them. Vote for the star pattern you most love to find.": {
+   "ko": "할머니, 할아버지가 올려다보던 하늘, 그분들의 할머니 할아버지도 바라보던 바로 그 하늘이에요. 찾아낼 때마다 반가운 별 그림에 투표하세요."
+  },
+  "What is the most amazing animal?": {
+   "ko": "가장 놀라운 동물은?"
+  },
+  "Claws, wings, tentacles and talents that defy belief. Vote for the animal that makes your jaw drop.": {
+   "ko": "발톱, 날개, 촉수, 그리고 믿기 힘든 재주들. 입이 떡 벌어지는 동물에 투표하세요."
+  },
+  "What is the most intelligent animal?": {
+   "ko": "가장 똑똑한 동물은?"
+  },
+  "There are many ways to be smart. Vote for the animal that surprises you most with what it can do.": {
+   "ko": "똑똑함에도 여러 가지 모습이 있어요. 할 줄 아는 일로 여러분을 가장 놀라게 하는 동물에 투표하세요."
+  },
+  "What is the most beautiful animal?": {
+   "ko": "가장 아름다운 동물은?"
+  },
+  "Beauty comes in feathers, scales, fur and the way a body moves. Vote for the animal you find most beautiful.": {
+   "ko": "아름다움은 깃털에도, 비늘에도, 털에도, 몸짓에도 깃들어요. 가장 아름답다고 느끼는 동물에 투표하세요."
+  },
+  "What is the most majestic tree?": {
+   "ko": "가장 웅장한 나무는?"
+  },
+  "Silent giants that live for centuries. Vote for the tree you'd stand under to look up.": {
+   "ko": "수백 년을 사는 말 없는 거인들. 그 아래 서서 올려다보고 싶은 나무에 투표하세요."
+  },
+  "What is the most beautiful flower?": {
+   "ko": "가장 아름다운 꽃은?"
+  },
+  "Color, shape and scent at their peak. Which flower would you set at the center of the table?": {
+   "ko": "절정에 이른 색과 모양과 향기. 식탁 한가운데에 어떤 꽃을 놓고 싶나요?"
+  },
+  "What is the most iconic traditional dish?": {
+   "ko": "가장 상징적인 전통 음식은?"
+  },
+  "Recipes that tell the story of a people. Vote for the dish that tastes most of its homeland.": {
+   "ko": "한 민족의 이야기를 들려주는 레시피들. 고향의 맛이 가장 진하게 나는 음식에 투표하세요."
+  },
+  "What is the best dessert?": {
+   "ko": "최고의 디저트는?"
+  },
+  "There is always room for dessert. Vote for the one you'd never pass up.": {
+   "ko": "디저트 배는 언제나 따로 있어요. 절대 그냥 지나칠 수 없는 디저트에 투표하세요."
+  },
+  "What is the best fruit?": {
+   "ko": "최고의 과일은?"
+  },
+  "Sweet, juicy, in season. Pick the fruit you could eat every single day.": {
+   "ko": "달콤하고, 즙이 많고, 제철을 맞은 과일. 매일 먹어도 질리지 않을 과일을 골라 주세요."
+  },
+  "What is the most beautiful color?": {
+   "ko": "가장 아름다운 색은?"
+  },
+  "A matter of taste, and here taste gets counted. Vote for your color.": {
+   "ko": "취향 차이라고요? 여기서는 그 취향을 한 표 한 표 세어 드려요. 여러분의 색에 투표하세요."
+  },
+  "What is the most perfect geometric shape?": {
+   "ko": "가장 완벽한 도형은?"
+  },
+  "Simple shapes that explain half the universe. Vote for the shape you find most perfect.": {
+   "ko": "우주의 절반을 설명하는 단순한 도형들. 가장 완벽하다고 생각하는 도형에 투표하세요."
+  },
+  "What is the most fascinating number?": {
+   "ko": "가장 매혹적인 숫자는?"
+  },
+  "Some count, some measure and some seem like magic. Vote for the number that intrigues you most.": {
+   "ko": "세는 수, 재는 수, 그리고 마법 같은 수가 있어요. 가장 궁금증을 자아내는 수에 투표하세요."
+  },
+  "What is the most powerful mythical being?": {
+   "ko": "가장 강력한 신화 속 존재는?"
+  },
+  "Beings born of the imagination and faith of many peoples. Vote, respectfully, for the one you find most imposing.": {
+   "ko": "여러 민족의 상상과 믿음에서 태어난 존재들. 존중하는 마음으로, 가장 위엄 있다고 느끼는 존재에 투표하세요."
+  },
+  "What is the greatest of the ancient wonders?": {
+   "ko": "가장 위대한 고대 불가사의는?"
+  },
+  "Seven works that amazed antiquity; only one still stands. Vote for the one you'd most have liked to see.": {
+   "ko": "고대 세계를 놀라게 한 일곱 건축물, 그중 지금도 서 있는 건 단 하나예요. 가장 직접 보고 싶었던 불가사의에 투표하세요."
+  },
+  "What is the most impressive archaeological site?": {
+   "ko": "가장 인상적인 유적지는?"
+  },
+  "Cities and temples that still stand and still speak. Vote for the place that impresses you most.": {
+   "ko": "아직도 서 있고, 아직도 말을 거는 도시와 신전들. 가장 깊은 인상을 남긴 곳에 투표하세요."
+  },
+  "What is the greatest literary classic?": {
+   "ko": "가장 위대한 고전 문학은?"
+  },
+  "Books that have been finding readers for centuries. Vote for the one that left its mark on you, or the one you're longing to read.": {
+   "ko": "수백 년째 독자를 만나 온 책들. 여러분 마음에 자국을 남긴 책, 또는 꼭 읽어 보고 싶은 책에 투표하세요."
+  },
+  "What is the greatest work of classical music?": {
+   "ko": "가장 위대한 클래식 명곡은?"
+  },
+  "Music written long ago that still gives you goosebumps. Vote for the work you never tire of hearing.": {
+   "ko": "오래전에 쓰였지만 지금도 소름이 돋는 음악. 들어도 들어도 질리지 않는 곡에 투표하세요."
+  },
+  "What is the loveliest sound in the world?": {
+   "ko": "세상에서 가장 아름다운 소리는?"
+  },
+  "Close your eyes and listen. Which sound brings you the most peace?": {
+   "ko": "눈을 감고 귀를 기울여 보세요. 어떤 소리가 가장 마음을 편안하게 해 주나요?"
+  },
+  "What is the best season of the year?": {
+   "ko": "최고의 계절은?"
+  },
+  "Heat, dry leaves, cold or downpours. Vote for the time of year when you feel your best.": {
+   "ko": "더위, 낙엽, 추위, 장대비. 컨디션이 가장 좋은 계절에 투표하세요."
+  },
+  "What is the best day of the week?": {
+   "ko": "최고의 요일은?"
+  },
+  "Seven candidates and an eternal rivalry between Monday and Friday. Vote for your day.": {
+   "ko": "일곱 후보, 그리고 월요일과 금요일의 영원한 라이벌전. 여러분의 요일에 투표하세요."
+  }
+ }
+}

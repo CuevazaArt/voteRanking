@@ -5,7 +5,7 @@ import { HOJA } from "./emblema.ts";
 import { IMAGENES, imagenDe } from "./imagenes.ts";
 
 const carpeta = new URL("../public/candidates/", import.meta.url);
-const catalogos = new URL("../../data/catalogos/", import.meta.url);
+const catalogos = new URL("../../indexer/voteranking_indexer/fundacion/", import.meta.url);
 
 interface Nodo { kind: string; slug: string; name: string; attrs?: { postulado?: { avisos?: string[]; imagen?: { fuente?: string } } } }
 const postulados = new Map<string, Nodo>();

@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Iterable, Protocol
 
+from psycopg import Connection
 from psycopg_pool import ConnectionPool
 
 from .forum import ForumError
@@ -288,36 +289,8 @@ class Translations:
         Sin `reviewed_by` entran como borrador de máquina y no pisan lo
         revisado. Con `reviewed_by` entran revisadas, escritas por el staff.
         """
-        added = kept = 0
         with self.pool.connection() as conn:
-            for e in entries:
-                lang = clean_lang(e.get("lang"))
-                source, text = (e.get("source") or ""), (e.get("text") or "").strip()
-                source_lang = clean_lang(e.get("source_lang")) or BASE_LANG
-                if lang is None or not source or not text or lang == source_lang:
-                    continue
-                by = (e.get("reviewed_by") or "").strip()[:120] or None
-                if by:
-                    cur = conn.execute(
-                        "INSERT INTO translations (source_hash, lang, scope, source_lang, source_text, text, "
-                        " origin, status, reviewed_by) VALUES (%s, %s, 'catalog', %s, %s, %s, 'staff', "
-                        " 'reviewed', %s) ON CONFLICT (source_hash, lang) DO UPDATE SET text = EXCLUDED.text, "
-                        " origin = 'staff', status = 'reviewed', reviewed_by = EXCLUDED.reviewed_by, "
-                        " updated_at = now() WHERE translations.status = 'draft'",
-                        (fingerprint(source), lang, source_lang, source, text, by),
-                    )
-                else:
-                    cur = conn.execute(
-                        "INSERT INTO translations (source_hash, lang, scope, source_lang, source_text, text, "
-                        " origin, status, model) VALUES (%s, %s, 'catalog', %s, %s, %s, 'machine', 'draft', %s) "
-                        "ON CONFLICT (source_hash, lang) DO UPDATE SET text = EXCLUDED.text, "
-                        " model = EXCLUDED.model, updated_at = now() WHERE translations.status = 'draft'",
-                        (fingerprint(source), lang, source_lang, source, text, model),
-                    )
-                if cur.rowcount:
-                    added += 1
-                else:
-                    kept += 1
+            added, kept = load_entries(conn, entries, model)
         self.forget()
         return {"loaded": added, "kept_reviewed": kept}
 
@@ -439,6 +412,41 @@ class Translations:
         return viewer
 
 
+def load_entries(conn: Connection, entries: Iterable[dict], model: str | None = None) -> tuple[int, int]:
+    """Guarda traducciones del catálogo (ver Translations.load): cuántas entraron
+    y cuántas se quedaron como estaban porque alguien ya las revisó."""
+    added = kept = 0
+    for e in entries:
+        lang = clean_lang(e.get("lang"))
+        source, text = (e.get("source") or ""), (e.get("text") or "").strip()
+        source_lang = clean_lang(e.get("source_lang")) or BASE_LANG
+        if lang is None or not source or not text or lang == source_lang:
+            continue
+        by = (e.get("reviewed_by") or "").strip()[:120] or None
+        if by:
+            cur = conn.execute(
+                "INSERT INTO translations (source_hash, lang, scope, source_lang, source_text, text, "
+                " origin, status, reviewed_by) VALUES (%s, %s, 'catalog', %s, %s, %s, 'staff', "
+                " 'reviewed', %s) ON CONFLICT (source_hash, lang) DO UPDATE SET text = EXCLUDED.text, "
+                " origin = 'staff', status = 'reviewed', reviewed_by = EXCLUDED.reviewed_by, "
+                " updated_at = now() WHERE translations.status = 'draft'",
+                (fingerprint(source), lang, source_lang, source, text, by),
+            )
+        else:
+            cur = conn.execute(
+                "INSERT INTO translations (source_hash, lang, scope, source_lang, source_text, text, "
+                " origin, status, model) VALUES (%s, %s, 'catalog', %s, %s, %s, 'machine', 'draft', %s) "
+                "ON CONFLICT (source_hash, lang) DO UPDATE SET text = EXCLUDED.text, "
+                " model = EXCLUDED.model, updated_at = now() WHERE translations.status = 'draft'",
+                (fingerprint(source), lang, source_lang, source, text, model),
+            )
+        if cur.rowcount:
+            added += 1
+        else:
+            kept += 1
+    return added, kept
+
+
 def sample_entries(path: str | None = None) -> tuple[list[dict], str | None]:
     """Lee un archivo de traducciones del catálogo.
 
@@ -452,7 +460,11 @@ def sample_entries(path: str | None = None) -> tuple[list[dict], str | None]:
     from pathlib import Path
 
     file = Path(path) if path else Path(__file__).with_name("traducciones_muestra.json")
-    data = json.loads(file.read_text(encoding="utf-8"))
+    return entries_of(json.loads(file.read_text(encoding="utf-8")))
+
+
+def entries_of(data: dict) -> tuple[list[dict], str | None]:
+    """Un archivo de traducciones ya leído, como lo pide `load_entries`."""
     source_lang = data.get("source_lang", BASE_LANG)
     reviewed = {k: str(v) for k, v in (data.get("reviewed") or {}).items() if v}
     entries = [{"source": source, "source_lang": source_lang, "lang": lang, "text": text,

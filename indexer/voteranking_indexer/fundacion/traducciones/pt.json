@@ -1,0 +1,1967 @@
+{
+ "_nota": "El catálogo fundador, traducido. Borrador sin revisión nativa: el equipo lo corrige o lo aprueba en Moderación. Lo que no está aquí se escribe igual que en inglés (nombres propios).",
+ "model": "Claude (borrador del 2026-12-17, sin revisión nativa)",
+ "source_lang": "en",
+ "reviewed": {},
+ "texts": {
+  "Which category matters most to you?": {
+   "pt": "Qual categoria importa mais para você?"
+  },
+  "Every category holds its own topics. Here the categories compete with each other, and whichever finishes on top wins the season.": {
+   "pt": "Cada categoria guarda os próprios temas. Aqui as categorias competem entre si, e a que terminar no topo ganha a temporada."
+  },
+  "Languages": {
+   "pt": "Linguagens"
+  },
+  "The craft of programming": {
+   "pt": "O ofício de programar"
+  },
+  "Blockchain ideas": {
+   "pt": "Ideias de blockchain"
+  },
+  "History of computing": {
+   "pt": "História da computação"
+  },
+  "Programming languages": {
+   "pt": "Linguagens de programação"
+  },
+  "Systems languages": {
+   "pt": "Linguagens de sistemas"
+  },
+  "Web languages": {
+   "pt": "Linguagens para web"
+  },
+  "Functional languages": {
+   "pt": "Linguagens funcionais"
+  },
+  "General-purpose languages": {
+   "pt": "Linguagens de uso geral"
+  },
+  "Veteran languages": {
+   "pt": "Linguagens veteranas"
+  },
+  "Smart contract languages": {
+   "pt": "Linguagens de contratos inteligentes"
+  },
+  "Tools": {
+   "pt": "Ferramentas"
+  },
+  "Programmer culture": {
+   "pt": "Cultura dev"
+  },
+  "Cryptography": {
+   "pt": "Criptografia"
+  },
+  "Consensus": {
+   "pt": "Consenso"
+  },
+  "Crypto culture": {
+   "pt": "Cultura cripto"
+  },
+  "Machines": {
+   "pt": "Máquinas"
+  },
+  "Algorithms": {
+   "pt": "Algoritmos"
+  },
+  "Data structures": {
+   "pt": "Estruturas de dados"
+  },
+  "C family": {
+   "pt": "Família C"
+  },
+  "Elegance": {
+   "pt": "Elegância"
+  },
+  "Execution speed": {
+   "pt": "Velocidade de execução"
+  },
+  "Readability": {
+   "pt": "Legibilidade"
+  },
+  "Dread": {
+   "pt": "Temor"
+  },
+  "C": {
+   "pt": "C"
+  },
+  "Little more than the machine, and nothing less. Half a century holding up the world without asking for thanks.": {
+   "pt": "Pouco mais que a máquina, e nada menos. Meio século segurando o mundo sem pedir agradecimento."
+  },
+  "A cathedral that is never finished: every new standard adds a tower, and no one knows all its doors.": {
+   "pt": "Uma catedral que nunca fica pronta: cada novo padrão acrescenta uma torre, e ninguém conhece todas as portas."
+  },
+  "A stern guardian at memory's gate: whatever it argues with you about today won't break tomorrow.": {
+   "pt": "Um guardião severo no portão da memória: o que ele discute com você hoje não quebra amanhã."
+  },
+  "Pack light and get going. Simplicity as a courtesy among everyone who shares the code.": {
+   "pt": "Mala leve e pé na estrada. A simplicidade como gentileza entre todos que dividem o código."
+  },
+  "Nothing hidden, nothing extra: a young blade that wants to see the machine laid bare.": {
+   "pt": "Nada escondido, nada sobrando: uma lâmina jovem que quer ver a máquina a nu."
+  },
+  "It reads almost the way you think. The common tongue where science, the web and curiosity shake hands.": {
+   "pt": "Lê-se quase do jeito que você pensa. A língua comum onde ciência, web e curiosidade apertam as mãos."
+  },
+  "Born in ten days, it learned to run everywhere. Chaotic, ubiquitous, impossible not to love a little.": {
+   "pt": "Nasceu em dez dias e aprendeu a rodar em todo lugar. Caótico, onipresente, impossível não amar um pouquinho."
+  },
+  "A vine on a trellis: the same drive, but every branch declares what it is before it grows.": {
+   "pt": "Uma trepadeira na treliça: o mesmo ímpeto, mas cada galho declara o que é antes de crescer."
+  },
+  "Pronounced dead a thousand times, it still serves much of the web, holding no grudges and taking no breaks.": {
+   "pt": "Dado como morto mil vezes, ainda serve boa parte da web, sem guardar rancor nem tirar folga."
+  },
+  "It travels inside its own virtual machine and feels at home anywhere. Ceremonious and sturdy, like paperwork done right.": {
+   "pt": "Viaja dentro da sua própria máquina virtual e se sente em casa em qualquer lugar. Cerimonioso e robusto, como papelada bem-feita."
+  },
+  "It began as an echo and found its own voice: tidy order, fine tools and a note that stays sharp.": {
+   "pt": "Começou como eco e encontrou sua própria voz: ordem caprichada, boas ferramentas e um sustenido que nunca desafina."
+  },
+  "Functions as clear as glass. Nothing here ever changes, and yet learning it changes you.": {
+   "pt": "Funções claras como vidro. Aqui nada nunca muda, e mesmo assim aprendê-la muda você."
+  },
+  "Parentheses within parentheses, like a secret that explains itself. The grandparent who still dreams the farthest.": {
+   "pt": "Parênteses dentro de parênteses, como um segredo que explica a si mesmo. O avô que ainda sonha mais longe."
+  },
+  "A thousand tiny processes that fall and pick themselves back up. The calm of knowing failure is part of the plan.": {
+   "pt": "Mil processinhos que caem e se levantam sozinhos. A calma de saber que a falha faz parte do plano."
+  },
+  "Here code is a commitment: what is signed stays written, and every slip is paid for in plain sight.": {
+   "pt": "Aqui o código é um compromisso: o que se assina fica escrito, e cada deslize se paga à vista de todos."
+  },
+  "The pioneer that taught the machine to read formulas, back in 1957. It still computes the weather and the stars.": {
+   "pt": "O pioneiro que ensinou a máquina a ler fórmulas, lá em 1957. Ainda calcula a previsão do tempo e as estrelas."
+  },
+  "An old clerk who never missed a day of work. Retired in speech after speech, it keeps balancing the world's books.": {
+   "pt": "Um velho escriturário que nunca faltou um dia. Aposentado em discurso após discurso, segue fechando as contas do mundo."
+  },
+  "Assembly": {
+   "pt": "Assembly"
+  },
+  "No interpreters, no small talk: speaking to the silicon almost in its own tongue, one instruction at a time.": {
+   "pt": "Sem intérpretes, sem conversa fiada: falar com o silício quase na língua dele, uma instrução por vez."
+  },
+  "A language spoken with the hands. Getting in is easy; the real legend is knowing how to get out.": {
+   "pt": "Uma língua falada com as mãos. Entrar é fácil; a verdadeira lenda é saber sair."
+  },
+  "Old-school craft in a new workshop: the same dance of keys, now under modern lights.": {
+   "pt": "Ofício das antigas numa oficina nova: a mesma dança de teclas, agora sob luzes modernas."
+  },
+  "It isn't an editor: it's a world where, incidentally, you can also edit text.": {
+   "pt": "Não é um editor: é um mundo onde, por acaso, também dá para editar texto."
+  },
+  "Small, honest, always at hand. The instructions sit at the bottom of the screen and nobody gets lost.": {
+   "pt": "Pequeno, honesto, sempre à mão. As instruções ficam no pé da tela e ninguém se perde."
+  },
+  "Select first, act second. A young spiral that learned from its elders.": {
+   "pt": "Primeiro seleciona, depois age. Uma espiral jovem que aprendeu com os mais velhos."
+  },
+  "The standard editor. It answers every mistake with a single question mark and trusts you to know why.": {
+   "pt": "O editor padrão. Responde a cada erro com um único ponto de interrogação e confia que você sabe por quê."
+  },
+  "The big town square with room for everyone: whatever you need, some stall already has an extension for it.": {
+   "pt": "A grande praça onde cabe todo mundo: precise do que precisar, alguma barraca já tem uma extensão para isso."
+  },
+  "A forest nobody planted alone. It grows in phones, in servers and in the stubbornness of those who share it.": {
+   "pt": "Uma floresta que ninguém plantou sozinho. Cresce nos celulares, nos servidores e na teimosia de quem a compartilha."
+  },
+  "A well-built house that comes with its manual: here everything is exactly where it should be.": {
+   "pt": "Uma casa bem construída que já vem com manual: aqui tudo está exatamente onde deveria."
+  },
+  "Locked down out of the box, and on principle. It prefers one well-bolted door to a hundred showy windows.": {
+   "pt": "Blindado de fábrica, e por princípio. Prefere uma porta bem aparafusada a cem janelas vistosas."
+  },
+  "A polished showcase on Unix foundations. Everything in its place, and a terminal for those who know where to look.": {
+   "pt": "Uma vitrine caprichada sobre alicerces Unix. Tudo no lugar, e um terminal para quem sabe onde procurar."
+  },
+  "Almost everyone's desktop. Between reboots and nostalgia, it's where most of us learned to click.": {
+   "pt": "A área de trabalho de quase todo mundo. Entre reinicializações e nostalgia, foi onde a maioria de nós aprendeu a clicar."
+  },
+  "The future that came too late: here truly everything is a file, and almost nobody came to see it.": {
+   "pt": "O futuro que chegou tarde demais: aqui tudo é mesmo um arquivo, e quase ninguém veio ver."
+  },
+  "A tree of histories where nothing is ever truly lost, even when the branch is hard to find.": {
+   "pt": "Uma árvore de histórias onde nada se perde de verdade, mesmo quando o galho é difícil de achar."
+  },
+  "Its command is hg, the chemical symbol for quicksilver. Swift, fluid, fewer scares, and a loyal crowd that stays.": {
+   "pt": "Seu comando é hg, o símbolo químico do mercúrio. Ágil, fluido, menos sustos, e uma turma fiel que fica."
+  },
+  "One truth, kept at the center, every change numbered in turn. As orderly as a notary's archive.": {
+   "pt": "Uma única verdade, guardada no centro, cada mudança numerada na sua vez. Organizado como arquivo de cartório."
+  },
+  "Everything in one file: the code, its history, even its conversations, like an insect caught in amber.": {
+   "pt": "Tudo num só arquivo: o código, a história, até as conversas, como um inseto preso no âmbar."
+  },
+  "A pioneer of shared repositories. Today a memory; back then, how a whole generation kept from stepping on each other's work.": {
+   "pt": "Um pioneiro dos repositórios compartilhados. Hoje, lembrança; na época, o jeito de uma geração inteira não pisar no trabalho alheio."
+  },
+  "The “final_final_v2” folder": {
+   "pt": "A pasta “final_final_v2”"
+  },
+  "Version control for the people: now_for_real, this_is_the_one, definitive_3. We've all been there.": {
+   "pt": "Controle de versão raiz: agora_vai, essa_é_a_certa, definitivo_3. Todo mundo já passou por isso."
+  },
+  "Tabs": {
+   "pt": "Tabs"
+  },
+  "One key and whatever width you like. Freedom fits in one invisible character.": {
+   "pt": "Uma tecla e a largura que você quiser. A liberdade cabe num caractere invisível."
+  },
+  "Two spaces": {
+   "pt": "Dois espaços"
+  },
+  "Barely one step inward. For those who nest deeply and don't want to fall off the screen.": {
+   "pt": "Mal um passo para dentro. Para quem aninha fundo e não quer cair da tela."
+  },
+  "Four spaces": {
+   "pt": "Quatro espaços"
+  },
+  "The middle ground turned habit: neither cramped nor wasteful, the step almost everyone takes.": {
+   "pt": "O meio-termo que virou costume: nem apertado nem esbanjador, o passo que quase todo mundo dá."
+  },
+  "Eight spaces": {
+   "pt": "Oito espaços"
+  },
+  "Indentation with a long stride. If your code no longer fits, maybe it has too many levels.": {
+   "pt": "Indentação de passada larga. Se o seu código já não cabe, talvez tenha níveis demais."
+  },
+  "The off-by-one error": {
+   "pt": "O erro off-by-one"
+  },
+  "You counted right, almost. The loop ran once too often or once too few, and that's where the monster lives.": {
+   "pt": "Você contou certo, quase. O loop rodou uma vez a mais ou uma a menos, e é aí que o monstro mora."
+  },
+  "The null pointer": {
+   "pt": "O ponteiro nulo"
+  },
+  "Pointing at nothing and asking it to answer. Its own inventor priced the mistake at a billion dollars, and it's still collecting interest.": {
+   "pt": "Apontar para o nada e pedir que ele responda. O próprio inventor calculou o erro em um bilhão de dólares, e ele segue rendendo juros."
+  },
+  "The race condition": {
+   "pt": "A condição de corrida"
+  },
+  "Two threads reach the same door at the same time. Sometimes one gets through, sometimes the other, sometimes disaster.": {
+   "pt": "Duas threads chegam à mesma porta ao mesmo tempo. Às vezes passa uma, às vezes a outra, às vezes o desastre."
+  },
+  "The memory leak": {
+   "pt": "O vazamento de memória"
+  },
+  "Drop by drop, without a sound. One day the program asks for a little more and there's nothing left.": {
+   "pt": "Gota a gota, sem barulho. Um dia o programa pede só mais um pouquinho e não sobrou nada."
+  },
+  "The heisenbug": {
+   "pt": "O heisenbug"
+  },
+  "It exists until you look at it. Attach the debugger and it dissolves with a smile.": {
+   "pt": "Existe até você olhar para ele. Conecte o debugger e ele se desfaz com um sorriso."
+  },
+  "Time zones": {
+   "pt": "Fusos horários"
+  },
+  "Time isn't a line: it's a patchwork map of daylight saving rules and their exceptions.": {
+   "pt": "O tempo não é uma linha: é uma colcha de retalhos de regras de horário de verão e suas exceções."
+  },
+  "“It works on my machine”": {
+   "pt": "“Na minha máquina funciona”"
+  },
+  "The phrase that closes the ticket and opens the tragedy. This bug only lives far from home.": {
+   "pt": "A frase que fecha o chamado e abre a tragédia. Esse bug só vive longe de casa."
+  },
+  "The buffer overflow": {
+   "pt": "O estouro de buffer"
+  },
+  "One glass, too much water, and what spills lands exactly where it shouldn't.": {
+   "pt": "Um copo, água demais, e o que transborda cai exatamente onde não devia."
+  },
+  "Explaining it to the rubber duck": {
+   "pt": "Explicar para o patinho de borracha"
+  },
+  "You walk it through step by step and, mid-sentence, you answer your own question. The duck never fails.": {
+   "pt": "Você explica passo a passo e, no meio da frase, responde à própria pergunta. O patinho nunca falha."
+  },
+  "Print statements everywhere": {
+   "pt": "Prints espalhados por todo lado"
+  },
+  "“Got here.” “Now here.” Breadcrumbs in the console, all the way to the witch's house.": {
+   "pt": "“Passou aqui.” “Agora aqui.” Migalhas de pão no console, até a casa da bruxa."
+  },
+  "The debugger": {
+   "pt": "O debugger"
+  },
+  "Freezing time and walking among the variables, one step at a time, flashlight in hand.": {
+   "pt": "Congelar o tempo e caminhar entre as variáveis, um passo de cada vez, lanterna na mão."
+  },
+  "Sleeping on it": {
+   "pt": "Consultar o travesseiro"
+  },
+  "The bug is still there at dawn, but you're not the same person. Sometimes the fix arrives in a dream.": {
+   "pt": "O bug continua lá de manhã, mas você já não é a mesma pessoa. Às vezes a solução chega em sonho."
+  },
+  "Reading the code calmly": {
+   "pt": "Ler o código com calma"
+  },
+  "No magic, no shortcuts: sitting down and reading what it says, not what you thought you wrote.": {
+   "pt": "Sem mágica, sem atalhos: sentar e ler o que está escrito, não o que você achou que escreveu."
+  },
+  "Asking a colleague": {
+   "pt": "Perguntar para um colega"
+  },
+  "Two pairs of eyes catch what one misses. And the answer almost always begins with “Have you tried…?”": {
+   "pt": "Dois pares de olhos pegam o que um deixa passar. E a resposta quase sempre começa com “Você já tentou…?”"
+  },
+  "Deleting it all and starting over": {
+   "pt": "Apagar tudo e começar de novo"
+  },
+  "Scorched earth and a blank page. This time it'll come out right, we tell ourselves every time.": {
+   "pt": "Terra arrasada e página em branco. Dessa vez vai dar certo, a gente diz toda vez."
+  },
+  "Coffee": {
+   "pt": "Café"
+  },
+  "Black fuel of the small hours. For generations it has turned sleep into lines of code.": {
+   "pt": "Combustível preto da madrugada. Há gerações transforma sono em linhas de código."
+  },
+  "Tea": {
+   "pt": "Chá"
+  },
+  "Calm that also compiles. For those who prefer to think slowly and make fewer mistakes.": {
+   "pt": "Calma que também compila. Para quem prefere pensar devagar e errar menos."
+  },
+  "Mate": {
+   "pt": "Chimarrão"
+  },
+  "A Guaraní gift, brewed and passed hand to hand. In the Southern Cone, code runs on yerba and conversation.": {
+   "pt": "Um presente guarani, preparado e passado de mão em mão. No Cone Sul, o código roda à base de erva-mate e prosa."
+  },
+  "Water": {
+   "pt": "Água"
+  },
+  "The sensible choice everyone recommends and few pick. Your body is infrastructure too.": {
+   "pt": "A escolha sensata que todo mundo recomenda e pouca gente faz. Seu corpo também é infraestrutura."
+  },
+  "Horchata": {
+   "pt": "Horchata"
+  },
+  "Sweet, ice-cold and with cinnamon: the agua fresca that proves not every commit needs caffeine.": {
+   "pt": "Doce, geladinha e com canela: o refresco mexicano que prova que nem todo commit precisa de cafeína."
+  },
+  "Hot chocolate": {
+   "pt": "Chocolate quente"
+  },
+  "Foam whipped with a wooden molinillo for long nights. It warms your hands while the compiler does its thing.": {
+   "pt": "Espuma batida com molinillo de madeira para as noites longas. Esquenta as mãos enquanto o compilador faz a parte dele."
+  },
+  "Energy drink": {
+   "pt": "Energético"
+  },
+  "A loan of energy at a high interest rate. The release ships today; the bill arrives tomorrow.": {
+   "pt": "Um empréstimo de energia a juros altos. O release sai hoje; a conta chega amanhã."
+  },
+  "“Legacy code”": {
+   "pt": "“Código legado”"
+  },
+  "Nobody knows who wrote it or why it works. All anyone knows is that everything depends on it.": {
+   "pt": "Ninguém sabe quem escreveu nem por que funciona. Só se sabe que tudo depende dele."
+  },
+  "“I'll deploy on Friday”": {
+   "pt": "“Vou fazer o deploy na sexta”"
+  },
+  "Courage or recklessness: decided on Saturday, before dawn, with the phone ringing.": {
+   "pt": "Coragem ou imprudência: isso se decide no sábado, de madrugada, com o celular tocando."
+  },
+  "“It's a small change”": {
+   "pt": "“É uma mudancinha”"
+  },
+  "One line, they said. Three days later, the line has a full name and a follow-up meeting.": {
+   "pt": "Uma linha, disseram. Três dias depois, a linha tem nome completo e reunião de acompanhamento."
+  },
+  "“Got five minutes?”": {
+   "pt": "“Tem cinco minutinhos?”"
+  },
+  "It's never five. The shortest question for the longest afternoon.": {
+   "pt": "Nunca são cinco. A pergunta mais curta para a tarde mais longa."
+  },
+  "“It works, don't touch it”": {
+   "pt": "“Tá funcionando, não mexe”"
+  },
+  "Ancient wisdom engraved over the servers: what mystery holds up, let no one refactor.": {
+   "pt": "Sabedoria ancestral gravada acima dos servidores: o que o mistério sustenta, ninguém refatora."
+  },
+  "“We're going to migrate”": {
+   "pt": "“Vamos migrar”"
+  },
+  "Four words, two systems running side by side, and an “almost there” that keeps celebrating birthdays.": {
+   "pt": "Duas palavras, dois sistemas rodando lado a lado e um “falta pouco” que vive fazendo aniversário."
+  },
+  "The hash function": {
+   "pt": "A função de hash"
+  },
+  "A whole text boiled down to a fingerprint. Change a single comma and the fingerprint becomes a stranger.": {
+   "pt": "Um texto inteiro resumido numa impressão digital. Mude uma única vírgula e a digital fica irreconhecível."
+  },
+  "The digital signature": {
+   "pt": "A assinatura digital"
+  },
+  "Only you could have signed it; anyone can check it. Proof of authorship with no notary in the middle.": {
+   "pt": "Só você poderia ter assinado; qualquer um pode conferir. Prova de autoria sem cartório no meio."
+  },
+  "The Merkle tree": {
+   "pt": "A árvore de Merkle"
+  },
+  "From thousands of leaves, a single root. One look at it tells you whether anyone touched the forest.": {
+   "pt": "De milhares de folhas, uma única raiz. Basta olhar para ela para saber se alguém mexeu na floresta."
+  },
+  "The elliptic curve": {
+   "pt": "A curva elíptica"
+  },
+  "A smooth line on the plane where adding is easy and retracing your steps is all but impossible.": {
+   "pt": "Uma linha suave no plano onde somar é fácil e refazer o caminho de volta é quase impossível."
+  },
+  "The zero-knowledge proof": {
+   "pt": "A prova de conhecimento zero"
+  },
+  "Proving you know the secret without saying a single word of it. Magic with math inside.": {
+   "pt": "Provar que você sabe o segredo sem dizer uma única palavra dele. Mágica com matemática por dentro."
+  },
+  "Multisignature": {
+   "pt": "Multiassinatura"
+  },
+  "Several keys, a single door. No hand alone decides what belongs to everyone.": {
+   "pt": "Várias chaves, uma só porta. Nenhuma mão sozinha decide o que é de todos."
+  },
+  "Public-key cryptography": {
+   "pt": "Criptografia de chave pública"
+  },
+  "A padlock you give away open and a key that never leaves your pocket. That's how two strangers talk.": {
+   "pt": "Um cadeado que você dá de presente aberto e uma chave que nunca sai do seu bolso. É assim que dois estranhos conversam."
+  },
+  "Proof of work": {
+   "pt": "Prova de trabalho"
+  },
+  "Truth earned by effort: anyone who wants to rewrite history must sweat through every page of it.": {
+   "pt": "A verdade conquistada com esforço: quem quiser reescrever a história tem que suar cada página dela."
+  },
+  "Proof of stake": {
+   "pt": "Prova de participação"
+  },
+  "Those who leave a pledge look after the house more carefully. Agreement rests on what each one has at stake.": {
+   "pt": "Quem deixa uma garantia cuida melhor da casa. O acordo se apoia no que cada um tem em jogo."
+  },
+  "Validator-list consensus": {
+   "pt": "Consenso por lista de validadores"
+  },
+  "Known voices listening to one another. Round after round, agreement arrives in seconds.": {
+   "pt": "Vozes conhecidas que se escutam. Rodada após rodada, o acordo chega em segundos."
+  },
+  "Byzantine fault tolerance": {
+   "pt": "Tolerância a falhas bizantinas"
+  },
+  "Even if a few generals lie, the army agrees on the hour, as long as the traitors are fewer than a third.": {
+   "pt": "Mesmo que alguns generais mintam, o exército combina a hora, desde que os traidores sejam menos de um terço."
+  },
+  "Proof of authority": {
+   "pt": "Prova de autoridade"
+  },
+  "Few signers, names in plain view. Each one's reputation is what stays as collateral.": {
+   "pt": "Poucos signatários, nomes à vista. A reputação de cada um é o que fica como garantia."
+  },
+  "The directed acyclic graph": {
+   "pt": "O grafo acíclico dirigido"
+  },
+  "No single line: each transaction rests on earlier ones and history is woven like a net.": {
+   "pt": "Nenhuma linha única: cada transação se apoia em outras anteriores e a história se tece como uma rede."
+  },
+  "A 2013 forum typo that became a creed: holding on through every storm without glancing at the chart.": {
+   "pt": "Um erro de digitação num fórum, em 2013, que virou credo: aguentar firme em toda tempestade sem espiar o gráfico."
+  },
+  "Two letters to say good morning. The shortest greeting of the most sleepless community.": {
+   "pt": "Duas letras para dizer bom dia, em inglês. A saudação mais curta da comunidade mais insone."
+  },
+  "“We're all gonna make it.” Optimism in capital letters, in chorus and against all evidence.": {
+   "pt": "“We're all gonna make it”: todo mundo vai chegar lá. Otimismo em maiúsculas, em coro e contra todas as evidências."
+  },
+  "The first commandment of self-custody: whatever you don't hold yourself, luck holds for you.": {
+   "pt": "O primeiro mandamento da autocustódia: o que você não guarda com as próprias mãos, quem guarda é a sorte."
+  },
+  "When? The eternal question, misspelled on purpose and never answered with a date.": {
+   "pt": "O “quando?” em inglês, escrito errado de propósito e nunca respondido com uma data."
+  },
+  "“Few understand”": {
+   "pt": "“Poucos entendem”"
+  },
+  "The phrase that turns any hunch into prophecy. Understanding is optional; nodding along is not.": {
+   "pt": "A frase que transforma qualquer palpite em profecia. Entender é opcional; concordar com a cabeça, não."
+  },
+  "Official destination of every hope. One-way ticket; the return trip isn't in the brochure.": {
+   "pt": "Destino oficial de toda esperança. Passagem só de ida; a volta não aparece no folheto."
+  },
+  "Losing the recovery phrase": {
+   "pt": "Perder a frase de recuperação"
+  },
+  "Twelve words on a piece of paper nobody can find anymore. The door is still there; the key isn't.": {
+   "pt": "Doze palavras num papel que ninguém acha mais. A porta continua lá; a chave, não."
+  },
+  "Sending to the wrong address": {
+   "pt": "Enviar para o endereço errado"
+  },
+  "One character off and a button with no way back. The chain doesn't know “sorry, my mistake”.": {
+   "pt": "Um caractere trocado e um botão sem volta. A blockchain não conhece o “foi mal, me enganei”."
+  },
+  "Forgetting the destination tag": {
+   "pt": "Esquecer a tag de destino"
+  },
+  "It reached the right building, but without the apartment number. And the doorman isn't answering.": {
+   "pt": "Chegou ao prédio certo, mas sem o número do apartamento. E o porteiro não atende."
+  },
+  "Signing on a fake site": {
+   "pt": "Assinar num site falso"
+  },
+  "It looked identical. One letter changed in the address, and your signature went straight to the thief.": {
+   "pt": "Parecia idêntico. Uma letra trocada no endereço, e sua assinatura foi direto para o golpista."
+  },
+  "Paying more in fees than you sent": {
+   "pt": "Pagar mais de taxa do que o valor enviado"
+  },
+  "Sending one coin and paying three for the trip. The network was full and you were in a hurry.": {
+   "pt": "Enviar uma moeda e pagar três pela viagem. A rede estava lotada e você tinha pressa."
+  },
+  "Keeping your key in a screenshot": {
+   "pt": "Guardar a chave num print"
+  },
+  "The treasure key among cat photos and grocery receipts, backed up in someone else's cloud.": {
+   "pt": "A chave do tesouro entre fotos de gato e notinhas do mercado, com backup na nuvem de outra pessoa."
+  },
+  "The abacus": {
+   "pt": "O ábaco"
+  },
+  "Beads slid by fingertips. Millennia before silicon, we were already thinking by moving stones.": {
+   "pt": "Contas deslizadas na ponta dos dedos. Milênios antes do silício, já pensávamos movendo pedrinhas."
+  },
+  "The Jacquard loom": {
+   "pt": "O tear de Jacquard"
+  },
+  "Punched cards that dictated flowers to silk. That's where thread learned to obey a program.": {
+   "pt": "Cartões perfurados que ditavam flores à seda. Foi ali que o fio aprendeu a obedecer a um programa."
+  },
+  "The Analytical Engine": {
+   "pt": "A Máquina Analítica"
+  },
+  "Babbage never got to build it, yet it already held everything: memory, a mill for calculating, and a brass dream.": {
+   "pt": "Babbage nunca conseguiu construí-la, e ela já tinha tudo: memória, um moinho para calcular e um sonho de latão."
+  },
+  "The Turing machine": {
+   "pt": "A máquina de Turing"
+  },
+  "An infinite tape and a head that reads and writes. It doesn't exist, and every machine that does fits inside it.": {
+   "pt": "Uma fita infinita e uma cabeça que lê e escreve. Ela não existe, e toda máquina que existe cabe dentro dela."
+  },
+  "A whole room of glowing tubes, out-calculating anyone alive. One of electronics' first great roars, in 1945.": {
+   "pt": "Uma sala inteira de válvulas acesas, mais rápida nas contas que qualquer pessoa. Um dos primeiros rugidos da eletrônica, em 1945."
+  },
+  "The transistor": {
+   "pt": "O transistor"
+  },
+  "A switch with no moving parts. Multiplied by billions, it thinks.": {
+   "pt": "Um interruptor sem peças móveis. Multiplicado por bilhões, pensa."
+  },
+  "The slide rule": {
+   "pt": "A régua de cálculo"
+  },
+  "Logarithms in your shirt pocket. With it, bridges and routes to the Moon were drawn.": {
+   "pt": "Logaritmos no bolso da camisa. Com ela se desenharam pontes e rotas até a Lua."
+  },
+  "Euclid's algorithm": {
+   "pt": "O algoritmo de Euclides"
+  },
+  "Subtract and subtract again until only what's shared remains. Twenty-three centuries without a line to fix.": {
+   "pt": "Subtrair e subtrair de novo até sobrar só o que é comum. Vinte e três séculos sem uma linha para corrigir."
+  },
+  "The sieve of Eratosthenes": {
+   "pt": "O crivo de Eratóstenes"
+  },
+  "Cross out the multiples and the primes are what remains, like gold left shining in the prospector's pan.": {
+   "pt": "Risque os múltiplos e os primos são o que sobra, como ouro brilhando na bateia do garimpeiro."
+  },
+  "Binary search": {
+   "pt": "A busca binária"
+  },
+  "Split the doubt in half, and again. Twenty questions are enough to find a needle among a million.": {
+   "pt": "Divida a dúvida ao meio, e de novo. Vinte perguntas bastam para achar uma agulha entre um milhão."
+  },
+  "Quicksort": {
+   "pt": "Quicksort"
+  },
+  "Pick a pivot, divide, repeat. Order is born from disorder, wisely divided.": {
+   "pt": "Escolha um pivô, divida, repita. A ordem nasce da desordem, sabiamente dividida."
+  },
+  "Dijkstra's algorithm": {
+   "pt": "O algoritmo de Dijkstra"
+  },
+  "Always the nearest node next, never a guess. Your map still leans on that idea to find the way home.": {
+   "pt": "Sempre o nó mais próximo, nunca um chute. Seu mapa ainda se apoia nessa ideia para achar o caminho de casa."
+  },
+  "The fast Fourier transform": {
+   "pt": "A transformada rápida de Fourier"
+  },
+  "Every signal is a choir. This is the ear that separates each voice, and does it in time.": {
+   "pt": "Todo sinal é um coral. Este é o ouvido que separa cada voz, e faz isso a tempo."
+  },
+  "Gradient descent": {
+   "pt": "O gradiente descendente"
+  },
+  "Walking down the mountain blind, feeling for the slope. Step by step, that's how machines learn.": {
+   "pt": "Descer a montanha às cegas, tateando a inclinação. Passo a passo, é assim que as máquinas aprendem."
+  },
+  "The array": {
+   "pt": "O array"
+  },
+  "Cells in a row, each with its number. The simplest way to say: I know where everything is.": {
+   "pt": "Casinhas em fila, cada uma com seu número. O jeito mais simples de dizer: sei onde está cada coisa."
+  },
+  "The linked list": {
+   "pt": "A lista encadeada"
+  },
+  "Each link only knows the next one. A line of hands held in the dark.": {
+   "pt": "Cada elo só conhece o próximo. Uma fila de mãos dadas no escuro."
+  },
+  "The hash table": {
+   "pt": "A tabela hash"
+  },
+  "You ask for a name and it answers instantly, like a librarian with a prodigious memory.": {
+   "pt": "Você pede um nome e ela responde na hora, como uma bibliotecária de memória prodigiosa."
+  },
+  "The binary tree": {
+   "pt": "A árvore binária"
+  },
+  "It grows downward and decides at every branch: left or right. That's how a forest of data is ordered.": {
+   "pt": "Cresce para baixo e decide a cada galho: esquerda ou direita. É assim que se organiza uma floresta de dados."
+  },
+  "The graph": {
+   "pt": "O grafo"
+  },
+  "Points and ties, nothing more. With that you can draw cities, friendships and the whole network.": {
+   "pt": "Pontos e laços, nada mais. Com isso dá para desenhar cidades, amizades e a rede inteira."
+  },
+  "The stack": {
+   "pt": "A pilha"
+  },
+  "Last in, first out. Like plates in the cupboard, like the papers piling up on your desk.": {
+   "pt": "Último a entrar, primeiro a sair. Como os pratos no armário, como os papéis se empilhando na sua mesa."
+  },
+  "The heap": {
+   "pt": "O heap"
+  },
+  "At the top, always the most important. Just enough order to know who's next.": {
+   "pt": "No topo, sempre o mais importante. Só a ordem necessária para saber quem é o próximo."
+  },
+  "What is the best programming language?": {
+   "pt": "Qual é a melhor linguagem de programação?"
+  },
+  "The trade's longest-running argument finally gets a scoreboard. Vote for the language you'd defend long after dessert.": {
+   "pt": "A discussão mais antiga do ofício finalmente ganha um placar. Vote na linguagem que você defenderia até depois da sobremesa."
+  },
+  "What is the most elegant language?": {
+   "pt": "Qual é a linguagem mais elegante?"
+  },
+  "Saying much with little. Crown the language whose code looks most beautifully written, even if it isn't the one you use every day.": {
+   "pt": "Dizer muito com pouco. Coroe a linguagem cujo código parece o mais bem escrito, mesmo que não seja a que você usa todo dia."
+  },
+  "What is the fastest language?": {
+   "pt": "Qual é a linguagem mais rápida?"
+  },
+  "When every millisecond counts. Vote for the language that runs fastest once it hits its stride.": {
+   "pt": "Quando cada milissegundo conta. Vote na linguagem que roda mais rápido depois que pega o embalo."
+  },
+  "What is the most readable language?": {
+   "pt": "Qual é a linguagem mais legível?"
+  },
+  "Code gets written once and read for years. Vote for the language you understand at first glance.": {
+   "pt": "Código se escreve uma vez e se lê por anos. Vote na linguagem que você entende de primeira."
+  },
+  "What is the most dreaded language?": {
+   "pt": "Qual é a linguagem mais temida?"
+  },
+  "The one that steals your sleep, the one nobody wants to inherit. Vote for the language that inspires the most respect, or the most fear.": {
+   "pt": "A que tira seu sono, a que ninguém quer herdar. Vote na linguagem que inspira mais respeito, ou mais medo."
+  },
+  "What is the best code editor?": {
+   "pt": "Qual é o melhor editor de código?"
+  },
+  "The keyboard's oldest holy war. Pick your side and let the votes do the talking.": {
+   "pt": "A guerra santa mais antiga do teclado. Escolha seu lado e deixe os votos falarem."
+  },
+  "What is the best operating system for coding?": {
+   "pt": "Qual é o melhor sistema para programar?"
+  },
+  "Where your terminal lives. Vote for the system you'd choose to work in, not the one that came with the machine.": {
+   "pt": "Onde o seu terminal mora. Vote no sistema em que você escolheria trabalhar, não no que veio com a máquina."
+  },
+  "What is the best version control system?": {
+   "pt": "Qual é o melhor sistema de controle de versão?"
+  },
+  "Keeping the past without losing the present. Vote for the tool that best looks after everyone's work.": {
+   "pt": "Guardar o passado sem perder o presente. Vote na ferramenta que melhor cuida do trabalho de todo mundo."
+  },
+  "Tabs or spaces?": {
+   "pt": "Tabs ou espaços?"
+  },
+  "One keystroke or several: the question that has split teams and ended friendships. Here, the votes settle it.": {
+   "pt": "Uma tecla ou várias: a pergunta que já dividiu equipes e acabou com amizades. Aqui, quem decide são os votos."
+  },
+  "What is the most fearsome bug?": {
+   "pt": "Qual é o bug mais temido?"
+  },
+  "Everyone has met one at three in the morning. Vote for the monster that has haunted you the most.": {
+   "pt": "Todo mundo já topou com um às três da manhã. Vote no monstro que mais te assombrou."
+  },
+  "What is the best way to hunt down a bug?": {
+   "pt": "Qual é o melhor jeito de caçar um bug?"
+  },
+  "When nothing works, everyone has a ritual. Vote for the one that has truly saved your skin.": {
+   "pt": "Quando nada funciona, cada um tem seu ritual. Vote naquele que de fato salvou sua pele."
+  },
+  "What is the programmer's official drink?": {
+   "pt": "Qual é a bebida oficial de quem programa?"
+  },
+  "There's always something within reach of the keyboard. Vote for what keeps the whole guild switched on.": {
+   "pt": "Sempre tem alguma coisa ao alcance do teclado. Vote no que mantém a turma toda ligada."
+  },
+  "What is the most dreaded phrase in the trade?": {
+   "pt": "Qual é a frase mais temida da área?"
+  },
+  "Innocent words that herald a storm. Vote for the one that makes your blood run cold.": {
+   "pt": "Palavras inocentes que anunciam tempestade. Vote naquela que te gela o sangue."
+  },
+  "What is the most elegant cryptographic idea?": {
+   "pt": "Qual é a ideia criptográfica mais elegante?"
+  },
+  "Math that keeps secrets and builds trust between strangers. Vote for the idea that dazzles you most.": {
+   "pt": "Matemática que guarda segredos e constrói confiança entre desconhecidos. Vote na ideia que mais te deslumbra."
+  },
+  "What is the best consensus mechanism?": {
+   "pt": "Qual é o melhor mecanismo de consenso?"
+  },
+  "How thousands of machines that have never met come to agree. Vote for the idea, not for a network or a coin.": {
+   "pt": "Como milhares de máquinas que nunca se viram chegam a um acordo. Vote na ideia, não numa rede nem numa moeda."
+  },
+  "What is the most iconic phrase in crypto?": {
+   "pt": "Qual é a frase mais icônica do mundo cripto?"
+  },
+  "The slang of a community that never logs off. Vote for the phrase that sums it up best.": {
+   "pt": "A gíria de uma comunidade que nunca fica off-line. Vote na frase que melhor resume essa turma."
+  },
+  "What is the worst crypto nightmare?": {
+   "pt": "Qual é o pior pesadelo do mundo cripto?"
+  },
+  "Mistakes with no undo button. Vote for the one you fear most and, while you're at it, check your backups.": {
+   "pt": "Erros sem botão de desfazer. Vote no que você mais teme e, já que está aqui, confira seus backups."
+  },
+  "What is the most legendary machine in computing?": {
+   "pt": "Qual é a máquina mais lendária da computação?"
+  },
+  "From wooden beads to silicon. Vote for the invention without which none of this would exist.": {
+   "pt": "Das contas de madeira ao silício. Vote na invenção sem a qual nada disso existiria."
+  },
+  "What is the most beautiful algorithm?": {
+   "pt": "Qual é o algoritmo mais bonito?"
+  },
+  "Recipes so clean they read like poems. Vote for the one that made you stop and say “that's beautiful.”": {
+   "pt": "Receitas tão limpas que parecem poemas. Vote naquele que te fez parar e dizer “que lindo”."
+  },
+  "What is the best data structure?": {
+   "pt": "Qual é a melhor estrutura de dados?"
+  },
+  "The shapes the world takes to fit inside a machine. Vote for your favorite.": {
+   "pt": "As formas que o mundo assume para caber dentro de uma máquina. Vote na sua favorita."
+  },
+  "Science and the cosmos": {
+   "pt": "Ciência e cosmos"
+  },
+  "Nature": {
+   "pt": "Natureza"
+  },
+  "Flavors": {
+   "pt": "Sabores"
+  },
+  "Shapes, colors and numbers": {
+   "pt": "Formas, cores e números"
+  },
+  "Classical culture": {
+   "pt": "Cultura clássica"
+  },
+  "Everyday life": {
+   "pt": "Vida cotidiana"
+  },
+  "Chemistry": {
+   "pt": "Química"
+  },
+  "Astronomy": {
+   "pt": "Astronomia"
+  },
+  "Fauna": {
+   "pt": "Fauna"
+  },
+  "Flora": {
+   "pt": "Flora"
+  },
+  "Traditional cooking": {
+   "pt": "Cozinha tradicional"
+  },
+  "Desserts": {
+   "pt": "Sobremesas"
+  },
+  "Fruits": {
+   "pt": "Frutas"
+  },
+  "Colors": {
+   "pt": "Cores"
+  },
+  "Geometry": {
+   "pt": "Geometria"
+  },
+  "Numbers": {
+   "pt": "Números"
+  },
+  "Mythology": {
+   "pt": "Mitologia"
+  },
+  "Wonders and ruins": {
+   "pt": "Maravilhas e ruínas"
+  },
+  "Classic literature": {
+   "pt": "Literatura clássica"
+  },
+  "Classical music": {
+   "pt": "Música clássica"
+  },
+  "Time and the calendar": {
+   "pt": "Tempo e calendário"
+  },
+  "Sounds": {
+   "pt": "Sons"
+  },
+  "Metals": {
+   "pt": "Metais"
+  },
+  "Gases": {
+   "pt": "Gases"
+  },
+  "Planets": {
+   "pt": "Planetas"
+  },
+  "Figures in the sky": {
+   "pt": "Figuras do céu"
+  },
+  "Birds": {
+   "pt": "Aves"
+  },
+  "Mammals": {
+   "pt": "Mamíferos"
+  },
+  "Trees": {
+   "pt": "Árvores"
+  },
+  "Flowers": {
+   "pt": "Flores"
+  },
+  "Intelligence": {
+   "pt": "Inteligência"
+  },
+  "Beauty": {
+   "pt": "Beleza"
+  },
+  "Hydrogen": {
+   "pt": "Hidrogênio"
+  },
+  "First in line and lightest of all. Stars are made of it, and nearly everything else was forged inside them.": {
+   "pt": "O primeiro da fila e o mais leve de todos. As estrelas são feitas dele, e quase todo o resto foi forjado dentro delas."
+  },
+  "Helium": {
+   "pt": "Hélio"
+  },
+  "Spotted in the Sun decades before we found it on Earth. It lifts balloons, makes voices squeak and bonds with no one.": {
+   "pt": "Visto no Sol décadas antes de ser achado na Terra. Faz balões subirem, deixa a voz fininha e não se junta com ninguém."
+  },
+  "Carbon": {
+   "pt": "Carbono"
+  },
+  "Graphite in your pencil, diamond in the rock, the backbone of every living thing. The great architect.": {
+   "pt": "Grafite no seu lápis, diamante na rocha, a espinha dorsal de todo ser vivo. O grande arquiteto."
+  },
+  "Oxygen": {
+   "pt": "Oxigênio"
+  },
+  "Invisible and urgent. It feeds the fire, rusts the iron and keeps you company with every breath.": {
+   "pt": "Invisível e urgente. Alimenta o fogo, enferruja o ferro e te faz companhia a cada respiração."
+  },
+  "Iron": {
+   "pt": "Ferro"
+  },
+  "The heart of the planet and the red in your blood, forged in stars that burned out long ago.": {
+   "pt": "O coração do planeta e o vermelho do seu sangue, forjado em estrelas que se apagaram há muito tempo."
+  },
+  "Gold": {
+   "pt": "Ouro"
+  },
+  "It never rusts and never dims. Dust from colliding stars, turned into the symbol of all that lasts.": {
+   "pt": "Nunca enferruja e nunca perde o brilho. Poeira de estrelas que colidiram, transformada no símbolo de tudo o que dura."
+  },
+  "Silver": {
+   "pt": "Prata"
+  },
+  "Mirror of the moon. No metal carries a current better or reflects light more clearly.": {
+   "pt": "Espelho da lua. Nenhum metal conduz corrente melhor nem reflete a luz com mais nitidez."
+  },
+  "Mercury (element)": {
+   "pt": "Mercúrio (elemento)"
+  },
+  "The metal that refused to sit still: a liquid mirror, lovely and best handled with care.": {
+   "pt": "O metal que se recusou a ficar parado: um espelho líquido, lindo, mas que pede cuidado ao manusear."
+  },
+  "Silicon": {
+   "pt": "Silício"
+  },
+  "Sand that learned to think. From the beach to the chip, the cleverest stone in the world.": {
+   "pt": "Areia que aprendeu a pensar. Da praia ao chip, a pedra mais esperta do mundo."
+  },
+  "Uranium": {
+   "pt": "Urânio"
+  },
+  "Immense power asleep in a heavy nucleus. Light or shadow, depending on the hand that wakes it.": {
+   "pt": "Um poder imenso adormecido num núcleo pesado. Luz ou sombra, conforme a mão que o desperta."
+  },
+  "Mercury (planet)": {
+   "pt": "Mercúrio (planeta)"
+  },
+  "The swift messenger: it circles the Sun in eighty-eight days, scorched by day and frozen by night.": {
+   "pt": "O mensageiro veloz: dá a volta no Sol em oitenta e oito dias, torrado de dia e congelado à noite."
+  },
+  "Venus": {
+   "pt": "Vênus"
+  },
+  "Evening star and morning star. Under its shining veil it hides a furnace.": {
+   "pt": "Estrela da tarde e estrela da manhã. Debaixo do seu véu brilhante, esconde uma fornalha."
+  },
+  "Earth": {
+   "pt": "Terra"
+  },
+  "A blue marble in the dark. As far as we know, the only place where someone asks questions.": {
+   "pt": "Uma bolinha de gude azul no escuro. Até onde sabemos, o único lugar onde alguém faz perguntas."
+  },
+  "Mars": {
+   "pt": "Marte"
+  },
+  "A red desert of sleeping volcanoes and long-vanished rivers. The neighbor we dream of visiting.": {
+   "pt": "Um deserto vermelho de vulcões adormecidos e rios que sumiram há muito tempo. O vizinho que sonhamos visitar."
+  },
+  "Jupiter": {
+   "pt": "Júpiter"
+  },
+  "A giant of storms. Its Great Red Spot, wider than Earth, has been spinning for nearly two centuries.": {
+   "pt": "Um gigante de tempestades. Sua Grande Mancha Vermelha, mais larga que a Terra, gira há quase dois séculos."
+  },
+  "Saturn": {
+   "pt": "Saturno"
+  },
+  "A jewel with rings of ice. So light it would float, if there were a sea to put it in.": {
+   "pt": "Uma joia com anéis de gelo. Tão leve que boiaria, se alguém achasse um mar do tamanho dele."
+  },
+  "Uranus": {
+   "pt": "Urano"
+  },
+  "It rolls along on its side, like someone lying back to watch the stars. Pale blue, distant and calm.": {
+   "pt": "Rola de lado, como quem se deita para ver as estrelas. Azul-claro, distante e tranquilo."
+  },
+  "Neptune": {
+   "pt": "Netuno"
+  },
+  "Deep blue at the frontier. It was found with pencil and paper before any telescope recognized it.": {
+   "pt": "Azul profundo na fronteira. Foi descoberto com lápis e papel antes que qualquer telescópio o reconhecesse."
+  },
+  "Pluto (dwarf planet)": {
+   "pt": "Plutão (planeta-anão)"
+  },
+  "They took away its title, not its charm. It wears its heart of ice where everyone can see it.": {
+   "pt": "Tiraram o título dele, não o charme. Ele leva o coração de gelo à vista de todos."
+  },
+  "Orion": {
+   "pt": "Órion"
+  },
+  "The hunter of the sky. Three stars in a row, his belt, are all you need to find him.": {
+   "pt": "O caçador do céu. Três estrelas em fila no cinturão, as nossas Três Marias, bastam para encontrá-lo."
+  },
+  "The Big Dipper": {
+   "pt": "Ursa Maior"
+  },
+  "A ladle of seven stars that points north. A compass for sailors and grandparents.": {
+   "pt": "Uma concha de sete estrelas que aponta o norte. Bússola de marinheiros e de avós."
+  },
+  "Cassiopeia": {
+   "pt": "Cassiopeia"
+  },
+  "A queen seated on a W of stars, circling the pole without falling off her throne.": {
+   "pt": "Uma rainha sentada num W de estrelas, girando em volta do polo sem cair do trono."
+  },
+  "Scorpius": {
+   "pt": "Escorpião"
+  },
+  "A hook of light with a red heart. Antares beats where the scorpion keeps its fire.": {
+   "pt": "Um anzol de luz com coração vermelho. Antares pulsa onde o escorpião guarda seu fogo."
+  },
+  "The Southern Cross": {
+   "pt": "Cruzeiro do Sul"
+  },
+  "Small and precise. Four stars that show sailors which way is south.": {
+   "pt": "Pequeno e preciso. Quatro estrelas que mostram aos navegantes onde fica o sul."
+  },
+  "The Pleiades": {
+   "pt": "Plêiades"
+  },
+  "Seven sisters huddled in a blue cluster, and the planting calendar of half the ancient world.": {
+   "pt": "Sete irmãs aninhadas num aglomerado azul, e o calendário de plantio de meio mundo antigo."
+  },
+  "The Milky Way": {
+   "pt": "Via Láctea"
+  },
+  "A river of light spilled across the dark. It is our home, seen from the inside.": {
+   "pt": "Um rio de luz derramado no escuro. É a nossa casa, vista por dentro."
+  },
+  "Axolotl": {
+   "pt": "Axolote"
+  },
+  "A freshwater smile from Xochimilco. It refuses to grow up and can regrow what it loses.": {
+   "pt": "Um sorriso de água doce de Xochimilco. Não quer crescer nunca e faz brotar de novo o que perde."
+  },
+  "Octopus": {
+   "pt": "Polvo"
+  },
+  "Three hearts, eight arms that think for themselves and no bone to hold it back.": {
+   "pt": "Três corações, oito braços que pensam por conta própria e nenhum osso para segurá-lo."
+  },
+  "Hummingbird": {
+   "pt": "Beija-flor"
+  },
+  "A jewel that hums. It flies backward, stands still in midair, and many weigh less than a coin.": {
+   "pt": "Uma joia que zumbe. Voa de ré, para no ar, e muitos pesam menos que uma moeda."
+  },
+  "Tardigrade": {
+   "pt": "Tardígrado"
+  },
+  "A water bear the size of a dot. Dried out and curled up, it survives ice, boiling and even the vacuum of space.": {
+   "pt": "Um urso-d'água do tamanho de um ponto. Seco e enrolado, sobrevive ao gelo, à fervura e até ao vácuo do espaço."
+  },
+  "Blue whale": {
+   "pt": "Baleia-azul"
+  },
+  "The largest animal known to have ever lived. Its song carries for hundreds of kilometers through the sea.": {
+   "pt": "O maior animal que se sabe ter existido. Seu canto viaja centenas de quilômetros pelo mar."
+  },
+  "Jaguar": {
+   "pt": "Onça-pintada"
+  },
+  "Lord of the jungle and the night. It wears the starry sky painted on its coat.": {
+   "pt": "Dona da floresta e da noite. Leva o céu estrelado pintado na pelagem."
+  },
+  "Raven": {
+   "pt": "Corvo"
+  },
+  "It uses tools, holds grudges and remembers your face. Wit dressed in black.": {
+   "pt": "Usa ferramentas, guarda rancor e lembra do seu rosto. Esperteza vestida de preto."
+  },
+  "Monarch butterfly": {
+   "pt": "Borboleta-monarca"
+  },
+  "Thousands of kilometers on paper wings, toward a forest in Mexico that none of them has ever seen.": {
+   "pt": "Milhares de quilômetros em asas de papel, rumo a uma floresta no México que nenhuma delas jamais viu."
+  },
+  "Elephant": {
+   "pt": "Elefante"
+  },
+  "A long memory and a soft step. It lingers beside its dead, and the whole herd helps raise each calf.": {
+   "pt": "Memória longa e passo macio. Fica junto dos seus mortos, e a manada inteira ajuda a criar cada filhote."
+  },
+  "Golden eagle": {
+   "pt": "Águia-real"
+  },
+  "Queen of the heights. She watches from where no one can climb and drops like lightning on what she has chosen.": {
+   "pt": "Rainha das alturas. Vigia de onde ninguém consegue subir e cai como um raio sobre o que escolheu."
+  },
+  "Montezuma cypress": {
+   "pt": "Cipreste-de-montezuma"
+  },
+  "The old man of the water, as its Nahuatl name is often read. Its trunk holds centuries; its shade could shelter a town.": {
+   "pt": "O velho da água, como costuma ser lido seu nome em náuatle. Seu tronco guarda séculos; sua sombra abrigaria um povoado."
+  },
+  "Ceiba": {
+   "pt": "Ceiba (sumaúma)"
+  },
+  "For the Maya peoples, the tree that holds up the sky: roots in the deep, crown among the stars.": {
+   "pt": "Para os povos maias, a árvore que sustenta o céu: raízes nas profundezas, copa entre as estrelas."
+  },
+  "Sequoia": {
+   "pt": "Sequoia"
+  },
+  "A living tower. When it sprouted, many empires had yet to be born; it will still stand when they are forgotten.": {
+   "pt": "Uma torre viva. Quando brotou, muitos impérios ainda nem tinham nascido; vai continuar de pé quando eles forem esquecidos."
+  },
+  "Baobab": {
+   "pt": "Baobá"
+  },
+  "It looks planted upside down, roots in the air. It saves water for the drought and shade for the village.": {
+   "pt": "Parece plantado de cabeça para baixo, com as raízes no ar. Guarda água para a seca e sombra para a aldeia."
+  },
+  "Jacaranda": {
+   "pt": "Jacarandá"
+  },
+  "Every spring the city wakes up lilac, and even the traffic stops to look at the ground.": {
+   "pt": "Toda primavera a cidade acorda lilás, e até o trânsito freia para olhar o chão."
+  },
+  "Oak": {
+   "pt": "Carvalho"
+  },
+  "Slow, steady, generous. From an acorn to a century of shade.": {
+   "pt": "Lento, firme, generoso. De uma bolota a um século de sombra."
+  },
+  "Weeping willow": {
+   "pt": "Salgueiro-chorão"
+  },
+  "It lowers its branches until they brush the water, like someone listening to what the river has to say.": {
+   "pt": "Abaixa os galhos até roçarem a água, como quem escuta o que o rio tem a dizer."
+  },
+  "Olive tree": {
+   "pt": "Oliveira"
+  },
+  "A trunk twisted by the centuries, silver leaves, and it still bears fruit. Patience in the shape of a tree.": {
+   "pt": "Um tronco retorcido pelos séculos, folhas prateadas, e ainda dá fruto. Paciência em forma de árvore."
+  },
+  "Mexican marigold": {
+   "pt": "Cempasúchil"
+  },
+  "Sun-colored, with a Nahuatl name meaning “twenty flower”: petals past counting. On the Day of the Dead, its scent guides souls home.": {
+   "pt": "Cor de sol, com um nome náuatle que significa “vinte flores”: pétalas sem conta. No Dia dos Mortos, seu perfume guia as almas para casa."
+  },
+  "Dahlia": {
+   "pt": "Dália"
+  },
+  "Geometry in bloom. Born in the highlands of Mexico, it is the country's national flower.": {
+   "pt": "Geometria em flor. Nascida nas terras altas do México, é a flor nacional do país."
+  },
+  "Rose": {
+   "pt": "Rosa"
+  },
+  "For centuries it has said what we don't dare to. Beautiful and thorny, and it sees no contradiction.": {
+   "pt": "Há séculos diz o que não temos coragem de dizer. Linda e cheia de espinhos, e não vê contradição nenhuma nisso."
+  },
+  "Sunflower": {
+   "pt": "Girassol"
+  },
+  "Young, it follows the sun across the sky. Grown, it waits for it facing east.": {
+   "pt": "Jovem, acompanha o sol pelo céu. Adulto, espera por ele virado para o leste."
+  },
+  "Lotus flower": {
+   "pt": "Flor-de-lótus"
+  },
+  "Born in the mud, it rises clean. Each morning it opens as if nothing had ever touched it.": {
+   "pt": "Nasce na lama e sobe limpa. Toda manhã se abre como se nada nunca a tivesse tocado."
+  },
+  "Orchid": {
+   "pt": "Orquídea"
+  },
+  "Many live on nothing but air and patience. Tens of thousands of shapes, and not one looks accidental.": {
+   "pt": "Muitas vivem só de ar e paciência. Dezenas de milhares de formas, e nenhuma parece obra do acaso."
+  },
+  "Poinsettia": {
+   "pt": "Bico-de-papagaio (poinsétia)"
+  },
+  "The red star of winter. What look like petals are blazing leaves; it left Mexico to dress up the world.": {
+   "pt": "A estrela vermelha do Natal. O que parecem pétalas são folhas em chamas; saiu do México para enfeitar o mundo."
+  },
+  "Mole": {
+   "pt": "Mole"
+  },
+  "Dozens of ingredients and days of patience for a single dark sauce. A whole fiesta, ground on a stone metate.": {
+   "pt": "Dezenas de ingredientes e dias de paciência para um único molho escuro. Uma festa inteira, moída no metate de pedra."
+  },
+  "Tacos al pastor": {
+   "pt": "Tacos al pastor"
+  },
+  "The trompo spins, the taquero slices, the pineapple flies. Mexico City's night, folded into a tortilla.": {
+   "pt": "O trompo gira, o taquero fatia, o abacaxi voa. A noite da Cidade do México, dobrada numa tortilha."
+  },
+  "Pozole": {
+   "pt": "Pozole"
+  },
+  "Corn that bursts into bloom in the broth. Served in deep bowls whenever there's something to celebrate.": {
+   "pt": "Milho que se abre em flor no caldo. Servido em tigelas fundas sempre que há algo para comemorar."
+  },
+  "Chiles en nogada": {
+   "pt": "Chiles en nogada"
+  },
+  "Green, white and red on one plate, straight from Puebla. They arrive with pomegranate season and leave with it.": {
+   "pt": "Verde, branco e vermelho num só prato, direto de Puebla. Chegam com a temporada da romã e vão embora com ela."
+  },
+  "Tamales": {
+   "pt": "Tamales"
+  },
+  "A gift wrapped in a husk, opened in a cloud of steam and shared by the dozen.": {
+   "pt": "Um presente embrulhado na palha, aberto numa nuvem de vapor e dividido às dúzias."
+  },
+  "Paella": {
+   "pt": "Paella"
+  },
+  "Valencian rice turned gold by saffron in an unhurried pan. The best part sticks to the bottom.": {
+   "pt": "Arroz valenciano dourado pelo açafrão numa panela sem pressa. A melhor parte gruda no fundo."
+  },
+  "Ramen": {
+   "pt": "Ramen"
+  },
+  "A broth that took a whole day to comfort you in ten minutes. Slurping is allowed.": {
+   "pt": "Um caldo que levou um dia inteiro para te consolar em dez minutos. Sorver fazendo barulho está liberado."
+  },
+  "Neapolitan pizza": {
+   "pt": "Pizza napolitana"
+  },
+  "Flour, water, tomato, fire. Ninety seconds in the oven and centuries of craft.": {
+   "pt": "Farinha, água, tomate, fogo. Noventa segundos no forno e séculos de ofício."
+  },
+  "Ceviche": {
+   "pt": "Ceviche"
+  },
+  "Peru's pride: lime that cooks without a flame, fresh sea, red onion and a chili heat that wakes you up.": {
+   "pt": "O orgulho do Peru: limão que cozinha sem fogo, mar fresco, cebola roxa e uma ardência de pimenta que te acorda."
+  },
+  "Couscous": {
+   "pt": "Cuscuz marroquino"
+  },
+  "Tiny steamed grains heaped into a mountain in the middle of the table. Across the Maghreb, it's eaten together, from one plate.": {
+   "pt": "Grãozinhos cozidos no vapor, empilhados numa montanha no meio da mesa. Em todo o Magrebe, se come junto, do mesmo prato."
+  },
+  "Flan": {
+   "pt": "Pudim de leite"
+  },
+  "It trembles, it shines and it surrenders to the spoon. The caramel does the rest.": {
+   "pt": "Treme, brilha e se entrega à colher. A calda faz o resto."
+  },
+  "Churros": {
+   "pt": "Churros"
+  },
+  "Crunchy outside, warm inside, dressed in sugar. They ask for chocolate and company.": {
+   "pt": "Crocantes por fora, quentinhos por dentro, vestidos de açúcar. Pedem chocolate e companhia."
+  },
+  "Rice pudding": {
+   "pt": "Arroz-doce"
+  },
+  "Cinnamon, patience and a wooden spoon. It tastes of grandma's house, whether or not you had one.": {
+   "pt": "Canela, paciência e colher de pau. Tem gosto de casa de vó, mesmo para quem não teve uma."
+  },
+  "Tres leches cake": {
+   "pt": "Bolo três leites"
+  },
+  "A cake that decided to be a soaked cloud. Three milks and no guilt.": {
+   "pt": "Um bolo que decidiu ser uma nuvem encharcada. Três leites e zero culpa."
+  },
+  "Pan de muerto": {
+   "pt": "Pão dos mortos (pan de muerto)"
+  },
+  "Orange blossom, sugar and memory. Baked each autumn for the Day of the Dead, to share the table with those who are gone.": {
+   "pt": "Flor de laranjeira, açúcar e memória. Assado todos os anos para o Dia dos Mortos, para dividir a mesa com quem já se foi."
+  },
+  "Baklava": {
+   "pt": "Baklava"
+  },
+  "Paper-thin sheets, nuts and honey. Every layer crunches before it sweetens you.": {
+   "pt": "Folhas finíssimas como papel, nozes e mel. Cada camada estala antes de te adoçar."
+  },
+  "Tiramisu": {
+   "pt": "Tiramisù"
+  },
+  "Coffee, cocoa and mascarpone in layers. Its Italian name means “pick me up,” and it keeps its word.": {
+   "pt": "Café, cacau e mascarpone em camadas. Seu nome em italiano quer dizer “me põe pra cima”, e ele cumpre a promessa."
+  },
+  "Ice cream": {
+   "pt": "Sorvete"
+  },
+  "Summer in a scoop. It melts quickly to remind you that happiness is now.": {
+   "pt": "O verão numa bola. Derrete rápido para lembrar que a felicidade é agora."
+  },
+  "Mango": {
+   "pt": "Manga"
+  },
+  "Ripe sunshine that runs down to your elbows. There's no elegant way to eat it, and no need for one.": {
+   "pt": "Sol maduro que escorre até o cotovelo. Não existe jeito elegante de comer, nem precisa."
+  },
+  "Avocado": {
+   "pt": "Abacate"
+  },
+  "Green gold, butter that grows on trees. You have to know how to wait: yesterday a stone, tomorrow too late.": {
+   "pt": "Ouro verde, manteiga que dá em árvore. É preciso saber esperar: ontem uma pedra, amanhã tarde demais."
+  },
+  "Strawberry": {
+   "pt": "Morango"
+  },
+  "A little heart with its seeds on the outside. Sweet, tart, flirtatious.": {
+   "pt": "Um coraçãozinho com as sementes do lado de fora. Doce, azedinho e sedutor."
+  },
+  "Banana": {
+   "pt": "Banana"
+  },
+  "It comes in its own wrapper and never lets you down. The lunchbox's loyal friend.": {
+   "pt": "Já vem embalada e nunca te decepciona. A amiga fiel da lancheira."
+  },
+  "Watermelon": {
+   "pt": "Melancia"
+  },
+  "Green outside, a party inside. The freshest laugh of summer.": {
+   "pt": "Verde por fora, festa por dentro. A risada mais fresca do verão."
+  },
+  "Pineapple": {
+   "pt": "Abacaxi"
+  },
+  "A crown, a suit of armor and a golden heart. You have to earn it.": {
+   "pt": "Uma coroa, uma armadura e um coração dourado. Tem que merecer."
+  },
+  "Guava": {
+   "pt": "Goiaba"
+  },
+  "Its perfume arrives before it does. Small, pink inside, impossible to hide.": {
+   "pt": "O perfume chega antes dela. Pequena, rosada por dentro, impossível de esconder."
+  },
+  "Pitaya": {
+   "pt": "Pitaia"
+  },
+  "A gift from the cactus. It blooms by night and hides a blazing color inside, freckled with seeds.": {
+   "pt": "Um presente do cacto. Floresce à noite e esconde por dentro uma cor ardente, salpicada de sementes."
+  },
+  "Blue": {
+   "pt": "Azul"
+  },
+  "The color of what can't be reached: the sky, the sea, the distance.": {
+   "pt": "A cor do que não se alcança: o céu, o mar, a distância."
+  },
+  "Red": {
+   "pt": "Vermelho"
+  },
+  "It beats. It is blood, embers and the stop sign; impossible to look at with indifference.": {
+   "pt": "Pulsa. É sangue, brasa e placa de pare; impossível olhar com indiferença."
+  },
+  "Green": {
+   "pt": "Verde"
+  },
+  "The color life uses to say “I'm still here.” Sprout, jungle, green light.": {
+   "pt": "A cor que a vida usa para dizer “ainda estou aqui”. Broto, floresta, sinal verde."
+  },
+  "Yellow": {
+   "pt": "Amarelo"
+  },
+  "Light you can touch: yolk, corn, midday.": {
+   "pt": "Luz que dá para tocar: gema, milho, meio-dia."
+  },
+  "Purple": {
+   "pt": "Roxo"
+  },
+  "Between the red that burns and the blue that soothes. The color of jacarandas and mysteries.": {
+   "pt": "Entre o vermelho que queima e o azul que acalma. A cor dos jacarandás e dos mistérios."
+  },
+  "Orange": {
+   "pt": "Laranja"
+  },
+  "It borrowed its name from a fruit and its glow from the sunset. Warm without shouting, cheerful without asking permission.": {
+   "pt": "Pegou emprestado o nome de uma fruta e o brilho do pôr do sol. Quente sem gritar, alegre sem pedir licença."
+  },
+  "Mexican pink": {
+   "pt": "Rosa mexicano"
+  },
+  "A pink that doesn't apologize. It glows in rebozos, bougainvilleas and papel picado.": {
+   "pt": "Um rosa que não pede desculpas. Brilha nos rebozos, nas buganvílias e no papel picado."
+  },
+  "Black": {
+   "pt": "Preto"
+  },
+  "Every color kept in silence. The night, the ink, the elegance that never fades.": {
+   "pt": "Todas as cores guardadas em silêncio. A noite, a tinta, a elegância que nunca passa."
+  },
+  "Circle": {
+   "pt": "Círculo"
+  },
+  "No beginning, no end, no corners to hide in. Every point the same distance from the center.": {
+   "pt": "Sem começo, sem fim, sem cantos para se esconder. Cada ponto à mesma distância do centro."
+  },
+  "Triangle": {
+   "pt": "Triângulo"
+  },
+  "Three sides, and nothing wobbles. The sturdiest shape built from the fewest lines.": {
+   "pt": "Três lados, e nada balança. A forma mais firme feita com o menor número de linhas."
+  },
+  "Square": {
+   "pt": "Quadrado"
+  },
+  "Four equal sides, four right angles. Honesty turned into a shape.": {
+   "pt": "Quatro lados iguais, quatro ângulos retos. A honestidade que virou forma."
+  },
+  "Hexagon": {
+   "pt": "Hexágono"
+  },
+  "The shape the bees chose: it fits together with no gaps and no wasted wax.": {
+   "pt": "A forma que as abelhas escolheram: encaixa sem frestas e sem desperdiçar cera."
+  },
+  "Spiral": {
+   "pt": "Espiral"
+  },
+  "It turns and drifts outward without losing its center. The signature of snails and galaxies.": {
+   "pt": "Gira e vai se abrindo sem perder o centro. A assinatura dos caracóis e das galáxias."
+  },
+  "Sphere": {
+   "pt": "Esfera"
+  },
+  "The shape drops and planets take when nothing gets in their way. It looks the same from every side.": {
+   "pt": "A forma que gotas e planetas tomam quando nada atrapalha. É igual vista de qualquer lado."
+  },
+  "Fractal": {
+   "pt": "Fractal"
+  },
+  "Look closer and it starts all over again. The whole, repeated in every one of its parts.": {
+   "pt": "Olhe mais de perto e tudo começa de novo. O todo, repetido em cada uma das suas partes."
+  },
+  "Zero": {
+   "pt": "Zero"
+  },
+  "Nothing, given a name. It took us millennia to write it down, and without it no sum adds up.": {
+   "pt": "O nada, com nome. Levamos milênios para escrevê-lo, e sem ele nenhuma conta fecha."
+  },
+  "Pi (π)": {
+   "pt": "Pi (π)"
+  },
+  "It fits in every circle and never ends: three point one four, then an endless line of decimals.": {
+   "pt": "Cabe em todo círculo e nunca acaba: três vírgula catorze, e depois uma fila infinita de casas decimais."
+  },
+  "The number e": {
+   "pt": "O número e"
+  },
+  "The natural rhythm of growth: it appears wherever something grows in proportion to what it already is.": {
+   "pt": "O ritmo natural do crescimento: aparece onde quer que algo cresça na proporção do que já é."
+  },
+  "The golden ratio (φ)": {
+   "pt": "A proporção áurea (φ)"
+  },
+  "A proportion that contains itself. Sunflowers and architects chase it.": {
+   "pt": "Uma proporção que contém a si mesma. Girassóis e arquitetos correm atrás dela."
+  },
+  "Seven": {
+   "pt": "Sete"
+  },
+  "Days of the week, notes of the scale, colors of the rainbow. Luck's favorite.": {
+   "pt": "Dias da semana, notas da escala, cores do arco-íris. O favorito da sorte."
+  },
+  "Infinity (∞)": {
+   "pt": "Infinito (∞)"
+  },
+  "It is not a number, it is a direction. There is always room for one more.": {
+   "pt": "Não é um número, é uma direção. Sempre cabe mais um."
+  },
+  "The imaginary unit (i)": {
+   "pt": "A unidade imaginária (i)"
+  },
+  "The square root of minus one: a number that shouldn't exist and that sets all the others spinning.": {
+   "pt": "A raiz quadrada de menos um: um número que não deveria existir e que põe todos os outros para girar."
+  },
+  "One": {
+   "pt": "Um"
+  },
+  "The first step of every count. It multiplies without changing anything, and everything starts with it.": {
+   "pt": "O primeiro passo de toda contagem. Multiplica sem mudar nada, e tudo começa com ele."
+  },
+  "Quetzalcoatl": {
+   "pt": "Quetzalcoatl"
+  },
+  "The feathered serpent of Mesoamerica: earth that learned to fly. Deity of wind, of knowledge and of the morning star.": {
+   "pt": "A serpente emplumada da Mesoamérica: terra que aprendeu a voar. Divindade do vento, do conhecimento e da estrela da manhã."
+  },
+  "Dragon": {
+   "pt": "Dragão"
+  },
+  "Fire with wings in the West, a river in scales in the East. No old bestiary was complete without one.": {
+   "pt": "Fogo com asas no Ocidente, um rio de escamas no Oriente. Nenhum bestiário antigo estava completo sem ele."
+  },
+  "Phoenix": {
+   "pt": "Fênix"
+  },
+  "It burns to ash and rises from the ash. No one knows the art of starting over better.": {
+   "pt": "Queima até virar cinza e renasce das cinzas. Ninguém domina melhor a arte de recomeçar."
+  },
+  "Kraken": {
+   "pt": "Kraken"
+  },
+  "What Norse sailors swore they had seen: arms like masts rising from the deep.": {
+   "pt": "O que os marinheiros nórdicos juravam ter visto: braços como mastros surgindo das profundezas."
+  },
+  "Minotaur": {
+   "pt": "Minotauro"
+  },
+  "Half bull, half man, wholly alone. The dark heart of the labyrinth of Crete.": {
+   "pt": "Metade touro, metade homem, inteiramente sozinho. O coração sombrio do labirinto de Creta."
+  },
+  "Griffin": {
+   "pt": "Grifo"
+  },
+  "A lion's body, an eagle's wings. Guardian of treasures no one dared to claim.": {
+   "pt": "Corpo de leão, asas de águia. Guardião de tesouros que ninguém ousava reclamar."
+  },
+  "Nahual": {
+   "pt": "Nahual"
+  },
+  "In Mesoamerican tradition, one who knows their other face: a person by day, an animal by night.": {
+   "pt": "Na tradição mesoamericana, quem conhece sua outra face: pessoa de dia, animal à noite."
+  },
+  "Siren": {
+   "pt": "Sereia"
+  },
+  "A song that bends the course of ships. Half promise, half shipwreck.": {
+   "pt": "Um canto que desvia o rumo dos navios. Metade promessa, metade naufrágio."
+  },
+  "Unicorn": {
+   "pt": "Unicórnio"
+  },
+  "So elusive that just seeing one was the miracle. White, untamed, one horn against the world.": {
+   "pt": "Tão esquivo que só de ver um já era o milagre. Branco, indomável, um chifre contra o mundo."
+  },
+  "The Great Pyramid of Giza": {
+   "pt": "A Grande Pirâmide de Gizé"
+  },
+  "The oldest of the seven and the only one still standing. Forty-five centuries, and it hasn't budged.": {
+   "pt": "A mais antiga das sete e a única ainda de pé. Quarenta e cinco séculos, e não saiu do lugar."
+  },
+  "The Hanging Gardens of Babylon": {
+   "pt": "Os Jardins Suspensos da Babilônia"
+  },
+  "Green terraces in the middle of the desert. No one has ever found their ruins; perhaps that's why they bloom so well.": {
+   "pt": "Terraços verdes no meio do deserto. Ninguém nunca achou suas ruínas; talvez por isso floresçam tão bem."
+  },
+  "The Colossus of Rhodes": {
+   "pt": "O Colosso de Rodes"
+  },
+  "A bronze giant at the harbor's mouth. It stood for barely half a century, and in memory, forever.": {
+   "pt": "Um gigante de bronze na entrada do porto. Ficou de pé por mal meio século; na memória, para sempre."
+  },
+  "The Lighthouse of Alexandria": {
+   "pt": "O Farol de Alexandria"
+  },
+  "A flame atop a tower, telling every ship: this way, you're almost home.": {
+   "pt": "Uma chama no alto de uma torre, dizendo a cada navio: por aqui, você está quase em casa."
+  },
+  "The Temple of Artemis": {
+   "pt": "O Templo de Ártemis"
+  },
+  "A forest of marble columns. A man burned it down to make himself famous, and it rose again, more beautiful.": {
+   "pt": "Uma floresta de colunas de mármore. Um homem o incendiou para ficar famoso, e ele renasceu, mais bonito."
+  },
+  "The Statue of Zeus at Olympia": {
+   "pt": "A Estátua de Zeus em Olímpia"
+  },
+  "Ivory and gold up to the rafters. It was said that if he stood up, he would lift the roof off the temple.": {
+   "pt": "Marfim e ouro até o teto. Diziam que, se ele ficasse de pé, arrancaria o telhado do templo."
+  },
+  "The Mausoleum at Halicarnassus": {
+   "pt": "O Mausoléu de Halicarnasso"
+  },
+  "A tomb so splendid that it gave its name to all those that came after.": {
+   "pt": "Um túmulo tão esplêndido que deu nome a todos os que vieram depois."
+  },
+  "Teotihuacan": {
+   "pt": "Teotihuacan"
+  },
+  "The Mexica found it already silent and named it the city of the gods. Its pyramids still take the measure of the sky.": {
+   "pt": "Os mexicas a encontraram já silenciosa e a chamaram de cidade dos deuses. Suas pirâmides ainda tiram as medidas do céu."
+  },
+  "Chichen Itza": {
+   "pt": "Chichén Itzá"
+  },
+  "At every equinox, a serpent of light and shadow slides down its stairway. The Maya sky, carved in stone.": {
+   "pt": "A cada equinócio, uma serpente de luz e sombra desce pela sua escadaria. O céu maia, esculpido em pedra."
+  },
+  "Palenque": {
+   "pt": "Palenque"
+  },
+  "Temples the jungle embraced without crushing. Through the mist, the stone still tells of its kings.": {
+   "pt": "Templos que a selva abraçou sem esmagar. Através da névoa, a pedra ainda conta a história dos seus reis."
+  },
+  "Monte Albán": {
+   "pt": "Monte Albán"
+  },
+  "The Zapotecs flattened a mountaintop by hand to stand closer to the sky. Below, the valleys of Oaxaca.": {
+   "pt": "Os zapotecas aplainaram à mão o topo de uma montanha para ficar mais perto do céu. Lá embaixo, os vales de Oaxaca."
+  },
+  "Machu Picchu": {
+   "pt": "Machu Picchu"
+  },
+  "A stone city among the clouds. The Inca set it on the summit as if the mountain had asked for it.": {
+   "pt": "Uma cidade de pedra entre as nuvens. Os incas a puseram no cume como se a montanha tivesse pedido."
+  },
+  "Petra": {
+   "pt": "Petra"
+  },
+  "The Nabataeans carved a city into pink rock at the end of a gorge. You enter through a crack and leave amazed.": {
+   "pt": "Os nabateus esculpiram uma cidade na rocha rosada no fim de um desfiladeiro. Você entra por uma fenda e sai sem palavras."
+  },
+  "Angkor Wat": {
+   "pt": "Angkor Wat"
+  },
+  "Towers shaped like lotus buds, mirrored in the water. The largest temple devotion has ever raised.": {
+   "pt": "Torres em forma de botão de lótus, espelhadas na água. O maior templo que a devoção já ergueu."
+  },
+  "Stonehenge": {
+   "pt": "Stonehenge"
+  },
+  "A circle of giant stones aligned with the solstice sun. It still hasn't told us all it knows.": {
+   "pt": "Um círculo de pedras gigantes alinhado com o sol do solstício. Ainda não nos contou tudo o que sabe."
+  },
+  "Don Quixote": {
+   "pt": "Dom Quixote"
+  },
+  "A gentleman who read so much he rode out to fix the world. The windmills are still waiting for him.": {
+   "pt": "Um fidalgo que leu tanto que saiu a cavalo para consertar o mundo. Os moinhos de vento ainda esperam por ele."
+  },
+  "The Odyssey": {
+   "pt": "Odisseia"
+  },
+  "Ten years of wandering to get back home. Every journey since has looked a little like this one.": {
+   "pt": "Dez anos de andanças para voltar para casa. Toda viagem desde então se parece um pouco com esta."
+  },
+  "The Divine Comedy": {
+   "pt": "A Divina Comédia"
+  },
+  "Down to the very depths in order to climb to the stars, with a poet for a guide and a love for a destination.": {
+   "pt": "Descer até o fundo do abismo para subir às estrelas, com um poeta como guia e um amor como destino."
+  },
+  "Frankenstein": {
+   "pt": "Frankenstein"
+  },
+  "A creature stitched from pieces asks why it was abandoned. The monster was never the creature.": {
+   "pt": "Uma criatura costurada de pedaços pergunta por que foi abandonada. O monstro nunca foi a criatura."
+  },
+  "Moby-Dick": {
+   "pt": "Moby Dick"
+  },
+  "A captain, a white whale and an obsession the size of the ocean.": {
+   "pt": "Um capitão, uma baleia branca e uma obsessão do tamanho do oceano."
+  },
+  "Les Misérables": {
+   "pt": "Os Miseráveis"
+  },
+  "A stolen loaf of bread and a whole life spent redeeming it. Compassion as the greatest rebellion.": {
+   "pt": "Um pão roubado e uma vida inteira para se redimir. A compaixão como a maior das rebeldias."
+  },
+  "Pride and Prejudice": {
+   "pt": "Orgulho e Preconceito"
+  },
+  "Two sharp minds that misunderstand each other with elegance, until love corrects the first impression.": {
+   "pt": "Duas mentes afiadas que se desentendem com elegância, até que o amor corrige a primeira impressão."
+  },
+  "Popol Vuh": {
+   "pt": "Popol Vuh"
+  },
+  "The sacred book of the K'iche' Maya: the making of the world, the hero twins and the people made of corn.": {
+   "pt": "O livro sagrado dos maias k'iche': a criação do mundo, os gêmeos heróis e o povo feito de milho."
+  },
+  "First Dream": {
+   "pt": "Primeiro Sonho"
+  },
+  "While the body sleeps, the soul climbs, longing to understand everything. Sor Juana's loftiest night.": {
+   "pt": "Enquanto o corpo dorme, a alma sobe, querendo entender tudo. A noite mais alta de Sor Juana."
+  },
+  "The Four Seasons, by Vivaldi": {
+   "pt": "As Quatro Estações, de Vivaldi"
+  },
+  "Birds, storms, cracking ice: a whole year told with violins.": {
+   "pt": "Pássaros, tempestades, gelo que estala: um ano inteiro contado com violinos."
+  },
+  "Ninth Symphony, by Beethoven": {
+   "pt": "Nona Sinfonia, de Beethoven"
+  },
+  "A composer who could no longer hear gave the world his hymn to joy.": {
+   "pt": "Um compositor que já não ouvia deu ao mundo seu hino à alegria."
+  },
+  "Moonlight Sonata, by Beethoven": {
+   "pt": "Sonata ao Luar, de Beethoven"
+  },
+  "Three notes repeating like still water under the moon. Melancholy learned to play the piano.": {
+   "pt": "Três notas que se repetem como água parada sob a lua. A melancolia aprendeu a tocar piano."
+  },
+  "The Magic Flute, by Mozart": {
+   "pt": "A Flauta Mágica, de Mozart"
+  },
+  "A fairy tale of trials and light, where the Queen of the Night sings higher than almost anyone can reach.": {
+   "pt": "Um conto de fadas de provações e luz, em que a Rainha da Noite canta mais alto do que quase qualquer voz alcança."
+  },
+  "The Nutcracker, by Tchaikovsky": {
+   "pt": "O Quebra-Nozes, de Tchaikovsky"
+  },
+  "Toys come to life and a sugar fairy dances over tinkling bells. Christmas turned into music.": {
+   "pt": "Brinquedos ganham vida e uma fada de açúcar dança entre sininhos. O Natal virou música."
+  },
+  "Cello Suites, by Bach": {
+   "pt": "Suítes para violoncelo, de Bach"
+  },
+  "One instrument, no company and, inside, an entire cathedral.": {
+   "pt": "Um só instrumento, nenhuma companhia e, por dentro, uma catedral inteira."
+  },
+  "Over the Waves, by Juventino Rosas": {
+   "pt": "Sobre as Ondas, de Juventino Rosas"
+  },
+  "A Mexican waltz the whole world danced to, thinking it was Viennese. A young man from Guanajuato wrote it.": {
+   "pt": "Uma valsa mexicana que o mundo inteiro dançou achando que era vienense. Quem a escreveu foi um jovem de Guanajuato."
+  },
+  "Rain on the roof": {
+   "pt": "Chuva no telhado"
+  },
+  "Thousands of tiny fingers drumming on the tin. Outside, the water; inside, the wish to stay put.": {
+   "pt": "Milhares de dedinhos batucando no zinco. Lá fora, a água; aqui dentro, a vontade de não sair dali."
+  },
+  "Ocean waves": {
+   "pt": "Ondas do mar"
+  },
+  "The sea breathes: it arrives, breaks and pulls back. No one has ever grown tired of listening to it.": {
+   "pt": "O mar respira: chega, quebra e recua. Ninguém nunca se cansou de ouvi-lo."
+  },
+  "A baby's laugh": {
+   "pt": "Risada de bebê"
+  },
+  "It doesn't know what's so funny, and that's why it's perfect. Everyone within earshot catches it.": {
+   "pt": "Não sabe do que está rindo, e por isso é perfeita. Quem estiver por perto se contagia."
+  },
+  "A crackling fire": {
+   "pt": "Fogo crepitando"
+  },
+  "The firewood talks in sparks. The oldest sound of company there is.": {
+   "pt": "A lenha conversa em faíscas. O som de companhia mais antigo que existe."
+  },
+  "Birds at dawn": {
+   "pt": "Pássaros ao amanhecer"
+  },
+  "Before the light, the choir. Every morning they open the world without asking for applause.": {
+   "pt": "Antes da luz, o coral. Toda manhã eles abrem o mundo sem pedir aplausos."
+  },
+  "Silence": {
+   "pt": "Silêncio"
+  },
+  "It is not the absence of sound: it is the space where all the others fit.": {
+   "pt": "Não é a ausência de som: é o espaço onde cabem todos os outros."
+  },
+  "Wind in the trees": {
+   "pt": "Vento nas árvores"
+  },
+  "A sea of leaves. The air passes through, and the whole forest answers in a whisper.": {
+   "pt": "Um mar de folhas. O ar passa, e a floresta inteira responde num sussurro."
+  },
+  "Distant bells": {
+   "pt": "Sinos ao longe"
+  },
+  "They come through the air from the village, unhurried. They tell the time and something more.": {
+   "pt": "Chegam pelo ar, vindos do povoado, sem pressa. Dizem as horas e algo mais."
+  },
+  "Spring": {
+   "pt": "Primavera"
+  },
+  "Everything that seemed asleep was gathering strength. Flowers, allergies and the urge to begin.": {
+   "pt": "Tudo o que parecia dormir estava juntando forças. Flores, alergias e vontade de começar."
+  },
+  "Summer": {
+   "pt": "Verão"
+  },
+  "Long days, cold fruit and salt on your skin. The year at its highest hour.": {
+   "pt": "Dias longos, fruta gelada e sal na pele. O ano no seu ponto mais alto."
+  },
+  "Autumn": {
+   "pt": "Outono"
+  },
+  "The trees show how to let go with grace. Golden light, crisp air and coffee that finally feels right.": {
+   "pt": "As árvores mostram como deixar ir com elegância. Luz dourada, ar fresco e um café que finalmente cai bem."
+  },
+  "Winter": {
+   "pt": "Inverno"
+  },
+  "Cold outside, a fire inside. The season of blankets and long hugs.": {
+   "pt": "Frio lá fora, fogo aqui dentro. A estação dos cobertores e dos abraços demorados."
+  },
+  "Rainy season": {
+   "pt": "Estação das chuvas"
+  },
+  "Every afternoon, right on schedule, the sky comes crashing down. It smells of wet earth, and everything turns green again.": {
+   "pt": "Toda tarde, pontualmente, o céu desaba. Cheira a terra molhada, e tudo fica verde de novo."
+  },
+  "Monday": {
+   "pt": "Segunda-feira"
+  },
+  "The most slandered day. Also the only one that hands you a whole week, still in its wrapping.": {
+   "pt": "O dia mais caluniado. E também o único que te dá uma semana inteira, ainda na embalagem."
+  },
+  "Tuesday": {
+   "pt": "Terça-feira"
+  },
+  "No fame, no drama. The day when, quietly, things actually move forward.": {
+   "pt": "Sem fama, sem drama. O dia em que, na surdina, as coisas andam de verdade."
+  },
+  "Wednesday": {
+   "pt": "Quarta-feira"
+  },
+  "The top of the hill: from here you can already see the weekend.": {
+   "pt": "O alto do morro: daqui já dá para ver o fim de semana."
+  },
+  "Thursday": {
+   "pt": "Quinta-feira"
+  },
+  "The eve of the eve. It already smells like Friday, and that's enough to smile.": {
+   "pt": "A véspera da véspera. Já tem cheirinho de sexta, e isso basta para sorrir."
+  },
+  "Friday": {
+   "pt": "Sexta-feira"
+  },
+  "The door left ajar. By the afternoon nobody is working with both hands.": {
+   "pt": "Sextou! A porta entreaberta. De tarde, ninguém mais trabalha com as duas mãos."
+  },
+  "Saturday": {
+   "pt": "Sábado"
+  },
+  "No alarm clock and no guilt. The day that is all yours, from start to finish.": {
+   "pt": "Sem despertador e sem culpa. O dia que é todo seu, do começo ao fim."
+  },
+  "Sunday": {
+   "pt": "Domingo"
+  },
+  "Long breakfast, family, a nap. And toward evening, a tiny nostalgia called Monday.": {
+   "pt": "Café da manhã demorado, família, soneca. E, perto da noite, uma saudadezinha chamada segunda-feira."
+  },
+  "What is the most fascinating element?": {
+   "pt": "Qual é o elemento mais fascinante?"
+  },
+  "What everything is made of, you included. Vote for the element that amazes you most.": {
+   "pt": "Do que tudo é feito, inclusive você. Vote no elemento que mais te impressiona."
+  },
+  "What is the most fascinating planet?": {
+   "pt": "Qual é o planeta mais fascinante?"
+  },
+  "Our neighbors around the Sun, each with a temperament of its own. Which world would you visit first?": {
+   "pt": "Nossos vizinhos ao redor do Sol, cada um com seu temperamento. Qual mundo você visitaria primeiro?"
+  },
+  "What is the loveliest sight in the night sky?": {
+   "pt": "Qual é a figura mais linda do céu noturno?"
+  },
+  "The same sky your grandparents watched, and theirs before them. Vote for the star pattern you most love to find.": {
+   "pt": "O mesmo céu que seus avós olhavam, e os avós deles antes. Vote no desenho de estrelas que você mais ama encontrar."
+  },
+  "What is the most amazing animal?": {
+   "pt": "Qual é o animal mais incrível?"
+  },
+  "Claws, wings, tentacles and talents that defy belief. Vote for the animal that makes your jaw drop.": {
+   "pt": "Garras, asas, tentáculos e talentos de não acreditar. Vote no animal que te deixa de queixo caído."
+  },
+  "What is the most intelligent animal?": {
+   "pt": "Qual é o animal mais inteligente?"
+  },
+  "There are many ways to be smart. Vote for the animal that surprises you most with what it can do.": {
+   "pt": "Existem muitas formas de ser esperto. Vote no animal que mais te surpreende com o que sabe fazer."
+  },
+  "What is the most beautiful animal?": {
+   "pt": "Qual é o animal mais bonito?"
+  },
+  "Beauty comes in feathers, scales, fur and the way a body moves. Vote for the animal you find most beautiful.": {
+   "pt": "A beleza vem em penas, escamas, pelos e no jeito como um corpo se move. Vote no animal que você acha mais bonito."
+  },
+  "What is the most majestic tree?": {
+   "pt": "Qual é a árvore mais majestosa?"
+  },
+  "Silent giants that live for centuries. Vote for the tree you'd stand under to look up.": {
+   "pt": "Gigantes silenciosos que vivem por séculos. Vote na árvore debaixo da qual você pararia para olhar para cima."
+  },
+  "What is the most beautiful flower?": {
+   "pt": "Qual é a flor mais bonita?"
+  },
+  "Color, shape and scent at their peak. Which flower would you set at the center of the table?": {
+   "pt": "Cor, forma e perfume no auge. Qual flor você colocaria no centro da mesa?"
+  },
+  "What is the most iconic traditional dish?": {
+   "pt": "Qual é o prato típico mais icônico?"
+  },
+  "Recipes that tell the story of a people. Vote for the dish that tastes most of its homeland.": {
+   "pt": "Receitas que contam a história de um povo. Vote no prato que tem mais gosto de terra natal."
+  },
+  "What is the best dessert?": {
+   "pt": "Qual é a melhor sobremesa?"
+  },
+  "There is always room for dessert. Vote for the one you'd never pass up.": {
+   "pt": "Sempre cabe uma sobremesa. Vote naquela que você nunca recusaria."
+  },
+  "What is the best fruit?": {
+   "pt": "Qual é a melhor fruta?"
+  },
+  "Sweet, juicy, in season. Pick the fruit you could eat every single day.": {
+   "pt": "Doce, suculenta, da estação. Escolha a fruta que você comeria todo santo dia."
+  },
+  "What is the most beautiful color?": {
+   "pt": "Qual é a cor mais bonita?"
+  },
+  "A matter of taste, and here taste gets counted. Vote for your color.": {
+   "pt": "Gosto não se discute; aqui, se conta. Vote na sua cor."
+  },
+  "What is the most perfect geometric shape?": {
+   "pt": "Qual é a forma geométrica mais perfeita?"
+  },
+  "Simple shapes that explain half the universe. Vote for the shape you find most perfect.": {
+   "pt": "Formas simples que explicam meio universo. Vote na forma que você acha mais perfeita."
+  },
+  "What is the most fascinating number?": {
+   "pt": "Qual é o número mais fascinante?"
+  },
+  "Some count, some measure and some seem like magic. Vote for the number that intrigues you most.": {
+   "pt": "Uns contam, outros medem e alguns parecem mágica. Vote no número que mais te intriga."
+  },
+  "What is the most powerful mythical being?": {
+   "pt": "Qual é o ser mítico mais poderoso?"
+  },
+  "Beings born of the imagination and faith of many peoples. Vote, respectfully, for the one you find most imposing.": {
+   "pt": "Seres nascidos da imaginação e da fé de muitos povos. Vote, com respeito, no que você acha mais imponente."
+  },
+  "What is the greatest of the ancient wonders?": {
+   "pt": "Qual é a maior maravilha do mundo antigo?"
+  },
+  "Seven works that amazed antiquity; only one still stands. Vote for the one you'd most have liked to see.": {
+   "pt": "Sete obras que deslumbraram a Antiguidade; só uma continua de pé. Vote naquela que você mais gostaria de ter visto."
+  },
+  "What is the most impressive archaeological site?": {
+   "pt": "Qual é o sítio arqueológico mais impressionante?"
+  },
+  "Cities and temples that still stand and still speak. Vote for the place that impresses you most.": {
+   "pt": "Cidades e templos que continuam de pé e ainda falam. Vote no lugar que mais te impressiona."
+  },
+  "What is the greatest literary classic?": {
+   "pt": "Qual é o maior clássico da literatura?"
+  },
+  "Books that have been finding readers for centuries. Vote for the one that left its mark on you, or the one you're longing to read.": {
+   "pt": "Livros que encontram leitores há séculos. Vote naquele que te marcou, ou naquele que você morre de vontade de ler."
+  },
+  "What is the greatest work of classical music?": {
+   "pt": "Qual é a maior obra da música clássica?"
+  },
+  "Music written long ago that still gives you goosebumps. Vote for the work you never tire of hearing.": {
+   "pt": "Música escrita há muito tempo que ainda arrepia. Vote na obra que você nunca se cansa de ouvir."
+  },
+  "What is the loveliest sound in the world?": {
+   "pt": "Qual é o som mais bonito do mundo?"
+  },
+  "Close your eyes and listen. Which sound brings you the most peace?": {
+   "pt": "Feche os olhos e escute. Qual som te traz mais paz?"
+  },
+  "What is the best season of the year?": {
+   "pt": "Qual é a melhor estação do ano?"
+  },
+  "Heat, dry leaves, cold or downpours. Vote for the time of year when you feel your best.": {
+   "pt": "Calor, folhas secas, frio ou temporais. Vote na época do ano em que você se sente melhor."
+  },
+  "What is the best day of the week?": {
+   "pt": "Qual é o melhor dia da semana?"
+  },
+  "Seven candidates and an eternal rivalry between Monday and Friday. Vote for your day.": {
+   "pt": "Sete candidatos e uma rivalidade eterna entre segunda e sexta. Vote no seu dia."
+  }
+ }
+}

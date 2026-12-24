@@ -96,7 +96,7 @@ const RANKINGS: DemoRanking[] = [
 // El ranking general de la portada: los fans votan qué categoría les importa más.
 // No sale en las listas.
 const GENERAL: DemoRanking = {
-  community: "voteranking", ranking: "grand-ranking", title: "What topic matters most to you?",
+  community: "voteranking", ranking: "grand-ranking", title: "Which category matters most to you?",
   candidates: ["fiction-wizards", "monster-movies", "formula-1"], votes: 34,
 };
 

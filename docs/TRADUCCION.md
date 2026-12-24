@@ -11,7 +11,7 @@ La interfaz está en seis idiomas (`docs/IDIOMAS.md`), pero el contenido sale de
 Juan: "revisa que todo el sitio en principio este en ingles y a partir de eso estructuralmente se tradusca a los demas". Desde la migración `0013_ingles_base.sql`:
 
 - El catálogo, los nombres y los textos fijos se escriben **primero en inglés**, y español, japonés, coreano, portugués y alemán se derivan de él con la tabla de traducciones.
-- Cada catálogo declara su idioma con `"lang"` (sin él, inglés). El catálogo de ejemplo y los dos catálogos fundadores de `data/catalogos/` ya están en inglés. El español original de los fundadores quedó en `data/catalogos/traducciones/`, uno por catálogo, y entra **revisado** con `traducciones cargar`.
+- Cada catálogo declara su idioma con `"lang"` (sin él, inglés). El catálogo de ejemplo y los catálogos fundadores de `indexer/voteranking_indexer/fundacion/` están en inglés. Sus traducciones están en `indexer/voteranking_indexer/fundacion/traducciones/`, un archivo por idioma: el español, que escribió el staff, entra **revisado**; el japonés, el coreano, el portugués y el alemán, como borradores sin revisión nativa. Una base vacía las recibe junto con el catálogo al arrancar el lector.
 - Lo que se crea sin decir el idioma (un ranking, un nodo, un mensaje del foro) queda en inglés. Lo que ya existía conserva el suyo.
 - El español del catálogo de ejemplo es el texto que escribió el staff: en `traducciones_muestra.json` entra **revisado** (campo `reviewed`), no como borrador.
 - Los slugs no cambian: están escritos en la cadena con cada voto.

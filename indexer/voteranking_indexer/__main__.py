@@ -1,5 +1,6 @@
 """Uso:
-    python -m voteranking_indexer serve    # lee la cadena y sirve la API (Render)
+    python -m voteranking_indexer serve    # lee la cadena y sirve la API (Render); una base vacía
+                                           # se llena sola con el catálogo fundador (carpeta fundacion/)
     python -m voteranking_indexer sync     # solo lee la cadena, sin parar
     python -m voteranking_indexer api      # solo sirve la API
     python -m voteranking_indexer migrate  # crea o actualiza las tablas
@@ -36,8 +37,10 @@ def port() -> int:
     return int(os.environ.get("PORT", "8000"))
 
 
-def open_store(settings: Settings, seed: dict | None = None):
-    """Abre la base, deja las tablas al día y devuelve el almacén."""
+def open_store(settings: Settings, seed: dict | None = None, found: bool = False):
+    """Abre la base, deja las tablas al día y devuelve el almacén.
+
+    Con `found`, una base vacía se llena sola con el catálogo fundador."""
     from . import catalog, db
     from .store import Store
 
@@ -48,6 +51,11 @@ def open_store(settings: Settings, seed: dict | None = None):
     if seed is not None:
         with pool.connection() as conn:
             log.info("Catálogo cargado: %s", catalog.load(conn, seed))
+    elif found:
+        with pool.connection() as conn:
+            loaded = catalog.found(conn)
+        if loaded is not None:
+            log.info("Base vacía: entró el catálogo fundador: %s", loaded)
     return Store(pool, settings.rules(), settings.cursor_save_seconds)
 
 
@@ -108,7 +116,7 @@ def main() -> None:
 
         if command != "api":
             settings.adapters()  # falla aquí, antes de abrir nada, si falta configuración
-        store = open_store(settings)
+        store = open_store(settings, found=True)
         if command == "sync":
             run_forever(settings, store)
             return

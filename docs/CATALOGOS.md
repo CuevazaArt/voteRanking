@@ -4,10 +4,12 @@
 
 Dos catálogos precurados por el staff para arrancar la alpha con temas sin protección intelectual (idea de Juan del 14 de diciembre: empezar con elementos y conceptos libres mientras se arma el marco para la cultura pop).
 
+Los archivos viven dentro del lector, en `indexer/voteranking_indexer/fundacion/`, porque Render solo publica la carpeta `indexer`. **Una base vacía se llena sola:** al arrancar, el lector carga ahí el Gran Ranking (`gran-ranking.json`), los dos catálogos y sus traducciones (`catalog.found`). Si la base ya tiene algo, no toca nada.
+
 | Catálogo | Archivo | Para quién | Comunidades | Rankings | Postulados |
 |---|---|---|---|---|---|
-| Cripto y código | `data/catalogos/cripto-y-codigo.json` | Programadores, desarrolladores y la comunidad cripto | lenguajes, oficio-dev, ideas-de-cadena, historia-de-la-computacion | 20 | 116 |
-| Opinión general | `data/catalogos/opinion-general.json` | Todo público | ciencia, naturaleza, sabores, formas-y-colores, cultura-clasica, vida-cotidiana | 22 | 160 |
+| Cripto y código | `fundacion/cripto-y-codigo.json` | Programadores, desarrolladores y la comunidad cripto | lenguajes, oficio-dev, ideas-de-cadena, historia-de-la-computacion | 20 | 116 |
+| Opinión general | `fundacion/opinion-general.json` | Todo público | ciencia, naturaleza, sabores, formas-y-colores, cultura-clasica, vida-cotidiana | 22 | 160 |
 
 ## 1. Cripto y código
 
@@ -55,12 +57,12 @@ Cada archivo es un catálogo normal de `catalog.load` (`node_kinds`, `edge_types
 
 ```
 cd indexer
-python -m voteranking_indexer check ../data/catalogos/cripto-y-codigo.json ../data/catalogos/opinion-general.json
-python -m voteranking_indexer seed ../data/catalogos/cripto-y-codigo.json   # necesita DATABASE_URL
-python -m voteranking_indexer traducciones cargar ../data/catalogos/traducciones/cripto-y-codigo.json   # su español, revisado
+python -m voteranking_indexer check voteranking_indexer/fundacion/*.json
+python -m voteranking_indexer seed voteranking_indexer/fundacion/cripto-y-codigo.json   # necesita DATABASE_URL
+python -m voteranking_indexer traducciones cargar voteranking_indexer/fundacion/traducciones/es.json
 ```
 
-Los catálogos están escritos en inglés, el idioma base del sitio (`docs/TRADUCCION.md`). El texto original en español de cada uno está en `data/catalogos/traducciones/` y se carga después del catálogo.
+Los catálogos están escritos en inglés, el idioma base del sitio (`docs/TRADUCCION.md`). Sus traducciones están en `fundacion/traducciones/`, un archivo por idioma.
 
 Las pruebas en `indexer/tests/test_catalogos.py` revisan los dos catálogos, que no choquen entre sí ni con el catálogo de ejemplo, que cada postulado tenga lugar en el glosario, y que se carguen en PostgreSQL con 0 votos.
 

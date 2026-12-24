@@ -82,8 +82,8 @@ def test_what_passes_the_daily_limit_arrives_the_next_days():
 def fundadores(store):
     """Los 42 rankings de los dos catálogos de la alpha, con sus temporadas reales."""
     with store.pool.connection() as conn:
-        for path in sorted((ROOT / "data" / "catalogos").glob("*.json")):
-            catalog.load(conn, json.loads(path.read_text("utf-8")))
+        for data in catalog.founding()[1:]:
+            catalog.load(conn, data)
         rows = conn.execute(
             "SELECT c.slug AS community, r.slug AS ranking, array_agg(n.slug::text ORDER BY rc.id) AS candidates "
             "FROM rankings r JOIN nodes c ON c.id = r.community_id JOIN ranking_candidates rc ON rc.ranking_id = r.id "
