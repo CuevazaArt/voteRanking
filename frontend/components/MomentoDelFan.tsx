@@ -273,7 +273,7 @@ function Frase({ topic, candidate, nombre, oculto, alPublicar, alSalir }: {
     if (revision) return;
     setEstado("enviando");
     try {
-      const nuevo = await forumApi<Comentario>(`topics${base.slice(2)}/comments`, { method: "POST", body: { body: texto.trim(), lang: idioma, backs: candidate } });
+      const nuevo = await forumApi<Comentario>(`topics/${encodeURIComponent(topic)}/comments`, { method: "POST", body: { body: texto.trim(), lang: idioma, backs: candidate } });
       medir("comment_post");
       setPublicada(nuevo.id);
       alPublicar(texto.trim());
