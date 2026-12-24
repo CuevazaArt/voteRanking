@@ -2411,7 +2411,7 @@ export const PT: Textos = {
       confirmo: "Confirmo que o que escrevo é verdadeiro e que é um assunto real.",
       trampa: "Deixe este campo vazio",
       guardamos:
-        "Guardamos o que você escreve aqui e a data, para poder atender você. Sem rastreadores nem serviços de terceiros.",
+        "Guardamos o que você escreve aqui e a data, para poder atender você. Sem rastreadores.",
       enviar: "Enviar mensagem",
       enviando: "Enviando",
       cerrado: "O formulário abre quando o servidor dela estiver no ar. Tente de novo mais tarde.",

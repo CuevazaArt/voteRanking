@@ -10,7 +10,7 @@ hasta que la persona dice que sí.
 - Un aviso arriba del contenido, dentro de `<main>` (no flota, no tapa el foco):
   "Help us improve the alpha?" con **Yes, count my visits** y **No thanks**
   (en español: "¿Nos ayudas a mejorar la alpha?", "Sí, cuenta mis visitas",
-  "No, gracias"), y un enlace al apartado 2 del aviso de privacidad.
+  "No, gracias"), y un enlace al apartado 5 del aviso de privacidad.
 - El aviso no sale en `/privacy` ni en `/alpha`: esas páginas tienen la
   elección dentro (tarjeta "Your measurement choice"), con el estado actual y un botón
   para activar o para dejar de contar y borrar lo guardado.
@@ -98,7 +98,7 @@ GROUP BY name, detail ORDER BY name, detail;
 - Sitio: lógica pura en `frontend/lib/medicion.ts` (con pruebas),
   componentes en `frontend/components/Medicion.tsx`, página de bienvenida en
   `frontend/app/[lang]/alpha/page.tsx`.
-- Aviso de privacidad: último punto del apartado 2 en los seis idiomas
+- Aviso de privacidad: apartado 5 en los seis idiomas
   (`frontend/lib/legales/*.ts`) y en `docs/legal/privacidad.md`.
 
 ## Pendiente

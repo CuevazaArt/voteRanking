@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { diferencias, textosFijos } from "../i18n/comparar.ts";
 import { CODIGOS, IDIOMAS } from "../i18n/idiomas.ts";
 import { partes } from "../i18n/rico.ts";
+import { EN } from "./en.ts";
 import { ES } from "./es.ts";
 import { ANCLA_DE_CONTENIDO, LEGALES, MARCAS_LEGALES, RUTAS_LEGALES, textosLegales } from "./index.ts";
 
@@ -87,6 +88,27 @@ for (const { codigo } of IDIOMAS) {
     else assert.ok(t.aviso.traduccion.length > 20, t.aviso.traduccion);
   });
 }
+
+// El aviso de privacidad dice hechos: si un idioma cambia un número o se le cae
+// un proveedor, ese idioma estaría diciendo otra cosa.
+const PROVEEDORES = ["XRP Ledger", "Vercel", "Render", "Neon", "GitHub", "Xaman", "Anthropic"];
+for (const codigo of CODIGOS) {
+  test(`${codigo}: el aviso de privacidad da los mismos plazos, edades y proveedores en cada apartado`, () => {
+    const t = LEGALES[codigo].privacidad;
+    assert.ok(t.fecha.includes("2026"));
+    t.secciones.forEach((s, i) => {
+      const cifras = (texto: string) => [...texto.matchAll(/\d+/g)].map((m) => m[0]).filter((n) => Number(n) >= 13).sort();
+      const [suyo, espanol] = [s, ES.privacidad.secciones[i]].map((x) => textosFijos(x).join(" "));
+      assert.deepEqual([...new Set(cifras(suyo))], [...new Set(cifras(espanol))], s.titulo);
+      for (const p of PROVEEDORES) assert.equal(suyo.includes(p), espanol.includes(p), `${p} en: ${s.titulo}`);
+    });
+  });
+}
+
+test("el aviso de la medición lleva al apartado de las visitas", () => {
+  const n = readFileSync(new URL("../../components/Medicion.tsx", import.meta.url), "utf8").match(/\/privacy#privacy-(\d+)/)?.[1];
+  assert.match(EN.privacidad.secciones[Number(n) - 1].titulo, /Visits/);
+});
 
 test("los demás idiomas no se quedaron con frases en español", () => {
   const delEspanol = new Set(textosFijos(ES).filter((texto) => texto.length > 25));
