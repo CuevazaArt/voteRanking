@@ -973,6 +973,9 @@ html:has(.tira-voto) { scroll-padding-bottom: 200px; }
 .xaman-espera { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 0.95rem; }
 .xaman-espera > [role="status"] { flex: 1 1 180px; }
 .xaman-espera button.secondary, .choices .xaman-espera button { width: auto; min-height: 44px; font-size: 1rem; }
+.xaman-espera .button-link { min-height: 44px; font-size: 1rem; }
+.xaman-espera .qr { flex: 1 1 100%; }
+.xaman-espera .qr img { margin-bottom: 4px; }
 .account-espera { border-color: var(--line); }
 .qr figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
 .choices { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }

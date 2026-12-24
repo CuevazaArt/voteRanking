@@ -27,6 +27,9 @@ CHALLENGES_PER_WINDOW = 20
 # Envíos de medición por visitante en la ventana (cada uno trae hasta 25
 # eventos): va aparte para que contar visitas no gaste el cupo del foro.
 MEASURES_PER_WINDOW = 40
+# Preguntas de cómo va una firma por visitante en la ventana. La web pregunta cada
+# 5 segundos mientras la persona firma: 120 en 10 minutos por pestaña.
+SIGNATURE_CHECKS_PER_WINDOW = 400
 # Guardados de la cinta (Ranking Ribbon) por visitante en la ventana: la web
 # guarda sola un momento después de cada movimiento, y acomodar varias cintas
 # no debe gastar el cupo del foro.

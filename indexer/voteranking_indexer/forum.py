@@ -284,6 +284,11 @@ class Forum:
         se sabe qué wallet va a firmar."""
         if self.sign_in_proof is None:
             raise ForumError(404, "single_off", "Signing in with one signature isn't set up on this server")
+        return self.new_sign_in_nonce(now)
+
+    def new_sign_in_nonce(self, now: datetime | None = None) -> dict:
+        """El número de un solo uso, venga después un comprobante o una solicitud
+        firmada que creó este servidor (xaman.py)."""
         now = _now(now)
         nonce, expires = auth.new_nonce(), now + auth.CHALLENGE_TTL
         with self.pool.connection() as conn:
@@ -311,17 +316,25 @@ class Forum:
             proven = self.sign_in_proof.check(proof, nonce=nonce, issued_after=row["created_at"], now=now)
         except ProofError as exc:
             raise ForumError(exc.status, exc.code, str(exc)) from exc
-        self._check_account(proven.address)
+        return self.open_signed(nonce, proven.address, proven.proof_hash, now)
+
+    def open_signed(self, nonce: str, address: str, proof_hash: str, now: datetime | None = None) -> dict:
+        """Abre la sesión de quien ya se comprobó que firmó. El número y la firma
+        sirven una sola vez."""
+        now = _now(now)
+        gone = ForumError(401, "bad_challenge", "The challenge expired or was already used. Try again.")
+        self._check_account(address)
         with self.pool.connection() as conn:
             try:
                 used = conn.execute(
-                    "UPDATE auth_challenges SET used_at = %s, proof_hash = %s WHERE nonce = %s "
-                    "AND used_at IS NULL RETURNING nonce", (now, proven.proof_hash, nonce)).fetchone()
+                    "UPDATE auth_challenges SET used_at = %s, proof_hash = %s WHERE nonce = %s AND method = 'receipt' "
+                    "AND used_at IS NULL AND expires_at > %s AND chain = %s RETURNING nonce",
+                    (now, proof_hash, nonce, now, self.chain)).fetchone()
             except errors.UniqueViolation as exc:
                 raise gone from exc
             if used is None:
                 raise gone
-            return self._open_session(conn, proven.address, "receipt", now)
+            return self._open_session(conn, address, "receipt", now)
 
     def verify(self, nonce: str, signed_blob: str, now: datetime | None = None, host: str | None = None) -> dict:
         """Revisa el reto firmado y abre una sesión, solo en el sitio que nombra."""
@@ -2218,6 +2231,17 @@ class Forum:
             "memo": ciclo.list_memo_hex(r["slug"], rnd["number"], digest),
             "project_account": self.project_account,
         }
+
+    def list_memo(self, actor: dict | None, topic: str, number: int) -> dict:
+        """La nota que publica la huella de una lista ya cerrada. Solo para el admin."""
+        self._require(actor, "admin")
+        with self.pool.connection() as conn:
+            r = self._topic_row(conn, topic)
+            rnd = conn.execute("SELECT list_hash FROM topic_rounds WHERE topic_id = %s AND number = %s",
+                               (r["id"], number)).fetchone()
+        if rnd is None or rnd["list_hash"] is None:
+            raise ForumError(409, "not_closed", "That round doesn't have a final list yet")
+        return ciclo.list_memo_hex(r["slug"], number, rnd["list_hash"])
 
     def anchor(self, actor: dict | None, topic: str, number: int, tx_hash: str,
                now: datetime | None = None) -> dict:

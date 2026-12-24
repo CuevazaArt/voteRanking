@@ -11,7 +11,7 @@ import { rutaDelLector } from "@/lib/rutasDelJurado";
 const INDEXER = process.env.INDEXER_URL ?? process.env.NEXT_PUBLIC_INDEXER_URL ?? "";
 const COOKIE = "vr_forum";
 const COOKIE_PATH = "/api/forum";
-const SIGN_IN = new Set(["sign-in", "sign-in/practice", "sign-in/receipt"]);
+const SIGN_IN = new Set(["sign-in", "sign-in/practice", "sign-in/receipt", "sign-in/wallet/check"]);
 
 type Ctx = { params: Promise<{ path: string[] }> };
 

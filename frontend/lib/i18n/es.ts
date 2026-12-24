@@ -857,6 +857,9 @@ export const ES = {
     espera: "Termina en Xaman. Al volver, esta página se pone al día sola.",
     cancelar: "Cancelar",
     cancelando: "Cancelando…",
+    abrir: "Abrir Xaman",
+    qrAlt: "Código QR para conectar con Xaman",
+    qrPie: "En la computadora: escanéalo con Xaman.",
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "No se pudo conectar tu wallet",
@@ -1164,6 +1167,9 @@ export const ES = {
       bad_receipt: "No pudimos confirmar tu firma con Xaman. Inténtalo otra vez.",
       old_receipt: "Esa firma es de una visita anterior. Entra otra vez.",
       receipt_unavailable: "Ahora no pudimos revisar tu firma con Xaman. Inténtalo en un momento.",
+      xaman_unavailable: "Xaman no contesta ahora. No se envió nada. Inténtalo en un momento.",
+      no_request: "Esa solicitud ya no está. Inténtalo otra vez.",
+      bad_amount: "Ese monto no es válido.",
       wrong_network: "Tu wallet está en otra red. En Xaman, cambia a XRPL Testnet y conecta otra vez.",
       wrong_wallet: "Tu sesión es de otra wallet. Sal y conecta esta.",
       bad_age: "Escribe tu edad en años, con números.",

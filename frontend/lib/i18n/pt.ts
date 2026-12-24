@@ -819,6 +819,9 @@ export const PT: Textos = {
     espera: "Termine no Xaman. Quando você voltar, esta página se atualiza sozinha.",
     cancelar: "Cancelar",
     cancelando: "Cancelando…",
+    abrir: "Abrir o Xaman",
+    qrAlt: "QR code para conectar com o Xaman",
+    qrPie: "No computador: escaneie com o Xaman.",
     /** `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "Não deu para conectar sua carteira",
@@ -1126,6 +1129,9 @@ export const PT: Textos = {
       bad_receipt: "Não conseguimos confirmar sua assinatura com o Xaman. Tente de novo.",
       old_receipt: "Essa assinatura é de uma visita anterior. Entre de novo.",
       receipt_unavailable: "Não conseguimos verificar sua assinatura com o Xaman agora. Tente daqui a pouco.",
+      xaman_unavailable: "O Xaman não está respondendo agora. Nada foi enviado. Tente daqui a pouco.",
+      no_request: "Esse pedido não existe mais. Tente de novo.",
+      bad_amount: "Esse valor não é válido.",
       wrong_network: "Sua carteira está em outra rede. No Xaman, mude para XRPL Testnet e conecte de novo.",
       wrong_wallet: "Sua sessão é de outra carteira. Saia e conecte esta.",
       bad_age: "Escreva sua idade em anos, com números.",

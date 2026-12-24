@@ -100,6 +100,10 @@ class Settings:
     # (NEXT_PUBLIC_XAMAN_API_KEY). Con ella se entra con una sola firma y el
     # comprobante de Xaman (receipts.py). Sin ella, la web pide dos, como antes.
     xaman_api_key: str = ""
+    # El "API Secret" de esa app. Con él, este servidor pide las firmas y la
+    # persona no ve la página de Xaman al conectar (xaman.py). Va primero a
+    # Bitwarden (vr-produccion) y de ahí a Render. Sin él, todo sigue como antes.
+    xaman_api_secret: str = field(default="", repr=False)
     # Mostrar /docs y /openapi.json. Apagado por omisión en producción.
     api_docs: bool = False
     # Freno de lecturas y caché corto (limits.py, cache.py; hallazgo A3).
@@ -168,6 +172,7 @@ class Settings:
             bridge_key=os.environ.get("VR_BRIDGE_KEY", "").strip(),
             site_domains=parse_sites(os.environ.get("VR_SITE_DOMAIN", "")) or SITE_DOMAINS,
             xaman_api_key=os.environ.get("VR_XAMAN_API_KEY", "").strip(),
+            xaman_api_secret=os.environ.get("VR_XAMAN_API_SECRET", "").strip(),
             api_docs=os.environ.get("VR_API_DOCS", "").lower() in {"1", "true", "si", "sí"},
             reads_per_minute=int(os.environ.get("VR_LECTURAS_POR_MINUTO", "300")),
             searches_per_minute=int(os.environ.get("VR_BUSQUEDAS_POR_MINUTO", "40")),
@@ -264,6 +269,14 @@ class Settings:
         from .receipts import XamanReceipts
 
         return XamanReceipts(self.xaman_api_key, self.chains[0])
+
+    def xaman(self):
+        """Quien le pide firmas a Xaman, o None si falta la clave o el secreto."""
+        if not (self.xaman_api_key and self.xaman_api_secret):
+            return None
+        from .xaman import XamanApi
+
+        return XamanApi(self.xaman_api_key, self.xaman_api_secret)
 
     def fetch_tx(self):
         """Lee una transacción de XRPL por su hash (para comprobar la huella de una lista)."""

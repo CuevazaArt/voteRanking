@@ -41,6 +41,11 @@ class VoteMemo:
         return data
 
 
+def is_slug(value: str) -> bool:
+    """¿Es un nombre corto que una nota puede llevar?"""
+    return _SLUG.fullmatch(value) is not None
+
+
 def _from_hex(value: str) -> str:
     return bytes.fromhex(value).decode("utf-8")
 
