@@ -1,7 +1,7 @@
 // El atasco del 24 de diciembre al votar: "Preparing the signature request…" sin
 // avanzar, y la hoja que no pasaba a Confirm aunque el voto ya estaba firmado.
 // La hoja del voto, el WalletProvider y las librerías de Xaman son los de verdad.
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { ANA, jwt, ponerPagina, respiro } from "../pruebas/pagina.ts";
 import type { VoteVerdict } from "../vote.ts";
@@ -95,6 +95,8 @@ const abrir = (c: string | null) => act(async () => { elegir(c); await respiro(8
 const volver = () => act(async () => { p.window.dispatchEvent(new p.window.Event("focus")); await respiro(150); });
 
 await montar();
+// Las esperas de las páginas que se "recargaron" terminan aquí: si no, el proceso queda vivo un minuto.
+after(volver);
 
 test("al volver de Xaman, la hoja pasa sola a confirmado aunque se perdiera el aviso", async () => {
   await abrir("mango");

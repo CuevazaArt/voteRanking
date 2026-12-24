@@ -132,6 +132,65 @@ const VIGENCIA = 60 * 60_000;
 export const sigueViva = (e: EnCamino) => Date.now() < vence(e);
 const vence = (e: EnCamino) => e.desde + MINUTOS_DE_VIDA * 60_000 + TOPES.gracia;
 
+// ---- Lo que no debe quedar en un teléfono compartido ----
+
+const RANURAS: readonly Ranura[] = ["voto", "apoyo"];
+const esAnonima = (e: EnCamino) => e.cuenta === "";
+/** El mismo apunte sin decir de quién es ni por quién vota. Queda solo el número de
+ * la solicitud y el monto, lo justo para no pedir dos pagos si todavía se puede firmar. */
+const anonima = (e: EnCamino): EnCamino =>
+  ({ uuid: e.uuid, cuenta: "", tx: "", aviso: { link: "", pushed: false }, desde: e.desde, monto: e.monto });
+
+/** Quita los apuntes que no son de `cuenta` (null: de nadie, al salir). Los que ya no
+ * se pueden firmar se borran; los demás quedan sin datos y se devuelven. */
+export function soltarApuntes(cuenta: string | null): { ranura: Ranura; uuid: string }[] {
+  return RANURAS.flatMap((ranura) => {
+    const e = enCamino(ranura);
+    if (!e || e.cuenta === cuenta) return [];
+    if (!sigueViva(e)) {
+      olvidar(ranura);
+      return [];
+    }
+    apuntar(ranura, anonima(e));
+    return [{ ranura, uuid: e.uuid }];
+  });
+}
+
+const olvidarEsta = (ranura: Ranura, uuid: string) => { if (enCamino(ranura)?.uuid === uuid) olvidar(ranura); };
+
+/** Cancela en Xaman lo que quedó suelto al salir. Lo cancelado se borra; lo firmado, o
+ * lo que sigue abierto en el teléfono, conserva su apunte sin datos hasta que venza. */
+export async function cancelarSueltas(p: Payloads, sueltas: { ranura: Ranura; uuid: string }[]): Promise<void> {
+  await Promise.all(sueltas.map(async ({ ranura, uuid }) => {
+    if ((await anular(p, uuid)).estado === "cerrada") olvidarEsta(ranura, uuid);
+  }));
+}
+
+/** Al cargar el sitio: borra lo vencido que no necesita preguntar nada, y devuelve lo
+ * vencido que pudo firmarse sin que esta página lo viera. */
+export function vencidasPorRevisar(cuenta: string | null): { ranura: Ranura; uuid: string }[] {
+  return RANURAS.flatMap((ranura) => {
+    const e = enCamino(ranura);
+    if (!e || sigueViva(e)) return [];
+    if (e.cuenta === cuenta && Date.now() - e.desde < VIGENCIA) return [{ ranura, uuid: e.uuid }];
+    olvidar(ranura);
+    return [];
+  });
+}
+
+/** Borra una vencida cuando ya se sabe qué fue de ella. Si se firmó, espera a que el
+ * lector la cuente (`contado`); un apoyo no pasa por el lector y espera su hora. */
+export async function revisarVencidas(
+  p: Payloads, vencidas: { ranura: Ranura; uuid: string }[], contado: (txid: string) => Promise<boolean>,
+): Promise<void> {
+  await Promise.all(vencidas.map(async ({ ranura, uuid }) => {
+    const como = await mirar(p, uuid);
+    const lista = como.estado === "cerrada"
+      || (como.estado === "firmada" && ranura === "voto" && Boolean(como.txid) && await contado(como.txid!).catch(() => false));
+    if (lista) olvidarEsta(ranura, uuid);
+  }));
+}
+
 // ---- Pedir y esperar ----
 
 export type Pedido = {
@@ -184,7 +243,9 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, corte, vis
   try {
     if (abandonada) await conTope(abandonada, TOPES.preparar, tarda, corte);
     const previa = ranura ? enCamino(ranura) : null;
-    if (ranura && previa && previa.cuenta === que.cuenta && Date.now() - previa.desde < VIGENCIA) {
+    const cuentaTodavia = previa
+      && (esAnonima(previa) ? sigueViva(previa) : previa.cuenta === que.cuenta && Date.now() - previa.desde < VIGENCIA);
+    if (ranura && cuentaTodavia) {
       const igual = previa.tx === tx;
       const como = await conTope(mirar(p, previa.uuid), TOPES.preparar, tarda, corte);
       const ya = (e: Extract<Estado, { estado: "firmada" }>): Firmada =>
@@ -199,7 +260,8 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, corte, vis
         if (quedo.estado === "firmada") return ya(quedo);
         if (quedo.estado !== "cerrada") throw new WalletProblem("sigue_abierta");
       }
-      if (como.estado === "no_se_sabe" && Date.now() < vence(previa)) {
+      // Sin datos y sin respuesta, la solicitud era de otra persona: no bloquea a esta.
+      if (como.estado === "no_se_sabe" && !esAnonima(previa) && Date.now() < vence(previa)) {
         const txid = igual ? await visto?.().catch(() => null) : null;
         if (txid) return { signed: true, txid };
         throw new WalletProblem("sin_revisar");
@@ -251,7 +313,8 @@ function esperar(p: Payloads, e: EnCamino, ranura: Ranura | undefined, { corte, 
       hacer();
     };
     const terminar = (r: Firmada) => cerrar(() => {
-      if (ranura && !r.signed && !r.open) olvidar(ranura);
+      // Solo la suya: mientras tanto pudo empezar otra, aquí o en otra pestaña.
+      if (ranura && !r.signed && !r.open) olvidarEsta(ranura, e.uuid);
       resolve(r);
     });
     /** true si ya se sabe en qué terminó. */
