@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LayoutGroup, motion } from "motion/react";
 import { fetchVoteVerdict, fetchWalletStatus } from "@/lib/api";
+import { VOTO_A_LA_VISTA_MS } from "@/lib/alDia";
 import { alCambiarEleccion, eleccionDe, elecciones, olvidarEleccion, type Eleccion } from "@/lib/eleccion";
 import { displayName, duration } from "@/lib/explorer";
 import { colorEn } from "@/lib/palette";
@@ -204,7 +205,11 @@ export default function VoteArena({
     // y no un pago que el lector rechazaría por corto. Sin respuesta a tiempo el
     // pago puede confirmarse después, y también se pide otra vez.
     await refreshAtMost(refresh);
-    if (final && final !== NO_ENTRO) router.refresh(); // la tabla y las gráficas, con el voto nuevo
+    if (final && final !== NO_ENTRO) {
+      router.refresh(); // la tabla y las gráficas, con el voto nuevo
+      // Si alguien abrió el tema segundos antes, esa lectura todavía no lo trae: se mira otra vez.
+      setTimeout(() => router.refresh(), VOTO_A_LA_VISTA_MS);
+    }
     return final;
   }, [practice, account, galaxy, topic, season, rules, rows, chainId, conSesion, refresh, router]);
 
