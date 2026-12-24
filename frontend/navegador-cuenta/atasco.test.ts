@@ -55,7 +55,7 @@ type Solicitud = { txid: string | null; cancelada: boolean; candidato: string };
 type Mundo = { dentro: boolean; ventanas: URL[]; recibidos: string[]; solicitudes: Solicitud[]; votos: Solicitud[] };
 
 /** Un celular (o una computadora) con su Xaman y su servidor de mentira. */
-async function visita({ dentro = false, celular = true } = {}) {
+async function visita({ dentro = false, celular = true, edad = "adult" as string | null } = {}) {
   const m: Mundo = { dentro, ventanas: [], recibidos: [], solicitudes: [], votos: [] };
   const contexto = await navegador!.newContext({
     locale: "en-US", reducedMotion: "reduce",
@@ -69,7 +69,7 @@ async function visita({ dentro = false, celular = true } = {}) {
     }, JSON.stringify({ jwt: jwt(ANA), me: { sub: ANA } }));
   }
   const miembro = () => (m.dentro ? {
-    address: ANA, role: "fan", muted_until: null, practice: false, nickname: "Violet Axolotl", nickname_custom: false, age: "adult",
+    address: ANA, role: "fan", muted_until: null, practice: false, nickname: "Violet Axolotl", nickname_custom: false, age: edad,
     votes_hidden: false, tastes: [], language: "en",
   } : null);
   let retos = 0;
@@ -194,6 +194,41 @@ test("Xaman volvió en otra pestaña: la que esperaba se conecta sola y conserva
     await hoja(pagina).getByRole("button", { name: /^Give my vote to/ }).waitFor();
     assert.equal(await hoja(pagina).getByRole("heading", { level: 2 }).innerText(), titulo);
     assert.deepEqual(m.recibidos, ["reto-1"], "una sola firma y un solo reto");
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("Xaman contesta a las dos pestañas con el mismo reto: ninguna se queda sin wallet, y una cuenta nueva ve la pregunta de la edad", async () => {
+  const { m, contexto, pagina } = await visita({ edad: null });
+  try {
+    // La que esperaba manda la respuesta y pierde: la otra ya usó el reto.
+    let perdio = false;
+    await contexto.route("**/api/forum/sign-in/receipt", async (ruta) => {
+      if (ruta.request().frame().page() !== pagina) return ruta.fallback();
+      for (let i = 0; i < 100 && !m.dentro; i += 1) await new Promise((listo) => setTimeout(listo, 50));
+      perdio = true;
+      return ruta.fulfill({ status: 401, json: { error: "bad_challenge", detail: "" } });
+    });
+    await llegar(pagina);
+    const ventana = contexto.waitForEvent("page");
+    await pagina.getByRole("button", { name: "Connect wallet" }).first().click();
+    const xaman = await ventana;
+    await xaman.waitForLoadState();
+    const vuelta = vueltaDeXaman(m.ventanas[0].searchParams.get("state")!);
+    const manda = pagina.waitForRequest("**/api/forum/sign-in/receipt");
+    await xaman.evaluate((url) => (window.opener as Window).postMessage(
+      JSON.stringify({ source: "xumm_sign_request_resolved", options: { full_redirect_uri: url } }), "*"), vuelta);
+    await manda;
+    const nueva = await contexto.newPage();
+    await nueva.goto(vuelta);
+    for (const p of [nueva, pagina]) await p.locator("dialog.age-sheet[open]").getByRole("textbox").waitFor();
+    for (let i = 0; i < 50 && !perdio; i += 1) await pagina.waitForTimeout(100);
+    assert.equal(perdio, true);
+    await pagina.waitForTimeout(500);
+    assert.equal(await pagina.locator("dialog.age-sheet[open]").count(), 1);
+    assert.ok(await pagina.evaluate(() => localStorage.getItem("XummPkceJwt")), "se borró el comprobante");
+    assert.deepEqual(m.recibidos, ["reto-1"]);
   } finally {
     await contexto.close();
   }

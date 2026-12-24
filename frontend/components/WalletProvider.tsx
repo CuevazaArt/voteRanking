@@ -84,6 +84,8 @@ const enPausa = () => {
 const TOPE_DE_CONEXION = 3 * 60_000;
 /** Mientras se espera, cada cuánto se mira si otra pestaña ya conectó. */
 const CADA_MIRADA = 3_000;
+/** Cuándo se vuelve a preguntar por una sesión que otra pestaña está abriendo. */
+const PREGUNTAS = [0, 600, 1_200, 2_000];
 /** Aviso a las otras pestañas de que la sesión quedó abierta. */
 const ABIERTA = "vr-cuenta-abierta";
 const avisarAbierta = () => {
@@ -112,7 +114,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const sinSalir = textos.cuenta.errores.salir;
   const decir = useDecir();
   const [account, setAccount] = useState<string | null>(null);
-  const [member, setMember] = useState<Member | null>(null);
+  const [member, ponerMember] = useState<Member | null>(null);
   const [rules, setRules] = useState<ReglasDeCuenta | null>(null);
   const [available, setAvailable] = useState(true);
   const [ready, setReady] = useState(false);
@@ -128,10 +130,19 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const soltar = useRef<((direccion: string | null) => void) | null>(null);
   const unaFirma = Boolean(rules?.single_signature && connector.signInOnce);
 
+  // Lo que se sabe de la sesión cambia al entrar, al salir y al contestar la edad.
+  // Una pregunta que salió antes de ese cambio puede llegar después: ya no vale.
+  const cambios = useRef(0);
+  const setMember = useCallback((nuevo: Member | null) => { cambios.current += 1; ponerMember(nuevo); }, []);
   const yo = useCallback(async (): Promise<Yo | null> => {
     try {
-      const data = await forumApi<Yo>("me");
-      setMember(data.member);
+      let antes: number, data: Yo;
+      do {
+        antes = cambios.current;
+        data = await forumApi<Yo>("me");
+      } while (antes !== cambios.current);
+      cambios.current += 1; // y otra pregunta más vieja que esta tampoco
+      ponerMember(data.member);
       setRules(data.account ?? null);
       setQuickReport(data.quick_report === true);
       setAssistant(data.assistant === true);
@@ -146,6 +157,18 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   }, []);
   const refresh = useCallback(async () => { await yo(); }, [yo]);
 
+  /** La sesión de esta wallet que otra pestaña abrió, o está abriendo. La dice el
+   * servidor: el comprobante que haya en el navegador no basta. */
+  const sesionDe = useCallback(async (address: string, sigue: () => boolean = () => true): Promise<Member | null> => {
+    for (const espera of PREGUNTAS) {
+      if (espera) await new Promise((listo) => setTimeout(listo, espera));
+      if (!sigue()) return null;
+      const dentro = (await yo())?.member;
+      if (dentro) return dentro.address === address ? dentro : null;
+    }
+    return null;
+  }, [yo]);
+
   /** Cambia el comprobante por una sesión. */
   const abrir = useCallback(async ({ address, receipt }: SignedIn, nonce: string) => {
     try {
@@ -155,6 +178,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       avisarAbierta();
     } catch (err) {
       const code = err instanceof ForumProblem ? err.code : "";
+      // Xaman contesta a la pestaña que esperaba y a la que él abre, y las dos usan
+      // el mismo reto: entra la primera. A la segunda no se le cierra la puerta.
+      if (code === "bad_challenge" && await sesionDe(address)) {
+        setAccount(address);
+        return;
+      }
       if (NO_ENTRA.has(code)) {
         connector.forget?.();
         setAccount(null);
@@ -166,7 +195,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setMember(null);
       throw err;
     }
-  }, [connector]);
+  }, [connector, sesionDe, setMember]);
 
   // Al llegar: quién está dentro y qué wallet recuerda este navegador.
   useEffect(() => {
@@ -194,7 +223,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       if (!alive || !found) return;
       // Con la firma única, la wallet y la sesión van juntas: si la sesión ya no
       // está o es de otra wallet, la firma que quedó en el navegador no cuenta.
-      if (una && (!data?.member || esDeOtraWallet(found, data.member))) connector.forget?.();
+      if (una && !data?.member) {
+        // Otra pestaña puede estar entrando con esa firma en este momento.
+        const nadieMas = () => alive && intento.current === 0;
+        if (await sesionDe(found, nadieMas)) setAccount(found);
+        else if (nadieMas()) connector.forget?.();
+      } else if (una && esDeOtraWallet(found, data!.member)) connector.forget?.();
       else setAccount(found);
     })().catch(() => {});
     return () => { alive = false; };
@@ -206,13 +240,16 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   // esperando. Aquí solo se lee la sesión que el servidor ya abrió para la misma
   // wallet: nada se da por bueno en el navegador.
   const mirando = useRef<Promise<string | null> | null>(null);
+  const avisada = useRef(false); // otra pestaña avisó, quizá a media pregunta
   const resync = useCallback((): Promise<string | null> => {
     if (connector.practice || !connector.restore) return Promise.resolve(cuenta.current);
     mirando.current ??= (async () => {
+      const conAviso = avisada.current;
+      avisada.current = false;
       const found = await connector.restore!(chain).catch(() => null);
       if (!found) {
         // Otra pestaña salió o está firmando de nuevo, o la firma venció.
-        if (cuenta.current) {
+        if (cuenta.current || conAviso) {
           setAccount(null);
           await yo();
         }
@@ -230,7 +267,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setAccount(found);
       soltar.current?.(found);
       return found;
-    })().finally(() => { mirando.current = null; });
+    })().finally(() => {
+      mirando.current = null;
+      if (avisada.current) void resync();
+    });
     return mirando.current;
   }, [connector, chain, unaFirma, yo]);
 
@@ -239,6 +279,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     const mira = () => void resync();
     const dejar = alVolver(mira, busy ? CADA_MIRADA : 0);
     const cambio = (e: StorageEvent) => {
+      if (e.key === ABIERTA) avisada.current = true;
       if (e.key === null || e.key === CLAVE_DEL_COMPROBANTE || e.key === ABIERTA) mira();
     };
     window.addEventListener("storage", cambio);

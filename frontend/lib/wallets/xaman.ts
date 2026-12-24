@@ -207,11 +207,11 @@ export const xaman: WalletConnector = {
 
   async signInOnce(chain, nonce) {
     // Una firma anterior no abre una cuenta nueva: el lector la rechazaría.
-    if (guardado()) {
-      // Primero se olvida: si la librería nace con ella, entra sola con la vieja.
-      this.forget?.();
-      await xumm?.logout();
-    }
+    // Primero se olvida: si la librería nace con ella, entra sola con la vieja. Y ella
+    // también la recuerda por dentro, aunque aquí ya se haya borrado: sin esto, volver a
+    // intentar tras un rechazo mandaba la misma respuesta sin abrir Xaman.
+    this.forget?.();
+    await xumm?.logout();
     return firmarUnaVez(chain, nonce);
   },
 

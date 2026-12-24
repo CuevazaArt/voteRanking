@@ -12,6 +12,8 @@ En un Android de verdad, la hoja del voto se quedó tres veces sin salida. Las c
 | "Preparing the signature request…" para siempre | Los pagos de `xumm` esperan a que ella termine de conectar, y eso no pasa si nació sin comprobante, si otra pestaña lo borró o si su `ping` falla. También si la segunda consulta, después de crear la solicitud, no contesta: la solicitud existe en Xaman y la hoja no lo sabe. |
 | "Waiting for your signature" con el voto ya contado | El aviso llega por un WebSocket. Si la pestaña dormía, se pierde, y la librería reconecta pero no pregunta qué pasó. |
 
+Ese mismo día, en la base nueva y con una cuenta recién hecha, el servidor abrió la sesión pero la página que se veía quedó sin wallet y sin preguntar la edad. Al conectar hay dos pestañas, y Xaman puede contestarles a las dos: a la que esperaba, por la ventana que se abre y se cierra, y a la que él abre al volver. Las dos usan el mismo reto, que sirve una vez. La que llegaba segunda recibía "ya se usó" y desconectaba, también a la otra.
+
 ## 2. Las reglas
 
 1. **Ninguna espera es infinita.** Conectar suelta el botón a los 3 minutos; preparar, a los 20 segundos; la solicitud de firma vence en Xaman a los 10 minutos (`expire`; antes duraba un día).
@@ -22,6 +24,8 @@ En un Android de verdad, la hoja del voto se quedó tres veces sin salida. Las c
 
 6. **No queda rastro en un teléfono compartido.** El apunte lleva la wallet y el candidato. Al salir, al borrar la cuenta o al entrar con otra wallet se quitan enseguida, y la solicitud abierta se cancela en Xaman. Si todavía se puede firmar, quedan solo su número y el monto hasta que venza, para no pedir dos pagos.
 7. **Lo vencido se borra al cargar el sitio.** Si se había firmado, primero se comprueba que el lector ya cuenta el voto. Pasada una hora se borra siempre.
+8. **Un reto ya usado no desconecta sin preguntar.** Antes se le pregunta al servidor si otra pestaña de este navegador abrió la sesión de esa misma wallet, durante unos 4 segundos. Lo mismo al cargar la página con un comprobante que todavía no tiene sesión.
+9. **Gana lo último que se supo.** Si la persona entra, sale o contesta la edad mientras se pregunta quién está dentro, esa respuesta se descarta y se vuelve a preguntar. Un aviso que llega a media pregunta se atiende al terminar.
 
 ## 3. Lo que no cambió
 
@@ -31,6 +35,10 @@ En un Android de verdad, la hoja del voto se quedó tres veces sin salida. Las c
 
 `xumm` queda para la firma única. Los pagos van por `xumm-sdk`, la pieza que ella usa por dentro, con el comprobante de ese momento.
 
-## 4. Lo que falta verificar
+## 4. La ventana que se abre y se cierra al conectar
+
+Es de Xaman (`oauth2.xumm.app`), la abre `xumm` y se cierra sola. Por ser de otro sitio no se le puede poner el estilo de voteRanking. Quitarla pide cambiar cómo se conecta: crear la solicitud desde nuestro servidor y abrir la app directo, que es lo previsto para antes de la red principal (`docs/CUENTA.md`, sección 2). Es decisión de Juan.
+
+## 5. Lo que falta verificar
 
 Con Xaman y un teléfono de verdad: que acepte `expire` desde el navegador, que deje cancelar y consultar la solicitud con un comprobante nuevo, y cómo vuelve en iPhone. Las pruebas usan un Xaman de mentira.
