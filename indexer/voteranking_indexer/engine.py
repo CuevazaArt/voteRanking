@@ -100,7 +100,7 @@ def fix_season_rules(conn: Connection, rules: Rules, as_of: datetime,
         "  move_cooldown_seconds = COALESCE(r.move_cooldown_seconds, %(cooldown)s), "
         "  max_paid_votes = %(cap)s, price_scale = %(scale)s, price_grace = %(grace)s, "
         "  rules_fixed_at = now() "
-        "FROM rankings r WHERE r.id = s.ranking_id AND s.rules_fixed_at IS NULL "
+        "FROM topics r WHERE r.id = s.topic_id AND s.rules_fixed_at IS NULL "
         "AND s.starts_at <= %(at)s AND (%(season)s::bigint IS NULL OR s.id = %(season)s)",
         {"unit": rules.cost_unit, "cooldown": rules.move_cooldown_seconds, "cap": rules.max_paid_votes,
          "scale": rules.price_scale, "grace": rules.price_grace, "at": as_of, "season": season_id},
@@ -129,7 +129,7 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
     verdict: dict = {
         "chain": v["chain"], "tx_hash": v["tx_hash"], "wallet_id": v["wallet_id"],
         "cast_at": v["close_time"], "accepted": False, "reason": None,
-        "ranking_id": None, "season_id": None, "candidate_id": None, "kind": None,
+        "topic_id": None, "season_id": None, "candidate_id": None, "kind": None,
         "vote_number": None, "cost": None, "weight": Decimal(1), "moved_from_tx": None,
     }
     at: datetime = v["close_time"]
@@ -145,20 +145,20 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
 
     ranking = conn.execute(
         "SELECT r.id, r.archived_at, "
-        "       EXISTS (SELECT 1 FROM rankings h WHERE h.group_ranking_id = r.id) AS groups "
-        "FROM rankings r WHERE r.slug = %s",
-        (v["ranking"],),
+        "       EXISTS (SELECT 1 FROM topics h WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL) AS groups "
+        "FROM topics r WHERE r.slug = %s",
+        (v["topic"],),
     ).fetchone()
     if ranking is None:
         return reject(UNKNOWN_RANKING)
-    verdict["ranking_id"] = ranking["id"]
+    verdict["topic_id"] = ranking["id"]
     if ranking["archived_at"] is not None and ranking["archived_at"] <= at:
         return reject(ARCHIVED_RANKING)
     if ranking["groups"]:
         return reject(GROUP_RANKING)
 
     season = conn.execute(
-        "SELECT id, ranking_id, starts_at, ends_at FROM seasons WHERE ranking_id = %s "
+        "SELECT id, topic_id, starts_at, ends_at FROM seasons WHERE topic_id = %s "
         "AND starts_at <= %s AND (ends_at IS NULL OR ends_at > %s)",
         (ranking["id"], at, at),
     ).fetchone()
@@ -168,8 +168,8 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
     fixed = season_rules(conn, rules, season["id"], at)
 
     candidate = conn.execute(
-        "SELECT rc.id, rc.joined_at, rc.retired_at FROM ranking_candidates rc "
-        "JOIN nodes n ON n.id = rc.node_id WHERE rc.ranking_id = %s AND n.slug = %s",
+        "SELECT rc.id, rc.joined_at, rc.retired_at FROM topic_candidates rc "
+        "JOIN nodes n ON n.id = rc.node_id WHERE rc.topic_id = %s AND n.slug = %s",
         (ranking["id"], v["candidate"]),
     ).fetchone()
     if candidate is None:
@@ -266,10 +266,10 @@ def candidate_paid_votes(conn: Connection, season_id: int, candidate_id: int) ->
 
 def _save(conn: Connection, verdict: dict) -> None:
     conn.execute(
-        "INSERT INTO votes (chain, tx_hash, wallet_id, cast_at, accepted, reason, ranking_id, "
+        "INSERT INTO votes (chain, tx_hash, wallet_id, cast_at, accepted, reason, topic_id, "
         "season_id, candidate_id, kind, vote_number, cost, weight, moved_from_tx) "
         "VALUES (%(chain)s, %(tx_hash)s, %(wallet_id)s, %(cast_at)s, %(accepted)s, %(reason)s, "
-        "%(ranking_id)s, %(season_id)s, %(candidate_id)s, %(kind)s, %(vote_number)s, %(cost)s, "
+        "%(topic_id)s, %(season_id)s, %(candidate_id)s, %(kind)s, %(vote_number)s, %(cost)s, "
         "%(weight)s, %(moved_from_tx)s)",
         verdict,
     )
@@ -279,12 +279,12 @@ def _catch_up(conn: Connection, season: dict, at: datetime) -> None:
     """Anota en la historia, en su momento, lo que pasó en la temporada hasta
     `at` y todavía no estaba anotado: su inicio, la entrada de miembros nuevos
     y la salida de miembros retirados (los de abajo suben en ese instante)."""
-    params = {"start": season["starts_at"], "ranking": season["ranking_id"],
+    params = {"start": season["starts_at"], "ranking": season["topic_id"],
               "season": season["id"], "at": at}
     joins = {
         r["t"] for r in conn.execute(
-            "SELECT DISTINCT GREATEST(rc.joined_at, %(start)s) AS t FROM ranking_candidates rc "
-            "WHERE rc.ranking_id = %(ranking)s AND rc.joined_at <= %(at)s "
+            "SELECT DISTINCT GREATEST(rc.joined_at, %(start)s) AS t FROM topic_candidates rc "
+            "WHERE rc.topic_id = %(ranking)s AND rc.joined_at <= %(at)s "
             "AND (rc.retired_at IS NULL OR rc.retired_at > %(start)s) "
             "AND NOT EXISTS (SELECT 1 FROM position_history ph "
             "                WHERE ph.season_id = %(season)s AND ph.candidate_id = rc.id)",
@@ -293,8 +293,8 @@ def _catch_up(conn: Connection, season: dict, at: datetime) -> None:
     }
     exits = {
         r["t"] for r in conn.execute(
-            "SELECT DISTINCT rc.retired_at AS t FROM ranking_candidates rc "
-            "WHERE rc.ranking_id = %(ranking)s AND rc.retired_at > %(start)s "
+            "SELECT DISTINCT rc.retired_at AS t FROM topic_candidates rc "
+            "WHERE rc.topic_id = %(ranking)s AND rc.retired_at > %(start)s "
             "AND rc.retired_at <= %(at)s AND rc.joined_at <= %(at)s AND " + _EXIT_PENDING,
             params,
         )
@@ -336,15 +336,15 @@ def _refresh(conn: Connection, season_id: int, at: datetime,
     )
     # Quien ya se retiró deja las posiciones guardadas (su historia queda).
     conn.execute(
-        "DELETE FROM standings st USING ranking_candidates rc "
+        "DELETE FROM standings st USING topic_candidates rc "
         "WHERE st.season_id = %s AND rc.id = st.candidate_id AND rc.retired_at <= %s",
         (season_id, at),
     )
 
 
 _PENDING_EXITS = (
-    "SELECT s.id, s.ranking_id, s.starts_at, s.ends_at, rc.retired_at "
-    "FROM seasons s JOIN ranking_candidates rc ON rc.ranking_id = s.ranking_id "
+    "SELECT s.id, s.topic_id, s.starts_at, s.ends_at, rc.retired_at "
+    "FROM seasons s JOIN topic_candidates rc ON rc.topic_id = s.topic_id "
     "WHERE rc.retired_at > s.starts_at AND (s.ends_at IS NULL OR rc.retired_at <= s.ends_at) "
     "AND EXISTS (SELECT 1 FROM standings st WHERE st.season_id = s.id AND st.candidate_id = rc.id)"
 )
@@ -357,8 +357,8 @@ def settle_retirements(conn: Connection, as_of: datetime | None) -> int:
     if as_of is None:
         return 0
     seasons = conn.execute(
-        f"SELECT id, ranking_id, starts_at, ends_at FROM ({_PENDING_EXITS}) p WHERE retired_at <= %s "
-        "GROUP BY id, ranking_id, starts_at, ends_at ORDER BY min(retired_at), id",
+        f"SELECT id, topic_id, starts_at, ends_at FROM ({_PENDING_EXITS}) p WHERE retired_at <= %s "
+        "GROUP BY id, topic_id, starts_at, ends_at ORDER BY min(retired_at), id",
         (as_of,),
     ).fetchall()
     for season in seasons:
@@ -380,7 +380,7 @@ class Exits:
     def reload(self, conn: Connection) -> None:
         """Vuelve a leer las horas de retiro (el catálogo pudo cambiar)."""
         self.times = [r["t"] for r in conn.execute(
-            "SELECT DISTINCT retired_at AS t FROM ranking_candidates WHERE retired_at IS NOT NULL ORDER BY 1"
+            "SELECT DISTINCT retired_at AS t FROM topic_candidates WHERE retired_at IS NOT NULL ORDER BY 1"
         )]
 
     def due(self, at: datetime | None) -> bool:
@@ -412,10 +412,10 @@ def snapshot_season(conn: Connection, season_id: int) -> str:
         posición|candidato|votos|gratis|pagados|fans
     """
     season = conn.execute(
-        "SELECT s.id, s.ranking_id, s.number, s.starts_at, s.ends_at, "
+        "SELECT s.id, s.topic_id, s.number, s.starts_at, s.ends_at, "
         "       c.slug AS community, r.slug AS ranking "
-        "FROM seasons s JOIN rankings r ON r.id = s.ranking_id "
-        "JOIN nodes c ON c.id = r.community_id WHERE s.id = %s",
+        "FROM seasons s JOIN topics r ON r.id = s.topic_id "
+        "JOIN topic_galaxies c ON c.topic_id = r.id WHERE s.id = %s",
         (season_id,),
     ).fetchone()
     if season is None or season["ends_at"] is None:
@@ -490,12 +490,12 @@ def keep_results(conn: Connection) -> int:
         "FROM season_snapshot_rows x JOIN season_snapshots p ON p.season_id = x.season_id WHERE p.total_votes > 0"
     )
     conn.execute(
-        "INSERT INTO saved_farewells (ranking_id, candidate_id, votes, total_votes) "
-        "SELECT DISTINCT ON (a.ranking_id) a.ranking_id, a.candidate_id, a.votes, "
-        "       sum(a.votes) OVER (PARTITION BY a.ranking_id) "
-        "FROM alltime_standings a JOIN rankings r ON r.id = a.ranking_id "
-        "WHERE r.status = 'archived' AND a.votes > 0 ORDER BY a.ranking_id, a.position "
-        "ON CONFLICT (ranking_id) DO UPDATE SET candidate_id = excluded.candidate_id, votes = excluded.votes, "
+        "INSERT INTO saved_farewells (topic_id, candidate_id, votes, total_votes) "
+        "SELECT DISTINCT ON (a.topic_id) a.topic_id, a.candidate_id, a.votes, "
+        "       sum(a.votes) OVER (PARTITION BY a.topic_id) "
+        "FROM alltime_standings a JOIN topics r ON r.id = a.topic_id "
+        "WHERE r.status = 'archived' AND a.votes > 0 ORDER BY a.topic_id, a.position "
+        "ON CONFLICT (topic_id) DO UPDATE SET candidate_id = excluded.candidate_id, votes = excluded.votes, "
         "  total_votes = excluded.total_votes, saved_at = now()"
     )
     return kept
@@ -515,7 +515,7 @@ def rebuild(conn: Connection, rules: Rules, as_of: datetime | None) -> dict:
     total = accepted = 0
     with conn.cursor(name="replay") as cur:
         cur.execute(
-            "SELECT chain, tx_hash, close_time, wallet_id, amount, ranking, candidate, memo, "
+            "SELECT chain, tx_hash, close_time, wallet_id, amount, topic, candidate, memo, "
             "tx_result FROM chain_votes ORDER BY close_time, chain, block, tx_index, tx_hash"
         )
         exits = Exits(conn)

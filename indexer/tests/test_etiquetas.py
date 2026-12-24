@@ -24,7 +24,7 @@ def nodo(conn, attrs=None):
 def test_el_postulado_del_catalogo_se_vuelve_etiqueta(pool):
     with pool.connection() as conn:
         node_id = nodo(conn, {"postulado": POSTULADO, "otra": 1})
-        etiqueta = catalog.current_label(conn, node_id)
+        etiqueta = catalog.current_card(conn, node_id)
         assert etiqueta["title"] == "Ajolote" and etiqueta["motto"] == ""
         assert etiqueta["sound"] == {"motivo": [3, 5, 8]}
         assert etiqueta["notices"] == ["cultura-viva"]
@@ -33,35 +33,35 @@ def test_el_postulado_del_catalogo_se_vuelve_etiqueta(pool):
         attrs = conn.execute("SELECT attrs FROM nodes WHERE id = %s", (node_id,)).fetchone()["attrs"]
         assert attrs == {"otra": 1}
         nodo(conn, {"postulado": POSTULADO, "otra": 1})  # repetir no crea otra versión
-        assert conn.execute("SELECT count(*) AS n FROM candidate_labels").fetchone()["n"] == 1
+        assert conn.execute("SELECT count(*) AS n FROM candidate_cards").fetchone()["n"] == 1
 
 
 def test_cada_cambio_es_una_version_nueva(pool):
     with pool.connection() as conn:
         node_id = nodo(conn, {"postulado": POSTULADO})
-        primera = catalog.current_label(conn, node_id)["id"]
-        segunda = catalog.set_label(
+        primera = catalog.current_card(conn, node_id)["id"]
+        segunda = catalog.set_card(
             conn, "axolotl",
             {"title": "El ajolote", "motto": "Sonríe en el lodo y vuelve a crecer.",
              "image": POSTULADO["imagen"], "status": "ready"},
             source="staff", reason="Textos oficiales")
         assert segunda != primera
         filas = conn.execute(
-            "SELECT id, title, valid_to, source FROM candidate_labels WHERE node_id = %s ORDER BY id",
+            "SELECT id, title, valid_to, source FROM candidate_cards WHERE node_id = %s ORDER BY id",
             (node_id,)).fetchall()
         assert [f["title"] for f in filas] == ["Ajolote", "El ajolote"]
         assert filas[0]["valid_to"] is not None and filas[1]["valid_to"] is None
         assert filas[1]["source"] == "staff"
         # El título visible del nodo sigue a la etiqueta; el slug no cambia.
         assert conn.execute("SELECT name FROM nodes WHERE id = %s", (node_id,)).fetchone()["name"] == "El ajolote"
-        catalog.retire_label(conn, "axolotl")
-        assert catalog.current_label(conn, "axolotl") is None
+        catalog.retire_card(conn, "axolotl")
+        assert catalog.current_card(conn, "axolotl") is None
 
 
 def test_la_historia_no_se_reescribe(pool):
     with pool.connection() as conn:
         nodo(conn, {"postulado": POSTULADO})
-    for sql in ("UPDATE candidate_labels SET title = 'Otro'", "DELETE FROM candidate_labels"):
+    for sql in ("UPDATE candidate_cards SET title = 'Otro'", "DELETE FROM candidate_cards"):
         with pytest.raises(psycopg.errors.RestrictViolation):
             with pool.connection() as conn:
                 conn.execute(sql)
@@ -81,6 +81,6 @@ def test_la_presentacion_del_ranking_tiene_historia(pool):
         assert catalog.set_presentation(conn, rid, {"animacion": {"preset": "brote"}}) == primera
         catalog.set_presentation(conn, rid, {"animacion": {"preset": "ola"}})
         vigentes = conn.execute(
-            "SELECT attrs FROM ranking_presentations WHERE ranking_id = %s AND valid_to IS NULL", (rid,)
+            "SELECT attrs FROM topic_presentations WHERE topic_id = %s AND valid_to IS NULL", (rid,)
         ).fetchall()
         assert [v["attrs"]["animacion"]["preset"] for v in vigentes] == ["ola"]

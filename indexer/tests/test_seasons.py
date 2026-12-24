@@ -90,7 +90,7 @@ def test_position_history(store, magos):
 def test_new_member_starts_at_the_bottom(store, magos, pool):
     """Una ronda nueva suma a zatanna a media temporada: entra al final."""
     with pool.connection() as conn:
-        rid = catalog.ranking_id(conn, "wizards", "most-powerful")
+        rid = catalog.topic_id(conn, "wizards", "most-powerful")
         round_id = catalog.add_round(conn, rid, 2, "2026-07-10T00:00:00Z", "2026-07-20T00:00:00Z")
         catalog.add_candidate(conn, rid, "zatanna", "2026-08-01T00:00:00Z", round_id)
     store.ingest("xrpl-testnet", [
@@ -115,10 +115,10 @@ def test_new_member_starts_at_the_bottom(store, magos, pool):
 def test_seasons_cannot_overlap(magos, pool):
     with pytest.raises(psycopg.errors.ExclusionViolation):
         with pool.connection() as conn:
-            rid = catalog.ranking_id(conn, "wizards", "most-powerful")
+            rid = catalog.topic_id(conn, "wizards", "most-powerful")
             catalog.add_season(conn, rid, 3, "2026-06-15T00:00:00Z", "2026-06-20T00:00:00Z")
     # Una temporada abierta se puede cerrar poniéndole fecha de fin, y entonces cabe la siguiente.
     with pool.connection() as conn:
-        rid = catalog.ranking_id(conn, "wizards", "most-powerful")
+        rid = catalog.topic_id(conn, "wizards", "most-powerful")
         catalog.add_season(conn, rid, 2, "2026-07-01T00:00:00Z", "2027-01-01T00:00:00Z")
         catalog.add_season(conn, rid, 3, "2027-01-01T00:00:00Z")

@@ -51,21 +51,21 @@ class RoundPlan:
     """Las fechas de una ronda de postulación.
 
     - `opens_at`: abre la postulación.
-    - `nominations_close_at`: termina la postulación y empieza la curación.
+    - `proposals_close_at`: termina la postulación y empieza la curación.
     - `closes_at`: se cierra la lista final. Los miembros aprobados entran al
       ranking en ese momento (`joined_at`), desde abajo.
     """
 
     number: int
     opens_at: datetime
-    nominations_close_at: datetime
+    proposals_close_at: datetime
     closes_at: datetime
 
     def phase(self, now: datetime) -> str:
         now = _utc(now)
         if now < self.opens_at:
             return UPCOMING
-        if now < self.nominations_close_at:
+        if now < self.proposals_close_at:
             return NOMINATION
         if now < self.closes_at:
             return CURATION
@@ -75,7 +75,7 @@ class RoundPlan:
         return {
             "number": self.number,
             "opens_at": iso(self.opens_at),
-            "nominations_close_at": iso(self.nominations_close_at),
+            "nominations_close_at": iso(self.proposals_close_at),
             "closes_at": iso(self.closes_at),
         }
 
@@ -94,14 +94,14 @@ def plan_round(number: int, opens_at: datetime | str,
 
 
 def round_from_row(row: dict) -> RoundPlan:
-    """Una ronda guardada en `ranking_rounds`.
+    """Una ronda guardada en `topic_rounds`.
 
     Las rondas viejas (cargadas del catálogo antes del foro) pueden no tener
     la fecha de fin de postulación: se toma la regla del paradigma.
     """
     opens = _utc(row["opens_at"])
     closes = _utc(row["closes_at"])
-    nominations_close = row.get("nominations_close_at")
+    nominations_close = row.get("proposals_close_at")
     if nominations_close is None:
         nominations_close = min(closes, opens + timedelta(days=paradigma.NEW_MEMBER_ROUND_DAYS))
     return RoundPlan(row["number"], opens, _utc(nominations_close), closes)

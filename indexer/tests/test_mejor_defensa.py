@@ -75,12 +75,12 @@ def test_a_retired_candidate_or_an_archived_ranking_has_no_defense(magos, forum,
     ana, jury = enter(forum, FANS[0], NOW), crowd(forum, 3)
     like(forum, jury, forum.comment(ana, *magos, "Merlin did it first", now=NOW, backs="merlin")["id"])
     with pool.connection() as conn:
-        conn.execute("UPDATE ranking_candidates SET retired_at = %s WHERE node_id = (SELECT id FROM nodes WHERE slug = 'merlin')",
+        conn.execute("UPDATE topic_candidates SET retired_at = %s WHERE node_id = (SELECT id FROM nodes WHERE slug = 'merlin')",
                      (NOW - timedelta(days=1),))
     assert best(forum, magos) == {}
     with pool.connection() as conn:
-        conn.execute("UPDATE ranking_candidates SET retired_at = NULL")
-        conn.execute("UPDATE rankings SET status = 'archived'")
+        conn.execute("UPDATE topic_candidates SET retired_at = NULL")
+        conn.execute("UPDATE topics SET status = 'archived'")
     assert best(forum, magos) == {}
     with pytest.raises(ForumError) as e:
         forum.best_defenses("wizards", "nope")

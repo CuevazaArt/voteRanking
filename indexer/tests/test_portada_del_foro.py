@@ -78,7 +78,7 @@ def test_ranking_comments_share_the_square(magos, forum, pool):  # noqa: F811
 
     # Un ranking archivado ya no recibe comentarios: tampoco invita a comentar.
     with pool.connection() as conn:
-        conn.execute("UPDATE rankings SET status = 'archived' WHERE slug = %s", (ranking,))
+        conn.execute("UPDATE topics SET status = 'archived' WHERE slug = %s", (ranking,))
     assert [t["id"] for t in forum.threads(comments=True, now=later(8))] == [tid]
 
 

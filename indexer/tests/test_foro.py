@@ -565,9 +565,9 @@ def test_a_ranking_goes_through_the_whole_cycle(pool, store, forum, chain):
     # La primera temporada va del cierre a la siguiente frontera trimestral.
     with pool.connection() as conn:
         seasons = conn.execute(
-            "SELECT s.number, s.starts_at, s.ends_at FROM seasons s JOIN rankings r ON r.id = s.ranking_id "
+            "SELECT s.number, s.starts_at, s.ends_at FROM seasons s JOIN topics r ON r.id = s.topic_id "
             "WHERE r.slug = 'most-dreaded' ORDER BY s.number").fetchall()
-        status = conn.execute("SELECT status FROM rankings WHERE slug = 'most-dreaded'").fetchone()["status"]
+        status = conn.execute("SELECT status FROM topics WHERE slug = 'most-dreaded'").fetchone()["status"]
     assert status == "voting"
     assert (seasons[0]["starts_at"], seasons[0]["ends_at"]) == (t2, at("2027-03-01 00:00"))
     assert seasons[1]["starts_at"] == at("2027-03-01 00:00") and len(seasons) == 5
@@ -616,7 +616,7 @@ def test_a_ranking_goes_through_the_whole_cycle(pool, store, forum, chain):
         joined = conn.execute(
             "SELECT rc.joined_at, rc.round_id IS NOT NULL AS from_round, "
             "(SELECT count(*) FROM standings st WHERE st.candidate_id = rc.id) AS history "
-            "FROM ranking_candidates rc JOIN nodes n ON n.id = rc.node_id WHERE n.slug = 'viserion'").fetchone()
+            "FROM topic_candidates rc JOIN nodes n ON n.id = rc.node_id WHERE n.slug = 'viserion'").fetchone()
     assert joined["joined_at"] == t4 and joined["from_round"] and joined["history"] >= 1
     assert store.record_vote(vote("v4", "rVotante3", "viserion", "2027-03-24 00:00",
                                   community="dragones", ranking="most-dreaded"))

@@ -123,30 +123,30 @@ def test_los_catalogos_se_cargan_en_la_base(pool):
         for path in ARCHIVOS:
             catalog.load(conn, leer(path))
             catalog.load(conn, leer(path))  # repetir no duplica
-        total = conn.execute("SELECT count(*) AS n FROM rankings").fetchone()["n"]
+        total = conn.execute("SELECT count(*) AS n FROM topics").fetchone()["n"]
         assert total == sum(len(leer(p)["rankings"]) for p in ARCHIVOS)
         miembros = conn.execute(
-            "SELECT count(*) AS n FROM ranking_candidates rc JOIN rankings r ON r.id = rc.ranking_id "
-            "JOIN nodes c ON c.id = r.community_id WHERE c.slug = 'languages' AND r.slug = 'best-programming-language'"
+            "SELECT count(*) AS n FROM topic_candidates rc JOIN topics r ON r.id = rc.topic_id "
+            "JOIN topic_galaxies c ON c.topic_id = r.id WHERE c.slug = 'languages' AND r.slug = 'best-programming-language'"
         ).fetchone()["n"]
         assert miembros == 18
         # La etiqueta del postulado se guarda con historia, no en el nodo.
         attrs = conn.execute("SELECT attrs FROM nodes WHERE slug = 'axolotl'").fetchone()["attrs"]
         assert "postulado" not in attrs
-        etiqueta = catalog.current_label(conn, "axolotl")
+        etiqueta = catalog.current_card(conn, "axolotl")
         assert etiqueta["image"]["estado"] == "por-hacer"
         assert etiqueta["status"] == "draft" and etiqueta["source"] == "catalogo"
         # Cargar dos veces no inventa versiones.
-        versiones = conn.execute("SELECT count(*) AS n FROM candidate_labels").fetchone()["n"]
+        versiones = conn.execute("SELECT count(*) AS n FROM candidate_cards").fetchone()["n"]
         assert versiones == sum(
             1 for p in ARCHIVOS for n in leer(p)["nodes"] if "postulado" in (n.get("attrs") or {}))
         presentacion = conn.execute(
-            "SELECT p.attrs FROM ranking_presentations p JOIN rankings r ON r.id = p.ranking_id "
+            "SELECT p.attrs FROM topic_presentations p JOIN topics r ON r.id = p.topic_id "
             "WHERE r.slug = 'best-programming-language' AND p.valid_to IS NULL").fetchone()["attrs"]
         assert presentacion["animacion"]["preset"] == "codigo-que-cae"
         # Las dimensiones son rankings hermanos de su general.
         hermanos = conn.execute(
-            "SELECT count(*) AS n FROM rankings d JOIN rankings g ON g.id = d.general_ranking_id "
+            "SELECT count(*) AS n FROM topics d JOIN topics g ON g.id = d.main_topic_id AND d.dimension_id IS NOT NULL "
             "WHERE g.slug = 'best-programming-language'"
         ).fetchone()["n"]
         assert hermanos == 4

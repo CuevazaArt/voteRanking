@@ -55,12 +55,12 @@ def test_topics_are_the_general_rankings(store, portada, pool):
     with pool.connection() as conn:
         catalog.add_node(conn, "comunidad", "dragones", "Dragones")
         add_topic(conn, "dragones", "mas-sabio", "¿Qué dragón es el más sabio?")
-        rid = catalog.ranking_id(conn, GC, GR)
+        rid = catalog.topic_id(conn, GC, GR)
         assert catalog.sync_topics(conn, rid) == 1
         assert catalog.sync_topics(conn, rid) == 0  # repetir no duplica
         joined = {r["slug"]: r["joined_at"] for r in conn.execute(
-            "SELECT n.slug::text AS slug, rc.joined_at FROM ranking_candidates rc "
-            "JOIN nodes n ON n.id = rc.node_id WHERE rc.ranking_id = %s", (rid,)).fetchall()}
+            "SELECT n.slug::text AS slug, rc.joined_at FROM topic_candidates rc "
+            "JOIN nodes n ON n.id = rc.node_id WHERE rc.topic_id = %s", (rid,)).fetchall()}
     assert joined[cat("dragones")] > joined[cat("wizards")]
     assert store.ranking(GC, GR)[-1]["candidate"] == cat("dragones")
 
@@ -140,10 +140,10 @@ def test_leader_change_bonus(store, portada):
 
 
 def _topics(conn) -> dict[str, datetime]:
-    rid = catalog.ranking_id(conn, GC, GR)
+    rid = catalog.topic_id(conn, GC, GR)
     return {r["slug"]: r["joined_at"] for r in conn.execute(
-        "SELECT n.slug::text AS slug, rc.joined_at FROM ranking_candidates rc "
-        "JOIN nodes n ON n.id = rc.node_id WHERE rc.ranking_id = %s", (rid,)).fetchall()}
+        "SELECT n.slug::text AS slug, rc.joined_at FROM topic_candidates rc "
+        "JOIN nodes n ON n.id = rc.node_id WHERE rc.topic_id = %s", (rid,)).fetchall()}
 
 
 def _catalogo(community: str, ranking: str, candidates: list[str], season: list[dict]) -> dict:
@@ -184,7 +184,7 @@ def test_without_general_ranking_loading_changes_nothing(pool):
     with pool.connection() as conn:
         load(conn, _catalogo("languages", "best", ["python", "rust"], season))
         assert catalog.sync_general(conn) == 0
-        assert conn.execute("SELECT count(*) AS n FROM rankings").fetchone()["n"] == 1
+        assert conn.execute("SELECT count(*) AS n FROM topics").fetchone()["n"] == 1
 
 
 def test_a_forum_ranking_joins_when_its_voting_opens(pool, portada):
@@ -246,8 +246,8 @@ def _archive_kaiju(conn, season, status="archived"):
 
 def _season(conn):
     row = conn.execute(
-        "SELECT s.starts_at FROM seasons s JOIN rankings r ON r.id = s.ranking_id "
-        "JOIN nodes c ON c.id = r.community_id WHERE c.slug = 'kaiju' ORDER BY s.number LIMIT 1").fetchone()
+        "SELECT s.starts_at FROM seasons s JOIN topics r ON r.id = s.topic_id "
+        "JOIN topic_galaxies c ON c.topic_id = r.id WHERE c.slug = 'kaiju' ORDER BY s.number LIMIT 1").fetchone()
     return [{"number": 1, "starts_at": row["starts_at"].isoformat()}]
 
 
@@ -257,7 +257,7 @@ def test_an_archived_topic_says_goodbye_after_a_countdown(store, portada, pool):
     with pool.connection() as conn:
         _archive_kaiju(conn, _season(conn))
         archived_at = conn.execute(
-            "SELECT archived_at FROM rankings WHERE slug = 'most-fearsome'").fetchone()["archived_at"]
+            "SELECT archived_at FROM topics WHERE slug = 'most-fearsome'").fetchone()["archived_at"]
     assert archived_at is not None
     # Mientras corre la cuenta atrás sigue en la portada, con su ranking.
     home = store.home()
@@ -275,7 +275,7 @@ def test_an_archived_topic_says_goodbye_after_a_countdown(store, portada, pool):
 
     # Termina la cuenta atrás: sale sola del ranking general y queda en la despedida.
     with pool.connection() as conn:
-        conn.execute("UPDATE ranking_candidates SET retired_at = now() - interval '1 hour' "
+        conn.execute("UPDATE topic_candidates SET retired_at = now() - interval '1 hour' "
                      "WHERE retired_at IS NOT NULL")
     home = store.home()
     assert [r["candidate"] for r in home["rows"]] == [cat("wizards"), cat("drivers")]
@@ -292,7 +292,7 @@ def test_a_topic_that_comes_back_keeps_its_place(store, portada, pool):
         _archive_kaiju(conn, season)
         # El ranking vuelve antes de que termine la cuenta atrás: no se despide.
         _archive_kaiju(conn, season, status="voting")
-        assert conn.execute("SELECT archived_at FROM rankings WHERE slug = 'most-fearsome'"
+        assert conn.execute("SELECT archived_at FROM topics WHERE slug = 'most-fearsome'"
                             ).fetchone()["archived_at"] is None
     kaiju = next(r for r in store.home()["rows"] if r["candidate"] == cat("kaiju"))
     assert kaiju["leaves_at"] is None
@@ -300,8 +300,8 @@ def test_a_topic_that_comes_back_keeps_its_place(store, portada, pool):
 
 def test_the_countdown_length_is_configurable(store, portada, pool):
     with pool.connection() as conn:
-        conn.execute("UPDATE rankings SET status = 'archived' WHERE slug = 'most-fearsome'")
-        rid = catalog.ranking_id(conn, GC, GR)
+        conn.execute("UPDATE topics SET status = 'archived' WHERE slug = 'most-fearsome'")
+        rid = catalog.topic_id(conn, GC, GR)
         assert catalog.farewell_topics(conn, rid, hours=0) == 1
         assert catalog.farewell_topics(conn, rid, hours=0) == 0  # repetir no cambia nada
     assert [r["candidate"] for r in store.ranking(GC, GR)] == [cat("wizards"), cat("drivers")]

@@ -29,7 +29,7 @@ Juan eligió el 16 de diciembre de 2026 la mezcla entre las tres opciones de la 
 
 ## El esquema (migración `0012_traducciones.sql`)
 
-**Idioma del contenido.** `rankings`, `nodes`, `forum_threads` y `forum_posts` ganan la columna `lang` (dos letras; `es` por omisión en 0012, `en` desde 0013). Lo que existía antes de 0012 quedó marcado como español. La web manda el idioma de la página al publicar un hilo, una respuesta, una postulación o un ranking nuevo; un idioma que no es del sitio se guarda como inglés.
+**Idioma del contenido.** `topics`, `nodes`, `forum_threads` y `forum_posts` ganan la columna `lang` (dos letras; `es` por omisión en 0012, `en` desde 0013). Lo que existía antes de 0012 quedó marcado como español. La web manda el idioma de la página al publicar un hilo, una respuesta, una postulación o un ranking nuevo; un idioma que no es del sitio se guarda como inglés.
 
 **Tabla `translations`.** Una traducción por texto original y por idioma:
 

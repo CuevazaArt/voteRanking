@@ -13,14 +13,14 @@ Un **postulado** es lo que compite en un ranking (un candidato) con su etiqueta 
 | Parte | Qué es | Dónde vive hoy | Límite | ¿Obligatoria? |
 |---|---|---|---|---|
 | Slug | El nombre corto que viaja en el memo de cada voto (`python`, `ajolote`) | `nodes.slug` | minúsculas, números y guiones, hasta 64 | Sí. **Permanente** desde el primer voto |
-| Título oficial | Lo que se lee primero ("Ajolote", "La función hash") | `candidate_labels.title` (y `nodes.name` lo sigue) | 48 caracteres, para que quepa en una tarjeta de celular | Sí |
-| Lema | El texto poético que define al postulado y forma parte de su etiqueta | `candidate_labels.motto` | 140 caracteres | Sí, para mostrarse |
+| Título oficial | Lo que se lee primero ("Ajolote", "La función hash") | `candidate_cards.title` (y `nodes.name` lo sigue) | 48 caracteres, para que quepa en una tarjeta de celular | Sí |
+| Lema | El texto poético que define al postulado y forma parte de su etiqueta | `candidate_cards.motto` | 140 caracteres | Sí, para mostrarse |
 | Lugar en el glosario | Dónde cae dentro de la organización (sección 2) | relaciones de la red y rankings | — | Sí |
-| Imagen | Una sola imagen representativa, por ahora. Puede ser animada, pero no tiene que serlo | `candidate_labels.image` | — | Su descripción sí; el archivo llega después |
-| Animación | Su acento de color en las gráficas y en la fiesta; puede pedir una animación propia | `candidate_labels.animation` | — | No: hereda la del ranking |
-| Sonido | Su motivo: unas notas propias que suenan en la fiesta | `candidate_labels.sound` | de 1 a 8 notas | No: hereda el timbre del ranking |
-| Avisos | Lo que el staff debe revisar antes de mostrarlo (marcas, cultura viva, imágenes con reglas propias) | `candidate_labels.notices` | lista cerrada | No |
-| Estado | `borrador` (draft) mientras falten textos o haya avisos; `listo` (ready) cuando se puede mostrar | `candidate_labels.status` | — | Sí |
+| Imagen | Una sola imagen representativa, por ahora. Puede ser animada, pero no tiene que serlo | `candidate_cards.image` | — | Su descripción sí; el archivo llega después |
+| Animación | Su acento de color en las gráficas y en la fiesta; puede pedir una animación propia | `candidate_cards.animation` | — | No: hereda la del ranking |
+| Sonido | Su motivo: unas notas propias que suenan en la fiesta | `candidate_cards.sound` | de 1 a 8 notas | No: hereda el timbre del ranking |
+| Avisos | Lo que el staff debe revisar antes de mostrarlo (marcas, cultura viva, imágenes con reglas propias) | `candidate_cards.notices` | lista cerrada | No |
+| Estado | `borrador` (draft) mientras falten textos o haya avisos; `listo` (ready) cuando se puede mostrar | `candidate_cards.status` | — | Sí |
 | Votos | No se guardan en el postulado: salen de la cadena. Empiezan en 0 | lo calculado | — | — |
 
 ### La imagen
@@ -88,14 +88,14 @@ python -m voteranking_indexer check voteranking_indexer/fundacion/cripto-y-codig
 
 Juan eligió la etiqueta **con historia** el 14 de diciembre de 2026 ("la etiqueta con historia como todo por ahora"). La migración `0006_etiquetas_con_historia.sql` agrega:
 
-- **`candidate_labels`:** una fila por versión de la etiqueta de cada postulado (título, lema, imagen, animación, sonido, avisos, estado), con de dónde salió (catálogo, foro o staff), quién la propuso, quién la decidió, el motivo y sus fechas `valid_from` y `valid_to`. Solo una versión vigente por postulado.
-- **`ranking_presentations`:** lo mismo para la presentación de cada ranking (preset de animación, timbre e imagen).
+- **`candidate_cards`:** una fila por versión de la etiqueta de cada postulado (título, lema, imagen, animación, sonido, avisos, estado), con de dónde salió (catálogo, foro o staff), quién la propuso, quién la decidió, el motivo y sus fechas `valid_from` y `valid_to`. Solo una versión vigente por postulado.
+- **`topic_presentations`:** lo mismo para la presentación de cada ranking (preset de animación, timbre e imagen).
 - Las versiones no se editan ni se borran: solo se cierran, una vez. Una etiqueta `ready` no puede tener avisos ni lema vacío.
-- La vista `current_candidate_labels` da la etiqueta vigente de cada postulado.
+- La vista `current_candidate_cards` da la etiqueta vigente de cada postulado.
 
-En los catálogos el postulado sigue escrito en `attrs.postulado`, porque es cómodo de editar. Al cargarlo, `catalog.load` lo pasa a `candidate_labels` y no lo deja en el nodo; si nada cambió, no crea otra versión. Las funciones son `set_label`, `current_label`, `retire_label` y `set_presentation`, en `catalog.py`.
+En los catálogos el postulado sigue escrito en `attrs.postulado`, porque es cómodo de editar. Al cargarlo, `catalog.load` lo pasa a `candidate_cards` y no lo deja en el nodo; si nada cambió, no crea otra versión. Las funciones son `set_card`, `current_card`, `retire_card` y `set_presentation`, en `catalog.py`.
 
 ## 6. Otras decisiones que esperan [Decide Juan]
 
-- **Ronda fundadora del catálogo.** Hoy `catalog.load` no anota rondas. Propongo que, cuando un ranking llega con `ronda_fundadora`, el cargador anote la ronda 1 ya cerrada por el staff y guarde el texto y la huella de su lista, igual que el foro al cerrar una lista. Así la huella del catálogo precurado también se puede publicar en XRPL. Es código, no migración: la tabla `ranking_rounds` ya existe.
-- **Mostrar la etiqueta en la web.** La API todavía no entrega el lema, la imagen ni el sonido de cada candidato. Es el siguiente paso, ya sobre `candidate_labels`.
+- **Ronda fundadora del catálogo.** Hoy `catalog.load` no anota rondas. Propongo que, cuando un ranking llega con `ronda_fundadora`, el cargador anote la ronda 1 ya cerrada por el staff y guarde el texto y la huella de su lista, igual que el foro al cerrar una lista. Así la huella del catálogo precurado también se puede publicar en XRPL. Es código, no migración: la tabla `topic_rounds` ya existe.
+- **Mostrar la etiqueta en la web.** La API todavía no entrega el lema, la imagen ni el sonido de cada candidato. Es el siguiente paso, ya sobre `candidate_cards`.

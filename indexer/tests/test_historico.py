@@ -32,7 +32,7 @@ def pasado(store, magos):
                     {"number": 2, "starts_at": "2026-07-01T00:00:00Z", "ends_at": "2026-08-01T00:00:00Z"}]},
             ],
         })
-        oldest = conn.execute("SELECT id FROM rankings WHERE slug = 'oldest'").fetchone()["id"]
+        oldest = conn.execute("SELECT id FROM topics WHERE slug = 'oldest'").fetchone()["id"]
         catalog.archive_ranking(conn, oldest, "2026-06-20T00:00:00Z")
     store.ingest("xrpl-testnet", [
         vote("J1", "w1", "merlin", "2026-06-02 10:00"),

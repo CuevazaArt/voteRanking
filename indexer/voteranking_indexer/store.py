@@ -200,10 +200,10 @@ class Store:
             ).fetchone()
         row = conn.execute(
             "INSERT INTO chain_votes (chain, tx_hash, block, tx_index, close_time, wallet_id, amount, "
-            "memo_version, ranking, candidate, memo, tx_result) "
+            "memo_version, topic, candidate, memo, tx_result) "
             "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
             "ON CONFLICT (chain, tx_hash) DO NOTHING "
-            "RETURNING chain, tx_hash, close_time, wallet_id, amount, ranking, candidate, memo, "
+            "RETURNING chain, tx_hash, close_time, wallet_id, amount, topic, candidate, memo, "
             "tx_result",
             (vote.chain, vote.tx_hash, vote.block, vote.index, at, wallet["id"], vote.amount,
              MEMO_VERSION, vote.memo.ranking, vote.memo.candidate,
@@ -258,26 +258,26 @@ class Store:
                 "SELECT c.slug AS community, c.name AS community_name, r.slug AS ranking, r.title, "
                 "       r.status, d.slug AS dimension, d.name AS dimension_name, g.slug AS general, "
                 "       rg.slug::text AS region, gr.slug::text AS \"group\", "
-                "       EXISTS (SELECT 1 FROM rankings h WHERE h.group_ranking_id = r.id) AS is_group, "
+                "       EXISTS (SELECT 1 FROM topics h WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL) AS is_group, "
                 "       s.number AS season, "
                 # El que agrupa no tiene votos propios: muestra la suma de la
                 # temporada que corre en cada hermano, y de siempre, la de todos.
                 "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v "
                 "        WHERE v.accepted AND v.replaced_at IS NULL AND (v.season_id = s.id "
-                "          OR v.season_id IN (SELECT hs.id FROM rankings h JOIN seasons hs "
-                "               ON hs.ranking_id = h.id AND hs.starts_at <= now() "
+                "          OR v.season_id IN (SELECT hs.id FROM topics h JOIN seasons hs "
+                "               ON hs.topic_id = h.id AND hs.starts_at <= now() "
                 "               AND (hs.ends_at IS NULL OR hs.ends_at > now()) "
-                "             WHERE h.group_ranking_id = r.id AND h.status <> 'archived'))) AS votes, "
+                "             WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL AND h.status <> 'archived'))) AS votes, "
                 "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v "
-                "        WHERE v.accepted AND v.replaced_at IS NULL AND (v.ranking_id = r.id "
-                "          OR v.ranking_id IN (SELECT h.id FROM rankings h "
-                "             WHERE h.group_ranking_id = r.id))) AS alltime_votes "
-                "FROM rankings r JOIN nodes c ON c.id = r.community_id "
+                "        WHERE v.accepted AND v.replaced_at IS NULL AND (v.topic_id = r.id "
+                "          OR v.topic_id IN (SELECT h.id FROM topics h "
+                "             WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL))) AS alltime_votes "
+                "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
                 "LEFT JOIN nodes d ON d.id = r.dimension_id "
-                "LEFT JOIN rankings g ON g.id = r.general_ranking_id "
+                "LEFT JOIN topics g ON g.id = r.main_topic_id AND r.dimension_id IS NOT NULL "
                 "LEFT JOIN nodes rg ON rg.id = r.region_id "
-                "LEFT JOIN rankings gr ON gr.id = r.group_ranking_id "
-                "LEFT JOIN seasons s ON s.ranking_id = r.id AND s.starts_at <= now() "
+                "LEFT JOIN topics gr ON gr.id = r.main_topic_id AND r.region_id IS NOT NULL "
+                "LEFT JOIN seasons s ON s.topic_id = r.id AND s.starts_at <= now() "
                 "     AND (s.ends_at IS NULL OR s.ends_at > now()) "
                 "WHERE r.status <> 'archived' "
                 "ORDER BY votes DESC, alltime_votes DESC, c.slug, r.slug"
@@ -289,31 +289,31 @@ class Store:
     def _ranking(self, conn: Connection, community: str, ranking: str) -> dict | None:
         return conn.execute(
             "SELECT r.id, r.title, r.description, r.status, r.cost_unit, r.move_cooldown_seconds, "
-            "       r.general_ranking_id, a.slug AS anchor, d.slug AS dimension, "
+            "       r.main_topic_id, r.dimension_id, r.region_id, a.slug AS anchor, d.slug AS dimension, "
             "       c.name AS community_name, d.name AS dimension_name, "
-            "       r.group_ranking_id, rg.slug::text AS region, rg.name AS region_name, "
-            "       EXISTS (SELECT 1 FROM rankings h WHERE h.group_ranking_id = r.id) AS is_group "
-            "FROM rankings r JOIN nodes c ON c.id = r.community_id "
-            "JOIN nodes a ON a.id = r.anchor_node_id LEFT JOIN nodes d ON d.id = r.dimension_id "
+            "       rg.slug::text AS region, rg.name AS region_name, "
+            "       EXISTS (SELECT 1 FROM topics h WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL) AS is_group "
+            "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
+            "JOIN nodes a ON a.id = COALESCE(r.category_id, c.id) LEFT JOIN nodes d ON d.id = r.dimension_id "
             "LEFT JOIN nodes rg ON rg.id = r.region_id "
             "WHERE c.slug = %s AND r.slug = %s",
             (community, ranking),
         ).fetchone()
 
     @staticmethod
-    def _season(conn: Connection, ranking_id: int, number: int | None = None) -> dict | None:
+    def _season(conn: Connection, topic_id: int, number: int | None = None) -> dict | None:
         """La temporada pedida; sin número, la que corre hoy o la última que hubo."""
         cols = ("id, number, starts_at, ends_at, cost_unit, move_cooldown_seconds, max_paid_votes, "
                 "price_scale, price_grace")
         if number is not None:
             return conn.execute(
-                f"SELECT {cols} FROM seasons WHERE ranking_id = %s AND number = %s",
-                (ranking_id, number),
+                f"SELECT {cols} FROM seasons WHERE topic_id = %s AND number = %s",
+                (topic_id, number),
             ).fetchone()
         return conn.execute(
-            f"SELECT {cols} FROM seasons WHERE ranking_id = %s "
+            f"SELECT {cols} FROM seasons WHERE topic_id = %s "
             "AND starts_at <= now() ORDER BY starts_at DESC LIMIT 1",
-            (ranking_id,),
+            (topic_id,),
         ).fetchone()
 
     def _rules_of(self, info: dict, season: dict | None) -> dict:
@@ -351,7 +351,7 @@ class Store:
                 rows = conn.execute(
                     "SELECT a.position, n.slug AS candidate, n.name, a.votes, a.fans, a.seasons, "
                     "       a.first_vote_at FROM alltime_standings a JOIN nodes n ON n.id = a.node_id "
-                    "WHERE a.ranking_id = %s ORDER BY a.position",
+                    "WHERE a.topic_id = %s ORDER BY a.position",
                     (info["id"],),
                 ).fetchall()
             else:
@@ -365,7 +365,7 @@ class Store:
                     "       CASE WHEN rc.retired_at > now() THEN rc.retired_at END AS leaves_at "
                     "FROM season_standings_at(%s, LEAST(now(), COALESCE(%s, 'infinity'::timestamptz))) st "
                     "JOIN nodes n ON n.id = st.node_id "
-                    "JOIN ranking_candidates rc ON rc.id = st.candidate_id ORDER BY st.position",
+                    "JOIN topic_candidates rc ON rc.id = st.candidate_id ORDER BY st.position",
                     (current["id"], current["ends_at"]),
                 ).fetchall()
         for r in rows:
@@ -398,17 +398,17 @@ class Store:
             rows = conn.execute(
                 "SELECT n.slug::text AS candidate, n.name, sum(a.votes) AS votes, "
                 "       (SELECT count(DISTINCT v.wallet_id) FROM votes v "
-                "        JOIN ranking_candidates rc ON rc.id = v.candidate_id "
-                "        JOIN rankings h ON h.id = rc.ranking_id "
-                "        WHERE h.group_ranking_id = %(g)s AND rc.node_id = n.id "
+                "        JOIN topic_candidates rc ON rc.id = v.candidate_id "
+                "        JOIN topics h ON h.id = rc.topic_id "
+                "        WHERE h.main_topic_id = %(g)s AND h.region_id IS NOT NULL AND rc.node_id = n.id "
                 "          AND v.accepted AND v.replaced_at IS NULL) AS fans, "
                 # En cuántas temporadas tuvo votos, en la región donde más.
                 "       max(a.seasons) AS seasons, min(a.first_vote_at) AS first_vote_at, "
                 "       json_agg(json_build_object('region', rg.slug, 'ranking', r.slug, "
                 "                'votes', a.votes) ORDER BY rg.slug) AS regions "
-                "FROM rankings r JOIN nodes rg ON rg.id = r.region_id "
-                "JOIN alltime_standings a ON a.ranking_id = r.id JOIN nodes n ON n.id = a.node_id "
-                "WHERE r.group_ranking_id = %(g)s "
+                "FROM topics r JOIN nodes rg ON rg.id = r.region_id "
+                "JOIN alltime_standings a ON a.topic_id = r.id JOIN nodes n ON n.id = a.node_id "
+                "WHERE r.main_topic_id = %(g)s AND r.region_id IS NOT NULL "
                 "GROUP BY n.id, n.slug, n.name "
                 "ORDER BY sum(a.votes) DESC, min(a.joined_at), min(a.first_vote_at) NULLS LAST, "
                 "         min(a.candidate_id)",
@@ -418,21 +418,21 @@ class Store:
             rows = conn.execute(
                 "WITH sib AS ("
                 "  SELECT r.slug::text AS ranking, rg.slug::text AS region, cur.id AS season_id, cur.ends_at "
-                "  FROM rankings r JOIN nodes rg ON rg.id = r.region_id "
-                "  LEFT JOIN LATERAL (SELECT s.id, s.ends_at FROM seasons s WHERE s.ranking_id = r.id "
+                "  FROM topics r JOIN nodes rg ON rg.id = r.region_id "
+                "  LEFT JOIN LATERAL (SELECT s.id, s.ends_at FROM seasons s WHERE s.topic_id = r.id "
                 "       AND s.starts_at <= now() ORDER BY s.starts_at DESC LIMIT 1) cur ON true "
-                "  WHERE r.group_ranking_id = %(g)s AND r.status <> 'archived'), "
+                "  WHERE r.main_topic_id = %(g)s AND r.region_id IS NOT NULL AND r.status <> 'archived'), "
                 "part AS ("
                 "  SELECT sib.region, sib.ranking, st.node_id, st.votes, st.free_votes, st.paid_votes, "
                 "         st.first_vote_at, rc.joined_at, rc.id AS candidate_id "
                 "  FROM sib CROSS JOIN LATERAL season_standings_at("
                 "       sib.season_id, LEAST(now(), COALESCE(sib.ends_at, 'infinity'::timestamptz))) st "
-                "  JOIN ranking_candidates rc ON rc.id = st.candidate_id), "
+                "  JOIN topic_candidates rc ON rc.id = st.candidate_id), "
                 "fans AS ("
                 "  SELECT rc.node_id, count(DISTINCT v.wallet_id) AS fans "
                 "  FROM sib JOIN votes v ON v.season_id = sib.season_id AND v.accepted "
                 "       AND v.replaced_at IS NULL "
-                "  JOIN ranking_candidates rc ON rc.id = v.candidate_id GROUP BY rc.node_id) "
+                "  JOIN topic_candidates rc ON rc.id = v.candidate_id GROUP BY rc.node_id) "
                 "SELECT n.slug::text AS candidate, n.name, sum(p.votes) AS votes, "
                 "       sum(p.free_votes) AS free_votes, sum(p.paid_votes) AS paid_votes, "
                 "       COALESCE(f.fans, 0) AS fans, min(p.first_vote_at) AS first_vote_at, "
@@ -456,30 +456,30 @@ class Store:
             info = self._ranking(conn, community, ranking)
             if info is None:
                 return None
-            general_id = info["general_ranking_id"] or info["id"]
+            general_id = (info["main_topic_id"] if info["dimension_id"] else None) or info["id"]
             family = conn.execute(
                 "SELECT r.slug AS ranking, r.title, d.slug AS dimension, d.name AS dimension_name, "
-                "       r.general_ranking_id IS NULL AS general "
-                "FROM rankings r LEFT JOIN nodes d ON d.id = r.dimension_id "
-                "WHERE (r.id = %s OR r.general_ranking_id = %s) AND r.id <> %s ORDER BY r.slug",
-                (general_id, general_id, info["id"]),
+                "       r.id = %s AS general "
+                "FROM topics r LEFT JOIN nodes d ON d.id = r.dimension_id "
+                "WHERE (r.id = %s OR (r.main_topic_id = %s AND r.dimension_id IS NOT NULL)) AND r.id <> %s ORDER BY r.slug",
+                (general_id, general_id, general_id, info["id"]),
             ).fetchall()
             # Los hermanos por región (migración 0011): si este ranking agrupa,
             # sus hermanos; si es un hermano, el que agrupa y los demás.
-            group_id = info["group_ranking_id"] or info["id"]
+            group_id = (info["main_topic_id"] if info["region_id"] else None) or info["id"]
             regional = conn.execute(
                 "SELECT r.slug::text AS ranking, r.title, rg.slug::text AS region, rg.name AS region_name, "
-                "       r.group_ranking_id IS NULL AS is_group "
-                "FROM rankings r LEFT JOIN nodes rg ON rg.id = r.region_id "
-                "WHERE (r.id = %s OR r.group_ranking_id = %s) AND r.id <> %s AND r.status <> 'archived' "
+                "       r.id = %s AS is_group "
+                "FROM topics r LEFT JOIN nodes rg ON rg.id = r.region_id "
+                "WHERE (r.id = %s OR (r.main_topic_id = %s AND r.region_id IS NOT NULL)) AND r.id <> %s AND r.status <> 'archived' "
                 "ORDER BY rg.slug NULLS FIRST, r.slug",
-                (group_id, group_id, info["id"]),
+                (group_id, group_id, group_id, info["id"]),
             ).fetchall()
             current = self._season(conn, info["id"])
             seasons = conn.execute(
                 "SELECT s.number, s.starts_at, s.ends_at, p.hash, p.total_votes, "
                 "       s.cost_unit, s.move_cooldown_seconds, s.max_paid_votes, s.price_scale FROM seasons s "
-                "LEFT JOIN past_results p ON p.season_id = s.id WHERE s.ranking_id = %s ORDER BY s.number",
+                "LEFT JOIN past_results p ON p.season_id = s.id WHERE s.topic_id = %s ORDER BY s.number",
                 (info["id"],),
             ).fetchall()
         rules = self._rules_of(info, current)
@@ -552,7 +552,7 @@ class Store:
                 return empty
             season = conn.execute(
                 "SELECT id, number, cost_unit, move_cooldown_seconds, max_paid_votes, price_scale "
-                "FROM seasons WHERE ranking_id = %s AND starts_at <= now() "
+                "FROM seasons WHERE topic_id = %s AND starts_at <= now() "
                 "AND (ends_at IS NULL OR ends_at > now())",
                 (info["id"],),
             ).fetchone()
@@ -561,7 +561,7 @@ class Store:
             votes = conn.execute(
                 "SELECT v.kind, v.cast_at, v.tx_hash, n.slug AS candidate FROM votes v "
                 "JOIN wallets w ON w.id = v.wallet_id "
-                "JOIN ranking_candidates rc ON rc.id = v.candidate_id JOIN nodes n ON n.id = rc.node_id "
+                "JOIN topic_candidates rc ON rc.id = v.candidate_id JOIN nodes n ON n.id = rc.node_id "
                 "WHERE w.chain = %s AND w.address = %s AND v.season_id = %s "
                 "AND v.accepted AND v.replaced_at IS NULL ORDER BY v.cast_at, v.tx_hash",
                 (chain, wallet, season["id"]),
@@ -569,9 +569,9 @@ class Store:
             # Los votos pagados que ya tiene cada candidato (el freno por candidato).
             candidate_paid = conn.execute(
                 "SELECT n.slug, count(v.tx_hash) FILTER (WHERE v.kind = 'paid' AND v.accepted) AS paid "
-                "FROM ranking_candidates rc JOIN nodes n ON n.id = rc.node_id "
+                "FROM topic_candidates rc JOIN nodes n ON n.id = rc.node_id "
                 "LEFT JOIN votes v ON v.candidate_id = rc.id AND v.season_id = %s "
-                "WHERE rc.ranking_id = %s AND rc.joined_at <= now() "
+                "WHERE rc.topic_id = %s AND rc.joined_at <= now() "
                 "AND (rc.retired_at IS NULL OR rc.retired_at > now()) GROUP BY n.slug",
                 (season["id"], info["id"]),
             ).fetchall()
@@ -630,8 +630,8 @@ class Store:
                 "SELECT c.slug AS community, c.name AS community_name, r.slug AS ranking, r.title, "
                 "       s.number AS season, s.ends_at AS season_ends_at, max(v.cast_at) AS last_vote "
                 "FROM votes v JOIN wallets w ON w.id = v.wallet_id "
-                "JOIN seasons s ON s.id = v.season_id JOIN rankings r ON r.id = s.ranking_id "
-                "JOIN nodes c ON c.id = r.community_id "
+                "JOIN seasons s ON s.id = v.season_id JOIN topics r ON r.id = s.topic_id "
+                "JOIN topic_galaxies c ON c.topic_id = r.id "
                 "WHERE w.chain = %s AND w.address = %s AND v.accepted AND v.replaced_at IS NULL "
                 "AND s.starts_at <= now() AND (s.ends_at IS NULL OR s.ends_at > now()) "
                 "GROUP BY c.slug, c.name, r.slug, r.title, s.number, s.ends_at "
@@ -665,7 +665,7 @@ class Store:
         with self.pool.connection() as conn:
             row = conn.execute(
                 "SELECT v.accepted, v.reason, v.kind, v.vote_number, v.cost, v.cast_at, "
-                "       v.moved_from_tx IS NOT NULL AS moved, cv.amount, tc.slug AS community, cv.ranking, "
+                "       v.moved_from_tx IS NOT NULL AS moved, cv.amount, tc.slug AS community, cv.topic AS ranking, "
                 f"       cv.candidate, {VISIBLE_WALLET} AS wallet, s.number AS season, "
                 "       st.position, st.votes AS candidate_votes, pn.slug AS moved_from, "
                 # El lugar que se muestra: con los mismos votos, el mismo (1, 1, 3).
@@ -675,11 +675,11 @@ class Store:
                 "JOIN votes v ON v.chain = cv.chain AND v.tx_hash = cv.tx_hash "
                 "JOIN wallets w ON w.id = cv.wallet_id "
                 # La nota no dice la galaxia: es la del tema, si existe.
-                "LEFT JOIN rankings tr ON tr.id = v.ranking_id LEFT JOIN nodes tc ON tc.id = tr.community_id "
+                "LEFT JOIN topics tr ON tr.id = v.topic_id LEFT JOIN topic_galaxies tc ON tc.topic_id = tr.id "
                 "LEFT JOIN seasons s ON s.id = v.season_id "
                 "LEFT JOIN standings st ON st.season_id = v.season_id AND st.candidate_id = v.candidate_id "
                 "LEFT JOIN votes pv ON pv.chain = v.chain AND pv.tx_hash = v.moved_from_tx "
-                "LEFT JOIN ranking_candidates prc ON prc.id = pv.candidate_id "
+                "LEFT JOIN topic_candidates prc ON prc.id = pv.candidate_id "
                 "LEFT JOIN nodes pn ON pn.id = prc.node_id "
                 "WHERE cv.chain = %s AND upper(cv.tx_hash) = upper(%s)",
                 (chain, tx_hash),
@@ -726,8 +726,8 @@ class Store:
                 f"       {VISIBLE_WALLET} AS wallet, v.kind, v.moved_from_tx IS NOT NULL AS moved, "
                 "       v.replaced_at IS NULL AS in_force "
                 "FROM votes v JOIN wallets w ON w.id = v.wallet_id "
-                "JOIN rankings r ON r.id = v.ranking_id JOIN nodes c ON c.id = r.community_id "
-                "JOIN ranking_candidates rc ON rc.id = v.candidate_id JOIN nodes n ON n.id = rc.node_id "
+                "JOIN topics r ON r.id = v.topic_id JOIN topic_galaxies c ON c.topic_id = r.id "
+                "JOIN topic_candidates rc ON rc.id = v.candidate_id JOIN nodes n ON n.id = rc.node_id "
                 "WHERE v.accepted ORDER BY v.cast_at DESC, v.tx_hash LIMIT %s",
                 (limit,),
             ).fetchall()
@@ -751,7 +751,7 @@ class Store:
                 "       CASE WHEN EXISTS (SELECT 1 FROM chain_votes cv JOIN wallets w ON w.id = cv.wallet_id "
                 f"                        WHERE cv.chain = h.chain AND cv.tx_hash = h.tx_hash AND {HIDDEN}) "
                 "            THEN NULL ELSE h.tx_hash END AS tx_hash "
-                "FROM position_history h JOIN ranking_candidates rc ON rc.id = h.candidate_id "
+                "FROM position_history h JOIN topic_candidates rc ON rc.id = h.candidate_id "
                 "JOIN nodes n ON n.id = rc.node_id WHERE h.season_id = %s ORDER BY h.at, h.id",
                 (current["id"],),
             ).fetchall()
@@ -778,7 +778,7 @@ class Store:
             ).fetchall()
             rankings = conn.execute(
                 "SELECT 'ranking:' || r.id AS id, c.slug::text AS community, r.slug::text AS slug, "
-                "r.title, r.status FROM rankings r JOIN nodes c ON c.id = r.community_id "
+                "r.title, r.status FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
                 "WHERE r.status <> 'archived' ORDER BY r.id"
             ).fetchall()
             edges = conn.execute(
@@ -805,12 +805,12 @@ class Store:
             rankings = conn.execute(
                 "SELECT r.id, c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, "
                 "       r.title, cur.id AS season_id, "
-                "       EXISTS (SELECT 1 FROM rankings h WHERE h.group_ranking_id = r.id) AS is_group "
-                "FROM rankings r JOIN nodes c ON c.id = r.community_id "
-                "LEFT JOIN LATERAL (SELECT s.id FROM seasons s WHERE s.ranking_id = r.id "
+                "       EXISTS (SELECT 1 FROM topics h WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL) AS is_group "
+                "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
+                "LEFT JOIN LATERAL (SELECT s.id FROM seasons s WHERE s.topic_id = r.id "
                 "     AND s.starts_at <= now() ORDER BY s.starts_at DESC LIMIT 1) cur ON true "
-                "WHERE r.status <> 'archived' AND r.general_ranking_id IS NULL "
-                "  AND r.group_ranking_id IS NULL AND c.slug <> %s ORDER BY c.slug, r.slug",
+                "WHERE r.status <> 'archived' AND r.main_topic_id IS NULL "
+                "  AND c.slug <> %s ORDER BY c.slug, r.slug",
                 (gc,),
             ).fetchall()
             rows = conn.execute(
@@ -860,18 +860,18 @@ class Store:
                 "SELECT c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, "
                 "       r.title, r.status, d.slug::text AS dimension, d.name AS dimension_name, "
                 "       rg.slug::text AS region, rg.name AS region_name, gr.slug::text AS \"group\", "
-                "       EXISTS (SELECT 1 FROM rankings h WHERE h.group_ranking_id = r.id) AS is_group "
-                "FROM rankings r JOIN nodes c ON c.id = r.community_id "
+                "       EXISTS (SELECT 1 FROM topics h WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL) AS is_group "
+                "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
                 "LEFT JOIN nodes d ON d.id = r.dimension_id "
                 "LEFT JOIN nodes rg ON rg.id = r.region_id "
-                "LEFT JOIN rankings gr ON gr.id = r.group_ranking_id "
+                "LEFT JOIN topics gr ON gr.id = r.main_topic_id AND r.region_id IS NOT NULL "
                 "WHERE r.status <> 'archived' AND (r.id = ANY(%(ids)s::bigint[]) OR "
                 "   vr_fold(r.title) LIKE %(p)s OR vr_fold(r.slug) LIKE %(p)s "
                 "   OR vr_fold(c.name) LIKE %(p)s OR vr_fold(c.slug) LIKE %(p)s "
                 "   OR vr_fold(d.name) LIKE %(p)s OR vr_fold(r.description) LIKE %(p)s "
                 "   OR vr_fold(rg.name) LIKE %(p)s) "
                 "ORDER BY r.id = ANY(%(ids)s::bigint[]) DESC, (vr_fold(r.title) LIKE %(x)s OR vr_fold(r.slug) LIKE %(x)s) DESC, "
-                "         r.general_ranking_id IS NOT NULL, c.slug, r.slug LIMIT %(n)s",
+                "         (r.main_topic_id IS NOT NULL AND r.dimension_id IS NOT NULL), c.slug, r.slug LIMIT %(n)s",
                 {"p": pattern, "x": prefix, "n": max(limit, len(wanted["ranking"])), "ids": wanted["ranking"]},
             ).fetchall()
             nodes = conn.execute(
@@ -888,9 +888,9 @@ class Store:
             places = conn.execute(
                 "SELECT rc.node_id, c.slug::text AS community, r.slug::text AS ranking, r.title, "
                 "       st.position, st.rank, st.votes "
-                "FROM ranking_candidates rc JOIN rankings r ON r.id = rc.ranking_id "
-                "JOIN nodes c ON c.id = r.community_id "
-                "LEFT JOIN seasons s ON s.ranking_id = r.id AND s.starts_at <= now() "
+                "FROM topic_candidates rc JOIN topics r ON r.id = rc.topic_id "
+                "JOIN topic_galaxies c ON c.topic_id = r.id "
+                "LEFT JOIN seasons s ON s.topic_id = r.id AND s.starts_at <= now() "
                 "     AND (s.ends_at IS NULL OR s.ends_at > now()) "
                 # rank(): el lugar que se muestra, con los mismos votos el mismo (1, 1, 3).
                 "LEFT JOIN LATERAL (SELECT x.*, rank() OVER (ORDER BY x.votes DESC) AS rank "
@@ -898,7 +898,7 @@ class Store:
                 "     ON st.candidate_id = rc.id "
                 "WHERE rc.node_id = ANY(%s) AND rc.retired_at IS NULL AND rc.joined_at <= now() "
                 "  AND r.status <> 'archived' "
-                "ORDER BY r.general_ranking_id IS NOT NULL, c.slug, r.slug",
+                "ORDER BY (r.main_topic_id IS NOT NULL AND r.dimension_id IS NOT NULL), c.slug, r.slug",
                 (ids,),
             ).fetchall() if ids else []
             # Cuántos rankings tiene cada nodo que no es candidato: los que
@@ -914,13 +914,13 @@ class Store:
                 "  WHERE e.valid_to IS NULL AND e.type = 'pertenece-a'), "
                 "found AS ("
                 "  SELECT n.id AS node, r.id AS ranking FROM nodes n "
-                "  JOIN rankings r ON (r.anchor_node_id = n.id OR r.community_id = n.id OR r.dimension_id = n.id) "
+                "  JOIN topics r ON (r.category_id = n.id OR r.dimension_id = n.id OR r.id IN (SELECT g.topic_id FROM topic_galaxies g WHERE g.id = n.id)) "
                 "  WHERE n.id = ANY(%(ids)s) AND r.status <> 'archived' "
                 "  UNION "
                 "  SELECT i.root, r.id FROM inside i "
                 "  JOIN nodes c ON c.id = i.node AND c.kind = 'candidato' AND c.retired_at IS NULL "
-                "  JOIN ranking_candidates rc ON rc.node_id = c.id AND rc.retired_at IS NULL AND rc.joined_at <= now() "
-                "  JOIN rankings r ON r.id = rc.ranking_id AND r.status <> 'archived') "
+                "  JOIN topic_candidates rc ON rc.node_id = c.id AND rc.retired_at IS NULL AND rc.joined_at <= now() "
+                "  JOIN topics r ON r.id = rc.topic_id AND r.status <> 'archived') "
                 "SELECT node AS id, count(*) AS rankings FROM found GROUP BY node",
                 {"ids": ids},
             ).fetchall() if ids else []
@@ -961,26 +961,26 @@ class Store:
         with self.pool.connection() as conn:
             rows = conn.execute(
                 "WITH cur AS ("
-                "  SELECT s.id, s.ranking_id, s.number, s.ends_at FROM seasons s "
+                "  SELECT s.id, s.topic_id, s.number, s.ends_at FROM seasons s "
                 "  WHERE s.starts_at <= now() AND (s.ends_at IS NULL OR s.ends_at > now())), "
                 "recent AS ("
-                "  SELECT v.ranking_id, sum(v.weight) AS votes, count(DISTINCT v.wallet_id) AS fans, "
+                "  SELECT v.topic_id, sum(v.weight) AS votes, count(DISTINCT v.wallet_id) AS fans, "
                 "         max(v.cast_at) AS last_vote_at, "
                 "         sum(v.weight * power(0.5, GREATEST(0, extract(epoch FROM now() - v.cast_at)) "
                 "             / %(half)s)) AS vote_heat "
-                "  FROM votes v WHERE v.accepted AND v.cast_at >= %(since)s GROUP BY v.ranking_id), "
+                "  FROM votes v WHERE v.accepted AND v.cast_at >= %(since)s GROUP BY v.topic_id), "
                 "fan_heat AS ("
-                "  SELECT ranking_id, sum(power(0.5, GREATEST(0, extract(epoch FROM now() - last_at)) "
+                "  SELECT topic_id, sum(power(0.5, GREATEST(0, extract(epoch FROM now() - last_at)) "
                 "             / %(half)s)) AS heat "
-                "  FROM (SELECT v.ranking_id, v.wallet_id, max(v.cast_at) AS last_at FROM votes v "
-                "        WHERE v.accepted AND v.cast_at >= %(since)s GROUP BY v.ranking_id, v.wallet_id) w "
-                "  GROUP BY ranking_id), "
+                "  FROM (SELECT v.topic_id, v.wallet_id, max(v.cast_at) AS last_at FROM votes v "
+                "        WHERE v.accepted AND v.cast_at >= %(since)s GROUP BY v.topic_id, v.wallet_id) w "
+                "  GROUP BY topic_id), "
                 "base AS ("
                 "  SELECT c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, "
                 "         r.title, d.slug::text AS dimension, d.name AS dimension_name, "
                 "         cur.id AS season_id, cur.number AS season, cur.ends_at AS season_ends_at, "
                 "         COALESCE(recent.votes, 0) AS recent_votes, COALESCE(recent.fans, 0) AS recent_fans, "
-                "         recent.last_vote_at, r.general_ranking_id IS NOT NULL AS is_dimension, "
+                "         recent.last_vote_at, (r.main_topic_id IS NOT NULL AND r.dimension_id IS NOT NULL) AS is_dimension, "
                 "         (SELECT COALESCE(sum(v.weight), 0) FROM votes v WHERE v.season_id = cur.id "
                 "            AND v.accepted AND v.replaced_at IS NULL) AS votes, "
                 "         COALESCE(recent.vote_heat, 0) + %(fan_weight)s * COALESCE(fan_heat.heat, 0) AS heat, "
@@ -988,10 +988,10 @@ class Store:
                 "          AND leader_now.candidate_id <> leader_then.candidate_id) AS leader_changed, "
                 "         GREATEST(0, 1 - extract(epoch FROM now() - r.created_at) / 86400.0 / %(new_days)s) "
                 "           AS newness "
-                "  FROM rankings r JOIN nodes c ON c.id = r.community_id "
+                "  FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
                 "  LEFT JOIN nodes d ON d.id = r.dimension_id "
-                "  LEFT JOIN cur ON cur.ranking_id = r.id LEFT JOIN recent ON recent.ranking_id = r.id "
-                "  LEFT JOIN fan_heat ON fan_heat.ranking_id = r.id "
+                "  LEFT JOIN cur ON cur.topic_id = r.id LEFT JOIN recent ON recent.topic_id = r.id "
+                "  LEFT JOIN fan_heat ON fan_heat.topic_id = r.id "
                 # El líder de hoy, y el de hace 24 horas según la historia de
                 # posiciones (quien tomó el primer lugar más recientemente).
                 "  LEFT JOIN LATERAL (SELECT st.candidate_id FROM season_standings_at(cur.id, now()) st "
@@ -1002,7 +1002,7 @@ class Store:
                 "       ORDER BY h.at DESC, h.id DESC LIMIT 1) leader_then ON true "
                 # El que agrupa regiones no entra: los votos se mueven en sus hermanos.
                 "  WHERE r.status <> 'archived' AND NOT (c.slug = %(gc)s AND r.slug = %(gr)s) "
-                "    AND NOT EXISTS (SELECT 1 FROM rankings h WHERE h.group_ranking_id = r.id)) "
+                "    AND NOT EXISTS (SELECT 1 FROM topics h WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL)) "
                 "SELECT community, community_name, ranking, title, dimension, dimension_name, season_id, "
                 "       season, season_ends_at, recent_votes, recent_fans, last_vote_at, votes, "
                 "       leader_changed, newness > 0 AS is_new, "
@@ -1064,7 +1064,7 @@ class Store:
                 "SELECT max(v.cast_at) AS last_vote_at, "
                 "       COALESCE(sum(v.weight) FILTER (WHERE v.cast_at >= now() - interval '10 minutes'), 0) "
                 "         AS votes_10m "
-                "FROM votes v WHERE v.accepted AND v.ranking_id = %s",
+                "FROM votes v WHERE v.accepted AND v.topic_id = %s",
                 (rid,),
             ).fetchone()
             site = conn.execute(
@@ -1075,20 +1075,18 @@ class Store:
                 found = conn.execute(
                     "SELECT DISTINCT ON (a.slug) a.slug::text AS topic, c.slug::text AS community, "
                     "       r.slug::text AS ranking, r.title, cur.id AS season_id, "
-                    "       (SELECT count(*) FROM rankings x WHERE x.anchor_node_id = r.anchor_node_id "
-                    "          AND x.status <> 'archived' AND x.community_id <> g.community_id) AS rankings, "
+                    "       (SELECT count(*) FROM topics x WHERE x.category_id = r.category_id "
+                    "          AND x.status <> 'archived') AS rankings, "
                     "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v WHERE v.season_id = cur.id "
                     "          AND v.accepted AND v.replaced_at IS NULL) AS votes "
-                    "FROM rankings r JOIN nodes a ON a.id = r.anchor_node_id "
-                    "JOIN nodes c ON c.id = r.community_id "
-                    "JOIN rankings g ON g.id = %s "
-                    "LEFT JOIN seasons cur ON cur.ranking_id = r.id AND cur.starts_at <= now() "
+                    "FROM topics r JOIN nodes a ON a.id = r.category_id "
+                    "JOIN topic_galaxies c ON c.topic_id = r.id "
+                    "LEFT JOIN seasons cur ON cur.topic_id = r.id AND cur.starts_at <= now() "
                     "     AND (cur.ends_at IS NULL OR cur.ends_at > now()) "
                     # Un tema que se despide solo tiene rankings archivados: se muestra el último.
-                    "WHERE a.slug = ANY(%s) AND r.general_ranking_id IS NULL "
-                    "  AND r.community_id <> g.community_id "
+                    "WHERE a.slug = ANY(%s) AND (r.main_topic_id IS NULL OR r.region_id IS NOT NULL) "
                     "ORDER BY a.slug, r.status = 'archived', votes DESC, r.created_at, r.slug",
-                    (rid, [row["candidate"] for row in rows]),
+                    ([row["candidate"] for row in rows],),
                 ).fetchall()
                 for t in found:
                     leader = conn.execute(
@@ -1107,12 +1105,12 @@ class Store:
             # Los temas que salieron hace poco, para la fiesta de despedida.
             departed = conn.execute(
                 "SELECT n.slug::text AS candidate, n.name, rc.retired_at, st.position, st.votes "
-                "FROM ranking_candidates rc JOIN nodes n ON n.id = rc.node_id "
+                "FROM topic_candidates rc JOIN nodes n ON n.id = rc.node_id "
                 # Cómo iba justo antes de salir.
                 "LEFT JOIN LATERAL (SELECT x.position, x.votes "
                 "     FROM season_standings_at(%s, rc.retired_at - interval '1 microsecond') x "
                 "     WHERE x.candidate_id = rc.id) st ON true "
-                "WHERE rc.ranking_id = %s AND rc.retired_at <= now() "
+                "WHERE rc.topic_id = %s AND rc.retired_at <= now() "
                 "  AND rc.retired_at > now() - make_interval(hours => %s) "
                 "ORDER BY rc.retired_at DESC, n.slug",
                 (season["id"] if season else None, rid, int(paradigma.FAREWELL_RECENT_HOURS)),

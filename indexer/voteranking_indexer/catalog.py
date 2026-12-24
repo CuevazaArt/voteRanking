@@ -36,9 +36,9 @@ def _node_id(conn: Connection, slug: str) -> int:
     return row["id"]
 
 
-def ranking_id(conn: Connection, community: str, slug: str) -> int:
+def topic_id(conn: Connection, community: str, slug: str) -> int:
     row = conn.execute(
-        "SELECT r.id FROM rankings r JOIN nodes c ON c.id = r.community_id "
+        "SELECT r.id FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
         "WHERE c.slug = %s AND r.slug = %s",
         (community, slug),
     ).fetchone()
@@ -72,7 +72,7 @@ def add_node(conn: Connection, kind: str, slug: str, name: str | None = None,
     """Crea un nodo, o actualiza su nombre y descripción si ya existe.
 
     Si `attrs` trae un postulado, su etiqueta se guarda con historia en
-    `candidate_labels` (ver `set_label`) y no se repite en el nodo.
+    `candidate_cards` (ver `set_card`) y no se repite en el nodo.
 
     `lang` es el idioma en que están escritos el nombre y la descripción
     (migración 0013: el inglés es la base, los demás idiomas se traducen).
@@ -86,7 +86,7 @@ def add_node(conn: Connection, kind: str, slug: str, name: str | None = None,
         (kind, slug, name or slug.replace("-", " ").capitalize(), description, Jsonb(attrs), lang),
     ).fetchone()["id"]
     if postulado is not None:
-        set_label(conn, node_id, label_from_postulado(name or slug, description, postulado))
+        set_card(conn, node_id, label_from_postulado(name or slug, description, postulado))
     return node_id
 
 
@@ -111,15 +111,15 @@ def label_from_postulado(title: str, motto: str, postulado: dict) -> dict:
     }
 
 
-def current_label(conn: Connection, node: int | str) -> dict | None:
+def current_card(conn: Connection, node: int | str) -> dict | None:
     """La etiqueta vigente de un postulado, por id o por slug."""
     node_id = node if isinstance(node, int) else _node_id(conn, node)
     return conn.execute(
-        "SELECT * FROM candidate_labels WHERE node_id = %s AND valid_to IS NULL", (node_id,)
+        "SELECT * FROM candidate_cards WHERE node_id = %s AND valid_to IS NULL", (node_id,)
     ).fetchone()
 
 
-def set_label(conn: Connection, node: int | str, label: dict, *, source: str = "catalogo",
+def set_card(conn: Connection, node: int | str, label: dict, *, source: str = "catalogo",
               proposed_by: int | None = None, decided_by: int | None = None,
               reason: str = "", at: str | datetime | None = None) -> int:
     """Guarda una etiqueta como versión nueva y cierra la anterior.
@@ -136,16 +136,16 @@ def set_label(conn: Connection, node: int | str, label: dict, *, source: str = "
         "sound": label.get("sound", {}), "notices": list(label.get("notices", [])),
         "meta": label.get("meta", {}), "status": label.get("status", "draft"),
     }
-    current = current_label(conn, node_id)
+    current = current_card(conn, node_id)
     if current is not None:
         if all(current[f] == new[f] for f in _LABEL_FIELDS):
             return current["id"]
         conn.execute(
-            "UPDATE candidate_labels SET valid_to = COALESCE(%s, clock_timestamp()) WHERE id = %s",
+            "UPDATE candidate_cards SET valid_to = COALESCE(%s, clock_timestamp()) WHERE id = %s",
             (_when(at), current["id"]),
         )
     label_id = conn.execute(
-        "INSERT INTO candidate_labels (node_id, title, motto, image, animation, sound, notices, "
+        "INSERT INTO candidate_cards (node_id, title, motto, image, animation, sound, notices, "
         "meta, status, source, proposed_by, decided_by, reason, valid_from) "
         "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, COALESCE(%s, clock_timestamp())) RETURNING id",
         (node_id, new["title"], new["motto"], *(Jsonb(new[f]) for f in ("image", "animation", "sound")),
@@ -156,11 +156,11 @@ def set_label(conn: Connection, node: int | str, label: dict, *, source: str = "
     return label_id
 
 
-def retire_label(conn: Connection, node: int | str, at: str | datetime | None = None) -> None:
+def retire_card(conn: Connection, node: int | str, at: str | datetime | None = None) -> None:
     """Cierra la etiqueta vigente sin poner otra (p. ej., por un pedido de retiro)."""
     node_id = node if isinstance(node, int) else _node_id(conn, node)
     conn.execute(
-        "UPDATE candidate_labels SET valid_to = COALESCE(%s, clock_timestamp()) "
+        "UPDATE candidate_cards SET valid_to = COALESCE(%s, clock_timestamp()) "
         "WHERE node_id = %s AND valid_to IS NULL",
         (_when(at), node_id),
     )
@@ -171,18 +171,18 @@ def set_presentation(conn: Connection, ranking: int, attrs: dict, *, source: str
                      at: str | datetime | None = None) -> int:
     """Guarda la presentación de un ranking (preset y timbre) con historia."""
     current = conn.execute(
-        "SELECT id, attrs FROM ranking_presentations WHERE ranking_id = %s AND valid_to IS NULL",
+        "SELECT id, attrs FROM topic_presentations WHERE topic_id = %s AND valid_to IS NULL",
         (ranking,),
     ).fetchone()
     if current is not None:
         if current["attrs"] == attrs:
             return current["id"]
         conn.execute(
-            "UPDATE ranking_presentations SET valid_to = COALESCE(%s, clock_timestamp()) WHERE id = %s",
+            "UPDATE topic_presentations SET valid_to = COALESCE(%s, clock_timestamp()) WHERE id = %s",
             (_when(at), current["id"]),
         )
     return conn.execute(
-        "INSERT INTO ranking_presentations (ranking_id, attrs, source, decided_by, reason, valid_from) "
+        "INSERT INTO topic_presentations (topic_id, attrs, source, decided_by, reason, valid_from) "
         "VALUES (%s, %s, %s, %s, %s, COALESCE(%s, clock_timestamp())) RETURNING id",
         (ranking, Jsonb(attrs), source, decided_by, reason, _when(at)),
     ).fetchone()["id"]
@@ -234,32 +234,36 @@ def add_ranking(conn: Connection, community: str, slug: str, title: str, *,
     if anchor is None and community != paradigma.GENERAL_COMMUNITY:
         raise ValueError(f"El tema {community}/{slug} necesita su categoría (anchor)")
     before = conn.execute(
-        "SELECT r.status FROM rankings r JOIN nodes c ON c.id = r.community_id "
+        "SELECT r.status FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
         "WHERE c.slug = %s AND r.slug = %s",
         (community, slug),
     ).fetchone()
+    if general and group:
+        raise ValueError(f"El tema {community}/{slug} es una dimensión o es de una región, no las dos cosas")
+    main = general or group
     row = conn.execute(
-        "INSERT INTO rankings (community_id, slug, title, description, anchor_node_id, "
-        "dimension_id, general_ranking_id, status, move_cooldown_seconds, cost_unit, "
-        "region_id, group_ranking_id, lang) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+        "INSERT INTO topics (slug, title, description, category_id, dimension_id, region_id, "
+        "main_topic_id, status, move_cooldown_seconds, cost_unit, lang) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
         "ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, "
         "description = EXCLUDED.description, status = EXCLUDED.status, lang = EXCLUDED.lang "
-        "WHERE rankings.community_id = EXCLUDED.community_id RETURNING id",
+        "RETURNING id",
         (
-            _node_id(conn, community), slug, title, description,
-            _node_id(conn, anchor or community),
+            slug, title, description, _node_id(conn, anchor) if anchor else None,
             _node_id(conn, dimension) if dimension else None,
-            ranking_id(conn, community, general) if general else None,
-            status, move_cooldown_seconds, cost_unit,
             region_id(conn, region) if region else None,
-            ranking_id(conn, community, group) if group else None,
-            lang,
+            topic_id(conn, community, main) if main else None,
+            status, move_cooldown_seconds, cost_unit, lang,
         ),
     ).fetchone()
-    if row is None:  # es único en todo el sitio: va solo en la nota del voto (migración 0035)
-        raise ValueError(f"Ya hay un tema {slug!r} en otra galaxia")
     rid = row["id"]
+    # El tema vive en la galaxia de su categoría, y su nombre corto es único en todo
+    # el sitio (migración 0035): si no es la galaxia que dice el catálogo, algo choca.
+    lives_in = conn.execute("SELECT slug::text FROM topic_galaxies WHERE topic_id = %s", (rid,)).fetchone()
+    if lives_in is None:
+        raise ValueError(f"La categoría de {slug!r} no está en ninguna galaxia")
+    if lives_in["slug"] != community:
+        raise ValueError(f"El tema {slug!r} vive en otra galaxia: {lives_in['slug']!r}, no {community!r}")
     if (before is None and status == "archived") or (
             before is not None and (before["status"] == "archived") != (status == "archived")):
         _farewell_general(conn)
@@ -275,7 +279,7 @@ def archive_ranking(conn: Connection, ranking: int, at: str | datetime | None = 
     Desde ese momento el ranking ya no recibe votos (engine.py).
     """
     row = conn.execute(
-        "UPDATE rankings SET status = 'archived', "
+        "UPDATE topics SET status = 'archived', "
         "  archived_at = CASE WHEN status = 'archived' AND archived_at IS NOT NULL THEN archived_at "
         "                     ELSE COALESCE(%s, now()) END "
         "WHERE id = %s RETURNING archived_at",
@@ -289,7 +293,7 @@ def archive_ranking(conn: Connection, ranking: int, at: str | datetime | None = 
 
 def _general_id(conn: Connection) -> int | None:
     row = conn.execute(
-        "SELECT r.id FROM rankings r JOIN nodes c ON c.id = r.community_id WHERE c.slug = %s AND r.slug = %s",
+        "SELECT r.id FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id WHERE c.slug = %s AND r.slug = %s",
         (paradigma.GENERAL_COMMUNITY, paradigma.GENERAL_RANKING),
     ).fetchone()
     return None if row is None else row["id"]
@@ -311,9 +315,9 @@ def add_round(conn: Connection, ranking: int, number: int,
     abren con forum.py.
     """
     return conn.execute(
-        "INSERT INTO ranking_rounds (ranking_id, number, opens_at, closes_at, list_closed_at) "
+        "INSERT INTO topic_rounds (topic_id, number, opens_at, closes_at, list_closed_at) "
         "VALUES (%s, %s, %s, %s, COALESCE(%s, %s, now())) "
-        "ON CONFLICT (ranking_id, number) DO UPDATE SET opens_at = EXCLUDED.opens_at, "
+        "ON CONFLICT (topic_id, number) DO UPDATE SET opens_at = EXCLUDED.opens_at, "
         "closes_at = EXCLUDED.closes_at RETURNING id",
         (ranking, number, _when(opens_at), _when(closes_at), _when(closes_at), _when(opens_at)),
     ).fetchone()["id"]
@@ -324,8 +328,8 @@ def add_candidate(conn: Connection, ranking: int, node: str,
     """Hace a un nodo miembro de un ranking. Si ya lo era, no cambia nada:
     su fecha de entrada es parte de la historia."""
     conn.execute(
-        "INSERT INTO ranking_candidates (ranking_id, node_id, round_id, joined_at) "
-        "VALUES (%s, %s, %s, %s) ON CONFLICT (ranking_id, node_id) DO NOTHING",
+        "INSERT INTO topic_candidates (topic_id, node_id, round_id, joined_at) "
+        "VALUES (%s, %s, %s, %s) ON CONFLICT (topic_id, node_id) DO NOTHING",
         (ranking, _node_id(conn, node), round_id, _when(joined_at)),
     )
 
@@ -334,8 +338,8 @@ def add_season(conn: Connection, ranking: int, number: int,
                starts_at: str | datetime, ends_at: str | datetime | None = None) -> int:
     """Crea una temporada. Si ya existe, solo se le puede poner fecha de fin."""
     return conn.execute(
-        "INSERT INTO seasons (ranking_id, number, starts_at, ends_at) VALUES (%s, %s, %s, %s) "
-        "ON CONFLICT (ranking_id, number) DO UPDATE SET ends_at = COALESCE(seasons.ends_at, EXCLUDED.ends_at) "
+        "INSERT INTO seasons (topic_id, number, starts_at, ends_at) VALUES (%s, %s, %s, %s) "
+        "ON CONFLICT (topic_id, number) DO UPDATE SET ends_at = COALESCE(seasons.ends_at, EXCLUDED.ends_at) "
         "RETURNING id",
         (ranking, number, _when(starts_at), _when(ends_at)),
     ).fetchone()["id"]
@@ -347,34 +351,32 @@ def sync_topics(conn: Connection, ranking: int,
     """Hace candidatos de un ranking de temas (el ranking general de la
     portada) a las categorías de las que cuelgan los demás temas.
 
-    Entra el nodo ancla de un ranking que no es dimensión, no está
-    archivado y no vive en la misma comunidad que este. Un ranking creado en
+    Entra la categoría de un tema que no es dimensión y no está archivado. Un ranking creado en
     el foro cuenta hasta que abre su votación, al cerrar su lista fundadora. Si el ranking aún no
     tiene miembros, los temas entran juntos en `founding_at` (la lista
     fundadora); si ya tiene, los temas nuevos entran en `at` (por omisión,
     ahora), desde abajo. Devuelve cuántos temas entraron.
     """
-    own = conn.execute("SELECT community_id FROM rankings WHERE id = %s", (ranking,)).fetchone()
-    if own is None:
+    if conn.execute("SELECT 1 FROM topics WHERE id = %s", (ranking,)).fetchone() is None:
         raise LookupError(f"No existe el ranking {ranking}")
     has_members = conn.execute(
-        "SELECT 1 FROM ranking_candidates WHERE ranking_id = %s LIMIT 1", (ranking,)
+        "SELECT 1 FROM topic_candidates WHERE topic_id = %s LIMIT 1", (ranking,)
     ).fetchone() is not None
     joined = _when(at) if has_members else _when(founding_at)
     added = conn.execute(
-        "INSERT INTO ranking_candidates (ranking_id, node_id, joined_at) "
-        "SELECT %s, t.anchor_node_id, COALESCE(%s, now()) FROM ("
-        "  SELECT anchor_node_id, min(rankings.created_at) AS first FROM rankings "
+        "INSERT INTO topic_candidates (topic_id, node_id, joined_at) "
+        "SELECT %s, t.category_id, COALESCE(%s, now()) FROM ("
+        "  SELECT category_id, min(topics.created_at) AS first FROM topics "
         # Solo categorías (node_kinds.holds_topics): una base vieja puede tener temas colgados de su galaxia.
-        "  JOIN nodes a ON a.id = anchor_node_id JOIN node_kinds k ON k.slug = a.kind AND k.holds_topics "
-        "  WHERE general_ranking_id IS NULL AND status <> 'archived' AND community_id <> %s "
+        "  JOIN nodes a ON a.id = category_id JOIN node_kinds k ON k.slug = a.kind AND k.holds_topics "
+        "  WHERE (main_topic_id IS NULL OR region_id IS NOT NULL) AND status <> 'archived' "
         # Un ranking del foro espera a que abra su votación (cierre de su lista fundadora).
         "    AND NOT (status IN ('nomination', 'curation') "
-        "             AND EXISTS (SELECT 1 FROM ranking_rounds rr WHERE rr.ranking_id = rankings.id)) "
-        "  GROUP BY anchor_node_id) t "
-        "ORDER BY t.first, t.anchor_node_id "
-        "ON CONFLICT (ranking_id, node_id) DO NOTHING",
-        (ranking, joined, own["community_id"]),
+        "             AND EXISTS (SELECT 1 FROM topic_rounds rr WHERE rr.topic_id = topics.id)) "
+        "  GROUP BY category_id) t "
+        "ORDER BY t.first, t.category_id "
+        "ON CONFLICT (topic_id, node_id) DO NOTHING",
+        (ranking, joined),
     )
     return added.rowcount
 
@@ -389,8 +391,8 @@ def sync_general(conn: Connection, at: str | datetime | None = None) -> int:
     inicio de su primera temporada. Devuelve cuántos temas entraron.
     """
     row = conn.execute(
-        "SELECT r.id, (SELECT min(s.starts_at) FROM seasons s WHERE s.ranking_id = r.id) AS first "
-        "FROM rankings r JOIN nodes c ON c.id = r.community_id WHERE c.slug = %s AND r.slug = %s",
+        "SELECT r.id, (SELECT min(s.starts_at) FROM seasons s WHERE s.topic_id = r.id) AS first "
+        "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id WHERE c.slug = %s AND r.slug = %s",
         (paradigma.GENERAL_COMMUNITY, paradigma.GENERAL_RANKING),
     ).fetchone()
     if row is None:
@@ -404,8 +406,7 @@ def farewell_topics(conn: Connection, ranking: int, hours: float | None = None,
                     at: str | datetime | None = None) -> int:
     """Pone la cuenta atrás de despedida a los temas cuyos rankings se archivaron.
 
-    Un tema se despide cuando todos los rankings anclados en él (fuera de la
-    comunidad de este ranking) están archivados. Sale solo `hours` horas
+    Un tema se despide cuando todos los temas que cuelgan de él están archivados. Sale solo `hours` horas
     después del último archivo (paradigma.FAREWELL_HOURS): ese momento queda
     en `retired_at`. Se calcula al archivar (`archive_ranking`, `add_ranking`),
     así que normalmente queda en el futuro; si por algo se calculara tarde, el
@@ -415,29 +416,28 @@ def farewell_topics(conn: Connection, ranking: int, hours: float | None = None,
     solo; eso lo decide el staff. Devuelve cuántas despedidas empezaron.
     """
     hours = paradigma.FAREWELL_HOURS if hours is None else hours
-    own = conn.execute("SELECT community_id FROM rankings WHERE id = %s", (ranking,)).fetchone()
-    if own is None:
+    if conn.execute("SELECT 1 FROM topics WHERE id = %s", (ranking,)).fetchone() is None:
         raise LookupError(f"No existe el ranking {ranking}")
-    params = {"ranking": ranking, "community": own["community_id"], "at": _when(at),
+    params = {"ranking": ranking, "at": _when(at),
               "seconds": max(0.0, float(hours)) * 3600}
     topics = (
-        "SELECT anchor_node_id, bool_and(status = 'archived') AS archived, max(archived_at) AS archived_at "
-        "FROM rankings WHERE general_ranking_id IS NULL AND community_id <> %(community)s "
-        "GROUP BY anchor_node_id"
+        "SELECT category_id, bool_and(status = 'archived') AS archived, max(archived_at) AS archived_at "
+        "FROM topics WHERE category_id IS NOT NULL AND (main_topic_id IS NULL OR region_id IS NOT NULL) "
+        "GROUP BY category_id"
     )
     # Vuelve un ranking antes de que el tema salga: se queda.
     conn.execute(
-        f"UPDATE ranking_candidates rc SET retired_at = NULL FROM ({topics}) t "
-        "WHERE rc.ranking_id = %(ranking)s AND rc.node_id = t.anchor_node_id AND NOT t.archived "
+        f"UPDATE topic_candidates rc SET retired_at = NULL FROM ({topics}) t "
+        "WHERE rc.topic_id = %(ranking)s AND rc.node_id = t.category_id AND NOT t.archived "
         "  AND rc.retired_at > COALESCE(%(at)s, now())",
         params,
     )
     started = conn.execute(
-        f"UPDATE ranking_candidates rc SET retired_at = GREATEST("
+        f"UPDATE topic_candidates rc SET retired_at = GREATEST("
         "    COALESCE(t.archived_at, COALESCE(%(at)s, now())) + make_interval(secs => %(seconds)s), "
         "    COALESCE(%(at)s, now()), rc.joined_at + interval '1 second') "
         f"FROM ({topics}) t "
-        "WHERE rc.ranking_id = %(ranking)s AND rc.node_id = t.anchor_node_id AND t.archived "
+        "WHERE rc.topic_id = %(ranking)s AND rc.node_id = t.category_id AND t.archived "
         "  AND rc.retired_at IS NULL",
         params,
     )

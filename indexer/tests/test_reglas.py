@@ -36,7 +36,7 @@ def season_rules(pool) -> dict:
 def three_seasons(pool, magos):
     """magos con la temporada 2 cerrada a fin de 2029 y una 3 que abre en 2030."""
     with pool.connection() as conn:
-        rid = catalog.ranking_id(conn, "wizards", "most-powerful")
+        rid = catalog.topic_id(conn, "wizards", "most-powerful")
         catalog.add_season(conn, rid, 2, "2026-07-01T00:00:00Z", "2030-01-01T00:00:00Z")
         catalog.add_season(conn, rid, 3, "2030-01-01T00:00:00Z", "2030-04-01T00:00:00Z")
     return rid
@@ -77,7 +77,7 @@ def test_new_rules_and_rebuild_do_not_change_a_closed_season(pool, three_seasons
     # Cambian las variables de entorno (y también las reglas propias del
     # ranking en el catálogo); el lector arranca de nuevo y reconstruye.
     with pool.connection() as conn:
-        conn.execute("UPDATE rankings SET cost_unit = 1, move_cooldown_seconds = 7 * 86400")
+        conn.execute("UPDATE topics SET cost_unit = 1, move_cooldown_seconds = 7 * 86400")
     again = Store(pool, NEW)
     again.rebuild()
     again.close_due_seasons(AUGUST)

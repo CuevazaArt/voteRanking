@@ -110,7 +110,7 @@ def test_who_can_plan_and_what_a_duel_needs(magos, forum, duels, pool):  # noqa:
     plan(duels, admin, right="dumbledore", opens_at=CLOSE)
     assert [d["opens_at"] for d in duels.planned(admin, NOW)] == ["2027-01-11T00:00:00Z", "2027-01-18T00:00:00Z"]
     with pool.connection() as conn:
-        conn.execute("UPDATE rankings SET status = 'nomination'")
+        conn.execute("UPDATE topics SET status = 'nomination'")
     with pytest.raises(ForumError) as e:
         plan(duels, admin, opens_at=CLOSE + timedelta(days=7))
     assert code(e) == "duel_not_voting"
@@ -137,13 +137,13 @@ def test_a_hidden_or_impossible_duel_is_not_shown(magos, forum, duels, pool):  #
     admin = enter(forum, ADMIN, NOW)
     plan(duels, admin)
     with pool.connection() as conn:
-        conn.execute("UPDATE ranking_candidates SET retired_at = %s WHERE node_id = (SELECT id FROM nodes WHERE slug = 'gandalf')",
+        conn.execute("UPDATE topic_candidates SET retired_at = %s WHERE node_id = (SELECT id FROM nodes WHERE slug = 'gandalf')",
                      (NOW + timedelta(days=1),))
     # Uno se retiró antes de abrir: no abre, y quien lo preparó se entera.
     assert duels.board(OPEN)["current"] is None and forum.threads(now=OPEN) == []
     assert [d["gone"] for d in duels.planned(admin, OPEN)] == [True]
     with pool.connection() as conn:
-        conn.execute("UPDATE ranking_candidates SET retired_at = NULL")
+        conn.execute("UPDATE topic_candidates SET retired_at = NULL")
     tid = duels.board(OPEN)["current"]["thread_id"]
     forum.moderate(admin, "thread", tid, "hide", "Se salió de control", now=OPEN)
     assert duels.board(OPEN)["current"] is None and duels.board(CLOSE)["last"] is None

@@ -40,13 +40,14 @@ def test_the_database_wants_a_category(pool):
         rid = catalog.add_ranking(conn, "science", "planet", "Which planet?", anchor="astronomy")
     with pytest.raises(psycopg.errors.CheckViolation):
         with pool.connection() as conn:  # tampoco se puede descolgar después
-            conn.execute("UPDATE rankings SET anchor_node_id = community_id WHERE id = %s", (rid,))
+            conn.execute("UPDATE topics SET category_id = NULL WHERE id = %s", (rid,))
 
 
 def test_another_layer_can_hold_topics_later(pool):
     """La plataforma puede crecer: permitir otra capa es cambiar una fila."""
     with pool.connection() as conn:
         science(conn)
+        catalog.link(conn, "pertenece-a", "planets", "science")
         conn.execute("UPDATE node_kinds SET holds_topics = true WHERE slug = 'clase'")
         assert catalog.add_ranking(conn, "science", "planet", "Which planet?", anchor="planets")
 
@@ -54,7 +55,7 @@ def test_another_layer_can_hold_topics_later(pool):
 def test_the_grand_ranking_takes_only_categories(pool):
     with pool.connection() as conn:
         science(conn)
-        grand = catalog.ranking_id(conn, GC, GR)
+        grand = catalog.topic_id(conn, GC, GR)
         catalog.add_candidate(conn, grand, "astronomy", "2026-12-01T00:00:00Z")
     for wrong in ("science", "planets", "saturn"):
         with pytest.raises(psycopg.errors.CheckViolation, match="solo compiten categorías"):
@@ -66,12 +67,13 @@ def test_an_old_database_keeps_what_it_had(pool):
     """Una base de antes puede tener un tema colgado de su galaxia: sigue ahí, y no entra al Gran Ranking."""
     with pool.connection() as conn:
         science(conn)
-        conn.execute("ALTER TABLE rankings DISABLE TRIGGER rankings_hang_from_a_category")
-        conn.execute("INSERT INTO rankings (community_id, slug, title, anchor_node_id, status) "
-                     "SELECT id, 'old', 'An old one?', id, 'voting' FROM nodes WHERE slug = 'science'")
-        conn.execute("ALTER TABLE rankings ENABLE TRIGGER rankings_hang_from_a_category")
+        conn.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        conn.execute("ALTER TABLE topics DISABLE TRIGGER topics_hang_from_a_category")
+        conn.execute("INSERT INTO topics (slug, title, category_id, status) "
+                     "SELECT 'old', 'An old one?', id, 'voting' FROM nodes WHERE slug = 'science'")
+        conn.execute("ALTER TABLE topics ENABLE TRIGGER topics_hang_from_a_category")
         assert catalog.sync_general(conn) == 0
-        conn.execute("UPDATE rankings SET status = 'archived' WHERE slug = 'old'")
+        conn.execute("UPDATE topics SET status = 'archived' WHERE slug = 'old'")
     db.migrate(pool)  # volver a pasar las migraciones no cambia nada
 
 
@@ -147,7 +149,7 @@ def test_the_open_mission_does_not_count_the_grand_ranking(pool, store, forum): 
         planet = catalog.add_ranking(conn, "science", "planet", "Which planet?", anchor="astronomy", status="voting")
         catalog.add_season(conn, planet, 1, "2026-06-01T00:00:00Z")
         catalog.add_candidate(conn, planet, "saturn", "2026-06-01T00:00:00Z")
-        grand = catalog.ranking_id(conn, GC, GR)
+        grand = catalog.topic_id(conn, GC, GR)
         catalog.add_season(conn, grand, 1, "2026-06-01T00:00:00Z")
         catalog.sync_general(conn)
     store.record_vote(vote("A", ADMIN, "saturn", "2026-06-02 12:00", community="science", ranking="planet"))
