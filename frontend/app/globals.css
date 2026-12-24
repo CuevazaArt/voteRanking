@@ -698,7 +698,7 @@ html[data-animaciones="pausadas"] *::after {
 /* Quien conecta desde la cabecera ya tiene aquí su aviso: el mismo dentro de la página sobra. */
 body:has(.account-espera) main .xaman-espera { display: none; }
 /* En el celular el botón queda a la izquierda y el aviso se salía de la pantalla. Va abajo,
-   al alcance del pulgar, como la tira del voto. */
+   al alcance del pulgar, encima de la barra de acceso rápido (app/barra.css). */
 @media (max-width: 700px) {
   .account-error { position: fixed; z-index: 40; inset: auto 12px 12px; width: auto; max-width: none; }
 }
@@ -960,16 +960,6 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 .recorrido-detalles > [role="status"]:empty { display: none; }
 .recorrido-detalles .link-button { min-height: 44px; }
 .recorrido-detalles pre { max-width: 100%; margin: 0; overflow-x: auto; font-size: 0.8rem; user-select: all; }
-/* La tira del voto firmado, con la hoja cerrada (components/VotoEnCurso.tsx). */
-.tira-voto {
-  position: fixed; z-index: 30; inset: auto 12px 12px; margin: 0 auto; max-width: 34rem; max-height: 50vh; overflow-y: auto;
-  display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel-2);
-}
-.tira-voto .tira-de { margin: 0 0 4px; }
-.tira-acciones { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; }
-.tira-acciones > * { display: inline-flex; align-items: center; min-height: 44px; }
-/* Lo que tiene el foco no debe quedar debajo de la tira. */
-html:has(.tira-voto) { scroll-padding-bottom: 200px; }
 .waiting { color: var(--muted); }
 .waiting::after { content: "…"; animation: blink 1.2s ease-in-out infinite; }
 .qr { margin: 0; }
@@ -2078,18 +2068,6 @@ p.thread-waiting { margin: 4px 0 0; font-size: 0.9rem; }
 .duel.is-over .duel-sides span { font-size: 0.9rem; align-self: start; }
 .duel.is-over .duel-result { margin: 0; }
 .thread-open .duel { margin: 14px 0 0; }
-
-/* "Alguien te contestó": una franja bajo la cabecera, solo para quien entró. */
-.replied {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; width: calc(100% - 32px); max-width: 1068px; margin: 0 auto 12px; padding: 10px 16px;
-  border-radius: 14px; border: 1px solid var(--lima); background: var(--bg-2);
-}
-.replied h2 { margin: 0; font-size: 1rem; color: var(--lima); }
-.replied ul { flex: 1 1 260px; min-width: 0; display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
-.replied li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
-.replied li a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
-.replied-text { color: var(--muted); overflow-wrap: anywhere; }
-.replied-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 
 /* Las reglas de la casa: en la portada y, en un renglón, junto a donde se escribe. */
 .house-rules { margin: 0 0 16px; padding: 12px 18px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--bg-2); }

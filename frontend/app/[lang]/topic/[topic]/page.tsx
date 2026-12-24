@@ -27,7 +27,7 @@ import {
   pretty, radarEnIdioma,
 } from "@/lib/explorer";
 import { enlaceDeCuenta } from "@/lib/explorador";
-import { familiaDe, hermanosDe, papel, porRegion } from "@/lib/familia";
+import { familiaDe, hermanosDe, hermanosDelTema, papel, porRegion } from "@/lib/familia";
 import { alternativas, conIdioma, idiomaDe, textos, type Textos } from "@/lib/i18n";
 import { getChain } from "@/lib/chains";
 import { colorEn, colorFor, coloresDeTema } from "@/lib/palette";
@@ -158,15 +158,7 @@ export default async function TopicPage({ params, searchParams }: { params: Para
   // hermanos (el principal y las otras dimensiones) y a lo que está en tendencia.
   // En una familia por región van primero las otras regiones: ahí la wallet
   // tiene otro voto gratis.
-  const hermanos = [
-    ...regiones.filter((h) => !h.aqui).map((h) => ({
-      topic: h.topic, title: h.nombre ? `${h.title}${punto}${h.nombre}` : h.title, motivo: "region" as const,
-    })),
-    ...(info.dimension && info.main
-      ? [{ topic: info.main, title: `${info.galaxy_name ?? pretty(galaxy)}${todos.comun.punto}${t.main}` }]
-      : []),
-    ...info.dimensions.filter((d) => d.topic !== info.topic).map((d) => ({ topic: d.topic, title: d.title })),
-  ];
+  const hermanos = hermanosDelTema(info, lang, { punto, principal: t.main });
   // Si solo las tendencias son de ejemplo, no se proponen: llevarían a temas que no existen.
   const invitaciones = siguientes(
     { galaxy, topic }, hermanos, trends.demo && !infoLoaded.demo ? [] : trends.data.topics,

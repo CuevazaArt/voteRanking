@@ -15,7 +15,7 @@ import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import { FanArt, useFanArt } from "@/components/Fotos";
 import Reacciones from "@/components/Reacciones";
 import { useTraducible } from "@/components/Traducible";
-import { VOZ_NUEVA } from "@/components/Voces";
+import { alPublicar, seComento } from "@/components/Voces";
 import {
   juntar, quedan, type Comentario, type PaginaDeComentarios,
 } from "@/lib/comentarios";
@@ -26,6 +26,8 @@ import { medir } from "@/components/Medicion";
 import { rutaDeComentario, rutaDelHilo } from "@/lib/rutas";
 
 const POR_PAGINA = 20;
+/** Lo que se publica en esta sección ya está en su lista: solo lo oyen los demás. */
+const DE_AQUI = "comentarios";
 
 /** El comentario más viejo de una página, sin contar el que se trajo por su enlace. */
 const ultimaRaiz = (p: PaginaDeComentarios) =>
@@ -97,9 +99,7 @@ export default function TopicComments({ galaxy, topic, titulo }: {
   useEffect(() => { void cargar(); }, [cargar, member]);
   // Una frase dejada al votar (components/MomentoDelFan.tsx) también es un comentario de aquí.
   useEffect(() => {
-    const alLlegar = () => void cargar();
-    window.addEventListener(VOZ_NUEVA, alLlegar);
-    return () => window.removeEventListener(VOZ_NUEVA, alLlegar);
+    return alPublicar(() => void cargar(), DE_AQUI);
   }, [cargar]);
 
   // La respuesta recién publicada: se lleva a la persona a ella.
@@ -161,6 +161,7 @@ export default function TopicComments({ galaxy, topic, titulo }: {
   const candidatos = pagina.candidates ?? [];
   const clave = `topic:${galaxy}/${topic}`;
   const responde = abierta && Boolean(pagina.replies);
+  const comentado = () => seComento({ galaxy, topic, title: titulo, lang: idioma }, DE_AQUI);
   const pintar = (c: Comentario) => (
     <ItemDeComentario
       key={c.id} c={c} now={now} topic={topic} titulo={titulo} onCambio={cargar}
@@ -171,7 +172,7 @@ export default function TopicComments({ galaxy, topic, titulo }: {
         <CampoDeRespuesta a={c} clave={`${clave}:m${c.id}`} enfocar={aMedias !== c.id} ruta={base} limite={[LIMITS.comment[0], pagina.max_length || LIMITS.comment[1]]} medida="comment_post"
                           candidatos={candidatos}
                           onCancelar={() => setContestando(null)}
-                          onListo={(id) => void respondido(id)} />
+                          onListo={(id) => { comentado(); void respondido(id); }} />
       )}
     />
   );
@@ -204,7 +205,7 @@ export default function TopicComments({ galaxy, topic, titulo }: {
 
       {abierta && (
         <NuevoComentario base={base} clave={clave} candidatos={candidatos} maximo={pagina.max_length || LIMITS.comment[1]}
-                         onListo={(c) => { setLista((actual) => juntar(actual, [c])); setPagina({ ...pagina, count: pagina.count + 1 }); setNow(Date.now()); }} />
+                         onListo={(c) => { comentado(); setLista((actual) => juntar(actual, [c])); setPagina({ ...pagina, count: pagina.count + 1 }); setNow(Date.now()); }} />
       )}
 
       <p role="status" className="sr-only">{aviso}</p>
@@ -235,8 +236,16 @@ export default function TopicComments({ galaxy, topic, titulo }: {
   );
 }
 
-function NuevoComentario({ base, clave, maximo, candidatos, onListo }: {
-  base: string; clave: string; maximo: number; candidatos: readonly Candidato[]; onListo: (c: Comentario) => void;
+/** El campo para comentar un tema. Está en su página y en la hoja del Jury Room de la barra. */
+export function NuevoComentario({ base, clave, maximo, candidatos, defiende, rotulo, onListo, children }: {
+  base: string; clave: string; maximo: number; candidatos: readonly Candidato[];
+  /** A quién se propone defender. Lo que la persona elija manda. */
+  defiende?: string | null;
+  /** Otro nombre para el campo. */
+  rotulo?: string;
+  onListo: (c: Comentario) => void;
+  /** Otros botones, junto al de publicar. */
+  children?: ReactNode;
 }) {
   const todos = useTextos();
   const t = todos.comentarios;
@@ -247,7 +256,8 @@ function NuevoComentario({ base, clave, maximo, candidatos, onListo }: {
   const entrada = useEntrada();
   const { texto } = borrador.valor;
   // ?defend=saturn: llega invitado a defender a su favorito, que ya viene elegido. Lo que él elija aquí manda.
-  const invitado = useSearchParams().get("defend") ?? undefined;
+  const enLaDireccion = useSearchParams().get("defend");
+  const invitado = defiende ?? enLaDireccion ?? undefined;
   const favorito = favoritoVigente({ ...borrador.valor, favorito: borrador.valor.favorito ?? invitado }, candidatos);
   const [problema, setProblema] = useState("");
   const [aviso, setAviso] = useState("");
@@ -281,7 +291,7 @@ function NuevoComentario({ base, clave, maximo, candidatos, onListo }: {
 
   return (
     <form className="forum-form comment-form" onSubmit={mandar} noValidate>
-      <label htmlFor={`${id}-texto`}><strong>{t.campo}</strong></label>
+      <label htmlFor={`${id}-texto`}><strong>{rotulo ?? t.campo}</strong></label>
       <textarea
         id={`${id}-texto`} rows={3} value={texto} maxLength={maximo + 200}
         aria-describedby={`${id}-ayuda ${id}-quedan`} onChange={(e) => borrador.cambiar({ texto: e.target.value })}
@@ -296,6 +306,7 @@ function NuevoComentario({ base, clave, maximo, candidatos, onListo }: {
       {arte.campo}
       {problema && <p className="sheet-error" role="alert">{problema}</p>}
       <PieDePublicar entrada={entrada} borrador={borrador} ocupado={busy} publicar={t.publicar} publicando={t.publicando}>
+        {children}
         <p role="status" className="note">{aviso}</p>
       </PieDePublicar>
     </form>

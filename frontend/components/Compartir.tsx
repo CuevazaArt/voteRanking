@@ -5,6 +5,7 @@ import { rellenar } from "@/lib/i18n/rico";
 import { LOGOS } from "@/lib/logosDeRedes";
 import { botonesDeRedes, conCampana, redesProximas } from "@/lib/redes";
 import { cue } from "@/lib/sound";
+import Chispa from "./Chispa";
 import { useRuta, useTextos } from "./Idioma";
 import { medir } from "./Medicion";
 
@@ -57,7 +58,7 @@ function LogoDeRed({ id }: { id: string }) {
 }
 
 /** Lo que hace falta para compartir algo desde este navegador: direcciones, imagen y menú. */
-function useCompartir({ destino, texto, imagen }: Destino) {
+export function useCompartir({ destino, texto, imagen }: Destino) {
   const ruta = useRuta();
   const [origen, setOrigen] = useState(SITIO);
   const [conMenu, setConMenu] = useState(false);
@@ -245,6 +246,10 @@ type Boton = Destino & {
   etiqueta?: string;
   /** Sin el segundo botón ("Más formas"): para listas, donde sobraría en cada fila. */
   breve?: boolean;
+  /** La guía de después de votar señala este botón. */
+  toca?: boolean;
+  /** Se abrió el menú del sistema, o se cerró la hoja con las redes. */
+  alCompartir?(): void;
   children?: ReactNode;
 };
 
@@ -253,7 +258,7 @@ type Boton = Destino & {
  * al lado queda "Más formas de compartir", con las redes. En la computadora
  * copia el enlace y abre la hoja con las redes. Si el menú falla, abre la hoja.
  */
-export default function BotonCompartir({ sobre, etiqueta, breve, children, ...que }: Boton) {
+export default function BotonCompartir({ sobre, etiqueta, breve, toca, alCompartir, children, ...que }: Boton) {
   const t = useTextos().compartir;
   const { modo, conImagen, alAcercarse, abrir } = useCompartir(que);
   const [abierta, setAbierta] = useState(false);
@@ -269,17 +274,18 @@ export default function BotonCompartir({ sobre, etiqueta, breve, children, ...qu
     clearTimeout(reloj);
     setAviso(resultado === "repetir" ? t.otraVez : "");
     if (resultado === "falla") setAbierta(true);
+    else if (resultado !== "repetir") alCompartir?.();
   }
 
   return (
     <div className="compartir-rapido">
       <button
-        type="button" className="secondary compartir-boton" aria-label={etiqueta}
+        type="button" className={toca ? "secondary compartir-boton destello" : "secondary compartir-boton"} aria-label={etiqueta}
         aria-haspopup={modo === "enlace" ? "dialog" : undefined}
         {...(modo === "menu" ? alAcercarse : {})}
         onClick={() => void rapido()}
       >
-        <IconoCompartir />{children ?? t.boton}
+        {toca && <Chispa />}<IconoCompartir />{children ?? t.boton}
       </button>
       {modo === "menu" && !breve && (
         <button type="button" className="link-button" aria-haspopup="dialog" onClick={() => { cue("tap"); setAbierta(true); }}>
@@ -287,7 +293,7 @@ export default function BotonCompartir({ sobre, etiqueta, breve, children, ...qu
         </button>
       )}
       <span role="status" className="note">{aviso}</span>
-      <HojaDeCompartir {...que} abierta={abierta} sobre={sobre} onClose={() => setAbierta(false)} />
+      <HojaDeCompartir {...que} abierta={abierta} sobre={sobre} onClose={() => { setAbierta(false); alCompartir?.(); }} />
     </div>
   );
 }

@@ -31,6 +31,9 @@ function anotar(clave: string, b: Borrador | null) {
 
 const EN_BLANCO: Borrador = { texto: "" };
 
+/** Los formularios que se están viendo de cada lugar: un tema puede tener el de su página y el de la barra. */
+const abiertos = new Map<string, Set<(b: Borrador) => void>>();
+
 /** Lo que se está escribiendo en un formulario, recordado en este navegador. */
 export function useBorrador(clave: string) {
   const [valor, setValor] = useState<Borrador>(EN_BLANCO);
@@ -39,12 +42,19 @@ export function useBorrador(clave: string) {
     const antes = guardados()[clave];
     setValor(antes ?? EN_BLANCO);
     setRecuperado(Boolean(antes));
+    const grupo = abiertos.get(clave) ?? new Set();
+    abiertos.set(clave, grupo);
+    grupo.add(setValor);
+    return () => { grupo.delete(setValor); };
   }, [clave]);
+  /** Lo mismo en el otro formulario de este lugar, si lo hay. */
+  const alOtro = useCallback((b: Borrador) => abiertos.get(clave)?.forEach((poner) => { if (poner !== setValor) poner(b); }), [clave]);
   const cambiar = useCallback((parte: Partial<Borrador>) => {
     const nuevo = { ...valor, ...parte };
     setValor(nuevo);
+    alOtro(nuevo);
     anotar(clave, nuevo);
-  }, [clave, valor]);
+  }, [clave, valor, alOtro]);
   const vaciar = useCallback(() => {
     // Se queda en lo que estaba haciendo: conversación o propuesta de tema.
     setValor(({ tipo }) => (tipo ? { ...EN_BLANCO, tipo } : EN_BLANCO));
@@ -52,8 +62,9 @@ export function useBorrador(clave: string) {
   }, []);
   const limpiar = useCallback(() => {
     vaciar();
+    alOtro(EN_BLANCO);
     anotar(clave, null);
-  }, [clave, vaciar]);
+  }, [clave, vaciar, alOtro]);
   // Al cerrar sesión, lo que está a la vista también se va.
   useEffect(() => alBorrarBorradores(vaciar), [vaciar]);
   return { valor, cambiar, limpiar, recuperado };

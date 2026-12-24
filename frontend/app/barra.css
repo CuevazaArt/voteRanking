@@ -1,0 +1,144 @@
+/* La barra de acceso rápido y la guía de después de votar (docs/ACCESO_RAPIDO.md,
+   components/BarraRapida.tsx). Juan la eligió compacta, de un renglón y con su
+   avatar, el 24 de diciembre de 2026.
+
+   Su alto no cambia con lo que diga: cada mitad tiene un renglón chico y dos
+   para el texto, y lo que no cabe se corta. Así la página siempre le deja el
+   mismo lugar y nada queda debajo, tampoco lo que tiene el foco. */
+:root {
+  --mitad: 3.85rem;
+  --barra: calc(var(--mitad) + 17px + env(safe-area-inset-bottom, 0px));
+}
+html { scroll-padding-bottom: calc(var(--barra) + 14px); }
+body { padding-bottom: var(--barra); }
+
+.barra {
+  position: fixed; z-index: 35; inset: auto 0 0;
+  padding: 9px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg-2); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(10, 6, 24, 0.45);
+}
+/* El listón de la temporada, como cinta de feria. */
+.barra::before { content: ""; position: absolute; inset: -1px 0 auto; height: 3px; background: var(--liston); }
+.barra-dentro { display: flex; align-items: stretch; gap: 6px; }
+
+.barra-voto, .barra-jurado {
+  position: relative; overflow: hidden; flex: 1 1 0; min-width: 0; height: var(--mitad); min-height: 0;
+  display: flex; align-items: center; justify-content: flex-start; gap: 7px; padding: 5px 8px 5px 6px;
+  color: var(--text); font-weight: 400; text-align: left; text-decoration: none; line-height: 1.2;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; box-shadow: none;
+}
+.barra-voto { flex-grow: 1.18; }
+.barra-voto:active, .barra-jurado:active { transform: scale(0.98); box-shadow: none; }
+.barra :focus-visible { outline-offset: -3px; border-radius: 14px; }
+.barra-texto { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; min-width: 0; }
+.barra-ceja { font-size: 0.75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra-dice {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  font-size: 0.88rem; overflow-wrap: anywhere;
+}
+.barra-voto .barra-dice, .destello .barra-dice { font-weight: 700; }
+.barra-sello, .barra-cara { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; }
+.barra-sello { position: relative; background: var(--bg-3); border: 1px dashed var(--line-campo); }
+.barra-sello svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.barra-tu { flex: none; display: grid; place-items: center; width: 46px; border-radius: 14px; }
+.barra-tu[aria-current="page"] { box-shadow: inset 0 0 0 2px var(--gold); }
+
+/* Cómo está tu voto: cada estado cambia de dibujo, de color y de palabras. */
+.barra-voto[data-ev="libre"] { color: var(--tinta); background: var(--gold); border-color: transparent; box-shadow: 0 3px 0 var(--cempasuchil-sombra); }
+.barra-voto[data-ev="libre"] .barra-ceja { color: #45290a; }
+.barra-voto[data-ev="libre"] .barra-sello { color: var(--gold); background: var(--tinta); border: 0; }
+.barra-voto[data-ev="libre"] .barra-sello::after {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--tinta); opacity: 0.5;
+  animation: barra-pulso 2.4s ease-in-out infinite;
+}
+.barra-voto[data-ev="aqui"], .barra-voto[data-ev="contado"] { border-color: var(--lima); }
+.barra-voto[data-ev="aqui"] .barra-sello, .barra-voto[data-ev="contado"] .barra-sello { color: var(--tinta); background: var(--lima); border: 0; }
+.barra-voto[data-ev="otro"] { border-color: var(--turquesa); }
+.barra-voto[data-ev="otro"] .barra-sello { color: var(--tinta); background: var(--turquesa); border: 0; }
+.barra-voto[data-ev="camino"] { border-color: var(--jacaranda); }
+.barra-voto[data-ev="camino"] .barra-sello { color: var(--tinta); background: var(--jacaranda); border: 0; }
+.barra-voto[data-ev="camino"] .barra-sello svg { animation: barra-viaja 0.9s ease-in-out infinite alternate; }
+.barra-voto[data-ev="problema"] { border-color: var(--rosa); }
+.barra-voto[data-ev="problema"] .barra-sello { color: var(--tinta); background: var(--rosa); border: 0; }
+.barra-voto.sellado .barra-sello { animation: barra-sellar 0.5s var(--ease); }
+
+/* Cuántas respuestas te faltan por ver. */
+.barra-cara { position: relative; }
+.barra-jurado[data-nuevas] { border-color: var(--lima); }
+.barra-punto {
+  position: absolute; top: -4px; right: -5px; display: grid; place-items: center; min-width: 19px; height: 19px; padding: 0 4px;
+  color: var(--tinta); background: var(--lima); border-radius: 999px; box-shadow: 0 0 0 2px var(--bg-2); font-size: 0.72rem; font-weight: 800;
+}
+
+/* La guía: un brillo que cruza tres veces el siguiente botón y una chispa que se
+   queda. Con las animaciones en pausa queda solo la chispa. */
+.destello { position: relative; overflow: hidden; }
+.destello::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-130%);
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 244, 228, 0.55) 50%, transparent 62%);
+  animation: destello 2.6s var(--ease) 0.25s 3;
+}
+.barra-voto.destello:not([data-ev="libre"]), .barra-jurado.destello, button.secondary.destello { border-color: var(--gold); }
+.chispa { flex: none; fill: var(--gold); }
+[data-ev="libre"] .chispa, button.destello:not(.secondary):not(.barra-voto):not(.barra-jurado) .chispa { fill: var(--tinta); }
+
+/* Con el teclado abierto la barra estorba a quien escribe: deja su lugar. */
+@media (pointer: coarse) {
+  body:has(:is(textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"])):focus) .barra { visibility: hidden; }
+}
+/* El aviso de la wallet, que en el celular también va abajo, se pone encima. */
+@media (max-width: 700px) { .account-error { bottom: calc(var(--barra) + 8px); } }
+@media (max-width: 339px) { .barra-voto .barra-sello, .barra-jurado .barra-sello { display: none; } }
+/* En pantallas anchas no se estira: queda al centro, al alcance. */
+@media (min-width: 760px) {
+  .barra { left: 50%; right: auto; width: min(46rem, calc(100% - 24px)); translate: -50% 0; padding-inline: 10px; border: 1px solid var(--line); border-bottom: 0; border-radius: 18px 18px 0 0; }
+  .barra::before { inset-inline: 16px; border-radius: 3px; }
+  .barra-dentro { gap: 10px; }
+  .barra-voto, .barra-jurado { padding-inline: 10px; gap: 10px; }
+  .barra-tu { width: 52px; }
+}
+@media print { .barra { display: none; } }
+@media (forced-colors: active) {
+  .barra-voto, .barra-jurado { border: 1px solid ButtonText; }
+  .barra-voto[data-ev="libre"], .destello { outline: 2px solid Highlight; outline-offset: -3px; }
+  .destello::after { display: none; }
+  .barra-punto { border: 1px solid CanvasText; }
+}
+
+@keyframes barra-pulso { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.22); opacity: 0; } }
+@keyframes barra-viaja { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+@keyframes barra-sellar { 0% { transform: scale(1.9) rotate(-18deg); opacity: 0; } 60% { transform: scale(0.92) rotate(3deg); opacity: 1; } 100% { transform: none; } }
+@keyframes destello { 0% { transform: translateX(-130%); } 45%, 100% { transform: translateX(130%); } }
+
+/* ---- Las hojas que abre ---- */
+/* Lo que sigue después de votar (components/LoQueSigue.tsx). */
+.sigue { display: grid; gap: 10px; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+.sigue h3 { margin: 0; font-size: 1.1rem; }
+.sigue > button { width: 100%; min-height: 48px; }
+.sigue .juntos { margin: 0; }
+.sigue .compartir-rapido { margin-top: 0; }
+.sheet-otro { justify-self: start; }
+
+/* Elegir por quién votar (components/VotoRapido.tsx). */
+.elegir-candidato { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.elegir-candidato button { width: 100%; justify-content: flex-start; gap: 12px; min-height: 56px; padding: 6px 14px 6px 8px; text-align: left; border-radius: 14px; }
+.elegir-nombre { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.elegir-votos { flex: none; color: var(--muted); font-weight: 400; }
+button.next-card { width: 100%; justify-content: stretch; justify-items: start; font-weight: 400; text-align: left; box-shadow: none; }
+button.next-card:active { box-shadow: none; }
+
+/* El comentario que te toca (components/HojaDelJurado.tsx). */
+.dicho { display: grid; gap: 8px; padding: 12px 14px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 16px; }
+.dicho p { margin: 0; overflow-wrap: anywhere; }
+.dicho-de { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.dicho-que { padding: 1px 9px; border: 1px solid var(--line-campo); border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+.dicho-mas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
+.dicho-mas > * { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* "Te contestaron": vive en esa misma hoja y solo sale para quien entró. */
+.replied { display: grid; gap: 8px; justify-items: start; padding: 12px 14px; background: var(--panel); border: 1px solid var(--lima); border-radius: 14px; }
+.replied h3 { margin: 0; font-size: 1.05rem; color: var(--lima); }
+.replied ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.replied li { display: grid; }
+.replied li a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.replied-text { color: var(--muted); overflow-wrap: anywhere; }

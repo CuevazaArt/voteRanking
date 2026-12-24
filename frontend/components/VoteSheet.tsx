@@ -1,11 +1,12 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { celebrateConfirmed, celebrateSigned, haptic, prepareParty } from "@/lib/celebrate";
 import { anotar, apuntarAsunto, ESTADO_DE_ESPERA, ESTADOS, esperaDe, otroVoto, vigilarLector, type Estado } from "@/lib/fases";
 import { avisarHoja, seguirVoto, sumarAlVoto, terminarVoto, useEnLinea, useVotoEnCurso, verVoto } from "@/lib/votoEnCurso";
 import { ELECCION_SIN_WALLET, elegir, olvidarEleccion } from "@/lib/eleccion";
 import { Cancelada, conTope } from "@/lib/espera";
 import { displayName, duration, pretty } from "@/lib/explorer";
+import { despertarGuia, empezarGuia, useGuia } from "@/lib/guiaDelVoto";
 import { colorEn } from "@/lib/palette";
 import { conVotos, rivalidad } from "@/lib/rivalidad";
 import { placeShown } from "@/lib/places";
@@ -28,11 +29,13 @@ import EstadoDelVoto from "./EstadoDelVoto";
 import EnlacesDeXaman from "./EnlacesDeXaman";
 import EscenaDelVoto from "./EscenaDelVoto";
 import EsperaDeXaman from "./EsperaDeXaman";
-import { Enlace, useDecir, useTextos } from "./Idioma";
+import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import { CopiarDetalles, EsperaDelVoto, EstadoDelRecorrido } from "./Recorrido";
 import Rico from "./Rico";
 import { FraseDeRivalidad } from "./Rivalidad";
+import LoQueSigue from "./LoQueSigue";
+import { seComento } from "./Voces";
 import VotoEnLaCadena from "./VotoEnLaCadena";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 import { medir } from "./Medicion";
@@ -74,6 +77,8 @@ type Props = {
   visto?(candidate: string, before: WalletStatus): Promise<string | null>;
   /** En qué terminó un pago que quedó en camino, si el lector ya lo sabe. */
   resuelto?: SignExtras["settled"];
+  /** Para votar por otro candidato sin salir: la hoja de la barra vuelve a la lista. */
+  alCambiar?(): void;
   onClose(): void;
 };
 
@@ -90,7 +95,7 @@ const STAGES: { label: "elegir" | "firmar" | "confirmar"; steps: Step[] }[] = [
 // firmar y la fiesta grande cuando la cadena confirma.
 export default function VoteSheet({
   row, rows, galaxy, topic, title, season, seasonEndsAt, status, statusKnown, statusReady = true, now, projectAccount,
-  cooldownSeconds, siguientes = [], colores, confirm, visto, resuelto, onClose,
+  cooldownSeconds, siguientes = [], colores, confirm, visto, resuelto, alCambiar, onClose,
 }: Props) {
   const wallet = useWallet();
   const acercarse = useAlAcercarse();
@@ -100,6 +105,9 @@ export default function VoteSheet({
   const t = todos.voto.hoja;
   const p = todos.permanencia;
   const decir = useDecir();
+  const idioma = useIdioma();
+  const guia = useGuia();
+  const cual = useId();
   const espera = duration(cooldownSeconds, todos.tiempo);
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -137,9 +145,13 @@ export default function VoteSheet({
     // Cerrar la hoja cancela la solicitud sin firmar: no queda una suelta en Xaman.
     if (!candidate) corte.current?.abort();
     if (!candidate && d.open) d.close();
-    avisarHoja(Boolean(candidate));
+    avisarHoja(cual, Boolean(candidate));
   }, [candidate]);
-  useEffect(() => () => avisarHoja(false), []); // si la persona se va a otra página, la tira toma su lugar
+  // Si la persona se va a otra página, aquí ya nadie pinta: la barra sigue el voto firmado.
+  useEffect(() => () => {
+    run.current += 1;
+    avisarHoja(cual, false);
+  }, [cual]);
 
   // Al abrir, al cambiar de paso y al conectar la wallet, el foco va al título:
   // el lector de pantalla lo anuncia y el teclado no se queda en un botón que ya no existe.
@@ -276,7 +288,7 @@ export default function VoteSheet({
       anotar("firmar", "signed");
       anotar("entrar", "waiting for the network");
       apuntarAsunto({ candidate: row.candidate, txid: result.txid, limite, secuencia, comision });
-      seguido = practice ? 0 : seguirVoto({ nombre: name, href: base });
+      seguido = practice ? 0 : seguirVoto({ topic, candidate: row.candidate, nombre: name, href: base });
       if (red) sumarAlVoto(seguido, { red });
       const quieto = vigilarLector();
       if (live()) { setTx(result.txid); setStep("signed"); celebrateSigned(choice.action === "paid" ? choice.number : 1); }
@@ -301,7 +313,11 @@ export default function VoteSheet({
       }
       anotar("contar", !outcome ? "no answer in time" : outcome.accepted ? "counted" : `not counted: ${outcome.reason ?? "unknown"}`);
       terminar(!outcome ? "sin_saber" : outcome.accepted ? "exito" : "no_conto");
-      if (outcome && outcome.accepted) olvidarEleccion(galaxy, topic); // el voto ya cuenta: la elección en espera se cumple
+      if (outcome && outcome.accepted) {
+        olvidarEleccion(galaxy, topic); // el voto ya cuenta: la elección en espera se cumple
+        // Qué hacer después, paso por paso (lib/guiaDelVoto.ts). Con la hoja abierta, espera a que acabe la fiesta.
+        empezarGuia({ galaxy, topic, title, candidate: row.candidate, name, cercanos: siguientes }, { quieta: live(), sinForo: !wallet.available });
+      }
       if (!live()) return;
       if (!outcome) { medir("vote_failed", "late"); return setStep("late"); }
       setVerdict(outcome);
@@ -311,7 +327,7 @@ export default function VoteSheet({
       anotar("celebrar", "shown");
       medir(choice.action === "paid" ? "vote_paid" : "vote_free", choice.action);
       // Con la fiesta encima entra su avatar y sale lo que ganó (MomentoDelFan); al terminar, el Ribbon.
-      void celebrateConfirmed(celebrationPower(outcome), momento.otroVoto()).then(() => { if (live()) setFiestaAcabo(true); });
+      void celebrateConfirmed(celebrationPower(outcome), momento.otroVoto()).then(() => { despertarGuia(topic); if (live()) setFiestaAcabo(true); });
     } catch (err) {
       medir("vote_failed", "error");
       if (err instanceof WalletProblem && err.code === "reconectar") void wallet.resync();
@@ -359,6 +375,16 @@ export default function VoteSheet({
     : null;
   // Al salir hacia otra página, la hoja se cierra: no debe seguir abierta sobre otro tema.
   const salir = () => dialog.current?.close();
+  const queSigue = row && (
+    <LoQueSigue topic={topic} nombre={name} destino={votado} texto={t.compartir(name)} alSalir={salir}
+                alComentar={() => {
+                  // Con el campo para su frase a la vista, ahí mismo; si no, en la hoja del Jury Room.
+                  const campo = dialog.current?.querySelector<HTMLInputElement>(".frase input");
+                  campo?.scrollIntoView({ block: "center" });
+                  campo?.focus();
+                  return Boolean(campo);
+                }} />
+  );
 
   return (
     <dialog
@@ -366,7 +392,11 @@ export default function VoteSheet({
       className={step === "done" ? "sheet sheet-done" : "sheet"}
       aria-labelledby="voto-titulo"
       // La hoja de compartir se abre encima de esta y React sube su cierre hasta aquí: no es el de esta hoja.
-      onClose={(e) => { if (e.target === dialog.current) onClose(); }}
+      onClose={(e) => {
+        if (e.target !== dialog.current) return;
+        corte.current?.abort(); // la solicitud sin firmar se cancela, aunque esta hoja se quite de la página al cerrarla
+        onClose();
+      }}
       onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}
     >
       {row && (
@@ -491,13 +521,12 @@ export default function VoteSheet({
           </div>
           {conDetalles && <CopiarDetalles />}
 
-          {step === "done" && (
-            <CompartirYForo topic={topic} destino={votado} sobre={name} texto={t.compartir(name)} alSalir={salir} />
-          )}
+          {step === "done" && queSigue}
 
           {step === "done" && verdict && (
-            <PremioDelFan momento={momento} galaxy={galaxy} topic={topic} candidate={row.candidate} nombre={name}
-                          practica={Boolean(practice)} alSalir={salir} />
+            <PremioDelFan momento={momento} topic={topic} candidate={row.candidate} nombre={name}
+                          practica={Boolean(practice)} alSalir={salir}
+                          alComentar={() => seComento({ galaxy, topic, title, candidate: row.candidate, name, lang: idioma })} />
           )}
 
           {step === "done" && verdict && (
@@ -617,10 +646,14 @@ export default function VoteSheet({
               </p>
             </section>
           )}
-          {step === "choose" && (
+          {step === "choose" && alCambiar && (
+            <button type="button" className="secondary sheet-otro" onClick={alCambiar}>{todos.acceso.elegir.cambiar}</button>
+          )}
+          {/* Si acaba de votar aquí y volvió a abrir la hoja, lo que sigue continúa donde iba. */}
+          {step === "choose" && (guia?.voto.topic === topic && guia.voto.candidate === candidate ? queSigue : (
             <CompartirYForo topic={topic} destino={base} sobre={name}
                             texto={todos.compartir.textoCandidato(name, title)} alSalir={salir} />
-          )}
+          ))}
 
           {(step === "done" || step === "rejected" || step === "late") && (
             <div className="sheet-actions">

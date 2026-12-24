@@ -20,7 +20,6 @@ import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
 import { medir } from "./Medicion";
 import PiezaDeMision from "./PiezaDeMision";
 import PostuladoImagen from "./PostuladoImagen";
-import { VOZ_NUEVA } from "./Voces";
 import { useWallet } from "./WalletProvider";
 import { rutaDelTema } from "@/lib/rutas";
 
@@ -175,8 +174,10 @@ export function EscenaDelFan({ momento, slug, nombre, color, muestra }: {
 }
 
 /** Lo que ganó con este voto, y el campo para dejarle una frase a su favorito. */
-export function PremioDelFan({ momento, galaxy, topic, candidate, nombre, practica, alSalir, muestra }: {
-  momento: Momento; galaxy: string; topic: string; candidate: string; nombre: string; practica: boolean; alSalir(): void;
+export function PremioDelFan({ momento, topic, candidate, nombre, practica, alComentar, alSalir, muestra }: {
+  momento: Momento; topic: string; candidate: string; nombre: string; practica: boolean; alSalir(): void;
+  /** Ya publicó su frase. */
+  alComentar?(): void;
   /** Para la página de prueba: un fan inventado, sin invitación ni campo para escribir. */
   muestra?: { address: string; apodo: string };
 }) {
@@ -241,7 +242,7 @@ export function PremioDelFan({ momento, galaxy, topic, candidate, nombre, practi
       )}
       {member && (
         <Frase topic={topic} candidate={candidate} nombre={nombre} oculto={Boolean(member.votes_hidden)}
-               alPublicar={momento.ponFrase} alSalir={alSalir} />
+               alPublicar={(texto) => { momento.ponFrase(texto); alComentar?.(); }} alSalir={alSalir} />
       )}
     </>
   );
@@ -277,8 +278,6 @@ function Frase({ topic, candidate, nombre, oculto, alPublicar, alSalir }: {
       medir("comment_post");
       setPublicada(nuevo.id);
       alPublicar(texto.trim());
-      // Las voces junto a cada candidato se vuelven a leer (components/Voces.tsx).
-      window.dispatchEvent(new Event(VOZ_NUEVA));
       setEstado("");
     } catch (err) {
       // Sin servidor de foro no hay dónde publicar: el campo se quita.
