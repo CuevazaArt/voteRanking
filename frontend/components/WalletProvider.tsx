@@ -243,6 +243,15 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     return () => { dejar(); window.removeEventListener("storage", cambio); };
   }, [connector, resync, busy]);
 
+  // Las solicitudes de firma vencidas no se quedan en el navegador.
+  useEffect(() => {
+    void connector.tidy?.(async (txid) => {
+      // Casi nunca hace falta: la API no viaja con todas las páginas por esto.
+      const { fetchVoteVerdict } = await import("@/lib/api");
+      return (await fetchVoteVerdict(chain.id, txid)) !== null;
+    }).catch(() => {});
+  }, [connector, chain]);
+
   const prepare = useCallback(() => {
     connector.prepare?.();
     // El reto se pide antes de tocar el botón: si la página espera al servidor

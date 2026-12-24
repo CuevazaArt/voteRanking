@@ -4,7 +4,10 @@ import type { ChainInfo } from "../chains.ts";
 import { CLAVE_DEL_COMPROBANTE, cuentaDelComprobante, vuelveDeXaman, type Reto } from "../cuenta.ts";
 import { Cancelada, conTope } from "../espera.ts";
 import { atarReto, type Hilo } from "./hiloDeXaman.ts";
-import { enCamino, olvidar, pedirFirma, sigueViva, TOPES, type Firmada, type Opciones, type Payloads, type Pedido } from "./solicitud.ts";
+import {
+  cancelarSueltas, enCamino, olvidar, pedirFirma, revisarVencidas, sigueViva, soltarApuntes, TOPES, vencidasPorRevisar,
+  type Firmada, type Opciones, type Payloads, type Pedido,
+} from "./solicitud.ts";
 import { WalletProblem, type SignedIn, type WalletConnector } from "./types.ts";
 
 const API_KEY = process.env.NEXT_PUBLIC_XAMAN_API_KEY ?? "";
@@ -104,6 +107,7 @@ function leerFlujo(flujo: Flujo): SignedIn {
   const cuenta = flujo.me?.sub ?? cuentaDelComprobante(JSON.stringify({ jwt: flujo.jwt }), Date.now());
   if (!cuenta) throw new WalletProblem("sin_cuenta");
   enMemoria = JSON.stringify({ jwt: flujo.jwt });
+  soltarApuntes(cuenta); // si entró con otra wallet, lo de la anterior no se queda
   return { address: cuenta, receipt: flujo.jwt };
 }
 
@@ -257,6 +261,13 @@ export const xaman: WalletConnector = {
   },
 
   async disconnect() {
+    // Quien use este teléfono después no debe ver la wallet ni el candidato: se
+    // quitan ya, y lo que siga abierto en Xaman se cancela sin hacer esperar.
+    const jwt = comprobanteGuardado();
+    const sueltas = soltarApuntes(null);
+    if (jwt && sueltas.length) {
+      void cargarSdk().then((m) => cancelarSueltas(new m.XummSdkJwt(jwt).payload, sueltas)).catch(() => {});
+    }
     await xumm?.logout();
     this.forget?.();
   },
@@ -276,6 +287,13 @@ export const xaman: WalletConnector = {
   pendingVote(cuenta) {
     const e = enCamino("voto");
     return e?.voto && e.cuenta === cuenta && sigueViva(e) ? { ...e.voto, amount: e.monto } : null;
+  },
+
+  async tidy(contado) {
+    const vencidas = vencidasPorRevisar(cuentaDelComprobante(guardado(), Date.now()));
+    const jwt = comprobanteGuardado();
+    if (!jwt || !vencidas.length) return;
+    await revisarVencidas(new (await cargarSdk()).XummSdkJwt(jwt).payload, vencidas, contado);
   },
 
   voteSettled() {

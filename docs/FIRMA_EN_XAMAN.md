@@ -20,6 +20,9 @@ En un Android de verdad, la hoja del voto se quedó tres veces sin salida. Las c
 4. **Nunca dos solicitudes vivas del mismo pago** (`lib/wallets/solicitud.ts`). La que está en camino se apunta en el navegador (`vr-solicitud:voto`, `vr-solicitud:apoyo`). Antes de crear otra se mira qué pasó con ella: firmada, ese es el voto; abierta e igual, se retoma; abierta y distinta, se cancela; sin respuesta, no se pide otra hasta que venza.
 5. **Recargar retoma** el voto que estaba a medio firmar.
 
+6. **No queda rastro en un teléfono compartido.** El apunte lleva la wallet y el candidato. Al salir, al borrar la cuenta o al entrar con otra wallet se quitan enseguida, y la solicitud abierta se cancela en Xaman. Si todavía se puede firmar, quedan solo su número y el monto hasta que venza, para no pedir dos pagos.
+7. **Lo vencido se borra al cargar el sitio.** Si se había firmado, primero se comprueba que el lector ya cuenta el voto. Pasada una hora se borra siempre.
+
 ## 3. Lo que no cambió
 
 - **Una sola firma** para conectar y entrar, con su reto de un solo uso y su caducidad.

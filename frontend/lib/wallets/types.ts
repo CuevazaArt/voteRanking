@@ -86,6 +86,9 @@ export type WalletConnector = {
   signVote(req: VoteRequest, onPrompt?: (prompt: SignPrompt) => void, extras?: SignExtras): Promise<SignResult>;
   // El voto que esta cuenta dejó en camino en este navegador, para retomarlo.
   pendingVote?(account: string): (VoteTarget & { amount: number }) | null;
+  // Al cargar el sitio: borra de este navegador las solicitudes vencidas.
+  // `counted` dice si el lector ya cuenta un pago.
+  tidy?(counted: (txid: string) => Promise<boolean>): Promise<void>;
   // El lector ya dio su veredicto: el voto deja de estar en camino.
   voteSettled?(): void;
   // Firma una transacción SIN enviarla y devuelve la transacción firmada en
