@@ -1,0 +1,1976 @@
+{
+ "_nota": "El catálogo fundador, traducido. Borrador sin revisión nativa: el equipo lo corrige o lo aprueba en Moderación. Lo que no está aquí se escribe igual que en inglés (nombres propios).",
+ "model": "Claude (borrador del 2026-12-17, sin revisión nativa)",
+ "source_lang": "en",
+ "reviewed": {},
+ "texts": {
+  "Which category matters most to you?": {
+   "ja": "どのカテゴリがいちばん大事？"
+  },
+  "Every category holds its own topics. Here the categories compete with each other, and whichever finishes on top wins the season.": {
+   "ja": "カテゴリごとにそれぞれのテーマがあります。ここではカテゴリ同士が競い、1位で終えたカテゴリがシーズンの優勝です。"
+  },
+  "Languages": {
+   "ja": "言語"
+  },
+  "The craft of programming": {
+   "ja": "プログラミングという技"
+  },
+  "Blockchain ideas": {
+   "ja": "ブロックチェーンのアイデア"
+  },
+  "History of computing": {
+   "ja": "コンピューターの歴史"
+  },
+  "Programming languages": {
+   "ja": "プログラミング言語"
+  },
+  "Systems languages": {
+   "ja": "システム言語"
+  },
+  "Web languages": {
+   "ja": "Web言語"
+  },
+  "Functional languages": {
+   "ja": "関数型言語"
+  },
+  "General-purpose languages": {
+   "ja": "汎用言語"
+  },
+  "Veteran languages": {
+   "ja": "古参の言語"
+  },
+  "Smart contract languages": {
+   "ja": "スマートコントラクト言語"
+  },
+  "Tools": {
+   "ja": "ツール"
+  },
+  "Programmer culture": {
+   "ja": "プログラマー文化"
+  },
+  "Cryptography": {
+   "ja": "暗号"
+  },
+  "Consensus": {
+   "ja": "コンセンサス"
+  },
+  "Crypto culture": {
+   "ja": "クリプト文化"
+  },
+  "Machines": {
+   "ja": "マシン"
+  },
+  "Algorithms": {
+   "ja": "アルゴリズム"
+  },
+  "Data structures": {
+   "ja": "データ構造"
+  },
+  "C family": {
+   "ja": "C言語ファミリー"
+  },
+  "Elegance": {
+   "ja": "エレガントさ"
+  },
+  "Execution speed": {
+   "ja": "実行速度"
+  },
+  "Readability": {
+   "ja": "読みやすさ"
+  },
+  "Dread": {
+   "ja": "恐ろしさ"
+  },
+  "C": {
+   "ja": "C言語"
+  },
+  "Little more than the machine, and nothing less. Half a century holding up the world without asking for thanks.": {
+   "ja": "機械にいちばん近く、それでいて何ひとつ欠けていない。感謝を求めずに、半世紀も世界を支えてきた。"
+  },
+  "A cathedral that is never finished: every new standard adds a tower, and no one knows all its doors.": {
+   "ja": "決して完成しない大聖堂。新しい規格が出るたびに塔が増え、すべての扉を知る者はいない。"
+  },
+  "A stern guardian at memory's gate: whatever it argues with you about today won't break tomorrow.": {
+   "ja": "メモリの門に立つ厳しい門番。今日あなたと言い争ったことは、明日壊れない。"
+  },
+  "Pack light and get going. Simplicity as a courtesy among everyone who shares the code.": {
+   "ja": "荷物は軽く、さあGo。シンプルさは、コードを分かち合うみんなへの礼儀。"
+  },
+  "Nothing hidden, nothing extra: a young blade that wants to see the machine laid bare.": {
+   "ja": "隠しごとなし、余計なものなし。マシンをむき出しのまま見たがる、若い刃。"
+  },
+  "It reads almost the way you think. The common tongue where science, the web and curiosity shake hands.": {
+   "ja": "考えるのとほとんど同じように読める。科学とWebと好奇心が握手する共通語。"
+  },
+  "Born in ten days, it learned to run everywhere. Chaotic, ubiquitous, impossible not to love a little.": {
+   "ja": "わずか10日で生まれ、どこででも走れるようになった。混沌として、どこにでもいて、ちょっと愛さずにはいられない。"
+  },
+  "A vine on a trellis: the same drive, but every branch declares what it is before it grows.": {
+   "ja": "支柱に絡むつる。勢いは同じでも、どの枝も伸びる前に自分が何者かを宣言する。"
+  },
+  "Pronounced dead a thousand times, it still serves much of the web, holding no grudges and taking no breaks.": {
+   "ja": "千回も死を宣告されながら、今もWebの多くを支えている。恨みも持たず、休みも取らず。"
+  },
+  "It travels inside its own virtual machine and feels at home anywhere. Ceremonious and sturdy, like paperwork done right.": {
+   "ja": "自前の仮想マシンに乗って旅をし、どこでもくつろげる。きちんと整った書類仕事のように、儀礼的で頑丈。"
+  },
+  "It began as an echo and found its own voice: tidy order, fine tools and a note that stays sharp.": {
+   "ja": "こだまとして始まり、自分の声を見つけた。整った秩序、すぐれた道具、いつまでもシャープな音色。"
+  },
+  "Functions as clear as glass. Nothing here ever changes, and yet learning it changes you.": {
+   "ja": "ガラスのように澄んだ関数。ここでは何ひとつ変わらないのに、学ぶとあなたが変わる。"
+  },
+  "Parentheses within parentheses, like a secret that explains itself. The grandparent who still dreams the farthest.": {
+   "ja": "カッコの中にカッコ、まるで自分で自分を説明する秘密。今もだれより遠くを夢見る長老。"
+  },
+  "A thousand tiny processes that fall and pick themselves back up. The calm of knowing failure is part of the plan.": {
+   "ja": "倒れては自分で起き上がる、何千もの小さなプロセス。失敗も計画のうちだと知っている落ち着き。"
+  },
+  "Here code is a commitment: what is signed stays written, and every slip is paid for in plain sight.": {
+   "ja": "ここではコードが約束になる。署名したものは書き残され、どんなつまずきも衆人環視のもとで支払うことになる。"
+  },
+  "The pioneer that taught the machine to read formulas, back in 1957. It still computes the weather and the stars.": {
+   "ja": "1957年、機械に数式の読み方を教えた先駆者。今も天気と星々を計算している。"
+  },
+  "An old clerk who never missed a day of work. Retired in speech after speech, it keeps balancing the world's books.": {
+   "ja": "一日も仕事を休まなかった老事務員。何度スピーチで引退を告げられても、世界の帳簿を合わせ続けている。"
+  },
+  "Assembly": {
+   "ja": "アセンブリ言語"
+  },
+  "No interpreters, no small talk: speaking to the silicon almost in its own tongue, one instruction at a time.": {
+   "ja": "通訳なし、世間話なし。命令ひとつずつ、ほとんどシリコン自身の言葉で話しかける。"
+  },
+  "A language spoken with the hands. Getting in is easy; the real legend is knowing how to get out.": {
+   "ja": "手で話す言語。入るのは簡単、本当の伝説は抜け出し方を知っていること。"
+  },
+  "Old-school craft in a new workshop: the same dance of keys, now under modern lights.": {
+   "ja": "新しい工房に移った、昔ながらの職人技。同じキーの舞を、今どきの照明の下で。"
+  },
+  "It isn't an editor: it's a world where, incidentally, you can also edit text.": {
+   "ja": "エディタではない。ついでにテキストも編集できる、ひとつの世界だ。"
+  },
+  "Small, honest, always at hand. The instructions sit at the bottom of the screen and nobody gets lost.": {
+   "ja": "小さくて、正直で、いつもすぐそばに。使い方は画面の下に書いてあって、だれも迷わない。"
+  },
+  "Select first, act second. A young spiral that learned from its elders.": {
+   "ja": "まず選んで、それから動く。先輩たちから学んだ、若いらせん。"
+  },
+  "The standard editor. It answers every mistake with a single question mark and trusts you to know why.": {
+   "ja": "標準エディタ。どんなまちがいにも「?」ひとつで答え、理由はあなたが分かっていると信じている。"
+  },
+  "The big town square with room for everyone: whatever you need, some stall already has an extension for it.": {
+   "ja": "だれもが集える大きな広場。何が必要でも、どこかの屋台にもう拡張機能がある。"
+  },
+  "A forest nobody planted alone. It grows in phones, in servers and in the stubbornness of those who share it.": {
+   "ja": "ひとりで植えた者のいない森。スマホにも、サーバーにも、そしてそれを分かち合う人たちの意地の中にも育っている。"
+  },
+  "A well-built house that comes with its manual: here everything is exactly where it should be.": {
+   "ja": "取扱説明書つきの、しっかり建てられた家。ここでは何もかもが、あるべき場所にある。"
+  },
+  "Locked down out of the box, and on principle. It prefers one well-bolted door to a hundred showy windows.": {
+   "ja": "最初から、そして信念として、しっかり施錠。見栄えのいい窓百枚より、がっちりボルトで留めた扉一枚を選ぶ。"
+  },
+  "A polished showcase on Unix foundations. Everything in its place, and a terminal for those who know where to look.": {
+   "ja": "Unixの土台に建つ、磨き上げられたショーケース。すべてがあるべき場所にあり、分かる人にはターミナルもある。"
+  },
+  "Almost everyone's desktop. Between reboots and nostalgia, it's where most of us learned to click.": {
+   "ja": "ほとんどみんなのデスクトップ。再起動と懐かしさのあいだで、多くの人がクリックを覚えた場所。"
+  },
+  "The future that came too late: here truly everything is a file, and almost nobody came to see it.": {
+   "ja": "来るのが遅すぎた未来。ここでは本当にすべてがファイル。なのに、見に来た人はほとんどいなかった。"
+  },
+  "A tree of histories where nothing is ever truly lost, even when the branch is hard to find.": {
+   "ja": "何ひとつ本当に失われることのない、歴史の木。たとえその枝が見つけにくくても。"
+  },
+  "Its command is hg, the chemical symbol for quicksilver. Swift, fluid, fewer scares, and a loyal crowd that stays.": {
+   "ja": "コマンドはhg、水銀の元素記号。すばやく、なめらかで、ひやりとすることが少なく、離れない忠実なファンがいる。"
+  },
+  "One truth, kept at the center, every change numbered in turn. As orderly as a notary's archive.": {
+   "ja": "真実はひとつ、中央に保管し、変更には順番に番号をふる。公証人の書庫のように整然と。"
+  },
+  "Everything in one file: the code, its history, even its conversations, like an insect caught in amber.": {
+   "ja": "すべてをひとつのファイルに。コードも、その歴史も、会話さえも。琥珀に閉じ込められた虫のように。"
+  },
+  "A pioneer of shared repositories. Today a memory; back then, how a whole generation kept from stepping on each other's work.": {
+   "ja": "共有リポジトリの先駆け。今は思い出だが、当時はひとつの世代がおたがいの仕事を踏まないための方法だった。"
+  },
+  "The “final_final_v2” folder": {
+   "ja": "「最終_最終_v2」フォルダ"
+  },
+  "Version control for the people: now_for_real, this_is_the_one, definitive_3. We've all been there.": {
+   "ja": "庶民のためのバージョン管理。「最終_本当に最終」「これで確定」「完成版3」。だれもが通ってきた道。"
+  },
+  "Tabs": {
+   "ja": "タブ"
+  },
+  "One key and whatever width you like. Freedom fits in one invisible character.": {
+   "ja": "キーひとつで、幅はお好みで。自由は、目に見えない一文字に収まる。"
+  },
+  "Two spaces": {
+   "ja": "スペース2つ"
+  },
+  "Barely one step inward. For those who nest deeply and don't want to fall off the screen.": {
+   "ja": "ほんの一歩だけ内側へ。深く入れ子にしても、画面からはみ出したくない人のために。"
+  },
+  "Four spaces": {
+   "ja": "スペース4つ"
+  },
+  "The middle ground turned habit: neither cramped nor wasteful, the step almost everyone takes.": {
+   "ja": "習慣になった中庸。窮屈でもむだでもない、ほとんどだれもが踏む歩幅。"
+  },
+  "Eight spaces": {
+   "ja": "スペース8つ"
+  },
+  "Indentation with a long stride. If your code no longer fits, maybe it has too many levels.": {
+   "ja": "大股のインデント。コードが収まらなくなったなら、階層が多すぎるのかも。"
+  },
+  "The off-by-one error": {
+   "ja": "off-by-oneエラー"
+  },
+  "You counted right, almost. The loop ran once too often or once too few, and that's where the monster lives.": {
+   "ja": "数え方は正しかった、ほとんどは。ループが一回多いか一回少ないか、怪物はそこに棲んでいる。"
+  },
+  "The null pointer": {
+   "ja": "ヌルポインタ"
+  },
+  "Pointing at nothing and asking it to answer. Its own inventor priced the mistake at a billion dollars, and it's still collecting interest.": {
+   "ja": "何もないものを指して、返事を求める。生みの親自身がその過ちを10億ドルと見積もり、今も利息は増え続けている。"
+  },
+  "The race condition": {
+   "ja": "競合状態（レースコンディション）"
+  },
+  "Two threads reach the same door at the same time. Sometimes one gets through, sometimes the other, sometimes disaster.": {
+   "ja": "ふたつのスレッドが、同時に同じ扉にたどり着く。通るのはこっちのときもあれば、あっちのときも、大惨事のときもある。"
+  },
+  "The memory leak": {
+   "ja": "メモリリーク"
+  },
+  "Drop by drop, without a sound. One day the program asks for a little more and there's nothing left.": {
+   "ja": "一滴ずつ、音もなく。ある日プログラムがもう少しだけ欲しがると、もう何も残っていない。"
+  },
+  "The heisenbug": {
+   "ja": "ハイゼンバグ"
+  },
+  "It exists until you look at it. Attach the debugger and it dissolves with a smile.": {
+   "ja": "見るまでは、たしかにいる。デバッガをつないだとたん、にっこり笑って消えてしまう。"
+  },
+  "Time zones": {
+   "ja": "タイムゾーン"
+  },
+  "Time isn't a line: it's a patchwork map of daylight saving rules and their exceptions.": {
+   "ja": "時間は一本の線ではない。サマータイムの規則と、その例外を継ぎはぎした地図だ。"
+  },
+  "“It works on my machine”": {
+   "ja": "「私の環境では動きます」"
+  },
+  "The phrase that closes the ticket and opens the tragedy. This bug only lives far from home.": {
+   "ja": "チケットを閉じ、悲劇の幕を開けるひと言。このバグは、家から遠く離れた場所にだけ棲んでいる。"
+  },
+  "The buffer overflow": {
+   "ja": "バッファオーバーフロー"
+  },
+  "One glass, too much water, and what spills lands exactly where it shouldn't.": {
+   "ja": "コップひとつに、水が多すぎる。こぼれた分は、ちょうど落ちてはいけない場所に落ちる。"
+  },
+  "Explaining it to the rubber duck": {
+   "ja": "ラバーダックに説明する"
+  },
+  "You walk it through step by step and, mid-sentence, you answer your own question. The duck never fails.": {
+   "ja": "一歩ずつ説明していくと、話の途中で自分の質問に自分で答えている。アヒルは決して外さない。"
+  },
+  "Print statements everywhere": {
+   "ja": "あちこちにprint文を仕込む"
+  },
+  "“Got here.” “Now here.” Breadcrumbs in the console, all the way to the witch's house.": {
+   "ja": "「ここまで来た」「次はここ」。コンソールに落としたパンくずをたどって、魔女の家まで。"
+  },
+  "The debugger": {
+   "ja": "デバッガ"
+  },
+  "Freezing time and walking among the variables, one step at a time, flashlight in hand.": {
+   "ja": "時間を止めて、変数のあいだを歩く。懐中電灯を片手に、一歩ずつ。"
+  },
+  "Sleeping on it": {
+   "ja": "ひと晩寝かせる"
+  },
+  "The bug is still there at dawn, but you're not the same person. Sometimes the fix arrives in a dream.": {
+   "ja": "夜が明けてもバグはそこにいる。でも、あなたはもう同じ人ではない。答えが夢の中でやって来ることもある。"
+  },
+  "Reading the code calmly": {
+   "ja": "落ち着いてコードを読む"
+  },
+  "No magic, no shortcuts: sitting down and reading what it says, not what you thought you wrote.": {
+   "ja": "魔法も近道もなし。座って、書いたつもりのことではなく、書いてあることを読む。"
+  },
+  "Asking a colleague": {
+   "ja": "同僚に聞く"
+  },
+  "Two pairs of eyes catch what one misses. And the answer almost always begins with “Have you tried…?”": {
+   "ja": "ふたりの目なら、ひとりが見逃したものに気づく。そして答えはたいてい「〜は試してみた？」で始まる。"
+  },
+  "Deleting it all and starting over": {
+   "ja": "全部消して最初から書き直す"
+  },
+  "Scorched earth and a blank page. This time it'll come out right, we tell ourselves every time.": {
+   "ja": "焦土と白紙。今度こそうまくいく、と毎回自分に言い聞かせる。"
+  },
+  "Coffee": {
+   "ja": "コーヒー"
+  },
+  "Black fuel of the small hours. For generations it has turned sleep into lines of code.": {
+   "ja": "深夜の黒い燃料。何世代にもわたって、眠気をコードの行に変えてきた。"
+  },
+  "Tea": {
+   "ja": "お茶"
+  },
+  "Calm that also compiles. For those who prefer to think slowly and make fewer mistakes.": {
+   "ja": "コンパイルも通る落ち着き。ゆっくり考えて、まちがいを減らしたい人のために。"
+  },
+  "Mate": {
+   "ja": "マテ茶"
+  },
+  "A Guaraní gift, brewed and passed hand to hand. In the Southern Cone, code runs on yerba and conversation.": {
+   "ja": "グアラニーの人々からの贈りもの。淹れては手から手へと回される。南米南部では、コードはイェルバと会話で動いている。"
+  },
+  "Water": {
+   "ja": "水"
+  },
+  "The sensible choice everyone recommends and few pick. Your body is infrastructure too.": {
+   "ja": "だれもがすすめるのに、選ぶ人は少ない賢い選択。あなたの体もインフラの一部。"
+  },
+  "Horchata": {
+   "ja": "オルチャタ"
+  },
+  "Sweet, ice-cold and with cinnamon: the agua fresca that proves not every commit needs caffeine.": {
+   "ja": "甘くて、キンキンに冷えて、シナモン入り。すべてのコミットにカフェインが要るわけではないと証明するアグア・フレスカ。"
+  },
+  "Hot chocolate": {
+   "ja": "ホットチョコレート"
+  },
+  "Foam whipped with a wooden molinillo for long nights. It warms your hands while the compiler does its thing.": {
+   "ja": "長い夜のために、木のモリニーリョで泡立てて。コンパイラが仕事をするあいだ、手を温めてくれる。"
+  },
+  "Energy drink": {
+   "ja": "エナジードリンク"
+  },
+  "A loan of energy at a high interest rate. The release ships today; the bill arrives tomorrow.": {
+   "ja": "高金利でするエネルギーの前借り。リリースは今日、請求書は明日届く。"
+  },
+  "“Legacy code”": {
+   "ja": "「レガシーコード」"
+  },
+  "Nobody knows who wrote it or why it works. All anyone knows is that everything depends on it.": {
+   "ja": "だれが書いたのか、なぜ動くのか、だれも知らない。分かっているのは、すべてがそれに頼っていることだけ。"
+  },
+  "“I'll deploy on Friday”": {
+   "ja": "「金曜にデプロイします」"
+  },
+  "Courage or recklessness: decided on Saturday, before dawn, with the phone ringing.": {
+   "ja": "勇気か無謀か。決着は土曜の夜明け前、鳴り響くスマホとともに。"
+  },
+  "“It's a small change”": {
+   "ja": "「ちょっとした修正です」"
+  },
+  "One line, they said. Three days later, the line has a full name and a follow-up meeting.": {
+   "ja": "一行だけ、と言っていた。三日後、その一行には立派な名前と、次回の打ち合わせがついている。"
+  },
+  "“Got five minutes?”": {
+   "ja": "「ちょっと5分いい？」"
+  },
+  "It's never five. The shortest question for the longest afternoon.": {
+   "ja": "5分で終わったためしはない。いちばん短い質問で、いちばん長い午後。"
+  },
+  "“It works, don't touch it”": {
+   "ja": "「動いてるなら触るな」"
+  },
+  "Ancient wisdom engraved over the servers: what mystery holds up, let no one refactor.": {
+   "ja": "サーバーの上に刻まれた古の知恵。謎が支えているものを、だれもリファクタリングしてはならない。"
+  },
+  "“We're going to migrate”": {
+   "ja": "「移行します」"
+  },
+  "Four words, two systems running side by side, and an “almost there” that keeps celebrating birthdays.": {
+   "ja": "たったひと言と、並んで動き続けるふたつのシステム、そして毎年誕生日を迎える「もうすぐ終わります」。"
+  },
+  "The hash function": {
+   "ja": "ハッシュ関数"
+  },
+  "A whole text boiled down to a fingerprint. Change a single comma and the fingerprint becomes a stranger.": {
+   "ja": "文章まるごとを、ひとつの指紋に煮詰める。カンマをひとつ変えるだけで、指紋は赤の他人になる。"
+  },
+  "The digital signature": {
+   "ja": "デジタル署名"
+  },
+  "Only you could have signed it; anyone can check it. Proof of authorship with no notary in the middle.": {
+   "ja": "署名できたのはあなただけ、確かめるのはだれにでもできる。公証人を介さない、作者の証明。"
+  },
+  "The Merkle tree": {
+   "ja": "マークルツリー"
+  },
+  "From thousands of leaves, a single root. One look at it tells you whether anyone touched the forest.": {
+   "ja": "何千枚もの葉から、たったひとつの根へ。それをひと目見れば、だれかが森に手を触れたかどうかが分かる。"
+  },
+  "The elliptic curve": {
+   "ja": "楕円曲線"
+  },
+  "A smooth line on the plane where adding is easy and retracing your steps is all but impossible.": {
+   "ja": "平面上のなめらかな線。足し算は簡単なのに、来た道を引き返すのはほとんど不可能。"
+  },
+  "The zero-knowledge proof": {
+   "ja": "ゼロ知識証明"
+  },
+  "Proving you know the secret without saying a single word of it. Magic with math inside.": {
+   "ja": "秘密をひと言も明かさずに、それを知っていると証明する。中身が数学でできた魔法。"
+  },
+  "Multisignature": {
+   "ja": "マルチシグ"
+  },
+  "Several keys, a single door. No hand alone decides what belongs to everyone.": {
+   "ja": "鍵はいくつも、扉はひとつ。みんなのものを、だれかひとりの手だけで決めることはできない。"
+  },
+  "Public-key cryptography": {
+   "ja": "公開鍵暗号"
+  },
+  "A padlock you give away open and a key that never leaves your pocket. That's how two strangers talk.": {
+   "ja": "開けたまま人に渡す南京錠と、決してポケットから出さない鍵。こうして見知らぬふたりが語り合う。"
+  },
+  "Proof of work": {
+   "ja": "プルーフ・オブ・ワーク"
+  },
+  "Truth earned by effort: anyone who wants to rewrite history must sweat through every page of it.": {
+   "ja": "汗で勝ち取る真実。歴史を書き換えたい者は、そのすべてのページに汗を流さなければならない。"
+  },
+  "Proof of stake": {
+   "ja": "プルーフ・オブ・ステーク"
+  },
+  "Those who leave a pledge look after the house more carefully. Agreement rests on what each one has at stake.": {
+   "ja": "担保を預けた者は、家をより大切に守る。合意は、それぞれが賭けているものの上に成り立つ。"
+  },
+  "Validator-list consensus": {
+   "ja": "バリデーターリスト方式のコンセンサス"
+  },
+  "Known voices listening to one another. Round after round, agreement arrives in seconds.": {
+   "ja": "顔の知れた声どうしが、互いに耳を傾ける。ラウンドを重ねて、数秒で合意にたどり着く。"
+  },
+  "Byzantine fault tolerance": {
+   "ja": "ビザンチン障害耐性"
+  },
+  "Even if a few generals lie, the army agrees on the hour, as long as the traitors are fewer than a third.": {
+   "ja": "将軍の何人かが嘘をついても、裏切り者が三分の一未満なら、軍は攻撃の時刻に合意できる。"
+  },
+  "Proof of authority": {
+   "ja": "プルーフ・オブ・オーソリティ"
+  },
+  "Few signers, names in plain view. Each one's reputation is what stays as collateral.": {
+   "ja": "署名者は少なく、名前は丸見え。担保として残るのは、それぞれの評判。"
+  },
+  "The directed acyclic graph": {
+   "ja": "有向非巡回グラフ（DAG）"
+  },
+  "No single line: each transaction rests on earlier ones and history is woven like a net.": {
+   "ja": "一本の線ではない。どの取引も前の取引の上に乗り、歴史は網のように編まれていく。"
+  },
+  "A 2013 forum typo that became a creed: holding on through every storm without glancing at the chart.": {
+   "ja": "2013年の掲示板の打ちまちがいが、信条になった。チャートに目もくれず、どんな嵐も握りしめて耐え抜くこと。"
+  },
+  "Two letters to say good morning. The shortest greeting of the most sleepless community.": {
+   "ja": "おはようを伝える、たった二文字。いちばん眠らないコミュニティの、いちばん短いあいさつ。"
+  },
+  "“We're all gonna make it.” Optimism in capital letters, in chorus and against all evidence.": {
+   "ja": "「We're all gonna make it」――みんなきっとうまくいく。声をそろえた全力の楽観、あらゆる証拠に逆らって。"
+  },
+  "“Not your keys, not your coins”": {
+   "ja": "「自分の鍵でなければ、自分のコインではない」"
+  },
+  "The first commandment of self-custody: whatever you don't hold yourself, luck holds for you.": {
+   "ja": "セルフカストディの第一の掟。自分で持っていないものは、運が代わりに持っている。"
+  },
+  "“wen”": {
+   "ja": "「wen」"
+  },
+  "When? The eternal question, misspelled on purpose and never answered with a date.": {
+   "ja": "「いつ？」。わざとつづりをまちがえた永遠の問い。日付で答えが返ってきたことはない。"
+  },
+  "“Few understand”": {
+   "ja": "「わかる人にはわかる」"
+  },
+  "The phrase that turns any hunch into prophecy. Understanding is optional; nodding along is not.": {
+   "ja": "どんな思いつきも予言に変えてしまうひと言。理解するかは自由、うなずくのはお約束。"
+  },
+  "“To the moon”": {
+   "ja": "「To the moon（月まで）」"
+  },
+  "Official destination of every hope. One-way ticket; the return trip isn't in the brochure.": {
+   "ja": "あらゆる期待の公式目的地。片道切符で、帰りの便はパンフレットに載っていない。"
+  },
+  "Losing the recovery phrase": {
+   "ja": "リカバリーフレーズをなくす"
+  },
+  "Twelve words on a piece of paper nobody can find anymore. The door is still there; the key isn't.": {
+   "ja": "紙に書いた12の単語。その紙が、もうどこにも見つからない。扉はまだそこにあるのに、鍵がない。"
+  },
+  "Sending to the wrong address": {
+   "ja": "まちがったアドレスに送る"
+  },
+  "One character off and a button with no way back. The chain doesn't know “sorry, my mistake”.": {
+   "ja": "一文字ちがいと、後戻りできないボタン。チェーンは「ごめん、まちがえた」を知らない。"
+  },
+  "Forgetting the destination tag": {
+   "ja": "宛先タグを忘れる"
+  },
+  "It reached the right building, but without the apartment number. And the doorman isn't answering.": {
+   "ja": "正しい建物には着いた。でも部屋番号がない。そして管理人さんは応答しない。"
+  },
+  "Signing on a fake site": {
+   "ja": "偽サイトで署名する"
+  },
+  "It looked identical. One letter changed in the address, and your signature went straight to the thief.": {
+   "ja": "見た目はそっくりだった。アドレスの一文字が変わっていて、あなたの署名はまっすぐ泥棒のもとへ。"
+  },
+  "Paying more in fees than you sent": {
+   "ja": "送った額より高い手数料を払う"
+  },
+  "Sending one coin and paying three for the trip. The network was full and you were in a hurry.": {
+   "ja": "コイン1枚を送るのに、運賃が3枚。ネットワークは混んでいて、あなたは急いでいた。"
+  },
+  "Keeping your key in a screenshot": {
+   "ja": "鍵をスクリーンショットで保存する"
+  },
+  "The treasure key among cat photos and grocery receipts, backed up in someone else's cloud.": {
+   "ja": "宝の鍵が、猫の写真とスーパーのレシートにまじって、だれかのクラウドにバックアップされている。"
+  },
+  "The abacus": {
+   "ja": "そろばん"
+  },
+  "Beads slid by fingertips. Millennia before silicon, we were already thinking by moving stones.": {
+   "ja": "指先で弾く玉。シリコンの何千年も前から、私たちは石を動かして考えていた。"
+  },
+  "The Jacquard loom": {
+   "ja": "ジャカード織機"
+  },
+  "Punched cards that dictated flowers to silk. That's where thread learned to obey a program.": {
+   "ja": "絹に花を描くよう命じたパンチカード。糸がプログラムに従うことを覚えたのは、ここだった。"
+  },
+  "The Analytical Engine": {
+   "ja": "解析機関"
+  },
+  "Babbage never got to build it, yet it already held everything: memory, a mill for calculating, and a brass dream.": {
+   "ja": "バベッジはついに完成させられなかった。それでもすべてがそこにあった。記憶装置、計算のための「ミル」、そして真鍮の夢。"
+  },
+  "The Turing machine": {
+   "ja": "チューリングマシン"
+  },
+  "An infinite tape and a head that reads and writes. It doesn't exist, and every machine that does fits inside it.": {
+   "ja": "無限のテープと、読み書きするヘッド。存在しないのに、存在するすべての機械がその中に収まる。"
+  },
+  "A whole room of glowing tubes, out-calculating anyone alive. One of electronics' first great roars, in 1945.": {
+   "ja": "光る真空管で埋め尽くされた部屋ひとつ。生きているだれよりも速く計算した。1945年、エレクトロニクスが最初にあげた大きな咆哮のひとつ。"
+  },
+  "The transistor": {
+   "ja": "トランジスタ"
+  },
+  "A switch with no moving parts. Multiplied by billions, it thinks.": {
+   "ja": "動く部品のないスイッチ。何十億と集まれば、それは考える。"
+  },
+  "The slide rule": {
+   "ja": "計算尺"
+  },
+  "Logarithms in your shirt pocket. With it, bridges and routes to the Moon were drawn.": {
+   "ja": "胸ポケットの中の対数。これで橋が描かれ、月への航路が引かれた。"
+  },
+  "Euclid's algorithm": {
+   "ja": "ユークリッドの互除法"
+  },
+  "Subtract and subtract again until only what's shared remains. Twenty-three centuries without a line to fix.": {
+   "ja": "引いて、また引いて、共通のものだけが残るまで。二千三百年、一行も直すところがない。"
+  },
+  "The sieve of Eratosthenes": {
+   "ja": "エラトステネスのふるい"
+  },
+  "Cross out the multiples and the primes are what remains, like gold left shining in the prospector's pan.": {
+   "ja": "倍数を消していくと、残るのは素数。砂金掘りの皿に光る金のように。"
+  },
+  "Binary search": {
+   "ja": "二分探索"
+  },
+  "Split the doubt in half, and again. Twenty questions are enough to find a needle among a million.": {
+   "ja": "迷いを半分に、さらに半分に。百万の中から一本の針を見つけるのに、質問は20回で足りる。"
+  },
+  "Quicksort": {
+   "ja": "クイックソート"
+  },
+  "Pick a pivot, divide, repeat. Order is born from disorder, wisely divided.": {
+   "ja": "ピボットを選び、分けて、くり返す。賢く分けられた混沌から、秩序が生まれる。"
+  },
+  "Dijkstra's algorithm": {
+   "ja": "ダイクストラ法"
+  },
+  "Always the nearest node next, never a guess. Your map still leans on that idea to find the way home.": {
+   "ja": "次はいつも、いちばん近いノード。当て推量はしない。あなたの地図アプリも、家への道を探すのに今もこの考えに頼っている。"
+  },
+  "The fast Fourier transform": {
+   "ja": "高速フーリエ変換"
+  },
+  "Every signal is a choir. This is the ear that separates each voice, and does it in time.": {
+   "ja": "どんな信号も合唱だ。これは、ひとつひとつの声を聞き分け、しかも素早くやってのける耳。"
+  },
+  "Gradient descent": {
+   "ja": "勾配降下法"
+  },
+  "Walking down the mountain blind, feeling for the slope. Step by step, that's how machines learn.": {
+   "ja": "目隠しで山を下る。足もとの傾きを探りながら、一歩ずつ。機械はそうやって学ぶ。"
+  },
+  "The array": {
+   "ja": "配列"
+  },
+  "Cells in a row, each with its number. The simplest way to say: I know where everything is.": {
+   "ja": "一列に並んだマス、それぞれに番号。「どこに何があるか、全部分かっている」と言う、いちばんシンプルな方法。"
+  },
+  "The linked list": {
+   "ja": "連結リスト"
+  },
+  "Each link only knows the next one. A line of hands held in the dark.": {
+   "ja": "どの輪も、次の輪のことしか知らない。暗闇でつないだ手の列。"
+  },
+  "The hash table": {
+   "ja": "ハッシュテーブル"
+  },
+  "You ask for a name and it answers instantly, like a librarian with a prodigious memory.": {
+   "ja": "名前を尋ねれば、すぐに答えが返ってくる。驚くべき記憶力をもった司書のように。"
+  },
+  "The binary tree": {
+   "ja": "二分木"
+  },
+  "It grows downward and decides at every branch: left or right. That's how a forest of data is ordered.": {
+   "ja": "下へ向かって育ち、枝分かれのたびに決める。左か、右か。データの森は、そうやって整えられる。"
+  },
+  "The graph": {
+   "ja": "グラフ"
+  },
+  "Points and ties, nothing more. With that you can draw cities, friendships and the whole network.": {
+   "ja": "点と、つながり。それだけ。それで都市も、友情も、ネットワークのすべても描ける。"
+  },
+  "The stack": {
+   "ja": "スタック"
+  },
+  "Last in, first out. Like plates in the cupboard, like the papers piling up on your desk.": {
+   "ja": "最後に入れたものが、最初に出る。食器棚のお皿のように、机に積もっていく書類のように。"
+  },
+  "The heap": {
+   "ja": "ヒープ"
+  },
+  "At the top, always the most important. Just enough order to know who's next.": {
+   "ja": "てっぺんには、いつもいちばん大事なもの。次がだれかを知るのに、ちょうど足りるだけの秩序。"
+  },
+  "What is the best programming language?": {
+   "ja": "最高のプログラミング言語は？"
+  },
+  "The trade's longest-running argument finally gets a scoreboard. Vote for the language you'd defend long after dessert.": {
+   "ja": "この業界でいちばん長く続く論争に、ついにスコアボードが登場。二次会になってもまだ熱く語りたい言語に投票しましょう。"
+  },
+  "What is the most elegant language?": {
+   "ja": "いちばんエレガントな言語は？"
+  },
+  "Saying much with little. Crown the language whose code looks most beautifully written, even if it isn't the one you use every day.": {
+   "ja": "少ない言葉で多くを語る。毎日使う言語でなくてもかまいません。コードがいちばん美しく書ける言語に栄冠を。"
+  },
+  "What is the fastest language?": {
+   "ja": "いちばん速い言語は？"
+  },
+  "When every millisecond counts. Vote for the language that runs fastest once it hits its stride.": {
+   "ja": "1ミリ秒を争うときに。本気を出したとき、いちばん速く走る言語に投票しましょう。"
+  },
+  "What is the most readable language?": {
+   "ja": "いちばん読みやすい言語は？"
+  },
+  "Code gets written once and read for years. Vote for the language you understand at first glance.": {
+   "ja": "コードは一度書かれ、何年も読まれます。ひと目で分かる言語に投票しましょう。"
+  },
+  "What is the most dreaded language?": {
+   "ja": "いちばん恐れられている言語は？"
+  },
+  "The one that steals your sleep, the one nobody wants to inherit. Vote for the language that inspires the most respect, or the most fear.": {
+   "ja": "眠りを奪う言語、だれも引き継ぎたくない言語。いちばん畏敬を、あるいはいちばん恐怖を感じさせる言語に投票しましょう。"
+  },
+  "What is the best code editor?": {
+   "ja": "最高のコードエディタは？"
+  },
+  "The keyboard's oldest holy war. Pick your side and let the votes do the talking.": {
+   "ja": "キーボードの世界で最古の宗教戦争。自分の陣営を選んで、あとは票に語らせましょう。"
+  },
+  "What is the best operating system for coding?": {
+   "ja": "プログラミングに最適なOSは？"
+  },
+  "Where your terminal lives. Vote for the system you'd choose to work in, not the one that came with the machine.": {
+   "ja": "あなたのターミナルが暮らす場所。マシンに最初から入っていたものではなく、自分で選んで使いたいOSに投票しましょう。"
+  },
+  "What is the best version control system?": {
+   "ja": "最高のバージョン管理システムは？"
+  },
+  "Keeping the past without losing the present. Vote for the tool that best looks after everyone's work.": {
+   "ja": "今を失わずに、過去を残す。みんなの仕事をいちばん大切に守ってくれるツールに投票しましょう。"
+  },
+  "Tabs or spaces?": {
+   "ja": "タブか、スペースか？"
+  },
+  "One keystroke or several: the question that has split teams and ended friendships. Here, the votes settle it.": {
+   "ja": "キーを一回押すか、何回か押すか。チームを分裂させ、友情を終わらせてきた問題。ここでは、票が決着をつけます。"
+  },
+  "What is the most fearsome bug?": {
+   "ja": "いちばん恐ろしいバグは？"
+  },
+  "Everyone has met one at three in the morning. Vote for the monster that has haunted you the most.": {
+   "ja": "だれもが午前3時に一度は出会っているはず。いちばん悩まされてきた怪物に投票しましょう。"
+  },
+  "What is the best way to hunt down a bug?": {
+   "ja": "バグを追い詰めるいちばんの方法は？"
+  },
+  "When nothing works, everyone has a ritual. Vote for the one that has truly saved your skin.": {
+   "ja": "何をやってもうまくいかないとき、だれにでも儀式があります。本当に窮地を救ってくれた方法に投票しましょう。"
+  },
+  "What is the programmer's official drink?": {
+   "ja": "プログラマーの公式ドリンクは？"
+  },
+  "There's always something within reach of the keyboard. Vote for what keeps the whole guild switched on.": {
+   "ja": "キーボードの手の届くところには、いつも何かがあるもの。同業者みんなのスイッチを入れ続けているものに投票しましょう。"
+  },
+  "What is the most dreaded phrase in the trade?": {
+   "ja": "この業界でいちばん恐ろしいひと言は？"
+  },
+  "Innocent words that herald a storm. Vote for the one that makes your blood run cold.": {
+   "ja": "嵐の前触れになる、なにげない言葉。いちばん背筋が凍るものに投票しましょう。"
+  },
+  "What is the most elegant cryptographic idea?": {
+   "ja": "いちばんエレガントな暗号のアイデアは？"
+  },
+  "Math that keeps secrets and builds trust between strangers. Vote for the idea that dazzles you most.": {
+   "ja": "秘密を守り、見知らぬ者どうしに信頼を築く数学。いちばん心を奪われるアイデアに投票しましょう。"
+  },
+  "What is the best consensus mechanism?": {
+   "ja": "最高のコンセンサスアルゴリズムは？"
+  },
+  "How thousands of machines that have never met come to agree. Vote for the idea, not for a network or a coin.": {
+   "ja": "一度も会ったことのない何千台ものマシンが、どうやって合意にたどり着くのか。ネットワークや通貨ではなく、アイデアに投票しましょう。"
+  },
+  "What is the most iconic phrase in crypto?": {
+   "ja": "クリプト界隈でいちばん有名なフレーズは？"
+  },
+  "The slang of a community that never logs off. Vote for the phrase that sums it up best.": {
+   "ja": "決してログオフしないコミュニティのスラング。その空気をいちばんよく言い表しているフレーズに投票しましょう。"
+  },
+  "What is the worst crypto nightmare?": {
+   "ja": "クリプトで最悪の悪夢は？"
+  },
+  "Mistakes with no undo button. Vote for the one you fear most and, while you're at it, check your backups.": {
+   "ja": "「元に戻す」ボタンのない失敗。いちばん怖いものに投票して、ついでにバックアップも確認しておきましょう。"
+  },
+  "What is the most legendary machine in computing?": {
+   "ja": "コンピューター史上いちばん伝説的なマシンは？"
+  },
+  "From wooden beads to silicon. Vote for the invention without which none of this would exist.": {
+   "ja": "そろばんの玉からシリコンまで。それがなければ、このどれも存在しなかった発明に投票しましょう。"
+  },
+  "What is the most beautiful algorithm?": {
+   "ja": "いちばん美しいアルゴリズムは？"
+  },
+  "Recipes so clean they read like poems. Vote for the one that made you stop and say “that's beautiful.”": {
+   "ja": "詩のように読めるほど、すっきりしたレシピ。思わず手を止めて「美しい」とつぶやいたものに投票しましょう。"
+  },
+  "What is the best data structure?": {
+   "ja": "最高のデータ構造は？"
+  },
+  "The shapes the world takes to fit inside a machine. Vote for your favorite.": {
+   "ja": "世界がマシンの中に収まるためにとる形。お気に入りに投票しましょう。"
+  },
+  "Science and the cosmos": {
+   "ja": "科学と宇宙"
+  },
+  "Nature": {
+   "ja": "自然"
+  },
+  "Flavors": {
+   "ja": "味わい"
+  },
+  "Shapes, colors and numbers": {
+   "ja": "形・色・数"
+  },
+  "Classical culture": {
+   "ja": "古典文化"
+  },
+  "Everyday life": {
+   "ja": "日々の暮らし"
+  },
+  "Chemistry": {
+   "ja": "化学"
+  },
+  "Astronomy": {
+   "ja": "天文学"
+  },
+  "Fauna": {
+   "ja": "動物"
+  },
+  "Flora": {
+   "ja": "植物"
+  },
+  "Traditional cooking": {
+   "ja": "伝統料理"
+  },
+  "Desserts": {
+   "ja": "デザート"
+  },
+  "Fruits": {
+   "ja": "果物"
+  },
+  "Colors": {
+   "ja": "色"
+  },
+  "Geometry": {
+   "ja": "幾何学"
+  },
+  "Numbers": {
+   "ja": "数"
+  },
+  "Mythology": {
+   "ja": "神話"
+  },
+  "Wonders and ruins": {
+   "ja": "七不思議と遺跡"
+  },
+  "Classic literature": {
+   "ja": "古典文学"
+  },
+  "Classical music": {
+   "ja": "クラシック音楽"
+  },
+  "Time and the calendar": {
+   "ja": "時と暦"
+  },
+  "Sounds": {
+   "ja": "音"
+  },
+  "Metals": {
+   "ja": "金属"
+  },
+  "Gases": {
+   "ja": "気体"
+  },
+  "Planets": {
+   "ja": "惑星"
+  },
+  "Figures in the sky": {
+   "ja": "星座と星々"
+  },
+  "Birds": {
+   "ja": "鳥"
+  },
+  "Mammals": {
+   "ja": "哺乳類"
+  },
+  "Trees": {
+   "ja": "木"
+  },
+  "Flowers": {
+   "ja": "花"
+  },
+  "Intelligence": {
+   "ja": "賢さ"
+  },
+  "Beauty": {
+   "ja": "美しさ"
+  },
+  "Hydrogen": {
+   "ja": "水素"
+  },
+  "First in line and lightest of all. Stars are made of it, and nearly everything else was forged inside them.": {
+   "ja": "周期表の一番乗りで、だれよりも軽い。星はこれでできていて、ほかのほとんどすべては星の中で鍛えられた。"
+  },
+  "Helium": {
+   "ja": "ヘリウム"
+  },
+  "Spotted in the Sun decades before we found it on Earth. It lifts balloons, makes voices squeak and bonds with no one.": {
+   "ja": "地球で見つかる何十年も前に、太陽の中に見つかった。風船を浮かべ、声をへんてこにして、だれとも手を結ばない。"
+  },
+  "Carbon": {
+   "ja": "炭素"
+  },
+  "Graphite in your pencil, diamond in the rock, the backbone of every living thing. The great architect.": {
+   "ja": "鉛筆の中では黒鉛、岩の中ではダイヤモンド、そしてすべての生き物の骨組み。偉大なる建築家。"
+  },
+  "Oxygen": {
+   "ja": "酸素"
+  },
+  "Invisible and urgent. It feeds the fire, rusts the iron and keeps you company with every breath.": {
+   "ja": "目には見えないのに、一刻も欠かせない。火を育て、鉄をさびさせ、ひと息ごとにあなたに寄り添う。"
+  },
+  "Iron": {
+   "ja": "鉄"
+  },
+  "The heart of the planet and the red in your blood, forged in stars that burned out long ago.": {
+   "ja": "惑星の心臓であり、あなたの血の赤。とうの昔に燃え尽きた星の中で鍛えられた。"
+  },
+  "Gold": {
+   "ja": "金"
+  },
+  "It never rusts and never dims. Dust from colliding stars, turned into the symbol of all that lasts.": {
+   "ja": "さびず、くすまず。ぶつかり合った星のかけらが、永遠に続くものの象徴になった。"
+  },
+  "Silver": {
+   "ja": "銀"
+  },
+  "Mirror of the moon. No metal carries a current better or reflects light more clearly.": {
+   "ja": "月の鏡。電気をこれほどよく通し、光をこれほど澄んで映す金属はほかにない。"
+  },
+  "Mercury (element)": {
+   "ja": "水銀"
+  },
+  "The metal that refused to sit still: a liquid mirror, lovely and best handled with care.": {
+   "ja": "じっとしていることを拒んだ金属。液体の鏡は美しく、扱いにはくれぐれもご用心。"
+  },
+  "Silicon": {
+   "ja": "ケイ素"
+  },
+  "Sand that learned to think. From the beach to the chip, the cleverest stone in the world.": {
+   "ja": "考えることを覚えた砂。浜辺からシリコンチップまで、世界一賢い石。"
+  },
+  "Uranium": {
+   "ja": "ウラン"
+  },
+  "Immense power asleep in a heavy nucleus. Light or shadow, depending on the hand that wakes it.": {
+   "ja": "重い原子核に眠る、計り知れない力。光となるか影となるかは、それを目覚めさせる手しだい。"
+  },
+  "Mercury (planet)": {
+   "ja": "水星"
+  },
+  "The swift messenger: it circles the Sun in eighty-eight days, scorched by day and frozen by night.": {
+   "ja": "神々の使者の名にふさわしい俊足。88日で太陽をひと回りし、昼は灼熱、夜は極寒。"
+  },
+  "Venus": {
+   "ja": "金星"
+  },
+  "Evening star and morning star. Under its shining veil it hides a furnace.": {
+   "ja": "宵の明星にして、明けの明星。輝くベールの下に、灼熱の炉を隠している。"
+  },
+  "Earth": {
+   "ja": "地球"
+  },
+  "A blue marble in the dark. As far as we know, the only place where someone asks questions.": {
+   "ja": "闇に浮かぶ青いビー玉。私たちの知るかぎり、だれかが問いを立てる唯一の場所。"
+  },
+  "Mars": {
+   "ja": "火星"
+  },
+  "A red desert of sleeping volcanoes and long-vanished rivers. The neighbor we dream of visiting.": {
+   "ja": "眠る火山と、とうに消えた川の赤い砂漠。いつか訪ねてみたいと夢見るお隣さん。"
+  },
+  "Jupiter": {
+   "ja": "木星"
+  },
+  "A giant of storms. Its Great Red Spot, wider than Earth, has been spinning for nearly two centuries.": {
+   "ja": "嵐の巨人。地球よりも大きな大赤斑は、二百年近くも渦を巻き続けている。"
+  },
+  "Saturn": {
+   "ja": "土星"
+  },
+  "A jewel with rings of ice. So light it would float, if there were a sea to put it in.": {
+   "ja": "氷の環をまとった宝石。水に浮かぶほど軽い。もし浮かべる海があればの話だけれど。"
+  },
+  "Uranus": {
+   "ja": "天王星"
+  },
+  "It rolls along on its side, like someone lying back to watch the stars. Pale blue, distant and calm.": {
+   "ja": "寝そべって星を眺める人のように、横倒しのまま転がっていく。淡い青で、遠く、穏やか。"
+  },
+  "Neptune": {
+   "ja": "海王星"
+  },
+  "Deep blue at the frontier. It was found with pencil and paper before any telescope recognized it.": {
+   "ja": "太陽系の果ての、深い青。望遠鏡で確かめられる前に、紙と鉛筆で見つけられた。"
+  },
+  "Pluto (dwarf planet)": {
+   "ja": "冥王星"
+  },
+  "They took away its title, not its charm. It wears its heart of ice where everyone can see it.": {
+   "ja": "奪われたのは肩書きで、魅力ではない。氷のハートを、だれにでも見える場所に掲げている。"
+  },
+  "Orion": {
+   "ja": "オリオン座"
+  },
+  "The hunter of the sky. Three stars in a row, his belt, are all you need to find him.": {
+   "ja": "夜空の狩人。並んだ三つ星、狩人のベルトさえ見つければ、迷わず会える。"
+  },
+  "The Big Dipper": {
+   "ja": "北斗七星"
+  },
+  "A ladle of seven stars that points north. A compass for sailors and grandparents.": {
+   "ja": "北を指す、七つ星のひしゃく。船乗りと、おじいちゃんおばあちゃんの羅針盤。"
+  },
+  "Cassiopeia": {
+   "ja": "カシオペヤ座"
+  },
+  "A queen seated on a W of stars, circling the pole without falling off her throne.": {
+   "ja": "星のWに腰かけた女王。王座から落ちることなく、天の北極のまわりをめぐる。"
+  },
+  "Scorpius": {
+   "ja": "さそり座"
+  },
+  "A hook of light with a red heart. Antares beats where the scorpion keeps its fire.": {
+   "ja": "赤い心臓をもつ、光の釣り針。さそりが火を宿すところで、アンタレスが脈打つ。"
+  },
+  "The Southern Cross": {
+   "ja": "南十字星"
+  },
+  "Small and precise. Four stars that show sailors which way is south.": {
+   "ja": "小さくて、正確。船乗りに南の方角を教える四つの星。"
+  },
+  "The Pleiades": {
+   "ja": "すばる（プレアデス星団）"
+  },
+  "Seven sisters huddled in a blue cluster, and the planting calendar of half the ancient world.": {
+   "ja": "青い光の中に身を寄せ合う七人の姉妹。古代世界の半分で、種まきの暦でもあった。"
+  },
+  "The Milky Way": {
+   "ja": "天の川"
+  },
+  "A river of light spilled across the dark. It is our home, seen from the inside.": {
+   "ja": "闇にこぼれた光の川。それは私たちのふるさとを、内側から見た姿。"
+  },
+  "Axolotl": {
+   "ja": "ウーパールーパー（アホロートル）"
+  },
+  "A freshwater smile from Xochimilco. It refuses to grow up and can regrow what it loses.": {
+   "ja": "ソチミルコ生まれの、淡水のほほえみ。大人になることを拒み、失ったものをまた生やせる。"
+  },
+  "Octopus": {
+   "ja": "タコ"
+  },
+  "Three hearts, eight arms that think for themselves and no bone to hold it back.": {
+   "ja": "心臓は三つ、自分で考える腕が八本、そして引き止める骨は一本もない。"
+  },
+  "Hummingbird": {
+   "ja": "ハチドリ"
+  },
+  "A jewel that hums. It flies backward, stands still in midair, and many weigh less than a coin.": {
+   "ja": "羽音を奏でる宝石。後ろ向きに飛び、空中でぴたりと止まり、硬貨一枚より軽いものも多い。"
+  },
+  "Tardigrade": {
+   "ja": "クマムシ"
+  },
+  "A water bear the size of a dot. Dried out and curled up, it survives ice, boiling and even the vacuum of space.": {
+   "ja": "点ほどの大きさの「水のクマ」。干からびて丸まれば、氷も沸騰も、宇宙の真空さえ生き延びる。"
+  },
+  "Blue whale": {
+   "ja": "シロナガスクジラ"
+  },
+  "The largest animal known to have ever lived. Its song carries for hundreds of kilometers through the sea.": {
+   "ja": "これまでに知られる中で、史上最大の動物。その歌は海を数百キロ先まで渡っていく。"
+  },
+  "Jaguar": {
+   "ja": "ジャガー"
+  },
+  "Lord of the jungle and the night. It wears the starry sky painted on its coat.": {
+   "ja": "ジャングルと夜の王。星空を描いた毛皮をまとっている。"
+  },
+  "Raven": {
+   "ja": "カラス"
+  },
+  "It uses tools, holds grudges and remembers your face. Wit dressed in black.": {
+   "ja": "道具を使い、恨みを忘れず、あなたの顔を覚えている。黒をまとった知恵。"
+  },
+  "Monarch butterfly": {
+   "ja": "オオカバマダラ"
+  },
+  "Thousands of kilometers on paper wings, toward a forest in Mexico that none of them has ever seen.": {
+   "ja": "紙のような羽で何千キロも。目指すのは、どの一匹も見たことのないメキシコの森。"
+  },
+  "Elephant": {
+   "ja": "ゾウ"
+  },
+  "A long memory and a soft step. It lingers beside its dead, and the whole herd helps raise each calf.": {
+   "ja": "長い記憶と、やわらかな足取り。死んだ仲間のそばにたたずみ、群れのみんなで子どもを育てる。"
+  },
+  "Golden eagle": {
+   "ja": "イヌワシ"
+  },
+  "Queen of the heights. She watches from where no one can climb and drops like lightning on what she has chosen.": {
+   "ja": "高みの女王。だれも登れない場所から見張り、決めた獲物へ稲妻のように舞い降りる。"
+  },
+  "Montezuma cypress": {
+   "ja": "メキシコラクウショウ（アウエウエテ）"
+  },
+  "The old man of the water, as its Nahuatl name is often read. Its trunk holds centuries; its shade could shelter a town.": {
+   "ja": "「水の老人」――ナワトル語の名はそう読まれることが多い。幹には何世紀もが刻まれ、その木陰は町ひとつを包みこめそう。"
+  },
+  "Ceiba": {
+   "ja": "セイバ"
+  },
+  "For the Maya peoples, the tree that holds up the sky: roots in the deep, crown among the stars.": {
+   "ja": "マヤの人々にとって、天を支える木。根は深い底に、梢は星々のあいだに。"
+  },
+  "Sequoia": {
+   "ja": "セコイア"
+  },
+  "A living tower. When it sprouted, many empires had yet to be born; it will still stand when they are forgotten.": {
+   "ja": "生きた塔。芽を出したとき、多くの帝国はまだ生まれてもいなかった。帝国が忘れられても、なお立っているだろう。"
+  },
+  "Baobab": {
+   "ja": "バオバブ"
+  },
+  "It looks planted upside down, roots in the air. It saves water for the drought and shade for the village.": {
+   "ja": "根を空に向け、逆さまに植えられたかのよう。日照りに備えて水を、村のために木陰を蓄える。"
+  },
+  "Jacaranda": {
+   "ja": "ジャカランダ"
+  },
+  "Every spring the city wakes up lilac, and even the traffic stops to look at the ground.": {
+   "ja": "春が来るたび、街は薄紫色に目を覚まし、車さえ止まって足もとを見つめる。"
+  },
+  "Oak": {
+   "ja": "オーク"
+  },
+  "Slow, steady, generous. From an acorn to a century of shade.": {
+   "ja": "ゆっくりと、揺るがず、気前よく。ひと粒のどんぐりから、百年の木陰へ。"
+  },
+  "Weeping willow": {
+   "ja": "シダレヤナギ"
+  },
+  "It lowers its branches until they brush the water, like someone listening to what the river has to say.": {
+   "ja": "水面に触れるまで枝を垂らす。川の話に耳を傾ける人のように。"
+  },
+  "Olive tree": {
+   "ja": "オリーブの木"
+  },
+  "A trunk twisted by the centuries, silver leaves, and it still bears fruit. Patience in the shape of a tree.": {
+   "ja": "何世紀もかけてねじれた幹、銀色の葉、それでもなお実をつける。木の姿をした忍耐。"
+  },
+  "Mexican marigold": {
+   "ja": "センパスーチル（マリーゴールド）"
+  },
+  "Sun-colored, with a Nahuatl name meaning “twenty flower”: petals past counting. On the Day of the Dead, its scent guides souls home.": {
+   "ja": "太陽の色。ナワトル語の名は「二十の花」、数えきれない花びらのこと。死者の日には、その香りが魂を家へと導く。"
+  },
+  "Dahlia": {
+   "ja": "ダリア"
+  },
+  "Geometry in bloom. Born in the highlands of Mexico, it is the country's national flower.": {
+   "ja": "花ひらく幾何学。メキシコの高地に生まれ、この国の国花になっている。"
+  },
+  "Rose": {
+   "ja": "バラ"
+  },
+  "For centuries it has said what we don't dare to. Beautiful and thorny, and it sees no contradiction.": {
+   "ja": "何世紀ものあいだ、私たちが口にできないことを代わりに伝えてきた。美しくて、とげがある。それを矛盾とは思っていない。"
+  },
+  "Sunflower": {
+   "ja": "ヒマワリ"
+  },
+  "Young, it follows the sun across the sky. Grown, it waits for it facing east.": {
+   "ja": "若いうちは空をわたる太陽を追いかけ、大人になると東を向いてその昇りを待つ。"
+  },
+  "Lotus flower": {
+   "ja": "蓮の花"
+  },
+  "Born in the mud, it rises clean. Each morning it opens as if nothing had ever touched it.": {
+   "ja": "泥の中に生まれ、清らかに咲く。毎朝、何ものにも触れられなかったかのように花ひらく。"
+  },
+  "Orchid": {
+   "ja": "ラン"
+  },
+  "Many live on nothing but air and patience. Tens of thousands of shapes, and not one looks accidental.": {
+   "ja": "空気と忍耐だけで生きるものも多い。何万もの形があって、偶然に見えるものはひとつもない。"
+  },
+  "Poinsettia": {
+   "ja": "ポインセチア"
+  },
+  "The red star of winter. What look like petals are blazing leaves; it left Mexico to dress up the world.": {
+   "ja": "冬の赤い星。花びらに見えるのは燃えるような葉。メキシコを旅立ち、世界を着飾らせた。"
+  },
+  "Mole": {
+   "ja": "モレ"
+  },
+  "Dozens of ingredients and days of patience for a single dark sauce. A whole fiesta, ground on a stone metate.": {
+   "ja": "何十もの材料と何日もの手間をかけて、ひとつの黒いソースに。石のメタテですりつぶした、まるごとのお祭り。"
+  },
+  "Tacos al pastor": {
+   "ja": "タコス・アル・パストール"
+  },
+  "The trompo spins, the taquero slices, the pineapple flies. Mexico City's night, folded into a tortilla.": {
+   "ja": "トロンポが回り、タケロが削ぎ、パイナップルが宙を舞う。トルティーヤに包んだメキシコシティの夜。"
+  },
+  "Pozole": {
+   "ja": "ポソレ"
+  },
+  "Corn that bursts into bloom in the broth. Served in deep bowls whenever there's something to celebrate.": {
+   "ja": "スープの中で花ひらくトウモロコシ。祝うことがあるたびに、深い器でふるまわれる。"
+  },
+  "Chiles en nogada": {
+   "ja": "チレス・エン・ノガダ"
+  },
+  "Green, white and red on one plate, straight from Puebla. They arrive with pomegranate season and leave with it.": {
+   "ja": "緑、白、赤がひと皿に。プエブラ生まれ。ザクロの季節とともにやって来て、季節とともに去っていく。"
+  },
+  "Tamales": {
+   "ja": "タマレス"
+  },
+  "A gift wrapped in a husk, opened in a cloud of steam and shared by the dozen.": {
+   "ja": "皮に包まれた贈りもの。湯気の雲の中で開かれ、どっさり作ってみんなで分け合う。"
+  },
+  "Paella": {
+   "ja": "パエリア"
+  },
+  "Valencian rice turned gold by saffron in an unhurried pan. The best part sticks to the bottom.": {
+   "ja": "サフランで黄金色に染まったバレンシアの米を、急がない鍋で。いちばんおいしいのは鍋底のおこげ。"
+  },
+  "Ramen": {
+   "ja": "ラーメン"
+  },
+  "A broth that took a whole day to comfort you in ten minutes. Slurping is allowed.": {
+   "ja": "丸一日かけたスープが、十分であなたを癒やす。音を立ててすするのも、もちろんOK。"
+  },
+  "Neapolitan pizza": {
+   "ja": "ナポリピッツァ"
+  },
+  "Flour, water, tomato, fire. Ninety seconds in the oven and centuries of craft.": {
+   "ja": "粉、水、トマト、炎。窯で90秒、そして何世紀もの職人技。"
+  },
+  "Ceviche": {
+   "ja": "セビーチェ"
+  },
+  "Peru's pride: lime that cooks without a flame, fresh sea, red onion and a chili heat that wakes you up.": {
+   "ja": "ペルーの誇り。火を使わずに火を通すライム、とれたての海、赤タマネギ、そして目が覚めるような唐辛子の辛さ。"
+  },
+  "Couscous": {
+   "ja": "クスクス"
+  },
+  "Tiny steamed grains heaped into a mountain in the middle of the table. Across the Maghreb, it's eaten together, from one plate.": {
+   "ja": "蒸した小さな粒を、食卓の真ん中に山と盛る。マグレブ一帯では、ひとつの皿からみんなで食べる。"
+  },
+  "Flan": {
+   "ja": "プリン"
+  },
+  "It trembles, it shines and it surrenders to the spoon. The caramel does the rest.": {
+   "ja": "ぷるんと揺れて、つやめいて、スプーンにすっと身をゆだねる。あとはカラメルにおまかせ。"
+  },
+  "Churros": {
+   "ja": "チュロス"
+  },
+  "Crunchy outside, warm inside, dressed in sugar. They ask for chocolate and company.": {
+   "ja": "外はカリッ、中はほかほか、砂糖をまとって。チョコレートと、おしゃべりの相手がほしくなる。"
+  },
+  "Rice pudding": {
+   "ja": "ライスプディング"
+  },
+  "Cinnamon, patience and a wooden spoon. It tastes of grandma's house, whether or not you had one.": {
+   "ja": "シナモンと、忍耐と、木のスプーン。おばあちゃんの家の味がする。そんな家があってもなくても。"
+  },
+  "Tres leches cake": {
+   "ja": "トレス・レチェス・ケーキ"
+  },
+  "A cake that decided to be a soaked cloud. Three milks and no guilt.": {
+   "ja": "しっとり濡れた雲になると決めたケーキ。ミルクは三種、罪悪感はゼロ。"
+  },
+  "Pan de muerto": {
+   "ja": "パン・デ・ムエルト（死者のパン）"
+  },
+  "Orange blossom, sugar and memory. Baked each autumn for the Day of the Dead, to share the table with those who are gone.": {
+   "ja": "オレンジの花と、砂糖と、思い出。死者の日を迎える秋ごとに焼かれ、旅立った人たちと食卓を分かち合う。"
+  },
+  "Baklava": {
+   "ja": "バクラヴァ"
+  },
+  "Paper-thin sheets, nuts and honey. Every layer crunches before it sweetens you.": {
+   "ja": "紙のように薄い生地、ナッツ、はちみつ。どの層も、甘くなる前にサクッと鳴る。"
+  },
+  "Tiramisu": {
+   "ja": "ティラミス"
+  },
+  "Coffee, cocoa and mascarpone in layers. Its Italian name means “pick me up,” and it keeps its word.": {
+   "ja": "コーヒー、ココア、マスカルポーネを重ねて。イタリア語の名は「私を元気にして」。その約束は、ちゃんと守られる。"
+  },
+  "Ice cream": {
+   "ja": "アイスクリーム"
+  },
+  "Summer in a scoop. It melts quickly to remind you that happiness is now.": {
+   "ja": "ひとすくいの夏。すぐにとけるのは、しあわせは今だと教えるため。"
+  },
+  "Mango": {
+   "ja": "マンゴー"
+  },
+  "Ripe sunshine that runs down to your elbows. There's no elegant way to eat it, and no need for one.": {
+   "ja": "熟した太陽が、ひじまで垂れてくる。上品な食べ方なんてないし、いらない。"
+  },
+  "Avocado": {
+   "ja": "アボカド"
+  },
+  "Green gold, butter that grows on trees. You have to know how to wait: yesterday a stone, tomorrow too late.": {
+   "ja": "緑の黄金、森のバター。待つのが肝心。昨日は石のよう、明日では手遅れ。"
+  },
+  "Strawberry": {
+   "ja": "イチゴ"
+  },
+  "A little heart with its seeds on the outside. Sweet, tart, flirtatious.": {
+   "ja": "種を外側に着た、小さなハート。甘くて、すっぱくて、ちょっと小悪魔。"
+  },
+  "Banana": {
+   "ja": "バナナ"
+  },
+  "It comes in its own wrapper and never lets you down. The lunchbox's loyal friend.": {
+   "ja": "自前の包み紙つきで、決して期待を裏切らない。お弁当箱の頼れる相棒。"
+  },
+  "Watermelon": {
+   "ja": "スイカ"
+  },
+  "Green outside, a party inside. The freshest laugh of summer.": {
+   "ja": "外は緑、中はお祭り。夏のいちばんみずみずしい笑い声。"
+  },
+  "Pineapple": {
+   "ja": "パイナップル"
+  },
+  "A crown, a suit of armor and a golden heart. You have to earn it.": {
+   "ja": "王冠と、鎧と、黄金の心。味わうには、それなりの覚悟がいる。"
+  },
+  "Guava": {
+   "ja": "グアバ"
+  },
+  "Its perfume arrives before it does. Small, pink inside, impossible to hide.": {
+   "ja": "本人より先に香りが届く。小さくて、中はピンク、隠しようがない。"
+  },
+  "Pitaya": {
+   "ja": "ピタヤ（ドラゴンフルーツ）"
+  },
+  "A gift from the cactus. It blooms by night and hides a blazing color inside, freckled with seeds.": {
+   "ja": "サボテンからの贈りもの。夜に花ひらき、種のそばかすを散らした燃えるような色を中に隠している。"
+  },
+  "Blue": {
+   "ja": "青"
+  },
+  "The color of what can't be reached: the sky, the sea, the distance.": {
+   "ja": "届かないものの色。空、海、遠い彼方。"
+  },
+  "Red": {
+   "ja": "赤"
+  },
+  "It beats. It is blood, embers and the stop sign; impossible to look at with indifference.": {
+   "ja": "脈打つ色。血であり、燠火であり、止まれの合図。無関心で見つめることはできない。"
+  },
+  "Green": {
+   "ja": "緑"
+  },
+  "The color life uses to say “I'm still here.” Sprout, jungle, green light.": {
+   "ja": "命が「まだここにいるよ」と言うときの色。若芽、ジャングル、進めの信号。"
+  },
+  "Yellow": {
+   "ja": "黄色"
+  },
+  "Light you can touch: yolk, corn, midday.": {
+   "ja": "さわれる光。卵の黄身、トウモロコシ、真昼。"
+  },
+  "Purple": {
+   "ja": "紫"
+  },
+  "Between the red that burns and the blue that soothes. The color of jacarandas and mysteries.": {
+   "ja": "燃える赤と、なだめる青のあいだ。ジャカランダと謎の色。"
+  },
+  "Orange": {
+   "ja": "オレンジ"
+  },
+  "It borrowed its name from a fruit and its glow from the sunset. Warm without shouting, cheerful without asking permission.": {
+   "ja": "名前は果物から、輝きは夕焼けから借りた。叫ばずに温かく、許しを待たずに陽気。"
+  },
+  "Mexican pink": {
+   "ja": "メキシカンピンク"
+  },
+  "A pink that doesn't apologize. It glows in rebozos, bougainvilleas and papel picado.": {
+   "ja": "謝らないピンク。レボソにも、ブーゲンビリアにも、パペルピカドにも輝いている。"
+  },
+  "Black": {
+   "ja": "黒"
+  },
+  "Every color kept in silence. The night, the ink, the elegance that never fades.": {
+   "ja": "すべての色を、沈黙の中にしまっている。夜、インク、色あせない気品。"
+  },
+  "Circle": {
+   "ja": "円"
+  },
+  "No beginning, no end, no corners to hide in. Every point the same distance from the center.": {
+   "ja": "始まりも終わりもなく、隠れる角もない。どの点も中心から同じ距離。"
+  },
+  "Triangle": {
+   "ja": "三角形"
+  },
+  "Three sides, and nothing wobbles. The sturdiest shape built from the fewest lines.": {
+   "ja": "三本の辺で、何も揺らがない。いちばん少ない線でつくる、いちばん頑丈な形。"
+  },
+  "Square": {
+   "ja": "正方形"
+  },
+  "Four equal sides, four right angles. Honesty turned into a shape.": {
+   "ja": "四つの等しい辺に、四つの直角。正直さが形になった。"
+  },
+  "Hexagon": {
+   "ja": "六角形"
+  },
+  "The shape the bees chose: it fits together with no gaps and no wasted wax.": {
+   "ja": "ミツバチが選んだ形。すき間なくぴったり並び、ろうを少しもむだにしない。"
+  },
+  "Spiral": {
+   "ja": "らせん"
+  },
+  "It turns and drifts outward without losing its center. The signature of snails and galaxies.": {
+   "ja": "回りながら外へと広がり、それでも中心を見失わない。カタツムリと銀河のサイン。"
+  },
+  "Sphere": {
+   "ja": "球"
+  },
+  "The shape drops and planets take when nothing gets in their way. It looks the same from every side.": {
+   "ja": "何にも邪魔されないとき、しずくや惑星がとる形。どこから見ても同じ顔。"
+  },
+  "Fractal": {
+   "ja": "フラクタル"
+  },
+  "Look closer and it starts all over again. The whole, repeated in every one of its parts.": {
+   "ja": "近づいて見ると、また最初から始まる。全体が、そのひとつひとつの部分にくり返される。"
+  },
+  "Zero": {
+   "ja": "ゼロ"
+  },
+  "Nothing, given a name. It took us millennia to write it down, and without it no sum adds up.": {
+   "ja": "名前をもらった「無」。書き表せるようになるまで何千年もかかり、それなしでは足し算ひとつ合わない。"
+  },
+  "Pi (π)": {
+   "ja": "円周率（π）"
+  },
+  "It fits in every circle and never ends: three point one four, then an endless line of decimals.": {
+   "ja": "どの円にも収まって、決して終わらない。3.14、そのあとに果てしない小数の列。"
+  },
+  "The number e": {
+   "ja": "ネイピア数（e）"
+  },
+  "The natural rhythm of growth: it appears wherever something grows in proportion to what it already is.": {
+   "ja": "成長の自然なリズム。今の大きさに比例して何かが増えるところなら、どこにでも現れる。"
+  },
+  "The golden ratio (φ)": {
+   "ja": "黄金比（φ）"
+  },
+  "A proportion that contains itself. Sunflowers and architects chase it.": {
+   "ja": "自分自身を内に含む比率。ヒマワリも建築家も、それを追いかける。"
+  },
+  "Seven": {
+   "ja": "7"
+  },
+  "Days of the week, notes of the scale, colors of the rainbow. Luck's favorite.": {
+   "ja": "一週間の日数、音階の音、虹の色。ラッキーセブンの名のとおり、幸運のお気に入り。"
+  },
+  "Infinity (∞)": {
+   "ja": "無限大（∞）"
+  },
+  "It is not a number, it is a direction. There is always room for one more.": {
+   "ja": "数ではなく、方向。いつだって、もうひとつ入る余地がある。"
+  },
+  "The imaginary unit (i)": {
+   "ja": "虚数単位（i）"
+  },
+  "The square root of minus one: a number that shouldn't exist and that sets all the others spinning.": {
+   "ja": "マイナス1の平方根。存在しないはずなのに、ほかのすべての数をくるりと回してしまう数。"
+  },
+  "One": {
+   "ja": "1"
+  },
+  "The first step of every count. It multiplies without changing anything, and everything starts with it.": {
+   "ja": "あらゆる数え上げの最初の一歩。掛けても何も変えず、すべてはここから始まる。"
+  },
+  "Quetzalcoatl": {
+   "ja": "ケツァルコアトル"
+  },
+  "The feathered serpent of Mesoamerica: earth that learned to fly. Deity of wind, of knowledge and of the morning star.": {
+   "ja": "メソアメリカの羽毛ある蛇。空を飛ぶことを覚えた大地。風と知恵と明けの明星の神。"
+  },
+  "Dragon": {
+   "ja": "ドラゴン（竜）"
+  },
+  "Fire with wings in the West, a river in scales in the East. No old bestiary was complete without one.": {
+   "ja": "西では翼をもつ炎、東ではうろこをまとった川。昔の動物誌に、竜のいないものはなかった。"
+  },
+  "Phoenix": {
+   "ja": "フェニックス（不死鳥）"
+  },
+  "It burns to ash and rises from the ash. No one knows the art of starting over better.": {
+   "ja": "燃えて灰になり、その灰からよみがえる。やり直しの名人は、ほかにいない。"
+  },
+  "Kraken": {
+   "ja": "クラーケン"
+  },
+  "What Norse sailors swore they had seen: arms like masts rising from the deep.": {
+   "ja": "北欧の船乗りたちが、見たと誓ったもの。深い海から、マストのような腕が立ちのぼる。"
+  },
+  "Minotaur": {
+   "ja": "ミノタウロス"
+  },
+  "Half bull, half man, wholly alone. The dark heart of the labyrinth of Crete.": {
+   "ja": "半分は牛、半分は人、そしてまるごと孤独。クレタの迷宮の暗い心臓。"
+  },
+  "Griffin": {
+   "ja": "グリフォン"
+  },
+  "A lion's body, an eagle's wings. Guardian of treasures no one dared to claim.": {
+   "ja": "ライオンの体に、ワシの翼。だれも手を出そうとしなかった宝の番人。"
+  },
+  "Nahual": {
+   "ja": "ナワル"
+  },
+  "In Mesoamerican tradition, one who knows their other face: a person by day, an animal by night.": {
+   "ja": "メソアメリカの伝承で、もうひとつの顔を知る者。昼は人、夜は動物。"
+  },
+  "Siren": {
+   "ja": "セイレーン"
+  },
+  "A song that bends the course of ships. Half promise, half shipwreck.": {
+   "ja": "船の進路をねじ曲げる歌。半分は約束、半分は難破。"
+  },
+  "Unicorn": {
+   "ja": "ユニコーン"
+  },
+  "So elusive that just seeing one was the miracle. White, untamed, one horn against the world.": {
+   "ja": "あまりにとらえがたく、ひと目見ることこそが奇跡だった。白く、だれにも飼いならされず、一本の角で世界に立ち向かう。"
+  },
+  "The Great Pyramid of Giza": {
+   "ja": "ギザの大ピラミッド"
+  },
+  "The oldest of the seven and the only one still standing. Forty-five centuries, and it hasn't budged.": {
+   "ja": "七つの中でいちばん古く、今も立つ唯一のもの。四千五百年、びくともしない。"
+  },
+  "The Hanging Gardens of Babylon": {
+   "ja": "バビロンの空中庭園"
+  },
+  "Green terraces in the middle of the desert. No one has ever found their ruins; perhaps that's why they bloom so well.": {
+   "ja": "砂漠の真ん中の緑のテラス。その遺跡はまだだれも見つけていない。だからこそ、こんなにも見事に咲き誇るのかもしれない。"
+  },
+  "The Colossus of Rhodes": {
+   "ja": "ロドス島の巨像"
+  },
+  "A bronze giant at the harbor's mouth. It stood for barely half a century, and in memory, forever.": {
+   "ja": "港の入り口に立つ青銅の巨人。立っていたのはわずか半世紀ほど、記憶の中では永遠に。"
+  },
+  "The Lighthouse of Alexandria": {
+   "ja": "アレクサンドリアの大灯台"
+  },
+  "A flame atop a tower, telling every ship: this way, you're almost home.": {
+   "ja": "塔のてっぺんの炎が、すべての船に告げる。こっちだよ、もうすぐ家だ。"
+  },
+  "The Temple of Artemis": {
+   "ja": "アルテミス神殿"
+  },
+  "A forest of marble columns. A man burned it down to make himself famous, and it rose again, more beautiful.": {
+   "ja": "大理石の柱の森。名を残したい一人の男に焼き払われ、それでも前より美しくよみがえった。"
+  },
+  "The Statue of Zeus at Olympia": {
+   "ja": "オリンピアのゼウス像"
+  },
+  "Ivory and gold up to the rafters. It was said that if he stood up, he would lift the roof off the temple.": {
+   "ja": "象牙と黄金が梁まで届く。もし立ち上がったら、神殿の屋根を突き破ってしまうと言われた。"
+  },
+  "The Mausoleum at Halicarnassus": {
+   "ja": "ハリカルナッソスのマウソロス霊廟"
+  },
+  "A tomb so splendid that it gave its name to all those that came after.": {
+   "ja": "あまりに壮麗で、葬られた王の名が、ヨーロッパの言葉で「霊廟」を指すようになった墓。"
+  },
+  "Teotihuacan": {
+   "ja": "テオティワカン"
+  },
+  "The Mexica found it already silent and named it the city of the gods. Its pyramids still take the measure of the sky.": {
+   "ja": "メシカ（アステカ）の人々が見つけたとき、そこはすでに静まり返っていた。彼らはそこを神々の都と名づけた。ピラミッドは今も空を測り続けている。"
+  },
+  "Chichen Itza": {
+   "ja": "チチェン・イッツァ"
+  },
+  "At every equinox, a serpent of light and shadow slides down its stairway. The Maya sky, carved in stone.": {
+   "ja": "春分と秋分のたび、光と影の蛇が階段をすべり降りる。石に刻まれたマヤの空。"
+  },
+  "Palenque": {
+   "ja": "パレンケ"
+  },
+  "Temples the jungle embraced without crushing. Through the mist, the stone still tells of its kings.": {
+   "ja": "ジャングルが押しつぶさずに抱きしめた神殿。霧の向こうで、石は今も王たちの物語を語る。"
+  },
+  "Monte Albán": {
+   "ja": "モンテ・アルバン"
+  },
+  "The Zapotecs flattened a mountaintop by hand to stand closer to the sky. Below, the valleys of Oaxaca.": {
+   "ja": "サポテカの人々は、空に近づくため、山頂を手作業で平らにした。眼下にはオアハカの谷が広がる。"
+  },
+  "Machu Picchu": {
+   "ja": "マチュ・ピチュ"
+  },
+  "A stone city among the clouds. The Inca set it on the summit as if the mountain had asked for it.": {
+   "ja": "雲の中の石の都。山がそう望んだかのように、インカの人々はそれを頂に置いた。"
+  },
+  "Petra": {
+   "ja": "ペトラ"
+  },
+  "The Nabataeans carved a city into pink rock at the end of a gorge. You enter through a crack and leave amazed.": {
+   "ja": "ナバテア人は、峡谷の奥のバラ色の岩に都を刻んだ。岩の裂け目から入り、息をのんで出てくる。"
+  },
+  "Angkor Wat": {
+   "ja": "アンコール・ワット"
+  },
+  "Towers shaped like lotus buds, mirrored in the water. The largest temple devotion has ever raised.": {
+   "ja": "蓮のつぼみの形をした塔が、水面に映る。信仰が築いた、史上最大の寺院。"
+  },
+  "Stonehenge": {
+   "ja": "ストーンヘンジ"
+  },
+  "A circle of giant stones aligned with the solstice sun. It still hasn't told us all it knows.": {
+   "ja": "夏至の太陽に向けて並べられた巨石の輪。知っていることを、まだ全部は話してくれない。"
+  },
+  "Don Quixote": {
+   "ja": "ドン・キホーテ"
+  },
+  "A gentleman who read so much he rode out to fix the world. The windmills are still waiting for him.": {
+   "ja": "本を読みすぎて、世の中を正しに馬で旅立った郷士。風車は今も彼を待っている。"
+  },
+  "The Odyssey": {
+   "ja": "オデュッセイア"
+  },
+  "Ten years of wandering to get back home. Every journey since has looked a little like this one.": {
+   "ja": "家に帰るまでの、十年の放浪。それ以来、どんな旅もどこかこの物語に似ている。"
+  },
+  "The Divine Comedy": {
+   "ja": "神曲"
+  },
+  "Down to the very depths in order to climb to the stars, with a poet for a guide and a love for a destination.": {
+   "ja": "星にたどり着くために、どん底まで降りていく。案内役は詩人、行き先は愛。"
+  },
+  "Frankenstein": {
+   "ja": "フランケンシュタイン"
+  },
+  "A creature stitched from pieces asks why it was abandoned. The monster was never the creature.": {
+   "ja": "つぎはぎの体の被造物が、なぜ見捨てられたのかと問う。怪物はずっと、被造物のほうではなかった。"
+  },
+  "Moby-Dick": {
+   "ja": "白鯨（モービー・ディック）"
+  },
+  "A captain, a white whale and an obsession the size of the ocean.": {
+   "ja": "船長と、白い鯨と、海ほどの大きさの執念。"
+  },
+  "Les Misérables": {
+   "ja": "レ・ミゼラブル"
+  },
+  "A stolen loaf of bread and a whole life spent redeeming it. Compassion as the greatest rebellion.": {
+   "ja": "盗んだひとつのパンと、その償いに捧げた一生。思いやりこそ、最大の反逆。"
+  },
+  "Pride and Prejudice": {
+   "ja": "高慢と偏見"
+  },
+  "Two sharp minds that misunderstand each other with elegance, until love corrects the first impression.": {
+   "ja": "鋭い頭脳のふたりが、優雅にすれ違い続ける。愛が第一印象を書き直すまで。"
+  },
+  "Popol Vuh": {
+   "ja": "ポポル・ヴフ"
+  },
+  "The sacred book of the K'iche' Maya: the making of the world, the hero twins and the people made of corn.": {
+   "ja": "キチェ・マヤの聖なる書。世界の創造、英雄の双子、そしてトウモロコシから生まれた人々。"
+  },
+  "First Dream": {
+   "ja": "第一の夢"
+  },
+  "While the body sleeps, the soul climbs, longing to understand everything. Sor Juana's loftiest night.": {
+   "ja": "体が眠るあいだ、魂はすべてを知りたいと願って昇っていく。ソル・フアナの、もっとも高みにある夜。"
+  },
+  "The Four Seasons, by Vivaldi": {
+   "ja": "ヴィヴァルディ「四季」"
+  },
+  "Birds, storms, cracking ice: a whole year told with violins.": {
+   "ja": "鳥のさえずり、嵐、ひび割れる氷。ヴァイオリンで語られる、まるごと一年。"
+  },
+  "Ninth Symphony, by Beethoven": {
+   "ja": "ベートーヴェン「交響曲第9番」"
+  },
+  "A composer who could no longer hear gave the world his hymn to joy.": {
+   "ja": "もう耳の聞こえなくなった作曲家が、世界に歓喜の歌を贈った。"
+  },
+  "Moonlight Sonata, by Beethoven": {
+   "ja": "ベートーヴェン「月光ソナタ」"
+  },
+  "Three notes repeating like still water under the moon. Melancholy learned to play the piano.": {
+   "ja": "月の下の静かな水面のように、くり返す三つの音。憂いがピアノを弾くことを覚えた。"
+  },
+  "The Magic Flute, by Mozart": {
+   "ja": "モーツァルト「魔笛」"
+  },
+  "A fairy tale of trials and light, where the Queen of the Night sings higher than almost anyone can reach.": {
+   "ja": "試練と光のおとぎ話。そこでは夜の女王が、ほとんどだれも届かない高さで歌う。"
+  },
+  "The Nutcracker, by Tchaikovsky": {
+   "ja": "チャイコフスキー「くるみ割り人形」"
+  },
+  "Toys come to life and a sugar fairy dances over tinkling bells. Christmas turned into music.": {
+   "ja": "おもちゃが命を宿し、きらめく鈴の音に乗って金平糖の精が踊る。音楽になったクリスマス。"
+  },
+  "Cello Suites, by Bach": {
+   "ja": "バッハ「無伴奏チェロ組曲」"
+  },
+  "One instrument, no company and, inside, an entire cathedral.": {
+   "ja": "楽器ひとつ、伴奏なし。そしてその内側に、まるごとの大聖堂。"
+  },
+  "Over the Waves, by Juventino Rosas": {
+   "ja": "フベンティーノ・ロサス「波濤を越えて」"
+  },
+  "A Mexican waltz the whole world danced to, thinking it was Viennese. A young man from Guanajuato wrote it.": {
+   "ja": "世界じゅうがウィーンの曲だと思って踊った、メキシコのワルツ。書いたのはグアナフアトの若者。"
+  },
+  "Rain on the roof": {
+   "ja": "屋根を打つ雨"
+  },
+  "Thousands of tiny fingers drumming on the tin. Outside, the water; inside, the wish to stay put.": {
+   "ja": "トタン屋根を叩く、何千もの小さな指。外には雨、内にはこのままここにいたい気持ち。"
+  },
+  "Ocean waves": {
+   "ja": "打ち寄せる波"
+  },
+  "The sea breathes: it arrives, breaks and pulls back. No one has ever grown tired of listening to it.": {
+   "ja": "海が呼吸している。寄せて、砕けて、引いていく。聞き飽きた人はひとりもいない。"
+  },
+  "A baby's laugh": {
+   "ja": "赤ちゃんの笑い声"
+  },
+  "It doesn't know what's so funny, and that's why it's perfect. Everyone within earshot catches it.": {
+   "ja": "何がおかしいのか分かっていない。だからこそ完璧。聞こえる範囲にいる全員にうつってしまう。"
+  },
+  "A crackling fire": {
+   "ja": "パチパチ燃える焚き火"
+  },
+  "The firewood talks in sparks. The oldest sound of company there is.": {
+   "ja": "薪が火の粉でおしゃべりする。だれかと一緒にいる、いちばん古い音。"
+  },
+  "Birds at dawn": {
+   "ja": "夜明けの鳥のさえずり"
+  },
+  "Before the light, the choir. Every morning they open the world without asking for applause.": {
+   "ja": "光より先に、合唱が始まる。毎朝、拍手を求めずに世界の幕を開ける。"
+  },
+  "Silence": {
+   "ja": "静けさ"
+  },
+  "It is not the absence of sound: it is the space where all the others fit.": {
+   "ja": "音がないことではない。ほかのすべての音が収まる空間のこと。"
+  },
+  "Wind in the trees": {
+   "ja": "木々を渡る風"
+  },
+  "A sea of leaves. The air passes through, and the whole forest answers in a whisper.": {
+   "ja": "葉っぱの海。空気が通り抜けると、森じゅうがささやきで答える。"
+  },
+  "Distant bells": {
+   "ja": "遠くの鐘の音"
+  },
+  "They come through the air from the village, unhurried. They tell the time and something more.": {
+   "ja": "村から空を渡って、急がずにやって来る。時を告げ、それ以上の何かも告げる。"
+  },
+  "Spring": {
+   "ja": "春"
+  },
+  "Everything that seemed asleep was gathering strength. Flowers, allergies and the urge to begin.": {
+   "ja": "眠っているように見えたものは、みんな力をためていた。花と、花粉症と、何かを始めたくなる気持ち。"
+  },
+  "Summer": {
+   "ja": "夏"
+  },
+  "Long days, cold fruit and salt on your skin. The year at its highest hour.": {
+   "ja": "長い昼、冷えた果物、肌に残る塩。一年でいちばん高い時刻。"
+  },
+  "Autumn": {
+   "ja": "秋"
+  },
+  "The trees show how to let go with grace. Golden light, crisp air and coffee that finally feels right.": {
+   "ja": "木々が、上手な手放し方を見せてくれる。黄金色の光、ひんやりした空気、やっとしっくりくる熱いコーヒー。"
+  },
+  "Winter": {
+   "ja": "冬"
+  },
+  "Cold outside, a fire inside. The season of blankets and long hugs.": {
+   "ja": "外は寒く、中には火。毛布と長いハグの季節。"
+  },
+  "Rainy season": {
+   "ja": "雨季"
+  },
+  "Every afternoon, right on schedule, the sky comes crashing down. It smells of wet earth, and everything turns green again.": {
+   "ja": "毎日午後になると、時間どおりに空が崩れ落ちてくる。濡れた土のにおいがして、すべてがまた緑になる。"
+  },
+  "Monday": {
+   "ja": "月曜日"
+  },
+  "The most slandered day. Also the only one that hands you a whole week, still in its wrapping.": {
+   "ja": "いちばん悪口を言われる曜日。そして、まるごと一週間を包装したまま手渡してくれる、ただひとつの曜日。"
+  },
+  "Tuesday": {
+   "ja": "火曜日"
+  },
+  "No fame, no drama. The day when, quietly, things actually move forward.": {
+   "ja": "有名でもなく、ドラマもない。静かに、物事が本当に前に進む日。"
+  },
+  "Wednesday": {
+   "ja": "水曜日"
+  },
+  "The top of the hill: from here you can already see the weekend.": {
+   "ja": "坂のてっぺん。ここからもう週末が見える。"
+  },
+  "Thursday": {
+   "ja": "木曜日"
+  },
+  "The eve of the eve. It already smells like Friday, and that's enough to smile.": {
+   "ja": "前夜の前夜。もう金曜日の香りがして、それだけで笑顔になれる。"
+  },
+  "Friday": {
+   "ja": "金曜日"
+  },
+  "The door left ajar. By the afternoon nobody is working with both hands.": {
+   "ja": "少し開いたままの扉。午後には、仕事をしている手はもう片手だけ。"
+  },
+  "Saturday": {
+   "ja": "土曜日"
+  },
+  "No alarm clock and no guilt. The day that is all yours, from start to finish.": {
+   "ja": "目覚ましなし、罪悪感なし。最初から最後まで、まるごとあなたのものの日。"
+  },
+  "Sunday": {
+   "ja": "日曜日"
+  },
+  "Long breakfast, family, a nap. And toward evening, a tiny nostalgia called Monday.": {
+   "ja": "ゆっくり朝ごはん、家族、昼寝。そして夕方には、月曜日という名の小さなさみしさ。"
+  },
+  "What is the most fascinating element?": {
+   "ja": "いちばん魅力的な元素は？"
+  },
+  "What everything is made of, you included. Vote for the element that amazes you most.": {
+   "ja": "世界をつくる材料、そしてあなたをつくる材料。いちばん心を奪われる元素に投票しましょう。"
+  },
+  "What is the most fascinating planet?": {
+   "ja": "いちばん魅力的な惑星は？"
+  },
+  "Our neighbors around the Sun, each with a temperament of its own. Which world would you visit first?": {
+   "ja": "太陽をめぐるお隣さんたち。それぞれにちがう気性の持ち主です。最初に訪れたいのはどの星ですか？"
+  },
+  "What is the loveliest sight in the night sky?": {
+   "ja": "夜空でいちばん美しい眺めは？"
+  },
+  "The same sky your grandparents watched, and theirs before them. Vote for the star pattern you most love to find.": {
+   "ja": "祖父母が見上げ、そのまた祖父母も見上げた同じ空。見つけるといちばんうれしい星の並びに投票しましょう。"
+  },
+  "What is the most amazing animal?": {
+   "ja": "いちばんすごい動物は？"
+  },
+  "Claws, wings, tentacles and talents that defy belief. Vote for the animal that makes your jaw drop.": {
+   "ja": "爪、翼、触手、そして信じられないような特技。開いた口がふさがらなくなる動物に投票しましょう。"
+  },
+  "What is the most intelligent animal?": {
+   "ja": "いちばん頭のいい動物は？"
+  },
+  "There are many ways to be smart. Vote for the animal that surprises you most with what it can do.": {
+   "ja": "賢さのかたちはひとつではありません。できることにいちばん驚かされる動物に投票しましょう。"
+  },
+  "What is the most beautiful animal?": {
+   "ja": "いちばん美しい動物は？"
+  },
+  "Beauty comes in feathers, scales, fur and the way a body moves. Vote for the animal you find most beautiful.": {
+   "ja": "羽根に、うろこに、毛並みに、体の動かし方に。美しさにはいろいろな姿があります。いちばん美しいと思う動物に投票しましょう。"
+  },
+  "What is the most majestic tree?": {
+   "ja": "いちばん雄大な木は？"
+  },
+  "Silent giants that live for centuries. Vote for the tree you'd stand under to look up.": {
+   "ja": "何百年も生きる、もの言わぬ巨人たち。その下に立って見上げてみたい木に投票しましょう。"
+  },
+  "What is the most beautiful flower?": {
+   "ja": "いちばん美しい花は？"
+  },
+  "Color, shape and scent at their peak. Which flower would you set at the center of the table?": {
+   "ja": "色も形も香りも、いちばん輝くとき。食卓の真ん中に飾るなら、どの花ですか？"
+  },
+  "What is the most iconic traditional dish?": {
+   "ja": "いちばん象徴的な伝統料理は？"
+  },
+  "Recipes that tell the story of a people. Vote for the dish that tastes most of its homeland.": {
+   "ja": "人々の歴史を語るレシピ。いちばん「ふるさとの味」がする料理に投票しましょう。"
+  },
+  "What is the best dessert?": {
+   "ja": "いちばんおいしいデザートは？"
+  },
+  "There is always room for dessert. Vote for the one you'd never pass up.": {
+   "ja": "デザートは別腹。これだけは絶対にはずせない、という一品に投票しましょう。"
+  },
+  "What is the best fruit?": {
+   "ja": "いちばんおいしい果物は？"
+  },
+  "Sweet, juicy, in season. Pick the fruit you could eat every single day.": {
+   "ja": "甘くて、みずみずしくて、旬のもの。毎日でも食べたい果物を選びましょう。"
+  },
+  "What is the most beautiful color?": {
+   "ja": "いちばん美しい色は？"
+  },
+  "A matter of taste, and here taste gets counted. Vote for your color.": {
+   "ja": "好みは人それぞれ。だからこそ、ここではその好みを数えます。あなたの色に投票しましょう。"
+  },
+  "What is the most perfect geometric shape?": {
+   "ja": "いちばん完璧な図形は？"
+  },
+  "Simple shapes that explain half the universe. Vote for the shape you find most perfect.": {
+   "ja": "宇宙の半分を説明してしまう、シンプルな形。いちばん完璧だと思う図形に投票しましょう。"
+  },
+  "What is the most fascinating number?": {
+   "ja": "いちばん魅力的な数は？"
+  },
+  "Some count, some measure and some seem like magic. Vote for the number that intrigues you most.": {
+   "ja": "数えるための数、測るための数、そして魔法のような数。いちばん気になる数に投票しましょう。"
+  },
+  "What is the most powerful mythical being?": {
+   "ja": "いちばん強大な神話上の存在は？"
+  },
+  "Beings born of the imagination and faith of many peoples. Vote, respectfully, for the one you find most imposing.": {
+   "ja": "多くの民族の想像力と信仰から生まれた存在たち。敬意を込めて、いちばん威厳を感じるものに投票しましょう。"
+  },
+  "What is the greatest of the ancient wonders?": {
+   "ja": "世界の七不思議で、いちばん偉大なものは？"
+  },
+  "Seven works that amazed antiquity; only one still stands. Vote for the one you'd most have liked to see.": {
+   "ja": "古代の人々を驚かせた七つの建造物。今も残るのはひとつだけ。いちばん見てみたかったものに投票しましょう。"
+  },
+  "What is the most impressive archaeological site?": {
+   "ja": "いちばん圧倒される遺跡は？"
+  },
+  "Cities and temples that still stand and still speak. Vote for the place that impresses you most.": {
+   "ja": "今も立ち、今も語りかける都市と神殿。いちばん心を揺さぶられる場所に投票しましょう。"
+  },
+  "What is the greatest literary classic?": {
+   "ja": "いちばん偉大な古典文学は？"
+  },
+  "Books that have been finding readers for centuries. Vote for the one that left its mark on you, or the one you're longing to read.": {
+   "ja": "何世紀にもわたって読者と出会い続けてきた本たち。心に残った一冊、あるいはいつか読みたい一冊に投票しましょう。"
+  },
+  "What is the greatest work of classical music?": {
+   "ja": "いちばん偉大なクラシックの名曲は？"
+  },
+  "Music written long ago that still gives you goosebumps. Vote for the work you never tire of hearing.": {
+   "ja": "ずっと昔に書かれたのに、今も鳥肌が立つ音楽。何度聴いても飽きない作品に投票しましょう。"
+  },
+  "What is the loveliest sound in the world?": {
+   "ja": "世界でいちばん美しい音は？"
+  },
+  "Close your eyes and listen. Which sound brings you the most peace?": {
+   "ja": "目を閉じて、耳をすましてください。いちばん心が安らぐ音はどれですか？"
+  },
+  "What is the best season of the year?": {
+   "ja": "一年でいちばんいい季節は？"
+  },
+  "Heat, dry leaves, cold or downpours. Vote for the time of year when you feel your best.": {
+   "ja": "暑さ、落ち葉、寒さ、どしゃ降り。いちばん気分よく過ごせる季節に投票しましょう。"
+  },
+  "What is the best day of the week?": {
+   "ja": "一週間でいちばんいい曜日は？"
+  },
+  "Seven candidates and an eternal rivalry between Monday and Friday. Vote for your day.": {
+   "ja": "七つの候補と、月曜と金曜の永遠のライバル関係。あなたの曜日に投票しましょう。"
+  }
+ }
+}

@@ -55,7 +55,7 @@ test("quien compite en dos rankings sale una vez por cada uno, y no toca lo que 
 });
 
 test("la muestra sale de los catálogos fundadores, con su dibujo propio, y conserva sus votos al traducirse", () => {
-  const dir = join(import.meta.dirname, "../../data/catalogos");
+  const dir = join(import.meta.dirname, "../../indexer/voteranking_indexer/fundacion");
   const catalogos = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")));
   const nombres = new Map(catalogos.flatMap((c) => c.nodes.map((n: { slug: string; name: string }) => [n.slug, n.name])));
   for (const m of MUESTRA) {

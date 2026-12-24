@@ -56,13 +56,10 @@ test("each old ranking address leads to a ranking in a founding catalog", async 
   const { readFileSync } = await import("node:fs");
   // Only the founding catalogs: the sample catalog is not loaded in production
   // (VR_SEED_EXAMPLE=0), so a redirect into it would end on a missing page.
-  const catalogos = ["../data/catalogos/cripto-y-codigo.json", "../data/catalogos/opinion-general.json"];
+  const catalogos = ["cripto-y-codigo", "opinion-general", "gran-ranking"]
+    .map((c) => `../indexer/voteranking_indexer/fundacion/${c}.json`);
   const existen = new Set(catalogos.flatMap((c) => JSON.parse(readFileSync(join(FRONT, c), "utf8")).rankings
     .map((r: { community: string; slug: string }) => `${r.community}/${r.slug}`)));
-  // The general ranking is created by the lector itself (paradigma.py), with or without a seed.
-  const paradigma = readFileSync(join(FRONT, "../indexer/voteranking_indexer/paradigma.py"), "utf8");
-  const general = (nombre: string) => paradigma.match(new RegExp(`^${nombre} = "([^"]+)"`, "m"))?.[1];
-  existen.add(`${general("GENERAL_COMMUNITY")}/${general("GENERAL_RANKING")}`);
   const fuentes = new Set(rutasMudadas.map((r: { source: string }) => r.source));
   for (const [vieja, nueva] of RANKINGS_MUDADOS as [string, string][]) {
     assert.ok(existen.has(nueva), nueva);

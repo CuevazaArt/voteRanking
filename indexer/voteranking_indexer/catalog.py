@@ -19,6 +19,9 @@ from . import paradigma
 from .idiomas import BASE_LANG, SITE_LANGS
 
 
+_FOUND_LOCK = 0x766F7466  # el candado de `found`
+
+
 def _when(value: str | datetime | None) -> datetime | None:
     if value is None or isinstance(value, datetime):
         return value
@@ -513,6 +516,47 @@ def load(conn: Connection, data: dict) -> dict:
     return {key: len(data.get(key, [])) for key in ("nodes", "edges", "rankings")}
 
 
+_PACKAGE = files("voteranking_indexer")
+_FOUNDING = _PACKAGE / "fundacion"
+
+
+def _read(path) -> dict:
+    return json.loads(path.read_text("utf-8"))
+
+
 def example() -> dict:
-    """El catálogo de ejemplo que viene con el lector."""
-    return json.loads((files("voteranking_indexer") / "catalogo_ejemplo.json").read_text("utf-8"))
+    """El catálogo de ejemplo que viene con el lector, con el Gran Ranking de verdad."""
+    data, grand = _read(_PACKAGE / "catalogo_ejemplo.json"), _read(_FOUNDING / "gran-ranking.json")
+    return {**data, "nodes": grand["nodes"] + data["nodes"], "rankings": data["rankings"] + grand["rankings"]}
+
+
+def founding() -> list[dict]:
+    """Los catálogos con los que nace el sitio: el Gran Ranking y los dos precurados."""
+    return [_read(_FOUNDING / f"{name}.json") for name in ("gran-ranking", "cripto-y-codigo", "opinion-general")]
+
+
+def founding_translations() -> list[dict]:
+    """Los textos de esos catálogos en los demás idiomas, un archivo por idioma."""
+    return [_read(_FOUNDING / "traducciones" / f"{lang}.json") for lang in SITE_LANGS if lang != BASE_LANG]
+
+
+def found(conn: Connection) -> dict | None:
+    """Llena una base vacía con el catálogo fundador y sus traducciones.
+
+    Corre al arrancar el lector. Si la base ya tiene algo en la red, no toca
+    nada: desde ahí el catálogo cambia con `seed` o desde el foro. Todo entra
+    en una transacción, y un candado evita que dos lectores la llenen a la vez.
+    """
+    from .traduccion import entries_of, load_entries
+
+    conn.execute("SELECT pg_advisory_xact_lock(%s)", (_FOUND_LOCK,))
+    if conn.execute("SELECT EXISTS (SELECT 1 FROM nodes) AS full").fetchone()["full"]:
+        return None
+    totals = {"nodes": 0, "edges": 0, "rankings": 0, "translations": 0}
+    for data in founding():
+        for key, count in load(conn, data).items():
+            totals[key] += count
+    for data in founding_translations():
+        entries, model = entries_of(data)
+        totals["translations"] += load_entries(conn, entries, model)[0]
+    return totals

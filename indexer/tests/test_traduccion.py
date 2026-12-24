@@ -17,7 +17,7 @@ from voteranking_indexer.api import create_app
 from voteranking_indexer.config import Settings
 from voteranking_indexer.forum import Forum, ForumError, ForumRules
 from voteranking_indexer.traduccion import (
-    ClaudeTranslator, Limits, Translations, clean_lang, fingerprint, sample_entries,
+    ClaudeTranslator, Limits, Translations, clean_lang, entries_of, fingerprint, sample_entries,
 )
 
 from conftest import load
@@ -134,32 +134,28 @@ def test_sample_file_derives_from_english(pool, tr, magos):
     assert TITLE in sample and "Wizards" in sample
 
 
-def test_founding_catalogs_carry_their_spanish(pool, tr):
-    """Los dos catálogos fundadores están en inglés y su español original entra revisado."""
-    import json
-    from pathlib import Path
-
-    folder = Path(__file__).resolve().parents[2] / "data" / "catalogos"
+def test_founding_catalogs_carry_their_translations(pool, tr):
+    """El catálogo fundador está en inglés y viene con los otros cinco idiomas."""
     with pool.connection() as conn:
-        for path in sorted(folder.glob("*.json")):
-            data = json.loads(path.read_text("utf-8"))
+        for data in catalog.founding():
             assert data["lang"] == "en"
-            load(conn, data)
+            catalog.load(conn, data)
     texts = {t["text"] for t in tr.catalog_texts()}
-    sources: set[str] = set()
-    for path in sorted((folder / "traducciones").glob("*.json")):
-        entries, model = sample_entries(str(path))
-        assert {e["lang"] for e in entries} == {"es"} and {e["source_lang"] for e in entries} == {"en"}
+    for data in catalog.founding_translations():
+        entries, model = entries_of(data)
+        (lang,) = {e["lang"] for e in entries}
+        sources = {e["source"] for e in entries}
         assert tr.load(entries, model)["loaded"] == len(entries)
-        sources |= {e["source"] for e in entries}
-    # Ningún texto del archivo sobra, y casi todos los del catálogo tienen su español
-    # (faltan solo los que se escriben igual en los dos, como Python o Machu Picchu).
-    assert sources <= texts
-    assert len(sources) >= 0.85 * len(texts)
-    assert "Python" not in sources and "Python" in texts
-    with pool.connection() as conn:
-        rows = conn.execute("SELECT status, origin FROM translations WHERE lang = 'es'").fetchall()
-    assert {r["status"] for r in rows} == {"reviewed"} and {r["origin"] for r in rows} == {"staff"}
+        # Ningún texto del archivo sobra, y los que faltan son los que se escriben
+        # igual que en inglés: nombres propios, como Python o Machu Picchu.
+        assert sources <= texts, lang
+        assert all(len(t) < 40 for t in texts - sources), lang
+        assert "Python" not in sources and "Python" in texts
+        with pool.connection() as conn:
+            rows = conn.execute("SELECT DISTINCT status, origin FROM translations WHERE lang = %s", (lang,)).fetchall()
+        # El español lo escribió el staff; lo demás espera revisión nativa.
+        assert [(r["status"], r["origin"]) for r in rows] == [
+            ("reviewed", "staff") if lang == "es" else ("draft", "machine")]
     assert tr.catalog_table("es")[fingerprint("Axolotl")][0] == "Ajolote"
 
 

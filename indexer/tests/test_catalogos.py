@@ -12,8 +12,9 @@ import pytest
 
 from voteranking_indexer import catalog, postulado
 
-CATALOGOS = Path(__file__).resolve().parents[2] / "data" / "catalogos"
-ARCHIVOS = sorted(CATALOGOS.glob("*.json"))
+CATALOGOS = Path(catalog.__file__).parent / "fundacion"
+GRAN_RANKING = CATALOGOS / "gran-ranking.json"
+ARCHIVOS = sorted(p for p in CATALOGOS.glob("*.json") if p != GRAN_RANKING)
 
 
 def leer(path: Path) -> dict:
@@ -27,6 +28,10 @@ def test_hay_dos_catalogos():
 @pytest.mark.parametrize("path", ARCHIVOS, ids=lambda p: p.stem)
 def test_cada_catalogo_esta_bien(path):
     assert postulado.check(leer(path)) == []
+
+
+def test_el_gran_ranking_esta_bien():
+    assert postulado.check(leer(GRAN_RANKING)) == []
 
 
 def test_los_catalogos_no_chocan_entre_si_ni_con_el_ejemplo():

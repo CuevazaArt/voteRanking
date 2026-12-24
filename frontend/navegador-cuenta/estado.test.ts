@@ -58,7 +58,7 @@ type Catalogo = {
   rankings: { community: string; slug: string; title: string; candidates: (string | { slug: string })[] }[];
 };
 const catalogos = ["opinion-general", "cripto-y-codigo"].map((f) =>
-  JSON.parse(readFileSync(new URL(`../../data/catalogos/${f}.json`, import.meta.url), "utf8")) as Catalogo);
+  JSON.parse(readFileSync(new URL(`../../indexer/voteranking_indexer/fundacion/${f}.json`, import.meta.url), "utf8")) as Catalogo);
 const NOMBRES = new Map(catalogos.flatMap((c) => c.nodes.map((n) => [n.slug, n.name ?? n.slug] as const)));
 const nombre = (slug: string) => NOMBRES.get(slug) ?? slug;
 const CIERRE = new Date(Date.now() + 66 * DIA * 1000).toISOString();

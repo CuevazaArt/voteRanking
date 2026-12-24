@@ -314,7 +314,7 @@ export function contiendaTranquila(contienda: Contienda): Contienda {
  * merezca fiesta: dos rivales de siempre que se pelean el primer lugar por
  * muy pocos votos, y un tercero que viene un poco más atrás. Los candidatos
  * son los del ranking fundador "What is the programmer's official drink?"
- * (data/catalogos/cripto-y-codigo.json), pero los votos son inventados y la
+ * (indexer/voteranking_indexer/fundacion/cripto-y-codigo.json), pero los votos son inventados y la
  * portada lo dice. Café y té cambian de lugar casi cada día y cierran con
  * 4 votos de diferencia; el chocolate caliente queda a unos 130 votos.
  */

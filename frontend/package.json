@@ -11,9 +11,9 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"lib/**/*.test.ts\"",
-    "test:compilado": "node --test \"compilado/*.test.ts\"",
-    "test:navegador": "node --test \"navegador/*.test.ts\"",
-    "test:cuenta": "node --test \"navegador-cuenta/*.test.ts\""
+    "test:compilado": "node --env-file=pruebas.env --test \"compilado/*.test.ts\"",
+    "test:navegador": "node --env-file=pruebas.env --test \"navegador/*.test.ts\"",
+    "test:cuenta": "node --env-file=pruebas.env --test \"navegador-cuenta/*.test.ts\""
   },
   "dependencies": {
     "echarts": "^5.5.0",

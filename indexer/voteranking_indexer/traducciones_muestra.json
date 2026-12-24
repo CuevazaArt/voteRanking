@@ -125,19 +125,19 @@
       "pt": "Quem é o piloto mais constante?",
       "de": "Wer ist der beständigste Fahrer?"
     },
-    "What topic matters most to you?": {
-      "es": "¿Qué tema te importa más?",
-      "ja": "どのテーマがいちばん大事？",
-      "ko": "어떤 주제가 가장 중요한가요?",
-      "pt": "Qual tema importa mais para você?",
-      "de": "Welches Thema ist dir am wichtigsten?"
+    "Which category matters most to you?": {
+      "es": "¿Qué categoría te importa más?",
+      "ja": "どのカテゴリがいちばん大事？",
+      "ko": "어떤 카테고리가 가장 중요한가요?",
+      "pt": "Qual categoria importa mais para você?",
+      "de": "Welche Kategorie ist dir am wichtigsten?"
     },
-    "The ranking of rankings: every topic holds its own ranking, and here the topics compete with each other for the season.": {
-      "es": "El ranking de rankings: cada tema lleva dentro su propio ranking, y aquí compiten entre sí por la temporada.",
-      "ja": "ランキングのランキング。テーマごとに独自のランキングがあり、ここではシーズンをかけてテーマ同士が競います。",
-      "ko": "랭킹들의 랭킹: 주제마다 자체 랭킹이 있고, 여기서는 시즌을 두고 주제끼리 경쟁합니다.",
-      "pt": "O ranking dos rankings: cada tema tem seu próprio ranking, e aqui eles competem entre si pela temporada.",
-      "de": "Das Ranking der Rankings: Jedes Thema hat sein eigenes Ranking, und hier treten die Themen in der Saison gegeneinander an."
+    "Every category holds its own topics. Here the categories compete with each other, and whichever finishes on top wins the season.": {
+      "es": "Cada categoría guarda sus propios temas. Aquí las categorías compiten entre sí, y la que termine arriba gana la temporada.",
+      "ja": "カテゴリごとにそれぞれのテーマがあります。ここではカテゴリ同士が競い、1位で終えたカテゴリがシーズンの優勝です。",
+      "ko": "카테고리마다 고유한 주제가 있어요. 여기서는 카테고리끼리 겨루고, 맨 위에서 끝나는 카테고리가 시즌 우승이에요.",
+      "pt": "Cada categoria guarda os próprios temas. Aqui as categorias competem entre si, e a que terminar no topo ganha a temporada.",
+      "de": "Jede Kategorie hat ihre eigenen Themen. Hier treten die Kategorien gegeneinander an, und wer am Ende oben steht, gewinnt die Saison."
     },
     "Kaiju": {
       "ja": "怪獣",
