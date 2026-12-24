@@ -2375,6 +2375,7 @@ export const EN: Textos = {
     },
     misVotos: {
       sancionada: "This wallet was banned for pretending to be many people: its votes don't count.",
+      pestanas: { etiqueta: "Your page", votos: "Votes", misiones: "Missions", trofeos: "Trophies" },
       titulo: "My votes",
       descripcion: "Where your votes are this season, how your favorites are doing, and what changed since your last visit.",
       entrada: "Your votes for this season in one place: how your favorites are doing and how many votes they need to move up.",
@@ -2772,7 +2773,6 @@ export const EN: Textos = {
       titulo: "Your shelf",
       resumen: (empezadas: number, total: number) => `${empezadas} of ${total} pieces under way.`,
       cerca: "Closest to changing: {pieza}.",
-      ver: "See all missions",
       cargando: "Looking for your shelf…",
       sinLector: "We couldn't read your shelf right now. Try again in a little while.",
       crecieron: (nombres: string) => `Since your last visit, this grew: ${nombres}.`,
@@ -2790,6 +2790,13 @@ export const EN: Textos = {
       nunca: "What you earn is never taken away, missing a day costs you nothing, and nothing depends on luck.",
       jurado: (horas: number, fans: number) => `In the Jury Room, a post counts once it's still up after ${horas} hours and ${fans} different fans have supported it. Taking part never gives you votes.`,
       dibujos: "Every piece starts as a pencil sketch. What it turns into, and how many times it changes, is a secret: no two grow alike. Each one has its own tune, which grows with it.",
+    },
+    trofeos: {
+      titulo: "Trophies",
+      descripcion: "Your season seals, your topic stamps, and your place among the fans.",
+      entrada: "What you earn by taking part: a seal for every season and a stamp for every topic you vote in.",
+      sinWallet: "Connect your wallet to see your trophies. Your first vote earns your first stamp.",
+      vacio: "No stamps yet. Your first vote earns the first one.",
     },
     sellos: {
       titulo: "Your topic stamps",

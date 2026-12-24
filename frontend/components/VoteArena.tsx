@@ -87,6 +87,13 @@ export default function VoteArena({
   const [shared, setShared] = useState<string | null>(null); // el candidato que se está compartiendo
   const [guardada, setGuardada] = useState<Eleccion | null>(null); // la elección sin wallet (docs/BIENVENIDA.md)
 
+  // Abrir la página de un tema lo deja cargado en la barra, con el candidato que ya se había tocado aquí.
+  useEffect(() => {
+    if (conCinta && season !== null) {
+      anotarToque({ galaxy, topic, title, lang: idioma }, Object.fromEntries(rows.map((r) => [r.candidate, displayName(r)])));
+    }
+  }, [conCinta, season, galaxy, topic, title, idioma, rows]);
+
   // Con la mesa del tema en la página, la barra no abre otra para retomar una firma a medias.
   useEffect(() => ponerMesa(topic), [topic]);
 
@@ -293,7 +300,7 @@ export default function VoteArena({
     </section>
     {conCinta && (
       <Cinta
-        galaxy={galaxy} topic={topic} rows={shown} status={status} now={now} colores={colores} onVote={setTarget}
+        galaxy={galaxy} topic={topic} rows={shown} status={status} now={now} colores={colores} onVote={setTarget} alTocar={tocado}
         statusKnown={practice || (sabido && paraLaHoja.statusKnown)}
       />
     )}

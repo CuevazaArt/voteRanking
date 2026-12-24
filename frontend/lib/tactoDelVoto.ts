@@ -8,7 +8,7 @@
 import { animacionesEnPausa } from "./animaciones.ts";
 import { ESTADOS, type Estado } from "./fases.ts";
 
-/** Lo último que se sintió en esta página. La hoja, la tira y el botón de conectar
+/** Lo último que se sintió en esta página. La hoja, la barra y el botón de conectar
  * pueden decir el mismo estado, juntos o uno tras otro: vibra una sola vez. */
 let ultimo: Estado | null = null;
 let soltarPendiente = () => {};

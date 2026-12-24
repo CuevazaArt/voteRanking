@@ -33,9 +33,11 @@ type Props = {
   colores?: Record<string, string>;
   /** Abre la hoja del voto con ese candidato. */
   onVote(candidate: string): void;
+  /** Levantó una pieza. */
+  alTocar?(candidate: string): void;
 };
 
-export default function Cinta({ galaxy, topic, rows, status, statusKnown, now, colores, onVote }: Props) {
+export default function Cinta({ galaxy, topic, rows, status, statusKnown, now, colores, onVote, alTocar }: Props) {
   const todos = useTextos();
   const t = todos.cinta;
   const idioma = useIdioma();
@@ -101,7 +103,7 @@ export default function Cinta({ galaxy, topic, rows, status, statusKnown, now, c
 
       <p className="cinta-mejor" aria-hidden="true"><span>←</span> {t.mejor}</p>
       <CintaRiel
-        mando={mando} orden={orden} cambiar={c.cambiar} nombreDe={nombreDe} colores={colores} hallada={buscando ? encontrada : null}
+        mando={mando} orden={orden} cambiar={c.cambiar} nombreDe={nombreDe} colores={colores} hallada={buscando ? encontrada : null} alElegir={alTocar}
         otros={<Enlace href={rutaDeLaSala(topic)} className="cinta-foro">{t.mandos.hablar}</Enlace>}
         detalle={(slug) => {
           const fila = filas.get(slug);

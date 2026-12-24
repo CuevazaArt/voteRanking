@@ -53,7 +53,7 @@ export default async function RibbonPage({ params, searchParams }: { params: Par
   const piezas = fila.map((p): PiezaDelMapa => ({
     id: p.id, slug: p.candidate, nombre: p.nombre, lugar: p.lugar, espera: p.espera, color: colorFor(p.topic),
     dato: t.parte(p.total ? p.votos / p.total : 0), detalle: t.detalle(p.votos, p.total, p.titulo),
-    href: !existen || existen.has(p.topic) ? rutaDelTema(p.topic) : undefined,
+    ...(!existen || existen.has(p.topic) ? { href: rutaDelTema(p.topic), tema: { galaxy: p.galaxy, topic: p.topic, title: p.titulo } } : {}),
   }));
   return (
     <>

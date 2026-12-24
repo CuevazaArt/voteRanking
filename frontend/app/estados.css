@@ -201,7 +201,7 @@
 /* La pausa del sitio quita la duración; aquí también sobra la espera. */
 @media (prefers-reduced-motion: reduce) { html:not([data-animaciones="activas"]) .escena-voto * { transition-delay: 0s !important; } }
 html[data-animaciones="pausadas"] .escena-voto * { transition-delay: 0s !important; }
-/* La pequeña, para la tira y para los botones de conectar: sin letreros. */
+/* La pequeña, para los botones de conectar: sin letreros. */
 .escena-voto.chica { max-width: 220px; }
 
 @keyframes vr-gira { to { transform: rotate(360deg); } }

@@ -30,6 +30,7 @@ import { GUION_DE_DISFRAZ } from "@/lib/disfraces";
 import { ICONOS } from "@/lib/iconos";
 import { alternativas, CODIGOS, esIdioma, textos } from "@/lib/i18n";
 import { RUTAS_LEGALES, textosLegales } from "@/lib/legales";
+import { MIS_VOTOS, MISIONES } from "@/lib/rutas";
 import { VERBENA } from "@/lib/verbena";
 
 // Las dos letras de la identidad (docs/IDENTIDAD.md), con licencia libre (OFL).
@@ -129,9 +130,9 @@ export default async function RootLayout({ children, params }: Props) {
           </p>
           <p>{t.pie.marcas}</p>
           <p>
-            <Enlace href="/my-votes">{t.permanencia.misVotos.enlace}</Enlace>
+            <Enlace href={MIS_VOTOS}>{t.permanencia.misVotos.enlace}</Enlace>
             {" · "}
-            <Enlace href="/missions">{t.misiones.enlace}</Enlace>
+            <Enlace href={MISIONES}>{t.misiones.enlace}</Enlace>
             {" · "}
             <Enlace href="/fans">{t.fans.enlace}</Enlace>
             {" · "}

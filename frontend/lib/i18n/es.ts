@@ -721,7 +721,7 @@ export const ES = {
         /** En la pregunta de la edad, si llegó a media votación. No dice qué respuesta deja pasar. */
         mientrasLaEdad: "Tu elección queda guardada mientras contestas.",
         detalles: { copiar: "Copiar detalles", copiados: "Copiados", sinCopiar: "No se pudieron copiar.", nota: "Para pedir ayuda: los pasos, sus horas y el número de tu pago, que es público en XRP Ledger." },
-        /** La tira que se queda en la página al cerrar la hoja. */
+        /** Con la hoja cerrada: lo dice la barra, y el recorrido que ella abre. */
         tira: {
           etiqueta: "Tu voto",
           camino: (n: string) => `Tu voto por ${n}`,
@@ -2415,6 +2415,8 @@ export const ES = {
     },
     misVotos: {
       sancionada: "Esta wallet fue expulsada por fingir ser muchas personas: sus votos no cuentan.",
+      /** Su página tiene tres pestañas: esta, las misiones y los trofeos (docs/ACCESO_RAPIDO.md). */
+      pestanas: { etiqueta: "Tu página", votos: "Votos", misiones: "Misiones", trofeos: "Trofeos" },
       titulo: "Mis votos",
       descripcion: "Dónde están tus votos de esta temporada, cómo van tus favoritos y qué cambió desde tu última visita.",
       entrada: "Tus votos de esta temporada en un solo lugar: cómo van tus favoritos y a cuántos votos están de subir.",
@@ -2825,7 +2827,6 @@ export const ES = {
       titulo: "Tu estantería",
       resumen: (empezadas: number, total: number) => `${empezadas} de ${total} piezas en marcha.`,
       cerca: "La más cercana a cambiar: {pieza}.",
-      ver: "Ver todas las misiones",
       cargando: "Buscando tu estantería…",
       sinLector: "No pudimos leer tu estantería ahora. Prueba en un rato.",
       crecieron: (nombres: string) => `Desde tu última visita creció: ${nombres}.`,
@@ -2843,6 +2844,13 @@ export const ES = {
       nunca: "Lo que ganas no se te quita, faltar no te cuesta nada y nada depende de la suerte.",
       jurado: (horas: number, fans: number) => `En la Sala del jurado, un mensaje cuenta cuando sigue a la vista después de ${horas} horas y lo apoyaron ${fans} fans distintos. Participar nunca da votos.`,
       dibujos: "Cada pieza empieza como un boceto a lápiz. En qué se convierte, y cuántas veces cambia, es un secreto: ninguna crece igual que otra. Cada una tiene su tonada, que crece con ella.",
+    },
+    trofeos: {
+      titulo: "Trofeos",
+      descripcion: "Tus sellos de temporada, los sellos de tus temas y tu lugar entre los fans.",
+      entrada: "Lo que ganas al participar: un sello por cada temporada y uno por cada tema donde votas.",
+      sinWallet: "Conecta tu wallet para ver tus trofeos. Con tu primer voto ganas tu primer sello.",
+      vacio: "Todavía no tienes sellos. Con tu primer voto ganas el primero.",
     },
     sellos: {
       titulo: "Sellos de tus temas",

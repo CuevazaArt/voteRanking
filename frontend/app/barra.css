@@ -41,7 +41,7 @@ body { padding-bottom: var(--barra); }
 .barra-sello { position: relative; background: var(--bg-3); border: 1px dashed var(--line-campo); }
 .barra-sello svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .barra-tu { flex: none; display: grid; place-items: center; width: 46px; border-radius: 14px; }
-.barra-tu[aria-current="page"] { box-shadow: inset 0 0 0 2px var(--gold); }
+.barra-tu[aria-current] { box-shadow: inset 0 0 0 2px var(--gold); }
 
 /* Cómo está tu voto: cada estado cambia de dibujo, de color y de palabras. */
 .barra-voto[data-ev="libre"] { color: var(--tinta); background: var(--gold); border-color: transparent; box-shadow: 0 3px 0 var(--cempasuchil-sombra); }
@@ -142,3 +142,18 @@ button.next-card:active { box-shadow: none; }
 .replied li { display: grid; }
 .replied li a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .replied-text { color: var(--muted); overflow-wrap: anywhere; }
+
+/* ---- La página de cada quien: su avatar, su apodo y sus tres pestañas ---- */
+.mi-pagina { display: grid; gap: 10px; margin: 0 0 18px; }
+.mi-pagina-quien { display: flex; align-items: center; gap: 12px; margin: 0; min-width: 0; }
+.mi-pagina-quien strong { min-width: 0; overflow-wrap: anywhere; font-size: 1.15rem; }
+.mi-pagina .tabs { margin: 0; flex-wrap: nowrap; }
+.mi-pagina .tab { flex: 1 1 auto; align-items: center; padding: 8px 10px; text-align: center; min-width: 0; }
+.mi-pagina .tab strong { overflow-wrap: anywhere; }
+.my-sigue { width: 100%; min-height: 52px; white-space: normal; }
+@media (min-width: 640px) {
+  .mi-pagina { grid-template-columns: auto 1fr; align-items: center; gap: 10px 24px; }
+  .mi-pagina .tabs { justify-content: flex-end; }
+  .mi-pagina .tab { flex: 0 0 auto; padding: 8px 20px; }
+  .my-sigue { width: auto; justify-self: start; }
+}

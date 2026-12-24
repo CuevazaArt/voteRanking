@@ -21,7 +21,7 @@ import { medir } from "./Medicion";
 import PiezaDeMision from "./PiezaDeMision";
 import PostuladoImagen from "./PostuladoImagen";
 import { useWallet } from "./WalletProvider";
-import { rutaDelTema } from "@/lib/rutas";
+import { MISIONES, rutaDelTema } from "@/lib/rutas";
 
 // El momento del fan (docs/MOMENTO_DEL_FAN.md; puntos 41 y 20 de la revisión
 // de la alpha). Palabras de Juan: "en la conclusion de la votacion en el
@@ -198,7 +198,7 @@ export function PremioDelFan({ momento, topic, candidate, nombre, practica, alCo
       {!member && !muestra && (
         <p className="premio-invita">
           <PiezaDeMision pieza="evolve" etapa={1} size={56} quieta />
-          <span>{t.invita} <Enlace href="/missions" onClick={alSalir}>{t.estanteria}</Enlace></span>
+          <span>{t.invita} <Enlace href={MISIONES} onClick={alSalir}>{t.estanteria}</Enlace></span>
         </p>
       )}
       {hayPremio(premio) && (
@@ -237,7 +237,7 @@ export function PremioDelFan({ momento, topic, candidate, nombre, practica, alCo
               </li>
             )}
           </ul>
-          <p><Enlace href="/missions" onClick={alSalir}>{t.estanteria}</Enlace></p>
+          <p><Enlace href={MISIONES} onClick={alSalir}>{t.estanteria}</Enlace></p>
         </section>
       )}
       {member && (

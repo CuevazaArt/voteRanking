@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { colorDeRegion, familiaDe, hermanosDe, papel, porRegion, sumarHermanos, type FichaDeFamilia } from "./familia.ts";
+import { colorDeRegion, familiaDe, hermanosDe, hermanosDelTema, papel, porRegion, sumarHermanos, type FichaDeFamilia } from "./familia.ts";
 import { REGIONES } from "./regiones.ts";
 import type { RankingRow } from "./types.ts";
 
@@ -115,4 +115,18 @@ test("cada región tiene su color, siempre el mismo y distinto de las demás", (
   assert.equal(new Set(colores).size, REGIONES.length);
   assert.equal(colorDeRegion("region-ja"), colorDeRegion("region-ja"));
   assert.match(colorDeRegion("region-desconocida"), /^#[0-9a-f]{6}$/);
+});
+
+test("después de votar se invita a las demás regiones, al principal y a las otras dimensiones, nunca a donde ya está", () => {
+  const con = (x: object) => ({ galaxy: "comida", galaxy_name: "Comida", dimension: null, main: null, dimensions: [], ...x }) as never;
+  const textos = { punto: " · ", principal: "Principal" };
+  const region = hermanosDelTema(con(HERMANO_ES), "ja", textos);
+  assert.ok(!region.some((h) => h.topic === "mejor-fruta-es"));
+  assert.equal(region[0].topic, "mejor-fruta-ja", "primero la región de quien lee");
+  assert.ok(region.every((h) => h.motivo === "region"));
+  const dimension = hermanosDelTema(con({
+    topic: "sabor", title: "Sabor", dimension: "sabor", main: "mejor-fruta",
+    dimensions: [{ topic: "sabor", title: "Sabor" }, { topic: "aroma", title: "Aroma" }],
+  }), "es", textos);
+  assert.deepEqual(dimension, [{ topic: "mejor-fruta", title: "Comida · Principal" }, { topic: "aroma", title: "Aroma" }]);
 });

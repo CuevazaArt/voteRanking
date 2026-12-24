@@ -2,7 +2,7 @@
 
 > **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
 
-Trece piezas que empiezan como un boceto y crecen con los votos del fan y con lo que hace en el Jury Room. Viven en su estantería, en "My votes" y en `/missions`.
+Trece piezas que empiezan como un boceto y crecen con los votos del fan y con lo que hace en el Jury Room. Viven en su estantería, en `/my-votes/missions`, una pestaña de "My votes" desde el 24 de diciembre de 2026 ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)). Los sellos de temporada y de tema son la pestaña de al lado, `/my-votes/trophies`. `/missions` redirige para siempre.
 
 Sale de los puntos 9, 14, 15 y 37 de la revisión de la alpha (21 de diciembre de 2026).
 
@@ -93,7 +93,7 @@ Nada, salvo lo que el fan comparta. La estantería la lee solo su dueño, con su
 
 - **La tarjeta sale solo al pedirla.** Se dibuja con la sesión de su dueño, no se guarda en ninguna caché y lleva el apodo y el avatar, nunca la wallet.
 - **El enlace** lleva al ranking que hizo crecer la pieza, con `?piece=…&via=…`. No abre la estantería de nadie.
-- **Con los votos ocultos** ([VOTO_OCULTO.md](VOTO_OCULTO.md)), la tarjeta no nombra el ranking y el enlace lleva a `/missions`. La tarjeta sí dice la pieza y su etapa: compartirla es decisión del fan.
+- **Con los votos ocultos** ([VOTO_OCULTO.md](VOTO_OCULTO.md)), la tarjeta no nombra el ranking y el enlace lleva a `/my-votes/missions`. La tarjeta sí dice la pieza y su etapa: compartirla es decisión del fan.
 
 El 21 de diciembre Juan eligió además que las misiones se vean en el perfil "si el fan quiere". Ese perfil todavía no existe: cuando se haga, necesita su propio interruptor, apagado de origen.
 
@@ -151,7 +151,7 @@ El 15 de diciembre Juan dejó la háptica para después, documentada. Lo que se 
 
 - `indexer/voteranking_indexer/missions.py` y `tests/test_misiones.py`: el cálculo y sus pruebas.
 - `frontend/lib/misiones/`: reglas, arte, tonadas y lógica sin React, con pruebas. `premio.ts` dice qué ganó un fan con un voto ([MOMENTO_DEL_FAN.md](MOMENTO_DEL_FAN.md)).
-- `frontend/components/Misiones.tsx`, `Estanteria.tsx`, `PiezaDeMision.tsx`, `ArteDelArbol.tsx`, `TarjetaDeMision.tsx`.
+- `frontend/components/Misiones.tsx`, `Estanteria.tsx`, `Trofeos.tsx`, `PiezaDeMision.tsx`, `ArteDelArbol.tsx`, `TarjetaDeMision.tsx`.
 - `frontend/compilado/misiones.test.ts` (las tarjetas) y `frontend/navegador/misiones.test.ts` (la página en Chromium, con accesibilidad y celular).
 
 Los textos en japonés, coreano, portugués y alemán son borradores, como el resto ([IDIOMAS.md](IDIOMAS.md)).

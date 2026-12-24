@@ -2355,6 +2355,7 @@ export const KO: Textos = {
     },
     misVotos: {
       sancionada: "이 지갑은 여러 사람인 척해서 퇴출되었기 때문에 표가 세지지 않아요.",
+      pestanas: { etiqueta: "내 페이지", votos: "표", misiones: "미션", trofeos: "트로피" },
       titulo: "내 표",
       descripcion: "이번 시즌 내 표가 어디에 있는지, 내 후보들의 순위가 어떤지, 지난 방문 이후 무엇이 바뀌었는지 보여 드려요.",
       entrada: "이번 시즌 내 표를 한곳에서 확인하세요. 내 후보들의 순위와 올라가기까지 남은 표 수를 볼 수 있어요.",
@@ -2740,7 +2741,6 @@ export const KO: Textos = {
       titulo: "내 선반",
       resumen: (empezadas: number, total: number) => `작품 ${total}개 중 ${empezadas}개가 진행 중이에요.`,
       cerca: "곧 변할 작품: {pieza}.",
-      ver: "모든 미션 보기",
       cargando: "내 선반을 찾는 중…",
       sinLector: "지금은 선반을 읽지 못했어요. 잠시 후 다시 시도해 주세요.",
       crecieron: (nombres: string) => `지난 방문 이후 자란 작품: ${nombres}`,
@@ -2758,6 +2758,13 @@ export const KO: Textos = {
       nunca: "얻은 것은 사라지지 않고, 쉬어도 손해가 없고, 운에 맡기는 것도 없어요.",
       jurado: (horas: number, fans: number) => `심사위원실의 글은 ${horas}시간 뒤에도 남아 있고 서로 다른 팬 ${fans}명이 지지하면 세요. 참여한다고 표가 생기지는 않아요.`,
       dibujos: "모든 조각은 연필 스케치로 시작합니다. 무엇이 되는지, 몇 번 변하는지는 비밀이고, 똑같이 자라는 조각은 없습니다. 조각마다 고유한 멜로디가 있고, 조각과 함께 자랍니다.",
+    },
+    trofeos: {
+      titulo: "트로피",
+      descripcion: "시즌 인장, 주제 도장, 그리고 팬들 사이의 내 순위예요.",
+      entrada: "참여하면 받는 것들이에요. 시즌마다 인장 하나, 투표한 주제마다 도장 하나.",
+      sinWallet: "지갑을 연결하면 내 트로피를 볼 수 있어요. 첫 투표로 첫 도장을 받아요.",
+      vacio: "아직 도장이 없어요. 첫 투표를 하면 첫 도장을 받아요.",
     },
     sellos: {
       titulo: "내 주제 도장",

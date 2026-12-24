@@ -11,7 +11,7 @@ import { ESTADO_DE_ESPERA, esperaDe } from "@/lib/fases";
 import { avanzarGuia, cortarGuia, PASOS, ponerSiguiente, useGuia, verGuia } from "@/lib/guiaDelVoto";
 import { abrirHoja, cerrarHoja, hayMesa, useHojaDeLaBarra } from "@/lib/hojaDeLaBarra";
 import { pedirMesa } from "@/lib/pedirMesa";
-import { SALA } from "@/lib/rutas";
+import { MIS_VOTOS, SALA } from "@/lib/rutas";
 import { cue, guideStep } from "@/lib/sound";
 import { sentir } from "@/lib/tactoDelVoto";
 import { renombrarUltimo, temaCorto, useUltimo } from "@/lib/ultimo";
@@ -154,7 +154,7 @@ export default function BarraRapida() {
       ponerSiguiente(votado.topic, siguientePorVotar({
         aqui: votado.topic, cercanos: votado.cercanos ?? [], abiertos: temas.demo && !practica ? null : temas.data, votados: votados ?? [],
       }));
-    });
+    }).catch(() => { if (vivo) ponerSiguiente(votado.topic, null); });
     return () => { vivo = false; };
     // Una vez por voto: con otro idioma u otra sesión la guía ya se cortó.
   }, [votado]);
@@ -335,7 +335,8 @@ export default function BarraRapida() {
       <nav ref={barra} className="barra" aria-label={t.etiqueta}>
         <div className="barra-dentro">
           {montada ? <>{mitadDelVoto()}{mitadDelJurado()}</> : <><span className="barra-voto" /><span className="barra-jurado" /></>}
-          <Enlace href="/my-votes" className="barra-tu" aria-label={t.tuPagina} aria-current={pagina?.includes("/my-votes") ? "page" : undefined}>
+          <Enlace href={MIS_VOTOS} className="barra-tu" aria-label={t.tuPagina}
+                  aria-current={!pagina?.includes(MIS_VOTOS) ? undefined : pagina.endsWith(MIS_VOTOS) ? "page" : "true"}>
             <AvatarConFoto address={wallet.address} foto={wallet.member?.photo?.url} size={36} />
           </Enlace>
         </div>

@@ -2364,6 +2364,7 @@ export const PT: Textos = {
     },
     misVotos: {
       sancionada: "Esta carteira foi expulsa por fingir ser muitas pessoas: os votos dela não contam.",
+      pestanas: { etiqueta: "Sua página", votos: "Votos", misiones: "Missões", trofeos: "Troféus" },
       titulo: "Meus votos",
       descripcion: "Onde estão seus votos desta temporada, como vão seus favoritos e o que mudou desde sua última visita.",
       entrada: "Seus votos desta temporada em um só lugar: como vão seus favoritos e quantos votos faltam para eles subirem.",
@@ -2760,7 +2761,6 @@ export const PT: Textos = {
       titulo: "Sua estante",
       resumen: (empezadas: number, total: number) => `${empezadas} de ${total} peças em andamento.`,
       cerca: "A mais perto de mudar: {pieza}.",
-      ver: "Ver todas as missões",
       cargando: "Procurando sua estante…",
       sinLector: "Não conseguimos ler sua estante agora. Tente de novo daqui a pouco.",
       crecieron: (nombres: string) => `Desde sua última visita, cresceu: ${nombres}.`,
@@ -2778,6 +2778,13 @@ export const PT: Textos = {
       nunca: "O que você ganha não é tirado, faltar não custa nada e nada depende da sorte.",
       jurado: (horas: number, fans: number) => `Na Sala do júri, uma mensagem conta quando continua visível depois de ${horas} horas e ${fans} fãs diferentes a apoiaram. Participar nunca dá votos.`,
       dibujos: "Cada peça começa como um esboço a lápis. No que ela se transforma, e quantas vezes muda, é segredo: nenhuma cresce igual à outra. Cada uma tem a sua melodia, que cresce com ela.",
+    },
+    trofeos: {
+      titulo: "Troféus",
+      descripcion: "Seus selos de temporada, os selos dos seus temas e seu lugar entre os fãs.",
+      entrada: "O que você ganha ao participar: um selo por temporada e um para cada tema em que vota.",
+      sinWallet: "Conecte sua carteira para ver seus troféus. Com seu primeiro voto você ganha o primeiro selo.",
+      vacio: "Você ainda não tem selos. Com seu primeiro voto você ganha o primeiro.",
     },
     sellos: {
       titulo: "Selos dos seus temas",

@@ -461,19 +461,27 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
     // La 5 ya se leyó en su hilo (vr-foro-visto llega hasta el 6): no avisa.
     const { pagina } = await abrir("/en/jury-room", opciones, false, { respuestas: [deTema, contesto(22, { to: "thread" }), contesto(5, { thread_id: 7 })] });
     try {
-      const aviso = pagina.locator(".replied");
+      // Vive en la barra de abajo: la mitad del Jury Room lo dice y su hoja las trae todas.
+      const mitad = pagina.locator(".barra-jurado[data-nuevas]");
+      await mitad.waitFor();
+      assert.match(await mitad.innerText(), /2 replies for you[\s\S]*Answer 24/);
+      await cumple(pagina, `la barra con respuestas (${nombre})`);
+      await mitad.click();
+      const aviso = pagina.locator("dialog[open] .replied");
       await aviso.waitFor();
-      assert.equal(await aviso.locator("li").count(), 1);
-      assert.match(await aviso.locator("li").innerText(), /replied to your post\s+Answer 24/);
-      assert.equal(await aviso.locator("li a").getAttribute("href"), "/en/topic/best-fruit#comment-24");
-      await aviso.getByRole("button", { name: "See 1 more reply" }).click();
+      assert.equal(await aviso.locator("li").count(), 2);
+      assert.match(await aviso.locator("li").first().innerText(), /replied to your post\s+Answer 24/);
+      assert.equal(await aviso.locator("li a").first().getAttribute("href"), "/en/topic/best-fruit#comment-24");
       assert.match(await aviso.locator("li").nth(1).innerText(), /replied in your thread\s+Answer 22/);
+      // Se le contesta ahí mismo.
+      await pagina.locator("dialog[open] textarea").waitFor();
       await cumple(pagina, `el aviso de respuesta (${nombre})`);
       await cabe(pagina, `el aviso de respuesta (${nombre})`);
       await aviso.getByRole("button", { name: "Got it" }).click();
       await aviso.waitFor({ state: "detached" });
+      await mitad.waitFor({ state: "detached" });
       await pagina.reload({ waitUntil: "networkidle" });
-      assert.equal(await aviso.count(), 0);
+      assert.equal(await mitad.count(), 0);
     } finally {
       await pagina.context().close();
     }
@@ -486,7 +494,7 @@ test("sin haber entrado no hay aviso, y con un lector anterior no hay duelo ni a
   try {
     for (const { pagina } of [fuera, anterior]) {
       await pagina.locator(".thread-card").first().waitFor();
-      assert.equal(await pagina.locator(".replied").count() + await pagina.locator(".duel").count(), 0);
+      assert.equal(await pagina.locator(".barra-jurado[data-nuevas]").count() + await pagina.locator(".duel").count(), 0);
     }
   } finally {
     await fuera.pagina.context().close();

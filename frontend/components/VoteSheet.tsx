@@ -247,7 +247,7 @@ export default function VoteSheet({
     const move = choice.action === "move";
     const amount = paymentDrops(choice, wallet.chain.minPayment);
     setStep("sign"); setPrompt(null); setAviso(null); setTx(undefined); setFiestaAcabo(false); setCancelando(false); setAbierta(false);
-    let seguido = 0; // el número con que la tira sigue este voto, ya firmado
+    let seguido = 0; // el número con que la barra sigue este voto, ya firmado
     let red: string | undefined; // lo que dijo la red puede llegar antes que ese número
     const terminar = (final: Parameters<typeof terminarVoto>[1]) => terminarVoto(seguido, final, live());
     anotar("pedir", retomado ? "resuming the request" : `asked for a ${choice.action} vote`);

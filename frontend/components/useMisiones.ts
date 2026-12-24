@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { celebrate } from "@/lib/celebrate";
 import { forumApi } from "@/lib/forumApi";
+import { alCambiarElVoto } from "@/lib/hojaDeLaBarra";
 import { crecieron, etapas, leerEtapas, terminada, type Etapas, type IdDePieza, type Misiones } from "@/lib/misiones";
 import { useIdioma } from "./Idioma";
 import { useWallet } from "./WalletProvider";
@@ -14,7 +15,7 @@ export type EstadoDeMisiones =
   | { fase: "visita" }
   | { fase: "cargando" }
   | { fase: "falla" }
-  | { fase: "listo"; datos: Misiones; nuevas: IdDePieza[] };
+  | { fase: "listo"; de: string; datos: Misiones; nuevas: IdDePieza[] };
 
 /** Las etapas de la visita anterior. Dentro de la misma visita se conservan,
  * para que recargar la página no borre lo que cambió. */
@@ -39,21 +40,24 @@ export function useMisiones(): EstadoDeMisiones {
   const idioma = useIdioma();
   const quien = member?.address ?? null;
   const [estado, setEstado] = useState<EstadoDeMisiones>({ fase: "visita" });
+  // Con la barra se puede votar sin salir de aquí: al contar el voto, lo suyo se vuelve a pedir sin vaciar la página.
+  const [pulso, setPulso] = useState(0);
+  useEffect(() => alCambiarElVoto(() => setPulso((n) => n + 1)), []);
 
   useEffect(() => {
     if (!ready || !quien) return setEstado({ fase: "visita" });
     let vivo = true;
-    setEstado({ fase: "cargando" });
+    setEstado((antes) => (antes.fase === "listo" && antes.de === quien ? antes : { fase: "cargando" }));
     forumApi<Misiones>(`account/missions?lang=${idioma}`).then((datos) => {
       if (!vivo) return;
       const { antes, primeraVez } = visitaAnterior(quien, etapas(datos.pieces));
       const nuevas = crecieron(antes, datos.pieces);
-      setEstado({ fase: "listo", datos, nuevas: nuevas.map((p) => p.piece) });
+      setEstado({ fase: "listo", de: quien, datos, nuevas: nuevas.map((p) => p.piece) });
       // Una fiesta por visita: chica al subir de etapa, más grande al completar una pieza.
       if (primeraVez && nuevas.length) celebrate(nuevas.some(terminada) ? 4 : 1);
-    }).catch(() => { if (vivo) setEstado({ fase: "falla" }); });
+    }).catch(() => { if (vivo) setEstado((antes) => (antes.fase === "listo" ? antes : { fase: "falla" })); });
     return () => { vivo = false; };
-  }, [ready, quien, idioma]);
+  }, [ready, quien, idioma, pulso]);
 
   return estado;
 }

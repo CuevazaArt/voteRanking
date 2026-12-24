@@ -2404,6 +2404,7 @@ export const DE: Textos = {
     },
     misVotos: {
       sancionada: "Diese Wallet wurde ausgeschlossen, weil sie sich als viele Menschen ausgegeben hat: Ihre Stimmen zählen nicht.",
+      pestanas: { etiqueta: "Deine Seite", votos: "Stimmen", misiones: "Missionen", trofeos: "Trophäen" },
       titulo: "Meine Stimmen",
       descripcion:
         "Wo deine Stimmen in dieser Saison liegen, wie es deinen Favoriten geht und was sich seit deinem letzten Besuch getan hat.",
@@ -2814,7 +2815,6 @@ export const DE: Textos = {
       titulo: "Dein Regal",
       resumen: (empezadas: number, total: number) => `${empezadas} von ${total} Stücken sind begonnen.`,
       cerca: "Verändert sich als Nächstes: {pieza}.",
-      ver: "Alle Missionen ansehen",
       cargando: "Dein Regal wird gesucht …",
       sinLector: "Wir konnten dein Regal gerade nicht lesen. Versuch es gleich noch einmal.",
       crecieron: (nombres: string) => `Seit deinem letzten Besuch gewachsen: ${nombres}.`,
@@ -2832,6 +2832,13 @@ export const DE: Textos = {
       nunca: "Was du verdient hast, bleibt dir, ein Tag Pause kostet dich nichts, und nichts hängt vom Glück ab.",
       jurado: (horas: number, fans: number) => `Im Jury-Raum zählt ein Beitrag, wenn er nach ${horas} Stunden noch zu sehen ist und ${fans} verschiedene Fans ihn unterstützt haben. Mitmachen bringt nie Stimmen.`,
       dibujos: "Jedes Stück beginnt als Bleistiftskizze. Was daraus wird und wie oft es sich verändert, bleibt geheim: Keines wächst wie ein anderes. Jedes hat seine eigene Melodie, die mit ihm wächst.",
+    },
+    trofeos: {
+      titulo: "Trophäen",
+      descripcion: "Deine Saisonsiegel, die Stempel deiner Themen und dein Platz unter den Fans.",
+      entrada: "Was du fürs Mitmachen bekommst: ein Siegel für jede Saison und einen Stempel für jedes Thema, in dem du abstimmst.",
+      sinWallet: "Verbinde deine Wallet, um deine Trophäen zu sehen. Mit deiner ersten Stimme bekommst du den ersten Stempel.",
+      vacio: "Noch keine Stempel. Mit deiner ersten Stimme bekommst du den ersten.",
     },
     sellos: {
       titulo: "Stempel deiner Themen",

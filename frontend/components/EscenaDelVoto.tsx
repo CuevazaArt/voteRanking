@@ -137,7 +137,7 @@ const Sello = () => (
 );
 
 /**
- * `chica`: sin letreros, para la tira y los botones de conectar.
+ * `chica`: sin letreros, para los botones de conectar.
  * `conFiesta`: la hoja del voto ya vibra al firmar y al confirmarse
  * (lib/celebrate.ts); aquí no se repite.
  */

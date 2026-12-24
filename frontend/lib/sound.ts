@@ -118,7 +118,7 @@ export function cueNotes(cue: Cue): Note[] {
 
 /**
  * El sonidito de la guía de después de votar (docs/ACCESO_RAPIDO.md): dos teclas
- * de marimba, una tercera que se abre. Cada paso (comentar, compartir, siguiente
+ * de marimba que se abren, una tercera o una cuarta. Cada paso (comentar, compartir, siguiente
  * tema) suena un poco más arriba, como si la frase siguiera. Más bajo que la
  * fiesta: acaba de sonar y esto solo señala.
  */
