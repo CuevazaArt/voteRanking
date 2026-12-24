@@ -119,7 +119,7 @@ Juan lo aprobó con estas palabras: "Reacciones y su favorito".
 
 **Qué cambia en la base.** La migración `0022_reacciones_y_favorito.sql` solo agrega: la columna `forum_posts.backs_id` y las tablas `forum_reactions` y `forum_reaction_quota`. Trae adentro cómo quitarla. Retirar un mensaje borra sus reacciones y su favorito.
 
-**Para el abogado.** La política de privacidad dice que se guarda "la participación en el foro"; conviene que nombre las reacciones y el favorito.
+**Privacidad.** El aviso ya nombra las reacciones y el favorito (apartados 2, 3 y 9 de [legal/privacidad.md](legal/privacidad.md)). Lo revisa el abogado.
 
 Piezas: `lib/reacciones.ts`, `components/Reacciones.tsx`, `components/Favorito.tsx`. Pruebas: `indexer/tests/test_reacciones.py`, `lib/reacciones.test.ts` y `navegador/foro.test.ts`.
 
@@ -147,7 +147,7 @@ Juan, después de ver el estudio de foros: "imitemos esas funciones exitosas de 
 
 **Con un lector anterior** la portada sigue como estaba: sin `waiting` no se ofrece el botón y los comentarios no salen.
 
-**Para el abogado.** El borrador se queda en el navegador de cada quien y ningún servidor lo recibe hasta que se publica. Conviene decirlo en la política de privacidad, junto a lo que ya dice de la cinta.
+**Para el abogado.** El borrador se queda en el navegador de cada quien y ningún servidor lo recibe hasta que se publica. El aviso de privacidad ya lo dice (sección 6, "Lo que se queda en tu navegador"); falta su visto bueno.
 
 Piezas: `lib/borradores.ts`, `components/Borrador.tsx`, `ForumHome.tsx`, `ThreadCard.tsx`, `RankingComments.tsx`, `app/[lang]/forum/thread/[id]/` y, en el lector, `threads`, `shared_thread` y `comments` de `forum.py`. Pruebas: `lib/borradores.test.ts`, `navegador/foro.test.ts` e `indexer/tests/test_portada_del_foro.py`. Las traducciones al japonés, coreano, portugués y alemán son borradores.
 

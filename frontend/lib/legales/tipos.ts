@@ -38,7 +38,7 @@ export type TextosLegales = {
     texto: string;
     /** Solo en los idiomas traducidos: que la traducción también es borrador. Vacío en español. */
     traduccion: string;
-    /** La fecha de esta versión. */
+    /** La fecha de esta versión de los términos. */
     fecha: string;
   };
   soporte: Pagina & {
@@ -49,5 +49,8 @@ export type TextosLegales = {
     /** La segunda parte de la página: la política de contenido y retiro. */
     contenido: { titulo: string; entrada: string; secciones: Bloque[] };
   };
-  privacidad: Pagina;
+  privacidad: Pagina & {
+    /** La fecha de esta versión del aviso de privacidad, que cambia aparte de los términos. */
+    fecha: string;
+  };
 };

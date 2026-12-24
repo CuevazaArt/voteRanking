@@ -2542,7 +2542,7 @@ export const DE: Textos = {
       confirmo: "Ich bestätige, dass meine Angaben wahr sind und es um ein echtes Anliegen geht.",
       trampa: "Dieses Feld bitte leer lassen",
       guardamos:
-        "Wir speichern, was du hier schreibst, und das Datum, um dir helfen zu können. Ohne Tracker und ohne Dienste Dritter.",
+        "Wir speichern, was du hier schreibst, und das Datum, um dir helfen zu können. Ohne Tracker.",
       enviar: "Nachricht senden",
       enviando: "Wird gesendet",
       cerrado: "Das Formular öffnet, sobald sein Server läuft. Versuch es später noch einmal.",

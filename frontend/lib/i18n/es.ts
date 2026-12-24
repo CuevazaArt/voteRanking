@@ -2551,7 +2551,7 @@ export const ES = {
       /** El campo trampa: solo lo oye quien usa lector de pantalla, por si llega a él. */
       trampa: "Deja este campo vacío",
       guardamos:
-        "Guardamos lo que escribes aquí y la fecha, para poder atenderte. Sin rastreadores ni servicios de terceros.",
+        "Guardamos lo que escribes aquí y la fecha, para poder atenderte. Sin rastreadores.",
       enviar: "Enviar mensaje",
       enviando: "Enviando",
       cerrado: "El formulario se abre cuando su servidor esté en marcha. Vuelve a intentarlo más tarde.",
