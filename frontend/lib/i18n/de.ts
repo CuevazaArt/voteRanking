@@ -1220,6 +1220,7 @@ export const DE: Textos = {
       /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
       espera: "Warten auf die erste Antwort",
       sinRespuesta: "Antworte als Erstes",
+      comentarioEspera: "Dieser Kommentar wartet auf eine Antwort",
       nadieEspera: "Gerade wartet niemand: Jedes Gespräch hat eine Antwort.",
     },
     conversacion: {

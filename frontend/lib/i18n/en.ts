@@ -1202,6 +1202,7 @@ export const EN: Textos = {
       /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
       espera: "Waiting for a first reply",
       sinRespuesta: "Be the first to reply",
+      comentarioEspera: "This comment is waiting for a reply",
       nadieEspera: "Nobody is waiting right now: every conversation has a reply.",
     },
     conversacion: {

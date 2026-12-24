@@ -127,7 +127,7 @@ Piezas: `lib/reacciones.ts`, `components/Reacciones.tsx`, `components/Favorito.t
 
 Juan, después de ver el estudio de foros: "imitemos esas funciones exitosas de foros exitosos". Esto es lo primero de la lista: que quien llega encuentre conversación y que nadie se quede sin respuesta.
 
-**Esperan una primera respuesta.** Un botón en la portada del Jury Room deja solo los hilos en los que nadie más ha escrito. Las tarjetas lo dicen con "Sé quien conteste primero". Cuenta la respuesta de otra persona que se pueda leer: contestarse a uno mismo no cuenta, ni un mensaje oculto, retirado, plegado o en espera. En los comentarios de un ranking espera cada comentario, y la tarjeta enseña el más viejo de los que esperan.
+**Esperan una primera respuesta.** Un botón en la portada del Jury Room deja solo los hilos en los que nadie más ha escrito. Las tarjetas lo dicen con "Sé quien conteste primero". Cuenta la respuesta de otra persona que se pueda leer: contestarse a uno mismo no cuenta, ni un mensaje oculto, retirado, plegado o en espera. En los comentarios de un ranking lo que espera es cada comentario, no el ranking: la tarjeta lo dice junto al comentario que enseña, y con el filtro puesto enseña el más viejo de los que esperan.
 
 **Una sola plaza.** Los comentarios de cada ranking también salen en la portada, con **una tarjeta por ranking** que enseña el comentario más nuevo y lleva directo a él (`#comment-41`). Si ese comentario ya no está en la primera página, se pide aparte (`include`). No salen los de un ranking archivado ni las secciones sin nada que leer. Los comentarios siguen viviendo en el ranking.
 
@@ -135,7 +135,7 @@ Juan, después de ver el estudio de foros: "imitemos esas funciones exitosas de 
 
 **Las reglas a la vista.** Tres frases arriba de la portada y junto a cada campo: defiende a tu favorito, discute ideas y no personas, recibe bien a quien llega. **El texto es provisional**: falta que Juan lo confirme.
 
-**Compartir una conversación.** Cada hilo tiene su título, su primera frase y una imagen de 1200 × 630 (`/{idioma}/forum/thread/{id}/image`). Un hilo oculto, retirado, plegado o en espera no tiene ni una ni otra. Las páginas de hilos llevan `noindex`: abrir las conversaciones a los buscadores es una decisión de arquitectura de Juan que sigue pendiente.
+**Compartir una conversación.** Cada hilo tiene su título, su primera frase y una imagen de 1200 × 630 con el dibujo en medallón, como todas las tarjetas (`/{idioma}/forum/thread/{id}/image`). Un hilo oculto, retirado, plegado o en espera no tiene ni una ni otra. Las páginas de hilos llevan `noindex`: abrir las conversaciones a los buscadores es una decisión de arquitectura de Juan que sigue pendiente.
 
 | Qué (provisional) | Valor | Dónde se cambia |
 | --- | --- | --- |

@@ -1227,6 +1227,7 @@ export const ES = {
       /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
       espera: "Esperan su primera respuesta",
       sinRespuesta: "Sé quien conteste primero",
+      comentarioEspera: "Este comentario espera respuesta",
       nadieEspera: "Nadie está esperando: todas las conversaciones tienen respuesta.",
     },
     /** Seguir una conversación: ramas de respuestas, orden y lo nuevo desde la última visita. */

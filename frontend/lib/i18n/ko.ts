@@ -1188,6 +1188,7 @@ export const KO: Textos = {
       /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
       espera: "첫 답글을 기다리는 글",
       sinRespuesta: "첫 답글을 남겨 보세요",
+      comentarioEspera: "이 댓글이 답글을 기다리고 있어요",
       nadieEspera: "기다리는 사람이 없어요. 모든 대화에 답글이 있어요.",
     },
     conversacion: {

@@ -64,7 +64,7 @@ export default function ThreadCard({ hilo: h, now, zona, nuevos }: {
       <div className="thread-what">
         <p className="thread-tags">
           <span className={`kind kind-${h.kind}`}>{t.tipos[h.kind]}</span>
-          {h.waiting && <span className="thread-waiting">{t.lista.sinRespuesta}</span>}
+          {h.waiting && !deRanking && <span className="thread-waiting">{t.lista.sinRespuesta}</span>}
           {nuevos > 0 && <span className="thread-new">{t.lista.nuevos(nuevos)}</span>}
           {h.locked && <span>{t.fila.cerrado}</span>}
           {h.hidden && <span>{t.fila.oculto}</span>}
@@ -75,6 +75,8 @@ export default function ThreadCard({ hilo: h, now, zona, nuevos }: {
         </h2>
         {h.ranking && !deRanking && <p className="thread-where">{t.fila.en(h.ranking.title)}</p>}
         {h.excerpt && <p className="thread-excerpt" lang={h.lang}>{extracto(h.excerpt, 150)}</p>}
+        {/* Pegado al comentario: lo que espera es él, no el ranking entero. */}
+        {h.waiting && deRanking && <p className="thread-waiting">{t.lista.comentarioEspera}</p>}
         <p className="thread-meta">
           <span className="thread-count">{t.fila.mensajes(h.post_count)}</span>
           {(h.people ?? 0) > 1 && <span>{t.lista.personas(h.people!)}</span>}

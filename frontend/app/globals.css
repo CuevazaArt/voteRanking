@@ -1957,6 +1957,7 @@ button.danger { background: var(--rosa); color: var(--tinta); }
 }
 
 .thread-waiting { color: var(--gold); font-weight: 700; }
+p.thread-waiting { margin: 4px 0 0; font-size: 0.9rem; }
 .chip-comments { border-color: var(--rosa); }
 .kind-comments { color: var(--rosa); }
 .chip-waiting { min-height: 44px; padding: 6px 16px; border-color: var(--gold); }

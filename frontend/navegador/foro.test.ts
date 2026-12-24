@@ -282,7 +282,7 @@ test("la portada junta los comentarios de los rankings y filtra lo que nadie ha 
     // Lleva la pregunta del ranking y baja hasta el comentario que enseña.
     assert.equal(await tarjeta.locator(".thread-title a").innerText(), "What is the best fruit?");
     assert.equal(await tarjeta.locator(".thread-title a").getAttribute("href"), "/en/r/flavors/best-fruit#comment-41");
-    assert.equal(await pagina.locator(".thread-waiting").count(), 2);
+    assert.deepEqual(await pagina.locator(".thread-waiting").allInnerTexts(), ["This comment is waiting for a reply", "Be the first to reply"]);
     const filtro = pagina.getByRole("button", { name: "Waiting for a first reply" });
     await filtro.click();
     await pagina.waitForFunction(() => document.querySelectorAll(".thread-card").length === 2);

@@ -1181,6 +1181,7 @@ export const JA: Textos = {
       /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
       espera: "最初の返信を待っています",
       sinRespuesta: "最初に返信する",
+      comentarioEspera: "このコメントは返信を待っています",
       nadieEspera: "待っている人はいません。どのトークにも返信があります。",
     },
     conversacion: {

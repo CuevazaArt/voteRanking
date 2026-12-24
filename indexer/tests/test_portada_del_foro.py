@@ -63,7 +63,7 @@ def test_ranking_comments_share_the_square(magos, forum, pool):  # noqa: F811
 
     card, talk = forum.threads(comments=True, now=later(3))
     assert (card["kind"], card["comment"], card["excerpt"], card["post_count"]) == ("comments", second, "Y Gandalf lo sabe", 2)
-    assert card["ranking"]["slug"] == ranking and talk["comment"] is None
+    assert card["ranking"]["slug"] == ranking and talk["comment"] is None and card["waiting"] is True
     assert [t["kind"] for t in forum.threads(kind="comments", now=later(3))] == ["comments"]
     assert [t["kind"] for t in forum.threads(community=community, ranking=ranking, comments=True, now=later(3))] == ["comments"]
 
@@ -71,6 +71,8 @@ def test_ranking_comments_share_the_square(magos, forum, pool):  # noqa: F811
     assert [t["comment"] for t in forum.threads(waiting=True, comments=True, kind="comments", now=later(3))] == [first]
     forum.comment(beto, community, ranking, "¿Todo?", now=later(4), reply_to=first)
     assert [t["comment"] for t in forum.threads(waiting=True, kind="comments", now=later(5))] == [second]
+    # Sin el filtro enseña lo último, una respuesta: otro comentario espera, pero no ese.
+    assert [t["waiting"] for t in forum.threads(kind="comments", now=later(5))] == [False]
     forum.comment(beto, community, ranking, "¿Seguro?", now=later(6), reply_to=second)
     assert forum.threads(waiting=True, kind="comments", now=later(7)) == []
 

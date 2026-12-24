@@ -899,9 +899,10 @@ class Forum:
         if "face" in row:
             out["face"] = row["face"]
         if "waiting" in row:
-            out["waiting"] = row["waiting"]
-            # En los comentarios de un ranking, cuál se enseña en su tarjeta.
+            # En los comentarios de un ranking, cuál se enseña en su tarjeta; lo
+            # que espera respuesta es ese comentario, no el ranking entero.
             out["comment"] = row["comment_id"]
+            out["waiting"] = row["waiting"] if row["comment_id"] is None else row["comment_waits"]
         return out
 
     def threads(self, viewer: dict | None = None, kind: str | None = None,
@@ -941,8 +942,10 @@ class Forum:
             pick = f"p.branch_id IS NULL AND {self._UNANSWERED} ORDER BY p.id" if waiting else "TRUE ORDER BY p.id DESC"
             rows = conn.execute(
                 f"SELECT {self._THREAD_COLS}, {self._THREAD_GLANCE}, {self._THREAD_FACE}, "
-                f"{self._THREAD_WAITING} AS waiting, shown.id AS comment_id, shown.body AS comment_body, shown.lang AS comment_lang {self._THREAD_FROM} "
-                "LEFT JOIN LATERAL (SELECT p.id, left(p.body, 280) AS body, p.lang FROM forum_posts p "
+                f"{self._THREAD_WAITING} AS waiting, shown.id AS comment_id, shown.body AS comment_body, shown.lang AS comment_lang, "
+                f"shown.waits AS comment_waits {self._THREAD_FROM} "
+                "LEFT JOIN LATERAL (SELECT p.id, left(p.body, 280) AS body, p.lang, "
+                f" (t.locked_at IS NULL AND t.hidden_at IS NULL AND p.branch_id IS NULL AND {self._UNANSWERED}) AS waits FROM forum_posts p "
                 f" WHERE t.kind = 'comments' AND p.thread_id = t.id AND {self._PUBLIC.format(p='p')} "
                 f" AND {pick} LIMIT 1) shown ON TRUE "
                 f"WHERE {' AND '.join(where)} "

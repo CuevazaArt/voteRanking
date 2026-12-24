@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { Banderines, Marca, Medallon } from "@/components/TarjetaDePodio";
 import { fetchIdentities, fetchThreadCard } from "@/lib/api";
 import { avatarSvg } from "@/lib/avatar";
 import { abreviar, extracto } from "@/lib/comentarios";
@@ -46,7 +47,7 @@ export async function GET(request: Request, { params }: { params: Params }) {
           backgroundImage: `linear-gradient(135deg, ${VERBENA.noche3} 0%, ${VERBENA.noche} 70%)`,
         }}
       >
-        <div style={{ display: "flex", height: 14, backgroundColor: VERBENA.cempasuchil }} />
+        <Banderines />
         <div style={{ display: "flex", flexGrow: 1, alignItems: "center", padding: "0 64px" }}>
           <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
             <div style={{ display: "flex", fontSize: 30, fontWeight: 800, color: VERBENA.cempasuchil }}>{todos.foro.titulo}</div>
@@ -57,7 +58,8 @@ export async function GET(request: Request, { params }: { params: Params }) {
               {apodo}
             </div>
           </div>
-          {dibujo && <img src={dibujo} width={250} height={250} style={{ marginLeft: 44 }} />}
+          {/* En medallón, como en todas las tarjetas: el papel picado es solo de Verbena (docs/DISFRACES.md). */}
+          {dibujo && <div style={{ display: "flex", marginLeft: 44 }}><Medallon dibujo={dibujo} lado={240} /></div>}
         </div>
         <div
           style={{
@@ -66,7 +68,10 @@ export async function GET(request: Request, { params }: { params: Params }) {
           }}
         >
           <div style={{ display: "flex" }}>{abajo}</div>
-          <div style={{ display: "flex", color: VERBENA.cempasuchil }}>{pie}</div>
+          <div style={{ display: "flex", alignItems: "center", color: VERBENA.cempasuchil }}>
+            <div style={{ display: "flex", marginRight: 14 }}><Marca size={40} /></div>
+            {pie}
+          </div>
         </div>
       </div>
     ),
