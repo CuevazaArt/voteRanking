@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  acomodar, alAzar, caminoA, GALAXIAS_POR_PAGINA, direccion, leerDireccion, prepararRed, renglones, unidosA,
+  acomodar, alAzar, caminoA, GALAXIAS_POR_PAGINA, direccion, dondeSeVota, leerDireccion, prepararRed, renglones, unidosA,
   VECINOS_POR_PAGINA, verRed, type Tipo,
 } from "./mapa.ts";
 import { MARCAS } from "./marcas.ts";
@@ -149,4 +149,20 @@ test("los nombres largos se parten en renglones, también sin espacios", () => {
 test("cada tipo tiene su forma: ninguna se distingue solo por el color", () => {
   const trazos = Object.values(MARCAS).map((m) => m.trazo);
   assert.equal(new Set(trazos).size, trazos.length);
+});
+
+test("de un candidato se llega a votar en cada tema donde compite, con cualquier filtro", () => {
+  const datos = redDe(1, 3, 2);
+  const [uno, dos, tres] = datos.topics;
+  const compite = datos.edges.find((e) => e.type === "competes-in" && e.target === uno.id)!.source;
+  datos.edges.push({ type: "competes-in", source: compite, target: dos.id }, { type: "competes-in", source: compite, target: tres.id });
+  tres.status = "proposal"; // todavía no recibe votos
+  const red = prepararRed(datos);
+  assert.deepEqual(dondeSeVota(red, compite).map((t) => t.id), [uno.id, dos.id]);
+  assert.deepEqual(dondeSeVota(red, compite, new Map([[dos.id, 3]])).map((t) => t.id), [dos.id, uno.id], "primero, donde hay movimiento");
+  assert.deepEqual(dondeSeVota(red, uno.id).map((t) => t.id), [uno.id]);
+  assert.deepEqual(dondeSeVota(red, tres.id), []);
+  assert.deepEqual(dondeSeVota(red, datos.nodes[0].id), [], "una galaxia no recibe votos");
+  // Con el filtro en categorías el tema no se dibuja, pero votar sigue a la mano.
+  assert.equal(verRed(red, { centro: compite, tipos: ["category"] }).nodos.some((n) => n.kind === "topic"), false);
 });

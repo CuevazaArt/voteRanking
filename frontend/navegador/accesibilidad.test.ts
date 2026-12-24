@@ -286,3 +286,31 @@ test("la galaxia se recorre: buscar, filtrar, volver, y la dirección vieja sigu
     await pagina.context().close();
   }
 });
+
+// Juan, 24 de diciembre: el mapa no llevaba a votar. Desde un candidato solo se llegaba al buscador.
+for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELULAR]] as const) {
+  test(`del mapa se llega a votar por un candidato en dos toques, con cualquier filtro (${nombre})`, async () => {
+    const pagina = await abrir(navegador!, "/en/galaxy", opciones);
+    try {
+      await pagina.locator("#buscar-mapa").fill("merlin");
+      await pagina.locator(".mapa [role=option]").first().click();
+      await pagina.waitForURL(/\/en\/galaxy\?at=node:/);
+      await pagina.goto(`${pagina.url()}&show=category`);
+      const votar = pagina.locator(".mapa-boletas a").first();
+      assert.match(await votar.innerText(), /^Vote: /);
+      const fallas = await revisar(pagina, ".mapa-ficha");
+      assert.equal(fallas.length, 0, enPalabras(fallas));
+      await votar.click();
+      await pagina.waitForURL(/\/en\/topic\/[^/]+#votar-titulo$/);
+      await pagina.locator("#votar-titulo").waitFor();
+      // Lo que importa es tener a la vista un botón para votar, sin bajar por la página.
+      const alturas = () => pagina.locator(".arena-list button").evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
+      const alto = pagina.viewportSize()!.height;
+      const aLaVista = async () => (await alturas()).some((y) => y >= 0 && y < alto - 44);
+      for (let i = 0; i < 25 && !(await aLaVista()); i++) await pagina.waitForTimeout(200);
+      assert.ok(await aLaVista(), `ningún botón para votar a la vista: ${await alturas()} en una pantalla de ${alto}`);
+    } finally {
+      await pagina.context().close();
+    }
+  });
+}

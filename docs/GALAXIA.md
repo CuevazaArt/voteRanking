@@ -17,6 +17,8 @@ La dirección dice qué se mira: `/galaxy?at=node:12&show=topic,candidate&active
 
 **Para moverse:** tocar, buscar dentro del mapa, subir por el camino (La Galaxia › Naturaleza › …), acercar, alejar, ver todo, "Sorpréndeme", y filtros por tipo y por votos de la semana. El dedo y la rueda bajan la página mientras se ve todo el dibujo; ya de cerca, el dedo mueve el mapa. Ctrl + rueda acerca.
 
+**Votar desde el mapa:** la ficha de arriba del dibujo lleva a la boleta. En un tema que se vota, con "Votar en este tema"; en un candidato, con un botón por cada tema donde compite (`dondeSeVota`, en `frontend/lib/mapa.ts`). No depende de los filtros: con los temas ocultos, votar sigue ahí. Un tema que todavía es propuesta no lo ofrece.
+
 ## Qué dice el dibujo
 
 | Se ve | Quiere decir |
