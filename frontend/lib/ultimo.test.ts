@@ -56,7 +56,10 @@ test("el tema en corto dice lo que lo distingue, en los seis idiomas", () => {
   assert.equal(temaCorto("What is the most fascinating planet?"), "Most fascinating planet");
   assert.equal(temaCorto("¿Cuál es el planeta más fascinante?"), "Planeta más fascinante");
   assert.equal(temaCorto("Qual é o planeta mais fascinante?"), "Planeta mais fascinante");
-  assert.equal(temaCorto("Was ist der faszinierendste Planet?"), "Faszinierendste Planet");
+  assert.equal(temaCorto("Which wizard is the most powerful?"), "Most powerful wizard");
+  assert.equal(temaCorto("Which wizard has the most charisma?"), "Which wizard has the most charisma");
+  assert.equal(temaCorto("Was ist der faszinierendste Planet?"), "Der faszinierendste Planet");
+  assert.equal(temaCorto("Welcher Planet ist der faszinierendste?"), "Planet: der faszinierendste");
   assert.equal(temaCorto("最も魅力的な惑星は？"), "最も魅力的な惑星");
   assert.equal(temaCorto("가장 매력적인 행성은?"), "가장 매력적인 행성");
   // Un título que no es pregunta se queda como está, y uno raro no se vacía.

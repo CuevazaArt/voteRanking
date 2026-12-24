@@ -464,7 +464,7 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       // Vive en la barra de abajo: la mitad del Jury Room lo dice y su hoja las trae todas.
       const mitad = pagina.locator(".barra-jurado[data-nuevas]");
       await mitad.waitFor();
-      assert.match(await mitad.innerText(), /2 replies for you[\s\S]*Answer 24/);
+      assert.match(await mitad.innerText(), /2 replies[\s\S]*Answer 24/);
       await cumple(pagina, `la barra con respuestas (${nombre})`);
       await mitad.click();
       const aviso = pagina.locator("dialog[open] .replied");

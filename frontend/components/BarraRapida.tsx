@@ -70,9 +70,10 @@ const DIBUJO: Record<EstadoDelVoto, Trazo> = {
   nuevo: "mas", neutro: "papeleta", libre: "papeleta", aqui: "palomita", otro: "mover",
   camino: "papeleta", contado: "palomita", problema: "alto",
 };
-const Sello = ({ de }: { de: Trazo }) => (
+const Sello = ({ de, guia = false }: { de: Trazo; guia?: boolean }) => (
   <span className="barra-sello" aria-hidden="true">
     <svg viewBox="0 0 20 20" width={20} height={20} focusable="false"><path d={TRAZOS[de]} /></svg>
+    {guia && <Chispa />}
   </span>
 );
 
@@ -236,9 +237,8 @@ export default function BarraRapida() {
       return (
         <button type="button" className="barra-voto destello" data-ev="libre" {...alVoto} aria-haspopup="dialog"
                 onClick={() => { avanzarGuia("siguiente"); abrirHoja({ cual: "voto", topic }); }}>
-          <Sello de="papeleta" />
-          <Renglones ceja={t.sigue.siguiente(temaCorto(title))} dice={t.votarAqui} />
-          <Chispa />
+          <Sello de="papeleta" guia />
+          <Renglones ceja={t.sigue.tema} dice={temaCorto(title)} />
         </button>
       );
     }
@@ -280,9 +280,8 @@ export default function BarraRapida() {
     if (toca === "comentar" && guia) {
       return (
         <button className="barra-jurado destello" {...abrir}>
-          <Sello de="globo" />
-          <Renglones ceja={t.siguientePaso} dice={t.jurado.diPorQue(guia.voto.name)} />
-          <Chispa />
+          <Sello de="globo" guia />
+          <Renglones ceja={t.siguientePaso} dice={todos.permanencia.misVotos.jurado.titulo(guia.voto.name)} ademas={sala} />
         </button>
       );
     }
@@ -296,7 +295,7 @@ export default function BarraRapida() {
     }
     const [quien, dicho, lang, ceja] = voz.que === "respuesta"
       ? [voz.respuesta.author, voz.respuesta.excerpt, voz.respuesta.lang, t.jurado.teContestaron(voz.cuantas)]
-      : voz.que === "defensa" ? [voz.defensa.author, voz.defensa.excerpt, voz.defensa.lang, todos.voces.defensa]
+      : voz.que === "defensa" ? [voz.defensa.author, voz.defensa.excerpt, voz.defensa.lang, t.jurado.defensa]
         : [voz.comentario.author, voz.comentario.body, voz.comentario.lang, voz.que === "tuyo" ? t.jurado.tuDijiste : t.jurado.ultimo];
     return (
       <button className="barra-jurado" data-nuevas={voz.que === "respuesta" || undefined} {...abrir}>

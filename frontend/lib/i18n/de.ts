@@ -2893,7 +2893,7 @@ export const DE: Textos = {
     camino: "Deine Stimme ist unterwegs",
     cuenta: "Deine Stimme zählt!",
     problema: "Sieh nach, was mit deiner Stimme passiert ist",
-    siguientePaso: "Nächster Schritt",
+    siguientePaso: "Als Nächstes",
     temas: {
       titulo: "Wähl ein Thema zum Abstimmen",
       cargando: "Die offenen Themen werden gesucht",
@@ -2913,7 +2913,8 @@ export const DE: Textos = {
     },
     jurado: {
       entra: "Sieh, was die Fans sagen",
-      teContestaron: (n: number) => (n === 1 ? "Antwort für dich" : `${numero(n)} Antworten für dich`),
+      teContestaron: (n: number) => (n === 1 ? "Antwort für dich" : `${numero(n)} Antworten`),
+      defensa: "Bestes Argument",
       tuDijiste: "Du hast gesagt",
       ultimo: "Das Neueste",
       hablaPrimero: (nombre: string) => `Sprich als Erstes für ${nombre}`,
@@ -2926,6 +2927,7 @@ export const DE: Textos = {
     },
     sigue: {
       titulo: "Wie es weitergeht",
+      tema: "Nächstes Thema",
       compartelo: "Teile deine Stimme",
       siguiente: (tema: string) => `Weiter: ${tema}`,
     },

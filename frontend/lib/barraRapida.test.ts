@@ -122,7 +122,7 @@ test("se vota desde la barra, y la guía señala un paso a la vez: comentar, com
   // Mientras dura la fiesta no se señala nada; al cerrarla, sí.
   await act(async () => { abierta().at(-1)!.close(); await respiro(200); });
   assert.deepEqual(destellos(), ["jurado"]);
-  assert.match(visible(jurado()), /Say why you voted for Gandalf/);
+  assert.equal(visible(jurado()), "Next step | Why Gandalf?");
   assert.match(dicho(), /Next step: Say why you voted for Gandalf/);
 
   await tocar(jurado(), 700);
@@ -135,8 +135,8 @@ test("se vota desde la barra, y la guía señala un paso a la vez: comentar, com
   assert.equal(compartido.length, 1);
   assert.match(`${compartido[0].text} ${compartido[0].url ?? ""}`, /\/en\/vote\/most-powerful\/gandalf/);
   assert.deepEqual(destellos(), ["voto"]);
-  assert.match(visible(voto()), /^Next: .+ \| Vote here$/);
-  assert.doesNotMatch(visible(voto()), /most powerful/i);
+  assert.match(visible(voto()), /^Next topic \| \S/);
+  assert.doesNotMatch(visible(voto()), /powerful/i);
 
   await tocar(voto(), 700);
   assert.equal(verGuia(), null, "ir al siguiente termina la guía");
@@ -179,4 +179,33 @@ test("al salir de la cuenta, lo tocado se borra del teléfono", async () => {
   await act(async () => { await w.disconnect(); await respiro(200); });
   assert.equal(p.window.localStorage.getItem("vr-ultimo"), null);
   assert.equal(voto().dataset.ev, "nuevo");
+});
+
+test("abrir la página de un tema lo carga una vez: que cambien sus votos no suelta lo que se tocó después", async () => {
+  const { default: VoteArena } = await import("../components/VoteArena.tsx");
+  const tabla = (votes: number) => ["merlin", "gandalf"].map((candidate, i) => ({ candidate, name: candidate, votes, position: i + 1, fans: 1, first_vote: 1 })) as never;
+  const otra = p.window.document.createElement("div");
+  p.window.document.body.append(otra);
+  const pagina = createRoot(otra);
+  const pintar = (votes: number) => act(async () => {
+    pagina.render(h(AppRouterContext.Provider, { value: { refresh() {}, push() {}, replace() {}, prefetch() {} } as never },
+      h(ProveedorDeTextos, { idioma: "en", t: EN, children: h(WalletProvider, { children: h(VoteArena, {
+        galaxy: "wizards", topic: "most-powerful", title: "Which wizard is the most powerful?", rows: tabla(votes), season: 5, seasonEndsAt: null,
+        projectAccount: "rProyecto", costUnit: 1000, cooldownSeconds: 600, maxPaid: 10, conCinta: true,
+      } as never) }) })));
+    await respiro(150);
+  });
+  await pintar(3);
+  assert.equal(ultimo()?.topic, "most-powerful");
+  assert.equal(voto().dataset.ev, "neutro", "y la barra lo carga");
+  await act(async () => {
+    anotarToque({ galaxy: "kaiju", topic: "most-fearsome", title: "Which kaiju is the most fearsome?", lang: "en" });
+    await respiro(100);
+  });
+  await pintar(4);
+  assert.equal(ultimo()?.topic, "most-fearsome");
+  // Tocar a un candidato de la tabla sí cuenta.
+  await tocar(boton(otra, /^Vote$/));
+  assert.deepEqual([ultimo()?.topic, ultimo()?.candidate], ["most-powerful", "merlin"]);
+  await act(async () => { pagina.unmount(); });
 });

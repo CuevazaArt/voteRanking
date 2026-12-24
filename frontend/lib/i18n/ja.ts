@@ -2826,7 +2826,8 @@ export const JA: Textos = {
     },
     jurado: {
       entra: "ファンの声を見る",
-      teContestaron: (n: number) => (n === 1 ? "返信が届きました" : `あなたへの返信${cuenta(n, "件")}`),
+      teContestaron: (n: number) => (n === 1 ? "返信が届きました" : `返信${cuenta(n, "件")}`),
+      defensa: "いちばんの応援",
       tuDijiste: "あなたのコメント",
       ultimo: "最新",
       hablaPrimero: (nombre: string) => `${nombre}を最初に応援する`,
@@ -2839,6 +2840,7 @@ export const JA: Textos = {
     },
     sigue: {
       titulo: "次にできること",
+      tema: "次のテーマ",
       compartelo: "投票をシェアする",
       siguiente: (tema: string) => `次：${tema}`,
     },

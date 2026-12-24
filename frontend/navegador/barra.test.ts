@@ -312,7 +312,11 @@ test("la barra no tapa lo último de la página ni lo que tiene el foco, y se qu
       assert.ok(c.y + Math.min(c.height, 40) <= tope + 1, `${await enlace.innerText()} queda debajo de la barra`);
     }
     await pagina.locator("main textarea").first().focus();
-    assert.equal(await barra(pagina).isVisible(), false, "con el teclado abierto deja su lugar");
+    const como = await pagina.evaluate(() => ({
+      dedo: matchMedia("(pointer: coarse)").matches, foco: document.activeElement?.tagName, activo: Boolean(document.querySelector("textarea:focus")),
+      ve: getComputedStyle(document.querySelector("nav.barra")!).visibility,
+    }));
+    assert.equal(await barra(pagina).isVisible(), false, `con el teclado abierto deja su lugar: ${JSON.stringify(como)}`);
     await pagina.locator("main textarea").first().blur();
     assert.equal(await barra(pagina).isVisible(), true);
   } finally {

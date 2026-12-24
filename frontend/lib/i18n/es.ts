@@ -2930,7 +2930,9 @@ export const ES = {
     jurado: {
       /** Todavía no toca ningún tema. */
       entra: "Mira qué dicen los fans",
-      teContestaron: (n: number) => (n === 1 ? "Te contestaron" : `${numero(n)} respuestas para ti`),
+      teContestaron: (n: number) => (n === 1 ? "Te contestaron" : `${numero(n)} respuestas`),
+      /** Más corta que `voces.defensa`: en la barra cabe poco. */
+      defensa: "Mejor defensa",
       tuDijiste: "Tú dijiste",
       ultimo: "Lo último",
       hablaPrimero: (nombre: string) => `Habla primero por ${nombre}`,
@@ -2944,6 +2946,7 @@ export const ES = {
     /** Los tres pasos de después de votar: comentar, compartir y otro tema. */
     sigue: {
       titulo: "Lo que sigue",
+      tema: "Siguiente tema",
       compartelo: "Comparte tu voto",
       siguiente: (tema: string) => `Siguiente: ${tema}`,
     },

@@ -2871,7 +2871,8 @@ export const EN: Textos = {
     },
     jurado: {
       entra: "See what fans are saying",
-      teContestaron: (n: number) => (n === 1 ? "Replied to you" : `${numero(n)} replies for you`),
+      teContestaron: (n: number) => (n === 1 ? "Replied to you" : `${numero(n)} replies`),
+      defensa: "Best defense",
       tuDijiste: "You said",
       ultimo: "Latest",
       hablaPrimero: (nombre: string) => `Speak up first for ${nombre}`,
@@ -2884,6 +2885,7 @@ export const EN: Textos = {
     },
     sigue: {
       titulo: "What's next",
+      tema: "Next topic",
       compartelo: "Share your vote",
       siguiente: (tema: string) => `Next: ${tema}`,
     },
