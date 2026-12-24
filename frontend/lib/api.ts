@@ -38,6 +38,7 @@ import type { WalletVotes } from "./misVotos";
 import { emptyStatus, type VoteVerdict, type WalletStatus } from "./vote";
 import type { Respuesta } from "./veredicto";
 import { conIdioma } from "./traduccion";
+import { traerAlDia } from "./alDia";
 
 export type * from "./types";
 export { pretty } from "./explorer";
@@ -53,9 +54,7 @@ const enElLector = (path: string) => `${BASE}${path}${path.includes("?") ? "&" :
 // Las páginas se guardan en la CDN y se refrescan cada pocos segundos
 // (docs/PLAN_ALPHA.md, 2.1): así una visita no despierta la base de Neon.
 const REVALIDATE_SECONDS = 15;
-// `next` lo entiende el fetch de Next.js; el tipo se declara aquí porque la
-// revisión de tipos corre antes de que Next genere sus propias declaraciones.
-const CACHED: RequestInit & { next: { revalidate: number } } = { next: { revalidate: REVALIDATE_SECONDS } };
+// Lo que ya venció no se enseña: lib/alDia.ts lo pide otra vez.
 
 /**
  * En el servidor de la web, las lecturas llevan la llave del puente: el lector
@@ -70,7 +69,7 @@ function delServidor(init: RequestInit): RequestInit {
 
 async function get<T>(path: string, fallback: () => T, revalidate = REVALIDATE_SECONDS): Promise<Loaded<T>> {
   try {
-    const res = await fetch(enElLector(path), delServidor({ ...CACHED, next: { revalidate } } as RequestInit));
+    const res = await traerAlDia(enElLector(path), delServidor({}), revalidate);
     if (!res.ok) throw new Error(String(res.status));
     return { data: (await res.json()) as T, demo: false };
   } catch {
@@ -81,7 +80,7 @@ async function get<T>(path: string, fallback: () => T, revalidate = REVALIDATE_S
 /** Como `get`, pero un 404 de la API es "no existe" (null), no una falla. */
 async function getOrMissing<T>(path: string, fallback: () => T | null): Promise<Loaded<T | null>> {
   try {
-    const res = await fetch(enElLector(path), delServidor(CACHED));
+    const res = await traerAlDia(enElLector(path), delServidor({}), REVALIDATE_SECONDS);
     if (res.status === 404) return { data: null, demo: false };
     if (!res.ok) throw new Error(String(res.status));
     return { data: (await res.json()) as T, demo: false };
@@ -188,7 +187,7 @@ export { voteCostDrops } from "./vote";
  * no vienen. null si el lector no contesta o es anterior a los apodos. */
 export async function fetchIdentities(wallets: string[]): Promise<Record<string, { nickname: string; photo?: string }> | null> {
   try {
-    const res = await fetch(enElLector(`/identities?wallets=${wallets.map(part).join(",")}`), delServidor(CACHED));
+    const res = await traerAlDia(enElLector(`/identities?wallets=${wallets.map(part).join(",")}`), delServidor({}), REVALIDATE_SECONDS);
     if (!res.ok) return null;
     return ((await res.json()) as { identities: Record<string, { nickname: string; photo?: string }> }).identities;
   } catch {

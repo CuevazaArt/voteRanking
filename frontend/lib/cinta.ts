@@ -83,6 +83,18 @@ export function deLejos(total: number, ancho: number, paso = PASO): Encuadre {
   return { x: (ancho - total * paso * escala) / 2, escala, en: null };
 }
 
+/**
+ * Dónde se dibuja la marca de la pieza `i` con la cinta entera a la vista, sin que se corte en la
+ * orilla. `punta` es lo que se corre su flecha para seguir señalando a la pieza.
+ */
+export function marcaDe(i: number, total: number, e: Encuadre, mitad: number, paso = PASO): { x: number; punta: number } {
+  const pieza = e.x + (i + 0.5) * paso * e.escala;
+  const ancho = 2 * e.x + total * paso * e.escala; // la cinta va centrada (deLejos)
+  const x = Math.min(Math.max(pieza, mitad), Math.max(mitad, ancho - mitad));
+  const tope = mitad - 12; // la flecha no se sale de la esquina redonda
+  return { x, punta: Math.min(tope, Math.max(-tope, pieza - x)) };
+}
+
 /** Cuántos favoritos visita la cámara antes de alejarse. */
 export const VISITAS = 3;
 

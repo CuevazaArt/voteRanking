@@ -13,7 +13,7 @@ type Solicitud = { vida: Vida; txid?: string; enElTelefono?: boolean; cuerpo: { 
 
 const { window } = new JSDOM("", { url: "https://voteranking.example/en", pretendToBeVisual: true });
 Object.assign(globalThis, { window, document: window.document, localStorage: window.localStorage });
-Object.assign(TOPES, { preparar: 60, pregunta: 40, cada: 15, gracia: 0, abandono: 250 });
+Object.assign(TOPES, { preparar: 60, pregunta: 40, cada: 15, retomar: 5, gracia: 0, abandono: 250 });
 const respiro = (ms = 10) => new Promise((r) => setTimeout(r, ms));
 
 function xaman() {
@@ -94,6 +94,43 @@ test("retomar cuando otra pestaña ya lo terminó no es una cancelación", async
   const x = xaman();
   assert.deepEqual(await pedir(x, voto(), { soloRetomar: true }), { signed: false, nothing: true });
   assert.equal(x.todas.size, 0);
+});
+
+test("al volver a una página nueva, que Xaman no conteste no es un error si el lector ya cuenta el voto", async () => {
+  const x = xaman();
+  void pedir(x);
+  await respiro();
+  x.sinRed = true;
+  x.firmar("u1", false);
+  const porque: string[] = [];
+  const firma = await pedir(x, voto(), { soloRetomar: true, visto: async () => "TX-LECTOR", alNoSaber: (p) => porque.push(p) });
+  assert.deepEqual(firma, { signed: true, txid: "TX-LECTOR" });
+  assert.deepEqual(porque, ["no answer"]);
+  x.sinRed = false; // la pestaña de antes también termina
+});
+
+test("al volver, si Xaman tarda en contestar se le pregunta otra vez, y si sigue callado se espera la misma solicitud", async () => {
+  const x = xaman();
+  void pedir(x);
+  await respiro();
+  x.sinRed = true;
+  x.firmar("u1", false);
+  setTimeout(() => { x.sinRed = false; }, 8);
+  assert.equal((await pedir(x, voto(), { soloRetomar: true })).txid, "TX-u1");
+
+  olvidar("voto");
+  const y = xaman();
+  void pedir(y);
+  await respiro();
+  y.sinRed = true;
+  let ensenada = 0;
+  const firma = pedir(y, voto(), { soloRetomar: true, alPedir: () => { ensenada += 1; } });
+  await respiro(60);
+  assert.equal(ensenada, 1, "se enseña la misma, sin dar un error");
+  y.firmar("u1", false);
+  y.sinRed = false;
+  assert.equal((await firma).txid, "TX-u1");
+  assert.equal(y.todas.size, 1, "nunca se crea otra");
 });
 
 test("la pestaña dormía y el aviso se perdió: al preguntar, el voto aparece", async () => {

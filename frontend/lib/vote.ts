@@ -81,6 +81,12 @@ export function pagoNuevo(before: WalletStatus, seen: WalletStatus | null, candi
   return ahora && ahora !== ultimo(before) ? ahora : null;
 }
 
+/** El pago del voto sin precio, si el lector ya lo tiene con ese candidato. */
+export function pagoDelVotoLibre(seen: WalletStatus | null, candidate: string): string | null {
+  if (seen?.free_vote?.candidate !== candidate) return null;
+  return seen.by_candidate.find((v) => v.candidate === candidate)?.last_tx ?? null;
+}
+
 export const emptyStatus = (maxPaid = DEFAULT_MAX_PAID_VOTES): WalletStatus => ({
   votes: 0, paid_votes: 0, max_paid_votes: maxPaid, next_cost_drops: 0,
   season: null, free_vote: null, by_candidate: [],

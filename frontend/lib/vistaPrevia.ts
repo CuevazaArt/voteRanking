@@ -43,6 +43,12 @@ export function sitioALaVista(url: string | undefined = process.env.NEXT_PUBLIC_
   }
 }
 
+/**
+ * Un minuto, también en la red de entrega (`s-maxage`): la imagen que ya dibujó quien comparte le llega
+ * al momento a WhatsApp o a X, que no esperan mucho y si tarda enseñan el enlace sin imagen.
+ */
+export const GUARDAR_LA_TARJETA = "public, max-age=60, s-maxage=60";
+
 // ---------------------------------------------------------------------------
 // Cómo se acomoda la tarjeta. También lógica pura, para que la prueba vea lo
 // mismo que dibuja la ruta (components/TarjetaDePodio.tsx).

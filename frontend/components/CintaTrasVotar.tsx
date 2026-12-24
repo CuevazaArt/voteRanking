@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { animate, motion, useMotionValue } from "motion/react";
-import { deCerca, deLejos, faltanParaLaCima, PASO, PIEZA, recorrido, type Encuadre } from "@/lib/cinta";
+import { deCerca, deLejos, faltanParaLaCima, marcaDe, PASO, PIEZA, recorrido, type Encuadre } from "@/lib/cinta";
 import { displayName } from "@/lib/explorer";
 import { useReducedMotion } from "@/lib/motion";
 import { colorEn } from "@/lib/palette";
@@ -203,13 +203,18 @@ function Marcas({ filas, suyos, address, encuadre, votado }: Omit<Dibujo, "color
   const lugar = useTextos().comun.lugar;
   return (
     <>
-      {filas.map((f, i) => suyos.has(f.candidate) && (
-        <span key={f.candidate} className="camara-marca" data-votado={f.candidate === votado ? "true" : undefined}
-              style={{ left: encuadre.x + (i + 0.5) * PASO * encuadre.escala, bottom: ALTO - LISTON + SOBRE * encuadre.escala + 9 }}>
-          {address ? <Avatar address={address} size={f.candidate === votado ? 34 : 22} /> : "♥"}
-          <b>{lugar(f.rank)}</b>
-        </span>
-      ))}
+      {filas.map((f, i) => {
+        if (!suyos.has(f.candidate)) return null;
+        const elVotado = f.candidate === votado;
+        const { x, punta } = marcaDe(i, filas.length, encuadre, elVotado ? 30 : 20);
+        return (
+          <span key={f.candidate} className="camara-marca" data-votado={elVotado ? "true" : undefined}
+                style={{ left: x, bottom: ALTO - LISTON + SOBRE * encuadre.escala + 9, "--punta": `${punta}px` } as CSSProperties}>
+            {address ? <Avatar address={address} size={elVotado ? 34 : 22} /> : "♥"}
+            <b>{lugar(f.rank)}</b>
+          </span>
+        );
+      })}
     </>
   );
 }

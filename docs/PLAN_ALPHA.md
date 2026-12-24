@@ -34,7 +34,7 @@ La regla es **pocas piezas, y cada una crece cambiando de plan, no de tecnologí
 ### 2.1 Web insignia: Next.js en Vercel
 - **Qué hace:** el explorador (portada con tendencias, buscador, páginas de cada ranking), las gráficas, el flujo de voto con Xaman y el foro.
 - **Por qué:** ya está escrita en Next.js, React y TypeScript con ECharts. Vercel es la casa natural de Next.js: cada cambio en GitHub sale publicado solo, con vista previa por rama.
-- **Cómo escala:** las páginas de rankings se guardan en la CDN y se refrescan cada pocos segundos; más tráfico es más plan, no otra tecnología.
+- **Cómo escala:** las páginas de rankings se guardan en la CDN y se refrescan cada pocos segundos; más tráfico es más plan, no otra tecnología. Cada lectura se guarda 15 segundos; la primera visita después de eso espera la nueva en vez de ver la vieja, y si el lector no contesta ve la última que hubo (`lib/alDia.ts`).
 - **Gráficas:** ECharts cubre barras, línea de tiempo, radar y **grafos de red** (para la red multidimensional). La celebración ya existe en `lib/celebrate.ts`.
 
 ### 2.2 Lector de la cadena y API: Python en un servidor pequeño siempre encendido
