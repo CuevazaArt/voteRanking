@@ -120,7 +120,41 @@ export type Post = {
 /** Un candidato que se puede elegir como favorito. `retired`: ya no, pero alguien lo defendió antes. */
 export type Candidato = { candidate: string; name?: string; retired?: boolean; i18n?: Record<string, string> };
 
-export type Thread = ThreadSummary & { posts: Post[]; candidates?: Candidato[] };
+export type Thread = ThreadSummary & { posts: Post[]; candidates?: Candidato[]; duel?: Duelo };
+
+/** El duelo de la semana (docs/FORO_Y_CICLO.md, sección 12). Solo totales: nunca dice quién votó. */
+export type Duelo = {
+  id: number;
+  title: string;
+  lang: string;
+  phase: "planned" | "open" | "closed";
+  thread_id: number | null;
+  opens_at: string;
+  closes_at: string;
+  ranking: { community: string; slug: string; title: string };
+  sides: { candidate: string; name?: string; votes: number }[];
+  /** Cuánta gente conversó. */
+  people: number;
+  /** Quién va arriba, o quién ganó si ya cerró; null si van iguales. */
+  ahead: string | null;
+  /** Solo para quien los prepara: ya no puede abrir. */
+  gone?: boolean;
+};
+
+/** Algo que otra persona le contestó a quien mira. */
+export type Respuesta = {
+  id: number;
+  thread_id: number;
+  kind: ThreadKind;
+  title: string;
+  lang: string;
+  created_at: string;
+  author: string;
+  excerpt: string;
+  /** Contestó un mensaje suyo, o en el hilo que abrió. */
+  to: "post" | "thread";
+  ranking: { community: string; slug: string; title: string } | null;
+};
 
 export type NominationStatus = "pending" | "approved" | "merged" | "rejected" | "withdrawn";
 
@@ -214,7 +248,7 @@ export const LOG_ACTIONS = [
   "hide", "restore", "lock", "unlock", "auto_hide", "set_role", "mute", "unmute", "ranking_created",
   "round_opened", "nomination_approved", "nomination_merged", "nomination_rejected", "round_closed", "list_anchored",
   "translation_saved", "fault", "remove", "approve", "warn_wallets", "ban_wallets", "lift_sanction", "unlist_funder",
-  "nickname_reset", "image_removed", "proposal_approved", "proposal_declined",
+  "nickname_reset", "image_removed", "proposal_approved", "proposal_declined", "duel_planned", "duel_cancelled",
 ] as const;
 
 /** Por qué el equipo retira un mensaje al recibir el aviso (escalera de alcance). */
@@ -247,6 +281,7 @@ export const FORUM_CODES = [
   "images_busy", "images_down",
   "bad_reply", "bad_favorite", "own_post", "bad_reaction",
   "assistant_off", "assistant_busy", "needs_person",
+  "bad_duel_date", "duel_same", "duel_taken", "duel_not_voting", "duel_over",
 ] as const;
 
 const RANK: Record<Role, number> = { fan: 0, moderator: 1, admin: 2 };

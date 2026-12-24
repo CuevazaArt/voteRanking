@@ -150,3 +150,32 @@ Juan, después de ver el estudio de foros: "imitemos esas funciones exitosas de 
 **Para el abogado.** El borrador se queda en el navegador de cada quien y ningún servidor lo recibe hasta que se publica. El aviso de privacidad ya lo dice (sección 6, "Lo que se queda en tu navegador"); falta su visto bueno.
 
 Piezas: `lib/borradores.ts`, `components/Borrador.tsx`, `ForumHome.tsx`, `ThreadCard.tsx`, `RankingComments.tsx`, `app/[lang]/forum/thread/[id]/` y, en el lector, `threads`, `shared_thread` y `comments` de `forum.py`. Pruebas: `lib/borradores.test.ts`, `navegador/foro.test.ts` e `indexer/tests/test_portada_del_foro.py`. Las traducciones al japonés, coreano, portugués y alemán son borradores.
+
+## 12. El duelo de la semana y "te contestaron" (24 de diciembre de 2026)
+
+La segunda parte de lo que Juan pidió imitar de los mejores foros: una cita que vuelve cada semana y una razón para regresar.
+
+**El duelo.** Dos candidatos de un mismo ranking, siete días y una conversación fijada arriba del Jury Room, con los dos frente a frente, quién va arriba y cuánta gente conversa. Al cerrar dice qué pasó y se queda en chico una semana más. Uno a la vez.
+
+- **No es otra votación.** Cuenta los votos que cada uno recibe en su ranking durante la semana y siguen ahí al cerrar. Escribir no da votos, y la tarjeta lo dice.
+- **Solo totales.** Nunca dice quién votó ni por quién: hay quien lo ocultó.
+- **Lo prepara el admin** en la página de moderación: ranking, los dos candidatos, título, mensaje y día. Sin día, abre el lunes que viene a las 00:00 UTC. Preparar y cancelar quedan en el registro público.
+- **La conversación nace con la primera visita** de la semana, a nombre de quien preparó el duelo. Si el ranking se archivó o uno de los dos se retiró antes, no abre, y la página de moderación lo avisa.
+- **Al cancelarlo**, la conversación que ya había se queda como una más. Si moderación oculta el hilo, el duelo también se quita.
+- **La cuenta final se guarda una hora después del cierre**, para que alcancen a llegar los votos de última hora, y sobrevive a un reinicio de la Testnet.
+
+**"Te contestaron".** Una franja bajo la cabecera, solo para quien entró y solo dentro del sitio: sin correo ni avisos del sistema, que son una decisión de arquitectura de Juan. Avisa cuando otra persona contesta un mensaje suyo o escribe en el hilo que abrió, y lleva directo a la respuesta. Lo que ya no se puede leer no avisa. El lector solo dice qué le contestaron; **qué ya vio se queda en su navegador** (`vr-respuestas`), así que en otro equipo puede volver a salir.
+
+| Qué (provisional) | Valor | Dónde se cambia |
+| --- | --- | --- |
+| Cuánto dura un duelo | 7 días | `DAYS` en `duels.py` |
+| Cuándo abre si no se dice | El lunes que viene, 00:00 UTC | `next_monday` en `duels.py` |
+| Cuánto se enseña el resultado | 7 días | `SHOW_RESULT` en `duels.py` |
+| De cuántos días atrás avisa | 14, hasta 20 respuestas | `ForumRules.answers_days` y `answers_shown` |
+| Cada cuánto se vuelve a preguntar | 5 minutos como mínimo | `PAUSA_ENTRE_PREGUNTAS` en `lib/respuestas.ts` |
+
+**Qué cambia en la base.** La migración `0033_duelo_de_la_semana.sql` solo agrega: la tabla `weekly_duels` y un índice en `forum_posts`. Trae adentro cómo quitarla.
+
+**Con un lector anterior** no hay duelo ni aviso, y todo lo demás sigue igual.
+
+Piezas: `duels.py` y `answers_to` en el lector; `components/Duelo.tsx`, `PrepararDuelo.tsx`, `TeContestaron.tsx` y `lib/respuestas.ts` en la web. Pruebas: `indexer/tests/test_duelo_y_respuestas.py`, `lib/respuestas.test.ts` y `navegador/foro.test.ts`. Las traducciones al japonés, coreano, portugués y alemán son borradores.

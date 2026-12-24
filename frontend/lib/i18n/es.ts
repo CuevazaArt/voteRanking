@@ -1145,6 +1145,11 @@ export const ES = {
       assistant_off: "El asistente de propuestas está apagado.",
       assistant_busy: "El asistente no puede revisar más propuestas por ahora.",
       needs_person: "Esta propuesta necesita que la vea primero una persona del equipo.",
+      bad_duel_date: "Un duelo abre entre hoy y 60 días más.",
+      duel_same: "Un duelo necesita dos candidatos distintos.",
+      duel_taken: "Ya hay un duelo en esos días.",
+      duel_not_voting: "Ese ranking no está votando ahora.",
+      duel_over: "Ese duelo ya terminó.",
       bad_text: "La traducción debe tener entre 1 y 4000 caracteres.",
       same_lang: "Ese texto ya está escrito en ese idioma.",
       bad_status: "Ese estado no existe.",
@@ -1201,7 +1206,36 @@ export const ES = {
       too_big: "Eso es demasiado grande para enviarlo.",
       bad_server: "El servidor de la Sala del jurado mandó una respuesta que no pudimos entender.",
     } as Record<string, string>,
-    /** La lista de hilos: orden, filtro y lo que se ve de cada uno (docs/FORO_Y_CICLO.md, sección 8). */
+    /** El duelo de la semana (docs/FORO_Y_CICLO.md, sección 12). */
+    duelo: {
+      etiqueta: "Duelo de la semana",
+      contra: "contra",
+      votos: (n: number) => votos(n),
+      personas: (n: number) => cuenta(n, "persona en la conversación", "personas en la conversación"),
+      ultimoDia: "Último día",
+      quedan: (n: number) => `Quedan ${dias(n)}`,
+      termina: "Termina el {fecha}",
+      termino: "Terminó el {fecha}",
+      sinVotos: "Nadie ha votado por ellos esta semana. El tuyo puede ser el primero.",
+      arriba: "{quien} va arriba esta semana",
+      iguales: "Van iguales",
+      gano: "{quien} ganó la semana",
+      empate: "La semana terminó en empate",
+      conversar: "Toma partido",
+      votar: "Votar en su ranking",
+      leer: "Leer la conversación",
+      nota: "Cuenta los votos que cada uno recibe en su ranking durante la semana. Escribir aquí no da votos.",
+      anterior: "Así terminó el último duelo",
+    },
+    /** El aviso de que alguien te contestó, solo dentro del sitio. */
+    respuestas: {
+      titulo: "Te contestaron",
+      mensaje: "{quien} contestó tu mensaje",
+      hilo: "{quien} contestó en tu hilo",
+      mas: (n: number) => (n === 1 ? "Ver 1 respuesta más" : `Ver ${numero(n)} respuestas más`),
+      menos: "Ver menos",
+      listo: "Entendido",
+    },
     /** A la vista en la portada y junto a donde se escribe. */
     reglas: {
       titulo: "Reglas de la casa",
@@ -1222,6 +1256,7 @@ export const ES = {
         ranking ? `Una conversación sobre «${ranking}» en la Sala del jurado de voteRanking.` : "Una conversación en la Sala del jurado de voteRanking.",
       alt: (titulo: string) => `Tarjeta con la conversación «${titulo}»`,
     },
+    /** La lista de hilos: orden, filtro y lo que se ve de cada uno (docs/FORO_Y_CICLO.md, sección 8). */
     lista: {
       herramientas: "Ordenar y filtrar",
       orden: "Ordenar por",
@@ -1601,6 +1636,8 @@ export const ES = {
         image_removed: "Quitó {que}",
         proposal_approved: "Dejó entrar {que}",
         proposal_declined: "No dejó entrar {que}",
+        duel_planned: "Preparó un duelo en {que}",
+        duel_cancelled: "Canceló un duelo en {que}",
       },
       objetos: {
         translation: "una traducción del catálogo",
@@ -1683,6 +1720,26 @@ export const ES = {
       hecho: "Listo.",
     },
     admin: "Herramientas del admin",
+    duelo: {
+      titulo: "Duelo de la semana",
+      nota: "Dos candidatos de un ranking, siete días y una conversación fijada arriba de la Sala del jurado. Al cerrar dice qué pasó.",
+      ranking: "Ranking",
+      elige: "Elige uno",
+      primero: "Primer candidato",
+      segundo: "Segundo candidato",
+      tituloSugerido: (a: string, b: string) => `${a} contra ${b}`,
+      mensajeSugerido: "¿Quién merece la semana, y por qué? Defiende al tuyo con razones.",
+      abre: "Día en que abre",
+      abreNota: "Si lo dejas vacío, abre el lunes que viene. Los días van en hora UTC.",
+      preparar: "Preparar el duelo",
+      preparado: "Listo. El duelo quedó preparado.",
+      preparados: "Preparados",
+      ninguno: "No hay ninguno preparado.",
+      cuando: "Del {desde} al {hasta}",
+      noAbre: "No va a abrir: el ranking se archivó o uno de los dos se retiró.",
+      motivo: "Motivo para cancelarlo",
+      cancelar: "Cancelar el duelo",
+    },
     ranking: {
       titulo: "Crear un ranking",
       nota:
