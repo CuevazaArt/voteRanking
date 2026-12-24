@@ -1,5 +1,7 @@
 # Las misiones coleccionistas
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 Trece piezas que empiezan como un boceto y crecen con los votos del fan y con lo que hace en el Jury Room. Viven en su estantería, en "My votes" y en `/missions`.
 
 Sale de los puntos 9, 14, 15 y 37 de la revisión de la alpha (21 de diciembre de 2026).
@@ -87,7 +89,7 @@ El sello se arma solo cuando el cierre ya pasó; nadie tiene que correr nada. La
 
 ## Qué ven los demás
 
-Nada, salvo lo que el fan comparta. La estantería la lee solo su dueño, con su sesión (`GET /foro/cuenta/misiones`); `GET /missions` da las reglas, que son de todos. Quien no ha entrado ve las trece piezas de muestra, sin datos de nadie.
+Nada, salvo lo que el fan comparta. La estantería la lee solo su dueño, con su sesión (`GET /jury-room/account/missions`); `GET /missions` da las reglas, que son de todos. Quien no ha entrado ve las trece piezas de muestra, sin datos de nadie.
 
 - **La tarjeta sale solo al pedirla.** Se dibuja con la sesión de su dueño, no se guarda en ninguna caché y lleva el apodo y el avatar, nunca la wallet.
 - **El enlace** lleva al ranking que hizo crecer la pieza, con `?piece=…&via=…`. No abre la estantería de nadie.

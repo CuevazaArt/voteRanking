@@ -1,5 +1,7 @@
 # La cuenta del fan
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 Conectar la wallet abre la cuenta. Mirar, buscar y leer nunca la piden.
 
 ## 1. Lo que decidió Juan (21 de diciembre de 2026)

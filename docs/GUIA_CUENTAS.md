@@ -1,5 +1,7 @@
 # Guía: abrir las cuentas y publicar voteRanking
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 > Hito 0 de [PLAN_ALPHA.md](PLAN_ALPHA.md). Escrita el 13 de diciembre de 2026 con las páginas oficiales de cada servicio. Los botones y precios cambian seguido: si algo no coincide, busca la opción con un nombre parecido.
 
 Al terminar tendrás:

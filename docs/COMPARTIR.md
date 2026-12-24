@@ -1,5 +1,7 @@
 # Compartir en redes
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 Cada ranking, cada candidato y cada voto tienen botones para llevar su enlace a redes y mensajeros. Las redes que ya se pueden atender van con su color, su logotipo y su nombre; las que todavía no, en gris, logotipo incluido, y con "Próximamente" escrito.
 
 Pedido de Juan (15 de diciembre de 2026): "los botones oficiales, los que logremos soporte en vivos colores, los insinuados próximos en gris triste". Después, al saber que las guías de marca piden no recolorear los logotipos: "ponlos gris de todos modos".
@@ -14,7 +16,7 @@ Pedido de Juan (15 de diciembre de 2026): "los botones oficiales, los que logrem
 | The Galaxy, el mapa, botón "Compartir" (un toque) | El enlace de la vista que se está mirando (centro y filtros), con la tarjeta de la portada |
 | Cada candidato: botón con el icono y la palabra "Compartir" en su fila (en el celular, junto a Votar, bajo el nombre) y botón a la vista dentro de la hoja de voto, junto al de la Sala del jurado (`CompartirYForo.tsx`, 23 de diciembre de 2026) | El enlace del ranking, con un texto que nombra al candidato |
 | Hoja de voto, después de votar | La página "Yo voté" de ese voto (`/voto/…`) |
-| Cada comentario, botón "Compartir", y su página propia | La página del comentario (`/r/…/comentario/{id}`), con su captura como vista previa (docs/COMENTARIOS.md) |
+| Cada comentario, botón "Compartir", y su página propia | La página del comentario (`/topic/…/comment/{id}`), con su captura como vista previa (docs/COMENTARIOS.md) |
 | Cada pieza y cada sello de temporada, en `/missions` | El ranking que hizo crecer la pieza, o `/missions` si sus votos están ocultos. La tarjeta se dibuja con la sesión del fan (docs/MISIONES.md) |
 
 En todos esos sitios se ve lo mismo (`PanelDeRedes` en `frontend/components/Compartir.tsx`): "Compartir con imagen" (el menú del teléfono, si el navegador lo tiene), "Copiar enlace", "Guardar imagen", los botones de las redes y un aviso corto.
@@ -122,7 +124,7 @@ Los colores de WhatsApp, Telegram, Facebook y Reddit son los de uso común y no 
 
 ## La imagen de vista previa del ranking
 
-Al pegar el enlace de un ranking en una red o un mensajero aparece una tarjeta de 1200 × 630 (`frontend/app/[lang]/r/[community]/[ranking]/imagen/route.tsx`, dibujada con `frontend/components/TarjetaDePodio.tsx`): el papel picado de la identidad, el título del ranking a la izquierda y, a la derecha, el podio del momento en tres escalones (segundo, primero, tercero, como la marca), con los colores del podio de la web. El título y el texto salen en el idioma de la ruta.
+Al pegar el enlace de un ranking en una red o un mensajero aparece una tarjeta de 1200 × 630 (`frontend/app/[lang]/topic/[topic]/image/route.tsx`, dibujada con `frontend/components/TarjetaDePodio.tsx`): el papel picado de la identidad, el título del ranking a la izquierda y, a la derecha, el podio del momento en tres escalones (segundo, primero, tercero, como la marca), con los colores del podio de la web. El título y el texto salen en el idioma de la ruta.
 
 **Compartir una imagen es publicarla.** Por eso el podio lleva nombres, votos y dibujos solo cuando los tres primeros tienen imagen propia registrada (`frontend/lib/imagenes.ts`), que es la señal de que su catálogo no tiene avisos de marca ni de personajes protegidos. Los dibujos son los propios del proyecto, los mismos de la web. Si alguno de los tres no la tiene, los escalones van sin nombres y debajo del título sale cuántos votos lleva hoy el ranking (`frontend/lib/vistaPrevia.ts`, con prueba). Sin votos, la tarjeta invita a dar el primero. Los rankings de ejemplo (magos, kaiju, pilotos) caen en el caso sin nombres.
 
@@ -130,7 +132,7 @@ Los nombres largos se recortan sin partir letras (un emoji compuesto cuenta como
 
 ### La tarjeta de la portada
 
-La portada tiene su propia tarjeta (`frontend/app/[lang]/imagen/route.tsx`): la marca, el nombre, el lema en el idioma de la ruta y un podio adornado con tres dibujos propios (la Tierra, el ajolote y el girasol). No lleva datos de ningún ranking. La declara `frontend/app/[lang]/layout.tsx`, así que también la usan las páginas que no traen la suya (el foro, la guía, la red…). Cada ranking y cada página "Yo voté" la reemplazan con la suya.
+La portada tiene su propia tarjeta (`frontend/app/[lang]/image/route.tsx`): la marca, el nombre, el lema en el idioma de la ruta y un podio adornado con tres dibujos propios (la Tierra, el ajolote y el girasol). No lleva datos de ningún ranking. La declara `frontend/app/[lang]/layout.tsx`, así que también la usan las páginas que no traen la suya (el foro, la guía, la red…). Cada ranking y cada página "Yo voté" la reemplazan con la suya.
 
 ### Las letras
 
@@ -144,7 +146,7 @@ La página "Yo voté" ya tenía su propia imagen (`VOTO_Y_FIESTA.md`). Esa image
 
 ## La marca de campaña
 
-Cada enlace compartido lleva `?via=` con el botón por el que salió: `via=whatsapp`, `via=x`, …, `via=enlace` (copiar) y `via=menu` (menú del teléfono). No identifica a nadie: solo dice por qué puerta salió el enlace. La marca sobrevive al cambio de idioma (`/r/…?via=x` lleva a `/en/r/…?via=x`).
+Cada enlace compartido lleva `?via=` con el botón por el que salió: `via=whatsapp`, `via=x`, …, `via=enlace` (copiar) y `via=menu` (menú del teléfono). No identifica a nadie: solo dice por qué puerta salió el enlace. La marca sobrevive al cambio de idioma (`/topic/…?via=x` lleva a `/en/topic/…?via=x`).
 
 Hoy nadie la cuenta: la web no tiene analítica. Cuando se decida medir, la marca ya viene en la dirección de cada visita.
 

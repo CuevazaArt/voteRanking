@@ -1,5 +1,7 @@
 # Base neutra y disfraces de temporada
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**. Un "postulado" que ya compite es un **candidato**, y su "etiqueta", la **ficha**.
+
 Punto 17 de la revisión de la alpha. A Juan le criticaron la interfaz como "amexicanada" y el 21 de diciembre de 2026 decidió: **"Base neutra y temporadas"**. Fondo de noche, colores vivos y confeti todo el año, sin símbolos de un país; los adornos cambian por época, y Verbena (la identidad elegida el 15 de diciembre) pasa a ser uno de los disfraces.
 
 El 22 de diciembre de 2026 (01:06 UTC) fijó cuándo sale Verbena: **"el skin "amexicanado" se puede usar durantes las fiestas patrias principales 5 de mayo y 16 de septiembre (el dia de muertos es otra fecha mexa pero no saturemos)"**. Antes iba todo septiembre.
@@ -12,7 +14,7 @@ Todo lo de este documento es **provisional y fácil de cambiar**: las fechas, lo
 | --- | --- |
 | El fondo de noche y los colores (`lib/verbena.ts`, `app/globals.css`) | La guirnalda sobre el título de las páginas principales, la del teatro y la de la fiesta del voto |
 | Las dos letras | Las dos luces del cielo y sus motas |
-| La marca: el podio con gemas, igual al ícono del sitio | Los colores del listón del Ranking Ribbon |
+| La marca: el podio con gemas, igual al ícono del sitio | Los colores del listón de tu cinta (Your Ribbon) |
 | El contraste de todo texto | El marco de los dibujos de los postulados |
 | Botones, tarjetas, gráficas y lo demás de las fiestas | |
 

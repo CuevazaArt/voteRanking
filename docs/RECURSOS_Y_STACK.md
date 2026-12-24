@@ -1,5 +1,7 @@
 # voteRanking: recursos y tecnologías para crecer
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**. Un "postulado" que ya compite es un **candidato**, y su "etiqueta", la **ficha**.
+
 > **Propuesta**, 13 de diciembre de 2026. Nada de esto está decidido ni cambiado en el código. La elección final del stack es una decisión grande de arquitectura y la toma el fundador.
 >
 > Pedido del fundador: la suma de recursos y tecnologías, *"de forma suficiente incluso elástica y lo más importante escalable de forma natural y sencilla"*. Precios revisados el 13 de diciembre de 2026 en las páginas oficiales citadas al final; cambian seguido, así que conviene revisarlos de nuevo antes de contratar.
