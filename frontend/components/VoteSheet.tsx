@@ -14,7 +14,9 @@ import {
   celebrationPower, formatXrp, paymentDrops, rejectionText, voteChoices,
   type VoteChoice, type VoteVerdict, type WalletStatus,
 } from "@/lib/vote";
-import { WalletProblem, type SignPrompt } from "@/lib/wallets";
+import { NO_ENTRO, type Resultado } from "@/lib/veredicto";
+import { WalletProblem, type SignExtras, type SignPrompt, type SignResult } from "@/lib/wallets";
+import { ultimoLedger } from "@/lib/wallets/limite";
 import CintaTrasVotar from "./CintaTrasVotar";
 import { EscenaDelFan, PremioDelFan, useMomento } from "./MomentoDelFan";
 import CierreDeTemporada from "./CierreDeTemporada";
@@ -31,7 +33,11 @@ import VotoEnLaCadena from "./VotoEnLaCadena";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 import { medir } from "./Medicion";
 
-export type ConfirmRequest = { candidate: string; move: boolean; amount: number; txid?: string };
+export type ConfirmRequest = { candidate: string; move: boolean; amount: number; txid?: string;
+  /** El último ledger en el que el pago puede entrar, si se sabe. */
+  limite?: number;
+  /** Pasó un minuto y sigue sin saberse: se avisa, y se sigue preguntando. */
+  alTardar?: () => void };
 
 type Props = {
   row: RankingRow | null; // null: la hoja está cerrada
@@ -53,16 +59,19 @@ type Props = {
   /** Los colores del ranking entero (lib/palette.ts). */
   colores?: Record<string, string>;
   /** Espera a que el voto firmado quede confirmado. null: el lector aún no lo ve. */
-  confirm(req: ConfirmRequest): Promise<VoteVerdict | null>;
+  confirm(req: ConfirmRequest): Promise<Resultado | null>;
   /** ¿El lector ya cuenta un voto que no estaba en `before`? Falta si no se conoce el estado de la wallet. */
   visto?(candidate: string, before: WalletStatus): Promise<string | null>;
+  /** En qué terminó un pago que quedó en camino, si el lector ya lo sabe. */
+  resuelto?: SignExtras["settled"];
   onClose(): void;
 };
 
-type Step = "choose" | "sign" | "signed" | "done" | "rejected" | "late";
+// "earlier": no se firmó nada nuevo; se espera a saber qué pasó con un voto anterior.
+type Step = "choose" | "sign" | "earlier" | "signed" | "done" | "rejected" | "late";
 const STAGES: { label: "elegir" | "firmar" | "confirmar"; steps: Step[] }[] = [
   { label: "elegir", steps: ["choose"] },
-  { label: "firmar", steps: ["sign"] },
+  { label: "firmar", steps: ["sign", "earlier"] },
   { label: "confirmar", steps: ["signed", "done", "rejected", "late"] },
 ];
 
@@ -71,7 +80,7 @@ const STAGES: { label: "elegir" | "firmar" | "confirmar"; steps: Step[] }[] = [
 // firmar y la fiesta grande cuando la cadena confirma.
 export default function VoteSheet({
   row, rows, community, ranking, title, season, seasonEndsAt, status, statusKnown, statusReady = true, now, projectAccount,
-  cooldownSeconds, siguientes = [], colores, confirm, visto, onClose,
+  cooldownSeconds, siguientes = [], colores, confirm, visto, resuelto, onClose,
 }: Props) {
   const wallet = useWallet();
   const acercarse = useAlAcercarse();
@@ -157,6 +166,23 @@ export default function VoteSheet({
         : { action: "free", costDrops: 0 }, true);
   }
 
+  /** Este voto no se firmó: había otro firmado antes y todavía no se sabe qué pasó
+   * con él. Se dice así, sin dar el nuevo por enviado, y al saberse se puede votar. */
+  async function esperarAlAnterior(
+    antes: NonNullable<SignResult["before"]>, { limite, ...pago }: Omit<ConfirmRequest, "limite" | "alTardar"> & { limite: number | null }, live: () => boolean,
+  ) {
+    if (live()) setStep("earlier");
+    const outcome = await confirm({ ...pago, ...(limite === null ? {} : { limite }) });
+    if (outcome) wallet.connector.voteSettled?.();
+    if (!live()) return;
+    setStep("choose");
+    const deAqui = antes.target?.community === community && antes.target.ranking === ranking;
+    setError(!outcome ? t.anterior.espera
+      : outcome === NO_ENTRO ? t.anterior.noEntro
+        : outcome.accepted && deAqui ? t.yaEntro(nameOf(antes.target!.candidate))
+          : t.anterior.resuelto);
+  }
+
   async function cast(choice: VoteChoice, retomado = false) {
     if (!row) return;
     const id = ++run.current;
@@ -178,25 +204,30 @@ export default function VoteSheet({
       const result = await wallet.connector.signVote(
         { chain: wallet.chain, projectAccount, community, ranking, candidate: row.candidate, amount, move },
         (p) => { if (live()) setPrompt(p); },
-        { signal, resumeOnly: retomado, seen: visto && !retomado ? () => visto(row.candidate, antes) : undefined },
+        { signal, resumeOnly: retomado, seen: visto && !retomado ? () => visto(row.candidate, antes) : undefined, settled: resuelto },
       );
       if (!result.signed) {
         medir("vote_failed", "cancelled");
         if (live()) { setStep("choose"); setError(result.open ? todos.wallet.errores.sigue_abierta : t.errores.cancelada); }
         return;
       }
+      const limite = ultimoLedger(result.hex);
+      if (result.before) return await esperarAlAnterior(result.before, { candidate: row.candidate, move, amount, txid: result.txid, limite }, live);
       // Primer tiempo: el voto quedó firmado.
       medir("vote_signed", choice.action);
-      if (live()) { setTx(result.txid); setStep("signed"); if (!result.before) celebrateSigned(choice.action === "paid" ? choice.number : 1); }
-      const outcome = await confirm({ candidate: row.candidate, move, amount, txid: result.txid });
+      if (live()) { setTx(result.txid); setStep("signed"); celebrateSigned(choice.action === "paid" ? choice.number : 1); }
+      const outcome = await confirm({
+        candidate: row.candidate, move, amount, txid: result.txid,
+        ...(limite === null ? {} : { limite, alTardar: () => { if (live()) setStep("late"); } }),
+      });
       if (outcome) wallet.connector.voteSettled?.();
-      if (!live()) return;
-      // Lo que se encontró firmado era otro voto: se dice, y las opciones ya salen al día.
-      if (outcome?.accepted && result.before) {
-        setStep("choose");
-        setError(t.yaEntro(nameOf(result.before.target?.candidate ?? outcome.candidate)));
+      if (outcome === NO_ENTRO) {
+        // La red no lo tomó a tiempo y ya no puede entrar: se puede votar otra vez.
+        medir("vote_failed", "late");
+        if (live()) { setStep("choose"); setTx(undefined); setError(t.errores.noEntro); }
         return;
       }
+      if (!live()) return;
       if (!outcome) { medir("vote_failed", "late"); return setStep("late"); }
       setVerdict(outcome);
       if (!outcome.accepted) { medir("vote_failed", "rejected"); return setStep("rejected"); }
@@ -298,6 +329,12 @@ export default function VoteSheet({
                       onClick={() => { setCancelando(true); corte.current?.abort(); }}>
                 {cancelando ? todos.wallet.cancelando : t.firma.cancelar}
               </button>
+            )}
+            {step === "earlier" && (
+              <>
+                <p>{t.anterior.espera}</p>
+                <p className="waiting">{t.anterior.buscando}</p>
+              </>
             )}
             {step === "signed" && (
               <>

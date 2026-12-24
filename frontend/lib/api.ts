@@ -36,6 +36,7 @@ import type { HiloCompartido } from "./forum";
 import type { Medida, Periodo, TablaDeFans } from "./fans";
 import type { WalletVotes } from "./misVotos";
 import { emptyStatus, type VoteVerdict, type WalletStatus } from "./vote";
+import type { Respuesta } from "./veredicto";
 import { conIdioma } from "./traduccion";
 
 export type * from "./types";
@@ -239,16 +240,19 @@ export async function fetchWalletVotes(
   }
 }
 
-// El veredicto de un pago de voto. `null` mientras el lector no lo ha leído.
-export async function fetchVoteVerdict(chain: string, txHash: string): Promise<VoteVerdict | null> {
-  if (!BASE) return null;
+// El veredicto de un pago de voto, o hasta dónde lleva leída la cadena el lector.
+export async function fetchVoteVerdict(chain: string, txHash: string): Promise<Respuesta> {
+  const nada: Respuesta = { veredicto: null };
+  if (!BASE) return nada;
   try {
-    const res = await fetch(`${BASE}/votes/${part(chain)}/${part(txHash)}`, { cache: "no-store" });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { found: boolean } & Partial<VoteVerdict>;
-    return data.found ? (data as VoteVerdict) : null;
+    const res = await fetch(`${BASE}/votes/${part(chain)}/${part(txHash)}`, {
+      cache: "no-store", signal: AbortSignal.timeout?.(10_000), // una pregunta colgada no detiene la espera
+    });
+    if (!res.ok) return nada;
+    const data = (await res.json()) as { found: boolean; read_until?: number } & Partial<VoteVerdict>;
+    return data.found ? { veredicto: data as VoteVerdict } : { veredicto: null, leido: data.read_until };
   } catch {
-    return null;
+    return nada;
   }
 }
 

@@ -1,4 +1,5 @@
 import type { ChainInfo } from "@/lib/chains";
+import type { Resultado } from "../veredicto.ts";
 
 // Lo que necesita cualquier wallet para emitir un voto, sea cual sea la cadena.
 export type VoteRequest = {
@@ -22,6 +23,8 @@ export type VoteTarget = { community: string; ranking: string; candidate: string
 export type SignResult = {
   signed: boolean;
   txid?: string;
+  /** El pago firmado, si la wallet lo entrega: dice hasta cuándo puede entrar. */
+  hex?: string;
   /** Se canceló aquí, pero la persona ya la tenía abierta en su wallet y todavía puede firmarla. */
   open?: boolean;
   /** No se pidió nada nuevo: había otra solicitud, y esa ya estaba firmada. */
@@ -34,6 +37,9 @@ export type SignExtras = {
   signal?: AbortSignal;
   /** Otra forma de saber que ya entró: devuelve el identificador del pago si el lector lo ve. */
   seen?: () => Promise<string | null>;
+  /** En qué terminó un pago firmado que quedó en camino, si ya se sabe. `limit` es
+   * el último ledger en el que podía entrar. */
+  settled?: (txid: string, limit: number | null) => Promise<Resultado | null>;
   /** Solo retoma la solicitud que quedó en camino; si ya se cerró, no crea otra. */
   resumeOnly?: boolean;
 };
@@ -87,8 +93,9 @@ export type WalletConnector = {
   // El voto que esta cuenta dejó en camino en este navegador, para retomarlo.
   pendingVote?(account: string): (VoteTarget & { amount: number }) | null;
   // Al cargar el sitio: borra de este navegador las solicitudes vencidas.
-  // `counted` dice si el lector ya cuenta un pago.
-  tidy?(counted: (txid: string) => Promise<boolean>): Promise<void>;
+  // `settled` dice si ya se sabe en qué terminó un pago: contado, o vencido sin
+  // entrar. `limit` es el último ledger en el que podía entrar.
+  tidy?(settled: (txid: string, limit: number | null) => Promise<boolean>): Promise<void>;
   // El lector ya dio su veredicto: el voto deja de estar en camino.
   voteSettled?(): void;
   // Firma una transacción SIN enviarla y devuelve la transacción firmada en

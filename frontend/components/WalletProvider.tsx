@@ -290,10 +290,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   // Las solicitudes de firma vencidas no se quedan en el navegador.
   useEffect(() => {
-    void connector.tidy?.(async (txid) => {
+    void connector.tidy?.(async (txid, limite) => {
       // Casi nunca hace falta: la API no viaja con todas las páginas por esto.
-      const { fetchVoteVerdict } = await import("@/lib/api");
-      return (await fetchVoteVerdict(chain.id, txid)) !== null;
+      const [{ fetchVoteVerdict }, { resultadoDe }] = await Promise.all([import("@/lib/api"), import("@/lib/veredicto")]);
+      return resultadoDe(await fetchVoteVerdict(chain.id, txid), limite) !== null;
     }).catch(() => {});
   }, [connector, chain]);
 

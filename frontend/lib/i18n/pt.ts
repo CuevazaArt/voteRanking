@@ -684,12 +684,23 @@ export const PT: Textos = {
         posicion: (votos: number) => `{nombre} está em {lugar}º lugar com {votos} ${votos === 1 ? "voto" : "votos"}.`,
         practica: "Foi um voto de treino: ficou guardado só neste navegador.",
       },
+      /** No se firmó nada nuevo: hay un voto anterior por resolver. */
+      anterior: {
+        espera:
+          "Um voto seu anterior ainda está a caminho da blockchain. Este não foi enviado, para você não pagar duas vezes.",
+        buscando: "Verificando o voto anterior",
+        resuelto: "Seu voto anterior já foi resolvido. Agora você pode dar este.",
+        noEntro:
+          "Seu voto anterior não entrou na blockchain e não pode mais entrar. Nada foi cobrado. Agora você pode dar este.",
+      },
       yaEntro: (nombre: string) => `Seu voto anterior em ${nombre} já entrou, então não enviamos outro.`,
       tarde: "Seu voto foi assinado, mas ainda não entrou na contagem. Ele vai aparecer no ranking daqui a pouco.",
       errores: {
         sinCuenta:
           "A conta do projeto ainda não está configurada: por enquanto, não dá para votar na blockchain.",
         cancelada: "Assinatura cancelada. Nenhum voto foi enviado.",
+        noEntro:
+          "Seu voto não entrou na blockchain: a rede não o aceitou a tempo e ele não pode mais entrar. Nada foi cobrado. Você pode votar de novo.",
         firma: "Não deu para assinar o voto.",
       },
       conectar: {

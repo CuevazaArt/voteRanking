@@ -4,11 +4,12 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { ANA, jwt, ponerPagina, respiro } from "../pruebas/pagina.ts";
+import { NO_ENTRO, type Resultado } from "../veredicto.ts";
 import type { VoteVerdict } from "../vote.ts";
 import type { ConfirmRequest } from "../../components/VoteSheet.tsx";
 
-type Vida = { firmada?: string; cancelada?: boolean };
-const xaman = { creadas: [] as Vida[], calla: false, rechazaComprobante: false, cuerpos: [] as { txjson: { Amount: string } }[] };
+type Vida = { firmada?: string; cancelada?: boolean; hex?: string };
+const xaman = { creadas: [] as Vida[], calla: false, rechazaComprobante: false, cuerpos: [] as { txjson: { Amount: string; LastLedgerSequence?: number } }[] };
 const servidor = { sesion: ANA as string | null };
 const nunca = new Promise<never>(() => {});
 const p = ponerPagina((url, init) => {
@@ -32,7 +33,7 @@ const p = ponerPagina((url, init) => {
     s.cancelada = true;
     return { result: { cancelled: true, reason: "OK" }, meta: { uuid } };
   }
-  return { meta: { uuid, signed: Boolean(s.firmada), resolved: Boolean(s.firmada), cancelled: Boolean(s.cancelada), expired: false }, response: { txid: s.firmada ?? null } };
+  return { meta: { uuid, signed: Boolean(s.firmada), resolved: Boolean(s.firmada), cancelled: Boolean(s.cancelada), expired: false }, response: { txid: s.firmada ?? null, hex: s.hex ?? null } };
 });
 // El canal de avisos de Xaman nunca dice nada: es lo que ve una pestaña que durmió.
 Object.assign(globalThis, { jest: {}, MockedWebSocket: class { close() {} send() {} } });
@@ -57,6 +58,8 @@ TOPES.cada = 60_000; // solo se pregunta al volver el foco: así se ve cuál es 
 
 const fila = (candidate: string, position: number) => ({ candidate, name: candidate, votes: 3, position, rank: position }) as never;
 const confirmados: ConfirmRequest[] = [];
+let resuelve: Resultado | null = null; // lo que sabe el lector de un pago anterior
+let contesta: ((que: ConfirmRequest) => Promise<Resultado | null>) | null = null; // lo que dice la cadena, si no es "contado"
 let w!: ReturnType<typeof useWallet>;
 let elegir!: (candidate: string | null) => void;
 function Pagina() {
@@ -69,9 +72,11 @@ function Pagina() {
     title: "Best fruit", season: 1, status: emptyStatus(), statusKnown: true, now: 0, projectAccount: "rProyecto", cooldownSeconds: 600,
     confirm: async (que: ConfirmRequest) => {
       confirmados.push(que);
+      if (contesta) return contesta(que);
       const de = que.txid === "TX-MANGO" ? "mango" : que.candidate;
       return { accepted: true, reason: null, kind: "free", moved: false, moved_from: null, vote_number: 1, cost_drops: 0, candidate: de, candidate_votes: 4, rank: 1 } as VoteVerdict;
     },
+    resuelto: async () => resuelve,
     onClose: () => setQuien(null),
   });
 }
@@ -179,6 +184,123 @@ test("un voto anterior ya firmado no se paga dos veces al elegir a otro", async 
   await abrir("avocado");
   await tocar(/^Give my vote/);
   assert.match(texto(), /earlier vote for mango already went through/i);
+  assert.equal(xaman.creadas.length, creadas);
+  await abrir(null);
+});
+
+// El 24 de diciembre, con la red ocupada: Xaman dijo "Transaction queued", el pago
+// venció sin entrar y el sitio seguía esperándolo una hora sin pedir otra firma.
+const hexHasta = (ledger: number) => `1200002200000000240008BA51201B${ledger.toString(16).padStart(8, "0")}614000000000000001`;
+
+test("un voto que venció sin entrar en la cadena se dice, y se puede firmar otro", async () => {
+  await abrir("mango");
+  await tocar(/^Give my vote/);
+  const creadas = xaman.creadas.length;
+  assert.equal(xaman.cuerpos.at(-1)!.txjson.LastLedgerSequence, 100, "se le da más de un minuto para entrar");
+  Object.assign(xaman.creadas[creadas - 1], { firmada: "TX-FILA", hex: hexHasta(759670) });
+  contesta = async () => NO_ENTRO;
+  await volver();
+  assert.equal(confirmados.at(-1)!.limite, 759670);
+  assert.match(texto(), /didn't make it onto the chain/);
+  assert.equal(p.window.localStorage.getItem("vr-solicitud:voto"), null);
+  contesta = null;
+  await tocar(/^Give my vote/);
+  assert.equal(xaman.creadas.length, creadas + 1, "la segunda firma sí se pide");
+  xaman.creadas.at(-1)!.firmada = "TX-MANGO";
+  await volver();
+  assert.match(texto(), /Vote confirmed!/);
+  await abrir(null);
+});
+
+test("mientras todavía puede entrar no se pide otra firma, y si entra tarde se celebra", async () => {
+  await abrir("mango");
+  await tocar(/^Give my vote/);
+  const creadas = xaman.creadas.length;
+  Object.assign(xaman.creadas[creadas - 1], { firmada: "TX-LENTO", hex: hexHasta(759900) });
+  const sueltas: ((r: Resultado) => void)[] = [];
+  contesta = (que) => new Promise((listo) => { sueltas.push(listo); que.alTardar!(); });
+  await volver();
+  assert.match(texto(), /isn't in the count yet/);
+  assert.notEqual(p.window.localStorage.getItem("vr-solicitud:voto"), null);
+  await tocar("Back");
+  await tocar(/^Give my vote/);
+  assert.equal(xaman.creadas.length, creadas, "es el mismo pago: no hay otro");
+  contesta = null;
+  await act(async () => {
+    sueltas.forEach((s) => s({ accepted: true, reason: null, kind: "free", moved: false, moved_from: null, vote_number: 1, cost_drops: 0, candidate: "mango", candidate_votes: 4, rank: 1 }));
+    await respiro(150);
+  });
+  assert.doesNotMatch(texto(), /isn't in the count yet/);
+  assert.equal(p.window.localStorage.getItem("vr-solicitud:voto"), null);
+  await abrir(null);
+});
+
+test("un voto que no se firmó nunca dice que se firmó: se espera al anterior y luego se puede votar", async () => {
+  // Uno firmado para mango que sigue en la fila. La página se recarga y se elige otro.
+  await abrir("mango");
+  await tocar(/^Give my vote/);
+  const creadas = xaman.creadas.length;
+  await act(async () => { raiz.unmount(); await respiro(); });
+  Object.assign(xaman.creadas[creadas - 1], { firmada: "TX-FILA", hex: hexHasta(759670) });
+  raiz = createRoot(caja);
+  await montar();
+  await abrir("avocado");
+  let suelta!: (r: Resultado | null) => void;
+  contesta = () => new Promise((listo) => { suelta = listo; });
+  await tocar(/^Give my vote/);
+  assert.match(texto(), /earlier vote of yours is still on its way/);
+  assert.doesNotMatch(texto(), /Signed!/);
+  assert.equal(xaman.creadas.length, creadas);
+  assert.equal(confirmados.at(-1)!.limite, 759670);
+  // Todavía no se sabe: se dice lo mismo, y no se pide otra.
+  await act(async () => { suelta(null); await respiro(80); });
+  assert.match(texto(), /This one hasn't been sent/);
+  assert.notEqual(p.window.localStorage.getItem("vr-solicitud:voto"), null);
+  await tocar(/^Give my vote/);
+  await act(async () => { suelta(NO_ENTRO); await respiro(80); });
+  assert.match(texto(), /earlier vote didn't make it onto the chain/);
+  contesta = null;
+  await tocar(/^Give my vote/);
+  assert.equal(xaman.creadas.length, creadas + 1);
+  xaman.creadas.at(-1)!.firmada = "TX-AVOCADO";
+  await volver();
+  assert.match(texto(), /Vote confirmed!/);
+  await abrir(null);
+});
+
+test("si al volver a votar ya se sabe que el anterior venció, la firma se pide a la primera", async () => {
+  await abrir("mango");
+  await tocar(/^Give my vote/);
+  const creadas = xaman.creadas.length;
+  await act(async () => { raiz.unmount(); await respiro(); });
+  Object.assign(xaman.creadas[creadas - 1], { firmada: "TX-FILA", hex: hexHasta(759670) });
+  raiz = createRoot(caja);
+  await montar();
+  await abrir("avocado");
+  resuelve = NO_ENTRO;
+  await tocar(/^Give my vote/);
+  assert.equal(xaman.creadas.length, creadas + 1);
+  assert.match(texto(), /Open Xaman to sign/);
+  resuelve = null;
+  await tocar("Cancel this request");
+  await abrir(null);
+});
+
+test("un anterior sin dueño conocido tampoco pasa por el voto nuevo", async () => {
+  await abrir("mango");
+  await tocar(/^Give my vote/);
+  const creadas = xaman.creadas.length;
+  await act(async () => { raiz.unmount(); await respiro(); });
+  Object.assign(xaman.creadas[creadas - 1], { firmada: "TX-MANGO" });
+  // Lo que queda en el navegador al salir justo después de firmar.
+  const e = JSON.parse(p.window.localStorage.getItem("vr-solicitud:voto")!);
+  p.window.localStorage.setItem("vr-solicitud:voto", JSON.stringify({ uuid: e.uuid, cuenta: "", tx: "", aviso: { link: "", pushed: false }, desde: e.desde, monto: 1 }));
+  raiz = createRoot(caja);
+  await montar();
+  await abrir("mango");
+  await tocar(/^Give my vote/);
+  assert.doesNotMatch(texto(), /Signed!|Vote confirmed!/);
+  assert.match(texto(), /Your earlier vote is settled/);
   assert.equal(xaman.creadas.length, creadas);
   await abrir(null);
 });

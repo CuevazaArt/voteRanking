@@ -579,9 +579,18 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.get("/votes/{chain}/{tx_hash}")
     def vote(chain: str, tx_hash: str) -> dict:
-        """El veredicto de un pago de voto. `found: false` si el lector aún no lo lee."""
+        """El veredicto de un pago de voto. `found: false` si el lector aún no lo ve.
+
+        Entonces `read_until` dice hasta qué ledger lleva leído: si pasa del último
+        en el que el pago podía entrar, ya no entra (docs/FIRMA_EN_XAMAN.md).
+        """
+        # Primero hasta dónde se leyó y después el pago: al revés, un voto que
+        # entra entre las dos preguntas se daría por perdido.
+        read_until = store.last_block(chain)
         verdict = store.vote_verdict(tx_hash[:128], chain[:64])
-        return {"found": False} if verdict is None else {"found": True, **verdict}
+        if verdict is not None:
+            return {"found": True, **verdict}
+        return {"found": False} if read_until is None else {"found": False, "read_until": read_until}
 
     @app.get("/rankings/{community}/{ranking}/radar")
     def radar(community: str, ranking: str, view: Literal["today", "alltime"] = "today",

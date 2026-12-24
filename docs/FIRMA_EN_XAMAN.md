@@ -20,6 +20,10 @@ Ese mismo día, en la base nueva y con una cuenta recién hecha, el servidor abr
 2. **Se puede cancelar desde el primer momento**, y cancelar aquí cancela en Xaman. Cerrar la hoja sin firmar, también.
 3. **Al volver, se pregunta.** Al recuperar el foco, al hacerse visible, al descongelarse, y cada pocos segundos mientras la página se ve (`lib/espera.ts`).
 4. **Nunca dos solicitudes vivas del mismo pago** (`lib/wallets/solicitud.ts`). La que está en camino se apunta en el navegador (`vr-solicitud:voto`, `vr-solicitud:apoyo`). Antes de crear otra se mira qué pasó con ella: firmada, ese es el voto; abierta e igual, se retoma; abierta y distinta, se cancela; sin respuesta, no se pide otra hasta que venza.
+   - **Un pago firmado puede no entrar.** Xaman lo manda, y si la red pide más comisión lo deja en la fila ("Transaction queued"). Cada pago lleva dentro el último ledger en el que se acepta (`LastLedgerSequence`): pasado ese, no entra nunca. El voto pide 100 ledgers, unos 5 minutos (`lib/wallets/limite.ts`); sin pedirlo, Xaman ponía 18, un minuto. La fila y la comisión dependen de la red y de Xaman, no del sitio.
+   - **Solo entonces se pide otra firma.** El lector dice hasta qué ledger había leído antes de buscar el pago (`read_until` en `/votes/{chain}/{tx}`). Si ya pasó del último y el pago no está, la hoja dice que el voto no entró y deja votar otra vez. Mientras no se sepa, no se pide otra (`lib/veredicto.ts`).
+   - **"Signed!" es solo para lo que se acaba de firmar.** Si lo firmado era un voto anterior, la hoja dice que ese sigue en camino y que el nuevo no se envió.
+   - Falta verlo con un teléfono de verdad: que Xaman sume los 100 ledgers al del momento, como dice su documentación.
 5. **Recargar retoma** el voto que estaba a medio firmar.
 
 6. **No queda rastro en un teléfono compartido.** El apunte lleva la wallet y el candidato. Al salir, al borrar la cuenta o al entrar con otra wallet se quitan enseguida, y la solicitud abierta se cancela en Xaman. Si todavía se puede firmar, quedan solo su número y el monto hasta que venza, para no pedir dos pagos.
