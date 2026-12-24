@@ -220,7 +220,7 @@ export async function fetchWalletVotes(
 ): Promise<WalletVotes | null> {
   if (!BASE) return null;
   const path = conSesion
-    ? `${PUENTE}${conIdioma("/account/votes", lang)}`
+    ? `${PUENTE}${conIdioma("/account/votes?limit=100", lang)}` // un lector anterior lo baja a 50
     : `${BASE}${conIdioma(`/wallets/${part(wallet)}/votes?chain=${part(chain)}`, lang)}`;
   try {
     const res = await fetch(path, { cache: "no-store" });
@@ -229,6 +229,7 @@ export async function fetchWalletVotes(
     if (!Array.isArray(data.rankings)) return null;
     return {
       wallet, chain,
+      ...(Array.isArray(data.voted) && { voted: data.voted }),
       rankings: data.rankings.map((r) => ({ ...r, status: { ...emptyStatus(), ...r.status }, rows: r.rows ?? [] })),
       // La marca pública de una wallet expulsada por fingir ser muchos (docs/SANCIONES.md).
       sanction: data.sanction ?? null,

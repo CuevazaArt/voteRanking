@@ -86,7 +86,6 @@ export const PT: Textos = {
     margen: "Seu voto conta na hora em que a rede confirma: deixe alguns minutos de folga.",
     /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
     porVotar: (n: number) => (n === 1 ? "1 ranking ainda espera seu voto." : `${numero(n)} rankings ainda esperam seu voto.`),
-    elegir: "Escolha um",
   },
 
   cabecera: {
@@ -709,14 +708,27 @@ export const PT: Textos = {
         sinContar: "Ainda não conta. Conecte uma carteira para valer.",
         guardado: "Sua escolha fica guardada neste navegador enquanto você prepara sua carteira.",
       },
+      /** Cómo va el voto de esta persona en este ranking, antes de los botones (components/EstadoDelVoto.tsx). */
+      estado: {
+        titulo: "Seu voto neste ranking",
+        sinUsar:
+          "Você ainda não usou seu voto aqui. Depois dele, qualquer voto extra neste ranking é um Empurrão, e Empurrões são pagos.",
+        /** `{nombre}` es el candidato que tiene su voto. */
+        usado: "Você já usou seu voto aqui: ele está com {nombre}.",
+        mover: (yaSePuede: boolean, espera: string) => (yaSePuede
+          ? "Você já pode movê-lo, sem preço."
+          : `Você vai poder movê-lo em ${espera}, sem preço.`),
+        empujones: (n: number, tope: number) => `Você também somou ${cuenta(n, "Empurrão", "Empurrões")} de ${tope}.`,
+        extra: "Um voto extra aqui é um Empurrão, e Empurrões são pagos.",
+        defender: (nombre: string) =>
+          `Quer ajudar sem pagar? {enlace:Defenda ${nombre} na Sala do júri}.`,
+        cargando: "Verificando seu voto neste ranking",
+      },
       opciones: {
         sinLector: "Não conseguimos ler seus votos na blockchain, então o custo mostrado pode não ser exato.",
         gratis: (nombre: string) => `Dar meu voto para ${nombre}`,
         gratisNota: (espera: string) => `Sem preço, só a taxa mínima da rede. Você vai poder movê-lo em ${espera}.`,
         mover: "Mover meu voto para cá",
-        moverNota: (de: string) => `Agora ele está com ${de}. Mover não tem preço.`,
-        moverEspera: (de: string, espera: string) =>
-          `Seu voto está com ${de}. Você vai poder movê-lo para cá em ${espera}.`,
         pagado: (costo: string) => `Somar um Empurrão por ${costo}`,
         pagadoNota: (numero: number, tope: number, nombre: string) =>
           `Seria seu ${lugar(numero)} Empurrão de ${tope} nesta temporada, e ele fica fixo em ${nombre}. `
@@ -2302,6 +2314,34 @@ export const PT: Textos = {
       candidato: (puesto: number, total: number) => `${lugar(puesto)} lugar, com ${votos(total)}`,
       empatado: (puesto: number, total: number) => `Empate no ${lugar(puesto)} lugar, com ${votos(total)}`,
       votar: "Ir votar",
+      /** Los dos botones de la página: lo que ya votó y lo que le falta. */
+      vistas: {
+        etiqueta: "O que mostrar",
+        votados: "Já votou",
+        porVotar: "Falta votar",
+        avance: (hechos: number, total: number) =>
+          `Você votou em ${numero(hechos)} de ${cuenta(total, "ranking aberto", "rankings abertos")}.`,
+      },
+      faltan: {
+        titulo: "Falta votar",
+        completo: "Você já votou em todos os rankings abertos. Os novos vão aparecer aqui.",
+        primero: "Ainda sem votos: o seu seria o primeiro",
+        verTodos: (n: number) => `Ver todos os ${numero(n)}`,
+      },
+      /** La invitación a dar una razón por su favorito en la Sala del jurado (components/InvitacionAlJurado.tsx). */
+      jurado: {
+        titulo: (nombre: string) => `Por que ${nombre}?`,
+        entrada: "Seu voto mostra seu favorito. Uma boa razão diz por quê, e pode convencer outros fãs.",
+        consejos: [
+          "Diga o que faz dele o melhor, com um exemplo.",
+          "Compare com o rival mais próximo.",
+          "Discuta ideias, nunca pessoas.",
+        ],
+        supera: "Esta é a melhor defesa por enquanto. Apoie ou escreva uma melhor:",
+        premio: (nombre: string) =>
+          `Se fãs suficientes apoiarem a sua, ela aparece ao lado de ${nombre} no ranking como a melhor defesa.`,
+        boton: (nombre: string) => `Defender ${nombre}`,
+      },
       cambios: {
         titulo: (hace: string) => `Desde sua última visita (${hace})`,
         subio: (de: number, a: number) => `{nombre} subiu do ${lugar(de)} para o ${lugar(a)} lugar.`,

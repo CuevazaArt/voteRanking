@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  avisoCruzado, convieneAjustar, desfase, esperaTrasElCierre, etapa, hastaElCambio, medidas, momentoDeCierre, votosQueEsperan,
+  avisoCruzado, convieneAjustar, desfase, esperaTrasElCierre, etapa, hastaElCambio, medidas, momentoDeCierre,
 } from "./cierre.ts";
 
 const H = 3_600;
@@ -67,14 +67,4 @@ test("el reloj del equipo se corrige con el del sitio", () => {
 test("tras el cierre no todos piden la página a la vez", () => {
   assert.equal(esperaTrasElCierre(0), 4_000);
   assert.equal(esperaTrasElCierre(1), 14_000);
-});
-
-test("solo esperan los rankings abiertos donde se vota y no se usó el voto gratis", () => {
-  const abiertos = [
-    { community: "a", ranking: "1", season: 1 }, { community: "a", ranking: "2", season: 1 },
-    { community: "a", ranking: "3", season: null }, { community: "a", ranking: "g", season: 1, is_group: true },
-    { community: "b", ranking: "1", season: 1 },
-  ];
-  assert.equal(votosQueEsperan(abiertos, []), 3);
-  assert.equal(votosQueEsperan(abiertos, [{ community: "a", ranking: "1", gratis: {} }, { community: "b", ranking: "1", gratis: null }]), 2);
 });

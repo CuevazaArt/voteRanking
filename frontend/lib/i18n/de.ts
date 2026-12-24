@@ -86,7 +86,6 @@ export const DE: Textos = {
     margen: "Deine Stimme zählt, sobald das Netzwerk sie bestätigt. Lass dir also ein paar Minuten Luft.",
     /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
     porVotar: (n: number) => (n === 1 ? "1 Ranking wartet noch auf deine Stimme." : `${numero(n)} Rankings warten noch auf deine Stimme.`),
-    elegir: "Eins aussuchen",
   },
 
   cabecera: {
@@ -739,6 +738,22 @@ export const DE: Textos = {
         sinContar: "Zählt noch nicht. Verbinde eine Wallet, damit es zählt.",
         guardado: "Deine Wahl bleibt in diesem Browser gespeichert, während du eine Wallet einrichtest.",
       },
+      /** Cómo va el voto de esta persona en este ranking, antes de los botones (components/EstadoDelVoto.tsx). */
+      estado: {
+        titulo: "Deine Stimme in diesem Ranking",
+        sinUsar:
+          "Du hast deine Stimme hier noch nicht genutzt. Danach ist jede weitere Stimme in diesem Ranking ein Schub, und Schübe kosten etwas.",
+        /** `{nombre}` es el candidato que tiene su voto. */
+        usado: "Du hast deine Stimme hier schon genutzt: Sie liegt bei {nombre}.",
+        mover: (yaSePuede: boolean, espera: string) => (yaSePuede
+          ? "Du kannst sie jetzt verschieben, ohne Preis."
+          : `Noch ${espera}, dann kannst du sie verschieben, ohne Preis.`),
+        empujones: (n: number, tope: number) => `Außerdem hast du ${cuenta(n, "Schub", "Schübe")} von ${tope} dazugegeben.`,
+        extra: "Eine weitere Stimme hier ist ein Schub, und Schübe kosten etwas.",
+        defender: (nombre: string) =>
+          `Willst du helfen, ohne zu zahlen? {enlace:Verteidige ${nombre} im Jury-Raum}.`,
+        cargando: "Deine Stimme in diesem Ranking wird geprüft",
+      },
       opciones: {
         sinLector:
           "Wir konnten deine Stimmen auf der Blockchain nicht lesen, deshalb stimmt der angezeigte Preis "
@@ -746,9 +761,6 @@ export const DE: Textos = {
         gratis: (nombre: string) => `Meine Stimme an ${nombre} geben`,
         gratisNota: (espera: string) => `Ohne Preis, nur die winzige Gebühr des Netzwerks. Nach der Wartezeit (${espera}) kannst du sie verschieben.`,
         mover: "Meine Stimme hierher verschieben",
-        moverNota: (de: string) => `Gerade liegt sie bei ${de}. Verschieben hat keinen Preis.`,
-        moverEspera: (de: string, espera: string) =>
-          `Deine Stimme liegt bei ${de}. Noch ${espera}, dann kannst du sie hierher verschieben.`,
         pagado: (costo: string) => `Einen Schub für ${costo} dazugeben`,
         pagadoNota: (numero: number, tope: number, nombre: string) =>
           `Das wäre dein ${numero}. von ${tope} Schüben in dieser Saison, und er bleibt fest bei ${nombre}. `
@@ -2344,6 +2356,34 @@ export const DE: Textos = {
       candidato: (puesto: number, total: number) => `${lugar(puesto)} Platz, mit ${votos(total)}`,
       empatado: (puesto: number, total: number) => `Geteilter ${lugar(puesto)} Platz, mit ${votos(total)}`,
       votar: "Zur Abstimmung",
+      /** Los dos botones de la página: lo que ya votó y lo que le falta. */
+      vistas: {
+        etiqueta: "Was angezeigt wird",
+        votados: "Abgestimmt",
+        porVotar: "Noch offen",
+        avance: (hechos: number, total: number) =>
+          `Du hast in ${numero(hechos)} von ${cuenta(total, "offenen Ranking", "offenen Rankings")} abgestimmt.`,
+      },
+      faltan: {
+        titulo: "Hier fehlt deine Stimme",
+        completo: "Du hast in allen offenen Rankings abgestimmt. Neue erscheinen hier.",
+        primero: "Noch keine Stimmen: Deine wäre die erste",
+        verTodos: (n: number) => `Alle ${numero(n)} ansehen`,
+      },
+      /** La invitación a dar una razón por su favorito en la Sala del jurado (components/InvitacionAlJurado.tsx). */
+      jurado: {
+        titulo: (nombre: string) => `Warum ${nombre}?`,
+        entrada: "Deine Stimme zeigt deinen Favoriten. Ein guter Grund sagt, warum, und kann andere Fans überzeugen.",
+        consejos: [
+          "Sag mit einem Beispiel, was so besonders ist.",
+          "Vergleiche mit dem engsten Rivalen.",
+          "Diskutiere über Ideen, nie gegen Personen.",
+        ],
+        supera: "Das ist gerade die beste Verteidigung. Unterstütze sie oder schreib eine bessere:",
+        premio: (nombre: string) =>
+          `Wenn genug Fans deine unterstützen, steht sie im Ranking direkt neben ${nombre} als beste Verteidigung.`,
+        boton: (nombre: string) => `${nombre} verteidigen`,
+      },
       cambios: {
         titulo: (hace: string) => `Seit deinem letzten Besuch (${hace})`,
         subio: (de: number, a: number) => `{nombre} ist vom ${lugar(de)} auf den ${lugar(a)} Platz gestiegen.`,

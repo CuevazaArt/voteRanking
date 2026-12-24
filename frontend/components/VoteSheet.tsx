@@ -11,7 +11,7 @@ import { destino, type Sugerencia } from "@/lib/siguiente";
 import { cue } from "@/lib/sound";
 import type { RankingRow } from "@/lib/types";
 import {
-  celebrationPower, formatXrp, paymentDrops, rejectionText, voteChoices, waitText,
+  celebrationPower, formatXrp, paymentDrops, rejectionText, voteChoices,
   type VoteChoice, type VoteVerdict, type WalletStatus,
 } from "@/lib/vote";
 import { WalletProblem, type SignPrompt } from "@/lib/wallets";
@@ -20,6 +20,7 @@ import { EscenaDelFan, PremioDelFan, useMomento } from "./MomentoDelFan";
 import CierreDeTemporada from "./CierreDeTemporada";
 import { PanelDeRedes } from "./Compartir";
 import CompartirYForo from "./CompartirYForo";
+import EstadoDelVoto from "./EstadoDelVoto";
 import EnlacesDeXaman from "./EnlacesDeXaman";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useDecir, useTextos } from "./Idioma";
@@ -42,6 +43,8 @@ type Props = {
   seasonEndsAt?: string | null;
   status: WalletStatus;
   statusKnown: boolean; // false: el lector no respondió y el costo puede no ser exacto
+  /** false: todavía se está preguntando cómo va esta wallet aquí. */
+  statusReady?: boolean;
   now: number;
   projectAccount: string;
   cooldownSeconds: number;
@@ -67,8 +70,8 @@ const STAGES: { label: "elegir" | "firmar" | "confirmar"; steps: Step[] }[] = [
 // pasos (elegir, firmar, confirmar) y celebra en dos tiempos: un destello al
 // firmar y la fiesta grande cuando la cadena confirma.
 export default function VoteSheet({
-  row, rows, community, ranking, title, season, seasonEndsAt, status, statusKnown, now, projectAccount, cooldownSeconds,
-  siguientes = [], colores, confirm, visto, onClose,
+  row, rows, community, ranking, title, season, seasonEndsAt, status, statusKnown, statusReady = true, now, projectAccount,
+  cooldownSeconds, siguientes = [], colores, confirm, visto, onClose,
 }: Props) {
   const wallet = useWallet();
   const acercarse = useAlAcercarse();
@@ -142,7 +145,8 @@ export default function VoteSheet({
     const found = rows.find((r) => r.candidate === slug);
     return found ? displayName(found) : pretty(slug ?? "");
   };
-  const choices = row ? voteChoices(status, row.candidate, now) : [];
+  // Mover antes de tiempo no es una opción: cuándo se podrá lo dice el estado, arriba.
+  const choices = row ? voteChoices(status, row.candidate, now).filter((c) => c.action !== "move" || c.available) : [];
 
   /** Un voto que quedó a medio firmar (la página se recargó) sigue donde iba. */
   function retomar() {
@@ -257,7 +261,12 @@ export default function VoteSheet({
             {step === "done" ? t.titulo.confirmado : step === "rejected" ? t.titulo.rechazado : t.titulo.votarPor(name)}
           </h2>
           <p className="sheet-ranking">{title}</p>
-          {step === "choose" && <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={statusKnown && !status.free_vote && !status.hidden} />}
+          {step === "choose" && <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={statusKnown && statusReady && !status.free_vote && !status.hidden} />}
+          {/* Lo primero que se lee, antes de cualquier botón: cómo va su voto en este ranking. */}
+          {step === "choose" && wallet.account && !status.hidden && statusReady && (practice || statusKnown) && (
+            <EstadoDelVoto status={status} community={community} ranking={ranking} candidate={row.candidate} nombre={name}
+                           nombreDe={nameOf} now={now} color={colorEn(colores, status.free_vote?.candidate ?? row.candidate)} alSalir={salir} />
+          )}
           {step === "choose" && rival && (
             <p className="sheet-rival"><FraseDeRivalidad de={rival} nombre={name} nombreDe={nameOf} t={p.rivalidad} /></p>
           )}
@@ -388,7 +397,10 @@ export default function VoteSheet({
             </div>
           )}
 
-          {step === "choose" && wallet.account && !status.hidden && (
+          {/* Sin saber si ya usó su voto no se ofrece nada: podría pagar creyendo que es el primero. */}
+          {step === "choose" && wallet.account && !statusReady && <p className="waiting" role="status">{t.estado.cargando}</p>}
+
+          {step === "choose" && wallet.account && !status.hidden && statusReady && (
             <ul className="choices">
               {!practice && !statusKnown && (
                 <li className="note">{t.opciones.sinLector}</li>
@@ -401,21 +413,16 @@ export default function VoteSheet({
                       <p className="note">{t.opciones.gratisNota(espera)}</p>
                     </>
                   )}
-                  {choice.action === "move" && (choice.available ? (
-                    <>
-                      <button type="button" onClick={() => void cast(choice)}>{t.opciones.mover}</button>
-                      <p className="note">{t.opciones.moverNota(nameOf(choice.from))}</p>
-                    </>
-                  ) : (
-                    <p className="note">
-                      {t.opciones.moverEspera(nameOf(choice.from), waitText(choice.availableAt - now, todos.tiempo))}
-                    </p>
-                  ))}
+                  {choice.action === "move" && (
+                    <button type="button" onClick={() => void cast(choice)}>{t.opciones.mover}</button>
+                  )}
                   {choice.action === "paid" && (wallet.member?.age === "teen" ? (
                     <p className="note">{todos.cuenta.edad.sinPagos}</p>
                   ) : choice.available ? (
                     <>
-                      <button type="button" className={choices[0] === choice ? undefined : "secondary"} onClick={() => void cast(choice)}>
+                      {/* El Empujón nunca es el botón principal: primero, que se entienda que es otro voto y se paga. */}
+                      <p className="extra-vote">{t.estado.extra}</p>
+                      <button type="button" className="secondary" onClick={() => void cast(choice)}>
                         {t.opciones.pagado(formatXrp(choice.costDrops, todos.localidad))}
                       </button>
                       <p className="note">

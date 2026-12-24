@@ -1,4 +1,5 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { favoritoVigente, PieDePublicar, respuestaGuardada, useBorrador, useEntrada } from "@/components/Borrador";
 import BotonDeReporte, { NotaDeReporte } from "@/components/BotonDeReporte";
@@ -107,6 +108,23 @@ export default function RankingComments({ community, ranking, titulo }: {
     pendiente.current = null;
     irA(c);
   }, [lista, irA]);
+
+  // Un enlace a la sección (#comments) llega antes que los comentarios: se le lleva en cuanto se pintan.
+  const hayPagina = pagina !== null;
+  useEffect(() => {
+    if (!hayPagina || location.hash !== "#comments") return;
+    const ir = () => document.getElementById("comments")?.scrollIntoView({ block: "start" });
+    ir();
+    // Las gráficas de arriba se dibujan después y lo empujan: se le sigue un momento, hasta que la persona toque algo.
+    if (typeof ResizeObserver === "undefined") return;
+    const crece = new ResizeObserver(ir);
+    crece.observe(document.body);
+    const deja = new AbortController();
+    const parar = () => { crece.disconnect(); deja.abort(); clearTimeout(reloj); };
+    const reloj = setTimeout(parar, 3_000);
+    for (const e of ["wheel", "touchstart", "pointerdown", "keydown"]) window.addEventListener(e, parar, { passive: true, signal: deja.signal });
+    return parar;
+  }, [hayPagina]);
 
   // Las ramas, de la más nueva a la más vieja por el comentario que las abrió:
   // así las páginas nunca se mueven de lugar cuando alguien contesta.
@@ -227,7 +245,9 @@ function NuevoComentario({ base, clave, maximo, candidatos, onListo }: {
   const borrador = useBorrador(clave);
   const entrada = useEntrada();
   const { texto } = borrador.valor;
-  const favorito = favoritoVigente(borrador.valor, candidatos);
+  // ?defend=saturn: llega invitado a defender a su favorito, que ya viene elegido. Lo que él elija aquí manda.
+  const invitado = useSearchParams().get("defend") ?? undefined;
+  const favorito = favoritoVigente({ ...borrador.valor, favorito: borrador.valor.favorito ?? invitado }, candidatos);
   const [problema, setProblema] = useState("");
   const [aviso, setAviso] = useState("");
   const [busy, setBusy] = useState(false);

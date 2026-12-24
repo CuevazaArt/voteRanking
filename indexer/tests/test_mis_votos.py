@@ -59,9 +59,34 @@ def test_wallet_rankings_gathers_every_ranking_of_the_wallet(store, pool, magos)
 
     # Otra wallet solo ve lo suyo; una que no ha votado, nada.
     assert [r["ranking"] for r in store.wallet_rankings("w2")["rankings"]] == ["most-powerful"]
-    assert store.wallet_rankings("nadie")["rankings"] == []
+    assert store.wallet_rankings("nadie")["rankings"] == store.wallet_rankings("nadie")["voted"] == []
     # En otra cadena la misma dirección es otra wallet.
     assert store.wallet_rankings("w1", chain="otra-cadena")["rankings"] == []
+
+
+def test_a_fan_who_voted_everywhere_gets_every_ranking(store, pool, magos):
+    """Hay más de 40 rankings abiertos: la lista ya no se corta en 30."""
+    slugs = [f"r{n:02}" for n in range(45)]
+    with pool.connection() as conn:
+        catalog.load(conn, {
+            "nodes": [{"kind": "comunidad", "slug": "wizards"}, {"kind": "candidato", "slug": "merlin"},
+                      {"kind": "candidato", "slug": "gandalf"}],
+            "rankings": [{
+                "community": "wizards", "slug": slug, "title": slug, "status": "consolidated",
+                "joined_at": "2026-05-01T00:00:00Z", "seasons": [{"number": 1, "starts_at": "2026-07-01T00:00:00Z"}],
+                "candidates": ["merlin", "gandalf"],
+            } for slug in slugs],
+        })
+    store.ingest("xrpl-testnet", [
+        vote(f"V{n}", "w1", "merlin", f"2026-08-01 10:{n:02}", ranking=slug) for n, slug in enumerate(slugs)
+    ], None)
+    mine = store.wallet_rankings("w1")
+    assert [r["ranking"] for r in mine["rankings"]] == slugs[::-1]
+    assert [v["ranking"] for v in mine["voted"]] == slugs[::-1]
+    # El límite corta el detalle, nunca la cuenta de dónde ya votó.
+    short = store.wallet_rankings("w1", limit=2)
+    assert [r["ranking"] for r in short["rankings"]] == ["r44", "r43"]
+    assert len(short["voted"]) == 45
 
 
 def test_wallet_rankings_leaves_out_closed_seasons_and_moved_votes(store, magos):

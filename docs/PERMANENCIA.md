@@ -11,7 +11,7 @@ Pedido de Juan (15 de diciembre de 2026): "agrega todas las ideas de esfurso med
 | Rivalidad | Sobre la tabla de cada ranking; en la fila de cada candidato donde tengo votos; en la hoja de voto, antes y después de votar; en "Mis votos" | A cuántos votos está un candidato de alcanzar al de arriba, con cuánta ventaja lidera, o que está empatado y un voto lo decide |
 | Siguiente ranking | En la hoja de voto, cuando el voto queda confirmado ("Sigue votando"). En pantallas anchas va al lado de la confirmación, para verse sin desplazarse; en teléfono, debajo de "Compartir" | Hasta tres invitaciones: el ranking del tema que se votó en la portada, el general y las otras dimensiones del mismo ranking, y lo que está en tendencia |
 | Conversación en el foro | En la página de cada ranking (sección "Conversación"), en la hoja de voto y en "Mis votos" | Los últimos tres hilos ligados a ese ranking y la puerta al foro ya filtrado por él |
-| Mis votos | Página `/mis-votos`. Se llega desde la dirección de la wallet en la cabecera, desde el resumen de la tabla, desde la hoja de voto y desde el pie | Los rankings donde la wallet tiene votos vigentes esta temporada, cómo va cada favorito, su rivalidad y qué cambió desde la última visita |
+| Mis votos | Página `/my-votes`. Se llega desde la dirección de la wallet en la cabecera, desde el resumen de la tabla, desde la hoja de voto y desde el pie | Los rankings donde la wallet tiene votos vigentes esta temporada, cómo va cada favorito, su rivalidad y qué cambió desde la última visita. Con un botón, los rankings abiertos donde le falta votar. Y la invitación a defender a su favorito |
 | Misiones | "Mis votos" y `/missions` | Trece piezas que crecen con los votos y el Jury Room, cuánto falta para cada etapa y el sello de cada temporada ([MISIONES.md](MISIONES.md)) |
 | Ranking de fans | `/fans`, "Mis votos" y la hoja de la cuenta | El lugar del fan, si quiere salir, y cuánto subió desde su última visita ([RANKING_DE_FANS.md](RANKING_DE_FANS.md)) |
 
@@ -29,9 +29,22 @@ Los textos están en la sección `permanencia` de cada diccionario (`frontend/li
 
 ## La ruta nueva del lector
 
-`GET /foro/cuenta/votos?limit=30` devuelve, para la wallet de la sesión, cada ranking donde tiene votos vigentes en la temporada que corre: el estado de la wallet ahí y la tabla de esa temporada. El límite máximo es 50 rankings. No cuenta los votos gratis que ya se movieron ni las temporadas cerradas.
+`GET /foro/cuenta/votos?limit=100` devuelve, para la wallet de la sesión, cada ranking donde tiene votos vigentes en la temporada que corre: el estado de la wallet ahí y la tabla de esa temporada. `limit` corta solo ese detalle, con 100 como máximo (`MY_VOTES_MAX`); `voted` dice siempre todos los rankings donde ya votó. No cuenta los votos gratis que ya se movieron ni las temporadas cerradas.
 
 La web la llama solo desde el navegador, por el puente, cuando alguien abre "Mis votos" con su sesión, y no la guarda en caché. Al principio era una ruta pública por wallet; desde el 21 de diciembre de 2026 es solo de su dueño ([VOTO_OCULTO.md](VOTO_OCULTO.md)).
+
+## Tu voto en la hoja, lo que falta y la invitación
+
+Pedido de Juan (24 de diciembre de 2026). Al votar por un segundo candidato creyó que se le cobraba de más: la hoja abría con el precio de un Empujón y dejaba al final, en letra chica, que su voto ya estaba con otro. Sus palabras: "crear lo reqierifo para orientar de su status en cada ranking que ha participado, en ka sevcion de usuario podria haber un registro de lo que ya voto y lo que falta por votar, de la misma manera invitarlo a participar en el juryroom con calidad". Las reglas de precio y de temporada no cambiaron.
+
+- **La hoja dice primero cómo va tu voto** (`EstadoDelVoto.tsx`): si ya lo usaste en ese ranking, con quién está, desde cuándo se puede mover y cuántos Empujones llevas. El Empujón va después, como botón secundario, y dice antes que es un voto extra y que se paga.
+- **Mientras el lector no contesta cómo vas, la hoja no ofrece nada que firmar.** Antes, en ese instante ofrecía el voto a quien ya lo había usado, y ese pago no habría contado.
+- **"Mis votos" tiene dos listas** con su número y una barra de avance: donde ya votaste y donde te falta (`PorVotar.tsx`), en el orden del lector. Los rankings que agrupan a sus hermanos por región no cuentan: ahí no se vota.
+- **Un voto cuyo candidato se retiró sigue en la lista.** Antes ese ranking desaparecía y se contaba como pendiente.
+- **La invitación a la Sala del jurado** (`InvitacionAlJurado.tsx`) pide una razón por el favorito de tu último voto, con tres consejos. Si ya tiene una mejor defensa, la enseña para apoyarla o superarla; si no, dice que la tuya puede salir junto a él. Lleva a los comentarios del ranking con el favorito ya elegido (`?defend=…#comments`). También sale en la hoja, a quien ya tiene ahí su voto.
+- Se corrigió el tope de 30, que estaba en la web y en el lector: con 43 rankings abiertos, quien votaba en más de 30 veía la lista cortada y nadie le decía cuántos le faltaban.
+
+No guarda datos nuevos: todo sale de los votos que ya están en la cadena y del catálogo. Pruebas: `lib/misVotos.test.ts`, `lib/vote.test.ts`, `indexer/tests/test_mis_votos.py` y `navegador-cuenta/estado.test.ts`, que también saca las capturas.
 
 ## Ver el voto en la cadena
 
@@ -48,7 +61,7 @@ El explorador enseña la dirección de la wallet y todo lo que ha firmado: se av
 - La lista de votos de cada quien solo la ve su dueño. Los votos siguen siendo públicos en la cadena, y ranking por ranking en el lector si la persona no los oculta.
 - "Qué cambió desde tu última visita" se compara en el navegador. La foto de cómo iban los favoritos se guarda solo ahí (`localStorage`, clave `vr-mis-votos:{wallet}`); ningún servidor sabe cuándo fue la última visita. Dentro de la misma pestaña se conserva la foto anterior, para que recargar la página no borre los cambios.
 - En modo práctica, "Mis votos" se arma con los votos guardados en el navegador y no llama a la ruta nueva.
-- La página `/mis-votos` pide a los buscadores que no la indexen: sin wallet no dice nada propio.
+- La página `/my-votes` pide a los buscadores que no la indexen: sin wallet no dice nada propio.
 
 ## El foro por ranking
 

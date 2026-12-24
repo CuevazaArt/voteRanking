@@ -189,6 +189,23 @@ export function voteChoices(status: WalletStatus, candidate: string, nowSeconds:
   return move.available ? [move, paid] : [paid, move];
 }
 
+/**
+ * Lo que un fan debe saber de su voto en este ranking antes de pagar nada: si
+ * ya lo usó, con quién está y cuántos segundos faltan para poder moverlo.
+ */
+export type EstadoDelVoto =
+  | { usado: false }
+  | { usado: true; con: string; aqui: boolean; espera: number; empujones: number; tope: number };
+
+export function estadoDelVoto(status: WalletStatus, candidate: string, reloj: number): EstadoDelVoto {
+  const free = status.free_vote;
+  if (!free) return { usado: false };
+  return {
+    usado: true, con: free.candidate, aqui: free.candidate === candidate, espera: faltaParaMover(free, reloj),
+    empujones: status.paid_votes, tope: status.max_paid_votes,
+  };
+}
+
 /** Los votos vigentes de la wallet en un candidato. */
 export function myVotes(status: WalletStatus, candidate: string): WalletVote | undefined {
   return status.by_candidate.find((v) => v.candidate === candidate);

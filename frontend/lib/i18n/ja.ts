@@ -89,7 +89,6 @@ export const JA: Textos = {
     margen: "票はネットワークが承認した時刻で数えます。数分の余裕をもって投票しましょう。",
     /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
     porVotar: (n: number) => `${numero(n)}件のランキングが、あなたの1票を待っています。`,
-    elegir: "ランキングを選ぶ",
   },
 
   cabecera: {
@@ -699,14 +698,27 @@ export const JA: Textos = {
         sinContar: "まだ票として数えられていません。ウォレットを接続すると、あなたの1票になります。",
         guardado: "ウォレットを準備するあいだ、あなたの選択はこのブラウザに保存されています。",
       },
+      /** Cómo va el voto de esta persona en este ranking, antes de los botones (components/EstadoDelVoto.tsx). */
+      estado: {
+        titulo: "このランキングでのあなたの1票",
+        sinUsar:
+          "ここではまだ1票を使っていません。使ったあとにこのランキングで追加する票は「ひと押し」になり、支払いが必要です。",
+        /** `{nombre}` es el candidato que tiene su voto. */
+        usado: "ここでの1票はもう使っています。いまは{nombre}に入っています。",
+        mover: (yaSePuede: boolean, espera: string) => (yaSePuede
+          ? "もう動かせます。値段はありません。"
+          : `あと${espera}で動かせます。値段はありません。`),
+        empujones: (n: number, tope: number) => `ひと押しも${tope}回のうち${numero(n)}回使っています。`,
+        extra: "ここでの追加の票は「ひと押し」で、支払いが必要です。",
+        defender: (nombre: string) =>
+          `支払わずに応援するなら、{enlace:審査員ルームで${nombre}のよさを伝えましょう}。`,
+        cargando: "このランキングでのあなたの1票を確認しています",
+      },
       opciones: {
         sinLector: "チェーンからあなたの票を読み込めなかったため、表示中の料金は正確でないことがあります。",
         gratis: (nombre: string) => `私の1票を${nombre}に入れる`,
         gratisNota: (espera: string) => `値段はなく、ネットワークのごく小さな手数料だけです。入れてから${espera}たつと動かせます。`,
         mover: "私の1票をここに動かす",
-        moverNota: (de: string) => `いまは${de}に入っています。動かすのにも値段はありません。`,
-        moverEspera: (de: string, espera: string) =>
-          `あなたの1票は${de}に入っています。あと${espera}でここに動かせます。`,
         pagado: (costo: string) => `${costo}でひと押しする`,
         pagadoNota: (numero: number, tope: number, nombre: string) =>
           `今シーズンのひと押し${tope}回のうち${numero}回目で、${nombre}に固定されます。`
@@ -2280,6 +2292,34 @@ export const JA: Textos = {
       candidato: (puesto: number, total: number) => `${lugar(puesto)}（${votos(total)}）`,
       empatado: (puesto: number, total: number) => `${lugar(puesto)}タイ（${votos(total)}）`,
       votar: "投票しに行く",
+      /** Los dos botones de la página: lo que ya votó y lo que le falta. */
+      vistas: {
+        etiqueta: "表示する内容",
+        votados: "投票済み",
+        porVotar: "まだ投票していない",
+        avance: (hechos: number, total: number) =>
+          `投票できるランキング${numero(total)}件のうち、${numero(hechos)}件で投票しました。`,
+      },
+      faltan: {
+        titulo: "まだ投票していないランキング",
+        completo: "投票できるランキングすべてに投票しました。新しいものはここに表示されます。",
+        primero: "まだ票がありません。あなたが最初の1票に",
+        verTodos: (n: number) => `${numero(n)}件すべて見る`,
+      },
+      /** La invitación a dar una razón por su favorito en la Sala del jurado (components/InvitacionAlJurado.tsx). */
+      jurado: {
+        titulo: (nombre: string) => `なぜ${nombre}？`,
+        entrada: "票はお気に入りを伝えます。よい理由は「なぜか」を伝え、ほかのファンの心も動かせます。",
+        consejos: [
+          "いちばんだと思う理由を、例をあげて伝える。",
+          "いちばん近いライバルと比べる。",
+          "話すのは考えについて。人への攻撃はしない。",
+        ],
+        supera: "いまの「いちばんの応援」はこちら。支持するか、もっとよいものを書いてみましょう。",
+        premio: (nombre: string) =>
+          `十分な数のファンに支持されると、ランキングの${nombre}のすぐそばに「いちばんの応援」として表示されます。`,
+        boton: (nombre: string) => `${nombre}を応援する理由を書く`,
+      },
       cambios: {
         titulo: (hace: string) => `前回の訪問（${hace}）から`,
         subio: (de: number, a: number) => `{nombre}が${lugar(de)}から${lugar(a)}に上がりました。`,

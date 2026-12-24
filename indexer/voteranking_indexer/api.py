@@ -40,7 +40,7 @@ from .pasadas import past_votes
 from .proposal_assistant import ProposalAssistant
 from .quick_reports import QuickReports
 from .sanciones import Sanctions
-from .store import Store
+from .store import MY_VOTES_MAX, Store
 from .traduccion import Translations
 
 log = logging.getLogger(__name__)
@@ -742,10 +742,10 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         return {"answers": [with_ranking(a, lang) for a in forum.answers_to(viewer(authorization))]}
 
     @app.get("/foro/cuenta/votos")
-    def own_votes(limit: int = 30, lang: str | None = None, authorization: str | None = Auth) -> dict:
+    def own_votes(limit: int = MY_VOTES_MAX, lang: str | None = None, authorization: str | None = Auth) -> dict:
         """Los rankings donde quien pregunta tiene votos vigentes esta temporada."""
         address = owner(authorization)
-        out = tr.localize(store.wallet_rankings(address, forum.chain, max(1, min(limit, 50))), lang)
+        out = tr.localize(store.wallet_rankings(address, forum.chain, limit), lang)
         return {**out, "sanction": sanctions.status_of(address)}
 
     @app.get("/foro/cuenta/votos/{community}/{ranking}")

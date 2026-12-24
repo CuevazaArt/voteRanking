@@ -85,7 +85,6 @@ export const KO: Textos = {
     margen: "표는 네트워크가 확인한 시각을 기준으로 세요. 몇 분 여유를 두고 투표하세요.",
     /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
     porVotar: (n: number) => `랭킹 ${numero(n)}개가 아직 내 한 표를 기다리고 있어요.`,
-    elegir: "하나 고르기",
   },
 
   cabecera: {
@@ -707,14 +706,27 @@ export const KO: Textos = {
         sinContar: "아직 집계 전이에요. 지갑을 연결하면 표로 반영돼요.",
         guardado: "지갑을 준비하는 동안 내 선택은 이 브라우저에 저장돼 있어요.",
       },
+      /** Cómo va el voto de esta persona en este ranking, antes de los botones (components/EstadoDelVoto.tsx). */
+      estado: {
+        titulo: "이 랭킹에서 내 한 표",
+        sinUsar:
+          "여기서는 아직 내 한 표를 쓰지 않았어요. 쓰고 나면 이 랭킹에 더하는 표는 밀어주기이고, 밀어주기는 돈을 내야 해요.",
+        /** `{nombre}` es el candidato que tiene su voto. */
+        usado: "여기서는 내 한 표를 이미 썼어요. 내 한 표를 준 후보: {nombre}.",
+        mover: (yaSePuede: boolean, espera: string) => (yaSePuede
+          ? "지금 옮길 수 있고, 가격은 없어요."
+          : `옮길 수 있을 때까지 ${espera} 남았고, 가격은 없어요.`),
+        empujones: (n: number, tope: number) => `밀어주기도 ${tope}회 중 ${numero(n)}회 썼어요.`,
+        extra: "여기에 표를 더하는 것은 밀어주기이고, 밀어주기는 돈을 내야 해요.",
+        defender: (nombre: string) =>
+          `돈을 내지 않고 돕고 싶다면 {enlace:심사위원실에서 ${nombre} 응원하기}.`,
+        cargando: "이 랭킹에서 내 한 표를 확인하는 중",
+      },
       opciones: {
         sinLector: "블록체인에서 내 표를 읽지 못해서, 표시된 비용이 정확하지 않을 수 있어요.",
         gratis: (nombre: string) => `${nombre}에 내 한 표 주기`,
         gratisNota: (espera: string) => `가격은 없고, 네트워크의 아주 작은 수수료만 들어요. ${espera} 뒤에 옮길 수 있어요.`,
         mover: "내 한 표를 여기로 옮기기",
-        moverNota: (de: string) => `지금은 ${de}에 있어요. 옮기는 데도 가격이 없어요.`,
-        moverEspera: (de: string, espera: string) =>
-          `내 한 표는 지금 ${de}에 있어요. 여기로 옮길 수 있을 때까지 ${espera} 남았어요.`,
         pagado: (costo: string) => `밀어주기 1회 더하기 (${costo})`,
         pagadoNota: (numero: number, tope: number, nombre: string) =>
           `이번 시즌 밀어주기 ${tope}회 중 ${numero}번째이고, ${nombre}에 고정돼요. `
@@ -2293,6 +2305,34 @@ export const KO: Textos = {
       candidato: (puesto: number, total: number) => `${lugar(puesto)}, ${votos(total)}`,
       empatado: (puesto: number, total: number) => `공동 ${lugar(puesto)}, ${votos(total)}`,
       votar: "투표하러 가기",
+      /** Los dos botones de la página: lo que ya votó y lo que le falta. */
+      vistas: {
+        etiqueta: "보여 줄 내용",
+        votados: "투표함",
+        porVotar: "아직 안 함",
+        avance: (hechos: number, total: number) =>
+          `열려 있는 랭킹 ${numero(total)}개 중 ${numero(hechos)}개에 투표했어요.`,
+      },
+      faltan: {
+        titulo: "아직 투표하지 않은 랭킹",
+        completo: "열려 있는 모든 랭킹에 투표했어요. 새 랭킹은 여기에 나와요.",
+        primero: "아직 표가 없어요. 내 표가 첫 표가 돼요",
+        verTodos: (n: number) => `${numero(n)}개 모두 보기`,
+      },
+      /** La invitación a dar una razón por su favorito en la Sala del jurado (components/InvitacionAlJurado.tsx). */
+      jurado: {
+        titulo: (nombre: string) => `왜 ${nombre}?`,
+        entrada: "표는 내가 좋아하는 후보를 보여 줘요. 좋은 이유는 왜인지 말해 주고, 다른 팬의 마음도 움직일 수 있어요.",
+        consejos: [
+          "왜 최고인지 예를 들어 말해 보세요.",
+          "가장 가까운 라이벌과 비교해 보세요.",
+          "사람이 아니라 생각을 두고 이야기해요.",
+        ],
+        supera: "지금 최고의 응원이에요. 지지하거나 더 좋은 응원을 써 보세요.",
+        premio: (nombre: string) =>
+          `충분히 많은 팬이 지지하면 랭킹에서 ${nombre} 바로 옆에 최고의 응원으로 나와요.`,
+        boton: (nombre: string) => `${nombre} 응원하는 이유 쓰기`,
+      },
       cambios: {
         titulo: (hace: string) => `지난 방문(${hace}) 이후`,
         subio: (de: number, a: number) => `{nombre}: ${lugar(de)}에서 ${lugar(a)}로 올라갔어요.`,

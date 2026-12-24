@@ -1,34 +1,35 @@
 "use client";
 import { useZonaLocal } from "./Fecha";
 import { useEffect, useState, type CSSProperties } from "react";
-import { fetchRanking, fetchRankingInfo, fetchRankings, fetchWalletVotes } from "@/lib/api";
-import { votosQueEsperan } from "@/lib/cierre";
+import { fetchRanking, fetchRankingInfo, fetchRankings, fetchWalletVotes, type RankingSummary } from "@/lib/api";
 import { displayName } from "@/lib/explorer";
 import { ago } from "@/lib/forum";
 import {
-  cambios, foto, leerFoto, miRanking, porUltimoVoto, rankingDePractica, temporadaAbierta, votosVigentes,
+  aDefender, cambios, conMiVoto, dondeVoto, foto, leerFoto, miRanking, porUltimoVoto, rankingDePractica, temporadaAbierta, votadosYPorVotar,
+  votosVigentes,
   type Cambio, type Foto, type MiRanking, type WalletRanking,
 } from "@/lib/misVotos";
 import { colorFor } from "@/lib/palette";
 import { allPractice } from "@/lib/practice";
 import { destino, foroDe } from "@/lib/siguiente";
+import { cue } from "@/lib/sound";
 import { formatXrp, waitText } from "@/lib/vote";
 import CierreDeTemporada from "./CierreDeTemporada";
 import BotonCompartir from "./Compartir";
 import EnlacesDeXaman from "./EnlacesDeXaman";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
+import InvitacionAlJurado from "./InvitacionAlJurado";
+import PorVotar from "./PorVotar";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
 import { FraseDeRivalidad } from "./Rivalidad";
 import VotoEnLaCadena from "./VotoEnLaCadena";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 
-const TOPE = 30; // los mismos rankings que manda el lector, como mucho
-
 /** Los rankings con votos de práctica guardados en este navegador, con la forma que manda el lector. */
 async function dePractica(wallet: string, lang: string): Promise<WalletRanking[]> {
-  const guardados = allPractice().filter((g) => g.votes.some((v) => v.wallet === wallet && !v.replaced)).slice(0, TOPE);
+  const guardados = allPractice().filter((g) => g.votes.some((v) => v.wallet === wallet && !v.replaced));
   const armados = await Promise.all(guardados.map(async (g) => {
     const [info, filas] = await Promise.all([
       fetchRankingInfo(g.community, g.ranking, lang), fetchRanking(g.community, g.ranking, "today", undefined, lang),
@@ -72,8 +73,8 @@ type Estado =
   | { fase: "falla" }
   | { fase: "entrar" }
   | { fase: "listo"; rankings: MiRanking[]; antes: Foto | null; ahora: number; sancionada?: boolean;
-      /** En cuántos rankings no ha usado su voto gratis; 0 si no se sabe. */
-      esperan: number };
+      /** En qué rankings abiertos ya votó y en cuáles no; null si no se sabe. */
+      cuenta: { votados: number; porVotar: RankingSummary[] } | null };
 
 // Lo que cambia de la página "Mis votos": depende de la wallet conectada.
 export default function MyVotes() {
@@ -87,6 +88,7 @@ export default function MyVotes() {
   const practice = connector.practice;
   const chainId = wallet.chain.id;
   const [estado, setEstado] = useState<Estado>({ fase: "cargando" });
+  const [vista, setVista] = useState<"votados" | "porVotar">("votados");
 
   useEffect(() => {
     if (!account || (!practice && !ready)) return;
@@ -103,11 +105,13 @@ export default function MyVotes() {
       if (!alive) return;
       if (!crudos) return setEstado({ fase: "falla" });
       const ahora = Math.floor(Date.now() / 1000);
-      const rankings = crudos.map((r) => miRanking(r, ahora)).filter((r) => r.candidatos.length > 0);
+      const rankings = crudos.map((r) => miRanking(r, ahora)).filter(conMiVoto);
+      const votados = practice ? crudos : dondeVoto({ rankings: crudos, voted: remoto?.voted });
+      // Los rankings de ejemplo solo van con votos de práctica: junto a votos de verdad inventarían lo que falta.
+      const lista = abiertos && (practice || !abiertos.demo) ? abiertos.data : null;
       setEstado({ fase: "listo", rankings, antes: fotoAnterior(account, foto(rankings, ahora)), ahora,
                   sancionada: remoto?.sanction?.status === "banned",
-                  // Con la lista cortada en el tope no se sabe cuántos faltan: mejor no decirlo.
-                  esperan: abiertos && crudos.length < TOPE ? votosQueEsperan(abiertos.data, rankings) : 0 });
+                  cuenta: lista && votados ? votadosYPorVotar(lista, votados) : null });
     })().catch(() => { if (alive) setEstado({ fase: "falla" }); });
     return () => { alive = false; };
   }, [account, practice, chainId, idioma, ready, votesFrom]);
@@ -145,22 +149,21 @@ export default function MyVotes() {
   if (estado.fase === "cargando") return <p className="note" aria-live="polite">{t.cargando}</p>;
   if (estado.fase === "falla") return <p className="sheet-error" role="alert">{t.sinLector}</p>;
 
-  const { rankings, antes, ahora, sancionada, esperan } = estado;
-  const invitacion = esperan > 0 && !sancionada && (
-    <p className="my-waiting">
-      {todos.cierre.porVotar(esperan)} <Enlace href="/#rankings">{todos.cierre.elegir}</Enlace>
-    </p>
-  );
+  const { rankings, antes, ahora, sancionada } = estado;
+  // A una wallet expulsada no se le ofrece votar: sus votos no cuentan.
+  const cuenta = sancionada ? null : estado.cuenta;
   const aviso = sancionada ? <p className="sanction-notice" role="status">{t.sancionada}</p> : null;
   if (!rankings.length) {
     return (
-      <section className="card my-door">
-        {aviso}
-        <p>{t.vacio}</p>
-        {invitacion}
-        <p className="my-actions"><Enlace href="/" className="button-link">{t.irARankings}</Enlace></p>
-        {practice && <p className="practice-note">{t.practica}</p>}
-      </section>
+      <>
+        <section className="card my-door">
+          {aviso}
+          <p>{t.vacio}</p>
+          {!cuenta?.porVotar.length && <p className="my-actions"><Enlace href="/" className="button-link">{t.irARankings}</Enlace></p>}
+          {practice && <p className="practice-note">{t.practica}</p>}
+        </section>
+        {cuenta && cuenta.porVotar.length > 0 && <PorVotar rankings={cuenta.porVotar} />}
+      </>
     );
   }
 
@@ -168,13 +171,9 @@ export default function MyVotes() {
   const huboVisita = antes !== null && rankings.some((r) => antes.lugares[`${r.community}/${r.ranking}/${r.season ?? ""}`]);
   const hace = antes ? ago(new Date(antes.at * 1000).toISOString(), ahora * 1000, todos, zona) : "";
 
-  return (
+  const defender = sancionada ? null : aDefender(rankings);
+  const votados = (
     <>
-      {aviso}
-      <p className="my-summary" aria-live="polite">
-        <strong>{t.resumen(rankings.length, votosVigentes(rankings))}</strong>
-      </p>
-      {invitacion}
       {huboVisita && antes && (
         <p className="my-since">
           {movidos.every((m) => m.length === 0)
@@ -183,6 +182,8 @@ export default function MyVotes() {
         </p>
       )}
       {practice && <p className="practice-note">{t.practica}</p>}
+
+      {defender && <InvitacionAlJurado por={defender} />}
 
       <ul className="my-list">
         {rankings.map((r, i) => <Ranking key={`${r.community}/${r.ranking}`} r={r} movidos={movidos[i] ?? []} cadena={chainId} />)}
@@ -194,6 +195,40 @@ export default function MyVotes() {
         {!practice && votesFrom === "sesion" ? t.soloTu : t.privacidad}
       </p>
     </>
+  );
+
+  return (
+    <>
+      {aviso}
+      <p className="my-summary" aria-live="polite">
+        <strong>{t.resumen(rankings.length, votosVigentes(rankings))}</strong>
+      </p>
+      {cuenta && <Avance votados={cuenta.votados} faltan={cuenta.porVotar.length} vista={vista} onVista={setVista} />}
+      {cuenta && vista === "porVotar" ? <PorVotar rankings={cuenta.porVotar} /> : votados}
+    </>
+  );
+}
+
+/** Cuánto lleva de los rankings abiertos y los dos botones: lo que ya votó y lo que le falta. */
+function Avance({ votados, faltan, vista, onVista }: {
+  votados: number; faltan: number; vista: "votados" | "porVotar"; onVista(v: "votados" | "porVotar"): void;
+}) {
+  const todos = useTextos();
+  const t = todos.permanencia.misVotos.vistas;
+  const n = todos.comun.numero;
+  const total = votados + faltan;
+  return (
+    <div className="my-progress">
+      <p id="mi-avance">{t.avance(votados, total)}</p>
+      <progress value={votados} max={Math.max(1, total)} aria-labelledby="mi-avance" />
+      <div className="my-views" role="group" aria-label={t.etiqueta}>
+        {([["votados", votados], ["porVotar", faltan]] as const).map(([v, cuantos]) => (
+          <button key={v} type="button" className="secondary" aria-pressed={vista === v} onClick={() => { if (vista !== v) cue("switch"); onVista(v); }}>
+            {t[v]} <strong>{n(cuantos)}</strong>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
