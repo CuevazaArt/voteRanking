@@ -378,6 +378,34 @@ test("si Xaman vuelve recargando la página, la firma no se pierde", async () =>
   }
 });
 
+test("al conectar, Xaman vuelve en el idioma que la persona acaba de elegir", async () => {
+  const { pagina, mundo, contexto } = await visita({ enXaman: "cancela" }, true);
+  try {
+    // La librería de Xaman nace en inglés, y el cambio de idioma no recarga la página.
+    await llegar(pagina);
+    await conectar(pagina).click();
+    await pagina.getByText("You didn't sign").first().waitFor();
+    await pagina.locator("details.idioma summary").click();
+    await pagina.locator("details.idioma").getByRole("link", { name: "Español" }).click();
+    await pagina.waitForURL("**/es");
+    mundo.enXaman = "espera";
+    await pagina.getByRole("button", { name: "Conectar wallet" }).first().click();
+    await pagina.waitForTimeout(500);
+    const pedida = mundo.firmas.at(-1)!;
+    assert.equal(mundo.firmas.length, 2);
+    assert.equal(pedida.searchParams.get("redirect_uri"), `${SITIO}/es`);
+
+    // Xaman abre esa dirección en otra pestaña, y ahí sigue en español y ya dentro.
+    const nueva = await contexto.newPage();
+    await nueva.goto(`${pedida.searchParams.get("redirect_uri")}?access_token=${jwt(ANA)}&state=${pedida.searchParams.get("state")}&token_type=bearer`);
+    await edad(nueva).getByRole("textbox").waitFor();
+    assert.equal(new URL(nueva.url()).pathname, "/es");
+    assert.equal(await nueva.locator("html").getAttribute("lang"), "es");
+  } finally {
+    await contexto.close();
+  }
+});
+
 test("si la wallet despierta antes de que conteste el servidor, la vuelta de Xaman no se pierde", async () => {
   const { pagina, mundo, contexto } = await visita({ tarda: 2500 }, true);
   try {

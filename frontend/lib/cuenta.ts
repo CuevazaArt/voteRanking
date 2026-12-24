@@ -113,11 +113,12 @@ export function cuentaDelComprobante(guardado: string | null, ahora: number): st
   }
 }
 
-/** La solicitud de Xaman, con nuestro reto y la red de prueba en la dirección. */
-export function conRetoYRed(direccion: string, reto: string, red: string): string {
+/** La solicitud de Xaman, con nuestro reto, la red de prueba y la página a la que vuelve. */
+export function conRetoYRed(direccion: string, reto: string, red: string, vuelta: string): string {
   const url = new URL(direccion);
   url.searchParams.set("state", reto);
   url.searchParams.set("force_network", red);
+  url.searchParams.set("redirect_uri", vuelta);
   return url.toString();
 }
 

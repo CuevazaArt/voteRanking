@@ -63,6 +63,17 @@ test("si la persona cancela y vuelve a intentar, va un reto nuevo", async () => 
   assert.deepEqual(abiertas.map((u) => new URL(u).searchParams.get("state")), ["reto-1", "reto-2"]);
 });
 
+test("vuelve a la página y al idioma de ahora, no a donde nació la librería", async () => {
+  const { abiertas } = conNavegador();
+  const hilo = new XummPkceThread(CLAVE, { implicit: true });
+  // Cambiar de idioma o de tema no recarga la página: la librería sigue siendo la misma.
+  window.history.pushState(null, "", "/es/r/flavors/best-fruit?view=alltime#my-ribbon");
+  atarReto(hilo, "reto-1", "TESTNET");
+  void hilo.authorize();
+  await respiro();
+  assert.equal(new URL(abiertas[0]).searchParams.getAll("redirect_uri").join(), "https://voteranking.example/es/r/flavors/best-fruit");
+});
+
 test("sin la librería como la conocemos, no se rompe nada", () => {
   assert.doesNotThrow(() => atarReto(undefined, "r", "TESTNET"));
   assert.doesNotThrow(() => atarReto({} as Hilo, "r", "TESTNET"));
