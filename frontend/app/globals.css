@@ -216,6 +216,8 @@ a:hover { text-decoration-thickness: 2px; }
 .my-waiting { margin: 0 0 14px; font-weight: 700; }
 
 section { scroll-margin-top: 16px; }
+/* Muchos enlaces llegan aquí a votar: el título no queda pegado a la orilla de arriba. */
+#votar-titulo { scroll-margin-top: 84px; }
 
 .card {
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);

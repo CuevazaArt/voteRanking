@@ -302,12 +302,13 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       assert.equal(fallas.length, 0, enPalabras(fallas));
       await votar.click();
       await pagina.waitForURL(/\/en\/topic\/[^/]+#votar-titulo$/);
-      const boleta = pagina.locator("#votar-titulo");
-      await boleta.waitFor();
-      await pagina.waitForFunction(() => {
-        const y = document.querySelector("#votar-titulo")!.getBoundingClientRect().top;
-        return y >= 0 && y < innerHeight;
-      });
+      await pagina.locator("#votar-titulo").waitFor();
+      // Lo que importa es tener a la vista un botón para votar, sin bajar por la página.
+      const alturas = () => pagina.locator(".arena-list button").evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
+      const alto = pagina.viewportSize()!.height;
+      const aLaVista = async () => (await alturas()).some((y) => y >= 0 && y < alto - 44);
+      for (let i = 0; i < 25 && !(await aLaVista()); i++) await pagina.waitForTimeout(200);
+      assert.ok(await aLaVista(), `ningún botón para votar a la vista: ${await alturas()} en una pantalla de ${alto}`);
     } finally {
       await pagina.context().close();
     }
