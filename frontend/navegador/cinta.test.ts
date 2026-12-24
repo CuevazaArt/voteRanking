@@ -512,6 +512,6 @@ test("en la hoja del voto, compartir y la Sala del jurado van juntos y a la vist
     await juntos.scrollIntoViewIfNeeded();
     await captura(p, "hoja-del-voto-despues");
     await juntos.locator("a").click();
-    await p.waitForURL(/\/en\/forum\?community=wizards/);
+    await p.waitForURL(/\/en\/forum\?galaxy=wizards/);
   });
 });

@@ -522,7 +522,7 @@ test("hasta tres temas, que van primero en el inicio y se borran con un toque", 
     assert.ok(antes.length > 1, "la portada de muestra tiene varios temas");
     // El último tema de la portada, sea cual sea, para que se note el cambio.
     const id = await pagina.locator("#topics h3").last().getAttribute("id");
-    const ultimo = { slug: id!.replace("comunidad-", ""), name: antes.at(-1)! };
+    const ultimo = { slug: id!.replace("galaxia-", ""), name: antes.at(-1)! };
     TEMAS.unshift(ultimo);
     await abrirCuenta(pagina);
     await chip(pagina).click();

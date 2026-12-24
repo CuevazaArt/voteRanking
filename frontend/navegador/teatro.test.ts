@@ -53,9 +53,9 @@ function contesta(ruta: URL): unknown {
     return { days: 7, topics: es ? [{ ...FRUTA, season: 1, recent_votes: 60, recent_fans: 50, last_vote: HOY, votes: 145, podium: filas.slice(0, 3), mover: null }] : [] };
   }
   if (ruta.pathname === "/topics") return [BEBIDAS, { ...FRUTA, votes: 145 }];
-  if (ruta.pathname === "/topics/dev-craft/programmers-drink") return [];
-  if (ruta.pathname === "/topics/fruits/best-fruit") return filas;
-  if (ruta.pathname === "/topics/fruits/best-fruit/history") return { season: 1, changes: [] };
+  if (ruta.pathname === "/topics/programmers-drink") return [];
+  if (ruta.pathname === "/topics/best-fruit") return filas;
+  if (ruta.pathname === "/topics/best-fruit/history") return { season: 1, changes: [] };
   return null;
 }
 

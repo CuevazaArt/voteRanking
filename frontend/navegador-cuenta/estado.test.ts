@@ -104,7 +104,7 @@ async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = f
     const camino = new URL(ruta.request().url()).pathname.replace("/api/forum/", "");
     const dar = (json: object) => ruta.fulfill({ json });
     if (camino === "me") return dar({ member: miembro, account: { single_signature: true, pay_permit: true, owner_votes: true } });
-    if (camino === "account/votes/wizards/most-powerful") {
+    if (camino === "account/votes/most-powerful") {
       if (tarda) await new Promise((listo) => setTimeout(listo, tarda));
       return dar(aqui);
     }
@@ -112,7 +112,7 @@ async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = f
       const mios = ABIERTOS.slice(0, votados);
       return dar({ wallet: ANA, chain: "xrpl-testnet", sanction: null, topics: mios.map(votado), voted: mios.map(({ galaxy, topic }) => ({ galaxy, topic })) });
     }
-    if (/^rankings\/.+\/defenses$/.test(camino)) return dar({ defenses: defensa ? [{ ...DEFENSA, candidate: ABIERTOS[0].candidatos[1], excerpt: "It was found in the Sun before anyone found it on Earth. No other element made that trip." }] : [] });
+    if (/^topics\/.+\/defenses$/.test(camino)) return dar({ defenses: defensa ? [{ ...DEFENSA, candidate: ABIERTOS[0].candidatos[1], excerpt: "It was found in the Sun before anyone found it on Earth. No other element made that trip." }] : [] });
     if (camino === "topics/most-powerful/comments") {
       return dar({
         topic: { galaxy: "wizards", slug: "most-powerful", title: "" }, thread_id: 7, hidden: false, locked: false, open: true, count: 0, more: false,

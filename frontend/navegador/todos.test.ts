@@ -60,7 +60,7 @@ before(async () => {
     const cuerpo = ruta.pathname === "/everyone" && ruta.searchParams.get("lang") === "es" ? TODOS
       : ruta.pathname === "/everyone" && ruta.searchParams.get("lang") !== "en" ? EMPIEZA
       : ruta.pathname === "/topics" ? [{ galaxy: "flavors", topic: "best-fruit", title: "What is the best fruit?", votes: 0 }]
-      : ruta.pathname === "/topics/flavors/best-fruit" ? [{ position: 1, candidate: "mango", name: "Mango", votes: 0 }]
+      : ruta.pathname === "/topics/best-fruit" ? [{ position: 1, candidate: "mango", name: "Mango", votes: 0 }]
       : null;
     respuesta.writeHead(cuerpo ? 200 : 404, { "content-type": "application/json" }).end(JSON.stringify(cuerpo));
   }).listen(LECTOR, "127.0.0.1");

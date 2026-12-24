@@ -95,7 +95,7 @@ async function visita({ dentro = false, celular = true, edad = "adult" as string
       m.dentro = true;
       return ruta.fulfill({ json: { member: miembro() } });
     }
-    if (camino === "account/votes/wizards/most-powerful") {
+    if (camino === "account/votes/most-powerful") {
       const v = m.votos[0];
       return ruta.fulfill({ json: {
         votes: m.votos.length, paid_votes: 0, max_paid_votes: 10, next_cost_drops: v ? 1000 : 0, season: 1,

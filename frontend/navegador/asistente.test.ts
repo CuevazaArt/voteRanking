@@ -93,18 +93,18 @@ async function abrir(ruta: string, vista: BrowserContextOptions, { encendido = t
     if (camino === "me") {
       return route.fulfill({ json: { member: { address: YO, role: rol, muted_until: null }, assistant: encendido } });
     }
-    if (camino === "proposals/check") {
+    if (camino === "proposal-checks" && manda) {
       const cuerpo = pedido.postDataJSON() as { title: string };
       revisados.push(cuerpo);
       if (falla) return route.fulfill({ status: 502, json: { error: "assistant_busy", detail: "" } });
       ultima = { id: 11, title: cuerpo.title, ...LUCES[cuerpo.title] };
       return route.fulfill({ json: { ...ultima, review: null } });
     }
-    if (camino === "proposals/11/person") {
+    if (camino === "proposal-checks/11/person") {
       pedidas.push({ id: 11, kind: "topic", title: ultima!.title, review: "waiting", reason: null, thread_id: null, asked_at: dias(0) });
       return route.fulfill({ json: { ...ultima, review: "waiting" } });
     }
-    if (camino === "proposals") return route.fulfill({ json: pedidas });
+    if (camino === "proposal-checks") return route.fulfill({ json: pedidas });
     if (camino === "threads" && manda) {
       publicados.push(pedido.postDataJSON());
       return route.fulfill({ status: 201, json: { id: 31, posts: [{ id: 90 }] } });
@@ -114,10 +114,10 @@ async function abrir(ruta: string, vista: BrowserContextOptions, { encendido = t
       return route.fulfill({ status: 201, json: { thread_id: 32 } });
     }
     if (camino === "topics/most-powerful/cycle") return route.fulfill({ json: CICLO });
-    if (camino === "moderation/proposals") {
+    if (camino === "moderation/proposal-checks") {
       return route.fulfill({ json: { enabled: encendido, model: "prueba", month_used: 12, month_limit: 3000, waiting: espera, notes: notas } });
     }
-    if (camino.startsWith("moderation/proposals/")) {
+    if (camino.startsWith("moderation/proposal-checks/")) {
       decididos.push(pedido.postDataJSON());
       if (camino.endsWith("/3")) espera = [];
       else notas = [];
