@@ -21,6 +21,12 @@ export const entregaImagen = (ruta: string) => /^images\/\d+\/file$/.test(ruta);
 
 type Cabeceras = { get(nombre: string): string | null };
 
+/** El dominio donde está la persona. Es el mismo contra el que el puente compara
+ * el origen de cada escritura. El lector lo nombra en lo que firma la wallet,
+ * solo si está en su lista (docs/DOMINIO.md). */
+export const sitioPedido = (cabeceras: Cabeceras): string =>
+  (cabeceras.get("x-forwarded-host") ?? cabeceras.get("host") ?? "").trim().toLowerCase();
+
 /** Las cabeceras de identificación para una escritura que va al lector. */
 export function cabecerasDelPuente(llave: string | undefined, cabeceras: Cabeceras): Record<string, string> {
   const salida: Record<string, string> = {};
@@ -28,6 +34,8 @@ export function cabecerasDelPuente(llave: string | undefined, cabeceras: Cabecer
   if (limpia) salida["X-VR-Puente"] = limpia;
   const quien = visitante(cabeceras);
   if (quien) salida["X-VR-Visitante"] = quien;
+  const sitio = sitioPedido(cabeceras);
+  if (sitio) salida["X-VR-Sitio"] = sitio;
   return salida;
 }
 
