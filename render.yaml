@@ -37,10 +37,13 @@ services:
       # Provisional (7 días), del paradigma inicial: se ajusta con la experiencia.
       - key: VR_MOVE_COOLDOWN_SECONDS
         value: "604800"
-      # Carga el catálogo de ejemplo (magos, kaiju, pilotos) al arrancar.
-      # Mientras no exista el foro, es lo que se puede votar en la Testnet.
+      # El catálogo de ejemplo (magos, kaiju, pilotos) está APAGADO y así se
+      # queda: tiene personajes protegidos y sirve solo para probar en local.
+      # Lo que se vota son los catálogos fundadores (docs/CATALOGOS.md). Va
+      # escrito aquí porque Render vuelve a aplicar los valores de este archivo
+      # cada vez que cambia, aunque en su panel se hayan puesto otros.
       - key: VR_SEED_EXAMPLE
-        value: "1"
+        value: "0"
       # Wallet del admin del foro (la tuya). Se pide al crear. Puede ser una
       # lista separada por comas. Es pública: solo dice quién administra.
       - key: VR_ADMIN_WALLETS

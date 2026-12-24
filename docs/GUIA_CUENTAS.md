@@ -76,7 +76,7 @@ El repositorio ya trae un archivo `render.yaml` (un "Blueprint") que le dice a R
 Qué pasa por dentro:
 
 - Un solo proceso hace las dos cosas: lee la Testnet cada 5 segundos y responde a la web.
-- **Los votos se guardan en la base de Neon.** Al arrancar, el lector crea o actualiza sus tablas solo y carga el catálogo de ejemplo (magos, kaiju, pilotos), que es lo que se puede votar mientras no exista el foro. Si algún día se pierde la base, se reconstruye leyendo la Testnet: la cadena es la fuente de verdad ([DATOS_EN_RED.md](DATOS_EN_RED.md)).
+- **Los votos se guardan en la base de Neon.** Al arrancar, el lector crea o actualiza sus tablas solo. Lo que se vota son los catálogos fundadores ([CATALOGOS.md](CATALOGOS.md)); el de ejemplo (magos, kaiju, pilotos) está apagado en `render.yaml`. Si algún día se pierde la base, se reconstruye leyendo la Testnet: la cadena es la fuente de verdad ([DATOS_EN_RED.md](DATOS_EN_RED.md)).
 - **El lector deja dormir la base cuando no hay votos**, para no gastar las horas de cómputo del plan gratis de Neon. Por eso la primera visita después de un rato puede tardar un segundo más.
 - Render publica una versión nueva **solo cuando las pruebas de GitHub pasan** en `main`.
 
