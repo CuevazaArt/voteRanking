@@ -558,6 +558,14 @@ class Forum:
             if deleted is None:  # se queda por sus mensajes: ya no hay nada más que revisar
                 conn.execute("UPDATE forum_members SET closed_at = NULL WHERE id = %s", (row["id"],))
 
+    @staticmethod
+    def forget_expired(conn: Connection, now: datetime) -> None:
+        """Lo que caduca aunque nadie vuelva a entrar (housekeeping.py): los retos
+        con la huella de su comprobante, y lo que queda de las cuentas borradas.
+        El aviso de privacidad promete esos plazos."""
+        conn.execute("DELETE FROM auth_challenges WHERE expires_at < %s", (now - timedelta(days=1),))
+        Forum._forget_closed(conn, now)
+
     def delete_account(self, member: dict | None, now: datetime | None = None) -> None:
         """La persona borra su cuenta (docs/CUENTA.md). Sus votos se quedan: están
         en XRPL. Sus mensajes también, sin apodo; se retiran uno por uno."""

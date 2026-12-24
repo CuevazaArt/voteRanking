@@ -278,68 +278,150 @@ export const PT: TextosLegales = {
 
   privacidad: {
     titulo: "Aviso de privacidade",
+    fecha: "Rascunho de 24 de dezembro de 2026.",
     descripcion:
-      "Quais dados o voteRanking trata, o que é público por natureza no XRP Ledger e como pedir acesso, "
-      + "correção ou exclusão dos seus dados. Versão provisória.",
-    entrada: "Votar no voteRanking deixa um rastro público na blockchain. Aqui está o que é público, o que guardamos e o que não fazemos.",
+      "O que o voteRanking guarda hoje sobre você, o que todo mundo pode ver, quem mais lida com isso e como apagar. "
+      + "Versão provisória.",
+    entrada: "Isto é o que o site guarda hoje, quem pode ver e como apagar.",
     dibujo: "Um cadeado enfeitado com uma flor de cempasúchil que gira devagar, ao lado de três blocos da blockchain que brilham.",
     secciones: [
       {
-        titulo: "1. O que é público por natureza",
+        titulo: "1. O que todo mundo vê no XRP Ledger",
         parrafos: [
-          "Votar no voteRanking é enviar um {b:pagamento no XRP Ledger}. Isso torna {b:públicos e permanentes}, para qualquer pessoa que consulte a rede:",
+          "Votar aqui é enviar um {b:pagamento no XRP Ledger}, uma rede pública. Isso torna estes dados {b:públicos e permanentes}:",
         ],
         puntos: [
           "O endereço da sua carteira.",
-          "O valor, a data e o memo do voto (comunidade, ranking e candidato).",
-          "O voteRanking não pode apagar nem ocultar esses dados da rede.",
+          "O valor, a data e a nota de cada voto: a comunidade, o ranking e o candidato. Os pagamentos de apoio também são públicos lá.",
+          "O voteRanking não pode apagar nem ocultar nada disso na rede.",
         ],
       },
       {
-        titulo: "2. O que o voteRanking trata",
+        titulo: "2. O que todo mundo vê neste site",
         parrafos: [],
         puntos: [
-          "{b:Endereço da carteira e votos}, lidos da XRPL para calcular os rankings e o ranking de fãs.",
-          "{b:Dados que você decidir fornecer}, como um apelido, sua participação no fórum ou o crédito de uma doação.",
-          "{b:O que você escrever no formulário de contato}: seu nome, seu e-mail, o motivo e a mensagem, com a data, para podermos "
-          + "atender você. Só a equipe lê. Seu endereço de internet não é guardado: só uma marca que muda todo dia e serve para limitar "
-          + "os envios. O tempo de guarda dessas mensagens ainda será definido.",
-          "{b:Traduções do fórum}: quando alguém toca em Traduzir em uma mensagem do fórum, o texto dessa mensagem é enviado a um "
-          + "provedor de tradução automática e a tradução é guardada para ser mostrada a quem pedir depois. Para limitar quantas "
-          + "traduções cada visitante pede, é guardada uma marca que muda todo dia, não o seu endereço de internet. Se você remover "
-          + "sua mensagem, as traduções guardadas dela também são apagadas.",
-          "{b:Dados técnicos mínimos} para operar o site (por exemplo, registros do servidor), guardados pelo tempo necessário.",
-          "{b:Denúncias de um toque}: quando você toca em Denunciar, guardamos o que foi denunciado, a página, a hora e o idioma da página. Se a sua conta está aberta, "
-          + "guardamos também a sua carteira; se não, uma impressão que muda todo dia, nunca o seu endereço de internet. Só a equipe vê. "
-          + "Tudo é apagado depois de 30 dias, um prazo que um advogado ainda precisa revisar.",
-          "{b:Visitas, só se você disser sim}: se você aceitar a medição no aviso do site, contamos quais páginas você abre e quando conecta uma carteira, começa, assina ou conclui um voto (e em que passo um voto falha), comenta, compartilha ou envia uma mensagem de contato, junto com o idioma da página e se você chegou pelo convite da alpha. Seu navegador escolhe um código aleatório e guardamos só uma impressão assinada dele, nunca seu endereço de internet. Não usamos serviços de análise de fora. É apagado depois de 90 dias, e você pode parar e apagar quando quiser nesta página. Se seu navegador pede aos sites que não rastreiem você, não contamos nada.",
+          "{b:Seu apelido, seu avatar desenhado e seu idioma}, se a sua conta guardar um. O avatar é desenhado a partir do endereço da sua carteira, e não o guardamos.",
+          "{b:O que você escreve na Sala do júri}: suas mensagens, comentários e indicações, com a data e o favorito que você quiser mostrar. "
+          + "Tudo fica ligado ao endereço da sua carteira, então alguém pode juntar seu apelido com seu endereço e seus votos.",
+          "{b:Seus votos}. Os dados públicos deste site dizem qual endereço de carteira deu cada um, e quem conhece o seu pode consultar como ele vota. Você pode ativar "
+          + "Oculto no voteRanking na sua conta, mas seus votos continuam visíveis no XRP Ledger.",
+          "{b:O ranking de fãs}, só se você pedir para entrar: seu apelido, seu avatar, seu lugar e seus pontos, ligados ao seu endereço. "
+          + "Dinheiro nunca conta. Você pode sair quando quiser, e ocultar seus votos também tira você dele.",
+          "{b:O que a equipe decide}. O registro de moderação é público, e nada é apagado dele. Ele diz o que foi feito e por quê, "
+          + "e pode mostrar o endereço da carteira. Nunca diz quem denunciou. Uma carteira expulsa por fingir ser muitas pessoas leva uma marca pública.",
         ],
       },
       {
-        titulo: "3. O que não fazemos",
+        titulo: "3. O que a sua conta guarda",
+        parrafos: [
+          "Você precisa ter pelo menos 13 anos para ter uma conta e pelo menos 18 para pagar por este site. Perguntamos sua idade uma vez e confiamos na sua resposta.",
+          "No site, só você vê seus temas, suas fitas e suas missões. As pessoas que administram o voteRanking podem ler o banco de dados.",
+          "Aqui, uma impressão é um código calculado a partir de outro dado, não algo do seu corpo.",
+        ],
+        puntos: [
+          "{b:Sua conta}: o endereço da sua carteira, seu apelido, seu idioma, o dia em que você a abriu e a última vez que entrou.",
+          "{b:Sua faixa de idade}: de 13 a 17, ou 18 ou mais. Nunca sua idade exata nem sua data de nascimento. O site não a mostra a mais ninguém. "
+          + "Se você disser que tem menos de 13, não abrimos a conta nem guardamos sua resposta.",
+          "{b:Seus temas}, até três, se você escolher algum.",
+          "{b:Suas fitas e suas missões}: a ordem que você dá a um ranking, e as etapas e os selos que ganhou. Uma fita não é um voto.",
+          "{b:Suas reações e as indicações que você apoia}. As outras pessoas só veem quantas são.",
+          "{b:As denúncias que você envia}: o que denunciou, o motivo e a sua nota. A equipe as lê, e o site nunca mostra que são suas.",
+          "{b:Suas entradas}: uma impressão da chave de cada sessão e as datas dela. Uma sessão dura até 30 dias, mas o registro fica até você apagar a conta. "
+          + "Também guardamos por cerca de um dia uma impressão do comprovante que a Xaman nos dá, para que não seja usado duas vezes.",
+          "{b:Suas escolhas e suas punições, se houver}: se você oculta seus votos ou entra no ranking de fãs, e as pausas, faltas ou advertências da equipe.",
+        ],
+      },
+      {
+        titulo: "4. O que guardamos mesmo sem conta",
+        parrafos: [],
+        puntos: [
+          "{b:Uma cópia dos votos}, lida do XRP Ledger, incluindo os pagamentos que falharam. Serve para contar, e ainda não tem data para ser apagada.",
+          "{b:Totais sem nomes}. Quando uma temporada termina, guardamos quantos votos e quantas carteiras cada candidato teve. "
+          + "Esses totais não dizem quais carteiras foram, e os guardamos sem data para apagar.",
+          "{b:De onde vieram os primeiros fundos de uma carteira}. A equipe pode consultar no XRP Ledger qual conta pôs fundos em cada carteira que votou, e guardar a resposta. "
+          + "Isso ajuda a encontrar quem finge ser muitas pessoas. Carteiras com fundos da mesma conta podem contar como uma só pessoa.",
+          "{b:O que você escreve no formulário de contato}: seu nome, seu e-mail, o motivo, a mensagem, o conteúdo que você aponta, o idioma da página e a data. "
+          + "Só a equipe lê. Ainda não definimos por quanto tempo guardamos isso, e você pode pedir que apaguemos.",
+          "{b:Uma impressão que muda todo dia}. Ela sai do seu endereço de internet quando você usa o formulário de contato ou pede uma tradução, "
+          + "e serve para limitar quantas cada pessoa envia. Guardamos a impressão, não o endereço. Em dois dias, no máximo, apagamos o que permitiria rastreá-la.",
+        ],
+      },
+      {
+        titulo: "5. Visitas, só se você disser que sim",
+        parrafos: [
+          "Se você aceitar a medição, contamos quais páginas abre e quando conecta uma carteira, começa, assina ou termina um voto (e em que etapa ele falha), "
+          + "comenta, escreve, compartilha ou envia uma mensagem de contato. Também guardamos o idioma da página e se você chegou pelo convite da alpha.",
+          "Seu navegador escolhe um código ao acaso, e guardamos só uma impressão assinada dele, nunca seu endereço de internet nem sua carteira. "
+          + "Não usamos serviços de análise de fora. Apagamos em 90 dias, e você pode parar e apagar quando quiser no fim desta página. "
+          + "Se o seu navegador pede aos sites que não rastreiem você, não contamos nada.",
+        ],
+        puntos: [],
+      },
+      {
+        titulo: "6. O que fica no seu navegador",
+        parrafos: [],
+        puntos: [
+          "{b:Até dois cookies}: um mantém sua sessão aberta, e o outro lembra por um ano o idioma que você escolheu. Nenhum segue você em outros sites.",
+          "{b:Notas que ficam neste navegador}: seus ajustes de som e aparência, os favoritos que você escolhe sem carteira, o que já viu "
+          + "e sua resposta sobre a medição. Se você conectar a Xaman, o comprovante de entrada dela também fica aqui.",
+          "{b:O que você escreve na Sala do júri antes de publicar}: o texto, o título e o favorito que você escolheu, por até 7 dias. Só recebemos quando você publica, e tudo é apagado ao publicar ou descartar.",
+          "{b:Um pagamento que espera sua assinatura}: o endereço da sua carteira, o valor, a hora, o link da Xaman e, se for um voto, o ranking e o candidato. "
+          + "Serve para retomá-lo e para você não pagar duas vezes. O pedido expira na Xaman depois de 10 minutos. A nota é apagada quando o pagamento é confirmado ou cancelado; "
+          + "se você fechar a página antes, ela pode ficar até seu próximo voto ou apoio.",
+          "{b:A hora em que você abriu sua sessão pela última vez}, para avisar suas outras abas.",
+          "{b:As fitas que você organiza sem conta}. Quando você entra, elas podem passar para a sua conta.",
+          "{b:Uma marca de um dia}, se não pudemos abrir uma conta para você. Ela não diz por quê.",
+          "Você pode apagar tudo isso limpando os dados deste site no seu navegador.",
+        ],
+      },
+      {
+        titulo: "7. Quem mais lida com seus dados",
+        parrafos: [],
+        puntos: [
+          "{b:Vercel, Render e Neon}. A Vercel entrega as páginas, a Render faz o servidor funcionar e a Neon guarda o banco de dados. O servidor e o banco ficam nos Estados Unidos. "
+          + "A Vercel e a Render recebem seu endereço de internet. Os registros técnicos delas podem guardá-lo junto com a página, a busca ou o endereço de carteira de cada consulta. "
+          + "Por quanto tempo depende de cada provedor, e não definimos um limite.",
+          "{b:O GitHub} guarda uma cópia cifrada do banco de dados que fazemos todo dia. Cada cópia é apagada em 14 dias.",
+          "{b:Cópias extras}. Antes de mudanças grandes e de testes, fazemos cópias completas do banco de dados na Neon. Elas ainda não têm data para ser apagadas. "
+          + "O que você apaga continua nessas cópias, e nas diárias, até cada cópia ser apagada.",
+          "{b:Xaman}. Quando você conecta ou assina, seu navegador fala direto com a Xaman. Ela recebe seu endereço de internet e o que você vai assinar, "
+          + "com o ranking e o candidato, e nos diz qual carteira assinou.",
+          "{b:A Anthropic} traduz as mensagens da Sala do júri quando alguém toca em Traduzir, com o modelo Claude. Ela recebe só o texto da mensagem ou do título, "
+          + "sem a carteira de quem escreveu nem de quem pediu. Guardamos a tradução para mostrá-la à próxima pessoa.",
+          "{b:As redes sociais} não recebem nada deste site até você tocar no botão delas para compartilhar.",
+          "Cada um desses serviços, e os servidores do XRP Ledger, tem sua própria política de privacidade.",
+        ],
+      },
+      {
+        titulo: "8. O que não fazemos",
         parrafos: [],
         puntos: [
           "Não pedimos sua chave secreta nem sua frase de recuperação.",
           "Não vendemos dados pessoais.",
           "Não ligamos sua carteira à sua identidade real, a menos que você mesmo torne isso público.",
+          "Não pedimos seu e-mail, país, gênero nem localização para abrir uma conta, e não adivinhamos seus temas a partir dos seus votos.",
         ],
       },
       {
-        titulo: "4. Serviços de terceiros",
-        parrafos: [
-          "As carteiras (por exemplo, o Xaman) e os nós da XRPL têm suas próprias políticas de privacidade.",
-          "A tradução automática é feita pela Anthropic (modelo Claude), que recebe só o texto da mensagem ou do título que se pede "
-          + "para traduzir, sem a carteira de quem escreveu nem de quem pediu. A Anthropic tem sua própria política de privacidade. "
-          + "Pendente: revisar com um advogado as condições de uso de dados do provedor e se é preciso avisar sobre isso junto ao botão.",
+        titulo: "9. O que você pode apagar e o que fica",
+        parrafos: [],
+        puntos: [
+          "{b:Quando quiser}, você pode apagar seus temas, seu idioma, suas fitas e suas reações. Também pode mudar ou apagar seu apelido, e outro ao acaso entra no lugar.",
+          "{b:Se você retirar uma mensagem}, apagamos o texto, as reações, o favorito que ela mostrava e as traduções guardadas. "
+          + "Fica a marca de que houve uma mensagem, e também o título de um tópico ou o nome de uma indicação.",
+          "{b:Se você apagar sua conta}, apagamos na hora seu apelido, temas, idioma, fitas, reações, missões, sessões e seu lugar no ranking de fãs. "
+          + "Sua faixa de idade é apagada 30 dias depois de você informá-la. Se seus votos estavam ocultos aqui, deixam de estar.",
+          "{b:O que fica}: seus votos, suas mensagens e comentários sem seu apelido e ao lado do seu endereço abreviado, "
+          + "as indicações que você fez ou apoiou, suas denúncias e as decisões da equipe. Se não quiser deixar suas mensagens, retire-as antes.",
+          "{b:As mensagens que a equipe oculta} são guardadas para poderem ser revisadas. Se a equipe retira uma por ameaça, dados pessoais ou conteúdo ilegal, o texto é apagado.",
         ],
-        puntos: [],
       },
       {
-        titulo: "5. Seus direitos",
+        titulo: "10. Seus direitos e o que ainda falta",
         parrafos: [
           "Você pode pedir acesso, correção ou exclusão dos dados que o voteRanking guarda fora da blockchain pelo "
           + "{contacto:formulário de contato} do site, com o motivo {motivoDatos}. Ao enviar, você recebe um número de protocolo na tela.",
-          "A definir: e-mail de contato, quando o projeto tiver um domínio, e os direitos aplicáveis conforme a jurisdição.",
+          "Ainda a definir: quem é responsável pelo projeto, o endereço, um e-mail de contato e os direitos que valem em cada país.",
         ],
         puntos: [],
       },

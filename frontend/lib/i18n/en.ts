@@ -2502,7 +2502,7 @@ export const EN: Textos = {
       confirmo: "I confirm that what I'm writing is true and that this is a real matter.",
       trampa: "Leave this field empty",
       guardamos:
-        "We keep what you write here and the date, so we can help you. No trackers and no third-party services.",
+        "We keep what you write here and the date, so we can help you. No trackers.",
       enviar: "Send message",
       enviando: "Sending",
       cerrado: "The form opens once its server is up and running. Try again later.",
