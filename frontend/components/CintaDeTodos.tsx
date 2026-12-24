@@ -19,7 +19,7 @@ export default function CintaDeTodos({ piezas, deVerdad, podioVacio }: { piezas:
     let vivo = true;
     fetchWalletVotes(account, chain.id, undefined, votesFrom === "sesion").then((r) => {
       if (!vivo || !r) return;
-      setMias(new Set(r.rankings.flatMap((x) => x.status.by_candidate.map((v) => `${x.community}/${x.ranking}/${v.candidate}`))));
+      setMias(new Set(r.topics.flatMap((x) => x.status.by_candidate.map((v) => `${x.galaxy}/${x.topic}/${v.candidate}`))));
     }).catch(() => undefined);
     return () => { vivo = false; };
   }, [account, pregunta, chain.id, votesFrom]);

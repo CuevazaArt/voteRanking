@@ -69,7 +69,7 @@ function Item({ s, now, onVisto }: { s: Senal; now: number; onVisto: () => void 
   const t = todos.moderacion.senales;
   const zona = useZonaLocal();
   const destino = dondeMirar(s);
-  const titulo = s.kind === "candidate" && s.ranking_title ? `${s.title}${todos.comun.punto}${s.ranking_title}` : s.title;
+  const titulo = s.kind === "candidate" && s.topic_title ? `${s.title}${todos.comun.punto}${s.topic_title}` : s.title;
   const asociados = [
     s.signed_out > 0 && t.sinCuenta(s.signed_out),
     s.same_author > 0 && t.otras(s.same_author),

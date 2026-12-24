@@ -1,4 +1,4 @@
-// Pruebas de las cuentas de los comentarios en cada ranking.
+// Pruebas de las cuentas de los comentarios en cada tema.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { abreviar, extracto, juntar, letraDeImagen, quedan, rutaDeComentario, type Comentario } from "./comentarios.ts";

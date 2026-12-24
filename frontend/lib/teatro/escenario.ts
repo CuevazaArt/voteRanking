@@ -68,8 +68,8 @@ const TEMAS = {
  * candidato: el nombre de uno de `EMBLEMAS` o una función `(ctx, r)`.
  */
 const CONTIENDA = {
-  comunidad: "Sabores",
-  ranking: "Antojitos de la verbena",
+  galaxia: "Sabores",
+  topic: "Antojitos de la verbena",
   cierre: "2026-12-15",
   candidatos: [
     { id: "tamal", nombre: "Tamal", color: V.cempasuchil, emblema: "tamal", serie: [820, 905, 968, 1040, 1098, 1171, 1236, 1284] },
@@ -101,7 +101,7 @@ function resumen(c) {
 /**
  * Qué tan reñida está una contienda (ejemplo, a ajustar): pesa el movimiento
  * del periodo, cuántas veces cambió el primer lugar y lo cerca que quedaron.
- * La portada mostraría el ranking con el puntaje más alto.
+ * La portada mostraría el tema con el puntaje más alto.
  */
 function puntajeDeRina(c) {
   const r = resumen(c);
@@ -606,7 +606,7 @@ function ambiente(ctx, M, tema, tiempo) {
 // ------------------------------------------------------------ el marcador
 
 /**
- * El ranking con los votos de hoy, en barras: el segundo momento de la función
+ * El tema con los votos de hoy, en barras: el segundo momento de la función
  * (components/Teatro.tsx), después de que el duelo dice quién gana y con la
  * marimba tocando a un lado. Antes abría la función y adelantaba el final.
  * Las barras crecen de abajo hacia arriba; la primera llega al último, con su

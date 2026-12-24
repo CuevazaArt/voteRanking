@@ -5,17 +5,17 @@ import { abrir, apretar, destinoDe, entradasDeRedes, gruposDe, loDeDentro } from
 
 // en, es, ja, ko, pt, de
 const ENTRADAS: Entrada[] = [
-  { id: "ranking:1", kind: "ranking", slug: "best-dessert", comunidad: "flavors", contexto: ["node:1"],
+  { id: "topic:1", kind: "topic", slug: "best-dessert", galaxia: "flavors", contexto: ["node:1"],
     nombres: ["What is the best dessert?", "¿Cuál es el mejor postre?", "いちばんおいしいデザートは？", "최고의 디저트는?", "Qual é a melhor sobremesa?", "Was ist das beste Dessert?"] },
-  { id: "node:1", kind: "comunidad", slug: "flavors", rankings: ["ranking:1"], nombres: ["Flavors", "Sabores", "味", "맛", "Sabores", "Genuss"] },
-  { id: "node:2", kind: "candidato", slug: "cat", rankings: ["ranking:1"], nombres: ["Cat", "Gato", "ネコ", "고양이", "Gato", "Katze"] },
-  { id: "node:3", kind: "candidato", slug: "cheese", rankings: ["ranking:1"], nombres: ["Cheese", "Queso", "チーズ", "치즈", "Queijo", "Käse"] },
-  { id: "node:4", kind: "candidato", slug: "harry-potter", rankings: [], nombres: ["Harry Potter", "", "ハリー・ポッター", "해리 포터", "", ""] },
-  { id: "node:5", kind: "candidato", slug: "strawberry", rankings: ["ranking:1"], nombres: ["Strawberry", "Fresa", "いちご", "딸기", "Morango", "Erdbeere"] },
-  { id: "node:6", kind: "candidato", slug: "c-plus-plus", rankings: [], nombres: ["C++", "", "", "", "", ""] },
-  { id: "node:7", kind: "candidato", slug: "greatness", rankings: [], nombres: ["Greatness", "", "", "", "", "Größe"] },
-  { id: "node:8", kind: "candidato", slug: "dawn", rankings: [], nombres: ["Birds at dawn", "", "", "", "Pássaros ao amanhecer", ""] },
-  { id: "node:9", kind: "candidato", slug: "rose", rankings: [], nombres: ["Rose", "Rosa", "バラ", "장미", "Rosa", "Rose"] },
+  { id: "node:1", kind: "galaxy", slug: "flavors", topics: ["topic:1"], nombres: ["Flavors", "Sabores", "味", "맛", "Sabores", "Genuss"] },
+  { id: "node:2", kind: "candidate", slug: "cat", topics: ["topic:1"], nombres: ["Cat", "Gato", "ネコ", "고양이", "Gato", "Katze"] },
+  { id: "node:3", kind: "candidate", slug: "cheese", topics: ["topic:1"], nombres: ["Cheese", "Queso", "チーズ", "치즈", "Queijo", "Käse"] },
+  { id: "node:4", kind: "candidate", slug: "harry-potter", topics: [], nombres: ["Harry Potter", "", "ハリー・ポッター", "해리 포터", "", ""] },
+  { id: "node:5", kind: "candidate", slug: "strawberry", topics: ["topic:1"], nombres: ["Strawberry", "Fresa", "いちご", "딸기", "Morango", "Erdbeere"] },
+  { id: "node:6", kind: "candidate", slug: "c-plus-plus", topics: [], nombres: ["C++", "", "", "", "", ""] },
+  { id: "node:7", kind: "candidate", slug: "greatness", topics: [], nombres: ["Greatness", "", "", "", "", "Größe"] },
+  { id: "node:8", kind: "candidate", slug: "dawn", topics: [], nombres: ["Birds at dawn", "", "", "", "Pássaros ao amanhecer", ""] },
+  { id: "node:9", kind: "candidate", slug: "rose", topics: [], nombres: ["Rose", "Rosa", "バラ", "장미", "Rosa", "Rose"] },
 ];
 const indice = indexar(ENTRADAS);
 const slugs = (q: string, idioma = "en") => buscar(indice, q, idioma).hallazgos.map((h) => h.entrada.slug);
@@ -63,7 +63,7 @@ test("acentos y signos no estorban, y C++ no es C", () => {
   assert.equal(plegar("C#"), "c#");
 });
 
-test("varias palabras en cualquier orden, y un ranking también por su comunidad", () => {
+test("varias palabras en cualquier orden, y un tema también por su comunidad", () => {
   assert.equal(primero("postre mejor", "es"), "best-dessert");
   assert.equal(primero("potter harry"), "harry-potter");
   assert.deepEqual(slugs("flavors"), ["flavors", "best-dessert"]);
@@ -105,7 +105,7 @@ test("aguanta 10,000 cosas en seis idiomas sin sentirse", () => {
   const silabas = ["ka", "ro", "mi", "tes", "lun", "dor", "vek", "sa", "pri", "zo"];
   const nombre = (n: number) => [0, 1, 2, 3].map((i) => silabas[Math.floor(n / 10 ** i) % 10]).join("");
   const muchos: Entrada[] = Array.from({ length: 10_000 }, (_, i) => ({
-    id: `node:${i}`, kind: "candidato", slug: nombre(i), rankings: [], nombres: Array.from({ length: 6 }, (_, k) => nombre((i * 7 + k * 1111) % 10_000)),
+    id: `node:${i}`, kind: "candidate", slug: nombre(i), topics: [], nombres: Array.from({ length: 6 }, (_, k) => nombre((i * 7 + k * 1111) % 10_000)),
   }));
   const grande = indexar(muchos);
   const inicio = performance.now();
@@ -116,52 +116,52 @@ test("aguanta 10,000 cosas en seis idiomas sin sentirse", () => {
 
 test("la lista de nombres sale de la red en cada idioma y viaja sin perder nada", () => {
   const base = {
-    nodes: [{ id: "node:1", kind: "comunidad", slug: "flavors", name: "Flavors" }, { id: "node:2", kind: "candidato", slug: "flan", name: "Flan" }],
-    rankings: [{ id: "ranking:1", community: "flavors", slug: "best-dessert", title: "Best dessert?", status: "voting" }],
-    edges: [{ type: "compite-en", source: "node:2", target: "ranking:1" }, { type: "se-ancla-en", source: "ranking:1", target: "node:1" }],
+    nodes: [{ id: "node:1", kind: "galaxy", slug: "flavors", name: "Flavors" }, { id: "node:2", kind: "candidate", slug: "flan", name: "Flan" }],
+    topics: [{ id: "topic:1", galaxy: "flavors", slug: "best-dessert", title: "Best dessert?", status: "voting" }],
+    edges: [{ type: "competes-in", source: "node:2", target: "topic:1" }, { type: "topic-of", source: "topic:1", target: "node:1" }],
   };
-  const es = { ...base, nodes: [{ ...base.nodes[0], name: "Sabores" }, base.nodes[1]], rankings: [{ ...base.rankings[0], title: "¿El mejor postre?" }] };
+  const es = { ...base, nodes: [{ ...base.nodes[0], name: "Sabores" }, base.nodes[1]], topics: [{ ...base.topics[0], title: "¿El mejor postre?" }] };
   const entradas = entradasDeRedes([base, es]);
   assert.deepEqual(abrir(JSON.parse(JSON.stringify(apretar(entradas)))), entradas);
   const porId = new Map(entradas.map((e) => [e.id, e]));
   // Lo que no cambia de un idioma a otro no se manda dos veces.
   assert.deepEqual(porId.get("node:2")?.nombres, ["Flan", ""]);
-  assert.deepEqual(porId.get("ranking:1")?.contexto, ["node:1"]);
-  // Un candidato de un solo ranking lleva ahí; una comunidad, a su lugar en la galaxia.
+  assert.deepEqual(porId.get("topic:1")?.contexto, ["node:1"]);
+  // Un candidato de un solo tema lleva ahí; una galaxia, a su lugar en la galaxia.
   assert.equal(destinoDe(porId.get("node:2")!, porId), "/r/flavors/best-dessert");
-  assert.equal(destinoDe(porId.get("ranking:1")!, porId), "/r/flavors/best-dessert");
+  assert.equal(destinoDe(porId.get("topic:1")!, porId), "/r/flavors/best-dessert");
   assert.equal(destinoDe(porId.get("node:1")!, porId), "/galaxy?at=node:1");
   assert.deepEqual(abrir({ v: 2 } as never), []);
 });
 
-test("una categoría cuenta los rankings donde compite lo que hay dentro", () => {
-  // Defecto M2: Flora > Flores > rosa decía "0 rankings" en Flores.
+test("una categoría cuenta los temas donde compite lo que hay dentro", () => {
+  // Defecto M2: Flora > Flores > rosa decía "0 temas" en Flores.
   const nodo = (id: string, kind: string) => ({ id: `node:${id}`, kind, slug: id, name: id });
-  const ranking = (id: string) => ({ id: `ranking:${id}`, community: "nature", slug: id, title: id });
+  const topic = (id: string) => ({ id: `topic:${id}`, galaxy: "nature", slug: id, title: id });
   const red = {
     nodes: [
-      nodo("nature", "comunidad"), nodo("flora", "categoria"), nodo("flowers", "clase"), nodo("empty", "categoria"),
-      nodo("rose", "candidato"), nodo("tulip", "candidato"),
+      nodo("nature", "galaxy"), nodo("flora", "category"), nodo("flowers", "class"), nodo("empty", "category"),
+      nodo("rose", "candidate"), nodo("tulip", "candidate"),
     ],
-    rankings: [ranking("flower"), ranking("color")],
+    topics: [topic("flower"), topic("color")],
     edges: [
-      ["pertenece-a", "node:flora", "node:nature"], ["pertenece-a", "node:flowers", "node:flora"],
-      ["pertenece-a", "node:empty", "node:nature"],
-      ["pertenece-a", "node:rose", "node:flowers"], ["pertenece-a", "node:tulip", "node:flowers"],
-      ["compite-en", "node:rose", "ranking:flower"], ["compite-en", "node:tulip", "ranking:flower"],
-      ["compite-en", "node:rose", "ranking:color"],
-      // Un ranking archivado no viene en la lista, pero sus relaciones sí.
-      ["compite-en", "node:rose", "ranking:archivado"], ["se-ancla-en", "ranking:archivado", "node:flora"],
-      ["se-ancla-en", "ranking:flower", "node:flora"],
+      ["belongs-to", "node:flora", "node:nature"], ["belongs-to", "node:flowers", "node:flora"],
+      ["belongs-to", "node:empty", "node:nature"],
+      ["belongs-to", "node:rose", "node:flowers"], ["belongs-to", "node:tulip", "node:flowers"],
+      ["competes-in", "node:rose", "topic:flower"], ["competes-in", "node:tulip", "topic:flower"],
+      ["competes-in", "node:rose", "topic:color"],
+      // Un tema archivado no viene en la lista, pero sus relaciones sí.
+      ["competes-in", "node:rose", "topic:archivado"], ["topic-of", "topic:archivado", "node:flora"],
+      ["topic-of", "topic:flower", "node:flora"],
     ].map(([type, source, target]) => ({ type, source, target })),
   };
-  const cuantos = Object.fromEntries(entradasDeRedes([red]).filter((e) => e.kind !== "ranking").map((e) => [e.slug, e.rankings?.length]));
-  // Flora: el que cuelga de ella y los de sus flores, sin repetir. La comunidad sigue con los suyos.
+  const cuantos = Object.fromEntries(entradasDeRedes([red]).filter((e) => e.kind !== "topic").map((e) => [e.slug, e.topics?.length]));
+  // Flora: el que cuelga de ella y los de sus flores, sin repetir. La galaxia sigue con los suyos.
   assert.deepEqual(cuantos, { nature: 2, flora: 2, flowers: 2, empty: 0, rose: 2, tulip: 1 });
 });
 
 test("una vuelta en la red no deja al buscador dando vueltas", () => {
-  const lazos = [["pertenece-a", "a", "b"], ["pertenece-a", "b", "a"], ["pertenece-a", "x", "b"], ["relacionado-con", "y", "b"]] as const;
+  const lazos = [["belongs-to", "a", "b"], ["belongs-to", "b", "a"], ["belongs-to", "x", "b"], ["connected-to", "y", "b"]] as const;
   assert.deepEqual(loDeDentro(lazos)("a"), ["b", "x"]);
   assert.deepEqual(loDeDentro(lazos)("nadie"), []);
 });
@@ -169,8 +169,8 @@ test("una vuelta en la red no deja al buscador dando vueltas", () => {
 test("el formulario del equipo ofrece las categorías y las galaxias en el idioma de la página", () => {
   const entradas: Entrada[] = [
     ...ENTRADAS,
-    { id: "node:20", kind: "categoria", slug: "fruits", nombres: ["Fruits", "Frutas", "", "", "", ""] },
-    { id: "node:21", kind: "categoria", slug: "astronomy", nombres: ["Astronomy", "Astronomía", "天文学", "", "", ""] },
+    { id: "node:20", kind: "category", slug: "fruits", nombres: ["Fruits", "Frutas", "", "", "", ""] },
+    { id: "node:21", kind: "category", slug: "astronomy", nombres: ["Astronomy", "Astronomía", "天文学", "", "", ""] },
   ];
   assert.deepEqual(gruposDe(entradas, "es").categorias, [
     { slug: "astronomy", nombre: "Astronomía" }, { slug: "fruits", nombre: "Frutas" }]);

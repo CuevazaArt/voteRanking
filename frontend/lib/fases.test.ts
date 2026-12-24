@@ -43,7 +43,7 @@ test("el lector atrasado se nota solo tras un rato y varias preguntas sin avanza
 });
 
 test("los detalles dicen las fases con su hora, y no llevan la wallet", () => {
-  otroVoto({ ranking: "best-fruit", candidate: "mango" });
+  otroVoto({ topic: "best-fruit", candidate: "mango" });
   anotar("elegir", "sheet open");
   anotar("firmar", "signed");
   anotar("firmar", "signed"); // repetida: no se apunta dos veces

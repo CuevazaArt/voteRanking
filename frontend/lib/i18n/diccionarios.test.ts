@@ -51,7 +51,7 @@ for (const { codigo } of IDIOMAS) {
     // El japonés y el coreano dicen lo mismo con menos caracteres.
     const minimo = codigo === "ja" || codigo === "ko" ? 35 : 70;
     assert.ok(t.sitio.descripcion.length >= minimo && t.sitio.descripcion.length <= 160, t.sitio.descripcion);
-    for (const titulo of [p.tendencias.titulo, p.rankings.titulo, p.pulso.titulo, p.fiesta.titulo]) {
+    for (const titulo of [p.tendencias.titulo, p.topics.titulo, p.pulso.titulo, p.fiesta.titulo]) {
       assert.ok(titulo.length <= 32, titulo);
     }
   });
@@ -143,8 +143,8 @@ test("español: la cuenta del cierre se lee de corrido y cuida el singular", () 
 
 test("español: los votos se cuentan en singular y en plural", () => {
   const p = ES.portada;
-  assert.equal(p.rankings.votos(1), "1 voto esta temporada");
-  assert.equal(p.rankings.votos(0, 12), "0 votos esta temporada, 12 en total");
+  assert.equal(p.topics.votos(1), "1 voto esta temporada");
+  assert.equal(p.topics.votos(0, 12), "0 votos esta temporada, 12 en total");
   assert.equal(p.granRanking.total(1, 1), "1 voto en la temporada 1");
   assert.equal(p.granRanking.total(5, null), "5 votos");
   assert.equal(p.tendencias.conVotos(3, 1), "3 votos esta semana, de 1 fan");
@@ -186,7 +186,7 @@ test("el botón de votar se nombra con la palabra que se ve", () => {
 // dice con el diccionario. Cada clase que puede salir de la base necesita su
 // palabra en cada idioma.
 test("cada clase de nodo tiene nombre en cada idioma", () => {
-  const clases = ["comunidad", "categoria", "clase", "tipo", "candidato", "dimension", "region"];
+  const clases = ["galaxy", "category", "class", "type", "candidate", "dimension", "region"];
   for (const { codigo } of IDIOMAS) {
     const tipos: Record<string, string> = textos(codigo).red.tipos;
     for (const clase of clases) {
@@ -218,12 +218,12 @@ test("el voto no se llama gratis ni pagado en ningún idioma", () => {
       ...Object.values(t.permanencia.misVotos.faltan).filter((x) => typeof x === "string"),
       hoja.opciones.pagado("x"), hoja.opciones.pagadoNota(2, 10, "a"), hoja.opciones.pagadoTope(10),
       rechazos.same_candidate, rechazos.cooldown, rechazos.paid_cap,
-      t.ranking.composicion.gratis, t.ranking.composicion.pagados, t.ranking.grafica.columnas.gratis,
-      t.ranking.grafica.columnas.pagados, t.paradigma.tope(10), t.paradigma.freno, t.voto.gratis,
+      t.topic.composicion.gratis, t.topic.composicion.pagados, t.topic.grafica.columnas.gratis,
+      t.topic.grafica.columnas.pagados, t.paradigma.tope(10), t.paradigma.freno, t.voto.gratis,
     ];
     for (const texto of delVoto) assert.doesNotMatch(texto, GRATIS[codigo], `${codigo}: ${texto}`);
     // Los votos extra llevan el nombre decidido.
-    for (const texto of [hoja.opciones.pagado("x"), hoja.hecho.pagado("a"), t.ranking.composicion.pagados, rechazos.paid_cap,
+    for (const texto of [hoja.opciones.pagado("x"), hoja.hecho.pagado("a"), t.topic.composicion.pagados, rechazos.paid_cap,
       hoja.estado.extra, hoja.estado.sinUsar, hoja.estado.empujones(1, 10)]) {
       assert.match(texto, EMPUJON[codigo], `${codigo}: ${texto}`);
     }

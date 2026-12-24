@@ -36,7 +36,7 @@ export const PAGINAS: readonly string[] = [
   "/es/search",
   "/es/search?q=mago",
   "/es/galaxy",
-  "/ja/galaxy?at=ranking:1",
+  "/ja/galaxy?at=topic:1",
   "/es/forum",
   "/es/archive",
   "/en/archive",

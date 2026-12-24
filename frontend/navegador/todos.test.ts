@@ -32,18 +32,18 @@ async function captura(p: Page, nombre: string, sel = "main") {
 }
 
 const TODOS = {
-  rankings: [
-    { community: "flavors", community_name: "Sabores", ranking: "best-fruit", title: "¿Cuál es la mejor fruta?",
+  topics: [
+    { galaxy: "flavors", galaxy_name: "Sabores", topic: "best-fruit", title: "¿Cuál es la mejor fruta?",
       candidates: [{ candidate: "mango", name: "Mango", votes: 9 }, { candidate: "strawberry", name: "Fresa", votes: 3 }, { candidate: "guava", name: "Guayaba", votes: 0 }] },
-    { community: "science", community_name: "Ciencia", ranking: "most-fascinating-planet", title: "¿Cuál es el planeta más fascinante?",
+    { galaxy: "science", galaxy_name: "Ciencia", topic: "most-fascinating-planet", title: "¿Cuál es el planeta más fascinante?",
       candidates: [{ candidate: "saturn", name: "Saturno", votes: 60 }, { candidate: "earth", name: "Tierra", votes: 40 }] },
   ],
 };
 
-/** Un sitio que empieza: 40 candidatos y dos votos, cada uno en un ranking. Nadie llega a los 10 que pide el podio. */
+/** Un sitio que empieza: 40 candidatos y dos votos, cada uno en un tema. Nadie llega a los 10 que pide el podio. */
 const EMPIEZA = {
-  rankings: Array.from({ length: 5 }, (_, r) => ({
-    community: "flavors", community_name: "Flavors", ranking: `r-${r}`, title: `Ranking ${r}`,
+  topics: Array.from({ length: 5 }, (_, r) => ({
+    galaxy: "flavors", galaxy_name: "Flavors", topic: `r-${r}`, title: `Ranking ${r}`,
     candidates: Array.from({ length: 8 }, (_, c) => ({ candidate: ["mango", "strawberry", "guava", "banana", "pineapple", "watermelon", "coffee", "tea"][c], name: `N${r}-${c}`, votes: r < 2 && c === 0 ? 1 : 0 })),
   })),
 };
@@ -59,8 +59,8 @@ before(async () => {
     const ruta = new URL(pedido.url!, "http://lector");
     const cuerpo = ruta.pathname === "/everyone" && ruta.searchParams.get("lang") === "es" ? TODOS
       : ruta.pathname === "/everyone" && ruta.searchParams.get("lang") !== "en" ? EMPIEZA
-      : ruta.pathname === "/rankings" ? [{ community: "flavors", ranking: "best-fruit", title: "What is the best fruit?", votes: 0 }]
-      : ruta.pathname === "/rankings/flavors/best-fruit" ? [{ position: 1, candidate: "mango", name: "Mango", votes: 0 }]
+      : ruta.pathname === "/topics" ? [{ galaxy: "flavors", topic: "best-fruit", title: "What is the best fruit?", votes: 0 }]
+      : ruta.pathname === "/topics/best-fruit" ? [{ position: 1, candidate: "mango", name: "Mango", votes: 0 }]
       : null;
     respuesta.writeHead(cuerpo ? 200 : 404, { "content-type": "application/json" }).end(JSON.stringify(cuerpo));
   }).listen(LECTOR, "127.0.0.1");

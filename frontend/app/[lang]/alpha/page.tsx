@@ -3,7 +3,7 @@ import BienvenidaAlpha from "@/components/BienvenidaAlpha";
 import { Enlace } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import Teatro from "@/components/Teatro";
-import { fetchRankings, fetchTrends } from "@/lib/api";
+import { fetchTopics, fetchTrends } from "@/lib/api";
 import { alternativas, textos } from "@/lib/i18n";
 import { RUTAS_LEGALES } from "@/lib/legales";
 import { disputaParaEscenario } from "@/lib/teatro/escenarioDePortada";
@@ -31,8 +31,8 @@ export async function generateMetadata({ params }: { params: Params }) {
 export default async function AlphaPage({ params }: { params: Params }) {
   const { lang } = await params;
   const t = textos(lang).alpha;
-  const [trends, rankings] = await Promise.all([fetchTrends(7, 6, lang), fetchRankings(lang)]);
-  const { disputa, enlazaEjemplo } = await disputaParaEscenario(trends, rankings, lang);
+  const [trends, topics] = await Promise.all([fetchTrends(7, 6, lang), fetchTopics(lang)]);
+  const { disputa, enlazaEjemplo } = await disputaParaEscenario(trends, topics, lang);
   return (
     <article className="guide guide-con-teatro">
       <Banderines />
@@ -40,7 +40,7 @@ export default async function AlphaPage({ params }: { params: Params }) {
       <Teatro disputa={disputa} grande enlazaEjemplo={enlazaEjemplo} />
       <p className="lead">{t.entrada}</p>
       <p className="vote">
-        <Enlace href="/#rankings" className="button-link">{t.empezar}</Enlace>
+        <Enlace href="/#topics" className="button-link">{t.empezar}</Enlace>
         <Enlace href="/guide/wallet">{t.guia}</Enlace>
       </p>
 

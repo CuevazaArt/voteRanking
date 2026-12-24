@@ -12,7 +12,7 @@ import { checkLength, type Candidato, type Post } from "@/lib/forum";
 import { cue } from "@/lib/sound";
 
 // Las piezas para seguir una conversación (docs/FORO_Y_CICLO.md, sección 8).
-// Las usan los hilos del foro y los comentarios de cada ranking.
+// Las usan los hilos del foro y los comentarios de cada tema.
 
 /** Qué ramas están plegadas y a qué mensaje hay que llevar a la persona. */
 export function useRecorrido(prefijo: string) {

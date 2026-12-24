@@ -29,7 +29,7 @@ async function captura(p: Page, nombre: string, entera = false) {
 }
 
 const YO = "rFanDePruebaXXXXXXXXXXXXXXXXXXXXXX";
-const RANKING = { community: "wizards", community_name: "Wizards", ranking: "most-powerful", title: "Which wizard is the most powerful?" };
+const RANKING = { galaxy: "wizards", galaxy_name: "Wizards", topic: "most-powerful", title: "Which wizard is the most powerful?" };
 
 /** Una estantería con piezas en etapas muy distintas (dos ya terminadas), para ver el árbol entero. */
 function estanteria(): Misiones {
@@ -43,7 +43,7 @@ function estanteria(): Misiones {
       return {
         ...p, state: "open", stage, steps: stage * 2,
         next: stage < etapasDe(p.piece) ? { stage: stage + 1, at: stage * 2 + 3, missing: 3 } : null,
-        reached: stage ? [{ stage, at: "2026-12-20T00:00:00Z", ranking: RANKING }] : [],
+        reached: stage ? [{ stage, at: "2026-12-20T00:00:00Z", topic: RANKING }] : [],
       };
     }),
     party: { starts_at: "2027-02-22T00:00:00Z", ends_at: "2027-03-01T00:00:00Z", on: false },
@@ -56,7 +56,7 @@ const comentario = (id: number, author: string, body: string, backs: string | nu
   lang: "en", reply_to: null, branch: null, backs, reactions: {}, reacted: [], support: 0,
 });
 const COMENTARIOS = {
-  ranking: { community: "wizards", slug: "most-powerful", title: RANKING.title }, thread_id: 7, hidden: false, locked: false, open: true,
+  topic: { galaxy: "wizards", slug: "most-powerful", title: RANKING.title }, thread_id: 7, hidden: false, locked: false, open: true,
   count: 4, more: false, max_length: 500, replies: true,
   candidates: ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"].map((candidate) => ({ candidate })),
   comments: [
@@ -79,8 +79,8 @@ async function abrir(ruta: string, opciones: BrowserContextOptions, dentro: bool
       return route.fulfill({ json: { member: dentro ? { address: YO, role: "fan", muted_until: null, nickname: "Violet Axolotl", age: "adult", votes_hidden: false } : null } });
     }
     if (camino === "account/missions" && dentro) return route.fulfill({ json: estanteria() });
-    if (camino === "rankings/wizards/most-powerful/comments" && route.request().method() === "GET") return route.fulfill({ json: COMENTARIOS });
-    if (camino === "rankings/wizards/most-powerful/defenses" && defensas) return route.fulfill({ json: { defenses: defensas } });
+    if (camino === "topics/most-powerful/comments" && route.request().method() === "GET") return route.fulfill({ json: COMENTARIOS });
+    if (camino === "topics/most-powerful/defenses" && defensas) return route.fulfill({ json: { defenses: defensas } });
     return route.fulfill({ status: 404, json: { error: "not_found", detail: "" } });
   });
   await contexto.addInitScript(() => localStorage.setItem("vr_medicion", "no"));

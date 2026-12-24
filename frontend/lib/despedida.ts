@@ -1,4 +1,4 @@
-// La despedida de un tema del ranking general (docs/PORTADA.md y
+// La despedida de un tema del Gran Ranking (docs/PORTADA.md y
 // docs/IDENTIDAD.md): la cuenta atrás mientras se va y la fiesta de
 // despedida cuando ya salió. Lógica pura, sin React ni red: se prueba con
 // `npm test`. Los tiempos van en segundos Unix, como los manda el lector.

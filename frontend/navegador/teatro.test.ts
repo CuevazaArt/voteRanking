@@ -37,25 +37,25 @@ async function captura(p: Page, nombre: string) {
   await p.locator(".teatro").screenshot({ path: `${CAPTURAS}/${nombre}.png` });
 }
 
-const BEBIDAS = { community: "dev-craft", ranking: "programmers-drink", title: "What is the programmer's official drink?", votes: 0 };
+const BEBIDAS = { galaxy: "dev-craft", topic: "programmers-drink", title: "What is the programmer's official drink?", votes: 0 };
 /** La contienda de verdad: dos empatados en tercero y uno sin votos. */
 const FRUTAS: [string, string, number][] = [
   ["mango", "Mango", 40], ["watermelon", "Sandía", 38], ["pineapple", "Piña", 21], ["guava", "Guayaba", 21],
   ["papaya", "Papaya", 12], ["tamarind", "Tamarindo", 9], ["soursop", "Guanábana de la costa", 4], ["quince", "Membrillo", 0],
 ];
 const HOY = Math.floor(Date.now() / 1000);
-const FRUTA = { community: "fruits", community_name: "Frutas", ranking: "best-fruit", title: "¿Cuál es la mejor fruta?" };
+const FRUTA = { galaxy: "fruits", galaxy_name: "Frutas", topic: "best-fruit", title: "¿Cuál es la mejor fruta?" };
 
 function contesta(ruta: URL): unknown {
   const es = ruta.searchParams.get("lang") === "es";
   const filas = FRUTAS.map(([candidate, name, votes], i) => ({ position: i + 1, candidate, name, votes, fans: votes, first_vote: null }));
   if (ruta.pathname === "/trends") {
-    return { days: 7, rankings: es ? [{ ...FRUTA, season: 1, recent_votes: 60, recent_fans: 50, last_vote: HOY, votes: 145, podium: filas.slice(0, 3), mover: null }] : [] };
+    return { days: 7, topics: es ? [{ ...FRUTA, season: 1, recent_votes: 60, recent_fans: 50, last_vote: HOY, votes: 145, podium: filas.slice(0, 3), mover: null }] : [] };
   }
-  if (ruta.pathname === "/rankings") return [BEBIDAS, { ...FRUTA, votes: 145 }];
-  if (ruta.pathname === "/rankings/dev-craft/programmers-drink") return [];
-  if (ruta.pathname === "/rankings/fruits/best-fruit") return filas;
-  if (ruta.pathname === "/rankings/fruits/best-fruit/history") return { season: 1, changes: [] };
+  if (ruta.pathname === "/topics") return [BEBIDAS, { ...FRUTA, votes: 145 }];
+  if (ruta.pathname === "/topics/programmers-drink") return [];
+  if (ruta.pathname === "/topics/best-fruit") return filas;
+  if (ruta.pathname === "/topics/best-fruit/history") return { season: 1, changes: [] };
   return null;
 }
 
@@ -308,7 +308,7 @@ test("en un celular con menos movimiento: sin función ni vuelo, con un botón, 
 
 test("compartir y la Sala del jurado, juntos: en el duelo y en la cinta, y llevan a ese ranking", async () => {
   await conPortada(ESCRITORIO, "en", async (p) => {
-    const foro = "/en/forum?community=dev-craft&ranking=programmers-drink";
+    const foro = "/en/forum?galaxy=dev-craft&topic=programmers-drink";
     const juntos = p.locator(".teatro .juntos");
     assert.equal(await juntos.count(), 1);
     assert.equal(await juntos.locator("a").getAttribute("href"), foro);

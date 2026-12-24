@@ -186,7 +186,7 @@ test("sin arrastrar: con los botones, y el primer lugar ofrece el voto de siempr
     await p.keyboard.press("Enter");
     assert.equal(await sube.getAttribute("aria-disabled"), "true");
     assert.ok(await sube.evaluate((b) => b === document.activeElement));
-    assert.equal(await mandos.getByRole("link").getAttribute("href"), "/en/forum?community=wizards&ranking=most-powerful");
+    assert.equal(await mandos.getByRole("link").getAttribute("href"), "/en/forum?galaxy=wizards&topic=most-powerful");
     await asentada(p);
     await captura(p, "ribbon-computadora", ".cinta");
     const voto = p.locator(".cinta-voto");
@@ -490,7 +490,7 @@ test("cabe y se lee en los seis idiomas en un celular angosto", async () => {
 
 test("en la hoja del voto, compartir y la Sala del jurado van juntos y a la vista, antes y después de votar", async () => {
   await conPagina({ ...CELULAR, reducedMotion: "reduce" }, async (p) => {
-    const foro = "/en/forum?community=wizards&ranking=most-powerful";
+    const foro = "/en/forum?galaxy=wizards&topic=most-powerful";
     await p.locator(".arena-list li button:not(.arena-share)").first().click();
     const hoja = p.locator("dialog.sheet[open]");
     await hoja.waitFor();
@@ -512,6 +512,6 @@ test("en la hoja del voto, compartir y la Sala del jurado van juntos y a la vist
     await juntos.scrollIntoViewIfNeeded();
     await captura(p, "hoja-del-voto-despues");
     await juntos.locator("a").click();
-    await p.waitForURL(/\/en\/forum\?community=wizards/);
+    await p.waitForURL(/\/en\/forum\?galaxy=wizards/);
   });
 });

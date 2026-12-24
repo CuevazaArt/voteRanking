@@ -50,7 +50,7 @@ test("cada red activa es un enlace https a su propia página de compartir", () =
   for (const b of botones) {
     const destino = new URL(b.href);
     assert.equal(`${destino.origin}${destino.pathname}`, DESTINOS[b.id], b.id);
-    // La dirección del ranking viaja entera, con su marca de campaña, y nada queda sin codificar.
+    // La dirección del tema viaja entera, con su marca de campaña, y nada queda sin codificar.
     const valores = [...destino.searchParams.values()].join(" ");
     assert.ok(valores.includes(`${URL_DE_PRUEBA}?${MARCA_DE_CAMPANA}=${b.id}`), b.href);
     assert.doesNotMatch(b.href.slice(b.href.indexOf("?") + 1), /[ «»¿#]/, b.href);
@@ -172,7 +172,7 @@ for (const { codigo } of IDIOMAS) {
   });
 
   test(`${codigo}: el texto que viaja con el enlace lleva el título y el nombre`, () => {
-    assert.ok(t.textoRanking("¿Cuál es el mejor planeta?").includes("¿Cuál es el mejor planeta?"));
+    assert.ok(t.textoTema("¿Cuál es el mejor planeta?").includes("¿Cuál es el mejor planeta?"));
     const candidato = t.textoCandidato("Saturno", "¿Cuál es el mejor planeta?");
     assert.ok(candidato.includes("Saturno") && candidato.includes("¿Cuál es el mejor planeta?"));
     assert.ok(t.candidato("Saturno").includes("Saturno"));

@@ -14,10 +14,10 @@ import { Enlace, useRuta, useTextos } from "./Idioma";
 import MarcaDeTipo from "./MarcaDeTipo";
 
 // The Galaxy (docs/GALAXIA.md): el pedazo de la red que la página ya eligió
-// (lib/mapa.ts). Cada comunidad es una galaxia con su color, con brazos de
-// polvo y sus rankings alrededor, que son sistemas; cada candidato es una
+// (lib/mapa.ts). Cada galaxia es una galaxia con su color, con brazos de
+// polvo y sus temas alrededor, que son sistemas; cada candidato es una
 // estrella. Al tocar algo, viaja al centro y trae lo suyo. La forma dice qué es
-// cada cosa; el color, de qué comunidad.
+// cada cosa; el color, de qué galaxia.
 //
 // Las luces que recorren las líneas acompañan. Las doradas, los anillos que
 // laten y el brillo de una estrella sí dicen algo: votos en los últimos 7 días
@@ -43,17 +43,17 @@ function tono(hex: string, hacia: number): string {
 }
 
 const colorDe = (n: NodoDeVista) =>
-  n.color ?? (n.kind === "candidato" ? colorFor(n.slug) : MARCAS[tipoDe(n.kind)].color);
+  n.color ?? (n.kind === "candidate" ? colorFor(n.slug) : MARCAS[tipoDe(n.kind)].color);
 
 /** El tamaño de cada cosa, en pixeles, antes de ajustarlo a la pantalla. */
 function medida(n: NodoDeVista): number {
   const crece = Math.min(14, Math.sqrt(n.enlaces) * 2.4);
-  if (n.anillo === 0) return n.kind === "comunidad" ? 46 + crece : 66;
-  const base = n.kind === "candidato" ? 34 : n.kind === "comunidad" ? 36 : 24;
-  return (n.anillo === 2 ? base * 0.72 : base) + (n.kind === "candidato" ? 0 : crece * 0.6);
+  if (n.anillo === 0) return n.kind === "galaxy" ? 46 + crece : 66;
+  const base = n.kind === "candidate" ? 34 : n.kind === "galaxy" ? 36 : 24;
+  return (n.anillo === 2 ? base * 0.72 : base) + (n.kind === "candidate" ? 0 : crece * 0.6);
 }
 
-/** Los brazos de una galaxia: motas en espiral alrededor de su comunidad. Siempre las mismas. */
+/** Los brazos de una galaxia: motas en espiral alrededor de su galaxia. Siempre las mismas. */
 function brazos(n: NodoDeVista, centro: Punto, radio: number, caja: { w: number; h: number }) {
   let semilla = [...n.slug].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
   const azar = () => { semilla = (semilla * 1664525 + 1013904223) >>> 0; return semilla / 4294967296; };
@@ -71,8 +71,8 @@ function brazos(n: NodoDeVista, centro: Punto, radio: number, caja: { w: number;
 }
 
 function figura(n: NodoDeVista): string {
-  if (n.kind === "comunidad") return "circle";
-  const dibujo = n.kind === "candidato" ? imagenDe(n.slug) : null;
+  if (n.kind === "galaxy") return "circle";
+  const dibujo = n.kind === "candidate" ? imagenDe(n.slug) : null;
   return dibujo ? `image://${dibujo.archivo}` : `path://${MARCAS[tipoDe(n.kind)].trazo}`;
 }
 
@@ -159,7 +159,7 @@ export default function NetworkGraph({ vista }: { vista: Vista }) {
     const recorridos: number[] = [];
     const nodos = vista.nodos.map((n, i) => {
       const color = colorDe(n);
-      // Lo que queda arriba de su comunidad lleva el nombre arriba: abajo taparía el sol.
+      // Lo que queda arriba de su galaxia lleva el nombre arriba: abajo taparía el sol.
       const [suyo, de] = [lugares.get(n.id), lugares.get(n.padre ?? "")];
       const arriba = !vista.centro && suyo && de && suyo.y < de.y - 0.02;
       const letra = n.anillo === 0 ? 14 : n.anillo === 1 ? 12 : 11;
@@ -169,7 +169,7 @@ export default function NetworkGraph({ vista }: { vista: Vista }) {
       const enX = ((suyo?.x ?? 0) + 0.5) * (caja?.w ?? 0);
       recorridos[i] = cerca ? 0 : Math.max(0, mitad - enX) + Math.min(0, (caja?.w ?? 0) - mitad - enX);
       const lado = Math.max(n.anillo === 2 ? 14 : 20, medida(n) * escala);
-      const sol = n.kind === "comunidad";
+      const sol = n.kind === "galaxy";
       return {
         id: n.id, name: n.nombre, value: donde(n), symbol: figura(n), symbolSize: lado, category: 0,
         votos: n.votos ?? 0, tipo: t.tipos[tipoDe(n.kind)],
@@ -182,7 +182,7 @@ export default function NetworkGraph({ vista }: { vista: Vista }) {
           shadowColor: n.brillo ? VERBENA.cempasuchil : color,
         },
         label: {
-          // De lejos, solo las comunidades y lo que se mueve; al acercarse, todos los nombres.
+          // De lejos, solo las galaxias y lo que se mueve; al acercarse, todos los nombres.
           // Durante el viaje, ninguno: se encimarían.
           show: quieto && (Boolean(vista.centro) || n.anillo === 0 || (Boolean(n.votos) && (caja?.w ?? 0) > 600) || seLee),
           formatter: nombre.replaceAll("{", "("), position: arriba ? "top" : "bottom", distance: 5,
@@ -218,7 +218,7 @@ export default function NetworkGraph({ vista }: { vista: Vista }) {
       value: donde(n), symbolSize: medida(n) * escala * 0.9,
       itemStyle: { color: n.votos || n.brillo ? VERBENA.cempasuchil : colorDe(n), opacity: 0.55 },
     }));
-    const polvo = !quieto || !caja ? [] : vista.nodos.filter((n) => n.kind === "comunidad" && lugares.has(n.id)).flatMap((n) =>
+    const polvo = !quieto || !caja ? [] : vista.nodos.filter((n) => n.kind === "galaxy" && lugares.has(n.id)).flatMap((n) =>
       brazos(n, lugares.get(n.id)!, (n.anillo === 0 ? 118 : 60) * escala, caja));
     if (acercado.current.de !== vista) acercado.current = { de: vista, rangos: [[0, 100], [0, 100]] };
     const [rx, ry] = acercado.current.rangos;
@@ -276,9 +276,9 @@ export default function NetworkGraph({ vista }: { vista: Vista }) {
       const id = p.dataType === "node" ? p.data?.id : undefined;
       const n = id && vista.nodos.find((x) => x.id === id);
       if (!n) return;
-      // Tocar un ranking que ya está en el centro lo abre; lo demás viaja al centro.
+      // Tocar un tema que ya está en el centro lo abre; lo demás viaja al centro.
       if (n.id !== vista.centro) irA(enLaRed(n.id));
-      else if (n.kind === "ranking") router.push(ruta(`/r/${encodeURIComponent(n.comunidad ?? "")}/${encodeURIComponent(n.slug)}`));
+      else if (n.kind === "topic") router.push(ruta(`/r/${encodeURIComponent(n.galaxia ?? "")}/${encodeURIComponent(n.slug)}`));
     },
     datazoom: () => {
       const rangos = (grafica.current?.getOption().dataZoom ?? []) as { start: number; end: number }[];

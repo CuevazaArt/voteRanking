@@ -6,7 +6,7 @@ import { useTextos } from "./Idioma";
 
 const nowSeconds = () => Math.floor(Date.now() / 1000);
 
-// La cuenta atrás de un tema que se despide del ranking general
+// La cuenta atrás de un tema que se despide del Gran Ranking
 // (docs/PORTADA.md). Se refresca despacio y solo al final cada segundo; en
 // los últimos diez segundos suena un golpe de marimba por paso, si el sonido
 // está encendido y la pestaña a la vista.

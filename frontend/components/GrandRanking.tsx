@@ -29,11 +29,11 @@ type Props = {
 // La portada se vuelve a pedir cada 15 segundos (igual que su caché), solo
 // mientras la pestaña está a la vista.
 const REFRESH_MS = 15_000;
-// Cuánto dura la clase de la fiesta sobre el ranking.
+// Cuánto dura la clase de la fiesta sobre el tema.
 const PARTY_CLASS_MS: Record<PartyLevel, number> = { 0: 0, 1: 1400, 2: 2600, 3: 4200, 4: 6000 };
 const nowSeconds = () => Math.floor(Date.now() / 1000);
 
-// El ranking general de la portada (docs/PORTADA.md): los fans votan qué tema
+// El Gran Ranking de la portada (docs/PORTADA.md): los fans votan qué tema
 // les importa más. En reposo las barras respiran; cuando llegan votos, la
 // fiesta crece según lo que pasó, con una fiesta grande por minuto a lo más.
 export default function GrandRanking({ home, projectAccount, costUnit, priceScale, cooldownSeconds, maxPaid, siguientes }: Props) {
@@ -89,32 +89,32 @@ export default function GrandRanking({ home, projectAccount, costUnit, priceScal
     partyTimer.current = setTimeout(() => setParty(null), PARTY_CLASS_MS[chosen.level]);
   }, [T]);
 
-  if (!home.ranking) return null;
+  if (!home.topic) return null;
 
   const lastVote = Math.max(home.site_last_vote ?? 0, home.last_vote ?? 0, localVoteAt ?? 0) || null;
   const state: Mood = now ? moodOf(lastVote, now) : "animado";
-  const topics = new Map(home.rows.map((r) => [r.candidate, r.topic]));
+  const topics = new Map(home.rows.map((r) => [r.candidate, r.category]));
 
   // Tras votar por un tema, la primera invitación es votar dentro de ese tema.
   const siguienteDe = (row: RankingRow): Sugerencia | null => {
-    const topic = topics.get(row.candidate);
-    return topic ? { community: topic.community, ranking: topic.ranking, title: topic.title, motivo: "tema" } : null;
+    const category = topics.get(row.candidate);
+    return category ? { galaxy: category.galaxy, topic: category.topic, title: category.title, motivo: "tema" } : null;
   };
 
   const rowNote = (row: RankingRow) => {
-    const topic = topics.get(row.candidate);
-    if (!topic) return null;
-    const href = `/r/${encodeURIComponent(topic.community)}/${encodeURIComponent(topic.ranking)}`;
+    const category = topics.get(row.candidate);
+    if (!category) return null;
+    const href = `/r/${encodeURIComponent(category.galaxy)}/${encodeURIComponent(category.topic)}`;
     return (
       <>
         <Rico
-          frase={topic.leader ? T.lider : T.sinVotos}
+          frase={category.leader ? T.lider : T.sinVotos}
           con={{
-            lider: <strong>{topic.leader ? displayName(topic.leader) : ""}</strong>,
-            ranking: <Enlace href={href}>{topic.title}</Enlace>,
+            lider: <strong>{category.leader ? displayName(category.leader) : ""}</strong>,
+            topic: <Enlace href={href}>{category.title}</Enlace>,
           }}
         />
-        {topic.rankings > 1 && <>{t.comun.punto}{t.comun.rankings(topic.rankings)}</>}
+        {category.topics > 1 && <>{t.comun.punto}{t.comun.topics(category.topics)}</>}
         {row.leaves_at ? <> <CuentaAtras leavesAt={row.leaves_at} /></> : null}
       </>
     );
@@ -123,7 +123,7 @@ export default function GrandRanking({ home, projectAccount, costUnit, priceScal
   return (
     <>
       <VoteArena
-        community={home.community} ranking={home.ranking} title={home.title ?? ""}
+        galaxy={home.galaxy} topic={home.topic} title={home.title ?? ""}
         rows={home.rows} season={home.season ?? null} seasonEndsAt={home.season_ends_at} projectAccount={projectAccount}
         costUnit={costUnit} priceScale={priceScale} cooldownSeconds={cooldownSeconds} maxPaid={maxPaid}
         heading={home.title ?? T.tituloDeRespaldo}

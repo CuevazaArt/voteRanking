@@ -61,7 +61,7 @@ export function hallar(piezas: { slug: string; nombre: string }[], texto: string
   if (!texto.trim()) return null;
   const cual = idiomaDe(idioma);
   const indice = indexar(piezas.map((p) => ({
-    id: p.slug, kind: "candidato", slug: p.slug, nombres: CODIGOS.map((c) => (c === cual || c === "en" ? p.nombre : "")),
+    id: p.slug, kind: "candidate", slug: p.slug, nombres: CODIGOS.map((c) => (c === cual || c === "en" ? p.nombre : "")),
   })));
   return buscar(indice, texto, cual).hallazgos[0]?.entrada.id ?? null;
 }

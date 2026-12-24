@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props) {
   const hilo = numero ? (await tarjeta(numero, idioma)).data : null;
   const robots = { index: false };
   if (!hilo) return { title: foro.tituloHilo, robots };
-  const description = foro.compartir.descripcion(hilo.ranking?.title ?? "");
+  const description = foro.compartir.descripcion(hilo.topic?.title ?? "");
   const image = {
     url: conIdioma(idioma, `/forum/thread/${hilo.id}/image`), width: 1200, height: 630, alt: foro.compartir.alt(hilo.title),
   };

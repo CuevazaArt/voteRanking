@@ -42,11 +42,11 @@ export const PAGINAS_MUDADAS = [
   ["red", "galaxy"],
   ["network", "galaxy"],
   ["teatro", "theater"],
-  ["voto/:community/:ranking/:candidate/imagen", "vote/:community/:ranking/:candidate/image"],
-  ["voto/:community/:ranking/:candidate", "vote/:community/:ranking/:candidate"],
-  ["r/:community/:ranking/comentario/:id/imagen", "r/:community/:ranking/comment/:id/image"],
-  ["r/:community/:ranking/comentario/:id", "r/:community/:ranking/comment/:id"],
-  ["r/:community/:ranking/imagen", "r/:community/:ranking/image"],
+  ["voto/:galaxy/:topic/:candidate/imagen", "vote/:galaxy/:topic/:candidate/image"],
+  ["voto/:galaxy/:topic/:candidate", "vote/:galaxy/:topic/:candidate"],
+  ["r/:galaxy/:topic/comentario/:id/imagen", "r/:galaxy/:topic/comment/:id/image"],
+  ["r/:galaxy/:topic/comentario/:id", "r/:galaxy/:topic/comment/:id"],
+  ["r/:galaxy/:topic/imagen", "r/:galaxy/:topic/image"],
 ];
 
 // Las carpetas de archivos sueltos (dibujos, logotipos, íconos) también se

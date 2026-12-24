@@ -25,7 +25,7 @@ export async function generateMetadata({ params, searchParams }: { params: Param
 }
 
 // The Galaxy, el mapa por niveles (docs/GALAXIA.md): la dirección dice qué se mira
-// (?at=node:12&show=ranking&page=2), así que cada vista se puede compartir, el
+// (?at=node:12&show=topic&page=2), así que cada vista se puede compartir, el
 // botón Atrás funciona y sin JavaScript queda la lista con los mismos enlaces.
 // Al navegador solo viaja el pedazo que se ve, no la red entera.
 export default async function NetworkPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
@@ -52,7 +52,7 @@ export default async function NetworkPage({ params, searchParams }: { params: Pa
   // Cada relación es una frase del idioma ("{a} {r:pertenece a} {b}"); una
   // relación que el diccionario no conoce se muestra con su nombre tal cual.
   const frases: Record<string, string> = t.relaciones;
-  const paginaDelRanking = (n: NodoDeVista) => `/r/${encodeURIComponent(n.comunidad ?? "")}/${encodeURIComponent(n.slug)}`;
+  const paginaDelTema = (n: NodoDeVista) => `/r/${encodeURIComponent(n.galaxia ?? "")}/${encodeURIComponent(n.slug)}`;
   const aqui = { centro: vista.centro, tipos, soloActivos };
   const cuantos = (vista.centro ? t.mapa.viendo : t.mapa.viendoTodo)(vista.desde, vista.hasta, vista.total);
   const enlaceA = (n: NodoDeVista) => (
@@ -75,7 +75,7 @@ export default async function NetworkPage({ params, searchParams }: { params: Pa
       <DemoNotice show={demo} />
       <section className="card mapa" aria-labelledby="grafo-titulo">
         <h2 id="grafo-titulo">{t.mapa.titulo}</h2>
-        <p className="summary">{t.mapa.resumen(red.totales.nodos, red.totales.rankings, red.totales.relaciones)}</p>
+        <p className="summary">{t.mapa.resumen(red.totales.nodos, red.totales.topics, red.totales.relaciones)}</p>
         <SearchBox mapa />
         {quien && (
           <nav aria-label={t.mapa.camino} className="breadcrumb">
@@ -101,8 +101,8 @@ export default async function NetworkPage({ params, searchParams }: { params: Pa
                 {quien.votos ? `${punto}${t.mapa.votosRecientes(quien.votos)}` : quien.brillo ? `${punto}${t.mapa.activos}` : ""}
               </small>
             </p>
-            {quien.kind === "ranking" && <Enlace href={paginaDelRanking(quien)} className="button-link">{t.mapa.abrirRanking}</Enlace>}
-            {quien.kind === "candidato" && (
+            {quien.kind === "topic" && <Enlace href={paginaDelTema(quien)} className="button-link">{t.mapa.abrirTema}</Enlace>}
+            {quien.kind === "candidate" && (
               <Enlace href={`/search?q=${encodeURIComponent(quien.nombre)}`}>{t.mapa.verDondeCompite}</Enlace>
             )}
           </div>
@@ -125,7 +125,7 @@ export default async function NetworkPage({ params, searchParams }: { params: Pa
       <section className="card" aria-labelledby="lista-titulo">
         <h2 id="lista-titulo">{t.lista.titulo}</h2>
         <p className="summary">{t.lista.resumen}</p>
-        <h3>{quien ? t.lista.alrededor(quien.nombre) : t.lista.porComunidad}</h3>
+        <h3>{quien ? t.lista.alrededor(quien.nombre) : t.lista.porGalaxia}</h3>
         {quien ? (
           <ul className="edges">
             {vista.nodos.filter((n) => n.padre === quien.id).map((n) => (

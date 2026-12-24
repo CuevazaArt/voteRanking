@@ -20,7 +20,7 @@ export const PIEZAS: readonly IdDePieza[] = REGLAS.pieces.map((p) => p.id);
 /** Las ramas, en el orden en que se muestran. La raíz va aparte. */
 export const RAMAS = ["explore", "back", "community", "return"] as const;
 
-export type RankingDeMision = { community: string; community_name: string; ranking: string; title: string };
+export type TemaDeMision = { galaxy: string; galaxy_name: string; topic: string; title: string };
 export type Pieza = {
   piece: IdDePieza; branch: Rama; after: IdDePieza | null;
   steps: number;
@@ -30,16 +30,16 @@ export type Pieza = {
   /** 0: todavía nada. De 1 en adelante: sus etapas, que no son las mismas en cada pieza (de 4 a 9). */
   stage: number;
   next: { stage: number; at: number; missing: number } | null;
-  reached: { stage: number; at: string; ranking: RankingDeMision | null }[];
+  reached: { stage: number; at: string; topic: TemaDeMision | null }[];
 };
-export type SelloDeRanking = RankingDeMision & {
+export type SelloDeTema = TemaDeMision & {
   first_vote: string; last_vote: string; votes: number; candidate: string; name: string; season: number;
 };
 export type SelloDeTemporada = {
   season: number;
   /** El día en que cerró ("2027-03-01"): así se pide su imagen. */
   closed: string;
-  ends_at: string; rankings: number; votes: number;
+  ends_at: string; topics: number; votes: number;
   /** La etapa de cada pieza ese día. */
   shelf: Partial<Record<IdDePieza, number>>;
 };
@@ -48,7 +48,7 @@ export type Misiones = {
   party: { starts_at: string; ends_at: string; on: boolean } | null;
   /** Cuándo cierra la temporada en curso: ese día llega el siguiente sello. */
   season_ends_at: string | null;
-  stamps: SelloDeRanking[];
+  stamps: SelloDeTema[];
   seasons: SelloDeTemporada[];
   banned: boolean;
 };
@@ -120,19 +120,19 @@ export function crecieron(antes: Etapas | null, piezas: readonly Pieza[]): Pieza
 
 // ---- Compartir ----
 
-/** El ranking que hizo llegar la pieza a su etapa de hoy. */
-export const rankingDe = (p: Pieza): RankingDeMision | null =>
-  p.reached.find((r) => r.stage === p.stage)?.ranking ?? null;
+/** El tema que hizo llegar la pieza a su etapa de hoy. */
+export const temaDe = (p: Pieza): TemaDeMision | null =>
+  p.reached.find((r) => r.stage === p.stage)?.topic ?? null;
 
 /**
- * A dónde lleva el enlace de una pieza: al ranking que la hizo crecer, para
+ * A dónde lleva el enlace de una pieza: al tema que la hizo crecer, para
  * que quien llegue pueda votar ahí. Con el voto oculto no se nombra ningún
- * ranking, porque diría dónde votó: lleva a la página de las misiones.
+ * tema, porque diría dónde votó: lleva a la página de las misiones.
  * `piece` dice qué logro trajo la visita.
  */
 export function destinoDeLaPieza(p: Pieza, oculto: boolean): string {
-  const r = oculto ? null : rankingDe(p);
-  const pagina = r ? `/r/${encodeURIComponent(r.community)}/${encodeURIComponent(r.ranking)}` : "/missions";
+  const r = oculto ? null : temaDe(p);
+  const pagina = r ? `/r/${encodeURIComponent(r.galaxy)}/${encodeURIComponent(r.topic)}` : "/missions";
   return `${pagina}?piece=${p.piece}`;
 }
 

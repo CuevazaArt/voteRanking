@@ -24,12 +24,12 @@ const CELULAR: BrowserContextOptions = {
   viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: "reduce",
 };
 
-// [id, clase, nombre corto, nombres en los seis idiomas, comunidad, enlaces]
+// [id, clase, nombre corto, nombres en los seis idiomas, galaxia, enlaces]
 const NOMBRES = { v: 1, items: [
-  ["node:1", "comunidad", "science", ["Science and the cosmos", "Ciencia y cosmos", "", "", "", ""], "", []],
-  ["node:2", "categoria", "astronomy", ["Astronomy", "Astronomía", "", "", "", ""], "", []],
-  ["node:3", "categoria", "chemistry", ["Chemistry", "Química", "", "", "", ""], "", []],
-  ["node:4", "candidato", "saturn", ["Saturn", "Saturno", "", "", "", ""], "", []],
+  ["node:1", "galaxy", "science", ["Science and the cosmos", "Ciencia y cosmos", "", "", "", ""], "", []],
+  ["node:2", "category", "astronomy", ["Astronomy", "Astronomía", "", "", "", ""], "", []],
+  ["node:3", "category", "chemistry", ["Chemistry", "Química", "", "", "", ""], "", []],
+  ["node:4", "candidate", "saturn", ["Saturn", "Saturno", "", "", "", ""], "", []],
 ] };
 
 let servidor: ChildProcess | null = null;
@@ -60,11 +60,11 @@ async function abrir(idioma: "en" | "es", vista: BrowserContextOptions) {
     if (camino === "me") {
       return route.fulfill({ json: { member: { address: "rAdminDePruebaXXXXXXXXXXXXXXXXXXXX", role: "admin", muted_until: null } } });
     }
-    if (camino === "rankings" && pedido.method() === "POST") {
+    if (camino === "topics" && pedido.method() === "POST") {
       const cuerpo = pedido.postDataJSON();
       mandados.push(cuerpo);
       return route.fulfill({ status: 201, json: {
-        ranking: { community: cuerpo.galaxy ?? "science", slug: cuerpo.slug, title: cuerpo.title, stage: "nomination" } } });
+        topic: { galaxy: cuerpo.galaxy ?? "science", slug: cuerpo.slug, title: cuerpo.title, stage: "proposal" } } });
     }
     if (camino === "sanctions") return route.fulfill({ json: { clusters: [], sanctions: [], blacklist: [], funders_pending: 0, min_cluster: 3 } });
     if (["threads", "moderation/queue", "moderation/log", "team"].includes(camino)) return route.fulfill({ json: [] });

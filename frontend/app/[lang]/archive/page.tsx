@@ -7,7 +7,7 @@ import Rico from "@/components/Rico";
 import { fetchHome, fetchPastVotes } from "@/lib/api";
 import { displayName, pretty } from "@/lib/explorer";
 import { alternativas, conIdioma, idiomaDe, textos, type Textos } from "@/lib/i18n";
-import { colorEn, colorFor, coloresDeRanking } from "@/lib/palette";
+import { colorEn, colorFor, coloresDeTema } from "@/lib/palette";
 import {
   consultaDelLector, enlaceDelHistorico, ganadores, hayPasado, leerConsulta, paginaDelResultado, parteDelPrimero,
   RUTA_DEL_HISTORICO,
@@ -15,11 +15,11 @@ import {
 import { withPlaces } from "@/lib/places";
 import { idiomaDeRegion } from "@/lib/regiones";
 import { idiomaOriginal } from "@/lib/traduccion";
-import type { ArchivedRanking, PastResult, PastVotes } from "@/lib/types";
+import type { ArchivedTopic, PastResult, PastVotes } from "@/lib/types";
 
 // Todas las votaciones que ya terminaron (docs/HISTORICO.md): el orden final
-// de cada ranking en cada temporada, tal como se guardó al cerrar, y los
-// rankings archivados. Todo son enlaces y un formulario normal: funciona sin
+// de cada tema en cada temporada, tal como se guardó al cerrar, y los
+// temas archivados. Todo son enlaces y un formulario normal: funciona sin
 // JavaScript.
 
 type Params = Promise<{ lang: string }>;
@@ -31,8 +31,8 @@ export async function generateMetadata({ params }: { params: Params }) {
   return { title: t.titulo, description: t.descripcion, alternates: { languages: alternativas(RUTA_DEL_HISTORICO) } };
 }
 
-const paginaDe = (community: string, ranking: string) =>
-  `/r/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}`;
+const paginaDe = (galaxy: string, topic: string) =>
+  `/r/${encodeURIComponent(galaxy)}/${encodeURIComponent(topic)}`;
 
 export default async function PastVotesPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { lang } = await params;
@@ -58,17 +58,17 @@ export default async function PastVotesPage({ params, searchParams }: { params: 
     );
   }
 
-  const { season, community, ranking, page } = consulta;
-  const unoSolo = Boolean(community && ranking);
+  const { season, galaxy, topic, page } = consulta;
+  const unoSolo = Boolean(galaxy && topic);
   const paginas = Math.ceil(data.total / Math.max(1, data.limit));
-  const titulo = unoSolo ? data.results[0]?.title ?? pretty(ranking!) : "";
+  const titulo = unoSolo ? data.results[0]?.title ?? pretty(topic!) : "";
   return (
     <>
       {cabeza}
       <DemoNotice show={demo} />
       {unoSolo ? (
         <p className="talk-about">
-          <Rico frase={t.vida} con={{ ranking: <Enlace href={paginaDe(community!, ranking!)}>{titulo}</Enlace> }} />{" "}
+          <Rico frase={t.vida} con={{ topic: <Enlace href={paginaDe(galaxy!, topic!)}>{titulo}</Enlace> }} />{" "}
           <Enlace href={RUTA_DEL_HISTORICO}>{t.verTodo}</Enlace>
         </p>
       ) : (
@@ -77,20 +77,20 @@ export default async function PastVotesPage({ params, searchParams }: { params: 
             <ul className="chips">
               {data.periods.map((p) => (
                 <li key={p.period}>
-                  <Enlace className="chip" href={enlaceDelHistorico({ season: p.period, community })}
+                  <Enlace className="chip" href={enlaceDelHistorico({ season: p.period, galaxy })}
                           aria-current={p.period === data.period ? "page" : undefined}>{t.temporada(p.number)}</Enlace>
                 </li>
               ))}
             </ul>
           </nav>
-          {data.communities.length > 1 && (
+          {data.galaxies.length > 1 && (
             <form action={conIdioma(idiomaDe(lang), RUTA_DEL_HISTORICO)} className="past-topic">
               {data.period && <input type="hidden" name="season" value={data.period} />}
               <label htmlFor="tema-pasado">{t.tema}</label>
-              <select id="tema-pasado" name="community" defaultValue={community ?? ""}>
+              <select id="tema-pasado" name="galaxy" defaultValue={galaxy ?? ""}>
                 <option value="">{t.todosLosTemas}</option>
-                {data.communities.map((c) => (
-                  <option key={c.community} value={c.community}>{c.community_name ?? pretty(c.community)}</option>
+                {data.galaxies.map((c) => (
+                  <option key={c.galaxy} value={c.galaxy}>{c.galaxy_name ?? pretty(c.galaxy)}</option>
                 ))}
               </select>
               <button type="submit" className="secondary">{t.filtrar}</button>
@@ -103,19 +103,19 @@ export default async function PastVotesPage({ params, searchParams }: { params: 
       {data.results.length > 0 && (
         <ol className="past-list">
           {data.results.map((r) => (
-            <li key={`${r.community}/${r.ranking}/${r.season}`}><Resultado r={r} todos={todos} conHermanas={!unoSolo} /></li>
+            <li key={`${r.galaxy}/${r.topic}/${r.season}`}><Resultado r={r} todos={todos} conHermanas={!unoSolo} /></li>
           ))}
         </ol>
       )}
       {paginas > 1 && (
         <nav aria-label={t.paginas} className="past-pages">
-          {page > 1 && <Enlace className="button-link" href={enlaceDelHistorico({ season, community, ranking, page: page - 1 })}>{t.anteriores}</Enlace>}
+          {page > 1 && <Enlace className="button-link" href={enlaceDelHistorico({ season, galaxy, topic, page: page - 1 })}>{t.anteriores}</Enlace>}
           <span>{todos.comun.numero(page)} / {todos.comun.numero(paginas)}</span>
-          {page < paginas && <Enlace className="button-link" href={enlaceDelHistorico({ season, community, ranking, page: page + 1 })}>{t.siguientes}</Enlace>}
+          {page < paginas && <Enlace className="button-link" href={enlaceDelHistorico({ season, galaxy, topic, page: page + 1 })}>{t.siguientes}</Enlace>}
         </nav>
       )}
       <p className="note">{t.notaHuella}</p>
-      {data.running && <p className="note">{t.enCurso(data.running.number, data.running.rankings, data.running.votes)}</p>}
+      {data.running && <p className="note">{t.enCurso(data.running.number, data.running.topics, data.running.votes)}</p>}
       {!unoSolo && <Archivados lista={data.archived} todos={todos} />}
     </>
   );
@@ -125,7 +125,7 @@ export default async function PastVotesPage({ params, searchParams }: { params: 
 async function temporadaDeLaPortada(lang: string): Promise<PastVotes["running"]> {
   const { data, demo } = await fetchHome(lang);
   if (demo || !data.season || !data.season_starts_at || !data.season_ends_at) return null;
-  return { number: data.season, starts_at: data.season_starts_at, ends_at: data.season_ends_at, rankings: 0, votes: 0 };
+  return { number: data.season, starts_at: data.season_starts_at, ends_at: data.season_ends_at, topics: 0, votes: 0 };
 }
 
 function TodaviaNada({ curso, t }: { curso: PastVotes["running"]; t: Textos["historico"] }) {
@@ -143,8 +143,8 @@ function TodaviaNada({ curso, t }: { curso: PastVotes["running"]; t: Textos["his
         <h2 id="todavia-nada">{t.vacio.titulo}</h2>
         {curso && <p className="past-when"><Rico frase={t.vacio.cierra(curso.number)} con={{ fecha: <Fecha iso={curso.ends_at} /> }} /></p>}
         <p>{t.vacio.guarda}</p>
-        <p><Rico frase={t.vacio.votar} con={{ rankings: (texto) => <Enlace href="/#rankings">{texto}</Enlace> }} /></p>
-        {curso && curso.rankings > 0 && <p className="note">{t.enCurso(curso.number, curso.rankings, curso.votes)}</p>}
+        <p><Rico frase={t.vacio.votar} con={{ topics: (texto) => <Enlace href="/#topics">{texto}</Enlace> }} /></p>
+        {curso && curso.topics > 0 && <p className="note">{t.enCurso(curso.number, curso.topics, curso.votes)}</p>}
       </div>
     </section>
   );
@@ -152,15 +152,15 @@ function TodaviaNada({ curso, t }: { curso: PastVotes["running"]; t: Textos["his
 
 function Resultado({ r, todos, conHermanas }: { r: PastResult; todos: Textos; conHermanas: boolean }) {
   const t = todos.historico;
-  const col = todos.ranking.grafica.columnas;
+  const col = todos.topic.grafica.columnas;
   const filas = withPlaces(r.rows);
-  const colores = coloresDeRanking(filas.map((f) => f.candidate));
+  const colores = coloresDeTema(filas.map((f) => f.candidate));
   const primeros = ganadores(filas);
-  const id = `res-${r.community}-${r.ranking}-${r.season}`;
+  const id = `res-${r.galaxy}-${r.topic}-${r.season}`;
   return (
-    <article className="past-card" aria-labelledby={id} style={{ "--accent": colorFor(r.community) } as CSSProperties}>
+    <article className="past-card" aria-labelledby={id} style={{ "--accent": colorFor(r.galaxy) } as CSSProperties}>
       <p className="eyebrow">
-        {r.community_name ?? pretty(r.community)}
+        {r.galaxy_name ?? pretty(r.galaxy)}
         {r.region_name && <>{todos.comun.punto}<span lang={idiomaDeRegion(r.region ?? "") ?? undefined}>{r.region_name}</span></>}
         {todos.comun.punto}{t.temporada(r.season)}
       </p>
@@ -217,7 +217,7 @@ function Resultado({ r, todos, conHermanas }: { r: PastResult; todos: Textos; co
           </Enlace>
         )}
         {conHermanas && (
-          <Enlace href={enlaceDelHistorico({ community: r.community, ranking: r.ranking })}>
+          <Enlace href={enlaceDelHistorico({ galaxy: r.galaxy, topic: r.topic })}>
             {t.susTemporadas}<span className="sr-only">: {r.title}</span>
           </Enlace>
         )}
@@ -226,7 +226,7 @@ function Resultado({ r, todos, conHermanas }: { r: PastResult; todos: Textos; co
   );
 }
 
-function Archivados({ lista, todos }: { lista: ArchivedRanking[]; todos: Textos }) {
+function Archivados({ lista, todos }: { lista: ArchivedTopic[]; todos: Textos }) {
   const t = todos.historico.archivados;
   return (
     <section aria-labelledby="archivados" className="past-archived">
@@ -235,10 +235,10 @@ function Archivados({ lista, todos }: { lista: ArchivedRanking[]; todos: Textos 
       {lista.length > 0 && (
         <ul className="tiles">
           {lista.map((a) => (
-            <li key={`${a.community}/${a.ranking}`} className="tile">
-              <Enlace className="tile-link" href={paginaDe(a.community, a.ranking)}>
+            <li key={`${a.galaxy}/${a.topic}`} className="tile">
+              <Enlace className="tile-link" href={paginaDe(a.galaxy, a.topic)}>
                 <span className="tile-title" lang={idiomaOriginal(a, "title")}>{a.title}</span>
-                <span className="tile-meta">{a.community_name ?? pretty(a.community)}{a.region_name && `${todos.comun.punto}${a.region_name}`}</span>
+                <span className="tile-meta">{a.galaxy_name ?? pretty(a.galaxy)}{a.region_name && `${todos.comun.punto}${a.region_name}`}</span>
                 <span className="tile-meta"><Rico frase={t.desde} con={{ fecha: <Fecha iso={a.archived_at} hora={false} /> }} /></span>
                 <span className="tile-meta">
                   {a.leader ? <><Rico frase={t.lider} con={{ nombre: <strong>{a.leader.name ?? pretty(a.leader.candidate)}</strong> }} />{todos.comun.punto}{todos.comun.votos(a.votes)}</> : t.sinVotos}

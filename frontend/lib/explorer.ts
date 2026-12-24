@@ -199,12 +199,12 @@ export function positionSeries(history: History, until: number): Map<string, [nu
 }
 
 /**
- * El radar con el eje del ranking general nombrado en el idioma de la página.
+ * El radar con el eje del tema principal nombrado en el idioma de la página.
  * El lector llama "General" a ese eje (el que no tiene dimensión); los nombres
  * de las dimensiones son contenido de la base y se dejan como vienen.
  */
-export function radarEnIdioma(radar: Radar, general: string): Radar {
-  return { ...radar, axes: radar.axes.map((eje) => (eje.dimension === null ? { ...eje, label: general } : eje)) };
+export function radarEnIdioma(radar: Radar, principal: string): Radar {
+  return { ...radar, axes: radar.axes.map((eje) => (eje.dimension === null ? { ...eje, label: principal } : eje)) };
 }
 
 /** Cuánto subió (positivo) o bajó cada candidato en la historia dada. */
@@ -230,18 +230,17 @@ export function shares(rows: { votes: number }[]): number[] {
 
 export type CatalogForSearch = {
   nodes: { kind: string; kind_name?: string; slug: string; name: string }[];
-  rankings: {
-    community: string;
-    community_name?: string;
-    ranking: string;
+  topics: {
+    galaxy: string;
+    galaxy_name?: string;
+    topic: string;
     title: string;
     dimension?: string | null;
     dimension_name?: string | null;
-    general?: string | null;
-    // Rankings hermanos por región (docs/REGIONES.md).
+    main?: string | null;
+    // Temas hermanos por región (docs/REGIONES.md).
     region?: string | null;
     region_name?: string | null;
-    group?: string | null;
     is_group?: boolean;
     candidates: string[];
     rows: RankingRow[];
@@ -253,7 +252,7 @@ export type CatalogForSearch = {
 /** Lo mismo que /search del lector, sobre un catálogo en memoria. */
 export function searchCatalog(catalog: CatalogForSearch, query: string, limit = 20): SearchResult {
   const q = fold(query);
-  const empty: SearchResult = { query, rankings: [], candidates: [], nodes: [] };
+  const empty: SearchResult = { query, topics: [], candidates: [], nodes: [] };
   if (!q) return empty;
   const has = (...texts: (string | null | undefined)[]) => texts.some((t) => t && fold(t).includes(q));
   const starts = (...texts: (string | null | undefined)[]) => texts.some((t) => t && fold(t).startsWith(q));
@@ -263,60 +262,60 @@ export function searchCatalog(catalog: CatalogForSearch, query: string, limit = 
       .sort((a, b) => Number(b.prefix) - Number(a.prefix) || a.i - b.i)
       .map(({ item }) => item);
 
-  const rankings = byPrefix(
-    catalog.rankings.filter((r) =>
-      has(r.title, r.ranking, r.community, r.community_name, r.dimension_name, r.region_name),
-    ).sort((a, b) => Number(Boolean(a.general)) - Number(Boolean(b.general))),
-    (r) => [r.title, r.ranking],
+  const topics = byPrefix(
+    catalog.topics.filter((r) =>
+      has(r.title, r.topic, r.galaxy, r.galaxy_name, r.dimension_name, r.region_name),
+    ).sort((a, b) => Number(Boolean(a.dimension)) - Number(Boolean(b.dimension))),
+    (r) => [r.title, r.topic],
   ).slice(0, limit);
 
   const nodes = byPrefix(
     catalog.nodes.filter((n) => has(n.name, n.slug)).sort(
-      (a, b) => Number(b.kind === "candidato") - Number(a.kind === "candidato") || a.name.localeCompare(b.name, "es"),
+      (a, b) => Number(b.kind === "candidate") - Number(a.kind === "candidate") || a.name.localeCompare(b.name, "es"),
     ),
     (n) => [n.name, n.slug],
   ).slice(0, limit);
 
   const placesOf = (slug: string) =>
-    catalog.rankings
+    catalog.topics
       .filter((r) => r.candidates.includes(slug))
-      .sort((a, b) => Number(Boolean(a.general)) - Number(Boolean(b.general)))
+      .sort((a, b) => Number(Boolean(a.dimension)) - Number(Boolean(b.dimension)))
       .map((r) => {
         const row = r.rows.find((x) => x.candidate === slug);
         return {
-          community: r.community, ranking: r.ranking, title: r.title,
+          galaxy: r.galaxy, topic: r.topic, title: r.title,
           position: row?.position ?? null, votes: row?.votes ?? null,
         };
       });
 
   const dentroDe = loDeDentro(catalog.edges ?? []);
-  // Los rankings que cuelgan de un nodo y, si no es comunidad, donde compite lo que hay dentro.
-  const rankingsDe = (n: { kind: string; slug: string }) => {
-    const dentro = n.kind === "comunidad" ? [] : dentroDe(n.slug);
-    return catalog.rankings.filter(
-      (r) => r.community === n.slug || r.dimension === n.slug || r.candidates.some((c) => dentro.includes(c)),
+  // Los temas que cuelgan de un nodo y, si no es galaxia, donde compite lo que hay dentro.
+  const temasDe = (n: { kind: string; slug: string }) => {
+    const dentro = n.kind === "galaxy" ? [] : dentroDe(n.slug);
+    return catalog.topics.filter(
+      (r) => r.galaxy === n.slug || r.dimension === n.slug || r.candidates.some((c) => dentro.includes(c)),
     ).length;
   };
 
   return {
     query,
-    rankings: rankings.map(({ candidates: _c, rows: _r, ...rest }) => rest),
+    topics: topics.map(({ candidates: _c, rows: _r, ...rest }) => rest),
     candidates: nodes
-      .filter((n) => n.kind === "candidato" || placesOf(n.slug).length)
-      .map((n) => ({ ...n, rankings: placesOf(n.slug) })),
+      .filter((n) => n.kind === "candidate" || placesOf(n.slug).length)
+      .map((n) => ({ ...n, topics: placesOf(n.slug) })),
     nodes: nodes
-      .filter((n) => n.kind !== "candidato" && !placesOf(n.slug).length)
+      .filter((n) => n.kind !== "candidate" && !placesOf(n.slug).length)
       .map((n) => ({
         ...n,
-        rankings: rankingsDe(n),
+        topics: temasDe(n),
       })),
   };
 }
 
 // ---- Accesibilidad ----
 
-/** Una frase que resume un ranking, para lectores de pantalla. */
-export function describeRanking(rows: RankingRow[], view: View, t: SummaryTexts): string {
+/** Una frase que resume un tema, para lectores de pantalla. */
+export function describeTopic(rows: RankingRow[], view: View, t: SummaryTexts): string {
   if (!rows.length) return t.vacio;
   const total = rows.reduce((sum, r) => sum + r.votes, 0);
   const alltime = view === "alltime";

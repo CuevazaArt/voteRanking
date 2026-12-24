@@ -1,7 +1,7 @@
-// Comentarios en cada ranking (docs/COMENTARIOS.md): tipos y cuentas pequeñas
+// Comentarios en cada tema (docs/COMENTARIOS.md): tipos y cuentas pequeñas
 // que no dependen de React. Se prueban en comentarios.test.ts.
 //
-// Un comentario es un mensaje del hilo de comentarios del ranking en el foro:
+// Un comentario es un mensaje del hilo de comentarios del tema en el foro:
 // hereda la sesión con la wallet, los reportes, ocultar sin borrar, retirar
 // lo propio y el botón Traducir.
 
@@ -11,14 +11,14 @@ export type Comentario = Post;
 
 /** Una página de comentarios, del más nuevo al más viejo. */
 export type PaginaDeComentarios = {
-  ranking: { community: string; slug: string; title: string };
+  topic: { galaxy: string; slug: string; title: string };
   /** El hilo del foro donde viven; null mientras nadie ha comentado. */
   thread_id: number | null;
   /** El equipo ocultó la sección entera. */
   hidden: boolean;
   /** El equipo cerró la sección: se lee, pero no se comenta. */
   locked: boolean;
-  /** false cuando el ranking ya se despidió. */
+  /** false cuando el tema ya se despidió. */
   open: boolean;
   /** Los comentarios visibles para todos (sin ocultos ni retirados). */
   count: number;
@@ -42,14 +42,14 @@ export type ComentarioCompartido = {
   created_at: string;
   author: string;
   author_role: Post["author_role"];
-  ranking: { community: string; slug: string; title: string };
+  topic: { galaxy: string; slug: string; title: string };
 };
 
 const parte = (s: string) => encodeURIComponent(s);
 
 /** La página propia de un comentario, sin idioma delante: "/r/planets/general/comentario/12". */
-export function rutaDeComentario(community: string, ranking: string, id: number): string {
-  return `/r/${parte(community)}/${parte(ranking)}/comment/${id}`;
+export function rutaDeComentario(galaxy: string, topic: string, id: number): string {
+  return `/r/${parte(galaxy)}/${parte(topic)}/comment/${id}`;
 }
 
 /** Una wallet abreviada, como se muestra en el foro: "rAbCdE…wXyZ". */

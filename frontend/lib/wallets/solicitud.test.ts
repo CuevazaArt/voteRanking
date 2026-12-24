@@ -62,9 +62,9 @@ function xaman() {
 
 const voto = (candidate = "mango", monto = 1): Pedido => ({
   tx: { TransactionType: "Payment", Amount: String(monto), k: candidate }, red: "TESTNET", cuenta: "rAna",
-  ranura: "voto", voto: { community: "flavors", ranking: "best-fruit", candidate, move: false }, monto,
+  ranura: "voto", voto: { galaxy: "flavors", topic: "best-fruit", candidate, move: false }, monto,
 });
-const otroTema = (): Pedido => ({ ...voto("zeus"), voto: { community: "classical-culture", ranking: "greatest-ancient-wonder", candidate: "zeus", move: false } });
+const otroTema = (): Pedido => ({ ...voto("zeus"), voto: { galaxy: "classical-culture", topic: "greatest-ancient-wonder", candidate: "zeus", move: false } });
 const pedir = (x: ReturnType<typeof xaman>, que = voto(), opciones: Opciones = {}) => pedirFirma(x.api, que, opciones);
 
 beforeEach(() => { olvidar("voto"); olvidar("apoyo"); });

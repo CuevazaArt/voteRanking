@@ -5,7 +5,7 @@ import { displayName } from "@/lib/explorer";
 import type { Radar } from "@/lib/types";
 import { GRAFICA } from "@/lib/verbena";
 
-// Cada candidato visto en el ranking general y en sus dimensiones: qué parte
+// Cada candidato visto en el Gran Ranking y en sus dimensiones: qué parte
 // de los votos tiene en cada una. Con menos de tres ejes, barras agrupadas.
 export default function RadarChart({ radar, colores }: { radar: Radar; colores?: Record<string, string> }) {
   const legend = { type: "scroll", bottom: 0, textStyle: { color: GRAFICA.textoTenue } };

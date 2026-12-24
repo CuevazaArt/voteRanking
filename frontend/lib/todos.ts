@@ -1,34 +1,34 @@
 // La cinta de todos los candidatos (docs/CINTA_DE_TODOS.md): todos los que
 // compiten en la plataforma en una sola fila, el mejor a la izquierda.
-// PROVISIONAL y solo para mirar: no es un voto y no cambia ningún ranking.
+// PROVISIONAL y solo para mirar: no es un voto y no cambia ningún tema.
 //
-// Los votos de un ranking no se comparan con los de otro: uno puede tener diez
+// Los votos de un tema no se comparan con los de otro: uno puede tener diez
 // veces más gente. Lo que se compara es la parte de los votos de SU ranking
 // que tiene cada candidato. Lógica pura, se prueba en todos.test.ts.
 import { displayName, pretty } from "./explorer.ts";
 import { IMAGENES } from "./imagenes.ts";
 import type { TodosLosCandidatos } from "./types.ts";
 
-/** Una pieza de la cinta: un candidato en un ranking. Quien compite en dos sale dos veces, una por cada uno. */
+/** Una pieza de la cinta: un candidato en un tema. Quien compite en dos sale dos veces, una por cada uno. */
 export type PiezaDeTodos = {
   id: string;
-  community: string;
-  ranking: string;
+  galaxy: string;
+  topic: string;
   titulo: string;
   candidate: string;
   nombre: string;
   votos: number;
-  /** Los votos de todo su ranking. */
+  /** Los votos de todo su tema. */
   total: number;
   /** Su lugar en la cinta: los que tienen la misma parte comparten lugar. null: todavía sin votos, o en espera. */
   lugar: number | null;
-  /** Tiene votos, pero su ranking no llega a MINIMO: va después de los que tienen lugar. */
+  /** Tiene votos, pero su tema no llega a MINIMO: va después de los que tienen lugar. */
   espera: boolean;
 };
 
 /**
- * Los votos que pide un ranking para que sus candidatos tomen lugar. Sin esto,
- * el único voto de un ranking pondría a su candidato en 100 %, arriba de todos.
+ * Los votos que pide un tema para que sus candidatos tomen lugar. Sin esto,
+ * el único voto de un tema pondría a su candidato en 100 %, arriba de todos.
  * Juan lo aprobó el 23 de diciembre de 2026.
  */
 export const MINIMO = 10;
@@ -39,14 +39,14 @@ const porParte = (a: PiezaDeTodos, b: PiezaDeTodos) => b.votos * Math.max(1, a.t
 /**
  * Todos en fila: de la parte más grande a la más chica. Con la misma parte va
  * antes quien juntó más votos (comparten lugar). Después, sin lugar, quienes
- * esperan a que su ranking junte MINIMO votos; al final, quienes no tienen.
+ * esperan a que su tema junte MINIMO votos; al final, quienes no tienen.
  */
-export function enFila(rankings: TodosLosCandidatos["rankings"]): PiezaDeTodos[] {
-  const piezas = rankings.flatMap((r) => {
+export function enFila(topics: TodosLosCandidatos["topics"]): PiezaDeTodos[] {
+  const piezas = topics.flatMap((r) => {
     const total = r.candidates.reduce((n, c) => n + c.votes, 0);
     return r.candidates.map((c): PiezaDeTodos => ({
-      id: `${r.community}/${r.ranking}/${c.candidate}`, community: r.community, ranking: r.ranking,
-      titulo: r.title ?? pretty(r.ranking), candidate: c.candidate, nombre: displayName(c), votos: c.votes, total, lugar: null,
+      id: `${r.galaxy}/${r.topic}/${c.candidate}`, galaxy: r.galaxy, topic: r.topic,
+      titulo: r.title ?? pretty(r.topic), candidate: c.candidate, nombre: displayName(c), votos: c.votes, total, lugar: null,
       espera: c.votes > 0 && total < MINIMO,
     }));
   });
@@ -61,13 +61,13 @@ export function enFila(rankings: TodosLosCandidatos["rankings"]): PiezaDeTodos[]
 }
 
 /** ¿Hay algo que ordenar? Sin ningún voto, la cinta enseña una muestra. */
-export const hayVotos = (rankings: TodosLosCandidatos["rankings"]) => rankings.some((r) => r.candidates.some((c) => c.votes > 0));
+export const hayVotos = (topics: TodosLosCandidatos["topics"]) => topics.some((r) => r.candidates.some((c) => c.votes > 0));
 
 /**
- * La muestra: rankings de los catálogos fundadores con votos INVENTADOS, para
+ * La muestra: temas de los catálogos fundadores con votos INVENTADOS, para
  * ver cómo se comporta la cinta. La página lo dice siempre que la enseña.
  */
-export const MUESTRA: TodosLosCandidatos["rankings"] = [
+export const MUESTRA: TodosLosCandidatos["topics"] = [
   de("dev-craft", "programmers-drink", "What is the programmer's official drink?",
     { coffee: ["Coffee", 41], tea: ["Tea", 37], "hot-chocolate": ["Hot chocolate", 12], mate: ["Mate", 9], water: ["Water", 6], horchata: ["Horchata", 0] }),
   de("science", "most-fascinating-planet", "What is the most fascinating planet?",
@@ -86,17 +86,17 @@ export const MUESTRA: TodosLosCandidatos["rankings"] = [
     { "great-pyramid-of-giza": ["The Great Pyramid of Giza", 3], "lighthouse-of-alexandria": ["The Lighthouse of Alexandria", 1], "hanging-gardens-of-babylon": ["The Hanging Gardens of Babylon", 1], "colossus-of-rhodes": ["The Colossus of Rhodes", 0] }),
 ];
 
-function de(community: string, ranking: string, title: string, candidatos: Record<string, [string, number]>) {
-  return { community, ranking, title, candidates: Object.entries(candidatos).map(([candidate, [name, votes]]) => ({ candidate, name, votes })) };
+function de(galaxy: string, topic: string, title: string, candidatos: Record<string, [string, number]>) {
+  return { galaxy, topic, title, candidates: Object.entries(candidatos).map(([candidate, [name, votes]]) => ({ candidate, name, votes })) };
 }
 
-/** Lo que el lector sabe de un ranking de la muestra: su título y sus nombres en el idioma de la página. */
-export type Conocido = { community: string; ranking: string; title?: string; nombres: Record<string, string> };
+/** Lo que el lector sabe de un tema de la muestra: su título y sus nombres en el idioma de la página. */
+export type Conocido = { galaxy: string; topic: string; title?: string; nombres: Record<string, string> };
 
 /** La muestra con los nombres de verdad, cuando se conocen. Los votos siguen siendo los inventados. */
-export function vestir(muestra: TodosLosCandidatos["rankings"], conocidos: readonly Conocido[]): TodosLosCandidatos["rankings"] {
+export function vestir(muestra: TodosLosCandidatos["topics"], conocidos: readonly Conocido[]): TodosLosCandidatos["topics"] {
   return muestra.map((r) => {
-    const suyo = conocidos.find((c) => c.community === r.community && c.ranking === r.ranking);
+    const suyo = conocidos.find((c) => c.galaxy === r.galaxy && c.topic === r.topic);
     if (!suyo) return r;
     return { ...r, title: suyo.title ?? r.title, candidates: r.candidates.map((c) => ({ ...c, name: suyo.nombres[c.candidate] ?? c.name })) };
   });
@@ -104,16 +104,16 @@ export function vestir(muestra: TodosLosCandidatos["rankings"], conocidos: reado
 
 /**
  * Muchos candidatos inventados, para probar la cinta con cientos o miles
- * (/ribbon?sample=1000). Van en rankings de ocho, con votos que siguen siempre
+ * (/ribbon?sample=1000). Van en temas de ocho, con votos que siguen siempre
  * la misma cuenta: hay empates y algunos sin votos, como en la vida real.
  */
-export function muestraGrande(n: number, nombre: (i: number) => string, titulo: (i: number) => string): TodosLosCandidatos["rankings"] {
+export function muestraGrande(n: number, nombre: (i: number) => string, titulo: (i: number) => string): TodosLosCandidatos["topics"] {
   const dibujos = Object.keys(IMAGENES);
   return Array.from({ length: Math.ceil(n / 8) }, (_, r) => ({
-    community: "sample", ranking: `sample-${r + 1}`, title: titulo(r + 1),
+    galaxy: "sample", topic: `sample-${r + 1}`, title: titulo(r + 1),
     candidates: Array.from({ length: Math.min(8, n - r * 8) }, (_, c) => {
       const i = r * 8 + c;
-      // Cada ranking reparte distinto: unos con un favorito claro, otros parejos.
+      // Cada tema reparte distinto: unos con un favorito claro, otros parejos.
       const votes = r % 11 === 10 ? 0 : Math.max(0, Math.round((180 + ((r * 37) % 260)) / (c + 1) ** (0.5 + ((r * 7) % 13) / 10) - (c === 7 ? 40 : 0)));
       return { candidate: dibujos[i % dibujos.length], name: nombre(i + 1), votes };
     }),

@@ -1,4 +1,4 @@
-// El estado del voto en la hoja, "Mis votos" con los 43 rankings y la
+// El estado del voto en la hoja, "Mis votos" con los 43 temas y la
 // invitación a la Sala del jurado, con la sesión abierta y en un navegador de
 // verdad (docs/PERMANENCIA.md). Como cuenta.test.ts, usa el sitio compilado con
 // su clave de Xaman; el lector y el puente contestan desde aquí.
@@ -52,12 +52,12 @@ const jwt = (sub: string) => {
   return `${parte({ alg: "RS256" })}.${parte({ sub, iat: ahora(), exp: ahora() + DIA, network_type: "TESTNET" })}.firma`;
 };
 
-// ---- Los rankings del catálogo de verdad, con votos inventados ----
+// ---- Los temas del catálogo de verdad, con votos inventados ----
 
 const nombre = (slug: string) => NODOS.get(slug)?.name ?? slug;
 const CIERRE = new Date(Date.now() + 66 * DIA * 1000).toISOString();
 const ABIERTOS = TEMAS.filter((r) => r.category).map((r, i) => ({
-  community: r.galaxy, community_name: nombre(r.galaxy), ranking: r.slug, title: r.title, status: "voting", season: 1,
+  galaxy: r.galaxy, galaxy_name: nombre(r.galaxy), topic: r.slug, title: r.title, status: "voting", season: 1,
   is_group: false, votes: Math.max(0, 14 - i), alltime_votes: Math.max(0, 14 - i),
   candidatos: r.candidates,
 }));
@@ -73,9 +73,9 @@ const estado = (gratis: string | null, { otros = {} as Record<string, number>, h
   };
 };
 
-/** Lo que manda el lector de un ranking donde ya votó. */
+/** Lo que manda el lector de un tema donde ya votó. */
 const votado = (r: (typeof ABIERTOS)[number], i: number) => ({
-  community: r.community, community_name: r.community_name, ranking: r.ranking, title: r.title, season: 1, season_ends_at: CIERRE,
+  galaxy: r.galaxy, galaxy_name: r.galaxy_name, topic: r.topic, title: r.title, season: 1, season_ends_at: CIERRE,
   last_vote: ahora() - 3600 * (i + 1), status: estado(r.candidatos[1], i === 0 ? { otros: { [r.candidatos[0]]: 1 } } : {}),
   rows: r.candidatos.map((c, n) => ({ candidate: c, name: nombre(c), votes: Math.max(0, 9 - 2 * n), position: n + 1, fans: 1, first_vote: 1 })),
 });
@@ -104,24 +104,24 @@ async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = f
     const camino = new URL(ruta.request().url()).pathname.replace("/api/forum/", "");
     const dar = (json: object) => ruta.fulfill({ json });
     if (camino === "me") return dar({ member: miembro, account: { single_signature: true, pay_permit: true, owner_votes: true } });
-    if (camino === "account/votes/wizards/most-powerful") {
+    if (camino === "account/votes/most-powerful") {
       if (tarda) await new Promise((listo) => setTimeout(listo, tarda));
       return dar(aqui);
     }
     if (camino === "account/votes") {
       const mios = ABIERTOS.slice(0, votados);
-      return dar({ wallet: ANA, chain: "xrpl-testnet", sanction: null, rankings: mios.map(votado), voted: mios.map(({ community, ranking }) => ({ community, ranking })) });
+      return dar({ wallet: ANA, chain: "xrpl-testnet", sanction: null, topics: mios.map(votado), voted: mios.map(({ galaxy, topic }) => ({ galaxy, topic })) });
     }
-    if (/^rankings\/.+\/defenses$/.test(camino)) return dar({ defenses: defensa ? [{ ...DEFENSA, candidate: ABIERTOS[0].candidatos[1], excerpt: "It was found in the Sun before anyone found it on Earth. No other element made that trip." }] : [] });
-    if (camino === "rankings/wizards/most-powerful/comments") {
+    if (/^topics\/.+\/defenses$/.test(camino)) return dar({ defenses: defensa ? [{ ...DEFENSA, candidate: ABIERTOS[0].candidatos[1], excerpt: "It was found in the Sun before anyone found it on Earth. No other element made that trip." }] : [] });
+    if (camino === "topics/most-powerful/comments") {
       return dar({
-        ranking: { community: "wizards", slug: "most-powerful", title: "" }, thread_id: 7, hidden: false, locked: false, open: true, count: 0, more: false,
+        topic: { galaxy: "wizards", slug: "most-powerful", title: "" }, thread_id: 7, hidden: false, locked: false, open: true, count: 0, more: false,
         max_length: 500, replies: true, comments: [], candidates: ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"].map((candidate) => ({ candidate })),
       });
     }
     return ruta.fulfill({ status: 404, json: { error: "not_found", detail: "" } });
   });
-  await contexto.route("http://localhost:8000/**", (ruta) => (new URL(ruta.request().url()).pathname === "/rankings"
+  await contexto.route("http://localhost:8000/**", (ruta) => (new URL(ruta.request().url()).pathname === "/topics"
     ? ruta.fulfill({ headers: CORS, json: ABIERTOS.map(({ candidatos: _, ...r }) => r) })
     : ruta.fulfill({ status: 404, headers: CORS, json: {} })));
   await contexto.route(/xumm\.app/, (ruta) => ruta.fulfill({ headers: CORS, json: { pong: true, sub: ANA, account: ANA } }));
@@ -260,7 +260,7 @@ for (const celular of [true, false]) {
       await pagina.getByRole("button", { name: `See all ${ABIERTOS.length - 4}` }).click();
       assert.equal(await pagina.locator(".por-votar .next-card").count(), ABIERTOS.length - 4);
       const primero = pagina.locator(".por-votar .next-card").first();
-      assert.equal(await primero.getAttribute("href"), `/en/r/${ABIERTOS[4].community}/${ABIERTOS[4].ranking}`);
+      assert.equal(await primero.getAttribute("href"), `/en/r/${ABIERTOS[4].galaxy}/${ABIERTOS[4].topic}`);
       await cumple(pagina, "main", `lo que falta (${donde})`);
     } finally {
       await contexto.close();
@@ -268,7 +268,7 @@ for (const celular of [true, false]) {
   });
 }
 
-test("con más de 30 rankings votados la lista no se corta y se sigue sabiendo cuántos faltan", async () => {
+test("con más de 30 temas votados la lista no se corta y se sigue sabiendo cuántos faltan", async () => {
   const { contexto, pagina } = await visita({ votados: 40, ancho: 320 });
   try {
     await pagina.goto(`${SITIO}/en/my-votes`, { waitUntil: "networkidle" });

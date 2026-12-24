@@ -1,9 +1,9 @@
 // La disputa que cuenta el teatro de la portada, armada con datos reales.
 //
 // Se hace en dos pasos para no pedir de más al lector:
-//  1. `preferida` elige, entre los rankings en tendencia (que la portada ya
+//  1. `preferida` elige, entre los temas en tendencia (que la portada ya
 //     pide), el que parece más reñido. No pide nada nuevo.
-//  2. Para ese único ranking se piden su tabla y su historia de posiciones, y
+//  2. Para ese único tema se piden su tabla y su historia de posiciones, y
 //     `armaDisputa` arma la serie de votos día por día y decide si merece la
 //     fiesta completa o un estado tranquilo (`estadoDe`).
 //
@@ -71,7 +71,7 @@ export type CandidatoEnEscena = {
 };
 
 /** Lo que recibe el dibujo del teatro (lib/teatro/escenario.ts). `cierre`: el último día, AAAA-MM-DD en UTC. */
-export type Contienda = { comunidad: string; ranking: string; cierre: string; candidatos: CandidatoEnEscena[] };
+export type Contienda = { galaxia: string; topic: string; cierre: string; candidatos: CandidatoEnEscena[] };
 
 export type Resumen = {
   lider: CandidatoEnEscena;
@@ -87,8 +87,8 @@ export type Estado = "fiesta" | "calma";
 export type EnLaCinta = { id: string; nombre: string; color: string; votos: number };
 
 export type Disputa = {
-  community: string;
-  ranking: string;
+  galaxy: string;
+  topic: string;
   estado: Estado;
   contienda: Contienda;
   /** Lo que se escribe debajo del escenario, ya contado. */
@@ -114,7 +114,7 @@ function cercania(lider: number, segundo: number): number {
 }
 
 /**
- * El ranking en tendencia que parece más reñido, con lo que ya trae la
+ * El tema en tendencia que parece más reñido, con lo que ya trae la
  * tendencia: votos recientes x (1 + cambió el líder) x cercanía del podio.
  * null si ninguno tiene dos candidatos con votos.
  */
@@ -212,7 +212,7 @@ function colorea(ids: string[], colorDe: (id: string) => string, paleta: readonl
 }
 
 /**
- * La disputa completa de un ranking. null si no hay dos candidatos con votos
+ * La disputa completa de un tema. null si no hay dos candidatos con votos
  * (sin pelea no hay nada que contar).
  */
 export function armaDisputa(
@@ -230,8 +230,8 @@ export function armaDisputa(
   const series = serieDiaria(history, ids, ahora, criterio.dias, new Map(escena.map((f) => [f.candidate, f.votes])));
   const colores = colorea(ids, colorDe, paleta);
   const contienda: Contienda = {
-    comunidad: trend.community_name ?? trend.community,
-    ranking: trend.title,
+    galaxia: trend.galaxy_name ?? trend.galaxy,
+    topic: trend.title,
     cierre: cierreDe(ahora),
     candidatos: escena.map((f) => ({
       id: f.candidate,
@@ -242,8 +242,8 @@ export function armaDisputa(
   };
   const r = resumenDe(contienda);
   return {
-    community: trend.community,
-    ranking: trend.ranking,
+    galaxy: trend.galaxy,
+    topic: trend.topic,
     estado: estadoDe(r, criterio),
     contienda,
     lider: { id: r.lider.id, nombre: r.lider.nombre },
@@ -266,8 +266,8 @@ export function armaDisputa(
 export function disputaDeMuestra(contienda: Contienda, criterio: Criterio = CRITERIO_DE_FIESTA): Disputa {
   const r = resumenDe(contienda);
   return {
-    community: contienda.comunidad,
-    ranking: contienda.ranking,
+    galaxy: contienda.galaxia,
+    topic: contienda.topic,
     estado: estadoDe(r, criterio),
     contienda,
     lider: { id: r.lider.id, nombre: r.lider.nombre },
@@ -313,14 +313,14 @@ export function contiendaTranquila(contienda: Contienda): Contienda {
  * La disputa de ejemplo de la portada, mientras no haya una de verdad que
  * merezca fiesta: dos rivales de siempre que se pelean el primer lugar por
  * muy pocos votos, y un tercero que viene un poco más atrás. Los candidatos
- * son los del ranking fundador "What is the programmer's official drink?"
+ * son los del tema fundador "What is the programmer's official drink?"
  * (indexer/voteranking_indexer/fundacion/cripto-y-codigo.json), pero los votos son inventados y la
  * portada lo dice. Café y té cambian de lugar casi cada día y cierran con
  * 4 votos de diferencia; el chocolate caliente queda a unos 130 votos.
  */
 export const EJEMPLO_DE_PORTADA = {
-  community: "dev-craft",
-  ranking: "programmers-drink",
+  galaxy: "dev-craft",
+  topic: "programmers-drink",
   titulo: "What is the programmer's official drink?",
   candidatos: [
     { id: "coffee", nombre: "Coffee", color: "#ff8a4c", emblema: "cafe", serie: [1210, 1262, 1318, 1371, 1420, 1476, 1529, 1583] },
@@ -342,10 +342,10 @@ export function disputaDeEjemplo(
 ): Disputa {
   const e = EJEMPLO_DE_PORTADA;
   const contienda: Contienda = {
-    comunidad: e.community,
-    ranking: opciones.titulo ?? e.titulo,
+    galaxia: e.galaxy,
+    topic: opciones.titulo ?? e.titulo,
     cierre: opciones.cierre,
     candidatos: e.candidatos.map((c) => ({ ...c, serie: [...c.serie], nombre: opciones.nombres?.get(c.id) ?? c.nombre })),
   };
-  return { ...disputaDeMuestra(contienda, criterio), community: e.community, ranking: e.ranking, ejemplo: true };
+  return { ...disputaDeMuestra(contienda, criterio), galaxy: e.galaxy, topic: e.topic, ejemplo: true };
 }

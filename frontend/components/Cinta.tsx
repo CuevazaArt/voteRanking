@@ -22,8 +22,8 @@ import { useWallet } from "./WalletProvider";
 // Cómo se mueven las piezas está en CintaRiel.tsx.
 
 type Props = {
-  community: string;
-  ranking: string;
+  galaxy: string;
+  topic: string;
   /** La tabla de la comunidad, con lugares. */
   rows: (RankingRow & { rank: number })[];
   status: WalletStatus;
@@ -35,7 +35,7 @@ type Props = {
   onVote(candidate: string): void;
 };
 
-export default function Cinta({ community, ranking, rows, status, statusKnown, now, colores, onVote }: Props) {
+export default function Cinta({ galaxy, topic, rows, status, statusKnown, now, colores, onVote }: Props) {
   const todos = useTextos();
   const t = todos.cinta;
   const idioma = useIdioma();
@@ -44,7 +44,7 @@ export default function Cinta({ community, ranking, rows, status, statusKnown, n
 
   const llave = rows.map((r) => r.candidate).join("|");
   const comunidad = useMemo(() => (llave ? llave.split("|") : []), [llave]);
-  const c = useCinta(community, ranking, comunidad);
+  const c = useCinta(galaxy, topic, comunidad);
   const { orden } = c;
   const total = orden.length;
   const filas = useMemo(() => new Map(rows.map((r) => [r.candidate, r])), [rows]);
@@ -102,7 +102,7 @@ export default function Cinta({ community, ranking, rows, status, statusKnown, n
       <p className="cinta-mejor" aria-hidden="true"><span>←</span> {t.mejor}</p>
       <CintaRiel
         mando={mando} orden={orden} cambiar={c.cambiar} nombreDe={nombreDe} colores={colores} hallada={buscando ? encontrada : null}
-        otros={<Enlace href={foroDe(community, ranking)} className="cinta-foro">{t.mandos.hablar}</Enlace>}
+        otros={<Enlace href={foroDe(galaxy, topic)} className="cinta-foro">{t.mandos.hablar}</Enlace>}
         detalle={(slug) => {
           const fila = filas.get(slug);
           return (

@@ -14,7 +14,7 @@ const post = (id: number, mas: Partial<Post> = {}): Post => ({
 const respuesta = (id: number, a: number, rama: number, mas: Partial<Post> = {}) => post(id, { reply_to: a, branch: rama, ...mas });
 const hilo = (id: number, mas: Partial<ThreadSummary> = {}): ThreadSummary => ({
   id, kind: "discussion", title: `Hilo ${id}`, author: "rAna", author_role: "fan", created_at: "2027-01-01T00:00:00Z",
-  last_post_at: "2027-01-01T00:00:00Z", post_count: 1, hidden: false, locked: false, ranking: null, nomination: null, ...mas,
+  last_post_at: "2027-01-01T00:00:00Z", post_count: 1, hidden: false, locked: false, topic: null, proposal: null, ...mas,
 });
 const forma = (ramas: ReturnType<typeof armarRamas>) => ramas.map((r) => [r.raiz.id, r.respuestas.map((p) => p.id)]);
 
@@ -95,16 +95,16 @@ test("la lista se ordena igual que en el lector y no repite hilos entre páginas
 });
 
 test("los temas del filtro salen de los hilos y no se pierden al filtrar", () => {
-  const r = (community: string, community_name?: string) => ({ community, community_name, slug: "x", title: "X" });
-  const todos = temasDe([hilo(1, { ranking: r("science", "Science") }), hilo(2, { ranking: r("flavors") }), hilo(3)], [],
+  const r = (galaxy: string, galaxy_name?: string) => ({ galaxy, galaxy_name, slug: "x", title: "X" });
+  const todos = temasDe([hilo(1, { topic: r("science", "Science") }), hilo(2, { topic: r("flavors") }), hilo(3)], [],
     (s) => s.toUpperCase(), "en-US");
   assert.deepEqual(todos, [{ slug: "flavors", nombre: "FLAVORS" }, { slug: "science", nombre: "Science" }]);
-  assert.deepEqual(temasDe([hilo(1, { ranking: r("science", "Science") })], todos, String, "en-US"), todos);
+  assert.deepEqual(temasDe([hilo(1, { topic: r("science", "Science") })], todos, String, "en-US"), todos);
 });
 
-test("la tarjeta de los comentarios de un ranking lleva a su página, al comentario que enseña", () => {
-  const ranking = { community: "flavors", slug: "best-fruit", title: "What is the best fruit?" };
-  assert.equal(direccionDelHilo({ id: 7, kind: "discussion", ranking }), "/forum/thread/7");
-  assert.equal(direccionDelHilo({ id: 7, kind: "comments", ranking, comment: 12 }), "/r/flavors/best-fruit#comment-12");
-  assert.equal(direccionDelHilo({ id: 7, kind: "comments", ranking }), "/r/flavors/best-fruit#comments");
+test("la tarjeta de los comentarios de un tema lleva a su página, al comentario que enseña", () => {
+  const topic = { galaxy: "flavors", slug: "best-fruit", title: "What is the best fruit?" };
+  assert.equal(direccionDelHilo({ id: 7, kind: "discussion", topic }), "/forum/thread/7");
+  assert.equal(direccionDelHilo({ id: 7, kind: "comments", topic, comment: 12 }), "/r/flavors/best-fruit#comment-12");
+  assert.equal(direccionDelHilo({ id: 7, kind: "comments", topic }), "/r/flavors/best-fruit#comments");
 });

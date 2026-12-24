@@ -9,7 +9,7 @@ const toHex = (s: string) =>
     .join("")
     .toUpperCase();
 
-export function buildVoteMemo(topic: string, candidate: string, move = false) {
-  const data = JSON.stringify(move ? { t: topic, c: candidate, a: "m" } : { t: topic, c: candidate });
+export function buildVoteMemo(category: string, candidate: string, move = false) {
+  const data = JSON.stringify(move ? { t: category, c: candidate, a: "m" } : { t: category, c: candidate });
   return { Memo: { MemoType: toHex(MEMO_TYPE), MemoData: toHex(data) } };
 }

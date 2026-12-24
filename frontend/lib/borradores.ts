@@ -8,7 +8,7 @@ export type Borrador = {
   texto: string;
   /** Solo al abrir un hilo. */
   titulo?: string;
-  tipo?: "discussion" | "ranking_proposal";
+  tipo?: "discussion" | "topic_proposal";
   /** El favorito que eligió defender, si eligió uno. */
   favorito?: string;
 };
@@ -35,7 +35,7 @@ export function leerBorradores(guardado: string | null | undefined, ahora: numbe
       salida[clave] = {
         texto: b.texto, at: b.at,
         ...(cadena(b.titulo) && { titulo: b.titulo }),
-        ...(b.tipo === "ranking_proposal" && { tipo: b.tipo }),
+        ...(b.tipo === "topic_proposal" && { tipo: b.tipo }),
         ...(cadena(b.favorito) && { favorito: b.favorito }),
       };
     }

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   ago, anchorTransaction, can, checkLength, daysUntil, describeLog, LIMITS, roundSentence, roundTimeline,
-  practiceForumAddress, signInTransaction, sortNominations, suggestSlug, type Nomination, type Round,
+  practiceForumAddress, signInTransaction, sortProposals, suggestSlug, type Proposal, type Round,
 } from "./forum.ts";
 import { EN } from "./i18n/en.ts";
 import { ES } from "./i18n/es.ts";
@@ -15,8 +15,8 @@ const REGISTRO = ES.moderacion.registro;
 const at = (iso: string) => Date.parse(iso);
 
 const round: Round = {
-  number: 1, kind: "founding", phase: "nomination",
-  opens_at: "2027-01-04T12:00:00Z", nominations_close_at: "2027-01-18T12:00:00Z", closes_at: "2027-01-25T12:00:00Z",
+  number: 1, kind: "founding", phase: "proposal",
+  opens_at: "2027-01-04T12:00:00Z", proposals_close_at: "2027-01-18T12:00:00Z", closes_at: "2027-01-25T12:00:00Z",
   list_closed_at: null, list_hash: null, list_text: null, list_tx_hash: null, list_verified: false, list_memo: null,
 };
 
@@ -60,7 +60,7 @@ test("fechas relativas y días que faltan", () => {
 
 test("la cinta de la ronda: dos tramos y lo recorrido", () => {
   const t = roundTimeline(round, at("2027-01-11T12:00:00Z"))!;
-  assert.deepEqual(t.segments.map((s) => [s.phase, Math.round(s.share * 3)]), [["nomination", 2], ["curation", 1]]);
+  assert.deepEqual(t.segments.map((s) => [s.phase, Math.round(s.share * 3)]), [["proposal", 2], ["curation", 1]]);
   assert.equal(Math.round(t.progress * 3), 1);
   assert.equal(roundTimeline({ ...round, list_closed_at: "2027-01-26T00:00:00Z" }, at("2027-01-05"))!.progress, 1);
   assert.equal(roundTimeline({ ...round, closes_at: null }, 0), null);
@@ -89,11 +89,11 @@ test("una frase para cada momento de la ronda", () => {
 });
 
 test("las postulaciones vigentes van primero", () => {
-  const n = (id: number, status: Nomination["status"], supports: number): Nomination => ({
-    id, name: `n${id}`, slug: null, status, thread_id: id, created_at: "", nominated_by: "r", supports,
+  const n = (id: number, status: Proposal["status"], supports: number): Proposal => ({
+    id, name: `n${id}`, slug: null, status, thread_id: id, created_at: "", proposed_by: "r", supports,
     supported: false, reason: null, merged_into: null,
   });
-  const sorted = sortNominations([n(1, "rejected", 9), n(2, "pending", 1), n(3, "approved", 0), n(4, "pending", 5)]);
+  const sorted = sortProposals([n(1, "rejected", 9), n(2, "pending", 1), n(3, "approved", 0), n(4, "pending", 5)]);
   assert.deepEqual(sorted.map((x) => x.id), [3, 4, 2, 1]);
 });
 
@@ -101,12 +101,12 @@ test("el registro de moderación se lee en una frase", () => {
   const base = { id: 1, at: "", target_id: 3, reason: "", actor: null, actor_role: null };
   assert.equal(describeLog({ ...base, action: "auto_hide", target_kind: "post", details: {} }, REGISTRO),
     "Se ocultó solo por reportes un mensaje");
-  assert.equal(describeLog({ ...base, action: "nomination_approved", target_kind: "nomination", details: { name: "Smaug" } }, REGISTRO),
+  assert.equal(describeLog({ ...base, action: "proposal_approved", target_kind: "proposal", details: { name: "Smaug" } }, REGISTRO),
     "Aprobó el postulado “Smaug”");
   // Con el hilo del postulado oculto, el registro público llega sin nombre.
-  assert.equal(describeLog({ ...base, action: "nomination_rejected", target_kind: "nomination", details: { hidden: true } }, REGISTRO),
+  assert.equal(describeLog({ ...base, action: "proposal_rejected", target_kind: "proposal", details: { hidden: true } }, REGISTRO),
     "Rechazó el postulado (oculto por moderación)");
-  assert.equal(describeLog({ ...base, action: "round_closed", target_kind: "ranking", details: { round: 1 } }, REGISTRO),
+  assert.equal(describeLog({ ...base, action: "round_closed", target_kind: "topic", details: { round: 1 } }, REGISTRO),
     "Cerró la lista de ronda 1");
 });
 

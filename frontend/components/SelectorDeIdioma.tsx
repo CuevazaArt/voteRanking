@@ -19,7 +19,7 @@ export default function SelectorDeIdioma() {
   const ruta = usePathname() ?? "/";
   const caja = useRef<HTMLDetailsElement>(null);
   const { member, setMember } = useWallet();
-  // Lo que sigue a la ruta (?vista=barras, #rankings): se conserva al cambiar.
+  // Lo que sigue a la ruta (?vista=barras, #topics): se conserva al cambiar.
   const [cola, setCola] = useState("");
   const actual = IDIOMAS.find((i) => i.codigo === idioma) ?? IDIOMAS[0];
 

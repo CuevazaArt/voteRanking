@@ -141,8 +141,8 @@ export default function SearchBox({ defaultValue = "", big = false, mapa = false
           <ul id={`${propio}lista`} role="listbox" aria-label={t.sugerencias}>
             {visible && hallazgos.map(({ entrada, tambien }, i) => {
               const nombre = nombreEn(entrada, idioma);
-              const comunidad = entrada.contexto?.map((c) => indice!.porId.get(c)).find((c) => c?.kind === "comunidad");
-              const cuantos = entrada.rankings?.length ?? 0;
+              const galaxia = entrada.contexto?.map((c) => indice!.porId.get(c)).find((c) => c?.kind === "galaxy");
+              const cuantos = entrada.topics?.length ?? 0;
               return (
                 <li
                   key={entrada.id} id={`${propio}${i}`} role="option" aria-selected={i === elegida}
@@ -151,14 +151,14 @@ export default function SearchBox({ defaultValue = "", big = false, mapa = false
                   onClick={() => elegir(i)}
                 >
                   <span className="sugerencia-dibujo" aria-hidden="true">
-                    {entrada.kind === "candidato" ? <PostuladoImagen slug={entrada.slug} size={32} /> : <MarcaDeTipo kind={entrada.kind} />}
+                    {entrada.kind === "candidate" ? <PostuladoImagen slug={entrada.slug} size={32} /> : <MarcaDeTipo kind={entrada.kind} />}
                   </span>
                   <span className="sugerencia-texto">
                     <span className="sugerencia-nombre">{nombre}</span>
                     <small>
-                      {textos.red.tipos[entrada.kind as keyof typeof textos.red.tipos] ?? textos.red.tipos.otro}
-                      {comunidad && `${textos.comun.punto}${nombreEn(comunidad, idioma)}`}
-                      {cuantos > 0 && `${textos.comun.punto}${textos.comun.rankings(cuantos)}`}
+                      {textos.red.tipos[entrada.kind as keyof typeof textos.red.tipos] ?? textos.red.tipos.other}
+                      {galaxia && `${textos.comun.punto}${nombreEn(galaxia, idioma)}`}
+                      {cuantos > 0 && `${textos.comun.punto}${textos.comun.topics(cuantos)}`}
                       {tambien && `${textos.comun.punto}${t.tambien(tambien)}`}
                     </small>
                   </span>

@@ -307,7 +307,7 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, alAbrir, a
             return null;
           }) : null;
         const otroTema = previa.voto && que.voto
-          && (previa.voto.community !== que.voto.community || previa.voto.ranking !== que.voto.ranking);
+          && (previa.voto.galaxy !== que.voto.galaxy || previa.voto.topic !== que.voto.topic);
         if (fin !== NO_ENTRO && !(fin && otroTema)) {
           if (alEnviar) void preguntarPorLaRed(p, previa.uuid, como, alEnviar);
           return ya(como);

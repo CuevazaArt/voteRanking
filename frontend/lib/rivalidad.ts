@@ -1,4 +1,4 @@
-// La rivalidad de un ranking: qué tan cerca está cada candidato del lugar de
+// La rivalidad de un tema: qué tan cerca está cada candidato del lugar de
 // arriba, y cuál es la carrera más cerrada de la tabla. Sale de los votos que
 // la página ya tiene; no pide nada al lector. Lógica pura, con prueba.
 

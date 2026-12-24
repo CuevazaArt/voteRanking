@@ -6,7 +6,7 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { cabecerasDelPuente, cuerpoAnunciadoDemasiadoGrande, entregaImagen, MAX_CUERPO, MAX_IMAGEN, recibeImagen } from "@/lib/puente";
-import { rutaDelLector } from "@/lib/rutasDelForo";
+import { rutaDelLector } from "@/lib/rutasDelJurado";
 
 const INDEXER = process.env.INDEXER_URL ?? process.env.NEXT_PUBLIC_INDEXER_URL ?? "";
 const COOKIE = "vr_forum";
@@ -36,7 +36,7 @@ async function relay(req: NextRequest, { params }: Ctx) {
     return fail(404, "not_found", "That forum address doesn't exist");
   }
   if (!INDEXER) {
-    return fail(503, "no_server", "The Jury Room opens once its server is up and running. Meanwhile, you can explore the rankings.");
+    return fail(503, "no_server", "The Jury Room opens once its server is up and running. Meanwhile, you can explore the topics.");
   }
   const write = req.method !== "GET";
   if (write && !sameOrigin(req)) return fail(403, "bad_origin", "This can only be done from voteRanking");
@@ -46,10 +46,9 @@ async function relay(req: NextRequest, { params }: Ctx) {
   const grande = () => fail(413, imagen ? "image_too_big" : "too_big", "That's too long to send in one go");
   if (write && cuerpoAnunciadoDemasiadoGrande(req.headers, tope)) return grande();
 
-  // The browser sees English addresses; the lector keeps its own (lib/rutasDelForo.ts).
   const lector = rutaDelLector(parts);
   if (lector === null) return fail(404, "not_found", "That forum address doesn't exist");
-  const url = new URL(`/foro/${lector}`, INDEXER);
+  const url = new URL(`/jury-room/${lector}`, INDEXER);
   url.search = req.nextUrl.search;
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;

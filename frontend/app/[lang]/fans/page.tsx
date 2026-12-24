@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Params }) {
   const { lang } = await params;
   const t = textos(lang).fans;
   // Sale gente con su apodo: la página se comparte, pero los buscadores no la
-  // guardan. Así quien se sale del ranking no se queda en sus resultados.
+  // guardan. Así quien se sale del tema no se queda en sus resultados.
   return { title: t.titulo, description: t.descripcion, alternates: { languages: alternativas(RUTA_DE_FANS) }, robots: { index: false } };
 }
 

@@ -1,24 +1,24 @@
 import { ImageResponse } from "next/og";
-import { MEDALLAS, TarjetaDeRanking } from "@/components/TarjetaDePodio";
-import { fetchRanking, fetchRankingInfo } from "@/lib/api";
+import { MEDALLAS, TarjetaDeTema } from "@/components/TarjetaDePodio";
+import { fetchRanking, fetchTopicInfo } from "@/lib/api";
 import { displayName } from "@/lib/explorer";
 import { textos } from "@/lib/i18n";
 import { imagenDe } from "@/lib/imagenes";
 import { cargarLetras, dibujoComoDatos } from "@/lib/letrasDeImagen";
 import { escalones, MAXIMO_DE_TITULO, podioDeImagen, recortar, sitioALaVista, tamanoDeTitulo } from "@/lib/vistaPrevia";
 
-type Params = Promise<{ lang: string; community: string; ranking: string }>;
+type Params = Promise<{ lang: string; galaxy: string; topic: string }>;
 
-// La imagen de vista previa del enlace de un ranking (docs/COMPARTIR.md), de
+// La imagen de vista previa del enlace de un tema (docs/COMPARTIR.md), de
 // 1200 × 630: el título y el podio del momento en escalones. Los nombres y
 // los dibujos salen solo si los tres primeros tienen imagen propia registrada
 // (lib/vistaPrevia.ts); si no, el podio va sin nombres, con los votos de hoy.
 export async function GET(request: Request, { params }: { params: Params }) {
-  const { lang, community, ranking } = await params;
+  const { lang, galaxy, topic } = await params;
   const todos = textos(lang);
   const t = todos.compartir.imagen;
   const [info, rows] = await Promise.all([
-    fetchRankingInfo(community, ranking, lang), fetchRanking(community, ranking, "today", undefined, lang),
+    fetchTopicInfo(galaxy, topic, lang), fetchRanking(galaxy, topic, "today", undefined, lang),
   ]);
   if (!info.data) return new Response(todos.compartido.noExiste, { status: 404 });
 
@@ -51,7 +51,7 @@ export async function GET(request: Request, { params }: { params: Params }) {
 
   return new ImageResponse(
     (
-      <TarjetaDeRanking
+      <TarjetaDeTema
         titulo={titulo}
         tamano={tamanoDeTitulo(titulo, true)}
         etiqueta={t.podio}

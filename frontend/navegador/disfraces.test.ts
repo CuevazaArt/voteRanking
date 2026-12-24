@@ -192,7 +192,7 @@ test("con las animaciones en pausa, la guirnalda se queda quieta", async () => {
   }, { opciones: { ...ESCRITORIO, reducedMotion: "reduce" } });
 });
 
-// Cómo se ve cada disfraz: la portada, el probador y el Ranking Ribbon.
+// Cómo se ve cada disfraz: la portada, el probador y el Tema Ribbon.
 test("capturas de cada disfraz", { skip: !CAPTURAS }, async () => {
   for (const disfraz of IDS_DE_DISFRAZ) {
     await conPagina("/en", "2027-07-04", async (p) => {

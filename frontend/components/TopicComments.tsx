@@ -30,12 +30,12 @@ const POR_PAGINA = 20;
 const ultimaRaiz = (p: PaginaDeComentarios) =>
   p.comments.filter((c) => c.branch == null && c.id !== p.included).at(-1)?.id ?? null;
 
-// Los comentarios de un ranking (docs/COMENTARIOS.md), en su propia página.
+// Los comentarios de un tema (docs/COMENTARIOS.md), en su propia página.
 // Leer no pide wallet; comentar sí. Cada comentario se puede compartir con un
 // enlace propio, cuya vista previa es una tarjeta con el comentario. Si el foro
-// no tiene servidor, no se muestra nada (como la conversación del ranking).
-export default function RankingComments({ community, ranking, titulo }: {
-  community: string; ranking: string; titulo: string;
+// no tiene servidor, no se muestra nada (como la conversación del tema).
+export default function TopicComments({ galaxy, topic, titulo }: {
+  galaxy: string; topic: string; titulo: string;
 }) {
   const todos = useTextos();
   const t = todos.comentarios;
@@ -63,13 +63,13 @@ export default function RankingComments({ community, ranking, titulo }: {
   const { irA } = recorrido;
   const mod = can(member, "moderator");
 
-  const base = `rankings/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}/comments`;
+  const base = `topics/${encodeURIComponent(topic)}/comments`;
 
   const cargar = useCallback(async () => {
     try {
       // Un enlace a un comentario (#comment-12) llega antes que los comentarios,
       // y el comentario puede ser de una página vieja: se pide también.
-      const media = respuestaGuardada(`ranking:${community}/${ranking}`);
+      const media = respuestaGuardada(`topic:${galaxy}/${topic}`);
       const pedido = llego.current ? null : Number(/^#comment-(\d{1,12})$/.exec(location.hash)?.[1]) || null;
       // Al entrar con la wallet se vuelve a leer: la respuesta que se escribe no se pierde de vista.
       const traer = pedido ?? (llego.current ? abierto.current ?? enlazado.current : media);
@@ -90,7 +90,7 @@ export default function RankingComments({ community, ranking, titulo }: {
       // Sin servidor de foro no hay comentarios que ofrecer.
       if ((err as ForumProblem).code !== "no_server") setProblema(decir(err));
     }
-  }, [base, community, ranking, idioma, decir]);
+  }, [base, galaxy, topic, idioma, decir]);
 
   // Al entrar o salir cambia lo que se ve (lo propio, lo oculto para el equipo).
   useEffect(() => { void cargar(); }, [cargar, member]);
@@ -158,11 +158,11 @@ export default function RankingComments({ community, ranking, titulo }: {
   const cierre = !pagina.open ? t.despedida : pagina.hidden ? t.ocultos : pagina.locked ? t.cerrados : "";
 
   const candidatos = pagina.candidates ?? [];
-  const clave = `ranking:${community}/${ranking}`;
+  const clave = `topic:${galaxy}/${topic}`;
   const responde = abierta && Boolean(pagina.replies);
   const pintar = (c: Comentario) => (
     <ItemDeComentario
-      key={c.id} c={c} now={now} community={community} ranking={ranking} titulo={titulo} onCambio={cargar}
+      key={c.id} c={c} now={now} galaxy={galaxy} topic={topic} titulo={titulo} onCambio={cargar}
       candidatos={candidatos} reacciona={abierta && Boolean(member) && !c.mine && contestable(c)}
       aQuien={<ContestaA post={c} posts={lista} recorrido={recorrido} />}
       responder={responde && contestable(c) ? () => { setAviso(""); setAMedias(null); setContestando(c.id); } : undefined}
@@ -301,8 +301,8 @@ function NuevoComentario({ base, clave, maximo, candidatos, onListo }: {
   );
 }
 
-function ItemDeComentario({ c, now, community, ranking, titulo, candidatos, reacciona, aQuien, responder, campo, onCambio }: {
-  c: Comentario; now: number; community: string; ranking: string; titulo: string;
+function ItemDeComentario({ c, now, galaxy, topic, titulo, candidatos, reacciona, aQuien, responder, campo, onCambio }: {
+  c: Comentario; now: number; galaxy: string; topic: string; titulo: string;
   candidatos: readonly Candidato[]; reacciona: boolean;
   aQuien: ReactNode;
   /** Abre el campo para contestarle; sin él, no se puede. */
@@ -322,7 +322,7 @@ function ItemDeComentario({ c, now, community, ranking, titulo, candidatos, reac
   const [reportando, setReportando] = useState(false);
   const [compartiendo, setCompartiendo] = useState(false);
   const [nota, setNota] = useState("");
-  const destino = rutaDeComentario(community, ranking, c.id);
+  const destino = rutaDeComentario(galaxy, topic, c.id);
   // Plegado por una falta, en espera o retirado: no se comparte (escalera de alcance).
   const publico = shareable(c);
 

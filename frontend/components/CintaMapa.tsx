@@ -412,7 +412,7 @@ function Ficha({ pieza: p, tope, mia, volver, mover }: { pieza: PiezaDelMapa; to
             <button type="submit">{t.moverBoton}</button>
           </form>
         )}
-        {p.href && <Enlace href={p.href} className="button-link">{t.verRanking}</Enlace>}
+        {p.href && <Enlace href={p.href} className="button-link">{t.verTema}</Enlace>}
         {volver && <button type="button" className="secondary" onClick={volver}><span aria-hidden="true">←</span> {t.volverAlMonton}</button>}
       </div>
     </>

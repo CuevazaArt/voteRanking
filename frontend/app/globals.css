@@ -282,7 +282,7 @@ section { scroll-margin-top: 16px; }
 .trend-foot { margin: 8px 0 0; font-size: 0.85rem; color: var(--muted); }
 
 /* Rankings por comunidad */
-.community { margin: 22px 0; }
+.galaxy { margin: 22px 0; }
 .tiles {
   display: grid; gap: 12px; list-style: none; padding: 0; margin: 0;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
@@ -1217,7 +1217,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .forum-door { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
 .sign-prompt { display: grid; gap: 8px; justify-items: start; }
 
-.thread-list, .posts, .nominations, .team, .mod-log, .queue { list-style: none; padding: 0; margin: 12px 0; }
+.thread-list, .posts, .proposals, .team, .mod-log, .queue { list-style: none; padding: 0; margin: 12px 0; }
 .thread-row { border-top: 1px solid var(--line); padding: 12px 0; }
 .thread-row:first-child { border-top: 0; }
 .thread-title { font-weight: 700; font-size: 1.05rem; }
@@ -1228,8 +1228,8 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 /* El tipo de hilo va en palabras; el color solo acompaña. */
 .kind { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; border: 1px solid currentColor; }
 .kind-discussion { color: var(--turquesa); }
-.kind-nomination { color: var(--lima); }
-.kind-ranking_proposal { color: var(--gold); }
+.kind-proposal { color: var(--lima); }
+.kind-topic_proposal { color: var(--gold); }
 .role { font-weight: 700; color: var(--text); }
 
 .post { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; }
@@ -1329,7 +1329,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   padding: 10px 14px; border-radius: 10px; color: var(--tinta);
 }
 .ribbon-seg { flex: 1 1 0; }
-.seg-nomination { background: linear-gradient(90deg, #ff5fa8, #ffb52e); }
+.seg-proposal { background: linear-gradient(90deg, #ff5fa8, #ffb52e); }
 .seg-curation { background: linear-gradient(90deg, #bde84a, #2fd6c3); }
 .ribbon-seg:not(.is-now) { filter: saturate(0.55) brightness(0.8); }
 .ribbon-seg.is-now { box-shadow: 0 0 0 3px var(--text); }
@@ -1355,13 +1355,13 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   .ribbon-today { display: none; }
 }
 
-.nomination { border-top: 1px solid var(--line); padding: 10px 0; }
-.nomination-main { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.nomination-name { font-weight: 700; font-size: 1.05rem; margin-right: auto; }
-.nomination-status { font-size: 0.85rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); }
-.status-approved .nomination-status { border-color: var(--lima); color: var(--lima); }
+.proposal { border-top: 1px solid var(--line); padding: 10px 0; }
+.proposal-main { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.proposal-name { font-weight: 700; font-size: 1.05rem; margin-right: auto; }
+.proposal-status { font-size: 0.85rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.status-approved .proposal-status { border-color: var(--lima); color: var(--lima); }
 .status-rejected, .status-withdrawn, .status-merged { opacity: 0.75; }
-.nomination-supports { color: var(--muted); font-variant-numeric: tabular-nums; }
+.proposal-supports { color: var(--muted); font-variant-numeric: tabular-nums; }
 
 .admin-step { border: 1px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin: 14px 0; }
 .list-proof { margin: 14px 0 6px; }
@@ -1370,7 +1370,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .list-text { max-height: 14rem; overflow: auto; padding: 10px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.35); font-size: 0.85rem; }
 
 @media (forced-colors: active) {
-  .ribbon-seg, .ribbon-end, .kind, .nomination-status { border: 2px solid CanvasText; forced-color-adjust: auto; }
+  .ribbon-seg, .ribbon-end, .kind, .proposal-status { border: 2px solid CanvasText; forced-color-adjust: auto; }
   .ribbon-seg.is-now { outline: 3px solid Highlight; }
 }
 
@@ -1979,8 +1979,8 @@ button.danger { background: var(--rosa); color: var(--tinta); }
 .jury-head h1 { margin: 0 0 6px; }
 .jury-head .lead { margin: 0; }
 .chip-discussion { border-color: var(--turquesa); }
-.chip-nomination { border-color: var(--lima); }
-.chip-ranking_proposal { border-color: var(--gold); }
+.chip-proposal { border-color: var(--lima); }
+.chip-topic_proposal { border-color: var(--gold); }
 .forum-tools, .past-topic { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0; }
 .forum-tools label, .past-topic label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 600; }
 .forum-tools select, .thread-tools select, .past-topic select {

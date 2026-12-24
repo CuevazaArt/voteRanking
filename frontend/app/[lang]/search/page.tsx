@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: { params: Params }) {
   return { title: textos(lang).buscar.titulo, alternates: { languages: alternativas("/search") } };
 }
 
-const href = (community: string, ranking: string) =>
-  `/r/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}`;
+const href = (galaxy: string, topic: string) =>
+  `/r/${encodeURIComponent(galaxy)}/${encodeURIComponent(topic)}`;
 
 export default async function SearchPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { lang } = await params;
@@ -49,17 +49,17 @@ export default async function SearchPage({ params, searchParams }: { params: Par
   const encontrado = buscar(indice, q, lang, 300);
   const { data, demo } = await fetchSearch(q, lang, encontrado.hallazgos.slice(0, 60).map((h) => h.entrada.id));
   const todo = juntar(indice, encontrado, data, lang);
-  const total = todo.rankings.length + todo.candidates.length + todo.nodes.length;
+  const total = todo.topics.length + todo.candidates.length + todo.nodes.length;
   // Lo que se ve: un poco de cada cosa, o una sola cosa entera.
   const tope = seccion ? 200 : 12;
   const ver = <T,>(cual: Seccion, lista: T[]) => (!seccion || seccion === cual ? lista.slice(0, tope) : []);
   const resto = (cual: Seccion, lista: unknown[]) => !seccion && lista.length > tope && (
     <p><Enlace href={`/search?q=${encodeURIComponent(q)}&in=${cual}`} className="chip">{t.verTodos(lista.length)}</Enlace></p>
   );
-  // Todo sigue en la lista: los rankings de tu región van primero, luego los
+  // Todo sigue en la lista: los temas de tu región van primero, luego los
   // que son para todos y al final los de las demás regiones (docs/REGIONES.md).
-  const deTodos = primeroTuRegion(todo.rankings, regionDeIdioma(lang), (r) => r.region);
-  const rankings = ver("rankings", deTodos);
+  const deTodos = primeroTuRegion(todo.topics, regionDeIdioma(lang), (r) => r.region);
+  const topics = ver("topics", deTodos);
   const candidatos = ver("candidates", todo.candidates);
   const nodos = ver("galaxy", todo.nodes);
   return (
@@ -76,22 +76,22 @@ export default async function SearchPage({ params, searchParams }: { params: Par
           <Rico
             frase={t.prueba}
             con={{
-              rankings: (texto) => <Enlace href="/#rankings">{texto}</Enlace>,
+              topics: (texto) => <Enlace href="/#topics">{texto}</Enlace>,
               red: (texto) => <Enlace href="/galaxy">{texto}</Enlace>,
             }}
           />
         </p>
       )}
 
-      {rankings.length > 0 && (
+      {topics.length > 0 && (
         <section aria-labelledby="res-rankings" className="results">
-          <h2 id="res-rankings">{t.rankings}</h2>
+          <h2 id="res-rankings">{t.topics}</h2>
           <ul>
-            {rankings.map((r) => (
-              <li key={`${r.community}/${r.ranking}`}>
-                <Enlace href={href(r.community, r.ranking)}>{r.title}</Enlace>
+            {topics.map((r) => (
+              <li key={`${r.galaxy}/${r.topic}`}>
+                <Enlace href={href(r.galaxy, r.topic)}>{r.title}</Enlace>
                 <small>
-                  {punto}{r.community_name ?? pretty(r.community)}{r.dimension_name ? `${punto}${t.dimension(r.dimension_name)}` : ""}
+                  {punto}{r.galaxy_name ?? pretty(r.galaxy)}{r.dimension_name ? `${punto}${t.dimension(r.dimension_name)}` : ""}
                   {r.region && r.region_name && (
                     `${punto}${t.region(r.region_name)}`
                   )}
@@ -100,7 +100,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
               </li>
             ))}
           </ul>
-          {resto("rankings", deTodos)}
+          {resto("topics", deTodos)}
         </section>
       )}
 
@@ -112,19 +112,19 @@ export default async function SearchPage({ params, searchParams }: { params: Par
               <li key={c.slug}>
                 <strong>{c.name}</strong>
                 {c.id && <>{punto}<Enlace href={enLaRed(c.id)}>{t.verEnElMapa}<span className="sr-only">: {c.name}</span></Enlace></>}
-                {c.rankings.length ? (
+                {c.topics.length ? (
                   <ul className="places">
-                    {c.rankings.map((p) => (
-                      <li key={`${p.community}/${p.ranking}`}>
+                    {c.topics.map((p) => (
+                      <li key={`${p.galaxy}/${p.topic}`}>
                         <Rico
                           frase={placeShown(p) ? t.conLugar(placeShown(p)!) : t.sinLugar}
-                          con={{ ranking: <Enlace href={href(p.community, p.ranking)}>{p.title}</Enlace> }}
+                          con={{ topic: <Enlace href={href(p.galaxy, p.topic)}>{p.title}</Enlace> }}
                         />
                         {p.votes !== null && <small>{punto}{t.votosHoy(p.votes)}</small>}
                       </li>
                     ))}
                   </ul>
-                ) : <small>{punto}{t.sinRanking}</small>}
+                ) : <small>{punto}{t.sinTema}</small>}
               </li>
             ))}
           </ul>
@@ -138,7 +138,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
           <ul>
             {nodos.map((n) => (
               <li key={n.slug}>
-                {n.id ? <Enlace href={enLaRed(n.id)}>{n.name}</Enlace> : <strong>{n.name}</strong>} <small>{punto.trimStart()}{nombreDeClase(n.kind, n.kind_name)}{punto}{todos.comun.rankings(n.rankings)}</small>
+                {n.id ? <Enlace href={enLaRed(n.id)}>{n.name}</Enlace> : <strong>{n.name}</strong>} <small>{punto.trimStart()}{nombreDeClase(n.kind, n.kind_name)}{punto}{todos.comun.topics(n.topics)}</small>
               </li>
             ))}
           </ul>

@@ -25,7 +25,7 @@ test("el idioma se lee del principio de la ruta", () => {
   assert.equal(idiomaDeRuta("/ja/forum"), "ja");
   assert.equal(idiomaDeRuta("/de"), "de");
   assert.equal(idiomaDeRuta("/es?vista=historico"), "es");
-  assert.equal(idiomaDeRuta("/es#rankings"), "es");
+  assert.equal(idiomaDeRuta("/es#topics"), "es");
   assert.equal(idiomaDeRuta("/forum"), null);
   assert.equal(idiomaDeRuta("/espacio"), null);
   assert.equal(idiomaDeRuta("/"), null);
@@ -38,7 +38,7 @@ test("el idioma se lee del principio de la ruta", () => {
 test("los enlaces internos llevan el idioma delante y los de fuera no cambian", () => {
   assert.equal(conIdioma("ja", "/forum"), "/ja/forum");
   assert.equal(conIdioma("ja", "/"), "/ja");
-  assert.equal(conIdioma("ja", "/#rankings"), "/ja#rankings");
+  assert.equal(conIdioma("ja", "/#topics"), "/ja#topics");
   assert.equal(conIdioma("ja", "/?q=x"), "/ja?q=x");
   assert.equal(conIdioma("de", "/es/forum"), "/de/forum");
   assert.equal(conIdioma("ja", "https://xrpl.org/"), "https://xrpl.org/");

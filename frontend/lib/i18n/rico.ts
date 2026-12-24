@@ -2,7 +2,7 @@
 // las ordena a su manera, así que la frase entera vive en el diccionario con
 // marcas, y la pantalla pone la pieza en cada marca. Lógica pura, con prueba.
 //
-//   "Va primero {lider} en {ranking}"      -> la pieza llega ya hecha
+//   "Va primero {lider} en {tema}"      -> la pieza llega ya hecha
 //   "Lee la {guia:guía de wallet} primero" -> la pieza envuelve ese texto
 
 export type Parte = { texto: string } | { clave: string; texto?: string };

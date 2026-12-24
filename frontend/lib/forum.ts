@@ -1,4 +1,4 @@
-// El foro y el ciclo de vida de los rankings en la web: tipos, textos y
+// El foro y el ciclo de vida de los temas en la web: tipos, textos y
 // cuentas pequeñas que no dependen de React (se prueban en forum.test.ts).
 //
 // El foro vive en el servidor del lector. La web lo llama por su propio
@@ -40,8 +40,8 @@ export type Member = {
 export const REACCIONES = ["applause", "good_point", "convinced", "fun"] as const;
 export type Reaccion = (typeof REACCIONES)[number];
 
-/** "comments": el hilo de comentarios de un ranking (docs/COMENTARIOS.md). */
-export type ThreadKind = "discussion" | "nomination" | "ranking_proposal" | "comments";
+/** "comments": el hilo de comentarios de un tema (docs/COMENTARIOS.md). */
+export type ThreadKind = "discussion" | "proposal" | "topic_proposal" | "comments";
 
 export type ThreadSummary = {
   id: number;
@@ -57,8 +57,8 @@ export type ThreadSummary = {
   hidden_reason?: string | null;
   /** Idioma en que se escribió el título (docs/TRADUCCION.md). Sin él, inglés, el idioma base. */
   lang?: string;
-  ranking: { community: string; community_name?: string; slug: string; title: string; i18n?: Record<string, string> } | null;
-  nomination: { id: number; status: NominationStatus } | null;
+  topic: { galaxy: string; galaxy_name?: string; slug: string; title: string; i18n?: Record<string, string> } | null;
+  proposal: { id: number; status: ProposalStatus } | null;
   // Solo en la lista, para ver de un vistazo de qué va cada hilo. Un lector
   // anterior a la migración 0020 no los manda.
   /** Cómo empieza su primer mensaje; vacío si ya no se puede leer. */
@@ -69,16 +69,16 @@ export type ThreadSummary = {
   posts_today?: number;
   /** Cuánta gente apoyó algo de lo que se dice en él. */
   support?: number;
-  /** El candidato que va arriba hoy en su ranking: su dibujo representa al hilo. */
+  /** El candidato que va arriba hoy en su tema: su dibujo representa al hilo. */
   face?: string | null;
   /** ¿Espera que otra persona le conteste por primera vez? */
   waiting?: boolean;
-  /** Si son los comentarios de un ranking, el que enseña su tarjeta. */
+  /** Si son los comentarios de un tema, el que enseña su tarjeta. */
   comment?: number | null;
 };
 
 /** Lo público de un hilo, para el título y la imagen de su enlace. */
-export type HiloCompartido = Pick<ThreadSummary, "id" | "kind" | "lang" | "title" | "author" | "ranking" | "face"> & { body: string };
+export type HiloCompartido = Pick<ThreadSummary, "id" | "kind" | "lang" | "title" | "author" | "topic" | "face"> & { body: string };
 
 export type Post = {
   id: number;
@@ -131,7 +131,7 @@ export type Duelo = {
   thread_id: number | null;
   opens_at: string;
   closes_at: string;
-  ranking: { community: string; slug: string; title: string };
+  topic: { galaxy: string; slug: string; title: string };
   sides: { candidate: string; name?: string; votes: number }[];
   /** Cuánta gente conversó. */
   people: number;
@@ -153,19 +153,19 @@ export type Respuesta = {
   excerpt: string;
   /** Contestó un mensaje suyo, o en el hilo que abrió. */
   to: "post" | "thread";
-  ranking: { community: string; slug: string; title: string } | null;
+  topic: { galaxy: string; slug: string; title: string } | null;
 };
 
-export type NominationStatus = "pending" | "approved" | "merged" | "rejected" | "withdrawn";
+export type ProposalStatus = "pending" | "approved" | "merged" | "rejected" | "withdrawn";
 
-export type Nomination = {
+export type Proposal = {
   id: number;
   name: string;
   slug: string | null;
-  status: NominationStatus;
+  status: ProposalStatus;
   thread_id: number;
   created_at: string;
-  nominated_by: string;
+  proposed_by: string;
   supports: number;
   supported: boolean;
   reason: string | null;
@@ -174,15 +174,15 @@ export type Nomination = {
   hidden?: boolean;
 };
 
-export type Phase = "nomination" | "curation" | "closed" | "upcoming";
-export type Stage = "nomination" | "curation" | "voting" | "consolidated" | "archived";
+export type Phase = "proposal" | "curation" | "closed" | "upcoming";
+export type Stage = "proposal" | "curation" | "voting" | "consolidated" | "archived";
 
 export type Round = {
   number: number;
   kind: "founding" | "new_members";
   phase: Phase;
   opens_at: string | null;
-  nominations_close_at: string | null;
+  proposals_close_at: string | null;
   closes_at: string | null;
   list_closed_at: string | null;
   list_hash: string | null;
@@ -193,12 +193,12 @@ export type Round = {
 };
 
 export type Cycle = {
-  ranking: { community: string; slug: string; title: string; stage: Stage };
+  topic: { galaxy: string; slug: string; title: string; stage: Stage };
   rounds: Round[];
   current_round: Round | null;
-  nominations: Nomination[];
+  proposals: Proposal[];
   next_new_member_round_at: string | null;
-  rules: { nomination_days: number; curation_days: number; provisional: boolean };
+  rules: { proposal_days: number; curation_days: number; provisional: boolean };
 };
 
 export type QueueItem = {
@@ -245,10 +245,10 @@ export const REPORT_REASONS = ["spam", "abuse", "off_topic", "illegal", "rights"
 
 /** Las decisiones que aparecen en el registro público de moderación. */
 export const LOG_ACTIONS = [
-  "hide", "restore", "lock", "unlock", "auto_hide", "set_role", "mute", "unmute", "ranking_created",
-  "round_opened", "nomination_approved", "nomination_merged", "nomination_rejected", "round_closed", "list_anchored",
+  "hide", "restore", "lock", "unlock", "auto_hide", "set_role", "mute", "unmute", "topic_created",
+  "round_opened", "proposal_approved", "proposal_merged", "proposal_rejected", "round_closed", "list_anchored",
   "translation_saved", "fault", "remove", "approve", "warn_wallets", "ban_wallets", "lift_sanction", "unlist_funder",
-  "nickname_reset", "image_removed", "proposal_approved", "proposal_declined", "duel_planned", "duel_cancelled",
+  "nickname_reset", "image_removed", "check_approved", "check_declined", "duel_planned", "duel_cancelled",
 ] as const;
 
 /** Por qué el equipo retira un mensaje al recibir el aviso (escalera de alcance). */
@@ -266,11 +266,11 @@ export const FORUM_CODES = [
   "bad_challenge", "bad_signature", "login_required", "master_disabled", "no_account", "forbidden", "muted", "admin_only",
   "practice_disabled", "signature_required", "not_found", "already_member", "bad_category", "bad_slug", "closed",
   "bad_galaxy", "other_galaxy", "galaxy_needed",
-  "curating", "decided", "duplicate", "exists", "is_admin", "locked", "no_round", "not_closed", "not_nominating",
+  "curating", "decided", "duplicate", "exists", "is_admin", "locked", "no_round", "not_closed", "not_taking_proposals",
   "not_open", "own_content", "pending", "round_open", "too_few", "bad_action", "bad_address", "bad_anchor",
   "bad_decision", "bad_kind", "bad_length", "bad_merge", "bad_reason", "bad_role", "bad_target", "bad_tx", "busy",
   "rate_limited", "chain_unavailable", "no_chain", "no_server", "bad_origin", "bridge_only", "too_big", "bad_server",
-  "grouping_ranking", "translation_off", "translation_limit", "translation_month", "translation_failed", "bad_lang",
+  "grouping_topic", "translation_off", "translation_limit", "translation_month", "translation_failed", "bad_lang",
   "archived", "comments_hidden", "banned", "forum_banned", "under_review",
   "single_off", "bad_receipt", "old_receipt", "receipt_unavailable", "wrong_network", "wrong_wallet",
   "bad_age", "age_set", "age_required", "pay_age",
@@ -367,12 +367,12 @@ export function daysUntil(iso: string | null, now: number): number {
   return Math.max(0, Math.ceil((Date.parse(iso) - now) / DAY));
 }
 
-export type TimelineSegment = { phase: "nomination" | "curation"; start: string; end: string; share: number };
+export type TimelineSegment = { phase: "proposal" | "curation"; start: string; end: string; share: number };
 
 /** Los dos tramos de una ronda (postular y curar), con su parte del ancho, y
  * cuánto lleva recorrido (0 a 1). Sirve para dibujar la cinta del ciclo. */
 export function roundTimeline(round: Round, now: number): { segments: TimelineSegment[]; progress: number } | null {
-  const { opens_at: open, nominations_close_at: mid, closes_at: close } = round;
+  const { opens_at: open, proposals_close_at: mid, closes_at: close } = round;
   if (!open || !mid || !close) return null;
   const a = Date.parse(open), b = Date.parse(mid), c = Date.parse(close);
   const total = c - a;
@@ -380,7 +380,7 @@ export function roundTimeline(round: Round, now: number): { segments: TimelineSe
   const progress = round.list_closed_at ? 1 : Math.min(1, Math.max(0, (now - a) / total));
   return {
     segments: [
-      { phase: "nomination", start: open, end: mid, share: (b - a) / total },
+      { phase: "proposal", start: open, end: mid, share: (b - a) / total },
       { phase: "curation", start: mid, end: close, share: (c - b) / total },
     ],
     progress,
@@ -400,8 +400,8 @@ export function roundSentence(
   switch (round.phase) {
     case "upcoming":
       return f.abre(fechaOficial(round.opens_at!, t, { zona }));
-    case "nomination":
-      return f.postular(left(round.nominations_close_at));
+    case "proposal":
+      return f.postular(left(round.proposals_close_at));
     case "curation":
       return round.closes_at && Date.parse(round.closes_at) <= now ? f.porCerrar : f.curando(left(round.closes_at));
     default:
@@ -410,8 +410,8 @@ export function roundSentence(
 }
 
 /** Postulaciones vigentes primero (aprobadas, luego por apoyos), después las decididas. */
-export function sortNominations(list: Nomination[]): Nomination[] {
-  const weight = (n: Nomination) => (n.status === "approved" ? 0 : n.status === "pending" ? 1 : 2);
+export function sortProposals(list: Proposal[]): Proposal[] {
+  const weight = (n: Proposal) => (n.status === "approved" ? 0 : n.status === "pending" ? 1 : 2);
   return [...list].sort((x, y) => weight(x) - weight(y) || y.supports - x.supports || x.id - y.id);
 }
 
@@ -430,10 +430,10 @@ export function describeLog(entry: LogEntry, t: LogTexts): string {
   const d = entry.details ?? {};
   const name = typeof d.name === "string" ? `“${d.name}”` : d.hidden === true ? t.oculta : "";
   const address = typeof d.address === "string" ? d.address : "";
-  const ranking = typeof d.slug === "string" && entry.target_kind === "ranking" ? `${d.community}/${d.slug}` : "";
+  const topic = typeof d.slug === "string" && entry.target_kind === "topic" ? `${d.galaxy}/${d.slug}` : "";
   const round = typeof d.round === "number" ? t.ronda(d.round) : "";
   const known = Object.hasOwn(t.objetos, entry.target_kind) ? t.objetos[entry.target_kind] : entry.target_kind;
-  const target = name || address || ranking || round || known;
+  const target = name || address || topic || round || known;
   const action = Object.hasOwn(t.acciones, entry.action) ? t.acciones[entry.action] : `${entry.action} {que}`;
   // Con función: un nombre que traiga "$&" se escribe tal cual, sin trucos de replace.
   return action.replace("{que}", () => target).trim();
