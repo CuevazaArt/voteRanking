@@ -115,19 +115,49 @@ def test_challenges_have_a_ceiling(forum, pool):
     assert fails(forum.start_sign_in, NOW) == "busy"
 
 
-def test_a_signature_made_for_another_site_is_refused(pool):
+def _signed(wallet, challenge: dict) -> str:
     from xrpl.models.transactions import AccountSet, Memo
     from xrpl.transaction import sign
+
+    memo = challenge["memo"]["Memo"]
+    return sign(AccountSet(account=wallet.classic_address, fee="12", sequence=3,
+                           memos=[Memo(memo_type=memo["MemoType"], memo_data=memo["MemoData"])]), wallet).blob()
+
+
+def test_a_signature_made_for_another_site_is_refused(pool):
     from xrpl.wallet import Wallet
 
-    theirs, ours = Forum(pool, site="evil.example"), Forum(pool)
+    theirs, ours = Forum(pool, sites=("evil.example",)), Forum(pool)
     wallet = Wallet.create()
     challenge = theirs.challenge(wallet.classic_address, NOW)
     assert "Site: evil.example" in challenge["message"]
-    memo = challenge["memo"]["Memo"]
-    blob = sign(AccountSet(account=wallet.classic_address, fee="12", sequence=3,
-                           memos=[Memo(memo_type=memo["MemoType"], memo_data=memo["MemoData"])]), wallet).blob()
-    assert fails(ours.verify, challenge["nonce"], blob, NOW) == "bad_challenge"
+    for host in (None, "voteranking.app", "voteranking.vercel.app", "evil.example"):
+        challenge = theirs.challenge(wallet.classic_address, NOW)
+        assert fails(ours.verify, challenge["nonce"], _signed(wallet, challenge), NOW, host) == "bad_challenge"
+
+
+@pytest.mark.parametrize("here, there", [("voteranking.app", "voteranking.vercel.app"),
+                                         ("voteranking.vercel.app", "voteranking.app")])
+def test_while_the_site_moves_both_addresses_sign_in_and_none_opens_the_other(pool, here, there):
+    """La mudanza a voteranking.app (docs/DOMINIO.md): cada firma sirve donde se hizo."""
+    from xrpl.wallet import Wallet
+
+    forum, wallet = Forum(pool), Wallet.create()
+    challenge = forum.challenge(wallet.classic_address, NOW, here)
+    assert f"Site: {here}" in challenge["message"].split("\n")
+    assert forum.verify(challenge["nonce"], _signed(wallet, challenge), NOW, here)["token"]
+    # La misma cuenta, firmada en una dirección, no abre sesión en la otra.
+    crossed = forum.challenge(wallet.classic_address, NOW, here)
+    assert fails(forum.verify, crossed["nonce"], _signed(wallet, crossed), NOW, there) == "bad_challenge"
+
+
+def test_a_site_outside_the_list_is_never_named(pool):
+    from xrpl.wallet import Wallet
+
+    forum, address = Forum(pool), Wallet.create().classic_address
+    message = forum.challenge(address, NOW, "evil.example")["message"]
+    assert "evil.example" not in message
+    assert "Site: voteranking.app" in message.split("\n")
 
 
 # ================= La edad =================

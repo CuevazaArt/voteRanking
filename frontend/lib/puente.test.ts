@@ -17,6 +17,13 @@ test("sin llave el puente no inventa una, y sin dirección no manda visitante", 
   });
 });
 
+test("el puente dice en qué dominio está la persona, para que la firma lo nombre", () => {
+  assert.equal(cabecerasDelPuente("k", cabeceras({ host: "VoteRanking.app" }))["X-VR-Sitio"], "voteranking.app");
+  // Detrás de Vercel manda el dominio que pidió el navegador.
+  assert.equal(cabecerasDelPuente("k", cabeceras({ host: "interno", "x-forwarded-host": "voteranking.vercel.app" }))["X-VR-Sitio"],
+    "voteranking.vercel.app");
+});
+
 test("un cuerpo anunciado demasiado grande se rechaza antes de leerlo", () => {
   assert.equal(cuerpoAnunciadoDemasiadoGrande(cabeceras({ "content-length": String(MAX_CUERPO + 1) })), true);
   assert.equal(cuerpoAnunciadoDemasiadoGrande(cabeceras({ "content-length": "120" })), false);

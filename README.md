@@ -33,6 +33,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/APOYO.md](docs/APOYO.md) | The Contribute button: a voluntary contribution in test XRP, why it doesn't count as a vote and how to add other ways. |
 | [docs/COMPARTIR.md](docs/COMPARTIR.md) | The share buttons: which work, which are coming, brand rules and the preview image. |
 | [docs/IDIOMAS.md](docs/IDIOMAS.md) | The site's six languages, the language button and how to add another. |
+| [docs/DOMINIO.md](docs/DOMINIO.md) | Moving the site to voteranking.app: what is tied to the address, in which order to change it, and what happens to the old one. |
 | [docs/REGIONES.md](docs/REGIONES.md) | Sibling rankings by region and the one that groups them: the five choices, how it adds up and what's missing. |
 | [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md) | Step by step to open Vercel, Render and Neon and publish. |
 | [docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md) | The forum and each ranking's cycle, from nomination to the final list with its fingerprint on XRPL. |
