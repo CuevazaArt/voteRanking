@@ -7,6 +7,7 @@
 import type { Entrada } from "./busqueda.ts";
 import { CODIGOS, type Idioma } from "./i18n/idiomas.ts";
 import type { Network } from "./types";
+import { rutaDelTema } from "./rutas.ts";
 
 /** Lo que pone a un nodo dentro de otro: un jaguar en Mamíferos, y Mamíferos en Fauna. */
 const DENTRO_DE = new Set(["belongs-to"]);
@@ -121,7 +122,7 @@ export function gruposDe(entradas: Entrada[], idioma: Idioma) {
  * red, desde donde se ve todo lo que lo rodea.
  */
 export function destinoDe(e: Entrada, porId: Map<string, Entrada>): string {
-  const pagina = (r: Entrada) => `/r/${encodeURIComponent(r.galaxia ?? "")}/${encodeURIComponent(r.slug)}`;
+  const pagina = (r: Entrada) => rutaDelTema(r.slug);
   if (e.kind === "topic") return pagina(e);
   const unico = e.kind === "candidate" && e.topics?.length === 1 ? porId.get(e.topics[0]) : undefined;
   return unico ? pagina(unico) : enLaRed(e.id);

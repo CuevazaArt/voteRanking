@@ -14,6 +14,7 @@ import Despedidas from "./Despedidas";
 import { Enlace, useTextos } from "./Idioma";
 import Rico from "./Rico";
 import VoteArena from "./VoteArena";
+import { rutaDelTema } from "@/lib/rutas";
 
 type Props = {
   home: Home;
@@ -104,7 +105,7 @@ export default function GrandRanking({ home, projectAccount, costUnit, priceScal
   const rowNote = (row: RankingRow) => {
     const category = topics.get(row.candidate);
     if (!category) return null;
-    const href = `/r/${encodeURIComponent(category.galaxy)}/${encodeURIComponent(category.topic)}`;
+    const href = rutaDelTema(category.topic);
     return (
       <>
         <Rico

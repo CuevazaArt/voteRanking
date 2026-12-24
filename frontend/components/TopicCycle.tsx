@@ -13,6 +13,7 @@ import {
   suggestSlug, type Cycle, type Proposal, type Round,
 } from "@/lib/forum";
 import type { SignPrompt } from "@/lib/wallets";
+import { rutaDelHilo } from "@/lib/rutas";
 
 // El ciclo de vida de un tema: la cinta de la ronda (postular, curar,
 // lista final), las postulaciones con sus apoyos y, para el equipo, la
@@ -141,7 +142,7 @@ function ProposalRow({ n, round, all, onChange }: { n: Proposal; round: Round; a
           // Su hilo está oculto por moderación: el público no ve el nombre ni el hilo.
           <span className="proposal-name">{t.oculta}</span>
         ) : (
-          <Enlace href={`/forum/thread/${n.thread_id}`} className="proposal-name">{n.name}</Enlace>
+          <Enlace href={rutaDelHilo(n.thread_id)} className="proposal-name">{n.name}</Enlace>
         )}
         {n.hidden && n.name && <span className="note">{t.oculta}</span>}
         <span className="proposal-status">{todos.estados[n.status]}</span>
@@ -264,7 +265,7 @@ function Propose({ path, sobre, onDone }: { path: string; sobre: { galaxy: strin
     if (asistente.encendido) return asistente.enviar();
     setBusy(true);
     try {
-      router.push(ruta(`/forum/thread/${await publicar({ title: name, text: why })}`));
+      router.push(ruta(rutaDelHilo(await publicar({ title: name, text: why }))));
     } catch (err) {
       setProblem(decir(err));
       setBusy(false);

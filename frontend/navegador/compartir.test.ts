@@ -20,7 +20,7 @@ const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
 const PUERTO = 3191;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
-const RANKING = "/en/r/wizards/most-powerful";
+const RANKING = "/en/topic/most-powerful";
 const ETIQUETAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 const CAPTURAS = process.env.CAPTURAS;
 
@@ -233,7 +233,7 @@ test("al confirmarse un voto, compartir lleva la imagen del voto y su texto cort
     await compartir.tap();
     await pagina.waitForFunction(() => (window as unknown as { compartido: unknown[] }).compartido.length > 0, null, { timeout: 8000 });
     const [c] = await compartido(pagina);
-    assert.match(c.texto, /^I back .+\. Who's with me\? http:\/\/127\.0\.0\.1:\d+\/en\/vote\/wizards\/most-powerful\/[a-z-]+\?via=menu$/);
+    assert.match(c.texto, /^I back .+\. Who's with me\? http:\/\/127\.0\.0\.1:\d+\/en\/vote\/most-powerful\/[a-z-]+\?via=menu$/);
     assert.equal(c.archivos[0]?.tipo, "image/png");
     await sinFallas(pagina, "dialog[open]");
 

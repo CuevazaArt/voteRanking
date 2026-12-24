@@ -1,15 +1,14 @@
 "use client";
 import type { ReactNode } from "react";
-import { foroDe } from "@/lib/siguiente";
 import BotonCompartir from "./Compartir";
 import { Enlace, useTextos } from "./Idioma";
+import { rutaDeLaSala } from "@/lib/rutas";
 
 // Compartir y conversar, juntos y a la vista (Juan, 23 de diciembre de 2026:
 // "acerca botones al foro y compartir en redes cercanos en esa interface").
 // Los dos hablan del mismo tema: van en el teatro de la portada, en su
 // cinta y en la hoja del voto.
 type Props = {
-  galaxy: string;
   topic: string;
   /** Lo que se comparte, sin idioma delante, y con qué texto. */
   destino: string;
@@ -22,12 +21,12 @@ type Props = {
   children?: ReactNode;
 };
 
-export default function CompartirYForo({ galaxy, topic, destino, texto, sobre, alSalir, children }: Props) {
+export default function CompartirYForo({ topic, destino, texto, sobre, alSalir, children }: Props) {
   const todos = useTextos();
   return (
     <div className="juntos">
       <BotonCompartir destino={destino} texto={texto} sobre={sobre}>{children}</BotonCompartir>
-      <Enlace href={foroDe(galaxy, topic)} className="button-link juntos-foro" onClick={alSalir}>
+      <Enlace href={rutaDeLaSala(topic)} className="button-link juntos-foro" onClick={alSalir}>
         <svg viewBox="0 0 24 24" width={18} height={18} aria-hidden="true" focusable="false">
           <path fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"
                 d="M4 5h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM20 9a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1v3l-4-3h-4" />

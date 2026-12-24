@@ -5,6 +5,7 @@ import { forumApi } from "@/lib/forumApi";
 import { vocesPorCandidato, type Defensa, type Voces } from "@/lib/voces";
 import { Cara, useNombre } from "./Identidad";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
+import { rutaDelHilo } from "@/lib/rutas";
 
 // Las voces junto a cada candidato (docs/MOMENTO_DEL_FAN.md, punto 20): las
 // caras de quienes hablan por él en los comentarios del tema y lo último
@@ -84,5 +85,5 @@ export function MejorDefensa({ defensa: d, pagina }: {
   if (d.kind === "comments" && pagina) return <Enlace className="defensa" href={`${pagina}#comment-${d.id}`}>{dentro}</Enlace>;
   return d.kind === "comments"
     ? <a className="defensa" href={`#comment-${d.id}`}>{dentro}</a>
-    : <Enlace className="defensa" href={`/forum/thread/${d.thread_id}#m${d.id}`}>{dentro}</Enlace>;
+    : <Enlace className="defensa" href={rutaDelHilo(d.thread_id, d.id)}>{dentro}</Enlace>;
 }

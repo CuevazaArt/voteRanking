@@ -76,14 +76,14 @@ test("decir que no borra el identificador y el grupo, y devuelve el que había",
 
 test("la ruta pierde lo que va tras ? o #, las wallets y las huellas", () => {
   assert.equal(rutaLimpia("/en/my-votes?wallet=raceZThMXYzKxwMRyNjAou6NhoUFZ7wbKe#arriba"), "/en/my-votes");
-  assert.equal(rutaLimpia("/en/r/a/b/wallet/raceZThMXYzKxwMRyNjAou6NhoUFZ7wbKe"), "/en/r/a/b/wallet/:wallet");
+  assert.equal(rutaLimpia("/en/topic/b/wallet/raceZThMXYzKxwMRyNjAou6NhoUFZ7wbKe"), "/en/topic/b/wallet/:wallet");
   assert.equal(rutaLimpia(`/en/vote/${"f".repeat(64)}`), "/en/vote/:tx");
   assert.equal(rutaLimpia("https://otro.example/en"), "");
   assert.equal(rutaLimpia(`/${"a".repeat(300)}`).length, 200);
 });
 
 test("solo se aceptan los eventos de la lista y detalles cortos", () => {
-  assert.deepEqual(evento("share", "/en/r/a/b?x=1", "whatsapp"), { name: "share", path: "/en/r/a/b", detail: "whatsapp" });
+  assert.deepEqual(evento("share", "/en/topic/b?x=1", "whatsapp"), { name: "share", path: "/en/topic/b", detail: "whatsapp" });
   assert.equal(evento("clicked_everything", "/en"), null);
   assert.equal(evento("share", "/en", "Mi Correo@x")?.detail, "");
   assert.equal(EVENTOS.length, 12);

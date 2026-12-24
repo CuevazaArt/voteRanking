@@ -8,6 +8,7 @@
 // palabras.
 
 import type { Post, ThreadSummary } from "./forum.ts";
+import { rutaDelHilo, rutaDelTema } from "./rutas.ts";
 
 export type Rama<T extends Post = Post> = { raiz: T; respuestas: T[] };
 
@@ -131,9 +132,8 @@ export function ordenarHilos(hilos: readonly ThreadSummary[], orden: OrdenDeHilo
 /** A dónde lleva la tarjeta de un hilo. Los comentarios de un tema se leen
  * en su página, y el enlace baja hasta el que enseña la tarjeta. */
 export function direccionDelHilo(h: Pick<ThreadSummary, "id" | "kind" | "topic" | "comment">): string {
-  if (h.kind !== "comments" || !h.topic) return `/forum/thread/${h.id}`;
-  const { galaxy, slug } = h.topic;
-  return `/r/${encodeURIComponent(galaxy)}/${encodeURIComponent(slug)}#${h.comment ? `comment-${h.comment}` : "comments"}`;
+  if (h.kind !== "comments" || !h.topic) return rutaDelHilo(h.id);
+  return `${rutaDelTema(h.topic.slug)}#${h.comment ? `comment-${h.comment}` : "comments"}`;
 }
 
 /** Suma una página a la lista, sin repetir hilos. */

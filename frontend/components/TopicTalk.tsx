@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ForumProblem, forumApi } from "@/components/ForumSession";
 import { Enlace, useTextos } from "@/components/Idioma";
 import { ago, type ThreadSummary } from "@/lib/forum";
-import { foroDe } from "@/lib/siguiente";
+import { rutaDeLaSala, rutaDelHilo } from "@/lib/rutas";
 
 // En la página de un tema: lo último que se conversa de él en el foro y la
 // puerta para seguir ahí. Si el foro no tiene servidor, no se muestra nada.
@@ -32,7 +32,7 @@ export default function TopicTalk({ galaxy, topic }: { galaxy: string; topic: st
   }, [galaxy, topic]);
 
   if (threads === null) return null;
-  const destino = foroDe(galaxy, topic);
+  const destino = rutaDeLaSala(topic);
 
   return (
     <section className="card talk" aria-labelledby="conversacion">
@@ -42,7 +42,7 @@ export default function TopicTalk({ galaxy, topic }: { galaxy: string; topic: st
         <ol className="thread-list">
           {threads.map((h) => (
             <li key={h.id} className="thread-row">
-              <Enlace href={`/forum/thread/${h.id}`} className="thread-title">{h.title}</Enlace>
+              <Enlace href={rutaDelHilo(h.id)} className="thread-title">{h.title}</Enlace>
               <span className="thread-meta">
                 <span className={`kind kind-${h.kind}`}>{todos.foro.tipos[h.kind]}</span>
                 <span>{fila.mensajes(h.post_count)}</span>

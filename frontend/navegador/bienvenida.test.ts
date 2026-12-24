@@ -23,7 +23,7 @@ const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
 const PUERTO = 3211;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
-const RANKING = "/en/r/wizards/most-powerful";
+const RANKING = "/en/topic/most-powerful";
 const ETIQUETAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
 const ESCRITORIO: BrowserContextOptions = { viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" };
@@ -208,11 +208,11 @@ test("sin wallet, tocar Vote guarda la elección y dice que todavía no cuenta",
     const recordada = p.locator("section.bienvenida .eleccion-recordada");
     await recordada.waitFor({ state: "visible" });
     assert.match(await recordada.innerText(), new RegExp(`is ${nombre}\\. It isn't counted yet\\.`));
-    assert.match((await recordada.locator("a").getAttribute("href")) ?? "", /\/en\/r\/wizards\/most-powerful#votar-titulo$/);
+    assert.match((await recordada.locator("a").getAttribute("href")) ?? "", /\/en\/topic\/most-powerful#votar-titulo$/);
     await p.goto(`${SITIO}/en/guide/wallet`, { waitUntil: "networkidle" });
     await p.locator(".guide .eleccion-recordada").waitFor({ state: "visible" });
     await p.locator(".guide .eleccion-recordada a").click();
-    await p.waitForURL(/\/en\/r\/wizards\/most-powerful/);
+    await p.waitForURL(/\/en\/topic\/most-powerful/);
 
     // "Make it count" abre la hoja del mismo candidato; quitarla la olvida.
     await p.locator(".arena .eleccion-en-espera button").first().click();

@@ -25,6 +25,7 @@ import {
 import { medir } from "@/components/Medicion";
 import { useWallet } from "@/components/WalletProvider";
 import { CuerpoDelMensaje, MarcaDeSancion } from "@/components/EstadoDelMensaje";
+import { rutaDelTema } from "@/lib/rutas";
 
 const SIN_NUEVOS: ReadonlySet<number> = new Set();
 
@@ -108,7 +109,7 @@ export default function ForumThread({ id }: { id: number }) {
   const marcados = useMemo(() => (nuevos.length ? new Set(nuevos) : SIN_NUEVOS), [nuevos]);
 
   if (!available) return <><h1>{F.titulo}</h1><ForumDoor /></>;
-  if (missing) return <><h1>{t.noDisponible}</h1><p>{missing}</p><p><Enlace href="/forum">{t.volver}</Enlace></p></>;
+  if (missing) return <><h1>{t.noDisponible}</h1><p>{missing}</p><p><Enlace href="/jury-room">{t.volver}</Enlace></p></>;
   if (!thread) return <p className="note" aria-live="polite">{t.cargando}</p>;
 
   // El primer mensaje presenta el tema. En la sección de comentarios de un
@@ -156,9 +157,9 @@ export default function ForumThread({ id }: { id: number }) {
     <>
       <nav aria-label={t.migas} className="breadcrumb">
         <ol>
-          <li><Enlace href="/forum">{F.titulo}</Enlace></li>
+          <li><Enlace href="/jury-room">{F.titulo}</Enlace></li>
           {thread.topic && (
-            <li><Enlace href={`/r/${encodeURIComponent(thread.topic.galaxy)}/${encodeURIComponent(thread.topic.slug)}`}>
+            <li><Enlace href={rutaDelTema(thread.topic.slug)}>
               {thread.topic.title}</Enlace></li>
           )}
           <li aria-current="page">{F.tipos[thread.kind]}</li>

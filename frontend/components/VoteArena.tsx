@@ -31,6 +31,7 @@ import Avatar from "./Avatar";
 import { MejorDefensa, useDefensas, useVoces, VocesDe } from "./Voces";
 import VoteSheet, { type ConfirmRequest } from "./VoteSheet";
 import { useWallet } from "./WalletProvider";
+import { rutaDelTema } from "@/lib/rutas";
 
 type Props = {
   galaxy: string;
@@ -132,7 +133,7 @@ export default function VoteArena({
 
   const refresh = useCallback(async () => {
     if (practice || !account) return setRemote(null);
-    const found = await fetchWalletStatus(galaxy, topic, account, chainId, conSesion);
+    const found = await fetchWalletStatus(topic, account, chainId, conSesion);
     setRemoteKnown(found !== null);
     setRemote(found);
   }, [practice, account, galaxy, topic, chainId, conSesion]);
@@ -196,7 +197,7 @@ export default function VoteArena({
     const final = await esperarVeredicto(async () => (txid
       ? fetchVoteVerdict(chainId, txid)
       // Sin el identificador del pago, se mira si la wallet ya tiene el voto.
-      : { veredicto: verdictFromStatus(before, await fetchWalletStatus(galaxy, topic, account, chainId, conSesion), candidate, move) }
+      : { veredicto: verdictFromStatus(before, await fetchWalletStatus(topic, account, chainId, conSesion), candidate, move) }
     ), { limite, alTardar, alLeer: txid ? alLeer : undefined });
     // El estado de la wallet (precio del siguiente voto, voto gratis) se espera
     // antes de mostrar el resultado: así "Votar otra vez" ya ofrece el precio nuevo
@@ -210,7 +211,7 @@ export default function VoteArena({
   // ¿El lector ya cuenta el voto que se está firmando? Solo se puede saber si se
   // conoce cómo iba la wallet antes (docs/FIRMA_EN_XAMAN.md).
   const visto = useCallback(async (candidate: string, before: WalletStatus): Promise<string | null> => (
-    account ? pagoNuevo(before, await fetchWalletStatus(galaxy, topic, account, chainId, conSesion), candidate) : null
+    account ? pagoNuevo(before, await fetchWalletStatus(topic, account, chainId, conSesion), candidate) : null
   ), [account, galaxy, topic, chainId, conSesion]);
 
   const resuelto = useCallback(async (txid: string, limite: number | null) => resultadoDe(await fetchVoteVerdict(chainId, txid), limite), [chainId]);
@@ -381,7 +382,7 @@ export default function VoteArena({
       />
       <HojaDeCompartir
         abierta={sharedRow !== null}
-        destino={`/r/${[galaxy, topic].map(encodeURIComponent).join("/")}`}
+        destino={rutaDelTema(topic)}
         texto={sharedRow ? todos.compartir.textoCandidato(displayName(sharedRow), title) : ""}
         sobre={sharedRow ? displayName(sharedRow) : ""}
         onClose={() => setShared(null)}

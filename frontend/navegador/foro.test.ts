@@ -188,7 +188,7 @@ after(async () => {
 
 for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELULAR]] as const) {
   test(`la portada del foro con hilos, en ${nombre}`, async () => {
-    const { pagina } = await abrir("/en/forum", opciones);
+    const { pagina } = await abrir("/en/jury-room", opciones);
     try {
       await pagina.locator(".thread-card").first().waitFor();
       assert.equal(await pagina.locator(".thread-card").count(), 4);
@@ -201,7 +201,7 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
   });
 
   test(`un hilo con ramas, en ${nombre}`, async () => {
-    const { pagina } = await abrir("/en/forum/thread/7", opciones);
+    const { pagina } = await abrir("/en/jury-room/thread/7", opciones);
     try {
       await pagina.locator(".branch-group").first().waitFor();
       assert.equal(await pagina.locator(".branch-group").count(), 2);
@@ -218,7 +218,7 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
 }
 
 test("una rama se pliega, enseña el resto y salta a lo nuevo", async () => {
-  const { pagina } = await abrir("/en/forum/thread/7", ESCRITORIO);
+  const { pagina } = await abrir("/en/jury-room/thread/7", ESCRITORIO);
   try {
     const rama = pagina.locator(".branch-group").first();
     await rama.waitFor();
@@ -246,7 +246,7 @@ test("una rama se pliega, enseña el resto y salta a lo nuevo", async () => {
 });
 
 test("contestar a un mensaje lo pone en su rama y lleva a él", async () => {
-  const { pagina, mandados } = await abrir("/en/forum/thread/7", CELULAR);
+  const { pagina, mandados } = await abrir("/en/jury-room/thread/7", CELULAR);
   try {
     await pagina.locator("#m4 .reply-button").click();
     const campo = pagina.locator(".reply-form textarea");
@@ -269,7 +269,7 @@ test("contestar a un mensaje lo pone en su rama y lleva a él", async () => {
 });
 
 test("una reacción se pone, se cuenta y se quita; lo propio no se reacciona", async () => {
-  const { pagina, mandados } = await abrir("/en/forum/thread/7", ESCRITORIO);
+  const { pagina, mandados } = await abrir("/en/jury-room/thread/7", ESCRITORIO);
   try {
     const de = pagina.locator("#m3 .reactions");
     await de.waitFor();
@@ -293,13 +293,13 @@ test("una reacción se pone, se cuenta y se quita; lo propio no se reacciona", a
 });
 
 test("la portada junta los comentarios de los temas y filtra lo que nadie ha contestado", async () => {
-  const { pagina, pedidos } = await abrir("/en/forum", CELULAR);
+  const { pagina, pedidos } = await abrir("/en/jury-room", CELULAR);
   try {
     const tarjeta = pagina.locator(".thread-card").first();
     await tarjeta.waitFor();
     // Lleva la pregunta del tema y baja hasta el comentario que enseña.
     assert.equal(await tarjeta.locator(".thread-title a").innerText(), "What is the best fruit?");
-    assert.equal(await tarjeta.locator(".thread-title a").getAttribute("href"), "/en/r/flavors/best-fruit#comment-41");
+    assert.equal(await tarjeta.locator(".thread-title a").getAttribute("href"), "/en/topic/best-fruit#comment-41");
     assert.deepEqual(await pagina.locator(".thread-waiting").allInnerTexts(), ["This comment is waiting for a reply", "Be the first to reply"]);
     const filtro = pagina.getByRole("button", { name: "Waiting for a first reply" });
     await filtro.click();
@@ -313,7 +313,7 @@ test("la portada junta los comentarios de los temas y filtra lo que nadie ha con
 });
 
 test("un enlace a un comentario viejo lo trae y lleva a él", async () => {
-  const { pagina, pedidos } = await abrir("/en/r/wizards/most-powerful#comment-41", CELULAR);
+  const { pagina, pedidos } = await abrir("/en/topic/most-powerful#comment-41", CELULAR);
   try {
     await pagina.waitForFunction(() => document.activeElement?.id === "comment-41", undefined, { timeout: 5000 });
     // Las voces de arriba también leen comentarios: basta con que la sección lo pida.
@@ -329,7 +329,7 @@ test("un enlace a un comentario viejo lo trae y lleva a él", async () => {
 
 for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELULAR]] as const) {
   test(`sin haber entrado se escribe, se recuerda y no se publica solo, en ${nombre}`, async () => {
-    const { pagina, mandados } = await abrir("/en/forum/thread/7", opciones, true);
+    const { pagina, mandados } = await abrir("/en/jury-room/thread/7", opciones, true);
     try {
       const campo = pagina.locator("#respuesta");
       await campo.fill("Saturn, because of the rings.");
@@ -361,7 +361,7 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
 }
 
 test("la respuesta a un mensaje que quedó a medias se vuelve a abrir, y se puede descartar", async () => {
-  const { pagina, mandados } = await abrir("/en/forum/thread/7", CELULAR, true);
+  const { pagina, mandados } = await abrir("/en/jury-room/thread/7", CELULAR, true);
   try {
     await pagina.locator("#m9 .reply-button").click();
     await pagina.locator(".reply-form textarea").fill("Neptune is cold.");
@@ -380,14 +380,14 @@ test("la respuesta a un mensaje que quedó a medias se vuelve a abrir, y se pued
 });
 
 test("al cerrar sesión se borra lo escrito sin publicar, también en la otra pestaña", async () => {
-  const { pagina, mandados } = await abrir("/en/forum/thread/7", CELULAR);
+  const { pagina, mandados } = await abrir("/en/jury-room/thread/7", CELULAR);
   try {
     const guardado = () => pagina.evaluate(() => localStorage.getItem("vr-borradores"));
     await pagina.locator("#respuesta").fill("Saturn, because of the rings.");
     await pagina.locator("#respuesta-favorito").selectOption("saturn");
     assert.match(await guardado() ?? "", /saturn/);
     const otra = await pagina.context().newPage();
-    await otra.goto(`${SITIO}/en/forum`, { waitUntil: "networkidle" });
+    await otra.goto(`${SITIO}/en/jury-room`, { waitUntil: "networkidle" });
     await otra.getByRole("button", { name: "Start a thread" }).click();
     await otra.locator("#hilo-titulo").fill("Coffee or mate?");
     await otra.locator(".forum-door").getByRole("button", { name: "Sign out" }).click();
@@ -402,7 +402,7 @@ test("al cerrar sesión se borra lo escrito sin publicar, también en la otra pe
 });
 
 test("un hilo se empieza a escribir sin haber entrado", async () => {
-  const { pagina, mandados } = await abrir("/en/forum", CELULAR, true);
+  const { pagina, mandados } = await abrir("/en/jury-room", CELULAR, true);
   try {
     await pagina.getByRole("button", { name: "Start a thread" }).click();
     await pagina.locator("#hilo-titulo").fill("Coffee or mate?");
@@ -426,7 +426,7 @@ test("un hilo se empieza a escribir sin haber entrado", async () => {
 
 for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELULAR]] as const) {
   test(`el duelo de la semana va fijado arriba y dentro de su conversación, en ${nombre}`, async () => {
-    const { pagina } = await abrir("/en/forum", opciones, true, { duelo: { current: EN_DUELO, last: TERMINADO } });
+    const { pagina } = await abrir("/en/jury-room", opciones, true, { duelo: { current: EN_DUELO, last: TERMINADO } });
     try {
       const [vivo, pasado] = [pagina.locator(".duel").first(), pagina.locator(".duel.is-over")];
       await vivo.waitFor();
@@ -434,17 +434,17 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       for (const dice of ["Duel of the week", "4 days left", "Coffee vs. tea", "4 votes", "3 votes", "Coffee is ahead this week", "5 people in the conversation"]) {
         assert.ok(texto.includes(dice), `falta "${dice}" en: ${texto}`);
       }
-      assert.equal(await vivo.getByRole("link", { name: "Take a side" }).getAttribute("href"), "/en/forum/thread/7");
-      assert.equal(await vivo.getByRole("link", { name: "Vote in their topic" }).getAttribute("href"), "/en/r/dev-craft/programmers-drink");
+      assert.equal(await vivo.getByRole("link", { name: "Take a side" }).getAttribute("href"), "/en/jury-room/thread/7");
+      assert.equal(await vivo.getByRole("link", { name: "Vote in their topic" }).getAttribute("href"), "/en/topic/programmers-drink");
       // El que ya terminó va en chico y dice cómo quedó.
       assert.match(await pasado.innerText(), /How the last duel ended[\s\S]*The week ended in a tie/);
       // Su hilo ya está arriba: no se repite en la lista.
-      assert.equal(await pagina.locator('.thread-card a[href="/en/forum/thread/7"]').count(), 0);
+      assert.equal(await pagina.locator('.thread-card a[href="/en/jury-room/thread/7"]').count(), 0);
       await cumple(pagina, `la portada con duelo (${nombre})`);
       await cabe(pagina, `la portada con duelo (${nombre})`);
       // Con un filtro puesto se busca en todo, también en él.
       await pagina.getByRole("button", { name: "Conversations" }).click();
-      await pagina.locator('.thread-card a[href="/en/forum/thread/7"]').waitFor();
+      await pagina.locator('.thread-card a[href="/en/jury-room/thread/7"]').waitFor();
       await vivo.getByRole("link", { name: "Take a side" }).click();
       await pagina.locator(".thread-open .duel").waitFor();
       await cumple(pagina, `la conversación del duelo (${nombre})`);
@@ -457,13 +457,13 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
   test(`te avisa quién te contestó, y lo visto no vuelve, en ${nombre}`, async () => {
     const deTema = contesto(24, { thread_id: 20, kind: "comments", topic: { galaxy: "flavors", slug: "best-fruit", title: "x" } });
     // La 5 ya se leyó en su hilo (vr-foro-visto llega hasta el 6): no avisa.
-    const { pagina } = await abrir("/en/forum", opciones, false, { respuestas: [deTema, contesto(22, { to: "thread" }), contesto(5, { thread_id: 7 })] });
+    const { pagina } = await abrir("/en/jury-room", opciones, false, { respuestas: [deTema, contesto(22, { to: "thread" }), contesto(5, { thread_id: 7 })] });
     try {
       const aviso = pagina.locator(".replied");
       await aviso.waitFor();
       assert.equal(await aviso.locator("li").count(), 1);
       assert.match(await aviso.locator("li").innerText(), /replied to your post\s+Answer 24/);
-      assert.equal(await aviso.locator("li a").getAttribute("href"), "/en/r/flavors/best-fruit#comment-24");
+      assert.equal(await aviso.locator("li a").getAttribute("href"), "/en/topic/best-fruit#comment-24");
       await aviso.getByRole("button", { name: "See 1 more reply" }).click();
       assert.match(await aviso.locator("li").nth(1).innerText(), /replied in your thread\s+Answer 22/);
       await cumple(pagina, `el aviso de respuesta (${nombre})`);
@@ -479,8 +479,8 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
 }
 
 test("sin haber entrado no hay aviso, y con un lector anterior no hay duelo ni aviso", async () => {
-  const fuera = await abrir("/en/forum", CELULAR, true, { respuestas: [contesto(24)] });
-  const anterior = await abrir("/en/forum", CELULAR);
+  const fuera = await abrir("/en/jury-room", CELULAR, true, { respuestas: [contesto(24)] });
+  const anterior = await abrir("/en/jury-room", CELULAR);
   try {
     for (const { pagina } of [fuera, anterior]) {
       await pagina.locator(".thread-card").first().waitFor();

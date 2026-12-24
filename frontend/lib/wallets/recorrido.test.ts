@@ -195,7 +195,7 @@ test("5: la pregunta de la edad dice que la elección sigue guardada", async () 
 test("6 a 12: revisar, pedir la firma, firmar, enviar, entrar, contar y celebrar", async () => {
   revisado = false;
   await abrir("mango");
-  assert.match(hoja().textContent!, /Checking your vote in this ranking/);
+  assert.match(hoja().textContent!, /Checking your vote in this topic/);
   assert.equal(boton(hoja(), /^Give my vote/), undefined);
   revisado = true;
   await act(async () => { repintar(1); });
@@ -277,7 +277,7 @@ test("falla: con la hoja cerrada, la tira sigue el voto y dice cómo terminó", 
   assert.match(tira()!.textContent!, /Your vote for avocado counts!/);
   assert.deepEqual(estadoDe(tira()!), ["exito"]);
   assert.deepEqual(vibro, ["30 50 60"], "sin la hoja no hay fiesta: el toque lo da la tira");
-  assert.equal(tira()!.querySelector("a")!.getAttribute("href"), "/en/r/flavors/best-fruit");
+  assert.equal(tira()!.querySelector("a")!.getAttribute("href"), "/en/topic/best-fruit");
   await tocar(tira()!, "Dismiss");
   assert.equal(tira(), null);
   cubre("hoja_cerrada");

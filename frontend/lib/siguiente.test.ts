@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { destino, deTendencias, foroDe, siguientes, unir, type Sugerencia } from "./siguiente.ts";
+import { destino, deTendencias, siguientes, unir, type Sugerencia } from "./siguiente.ts";
 
 const aqui = { galaxy: "planets", topic: "general" };
 const hermanos = [
@@ -52,8 +52,7 @@ test("una sugerencia vacía o sin título se salta", () => {
 });
 
 test("la dirección escapa lo que no cabe en una dirección", () => {
-  assert.equal(destino({ galaxy: "wizards", topic: "más poderoso" }), "/r/wizards/m%C3%A1s%20poderoso");
-  assert.equal(foroDe("wizards", "most-powerful"), "/forum?galaxy=wizards&topic=most-powerful");
+  assert.equal(destino({ galaxy: "wizards", topic: "más poderoso" }), "/topic/m%C3%A1s%20poderoso");
 });
 
 test("en una familia por región, las otras regiones se proponen con su propio motivo", () => {

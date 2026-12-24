@@ -47,7 +47,7 @@ export default async function SupportPage({ params }: { params: Params }) {
         <p>{t.otras.sinPagar}</p>
         <p className="vote">
           <Enlace href="/#topics" className="button-link">{t.otras.votar}</Enlace>
-          <Enlace href="/forum">{t.otras.foro}</Enlace>
+          <Enlace href="/jury-room">{t.otras.foro}</Enlace>
         </p>
       </section>
     </article>

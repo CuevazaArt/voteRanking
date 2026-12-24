@@ -8,7 +8,7 @@
 // mexa pero no saturemos)".
 //
 // Un disfraz cambia solo adornos: la guirnalda, el dibujo del cielo, el listón
-// del Ranking Ribbon y el marco de los dibujos. Nunca cambia un texto, un
+// dYour Ribbon y el marco de los dibujos. Nunca cambia un texto, un
 // color de texto ni dónde están las cosas: el contraste y la lectura son los
 // de la base (lib/verbena.test.ts).
 //

@@ -5,6 +5,7 @@
 import { conPalabrasDeHoy } from "./deAntes.ts";
 import { SLUG } from "./forum.ts";
 import type { PastRow, PastVotes } from "./types.ts";
+import { rutaDelTema } from "./rutas.ts";
 
 export const RUTA_DEL_HISTORICO = "/archive";
 export const RESULTADOS_POR_PAGINA = 24;
@@ -62,7 +63,7 @@ export function consultaDelLector({ season, galaxy, topic, page }: Consulta): st
 /** La gráfica de una temporada, en la página de su tema. Un resultado guardado de
  *  antes de un reinicio de la red ya no la tiene: se va a la página, sin temporada. */
 export const paginaDelResultado = (r: { galaxy: string; topic: string; season: number; saved?: boolean }): string => {
-  const pagina = `/r/${encodeURIComponent(r.galaxy)}/${encodeURIComponent(r.topic)}`;
+  const pagina = rutaDelTema(r.topic);
   return r.saved ? pagina : `${pagina}?season=${r.season}`;
 };
 

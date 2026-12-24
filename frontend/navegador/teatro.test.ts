@@ -308,7 +308,7 @@ test("en un celular con menos movimiento: sin función ni vuelo, con un botón, 
 
 test("compartir y la Sala del jurado, juntos: en el duelo y en la cinta, y llevan a ese ranking", async () => {
   await conPortada(ESCRITORIO, "en", async (p) => {
-    const foro = "/en/forum?galaxy=dev-craft&topic=programmers-drink";
+    const foro = "/en/jury-room?topic=programmers-drink";
     const juntos = p.locator(".teatro .juntos");
     assert.equal(await juntos.count(), 1);
     assert.equal(await juntos.locator("a").getAttribute("href"), foro);

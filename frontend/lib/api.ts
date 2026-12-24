@@ -44,9 +44,9 @@ export { pretty } from "./explorer";
 
 const BASE = process.env.NEXT_PUBLIC_INDEXER_URL ?? "http://localhost:8000";
 /**
- * La dirección completa en el lector. `v=2` pide las palabras del glosario:
- * mientras el lector siga atendiendo al sitio de antes, sin eso contesta con
- * las viejas (indexer/voteranking_indexer/antes.py).
+ * La dirección completa en el lector. `v=2` pide las palabras del glosario a un
+ * lector del 24 de diciembre de 2026, que todavía entendía las de antes; el de
+ * hoy no lo mira. Se quita cuando ese lector ya no esté publicado.
  */
 const enElLector = (path: string) => `${BASE}${path}${path.includes("?") ? "&" : "?"}v=2`;
 
@@ -129,27 +129,25 @@ export const fetchTimeline = async (lang?: string, limit?: number): Promise<Load
   return { ...loaded, data: loaded.data.filter((v) => v.in_force !== false).map(({ wallet: _, ...voto }) => voto) };
 };
 
-export function fetchRanking(galaxy: string, topic: string, view: View = "today", season?: number, lang?: string) {
+export function fetchRanking(topic: string, view: View = "today", season?: number, lang?: string) {
   const query = view === "alltime" ? "?view=alltime" : season ? `?season=${season}` : "";
-  return get<RankingRow[]>(conIdioma(`${topicPath(topic)}${query}`, lang), () => demoRanking(galaxy, topic, view));
+  return get<RankingRow[]>(conIdioma(`${topicPath(topic)}${query}`, lang), () => demoRanking(topic, view));
 }
 
-/** La ficha de un tema. Si la dirección dice otra galaxia, esa página no existe. */
-export async function fetchTopicInfo(galaxy: string, topic: string, lang?: string): Promise<Loaded<TopicInfo | null>> {
-  const ficha = await getOrMissing<TopicInfo>(conIdioma(`${topicPath(topic)}/info`, lang), () => demoInfo(galaxy, topic));
-  return ficha.data && ficha.data.galaxy !== galaxy ? { ...ficha, data: null } : ficha;
-}
+/** La ficha de un tema. null: no existe. */
+export const fetchTopicInfo = (topic: string, lang?: string) =>
+  getOrMissing<TopicInfo>(conIdioma(`${topicPath(topic)}/info`, lang), () => demoInfo(topic));
 
-export const fetchHistory = (galaxy: string, topic: string, season?: number, lang?: string) =>
+export const fetchHistory = (topic: string, season?: number, lang?: string) =>
   get<History>(
     conIdioma(`${topicPath(topic)}/history${season ? `?season=${season}` : ""}`, lang),
-    () => demoHistory(galaxy, topic),
+    () => demoHistory(topic),
   );
 
-export const fetchRadar = (galaxy: string, topic: string, view: View = "today", lang?: string) =>
+export const fetchRadar = (topic: string, view: View = "today", lang?: string) =>
   getOrMissing<Radar>(
     conIdioma(`${topicPath(topic)}/radar${view === "alltime" ? "?view=alltime" : ""}`, lang),
-    () => demoRadar(galaxy, topic, view),
+    () => demoRadar(topic, view),
   );
 
 /**
@@ -205,7 +203,7 @@ const PUENTE = "/api/forum";
 // `null` si el lector no responde (la web lo dice en vez de inventar un estado).
 // Con sesión, su dueño lo ve completo aunque oculte sus votos (docs/VOTO_OCULTO.md).
 export async function fetchWalletStatus(
-  galaxy: string, topic: string, wallet: string, chain = "xrpl-testnet", conSesion = false,
+  topic: string, wallet: string, chain = "xrpl-testnet", conSesion = false,
 ): Promise<WalletStatus | null> {
   if (!BASE) return null;
   const path = conSesion

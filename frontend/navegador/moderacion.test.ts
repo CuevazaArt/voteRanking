@@ -71,7 +71,7 @@ async function abrir(idioma: "en" | "es", vista: BrowserContextOptions) {
     return route.fulfill({ status: 404, json: { error: "not_found", detail: "" } });
   });
   const pagina = await contexto.newPage();
-  const res = await pagina.goto(`${SITIO}/${idioma}/forum/moderation`, { waitUntil: "networkidle" });
+  const res = await pagina.goto(`${SITIO}/${idioma}/jury-room/moderation`, { waitUntil: "networkidle" });
   assert.equal(res?.status(), 200);
   return { pagina, mandados, formulario: pagina.locator("form", { has: pagina.locator("#r-categoria") }) };
 }
@@ -99,7 +99,7 @@ test("un tema en una categoría que ya existe: no se pregunta por la galaxia", a
   assert.equal(await pagina.locator("#r-galaxia").count(), 0);
   await capturar(pagina, "categoria-que-existe");
   await formulario.locator('button[type="submit"]').click();
-  await pagina.waitForURL("**/es/r/science/cual-es-la-luna-mas-rara**");
+  await pagina.waitForURL("**/es/topic/cual-es-la-luna-mas-rara**");
   assert.deepEqual(mandados, [{
     category: "astronomy", slug: "cual-es-la-luna-mas-rara", title: "¿Cuál es la luna más rara?", description: "", lang: "es" }]);
 });
@@ -117,7 +117,7 @@ test("una categoría nueva pide su galaxia, que también puede ser nueva", async
   await pagina.locator("#r-galaxia-nombre").fill("Legendary creatures");
   await capturar(pagina, "categoria-y-galaxia-nuevas");
   await formulario.locator('button[type="submit"]').click();
-  await pagina.waitForURL("**/en/r/legendary-creatures/which-dragon-is-the-most-feared**");
+  await pagina.waitForURL("**/en/topic/which-dragon-is-the-most-feared**");
   assert.deepEqual(mandados, [{
     category: "dragons", category_name: "Dragons", galaxy: "legendary-creatures", galaxy_name: "Legendary creatures",
     slug: "which-dragon-is-the-most-feared", title: "Which dragon is the most feared?", description: "", lang: "en" }]);

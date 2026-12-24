@@ -19,6 +19,12 @@ export const securityHeaders = [
 // /voto…) y se mudaron. Las direcciones viejas siguen funcionando: redirigen
 // para siempre (308) a las nuevas, con o sin idioma delante, para no romper
 // enlaces que ya se compartieron. El orden importa: lo más largo va primero.
+//
+// Desde el 24 de diciembre de 2026 las direcciones usan las palabras del
+// glosario (docs/GLOSARIO.md): un tema se nombra solo con su nombre corto, sin
+// la galaxia; el foro es la Sala del jurado y la cinta de todos, The Grand
+// Ribbon. /category/<nombre> queda reservada para la página de cada categoría.
+const NO_ES_LA_IMAGEN = "((?!image(?:/|$))[^/]+)"; // /vote/<tema>/<candidato>/image es una dirección de hoy
 export const PAGINAS_MUDADAS = [
   ["soporte", "support"],
   ["terminos", "terms"],
@@ -28,10 +34,16 @@ export const PAGINAS_MUDADAS = [
   ["buscar", "search"],
   ["contacto/bandeja", "contact/inbox"],
   ["contacto", "contact"],
-  ["foro/hilo/:id", "forum/thread/:id"],
-  ["foro/moderacion", "forum/moderation"],
-  ["foro/traducciones", "forum/translations"],
-  ["foro", "forum"],
+  ["foro/hilo/:id", "jury-room/thread/:id"],
+  ["foro/moderacion", "jury-room/moderation"],
+  ["foro/traducciones", "jury-room/translations"],
+  ["foro", "jury-room"],
+  ["forum/thread/:id/image", "jury-room/thread/:id/image"],
+  ["forum/thread/:id", "jury-room/thread/:id"],
+  ["forum/moderation", "jury-room/moderation"],
+  ["forum/translations", "jury-room/translations"],
+  ["forum", "jury-room"],
+  ["ribbon", "grand-ribbon"],
   ["guia/wallet", "guide/wallet"],
   ["guia", "guide"],
   ["identidad", "identity"],
@@ -42,11 +54,13 @@ export const PAGINAS_MUDADAS = [
   ["red", "galaxy"],
   ["network", "galaxy"],
   ["teatro", "theater"],
-  ["voto/:galaxy/:topic/:candidate/imagen", "vote/:galaxy/:topic/:candidate/image"],
-  ["voto/:galaxy/:topic/:candidate", "vote/:galaxy/:topic/:candidate"],
-  ["r/:galaxy/:topic/comentario/:id/imagen", "r/:galaxy/:topic/comment/:id/image"],
-  ["r/:galaxy/:topic/comentario/:id", "r/:galaxy/:topic/comment/:id"],
-  ["r/:galaxy/:topic/imagen", "r/:galaxy/:topic/image"],
+  ["voto/:galaxy/:topic/:candidate/imagen", "vote/:topic/:candidate/image"],
+  ["voto/:galaxy/:topic/:candidate", "vote/:topic/:candidate"],
+  ["vote/:galaxy/:topic/:candidate/image", "vote/:topic/:candidate/image"],
+  [`vote/:galaxy/:topic/:candidate${NO_ES_LA_IMAGEN}`, "vote/:topic/:candidate"],
+  ["topic/:topic/comentario/:id/imagen", "topic/:topic/comment/:id/image"],
+  ["topic/:topic/comentario/:id", "topic/:topic/comment/:id"],
+  ["topic/:topic/imagen", "topic/:topic/image"],
 ];
 
 // Las carpetas de archivos sueltos (dibujos, logotipos, íconos) también se
@@ -63,7 +77,8 @@ export const CARPETAS_MUDADAS = [
 ];
 
 // The catalog's short names moved to English before the first vote (17 Dec 2026).
-// Each ranking's old address leads to its new one, with every page under it.
+// Each topic's old address, which carried its galaxy, leads to its new one with
+// every page under it. The galaxy on the right is only for the reader.
 export const RANKINGS_MUDADOS = [
   ["lenguajes/mejor-lenguaje", "languages/best-programming-language"],
   ["lenguajes/mas-elegante", "languages/most-elegant-language"],
@@ -117,14 +132,20 @@ export const RANKINGS_MUDADOS = [
   ["voteranking/gran-ranking", "voteranking/grand-ranking"],
 ];
 export const rutasMudadas = [
+  ...RANKINGS_MUDADOS.flatMap(([vieja, nueva]) => {
+    const tema = nueva.split("/")[1];
+    return [
+      { source: `/r/${vieja}/:rest*`, destination: `/topic/${tema}/:rest*`, permanent: true },
+      { source: `/:lang(en|es|ja|ko|pt|de)/r/${vieja}/:rest*`, destination: `/:lang/topic/${tema}/:rest*`, permanent: true },
+    ];
+  }),
   ...PAGINAS_MUDADAS.flatMap(([vieja, nueva]) => [
     { source: `/${vieja}`, destination: `/${nueva}`, permanent: true },
     { source: `/:lang(en|es|ja|ko|pt|de)/${vieja}`, destination: `/:lang/${nueva}`, permanent: true },
   ]),
-  ...RANKINGS_MUDADOS.flatMap(([vieja, nueva]) => [
-    { source: `/r/${vieja}/:rest*`, destination: `/r/${nueva}/:rest*`, permanent: true },
-    { source: `/:lang(en|es|ja|ko|pt|de)/r/${vieja}/:rest*`, destination: `/:lang/r/${nueva}/:rest*`, permanent: true },
-  ]),
+  // Lo demás que vivía en /r/<galaxia>/<tema>: el mismo tema, sin la galaxia.
+  { source: "/r/:galaxy/:topic/:rest*", destination: "/topic/:topic/:rest*", permanent: true },
+  { source: "/:lang(en|es|ja|ko|pt|de)/r/:galaxy/:topic/:rest*", destination: "/:lang/topic/:topic/:rest*", permanent: true },
   ...CARPETAS_MUDADAS.map(([vieja, nueva]) => (vieja.includes(".")
     ? { source: `/${vieja}`, destination: `/${nueva}`, permanent: true }
     : { source: `/${vieja}/:file*`, destination: `/${nueva}/:file*`, permanent: true })),

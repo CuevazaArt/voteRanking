@@ -15,6 +15,7 @@ import {
   type Cycle, type LogEntry, type Member, type QueueItem,
 } from "@/lib/forum";
 import { abrir, gruposDe, type ListaDeNombres } from "@/lib/nombres";
+import { rutaDelHilo, rutaDelTema } from "@/lib/rutas";
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
@@ -59,7 +60,7 @@ export default function ForumModeration() {
       {available && <ImageTray onChange={loadLog} />}
       {available && can(member, "moderator") && <Farms admin={can(member, "admin")} onChange={loadLog} />}
       {available && can(member, "moderator") && (
-        <p className="note"><Enlace href="/forum/translations">{t.traducciones.titulo}</Enlace></p>
+        <p className="note"><Enlace href="/jury-room/translations">{t.traducciones.titulo}</Enlace></p>
       )}
       {available && can(member, "moderator") && !can(member, "admin") && (
         <section className="card" aria-label={t.pausas}><MuteForm onChange={loadLog} /></section>
@@ -138,7 +139,7 @@ function Queue({ onChange }: { onChange: () => void }) {
                   con={{
                     reportes: <strong>{t.reportes(q.reports)}</strong>,
                     hilo: (
-                      <Enlace href={`/forum/thread/${q.thread_id}${q.target_kind === "post" ? `#m${q.target_id}` : ""}`}>
+                      <Enlace href={rutaDelHilo(q.thread_id, q.target_kind === "post" ? q.target_id : null)}>
                         {q.thread_title}
                       </Enlace>
                     ),
@@ -390,7 +391,7 @@ function NewTopic() {
         ...(nueva ? { category_name: categoriaNombre || null, galaxy: g } : {}),
         ...(galaxiaNueva ? { galaxy_name: galaxiaNombre || null } : {}),
       } });
-      router.push(ruta(`/r/${encodeURIComponent(topic.galaxy)}/${encodeURIComponent(topic.slug)}#ciclo`));
+      router.push(ruta(`${rutaDelTema(topic.slug)}#ciclo`));
     } catch (err) {
       setProblem(decir(err));
       setBusy(false);

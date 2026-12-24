@@ -61,7 +61,7 @@ test("otro voto empieza limpio, y al salir no queda nada", () => {
   otroVoto({ candidate: "kiwi" });
   assert.deepEqual(notasDelVoto().map((n) => n.fase), ["aprobar"]);
   assert.doesNotMatch(detalles(), /ABC/);
-  const id = seguirVoto({ nombre: "Kiwi", href: "/r/x/y" });
+  const id = seguirVoto({ nombre: "Kiwi", href: "/topic/y" });
   olvidarRecorrido();
   sumarAlVoto(id, { tarda: true });
   terminarVoto(id, "exito", false);

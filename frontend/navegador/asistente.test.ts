@@ -19,7 +19,7 @@ const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.
 const PUERTO = 3221;
 const LECTOR = 3222;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
-const RANKING = "/en/r/wizards/most-powerful";
+const RANKING = "/en/topic/most-powerful";
 const ETIQUETAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 const CAPTURAS = process.env.CAPTURAS;
 const ESCRITORIO: BrowserContextOptions = { viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" };
@@ -197,14 +197,14 @@ after(async () => {
 
 for (const [nombre, vista] of [["celular", CELULAR], ["computadora", ESCRITORIO]] as const) {
   test(`verde, amarillo y rojo, en ${nombre}`, async () => {
-    const { pagina, publicados } = await abrir("/en/forum", vista);
+    const { pagina, publicados } = await abrir("/en/jury-room", vista);
     try {
       // Verde: entra sin más pasos.
       await proponer(pagina, "Which fruit is the best?");
       const listo = pagina.locator(".asistente-green");
       await listo.waitFor();
       assert.match(await listo.innerText(), /your proposal is in/);
-      assert.equal(await listo.locator("a").getAttribute("href"), "/en/forum/thread/31");
+      assert.equal(await listo.locator("a").getAttribute("href"), "/en/jury-room/thread/31");
       assert.equal(publicados.length, 1);
       await captura(pagina, `verde-${nombre}`);
       await revisar(pagina, `verde (${nombre})`);
@@ -242,7 +242,7 @@ for (const [nombre, vista] of [["celular", CELULAR], ["computadora", ESCRITORIO]
   });
 
   test(`la vista del equipo, en ${nombre}`, async () => {
-    const { pagina, decididos } = await abrir("/en/forum/moderation", vista, { rol: "admin" });
+    const { pagina, decididos } = await abrir("/en/jury-room/moderation", vista, { rol: "admin" });
     try {
       const caja = pagina.locator('section[aria-labelledby="propuestas-titulo"]');
       await caja.locator(".queue-item").first().waitFor();
@@ -267,7 +267,7 @@ for (const [nombre, vista] of [["celular", CELULAR], ["computadora", ESCRITORIO]
 }
 
 test("cambiar el texto cierra la respuesta y vuelve al campo", async () => {
-  const { pagina, publicados } = await abrir("/en/forum", CELULAR);
+  const { pagina, publicados } = await abrir("/en/jury-room", CELULAR);
   try {
     await proponer(pagina, "Which old queen was the boldest?");
     const amarillo = pagina.locator(".asistente-yellow");
@@ -310,7 +310,7 @@ test("un candidato se revisa con su tema y no saca de la página", async () => {
 });
 
 test("si el asistente no contesta, la propuesta se publica como siempre", async () => {
-  const { pagina, publicados } = await abrir("/en/forum", ESCRITORIO, { falla: true });
+  const { pagina, publicados } = await abrir("/en/jury-room", ESCRITORIO, { falla: true });
   try {
     await proponer(pagina, "Which coin is the best?");
     const listo = pagina.locator(".asistente-green");
@@ -323,10 +323,10 @@ test("si el asistente no contesta, la propuesta se publica como siempre", async 
 });
 
 test("apagado en el servidor, todo queda como antes", async () => {
-  const { pagina, revisados, publicados } = await abrir("/en/forum", ESCRITORIO, { encendido: false });
+  const { pagina, revisados, publicados } = await abrir("/en/jury-room", ESCRITORIO, { encendido: false });
   try {
     await proponer(pagina, "Which coin is the best?");
-    await pagina.locator('#abrir-hilo a[href="/en/forum/thread/31"]').waitFor();
+    await pagina.locator('#abrir-hilo a[href="/en/jury-room/thread/31"]').waitFor();
     assert.equal(revisados.length, 0);
     assert.equal(publicados.length, 1);
     assert.equal(await pagina.locator(".asistente, .asistente-peticiones").count(), 0);

@@ -41,13 +41,13 @@ export function idiomaDe(valor: unknown): Idioma {
   return esIdioma(valor) ? valor : IDIOMA_POR_DEFECTO;
 }
 
-/** El idioma con el que empieza una ruta ("/ja/forum" -> "ja"), o null si no trae. */
+/** El idioma con el que empieza una ruta ("/ja/jury-room" -> "ja"), o null si no trae. */
 export function idiomaDeRuta(ruta: string): Idioma | null {
   const primero = ruta.split(/[/?#]/)[1] ?? "";
   return esIdioma(primero) ? primero : null;
 }
 
-/** La ruta sin su idioma: "/ja/forum" -> "/forum", "/ja" -> "/". */
+/** La ruta sin su idioma: "/ja/jury-room" -> "/jury-room", "/ja" -> "/". */
 export function sinIdioma(ruta: string): string {
   const idioma = idiomaDeRuta(ruta);
   if (!idioma) return ruta || "/";
@@ -56,7 +56,7 @@ export function sinIdioma(ruta: string): string {
 }
 
 /**
- * Un enlace interno con su idioma delante: ("ja", "/forum") -> "/ja/forum",
+ * Un enlace interno con su idioma delante: ("ja", "/jury-room") -> "/ja/jury-room",
  * ("ja", "/#topics") -> "/ja#topics". Lo que no es una ruta del sitio
  * (otra web, un ancla suelta, un correo) se deja igual.
  */
@@ -68,7 +68,7 @@ export function conIdioma(idioma: Idioma, destino: string): string {
   return `/${idioma}${limpio}`;
 }
 
-/** La misma página en otro idioma: ("/es/forum?x=1", "de") -> "/de/forum?x=1". */
+/** La misma página en otro idioma: ("/es/jury-room?x=1", "de") -> "/de/jury-room?x=1". */
 export function enOtroIdioma(ruta: string, idioma: Idioma): string {
   return conIdioma(idioma, sinIdioma(ruta));
 }

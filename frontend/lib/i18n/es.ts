@@ -93,7 +93,7 @@ export const ES = {
     /** En la última hora. */
     margen: "Tu voto cuenta a la hora en que la red lo confirma: date unos minutos de margen.",
     /** En "Mis votos": en cuántos temas no ha usado su voto gratis. */
-    porVotar: (n: number) => (n === 1 ? "1 ranking todavía espera tu voto." : `${numero(n)} rankings todavía esperan tu voto.`),
+    porVotar: (n: number) => (n === 1 ? "1 tema todavía espera tu voto." : `${numero(n)} temas todavía esperan tu voto.`),
   },
 
   cabecera: {
@@ -575,7 +575,7 @@ export const ES = {
     /** Cada relación, como frase: {a} y {b} son los dos extremos y {r:…} lo que los une. */
     relaciones: {
       "belongs-to": "{a} {r:pertenece a} {b}",
-      "connected-to": "{a} {r:está relacionado con} {b}",
+      "connected-to": "{a} {r:está conectado con} {b}",
       "competes-in": "{a} {r:compite en} {b}",
       "topic-of": "{a} {r:es un tema de} {b}",
       measures: "{a} {r:mide} {b}",
@@ -787,9 +787,9 @@ export const ES = {
       },
       /** Cómo va el voto de esta persona en este tema, antes de los botones (components/EstadoDelVoto.tsx). */
       estado: {
-        titulo: "Tu voto en este ranking",
+        titulo: "Tu voto en este tema",
         sinUsar:
-          "Todavía no usas tu voto aquí. Después de usarlo, cualquier voto extra en este ranking es un Empujón, y los Empujones se pagan.",
+          "Todavía no usas tu voto aquí. Después de usarlo, cualquier voto extra en este tema es un Empujón, y los Empujones se pagan.",
         /** `{nombre}` es el candidato que tiene su voto. */
         usado: "Ya usaste tu voto aquí: está con {nombre}.",
         mover: (yaSePuede: boolean, espera: string) => (yaSePuede
@@ -799,7 +799,7 @@ export const ES = {
         extra: "Un voto extra aquí es un Empujón, y los Empujones se pagan.",
         defender: (nombre: string) =>
           `¿Quieres ayudar sin pagar? {enlace:Defiende a ${nombre} en la Sala del jurado}.`,
-        cargando: "Revisando tu voto en este ranking",
+        cargando: "Revisando tu voto en este tema",
       },
       opciones: {
         sinLector: "No pudimos leer tus votos en la cadena, así que el costo mostrado puede no ser exacto.",
@@ -2328,7 +2328,7 @@ export const ES = {
     titulo: "El guardarropa",
     entrada:
       "El sitio conserva todo el año su cielo de noche, sus colores vivos y su confeti. Con la temporada cambia "
-      + "el disfraz: la guirnalda, el cielo, el listón de tu Ranking Ribbon y el marco de los dibujos.",
+      + "el disfraz: la guirnalda, el cielo, el listón de tu cinta y el marco de los dibujos.",
     grupo: "Pruébate un disfraz",
     nombres: {
       base: "Noche de confeti",
@@ -2411,13 +2411,13 @@ export const ES = {
       entrada: "Tus votos de esta temporada en un solo lugar: cómo van tus favoritos y a cuántos votos están de subir.",
       /** El enlace a la página, en la cabecera y en la tabla. */
       enlace: "Mis votos",
-      sinWallet: "Conecta tu wallet para ver dónde están tus votos. Para explorar los rankings no la necesitas.",
+      sinWallet: "Conecta tu wallet para ver dónde están tus votos. Para explorar los temas no la necesitas.",
       cargando: "Buscando tus votos…",
       sinLector: "No pudimos leer tus votos en este momento. Vuelve a intentarlo en un rato.",
-      vacio: "Todavía no votas en esta temporada. Tu voto te espera en cada ranking.",
-      irATemas: "Ver los rankings",
+      vacio: "Todavía no votas en esta temporada. Tu voto te espera en cada tema.",
+      irATemas: "Ver los temas",
       resumen: (topics: number, vigentes: number) =>
-        `Tienes ${votos(vigentes)} en ${cuenta(topics, "ranking", "rankings")}.`,
+        `Tienes ${votos(vigentes)} en ${cuenta(topics, "tema", "temas")}.`,
       temporada: (n: number) => `Temporada ${n}`,
       candidato: (puesto: number, total: number) => `${lugar(puesto)} lugar, con ${votos(total)}`,
       empatado: (puesto: number, total: number) => `Empatado en el ${lugar(puesto)} lugar, con ${votos(total)}`,
@@ -2429,11 +2429,11 @@ export const ES = {
         votados: "Ya votaste",
         porVotar: "Te faltan",
         avance: (hechos: number, total: number) =>
-          `Has votado en ${numero(hechos)} de ${cuenta(total, "ranking abierto", "rankings abiertos")}.`,
+          `Has votado en ${numero(hechos)} de ${cuenta(total, "tema abierto", "temas abiertos")}.`,
       },
       faltan: {
         titulo: "Te falta votar",
-        completo: "Ya votaste en todos los rankings abiertos. Los nuevos saldrán aquí.",
+        completo: "Ya votaste en todos los temas abiertos. Los nuevos saldrán aquí.",
         primero: "Sin votos todavía: el tuyo sería el primero",
         verTodos: (n: number) => `Ver los ${numero(n)}`,
       },
@@ -2463,7 +2463,7 @@ export const ES = {
       soloTu:
         "Aquí solo tú puedes ver esta lista. Tus votos siguen siendo públicos en XRP Ledger. Lo que cambió desde tu última visita se compara en este navegador y no se guarda en ningún servidor.",
       privacidad:
-        "Esta página reúne lo que ya es público: los votos vigentes de tu wallet en cada ranking. "
+        "Esta página reúne lo que ya es público: los votos vigentes de tu wallet en cada tema. "
         + "Lo que cambió desde tu última visita se compara en este navegador y no se guarda en ningún servidor.",
     },
   },
@@ -2955,9 +2955,9 @@ export const ES = {
       alOcultar: "Al prenderlo también dejas de salir en el ranking de fans.",
     },
   },
-  /** La cinta de cada fan, "Ranking Ribbon" (docs/CINTA.md). PROVISIONAL. El nombre no se traduce. */
+  /** La cinta de cada fan, "Your Ribbon" (docs/CINTA.md). PROVISIONAL. */
   cinta: {
-    titulo: "Tu Ranking Ribbon",
+    titulo: "Tu cinta",
     entrada:
       "Acomoda a los candidatos de este tema a tu manera, con lo mejor a la izquierda. Solo tú ves tu cinta, "
       + "no cuesta nada y no cuenta como voto.",
@@ -3193,9 +3193,9 @@ export const ES = {
     verTema: "Ver su ranking",
     volverAlMonton: "Volver a los empatados",
   },
-  /** La cinta de todos los candidatos (/ribbon). PROVISIONAL. */
+  /** La cinta de todos los candidatos, "The Grand Ribbon" (/grand-ribbon). PROVISIONAL. */
   todos: {
-    titulo: "La cinta de todos",
+    titulo: "La Gran Cinta",
     entrada: "Todos los candidatos del sitio en una sola cinta, lo mejor a la izquierda.",
     regla: "Cada quien va según la parte de los votos que tiene en su propio tema. Así, un tema con mucha gente no le gana a uno chico solo por ser grande.",
     /** Cuántos votos pide un tema (MINIMO, lib/todos.ts). El segundo va donde iría el podio cuando nadie llega. */
@@ -3210,7 +3210,7 @@ export const ES = {
     /** Los votos de un candidato dentro de su tema. */
     detalle: (v: number, total: number, topic: string) => `${votos(v)} de ${numero(total)} en «${topic}»`,
     parte: (parte: number) => parte.toLocaleString(LOCALIDAD, { style: "percent", maximumFractionDigits: 1 }),
-    enlace: "Ver la cinta de todos",
+    enlace: "Ver La Gran Cinta",
     compartir: "Mira cómo van todos en una sola cinta.",
   },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
@@ -3226,7 +3226,7 @@ export const ES = {
     /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
     momento: {
       titulo: "Después de votar",
-      entrada: "Tu avatar entra a la fiesta, luego ves lo que ganaste y después viene el Ranking Ribbon. Datos de muestra: aquí nada vota. Las piezas ya crecidas salen en sombra, para no contar su secreto.",
+      entrada: "Tu avatar entra a la fiesta, luego ves lo que ganaste y después viene tu cinta. Datos de muestra: aquí nada vota. Las piezas ya crecidas salen en sombra, para no contar su secreto.",
       crece: "Una pieza crece",
       termina: "Una pieza se termina",
       cerca: "Ya casi",

@@ -205,7 +205,7 @@ test("después de votar entra el avatar del fan, y luego lo que ganó", async ()
 });
 
 test("en la hoja del voto: el avatar abraza al favorito, y en la fila queda junto a su elección con las voces", async () => {
-  const { pagina, errores } = await abrir("/en/r/wizards/most-powerful", CELULAR, false);
+  const { pagina, errores } = await abrir("/en/topic/most-powerful", CELULAR, false);
   // Las voces: quienes hablaron por Merlín en los comentarios, no quienes votaron.
   const fila = pagina.locator(".arena-list li", { hasText: "Merlin" }).first();
   const voces = fila.locator("a.voces");
@@ -247,7 +247,7 @@ test("la mejor defensa va junto a su candidato, en lugar de las voces, y lleva a
     { ...d, candidate: "gandalf", id: 31, kind: "discussion", excerpt: `He came back. ${"And again. ".repeat(30)}` },
   ];
   for (const vista of [ESCRITORIO, CELULAR]) {
-    const { pagina, errores } = await abrir("/en/r/wizards/most-powerful", vista, false, defensas);
+    const { pagina, errores } = await abrir("/en/topic/most-powerful", vista, false, defensas);
     const merlin = pagina.locator(".arena-list li", { hasText: "Merlin" }).first();
     await merlin.locator("a.defensa").waitFor();
     assert.match((await merlin.locator("a.defensa").innerText()).replace(/\s+/g, " "), /Best defense.*The original\. Everyone else is a remix\..*4 people back it/);
@@ -255,7 +255,7 @@ test("la mejor defensa va junto a su candidato, en lugar de las voces, y lleva a
     assert.equal(await merlin.locator("a.voces").count(), 0);
     // La de un hilo lleva a su conversación. Una larga se corta.
     const otra = pagina.locator(".arena-list li", { hasText: "Gandalf" }).first().locator("a.defensa");
-    assert.equal(await otra.getAttribute("href"), "/en/forum/thread/8#m31");
+    assert.equal(await otra.getAttribute("href"), "/en/jury-room/thread/8#m31");
     assert.ok((await otra.locator("q").innerText()).length < 130);
     await cumple(pagina, "la mejor defensa");
     assert.deepEqual(errores, []);

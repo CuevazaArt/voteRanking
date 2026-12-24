@@ -6,6 +6,7 @@ import { cue } from "@/lib/sound";
 import { Enlace, useTextos } from "./Idioma";
 import Rico from "./Rico";
 import { useWallet } from "./WalletProvider";
+import { rutaDelTema } from "@/lib/rutas";
 
 // Las dos partes de la bienvenida que viven en el navegador (docs/BIENVENIDA.md):
 // el botón que la pliega y el recordatorio de la elección que espera wallet.
@@ -40,7 +41,7 @@ export function EleccionEnEspera() {
     return alCambiarEleccion(leer);
   }, []);
   if (!eleccion || wallet.account || wallet.address) return null;
-  const destino = `/r/${[eleccion.galaxy, eleccion.topic].map(encodeURIComponent).join("/")}#votar-titulo`;
+  const destino = `${rutaDelTema(eleccion.topic)}#votar-titulo`;
   return (
     <p className="eleccion-en-espera eleccion-recordada">
       <span><Rico frase={t.enEspera(eleccion.title)} con={{ nombre: <strong>{eleccion.name}</strong> }} /></span>

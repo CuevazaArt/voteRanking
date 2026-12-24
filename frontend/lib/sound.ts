@@ -160,7 +160,7 @@ export function thanksNotes(power = 1): Note[] {
   return notes;
 }
 
-// La cinta (Ranking Ribbon): cada lugar es una tecla. Con pocas piezas, la
+// La cinta (Your Ribbon): cada lugar es una tecla. Con pocas piezas, la
 // escala de cinco notas, que suena bien en cualquier orden; con más, la mayor.
 const CINCO_NOTAS = [196, 220, 246.94, 293.66, 329.63, SOL4, LA4, SI4, RE5, MI5, SOL5, LA5, SI5, RE6];
 const SIETE_NOTAS = [

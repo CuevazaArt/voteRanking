@@ -1,17 +1,12 @@
 // Pruebas de las cuentas de los comentarios en cada tema.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { abreviar, extracto, juntar, letraDeImagen, quedan, rutaDeComentario, type Comentario } from "./comentarios.ts";
+import { abreviar, extracto, juntar, letraDeImagen, quedan, type Comentario } from "./comentarios.ts";
 import { LIMITS } from "./forum.ts";
 
 const c = (id: number, body = `c${id}`): Comentario => ({
   id, author: "rFanAXXXXXXXXXXXXXXXXXXXXXXXX", author_role: "fan", created_at: "2027-01-04T12:00:00Z",
   edited_at: null, hidden: false, deleted: false, body, mine: false,
-});
-
-test("cada comentario tiene su propia página", () => {
-  assert.equal(rutaDeComentario("planets", "general", 12), "/r/planets/general/comment/12");
-  assert.equal(rutaDeComentario("a b", "ñ/x", 3), "/r/a%20b/%C3%B1%2Fx/comment/3");
 });
 
 test("la wallet se abrevia como en el foro", () => {

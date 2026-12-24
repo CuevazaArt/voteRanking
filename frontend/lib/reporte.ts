@@ -3,6 +3,7 @@
 //
 // Pedido por el fundador (21 de diciembre de 2026): una bandera sin respuesta,
 // como señal rápida para el equipo. No oculta nada.
+import { rutaDelHilo, rutaDelTema } from "./rutas.ts";
 
 /** Lo que se puede reportar. `image` es el fan art ya publicado (docs/IMAGENES.md). */
 export type Reportable =
@@ -40,10 +41,10 @@ export type VistaDeSenales = {
 /** Dónde se mira lo reportado. La dirección se arma aquí: la página que mandó
  * quien reporta se enseña como texto y nunca se enlaza. */
 export function dondeMirar(s: Pick<Senal, "kind" | "id" | "galaxy" | "topic" | "thread_id" | "post_id">): string | null {
-  if (s.kind === "thread") return `/forum/thread/${s.id}`;
-  if (s.kind === "post" && s.thread_id) return `/forum/thread/${s.thread_id}#m${s.id}`;
-  if (s.kind === "image" && s.thread_id && s.post_id) return `/forum/thread/${s.thread_id}#m${s.post_id}`;
-  if (s.galaxy && s.topic) return `/r/${encodeURIComponent(s.galaxy)}/${encodeURIComponent(s.topic)}`;
+  if (s.kind === "thread") return rutaDelHilo(s.id);
+  if (s.kind === "post" && s.thread_id) return rutaDelHilo(s.thread_id, s.id);
+  if (s.kind === "image" && s.thread_id && s.post_id) return rutaDelHilo(s.thread_id, s.post_id);
+  if (s.galaxy && s.topic) return rutaDelTema(s.topic);
   return null;
 }
 

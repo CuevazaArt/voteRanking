@@ -199,7 +199,7 @@ test("capturas de cada disfraz", { skip: !CAPTURAS }, async () => {
       await p.waitForTimeout(400);
       await p.screenshot({ path: `${CAPTURAS}/disfraz-${disfraz}-portada.png`, clip: { x: 0, y: 0, width: 1280, height: 560 } });
     }, { probado: disfraz });
-    await conPagina("/en/r/wizards/most-powerful", "2027-07-04", async (p) => {
+    await conPagina("/en/topic/most-powerful", "2027-07-04", async (p) => {
       await p.locator(".cinta-riel").scrollIntoViewIfNeeded();
       await p.waitForTimeout(400);
       await captura(p, `disfraz-${disfraz}-ribbon`, ".cinta-riel");

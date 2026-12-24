@@ -14,10 +14,8 @@ function porClave(o: unknown, clave = "", salida: Record<string, string> = {}) {
 }
 
 // "Ranking" es el orden que sale de contar, o un nombre propio (Fan Ranking,
-// Ranking Ribbon). La pregunta que se vota es un tema.
-const RANKING = /^(sitio|pie\.marcas|portada\.(inicio|granRanking|bienvenida|despedida)|topic\.(vistas|grafica|resumen|historia)|compartido|compartir\.imagen|foro\.(errores\.votes_hidden|compartir)|cuenta\.borrar|asistente\.motivos\.living_person|fans|cinta\.titulo|disfraces|historico\.vacio\.guarda|teatro\.verTema|cintaMapa\.verTema|todos\.noEsVoto|guia\.dudas|apoyo\.saber|fiestasPrueba\.momento|escenasPrueba)/;
-// La hoja de voto y "Mis votos" se ajustan aparte, cuando entre el cambio que las está rehaciendo.
-const PENDIENTES = /^(cierre|voto\.hoja|permanencia\.misVotos)\./;
+// The Grand Ranking). La pregunta que se vota es un tema.
+const RANKING = /^(sitio|pie\.marcas|portada\.(inicio|granRanking|bienvenida|despedida)|topic\.(vistas|grafica|resumen|historia)|compartido|compartir\.imagen|foro\.(errores\.votes_hidden|compartir)|cuenta\.borrar|asistente\.motivos\.living_person|fans|historico\.vacio\.guarda|teatro\.verTema|cintaMapa\.verTema|todos\.noEsVoto|guia\.dudas|apoyo\.saber|escenasPrueba|voto\.hoja\.(recorrido\.tira\.ver|tarde)|permanencia\.misVotos\.jurado\.premio)/;
 /** Aquí la galaxia es la gente. */
 const LA_GENTE = /^(permanencia\.conversacion\.entrada|misiones\.ramas\.community)$/;
 
@@ -32,7 +30,6 @@ const VIEJAS: Record<string, { topic: RegExp; postular: RegExp; comunidad: RegEx
 
 for (const [codigo, viejas] of Object.entries(VIEJAS)) {
   const textos = Object.entries(porClave(DICCIONARIOS[codigo]))
-    .filter(([clave]) => !PENDIENTES.test(clave))
     .map(([clave, texto]) => [clave, texto.replaceAll("voteRanking", "").replace(/\{topics?(?=[:}])/g, "{")] as const);
 
   test(`${codigo}: "ranking" es el orden que resulta, no la pregunta que se vota`, () => {

@@ -30,7 +30,7 @@ export function useTextos(): Textos {
   return t;
 }
 
-/** Para armar direcciones internas con el idioma delante: `ruta("/forum")` -> "/ja/forum". */
+/** Para armar direcciones internas con el idioma delante: `ruta("/jury-room")` -> "/ja/jury-room". */
 export function useRuta(): (destino: string) => string {
   const idioma = useIdioma();
   return (destino) => conIdioma(idioma, destino);

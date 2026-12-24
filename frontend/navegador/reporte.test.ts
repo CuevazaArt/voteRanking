@@ -18,7 +18,7 @@ const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.
 const PUERTO = 3201;
 const LECTOR = 3202;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
-const RANKING = "/en/r/wizards/most-powerful";
+const RANKING = "/en/topic/most-powerful";
 const ETIQUETAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 const CAPTURAS = process.env.CAPTURAS;
 const ESCRITORIO: BrowserContextOptions = { viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" };
@@ -74,13 +74,13 @@ const SENALES = {
   targets: [
     { kind: "post", id: 2, title: "Comments: Which wizard is the most powerful?", thread_id: 5, excerpt: "Buy cheap potions at my shop", hidden: false,
       author: OTRA, people: 8, signed_out: 3, last_day: 8, last_hour: 6, first_at: hace(5), last_at: hace(0.2),
-      langs: { en: 6, es: 2 }, pages: ["/en/r/wizards/most-powerful"],
+      langs: { en: 6, es: 2 }, pages: ["/en/topic/most-powerful"],
       wallets: [0, 1, 2, 3, 4].map((n) => ({ address: cartera(n), since: hace(300), sanctioned: n === 4 })), wallets_total: 5,
       origins: [{ funder: "rFondeaTodasXXXXXXXXXXXXXXXXXXXXXX", wallets: 4 }], origins_unread: 1, with_author_origin: 0,
       formal_reports: 1, same_author: 0 },
     { kind: "candidate", id: 31, title: "Circe", galaxy: "wizards", topic: "most-powerful", topic_title: INFO.title, candidate: "circe",
       people: 1, signed_out: 1, last_day: 1, last_hour: 0, first_at: hace(7), last_at: hace(7), langs: { ja: 1 },
-      pages: ["/ja/r/wizards/most-powerful"], wallets: [], wallets_total: 0, origins: [], origins_unread: 0, with_author_origin: 0,
+      pages: ["/ja/topic/most-powerful"], wallets: [], wallets_total: 0, origins: [], origins_unread: 0, with_author_origin: 0,
       formal_reports: 0, same_author: 0 },
   ],
 };
@@ -201,7 +201,7 @@ for (const [nombre, vista] of [["celular", CELULAR], ["computadora", ESCRITORIO]
   });
 
   test(`la vista del equipo dice quiénes y con quién, en ${nombre}`, async () => {
-    const { pagina } = await abrir("/en/forum/moderation", vista, { rol: "admin" });
+    const { pagina } = await abrir("/en/jury-room/moderation", vista, { rol: "admin" });
     try {
       const vistaDeSenales = pagina.locator('section[aria-labelledby="senales-titulo"]');
       await vistaDeSenales.locator(".signal").first().waitFor();
@@ -209,7 +209,7 @@ for (const [nombre, vista] of [["celular", CELULAR], ["computadora", ESCRITORIO]
       assert.match(await vistaDeSenales.innerText(), /9 people in the last 24 hours\. 2 things to look at\./);
       const primera = vistaDeSenales.locator(".signal").first();
       assert.match(await primera.innerText(), /4 wallets reporting this were funded by/);
-      assert.equal(await primera.locator("a").first().getAttribute("href"), "/en/forum/thread/5#m2");
+      assert.equal(await primera.locator("a").first().getAttribute("href"), "/en/jury-room/thread/5#m2");
       await primera.locator("summary").click();
       await captura(pagina, `equipo-${nombre}`, 'section[aria-labelledby="senales-titulo"]');
       await revisar(pagina, `la moderación (${nombre})`);
@@ -245,7 +245,7 @@ test("en comentarios y en un hilo se reporta lo ajeno, no lo propio", async () =
     await ajeno.click();
     await pagina.locator('#comment-2 .report-flag[data-enviado="true"]').waitFor();
     await captura(pagina, "comentarios-celular", ".comments");
-    await pagina.goto(`${SITIO}/en/forum/thread/7`, { waitUntil: "networkidle" });
+    await pagina.goto(`${SITIO}/en/jury-room/thread/7`, { waitUntil: "networkidle" });
     await pagina.locator("#m1 .report-flag").click();
     // El fan art de un mensaje lleva su propia bandera.
     await pagina.locator("#m2 .fan-art .report-flag").click();
@@ -253,9 +253,9 @@ test("en comentarios y en un hilo se reporta lo ajeno, no lo propio", async () =
     await pagina.waitForFunction(() => document.querySelectorAll('#m2 .report-flag[data-enviado="true"]').length === 2);
     assert.deepEqual(mandados, [
       { kind: "post", id: 2, page: RANKING, lang: "en" },
-      { kind: "thread", id: 7, page: "/en/forum/thread/7", lang: "en" },
-      { kind: "image", id: 33, page: "/en/forum/thread/7", lang: "en" },
-      { kind: "post", id: 2, page: "/en/forum/thread/7", lang: "en" },
+      { kind: "thread", id: 7, page: "/en/jury-room/thread/7", lang: "en" },
+      { kind: "image", id: 33, page: "/en/jury-room/thread/7", lang: "en" },
+      { kind: "post", id: 2, page: "/en/jury-room/thread/7", lang: "en" },
     ]);
     await revisar(pagina, "el hilo");
   } finally {

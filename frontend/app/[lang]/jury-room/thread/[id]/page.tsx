@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import ForumThread from "@/components/ForumThread";
 import { fetchThreadCard } from "@/lib/api";
 import { conIdioma, idiomaDe, textos } from "@/lib/i18n";
+import { rutaDelHilo } from "@/lib/rutas";
 
 type Props = { params: Promise<{ lang: string; id: string }> };
 
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: Props) {
   if (!hilo) return { title: foro.tituloHilo, robots };
   const description = foro.compartir.descripcion(hilo.topic?.title ?? "");
   const image = {
-    url: conIdioma(idioma, `/forum/thread/${hilo.id}/image`), width: 1200, height: 630, alt: foro.compartir.alt(hilo.title),
+    url: conIdioma(idioma, `${rutaDelHilo(hilo.id)}/image`), width: 1200, height: 630, alt: foro.compartir.alt(hilo.title),
   };
   return {
     title: hilo.title, description, robots,

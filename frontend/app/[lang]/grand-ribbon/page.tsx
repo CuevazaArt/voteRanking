@@ -8,6 +8,7 @@ import { alternativas, textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
 import { enFila, hayVotos, MINIMO, MUESTRA, muestraGrande, pruebaDe, vestir, type Conocido } from "@/lib/todos";
 import type { TodosLosCandidatos } from "@/lib/types";
+import { rutaDelTema } from "@/lib/rutas";
 
 type Params = Promise<{ lang: string }>;
 type SearchParams = Promise<{ sample?: string | string[] }>;
@@ -15,7 +16,7 @@ type SearchParams = Promise<{ sample?: string | string[] }>;
 export async function generateMetadata({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const t = textos((await params).lang).todos;
   return {
-    title: t.titulo, description: t.entrada, alternates: { languages: alternativas("/ribbon") },
+    title: t.titulo, description: t.entrada, alternates: { languages: alternativas("/grand-ribbon") },
     // Con candidatos inventados es una prueba: no se ofrece a los buscadores.
     ...(pruebaDe((await searchParams).sample) ? { robots: { index: false, follow: false } } : {}),
   };
@@ -28,12 +29,12 @@ export async function generateMetadata({ params, searchParams }: { params: Param
 async function laMuestra(lang: string): Promise<{ topics: TodosLosCandidatos["topics"]; existen: Set<string> }> {
   const hoy = await fetchTopics(lang);
   if (hoy.demo) return { topics: MUESTRA, existen: new Set() };
-  const suyos = MUESTRA.flatMap((m) => hoy.data.filter((r) => r.galaxy === m.galaxy && r.topic === m.topic));
+  const suyos = MUESTRA.flatMap((m) => hoy.data.filter((r) => r.topic === m.topic));
   const conocidos = await Promise.all(suyos.map(async (r): Promise<Conocido> => {
-    const filas = await fetchRanking(r.galaxy, r.topic, "today", undefined, lang);
+    const filas = await fetchRanking(r.topic, "today", undefined, lang);
     return { galaxy: r.galaxy, topic: r.topic, title: r.title, nombres: filas.demo ? {} : Object.fromEntries(filas.data.map((f) => [f.candidate, displayName(f)])) };
   }));
-  return { topics: vestir(MUESTRA, conocidos), existen: new Set(suyos.map((r) => `${r.galaxy}/${r.topic}`)) };
+  return { topics: vestir(MUESTRA, conocidos), existen: new Set(suyos.map((r) => r.topic)) };
 }
 
 // La cinta de todos los candidatos (docs/CINTA_DE_TODOS.md). PROVISIONAL y solo
@@ -52,7 +53,7 @@ export default async function RibbonPage({ params, searchParams }: { params: Par
   const piezas = fila.map((p): PiezaDelMapa => ({
     id: p.id, slug: p.candidate, nombre: p.nombre, lugar: p.lugar, espera: p.espera, color: colorFor(p.topic),
     dato: t.parte(p.total ? p.votos / p.total : 0), detalle: t.detalle(p.votos, p.total, p.titulo),
-    href: !existen || existen.has(`${p.galaxy}/${p.topic}`) ? `/r/${encodeURIComponent(p.galaxy)}/${encodeURIComponent(p.topic)}` : undefined,
+    href: !existen || existen.has(p.topic) ? rutaDelTema(p.topic) : undefined,
   }));
   return (
     <>
@@ -66,7 +67,7 @@ export default async function RibbonPage({ params, searchParams }: { params: Par
         <p className="note">{t.noEsVoto}</p>
       </section>
       <div className="juntos">
-        <BotonCompartir destino="/ribbon" imagen="/image" texto={t.compartir} sobre={t.titulo} />
+        <BotonCompartir destino="/grand-ribbon" imagen="/image" texto={t.compartir} sobre={t.titulo} />
         <Enlace href="/#topics" className="button-link">{todos.portada.topics.titulo}</Enlace>
       </div>
     </>

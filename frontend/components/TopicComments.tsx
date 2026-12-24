@@ -17,12 +17,13 @@ import Reacciones from "@/components/Reacciones";
 import { useTraducible } from "@/components/Traducible";
 import { VOZ_NUEVA } from "@/components/Voces";
 import {
-  juntar, quedan, rutaDeComentario, type Comentario, type PaginaDeComentarios,
+  juntar, quedan, type Comentario, type PaginaDeComentarios,
 } from "@/lib/comentarios";
 import { armarRamas, contestable } from "@/lib/conversacion";
 import { ago, can, checkLength, LIMITS, shareable, type Candidato } from "@/lib/forum";
 import { cue } from "@/lib/sound";
 import { medir } from "@/components/Medicion";
+import { rutaDeComentario, rutaDelHilo } from "@/lib/rutas";
 
 const POR_PAGINA = 20;
 
@@ -162,7 +163,7 @@ export default function TopicComments({ galaxy, topic, titulo }: {
   const responde = abierta && Boolean(pagina.replies);
   const pintar = (c: Comentario) => (
     <ItemDeComentario
-      key={c.id} c={c} now={now} galaxy={galaxy} topic={topic} titulo={titulo} onCambio={cargar}
+      key={c.id} c={c} now={now} topic={topic} titulo={titulo} onCambio={cargar}
       candidatos={candidatos} reacciona={abierta && Boolean(member) && !c.mine && contestable(c)}
       aQuien={<ContestaA post={c} posts={lista} recorrido={recorrido} />}
       responder={responde && contestable(c) ? () => { setAviso(""); setAMedias(null); setContestando(c.id); } : undefined}
@@ -228,7 +229,7 @@ export default function TopicComments({ galaxy, topic, titulo }: {
       )}
       {problema && <p className="sheet-error" role="alert">{problema}</p>}
       {mod && pagina.thread_id && (
-        <p className="note"><Enlace href={`/forum/thread/${pagina.thread_id}`}>{t.moderar}</Enlace></p>
+        <p className="note"><Enlace href={rutaDelHilo(pagina.thread_id)}>{t.moderar}</Enlace></p>
       )}
     </section>
   );
@@ -301,8 +302,8 @@ function NuevoComentario({ base, clave, maximo, candidatos, onListo }: {
   );
 }
 
-function ItemDeComentario({ c, now, galaxy, topic, titulo, candidatos, reacciona, aQuien, responder, campo, onCambio }: {
-  c: Comentario; now: number; galaxy: string; topic: string; titulo: string;
+function ItemDeComentario({ c, now, topic, titulo, candidatos, reacciona, aQuien, responder, campo, onCambio }: {
+  c: Comentario; now: number; topic: string; titulo: string;
   candidatos: readonly Candidato[]; reacciona: boolean;
   aQuien: ReactNode;
   /** Abre el campo para contestarle; sin él, no se puede. */
@@ -322,7 +323,7 @@ function ItemDeComentario({ c, now, galaxy, topic, titulo, candidatos, reacciona
   const [reportando, setReportando] = useState(false);
   const [compartiendo, setCompartiendo] = useState(false);
   const [nota, setNota] = useState("");
-  const destino = rutaDeComentario(galaxy, topic, c.id);
+  const destino = rutaDeComentario(topic, c.id);
   // Plegado por una falta, en espera o retirado: no se comparte (escalera de alcance).
   const publico = shareable(c);
 

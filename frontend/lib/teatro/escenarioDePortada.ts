@@ -14,8 +14,8 @@ async function disputaDeLaSemana(trends: Loaded<Trends>, lang: string): Promise<
   const trend = preferida(trends.data.topics);
   if (!trend) return null;
   const [filas, history] = await Promise.all([
-    fetchRanking(trend.galaxy, trend.topic, "today", undefined, lang),
-    fetchHistory(trend.galaxy, trend.topic, undefined, lang),
+    fetchRanking(trend.topic, "today", undefined, lang),
+    fetchHistory(trend.topic, undefined, lang),
   ]);
   // No se mezclan datos reales con los de muestra.
   if (filas.demo !== trends.demo || history.demo !== trends.demo) return null;
@@ -27,7 +27,7 @@ async function ejemplo(topics: Loaded<TopicSummary[]>, lang: string) {
   const existe = topics.demo ? undefined : topics.data.find((r) => r.galaxy === e.galaxy && r.topic === e.topic);
   let nombres: Map<string, string> | undefined;
   if (existe) {
-    const filas = await fetchRanking(e.galaxy, e.topic, "today", undefined, lang);
+    const filas = await fetchRanking(e.topic, "today", undefined, lang);
     if (!filas.demo) nombres = new Map(filas.data.flatMap((f) => (f.name ? [[f.candidate, f.name] as [string, string]] : [])));
   }
   const cierre = new Date().toISOString().slice(0, 10);

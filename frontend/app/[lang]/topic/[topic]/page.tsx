@@ -37,8 +37,9 @@ import { idiomaDeRegion, regionDeIdioma } from "@/lib/regiones";
 import { siguientes } from "@/lib/siguiente";
 import type { TopicInfo, SeasonInfo } from "@/lib/types";
 import { esAutomatica, idiomaOriginal } from "@/lib/traduccion";
+import { rutaDelTema } from "@/lib/rutas";
 
-type Params = Promise<{ lang: string; galaxy: string; topic: string }>;
+type Params = Promise<{ lang: string; topic: string }>;
 // `vista` y `temporada` son los nombres viejos, en español, de lo mismo: los
 // enlaces que ya se compartieron siguen funcionando.
 type SearchParams = Promise<Partial<Record<"view" | "season" | "vista" | "temporada", string | string[]>>>;
@@ -49,13 +50,10 @@ function seasonState(s: SeasonInfo, now: number): "current" | "upcoming" | "clos
   return "closed";
 }
 
-const href = (galaxy: string, topic: string) =>
-  `/r/${encodeURIComponent(galaxy)}/${encodeURIComponent(topic)}`;
-
 export async function generateMetadata({ params }: { params: Params }) {
-  const { lang, galaxy, topic } = await params;
-  const { data } = await fetchTopicInfo(galaxy, topic, lang);
-  const pagina = href(galaxy, topic);
+  const { lang, topic } = await params;
+  const { data } = await fetchTopicInfo(topic, lang);
+  const pagina = rutaDelTema(topic);
   const base = { title: data?.title ?? pretty(topic), alternates: { languages: alternativas(pagina) } };
   if (!data) return base;
   // La vista previa del enlace al pegarlo en redes y mensajeros (docs/COMPARTIR.md).
@@ -88,7 +86,7 @@ function Family({ info, lang, t }: { info: TopicInfo; lang: string; t: Textos["t
       <ul className="chips">
         {items.map((i) => (
           <li key={i.topic}>
-            <Enlace href={href(info.galaxy, i.topic)} className="chip"
+            <Enlace href={rutaDelTema(i.topic)} className="chip"
                     aria-current={i.topic === info.topic ? "page" : undefined}>{i.label}</Enlace>
           </li>
         ))}
@@ -110,7 +108,7 @@ function Regiones({ info, lang, t, punto }: { info: TopicInfo; lang: string; t: 
       <ul className="chips">
         {familia.map((m) => (
           <li key={m.topic}>
-            <Enlace href={href(info.galaxy, m.topic)} className="chip"
+            <Enlace href={rutaDelTema(m.topic)} className="chip"
                     aria-current={m.aqui ? "page" : undefined}>
               {m.region
                 ? <span lang={idiomaDeRegion(m.region) ?? undefined}>{m.nombre ?? pretty(m.topic)}</span>
@@ -125,14 +123,15 @@ function Regiones({ info, lang, t, punto }: { info: TopicInfo; lang: string; t: 
 }
 
 export default async function TopicPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
-  const { lang, galaxy, topic } = await params;
+  const { lang, topic } = await params;
   const todos = textos(lang);
   const t = todos.topic;
   const query = await searchParams;
   const view = parseView(query.view ?? query.vista);
-  const infoLoaded = await fetchTopicInfo(galaxy, topic, lang);
+  const infoLoaded = await fetchTopicInfo(topic, lang);
   const info = infoLoaded.data;
   if (!info) notFound();
+  const galaxy = info.galaxy;
 
   const now = Date.now();
   const started = info.seasons.filter((s) => Date.parse(s.starts_at) <= now);
@@ -149,9 +148,9 @@ export default async function TopicPage({ params, searchParams }: { params: Para
   const regiones = hermanosDe(info, regionDeIdioma(lang));
 
   const [rows, history, radarDelLector, config, trends] = await Promise.all([
-    fetchRanking(galaxy, topic, view, seasonNumber, lang),
-    fetchHistory(galaxy, topic, season?.number, lang),
-    fetchRadar(galaxy, topic, view, lang),
+    fetchRanking(topic, view, seasonNumber, lang),
+    fetchHistory(topic, season?.number, lang),
+    fetchRadar(topic, view, lang),
     fetchConfig(),
     fetchTrends(7, 6, lang),
   ]);
@@ -175,7 +174,7 @@ export default async function TopicPage({ params, searchParams }: { params: Para
   // El lector nombra "Main" al eje del tema principal: aquí va en el idioma de la página.
   const radar = { ...radarDelLector, data: radarDelLector.data && radarEnIdioma(radarDelLector.data, t.main) };
   const demo = infoLoaded.demo || rows.demo;
-  const base = href(galaxy, topic);
+  const base = rutaDelTema(topic);
   const total = rows.data.reduce((sum, r) => sum + r.votes, 0);
   const moved = movement(history.data);
   const until = Math.floor(Math.min(now, season?.ends_at ? Date.parse(season.ends_at) : now) / 1000);
@@ -234,7 +233,7 @@ export default async function TopicPage({ params, searchParams }: { params: Para
         {rol === "hermano" && info.main && (
           <p className="note region-note">
             <Rico frase={t.regiones.hermano(info.region_name ?? pretty(info.region ?? ""))}
-                  con={{ todas: (texto) => <Enlace href={href(galaxy, info.main!)}>{texto}</Enlace> }} />
+                  con={{ todas: (texto) => <Enlace href={rutaDelTema(info.main!)}>{texto}</Enlace> }} />
           </p>
         )}
         <Regiones info={info} lang={lang} t={t} punto={punto} />
@@ -281,7 +280,7 @@ export default async function TopicPage({ params, searchParams }: { params: Para
           <ul className="region-list">
             {regiones.map((h, i) => (
               <li key={h.topic}>
-                <Enlace href={href(galaxy, h.topic)} className="button-link">
+                <Enlace href={rutaDelTema(h.topic)} className="button-link">
                   {t.regiones.votar.ir(h.nombre ?? pretty(h.topic))}
                 </Enlace>
                 <span className="region-meta">

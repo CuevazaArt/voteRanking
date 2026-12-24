@@ -1,4 +1,4 @@
-// El tacto del Ranking Ribbon (docs/CINTA.md, punto 3 de la revisión de la
+// El tacto dYour Ribbon (docs/CINTA.md, punto 3 de la revisión de la
 // alpha: "Diseño con haptico y jugo"). Cada gesto tiene su vibración, corta y
 // distinta, para que el dedo sepa qué pasó sin mirar.
 //

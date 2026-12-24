@@ -16,7 +16,7 @@ const css = leer("../app/globals.css");
 const estilos = css.slice(css.indexOf("/* ---- Compartir en redes"), css.indexOf("/* ---- Guía de wallet"));
 
 const TEXTO = "¿Cuál es el mejor planeta? Vota & comparte «ya» 🎉 #1";
-const URL_DE_PRUEBA = "https://voteranking.example/es/r/sistema-solar/general";
+const URL_DE_PRUEBA = "https://voteranking.example/es/topic/general";
 
 /** A dónde debe llevar cada botón: el sitio de la propia red y nada más. */
 const DESTINOS: Record<string, string> = {
@@ -95,10 +95,10 @@ test("el nombre se lee sobre el color de cada red, y el gris de las próximas so
 });
 
 test("la marca de campaña se suma sin perder lo que la dirección ya traía", () => {
-  assert.equal(conCampana("https://a.example/es/r/x/y", "whatsapp"), "https://a.example/es/r/x/y?via=whatsapp");
+  assert.equal(conCampana("https://a.example/es/topic/y", "whatsapp"), "https://a.example/es/topic/y?via=whatsapp");
   assert.equal(conCampana("https://a.example/r?vista=alltime", "x"), "https://a.example/r?vista=alltime&via=x");
   assert.equal(conCampana("https://a.example/r?via=x&vista=alltime#podio", "reddit"), "https://a.example/r?vista=alltime&via=reddit#podio");
-  assert.equal(conCampana("/es/r/x/y", "enlace"), "/es/r/x/y?via=enlace");
+  assert.equal(conCampana("/es/topic/y", "enlace"), "/es/topic/y?via=enlace");
   // La marca dice el botón, no la persona: solo letras.
   for (const r of REDES) assert.match(new URL(conCampana(URL_DE_PRUEBA, r.id)).searchParams.get("via") ?? "", /^[a-z]+$/);
 });

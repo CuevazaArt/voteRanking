@@ -12,6 +12,7 @@ import { parseQuery } from "@/lib/explorer";
 import { alternativas, textos } from "@/lib/i18n";
 import { alAzar, caminoA, direccion, leerDireccion, tipoDe, verRed, type NodoDeVista } from "@/lib/mapa";
 import { enLaRed } from "@/lib/nombres";
+import { rutaDelTema } from "@/lib/rutas";
 
 type Params = Promise<{ lang: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -52,7 +53,6 @@ export default async function NetworkPage({ params, searchParams }: { params: Pa
   // Cada relación es una frase del idioma ("{a} {r:pertenece a} {b}"); una
   // relación que el diccionario no conoce se muestra con su nombre tal cual.
   const frases: Record<string, string> = t.relaciones;
-  const paginaDelTema = (n: NodoDeVista) => `/r/${encodeURIComponent(n.galaxia ?? "")}/${encodeURIComponent(n.slug)}`;
   const aqui = { centro: vista.centro, tipos, soloActivos };
   const cuantos = (vista.centro ? t.mapa.viendo : t.mapa.viendoTodo)(vista.desde, vista.hasta, vista.total);
   const enlaceA = (n: NodoDeVista) => (
@@ -101,7 +101,7 @@ export default async function NetworkPage({ params, searchParams }: { params: Pa
                 {quien.votos ? `${punto}${t.mapa.votosRecientes(quien.votos)}` : quien.brillo ? `${punto}${t.mapa.activos}` : ""}
               </small>
             </p>
-            {quien.kind === "topic" && <Enlace href={paginaDelTema(quien)} className="button-link">{t.mapa.abrirTema}</Enlace>}
+            {quien.kind === "topic" && <Enlace href={rutaDelTema(quien.slug)} className="button-link">{t.mapa.abrirTema}</Enlace>}
             {quien.kind === "candidate" && (
               <Enlace href={`/search?q=${encodeURIComponent(quien.nombre)}`}>{t.mapa.verDondeCompite}</Enlace>
             )}

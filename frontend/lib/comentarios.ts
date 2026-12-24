@@ -45,13 +45,6 @@ export type ComentarioCompartido = {
   topic: { galaxy: string; slug: string; title: string };
 };
 
-const parte = (s: string) => encodeURIComponent(s);
-
-/** La página propia de un comentario, sin idioma delante: "/r/planets/general/comentario/12". */
-export function rutaDeComentario(galaxy: string, topic: string, id: number): string {
-  return `/r/${parte(galaxy)}/${parte(topic)}/comment/${id}`;
-}
-
 /** Una wallet abreviada, como se muestra en el foro: "rAbCdE…wXyZ". */
 export function abreviar(direccion: string): string {
   return direccion.length > 12 ? `${direccion.slice(0, 6)}…${direccion.slice(-4)}` : direccion;

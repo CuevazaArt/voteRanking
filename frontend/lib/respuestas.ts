@@ -5,6 +5,7 @@
 
 import type { Visitas } from "./conversacion.ts";
 import type { Respuesta } from "./forum.ts";
+import { rutaDelHilo, rutaDelTema } from "./rutas.ts";
 
 export const CLAVE_DE_RESPUESTAS = "vr-respuestas";
 /** Cada cuánto se vuelve a preguntar, como mucho. */
@@ -39,6 +40,6 @@ export function porVer(respuestas: readonly Respuesta[], hasta: number, visitas:
 /** Directo a la respuesta. */
 export function direccionDeRespuesta(r: Pick<Respuesta, "id" | "thread_id" | "kind" | "topic">): string {
   return r.kind === "comments" && r.topic
-    ? `/r/${encodeURIComponent(r.topic.galaxy)}/${encodeURIComponent(r.topic.slug)}#comment-${r.id}`
-    : `/forum/thread/${r.thread_id}#m${r.id}`;
+    ? `${rutaDelTema(r.topic.slug)}#comment-${r.id}`
+    : rutaDelHilo(r.thread_id, r.id);
 }

@@ -5,10 +5,10 @@ import { rutaDelLector } from "./rutasDelJurado.ts";
 
 test("el reporte dice qué, en qué página y en qué idioma, sin lo que sigue a ?", () => {
   assert.deepEqual(
-    cuerpoDelReporte({ kind: "candidate", galaxy: "wizards", topic: "best", candidate: "merlin" }, "/en/r/wizards/best?via=menu#x", "en"),
-    { kind: "candidate", galaxy: "wizards", topic: "best", candidate: "merlin", page: "/en/r/wizards/best", lang: "en" });
-  assert.deepEqual(cuerpoDelReporte({ kind: "post", id: 7 }, "/ja/forum/thread/3", "ja"),
-    { kind: "post", id: 7, page: "/ja/forum/thread/3", lang: "ja" });
+    cuerpoDelReporte({ kind: "candidate", galaxy: "wizards", topic: "best", candidate: "merlin" }, "/en/topic/best?via=menu#x", "en"),
+    { kind: "candidate", galaxy: "wizards", topic: "best", candidate: "merlin", page: "/en/topic/best", lang: "en" });
+  assert.deepEqual(cuerpoDelReporte({ kind: "post", id: 7 }, "/ja/jury-room/thread/3", "ja"),
+    { kind: "post", id: 7, page: "/ja/jury-room/thread/3", lang: "ja" });
 });
 
 test("cada cosa tiene su propia clave", () => {
@@ -21,10 +21,10 @@ test("cada cosa tiene su propia clave", () => {
 });
 
 test("la vista del equipo lleva a lo reportado", () => {
-  assert.equal(dondeMirar({ kind: "post", id: 7, thread_id: 3 }), "/forum/thread/3#m7");
-  assert.equal(dondeMirar({ kind: "thread", id: 3, thread_id: 3 }), "/forum/thread/3");
-  assert.equal(dondeMirar({ kind: "candidate", id: 9, galaxy: "wizards", topic: "best" }), "/r/wizards/best");
-  assert.equal(dondeMirar({ kind: "image", id: 9, thread_id: 3, post_id: 7 }), "/forum/thread/3#m7");
+  assert.equal(dondeMirar({ kind: "post", id: 7, thread_id: 3 }), "/jury-room/thread/3#m7");
+  assert.equal(dondeMirar({ kind: "thread", id: 3, thread_id: 3 }), "/jury-room/thread/3");
+  assert.equal(dondeMirar({ kind: "candidate", id: 9, galaxy: "wizards", topic: "best" }), "/topic/best");
+  assert.equal(dondeMirar({ kind: "image", id: 9, thread_id: 3, post_id: 7 }), "/jury-room/thread/3#m7");
   assert.equal(dondeMirar({ kind: "image", id: 9 }), null);
 });
 

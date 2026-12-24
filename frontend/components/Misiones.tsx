@@ -17,6 +17,7 @@ import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
 import { useMisiones } from "./useMisiones";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
+import { rutaDelTema } from "@/lib/rutas";
 
 // La página de las misiones (docs/MISIONES.md): el árbol de las trece piezas,
 // los sellos de cada tema y los de cada temporada. Con la sesión abierta es
@@ -153,7 +154,7 @@ function Mision({ p, nuevas = [], fiesta, deMuestra }: { p: Pieza } & Comun) {
           <p className="note">
             <Rico frase={t.pieza.crecioCon} con={{
               topic: (
-                <Enlace href={`/r/${encodeURIComponent(crecioCon.galaxy)}/${encodeURIComponent(crecioCon.topic)}`}>
+                <Enlace href={rutaDelTema(crecioCon.topic)}>
                   {crecioCon.title}
                 </Enlace>
               ),
@@ -227,7 +228,7 @@ function Sellos({ datos }: { datos: Datos }) {
               <PostuladoImagen slug={s.candidate} size={64} />
               <Avatar address={address} size={30} />
             </span>
-            <Enlace href={`/r/${encodeURIComponent(s.galaxy)}/${encodeURIComponent(s.topic)}`}>{s.title}</Enlace>
+            <Enlace href={rutaDelTema(s.topic)}>{s.title}</Enlace>
             <span className="note"><Rico frase={t.sellos.favorito} con={{ nombre: <strong>{s.name}</strong> }} /></span>
           </li>
         ))}

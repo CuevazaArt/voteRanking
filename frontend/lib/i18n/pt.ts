@@ -85,7 +85,7 @@ export const PT: Textos = {
     /** En la última hora. */
     margen: "Seu voto conta na hora em que a rede confirma: deixe alguns minutos de folga.",
     /** En "Mis votos": en cuántos temas no ha usado su voto gratis. */
-    porVotar: (n: number) => (n === 1 ? "1 ranking ainda espera seu voto." : `${numero(n)} rankings ainda esperam seu voto.`),
+    porVotar: (n: number) => (n === 1 ? "1 tema ainda espera seu voto." : `${numero(n)} temas ainda esperam seu voto.`),
   },
 
   cabecera: {
@@ -538,7 +538,7 @@ export const PT: Textos = {
     /** Cada relación, como frase: {a} y {b} son los dos extremos y {r:…} lo que los une. */
     relaciones: {
       "belongs-to": "{a} {r:pertence a} {b}",
-      "connected-to": "{a} {r:tem relação com} {b}",
+      "connected-to": "{a} {r:está conectado com} {b}",
       "competes-in": "{a} {r:compete em} {b}",
       "topic-of": "{a} {r:é um tema de} {b}",
       measures: "{a} {r:mede} {b}",
@@ -751,9 +751,9 @@ export const PT: Textos = {
       },
       /** Cómo va el voto de esta persona en este tema, antes de los botones (components/EstadoDelVoto.tsx). */
       estado: {
-        titulo: "Seu voto neste ranking",
+        titulo: "Seu voto neste tema",
         sinUsar:
-          "Você ainda não usou seu voto aqui. Depois dele, qualquer voto extra neste ranking é um Empurrão, e Empurrões são pagos.",
+          "Você ainda não usou seu voto aqui. Depois dele, qualquer voto extra neste tema é um Empurrão, e Empurrões são pagos.",
         /** `{nombre}` es el candidato que tiene su voto. */
         usado: "Você já usou seu voto aqui: ele está com {nombre}.",
         mover: (yaSePuede: boolean, espera: string) => (yaSePuede
@@ -763,7 +763,7 @@ export const PT: Textos = {
         extra: "Um voto extra aqui é um Empurrão, e Empurrões são pagos.",
         defender: (nombre: string) =>
           `Quer ajudar sem pagar? {enlace:Defenda ${nombre} na Sala do júri}.`,
-        cargando: "Verificando seu voto neste ranking",
+        cargando: "Verificando seu voto neste tema",
       },
       opciones: {
         sinLector: "Não conseguimos ler seus votos na blockchain, então o custo mostrado pode não ser exato.",
@@ -2288,7 +2288,7 @@ export const PT: Textos = {
     titulo: "O guarda-roupa",
     entrada:
       "O site mantém o ano inteiro o céu de noite, as cores vivas e o confete. Com a temporada muda a fantasia: "
-      + "a guirlanda, o céu, a fita do seu Ranking Ribbon e a moldura dos desenhos.",
+      + "a guirlanda, o céu, a faixa da sua fita e a moldura dos desenhos.",
     grupo: "Experimente uma fantasia",
     nombres: {
       base: "Noite de confete",
@@ -2361,13 +2361,13 @@ export const PT: Textos = {
       descripcion: "Onde estão seus votos desta temporada, como vão seus favoritos e o que mudou desde sua última visita.",
       entrada: "Seus votos desta temporada em um só lugar: como vão seus favoritos e quantos votos faltam para eles subirem.",
       enlace: "Meus votos",
-      sinWallet: "Conecte sua carteira para ver onde estão seus votos. Para explorar os rankings você não precisa dela.",
+      sinWallet: "Conecte sua carteira para ver onde estão seus votos. Para explorar os temas você não precisa dela.",
       cargando: "Procurando seus votos…",
       sinLector: "Não deu para ler seus votos agora. Tente de novo daqui a pouco.",
-      vacio: "Você ainda não votou nesta temporada. Seu voto está esperando em cada ranking.",
-      irATemas: "Ver os rankings",
+      vacio: "Você ainda não votou nesta temporada. Seu voto está esperando em cada tema.",
+      irATemas: "Ver os temas",
       resumen: (topics: number, vigentes: number) =>
-        `Você tem ${votos(vigentes)} em ${cuenta(topics, "ranking", "rankings")}.`,
+        `Você tem ${votos(vigentes)} em ${cuenta(topics, "tema", "temas")}.`,
       temporada: (n: number) => `Temporada ${n}`,
       candidato: (puesto: number, total: number) => `${lugar(puesto)} lugar, com ${votos(total)}`,
       empatado: (puesto: number, total: number) => `Empate no ${lugar(puesto)} lugar, com ${votos(total)}`,
@@ -2378,11 +2378,11 @@ export const PT: Textos = {
         votados: "Já votou",
         porVotar: "Falta votar",
         avance: (hechos: number, total: number) =>
-          `Você votou em ${numero(hechos)} de ${cuenta(total, "ranking aberto", "rankings abertos")}.`,
+          `Você votou em ${numero(hechos)} de ${cuenta(total, "tema aberto", "temas abertos")}.`,
       },
       faltan: {
         titulo: "Falta votar",
-        completo: "Você já votou em todos os rankings abertos. Os novos vão aparecer aqui.",
+        completo: "Você já votou em todos os temas abertos. Os novos vão aparecer aqui.",
         primero: "Ainda sem votos: o seu seria o primeiro",
         verTodos: (n: number) => `Ver todos os ${numero(n)}`,
       },
@@ -2412,7 +2412,7 @@ export const PT: Textos = {
       soloTu:
         "Aqui, só você pode ver esta lista. Seus votos continuam públicos no XRP Ledger. O que mudou desde sua última visita é comparado neste navegador e não fica guardado em nenhum servidor.",
       privacidad:
-        "Esta página reúne o que já é público: os votos em vigor da sua carteira em cada ranking. "
+        "Esta página reúne o que já é público: os votos em vigor da sua carteira em cada tema. "
         + "O que mudou desde sua última visita é comparado neste navegador e não fica guardado em nenhum servidor.",
     },
   },
@@ -2890,7 +2890,7 @@ export const PT: Textos = {
     },
   },
   cinta: {
-    titulo: "Seu Ranking Ribbon",
+    titulo: "Sua fita",
     entrada:
       "Organize os candidatos deste tema do seu jeito, com o melhor à esquerda. Só você vê a sua fita, ela não "
       + "custa nada e não conta como voto.",
@@ -3108,7 +3108,7 @@ export const PT: Textos = {
   },
   /** La cinta de todos los candidatos (/ribbon). PROVISIONAL. */
   todos: {
-    titulo: "A fita de todos",
+    titulo: "A Grande Fita",
     entrada: "Todos os candidatos do site em uma única fita, os melhores à esquerda.",
     regla: "Cada um fica no lugar da parte dos votos que tem no próprio tema. Assim, um tema com muita gente não ganha de um pequeno só por ser grande.",
     minimo: (n: number) => `Um tema precisa de ${numero(n)} votos para que os candidatos dele tenham lugar.`,
@@ -3122,7 +3122,7 @@ export const PT: Textos = {
     /** Los votos de un candidato dentro de su tema. */
     detalle: (v: number, total: number, topic: string) => `${votos(v)} de ${numero(total)} em “${topic}”`,
     parte: (parte: number) => parte.toLocaleString(LOCALIDAD, { style: "percent", maximumFractionDigits: 1 }),
-    enlace: "Ver a fita de todos",
+    enlace: "Ver A Grande Fita",
     compartir: "Veja como todos estão em uma única fita.",
   },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
@@ -3138,7 +3138,7 @@ export const PT: Textos = {
     /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
     momento: {
       titulo: "Depois do voto",
-      entrada: "Seu avatar entra na festa, depois você vê o que ganhou e, em seguida, vem o Ranking Ribbon. Dados de exemplo: aqui nada vota. As peças já crescidas aparecem em sombra, para não contar o segredo.",
+      entrada: "Seu avatar entra na festa, depois você vê o que ganhou e, em seguida, vem a sua fita. Dados de exemplo: aqui nada vota. As peças já crescidas aparecem em sombra, para não contar o segredo.",
       crece: "Uma peça cresce",
       termina: "Uma peça fica pronta",
       cerca: "Quase lá",

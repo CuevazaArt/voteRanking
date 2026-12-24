@@ -1,0 +1,30 @@
+// Las direcciones de las páginas del sitio, sin idioma delante. Un solo lugar
+// las arma: quien enlaza no escribe la dirección a mano.
+//
+// Un tema se nombra solo con su nombre corto, que es único en todo el sitio:
+// la galaxia no va en la dirección, así que un tema puede mudarse de categoría
+// o de galaxia sin romper ningún enlace (docs/GLOSARIO.md). Las direcciones
+// de antes redirigen para siempre a estas (next.config.mjs).
+
+const parte = (s: string) => encodeURIComponent(s);
+
+/** La Sala del jurado. */
+export const SALA = "/jury-room";
+/** La cinta de todos los candidatos, The Grand Ribbon. */
+export const GRAN_CINTA = "/grand-ribbon";
+
+/** La página de un tema: "/topic/most-fascinating-planet". */
+export const rutaDelTema = (topic: string) => `/topic/${parte(topic)}`;
+
+/** La página que se comparte después de votar: "/vote/most-fascinating-planet/saturn". */
+export const rutaDelVoto = (topic: string, candidate: string) => `/vote/${parte(topic)}/${parte(candidate)}`;
+
+/** La página propia de un comentario: "/topic/most-fascinating-planet/comment/12". */
+export const rutaDeComentario = (topic: string, id: number) => `${rutaDelTema(topic)}/comment/${id}`;
+
+/** Un hilo de la Sala del jurado y, si se dice cuál, uno de sus mensajes. */
+export const rutaDelHilo = (id: number, mensaje?: number | null) =>
+  `${SALA}/thread/${id}${mensaje ? `#m${mensaje}` : ""}`;
+
+/** La Sala del jurado, filtrada por un tema. */
+export const rutaDeLaSala = (topic: string) => `${SALA}?topic=${parte(topic)}`;

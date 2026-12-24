@@ -17,6 +17,7 @@ import {
 import { pretty } from "@/lib/explorer";
 import { checkLength, LIMITS, type Candidato, type ThreadKind, type ThreadSummary } from "@/lib/forum";
 import { medir } from "@/components/Medicion";
+import { rutaDelHilo, rutaDelTema } from "@/lib/rutas";
 
 // Los comentarios de cada tema salen con una sola tarjeta, que lleva a su página (docs/COMENTARIOS.md).
 const FILTERS: (ThreadKind | "")[] = ["", "discussion", "comments", "proposal", "topic_proposal"];
@@ -129,16 +130,16 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
         </div>
         <ForumDoor />
         <p className="note">
-          <Rico frase={t.moderacion} con={{ enlace: (texto) => <Enlace href="/forum/moderation">{texto}</Enlace> }} />
+          <Rico frase={t.moderacion} con={{ enlace: (texto) => <Enlace href="/jury-room/moderation">{texto}</Enlace> }} />
         </p>
       </header>
 
       {sobre && (
         <p className="talk-about">
           <Rico frase={p.sobre} con={{
-            topic: <Enlace href={`/r/${encodeURIComponent(sobre.galaxy)}/${encodeURIComponent(sobre.topic)}`}>{sobre.title}</Enlace>,
+            topic: <Enlace href={rutaDelTema(sobre.topic)}>{sobre.title}</Enlace>,
           }} />{" "}
-          <Enlace href="/forum">{p.todo}</Enlace>
+          <Enlace href="/jury-room">{p.todo}</Enlace>
         </p>
       )}
 
@@ -285,7 +286,7 @@ function NewThread({ onCreated, sobre, clave }: { onCreated: () => void; sobre?:
         {problem && <p className="sheet-error" role="alert">{problem}</p>}
         {created && (
           <p role="status">
-            <Rico frase={t.publicado} con={{ ver: (texto) => <Enlace href={`/forum/thread/${created}`}>{texto}</Enlace> }} />
+            <Rico frase={t.publicado} con={{ ver: (texto) => <Enlace href={rutaDelHilo(created)}>{texto}</Enlace> }} />
           </p>
         )}
         <PieDePublicar entrada={entrada} borrador={borrador} ocupado={busy || asistente.ocupado}

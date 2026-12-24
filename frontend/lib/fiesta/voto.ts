@@ -9,7 +9,7 @@ import { canon, cohete, lluvia, PAPELES, reventon } from "./piezas.ts";
 /**
  * Los momentos que vienen después del estallido, para lo que falta construir
  * (revisión de la alpha, puntos 41 y 42): cuándo puede entrar el avatar de
- * quien votó, cuándo su premio y cuándo el Ranking Ribbon. En segundos desde
+ * quien votó, cuándo su premio y cuándo Your Ribbon. En segundos desde
  * que empezó la fiesta.
  */
 export type Momentos = { avatar: number; premio: number; ribbon: number };

@@ -4,7 +4,7 @@
 // su avatar para que se integre a la fiesta, luego lo que gano si es que gano".
 //
 // Aquí solo va el reloj: a qué segundo entra el avatar y a cuál sale lo que
-// ganó. Después viene el Ranking Ribbon, cuando la fiesta termina
+// ganó. Después viene Your Ribbon, cuando la fiesta termina
 // (components/CintaTrasVotar.tsx). Lógica pura.
 
 export type Fase = "espera" | "entra" | "premio";
