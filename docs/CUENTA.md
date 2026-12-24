@@ -10,18 +10,47 @@ Conectar la wallet abre la cuenta. Mirar, buscar y leer nunca la piden.
 4. **"13 y 18".** 13 años para tener cuenta y 18 para pagar, **sujeto a la revisión del abogado**.
 5. **"Tres gustos e idioma"** y **"Lo mínimo"** en el perfil. No se guardan correo, país, género, edad exacta, ubicación ni cómo se enteró, y nada se deduce de los votos.
 
-## 2. Por qué hace falta un comprobante
+## 2. Quién le pide las firmas a Xaman
 
-En el navegador, Xaman solo acepta solicitudes nuestras después de que la persona ya firmó con ellos (su inicio de sesión OAuth2). Pedir además nuestro reto son dos firmas. La única forma de que nuestro texto sea lo primero que se firma es crear la solicitud desde el servidor, con el "API Secret" de Xaman, y eso obliga a mover también los pagos: es lo que queda para antes de la red principal.
+Hay dos caminos. Cuál se usa lo dice el servidor en `/me` (`server_requests`), y la web lo sigue sola.
 
-Mientras, el recorrido es este:
+### Nuestro servidor (desde el 24 de diciembre de 2026)
+
+Al conectar se abría un momento una página en blanco de Xaman. Juan pidió que el usuario **no la vea nunca**. Esa página era la que le daba permiso al navegador para pedir firmas, así que quitarla obliga a que el servidor pida la entrada **y también** los votos y los apoyos. Él lo decidió ese día.
+
+1. La persona toca "Connect wallet". El lector crea la solicitud con el "API Secret" de Xaman (`xaman.py`) y la web enseña el botón "Open Xaman", o el código QR en la computadora. No se abre ninguna ventana.
+2. La persona firma en su Xaman. Es gratis y no toca la cadena.
+3. La web pregunta cómo va. Cuando está firmada, el lector abre la sesión en esa misma respuesta.
+4. Los votos y los apoyos van igual. La web dice qué quiere ("un voto por mango en este tema") y **el servidor arma la transacción**: destino, nota, red y plazo.
+
+**Qué puede pedir el servidor, y nada más:** entrar; un pago a la cuenta del proyecto con la nota de un voto o de un apoyo; y la huella de una lista, si la pide el admin. Nunca puede firmar por nadie: eso solo pasa en la wallet.
+
+| Riesgo | Qué lo frena |
+| --- | --- |
+| Que alguien vea el enlace o el código de otro y recoja su sesión | El número que la abre se queda en el navegador que pidió entrar. No va en el enlace, ni en el código, ni en la dirección de la página |
+| Que otro sitio cree solicitudes con nuestra clave pública y las haga pasar por nuestras | Cada solicitud lleva un sello hecho con el secreto |
+| Que alguien mire o cancele el voto de otra persona | El sello dice de qué wallet es. A los demás se les contesta que no existe |
+| Que Xaman mande a la persona a otro sitio al terminar | El dominio lo pone el servidor, de su lista |
+| Que un menor pague | El servidor no crea el pago si la cuenta no dijo tener 18 o más |
+
+**Lo que no se puede cerrar del todo:** alguien puede pedir entrar en su navegador y mandarle ese enlace a otra persona. Si ella lo aprueba, quien lo mandó entra a su cuenta: puede escribir en su nombre, no votar ni mover fondos. Es el riesgo de cualquier entrada con código QR. Lo reducen que la solicitud vence a los 5 minutos y que Xaman enseña de qué sitio es y dice que solo se apruebe si uno mismo acaba de tocar "Connect". Para el equipo pesa más, porque su sesión modera: **nadie del equipo debe aprobar una entrada que no pidió.**
+
+El servidor no guarda nada nuevo. El dato con que Xaman avisa al teléfono se queda en el navegador de cada quien (`vr-xaman`) y se borra al salir.
+
+### Directo desde el navegador (como antes)
+
+Es el que se usa mientras falte el secreto, y con un lector anterior. En el navegador, Xaman solo acepta solicitudes nuestras después de que la persona ya firmó con ellos (su inicio de sesión OAuth2). Pedir además nuestro reto serían dos firmas.
 
 1. La web pide un **reto** al lector: un número de un solo uso que vence en 10 minutos.
 2. Se abre la ventana de Xaman con el reto y la red de prueba en la solicitud. La persona firma una vez.
 3. Xaman entrega un **comprobante** (un JWT firmado con su llave privada). La web lo manda al lector.
-4. El lector lo revisa con las **llaves públicas** de Xaman y abre la sesión. Aquí no se guarda ningún secreto de Xaman, y el comprobante tampoco: solo su huella, para que no sirva dos veces.
+4. El lector lo revisa con las **llaves públicas** de Xaman y abre la sesión. El comprobante no se guarda: solo su huella, para que no sirva dos veces.
 
-## 3. Qué se revisa (`receipts.py`)
+Cuando el camino del servidor esté probado con un teléfono de verdad, este se puede borrar, con las librerías `xumm` y `xumm-sdk`.
+
+## 3. Qué se revisa en el comprobante (`receipts.py`)
+
+Esto es del camino directo. En el del servidor, quién firmó lo dice la API de Xaman, preguntada con el secreto.
 
 | Se revisa | Qué frena |
 | --- | --- |
@@ -46,7 +75,7 @@ La **firma directa** (`auth.py`) sigue en pie para wallets que firman sin interm
 ## 4. La sesión
 
 - Dura 30 días (12 horas para el equipo). La cookie es del sitio y el código de la página no la puede leer.
-- Xaman olvida la firma a las **24 horas**. La cuenta sigue abierta para leer y escribir, y la cabecera dice "Sign in again": para votar se firma una vez más. Este límite es de Xaman; se quita cuando los pagos se creen desde el servidor.
+- Con el camino directo, Xaman olvida la firma a las **24 horas**. La cuenta sigue abierta para leer y escribir, y la cabecera dice "Sign in again": para votar se firma una vez más. Cuando el servidor pide las firmas ese límite no existe: la wallet dura lo que la sesión.
 - **Salir** es uno solo: cierra la sesión y desconecta la wallet en ese navegador. Los votos se quedan.
 
 ## 5. Avatar y apodo
@@ -101,13 +130,15 @@ Lo que otra función guarde por miembro debe borrarse aquí también: `ON DELETE
 
 ## 8. Encenderlo
 
-1. **Render**, servicio `voteranking-lector` → Environment → `VR_XAMAN_API_KEY`, con el mismo valor que `NEXT_PUBLIC_XAMAN_API_KEY` en Vercel. No es secreta. El "API Secret" no se usa ni se guarda.
-2. Publicar el lector (al fusionar a `main`). Las migraciones se aplican solas.
+1. **Render**, servicio `voteranking-lector` → Environment → `VR_XAMAN_API_KEY`, con el mismo valor que `NEXT_PUBLIC_XAMAN_API_KEY` en Vercel. No es secreta.
+2. **Render**, el mismo lugar → `VR_XAMAN_API_SECRET`: el "API Secret" de esa app. **Es secreto**: primero en Bitwarden y de ahí a Render, nunca en un chat ni en el repositorio. Con él, el servidor pide las firmas (sección 2). Para volver al camino directo basta con borrarlo. No está en `render.yaml` a propósito: cada cambio de ese archivo hace que Render vuelva a aplicar sus valores.
+3. Publicar el lector (al fusionar a `main`). Las migraciones se aplican solas.
 
-Sin esa variable, o con un lector anterior, la web usa el método de dos firmas: nada se rompe. El reto de ese método nombra el dominio donde está la persona, si está en la lista del lector: por omisión `voteranking.app` y `voteranking.vercel.app`, o la que diga `VR_SITE_DOMAIN`, separada por comas. La firma hecha en uno no abre sesión en el otro. Ver [DOMINIO.md](DOMINIO.md).
+Sin la primera, o con un lector anterior, la web usa el método de dos firmas: nada se rompe. El reto de ese método nombra el dominio donde está la persona, si está en la lista del lector: por omisión `voteranking.app` y `voteranking.vercel.app`, o la que diga `VR_SITE_DOMAIN`, separada por comas. La firma hecha en uno no abre sesión en el otro. Ver [DOMINIO.md](DOMINIO.md).
 
 ## 9. Lo que falta verificar
 
+- **El camino del servidor con Xaman de verdad**, en un teléfono: que "Open Xaman" abra la app directo, que al firmar regrese a la página, que el aviso llegue al teléfono y que un voto cuente. Las pruebas usan un Xaman de mentira hecho con su documentación.
 - **Con Xaman de verdad**, en Testnet: que el comprobante traiga `state`, `client_id` y `network_type` como dice su documentación. Las pruebas usan llaves y un Xaman de mentira. Si falta algo, el lector lo escribe en su registro ("Comprobante de Xaman sin el dato…") y no deja entrar.
 - En el celular, la vuelta desde la app de Xaman a la página.
 - Los apodos y textos en japonés, coreano, portugués y alemán, con una persona nativa.

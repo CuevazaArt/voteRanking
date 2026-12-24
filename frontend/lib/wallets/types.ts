@@ -1,4 +1,5 @@
 import type { ChainInfo } from "@/lib/chains";
+import type { Member } from "../forum.ts";
 import type { Resultado } from "../veredicto.ts";
 
 // Lo que necesita cualquier wallet para emitir un voto, sea cual sea la cadena.
@@ -71,8 +72,9 @@ export class WalletProblem extends Error {
   }
 }
 
-/** Lo que deja la firma única: la cuenta y el comprobante que revisa el lector. */
-export type SignedIn = { address: string; receipt: string };
+/** Lo que deja la firma única: la cuenta, y el comprobante que revisa el lector o la
+ * sesión que él ya abrió. */
+export type SignedIn = { address: string } & ({ receipt: string; member?: undefined } | { member: Member });
 
 export type WalletConnector = {
   id: string;
@@ -83,12 +85,18 @@ export type WalletConnector = {
   connect(chain: ChainInfo): Promise<string>;
   // La firma única: conecta y devuelve un comprobante atado a `nonce`
   // (docs/CUENTA.md). La wallet que no la tiene entra con `signOnly`.
-  // `onOpen`: la ventana de la wallet ya salió y le toca a la persona.
-  signInOnce?(chain: ChainInfo, nonce: string, onOpen?: () => void): Promise<SignedIn>;
+  // `onOpen`: ya le toca a la persona. Con `prompt`, falta que abra ese enlace.
+  signInOnce?(chain: ChainInfo, nonce: string, onOpen?: (prompt?: SignPrompt) => void): Promise<SignedIn>;
   // Termina una firma única que volvió recargando la página (celular), o null.
   resume?(): Promise<(SignedIn & { nonce: string }) | null>;
   // La persona dejó de esperar la firma única: si llega después, no cuenta.
   cancelSignIn?(): void;
+  // Pasa a usar nuestro servidor para pedir firmas, o deja de usarlo.
+  viaServidor?(si: boolean): void;
+  // Recuerda la wallet de una sesión que ya estaba abierta.
+  remember?(address: string): void;
+  // Antes de cerrar la sesión: suelta y cancela lo que quedó a medio firmar.
+  release?(): Promise<void>;
   // Olvida en este navegador la firma anterior, sin abrir nada.
   forget?(): void;
   // La dirección de una sesión anterior, si sigue abierta. No abre nada.

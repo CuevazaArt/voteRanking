@@ -11,6 +11,8 @@ import { esIdioma, type Idioma } from "./i18n/idiomas.ts";
 /** Lo que el lector dice de sus cuentas en /me. Uno anterior no lo manda. */
 export type ReglasDeCuenta = {
   single_signature: boolean; pay_permit: boolean;
+  /** Le pide las firmas a Xaman él mismo: conectar no abre ninguna ventana (docs/CUENTA.md). */
+  server_requests?: boolean;
   /** La lista de votos de cada quien solo la ve su dueño (docs/VOTO_OCULTO.md). */
   owner_votes?: boolean;
   /** Guarda la cinta de cada fan (docs/CINTA.md). */

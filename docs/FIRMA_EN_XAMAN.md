@@ -47,7 +47,13 @@ Ese mismo día, en la base nueva y con una cuenta recién hecha, el servidor abr
 
 ## 4. La ventana que se abre y se cierra al conectar
 
-Es de Xaman (`oauth2.xumm.app`), la abre `xumm` y se cierra sola. Por ser de otro sitio no se le puede poner el estilo de voteRanking. Quitarla pide cambiar cómo se conecta: crear la solicitud desde nuestro servidor y abrir la app directo, que es lo previsto para antes de la red principal (`docs/CUENTA.md`, sección 2). Es decisión de Juan.
+Es de Xaman (`oauth2.xumm.app`) y la abre `xumm`. En el celular es una pestaña en blanco, y a veces se queda abierta. Juan decidió el 24 de diciembre que el usuario no la vea nunca: nuestro servidor crea las solicitudes y la página solo enseña el botón "Open Xaman" (`docs/CUENTA.md`, sección 2). Vuelve a salir solo si falta `VR_XAMAN_API_SECRET`.
+
+Las reglas de arriba valen igual en ese camino (`lib/wallets/servidor.ts` usa la misma espera, `solicitud.ts`). Cambia esto:
+
+- La entrada a medias se apunta en `vr-entrada`, con el número que abre la sesión. La pestaña que Xaman abre al volver la termina con ese apunte: de la dirección de la página no se lee nada.
+- El aviso inmediato de Xaman (el WebSocket) solo sirve para preguntar antes. Quién firmó y qué pasó lo dice nuestro servidor.
+- Al salir, lo que sigue abierto en Xaman se cancela **antes** de cerrar la sesión: después ya no se podría.
 
 ## 5. Lo que falta verificar
 
