@@ -202,11 +202,16 @@ test("Xaman volvió en otra pestaña: la que esperaba se conecta sola y conserva
 test("Xaman contesta a las dos pestañas con el mismo reto: ninguna se queda sin wallet, y una cuenta nueva ve la pregunta de la edad", async () => {
   const { m, contexto, pagina } = await visita({ edad: null });
   try {
-    // La que esperaba manda la respuesta y pierde: la otra ya usó el reto.
-    let perdio = false;
+    // Las dos mandan la respuesta. Entra la que abrió Xaman; la que esperaba llega tarde.
+    let manda = false, perdio = false;
+    const hasta = async (listo: () => boolean) => { for (let i = 0; i < 200 && !listo(); i += 1) await new Promise((r) => setTimeout(r, 50)); };
     await contexto.route("**/api/forum/sign-in/receipt", async (ruta) => {
-      if (ruta.request().frame().page() !== pagina) return ruta.fallback();
-      for (let i = 0; i < 100 && !m.dentro; i += 1) await new Promise((listo) => setTimeout(listo, 50));
+      if (ruta.request().frame().page() !== pagina) {
+        await hasta(() => manda);
+        return ruta.fallback();
+      }
+      manda = true;
+      await hasta(() => m.dentro);
       perdio = true;
       return ruta.fulfill({ status: 401, json: { error: "bad_challenge", detail: "" } });
     });
@@ -216,14 +221,14 @@ test("Xaman contesta a las dos pestañas con el mismo reto: ninguna se queda sin
     const xaman = await ventana;
     await xaman.waitForLoadState();
     const vuelta = vueltaDeXaman(m.ventanas[0].searchParams.get("state")!);
-    const manda = pagina.waitForRequest("**/api/forum/sign-in/receipt");
+    const nueva = await contexto.newPage();
+    const entra = nueva.waitForRequest("**/api/forum/sign-in/receipt");
+    await nueva.goto(vuelta);
+    await entra;
     await xaman.evaluate((url) => (window.opener as Window).postMessage(
       JSON.stringify({ source: "xumm_sign_request_resolved", options: { full_redirect_uri: url } }), "*"), vuelta);
-    await manda;
-    const nueva = await contexto.newPage();
-    await nueva.goto(vuelta);
     for (const p of [nueva, pagina]) await p.locator("dialog.age-sheet[open]").getByRole("textbox").waitFor();
-    for (let i = 0; i < 50 && !perdio; i += 1) await pagina.waitForTimeout(100);
+    await hasta(() => perdio);
     assert.equal(perdio, true);
     await pagina.waitForTimeout(500);
     assert.equal(await pagina.locator("dialog.age-sheet[open]").count(), 1);

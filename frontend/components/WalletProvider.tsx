@@ -226,8 +226,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       if (una && !data?.member) {
         // Otra pestaña puede estar entrando con esa firma en este momento.
         const nadieMas = () => alive && intento.current === 0;
-        if (await sesionDe(found, nadieMas)) setAccount(found);
-        else if (nadieMas()) connector.forget?.();
+        if (await sesionDe(found, nadieMas)) {
+          setError(""); // la respuesta la usó la otra pestaña: aquí ya no es un problema
+          setAccount(found);
+        } else if (nadieMas()) connector.forget?.();
       } else if (una && esDeOtraWallet(found, data!.member)) connector.forget?.();
       else setAccount(found);
     })().catch(() => {});

@@ -82,6 +82,7 @@ const conectada = () => {
 
 beforeEach(async () => {
   Object.assign(servidor, { sesion: false, yo: [], entrar: null, entradas: 0 });
+  if (w) await act(async () => { w.cancelConnect(); }); // una firma que quedó abierta en la prueba anterior
   if (w?.account || w?.member) await act(async () => { await w.disconnect(); await respiro(); });
   p.window.localStorage.clear();
   await cargar();
@@ -168,6 +169,19 @@ test("recargar esta pestaña mientras la otra abre la sesión no la deja fuera n
   p.window.localStorage.setItem("XummPkceJwt", comprobante());
   await cargar(100);
   assert.ok(guardado(), "la recarga borró la firma que la otra pestaña estaba usando");
+  servidor.sesion = true;
+  await act(async () => { await respiro(1500); });
+  conectada();
+});
+
+test("la que esperaba contestó primero: la pestaña que abre Xaman también entra, sin aviso de error", async () => {
+  // La respuesta viene en la dirección, pero el apunte de la firma ya lo gastó la otra.
+  p.window.history.replaceState(null, "", `/en?access_token=${jwt(ANA)}&state=reto-de-la-otra&token_type=bearer`);
+  p.window.localStorage.setItem("XummPkceJwt", comprobante());
+  await cargar(100);
+  assert.equal(p.window.location.search, "");
+  assert.equal(servidor.entradas, 0, "una respuesta que no pidió no se manda");
+  assert.ok(guardado(), "borró la firma que la otra pestaña estaba usando");
   servidor.sesion = true;
   await act(async () => { await respiro(1500); });
   conectada();
