@@ -179,3 +179,18 @@ La segunda parte de lo que Juan pidió imitar de los mejores foros: una cita que
 **Con un lector anterior** no hay duelo ni aviso, y todo lo demás sigue igual.
 
 Piezas: `duels.py` y `answers_to` en el lector; `components/Duelo.tsx`, `PrepararDuelo.tsx`, `TeContestaron.tsx` y `lib/respuestas.ts` en la web. Pruebas: `indexer/tests/test_duelo_y_respuestas.py`, `lib/respuestas.test.ts` y `navegador/foro.test.ts`. Las traducciones al japonés, coreano, portugués y alemán son borradores.
+
+## 13. La mejor defensa junto a cada candidato (24 de diciembre de 2026)
+
+En la página de un ranking, junto a cada candidato, va el mensaje que más gente apoyó entre los que lo defienden, con quién lo escribió y cuántas personas lo apoyan. Lleva directo a él. Donde hay una, toma el lugar de las voces (docs/MOMENTO_DEL_FAN.md); donde no, siguen las voces.
+
+- **Hacen falta tres personas distintas.** Varias wallets de una misma cuenta son una sola, quien lo escribió no cuenta ni con otra wallet, y una wallet expulsada tampoco. Varias reacciones de la misma persona suman una.
+- **Sale de los comentarios y de los hilos de ese ranking**, y solo si quien escribe eligió a quién defiende. Nunca sale de sus votos.
+- **Solo lo que cualquiera puede leer:** ni oculto, ni plegado, ni en espera, ni retirado. Un candidato retirado o un ranking archivado no llevan ninguna.
+- Dice cuántas personas la apoyan, nunca quiénes. Con el mismo apoyo se queda la más vieja.
+
+| Qué (provisional) | Valor | Dónde se cambia |
+| --- | --- | --- |
+| Personas que hacen falta | 3 | `ForumRules.defense_people` |
+
+No cambia la base. Con un lector anterior siguen las voces. Piezas: `best_defenses` en `forum.py`, `MejorDefensa` en `components/Voces.tsx`. Pruebas: `indexer/tests/test_mejor_defensa.py` y `navegador/momento.test.ts`.

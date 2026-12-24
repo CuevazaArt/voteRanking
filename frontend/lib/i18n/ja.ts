@@ -2679,6 +2679,8 @@ export const JA: Textos = {
     tuVoto: (nombre: string) => `あなたの票は${nombre}に入っています`,
     etiqueta: (n: number, nombre: string) => `${numero(n)}人のファンが${nombre}を応援しています`,
     mas: (n: number) => `+${numero(n)}`,
+    defensa: "いちばんの応援",
+    apoyos: (n: number) => `${cuenta(n, "人")}が支持`,
   },
   fans: {
     titulo: "ファンランキング",

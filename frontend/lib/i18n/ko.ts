@@ -2692,6 +2692,8 @@ export const KO: Textos = {
     tuVoto: (nombre: string) => `내 표는 ${nombre}에게 있어요`,
     etiqueta: (n: number, nombre: string) => `팬 ${numero(n)}명이 ${nombre} 편에서 말하고 있어요`,
     mas: (n: number) => `+${numero(n)}`,
+    defensa: "최고의 응원",
+    apoyos: (n: number) => `${cuenta(n, "명")}이 지지`,
   },
   fans: {
     titulo: "팬 랭킹",

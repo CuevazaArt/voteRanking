@@ -1026,6 +1026,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         return forum.comment(viewer(authorization), community, ranking, body.body, lang=body.lang,
                              reply_to=body.reply_to, backs=body.backs)
 
+    @app.get("/foro/rankings/{community}/{ranking}/defensas")
+    def best_defenses(community: str, ranking: str) -> dict:
+        """La mejor defensa de cada candidato, para ponerla junto a él."""
+        return {"defenses": forum.best_defenses(community, ranking)}
+
     @app.get("/foro/comentarios/{post_id}")
     def shared_comment(post_id: int, lang: str | None = None) -> dict:
         """Un comentario público, para su página de compartir y su imagen."""

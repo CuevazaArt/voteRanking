@@ -71,7 +71,7 @@ let servidor: ChildProcess | null = null;
 let salida = "";
 let navegador: Browser | null = null;
 
-async function abrir(ruta: string, opciones: BrowserContextOptions, dentro: boolean) {
+async function abrir(ruta: string, opciones: BrowserContextOptions, dentro: boolean, defensas: object[] | null = null) {
   const contexto = await navegador!.newContext({ ...opciones, locale: "en-US" });
   await contexto.route("**/api/forum/**", async (route) => {
     const camino = new URL(route.request().url()).pathname.replace("/api/forum/", "");
@@ -80,6 +80,7 @@ async function abrir(ruta: string, opciones: BrowserContextOptions, dentro: bool
     }
     if (camino === "account/missions" && dentro) return route.fulfill({ json: estanteria() });
     if (camino === "rankings/wizards/most-powerful/comments" && route.request().method() === "GET") return route.fulfill({ json: COMENTARIOS });
+    if (camino === "rankings/wizards/most-powerful/defenses" && defensas) return route.fulfill({ json: { defenses: defensas } });
     return route.fulfill({ status: 404, json: { error: "not_found", detail: "" } });
   });
   await contexto.addInitScript(() => localStorage.setItem("vr_medicion", "no"));
@@ -237,4 +238,26 @@ test("en la hoja del voto: el avatar abraza al favorito, y en la fila queda junt
   await captura(pagina, "avatar-y-voces-junto-al-favorito");
   await cumple(pagina, "el ranking con voces");
   assert.deepEqual(errores, []);
+});
+
+test("la mejor defensa va junto a su candidato, en lugar de las voces, y lleva al mensaje", async () => {
+  const d = { thread_id: 8, lang: "en", author: "rCuartoFanXXXXXXXXXXXXXXXXXXXXXXXX", support: 4 };
+  const defensas = [
+    { ...d, candidate: "merlin", id: 12, kind: "comments", excerpt: "The original. Everyone else is a remix." },
+    { ...d, candidate: "gandalf", id: 31, kind: "discussion", excerpt: `He came back. ${"And again. ".repeat(30)}` },
+  ];
+  for (const vista of [ESCRITORIO, CELULAR]) {
+    const { pagina, errores } = await abrir("/en/r/wizards/most-powerful", vista, false, defensas);
+    const merlin = pagina.locator(".arena-list li", { hasText: "Merlin" }).first();
+    await merlin.locator("a.defensa").waitFor();
+    assert.match((await merlin.locator("a.defensa").innerText()).replace(/\s+/g, " "), /Best defense.*The original\. Everyone else is a remix\..*4 people back it/);
+    assert.equal(await merlin.locator("a.defensa").getAttribute("href"), "#comment-12");
+    assert.equal(await merlin.locator("a.voces").count(), 0);
+    // La de un hilo lleva a su conversación. Una larga se corta.
+    const otra = pagina.locator(".arena-list li", { hasText: "Gandalf" }).first().locator("a.defensa");
+    assert.equal(await otra.getAttribute("href"), "/en/forum/thread/8#m31");
+    assert.ok((await otra.locator("q").innerText()).length < 130);
+    await cumple(pagina, "la mejor defensa");
+    assert.deepEqual(errores, []);
+  }
 });
