@@ -700,12 +700,23 @@ export const EN: Textos = {
         posicion: (n: number) => `{nombre} is #{lugar} with {votos} ${n === 1 ? "vote" : "votes"}.`,
         practica: "That was a practice vote: it was saved only in this browser.",
       },
+      /** No se firmó nada nuevo: hay un voto anterior por resolver. */
+      anterior: {
+        espera:
+          "An earlier vote of yours is still on its way to the chain. This one hasn't been sent, so you don't pay twice.",
+        buscando: "Checking the earlier vote",
+        resuelto: "Your earlier vote is settled. Now you can cast this one.",
+        noEntro:
+          "Your earlier vote didn't make it onto the chain, and it can't go through anymore. Nothing was charged. Now you can cast this one.",
+      },
       yaEntro: (nombre: string) => `Your earlier vote for ${nombre} already went through, so we didn't send another one.`,
       tarde: "Your vote is signed, but it isn't in the count yet. You'll see it in the ranking in a few moments.",
       errores: {
         sinCuenta:
           "The project account isn't set up yet, so on-chain voting isn't available for now.",
         cancelada: "Signature canceled. No vote was sent.",
+        noEntro:
+          "Your vote didn't make it onto the chain: the network didn't take it in time, and it can't go through anymore. Nothing was charged. You can vote again.",
         firma: "The vote couldn't be signed.",
       },
       conectar: {

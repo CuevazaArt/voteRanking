@@ -711,6 +711,15 @@ export const DE: Textos = {
           `{nombre} liegt auf Platz {lugar} mit {votos} ${votos === 1 ? "Stimme" : "Stimmen"}.`,
         practica: "Das war eine Übungsstimme: Sie bleibt nur in diesem Browser.",
       },
+      /** No se firmó nada nuevo: hay un voto anterior por resolver. */
+      anterior: {
+        espera:
+          "Eine frühere Stimme von dir ist noch auf dem Weg zur Blockchain. Diese hier wurde nicht gesendet, damit du nicht zweimal zahlst.",
+        buscando: "Die frühere Stimme wird geprüft",
+        resuelto: "Deine frühere Stimme ist geklärt. Jetzt kannst du diese abgeben.",
+        noEntro:
+          "Deine frühere Stimme ist nicht auf der Blockchain angekommen, und jetzt geht es nicht mehr. Es wurde nichts abgebucht. Jetzt kannst du diese abgeben.",
+      },
       yaEntro: (nombre: string) => `Deine frühere Stimme für ${nombre} ist schon angekommen, deshalb haben wir keine neue Anfrage gesendet.`,
       tarde:
         "Deine Stimme ist signiert, aber noch nicht mitgezählt. Gleich siehst du sie im Ranking.",
@@ -719,6 +728,8 @@ export const DE: Textos = {
           "Das Projektkonto ist noch nicht eingerichtet: "
           + "Auf der Blockchain kann noch nicht abgestimmt werden.",
         cancelada: "Signatur abgebrochen. Es wurde keine Stimme gesendet.",
+        noEntro:
+          "Deine Stimme ist nicht auf der Blockchain angekommen: Das Netzwerk hat sie nicht rechtzeitig angenommen, und jetzt geht es nicht mehr. Es wurde nichts abgebucht. Du kannst noch einmal abstimmen.",
         firma: "Die Stimme konnte nicht signiert werden.",
       },
       conectar: {

@@ -15,8 +15,9 @@ import type { RankingRow } from "@/lib/types";
 import {
   emptyStatus, formatXrp, myVotes, pagoNuevo, practiceStatus, practiceVote, verdictFromStatus, waitText, withPracticeVotes,
   faltaParaMover,
-  type PracticeRules, type PracticeVote, type VoteVerdict, type WalletStatus,
+  type PracticeRules, type PracticeVote, type WalletStatus,
 } from "@/lib/vote";
+import { esperarVeredicto, NO_ENTRO, resultadoDe, type Resultado } from "@/lib/veredicto";
 import AnimatedNumber from "./AnimatedNumber";
 import BotonDeReporte, { NotaDeReporte } from "./BotonDeReporte";
 import Cinta from "./Cinta";
@@ -173,7 +174,7 @@ export default function VoteArena({
     lastOrder.current = order;
   }, [order]);
 
-  const confirm = useCallback(async ({ candidate, move, amount, txid }: ConfirmRequest): Promise<VoteVerdict | null> => {
+  const confirm = useCallback(async ({ candidate, move, amount, txid, limite, alTardar }: ConfirmRequest): Promise<Resultado | null> => {
     if (practice) {
       await pause(1100);
       if (!account) return null;
@@ -191,30 +192,19 @@ export default function VoteArena({
     }
     if (!account) return null;
     const before = statusRef.current;
-    // El lector lee la cadena cada pocos segundos: se le pregunta hasta un minuto.
-    for (let i = 0; i < 30; i++) {
-      await pause(2000);
-      let verdict: VoteVerdict | null = null;
-      if (txid) {
-        verdict = await fetchVoteVerdict(chainId, txid);
-      } else {
-        // Sin el identificador del pago, se mira si la wallet ya tiene el voto.
-        const seen = await fetchWalletStatus(community, ranking, account, chainId, conSesion);
-        verdict = verdictFromStatus(before, seen, candidate, move);
-      }
-      if (verdict) {
-        // El estado de la wallet (precio del siguiente voto, voto gratis) se
-        // espera antes de mostrar el resultado: así "Votar otra vez" ya ofrece
-        // el precio nuevo y no un pago que el lector rechazaría por corto.
-        await refreshAtMost(refresh);
-        router.refresh(); // la tabla y las gráficas se vuelven a pedir con el voto nuevo
-        return verdict;
-      }
-    }
-    // Sin respuesta a tiempo el pago puede confirmarse después: se pide el
-    // estado otra vez para no ofrecer el precio de antes.
+    // El lector lee la cadena cada pocos segundos: se le pregunta hasta saber qué pasó.
+    const final = await esperarVeredicto(async () => (txid
+      ? fetchVoteVerdict(chainId, txid)
+      // Sin el identificador del pago, se mira si la wallet ya tiene el voto.
+      : { veredicto: verdictFromStatus(before, await fetchWalletStatus(community, ranking, account, chainId, conSesion), candidate, move) }
+    ), { limite, alTardar });
+    // El estado de la wallet (precio del siguiente voto, voto gratis) se espera
+    // antes de mostrar el resultado: así "Votar otra vez" ya ofrece el precio nuevo
+    // y no un pago que el lector rechazaría por corto. Sin respuesta a tiempo el
+    // pago puede confirmarse después, y también se pide otra vez.
     await refreshAtMost(refresh);
-    return null;
+    if (final && final !== NO_ENTRO) router.refresh(); // la tabla y las gráficas, con el voto nuevo
+    return final;
   }, [practice, account, community, ranking, season, rules, rows, chainId, conSesion, refresh, router]);
 
   // ¿El lector ya cuenta el voto que se está firmando? Solo se puede saber si se
@@ -222,6 +212,8 @@ export default function VoteArena({
   const visto = useCallback(async (candidate: string, before: WalletStatus): Promise<string | null> => (
     account ? pagoNuevo(before, await fetchWalletStatus(community, ranking, account, chainId, conSesion), candidate) : null
   ), [account, community, ranking, chainId, conSesion]);
+
+  const resuelto = useCallback(async (txid: string, limite: number | null) => resultadoDe(await fetchVoteVerdict(chainId, txid), limite), [chainId]);
 
   // Si la página se recargó con un voto a medio firmar, su hoja se abre sola y lo retoma.
   const retomado = useRef(false);
@@ -384,7 +376,7 @@ export default function VoteArena({
         season={season} seasonEndsAt={seasonEndsAt}
         row={targetRow} rows={shown} community={community} ranking={ranking} title={title}
         status={status} statusKnown={remoteKnown} statusReady={!account || Boolean(practice) || remote !== null || !remoteKnown} now={now} projectAccount={projectAccount}
-        cooldownSeconds={cooldownSeconds} siguientes={invitaciones} colores={colores} confirm={confirm} visto={remote ? visto : undefined}
+        cooldownSeconds={cooldownSeconds} siguientes={invitaciones} colores={colores} confirm={confirm} visto={remote ? visto : undefined} resuelto={resuelto}
         onClose={() => setTarget(null)}
       />
       <HojaDeCompartir
