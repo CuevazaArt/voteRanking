@@ -658,22 +658,50 @@ export const KO: Textos = {
         rechazado: "이 결제는 표로 인정되지 않았어요",
         votarPor: (nombre: string) => `${nombre}에 투표하기`,
       },
+      /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
+      recorrido: {
+        preparando: "Xaman에서 투표를 준비하고 있어요",
+        teToca: "이제 당신 차례예요. Xaman을 여세요",
+        abierto: "Xaman에 열려 있어요. 확인하고 서명하세요.",
+        volviste: "Xaman에서 어떻게 됐는지 확인하고 있어요",
+        conectado: "연결됐어요. 빠져나간 금액은 없어요.",
+        espera: {
+          escribiendo: "서명 완료! 표를 블록체인에 기록하고 있어요.",
+          en_fila: "네트워크가 붐벼서 표가 대기 중이에요. 다시 서명하지 마세요.",
+          tarda: "평소보다 오래 걸리고 있어요. 계속 확인 중이니 다시 서명하지 마세요.",
+          atrasado: "표 집계가 늦어지고 있어요. 서명은 끝났으니 다시 서명하지 마세요.",
+          sin_internet: "오프라인이에요. 다시 연결되면 바로 표를 확인할게요.",
+        },
+        notas: { escribiendo: "이제 네트워크 차례예요. 보통 몇 초면 끝나요.", en_fila: "5분 정도 걸릴 수 있어요. 올라가지 못하면 빠져나가는 금액 없이 다시 투표할 수 있어요." },
+        puedesCerrar: "이 창은 닫아도 돼요. 결과는 페이지의 알림으로 알려 드릴게요.",
+        /** En la pregunta de la edad, si llegó a media votación. No dice qué respuesta deja pasar. */
+        mientrasLaEdad: "답하는 동안 고른 후보는 저장되어 있어요.",
+        detalles: { copiar: "세부 정보 복사", copiados: "복사했어요", sinCopiar: "복사하지 못했어요.", nota: "도움을 요청할 때 쓰세요: 단계와 시간, 결제 번호가 들어 있어요. 결제 번호는 XRP Ledger에 공개되어 있어요." },
+        /** La tira que se queda en la página al cerrar la hoja. */
+        tira: {
+          etiqueta: "내 표",
+          camino: (n: string) => `${n}에게 준 표`,
+          exito: (n: string) => `${n}에게 준 표가 집계됐어요!`,
+          no_entro: (n: string) => `${n}에게 준 표가 블록체인에 올라가지 못했어요. 빠져나간 금액은 없고 다시 투표할 수 있어요.`,
+          no_conto: (n: string) => `${n}에게 보낸 결제는 표로 집계되지 않았어요.`,
+          sin_saber: (n: string) => `${n}에게 준 표는 서명됐지만 아직 집계에 반영되지 않았어요.`,
+          ver: "랭킹 보기",
+          quitar: "닫기",
+        },
+      },
       firma: {
         practica: "연습용 지갑으로 서명하는 중…",
-        preparando: "서명 요청을 준비하는 중…",
         enviada: "휴대폰의 Xaman으로 서명 요청을 보냈어요. 여기서 바로 열 수도 있어요.",
         abre: "Xaman을 열어 투표 내용을 확인하고 서명해 주세요.",
         abrir: "Xaman 열고 서명하기",
         vuelta: "서명을 마치면 Xaman이 이 페이지로 다시 데려다줍니다. 돌아오지 않으면 직접 이 페이지로 돌아오세요. 내 투표가 표시됩니다.",
         qrAlt: "서명 요청 QR 코드",
         qrPie: "컴퓨터에서는 Xaman으로 스캔하세요.",
-        esperando: "서명을 기다리는 중",
         cancelar: "이 요청 취소하기",
       },
       firmado: {
         linea: "서명 완료! 표가 가는 중이에요.",
         practica: "연습 모드로 확정하는 중",
-        cadena: "블록체인의 확정을 기다리는 중",
       },
       hecho: {
         sello: "투표 확정",
@@ -750,7 +778,6 @@ export const KO: Textos = {
       },
       /** El texto que se comparte después de votar. */
       compartir: (nombre: string) => `내 선택은 ${nombre}! 함께할 사람?`,
-      sigue: "이 창은 닫아도 돼요. 표는 계속 처리되고 있어요.",
     },
     /** Por qué un pago no contó como voto. */
     rechazos: {
@@ -782,6 +809,8 @@ export const KO: Textos = {
     conectando: "연결 중…",
     practica: "연습용 지갑",
     conectar: "지갑 연결하기",
+    /** En qué va la conexión, por paso (components/WalletProvider.tsx). */
+    pasos: { preparando: "Xaman에 연결하고 있어요", wallet: "이제 당신 차례예요. Xaman에서 승인하세요. 요금은 없어요.", abriendo: "Xaman에 연결하고 있어요. 거의 다 됐어요." },
     espera: "Xaman에서 마무리해 주세요. 돌아오면 이 페이지가 알아서 이어져요.",
     cancelar: "취소",
     cancelando: "취소하는 중…",

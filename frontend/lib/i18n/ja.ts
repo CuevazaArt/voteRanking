@@ -649,22 +649,50 @@ export const JA: Textos = {
         rechazado: "この支払いは票になりませんでした",
         votarPor: (nombre: string) => `${nombre}に投票する`,
       },
+      /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
+      recorrido: {
+        preparando: "Xamanで投票を準備しています",
+        teToca: "あなたの番です。Xamanを開いてください",
+        abierto: "Xamanで開いています。内容を確認して署名してください。",
+        volviste: "Xamanでの結果を確認しています",
+        conectado: "接続できました。何も支払われていません。",
+        espera: {
+          escribiendo: "署名できました！票をチェーンに書き込んでいます。",
+          en_fila: "ネットワークが混み合っていて、票は順番待ちです。もう一度署名しないでください。",
+          tarda: "いつもより時間がかかっています。確認を続けているので、もう一度署名しないでください。",
+          atrasado: "票の集計が遅れています。署名は済んでいるので、もう一度署名しないでください。",
+          sin_internet: "オフラインです。接続が戻りしだい、票をもう一度確認します。",
+        },
+        notas: { escribiendo: "あとはネットワークの処理を待つだけです。通常は数秒で終わります。", en_fila: "5分ほどかかることがあります。記録されなかった場合は何も支払われず、もう一度投票できます。" },
+        puedesCerrar: "このシートは閉じても大丈夫です。結果はページのお知らせに表示されます。",
+        /** En la pregunta de la edad, si llegó a media votación. No dice qué respuesta deja pasar. */
+        mientrasLaEdad: "回答している間も、選んだ候補は保存されています。",
+        detalles: { copiar: "詳細をコピー", copiados: "コピーしました", sinCopiar: "コピーできませんでした。", nota: "問い合わせ用に、各ステップと時刻、支払い番号をコピーします。支払い番号はXRP Ledgerで公開されています。" },
+        /** La tira que se queda en la página al cerrar la hoja. */
+        tira: {
+          etiqueta: "あなたの票",
+          camino: (n: string) => `${n}への票`,
+          exito: (n: string) => `${n}への票が数えられました！`,
+          no_entro: (n: string) => `${n}への票はチェーンに記録されませんでした。何も支払われていません。もう一度投票できます。`,
+          no_conto: (n: string) => `${n}への支払いは票として数えられませんでした。`,
+          sin_saber: (n: string) => `${n}への票は署名済みですが、まだ集計に入っていません。`,
+          ver: "ランキングを見る",
+          quitar: "閉じる",
+        },
+      },
       firma: {
         practica: "練習用ウォレットで署名中…",
-        preparando: "署名リクエストを準備中…",
         enviada: "スマホのXamanに署名リクエストを送りました。ここからも開けます。",
         abre: "Xamanを開いて、内容を確認してから署名してください。",
         abrir: "Xamanを開いて署名する",
         vuelta: "署名が終わると、Xamanがこのページに戻します。戻らない場合は、ご自身でこのページに戻ってください。あなたの投票が表示されます。",
         qrAlt: "署名リクエストのQRコード",
         qrPie: "パソコンの場合：Xamanで読み取ってください。",
-        esperando: "署名を待っています",
         cancelar: "このリクエストをキャンセルする",
       },
       firmado: {
         linea: "署名できました！あなたの票を届けています。",
         practica: "練習モードで確定中",
-        cadena: "チェーンでの確定を待っています",
       },
       hecho: {
         sello: "投票確定",
@@ -742,7 +770,6 @@ export const JA: Textos = {
       },
       /** El texto que se comparte después de votar. */
       compartir: (nombre: string) => `私は${nombre}推し。一緒に応援しませんか？`,
-      sigue: "このシートは閉じても大丈夫です。票はそのまま届きます。",
     },
     /** Por qué un pago no contó como voto. */
     rechazos: {
@@ -774,6 +801,8 @@ export const JA: Textos = {
     conectando: "接続中…",
     practica: "練習用ウォレット",
     conectar: "ウォレットを接続する",
+    /** En qué va la conexión, por paso (components/WalletProvider.tsx). */
+    pasos: { preparando: "Xamanに接続しています", wallet: "あなたの番です。Xamanで承認してください。料金はかかりません。", abriendo: "Xamanに接続しています。もうすぐです。" },
     espera: "Xamanで完了してください。戻ってくると、このページは自動で更新されます。",
     cancelar: "キャンセル",
     cancelando: "キャンセル中…",

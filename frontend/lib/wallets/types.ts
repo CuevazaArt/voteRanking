@@ -42,6 +42,11 @@ export type SignExtras = {
   /** En qué terminó un pago firmado que quedó en camino, si ya se sabe. `limit` es
    * el último ledger en el que podía entrar. */
   settled?: (txid: string, limit: number | null) => Promise<Resultado | null>;
+  /** La persona abrió la solicitud en su wallet: ya la está viendo. */
+  opened?: () => void;
+  /** Lo que contestó la red cuando la wallet le mandó el pago ya firmado (`terQUEUED`:
+   * quedó en la fila). Es un aviso, no el final: ese lo sabe el lector. */
+  dispatched?: (result: string) => void;
   /** Solo retoma la solicitud que quedó en camino; si ya se cerró, no crea otra. */
   resumeOnly?: boolean;
 };
@@ -77,7 +82,8 @@ export type WalletConnector = {
   connect(chain: ChainInfo): Promise<string>;
   // La firma única: conecta y devuelve un comprobante atado a `nonce`
   // (docs/CUENTA.md). La wallet que no la tiene entra con `signOnly`.
-  signInOnce?(chain: ChainInfo, nonce: string): Promise<SignedIn>;
+  // `onOpen`: la ventana de la wallet ya salió y le toca a la persona.
+  signInOnce?(chain: ChainInfo, nonce: string, onOpen?: () => void): Promise<SignedIn>;
   // Termina una firma única que volvió recargando la página (celular), o null.
   resume?(): Promise<(SignedIn & { nonce: string }) | null>;
   // La persona dejó de esperar la firma única: si llega después, no cuenta.

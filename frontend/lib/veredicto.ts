@@ -31,14 +31,20 @@ const pausa = (ms: number) => new Promise<void>((listo) => {
 /** Pregunta hasta saber en qué terminó. Sin `limite` se deja de preguntar al
  * minuto, como siempre: null. Con él se sigue, porque el final sí se puede saber. */
 export async function esperarVeredicto(
-  preguntar: () => Promise<Respuesta>, { limite, alTardar }: { limite?: number | null; alTardar?: () => void } = {},
+  preguntar: () => Promise<Respuesta>, { limite, alTardar, alLeer }: {
+    limite?: number | null; alTardar?: () => void;
+    /** Cada respuesta del lector: hasta qué ledger va, o nada si no contestó. */
+    alLeer?: (leido?: number | null) => void;
+  } = {},
 ): Promise<Resultado | null> {
   const inicio = Date.now(); // por reloj y no por vueltas: el rato dormido también cuenta
   let avisado = false;
   for (;;) {
     await pausa(avisado ? RITMO.luego : RITMO.pronto);
-    const final = resultadoDe(await preguntar(), limite);
+    const respuesta = await preguntar();
+    const final = resultadoDe(respuesta, limite);
     if (final) return final;
+    alLeer?.(respuesta.leido);
     const lleva = Date.now() - inicio;
     if (lleva >= RITMO.minuto && !avisado) {
       if (limite == null) return null;

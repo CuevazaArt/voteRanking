@@ -51,7 +51,15 @@ const jwt = (sub: string) => {
   return `${parte({ alg: "RS256" })}.${parte({ sub, iat: ahora, exp: ahora + 86_400, network_type: "TESTNET" })}.firma`;
 };
 
-type Solicitud = { txid: string | null; cancelada: boolean; candidato: string };
+type Solicitud = {
+  txid: string | null; cancelada: boolean; candidato: string;
+  /** La persona ya la abrió en su Xaman. */
+  vista?: boolean;
+  /** Lo que contestó la red al recibir el pago. */
+  red?: string;
+  /** Firmada, pero el lector todavía no la ve. */
+  enCamino?: boolean;
+};
 type Mundo = { dentro: boolean; ventanas: URL[]; recibidos: string[]; solicitudes: Solicitud[]; votos: Solicitud[] };
 
 /** Un celular (o una computadora) con su Xaman y su servidor de mentira. */
@@ -101,8 +109,9 @@ async function visita({ dentro = false, celular = true, edad = "adult" as string
   await contexto.route("http://localhost:8000/**", (ruta) => {
     const tx = new URL(ruta.request().url()).pathname.split("/").at(-1);
     const s = m.solicitudes.find((x) => x.txid === tx);
-    if (s && !m.votos.includes(s)) m.votos.push(s);
-    return ruta.fulfill({ headers: CORS, json: s ? {
+    const visto = s && !s.enCamino;
+    if (visto && !m.votos.includes(s)) m.votos.push(s);
+    return ruta.fulfill({ headers: CORS, json: visto ? {
       found: true, accepted: true, reason: null, kind: "free", moved: false, moved_from: null, vote_number: 1, cost_drops: 0,
       candidate: s.candidato, position: 1, rank: 1, candidate_votes: 9,
     } : { found: false } });
@@ -128,7 +137,7 @@ async function visita({ dentro = false, celular = true, edad = "adult" as string
     if (partes.at(-1) === "ping") return dar({ client_id: "app", usertoken_uuidv4: "u", sub: ANA });
     if (partes.at(-1) === "payload") {
       const memo = JSON.parse(Buffer.from(pedido.postDataJSON().txjson.Memos[0].Memo.MemoData, "hex").toString());
-      m.solicitudes.push({ txid: null, cancelada: false, candidato: memo.k });
+      m.solicitudes.push({ txid: null, cancelada: false, candidato: memo.c });
       const uuid = `s${m.solicitudes.length}`;
       return dar({ uuid, next: { always: `https://xumm.app/sign/${uuid}` }, refs: { qr_png: "https://xumm.app/qr.png" }, pushed: true });
     }
@@ -139,7 +148,8 @@ async function visita({ dentro = false, celular = true, edad = "adult" as string
       s.cancelada = !s.txid;
       return dar({ result: { cancelled: s.cancelada, reason: s.cancelada ? "OK" : "ALREADY_RESOLVED" }, meta: { uuid } });
     }
-    return dar({ meta: { uuid, signed: Boolean(s.txid), resolved: Boolean(s.txid), cancelled: s.cancelada, expired: false }, response: { txid: s.txid } });
+    return dar({ meta: { uuid, signed: Boolean(s.txid), resolved: Boolean(s.txid), cancelled: s.cancelada, expired: false, app_opened: Boolean(s.vista) },
+      response: { txid: s.txid, dispatched_result: s.red ?? null } });
   });
   // El canal de avisos de Xaman calla: es lo que le pasa a una pestaña dormida.
   await contexto.routeWebSocket(/xumm\.app/, () => {});
@@ -157,9 +167,13 @@ const abrirHoja = (p: Page) => p.getByRole("button", { name: /^Vote for / }).fir
 const votar = (p: Page) => hoja(p).getByRole("button", { name: /^Give my vote to/ }).click();
 const vueltaDeXaman = (reto: string) => `${SITIO}${RANKING}?access_token=${jwt(ANA)}&state=${reto}&token_type=bearer`;
 
-async function cumple(p: Page, contexto: string) {
-  const r = await new AxeBuilder({ page: p }).withTags(ETIQUETAS).include("dialog.sheet[open]").analyze();
+async function sinFallas(p: Page, donde: string, contexto: string) {
+  const r = await new AxeBuilder({ page: p }).withTags(ETIQUETAS).include(donde).analyze();
   assert.deepEqual(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), [], contexto);
+}
+
+async function cumple(p: Page, contexto: string) {
+  await sinFallas(p, "dialog.sheet[open]", contexto);
   const alto = (await hoja(p).getByRole("button", { name: /^Cancel/ }).boundingBox())!.height;
   assert.ok(alto >= 43.5, `cancelar mide ${alto} px de alto`);
   const sobra = await hoja(p).evaluate((d) => d.scrollWidth - d.clientWidth);
@@ -359,6 +373,58 @@ test("salir a media firma no deja en el teléfono ni la wallet ni el candidato",
     for (let i = 0; i < 50 && await apunte(); i += 1) await otra.waitForTimeout(100);
     assert.equal(await apunte(), "");
     assert.equal(m.solicitudes[0].cancelada, true);
+  } finally {
+    await contexto.close();
+  }
+});
+
+// El comprobador del voto (docs/FASES_DEL_VOTO.md), con sus textos a la vista.
+test("la hoja dice en qué va el voto, y al cerrarla lo sigue diciendo la tira, también en otra página", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true });
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    await votar(pagina);
+    const estado = (que: string) => hoja(pagina).locator(`.recorrido[data-estado="${que}"]`);
+    await estado("te_toca").getByText("Your turn: open Xaman").waitFor();
+    m.solicitudes[0].vista = true;
+    await estado("abierto").getByText("It's open in Xaman").waitFor();
+    await cumple(pagina, "abierto en Xaman");
+    await pagina.screenshot({ path: `${CAPTURAS}recorrido-1-abierto.png` });
+
+    // Se firma, y la red lo deja en la fila: lo que salió como "Transaction queued!".
+    Object.assign(m.solicitudes[0], { txid: "TX1", red: "terQUEUED", enCamino: true });
+    await estado("en_fila").getByText("your vote is in line").waitFor();
+    await hoja(pagina).getByRole("button", { name: "Copy details" }).waitFor();
+    await sinFallas(pagina, "dialog.sheet[open]", "en la fila");
+    await pagina.screenshot({ path: `${CAPTURAS}recorrido-2-en-fila.png` });
+
+    await pagina.keyboard.press("Escape");
+    const tira = pagina.getByRole("region", { name: "Your vote", exact: true });
+    await tira.getByText("your vote is in line").waitFor();
+    await sinFallas(pagina, ".tira-voto", "la tira en la fila");
+    const caja = (await tira.boundingBox())!;
+    assert.ok(caja.x >= 0 && caja.x + caja.width <= 390 && caja.y + caja.height <= 844, `la tira se sale: ${JSON.stringify(caja)}`);
+    assert.ok(caja.height <= 422, `la tira tapa ${caja.height} px`);
+    for (const boton of await tira.locator("a, button").all()) assert.ok((await boton.boundingBox())!.height >= 43.5);
+    await pagina.screenshot({ path: `${CAPTURAS}recorrido-3-tira.png` });
+
+    await contexto.setOffline(true);
+    await tira.getByText("You're offline").waitFor();
+    await contexto.setOffline(false);
+    await tira.getByText("your vote is in line").waitFor();
+
+    // Se va a otra página del sitio, sin recargar, y ahí se entera de que ya cuenta.
+    await pagina.locator(".site-header a").first().click();
+    await pagina.waitForURL((url) => !url.pathname.startsWith(RANKING));
+    await tira.getByText("your vote is in line").waitFor();
+    m.solicitudes[0].enCamino = false;
+    await tira.getByText("counts!").waitFor();
+    await sinFallas(pagina, ".tira-voto", "la tira con el voto contado");
+    await pagina.screenshot({ path: `${CAPTURAS}recorrido-4-cuenta.png` });
+    await tira.getByRole("button", { name: "Dismiss" }).click();
+    await tira.waitFor({ state: "detached" });
+    assert.equal(m.solicitudes.length, 1, "un solo pago");
   } finally {
     await contexto.close();
   }

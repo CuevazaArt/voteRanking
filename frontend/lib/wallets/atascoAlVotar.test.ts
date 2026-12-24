@@ -112,7 +112,9 @@ test("al volver de Xaman, la hoja pasa sola a confirmado aunque se perdiera el a
   xaman.creadas[0].firmada = "TX-MANGO";
   await volver();
   assert.match(texto(), /Vote confirmed!/);
-  assert.deepEqual(confirmados.at(-1), { candidate: "mango", move: false, amount: 1, txid: "TX-MANGO" });
+  const { alLeer, ...pedido } = confirmados.at(-1)!;
+  assert.equal(typeof alLeer, "function");
+  assert.deepEqual(pedido, { candidate: "mango", move: false, amount: 1, txid: "TX-MANGO" });
   assert.equal(p.window.localStorage.getItem("vr-solicitud:voto"), null);
   await abrir(null);
 });
@@ -148,7 +150,7 @@ test("preparar la solicitud tiene tope y se puede reintentar", async () => {
   xaman.calla = true;
   Object.assign(TOPES, { preparar: 120, abandono: 50 });
   await tocar(/^Give my vote/, 60);
-  assert.match(texto(), /Preparing the signature request/);
+  assert.match(texto(), /Preparing your vote in Xaman/);
   assert.ok(boton("Cancel this request"), "se puede cancelar desde el primer momento");
   await act(() => respiro(200));
   assert.match(texto(), /taking too long/);
@@ -220,17 +222,19 @@ test("mientras todavía puede entrar no se pide otra firma, y si entra tarde se 
   const sueltas: ((r: Resultado) => void)[] = [];
   contesta = (que) => new Promise((listo) => { sueltas.push(listo); que.alTardar!(); });
   await volver();
-  assert.match(texto(), /isn't in the count yet/);
+  assert.match(texto(), /taking longer than usual.*don't sign again/i);
+  assert.equal(boton(/^Give my vote/), undefined, "mientras puede entrar no se ofrece votar otra vez");
   assert.notEqual(p.window.localStorage.getItem("vr-solicitud:voto"), null);
-  await tocar("Back");
-  await tocar(/^Give my vote/);
+  await abrir(null); // cierra y vuelve: la hoja retoma el mismo pago
+  await abrir("mango");
+  await act(() => respiro(150));
   assert.equal(xaman.creadas.length, creadas, "es el mismo pago: no hay otro");
   contesta = null;
   await act(async () => {
     sueltas.forEach((s) => s({ accepted: true, reason: null, kind: "free", moved: false, moved_from: null, vote_number: 1, cost_drops: 0, candidate: "mango", candidate_votes: 4, rank: 1 }));
     await respiro(150);
   });
-  assert.doesNotMatch(texto(), /isn't in the count yet/);
+  assert.match(texto(), /Vote confirmed!/);
   assert.equal(p.window.localStorage.getItem("vr-solicitud:voto"), null);
   await abrir(null);
 });

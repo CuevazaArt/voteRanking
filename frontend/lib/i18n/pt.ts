@@ -658,22 +658,50 @@ export const PT: Textos = {
         rechazado: "Este pagamento não contou como voto",
         votarPor: (nombre: string) => `Votar em ${nombre}`,
       },
+      /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
+      recorrido: {
+        preparando: "Preparando seu voto no Xaman",
+        teToca: "Sua vez: abra o Xaman",
+        abierto: "Está aberto no Xaman. Confira e assine.",
+        volviste: "Verificando o que aconteceu no Xaman",
+        conectado: "Você entrou. Nada foi cobrado.",
+        espera: {
+          escribiendo: "Assinado! Escrevendo seu voto na blockchain.",
+          en_fila: "A rede está ocupada e seu voto está na fila. Não assine de novo.",
+          tarda: "Está demorando mais que o normal. Continuamos verificando, então não assine de novo.",
+          atrasado: "Nosso contador de votos está atrasado. Seu voto já está assinado, então não assine de novo.",
+          sin_internet: "Você está sem internet. Vamos verificar seu voto assim que você voltar.",
+        },
+        notas: { escribiendo: "Agora é com a rede. Costuma levar alguns segundos.", en_fila: "Pode levar uns 5 minutos. Se não entrar, nada é cobrado e você pode votar de novo." },
+        puedesCerrar: "Pode fechar este painel. Um aviso na página vai dizer como termina.",
+        /** En la pregunta de la edad, si llegó a media votación. No dice qué respuesta deja pasar. */
+        mientrasLaEdad: "Sua escolha fica salva enquanto você responde.",
+        detalles: { copiar: "Copiar detalhes", copiados: "Copiados", sinCopiar: "Não foi possível copiar.", nota: "Para pedir ajuda: os passos, os horários e o número do seu pagamento, que é público no XRP Ledger." },
+        /** La tira que se queda en la página al cerrar la hoja. */
+        tira: {
+          etiqueta: "Seu voto",
+          camino: (n: string) => `Seu voto em ${n}`,
+          exito: (n: string) => `Seu voto em ${n} já conta!`,
+          no_entro: (n: string) => `Seu voto em ${n} não entrou na blockchain. Nada foi cobrado e você pode votar de novo.`,
+          no_conto: (n: string) => `Seu pagamento para ${n} não contou como voto.`,
+          sin_saber: (n: string) => `Seu voto em ${n} está assinado, mas ainda não entrou na contagem.`,
+          ver: "Ver o ranking",
+          quitar: "Dispensar",
+        },
+      },
       firma: {
         practica: "Assinando com a carteira de treino…",
-        preparando: "Preparando o pedido de assinatura…",
         enviada: "Enviamos o pedido para o Xaman no seu celular. Você também pode abri-lo por aqui.",
         abre: "Abra o Xaman para revisar e assinar o voto.",
         abrir: "Abrir o Xaman para assinar",
         vuelta: "Depois de assinar, o Xaman traz você de volta para cá. Se isso não acontecer, volte a esta página: ela vai mostrar o seu voto.",
         qrAlt: "QR code do pedido de assinatura",
         qrPie: "No computador: escaneie com o Xaman.",
-        esperando: "Esperando sua assinatura",
         cancelar: "Cancelar este pedido",
       },
       firmado: {
         linea: "Assinado! Seu voto está a caminho.",
         practica: "Confirmando no modo de treino",
-        cadena: "Esperando a blockchain confirmar",
       },
       hecho: {
         sello: "Voto confirmado",
@@ -752,7 +780,6 @@ export const PT: Textos = {
       },
       /** El texto que se comparte después de votar. */
       compartir: (nombre: string) => `Meu voto é de ${nombre}. Quem vem junto?`,
-      sigue: "Pode fechar este painel: o voto segue seu caminho.",
     },
     /** Por qué un pago no contó como voto. */
     rechazos: {
@@ -784,6 +811,8 @@ export const PT: Textos = {
     conectando: "Conectando…",
     practica: "Carteira de treino",
     conectar: "Conectar carteira",
+    /** En qué va la conexión, por paso (components/WalletProvider.tsx). */
+    pasos: { preparando: "Conectando com o Xaman", wallet: "Sua vez: aprove no Xaman. Nada é cobrado.", abriendo: "Conectando com o Xaman. Quase lá." },
     espera: "Termine no Xaman. Quando você voltar, esta página se atualiza sozinha.",
     cancelar: "Cancelar",
     cancelando: "Cancelando…",

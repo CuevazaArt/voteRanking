@@ -30,6 +30,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/PLAN_ALPHA.md](docs/PLAN_ALPHA.md) | The alpha plan: stack, milestones and costs. |
 | [docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md) | The data model: the network, voting rules with examples, seasons and history. |
 | [docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md) | How voting works on the site, practice mode and the vote celebration. |
+| [docs/FASES_DEL_VOTO.md](docs/FASES_DEL_VOTO.md) | The twelve phases of a vote, what the fan sees in each one and how they are checked. |
 | [docs/PORTADA.md](docs/PORTADA.md) | The home page: the general ranking of topics, the calm state, the party and the trends carousel. |
 | [docs/APOYO.md](docs/APOYO.md) | The Contribute button: a voluntary contribution in test XRP, why it doesn't count as a vote and how to add other ways. |
 | [docs/COMPARTIR.md](docs/COMPARTIR.md) | The share buttons: which work, which are coming, brand rules and the preview image. |
