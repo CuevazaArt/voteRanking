@@ -238,7 +238,7 @@ def test_the_database_allows_one_free_vote_in_force(store, magos):
 def test_per_ranking_rules(store, magos, pool):
     """Un ranking puede traer su propia unidad de costo y su propia espera."""
     with pool.connection() as conn:
-        conn.execute("UPDATE rankings SET cost_unit = 50, move_cooldown_seconds = 60")
+        conn.execute("UPDATE topics SET cost_unit = 50, move_cooldown_seconds = 60")
     store.ingest("xrpl-testnet", [
         vote("A", "w1", "merlin", "2026-08-01 10:00"),
         vote("B", "w1", "merlin", "2026-08-01 10:00", amount=50, index=1),

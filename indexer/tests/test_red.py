@@ -110,13 +110,13 @@ def test_no_cycles_in_hierarchies(pool):
 def test_slugs_are_permanent_since_their_first_vote(pool, store):
     """Los nombres cortos del tema y del candidato quedan escritos en la cadena con cada voto."""
     senna, topic = ("UPDATE nodes SET slug = 'ayrton' WHERE slug = 'senna'",
-                    "UPDATE rankings SET slug = 'el-mejor' WHERE slug = 'mejor'")
+                    "UPDATE topics SET slug = 'el-mejor' WHERE slug = 'mejor'")
     with pool.connection() as conn:
         build(conn)
         conn.execute(senna)  # sin votos todavía se pueden corregir
         conn.execute(topic)
         conn.execute("UPDATE nodes SET slug = 'senna' WHERE slug = 'ayrton'")
-        conn.execute("UPDATE rankings SET slug = 'mejor' WHERE slug = 'el-mejor'")
+        conn.execute("UPDATE topics SET slug = 'mejor' WHERE slug = 'el-mejor'")
     store.record_vote(vote("A", "w1", "senna", "2026-06-02 12:00", ranking="mejor"))
     for sql in (senna, topic):
         with pytest.raises(psycopg.errors.RestrictViolation):
@@ -138,12 +138,30 @@ def test_a_topic_can_move_without_touching_a_vote(pool, store):
         catalog.link(conn, "pertenece-a", "racing", "sports")
     store.record_vote(vote("A", "w1", "senna", "2026-06-02 12:00", ranking="mejor"))
     with pool.connection() as conn:
-        conn.execute("UPDATE rankings r SET community_id = g.id, anchor_node_id = c.id FROM nodes g, nodes c "
-                     "WHERE r.slug = 'mejor' AND g.slug = 'sports' AND c.slug = 'racing'")
+        conn.execute("UPDATE topics t SET category_id = c.id FROM nodes c WHERE t.slug = 'mejor' AND c.slug = 'racing'")
     store.rebuild()
     assert [(r["candidate"], r["votes"]) for r in store.ranking("sports", "mejor")] == [("senna", 1)]
     verdict = store.vote_verdict("A")
     assert (verdict["accepted"], verdict["community"], verdict["ranking"]) == (True, "sports", "mejor")
+
+
+def test_a_category_moves_to_another_galaxy_with_its_topics(pool, store):
+    """La galaxia de un tema es la de su categoría: mudarla es cambiar un lazo, no los temas."""
+    with pool.connection() as conn:
+        topic = build(conn)
+        catalog.add_season(conn, topic, 1, "2026-06-01T00:00:00Z")
+        catalog.add_node(conn, "comunidad", "sports")
+    store.record_vote(vote("A", "w1", "senna", "2026-06-02 12:00", ranking="mejor"))
+    quit_galaxy = ("UPDATE edges SET valid_to = now() + interval '1 second' WHERE valid_to IS NULL AND from_node = "
+                   "(SELECT id FROM nodes WHERE slug = 'formula-1') AND to_node = (SELECT id FROM nodes WHERE slug = 'drivers')")
+    with pytest.raises(psycopg.errors.CheckViolation, match="ninguna galaxia"):
+        with pool.connection() as conn:  # una categoría con temas no se queda sin galaxia
+            conn.execute(quit_galaxy)
+    with pool.connection() as conn:
+        conn.execute(quit_galaxy)
+        catalog.link(conn, "pertenece-a", "formula-1", "sports")
+    assert store.ranking("drivers", "mejor") is None
+    assert [(r["candidate"], r["votes"]) for r in store.ranking("sports", "mejor")] == [("senna", 1)]
 
 
 def test_a_short_name_belongs_to_one_topic_in_the_whole_site(pool):
@@ -159,8 +177,8 @@ def test_a_short_name_belongs_to_one_topic_in_the_whole_site(pool):
 def test_rankings_hang_from_the_right_kind_of_node(pool):
     with pool.connection() as conn:
         build(conn)
-    with pytest.raises(psycopg.errors.ForeignKeyViolation):
-        with pool.connection() as conn:  # una comunidad tiene que ser un nodo "comunidad"
+    with pytest.raises(ValueError, match="otra galaxia"):
+        with pool.connection() as conn:  # la galaxia es la de su categoría, no otro nodo
             catalog.add_ranking(conn, "formula-1", "otro", "Otro", anchor="formula-1")
     with pytest.raises(psycopg.errors.ForeignKeyViolation):
         with pool.connection() as conn:  # una dimensión tiene que ser un nodo "dimension"
@@ -169,8 +187,8 @@ def test_rankings_hang_from_the_right_kind_of_node(pool):
     with pytest.raises(psycopg.errors.CheckViolation):
         with pool.connection() as conn:  # un ranking hermano necesita decir qué dimensión mide
             conn.execute(
-                "INSERT INTO rankings (community_id, slug, title, anchor_node_id, general_ranking_id) "
-                "SELECT community_id, 'sin-dimension', 'x', anchor_node_id, id FROM rankings WHERE slug = 'mejor'"
+                "INSERT INTO topics (slug, title, category_id, main_topic_id) "
+                "SELECT 'sin-dimension', 'x', category_id, id FROM topics WHERE slug = 'mejor'"
             )
     with pytest.raises(psycopg.errors.UniqueViolation):
         with pool.connection() as conn:  # un solo ranking por dimensión de un mismo general
@@ -183,10 +201,10 @@ def test_example_catalog(pool, store):
     with pool.connection() as conn:
         catalog.load(conn, catalog.example())
         first = conn.execute("SELECT (SELECT count(*) FROM nodes) AS nodes, (SELECT count(*) FROM edges) "
-                             "AS edges, (SELECT count(*) FROM ranking_candidates) AS members").fetchone()
+                             "AS edges, (SELECT count(*) FROM topic_candidates) AS members").fetchone()
         catalog.load(conn, catalog.example())
         again = conn.execute("SELECT (SELECT count(*) FROM nodes) AS nodes, (SELECT count(*) FROM edges) "
-                             "AS edges, (SELECT count(*) FROM ranking_candidates) AS members").fetchone()
+                             "AS edges, (SELECT count(*) FROM topic_candidates) AS members").fetchone()
     assert first == again and first["members"] == 29
     info = store.ranking_info("drivers", "greatest-of-all-time")
     assert [d["dimension"] for d in info["dimensions"]] == ["speed", "consistency"]

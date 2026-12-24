@@ -22,13 +22,13 @@ FAREWELL = timedelta(hours=paradigma.FAREWELL_HOURS)
 
 
 def _kaiju(conn) -> int:
-    return catalog.ranking_id(conn, "kaiju", "most-fearsome")
+    return catalog.topic_id(conn, "kaiju", "most-fearsome")
 
 
 def _leaves_at(conn):
     return conn.execute(
-        "SELECT rc.retired_at FROM ranking_candidates rc JOIN nodes n ON n.id = rc.node_id "
-        "JOIN rankings r ON r.id = rc.ranking_id WHERE r.slug = %s AND n.slug = 'cat-kaiju'",
+        "SELECT rc.retired_at FROM topic_candidates rc JOIN nodes n ON n.id = rc.node_id "
+        "JOIN topics r ON r.id = rc.topic_id WHERE r.slug = %s AND n.slug = 'cat-kaiju'",
         (GR,),
     ).fetchone()["retired_at"]
 
@@ -55,7 +55,7 @@ def test_the_countdown_starts_when_the_ranking_is_archived(store, portada, pool)
 def test_archiving_from_the_catalog_also_starts_it_at_once(pool, portada):
     with pool.connection() as conn:
         add_topic(conn, "kaiju", "most-fearsome", "¿Qué kaiju es el más temible?", status="archived")
-        archived_at = conn.execute("SELECT archived_at FROM rankings WHERE id = %s",
+        archived_at = conn.execute("SELECT archived_at FROM topics WHERE id = %s",
                                    (_kaiju(conn),)).fetchone()["archived_at"]
         assert _leaves_at(conn) == archived_at + FAREWELL
         # Si vuelve antes de que termine, la despedida se cancela en ese momento.
@@ -67,8 +67,8 @@ def test_a_late_countdown_never_ends_in_the_past(pool, portada):
     """Si el archivo se hizo a mano y nadie calculó la despedida a tiempo, el
     tema sale cuando se calcula, nunca antes: no se le quitan votos que ya contaron."""
     with pool.connection() as conn:
-        conn.execute("UPDATE rankings SET status = 'archived' WHERE slug = 'most-fearsome'")
-        conn.execute("UPDATE rankings SET archived_at = now() - interval '100 hours' "
+        conn.execute("UPDATE topics SET status = 'archived' WHERE slug = 'most-fearsome'")
+        conn.execute("UPDATE topics SET archived_at = now() - interval '100 hours' "
                      "WHERE slug = 'most-fearsome'")
     with pool.connection() as conn:
         catalog.sync_general(conn)
@@ -96,8 +96,8 @@ def _history(pool) -> list[tuple]:
     with pool.connection() as conn:
         rows = conn.execute(
             "SELECT n.slug, ph.at, ph.position, ph.votes, ph.tx_hash FROM position_history ph "
-            "JOIN seasons s ON s.id = ph.season_id JOIN rankings r ON r.id = s.ranking_id "
-            "JOIN ranking_candidates rc ON rc.id = ph.candidate_id JOIN nodes n ON n.id = rc.node_id "
+            "JOIN seasons s ON s.id = ph.season_id JOIN topics r ON r.id = s.topic_id "
+            "JOIN topic_candidates rc ON rc.id = ph.candidate_id JOIN nodes n ON n.id = rc.node_id "
             "WHERE r.slug = %s ORDER BY ph.id",
             (GR,),
         ).fetchall()
@@ -108,7 +108,7 @@ def _standings(pool) -> list[tuple]:
     with pool.connection() as conn:
         rows = conn.execute(
             "SELECT n.slug, st.position FROM standings st JOIN seasons s ON s.id = st.season_id "
-            "JOIN rankings r ON r.id = s.ranking_id JOIN ranking_candidates rc ON rc.id = st.candidate_id "
+            "JOIN topics r ON r.id = s.topic_id JOIN topic_candidates rc ON rc.id = st.candidate_id "
             "JOIN nodes n ON n.id = rc.node_id WHERE r.slug = %s ORDER BY st.position",
             (GR,),
         ).fetchall()

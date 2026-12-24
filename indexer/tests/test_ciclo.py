@@ -47,7 +47,7 @@ def test_old_rounds_without_nomination_end_follow_the_paradigm():
     r = ciclo.round_from_row({"number": 1, "opens_at": at("2026-12-01 00:00"),
                               "closes_at": at("2026-12-05 00:00")})
     # La postulación no puede pasar del cierre de la lista.
-    assert ciclo.iso(r.nominations_close_at) == "2026-12-05T00:00:00Z"
+    assert ciclo.iso(r.proposals_close_at) == "2026-12-05T00:00:00Z"
 
 
 def test_first_season_runs_until_the_next_quarter_boundary():

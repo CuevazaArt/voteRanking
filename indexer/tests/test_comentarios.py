@@ -89,7 +89,7 @@ def test_unknown_or_archived_rankings(magos, forum, pool):
     assert missing.value.status == 404
     forum.comment(fan, community, ranking, "Antes de la despedida", now=NOW)
     with pool.connection() as conn:
-        conn.execute("UPDATE rankings SET status = 'archived' WHERE slug = %s", (ranking,))
+        conn.execute("UPDATE topics SET status = 'archived' WHERE slug = %s", (ranking,))
     with pytest.raises(ForumError) as archived:
         forum.comment(fan, community, ranking, "Ya no", now=NOW)
     assert code(archived) == "archived"

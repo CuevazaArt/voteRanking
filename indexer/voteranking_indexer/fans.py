@@ -155,7 +155,7 @@ class Fans:
         """La temporada en curso: la que comparten más rankings abiertos."""
         return conn.execute(
             "SELECT s.starts_at, s.ends_at, mode() WITHIN GROUP (ORDER BY s.number) AS number "
-            "FROM seasons s JOIN rankings r ON r.id = s.ranking_id WHERE s.starts_at <= %(now)s "
+            "FROM seasons s JOIN topics r ON r.id = s.topic_id WHERE s.starts_at <= %(now)s "
             "AND (s.ends_at IS NULL OR s.ends_at > %(now)s) AND (r.archived_at IS NULL OR r.archived_at > %(now)s) "
             "GROUP BY s.starts_at, s.ends_at ORDER BY count(*) DESC, s.starts_at LIMIT 1", {"now": now}).fetchone()
 
@@ -171,9 +171,9 @@ class Fans:
         by_season: dict[int, list[dict]] = defaultdict(list)
         for v in votes:
             by_season[v["season_id"]].append(v)
-        fields = self._fields(conn, list({v["ranking_id"] for v in votes}), now)
+        fields = self._fields(conn, list({v["topic_id"] for v in votes}), now)
         for season_votes in by_season.values():
-            for hit in early_votes(season_votes, fields[season_votes[0]["ranking_id"]], set(ids), origin,
+            for hit in early_votes(season_votes, fields[season_votes[0]["topic_id"]], set(ids), origin,
                                    self.rules.followers):
                 if hit["at"] >= start:
                     tally = out[ids[hit.pop("address")]]
@@ -210,11 +210,11 @@ class Fans:
         """El voto propio de cada persona en las temporadas donde votó alguno de
         estos fans. Los pagados no se leen."""
         return conn.execute(
-            "SELECT w.address, v.season_id, v.ranking_id, v.candidate_id, v.cast_at, v.tx_hash, "
+            "SELECT w.address, v.season_id, v.topic_id, v.candidate_id, v.cast_at, v.tx_hash, "
             "       CASE WHEN v.replaced_at <= %(now)s THEN v.replaced_at END AS replaced_at, "
             "       c.slug::text AS community, r.slug::text AS ranking, r.title, n.slug::text AS candidate, n.name "
-            "FROM votes v JOIN wallets w ON w.id = v.wallet_id JOIN rankings r ON r.id = v.ranking_id "
-            "JOIN nodes c ON c.id = r.community_id JOIN ranking_candidates rc ON rc.id = v.candidate_id "
+            "FROM votes v JOIN wallets w ON w.id = v.wallet_id JOIN topics r ON r.id = v.topic_id "
+            "JOIN topic_galaxies c ON c.topic_id = r.id JOIN topic_candidates rc ON rc.id = v.candidate_id "
             "JOIN nodes n ON n.id = rc.node_id "
             "WHERE v.accepted AND v.kind = 'free' AND w.chain = %(chain)s AND v.cast_at <= %(now)s "
             "AND v.season_id IN (SELECT mv.season_id FROM votes mv JOIN wallets mw ON mw.id = mv.wallet_id "
@@ -227,9 +227,9 @@ class Fans:
         """Quienes compiten hoy en cada ranking, y desde cuándo."""
         out: dict[int, dict[int, datetime]] = {r: {} for r in rankings}
         for c in conn.execute(
-            "SELECT id, ranking_id, joined_at FROM ranking_candidates WHERE ranking_id = ANY(%s) AND joined_at <= %s "
+            "SELECT id, topic_id, joined_at FROM topic_candidates WHERE topic_id = ANY(%s) AND joined_at <= %s "
             "AND (retired_at IS NULL OR retired_at > %s)", (rankings, now, now)).fetchall():
-            out[c["ranking_id"]][c["id"]] = c["joined_at"]
+            out[c["topic_id"]][c["id"]] = c["joined_at"]
         return out
 
     # Desde su primera falta confirmada, el foro ya no le suma nada (como en las misiones).

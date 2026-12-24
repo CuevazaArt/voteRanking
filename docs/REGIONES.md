@@ -18,9 +18,9 @@ La idea es de Juan (15 de diciembre de 2026): "ranking hermanos y uno que los ag
 
 ## 2. Cómo funciona
 
-**En la base (migración 0011).** Un ranking puede decir de qué región es (`region_id`) y cuál ranking lo agrupa (`group_ranking_id`). La base cuida la forma:
+**En la base (migraciones 0011 y 0036).** Un tema puede decir de qué región es (`region_id`) y cuál es el tema principal que lo agrupa (`main_topic_id`). La base cuida la forma:
 
-- Un hermano tiene región, pertenece a la misma comunidad que el que agrupa y solo hay uno por región.
+- Un hermano tiene región, su catálogo es el de la misma galaxia que el que agrupa y solo hay uno por región.
 - El que agrupa no tiene región, no es hermano de otro y no es una dimensión. Las regiones y las dimensiones no se mezclan.
 - El que agrupa **no tiene temporadas**: la base rechaza abrirle una. Y un ranking que ya tiene temporadas no puede volverse el que agrupa, así que ningún ranking de antes cambia de papel por accidente.
 

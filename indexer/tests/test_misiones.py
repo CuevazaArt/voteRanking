@@ -86,7 +86,7 @@ def fundadores(store):
             catalog.load(conn, data)
         rows = conn.execute(
             "SELECT c.slug AS community, r.slug AS ranking, array_agg(n.slug::text ORDER BY rc.id) AS candidates "
-            "FROM rankings r JOIN nodes c ON c.id = r.community_id JOIN ranking_candidates rc ON rc.ranking_id = r.id "
+            "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id JOIN topic_candidates rc ON rc.topic_id = r.id "
             "JOIN nodes n ON n.id = rc.node_id GROUP BY 1, 2 ORDER BY 1, 2").fetchall()
     return store, rows
 
@@ -224,13 +224,13 @@ def test_what_was_earned_is_never_taken_back(store, magos, forum, misiones):  # 
 def test_an_approved_nomination_draws_the_table(store, magos, forum, misiones):  # noqa: F811
     with store.pool.connection() as conn:
         ana = enter(forum, ME, at("2026-07-01 00:00"))
-        row = conn.execute("SELECT id FROM rankings WHERE slug = 'most-powerful'").fetchone()["id"]
-        ronda = conn.execute("INSERT INTO ranking_rounds (ranking_id, number, opens_at) VALUES (%s, 2, '2026-07-01') "
+        row = conn.execute("SELECT id FROM topics WHERE slug = 'most-powerful'").fetchone()["id"]
+        ronda = conn.execute("INSERT INTO topic_rounds (topic_id, number, opens_at) VALUES (%s, 2, '2026-07-01') "
                              "RETURNING id", (row,)).fetchone()["id"]
         for n, status in enumerate(("approved", "rejected")):
-            hilo = conn.execute("INSERT INTO forum_threads (kind, ranking_id, title, author_id) "
+            hilo = conn.execute("INSERT INTO forum_threads (kind, topic_id, title, author_id) "
                                 "VALUES ('nomination', %s, %s, %s) RETURNING id", (row, f"Mago {n}", ana["id"])).fetchone()["id"]
-            conn.execute("INSERT INTO nominations (round_id, thread_id, name, slug, nominated_by, status, decided_at) "
+            conn.execute("INSERT INTO proposals (round_id, thread_id, name, slug, proposed_by, status, decided_at) "
                          "VALUES (%s, %s, %s, %s, %s, %s, '2026-07-05')", (ronda, hilo, f"Mago {n}", f"mago-{n}", ana["id"], status))
     assert by_piece(misiones(ME, "2026-07-06 00:00"))["design"]["steps"] == 1
 

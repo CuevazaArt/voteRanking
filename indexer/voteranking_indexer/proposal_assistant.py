@@ -50,9 +50,9 @@ class AssistantLimits:
     keep_days: int = 180
 
 
-def fingerprint(kind: str, ranking_id: int | None, title: str, text: str) -> str:
+def fingerprint(kind: str, topic_id: int | None, title: str, text: str) -> str:
     """La huella de una propuesta. Mayúsculas y espacios de más no la cambian."""
-    parts = [kind, str(ranking_id or ""), " ".join(title.split()).casefold(), " ".join(text.split()).casefold()]
+    parts = [kind, str(topic_id or ""), " ".join(title.split()).casefold(), " ".join(text.split()).casefold()]
     return hashlib.sha256(json.dumps(parts, ensure_ascii=False).encode()).hexdigest()
 
 
@@ -95,8 +95,8 @@ class ProposalAssistant:
         with self.pool.connection() as conn:
             purge(conn, now, self.limits)
             place = self._place(conn, kind, community, ranking)
-            ranking_id, question = (place["id"], place["title"]) if place else (None, "")
-            digest = fingerprint(kind, ranking_id, title, text)
+            topic_id, question = (place["id"], place["title"]) if place else (None, "")
+            digest = fingerprint(kind, topic_id, title, text)
             # Lo mismo, con las mismas reglas y el mismo modelo, no se paga dos veces.
             known = conn.execute(
                 "SELECT suggested_title, suggested_body, suggested_hash, light, reason, note FROM proposal_checks "
@@ -122,15 +122,15 @@ class ProposalAssistant:
                 raise ForumError(502, "assistant_busy", "The proposal assistant isn't responding right now") from None
             known = {
                 "suggested_title": verdict.title, "suggested_body": verdict.text,
-                "suggested_hash": None if verdict.title is None else fingerprint(kind, ranking_id, verdict.title, verdict.text),
+                "suggested_hash": None if verdict.title is None else fingerprint(kind, topic_id, verdict.title, verdict.text),
                 "light": verdict.light, "reason": verdict.reason, "note": verdict.note,
             }
         with self.pool.connection() as conn:
             row = conn.execute(
-                "INSERT INTO proposal_checks (created_at, member_id, kind, ranking_id, lang, title, body, text_hash, "
+                "INSERT INTO proposal_checks (created_at, member_id, kind, topic_id, lang, title, body, text_hash, "
                 " suggested_title, suggested_body, suggested_hash, light, reason, note, model, rules) "
                 "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING *",
-                (now, member["id"], kind, ranking_id, lang, title, text, digest, known["suggested_title"],
+                (now, member["id"], kind, topic_id, lang, title, text, digest, known["suggested_title"],
                  known["suggested_body"], known["suggested_hash"], known["light"], known["reason"], known["note"],
                  self.reviewer.model, RULES_VERSION),
             ).fetchone()
@@ -221,10 +221,10 @@ class ProposalAssistant:
         if check_id is None:
             return
         with self.pool.connection() as conn:
-            row = conn.execute("SELECT kind, ranking_id, text_hash FROM proposal_checks WHERE id = %s", (check_id,)).fetchone()
+            row = conn.execute("SELECT kind, topic_id, text_hash FROM proposal_checks WHERE id = %s", (check_id,)).fetchone()
             if row is None:
                 return
-            changed = fingerprint(row["kind"], row["ranking_id"], title, text) != row["text_hash"]
+            changed = fingerprint(row["kind"], row["topic_id"], title, text) != row["text_hash"]
             conn.execute("UPDATE proposal_checks SET published_at = %s, thread_id = %s, used_suggestion = %s WHERE id = %s",
                          (_now(now), thread_id, changed, check_id))
 
@@ -232,7 +232,7 @@ class ProposalAssistant:
 
     _TRAY = ("SELECT p.*, m.address AS author, c.slug::text AS community, r.slug::text AS ranking, r.title AS question "
              "FROM proposal_checks p JOIN forum_members m ON m.id = p.member_id "
-             "LEFT JOIN rankings r ON r.id = p.ranking_id LEFT JOIN nodes c ON c.id = r.community_id ")
+             "LEFT JOIN topics r ON r.id = p.topic_id LEFT JOIN topic_galaxies c ON c.topic_id = r.id ")
 
     def tray(self, actor: dict | None, now: datetime | None = None) -> dict:
         """Lo que espera a una persona, y las notas de lo amarillo que ya se publicó."""
@@ -243,7 +243,7 @@ class ProposalAssistant:
                                    "ORDER BY p.asked_at LIMIT %s", (MAX_TRAY,)).fetchall()
             # Una nota deja de hacer falta cuando el equipo ya decidió la postulación.
             notes = conn.execute(
-                self._TRAY + "LEFT JOIN nominations n ON n.thread_id = p.thread_id "
+                self._TRAY + "LEFT JOIN proposals n ON n.thread_id = p.thread_id "
                 "WHERE p.published_at IS NOT NULL AND p.seen_at IS NULL AND p.light <> 'green' AND p.decision IS NULL "
                 "AND (n.id IS NULL OR n.status = 'pending') ORDER BY p.published_at DESC LIMIT %s", (MAX_TRAY,)).fetchall()
             used = conn.execute("SELECT count(*) AS n FROM assistant_usage WHERE created_at >= %s", (_month(now),)).fetchone()["n"]
@@ -316,9 +316,9 @@ class ProposalAssistant:
         with self.pool.connection() as conn:
             member = conn.execute("SELECT m.*, 'wallet' AS method FROM forum_members m WHERE m.id = %s",
                                   (row["member_id"],)).fetchone()
-            place = None if row["ranking_id"] is None else conn.execute(
-                "SELECT c.slug::text AS community, r.slug::text AS ranking FROM rankings r JOIN nodes c ON c.id = r.community_id "
-                "WHERE r.id = %s", (row["ranking_id"],)).fetchone()
+            place = None if row["topic_id"] is None else conn.execute(
+                "SELECT c.slug::text AS community, r.slug::text AS ranking FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
+                "WHERE r.id = %s", (row["topic_id"],)).fetchone()
         if row["kind"] == "candidate":
             return self.forum.nominate(dict(member), place["community"], place["ranking"], row["title"], row["body"],
                                        now, lang=row["lang"])["thread_id"]

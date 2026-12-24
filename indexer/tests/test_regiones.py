@@ -56,8 +56,8 @@ def test_shape_of_a_family(pool):
     with pytest.raises(psycopg.errors.CheckViolation):
         with pool.connection() as conn:  # un hermano siempre dice de qué región es
             conn.execute(
-                "INSERT INTO rankings (community_id, slug, title, anchor_node_id, group_ranking_id) "
-                "SELECT community_id, 'sin-region', 'x', anchor_node_id, id FROM rankings WHERE slug = 'mejor-fruta'"
+                "INSERT INTO topics (slug, title, category_id, main_topic_id) "
+                "SELECT 'sin-region', 'x', category_id, id FROM topics WHERE slug = 'mejor-fruta'"
             )
     with pytest.raises(psycopg.errors.CheckViolation):
         with pool.connection() as conn:  # no hay grupos de grupos
@@ -69,19 +69,13 @@ def test_shape_of_a_family(pool):
     with pytest.raises(psycopg.errors.CheckViolation):
         with pool.connection() as conn:  # el que agrupa a otros no se vuelve regional
             conn.execute(
-                "UPDATE rankings SET region_id = (SELECT id FROM nodes WHERE slug = 'region-ja') "
+                "UPDATE topics SET region_id = (SELECT id FROM nodes WHERE slug = 'region-ja') "
                 "WHERE slug = 'mejor-fruta'"
             )
-    with pytest.raises(psycopg.errors.CheckViolation):
-        with pool.connection() as conn:  # el que agrupa vive en la misma comunidad
+    with pytest.raises(LookupError):
+        with pool.connection() as conn:  # el que agrupa vive en la misma galaxia
             catalog.add_node(conn, "comunidad", "verduras")
-            add_topic(conn, "verduras", "mejor-verdura", "x")
-            conn.execute(
-                "INSERT INTO rankings (community_id, slug, title, anchor_node_id, region_id, group_ranking_id) "
-                "SELECT c.id, 'mejor-verdura-ja', 'x', c.id, (SELECT id FROM nodes WHERE slug = 'region-ja'), "
-                "       (SELECT id FROM rankings WHERE slug = 'mejor-fruta') "
-                "FROM nodes c WHERE c.slug = 'verduras'"
-            )
+            add_topic(conn, "verduras", "mejor-verdura-ja", "x", region="region-ja", group="mejor-fruta")
 
 
 def test_a_ranking_can_have_a_region_without_a_group(pool):
@@ -90,10 +84,10 @@ def test_a_ranking_can_have_a_region_without_a_group(pool):
         family(conn)
         add_topic(conn, "fruits", "fruta-de-temporada-ko", "x", region="region-ko")
         row = conn.execute(
-            "SELECT n.slug::text AS region, r.group_ranking_id FROM rankings r JOIN nodes n ON n.id = r.region_id "
+            "SELECT n.slug::text AS region, r.main_topic_id FROM topics r JOIN nodes n ON n.id = r.region_id "
             "WHERE r.slug = 'fruta-de-temporada-ko'"
         ).fetchone()
-    assert row["region"] == "region-ko" and row["group_ranking_id"] is None
+    assert row["region"] == "region-ko" and row["main_topic_id"] is None
 
 
 def test_a_vote_in_a_regional_sibling_counts_like_any_other(pool, store):
@@ -120,8 +114,8 @@ def test_catalog_file_loads_a_family(pool):
              "region": "region-pt", "group": "mejor-fruta"},
         ]})
         row = conn.execute(
-            "SELECT n.slug::text AS region, g.slug::text AS grupo FROM rankings r "
-            "JOIN nodes n ON n.id = r.region_id JOIN rankings g ON g.id = r.group_ranking_id "
+            "SELECT n.slug::text AS region, g.slug::text AS grupo FROM topics r "
+            "JOIN nodes n ON n.id = r.region_id JOIN topics g ON g.id = r.main_topic_id "
             "WHERE r.slug = 'mejor-fruta-pt'"
         ).fetchone()
     assert (row["region"], row["grupo"]) == ("region-pt", "mejor-fruta")
