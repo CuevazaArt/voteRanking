@@ -5,10 +5,11 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
+import { NODOS, TEMAS } from "../lib/pruebas/catalogos.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -53,19 +54,12 @@ const jwt = (sub: string) => {
 
 // ---- Los rankings del catálogo de verdad, con votos inventados ----
 
-type Catalogo = {
-  nodes: { slug: string; name?: string }[];
-  rankings: { community: string; slug: string; title: string; candidates: (string | { slug: string })[] }[];
-};
-const catalogos = ["opinion-general", "cripto-y-codigo"].map((f) =>
-  JSON.parse(readFileSync(new URL(`../../indexer/voteranking_indexer/fundacion/${f}.json`, import.meta.url), "utf8")) as Catalogo);
-const NOMBRES = new Map(catalogos.flatMap((c) => c.nodes.map((n) => [n.slug, n.name ?? n.slug] as const)));
-const nombre = (slug: string) => NOMBRES.get(slug) ?? slug;
+const nombre = (slug: string) => NODOS.get(slug)?.name ?? slug;
 const CIERRE = new Date(Date.now() + 66 * DIA * 1000).toISOString();
-const ABIERTOS = catalogos.flatMap((c) => c.rankings).map((r, i) => ({
-  community: r.community, community_name: nombre(r.community), ranking: r.slug, title: r.title, status: "voting", season: 1,
+const ABIERTOS = TEMAS.filter((r) => r.category).map((r, i) => ({
+  community: r.galaxy, community_name: nombre(r.galaxy), ranking: r.slug, title: r.title, status: "voting", season: 1,
   is_group: false, votes: Math.max(0, 14 - i), alltime_votes: Math.max(0, 14 - i),
-  candidatos: r.candidates.map((x) => (typeof x === "string" ? x : x.slug)),
+  candidatos: r.candidates,
 }));
 
 const estado = (gratis: string | null, { otros = {} as Record<string, number>, hace = 2 * DIA, espera = 7 * DIA } = {}) => {

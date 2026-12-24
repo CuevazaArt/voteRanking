@@ -33,7 +33,7 @@ from .huella import DailyPrint, forget_old_salts
 from .idiomas import SITE_LANGS
 from .measure import clean_path
 
-KINDS = ("ranking", "candidate", "thread", "post", "image")
+KINDS = ("topic", "candidate", "thread", "post", "image")
 # Cuántas cosas reportadas, y cuántas wallets de cada una, ve el equipo de una vez.
 MAX_TARGETS = 50
 MAX_WALLETS_SHOWN = 20
@@ -73,8 +73,8 @@ class QuickReports:
 
     # ================= Reportar =================
 
-    def send(self, member: dict | None, kind: str, target_id: int | None = None, *, community: str = "",
-             ranking: str = "", candidate: str = "", page: str = "", lang: str = "",
+    def send(self, member: dict | None, kind: str, target_id: int | None = None, *, topic: str = "",
+             candidate: str = "", page: str = "", lang: str = "",
              visitor: str | None = None, now: datetime | None = None) -> dict:
         """Guarda un reporte. Contesta lo mismo si ya lo había hecho."""
         now = _now(now)
@@ -85,8 +85,8 @@ class QuickReports:
             raise ForumError(403, "muted", f"Your wallet is paused until {_iso(member['muted_until'])}")
         with self.pool.connection() as conn:
             purge(conn, now, self.rules.keep_days)
-            if kind in ("ranking", "candidate"):
-                target_id = self._by_slug(conn, kind, community, ranking, candidate)
+            if kind in ("topic", "candidate"):
+                target_id = self._by_slug(conn, kind, topic, candidate)
             target = self._target(conn, kind, target_id) if target_id is not None else None
             if target is None or target.get("gone"):
                 raise ForumError(404, "not_found", "That no longer exists")
@@ -110,32 +110,30 @@ class QuickReports:
         return {"sent": True}
 
     @staticmethod
-    def _by_slug(conn: Connection, kind: str, community: str, ranking: str, candidate: str) -> int | None:
-        if not all(_SLUG.match(s) for s in (community, ranking, *([candidate] if kind == "candidate" else []))):
+    def _by_slug(conn: Connection, kind: str, topic: str, candidate: str) -> int | None:
+        if not all(_SLUG.match(s) for s in (topic, *([candidate] if kind == "candidate" else []))):
             return None
-        if kind == "ranking":
-            row = conn.execute("SELECT r.id FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
-                               "WHERE c.slug = %s AND r.slug = %s", (community, ranking)).fetchone()
+        if kind == "topic":
+            row = conn.execute("SELECT id FROM topics WHERE slug = %s", (topic,)).fetchone()
         else:
             row = conn.execute(
                 "SELECT rc.id FROM topic_candidates rc JOIN topics r ON r.id = rc.topic_id "
-                "JOIN topic_galaxies c ON c.topic_id = r.id JOIN nodes n ON n.id = rc.node_id "
-                "WHERE c.slug = %s AND r.slug = %s AND n.slug = %s", (community, ranking, candidate)).fetchone()
+                "JOIN nodes n ON n.id = rc.node_id WHERE r.slug = %s AND n.slug = %s", (topic, candidate)).fetchone()
         return row["id"] if row else None
 
     # ================= Qué es lo reportado =================
 
     def _target(self, conn: Connection, kind: str, target_id: int) -> dict | None:
         """Qué es y de quién. `gone`: ya lo retiraron. None: nunca existió."""
-        if kind == "ranking":
+        if kind == "topic":
             return conn.execute(
-                "SELECT r.title, c.slug::text AS community, r.slug::text AS ranking, NULL AS author "
+                "SELECT r.title, c.slug::text AS galaxy, r.slug::text AS topic, NULL AS author "
                 "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id WHERE r.id = %s", (target_id,)).fetchone()
         if kind == "candidate":
             # El autor de un candidato es quien lo postuló, si llegó por una ronda.
             return conn.execute(
-                "SELECT COALESCE(n.name, n.slug::text) AS title, c.slug::text AS community, r.slug::text AS ranking, "
-                "r.title AS ranking_title, n.slug::text AS candidate, "
+                "SELECT COALESCE(n.name, n.slug::text) AS title, c.slug::text AS galaxy, r.slug::text AS topic, "
+                "r.title AS topic_title, n.slug::text AS candidate, "
                 "(SELECT m.address FROM proposals nm JOIN forum_members m ON m.id = nm.proposed_by "
                 " WHERE nm.round_id = rc.round_id AND nm.status = 'approved' "
                 " AND (nm.node_id = rc.node_id OR nm.slug = n.slug) ORDER BY nm.id LIMIT 1) AS author "

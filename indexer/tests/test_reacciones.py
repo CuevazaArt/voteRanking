@@ -73,9 +73,9 @@ def test_many_wallets_of_one_account_count_once(forum):  # noqa: F811
 
 
 def test_the_favorite_is_chosen_never_guessed(magos, forum):  # noqa: F811
-    community, ranking = magos
+    galaxy, topic = magos
     ana, beto = enter(forum, FANS[0], NOW), enter(forum, FANS[1], NOW)
-    tid = forum.create_thread(ana, "discussion", "¿Quién?", "Merlín, siempre", community, ranking, now=NOW,
+    tid = forum.create_thread(ana, "discussion", "¿Quién?", "Merlín, siempre", topic, now=NOW,
                               backs="merlin")["id"]
     plain = forum.reply(beto, tid, "No digo por quién voy", now=later(1))["id"]
     gone = forum.reply(beto, tid, "Gandalf", now=later(2), backs="gandalf")["id"]
@@ -89,8 +89,8 @@ def test_the_favorite_is_chosen_never_guessed(magos, forum):  # noqa: F811
     forum.delete_own_post(beto, gone, now=later(4))
     assert {p["id"]: p["backs"] for p in forum.thread(tid)["posts"]}[gone] is None
     assert {p["id"]: p["backs"] for p in forum.thread(tid)["posts"]}[plain] is None
-    c = forum.comment(beto, community, ranking, "Aquí sí", now=later(5), backs="gandalf")
-    assert c["backs"] == "gandalf" and forum.comments(community, ranking)["comments"][0]["backs"] == "gandalf"
+    c = forum.comment(beto, topic, "Aquí sí", now=later(5), backs="gandalf")
+    assert c["backs"] == "gandalf" and forum.comments(topic)["comments"][0]["backs"] == "gandalf"
     # Un hilo sin ranking no tiene favoritos.
     loose = forum.create_thread(ana, "discussion", "Suelto", "Hola", now=later(6))
     assert loose["candidates"] == []
@@ -98,15 +98,15 @@ def test_the_favorite_is_chosen_never_guessed(magos, forum):  # noqa: F811
 
 def test_threads_by_support_and_the_route(store, forum):  # noqa: F811
     api = TestClient(create_app(store=store, forum=forum))
-    ana, beto = ({"Authorization": f"Bearer {api.post('/foro/entrar/practica', json={'address': a}).json()['token']}"}
+    ana, beto = ({"Authorization": f"Bearer {api.post('/jury-room/sign-in/practice', json={'address': a}).json()['token']}"}
                  for a in (PRACTICE, PRACTICE[:-1] + "9"))
-    one, two = (api.post("/foro/hilos", json={"title": f"Hilo {n}", "body": "Hola"}, headers=ana).json() for n in (1, 2))
-    path = f"/foro/mensajes/{one['posts'][0]['id']}/reacciones"
+    one, two = (api.post("/jury-room/threads", json={"title": f"Hilo {n}", "body": "Hola"}, headers=ana).json() for n in (1, 2))
+    path = f"/jury-room/posts/{one['posts'][0]['id']}/reactions"
     sent = api.post(path, json={"kind": "good_point"}, headers=beto)
     assert sent.status_code == 200 and sent.json()["reacted"] == ["good_point"]
     assert api.post(path, json={"kind": "angry"}, headers=beto).status_code == 422
     assert api.post(path, json={"kind": "fun"}).status_code == 401
-    listed = api.get("/foro/hilos", params={"sort": "support"}).json()
+    listed = api.get("/jury-room/threads", params={"sort": "support"}).json()
     assert [(t["id"], t["support"]) for t in listed] == [(one["id"], 1), (two["id"], 0)]
 
 

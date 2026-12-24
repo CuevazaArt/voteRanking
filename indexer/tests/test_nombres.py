@@ -74,7 +74,7 @@ def test_the_new_names_keep_every_vote_and_family(old_base):
         assert conn.execute("SELECT votes FROM season_standings").fetchone()["votes"] == 1
         assert conn.execute("SELECT topic, candidate FROM chain_votes").fetchone() == {"topic": "planet", "candidate": "saturn"}
         kinds = {(r["type"], r["source"] == r["target"]) for r in conn.execute("SELECT type, source, target FROM network_edges")}
-        assert {"dimension-de", "hermano-en", "pertenece-a", "compite-en"} <= {k for k, _ in kinds}
+        assert {"dimension-of", "region-of", "belongs-to", "competes-in"} <= {k for k, _ in kinds}
 
 
 def test_no_old_name_is_left_in_the_base(pool):

@@ -51,16 +51,16 @@ def test_only_public_posts_of_the_same_thread_take_replies(forum):  # noqa: F811
 
 
 def test_comment_pages_never_split_a_conversation(magos, forum):  # noqa: F811
-    community, ranking = magos
+    galaxy, topic = magos
     ana, beto = enter(forum, FANS[0], NOW), enter(forum, FANS[1], NOW)
-    roots = [forum.comment(ana, community, ranking, f"Comentario {n}", now=later(n))["id"] for n in range(3)]
-    answer = forum.comment(beto, community, ranking, "Respondo al primero", now=later(5), reply_to=roots[0])
+    roots = [forum.comment(ana, topic, f"Comentario {n}", now=later(n))["id"] for n in range(3)]
+    answer = forum.comment(beto, topic, "Respondo al primero", now=later(5), reply_to=roots[0])
     assert (answer["reply_to"], answer["branch"]) == (roots[0], roots[0])
 
-    page = forum.comments(community, ranking, limit=2)
+    page = forum.comments(topic, limit=2)
     assert page["replies"] is True and page["count"] == 4 and page["more"] is True
     assert [c["id"] for c in page["comments"]] == [roots[2], roots[1]]
-    rest = forum.comments(community, ranking, limit=2, before_id=roots[1])
+    rest = forum.comments(topic, limit=2, before_id=roots[1])
     # La respuesta llega con su comentario, aunque sea lo más nuevo de todo.
     assert [c["id"] for c in rest["comments"]] == [answer["id"], roots[0]] and rest["more"] is False
 
@@ -68,12 +68,12 @@ def test_comment_pages_never_split_a_conversation(magos, forum):  # noqa: F811
 def test_the_list_shows_what_each_thread_is_about(magos, forum, store):  # noqa: F811
     from conftest import vote
 
-    community, ranking = magos
+    galaxy, topic = magos
     store.record_vote(vote("V1", "w1", "gandalf", "2026-08-01 10:00"))
     ana, beto, admin = enter(forum, FANS[0], NOW), enter(forum, FANS[1], NOW), enter(forum, ADMIN, NOW)
     old = NOW - timedelta(days=3)
-    wizard = forum.create_thread(ana, "discussion", "Magos", "Gandalf no llega tarde", community, ranking, now=old)["id"]
-    loose = forum.create_thread(ana, "ranking_proposal", "Dragones", "x" * 400, now=NOW)["id"]
+    wizard = forum.create_thread(ana, "discussion", "Magos", "Gandalf no llega tarde", topic, now=old)["id"]
+    loose = forum.create_thread(ana, "topic_proposal", "Dragones", "x" * 400, now=NOW)["id"]
     for n in range(2):
         forum.reply(beto, wizard, f"De acuerdo {n}", now=later(n + 1))
 
@@ -88,7 +88,7 @@ def test_the_list_shows_what_each_thread_is_about(magos, forum, store):  # noqa:
     assert order("active") == [wizard, loose] and order("new") == [loose, wizard] and order("replies") == [wizard, loose]
     assert order("cualquiera; DROP TABLE") == order("active")
     assert [t["id"] for t in forum.threads(limit=1, offset=1, now=later(10))] == [loose]
-    assert [t["id"] for t in forum.threads(community=community)] == [wizard]
+    assert [t["id"] for t in forum.threads(galaxy=galaxy)] == [wizard]
 
     # Lo que el equipo ocultó no se asoma en la lista.
     first = forum.thread(wizard)["posts"][0]["id"]
@@ -98,15 +98,15 @@ def test_the_list_shows_what_each_thread_is_about(magos, forum, store):  # noqa:
 
 def test_the_api_takes_replies(store, forum):  # noqa: F811
     api = TestClient(create_app(store=store, forum=forum))
-    token = api.post("/foro/entrar/practica", json={"address": PRACTICE}).json()["token"]
+    token = api.post("/jury-room/sign-in/practice", json={"address": PRACTICE}).json()["token"]
     auth = {"Authorization": f"Bearer {token}"}
-    tid = api.post("/foro/hilos", json={"title": "Hola foro", "body": "Primer mensaje"}, headers=auth).json()["id"]
+    tid = api.post("/jury-room/threads", json={"title": "Hola foro", "body": "Primer mensaje"}, headers=auth).json()["id"]
     # Sin decir a quién, sigue funcionando como siempre.
-    sent = api.post(f"/foro/hilos/{tid}/mensajes", json={"body": "Va"}, headers=auth)
+    sent = api.post(f"/jury-room/threads/{tid}/posts", json={"body": "Va"}, headers=auth)
     assert sent.status_code == 200
-    assert api.post(f"/foro/hilos/{tid}/mensajes", json={"body": "Va", "reply_to": sent.json()["id"]},
+    assert api.post(f"/jury-room/threads/{tid}/posts", json={"body": "Va", "reply_to": sent.json()["id"]},
                     headers=auth).status_code == 200
-    bad = api.post(f"/foro/hilos/{tid}/mensajes", json={"body": "Va", "reply_to": 10**6}, headers=auth)
+    bad = api.post(f"/jury-room/threads/{tid}/posts", json={"body": "Va", "reply_to": 10**6}, headers=auth)
     assert (bad.status_code, bad.json()["error"]) == (409, "bad_reply")
-    assert [p["reply_to"] for p in api.get(f"/foro/hilos/{tid}").json()["posts"]] == [None, None, sent.json()["id"]]
-    assert api.get("/foro/hilos", params={"sort": "new", "offset": 0}).json()[0]["people"] == 1
+    assert [p["reply_to"] for p in api.get(f"/jury-room/threads/{tid}").json()["posts"]] == [None, None, sent.json()["id"]]
+    assert api.get("/jury-room/threads", params={"sort": "new", "offset": 0}).json()[0]["people"] == 1

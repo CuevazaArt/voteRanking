@@ -31,11 +31,11 @@ def people(forum):
 def test_three_steps_of_the_ladder(forum, people, magos):
     admin, mod, troll, reader = people
     c, r = magos
-    first = forum.comment(troll, c, r, "Primer insulto", now=NOW)
+    first = forum.comment(troll, r, "Primer insulto", now=NOW)
     # 1ª falta: el comentario se pliega (se puede abrir) y pierde su tarjeta para compartir.
     out = forum.moderate(mod, "post", first["id"], "fault", "Odio contra un grupo", NOW)
     assert (out["strikes"], out["step"]) == (1, "folded")
-    shown = forum.comments(c, r, reader)["comments"][0]
+    shown = forum.comments(r, reader)["comments"][0]
     assert shown["folded"] is True and shown["body"] == "Primer insulto"
     with pytest.raises(ForumError):
         forum.shared_comment(first["id"])
@@ -43,17 +43,17 @@ def test_three_steps_of_the_ladder(forum, people, magos):
     assert forum.moderate(mod, "post", first["id"], "fault", "Otra vez", NOW)["strikes"] == 1
 
     # 2ª falta: lo nuevo que escriba espera aprobación y solo lo ven él y el equipo.
-    second = forum.comment(troll, c, r, "Segundo insulto", now=NOW)
+    second = forum.comment(troll, r, "Segundo insulto", now=NOW)
     assert forum.moderate(mod, "post", second["id"], "fault", "Odio otra vez", NOW)["step"] == "review_required"
     troll = enter(forum, FANS[0], NOW)
     assert forum.me(troll)["review_required"] is True
-    waiting = forum.comment(troll, c, r, "Ahora me porto bien", now=NOW)
+    waiting = forum.comment(troll, r, "Ahora me porto bien", now=NOW)
     assert waiting["pending"] is True
-    bodies = lambda viewer: [x["body"] for x in forum.comments(c, r, viewer)["comments"]]  # noqa: E731
+    bodies = lambda viewer: [x["body"] for x in forum.comments(r, viewer)["comments"]]  # noqa: E731
     assert "Ahora me porto bien" not in bodies(reader)
     assert "Ahora me porto bien" in bodies(troll)
     assert "Ahora me porto bien" in bodies(mod)
-    assert forum.comments(c, r)["count"] == 2
+    assert forum.comments(r)["count"] == 2
     # No puede abrir hilos mientras tanto.
     with pytest.raises(ForumError) as exc:
         forum.create_thread(troll, "discussion", "Mi hilo", "Hola", now=NOW)
@@ -64,12 +64,12 @@ def test_three_steps_of_the_ladder(forum, people, magos):
         forum.moderate(mod, "post", waiting["id"], "approve", "Otra vez", NOW)
 
     # 3ª falta: fuera del foro.
-    third = forum.comment(troll, c, r, "Tercer insulto", now=NOW)
+    third = forum.comment(troll, r, "Tercer insulto", now=NOW)
     forum.moderate(mod, "post", third["id"], "approve", "Se coló", NOW)
     assert forum.moderate(mod, "post", third["id"], "fault", "Odio", NOW)["step"] == "forum_banned"
     troll = enter(forum, FANS[0], NOW)
     with pytest.raises(ForumError) as exc:
-        forum.comment(troll, c, r, "Ya no puedo", now=NOW)
+        forum.comment(troll, r, "Ya no puedo", now=NOW)
     assert code(exc) == "forum_banned"
     # El registro público lo cuenta.
     assert [e["action"] for e in forum.log()[:2]] == ["fault", "approve"]
@@ -78,13 +78,13 @@ def test_three_steps_of_the_ladder(forum, people, magos):
 def test_threats_and_personal_data_are_removed_at_once(forum, people, magos):
     admin, mod, troll, reader = people
     c, r = magos
-    post = forum.comment(troll, c, r, "Sé dónde vives: calle Falsa 123", now=NOW)
+    post = forum.comment(troll, r, "Sé dónde vives: calle Falsa 123", now=NOW)
     with pytest.raises(ForumError) as exc:
         forum.moderate(mod, "post", post["id"], "remove", "Expone datos", NOW, category="gossip")
     assert code(exc) == "bad_category"
     out = forum.moderate(mod, "post", post["id"], "remove", "Expone datos personales", NOW, category="personal_data")
     assert out["strikes"] == 1
-    gone = forum.comments(c, r, mod)["comments"][0]
+    gone = forum.comments(r, mod)["comments"][0]
     # Ni el equipo conserva el texto: se borró de verdad.
     assert gone["removed"] is True and gone["body"] == ""
     with pytest.raises(ForumError):
@@ -94,7 +94,7 @@ def test_threats_and_personal_data_are_removed_at_once(forum, people, magos):
 def test_faults_are_for_fans_and_for_posts(forum, people, magos):
     admin, mod, troll, reader = people
     c, r = magos
-    mine = forum.comment(mod, c, r, "Soy del equipo", now=NOW)
+    mine = forum.comment(mod, r, "Soy del equipo", now=NOW)
     with pytest.raises(ForumError) as exc:
         forum.moderate(admin, "post", mine["id"], "fault", "Prueba", NOW)
     assert code(exc) == "team_member"
@@ -106,10 +106,10 @@ def test_faults_are_for_fans_and_for_posts(forum, people, magos):
     with pytest.raises(ForumError):
         forum.moderate(reader, "post", mine["id"], "fault", "Prueba", NOW)
     # Restaurar despliega, pero la falta queda contada.
-    post = forum.comment(troll, c, r, "Algo feo", now=NOW)
+    post = forum.comment(troll, r, "Algo feo", now=NOW)
     forum.moderate(mod, "post", post["id"], "fault", "Feo", NOW)
     forum.moderate(mod, "post", post["id"], "restore", "Me equivoqué al plegar", NOW)
-    assert forum.comments(c, r, reader)["comments"][0]["folded"] is False
+    assert forum.comments(r, reader)["comments"][0]["folded"] is False
 
 
 def test_api_takes_the_new_actions(forum, people, magos, store):
@@ -121,13 +121,13 @@ def test_api_takes_the_new_actions(forum, people, magos, store):
 
     admin, mod, troll, reader = people
     c, r = magos
-    post = forum.comment(troll, c, r, "Amenaza", now=NOW)
+    post = forum.comment(troll, r, "Amenaza", now=NOW)
     client = TestClient(create_app(store, forum=forum))
     with forum.pool.connection() as conn:
         token = forum._open_session(conn, MOD, "wallet", datetime.now(timezone.utc))["token"]
-    res = client.post("/foro/moderacion", headers={"Authorization": f"Bearer {token}"},
+    res = client.post("/jury-room/moderation", headers={"Authorization": f"Bearer {token}"},
                       json={"target_kind": "post", "target_id": post["id"], "action": "remove",
                             "reason": "Amenaza directa", "category": "threat"})
     assert res.status_code == 200 and res.json()["strikes"] == 1
-    me = client.get("/foro/yo", headers={"Authorization": f"Bearer {token}"}).json()["member"]
+    me = client.get("/jury-room/me", headers={"Authorization": f"Bearer {token}"}).json()["member"]
     assert me["review_required"] is False and me["forum_banned"] is False

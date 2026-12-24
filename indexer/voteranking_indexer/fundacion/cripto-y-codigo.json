@@ -11,102 +11,102 @@
  "_nota": "Catálogo precurado por el staff para estrenar la alpha (ver docs/CATALOGOS.md y docs/REGLAMENTO_POSTULACION.md). Se carga con `python -m voteranking_indexer seed <archivo>`. El título y el lema de cada postulado viven en `name` y `description`; imagen, animación y sonido en `attrs.postulado` (docs/POSTULADO_TIPO.md). Las claves `presentacion` y `ronda_fundadora` de cada ranking las ignora el cargador de hoy: esperan la decisión de docs/POSTULADO_TIPO.md, sección 5. Los slugs quedan escritos en la cadena con cada voto: no se cambian después del primer voto.",
  "nodes": [
   {
-   "kind": "comunidad",
+   "kind": "galaxy",
    "slug": "languages",
    "name": "Languages"
   },
   {
-   "kind": "comunidad",
+   "kind": "galaxy",
    "slug": "dev-craft",
    "name": "The craft of programming"
   },
   {
-   "kind": "comunidad",
+   "kind": "galaxy",
    "slug": "blockchain-ideas",
    "name": "Blockchain ideas"
   },
   {
-   "kind": "comunidad",
+   "kind": "galaxy",
    "slug": "computing-history",
    "name": "History of computing"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "programming-languages",
    "name": "Programming languages"
   },
   {
-   "kind": "clase",
+   "kind": "class",
    "slug": "systems-languages",
    "name": "Systems languages"
   },
   {
-   "kind": "clase",
+   "kind": "class",
    "slug": "web-languages",
    "name": "Web languages"
   },
   {
-   "kind": "clase",
+   "kind": "class",
    "slug": "functional-languages",
    "name": "Functional languages"
   },
   {
-   "kind": "clase",
+   "kind": "class",
    "slug": "general-purpose-languages",
    "name": "General-purpose languages"
   },
   {
-   "kind": "cohorte",
+   "kind": "cohort",
    "slug": "veteran-languages",
    "name": "Veteran languages"
   },
   {
-   "kind": "clase",
+   "kind": "class",
    "slug": "smart-contract-languages",
    "name": "Smart contract languages"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "dev-tools",
    "name": "Tools"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "dev-culture",
    "name": "Programmer culture"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "cryptography",
    "name": "Cryptography"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "consensus",
    "name": "Consensus"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "crypto-culture",
    "name": "Crypto culture"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "machines",
    "name": "Machines"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "algorithms",
    "name": "Algorithms"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "data-structures",
    "name": "Data structures"
   },
   {
-   "kind": "tipo",
+   "kind": "type",
    "slug": "c-family",
    "name": "C family"
   },
@@ -131,7 +131,7 @@
    "name": "Dread"
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "c",
    "name": "C",
    "description": "Little more than the machine, and nothing less. Half a century holding up the world without asking for thanks.",
@@ -160,7 +160,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "c-plus-plus",
    "name": "C++",
    "description": "A cathedral that is never finished: every new standard adds a tower, and no one knows all its doors.",
@@ -189,7 +189,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "rust",
    "name": "Rust",
    "description": "A stern guardian at memory's gate: whatever it argues with you about today won't break tomorrow.",
@@ -221,7 +221,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "go",
    "name": "Go",
    "description": "Pack light and get going. Simplicity as a courtesy among everyone who shares the code.",
@@ -253,7 +253,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "zig",
    "name": "Zig",
    "description": "Nothing hidden, nothing extra: a young blade that wants to see the machine laid bare.",
@@ -285,7 +285,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "python",
    "name": "Python",
    "description": "It reads almost the way you think. The common tongue where science, the web and curiosity shake hands.",
@@ -317,7 +317,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "javascript",
    "name": "JavaScript",
    "description": "Born in ten days, it learned to run everywhere. Chaotic, ubiquitous, impossible not to love a little.",
@@ -349,7 +349,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "typescript",
    "name": "TypeScript",
    "description": "A vine on a trellis: the same drive, but every branch declares what it is before it grows.",
@@ -381,7 +381,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "php",
    "name": "PHP",
    "description": "Pronounced dead a thousand times, it still serves much of the web, holding no grudges and taking no breaks.",
@@ -413,7 +413,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "java",
    "name": "Java",
    "description": "It travels inside its own virtual machine and feels at home anywhere. Ceremonious and sturdy, like paperwork done right.",
@@ -445,7 +445,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "c-sharp",
    "name": "C#",
    "description": "It began as an echo and found its own voice: tidy order, fine tools and a note that stays sharp.",
@@ -477,7 +477,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "haskell",
    "name": "Haskell",
    "description": "Functions as clear as glass. Nothing here ever changes, and yet learning it changes you.",
@@ -509,7 +509,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "lisp",
    "name": "Lisp",
    "description": "Parentheses within parentheses, like a secret that explains itself. The grandparent who still dreams the farthest.",
@@ -538,7 +538,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "elixir",
    "name": "Elixir",
    "description": "A thousand tiny processes that fall and pick themselves back up. The calm of knowing failure is part of the plan.",
@@ -570,7 +570,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "solidity",
    "name": "Solidity",
    "description": "Here code is a commitment: what is signed stays written, and every slip is paid for in plain sight.",
@@ -602,7 +602,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "fortran",
    "name": "Fortran",
    "description": "The pioneer that taught the machine to read formulas, back in 1957. It still computes the weather and the stars.",
@@ -631,7 +631,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "cobol",
    "name": "COBOL",
    "description": "An old clerk who never missed a day of work. Retired in speech after speech, it keeps balancing the world's books.",
@@ -660,7 +660,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "assembly",
    "name": "Assembly",
    "description": "No interpreters, no small talk: speaking to the silicon almost in its own tongue, one instruction at a time.",
@@ -689,7 +689,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "vim",
    "name": "Vim",
    "description": "A language spoken with the hands. Getting in is easy; the real legend is knowing how to get out.",
@@ -721,7 +721,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "neovim",
    "name": "Neovim",
    "description": "Old-school craft in a new workshop: the same dance of keys, now under modern lights.",
@@ -753,7 +753,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "emacs",
    "name": "Emacs",
    "description": "It isn't an editor: it's a world where, incidentally, you can also edit text.",
@@ -785,7 +785,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "nano",
    "name": "Nano",
    "description": "Small, honest, always at hand. The instructions sit at the bottom of the screen and nobody gets lost.",
@@ -817,7 +817,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "helix",
    "name": "Helix",
    "description": "Select first, act second. A young spiral that learned from its elders.",
@@ -849,7 +849,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "ed",
    "name": "ed",
    "description": "The standard editor. It answers every mistake with a single question mark and trusts you to know why.",
@@ -878,7 +878,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "vs-code",
    "name": "Visual Studio Code",
    "description": "The big town square with room for everyone: whatever you need, some stall already has an extension for it.",
@@ -910,7 +910,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "linux",
    "name": "Linux",
    "description": "A forest nobody planted alone. It grows in phones, in servers and in the stubbornness of those who share it.",
@@ -942,7 +942,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "freebsd",
    "name": "FreeBSD",
    "description": "A well-built house that comes with its manual: here everything is exactly where it should be.",
@@ -974,7 +974,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "openbsd",
    "name": "OpenBSD",
    "description": "Locked down out of the box, and on principle. It prefers one well-bolted door to a hundred showy windows.",
@@ -1006,7 +1006,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "macos",
    "name": "macOS",
    "description": "A polished showcase on Unix foundations. Everything in its place, and a terminal for those who know where to look.",
@@ -1038,7 +1038,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "windows",
    "name": "Windows",
    "description": "Almost everyone's desktop. Between reboots and nostalgia, it's where most of us learned to click.",
@@ -1070,7 +1070,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "plan-9",
    "name": "Plan 9",
    "description": "The future that came too late: here truly everything is a file, and almost nobody came to see it.",
@@ -1102,7 +1102,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "git",
    "name": "Git",
    "description": "A tree of histories where nothing is ever truly lost, even when the branch is hard to find.",
@@ -1134,7 +1134,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "mercurial",
    "name": "Mercurial",
    "description": "Its command is hg, the chemical symbol for quicksilver. Swift, fluid, fewer scares, and a loyal crowd that stays.",
@@ -1166,7 +1166,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "subversion",
    "name": "Subversion",
    "description": "One truth, kept at the center, every change numbered in turn. As orderly as a notary's archive.",
@@ -1198,7 +1198,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "fossil",
    "name": "Fossil",
    "description": "Everything in one file: the code, its history, even its conversations, like an insect caught in amber.",
@@ -1230,7 +1230,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "cvs",
    "name": "CVS",
    "description": "A pioneer of shared repositories. Today a memory; back then, how a whole generation kept from stepping on each other's work.",
@@ -1259,7 +1259,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "final-final-v2-folder",
    "name": "The “final_final_v2” folder",
    "description": "Version control for the people: now_for_real, this_is_the_one, definitive_3. We've all been there.",
@@ -1288,7 +1288,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "tabs",
    "name": "Tabs",
    "description": "One key and whatever width you like. Freedom fits in one invisible character.",
@@ -1317,7 +1317,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "two-spaces",
    "name": "Two spaces",
    "description": "Barely one step inward. For those who nest deeply and don't want to fall off the screen.",
@@ -1346,7 +1346,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "four-spaces",
    "name": "Four spaces",
    "description": "The middle ground turned habit: neither cramped nor wasteful, the step almost everyone takes.",
@@ -1375,7 +1375,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "eight-spaces",
    "name": "Eight spaces",
    "description": "Indentation with a long stride. If your code no longer fits, maybe it has too many levels.",
@@ -1404,7 +1404,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "off-by-one",
    "name": "The off-by-one error",
    "description": "You counted right, almost. The loop ran once too often or once too few, and that's where the monster lives.",
@@ -1433,7 +1433,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "null-pointer",
    "name": "The null pointer",
    "description": "Pointing at nothing and asking it to answer. Its own inventor priced the mistake at a billion dollars, and it's still collecting interest.",
@@ -1462,7 +1462,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "race-condition",
    "name": "The race condition",
    "description": "Two threads reach the same door at the same time. Sometimes one gets through, sometimes the other, sometimes disaster.",
@@ -1491,7 +1491,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "memory-leak",
    "name": "The memory leak",
    "description": "Drop by drop, without a sound. One day the program asks for a little more and there's nothing left.",
@@ -1520,7 +1520,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "heisenbug",
    "name": "The heisenbug",
    "description": "It exists until you look at it. Attach the debugger and it dissolves with a smile.",
@@ -1549,7 +1549,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "time-zones",
    "name": "Time zones",
    "description": "Time isn't a line: it's a patchwork map of daylight saving rules and their exceptions.",
@@ -1578,7 +1578,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "works-on-my-machine",
    "name": "“It works on my machine”",
    "description": "The phrase that closes the ticket and opens the tragedy. This bug only lives far from home.",
@@ -1607,7 +1607,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "buffer-overflow",
    "name": "The buffer overflow",
    "description": "One glass, too much water, and what spills lands exactly where it shouldn't.",
@@ -1636,7 +1636,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "rubber-duck",
    "name": "Explaining it to the rubber duck",
    "description": "You walk it through step by step and, mid-sentence, you answer your own question. The duck never fails.",
@@ -1665,7 +1665,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "print-everywhere",
    "name": "Print statements everywhere",
    "description": "“Got here.” “Now here.” Breadcrumbs in the console, all the way to the witch's house.",
@@ -1694,7 +1694,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "debugger",
    "name": "The debugger",
    "description": "Freezing time and walking among the variables, one step at a time, flashlight in hand.",
@@ -1723,7 +1723,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "sleep-on-it",
    "name": "Sleeping on it",
    "description": "The bug is still there at dawn, but you're not the same person. Sometimes the fix arrives in a dream.",
@@ -1752,7 +1752,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "read-the-code",
    "name": "Reading the code calmly",
    "description": "No magic, no shortcuts: sitting down and reading what it says, not what you thought you wrote.",
@@ -1781,7 +1781,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "ask-a-colleague",
    "name": "Asking a colleague",
    "description": "Two pairs of eyes catch what one misses. And the answer almost always begins with “Have you tried…?”",
@@ -1810,7 +1810,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "rewrite-everything",
    "name": "Deleting it all and starting over",
    "description": "Scorched earth and a blank page. This time it'll come out right, we tell ourselves every time.",
@@ -1839,7 +1839,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "coffee",
    "name": "Coffee",
    "description": "Black fuel of the small hours. For generations it has turned sleep into lines of code.",
@@ -1868,7 +1868,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "tea",
    "name": "Tea",
    "description": "Calm that also compiles. For those who prefer to think slowly and make fewer mistakes.",
@@ -1897,7 +1897,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "mate",
    "name": "Mate",
    "description": "A Guaraní gift, brewed and passed hand to hand. In the Southern Cone, code runs on yerba and conversation.",
@@ -1926,7 +1926,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "water",
    "name": "Water",
    "description": "The sensible choice everyone recommends and few pick. Your body is infrastructure too.",
@@ -1955,7 +1955,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "horchata",
    "name": "Horchata",
    "description": "Sweet, ice-cold and with cinnamon: the agua fresca that proves not every commit needs caffeine.",
@@ -1984,7 +1984,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "hot-chocolate",
    "name": "Hot chocolate",
    "description": "Foam whipped with a wooden molinillo for long nights. It warms your hands while the compiler does its thing.",
@@ -2013,7 +2013,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "energy-drink",
    "name": "Energy drink",
    "description": "A loan of energy at a high interest rate. The release ships today; the bill arrives tomorrow.",
@@ -2042,7 +2042,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "legacy-code",
    "name": "“Legacy code”",
    "description": "Nobody knows who wrote it or why it works. All anyone knows is that everything depends on it.",
@@ -2071,7 +2071,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "deploy-on-friday",
    "name": "“I'll deploy on Friday”",
    "description": "Courage or recklessness: decided on Saturday, before dawn, with the phone ringing.",
@@ -2100,7 +2100,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "small-change",
    "name": "“It's a small change”",
    "description": "One line, they said. Three days later, the line has a full name and a follow-up meeting.",
@@ -2129,7 +2129,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "got-five-minutes",
    "name": "“Got five minutes?”",
    "description": "It's never five. The shortest question for the longest afternoon.",
@@ -2158,7 +2158,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "it-works-dont-touch-it",
    "name": "“It works, don't touch it”",
    "description": "Ancient wisdom engraved over the servers: what mystery holds up, let no one refactor.",
@@ -2187,7 +2187,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "we-will-migrate",
    "name": "“We're going to migrate”",
    "description": "Four words, two systems running side by side, and an “almost there” that keeps celebrating birthdays.",
@@ -2216,7 +2216,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "hash-function",
    "name": "The hash function",
    "description": "A whole text boiled down to a fingerprint. Change a single comma and the fingerprint becomes a stranger.",
@@ -2245,7 +2245,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "digital-signature",
    "name": "The digital signature",
    "description": "Only you could have signed it; anyone can check it. Proof of authorship with no notary in the middle.",
@@ -2274,7 +2274,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "merkle-tree",
    "name": "The Merkle tree",
    "description": "From thousands of leaves, a single root. One look at it tells you whether anyone touched the forest.",
@@ -2303,7 +2303,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "elliptic-curve",
    "name": "The elliptic curve",
    "description": "A smooth line on the plane where adding is easy and retracing your steps is all but impossible.",
@@ -2332,7 +2332,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "zero-knowledge-proof",
    "name": "The zero-knowledge proof",
    "description": "Proving you know the secret without saying a single word of it. Magic with math inside.",
@@ -2361,7 +2361,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "multisignature",
    "name": "Multisignature",
    "description": "Several keys, a single door. No hand alone decides what belongs to everyone.",
@@ -2390,7 +2390,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "public-key-cryptography",
    "name": "Public-key cryptography",
    "description": "A padlock you give away open and a key that never leaves your pocket. That's how two strangers talk.",
@@ -2419,7 +2419,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "proof-of-work",
    "name": "Proof of work",
    "description": "Truth earned by effort: anyone who wants to rewrite history must sweat through every page of it.",
@@ -2448,7 +2448,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "proof-of-stake",
    "name": "Proof of stake",
    "description": "Those who leave a pledge look after the house more carefully. Agreement rests on what each one has at stake.",
@@ -2477,7 +2477,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "validator-list-consensus",
    "name": "Validator-list consensus",
    "description": "Known voices listening to one another. Round after round, agreement arrives in seconds.",
@@ -2506,7 +2506,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "byzantine-fault-tolerance",
    "name": "Byzantine fault tolerance",
    "description": "Even if a few generals lie, the army agrees on the hour, as long as the traitors are fewer than a third.",
@@ -2535,7 +2535,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "proof-of-authority",
    "name": "Proof of authority",
    "description": "Few signers, names in plain view. Each one's reputation is what stays as collateral.",
@@ -2564,7 +2564,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "directed-acyclic-graph",
    "name": "The directed acyclic graph",
    "description": "No single line: each transaction rests on earlier ones and history is woven like a net.",
@@ -2593,7 +2593,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "hodl",
    "name": "HODL",
    "description": "A 2013 forum typo that became a creed: holding on through every storm without glancing at the chart.",
@@ -2622,7 +2622,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "gm",
    "name": "gm",
    "description": "Two letters to say good morning. The shortest greeting of the most sleepless community.",
@@ -2651,7 +2651,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "wagmi",
    "name": "WAGMI",
    "description": "“We're all gonna make it.” Optimism in capital letters, in chorus and against all evidence.",
@@ -2680,7 +2680,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "not-your-keys",
    "name": "“Not your keys, not your coins”",
    "description": "The first commandment of self-custody: whatever you don't hold yourself, luck holds for you.",
@@ -2709,7 +2709,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "wen",
    "name": "“wen”",
    "description": "When? The eternal question, misspelled on purpose and never answered with a date.",
@@ -2738,7 +2738,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "few-understand",
    "name": "“Few understand”",
    "description": "The phrase that turns any hunch into prophecy. Understanding is optional; nodding along is not.",
@@ -2767,7 +2767,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "to-the-moon",
    "name": "“To the moon”",
    "description": "Official destination of every hope. One-way ticket; the return trip isn't in the brochure.",
@@ -2796,7 +2796,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "lost-recovery-phrase",
    "name": "Losing the recovery phrase",
    "description": "Twelve words on a piece of paper nobody can find anymore. The door is still there; the key isn't.",
@@ -2825,7 +2825,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "wrong-address",
    "name": "Sending to the wrong address",
    "description": "One character off and a button with no way back. The chain doesn't know “sorry, my mistake”.",
@@ -2854,7 +2854,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "forgotten-destination-tag",
    "name": "Forgetting the destination tag",
    "description": "It reached the right building, but without the apartment number. And the doorman isn't answering.",
@@ -2883,7 +2883,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "fake-site-signature",
    "name": "Signing on a fake site",
    "description": "It looked identical. One letter changed in the address, and your signature went straight to the thief.",
@@ -2912,7 +2912,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "paying-more-in-fees",
    "name": "Paying more in fees than you sent",
    "description": "Sending one coin and paying three for the trip. The network was full and you were in a hurry.",
@@ -2941,7 +2941,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "key-in-a-screenshot",
    "name": "Keeping your key in a screenshot",
    "description": "The treasure key among cat photos and grocery receipts, backed up in someone else's cloud.",
@@ -2970,7 +2970,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "abacus",
    "name": "The abacus",
    "description": "Beads slid by fingertips. Millennia before silicon, we were already thinking by moving stones.",
@@ -2999,7 +2999,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "jacquard-loom",
    "name": "The Jacquard loom",
    "description": "Punched cards that dictated flowers to silk. That's where thread learned to obey a program.",
@@ -3028,7 +3028,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "analytical-engine",
    "name": "The Analytical Engine",
    "description": "Babbage never got to build it, yet it already held everything: memory, a mill for calculating, and a brass dream.",
@@ -3057,7 +3057,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "turing-machine",
    "name": "The Turing machine",
    "description": "An infinite tape and a head that reads and writes. It doesn't exist, and every machine that does fits inside it.",
@@ -3086,7 +3086,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "eniac",
    "name": "ENIAC",
    "description": "A whole room of glowing tubes, out-calculating anyone alive. One of electronics' first great roars, in 1945.",
@@ -3115,7 +3115,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "transistor",
    "name": "The transistor",
    "description": "A switch with no moving parts. Multiplied by billions, it thinks.",
@@ -3144,7 +3144,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "slide-rule",
    "name": "The slide rule",
    "description": "Logarithms in your shirt pocket. With it, bridges and routes to the Moon were drawn.",
@@ -3173,7 +3173,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "euclids-algorithm",
    "name": "Euclid's algorithm",
    "description": "Subtract and subtract again until only what's shared remains. Twenty-three centuries without a line to fix.",
@@ -3202,7 +3202,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "sieve-of-eratosthenes",
    "name": "The sieve of Eratosthenes",
    "description": "Cross out the multiples and the primes are what remains, like gold left shining in the prospector's pan.",
@@ -3231,7 +3231,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "binary-search",
    "name": "Binary search",
    "description": "Split the doubt in half, and again. Twenty questions are enough to find a needle among a million.",
@@ -3260,7 +3260,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "quicksort",
    "name": "Quicksort",
    "description": "Pick a pivot, divide, repeat. Order is born from disorder, wisely divided.",
@@ -3289,7 +3289,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "dijkstras-algorithm",
    "name": "Dijkstra's algorithm",
    "description": "Always the nearest node next, never a guess. Your map still leans on that idea to find the way home.",
@@ -3318,7 +3318,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "fast-fourier-transform",
    "name": "The fast Fourier transform",
    "description": "Every signal is a choir. This is the ear that separates each voice, and does it in time.",
@@ -3347,7 +3347,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "gradient-descent",
    "name": "Gradient descent",
    "description": "Walking down the mountain blind, feeling for the slope. Step by step, that's how machines learn.",
@@ -3376,7 +3376,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "array",
    "name": "The array",
    "description": "Cells in a row, each with its number. The simplest way to say: I know where everything is.",
@@ -3405,7 +3405,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "linked-list",
    "name": "The linked list",
    "description": "Each link only knows the next one. A line of hands held in the dark.",
@@ -3434,7 +3434,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "hash-table",
    "name": "The hash table",
    "description": "You ask for a name and it answers instantly, like a librarian with a prodigious memory.",
@@ -3463,7 +3463,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "binary-tree",
    "name": "The binary tree",
    "description": "It grows downward and decides at every branch: left or right. That's how a forest of data is ordered.",
@@ -3492,7 +3492,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "graph",
    "name": "The graph",
    "description": "Points and ties, nothing more. With that you can draw cities, friendships and the whole network.",
@@ -3521,7 +3521,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "stack",
    "name": "The stack",
    "description": "Last in, first out. Like plates in the cupboard, like the papers piling up on your desk.",
@@ -3550,7 +3550,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "heap",
    "name": "The heap",
    "description": "At the top, always the most important. Just enough order to know who's next.",
@@ -3581,723 +3581,722 @@
  ],
  "edges": [
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "programming-languages",
    "to": "languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "systems-languages",
    "to": "programming-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "web-languages",
    "to": "programming-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "functional-languages",
    "to": "programming-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "general-purpose-languages",
    "to": "programming-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "veteran-languages",
    "to": "programming-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "smart-contract-languages",
    "to": "programming-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "dev-tools",
    "to": "dev-craft"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "dev-culture",
    "to": "dev-craft"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "cryptography",
    "to": "blockchain-ideas"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "consensus",
    "to": "blockchain-ideas"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "crypto-culture",
    "to": "blockchain-ideas"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "machines",
    "to": "computing-history"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "algorithms",
    "to": "computing-history"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "data-structures",
    "to": "computing-history"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "c-family",
    "to": "systems-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "c",
    "to": "c-family"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "c-plus-plus",
    "to": "c-family"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "rust",
    "to": "systems-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "go",
    "to": "systems-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "zig",
    "to": "systems-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "python",
    "to": "general-purpose-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "javascript",
    "to": "web-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "typescript",
    "to": "web-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "php",
    "to": "web-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "java",
    "to": "general-purpose-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "c-sharp",
    "to": "general-purpose-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "haskell",
    "to": "functional-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "lisp",
    "to": "functional-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "lisp",
    "to": "veteran-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "elixir",
    "to": "functional-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "solidity",
    "to": "smart-contract-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "fortran",
    "to": "veteran-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "cobol",
    "to": "veteran-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "assembly",
    "to": "systems-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "assembly",
    "to": "veteran-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "fortran",
    "to": "programming-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "cobol",
    "to": "programming-languages"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "vim",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "neovim",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "emacs",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "nano",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "helix",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "ed",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "vs-code",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "linux",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "freebsd",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "openbsd",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "macos",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "windows",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "plan-9",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "git",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "mercurial",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "subversion",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "fossil",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "cvs",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "final-final-v2-folder",
    "to": "dev-tools"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "tabs",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "two-spaces",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "four-spaces",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "eight-spaces",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "off-by-one",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "null-pointer",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "race-condition",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "memory-leak",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "heisenbug",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "time-zones",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "works-on-my-machine",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "buffer-overflow",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "rubber-duck",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "print-everywhere",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "debugger",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "sleep-on-it",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "read-the-code",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "ask-a-colleague",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "rewrite-everything",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "coffee",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "tea",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "mate",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "water",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "horchata",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "hot-chocolate",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "energy-drink",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "legacy-code",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "deploy-on-friday",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "small-change",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "got-five-minutes",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "it-works-dont-touch-it",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "we-will-migrate",
    "to": "dev-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "hash-function",
    "to": "cryptography"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "digital-signature",
    "to": "cryptography"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "merkle-tree",
    "to": "cryptography"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "elliptic-curve",
    "to": "cryptography"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "zero-knowledge-proof",
    "to": "cryptography"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "multisignature",
    "to": "cryptography"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "public-key-cryptography",
    "to": "cryptography"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "proof-of-work",
    "to": "consensus"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "proof-of-stake",
    "to": "consensus"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "validator-list-consensus",
    "to": "consensus"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "byzantine-fault-tolerance",
    "to": "consensus"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "proof-of-authority",
    "to": "consensus"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "directed-acyclic-graph",
    "to": "consensus"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "hodl",
    "to": "crypto-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "gm",
    "to": "crypto-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "wagmi",
    "to": "crypto-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "not-your-keys",
    "to": "crypto-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "wen",
    "to": "crypto-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "few-understand",
    "to": "crypto-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "to-the-moon",
    "to": "crypto-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "lost-recovery-phrase",
    "to": "crypto-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "wrong-address",
    "to": "crypto-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "forgotten-destination-tag",
    "to": "crypto-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "fake-site-signature",
    "to": "crypto-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "paying-more-in-fees",
    "to": "crypto-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "key-in-a-screenshot",
    "to": "crypto-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "abacus",
    "to": "machines"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "jacquard-loom",
    "to": "machines"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "analytical-engine",
    "to": "machines"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "turing-machine",
    "to": "machines"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "eniac",
    "to": "machines"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "transistor",
    "to": "machines"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "slide-rule",
    "to": "machines"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "euclids-algorithm",
    "to": "algorithms"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "sieve-of-eratosthenes",
    "to": "algorithms"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "binary-search",
    "to": "algorithms"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "quicksort",
    "to": "algorithms"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "dijkstras-algorithm",
    "to": "algorithms"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "fast-fourier-transform",
    "to": "algorithms"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "gradient-descent",
    "to": "algorithms"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "array",
    "to": "data-structures"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "linked-list",
    "to": "data-structures"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "hash-table",
    "to": "data-structures"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "binary-tree",
    "to": "data-structures"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "graph",
    "to": "data-structures"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "stack",
    "to": "data-structures"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "heap",
    "to": "data-structures"
   },
   {
-   "type": "relacionado-con",
+   "type": "connected-to",
    "from": "hash-function",
    "to": "hash-table"
   },
   {
-   "type": "relacionado-con",
+   "type": "connected-to",
    "from": "merkle-tree",
    "to": "binary-tree"
   },
   {
-   "type": "relacionado-con",
+   "type": "connected-to",
    "from": "analytical-engine",
    "to": "jacquard-loom"
   },
   {
-   "type": "relacionado-con",
+   "type": "connected-to",
    "from": "assembly",
    "to": "transistor"
   },
   {
-   "type": "relacionado-con",
+   "type": "connected-to",
    "from": "validator-list-consensus",
    "to": "byzantine-fault-tolerance"
   },
   {
-   "type": "relacionado-con",
+   "type": "connected-to",
    "from": "solidity",
    "to": "digital-signature"
   }
  ],
- "rankings": [
+ "topics": [
   {
-   "community": "languages",
    "slug": "best-programming-language",
    "title": "What is the best programming language?",
    "description": "The trade's longest-running argument finally gets a scoreboard. Vote for the language you'd defend long after dessert.",
-   "anchor": "programming-languages",
+   "category": "programming-languages",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4343,13 +4342,12 @@
    ]
   },
   {
-   "community": "languages",
    "slug": "most-elegant-language",
    "title": "What is the most elegant language?",
    "description": "Saying much with little. Crown the language whose code looks most beautifully written, even if it isn't the one you use every day.",
-   "anchor": "programming-languages",
+   "category": "programming-languages",
    "dimension": "elegance",
-   "general": "best-programming-language",
+   "main": "best-programming-language",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4395,13 +4393,12 @@
    ]
   },
   {
-   "community": "languages",
    "slug": "fastest-language",
    "title": "What is the fastest language?",
    "description": "When every millisecond counts. Vote for the language that runs fastest once it hits its stride.",
-   "anchor": "programming-languages",
+   "category": "programming-languages",
    "dimension": "execution-speed",
-   "general": "best-programming-language",
+   "main": "best-programming-language",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4447,13 +4444,12 @@
    ]
   },
   {
-   "community": "languages",
    "slug": "most-readable-language",
    "title": "What is the most readable language?",
    "description": "Code gets written once and read for years. Vote for the language you understand at first glance.",
-   "anchor": "programming-languages",
+   "category": "programming-languages",
    "dimension": "readability",
-   "general": "best-programming-language",
+   "main": "best-programming-language",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4499,13 +4495,12 @@
    ]
   },
   {
-   "community": "languages",
    "slug": "most-dreaded-language",
    "title": "What is the most dreaded language?",
    "description": "The one that steals your sleep, the one nobody wants to inherit. Vote for the language that inspires the most respect, or the most fear.",
-   "anchor": "programming-languages",
+   "category": "programming-languages",
    "dimension": "dread",
-   "general": "best-programming-language",
+   "main": "best-programming-language",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4551,11 +4546,10 @@
    ]
   },
   {
-   "community": "dev-craft",
    "slug": "best-editor",
    "title": "What is the best code editor?",
    "description": "The keyboard's oldest holy war. Pick your side and let the votes do the talking.",
-   "anchor": "dev-tools",
+   "category": "dev-tools",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4590,11 +4584,10 @@
    ]
   },
   {
-   "community": "dev-craft",
    "slug": "best-os",
    "title": "What is the best operating system for coding?",
    "description": "Where your terminal lives. Vote for the system you'd choose to work in, not the one that came with the machine.",
-   "anchor": "dev-tools",
+   "category": "dev-tools",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4628,11 +4621,10 @@
    ]
   },
   {
-   "community": "dev-craft",
    "slug": "best-version-control",
    "title": "What is the best version control system?",
    "description": "Keeping the past without losing the present. Vote for the tool that best looks after everyone's work.",
-   "anchor": "dev-tools",
+   "category": "dev-tools",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4666,11 +4658,10 @@
    ]
   },
   {
-   "community": "dev-craft",
    "slug": "tabs-or-spaces",
    "title": "Tabs or spaces?",
    "description": "One keystroke or several: the question that has split teams and ended friendships. Here, the votes settle it.",
-   "anchor": "dev-culture",
+   "category": "dev-culture",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4702,11 +4693,10 @@
    ]
   },
   {
-   "community": "dev-craft",
    "slug": "most-fearsome-bug",
    "title": "What is the most fearsome bug?",
    "description": "Everyone has met one at three in the morning. Vote for the monster that has haunted you the most.",
-   "anchor": "dev-culture",
+   "category": "dev-culture",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4742,11 +4732,10 @@
    ]
   },
   {
-   "community": "dev-craft",
    "slug": "best-debugging-method",
    "title": "What is the best way to hunt down a bug?",
    "description": "When nothing works, everyone has a ritual. Vote for the one that has truly saved your skin.",
-   "anchor": "dev-culture",
+   "category": "dev-culture",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4781,11 +4770,10 @@
    ]
   },
   {
-   "community": "dev-craft",
    "slug": "programmers-drink",
    "title": "What is the programmer's official drink?",
    "description": "There's always something within reach of the keyboard. Vote for what keeps the whole guild switched on.",
-   "anchor": "dev-culture",
+   "category": "dev-culture",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4820,11 +4808,10 @@
    ]
   },
   {
-   "community": "dev-craft",
    "slug": "most-dreaded-phrase",
    "title": "What is the most dreaded phrase in the trade?",
    "description": "Innocent words that herald a storm. Vote for the one that makes your blood run cold.",
-   "anchor": "dev-culture",
+   "category": "dev-culture",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4858,11 +4845,10 @@
    ]
   },
   {
-   "community": "blockchain-ideas",
    "slug": "most-elegant-crypto-idea",
    "title": "What is the most elegant cryptographic idea?",
    "description": "Math that keeps secrets and builds trust between strangers. Vote for the idea that dazzles you most.",
-   "anchor": "cryptography",
+   "category": "cryptography",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4897,11 +4883,10 @@
    ]
   },
   {
-   "community": "blockchain-ideas",
    "slug": "best-consensus",
    "title": "What is the best consensus mechanism?",
    "description": "How thousands of machines that have never met come to agree. Vote for the idea, not for a network or a coin.",
-   "anchor": "consensus",
+   "category": "consensus",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4935,11 +4920,10 @@
    ]
   },
   {
-   "community": "blockchain-ideas",
    "slug": "most-iconic-crypto-phrase",
    "title": "What is the most iconic phrase in crypto?",
    "description": "The slang of a community that never logs off. Vote for the phrase that sums it up best.",
-   "anchor": "crypto-culture",
+   "category": "crypto-culture",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4974,11 +4958,10 @@
    ]
   },
   {
-   "community": "blockchain-ideas",
    "slug": "worst-crypto-nightmare",
    "title": "What is the worst crypto nightmare?",
    "description": "Mistakes with no undo button. Vote for the one you fear most and, while you're at it, check your backups.",
-   "anchor": "crypto-culture",
+   "category": "crypto-culture",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -5012,11 +4995,10 @@
    ]
   },
   {
-   "community": "computing-history",
    "slug": "most-legendary-machine",
    "title": "What is the most legendary machine in computing?",
    "description": "From wooden beads to silicon. Vote for the invention without which none of this would exist.",
-   "anchor": "machines",
+   "category": "machines",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -5051,11 +5033,10 @@
    ]
   },
   {
-   "community": "computing-history",
    "slug": "most-beautiful-algorithm",
    "title": "What is the most beautiful algorithm?",
    "description": "Recipes so clean they read like poems. Vote for the one that made you stop and say “that's beautiful.”",
-   "anchor": "algorithms",
+   "category": "algorithms",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -5090,11 +5071,10 @@
    ]
   },
   {
-   "community": "computing-history",
    "slug": "best-data-structure",
    "title": "What is the best data structure?",
    "description": "The shapes the world takes to fit inside a machine. Vote for your favorite.",
-   "anchor": "data-structures",
+   "category": "data-structures",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"

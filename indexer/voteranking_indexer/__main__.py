@@ -69,7 +69,7 @@ def check_catalogs(paths: list[str]) -> dict[str, dict]:
             data = json.load(handle)
         problems += [f"{path}: {p}" for p in postulado.check(data, known)]
         known.update(postulado.node_kinds(data))
-        for topic in (r.get("slug", "") for r in data.get("rankings", [])):
+        for topic in (r.get("slug", "") for r in data.get("topics", [])):
             if topic in topics:
                 problems.append(f"{path}: el tema {topic} ya está en {topics[topic]}")
             topics[topic] = path

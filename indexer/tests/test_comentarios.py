@@ -27,21 +27,21 @@ def chain():
 
 
 def test_comments_are_born_with_the_first_one_and_read_without_wallet(magos, forum):
-    community, ranking = magos
-    empty = forum.comments(community, ranking)
+    galaxy, topic = magos
+    empty = forum.comments(topic)
     assert empty["thread_id"] is None and empty["comments"] == [] and empty["open"] is True
     assert empty["max_length"] == COMMENT_MAX
 
     with pytest.raises(ForumError) as anon:
-        forum.comment(None, community, ranking, "Merlín, sin duda", now=NOW)
+        forum.comment(None, topic, "Merlín, sin duda", now=NOW)
     assert code(anon) == "login_required"
 
     ana, beto = enter(forum, FANS[0], NOW), enter(forum, FANS[1], NOW)
-    first = forum.comment(ana, community, ranking, "Merlín, sin duda", now=NOW, lang="es")
+    first = forum.comment(ana, topic, "Merlín, sin duda", now=NOW, lang="es")
     assert first["mine"] is True and first["lang"] == "es" and first["body"] == "Merlín, sin duda"
-    forum.comment(beto, community, ranking, "Gandalf the Grey", now=NOW + timedelta(minutes=1), lang="en")
+    forum.comment(beto, topic, "Gandalf the Grey", now=NOW + timedelta(minutes=1), lang="en")
 
-    page = forum.comments(community, ranking)
+    page = forum.comments(topic)
     # Del más nuevo al más viejo, y un solo hilo por ranking.
     assert [c["body"] for c in page["comments"]] == ["Gandalf the Grey", "Merlín, sin duda"]
     assert page["count"] == 2 and page["more"] is False
@@ -50,64 +50,64 @@ def test_comments_are_born_with_the_first_one_and_read_without_wallet(magos, for
 
     # No salen en la lista general del foro ni en la conversación del ranking...
     assert forum.threads() == []
-    assert forum.threads(community=community, ranking=ranking) == []
+    assert forum.threads(galaxy=galaxy, topic=topic) == []
     # ...pero el equipo puede abrir el hilo como cualquier otro.
     assert forum.thread(page["thread_id"])["kind"] == "comments"
 
 
 def test_comment_limits_and_paging(magos, forum):
-    community, ranking = magos
+    galaxy, topic = magos
     fan = enter(forum, FANS[0], NOW)
     with pytest.raises(ForumError) as long:
-        forum.comment(fan, community, ranking, "x" * (COMMENT_MAX + 1), now=NOW)
+        forum.comment(fan, topic, "x" * (COMMENT_MAX + 1), now=NOW)
     assert code(long) == "bad_length"
     with pytest.raises(ForumError) as blank:
-        forum.comment(fan, community, ranking, "   ", now=NOW)
+        forum.comment(fan, topic, "   ", now=NOW)
     assert code(blank) == "bad_length"
 
     # Comentar no gasta el cupo de hilos nuevos (aquí, 1 al día)...
     for n in range(5):
-        forum.comment(fan, community, ranking, f"Comentario {n}", now=NOW + timedelta(seconds=n))
+        forum.comment(fan, topic, f"Comentario {n}", now=NOW + timedelta(seconds=n))
     forum.create_thread(fan, "discussion", "Un hilo", "Sí cabe", now=NOW)
     # ...pero sí el de mensajes (aquí, 6 al día): el hilo de arriba fue el sexto.
     with pytest.raises(ForumError) as limit:
-        forum.comment(fan, community, ranking, "Uno más", now=NOW)
+        forum.comment(fan, topic, "Uno más", now=NOW)
     assert code(limit) == "rate_limited"
 
-    first = forum.comments(community, ranking, limit=2)
+    first = forum.comments(topic, limit=2)
     assert [c["body"] for c in first["comments"]] == ["Comentario 4", "Comentario 3"] and first["more"] is True
-    rest = forum.comments(community, ranking, limit=10, before_id=first["comments"][-1]["id"])
+    rest = forum.comments(topic, limit=10, before_id=first["comments"][-1]["id"])
     assert [c["body"] for c in rest["comments"]] == ["Comentario 2", "Comentario 1", "Comentario 0"]
     assert rest["more"] is False
 
 
-def test_unknown_or_archived_rankings(magos, forum, pool):
-    community, ranking = magos
+def test_unknown_or_archived_topics(magos, forum, pool):
+    galaxy, topic = magos
     fan = enter(forum, FANS[0], NOW)
     with pytest.raises(ForumError) as missing:
-        forum.comments(community, "no-existe")
+        forum.comments("no-existe")
     assert missing.value.status == 404
-    forum.comment(fan, community, ranking, "Antes de la despedida", now=NOW)
+    forum.comment(fan, topic, "Antes de la despedida", now=NOW)
     with pool.connection() as conn:
-        conn.execute("UPDATE topics SET status = 'archived' WHERE slug = %s", (ranking,))
+        conn.execute("UPDATE topics SET status = 'archived' WHERE slug = %s", (topic,))
     with pytest.raises(ForumError) as archived:
-        forum.comment(fan, community, ranking, "Ya no", now=NOW)
+        forum.comment(fan, topic, "Ya no", now=NOW)
     assert code(archived) == "archived"
-    page = forum.comments(community, ranking)
+    page = forum.comments(topic)
     assert page["open"] is False and [c["body"] for c in page["comments"]] == ["Antes de la despedida"]
 
 
 def test_moderating_comments(magos, forum, store):
-    community, ranking = magos
+    galaxy, topic = magos
     admin = enter(forum, ADMIN, NOW)
     forum.set_role(admin, MOD, "moderator", "Ayuda", now=NOW)
     mod = enter(forum, MOD, NOW)
     # Fans con más de una semana y un voto contado: sus reportes cuentan para ocultar.
     fans = [enter(forum, seasoned(store, f), NOW - timedelta(days=8)) for f in FANS]
 
-    keep = forum.comment(fans[0], community, ranking, "Buen ranking", now=NOW)
-    bad = forum.comment(fans[1], community, ranking, "Compra seguidores aquí", now=NOW)
-    thread_id = forum.comments(community, ranking)["thread_id"]
+    keep = forum.comment(fans[0], topic, "Buen ranking", now=NOW)
+    bad = forum.comment(fans[1], topic, "Compra seguidores aquí", now=NOW)
+    thread_id = forum.comments(topic)["thread_id"]
 
     # Se reporta cada comentario, nunca la sección entera.
     with pytest.raises(ForumError) as whole:
@@ -116,12 +116,12 @@ def test_moderating_comments(magos, forum, store):
 
     for fan in fans[2:5]:
         forum.report(fan, "post", bad["id"], "spam", now=NOW)
-    public = {c["id"]: c for c in forum.comments(community, ranking)["comments"]}
+    public = {c["id"]: c for c in forum.comments(topic)["comments"]}
     assert public[bad["id"]]["hidden"] is True and public[bad["id"]]["body"] == ""
     assert public[keep["id"]]["body"] == "Buen ranking"
-    assert forum.comments(community, ranking)["count"] == 1
+    assert forum.comments(topic)["count"] == 1
     # El equipo lo ve completo, con el motivo y los reportes abiertos.
-    seen = {c["id"]: c for c in forum.comments(community, ranking, mod)["comments"]}
+    seen = {c["id"]: c for c in forum.comments(topic, mod)["comments"]}
     assert seen[bad["id"]]["body"] == "Compra seguidores aquí" and seen[bad["id"]]["open_reports"] == 3
     assert any(q["target_id"] == bad["id"] for q in forum.queue(mod, NOW))
     # Lo oculto no se comparte.
@@ -132,26 +132,26 @@ def test_moderating_comments(magos, forum, store):
     # Cerrar la sección: se lee, pero no se comenta.
     forum.moderate(mod, "thread", thread_id, "lock", "Pausa por pleito", now=NOW)
     with pytest.raises(ForumError) as locked:
-        forum.comment(fans[0], community, ranking, "¿Hola?", now=NOW)
+        forum.comment(fans[0], topic, "¿Hola?", now=NOW)
     assert code(locked) == "locked"
-    assert forum.comments(community, ranking)["locked"] is True
+    assert forum.comments(topic)["locked"] is True
     # Ocultar la sección entera: el público ya no ve comentarios ni puede compartirlos.
     forum.moderate(mod, "thread", thread_id, "hide", "Revisión", now=NOW)
-    hidden = forum.comments(community, ranking)
+    hidden = forum.comments(topic)
     assert hidden["hidden"] is True and hidden["comments"] == []
     with pytest.raises(ForumError):
         forum.shared_comment(keep["id"])
-    assert forum.comments(community, ranking, mod)["comments"]
+    assert forum.comments(topic, mod)["comments"]
 
 
 def test_withdrawing_and_sharing_a_comment(magos, forum):
-    community, ranking = magos
+    galaxy, topic = magos
     fan = enter(forum, FANS[0], NOW)
-    c = forum.comment(fan, community, ranking, "Zatanna merece entrar", now=NOW, lang="es")
+    c = forum.comment(fan, topic, "Zatanna merece entrar", now=NOW, lang="es")
     shared = forum.shared_comment(c["id"])
     assert shared["body"] == "Zatanna merece entrar" and shared["author"] == FANS[0]
-    assert shared["ranking"] == {"community": "wizards", "slug": "most-powerful",
-                                 "title": "Which wizard is the most powerful?"}
+    assert shared["topic"] == {"galaxy": "wizards", "slug": "most-powerful",
+                               "title": "Which wizard is the most powerful?"}
 
     # Un mensaje de un hilo normal no es un comentario para compartir.
     thread = forum.create_thread(fan, "discussion", "Otro tema", "Un mensaje", now=NOW)
@@ -159,7 +159,7 @@ def test_withdrawing_and_sharing_a_comment(magos, forum):
         forum.shared_comment(thread["posts"][0]["id"])
 
     forum.delete_own_post(fan, c["id"], now=NOW)
-    page = forum.comments(community, ranking)
+    page = forum.comments(topic)
     assert page["comments"][0]["deleted"] is True and page["comments"][0]["body"] == ""
     assert page["count"] == 0
     with pytest.raises(ForumError):
@@ -167,22 +167,22 @@ def test_withdrawing_and_sharing_a_comment(magos, forum):
 
 
 def test_the_comments_api(store, magos, forum):
-    community, ranking = magos
+    galaxy, topic = magos
     client = TestClient(create_app(store, forum=forum))
-    url = f"/foro/rankings/{community}/{ranking}/comentarios"
+    url = f"/jury-room/topics/{topic}/comments"
     assert client.get(url).json()["comments"] == []
     denied = client.post(url, json={"body": "Sin wallet"})
     assert denied.status_code == 401 and denied.json()["error"] == "login_required"
 
-    token = client.post("/foro/entrar/practica", json={"address": PRACTICE}).json()["token"]
+    token = client.post("/jury-room/sign-in/practice", json={"address": PRACTICE}).json()["token"]
     headers = {"Authorization": f"Bearer {token}"}
     made = client.post(url, headers=headers, json={"body": "Hola desde la API", "lang": "es"})
     assert made.status_code == 200 and made.json()["mine"] is True
     page = client.get(url, headers=headers).json()
     assert page["count"] == 1 and page["comments"][0]["mine"] is True
-    assert page["ranking"]["title"] == "Which wizard is the most powerful?"
+    assert page["topic"]["title"] == "Which wizard is the most powerful?"
 
-    shared = client.get(f"/foro/comentarios/{made.json()['id']}")
+    shared = client.get(f"/jury-room/comments/{made.json()['id']}")
     assert shared.status_code == 200 and shared.json()["body"] == "Hola desde la API"
-    assert client.get("/foro/comentarios/999999").status_code == 404
-    assert client.get(f"/foro/rankings/{community}/no-existe/comentarios").status_code == 404
+    assert client.get("/jury-room/comments/999999").status_code == 404
+    assert client.get(f"/jury-room/topics/no-existe/comments").status_code == 404

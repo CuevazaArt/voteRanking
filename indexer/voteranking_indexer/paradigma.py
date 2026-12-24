@@ -51,8 +51,8 @@ SEASONS_AHEAD = 4
 # El ranking general de la portada: los fans votan qué tema les importa más.
 # El fundador eligió (14 de diciembre de 2026) esta forma ("B") para empezar,
 # con etapas hacia un "campeón de campeones" ("C") temporada por temporada.
-GENERAL_COMMUNITY = "voteranking"
-GENERAL_RANKING = "grand-ranking"
+SITE_GALAXY = "voteranking"
+GRAND_RANKING = "grand-ranking"
 # Puntaje de tendencia del carrusel. Cada voto suma 1 y cada fan distinto
 # suma TREND_FAN_WEIGHT; todo pierde la mitad cada TREND_HALF_LIFE_HOURS.
 # Un cambio de líder en las últimas 24 horas multiplica por
@@ -118,7 +118,7 @@ def describe(move_cooldown_seconds: int, max_paid_votes: int = MAX_PAID_VOTES,
         "season_months": SEASON_MONTHS,
         "first_season_starts_at": FIRST_SEASON_STARTS_AT,
         "move_cooldown_seconds": move_cooldown_seconds,
-        "new_member_round": {"when": "season_start", "nomination_days": NEW_MEMBER_ROUND_DAYS,
+        "new_member_round": {"when": "season_start", "proposal_days": NEW_MEMBER_ROUND_DAYS,
                              "curation_days": CURATION_DAYS},
         "cost_formula": "quadratic",
         "max_paid_votes": max_paid_votes,

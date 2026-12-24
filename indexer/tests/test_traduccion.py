@@ -102,13 +102,13 @@ def test_catalog_content_is_english_unless_the_catalog_says_otherwise(pool, mago
         assert conn.execute("SELECT lang FROM topics").fetchone()["lang"] == "en"
         assert {r["lang"] for r in conn.execute("SELECT lang FROM nodes")} == {"en"}
         # Un catálogo escrito en español lo declara, y así se guarda.
-        load(conn, {"lang": "es", "nodes": [{"kind": "comunidad", "slug": "dragones", "name": "Dragones"}],
-                            "rankings": [{"community": "dragones", "slug": "mas-sabio",
-                                          "title": "¿Qué dragón es el más sabio?"}]})
+        load(conn, {"lang": "es", "nodes": [{"kind": "galaxy", "slug": "dragones", "name": "Dragones"}],
+                            "topics": [{"galaxy": "dragones", "slug": "mas-sabio",
+                                        "title": "¿Qué dragón es el más sabio?"}]})
         assert conn.execute("SELECT lang FROM nodes WHERE slug = 'dragones'").fetchone()["lang"] == "es"
         assert conn.execute("SELECT lang FROM topics WHERE slug = 'mas-sabio'").fetchone()["lang"] == "es"
         # Lo que se crea sin decir el idioma queda en inglés (migración 0013).
-        conn.execute("INSERT INTO nodes (kind, slug, name) VALUES ('candidato', 'sin-idioma', 'x')")
+        conn.execute("INSERT INTO nodes (kind, slug, name) VALUES ('candidate', 'sin-idioma', 'x')")
         assert conn.execute("SELECT lang FROM nodes WHERE slug = 'sin-idioma'").fetchone()["lang"] == "en"
     with pytest.raises(ValueError):
         catalog.catalog_lang({"lang": "fr"})
@@ -164,11 +164,11 @@ def test_founding_catalogs_carry_their_translations(pool, tr):
 def test_localize_marks_machine_and_reviewed(pool, tr, forum, magos):
     tr.load([{"source": TITLE, "lang": "es", "text": ES},
              {"source": "Merlin", "lang": "ja", "text": "マーリン"}])
-    data = [{"title": TITLE, "slug": "most-powerful", "community": {"name": "Wizards"}}]
+    data = [{"title": TITLE, "slug": "most-powerful", "galaxy": {"name": "Wizards"}}]
     out = tr.localize(data, "es")
     assert out[0]["title"] == ES
     assert out[0]["i18n"] == {"title": "auto"}
-    assert out[0]["slug"] == "most-powerful" and "i18n" not in out[0]["community"]
+    assert out[0]["slug"] == "most-powerful" and "i18n" not in out[0]["galaxy"]
     assert data[0]["title"] == TITLE, "no toca el original"
     assert tr.localize(data, "fr") is data and tr.localize(data, None) is data
     # Sin traducción, el texto queda en inglés y lo dice, para el atributo lang.
@@ -192,7 +192,7 @@ def test_catalog_table_is_cached_for_a_minute(pool, tr, clock, magos):
     assert tr.localize({"title": TITLE}, "es")["title"] == "Magos"
 
 
-def test_search_finds_english_ranking_by_its_translation(tr, magos):
+def test_search_finds_english_topic_by_its_translation(tr, magos):
     tr.load([{"source": TITLE, "lang": "es", "text": ES}])
     assert tr.search_sources("MAGO", "es") == [TITLE]
     assert tr.search_sources("m", "es") == []
@@ -219,7 +219,7 @@ def test_review_list_and_save(pool, tr, forum, magos):
     assert review["counts"]["draft"] == 1
     assert review["counts"]["total"] == review["counts"]["missing"] + 1
     item = next(i for i in review["items"] if i["source"] == TITLE)
-    assert item["status"] == "draft" and item["origin"] == "machine" and "ranking" in item["places"]
+    assert item["status"] == "draft" and item["origin"] == "machine" and "topic" in item["places"]
     assert all(i["status"] == "draft" for i in tr.review_list(ana, "es", "draft")["items"])
     assert all(i["status"] != "reviewed" for i in tr.review_list(ana, "es", "pending")["items"])
 
@@ -276,7 +276,7 @@ def test_forum_post_has_language_and_translates_once(pool, tr, fake, forum):
     assert tr.forum("thread", thread["id"], "ja")["text"] == "[ja] Hola a todos"
 
     with pytest.raises(ForumError) as err:
-        tr.forum("ranking", 1, "en")
+        tr.forum("topic", 1, "en")
     assert code(err) == "bad_kind"
     with pytest.raises(ForumError) as err:
         tr.forum("post", 99999, "en")
@@ -385,7 +385,7 @@ def test_settings_turn_translation_off_without_key(monkeypatch):
     monkeypatch.setenv("VR_TRADUCIR_POR_DIA", "7")
     assert Settings.from_env().translate_limits().per_visitor_day == 7
     assert "clave" not in repr(Settings(project_account="r", xrpl_url="", cost_unit_drops=1, poll_seconds=5,
-                                     translate_key="clave-secreta"))
+                                        translate_key="clave-secreta"))
 
 
 # ================= Por HTTP =================
@@ -398,21 +398,21 @@ def client(store, forum, tr):
 
 def test_http_catalog_follows_lang(client, tr, magos):
     tr.load([{"source": TITLE, "lang": "es", "text": ES}])
-    spanish = client.get("/rankings", params={"lang": "es"}).json()
-    english = client.get("/rankings").json()
+    spanish = client.get("/topics", params={"lang": "es"}).json()
+    english = client.get("/topics").json()
     assert TITLE in str(english) and ES not in str(english)
     assert ES in str(spanish) and "'auto'" in str(spanish)
-    found = client.get("/search", params={"q": "mago", "lang": "es"}).json()
+    found = client.get("/search", params={"v": "2", "q": "mago", "lang": "es"}).json()
     assert ES in str(found)
-    assert client.get("/foro/config").json()["translation"] is True
+    assert client.get("/jury-room/config").json()["translation"] is True
 
 
 def test_http_forum_translate(client, forum):
     author = enter(forum, FAN)
     thread = forum.create_thread(author, "discussion", "Hola a todos", "¿Quién gana?")
     post = forum.thread(thread["id"])["posts"][0]["id"]
-    res = client.post("/foro/traducir", json={"target_kind": "post", "target_id": post, "lang": "ko"},
+    res = client.post("/jury-room/translate", json={"target_kind": "post", "target_id": post, "lang": "ko"},
                       headers={"x-vr-visitante": "1.2.3.4"})
     assert res.status_code == 200 and res.json()["text"] == "[ko] ¿Quién gana?"
-    assert client.post("/foro/traducir", json={"target_kind": "post", "target_id": post, "lang": "xx"}).status_code == 422
-    assert client.get("/foro/traducciones", params={"lang": "en"}).status_code == 401
+    assert client.post("/jury-room/translate", json={"target_kind": "post", "target_id": post, "lang": "xx"}).status_code == 422
+    assert client.get("/jury-room/translations", params={"lang": "en"}).status_code == 401

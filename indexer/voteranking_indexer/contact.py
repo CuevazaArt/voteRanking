@@ -145,7 +145,7 @@ class Contact:
         if len(email) > 254 or not _EMAIL.match(email):
             raise ForumError(422, "bad_email", "That doesn't look like an email address. Check it.")
         if reason == "takedown" and not 5 <= len(content_ref) <= 500:
-            raise ForumError(422, "bad_content", "Say which content you want removed: its link, or the ranking and the candidate")
+            raise ForumError(422, "bad_content", "Say which content you want removed: its link, or the topic and the candidate")
         if reason != "takedown":
             content_ref = ""
         if len(body) > 4000:

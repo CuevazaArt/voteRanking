@@ -325,36 +325,36 @@ def client(store, forum, pool):
 
 
 def payload(client, **changes) -> dict:
-    ticket = client.get("/foro/contacto/boleto").json()
+    ticket = client.get("/jury-room/contact/ticket").json()
     assert ticket["min_seconds"] == 0 and "privacy" in ticket["reasons"] and ticket["expires_at"].endswith("Z")
     return {"ticket": ticket["ticket"], "reason": "support", "name": "Ana Pérez", "email": "ana@ejemplo.org",
             "body": MENSAJE, "confirmed": True, "lang": "es", **changes}
 
 
 def test_sending_over_http(client, forum):
-    res = client.post("/foro/contacto", json=payload(client), headers={"X-VR-Visitante": "203.0.113.7"})
+    res = client.post("/jury-room/contact", json=payload(client), headers={"X-VR-Visitante": "203.0.113.7"})
     assert res.status_code == 200 and res.json()["folio"].startswith("VR-")
-    res = client.post("/foro/contacto", json=payload(client, website="x"))
+    res = client.post("/jury-room/contact", json=payload(client, website="x"))
     assert (res.status_code, res.json()["error"]) == (422, "trap")
-    res = client.post("/foro/contacto", json=payload(client, email="nada"))
+    res = client.post("/jury-room/contact", json=payload(client, email="nada"))
     assert (res.status_code, res.json()["error"]) == (422, "bad_email")
-    assert client.post("/foro/contacto", json={"reason": "support"}).status_code == 422  # faltan campos
+    assert client.post("/jury-room/contact", json={"reason": "support"}).status_code == 422  # faltan campos
 
-    assert client.get("/foro/contacto/bandeja").status_code == 401
+    assert client.get("/jury-room/contact/inbox").status_code == 401
     admin = {"Authorization": f"Bearer {enter(forum, ADMIN)['token']}"}
     fan = {"Authorization": f"Bearer {enter(forum, FAN)['token']}"}
-    assert client.get("/foro/contacto/bandeja", headers=fan).status_code == 403
-    box = client.get("/foro/contacto/bandeja", headers=admin).json()
+    assert client.get("/jury-room/contact/inbox", headers=fan).status_code == 403
+    box = client.get("/jury-room/contact/inbox", headers=admin).json()
     assert box["counts"]["new"] == 1 and box["messages"][0]["lang"] == "es"
     message_id = box["messages"][0]["id"]
-    assert client.post(f"/foro/contacto/bandeja/{message_id}", json={"status": "attended"}, headers=fan).status_code == 403
-    res = client.post(f"/foro/contacto/bandeja/{message_id}", json={"status": "attended"}, headers=admin)
+    assert client.post(f"/jury-room/contact/inbox/{message_id}", json={"status": "attended"}, headers=fan).status_code == 403
+    res = client.post(f"/jury-room/contact/inbox/{message_id}", json={"status": "attended"}, headers=admin)
     assert res.json()["status"] == "attended"
-    assert client.post(f"/foro/contacto/bandeja/{message_id}", json={"status": "leido"}, headers=admin).status_code == 422
+    assert client.post(f"/jury-room/contact/inbox/{message_id}", json={"status": "leido"}, headers=admin).status_code == 422
 
 
 def test_other_sites_cannot_send_from_a_browser(client):
-    res = client.options("/foro/contacto", headers={
+    res = client.options("/jury-room/contact", headers={
         "Origin": "https://otro.example", "Access-Control-Request-Method": "POST"})
     assert res.status_code == 400
 

@@ -26,20 +26,20 @@ def settings(**changes) -> Settings:
 
 def test_with_a_key_writes_need_the_bridge(store, forum):  # noqa: F811
     client = TestClient(create_app(store, settings(bridge_key=KEY), forum))
-    direct = client.post("/foro/entrar/practica", json={"address": PRACTICE})
+    direct = client.post("/jury-room/sign-in/practice", json={"address": PRACTICE})
     assert (direct.status_code, direct.json()["error"]) == (403, "bridge_only")
-    wrong = client.post("/foro/entrar/practica", json={"address": PRACTICE}, headers={"X-VR-Puente": "otra"})
+    wrong = client.post("/jury-room/sign-in/practice", json={"address": PRACTICE}, headers={"X-VR-Puente": "otra"})
     assert wrong.status_code == 403
-    ok = client.post("/foro/entrar/practica", json={"address": PRACTICE}, headers=BRIDGE)
+    ok = client.post("/jury-room/sign-in/practice", json={"address": PRACTICE}, headers=BRIDGE)
     assert ok.status_code == 200 and ok.json()["token"]
     # Leer sigue abierto para todos.
-    assert client.get("/foro/yo").status_code == 200
-    assert client.get("/rankings").status_code == 200
+    assert client.get("/jury-room/me").status_code == 200
+    assert client.get("/topics").status_code == 200
 
 
 def test_without_a_key_writes_work_as_before(store, forum):  # noqa: F811
     client = TestClient(create_app(store, settings(), forum))
-    assert client.post("/foro/entrar/practica", json={"address": PRACTICE}).status_code == 200
+    assert client.post("/jury-room/sign-in/practice", json={"address": PRACTICE}).status_code == 200
 
 
 def test_each_visitor_has_a_limit_of_challenges(store, forum, monkeypatch):  # noqa: F811
@@ -48,12 +48,12 @@ def test_each_visitor_has_a_limit_of_challenges(store, forum, monkeypatch):  # n
     ana = {**BRIDGE, "X-VR-Visitante": "203.0.113.7"}
     luis = {**BRIDGE, "X-VR-Visitante": "198.51.100.1"}
     for _ in range(3):
-        assert client.post("/foro/entrar/reto", json={"address": PRACTICE}, headers=ana).status_code != 429
-    blocked = client.post("/foro/entrar/reto", json={"address": PRACTICE}, headers=ana)
+        assert client.post("/jury-room/sign-in/challenge", json={"address": PRACTICE}, headers=ana).status_code != 429
+    blocked = client.post("/jury-room/sign-in/challenge", json={"address": PRACTICE}, headers=ana)
     assert (blocked.status_code, blocked.json()["error"]) == (429, "rate_limited")
     assert blocked.headers["Retry-After"]
     # Otra persona no paga por la primera.
-    assert client.post("/foro/entrar/reto", json={"address": PRACTICE}, headers=luis).status_code != 429
+    assert client.post("/jury-room/sign-in/challenge", json={"address": PRACTICE}, headers=luis).status_code != 429
 
 
 def test_the_bridge_says_which_site_the_challenge_names(store, forum):  # noqa: F811
@@ -64,7 +64,7 @@ def test_the_bridge_says_which_site_the_challenge_names(store, forum):  # noqa: 
     for site, named in (("voteranking.app", "voteranking.app"), ("voteranking.vercel.app", "voteranking.vercel.app"),
                         ("evil.example", "voteranking.app"), (None, "voteranking.app")):
         headers = {**BRIDGE, **({"X-VR-Sitio": site} if site else {})}
-        res = client.post("/foro/entrar/reto", json={"address": address}, headers=headers)
+        res = client.post("/jury-room/sign-in/challenge", json={"address": address}, headers=headers)
         assert f"Site: {named}" in res.json()["message"].split("\n")
 
 
