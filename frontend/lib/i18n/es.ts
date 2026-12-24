@@ -2377,7 +2377,7 @@ export const ES = {
       /** La invitación a dar una razón por su favorito en la Sala del jurado (components/InvitacionAlJurado.tsx). */
       jurado: {
         titulo: (nombre: string) => `¿Por qué ${nombre}?`,
-        entrada: "Tu voto dice quién. Una buena razón dice por qué, y puede convencer a otros fans.",
+        entrada: "Tu voto dice cuál es tu favorito. Una buena razón dice por qué, y puede convencer a otros fans.",
         consejos: [
           "Di qué lo hace el mejor, con un ejemplo.",
           "Compáralo con su rival más cercano.",
