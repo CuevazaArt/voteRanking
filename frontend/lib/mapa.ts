@@ -23,7 +23,11 @@ const TEMAS_POR_GALAXIA = 12;
 const CON_SEGUNDO_ANILLO = 14;
 const HIJOS_EN_TOTAL = 60;
 
-type Ficha = { id: string; kind: string; slug: string; nombre: string; galaxia?: string };
+type Ficha = {
+  id: string; kind: string; slug: string; nombre: string; galaxia?: string;
+  /** Solo en temas: si hoy reciben votos (una propuesta todavía no). */
+  seVota?: boolean;
+};
 export type RedPreparada = {
   fichas: Map<string, Ficha>;
   /** id -> sus relaciones (la misma relación está en sus dos extremos). */
@@ -76,10 +80,12 @@ export type Pedido = {
   brillo?: ReadonlyMap<string, number>;
 };
 
+const SE_VOTA = new Set(["voting", "consolidated"]);
+
 export function prepararRed(red: Network): RedPreparada {
   const fichas = new Map<string, Ficha>();
   for (const n of red.nodes) fichas.set(n.id, { id: n.id, kind: n.kind, slug: n.slug, nombre: n.name });
-  for (const r of red.topics) fichas.set(r.id, { id: r.id, kind: "topic", slug: r.slug, nombre: r.title, galaxia: r.galaxy });
+  for (const r of red.topics) fichas.set(r.id, { id: r.id, kind: "topic", slug: r.slug, nombre: r.title, galaxia: r.galaxy, seVota: SE_VOTA.has(r.status) });
   const vecinos = new Map<string, NetworkEdge[]>();
   const unir = (e: NetworkEdge) => {
     for (const id of [e.source, e.target]) {
@@ -119,6 +125,16 @@ export function unidosA(red: RedPreparada, id: string): string[] {
   return [...new Set((red.vecinos.get(id) ?? []).map((e) => otro(e, id)))];
 }
 
+/**
+ * Dónde se vota por algo: los temas en los que compite y, si es un tema, él mismo.
+ * No mira los filtros del mapa: votar está a la mano aunque los temas estén ocultos.
+ */
+export function dondeSeVota(red: RedPreparada, id: string, actividad: ReadonlyMap<string, number> = new Map()): Ficha[] {
+  const temas = [id, ...(red.vecinos.get(id) ?? []).filter((e) => e.type === "competes-in" && e.source === id).map((e) => e.target)];
+  return [...new Set(temas)].map((t) => red.fichas.get(t)).filter((f): f is Ficha => Boolean(f?.seVota))
+    .sort((a, b) => (actividad.get(b.id) ?? 0) - (actividad.get(a.id) ?? 0) || (a.nombre < b.nombre ? -1 : 1));
+}
+
 /** La parte de la red que se mira ahora. */
 export function verRed(red: RedPreparada, pedido: Pedido = {}): Vista {
   const actividad = pedido.actividad ?? new Map<string, number>();
@@ -129,7 +145,7 @@ export function verRed(red: RedPreparada, pedido: Pedido = {}): Vista {
   const luzDe = (id: string) => pedido.brillo?.get(id) ?? 0;
   const masLuz = Math.max(1, ...(pedido.brillo?.values() ?? []));
   const nodo = (id: string, anillo: 0 | 1 | 2, padre?: string): NodoDeVista => {
-    const f = red.fichas.get(id)!;
+    const { seVota: _, ...f } = red.fichas.get(id)!;
     const color = red.colores[f.kind === "galaxy" ? f.slug : f.galaxia ?? ""];
     return {
       ...f, ...(color ? { color } : {}), anillo, enlaces: enlaces(id),

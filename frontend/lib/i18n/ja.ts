@@ -520,6 +520,8 @@ export const JA: Textos = {
       anteriores: "前へ",
       siguientes: "次へ",
       abrirTema: "このテーマを開く",
+      votarAqui: "このテーマで投票する",
+      votarEn: (tema: string) => `投票する：${tema}`,
       verDondeCompite: "参加中のテーマと順位を見る",
       votosRecientes: (n: number) => `この7日間で${votos(n)}`,
       enlaces: (n: number) => `関係${cuenta(n, "件")}`,
