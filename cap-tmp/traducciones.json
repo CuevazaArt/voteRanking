@@ -1,0 +1,222 @@
+{
+ "model": "captura",
+ "source_lang": "en",
+ "reviewed": {
+  "es": "staff"
+ },
+ "texts": {
+  "Science and the cosmos": {
+   "es": "Ciencia y cosmos"
+  },
+  "Nature": {
+   "es": "Naturaleza"
+  },
+  "Flavors": {
+   "es": "Sabores"
+  },
+  "Beauty": {
+   "es": "Belleza"
+  },
+  "Intelligence": {
+   "es": "Inteligencia"
+  },
+  "Chemistry": {
+   "es": "Química"
+  },
+  "Astronomy": {
+   "es": "Astronomía"
+  },
+  "Traditional cooking": {
+   "es": "Cocina tradicional"
+  },
+  "Desserts": {
+   "es": "Postres"
+  },
+  "Fruits": {
+   "es": "Frutas"
+  },
+  "What is the most fascinating planet?": {
+   "es": "¿Cuál es el planeta más fascinante?"
+  },
+  "Our neighbors around the Sun, each with a temperament of its own. Which world would you visit first?": {
+   "es": "Nuestros vecinos alrededor del Sol, cada uno con su temperamento. ¿A qué mundo irías primero?"
+  },
+  "Mercury (planet)": {
+   "es": "Mercurio (planeta)"
+  },
+  "Earth": {
+   "es": "La Tierra"
+  },
+  "Mars": {
+   "es": "Marte"
+  },
+  "Jupiter": {
+   "es": "Júpiter"
+  },
+  "Saturn": {
+   "es": "Saturno"
+  },
+  "Uranus": {
+   "es": "Urano"
+  },
+  "Neptune": {
+   "es": "Neptuno"
+  },
+  "Pluto (dwarf planet)": {
+   "es": "Plutón (planeta enano)"
+  },
+  "What is the loveliest sight in the night sky?": {
+   "es": "¿Cuál es la figura más bella del cielo nocturno?"
+  },
+  "Orion": {
+   "es": "Orión"
+  },
+  "The Big Dipper": {
+   "es": "La Osa Mayor"
+  },
+  "Cassiopeia": {
+   "es": "Casiopea"
+  },
+  "Scorpius": {
+   "es": "Escorpio"
+  },
+  "The Southern Cross": {
+   "es": "La Cruz del Sur"
+  },
+  "The Pleiades": {
+   "es": "Las Pléyades"
+  },
+  "The Milky Way": {
+   "es": "La Vía Láctea"
+  },
+  "What is the most fascinating element?": {
+   "es": "¿Cuál es el elemento más fascinante?"
+  },
+  "Hydrogen": {
+   "es": "Hidrógeno"
+  },
+  "Helium": {
+   "es": "Helio"
+  },
+  "Carbon": {
+   "es": "Carbono"
+  },
+  "Oxygen": {
+   "es": "Oxígeno"
+  },
+  "Iron": {
+   "es": "Hierro"
+  },
+  "Gold": {
+   "es": "Oro"
+  },
+  "Silver": {
+   "es": "Plata"
+  },
+  "What is the most amazing animal?": {
+   "es": "¿Cuál es el animal más asombroso?"
+  },
+  "Claws, wings, tentacles and talents that defy belief. Vote for the animal that makes your jaw drop.": {
+   "es": "Garras, alas, tentáculos y talentos increíbles. Vota por el animal que más te deja con la boca abierta."
+  },
+  "Axolotl": {
+   "es": "Ajolote"
+  },
+  "Octopus": {
+   "es": "Pulpo"
+  },
+  "Hummingbird": {
+   "es": "Colibrí"
+  },
+  "Tardigrade": {
+   "es": "Tardígrado"
+  },
+  "Blue whale": {
+   "es": "Ballena azul"
+  },
+  "Raven": {
+   "es": "Cuervo"
+  },
+  "Elephant": {
+   "es": "Elefante"
+  },
+  "What is the most beautiful animal?": {
+   "es": "¿Cuál es el animal más bello?"
+  },
+  "What is the most intelligent animal?": {
+   "es": "¿Cuál es el animal más inteligente?"
+  },
+  "What is the most beautiful flower?": {
+   "es": "¿Cuál es la flor más bella?"
+  },
+  "Mexican marigold": {
+   "es": "Cempasúchil"
+  },
+  "Dahlia": {
+   "es": "Dalia"
+  },
+  "Rose": {
+   "es": "Rosa"
+  },
+  "Sunflower": {
+   "es": "Girasol"
+  },
+  "Lotus flower": {
+   "es": "Flor de loto"
+  },
+  "Orchid": {
+   "es": "Orquídea"
+  },
+  "What is the most majestic tree?": {
+   "es": "¿Cuál es el árbol más majestuoso?"
+  },
+  "Montezuma cypress": {
+   "es": "Ahuehuete"
+  },
+  "Sequoia": {
+   "es": "Secuoya"
+  },
+  "Oak": {
+   "es": "Roble"
+  },
+  "What is the best fruit?": {
+   "es": "¿Cuál es la mejor fruta?"
+  },
+  "Avocado": {
+   "es": "Aguacate"
+  },
+  "Strawberry": {
+   "es": "Fresa"
+  },
+  "Banana": {
+   "es": "Plátano"
+  },
+  "Watermelon": {
+   "es": "Sandía"
+  },
+  "Pineapple": {
+   "es": "Piña"
+  },
+  "What is the best dessert?": {
+   "es": "¿Cuál es el mejor postre?"
+  },
+  "Rice pudding": {
+   "es": "Arroz con leche"
+  },
+  "Tiramisu": {
+   "es": "Tiramisú"
+  },
+  "Ice cream": {
+   "es": "Helado"
+  },
+  "What is the most iconic traditional dish?": {
+   "es": "¿Cuál es el platillo tradicional más emblemático?"
+  },
+  "The ranking of rankings: every topic holds its own ranking, and here the topics compete with each other for the season.": {
+   "es": "El ranking de rankings: cada tema lleva dentro su propio ranking, y aquí compiten entre sí por la temporada."
+  },
+  "What topic matters most to you?": {
+   "es": "¿Qué tema te importa más?"
+  }
+ }
+}

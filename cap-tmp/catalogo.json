@@ -1,0 +1,952 @@
+{
+ "lang": "en",
+ "nodes": [
+  {
+   "kind": "comunidad",
+   "slug": "voteranking",
+   "name": "voteRanking"
+  },
+  {
+   "kind": "comunidad",
+   "slug": "science",
+   "name": "Science and the cosmos"
+  },
+  {
+   "kind": "comunidad",
+   "slug": "nature",
+   "name": "Nature"
+  },
+  {
+   "kind": "comunidad",
+   "slug": "flavors",
+   "name": "Flavors"
+  },
+  {
+   "kind": "dimension",
+   "slug": "beauty",
+   "name": "Beauty"
+  },
+  {
+   "kind": "dimension",
+   "slug": "intelligence",
+   "name": "Intelligence"
+  },
+  {
+   "kind": "categoria",
+   "slug": "chemistry",
+   "name": "Chemistry"
+  },
+  {
+   "kind": "categoria",
+   "slug": "astronomy",
+   "name": "Astronomy"
+  },
+  {
+   "kind": "categoria",
+   "slug": "fauna",
+   "name": "Fauna"
+  },
+  {
+   "kind": "categoria",
+   "slug": "flora",
+   "name": "Flora"
+  },
+  {
+   "kind": "categoria",
+   "slug": "traditional-cooking",
+   "name": "Traditional cooking"
+  },
+  {
+   "kind": "categoria",
+   "slug": "desserts",
+   "name": "Desserts"
+  },
+  {
+   "kind": "categoria",
+   "slug": "fruits",
+   "name": "Fruits"
+  },
+  {
+   "kind": "candidato",
+   "slug": "mercury-planet",
+   "name": "Mercury (planet)"
+  },
+  {
+   "kind": "candidato",
+   "slug": "venus",
+   "name": "Venus"
+  },
+  {
+   "kind": "candidato",
+   "slug": "earth",
+   "name": "Earth"
+  },
+  {
+   "kind": "candidato",
+   "slug": "mars",
+   "name": "Mars"
+  },
+  {
+   "kind": "candidato",
+   "slug": "jupiter",
+   "name": "Jupiter"
+  },
+  {
+   "kind": "candidato",
+   "slug": "saturn",
+   "name": "Saturn"
+  },
+  {
+   "kind": "candidato",
+   "slug": "uranus",
+   "name": "Uranus"
+  },
+  {
+   "kind": "candidato",
+   "slug": "neptune",
+   "name": "Neptune"
+  },
+  {
+   "kind": "candidato",
+   "slug": "pluto",
+   "name": "Pluto (dwarf planet)"
+  },
+  {
+   "kind": "candidato",
+   "slug": "orion",
+   "name": "Orion"
+  },
+  {
+   "kind": "candidato",
+   "slug": "big-dipper",
+   "name": "The Big Dipper"
+  },
+  {
+   "kind": "candidato",
+   "slug": "cassiopeia",
+   "name": "Cassiopeia"
+  },
+  {
+   "kind": "candidato",
+   "slug": "scorpius",
+   "name": "Scorpius"
+  },
+  {
+   "kind": "candidato",
+   "slug": "southern-cross",
+   "name": "The Southern Cross"
+  },
+  {
+   "kind": "candidato",
+   "slug": "pleiades",
+   "name": "The Pleiades"
+  },
+  {
+   "kind": "candidato",
+   "slug": "milky-way",
+   "name": "The Milky Way"
+  },
+  {
+   "kind": "candidato",
+   "slug": "hydrogen",
+   "name": "Hydrogen"
+  },
+  {
+   "kind": "candidato",
+   "slug": "helium",
+   "name": "Helium"
+  },
+  {
+   "kind": "candidato",
+   "slug": "carbon",
+   "name": "Carbon"
+  },
+  {
+   "kind": "candidato",
+   "slug": "oxygen",
+   "name": "Oxygen"
+  },
+  {
+   "kind": "candidato",
+   "slug": "iron",
+   "name": "Iron"
+  },
+  {
+   "kind": "candidato",
+   "slug": "gold",
+   "name": "Gold"
+  },
+  {
+   "kind": "candidato",
+   "slug": "silver",
+   "name": "Silver"
+  },
+  {
+   "kind": "candidato",
+   "slug": "axolotl",
+   "name": "Axolotl"
+  },
+  {
+   "kind": "candidato",
+   "slug": "octopus",
+   "name": "Octopus"
+  },
+  {
+   "kind": "candidato",
+   "slug": "hummingbird",
+   "name": "Hummingbird"
+  },
+  {
+   "kind": "candidato",
+   "slug": "tardigrade",
+   "name": "Tardigrade"
+  },
+  {
+   "kind": "candidato",
+   "slug": "blue-whale",
+   "name": "Blue whale"
+  },
+  {
+   "kind": "candidato",
+   "slug": "jaguar",
+   "name": "Jaguar"
+  },
+  {
+   "kind": "candidato",
+   "slug": "raven",
+   "name": "Raven"
+  },
+  {
+   "kind": "candidato",
+   "slug": "elephant",
+   "name": "Elephant"
+  },
+  {
+   "kind": "candidato",
+   "slug": "mexican-marigold",
+   "name": "Mexican marigold"
+  },
+  {
+   "kind": "candidato",
+   "slug": "dahlia",
+   "name": "Dahlia"
+  },
+  {
+   "kind": "candidato",
+   "slug": "rose",
+   "name": "Rose"
+  },
+  {
+   "kind": "candidato",
+   "slug": "sunflower",
+   "name": "Sunflower"
+  },
+  {
+   "kind": "candidato",
+   "slug": "lotus-flower",
+   "name": "Lotus flower"
+  },
+  {
+   "kind": "candidato",
+   "slug": "orchid",
+   "name": "Orchid"
+  },
+  {
+   "kind": "candidato",
+   "slug": "montezuma-cypress",
+   "name": "Montezuma cypress"
+  },
+  {
+   "kind": "candidato",
+   "slug": "ceiba",
+   "name": "Ceiba"
+  },
+  {
+   "kind": "candidato",
+   "slug": "sequoia",
+   "name": "Sequoia"
+  },
+  {
+   "kind": "candidato",
+   "slug": "baobab",
+   "name": "Baobab"
+  },
+  {
+   "kind": "candidato",
+   "slug": "jacaranda",
+   "name": "Jacaranda"
+  },
+  {
+   "kind": "candidato",
+   "slug": "oak",
+   "name": "Oak"
+  },
+  {
+   "kind": "candidato",
+   "slug": "mango",
+   "name": "Mango"
+  },
+  {
+   "kind": "candidato",
+   "slug": "avocado",
+   "name": "Avocado"
+  },
+  {
+   "kind": "candidato",
+   "slug": "strawberry",
+   "name": "Strawberry"
+  },
+  {
+   "kind": "candidato",
+   "slug": "banana",
+   "name": "Banana"
+  },
+  {
+   "kind": "candidato",
+   "slug": "watermelon",
+   "name": "Watermelon"
+  },
+  {
+   "kind": "candidato",
+   "slug": "pineapple",
+   "name": "Pineapple"
+  },
+  {
+   "kind": "candidato",
+   "slug": "flan",
+   "name": "Flan"
+  },
+  {
+   "kind": "candidato",
+   "slug": "churros",
+   "name": "Churros"
+  },
+  {
+   "kind": "candidato",
+   "slug": "rice-pudding",
+   "name": "Rice pudding"
+  },
+  {
+   "kind": "candidato",
+   "slug": "baklava",
+   "name": "Baklava"
+  },
+  {
+   "kind": "candidato",
+   "slug": "tiramisu",
+   "name": "Tiramisu"
+  },
+  {
+   "kind": "candidato",
+   "slug": "ice-cream",
+   "name": "Ice cream"
+  },
+  {
+   "kind": "candidato",
+   "slug": "mole",
+   "name": "Mole"
+  },
+  {
+   "kind": "candidato",
+   "slug": "tacos-al-pastor",
+   "name": "Tacos al pastor"
+  },
+  {
+   "kind": "candidato",
+   "slug": "pozole",
+   "name": "Pozole"
+  },
+  {
+   "kind": "candidato",
+   "slug": "paella",
+   "name": "Paella"
+  },
+  {
+   "kind": "candidato",
+   "slug": "ramen",
+   "name": "Ramen"
+  },
+  {
+   "kind": "candidato",
+   "slug": "ceviche",
+   "name": "Ceviche"
+  }
+ ],
+ "edges": [
+  {
+   "type": "pertenece-a",
+   "from": "chemistry",
+   "to": "science"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "astronomy",
+   "to": "science"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "fauna",
+   "to": "nature"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "flora",
+   "to": "nature"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "traditional-cooking",
+   "to": "flavors"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "desserts",
+   "to": "flavors"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "fruits",
+   "to": "flavors"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mercury-planet",
+   "to": "astronomy"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "venus",
+   "to": "astronomy"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "earth",
+   "to": "astronomy"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mars",
+   "to": "astronomy"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "jupiter",
+   "to": "astronomy"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "saturn",
+   "to": "astronomy"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "uranus",
+   "to": "astronomy"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "neptune",
+   "to": "astronomy"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pluto",
+   "to": "astronomy"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "orion",
+   "to": "astronomy"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "big-dipper",
+   "to": "astronomy"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cassiopeia",
+   "to": "astronomy"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "scorpius",
+   "to": "astronomy"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "southern-cross",
+   "to": "astronomy"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pleiades",
+   "to": "astronomy"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "milky-way",
+   "to": "astronomy"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "hydrogen",
+   "to": "chemistry"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "helium",
+   "to": "chemistry"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "carbon",
+   "to": "chemistry"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "oxygen",
+   "to": "chemistry"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "iron",
+   "to": "chemistry"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "gold",
+   "to": "chemistry"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "silver",
+   "to": "chemistry"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "axolotl",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "octopus",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "hummingbird",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tardigrade",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "blue-whale",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "jaguar",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "raven",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "elephant",
+   "to": "fauna"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mexican-marigold",
+   "to": "flora"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "dahlia",
+   "to": "flora"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "rose",
+   "to": "flora"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "sunflower",
+   "to": "flora"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "lotus-flower",
+   "to": "flora"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "orchid",
+   "to": "flora"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "montezuma-cypress",
+   "to": "flora"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ceiba",
+   "to": "flora"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "sequoia",
+   "to": "flora"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "baobab",
+   "to": "flora"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "jacaranda",
+   "to": "flora"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "oak",
+   "to": "flora"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mango",
+   "to": "fruits"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "avocado",
+   "to": "fruits"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "strawberry",
+   "to": "fruits"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "banana",
+   "to": "fruits"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "watermelon",
+   "to": "fruits"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pineapple",
+   "to": "fruits"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "flan",
+   "to": "desserts"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "churros",
+   "to": "desserts"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "rice-pudding",
+   "to": "desserts"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "baklava",
+   "to": "desserts"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tiramisu",
+   "to": "desserts"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ice-cream",
+   "to": "desserts"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "mole",
+   "to": "traditional-cooking"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "tacos-al-pastor",
+   "to": "traditional-cooking"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "pozole",
+   "to": "traditional-cooking"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "paella",
+   "to": "traditional-cooking"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ramen",
+   "to": "traditional-cooking"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "ceviche",
+   "to": "traditional-cooking"
+  }
+ ],
+ "rankings": [
+  {
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "status": "voting",
+   "community": "science",
+   "slug": "most-fascinating-planet",
+   "title": "What is the most fascinating planet?",
+   "description": "Our neighbors around the Sun, each with a temperament of its own. Which world would you visit first?",
+   "anchor": "astronomy",
+   "candidates": [
+    "mercury-planet",
+    "venus",
+    "earth",
+    "mars",
+    "jupiter",
+    "saturn",
+    "uranus",
+    "neptune",
+    "pluto"
+   ]
+  },
+  {
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "status": "voting",
+   "community": "science",
+   "slug": "loveliest-night-sky-sight",
+   "title": "What is the loveliest sight in the night sky?",
+   "description": "",
+   "anchor": "astronomy",
+   "candidates": [
+    "orion",
+    "big-dipper",
+    "cassiopeia",
+    "scorpius",
+    "southern-cross",
+    "pleiades",
+    "milky-way"
+   ]
+  },
+  {
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "status": "voting",
+   "community": "science",
+   "slug": "most-fascinating-element",
+   "title": "What is the most fascinating element?",
+   "description": "",
+   "anchor": "chemistry",
+   "candidates": [
+    "hydrogen",
+    "helium",
+    "carbon",
+    "oxygen",
+    "iron",
+    "gold",
+    "silver"
+   ]
+  },
+  {
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "status": "voting",
+   "community": "nature",
+   "slug": "most-amazing-animal",
+   "title": "What is the most amazing animal?",
+   "description": "Claws, wings, tentacles and talents that defy belief. Vote for the animal that makes your jaw drop.",
+   "anchor": "fauna",
+   "candidates": [
+    "axolotl",
+    "octopus",
+    "hummingbird",
+    "tardigrade",
+    "blue-whale",
+    "jaguar",
+    "raven",
+    "elephant"
+   ]
+  },
+  {
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "status": "voting",
+   "community": "nature",
+   "slug": "most-beautiful-animal",
+   "title": "What is the most beautiful animal?",
+   "dimension": "beauty",
+   "general": "most-amazing-animal",
+   "anchor": "fauna",
+   "candidates": [
+    "axolotl",
+    "octopus",
+    "hummingbird",
+    "tardigrade",
+    "blue-whale",
+    "jaguar",
+    "raven",
+    "elephant"
+   ]
+  },
+  {
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "status": "voting",
+   "community": "nature",
+   "slug": "most-intelligent-animal",
+   "title": "What is the most intelligent animal?",
+   "dimension": "intelligence",
+   "general": "most-amazing-animal",
+   "anchor": "fauna",
+   "candidates": [
+    "axolotl",
+    "octopus",
+    "hummingbird",
+    "tardigrade",
+    "blue-whale",
+    "jaguar",
+    "raven",
+    "elephant"
+   ]
+  },
+  {
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "status": "voting",
+   "community": "nature",
+   "slug": "most-beautiful-flower",
+   "title": "What is the most beautiful flower?",
+   "description": "",
+   "anchor": "flora",
+   "candidates": [
+    "mexican-marigold",
+    "dahlia",
+    "rose",
+    "sunflower",
+    "lotus-flower",
+    "orchid"
+   ]
+  },
+  {
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "status": "voting",
+   "community": "nature",
+   "slug": "most-majestic-tree",
+   "title": "What is the most majestic tree?",
+   "description": "",
+   "anchor": "flora",
+   "candidates": [
+    "montezuma-cypress",
+    "ceiba",
+    "sequoia",
+    "baobab",
+    "jacaranda",
+    "oak"
+   ]
+  },
+  {
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "status": "voting",
+   "community": "flavors",
+   "slug": "best-fruit",
+   "title": "What is the best fruit?",
+   "description": "",
+   "anchor": "fruits",
+   "candidates": [
+    "mango",
+    "avocado",
+    "strawberry",
+    "banana",
+    "watermelon",
+    "pineapple"
+   ]
+  },
+  {
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "status": "voting",
+   "community": "flavors",
+   "slug": "best-dessert",
+   "title": "What is the best dessert?",
+   "description": "",
+   "anchor": "desserts",
+   "candidates": [
+    "flan",
+    "churros",
+    "rice-pudding",
+    "baklava",
+    "tiramisu",
+    "ice-cream"
+   ]
+  },
+  {
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "status": "voting",
+   "community": "flavors",
+   "slug": "most-iconic-dish",
+   "title": "What is the most iconic traditional dish?",
+   "description": "",
+   "anchor": "traditional-cooking",
+   "candidates": [
+    "mole",
+    "tacos-al-pastor",
+    "pozole",
+    "paella",
+    "ramen",
+    "ceviche"
+   ]
+  },
+  {
+   "season_plan": {
+    "first_starts_at": "2026-12-01T00:00:00Z"
+   },
+   "status": "voting",
+   "community": "voteranking",
+   "slug": "grand-ranking",
+   "title": "What topic matters most to you?",
+   "description": "The ranking of rankings: every topic holds its own ranking, and here the topics compete with each other for the season.",
+   "members_from": "temas"
+  }
+ ]
+}

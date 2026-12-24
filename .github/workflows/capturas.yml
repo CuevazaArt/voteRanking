@@ -1,0 +1,45 @@
+name: Capturas temporales
+on: push
+permissions:
+  contents: read
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:17
+        env: { POSTGRES_PASSWORD: pruebas }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:pruebas@localhost:5432/postgres
+      NEXT_PUBLIC_INDEXER_URL: http://127.0.0.1:8011
+      NEXT_PUBLIC_XAMAN_API_KEY: 6b0b1c1e-0000-4000-8000-0000000000aa
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version-file: indexer/.python-version }
+      - uses: actions/setup-node@v7
+        with: { node-version-file: frontend/package.json, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - name: Datos de muestra
+        working-directory: indexer
+        run: |
+          pip install -q -r requirements.txt
+          python ../cap-tmp/votos.py ../cap-tmp
+          python -m voteranking_indexer traducciones cargar ../cap-tmp/traducciones.json
+          (PORT=8011 nohup python -m voteranking_indexer api > /tmp/api.log 2>&1 &)
+          sleep 5; curl -sf http://127.0.0.1:8011/health
+      - working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+          (nohup npx next start -p 3277 -H 127.0.0.1 > /tmp/next.log 2>&1 &)
+          sleep 5
+          node capturas.mjs
+      - name: Sacar
+        if: always()
+        working-directory: frontend
+        run: ls -la capturas; tar cf - capturas | base64 -w 4000 | sed 's/^/CAP:/'
