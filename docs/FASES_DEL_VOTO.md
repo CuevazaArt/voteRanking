@@ -56,6 +56,8 @@ Los estados 11, 12 y 13 interrumpen al lector de pantalla (`role="alert"`). Los 
 
 Cuando algo no va como siempre, el fan puede copiar las fases, sus horas (en UTC) y el número del pago para pedir ayuda. Va en inglés y **no lleva la wallet**; el número del pago es público en la cadena.
 
+Lleva también lo que explica por qué la red no tomó un pago: el código con que contestó, el nombre del servidor al que Xaman se lo mandó, y la secuencia, la comisión y el último ledger con que se firmó. El 24 de diciembre de 2026 dos votos quedaron en "Transaction queued" y no entraron, con la red casi vacía: Xaman solo dice eso cuando su servidor contesta `terQUEUED`, y ninguno de los dos llegó a un ledger. Con estos datos, el siguiente dirá si es ese servidor.
+
 Vive en la memoria de la página: no se guarda, no se manda a ningún lado y se borra al salir de la cuenta. Por eso no cambia lo que se mide ([MEDICION.md](MEDICION.md)).
 
 ## 5. Cómo se comprueba

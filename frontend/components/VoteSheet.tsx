@@ -18,7 +18,7 @@ import {
 } from "@/lib/vote";
 import { NO_ENTRO, type Resultado } from "@/lib/veredicto";
 import { WalletProblem, type SignExtras, type SignPrompt, type SignResult } from "@/lib/wallets";
-import { ultimoLedger } from "@/lib/wallets/limite";
+import { numerosDelPago } from "@/lib/wallets/limite";
 import CintaTrasVotar from "./CintaTrasVotar";
 import { EscenaDelFan, PremioDelFan, useMomento } from "./MomentoDelFan";
 import CierreDeTemporada from "./CierreDeTemporada";
@@ -248,10 +248,15 @@ export default function VoteSheet({
         (p) => { anotar("pedir", "request ready"); anotar("firmar", "waiting for the fan"); if (live()) setPrompt(p); },
         {
           opened: () => { anotar("firmar", "open in the wallet"); if (live()) setAbierta(true); },
-          dispatched: (dijo) => { red = dijo; anotar("enviar", `network said ${dijo}`); sumarAlVoto(seguido, { red }); },
+          dispatched: (dijo, servidor) => { red = dijo; anotar("enviar", `network said ${dijo}${servidor ? ` (sent to ${servidor})` : ""}`); sumarAlVoto(seguido, { red }); },
           signal, resumeOnly: retomado, seen: visto && !retomado ? () => visto(row.candidate, antes) : undefined, settled: resuelto,
         },
       );
+      if (result.nothing) {
+        // La pestaña de antes ya lo terminó mientras Xaman abría esta: no se canceló nada.
+        if (live()) setStep("choose");
+        return;
+      }
       if (!result.signed) {
         medir("vote_failed", "cancelled");
         anotar("firmar", result.open ? "canceled here, still open in the wallet" : "canceled or expired");
@@ -261,13 +266,13 @@ export default function VoteSheet({
         }
         return;
       }
-      const limite = ultimoLedger(result.hex);
+      const { limite = null, secuencia, comision } = numerosDelPago(result.hex);
       if (result.before) return await esperarAlAnterior(result.before, { candidate: row.candidate, move, amount, txid: result.txid, limite }, live);
       // Primer tiempo: el voto quedó firmado.
       medir("vote_signed", choice.action);
       anotar("firmar", "signed");
       anotar("entrar", "waiting for the network");
-      apuntarAsunto({ candidate: row.candidate, txid: result.txid, limite });
+      apuntarAsunto({ candidate: row.candidate, txid: result.txid, limite, secuencia, comision });
       seguido = practice ? 0 : seguirVoto({ nombre: name, href: base });
       if (red) sumarAlVoto(seguido, { red });
       const quieto = vigilarLector();
@@ -395,6 +400,7 @@ export default function VoteSheet({
                 <a className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">
                   {t.firma.abrir}
                 </a>
+                <p className="note firma-vuelta">{t.firma.vuelta}</p>
                 {prompt.qr && (
                   <figure className="qr">
                     <img src={prompt.qr} width={220} height={220} alt={t.firma.qrAlt} />
