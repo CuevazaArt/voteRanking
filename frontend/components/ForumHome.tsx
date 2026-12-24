@@ -8,6 +8,7 @@ import { ElegirFavorito } from "@/components/Favorito";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
+import TarjetaDeDuelo, { useDuelo } from "@/components/Duelo";
 import ThreadCard, { EmblemaDelJurado } from "@/components/ThreadCard";
 import {
   CLAVE_DE_VISITAS, leerVisitas, nuevosEnHilo, ordenarHilos, ORDENES_DE_HILOS, sumarHilos, temasDe,
@@ -113,6 +114,10 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
   // El lector ya filtra por tema y ordena; uno anterior no, y aquí se completa.
   const visibles = threads && ordenarHilos(threads.filter((h) => !tema || h.ranking?.community === tema), orden);
   const filtrado = Boolean(kind || tema || espera);
+  const duelo = useDuelo();
+  const fijados = sobre ? [] : [duelo?.current, duelo?.last].filter((d) => d != null);
+  // Lo que ya está fijado arriba no se repite en la lista; con un filtro puesto, sí sale.
+  const enLista = visibles && (filtrado ? visibles : visibles.filter((h) => !fijados.some((d) => d.thread_id === h.id)));
 
   return (
     <>
@@ -139,6 +144,7 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
 
       {available && (
         <>
+          {fijados.map((d) => <TarjetaDeDuelo key={d.id} duelo={d} />)}
           <Reglas />
           <nav aria-label={t.filtros.etiqueta} className="forum-kinds">
             <ul className="chips">
@@ -180,13 +186,13 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
           <div id="abrir-hilo" hidden={!escribiendo}><NewThread onCreated={load} sobre={sobre} clave={clave} /></div>
 
           {failure && <p className="sheet-error" role="alert">{failure}</p>}
-          {visibles === null ? (
+          {enLista === null ? (
             <p className="note" aria-live="polite">{t.cargandoHilos}</p>
-          ) : visibles.length === 0 ? (
-            !failure && <p className="note">{espera ? t.lista.nadieEspera : filtrado ? t.lista.nadaAqui : <>{t.vacio} {t.vacioDentro}</>}</p>
+          ) : enLista.length === 0 ? (
+            !failure && !(fijados.length && !filtrado) && <p className="note">{espera ? t.lista.nadieEspera : filtrado ? t.lista.nadaAqui : <>{t.vacio} {t.vacioDentro}</>}</p>
           ) : (
             <ol className="thread-cards">
-              {visibles.map((h) => <ThreadCard key={h.id} hilo={h} now={now} zona={zona} nuevos={nuevosEnHilo(h, visitas)} />)}
+              {enLista.map((h) => <ThreadCard key={h.id} hilo={h} now={now} zona={zona} nuevos={nuevosEnHilo(h, visitas)} />)}
             </ol>
           )}
           {hayMas && (

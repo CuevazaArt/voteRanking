@@ -68,20 +68,37 @@ const COMENTARIOS = {
   candidates: [{ candidate: "avocado", name: "Avocado" }, { candidate: "mango", name: "Mango" }],
 };
 
+const EN_DUELO = {
+  id: 4, title: "Coffee vs. tea", lang: "en", phase: "open", thread_id: 7, opens_at: hace(72), closes_at: hace(-90),
+  ranking: { community: "dev-craft", slug: "programmers-drink", title: "What is the programmer's official drink?" },
+  sides: [{ candidate: "coffee", name: "Coffee", votes: 4 }, { candidate: "tea", name: "Tea", votes: 3 }], people: 5, ahead: "coffee",
+};
+const TERMINADO = {
+  ...EN_DUELO, id: 3, title: "Mango vs. avocado", phase: "closed", thread_id: 9, closes_at: hace(72),
+  sides: [{ candidate: "mango", name: "Mango", votes: 2 }, { candidate: "avocado", name: "Avocado", votes: 2 }], ahead: null,
+};
+const contesto = (id: number, con: object = {}) => ({
+  id, thread_id: 30, kind: "discussion", title: "x", lang: "en", created_at: hace(5), author: "rBetoXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+  excerpt: `Answer ${id}`, to: "post", ranking: null, ...con,
+});
+type Extra = { duelo?: { current: object | null; last: object | null }; respuestas?: object[]; role?: string };
+
 /** Abre una página del foro con el puente contestando desde aquí. Con `fuera`,
  * quien mira no ha entrado; entra con la wallet de práctica al pulsar el botón. */
-async function abrir(ruta: string, opciones: BrowserContextOptions, fuera = false) {
+async function abrir(ruta: string, opciones: BrowserContextOptions, fuera = false, extra: Extra = {}) {
   const contexto = await navegador!.newContext({ ...opciones, locale: "en" });
   const posts = mensajes();
   const mandados: unknown[] = [];
   const pedidos: string[] = [];
   let dentro = !fuera;
-  const yo = { address: YO, role: "fan", muted_until: null, age: "adult" };
+  const yo = { address: YO, role: extra.role ?? "fan", muted_until: null, age: "adult" };
   await contexto.route("**/api/forum/**", async (route) => {
     const pedido = route.request();
     const camino = new URL(pedido.url()).pathname.replace("/api/forum/", "");
     if (camino === "me") return route.fulfill({ json: { member: dentro ? yo : null } });
     if (camino === "sign-in/practice") { dentro = true; return route.fulfill({ json: { member: yo } }); }
+    if (camino === "duel" && extra.duelo) return route.fulfill({ json: extra.duelo });
+    if (camino === "account/replies" && extra.respuestas) return route.fulfill({ json: { answers: extra.respuestas } });
     if (camino === "threads" && pedido.method() === "GET") {
       const q = new URL(pedido.url()).searchParams;
       pedidos.push(q.toString());
@@ -112,7 +129,7 @@ async function abrir(ruta: string, opciones: BrowserContextOptions, fuera = fals
         ? { id: 3, reactions: { applause: 2, fun: 1, convinced: 1 }, reacted: [kind], support: 4 }
         : { id: 3, reactions: { applause: 2, fun: 1 }, reacted: [], support: 3 } });
     }
-    if (camino === "threads/7") return route.fulfill({ json: { ...HILO, post_count: posts.length, posts } });
+    if (camino === "threads/7") return route.fulfill({ json: { ...HILO, post_count: posts.length, posts, ...(extra.duelo?.current && { duel: extra.duelo.current }) } });
     return route.fulfill({ status: 404, json: { error: "not_found", detail: "" } });
   });
   // Ya había leído hasta el mensaje 6: de otra persona son nuevos el 7 y el 9.
@@ -381,5 +398,73 @@ test("un hilo se empieza a escribir sin haber entrado", async () => {
     assert.deepEqual(mandados, [{ kind: "discussion", title: "Coffee or mate?", body: "It is 2 a.m. and the bug is still there.", lang: "en" }]);
   } finally {
     await pagina.context().close();
+  }
+});
+
+for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELULAR]] as const) {
+  test(`el duelo de la semana va fijado arriba y dentro de su conversación, en ${nombre}`, async () => {
+    const { pagina } = await abrir("/en/forum", opciones, true, { duelo: { current: EN_DUELO, last: TERMINADO } });
+    try {
+      const [vivo, pasado] = [pagina.locator(".duel").first(), pagina.locator(".duel.is-over")];
+      await vivo.waitFor();
+      const texto = (await vivo.innerText()).replace(/\s+/g, " ");
+      for (const dice of ["Duel of the week", "4 days left", "Coffee vs. tea", "4 votes", "3 votes", "Coffee is ahead this week", "5 people in the conversation"]) {
+        assert.ok(texto.includes(dice), `falta "${dice}" en: ${texto}`);
+      }
+      assert.equal(await vivo.getByRole("link", { name: "Take a side" }).getAttribute("href"), "/en/forum/thread/7");
+      assert.equal(await vivo.getByRole("link", { name: "Vote in their ranking" }).getAttribute("href"), "/en/r/dev-craft/programmers-drink");
+      // El que ya terminó va en chico y dice cómo quedó.
+      assert.match(await pasado.innerText(), /How the last duel ended[\s\S]*The week ended in a tie/);
+      // Su hilo ya está arriba: no se repite en la lista.
+      assert.equal(await pagina.locator('.thread-card a[href="/en/forum/thread/7"]').count(), 0);
+      await cumple(pagina, `la portada con duelo (${nombre})`);
+      await cabe(pagina, `la portada con duelo (${nombre})`);
+      // Con un filtro puesto se busca en todo, también en él.
+      await pagina.getByRole("button", { name: "Conversations" }).click();
+      await pagina.locator('.thread-card a[href="/en/forum/thread/7"]').waitFor();
+      await vivo.getByRole("link", { name: "Take a side" }).click();
+      await pagina.locator(".thread-open .duel").waitFor();
+      await cumple(pagina, `la conversación del duelo (${nombre})`);
+      await cabe(pagina, `la conversación del duelo (${nombre})`);
+    } finally {
+      await pagina.context().close();
+    }
+  });
+
+  test(`te avisa quién te contestó, y lo visto no vuelve, en ${nombre}`, async () => {
+    const deRanking = contesto(24, { thread_id: 20, kind: "comments", ranking: { community: "flavors", slug: "best-fruit", title: "x" } });
+    // La 5 ya se leyó en su hilo (vr-foro-visto llega hasta el 6): no avisa.
+    const { pagina } = await abrir("/en/forum", opciones, false, { respuestas: [deRanking, contesto(22, { to: "thread" }), contesto(5, { thread_id: 7 })] });
+    try {
+      const aviso = pagina.locator(".replied");
+      await aviso.waitFor();
+      assert.equal(await aviso.locator("li").count(), 1);
+      assert.match(await aviso.locator("li").innerText(), /replied to your post\s+Answer 24/);
+      assert.equal(await aviso.locator("li a").getAttribute("href"), "/en/r/flavors/best-fruit#comment-24");
+      await aviso.getByRole("button", { name: "See 1 more reply" }).click();
+      assert.match(await aviso.locator("li").nth(1).innerText(), /replied in your thread\s+Answer 22/);
+      await cumple(pagina, `el aviso de respuesta (${nombre})`);
+      await cabe(pagina, `el aviso de respuesta (${nombre})`);
+      await aviso.getByRole("button", { name: "Got it" }).click();
+      await aviso.waitFor({ state: "detached" });
+      await pagina.reload({ waitUntil: "networkidle" });
+      assert.equal(await aviso.count(), 0);
+    } finally {
+      await pagina.context().close();
+    }
+  });
+}
+
+test("sin haber entrado no hay aviso, y con un lector anterior no hay duelo ni aviso", async () => {
+  const fuera = await abrir("/en/forum", CELULAR, true, { respuestas: [contesto(24)] });
+  const anterior = await abrir("/en/forum", CELULAR);
+  try {
+    for (const { pagina } of [fuera, anterior]) {
+      await pagina.locator(".thread-card").first().waitFor();
+      assert.equal(await pagina.locator(".replied").count() + await pagina.locator(".duel").count(), 0);
+    }
+  } finally {
+    await fuera.pagina.context().close();
+    await anterior.pagina.context().close();
   }
 });

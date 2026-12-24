@@ -7,6 +7,7 @@ import { favoritoVigente, PieDePublicar, respuestaGuardada, useBorrador, useEntr
 import BotonDeReporte, { NotaDeReporte } from "@/components/BotonDeReporte";
 import { CampoDeRespuesta, ContestaA, Respuestas, useRecorrido, type Recorrido } from "@/components/Conversacion";
 import { Bandos, colorDelFavorito, Defiende, ElegirFavorito } from "@/components/Favorito";
+import TarjetaDeDuelo from "@/components/Duelo";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import Identidad, { useNombre } from "@/components/Identidad";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
@@ -55,6 +56,7 @@ export default function ForumThread({ id }: { id: number }) {
   const t = F.hilo;
   const c = F.conversacion;
   const decir = useDecir();
+  const idioma = useIdioma();
   const [thread, setThread] = useState<Thread | null>(null);
   const [missing, setMissing] = useState("");
   const [now, setNow] = useState(0);
@@ -76,7 +78,7 @@ export default function ForumThread({ id }: { id: number }) {
 
   const load = useCallback(async () => {
     try {
-      const llega = await forumApi<Thread>(`threads/${id}`);
+      const llega = await forumApi<Thread>(`threads/${id}?lang=${idioma}`);
       const previo = visitar(llega);
       if (antes.current === undefined) {
         antes.current = previo;
@@ -93,7 +95,7 @@ export default function ForumThread({ id }: { id: number }) {
       const p = err as ForumProblem;
       setMissing(p.code === "no_server" ? "" : decir(err));
     }
-  }, [id, decir]);
+  }, [id, idioma, decir]);
 
   useEffect(() => { void load(); }, [load, member]);
   useEffect(() => {
@@ -178,6 +180,7 @@ export default function ForumThread({ id }: { id: number }) {
           </div>
         </header>
         {presenta && <ol className="posts">{pintar(presenta, { presenta: true })}</ol>}
+        {thread.duel && <TarjetaDeDuelo duelo={thread.duel} enHilo />}
         <Bandos posts={thread.posts} candidatos={candidatos} />
       </div>
 
