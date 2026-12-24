@@ -1,6 +1,8 @@
 import "../globals.css";
 // Lo que cambia con el disfraz de la temporada (docs/DISFRACES.md).
 import "../disfraces.css";
+// Lo que se ve entre tocar un enlace y que llegue la página (docs/ABRIR_AL_TOQUE.md).
+import "../abrir.css";
 // El arte de las misiones y el momento del fan llevan su propia hoja (docs/MOMENTO_DEL_FAN.md).
 import "../arte.css";
 // La bienvenida y los dibujos explicativos llevan su propia hoja (docs/BIENVENIDA.md).
@@ -11,6 +13,7 @@ import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import Silueta from "@/components/AbrirAlToque";
 import Ambiente from "@/components/Ambiente";
 import { AccountChip } from "@/components/Cuenta";
 import { Enlace } from "@/components/Idioma";
@@ -95,6 +98,7 @@ export default async function RootLayout({ children, params }: Props) {
       <body>
         <IdiomaProvider idioma={lang}>
         <a href="#contenido" className="skip">{t.cabecera.saltar}</a>
+        <Silueta texto={t.comun.cargando} />
         <WalletProvider>
         <ForumSessionProvider>
         <header className="site-header">

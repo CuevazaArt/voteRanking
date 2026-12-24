@@ -19,6 +19,30 @@ test("solo se da por perdido cuando el lector leyó hasta el último ledger y no
   assert.equal(resultadoDe({ veredicto: null, leido: 100 }, null), null, "sin saber el límite tampoco");
 });
 
+test("la primera pregunta sale de inmediato: si el lector ya lo contó, no se espera nada", async () => {
+  Object.assign(RITMO, { pronto: 60_000 });
+  const l = lector({ veredicto: contado });
+  const inicio = Date.now();
+  assert.equal(await esperarVeredicto(l.preguntar, { limite: 100 }), contado);
+  assert.equal(l.veces(), 1);
+  assert.ok(Date.now() - inicio < 1_000);
+  Object.assign(RITMO, { pronto: 1 });
+});
+
+test("pregunta seguido solo al principio, para no gastar el cupo de lecturas", async () => {
+  const antes = { ...RITMO };
+  Object.assign(RITMO, { pronto: 5, seguido: 40, medio: 400, minuto: 500 });
+  const l = lector({ veredicto: null, leido: 1 });
+  const espera = esperarVeredicto(l.preguntar);
+  await new Promise((r) => setTimeout(r, 150));
+  const veces = l.veces();
+  assert.ok(veces >= 2 && veces <= 9, `en 40 ms, cada 5: ${veces}`);
+  await new Promise((r) => setTimeout(r, 100));
+  assert.equal(l.veces(), veces, "después afloja");
+  assert.equal(await espera, null);
+  Object.assign(RITMO, antes);
+});
+
 test("sin límite se deja de preguntar al minuto, como antes", async () => {
   const l = lector({ veredicto: null, leido: 500 });
   let tarda = 0;
@@ -43,10 +67,10 @@ test("el celular se durmió: al volver se pregunta enseguida, aunque ya haya pas
   Object.assign(globalThis, { window, document: window.document });
   await new Promise((r) => setTimeout(r, 50)); // que la página termine de cargar
   Object.assign(RITMO, { pronto: 60_000 });
-  const l = lector({ veredicto: null, leido: 100 });
+  const l = lector({ veredicto: null, leido: 99 }, { veredicto: null, leido: 100 });
   const espera = esperarVeredicto(l.preguntar, { limite: 100 });
   await new Promise((r) => setTimeout(r, 200)); // más que el tope, sin que corra el reloj
-  assert.equal(l.veces(), 0);
+  assert.equal(l.veces(), 1, "solo la primera, antes de dormirse");
   window.dispatchEvent(new window.Event("focus"));
   assert.equal(await espera, NO_ENTRO);
   Object.assign(RITMO, { pronto: 1 });

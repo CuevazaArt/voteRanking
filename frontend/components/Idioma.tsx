@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, type ComponentProps, type React
 import type { Textos } from "@/lib/i18n/es";
 import { conIdioma, IDIOMA_POR_DEFECTO, type Idioma } from "@/lib/i18n/idiomas";
 import { textoDelProblema } from "@/lib/problemas";
+import { EnCamino } from "./AbrirAlToque";
 
 // El idioma de la página, para los componentes que corren en el navegador.
 // El idioma sale de la ruta (/en, /es, /ja…): la plantilla pone aquí el
@@ -46,8 +47,8 @@ export function useDecir(): (err: unknown, respaldo?: string) => string {
   );
 }
 
-/** Un enlace interno que conserva el idioma de la página. */
-export function Enlace({ href, ...resto }: Omit<ComponentProps<typeof Link>, "href"> & { href: string }) {
-  const idioma = useIdioma();
-  return <Link href={conIdioma(idioma, href)} {...resto} />;
+/** Un enlace interno que conserva el idioma de la página y responde desde el toque (docs/ABRIR_AL_TOQUE.md). */
+export function Enlace({ href, children, ...resto }: Omit<ComponentProps<typeof Link>, "href"> & { href: string }) {
+  const destino = conIdioma(useIdioma(), href);
+  return <Link href={destino} {...resto}>{children}<EnCamino destino={destino} /></Link>;
 }

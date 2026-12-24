@@ -1,0 +1,25 @@
+/* Abrir al toque (docs/ABRIR_AL_TOQUE.md): el enlace tocado responde en el acto y,
+   si la página tarda, se ve su silueta. Con las animaciones en pausa no se mueve nada. */
+a:has(> .en-camino) { opacity: 0.75; cursor: progress; animation: en-camino 0.7s ease-in-out infinite alternate; }
+@keyframes en-camino { to { opacity: 0.45; } }
+
+/* Debajo de la tira del voto en curso, de los menús y de las hojas; encima de lo demás. */
+.silueta {
+  position: fixed; z-index: 20; inset: 0; overflow: hidden; background: var(--bg); cursor: progress;
+  animation: silueta-entra 0.16s ease-out;
+}
+.silueta > div { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; animation: silueta-late 0.9s ease-in-out infinite alternate; }
+.silueta i { display: block; border-radius: 12px; background: var(--panel-2); }
+.silueta span { display: flex; gap: 8px; margin-bottom: 6px; }
+.silueta span i { width: 26%; max-width: 150px; height: 30px; border-radius: 999px; }
+.s-miga { width: 45%; max-width: 260px; height: 14px; }
+.s-titulo { width: 88%; max-width: 640px; height: 38px; }
+.s-corto { width: 56%; max-width: 400px; }
+.s-caja { height: 120px; }
+.silueta[data-forma="tema"] .s-caja { height: 210px; }
+.s-fila { height: 58px; }
+.silueta[data-forma="pagina"] .s-fila { height: 120px; }
+@keyframes silueta-entra { from { opacity: 0; } }
+@keyframes silueta-late { from { opacity: 0.6; } }
+@media (min-width: 720px) { .silueta > div { padding: 24px; } }
+@media (forced-colors: active) { .silueta i { border: 1px solid GrayText; } }

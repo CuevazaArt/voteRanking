@@ -30,6 +30,7 @@ import EscenaDelVoto from "./EscenaDelVoto";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useDecir, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
+import Precarga from "./Precarga";
 import { CopiarDetalles, EsperaDelVoto, EstadoDelRecorrido } from "./Recorrido";
 import Rico from "./Rico";
 import { FraseDeRivalidad } from "./Rivalidad";
@@ -599,6 +600,8 @@ export default function VoteSheet({
             <section className="sheet-next" aria-labelledby="voto-sigue">
               <h3 id="voto-sigue">{p.siguiente.titulo}</h3>
               {siguientes.length > 0 && (
+                <>
+                <Precarga href={destino(siguientes[0])} />
                 <ul className="next-list">
                   {siguientes.map((s) => (
                     <li key={`${s.galaxy}/${s.topic}`}>
@@ -611,6 +614,7 @@ export default function VoteSheet({
                     </li>
                   ))}
                 </ul>
+                </>
               )}
               <p className="next-more">
                 <Enlace href="/my-votes" onClick={salir}>{p.siguiente.misVotos}</Enlace>
