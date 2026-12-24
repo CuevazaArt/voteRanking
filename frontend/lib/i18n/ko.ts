@@ -524,6 +524,8 @@ export const KO: Textos = {
       anteriores: "이전",
       siguientes: "다음",
       abrirTema: "이 주제 열기",
+      votarAqui: "이 주제에서 투표하기",
+      votarEn: (tema: string) => `투표하기: ${tema}`,
       verDondeCompite: "어느 주제에서 몇 위인지 보기",
       votosRecientes: (n: number) => `최근 7일 동안 ${votos(n)}`,
       enlaces: (n: number) => `관계 ${cuenta(n, "개")}`,

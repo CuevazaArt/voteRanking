@@ -286,3 +286,30 @@ test("la galaxia se recorre: buscar, filtrar, volver, y la dirección vieja sigu
     await pagina.context().close();
   }
 });
+
+// Juan, 24 de diciembre: el mapa no llevaba a votar. Desde un candidato solo se llegaba al buscador.
+for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELULAR]] as const) {
+  test(`del mapa se llega a votar por un candidato en dos toques, con cualquier filtro (${nombre})`, async () => {
+    const pagina = await abrir(navegador!, "/en/galaxy", opciones);
+    try {
+      await pagina.locator("#buscar-mapa").fill("merlin");
+      await pagina.locator(".mapa [role=option]").first().click();
+      await pagina.waitForURL(/\/en\/galaxy\?at=node:/);
+      await pagina.goto(`${pagina.url()}&show=category`);
+      const votar = pagina.locator(".mapa-boletas a").first();
+      assert.match(await votar.innerText(), /^Vote: /);
+      const fallas = await revisar(pagina, ".mapa-ficha");
+      assert.equal(fallas.length, 0, enPalabras(fallas));
+      await votar.click();
+      await pagina.waitForURL(/\/en\/topic\/[^/]+#votar-titulo$/);
+      const boleta = pagina.locator("#votar-titulo");
+      await boleta.waitFor();
+      await pagina.waitForFunction(() => {
+        const y = document.querySelector("#votar-titulo")!.getBoundingClientRect().top;
+        return y >= 0 && y < innerHeight;
+      });
+    } finally {
+      await pagina.context().close();
+    }
+  });
+}

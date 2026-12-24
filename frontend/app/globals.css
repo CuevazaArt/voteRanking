@@ -538,6 +538,8 @@ th { font-weight: 700; color: var(--muted); }
 .mapa-ficha p { margin: 0; display: grid; flex: 1 1 200px; }
 .mapa-ficha strong { font-family: var(--font-titulo); font-size: 1.3rem; line-height: 1.15; }
 .mapa-ficha small { color: var(--muted); }
+/* En renglón propio: el título del tema es largo y es la acción principal. */
+.mapa-boletas { display: flex; flex-wrap: wrap; gap: 10px; flex: 1 0 100%; margin: 0; padding: 0; list-style: none; }
 .mapa-filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
 .mapa-filtros .chip, .mapa-atajos .chip, .mapa-paginas .chip { min-height: 40px; }
 .mapa-filtros .chip { box-shadow: none; font-weight: 600; }
