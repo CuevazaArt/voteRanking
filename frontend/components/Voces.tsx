@@ -2,9 +2,9 @@
 import { useEffect, useState } from "react";
 import { extracto, type PaginaDeComentarios } from "@/lib/comentarios";
 import { forumApi } from "@/lib/forumApi";
-import { vocesPorCandidato, type Voces } from "@/lib/voces";
-import { Cara } from "./Identidad";
-import { useIdioma, useTextos } from "./Idioma";
+import { vocesPorCandidato, type Defensa, type Voces } from "@/lib/voces";
+import { Cara, useNombre } from "./Identidad";
+import { Enlace, useIdioma, useTextos } from "./Idioma";
 
 // Las voces junto a cada candidato (docs/MOMENTO_DEL_FAN.md, punto 20): las
 // caras de quienes hablan por él en los comentarios del ranking y lo último
@@ -49,4 +49,35 @@ export function VocesDe({ voces, nombre }: { voces: Voces | undefined; nombre: s
       <span className="voces-frase" aria-hidden="true" lang={voces.ultimo.lang}>{cita}</span>
     </a>
   );
+}
+
+/** La mejor defensa de cada candidato de un ranking. Con un lector anterior no hay ninguna. */
+export function useDefensas(community: string, ranking: string, activo: boolean): Record<string, Defensa> {
+  const [defensas, setDefensas] = useState<Record<string, Defensa>>({});
+  useEffect(() => {
+    if (!activo) return;
+    let vivo = true;
+    forumApi<{ defenses: Defensa[] }>(`rankings/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}/defenses`)
+      .then(({ defenses }) => { if (vivo) setDefensas(Object.fromEntries(defenses.map((d) => [d.candidate, d]))); })
+      .catch(() => undefined);
+    return () => { vivo = false; };
+  }, [community, ranking, activo]);
+  return defensas;
+}
+
+/** El mensaje que más gente apoyó entre los que defienden a un candidato
+ * (docs/FORO_Y_CICLO.md, sección 13). Va en lugar de sus voces y lleva a él. */
+export function MejorDefensa({ defensa: d }: { defensa: Defensa }) {
+  const t = useTextos().voces;
+  const nombre = useNombre(d.author);
+  const dentro = (
+    <>
+      <span className="defensa-tag">{t.defensa}</span>{" "}
+      <q lang={d.lang}>{extracto(d.excerpt, 120)}</q>{" "}
+      <span className="defensa-pie"><Cara address={d.author} size={20} /> <span>{nombre}</span> <span>{t.apoyos(d.support)}</span></span>
+    </>
+  );
+  return d.kind === "comments"
+    ? <a className="defensa" href={`#comment-${d.id}`}>{dentro}</a>
+    : <Enlace className="defensa" href={`/forum/thread/${d.thread_id}#m${d.id}`}>{dentro}</Enlace>;
 }

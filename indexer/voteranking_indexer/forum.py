@@ -173,6 +173,8 @@ class ForumRules:
     # El aviso de "te contestaron": de cuántos días atrás, y cuántas de una vez.
     answers_days: int = 14
     answers_shown: int = 20
+    # Cuántas personas distintas hacen de un mensaje "la mejor defensa".
+    defense_people: int = 3
 
 
 class ForumError(Exception):
@@ -1254,6 +1256,37 @@ class Forum:
             "ranking": ({"community": r["community"], "slug": r["ranking"], "title": r["ranking_title"]}
                         if r["ranking"] else None),
         } for r in rows]
+
+    def best_defenses(self, community: str, ranking: str, now: datetime | None = None) -> list[dict]:
+        """El mensaje más apoyado que defiende a cada candidato de un ranking, en
+        sus comentarios o en sus hilos. Uno por candidato, como mucho.
+
+        Hace falta que lo apoyen `defense_people` personas distintas: ni quien lo
+        escribió con otra wallet, ni una wallet expulsada. Defender lo elige quien
+        escribe; nunca sale de sus votos. Con el mismo apoyo gana el más viejo."""
+        person, author = self._SAME_PERSON, self._SAME_PERSON.replace("rm.", "m.")
+        with self.pool.connection() as conn:
+            r = self._ranking_row(conn, community, ranking)
+            if r["status"] == "archived":
+                return []
+            rows = conn.execute(
+                "SELECT DISTINCT ON (p.backs_id) n.slug::text AS candidate, p.id, p.thread_id, t.kind, p.lang, "
+                "p.created_at, left(p.body, 280) AS excerpt, m.address AS author, s.people "
+                "FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id JOIN forum_members m ON m.id = p.author_id "
+                "JOIN ranking_candidates rc ON rc.id = p.backs_id JOIN nodes n ON n.id = rc.node_id "
+                f"JOIN LATERAL (SELECT count(DISTINCT {person}) AS people FROM forum_reactions fx "
+                "  JOIN forum_members rm ON rm.id = fx.member_id "
+                f"  WHERE fx.post_id = p.id AND {person} <> {author} "
+                "  AND NOT " + BANNED_SQL.format(c="rm.chain", a="rm.address") + ") s ON s.people >= %s "
+                "WHERE t.ranking_id = %s AND t.hidden_at IS NULL AND (rc.retired_at IS NULL OR rc.retired_at > %s) "
+                f"AND {self._PUBLIC.format(p='p')} AND NOT " + BANNED_SQL.format(c="m.chain", a="m.address") + " "
+                "ORDER BY p.backs_id, s.people DESC, p.id",
+                (self.rules.defense_people, r["id"], _now(now)),
+            ).fetchall()
+        return [{
+            "candidate": x["candidate"], "id": x["id"], "thread_id": x["thread_id"], "kind": x["kind"], "lang": x["lang"],
+            "created_at": _iso(x["created_at"]), "author": x["author"], "excerpt": x["excerpt"], "support": x["people"],
+        } for x in rows]
 
     # ================= Comentarios en cada ranking =================
     # Son los mensajes del hilo 'comments' de cada ranking (migración 0014,

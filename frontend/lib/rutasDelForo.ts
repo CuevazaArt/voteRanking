@@ -63,6 +63,7 @@ const TABLA: ReadonlyArray<readonly [string, string]> = [
   ["sanctions/blacklist/remove", "sanciones/lista-negra/quitar"],
   ["rankings", "rankings"],
   ["rankings/:c/:r/comments", "rankings/:c/:r/comentarios"],
+  ["rankings/:c/:r/defenses", "rankings/:c/:r/defensas"],
   ["rankings/:c/:r/cycle", "rankings/:c/:r/ciclo"],
   ["rankings/:c/:r/rounds", "rankings/:c/:r/rondas"],
   ["rankings/:c/:r/rounds/close", "rankings/:c/:r/rondas/cerrar"],

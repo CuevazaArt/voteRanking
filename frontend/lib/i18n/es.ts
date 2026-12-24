@@ -2777,6 +2777,8 @@ export const ES = {
     tuVoto: (nombre: string) => `Tu voto está con ${nombre}`,
     etiqueta: (n: number, nombre: string) => `${cuenta(n, "fan habla", "fans hablan")} por ${nombre}`,
     mas: (n: number) => `+${numero(n)}`,
+    defensa: "La mejor defensa",
+    apoyos: (n: number) => cuenta(n, "persona la apoya", "personas la apoyan"),
   },
   /** El ranking de fans (docs/RANKING_DE_FANS.md). */
   fans: {

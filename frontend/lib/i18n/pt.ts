@@ -2714,6 +2714,8 @@ export const PT: Textos = {
     tuVoto: (nombre: string) => `Seu voto está com ${nombre}`,
     etiqueta: (n: number, nombre: string) => `${cuenta(n, "fã fala", "fãs falam")} por ${nombre}`,
     mas: (n: number) => `+${numero(n)}`,
+    defensa: "A melhor defesa",
+    apoyos: (n: number) => cuenta(n, "pessoa apoia", "pessoas apoiam"),
   },
   fans: {
     titulo: "Ranking de fãs",

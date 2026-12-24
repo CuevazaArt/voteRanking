@@ -185,6 +185,12 @@
 .voces-frase { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
 .voces-frase::before { content: "“"; }
 .voces-frase::after { content: "”"; }
+/* La mejor defensa: la que apoyaron tres personas o más (docs/FORO_Y_CICLO.md, sección 13). */
+.defensa { display: block; margin-top: 6px; padding: 6px 0 6px 10px; border-left: 3px solid var(--gold); font-weight: 400; font-size: 0.9rem; line-height: 1.4; color: var(--text); text-decoration: none; max-width: 62ch; }
+.defensa:hover q, .defensa:focus-visible q { text-decoration: underline; }
+.defensa-tag { display: block; color: var(--gold); font-weight: 700; font-size: 0.82rem; }
+.defensa q { quotes: "“" "”"; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.defensa-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 2px; color: var(--muted); font-size: 0.84rem; }
 @keyframes voz-llega { from { transform: scale(0) rotate(-30deg); } 70% { transform: scale(1.2); } }
 
 /* En el teatro: de qué lado está el voto de la persona. */
