@@ -56,18 +56,48 @@ const LISTA = [
     excerpt: "People would vote for the game that ends with somebody leaving the table.", people: 1, posts_today: 0, face: null },
   { ...HILO, id: 9, title: "Mango season should count double", post_count: 4, people: 4, posts_today: 0, face: "mango",
     ranking: { community: "flavors", community_name: "Flavors", slug: "best-fruit", title: "What is the best fruit?" }, excerpt: "Hear me out." },
-];
+].map((h) => ({ ...h, waiting: h.id === 8, comment: null as number | null }));
+// Los comentarios de un ranking, en la misma plaza: una tarjeta con el más nuevo.
+const DE_RANKING = {
+  ...LISTA[2], id: 20, kind: "comments", title: "Comments: What is the best fruit?", post_count: 26, people: 6, posts_today: 2,
+  excerpt: "Avocado is a fruit and I will not be taking questions.", waiting: true, comment: 41,
+};
+const COMENTARIOS = {
+  ranking: { community: "flavors", slug: "best-fruit", title: "What is the best fruit?" }, thread_id: 20, hidden: false, locked: false,
+  open: true, count: 2, more: true, max_length: 1000, replies: true,
+  candidates: [{ candidate: "avocado", name: "Avocado" }, { candidate: "mango", name: "Mango" }],
+};
 
-/** Abre una página del foro con el puente contestando desde aquí. */
-async function abrir(ruta: string, opciones: BrowserContextOptions) {
+/** Abre una página del foro con el puente contestando desde aquí. Con `fuera`,
+ * quien mira no ha entrado; entra con la wallet de práctica al pulsar el botón. */
+async function abrir(ruta: string, opciones: BrowserContextOptions, fuera = false) {
   const contexto = await navegador!.newContext({ ...opciones, locale: "en" });
   const posts = mensajes();
   const mandados: unknown[] = [];
+  const pedidos: string[] = [];
+  let dentro = !fuera;
+  const yo = { address: YO, role: "fan", muted_until: null, age: "adult" };
   await contexto.route("**/api/forum/**", async (route) => {
     const pedido = route.request();
     const camino = new URL(pedido.url()).pathname.replace("/api/forum/", "");
-    if (camino === "me") return route.fulfill({ json: { member: { address: YO, role: "fan", muted_until: null } } });
-    if (camino === "threads") return route.fulfill({ json: LISTA });
+    if (camino === "me") return route.fulfill({ json: { member: dentro ? yo : null } });
+    if (camino === "sign-in/practice") { dentro = true; return route.fulfill({ json: { member: yo } }); }
+    if (camino === "threads" && pedido.method() === "GET") {
+      const q = new URL(pedido.url()).searchParams;
+      pedidos.push(q.toString());
+      const todos = q.get("comments") ? [DE_RANKING, ...LISTA] : LISTA;
+      return route.fulfill({ json: q.get("waiting") ? todos.filter((h) => h.waiting) : todos });
+    }
+    if (camino === "threads") {
+      mandados.push(pedido.postDataJSON());
+      return route.fulfill({ status: 201, json: { ...HILO, id: 30, posts: [mensaje(50, "x")] } });
+    }
+    if (camino.endsWith("/comments")) {
+      const q = new URL(pedido.url()).searchParams;
+      pedidos.push(q.toString());
+      const viejo = { ...mensaje(41, "Avocado is a fruit."), created_at: hace(30) }, nuevo = { ...mensaje(90, "Mango, always."), created_at: hace(1) };
+      return route.fulfill({ json: q.get("include") === "41" ? { ...COMENTARIOS, included: 41, comments: [nuevo, viejo] } : { ...COMENTARIOS, comments: [nuevo] } });
+    }
     if (camino === "threads/7/posts" && pedido.method() === "POST") {
       const cuerpo = pedido.postDataJSON() as { body: string; reply_to?: number; backs?: string };
       mandados.push(cuerpo);
@@ -94,7 +124,7 @@ async function abrir(ruta: string, opciones: BrowserContextOptions) {
   const pagina = await contexto.newPage();
   const res = await pagina.goto(`${SITIO}${ruta}`, { waitUntil: "networkidle" });
   assert.equal(res?.status(), 200);
-  return { pagina, mandados };
+  return { pagina, mandados, pedidos };
 }
 
 async function cumple(pagina: Page, donde: string) {
@@ -143,7 +173,8 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
     const { pagina } = await abrir("/en/forum", opciones);
     try {
       await pagina.locator(".thread-card").first().waitFor();
-      assert.equal(await pagina.locator(".thread-card").count(), 3);
+      assert.equal(await pagina.locator(".thread-card").count(), 4);
+      assert.equal(await pagina.locator(".house-rules li").first().innerText(), "Defend your favorite.");
       await cumple(pagina, `el foro (${nombre})`);
       await cabe(pagina, `el foro (${nombre})`);
     } finally {
@@ -238,6 +269,116 @@ test("una reacción se pone, se cuenta y se quita; lo propio no se reacciona", a
     assert.equal(await pagina.locator(".sides li").count(), 2);
     await pagina.locator(".thread-tools select").selectOption("apoyadas");
     assert.equal(await pagina.locator(".branch-group .post").first().getAttribute("id"), "m2");
+  } finally {
+    await pagina.context().close();
+  }
+});
+
+test("la portada junta los comentarios de los rankings y filtra lo que nadie ha contestado", async () => {
+  const { pagina, pedidos } = await abrir("/en/forum", CELULAR);
+  try {
+    const tarjeta = pagina.locator(".thread-card").first();
+    await tarjeta.waitFor();
+    // Lleva la pregunta del ranking y baja hasta el comentario que enseña.
+    assert.equal(await tarjeta.locator(".thread-title a").innerText(), "What is the best fruit?");
+    assert.equal(await tarjeta.locator(".thread-title a").getAttribute("href"), "/en/r/flavors/best-fruit#comment-41");
+    assert.deepEqual(await pagina.locator(".thread-waiting").allInnerTexts(), ["This comment is waiting for a reply", "Be the first to reply"]);
+    const filtro = pagina.getByRole("button", { name: "Waiting for a first reply" });
+    await filtro.click();
+    await pagina.waitForFunction(() => document.querySelectorAll(".thread-card").length === 2);
+    assert.equal(await filtro.getAttribute("aria-pressed"), "true");
+    assert.match(pedidos.at(-1)!, /comments=1.*waiting=1/);
+    await cabe(pagina, "la portada filtrada");
+  } finally {
+    await pagina.context().close();
+  }
+});
+
+test("un enlace a un comentario viejo lo trae y lleva a él", async () => {
+  const { pagina, pedidos } = await abrir("/en/r/wizards/most-powerful#comment-41", CELULAR);
+  try {
+    await pagina.waitForFunction(() => document.activeElement?.id === "comment-41", undefined, { timeout: 5000 });
+    // Las voces de arriba también leen comentarios: basta con que la sección lo pida.
+    assert.ok(pedidos.some((q) => q.includes("include=41")), pedidos.join("\n"));
+    // "Anteriores" sigue desde la página de siempre, no desde el que se trajo aparte.
+    await pagina.locator(".comments-more button").click();
+    await pagina.waitForFunction(() => document.querySelectorAll(".comment").length === 2);
+    assert.match(pedidos.at(-1)!, /before=90/);
+  } finally {
+    await pagina.context().close();
+  }
+});
+
+for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELULAR]] as const) {
+  test(`sin haber entrado se escribe, se recuerda y no se publica solo, en ${nombre}`, async () => {
+    const { pagina, mandados } = await abrir("/en/forum/thread/7", opciones, true);
+    try {
+      const campo = pagina.locator("#respuesta");
+      await campo.fill("Saturn, because of the rings.");
+      await pagina.locator("#respuesta-favorito").selectOption("saturn");
+      await cumple(pagina, `el hilo sin haber entrado (${nombre})`);
+      await cabe(pagina, `el hilo sin haber entrado (${nombre})`);
+
+      // Volver a la página (Xaman la recarga en el teléfono) no pierde nada.
+      await pagina.reload({ waitUntil: "networkidle" });
+      await pagina.waitForFunction(() => (document.querySelector("#respuesta") as HTMLTextAreaElement | null)?.value.startsWith("Saturn"));
+      const formulario = pagina.locator("form.card", { has: campo });
+      const boton = formulario.locator('button[type="submit"]');
+      assert.equal(await boton.innerText(), "Sign in to post");
+      await boton.click();
+      await formulario.getByText("You're in, and your text is still here.").waitFor();
+      // Entrar no publica: el foco queda en el botón, que ahora sí dice publicar.
+      assert.deepEqual(mandados, []);
+      assert.equal(await boton.innerText(), "Post reply");
+      assert.ok(await boton.evaluate((b) => b === document.activeElement), "el foco no quedó en el botón");
+      await boton.click();
+      await pagina.waitForFunction(() => document.activeElement?.id === "m12", undefined, { timeout: 5000 });
+      assert.deepEqual(mandados, [{ body: "Saturn, because of the rings.", lang: "en", backs: "saturn" }]);
+      assert.equal(await campo.inputValue(), "");
+      assert.equal(await pagina.evaluate(() => localStorage.getItem("vr-borradores")), null);
+    } finally {
+      await pagina.context().close();
+    }
+  });
+}
+
+test("la respuesta a un mensaje que quedó a medias se vuelve a abrir, y se puede descartar", async () => {
+  const { pagina, mandados } = await abrir("/en/forum/thread/7", CELULAR, true);
+  try {
+    await pagina.locator("#m9 .reply-button").click();
+    await pagina.locator(".reply-form textarea").fill("Neptune is cold.");
+    await pagina.reload({ waitUntil: "networkidle" });
+    const campo = pagina.locator("#m9 .reply-form textarea");
+    await campo.waitFor();
+    assert.equal(await campo.inputValue(), "Neptune is cold.");
+    assert.equal(await campo.evaluate((c) => c === document.activeElement), false, "se llevó el foco al abrir la página");
+    await pagina.locator("#m9 .reply-form").getByRole("button", { name: "Discard it" }).click();
+    assert.equal(await campo.inputValue(), "");
+    assert.equal(await pagina.evaluate(() => localStorage.getItem("vr-borradores")), null);
+    assert.deepEqual(mandados, []);
+  } finally {
+    await pagina.context().close();
+  }
+});
+
+test("un hilo se empieza a escribir sin haber entrado", async () => {
+  const { pagina, mandados } = await abrir("/en/forum", CELULAR, true);
+  try {
+    await pagina.getByRole("button", { name: "Start a thread" }).click();
+    await pagina.locator("#hilo-titulo").fill("Coffee or mate?");
+    await pagina.locator("#hilo-mensaje").fill("It is 2 a.m. and the bug is still there.");
+    await cumple(pagina, "el hilo nuevo sin haber entrado");
+    await cabe(pagina, "el hilo nuevo sin haber entrado");
+    await pagina.reload({ waitUntil: "networkidle" });
+    // Al volver, el formulario está abierto con lo escrito.
+    assert.equal(await pagina.locator("#hilo-titulo").inputValue(), "Coffee or mate?");
+    const boton = pagina.locator('#abrir-hilo button[type="submit"]');
+    await boton.click();
+    await pagina.waitForFunction(() => document.querySelector('#abrir-hilo button[type="submit"]')?.textContent === "Post thread");
+    assert.deepEqual(mandados, []);
+    await boton.click();
+    await pagina.locator('#abrir-hilo [role="status"] a').waitFor();
+    assert.deepEqual(mandados, [{ kind: "discussion", title: "Coffee or mate?", body: "It is 2 a.m. and the bug is still there.", lang: "en" }]);
   } finally {
     await pagina.context().close();
   }

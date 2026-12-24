@@ -979,6 +979,7 @@ export const EN: Textos = {
       etiqueta: "Thread type",
       todo: "All",
       discussion: "Conversations",
+      comments: "Ranking comments",
       nomination: "Nominations",
       ranking_proposal: "Ranking proposals",
     },
@@ -996,7 +997,6 @@ export const EN: Textos = {
     cargandoHilos: "Loading threads…",
     vacio: "No threads here yet.",
     vacioDentro: "Start the first one with the button above.",
-    vacioFuera: "Sign in with your wallet to start the first one.",
     fila: {
       en: (ranking: string) => `in ${ranking}`,
       mensajes: (n: number) => cuenta(n, "post", "posts"),
@@ -1030,11 +1030,9 @@ export const EN: Textos = {
       entrar: "Sign in with your wallet",
       para: {
         escribir: "Sign in to post. You don't need to sign in to read.",
-        responder: "Sign in to reply. You don't need to sign in to read.",
         postular: "Sign in to nominate or support. You don't need to sign in to read.",
         equipo: "Sign in if you're on the team. You don't need to sign in to read.",
         bandeja: "Sign in with the admin wallet to read the messages.",
-        comentar: "Sign in to comment. You can read without signing in.",
       },
     },
     firma: {
@@ -1177,6 +1175,26 @@ export const EN: Textos = {
       too_big: "That's too big to send.",
       bad_server: "The Jury Room server sent a response we couldn't understand.",
     },
+    /** A la vista en la portada y junto a donde se escribe. */
+    reglas: {
+      titulo: "House rules",
+      lista: ["Defend your favorite.", "Argue with ideas, not with people.", "Welcome whoever is new."],
+    },
+    /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
+    firmar: {
+      boton: "Sign in to post",
+      nota: "Write first, sign later. Your text stays in this browser, and nothing goes out until you're in and press the button again.",
+      lista: "You're in, and your text is still here. Read it once more and press the button to post it.",
+      guardado: "We kept what you wrote in this browser. It isn't posted yet.",
+      descartar: "Discard it",
+    },
+    /** El enlace de una conversación, al pegarlo en una red o un mensajero. */
+    compartir: {
+      /** `ranking` llega vacío si no es de ninguno. */
+      descripcion: (ranking: string) =>
+        ranking ? `A conversation about "${ranking}" in the Jury Room, on voteRanking.` : "A conversation in the Jury Room, on voteRanking.",
+      alt: (titulo: string) => `Card with the conversation "${titulo}"`,
+    },
     lista: {
       herramientas: "Sort and filter",
       orden: "Sort by",
@@ -1192,6 +1210,11 @@ export const EN: Textos = {
       mas: "See more threads",
       cargando: "Loading more threads…",
       nadaAqui: "No threads match this filter.",
+      /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
+      espera: "Waiting for a first reply",
+      sinRespuesta: "Be the first to reply",
+      comentarioEspera: "This comment is waiting for a reply",
+      nadieEspera: "Nobody is waiting right now: every conversation has a reply.",
     },
     conversacion: {
       herramientas: "Navigate the thread",

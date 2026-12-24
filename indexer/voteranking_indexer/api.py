@@ -824,9 +824,16 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/foro/hilos")
     def threads(kind: str | None = None, community: str | None = None, ranking: str | None = None,
                 before: int | None = None, limit: int = 30, lang: str | None = None,
-                sort: str = "active", offset: int = 0, authorization: str | None = Auth) -> list[dict]:
-        return [with_ranking(t, lang) for t in forum.threads(viewer(authorization), kind, community, ranking, limit,
-                                                             before, sort=sort, offset=offset)]
+                sort: str = "active", offset: int = 0, comments: bool = False, waiting: bool = False,
+                authorization: str | None = Auth) -> list[dict]:
+        return [with_ranking(t, lang) for t in forum.threads(
+            viewer(authorization), kind, community, ranking, limit, before, sort=sort, offset=offset,
+            comments=comments, waiting=waiting)]
+
+    @app.get("/foro/hilos/{thread_id}/tarjeta")
+    def shared_thread(thread_id: int, lang: str | None = None) -> dict:
+        """Lo que enseña el enlace de un hilo al compartirlo. Lo pide el servidor de la web."""
+        return with_ranking(forum.shared_thread(thread_id), lang)
 
     @app.get("/foro/hilos/{thread_id}")
     def thread(thread_id: int, lang: str | None = None, authorization: str | None = Auth) -> dict:
@@ -962,9 +969,9 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     # ---- Comentarios en cada ranking (docs/COMENTARIOS.md) ----
 
     @app.get("/foro/rankings/{community}/{ranking}/comentarios")
-    def comments(community: str, ranking: str, before: int | None = None, limit: int = 20,
+    def comments(community: str, ranking: str, before: int | None = None, limit: int = 20, include: int | None = None,
                  lang: str | None = None, authorization: str | None = Auth) -> dict:
-        page = forum.comments(community, ranking, viewer(authorization), limit, before)
+        page = forum.comments(community, ranking, viewer(authorization), limit, before, include)
         with_images(page["comments"], authorization)
         return with_ranking(page, lang)
 

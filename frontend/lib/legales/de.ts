@@ -364,6 +364,7 @@ export const DE: TextosLegales = {
           "{b:Bis zu zwei Cookies}: Einer hält deine Sitzung offen, der andere merkt sich ein Jahr lang die Sprache, die du gewählt hast. Keiner folgt dir auf andere Seiten.",
           "{b:Notizen, die in diesem Browser bleiben}: deine Einstellungen für Ton und Aussehen, die Favoriten, die du ohne Wallet auswählst, was du schon gesehen hast, "
           + "und deine Antwort zur Messung. Wenn du Xaman verbindest, bleibt auch der Anmeldebeleg von Xaman hier.",
+          "{b:Was du im Jury-Raum schreibst, bevor du es veröffentlichst}: der Text, der Titel und der gewählte Favorit, bis zu 7 Tage lang. Wir erhalten es erst, wenn du es veröffentlichst, und beim Veröffentlichen oder Verwerfen wird es gelöscht.",
           "{b:Eine Zahlung, die auf deine Signatur wartet}: deine Wallet-Adresse, der Betrag, die Uhrzeit, der Xaman-Link und bei einer Stimme das Ranking und der Kandidat. "
           + "So kannst du sie fortsetzen und zahlst nicht doppelt. Die Anfrage läuft in Xaman nach 10 Minuten ab. Die Notiz wird gelöscht, wenn die Zahlung bestätigt oder abgebrochen ist; "
           + "schließt du die Seite vorher, kann sie bis zu deiner nächsten Stimme oder Unterstützung bleiben.",

@@ -966,6 +966,7 @@ export const PT: Textos = {
       etiqueta: "Tipo de tópico",
       todo: "Tudo",
       discussion: "Conversas",
+      comments: "Comentários de rankings",
       nomination: "Indicações",
       ranking_proposal: "Propostas de ranking",
     },
@@ -983,7 +984,6 @@ export const PT: Textos = {
     cargandoHilos: "Carregando tópicos…",
     vacio: "Ainda não há tópicos aqui.",
     vacioDentro: "Abra o primeiro com o botão acima.",
-    vacioFuera: "Entre com sua carteira para abrir o primeiro.",
     fila: {
       en: (ranking: string) => `em ${ranking}`,
       mensajes: (n: number) => cuenta(n, "mensagem", "mensagens"),
@@ -1017,11 +1017,9 @@ export const PT: Textos = {
       entrar: "Entrar com sua carteira",
       para: {
         escribir: "Entre para escrever. Para ler, não precisa entrar.",
-        responder: "Entre para responder. Para ler, não precisa entrar.",
         postular: "Entre para indicar ou apoiar. Para ler, não precisa entrar.",
         equipo: "Entre se você é da equipe. Para ler, não precisa entrar.",
         bandeja: "Entre com a carteira do admin para ler as mensagens.",
-        comentar: "Entre para comentar. Para ler não precisa.",
       },
     },
     firma: {
@@ -1164,6 +1162,26 @@ export const PT: Textos = {
       too_big: "Isso é grande demais para enviar.",
       bad_server: "O servidor da Sala do júri respondeu algo que não deu para entender.",
     },
+    /** A la vista en la portada y junto a donde se escribe. */
+    reglas: {
+      titulo: "Regras da casa",
+      lista: ["Defenda seu favorito.", "Discuta ideias, não pessoas.", "Receba bem quem chega."],
+    },
+    /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
+    firmar: {
+      boton: "Entre para publicar",
+      nota: "Escreva primeiro e assine depois. Seu texto fica neste navegador e nada sai até você entrar e apertar o botão de novo.",
+      lista: "Você entrou, e seu texto continua aqui. Leia mais uma vez e aperte o botão para publicar.",
+      guardado: "Guardamos neste navegador o que você escreveu. Ainda não foi publicado.",
+      descartar: "Descartar",
+    },
+    /** El enlace de una conversación, al pegarlo en una red o un mensajero. */
+    compartir: {
+      /** `ranking` llega vacío si no es de ninguno. */
+      descripcion: (ranking: string) =>
+        ranking ? `Uma conversa sobre “${ranking}” na Sala do júri do voteRanking.` : "Uma conversa na Sala do júri do voteRanking.",
+      alt: (titulo: string) => `Cartão com a conversa “${titulo}”`,
+    },
     lista: {
       herramientas: "Ordenar e filtrar",
       orden: "Ordenar por",
@@ -1179,6 +1197,11 @@ export const PT: Textos = {
       mas: "Ver mais tópicos",
       cargando: "Carregando mais tópicos…",
       nadaAqui: "Nenhum tópico combina com este filtro.",
+      /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
+      espera: "Esperando a primeira resposta",
+      sinRespuesta: "Seja quem responde primeiro",
+      comentarioEspera: "Este comentário espera uma resposta",
+      nadieEspera: "Ninguém está esperando: todas as conversas têm resposta.",
     },
     conversacion: {
       herramientas: "Navegar pelo tópico",

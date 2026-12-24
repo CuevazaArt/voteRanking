@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  admiteRespuestas, aLaVista, anotarVisita, armarRamas, contestable, leerVisitas, nuevosDesde, nuevosEnHilo,
+  admiteRespuestas, aLaVista, anotarVisita, armarRamas, contestable, direccionDelHilo, leerVisitas, nuevosDesde, nuevosEnHilo,
   ordenarHilos, ordenarRamas, sumarHilos, temasDe, type Visitas,
 } from "./conversacion.ts";
 import type { Post, ThreadSummary } from "./forum.ts";
@@ -100,4 +100,11 @@ test("los temas del filtro salen de los hilos y no se pierden al filtrar", () =>
     (s) => s.toUpperCase(), "en-US");
   assert.deepEqual(todos, [{ slug: "flavors", nombre: "FLAVORS" }, { slug: "science", nombre: "Science" }]);
   assert.deepEqual(temasDe([hilo(1, { ranking: r("science", "Science") })], todos, String, "en-US"), todos);
+});
+
+test("la tarjeta de los comentarios de un ranking lleva a su página, al comentario que enseña", () => {
+  const ranking = { community: "flavors", slug: "best-fruit", title: "What is the best fruit?" };
+  assert.equal(direccionDelHilo({ id: 7, kind: "discussion", ranking }), "/forum/thread/7");
+  assert.equal(direccionDelHilo({ id: 7, kind: "comments", ranking, comment: 12 }), "/r/flavors/best-fruit#comment-12");
+  assert.equal(direccionDelHilo({ id: 7, kind: "comments", ranking }), "/r/flavors/best-fruit#comments");
 });

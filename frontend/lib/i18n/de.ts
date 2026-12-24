@@ -994,6 +994,7 @@ export const DE: Textos = {
       etiqueta: "Art des Threads",
       todo: "Alles",
       discussion: "Gespräche",
+      comments: "Ranking-Kommentare",
       nomination: "Nominierungen",
       ranking_proposal: "Ranking-Vorschläge",
     },
@@ -1012,7 +1013,6 @@ export const DE: Textos = {
     cargandoHilos: "Threads laden…",
     vacio: "Hier gibt es noch keine Threads.",
     vacioDentro: "Eröffne den ersten mit dem Knopf oben.",
-    vacioFuera: "Melde dich mit deiner Wallet an und eröffne den ersten.",
     fila: {
       en: (ranking: string) => `in ${ranking}`,
       mensajes: (n: number) => cuenta(n, "Nachricht", "Nachrichten"),
@@ -1047,11 +1047,9 @@ export const DE: Textos = {
       entrar: "Mit deiner Wallet anmelden",
       para: {
         escribir: "Melde dich an, um zu schreiben. Lesen geht auch ohne Anmeldung.",
-        responder: "Melde dich an, um zu antworten. Lesen geht auch ohne Anmeldung.",
         postular: "Melde dich an, um zu nominieren oder zu unterstützen. Lesen geht auch ohne Anmeldung.",
         equipo: "Melde dich an, wenn du zum Team gehörst. Lesen geht auch ohne Anmeldung.",
         bandeja: "Melde dich mit der Admin-Wallet an, um die Nachrichten zu lesen.",
-        comentar: "Melde dich an, um zu kommentieren. Lesen geht auch ohne.",
       },
     },
     firma: {
@@ -1195,6 +1193,26 @@ export const DE: Textos = {
       too_big: "Das ist zu groß zum Senden.",
       bad_server: "Der Server des Jury-Raums hat etwas Unverständliches geantwortet.",
     } as Record<string, string>,
+    /** A la vista en la portada y junto a donde se escribe. */
+    reglas: {
+      titulo: "Hausregeln",
+      lista: ["Verteidige deinen Favoriten.", "Streite über Ideen, nicht über Menschen.", "Heiße Neue willkommen."],
+    },
+    /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
+    firmar: {
+      boton: "Zum Veröffentlichen anmelden",
+      nota: "Erst schreiben, dann unterschreiben. Dein Text bleibt in diesem Browser, und nichts geht raus, bis du angemeldet bist und den Knopf noch einmal drückst.",
+      lista: "Du bist angemeldet, und dein Text ist noch da. Lies ihn noch einmal und drück den Knopf, um ihn zu veröffentlichen.",
+      guardado: "Was du geschrieben hast, liegt noch in diesem Browser. Es ist noch nicht veröffentlicht.",
+      descartar: "Verwerfen",
+    },
+    /** El enlace de una conversación, al pegarlo en una red o un mensajero. */
+    compartir: {
+      /** `ranking` llega vacío si no es de ninguno. */
+      descripcion: (ranking: string) =>
+        ranking ? `Ein Gespräch über „${ranking}“ im Jury-Raum von voteRanking.` : "Ein Gespräch im Jury-Raum von voteRanking.",
+      alt: (titulo: string) => `Karte mit dem Gespräch „${titulo}“`,
+    },
     lista: {
       herramientas: "Sortieren und filtern",
       orden: "Sortieren nach",
@@ -1210,6 +1228,11 @@ export const DE: Textos = {
       mas: "Mehr Threads anzeigen",
       cargando: "Weitere Threads werden geladen…",
       nadaAqui: "Zu diesem Filter gibt es keine Threads.",
+      /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
+      espera: "Warten auf die erste Antwort",
+      sinRespuesta: "Antworte als Erstes",
+      comentarioEspera: "Dieser Kommentar wartet auf eine Antwort",
+      nadieEspera: "Gerade wartet niemand: Jedes Gespräch hat eine Antwort.",
     },
     conversacion: {
       herramientas: "Im Thread bewegen",

@@ -1932,7 +1932,6 @@ button.danger { background: var(--rosa); color: var(--tinta); }
   font: inherit; color: var(--text); background: var(--bg-2); max-width: 100%;
   border: 1px solid var(--line-campo); border-radius: 10px; padding: 8px 10px; min-height: 44px;
 }
-.forum-tools > button { margin-left: auto; }
 
 .thread-cards {
   display: grid; gap: 14px; list-style: none; padding: 0; margin: 14px 0;
@@ -1963,6 +1962,27 @@ button.danger { background: var(--rosa); color: var(--tinta); }
 .thread-new, .tag-new {
   padding: 1px 10px; border-radius: 999px; font-weight: 800; font-size: 0.8rem; color: var(--tinta); background: var(--lima);
 }
+
+.thread-waiting { color: var(--gold); font-weight: 700; }
+p.thread-waiting { margin: 4px 0 0; font-size: 0.9rem; }
+.chip-comments { border-color: var(--rosa); }
+.kind-comments { color: var(--rosa); }
+.chip-waiting { min-height: 44px; padding: 6px 16px; border-color: var(--gold); }
+.forum-tools > .forum-open { margin-left: auto; }
+
+/* Las reglas de la casa: en la portada y, en un renglón, junto a donde se escribe. */
+.house-rules { margin: 0 0 16px; padding: 12px 18px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--bg-2); }
+.house-rules h2 { font-size: 1.05rem; margin: 0 0 6px; }
+.house-rules ul { display: flex; flex-wrap: wrap; gap: 6px 22px; list-style: none; margin: 0; padding: 0; }
+.house-rules li { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.house-rules li::before { content: ""; flex: none; width: 9px; height: 9px; rotate: 45deg; background: var(--turquesa); }
+.house-rules li:nth-child(2)::before { background: var(--gold); }
+.house-rules li:nth-child(3)::before { background: var(--rosa); }
+.house-rules.is-short { margin: 4px 0 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: 0.9rem; }
+.house-rules.is-short ul { gap: 2px 16px; }
+.house-rules.is-short li { font-weight: 400; gap: 6px; }
+.house-rules.is-short li::before { width: 7px; height: 7px; }
+.draft-kept { border-left: 4px solid var(--lima); padding-left: 10px; color: var(--text); }
 
 /* Un hilo: su tema arriba, como cartel, y la conversación en ramas. */
 .thread-open {
@@ -2049,6 +2069,9 @@ span.reaction { min-height: 32px; }
   .thread-tools .link-button { margin-left: auto; }
   .jury-head { padding: 16px; gap: 4px 14px; align-items: start; }
   .jury-head > .pimg { width: 72px; height: 72px; }
+  .house-rules { padding: 10px 14px; }
+  .house-rules ul { display: grid; }
+  .forum-tools > .forum-open { margin-left: 0; }
   .post, .comment, #respuesta { scroll-margin-top: 112px; }
 }
 

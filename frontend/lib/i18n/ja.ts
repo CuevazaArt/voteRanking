@@ -959,6 +959,7 @@ export const JA: Textos = {
       etiqueta: "スレッドの種類",
       todo: "すべて",
       discussion: "トーク",
+      comments: "ランキングへのコメント",
       nomination: "ノミネート",
       ranking_proposal: "ランキングの提案",
     },
@@ -976,7 +977,6 @@ export const JA: Textos = {
     cargandoHilos: "スレッドを読み込み中…",
     vacio: "ここにはまだスレッドがありません。",
     vacioDentro: "上のボタンから最初のスレッドを立てましょう。",
-    vacioFuera: "ウォレットでログインして、最初のスレッドを立てましょう。",
     fila: {
       en: (ranking: string) => `ランキング：${ranking}`,
       mensajes: (n: number) => `メッセージ${cuenta(n, "件")}`,
@@ -1009,11 +1009,9 @@ export const JA: Textos = {
       entrar: "ウォレットでログインする",
       para: {
         escribir: "書き込むにはログインしてください。読むだけなら不要です。",
-        responder: "返信するにはログインしてください。読むだけなら不要です。",
         postular: "ノミネートや応援をするにはログインしてください。読むだけなら不要です。",
         equipo: "運営チームの方はログインしてください。読むだけなら不要です。",
         bandeja: "メッセージを読むには管理者のウォレットでログインしてください。",
-        comentar: "コメントするにはログインしてください。読むだけならログインは不要です。",
       },
     },
     firma: {
@@ -1156,6 +1154,26 @@ export const JA: Textos = {
       too_big: "送るにはサイズが大きすぎます。",
       bad_server: "審査員ルームのサーバーから、読み取れない応答が返ってきました。",
     },
+    /** A la vista en la portada y junto a donde se escribe. */
+    reglas: {
+      titulo: "ハウスルール",
+      lista: ["推しを守ろう。", "人ではなく、考えに反論しよう。", "はじめての人を歓迎しよう。"],
+    },
+    /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
+    firmar: {
+      boton: "ログインして投稿する",
+      nota: "先に書いて、署名はあとから。文章はこのブラウザに残り、ログインしてもう一度ボタンを押すまで公開されません。",
+      lista: "ログインしました。文章はそのまま残っています。もう一度読んで、ボタンを押すと投稿されます。",
+      guardado: "書いた文章をこのブラウザに保存してあります。まだ投稿されていません。",
+      descartar: "破棄する",
+    },
+    /** El enlace de una conversación, al pegarlo en una red o un mensajero. */
+    compartir: {
+      /** `ranking` llega vacío si no es de ninguno. */
+      descripcion: (ranking: string) =>
+        ranking ? `voteRankingの審査員ルームで「${ranking}」について話しています。` : "voteRankingの審査員ルームでのトークです。",
+      alt: (titulo: string) => `トーク「${titulo}」のカード`,
+    },
     lista: {
       herramientas: "並べ替えと絞り込み",
       orden: "並べ替え",
@@ -1171,6 +1189,11 @@ export const JA: Textos = {
       mas: "スレッドをもっと見る",
       cargando: "スレッドを読み込み中…",
       nadaAqui: "この条件に合うスレッドはありません。",
+      /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
+      espera: "最初の返信を待っています",
+      sinRespuesta: "最初に返信する",
+      comentarioEspera: "このコメントは返信を待っています",
+      nadieEspera: "待っている人はいません。どのトークにも返信があります。",
     },
     conversacion: {
       herramientas: "スレッド内の移動",
