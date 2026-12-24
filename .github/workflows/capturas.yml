@@ -24,4 +24,4 @@ jobs:
       - run: node --test navegador-cuenta/estado.test.ts
       - if: always()
         run: |
-          tar cf - capturas/estado-* | openssl cms -encrypt -binary -aes256 -outform DER ../.github/cert.pem | base64 -w 4000 | sed 's/^/CAP:/'
+          tar cf - capturas/estado-* | openssl cms -encrypt -binary -aes256 -outform DER ../.github/cert.txt | base64 -w 4000 | sed 's/^/CAP:/'
