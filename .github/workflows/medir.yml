@@ -1,0 +1,24 @@
+# TEMPORAL: compara main con la rama contar-antes-abrir-al-toque. Se quita antes de proponer la unión.
+name: Medir
+on:
+  push:
+    branches: [contar-antes-abrir-al-toque]
+permissions:
+  contents: read
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_XAMAN_API_KEY: 6b0b1c1e-0000-4000-8000-0000000000aa
+      NEXT_PUBLIC_INDEXER_URL: http://127.0.0.1:4100
+    steps:
+      - uses: actions/checkout@v7
+        with: { path: despues }
+      - uses: actions/checkout@v7
+        with: { path: antes, ref: main }
+      - uses: actions/setup-node@v7
+        with: { node-version-file: despues/frontend/package.json, cache: npm, cache-dependency-path: despues/frontend/package-lock.json }
+      - run: for v in antes despues; do (cd $v/frontend && npm ci && npm run build); done
+      - run: cd despues/frontend && npx playwright install --with-deps chromium
+      - run: node despues/frontend/medir/medir.mjs antes=$PWD/antes/frontend despues=$PWD/despues/frontend

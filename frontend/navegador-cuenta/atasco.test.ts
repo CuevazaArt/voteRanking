@@ -499,3 +499,54 @@ test("en la computadora no se le pide a Xaman volver a ningún lado", async () =
     await contexto.close();
   }
 });
+
+test("durante la fiesta se deja listo el tema que sigue: al tocarlo ya está", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true });
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    await votar(pagina);
+    await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
+    m.solicitudes[0].txid = "TX1";
+    await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
+    const sigue = hoja(pagina).locator(".next-card").first();
+    const destino = (await sigue.getAttribute("href"))!;
+    const lista = await pagina.waitForResponse((r) => new URL(r.url()).pathname === destino && Boolean(r.request().headers().rsc), { timeout: 15_000 });
+    await lista.finished();
+    // El servidor deja de contestar por ese tema: lo que se vea es lo que ya estaba.
+    await contexto.route(`${SITIO}${destino}**`, (ruta) => ruta.abort());
+    const titulo = await sigue.locator(".next-title").innerText();
+    await sigue.click();
+    await pagina.waitForURL(`${SITIO}${destino}`, { timeout: 2_000 });
+    await pagina.getByRole("heading", { level: 1 }).waitFor({ timeout: 2_000 });
+    assert.ok(titulo && await pagina.locator("main h1").innerText());
+    assert.equal(await pagina.locator(".silueta").count(), 0);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("con la red fallando a ratos el voto no se da por perdido: se cuenta y una sola vez", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true });
+  try {
+    await llegar(pagina);
+    let preguntas = 0;
+    await contexto.route("http://localhost:8000/votes/**", async (ruta) => {
+      preguntas += 1;
+      if (preguntas === 1) return ruta.abort();
+      if (preguntas === 2) return ruta.fulfill({ status: 503, headers: CORS });
+      if (preguntas === 3) await new Promise((r) => setTimeout(r, 1_500));
+      return ruta.fallback();
+    });
+    await abrirHoja(pagina);
+    await votar(pagina);
+    await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
+    m.solicitudes[0].txid = "TX1";
+    await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
+    assert.ok(preguntas >= 3, `${preguntas} preguntas`);
+    assert.equal(m.solicitudes.length, 1);
+    assert.equal(m.votos.length, 1);
+  } finally {
+    await contexto.close();
+  }
+});
