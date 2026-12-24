@@ -21,7 +21,7 @@ const SIN_PREMIO: Premio = { subieron: [], cuantas: 0, avance: null, sello: null
 // de prueba es pública y la evolución de cada pieza es secreta.
 const CASOS = {
   crece: {
-    ...SIN_PREMIO, cuantas: 1, subieron: [{ piece: "evolve", de: 1, a: 2, next: { stage: 3, at: 5, missing: 2 } }],
+    ...SIN_PREMIO, cuantas: 1, subieron: [{ piece: "evolve", de: 1, a: 2, next: { stage: 3, at: 11, missing: 5 } }],
     sello: {
       galaxy: "animals", galaxy_name: "Animals", topic: "most-amazing", title: "Which animal is the most amazing?",
       first_vote: "2026-12-22T00:00:00Z", last_vote: "2026-12-22T00:00:00Z", votes: 1, candidate: FAVORITO.slug, name: FAVORITO.nombre, season: 1,

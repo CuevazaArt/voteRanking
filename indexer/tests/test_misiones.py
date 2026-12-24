@@ -57,6 +57,37 @@ def test_the_rules_make_sense():
     assert [p["id"] for p in pieces if p.get("soon")] == ["sculpt"]
 
 
+# Las piezas que pueden sumar un paso con cada voto, y las etapas que tenían antes
+# del 24 de diciembre de 2026, cuando cambiaban casi con cada uno.
+WITH_EVERY_VOTE = ("evolve", "arrive", "climb", "repair")
+BEFORE = {
+    "evolve": [1, 3, 5, 8, 11, 15, 20, 25, 30], "arrive": [1, 5, 12, 18, 25, 32, 40],
+    "complete": [1, 2, 3, 4, 6, 8], "open": [1, 3, 6, 10],
+    "climb": [1, 3, 6, 8, 10, 12, 14, 15], "repair": [1, 2, 4, 7, 12],
+}
+
+
+def test_a_piece_takes_five_votes_or_more_to_change_again():
+    """Palabras de Juan (24 dic 2026): "por lo menos unos 5 votos" entre cada
+    evolución, "o el usuario las agotará rápidamente todas"."""
+    stages_of = {p["id"]: p["stages"] for p in RULES["pieces"]}
+    jumps = {pid: [b - a for a, b in zip(s, s[1:])] for pid, s in stages_of.items()}
+    for pid in WITH_EVERY_VOTE:
+        # Nace con su primer paso; de ahí en adelante, cinco o más cada vez.
+        assert stages_of[pid][0] == 1 and min(jumps[pid]) >= 5, pid
+    # Completar cuenta galaxias enteras (tres votos o más cada una) y Abrir, galaxias
+    # nuevas. Solo hay diez: se separan hasta donde alcanzan y siguen pudiéndose terminar.
+    assert min(jumps["complete"][:-1]) >= 2 and min(jumps["open"]) >= 3
+    assert stages_of["complete"][-1] <= 10 and stages_of["open"][-1] <= 10
+    # Quien vota siempre en un tema nuevo y siempre hace subir a su candidato junta los
+    # mismos pasos en tres piezas: después del primer voto, nunca cambian dos a la vez.
+    together = [n for pid in ("evolve", "arrive", "climb") for n in stages_of[pid][1:]]
+    assert len(together) == len(set(together))
+    # Ninguna etapa pide menos que antes: lo ya ganado con las etapas viejas nunca queda por debajo.
+    for pid, old in BEFORE.items():
+        assert len(old) == len(stages_of[pid]) and all(new >= was for new, was in zip(stages_of[pid], old)), pid
+
+
 def test_the_web_uses_the_same_rules():
     ours = ROOT / "indexer" / "voteranking_indexer" / "misiones.json"
     assert json.loads(WEB_COPY.read_text("utf-8")) == json.loads(ours.read_text("utf-8")), (
@@ -119,7 +150,7 @@ def test_a_vote_opens_the_four_branches(store, magos, misiones):
     after = misiones(ME, "2026-07-02 11:00")
     pieces = by_piece(after)
     assert {k for k, p in pieces.items() if p["state"] == "open"} == {"evolve", "arrive", "climb", "distill", "fill"}
-    assert pieces["evolve"]["next"] == {"stage": 2, "at": 3, "missing": 2}
+    assert pieces["evolve"]["next"] == {"stage": 2, "at": 6, "missing": 5}
     # Subió por encima de merlin, que iba primero sin votos: la escalera ya cuenta uno.
     assert pieces["climb"]["steps"] == 1
     # La tarjeta sabe qué ranking hizo crecer la pieza, y nunca por quién votó.
@@ -135,9 +166,9 @@ def test_a_boost_only_speeds_up(store, magos, misiones):
     ], None)
     kitten = by_piece(misiones(ME, "2026-07-02 12:00"))["evolve"]
     # 1 + 8 × 2 = 17 pasos, pero hoy entran diez.
-    assert (kitten["steps"], kitten["waiting"], kitten["stage"]) == (10, 7, 4)
+    assert (kitten["steps"], kitten["waiting"], kitten["stage"]) == (10, 7, 2)
     kitten = by_piece(misiones(ME, "2026-07-03 12:00"))["evolve"]
-    assert (kitten["steps"], kitten["waiting"], kitten["stage"]) == (17, 0, 6)
+    assert (kitten["steps"], kitten["waiting"], kitten["stage"]) == (17, 0, 4)
     # En lo que cuenta lugares distintos, empujar no agrega nada.
     assert by_piece(misiones(ME, "2026-07-03 12:00"))["arrive"]["steps"] == 1
 
@@ -221,6 +252,32 @@ def test_what_was_earned_is_never_taken_back(store, magos, forum, misiones):  # 
     assert by_piece(misiones(ME, "2026-07-12 12:00", harder))["evolve"]["stage"] == 1
 
 
+def test_the_slower_pace_takes_nothing_from_who_already_voted(fundadores, misiones):
+    """Cinco votos con las etapas de antes dejaron al gatito en su tercera forma.
+    Con el ritmo nuevo nada baja: la pieza espera a que sus votos la alcancen."""
+    store, topics = fundadores
+    old = copy.deepcopy(RULES)
+    for piece in old["pieces"]:
+        piece["stages"] = BEFORE.get(piece["id"], piece["stages"])
+    day = datetime(2027, 1, 4, 12, tzinfo=timezone.utc)
+    cast = lambda n: vote(f"m{n}", ME, topics[n]["candidates"][-1], int((day + timedelta(hours=n)).timestamp()),  # noqa: E731
+                          topic=topics[n]["topic"], galaxy=topics[n]["galaxy"])
+    store.ingest(XRPL, [cast(n) for n in range(5)], None)
+    seen = stages(misiones(ME, "2027-01-05 00:00", old))
+    assert (seen["evolve"], seen["arrive"], seen["climb"]) == (3, 2, 2)
+    after = misiones(ME, "2027-01-05 01:00")
+    assert stages(after) == seen
+    # Quien llega hoy con los mismos cinco votos va más despacio: su gatito apenas nació.
+    newcomer = Missions(store.pool, XRPL)._grow(
+        {"evolve": [Step(day + timedelta(hours=n)) for n in range(5)]}, {}, day + timedelta(days=1))
+    assert newcomer["evolve"]["stage"] == 1
+    # La cuarta forma pide ahora 16 votos: con diez más todavía no, con once sí.
+    store.ingest(XRPL, [cast(n) for n in range(5, 15)], None)
+    assert by_piece(misiones(ME, "2027-01-06 00:00"))["evolve"]["stage"] == 3
+    store.ingest(XRPL, [cast(15)], None)
+    assert by_piece(misiones(ME, "2027-01-06 01:00"))["evolve"]["stage"] == 4
+
+
 def test_an_approved_proposal_draws_the_table(store, magos, forum, misiones):  # noqa: F811
     with store.pool.connection() as conn:
         ana = enter(forum, ME, at("2026-07-01 00:00"))
@@ -250,7 +307,7 @@ def test_a_season_that_closes_leaves_its_seal(store, magos, misiones):
     seal, = shelf["seasons"]
     assert (seal["season"], seal["closed"], seal["topics"], seal["votes"]) == (1, "2026-07-01", 1, 2)
     # La estantería del sello es la de ese día, no la de hoy.
-    assert seal["shelf"]["evolve"] == 2 and by_piece(shelf)["evolve"]["stage"] == 5
+    assert seal["shelf"]["evolve"] == 1 and by_piece(shelf)["evolve"]["stage"] == 3
 
 
 def test_only_the_owner_sees_the_shelf(store, magos, forum):  # noqa: F811
