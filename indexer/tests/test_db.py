@@ -26,7 +26,7 @@ def test_chain_log_is_append_only(pool):
         ).fetchone()["id"]
         conn.execute(
             "INSERT INTO chain_votes (chain, tx_hash, block, close_time, wallet_id, amount, "
-            "memo_version, ranking, candidate, memo) "
+            "memo_version, topic, candidate, memo) "
             "VALUES ('xrpl-testnet', 'A', 10, %s, %s, 1, 2, 'most-powerful', 'merlin', '{}')",
             (T0, wallet),
         )

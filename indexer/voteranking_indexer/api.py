@@ -1074,17 +1074,17 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         assistant.published(checked, out["thread_id"], body.name, body.description)
         return out
 
-    @app.post("/foro/postulaciones/{nomination_id}/apoyo")
-    def support(nomination_id: int, body: Support, authorization: str | None = Auth) -> dict:
-        return forum.support(viewer(authorization), nomination_id, body.on)
+    @app.post("/foro/postulaciones/{proposal_id}/apoyo")
+    def support(proposal_id: int, body: Support, authorization: str | None = Auth) -> dict:
+        return forum.support(viewer(authorization), proposal_id, body.on)
 
-    @app.post("/foro/postulaciones/{nomination_id}/retirar")
-    def withdraw(nomination_id: int, authorization: str | None = Auth) -> dict:
-        return forum.withdraw(viewer(authorization), nomination_id)
+    @app.post("/foro/postulaciones/{proposal_id}/retirar")
+    def withdraw(proposal_id: int, authorization: str | None = Auth) -> dict:
+        return forum.withdraw(viewer(authorization), proposal_id)
 
-    @app.post("/foro/postulaciones/{nomination_id}/decision")
-    def decide(nomination_id: int, body: Decision, authorization: str | None = Auth) -> dict:
-        return forum.decide(viewer(authorization), nomination_id, body.decision, body.reason,
+    @app.post("/foro/postulaciones/{proposal_id}/decision")
+    def decide(proposal_id: int, body: Decision, authorization: str | None = Auth) -> dict:
+        return forum.decide(viewer(authorization), proposal_id, body.decision, body.reason,
                             body.slug, body.merge_into)
 
     @app.post("/foro/rankings/{community}/{ranking}/rondas/cerrar")

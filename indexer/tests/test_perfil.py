@@ -27,8 +27,8 @@ def forum(pool, magos):
         load(conn, {
             "nodes": [{"kind": "comunidad", "slug": s} for s in ("nature", "science", "flavors", "voteranking", "empty")]
             + [{"kind": "candidato", "slug": "saturn"}],
-            "rankings": [{"community": c, "slug": f"best-{c}", "title": f"Best of {c}", "status": "consolidated",
-                          "joined_at": "2026-05-01T00:00:00Z", "candidates": ["saturn"]}
+            "rankings": [{"community": c, "slug": "grand-ranking" if c == "voteranking" else f"best-{c}", "title": f"Best of {c}", "status": "consolidated",
+                          "joined_at": "2026-05-01T00:00:00Z", "candidates": [] if c == "voteranking" else ["saturn"]}
                          for c in ("nature", "science", "flavors", "voteranking")],
         })
     return Forum(pool)
@@ -78,7 +78,7 @@ def test_a_topic_that_left_the_catalog_does_not_take_a_place(forum):
     ana = enter(forum)
     forum.set_tastes(ana, ["flavors", "nature", "science"])
     with forum.pool.connection() as conn:
-        conn.execute("UPDATE rankings SET status = 'archived' WHERE community_id = (SELECT id FROM nodes WHERE slug = 'nature')")
+        conn.execute("UPDATE topics SET status = 'archived' WHERE id IN (SELECT topic_id FROM topic_galaxies WHERE slug = 'nature')")
     ana = {**forum.session(ana["token"], NOW)}
     assert ana["tastes"] == ["flavors", "science"]
     assert forum.set_tastes(ana, ["flavors", "science", "wizards"])["tastes"] == ["flavors", "science", "wizards"]

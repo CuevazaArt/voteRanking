@@ -191,8 +191,8 @@ class Translations:
 
     _CATALOG_TEXTS = (
         "SELECT t.text, t.lang, t.place FROM ("
-        "  SELECT title AS text, lang, 'ranking' AS place FROM rankings WHERE status <> 'archived' "
-        "  UNION ALL SELECT description, lang, 'ranking' FROM rankings WHERE status <> 'archived' "
+        "  SELECT title AS text, lang, 'ranking' AS place FROM topics WHERE status <> 'archived' "
+        "  UNION ALL SELECT description, lang, 'ranking' FROM topics WHERE status <> 'archived' "
         "  UNION ALL SELECT name, lang, kind::text FROM nodes WHERE retired_at IS NULL "
         "  UNION ALL SELECT description, lang, kind::text FROM nodes WHERE retired_at IS NULL"
         ") t WHERE t.text <> ''"

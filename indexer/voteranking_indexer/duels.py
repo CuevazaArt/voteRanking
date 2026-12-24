@@ -42,14 +42,14 @@ def next_monday(now: datetime) -> datetime:
 
 class Duels:
     _ROW = (
-        "SELECT d.id, d.ranking_id, d.left_id, d.right_id, d.title, d.body, d.lang, d.opens_at, d.closes_at, "
+        "SELECT d.id, d.topic_id, d.left_id, d.right_id, d.title, d.body, d.lang, d.opens_at, d.closes_at, "
         "d.created_by, d.cancelled_at, d.thread_id, d.result, t.hidden_at, "
         "r.slug AS ranking, r.title AS ranking_title, r.status, c.slug AS community, "
         "ln.slug::text AS left_slug, ln.name AS left_name, rn.slug::text AS right_slug, rn.name AS right_name, "
         "(r.status = 'archived' OR lc.retired_at <= %(now)s OR rc.retired_at <= %(now)s) IS TRUE AS gone "
-        "FROM weekly_duels d JOIN rankings r ON r.id = d.ranking_id JOIN nodes c ON c.id = r.community_id "
-        "JOIN ranking_candidates lc ON lc.id = d.left_id JOIN nodes ln ON ln.id = lc.node_id "
-        "JOIN ranking_candidates rc ON rc.id = d.right_id JOIN nodes rn ON rn.id = rc.node_id "
+        "FROM weekly_duels d JOIN topics r ON r.id = d.topic_id JOIN topic_galaxies c ON c.topic_id = r.id "
+        "JOIN topic_candidates lc ON lc.id = d.left_id JOIN nodes ln ON ln.id = lc.node_id "
+        "JOIN topic_candidates rc ON rc.id = d.right_id JOIN nodes rn ON rn.id = rc.node_id "
         "LEFT JOIN forum_threads t ON t.id = d.thread_id "
     )
 
@@ -113,7 +113,7 @@ class Duels:
             raise ForumError(422, "duel_same", "A duel needs two different candidates")
         with self.pool.connection() as conn:
             r = self.forum._ranking_row(conn, community, ranking)
-            if conn.execute("SELECT 1 FROM rankings WHERE group_ranking_id = %s LIMIT 1", (r["id"],)).fetchone():
+            if conn.execute("SELECT 1 FROM topics WHERE main_topic_id = %s AND region_id IS NOT NULL LIMIT 1", (r["id"],)).fetchone():
                 raise ForumError(409, "grouping_ranking", "This ranking adds up its regions: pick one of them")
             if r["status"] not in ("voting", "consolidated"):
                 raise ForumError(409, "duel_not_voting", "That ranking isn't voting right now")
@@ -123,7 +123,7 @@ class Duels:
             try:
                 with conn.transaction():
                     did = conn.execute(
-                        "INSERT INTO weekly_duels (ranking_id, left_id, right_id, title, body, lang, opens_at, closes_at, "
+                        "INSERT INTO weekly_duels (topic_id, left_id, right_id, title, body, lang, opens_at, closes_at, "
                         "created_by, created_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
                         (r["id"], *sides, title, body, _site_lang(lang), opens_at, opens_at + timedelta(days=DAYS),
                          actor["id"], now)).fetchone()["id"]
@@ -148,7 +148,7 @@ class Duels:
             if row["closes_at"] <= now:
                 raise ForumError(409, "duel_over", "That duel already ended")
             conn.execute("UPDATE weekly_duels SET cancelled_at = %s WHERE id = %s", (now, duel_id))
-            self.forum._log(conn, now, actor, "duel_cancelled", "ranking", row["ranking_id"], reason,
+            self.forum._log(conn, now, actor, "duel_cancelled", "ranking", row["topic_id"], reason,
                             {"community": row["community"], "slug": row["ranking"],
                              "left": row["left_slug"], "right": row["right_slug"]})
 
@@ -162,7 +162,7 @@ class Duels:
         locked = conn.execute("SELECT thread_id FROM weekly_duels WHERE id = %s FOR UPDATE", (row["id"],)).fetchone()
         if locked["thread_id"] is None:
             tid = self.forum._insert_thread(conn, {"id": row["created_by"]}, "discussion", row["title"], row["body"],
-                                            row["ranking_id"], now, row["lang"])
+                                            row["topic_id"], now, row["lang"])
             conn.execute("UPDATE weekly_duels SET thread_id = %s WHERE id = %s", (tid, row["id"]))
         return conn.execute(self._ROW + "WHERE d.id = %(id)s", {"now": now, "id": row["id"]}).fetchone()
 

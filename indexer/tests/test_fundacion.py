@@ -14,7 +14,7 @@ GC, GR = paradigma.GENERAL_COMMUNITY, paradigma.GENERAL_RANKING
 
 def counts(conn) -> dict:
     return conn.execute(
-        "SELECT (SELECT count(*) FROM rankings) AS topics, "
+        "SELECT (SELECT count(*) FROM topics) AS topics, "
         "       (SELECT count(*) FROM nodes WHERE kind = 'candidato') AS candidates, "
         "       (SELECT count(*) FROM nodes WHERE kind = 'categoria') AS categories, "
         "       (SELECT count(*) FROM votes) AS votes, (SELECT count(*) FROM translations) AS translations").fetchone()

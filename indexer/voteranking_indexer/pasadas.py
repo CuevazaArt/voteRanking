@@ -34,7 +34,7 @@ PAGE_MAX = 60
 # ya no jugó, y sus fotos vacías no son una votación.
 _CLOSED = (
     "FROM past_results p JOIN seasons s ON s.id = p.season_id "
-    "JOIN rankings r ON r.id = s.ranking_id JOIN nodes c ON c.id = r.community_id "
+    "JOIN topics r ON r.id = s.topic_id JOIN topic_galaxies c ON c.topic_id = r.id "
     "LEFT JOIN nodes rg ON rg.id = r.region_id "
     "WHERE (r.archived_at IS NULL OR r.archived_at > s.starts_at)"
 )
@@ -100,7 +100,7 @@ def past_votes(pool: ConnectionPool, period: str | None = None, community: str |
             "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v JOIN seasons x ON x.id = v.season_id "
             "          WHERE x.starts_at = s.starts_at AND x.ends_at = s.ends_at "
             "          AND v.accepted AND v.replaced_at IS NULL) AS votes "
-            "FROM seasons s JOIN rankings r ON r.id = s.ranking_id "
+            "FROM seasons s JOIN topics r ON r.id = s.topic_id "
             "WHERE r.status <> 'archived' AND s.starts_at <= now() AND s.ends_at > now() "
             "GROUP BY s.number, s.starts_at, s.ends_at ORDER BY count(*) DESC, s.ends_at LIMIT 1"
         ).fetchone()
@@ -134,7 +134,7 @@ def _final_order(conn: Connection, season_ids: list[int]) -> dict[int, list[dict
         "  SELECT false AS saved, f.* FROM season_snapshot_rows f WHERE f.season_id = ANY(%(ids)s) "
         "  UNION ALL SELECT true, g.* FROM saved_result_rows g WHERE g.season_id = ANY(%(ids)s)"
         ") x ON x.season_id = p.season_id AND x.saved = p.saved "
-        "JOIN ranking_candidates rc ON rc.id = x.candidate_id JOIN nodes n ON n.id = rc.node_id "
+        "JOIN topic_candidates rc ON rc.id = x.candidate_id JOIN nodes n ON n.id = rc.node_id "
         "ORDER BY x.season_id, x.position",
         {"ids": season_ids},
     ).fetchall():
@@ -151,25 +151,25 @@ def _archived(conn: Connection) -> list[dict]:
     rows = conn.execute(
         "SELECT r.id, c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, r.title, "
         "       r.archived_at, rg.slug::text AS region, rg.name AS region_name "
-        "FROM rankings r JOIN nodes c ON c.id = r.community_id LEFT JOIN nodes rg ON rg.id = r.region_id "
+        "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id LEFT JOIN nodes rg ON rg.id = r.region_id "
         "WHERE r.status = 'archived' ORDER BY r.archived_at DESC, c.slug, r.slug LIMIT 200"
     ).fetchall()
-    standing = {r["ranking_id"]: r for r in conn.execute(
-        "SELECT DISTINCT ON (a.ranking_id) a.ranking_id, n.slug::text AS candidate, n.name, a.votes, "
-        "       sum(a.votes) OVER (PARTITION BY a.ranking_id) AS total "
-        "FROM alltime_standings a JOIN nodes n ON n.id = a.node_id WHERE a.ranking_id = ANY(%s) "
-        "ORDER BY a.ranking_id, a.position",
+    standing = {r["topic_id"]: r for r in conn.execute(
+        "SELECT DISTINCT ON (a.topic_id) a.topic_id, n.slug::text AS candidate, n.name, a.votes, "
+        "       sum(a.votes) OVER (PARTITION BY a.topic_id) AS total "
+        "FROM alltime_standings a JOIN nodes n ON n.id = a.node_id WHERE a.topic_id = ANY(%s) "
+        "ORDER BY a.topic_id, a.position",
         ([r["id"] for r in rows],),
     ).fetchall()} if rows else {}
     # Los que se despidieron en una red que ya se reinició: lo que se guardó.
     for kept in conn.execute(
-        "SELECT g.ranking_id, n.slug::text AS candidate, n.name, g.votes, g.total_votes AS total "
-        "FROM saved_farewells g JOIN ranking_candidates rc ON rc.id = g.candidate_id "
-        "JOIN nodes n ON n.id = rc.node_id WHERE g.ranking_id = ANY(%s)",
+        "SELECT g.topic_id, n.slug::text AS candidate, n.name, g.votes, g.total_votes AS total "
+        "FROM saved_farewells g JOIN topic_candidates rc ON rc.id = g.candidate_id "
+        "JOIN nodes n ON n.id = rc.node_id WHERE g.topic_id = ANY(%s)",
         ([r["id"] for r in rows],),
     ).fetchall():
-        if not (standing.get(kept["ranking_id"]) or {}).get("total"):
-            standing[kept["ranking_id"]] = kept
+        if not (standing.get(kept["topic_id"]) or {}).get("total"):
+            standing[kept["topic_id"]] = kept
     for r in rows:
         top = standing.get(r.pop("id"))
         r["archived_at"] = _iso(r["archived_at"])

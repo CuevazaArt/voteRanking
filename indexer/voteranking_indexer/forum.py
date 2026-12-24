@@ -74,8 +74,8 @@ def _site_lang(lang: str | None) -> str:
 # Los gustos del miembro `m`, solo para él: no salen en ninguna lectura pública.
 # Un tema que se quedó sin rankings no cuenta: si no, ocuparía un lugar sin verse.
 _TASTES = ("ARRAY(SELECT tn.slug::text FROM member_tastes mt JOIN nodes tn ON tn.id = mt.node_id "
-           "WHERE mt.member_id = {m}.id AND tn.retired_at IS NULL AND EXISTS (SELECT 1 FROM rankings tr "
-           " WHERE tr.community_id = tn.id AND tr.status <> 'archived') ORDER BY tn.slug) AS tastes")
+           "WHERE mt.member_id = {m}.id AND tn.retired_at IS NULL AND EXISTS (SELECT 1 FROM topics tr "
+           " JOIN topic_galaxies tg ON tg.topic_id = tr.id WHERE tg.id = tn.id AND tr.status <> 'archived') ORDER BY tn.slug) AS tastes")
 
 ROLES = ("fan", "moderator", "admin")
 THREAD_KINDS = ("discussion", "ranking_proposal")  # las de postulación nacen al postular
@@ -580,7 +580,7 @@ class Forum:
         with self.pool.connection() as conn:
             return conn.execute(
                 "SELECT c.slug::text AS slug, c.name FROM nodes c WHERE c.retired_at IS NULL AND c.slug <> %s "
-                "AND EXISTS (SELECT 1 FROM rankings r WHERE r.community_id = c.id AND r.status <> 'archived') "
+                "AND EXISTS (SELECT 1 FROM topics r JOIN topic_galaxies g ON g.topic_id = r.id WHERE g.id = c.id AND r.status <> 'archived') "
                 "ORDER BY c.name, c.slug", (paradigma.GENERAL_COMMUNITY,)).fetchall()
 
     def set_tastes(self, member: dict | None, tastes: list[str]) -> dict:
@@ -595,7 +595,7 @@ class Forum:
             conn.execute("DELETE FROM member_tastes WHERE member_id = %s", (member["id"],))
             conn.execute("INSERT INTO member_tastes (member_id, node_id) "
                          "SELECT %s, id FROM nodes WHERE slug = ANY(%s) AND retired_at IS NULL AND EXISTS "
-                         "(SELECT 1 FROM rankings r WHERE r.community_id = nodes.id)", (member["id"], wanted))
+                         "(SELECT 1 FROM topic_galaxies g WHERE g.id = nodes.id)", (member["id"], wanted))
         return self.me({**member, "tastes": sorted(wanted)})
 
     def set_language(self, member: dict | None, lang: str | None) -> dict:
@@ -829,9 +829,9 @@ class Forum:
     _SAME_PERSON = same_person_sql()
 
     _THREAD_COLS = (
-        "t.id, t.kind, t.ranking_id, t.title, t.created_at, t.last_post_at, t.post_count, t.hidden_at, t.hidden_reason, "
+        "t.id, t.kind, t.topic_id, t.title, t.created_at, t.last_post_at, t.post_count, t.hidden_at, t.hidden_reason, "
         "t.locked_at, t.lang, m.address AS author, m.role AS author_role, c.slug AS community, r.slug AS ranking, "
-        "r.title AS ranking_title, c.name AS community_name, n.id AS nomination_id, n.status AS nomination_status"
+        "r.title AS ranking_title, c.name AS community_name, n.id AS proposal_id, n.status AS nomination_status"
     )
     # Lo que deja ver de un vistazo de qué va cada hilo, solo en la lista: cómo
     # empieza, cuánta gente conversa y cuánto se movió en el día.
@@ -866,11 +866,11 @@ class Forum:
     )
     # El candidato que va arriba hoy en su ranking: su dibujo representa al hilo.
     _THREAD_FACE = (
-        "(SELECT fn.slug::text FROM ranking_candidates rc JOIN nodes fn ON fn.id = rc.node_id "
-        " LEFT JOIN seasons fs ON fs.ranking_id = rc.ranking_id AND fs.starts_at <= now() "
+        "(SELECT fn.slug::text FROM topic_candidates rc JOIN nodes fn ON fn.id = rc.node_id "
+        " LEFT JOIN seasons fs ON fs.topic_id = rc.topic_id AND fs.starts_at <= now() "
         "      AND (fs.ends_at IS NULL OR fs.ends_at > now()) "
         " LEFT JOIN standings st ON st.season_id = fs.id AND st.candidate_id = rc.id "
-        " WHERE rc.ranking_id = t.ranking_id AND rc.retired_at IS NULL "
+        " WHERE rc.topic_id = t.topic_id AND rc.retired_at IS NULL "
         " ORDER BY st.position NULLS LAST, rc.joined_at, rc.id LIMIT 1) AS face"
     )
     # Cómo se puede ordenar la lista. El desempate por id deja las páginas firmes.
@@ -882,8 +882,8 @@ class Forum:
     }
     _THREAD_FROM = (
         "FROM forum_threads t JOIN forum_members m ON m.id = t.author_id "
-        "LEFT JOIN rankings r ON r.id = t.ranking_id LEFT JOIN nodes c ON c.id = r.community_id "
-        "LEFT JOIN nominations n ON n.thread_id = t.id"
+        "LEFT JOIN topics r ON r.id = t.topic_id LEFT JOIN topic_galaxies c ON c.topic_id = r.id "
+        "LEFT JOIN proposals n ON n.thread_id = t.id"
     )
 
     @staticmethod
@@ -901,8 +901,8 @@ class Forum:
             "ranking": None if row["ranking"] is None else {
                 "community": row["community"], "community_name": row["community_name"],
                 "slug": row["ranking"], "title": row["ranking_title"]},
-            "nomination": None if row["nomination_id"] is None else {
-                "id": row["nomination_id"], "status": row["nomination_status"]},
+            "nomination": None if row["proposal_id"] is None else {
+                "id": row["proposal_id"], "status": row["nomination_status"]},
         }
         if hidden and self._is_mod(viewer):
             out["hidden_reason"] = row["hidden_reason"]
@@ -999,7 +999,7 @@ class Forum:
                 (thread_id, *self._visible_args(viewer)),
             ).fetchall()
             self._add_reactions(conn, posts, viewer)
-            candidates = self._candidates(conn, row["ranking_id"], posts)
+            candidates = self._candidates(conn, row["topic_id"], posts)
         out = self._thread_out(row, viewer)
         # De quiénes se puede ser favorito aquí; vacío si el hilo no es de un ranking.
         out["candidates"] = candidates
@@ -1009,8 +1009,8 @@ class Forum:
 
     def _ranking_row(self, conn: Connection, community: str, ranking: str) -> dict:
         row = conn.execute(
-            "SELECT r.id, r.slug, r.title, r.status, r.anchor_node_id, c.slug AS community, a.slug AS anchor "
-            "FROM rankings r JOIN nodes c ON c.id = r.community_id JOIN nodes a ON a.id = r.anchor_node_id "
+            "SELECT r.id, r.slug, r.title, r.status, r.category_id, c.slug AS community, a.slug AS anchor "
+            "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id JOIN nodes a ON a.id = COALESCE(r.category_id, c.id) "
             "WHERE c.slug = %s AND r.slug = %s",
             (community, ranking),
         ).fetchone()
@@ -1019,12 +1019,12 @@ class Forum:
         return row
 
     def _insert_thread(self, conn: Connection, member: dict, kind: str, title: str, body: str,
-                       ranking_id: int | None, now: datetime, lang: str = BASE_LANG,
+                       topic_id: int | None, now: datetime, lang: str = BASE_LANG,
                        backs: int | None = None) -> int:
         tid = conn.execute(
-            "INSERT INTO forum_threads (kind, ranking_id, title, author_id, created_at, last_post_at, post_count, lang) "
+            "INSERT INTO forum_threads (kind, topic_id, title, author_id, created_at, last_post_at, post_count, lang) "
             "VALUES (%s, %s, %s, %s, %s, %s, 1, %s) RETURNING id",
-            (kind, ranking_id, title, member["id"], now, now, lang),
+            (kind, topic_id, title, member["id"], now, now, lang),
         ).fetchone()["id"]
         conn.execute(
             "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang, backs_id) "
@@ -1046,44 +1046,44 @@ class Forum:
             self._limit(conn, "SELECT count(*) AS n FROM forum_threads WHERE author_id = %s AND created_at > %s "
                         "AND kind <> 'comments'",
                         member["id"], now, self.rules.threads_per_day, "new threads")
-            ranking_id = self._ranking_row(conn, community, ranking)["id"] if community and ranking else None
-            tid = self._insert_thread(conn, member, kind, title, body, ranking_id, now, _site_lang(lang),
-                                      self._favorite(conn, ranking_id, backs))
+            topic_id = self._ranking_row(conn, community, ranking)["id"] if community and ranking else None
+            tid = self._insert_thread(conn, member, kind, title, body, topic_id, now, _site_lang(lang),
+                                      self._favorite(conn, topic_id, backs))
         return self.thread(tid, member)
 
     # ================= El favorito y las reacciones (migración 0022) =================
 
     @staticmethod
-    def _candidates(conn: Connection, ranking_id: int | None, posts: list[dict]) -> list[dict]:
+    def _candidates(conn: Connection, topic_id: int | None, posts: list[dict]) -> list[dict]:
         """Los candidatos de un ranking, para elegir favorito y para nombrar el de
         cada mensaje, en el orden del ranking de hoy: así la web los pinta con los
         mismos colores que en su página. Uno ya retirado va al final, y solo si
         alguien lo defendió antes."""
-        if ranking_id is None:
+        if topic_id is None:
             return []
         named = [p["backs"] for p in posts if p["backs"]]
         rows = conn.execute(
             "SELECT n.slug::text AS candidate, n.name, rc.retired_at IS NOT NULL AS retired "
-            "FROM ranking_candidates rc JOIN nodes n ON n.id = rc.node_id "
-            "LEFT JOIN seasons s ON s.ranking_id = rc.ranking_id AND s.starts_at <= now() "
+            "FROM topic_candidates rc JOIN nodes n ON n.id = rc.node_id "
+            "LEFT JOIN seasons s ON s.topic_id = rc.topic_id AND s.starts_at <= now() "
             "     AND (s.ends_at IS NULL OR s.ends_at > now()) "
             "LEFT JOIN standings st ON st.season_id = s.id AND st.candidate_id = rc.id "
-            "WHERE rc.ranking_id = %s AND (rc.retired_at IS NULL OR n.slug = ANY(%s)) "
+            "WHERE rc.topic_id = %s AND (rc.retired_at IS NULL OR n.slug = ANY(%s)) "
             "ORDER BY rc.retired_at IS NOT NULL, st.position NULLS LAST, rc.joined_at, rc.id",
-            (ranking_id, named),
+            (topic_id, named),
         ).fetchall()
         return [dict(r) for r in rows]
 
     @staticmethod
-    def _favorite(conn: Connection, ranking_id: int | None, slug: str | None) -> int | None:
+    def _favorite(conn: Connection, topic_id: int | None, slug: str | None) -> int | None:
         """El favorito que la persona eligió al escribir. Nunca se deduce de sus votos."""
         if not slug:
             return None
         row = conn.execute(
-            "SELECT rc.id FROM ranking_candidates rc JOIN nodes n ON n.id = rc.node_id "
-            "WHERE rc.ranking_id = %s AND n.slug = %s AND rc.retired_at IS NULL",
-            (ranking_id, slug),
-        ).fetchone() if ranking_id is not None else None
+            "SELECT rc.id FROM topic_candidates rc JOIN nodes n ON n.id = rc.node_id "
+            "WHERE rc.topic_id = %s AND n.slug = %s AND rc.retired_at IS NULL",
+            (topic_id, slug),
+        ).fetchone() if topic_id is not None else None
         if row is None:
             raise ForumError(409, "bad_favorite", "That candidate isn't in this ranking anymore")
         return row["id"]
@@ -1121,7 +1121,7 @@ class Forum:
         with self.pool.connection() as conn:
             p = conn.execute(
                 "SELECT p.id, p.author_id, t.locked_at, t.kind, r.status FROM forum_posts p "
-                "JOIN forum_threads t ON t.id = p.thread_id LEFT JOIN rankings r ON r.id = t.ranking_id "
+                "JOIN forum_threads t ON t.id = p.thread_id LEFT JOIN topics r ON r.id = t.topic_id "
                 "WHERE p.id = %s AND p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.pending_at IS NULL "
                 "AND t.hidden_at IS NULL", (post_id,)).fetchone()
             if p is None:
@@ -1181,7 +1181,7 @@ class Forum:
         member = self._writer(member, now)
         body = _text(body, "The post", 1, 5000)
         with self.pool.connection() as conn:
-            t = conn.execute("SELECT hidden_at, locked_at, ranking_id FROM forum_threads WHERE id = %s FOR UPDATE",
+            t = conn.execute("SELECT hidden_at, locked_at, topic_id FROM forum_threads WHERE id = %s FOR UPDATE",
                              (thread_id,)).fetchone()
             if t is None or t["hidden_at"] is not None:
                 raise ForumError(404, "not_found", "That thread doesn't exist or was hidden")
@@ -1195,7 +1195,7 @@ class Forum:
                 "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang, pending_at, "
                 "reply_to, branch_id, backs_id) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
                 (thread_id, member["id"], body, now, _site_lang(lang), pending, parent, branch,
-                 self._favorite(conn, t["ranking_id"], backs)),
+                 self._favorite(conn, t["topic_id"], backs)),
             ).fetchone()["id"]
             if pending is None:
                 conn.execute("UPDATE forum_threads SET last_post_at = %s, post_count = post_count + 1 WHERE id = %s",
@@ -1239,7 +1239,7 @@ class Forum:
                 "c.slug AS community, r.slug AS ranking, r.title AS ranking_title "
                 "FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id JOIN forum_members m ON m.id = p.author_id "
                 "LEFT JOIN forum_posts mine ON mine.id = p.reply_to "
-                "LEFT JOIN rankings r ON r.id = t.ranking_id LEFT JOIN nodes c ON c.id = r.community_id "
+                "LEFT JOIN topics r ON r.id = t.topic_id LEFT JOIN topic_galaxies c ON c.topic_id = r.id "
                 "WHERE p.author_id <> %(me)s AND p.created_at > %(since)s AND t.hidden_at IS NULL "
                 f"AND {self._PUBLIC.format(p='p')} AND NOT " + BANNED_SQL.format(c="m.chain", a="m.address") + " "
                 # Al hilo se le contesta sin `reply_to`; en los comentarios de un
@@ -1273,12 +1273,12 @@ class Forum:
                 "SELECT DISTINCT ON (p.backs_id) n.slug::text AS candidate, p.id, p.thread_id, t.kind, p.lang, "
                 "p.created_at, left(p.body, 280) AS excerpt, m.address AS author, s.people "
                 "FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id JOIN forum_members m ON m.id = p.author_id "
-                "JOIN ranking_candidates rc ON rc.id = p.backs_id JOIN nodes n ON n.id = rc.node_id "
+                "JOIN topic_candidates rc ON rc.id = p.backs_id JOIN nodes n ON n.id = rc.node_id "
                 f"JOIN LATERAL (SELECT count(DISTINCT {person}) AS people FROM forum_reactions fx "
                 "  JOIN forum_members rm ON rm.id = fx.member_id "
                 f"  WHERE fx.post_id = p.id AND {person} <> {author} "
                 "  AND NOT " + BANNED_SQL.format(c="rm.chain", a="rm.address") + ") s ON s.people >= %s "
-                "WHERE t.ranking_id = %s AND t.hidden_at IS NULL AND (rc.retired_at IS NULL OR rc.retired_at > %s) "
+                "WHERE t.topic_id = %s AND t.hidden_at IS NULL AND (rc.retired_at IS NULL OR rc.retired_at > %s) "
                 f"AND {self._PUBLIC.format(p='p')} AND NOT " + BANNED_SQL.format(c="m.chain", a="m.address") + " "
                 "ORDER BY p.backs_id, s.people DESC, p.id",
                 (self.rules.defense_people, r["id"], _now(now)),
@@ -1296,7 +1296,7 @@ class Forum:
     _COMMENT_COLS = (
         "p.id, p.body, p.lang, p.created_at, p.edited_at, p.hidden_at, p.hidden_reason, p.deleted_at, "
         "p.folded_at, p.pending_at, p.removed_at, p.reply_to, p.branch_id, "
-        "(SELECT bn.slug::text FROM ranking_candidates bc JOIN nodes bn ON bn.id = bc.node_id "
+        "(SELECT bn.slug::text FROM topic_candidates bc JOIN nodes bn ON bn.id = bc.node_id "
         " WHERE bc.id = p.backs_id) AS backs, "
         "m.address AS author, m.role AS author_role, "
         "(SELECT count(*) FROM forum_reports fr WHERE fr.target_kind = 'post' AND fr.target_id = p.id "
@@ -1342,10 +1342,10 @@ class Forum:
         return out
 
     @staticmethod
-    def _comments_thread(conn: Connection, ranking_id: int) -> dict | None:
+    def _comments_thread(conn: Connection, topic_id: int) -> dict | None:
         return conn.execute(
-            "SELECT id, hidden_at, locked_at, post_count FROM forum_threads WHERE ranking_id = %s AND kind = 'comments'",
-            (ranking_id,),
+            "SELECT id, hidden_at, locked_at, post_count FROM forum_threads WHERE topic_id = %s AND kind = 'comments'",
+            (topic_id,),
         ).fetchone()
 
     def comments(self, community: str, ranking: str, viewer: dict | None = None,
@@ -1427,13 +1427,13 @@ class Forum:
             # El hilo nace con el primer comentario. Si dos llegan a la vez,
             # el índice único deja uno solo y el segundo usa ese.
             conn.execute(
-                "INSERT INTO forum_threads (kind, ranking_id, title, author_id, created_at, last_post_at, post_count, lang) "
+                "INSERT INTO forum_threads (kind, topic_id, title, author_id, created_at, last_post_at, post_count, lang) "
                 "VALUES ('comments', %s, %s, %s, %s, %s, 0, %s) "
-                "ON CONFLICT (ranking_id) WHERE kind = 'comments' DO NOTHING",
+                "ON CONFLICT (topic_id) WHERE kind = 'comments' DO NOTHING",
                 (r["id"], f"Comments: {r['title']}"[:140], member["id"], now, now, BASE_LANG),
             )
             t = conn.execute(
-                "SELECT id, hidden_at, locked_at FROM forum_threads WHERE ranking_id = %s AND kind = 'comments' FOR UPDATE",
+                "SELECT id, hidden_at, locked_at FROM forum_threads WHERE topic_id = %s AND kind = 'comments' FOR UPDATE",
                 (r["id"],),
             ).fetchone()
             if t["hidden_at"] is not None:
@@ -1469,8 +1469,8 @@ class Forum:
                 "SELECT p.id, p.body, p.lang, p.created_at, m.address AS author, m.role AS author_role, "
                 "r.slug AS ranking, r.title AS ranking_title, c.slug AS community "
                 "FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id "
-                "JOIN forum_members m ON m.id = p.author_id JOIN rankings r ON r.id = t.ranking_id "
-                "JOIN nodes c ON c.id = r.community_id "
+                "JOIN forum_members m ON m.id = p.author_id JOIN topics r ON r.id = t.topic_id "
+                "JOIN topic_galaxies c ON c.topic_id = r.id "
                 "WHERE p.id = %s AND t.kind = 'comments' AND t.hidden_at IS NULL "
                 # Plegado por una falta o en espera de aprobación: no tiene tarjeta para compartir.
                 "AND p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.folded_at IS NULL AND p.pending_at IS NULL",
@@ -1728,7 +1728,7 @@ class Forum:
                 "SELECT l.id, l.at, l.action, l.target_kind, l.target_id, l.reason, l.details, "
                 "m.address AS actor, m.role AS actor_role, (ft.hidden_at IS NOT NULL) AS veiled "
                 "FROM moderation_log l LEFT JOIN forum_members m ON m.id = l.actor_id "
-                "LEFT JOIN nominations n ON l.target_kind = 'nomination' AND n.id = l.target_id "
+                "LEFT JOIN proposals n ON l.target_kind = 'nomination' AND n.id = l.target_id "
                 "LEFT JOIN forum_threads ft ON ft.id = n.thread_id "
                 "WHERE (%s::bigint IS NULL OR l.id < %s) "
                 "ORDER BY l.id DESC LIMIT %s",
@@ -1752,12 +1752,12 @@ class Forum:
     # ================= Ciclo de vida =================
 
     @staticmethod
-    def _rounds(conn: Connection, ranking_id: int) -> list[dict]:
+    def _rounds(conn: Connection, topic_id: int) -> list[dict]:
         return conn.execute(
-            "SELECT id, number, opens_at, nominations_close_at, closes_at, list_closed_at, list_hash, "
-            "list_text, list_chain, list_tx_hash, list_verified_at FROM ranking_rounds "
-            "WHERE ranking_id = %s ORDER BY number",
-            (ranking_id,),
+            "SELECT id, number, opens_at, proposals_close_at, closes_at, list_closed_at, list_hash, "
+            "list_text, list_chain, list_tx_hash, list_verified_at FROM topic_rounds "
+            "WHERE topic_id = %s ORDER BY number",
+            (topic_id,),
         ).fetchall()
 
     @staticmethod
@@ -1766,7 +1766,7 @@ class Forum:
             return None
         return ciclo.round_from_row(row)
 
-    def _ensure_new_member_round(self, conn: Connection, ranking_id: int, now: datetime) -> None:
+    def _ensure_new_member_round(self, conn: Connection, topic_id: int, now: datetime) -> None:
         """Abre la ronda de miembros nuevos de la temporada que corre, si toca.
 
         Paradigma provisional: una ronda al inicio de cada temporada desde la
@@ -1774,13 +1774,13 @@ class Forum:
         lector no tiene que despertar la base solo para esto. Una ronda cuya
         curación ya terminó sin que nadie la abriera no se crea.
         """
-        rounds = self._rounds(conn, ranking_id)
+        rounds = self._rounds(conn, topic_id)
         if any(r["list_closed_at"] is None for r in rounds):
             return
         season = conn.execute(
-            "SELECT number, starts_at FROM seasons WHERE ranking_id = %s AND starts_at <= %s "
+            "SELECT number, starts_at FROM seasons WHERE topic_id = %s AND starts_at <= %s "
             "AND (ends_at IS NULL OR ends_at > %s)",
-            (ranking_id, now, now),
+            (topic_id, now, now),
         ).fetchone()
         if season is None or season["number"] < 2:
             return
@@ -1791,16 +1791,16 @@ class Forum:
         if now >= plan.closes_at:
             return
         conn.execute(
-            "INSERT INTO ranking_rounds (ranking_id, number, opens_at, nominations_close_at, closes_at) "
+            "INSERT INTO topic_rounds (topic_id, number, opens_at, proposals_close_at, closes_at) "
             "VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
-            (ranking_id, number, plan.opens_at, plan.nominations_close_at, plan.closes_at),
+            (topic_id, number, plan.opens_at, plan.proposals_close_at, plan.closes_at),
         )
 
-    def _open_round_row(self, conn: Connection, ranking_id: int) -> dict | None:
+    def _open_round_row(self, conn: Connection, topic_id: int) -> dict | None:
         return conn.execute(
-            "SELECT id, number, opens_at, nominations_close_at, closes_at, list_closed_at FROM ranking_rounds "
-            "WHERE ranking_id = %s AND list_closed_at IS NULL FOR UPDATE",
-            (ranking_id,),
+            "SELECT id, number, opens_at, proposals_close_at, closes_at, list_closed_at FROM topic_rounds "
+            "WHERE topic_id = %s AND list_closed_at IS NULL FOR UPDATE",
+            (topic_id,),
         ).fetchone()
 
     def cycle(self, community: str, ranking: str, viewer: dict | None = None,
@@ -1812,7 +1812,7 @@ class Forum:
             self._ensure_new_member_round(conn, r["id"], now)
             rounds = self._rounds(conn, r["id"])
             seasons = conn.execute(
-                "SELECT number, starts_at, ends_at FROM seasons WHERE ranking_id = %s ORDER BY number",
+                "SELECT number, starts_at, ends_at FROM seasons WHERE topic_id = %s ORDER BY number",
                 (r["id"],),
             ).fetchall()
             plans = [p for p in (self._plan(row) for row in rounds) if p is not None]
@@ -1826,12 +1826,12 @@ class Forum:
             if current is not None:
                 noms = conn.execute(
                     "SELECT n.id, n.name, n.slug, n.status, n.thread_id, n.created_at, n.decision_reason, "
-                    "n.merged_into, m.address AS nominated_by, nd.slug AS node, "
+                    "n.merged_into, m.address AS proposed_by, nd.slug AS node, "
                     "(ft.hidden_at IS NOT NULL) AS hidden, "
-                    "(SELECT count(*) FROM nomination_supports s WHERE s.nomination_id = n.id) AS supports, "
-                    "EXISTS (SELECT 1 FROM nomination_supports s WHERE s.nomination_id = n.id "
+                    "(SELECT count(*) FROM proposal_supports s WHERE s.proposal_id = n.id) AS supports, "
+                    "EXISTS (SELECT 1 FROM proposal_supports s WHERE s.proposal_id = n.id "
                     "        AND s.member_id = %s) AS supported "
-                    "FROM nominations n JOIN forum_members m ON m.id = n.nominated_by "
+                    "FROM proposals n JOIN forum_members m ON m.id = n.proposed_by "
                     "JOIN forum_threads ft ON ft.id = n.thread_id "
                     "LEFT JOIN nodes nd ON nd.id = n.node_id WHERE n.round_id = %s "
                     "ORDER BY (n.status = 'approved') DESC, supports DESC, n.id",
@@ -1845,7 +1845,7 @@ class Forum:
                 "number": row["number"], "kind": "founding" if row["number"] == 1 else "new_members",
                 "phase": _phase(row, plan, now),
                 "opens_at": _iso(row["opens_at"]),
-                "nominations_close_at": _iso(plan.nominations_close_at if plan else row["nominations_close_at"]),
+                "nominations_close_at": _iso(plan.proposals_close_at if plan else row["proposals_close_at"]),
                 "closes_at": _iso(row["closes_at"]), "list_closed_at": _iso(row["list_closed_at"]),
                 "list_hash": row["list_hash"], "list_text": row["list_text"], "list_tx_hash": row["list_tx_hash"],
                 "list_verified": row["list_verified_at"] is not None,
@@ -1872,7 +1872,7 @@ class Forum:
             "id": n["id"], "name": "" if veiled else n["name"],
             "slug": None if veiled else (n["slug"] or n["node"]), "status": n["status"],
             "thread_id": n["thread_id"], "created_at": _iso(n["created_at"]),
-            "nominated_by": n["nominated_by"], "supports": n["supports"], "supported": n["supported"],
+            "nominated_by": n["proposed_by"], "supports": n["supports"], "supported": n["supported"],
             "reason": None if veiled else n["decision_reason"], "merged_into": n["merged_into"],
             "hidden": n["hidden"],
         }
@@ -1905,16 +1905,16 @@ class Forum:
         with self.pool.connection() as conn:
             community = self._galaxy_of(conn, category, galaxy, category_name, galaxy_name, _site_lang(lang))
             # El nombre corto es único en todo el sitio: la nota del voto no dice la galaxia.
-            if conn.execute("SELECT 1 FROM rankings WHERE slug = %s", (slug,)).fetchone():
+            if conn.execute("SELECT 1 FROM topics WHERE slug = %s", (slug,)).fetchone():
                 raise ForumError(409, "exists", "That topic already exists")
             rid = catalog.add_ranking(conn, community, slug, title, anchor=category,
                                       description=description.strip()[:2000],
                                       status="nomination", lang=_site_lang(lang))
             plan = ciclo.plan_round(1, opens_at or now, nomination_days, curation_days)
             conn.execute(
-                "INSERT INTO ranking_rounds (ranking_id, number, opens_at, nominations_close_at, closes_at) "
+                "INSERT INTO topic_rounds (topic_id, number, opens_at, proposals_close_at, closes_at) "
                 "VALUES (%s, 1, %s, %s, %s)",
-                (rid, plan.opens_at, plan.nominations_close_at, plan.closes_at),
+                (rid, plan.opens_at, plan.proposals_close_at, plan.closes_at),
             )
             self._log(conn, now, actor, "ranking_created", "ranking", rid, "",
                       {"community": community, "category": category, "slug": slug, "round": plan.as_dict()})
@@ -1960,19 +1960,19 @@ class Forum:
         actor = self._require(actor, "admin", now)
         with self.pool.connection() as conn:
             r = self._ranking_row(conn, community, ranking)
-            if conn.execute("SELECT 1 FROM rankings WHERE group_ranking_id = %s LIMIT 1", (r["id"],)).fetchone():
+            if conn.execute("SELECT 1 FROM topics WHERE main_topic_id = %s AND region_id IS NOT NULL LIMIT 1", (r["id"],)).fetchone():
                 # El que agrupa regiones no tiene miembros propios: suma los de sus hermanos.
                 raise ForumError(409, "grouping_ranking",
                                  "This ranking groups its sibling rankings by region: rounds open in them")
             if self._open_round_row(conn, r["id"]) is not None:
                 raise ForumError(409, "round_open", "This ranking already has an open round")
-            number = conn.execute("SELECT COALESCE(max(number), 1) + 1 AS n FROM ranking_rounds WHERE ranking_id = %s",
+            number = conn.execute("SELECT COALESCE(max(number), 1) + 1 AS n FROM topic_rounds WHERE topic_id = %s",
                                   (r["id"],)).fetchone()["n"]
             plan = ciclo.plan_round(number, opens_at or now, nomination_days, curation_days)
             conn.execute(
-                "INSERT INTO ranking_rounds (ranking_id, number, opens_at, nominations_close_at, closes_at) "
+                "INSERT INTO topic_rounds (topic_id, number, opens_at, proposals_close_at, closes_at) "
                 "VALUES (%s, %s, %s, %s, %s)",
-                (r["id"], number, plan.opens_at, plan.nominations_close_at, plan.closes_at),
+                (r["id"], number, plan.opens_at, plan.proposals_close_at, plan.closes_at),
             )
             self._log(conn, now, actor, "round_opened", "ranking", r["id"], "", plan.as_dict())
         return self.cycle(community, ranking, actor, now)
@@ -1991,18 +1991,18 @@ class Forum:
             plan = None if rnd is None else self._plan(rnd)
             if plan is None or plan.phase(now) != ciclo.NOMINATION:
                 raise ForumError(409, "not_nominating", "This ranking isn't taking nominations right now")
-            self._limit(conn, "SELECT count(*) AS n FROM nominations WHERE nominated_by = %s AND created_at > %s",
+            self._limit(conn, "SELECT count(*) AS n FROM proposals WHERE proposed_by = %s AND created_at > %s",
                         member["id"], now, self.rules.nominations_per_day, "nominations")
             already = conn.execute(
-                "SELECT n.id FROM nominations n WHERE n.round_id = %s AND vr_fold(n.name) = vr_fold(%s) "
+                "SELECT n.id FROM proposals n WHERE n.round_id = %s AND vr_fold(n.name) = vr_fold(%s) "
                 "AND n.status IN ('pending', 'approved')",
                 (rnd["id"], name),
             ).fetchone()
             if already:
                 raise ForumError(409, "duplicate", "It's already nominated in this round: support it in its thread")
             member_already = conn.execute(
-                "SELECT 1 FROM ranking_candidates rc JOIN nodes n ON n.id = rc.node_id "
-                "WHERE rc.ranking_id = %s AND rc.retired_at IS NULL AND vr_fold(n.name) = vr_fold(%s)",
+                "SELECT 1 FROM topic_candidates rc JOIN nodes n ON n.id = rc.node_id "
+                "WHERE rc.topic_id = %s AND rc.retired_at IS NULL AND vr_fold(n.name) = vr_fold(%s)",
                 (r["id"], name),
             ).fetchone()
             if member_already:
@@ -2011,61 +2011,61 @@ class Forum:
                                       _site_lang(lang))
             try:
                 nid = conn.execute(
-                    "INSERT INTO nominations (round_id, thread_id, name, nominated_by, created_at) "
+                    "INSERT INTO proposals (round_id, thread_id, name, proposed_by, created_at) "
                     "VALUES (%s, %s, %s, %s, %s) RETURNING id",
                     (rnd["id"], tid, name, member["id"], now),
                 ).fetchone()["id"]
             except errors.UniqueViolation as exc:  # alguien la postuló al mismo tiempo
                 raise ForumError(409, "duplicate", "Someone already nominated that name in this round") from exc
             # Quien postula, apoya.
-            conn.execute("INSERT INTO nomination_supports (nomination_id, member_id, created_at) VALUES (%s, %s, %s)",
+            conn.execute("INSERT INTO proposal_supports (proposal_id, member_id, created_at) VALUES (%s, %s, %s)",
                          (nid, member["id"], now))
         return {"id": nid, "thread_id": tid}
 
-    def _nomination(self, conn: Connection, nomination_id: int) -> dict:
+    def _nomination(self, conn: Connection, proposal_id: int) -> dict:
         row = conn.execute(
-            "SELECT n.*, rr.ranking_id, rr.opens_at, rr.nominations_close_at, rr.closes_at, rr.list_closed_at, "
-            "rr.number AS round_number FROM nominations n JOIN ranking_rounds rr ON rr.id = n.round_id "
+            "SELECT n.*, rr.topic_id, rr.opens_at, rr.proposals_close_at, rr.closes_at, rr.list_closed_at, "
+            "rr.number AS round_number FROM proposals n JOIN topic_rounds rr ON rr.id = n.round_id "
             "WHERE n.id = %s FOR UPDATE OF n",
-            (nomination_id,),
+            (proposal_id,),
         ).fetchone()
         if row is None:
             raise ForumError(404, "not_found", "That nomination doesn't exist")
         return row
 
-    def support(self, member: dict | None, nomination_id: int, on: bool = True,
+    def support(self, member: dict | None, proposal_id: int, on: bool = True,
                 now: datetime | None = None) -> dict:
         """Apoyar (o dejar de apoyar) una postulación mientras su ronda sigue abierta."""
         now = _now(now)
         member = self._writer(member, now)
         with self.pool.connection() as conn:
-            n = self._nomination(conn, nomination_id)
+            n = self._nomination(conn, proposal_id)
             if n["list_closed_at"] is not None or n["status"] not in ("pending", "approved"):
                 raise ForumError(409, "closed", "This nomination no longer takes support")
             if on:
-                conn.execute("INSERT INTO nomination_supports (nomination_id, member_id, created_at) "
-                             "VALUES (%s, %s, %s) ON CONFLICT DO NOTHING", (nomination_id, member["id"], now))
+                conn.execute("INSERT INTO proposal_supports (proposal_id, member_id, created_at) "
+                             "VALUES (%s, %s, %s) ON CONFLICT DO NOTHING", (proposal_id, member["id"], now))
             else:
-                conn.execute("DELETE FROM nomination_supports WHERE nomination_id = %s AND member_id = %s",
-                             (nomination_id, member["id"]))
-            count = conn.execute("SELECT count(*) AS n FROM nomination_supports WHERE nomination_id = %s",
-                                 (nomination_id,)).fetchone()["n"]
+                conn.execute("DELETE FROM proposal_supports WHERE proposal_id = %s AND member_id = %s",
+                             (proposal_id, member["id"]))
+            count = conn.execute("SELECT count(*) AS n FROM proposal_supports WHERE proposal_id = %s",
+                                 (proposal_id,)).fetchone()["n"]
         return {"supports": count, "supported": on}
 
-    def withdraw(self, member: dict | None, nomination_id: int, now: datetime | None = None) -> dict:
+    def withdraw(self, member: dict | None, proposal_id: int, now: datetime | None = None) -> dict:
         now = _now(now)
         member = self._require(member)
         with self.pool.connection() as conn:
-            n = self._nomination(conn, nomination_id)
-            if n["nominated_by"] != member["id"]:
+            n = self._nomination(conn, proposal_id)
+            if n["proposed_by"] != member["id"]:
                 raise ForumError(403, "forbidden", "Only whoever nominated it can withdraw it")
             if n["status"] != "pending" or n["list_closed_at"] is not None:
                 raise ForumError(409, "decided", "This nomination has already been decided")
-            conn.execute("UPDATE nominations SET status = 'withdrawn', decided_at = %s WHERE id = %s",
-                         (now, nomination_id))
+            conn.execute("UPDATE proposals SET status = 'withdrawn', decided_at = %s WHERE id = %s",
+                         (now, proposal_id))
         return {"status": "withdrawn"}
 
-    def decide(self, actor: dict | None, nomination_id: int, decision: str, reason: str,
+    def decide(self, actor: dict | None, proposal_id: int, decision: str, reason: str,
                slug: str | None = None, merge_into: int | None = None,
                now: datetime | None = None) -> dict:
         """El equipo cura: aprueba, junta con otra postulación o rechaza, siempre con motivo."""
@@ -2075,7 +2075,7 @@ class Forum:
         if decision not in ("approve", "reject", "merge"):
             raise ForumError(422, "bad_decision", "The decisions are approve, merge or reject")
         with self.pool.connection() as conn:
-            n = self._nomination(conn, nomination_id)
+            n = self._nomination(conn, proposal_id)
             if n["list_closed_at"] is not None:
                 raise ForumError(409, "closed", "That round's list is already closed")
             if n["status"] in ("withdrawn", "merged"):
@@ -2091,47 +2091,47 @@ class Forum:
                 if node is not None and node["kind"] != "candidato":
                     raise ForumError(409, "bad_slug", "That short name is already something else in the network")
                 if node is not None and conn.execute(
-                    "SELECT 1 FROM ranking_candidates WHERE ranking_id = %s AND node_id = %s",
-                    (n["ranking_id"], node["id"]),
+                    "SELECT 1 FROM topic_candidates WHERE topic_id = %s AND node_id = %s",
+                    (n["topic_id"], node["id"]),
                 ).fetchone():
                     raise ForumError(409, "already_member", "That candidate already competes in this ranking")
                 taken = conn.execute(
-                    "SELECT 1 FROM nominations n2 LEFT JOIN nodes x ON x.id = n2.node_id "
+                    "SELECT 1 FROM proposals n2 LEFT JOIN nodes x ON x.id = n2.node_id "
                     "WHERE n2.round_id = %s AND n2.id <> %s AND n2.status = 'approved' "
                     "AND COALESCE(n2.slug, x.slug) = %s",
-                    (n["round_id"], nomination_id, slug),
+                    (n["round_id"], proposal_id, slug),
                 ).fetchone()
                 if taken:
                     raise ForumError(409, "duplicate", "Another approved nomination already uses that short name")
                 update.update(status="approved", slug=slug, node_id=node["id"] if node else None)
             elif decision == "merge":
                 target = conn.execute(
-                    "SELECT id, status, round_id FROM nominations WHERE id = %s", (merge_into,)
+                    "SELECT id, status, round_id FROM proposals WHERE id = %s", (merge_into,)
                 ).fetchone() if merge_into else None
-                if (target is None or target["round_id"] != n["round_id"] or target["id"] == nomination_id
+                if (target is None or target["round_id"] != n["round_id"] or target["id"] == proposal_id
                         or target["status"] not in ("pending", "approved")):
                     raise ForumError(422, "bad_merge", "Choose another active nomination from the same round")
                 conn.execute(
-                    "INSERT INTO nomination_supports (nomination_id, member_id, created_at) "
-                    "SELECT %s, member_id, created_at FROM nomination_supports WHERE nomination_id = %s "
+                    "INSERT INTO proposal_supports (proposal_id, member_id, created_at) "
+                    "SELECT %s, member_id, created_at FROM proposal_supports WHERE proposal_id = %s "
                     "ON CONFLICT DO NOTHING",
-                    (target["id"], nomination_id),
+                    (target["id"], proposal_id),
                 )
                 update.update(status="merged", merged_into=target["id"])
             else:
                 update["status"] = "rejected"
             try:
                 conn.execute(
-                    "UPDATE nominations SET status = %s, slug = %s, node_id = %s, merged_into = %s, "
+                    "UPDATE proposals SET status = %s, slug = %s, node_id = %s, merged_into = %s, "
                     "decided_by = %s, decided_at = %s, decision_reason = %s WHERE id = %s",
                     (update["status"], update["slug"], update["node_id"], update["merged_into"],
-                     actor["id"], now, reason, nomination_id),
+                     actor["id"], now, reason, proposal_id),
                 )
             except errors.UniqueViolation as exc:
                 raise ForumError(409, "duplicate", "There's already another active nomination with that name") from exc
-            self._log(conn, now, actor, f"nomination_{update['status']}", "nomination", nomination_id, reason,
+            self._log(conn, now, actor, f"nomination_{update['status']}", "nomination", proposal_id, reason,
                       {"name": n["name"], "slug": update["slug"], "merged_into": update["merged_into"]})
-        return {"id": nomination_id, "status": update["status"], "slug": update["slug"]}
+        return {"id": proposal_id, "status": update["status"], "slug": update["slug"]}
 
     def close_round(self, actor: dict | None, community: str, ranking: str,
                     now: datetime | None = None) -> dict:
@@ -2152,12 +2152,12 @@ class Forum:
                 raise ForumError(409, "no_round", "There's no open round")
             if now < plan.closes_at:
                 raise ForumError(409, "curating", f"Curation ends on {ciclo.iso(plan.closes_at)}")
-            pending = conn.execute("SELECT count(*) AS n FROM nominations WHERE round_id = %s AND status = 'pending'",
+            pending = conn.execute("SELECT count(*) AS n FROM proposals WHERE round_id = %s AND status = 'pending'",
                                    (rnd["id"],)).fetchone()["n"]
             if pending:
                 raise ForumError(409, "pending", f"{pending} nominations are still to be decided")
             approved = conn.execute(
-                "SELECT n.id, n.name, n.slug, x.slug AS node_slug, t.body AS description, t.lang FROM nominations n "
+                "SELECT n.id, n.name, n.slug, x.slug AS node_slug, t.body AS description, t.lang FROM proposals n "
                 "LEFT JOIN nodes x ON x.id = n.node_id "
                 "JOIN LATERAL (SELECT body, lang FROM forum_posts p WHERE p.thread_id = n.thread_id "
                 "              ORDER BY p.id LIMIT 1) t ON TRUE "
@@ -2181,8 +2181,8 @@ class Forum:
                         catalog.add_node(conn, "candidato", slug, a["name"], (a["description"] or "")[:500],
                                          lang=_site_lang(a["lang"]))
                 if conn.execute(
-                    "SELECT 1 FROM ranking_candidates rc JOIN nodes x ON x.id = rc.node_id "
-                    "WHERE rc.ranking_id = %s AND x.slug = %s", (r["id"], slug),
+                    "SELECT 1 FROM topic_candidates rc JOIN nodes x ON x.id = rc.node_id "
+                    "WHERE rc.topic_id = %s AND x.slug = %s", (r["id"], slug),
                 ).fetchone():
                     raise ForumError(409, "already_member", f"{a['name']} already competes in this ranking; reject it before closing")
                 catalog.link(conn, "pertenece-a", slug, r["anchor"], now)
@@ -2191,7 +2191,7 @@ class Forum:
             digest = ciclo.list_hash(r["community"], r["slug"], rnd["number"], now, slugs)
             text = ciclo.list_text(r["community"], r["slug"], rnd["number"], now, slugs)
             conn.execute(
-                "UPDATE ranking_rounds SET list_closed_at = %s, list_hash = %s, list_text = %s, list_chain = %s "
+                "UPDATE topic_rounds SET list_closed_at = %s, list_hash = %s, list_text = %s, list_chain = %s "
                 "WHERE id = %s",
                 (now, digest, text, self.chain, rnd["id"]),
             )
@@ -2200,13 +2200,13 @@ class Forum:
                 catalog.add_season(conn, r["id"], 1, first["starts_at"], first["ends_at"])
                 for s in paradigma.season_plan(first["ends_at"], count=paradigma.SEASONS_AHEAD, first_number=2):
                     catalog.add_season(conn, r["id"], s["number"], s["starts_at"], s["ends_at"])
-                conn.execute("UPDATE rankings SET status = 'voting' WHERE id = %s", (r["id"],))
+                conn.execute("UPDATE topics SET status = 'voting' WHERE id = %s", (r["id"],))
                 # Abre su votación: su categoría entra al Gran Ranking.
                 catalog.sync_general(conn, at=now)
             else:
                 # Los nuevos entran desde abajo: se anota en la historia de la temporada.
                 season = conn.execute(
-                    "SELECT id, ranking_id, starts_at, ends_at FROM seasons WHERE ranking_id = %s "
+                    "SELECT id, topic_id, starts_at, ends_at FROM seasons WHERE topic_id = %s "
                     "AND starts_at <= %s AND (ends_at IS NULL OR ends_at > %s)",
                     (r["id"], now, now),
                 ).fetchone()
@@ -2233,7 +2233,7 @@ class Forum:
         with self.pool.connection() as conn:
             r = self._ranking_row(conn, community, ranking)
             rnd = conn.execute(
-                "SELECT id, list_hash, list_closed_at FROM ranking_rounds WHERE ranking_id = %s AND number = %s",
+                "SELECT id, list_hash, list_closed_at FROM topic_rounds WHERE topic_id = %s AND number = %s",
                 (r["id"], number),
             ).fetchone()
             if rnd is None or rnd["list_hash"] is None:
@@ -2246,7 +2246,7 @@ class Forum:
         if problem:
             raise ForumError(422, "bad_anchor", problem)
         with self.pool.connection() as conn:
-            conn.execute("UPDATE ranking_rounds SET list_tx_hash = %s, list_verified_at = %s WHERE id = %s",
+            conn.execute("UPDATE topic_rounds SET list_tx_hash = %s, list_verified_at = %s WHERE id = %s",
                          (tx_hash, now, rnd["id"]))
             self._log(conn, now, actor, "list_anchored", "ranking", r["id"], "",
                       {"round": number, "tx": tx_hash, "hash": rnd["list_hash"]})

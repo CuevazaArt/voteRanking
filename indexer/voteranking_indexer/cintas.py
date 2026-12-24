@@ -23,8 +23,8 @@ from .forum import Forum, ForumError, _iso, _now
 # Quienes compiten o compitieron en el ranking. La tabla de una temporada sigue
 # mostrando a quien salió a la mitad, así que su lugar en la cinta también vale.
 _MEMBERS = ("SELECT n.id, n.slug, (rc.retired_at IS NULL OR rc.retired_at > %(now)s) AS competing "
-            "FROM ranking_candidates rc JOIN nodes n ON n.id = rc.node_id "
-            "WHERE rc.ranking_id = %(ranking)s AND rc.joined_at <= %(now)s")
+            "FROM topic_candidates rc JOIN nodes n ON n.id = rc.node_id "
+            "WHERE rc.topic_id = %(ranking)s AND rc.joined_at <= %(now)s")
 
 
 def complete_count(conn: Connection, member_id: int) -> int:
@@ -48,7 +48,7 @@ class Ribbons:
                 # la web solo pinta a los que compiten.
                 "SELECT f.saved_at, f.complete, array_agg(n.slug::text ORDER BY o.place) AS slugs "
                 "FROM fan_ribbons f, unnest(f.nodes) WITH ORDINALITY AS o(node_id, place) "
-                "JOIN nodes n ON n.id = o.node_id WHERE f.member_id = %s AND f.ranking_id = %s "
+                "JOIN nodes n ON n.id = o.node_id WHERE f.member_id = %s AND f.topic_id = %s "
                 "GROUP BY f.saved_at, f.complete", (member["id"], row["id"])).fetchone()
         if saved is None:
             return {"order": [], "complete": False, "saved_at": None}
@@ -69,8 +69,8 @@ class Ribbons:
                 raise ForumError(409, "ribbon_changed", "This ranking's candidates changed. Reload the page and try again.")
             complete = {slug for slug, m in members.items() if m["competing"]} <= set(order)
             conn.execute(
-                "INSERT INTO fan_ribbons (member_id, ranking_id, nodes, complete, saved_at) VALUES (%s, %s, %s, %s, %s) "
-                "ON CONFLICT (member_id, ranking_id) DO UPDATE SET nodes = EXCLUDED.nodes, "
+                "INSERT INTO fan_ribbons (member_id, topic_id, nodes, complete, saved_at) VALUES (%s, %s, %s, %s, %s) "
+                "ON CONFLICT (member_id, topic_id) DO UPDATE SET nodes = EXCLUDED.nodes, "
                 "complete = EXCLUDED.complete, saved_at = EXCLUDED.saved_at",
                 (member["id"], row["id"], [members[slug]["id"] for slug in order], complete, now))
         return {"order": order, "complete": complete, "saved_at": _iso(now)}
@@ -80,5 +80,5 @@ class Ribbons:
         member = self.forum._require(member)
         with self.pool.connection() as conn:
             row = self.forum._ranking_row(conn, community, ranking)
-            conn.execute("DELETE FROM fan_ribbons WHERE member_id = %s AND ranking_id = %s", (member["id"], row["id"]))
+            conn.execute("DELETE FROM fan_ribbons WHERE member_id = %s AND topic_id = %s", (member["id"], row["id"]))
         return {"order": [], "complete": False, "saved_at": None}

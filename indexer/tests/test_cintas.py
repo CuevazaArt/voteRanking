@@ -103,7 +103,7 @@ def test_partial_ribbons_and_candidates_that_come_and_go(site, pool):
     assert completed(site, ANA) == 0
     site.post(PATH, headers=ana, json={"order": ALL})
     with pool.connection() as conn:
-        conn.execute("UPDATE ranking_candidates SET retired_at = now() - interval '1 minute' "
+        conn.execute("UPDATE topic_candidates SET retired_at = now() - interval '1 minute' "
                      "WHERE node_id = (SELECT id FROM nodes WHERE slug = 'merlin')")
     # Lo guardado sigue ahí. La tabla de la temporada todavía enseña a quien salió:
     # con él o sin él, la cinta está completa si trae a todos los que compiten.

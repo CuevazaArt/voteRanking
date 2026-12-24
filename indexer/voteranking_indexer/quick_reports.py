@@ -114,12 +114,12 @@ class QuickReports:
         if not all(_SLUG.match(s) for s in (community, ranking, *([candidate] if kind == "candidate" else []))):
             return None
         if kind == "ranking":
-            row = conn.execute("SELECT r.id FROM rankings r JOIN nodes c ON c.id = r.community_id "
+            row = conn.execute("SELECT r.id FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
                                "WHERE c.slug = %s AND r.slug = %s", (community, ranking)).fetchone()
         else:
             row = conn.execute(
-                "SELECT rc.id FROM ranking_candidates rc JOIN rankings r ON r.id = rc.ranking_id "
-                "JOIN nodes c ON c.id = r.community_id JOIN nodes n ON n.id = rc.node_id "
+                "SELECT rc.id FROM topic_candidates rc JOIN topics r ON r.id = rc.topic_id "
+                "JOIN topic_galaxies c ON c.topic_id = r.id JOIN nodes n ON n.id = rc.node_id "
                 "WHERE c.slug = %s AND r.slug = %s AND n.slug = %s", (community, ranking, candidate)).fetchone()
         return row["id"] if row else None
 
@@ -130,17 +130,17 @@ class QuickReports:
         if kind == "ranking":
             return conn.execute(
                 "SELECT r.title, c.slug::text AS community, r.slug::text AS ranking, NULL AS author "
-                "FROM rankings r JOIN nodes c ON c.id = r.community_id WHERE r.id = %s", (target_id,)).fetchone()
+                "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id WHERE r.id = %s", (target_id,)).fetchone()
         if kind == "candidate":
             # El autor de un candidato es quien lo postuló, si llegó por una ronda.
             return conn.execute(
                 "SELECT COALESCE(n.name, n.slug::text) AS title, c.slug::text AS community, r.slug::text AS ranking, "
                 "r.title AS ranking_title, n.slug::text AS candidate, "
-                "(SELECT m.address FROM nominations nm JOIN forum_members m ON m.id = nm.nominated_by "
+                "(SELECT m.address FROM proposals nm JOIN forum_members m ON m.id = nm.proposed_by "
                 " WHERE nm.round_id = rc.round_id AND nm.status = 'approved' "
                 " AND (nm.node_id = rc.node_id OR nm.slug = n.slug) ORDER BY nm.id LIMIT 1) AS author "
-                "FROM ranking_candidates rc JOIN rankings r ON r.id = rc.ranking_id "
-                "JOIN nodes c ON c.id = r.community_id JOIN nodes n ON n.id = rc.node_id WHERE rc.id = %s",
+                "FROM topic_candidates rc JOIN topics r ON r.id = rc.topic_id "
+                "JOIN topic_galaxies c ON c.topic_id = r.id JOIN nodes n ON n.id = rc.node_id WHERE rc.id = %s",
                 (target_id,)).fetchone()
         if kind == "post":
             return conn.execute(

@@ -99,21 +99,21 @@ def test_fingerprint_and_lang():
 
 def test_catalog_content_is_english_unless_the_catalog_says_otherwise(pool, magos):
     with pool.connection() as conn:
-        assert conn.execute("SELECT lang FROM rankings").fetchone()["lang"] == "en"
+        assert conn.execute("SELECT lang FROM topics").fetchone()["lang"] == "en"
         assert {r["lang"] for r in conn.execute("SELECT lang FROM nodes")} == {"en"}
         # Un catálogo escrito en español lo declara, y así se guarda.
         load(conn, {"lang": "es", "nodes": [{"kind": "comunidad", "slug": "dragones", "name": "Dragones"}],
                             "rankings": [{"community": "dragones", "slug": "mas-sabio",
                                           "title": "¿Qué dragón es el más sabio?"}]})
         assert conn.execute("SELECT lang FROM nodes WHERE slug = 'dragones'").fetchone()["lang"] == "es"
-        assert conn.execute("SELECT lang FROM rankings WHERE slug = 'mas-sabio'").fetchone()["lang"] == "es"
+        assert conn.execute("SELECT lang FROM topics WHERE slug = 'mas-sabio'").fetchone()["lang"] == "es"
         # Lo que se crea sin decir el idioma queda en inglés (migración 0013).
         conn.execute("INSERT INTO nodes (kind, slug, name) VALUES ('candidato', 'sin-idioma', 'x')")
         assert conn.execute("SELECT lang FROM nodes WHERE slug = 'sin-idioma'").fetchone()["lang"] == "en"
     with pytest.raises(ValueError):
         catalog.catalog_lang({"lang": "fr"})
     with pool.connection() as conn, pytest.raises(Exception):
-        conn.execute("UPDATE rankings SET lang = 'español'")
+        conn.execute("UPDATE topics SET lang = 'español'")
 
 
 def test_sample_file_derives_from_english(pool, tr, magos):

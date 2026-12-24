@@ -162,19 +162,19 @@ class Missions:
         """Cada voto que contó, con lo que pasó alrededor: si su candidato tenía
         menos votos que nadie, y si después subió de lugar."""
         rows = conn.execute(
-            "SELECT v.cast_at, v.kind, v.season_id, v.candidate_id, v.ranking_id, "
+            "SELECT v.cast_at, v.kind, v.season_id, v.candidate_id, v.topic_id, "
             "       v.replaced_at IS NULL OR v.replaced_at > %(now)s AS in_force, "
             "       s.number AS season, s.starts_at, s.ends_at, "
-            "       r.community_id, r.slug::text AS ranking, r.title, c.slug::text AS community, "
+            "       c.id AS galaxy_id, r.slug::text AS ranking, r.title, c.slug::text AS community, "
             "       c.name AS community_name, n.slug::text AS candidate, n.name AS candidate_name, "
             # El tema: el ranking general, o él mismo si tiene dimensiones.
-            "       CASE WHEN r.general_ranking_id IS NOT NULL OR EXISTS "
-            "            (SELECT 1 FROM rankings d WHERE d.general_ranking_id = r.id) THEN true ELSE false END AS bridge, "
+            "       CASE WHEN (r.main_topic_id IS NOT NULL AND r.dimension_id IS NOT NULL) OR EXISTS "
+            "            (SELECT 1 FROM topics d WHERE d.main_topic_id = r.id AND d.dimension_id IS NOT NULL) THEN true ELSE false END AS bridge, "
             "       COALESCE(low.fewest, false) AS fewest, climb.at AS climbed_at "
             "FROM votes v JOIN wallets w ON w.id = v.wallet_id "
-            "JOIN seasons s ON s.id = v.season_id JOIN rankings r ON r.id = v.ranking_id "
-            "JOIN nodes c ON c.id = r.community_id "
-            "JOIN ranking_candidates rc ON rc.id = v.candidate_id JOIN nodes n ON n.id = rc.node_id "
+            "JOIN seasons s ON s.id = v.season_id JOIN topics r ON r.id = v.topic_id "
+            "JOIN topic_galaxies c ON c.topic_id = r.id "
+            "JOIN topic_candidates rc ON rc.id = v.candidate_id JOIN nodes n ON n.id = rc.node_id "
             # La historia de su candidato: el renglón que dejó este voto y el anterior.
             "LEFT JOIN LATERAL (SELECT ph.id, ph.at FROM position_history ph "
             "   WHERE ph.season_id = v.season_id AND ph.candidate_id = v.candidate_id "
@@ -184,10 +184,10 @@ class Missions:
             "   AND (ph.at, ph.id) < (own.at, own.id) ORDER BY ph.at DESC, ph.id DESC LIMIT 1) before ON true "
             # Antes del voto nadie tenía menos, y alguien tenía más.
             "LEFT JOIN LATERAL (SELECT min(o.votes) = before.votes AND max(o.votes) > before.votes AS fewest "
-            "   FROM ranking_candidates x JOIN LATERAL (SELECT ph.votes FROM position_history ph "
+            "   FROM topic_candidates x JOIN LATERAL (SELECT ph.votes FROM position_history ph "
             "      WHERE ph.season_id = v.season_id AND ph.candidate_id = x.id "
             "      AND (ph.at, ph.id) < (own.at, own.id) ORDER BY ph.at DESC, ph.id DESC LIMIT 1) o ON true "
-            "   WHERE x.ranking_id = v.ranking_id AND (x.retired_at IS NULL OR x.retired_at > v.cast_at)) low ON true "
+            "   WHERE x.topic_id = v.topic_id AND (x.retired_at IS NULL OR x.retired_at > v.cast_at)) low ON true "
             # La primera vez que quedó más arriba, mientras el voto seguía con él.
             "LEFT JOIN LATERAL (SELECT ph.at FROM position_history ph "
             "   WHERE ph.season_id = v.season_id AND ph.candidate_id = v.candidate_id "
@@ -199,7 +199,7 @@ class Missions:
         ).fetchall()
         found = _Votes(votes=rows)
         for v in rows:
-            found.rankings[v["ranking_id"]] = {
+            found.rankings[v["topic_id"]] = {
                 "community": v["community"], "community_name": v["community_name"],
                 "ranking": v["ranking"], "title": v["title"]}
         return found
@@ -212,13 +212,13 @@ class Missions:
         activity = [v["cast_at"] for v in votes] + [p["created_at"] for p in posts]
         steps = {
             "evolve": self._votes_given(votes),
-            "arrive": _first(votes, lambda v: v["ranking_id"]),
+            "arrive": _first(votes, lambda v: v["topic_id"]),
             "complete": self._communities_done(conn, votes),
             # El Gran Ranking no abre nada: su comunidad es la del sitio, no una galaxia.
-            "open": _first([v for v in votes if v["community"] != GENERAL_COMMUNITY], lambda v: v["community_id"]),
+            "open": _first([v for v in votes if v["community"] != GENERAL_COMMUNITY], lambda v: v["galaxy_id"]),
             "climb": self._with_boost((v["climbed_at"], v) for v in votes if v["climbed_at"]),
             "repair": self._with_boost((v["cast_at"], v) for v in votes if v["fewest"]),
-            "build": _first([v for v in votes if v["bridge"]], lambda v: v["ranking_id"]),
+            "build": _first([v for v in votes if v["bridge"]], lambda v: v["topic_id"]),
             "distill": self._supported(conn, member_id, posts, now),
             "help": self._helped(conn, member_id, now),
             "design": self._approved(conn, member_id, now),
@@ -239,7 +239,7 @@ class Missions:
                 if v["season_id"] in own:
                     continue
                 own.add(v["season_id"])
-            steps.append(Step(v["cast_at"], self._weight(v), v["ranking_id"]))
+            steps.append(Step(v["cast_at"], self._weight(v), v["topic_id"]))
         return steps
 
     def _with_boost(self, events: Iterable[tuple[datetime, dict]]) -> list[Step]:
@@ -250,39 +250,39 @@ class Missions:
             extra = self._weight(v) - best.get(key, 0)
             if extra > 0:
                 best[key] = self._weight(v)
-                steps.append(Step(at, extra, v["ranking_id"]))
+                steps.append(Step(at, extra, v["topic_id"]))
         return steps
 
     def _communities_done(self, conn: Connection, votes: list[dict]) -> list[Step]:
         """Comunidades donde el fan ya votó en todo lo que se votaba en ese
         momento. Un ranking que se abra después no la descompleta."""
-        ids = list({v["community_id"] for v in votes})
+        ids = list({v["galaxy_id"] for v in votes})
         windows = conn.execute(
-            "SELECT r.id, r.community_id, r.archived_at, s.starts_at, s.ends_at, "
-            "       (SELECT min(rc.joined_at) FROM ranking_candidates rc WHERE rc.ranking_id = r.id) AS born "
-            "FROM rankings r JOIN seasons s ON s.ranking_id = r.id WHERE r.community_id = ANY(%s) "
+            "SELECT r.id, g.id AS galaxy_id, r.archived_at, s.starts_at, s.ends_at, "
+            "       (SELECT min(rc.joined_at) FROM topic_candidates rc WHERE rc.topic_id = r.id) AS born "
+            "FROM topics r JOIN topic_galaxies g ON g.topic_id = r.id JOIN seasons s ON s.topic_id = r.id WHERE g.id = ANY(%s) "
             # Los que agrupan a otros no reciben votos.
-            "AND NOT EXISTS (SELECT 1 FROM rankings h WHERE h.group_ranking_id = r.id)",
+            "AND NOT EXISTS (SELECT 1 FROM topics h WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL)",
             (ids,),
         ).fetchall() if ids else []
         voted: dict[int, set[int]] = {}
         done: set[int] = set()
         steps = []
         for v in votes:
-            community, at = v["community_id"], v["cast_at"]
+            community, at = v["galaxy_id"], v["cast_at"]
             mine = voted.setdefault(community, set())
-            mine.add(v["ranking_id"])
+            mine.add(v["topic_id"])
             if community in done:
                 continue
             on = {w["id"] for w in windows
-                  if w["community_id"] == community and w["starts_at"] <= at
+                  if w["galaxy_id"] == community and w["starts_at"] <= at
                   and (w["ends_at"] is None or at < w["ends_at"])
                   and (w["archived_at"] is None or w["archived_at"] > at)
                   and w["born"] is not None and w["born"] <= at}
             # Una comunidad de un solo ranking no es una colección.
             if len(on) > 1 and on <= mine:
                 done.add(community)
-                steps.append(Step(at, 1, v["ranking_id"]))
+                steps.append(Step(at, 1, v["topic_id"]))
         return steps
 
     # Lo que se ve de un mensaje: ni oculto, ni borrado, ni plegado, ni en espera.
@@ -300,7 +300,7 @@ class Missions:
 
     def _posts(self, conn: Connection, member_id: int, now: datetime) -> list[dict]:
         return conn.execute(
-            "SELECT p.id, p.created_at, t.ranking_id FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id "
+            "SELECT p.id, p.created_at, t.topic_id FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id "
             f"WHERE p.author_id = %s AND p.created_at <= %s AND {self._VISIBLE} ORDER BY p.id",
             (member_id, now),
         ).fetchall()
@@ -340,13 +340,13 @@ class Missions:
         ).fetchall()
         reached = {r["post_id"]: r["at"] for r in rows}
         return self._settled(conn, member_id, now, (
-            Step(max(p["created_at"] + self._wait, reached[p["id"]]), 1, p["ranking_id"])
+            Step(max(p["created_at"] + self._wait, reached[p["id"]]), 1, p["topic_id"])
             for p in posts if p["id"] in reached))
 
     def _helped(self, conn: Connection, member_id: int, now: datetime) -> list[Step]:
         """Personas recién llegadas a quienes el fan les respondió. Cada una, una vez."""
         rows = conn.execute(
-            "SELECT DISTINCT ON (o.author_id) p.created_at, t.ranking_id "
+            "SELECT DISTINCT ON (o.author_id) p.created_at, t.topic_id "
             "FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id "
             f"JOIN forum_posts o ON o.id = {self._ANSWERED} JOIN forum_members a ON a.id = o.author_id "
             "WHERE p.author_id = %(me)s AND o.author_id <> %(me)s "
@@ -356,16 +356,16 @@ class Missions:
             {"me": member_id, "now": now, "days": self.rules["newcomer_days"]},
         ).fetchall()
         return self._settled(conn, member_id, now, (
-            Step(r["created_at"] + self._wait, 1, r["ranking_id"]) for r in rows))
+            Step(r["created_at"] + self._wait, 1, r["topic_id"]) for r in rows))
 
     def _approved(self, conn: Connection, member_id: int, now: datetime) -> list[Step]:
         """Candidatos que postuló y entraron a la lista."""
         rows = conn.execute(
-            "SELECT COALESCE(n.decided_at, n.created_at) AS at, rr.ranking_id FROM nominations n "
-            "JOIN ranking_rounds rr ON rr.id = n.round_id WHERE n.nominated_by = %s AND n.status = 'approved'",
+            "SELECT COALESCE(n.decided_at, n.created_at) AS at, rr.topic_id FROM proposals n "
+            "JOIN topic_rounds rr ON rr.id = n.round_id WHERE n.proposed_by = %s AND n.status = 'approved'",
             (member_id,),
         ).fetchall()
-        return self._settled(conn, member_id, now, (Step(r["at"], 1, r["ranking_id"]) for r in rows))
+        return self._settled(conn, member_id, now, (Step(r["at"], 1, r["topic_id"]) for r in rows))
 
     def _parties(self, conn: Connection) -> list[tuple[datetime, datetime]]:
         """Las fiestas: los primeros y los últimos días de cada temporada."""
@@ -393,7 +393,7 @@ class Missions:
             return
         for r in conn.execute(
             "SELECT r.id, c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, r.title "
-            "FROM rankings r JOIN nodes c ON c.id = r.community_id WHERE r.id = ANY(%s)", (ids,),
+            "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id WHERE r.id = ANY(%s)", (ids,),
         ).fetchall():
             into[r.pop("id")] = r
 
@@ -437,9 +437,9 @@ class Missions:
 
     def _floor(self, conn: Connection, member_id: int) -> dict[str, dict[int, dict]]:
         out: dict[str, dict[int, dict]] = {}
-        for r in conn.execute("SELECT piece, stage, reached_at, ranking_id FROM fan_stages WHERE member_id = %s",
+        for r in conn.execute("SELECT piece, stage, reached_at, topic_id FROM fan_stages WHERE member_id = %s",
                               (member_id,)).fetchall():
-            out.setdefault(r["piece"], {})[r["stage"]] = {"at": r["reached_at"], "ranking": r["ranking_id"]}
+            out.setdefault(r["piece"], {})[r["stage"]] = {"at": r["reached_at"], "ranking": r["topic_id"]}
         return out
 
     def _remember(self, conn: Connection, member_id: int, pieces: dict[str, dict],
@@ -448,7 +448,7 @@ class Missions:
                for n, r in p["reached"].items() if n not in floor.get(p["piece"], {})]
         if new:
             with conn.cursor() as cur:
-                cur.executemany("INSERT INTO fan_stages (member_id, piece, stage, reached_at, ranking_id) "
+                cur.executemany("INSERT INTO fan_stages (member_id, piece, stage, reached_at, topic_id) "
                                 "VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING", new)
 
     # ---- Los sellos ----
@@ -458,7 +458,7 @@ class Missions:
         """Un sello por ranking donde votó, con su favorito de la última vez."""
         out: dict[int, dict] = {}
         for v in found.votes:
-            stamp = out.setdefault(v["ranking_id"], {"first_vote": _iso(v["cast_at"]), "votes": 0})
+            stamp = out.setdefault(v["topic_id"], {"first_vote": _iso(v["cast_at"]), "votes": 0})
             if v["in_force"]:
                 stamp["votes"] += 1
                 stamp.update(candidate=v["candidate"], name=v["candidate_name"], season=v["season"],
@@ -481,7 +481,7 @@ class Missions:
             out[_iso(ends_at)] = {
                 "season": max(set(numbers), key=lambda n: (numbers.count(n), n)),
                 "closed": ends_at.astimezone(timezone.utc).date().isoformat(), "ends_at": _iso(ends_at),
-                "rankings": len({v["ranking_id"] for v in votes}), "votes": len(votes),
+                "rankings": len({v["topic_id"] for v in votes}), "votes": len(votes),
                 "shelf": {p["piece"]: p["stage"] for p in pieces.values()},
             }
         return out
@@ -510,7 +510,7 @@ class Missions:
         party = next(((a, b) for a, b in self._parties(conn) if b > now), None)
         # El próximo cierre: el que comparten más rankings abiertos.
         closing = conn.execute(
-            "SELECT s.ends_at FROM seasons s JOIN rankings r ON r.id = s.ranking_id WHERE s.starts_at <= %(now)s "
+            "SELECT s.ends_at FROM seasons s JOIN topics r ON r.id = s.topic_id WHERE s.starts_at <= %(now)s "
             "AND s.ends_at > %(now)s AND (r.archived_at IS NULL OR r.archived_at > %(now)s) "
             "GROUP BY s.ends_at ORDER BY count(*) DESC, s.ends_at LIMIT 1", {"now": now}).fetchone()
         return {"pieces": out, "season_ends_at": _iso(closing["ends_at"]) if closing else None,
@@ -523,7 +523,7 @@ def _first(votes: list[dict], key) -> list[Step]:
     for v in votes:
         if key(v) not in seen:
             seen.add(key(v))
-            steps.append(Step(v["cast_at"], 1, v["ranking_id"]))
+            steps.append(Step(v["cast_at"], 1, v["topic_id"]))
     return steps
 
 
