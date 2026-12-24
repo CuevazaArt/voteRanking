@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  cambios, foto, leerFoto, miRanking, porUltimoVoto, rankingDePractica, temporadaAbierta, votosVigentes,
+  aDefender, cambios, conMiVoto, dondeVoto, foto, leerFoto, miRanking, porUltimoVoto, rankingDePractica, temporadaAbierta, votadosYPorVotar, votosVigentes,
   type WalletRanking,
 } from "./misVotos.ts";
 import { practiceVote, type PracticeVote } from "./vote.ts";
@@ -155,4 +155,38 @@ test("una foto guardada rota cuenta como sin foto", () => {
   // Una foto con datos raros dentro no rompe la comparación.
   const rara = leerFoto('{"at":5,"lugares":{"wizards/most-powerful/2":{"gandalf":{"lugar":"x"},"__proto__":{"lugar":1,"votos":1}}}}');
   assert.deepEqual(cambios(rara, miRanking(magos(), AHORA)), []);
+});
+
+test("los rankings abiertos se separan en votados y por votar, sin contar donde no se vota", () => {
+  const abiertos = [
+    { community: "a", ranking: "1", season: 1 }, { community: "a", ranking: "2", season: 1 },
+    { community: "a", ranking: "3", season: null }, { community: "a", ranking: "g", season: 1, is_group: true },
+    { community: "b", ranking: "1", season: 1 },
+  ];
+  assert.deepEqual(votadosYPorVotar(abiertos, []).porVotar.length, 3);
+  const { votados, porVotar } = votadosYPorVotar(abiertos, [{ community: "a", ranking: "1" }, { community: "z", ranking: "ya-cerro" }]);
+  assert.equal(votados, 1, "un ranking que ya no está abierto no infla la cuenta");
+  assert.deepEqual(porVotar.map((r) => `${r.community}/${r.ranking}`), ["a/2", "b/1"]);
+});
+
+test("con 43 rankings votados la cuenta de los que faltan sigue saliendo", () => {
+  const abiertos = Array.from({ length: 45 }, (_, n) => ({ community: "c", ranking: `r${n}`, season: 1 }));
+  const voted = abiertos.slice(0, 43).map(({ community, ranking }) => ({ community, ranking }));
+  const detalle = voted.slice(0, 30).map((v) => magos(v));
+  // El lector nuevo dice todos los votados aunque el detalle venga cortado.
+  assert.deepEqual(votadosYPorVotar(abiertos, dondeVoto({ rankings: detalle, voted })!).porVotar.map((r) => r.ranking), ["r43", "r44"]);
+  // Uno anterior no lo dice: sirve su lista mientras no llegue a su tope.
+  assert.equal(dondeVoto({ rankings: voted.map((v) => magos(v)) })?.length, 43);
+  assert.equal(dondeVoto({ rankings: Array.from({ length: 50 }, () => magos()) }), null);
+});
+
+test("si mi candidato se retiró, el ranking sigue en mis votos: ahí ya voté", () => {
+  const retirado = miRanking(magos({ rows: [fila("merlin", 9, 1)] }), AHORA);
+  assert.deepEqual(retirado.candidatos, []);
+  assert.equal(retirado.gratis?.candidate, "dumbledore");
+  assert.equal(conMiVoto(retirado), true);
+  assert.equal(conMiVoto({ ...retirado, gratis: null }), false);
+  assert.equal(aDefender([retirado]), null, "a quien ya no compite no se le defiende");
+  // Se invita a defender al del voto propio, no al del Empujón.
+  assert.equal(aDefender([retirado, miRanking(magos(), AHORA)])?.candidate, "dumbledore");
 });

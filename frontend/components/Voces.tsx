@@ -67,7 +67,11 @@ export function useDefensas(community: string, ranking: string, activo: boolean)
 
 /** El mensaje que más gente apoyó entre los que defienden a un candidato
  * (docs/FORO_Y_CICLO.md, sección 13). Va en lugar de sus voces y lleva a él. */
-export function MejorDefensa({ defensa: d }: { defensa: Defensa }) {
+export function MejorDefensa({ defensa: d, pagina }: {
+  defensa: Defensa;
+  /** La página del ranking, sin idioma delante, cuando se enseña fuera de ella. */
+  pagina?: string;
+}) {
   const t = useTextos().voces;
   const nombre = useNombre(d.author);
   const dentro = (
@@ -77,6 +81,7 @@ export function MejorDefensa({ defensa: d }: { defensa: Defensa }) {
       <span className="defensa-pie"><Cara address={d.author} size={20} /> <span>{nombre}</span> <span>{t.apoyos(d.support)}</span></span>
     </>
   );
+  if (d.kind === "comments" && pagina) return <Enlace className="defensa" href={`${pagina}#comment-${d.id}`}>{dentro}</Enlace>;
   return d.kind === "comments"
     ? <a className="defensa" href={`#comment-${d.id}`}>{dentro}</a>
     : <Enlace className="defensa" href={`/forum/thread/${d.thread_id}#m${d.id}`}>{dentro}</Enlace>;

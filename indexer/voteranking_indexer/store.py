@@ -37,6 +37,11 @@ from .engine import Rules
 # temporada: los últimos bloques pueden tardar un poco en llegar.
 _CLOSE_MARGIN = timedelta(seconds=120)
 
+# Cuántos rankings detalla "Mis votos" de una vez. Va por encima de los que hay
+# abiertos (43 en diciembre de 2026): con 30, quien votaba en todos veía la
+# lista cortada y nadie le decía cuántos le faltaban.
+MY_VOTES_MAX = 100
+
 
 def _num(value: Decimal | int | None) -> int | float:
     """Los votos se guardan como decimales (hoy todos valen 1)."""
@@ -607,11 +612,14 @@ class Store:
             "price_scale": rules["price_scale"],
         }
 
-    def wallet_rankings(self, wallet: str, chain: str = "xrpl-testnet", limit: int = 30) -> dict:
+    def wallet_rankings(self, wallet: str, chain: str = "xrpl-testnet", limit: int = MY_VOTES_MAX) -> dict:
         """Los rankings donde una wallet tiene votos vigentes en la temporada
         que corre, el de su voto más reciente primero. Cada uno trae cómo va la
         wallet ahí (igual que `wallet_status`) y la tabla del ranking, para que
         la web arme la página "Mis votos" con una sola llamada.
+
+        `limit` corta solo ese detalle. `voted` dice siempre todos los
+        rankings donde ya votó, para que la web sepa cuáles le faltan.
 
         Es para su dueño, con sesión (GET /foro/cuenta/votos): el sitio no arma
         la lista de votos de nadie más (docs/VOTO_OCULTO.md).
@@ -626,8 +634,8 @@ class Store:
                 "WHERE w.chain = %s AND w.address = %s AND v.accepted AND v.replaced_at IS NULL "
                 "AND s.starts_at <= now() AND (s.ends_at IS NULL OR s.ends_at > now()) "
                 "GROUP BY c.slug, c.name, r.slug, r.title, s.number, s.ends_at "
-                "ORDER BY max(v.cast_at) DESC, c.slug, r.slug LIMIT %s",
-                (chain, wallet, max(1, min(limit, 50))),
+                "ORDER BY max(v.cast_at) DESC, c.slug, r.slug",
+                (chain, wallet),
             ).fetchall()
         rankings = [
             {
@@ -641,9 +649,10 @@ class Store:
                 "status": self.wallet_status(wallet, f["community"], f["ranking"], chain),
                 "rows": self.ranking(f["community"], f["ranking"]) or [],
             }
-            for f in found
+            for f in found[:max(1, min(limit, MY_VOTES_MAX))]
         ]
-        return {"wallet": wallet, "chain": chain, "rankings": rankings}
+        return {"wallet": wallet, "chain": chain, "rankings": rankings,
+                "voted": [{"community": f["community"], "ranking": f["ranking"]} for f in found]}
 
     def vote_verdict(self, tx_hash: str, chain: str = "xrpl-testnet") -> dict | None:
         """Qué decidió el lector sobre un pago: si contó, de qué tipo fue o por

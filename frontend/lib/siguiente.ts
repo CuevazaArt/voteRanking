@@ -65,5 +65,9 @@ export function deTendencias(tendencias: Tendencia[]): Sugerencia[] {
 export const foroDe = (community: string, ranking: string) =>
   `/forum?community=${encodeURIComponent(community)}&ranking=${encodeURIComponent(ranking)}`;
 
+/** Los comentarios de un ranking, con su favorito ya elegido para defenderlo (components/RankingComments.tsx). */
+export const rutaParaDefender = (community: string, ranking: string, candidate: string) =>
+  `/r/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}?defend=${encodeURIComponent(candidate)}#comments`;
+
 /** La dirección de una sugerencia, sin idioma delante. */
 export const destino = (s: Lugar) => `/r/${encodeURIComponent(s.community)}/${encodeURIComponent(s.ranking)}`;

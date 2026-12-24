@@ -213,7 +213,9 @@ test("el voto no se llama gratis ni pagado en ningún idioma", () => {
       mesa.sinWallet, mesa.sinVotar, mesa.gratisCon(true, "x"), mesa.gratisCon(false, "x"), mesa.tuVotoGratis,
       mesa.pagados(2, 10, "x"), mesa.pagados(0, 10, "x"), mesa.reglas("x", 10, ["a", "b"]), mesa.freno,
       hoja.hecho.movido("a", "b"), hoja.hecho.pagado("a"), hoja.hecho.gratis("a", "x"),
-      hoja.opciones.gratis("a"), hoja.opciones.mover, hoja.opciones.moverEspera("a", "x"),
+      hoja.opciones.gratis("a"), hoja.opciones.mover, ...Object.values(hoja.estado).filter((x) => typeof x === "string"),
+      hoja.estado.mover(true, "x"), hoja.estado.mover(false, "x"), hoja.estado.empujones(2, 10), hoja.estado.defender("a"),
+      ...Object.values(t.permanencia.misVotos.faltan).filter((x) => typeof x === "string"),
       hoja.opciones.pagado("x"), hoja.opciones.pagadoNota(2, 10, "a"), hoja.opciones.pagadoTope(10),
       rechazos.same_candidate, rechazos.cooldown, rechazos.paid_cap,
       t.ranking.composicion.gratis, t.ranking.composicion.pagados, t.ranking.grafica.columnas.gratis,
@@ -221,9 +223,26 @@ test("el voto no se llama gratis ni pagado en ningún idioma", () => {
     ];
     for (const texto of delVoto) assert.doesNotMatch(texto, GRATIS[codigo], `${codigo}: ${texto}`);
     // Los votos extra llevan el nombre decidido.
-    for (const texto of [hoja.opciones.pagado("x"), hoja.hecho.pagado("a"), t.ranking.composicion.pagados, rechazos.paid_cap]) {
+    for (const texto of [hoja.opciones.pagado("x"), hoja.hecho.pagado("a"), t.ranking.composicion.pagados, rechazos.paid_cap,
+      hoja.estado.extra, hoja.estado.sinUsar, hoja.estado.empujones(1, 10)]) {
       assert.match(texto, EMPUJON[codigo], `${codigo}: ${texto}`);
     }
+  }
+});
+
+// Lo que Juan vio el 24 de diciembre de 2026: la hoja ofrecía un Empujón sin
+// decir antes que su voto ya estaba con otro candidato.
+test("el estado del voto dice con quién está y cuándo se puede mover", () => {
+  for (const { codigo } of IDIOMAS) {
+    const { estado } = DICCIONARIOS[codigo].voto.hoja;
+    assert.match(estado.usado, /\{nombre\}/, codigo);
+    assert.ok(estado.mover(false, "5 días").includes("5 días"), codigo);
+    assert.notEqual(estado.mover(true, "x"), estado.mover(false, "x"), codigo);
+    assert.match(estado.defender("Merlin"), /\{enlace:[^}]*Merlin[^}]*\}/, codigo);
+    const { vistas, jurado } = DICCIONARIOS[codigo].permanencia.misVotos;
+    // Los dos botones caben lado a lado en un celular, con su número.
+    for (const boton of [vistas.votados, vistas.porVotar]) assert.ok(boton.length <= 16, `${codigo}: ${boton}`);
+    assert.equal(jurado.consejos.length, 3, codigo);
   }
 });
 

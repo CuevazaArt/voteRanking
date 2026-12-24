@@ -7,6 +7,8 @@ import { rivalidad, type Rivalidad } from "./rivalidad.ts";
 import type { RankingRow, SeasonInfo } from "./types";
 import { practiceStatus, withPracticeVotes, type PracticeRules, type PracticeVote, type WalletStatus } from "./vote.ts";
 
+type Lugar = { community: string; ranking: string };
+
 /** Un ranking donde la wallet tiene votos, como lo manda el lector. */
 export type WalletRanking = {
   community: string;
@@ -22,6 +24,8 @@ export type WalletRanking = {
 
 export type WalletVotes = {
   wallet: string; chain: string; rankings: WalletRanking[];
+  /** Todos los rankings donde ya votó, aunque el detalle venga cortado. Falta con un lector anterior. */
+  voted?: Lugar[];
   /** La marca pública de una wallet expulsada por fingir ser muchos (docs/SANCIONES.md). */
   sanction?: { status: "warned" | "banned"; since: string | null } | null;
 };
@@ -91,6 +95,45 @@ export function miRanking(r: WalletRanking, ahora: number): MiRanking {
     siguienteCosto: r.status.next_cost_drops,
     ultimoVoto: r.last_vote,
   };
+}
+
+/**
+ * Lo que se muestra: donde tengo un candidato en la tabla o, si el mío ya se
+ * retiró, donde quedó mi voto. Quitarlo diría que ahí todavía falta votar.
+ */
+export const conMiVoto = (r: MiRanking) => r.candidatos.length > 0 || r.gratis !== null;
+
+/** El tope del detalle en un lector que todavía no manda `voted`. */
+const TOPE_DEL_LECTOR_ANTERIOR = 50;
+
+/** Todos los rankings donde ya votó, o null si no se puede saber (lista cortada). */
+export function dondeVoto(d: Pick<WalletVotes, "rankings" | "voted">): Lugar[] | null {
+  return d.voted ?? (d.rankings.length < TOPE_DEL_LECTOR_ANTERIOR ? d.rankings : null);
+}
+
+type Abierto = Lugar & { season?: number | null; is_group?: boolean };
+
+/**
+ * Los rankings abiertos separados en dónde ya votó y dónde le falta. Los que
+ * agrupan a sus hermanos por región no se cuentan: ahí no se vota.
+ */
+export function votadosYPorVotar<T extends Abierto>(abiertos: readonly T[], votados: readonly Lugar[]): { votados: number; porVotar: T[] } {
+  const ya = new Set(votados.map((v) => `${v.community}/${v.ranking}`));
+  const seVota = abiertos.filter((r) => r.season != null && !r.is_group);
+  const porVotar = seVota.filter((r) => !ya.has(`${r.community}/${r.ranking}`));
+  return { votados: seVota.length - porVotar.length, porVotar };
+}
+
+/**
+ * A quién invitarle a defender en la Sala del jurado: el favorito de su voto
+ * más reciente, si sigue compitiendo.
+ */
+export function aDefender(rankings: MiRanking[]): { r: MiRanking; candidate: string; name?: string } | null {
+  for (const r of rankings) {
+    const c = r.candidatos.find((x) => x.gratis) ?? r.candidatos[0];
+    if (c) return { r, candidate: c.candidate, name: c.name };
+  }
+  return null;
 }
 
 /** Cuántos votos vigentes tiene la wallet entre todos sus rankings. */

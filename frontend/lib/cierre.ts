@@ -91,15 +91,3 @@ export function desfase(servidor: number, salida: number, llegada: number): numb
 
 /** Entre 4 y 14 segundos: para que no todos pidan la página en el mismo instante del cierre. */
 export const esperaTrasElCierre = (azar = Math.random()) => 4_000 + Math.round(azar * 10_000);
-
-type RankingAbierto = { community: string; ranking: string; season?: number | null; is_group?: boolean; status?: string };
-type RankingConVoto = { community: string; ranking: string; gratis: unknown };
-
-/**
- * En cuántos rankings abiertos todavía espera el voto gratis de esta persona.
- * Los que agrupan a sus hermanos por región no se cuentan: ahí no se vota.
- */
-export function votosQueEsperan(abiertos: RankingAbierto[], mios: RankingConVoto[]): number {
-  const usados = new Set(mios.filter((m) => m.gratis).map((m) => `${m.community}/${m.ranking}`));
-  return abiertos.filter((r) => r.season != null && !r.is_group && !usados.has(`${r.community}/${r.ranking}`)).length;
-}

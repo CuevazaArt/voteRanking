@@ -94,7 +94,6 @@ export const ES = {
     margen: "Tu voto cuenta a la hora en que la red lo confirma: date unos minutos de margen.",
     /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
     porVotar: (n: number) => (n === 1 ? "1 ranking todavía espera tu voto." : `${numero(n)} rankings todavía esperan tu voto.`),
-    elegir: "Elige uno",
   },
 
   cabecera: {
@@ -745,14 +744,27 @@ export const ES = {
         sinContar: "Todavía no cuenta. Conecta una wallet para que cuente.",
         guardado: "Tu elección se queda guardada en este navegador mientras preparas tu wallet.",
       },
+      /** Cómo va el voto de esta persona en este ranking, antes de los botones (components/EstadoDelVoto.tsx). */
+      estado: {
+        titulo: "Tu voto en este ranking",
+        sinUsar:
+          "Todavía no usas tu voto aquí. Después de usarlo, cualquier voto extra en este ranking es un Empujón, y los Empujones se pagan.",
+        /** `{nombre}` es el candidato que tiene su voto. */
+        usado: "Ya usaste tu voto aquí: está con {nombre}.",
+        mover: (yaSePuede: boolean, espera: string) => (yaSePuede
+          ? "Ya lo puedes mover, sin precio."
+          : `Lo podrás mover en ${espera}, sin precio.`),
+        empujones: (n: number, tope: number) => `También sumaste ${cuenta(n, "Empujón", "Empujones")} de ${tope}.`,
+        extra: "Un voto extra aquí es un Empujón, y los Empujones se pagan.",
+        defender: (nombre: string) =>
+          `¿Quieres ayudar sin pagar? {enlace:Defiende a ${nombre} en la Sala del jurado}.`,
+        cargando: "Revisando tu voto en este ranking",
+      },
       opciones: {
         sinLector: "No pudimos leer tus votos en la cadena, así que el costo mostrado puede no ser exacto.",
         gratis: (nombre: string) => `Dar mi voto a ${nombre}`,
         gratisNota: (espera: string) => `Sin precio, solo la comisión mínima de la red. Lo podrás mover en ${espera}.`,
         mover: "Mover aquí mi voto",
-        moverNota: (de: string) => `Ahora está con ${de}. Moverlo no tiene precio.`,
-        moverEspera: (de: string, espera: string) =>
-          `Tu voto está con ${de}. Podrás moverlo aquí en ${espera}.`,
         pagado: (costo: string) => `Sumar un Empujón por ${costo}`,
         pagadoNota: (numero: number, tope: number, nombre: string) =>
           `Sería tu Empujón ${numero} de ${tope} en esta temporada y queda fijo en ${nombre}. `
@@ -2348,6 +2360,34 @@ export const ES = {
       empatado: (puesto: number, total: number) => `Empatado en el ${lugar(puesto)} lugar, con ${votos(total)}`,
       votar: "Ir a votar",
       /** `{nombre}` es el candidato. */
+      /** Los dos botones de la página: lo que ya votó y lo que le falta. */
+      vistas: {
+        etiqueta: "Qué mostrar",
+        votados: "Ya votaste",
+        porVotar: "Te faltan",
+        avance: (hechos: number, total: number) =>
+          `Has votado en ${numero(hechos)} de ${cuenta(total, "ranking abierto", "rankings abiertos")}.`,
+      },
+      faltan: {
+        titulo: "Te falta votar",
+        completo: "Ya votaste en todos los rankings abiertos. Los nuevos saldrán aquí.",
+        primero: "Sin votos todavía: el tuyo sería el primero",
+        verTodos: (n: number) => `Ver los ${numero(n)}`,
+      },
+      /** La invitación a dar una razón por su favorito en la Sala del jurado (components/InvitacionAlJurado.tsx). */
+      jurado: {
+        titulo: (nombre: string) => `¿Por qué ${nombre}?`,
+        entrada: "Tu voto dice quién. Una buena razón dice por qué, y puede convencer a otros fans.",
+        consejos: [
+          "Di qué lo hace el mejor, con un ejemplo.",
+          "Compáralo con su rival más cercano.",
+          "Discute ideas, nunca personas.",
+        ],
+        supera: "Esta es la mejor defensa por ahora. Apóyala o escribe una mejor:",
+        premio: (nombre: string) =>
+          `Si suficientes fans apoyan la tuya, saldrá junto a ${nombre} en el ranking como la mejor defensa.`,
+        boton: (nombre: string) => `Defender a ${nombre}`,
+      },
       cambios: {
         titulo: (hace: string) => `Desde tu última visita (${hace})`,
         subio: (de: number, a: number) => `{nombre} subió del ${lugar(de)} al ${lugar(a)} lugar.`,

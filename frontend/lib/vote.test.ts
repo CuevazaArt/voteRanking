@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import {
   celebrationPower, emptyStatus, formatCost, formatXrp, myVotes, paymentDrops, practiceStatus,
   practiceVote, rejectionText, shortAddress, walletLabel, verdictFromStatus, voteChoices, voteCostDrops, waitText, withPracticeVotes,
-  faltaParaMover, candidateBrakeDrops, paidVoteCostDrops,
+  estadoDelVoto, faltaParaMover, candidateBrakeDrops, paidVoteCostDrops,
   type PracticeRules, type PracticeVote,
 } from "./vote.ts";
 import { EN } from "./i18n/en.ts";
@@ -86,6 +86,17 @@ test("opciones: con el gratis puesto, mover o pagar", () => {
   // El voto gratis se paga con el mínimo que la cadena acepta.
   assert.equal(paymentDrops(later[0], 1), 1);
   assert.equal(paymentDrops(later[1], 1), 1000);
+});
+
+test("el estado del voto: sin usar, con otro, aquí, y cuánto falta para moverlo", () => {
+  assert.deepEqual(estadoDelVoto(emptyStatus(), "merlin", 0), { usado: false });
+  const { ledger } = play([["A", "w1", "merlin", 1000], ["B", "w1", "gandalf", 1500, { amount: 1000 }]]);
+  const status = practiceStatus(ledger, "w1", rules, 2);
+  // El caso de Juan del 24 de diciembre: su voto con uno, un Empujón con otro, y abre la hoja de un tercero.
+  assert.deepEqual(estadoDelVoto(status, "dumbledore", 1600),
+    { usado: true, con: "merlin", aqui: false, espera: HOUR - 600, empujones: 1, tope: 10 });
+  assert.equal((estadoDelVoto(status, "merlin", 1600) as { aqui: boolean }).aqui, true);
+  assert.equal((estadoDelVoto(status, "merlin", 1000 + HOUR) as { espera: number }).espera, 0);
 });
 
 test("práctica: gratis, pagados con costo creciente y pago insuficiente", () => {

@@ -383,7 +383,7 @@ export default function VoteArena({
       <VoteSheet
         season={season} seasonEndsAt={seasonEndsAt}
         row={targetRow} rows={shown} community={community} ranking={ranking} title={title}
-        status={status} statusKnown={remoteKnown} now={now} projectAccount={projectAccount}
+        status={status} statusKnown={remoteKnown} statusReady={!account || Boolean(practice) || remote !== null || !remoteKnown} now={now} projectAccount={projectAccount}
         cooldownSeconds={cooldownSeconds} siguientes={invitaciones} colores={colores} confirm={confirm} visto={remote ? visto : undefined}
         onClose={() => setTarget(null)}
       />
