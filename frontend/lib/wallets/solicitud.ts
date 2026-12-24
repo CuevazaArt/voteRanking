@@ -28,6 +28,9 @@ export const TOPES = {
   /** Ya firmada: cada cuánto, y cuántas veces, se pregunta qué contestó la red. */
   red: 2_000,
   vecesRed: 8,
+  /** Al retomar, cada cuánto y cuántas veces más se pregunta antes de enseñar otra vez la solicitud. */
+  retomar: 1_500,
+  vecesRetomar: 3,
   /** Lo que se espera de más cuando la solicitud ya venció. */
   gracia: 30_000,
 };
@@ -55,8 +58,8 @@ export type Estado =
   | { estado: "cerrada" }
   /** `vista`: la persona la abrió en su Xaman. */
   | { estado: "abierta"; vista?: true }
-  /** Xaman no contestó. */
-  | { estado: "no_se_sabe" };
+  /** Xaman no contestó, y por qué si se sabe: va en los detalles que la persona puede copiar. */
+  | { estado: "no_se_sabe"; porque?: string };
 
 /** Solo el nombre del servidor: el resto de una dirección propia puede llevar una clave. */
 function nombreDelServidor(direccion: string | null | undefined): string | undefined {
@@ -86,8 +89,9 @@ const nadie = () => new Error("sin respuesta");
 export async function mirar(p: Payloads, uuid: string): Promise<Estado> {
   try {
     return leerEstado((await conTope(p.get(uuid), TOPES.pregunta, nadie)) as Detalle);
-  } catch {
-    return { estado: "no_se_sabe" };
+  } catch (err) {
+    const codigo = (err as { code?: unknown } | null)?.code;
+    return { estado: "no_se_sabe", ...(typeof codigo === "string" ? { porque: codigo } : {}) };
   }
 }
 
@@ -245,6 +249,8 @@ export type Opciones = {
   resuelto?: (txid: string, limite: number | null) => Promise<Resultado | null>;
   /** Solo sigue con la que está en camino: no crea otra. */
   soloRetomar?: boolean;
+  /** Xaman no dijo cómo va la que está en camino, y por qué. */
+  alNoSaber?: (porque: string) => void;
 };
 export type Firmada = SignResult;
 
@@ -285,7 +291,7 @@ async function preguntarPorLaRed(
 const tarda = () => new WalletProblem("tarda");
 
 /** Pide una firma y espera a que la persona firme, rechace o cancele. */
-export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, alAbrir, alEnviar, corte, visto, resuelto, soloRetomar }: Opciones = {}): Promise<Firmada> {
+export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, alAbrir, alEnviar, corte, visto, resuelto, soloRetomar, alNoSaber }: Opciones = {}): Promise<Firmada> {
   const tx = JSON.stringify(que.tx);
   const { ranura } = que;
   try {
@@ -295,7 +301,25 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, alAbrir, a
       && (esAnonima(previa) ? sigueViva(previa) : previa.cuenta === que.cuenta && Date.now() - previa.desde < VIGENCIA);
     if (ranura && cuentaTodavia) {
       const igual = previa.tx === tx;
-      const como = await conTope(mirar(p, previa.uuid), TOPES.preparar, tarda, corte);
+      const preguntar = async () => {
+        const e = await conTope(mirar(p, previa.uuid), TOPES.preparar, tarda, corte);
+        if (e.estado === "no_se_sabe") alNoSaber?.(e.porque ?? "no answer");
+        return e;
+      };
+      const alLector = () => (igual && visto ? conTope(visto().catch(() => null), TOPES.pregunta, nadie, corte).catch((err) => {
+        if (err instanceof Cancelada) throw err;
+        return null;
+      }) : Promise.resolve(null));
+      let como = await preguntar();
+      // Se volvió de Xaman a una página recién abierta: que Xaman no conteste una vez no es
+      // una falla del voto. Se le pregunta al lector, que ya puede contarlo, y otra vez a Xaman.
+      for (let i = 0; soloRetomar && como.estado === "no_se_sabe" && !esAnonima(previa); i++) {
+        const txid = await alLector();
+        if (txid) return { signed: true, txid };
+        if (i >= TOPES.vecesRetomar) break;
+        await conTope(new Promise((listo) => setTimeout(listo, TOPES.retomar)), TOPES.preparar, tarda, corte);
+        como = await preguntar();
+      }
       const ya = (e: Extract<Estado, { estado: "firmada" }>): Firmada =>
         ({ signed: true, txid: e.txid, hex: e.hex, ...(igual ? {} : { before: { target: previa.voto, amount: previa.monto } }) });
       if (como.estado === "firmada") {
@@ -324,7 +348,12 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, alAbrir, a
       }
       // Sin datos y sin respuesta, la solicitud era de otra persona: no bloquea a esta.
       if (como.estado === "no_se_sabe" && !esAnonima(previa) && Date.now() < vence(previa)) {
-        const txid = igual ? await visto?.().catch(() => null) : null;
+        // Al retomar no se pide nada nuevo: se sigue esperando esa misma, sin dar un error.
+        if (soloRetomar && igual) {
+          alPedir?.(previa.aviso);
+          return await esperar(p, previa, ranura, { alAbrir, alEnviar, corte, visto });
+        }
+        const txid = await alLector();
         if (txid) return { signed: true, txid };
         throw new WalletProblem("sin_revisar");
       }

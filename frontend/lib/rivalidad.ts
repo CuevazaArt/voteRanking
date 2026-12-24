@@ -5,8 +5,9 @@
 export type Contendiente = { candidate: string; votes: number };
 
 export type Rivalidad =
-  /** Va primero y solo: `ventaja` son los votos que le lleva a `rival`, el segundo. */
-  | { tipo: "lider"; ventaja: number; rival: string }
+  /** Va primero y solo: `ventaja` son los votos que le lleva a `rival`, el segundo.
+   * `varios`: el segundo lugar está empatado, y nombrar a uno sería elegirlo al azar. */
+  | { tipo: "lider"; ventaja: number; rival: string; varios?: true }
   /** Comparte lugar (con votos): `con` son los otros del empate. */
   | { tipo: "empate"; lugar: number; con: string[] }
   /** Va detrás: con `faltan` votos alcanza a `rival`, que va en `lugar`. */
@@ -38,7 +39,9 @@ export function rivalidad(filas: Contendiente[], candidato: string): Rivalidad |
   const arriba = orden.filter((f) => f.votes > yo.votes).at(-1);
   if (!arriba) {
     const segundo = orden.find((f) => f.candidate !== candidato);
-    return segundo ? { tipo: "lider", ventaja: yo.votes - segundo.votes, rival: segundo.candidate } : null;
+    if (!segundo) return null;
+    const varios = orden.filter((f) => f.votes === segundo.votes).length > 1;
+    return { tipo: "lider", ventaja: yo.votes - segundo.votes, rival: segundo.candidate, ...(varios ? { varios } : {}) };
   }
   return { tipo: "persigue", faltan: arriba.votes - yo.votes, rival: arriba.candidate, lugar: lugarDe(orden, arriba.votes) };
 }
@@ -46,8 +49,9 @@ export function rivalidad(filas: Contendiente[], candidato: string): Rivalidad |
 export type Carrera =
   /** Dos empatados con votos: un voto decide el lugar. */
   | { tipo: "empate"; lugar: number; a: string; b: string }
-  /** `persigue` está a `faltan` votos de alcanzar a `lider`, que va en `lugar`. */
-  | { tipo: "cerca"; faltan: number; lider: string; persigue: string; lugar: number };
+  /** `persigue` está a `faltan` votos de alcanzar a `lider`, que va en `lugar`. `cuantos`: los que
+   * están empatados ahí, si son más de uno. */
+  | { tipo: "cerca"; faltan: number; lider: string; persigue: string; lugar: number; cuantos?: number };
 
 /**
  * La carrera más cerrada de la tabla: los dos vecinos con menos votos de
@@ -67,7 +71,12 @@ export function carreraMasCerrada(filas: Contendiente[]): Carrera | null {
   if (!mejor) return null;
   const lugar = lugarDe(orden, mejor.arriba.votes);
   if (mejor.faltan === 0) return { tipo: "empate", lugar, a: mejor.arriba.candidate, b: mejor.abajo.candidate };
-  return { tipo: "cerca", faltan: mejor.faltan, lider: mejor.arriba.candidate, persigue: mejor.abajo.candidate, lugar };
+  const { votes } = mejor.abajo;
+  const cuantos = orden.filter((f) => f.votes === votes).length;
+  return {
+    tipo: "cerca", faltan: mejor.faltan, lider: mejor.arriba.candidate, persigue: mejor.abajo.candidate, lugar,
+    ...(cuantos > 1 ? { cuantos } : {}),
+  };
 }
 
 /** La tabla con los votos de un candidato cambiados (el veredicto del voto llega antes que la tabla nueva). */

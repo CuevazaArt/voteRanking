@@ -72,6 +72,8 @@ type Props = {
   confirm(req: ConfirmRequest): Promise<Resultado | null>;
   /** ¿El lector ya cuenta un voto que no estaba en `before`? Falta si no se conoce el estado de la wallet. */
   visto?(candidate: string, before: WalletStatus): Promise<string | null>;
+  /** El pago del voto sin precio si ya está con ese candidato, según el lector. */
+  contado?(candidate: string): Promise<string | null>;
   /** En qué terminó un pago que quedó en camino, si el lector ya lo sabe. */
   resuelto?: SignExtras["settled"];
   onClose(): void;
@@ -90,7 +92,7 @@ const STAGES: { label: "elegir" | "firmar" | "confirmar"; steps: Step[] }[] = [
 // firmar y la fiesta grande cuando la cadena confirma.
 export default function VoteSheet({
   row, rows, galaxy, topic, title, season, seasonEndsAt, status, statusKnown, statusReady = true, now, projectAccount,
-  cooldownSeconds, siguientes = [], colores, confirm, visto, resuelto, onClose,
+  cooldownSeconds, siguientes = [], colores, confirm, visto, contado, resuelto, onClose,
 }: Props) {
   const wallet = useWallet();
   const acercarse = useAlAcercarse();
@@ -241,6 +243,10 @@ export default function VoteSheet({
     anotar("pedir", retomado ? "resuming the request" : `asked for a ${choice.action} vote`);
     const { signal } = (corte.current = new AbortController());
     const antes = status;
+    // Al retomar no hay un "antes" con qué comparar: la página pudo abrirse cuando el lector ya
+    // contaba este voto. El voto sin precio se reconoce por dónde está; un Empujón, no.
+    const mira = retomado ? (choice.action === "paid" ? undefined : contado && (() => contado(row.candidate)))
+      : visto && (() => visto(row.candidate, antes));
     try {
       // El servidor confirma que esta cuenta puede pagar (docs/CUENTA.md).
       if (choice.action === "paid" && !retomado) {
@@ -252,7 +258,8 @@ export default function VoteSheet({
         {
           opened: () => { anotar("firmar", "open in the wallet"); if (live()) setAbierta(true); },
           dispatched: (dijo, servidor) => { red = dijo; anotar("enviar", `network said ${dijo}${servidor ? ` (sent to ${servidor})` : ""}`); sumarAlVoto(seguido, { red }); },
-          signal, resumeOnly: retomado, seen: visto && !retomado ? () => visto(row.candidate, antes) : undefined, settled: resuelto,
+          signal, resumeOnly: retomado, seen: mira, settled: resuelto,
+          unanswered: (porque) => anotar("pedir", `the wallet service didn't answer: ${porque}`),
         },
       );
       if (result.nothing) {
@@ -327,6 +334,8 @@ export default function VoteSheet({
   // después de votar, la página "Voté por X" (docs/COMPARTIR.md).
   const base = rutaDelTema(topic);
   const votado = row ? rutaDelVoto(topic, row.candidate) : base;
+  /** Ya tiene un voto suyo aquí: lo que comparte es ese voto, no una invitación a darlo. */
+  const yaVoto = Boolean(row && status.by_candidate.some((v) => v.candidate === row.candidate));
 
   // Los detalles salen cuando algo no va como siempre: ahí es cuando sirven.
   const conDetalles = !practice && (step === "late" || step === "rejected"
@@ -470,7 +479,8 @@ export default function VoteSheet({
                     />
                   </p>
                 )}
-                {rival && (
+                {/* Con los demás en cero, "1 voto de ventaja" repetiría la línea de arriba. */}
+                {rival && !(rival.tipo === "lider" && rival.ventaja === verdict.candidate_votes) && (
                   <p className="sheet-rival">
                     <FraseDeRivalidad de={rival} nombre={name} nombreDe={nameOf} t={p.rivalidad} />
                   </p>
@@ -618,8 +628,8 @@ export default function VoteSheet({
             </section>
           )}
           {step === "choose" && (
-            <CompartirYForo topic={topic} destino={base} sobre={name}
-                            texto={todos.compartir.textoCandidato(name, title)} alSalir={salir} />
+            <CompartirYForo topic={topic} destino={yaVoto ? votado : base} sobre={name}
+                            texto={yaVoto ? t.compartir(name) : todos.compartir.textoCandidato(name, title)} alSalir={salir} />
           )}
 
           {(step === "done" || step === "rejected" || step === "late") && (

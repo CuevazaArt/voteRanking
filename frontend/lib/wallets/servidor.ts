@@ -252,10 +252,10 @@ export const xamanDelServidor: WalletConnector = {
     recordar(null);
   },
 
-  async signVote({ chain, galaxy, topic, candidate, amount, move }, alPedir, { signal, seen, settled, opened, dispatched, resumeOnly } = {}) {
+  async signVote({ chain, galaxy, topic, candidate, amount, move }, alPedir, { signal, seen, settled, opened, dispatched, resumeOnly, unanswered } = {}) {
     return firmar(chain.xamanNetwork, chain.name, { kind: "vote", topic, candidate, amount, move: Boolean(move), back: vuelta() ?? null }, {
       ranura: "voto", voto: { galaxy, topic, candidate, move: Boolean(move) }, monto: amount,
-    }, { alPedir, alAbrir: opened, alEnviar: dispatched, corte: signal, visto: seen, resuelto: settled, soloRetomar: resumeOnly });
+    }, { alPedir, alAbrir: opened, alEnviar: dispatched, corte: signal, visto: seen, resuelto: settled, soloRetomar: resumeOnly, alNoSaber: unanswered });
   },
 
   pendingVote(cuenta) {

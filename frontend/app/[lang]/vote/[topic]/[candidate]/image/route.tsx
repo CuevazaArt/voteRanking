@@ -4,7 +4,7 @@ import { displayName } from "@/lib/explorer";
 import { textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
 import { withPlaces } from "@/lib/places";
-import { sitioALaVista } from "@/lib/vistaPrevia";
+import { GUARDAR_LA_TARJETA, sitioALaVista } from "@/lib/vistaPrevia";
 import { PAPELES, VERBENA } from "@/lib/verbena";
 
 type Params = Promise<{ lang: string; topic: string; candidate: string }>;
@@ -67,11 +67,12 @@ export async function GET(_request: Request, { params }: { params: Params }) {
             {sitio ? <div style={{ display: "flex", marginLeft: 20, fontSize: 25, color: VERBENA.tenue }}>{sitio}</div> : null}
           </div>
           <div style={{ display: "flex", color: VERBENA.cempasuchil }}>
-            {t.pieDeImagen(row.rank, row.votes)}
+            {/* "Voté por X" con 0 votos se contradice: el conteo todavía no trae ese voto. */}
+            {row.votes > 0 ? t.pieDeImagen(row.rank, row.votes) : null}
           </div>
         </div>
       </div>
     ),
-    { width: 1200, height: 630, headers: { "Cache-Control": "public, max-age=60" } },
+    { width: 1200, height: 630, headers: { "Cache-Control": GUARDAR_LA_TARJETA } },
   );
 }

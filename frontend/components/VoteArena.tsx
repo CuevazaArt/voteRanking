@@ -14,7 +14,7 @@ import { unir, type Sugerencia } from "@/lib/siguiente";
 import { cue } from "@/lib/sound";
 import type { RankingRow } from "@/lib/types";
 import {
-  emptyStatus, formatXrp, myVotes, pagoNuevo, practiceStatus, practiceVote, verdictFromStatus, waitText, withPracticeVotes,
+  emptyStatus, formatXrp, myVotes, pagoDelVotoLibre, pagoNuevo, practiceStatus, practiceVote, verdictFromStatus, waitText, withPracticeVotes,
   faltaParaMover,
   type PracticeRules, type PracticeVote, type WalletStatus,
 } from "@/lib/vote";
@@ -219,6 +219,11 @@ export default function VoteArena({
     account ? pagoNuevo(before, await fetchWalletStatus(topic, account, chainId, conSesion), candidate) : null
   ), [account, galaxy, topic, chainId, conSesion]);
 
+  // Y al retomar uno en una página recién abierta: ¿el voto sin precio ya está ahí?
+  const contado = useCallback(async (candidate: string): Promise<string | null> => (
+    account ? pagoDelVotoLibre(await fetchWalletStatus(topic, account, chainId, conSesion), candidate) : null
+  ), [account, topic, chainId, conSesion]);
+
   const resuelto = useCallback(async (txid: string, limite: number | null) => resultadoDe(await fetchVoteVerdict(chainId, txid), limite), [chainId]);
 
   // Si la página se recargó con un voto a medio firmar, su hoja se abre sola y lo retoma.
@@ -382,7 +387,7 @@ export default function VoteArena({
         season={season} seasonEndsAt={seasonEndsAt}
         row={targetRow} rows={shown} galaxy={galaxy} topic={topic} title={title}
         status={status} statusKnown={remoteKnown} statusReady={!account || Boolean(practice) || remote !== null || !remoteKnown} now={now} projectAccount={projectAccount}
-        cooldownSeconds={cooldownSeconds} siguientes={invitaciones} colores={colores} confirm={confirm} visto={remote ? visto : undefined} resuelto={resuelto}
+        cooldownSeconds={cooldownSeconds} siguientes={invitaciones} colores={colores} confirm={confirm} visto={remote ? visto : undefined} contado={contado} resuelto={resuelto}
         onClose={() => setTarget(null)}
       />
       <HojaDeCompartir
