@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { celebrateConfirmed, celebrateSigned, haptic, prepareParty } from "@/lib/celebrate";
-import { anotar, apuntarAsunto, ESTADOS, otroVoto, vigilarLector, type Estado } from "@/lib/fases";
-import { avisarHoja, seguirVoto, sumarAlVoto, terminarVoto, useVotoEnCurso, verVoto } from "@/lib/votoEnCurso";
+import { anotar, apuntarAsunto, ESTADO_DE_ESPERA, ESTADOS, esperaDe, otroVoto, vigilarLector, type Estado } from "@/lib/fases";
+import { avisarHoja, seguirVoto, sumarAlVoto, terminarVoto, useEnLinea, useVotoEnCurso, verVoto } from "@/lib/votoEnCurso";
 import { ELECCION_SIN_WALLET, elegir, olvidarEleccion } from "@/lib/eleccion";
 import { Cancelada, conTope } from "@/lib/espera";
 import { displayName, duration, pretty } from "@/lib/explorer";
@@ -26,6 +26,7 @@ import { PanelDeRedes } from "./Compartir";
 import CompartirYForo from "./CompartirYForo";
 import EstadoDelVoto from "./EstadoDelVoto";
 import EnlacesDeXaman from "./EnlacesDeXaman";
+import EscenaDelVoto from "./EscenaDelVoto";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useDecir, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
@@ -111,6 +112,7 @@ export default function VoteSheet({
   const [abierta, setAbierta] = useState(false); // la persona ya abrió la solicitud en Xaman
   const [volvio, setVolvio] = useState(false); // acaba de regresar de Xaman: se está preguntando qué pasó
   const { voto: enCurso } = useVotoEnCurso();
+  const enLinea = useEnLinea();
   const [fiestaAcabo, setFiestaAcabo] = useState(false); // la cinta espera a que termine para empezar a moverse
   const [tx, setTx] = useState<string | undefined>(undefined); // el pago del voto, para verlo en la cadena
   const [recienElegido, setRecienElegido] = useState(false); // la elección sin wallet se celebra una sola vez
@@ -330,6 +332,23 @@ export default function VoteSheet({
     || (step === "signed" && Boolean(enCurso?.camino.tarda || enCurso?.camino.atrasado || enCurso?.camino.red === "terQUEUED"))
     || (aviso ? ESTADOS[aviso.estado].interrumpe : Boolean(wallet.error && !wallet.account)));
 
+  const falloAlConectar: Estado | null = wallet.error && !wallet.account
+    ? (wallet.error === todos.wallet.errores.cancelada ? "cancelado" : "falla") : null;
+  /** El estado que se dibuja: el mismo que dicen los textos de abajo. */
+  const escena = practice ? null : estadoDeLaHoja();
+  function estadoDeLaHoja(): Estado | null {
+    switch (step) {
+      case "sign": return !prompt || volvio ? "cargando" : abierta ? "abierto" : "te_toca";
+      case "signed": return ESTADO_DE_ESPERA[esperaDe(enCurso?.camino ?? {}, enLinea)];
+      case "earlier": case "late": return "tarda";
+      case "rejected": return "no_conto";
+      case "done": return "exito";
+    }
+    if (wallet.busy) return wallet.step === "wallet" ? "te_toca" : "conectando";
+    if (aviso) return aviso.estado;
+    return wallet.account && !statusReady ? "cargando" : falloAlConectar;
+  }
+
   const stage = STAGES.findIndex((s) => s.steps.includes(step));
 
   // La rivalidad del candidato: antes de votar, con la tabla como está; al
@@ -383,6 +402,8 @@ export default function VoteSheet({
             <p className="sheet-rival"><FraseDeRivalidad de={rival} nombre={name} nombreDe={nameOf} t={p.rivalidad} /></p>
           )}
 
+          {/* Uno solo para toda la hoja: así la papeleta viaja de un estado al otro. */}
+          {escena && <EscenaDelVoto estado={escena} conFiesta />}
           <div role="status" aria-live="polite" className="sheet-status">
             {step === "sign" && (practice ? (
               <p>{t.firma.practica}</p>
@@ -465,9 +486,7 @@ export default function VoteSheet({
           {/* Lo que salió mal se dice en el momento, fuera de la región que espera su turno. */}
           <div role="alert" className="sheet-status">
             {aviso && ESTADOS[aviso.estado].interrumpe && <EstadoDelRecorrido estado={aviso.estado} texto={aviso.texto} />}
-            {wallet.error && !wallet.account && (
-              <EstadoDelRecorrido estado={wallet.error === todos.wallet.errores.cancelada ? "cancelado" : "falla"} texto={wallet.error} />
-            )}
+            {falloAlConectar && <EstadoDelRecorrido estado={falloAlConectar} texto={wallet.error} />}
           </div>
           {conDetalles && <CopiarDetalles />}
 
@@ -507,7 +526,7 @@ export default function VoteSheet({
               <button type="button" onClick={() => void wallet.connect()} disabled={wallet.busy} {...acercarse}>
                 {wallet.busy ? t.conectar.conectando : practice ? t.conectar.usarPractica : t.conectar.conectarXaman}
               </button>
-              <EsperaDeXaman />
+              <EsperaDeXaman sinDibujo />
               {sinWallet && <p className="note">{t.conectar.guardado}</p>}
               <p className="note"><Enlace href="/guide/wallet">{t.conectar.guia}</Enlace></p>
               <EnlacesDeXaman />
@@ -522,7 +541,7 @@ export default function VoteSheet({
               <button type="button" onClick={() => void wallet.connect()} disabled={wallet.busy} {...acercarse}>
                 {wallet.busy ? t.conectar.conectando : todos.cuenta.estado.vencida}
               </button>
-              <EsperaDeXaman />
+              <EsperaDeXaman sinDibujo />
               {wallet.error && <p className="sheet-error" role="alert">{wallet.error}</p>}
             </div>
           )}

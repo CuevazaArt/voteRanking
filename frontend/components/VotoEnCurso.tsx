@@ -1,5 +1,7 @@
 "use client";
-import { soltarVoto, useVotoEnCurso } from "@/lib/votoEnCurso";
+import { ESTADO_DE_ESPERA, esperaDe } from "@/lib/fases";
+import { soltarVoto, useEnLinea, useVotoEnCurso } from "@/lib/votoEnCurso";
+import EscenaDelVoto from "./EscenaDelVoto";
 import { Enlace, useTextos } from "./Idioma";
 import { CopiarDetalles, EsperaDelVoto, EstadoDelRecorrido } from "./Recorrido";
 
@@ -11,12 +13,15 @@ import { CopiarDetalles, EsperaDelVoto, EstadoDelRecorrido } from "./Recorrido";
 export default function VotoEnCurso() {
   const { voto, hojaAbierta } = useVotoEnCurso();
   const t = useTextos().voto.hoja.recorrido;
+  const enLinea = useEnLinea();
   const v = hojaAbierta ? null : voto;
+  const final = v?.final && (v.final === "sin_saber" ? "tarda" : v.final);
   return (
     <div className={v ? "tira-voto" : undefined} role={v ? "region" : undefined} aria-label={v ? t.tira.etiqueta : undefined}>
+      {v && <EscenaDelVoto key={v.id} estado={final || ESTADO_DE_ESPERA[esperaDe(v.camino, enLinea)]} chica />}
       <div role="status">
-        {v && (v.final
-          ? <EstadoDelRecorrido estado={v.final === "sin_saber" ? "tarda" : v.final} texto={t.tira[v.final](v.nombre)} />
+        {v && (v.final && final
+          ? <EstadoDelRecorrido estado={final} texto={t.tira[v.final](v.nombre)} />
           : <><p className="tira-de">{t.tira.camino(v.nombre)}</p><EsperaDelVoto camino={v.camino} /></>)}
       </div>
       {v && (

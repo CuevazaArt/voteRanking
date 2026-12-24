@@ -651,6 +651,8 @@ export const JA: Textos = {
       },
       /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
       recorrido: {
+        /** Los letreros del dibujo; el de en medio es Xaman. */
+        lugares: { pagina: "このページ", cadena: "チェーン" },
         preparando: "Xamanで投票を準備しています",
         teToca: "あなたの番です。Xamanを開いてください",
         abierto: "Xamanで開いています。内容を確認して署名してください。",

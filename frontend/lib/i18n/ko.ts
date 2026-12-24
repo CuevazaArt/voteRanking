@@ -660,6 +660,8 @@ export const KO: Textos = {
       },
       /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
       recorrido: {
+        /** Los letreros del dibujo; el de en medio es Xaman. */
+        lugares: { pagina: "이 페이지", cadena: "블록체인" },
         preparando: "Xaman에서 투표를 준비하고 있어요",
         teToca: "이제 당신 차례예요. Xaman을 여세요",
         abierto: "Xaman에 열려 있어요. 확인하고 서명하세요.",

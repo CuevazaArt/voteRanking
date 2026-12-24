@@ -1,17 +1,20 @@
 "use client";
 import { useRef } from "react";
+import EscenaDelVoto from "./EscenaDelVoto";
 import { useTextos } from "./Idioma";
 import { useWallet } from "./WalletProvider";
 
 /**
  * Lo que va junto a cada botón de conectar mientras se espera a Xaman: en qué va,
  * a quién le toca y cómo salir. Está desde el primer momento, porque la respuesta puede no
- * llegar nunca a esta pestaña (docs/FIRMA_EN_XAMAN.md).
+ * llegar nunca a esta pestaña (docs/FIRMA_EN_XAMAN.md). `sinDibujo`: ya lo trae
+ * quien lo pone, como la hoja del voto.
  */
-export default function EsperaDeXaman() {
+export default function EsperaDeXaman({ sinDibujo = false }: { sinDibujo?: boolean }) {
   const { busy, step, connector, cancelConnect } = useWallet();
   const t = useTextos().wallet;
   const caja = useRef<HTMLSpanElement>(null);
+  const estado = step === "wallet" ? "te_toca" : "conectando";
   if (!busy || connector.practice) return null;
   const cancelar = () => {
     // Este botón desaparece: el foco pasa al de conectar, que vuelve a servir.
@@ -21,7 +24,8 @@ export default function EsperaDeXaman() {
   };
   return (
     <span className="xaman-espera" ref={caja}>
-      <span role="status" className="recorrido" data-estado={step === "wallet" ? "te_toca" : "conectando"}>
+      {!sinDibujo && <EscenaDelVoto estado={estado} chica />}
+      <span role="status" className="recorrido" data-estado={estado}>
         <span className={step === "wallet" ? "recorrido-texto" : "recorrido-texto sigue"}>{t.pasos[step ?? "preparando"]}</span>
         {step === "wallet" && <> {t.espera}</>}
       </span>
