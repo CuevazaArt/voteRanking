@@ -426,52 +426,52 @@ def auth(member) -> dict:
 def test_off_nothing_can_be_uploaded_and_nothing_is_offered(forum, store):
     api = client(forum, store)
     ana = enter(forum, ANA, since=NOW)
-    me = api.get("/foro/yo", headers=auth(ana)).json()
+    me = api.get("/jury-room/me", headers=auth(ana)).json()
     assert me["account"]["images"] is None and me["member"]["photo"] is None
-    res = api.post("/foro/cuenta/foto?declared=true", content=picture(), headers=auth(ana))
+    res = api.post("/jury-room/account/photo?declared=true", content=picture(), headers=auth(ana))
     assert (res.status_code, res.json()["error"]) == (404, "images_off")
 
 
 def test_the_whole_trip_through_the_api(images, forum, store, storage):
     api = client(forum, store, images)
     ana, admin = enter(forum, ANA, since=NOW - timedelta(days=8)), enter(forum, ADMIN, since=NOW)
-    offered = api.get("/foro/yo", headers=auth(ana)).json()["account"]["images"]
+    offered = api.get("/jury-room/me", headers=auth(ana)).json()["account"]["images"]
     assert offered["kinds"] == ["avatar", "fan_art"] and offered["per_day"] == 3 and offered["all_reviewed"]
     assert offered["blocked"] is None
     leo = enter(forum, LEO, since=NOW)
-    assert api.get("/foro/yo", headers=auth(leo)).json()["account"]["images"]["blocked"] == "images_new"
-    assert api.post("/foro/cuenta/foto", content=picture(), headers=auth(ana)).json()["error"] == "image_not_declared"
-    big = api.post("/foro/cuenta/foto?declared=true", content=b"x" * (RULES.max_bytes + 1), headers=auth(ana))
+    assert api.get("/jury-room/me", headers=auth(leo)).json()["account"]["images"]["blocked"] == "images_new"
+    assert api.post("/jury-room/account/photo", content=picture(), headers=auth(ana)).json()["error"] == "image_not_declared"
+    big = api.post("/jury-room/account/photo?declared=true", content=b"x" * (RULES.max_bytes + 1), headers=auth(ana))
     assert (big.status_code, big.json()["error"]) == (413, "image_too_big")
-    sent = api.post("/foro/cuenta/foto?declared=true", content=picture(), headers=auth(ana)).json()["photo"]
+    sent = api.post("/jury-room/account/photo?declared=true", content=picture(), headers=auth(ana)).json()["photo"]
     assert sent["url"] is None and sent["latest"]["status"] == "waiting"
-    tid = api.post("/foro/hilos", json={"title": "Drawing contest", "body": "Look"}, headers=auth(ana)).json()["id"]
-    post = api.get(f"/foro/hilos/{tid}").json()["posts"][0]["id"]
-    art = api.post(f"/foro/mensajes/{post}/imagen?declared=true&alt=A%20wizard", content=picture(), headers=auth(ana))
+    tid = api.post("/jury-room/threads", json={"title": "Drawing contest", "body": "Look"}, headers=auth(ana)).json()["id"]
+    post = api.get(f"/jury-room/threads/{tid}").json()["posts"][0]["id"]
+    art = api.post(f"/jury-room/posts/{post}/image?declared=true&alt=A%20wizard", content=picture(), headers=auth(ana))
     assert art.json()["status"] == "waiting"
-    assert "image" not in api.get(f"/foro/hilos/{tid}").json()["posts"][0]
+    assert "image" not in api.get(f"/jury-room/threads/{tid}").json()["posts"][0]
 
-    tray = api.get("/foro/moderacion/imagenes", headers=auth(admin)).json()
+    tray = api.get("/jury-room/moderation/images", headers=auth(admin)).json()
     assert [i["kind"] for i in tray["images"]] == ["avatar", "fan_art"]
-    assert api.get("/foro/moderacion/imagenes", headers=auth(ana)).status_code == 403
+    assert api.get("/jury-room/moderation/images", headers=auth(ana)).status_code == 403
     for i in tray["images"]:
-        file = api.get(f"/foro/imagenes/{i['id']}/archivo", headers=auth(admin))
+        file = api.get(f"/jury-room/images/{i['id']}/file", headers=auth(admin))
         assert file.headers["content-type"] == "image/webp" and "no-store" in file.headers["cache-control"]
-        assert api.get(f"/foro/imagenes/{i['id']}/archivo").status_code == 404
-        api.post(f"/foro/moderacion/imagenes/{i['id']}", json={"decision": "publish"}, headers=auth(admin))
-    assert api.get("/identities", params={"wallets": f"{ANA},{LEO}"}).json()["identities"][ANA]["photo"].startswith(SITE)
-    assert api.get(f"/foro/hilos/{tid}").json()["posts"][0]["image"]["url"].startswith(SITE)
+        assert api.get(f"/jury-room/images/{i['id']}/file").status_code == 404
+        api.post(f"/jury-room/moderation/images/{i['id']}", json={"decision": "publish"}, headers=auth(admin))
+    assert api.get("/identities", params={"v": "2", "wallets": f"{ANA},{LEO}"}).json()["identities"][ANA]["photo"].startswith(SITE)
+    assert api.get(f"/jury-room/threads/{tid}").json()["posts"][0]["image"]["url"].startswith(SITE)
 
-    assert api.delete("/foro/cuenta/foto", headers=auth(ana)).json()["photo"] == {"url": None, "latest": None}
-    assert "photo" not in api.get("/identities", params={"wallets": ANA}).json()["identities"][ANA]
-    api.delete(f"/foro/mensajes/{post}", headers=auth(ana))
+    assert api.delete("/jury-room/account/photo", headers=auth(ana)).json()["photo"] == {"url": None, "latest": None}
+    assert "photo" not in api.get("/identities", params={"v": "2", "wallets": ANA}).json()["identities"][ANA]
+    api.delete(f"/jury-room/posts/{post}", headers=auth(ana))
     assert storage.files == {}
 
 
 def test_deleting_the_account_from_the_site_erases_its_photo(images, forum, store, storage):
     ana = enter(forum, ANA)
     images.upload(ana, "avatar", picture(), declared=True, now=NOW)
-    assert client(forum, store, images).delete("/foro/cuenta", headers=auth(ana)).json() == {"member": None}
+    assert client(forum, store, images).delete("/jury-room/account", headers=auth(ana)).json() == {"member": None}
     assert storage.files == {}
 
 
@@ -482,7 +482,7 @@ def test_under_13_the_account_and_its_photo_go_away(images, forum, store, storag
     with forum.pool.connection() as conn:  # contestó hace más de 30 días
         conn.execute("UPDATE forum_members SET age_set_at = %s", (NOW - timedelta(days=40),))
         conn.execute("UPDATE forum_sessions SET expires_at = %s", (NOW + timedelta(days=1),))
-    assert api.post("/foro/cuenta/edad", json={"years": 12}, headers=auth(ana)).json() == {"member": None}
+    assert api.post("/jury-room/account/age", json={"years": 12}, headers=auth(ana)).json() == {"member": None}
     assert storage.files == {}
 
 

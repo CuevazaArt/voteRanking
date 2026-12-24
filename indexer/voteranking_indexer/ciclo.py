@@ -24,11 +24,11 @@ from datetime import datetime, timedelta, timezone
 
 from . import paradigma
 
-LIST_MEMO_TYPE = "voteRanking/lista/v1"
-LIST_HASH_PREFIX = "voteRanking/lista/v1"
+LIST_MEMO_TYPE = "voteRanking/lista/v2"
+LIST_HASH_PREFIX = "voteRanking/lista/v2"
 
 # Fases de una ronda, en orden.
-NOMINATION = "nomination"   # postulación abierta
+PROPOSALS = "proposal"   # postulación abierta
 CURATION = "curation"       # el equipo cura y se discute
 CLOSED = "closed"           # lista final cerrada; sus miembros ya compiten
 UPCOMING = "upcoming"       # todavía no abre
@@ -66,7 +66,7 @@ class RoundPlan:
         if now < self.opens_at:
             return UPCOMING
         if now < self.proposals_close_at:
-            return NOMINATION
+            return PROPOSALS
         if now < self.closes_at:
             return CURATION
         return CLOSED
@@ -75,22 +75,22 @@ class RoundPlan:
         return {
             "number": self.number,
             "opens_at": iso(self.opens_at),
-            "nominations_close_at": iso(self.proposals_close_at),
+            "proposals_close_at": iso(self.proposals_close_at),
             "closes_at": iso(self.closes_at),
         }
 
 
 def plan_round(number: int, opens_at: datetime | str,
-               nomination_days: int = paradigma.NEW_MEMBER_ROUND_DAYS,
+               proposal_days: int = paradigma.NEW_MEMBER_ROUND_DAYS,
                curation_days: int = paradigma.CURATION_DAYS) -> RoundPlan:
     """Una ronda que abre en `opens_at` con las duraciones del paradigma."""
     if number < 1:
         raise ValueError("Las rondas se numeran desde 1")
-    if nomination_days < 1 or curation_days < 0:
+    if proposal_days < 1 or curation_days < 0:
         raise ValueError("La postulación dura al menos un día y la curación no es negativa")
     start = _utc(opens_at)
-    nominations_close = start + timedelta(days=nomination_days)
-    return RoundPlan(number, start, nominations_close, nominations_close + timedelta(days=curation_days))
+    proposals_close = start + timedelta(days=proposal_days)
+    return RoundPlan(number, start, proposals_close, proposals_close + timedelta(days=curation_days))
 
 
 def round_from_row(row: dict) -> RoundPlan:
@@ -101,10 +101,10 @@ def round_from_row(row: dict) -> RoundPlan:
     """
     opens = _utc(row["opens_at"])
     closes = _utc(row["closes_at"])
-    nominations_close = row.get("proposals_close_at")
-    if nominations_close is None:
-        nominations_close = min(closes, opens + timedelta(days=paradigma.NEW_MEMBER_ROUND_DAYS))
-    return RoundPlan(row["number"], opens, _utc(nominations_close), closes)
+    proposals_close = row.get("proposals_close_at")
+    if proposals_close is None:
+        proposals_close = min(closes, opens + timedelta(days=paradigma.NEW_MEMBER_ROUND_DAYS))
+    return RoundPlan(row["number"], opens, _utc(proposals_close), closes)
 
 
 def new_member_rounds(season_starts: list[datetime | str], first_number: int = 2) -> list[RoundPlan]:
@@ -148,10 +148,10 @@ def stage(rounds: list[RoundPlan], seasons: list[dict], now: datetime | str) -> 
     founding = next((r for r in rounds if r.number == 1), None)
     if founding is not None and now < founding.closes_at:
         phase = founding.phase(now)
-        return CURATION if phase == CURATION else NOMINATION
+        return CURATION if phase == CURATION else PROPOSALS
     if not seasons:
         # La curación terminó pero el equipo aún no cierra la lista.
-        return NOMINATION if founding is None else CURATION
+        return PROPOSALS if founding is None else CURATION
     first = min(seasons, key=lambda s: s["number"])
     ends = first.get("ends_at")
     if ends is not None and now >= _utc(ends):
@@ -159,34 +159,34 @@ def stage(rounds: list[RoundPlan], seasons: list[dict], now: datetime | str) -> 
     return "voting"
 
 
-def list_text(community: str, ranking: str, round_number: int, closes_at: datetime | str,
+def list_text(topic: str, round_number: int, closes_at: datetime | str,
               candidates: list[str]) -> str:
     """El texto canónico de una lista final. Cualquiera puede rehacerlo.
 
-    Primera línea: `voteRanking/lista/v1|comunidad|ranking|ronda|cierre`.
+    Primera línea: `voteRanking/lista/v2|tema|ronda|cierre`.
     Después, un slug por línea, en orden alfabético y sin repetir.
     """
-    head = "|".join([LIST_HASH_PREFIX, community, ranking, str(round_number), iso(_utc(closes_at))])
+    head = "|".join([LIST_HASH_PREFIX, topic, str(round_number), iso(_utc(closes_at))])
     return "\n".join([head, *sorted(set(candidates))])
 
 
-def list_hash(community: str, ranking: str, round_number: int, closes_at: datetime | str,
+def list_hash(topic: str, round_number: int, closes_at: datetime | str,
               candidates: list[str]) -> str:
     """Huella SHA-256 de la lista final (en hexadecimal, minúsculas)."""
-    text = list_text(community, ranking, round_number, closes_at, candidates)
+    text = list_text(topic, round_number, closes_at, candidates)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def list_memo(community: str, ranking: str, round_number: int, digest: str) -> dict:
+def list_memo(topic: str, round_number: int, digest: str) -> dict:
     """El memo que publica la huella en XRPL (MemoData en JSON, sin hexadecimal)."""
-    data = json.dumps({"c": community, "r": ranking, "n": round_number, "h": digest},
+    data = json.dumps({"t": topic, "n": round_number, "h": digest},
                       separators=(",", ":"))
     return {"type": LIST_MEMO_TYPE, "data": data}
 
 
-def list_memo_hex(community: str, ranking: str, round_number: int, digest: str) -> dict:
+def list_memo_hex(topic: str, round_number: int, digest: str) -> dict:
     """El mismo memo, listo para una transacción de XRPL (hexadecimal)."""
-    memo = list_memo(community, ranking, round_number, digest)
+    memo = list_memo(topic, round_number, digest)
     return {"Memo": {"MemoType": memo["type"].encode().hex().upper(),
                      "MemoData": memo["data"].encode().hex().upper()}}
 
@@ -199,7 +199,7 @@ _ACCOUNT_CHANGES = ("SetFlag", "ClearFlag", "Domain", "EmailHash", "MessageKey",
                     "TickSize", "NFTokenMinter", "WalletLocator", "WalletSize")
 
 
-def check_anchor(result: dict, project_account: str, community: str, ranking: str,
+def check_anchor(result: dict, project_account: str, topic: str,
                  round_number: int, digest: str) -> str | None:
     """Revisa la transacción que publicó la huella de una lista.
 
@@ -220,7 +220,7 @@ def check_anchor(result: dict, project_account: str, community: str, ranking: st
     if (tx.get("TransactionType") != "AccountSet" or any(field in tx for field in _ACCOUNT_CHANGES)
             or int(tx.get("Flags", 0) or 0) & ~_FULLY_CANONICAL):
         return "The fingerprint is published with an AccountSet that changes nothing"
-    expected = list_memo(community, ranking, round_number, digest)
+    expected = list_memo(topic, round_number, digest)
     for wrapper in tx.get("Memos") or []:
         memo = wrapper.get("Memo", wrapper)
         try:

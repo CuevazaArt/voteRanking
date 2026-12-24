@@ -70,7 +70,7 @@ def test_what_passes_the_daily_limit_arrives_the_next_days():
     credits, waiting = drip([Step(day + timedelta(minutes=n), 1, n) for n in range(25)], 10, day + timedelta(days=2))
     assert (len(credits), waiting) == (25, 0)
     # El paso 11 entra al empezar el día siguiente y conserva su ranking.
-    assert credits[10].at == at("2027-01-11 00:00") and credits[10].ranking == 10
+    assert credits[10].at == at("2027-01-11 00:00") and credits[10].topic == 10
     # Un día que ya empezó con pasos de ayer solo tiene lugar para el resto.
     late = [Step(day)] * 15 + [Step(day + timedelta(days=1))] * 10
     assert drip(late, 10, day + timedelta(days=1))[1] == 5
@@ -85,7 +85,7 @@ def fundadores(store):
         for data in catalog.founding()[1:]:
             catalog.load(conn, data)
         rows = conn.execute(
-            "SELECT c.slug AS community, r.slug AS ranking, array_agg(n.slug::text ORDER BY rc.id) AS candidates "
+            "SELECT c.slug AS galaxy, r.slug AS topic, array_agg(n.slug::text ORDER BY rc.id) AS candidates "
             "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id JOIN topic_candidates rc ON rc.topic_id = r.id "
             "JOIN nodes n ON n.id = rc.node_id GROUP BY 1, 2 ORDER BY 1, 2").fetchall()
     return store, rows
@@ -93,14 +93,14 @@ def fundadores(store):
 
 def test_every_voting_piece_can_be_finished_without_paying(fundadores, misiones):
     """Un voto por ranking, en una sola temporada, basta para llenar las piezas del voto."""
-    store, rankings = fundadores
+    store, topics = fundadores
     day = datetime(2027, 1, 4, 12, tzinfo=timezone.utc)
     votes = []
-    for n, r in enumerate(rankings):
+    for n, r in enumerate(topics):
         when = int((day + timedelta(days=n)).timestamp())
         # Alguien más ya votó: el primero lleva ventaja y el resto está en cero.
-        votes.append(vote(f"o{n}", "rOtro", r["candidates"][0], when - 3600, ranking=r["ranking"], community=r["community"]))
-        votes.append(vote(f"m{n}", ME, r["candidates"][-1], when, ranking=r["ranking"], community=r["community"]))
+        votes.append(vote(f"o{n}", "rOtro", r["candidates"][0], when - 3600, topic=r["topic"], galaxy=r["galaxy"]))
+        votes.append(vote(f"m{n}", ME, r["candidates"][-1], when, topic=r["topic"], galaxy=r["galaxy"]))
     store.ingest(XRPL, votes, None)
     shelf = misiones(ME, "2027-02-28 12:00")
     last = {p["id"]: len(p["stages"]) for p in RULES["pieces"]}
@@ -108,7 +108,7 @@ def test_every_voting_piece_can_be_finished_without_paying(fundadores, misiones)
     # Diez semanas distintas no caben en 42 días: esa y las del Jury Room van aparte.
     assert full == {"evolve", "arrive", "complete", "open", "climb", "repair", "build"}
     assert by_piece(shelf)["fill"]["stage"] == 5 and by_piece(shelf)["sculpt"]["state"] == "soon"
-    assert len(shelf["stamps"]) == len(rankings)
+    assert len(shelf["stamps"]) == len(topics)
 
 
 def test_a_vote_opens_the_four_branches(store, magos, misiones):
@@ -124,7 +124,7 @@ def test_a_vote_opens_the_four_branches(store, magos, misiones):
     assert pieces["climb"]["steps"] == 1
     # La tarjeta sabe qué ranking hizo crecer la pieza, y nunca por quién votó.
     grew = pieces["evolve"]["reached"][0]
-    assert (grew["stage"], grew["ranking"]["ranking"]) == (1, "most-powerful") and "gandalf" not in str(after["pieces"])
+    assert (grew["stage"], grew["topic"]["topic"]) == (1, "most-powerful") and "gandalf" not in str(after["pieces"])
     assert after["stamps"][0]["candidate"] == "gandalf" and after["stamps"][0]["votes"] == 1
 
 
@@ -187,7 +187,7 @@ def test_supported_posts_and_welcomed_people(store, magos, forum, misiones):  # 
     fans = [enter(forum, f, t0) for f in FANS]
     store.ingest(XRPL, [vote(f"v{n}", f, "merlin", f"2026-07-02 1{n}:00") for n, f in enumerate(FANS)], None)
     me = fans[0]
-    post = forum.comment(me, *magos, "Gandalf vuelve cuando más falta hace", now=t0)["id"]
+    post = forum.comment(me, magos[1], "Gandalf vuelve cuando más falta hace", now=t0)["id"]
     for n, fan in enumerate(fans[1:3]):
         forum.react(fan, post, "good_point", now=t0 + timedelta(hours=n))
     distill = lambda when: by_piece(misiones(ME, when))["distill"]["steps"]  # noqa: E731
@@ -196,19 +196,19 @@ def test_supported_posts_and_welcomed_people(store, magos, forum, misiones):  # 
     assert distill("2026-07-08 11:00") == 0          # todavía no pasan 48 horas
     assert distill("2026-07-08 13:00") == 1
     # Responderle a alguien nuevo cuenta una vez por persona.
-    asks = forum.comment(fans[4], *magos, "¿Cómo se vota?", now=t0)["id"]
+    asks = forum.comment(fans[4], magos[1], "¿Cómo se vota?", now=t0)["id"]
     for n in range(2):
-        forum.comment(me, *magos, f"Así {n}", now=t0 + timedelta(minutes=n + 1), reply_to=asks)
+        forum.comment(me, magos[1], f"Así {n}", now=t0 + timedelta(minutes=n + 1), reply_to=asks)
     assert by_piece(misiones(ME, "2026-07-08 13:00"))["help"]["steps"] == 1
     # Participar nunca da votos.
-    assert store.wallet_status(ME, *magos)["votes"] == 1
+    assert store.wallet_status(ME, magos[1])["votes"] == 1
 
 
 def test_what_was_earned_is_never_taken_back(store, magos, forum, misiones):  # noqa: F811
     t0 = at("2026-07-06 12:00")
     fans = [enter(forum, f, t0) for f in FANS]
     store.ingest(XRPL, [vote(f"v{n}", f, "merlin", f"2026-07-02 1{n}:00") for n, f in enumerate(FANS)], None)
-    post = forum.comment(fans[0], *magos, "Gandalf vuelve cuando más falta hace", now=t0)["id"]
+    post = forum.comment(fans[0], magos[1], "Gandalf vuelve cuando más falta hace", now=t0)["id"]
     for fan in fans[1:4]:
         forum.react(fan, post, "applause", now=t0)
     assert by_piece(misiones(ME, "2026-07-09 12:00"))["distill"]["stage"] == 1
@@ -221,7 +221,7 @@ def test_what_was_earned_is_never_taken_back(store, magos, forum, misiones):  # 
     assert by_piece(misiones(ME, "2026-07-12 12:00", harder))["evolve"]["stage"] == 1
 
 
-def test_an_approved_nomination_draws_the_table(store, magos, forum, misiones):  # noqa: F811
+def test_an_approved_proposal_draws_the_table(store, magos, forum, misiones):  # noqa: F811
     with store.pool.connection() as conn:
         ana = enter(forum, ME, at("2026-07-01 00:00"))
         row = conn.execute("SELECT id FROM topics WHERE slug = 'most-powerful'").fetchone()["id"]
@@ -229,7 +229,7 @@ def test_an_approved_nomination_draws_the_table(store, magos, forum, misiones): 
                              "RETURNING id", (row,)).fetchone()["id"]
         for n, status in enumerate(("approved", "rejected")):
             hilo = conn.execute("INSERT INTO forum_threads (kind, topic_id, title, author_id) "
-                                "VALUES ('nomination', %s, %s, %s) RETURNING id", (row, f"Mago {n}", ana["id"])).fetchone()["id"]
+                                "VALUES ('proposal', %s, %s, %s) RETURNING id", (row, f"Mago {n}", ana["id"])).fetchone()["id"]
             conn.execute("INSERT INTO proposals (round_id, thread_id, name, slug, proposed_by, status, decided_at) "
                          "VALUES (%s, %s, %s, %s, %s, %s, '2026-07-05')", (ronda, hilo, f"Mago {n}", f"mago-{n}", ana["id"], status))
     assert by_piece(misiones(ME, "2026-07-06 00:00"))["design"]["steps"] == 1
@@ -248,7 +248,7 @@ def test_a_season_that_closes_leaves_its_seal(store, magos, misiones):
     assert before["seasons"] == [] and before["season_ends_at"] == "2026-07-01T00:00:00Z"
     shelf = misiones(ME, "2026-08-01 00:00")
     seal, = shelf["seasons"]
-    assert (seal["season"], seal["closed"], seal["rankings"], seal["votes"]) == (1, "2026-07-01", 1, 2)
+    assert (seal["season"], seal["closed"], seal["topics"], seal["votes"]) == (1, "2026-07-01", 1, 2)
     # La estantería del sello es la de ese día, no la de hoy.
     assert seal["shelf"]["evolve"] == 2 and by_piece(shelf)["evolve"]["stage"] == 5
 
@@ -256,12 +256,12 @@ def test_a_season_that_closes_leaves_its_seal(store, magos, misiones):
 def test_only_the_owner_sees_the_shelf(store, magos, forum):  # noqa: F811
     store.ingest(XRPL, [vote("A", PRACTICE, "gandalf", "2026-07-02 10:00")], None)
     client = TestClient(create_app(store, forum=forum))
-    assert client.get("/foro/cuenta/misiones").status_code == 401
-    token = client.post("/foro/entrar/practica", json={"address": PRACTICE}).json()["token"]
-    mine = client.get("/foro/cuenta/misiones?lang=es", headers={"Authorization": f"Bearer {token}"}).json()
+    assert client.get("/jury-room/account/missions").status_code == 401
+    token = client.post("/jury-room/sign-in/practice", json={"address": PRACTICE}).json()["token"]
+    mine = client.get("/jury-room/account/missions?lang=es", headers={"Authorization": f"Bearer {token}"}).json()
     assert mine["stamps"][0]["candidate"] == "gandalf"
     # Las reglas son de todos y no dicen nada de nadie.
-    rules = client.get("/missions").json()
+    rules = client.get("/missions?v=2").json()
     assert len(rules["pieces"]) == 13 and "_nota" not in rules
 
 

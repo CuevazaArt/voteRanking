@@ -30,16 +30,16 @@ from pathlib import Path
 from typing import Literal, Protocol
 
 GREEN, YELLOW, RED = "green", "yellow", "red"
-Kind = Literal["ranking", "candidate"]
+Kind = Literal["topic", "candidate"]
 
 # Si cambian los motivos o las reglas, sube: lo revisado antes se vuelve a revisar.
 RULES_VERSION = "1"
 
 # Los mismos topes de los formularios del foro (forum.py).
-MAX_TITLE = {"ranking": 140, "candidate": 80}
-MIN_TITLE = {"ranking": 3, "candidate": 1}
-MAX_TEXT = {"ranking": 5000, "candidate": 2000}
-MIN_TEXT = {"ranking": 1, "candidate": 10}
+MAX_TITLE = {"topic": 140, "candidate": 80}
+MIN_TITLE = {"topic": 3, "candidate": 1}
+MAX_TEXT = {"topic": 5000, "candidate": 2000}
+MIN_TEXT = {"topic": 1, "candidate": 10}
 MAX_NOTE = 300
 
 
@@ -212,7 +212,7 @@ SCHEMA = {
 
 
 def prompt_for(p: Proposal) -> str:
-    data = {"type": "new ranking" if p.kind == "ranking" else "candidate"}
+    data = {"type": "new ranking" if p.kind == "topic" else "candidate"}
     if p.kind == "candidate":
         data["ranking_question"] = scrub(p.question)
     data["title"], data["text"] = scrub(p.title), scrub(p.text)
@@ -293,7 +293,7 @@ def review(reviewer: Reviewer, proposal: Proposal) -> Verdict:
 def sample_cases() -> list[tuple[Proposal, frozenset[str]]]:
     """Las propuestas de ejemplo y los motivos que valen para cada una."""
     data = json.loads(Path(__file__).with_name("asistente_casos.json").read_text(encoding="utf-8"))
-    kinds: dict[str, Kind] = {"ranking": "ranking", "candidato": "candidate"}
+    kinds: dict[str, Kind] = {"tema": "topic", "candidato": "candidate"}
     return [(Proposal(kinds[c["tipo"]], c["titulo"], c["texto"], c["idioma"], c.get("pregunta", "")), frozenset(c["vale"]))
             for c in data["casos"]]
 

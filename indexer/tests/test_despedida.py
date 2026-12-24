@@ -22,7 +22,7 @@ FAREWELL = timedelta(hours=paradigma.FAREWELL_HOURS)
 
 
 def _kaiju(conn) -> int:
-    return catalog.topic_id(conn, "kaiju", "most-fearsome")
+    return catalog.topic_id(conn, "most-fearsome")
 
 
 def _leaves_at(conn):
@@ -37,16 +37,16 @@ def _at(unix: int) -> datetime:
     return datetime.fromtimestamp(unix, timezone.utc)
 
 
-def test_the_countdown_starts_when_the_ranking_is_archived(store, portada, pool):
+def test_the_countdown_starts_when_the_topic_is_archived(store, portada, pool):
     archived = _at(portada - 2 * HOUR)
     with pool.connection() as conn:
         # Sin recalcular el ranking general: la cuenta atrás ya corre.
-        assert catalog.archive_ranking(conn, _kaiju(conn), at=archived) == archived
+        assert catalog.archive_topic(conn, _kaiju(conn), at=archived) == archived
         assert _leaves_at(conn) == archived + FAREWELL
         # Archivar otra vez no la reinicia.
-        catalog.archive_ranking(conn, _kaiju(conn), at=archived + timedelta(days=1))
+        catalog.archive_topic(conn, _kaiju(conn), at=archived + timedelta(days=1))
         assert _leaves_at(conn) == archived + FAREWELL
-        catalog.sync_general(conn)
+        catalog.sync_grand_ranking(conn)
         assert _leaves_at(conn) == archived + FAREWELL
     kaiju = next(r for r in store.home()["rows"] if r["candidate"] == cat("kaiju"))
     assert kaiju["leaves_at"] == int((archived + FAREWELL).timestamp())
@@ -71,25 +71,25 @@ def test_a_late_countdown_never_ends_in_the_past(pool, portada):
         conn.execute("UPDATE topics SET archived_at = now() - interval '100 hours' "
                      "WHERE slug = 'most-fearsome'")
     with pool.connection() as conn:
-        catalog.sync_general(conn)
+        catalog.sync_grand_ranking(conn)
         leaves, now = _leaves_at(conn), conn.execute("SELECT now() AS t").fetchone()["t"]
     assert leaves >= now
 
 
-def test_an_archived_ranking_takes_no_more_votes(store, portada, pool):
+def test_an_archived_topic_takes_no_more_votes(store, portada, pool):
     archived = _at(portada - DAY)
-    kaiju_vote = lambda tx, who, at: vote(tx, who, "godzilla", at, community="kaiju", ranking="most-fearsome")  # noqa: E731
+    kaiju_vote = lambda tx, who, at: vote(tx, who, "godzilla", at, galaxy="kaiju", topic="most-fearsome")  # noqa: E731
     store.record_vote(kaiju_vote("A", "w1", portada - 2 * DAY))
     with pool.connection() as conn:
-        catalog.archive_ranking(conn, _kaiju(conn), at=archived)
+        catalog.archive_topic(conn, _kaiju(conn), at=archived)
     store.record_vote(kaiju_vote("B", "w2", portada - HOUR))
     late = store.vote_verdict("B")
-    assert (late["accepted"], late["reason"]) == (False, engine.ARCHIVED_RANKING)
+    assert (late["accepted"], late["reason"]) == (False, engine.ARCHIVED_TOPIC)
     assert store.vote_verdict("A")["accepted"]
     # Reconstruir da lo mismo: el voto de antes del archivo cuenta, el de después no.
     store.rebuild()
     assert store.vote_verdict("A")["accepted"]
-    assert store.vote_verdict("B")["reason"] == engine.ARCHIVED_RANKING
+    assert store.vote_verdict("B")["reason"] == engine.ARCHIVED_TOPIC
 
 
 def _history(pool) -> list[tuple]:
@@ -125,7 +125,7 @@ def test_when_the_topic_leaves_positions_and_history_update_at_once(store, porta
     assert _standings(pool) == [(cat("kaiju"), 1), (cat("wizards"), 2), (cat("drivers"), 3)]
     archived = _at(now - 4 * DAY)
     with pool.connection() as conn:
-        catalog.archive_ranking(conn, _kaiju(conn), at=archived)
+        catalog.archive_topic(conn, _kaiju(conn), at=archived)
     leaves = archived + FAREWELL
     assert leaves < _at(now)
 

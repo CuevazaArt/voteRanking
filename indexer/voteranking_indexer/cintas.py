@@ -24,7 +24,7 @@ from .forum import Forum, ForumError, _iso, _now
 # mostrando a quien salió a la mitad, así que su lugar en la cinta también vale.
 _MEMBERS = ("SELECT n.id, n.slug, (rc.retired_at IS NULL OR rc.retired_at > %(now)s) AS competing "
             "FROM topic_candidates rc JOIN nodes n ON n.id = rc.node_id "
-            "WHERE rc.topic_id = %(ranking)s AND rc.joined_at <= %(now)s")
+            "WHERE rc.topic_id = %(topic)s AND rc.joined_at <= %(now)s")
 
 
 def complete_count(conn: Connection, member_id: int) -> int:
@@ -38,11 +38,11 @@ class Ribbons:
         self.forum = forum
         self.pool = forum.pool
 
-    def get(self, member: dict | None, community: str, ranking: str) -> dict:
+    def get(self, member: dict | None, topic: str) -> dict:
         """La cinta de quien pregunta. `order` va vacío si no ha guardado ninguna."""
         member = self.forum._require(member)
         with self.pool.connection() as conn:
-            row = self.forum._ranking_row(conn, community, ranking)
+            row = self.forum._topic_row(conn, topic)
             saved = conn.execute(
                 # Quien salió del ranking sigue en lo guardado hasta el siguiente guardado;
                 # la web solo pinta a los que compiten.
@@ -54,7 +54,7 @@ class Ribbons:
             return {"order": [], "complete": False, "saved_at": None}
         return {"order": list(saved["slugs"]), "complete": saved["complete"], "saved_at": _iso(saved["saved_at"])}
 
-    def save(self, member: dict | None, community: str, ranking: str, order: list[str],
+    def save(self, member: dict | None, topic: str, order: list[str],
              now: datetime | None = None) -> dict:
         """Guarda el orden completo, en lugar del anterior. No firma ni cobra nada."""
         now = _now(now)
@@ -62,11 +62,11 @@ class Ribbons:
         if member.get("age_range") is None and member.get("method") != "practice":
             raise ForumError(403, "age_required", "Tell us your age to use your account")
         with self.pool.connection() as conn:
-            row = self.forum._ranking_row(conn, community, ranking)
-            members = {r["slug"]: r for r in conn.execute(_MEMBERS, {"ranking": row["id"], "now": now})}
+            row = self.forum._topic_row(conn, topic)
+            members = {r["slug"]: r for r in conn.execute(_MEMBERS, {"topic": row["id"], "now": now})}
             if not order or len(set(order)) != len(order) or any(slug not in members for slug in order):
                 # La lista cambió mientras la persona acomodaba, o viene mal formada.
-                raise ForumError(409, "ribbon_changed", "This ranking's candidates changed. Reload the page and try again.")
+                raise ForumError(409, "ribbon_changed", "This topic's candidates changed. Reload the page and try again.")
             complete = {slug for slug, m in members.items() if m["competing"]} <= set(order)
             conn.execute(
                 "INSERT INTO fan_ribbons (member_id, topic_id, nodes, complete, saved_at) VALUES (%s, %s, %s, %s, %s) "
@@ -75,10 +75,10 @@ class Ribbons:
                 (member["id"], row["id"], [members[slug]["id"] for slug in order], complete, now))
         return {"order": order, "complete": complete, "saved_at": _iso(now)}
 
-    def delete(self, member: dict | None, community: str, ranking: str) -> dict:
+    def delete(self, member: dict | None, topic: str) -> dict:
         """Borra la cinta de verdad. Se puede siempre."""
         member = self.forum._require(member)
         with self.pool.connection() as conn:
-            row = self.forum._ranking_row(conn, community, ranking)
+            row = self.forum._topic_row(conn, topic)
             conn.execute("DELETE FROM fan_ribbons WHERE member_id = %s AND topic_id = %s", (member["id"], row["id"]))
         return {"order": [], "complete": False, "saved_at": None}

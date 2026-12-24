@@ -96,7 +96,7 @@ def test_paying_the_shown_price_always_counts(braked, pool, magos):
     braked.ingest("xrpl-testnet", votes, None)
     got = verdicts(pool)
     assert all(got[f"P{i}"][0] for i in range(12))
-    rows = {r["candidate"]: r for r in braked.ranking("wizards", "most-powerful")}
+    rows = {r["candidate"]: r for r in braked.ranking("most-powerful")}
     assert (rows["merlin"]["paid_votes"], rows["merlin"]["free_votes"]) == (12, 0)
 
 
@@ -111,7 +111,7 @@ def test_crossed_payments_within_the_grace_still_count_and_record_what_was_paid(
 
 def test_wallet_status_quotes_each_candidate(braked, magos):
     braked.ingest("xrpl-testnet", _farm(5, amount=10**9), None)
-    status = braked.wallet_status("w0", "wizards", "most-powerful")
+    status = braked.wallet_status("w0", "most-powerful")
     # w0 ya pagó un voto: su siguiente es el número 3 (4 unidades por wallet).
     assert status["next_cost_drops"] == 4000
     assert status["price_scale"] == 10
@@ -119,7 +119,7 @@ def test_wallet_status_quotes_each_candidate(braked, magos):
     assert by["gandalf"] == 4000                               # sin pagados: manda la wallet
     assert by["merlin"] == paid_vote_cost_drops(3, 5, 1000, 10) == 4000  # 2.25 < 4
     # Una wallet que no votó todavía: su siguiente voto es el gratis, en todos.
-    fresh = braked.wallet_status("w99", "wizards", "most-powerful")
+    fresh = braked.wallet_status("w99", "most-powerful")
     assert fresh["next_cost_by_candidate"] == {} or set(fresh["next_cost_by_candidate"].values()) == {0}
 
 
@@ -144,11 +144,11 @@ def test_info_and_config_show_the_brake(braked, magos):
     from voteranking_indexer.api import create_app
 
     braked.ingest("xrpl-testnet", _farm(1), None)
-    info = braked.ranking_info("wizards", "most-powerful")
+    info = braked.topic_info("most-powerful")
     assert info["price_scale"] == 10
     assert next(s for s in info["seasons"] if s["number"] == 2)["rules"]["price_scale"] == 10
     client = TestClient(create_app(braked))
-    assert client.get("/config").json()["paradigm"]["candidate_price_scale"] == 50  # el valor de las que se abran
+    assert client.get("/config?v=2").json()["paradigm"]["candidate_price_scale"] == 50  # el valor de las que se abran
 
 
 def test_migration_gives_the_brake_to_seasons_already_open():
@@ -230,9 +230,9 @@ def test_migration_0032_moves_the_open_season_to_fifty_and_locks_it_again(braked
     with pool.connection() as conn:
         assert conn.execute("SELECT * FROM votes WHERE tx_hash = 'P0'").fetchone() == paid
     # Y desde ahora se cotiza con 50: con 1 pagado, 1041 en vez de 1210.
-    assert braked.ranking_info("wizards", "most-powerful")["price_scale"] == 50
+    assert braked.topic_info("most-powerful")["price_scale"] == 50
     braked.ingest("xrpl-testnet", [vote("F9", "w9", "gandalf", 1_784_001_000)], None)
-    assert braked.wallet_status("w9", "wizards", "most-powerful")["next_cost_by_candidate"]["merlin"] == 1041
+    assert braked.wallet_status("w9", "most-powerful")["next_cost_by_candidate"]["merlin"] == 1041
 
 
 def test_migration_0032_leaves_other_seasons_alone(pool, magos):

@@ -57,17 +57,17 @@ Las palabras en japonés, coreano, portugués y alemán son borradores sin revis
 
 ## 5. Las mismas cosas en el código
 
-La base ya usa las palabras del glosario (migración 0036). Las direcciones, las respuestas del lector y los documentos anteriores todavía usan otros nombres:
+La base y el lector ya usan las palabras del glosario (migraciones 0036 y 0037): `/topics/<tema>`, `/jury-room/…`, `galaxy`, `category`, `topic` y `proposal` quieren decir en sus respuestas lo mismo que aquí. El código del sitio, sus direcciones y los documentos anteriores todavía usan otros nombres. Mientras el sitio cambia, el lector le traduce lo que pregunta y lo que contesta (`antes.py`):
 
 | Lo que lee el fan | En el código y la base |
 | --- | --- |
-| Tema | tablas `topics`, `topic_candidates`, `topic_rounds` y `topic_presentations`; `t` en la nota del voto; `ranking` en las respuestas del lector |
-| Categoría | nodo `categoria`; `topic` en `GET /home` y "tema" en los documentos anteriores |
-| Galaxia | nodo `comunidad`, `community`; no va en la nota del voto ni en el tema: es la de su categoría (vista `topic_galaxies`) |
+| Tema | tablas `topics`, `topic_candidates`, `topic_rounds` y `topic_presentations`; `t` en la nota del voto; `ranking` en el sitio |
+| Categoría | nodo `category`; `topic` en la portada del sitio y "tema" en los documentos anteriores |
+| Galaxia | nodo `galaxy`; `community` en el sitio; no va en la nota del voto ni en el tema: es la de su categoría (vista `topic_galaxies`) |
 | Gran Ranking | `grand-ranking`, "ranking general" |
-| Tema principal | `topics.main_topic_id`; `general` y `group` en los catálogos y las respuestas |
-| Postulado a candidato | tablas `proposals` y `proposal_supports`; `nomination` en las respuestas |
-| Postulado a tema | hilo `ranking_proposal` |
+| Tema principal | `topics.main_topic_id`, `main`; `general` y `group` en el sitio |
+| Postulado a candidato | tablas `proposals` y `proposal_supports`; `nomination` en el sitio |
+| Postulado a tema | hilo `topic_proposal` |
 | Ficha | `attrs.postulado`, `candidate_cards` |
 | Gustos (Your interests) | `tastes`, que son galaxias |
 

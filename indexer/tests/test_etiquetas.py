@@ -17,8 +17,8 @@ POSTULADO = {
 
 
 def nodo(conn, attrs=None):
-    catalog.add_node(conn, "comunidad", "nature")
-    return catalog.add_node(conn, "candidato", "axolotl", "Ajolote", "", attrs)
+    catalog.add_node(conn, "galaxy", "nature")
+    return catalog.add_node(conn, "candidate", "axolotl", "Ajolote", "", attrs)
 
 
 def test_el_postulado_del_catalogo_se_vuelve_etiqueta(pool):
@@ -73,7 +73,7 @@ def test_una_etiqueta_lista_no_tiene_avisos_ni_lema_vacio(pool):
             nodo(conn, {"postulado": {**POSTULADO, "estado": "listo"}})
 
 
-def test_la_presentacion_del_ranking_tiene_historia(pool):
+def test_la_presentacion_del_topic_tiene_historia(pool):
     with pool.connection() as conn:
         nodo(conn)
         rid = add_topic(conn, "nature", "animal", "¿Cuál es el animal más asombroso?")

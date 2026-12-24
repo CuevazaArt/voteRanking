@@ -1,7 +1,7 @@
 """API HTTP para la interfaz.
 
-Lo de los rankings es de solo lectura y se puede pedir desde cualquier
-origen. Lo del foro (/foro/...) escribe: la web lo llama desde su propio
+Lo de los temas es de solo lectura y se puede pedir desde cualquier
+origen. Lo del Jury Room (/jury-room/...) escribe: la web lo llama desde su propio
 servidor (un puente en la misma dirección del sitio), con la sesión en una
 cookie del sitio que se pasa aquí como "Authorization: Bearer".
 """
@@ -22,6 +22,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from . import account, paradigma
+from .antes import OldWords
 from .cintas import Ribbons
 from .config import Settings
 from .contact import REASONS as CONTACT_REASONS, Contact
@@ -48,8 +49,8 @@ READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 # Escrituras que no cambian nada de lo que se lee en público: no descartan el
 # caché de lecturas. Si lo hicieran, bastaría con mandar visitas o reportes sin
 # parar para que cada lectura llegara a la base (hallazgo A3).
-QUIET_WRITES = ("/foro/medicion", "/foro/contacto", "/foro/senales", "/foro/moderacion/senales", "/foro/propuestas",
-                "/foro/cuenta/cintas/")  # la cinta de un fan solo la ve él (cintas.py)
+QUIET_WRITES = ("/jury-room/measure", "/jury-room/contact", "/jury-room/quick-reports", "/jury-room/moderation/signals", "/jury-room/proposal-checks",
+                "/jury-room/account/ribbons/")  # la cinta de un fan solo la ve él (cintas.py)
 
 
 class Address(BaseModel):
@@ -62,11 +63,10 @@ class SignedChallenge(BaseModel):
 
 
 class NewThread(BaseModel):
-    kind: Literal["discussion", "ranking_proposal"] = "discussion"
+    kind: Literal["discussion", "topic_proposal"] = "discussion"
     title: str = Field(max_length=400)
     body: str = Field(max_length=12000)
-    community: str | None = Field(default=None, max_length=64)
-    ranking: str | None = Field(default=None, max_length=64)
+    topic: str | None = Field(default=None, max_length=64)
     # El idioma en que se escribe (el de la página). Si falta, español.
     lang: str | None = Field(default=None, max_length=8)
     # El favorito que defiende (candidato del ranking del hilo); vacío, ninguno.
@@ -149,24 +149,22 @@ class NewReport(BaseModel):
 
 
 class QuickReport(BaseModel):
-    kind: Literal["ranking", "candidate", "thread", "post", "image"]
+    kind: Literal["topic", "candidate", "thread", "post", "image"]
     # Un hilo, un mensaje o una imagen, por su número.
     id: int | None = None
-    # Un ranking o un candidato, por sus nombres.
-    community: str = Field(default="", max_length=64)
-    ranking: str = Field(default="", max_length=64)
+    # Un tema o un candidato, por sus nombres cortos.
+    topic: str = Field(default="", max_length=64)
     candidate: str = Field(default="", max_length=64)
     page: str = Field(default="", max_length=400)
     lang: str = Field(default="", max_length=8)
 
 
 class ProposalCheck(BaseModel):
-    kind: Literal["ranking", "candidate"]
+    kind: Literal["topic", "candidate"]
     title: str = Field(max_length=400)
     text: str = Field(max_length=12000)
-    # Solo para un candidato: el ranking al que va.
-    community: str | None = Field(default=None, max_length=64)
-    ranking: str | None = Field(default=None, max_length=64)
+    # Solo para un candidato: el tema al que va.
+    topic: str | None = Field(default=None, max_length=64)
     lang: str | None = Field(default=None, max_length=8)
 
 
@@ -176,7 +174,7 @@ class ProposalDecision(BaseModel):
 
 
 class SignalReview(BaseModel):
-    kind: Literal["ranking", "candidate", "thread", "post", "image"]
+    kind: Literal["topic", "candidate", "thread", "post", "image"]
     id: int
 
 
@@ -201,7 +199,7 @@ class Mute(BaseModel):
     reason: str = Field(max_length=1000)
 
 
-class NewRanking(BaseModel):
+class NewTopic(BaseModel):
     category: str = Field(max_length=64)
     slug: str = Field(max_length=64)
     title: str = Field(max_length=400)
@@ -218,15 +216,14 @@ class NewRound(BaseModel):
     opens_at: datetime | None = None
 
 
-class NewNomination(BaseModel):
+class NewProposal(BaseModel):
     name: str = Field(max_length=200)
     description: str = Field(max_length=4000)
     lang: str | None = Field(default=None, max_length=8)
 
 
 class NewDuel(BaseModel):
-    community: str = Field(max_length=64)
-    ranking: str = Field(max_length=64)
+    topic: str = Field(max_length=64)
     left: str = Field(max_length=64)
     right: str = Field(max_length=64)
     title: str = Field(max_length=400)
@@ -439,7 +436,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.middleware("http")
     async def guard_writes(request: Request, call_next):
         """Escrituras del foro y del contacto: solo por el puente, y con límite por visitante."""
-        if request.method in READ_METHODS or not request.url.path.startswith("/foro/"):
+        if request.method in READ_METHODS or not request.url.path.startswith("/jury-room/"):
             return await call_next(request)
         if bridge_key:
             given = request.headers.get("x-vr-puente", "").encode()
@@ -449,12 +446,12 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         # El puente dice desde dónde escribe la persona. Con llave es de fiar;
         # sin llave cualquiera podría inventarla, pero es lo mismo que antes.
         visitor = request.headers.get("x-vr-visitante", "")[:64] or (request.client.host if request.client else "") or "desconocido"
-        if request.url.path in ("/foro/entrar/reto", "/foro/entrar/comprobante/reto"):
+        if request.url.path in ("/jury-room/sign-in/challenge", "/jury-room/sign-in/receipt/challenge"):
             limiter = challenges
-        elif request.url.path.startswith("/foro/medicion"):
+        elif request.url.path.startswith("/jury-room/measure"):
             # La medición va aparte: contar visitas no debe gastar el cupo del foro.
             limiter = measures
-        elif request.url.path.startswith("/foro/cuenta/cintas/"):
+        elif request.url.path.startswith("/jury-room/account/ribbons/"):
             limiter = ribbon_saves
         else:
             limiter = writes
@@ -492,17 +489,17 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         """La wallet de quien pregunta, con su sesión abierta."""
         return forum._require(viewer(authorization))["address"]
 
-    def with_ranking(thread: dict, lang: str | None) -> dict:
+    def with_topic(thread: dict, lang: str | None) -> dict:
         """El ranking de un hilo, con su pregunta en el idioma de la página."""
-        if thread.get("ranking"):
-            thread = {**thread, "ranking": tr.localize(thread["ranking"], lang)}
+        if thread.get("topic"):
+            thread = {**thread, "topic": tr.localize(thread["topic"], lang)}
         if thread.get("candidates"):
             thread = {**thread, "candidates": tr.localize(thread["candidates"], lang)}
         return thread
 
     def duel_out(duel: dict | None, lang: str | None) -> dict | None:
         """Un duelo con su ranking y sus candidatos en el idioma de la página."""
-        return duel and {**duel, "ranking": tr.localize(duel["ranking"], lang), "sides": tr.localize(duel["sides"], lang)}
+        return duel and {**duel, "topic": tr.localize(duel["topic"], lang), "sides": tr.localize(duel["sides"], lang)}
 
     def with_images(posts: list[dict], authorization: str | None) -> None:
         if images.kinds:
@@ -521,7 +518,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     def found(value):
         if value is None:
-            raise HTTPException(404, "Ese ranking no existe")
+            raise HTTPException(404, "Ese tema no existe")
         return value
 
     @app.get("/health")
@@ -542,36 +539,36 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                                            settings.price_scale),
         }
 
-    @app.get("/rankings")
-    def rankings(lang: str | None = None) -> list[dict]:
-        return tr.localize(store.rankings(), lang)
+    @app.get("/topics")
+    def topics(lang: str | None = None) -> list[dict]:
+        return tr.localize(store.topics(), lang)
 
-    @app.get("/rankings/{community}/{ranking}")
-    def ranking(community: str, ranking: str, view: Literal["today", "alltime"] = "today",
+    @app.get("/topics/{topic}")
+    def ranking(topic: str, view: Literal["today", "alltime"] = "today",
                 season: int | None = None, lang: str | None = None) -> list[dict]:
         """`view=today`: la temporada que corre. `view=alltime`: el histórico."""
-        return tr.localize(found(store.ranking(community, ranking, view, season)), lang)
+        return tr.localize(found(store.ranking(topic, view, season)), lang)
 
-    @app.get("/rankings/{community}/{ranking}/info")
-    def info(community: str, ranking: str, lang: str | None = None) -> dict:
-        return tr.localize(found(store.ranking_info(community, ranking)), lang)
+    @app.get("/topics/{topic}/info")
+    def info(topic: str, lang: str | None = None) -> dict:
+        return tr.localize(found(store.topic_info(topic)), lang)
 
-    @app.get("/rankings/{community}/{ranking}/history")
-    def history(community: str, ranking: str, season: int | None = None, lang: str | None = None) -> dict:
-        return tr.localize(found(store.history(community, ranking, season)), lang)
+    @app.get("/topics/{topic}/history")
+    def history(topic: str, season: int | None = None, lang: str | None = None) -> dict:
+        return tr.localize(found(store.history(topic, season)), lang)
 
-    @app.get("/rankings/{community}/{ranking}/wallet/{wallet}")
+    @app.get("/topics/{topic}/wallet/{wallet}")
     def wallet(
-        community: str, ranking: str, wallet: str, chain: str = "xrpl-testnet"
+        topic: str, wallet: str, chain: str = "xrpl-testnet"
     ) -> dict:
         """Cómo va una wallet en un ranking. Con el voto oculto solo dice `hidden`;
-        su dueño lo ve completo en /foro/cuenta/votos/{comunidad}/{ranking}."""
-        return store.public_wallet_status(wallet, community, ranking, chain)
+        su dueño lo ve completo en /jury-room/account/votes/{tema}."""
+        return store.public_wallet_status(wallet, topic, chain)
 
     @app.get("/wallets/{wallet}/votes")
     def wallet_votes(wallet: str, chain: str = "xrpl-testnet") -> JSONResponse:
         """La lista de votos de una wallet ya no se le da a cualquiera: solo a su
-        dueño, con sesión, en /foro/cuenta/votos (docs/VOTO_OCULTO.md). La
+        dueño, con sesión, en /jury-room/account/votes (docs/VOTO_OCULTO.md). La
         sanción sí es pública (docs/SANCIONES.md) y se sigue diciendo."""
         return JSONResponse(status_code=403, content={
             "error": "owner_only", "detail": "Only its owner can see this list. Sign in with that wallet.",
@@ -592,11 +589,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
             return {"found": True, **verdict}
         return {"found": False} if read_until is None else {"found": False, "read_until": read_until}
 
-    @app.get("/rankings/{community}/{ranking}/radar")
-    def radar(community: str, ranking: str, view: Literal["today", "alltime"] = "today",
+    @app.get("/topics/{topic}/radar")
+    def radar(topic: str, view: Literal["today", "alltime"] = "today",
               lang: str | None = None) -> dict:
         """Cada candidato en el ranking general y en sus dimensiones."""
-        return tr.localize(found(store.radar(community, ranking, view)), lang)
+        return tr.localize(found(store.radar(topic, view)), lang)
 
     @app.get("/search")
     def search(q: str = "", limit: int = 20, lang: str | None = None, ids: str = "") -> dict:
@@ -611,7 +608,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         found_ = store.search(q, limit, ids[:2000].split(",")[:60] if ids else ())
         for source in tr.search_sources(q, lang):
             more = store.search(source, limit)
-            for key in ("rankings", "candidates", "nodes"):
+            for key in ("topics", "candidates", "nodes"):
                 have = {repr(sorted(x.items())) for x in found_.get(key, [])}
                 found_[key] = found_.get(key, []) + [x for x in more.get(key, []) if repr(sorted(x.items())) not in have]
                 found_[key] = found_[key][:max(limit, 60 if ids else 0)]
@@ -628,11 +625,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         return tr.localize(store.home(), lang)
 
     @app.get("/past-votes")
-    def past(period: str | None = None, community: str | None = None, ranking: str | None = None,
+    def past(period: str | None = None, galaxy: str | None = None, topic: str | None = None,
              limit: int = 30, offset: int = 0, lang: str | None = None) -> dict:
         """Las votaciones que ya terminaron, con su orden final (docs/HISTORICO.md)."""
-        return tr.localize(past_votes(store.pool, period, (community or "")[:64] or None,
-                                      (ranking or "")[:64] or None, limit, offset), lang)
+        return tr.localize(past_votes(store.pool, period, (galaxy or "")[:64] or None,
+                                      (topic or "")[:64] or None, limit, offset), lang)
 
     @app.get("/timeline")
     def timeline(limit: int = 200, lang: str | None = None) -> list[dict]:
@@ -653,94 +650,94 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     # En qué dominio está la persona, según el puente (frontend/lib/puente.ts).
     Site = Header(default=None, alias="X-VR-Sitio")
 
-    @app.post("/foro/entrar/reto")
+    @app.post("/jury-room/sign-in/challenge")
     def challenge(body: Address, site: str | None = Site) -> dict:
         return forum.challenge(body.address, host=site)
 
-    @app.post("/foro/entrar")
+    @app.post("/jury-room/sign-in")
     def sign_in(body: SignedChallenge, site: str | None = Site) -> dict:
         return forum.verify(body.nonce, body.signed_blob, host=site)
 
     # La firma única: conecta la wallet y abre la sesión (receipts.py).
-    @app.post("/foro/entrar/comprobante/reto")
+    @app.post("/jury-room/sign-in/receipt/challenge")
     def start_sign_in() -> dict:
         return forum.start_sign_in()
 
-    @app.post("/foro/entrar/comprobante")
+    @app.post("/jury-room/sign-in/receipt")
     def finish_sign_in(body: SignedOnce) -> dict:
         return forum.finish_sign_in(body.nonce, body.receipt)
 
     # ---- La cuenta: apodo, edad y permiso para pagar (account.py) ----
 
-    @app.post("/foro/cuenta/edad")
+    @app.post("/jury-room/account/age")
     def set_age(body: Age, authorization: str | None = Auth) -> dict:
         member = forum.set_age(viewer(authorization), body.years)
         if member is None:  # la cuenta se cerró: sus imágenes se van con ella
             images.sweep()
         return {"member": member}
 
-    @app.post("/foro/cuenta/apodo")
+    @app.post("/jury-room/account/nickname")
     def set_nickname(body: Nickname, authorization: str | None = Auth) -> dict:
         return {"member": forum.set_nickname(viewer(authorization), body.nickname)}
 
-    @app.delete("/foro/cuenta/apodo")
+    @app.delete("/jury-room/account/nickname")
     def delete_nickname(authorization: str | None = Auth) -> dict:
         return {"member": forum.delete_nickname(viewer(authorization))}
 
     # ---- Las imágenes de los fans (images.py, docs/IMAGENES.md) ----
 
-    @app.post("/foro/cuenta/foto")
+    @app.post("/jury-room/account/photo")
     async def upload_photo(request: Request, declared: bool = False, authorization: str | None = Auth) -> dict:
         await upload(request, "avatar", authorization, declared=declared)
         return {"photo": await run_in_threadpool(lambda: images.photo(viewer(authorization)))}
 
-    @app.delete("/foro/cuenta/foto")
+    @app.delete("/jury-room/account/photo")
     def delete_photo(authorization: str | None = Auth) -> dict:
         member = viewer(authorization)
         images.withdraw(member, "avatar")
         return {"photo": images.photo(member)}
 
-    @app.post("/foro/mensajes/{post_id}/imagen")
+    @app.post("/jury-room/posts/{post_id}/image")
     async def upload_fan_art(post_id: int, request: Request, declared: bool = False, alt: str = "",
                              authorization: str | None = Auth) -> dict:
         return await upload(request, "fan_art", authorization, declared=declared, alt=alt[:1000], post_id=post_id)
 
-    @app.delete("/foro/mensajes/{post_id}/imagen")
+    @app.delete("/jury-room/posts/{post_id}/image")
     def delete_fan_art(post_id: int, authorization: str | None = Auth) -> dict:
         images.withdraw(viewer(authorization), "fan_art", post_id)
         return {"ok": True}
 
-    @app.get("/foro/imagenes/{image_id}/archivo")
+    @app.get("/jury-room/images/{image_id}/file")
     def image_file(image_id: int, authorization: str | None = Auth) -> Response:
         """Una imagen en espera, para su autor o para quien revisa."""
         return Response(content=images.file(viewer(authorization), image_id), media_type="image/webp",
                         headers={"Cache-Control": "private, no-store"})
 
-    @app.get("/foro/moderacion/imagenes")
+    @app.get("/jury-room/moderation/images")
     def image_tray(status: Literal["waiting", "published"] = "waiting", before: int | None = None, limit: int = 20,
                    authorization: str | None = Auth) -> dict:
         return images.tray(viewer(authorization), status, before, limit)
 
-    @app.post("/foro/moderacion/imagenes/{image_id}")
+    @app.post("/jury-room/moderation/images/{image_id}")
     def decide_image(image_id: int, body: ImageDecision, authorization: str | None = Auth) -> dict:
         return images.decide(viewer(authorization), image_id, body.decision, body.reason)
 
     # ---- Gustos, idioma y borrar la cuenta (docs/CUENTA.md) ----
 
-    @app.get("/foro/cuenta/gustos")
+    @app.get("/jury-room/account/tastes")
     def taste_options(lang: str | None = None) -> dict:
         """Los temas del catálogo que se pueden elegir. Es la misma lista para todos."""
         return {"options": tr.localize(forum.taste_options(), lang), "max": account.MAX_TASTES}
 
-    @app.post("/foro/cuenta/gustos")
+    @app.post("/jury-room/account/tastes")
     def set_tastes(body: Tastes, authorization: str | None = Auth) -> dict:
         return {"member": forum.set_tastes(viewer(authorization), body.tastes)}
 
-    @app.post("/foro/cuenta/idioma")
+    @app.post("/jury-room/account/language")
     def set_language(body: Language, authorization: str | None = Auth) -> dict:
         return {"member": forum.set_language(viewer(authorization), body.lang)}
 
-    @app.delete("/foro/cuenta")
+    @app.delete("/jury-room/account")
     def delete_account(authorization: str | None = Auth) -> dict:
         forum.delete_account(viewer(authorization))
         images.sweep()  # sus imágenes se van con ella
@@ -748,22 +745,22 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     # ---- Mis votos y el voto oculto (docs/VOTO_OCULTO.md) ----
 
-    @app.get("/foro/cuenta/respuestas")
+    @app.get("/jury-room/account/replies")
     def answers(lang: str | None = None, authorization: str | None = Auth) -> dict:
         """Lo que le contestaron a quien pregunta, para el aviso dentro del sitio."""
-        return {"answers": [with_ranking(a, lang) for a in forum.answers_to(viewer(authorization))]}
+        return {"answers": [with_topic(a, lang) for a in forum.answers_to(viewer(authorization))]}
 
-    @app.get("/foro/cuenta/votos")
+    @app.get("/jury-room/account/votes")
     def own_votes(limit: int = MY_VOTES_MAX, lang: str | None = None, authorization: str | None = Auth) -> dict:
         """Los rankings donde quien pregunta tiene votos vigentes esta temporada."""
         address = owner(authorization)
-        out = tr.localize(store.wallet_rankings(address, forum.chain, limit), lang)
+        out = tr.localize(store.wallet_topics(address, forum.chain, limit), lang)
         return {**out, "sanction": sanctions.status_of(address)}
 
-    @app.get("/foro/cuenta/votos/{community}/{ranking}")
-    def own_status(community: str, ranking: str, authorization: str | None = Auth) -> dict:
+    @app.get("/jury-room/account/votes/{topic}")
+    def own_status(topic: str, authorization: str | None = Auth) -> dict:
         """Cómo va quien pregunta en un ranking, esté oculto o no su voto."""
-        return store.wallet_status(owner(authorization), community, ranking, forum.chain)
+        return store.wallet_status(owner(authorization), topic, forum.chain)
 
     # ---- Las misiones (missions.py, docs/MISIONES.md) ----
 
@@ -772,7 +769,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         """Las piezas y cuánto pide cada etapa. No dice nada de nadie."""
         return missions.public_rules()
 
-    @app.get("/foro/cuenta/misiones")
+    @app.get("/jury-room/account/missions")
     def own_missions(lang: str | None = None, authorization: str | None = Auth) -> dict:
         """La estantería de quien pregunta. Solo la ve su dueño: con ella se
         podría saber en qué votó."""
@@ -787,38 +784,38 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         photos = images.avatars([r["address"] for r in board["rows"]])
         return {**board, "rows": [{**r, "photo": photos.get(r["address"])} for r in board["rows"]]}
 
-    @app.get("/foro/cuenta/ranking-de-fans")
+    @app.get("/jury-room/account/fan-ranking")
     def own_fan_place(period: Period = "season", lang: str | None = None, authorization: str | None = Auth) -> dict:
         """Los puntos y el lugar de quien pregunta, haya entrado al ranking o no. Solo suyo."""
         return tr.localize(fans.mine(viewer(authorization), period), lang)
 
-    @app.post("/foro/cuenta/ranking-de-fans")
+    @app.post("/jury-room/account/fan-ranking")
     def join_fan_ranking(body: FanRankingChoice, authorization: str | None = Auth) -> dict:
         return {"member": fans.show(viewer(authorization), body.show)}
 
-    @app.post("/foro/cuenta/votos-ocultos")
+    @app.post("/jury-room/account/votes-hidden")
     def hide_votes(body: HideVotes, authorization: str | None = Auth) -> dict:
         return {"member": forum.set_votes_hidden(viewer(authorization), body.hidden)}
 
     # ---- La cinta de cada fan (docs/CINTA.md): solo de su dueño, nunca un voto ----
 
-    @app.get("/foro/cuenta/cintas/{community}/{ranking}")
-    def own_ribbon(community: str, ranking: str, authorization: str | None = Auth) -> dict:
-        return ribbons.get(viewer(authorization), community, ranking)
+    @app.get("/jury-room/account/ribbons/{topic}")
+    def own_ribbon(topic: str, authorization: str | None = Auth) -> dict:
+        return ribbons.get(viewer(authorization), topic)
 
-    @app.post("/foro/cuenta/cintas/{community}/{ranking}")
-    def save_ribbon(community: str, ranking: str, body: RibbonOrder, authorization: str | None = Auth) -> dict:
-        return ribbons.save(viewer(authorization), community, ranking, body.order)
+    @app.post("/jury-room/account/ribbons/{topic}")
+    def save_ribbon(topic: str, body: RibbonOrder, authorization: str | None = Auth) -> dict:
+        return ribbons.save(viewer(authorization), topic, body.order)
 
-    @app.delete("/foro/cuenta/cintas/{community}/{ranking}")
-    def delete_ribbon(community: str, ranking: str, authorization: str | None = Auth) -> dict:
-        return ribbons.delete(viewer(authorization), community, ranking)
+    @app.delete("/jury-room/account/ribbons/{topic}")
+    def delete_ribbon(topic: str, authorization: str | None = Auth) -> dict:
+        return ribbons.delete(viewer(authorization), topic)
 
-    @app.post("/foro/cuenta/permiso-de-pago")
+    @app.post("/jury-room/account/payment-permit")
     def payment_permit(body: Address, authorization: str | None = Auth) -> dict:
         return forum.payment_permit(viewer(authorization), body.address)
 
-    @app.post("/foro/moderacion/apodo")
+    @app.post("/jury-room/moderation/nickname")
     def reset_nickname(body: NicknameReset, authorization: str | None = Auth) -> dict:
         return forum.reset_nickname(viewer(authorization), body.address, body.reason)
 
@@ -830,23 +827,23 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
             people[address]["photo"] = url
         return {"identities": people}
 
-    @app.post("/foro/entrar/practica")
+    @app.post("/jury-room/sign-in/practice")
     def practice(body: Address) -> dict:
         return forum.practice_login(body.address)
 
-    @app.get("/foro/config")
+    @app.get("/jury-room/config")
     def forum_config() -> dict:
         return {"practice_login": forum.practice_login_enabled, "rules": asdict(forum.rules),
                 "translation": tr.enabled,
                 "project_account": forum.project_account,
                 "report_reasons": list(REPORT_REASONS)}
 
-    @app.post("/foro/salir")
+    @app.post("/jury-room/sign-out")
     def sign_out(authorization: str | None = Auth) -> dict:
         forum.logout(token(authorization))
         return {"ok": True}
 
-    @app.get("/foro/yo")
+    @app.get("/jury-room/me")
     def me(authorization: str | None = Auth) -> dict:
         member = viewer(authorization)
         # `account`: qué sabe hacer este servidor con las cuentas. La web lo usa
@@ -860,123 +857,123 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         return {"member": {**forum.me(member), "sanction": sanctions.mine(member["address"]),
                            "photo": images.photo(member)}, "account": rules, **on}
 
-    @app.get("/foro/hilos")
-    def threads(kind: str | None = None, community: str | None = None, ranking: str | None = None,
+    @app.get("/jury-room/threads")
+    def threads(kind: str | None = None, galaxy: str | None = None, topic: str | None = None,
                 before: int | None = None, limit: int = 30, lang: str | None = None,
                 sort: str = "active", offset: int = 0, comments: bool = False, waiting: bool = False,
                 authorization: str | None = Auth) -> list[dict]:
-        return [with_ranking(t, lang) for t in forum.threads(
-            viewer(authorization), kind, community, ranking, limit, before, sort=sort, offset=offset,
+        return [with_topic(t, lang) for t in forum.threads(
+            viewer(authorization), kind, galaxy, topic, limit, before, sort=sort, offset=offset,
             comments=comments, waiting=waiting)]
 
-    @app.get("/foro/hilos/{thread_id}/tarjeta")
+    @app.get("/jury-room/threads/{thread_id}/card")
     def shared_thread(thread_id: int, lang: str | None = None) -> dict:
         """Lo que enseña el enlace de un hilo al compartirlo. Lo pide el servidor de la web."""
-        return with_ranking(forum.shared_thread(thread_id), lang)
+        return with_topic(forum.shared_thread(thread_id), lang)
 
-    @app.get("/foro/hilos/{thread_id}")
+    @app.get("/jury-room/threads/{thread_id}")
     def thread(thread_id: int, lang: str | None = None, authorization: str | None = Auth) -> dict:
         found_ = forum.thread(thread_id, viewer(authorization))
         with_images(found_["posts"], authorization)
         duel = duels.of_thread(thread_id)
-        return {**with_ranking(found_, lang), **({"duel": duel_out(duel, lang)} if duel else {})}
+        return {**with_topic(found_, lang), **({"duel": duel_out(duel, lang)} if duel else {})}
 
     # ---- El duelo de la semana (duels.py; docs/FORO_Y_CICLO.md, sección 12) ----
 
-    @app.get("/foro/duelo")
+    @app.get("/jury-room/duel")
     def duel(lang: str | None = None) -> dict:
         return {k: duel_out(v, lang) for k, v in duels.board().items()}
 
-    @app.get("/foro/moderacion/duelos")
+    @app.get("/jury-room/moderation/duels")
     def planned_duels(lang: str | None = None, authorization: str | None = Auth) -> list[dict]:
         return [duel_out(d, lang) for d in duels.planned(viewer(authorization))]
 
-    @app.post("/foro/moderacion/duelos")
+    @app.post("/jury-room/moderation/duels")
     def plan_duel(body: NewDuel, authorization: str | None = Auth) -> dict:
-        return duels.plan(viewer(authorization), body.community, body.ranking, body.left, body.right,
+        return duels.plan(viewer(authorization), body.topic, body.left, body.right,
                           body.title, body.body, body.opens_at, body.lang)
 
-    @app.post("/foro/moderacion/duelos/{duel_id}/cancelar")
+    @app.post("/jury-room/moderation/duels/{duel_id}/cancel")
     def cancel_duel(duel_id: int, body: CallOff, authorization: str | None = Auth) -> dict:
         duels.cancel(viewer(authorization), duel_id, body.reason)
         return {"cancelled": True}
 
-    @app.post("/foro/hilos")
+    @app.post("/jury-room/threads")
     def new_thread(body: NewThread, authorization: str | None = Auth) -> dict:
         member = viewer(authorization)
-        proposal = body.kind == "ranking_proposal"
-        checked = assistant.before_publishing(member, "ranking", body.title, body.body) if proposal else None
+        proposal = body.kind == "topic_proposal"
+        checked = assistant.before_publishing(member, "topic", body.title, body.body) if proposal else None
         out = forum.create_thread(member, body.kind, body.title, body.body,
-                                  body.community, body.ranking, lang=body.lang, backs=body.backs)
+                                  body.topic, lang=body.lang, backs=body.backs)
         assistant.published(checked, out["id"], body.title, body.body)
         return out
 
-    @app.post("/foro/hilos/{thread_id}/mensajes")
+    @app.post("/jury-room/threads/{thread_id}/posts")
     def new_post(thread_id: int, body: NewPost, authorization: str | None = Auth) -> dict:
         return forum.reply(viewer(authorization), thread_id, body.body, lang=body.lang,
                            reply_to=body.reply_to, backs=body.backs)
 
-    @app.delete("/foro/mensajes/{post_id}")
+    @app.delete("/jury-room/posts/{post_id}")
     def delete_post(post_id: int, authorization: str | None = Auth) -> dict:
         forum.delete_own_post(viewer(authorization), post_id)
         images.sweep()  # su imagen se borra con él
         return {"ok": True}
 
-    @app.post("/foro/mensajes/{post_id}/reacciones")
+    @app.post("/jury-room/posts/{post_id}/reactions")
     def react(post_id: int, body: Reaction, authorization: str | None = Auth) -> dict:
         return forum.react(viewer(authorization), post_id, body.kind, body.on)
 
-    @app.post("/foro/reportes")
+    @app.post("/jury-room/reports")
     def report(body: NewReport, authorization: str | None = Auth) -> dict:
         return forum.report(viewer(authorization), body.target_kind, body.target_id, body.reason, body.note)
 
     # ---- El reporte de un toque (docs/REPORTE_RAPIDO.md): una señal, no pide wallet ----
 
-    @app.post("/foro/senales")
+    @app.post("/jury-room/quick-reports")
     def quick_report(body: QuickReport, authorization: str | None = Auth,
                      x_vr_visitante: str | None = Header(default=None)) -> dict:
         # Como en el contacto: de la dirección solo queda una huella diaria, y
         # con la cuenta abierta ni eso.
-        return quick_reports.send(viewer(authorization), body.kind, body.id, community=body.community,
-                                  ranking=body.ranking, candidate=body.candidate, page=body.page, lang=body.lang,
+        return quick_reports.send(viewer(authorization), body.kind, body.id, topic=body.topic, candidate=body.candidate,
+                                  page=body.page, lang=body.lang,
                                   visitor=(x_vr_visitante or "")[:64] or None)
 
-    @app.get("/foro/moderacion/senales")
+    @app.get("/jury-room/moderation/signals")
     def signals(authorization: str | None = Auth) -> dict:
         return quick_reports.overview(viewer(authorization))
 
-    @app.post("/foro/moderacion/senales/revisar")
+    @app.post("/jury-room/moderation/signals/review")
     def review_signals(body: SignalReview, authorization: str | None = Auth) -> dict:
         return quick_reports.review(viewer(authorization), body.kind, body.id)
 
     # ---- El asistente de propuestas (docs/ASISTENTE.md): orienta, no decide ----
 
-    @app.post("/foro/propuestas/revisar")
+    @app.post("/jury-room/proposal-checks")
     def check_proposal(body: ProposalCheck, authorization: str | None = Auth) -> dict:
-        return assistant.check(viewer(authorization), body.kind, body.title, body.text, body.community, body.ranking,
+        return assistant.check(viewer(authorization), body.kind, body.title, body.text, body.topic,
                                lang=body.lang)
 
-    @app.get("/foro/propuestas")
+    @app.get("/jury-room/proposal-checks")
     def own_proposals(authorization: str | None = Auth) -> list[dict]:
         return assistant.mine(viewer(authorization))
 
-    @app.post("/foro/propuestas/{check_id}/persona")
+    @app.post("/jury-room/proposal-checks/{check_id}/person")
     def ask_person(check_id: int, authorization: str | None = Auth) -> dict:
         return assistant.ask_person(viewer(authorization), check_id)
 
-    @app.get("/foro/moderacion/propuestas")
+    @app.get("/jury-room/moderation/proposal-checks")
     def proposal_tray(authorization: str | None = Auth) -> dict:
         return assistant.tray(viewer(authorization))
 
-    @app.post("/foro/moderacion/propuestas/{check_id}")
+    @app.post("/jury-room/moderation/proposal-checks/{check_id}")
     def decide_proposal(check_id: int, body: ProposalDecision, authorization: str | None = Auth) -> dict:
         return assistant.decide(viewer(authorization), check_id, body.decision, body.reason)
 
-    @app.get("/foro/moderacion/cola")
+    @app.get("/jury-room/moderation/queue")
     def queue(authorization: str | None = Auth) -> list[dict]:
         return forum.queue(viewer(authorization))
 
-    @app.post("/foro/moderacion")
+    @app.post("/jury-room/moderation")
     def moderate(body: Moderation, authorization: str | None = Auth) -> dict:
         out = forum.moderate(viewer(authorization), body.target_kind, body.target_id, body.action, body.reason,
                              category=body.category)
@@ -984,29 +981,29 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
             images.sweep()  # y la imagen del mensaje retirado
         return out
 
-    @app.get("/foro/moderacion/registro")
+    @app.get("/jury-room/moderation/log")
     def mod_log(before: int | None = None, limit: int = 50, authorization: str | None = Auth) -> list[dict]:
         return forum.log(limit, before, viewer(authorization))
 
-    @app.get("/foro/equipo")
+    @app.get("/jury-room/team")
     def team() -> list[dict]:
         return forum.members(None)
 
-    @app.post("/foro/equipo")
+    @app.post("/jury-room/team")
     def set_role(body: RoleChange, authorization: str | None = Auth) -> dict:
         return forum.set_role(viewer(authorization), body.address, body.role, body.reason)
 
-    @app.post("/foro/pausas")
+    @app.post("/jury-room/timeouts")
     def mute(body: Mute, authorization: str | None = Auth) -> dict:
         return forum.mute(viewer(authorization), body.address, body.until, body.reason)
 
     # ---- Sanciones por fingir ser muchos (sanciones.py, docs/SANCIONES.md) ----
 
-    @app.get("/foro/sanciones")
+    @app.get("/jury-room/sanctions")
     def sanctions_overview(authorization: str | None = Auth) -> dict:
         return sanctions.overview(viewer(authorization))
 
-    @app.post("/foro/sanciones")
+    @app.post("/jury-room/sanctions")
     def sanction(body: SanctionAction, authorization: str | None = Auth) -> dict:
         actor = viewer(authorization)
         if body.action == "warn":
@@ -1018,98 +1015,98 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
             raise ForumError(422, "one_wallet", "Lift one wallet at a time")
         return sanctions.lift(actor, body.addresses[0], body.reason)
 
-    @app.post("/foro/sanciones/origenes")
+    @app.post("/jury-room/sanctions/funders")
     def refresh_funders(authorization: str | None = Auth) -> dict:
         return sanctions.refresh_funders(viewer(authorization))
 
-    @app.post("/foro/sanciones/lista-negra/quitar")
+    @app.post("/jury-room/sanctions/blacklist/remove")
     def unlist_funder(body: BlacklistChange, authorization: str | None = Auth) -> dict:
         return sanctions.unlist(viewer(authorization), body.funder, body.reason)
 
     # ---- Comentarios en cada ranking (docs/COMENTARIOS.md) ----
 
-    @app.get("/foro/rankings/{community}/{ranking}/comentarios")
-    def comments(community: str, ranking: str, before: int | None = None, limit: int = 20, include: int | None = None,
+    @app.get("/jury-room/topics/{topic}/comments")
+    def comments(topic: str, before: int | None = None, limit: int = 20, include: int | None = None,
                  lang: str | None = None, authorization: str | None = Auth) -> dict:
-        page = forum.comments(community, ranking, viewer(authorization), limit, before, include)
+        page = forum.comments(topic, viewer(authorization), limit, before, include)
         with_images(page["comments"], authorization)
-        return with_ranking(page, lang)
+        return with_topic(page, lang)
 
-    @app.post("/foro/rankings/{community}/{ranking}/comentarios")
-    def new_comment(community: str, ranking: str, body: NewComment, authorization: str | None = Auth) -> dict:
-        return forum.comment(viewer(authorization), community, ranking, body.body, lang=body.lang,
+    @app.post("/jury-room/topics/{topic}/comments")
+    def new_comment(topic: str, body: NewComment, authorization: str | None = Auth) -> dict:
+        return forum.comment(viewer(authorization), topic, body.body, lang=body.lang,
                              reply_to=body.reply_to, backs=body.backs)
 
-    @app.get("/foro/rankings/{community}/{ranking}/defensas")
-    def best_defenses(community: str, ranking: str) -> dict:
+    @app.get("/jury-room/topics/{topic}/defenses")
+    def best_defenses(topic: str) -> dict:
         """La mejor defensa de cada candidato, para ponerla junto a él."""
-        return {"defenses": forum.best_defenses(community, ranking)}
+        return {"defenses": forum.best_defenses(topic)}
 
-    @app.get("/foro/comentarios/{post_id}")
+    @app.get("/jury-room/comments/{post_id}")
     def shared_comment(post_id: int, lang: str | None = None) -> dict:
         """Un comentario público, para su página de compartir y su imagen."""
-        return with_ranking(forum.shared_comment(post_id), lang)
+        return with_topic(forum.shared_comment(post_id), lang)
 
     # ---- Ciclo de vida de un ranking ----
 
-    @app.get("/foro/rankings/{community}/{ranking}/ciclo")
-    def cycle(community: str, ranking: str, authorization: str | None = Auth) -> dict:
-        return forum.cycle(community, ranking, viewer(authorization))
+    @app.get("/jury-room/topics/{topic}/cycle")
+    def cycle(topic: str, authorization: str | None = Auth) -> dict:
+        return forum.cycle(topic, viewer(authorization))
 
-    @app.post("/foro/rankings")
-    def new_ranking(body: NewRanking, authorization: str | None = Auth) -> dict:
-        return forum.create_ranking(viewer(authorization), body.category, body.slug, body.title,
-                                    body.description, body.category_name, body.galaxy, body.galaxy_name,
-                                    body.opens_at, lang=body.lang)
+    @app.post("/jury-room/topics")
+    def new_topic(body: NewTopic, authorization: str | None = Auth) -> dict:
+        return forum.create_topic(viewer(authorization), body.category, body.slug, body.title,
+                                  body.description, body.category_name, body.galaxy, body.galaxy_name,
+                                  body.opens_at, lang=body.lang)
 
-    @app.post("/foro/rankings/{community}/{ranking}/rondas")
-    def new_round(community: str, ranking: str, body: NewRound, authorization: str | None = Auth) -> dict:
-        return forum.open_round(viewer(authorization), community, ranking, body.opens_at)
+    @app.post("/jury-room/topics/{topic}/rounds")
+    def new_round(topic: str, body: NewRound, authorization: str | None = Auth) -> dict:
+        return forum.open_round(viewer(authorization), topic, body.opens_at)
 
-    @app.post("/foro/rankings/{community}/{ranking}/postulaciones")
-    def nominate(community: str, ranking: str, body: NewNomination, authorization: str | None = Auth) -> dict:
+    @app.post("/jury-room/topics/{topic}/proposals")
+    def propose(topic: str, body: NewProposal, authorization: str | None = Auth) -> dict:
         member = viewer(authorization)
-        checked = assistant.before_publishing(member, "candidate", body.name, body.description, community, ranking)
-        out = forum.nominate(member, community, ranking, body.name, body.description, lang=body.lang)
+        checked = assistant.before_publishing(member, "candidate", body.name, body.description, topic)
+        out = forum.propose(member, topic, body.name, body.description, lang=body.lang)
         assistant.published(checked, out["thread_id"], body.name, body.description)
         return out
 
-    @app.post("/foro/postulaciones/{proposal_id}/apoyo")
+    @app.post("/jury-room/proposals/{proposal_id}/support")
     def support(proposal_id: int, body: Support, authorization: str | None = Auth) -> dict:
         return forum.support(viewer(authorization), proposal_id, body.on)
 
-    @app.post("/foro/postulaciones/{proposal_id}/retirar")
+    @app.post("/jury-room/proposals/{proposal_id}/withdraw")
     def withdraw(proposal_id: int, authorization: str | None = Auth) -> dict:
         return forum.withdraw(viewer(authorization), proposal_id)
 
-    @app.post("/foro/postulaciones/{proposal_id}/decision")
+    @app.post("/jury-room/proposals/{proposal_id}/decision")
     def decide(proposal_id: int, body: Decision, authorization: str | None = Auth) -> dict:
         return forum.decide(viewer(authorization), proposal_id, body.decision, body.reason,
                             body.slug, body.merge_into)
 
-    @app.post("/foro/rankings/{community}/{ranking}/rondas/cerrar")
-    def close_round(community: str, ranking: str, authorization: str | None = Auth) -> dict:
-        return forum.close_round(viewer(authorization), community, ranking)
+    @app.post("/jury-room/topics/{topic}/rounds/close")
+    def close_round(topic: str, authorization: str | None = Auth) -> dict:
+        return forum.close_round(viewer(authorization), topic)
 
-    @app.post("/foro/rankings/{community}/{ranking}/rondas/{number}/huella")
-    def anchor(community: str, ranking: str, number: int, body: Anchor,
+    @app.post("/jury-room/topics/{topic}/rounds/{number}/fingerprint")
+    def anchor(topic: str, number: int, body: Anchor,
                authorization: str | None = Auth) -> dict:
-        return forum.anchor(viewer(authorization), community, ranking, number, body.tx_hash)
+        return forum.anchor(viewer(authorization), topic, number, body.tx_hash)
 
     # ================= Traducciones =================
     # Vive bajo /foro para llegar por el puente de la web, que pone el límite
     # por visitante. Traducir un mensaje no pide wallet; revisar el catálogo
     # es del staff.
 
-    @app.post("/foro/traducir")
+    @app.post("/jury-room/translate")
     def translate(body: TranslateRequest, x_vr_visitante: str | None = Header(default=None)) -> dict:
         return tr.forum(body.target_kind, body.target_id, body.lang, visitor=(x_vr_visitante or "")[:64] or None)
 
-    @app.get("/foro/traducciones")
+    @app.get("/jury-room/translations")
     def review(lang: str, status: str | None = None, authorization: str | None = Auth) -> dict:
         return {**tr.review_list(viewer(authorization), lang, status), "usage": tr.usage(viewer(authorization))}
 
-    @app.post("/foro/traducciones")
+    @app.post("/jury-room/translations")
     def save_translation(body: CatalogTranslation, authorization: str | None = Auth) -> dict:
         return tr.save(viewer(authorization), body.source, body.lang, body.text, body.reviewed)
 
@@ -1118,11 +1115,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     # acepta escrituras desde el propio sitio. Enviar no pide wallet; la
     # bandeja es solo del admin.
 
-    @app.get("/foro/contacto/boleto")
+    @app.get("/jury-room/contact/ticket")
     def contact_ticket() -> dict:
         return {**contact.ticket(), "reasons": list(CONTACT_REASONS)}
 
-    @app.post("/foro/contacto")
+    @app.post("/jury-room/contact")
     def contact_send(body: NewContact, x_vr_visitante: str | None = Header(default=None)) -> dict:
         # El puente de la web dice desde dónde escribe la persona; aquí solo
         # se guarda una huella diaria, nunca la dirección.
@@ -1132,12 +1129,12 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
             visitor=(x_vr_visitante or "")[:64] or None,
         )
 
-    @app.get("/foro/contacto/bandeja")
+    @app.get("/jury-room/contact/inbox")
     def contact_inbox(status: str | None = None, before: int | None = None, limit: int = 30,
                       authorization: str | None = Auth) -> dict:
         return contact.inbox(viewer(authorization), status, before, limit)
 
-    @app.post("/foro/contacto/bandeja/{message_id}")
+    @app.post("/jury-room/contact/inbox/{message_id}")
     def contact_status(message_id: int, body: ContactStatus, authorization: str | None = Auth) -> dict:
         return contact.set_status(viewer(authorization), message_id, body.status)
 
@@ -1145,17 +1142,18 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     # La web solo envía después de que la persona dice que sí. Aquí no llega
     # la dirección de nadie: el puente la usa solo para el freno por visitante.
 
-    @app.post("/foro/medicion")
+    @app.post("/jury-room/measure")
     def measure_record(body: MeasureBatch) -> dict:
         return measure.record(visitor=body.visitor, events=[e.model_dump() for e in body.events],
                               lang=body.lang, cohort=body.cohort)
 
-    @app.post("/foro/medicion/olvidar")
+    @app.post("/jury-room/measure/forget")
     def measure_forget(body: MeasureForget) -> dict:
         return measure.forget(visitor=body.visitor)
 
-    @app.get("/foro/medicion/resumen")
+    @app.get("/jury-room/measure/summary")
     def measure_summary(days: int = 30, authorization: str | None = Auth) -> dict:
         return measure.summary(viewer(authorization), days)
 
+    app.add_middleware(OldWords)  # el sitio de antes, mientras se publica el nuevo (antes.py)
     return app

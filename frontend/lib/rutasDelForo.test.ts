@@ -28,8 +28,10 @@ test("las rutas del puente están en inglés", () => {
 });
 
 test("cada ruta del lector existe en el lector", () => {
-  const api = readFileSync(join(import.meta.dirname, "../../indexer/voteranking_indexer/api.py"), "utf8");
-  const delLector = new Set([...api.matchAll(/@app\.\w+\("\/foro\/([^"]+)"/g)].map((m) => m[1].replace(/\{[^}]+\}/g, "X")));
+  // El lector ya atiende en /jury-room; estas direcciones de antes las traduce antes.py,
+  // y su propia prueba (test_antes.py) revisa que cada una lleve a una que existe.
+  const antes = readFileSync(join(import.meta.dirname, "../../indexer/voteranking_indexer/antes.py"), "utf8");
+  const delLector = new Set([...antes.matchAll(/"([a-z*~/-]+)": "/g)].map((m) => m[1].replace(/[*~]/g, "X")));
   for (const publica of RUTAS_DEL_PUENTE) {
     const partes = publica.split("/").map((p) => (p === ":n" ? "1" : p.startsWith(":") ? "x" : p));
     const lector = rutaDelLector(partes);

@@ -47,12 +47,12 @@ El que agrupa va primero y no lleva candidatos ni temporadas. Cada hermano dice 
 
 ```json
 {
-  "rankings": [
-    { "community": "frutas", "slug": "mejor-fruta", "title": "¿Cuál es la mejor fruta?" },
-    { "community": "frutas", "slug": "mejor-fruta-es", "title": "¿Cuál es la mejor fruta?",
-      "region": "region-es", "group": "mejor-fruta", "candidates": ["mango", "fresa", "guayaba"] },
-    { "community": "frutas", "slug": "mejor-fruta-ja", "title": "いちばんの果物は?",
-      "region": "region-ja", "group": "mejor-fruta", "candidates": ["mango", "kaki", "yuzu"] }
+  "topics": [
+    { "category": "frutas", "slug": "mejor-fruta", "title": "¿Cuál es la mejor fruta?" },
+    { "category": "frutas", "slug": "mejor-fruta-es", "title": "¿Cuál es la mejor fruta?",
+      "region": "region-es", "main": "mejor-fruta", "candidates": ["mango", "fresa", "guayaba"] },
+    { "category": "frutas", "slug": "mejor-fruta-ja", "title": "いちばんの果物は?",
+      "region": "region-ja", "main": "mejor-fruta", "candidates": ["mango", "kaki", "yuzu"] }
   ]
 }
 ```

@@ -109,7 +109,7 @@ Cada vez que un miembro cambia de posición o de votos se guarda una fila: cuán
 Cuando una temporada termina y el lector ya leyó la cadena más allá de ese momento, se guarda su **foto**: el resultado final, con una **huella** (SHA-256). Cualquiera puede recalcularla leyendo la cadena, a partir de este texto:
 
 ```
-voteRanking/foto/v1|magos|mas-poderoso|1|2026-06-01T00:00:00+00:00|2026-07-01T00:00:00+00:00
+voteRanking/foto/v2|mas-poderoso|1|2026-06-01T00:00:00+00:00|2026-07-01T00:00:00+00:00
 1|merlin|2|1|1|1
 2|gandalf|2|2|0|2
 3|dumbledore|0|0|0|0

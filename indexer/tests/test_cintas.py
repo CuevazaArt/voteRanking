@@ -16,7 +16,7 @@ from voteranking_indexer.sanciones import Sanctions
 
 ANA = "rFanAnaXXXXXXXXXXXXXXXXXXXXXXX"
 LEO = "rFanLeoXXXXXXXXXXXXXXXXXXXXXXX"
-PATH = "/foro/cuenta/cintas/wizards/most-powerful"
+PATH = "/jury-room/account/ribbons/most-powerful"
 ALL = ["dumbledore", "merlin", "gandalf"]
 
 
@@ -65,35 +65,35 @@ def test_the_ribbon_is_only_for_its_owner(site):
 
 
 def test_a_ribbon_is_never_a_vote(site):
-    paths = ("/rankings/wizards/most-powerful", "/rankings/wizards/most-powerful?view=alltime", "/rankings", "/home",
-             "/timeline", "/rankings/wizards/most-powerful/history")
+    paths = ("/topics/most-powerful", "/topics/most-powerful?view=alltime", "/topics", "/home",
+             "/timeline", "/topics/most-powerful/history")
     before = {p: site.get(p).json() for p in paths}
     ana = enter(site, ANA)
     site.post(PATH, headers=ana, json={"order": ALL})
     assert {p: site.get(p).json() for p in paths} == before
-    assert site.get("/foro/cuenta/votos/wizards/most-powerful", headers=ana).json()["votes"] == 0
+    assert site.get("/jury-room/account/votes/most-powerful", headers=ana).json()["votes"] == 0
     site.store.rebuild()  # recontar desde la cadena no la borra ni la cuenta
-    assert site.get("/rankings/wizards/most-powerful").json() == before["/rankings/wizards/most-powerful"]
+    assert site.get("/topics/most-powerful").json() == before["/topics/most-powerful"]
     assert site.get(PATH, headers=ana).json()["order"] == ALL
 
 
 def test_saving_does_not_empty_the_public_cache(site):
     ana = enter(site, ANA)
-    site.get("/rankings")
+    site.get("/topics")
     site.post(PATH, headers=ana, json={"order": ALL})
-    assert site.get("/rankings").headers["X-VR-Cache"] == "hit"
+    assert site.get("/topics").headers["X-VR-Cache"] == "hit"
 
 
 @pytest.mark.parametrize("order", [[], ["merlin", "merlin"], ["merlin", "sauron"], ["zatanna"]])
-def test_only_this_rankings_candidates_and_once_each(site, order):
+def test_only_this_topics_candidates_and_once_each(site, order):
     answer = site.post(PATH, headers=enter(site, ANA), json={"order": order})
     assert (answer.status_code, answer.json()["error"]) == (409, "ribbon_changed")
 
 
-def test_a_wrong_ranking_and_a_huge_list(site):
+def test_a_wrong_topic_and_a_huge_list(site):
     ana = enter(site, ANA)
-    assert site.post("/foro/cuenta/cintas/wizards/nope", headers=ana, json={"order": ALL}).status_code == 404
-    assert site.get("/foro/cuenta/cintas/wizards/nope", headers=ana).status_code == 404
+    assert site.post("/jury-room/account/ribbons/nope", headers=ana, json={"order": ALL}).status_code == 404
+    assert site.get("/jury-room/account/ribbons/nope", headers=ana).status_code == 404
     assert site.post(PATH, headers=ana, json={"order": ["x"] * 201}).status_code == 422
 
 
@@ -129,7 +129,7 @@ def test_saving_waits_for_the_age_answer(site):
     ana = enter(site, ANA)
     assert site.post(PATH, headers=ana, json={"order": ALL}).json()["error"] == "age_required"
     # Con 13 a 17 también se acomoda: no cuesta nada.
-    site.post("/foro/cuenta/edad", headers=ana, json={"years": account.ACCOUNT_MIN_AGE})
+    site.post("/jury-room/account/age", headers=ana, json={"years": account.ACCOUNT_MIN_AGE})
     assert site.post(PATH, headers=ana, json={"order": ALL}).status_code == 200
 
 
@@ -137,4 +137,4 @@ def test_the_ribbon_has_its_own_quota(site):
     ana = enter(site, ANA)
     for _ in range(70):  # más que el cupo de escrituras del foro
         assert site.post(PATH, headers=ana, json={"order": ALL}).status_code == 200
-    assert site.post("/foro/cuenta/votos-ocultos", headers=ana, json={"hidden": True}).status_code == 200
+    assert site.post("/jury-room/account/votes-hidden", headers=ana, json={"hidden": True}).status_code == 200

@@ -116,7 +116,7 @@ def test_one_warning_then_a_ban_with_blacklist(store, magos, sanctions, team, po
     assert sanctions.warn(mod, FARM[:1], "otra vez") == {"warned": 0, "already": 1}
     farmer_session = enter(forum, FARM[0])
     assert sanctions.mine(FARM[0])["status"] == "warned"
-    assert dict(store.ranking("wizards", "most-powerful")[0])["candidate"] == "merlin"
+    assert dict(store.ranking("most-powerful")[0])["candidate"] == "merlin"
     # Solo el admin expulsa.
     with pytest.raises(ForumError) as exc:
         sanctions.ban(mod, FARM, "Granja")
@@ -124,7 +124,7 @@ def test_one_warning_then_a_ban_with_blacklist(store, magos, sanctions, team, po
     out = sanctions.ban(admin, FARM, "Granja de wallets tras la advertencia", case=FARMER, funder=FARMER)
     assert out["banned"] == 4 and out["funder_blacklisted"] is True
     # Sus votos dejan de contar desde siempre: gandalf queda primero.
-    rows = {r["candidate"]: r["votes"] for r in store.ranking("wizards", "most-powerful")}
+    rows = {r["candidate"]: r["votes"] for r in store.ranking("most-powerful")}
     assert rows == {"gandalf": 3, "merlin": 0, "dumbledore": 0}
     assert verdicts(pool)["G0"] == (False, engine.SANCTIONED, None)
     # Marca pública, fuera del foro y sin sesión abierta.
@@ -134,7 +134,7 @@ def test_one_warning_then_a_ban_with_blacklist(store, magos, sanctions, team, po
         enter(forum, FARM[1])
     assert exc.value.code == "banned"
     with pytest.raises(ForumError) as exc:
-        forum.comment(farmer_session, "wizards", "most-powerful", "hola")
+        forum.comment(farmer_session, "most-powerful", "hola")
     assert exc.value.code in ("banned", "login_required")
 
 
@@ -161,11 +161,11 @@ def test_admin_can_undo_a_mistake_and_votes_come_back(store, magos, sanctions, t
     admin, mod = team
     store.ingest("xrpl-testnet", _votes(), None)
     sanctions.ban(admin, [REAL[0]], "Error del equipo", require_warning=False)
-    assert {r["candidate"]: r["votes"] for r in store.ranking("wizards", "most-powerful")}["gandalf"] == 2
+    assert {r["candidate"]: r["votes"] for r in store.ranking("most-powerful")}["gandalf"] == 2
     with pytest.raises(ForumError):
         sanctions.lift(mod, REAL[0], "no soy admin")
     sanctions.lift(admin, REAL[0], "Grupo mal armado")
-    assert {r["candidate"]: r["votes"] for r in store.ranking("wizards", "most-powerful")}["gandalf"] == 3
+    assert {r["candidate"]: r["votes"] for r in store.ranking("most-powerful")}["gandalf"] == 3
     with pytest.raises(ForumError):
         sanctions.ban(admin, [ADMIN], "no va", require_warning=False)
 
@@ -178,18 +178,18 @@ def test_api_routes(store, magos, pool, forum, chain):
     with forum.pool.connection() as conn:
         token = forum._open_session(conn, ADMIN, "wallet", datetime.now(timezone.utc))["token"]
     auth = {"Authorization": f"Bearer {token}"}
-    assert client.get("/foro/sanciones").status_code == 401
-    assert client.post("/foro/sanciones/origenes", headers=auth).json()["with_funder"] == 7
-    assert client.get("/foro/sanciones", headers=auth).json()["clusters"][0]["funder"] == FARMER
-    r = client.post("/foro/sanciones", headers=auth, json={"action": "warn", "addresses": FARM, "reason": "Granja"})
+    assert client.get("/jury-room/sanctions").status_code == 401
+    assert client.post("/jury-room/sanctions/funders", headers=auth).json()["with_funder"] == 7
+    assert client.get("/jury-room/sanctions", headers=auth).json()["clusters"][0]["funder"] == FARMER
+    r = client.post("/jury-room/sanctions", headers=auth, json={"action": "warn", "addresses": FARM, "reason": "Granja"})
     assert r.json()["warned"] == 4
-    r = client.post("/foro/sanciones", headers=auth,
+    r = client.post("/jury-room/sanctions", headers=auth,
                     json={"action": "ban", "addresses": FARM, "reason": "Granja tras aviso", "funder": FARMER})
     assert r.json()["banned"] == 4
     assert client.get(f"/wallets/{FARM[0]}/votes").json()["sanction"]["status"] == "banned"
     assert client.get(f"/wallets/{REAL[0]}/votes").json()["sanction"] is None
-    me = client.get("/foro/yo", headers=auth).json()["member"]
+    me = client.get("/jury-room/me", headers=auth).json()["member"]
     assert me["sanction"] is None and me["role"] == "admin"
-    r = client.post("/foro/sanciones/lista-negra/quitar", headers=auth, json={"funder": FARMER, "reason": "error"})
+    r = client.post("/jury-room/sanctions/blacklist/remove", headers=auth, json={"funder": FARMER, "reason": "error"})
     assert r.json()["unlisted"] is True
     assert admin["role"] == "admin"

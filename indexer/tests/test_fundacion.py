@@ -9,21 +9,21 @@ from voteranking_indexer.traduccion import Limits, Translations
 
 from conftest import magos  # noqa: F401 (es un fixture)
 
-GC, GR = paradigma.GENERAL_COMMUNITY, paradigma.GENERAL_RANKING
+GC, GR = paradigma.SITE_GALAXY, paradigma.GRAND_RANKING
 
 
 def counts(conn) -> dict:
     return conn.execute(
         "SELECT (SELECT count(*) FROM topics) AS topics, "
-        "       (SELECT count(*) FROM nodes WHERE kind = 'candidato') AS candidates, "
-        "       (SELECT count(*) FROM nodes WHERE kind = 'categoria') AS categories, "
+        "       (SELECT count(*) FROM nodes WHERE kind = 'candidate') AS candidates, "
+        "       (SELECT count(*) FROM nodes WHERE kind = 'category') AS categories, "
         "       (SELECT count(*) FROM votes) AS votes, (SELECT count(*) FROM translations) AS translations").fetchone()
 
 
 def test_an_empty_database_fills_itself_once(pool, store):
     with pool.connection() as conn:
         loaded = catalog.found(conn)
-    assert loaded["rankings"] == 43
+    assert loaded["topics"] == 43
     with pool.connection() as conn:
         first = counts(conn)
         assert catalog.found(conn) is None  # la segunda vez ya no está vacía
@@ -32,22 +32,22 @@ def test_an_empty_database_fills_itself_once(pool, store):
     assert first["translations"] == loaded["translations"] > 3000
 
     api = TestClient(create_app(store))
-    home = api.get("/home").json()
+    home = api.get("/home?v=2").json()
     assert home["title"] == "Which category matters most to you?"
     assert len(home["rows"]) == 25 and home["total_votes"] == 0
     # Cada categoría trae un tema con su galaxia; ninguna queda vacía.
-    assert all(r["topic"] and r["votes"] == 0 for r in home["rows"])
-    network = api.get("/network").json()
-    galaxies = {n["slug"]: n["name"] for n in network["nodes"] if n["kind"] == "comunidad"}
+    assert all(r["category"] and r["votes"] == 0 for r in home["rows"])
+    network = api.get("/network?v=2").json()
+    galaxies = {n["slug"]: n["name"] for n in network["nodes"] if n["kind"] == "galaxy"}
     assert len(galaxies) == 10 and galaxies["languages"] == "Languages" and GC not in galaxies
     assert "veteran-languages" not in {n["slug"] for n in network["nodes"]}
-    names = {n["id"]: n["slug"] for n in network["nodes"] + network["rankings"]}
-    inside = {(names[e["source"]], names[e["target"]]) for e in network["edges"] if e["type"] == "pertenece-a"}
+    names = {n["id"]: n["slug"] for n in network["nodes"] + network["topics"]}
+    inside = {(names[e["source"]], names[e["target"]]) for e in network["edges"] if e["type"] == "belongs-to"}
     # C está en un tipo, dentro de una clase, dentro de una categoría, dentro de una galaxia.
     assert {("c", "c-family"), ("c-family", "systems-languages"), ("systems-languages", "programming-languages"),
             ("programming-languages", "languages"), ("cobol", "programming-languages")} <= inside
     # Todo lo que se ve en el mapa cuelga de algo.
-    assert {n["slug"] for n in network["nodes"] if n["kind"] not in ("comunidad", "dimension")} == {a for a, _ in inside}
+    assert {n["slug"] for n in network["nodes"] if n["kind"] not in ("galaxy", "dimension")} == {a for a, _ in inside}
 
 
 def test_a_founded_site_speaks_the_six_languages(pool, store):

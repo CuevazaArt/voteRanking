@@ -13,8 +13,8 @@ import pytest
 from voteranking_indexer import catalog, postulado
 
 CATALOGOS = Path(catalog.__file__).parent / "fundacion"
-GRAN_RANKING = CATALOGOS / "gran-ranking.json"
-ARCHIVOS = sorted(p for p in CATALOGOS.glob("*.json") if p != GRAN_RANKING)
+GRAN_TOPIC = CATALOGOS / "gran-ranking.json"
+ARCHIVOS = sorted(p for p in CATALOGOS.glob("*.json") if p != GRAN_TOPIC)
 
 
 def leer(path: Path) -> dict:
@@ -30,8 +30,8 @@ def test_cada_catalogo_esta_bien(path):
     assert postulado.check(leer(path)) == []
 
 
-def test_el_gran_ranking_esta_bien():
-    assert postulado.check(leer(GRAN_RANKING)) == []
+def test_el_gran_topic_esta_bien():
+    assert postulado.check(leer(GRAN_TOPIC)) == []
 
 
 def test_los_catalogos_no_chocan_entre_si_ni_con_el_ejemplo():
@@ -48,7 +48,7 @@ def test_los_catalogos_no_chocan_entre_si_ni_con_el_ejemplo():
 @pytest.mark.parametrize("path", ARCHIVOS, ids=lambda p: p.stem)
 def test_reglas_del_reglamento(path):
     data = leer(path)
-    for r in data["rankings"]:
+    for r in data["topics"]:
         # Catálogo precurado: entra directo a votación, sin deliberación, desde cero.
         assert r["status"] == "voting"
         assert r["ronda_fundadora"] == {"origen": "catalogo-precurado", "curada_por": "staff",
@@ -57,7 +57,7 @@ def test_reglas_del_reglamento(path):
         for c in r["candidates"]:
             assert isinstance(c, str), "todos entran juntos, al inicio de la temporada"
     for node in data["nodes"]:
-        if node["kind"] == "candidato":
+        if node["kind"] == "candidate":
             p = node["attrs"]["postulado"]
             assert p["imagen"]["fuente"] in ("propia", "dominio-publico")
 
@@ -65,10 +65,10 @@ def test_reglas_del_reglamento(path):
 def test_cada_postulado_tiene_lugar_en_el_glosario():
     for path in ARCHIVOS:
         data = leer(path)
-        padres = {e["from"] for e in data["edges"] if e["type"] == "pertenece-a"}
-        compiten = {c for r in data["rankings"] for c in r["candidates"]}
+        padres = {e["from"] for e in data["edges"] if e["type"] == "belongs-to"}
+        compiten = {c for r in data["topics"] for c in r["candidates"]}
         for node in data["nodes"]:
-            if node["kind"] == "candidato":
+            if node["kind"] == "candidate":
                 assert node["slug"] in padres, f"{node['slug']} no pertenece a ninguna categoría"
                 assert node["slug"] in compiten, f"{node['slug']} no compite en ningún ranking"
 
@@ -76,14 +76,14 @@ def test_cada_postulado_tiene_lugar_en_el_glosario():
 def test_la_revision_detecta_problemas():
     base = {
         "nodes": [
-            {"kind": "comunidad", "slug": "c"},
-            {"kind": "categoria", "slug": "k", "name": "K"},
-            {"kind": "candidato", "slug": "a", "name": "A"},
-            {"kind": "candidato", "slug": "b", "name": "B"},
+            {"kind": "galaxy", "slug": "c"},
+            {"kind": "category", "slug": "k", "name": "K"},
+            {"kind": "candidate", "slug": "a", "name": "A"},
+            {"kind": "candidate", "slug": "b", "name": "B"},
             {"kind": "dimension", "slug": "d", "name": "D"},
         ],
-        "edges": [{"type": "pertenece-a", "from": "k", "to": "c"}],
-        "rankings": [{"community": "c", "slug": "r", "title": "¿R?", "anchor": "k", "candidates": ["a", "b"]}],
+        "edges": [{"type": "belongs-to", "from": "k", "to": "c"}],
+        "topics": [{"galaxy": "c", "slug": "r", "title": "¿R?", "category": "k", "candidates": ["a", "b"]}],
     }
     assert postulado.check(base) == []
 
@@ -92,21 +92,21 @@ def test_la_revision_detecta_problemas():
         cambio(data)
         return " | ".join(postulado.check(data))
 
-    assert "al menos 2" in con(lambda d: d["rankings"][0].update(candidates=["a"]))
-    assert "no es un candidato" in con(lambda d: d["rankings"][0].update(candidates=["a", "x"]))
-    assert "slug" in con(lambda d: d["nodes"].append({"kind": "candidato", "slug": "Con Mayúsculas"}))
+    assert "al menos 2" in con(lambda d: d["topics"][0].update(candidates=["a"]))
+    assert "no es un candidato" in con(lambda d: d["topics"][0].update(candidates=["a", "x"]))
+    assert "slug" in con(lambda d: d["nodes"].append({"kind": "candidate", "slug": "Con Mayúsculas"}))
     assert "ciclo" in con(lambda d: d["edges"].extend([
-        {"type": "pertenece-a", "from": "a", "to": "b"}, {"type": "pertenece-a", "from": "b", "to": "a"}]))
+        {"type": "belongs-to", "from": "a", "to": "b"}, {"type": "belongs-to", "from": "b", "to": "a"}]))
     assert "lema pasa" in con(lambda d: d["nodes"][2].update(description="x" * 141))
-    assert "ranking general" in con(lambda d: d["rankings"].append(
-        {"community": "c", "slug": "r2", "title": "¿R2?", "anchor": "k", "candidates": ["a", "b"],
-         "dimension": "d", "general": "no-existe"}))
-    # Todo tema cuelga de una categoría de su propia galaxia.
-    assert "le falta su categoría" in con(lambda d: d["rankings"][0].pop("anchor"))
-    assert "no existe su categoría 'x'" in con(lambda d: d["rankings"][0].update(anchor="x"))
-    assert "es comunidad, y un tema cuelga" in con(lambda d: d["rankings"][0].update(anchor="c"))
-    assert "no pertenece a 'c'" in con(lambda d: d["edges"].clear())
-    assert "timbre" in con(lambda d: d["rankings"][0].update(presentacion={"sonido": {"timbre": "kazoo"}}))
+    assert "no existe su tema principal" in con(lambda d: d["topics"].append(
+        {"galaxy": "c", "slug": "r2", "title": "¿R2?", "category": "k", "candidates": ["a", "b"],
+         "dimension": "d", "main": "no-existe"}))
+    # Todo tema cuelga de una categoría, y ella de una galaxia.
+    assert "le falta su categoría" in con(lambda d: d["topics"][0].pop("category"))
+    assert "no existe su categoría 'x'" in con(lambda d: d["topics"][0].update(category="x"))
+    assert "es galaxy, y un tema cuelga" in con(lambda d: d["topics"][0].update(category="c"))
+    assert "no está en ninguna galaxia" in con(lambda d: d["edges"].clear())
+    assert "timbre" in con(lambda d: d["topics"][0].update(presentacion={"sonido": {"timbre": "kazoo"}}))
 
     def listo_sin_textos(d):
         d["nodes"][2]["attrs"] = {"postulado": {"v": 0, "estado": "listo", "textos": "pendientes",
@@ -115,7 +115,7 @@ def test_la_revision_detecta_problemas():
     assert "necesita su lema" in problemas
     assert "textos siguen pendientes" in problemas
     assert "texto alternativo" in problemas
-    assert "ya existe como comunidad" in " | ".join(postulado.check(base, {"a": "comunidad"}))
+    assert "ya existe como galaxy" in " | ".join(postulado.check(base, {"a": "galaxy"}))
 
 
 def test_los_catalogos_se_cargan_en_la_base(pool):
@@ -124,7 +124,7 @@ def test_los_catalogos_se_cargan_en_la_base(pool):
             catalog.load(conn, leer(path))
             catalog.load(conn, leer(path))  # repetir no duplica
         total = conn.execute("SELECT count(*) AS n FROM topics").fetchone()["n"]
-        assert total == sum(len(leer(p)["rankings"]) for p in ARCHIVOS)
+        assert total == sum(len(leer(p)["topics"]) for p in ARCHIVOS)
         miembros = conn.execute(
             "SELECT count(*) AS n FROM topic_candidates rc JOIN topics r ON r.id = rc.topic_id "
             "JOIN topic_galaxies c ON c.topic_id = r.id WHERE c.slug = 'languages' AND r.slug = 'best-programming-language'"

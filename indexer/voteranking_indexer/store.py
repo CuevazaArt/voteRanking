@@ -206,7 +206,7 @@ class Store:
             "RETURNING chain, tx_hash, close_time, wallet_id, amount, topic, candidate, memo, "
             "tx_result",
             (vote.chain, vote.tx_hash, vote.block, vote.index, at, wallet["id"], vote.amount,
-             MEMO_VERSION, vote.memo.ranking, vote.memo.candidate,
+             MEMO_VERSION, vote.memo.topic, vote.memo.candidate,
              Jsonb(vote.memo.as_json()), vote.result),
         ).fetchone()
         if row is None:
@@ -251,13 +251,13 @@ class Store:
 
     # ---- Consultas de la API ----
 
-    def rankings(self) -> list[dict]:
+    def topics(self) -> list[dict]:
         """Todos los rankings del catálogo, con sus votos de hoy y de siempre."""
         with self.pool.connection() as conn:
             rows = conn.execute(
-                "SELECT c.slug AS community, c.name AS community_name, r.slug AS ranking, r.title, "
-                "       r.status, d.slug AS dimension, d.name AS dimension_name, g.slug AS general, "
-                "       rg.slug::text AS region, gr.slug::text AS \"group\", "
+                "SELECT c.slug AS galaxy, c.name AS galaxy_name, r.slug AS topic, r.title, "
+                "       r.status, d.slug AS dimension, d.name AS dimension_name, "
+                "       rg.slug::text AS region, m.slug::text AS main, "
                 "       EXISTS (SELECT 1 FROM topics h WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL) AS is_group, "
                 "       s.number AS season, "
                 # El que agrupa no tiene votos propios: muestra la suma de la
@@ -274,9 +274,8 @@ class Store:
                 "             WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL))) AS alltime_votes "
                 "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
                 "LEFT JOIN nodes d ON d.id = r.dimension_id "
-                "LEFT JOIN topics g ON g.id = r.main_topic_id AND r.dimension_id IS NOT NULL "
                 "LEFT JOIN nodes rg ON rg.id = r.region_id "
-                "LEFT JOIN topics gr ON gr.id = r.main_topic_id AND r.region_id IS NOT NULL "
+                "LEFT JOIN topics m ON m.id = r.main_topic_id "
                 "LEFT JOIN seasons s ON s.topic_id = r.id AND s.starts_at <= now() "
                 "     AND (s.ends_at IS NULL OR s.ends_at > now()) "
                 "WHERE r.status <> 'archived' "
@@ -286,18 +285,18 @@ class Store:
             r["votes"], r["alltime_votes"] = _num(r["votes"]), _num(r["alltime_votes"])
         return rows
 
-    def _ranking(self, conn: Connection, community: str, ranking: str) -> dict | None:
+    def _topic(self, conn: Connection, topic: str) -> dict | None:
         return conn.execute(
             "SELECT r.id, r.title, r.description, r.status, r.cost_unit, r.move_cooldown_seconds, "
-            "       r.main_topic_id, r.dimension_id, r.region_id, a.slug AS anchor, d.slug AS dimension, "
-            "       c.name AS community_name, d.name AS dimension_name, "
+            "       r.main_topic_id, r.dimension_id, r.region_id, a.slug AS category, d.slug AS dimension, "
+            "       c.slug::text AS galaxy, c.name AS galaxy_name, d.name AS dimension_name, "
             "       rg.slug::text AS region, rg.name AS region_name, "
             "       EXISTS (SELECT 1 FROM topics h WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL) AS is_group "
             "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
-            "JOIN nodes a ON a.id = COALESCE(r.category_id, c.id) LEFT JOIN nodes d ON d.id = r.dimension_id "
+            "LEFT JOIN nodes a ON a.id = r.category_id LEFT JOIN nodes d ON d.id = r.dimension_id "
             "LEFT JOIN nodes rg ON rg.id = r.region_id "
-            "WHERE c.slug = %s AND r.slug = %s",
-            (community, ranking),
+            "WHERE r.slug = %s",
+            (topic,),
         ).fetchone()
 
     @staticmethod
@@ -318,7 +317,7 @@ class Store:
 
     def _rules_of(self, info: dict, season: dict | None) -> dict:
         """Las reglas que valen en una temporada: las que guardó al abrirse o,
-        si aún no abre, las que tomará (las del ranking o las generales)."""
+        si aún no abre, las que tomará (las del tema o las de todo el sitio)."""
         if season is not None and season.get("cost_unit") is not None:
             return {"cost_unit": int(season["cost_unit"]),
                     "move_cooldown_seconds": season["move_cooldown_seconds"],
@@ -330,7 +329,7 @@ class Store:
                 "max_paid_votes": self.rules.max_paid_votes,
                 "price_scale": self.rules.price_scale}
 
-    def ranking(self, community: str, ranking: str, view: str = "today",
+    def ranking(self, topic: str, view: str = "today",
                 season: int | None = None) -> list[dict] | None:
         """Las posiciones de un ranking. None si el ranking no existe.
 
@@ -342,7 +341,7 @@ class Store:
         sus hermanos (`_group_rows`), y `season` no aplica.
         """
         with self.pool.connection() as conn:
-            info = self._ranking(conn, community, ranking)
+            info = self._topic(conn, topic)
             if info is None:
                 return None
             if info["is_group"]:
@@ -404,7 +403,7 @@ class Store:
                 "          AND v.accepted AND v.replaced_at IS NULL) AS fans, "
                 # En cuántas temporadas tuvo votos, en la región donde más.
                 "       max(a.seasons) AS seasons, min(a.first_vote_at) AS first_vote_at, "
-                "       json_agg(json_build_object('region', rg.slug, 'ranking', r.slug, "
+                "       json_agg(json_build_object('region', rg.slug, 'topic', r.slug, "
                 "                'votes', a.votes) ORDER BY rg.slug) AS regions "
                 "FROM topics r JOIN nodes rg ON rg.id = r.region_id "
                 "JOIN alltime_standings a ON a.topic_id = r.id JOIN nodes n ON n.id = a.node_id "
@@ -417,13 +416,13 @@ class Store:
         else:
             rows = conn.execute(
                 "WITH sib AS ("
-                "  SELECT r.slug::text AS ranking, rg.slug::text AS region, cur.id AS season_id, cur.ends_at "
+                "  SELECT r.slug::text AS topic, rg.slug::text AS region, cur.id AS season_id, cur.ends_at "
                 "  FROM topics r JOIN nodes rg ON rg.id = r.region_id "
                 "  LEFT JOIN LATERAL (SELECT s.id, s.ends_at FROM seasons s WHERE s.topic_id = r.id "
                 "       AND s.starts_at <= now() ORDER BY s.starts_at DESC LIMIT 1) cur ON true "
                 "  WHERE r.main_topic_id = %(g)s AND r.region_id IS NOT NULL AND r.status <> 'archived'), "
                 "part AS ("
-                "  SELECT sib.region, sib.ranking, st.node_id, st.votes, st.free_votes, st.paid_votes, "
+                "  SELECT sib.region, sib.topic, st.node_id, st.votes, st.free_votes, st.paid_votes, "
                 "         st.first_vote_at, rc.joined_at, rc.id AS candidate_id "
                 "  FROM sib CROSS JOIN LATERAL season_standings_at("
                 "       sib.season_id, LEAST(now(), COALESCE(sib.ends_at, 'infinity'::timestamptz))) st "
@@ -436,7 +435,7 @@ class Store:
                 "SELECT n.slug::text AS candidate, n.name, sum(p.votes) AS votes, "
                 "       sum(p.free_votes) AS free_votes, sum(p.paid_votes) AS paid_votes, "
                 "       COALESCE(f.fans, 0) AS fans, min(p.first_vote_at) AS first_vote_at, "
-                "       json_agg(json_build_object('region', p.region, 'ranking', p.ranking, "
+                "       json_agg(json_build_object('region', p.region, 'topic', p.topic, "
                 "                'votes', p.votes) ORDER BY p.region) AS regions "
                 "FROM part p JOIN nodes n ON n.id = p.node_id LEFT JOIN fans f ON f.node_id = p.node_id "
                 "GROUP BY n.id, n.slug, n.name, f.fans "
@@ -450,16 +449,16 @@ class Store:
                 part["votes"] = _num(Decimal(str(part["votes"])))
         return rows
 
-    def ranking_info(self, community: str, ranking: str) -> dict | None:
+    def topic_info(self, topic: str) -> dict | None:
         """La ficha de un ranking: etapa, dimensiones y regiones hermanas y temporadas."""
         with self.pool.connection() as conn:
-            info = self._ranking(conn, community, ranking)
+            info = self._topic(conn, topic)
             if info is None:
                 return None
             general_id = (info["main_topic_id"] if info["dimension_id"] else None) or info["id"]
             family = conn.execute(
-                "SELECT r.slug AS ranking, r.title, d.slug AS dimension, d.name AS dimension_name, "
-                "       r.id = %s AS general "
+                "SELECT r.slug AS topic, r.title, d.slug AS dimension, d.name AS dimension_name, "
+                "       r.id = %s AS is_main "
                 "FROM topics r LEFT JOIN nodes d ON d.id = r.dimension_id "
                 "WHERE (r.id = %s OR (r.main_topic_id = %s AND r.dimension_id IS NOT NULL)) AND r.id <> %s ORDER BY r.slug",
                 (general_id, general_id, general_id, info["id"]),
@@ -468,7 +467,7 @@ class Store:
             # sus hermanos; si es un hermano, el que agrupa y los demás.
             group_id = (info["main_topic_id"] if info["region_id"] else None) or info["id"]
             regional = conn.execute(
-                "SELECT r.slug::text AS ranking, r.title, rg.slug::text AS region, rg.name AS region_name, "
+                "SELECT r.slug::text AS topic, r.title, rg.slug::text AS region, rg.name AS region_name, "
                 "       r.id = %s AS is_group "
                 "FROM topics r LEFT JOIN nodes rg ON rg.id = r.region_id "
                 "WHERE (r.id = %s OR (r.main_topic_id = %s AND r.region_id IS NOT NULL)) AND r.id <> %s AND r.status <> 'archived' "
@@ -484,22 +483,22 @@ class Store:
             ).fetchall()
         rules = self._rules_of(info, current)
         return {
-            "community": community, "community_name": info["community_name"],
-            "ranking": ranking, "title": info["title"],
-            "description": info["description"], "status": info["status"], "anchor": info["anchor"],
+            "galaxy": info["galaxy"], "galaxy_name": info["galaxy_name"],
+            "topic": topic, "title": info["title"],
+            "description": info["description"], "status": info["status"], "category": info["category"],
             "dimension": info["dimension"], "dimension_name": info["dimension_name"],
-            "general": next((f["ranking"] for f in family if f["general"]), None),
+            # El tema que encabeza la familia, si no es este.
+            "main": next((f["topic"] for f in [*family, *regional] if f.get("is_main") or f.get("is_group")), None),
             "dimensions": [
-                {"ranking": f["ranking"], "title": f["title"], "dimension": f["dimension"],
+                {"topic": f["topic"], "title": f["title"], "dimension": f["dimension"],
                  "dimension_name": f["dimension_name"]}
-                for f in family if not f["general"]
+                for f in family if not f["is_main"]
             ],
             "region": info["region"], "region_name": info["region_name"],
             # Si agrupa a sus hermanos por región: no recibe votos, los suma.
             "is_group": info["is_group"],
-            "group": next((f["ranking"] for f in regional if f["is_group"]), None),
             "regions": [
-                {"ranking": f["ranking"], "title": f["title"], "region": f["region"],
+                {"topic": f["topic"], "title": f["title"], "region": f["region"],
                  "region_name": f["region_name"]}
                 for f in regional if not f["is_group"]
             ],
@@ -524,21 +523,21 @@ class Store:
                 "SELECT EXISTS (SELECT 1 FROM forum_members WHERE chain = %s AND address = %s "
                 "AND votes_hidden) AS hidden", (chain, wallet)).fetchone()["hidden"]
 
-    def public_wallet_status(self, wallet: str, community: str, ranking: str,
+    def public_wallet_status(self, wallet: str, topic: str,
                              chain: str = "xrpl-testnet") -> dict:
         """Lo que cualquiera puede preguntar de una wallet en un ranking. Con el
         voto oculto no sale nada: ni cuántos votos lleva ni qué precio le toca,
         que también lo delataría (docs/VOTO_OCULTO.md)."""
         if self.votes_hidden(wallet, chain):
             return {**self._no_status(), "hidden": True}
-        return {**self.wallet_status(wallet, community, ranking, chain), "hidden": False}
+        return {**self.wallet_status(wallet, topic, chain), "hidden": False}
 
     def _no_status(self) -> dict:
         return {"votes": 0, "paid_votes": 0, "max_paid_votes": self.rules.max_paid_votes,
                 "next_cost_drops": 0, "next_cost_by_candidate": {}, "season": None, "free_vote": None,
                 "by_candidate": []}
 
-    def wallet_status(self, wallet: str, community: str, ranking: str,
+    def wallet_status(self, wallet: str, topic: str,
                       chain: str = "xrpl-testnet") -> dict:
         """Cómo va una wallet en la temporada que corre: cuántos votos lleva,
         cuánto cuesta el siguiente y dónde está su voto gratis.
@@ -547,7 +546,7 @@ class Store:
         `public_wallet_status`."""
         empty = self._no_status()
         with self.pool.connection() as conn:
-            info = self._ranking(conn, community, ranking)
+            info = self._topic(conn, topic)
             if info is None:
                 return empty
             season = conn.execute(
@@ -613,7 +612,7 @@ class Store:
             "price_scale": rules["price_scale"],
         }
 
-    def wallet_rankings(self, wallet: str, chain: str = "xrpl-testnet", limit: int = MY_VOTES_MAX) -> dict:
+    def wallet_topics(self, wallet: str, chain: str = "xrpl-testnet", limit: int = MY_VOTES_MAX) -> dict:
         """Los rankings donde una wallet tiene votos vigentes en la temporada
         que corre, el de su voto más reciente primero. Cada uno trae cómo va la
         wallet ahí (igual que `wallet_status`) y la tabla del ranking, para que
@@ -622,12 +621,12 @@ class Store:
         `limit` corta solo ese detalle. `voted` dice siempre todos los
         rankings donde ya votó, para que la web sepa cuáles le faltan.
 
-        Es para su dueño, con sesión (GET /foro/cuenta/votos): el sitio no arma
+        Es para su dueño, con sesión (GET /jury-room/account/votes): el sitio no arma
         la lista de votos de nadie más (docs/VOTO_OCULTO.md).
         """
         with self.pool.connection() as conn:
             found = conn.execute(
-                "SELECT c.slug AS community, c.name AS community_name, r.slug AS ranking, r.title, "
+                "SELECT c.slug AS galaxy, c.name AS galaxy_name, r.slug AS topic, r.title, "
                 "       s.number AS season, s.ends_at AS season_ends_at, max(v.cast_at) AS last_vote "
                 "FROM votes v JOIN wallets w ON w.id = v.wallet_id "
                 "JOIN seasons s ON s.id = v.season_id JOIN topics r ON r.id = s.topic_id "
@@ -638,22 +637,22 @@ class Store:
                 "ORDER BY max(v.cast_at) DESC, c.slug, r.slug",
                 (chain, wallet),
             ).fetchall()
-        rankings = [
+        topics = [
             {
-                "community": f["community"],
-                "community_name": f["community_name"],
-                "ranking": f["ranking"],
+                "galaxy": f["galaxy"],
+                "galaxy_name": f["galaxy_name"],
+                "topic": f["topic"],
                 "title": f["title"],
                 "season": f["season"],
                 "season_ends_at": _iso(f["season_ends_at"]),
                 "last_vote": _unix(f["last_vote"]),
-                "status": self.wallet_status(wallet, f["community"], f["ranking"], chain),
-                "rows": self.ranking(f["community"], f["ranking"]) or [],
+                "status": self.wallet_status(wallet, f["topic"], chain),
+                "rows": self.ranking(f["topic"]) or [],
             }
             for f in found[:max(1, min(limit, MY_VOTES_MAX))]
         ]
-        return {"wallet": wallet, "chain": chain, "rankings": rankings,
-                "voted": [{"community": f["community"], "ranking": f["ranking"]} for f in found]}
+        return {"wallet": wallet, "chain": chain, "topics": topics,
+                "voted": [{"galaxy": f["galaxy"], "topic": f["topic"]} for f in found]}
 
     def vote_verdict(self, tx_hash: str, chain: str = "xrpl-testnet") -> dict | None:
         """Qué decidió el lector sobre un pago: si contó, de qué tipo fue o por
@@ -665,7 +664,7 @@ class Store:
         with self.pool.connection() as conn:
             row = conn.execute(
                 "SELECT v.accepted, v.reason, v.kind, v.vote_number, v.cost, v.cast_at, "
-                "       v.moved_from_tx IS NOT NULL AS moved, cv.amount, tc.slug AS community, cv.topic AS ranking, "
+                "       v.moved_from_tx IS NOT NULL AS moved, cv.amount, tc.slug AS galaxy, cv.topic AS topic, "
                 f"       cv.candidate, {VISIBLE_WALLET} AS wallet, s.number AS season, "
                 "       st.position, st.votes AS candidate_votes, pn.slug AS moved_from, "
                 # El lugar que se muestra: con los mismos votos, el mismo (1, 1, 3).
@@ -698,8 +697,8 @@ class Store:
             "cost_drops": None if row["cost"] is None else _num(row["cost"]),
             "paid_drops": _num(row["amount"]),
             "cast_at": _unix(row["cast_at"]),
-            "community": row["community"],
-            "ranking": row["ranking"],
+            "galaxy": row["galaxy"],
+            "topic": row["topic"],
             "candidate": row["candidate"],
             "wallet": row["wallet"],
             "season": row["season"],
@@ -709,9 +708,9 @@ class Store:
             "candidate_votes": _num(row["candidate_votes"]) if row["accepted"] and row["candidate_votes"] is not None else None,
         }
 
-    def wallet_votes(self, wallet: str, community: str, ranking: str,
+    def wallet_votes(self, wallet: str, topic: str,
                      chain: str = "xrpl-testnet") -> int:
-        return self.wallet_status(wallet, community, ranking, chain)["votes"]
+        return self.wallet_status(wallet, topic, chain)["votes"]
 
     def timeline(self, limit: int = 200) -> list[dict]:
         """Los votos que contaron, del más reciente al más antiguo.
@@ -722,7 +721,7 @@ class Store:
         """
         with self.pool.connection() as conn:
             rows = conn.execute(
-                "SELECT v.cast_at, v.chain, c.slug AS community, r.slug AS ranking, n.slug AS candidate, "
+                "SELECT v.cast_at, v.chain, c.slug AS galaxy, r.slug AS topic, n.slug AS candidate, "
                 f"       {VISIBLE_WALLET} AS wallet, v.kind, v.moved_from_tx IS NOT NULL AS moved, "
                 "       v.replaced_at IS NULL AS in_force "
                 "FROM votes v JOIN wallets w ON w.id = v.wallet_id "
@@ -735,12 +734,12 @@ class Store:
             r["close_time"] = _unix(r.pop("cast_at"))
         return rows
 
-    def history(self, community: str, ranking: str, season: int | None = None) -> dict | None:
+    def history(self, topic: str, season: int | None = None) -> dict | None:
         """La historia de posiciones de una temporada: una fila cada vez que
         un miembro cambió de posición o de votos. `tx_hash` es el pago que lo
         movió; va vacío si su dueño oculta sus votos, porque lleva a su wallet."""
         with self.pool.connection() as conn:
-            info = self._ranking(conn, community, ranking)
+            info = self._topic(conn, topic)
             if info is None:
                 return None
             current = self._season(conn, info["id"], season)
@@ -770,14 +769,14 @@ class Store:
         """
         hidden = ("SELECT n.id FROM nodes n JOIN node_kinds k ON k.slug = n.kind "
                   "WHERE k.internal OR n.slug = %(gc)s OR n.retired_at IS NOT NULL")
-        params = {"gc": paradigma.GENERAL_COMMUNITY}
+        params = {"gc": paradigma.SITE_GALAXY}
         with self.pool.connection() as conn:
             nodes = conn.execute(
                 "SELECT 'node:' || id AS id, kind::text AS kind, slug::text AS slug, name FROM nodes "
                 f"WHERE id NOT IN ({hidden}) ORDER BY id", params
             ).fetchall()
-            rankings = conn.execute(
-                "SELECT 'ranking:' || r.id AS id, c.slug::text AS community, r.slug::text AS slug, "
+            topics = conn.execute(
+                "SELECT 'topic:' || r.id AS id, c.slug::text AS galaxy, r.slug::text AS slug, "
                 "r.title, r.status FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
                 "WHERE r.status <> 'archived' ORDER BY r.id"
             ).fetchall()
@@ -787,7 +786,7 @@ class Store:
                 "WHERE source NOT IN (SELECT id FROM hidden) AND target NOT IN (SELECT id FROM hidden) "
                 "ORDER BY type, source, target", params
             ).fetchall()
-        return {"nodes": nodes, "rankings": rankings, "edges": edges}
+        return {"nodes": nodes, "topics": topics, "edges": edges}
 
     def everyone(self) -> dict:
         """Todos los candidatos con los votos que tienen hoy en su ranking.
@@ -798,12 +797,12 @@ class Store:
 
         Una vez por ranking: sin las dimensiones (repetirían a los mismos), sin
         los hermanos por región (van sumados en el que los agrupa) y sin el
-        ranking general, que ordena temas.
+        Gran Ranking, que ordena categorías.
         """
-        gc = paradigma.GENERAL_COMMUNITY
+        gc = paradigma.SITE_GALAXY
         with self.pool.connection() as conn:
-            rankings = conn.execute(
-                "SELECT r.id, c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, "
+            topics = conn.execute(
+                "SELECT r.id, c.slug::text AS galaxy, c.name AS galaxy_name, r.slug::text AS topic, "
                 "       r.title, cur.id AS season_id, "
                 "       EXISTS (SELECT 1 FROM topics h WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL) AS is_group "
                 "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
@@ -818,20 +817,20 @@ class Store:
                 "FROM seasons s CROSS JOIN LATERAL "
                 "     season_standings_at(s.id, LEAST(now(), COALESCE(s.ends_at, 'infinity'::timestamptz))) st "
                 "JOIN nodes n ON n.id = st.node_id WHERE s.id = ANY(%s) ORDER BY s.id, st.position",
-                ([r["season_id"] for r in rankings if r["season_id"] is not None and not r["is_group"]],),
+                ([r["season_id"] for r in topics if r["season_id"] is not None and not r["is_group"]],),
             ).fetchall()
             by_season: dict[int, list[dict]] = {}
             for r in rows:
                 by_season.setdefault(r["season_id"], []).append(r)
             out = []
-            for r in rankings:
+            for r in topics:
                 own = self._group_rows(conn, r["id"], "today") if r["is_group"] else by_season.get(r["season_id"], [])
                 out.append({
-                    "community": r["community"], "community_name": r["community_name"], "ranking": r["ranking"],
+                    "galaxy": r["galaxy"], "galaxy_name": r["galaxy_name"], "topic": r["topic"],
                     "title": r["title"],
                     "candidates": [{"candidate": c["candidate"], "name": c["name"], "votes": _num(c["votes"])} for c in own],
                 })
-        return {"rankings": [r for r in out if r["candidates"]]}
+        return {"topics": [r for r in out if r["candidates"]]}
 
     # ---- Explorador: buscador, tendencias y radar ----
 
@@ -845,26 +844,26 @@ class Store:
         cuenta, en otro idioma o con un error de dedo (docs/BUSQUEDA.md): se
         suma su ficha, con su lugar y sus votos. Van antes que lo demás.
         """
-        wanted: dict[str, list[int]] = {"node": [], "ranking": []}
+        wanted: dict[str, list[int]] = {"node": [], "topic": []}
         for item in ids:
             kind, _, number = item.partition(":")
             if kind in wanted and number.isascii() and number.isdigit() and len(number) <= 18:
                 wanted[kind].append(int(number))
         text = fold(query)
-        empty = {"query": query, "rankings": [], "candidates": [], "nodes": []}
+        empty = {"query": query, "topics": [], "candidates": [], "nodes": []}
         if not text:
             return empty
         pattern, prefix = _like(text), _like(text)[1:]
         with self.pool.connection() as conn:
-            rankings = conn.execute(
-                "SELECT c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, "
+            topics = conn.execute(
+                "SELECT c.slug::text AS galaxy, c.name AS galaxy_name, r.slug::text AS topic, "
                 "       r.title, r.status, d.slug::text AS dimension, d.name AS dimension_name, "
-                "       rg.slug::text AS region, rg.name AS region_name, gr.slug::text AS \"group\", "
+                "       rg.slug::text AS region, rg.name AS region_name, m.slug::text AS main, "
                 "       EXISTS (SELECT 1 FROM topics h WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL) AS is_group "
                 "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
                 "LEFT JOIN nodes d ON d.id = r.dimension_id "
                 "LEFT JOIN nodes rg ON rg.id = r.region_id "
-                "LEFT JOIN topics gr ON gr.id = r.main_topic_id AND r.region_id IS NOT NULL "
+                "LEFT JOIN topics m ON m.id = r.main_topic_id "
                 "WHERE r.status <> 'archived' AND (r.id = ANY(%(ids)s::bigint[]) OR "
                 "   vr_fold(r.title) LIKE %(p)s OR vr_fold(r.slug) LIKE %(p)s "
                 "   OR vr_fold(c.name) LIKE %(p)s OR vr_fold(c.slug) LIKE %(p)s "
@@ -872,21 +871,21 @@ class Store:
                 "   OR vr_fold(rg.name) LIKE %(p)s) "
                 "ORDER BY r.id = ANY(%(ids)s::bigint[]) DESC, (vr_fold(r.title) LIKE %(x)s OR vr_fold(r.slug) LIKE %(x)s) DESC, "
                 "         (r.main_topic_id IS NOT NULL AND r.dimension_id IS NOT NULL), c.slug, r.slug LIMIT %(n)s",
-                {"p": pattern, "x": prefix, "n": max(limit, len(wanted["ranking"])), "ids": wanted["ranking"]},
+                {"p": pattern, "x": prefix, "n": max(limit, len(wanted["topic"])), "ids": wanted["topic"]},
             ).fetchall()
             nodes = conn.execute(
                 "SELECT n.id, n.kind::text AS kind, k.name AS kind_name, n.slug::text AS slug, n.name "
                 "FROM nodes n JOIN node_kinds k ON k.slug = n.kind "
                 "WHERE n.retired_at IS NULL AND NOT k.internal AND n.slug <> %(gc)s AND (n.id = ANY(%(ids)s::bigint[]) OR vr_fold(n.name) LIKE %(p)s OR vr_fold(n.slug) LIKE %(p)s) "
                 "ORDER BY n.id = ANY(%(ids)s::bigint[]) DESC, (vr_fold(n.name) LIKE %(x)s OR vr_fold(n.slug) LIKE %(x)s) DESC, "
-                "         n.kind = 'candidato' DESC, n.name LIMIT %(n)s",
+                "         n.kind = 'candidate' DESC, n.name LIMIT %(n)s",
                 {"p": pattern, "x": prefix, "n": max(limit, len(wanted["node"])), "ids": wanted["node"],
-                 "gc": paradigma.GENERAL_COMMUNITY},
+                 "gc": paradigma.SITE_GALAXY},
             ).fetchall()
             ids = [n["id"] for n in nodes]
             # Dónde compite cada nodo encontrado y en qué lugar va hoy.
             places = conn.execute(
-                "SELECT rc.node_id, c.slug::text AS community, r.slug::text AS ranking, r.title, "
+                "SELECT rc.node_id, c.slug::text AS galaxy, r.slug::text AS topic, r.title, "
                 "       st.position, st.rank, st.votes "
                 "FROM topic_candidates rc JOIN topics r ON r.id = rc.topic_id "
                 "JOIN topic_galaxies c ON c.topic_id = r.id "
@@ -908,23 +907,23 @@ class Store:
             anchored = conn.execute(
                 "WITH RECURSIVE inside(root, node) AS ("
                 "  SELECT n.id, n.id FROM nodes n "
-                "  WHERE n.id = ANY(%(ids)s) AND n.kind NOT IN ('comunidad', 'candidato') "
+                "  WHERE n.id = ANY(%(ids)s) AND n.kind NOT IN ('galaxy', 'candidate') "
                 "  UNION "
                 "  SELECT i.root, e.from_node FROM inside i JOIN edges e ON e.to_node = i.node "
-                "  WHERE e.valid_to IS NULL AND e.type = 'pertenece-a'), "
+                "  WHERE e.valid_to IS NULL AND e.type = 'belongs-to'), "
                 "found AS ("
-                "  SELECT n.id AS node, r.id AS ranking FROM nodes n "
+                "  SELECT n.id AS node, r.id AS topic FROM nodes n "
                 "  JOIN topics r ON (r.category_id = n.id OR r.dimension_id = n.id OR r.id IN (SELECT g.topic_id FROM topic_galaxies g WHERE g.id = n.id)) "
                 "  WHERE n.id = ANY(%(ids)s) AND r.status <> 'archived' "
                 "  UNION "
                 "  SELECT i.root, r.id FROM inside i "
-                "  JOIN nodes c ON c.id = i.node AND c.kind = 'candidato' AND c.retired_at IS NULL "
+                "  JOIN nodes c ON c.id = i.node AND c.kind = 'candidate' AND c.retired_at IS NULL "
                 "  JOIN topic_candidates rc ON rc.node_id = c.id AND rc.retired_at IS NULL AND rc.joined_at <= now() "
                 "  JOIN topics r ON r.id = rc.topic_id AND r.status <> 'archived') "
-                "SELECT node AS id, count(*) AS rankings FROM found GROUP BY node",
+                "SELECT node AS id, count(*) AS topics FROM found GROUP BY node",
                 {"ids": ids},
             ).fetchall() if ids else []
-        counts = {a["id"]: a["rankings"] for a in anchored}
+        counts = {a["id"]: a["topics"] for a in anchored}
         by_node: dict[int, list[dict]] = {}
         for p in places:
             node_id = p.pop("node_id")
@@ -933,11 +932,11 @@ class Store:
         candidates, others = [], []
         for n in nodes:
             node_id = n.pop("id")
-            if n["kind"] == "candidato" or node_id in by_node:
-                candidates.append({**n, "rankings": by_node.get(node_id, [])})
+            if n["kind"] == "candidate" or node_id in by_node:
+                candidates.append({**n, "topics": by_node.get(node_id, [])})
             else:
-                others.append({**n, "rankings": counts.get(node_id, 0)})
-        return {"query": query, "rankings": rankings, "candidates": candidates, "nodes": others}
+                others.append({**n, "topics": counts.get(node_id, 0)})
+        return {"query": query, "topics": topics, "candidates": candidates, "nodes": others}
 
     def trends(self, days: int = 7, limit: int = 6) -> dict:
         """Lo que está en tendencia, con su podio de hoy y el miembro que más
@@ -945,8 +944,8 @@ class Store:
 
         El orden sigue el puntaje de tendencia (paradigma.py, docs/PORTADA.md):
         votos y fans recientes que pierden la mitad cada pocas horas, más un
-        extra si cambió el líder y un empujón a los rankings nuevos. El ranking
-        general de la portada no entra: se muestra aparte.
+        extra si cambió el líder y un empujón a los temas nuevos. El Gran
+        Ranking no entra: se muestra aparte.
         """
         since = datetime.now(timezone.utc) - timedelta(days=days)
         params = {
@@ -956,7 +955,7 @@ class Store:
             "bonus": paradigma.TREND_LEADER_BONUS,
             "boost": paradigma.TREND_NEW_BOOST,
             "new_days": float(paradigma.TREND_NEW_DAYS),
-            "gc": paradigma.GENERAL_COMMUNITY, "gr": paradigma.GENERAL_RANKING,
+            "gc": paradigma.SITE_GALAXY, "gr": paradigma.GRAND_RANKING,
         }
         with self.pool.connection() as conn:
             rows = conn.execute(
@@ -976,7 +975,7 @@ class Store:
                 "        WHERE v.accepted AND v.cast_at >= %(since)s GROUP BY v.topic_id, v.wallet_id) w "
                 "  GROUP BY topic_id), "
                 "base AS ("
-                "  SELECT c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, "
+                "  SELECT c.slug::text AS galaxy, c.name AS galaxy_name, r.slug::text AS topic, "
                 "         r.title, d.slug::text AS dimension, d.name AS dimension_name, "
                 "         cur.id AS season_id, cur.number AS season, cur.ends_at AS season_ends_at, "
                 "         COALESCE(recent.votes, 0) AS recent_votes, COALESCE(recent.fans, 0) AS recent_fans, "
@@ -1003,14 +1002,14 @@ class Store:
                 # El que agrupa regiones no entra: los votos se mueven en sus hermanos.
                 "  WHERE r.status <> 'archived' AND NOT (c.slug = %(gc)s AND r.slug = %(gr)s) "
                 "    AND NOT EXISTS (SELECT 1 FROM topics h WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL)) "
-                "SELECT community, community_name, ranking, title, dimension, dimension_name, season_id, "
+                "SELECT galaxy, galaxy_name, topic, title, dimension, dimension_name, season_id, "
                 "       season, season_ends_at, recent_votes, recent_fans, last_vote_at, votes, "
                 "       leader_changed, newness > 0 AS is_new, "
                 "       heat * (1 + CASE WHEN leader_changed THEN %(bonus)s ELSE 0 END) "
                 "         + %(boost)s * newness AS score "
                 "FROM base "
                 "ORDER BY score DESC, recent_votes DESC, votes DESC, last_vote_at DESC NULLS LAST, "
-                "         is_dimension, community, ranking "
+                "         is_dimension, galaxy, topic "
                 "LIMIT %(limit)s",
                 params,
             ).fetchall()
@@ -1044,21 +1043,21 @@ class Store:
                 row["last_vote"] = _unix(row.pop("last_vote_at"))
                 row["season_ends_at"] = _iso(row["season_ends_at"])
                 row["score"] = round(float(row["score"]), 3)
-        return {"days": days, "since": _iso(since), "rankings": rows}
+        return {"days": days, "since": _iso(since), "topics": rows}
 
     def home(self) -> dict:
-        """La portada: el ranking general de temas, cada tema con su ranking
+        """La portada: el Gran Ranking de categorías, cada una con su tema
         más votado y quién va primero en él, y el pulso para la fiesta.
 
-        `ranking` es None si el catálogo todavía no tiene ranking general.
+        `topic` es None si el catálogo todavía no tiene Gran Ranking.
         """
-        gc, gr = paradigma.GENERAL_COMMUNITY, paradigma.GENERAL_RANKING
-        info = self.ranking_info(gc, gr)
+        gc, gr = paradigma.SITE_GALAXY, paradigma.GRAND_RANKING
+        info = self.topic_info(gr)
         if info is None:
-            return {"community": gc, "ranking": None, "rows": []}
-        rows = self.ranking(gc, gr) or []
+            return {"galaxy": gc, "topic": None, "rows": []}
+        rows = self.ranking(gr) or []
         with self.pool.connection() as conn:
-            rid = self._ranking(conn, gc, gr)["id"]
+            rid = self._topic(conn, gr)["id"]
             season = self._season(conn, rid)
             pulse = conn.execute(
                 "SELECT max(v.cast_at) AS last_vote_at, "
@@ -1070,13 +1069,13 @@ class Store:
             site = conn.execute(
                 "SELECT max(v.cast_at) AS at FROM votes v WHERE v.accepted"
             ).fetchone()
-            topics = {}
+            categories = {}
             if rows:
                 found = conn.execute(
-                    "SELECT DISTINCT ON (a.slug) a.slug::text AS topic, c.slug::text AS community, "
-                    "       r.slug::text AS ranking, r.title, cur.id AS season_id, "
+                    "SELECT DISTINCT ON (a.slug) a.slug::text AS category, c.slug::text AS galaxy, "
+                    "       r.slug::text AS topic, r.title, cur.id AS season_id, "
                     "       (SELECT count(*) FROM topics x WHERE x.category_id = r.category_id "
-                    "          AND x.status <> 'archived') AS rankings, "
+                    "          AND x.status <> 'archived') AS topics, "
                     "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v WHERE v.season_id = cur.id "
                     "          AND v.accepted AND v.replaced_at IS NULL) AS votes "
                     "FROM topics r JOIN nodes a ON a.id = r.category_id "
@@ -1095,9 +1094,9 @@ class Store:
                         "WHERE st.position = 1 AND st.votes > 0 LIMIT 1",
                         (t["season_id"],),
                     ).fetchone() if t["season_id"] else None
-                    topics[t["topic"]] = {
-                        "community": t["community"], "ranking": t["ranking"], "title": t["title"],
-                        "votes": _num(t["votes"]), "rankings": t["rankings"],
+                    categories[t["category"]] = {
+                        "galaxy": t["galaxy"], "topic": t["topic"], "title": t["title"],
+                        "votes": _num(t["votes"]), "topics": t["topics"],
                         "leader": None if leader is None else {
                             "candidate": leader["candidate"], "name": leader["name"],
                             "votes": _num(leader["votes"])},
@@ -1116,9 +1115,9 @@ class Store:
                 (season["id"] if season else None, rid, int(paradigma.FAREWELL_RECENT_HOURS)),
             ).fetchall()
         for row in rows:
-            row["topic"] = topics.get(row["candidate"])
+            row["category"] = categories.get(row["candidate"])
         return {
-            "community": gc, "ranking": gr, "title": info["title"], "description": info["description"],
+            "galaxy": gc, "topic": gr, "title": info["title"], "description": info["description"],
             "season": season["number"] if season else None,
             "season_starts_at": _iso(season["starts_at"]) if season else None,
             "season_ends_at": _iso(season["ends_at"]) if season else None,
@@ -1134,32 +1133,26 @@ class Store:
             } for d in departed],
         }
 
-    def radar(self, community: str, ranking: str, view: str = "today") -> dict | None:
-        """Cada candidato visto en el ranking general y en sus dimensiones.
+    def radar(self, topic: str, view: str = "today") -> dict | None:
+        """Cada candidato visto en el tema principal y en sus dimensiones.
 
-        Un eje por ranking de la familia (el general primero). El valor es
-        qué parte de los votos de ese ranking tiene el candidato (0 a 100).
+        Un eje por tema de la familia (el principal primero). El valor es
+        qué parte de los votos de ese tema tiene el candidato (0 a 100).
         """
-        info = self.ranking_info(community, ranking)
+        info = self.topic_info(topic)
         if info is None:
             return None
-        general = info["general"] or ranking
-        if info["general"] is None:
-            family = [{"ranking": ranking, "title": info["title"], "dimension": info["dimension"],
-                       "dimension_name": info["dimension_name"]}] + info["dimensions"]
-        else:
-            general_info = self.ranking_info(community, general)
-            family = [{"ranking": general, "title": general_info["title"], "dimension": None,
-                       "dimension_name": None}] + general_info["dimensions"]
+        head = self.topic_info(info["main"]) if info["dimension"] and info["main"] else info
+        family = [head, *head["dimensions"]]
         axes, tables = [], []
         for member in family:
-            rows = self.ranking(community, member["ranking"], view) or []
+            rows = self.ranking(member["topic"], view) or []
             total = sum(r["votes"] for r in rows)
-            axes.append({"ranking": member["ranking"], "title": member["title"],
+            axes.append({"topic": member["topic"], "title": member["title"],
                          "dimension": member["dimension"],
-                         "label": member["dimension_name"] or "General", "total": total})
+                         "label": member["dimension_name"] or "Main", "total": total})
             tables.append({r["candidate"]: r for r in rows})
-        own = self.ranking(community, ranking, view) or []
+        own = self.ranking(topic, view) or []
         candidates = []
         for row in own:
             cells = [t.get(row["candidate"]) for t in tables]

@@ -3,16 +3,10 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { HOJA } from "./emblema.ts";
 import { IMAGENES, imagenDe } from "./imagenes.ts";
+import { NODOS } from "./pruebas/catalogos.ts";
 
 const carpeta = new URL("../public/candidates/", import.meta.url);
-const catalogos = new URL("../../indexer/voteranking_indexer/fundacion/", import.meta.url);
-
-interface Nodo { kind: string; slug: string; name: string; attrs?: { postulado?: { avisos?: string[]; imagen?: { fuente?: string } } } }
-const postulados = new Map<string, Nodo>();
-for (const archivo of readdirSync(catalogos).filter((nombre) => nombre.endsWith(".json"))) {
-  const catalogo = JSON.parse(readFileSync(new URL(archivo, catalogos), "utf8")) as { nodes: Nodo[] };
-  for (const nodo of catalogo.nodes) if (nodo.kind === "candidato") postulados.set(nodo.slug, nodo);
-}
+const postulados = new Map([...NODOS].filter(([, nodo]) => nodo.kind === "candidate"));
 
 test("cada imagen propia tiene su archivo y su texto alternativo", () => {
   assert.ok(Object.keys(IMAGENES).length >= 20);

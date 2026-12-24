@@ -8,7 +8,7 @@ Un postulado es un candidato del catálogo con su etiqueta completa:
   animaciones y su motivo de sonido (docs/POSTULADO_TIPO.md).
 
 Su lugar en el glosario de la organización no se guarda aquí: son sus
-relaciones en la red (pertenece a una categoría, clase o tipo) y los rankings
+relaciones en la red (pertenece a una categoría, clase o tipo) y los temas
 en los que compite, incluidas sus dimensiones hermanas.
 
 Este módulo no toca la base: revisa un catálogo en JSON y devuelve la lista
@@ -21,17 +21,17 @@ from __future__ import annotations
 
 import re
 
-from .paradigma import GENERAL_COMMUNITY, REGIONS
+from .paradigma import GRAND_RANKING, REGIONS
 
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
-NODE_KINDS = {"comunidad", "categoria", "clase", "tipo", "cohorte", "candidato", "dimension"}
+NODE_KINDS = {"galaxy", "category", "class", "type", "cohort", "candidate", "dimension"}
 # De qué clases de nodo puede colgar un tema: lo mismo que `node_kinds.holds_topics`
 # en la base (migración 0034). Otra capa que admita temas se suma en los dos lados.
-TOPIC_KINDS = {"categoria"}
-EDGE_TYPES = {"pertenece-a": True, "relacionado-con": False}  # True: jerarquía, no admite ciclos
-STATUSES = {"nomination", "curation", "voting", "consolidated", "archived"}
+TOPIC_KINDS = {"category"}
+EDGE_TYPES = {"belongs-to": True, "connected-to": False}  # True: jerarquía, no admite ciclos
+STATUSES = {"proposal", "curation", "voting", "consolidated", "archived"}
 
 ESTADOS = {"borrador", "listo"}
 FUENTES_DE_IMAGEN = {"propia", "dominio-publico", "licencia"}
@@ -111,18 +111,18 @@ def _presentacion(where: str, pres: dict, problems: list[str]) -> None:
         problems.append(f"{where}: timbre {timbre!r} desconocido")
 
 
-def _categoria(where: str, community: str, anchor: str | None, kind_of: dict[str, str],
+def _categoria(where: str, category: str | None, kind_of: dict[str, str],
                edges: list[dict], problems: list[str]) -> None:
-    """Todo tema cuelga de una categoría, y esa categoría vive en su galaxia."""
-    if not anchor:
-        problems.append(f"{where}: le falta su categoría (anchor)")
-    elif anchor not in kind_of:
-        problems.append(f"{where}: no existe su categoría {anchor!r}")
-    elif kind_of[anchor] not in TOPIC_KINDS:
-        problems.append(f"{where}: {anchor!r} es {kind_of[anchor]}, y un tema cuelga de una categoría")
-    elif not any(e.get("type") == "pertenece-a" and e.get("from") == anchor and e.get("to") == community
+    """Todo tema cuelga de una categoría, y esa categoría vive en una galaxia."""
+    if not category:
+        problems.append(f"{where}: le falta su categoría (category)")
+    elif category not in kind_of:
+        problems.append(f"{where}: no existe su categoría {category!r}")
+    elif kind_of[category] not in TOPIC_KINDS:
+        problems.append(f"{where}: {category!r} es {kind_of[category]}, y un tema cuelga de una categoría")
+    elif not any(e.get("type") == "belongs-to" and e.get("from") == category and kind_of.get(e.get("to")) == "galaxy"
                  for e in edges):
-        problems.append(f"{where}: su categoría {anchor!r} no pertenece a {community!r}")
+        problems.append(f"{where}: su categoría {category!r} no está en ninguna galaxia")
 
 
 def _cycles(edges: list[dict], type_: str) -> list[str]:
@@ -173,7 +173,7 @@ def check(data: dict, known_nodes: dict[str, str] | None = None) -> list[str]:
         if slug in known and known[slug] != node.get("kind"):
             problems.append(f"nodo {slug}: ya existe como {known[slug]}, no como {node.get('kind')}")
         nodes[slug] = node
-        if node.get("kind") == "candidato":
+        if node.get("kind") == "candidate":
             _postulado(slug, node, problems)
     kind_of = {**known, **{s: n.get("kind") for s, n in nodes.items()}}
 
@@ -192,92 +192,70 @@ def check(data: dict, known_nodes: dict[str, str] | None = None) -> list[str]:
             for cycle in _cycles(edges, type_):
                 problems.append(f"relaciones {type_}: forman un ciclo ({cycle})")
 
-    # Los rankings que agrupan a sus hermanos por región (los nombra `group`).
-    groups = {(r.get("community", ""), r["group"]) for r in data.get("rankings", []) if r.get("group")}
-    rankings: dict[tuple[str, str], dict] = {}
-    for r in data.get("rankings", []):
-        key = (r.get("community", ""), r.get("slug", ""))
-        where = f"ranking {key[0]}/{key[1]}"
-        if not SLUG.match(key[1]):
+    # Los temas principales que agrupan a sus hermanos por región.
+    groups = {r["main"] for r in data.get("topics", []) if r.get("main") and r.get("region")}
+    topics: dict[str, dict] = {}
+    for r in data.get("topics", []):
+        slug = r.get("slug", "")
+        where = f"tema {slug}"
+        if not SLUG.match(slug):
             problems.append(f"{where}: slug inválido")
-        if key in rankings:
+        if slug in topics:
             problems.append(f"{where}: está repetido")
-        elif any(key[1] == slug for _, slug in rankings):
-            problems.append(f"{where}: otra galaxia ya tiene un tema con ese nombre corto")
-        rankings[key] = r
-        if kind_of.get(key[0]) != "comunidad":
-            problems.append(f"{where}: {key[0]!r} no es una comunidad del catálogo")
-        if key[0] != GENERAL_COMMUNITY:  # el Gran Ranking ordena categorías: no cuelga de una
-            _categoria(where, key[0], r.get("anchor"), kind_of, edges, problems)
+        topics[slug] = r
+        if slug != GRAND_RANKING:  # el Gran Ranking ordena categorías: no cuelga de una
+            _categoria(where, r.get("category"), kind_of, edges, problems)
         if not r.get("title"):
             problems.append(f"{where}: falta su título")
-        if r.get("status", "nomination") not in STATUSES:
+        if r.get("status", "proposal") not in STATUSES:
             problems.append(f"{where}: etapa {r.get('status')!r} desconocida")
         cands = [c if isinstance(c, str) else c.get("node") for c in r.get("candidates", [])]
-        if key in groups:
+        if slug in groups:
             # El que agrupa a sus hermanos por región suma sus votos: no lleva
             # candidatos ni temporadas propias (docs/REGIONES.md).
             if cands or r.get("seasons") or "season_plan" in r or r.get("members_from"):
                 problems.append(f"{where}: agrupa a sus hermanos por región, "
                                 "así que no lleva candidatos ni temporadas propias")
-        elif len(cands) < MIN_CANDIDATOS and r.get("members_from") != "temas":  # el Gran Ranking se llena solo
+        elif len(cands) < MIN_CANDIDATOS and r.get("members_from") != "categories":  # el Gran Ranking se llena solo
             problems.append(f"{where}: necesita al menos {MIN_CANDIDATOS} candidatos")
         if len(set(cands)) != len(cands):
             problems.append(f"{where}: tiene candidatos repetidos")
         for c in cands:
-            if kind_of.get(c) != "candidato":
+            if kind_of.get(c) != "candidate":
                 problems.append(f"{where}: {c!r} no es un candidato del catálogo")
         _presentacion(where, r.get("presentacion") or {}, problems)
 
-    seen_dims: set[tuple[str, str, str]] = set()
-    for (community, slug), r in rankings.items():
-        if not r.get("general"):
-            if r.get("dimension"):
-                problems.append(f"ranking {community}/{slug}: una dimensión necesita su ranking general")
-            continue
-        where = f"ranking {community}/{slug}"
-        if kind_of.get(r.get("dimension")) != "dimension":
-            problems.append(f"{where}: {r.get('dimension')!r} no es una dimensión")
-        general = rankings.get((community, r["general"]))
-        if general is None:
-            problems.append(f"{where}: no existe su ranking general {r['general']!r} en la misma comunidad")
-        elif general.get("general"):
-            problems.append(f"{where}: su ranking general es a su vez una dimensión")
-        dim_key = (community, r["general"], r.get("dimension", ""))
-        if dim_key in seen_dims:
-            problems.append(f"{where}: su ranking general ya tiene esa dimensión")
-        seen_dims.add(dim_key)
-
-    # Rankings hermanos por región (migración 0011, docs/REGIONES.md).
-    order = {key: i for i, key in enumerate(rankings)}
-    seen_regions: set[tuple[str, str, str]] = set()
-    for (community, slug), r in rankings.items():
-        region, group_slug = r.get("region"), r.get("group")
-        where = f"ranking {community}/{slug}"
-        if region is None and group_slug is None:
-            continue
-        if region is None:
-            problems.append(f"{where}: un hermano por región dice de qué región es")
-        elif region not in REGIONS and kind_of.get(region) != "region":
-            problems.append(f"{where}: no existe la región {region!r}")
-        if r.get("dimension") or r.get("general"):
+    # Las familias: un hermano dice su tema principal y su dimensión o su región.
+    order = {slug: i for i, slug in enumerate(topics)}
+    seen: set[tuple[str, str]] = set()
+    for slug, r in topics.items():
+        where = f"tema {slug}"
+        main, dimension, region = r.get("main"), r.get("dimension"), r.get("region")
+        if dimension and region:
             problems.append(f"{where}: las regiones y las dimensiones no se mezclan")
-        if (community, slug) in groups:
-            problems.append(f"{where}: agrupa a otros, así que no tiene región ni es hermano de otro")
-        if group_slug is None:
+        if dimension and kind_of.get(dimension) != "dimension":
+            problems.append(f"{where}: {dimension!r} no es una dimensión")
+        if region and region not in REGIONS and kind_of.get(region) != "region":
+            problems.append(f"{where}: no existe la región {region!r}")
+        if slug in groups and (main or region or dimension):
+            problems.append(f"{where}: agrupa a otros por región, así que no es hermano de otro")
+        if not main:
+            if dimension:
+                problems.append(f"{where}: una dimensión necesita su tema principal")
             continue
-        group = rankings.get((community, group_slug))
-        if group is None:
-            problems.append(f"{where}: no existe el ranking que lo agrupa, {group_slug!r}, en la misma comunidad")
+        if not dimension and not region:
+            problems.append(f"{where}: un hermano dice su dimensión o su región")
+        head = topics.get(main)
+        if head is None:
+            problems.append(f"{where}: no existe su tema principal {main!r}")
             continue
-        if group.get("dimension") or group.get("general"):
-            problems.append(f"{where}: el ranking que lo agrupa es una dimensión")
-        if order[(community, group_slug)] > order[(community, slug)]:
-            problems.append(f"{where}: el ranking que lo agrupa va antes que él en el archivo")
-        region_key = (community, group_slug, region or "")
-        if region_key in seen_regions:
-            problems.append(f"{where}: el ranking que lo agrupa ya tiene un hermano de esa región")
-        seen_regions.add(region_key)
+        if head.get("main"):
+            problems.append(f"{where}: su tema principal es a su vez hermano de otro")
+        if order[main] > order[slug]:
+            problems.append(f"{where}: su tema principal va antes que él en el archivo")
+        if (main, dimension or region or "") in seen:
+            problems.append(f"{where}: su tema principal ya tiene un hermano de esa dimensión o región")
+        seen.add((main, dimension or region or ""))
     return problems
 
 

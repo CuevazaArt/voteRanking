@@ -25,11 +25,11 @@ TEMAS = ("flavors", "nature", "science", "wizards")
 def forum(pool, magos):
     with pool.connection() as conn:
         load(conn, {
-            "nodes": [{"kind": "comunidad", "slug": s} for s in ("nature", "science", "flavors", "voteranking", "empty")]
-            + [{"kind": "candidato", "slug": "saturn"}],
-            "rankings": [{"community": c, "slug": "grand-ranking" if c == "voteranking" else f"best-{c}", "title": f"Best of {c}", "status": "consolidated",
-                          "joined_at": "2026-05-01T00:00:00Z", "candidates": [] if c == "voteranking" else ["saturn"]}
-                         for c in ("nature", "science", "flavors", "voteranking")],
+            "nodes": [{"kind": "galaxy", "slug": s} for s in ("nature", "science", "flavors", "voteranking", "empty")]
+            + [{"kind": "candidate", "slug": "saturn"}],
+            "topics": [{"galaxy": c, "slug": "grand-ranking" if c == "voteranking" else f"best-{c}", "title": f"Best of {c}", "status": "consolidated",
+                        "joined_at": "2026-05-01T00:00:00Z", "candidates": [] if c == "voteranking" else ["saturn"]}
+                       for c in ("nature", "science", "flavors", "voteranking")],
         })
     return Forum(pool)
 
@@ -105,9 +105,9 @@ def test_tastes_are_private_and_the_language_goes_with_the_nickname(forum, store
     forum.set_language(ana, "de")
     thread = forum.create_thread(ana, "discussion", "Hello there", "First post", now=NOW)
     client = TestClient(create_app(store, forum=forum))
-    assert client.get(f"/identities?wallets={ANA}").json()["identities"][ANA] == {
+    assert client.get(f"/identities?wallets={ANA}&v=2").json()["identities"][ANA] == {
         "nickname": forum.me(ana)["nickname"], "language": "de"}
-    for path in ("/foro/hilos", f"/foro/hilos/{thread['id']}", f"/identities?wallets={ANA}"):
+    for path in ("/jury-room/threads", f"/jury-room/threads/{thread['id']}", f"/identities?wallets={ANA}"):
         assert "science" not in client.get(path).text, path
 
 
@@ -166,14 +166,14 @@ def test_deleting_does_not_wash_away_a_timeout(forum):
 def test_the_routes(forum, store):
     client = TestClient(create_app(store, forum=forum))
     ana = {"Authorization": f"Bearer {enter(forum, now=datetime.now(timezone.utc))['token']}"}
-    options = client.get("/foro/cuenta/gustos").json()
+    options = client.get("/jury-room/account/tastes").json()
     assert options["max"] == 3 and [o["slug"] for o in options["options"]] == list(TEMAS)
-    assert client.post("/foro/cuenta/gustos", headers=ana, json={"tastes": ["science"]}).json()["member"]["tastes"] == ["science"]
-    assert client.post("/foro/cuenta/idioma", headers=ana, json={"lang": "pt"}).json()["member"]["language"] == "pt"
-    assert client.post("/foro/cuenta/idioma", headers=ana, json={"lang": None}).json()["member"]["language"] is None
-    assert client.delete("/foro/cuenta").status_code == 401
-    assert client.delete("/foro/cuenta", headers=ana).json() == {"member": None}
-    assert client.get("/foro/yo", headers=ana).json()["member"] is None
+    assert client.post("/jury-room/account/tastes", headers=ana, json={"tastes": ["science"]}).json()["member"]["tastes"] == ["science"]
+    assert client.post("/jury-room/account/language", headers=ana, json={"lang": "pt"}).json()["member"]["language"] == "pt"
+    assert client.post("/jury-room/account/language", headers=ana, json={"lang": None}).json()["member"]["language"] is None
+    assert client.delete("/jury-room/account").status_code == 401
+    assert client.delete("/jury-room/account", headers=ana).json() == {"member": None}
+    assert client.get("/jury-room/me", headers=ana).json()["member"] is None
 
 
 def test_what_expires_goes_even_if_nobody_signs_in_again(forum):

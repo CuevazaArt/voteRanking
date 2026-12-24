@@ -11,11 +11,11 @@ from voteranking_indexer.api import create_app
 
 from conftest import DAY, HOUR, add_topic, cat, load, vote
 
-GC, GR = paradigma.GENERAL_COMMUNITY, paradigma.GENERAL_RANKING
+GC, GR = paradigma.SITE_GALAXY, paradigma.GRAND_RANKING
 
 
 def general_vote(tx, wallet, topic, at, **kwargs):
-    return vote(tx, wallet, topic, at, community=GC, ranking=GR, **kwargs)
+    return vote(tx, wallet, topic, at, galaxy=GC, topic=GR, **kwargs)
 
 
 @pytest.fixture
@@ -26,43 +26,43 @@ def portada(pool):
     season = [{"number": 1, "starts_at": start.isoformat()}]
     with pool.connection() as conn:
         load(conn, {
-            "nodes": [{"kind": "comunidad", "slug": s, "name": s.capitalize()}
+            "nodes": [{"kind": "galaxy", "slug": s, "name": s.capitalize()}
                       for s in (GC, "wizards", "kaiju", "drivers")]
                      + [{"kind": "dimension", "slug": "speed"}]
-                     + [{"kind": "candidato", "slug": s, "name": s.capitalize()} for s in
+                     + [{"kind": "candidate", "slug": s, "name": s.capitalize()} for s in
                         ("merlin", "gandalf", "godzilla", "mothra", "senna", "fangio")],
-            "rankings": [
-                {"community": GC, "slug": GR, "title": "¿Qué tema te importa más?",
-                 "members_from": "temas", "seasons": season},
-                {"community": "wizards", "slug": "most-powerful", "title": "¿Qué mago es el más poderoso?",
+            "topics": [
+                {"galaxy": GC, "slug": GR, "title": "¿Qué tema te importa más?",
+                 "members_from": "categories", "seasons": season},
+                {"galaxy": "wizards", "slug": "most-powerful", "title": "¿Qué mago es el más poderoso?",
                  "seasons": season, "candidates": ["merlin", "gandalf"]},
-                {"community": "kaiju", "slug": "most-fearsome", "title": "¿Qué kaiju es el más temible?",
+                {"galaxy": "kaiju", "slug": "most-fearsome", "title": "¿Qué kaiju es el más temible?",
                  "seasons": season, "candidates": ["godzilla", "mothra"]},
-                {"community": "drivers", "slug": "mejor", "title": "¿Quién es el mejor piloto?",
+                {"galaxy": "drivers", "slug": "mejor", "title": "¿Quién es el mejor piloto?",
                  "seasons": season, "candidates": ["senna", "fangio"]},
-                {"community": "drivers", "slug": "fastest", "title": "¿Quién es el más veloz?",
-                 "dimension": "speed", "general": "mejor", "seasons": season,
+                {"galaxy": "drivers", "slug": "fastest", "title": "¿Quién es el más veloz?",
+                 "dimension": "speed", "main": "mejor", "seasons": season,
                  "candidates": ["senna", "fangio"]},
             ],
         })
     return int(time.time())
 
 
-def test_topics_are_the_general_rankings(store, portada, pool):
+def test_topics_are_the_general_topics(store, portada, pool):
     # Las dimensiones no son temas, y el ranking general no se cuenta a sí mismo.
-    assert sorted(r["candidate"] for r in store.ranking(GC, GR)) == [cat("drivers"), cat("kaiju"), cat("wizards")]
+    assert sorted(r["candidate"] for r in store.ranking(GR)) == [cat("drivers"), cat("kaiju"), cat("wizards")]
     # Un ranking nuevo entra como tema al volver a sincronizar, desde abajo.
     with pool.connection() as conn:
-        catalog.add_node(conn, "comunidad", "dragones", "Dragones")
+        catalog.add_node(conn, "galaxy", "dragones", "Dragones")
         add_topic(conn, "dragones", "mas-sabio", "¿Qué dragón es el más sabio?")
-        rid = catalog.topic_id(conn, GC, GR)
-        assert catalog.sync_topics(conn, rid) == 1
-        assert catalog.sync_topics(conn, rid) == 0  # repetir no duplica
+        rid = catalog.topic_id(conn, GR)
+        assert catalog.sync_categories(conn, rid) == 1
+        assert catalog.sync_categories(conn, rid) == 0  # repetir no duplica
         joined = {r["slug"]: r["joined_at"] for r in conn.execute(
             "SELECT n.slug::text AS slug, rc.joined_at FROM topic_candidates rc "
             "JOIN nodes n ON n.id = rc.node_id WHERE rc.topic_id = %s", (rid,)).fetchall()}
     assert joined[cat("dragones")] > joined[cat("wizards")]
-    assert store.ranking(GC, GR)[-1]["candidate"] == cat("dragones")
+    assert store.ranking(GR)[-1]["candidate"] == cat("dragones")
 
 
 def test_home(store, portada):
@@ -70,34 +70,34 @@ def test_home(store, portada):
     # Magos: Gandalf va primero. Pilotos: la dimensión tiene más votos que el
     # general, pero el tema muestra su ranking general.
     store.record_vote(vote("M1", "w1", "gandalf", now - 3 * DAY))
-    store.record_vote(vote("P1", "w1", "senna", now - 3 * DAY, community="drivers", ranking="mejor"))
+    store.record_vote(vote("P1", "w1", "senna", now - 3 * DAY, galaxy="drivers", topic="mejor"))
     for i in range(3):
-        store.record_vote(vote(f"V{i}", f"v{i}", "fangio", now - 3 * DAY, community="drivers",
-                               ranking="fastest"))
+        store.record_vote(vote(f"V{i}", f"v{i}", "fangio", now - 3 * DAY, galaxy="drivers",
+                               topic="fastest"))
     # El ranking general: dos fans por magos, uno por pilotos, ninguno por kaiju.
     store.record_vote(general_vote("G1", "w1", cat("wizards"), now - 2 * DAY))
     store.record_vote(general_vote("G2", "w2", cat("wizards"), now - 5 * 60))
     store.record_vote(general_vote("G3", "w3", cat("drivers"), now - 20 * 60))
 
-    home = TestClient(create_app(store)).get("/home").json()
-    assert (home["ranking"], home["season"], home["total_votes"]) == (GR, 1, 3)
+    home = TestClient(create_app(store)).get("/home?v=2").json()
+    assert (home["topic"], home["season"], home["total_votes"]) == (GR, 1, 3)
     assert [(r["candidate"], r["votes"]) for r in home["rows"]] == [(cat("wizards"), 2), (cat("drivers"), 1), (cat("kaiju"), 0)]
-    magos, pilotos, kaiju = (r["topic"] for r in home["rows"])
-    assert (magos["ranking"], magos["leader"]) == (
+    magos, pilotos, kaiju = (r["category"] for r in home["rows"])
+    assert (magos["topic"], magos["leader"]) == (
         "most-powerful", {"candidate": "gandalf", "name": "Gandalf", "votes": 1})
-    assert (pilotos["ranking"], pilotos["rankings"], pilotos["leader"]["candidate"]) == ("mejor", 2, "senna")
-    assert (kaiju["ranking"], kaiju["leader"]) == ("most-fearsome", None)
+    assert (pilotos["topic"], pilotos["topics"], pilotos["leader"]["candidate"]) == ("mejor", 2, "senna")
+    assert (kaiju["topic"], kaiju["leader"]) == ("most-fearsome", None)
     # El pulso: solo el voto de hace 5 minutos cae en los últimos 10.
     assert home["votes_last_10m"] == 1
     assert home["last_vote"] == now - 5 * 60
     assert home["site_last_vote"] == now - 5 * 60
 
 
-def test_home_without_general_ranking(store, pool):
+def test_home_without_general_topic(store, pool):
     with pool.connection() as conn:
-        load(conn, {"nodes": [{"kind": "comunidad", "slug": "wizards"}],
-                    "rankings": [{"community": "wizards", "slug": "x", "title": "x"}]})
-    assert store.home() == {"community": GC, "ranking": None, "rows": []}
+        load(conn, {"nodes": [{"kind": "galaxy", "slug": "wizards"}],
+                    "topics": [{"galaxy": "wizards", "slug": "x", "title": "x"}]})
+    assert store.home() == {"galaxy": GC, "topic": None, "rows": []}
 
 
 def test_trend_score(store, portada):
@@ -106,16 +106,16 @@ def test_trend_score(store, portada):
     # Con la ventana de 7 días kaiju tiene más votos recientes, pero magos
     # está más caliente: lo reciente pesa más.
     for i in range(3):
-        store.record_vote(vote(f"K{i}", f"k{i}", "godzilla", now - 3 * DAY, community="kaiju",
-                               ranking="most-fearsome"))
+        store.record_vote(vote(f"K{i}", f"k{i}", "godzilla", now - 3 * DAY, galaxy="kaiju",
+                               topic="most-fearsome"))
     store.record_vote(vote("M1", "m1", "merlin", now - HOUR))
     store.record_vote(vote("M2", "m2", "merlin", now - HOUR))
-    trends = store.trends(days=7)["rankings"]
-    order = [t["ranking"] for t in trends]
+    trends = store.trends(days=7)["topics"]
+    order = [t["topic"] for t in trends]
     assert order.index("most-powerful") < order.index("most-fearsome")
     assert GR not in order  # el ranking general se muestra aparte
-    magos = next(t for t in trends if t["ranking"] == "most-powerful")
-    kaiju = next(t for t in trends if t["ranking"] == "most-fearsome")
+    magos = next(t for t in trends if t["topic"] == "most-powerful")
+    kaiju = next(t for t in trends if t["topic"] == "most-fearsome")
     assert (magos["recent_votes"], kaiju["recent_votes"]) == (2, 3)
     # Todos son nuevos (creados hoy): el empujón es el mismo para todos.
     assert all(t["is_new"] for t in trends)
@@ -132,7 +132,7 @@ def test_leader_change_bonus(store, portada):
     store.record_vote(vote("A", "w1", "merlin", now - 2 * DAY))
     store.record_vote(vote("B", "w2", "gandalf", now - 2 * HOUR))
     store.record_vote(vote("C", "w3", "gandalf", now - HOUR))
-    magos = next(t for t in store.trends()["rankings"] if t["ranking"] == "most-powerful")
+    magos = next(t for t in store.trends()["topics"] if t["topic"] == "most-powerful")
     assert magos["leader_changed"] is True
     heat = 0.5 ** 2 + 0.5 ** (2 / 24) + 0.5 ** (1 / 24)
     heat += 2 * (0.5 ** 2 + 0.5 ** (2 / 24) + 0.5 ** (1 / 24))
@@ -140,30 +140,30 @@ def test_leader_change_bonus(store, portada):
 
 
 def _topics(conn) -> dict[str, datetime]:
-    rid = catalog.topic_id(conn, GC, GR)
+    rid = catalog.topic_id(conn, GR)
     return {r["slug"]: r["joined_at"] for r in conn.execute(
         "SELECT n.slug::text AS slug, rc.joined_at FROM topic_candidates rc "
         "JOIN nodes n ON n.id = rc.node_id WHERE rc.topic_id = %s", (rid,)).fetchall()}
 
 
-def _catalogo(community: str, ranking: str, candidates: list[str], season: list[dict]) -> dict:
+def _catalogo(galaxy: str, topic: str, candidates: list[str], season: list[dict]) -> dict:
     return {
-        "nodes": [{"kind": "comunidad", "slug": community, "name": community.capitalize()}]
-                 + [{"kind": "candidato", "slug": c, "name": c.capitalize()} for c in candidates],
-        "rankings": [{"community": community, "slug": ranking, "title": f"¿{ranking}?",
-                      "seasons": season, "candidates": candidates}],
+        "nodes": [{"kind": "galaxy", "slug": galaxy, "name": galaxy.capitalize()}]
+                 + [{"kind": "candidate", "slug": c, "name": c.capitalize()} for c in candidates],
+        "topics": [{"galaxy": galaxy, "slug": topic, "title": f"¿{topic}?",
+                    "seasons": season, "candidates": candidates}],
     }
 
 
-def test_a_new_catalog_joins_the_general_ranking(store, pool):
+def test_a_new_catalog_joins_the_general_topic(store, pool):
     start = (datetime.now(timezone.utc) - timedelta(days=30)).replace(microsecond=0)
     season = [{"number": 1, "starts_at": start.isoformat()}]
     with pool.connection() as conn:
         # El catálogo de la portada llega solo, todavía sin temas.
         load(conn, {
-            "nodes": [{"kind": "comunidad", "slug": GC, "name": "voteRanking"}],
-            "rankings": [{"community": GC, "slug": GR, "title": "¿Qué tema te importa más?",
-                          "members_from": "temas", "seasons": season}],
+            "nodes": [{"kind": "galaxy", "slug": GC, "name": "voteRanking"}],
+            "topics": [{"galaxy": GC, "slug": GR, "title": "¿Qué tema te importa más?",
+                        "members_from": "categories", "seasons": season}],
         })
         assert _topics(conn) == {}
         # Un catálogo aparte, que no trae el ranking general: su tema entra
@@ -176,18 +176,18 @@ def test_a_new_catalog_joins_the_general_ranking(store, pool):
         joined = _topics(conn)
     assert sorted(joined) == [cat("languages"), cat("rios")]
     assert joined[cat("rios")] > joined[cat("languages")]
-    assert [r["candidate"] for r in store.ranking(GC, GR)] == [cat("languages"), cat("rios")]
+    assert [r["candidate"] for r in store.ranking(GR)] == [cat("languages"), cat("rios")]
 
 
-def test_without_general_ranking_loading_changes_nothing(pool):
+def test_without_general_topic_loading_changes_nothing(pool):
     season = [{"number": 1, "starts_at": "2026-12-01T00:00:00Z"}]
     with pool.connection() as conn:
         load(conn, _catalogo("languages", "best", ["python", "rust"], season))
-        assert catalog.sync_general(conn) == 0
+        assert catalog.sync_grand_ranking(conn) == 0
         assert conn.execute("SELECT count(*) AS n FROM topics").fetchone()["n"] == 1
 
 
-def test_a_forum_ranking_joins_when_its_voting_opens(pool, portada):
+def test_a_forum_topic_joins_when_its_voting_opens(pool, portada):
     from voteranking_indexer.forum import Forum
 
     admin_wallet = "rFundadorJuanAdminXXXXXXXXXXX"
@@ -202,14 +202,14 @@ def test_a_forum_ranking_joins_when_its_voting_opens(pool, portada):
 
     admin = enter(admin_wallet, t0)
     fans = [enter(w, t0) for w in fan_wallets]
-    forum.create_ranking(admin, cat("dragones"), "most-dreaded", "¿Cuál es el dragón más temido?",
-                         galaxy="dragones", now=t0)
+    forum.create_topic(admin, cat("dragones"), "most-dreaded", "¿Cuál es el dragón más temido?",
+                       galaxy="dragones", now=t0)
     # Mientras recibe postulaciones y se cura, todavía no es tema de la portada.
     with pool.connection() as conn:
         assert cat("dragones") not in _topics(conn)
-        assert catalog.sync_general(conn) == 0
-    smaug = forum.nominate(fans[0], "dragones", "most-dreaded", "Smaug", "El dragón de El Hobbit", now=t0)
-    drogon = forum.nominate(fans[1], "dragones", "most-dreaded", "Drogon", "El más grande", now=t0)
+        assert catalog.sync_grand_ranking(conn) == 0
+    smaug = forum.propose(fans[0], "most-dreaded", "Smaug", "El dragón de El Hobbit", now=t0)
+    drogon = forum.propose(fans[1], "most-dreaded", "Drogon", "El más grande", now=t0)
     t1 = t0 + timedelta(days=15)
     forum.decide(admin, smaug["id"], "approve", "Cumple las reglas", slug="smaug", now=t1)
     forum.decide(admin, drogon["id"], "approve", "Cumple las reglas", slug="drogon", now=t1)
@@ -217,7 +217,7 @@ def test_a_forum_ranking_joins_when_its_voting_opens(pool, portada):
         assert cat("dragones") not in _topics(conn)
     # Al cerrar la lista fundadora abre su votación y entra, desde abajo.
     t2 = t0 + timedelta(days=22)
-    forum.close_round(admin, "dragones", "most-dreaded", t2)
+    forum.close_round(admin, "most-dreaded", t2)
     with pool.connection() as conn:
         joined = _topics(conn)
     assert joined[cat("dragones")] == t2
@@ -227,11 +227,11 @@ def test_a_forum_ranking_joins_when_its_voting_opens(pool, portada):
 def test_tied_topics_share_the_place(store, portada):
     now = portada
     # Todos en 0 votos: empatados en el primer lugar, aunque el orden siga.
-    rows = store.ranking(GC, GR)
+    rows = store.ranking(GR)
     assert [(r["candidate"], r["position"], r["rank"], r["tied"]) for r in rows] == [
         (cat("wizards"), 1, 1, True), (cat("kaiju"), 2, 1, True), (cat("drivers"), 3, 1, True)]
     store.record_vote(general_vote("T1", "w1", cat("drivers"), now - HOUR))
-    rows = store.ranking(GC, GR)
+    rows = store.ranking(GR)
     assert [(r["candidate"], r["rank"], r["tied"]) for r in rows] == [
         (cat("drivers"), 1, False), (cat("wizards"), 2, True), (cat("kaiju"), 2, True)]
     home = store.home()
@@ -239,8 +239,8 @@ def test_tied_topics_share_the_place(store, portada):
 
 
 def _archive_kaiju(conn, season, status="archived"):
-    load(conn, {"rankings": [{
-        "community": "kaiju", "slug": "most-fearsome", "title": "¿Qué kaiju es el más temible?",
+    load(conn, {"topics": [{
+        "galaxy": "kaiju", "slug": "most-fearsome", "title": "¿Qué kaiju es el más temible?",
         "status": status, "seasons": season, "candidates": ["godzilla", "mothra"]}]})
 
 
@@ -264,7 +264,7 @@ def test_an_archived_topic_says_goodbye_after_a_countdown(store, portada, pool):
     kaiju = next(r for r in home["rows"] if r["candidate"] == cat("kaiju"))
     leaves = int((archived_at + timedelta(hours=paradigma.FAREWELL_HOURS)).timestamp())
     assert kaiju["leaves_at"] == leaves
-    assert kaiju["topic"]["ranking"] == "most-fearsome"
+    assert kaiju["category"]["topic"] == "most-fearsome"
     assert home["farewell_hours"] == paradigma.FAREWELL_HOURS
     assert home["departed"] == []
     assert all(r["leaves_at"] is None for r in home["rows"] if r["candidate"] != cat("kaiju"))
@@ -301,7 +301,7 @@ def test_a_topic_that_comes_back_keeps_its_place(store, portada, pool):
 def test_the_countdown_length_is_configurable(store, portada, pool):
     with pool.connection() as conn:
         conn.execute("UPDATE topics SET status = 'archived' WHERE slug = 'most-fearsome'")
-        rid = catalog.topic_id(conn, GC, GR)
-        assert catalog.farewell_topics(conn, rid, hours=0) == 1
-        assert catalog.farewell_topics(conn, rid, hours=0) == 0  # repetir no cambia nada
-    assert [r["candidate"] for r in store.ranking(GC, GR)] == [cat("wizards"), cat("drivers")]
+        rid = catalog.topic_id(conn, GR)
+        assert catalog.farewell_categories(conn, rid, hours=0) == 1
+        assert catalog.farewell_categories(conn, rid, hours=0) == 0  # repetir no cambia nada
+    assert [r["candidate"] for r in store.ranking(GR)] == [cat("wizards"), cat("drivers")]

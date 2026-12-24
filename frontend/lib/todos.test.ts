@@ -1,8 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { imagenDe } from "./imagenes.ts";
+import { NODOS, TEMAS } from "./pruebas/catalogos.ts";
 import { tramos } from "./mapaDeCinta.ts";
 import { enFila, hayVotos, MINIMO, MUESTRA, muestraGrande, pruebaDe, vestir } from "./todos.ts";
 
@@ -55,17 +54,14 @@ test("quien compite en dos rankings sale una vez por cada uno, y no toca lo que 
 });
 
 test("la muestra sale de los catálogos fundadores, con su dibujo propio, y conserva sus votos al traducirse", () => {
-  const dir = join(import.meta.dirname, "../../indexer/voteranking_indexer/fundacion");
-  const catalogos = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")));
-  const nombres = new Map(catalogos.flatMap((c) => c.nodes.map((n: { slug: string; name: string }) => [n.slug, n.name])));
   for (const m of MUESTRA) {
-    const real = catalogos.flatMap((c) => c.rankings).find((x) => x.community === m.community && x.slug === m.ranking);
+    const real = TEMAS.find((x) => x.galaxy === m.community && x.slug === m.ranking);
     assert.ok(real, `${m.community}/${m.ranking} no está en un catálogo`);
     assert.equal(m.title, real.title);
-    const compiten = new Set(real.candidates.map((x: string | { slug: string }) => (typeof x === "string" ? x : x.slug)));
+    const compiten = new Set(real.candidates);
     for (const c of m.candidates) {
       assert.ok(compiten.has(c.candidate), c.candidate);
-      assert.equal(c.name, nombres.get(c.candidate));
+      assert.equal(c.name, NODOS.get(c.candidate)?.name);
       assert.ok(imagenDe(c.candidate), `${c.candidate} sin dibujo`);
     }
   }

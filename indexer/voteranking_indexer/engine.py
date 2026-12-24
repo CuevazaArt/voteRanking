@@ -50,7 +50,7 @@ from .cost import paid_vote_cost_drops
 from .paradigma import MAX_PAID_VOTES
 
 # Por qué un pago no contó como voto.
-UNKNOWN_RANKING = "unknown_ranking"        # el ranking no está en el catálogo
+UNKNOWN_TOPIC = "unknown_topic"          # el ranking no está en el catálogo
 NO_SEASON = "no_season"                    # no hay temporada abierta a esa hora
 UNKNOWN_CANDIDATE = "unknown_candidate"    # el candidato no es miembro del ranking
 NOT_YET_MEMBER = "not_yet_member"          # el candidato entró después de ese voto
@@ -59,9 +59,9 @@ UNDERPAID = "underpaid"                    # lo pagado no cubre el costo del vot
 SAME_CANDIDATE = "same_candidate"          # pidió mover el voto a donde ya estaba
 COOLDOWN = "cooldown"                      # pidió moverlo antes del tiempo de espera
 PAID_CAP = "paid_cap"                      # ya usó todos sus votos pagados de la temporada
-ARCHIVED_RANKING = "archived_ranking"      # el ranking ya estaba archivado
+ARCHIVED_TOPIC = "archived_topic"        # el ranking ya estaba archivado
 PAYMENT_FAILED = "payment_failed"          # la red registró el pago pero falló (tec*): no entregó nada
-GROUP_RANKING = "grouping_ranking"         # el ranking agrupa a sus hermanos por región: se vota en ellos
+GROUP_TOPIC = "grouping_topic"           # el ranking agrupa a sus hermanos por región: se vota en ellos
 SANCTIONED = "sanctioned_wallet"           # la wallet fue expulsada por fingir ser muchos (sanciones.py)
 
 _ENGINE_LOCK = 0x766F7466  # un solo proceso aplica votos a la vez
@@ -143,24 +143,24 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
         # No llegó dinero: no cuenta, no gasta el voto gratis ni ocupa lugar.
         return reject(PAYMENT_FAILED)
 
-    ranking = conn.execute(
+    topic = conn.execute(
         "SELECT r.id, r.archived_at, "
         "       EXISTS (SELECT 1 FROM topics h WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL) AS groups "
         "FROM topics r WHERE r.slug = %s",
         (v["topic"],),
     ).fetchone()
-    if ranking is None:
-        return reject(UNKNOWN_RANKING)
-    verdict["topic_id"] = ranking["id"]
-    if ranking["archived_at"] is not None and ranking["archived_at"] <= at:
-        return reject(ARCHIVED_RANKING)
-    if ranking["groups"]:
-        return reject(GROUP_RANKING)
+    if topic is None:
+        return reject(UNKNOWN_TOPIC)
+    verdict["topic_id"] = topic["id"]
+    if topic["archived_at"] is not None and topic["archived_at"] <= at:
+        return reject(ARCHIVED_TOPIC)
+    if topic["groups"]:
+        return reject(GROUP_TOPIC)
 
     season = conn.execute(
         "SELECT id, topic_id, starts_at, ends_at FROM seasons WHERE topic_id = %s "
         "AND starts_at <= %s AND (ends_at IS NULL OR ends_at > %s)",
-        (ranking["id"], at, at),
+        (topic["id"], at, at),
     ).fetchone()
     if season is None:
         return reject(NO_SEASON)
@@ -170,7 +170,7 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
     candidate = conn.execute(
         "SELECT rc.id, rc.joined_at, rc.retired_at FROM topic_candidates rc "
         "JOIN nodes n ON n.id = rc.node_id WHERE rc.topic_id = %s AND n.slug = %s",
-        (ranking["id"], v["candidate"]),
+        (topic["id"], v["candidate"]),
     ).fetchone()
     if candidate is None:
         return reject(UNKNOWN_CANDIDATE)
@@ -279,12 +279,12 @@ def _catch_up(conn: Connection, season: dict, at: datetime) -> None:
     """Anota en la historia, en su momento, lo que pasó en la temporada hasta
     `at` y todavía no estaba anotado: su inicio, la entrada de miembros nuevos
     y la salida de miembros retirados (los de abajo suben en ese instante)."""
-    params = {"start": season["starts_at"], "ranking": season["topic_id"],
+    params = {"start": season["starts_at"], "topic": season["topic_id"],
               "season": season["id"], "at": at}
     joins = {
         r["t"] for r in conn.execute(
             "SELECT DISTINCT GREATEST(rc.joined_at, %(start)s) AS t FROM topic_candidates rc "
-            "WHERE rc.topic_id = %(ranking)s AND rc.joined_at <= %(at)s "
+            "WHERE rc.topic_id = %(topic)s AND rc.joined_at <= %(at)s "
             "AND (rc.retired_at IS NULL OR rc.retired_at > %(start)s) "
             "AND NOT EXISTS (SELECT 1 FROM position_history ph "
             "                WHERE ph.season_id = %(season)s AND ph.candidate_id = rc.id)",
@@ -294,7 +294,7 @@ def _catch_up(conn: Connection, season: dict, at: datetime) -> None:
     exits = {
         r["t"] for r in conn.execute(
             "SELECT DISTINCT rc.retired_at AS t FROM topic_candidates rc "
-            "WHERE rc.topic_id = %(ranking)s AND rc.retired_at > %(start)s "
+            "WHERE rc.topic_id = %(topic)s AND rc.retired_at > %(start)s "
             "AND rc.retired_at <= %(at)s AND rc.joined_at <= %(at)s AND " + _EXIT_PENDING,
             params,
         )
@@ -408,14 +408,12 @@ def snapshot_season(conn: Connection, season_id: int) -> str:
     La huella es el SHA-256 de un texto con una línea de encabezado y una
     línea por miembro, en orden de posición:
 
-        voteRanking/foto/v1|comunidad|ranking|temporada|inicio|fin
+        voteRanking/foto/v2|tema|temporada|inicio|fin
         posición|candidato|votos|gratis|pagados|fans
     """
     season = conn.execute(
         "SELECT s.id, s.topic_id, s.number, s.starts_at, s.ends_at, "
-        "       c.slug AS community, r.slug AS ranking "
-        "FROM seasons s JOIN topics r ON r.id = s.topic_id "
-        "JOIN topic_galaxies c ON c.topic_id = r.id WHERE s.id = %s",
+        "       r.slug AS topic FROM seasons s JOIN topics r ON r.id = s.topic_id WHERE s.id = %s",
         (season_id,),
     ).fetchone()
     if season is None or season["ends_at"] is None:
@@ -427,7 +425,7 @@ def snapshot_season(conn: Connection, season_id: int) -> str:
         (season_id, season["ends_at"]),
     ).fetchall()
     lines = ["|".join([
-        "voteRanking/foto/v1", season["community"], season["ranking"], str(season["number"]),
+        "voteRanking/foto/v2", season["topic"], str(season["number"]),
         season["starts_at"].isoformat(), season["ends_at"].isoformat(),
     ])]
     lines += [
