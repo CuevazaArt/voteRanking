@@ -2326,7 +2326,7 @@ export const KO: Textos = {
       /** La invitación a dar una razón por su favorito en la Sala del jurado (components/InvitacionAlJurado.tsx). */
       jurado: {
         titulo: (nombre: string) => `왜 ${nombre}?`,
-        entrada: "표는 누구인지 말해 줘요. 좋은 이유는 왜인지 말해 주고, 다른 팬의 마음도 움직일 수 있어요.",
+        entrada: "표는 내가 좋아하는 후보를 보여 줘요. 좋은 이유는 왜인지 말해 주고, 다른 팬의 마음도 움직일 수 있어요.",
         consejos: [
           "왜 최고인지 예를 들어 말해 보세요.",
           "가장 가까운 라이벌과 비교해 보세요.",

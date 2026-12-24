@@ -2313,7 +2313,7 @@ export const JA: Textos = {
       /** La invitación a dar una razón por su favorito en la Sala del jurado (components/InvitacionAlJurado.tsx). */
       jurado: {
         titulo: (nombre: string) => `なぜ${nombre}？`,
-        entrada: "票は「誰か」を伝えます。よい理由は「なぜか」を伝え、ほかのファンの心も動かせます。",
+        entrada: "票はお気に入りを伝えます。よい理由は「なぜか」を伝え、ほかのファンの心も動かせます。",
         consejos: [
           "いちばんだと思う理由を、例をあげて伝える。",
           "いちばん近いライバルと比べる。",

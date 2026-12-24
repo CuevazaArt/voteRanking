@@ -262,6 +262,11 @@ export default function VoteSheet({
           </h2>
           <p className="sheet-ranking">{title}</p>
           {step === "choose" && <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={statusKnown && statusReady && !status.free_vote && !status.hidden} />}
+          {/* Lo primero que se lee, antes de cualquier botón: cómo va su voto en este ranking. */}
+          {step === "choose" && wallet.account && !status.hidden && statusReady && (practice || statusKnown) && (
+            <EstadoDelVoto status={status} community={community} ranking={ranking} candidate={row.candidate} nombre={name}
+                           nombreDe={nameOf} now={now} color={colorEn(colores, status.free_vote?.candidate ?? row.candidate)} alSalir={salir} />
+          )}
           {step === "choose" && rival && (
             <p className="sheet-rival"><FraseDeRivalidad de={rival} nombre={name} nombreDe={nameOf} t={p.rivalidad} /></p>
           )}
@@ -394,11 +399,6 @@ export default function VoteSheet({
 
           {/* Sin saber si ya usó su voto no se ofrece nada: podría pagar creyendo que es el primero. */}
           {step === "choose" && wallet.account && !statusReady && <p className="waiting" role="status">{t.estado.cargando}</p>}
-
-          {step === "choose" && wallet.account && !status.hidden && statusReady && (practice || statusKnown) && (
-            <EstadoDelVoto status={status} community={community} ranking={ranking} candidate={row.candidate} nombre={name}
-                           nombreDe={nameOf} now={now} color={colorEn(colores, status.free_vote?.candidate ?? row.candidate)} alSalir={salir} />
-          )}
 
           {step === "choose" && wallet.account && !status.hidden && statusReady && (
             <ul className="choices">
