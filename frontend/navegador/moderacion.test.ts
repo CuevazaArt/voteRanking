@@ -15,7 +15,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
-const PUERTO = 3231;
+const PUERTO = 3247;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
 const CAPTURAS = process.env.CAPTURAS;
 const ETIQUETAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
