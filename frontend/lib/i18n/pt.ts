@@ -2327,6 +2327,7 @@ export const PT: Textos = {
     /** `{nombre}` es el candidato del que se habla y `{rival}` el que tiene enfrente. */
     rivalidad: {
       lider: (ventaja: number) => `{nombre} está em primeiro lugar, com ${votos(ventaja)} de vantagem sobre {rival}.`,
+      liderDeTodos: (ventaja: number) => `{nombre} está em primeiro lugar, com ${votos(ventaja)} de vantagem sobre os demais.`,
       empate: (puesto: number, otros: number) => (otros === 1
         ? `{nombre} empata em ${lugar(puesto)} lugar com {rival}: um voto desfaz o empate.`
         : `{nombre} empata em ${lugar(puesto)} lugar com outros ${numero(otros)}: um voto desfaz o empate.`),
@@ -2339,6 +2340,8 @@ export const PT: Textos = {
       },
       carrera: (faltan: number, puesto: number) =>
         `A disputa mais apertada: {persigue} está a ${votos(faltan)} de alcançar {lider} no ${lugar(puesto)} lugar.`,
+      carreraDeVarios: (cuantos: number, faltan: number, puesto: number) =>
+        `A disputa mais apertada: ${numero(cuantos)} candidatos estão a ${votos(faltan)} de alcançar {lider} no ${lugar(puesto)} lugar.`,
       carreraEmpate: (puesto: number) => `Empate no ${lugar(puesto)} lugar entre {a} e {b}: um voto desempata.`,
     },
     siguiente: {

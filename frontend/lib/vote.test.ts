@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import {
   celebrationPower, emptyStatus, formatCost, formatXrp, myVotes, paymentDrops, practiceStatus,
   practiceVote, rejectionText, shortAddress, walletLabel, verdictFromStatus, voteChoices, voteCostDrops, waitText, withPracticeVotes,
-  estadoDelVoto, faltaParaMover, candidateBrakeDrops, paidVoteCostDrops,
+  estadoDelVoto, faltaParaMover, pagoDelVotoLibre, pagoNuevo, candidateBrakeDrops, paidVoteCostDrops,
   type PracticeRules, type PracticeVote,
 } from "./vote.ts";
 import { EN } from "./i18n/en.ts";
@@ -250,4 +250,16 @@ test("freno por candidato en práctica: cuenta los pagados de verdad y los de pr
   assert.equal(fair.verdict.accepted, true);
   // Un estado viejo del lector, sin precio por candidato: se usa el de la wallet.
   assert.equal(voteChoices({ ...status, next_cost_by_candidate: undefined }, "merlin", 0)[0].costDrops, 1000);
+});
+
+test("al volver de la wallet, el voto sin precio se reconoce por dónde está", () => {
+  const visto = {
+    ...emptyStatus(), votes: 2, free_vote: { candidate: "pulpo", cast_at: 0, can_move_at: 0 },
+    by_candidate: [{ candidate: "pulpo", votes: 1, free: true, last_tx: "TX-1" }, { candidate: "jaguar", votes: 1, free: false, last_tx: "TX-2" }],
+  };
+  assert.equal(pagoNuevo(visto, visto, "pulpo"), null, "comparar no sirve si la página se abrió ya contado");
+  assert.equal(pagoDelVotoLibre(visto, "pulpo"), "TX-1");
+  assert.equal(pagoDelVotoLibre(visto, "jaguar"), null, "un Empujón anterior no pasa por este voto");
+  assert.equal(pagoDelVotoLibre(emptyStatus(), "pulpo"), null);
+  assert.equal(pagoDelVotoLibre(null, "pulpo"), null);
 });

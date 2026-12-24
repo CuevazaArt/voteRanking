@@ -5,7 +5,7 @@ import { displayName } from "@/lib/explorer";
 import { textos } from "@/lib/i18n";
 import { imagenDe } from "@/lib/imagenes";
 import { cargarLetras, dibujoComoDatos } from "@/lib/letrasDeImagen";
-import { escalones, MAXIMO_DE_TITULO, podioDeImagen, recortar, sitioALaVista, tamanoDeTitulo } from "@/lib/vistaPrevia";
+import { escalones, GUARDAR_LA_TARJETA, MAXIMO_DE_TITULO, podioDeImagen, recortar, sitioALaVista, tamanoDeTitulo } from "@/lib/vistaPrevia";
 
 type Params = Promise<{ lang: string; topic: string }>;
 
@@ -61,6 +61,6 @@ export async function GET(request: Request, { params }: { params: Params }) {
         escalones={pisos}
       />
     ),
-    { width: 1200, height: 630, fonts: letras, headers: { "Cache-Control": "public, max-age=60" } },
+    { width: 1200, height: 630, fonts: letras, headers: { "Cache-Control": GUARDAR_LA_TARJETA } },
   );
 }

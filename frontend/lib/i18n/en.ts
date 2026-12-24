@@ -2338,6 +2338,7 @@ export const EN: Textos = {
     /** `{nombre}` es el candidato del que se habla y `{rival}` el que tiene enfrente. */
     rivalidad: {
       lider: (ventaja: number) => `{nombre} is in the lead, ${votos(ventaja)} ahead of {rival}.`,
+      liderDeTodos: (ventaja: number) => `{nombre} is in the lead, ${votos(ventaja)} ahead of everyone else.`,
       empate: (puesto: number, otros: number) => (otros === 1
         ? `{nombre} is tied for ${lugar(puesto)} place with {rival}: one vote breaks the tie.`
         : `{nombre} is tied for ${lugar(puesto)} place with ${numero(otros)} others: one vote breaks the tie.`),
@@ -2350,6 +2351,8 @@ export const EN: Textos = {
       },
       carrera: (faltan: number, puesto: number) =>
         `The closest race: {persigue} is ${votos(faltan)} away from catching {lider} for ${lugar(puesto)} place.`,
+      carreraDeVarios: (cuantos: number, faltan: number, puesto: number) =>
+        `The closest race: ${numero(cuantos)} candidates are ${votos(faltan)} away from catching {lider} for ${lugar(puesto)} place.`,
       carreraEmpate: (puesto: number) => `A tie for ${lugar(puesto)} place between {a} and {b}: one vote breaks it.`,
     },
     siguiente: {

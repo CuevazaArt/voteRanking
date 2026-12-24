@@ -18,7 +18,7 @@ test("un candidato solo, o uno que no está, no tiene rival", () => {
 
 test("quien va primero y solo sabe cuánto le lleva al segundo", () => {
   const filas = tabla({ merlin: 9, gandalf: 6, dumbledore: 6 });
-  assert.deepEqual(rivalidad(filas, "merlin"), { tipo: "lider", ventaja: 3, rival: "gandalf" });
+  assert.deepEqual(rivalidad(filas, "merlin"), { tipo: "lider", ventaja: 3, rival: "gandalf", varios: true }, "con el segundo lugar empatado no se nombra a uno");
   assert.deepEqual(rivalidad(tabla({ merlin: 2, gandalf: 0 }), "merlin"), { tipo: "lider", ventaja: 2, rival: "gandalf" });
 });
 
@@ -55,7 +55,7 @@ test("la carrera más cerrada es la de menos votos de diferencia, y entre iguale
   assert.deepEqual(carreraMasCerrada(tabla({ merlin: 9, gandalf: 8, dumbledore: 7 })),
     { tipo: "cerca", faltan: 1, lider: "merlin", persigue: "gandalf", lugar: 1 });
   assert.deepEqual(carreraMasCerrada(tabla({ merlin: 3, gandalf: 0, dumbledore: 0 })),
-    { tipo: "cerca", faltan: 3, lider: "merlin", persigue: "gandalf", lugar: 1 });
+    { tipo: "cerca", faltan: 3, lider: "merlin", persigue: "gandalf", lugar: 1, cuantos: 2 }, "los empatados se cuentan, no se nombra a uno");
 });
 
 test("un empate con votos es la carrera más cerrada; los que están en cero no cuentan como empate", () => {

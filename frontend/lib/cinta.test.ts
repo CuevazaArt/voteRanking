@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  deCerca, deLejos, faltanParaLaCima, hallar, lugarAbierto, lugarBajo, mismoOrden, mover, nuevas, ordenar, PASO, recorrido,
+  deCerca, deLejos, faltanParaLaCima, hallar, lugarAbierto, lugarBajo, marcaDe, mismoOrden, mover, nuevas, ordenar, PASO, recorrido,
 } from "./cinta.ts";
 import { leerCintas } from "./cintaGuardada.ts";
 
@@ -98,4 +98,18 @@ test("lo guardado en el navegador se lee con cuidado", () => {
   assert.deepEqual(leerCintas("no es json"), {});
   assert.deepEqual(leerCintas("[1]"), {});
   assert.deepEqual(leerCintas('{"a/b":["x","y"],"c/d":[1],"e/f":[],"g/h":"x"}'), { "a/b": ["x", "y"] });
+});
+
+test("la marca de tu lugar no se corta en las orillas y su flecha sigue señalando a la pieza", () => {
+  for (const [total, ancho] of [[10, 340], [3, 340], [40, 900]]) {
+    const lejos = deLejos(total, ancho);
+    for (const i of [0, Math.floor(total / 2), total - 1]) {
+      const { x, punta } = marcaDe(i, total, lejos, 30);
+      assert.ok(x >= 29.9 && x <= ancho - 29.9, `${i} de ${total} en ${ancho}: ${x}`);
+      assert.ok(Math.abs(punta) <= 18);
+    }
+  }
+  const lejos = deLejos(10, 340);
+  assert.equal(marcaDe(5, 10, lejos, 30).punta, 0, "en medio, centrada");
+  assert.ok(marcaDe(0, 10, lejos, 30).punta < 0);
 });
