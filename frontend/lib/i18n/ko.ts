@@ -1635,7 +1635,7 @@ export const KO: Textos = {
         unmute: "{que} 일시 정지 해제",
         topic_created: "주제 생성: {que}",
         round_opened: "라운드 시작: {que}",
-        check_approved: "제안 승인: {que}",
+        proposal_approved: "제안 승인: {que}",
         proposal_merged: "제안 합침: {que}",
         proposal_rejected: "제안 반려: {que}",
         round_closed: "명단 확정: {que}",
@@ -2691,7 +2691,7 @@ export const KO: Textos = {
     entrada: "열세 개의 작품이 스케치로 시작해 여기서 하는 활동으로 자라요. 첫 투표가 네 갈래 길을 열어요.",
     /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
     secreto: "조각이 무엇이 되는지는 비밀이에요. 직접 해 보며 알아보세요.",
-    ramas: { root: "시작", explore: "탐험하기", back: "최애 응원하기", galaxy: "함께 만들기", return: "다시 오기" },
+    ramas: { root: "시작", explore: "탐험하기", back: "최애 응원하기", community: "함께 만들기", return: "다시 오기" },
     piezas: {
       evolve: { nombre: "진화하기", objeto: "아기 고양이", como: "투표할 때마다 자라요." },
       arrive: { nombre: "도착하기", objeto: "산", como: "아직 투표하지 않은 주제에 투표해 보세요." },

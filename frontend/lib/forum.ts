@@ -246,7 +246,7 @@ export const REPORT_REASONS = ["spam", "abuse", "off_topic", "illegal", "rights"
 /** Las decisiones que aparecen en el registro público de moderación. */
 export const LOG_ACTIONS = [
   "hide", "restore", "lock", "unlock", "auto_hide", "set_role", "mute", "unmute", "topic_created",
-  "round_opened", "check_approved", "proposal_merged", "proposal_rejected", "round_closed", "list_anchored",
+  "round_opened", "proposal_approved", "proposal_merged", "proposal_rejected", "round_closed", "list_anchored",
   "translation_saved", "fault", "remove", "approve", "warn_wallets", "ban_wallets", "lift_sanction", "unlist_funder",
   "nickname_reset", "image_removed", "check_approved", "check_declined", "duel_planned", "duel_cancelled",
 ] as const;

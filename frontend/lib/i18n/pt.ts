@@ -1639,7 +1639,7 @@ export const PT: Textos = {
         unmute: "Tirou da pausa {que}",
         topic_created: "Criou o tema {que}",
         round_opened: "Abriu uma rodada: {que}",
-        check_approved: "Aprovou a proposta {que}",
+        proposal_approved: "Aprovou a proposta {que}",
         proposal_merged: "Uniu a proposta {que}",
         proposal_rejected: "Rejeitou a proposta {que}",
         round_closed: "Fechou a lista: {que}",
@@ -2711,7 +2711,7 @@ export const PT: Textos = {
     entrada: "Treze peças começam como um esboço e crescem com o que você faz aqui. Seu primeiro voto abre quatro caminhos.",
     /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
     secreto: "No que cada peça se transforma é segredo. Você descobre jogando.",
-    ramas: { root: "O começo", explore: "Explorar", back: "Apoiar seus favoritos", galaxy: "Criar comunidade", return: "Voltar" },
+    ramas: { root: "O começo", explore: "Explorar", back: "Apoiar seus favoritos", community: "Criar comunidade", return: "Voltar" },
     piezas: {
       evolve: { nombre: "Evoluir", objeto: "O gatinho", como: "Cresce a cada voto que você dá." },
       arrive: { nombre: "Chegar", objeto: "A montanha", como: "Vote em temas em que você ainda não votou." },

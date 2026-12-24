@@ -18,7 +18,7 @@ import type {
   Network,
   PastVotes,
   Radar,
-  CategoryInfo,
+  TopicInfo,
   RankingRow,
   TopicSummary,
   SearchResult,
@@ -204,7 +204,7 @@ export function demoTopics(): TopicSummary[] {
   })).sort((a, b) => b.votes - a.votes);
 }
 
-export function demoInfo(galaxy: string, topic: string): CategoryInfo | null {
+export function demoInfo(galaxy: string, topic: string): TopicInfo | null {
   if (esElQueAgrupa(galaxy, topic)) {
     return {
       galaxy, galaxy_name: galaxyName(galaxy), topic, title: FAMILIA.title, description: "",

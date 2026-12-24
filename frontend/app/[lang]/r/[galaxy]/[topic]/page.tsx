@@ -35,7 +35,7 @@ import { enlaceDelHistorico } from "@/lib/pasadas";
 import { placeShown, withPlaces } from "@/lib/places";
 import { idiomaDeRegion, regionDeIdioma } from "@/lib/regiones";
 import { siguientes } from "@/lib/siguiente";
-import type { CategoryInfo, SeasonInfo } from "@/lib/types";
+import type { TopicInfo, SeasonInfo } from "@/lib/types";
 import { esAutomatica, idiomaOriginal } from "@/lib/traduccion";
 
 type Params = Promise<{ lang: string; galaxy: string; topic: string }>;
@@ -71,7 +71,7 @@ export async function generateMetadata({ params }: { params: Params }) {
 }
 
 /** El tema principal y sus dimensiones, para saltar entre hermanos. */
-function Family({ info, lang, t }: { info: CategoryInfo; lang: string; t: Textos["topic"] }) {
+function Family({ info, lang, t }: { info: TopicInfo; lang: string; t: Textos["topic"] }) {
   const esDimension = info.dimension !== null;
   if (!esDimension && !info.dimensions.length) return null;
   const items = [
@@ -101,7 +101,7 @@ function Family({ info, lang, t }: { info: CategoryInfo; lang: string; t: Textos
  * La familia por región (docs/REGIONES.md): la región de quien lee va
  * primero, luego el tema que las agrupa y después las demás regiones.
  */
-function Regiones({ info, lang, t, punto }: { info: CategoryInfo; lang: string; t: Textos["topic"]; punto: string }) {
+function Regiones({ info, lang, t, punto }: { info: TopicInfo; lang: string; t: Textos["topic"]; punto: string }) {
   const familia = familiaDe(info, regionDeIdioma(lang));
   if (!familia.length) return null;
   return (

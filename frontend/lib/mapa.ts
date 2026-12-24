@@ -232,7 +232,7 @@ export type DireccionDelMapa = { at?: string; show?: string; active?: string; pa
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 /** Un enlace compartido antes de las palabras del glosario sigue abriendo lo mismo. */
-const DE_ANTES: Record<string, Tipo> = { topic: "topic", galaxy: "galaxy" };
+const DE_ANTES: Record<string, Tipo> = { ranking: "topic", community: "galaxy" };
 
 /** Lee la dirección; lo que no se entiende se ignora. */
 export function leerDireccion(p: Record<string, string | string[] | undefined>) {

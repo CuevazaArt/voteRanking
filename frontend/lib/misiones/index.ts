@@ -6,7 +6,7 @@
 import { esLaUltima } from "./dibujos.ts";
 import REGLAS_JSON from "./reglas.json" with { type: "json" };
 
-export type Rama = "root" | "explore" | "back" | "galaxy" | "return";
+export type Rama = "root" | "explore" | "back" | "community" | "return";
 export type IdDePieza =
   | "evolve" | "arrive" | "complete" | "open" | "climb" | "repair" | "build" | "sculpt"
   | "distill" | "help" | "design" | "fill" | "cook";
@@ -18,7 +18,7 @@ export type Reglas = {
 export const REGLAS = REGLAS_JSON as unknown as Reglas;
 export const PIEZAS: readonly IdDePieza[] = REGLAS.pieces.map((p) => p.id);
 /** Las ramas, en el orden en que se muestran. La raíz va aparte. */
-export const RAMAS = ["explore", "back", "galaxy", "return"] as const;
+export const RAMAS = ["explore", "back", "community", "return"] as const;
 
 export type TemaDeMision = { galaxy: string; galaxy_name: string; topic: string; title: string };
 export type Pieza = {

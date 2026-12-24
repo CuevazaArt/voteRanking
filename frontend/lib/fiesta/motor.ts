@@ -182,7 +182,7 @@ function prepara(taller: Taller | null): Equipo | null {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(puntos), gl.STATIC_DRAW);
     return b as WebGLBuffer;
   };
-  const u = Object.fromEntries(["t", "class", "lienzo", "campo", "u", "ancla", "aire", "alfa", "talla", "celdas", "dibujos"]
+  const u = Object.fromEntries(["t", "clase", "lienzo", "campo", "u", "ancla", "aire", "alfa", "talla", "celdas", "dibujos"]
     .map((n) => [n, gl.getUniformLocation(programa, n)]));
   const a = Object.fromEntries(["esquina", "a0", "a1", "a2", "a3"].map((n) => [n, gl.getAttribLocation(programa, n)]));
   const listo: Equipo = { ...taller, inst, programa, mallas: { cuadro: malla(CUADRO), tira: malla(TIRA) }, u, a, perdido: false };

@@ -1622,7 +1622,7 @@ export const JA: Textos = {
         unmute: "{que}の一時停止を解除しました",
         topic_created: "テーマ{que}を作成しました",
         round_opened: "{que}でラウンドを開始しました",
-        check_approved: "{que}の提案を承認しました",
+        proposal_approved: "{que}の提案を承認しました",
         proposal_merged: "{que}の提案を統合しました",
         proposal_rejected: "{que}の提案を不採用にしました",
         round_closed: "{que}のリストを確定しました",
@@ -2678,7 +2678,7 @@ export const JA: Textos = {
     entrada: "13の作品はスケッチから始まり、ここでの行動で育ちます。最初の1票で4つの道が開きます。",
     /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
     secreto: "それぞれのピースが何になるかは秘密です。遊びながら見つけてください。",
-    ramas: { root: "はじまり", explore: "探検する", back: "推しを応援する", galaxy: "仲間をつくる", return: "また来る" },
+    ramas: { root: "はじまり", explore: "探検する", back: "推しを応援する", community: "仲間をつくる", return: "また来る" },
     piezas: {
       evolve: { nombre: "進化する", objeto: "子猫", como: "投票するたびに育ちます。" },
       arrive: { nombre: "たどり着く", objeto: "山", como: "まだ投票したことのないテーマに投票しましょう。" },

@@ -13,7 +13,7 @@ test("una ruta del puente es la misma en el lector", () => {
 
 test("lo que no está en la lista no llega al lector", () => {
   assert.equal(rutaDelLector(["hilos"]), null);
-  assert.equal(rutaDelLector(["topics", "wizards", "most-powerful", "comments"]), null);
+  assert.equal(rutaDelLector(["rankings", "wizards", "most-powerful", "comments"]), null);
   assert.equal(rutaDelLector(["threads", "seven"]), null);
   assert.equal(rutaDelLector(["posts"]), null);
   assert.equal(rutaDelLector([]), null);

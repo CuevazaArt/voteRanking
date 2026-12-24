@@ -101,7 +101,7 @@ test("el registro de moderación se lee en una frase", () => {
   const base = { id: 1, at: "", target_id: 3, reason: "", actor: null, actor_role: null };
   assert.equal(describeLog({ ...base, action: "auto_hide", target_kind: "post", details: {} }, REGISTRO),
     "Se ocultó solo por reportes un mensaje");
-  assert.equal(describeLog({ ...base, action: "check_approved", target_kind: "proposal", details: { name: "Smaug" } }, REGISTRO),
+  assert.equal(describeLog({ ...base, action: "proposal_approved", target_kind: "proposal", details: { name: "Smaug" } }, REGISTRO),
     "Aprobó el postulado “Smaug”");
   // Con el hilo del postulado oculto, el registro público llega sin nombre.
   assert.equal(describeLog({ ...base, action: "proposal_rejected", target_kind: "proposal", details: { hidden: true } }, REGISTRO),

@@ -10,7 +10,7 @@ export const MANDARINA = "#ff8a4c";
 const ARRIBA = -Math.PI / 2;
 
 /** Reparte `n` papeles entre las tres formas recortadas. */
-function papeles(n: number, base: Omit<Rafaga, "class" | "n" | "tam">, tam: readonly [number, number] = [6, 11]): Rafaga[] {
+function papeles(n: number, base: Omit<Rafaga, "clase" | "n" | "tam">, tam: readonly [number, number] = [6, 11]): Rafaga[] {
   const rombos = Math.round(n * 0.24);
   const discos = Math.round(n * 0.12);
   return [
