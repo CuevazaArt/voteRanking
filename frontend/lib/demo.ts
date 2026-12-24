@@ -57,6 +57,10 @@ const EDGES: [string, string, string][] = [
   ["pertenece-a", "senna", "drivers"], ["pertenece-a", "schumacher", "drivers"],
   ["pertenece-a", "hamilton", "drivers"], ["pertenece-a", "fangio", "drivers"],
   ["pertenece-a", "formula-1", "drivers"], ["relacionado-con", "merlin", "gandalf"],
+  ["pertenece-a", "godzilla", "monster-movies"], ["pertenece-a", "ghidorah", "monster-movies"],
+  ["pertenece-a", "mothra", "monster-movies"], ["pertenece-a", "gamera", "monster-movies"],
+  ["pertenece-a", "senna", "formula-1"], ["pertenece-a", "schumacher", "formula-1"],
+  ["pertenece-a", "hamilton", "formula-1"], ["pertenece-a", "fangio", "formula-1"],
 ];
 
 type DemoRanking = {
@@ -332,6 +336,7 @@ export function demoHome(): Home {
 export function demoSearch(query: string): SearchResult {
   const catalog: CatalogForSearch = {
     nodes: [...NODES, ...NODOS_DE_FAMILIA],
+    edges: EDGES,
     rankings: [
       ...RANKINGS.map((r) => ({
         community: r.community, community_name: communityName(r.community), ranking: r.ranking,

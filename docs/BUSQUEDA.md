@@ -25,6 +25,8 @@ Sin JavaScript, el buscador sigue siendo un formulario normal.
 
 Los parecidos solo salen **si nada coincide tal cual**, y la página lo dice ("Nothing is called exactly…").
 
+Al lado de cada grupo se dice **cuántos rankings tiene**: los que cuelgan de él y, si es una categoría o una clase, también aquellos donde compite lo que hay dentro, sin repetir y sin los archivados. "Flowers" no tiene rankings propios, pero sus flores sí compiten. Una comunidad cuenta solo los suyos. La web (`lib/nombres.ts`) y el lector (`store.search`) usan la misma regla.
+
 Lo que no hace: el japonés escrito en kanji no se encuentra por su lectura (ねこ no encuentra 猫 si el nombre guardado es 猫), no conoce apodos y no busca dentro del foro.
 
 ## Cuánto aguanta

@@ -99,6 +99,17 @@ export function leerMonto(texto: string, forma: FormaDeApoyo): MontoLeido {
   return { ok: true, unidades };
 }
 
+/**
+ * El aviso mientras se escribe: el mismo problema que diría el botón, pero solo
+ * si seguir tecleando ya no lo arregla. Así "5000" avisa al instante y "0", que
+ * puede acabar en "0.5", no regaña a medio número. El campo vacío no avisa.
+ */
+export function problemaAlEscribir(texto: string, forma: FormaDeApoyo): ProblemaDeMonto | null {
+  const leido = leerMonto(texto, forma);
+  if (leido.ok || leido.problema === "vacio") return null;
+  return leerMonto(`${texto.trim()}9`, forma).ok ? null : leido.problema;
+}
+
 /** 2500000 unidades -> "2.5 XRP". En la Testnet es XRP de prueba, sin valor. */
 export function formatoDeMonto(unidades: number, forma: FormaDeApoyo, idioma = "es-MX"): string {
   const monto = unidades / forma.unidadesPorMoneda;

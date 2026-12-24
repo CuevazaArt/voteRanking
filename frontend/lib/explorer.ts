@@ -1,6 +1,6 @@
 // Lógica pura del explorador: sin React, sin red, sin dependencias.
 // Se prueba con `npm test` (node --test). Importa tipos, que Node borra al
-// correr las pruebas, y las cuentas de fechas (fechas.ts), también puras.
+// correr las pruebas, y dos piezas también puras: fechas.ts y nombres.ts.
 import type {
   History,
   PositionChange,
@@ -10,6 +10,7 @@ import type {
   View,
 } from "./types";
 import { escribirDiaYHora, zonaValida, type TextosDeFecha } from "./fechas.ts";
+import { loDeDentro } from "./nombres.ts";
 
 // ---- Texto ----
 
@@ -245,6 +246,8 @@ export type CatalogForSearch = {
     candidates: string[];
     rows: RankingRow[];
   }[];
+  /** Las relaciones de la red: [clase, de, a], por slug. */
+  edges?: readonly (readonly [string, string, string])[];
 };
 
 /** Lo mismo que /search del lector, sobre un catálogo en memoria. */
@@ -286,6 +289,15 @@ export function searchCatalog(catalog: CatalogForSearch, query: string, limit = 
         };
       });
 
+  const dentroDe = loDeDentro(catalog.edges ?? []);
+  // Los rankings que cuelgan de un nodo y, si no es comunidad, donde compite lo que hay dentro.
+  const rankingsDe = (n: { kind: string; slug: string }) => {
+    const dentro = n.kind === "comunidad" ? [] : dentroDe(n.slug);
+    return catalog.rankings.filter(
+      (r) => r.community === n.slug || r.dimension === n.slug || r.candidates.some((c) => dentro.includes(c)),
+    ).length;
+  };
+
   return {
     query,
     rankings: rankings.map(({ candidates: _c, rows: _r, ...rest }) => rest),
@@ -296,9 +308,7 @@ export function searchCatalog(catalog: CatalogForSearch, query: string, limit = 
       .filter((n) => n.kind !== "candidato" && !placesOf(n.slug).length)
       .map((n) => ({
         ...n,
-        rankings: catalog.rankings.filter(
-          (r) => r.community === n.slug || r.dimension === n.slug,
-        ).length,
+        rankings: rankingsDe(n),
       })),
   };
 }

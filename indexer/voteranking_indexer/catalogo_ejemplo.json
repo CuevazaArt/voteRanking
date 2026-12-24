@@ -48,6 +48,14 @@
     {"type": "pertenece-a", "from": "hamilton", "to": "drivers"},
     {"type": "pertenece-a", "from": "fangio", "to": "drivers"},
     {"type": "pertenece-a", "from": "formula-1", "to": "drivers"},
+    {"type": "pertenece-a", "from": "godzilla", "to": "monster-movies"},
+    {"type": "pertenece-a", "from": "ghidorah", "to": "monster-movies"},
+    {"type": "pertenece-a", "from": "mothra", "to": "monster-movies"},
+    {"type": "pertenece-a", "from": "gamera", "to": "monster-movies"},
+    {"type": "pertenece-a", "from": "senna", "to": "formula-1"},
+    {"type": "pertenece-a", "from": "schumacher", "to": "formula-1"},
+    {"type": "pertenece-a", "from": "hamilton", "to": "formula-1"},
+    {"type": "pertenece-a", "from": "fangio", "to": "formula-1"},
     {"type": "relacionado-con", "from": "merlin", "to": "gandalf"}
   ],
   "rankings": [
