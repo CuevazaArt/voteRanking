@@ -370,7 +370,8 @@ export const ES: TextosLegales = {
           "{b:Lo que escribes en la Sala del jurado antes de publicarlo}: el texto, el título y el favorito que elegiste, hasta 7 días. No nos llega hasta que lo publicas, y se borra al publicarlo o descartarlo.",
           "{b:Un pago que espera tu firma}: la dirección de tu wallet, el monto, la hora, el enlace de Xaman y, si es un voto, el ranking y el candidato. "
           + "Sirve para retomarlo y que no pagues dos veces. La petición vence en Xaman a los 10 minutos. La nota se borra cuando el pago se confirma o se cancela; "
-          + "si cierras la página antes, puede quedarse hasta tu siguiente voto o apoyo.",
+          + "si cierras la página antes, se borra cuando vuelves a abrir el sitio con la petición ya vencida o, si llegaste a firmar, cuando tu voto ya cuenta o pasó una hora. "
+          + "Al cerrar sesión, borrar tu cuenta o entrar con otra wallet, tu dirección, el ranking y el candidato se borran enseguida; si la petición todavía se puede firmar, quedan solo su número, el monto y la hora hasta que venza.",
           "{b:La hora en que abriste tu sesión por última vez}, para avisar a tus otras pestañas.",
           "{b:Las cintas que acomodas sin cuenta}. Cuando entras, pueden pasar a tu cuenta.",
           "{b:Una marca de un día}, si no pudimos abrirte una cuenta. No dice por qué.",

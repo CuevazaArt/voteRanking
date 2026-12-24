@@ -299,3 +299,27 @@ test("cancelar la firma, o cerrar la hoja, la cancela también en Xaman", async 
     await contexto.close();
   }
 });
+
+test("salir a media firma no deja en el teléfono ni la wallet ni el candidato", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true });
+  try {
+    await contexto.route("**/api/forum/sign-out", (ruta) => { m.dentro = false; return ruta.fulfill({ json: { ok: true } }); });
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    await votar(pagina);
+    await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
+    const apunte = () => pagina.evaluate(() => localStorage.getItem("vr-solicitud:voto") ?? "");
+    assert.match(await apunte(), new RegExp(ANA));
+    // Otra pestaña del mismo teléfono sale de la cuenta.
+    const otra = await contexto.newPage();
+    await otra.goto(`${SITIO}/en`, { waitUntil: "networkidle" });
+    await otra.locator(".account-chip").click();
+    await otra.locator("dialog.account-sheet").getByRole("button", { name: "Sign out" }).click();
+    await otra.getByRole("button", { name: "Connect wallet" }).first().waitFor();
+    for (let i = 0; i < 50 && await apunte(); i += 1) await otra.waitForTimeout(100);
+    assert.equal(await apunte(), "");
+    assert.equal(m.solicitudes[0].cancelada, true);
+  } finally {
+    await contexto.close();
+  }
+});

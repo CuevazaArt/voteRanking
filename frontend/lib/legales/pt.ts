@@ -367,7 +367,8 @@ export const PT: TextosLegales = {
           "{b:O que você escreve na Sala do júri antes de publicar}: o texto, o título e o favorito que você escolheu, por até 7 dias. Só recebemos quando você publica, e tudo é apagado ao publicar ou descartar.",
           "{b:Um pagamento que espera sua assinatura}: o endereço da sua carteira, o valor, a hora, o link da Xaman e, se for um voto, o ranking e o candidato. "
           + "Serve para retomá-lo e para você não pagar duas vezes. O pedido expira na Xaman depois de 10 minutos. A nota é apagada quando o pagamento é confirmado ou cancelado; "
-          + "se você fechar a página antes, ela pode ficar até seu próximo voto ou apoio.",
+          + "se você fechar a página antes, ela é apagada quando você abrir o site de novo com o pedido já expirado ou, se você chegou a assinar, quando seu voto já contar ou passar uma hora. "
+          + "Ao sair da sessão, excluir sua conta ou entrar com outra carteira, seu endereço, o ranking e o candidato são apagados na hora; se o pedido ainda puder ser assinado, ficam só o número dele, o valor e a hora até expirar.",
           "{b:A hora em que você abriu sua sessão pela última vez}, para avisar suas outras abas.",
           "{b:As fitas que você organiza sem conta}. Quando você entra, elas podem passar para a sua conta.",
           "{b:Uma marca de um dia}, se não pudemos abrir uma conta para você. Ela não diz por quê.",

@@ -110,7 +110,7 @@ test("los textos de la despedida cuidan el singular y a quien no tuvo lugar", ()
   assert.equal(T.cierre(3, 12), "Se fue en el 3º lugar, con 12 votos.");
   assert.equal(T.cierre(1, 1), "Se fue en el 1º lugar, con 1 voto.");
   assert.equal(T.cierre(null, 0), "Se fue con 0 votos.");
-  assert.equal(T.aviso(["Frutas"]), "Frutas se despidió del gran ranking.");
-  assert.equal(T.aviso(["Frutas", "Flores"]), "Frutas y Flores se despidieron del gran ranking.");
-  assert.equal(T.aviso(["Frutas", "Flores", "Colores"]), "Frutas, Flores y Colores se despidieron del gran ranking.");
+  assert.equal(T.aviso(["Frutas"]), "Frutas se despidió del Gran Ranking.");
+  assert.equal(T.aviso(["Frutas", "Flores"]), "Frutas y Flores se despidieron del Gran Ranking.");
+  assert.equal(T.aviso(["Frutas", "Flores", "Colores"]), "Frutas, Flores y Colores se despidieron del Gran Ranking.");
 });

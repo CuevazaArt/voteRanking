@@ -230,7 +230,7 @@ for (const celular of [false, true]) {
       await edad(pagina).getByRole("textbox").fill("34");
       await edad(pagina).getByRole("button", { name: "Continue" }).click();
       // Los gustos se ofrecen una vez, sin nada marcado, y se pueden saltar.
-      await edad(pagina).getByRole("heading", { name: "Which topics do you like most?" }).waitFor();
+      await edad(pagina).getByRole("heading", { name: "What do you like most?" }).waitFor();
       await edad(pagina).getByRole("button", { name: "Flavors" }).waitFor();
       assert.equal(await edad(pagina).locator('[aria-pressed="true"]').count(), 0);
       await sinFallasDeAccesibilidad(pagina, "dialog.age-sheet");
@@ -539,10 +539,10 @@ test("hasta tres temas, que van primero en el inicio y se borran con un toque", 
     await pagina.screenshot({ path: `${CAPTURAS}celular-9-temas.png` });
     await hoja(pagina).getByRole("button", { name: "Close" }).click();
     assert.equal((await orden())[0], ultimo.name, "su tema va primero");
-    await pagina.getByText("Your topics go first").waitFor();
+    await pagina.getByText("Your interests go first").waitFor();
     await chip(pagina).click();
-    await hoja(pagina).getByRole("button", { name: "Clear my topics" }).click();
-    await hoja(pagina).getByRole("status").getByText("We no longer keep your topics").waitFor();
+    await hoja(pagina).getByRole("button", { name: "Clear my interests" }).click();
+    await hoja(pagina).getByRole("status").getByText("We no longer keep your interests").waitFor();
     assert.deepEqual(mundo.sesion?.tastes, []);
     await hoja(pagina).getByRole("button", { name: "Close" }).click();
     assert.deepEqual(await orden(), antes);

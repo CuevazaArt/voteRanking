@@ -46,7 +46,7 @@ export const KO: Textos = {
     lugar,
     /** En coreano "3위" ya lo dice todo. */
     lugarLargo: (n: number) => lugar(n),
-    rankings: (n: number) => `랭킹 ${cuenta(n, "개")}`,
+    rankings: (n: number) => `주제 ${cuenta(n, "개")}`,
     cargando: "불러오는 중…",
     punto: " · ",
   },
@@ -94,7 +94,7 @@ export const KO: Textos = {
     /** Los enlaces principales, en el orden en que se muestran. */
     navegacion: {
       tendencias: "트렌드",
-      rankings: "랭킹",
+      rankings: "주제",
       red: "은하",
       buscar: "검색",
       foro: "심사위원실",
@@ -149,7 +149,7 @@ export const KO: Textos = {
 
   noEncontrado: {
     titulo: "페이지를 찾을 수 없어요",
-    texto: "아직 없는 랭킹이거나 주소가 잘못됐을 수 있어요. 여기서 찾아보세요:",
+    texto: "아직 없는 주제거나 주소가 잘못됐을 수 있어요. 여기서 찾아보세요:",
     volver: "홈으로 돌아가기",
   },
 
@@ -179,7 +179,7 @@ export const KO: Textos = {
       pasos: {
         titulo: "세 단계면 돼요",
         lista: [
-          { titulo: "고르기", texto: "아무 랭킹에서나 좋아하는 후보를 골라요." },
+          { titulo: "고르기", texto: "아무 주제에서나 좋아하는 후보를 골라요." },
           { titulo: "투표하기", texto: "휴대폰 앱으로 \"제가 한 거예요\"라고 알려요." },
           { titulo: "지켜보기", texto: "막대가 자라고 순위 전체가 다시 정리돼요." },
         ],
@@ -208,8 +208,7 @@ export const KO: Textos = {
       /** Solo si el lector no manda el título del gran ranking. */
       tituloDeRespaldo: "그랜드 랭킹",
       resumen:
-        "이 목록의 주제 하나하나가 온전한 랭킹이에요. 가장 마음이 가는 주제에 투표하세요. "
-        + "맨 위에서 끝나는 주제가 시즌 우승이에요.",
+        "여기는 그랜드 랭킹이에요. 카테고리끼리 겨루고, 맨 위에서 끝나는 카테고리가 시즌 우승이에요. 카테고리에 투표하는 것과 그 안에서 투표하는 것은 달라요. 주제마다 투표가 따로 있어요.",
       total: (n: number, temporada: number | null | undefined) =>
         temporada ? `시즌 ${temporada} · ${votos(n)}` : votos(n),
       /** En la fila de un tema: quién va primero en su ranking, con enlace al ranking. */
@@ -227,7 +226,7 @@ export const KO: Textos = {
 
     despedida: {
       titulo: "작별 인사",
-      resumen: "그랜드 랭킹을 떠난 주제들이에요. 한 표 한 표 모두 고마웠어요.",
+      resumen: "그랜드 랭킹을 떠난 카테고리들이에요. 한 표 한 표 모두 고마웠어요.",
       /** En la fila de un tema que se va: lo que falta, con las dos medidas más grandes. */
       cuentaAtras: (d: number, h: number, m: number, s: number) => {
         const partes = [[d, dias], [h, horas], [m, minutos], [s, segundos]] as const;
@@ -237,7 +236,7 @@ export const KO: Textos = {
         return `작별까지 ${dichas.join(" ")}`;
       },
       /** Para quien llega a la fila: por qué tiene cuenta atrás. */
-      porQue: "이 주제의 랭킹이 모두 보관됐어요. 아직은 투표할 수 있어요.",
+      porQue: "이 카테고리의 주제가 모두 보관됐어요. 아직은 투표할 수 있어요.",
       adios: (nombre: string) => `또 만나요, ${nombre}`,
       cierre: (puesto: number | null, n: number) =>
         puesto ? `최종 ${lugar(puesto)}, ${votos(n)}로 작별했어요.` : `${votos(n)}로 작별했어요.`,
@@ -248,8 +247,8 @@ export const KO: Textos = {
 
     tendencias: {
       titulo: "이번 주 트렌드",
-      resumen: "지금 가장 활발하게 움직이는 랭킹이에요. 최근 표일수록, 투표한 팬이 여럿일수록 더 크게 반영돼요.",
-      vacio: "아직 트렌드가 없어요. 이번 주에는 아무도 투표하지 않았어요. 랭킹을 골라 첫 표를 던져 보세요.",
+      resumen: "지금 가장 활발하게 움직이는 주제예요. 최근 표일수록, 투표한 팬이 여럿일수록 더 크게 반영돼요.",
+      vacio: "아직 트렌드가 없어요. 이번 주에는 아무도 투표하지 않았어요. 주제를 골라 첫 표를 던져 보세요.",
       podio: "현재 시상대",
       carrusel: {
         /** Cómo se llaman el carrusel y cada una de sus láminas para un lector de pantalla. */
@@ -278,7 +277,7 @@ export const KO: Textos = {
     },
 
     rankings: {
-      titulo: "모든 랭킹",
+      titulo: "모든 주제",
       /** Los votos vigentes de la temporada en curso y, si se conocen, los de siempre. */
       votos: (enTemporada: number, enTotal?: number) =>
         enTotal === undefined
@@ -290,7 +289,7 @@ export const KO: Textos = {
 
     pulso: {
       titulo: "투표의 맥박",
-      resumen: "점 하나가 지금도 유효한 표 하나예요. 랭킹마다 한 줄, 후보마다 한 가지 색이에요.",
+      resumen: "점 하나가 지금도 유효한 표 하나예요. 주제마다 한 줄, 후보마다 한 가지 색이에요.",
       vacio: "아직 표가 없어요. 첫 표가 여기에 점으로 나타날 거예요.",
     },
 
@@ -315,7 +314,7 @@ export const KO: Textos = {
     /** `espera` llega ya escrita ("7일"). */
     nota: (meses: number, espera: string, diasParaPostular: number) =>
       `시즌은 ${meses}개월, 내 표를 다시 옮기려면 ${espera} 대기, 시즌이 시작될 때마다 새 후보 라운드가 열리고 `
-      + `후보 추천 기간은 ${diasParaPostular}일이에요.`,
+      + `후보 제안 기간은 ${diasParaPostular}일이에요.`,
     tope: (n: number) => `밀어주기는 시즌마다 지갑 하나에 최대 ${n}회예요.`,
     freno: "후보가 시즌 동안 밀어주기를 많이 받을수록 밀어주기 가격도 올라가요.",
     cierre: "운영해 보면서 조정할 거예요.",
@@ -350,17 +349,17 @@ export const KO: Textos = {
     },
     /** En qué etapa está el ranking. */
     estado: {
-      nomination: "후보 추천 중",
+      nomination: "제안 받는 중",
       curation: "큐레이션 중",
       voting: "투표 중",
       consolidated: "자리 잡음",
       archived: "보관됨",
     },
     estadoDeTemporada: { current: "진행 중", upcoming: "시작 전", closed: "종료" },
-    general: "종합",
-    familia: { etiqueta: "이 랭킹의 부문", titulo: "부문별로 보기:" },
+    general: "메인",
+    familia: { etiqueta: "이 주제의 패밀리", titulo: "부문별로 보기:" },
     regiones: {
-      etiqueta: "지역별 이 랭킹",
+      etiqueta: "이 주제의 지역별 패밀리",
       titulo: "지역별로 보기:",
       todas: "모든 지역",
       tuya: "내 지역",
@@ -368,7 +367,7 @@ export const KO: Textos = {
       hermano: (region: string) => `${region} 지역이에요. 이 지역의 표는 {todas:모든 지역}에도 더해져요.`,
       votar: {
         titulo: "내 지역에서 투표하기",
-        entrada: "여기서는 투표할 수 없어요. 이 랭킹은 각 지역의 표를 더한 거예요. 지갑마다 지역별로 한 표씩 있어요.",
+        entrada: "여기서는 투표할 수 없어요. 이 주제는 각 지역의 표를 더한 거예요. 지갑마다 지역별로 한 표씩 있어요.",
         ir: (region: string) => `${region}에서 투표하기`,
         votos: (n: number) => votos(n),
       },
@@ -407,7 +406,7 @@ export const KO: Textos = {
     },
     /** Una frase que resume el ranking, para lectores de pantalla. */
     resumen: {
-      vacio: "이 랭킹에는 아직 후보가 없어요.",
+      vacio: "이 주제에는 아직 후보가 없어요.",
       sinVotos: (historico: boolean, miembros: number) =>
         `${historico ? "역대 기록에는 아직 표가 없어요." : "이번 시즌에는 아직 아무도 투표하지 않았어요."} `
         + `후보 ${cuenta(miembros, "개")}가 모두 0표로 동점이에요.`,
@@ -425,7 +424,7 @@ export const KO: Textos = {
     dimensiones: {
       titulo: "부문별",
       resumen: (ejes: string[]) =>
-        `종합 랭킹과 각 부문(${ejes.join(", ")})에서 후보마다 표를 얼마나 차지하는지 보여 줘요. `
+        `메인 주제와 각 부문(${ejes.join(", ")})에서 후보마다 표를 얼마나 차지하는지 보여 줘요. `
         + "부문마다 투표가 따로 열려요.",
       tabla: "부문별 득표율",
     },
@@ -433,7 +432,7 @@ export const KO: Textos = {
       titulo: "시즌",
       resumen:
         "시즌이 끝나면 그 순간의 스냅샷을 해시와 함께 저장해요. 누구나 블록체인을 읽어서 다시 계산해 볼 수 있어요.",
-      tabla: "이 랭킹의 시즌",
+      tabla: "이 주제의 시즌",
       columnas: { temporada: "시즌", fechas: "기간", estado: "상태", huella: "스냅샷 해시" },
     },
   },
@@ -500,12 +499,11 @@ export const KO: Textos = {
   red: {
     titulo: "은하",
     entrada:
-      "커뮤니티는 은하, 랭킹은 항성계, 후보는 별이에요. 별은 표를 받을수록 더 밝게 빛나요. "
-      + "후보 하나가 여러 항성계에서 동시에 빛날 수도 있어요.",
+      "은하는 서로 어울리는 카테고리의 모임, 주제는 항성계, 후보는 별이에요. 별은 표를 받을수록 더 밝게 빛나요. 후보 하나가 여러 항성계에서 동시에 빛날 수도 있어요.",
     mapa: {
       titulo: "별 지도",
       resumen: (nodos: number, rankings: number, relaciones: number) =>
-        `지금은 랭킹 ${cuenta(rankings, "개")}, 찾아볼 것 ${cuenta(nodos, "개")}, 관계 ${cuenta(relaciones, "개")}가 있어요. `
+        `지금은 주제 ${cuenta(rankings, "개")}, 찾아볼 것 ${cuenta(nodos, "개")}, 관계 ${cuenta(relaciones, "개")}가 있어요. `
         + "아무거나 누르면 그쪽으로 날아가요.",
       gestos: "끌어서 움직이세요. 확대하려면 두 손가락으로 벌리거나, 버튼을 쓰거나, Ctrl을 누른 채 휠을 돌리세요.",
       controles: "지도 움직이기",
@@ -519,21 +517,21 @@ export const KO: Textos = {
       activos: "이번 주에 투표가 있었던 것",
       camino: "은하에서 지금 있는 곳",
       viendoTodo: (desde: number, hasta: number, total: number) =>
-        `커뮤니티 ${numero(total)}개 중 ${numero(desde)}~${numero(hasta)}번째와 그 주변을 보고 있어요.`,
+        `은하 ${numero(total)}개 중 ${numero(desde)}~${numero(hasta)}번째와 그 주변을 보고 있어요.`,
       viendo: (desde: number, hasta: number, total: number) =>
         `관계 ${cuenta(total, "개")} 중 ${numero(desde)}~${numero(hasta)}번째를 보고 있어요.`,
       nada: "이 조건으로 보여 줄 것이 없어요.",
       anteriores: "이전",
       siguientes: "다음",
-      abrirRanking: "이 랭킹 열기",
-      verDondeCompite: "어느 랭킹에서 몇 위인지 보기",
+      abrirRanking: "이 주제 열기",
+      verDondeCompite: "어느 주제에서 몇 위인지 보기",
       votosRecientes: (n: number) => `최근 7일 동안 ${votos(n)}`,
       enlaces: (n: number) => `관계 ${cuenta(n, "개")}`,
     },
     lista: {
       titulo: "같은 내용을 목록으로",
       resumen: "지도에 보이는 모든 것이에요. 천천히 읽거나 키보드, 스크린 리더로 쓰기 좋아요.",
-      porComunidad: "커뮤니티와 랭킹",
+      porComunidad: "은하와 주제",
       alrededor: (nombre: string) => `“${nombre}” 주변`,
     },
     /**
@@ -549,13 +547,13 @@ export const KO: Textos = {
       "se-ancla-en": "{a}: {b}{r:에 뿌리를 두고 있어요}",
       mide: "{a}: {b}{r: 기준으로 순위를 매겨요}",
       "dimension-de": "{a}: {b}{r:의 부문이에요}",
-      "de-region": "{a}: {b}{r: 지역 랭킹이에요}",
-      "de-comunidad": "{a}: {b}{r: 커뮤니티 랭킹이에요}",
+      "de-region": "{a}: {b}{r: 지역 주제예요}",
+      "de-comunidad": "{a}: {b}{r:의 일부예요}",
     },
     /** Los tipos de nodo, en la leyenda del mapa. */
     tipos: {
-      ranking: "랭킹",
-      comunidad: "커뮤니티",
+      ranking: "주제",
+      comunidad: "은하",
       categoria: "카테고리",
       dimension: "부문",
       candidato: "후보",
@@ -566,8 +564,8 @@ export const KO: Textos = {
     },
     /** Los tipos en plural, en los botones que filtran el mapa. */
     plurales: {
-      ranking: "랭킹",
-      comunidad: "커뮤니티",
+      ranking: "주제",
+      comunidad: "은하",
       categoria: "카테고리",
       dimension: "부문",
       candidato: "후보",
@@ -580,9 +578,9 @@ export const KO: Textos = {
 
   buscar: {
     caja: {
-      etiqueta: "랭킹, 후보, 커뮤니티 검색",
-      ejemplo: "랭킹, 후보, 커뮤니티를 검색해 보세요…",
-      ejemploCorto: "랭킹이나 후보…",
+      etiqueta: "주제, 후보, 카테고리 검색",
+      ejemplo: "주제, 후보, 카테고리를 검색해 보세요…",
+      ejemploCorto: "주제나 후보…",
       boton: "검색",
       sugerencias: "추천 검색어",
       cuantas: (n: number) => `추천 검색어 ${cuenta(n, "개")}. 위아래 화살표로 고르세요.`,
@@ -592,16 +590,15 @@ export const KO: Textos = {
     },
     titulo: "검색",
     entrada:
-      "랭킹, 후보, 커뮤니티, 부문을 사이트의 여섯 언어 중 어느 것으로든 찾을 수 있어요. "
-      + "초성만 써도 되고, 작은 오타도 괜찮아요.",
+      "주제, 후보, 카테고리, 부문을 사이트의 여섯 언어 중 어느 것으로든 찾을 수 있어요. 초성만 써도 되고, 작은 오타도 괜찮아요.",
     resultados: (n: number, q: string) => `“${q}” 검색 결과 ${cuenta(n, "개")}.`,
     nada: (q: string) => `“${q}”에 맞는 결과가 없어요.`,
     parecidos: (q: string) => `“${q}”와 정확히 일치하는 것이 없어요. 가장 비슷한 결과예요.`,
     verTodos: (n: number) => `${cuenta(n, "개")} 모두 보기`,
     volverATodo: "모든 결과로 돌아가기",
     verEnElMapa: "지도에서 보기",
-    prueba: "다른 단어로 검색하거나 {rankings:모든 랭킹}과 {red:은하}를 둘러보세요.",
-    rankings: "랭킹",
+    prueba: "다른 단어로 검색하거나 {rankings:모든 주제}와 {red:은하}를 둘러보세요.",
+    rankings: "주제",
     dimension: (nombre: string) => `${nombre} 부문`,
     region: (nombre: string) => `${nombre} 지역`,
     todasLasRegiones: "모든 지역",
@@ -610,7 +607,7 @@ export const KO: Textos = {
     conLugar: (puesto: number) => `{ranking} ${lugar(puesto)}`,
     sinLugar: "{ranking}에서 경쟁 중",
     votosHoy: (n: number) => `이번 시즌 ${votos(n)}`,
-    sinRanking: "아직 어느 랭킹에도 참가하지 않았어요",
+    sinRanking: "아직 어느 주제에도 참가하지 않았어요",
     enLaRed: "은하에서",
     verEnLaRed: "은하 둘러보기",
   },
@@ -747,17 +744,17 @@ export const KO: Textos = {
     },
     /** Por qué un pago no contó como voto. */
     rechazos: {
-      unknown_ranking: "목록에 없는 랭킹이에요.",
+      unknown_ranking: "목록에 없는 주제예요.",
       no_season: "지금은 열려 있는 시즌이 없어요.",
-      unknown_candidate: "이 랭킹에서 겨루는 후보가 아니에요.",
-      not_yet_member: "그 후보는 그때 아직 랭킹에 들어오지 않았어요.",
-      retired_candidate: "그 후보는 이미 랭킹에서 빠졌어요.",
+      unknown_candidate: "이 주제에서 겨루는 후보가 아니에요.",
+      not_yet_member: "그 후보는 그때 아직 주제에 들어오지 않았어요.",
+      retired_candidate: "그 후보는 이미 주제에서 빠졌어요.",
       underpaid: "결제 금액이 그 표의 비용에 못 미쳤어요.",
       same_candidate: "내 한 표가 이미 그 후보에게 있었어요.",
       cooldown: "내 한 표를 옮기기 위한 대기 시간이 아직 지나지 않았어요.",
       paid_cap: "이번 시즌 밀어주기를 이미 모두 썼어요.",
-      archived_ranking: "그 랭킹은 보관되어 더 이상 표를 받지 않아요.",
-      grouping_ranking: "그 랭킹은 각 지역의 표를 더하는 랭킹이에요. 투표는 지역별 랭킹에서 해요.",
+      archived_ranking: "그 주제는 보관되어 더 이상 표를 받지 않아요.",
+      grouping_ranking: "그 주제는 각 지역의 표를 더해요. 투표는 지역별 주제에서 해요.",
       payment_failed: "결제가 네트워크에서 실패해서 표로 세지 않았어요.",
       sanctioned_wallet: "이 지갑은 여러 사람인 척해서 퇴출되었기 때문에 표가 세지지 않아요.",
       otro: "투표 규칙에 맞지 않아서 이 결제는 표로 세지 않았어요.",
@@ -839,18 +836,18 @@ export const KO: Textos = {
     },
     /** Hasta tres temas, privados (docs/CUENTA.md). */
     gustos: {
-      titulo: "좋아하는 주제",
-      pregunta: "어떤 주제를 가장 좋아하세요?",
+      titulo: "내 관심사",
+      pregunta: "무엇을 가장 좋아하세요?",
       que: (n: number) => `${n}개까지 고를 수 있어요. 내 홈에서 먼저 나오고, 나만 볼 수 있어요.`,
       van: (n: number, tope: number) => `저장했어요: ${tope}개 중 ${n}개.`,
-      lleno: (n: number) => `벌써 ${n}개예요. 다른 주제를 고르려면 하나를 빼 주세요.`,
-      borrados: "삭제했어요. 이제 주제를 저장하지 않아요.",
-      borrar: "내 주제 삭제",
+      lleno: (n: number) => `벌써 ${n}개예요. 다른 관심사를 고르려면 하나를 빼 주세요.`,
+      borrados: "삭제했어요. 이제 관심사를 저장하지 않아요.",
+      borrar: "내 관심사 삭제",
       listo: "완료",
       saltar: "건너뛰기",
-      primero: "내 주제가 먼저 나와요. 계정에서 바꿀 수 있어요.",
+      primero: "내 관심사가 먼저 나와요. 계정에서 바꿀 수 있어요.",
       idioma: "지금 쓰는 언어도 계정에 저장돼요. 둘 다 계정에서 바꾸거나 삭제할 수 있어요.",
-      fallo: "주제를 저장하지 못했어요",
+      fallo: "관심사를 저장하지 못했어요",
     },
     /** El idioma que recuerda la cuenta. */
     idioma: {
@@ -865,7 +862,7 @@ export const KO: Textos = {
     borrar: {
       boton: "계정 삭제",
       titulo: "계정을 삭제할까요?",
-      seVa: "닉네임, 아바타, 주제, 언어, 반응, 리본, 저장된 미션 단계, 팬 랭킹의 자리가 삭제되고 모든 기기에서 로그아웃돼요.",
+      seVa: "닉네임, 아바타, 관심사, 언어, 반응, 리본, 저장된 미션 단계, 팬 랭킹의 자리가 삭제되고 모든 기기에서 로그아웃돼요.",
       imagenes: "사진과 올린 이미지도 삭제돼요.",
       votos: "표는 남아요. XRP Ledger에 기록돼 있어서 아무도 지울 수 없어요. 여기서 숨겨 두었다면 더 이상 숨겨지지 않아요.",
       mensajes: "글과 댓글은 닉네임 없이 줄인 지갑 주소와 함께 남아요. 남기고 싶지 않다면 계정을 삭제하기 전에 내려 주세요.",
@@ -972,24 +969,24 @@ export const KO: Textos = {
     titulo: "심사위원실",
     tituloHilo: "심사위원실 스레드",
     entrada:
-      "여기서는 여러분이 심사위원이에요. 후보와 새 랭킹을 제안하고, 함께 토론하고, 좋아하는 후보를 응원하세요. "
+      "여기서는 여러분이 심사위원이에요. 후보와 새 주제를 제안하고, 함께 토론하고, 좋아하는 후보를 응원하세요. "
       + "읽기는 누구나 할 수 있고, 글을 쓰려면 지갑으로 로그인하세요.",
     moderacion: "{enlace:모더레이션과 공개 기록}: 무엇을 숨겼는지, 누가 왜 결정했는지 볼 수 있어요.",
     filtros: {
       etiqueta: "스레드 종류",
       todo: "전체",
       discussion: "대화",
-      comments: "랭킹 댓글",
-      nomination: "후보 추천",
-      ranking_proposal: "랭킹 제안",
+      comments: "주제 댓글",
+      nomination: "후보 제안",
+      ranking_proposal: "주제 제안",
     },
-    tipos: { discussion: "대화", nomination: "후보 추천", ranking_proposal: "랭킹 제안", comments: "댓글" },
+    tipos: { discussion: "대화", nomination: "후보 제안", ranking_proposal: "주제 제안", comments: "댓글" },
     roles: { fan: "팬", moderator: "모더레이터", admin: "관리자" },
     /** Motivos para reportar algo. */
     motivos: {
       spam: "스팸이나 광고예요",
       abuse: "누군가를 공격하거나 괴롭혀요",
-      off_topic: "주제와 상관없어요",
+      off_topic: "여기 내용과 상관없어요",
       illegal: "불법일 수 있어요",
       rights: "권리자의 허락 없이 사용했어요",
       other: "다른 이유",
@@ -998,7 +995,7 @@ export const KO: Textos = {
     vacio: "여기에는 아직 스레드가 없어요.",
     vacioDentro: "위 버튼으로 첫 스레드를 열어 보세요.",
     fila: {
-      en: (ranking: string) => `랭킹: ${ranking}`,
+      en: (ranking: string) => `주제: ${ranking}`,
       mensajes: (n: number) => `메시지 ${cuenta(n, "개")}`,
       ultimo: (hace: string) => `마지막 메시지 ${hace}`,
       cerrado: "답글 잠김",
@@ -1008,17 +1005,17 @@ export const KO: Textos = {
       titulo: "스레드 열기",
       que: "무엇을 열까요?",
       conversacion: "대화",
-      propuesta: "새 랭킹 제안",
+      propuesta: "새 주제 제안",
       campoTitulo: "제목",
       ejemplo: "가장 무시무시한 드래곤은?",
       campoMensaje: "메시지",
-      nota: "무엇을 두고 투표할지, 어떤 후보가 들어갈지 알려 주세요. 지금은 운영팀이 이런 제안을 바탕으로 랭킹을 만들어요.",
+      nota: "무엇을 두고 투표할지, 어떤 후보가 들어갈지 알려 주세요. 지금은 운영팀이 이런 제안을 바탕으로 주제를 만들어요.",
       publicado: "스레드를 올렸어요. {ver:스레드 보기}",
       publicando: "올리는 중…",
       publicar: "스레드 올리기",
     },
     puerta: {
-      cerrado: "심사위원실은 서버가 켜지면 열려요. 그동안 랭킹을 둘러보세요.",
+      cerrado: "심사위원실은 서버가 켜지면 열려요. 그동안 주제를 둘러보세요.",
       /** `{direccion}` es la wallet, abreviada. Siempre termina en "지갑으로", que no cambia. */
       dentro: (rol: string, practica: boolean) =>
         `{direccion}${rol === "admin" ? " (관리자)" : rol === "moderator" ? " (모더레이터)" : ""}`
@@ -1028,7 +1025,7 @@ export const KO: Textos = {
       entrar: "지갑으로 로그인",
       para: {
         escribir: "글을 쓰려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
-        postular: "후보를 추천하거나 응원하려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
+        postular: "제안하거나 응원하려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
         equipo: "운영팀이라면 로그인하세요. 읽기만 할 때는 필요 없어요.",
         bandeja: "메시지를 읽으려면 관리자 지갑으로 로그인하세요.",
       },
@@ -1066,16 +1063,16 @@ export const KO: Textos = {
       bad_data: "입력 내용을 확인해 주세요. 형식이 맞지 않는 항목이 있어요.",
       no_sign: "이 지갑은 아직 심사위원실 로그인용 서명을 할 수 없어요.",
       practice_disabled: "심사위원실은 연습용 지갑을 받지 않아요. 글을 쓰려면 Xaman이 필요한데, 사이트에서는 아직 준비 중이에요. 읽기는 누구나 할 수 있어요.",
-      grouping_ranking: "이 랭킹은 각 지역의 표를 더하는 랭킹이에요. 라운드는 지역별 랭킹에서 열어요.",
+      grouping_ranking: "이 주제는 각 지역의 표를 더해요. 라운드는 지역별 주제에서 열어요.",
       translation_off: "지금은 번역을 쓸 수 없어요.",
       translation_limit: "오늘은 번역을 많이 요청했어요. 내일 다시 시도해 주세요.",
       translation_month: "이번 달 번역을 모두 썼어요. 다음 달에 다시 시도해 주세요.",
       translation_failed: "지금은 번역하지 못했어요. 잠시 후 다시 시도해 주세요.",
-      archived: "이 랭킹은 이미 작별했어요. 더 이상 댓글을 받지 않아요.",
-      comments_hidden: "팀이 검토하는 동안 이 랭킹의 댓글을 숨겼어요.",
+      archived: "이 주제는 이미 작별했어요. 더 이상 댓글을 받지 않아요.",
+      comments_hidden: "팀이 검토하는 동안 이 주제의 댓글을 숨겼어요.",
       banned: "이 지갑은 여러 사람인 척해서 퇴출되었어요. 실수라고 생각하면 문의 양식으로 알려 주세요.",
       forum_banned: "위반이 세 번 확인되어 이 지갑은 더 이상 심사위원실에 글을 쓸 수 없어요.",
-      under_review: "새 글은 팀의 승인을 기다리기 때문에 지금은 스레드나 후보 추천을 시작할 수 없어요.",
+      under_review: "새 글은 팀의 승인을 기다리기 때문에 지금은 스레드나 제안을 시작할 수 없어요.",
       single_off: "서명 한 번으로 로그인하는 기능은 아직 서버에서 준비 중이에요.",
       bad_receipt: "Xaman에서 서명을 확인하지 못했어요. 다시 시도해 주세요.",
       old_receipt: "이전 방문 때의 서명이에요. 다시 로그인해 주세요.",
@@ -1086,15 +1083,15 @@ export const KO: Textos = {
       age_set: "이미 답한 질문이에요. 답한 지 30일이 지나면 바꿀 수 있어요.",
       age_required: "먼저 계정을 마무리해 주세요. 나이가 빠져 있어요.",
       pay_age: "이 계정에서는 결제를 쓸 수 없어요. 내 한 표는 똑같이 반영돼요.",
-      too_many_tastes: "주제는 세 개까지 고를 수 있어요.",
-      bad_taste: "그 주제는 이제 카탈로그에 없어요. 페이지를 새로고침하고 다시 골라 주세요.",
+      too_many_tastes: "관심사는 세 개까지 고를 수 있어요.",
+      bad_taste: "그 항목은 이제 카탈로그에 없어요. 페이지를 새로고침하고 다시 골라 주세요.",
       nickname_length: "닉네임은 3~24자예요.",
       nickname_letters: "글자, 숫자, 띄어쓰기, 하이픈을 쓰고 글자를 하나 이상 넣어 주세요.",
       nickname_taken: "이미 있는 닉네임이거나 똑같이 읽히는 닉네임이에요. 다른 이름을 써 보세요.",
       nickname_reserved: "팀이나 유명인으로 오해받을 수 있는 닉네임이에요. 다른 이름을 써 보세요.",
       nickname_soon: "닉네임은 하루에 한 번 바꿀 수 있어요. 삭제는 언제든 할 수 있어요.",
       bad_reply: "이 글에는 더 이상 답글을 달 수 없어요.",
-      ribbon_changed: "이 랭킹의 후보가 바뀌었어요. 페이지를 새로고침하고 다시 시도하세요.",
+      ribbon_changed: "이 주제의 후보가 바뀌었어요. 페이지를 새로고침하고 다시 시도하세요.",
       votes_hidden: "voteRanking에서 내 표를 숨기고 있어요. 팬 랭킹에 나오려면 계정에서 숨기기를 꺼 주세요.",
       image_missing: "이미지를 골라 주세요.",
       image_too_big: "이미지 파일이 너무 커요. 더 가벼운 이미지를 써 보세요.",
@@ -1112,7 +1109,7 @@ export const KO: Textos = {
       images_blocked: "이 지갑으로는 이미지를 올릴 수 없어요.",
       images_busy: "이미지가 많이 들어오고 있어요. 잠시 후 다시 해 보세요.",
       images_down: "이미지 저장소가 응답하지 않아요. 잠시 후 다시 해 보세요.",
-      bad_favorite: "그 후보는 이제 이 랭킹에 없어요.",
+      bad_favorite: "그 후보는 이제 이 주제에 없어요.",
       own_post: "반응은 다른 사람이 쓴 글에만 남길 수 있어요.",
       bad_reaction: "없는 반응이에요.",
       assistant_off: "제안 도우미가 꺼져 있어요.",
@@ -1121,7 +1118,7 @@ export const KO: Textos = {
       bad_duel_date: "대결은 오늘부터 60일 안에 시작할 수 있어요.",
       duel_same: "대결에는 서로 다른 두 후보가 필요해요.",
       duel_taken: "그 기간에는 이미 대결이 있어요.",
-      duel_not_voting: "지금은 투표 중인 랭킹이 아니에요.",
+      duel_not_voting: "지금은 투표 중인 주제가 아니에요.",
       duel_over: "이미 끝난 대결이에요.",
       bad_text: "번역은 1자에서 4000자 사이여야 해요.",
       same_lang: "그 글은 이미 그 언어로 쓰여 있어요.",
@@ -1138,24 +1135,24 @@ export const KO: Textos = {
       muted: "이 지갑은 지금 심사위원실에서 일시 정지된 상태예요.",
       signature_required: "관리자는 항상 지갑으로 서명해서 로그인해요.",
       not_found: "더 이상 없거나 찾을 수 없어요.",
-      already_member: "그 후보는 이미 이 랭킹에서 겨루고 있어요.",
-      bad_community: "그 짧은 이름은 네트워크에서 이미 커뮤니티가 아닌 다른 것으로 쓰이고 있어요.",
+      already_member: "그 후보는 이미 이 주제에서 겨루고 있어요.",
+      bad_community: "그 짧은 이름은 네트워크에서 이미 은하가 아닌 다른 것으로 쓰이고 있어요.",
       bad_slug: "짧은 이름은 영문 소문자, 숫자, 하이픈으로 정해 주세요.",
       closed: "이미 마감돼서 응원이나 변경을 더 받지 않아요.",
       curating: "이 라운드의 큐레이션이 아직 끝나지 않았어요.",
-      decided: "이 후보 추천은 이미 결정됐어요.",
-      duplicate: "이번 라운드에 누군가 이미 그 이름을 추천했어요.",
-      exists: "이미 있는 랭킹이에요.",
+      decided: "이 제안은 이미 결정됐어요.",
+      duplicate: "이번 라운드에 누군가 이미 그 이름을 제안했어요.",
+      exists: "이미 있는 주제예요.",
       is_admin: "그 지갑은 서버 설정에서 관리자로 지정돼 있어요.",
       admin_only: "모더레이터의 일시 정지와 해제는 관리자만 할 수 있어요.",
       locked: "이 스레드는 답글이 잠겨 있어요.",
       no_round: "열려 있는 라운드가 없어요.",
       not_closed: "그 라운드는 아직 최종 명단이 없어요.",
-      not_nominating: "이 랭킹은 지금 후보 추천을 받지 않아요.",
+      not_nominating: "이 주제는 지금 제안을 받지 않아요.",
       not_open: "라운드가 아직 열리지 않았어요.",
       own_content: "내가 쓴 글은 신고할 수 없어요.",
-      pending: "아직 결정하지 않은 후보 추천이 남아 있어요.",
-      round_open: "이 랭킹에는 이미 열려 있는 라운드가 있어요.",
+      pending: "아직 결정하지 않은 제안이 남아 있어요.",
+      round_open: "이 주제에는 이미 열려 있는 라운드가 있어요.",
       too_few: "승인된 후보가 너무 적어서 명단을 확정할 수 없어요.",
       bad_action: "여기에는 쓸 수 없는 작업이에요.",
       bad_address: "XRPL 주소가 아닌 것 같아요.",
@@ -1163,7 +1160,7 @@ export const KO: Textos = {
       bad_decision: "결정은 승인, 합치기, 반려 중 하나예요.",
       bad_kind: "없는 스레드 종류예요.",
       bad_length: "글이 너무 짧거나 너무 길어요.",
-      bad_merge: "같은 라운드에서 아직 유효한 다른 후보 추천을 골라 주세요.",
+      bad_merge: "같은 라운드에서 아직 유효한 다른 제안을 골라 주세요.",
       bad_reason: "목록에서 사유를 골라 주세요.",
       bad_role: "모더레이터로 지정하거나 팬으로 되돌리는 것만 할 수 있어요.",
       bad_target: "메시지나 스레드만 관리하거나 신고할 수 있어요.",
@@ -1172,7 +1169,7 @@ export const KO: Textos = {
       rate_limited: "오늘 한도를 다 썼어요. 내일 다시 와 주세요.",
       chain_unavailable: "XRPL에서 내 계정을 조회하지 못했어요. 잠시 후 다시 시도해 주세요.",
       no_chain: "지금은 이 서버가 블록체인을 읽을 수 없어요.",
-      no_server: "심사위원실은 서버가 켜지면 열려요. 그동안 랭킹을 둘러보세요.",
+      no_server: "심사위원실은 서버가 켜지면 열려요. 그동안 주제를 둘러보세요.",
       bad_origin: "이 작업은 voteRanking에서만 할 수 있어요.",
       bridge_only: "심사위원실 서버가 요청을 받지 않았어요. 몇 분 뒤에 다시 시도해 주세요.",
       too_big: "보내기에는 너무 커요.",
@@ -1194,9 +1191,9 @@ export const KO: Textos = {
       gano: "이번 주 승자: {quien}",
       empate: "이번 주는 무승부로 끝났어요",
       conversar: "한쪽 편들기",
-      votar: "랭킹에서 투표하기",
+      votar: "주제에서 투표하기",
       leer: "대화 읽기",
-      nota: "이번 주에 각 후보가 랭킹에서 받은 표를 세요. 여기에 글을 써도 표가 늘지 않아요.",
+      nota: "이번 주에 각 후보가 주제에서 받은 표를 세요. 여기에 글을 써도 표가 늘지 않아요.",
       anterior: "지난 대결의 결과",
     },
     /** El aviso de que alguien te contestó, solo dentro del sitio. */
@@ -1232,8 +1229,8 @@ export const KO: Textos = {
       herramientas: "정렬과 필터",
       orden: "정렬",
       ordenes: { active: "최근 활동순", new: "최신순", replies: "글 많은 순", support: "공감 많은 순" },
-      tema: "주제",
-      todos: "모든 주제",
+      tema: "보기",
+      todos: "전체",
       personas: (n: number) => cuenta(n, "명"),
       hoy: (n: number) => `오늘 ${cuenta(n, "개")}`,
       apoyo: (n: number) => `${cuenta(n, "명")} 공감`,
@@ -1290,7 +1287,7 @@ export const KO: Textos = {
       volver: "심사위원실로 돌아가기",
       cargando: "스레드 불러오는 중…",
       migas: "현재 위치",
-      postulacion: (estado: string) => `후보 추천: ${estado}`,
+      postulacion: (estado: string) => `제안: ${estado}`,
       cerrado: "답글 잠김",
       oculto: (motivo: string) => `모더레이션으로 숨김${motivo ? `: ${motivo}` : ""}`,
       notaOculto: "이 스레드는 숨겨져 있어요. 답글을 달려면 먼저 다시 표시해야 해요.",
@@ -1394,22 +1391,22 @@ export const KO: Textos = {
       fan_work: { que: "다른 사람의 작품을 바탕으로 했어요. 지금은 들어갈 수 없어요.", como: "직접 지어낸 것이나 누구나 쓸 수 있는 아이디어를 제안해 보세요." },
       living_culture: { que: "지금도 이어지는 한 민족의 문화예요.", como: "존중하는 마음으로 이름을 불러 주세요. 운영팀도 함께 살필게요." },
       historical_person: { que: "역사 속 인물이에요.", como: "운영팀이 살펴본 뒤에 들어갈 수 있어요." },
-      sensitive_topic: { que: "많은 사람에게 민감한 주제예요.", como: "특별한 표시를 달고 들어갈 수 있어요. 표시는 운영팀이 달아요." },
-      off_topic: { que: "이 랭킹의 질문에 대한 답이 아닌 것 같아요.", como: "질문에 맞는 것을 고르거나 다른 랭킹을 제안해 보세요." },
+      sensitive_topic: { que: "많은 사람에게 민감한 내용이에요.", como: "특별한 표시를 달고 들어갈 수 있어요. 표시는 운영팀이 달아요." },
+      off_topic: { que: "이 주제의 질문에 대한 답이 아닌 것 같아요.", como: "질문에 맞는 것을 고르거나 다른 주제를 제안해 보세요." },
       unclear: { que: "무엇에 투표하는지 분명하지 않아요.", como: "정확히 무엇인지 한 문장만 더 써 주세요." },
-      unsure: { que: "이 주제는 확실하지 않아요.", como: "운영팀에서 직접 살펴볼게요." },
+      unsure: { que: "이 제안은 확실하지 않아요.", como: "운영팀에서 직접 살펴볼게요." },
       copied_work: { que: "다른 사람이 만든 글, 이미지, 음악을 써요.", como: "공식 이미지 없이 내 말로 써 보세요." },
       fake_official: { que: "공식이라고 하지만, 여기 있는 건 모두 팬의 의견이에요.", como: "‘공식’이라는 말과 누가 뒷받침한다는 말을 빼 주세요." },
       living_person: { que: "오늘날의 실제 인물은 순위에 올리지 않아요.", como: "사람 대신 작품, 아이디어, 사물을 제안해 보세요." },
       private_person: { que: "주변 사람 이야기라서 그 사람이 상처받을 수 있어요.", como: "누구도 가리키지 않는 것을 제안해 보세요." },
       investment: { que: "사람들이 돈을 투자하는 대상에는 투표하지 않아요.", como: "코인이나 회사가 아니라 그 뒤에 있는 아이디어를 제안해 보세요." },
-      party_politics: { que: "정당 정치와 선거는 다루지 않아요.", como: "정당으로 갈리지 않는 주제를 제안해 보세요." },
+      party_politics: { que: "정당 정치와 선거는 다루지 않아요.", como: "정당으로 갈리지 않는 것을 제안해 보세요." },
       living_religion: { que: "여기서는 신앙끼리 겨루지 않아요.", como: "고대 신화는 환영이에요." },
       people_group: { que: "사물과 아이디어의 순위를 정해요. 사람들의 집단은 안 돼요.", como: "어떤 지역의 음식, 풍경, 노래는 어때요?" },
-      ongoing_tragedy: { que: "지금도 사람들을 아프게 하는 일이에요.", como: "지금 벌어지는 비극을 건드리지 않는 주제를 제안해 보세요." },
+      ongoing_tragedy: { que: "지금도 사람들을 아프게 하는 일이에요.", como: "지금 벌어지는 비극을 건드리지 않는 것을 제안해 보세요." },
       health_advice: { que: "누군가 결과를 따라 하다가 다칠 수 있어요.", como: "건강에 관한 궁금증은 의료를 잘 아는 사람에게 물어보세요." },
       self_harm: { que: "이건 투표할 수 없지만, 당신은 우리에게 소중해요.", como: "힘든 시간을 보내고 있다면 오늘 믿을 수 있는 사람과 이야기하거나, 사는 나라의 상담 전화나 긴급 번호로 전화해 주세요." },
-      prohibited: { que: "이 주제는 voteRanking에서 다루지 않아요.", como: "누구나 즐길 수 있는 것을 제안해 보세요." },
+      prohibited: { que: "이 내용은 voteRanking에서 다루지 않아요.", como: "누구나 즐길 수 있는 것을 제안해 보세요." },
     },
     peticiones: {
       titulo: "사람에게 확인을 부탁한 제안",
@@ -1425,7 +1422,7 @@ export const KO: Textos = {
       nadieEspera: "답을 기다리는 사람이 없어요.",
       notas: "올라간 제안에 대한 메모",
       sinNotas: "볼 메모가 없어요.",
-      ranking: "새 랭킹: {que}",
+      ranking: "새 주제: {que}",
       candidato: "{ranking}의 후보: {que}",
       autor: "쓴 사람: {autor}",
       antes: (titulo: string) => `고친 버전을 골랐어요. 원래 글: ${titulo}`,
@@ -1447,25 +1444,25 @@ export const KO: Textos = {
     },
     /** Qué le dice la página a un fan sobre la ronda, en una frase. */
     frase: {
-      proxima: (fecha: string) => `새 후보를 추천하는 다음 라운드는 ${fecha}에 열려요.`,
-      sinRonda: "지금은 후보를 추천할 라운드가 없어요.",
+      proxima: (fecha: string) => `새 후보를 제안하는 다음 라운드는 ${fecha}에 열려요.`,
+      sinRonda: "지금은 후보를 제안할 라운드가 없어요.",
       abre: (fecha: string) => `라운드는 ${fecha}에 열려요.`,
       /** `falta` llega ya escrito: "3일" o "하루 미만". */
-      postular: (falta: string) => `지금 후보를 추천할 수 있어요. 마감까지 ${falta} 남았어요.`,
+      postular: (falta: string) => `지금 후보를 제안할 수 있어요. 마감까지 ${falta} 남았어요.`,
       porCerrar: "운영팀이 곧 최종 명단을 확정해요.",
       curando: (falta: string) =>
-        `운영팀이 후보 추천을 검토하고 있어요. 최종 명단 확정까지 ${falta} 남았어요.`,
+        `운영팀이 제안을 검토하고 있어요. 최종 명단 확정까지 ${falta} 남았어요.`,
       cerrada: "이 라운드의 최종 명단은 이미 확정됐어요.",
     },
-    postulaciones: "이번 라운드의 후보 추천",
-    nadie: "아직 아무도 추천하지 않았어요.",
-    primera: "첫 번째로 추천해 보세요.",
+    postulaciones: "이번 라운드의 제안",
+    nadie: "아직 제안이 없어요.",
+    primera: "첫 번째로 제안해 보세요.",
     nota: (etapa: string, diasParaPostular: number, diasParaCurar: number) =>
-      `단계: ${etapa}. 임시 일정: 후보 추천 ${diasParaPostular}일, 큐레이션 ${diasParaCurar}일. `
-      + "운영해 보면서 조정해요. 후보 추천과 응원은 무료이고 블록체인에 올라가지 않아요.",
+      `단계: ${etapa}. 임시 일정: 후보 제안 ${diasParaPostular}일, 큐레이션 ${diasParaCurar}일. `
+      + "운영해 보면서 조정해요. 제안과 응원은 무료이고 블록체인에 올라가지 않아요.",
     cinta: {
       etiqueta: (ronda: number, avance: number) => `${ronda}라운드: 전체 일정의 ${avance}% 진행`,
-      postular: "후보 추천",
+      postular: "제안",
       curar: "큐레이션",
       hasta: (fecha: string) => `${fecha}까지`,
       listaFinal: "최종 명단",
@@ -1474,7 +1471,7 @@ export const KO: Textos = {
     estados: {
       pending: "결정 전",
       approved: "승인",
-      merged: "다른 추천과 합침",
+      merged: "다른 제안과 합침",
       rejected: "반려",
       withdrawn: "철회",
     },
@@ -1483,13 +1480,13 @@ export const KO: Textos = {
       apoyas: "응원 중",
       apoyar: "응원하기",
       motivoDelEquipo: (motivo: string) => `운영팀의 사유: ${motivo}`,
-      retirar: "내 추천 철회하기",
-      confirmarRetiro: (nombre: string) => `${nombre} 후보 추천을 철회할까요?`,
-      oculta: "모더레이터가 숨긴 후보 추천",
+      retirar: "내 제안 철회하기",
+      confirmarRetiro: (nombre: string) => `${nombre} 제안을 철회할까요?`,
+      oculta: "모더레이터가 숨긴 제안",
     },
     curar: {
       aprobar: "승인하기",
-      juntarCon: "다른 추천과 합치기",
+      juntarCon: "다른 제안과 합치기",
       juntar: "합치기",
       rechazar: "반려하기",
       slug: "후보의 짧은 이름 (표에 기록되고, 나중에 바꿀 수 없어요)",
@@ -1497,15 +1494,15 @@ export const KO: Textos = {
       motivo: "사유 (공개돼요)",
       cancelar: "취소",
       slugMalo: "짧은 이름에는 영문 소문자, 숫자, 하이픈만 쓸 수 있어요.",
-      eligeCual: "어느 추천과 합칠지 골라 주세요.",
+      eligeCual: "어느 제안과 합칠지 골라 주세요.",
     },
     postular: {
-      titulo: "후보 추천하기",
+      titulo: "후보 제안하기",
       nombre: "이름",
-      porQue: "이 랭킹에 들어가야 하는 이유",
-      nota: "추천하면 이야기를 나눌 스레드가 열려요. 추천과 동시에 응원도 하게 돼요.",
-      postulando: "추천하는 중…",
-      postular: "추천하기",
+      porQue: "이 주제에 들어가야 하는 이유",
+      nota: "제안하면 이야기를 나눌 스레드가 열려요. 제안과 동시에 응원도 하게 돼요.",
+      postulando: "제안하는 중…",
+      postular: "제안하기",
     },
     cierre: {
       fuerte: "큐레이션이 끝났어요.",
@@ -1546,7 +1543,7 @@ export const KO: Textos = {
     traducciones: {
       tituloDePagina: "카탈로그 번역",
       titulo: "카탈로그 번역",
-      entrada: "랭킹 질문과 네트워크 이름은 스페인어로 쓰여 있어요. 여기서 스태프가 언어별 번역을 검토해요. 검토하지 않은 번역은 사이트에 자동 번역으로 표시돼요.",
+      entrada: "주제 질문과 네트워크 이름은 스페인어로 쓰여 있어요. 여기서 스태프가 언어별 번역을 검토해요. 검토하지 않은 번역은 사이트에 자동 번역으로 표시돼요.",
       soloStaff: "번역 검토는 스태프만 할 수 있어요.",
       idioma: "언어",
       filtro: "보기",
@@ -1591,11 +1588,11 @@ export const KO: Textos = {
         set_role: "{que} 역할 변경",
         mute: "{que} 일시 정지",
         unmute: "{que} 일시 정지 해제",
-        ranking_created: "랭킹 생성: {que}",
+        ranking_created: "주제 생성: {que}",
         round_opened: "라운드 시작: {que}",
-        nomination_approved: "후보 추천 승인: {que}",
-        nomination_merged: "후보 추천 합침: {que}",
-        nomination_rejected: "후보 추천 반려: {que}",
+        nomination_approved: "제안 승인: {que}",
+        nomination_merged: "제안 합침: {que}",
+        nomination_rejected: "제안 반려: {que}",
         round_closed: "명단 확정: {que}",
         list_anchored: "XRPL에 해시 게시: {que}",
         translation_saved: "{que} 검토",
@@ -1618,8 +1615,8 @@ export const KO: Textos = {
         post: "메시지",
         thread: "스레드",
         member: "지갑",
-        ranking: "랭킹",
-        nomination: "후보 추천",
+        ranking: "주제",
+        nomination: "제안",
         wallet: "지갑 그룹",
         image: "팬 이미지",
         proposal: "제안",
@@ -1650,7 +1647,7 @@ export const KO: Textos = {
       vacio: "살펴볼 신호가 없어요.",
       /** `{que}` llega como pieza. */
       tipos: {
-        ranking: "랭킹: {que}", candidate: "후보: {que}", thread: "스레드: {que}", post: "메시지: {que}", image: "이미지: {que}",
+        ranking: "주제: {que}", candidate: "후보: {que}", thread: "스레드: {que}", post: "메시지: {que}", image: "이미지: {que}",
       },
       personas: (n: number, dia: number, hora: number) => `${cuenta(n, "명")}: 지난 24시간 ${cuenta(dia, "명")}, 지난 1시간 ${cuenta(hora, "명")}`,
       sinCuenta: (n: number) => `계정 없음 ${cuenta(n, "명")} (하루에 한 번씩 세요)`,
@@ -1696,8 +1693,8 @@ export const KO: Textos = {
     admin: "관리자 도구",
     duelo: {
       titulo: "이번 주의 대결",
-      nota: "한 랭킹의 두 후보가 7일 동안 겨루고, 대화는 심사위원실 맨 위에 고정돼요. 끝나면 결과를 알려 줘요.",
-      ranking: "랭킹",
+      nota: "한 주제의 두 후보가 7일 동안 겨루고, 대화는 심사위원실 맨 위에 고정돼요. 끝나면 결과를 알려 줘요.",
+      ranking: "주제",
       elige: "하나를 고르세요",
       primero: "첫 번째 후보",
       segundo: "두 번째 후보",
@@ -1710,27 +1707,26 @@ export const KO: Textos = {
       preparados: "준비된 대결",
       ninguno: "준비된 대결이 없어요.",
       cuando: "{desde}부터 {hasta}까지",
-      noAbre: "시작되지 않아요. 랭킹이 보관됐거나 두 후보 중 하나가 빠졌어요.",
+      noAbre: "시작되지 않아요. 주제가 보관됐거나 두 후보 중 하나가 빠졌어요.",
       motivo: "취소하는 이유",
       cancelar: "대결 취소하기",
     },
     ranking: {
-      titulo: "랭킹 만들기",
+      titulo: "주제 만들기",
       nota:
-        "만들면 창립 라운드가 열려요. 후보 추천 14일, 큐레이션 7일이에요 (임시). "
-        + "짧은 이름은 표에 기록되기 때문에 나중에 바꿀 수 없어요.",
-      comunidad: "커뮤니티",
+        "만들면 창립 라운드가 열려요. 후보 제안 14일, 큐레이션 7일이에요 (임시). 짧은 이름은 표에 기록되기 때문에 나중에 바꿀 수 없어요.",
+      comunidad: "은하",
       comunidadEjemplo: "드래곤",
-      comunidadCorta: "커뮤니티의 짧은 이름",
+      comunidadCorta: "은하의 짧은 이름",
       comunidadCortaEjemplo: "dragons",
-      pregunta: "랭킹의 질문",
+      pregunta: "주제의 질문",
       preguntaEjemplo: "가장 무시무시한 드래곤은?",
-      corto: "랭킹의 짧은 이름",
+      corto: "주제의 짧은 이름",
       cortoEjemplo: "most-feared",
       descripcion: "설명 (선택)",
-      crear: "만들고 후보 추천 열기",
-      comunidadMala: "커뮤니티에는 영문 소문자, 숫자, 하이픈으로 된 짧은 이름이 필요해요.",
-      rankingMalo: "랭킹에는 영문 소문자, 숫자, 하이픈으로 된 짧은 이름이 필요해요.",
+      crear: "만들고 제안 받기",
+      comunidadMala: "은하에는 영문 소문자, 숫자, 하이픈으로 된 짧은 이름이 필요해요.",
+      rankingMalo: "주제에는 영문 소문자, 숫자, 하이픈으로 된 짧은 이름이 필요해요.",
     },
     nombrar: {
       titulo: "모더레이터 지정",
@@ -1741,7 +1737,7 @@ export const KO: Textos = {
     },
     pausa: {
       titulo: "지갑 일시 정지",
-      nota: "일시 정지 동안에는 글쓰기, 후보 추천, 신고를 할 수 없고, 모더레이터라면 관리도 할 수 없어요. 읽기는 할 수 있어요. 모더레이터는 관리자만 일시 정지할 수 있어요.",
+      nota: "일시 정지 동안에는 글쓰기, 제안, 신고를 할 수 없고, 모더레이터라면 관리도 할 수 없어요. 읽기는 할 수 있어요. 모더레이터는 관리자만 일시 정지할 수 있어요.",
       wallet: "지갑",
       dias: "일수 (0이면 일시 정지 해제)",
       motivo: "사유 (공개돼요)",
@@ -1848,7 +1844,7 @@ export const KO: Textos = {
     voto: {
       titulo: "첫 투표",
       lista: [
-        "voteRanking에서 랭킹을 열고, 좋아하는 후보 옆의 {b:투표하기}를 누르세요.",
+        "voteRanking에서 주제를 열고, 좋아하는 후보 옆의 {b:투표하기}를 누르세요.",
         "{b:Xaman 연결하기}를 누르세요. 컴퓨터에서는 QR 코드가 나오니 Xaman으로 찍으세요. 휴대폰에서는 페이지에서 Xaman이 열려요.",
         "{b:…에 내 한 표 주기}를 고르세요. 내 한 표에는 가격이 없어요.",
         "Xaman이 서명할 내용을 보여 줘요. 두 가지를 확인하세요. {b:XRPL Testnet}이라고 적혀 있는지, "
@@ -1874,7 +1870,7 @@ export const KO: Textos = {
         {
           pregunta: "투표하는 데 돈이 드나요?",
           respuesta:
-            "랭킹마다 시즌에 한 표가 있어요. 가격이 없고 옮길 수 있어요. 더 주는 표는 밀어주기라고 하고, 돈으로서 가치가 없는 "
+            "주제마다 시즌에 한 표가 있어요. 가격이 없고 옮길 수 있어요. 더 주는 표는 밀어주기라고 하고, 돈으로서 가치가 없는 "
             + "테스트용 XRP로 내요. 한 표는 누구에게 투표하는지 적힌 메모가 붙은 Testnet의 아주 작은 결제예요. "
             + "그래서 누구나 표를 셀 수 있어요.",
         },
@@ -1913,7 +1909,7 @@ export const KO: Textos = {
       titulo: "궁금한가요? 어떻게 돌아가는지 알아보세요",
       texto: "XRPL에는 {glosario:블록체인 용어집}과 {curso:기초 강좌}가 있어요(영어). {explorador:Testnet 탐색기}를 열면 결제가 기록되는 모습도 볼 수 있어요.",
     },
-    verRankings: "랭킹 보기",
+    verRankings: "주제 보기",
   },
 
   /** La página de muestra de la identidad "Verbena". */
@@ -1978,7 +1974,7 @@ export const KO: Textos = {
         muchoPeso: "무게가 많이 실린 표",
         cuentaAtras: "카운트다운",
         ultimoPaso: "카운트다운의 마지막 걸음",
-        despedida: "주제의 작별",
+        despedida: "카테고리의 작별",
         gracias: "응원에 대한 감사",
       },
       fiesta: "축제 전체 보기",
@@ -2272,9 +2268,9 @@ export const KO: Textos = {
     siguiente: {
       titulo: "계속 투표하기",
       motivos: {
-        tema: "이 주제 안에서 좋아하는 후보를 골라 보세요",
-        dimension: "같은 랭킹을 다른 시선으로",
-        region: "같은 랭킹의 다른 지역: 거기에도 내 표가 하나 더 있어요",
+        tema: "이 카테고리 안에서 좋아하는 후보를 골라 보세요",
+        dimension: "같은 패밀리의 다른 부문",
+        region: "같은 패밀리의 다른 지역: 거기에도 내 표가 하나 더 있어요",
         tendencia: (recientes: number) => (recientes > 0
           ? `인기 급상승: 이번 주 ${votos(recientes)}`
           : "이번 주 인기 급상승"),
@@ -2284,13 +2280,13 @@ export const KO: Textos = {
     },
     conversacion: {
       titulo: "대화",
-      entrada: "이 랭킹에 대해 커뮤니티가 심사위원실에서 나누는 이야기예요.",
-      vacia: "아직 이 랭킹에 대한 대화가 없어요. 첫 대화를 열어 보세요.",
+      entrada: "이 주제에 대해 커뮤니티가 심사위원실에서 나누는 이야기예요.",
+      vacia: "아직 이 주제에 대한 대화가 없어요. 첫 대화를 열어 보세요.",
       ver: "심사위원실에서 대화 보기",
       abrir: "대화 시작하기",
       sobre: "{ranking} 관련 스레드.",
       todo: "심사위원실 전체 보기",
-      ligado: "새 스레드는 이 랭킹에 연결돼요.",
+      ligado: "새 스레드는 이 주제에 연결돼요.",
     },
     misVotos: {
       sancionada: "이 지갑은 여러 사람인 척해서 퇴출되었기 때문에 표가 세지지 않아요.",
@@ -2406,7 +2402,7 @@ export const KO: Textos = {
       dePractica: (monto: string) => `${monto} 연습 응원이었어요. 블록체인에는 아무것도 전송되지 않았어요.`,
       ver: "Testnet에서 트랜잭션 보기",
       otraVez: "다시 응원하기",
-      volver: "랭킹 보러 가기",
+      volver: "주제 보러 가기",
     },
     saber: {
       titulo: "알아 두세요",
@@ -2432,7 +2428,7 @@ export const KO: Textos = {
     otras: {
       titulo: "다른 응원 방법",
       texto: "지금은 Testnet의 XRP로 응원해요. 앞으로 다른 암호화폐와 결제 수단도 추가하려고 해요.",
-      sinPagar: "돈을 내지 않고도 응원할 수 있어요. 투표하고, 심사위원실에서 랭킹을 제안하고, 좋아하는 것을 공유해 보세요.",
+      sinPagar: "돈을 내지 않고도 응원할 수 있어요. 투표하고, 심사위원실에서 주제를 제안하고, 좋아하는 것을 공유해 보세요.",
       votar: "투표하러 가기",
       foro: "심사위원실로 가기",
     },
@@ -2467,16 +2463,16 @@ export const KO: Textos = {
     entrada: "와 주셔서 고마워요! 누구보다 먼저 voteRanking을 써 보는 몇 안 되는 팬 중 한 분이에요. 모든 것이 XRPL 테스트넷에서 돌아가요. 투표는 진짜 기록이지만 XRP는 가치가 없는 테스트용 돈이에요.",
     probarTitulo: "써 볼 것",
     probar: [
-      "관심 있는 랭킹을 골라 내 한 표를 던져 보세요. 나중에 옮길 수 있어요.",
+      "관심 있는 주제를 골라 내 한 표를 던져 보세요. 나중에 옮길 수 있어요.",
       "지갑에 테스트용 XRP를 받아 밀어주기를 더해 보세요. 할 때마다 조금씩 비싸져요.",
-      "랭킹에 댓글을 남기거나 심사위원실에 주제를 열어 보세요.",
-      "마음에 드는 랭킹을 누군가에게 공유해 보세요.",
+      "주제에 댓글을 남기거나 심사위원실에 대화를 열어 보세요.",
+      "마음에 드는 주제를 누군가에게 공유해 보세요.",
     ],
     avisarTitulo: "고장 난 곳을 알려 주세요",
     avisar: "무언가 안 되거나, 헷갈리거나, 느리면 {contacto:문의하기}에서 “문제가 있어요”를 골라 보내 주세요. 화면에 접수 번호가 보여요.",
     medirTitulo: "방문을 세어도 될까요?",
     medir: "무엇이 잘되고 무엇이 아닌지 알 수 있어요. 결정은 여러분이 하고, {privacidad:개인정보 페이지}에서 언제든 바꿀 수 있어요.",
-    empezar: "랭킹으로 가기",
+    empezar: "주제로 가기",
     guia: "먼저 지갑 준비하기",
   },
   contacto: {
@@ -2489,7 +2485,7 @@ export const KO: Textos = {
     },
     antes: {
       titulo: "쓰기 전에",
-      foro: "아이디어, 의견, 새 랭킹 제안은 {enlace:심사위원실}에 올려 주세요.",
+      foro: "아이디어, 의견, 새 주제 제안은 {enlace:심사위원실}에 올려 주세요.",
       seguridad: "보안 문제는 비공개로 알려 주세요: {enlace:알리는 방법}.",
     },
     formulario: {
@@ -2514,7 +2510,7 @@ export const KO: Textos = {
       correoAyuda: "답장할 때만 써요. 공개되지 않아요.",
       contenido: "어떤 콘텐츠인가요?",
       contenidoAyuda:
-        "링크, 또는 랭킹 이름과 후보 이름을 적어 주세요. 권리자라면 어떤 작품인지 메시지에 적어 주세요.",
+        "링크, 또는 주제 이름과 후보 이름을 적어 주세요. 권리자라면 어떤 작품인지 메시지에 적어 주세요.",
       mensaje: "메시지",
       faltan: (n: number) => `조금 더 자세히 적어 주세요. ${cuenta(n, "자")} 정도 더 필요해요.`,
       suficiente: "이 정도면 충분해요. 원하면 더 자세히 적어도 돼요.",
@@ -2554,7 +2550,7 @@ export const KO: Textos = {
       bad_reason: "무엇에 대한 문의인지 골라 주세요.",
       bad_name: "이름을 2~80자로 적어 주세요.",
       bad_email: "이메일 주소 같지 않아요. 확인해 주세요.",
-      bad_content: "어떤 콘텐츠를 내려야 하는지 알려 주세요. 링크나, 랭킹과 후보 이름을 적어 주세요.",
+      bad_content: "어떤 콘텐츠를 내려야 하는지 알려 주세요. 링크나, 주제와 후보 이름을 적어 주세요.",
       too_short: "조금 더 자세히 적어 주세요. 메시지에 내용이 더 필요해요.",
       too_long: "메시지가 너무 길어요. 최대 4,000자예요.",
       not_confirmed: "메시지가 사실임을 확인하는 칸에 체크해 주세요.",
@@ -2585,7 +2581,7 @@ export const KO: Textos = {
     boton: "신고",
     enviado: "보냄",
     /** Para el lector de pantalla: qué se reporta, cuando no es un candidato con nombre. */
-    esteRanking: "이 랭킹",
+    esteRanking: "이 주제",
     /** El reporte del foro que pide un motivo, para que no se confunda con el de un toque. */
     conMotivo: "사유와 함께 신고",
     contacto: "답변이 필요하세요? {contacto:문의해 주세요}.",
@@ -2594,7 +2590,7 @@ export const KO: Textos = {
   /** 랭킹마다 달리는 댓글 (docs/COMENTARIOS.md). 포럼 안에 있고 똑같이 관리돼요. */
   comentarios: {
     titulo: "댓글",
-    entrada: "이 랭킹에 대한 팬들의 이야기예요. 친절하게 써 주세요. 팀이 관리해요.",
+    entrada: "이 주제에 대한 팬들의 이야기예요. 친절하게 써 주세요. 팀이 관리해요.",
     vacia: "아직 댓글이 없어요. 첫 댓글을 남겨 보세요.",
     cuenta: (n: number) => `댓글 ${numero(n)}개`,
     campo: "내 댓글",
@@ -2604,9 +2600,9 @@ export const KO: Textos = {
     publicar: "댓글 달기",
     publicando: "올리는 중…",
     publicado: "댓글을 올렸어요.",
-    cerrados: "팀이 이 랭킹의 댓글을 잠시 닫았어요. 지금까지의 댓글은 그대로 있어요.",
-    ocultos: "팀이 검토하는 동안 이 랭킹의 댓글을 숨겼어요.",
-    despedida: "이 랭킹은 작별했어요. 더 이상 댓글을 받지 않아요.",
+    cerrados: "팀이 이 주제의 댓글을 잠시 닫았어요. 지금까지의 댓글은 그대로 있어요.",
+    ocultos: "팀이 검토하는 동안 이 주제의 댓글을 숨겼어요.",
+    despedida: "이 주제는 작별했어요. 더 이상 댓글을 받지 않아요.",
     anteriores: "이전 댓글 보기",
     cargando: "댓글을 불러오는 중…",
     compartir: "공유",
@@ -2623,7 +2619,7 @@ export const KO: Textos = {
       tituloDeRespaldo: "댓글",
       titulo: (titulo: string) => `${titulo}에 달린 댓글`,
       dijo: "팬의 댓글",
-      ver: "랭킹 보고 댓글 달기",
+      ver: "주제 보고 댓글 달기",
       imagen: "공유용 이미지: {descargar:다운로드}",
       alt: (titulo: string) => `${titulo}에 달린 댓글 카드`,
       pie: "voteRanking에서 댓글 달고 투표하기",
@@ -2640,16 +2636,16 @@ export const KO: Textos = {
     ramas: { root: "시작", explore: "탐험하기", back: "최애 응원하기", community: "함께 만들기", return: "다시 오기" },
     piezas: {
       evolve: { nombre: "진화하기", objeto: "아기 고양이", como: "투표할 때마다 자라요." },
-      arrive: { nombre: "도착하기", objeto: "산", como: "아직 투표하지 않은 랭킹에 투표해 보세요." },
-      complete: { nombre: "완성하기", objeto: "두루마리", como: "한 커뮤니티의 모든 랭킹에 투표해 보세요." },
-      open: { nombre: "열기", objeto: "금고", como: "여러 커뮤니티에서 투표해 보세요." },
+      arrive: { nombre: "도착하기", objeto: "산", como: "아직 투표하지 않은 주제에 투표해 보세요." },
+      complete: { nombre: "완성하기", objeto: "두루마리", como: "한 은하의 모든 주제에 투표해 보세요." },
+      open: { nombre: "열기", objeto: "금고", como: "여러 은하에서 투표해 보세요." },
       climb: { nombre: "오르기", objeto: "기차", como: "투표한 후보의 순위가 오르는 걸 지켜보세요." },
-      repair: { nombre: "고치기", objeto: "명판", como: "랭킹에서 표가 가장 적은 후보를 응원해 보세요." },
-      build: { nombre: "짓기", objeto: "다리", como: "한 주제의 여러 면에 투표해 보세요. 최고, 가장 빠른, 가장 우아한 것까지요." },
+      repair: { nombre: "고치기", objeto: "명판", como: "주제에서 표가 가장 적은 후보를 응원해 보세요." },
+      build: { nombre: "짓기", objeto: "다리", como: "한 패밀리의 여러 부문에 투표해 보세요. 최고, 가장 빠른, 가장 우아한 것까지요." },
       sculpt: { nombre: "조각하기", objeto: "돌덩이", como: "아직 만들고 있는 도구와 함께 나중에 찾아와요." },
       distill: { nombre: "증류하기", objeto: "향수", como: "심사위원실에서 다른 팬들이 지지하는 글을 써 보세요." },
       help: { nombre: "돕기", objeto: "수레", como: "심사위원실에 새로 온 사람에게 답글을 남겨 보세요." },
-      design: { nombre: "설계하기", objeto: "제도판", como: "후보를 추천하고 승인을 받아 보세요." },
+      design: { nombre: "설계하기", objeto: "제도판", como: "후보를 제안하고 승인을 받아 보세요." },
       fill: { nombre: "채우기", objeto: "나무통", como: "다른 주에 다시 와서 투표하거나 이야기해 보세요." },
       cook: { nombre: "요리하기", objeto: "가스레인지", como: "시즌의 첫 주나 마지막 주에 참여해 보세요." },
     },
@@ -2699,8 +2695,8 @@ export const KO: Textos = {
       dibujos: "모든 조각은 연필 스케치로 시작합니다. 무엇이 되는지, 몇 번 변하는지는 비밀이고, 똑같이 자라는 조각은 없습니다. 조각마다 고유한 멜로디가 있고, 조각과 함께 자랍니다.",
     },
     sellos: {
-      titulo: "내 랭킹 도장",
-      entrada: "투표한 랭킹마다 하나씩, 내 최애와 함께 남아요.",
+      titulo: "내 주제 도장",
+      entrada: "투표한 주제마다 하나씩, 내 최애와 함께 남아요.",
       favorito: "내 최애: {nombre}",
     },
     temporadas: {
@@ -2708,7 +2704,7 @@ export const KO: Textos = {
       entrada: "시즌이 끝나면 그 시즌의 인장과, 바로 공유할 수 있는 선반 전체 이미지를 받아요.",
       primero: "첫 인장은 이번 시즌이 끝나면 도착해요: {fecha}",
       sello: (n: number) => `시즌 ${n}`,
-      detalle: (rankings: number, v: number) => `랭킹 ${numero(rankings)}개에 ${votos(v)}`,
+      detalle: (rankings: number, v: number) => `주제 ${numero(rankings)}개에 ${votos(v)}`,
       compartir: (n: number) => `시즌 ${n} 선반 공유하기`,
       miEstanteria: "내 선반",
     },
@@ -2729,7 +2725,7 @@ export const KO: Textos = {
     practica: "연습 투표로는 조각이 자라지 않아요. 실제 투표로 자랍니다.",
     frase: {
       campo: (nombre: string) => `${nombre}에게 한마디`,
-      ayuda: "이 랭킹의 댓글에 닉네임과 함께 표시됩니다.",
+      ayuda: "이 주제의 댓글에 닉네임과 함께 표시됩니다.",
       oculto: "voteRanking에서 내 투표는 숨겨져 있지만, 이 댓글은 공개됩니다.",
       publicar: "올리기",
       publicando: "올리는 중…",
@@ -2817,7 +2813,7 @@ export const KO: Textos = {
   },
   cinta: {
     titulo: "나의 Ranking Ribbon",
-    entrada: "이 랭킹을 내 순서대로 놓아 보세요. 왼쪽이 가장 좋은 자리예요. 리본은 나에게만 보이고, 비용이 없으며, 투표로 세지 않아요.",
+    entrada: "이 주제의 후보를 내 순서대로 놓아 보세요. 왼쪽이 가장 좋은 자리예요. 리본은 나에게만 보이고, 비용이 없으며, 투표로 세지 않아요.",
     buscar: "조각 찾기",
     noHay: "그 이름의 조각이 없어요.",
     mejor: "최고",
@@ -2862,7 +2858,7 @@ export const KO: Textos = {
       otraVez: "다시 시도",
     },
     dos: {
-      titulo: "이 랭킹의 리본이 두 개 있어요. 어느 것을 남길까요?",
+      titulo: "이 주제의 리본이 두 개 있어요. 어느 것을 남길까요?",
       navegador: "이 브라우저의 리본",
       cuenta: "내 계정의 리본",
     },
@@ -2891,20 +2887,20 @@ export const KO: Textos = {
   historico: {
     titulo: "아카이브",
     enlace: "아카이브",
-    descripcion: "모든 랭킹의 시즌별 결과예요. 최종 순위, 표 수, 참여한 팬 수를 볼 수 있어요.",
-    entrada: "각 랭킹의 시즌이 어떻게 끝났는지, 그리고 이미 작별한 랭킹을 볼 수 있어요.",
+    descripcion: "모든 주제의 시즌별 결과예요. 최종 순위, 표 수, 참여한 팬 수를 볼 수 있어요.",
+    entrada: "각 주제의 시즌이 어떻게 끝났는지, 그리고 이미 작별한 주제를 볼 수 있어요.",
     vacio: {
       titulo: "아직 끝난 시즌이 없어요",
       cierra: (n: number) => `시즌 ${n} 종료: {fecha}.`,
-      guarda: "그날 각 랭킹의 최종 순위와 표 수, 참여한 팬 수가 여기에 남아요.",
-      votar: "그동안 {rankings:랭킹에서 투표}해 보세요. 고른 후보가 그 결과에 반영돼요.",
+      guarda: "그날 각 주제의 최종 랭킹과 표 수, 참여한 팬 수가 여기에 남아요.",
+      votar: "그동안 {rankings:주제에서 투표}해 보세요. 고른 후보가 그 결과에 반영돼요.",
     },
     enCurso: (n: number, rankings: number, total: number) =>
-      `시즌 ${n} 진행 중: 랭킹 ${cuenta(rankings, "개")}, 지금까지 ${votos(total)}.`,
+      `시즌 ${n} 진행 중: 주제 ${cuenta(rankings, "개")}, 지금까지 ${votos(total)}.`,
     temporadas: "시즌",
     temporada: (n: number) => `시즌 ${n}`,
-    tema: "주제",
-    todosLosTemas: "모든 주제",
+    tema: "보기",
+    todosLosTemas: "전체",
     filtrar: "필터 적용",
     vida: "{ranking}의 끝난 시즌 전체예요.",
     verTodo: "아카이브 전체 보기",
@@ -2925,15 +2921,15 @@ export const KO: Textos = {
     siguientes: "다음",
     anteriores: "이전",
     archivados: {
-      titulo: "보관된 랭킹",
+      titulo: "보관된 주제",
       entrada: "더 이상 투표할 수 없지만, 기록은 언제나 열려 있어요.",
-      ninguno: "아직 작별한 랭킹이 없어요.",
+      ninguno: "아직 작별한 주제가 없어요.",
       desde: "작별한 날: {fecha}",
       lider: "역대 1위: {nombre}",
       sinVotos: "표 없이 작별했어요",
     },
-    deEsteRanking: "아카이브에서 이 랭킹 보기",
-    yaNoSeVota: "이 랭킹은 이미 작별해서 더 이상 투표할 수 없어요. {pasadas:시즌별 결과 보기}.",
+    deEsteRanking: "아카이브에서 이 주제 보기",
+    yaNoSeVota: "이 주제는 이미 작별해서 더 이상 투표할 수 없어요. {pasadas:시즌별 결과 보기}.",
   },
 
   teatro: {
@@ -3033,15 +3029,15 @@ export const KO: Textos = {
   todos: {
     titulo: "모두의 리본",
     entrada: "사이트의 모든 후보를 리본 하나에 모았어요. 왼쪽일수록 순위가 높아요.",
-    regla: "순위는 각 후보가 자기 랭킹에서 받은 표의 비율로 정해요. 그래서 사람이 많은 랭킹이라고 유리하지 않아요.",
-    minimo: (n: number) => `랭킹에 표가 ${numero(n)}표 모여야 후보의 순위가 정해져요.`,
-    podioVacio: (n: number) => `시상대가 아직 비어 있어요. 랭킹에 표가 ${numero(n)}표 모이면 후보의 순위가 정해져요.`,
+    regla: "순위는 각 후보가 자기 주제에서 받은 표의 비율로 정해요. 그래서 사람이 많은 주제라고 유리하지 않아요.",
+    minimo: (n: number) => `주제에 표가 ${numero(n)}표 모여야 후보의 순위가 정해져요.`,
+    podioVacio: (n: number) => `시상대가 아직 비어 있어요. 주제에 표가 ${numero(n)}표 모이면 후보의 순위가 정해져요.`,
     noEsVoto: "보기만 하는 리본이에요. 투표가 아니고, 어떤 랭킹도 바뀌지 않아요.",
-    resumen: (n: number, r: number, v: number) => `랭킹 ${numero(r)}개의 후보 ${numero(n)}개. 모두 ${votos(v)}.`,
+    resumen: (n: number, r: number, v: number) => `주제 ${numero(r)}개의 후보 ${numero(n)}개. 모두 ${votos(v)}.`,
     muestra: "예시예요. 리본이 어떻게 움직이는지 보여 주려고 지어낸 표예요. 진짜 표가 생기면 여기에 나와요.",
     muestraGrande: (n: number) => `지어낸 후보 ${numero(n)}개로 하는 테스트예요. 후보가 많을 때 리본이 어떻게 움직이는지 볼 수 있어요.`,
     candidatoDePrueba: (n: number) => `후보 ${numero(n)}`,
-    rankingDePrueba: (n: number) => `테스트 랭킹 ${numero(n)}`,
+    rankingDePrueba: (n: number) => `테스트 주제 ${numero(n)}`,
     /** Los votos de un candidato dentro de su ranking. */
     detalle: (v: number, total: number, ranking: string) => `“${ranking}”에서 ${numero(total)}표 중 ${votos(v)}`,
     parte: (parte: number) => parte.toLocaleString(LOCALIDAD, { style: "percent", maximumFractionDigits: 1 }),
@@ -3079,13 +3075,13 @@ export const KO: Textos = {
         pagado: "밀어주기 확정",
         maximo: "가장 큰 밀어주기",
         apoyo: "응원 고마워요",
-        despedida: "주제와의 작별",
+        despedida: "카테고리가 작별해요",
         cierre: "시즌 마감",
       },
     },
     hitos: {
       titulo: "일곱 가지 기념 파티",
-      entrada: "가장 작은 것부터 가장 큰 것까지, 랭킹에 표가 많이 모였을 때 열려요.",
+      entrada: "가장 작은 것부터 가장 큰 것까지, 주제에 표가 많이 모였을 때 열려요.",
       nombres: {
         primeraGuirnalda: "첫 갈런드",
         redoble: "드럼 롤",
@@ -3103,7 +3099,7 @@ export const KO: Textos = {
     },
     cuenta: {
       titulo: "카운트다운",
-      entrada: "마감이 다가오면 이렇게 바뀌어요. 여기 날짜는 예시예요. 진짜 마감은 첫 페이지와 각 랭킹에 있어요.",
+      entrada: "마감이 다가오면 이렇게 바뀌어요. 여기 날짜는 예시예요. 진짜 마감은 첫 페이지와 각 주제에 있어요.",
       lejos: "69일 전",
       semana: "마지막 일주일",
       dia: "마지막 날",

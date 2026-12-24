@@ -21,6 +21,7 @@ The design documents in `docs/` are written in Spanish for now.
 | Folder | What's there |
 |---|---|
 | [docs/DISENO.md](docs/DISENO.md) | Design document: decisions, proposals and open points. |
+| [docs/GLOSARIO.md](docs/GLOSARIO.md) | The words fans read, each with one meaning, in six languages, and what the code calls them. |
 | [docs/legal/](docs/legal/) | Legal drafts (terms, donations, content, privacy) for a lawyer to review. |
 | [docs/LICENCIA-CODIGO.md](docs/LICENCIA-CODIGO.md) | Why AGPL-3.0 and what is left to review. |
 | [docs/COMPARACION-CADENAS.md](docs/COMPARACION-CADENAS.md) | XRPL compared with Ethereum, Base and XRPL EVM. |

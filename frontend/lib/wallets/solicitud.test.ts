@@ -1,7 +1,10 @@
 import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
-import { enCamino, leerEstado, MINUTOS_DE_VIDA, olvidar, pedirFirma, TOPES, type Opciones, type Payloads, type Pedido } from "./solicitud.ts";
+import {
+  cancelarSueltas, enCamino, leerEstado, MINUTOS_DE_VIDA, olvidar, pedirFirma, revisarVencidas, soltarApuntes, TOPES, vencidasPorRevisar,
+  type Opciones, type Payloads, type Pedido,
+} from "./solicitud.ts";
 
 // Un Xaman de mentira: guarda cada solicitud y lo que la persona hizo con ella.
 type Vida = "abierta" | "firmada" | "rechazada" | "cancelada" | "vencida";
@@ -244,6 +247,94 @@ test("un voto firmado hace horas no pasa por el de hoy", async () => {
   await respiro();
   x.firmar("u2");
   assert.equal((await hoy).txid, "TX-u2");
+});
+
+const guardado = () => localStorage.getItem("vr-solicitud:voto") ?? "";
+/** Hace vieja la solicitud apuntada. */
+const envejecer = (minutos: number) =>
+  localStorage.setItem("vr-solicitud:voto", JSON.stringify({ ...enCamino("voto")!, desde: Date.now() - minutos * 60_000 }));
+
+test("al salir no quedan ni la wallet ni el candidato, y la solicitud se cancela", async () => {
+  const x = xaman();
+  const primera = pedir(x);
+  await respiro();
+  assert.match(guardado(), /rAna.*mango/);
+  const sueltas = soltarApuntes(null);
+  assert.doesNotMatch(guardado(), /rAna|mango|sign\//, "enseguida, sin esperar a Xaman");
+  await cancelarSueltas(x.api, sueltas);
+  assert.equal(guardado(), "");
+  assert.equal(x.vivas(), 0);
+  assert.equal((await primera).signed, false);
+});
+
+test("salir justo después de firmar no hace pagar dos veces al volver", async () => {
+  const x = xaman();
+  void pedir(x);
+  await respiro();
+  x.firmar("u1", false);
+  await cancelarSueltas(x.api, soltarApuntes(null));
+  assert.doesNotMatch(guardado(), /rAna|mango/);
+  const otra = await pedir(x);
+  assert.equal(otra.txid, "TX-u1");
+  assert.ok(otra.before, "se dice que era un voto anterior");
+  assert.equal(x.todas.size, 1);
+});
+
+test("lo que dejó otra persona no bloquea a quien entra después", async () => {
+  const x = xaman();
+  void pedir(x);
+  await respiro();
+  soltarApuntes("rLeo");
+  assert.doesNotMatch(guardado(), /rAna|mango/);
+  x.todas.delete("u1"); // la wallet nueva no puede ver la solicitud ajena
+  const nueva = pedir(x, { ...voto(), cuenta: "rLeo" });
+  await respiro();
+  x.firmar("u1");
+  assert.equal((await nueva).txid, "TX-u1");
+});
+
+test("lo propio no se toca al volver a entrar con la misma wallet", async () => {
+  const x = xaman();
+  const primera = pedir(x);
+  await respiro();
+  assert.deepEqual(soltarApuntes("rAna"), []);
+  assert.match(guardado(), /rAna.*mango/);
+  x.todas.get("u1")!.vida = "rechazada";
+  await primera;
+});
+
+test("al cargar, una vencida se borra; si se firmó, solo cuando el lector ya la cuenta", async () => {
+  const x = xaman();
+  void pedir(x);
+  await respiro();
+  assert.deepEqual(vencidasPorRevisar("rAna"), [], "todavía viva: se queda");
+  x.firmar("u1", false);
+  await respiro(30);
+  envejecer(20);
+  const vencidas = vencidasPorRevisar("rAna");
+  await revisarVencidas(x.api, vencidas, async () => false);
+  assert.notEqual(guardado(), "", "el lector no la ve: no se pierde");
+  await revisarVencidas(x.api, vencidas, async (tx) => tx === "TX-u1");
+  assert.equal(guardado(), "");
+});
+
+test("una vencida sin firmar, de otra wallet o de hace más de una hora se borra al cargar", async () => {
+  const x = xaman();
+  void pedir(x);
+  await respiro();
+  x.todas.get("u1")!.vida = "vencida";
+  const suya = { ...enCamino("voto")! };
+  const poner = (minutos: number) =>
+    localStorage.setItem("vr-solicitud:voto", JSON.stringify({ ...suya, desde: Date.now() - minutos * 60_000 }));
+  poner(20);
+  await revisarVencidas(x.api, vencidasPorRevisar("rAna"), async () => false);
+  assert.equal(guardado(), "");
+  poner(20);
+  assert.deepEqual(vencidasPorRevisar(null), []);
+  assert.equal(guardado(), "", "sin nadie dentro no hace falta preguntar");
+  poner(90);
+  assert.deepEqual(vencidasPorRevisar("rAna"), []);
+  assert.equal(guardado(), "");
 });
 
 test("lo que no se entiende de Xaman no se toma por firmado ni por cerrado", () => {
