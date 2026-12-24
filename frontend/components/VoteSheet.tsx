@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { celebrateConfirmed, celebrateSigned, haptic, prepareParty } from "@/lib/celebrate";
 import { ELECCION_SIN_WALLET, elegir, olvidarEleccion } from "@/lib/eleccion";
+import { Cancelada, conTope } from "@/lib/espera";
 import { displayName, duration, pretty } from "@/lib/explorer";
 import { colorEn } from "@/lib/palette";
 import { conVotos, rivalidad } from "@/lib/rivalidad";
@@ -13,13 +14,14 @@ import {
   celebrationPower, formatXrp, paymentDrops, rejectionText, voteChoices, waitText,
   type VoteChoice, type VoteVerdict, type WalletStatus,
 } from "@/lib/vote";
-import type { SignPrompt } from "@/lib/wallets";
+import { WalletProblem, type SignPrompt } from "@/lib/wallets";
 import CintaTrasVotar from "./CintaTrasVotar";
 import { EscenaDelFan, PremioDelFan, useMomento } from "./MomentoDelFan";
 import CierreDeTemporada from "./CierreDeTemporada";
 import { PanelDeRedes } from "./Compartir";
 import CompartirYForo from "./CompartirYForo";
 import EnlacesDeXaman from "./EnlacesDeXaman";
+import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useDecir, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
@@ -49,6 +51,8 @@ type Props = {
   colores?: Record<string, string>;
   /** Espera a que el voto firmado quede confirmado. null: el lector aún no lo ve. */
   confirm(req: ConfirmRequest): Promise<VoteVerdict | null>;
+  /** ¿El lector ya cuenta un voto que no estaba en `before`? Falta si no se conoce el estado de la wallet. */
+  visto?(candidate: string, before: WalletStatus): Promise<string | null>;
   onClose(): void;
 };
 
@@ -64,7 +68,7 @@ const STAGES: { label: "elegir" | "firmar" | "confirmar"; steps: Step[] }[] = [
 // firmar y la fiesta grande cuando la cadena confirma.
 export default function VoteSheet({
   row, rows, community, ranking, title, season, seasonEndsAt, status, statusKnown, now, projectAccount, cooldownSeconds,
-  siguientes = [], colores, confirm, onClose,
+  siguientes = [], colores, confirm, visto, onClose,
 }: Props) {
   const wallet = useWallet();
   const acercarse = useAlAcercarse();
@@ -78,6 +82,8 @@ export default function VoteSheet({
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const run = useRef(0); // cada intento de voto; al cerrar la hoja, el intento deja de pintar
+  const corte = useRef<AbortController | null>(null); // cancela la solicitud de firma abierta
+  const [cancelando, setCancelando] = useState(false);
   const [step, setStep] = useState<Step>("choose");
   const [prompt, setPrompt] = useState<SignPrompt | null>(null);
   const [verdict, setVerdict] = useState<VoteVerdict | null>(null);
@@ -97,7 +103,10 @@ export default function VoteSheet({
       d.showModal();
       medir("vote_open");
       prepareParty();
+      retomar();
     }
+    // Cerrar la hoja cancela la solicitud sin firmar: no queda una suelta en Xaman.
+    if (!candidate) corte.current?.abort();
     if (!candidate && d.open) d.close();
   }, [candidate]);
 
@@ -107,6 +116,8 @@ export default function VoteSheet({
   useEffect(() => {
     if (candidate) heading.current?.focus();
   }, [step, candidate, connected]);
+  // Al conectar otra vez, el aviso que lo pedía ya no hace falta.
+  useEffect(() => { if (connected) setError(""); }, [connected]);
 
   const practice = wallet.connector.practice;
   const momento = useMomento({
@@ -132,9 +143,17 @@ export default function VoteSheet({
     return found ? displayName(found) : pretty(slug ?? "");
   };
   const choices = row ? voteChoices(status, row.candidate, now) : [];
-  const busy = step === "sign" || step === "signed";
 
-  async function cast(choice: VoteChoice) {
+  /** Un voto que quedó a medio firmar (la página se recargó) sigue donde iba. */
+  function retomar() {
+    const voto = wallet.account ? wallet.connector.pendingVote?.(wallet.account) : null;
+    if (!voto || voto.community !== community || voto.ranking !== ranking || voto.candidate !== candidate) return;
+    void cast(voto.move ? { action: "move", from: "", available: true, availableAt: 0, costDrops: 0 }
+      : voto.amount > wallet.chain.minPayment ? { action: "paid", number: 2, costDrops: voto.amount, available: true, left: 1 }
+        : { action: "free", costDrops: 0 }, true);
+  }
+
+  async function cast(choice: VoteChoice, retomado = false) {
     if (!row) return;
     const id = ++run.current;
     const live = () => run.current === id;
@@ -144,24 +163,36 @@ export default function VoteSheet({
     }
     const move = choice.action === "move";
     const amount = paymentDrops(choice, wallet.chain.minPayment);
-    setStep("sign"); setPrompt(null); setError(""); setTx(undefined); setFiestaAcabo(false);
+    setStep("sign"); setPrompt(null); setError(""); setTx(undefined); setFiestaAcabo(false); setCancelando(false);
+    const { signal } = (corte.current = new AbortController());
+    const antes = status;
     try {
       // El servidor confirma que esta cuenta puede pagar (docs/CUENTA.md).
-      if (choice.action === "paid") await wallet.askToPay();
+      if (choice.action === "paid" && !retomado) {
+        await conTope(wallet.askToPay(), 20_000, () => new WalletProblem("tarda"), signal);
+      }
       const result = await wallet.connector.signVote(
         { chain: wallet.chain, projectAccount, community, ranking, candidate: row.candidate, amount, move },
         (p) => { if (live()) setPrompt(p); },
+        { signal, resumeOnly: retomado, seen: visto && !retomado ? () => visto(row.candidate, antes) : undefined },
       );
       if (!result.signed) {
         medir("vote_failed", "cancelled");
-        if (live()) { setStep("choose"); setError(t.errores.cancelada); }
+        if (live()) { setStep("choose"); setError(result.open ? todos.wallet.errores.sigue_abierta : t.errores.cancelada); }
         return;
       }
       // Primer tiempo: el voto quedó firmado.
       medir("vote_signed", choice.action);
-      if (live()) { setTx(result.txid); setStep("signed"); celebrateSigned(choice.action === "paid" ? choice.number : 1); }
+      if (live()) { setTx(result.txid); setStep("signed"); if (!result.before) celebrateSigned(choice.action === "paid" ? choice.number : 1); }
       const outcome = await confirm({ candidate: row.candidate, move, amount, txid: result.txid });
+      if (outcome) wallet.connector.voteSettled?.();
       if (!live()) return;
+      // Lo que se encontró firmado era otro voto: se dice, y las opciones ya salen al día.
+      if (outcome?.accepted && result.before) {
+        setStep("choose");
+        setError(t.yaEntro(nameOf(result.before.target?.candidate ?? outcome.candidate)));
+        return;
+      }
       if (!outcome) { medir("vote_failed", "late"); return setStep("late"); }
       setVerdict(outcome);
       if (!outcome.accepted) { medir("vote_failed", "rejected"); return setStep("rejected"); }
@@ -173,7 +204,8 @@ export default function VoteSheet({
       void celebrateConfirmed(celebrationPower(outcome), momento.otroVoto()).then(() => { if (live()) setFiestaAcabo(true); });
     } catch (err) {
       medir("vote_failed", "error");
-      if (live()) { setStep("choose"); setError(decir(err, t.errores.firma)); }
+      if (err instanceof WalletProblem && err.code === "reconectar") void wallet.resync();
+      if (live()) { setStep("choose"); setError(err instanceof Cancelada ? t.errores.cancelada : decir(err, t.errores.firma)); }
     }
   }
 
@@ -252,6 +284,12 @@ export default function VoteSheet({
                 <p className="waiting">{t.firma.esperando}</p>
               </>
             ))}
+            {step === "sign" && !practice && (
+              <button type="button" className="secondary" disabled={cancelando}
+                      onClick={() => { setCancelando(true); corte.current?.abort(); }}>
+                {cancelando ? todos.wallet.cancelando : t.firma.cancelar}
+              </button>
+            )}
             {step === "signed" && (
               <>
                 <p className="signed-line">{t.firmado.linea}</p>
@@ -330,6 +368,7 @@ export default function VoteSheet({
               <button type="button" onClick={() => void wallet.connect()} disabled={wallet.busy} {...acercarse}>
                 {wallet.busy ? t.conectar.conectando : practice ? t.conectar.usarPractica : t.conectar.conectarXaman}
               </button>
+              <EsperaDeXaman />
               {sinWallet && <p className="note">{t.conectar.guardado}</p>}
               <p className="note"><Enlace href="/guide/wallet">{t.conectar.guia}</Enlace></p>
               <EnlacesDeXaman />
@@ -344,6 +383,7 @@ export default function VoteSheet({
               <button type="button" onClick={() => void wallet.connect()} disabled={wallet.busy} {...acercarse}>
                 {wallet.busy ? t.conectar.conectando : todos.cuenta.estado.vencida}
               </button>
+              <EsperaDeXaman />
               {wallet.error && <p className="sheet-error" role="alert">{wallet.error}</p>}
             </div>
           )}
@@ -433,7 +473,7 @@ export default function VoteSheet({
               <button type="button" className="secondary" onClick={() => dialog.current?.close()}>{t.cerrar}</button>
             </div>
           )}
-          {busy && <p className="note">{t.sigue}</p>}
+          {step === "signed" && <p className="note">{t.sigue}</p>}
           </div>
         </div>
       )}

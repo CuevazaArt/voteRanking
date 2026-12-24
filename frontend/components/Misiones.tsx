@@ -10,6 +10,7 @@ import Avatar from "./Avatar";
 import BotonCompartir from "./Compartir";
 import { LoQueCrecio } from "./Estanteria";
 import { Fecha } from "./Fecha";
+import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import PiezaDeMision from "./PiezaDeMision";
 import PostuladoImagen from "./PostuladoImagen";
@@ -62,6 +63,7 @@ function Muestra({ falla }: { falla: boolean }) {
             <button type="button" disabled={wallet.busy} onClick={() => void wallet.connect()} {...acercarse}>
               {wallet.busy ? todos.wallet.conectando : wallet.connector.practice ? todos.wallet.practica : todos.wallet.conectar}
             </button>
+          <EsperaDeXaman />
           </p>
         )}
         {wallet.error && <p className="sheet-error" role="alert">{wallet.error}</p>}

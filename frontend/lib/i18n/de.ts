@@ -691,6 +691,7 @@ export const DE: Textos = {
         qrAlt: "QR-Code der Signaturanfrage",
         qrPie: "Am Computer: Scann ihn mit Xaman.",
         esperando: "Warten auf deine Signatur",
+        cancelar: "Diese Anfrage abbrechen",
       },
       firmado: {
         linea: "Signiert! Deine Stimme ist unterwegs.",
@@ -709,6 +710,7 @@ export const DE: Textos = {
           `{nombre} liegt auf Platz {lugar} mit {votos} ${votos === 1 ? "Stimme" : "Stimmen"}.`,
         practica: "Das war eine Übungsstimme: Sie bleibt nur in diesem Browser.",
       },
+      yaEntro: (nombre: string) => `Deine frühere Stimme für ${nombre} ist schon angekommen, deshalb haben wir keine neue Anfrage gesendet.`,
       tarde:
         "Deine Stimme ist signiert, aber noch nicht mitgezählt. Gleich siehst du sie im Ranking.",
       errores: {
@@ -788,6 +790,9 @@ export const DE: Textos = {
     conectando: "Wird verbunden…",
     practica: "Übungs-Wallet",
     conectar: "Wallet verbinden",
+    espera: "Schließ es in Xaman ab. Wenn du zurückkommst, geht es hier von selbst weiter.",
+    cancelar: "Abbrechen",
+    cancelando: "Wird abgebrochen…",
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "Deine Wallet konnte nicht verbunden werden",
@@ -799,6 +804,12 @@ export const DE: Textos = {
       sin_firma: "Xaman hat keine Signatur zurückgegeben",
       cancelada: "Du hast nicht signiert, also wurde nichts verbunden. Du kannst es jederzeit noch einmal versuchen.",
       otra_ventana: "Diese Signatur wurde in einem anderen Browser oder vor längerer Zeit gestartet. Verbinde dich hier noch einmal.",
+      tarda_conectar: "Xaman hat noch nicht geantwortet. Wenn du schon signiert hast, verbindet sich diese Seite von selbst. Wenn nicht, versuch es noch einmal.",
+      tarda: "Xaman braucht zu lange, um die Anfrage vorzubereiten. Versuch es noch einmal: Wir lassen nie zwei Anfragen offen.",
+      tarda_firma: "Die Zeit für diese Anfrage ist abgelaufen und wir haben keine Signatur gesehen. Wenn du es noch einmal versuchst, prüfen wir sie zuerst.",
+      reconectar: "Xaman braucht eine neue Verbindung, bevor du signierst. Es wurde nichts gesendet.",
+      sigue_abierta: "Deine Anfrage ist in Xaman noch offen. Lehn sie dort ab und versuch es noch einmal. Wenn du sie signierst, zählt sie.",
+      sin_revisar: "Wir konnten deine letzte Anfrage in Xaman nicht prüfen und haben deshalb keine neue gesendet. Versuch es in ein paar Minuten noch einmal.",
     },
   },
 
