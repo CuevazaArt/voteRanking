@@ -1,10 +1,13 @@
 // Sonido de voteRanking: todo se sintetiza en el navegador con Web Audio,
 // así no hay archivos de audio que licenciar. Dos ajustes, guardados en el
 // navegador de cada quien:
-//  - "vr-sound": todo el sonido del sitio. Apagado hasta que la persona lo
-//    enciende con el botón de la cabecera (docs/SONIDO_Y_ANIMACION.md).
-//  - "vr-sound-ui": sonidos cortos de la interfaz. Apagados por omisión, y
-//    solo suenan si además está encendido el sonido del sitio.
+//  - "vr-sound": todo el sonido del sitio, con su botón en la cabecera
+//    (docs/SONIDO_Y_ANIMACION.md).
+//  - "vr-sound-ui": sonidos cortos de la interfaz. Solo suenan si además está
+//    encendido el sonido del sitio.
+// Con qué empieza quien no ha elegido lo dice SOUND_DEFAULTS. El navegador no
+// deja sonar nada hasta el primer toque: lo que quiso sonar antes se pierde,
+// no se guarda para después.
 // La voz es la de la identidad "Verbena" (docs/IDENTIDAD.md): marimba, palmas
 // y sonaja en sol mayor. Si un día hay sonidos grabados, se registran con
 // `loadSample` y suenan en lugar de los sintetizados, sin cambiar a quien los usa.
@@ -36,6 +39,7 @@ const SOUND_KEY = "vr-sound";
 const UI_KEY = "vr-sound-ui";
 const CHANGE_EVENT = "vr-sound-change";
 const MUTED_EVENT = "vr-sound-muted";
+const AWAKE_EVENT = "vr-sound-awake";
 
 // Sol mayor, la tonalidad de la fiesta: alegre y sin choques entre notas.
 const SOL4 = 392, LA4 = 440, SI4 = 493.88, DO5 = 523.25, RE5 = 587.33, MI5 = 659.25, FA5 = 739.99;
@@ -197,8 +201,12 @@ export function settingValue(stored: string | null, fallback: boolean): boolean 
   return stored === "on" ? true : stored === "off" ? false : fallback;
 }
 
-/** Lo de partida: el sitio empieza en silencio hasta que la persona enciende el sonido. */
-export const SOUND_DEFAULTS = { sound: false, ui: false } as const;
+/**
+ * Lo de partida para quien no ha elegido: la música y los sonidos encendidos,
+ * por ahora (Juan, 24 de diciembre de 2026). Para volver al silencio de antes
+ * basta con poner los dos en false: lo demás sirve igual en los dos casos.
+ */
+export const SOUND_DEFAULTS: { readonly sound: boolean; readonly ui: boolean } = { sound: true, ui: true };
 
 function read(key: string, fallback: boolean): boolean {
   try {
@@ -268,19 +276,68 @@ function party(name: SoundName, notes: () => Note[]) {
 }
 
 let context: AudioContext | null = null;
+let touched = false;
 
-// Un solo contexto para toda la página; el navegador solo lo deja sonar
-// después de un toque, por eso se crea al primer sonido y no antes.
-function audio(): AudioContext | null {
+/** ¿La persona ya tocó la página? Antes de eso el navegador no deja sonar nada. */
+const wasTouched = () => navigator.userActivation?.hasBeenActive ?? touched;
+
+/**
+ * El único contexto de audio de la página, también para la música del teatro y
+ * de las fiestas. Nace con el primer toque y no antes: pedirlo sin toque solo
+ * deja una queja en la consola. Sin toque todavía, null.
+ */
+export function siteAudio(): AudioContext | null {
   if (typeof window === "undefined") return null;
   if (!context) {
+    if (!wasTouched()) return null;
     const Ctx = window.AudioContext
       ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctx) return null;
     context = new Ctx();
+    context.onstatechange = () => { if (soundAwake()) window.dispatchEvent(new Event(AWAKE_EVENT)); };
   }
-  if (context.state === "suspended") void context.resume();
+  // También despierta tras una llamada o al volver de otra aplicación.
+  if (!soundAwake() && context.state !== "closed") void context.resume().catch(() => undefined);
   return context;
+}
+
+/** ¿El navegador ya deja sonar a esta página? */
+export const soundAwake = () => context?.state === "running";
+
+/** Avisa cuando el navegador empieza a dejar que la página suene. */
+export function onSoundAwake(listener: () => void): () => void {
+  window.addEventListener(AWAKE_EVENT, listener);
+  return () => window.removeEventListener(AWAKE_EVENT, listener);
+}
+
+/**
+ * Toca algo cuando el navegador lo deje. Si tarda más que `patience`
+ * milisegundos, ya no viene a cuento y se pierde: así nada se acumula para
+ * sonar de golpe con el primer toque.
+ */
+export function withAudio(plays: (ctx: AudioContext) => void, patience = 400) {
+  const ctx = siteAudio();
+  if (!ctx) return;
+  if (soundAwake()) return plays(ctx);
+  const asked = performance.now();
+  ctx.resume().then(() => { if (performance.now() - asked <= patience) plays(ctx); }, () => undefined);
+}
+
+/**
+ * Despierta el audio con el primer toque o la primera tecla, estén donde
+ * estén. El botón de sonido no cuenta: quien lo toca primero quiere apagarlo,
+ * y no debe oír nada antes de lograrlo.
+ */
+export function wakeOnTouch(): () => void {
+  const wake = (e: Event) => {
+    touched = true;
+    if (soundAwake() || !soundEnabled()) return;
+    if (e.target instanceof Element && e.target.closest(".sound-toggle")) return;
+    siteAudio();
+  };
+  const events = ["pointerup", "click", "keydown"] as const;
+  for (const name of events) window.addEventListener(name, wake, true);
+  return () => { for (const name of events) window.removeEventListener(name, wake, true); };
 }
 
 let master: AudioNode | null = null;
@@ -337,9 +394,9 @@ function burst(
   source.start(t, Math.random() * 0.5, length + 0.02);
 }
 
-function play(notes: Note[]) {
-  const ctx = audio();
-  if (!ctx) return;
+const play = (notes: Note[]) => withAudio((ctx) => schedule(ctx, notes));
+
+function schedule(ctx: AudioContext, notes: Note[]) {
   const out = output(ctx);
   const now = ctx.currentTime;
   for (const note of notes) {
@@ -370,9 +427,9 @@ const samples = new Map<SoundName, AudioBuffer>();
  * del sintetizado. Devuelve false si no se pudo cargar (y sigue el sintetizado).
  */
 export async function loadSample(name: SoundName, url: string): Promise<boolean> {
-  const ctx = audio();
-  if (!ctx) return false;
   try {
+    // Para abrir el archivo basta un contexto que no suena: no hay que esperar al primer toque.
+    const ctx = new OfflineAudioContext(1, 1, 48000);
     const res = await fetch(url);
     if (!res.ok) return false;
     samples.set(name, await ctx.decodeAudioData(await res.arrayBuffer()));
@@ -384,14 +441,15 @@ export async function loadSample(name: SoundName, url: string): Promise<boolean>
 
 function sound(name: SoundName, notes: () => Note[]) {
   const sample = samples.get(name);
-  const ctx = sample && audio();
-  if (!sample || !ctx) return play(notes());
-  const source = ctx.createBufferSource();
-  const gain = ctx.createGain();
-  source.buffer = sample;
-  gain.gain.value = 0.7;
-  source.connect(gain).connect(output(ctx));
-  source.start();
+  if (!sample) return play(notes());
+  withAudio((ctx) => {
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    source.buffer = sample;
+    gain.gain.value = 0.7;
+    source.connect(gain).connect(output(ctx));
+    source.start();
+  });
 }
 
 /** El sonido de la firma (primer tiempo del voto), si el sonido está encendido. */
@@ -409,7 +467,7 @@ export function thunder(times: readonly number[]) {
   if (soundEnabled()) play(thunderNotes(times));
 }
 
-/** Un sonido corto de la interfaz, solo si la persona los encendió. */
+/** Un sonido corto de la interfaz, si los dos ajustes están encendidos. */
 export function cue(name: Cue) {
   if (soundEnabled() && uiSoundEnabled()) sound(name, () => cueNotes(name));
 }

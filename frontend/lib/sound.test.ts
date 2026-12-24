@@ -137,14 +137,19 @@ test("las gracias por un apoyo: sube, descansa en un acorde y aplaude más con u
   assert.ok(end(grande) < end(farewellNotes()));
 });
 
-test("el sitio empieza en silencio: el sonido solo vale si la persona lo encendió", () => {
-  assert.equal(SOUND_DEFAULTS.sound, false);
-  assert.equal(SOUND_DEFAULTS.ui, false);
-  // Sin nada guardado, o con algo que no se entiende, queda apagado.
-  for (const raro of [null, "", "true", "1", "ON", "encendido"]) assert.equal(settingValue(raro, SOUND_DEFAULTS.sound), false);
-  // Lo que la persona eligió se respeta en la siguiente visita.
-  assert.equal(settingValue("on", SOUND_DEFAULTS.sound), true);
-  assert.equal(settingValue("off", true), false);
+test("el sitio empieza con la música y los sonidos encendidos, por ahora", () => {
+  // Lo pidió Juan el 24 de diciembre de 2026. Si vuelve el silencio, cambian SOUND_DEFAULTS y estas dos líneas.
+  assert.equal(SOUND_DEFAULTS.sound, true);
+  assert.equal(SOUND_DEFAULTS.ui, true);
+});
+
+test("lo que la persona eligió manda sobre lo de partida", () => {
+  for (const partida of [true, false]) {
+    // Sin nada guardado, o con algo que no se entiende, vale lo de partida.
+    for (const raro of [null, "", "true", "1", "ON", "encendido"]) assert.equal(settingValue(raro, partida), partida);
+    assert.equal(settingValue("on", partida), true);
+    assert.equal(settingValue("off", partida), false);
+  }
 });
 
 test("ningún sonido de la fiesta suena sin mirar el ajuste", () => {

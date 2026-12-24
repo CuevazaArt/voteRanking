@@ -106,6 +106,8 @@ export const DE: Textos = {
     ambiente: "Ton und Animationen",
     encenderSonido: "Ton einschalten",
     apagarSonido: "Ton ausschalten",
+    /** El título del botón mientras el navegador no deja sonar nada: antes del primer toque. */
+    sonidoEspera: "Der Ton ist an. Er startet mit deinem ersten Tippen oder Tastendruck",
     sonidoEncendido: "Ton an",
     sonidoApagado: "Ton aus",
     animaciones: "Animationen",
@@ -307,8 +309,8 @@ export const DE: Textos = {
     fiesta: {
       titulo: "Probier die Party aus",
       texto:
-        "So sieht eine bestätigte Stimme aus, und so klingt sie. Der Ton ist am Anfang aus: Du schaltest ihn "
-        + "mit dem Knopf in der Kopfzeile ein. Sind die Animationen pausiert, fällt kein Konfetti.",
+        "So sieht eine bestätigte Stimme aus, und so klingt sie. Den Ton schaltest du "
+        + "mit dem Knopf in der Kopfzeile ein und aus. Sind die Animationen pausiert, fällt kein Konfetti.",
       celebrar: "Eine Stimme feiern",
       celebrarFuerte: "Eine starke Stimme feiern",
       sonidosDeInterfaz: "Töne der Oberfläche",

@@ -51,7 +51,7 @@ El modo práctica usa una copia chica de las reglas del lector (`frontend/lib/vo
 - El paso ya hecho lleva una palomita además del color.
 - Botones de al menos 44 píxeles; todo se puede hacer con teclado.
 - Con las animaciones en pausa (por el botón de la cabecera o por "reducir movimiento" del sistema) no hay confeti, guirnalda ni vibración: quedan el sonido (si está encendido) y el sello fijo.
-- El sonido empieza apagado y se enciende con el botón de la cabecera ([SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md)).
+- El sonido empieza encendido, por ahora, y se apaga con el botón de la cabecera ([SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md)).
 - Ningún mensaje depende solo del color.
 
 Se revisó sobre el código con la lista de WCAG 2.1 AA. Falta la revisión con navegador, lector de pantalla y la herramienta Axe, que está prevista para la alpha cerrada.

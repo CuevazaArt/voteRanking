@@ -42,7 +42,7 @@ Un **postulado** es lo que compite en un ranking (un candidato) con su etiqueta 
 - **Del ranking** viene la base: un *preset* de animación (la forma de la fiesta: `codigo-que-cae`, `constelacion`, `vapor`…) y un timbre de sonido (`sine`, `triangle`, `square`, `sawtooth`, los cuatro de Web Audio).
 - **Del postulado** viene su acento: un color (`#RRGGBB`) para sus barras, su confeti y su sello, y un motivo de 1 a 8 notas, escrito como grados (del 1 al 8) de la misma escala mayor de do que ya usa la fanfarria en `frontend/lib/sound.ts`. Así cada postulado suena distinto sin un solo archivo de audio que licenciar.
 - Un postulado puede pedir su propio preset en `animacion.preset`; si no, usa el del ranking.
-- Las reglas de siempre siguen: el sonido empieza apagado y se enciende con el botón de la cabecera, la pausa de animaciones (o "reducir movimiento") quita la animación, y el color nunca es la única señal.
+- Las reglas de siempre siguen: el sonido empieza encendido (por ahora) y se apaga con el botón de la cabecera, la pausa de animaciones (o "reducir movimiento") quita la animación, y el color nunca es la única señal.
 - El acento y el motivo iniciales se generaron a partir del slug, para que cada uno tenga los suyos desde el principio; el staff los puede cambiar.
 
 ## 2. Su lugar en el glosario

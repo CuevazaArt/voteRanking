@@ -326,7 +326,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .carousel-dots button:active { box-shadow: none; }
 
 /* ---- Sonido y animaciones en la cabecera (components/Ambiente.tsx) ---- */
-/* Dos botones en una sola pastilla: el sonido, que empieza apagado, y la pausa
+/* Dos botones en una sola pastilla: el sonido y la pausa
    de las animaciones. En pantallas angostas quedan solo los dibujos; el nombre
    sigue ahí para quien usa lector de pantalla. */
 .ambiente {
@@ -349,6 +349,9 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .sound-toggle[aria-pressed="true"] .ambiente-icono { color: var(--turquesa); }
 .onda { animation: ambiente-onda 0.45s var(--ease) backwards; }
 .onda-2 { animation-delay: 0.12s; }
+/* Encendido, pero el navegador espera el primer toque: la bocina sin color y las ondas tenues. */
+.sound-toggle[data-espera] .ambiente-icono { color: var(--muted); }
+.sound-toggle[data-espera] .onda { opacity: 0.45; stroke-dasharray: 2 2.6; animation: none; }
 /* En marcha: las dos barras de pausa. En pausa: la flecha de reanudar, en dorado. */
 .motion-toggle { color: var(--text); }
 .motion-toggle[data-pausa] .ambiente-icono { color: var(--cempasuchil); }

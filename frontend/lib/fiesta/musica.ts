@@ -3,16 +3,17 @@
 // cascabel y subida), todo sintetizado con Web Audio. Nada sube el volumen:
 // un compresor le pone tope a la suma.
 
+import { siteAudio } from "../sound.ts";
+
 export type Nota = { voz: string; freq: number; at: number; gan: number; dur: number; hasta?: number };
 
 type Banda = { ctx: AudioContext; salida: AudioNode; ruido: AudioBuffer };
 let banda: Banda | null = null;
 
 function abre(): Banda | null {
+  const ctx = siteAudio();
+  if (!ctx) return null;
   if (!banda) {
-    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) return null;
-    const ctx = new Ctx();
     const tope = ctx.createDynamicsCompressor();
     tope.threshold.value = -14;
     tope.ratio.value = 4;
@@ -25,7 +26,6 @@ function abre(): Banda | null {
     for (let i = 0; i < datos.length; i++) datos[i] = Math.random() * 2 - 1;
     banda = { ctx, salida, ruido };
   }
-  if (banda.ctx.state === "suspended") void banda.ctx.resume();
   return banda;
 }
 
