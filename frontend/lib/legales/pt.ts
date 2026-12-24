@@ -364,6 +364,10 @@ export const PT: TextosLegales = {
           "{b:Até dois cookies}: um mantém sua sessão aberta, e o outro lembra por um ano o idioma que você escolheu. Nenhum segue você em outros sites.",
           "{b:Notas que ficam neste navegador}: seus ajustes de som e aparência, os favoritos que você escolhe sem carteira, o que já viu "
           + "e sua resposta sobre a medição. Se você conectar a Xaman, o comprovante de entrada dela também fica aqui.",
+          "{b:Um pagamento que espera sua assinatura}: o endereço da sua carteira, o valor, a hora, o link da Xaman e, se for um voto, o ranking e o candidato. "
+          + "Serve para retomá-lo e para você não pagar duas vezes. O pedido expira na Xaman depois de 10 minutos. A nota é apagada quando o pagamento é confirmado ou cancelado; "
+          + "se você fechar a página antes, ela pode ficar até seu próximo voto ou apoio.",
+          "{b:A hora em que você abriu sua sessão pela última vez}, para avisar suas outras abas.",
           "{b:As fitas que você organiza sem conta}. Quando você entra, elas podem passar para a sua conta.",
           "{b:Uma marca de um dia}, se não pudemos abrir uma conta para você. Ela não diz por quê.",
           "Você pode apagar tudo isso limpando os dados deste site no seu navegador.",

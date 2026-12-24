@@ -57,6 +57,8 @@ Tu navegador elige un código al azar y guardamos solo una huella firmada de él
 
 - **Hasta dos cookies**: una mantiene abierta tu sesión y la otra recuerda por un año el idioma que elegiste. Ninguna te sigue a otros sitios.
 - **Notas que se quedan en este navegador**: tus ajustes de sonido y apariencia, los favoritos que eliges sin wallet, lo que ya viste y tu respuesta sobre la medición. Si conectas Xaman, su comprobante de entrada también se queda aquí.
+- **Un pago que espera tu firma**: la dirección de tu wallet, el monto, la hora, el enlace de Xaman y, si es un voto, el ranking y el candidato. Sirve para retomarlo y que no pagues dos veces. La petición vence en Xaman a los 10 minutos. La nota se borra cuando el pago se confirma o se cancela; si cierras la página antes, puede quedarse hasta tu siguiente voto o apoyo.
+- **La hora en que abriste tu sesión por última vez**, para avisar a tus otras pestañas.
 - **Las cintas que acomodas sin cuenta**. Cuando entras, pueden pasar a tu cuenta.
 - **Una marca de un día**, si no pudimos abrirte una cuenta. No dice por qué.
 - Puedes borrar todo esto si borras los datos de este sitio en tu navegador.
