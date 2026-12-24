@@ -67,11 +67,11 @@ test("vuelve a la página y al idioma de ahora, no a donde nació la librería",
   const { abiertas } = conNavegador();
   const hilo = new XummPkceThread(CLAVE, { implicit: true });
   // Cambiar de idioma o de tema no recarga la página: la librería sigue siendo la misma.
-  window.history.pushState(null, "", "/es/r/flavors/best-fruit?view=alltime#my-ribbon");
+  window.history.pushState(null, "", "/es/topic/best-fruit?view=alltime#my-ribbon");
   atarReto(hilo, "reto-1", "TESTNET");
   void hilo.authorize();
   await respiro();
-  assert.equal(new URL(abiertas[0]).searchParams.getAll("redirect_uri").join(), "https://voteranking.example/es/r/flavors/best-fruit");
+  assert.equal(new URL(abiertas[0]).searchParams.getAll("redirect_uri").join(), "https://voteranking.example/es/topic/best-fruit");
 });
 
 test("sin la librería como la conocemos, no se rompe nada", () => {

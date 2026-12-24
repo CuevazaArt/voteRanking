@@ -319,7 +319,7 @@ for (const celular of [false, true]) {
       assert.equal(contexto.pages().length, 1, "se abrió otra página");
       assert.equal(mundo.firmas.length, 0, "se abrió la ventana de Xaman");
       // Al volver otro día sigue conectada: la wallet dura lo que la sesión.
-      await llegar(pagina, "/en/forum");
+      await llegar(pagina, "/en/jury-room");
       await chip(pagina).getByText("Connected").waitFor();
       assert.equal(mundo.pedidas, 1, "pidió otra firma");
     } finally {
