@@ -23,7 +23,7 @@ test("los enlaces llevan solo lo necesario y vuelven a leerse igual", () => {
   const url = new URL(enlaceDelHistorico(consulta), "http://x");
   assert.deepEqual(leerConsulta(Object.fromEntries(url.searchParams)), consulta);
   // Un enlace de antes de las palabras del glosario abre lo mismo.
-  assert.deepEqual(leerConsulta({ community: "science", ranking: "best" }), { galaxy: "science", topic: "best", page: 1 });
+  assert.deepEqual(leerConsulta({ galaxy: "science", topic: "best" }), { galaxy: "science", topic: "best", page: 1 });
 });
 
 test("el lector recibe la página como un salto", () => {

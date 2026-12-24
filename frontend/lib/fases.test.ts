@@ -47,9 +47,9 @@ test("los detalles dicen las fases con su hora, y no llevan la wallet", () => {
   anotar("elegir", "sheet open");
   anotar("firmar", "signed");
   anotar("firmar", "signed"); // repetida: no se apunta dos veces
-  apuntarAsunto({ txid: "ABC", limite: 120, leido: 90 });
+  apuntarAsunto({ txid: "ABC", limite: 120, leido: 90, secuencia: 7, comision: 12 });
   const texto = detalles();
-  assert.match(texto, /Topic: best-fruit\nCandidate: mango\nPayment: ABC\nLast ledger it can enter: 120\nLedgers read up to: 90/);
+  assert.match(texto, /Topic: best-fruit\nCandidate: mango\nPayment: ABC\nAccount sequence it was signed with: 7\nNetwork fee: 12 drops\nLast ledger it can enter: 120\nLedgers read up to: 90/);
   assert.match(texto, /\d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC {2}8 sign: signed/);
   assert.equal(notasDelVoto().length, 2);
 });

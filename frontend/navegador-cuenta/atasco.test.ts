@@ -390,12 +390,22 @@ test("la hoja dice en qué va el voto, y al cerrarla lo sigue diciendo la tira, 
     m.solicitudes[0].vista = true;
     await estado("abierto").getByText("It's open in Xaman").waitFor();
     await cumple(pagina, "abierto en Xaman");
+    // El dibujo va con el texto, cabe en la hoja y la papeleta ya viajó al teléfono.
+    const escena = hoja(pagina).locator(".escena-voto");
+    const papeleta = () => escena.locator(".ev-pap-pos").evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).e);
+    assert.equal(await escena.getAttribute("data-e"), "4");
+    const ancho = (await escena.boundingBox())!;
+    assert.ok(ancho.width > 200 && ancho.x >= 0 && ancho.x + ancho.width <= 390, JSON.stringify(ancho));
+    await pagina.waitForFunction(() => new DOMMatrix(getComputedStyle(document.querySelector(".sheet .ev-pap-pos")!).transform).e > 159);
     await pagina.screenshot({ path: `${CAPTURAS}recorrido-1-abierto.png` });
 
     // Se firma, y la red lo deja en la fila: lo que salió como "Transaction queued!".
     Object.assign(m.solicitudes[0], { txid: "TX1", red: "terQUEUED", enCamino: true });
     await estado("en_fila").getByText("your vote is in line").waitFor();
     await hoja(pagina).getByRole("button", { name: "Copy details" }).waitFor();
+    assert.equal(await escena.getAttribute("data-e"), "7");
+    await pagina.waitForFunction(() => new DOMMatrix(getComputedStyle(document.querySelector(".sheet .ev-pap-pos")!).transform).e > 198);
+    assert.ok(await papeleta() < 200);
     await sinFallas(pagina, "dialog.sheet[open]", "en la fila");
     await pagina.screenshot({ path: `${CAPTURAS}recorrido-2-en-fila.png` });
 
@@ -403,6 +413,7 @@ test("la hoja dice en qué va el voto, y al cerrarla lo sigue diciendo la tira, 
     const tira = pagina.getByRole("region", { name: "Your vote", exact: true });
     await tira.getByText("your vote is in line").waitFor();
     await sinFallas(pagina, ".tira-voto", "la tira en la fila");
+    assert.equal(await tira.locator(".escena-voto.chica").getAttribute("data-e"), "7");
     const caja = (await tira.boundingBox())!;
     assert.ok(caja.x >= 0 && caja.x + caja.width <= 390 && caja.y + caja.height <= 844, `la tira se sale: ${JSON.stringify(caja)}`);
     assert.ok(caja.height <= 422, `la tira tapa ${caja.height} px`);
@@ -420,11 +431,50 @@ test("la hoja dice en qué va el voto, y al cerrarla lo sigue diciendo la tira, 
     await tira.getByText("your vote is in line").waitFor();
     m.solicitudes[0].enCamino = false;
     await tira.getByText("counts!").waitFor();
+    assert.equal(await tira.locator(".escena-voto").getAttribute("data-e"), "9");
     await sinFallas(pagina, ".tira-voto", "la tira con el voto contado");
     await pagina.screenshot({ path: `${CAPTURAS}recorrido-4-cuenta.png` });
     await tira.getByRole("button", { name: "Dismiss" }).click();
     await tira.waitFor({ state: "detached" });
     assert.equal(m.solicitudes.length, 1, "un solo pago");
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("al firmar, Xaman abre otra vez la página del tema, y ahí se ve el voto", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true });
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    const pedido = pagina.waitForRequest((r) => r.method() === "POST" && new URL(r.url()).pathname.endsWith("/payload"));
+    await votar(pagina);
+    const { options } = (await pedido).postDataJSON() as { options: { return_url?: { app: string; web: string } } };
+    assert.deepEqual(options.return_url, { app: `${SITIO}${RANKING}`, web: `${SITIO}${RANKING}` });
+    await hoja(pagina).getByText("Xaman brings you back here").waitFor();
+    await cumple(pagina, "con el aviso de volver");
+    // La pestaña de antes duerme, y Xaman abre la dirección en otra.
+    await dormir(contexto, pagina);
+    m.solicitudes[0].txid = "TX1";
+    const nueva = await contexto.newPage();
+    await nueva.goto(options.return_url!.app);
+    await hoja(nueva).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
+    assert.equal(m.solicitudes.length, 1, "un solo pago");
+    await nueva.screenshot({ path: `${CAPTURAS}vuelta-1-voto.png` });
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("en la computadora no se le pide a Xaman volver a ningún lado", async () => {
+  const { contexto, pagina } = await visita({ dentro: true, celular: false });
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    const pedido = pagina.waitForRequest((r) => r.method() === "POST" && new URL(r.url()).pathname.endsWith("/payload"));
+    await votar(pagina);
+    assert.equal((await pedido).postDataJSON().options.return_url, undefined);
+    assert.equal(await hoja(pagina).getByText("Xaman brings you back here").isVisible(), false);
   } finally {
     await contexto.close();
   }

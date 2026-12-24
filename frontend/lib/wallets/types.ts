@@ -27,6 +27,8 @@ export type SignResult = {
   hex?: string;
   /** Se canceló aquí, pero la persona ya la tenía abierta en su wallet y todavía puede firmarla. */
   open?: boolean;
+  /** Se quería retomar una solicitud y ya no había ninguna: otra pestaña la terminó. */
+  nothing?: boolean;
   /** No se pidió nada nuevo: había otra solicitud, y esa ya estaba firmada. */
   before?: { target?: VoteTarget; amount: number };
 };
@@ -43,8 +45,9 @@ export type SignExtras = {
   /** La persona abrió la solicitud en su wallet: ya la está viendo. */
   opened?: () => void;
   /** Lo que contestó la red cuando la wallet le mandó el pago ya firmado (`terQUEUED`:
-   * quedó en la fila). Es un aviso, no el final: ese lo sabe el lector. */
-  dispatched?: (result: string) => void;
+   * quedó en la fila), y a qué servidor se lo mandó, si lo dice. Es un aviso, no el
+   * final: ese lo sabe el lector. */
+  dispatched?: (result: string, server?: string) => void;
   /** Solo retoma la solicitud que quedó en camino; si ya se cerró, no crea otra. */
   resumeOnly?: boolean;
 };

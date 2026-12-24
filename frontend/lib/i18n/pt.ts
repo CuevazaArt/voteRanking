@@ -661,6 +661,8 @@ export const PT: Textos = {
       },
       /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
       recorrido: {
+        /** Los letreros del dibujo; el de en medio es Xaman. */
+        lugares: { pagina: "Esta página", cadena: "A blockchain" },
         preparando: "Preparando seu voto no Xaman",
         teToca: "Sua vez: abra o Xaman",
         abierto: "Está aberto no Xaman. Confira e assine.",
@@ -695,6 +697,7 @@ export const PT: Textos = {
         enviada: "Enviamos o pedido para o Xaman no seu celular. Você também pode abri-lo por aqui.",
         abre: "Abra o Xaman para revisar e assinar o voto.",
         abrir: "Abrir o Xaman para assinar",
+        vuelta: "Depois de assinar, o Xaman traz você de volta para cá. Se isso não acontecer, volte a esta página: ela vai mostrar o seu voto.",
         qrAlt: "QR code do pedido de assinatura",
         qrPie: "No computador: escaneie com o Xaman.",
         cancelar: "Cancelar este pedido",
@@ -1636,7 +1639,7 @@ export const PT: Textos = {
         unmute: "Tirou da pausa {que}",
         topic_created: "Criou o tema {que}",
         round_opened: "Abriu uma rodada: {que}",
-        proposal_approved: "Aprovou a proposta {que}",
+        check_approved: "Aprovou a proposta {que}",
         proposal_merged: "Uniu a proposta {que}",
         proposal_rejected: "Rejeitou a proposta {que}",
         round_closed: "Fechou a lista: {que}",
@@ -2708,7 +2711,7 @@ export const PT: Textos = {
     entrada: "Treze peças começam como um esboço e crescem com o que você faz aqui. Seu primeiro voto abre quatro caminhos.",
     /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
     secreto: "No que cada peça se transforma é segredo. Você descobre jogando.",
-    ramas: { root: "O começo", explore: "Explorar", back: "Apoiar seus favoritos", community: "Criar comunidade", return: "Voltar" },
+    ramas: { root: "O começo", explore: "Explorar", back: "Apoiar seus favoritos", galaxy: "Criar comunidade", return: "Voltar" },
     piezas: {
       evolve: { nombre: "Evoluir", objeto: "O gatinho", como: "Cresce a cada voto que você dá." },
       arrive: { nombre: "Chegar", objeto: "A montanha", como: "Vote em temas em que você ainda não votou." },

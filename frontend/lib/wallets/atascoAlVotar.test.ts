@@ -322,3 +322,17 @@ test("cancelar y cerrar la hoja cancelan la solicitud en Xaman", async () => {
   assert.equal(xaman.creadas.at(-1)!.cancelada, true, "cerrar no deja una suelta");
   assert.equal(p.window.localStorage.getItem("vr-solicitud:voto"), null);
 });
+
+test("si otra pestaña terminó el voto mientras Xaman abría esta, no se dice que se canceló", async () => {
+  const firmar = w.connector.signVote;
+  w.connector.signVote = async () => ({ signed: false, nothing: true });
+  try {
+    await abrir("mango");
+    await tocar(/^Give my vote/);
+    assert.doesNotMatch(texto(), /cancell?ed|No vote was sent/i);
+    assert.ok(boton(/^Give my vote/));
+  } finally {
+    w.connector.signVote = firmar;
+    await abrir(null);
+  }
+});

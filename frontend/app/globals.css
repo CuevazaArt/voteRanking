@@ -967,6 +967,8 @@ html:has(.tira-voto) { scroll-padding-bottom: 200px; }
 .qr img { display: block; background: #fff; padding: 8px; border-radius: 12px; max-width: 100%; height: auto; }
 /* En el celular Xaman está en el mismo aparato: el código no sirve y tapa los botones. */
 @media (max-width: 700px) and (pointer: coarse) { .qr { display: none; } }
+/* Volver de Xaman solo tiene sentido donde está el mismo teléfono (lib/wallets/regreso.ts). */
+@media not all and (pointer: coarse) { .firma-vuelta { display: none; } }
 /* Mientras se espera a Xaman (components/EsperaDeXaman.tsx). */
 .xaman-espera { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 0.95rem; }
 .xaman-espera > [role="status"] { flex: 1 1 180px; }

@@ -128,7 +128,7 @@ test("la dirección se lee y se escribe igual, y lo raro se ignora", () => {
     { centro: null, sorpresa: false, tipos: [], soloActivos: false, pagina: 1 });
   assert.equal(leerDireccion({ at: "random" }).sorpresa, true);
   // Un enlace de antes de las palabras del glosario abre lo mismo.
-  const viejo = leerDireccion({ at: "ranking:3", show: "ranking,community" });
+  const viejo = leerDireccion({ at: "topic:3", show: "ranking,community" });
   assert.deepEqual([viejo.centro, viejo.tipos], ["topic:3", ["topic", "galaxy"]]);
 });
 

@@ -33,7 +33,7 @@ const EMBLEMAS: Record<Rama, string> = {
   // Un escudo con corazón: respaldar.
   back: "M12 3L20 6V11.5C20 16.5 16.5 19.6 12 21C7.5 19.6 4 16.5 4 11.5V6ZM12 15.6L8.6 12.2A2 2 0 0 1 12 10.2A2 2 0 0 1 15.4 12.2Z",
   // Dos globos de conversación.
-  community: "M4 5H15V13H9L6 16V13H4ZM11 15.5V17H16L18.5 19.5V17H20V9.5H17.5",
+  galaxy: "M4 5H15V13H9L6 16V13H4ZM11 15.5V17H16L18.5 19.5V17H20V9.5H17.5",
   // Una flecha que vuelve.
   return: "M19.5 12A7.5 7.5 0 1 1 16.8 6.2M17.5 2.5V6.8H13.2",
 };

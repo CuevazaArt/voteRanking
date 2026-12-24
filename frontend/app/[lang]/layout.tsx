@@ -5,6 +5,8 @@ import "../disfraces.css";
 import "../arte.css";
 // La bienvenida y los dibujos explicativos llevan su propia hoja (docs/BIENVENIDA.md).
 import "../bienvenida.css";
+// El dibujo de en qué va el voto lleva su propia hoja (docs/FASES_DEL_VOTO.md).
+import "../estados.css";
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import { notFound } from "next/navigation";

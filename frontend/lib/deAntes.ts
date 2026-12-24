@@ -5,5 +5,5 @@ type Consulta = Record<string, string | string[] | undefined>;
  * (`?community=…&ranking=…`, y antes `?comunidad=…`) siguen abriendo lo mismo.
  */
 export const conPalabrasDeHoy = (p: Consulta): Consulta => ({
-  ...p, galaxy: p.galaxy ?? p.community ?? p.comunidad, topic: p.topic ?? p.ranking,
+  ...p, galaxy: p.galaxy ?? p.galaxy ?? p.galaxia, topic: p.topic ?? p.topic,
 });

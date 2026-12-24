@@ -697,6 +697,8 @@ export const ES = {
       },
       /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
       recorrido: {
+        /** Los letreros del dibujo; el de en medio es Xaman. */
+        lugares: { pagina: "Esta página", cadena: "La cadena" },
         preparando: "Preparando tu voto en Xaman",
         teToca: "Te toca a ti: abre Xaman",
         abierto: "La tienes abierta en Xaman. Revísala y firma.",
@@ -731,6 +733,7 @@ export const ES = {
         enviada: "Te enviamos la solicitud a Xaman en tu celular. También puedes abrirla desde aquí.",
         abre: "Abre Xaman para revisar y firmar el voto.",
         abrir: "Abrir Xaman para firmar",
+        vuelta: "Al firmar, Xaman te trae de vuelta aquí. Si no lo hace, regresa a esta página: te mostrará tu voto.",
         qrAlt: "Código QR de la solicitud de firma",
         qrPie: "En la computadora: escanéalo con Xaman.",
         cancelar: "Cancelar esta solicitud",
@@ -1678,7 +1681,7 @@ export const ES = {
         unmute: "Quitó la pausa a {que}",
         topic_created: "Creó el tema {que}",
         round_opened: "Abrió una ronda en {que}",
-        proposal_approved: "Aprobó el postulado {que}",
+        check_approved: "Aprobó el postulado {que}",
         proposal_merged: "Juntó el postulado {que}",
         proposal_rejected: "Rechazó el postulado {que}",
         round_closed: "Cerró la lista de {que}",
@@ -2771,7 +2774,7 @@ export const ES = {
     entrada: "Trece piezas empiezan como un boceto y crecen con lo que haces aquí. Tu primer voto abre cuatro caminos.",
     /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
     secreto: "En qué se convierte cada pieza es un secreto. Se descubre jugando.",
-    ramas: { root: "El comienzo", explore: "Explorar", back: "Apoyar a tus favoritos", community: "Hacer comunidad", return: "Volver" },
+    ramas: { root: "El comienzo", explore: "Explorar", back: "Apoyar a tus favoritos", galaxy: "Hacer comunidad", return: "Volver" },
     piezas: {
       evolve: { nombre: "Evolucionar", objeto: "El gatito", como: "Crece con cada voto que das." },
       arrive: { nombre: "Llegar", objeto: "La montaña", como: "Vota en temas donde no habías votado." },

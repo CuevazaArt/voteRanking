@@ -661,6 +661,8 @@ export const KO: Textos = {
       },
       /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
       recorrido: {
+        /** Los letreros del dibujo; el de en medio es Xaman. */
+        lugares: { pagina: "이 페이지", cadena: "블록체인" },
         preparando: "Xaman에서 투표를 준비하고 있어요",
         teToca: "이제 당신 차례예요. Xaman을 여세요",
         abierto: "Xaman에 열려 있어요. 확인하고 서명하세요.",
@@ -695,6 +697,7 @@ export const KO: Textos = {
         enviada: "휴대폰의 Xaman으로 서명 요청을 보냈어요. 여기서 바로 열 수도 있어요.",
         abre: "Xaman을 열어 투표 내용을 확인하고 서명해 주세요.",
         abrir: "Xaman 열고 서명하기",
+        vuelta: "서명을 마치면 Xaman이 이 페이지로 다시 데려다줍니다. 돌아오지 않으면 직접 이 페이지로 돌아오세요. 내 투표가 표시됩니다.",
         qrAlt: "서명 요청 QR 코드",
         qrPie: "컴퓨터에서는 Xaman으로 스캔하세요.",
         cancelar: "이 요청 취소하기",
@@ -1632,7 +1635,7 @@ export const KO: Textos = {
         unmute: "{que} 일시 정지 해제",
         topic_created: "주제 생성: {que}",
         round_opened: "라운드 시작: {que}",
-        proposal_approved: "제안 승인: {que}",
+        check_approved: "제안 승인: {que}",
         proposal_merged: "제안 합침: {que}",
         proposal_rejected: "제안 반려: {que}",
         round_closed: "명단 확정: {que}",
@@ -2688,7 +2691,7 @@ export const KO: Textos = {
     entrada: "열세 개의 작품이 스케치로 시작해 여기서 하는 활동으로 자라요. 첫 투표가 네 갈래 길을 열어요.",
     /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
     secreto: "조각이 무엇이 되는지는 비밀이에요. 직접 해 보며 알아보세요.",
-    ramas: { root: "시작", explore: "탐험하기", back: "최애 응원하기", community: "함께 만들기", return: "다시 오기" },
+    ramas: { root: "시작", explore: "탐험하기", back: "최애 응원하기", galaxy: "함께 만들기", return: "다시 오기" },
     piezas: {
       evolve: { nombre: "진화하기", objeto: "아기 고양이", como: "투표할 때마다 자라요." },
       arrive: { nombre: "도착하기", objeto: "산", como: "아직 투표하지 않은 주제에 투표해 보세요." },

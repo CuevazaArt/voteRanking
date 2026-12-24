@@ -81,6 +81,21 @@ test("firma normal: se muestra, se firma y queda apuntada hasta el veredicto", a
   assert.equal(enCamino("voto")?.uuid, "u1");
 });
 
+test("si se sabe adónde volver, Xaman lo recibe con la solicitud", async () => {
+  const x = xaman();
+  const pagina = "https://voteranking.example/en/r/flavors/best-fruit";
+  void pedir(x, { ...voto(), regreso: { app: pagina, web: pagina } });
+  await respiro();
+  assert.deepEqual(x.todas.get("u1")!.cuerpo.options.return_url, { app: pagina, web: pagina });
+  x.firmar("u1");
+});
+
+test("retomar cuando otra pestaña ya lo terminó no es una cancelación", async () => {
+  const x = xaman();
+  assert.deepEqual(await pedir(x, voto(), { soloRetomar: true }), { signed: false, nothing: true });
+  assert.equal(x.todas.size, 0);
+});
+
 test("la pestaña dormía y el aviso se perdió: al preguntar, el voto aparece", async () => {
   const x = xaman();
   const firma = pedir(x);
@@ -381,4 +396,7 @@ test("lo que no se entiende de Xaman no se toma por firmado ni por cerrado", () 
   assert.equal(leerEstado({ meta: {} }).estado, "abierta");
   assert.equal(leerEstado({ meta: { resolved: true, signed: false } }).estado, "cerrada");
   assert.equal(leerEstado({ meta: { signed: true, expired: true } }).estado, "firmada");
+  const enviada = (dispatched_to: string) => leerEstado({ meta: { signed: true }, response: { dispatched_result: "terQUEUED", dispatched_to } });
+  assert.equal((enviada("wss://prueba.example/ws?k=1") as { servidor?: string }).servidor, "prueba.example");
+  assert.equal("servidor" in enviada("no es una dirección"), false);
 });

@@ -74,7 +74,7 @@ export type RegionalSibling = {
   region_name?: string | null;
 };
 
-export type TopicInfo = {
+export type CategoryInfo = {
   i18n?: MarcasDeTraduccion;
   lang_of?: Partial<Record<string, string>>;
   galaxy: string;

@@ -22,7 +22,7 @@ import type {
   Network,
   PastVotes,
   Radar,
-  TopicInfo,
+  CategoryInfo,
   RankingRow,
   TopicSummary,
   TodosLosCandidatos,
@@ -135,8 +135,8 @@ export function fetchRanking(galaxy: string, topic: string, view: View = "today"
 }
 
 /** La ficha de un tema. Si la dirección dice otra galaxia, esa página no existe. */
-export async function fetchTopicInfo(galaxy: string, topic: string, lang?: string): Promise<Loaded<TopicInfo | null>> {
-  const ficha = await getOrMissing<TopicInfo>(conIdioma(`${topicPath(topic)}/info`, lang), () => demoInfo(galaxy, topic));
+export async function fetchTopicInfo(galaxy: string, topic: string, lang?: string): Promise<Loaded<CategoryInfo | null>> {
+  const ficha = await getOrMissing<CategoryInfo>(conIdioma(`${topicPath(topic)}/info`, lang), () => demoInfo(galaxy, topic));
   return ficha.data && ficha.data.galaxy !== galaxy ? { ...ficha, data: null } : ficha;
 }
 

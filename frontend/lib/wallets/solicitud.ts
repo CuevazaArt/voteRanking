@@ -37,7 +37,7 @@ export const MINUTOS_DE_VIDA = 10;
 type Creada = { uuid?: string; pushed?: boolean; next?: { always?: string }; refs?: { qr_png?: string } } | null;
 type Detalle = {
   meta?: { signed?: boolean; resolved?: boolean; cancelled?: boolean; expired?: boolean; app_opened?: boolean };
-  response?: { txid?: string | null; hex?: string | null; dispatched_result?: string | null };
+  response?: { txid?: string | null; hex?: string | null; dispatched_result?: string | null; dispatched_to?: string | null };
 } | null;
 /** Las partes de `xumm-sdk` que se usan. */
 export type Payloads = {
@@ -48,8 +48,9 @@ export type Payloads = {
 };
 
 export type Estado =
-  /** `red`: lo que contestó la red al recibir el pago, si Xaman ya lo sabe. */
-  | { estado: "firmada"; txid?: string; hex?: string; red?: string }
+  /** `red`: lo que contestó la red al recibir el pago, si Xaman ya lo sabe.
+   * `servidor`: a cuál se lo mandó. */
+  | { estado: "firmada"; txid?: string; hex?: string; red?: string; servidor?: string }
   /** Rechazada, cancelada o vencida: ya nadie la puede firmar. */
   | { estado: "cerrada" }
   /** `vista`: la persona la abrió en su Xaman. */
@@ -57,11 +58,24 @@ export type Estado =
   /** Xaman no contestó. */
   | { estado: "no_se_sabe" };
 
+/** Solo el nombre del servidor: el resto de una dirección propia puede llevar una clave. */
+function nombreDelServidor(direccion: string | null | undefined): string | undefined {
+  try {
+    return direccion ? new URL(direccion).hostname || undefined : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function leerEstado(d: Detalle): Estado {
   if (!d?.meta) return { estado: "no_se_sabe" };
   if (d.meta.signed) {
     const red = d.response?.dispatched_result;
-    return { estado: "firmada", txid: d.response?.txid ?? undefined, hex: d.response?.hex ?? undefined, ...(red ? { red } : {}) };
+    const servidor = nombreDelServidor(d.response?.dispatched_to);
+    return {
+      estado: "firmada", txid: d.response?.txid ?? undefined, hex: d.response?.hex ?? undefined,
+      ...(red ? { red } : {}), ...(red && servidor ? { servidor } : {}),
+    };
   }
   if (d.meta.cancelled || d.meta.expired || d.meta.resolved) return { estado: "cerrada" };
   return { estado: "abierta", ...(d.meta.app_opened ? { vista: true } : {}) };
@@ -215,13 +229,15 @@ export type Pedido = {
   ranura?: Ranura;
   voto?: VoteTarget;
   monto?: number;
+  /** Adónde vuelve la persona al terminar en Xaman (regreso.ts). */
+  regreso?: { app: string; web: string };
 };
 export type Opciones = {
   alPedir?: (aviso: SignPrompt) => void;
   /** La persona la abrió en su Xaman. Se avisa una vez. */
   alAbrir?: () => void;
-  /** Qué contestó la red al recibir el pago firmado. Se avisa una vez, si se llega a saber. */
-  alEnviar?: (codigo: string) => void;
+  /** Qué contestó la red al recibir el pago firmado, y qué servidor. Se avisa una vez, si se llega a saber. */
+  alEnviar?: (codigo: string, servidor?: string) => void;
   corte?: AbortSignal;
   /** Otra forma de saber que el pago entró: el lector ya lo ve. */
   visto?: () => Promise<string | null>;
@@ -254,14 +270,16 @@ function limpiarCuandoLlegue(p: Payloads, creando: Promise<unknown>, apunte: (c:
 
 /** Ya firmada: Xaman manda el pago y tarda un momento en saber qué contestó la red.
  * Nadie espera por esto: si no se sabe, la hoja sigue con lo que diga el lector. */
-async function preguntarPorLaRed(p: Payloads, uuid: string, sabido: string | undefined, alEnviar: (codigo: string) => void): Promise<void> {
-  let red = sabido;
+async function preguntarPorLaRed(
+  p: Payloads, uuid: string, sabido: { red?: string; servidor?: string }, alEnviar: NonNullable<Opciones["alEnviar"]>,
+): Promise<void> {
+  let { red, servidor } = sabido;
   for (let i = 0; !red && i < TOPES.vecesRed; i++) {
     await new Promise((listo) => setTimeout(listo, TOPES.red));
     const como = await mirar(p, uuid);
-    if (como.estado === "firmada") red = como.red;
+    if (como.estado === "firmada") ({ red, servidor } = como);
   }
-  if (red) alEnviar(red);
+  if (red) alEnviar(red, servidor);
 }
 
 const tarda = () => new WalletProblem("tarda");
@@ -291,7 +309,7 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, alAbrir, a
         const otroTema = previa.voto && que.voto
           && (previa.voto.galaxy !== que.voto.galaxy || previa.voto.topic !== que.voto.topic);
         if (fin !== NO_ENTRO && !(fin && otroTema)) {
-          if (alEnviar) void preguntarPorLaRed(p, previa.uuid, como.red, alEnviar);
+          if (alEnviar) void preguntarPorLaRed(p, previa.uuid, como, alEnviar);
           return ya(como);
         }
       }
@@ -312,7 +330,7 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, alAbrir, a
       }
       olvidar(ranura);
     }
-    if (soloRetomar) return { signed: false };
+    if (soloRetomar) return previa ? { signed: false } : { signed: false, nothing: true };
 
     const apunte = (c: Creada): EnCamino | null => (c?.uuid && c.next?.always ? {
       uuid: c.uuid, cuenta: que.cuenta, tx, desde: Date.now(), voto: que.voto, monto: que.monto ?? 0,
@@ -320,7 +338,8 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, alAbrir, a
     } : null);
     const creando = p.create({
       txjson: que.tx,
-      options: { force_network: que.red, expire: MINUTOS_DE_VIDA, ...(que.enviar === false ? { submit: false } : {}) },
+      options: { force_network: que.red, expire: MINUTOS_DE_VIDA, ...(que.enviar === false ? { submit: false } : {}),
+        ...(que.regreso ? { return_url: que.regreso } : {}) },
     }, true);
     let creada: Creada;
     let llego = false;
@@ -365,7 +384,7 @@ function esperar(p: Payloads, e: EnCamino, ranura: Ranura | undefined, { alAbrir
     /** true si ya se sabe en qué terminó. */
     const segun = (s: Estado) => {
       if (s.estado === "firmada") {
-        if (!fin && alEnviar) void preguntarPorLaRed(p, e.uuid, s.red, alEnviar);
+        if (!fin && alEnviar) void preguntarPorLaRed(p, e.uuid, s, alEnviar);
         terminar({ signed: true, txid: s.txid, hex: s.hex });
       }
       else if (s.estado === "cerrada") terminar({ signed: false });
