@@ -327,7 +327,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
             store.pool, chain=settings.chains[0], admin_wallets=settings.admin_wallets,
             practice_login=settings.forum_practice, project_account=settings.project_account,
             vote_rules=store.rules, fetch_tx=settings.fetch_tx(), fetch_account=settings.fetch_account(),
-            site=settings.site_domain, sign_in_proof=settings.sign_in_proof(),
+            sites=settings.site_domains, sign_in_proof=settings.sign_in_proof(),
             common_funders=settings.common_funders,
         )
     if contact is None:
@@ -638,14 +638,16 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     # ================= Foro =================
 
     Auth = Header(default=None)
+    # En qué dominio está la persona, según el puente (frontend/lib/puente.ts).
+    Site = Header(default=None, alias="X-VR-Sitio")
 
     @app.post("/foro/entrar/reto")
-    def challenge(body: Address) -> dict:
-        return forum.challenge(body.address)
+    def challenge(body: Address, site: str | None = Site) -> dict:
+        return forum.challenge(body.address, host=site)
 
     @app.post("/foro/entrar")
-    def sign_in(body: SignedChallenge) -> dict:
-        return forum.verify(body.nonce, body.signed_blob)
+    def sign_in(body: SignedChallenge, site: str | None = Site) -> dict:
+        return forum.verify(body.nonce, body.signed_blob, host=site)
 
     # La firma única: conecta la wallet y abre la sesión (receipts.py).
     @app.post("/foro/entrar/comprobante/reto")

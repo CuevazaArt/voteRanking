@@ -113,6 +113,8 @@ Para que el botón de votar abra Xaman desde la web publicada:
 2. En el campo **Origin/Redirect URIs (one per line)** agrega la dirección de Vercel del paso 3, por ejemplo `https://voteranking-xxxx.vercel.app`, en una línea nueva.
 3. Guarda.
 
+> Para pasar el sitio a un dominio propio, sigue [DOMINIO.md](DOMINIO.md).
+
 ---
 
 ## Paso 5. Comprobar que todo está unido

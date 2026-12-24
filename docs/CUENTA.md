@@ -104,7 +104,7 @@ Lo que otra función guarde por miembro debe borrarse aquí también: `ON DELETE
 1. **Render**, servicio `voteranking-lector` → Environment → `VR_XAMAN_API_KEY`, con el mismo valor que `NEXT_PUBLIC_XAMAN_API_KEY` en Vercel. No es secreta. El "API Secret" no se usa ni se guarda.
 2. Publicar el lector (al fusionar a `main`). Las migraciones se aplican solas.
 
-Sin esa variable, o con un lector anterior, la web usa el método de dos firmas: nada se rompe. Si el sitio cambia de dominio, se pone en `VR_SITE_DOMAIN`.
+Sin esa variable, o con un lector anterior, la web usa el método de dos firmas: nada se rompe. El reto de ese método nombra el dominio donde está la persona, si está en la lista del lector: por omisión `voteranking.app` y `voteranking.vercel.app`, o la que diga `VR_SITE_DOMAIN`, separada por comas. La firma hecha en uno no abre sesión en el otro. Ver [DOMINIO.md](DOMINIO.md).
 
 ## 9. Lo que falta verificar
 

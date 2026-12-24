@@ -112,6 +112,32 @@ def test_the_signed_text_names_the_site_and_the_network():
     assert not auth.challenge_is_for(message, "voteranking", "xrpl-testnet")
 
 
+def test_the_challenge_names_the_site_where_the_person_is():
+    sites = ("voteranking.app", "voteranking.vercel.app")
+    assert auth.site_for("voteranking.vercel.app", sites) == "voteranking.vercel.app"
+    assert auth.site_for(" VoteRanking.App ", sites) == "voteranking.app"
+    # Lo que no está en la lista nunca se nombra: ni ajeno, ni parecido, ni con otro puerto.
+    for host in (None, "", "evil.example", "voteranking.app.evil.example", "www.voteranking.app",
+                 "voteranking.app:8443", "voteranking.app\nSite: evil.example"):
+        assert auth.site_for(host, sites) == "voteranking.app"
+
+
+def test_the_list_of_sites_is_read_from_the_environment(monkeypatch):
+    from voteranking_indexer.config import Settings, parse_sites
+
+    monkeypatch.setenv("DATABASE_URL", "postgresql://x")
+    monkeypatch.delenv("VR_SITE_DOMAIN", raising=False)
+    assert Settings.from_env().site_domains == auth.SITE_DOMAINS == ("voteranking.app", "voteranking.vercel.app")
+    monkeypatch.setenv("VR_SITE_DOMAIN", "VoteRanking.app, https://voteranking.vercel.app/, voteranking.app")
+    assert Settings.from_env().site_domains == ("voteranking.app", "voteranking.vercel.app")
+    # Un solo dominio, como hasta ahora.
+    assert parse_sites("voteranking.app") == ("voteranking.app",)
+    assert parse_sites("localhost:3000") == ("localhost:3000",)
+    for bad in ("*.voteranking.app", "http://voteranking.app", "voteranking.app/en", "a b", "voteranking.app\nx"):
+        with pytest.raises(SystemExit):
+            parse_sites(bad)
+
+
 def test_a_signature_for_another_network_is_refused():
     wallet = Wallet.create()
     message = auth.new_challenge(wallet.classic_address, NOW).message
