@@ -147,6 +147,6 @@ Juan, después de ver el estudio de foros: "imitemos esas funciones exitosas de 
 
 **Con un lector anterior** la portada sigue como estaba: sin `waiting` no se ofrece el botón y los comentarios no salen.
 
-**Para el abogado.** El borrador se queda en el navegador de cada quien y ningún servidor lo recibe hasta que se publica. Conviene decirlo en la política de privacidad, junto a lo que ya dice de la cinta.
+**Para el abogado.** El borrador se queda en el navegador de cada quien y ningún servidor lo recibe hasta que se publica. El aviso de privacidad ya lo dice (sección 6, "Lo que se queda en tu navegador"); falta su visto bueno.
 
 Piezas: `lib/borradores.ts`, `components/Borrador.tsx`, `ForumHome.tsx`, `ThreadCard.tsx`, `RankingComments.tsx`, `app/[lang]/forum/thread/[id]/` y, en el lector, `threads`, `shared_thread` y `comments` de `forum.py`. Pruebas: `lib/borradores.test.ts`, `navegador/foro.test.ts` e `indexer/tests/test_portada_del_foro.py`. Las traducciones al japonés, coreano, portugués y alemán son borradores.
