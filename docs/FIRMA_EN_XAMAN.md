@@ -1,0 +1,33 @@
+# Esperar a Xaman sin quedarse atrapado
+
+Conectar y votar dependen de otra app. En el celular la pestaña se duerme al pasar a Xaman, y a veces Xaman vuelve en una pestaña nueva. Este documento dice cómo se espera y cómo se evita pagar dos veces.
+
+## 1. Qué pasó (24 de diciembre de 2026)
+
+En un Android de verdad, la hoja del voto se quedó tres veces sin salida. Las causas se repitieron con las librerías de Xaman de verdad:
+
+| Lo que se veía | Por qué |
+| --- | --- |
+| "Connecting…" para siempre | Xaman volvió en otra pestaña y esa abrió la sesión. La original espera un mensaje de una ventana que ya no existe: `authorize()` de `xumm` no termina nunca. |
+| "Preparing the signature request…" para siempre | Los pagos de `xumm` esperan a que ella termine de conectar, y eso no pasa si nació sin comprobante, si otra pestaña lo borró o si su `ping` falla. También si la segunda consulta, después de crear la solicitud, no contesta: la solicitud existe en Xaman y la hoja no lo sabe. |
+| "Waiting for your signature" con el voto ya contado | El aviso llega por un WebSocket. Si la pestaña dormía, se pierde, y la librería reconecta pero no pregunta qué pasó. |
+
+## 2. Las reglas
+
+1. **Ninguna espera es infinita.** Conectar suelta el botón a los 3 minutos; preparar, a los 20 segundos; la solicitud de firma vence en Xaman a los 10 minutos (`expire`; antes duraba un día).
+2. **Se puede cancelar desde el primer momento**, y cancelar aquí cancela en Xaman. Cerrar la hoja sin firmar, también.
+3. **Al volver, se pregunta.** Al recuperar el foco, al hacerse visible, al descongelarse, y cada pocos segundos mientras la página se ve (`lib/espera.ts`).
+4. **Nunca dos solicitudes vivas del mismo pago** (`lib/wallets/solicitud.ts`). La que está en camino se apunta en el navegador (`vr-solicitud:voto`, `vr-solicitud:apoyo`). Antes de crear otra se mira qué pasó con ella: firmada, ese es el voto; abierta e igual, se retoma; abierta y distinta, se cancela; sin respuesta, no se pide otra hasta que venza.
+5. **Recargar retoma** el voto que estaba a medio firmar.
+
+## 3. Lo que no cambió
+
+- **Una sola firma** para conectar y entrar, con su reto de un solo uso y su caducidad.
+- La pestaña que esperaba **no abre ninguna sesión**: solo lee la que el servidor ya abrió, y solo si es de la misma wallet que el comprobante guardado.
+- La firma que llega después de cancelar no conecta nada. La que llega después del tope sí, si no se empezó otra.
+
+`xumm` queda para la firma única. Los pagos van por `xumm-sdk`, la pieza que ella usa por dentro, con el comprobante de ese momento.
+
+## 4. Lo que falta verificar
+
+Con Xaman y un teléfono de verdad: que acepte `expire` desde el navegador, que deje cancelar y consultar la solicitud con un comprobante nuevo, y cómo vuelve en iPhone. Las pruebas usan un Xaman de mentira.

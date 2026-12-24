@@ -52,6 +52,10 @@ before(async () => {
     await new Promise((listo) => setTimeout(listo, 300));
   }
   navegador = await chromium.launch();
+  // La primera tarjeta tarda más, porque el servidor carga lo que dibuja. El sitio
+  // la espera 2.5 segundos y después comparte sin imagen: en un equipo cargado la
+  // prueba medía eso, no el botón.
+  await (await fetch(`${SITIO}${RANKING}/image`)).arrayBuffer();
 });
 
 after(async () => {

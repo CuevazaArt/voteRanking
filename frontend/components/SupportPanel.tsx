@@ -6,7 +6,9 @@ import {
 } from "@/lib/apoyo";
 import { enlaceDeTransaccion } from "@/lib/explorador";
 import { celebrateSupport } from "@/lib/celebrate";
-import type { SignPrompt } from "@/lib/wallets";
+import { Cancelada, conTope } from "@/lib/espera";
+import { WalletProblem, type SignPrompt } from "@/lib/wallets";
+import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useDecir, useTextos } from "./Idioma";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 
@@ -39,6 +41,8 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
   const [step, setStep] = useState<Step>("choose");
   const [prompt, setPrompt] = useState<SignPrompt | null>(null);
   const [error, setError] = useState("");
+  const corte = useRef<AbortController | null>(null);
+  const [cancelando, setCancelando] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
 
   useEffect(() => () => { run.current += 1; }, []);
@@ -90,9 +94,11 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
     }
     const turn = ++run.current;
     const live = () => run.current === turn;
-    setProblem(null); setError(""); setPrompt(null); setStep("sign");
+    setProblem(null); setError(""); setPrompt(null); setStep("sign"); setCancelando(false);
+    const { signal } = (corte.current = new AbortController());
     try {
       let txid: string | undefined;
+      let { unidades } = leido;
       if (practice) {
         // No hay nada que firmar: una pausa corta para que se sienta el paso.
         await pause(900);
@@ -101,23 +107,28 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
           setStep("choose"); setError(t.firma.sinFirma);
           return;
         }
-        await wallet.askToPay(); // 18 años para pagar (docs/CUENTA.md)
+        // 18 años para pagar (docs/CUENTA.md)
+        await conTope(wallet.askToPay(), 20_000, () => new WalletProblem("tarda"), signal);
         const result = await wallet.connector.signAndSubmit(
           wallet.chain, transaccionDeApoyo(projectAccount, leido.unidades),
           (p) => { if (live()) setPrompt(p); },
+          { signal, pays: true },
         );
         if (!result.signed) {
-          if (live()) { setStep("choose"); setError(t.firma.cancelada); }
+          if (live()) { setStep("choose"); setError(result.open ? todos.wallet.errores.sigue_abierta : t.firma.cancelada); }
           return;
         }
         txid = result.txid;
+        // Había otro apoyo firmado que esta página no alcanzó a ver: ese es el que se agradece.
+        if (result.before) unidades = result.before.amount;
       }
       if (!live()) return;
-      setDone({ unidades: leido.unidades, txid, practice });
+      setDone({ unidades, txid, practice });
       setStep("done");
-      celebrateSupport(fuerzaDelApoyo(leido.unidades, forma_));
+      celebrateSupport(fuerzaDelApoyo(unidades, forma_));
     } catch (err) {
-      if (live()) { setStep("choose"); setError(decir(err, t.firma.fallo)); }
+      if (err instanceof WalletProblem && err.code === "reconectar") void wallet.resync();
+      if (live()) { setStep("choose"); setError(err instanceof Cancelada ? t.firma.cancelada : decir(err, t.firma.fallo)); }
     }
   }
 
@@ -181,6 +192,7 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
               <button type="button" onClick={() => void wallet.connect()} disabled={wallet.busy} {...acercarse}>
                 {wallet.busy ? t.panel.conectando : practice ? t.panel.conectarPractica : t.panel.conectar}
               </button>
+              <EsperaDeXaman />
               <p className="note"><Enlace href="/guide/wallet">{t.panel.guia}</Enlace></p>
             </div>
           ) : (
@@ -214,6 +226,12 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
             <p className="waiting">{t.firma.esperando}</p>
           </>
         ))}
+        {step === "sign" && !practice && (
+          <button type="button" className="secondary" disabled={cancelando}
+                  onClick={() => { setCancelando(true); corte.current?.abort(); }}>
+            {cancelando ? todos.wallet.cancelando : todos.voto.hoja.firma.cancelar}
+          </button>
+        )}
         {step === "done" && done && (
           <>
             <p className="stamp" aria-hidden="true">{t.gracias.sello}</p>

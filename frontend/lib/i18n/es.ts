@@ -706,6 +706,7 @@ export const ES = {
         qrAlt: "Código QR de la solicitud de firma",
         qrPie: "En la computadora: escanéalo con Xaman.",
         esperando: "Esperando tu firma",
+        cancelar: "Cancelar esta solicitud",
       },
       firmado: {
         linea: "¡Firmado! Tu voto va en camino.",
@@ -722,6 +723,8 @@ export const ES = {
         posicion: (votos: number) => `{nombre} va en el lugar {lugar} con {votos} ${votos === 1 ? "voto" : "votos"}.`,
         practica: "Fue un voto de práctica: se guardó solo en este navegador.",
       },
+      /** Al reintentar, si resulta que el voto anterior ya se había firmado. */
+      yaEntro: (nombre: string) => `Tu voto anterior por ${nombre} ya entró, así que no enviamos otro.`,
       tarde: "Tu voto quedó firmado, pero todavía no entra al conteo. Lo verás en el ranking en unos momentos.",
       errores: {
         sinCuenta:
@@ -796,6 +799,10 @@ export const ES = {
     conectando: "Conectando…",
     practica: "Wallet de práctica",
     conectar: "Conectar wallet",
+    /** Mientras se espera a Xaman (components/EsperaDeXaman.tsx). */
+    espera: "Termina en Xaman. Al volver, esta página se pone al día sola.",
+    cancelar: "Cancelar",
+    cancelando: "Cancelando…",
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "No se pudo conectar tu wallet",
@@ -807,6 +814,12 @@ export const ES = {
       sin_firma: "Xaman no devolvió la firma",
       cancelada: "No firmaste, así que no se conectó nada. Puedes intentarlo cuando quieras.",
       otra_ventana: "Esa firma empezó en otro navegador o hace un rato. Conecta otra vez aquí.",
+      tarda_conectar: "Xaman todavía no contesta. Si ya firmaste, esta página se conecta sola. Si no, inténtalo otra vez.",
+      tarda: "Xaman está tardando mucho en preparar la solicitud. Inténtalo otra vez: nunca dejamos dos abiertas.",
+      tarda_firma: "A esa solicitud se le acabó el tiempo y no vimos una firma. Si lo intentas otra vez, primero la revisamos.",
+      reconectar: "Xaman necesita que conectes otra vez antes de firmar. No se envió nada.",
+      sigue_abierta: "Tu solicitud sigue abierta en Xaman. Recházala ahí e inténtalo otra vez. Si la firmas, cuenta.",
+      sin_revisar: "No pudimos revisar tu última solicitud en Xaman, así que no enviamos otra. Inténtalo en unos minutos.",
     },
   },
 
