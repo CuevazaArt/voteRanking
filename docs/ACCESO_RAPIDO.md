@@ -37,6 +37,8 @@ Cada estado cambia de dibujo, de color y de palabras: ninguno depende solo del c
 
 Si el tema ya no se vota, la hoja lo dice, la barra lo suelta y ofrece otro.
 
+Si firma lejos de la página del tema, Xaman lo regresa a donde estaba y la barra abre ahí la hoja para retomar ese voto. Como en el tema, si el lector ya lo cuenta sale confirmado aunque Xaman no conteste ([FIRMA_EN_XAMAN.md](FIRMA_EN_XAMAN.md)). La cuenta de cada tema se guarda quince segundos, y se tira en cuanto vota ahí.
+
 ## La mitad del Jury Room
 
 La cara de quien habla, de qué se trata y el arranque del mensaje. Al tocarla se abre una hoja con ese mensaje y el campo para contestar o para escribir el propio, sin salir de la página. Son los mismos formularios y el mismo borrador de la página del tema.

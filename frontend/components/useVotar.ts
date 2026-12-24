@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { VOTO_A_LA_VISTA_MS } from "@/lib/alDia";
 import { fetchVoteVerdict, fetchWalletStatus } from "@/lib/api";
 import { alCambiarElVoto, avisarVoto } from "@/lib/hojaDeLaBarra";
+import { olvidarMesa } from "@/lib/pedirMesa";
 import { withPlaces } from "@/lib/places";
 import { onPracticeChange, readPractice, writePractice } from "@/lib/practice";
 import type { RankingRow } from "@/lib/types";
@@ -103,6 +104,7 @@ export function useVotar({ galaxy, topic, rows, season, costUnit, priceScale, co
   const propio = useRef(false);
   useEffect(() => alCambiarElVoto((cual) => { if (cual === topic && !propio.current) void refresh(); }), [topic, refresh]);
   const avisar = useCallback(() => {
+    olvidarMesa(topic);
     propio.current = true; // este ya lo sabe
     avisarVoto(topic);
     propio.current = false;

@@ -356,6 +356,52 @@ test("volver con el voto ya contado y Xaman sin contestar: se confirma, sin un a
   }
 });
 
+test("votar desde la barra, lejos del tema, y volver con el voto ya contado: se confirma ahí mismo, sin un aviso de error", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true });
+  try {
+    // Fuera de la página del tema, la hoja le pide sus datos al lector.
+    const fila = (candidate: string, position: number, votes: number) => ({ position, rank: position, candidate, votes, fans: votes, first_vote: 1 });
+    const datos: Record<string, object> = {
+      "/topics/most-powerful": [fila("gandalf", 1, 9), fila("merlin", 2, 8)],
+      "/topics/most-powerful/info": {
+        galaxy: "wizards", topic: "most-powerful", title: "Which wizard is the most powerful?", status: "consolidated", dimension: null, main: null,
+        dimensions: [], move_cooldown_seconds: 604_800, cost_unit: 1000, max_paid_votes: 10,
+        seasons: [{ number: 1, starts_at: "2020-01-01T00:00:00Z", ends_at: null, snapshot_hash: null, total_votes: null }],
+      },
+      "/config": { project_account: PROYECTO, cost_unit_drops: 1000, move_cooldown_seconds: 604_800, chains: ["xrpl-testnet"] },
+    };
+    await contexto.route("http://localhost:8000/**", (ruta) => {
+      const dato = datos[new URL(ruta.request().url()).pathname];
+      return dato ? ruta.fulfill({ headers: CORS, json: dato }) : ruta.fallback();
+    });
+    await contexto.addInitScript(() => {
+      if (localStorage.getItem("vr-ultimo")) return;
+      localStorage.setItem("vr-ultimo", JSON.stringify({
+        galaxy: "wizards", topic: "most-powerful", title: "Which wizard is the most powerful?", candidate: "merlin", name: "Merlin", lang: "en", at: Date.now(),
+      }));
+    });
+    await pagina.goto(`${SITIO}/en/fans`, { waitUntil: "networkidle" });
+    const mitad = pagina.getByRole("navigation", { name: "Quick access" }).locator(".barra-voto");
+    await pagina.locator('.barra-voto[data-ev="libre"]').waitFor();
+    await mitad.click();
+    await votar(pagina);
+    await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
+    m.solicitudes[0].txid = "TX1";
+    m.votos.push(m.solicitudes[0]);
+    await contexto.route("https://xumm.app/api/**", (ruta) => ruta.fulfill({ status: 503, headers: CORS }));
+    await pagina.reload({ waitUntil: "load" });
+    await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
+    assert.equal(await hoja(pagina).getByText("couldn't check").count(), 0);
+    assert.equal(new URL(pagina.url()).pathname, "/en/fans");
+    assert.deepEqual(m.solicitudes.map((x) => x.candidato), ["merlin"], "un solo pago");
+    await pagina.screenshot({ path: `${CAPTURAS}barra-volver-ya-contado.png` });
+    await pagina.keyboard.press("Escape");
+    await pagina.locator('.barra-voto:is([data-ev="contado"], [data-ev="aqui"])').waitFor();
+  } finally {
+    await contexto.close();
+  }
+});
+
 test("cancelar la firma, o cerrar la hoja, la cancela también en Xaman", async () => {
   const { m, contexto, pagina } = await visita({ dentro: true, celular: false });
   try {

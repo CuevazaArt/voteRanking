@@ -7,6 +7,11 @@ import { armarMesa, type Mesa } from "./mesa.ts";
 const VIDA = 15_000;
 const pedidas = new Map<string, { hasta: number; llega: Promise<MesaPedida> }>();
 
+/** Aquí se acaba de votar: lo guardado trae la cuenta de antes, y la próxima vez se pide otra vez. */
+export function olvidarMesa(topic: string) {
+  for (const clave of pedidas.keys()) if (clave.endsWith(`/${topic}`)) pedidas.delete(clave);
+}
+
 /** "cerrado": ese tema no existe o ahora no se vota ahí. "falla": el lector no contestó. */
 export type MesaPedida = Mesa | "cerrado" | "falla";
 

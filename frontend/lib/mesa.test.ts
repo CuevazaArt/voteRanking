@@ -38,3 +38,29 @@ test("no hay mesa donde no se vota: archivado, grupo, entre temporadas o sin can
   assert.equal(mesa({ seasons: [{ number: 1, starts_at: "2026-09-01T00:00:00Z", ends_at: "2026-12-01T00:00:00Z" }] as TopicInfo["seasons"] }), null);
   assert.equal(mesa({}, []), null);
 });
+
+test("lo pedido se guarda unos segundos, y después de votar se vuelve a pedir: la hoja no enseña la cuenta de antes", async (t) => {
+  let votos = 3;
+  const pedidas: string[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    const camino = new URL(url).pathname;
+    pedidas.push(camino);
+    const dato = camino.endsWith("/info") ? { ...info, seasons: [{ ...info.seasons[0], starts_at: "2020-01-01T00:00:00Z", ends_at: null }] }
+      : camino.endsWith("/config") ? config : camino.endsWith("/trends") ? { topics: [] } : [{ ...rows[0], votes: votos }];
+    return Response.json(dato);
+  });
+  const { olvidarMesa, pedirMesa } = await import("./pedirMesa.ts");
+  const cuantos = async () => {
+    const m = await pedirMesa("planet", "en", { punto: " · ", principal: "Main" }, false);
+    return typeof m === "object" ? m.rows[0].votes : m;
+  };
+  assert.equal(await cuantos(), 3);
+  const antes = pedidas.length;
+  votos = 4;
+  assert.equal(await cuantos(), 3);
+  assert.equal(pedidas.length, antes, "la segunda vez no pregunta");
+  olvidarMesa("planet-to-visit"); // votar en otro tema no la toca
+  assert.equal(await cuantos(), 3);
+  olvidarMesa("planet");
+  assert.equal(await cuantos(), 4);
+});
