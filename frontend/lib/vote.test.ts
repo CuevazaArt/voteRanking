@@ -219,6 +219,10 @@ test("freno por candidato: la tabla de la propuesta y el redondeo hacia arriba",
   assert.ok(many > 4300 && many < 4500);
 });
 
+test("freno por candidato: con 50, el valor de hoy, los mismos números que el lector", () => {
+  assert.deepEqual([0, 1, 10, 50, 100, 200].map((p) => candidateBrakeDrops(p, 1000, 50)), [1000, 1041, 1440, 4000, 9000, 25000]);
+});
+
 test("freno por candidato en práctica: cuenta los pagados de verdad y los de práctica", () => {
   const braked: PracticeRules = { ...rules, priceScale: 10, candidatePaid: { merlin: 10 } };
   const first = practiceVote([], { tx: "a", wallet: "w1", candidate: "gandalf", at: 0, move: false, amount: 0 }, braked);

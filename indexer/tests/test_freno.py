@@ -28,6 +28,18 @@ def test_brake_follows_the_table_of_the_proposal():
     assert candidate_brake_drops(50, 1000, 0) == 0
 
 
+def test_the_default_brake_is_fifty():
+    from voteranking_indexer.config import Settings
+    from voteranking_indexer.paradigma import PRICE_SCALE
+
+    assert PRICE_SCALE == Settings.price_scale == 50
+    # Con unidad 1000: 0 -> 1000, 10 -> 1440, 50 -> 4000, 100 -> 9000, 200 -> 25000.
+    assert [candidate_brake_drops(p, 1000, PRICE_SCALE) for p in (0, 10, 50, 100, 200)] == [
+        1000, 1440, 4000, 9000, 25000]
+    # Cien votos pagados desde cien wallets: "unas 430 unidades" (sin freno, 100).
+    assert 425_000 < sum(paid_vote_cost_drops(2, p, 1000, PRICE_SCALE) for p in range(100)) < 435_000
+
+
 def test_paid_vote_costs_the_dearer_of_both_brakes():
     # El segundo voto de una wallet a un candidato sin pagados: los dos dan 1 unidad.
     assert paid_vote_cost_drops(2, 0, 1000, 10) == 1000
@@ -136,7 +148,7 @@ def test_info_and_config_show_the_brake(braked, magos):
     assert info["price_scale"] == 10
     assert next(s for s in info["seasons"] if s["number"] == 2)["rules"]["price_scale"] == 10
     client = TestClient(create_app(braked))
-    assert client.get("/config").json()["paradigm"]["candidate_price_scale"] == 10
+    assert client.get("/config").json()["paradigm"]["candidate_price_scale"] == 50  # el valor de las que se abran
 
 
 def test_migration_gives_the_brake_to_seasons_already_open():
@@ -183,3 +195,60 @@ def test_migration_gives_the_brake_to_seasons_already_open():
         with admin.connection() as conn:
             conn.execute(f"DROP SCHEMA {schema} CASCADE")
         admin.close()
+
+
+def _run_0032(conn):
+    from voteranking_indexer import db
+
+    conn.execute(next(sql for name, sql in db.migration_files() if name.startswith("0032")))
+
+
+def _scales(conn) -> dict:
+    return {r["number"]: r["price_scale"] for r in conn.execute("SELECT number, price_scale FROM seasons")}
+
+
+def test_migration_0032_moves_the_open_season_to_fifty_and_locks_it_again(braked, pool, magos):
+    """El caso de producción: temporada abierta con k = 10 y un solo voto pagado."""
+    braked.ingest("xrpl-testnet", _farm(1), None)
+    before = verdicts(pool)
+    assert before["P0"][0]
+    with pool.connection() as conn:
+        paid = conn.execute("SELECT * FROM votes WHERE tx_hash = 'P0'").fetchone()
+        assert _scales(conn)[2] == 10
+        _run_0032(conn)
+    with pool.connection() as conn:
+        assert _scales(conn)[2] == 50
+        # El margen y las demás reglas no se mueven.
+        row = conn.execute("SELECT cost_unit, max_paid_votes, price_grace FROM seasons WHERE number = 2").fetchone()
+        assert (int(row["cost_unit"]), row["max_paid_votes"], row["price_grace"]) == (1000, 10, 2)
+    # El candado quedó puesto.
+    with pool.connection() as conn:
+        with pytest.raises(psycopg.errors.RestrictViolation):
+            conn.execute("UPDATE seasons SET price_scale = 10 WHERE number = 2")
+        conn.rollback()
+    # Recalcular desde la bitácora deja el voto pagado idéntico, con su costo.
+    with pool.connection() as conn:
+        engine.rebuild(conn, Rules(cost_unit=1000, move_cooldown_seconds=HOUR), None)
+    assert verdicts(pool) == before
+    with pool.connection() as conn:
+        assert conn.execute("SELECT * FROM votes WHERE tx_hash = 'P0'").fetchone() == paid
+    # Y desde ahora se cotiza con 50: con 1 pagado, 1041 en vez de 1210.
+    assert braked.ranking_info("wizards", "most-powerful")["price_scale"] == 50
+    braked.ingest("xrpl-testnet", [vote("F9", "w9", "gandalf", 1_784_001_000)], None)
+    assert braked.wallet_status("w9", "wizards", "most-powerful")["next_cost_by_candidate"]["merlin"] == 1041
+
+
+def test_migration_0032_leaves_other_seasons_alone(pool, magos):
+    """Ni las cerradas, ni las que no tienen el 10, ni las que aún no fijan reglas."""
+    with pool.connection() as conn:
+        numbers = sorted(_scales(conn))
+        fix = ("UPDATE seasons SET cost_unit = 1000, move_cooldown_seconds = 60, max_paid_votes = 10, "
+               "price_scale = %s, price_grace = 2, rules_fixed_at = now() WHERE number = %s")
+        closed = conn.execute("SELECT number FROM seasons WHERE ends_at <= now() ORDER BY number LIMIT 1").fetchone()
+        assert closed, "el catálogo de pruebas debe traer una temporada cerrada"
+        conn.execute(fix, (10, closed["number"]))
+        no_brake = next(n for n in numbers if n != closed["number"])
+        conn.execute(fix, (None, no_brake))
+        before = _scales(conn)
+        _run_0032(conn)
+        assert _scales(conn) == before
