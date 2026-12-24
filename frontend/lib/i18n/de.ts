@@ -120,6 +120,7 @@ export const DE: Textos = {
     boton: "Sprache",
     elegir: "Wähl eine Sprache",
     actual: "aktuelle Sprache",
+    cambiando: "Wechselt…",
   },
 
   pie: {

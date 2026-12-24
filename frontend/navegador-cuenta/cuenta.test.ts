@@ -328,6 +328,26 @@ for (const celular of [false, true]) {
   });
 }
 
+// La Sala del jurado tiene su propio botón de entrar: con los dos avisos a la vez, y el de
+// arriba transparente, no se leía ninguno (visto en el sitio el 24 de diciembre).
+for (const celular of [false, true]) {
+  test(`conectar desde la cabecera deja un solo aviso, y se lee (${celular ? "celular" : "computadora"})`, async () => {
+    const { pagina, contexto } = await visita({ porServidor: true }, celular);
+    try {
+      await llegar(pagina, "/en/jury-room");
+      await conectar(pagina).click();
+      const aviso = pagina.locator(".account-espera");
+      await aviso.getByRole("link", { name: "Open Xaman" }).waitFor();
+      assert.equal(await pagina.getByRole("link", { name: "Open Xaman" }).count(), 1, "sale dos veces");
+      assert.equal(await aviso.evaluate((e) => e.contains(document.activeElement)), true, "el foco se fue a otro lado");
+      const fondo = await aviso.evaluate((e) => getComputedStyle(e).backgroundColor);
+      assert.match(fondo, /^rgb\(/, `el aviso se transparenta: ${fondo}`);
+    } finally {
+      await contexto.close();
+    }
+  });
+}
+
 test("al volver, la sesión sigue abierta sin firmar otra vez", async () => {
   const { pagina, mundo, contexto } = await visita();
   try {

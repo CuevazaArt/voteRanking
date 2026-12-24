@@ -436,7 +436,8 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   text-align: center; color: var(--muted); border: 1px solid var(--line); border-radius: 6px;
 }
 .idioma-lista a[aria-current] .idioma-codigo { color: var(--tinta); background: var(--cempasuchil); border-color: var(--cempasuchil); }
-.idioma-palomita { margin-left: auto; }
+.idioma-palomita, .idioma-cambiando { margin-left: auto; }
+.idioma-cambiando { color: var(--cempasuchil); font-size: 0.85rem; }
 @keyframes idioma-abre { from { opacity: 0; transform: translateY(-6px) scale(0.96); } }
 @keyframes idioma-entra { from { opacity: 0; transform: translateX(-8px); } }
 @media (forced-colors: active) {
@@ -691,8 +692,11 @@ html[data-animaciones="pausadas"] *::after {
 .account-error {
   position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; width: max-content; max-width: min(300px, 80vw);
   padding: 10px 12px; font-size: 0.9rem; color: var(--text);
-  background: var(--panel-2); border: 1px solid var(--rosa); border-radius: 12px;
+  /* Fondo sólido: el aviso va encima de la página y con el del panel se le veía el texto de abajo. */
+  background: linear-gradient(var(--panel-2), var(--panel-2)) var(--bg); border: 1px solid var(--rosa); border-radius: 12px;
 }
+/* Quien conecta desde la cabecera ya tiene aquí su aviso: el mismo dentro de la página sobra. */
+body:has(.account-espera) main .xaman-espera { display: none; }
 /* En el celular el botón queda a la izquierda y el aviso se salía de la pantalla. Va abajo,
    al alcance del pulgar, como la tira del voto. */
 @media (max-width: 700px) {
