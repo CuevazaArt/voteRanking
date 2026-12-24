@@ -2,6 +2,8 @@
 
 > Versión 0, 14 de diciembre de 2026. Lo marcado **[Decide Juan]** espera su respuesta.
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que este documento llama "postulado" es hoy un **candidato**, y su etiqueta, la **ficha**. Un postulado es ahora una propuesta que todavía no se vota.
+
 Un **postulado** es lo que compite en un ranking (un candidato) con su etiqueta completa. Juan lo definió así el 14 de diciembre de 2026: contiene o puede contener un título, un texto poético muy escogido que es parte de su etiqueta principal, una imagen representativa, y la animación y los sonidos que lo acompañan. Todo postulado empieza en 0 votos.
 
 "Animación", dicho de forma genérica, quiere decir **enriquecer las gráficas y la celebración** del voto, a menos que se especifique otra cosa (palabras de Juan).

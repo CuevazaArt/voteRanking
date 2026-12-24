@@ -2,7 +2,9 @@
 
 El mapa para explorar todo lo que se vota. Puntos 48, 49 y 50 de la revisión de la alpha. Juan eligió el nombre el 21 de diciembre de 2026; antes se llamaba "The network" (La red). Vive en `/galaxy`; `/network` y `/red` llevan ahí.
 
-**La metáfora:** cada comunidad es una galaxia, cada ranking es un sistema y cada candidato, una estrella que brilla más cuando recibe votos. En japonés, coreano, portugués y alemán el nombre (銀河, 은하, A Galáxia, Die Galaxie) es un borrador sin revisión nativa.
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). En la base, una galaxia es un nodo `comunidad` y un tema, un `ranking`.
+
+**La metáfora:** cada galaxia junta categorías que van juntas, cada tema es un sistema y cada candidato, una estrella que brilla más cuando recibe votos. En japonés, coreano, portugués y alemán el nombre (銀河, 은하, A Galáxia, Die Galaxie) es un borrador sin revisión nativa.
 
 > **Provisional.** El mapa por niveles es la opción A del documento de propuestas. Juan todavía no elige entre ella, un dibujo con tarjeta gráfica (B) o las dos (C).
 

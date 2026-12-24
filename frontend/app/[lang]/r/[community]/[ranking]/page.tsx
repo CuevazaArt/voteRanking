@@ -208,7 +208,9 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
           <li><Enlace href="/">{t.migas.inicio}</Enlace></li>
           <li><Enlace href={`/search?q=${encodeURIComponent(info.community_name ?? community)}`}>{info.community_name ?? pretty(community)}</Enlace></li>
           <li aria-current="page">
-            {info.dimension_name ?? (agrupa ? t.regiones.todas : rol === "hermano" ? info.region_name : null) ?? t.general}
+            {/* "Main" solo dice algo si el tema tiene familia; el que va solo sale con su pregunta. */}
+            {info.dimension_name ?? (agrupa ? t.regiones.todas : rol === "hermano" ? info.region_name : null)
+              ?? (info.dimensions.length ? t.general : info.title)}
           </li>
         </ol>
       </nav>

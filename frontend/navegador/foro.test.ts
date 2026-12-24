@@ -412,7 +412,7 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
         assert.ok(texto.includes(dice), `falta "${dice}" en: ${texto}`);
       }
       assert.equal(await vivo.getByRole("link", { name: "Take a side" }).getAttribute("href"), "/en/forum/thread/7");
-      assert.equal(await vivo.getByRole("link", { name: "Vote in their ranking" }).getAttribute("href"), "/en/r/dev-craft/programmers-drink");
+      assert.equal(await vivo.getByRole("link", { name: "Vote in their topic" }).getAttribute("href"), "/en/r/dev-craft/programmers-drink");
       // El que ya terminó va en chico y dice cómo quedó.
       assert.match(await pasado.innerText(), /How the last duel ended[\s\S]*The week ended in a tie/);
       // Su hilo ya está arriba: no se repite en la lista.
