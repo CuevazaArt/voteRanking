@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
+from .auth import SITE_DOMAINS
 from .paradigma import MAX_PAID_VOTES, MOVE_COOLDOWN_SECONDS, PRICE_GRACE, PRICE_SCALE
 
 # Prototipo experimental: solo se permiten nodos de la Testnet o Devnet de XRPL.
@@ -91,8 +93,9 @@ class Settings:
     # Vercel). Con ella puesta, el lector solo acepta escrituras del foro y
     # del contacto que llegan por el puente. Sin ella, acepta como antes.
     bridge_key: str = field(default="", repr=False)
-    # El sitio que se nombra en lo que firma la wallet para entrar (auth.py).
-    site_domain: str = "voteranking.vercel.app"
+    # Los sitios que pueden nombrarse en lo que firma la wallet para entrar
+    # (auth.py). El primero es el principal.
+    site_domains: tuple[str, ...] = SITE_DOMAINS
     # La API Key pública de la app de Xaman, la misma que usa la web
     # (NEXT_PUBLIC_XAMAN_API_KEY). Con ella se entra con una sola firma y el
     # comprobante de Xaman (receipts.py). Sin ella, la web pide dos, como antes.
@@ -163,7 +166,7 @@ class Settings:
             forum_practice=os.environ.get("VR_FORUM_PRACTICE", "").lower() in {"1", "true", "si", "sí"},
             contact_secret=os.environ.get("VR_CONTACT_SECRET", ""),
             bridge_key=os.environ.get("VR_BRIDGE_KEY", "").strip(),
-            site_domain=os.environ.get("VR_SITE_DOMAIN", "").strip() or "voteranking.vercel.app",
+            site_domains=parse_sites(os.environ.get("VR_SITE_DOMAIN", "")) or SITE_DOMAINS,
             xaman_api_key=os.environ.get("VR_XAMAN_API_KEY", "").strip(),
             api_docs=os.environ.get("VR_API_DOCS", "").lower() in {"1", "true", "si", "sí"},
             reads_per_minute=int(os.environ.get("VR_LECTURAS_POR_MINUTO", "300")),
@@ -325,6 +328,20 @@ def parse_trusted(value: str) -> int | None:
     if not value.isdigit() or int(value) < 1:
         raise SystemExit("VR_IMAGENES_SIN_ESPERA_DESDE es un número desde 1, o vacío para revisar todas")
     return int(value)
+
+
+_SITE = re.compile(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*(:[0-9]{1,5})?")
+
+
+def parse_sites(value: str) -> tuple[str, ...]:
+    """Lee VR_SITE_DOMAIN: dominios separados por comas. Uno mal escrito no
+    arranca el lector: si no, nadie podría entrar y no se sabría por qué."""
+    sites = tuple(dict.fromkeys(
+        s.strip().lower().removeprefix("https://").removesuffix("/") for s in value.split(",") if s.strip()))
+    for site in sites:
+        if not _SITE.fullmatch(site):
+            raise SystemExit(f"VR_SITE_DOMAIN: {site!r} no es un dominio. Se escribe solo, como voteranking.app.")
+    return sites
 
 
 def parse_chains(value: str) -> tuple[str, ...]:

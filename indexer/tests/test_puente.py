@@ -56,6 +56,18 @@ def test_each_visitor_has_a_limit_of_challenges(store, forum, monkeypatch):  # n
     assert client.post("/foro/entrar/reto", json={"address": PRACTICE}, headers=luis).status_code != 429
 
 
+def test_the_bridge_says_which_site_the_challenge_names(store, forum):  # noqa: F811
+    client = TestClient(create_app(store, settings(bridge_key=KEY), forum))
+    from xrpl.wallet import Wallet
+
+    address = Wallet.create().classic_address
+    for site, named in (("voteranking.app", "voteranking.app"), ("voteranking.vercel.app", "voteranking.vercel.app"),
+                        ("evil.example", "voteranking.app"), (None, "voteranking.app")):
+        headers = {**BRIDGE, **({"X-VR-Sitio": site} if site else {})}
+        res = client.post("/foro/entrar/reto", json={"address": address}, headers=headers)
+        assert f"Site: {named}" in res.json()["message"].split("\n")
+
+
 def test_the_api_documentation_is_hidden_unless_asked(store, forum):  # noqa: F811
     hidden = TestClient(create_app(store, settings(), forum))
     assert hidden.get("/docs").status_code == 404

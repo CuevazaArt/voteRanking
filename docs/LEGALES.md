@@ -4,9 +4,11 @@ Tres páginas del sitio, en los seis idiomas, enlazadas desde el pie. Son las di
 
 | Campo en la consola de Xaman | Página | Dirección en inglés |
 |---|---|---|
-| Support URL | Soporte | https://voteranking.vercel.app/en/support |
-| Terms of Service URL | Términos de uso (con la política de contenido y retiro) | https://voteranking.vercel.app/en/terms |
-| Privacy Policy URL | Aviso de privacidad | https://voteranking.vercel.app/en/privacy |
+| Support URL | Soporte | https://voteranking.app/en/support |
+| Terms of Service URL | Términos de uso (con la política de contenido y retiro) | https://voteranking.app/en/terms |
+| Privacy Policy URL | Aviso de privacidad | https://voteranking.app/en/privacy |
+
+Hasta que el dominio propio quede conectado ([DOMINIO.md](DOMINIO.md)), son las mismas en `voteranking.vercel.app`.
 
 Las direcciones van en inglés, como todo lo que el sitio muestra al mundo, y no se traducen: `/es/support`, `/ja/terms`, `/de/privacy`. Las primeras que tuvieron, en español (`/soporte`, `/terminos`, `/privacidad`, con o sin idioma delante), redirigen para siempre a las nuevas (`rutasMudadas` en `frontend/next.config.mjs`). La política de contenido empieza en `/en/terms#content-policy`.
 
