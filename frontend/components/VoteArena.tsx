@@ -13,7 +13,7 @@ import { unir, type Sugerencia } from "@/lib/siguiente";
 import { cue } from "@/lib/sound";
 import type { RankingRow } from "@/lib/types";
 import {
-  emptyStatus, formatXrp, myVotes, practiceStatus, practiceVote, verdictFromStatus, waitText, withPracticeVotes,
+  emptyStatus, formatXrp, myVotes, pagoNuevo, practiceStatus, practiceVote, verdictFromStatus, waitText, withPracticeVotes,
   faltaParaMover,
   type PracticeRules, type PracticeVote, type VoteVerdict, type WalletStatus,
 } from "@/lib/vote";
@@ -217,6 +217,23 @@ export default function VoteArena({
     return null;
   }, [practice, account, community, ranking, season, rules, rows, chainId, conSesion, refresh, router]);
 
+  // ¿El lector ya cuenta el voto que se está firmando? Solo se puede saber si se
+  // conoce cómo iba la wallet antes (docs/FIRMA_EN_XAMAN.md).
+  const visto = useCallback(async (candidate: string, before: WalletStatus): Promise<string | null> => (
+    account ? pagoNuevo(before, await fetchWalletStatus(community, ranking, account, chainId, conSesion), candidate) : null
+  ), [account, community, ranking, chainId, conSesion]);
+
+  // Si la página se recargó con un voto a medio firmar, su hoja se abre sola y lo retoma.
+  const retomado = useRef(false);
+  useEffect(() => {
+    if (!account || practice || season === null || retomado.current) return;
+    retomado.current = true;
+    const voto = wallet.connector.pendingVote?.(account);
+    if (voto && voto.community === community && voto.ranking === ranking && rows.some((r) => r.candidate === voto.candidate)) {
+      setTarget(voto.candidate);
+    }
+  }, [account, practice, season, community, ranking, rows, wallet.connector]);
+
   const free = status.free_vote;
   // La elección en espera se muestra mientras no hay voto que cuente; con el voto puesto, se olvida.
   const eleccion = guardada && !free && !status.hidden && rows.some((r) => r.candidate === guardada.candidate) ? guardada : null;
@@ -367,7 +384,8 @@ export default function VoteArena({
         season={season} seasonEndsAt={seasonEndsAt}
         row={targetRow} rows={shown} community={community} ranking={ranking} title={title}
         status={status} statusKnown={remoteKnown} now={now} projectAccount={projectAccount}
-        cooldownSeconds={cooldownSeconds} siguientes={invitaciones} colores={colores} confirm={confirm} onClose={() => setTarget(null)}
+        cooldownSeconds={cooldownSeconds} siguientes={invitaciones} colores={colores} confirm={confirm} visto={remote ? visto : undefined}
+        onClose={() => setTarget(null)}
       />
       <HojaDeCompartir
         abierta={sharedRow !== null}

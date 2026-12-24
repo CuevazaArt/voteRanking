@@ -1,0 +1,295 @@
+// Una solicitud de firma en Xaman, de principio a fin (docs/FIRMA_EN_XAMAN.md).
+// Se prueba en solicitud.test.ts con un Xaman de mentira.
+//
+// Tres reglas:
+// 1. Ninguna espera es infinita: preparar y firmar tienen tope, y la persona
+//    puede cancelar desde el primer momento.
+// 2. El aviso de Xaman (un WebSocket) puede perderse mientras la pestaña
+//    duerme: al volver, y cada pocos segundos, se le pregunta cómo va.
+// 3. Nunca hay dos solicitudes vivas del mismo pago. La que está en camino se
+//    apunta en el navegador; antes de crear otra se mira qué pasó con ella: si
+//    ya se firmó, ese es el pago, y si sigue abierta, se retoma o se cancela.
+import { alVolver, Cancelada, conTope } from "../espera.ts";
+import { WalletProblem, type SignPrompt, type SignResult, type VoteTarget } from "./types.ts";
+
+/** Lo que tarda como mucho cada paso, en milisegundos. */
+export const TOPES = {
+  /** Descargar la librería o crear la solicitud. */
+  preparar: 20_000,
+  /** Una pregunta corta a Xaman: cómo va, o cancélala. */
+  pregunta: 8_000,
+  /** Cada cuánto se pregunta mientras la página se ve. */
+  cada: 5_000,
+  /** Lo que una creación sin respuesta impide crear otra. Después se deja pasar, para
+   * no atrapar a nadie; si aquella llega al fin, se cancela igual. */
+  abandono: 60_000,
+  /** Lo que se espera de más cuando la solicitud ya venció. */
+  gracia: 30_000,
+};
+/** Lo que vive una solicitud en Xaman, en minutos. Sin esto dura un día. */
+export const MINUTOS_DE_VIDA = 10;
+
+type Creada = { uuid?: string; pushed?: boolean; next?: { always?: string }; refs?: { qr_png?: string } } | null;
+type Detalle = {
+  meta?: { signed?: boolean; resolved?: boolean; cancelled?: boolean; expired?: boolean };
+  response?: { txid?: string | null; hex?: string | null };
+} | null;
+/** Las partes de `xumm-sdk` que se usan. */
+export type Payloads = {
+  create(cuerpo: unknown, conErrores?: boolean): Promise<unknown>;
+  get(uuid: string): Promise<unknown>;
+  cancel(uuid: string): Promise<unknown>;
+  subscribe(uuid: string, aviso: (e: { data: Record<string, unknown> }) => unknown): Promise<{ resolve(v?: unknown): void }>;
+};
+
+export type Estado =
+  | { estado: "firmada"; txid?: string; hex?: string }
+  /** Rechazada, cancelada o vencida: ya nadie la puede firmar. */
+  | { estado: "cerrada" }
+  | { estado: "abierta" }
+  /** Xaman no contestó. */
+  | { estado: "no_se_sabe" };
+
+export function leerEstado(d: Detalle): Estado {
+  if (!d?.meta) return { estado: "no_se_sabe" };
+  if (d.meta.signed) return { estado: "firmada", txid: d.response?.txid ?? undefined, hex: d.response?.hex ?? undefined };
+  return { estado: d.meta.cancelled || d.meta.expired || d.meta.resolved ? "cerrada" : "abierta" };
+}
+
+const nadie = () => new Error("sin respuesta");
+
+export async function mirar(p: Payloads, uuid: string): Promise<Estado> {
+  try {
+    return leerEstado((await conTope(p.get(uuid), TOPES.pregunta, nadie)) as Detalle);
+  } catch {
+    return { estado: "no_se_sabe" };
+  }
+}
+
+/** Cancela la solicitud y dice cómo quedó. Xaman no cancela la que la persona ya
+ * tiene abierta en su teléfono: esa sigue abierta. */
+export async function anular(p: Payloads, uuid: string): Promise<Estado> {
+  try {
+    const r = (await conTope(p.cancel(uuid), TOPES.pregunta, nadie)) as { result?: { cancelled?: boolean } } | null;
+    if (r?.result?.cancelled) return { estado: "cerrada" };
+  } catch {
+    // Se mira igual: pudo llegar, o estar ya firmada.
+  }
+  return mirar(p, uuid);
+}
+
+// ---- El apunte de la solicitud en camino ----
+
+/** Un pago a la vez de cada clase. */
+export type Ranura = "voto" | "apoyo";
+export type EnCamino = {
+  uuid: string;
+  cuenta: string;
+  /** La transacción pedida, para saber si es la misma. */
+  tx: string;
+  aviso: SignPrompt;
+  /** Cuándo se creó, en milisegundos. */
+  desde: number;
+  /** De qué voto es, para retomarlo si la página se recarga. */
+  voto?: VoteTarget;
+  /** Cuánto se paga, en la unidad mínima. */
+  monto: number;
+};
+
+const clave = (r: Ranura) => `vr-solicitud:${r}`;
+const memoria = new Map<Ranura, EnCamino>(); // si el navegador no deja guardar
+
+export function enCamino(r: Ranura): EnCamino | null {
+  try {
+    const e = JSON.parse(localStorage.getItem(clave(r)) ?? "null") as EnCamino | null;
+    return e && typeof e.uuid === "string" && typeof e.tx === "string" && typeof e.desde === "number" ? e : null;
+  } catch {
+    return memoria.get(r) ?? null;
+  }
+}
+
+function apuntar(r: Ranura, e: EnCamino): void {
+  memoria.set(r, e);
+  try {
+    localStorage.setItem(clave(r), JSON.stringify(e));
+  } catch {
+    // Queda en la memoria de la página.
+  }
+}
+
+export function olvidar(r: Ranura): void {
+  memoria.delete(r);
+  try {
+    localStorage.removeItem(clave(r));
+  } catch {
+    // No había dónde.
+  }
+}
+
+/** Cuánto importa un apunte. Pasada una hora el lector ya contó lo que se firmó, y
+ * un voto de otro día no debe pasar por el de hoy. */
+const VIGENCIA = 60 * 60_000;
+export const sigueViva = (e: EnCamino) => Date.now() < vence(e);
+const vence = (e: EnCamino) => e.desde + MINUTOS_DE_VIDA * 60_000 + TOPES.gracia;
+
+// ---- Pedir y esperar ----
+
+export type Pedido = {
+  tx: Record<string, unknown>;
+  red: string;
+  cuenta: string;
+  /** false: firma sin enviar. */
+  enviar?: boolean;
+  /** Los pagos llevan ranura; lo que no paga nada (entrar al foro), no. */
+  ranura?: Ranura;
+  voto?: VoteTarget;
+  monto?: number;
+};
+export type Opciones = {
+  alPedir?: (aviso: SignPrompt) => void;
+  corte?: AbortSignal;
+  /** Otra forma de saber que el pago entró: el lector ya lo ve. */
+  visto?: () => Promise<string | null>;
+  /** Solo sigue con la que está en camino: no crea otra. */
+  soloRetomar?: boolean;
+};
+export type Firmada = SignResult & { hex?: string };
+
+// Una creación que se dejó de esperar. Hasta saber en qué quedó no se crea otra.
+let abandonada: Promise<unknown> | null = null;
+
+function limpiarCuandoLlegue(p: Payloads, creando: Promise<unknown>, apunte: (c: Creada) => EnCamino | null, ranura?: Ranura): void {
+  const limpieza = creando.then(async (c) => {
+    const e = apunte(c as Creada);
+    if (!e) return;
+    // Pudo salir el aviso al teléfono: si no se deja cancelar, queda apuntada.
+    const libre = ranura && !enCamino(ranura) ? ranura : undefined;
+    if (libre) apuntar(libre, e);
+    if ((await anular(p, e.uuid)).estado === "cerrada" && libre && enCamino(libre)?.uuid === e.uuid) olvidar(libre);
+  }).catch(() => {}).finally(soltar);
+  const reloj = setTimeout(soltar, TOPES.abandono);
+  function soltar() {
+    clearTimeout(reloj);
+    if (abandonada === limpieza) abandonada = null;
+  }
+  abandonada = limpieza;
+}
+
+const tarda = () => new WalletProblem("tarda");
+
+/** Pide una firma y espera a que la persona firme, rechace o cancele. */
+export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, corte, visto, soloRetomar }: Opciones = {}): Promise<Firmada> {
+  const tx = JSON.stringify(que.tx);
+  const { ranura } = que;
+  try {
+    if (abandonada) await conTope(abandonada, TOPES.preparar, tarda, corte);
+    const previa = ranura ? enCamino(ranura) : null;
+    if (ranura && previa && previa.cuenta === que.cuenta && Date.now() - previa.desde < VIGENCIA) {
+      const igual = previa.tx === tx;
+      const como = await conTope(mirar(p, previa.uuid), TOPES.preparar, tarda, corte);
+      const ya = (e: Extract<Estado, { estado: "firmada" }>): Firmada =>
+        ({ signed: true, txid: e.txid, hex: e.hex, ...(igual ? {} : { before: { target: previa.voto, amount: previa.monto } }) });
+      if (como.estado === "firmada") return ya(como);
+      if (como.estado === "abierta" && igual) {
+        alPedir?.(previa.aviso);
+        return await esperar(p, previa, ranura, { corte, visto });
+      }
+      if (como.estado === "abierta") {
+        const quedo = await anular(p, previa.uuid);
+        if (quedo.estado === "firmada") return ya(quedo);
+        if (quedo.estado !== "cerrada") throw new WalletProblem("sigue_abierta");
+      }
+      if (como.estado === "no_se_sabe" && Date.now() < vence(previa)) {
+        const txid = igual ? await visto?.().catch(() => null) : null;
+        if (txid) return { signed: true, txid };
+        throw new WalletProblem("sin_revisar");
+      }
+      olvidar(ranura);
+    }
+    if (soloRetomar) return { signed: false };
+
+    const apunte = (c: Creada): EnCamino | null => (c?.uuid && c.next?.always ? {
+      uuid: c.uuid, cuenta: que.cuenta, tx, desde: Date.now(), voto: que.voto, monto: que.monto ?? 0,
+      aviso: { link: c.next.always, qr: c.refs?.qr_png, pushed: Boolean(c.pushed) },
+    } : null);
+    const creando = p.create({
+      txjson: que.tx,
+      options: { force_network: que.red, expire: MINUTOS_DE_VIDA, ...(que.enviar === false ? { submit: false } : {}) },
+    }, true);
+    let creada: Creada;
+    let llego = false;
+    creando.then(() => { llego = true; }, () => { llego = true; });
+    try {
+      creada = (await conTope(creando, TOPES.preparar, tarda, corte)) as Creada;
+    } catch (err) {
+      if (!llego) limpiarCuandoLlegue(p, creando, apunte, ranura);
+      throw err;
+    }
+    const nueva = apunte(creada);
+    if (!nueva) throw new WalletProblem("sin_solicitud");
+    if (ranura) apuntar(ranura, nueva);
+    alPedir?.(nueva.aviso);
+    return await esperar(p, nueva, ranura, { corte, visto });
+  } catch (err) {
+    if (err instanceof Cancelada) return { signed: false };
+    throw err;
+  }
+}
+
+function esperar(p: Payloads, e: EnCamino, ranura: Ranura | undefined, { corte, visto }: Opciones): Promise<Firmada> {
+  return new Promise<Firmada>((resolve, reject) => {
+    let fin = false;
+    let mirando = false;
+    let canal: { resolve(v?: unknown): void } | null = null;
+    const cerrar = (hacer: () => void) => {
+      if (fin) return;
+      fin = true;
+      dejarDeMirar();
+      clearTimeout(reloj);
+      corte?.removeEventListener("abort", cancelar);
+      canal?.resolve({}); // cierra el WebSocket
+      hacer();
+    };
+    const terminar = (r: Firmada) => cerrar(() => {
+      if (ranura && !r.signed && !r.open) olvidar(ranura);
+      resolve(r);
+    });
+    /** true si ya se sabe en qué terminó. */
+    const segun = (s: Estado) => {
+      if (s.estado === "firmada") terminar({ signed: true, txid: s.txid, hex: s.hex });
+      else if (s.estado === "cerrada") terminar({ signed: false });
+      else return false;
+      return true;
+    };
+    const revisar = async () => {
+      if (fin || mirando) return;
+      mirando = true;
+      try {
+        if (segun(await mirar(p, e.uuid)) || fin) return;
+        const txid = await visto?.().catch(() => null);
+        if (txid) terminar({ signed: true, txid });
+      } finally {
+        mirando = false;
+      }
+    };
+    const cancelar = () => {
+      void anular(p, e.uuid).then((s) => { if (!segun(s)) terminar({ signed: false, open: true }); });
+    };
+    const dejarDeMirar = alVolver(() => void revisar(), TOPES.cada);
+    const reloj = setTimeout(() => {
+      void mirar(p, e.uuid).then((s) => { if (!segun(s)) cerrar(() => reject(new WalletProblem("tarda_firma"))); });
+    }, Math.max(0, vence(e) - Date.now()));
+    if (corte?.aborted) cancelar();
+    else corte?.addEventListener("abort", cancelar, { once: true });
+
+    // El aviso inmediato, cuando la pestaña está despierta.
+    p.subscribe(e.uuid, ({ data }) => {
+      if (data.signed === true) {
+        void mirar(p, e.uuid).then((s) => segun(s.estado === "firmada" ? s
+          : { estado: "firmada", txid: typeof data.txid === "string" ? data.txid : undefined }));
+      } else if (data.signed === false) segun({ estado: "cerrada" });
+      else if (data.expired) void revisar();
+      return undefined;
+    }).then((c) => { if (fin) c.resolve({}); else canal = c; }, () => {});
+  });
+}

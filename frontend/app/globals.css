@@ -942,6 +942,13 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 .waiting::after { content: "…"; animation: blink 1.2s ease-in-out infinite; }
 .qr { margin: 0; }
 .qr img { display: block; background: #fff; padding: 8px; border-radius: 12px; max-width: 100%; height: auto; }
+/* En el celular Xaman está en el mismo aparato: el código no sirve y tapa los botones. */
+@media (max-width: 700px) and (pointer: coarse) { .qr { display: none; } }
+/* Mientras se espera a Xaman (components/EsperaDeXaman.tsx). */
+.xaman-espera { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 0.95rem; }
+.xaman-espera > [role="status"] { flex: 1 1 180px; }
+.xaman-espera button.secondary, .choices .xaman-espera button { width: auto; min-height: 44px; font-size: 1rem; }
+.account-espera { border-color: var(--line); }
 .qr figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
 .choices { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
 .choices li { display: grid; gap: 4px; }
