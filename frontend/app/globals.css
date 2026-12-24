@@ -2090,7 +2090,7 @@ p.thread-waiting { margin: 4px 0 0; font-size: 0.9rem; }
 .thread-total { font-weight: 700; }
 .thread-jump { background: var(--lima); box-shadow: none; padding: 6px 16px; }
 .thread-answer { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; margin-left: auto; }
-.post, .comment, #respuesta { scroll-margin-top: 84px; }
+.post, .comment, #respuesta, #comments { scroll-margin-top: 84px; }
 
 .branches { display: grid; gap: 14px; }
 .branch-group { --accent: var(--turquesa); min-width: 0; }
@@ -2156,7 +2156,7 @@ span.reaction { min-height: 32px; }
   .house-rules { padding: 10px 14px; }
   .house-rules ul { display: grid; }
   .forum-tools > .forum-open { margin-left: 0; }
-  .post, .comment, #respuesta { scroll-margin-top: 112px; }
+  .post, .comment, #respuesta, #comments { scroll-margin-top: 112px; }
 }
 
 /* ---- Votaciones pasadas (docs/HISTORICO.md) ---- */

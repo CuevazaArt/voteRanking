@@ -240,15 +240,12 @@ function Ranking({ r, movidos, cadena }: { r: MiRanking; movidos: Cambio[]; cade
   const nombres = new Map(r.candidatos.map((c) => [c.candidate, displayName(c)]));
   const nombreDe = (slug: string) => nombres.get(slug) ?? displayName({ candidate: slug });
   const id = `mis-${r.community}-${r.ranking}`;
-  const datos = [
-    r.communityName,
-    r.season !== null ? t.temporada(r.season) : null,
-  ].filter(Boolean);
 
   return (
     <li className="card my-ranking" aria-labelledby={id}>
       <h2 id={id}><Enlace href={destino(r)}>{r.title}</Enlace></h2>
-      <p className="my-meta">{datos.join(todos.comun.punto)}</p>
+      {/* La comunidad no se enseña: es un nivel interno, encima del tema (Juan, 24 de diciembre de 2026). */}
+      {r.season !== null && <p className="my-meta">{t.temporada(r.season)}</p>}
       {r.season !== null && <CierreDeTemporada endsAt={r.cierra} season={r.season} espera={!r.gratis} className="cierre-dato" />}
 
       {movidos.length > 0 && (

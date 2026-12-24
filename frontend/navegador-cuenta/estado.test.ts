@@ -140,7 +140,7 @@ async function abrirHoja(p: Page, candidato: string) {
   await p.goto(`${SITIO}${RANKING}`, { waitUntil: "networkidle" });
   await p.locator(".arena").getByRole("button", { name: `Vote for ${candidato}` }).click();
 }
-const captura = (p: Page, n: string) => p.screenshot({ path: `${CAPTURAS}estado-${n}.png` });
+const captura = (p: Page, n: string) => p.screenshot({ path: `${CAPTURAS}estado-${n}.jpg`, type: "jpeg", quality: 85 });
 const arriba = async (p: Page, texto: string | RegExp) => (await hoja(p).getByText(texto).first().boundingBox())!.y;
 
 async function cumple(p: Page, donde: string, contexto: string) {
@@ -221,7 +221,7 @@ test("desde la hoja de su favorito se llega a defenderlo, con él ya elegido", a
     await abrirHoja(pagina, "Merlin");
     await hoja(pagina).getByRole("link", { name: "Make the case for Merlin in the Jury Room" }).click();
     await pagina.waitForURL(/\?defend=merlin#comments$/);
-    assert.equal(await hoja(pagina).count(), 0);
+    await hoja(pagina).waitFor({ state: "detached" });
     const elegido = pagina.locator(".comment-form select");
     await pagina.waitForFunction(() => document.querySelector<HTMLSelectElement>(".comment-form select")?.value === "merlin");
     // Lo que la persona elija aquí manda sobre el enlace.
@@ -230,7 +230,9 @@ test("desde la hoja de su favorito se llega a defenderlo, con él ya elegido", a
     // Y quien llega de otra página también cae en los comentarios, aunque se pinten después.
     await pagina.goto("about:blank");
     await pagina.goto(`${SITIO}${RANKING}?defend=merlin#comments`, { waitUntil: "networkidle" });
-    await pagina.waitForFunction(() => { const y = document.getElementById("comments")!.getBoundingClientRect().top; return y >= 0 && y < 400; });
+    await pagina.waitForTimeout(500);
+    const y = await pagina.locator("#comments").evaluate((e) => e.getBoundingClientRect().top);
+    assert.ok(y >= 60 && y < 200, `el título de los comentarios quedó en ${y} px`); // bajo la cabecera fija
     await captura(pagina, "6-defender-celular");
   } finally {
     await contexto.close();

@@ -28,7 +28,7 @@ export default function EstadoDelVoto({ status, community, ranking, candidate, n
     );
   }
   return (
-    <section className="mi-voto" data-usado="true" aria-labelledby="mi-voto" style={{ "--accent": color } as CSSProperties}>
+    <section className="mi-voto" aria-labelledby="mi-voto" style={{ "--accent": color } as CSSProperties}>
       <h3 id="mi-voto">{t.titulo}</h3>
       <div className="mi-voto-dato">
         <PostuladoImagen slug={e.con} size={48} />

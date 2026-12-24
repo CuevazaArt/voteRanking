@@ -112,7 +112,18 @@ export default function RankingComments({ community, ranking, titulo }: {
   // Un enlace a la sección (#comments) llega antes que los comentarios: se le lleva en cuanto se pintan.
   const hayPagina = pagina !== null;
   useEffect(() => {
-    if (hayPagina && location.hash === "#comments") document.getElementById("comments")?.scrollIntoView({ block: "start" });
+    if (!hayPagina || location.hash !== "#comments") return;
+    const ir = () => document.getElementById("comments")?.scrollIntoView({ block: "start" });
+    ir();
+    // Las gráficas de arriba se dibujan después y lo empujan: se le sigue un momento, hasta que la persona toque algo.
+    if (typeof ResizeObserver === "undefined") return;
+    const crece = new ResizeObserver(ir);
+    crece.observe(document.body);
+    const deja = new AbortController();
+    const parar = () => { crece.disconnect(); deja.abort(); clearTimeout(reloj); };
+    const reloj = setTimeout(parar, 3_000);
+    for (const e of ["wheel", "touchstart", "pointerdown", "keydown"]) window.addEventListener(e, parar, { passive: true, signal: deja.signal });
+    return parar;
   }, [hayPagina]);
 
   // Las ramas, de la más nueva a la más vieja por el comentario que las abrió:
