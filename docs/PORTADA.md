@@ -33,7 +33,7 @@ Abierto: si C mezcla cosas muy distintas (un mago contra un kaiju), quizá convi
 |---|---|---|
 | Reposo | Sin votos en ningún ranking en 10 minutos. | Las barras respiran despacio y el líder brilla un poco. Sin sonido. |
 | Animado | Hubo votos en los últimos 10 minutos. | La franja de colores de arriba corre. |
-| 1 · Chispa | Llega un voto al ranking general. | Destella la fila que lo recibió. Un sonido corto, solo si la persona encendió los sonidos de la interfaz. |
+| 1 · Chispa | Llega un voto al ranking general. | Destella la fila que lo recibió. Un sonido corto, si los sonidos de la interfaz están encendidos. |
 | 2 · Ola | Un tema adelanta a otro que ya tenía votos, o llegan 10 votos o más en 10 minutos. | Las filas se encienden una tras otra, un destello de confeti y dos notas. |
 | 3 · Fiesta | Un tema nuevo toma el primer lugar, o el ranking llega a 100 votos, a 1,000 o a cada 1,000 más. | El ranking se viste de oro, papel picado, confeti y fanfarria. |
 | 4 · Gran fiesta | Cierre de temporada. | Reservada: la lógica la conoce, falta decidir cuándo se muestra. |
@@ -41,7 +41,7 @@ Abierto: si C mezcla cosas muy distintas (un mago contra un kaiju), quizá convi
 - Como mucho **una fiesta de nivel 2 o más por minuto**: si llega otra antes, baja a chispa.
 - El voto propio ya tiene su fiesta en la hoja del voto (VOTO_Y_FIESTA.md); la portada no lo celebra dos veces.
 - Los datos se vuelven a pedir cada 15 segundos mientras la pestaña está a la vista (igual que la caché de la página).
-- Los sonidos de la fiesta siguen el botón de sonido de la cabecera, que empieza apagado: nada suena hasta que la persona lo enciende.
+- Los sonidos de la fiesta siguen el botón de sonido de la cabecera, que por ahora empieza encendido: nada suena hasta el primer toque ([SONIDO_Y_ANIMACION.md](SONIDO_Y_ANIMACION.md)).
 - Lo que pasa en los niveles 2 a 4 se anuncia en voz baja al lector de pantalla ("Kaiju pasó al primer lugar").
 
 ## 4. Tendencias y carrusel (provisional)

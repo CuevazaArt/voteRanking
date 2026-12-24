@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { animacionesEnPausa, alCambiarAnimaciones } from "@/lib/animaciones";
 import { disfrazPuesto } from "@/lib/disfraces";
 import { caidas, saleLaCinta, type Melodia } from "@/lib/teatro/compas";
-import { onSoundChange, onSoundMuted, setSoundEnabled, soundEnabled } from "@/lib/sound";
+import {
+  onSoundAwake, onSoundChange, onSoundMuted, setSoundEnabled, SOUND_DEFAULTS, soundEnabled, withAudio,
+} from "@/lib/sound";
 import { AJUSTES_DEL_TEATRO, type Calidad, type Disputa } from "@/lib/teatro/disputa";
 import { calidadGuardada, CALIDADES, CLAVE_DE_CALIDAD } from "@/lib/fiesta/calidad";
 import CompartirYForo from "./CompartirYForo";
@@ -34,7 +36,8 @@ import type { Capa, Espectaculo, Rafaga } from "@/lib/fiesta/rafagas";
 //      notas (lib/teatro/compas.ts, components/CintaDelTeatro.tsx). Ahí se
 //      queda. Es provisional; quien no ve la función llega con un botón.
 // Con sonido, el clímax lo pone una pieza de la banda ("El veredicto",
-// public/music), que solo suena tras un toque.
+// public/music). Ningún navegador suena antes del primer toque: si llega a
+// media función, la música entra desde donde va lo que se ve.
 
 // La cinta llega aparte: quien no la abre no la descarga.
 const traerCinta = () => import("./CintaDelTeatro");
@@ -151,12 +154,11 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
     /** Los motores de esta función y su ritmo: se piden al empezar y se sueltan al terminar. */
     motores: null as null | { reventon: MotorDeFiesta; remate: MotorDeFiesta | null; ritmo: Pulso; antes: number },
   });
-  const audio = useRef<AudioContext | null>(null);
   const [calidad, setCalidad] = useState<Calidad>(AJUSTES_DEL_TEATRO.calidadDeOmision);
   const [enCurso, setEnCurso] = useState<Calidad>("quieta");
   const [enFuncion, setEnFuncion] = useState(false);
   const [pausa, setPausa] = useState(false);
-  const [sonido, setSonido] = useState(false);
+  const [sonido, setSonido] = useState(SOUND_DEFAULTS.sound);
   /** Qué hay en el escenario: el duelo dibujado o la cinta. `entrada`: los rivales llegan volando. */
   const [vista, setVista] = useState<{ que: "duelo" } | { que: "cinta"; entrada: boolean; conSonido: boolean; musica?: Musica }>({ que: "duelo" });
   const vistaRef = useRef(vista);
@@ -299,7 +301,44 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
     r.cuadro = requestAnimationFrame(paso);
   }, [pinta, reposo, muestraVista, ponMomento, disputa.tabla.length]);
 
-  /** Empieza la función. El sonido solo suena si viene de un toque y está encendido en el sitio. */
+  /**
+   * Pone la música de la función desde donde va. Si el navegador todavía no
+   * deja sonar nada, no hace nada: se vuelve a llamar con el primer toque, y la
+   * música entra a media función, a tiempo con lo que se ve.
+   */
+  const suena = useCallback(() => {
+    const r = reloj.current;
+    const toca = () => enFuncionRef.current && r.conSonido && !r.callar && r.plan && soundEnabled() && !document.hidden;
+    const m = motor.current;
+    if (!m || !toca()) return;
+    const deEsta = r.inicio;
+    withAudio((a) => {
+      if (r.inicio !== deEsta || !toca() || !r.plan) return;
+      const plan = r.plan;
+      try {
+        const va = (performance.now() - r.inicio) / 1000;
+        const desdeAqui = (notas: Nota[], seg: number) => notas.filter((n) => n.at >= seg).map((n) => ({ ...n, at: n.at - seg }));
+        // La presentación y el duelo, con la marimba del teatro; el clímax lo pone la banda.
+        const alClimax = plan.climax[0];
+        let notas = (m.T.partitura(plan, { notas: () => [] }) as Nota[]).filter((n) => n.at < alClimax - 0.01);
+        if (r.remate && m.remate && m.notasDelRemate) notas = notas.concat(m.notasDelRemate(m.remate.P, plan.fin + FUNDIDO));
+        const inicio = a.currentTime + 0.03 - va;
+        const callables: (() => void)[] = [m.T.tocar(a, desdeAqui(notas, va))];
+        // Si la pieza no llega a tiempo, el clímax suena con la marimba de siempre desde donde va.
+        const siFalla = (pasados: number) => {
+          const quedan = desdeAqui(m.climax.notas(plan), pasados);
+          if (quedan.length) callables.push(m.T.tocar(a, quedan));
+        };
+        if (va < alClimax) callables.push(tocaPista(a, inicio, alClimax, siFalla));
+        else siFalla(va);
+        r.callar = () => callables.forEach((c) => c());
+      } catch {
+        // Sin sonido: la función se ve igual.
+      }
+    }, Infinity);
+  }, []);
+
+  /** Empieza la función. `conSonido`: con su música, si el sonido del sitio está encendido. */
   const funcion = useCallback((cual: Calidad, conSonido: boolean) => {
     const m = motor.current;
     if (!m || cual === "quieta") return;
@@ -329,35 +368,9 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
     enFuncionRef.current = true;
     setEnFuncion(true);
     r.inicio = performance.now();
-    if (conSonido && soundEnabled()) {
-      try {
-        const Ctx = window.AudioContext
-          ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-        if (Ctx) {
-          const a = audio.current ?? new Ctx();
-          audio.current = a;
-          if (a.state === "suspended") void a.resume();
-          // La presentación y el duelo, con la marimba del teatro; el clímax lo pone la banda.
-          const alClimax = plan.climax[0];
-          let notas = (m.T.partitura(plan, { notas: () => [] }) as Nota[]).filter((n) => n.at < alClimax - 0.01);
-          if (r.remate && m.remate && m.notasDelRemate) notas = notas.concat(m.notasDelRemate(m.remate.P, plan.fin + FUNDIDO));
-          const inicio = a.currentTime + 0.03;
-          const callarNotas = m.T.tocar(a, notas);
-          const callables: (() => void)[] = [callarNotas];
-          // Si la pieza no llega a tiempo, el clímax suena con la marimba de siempre desde donde va.
-          const siFalla = (pasados: number) => {
-            const quedan = m.climax.notas(plan).filter((n) => n.at > pasados).map((n) => ({ ...n, at: n.at - pasados }));
-            if (quedan.length) callables.push(m.T.tocar(a, quedan));
-          };
-          callables.push(tocaPista(a, inicio, alClimax, siFalla));
-          r.callar = () => callables.forEach((c) => c());
-        }
-      } catch {
-        // Sin sonido: la función se ve igual.
-      }
-    }
+    suena();
     r.cuadro = requestAnimationFrame(paso);
-  }, [disputa.contienda, paso, muestraVista, ponMomento]);
+  }, [disputa.contienda, paso, muestraVista, ponMomento, suena]);
 
   const salta = useCallback(() => {
     if (!enFuncionRef.current) return;
@@ -431,7 +444,7 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
         // Quien ya abrió la cinta con el botón la está usando: la función no se la quita.
         if (vistaRef.current.que === "cinta") return;
         guardar(CLAVE_DE_VISITA, "1", "sesion");
-        funcion(inicial, false);
+        funcion(inicial, true);
       };
       // La función no empieza si el escenario no está a la vista: espera a que la persona llegue a él.
       if (!("IntersectionObserver" in window) || !lienzo.current) return empieza();
@@ -474,8 +487,14 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
     setSonido(soundEnabled());
     const dejarAjuste = onSoundChange(() => {
       setSonido(soundEnabled());
-      if (!soundEnabled()) calla();
+      if (soundEnabled()) suena();
+      else calla();
     });
+    // El primer toque llega a media función: la música entra ahí mismo.
+    const dejarToque = onSoundAwake(suena);
+    // Quien se va a otra pestaña no se queda con la música puesta.
+    const alEsconder = () => (document.hidden ? calla() : suena());
+    document.addEventListener("visibilitychange", alEsconder);
     const r = reloj.current;
     return () => {
       vivo = false;
@@ -488,6 +507,8 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
       dejarPausa();
       dejarSonido();
       dejarAjuste();
+      dejarToque();
+      document.removeEventListener("visibilitychange", alEsconder);
     };
     // Solo al montar: la disputa de la página no cambia mientras se ve.
   }, []);

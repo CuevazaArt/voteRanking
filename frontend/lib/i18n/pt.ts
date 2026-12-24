@@ -105,6 +105,8 @@ export const PT: Textos = {
     ambiente: "Som e animações",
     encenderSonido: "Ligar o som",
     apagarSonido: "Desligar o som",
+    /** El título del botón mientras el navegador no deja sonar nada: antes del primer toque. */
+    sonidoEspera: "O som está ligado. Começa no seu primeiro toque ou tecla",
     sonidoEncendido: "Som ligado",
     sonidoApagado: "Som desligado",
     animaciones: "Animações",
@@ -296,7 +298,7 @@ export const PT: Textos = {
     fiesta: {
       titulo: "Experimente a festa",
       texto:
-        "É assim que um voto confirmado aparece e soa. O som começa desligado: ligue no botão do cabeçalho. "
+        "É assim que um voto confirmado aparece e soa. Ligue ou desligue o som no botão do cabeçalho. "
         + "Com as animações em pausa, não cai confete.",
       celebrar: "Comemorar um voto",
       celebrarFuerte: "Comemorar um voto forte",
