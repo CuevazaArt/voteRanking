@@ -2,19 +2,24 @@
 import { useEffect, useRef, useState } from "react";
 import { pausarAnimaciones } from "@/lib/animaciones";
 import { useAnimacionesEnPausa } from "@/lib/motion";
-import { onSoundChange, onSoundMuted, soundEnabled, switchSound } from "@/lib/sound";
+import {
+  onSoundAwake, onSoundChange, onSoundMuted, SOUND_DEFAULTS, soundAwake, soundEnabled, switchSound, wakeOnTouch,
+} from "@/lib/sound";
 import { useTextos } from "./Idioma";
 
 // Los dos botones de la cabecera que deciden cómo se vive la fiesta
 // (docs/SONIDO_Y_ANIMACION.md):
-//  - Sonido: el sitio empieza en silencio y suena cuando la persona lo enciende.
+//  - Sonido: empieza como diga SOUND_DEFAULTS y recuerda lo que la persona
+//    elija. Encendido pero antes del primer toque, el navegador no deja sonar
+//    nada: las ondas salen tenues y su letrero lo dice.
 //  - Animaciones: pausa o reanuda todo lo que se mueve. Arranca siguiendo a
 //    "reducir movimiento" del sistema.
 // Cada toque contesta con un letrero corto, que también oye quien usa lector
 // de pantalla.
 export default function Ambiente() {
   const t = useTextos().cabecera;
-  const [sonido, setSonido] = useState(false);
+  const [sonido, setSonido] = useState(SOUND_DEFAULTS.sound);
+  const [despierto, setDespierto] = useState(false);
   const pausa = useAnimacionesEnPausa() === true;
   const [aviso, setAviso] = useState<{ texto: string; n: number } | null>(null);
   // La fiesta quiso sonar y el sonido sigue apagado: el botón se hace notar un momento.
@@ -24,10 +29,15 @@ export default function Ambiente() {
   useEffect(() => {
     setSonido(soundEnabled());
     const dejarDeOir = onSoundChange(() => setSonido(soundEnabled()));
+    setDespierto(soundAwake());
+    const dejarDeEsperar = onSoundAwake(() => setDespierto(true));
+    const dejarElToque = wakeOnTouch();
     const dejarDeAvisar = onSoundMuted(() => setLlama((n) => n + 1));
     return () => {
       dejarDeOir();
       dejarDeAvisar();
+      dejarDeEsperar();
+      dejarElToque();
       if (reloj.current) clearTimeout(reloj.current);
     };
   }, []);
@@ -49,7 +59,8 @@ export default function Ambiente() {
     decir(pausa ? t.animacionesEnMarcha : t.animacionesEnPausa);
   }
 
-  const accionDeSonido = sonido ? t.apagarSonido : t.encenderSonido;
+  const espera = sonido && !despierto;
+  const accionDeSonido = espera ? t.sonidoEspera : sonido ? t.apagarSonido : t.encenderSonido;
   const accionDeAnimaciones = pausa ? t.reanudarAnimaciones : t.pausarAnimaciones;
 
   return (
@@ -60,9 +71,10 @@ export default function Ambiente() {
         aria-pressed={sonido}
         title={accionDeSonido}
         data-llama={llama ? "" : undefined}
+        data-espera={espera ? "" : undefined}
         onClick={alternarSonido}
       >
-        <svg key={`${sonido}-${llama}`} className="ambiente-icono" aria-hidden="true" focusable="false"
+        <svg key={`${sonido}-${espera}-${llama}`} className="ambiente-icono" aria-hidden="true" focusable="false"
              viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
              strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
           <path d="M3.5 9.6h3.3l4.7-3.9v12.6l-4.7-3.9H3.5z" fill="currentColor" stroke="none" />

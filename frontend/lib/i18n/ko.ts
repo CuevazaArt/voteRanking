@@ -105,6 +105,8 @@ export const KO: Textos = {
     ambiente: "소리와 애니메이션",
     encenderSonido: "소리 켜기",
     apagarSonido: "소리 끄기",
+    /** El título del botón mientras el navegador no deja sonar nada: antes del primer toque. */
+    sonidoEspera: "소리가 켜져 있어요. 처음 누르거나 키를 치면 들리기 시작해요",
     sonidoEncendido: "소리 켜짐",
     sonidoApagado: "소리 꺼짐",
     animaciones: "애니메이션",
@@ -296,7 +298,7 @@ export const KO: Textos = {
     fiesta: {
       titulo: "축제 맛보기",
       texto:
-        "확정된 한 표는 이렇게 보이고 이렇게 들려요. 소리는 처음에는 꺼져 있고, 상단의 버튼으로 켤 수 있어요. "
+        "확정된 한 표는 이렇게 보이고 이렇게 들려요. 소리는 상단의 버튼으로 켜고 끌 수 있어요. "
         + "애니메이션을 일시정지하면 색종이가 떨어지지 않아요.",
       celebrar: "한 표 축하하기",
       celebrarFuerte: "더 큰 한 표 축하하기",

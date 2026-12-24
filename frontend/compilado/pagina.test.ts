@@ -9,6 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { ATRIBUTO_DE_ANIMACIONES, CLAVE_DE_ANIMACIONES, GUION_DE_ANIMACIONES } from "../lib/animaciones.ts";
 import { CODIGOS } from "../lib/i18n/idiomas.ts";
 import { textos } from "../lib/i18n/index.ts";
+import { SOUND_DEFAULTS } from "../lib/sound.ts";
 
 const pagina = (idioma: string) => new URL(`../.next/server/app/${idioma}.html`, import.meta.url);
 
@@ -33,10 +34,10 @@ for (const idioma of CODIGOS) {
     assert.equal(puesto.get(ATRIBUTO_DE_ANIMACIONES), "pausadas");
   });
 
-  test(`${idioma}: la página llega con el sonido apagado y los dos botones con nombre`, () => {
+  test(`${idioma}: la página llega con el sonido como empieza el sitio y los dos botones con nombre`, () => {
     assert.match(html, /<div class="ambiente" role="group" aria-label="[^"]+">/);
-    // Sonido: apagado, y dice cómo encenderlo.
-    assert.match(html, /class="ambiente-boton sound-toggle" aria-pressed="false"/);
+    // Sonido: ya desde el servidor dice lo de partida, sin parpadear al cargar.
+    assert.ok(html.includes(`class="ambiente-boton sound-toggle" aria-pressed="${SOUND_DEFAULTS.sound}"`));
     assert.ok(html.includes(`>${t.sonido}</span>`));
     // Animaciones: en marcha, y el botón ofrece pausarlas.
     assert.ok(html.includes(`class="ambiente-boton motion-toggle" aria-label="${t.pausarAnimaciones}"`));

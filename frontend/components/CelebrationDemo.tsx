@@ -2,13 +2,13 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { celebrate } from "@/lib/celebrate";
-import { cue, onSoundChange, setUiSoundEnabled, uiSoundEnabled } from "@/lib/sound";
+import { cue, onSoundChange, setUiSoundEnabled, SOUND_DEFAULTS, uiSoundEnabled } from "@/lib/sound";
 import { useTextos } from "./Idioma";
 
 // Prueba de la celebración y el ajuste de los sonidos de la interfaz.
 export default function CelebrationDemo() {
   const t = useTextos().portada.fiesta;
-  const [ui, setUi] = useState(false);
+  const [ui, setUi] = useState(SOUND_DEFAULTS.ui);
   useEffect(() => {
     setUi(uiSoundEnabled());
     return onSoundChange(() => setUi(uiSoundEnabled()));

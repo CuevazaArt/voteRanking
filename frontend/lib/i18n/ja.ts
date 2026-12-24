@@ -108,6 +108,8 @@ export const JA: Textos = {
     ambiente: "サウンドとアニメーション",
     encenderSonido: "サウンドをオンにする",
     apagarSonido: "サウンドをオフにする",
+    /** El título del botón mientras el navegador no deja sonar nada: antes del primer toque. */
+    sonidoEspera: "サウンドはオンです。最初のタップかキー操作で鳴り始めます",
     sonidoEncendido: "サウンド オン",
     sonidoApagado: "サウンド オフ",
     animaciones: "アニメーション",
@@ -294,7 +296,7 @@ export const JA: Textos = {
     fiesta: {
       titulo: "お祝いを試す",
       texto:
-        "投票が確定すると、こんなふうに見えて、こんな音が鳴ります。音は最初はオフで、ヘッダーのボタンでオンにできます。"
+        "投票が確定すると、こんなふうに見えて、こんな音が鳴ります。音はヘッダーのボタンでオンとオフを切り替えられます。"
         + "アニメーションを一時停止していると、紙吹雪は降りません。",
       celebrar: "1票をお祝いする",
       celebrarFuerte: "重みのある1票をお祝いする",

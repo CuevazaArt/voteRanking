@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buscar, distancia, indexar, iniciales, plegar, type Entrada } from "./busqueda.ts";
-import { abrir, apretar, destinoDe, entradasDeRedes } from "./nombres.ts";
+import { abrir, apretar, destinoDe, entradasDeRedes, loDeDentro } from "./nombres.ts";
 
 // en, es, ja, ko, pt, de
 const ENTRADAS: Entrada[] = [
@@ -132,4 +132,36 @@ test("la lista de nombres sale de la red en cada idioma y viaja sin perder nada"
   assert.equal(destinoDe(porId.get("ranking:1")!, porId), "/r/flavors/best-dessert");
   assert.equal(destinoDe(porId.get("node:1")!, porId), "/galaxy?at=node:1");
   assert.deepEqual(abrir({ v: 2 } as never), []);
+});
+
+test("una categoría cuenta los rankings donde compite lo que hay dentro", () => {
+  // Defecto M2: Flora > Flores > rosa decía "0 rankings" en Flores.
+  const nodo = (id: string, kind: string) => ({ id: `node:${id}`, kind, slug: id, name: id });
+  const ranking = (id: string) => ({ id: `ranking:${id}`, community: "nature", slug: id, title: id });
+  const red = {
+    nodes: [
+      nodo("nature", "comunidad"), nodo("flora", "categoria"), nodo("flowers", "clase"), nodo("empty", "categoria"),
+      nodo("rose", "candidato"), nodo("tulip", "candidato"),
+    ],
+    rankings: [ranking("flower"), ranking("color")],
+    edges: [
+      ["pertenece-a", "node:flora", "node:nature"], ["subcategoria-de", "node:flowers", "node:flora"],
+      ["pertenece-a", "node:empty", "node:nature"],
+      ["pertenece-a", "node:rose", "node:flowers"], ["pertenece-a", "node:tulip", "node:flowers"],
+      ["compite-en", "node:rose", "ranking:flower"], ["compite-en", "node:tulip", "ranking:flower"],
+      ["compite-en", "node:rose", "ranking:color"],
+      // Un ranking archivado no viene en la lista, pero sus relaciones sí.
+      ["compite-en", "node:rose", "ranking:archivado"], ["se-ancla-en", "ranking:archivado", "node:flora"],
+      ["se-ancla-en", "ranking:flower", "node:flora"],
+    ].map(([type, source, target]) => ({ type, source, target })),
+  };
+  const cuantos = Object.fromEntries(entradasDeRedes([red]).filter((e) => e.kind !== "ranking").map((e) => [e.slug, e.rankings?.length]));
+  // Flora: el que cuelga de ella y los de sus flores, sin repetir. La comunidad sigue con los suyos.
+  assert.deepEqual(cuantos, { nature: 2, flora: 2, flowers: 2, empty: 0, rose: 2, tulip: 1 });
+});
+
+test("una vuelta en la red no deja al buscador dando vueltas", () => {
+  const lazos = [["pertenece-a", "a", "b"], ["subcategoria-de", "b", "a"], ["pertenece-a", "x", "b"], ["relacionado-con", "y", "b"]] as const;
+  assert.deepEqual(loDeDentro(lazos)("a"), ["b", "x"]);
+  assert.deepEqual(loDeDentro(lazos)("nadie"), []);
 });

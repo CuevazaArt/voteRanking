@@ -115,6 +115,8 @@ export const ES = {
     ambiente: "Sonido y animaciones",
     encenderSonido: "Encender el sonido",
     apagarSonido: "Apagar el sonido",
+    /** El título del botón mientras el navegador no deja sonar nada: antes del primer toque. */
+    sonidoEspera: "El sonido está encendido. Empieza con tu primer toque o tecla",
     sonidoEncendido: "Sonido encendido",
     sonidoApagado: "Sonido apagado",
     /** La palabra que se ve junto al botón de pausa; las dos acciones deben contenerla. */
@@ -316,7 +318,7 @@ export const ES = {
     fiesta: {
       titulo: "Prueba la fiesta",
       texto:
-        "Así se ve y así suena un voto confirmado. El sonido empieza apagado: se enciende con el botón de "
+        "Así se ve y así suena un voto confirmado. El sonido se enciende y se apaga con el botón de "
         + "la cabecera. Con las animaciones en pausa no cae confeti.",
       celebrar: "Celebrar un voto",
       celebrarFuerte: "Celebrar un voto fuerte",

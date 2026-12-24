@@ -113,6 +113,9 @@ def test_search(store, example):
     carisma = store.search("charisma")
     assert [r["ranking"] for r in carisma["rankings"]] == ["most-charismatic"]
     assert [(n["slug"], n["kind"], n["rankings"]) for n in carisma["nodes"]] == [("charisma", "dimension", 1)]
+    # Una categoría cuenta los rankings donde compite lo que hay dentro (defecto M2).
+    assert {n["slug"]: n["rankings"] for q in ("formula 1", "comics") for n in store.search(q)["nodes"]} == {
+        "formula-1": 3, "comics": 2}
     # Lo que empieza con el texto sale primero.
     assert [c["slug"] for c in store.search("ga")["candidates"]][:2] == ["gamera", "gandalf"]
 

@@ -81,5 +81,5 @@ Escritos el 14 de diciembre de 2026. En cada postulado, `"textos": "listos"` qui
 - **Revisión de los textos [Decide Juan]:** los títulos, los lemas y los textos alternativos ya están escritos (sección 6). Todos los postulados siguen en `borrador` hasta que el staff los apruebe y resuelva sus avisos.
 - **Imágenes:** cada postulado describe la imagen que necesita; todas propias o de dominio público.
 - **Orden inicial con todo en 0 [Decide Juan]:** si todos empiezan en 0, el primero de la lista tiene ventaja. Sugiero orden al azar en cada visita, o alfabético.
-- **Catálogo de ejemplo en la alpha [Decide Juan]:** `render.yaml` carga hoy `catalogo_ejemplo.json` (`VR_SEED_EXAMPLE="1"`), que tiene personajes protegidos (Gandalf, Dumbledore, Godzilla…). Sugiero apagarlo en la alpha y sembrar estos dos catálogos.
+- **Catálogo de ejemplo en la alpha:** apagado. `catalogo_ejemplo.json` tiene personajes protegidos (Gandalf, Dumbledore, Godzilla…) y es solo para probar en local. Juan lo apagó en el panel de Render el 17 de diciembre de 2026, pero `render.yaml` todavía decía `VR_SEED_EXAMPLE="1"` y el 24 volvió a cargarse al cambiar ese archivo. Ahora dice `"0"` y una prueba lo cuida (`indexer/tests/test_deploy.py`).
 - **Cuál ranking estrena:** sigue abierto en el chat principal.

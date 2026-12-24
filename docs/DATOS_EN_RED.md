@@ -35,7 +35,7 @@ El bosque (rubro, árboles, ramas, hojas) es una forma de usar esta red, no la �
 - **Etapa del ranking:** postulación, curado, votación, consolidado o archivado. Hoy es una etiqueta informativa; lo que de verdad abre y cierra la votación son las temporadas.
 - **Rondas de miembros nuevos:** cada ronda queda registrada, con espacio para guardar la huella de la lista final si se decide publicarla en XRPL.
 
-Mientras no exista el foro, el catálogo se carga desde un archivo. El lector trae uno de ejemplo (`indexer/voteranking_indexer/catalogo_ejemplo.json`) con magos, kaiju y pilotos.
+Mientras no exista el foro, el catálogo se carga desde un archivo. El lector trae uno de ejemplo (`indexer/voteranking_indexer/catalogo_ejemplo.json`) con magos, kaiju y pilotos. Es solo para probar en local: en Render va apagado (`VR_SEED_EXAMPLE` en `0`).
 
 ## 4. Las reglas del voto, con ejemplos
 

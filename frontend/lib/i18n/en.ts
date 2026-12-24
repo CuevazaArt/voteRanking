@@ -118,6 +118,8 @@ export const EN: Textos = {
     ambiente: "Sound and animations",
     encenderSonido: "Turn the sound on",
     apagarSonido: "Turn the sound off",
+    /** El título del botón mientras el navegador no deja sonar nada: antes del primer toque. */
+    sonidoEspera: "Sound is on. It starts with your first tap or key",
     sonidoEncendido: "Sound on",
     sonidoApagado: "Sound off",
     animaciones: "Animations",
@@ -309,7 +311,7 @@ export const EN: Textos = {
     fiesta: {
       titulo: "Try the party",
       texto:
-        "This is what a confirmed vote looks and sounds like. Sound starts muted: turn it on with the button "
+        "This is what a confirmed vote looks and sounds like. Turn the sound on or off with the button "
         + "in the header. With animations paused, no confetti falls.",
       celebrar: "Celebrate a vote",
       celebrarFuerte: "Celebrate a big vote",

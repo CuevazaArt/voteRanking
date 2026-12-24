@@ -1,5 +1,8 @@
 """Configuración para publicar (Render): puerto, conexión a la base y reglas."""
 
+import re
+from pathlib import Path
+
 import pytest
 
 from voteranking_indexer import db
@@ -38,3 +41,15 @@ def test_rules_from_env(monkeypatch):
     custom = Settings.from_env()
     assert (custom.rules().cost_unit, custom.rules().move_cooldown_seconds) == (250, 600)
     assert custom.seed_example is True
+
+
+def test_production_never_loads_the_sample_catalog():
+    """El catálogo de ejemplo tiene personajes protegidos: en Render va apagado.
+
+    No basta con apagarlo en el panel. Render vuelve a aplicar lo que dice
+    render.yaml cada vez que ese archivo cambia, y así volvió a salir en el
+    sitio el 24 de diciembre de 2026.
+    """
+    text = (Path(__file__).parents[2] / "render.yaml").read_text("utf-8")
+    values = re.findall(r"^\s*- key: VR_SEED_EXAMPLE\n\s*(\S.*)$", text, re.MULTILINE)
+    assert values == ['value: "0"']

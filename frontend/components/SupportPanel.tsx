@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
   aUnidades, formaParaCadena, formatoDeMonto, fuerzaDelApoyo, leerMonto,
-  transaccionDeApoyo, type ProblemaDeMonto,
+  problemaAlEscribir, transaccionDeApoyo, type ProblemaDeMonto,
 } from "@/lib/apoyo";
 import { enlaceDeTransaccion } from "@/lib/explorador";
 import { celebrateSupport } from "@/lib/celebrate";
@@ -66,6 +66,8 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
   const read = () =>
     choice === OTRO ? leerMonto(custom, forma) : ({ ok: true, unidades: aUnidades(Number(choice), forma) } as const);
   const amount = read();
+  // Lo que dijo el botón (o salir del campo) y, si no, lo que ya se ve mal al escribir.
+  const aviso = problem ?? (choice === OTRO ? problemaAlEscribir(custom, forma) : null);
   const problemText = (p: ProblemaDeMonto) =>
     p === "minimo" ? t.problemas.minimo(limits.min)
       : p === "maximo" ? t.problemas.maximo(limits.max)
@@ -158,11 +160,15 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
                 id={`${id}-otro`} ref={field} type="text" inputMode="decimal" autoComplete="off"
                 value={custom}
                 onChange={(e) => { setCustom(e.target.value); setProblem(null); }}
-                aria-invalid={problem ? true : undefined}
-                aria-describedby={`${id}-limites${problem ? ` ${id}-problema` : ""}`}
+                onBlur={() => {
+                  const leido = leerMonto(custom, forma);
+                  if (!leido.ok && leido.problema !== "vacio") setProblem(leido.problema);
+                }}
+                aria-invalid={aviso ? true : undefined}
+                aria-describedby={`${id}-limites${aviso ? ` ${id}-problema` : ""}`}
               />
               <span id={`${id}-limites`} className="note">{t.panel.limites(limits.min, limits.max)}</span>
-              {problem && <span id={`${id}-problema`} className="sheet-error" role="alert">{problemText(problem)}</span>}
+              {aviso && <span id={`${id}-problema`} className="sheet-error" role="alert">{problemText(aviso)}</span>}
             </p>
           )}
 

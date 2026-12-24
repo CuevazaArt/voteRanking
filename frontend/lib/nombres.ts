@@ -7,6 +7,30 @@
 import type { Entrada } from "./busqueda.ts";
 import type { Network } from "./types";
 
+/** Lo que pone a un nodo dentro de otro: un jaguar en Mamíferos, y Mamíferos en Fauna. */
+const DENTRO_DE = new Set(["pertenece-a", "subcategoria-de"]);
+
+/**
+ * Con las relaciones de la red ([clase, de, a]), una función que dice qué hay
+ * dentro de un nodo, también en sus divisiones. No lo incluye a él.
+ */
+export function loDeDentro(lazos: Iterable<readonly [string, string, string]>): (raiz: string) => string[] {
+  const hijos = new Map<string, string[]>();
+  for (const [clase, de, a] of lazos) {
+    if (!DENTRO_DE.has(clase)) continue;
+    const suyos = hijos.get(a);
+    if (suyos) suyos.push(de);
+    else hijos.set(a, [de]);
+  }
+  return (raiz) => {
+    const vistos = new Set([raiz]);
+    // Un Set se recorre también por lo que se le suma en el camino.
+    for (const id of vistos) for (const h of hijos.get(id) ?? []) vistos.add(h);
+    vistos.delete(raiz);
+    return [...vistos];
+  };
+}
+
 /** Junta la misma red en cada idioma (en el orden de CODIGOS; la primera es la base). */
 export function entradasDeRedes(redes: Network[]): Entrada[] {
   const [base, ...otras] = redes;
@@ -32,11 +56,25 @@ export function entradasDeRedes(redes: Network[]): Entrada[] {
     sumar(contexto, k.id, comunidad);
     if (comunidad) sumar(rankings, comunidad, k.id);
   }
+  // Las relaciones de un ranking archivado siguen en la red, pero ya no cuentan.
+  const vigente = new Set(base.rankings.map((k) => k.id));
   for (const e of base.edges) {
+    if ([e.source, e.target].some((id) => id.startsWith("ranking:") && !vigente.has(id))) continue;
     if (e.type === "compite-en") sumar(rankings, e.source, e.target);
     else if (e.type === "mide" || e.type === "de-region" || e.type === "se-ancla-en") {
       sumar(contexto, e.source, e.target);
       sumar(rankings, e.target, e.source);
+    }
+  }
+  // De una categoría o una clase no suele colgar ningún ranking: se suman
+  // aquellos donde compite lo que hay dentro (defecto M2, "Flores · 0 rankings").
+  // Una comunidad ya tiene los suyos.
+  const candidatos = new Set(base.nodes.filter((n) => n.kind === "candidato").map((n) => n.id));
+  const dentroDe = loDeDentro(base.edges.map((e) => [e.type, e.source, e.target] as const));
+  for (const n of base.nodes) {
+    if (n.kind === "comunidad" || n.kind === "candidato") continue;
+    for (const id of dentroDe(n.id)) {
+      if (candidatos.has(id)) for (const r of rankings.get(id) ?? []) sumar(rankings, n.id, r);
     }
   }
   return [
