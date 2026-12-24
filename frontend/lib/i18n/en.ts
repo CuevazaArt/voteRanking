@@ -543,6 +543,8 @@ export const EN: Textos = {
       anteriores: "Previous",
       siguientes: "Next",
       abrirTema: "Open this topic",
+      votarAqui: "Vote in this topic",
+      votarEn: (tema: string) => `Vote: ${tema}`,
       verDondeCompite: "See where it competes and how it's doing",
       votosRecientes: (n: number) => `${votos(n)} in the last 7 days`,
       enlaces: (n: number) => cuenta(n, "relationship", "relationships"),

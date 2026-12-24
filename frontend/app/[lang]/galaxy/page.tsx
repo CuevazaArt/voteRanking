@@ -10,7 +10,7 @@ import { buscador, mapaDe } from "@/lib/buscador";
 import { buscar } from "@/lib/busqueda";
 import { parseQuery } from "@/lib/explorer";
 import { alternativas, textos } from "@/lib/i18n";
-import { alAzar, caminoA, direccion, leerDireccion, tipoDe, verRed, type NodoDeVista } from "@/lib/mapa";
+import { alAzar, caminoA, direccion, dondeSeVota, leerDireccion, tipoDe, verRed, type NodoDeVista } from "@/lib/mapa";
 import { enLaRed } from "@/lib/nombres";
 import { rutaDelTema } from "@/lib/rutas";
 
@@ -47,6 +47,7 @@ export default async function NetworkPage({ params, searchParams }: { params: Pa
 
   const vista = verRed(red, { centro, tipos, soloActivos, pagina, actividad, brillo });
   const quien = vista.centro ? vista.nodos[0] : null;
+  const boletas = quien ? dondeSeVota(red, quien.id, actividad) : [];
   const camino = quien ? caminoA(red, quien.id) : [];
   const nombre = (id: string) => red.fichas.get(id)?.nombre ?? id;
   const clase = (kind: string) => t.tipos[tipoDe(kind)];
@@ -101,9 +102,20 @@ export default async function NetworkPage({ params, searchParams }: { params: Pa
                 {quien.votos ? `${punto}${t.mapa.votosRecientes(quien.votos)}` : quien.brillo ? `${punto}${t.mapa.activos}` : ""}
               </small>
             </p>
-            {quien.kind === "topic" && <Enlace href={rutaDelTema(quien.slug)} className="button-link">{t.mapa.abrirTema}</Enlace>}
+            {quien.kind === "topic" && (boletas.length
+              ? <Enlace href={`${rutaDelTema(quien.slug)}#votar-titulo`} className="button-link">{t.mapa.votarAqui}</Enlace>
+              : <Enlace href={rutaDelTema(quien.slug)} className="button-link">{t.mapa.abrirTema}</Enlace>)}
             {quien.kind === "candidate" && (
               <Enlace href={`/search?q=${encodeURIComponent(quien.nombre)}`}>{t.mapa.verDondeCompite}</Enlace>
+            )}
+            {quien.kind !== "topic" && boletas.length > 0 && (
+              <ul className="mapa-boletas">
+                {boletas.map((b) => (
+                  <li key={b.id}>
+                    <Enlace href={`${rutaDelTema(b.slug)}#votar-titulo`} className="button-link">{t.mapa.votarEn(b.nombre)}</Enlace>
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
         )}

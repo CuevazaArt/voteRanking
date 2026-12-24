@@ -545,6 +545,8 @@ export const DE: Textos = {
       anteriores: "Zurück",
       siguientes: "Weiter",
       abrirTema: "Dieses Thema öffnen",
+      votarAqui: "In diesem Thema abstimmen",
+      votarEn: (tema: string) => `Abstimmen: ${tema}`,
       verDondeCompite: "Sehen, wo und auf welchem Platz",
       votosRecientes: (n: number) => `${votos(n)} in den letzten 7 Tagen`,
       enlaces: (n: number) => cuenta(n, "Beziehung", "Beziehungen"),

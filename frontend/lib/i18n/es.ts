@@ -564,6 +564,9 @@ export const ES = {
       anteriores: "Anteriores",
       siguientes: "Siguientes",
       abrirTema: "Abrir este tema",
+      /** Del mapa a la boleta: en un tema, y en cada tema donde compite un candidato. */
+      votarAqui: "Votar en este tema",
+      votarEn: (tema: string) => `Votar: ${tema}`,
       verDondeCompite: "Ver dónde compite y en qué lugar va",
       votosRecientes: (n: number) => `${votos(n)} en los últimos 7 días`,
       enlaces: (n: number) => cuenta(n, "relación", "relaciones"),

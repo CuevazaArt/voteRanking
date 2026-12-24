@@ -526,6 +526,8 @@ export const PT: Textos = {
       anteriores: "Anteriores",
       siguientes: "Próximos",
       abrirTema: "Abrir este tema",
+      votarAqui: "Votar neste tema",
+      votarEn: (tema: string) => `Votar: ${tema}`,
       verDondeCompite: "Ver onde compete e em que lugar está",
       votosRecientes: (n: number) => `${votos(n)} nos últimos 7 dias`,
       enlaces: (n: number) => cuenta(n, "relação", "relações"),
