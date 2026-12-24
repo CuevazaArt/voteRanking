@@ -146,6 +146,8 @@ async function abrir(ruta: string, opciones: BrowserContextOptions, fuera = fals
 }
 
 async function cumple(pagina: Page, donde: string) {
+  // Al pasar de una página a otra, el título llega un instante después que el contenido.
+  await pagina.waitForFunction(() => document.title.trim() !== "", undefined, { timeout: 5_000 });
   const r = await new AxeBuilder({ page: pagina }).withTags(ETIQUETAS).analyze();
   const fallas = r.violations.map((v) =>
     `- [${v.impact}] ${v.id}: ${v.help}\n    ${v.nodes.slice(0, 5).map((n) => `${n.target.join(" ")} (${n.failureSummary?.split("\n").slice(1).join(" ").trim()})`).join("\n    ")}`);
