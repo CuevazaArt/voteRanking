@@ -28,13 +28,14 @@ import type {
 } from "./types";
 
 const KIND_NAMES: Record<string, string> = {
-  comunidad: "Community", categoria: "Category", dimension: "Dimension", candidato: "Candidate",
+  comunidad: "Galaxy", categoria: "Category", clase: "Class", dimension: "Dimension", candidato: "Candidate",
 };
 
 const NODES: { kind: string; kind_name: string; slug: string; name: string }[] = [
   ["comunidad", "wizards", "Wizards"], ["comunidad", "kaiju", "Kaiju"], ["comunidad", "drivers", "Drivers"],
-  ["categoria", "fantasy-literature", "Fantasy literature"], ["categoria", "comics", "Comics"],
-  ["categoria", "monster-movies", "Monster movies"], ["categoria", "formula-1", "Formula 1"],
+  ["categoria", "fiction-wizards", "Wizards of fiction"], ["categoria", "monster-movies", "Monster movies"],
+  ["categoria", "formula-1", "Formula 1"],
+  ["clase", "fantasy-literature", "Fantasy literature"], ["clase", "comics", "Comics"],
   ["dimension", "power", "Power"], ["dimension", "charisma", "Charisma"],
   ["dimension", "speed", "Speed"], ["dimension", "consistency", "Consistency"],
   ["candidato", "merlin", "Merlin"], ["candidato", "gandalf", "Gandalf"],
@@ -47,21 +48,22 @@ const NODES: { kind: string; kind_name: string; slug: string; name: string }[] =
 ].map(([kind, slug, name]) => ({ kind, slug, name, kind_name: KIND_NAMES[kind] ?? kind }));
 
 const EDGES: [string, string, string][] = [
-  ["pertenece-a", "merlin", "wizards"], ["pertenece-a", "gandalf", "wizards"],
-  ["pertenece-a", "dumbledore", "wizards"], ["pertenece-a", "rincewind", "wizards"],
-  ["pertenece-a", "zatanna", "wizards"], ["pertenece-a", "gandalf", "fantasy-literature"],
+  ["pertenece-a", "fiction-wizards", "wizards"], ["pertenece-a", "monster-movies", "kaiju"],
+  ["pertenece-a", "formula-1", "drivers"],
+  ["pertenece-a", "fantasy-literature", "fiction-wizards"], ["pertenece-a", "comics", "fiction-wizards"],
+  ["pertenece-a", "merlin", "fiction-wizards"], ["pertenece-a", "gandalf", "fantasy-literature"],
   ["pertenece-a", "dumbledore", "fantasy-literature"], ["pertenece-a", "rincewind", "fantasy-literature"],
-  ["pertenece-a", "zatanna", "comics"], ["pertenece-a", "godzilla", "kaiju"],
-  ["pertenece-a", "ghidorah", "kaiju"], ["pertenece-a", "mothra", "kaiju"],
-  ["pertenece-a", "gamera", "kaiju"], ["pertenece-a", "monster-movies", "kaiju"],
-  ["pertenece-a", "senna", "drivers"], ["pertenece-a", "schumacher", "drivers"],
-  ["pertenece-a", "hamilton", "drivers"], ["pertenece-a", "fangio", "drivers"],
-  ["pertenece-a", "formula-1", "drivers"], ["relacionado-con", "merlin", "gandalf"],
+  ["pertenece-a", "zatanna", "comics"], ["relacionado-con", "merlin", "gandalf"],
   ["pertenece-a", "godzilla", "monster-movies"], ["pertenece-a", "ghidorah", "monster-movies"],
   ["pertenece-a", "mothra", "monster-movies"], ["pertenece-a", "gamera", "monster-movies"],
   ["pertenece-a", "senna", "formula-1"], ["pertenece-a", "schumacher", "formula-1"],
   ["pertenece-a", "hamilton", "formula-1"], ["pertenece-a", "fangio", "formula-1"],
 ];
+
+/** La categoría de la que cuelgan los temas de cada galaxia. */
+const CATEGORIA: Record<string, string> = {
+  wizards: "fiction-wizards", kaiju: "monster-movies", drivers: "formula-1",
+};
 
 type DemoRanking = {
   community: string;
@@ -91,11 +93,11 @@ const RANKINGS: DemoRanking[] = [
     candidates: ["senna", "schumacher", "hamilton", "fangio"], votes: 15 },
 ];
 
-// El ranking general de la portada: los fans votan qué tema les importa más.
-// Cada tema es un ranking de arriba (su comunidad). No sale en las listas.
+// El ranking general de la portada: los fans votan qué categoría les importa más.
+// No sale en las listas.
 const GENERAL: DemoRanking = {
   community: "voteranking", ranking: "grand-ranking", title: "What topic matters most to you?",
-  candidates: ["wizards", "kaiju", "drivers"], votes: 34,
+  candidates: ["fiction-wizards", "monster-movies", "formula-1"], votes: 34,
 };
 
 // Una familia por región de ejemplo (docs/REGIONES.md): un ranking hermano por
@@ -222,7 +224,7 @@ export function demoInfo(community: string, ranking: string): RankingInfo | null
   );
   return {
     community, community_name: communityName(community), ranking, title: r.title, description: "",
-    status: "consolidated", anchor: community, dimension: r.dimension ?? null,
+    status: "consolidated", anchor: CATEGORIA[community] ?? community, dimension: r.dimension ?? null,
     dimension_name: r.dimension ? nameOf(r.dimension) : null, general: r.general ?? null,
     dimensions: family.filter((x) => x.dimension).map((x) => ({
       ranking: x.ranking, title: x.title, dimension: x.dimension!, dimension_name: nameOf(x.dimension!),
@@ -308,7 +310,7 @@ export function demoHome(): Home {
   const now = Math.floor(Date.now() / 1000);
   const votes = votesOf(GENERAL);
   const rows = standings(members(GENERAL), votes).map((row) => {
-    const featured = RANKINGS.filter((r) => r.community === row.candidate && !r.general)
+    const featured = RANKINGS.filter((r) => CATEGORIA[r.community] === row.candidate && !r.general)
       .sort((a, b) => b.votes - a.votes)[0];
     const table = featured ? demoRanking(featured.community, featured.ranking) : [];
     const first = table.find((x) => x.position === 1 && x.votes > 0);
@@ -317,7 +319,7 @@ export function demoHome(): Home {
       topic: featured ? {
         community: featured.community, ranking: featured.ranking, title: featured.title,
         votes: table.reduce((sum, x) => sum + x.votes, 0),
-        rankings: RANKINGS.filter((r) => r.community === row.candidate).length,
+        rankings: RANKINGS.filter((r) => CATEGORIA[r.community] === row.candidate).length,
         leader: first ? { candidate: first.candidate, name: first.name, votes: first.votes } : null,
       } : null,
     };
@@ -366,7 +368,7 @@ export function demoNetwork(): Network {
   const edges = [
     ...EDGES.map(([type, from, to]) => ({ type, source: id(from), target: id(to) })),
     ...RANKINGS.flatMap((r) => r.candidates.map((c) => ({ type: "compite-en", source: id(c), target: rid(r) }))),
-    ...RANKINGS.map((r) => ({ type: "se-ancla-en", source: rid(r), target: id(r.community) })),
+    ...RANKINGS.map((r) => ({ type: "se-ancla-en", source: rid(r), target: id(CATEGORIA[r.community]) })),
     ...RANKINGS.filter((r) => r.dimension).map((r) => ({ type: "mide", source: rid(r), target: id(r.dimension!) })),
     ...RANKINGS.filter((r) => r.general).map((r) => ({
       type: "dimension-de", source: rid(r), target: rid(find(r.community, r.general!)!),

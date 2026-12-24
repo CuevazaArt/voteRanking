@@ -11,7 +11,7 @@ from voteranking_indexer import catalog, housekeeping
 from voteranking_indexer.api import create_app
 from voteranking_indexer.forum import Forum, ForumError
 
-from conftest import vote
+from conftest import load, vote
 
 pytestmark = pytest.mark.new_accounts
 
@@ -24,7 +24,7 @@ TEMAS = ("flavors", "nature", "science", "wizards")
 @pytest.fixture
 def forum(pool, magos):
     with pool.connection() as conn:
-        catalog.load(conn, {
+        load(conn, {
             "nodes": [{"kind": "comunidad", "slug": s} for s in ("nature", "science", "flavors", "voteranking", "empty")]
             + [{"kind": "candidato", "slug": "saturn"}],
             "rankings": [{"community": c, "slug": "best", "title": f"Best of {c}", "status": "consolidated",

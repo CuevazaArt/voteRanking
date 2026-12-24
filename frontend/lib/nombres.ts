@@ -5,10 +5,11 @@
 // idioma. Es lógica pura: la red la trae lib/buscador.ts (servidor) y al
 // navegador le llega por /api/names, comprimida como aquí se dice.
 import type { Entrada } from "./busqueda.ts";
+import { CODIGOS, type Idioma } from "./i18n/idiomas.ts";
 import type { Network } from "./types";
 
 /** Lo que pone a un nodo dentro de otro: un jaguar en Mamíferos, y Mamíferos en Fauna. */
-const DENTRO_DE = new Set(["pertenece-a", "subcategoria-de"]);
+const DENTRO_DE = new Set(["pertenece-a"]);
 
 /**
  * Con las relaciones de la red ([clase, de, a]), una función que dice qué hay
@@ -103,6 +104,15 @@ export function abrir(lista: ListaDeNombres): Entrada[] {
   return lista.items.map(([id, kind, slug, nombres, comunidad, enlaces]) => (kind === "ranking"
     ? { id, kind, slug, nombres, comunidad, contexto: enlaces }
     : { id, kind, slug, nombres, rankings: enlaces }));
+}
+
+/** Las categorías y las galaxias de la lista, con su nombre en un idioma y por orden alfabético. */
+export function gruposDe(entradas: Entrada[], idioma: Idioma) {
+  const i = CODIGOS.indexOf(idioma);
+  const de = (kind: string) => entradas.filter((e) => e.kind === kind)
+    .map((e) => ({ slug: e.slug, nombre: e.nombres[i] || e.nombres[0] }))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, idioma));
+  return { categorias: de("categoria"), galaxias: de("comunidad") };
 }
 
 /**

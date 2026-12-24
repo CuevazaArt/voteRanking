@@ -23,6 +23,8 @@ from voteranking_indexer.proposal_rules import (
     sample_cases, scrub,
 )
 
+from conftest import cat
+
 ADMIN = "rFundadorJuanAdminXXXXXXXXXXX"
 MOD = "rModeradoraAnaXXXXXXXXXXXXXXX"
 FAN = "rFanPropone1XXXXXXXXXXXXXXXXX"
@@ -342,8 +344,8 @@ def test_only_red_needs_a_person(helper, forum):
 def test_candidates_too(helper, forum, fake, pool):
     now = datetime.now(timezone.utc)
     admin = enter(forum, ADMIN)
-    forum.create_ranking(admin, "sabores", "mejor-fruta", "Which is the best fruit?", now=now)
-    forum.create_ranking(admin, "sabores", "mejor-postre", "Which is the best dessert?", now=now)
+    forum.create_ranking(admin, cat("sabores"), "mejor-fruta", "Which is the best fruit?", galaxy="sabores", now=now)
+    forum.create_ranking(admin, cat("sabores"), "mejor-postre", "Which is the best dessert?", galaxy="sabores", now=now)
     fan = enter(forum, FAN)
     fails("not_found", helper.check, fan, "candidate", "Mango", "Sweet and juicy", "sabores", "no-existe")
     fails("not_found", helper.check, fan, "candidate", "Mango", "Sweet and juicy")
@@ -367,7 +369,7 @@ def test_candidates_too(helper, forum, fake, pool):
 
 def test_a_note_leaves_when_the_nomination_is_decided(helper, forum, fake):
     now = datetime.now(timezone.utc)
-    forum.create_ranking(enter(forum, ADMIN), "sabores", "mejor-fruta", "Which is the best fruit?", now=now)
+    forum.create_ranking(enter(forum, ADMIN), cat("sabores"), "mejor-fruta", "Which is the best fruit?", galaxy="sabores", now=now)
     fan, mod = enter(forum, FAN), staff(forum)
     fake.says("Bicycle", "off_topic")
     out = helper.check(fan, "candidate", "Bicycle", "Two wheels and fast", "sabores", "mejor-fruta", now=now)

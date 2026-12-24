@@ -6,10 +6,11 @@
     {"kind": "comunidad", "slug": "wizards", "name": "Wizards"},
     {"kind": "comunidad", "slug": "kaiju", "name": "Kaiju"},
     {"kind": "comunidad", "slug": "drivers", "name": "Drivers"},
-    {"kind": "categoria", "slug": "fantasy-literature", "name": "Fantasy literature"},
-    {"kind": "categoria", "slug": "comics", "name": "Comics"},
+    {"kind": "categoria", "slug": "fiction-wizards", "name": "Wizards of fiction"},
     {"kind": "categoria", "slug": "monster-movies", "name": "Monster movies"},
     {"kind": "categoria", "slug": "formula-1", "name": "Formula 1"},
+    {"kind": "clase", "slug": "fantasy-literature", "name": "Fantasy literature"},
+    {"kind": "clase", "slug": "comics", "name": "Comics"},
     {"kind": "dimension", "slug": "power", "name": "Power"},
     {"kind": "dimension", "slug": "charisma", "name": "Charisma"},
     {"kind": "dimension", "slug": "speed", "name": "Speed"},
@@ -29,24 +30,15 @@
     {"kind": "candidato", "slug": "fangio", "name": "Fangio"}
   ],
   "edges": [
-    {"type": "pertenece-a", "from": "merlin", "to": "wizards"},
-    {"type": "pertenece-a", "from": "gandalf", "to": "wizards"},
-    {"type": "pertenece-a", "from": "dumbledore", "to": "wizards"},
-    {"type": "pertenece-a", "from": "rincewind", "to": "wizards"},
-    {"type": "pertenece-a", "from": "zatanna", "to": "wizards"},
+    {"type": "pertenece-a", "from": "fiction-wizards", "to": "wizards"},
+    {"type": "pertenece-a", "from": "fantasy-literature", "to": "fiction-wizards"},
+    {"type": "pertenece-a", "from": "comics", "to": "fiction-wizards"},
+    {"type": "pertenece-a", "from": "merlin", "to": "fiction-wizards"},
     {"type": "pertenece-a", "from": "gandalf", "to": "fantasy-literature"},
     {"type": "pertenece-a", "from": "dumbledore", "to": "fantasy-literature"},
     {"type": "pertenece-a", "from": "rincewind", "to": "fantasy-literature"},
     {"type": "pertenece-a", "from": "zatanna", "to": "comics"},
-    {"type": "pertenece-a", "from": "godzilla", "to": "kaiju"},
-    {"type": "pertenece-a", "from": "ghidorah", "to": "kaiju"},
-    {"type": "pertenece-a", "from": "mothra", "to": "kaiju"},
-    {"type": "pertenece-a", "from": "gamera", "to": "kaiju"},
     {"type": "pertenece-a", "from": "monster-movies", "to": "kaiju"},
-    {"type": "pertenece-a", "from": "senna", "to": "drivers"},
-    {"type": "pertenece-a", "from": "schumacher", "to": "drivers"},
-    {"type": "pertenece-a", "from": "hamilton", "to": "drivers"},
-    {"type": "pertenece-a", "from": "fangio", "to": "drivers"},
     {"type": "pertenece-a", "from": "formula-1", "to": "drivers"},
     {"type": "pertenece-a", "from": "godzilla", "to": "monster-movies"},
     {"type": "pertenece-a", "from": "ghidorah", "to": "monster-movies"},
@@ -61,37 +53,37 @@
   "rankings": [
     {
       "community": "wizards", "slug": "most-powerful", "title": "Which wizard is the most powerful?",
-      "status": "consolidated",
+      "anchor": "fiction-wizards", "status": "consolidated",
       "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"]
     },
     {
       "community": "wizards", "slug": "most-charismatic", "title": "Which wizard has the most charisma?",
-      "dimension": "charisma", "general": "most-powerful", "status": "consolidated",
+      "anchor": "fiction-wizards", "dimension": "charisma", "general": "most-powerful", "status": "consolidated",
       "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna"]
     },
     {
       "community": "kaiju", "slug": "most-fearsome", "title": "Which kaiju is the most fearsome?",
-      "status": "consolidated",
+      "anchor": "monster-movies", "status": "consolidated",
       "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["godzilla", "ghidorah", "mothra", "gamera"]
     },
     {
       "community": "drivers", "slug": "greatest-of-all-time", "title": "Who is the greatest driver of all time?",
-      "status": "consolidated",
+      "anchor": "formula-1", "status": "consolidated",
       "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["senna", "schumacher", "hamilton", "fangio"]
     },
     {
       "community": "drivers", "slug": "fastest", "title": "Who is the fastest driver?",
-      "dimension": "speed", "general": "greatest-of-all-time", "status": "consolidated",
+      "anchor": "formula-1", "dimension": "speed", "general": "greatest-of-all-time", "status": "consolidated",
       "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["senna", "schumacher", "hamilton", "fangio"]
     },
     {
       "community": "drivers", "slug": "most-consistent", "title": "Who is the most consistent driver?",
-      "dimension": "consistency", "general": "greatest-of-all-time", "status": "consolidated",
+      "anchor": "formula-1", "dimension": "consistency", "general": "greatest-of-all-time", "status": "consolidated",
       "season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"},
       "candidates": ["senna", "schumacher", "hamilton", "fangio"]
     },

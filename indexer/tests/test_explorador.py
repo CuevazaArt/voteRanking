@@ -10,7 +10,7 @@ from voteranking_indexer import catalog, paradigma
 from voteranking_indexer.api import create_app
 from voteranking_indexer.store import fold
 
-from conftest import DAY, vote
+from conftest import DAY, load, vote
 
 # ---- El paradigma inicial (provisional) ----
 
@@ -61,7 +61,7 @@ def test_config_shows_the_paradigm(store, monkeypatch):
 def test_example_catalog_follows_the_paradigm(pool, store):
     with pool.connection() as conn:
         # Una base que ya tenía la temporada 1 abierta, sin fin (como antes).
-        catalog.load(conn, {
+        load(conn, {
             "nodes": [{"kind": "comunidad", "slug": "wizards"}, {"kind": "candidato", "slug": "merlin"}],
             "rankings": [{"community": "wizards", "slug": "most-powerful", "title": "x",
                           "seasons": [{"number": 1, "starts_at": "2026-12-01T00:00:00Z"}],
@@ -113,9 +113,12 @@ def test_search(store, example):
     carisma = store.search("charisma")
     assert [r["ranking"] for r in carisma["rankings"]] == ["most-charismatic"]
     assert [(n["slug"], n["kind"], n["rankings"]) for n in carisma["nodes"]] == [("charisma", "dimension", 1)]
-    # Una categoría cuenta los rankings donde compite lo que hay dentro (defecto M2).
-    assert {n["slug"]: n["rankings"] for q in ("formula 1", "comics") for n in store.search(q)["nodes"]} == {
-        "formula-1": 3, "comics": 2}
+    # Una clase cuenta los rankings donde compite lo que hay dentro (defecto M2).
+    assert {n["slug"]: n["rankings"] for q in ("fantasy", "comics") for n in store.search(q)["nodes"]} == {
+        "fantasy-literature": 2, "comics": 2}
+    # Una categoría es candidata del Gran Ranking.
+    formula = store.search("formula 1")["candidates"][0]
+    assert (formula["kind"], [r["ranking"] for r in formula["rankings"]]) == ("categoria", ["grand-ranking"])
     # Lo que empieza con el texto sale primero.
     assert [c["slug"] for c in store.search("ga")["candidates"]][:2] == ["gamera", "gandalf"]
 
@@ -161,7 +164,7 @@ def live(pool):
     start = (datetime.now(timezone.utc) - timedelta(days=30)).replace(microsecond=0)
     season = [{"number": 1, "starts_at": start.isoformat()}]
     with pool.connection() as conn:
-        catalog.load(conn, {
+        load(conn, {
             "nodes": [{"kind": "comunidad", "slug": "wizards", "name": "Magos"},
                       {"kind": "comunidad", "slug": "kaiju", "name": "Kaiju"}]
                      + [{"kind": "candidato", "slug": s} for s in

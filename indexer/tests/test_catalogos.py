@@ -72,12 +72,13 @@ def test_la_revision_detecta_problemas():
     base = {
         "nodes": [
             {"kind": "comunidad", "slug": "c"},
+            {"kind": "categoria", "slug": "k", "name": "K"},
             {"kind": "candidato", "slug": "a", "name": "A"},
             {"kind": "candidato", "slug": "b", "name": "B"},
             {"kind": "dimension", "slug": "d", "name": "D"},
         ],
-        "edges": [],
-        "rankings": [{"community": "c", "slug": "r", "title": "¿R?", "candidates": ["a", "b"]}],
+        "edges": [{"type": "pertenece-a", "from": "k", "to": "c"}],
+        "rankings": [{"community": "c", "slug": "r", "title": "¿R?", "anchor": "k", "candidates": ["a", "b"]}],
     }
     assert postulado.check(base) == []
 
@@ -91,14 +92,19 @@ def test_la_revision_detecta_problemas():
     assert "slug" in con(lambda d: d["nodes"].append({"kind": "candidato", "slug": "Con Mayúsculas"}))
     assert "ciclo" in con(lambda d: d["edges"].extend([
         {"type": "pertenece-a", "from": "a", "to": "b"}, {"type": "pertenece-a", "from": "b", "to": "a"}]))
-    assert "lema pasa" in con(lambda d: d["nodes"][1].update(description="x" * 141))
+    assert "lema pasa" in con(lambda d: d["nodes"][2].update(description="x" * 141))
     assert "ranking general" in con(lambda d: d["rankings"].append(
-        {"community": "c", "slug": "r2", "title": "¿R2?", "candidates": ["a", "b"],
+        {"community": "c", "slug": "r2", "title": "¿R2?", "anchor": "k", "candidates": ["a", "b"],
          "dimension": "d", "general": "no-existe"}))
+    # Todo tema cuelga de una categoría de su propia galaxia.
+    assert "le falta su categoría" in con(lambda d: d["rankings"][0].pop("anchor"))
+    assert "no existe su categoría 'x'" in con(lambda d: d["rankings"][0].update(anchor="x"))
+    assert "es comunidad, y un tema cuelga" in con(lambda d: d["rankings"][0].update(anchor="c"))
+    assert "no pertenece a 'c'" in con(lambda d: d["edges"].clear())
     assert "timbre" in con(lambda d: d["rankings"][0].update(presentacion={"sonido": {"timbre": "kazoo"}}))
 
     def listo_sin_textos(d):
-        d["nodes"][1]["attrs"] = {"postulado": {"v": 0, "estado": "listo", "textos": "pendientes",
+        d["nodes"][2]["attrs"] = {"postulado": {"v": 0, "estado": "listo", "textos": "pendientes",
                                                 "imagen": {"describe": "x", "fuente": "propia", "alt": ""}}}
     problemas = con(listo_sin_textos)
     assert "necesita su lema" in problemas

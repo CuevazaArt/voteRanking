@@ -11,7 +11,7 @@ Dos catálogos precurados por el staff para arrancar la alpha con temas sin prot
 
 ## 1. Cripto y código
 
-- **Lenguajes:** "¿Cuál es el mejor lenguaje?" con 18 lenguajes y cuatro dimensiones hermanas (más elegante, más veloz, más legible, más temido). Los lenguajes cuelgan de categorías (de sistemas, de la web, funcionales, de propósito general, veteranos, de contratos) y de la clase "familia C".
+- **Lenguajes:** "¿Cuál es el mejor lenguaje?" con 18 lenguajes y cuatro dimensiones hermanas (más elegante, más veloz, más legible, más temido). Sus cinco temas cuelgan de la categoría Programming languages, dentro de la galaxia Languages. Los lenguajes están en cinco clases (de sistemas, de la web, funcionales, de propósito general, de contratos) y "familia C" es un tipo dentro de los de sistemas. Los veteranos son una cohorte de uso interno; Fortran y COBOL, que solo estaban ahí, cuelgan directo de la categoría. Decidido por Juan el 24 de diciembre de 2026.
 - **Oficio dev:** mejor editor, mejor sistema operativo, mejor control de versiones, tabuladores o espacios, el bug más temible, mejor método de depuración, la bebida del programador, la frase más temida.
 - **Ideas de cadena:** la idea criptográfica más elegante, el mejor mecanismo de consenso, la expresión cripto más icónica, la peor pesadilla cripto.
 - **Historia de la computación:** la máquina más legendaria, el algoritmo más bello, la estructura de datos favorita.

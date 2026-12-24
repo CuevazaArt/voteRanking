@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buscar, distancia, indexar, iniciales, plegar, type Entrada } from "./busqueda.ts";
-import { abrir, apretar, destinoDe, entradasDeRedes, loDeDentro } from "./nombres.ts";
+import { abrir, apretar, destinoDe, entradasDeRedes, gruposDe, loDeDentro } from "./nombres.ts";
 
 // en, es, ja, ko, pt, de
 const ENTRADAS: Entrada[] = [
@@ -145,7 +145,7 @@ test("una categoría cuenta los rankings donde compite lo que hay dentro", () =>
     ],
     rankings: [ranking("flower"), ranking("color")],
     edges: [
-      ["pertenece-a", "node:flora", "node:nature"], ["subcategoria-de", "node:flowers", "node:flora"],
+      ["pertenece-a", "node:flora", "node:nature"], ["pertenece-a", "node:flowers", "node:flora"],
       ["pertenece-a", "node:empty", "node:nature"],
       ["pertenece-a", "node:rose", "node:flowers"], ["pertenece-a", "node:tulip", "node:flowers"],
       ["compite-en", "node:rose", "ranking:flower"], ["compite-en", "node:tulip", "ranking:flower"],
@@ -161,7 +161,20 @@ test("una categoría cuenta los rankings donde compite lo que hay dentro", () =>
 });
 
 test("una vuelta en la red no deja al buscador dando vueltas", () => {
-  const lazos = [["pertenece-a", "a", "b"], ["subcategoria-de", "b", "a"], ["pertenece-a", "x", "b"], ["relacionado-con", "y", "b"]] as const;
+  const lazos = [["pertenece-a", "a", "b"], ["pertenece-a", "b", "a"], ["pertenece-a", "x", "b"], ["relacionado-con", "y", "b"]] as const;
   assert.deepEqual(loDeDentro(lazos)("a"), ["b", "x"]);
   assert.deepEqual(loDeDentro(lazos)("nadie"), []);
+});
+
+test("el formulario del equipo ofrece las categorías y las galaxias en el idioma de la página", () => {
+  const entradas: Entrada[] = [
+    ...ENTRADAS,
+    { id: "node:20", kind: "categoria", slug: "fruits", nombres: ["Fruits", "Frutas", "", "", "", ""] },
+    { id: "node:21", kind: "categoria", slug: "astronomy", nombres: ["Astronomy", "Astronomía", "天文学", "", "", ""] },
+  ];
+  assert.deepEqual(gruposDe(entradas, "es").categorias, [
+    { slug: "astronomy", nombre: "Astronomía" }, { slug: "fruits", nombre: "Frutas" }]);
+  // Sin traducción, el nombre en inglés.
+  assert.deepEqual(gruposDe(entradas, "de").categorias.map((c) => c.nombre), ["Astronomy", "Fruits"]);
+  assert.deepEqual(gruposDe(entradas, "es").galaxias, [{ slug: "flavors", nombre: "Sabores" }]);
 });

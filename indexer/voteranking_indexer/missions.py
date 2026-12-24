@@ -38,6 +38,7 @@ from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
 from .forum import BANNED_SQL, Forum
+from .paradigma import GENERAL_COMMUNITY
 from .store import _iso
 
 RULES: dict = json.loads((files("voteranking_indexer") / "misiones.json").read_text(encoding="utf-8"))
@@ -213,7 +214,8 @@ class Missions:
             "evolve": self._votes_given(votes),
             "arrive": _first(votes, lambda v: v["ranking_id"]),
             "complete": self._communities_done(conn, votes),
-            "open": _first(votes, lambda v: v["community_id"]),
+            # El Gran Ranking no abre nada: su comunidad es la del sitio, no una galaxia.
+            "open": _first([v for v in votes if v["community"] != GENERAL_COMMUNITY], lambda v: v["community_id"]),
             "climb": self._with_boost((v["climbed_at"], v) for v in votes if v["climbed_at"]),
             "repair": self._with_boost((v["cast_at"], v) for v in votes if v["fewest"]),
             "build": _first([v for v in votes if v["bridge"]], lambda v: v["ranking_id"]),

@@ -14,7 +14,7 @@ from voteranking_indexer import catalog, engine, paradigma
 from voteranking_indexer.engine import Rules
 from voteranking_indexer.store import Store
 
-from conftest import DAY, HOUR, vote
+from conftest import DAY, HOUR, add_topic, cat, vote
 from test_portada import GC, GR, general_vote, portada  # noqa: F401  (portada es un fixture)
 from test_rebuild import derived
 
@@ -28,7 +28,7 @@ def _kaiju(conn) -> int:
 def _leaves_at(conn):
     return conn.execute(
         "SELECT rc.retired_at FROM ranking_candidates rc JOIN nodes n ON n.id = rc.node_id "
-        "JOIN rankings r ON r.id = rc.ranking_id WHERE r.slug = %s AND n.slug = 'kaiju'",
+        "JOIN rankings r ON r.id = rc.ranking_id WHERE r.slug = %s AND n.slug = 'cat-kaiju'",
         (GR,),
     ).fetchone()["retired_at"]
 
@@ -48,18 +48,18 @@ def test_the_countdown_starts_when_the_ranking_is_archived(store, portada, pool)
         assert _leaves_at(conn) == archived + FAREWELL
         catalog.sync_general(conn)
         assert _leaves_at(conn) == archived + FAREWELL
-    kaiju = next(r for r in store.home()["rows"] if r["candidate"] == "kaiju")
+    kaiju = next(r for r in store.home()["rows"] if r["candidate"] == cat("kaiju"))
     assert kaiju["leaves_at"] == int((archived + FAREWELL).timestamp())
 
 
 def test_archiving_from_the_catalog_also_starts_it_at_once(pool, portada):
     with pool.connection() as conn:
-        catalog.add_ranking(conn, "kaiju", "most-fearsome", "¿Qué kaiju es el más temible?", status="archived")
+        add_topic(conn, "kaiju", "most-fearsome", "¿Qué kaiju es el más temible?", status="archived")
         archived_at = conn.execute("SELECT archived_at FROM rankings WHERE id = %s",
                                    (_kaiju(conn),)).fetchone()["archived_at"]
         assert _leaves_at(conn) == archived_at + FAREWELL
         # Si vuelve antes de que termine, la despedida se cancela en ese momento.
-        catalog.add_ranking(conn, "kaiju", "most-fearsome", "¿Qué kaiju es el más temible?", status="voting")
+        add_topic(conn, "kaiju", "most-fearsome", "¿Qué kaiju es el más temible?", status="voting")
         assert _leaves_at(conn) is None
 
 
@@ -118,11 +118,11 @@ def _standings(pool) -> list[tuple]:
 def test_when_the_topic_leaves_positions_and_history_update_at_once(store, portada, pool):
     now = portada
     store.ingest("xrpl-testnet", [
-        general_vote("G1", "w1", "kaiju", now - 5 * DAY),
-        general_vote("G2", "w2", "kaiju", now - 5 * DAY + 60),
-        general_vote("G3", "w3", "wizards", now - 5 * DAY + 120),
+        general_vote("G1", "w1", cat("kaiju"), now - 5 * DAY),
+        general_vote("G2", "w2", cat("kaiju"), now - 5 * DAY + 60),
+        general_vote("G3", "w3", cat("wizards"), now - 5 * DAY + 120),
     ], None)
-    assert _standings(pool) == [("kaiju", 1), ("wizards", 2), ("drivers", 3)]
+    assert _standings(pool) == [(cat("kaiju"), 1), (cat("wizards"), 2), (cat("drivers"), 3)]
     archived = _at(now - 4 * DAY)
     with pool.connection() as conn:
         catalog.archive_ranking(conn, _kaiju(conn), at=archived)
@@ -132,12 +132,12 @@ def test_when_the_topic_leaves_positions_and_history_update_at_once(store, porta
     # El lector vuelve a mirar la cadena (sin votos nuevos): la salida se anota sola.
     reader = Store(pool, Rules(cost_unit=1000, move_cooldown_seconds=HOUR), cursor_save_seconds=3600)
     reader.ingest("xrpl-testnet", [], None)
-    assert _standings(pool) == [("wizards", 1), ("drivers", 2)]
-    assert _history(pool)[-2:] == [("wizards", leaves, 1, 1, None), ("drivers", leaves, 2, 0, None)]
+    assert _standings(pool) == [(cat("wizards"), 1), (cat("drivers"), 2)]
+    assert _history(pool)[-2:] == [(cat("wizards"), leaves, 1, 1, None), (cat("drivers"), leaves, 2, 0, None)]
 
     # El siguiente voto solo anota lo que cambió por él.
-    reader.ingest("xrpl-testnet", [general_vote("G4", "w4", "drivers", int(time.time()) - HOUR)], None)
-    assert _history(pool)[-1][0] == "drivers" and _history(pool)[-1][4] == "G4"
+    reader.ingest("xrpl-testnet", [general_vote("G4", "w4", cat("drivers"), int(time.time()) - HOUR)], None)
+    assert _history(pool)[-1][0] == cat("drivers") and _history(pool)[-1][4] == "G4"
     assert all(h[4] in ("G4", None) for h in _history(pool) if h[1] > leaves)
 
     # Reconstruir de golpe da exactamente lo mismo, en el mismo orden.

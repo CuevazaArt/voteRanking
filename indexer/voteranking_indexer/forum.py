@@ -1877,39 +1877,41 @@ class Forum:
             "hidden": n["hidden"],
         }
 
-    def create_ranking(self, actor: dict | None, community: str, slug: str, title: str,
-                       description: str = "", community_name: str | None = None,
+    def create_ranking(self, actor: dict | None, category: str, slug: str, title: str,
+                       description: str = "", category_name: str | None = None,
+                       galaxy: str | None = None, galaxy_name: str | None = None,
                        opens_at: datetime | None = None, now: datetime | None = None,
                        nomination_days: int = paradigma.NEW_MEMBER_ROUND_DAYS,
                        curation_days: int = paradigma.CURATION_DAYS, lang: str | None = None) -> dict:
-        """El admin crea un ranking y abre su ronda fundadora de postulación.
+        """El admin crea un tema y abre su ronda fundadora de postulación.
 
-        `lang` es el idioma en que se escribieron la pregunta y la comunidad
-        (el de la página; inglés si no llega).
+        Todo tema cuelga de una categoría (migración 0034). Si `category` ya
+        existe, el tema entra en su galaxia. Si es nueva, `galaxy` dice en cuál
+        nace, y una galaxia que no existe también se crea aquí.
 
-        Los fans proponen rankings nuevos en hilos de tipo "propuesta"; por
+        `lang` es el idioma en que se escribieron la pregunta y los nombres
+        nuevos (el de la página; inglés si no llega).
+
+        Los fans proponen temas nuevos en hilos de tipo "propuesta"; por
         ahora solo el admin los crea (gobierno centralizado al inicio).
         """
         now = _now(now)
         actor = self._require(actor, "admin", now)
-        for value, what in ((community, "community"), (slug, "ranking")):
-            if not _SLUG.match(value or ""):
+        galaxy = galaxy or None
+        for value, what in ((category, "category"), (galaxy, "galaxy"), (slug, "topic")):
+            if not _SLUG.match(value or "") and not (what == "galaxy" and value is None):
                 raise ForumError(422, "bad_slug", f"The short name of the {what} takes only lowercase letters, numbers and hyphens")
         title = _text(title, "The question", 3, 140)
         with self.pool.connection() as conn:
-            node = conn.execute("SELECT kind FROM nodes WHERE slug = %s", (community,)).fetchone()
-            if node is None:
-                catalog.add_node(conn, "comunidad", community, community_name or community.replace("-", " ").capitalize(),
-                                 lang=_site_lang(lang))
-            elif node["kind"] != "comunidad":
-                raise ForumError(409, "bad_community", "That short name is already something else in the network, not a community")
+            community = self._galaxy_of(conn, category, galaxy, category_name, galaxy_name, _site_lang(lang))
             exists = conn.execute(
                 "SELECT 1 FROM rankings r JOIN nodes c ON c.id = r.community_id WHERE c.slug = %s AND r.slug = %s",
                 (community, slug),
             ).fetchone()
             if exists:
-                raise ForumError(409, "exists", "That ranking already exists")
-            rid = catalog.add_ranking(conn, community, slug, title, description=description.strip()[:2000],
+                raise ForumError(409, "exists", "That topic already exists")
+            rid = catalog.add_ranking(conn, community, slug, title, anchor=category,
+                                      description=description.strip()[:2000],
                                       status="nomination", lang=_site_lang(lang))
             plan = ciclo.plan_round(1, opens_at or now, nomination_days, curation_days)
             conn.execute(
@@ -1918,8 +1920,39 @@ class Forum:
                 (rid, plan.opens_at, plan.nominations_close_at, plan.closes_at),
             )
             self._log(conn, now, actor, "ranking_created", "ranking", rid, "",
-                      {"community": community, "slug": slug, "round": plan.as_dict()})
+                      {"community": community, "category": category, "slug": slug, "round": plan.as_dict()})
         return self.cycle(community, slug, actor, now)
+
+    @staticmethod
+    def _galaxy_of(conn: Connection, category: str, galaxy: str | None, category_name: str | None,
+                   galaxy_name: str | None, lang: str) -> str:
+        """La galaxia donde vive la categoría de un tema nuevo. Si la categoría
+        no existe, la crea ahí (y a la galaxia también, si hace falta)."""
+        node = conn.execute(
+            "SELECT n.id, k.holds_topics FROM nodes n JOIN node_kinds k ON k.slug = n.kind WHERE n.slug = %s",
+            (category,)).fetchone()
+        if node is not None:
+            if not node["holds_topics"]:
+                raise ForumError(409, "bad_category", "That short name is already something else in the network, not a category")
+            homes = [r["slug"] for r in conn.execute(
+                "SELECT g.slug::text AS slug FROM edges e JOIN nodes g ON g.id = e.to_node "
+                "WHERE e.from_node = %s AND e.type = 'pertenece-a' AND e.valid_to IS NULL AND g.kind = 'comunidad' "
+                "ORDER BY e.valid_from, g.id", (node["id"],))]
+            if galaxy is not None and homes and galaxy not in homes:
+                raise ForumError(409, "other_galaxy", f"That category already lives in the galaxy {homes[0]}")
+            if homes:
+                return galaxy or homes[0]
+        if galaxy is None:
+            raise ForumError(422, "galaxy_needed", "A new category needs the galaxy it belongs to")
+        home = conn.execute("SELECT kind::text AS kind FROM nodes WHERE slug = %s", (galaxy,)).fetchone()
+        if galaxy == category or (home is not None and home["kind"] != "comunidad") or galaxy == paradigma.GENERAL_COMMUNITY:
+            raise ForumError(409, "bad_galaxy", "That short name is already something else in the network, not a galaxy")
+        if home is None:
+            catalog.add_node(conn, "comunidad", galaxy, galaxy_name or None, lang=lang)
+        if node is None:
+            catalog.add_node(conn, "categoria", category, category_name or None, lang=lang)
+        catalog.link(conn, "pertenece-a", category, galaxy)
+        return galaxy
 
     def open_round(self, actor: dict | None, community: str, ranking: str,
                    opens_at: datetime | None = None, now: datetime | None = None,
@@ -2171,7 +2204,7 @@ class Forum:
                 for s in paradigma.season_plan(first["ends_at"], count=paradigma.SEASONS_AHEAD, first_number=2):
                     catalog.add_season(conn, r["id"], s["number"], s["starts_at"], s["ends_at"])
                 conn.execute("UPDATE rankings SET status = 'voting' WHERE id = %s", (r["id"],))
-                # Abre su votación: su comunidad entra como tema del ranking general.
+                # Abre su votación: su categoría entra al Gran Ranking.
                 catalog.sync_general(conn, at=now)
             else:
                 # Los nuevos entran desde abajo: se anota en la historia de la temporada.

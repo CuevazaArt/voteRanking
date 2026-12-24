@@ -215,7 +215,7 @@ export function caminoA(red: RedPreparada, id: string): { id: string; nombre: st
     camino.unshift(actual);
     const aqui: string = actual;
     const suyas: NetworkEdge[] = (red.vecinos.get(aqui) ?? []).filter((e) => e.source === aqui);
-    actual = (["pertenece-a", "subcategoria-de", "subdimension-de", "de-comunidad", "se-ancla-en"])
+    actual = (["pertenece-a", "se-ancla-en", "de-comunidad"])
       .map((t) => suyas.find((e) => e.type === t)?.target).find(Boolean);
   }
   return camino.map((c) => ({ id: c, nombre: red.fichas.get(c)!.nombre }));

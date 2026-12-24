@@ -8,7 +8,7 @@ La página principal de voteRanking. Construida el 14 de diciembre de 2026. Todo
 
 Juan eligió la forma **B** el 14 de diciembre de 2026: **los fans votan qué tema les importa más.**
 
-- Un **tema** es el nodo donde se ancla un ranking que no es dimensión: Magos, Kaiju, Pilotos. Cada tema es un candidato del ranking general.
+- Compiten las **categorías** de las que cuelga algún ranking que no es dimensión: Astronomía, Postres, Lenguajes de programación. Nada más: la base rechaza en el ranking general cualquier nodo que no sea una categoría (migración 0034).
 - El ranking general es un ranking como cualquier otro: vive en la comunidad `voteranking` con el slug `gran-ranking`, tiene temporadas, voto gratis movible y votos pagados con el mismo memo de siempre. No hay reglas nuevas.
 - Junto a cada tema, la portada muestra su ranking más votado de la temporada y quién va primero en él, con un enlace.
 - **Quién entra:** todo tema empieza en 0 votos. Los temas fundadores entran juntos al inicio de la temporada; un tema nuevo entra después, desde abajo. Entra solo: cada vez que se carga cualquier catálogo (`seed`), o cuando un ranking del foro abre su votación (al cerrar su lista fundadora), el lector suma al ranking general los temas que le falten (`catalog.sync_general`). Un ranking del foro que todavía recibe postulaciones o se cura no es tema, para que la portada no muestre temas sin candidatos (decisión de Juan, 14 de diciembre de 2026).

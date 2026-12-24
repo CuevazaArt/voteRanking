@@ -9,7 +9,7 @@ from voteranking_indexer import catalog
 from voteranking_indexer.api import create_app
 from voteranking_indexer.pasadas import past_votes
 
-from conftest import vote
+from conftest import load, vote
 
 
 @pytest.fixture
@@ -19,7 +19,7 @@ def pasado(store, magos):
     dragon = {"community": "dragons", "status": "consolidated", "joined_at": "2026-05-01T00:00:00Z",
               "candidates": ["smaug", "fafnir"]}
     with store.pool.connection() as conn:
-        catalog.load(conn, {
+        load(conn, {
             "nodes": [{"kind": "comunidad", "slug": "dragons", "name": "Dragons"},
                       {"kind": "candidato", "slug": "smaug", "name": "Smaug"},
                       {"kind": "candidato", "slug": "fafnir", "name": "Fafnir"}],

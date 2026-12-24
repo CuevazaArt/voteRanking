@@ -214,6 +214,10 @@ def add_ranking(conn: Connection, community: str, slug: str, title: str, *,
                 group: str | None = None, lang: str = BASE_LANG) -> int:
     """Crea un ranking, o actualiza su título, descripción y etapa si ya existe.
 
+    `anchor` es la categoría de la que cuelga el tema, y es obligatoria
+    (migración 0034): la base rechaza un tema colgado de otra cosa. Solo el
+    ranking general de la portada va sin ella, porque ordena categorías.
+
     `general` es el slug del ranking general (de la misma comunidad) del que
     este es una dimensión; en ese caso `dimension` es obligatoria.
 
@@ -224,6 +228,8 @@ def add_ranking(conn: Connection, community: str, slug: str, title: str, *,
     Si el ranking se archiva (o deja de estarlo), la cuenta atrás de su tema
     en el ranking general empieza (o se cancela) en ese mismo momento.
     """
+    if anchor is None and community != paradigma.GENERAL_COMMUNITY:
+        raise ValueError(f"El tema {community}/{slug} necesita su categoría (anchor)")
     before = conn.execute(
         "SELECT r.status FROM rankings r JOIN nodes c ON c.id = r.community_id "
         "WHERE c.slug = %s AND r.slug = %s",
@@ -332,9 +338,9 @@ def sync_topics(conn: Connection, ranking: int,
                 founding_at: str | datetime | None = None,
                 at: str | datetime | None = None) -> int:
     """Hace candidatos de un ranking de temas (el ranking general de la
-    portada) a los nodos donde se anclan los demás rankings generales.
+    portada) a las categorías de las que cuelgan los demás temas.
 
-    Un tema es el nodo ancla de un ranking que no es dimensión, no está
+    Entra el nodo ancla de un ranking que no es dimensión, no está
     archivado y no vive en la misma comunidad que este. Un ranking creado en
     el foro cuenta hasta que abre su votación, al cerrar su lista fundadora. Si el ranking aún no
     tiene miembros, los temas entran juntos en `founding_at` (la lista
@@ -351,7 +357,9 @@ def sync_topics(conn: Connection, ranking: int,
     added = conn.execute(
         "INSERT INTO ranking_candidates (ranking_id, node_id, joined_at) "
         "SELECT %s, t.anchor_node_id, COALESCE(%s, now()) FROM ("
-        "  SELECT anchor_node_id, min(created_at) AS first FROM rankings "
+        "  SELECT anchor_node_id, min(rankings.created_at) AS first FROM rankings "
+        # Solo categorías (node_kinds.holds_topics): una base vieja puede tener temas colgados de su galaxia.
+        "  JOIN nodes a ON a.id = anchor_node_id JOIN node_kinds k ON k.slug = a.kind AND k.holds_topics "
         "  WHERE general_ranking_id IS NULL AND status <> 'archived' AND community_id <> %s "
         # Un ranking del foro espera a que abra su votación (cierre de su lista fundadora).
         "    AND NOT (status IN ('nomination', 'curation') "

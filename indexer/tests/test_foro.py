@@ -11,7 +11,7 @@ from voteranking_indexer import auth, ciclo
 from voteranking_indexer.api import create_app
 from voteranking_indexer.forum import Forum, ForumError, ForumRules
 
-from conftest import vote
+from conftest import cat, vote
 
 ADMIN = "rFundadorJuanAdminXXXXXXXXXXX"
 MOD = "rModeradoraAnaXXXXXXXXXXXXXXX"
@@ -452,7 +452,7 @@ def test_hiding_a_nomination_thread_hides_its_name(forum):
     admin = enter(forum, ADMIN, t0)
     forum.set_role(admin, MOD, "moderator", now=t0)
     ana, fan = enter(forum, MOD, t0), enter(forum, FANS[0], t0)
-    forum.create_ranking(admin, "dragones", "most-dreaded", "¿Cuál es el dragón más temido?", now=t0)
+    forum.create_ranking(admin, cat("dragones"), "most-dreaded", "¿Cuál es el dragón más temido?", galaxy="dragones", now=t0)
     bad = forum.nominate(fan, "dragones", "most-dreaded", "Nombre Ofensivo", "Una postulación de mal gusto", now=t0)
     forum.nominate(fan, "dragones", "most-dreaded", "Smaug", "El dragón de El Hobbit", now=t0)
 
@@ -499,9 +499,9 @@ def test_a_ranking_goes_through_the_whole_cycle(pool, store, forum, chain):
 
     # 1. El admin crea el ranking: abre la ronda fundadora.
     with pytest.raises(ForumError):
-        forum.create_ranking(fans[0], "dragones", "most-dreaded", "¿Cuál es el dragón más temido?", now=t0)
-    cycle = forum.create_ranking(admin, "dragones", "most-dreaded", "¿Cuál es el dragón más temido?",
-                                 community_name="Dragones", now=t0)
+        forum.create_ranking(fans[0], cat("dragones"), "most-dreaded", "¿Cuál es el dragón más temido?", galaxy="dragones", now=t0)
+    cycle = forum.create_ranking(admin, cat("dragones"), "most-dreaded", "¿Cuál es el dragón más temido?", galaxy="dragones",
+                                 category_name="Dragones", now=t0)
     assert cycle["ranking"]["stage"] == "nomination"
     assert cycle["current_round"]["phase"] == "nomination"
     assert cycle["current_round"]["nominations_close_at"] == "2027-01-18T12:00:00Z"
@@ -630,7 +630,7 @@ def test_a_ranking_goes_through_the_whole_cycle(pool, store, forum, chain):
 def test_the_founding_list_needs_enough_candidates(forum):
     t0 = at("2027-01-04 12:00")
     admin, fan = enter(forum, ADMIN, t0), enter(forum, FANS[0], t0)
-    forum.create_ranking(admin, "kaiju", "mas-fuerte", "¿Qué kaiju es el más fuerte?", now=t0)
+    forum.create_ranking(admin, cat("kaiju"), "mas-fuerte", "¿Qué kaiju es el más fuerte?", galaxy="kaiju", now=t0)
     n = forum.nominate(fan, "kaiju", "mas-fuerte", "Godzilla", "El rey de los monstruos", now=t0)
     forum.decide(admin, n["id"], "approve", "Obvio", slug="godzilla", now=at("2027-01-20 00:00"))
     with pytest.raises(ForumError) as few:
@@ -647,7 +647,7 @@ def test_curation_and_closing_recheck_names(pool, forum):
 
     t0 = at("2027-01-04 12:00")
     admin, fan, otra = enter(forum, ADMIN, t0), enter(forum, FANS[0], t0), enter(forum, FANS[1], t0)
-    forum.create_ranking(admin, "kaiju", "mas-fuerte", "¿Qué kaiju es el más fuerte?", now=t0)
+    forum.create_ranking(admin, cat("kaiju"), "mas-fuerte", "¿Qué kaiju es el más fuerte?", galaxy="kaiju", now=t0)
     rodan = forum.nominate(fan, "kaiju", "mas-fuerte", "Rodan", "Vuela rapidísimo", now=t0)
     forum.decide(admin, rodan["id"], "reject", "Faltan argumentos", now=t0)
     forum.nominate(otra, "kaiju", "mas-fuerte", "rodan", "Ahora sí con argumentos", now=t0)

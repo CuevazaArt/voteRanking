@@ -264,7 +264,8 @@ export const shareable = (p: Pick<Post, "hidden" | "deleted" | "folded" | "pendi
  * diccionarios lo vigila. */
 export const FORUM_CODES = [
   "bad_challenge", "bad_signature", "login_required", "master_disabled", "no_account", "forbidden", "muted", "admin_only",
-  "practice_disabled", "signature_required", "not_found", "already_member", "bad_community", "bad_slug", "closed",
+  "practice_disabled", "signature_required", "not_found", "already_member", "bad_category", "bad_slug", "closed",
+  "bad_galaxy", "other_galaxy", "galaxy_needed",
   "curating", "decided", "duplicate", "exists", "is_admin", "locked", "no_round", "not_closed", "not_nominating",
   "not_open", "own_content", "pending", "round_open", "too_few", "bad_action", "bad_address", "bad_anchor",
   "bad_decision", "bad_kind", "bad_length", "bad_merge", "bad_reason", "bad_role", "bad_target", "bad_tx", "busy",

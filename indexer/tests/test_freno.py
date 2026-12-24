@@ -14,7 +14,7 @@ from voteranking_indexer.cost import candidate_brake_drops, paid_vote_cost_drops
 from voteranking_indexer.engine import Rules
 from voteranking_indexer.store import Store
 
-from conftest import HOUR, vote, verdicts
+from conftest import HOUR, load, verdicts, vote
 
 
 def test_brake_follows_the_table_of_the_proposal():
@@ -172,7 +172,7 @@ def test_migration_gives_the_brake_to_seasons_already_open():
                 if name.startswith("0016"):
                     break
                 conn.execute(sql)
-            catalog.load(conn, {
+            load(conn, {
                 "nodes": [{"kind": "comunidad", "slug": "c"}, {"kind": "candidato", "slug": "a"},
                           {"kind": "candidato", "slug": "b"}],
                 "rankings": [{"community": "c", "slug": "r", "title": "R", "status": "consolidated",
