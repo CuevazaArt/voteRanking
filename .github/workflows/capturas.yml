@@ -16,7 +16,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: node --env-file=pruebas.env --test navegador/barra.test.ts
+      - run: node --env-file=pruebas.env --test navegador/barra.test.ts navegador/misiones.test.ts
         env: { CAPTURAS: /tmp/capturas }
       - if: always()
-        run: cd /tmp/capturas && tar cf - barra-* | openssl cms -encrypt -binary -aes256 -outform DER "$GITHUB_WORKSPACE/.github/cert.txt" | base64 -w 4000 | sed 's/^/CAP:/'
+        run: cd /tmp/capturas && tar cf - barra-* mi-pagina-* | openssl cms -encrypt -binary -aes256 -outform DER "$GITHUB_WORKSPACE/.github/cert.txt" | base64 -w 4000 | sed 's/^/CAP:/'
