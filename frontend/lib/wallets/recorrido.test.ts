@@ -5,7 +5,7 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { ANA, jwt, ponerPagina, respiro } from "../pruebas/pagina.ts";
-import { FASES, QUIETUD, type Fase } from "../fases.ts";
+import { ESTADOS, FASES, QUIETUD, type Estado, type Fase } from "../fases.ts";
 import { esperarVeredicto, RITMO, type Respuesta } from "../veredicto.ts";
 import type { VoteVerdict } from "../vote.ts";
 import type { ConfirmRequest } from "../../components/VoteSheet.tsx";
@@ -46,7 +46,7 @@ const p = ponerPagina(async (url, init) => {
   }
   return {
     meta: { uuid, signed: Boolean(s.firmada), resolved: Boolean(s.firmada), cancelled: Boolean(s.cancelada), expired: false, app_opened: Boolean(s.vista) },
-    response: { txid: s.firmada ?? null, hex: s.hex ?? null, dispatched_result: s.red ?? null },
+    response: { txid: s.firmada ?? null, hex: s.hex ?? null, dispatched_result: s.red ?? null, dispatched_to: s.red ? "wss://prueba.example/?clave=secreta" : null },
   };
 });
 Object.assign(globalThis, { jest: {}, MockedWebSocket: class { close() {} send() {} } });
@@ -56,6 +56,8 @@ p.window.Element.prototype.scrollIntoView = () => {};
 p.window.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as never;
 let enLinea = true;
 Object.defineProperty(p.window.navigator, "onLine", { get: () => enLinea });
+const vibro: string[] = [];
+Object.defineProperty(p.window.navigator, "vibrate", { value: (patron: number[]) => vibro.push(patron.join(" ")) });
 let copiado = "";
 Object.defineProperty(p.window.navigator, "clipboard", { value: { writeText: async (t: string) => { copiado = t; } } });
 
@@ -109,8 +111,15 @@ await act(async () => {
 after(() => act(async () => { raiz.unmount(); }));
 
 const hoja = () => caja.querySelector<HTMLDialogElement>("dialog[aria-labelledby=voto-titulo]")!;
-const estado = () => [...hoja().querySelectorAll(".recorrido")].map((r) => r.getAttribute("data-estado"));
 const tira = () => caja.querySelector(".tira-voto");
+const dichos = (de: Element) => [...de.querySelectorAll(".recorrido")].map((r) => r.getAttribute("data-estado") as Estado);
+/** Los estados que dice, tras comprobar que el dibujo es uno solo y es el mismo. */
+const estadoDe = (de: Element) => {
+  const que = dichos(de);
+  assert.deepEqual([...de.querySelectorAll(".escena-voto")].map((e) => e.getAttribute("data-e")), que.length ? [String(ESTADOS[que.at(-1)!].n)] : []);
+  return que;
+};
+const estado = () => estadoDe(hoja());
 const boton = (de: Element, nombre: string | RegExp) => [...de.querySelectorAll("button")]
   .find((b) => (typeof nombre === "string" ? b.textContent === nombre : nombre.test(b.textContent ?? "")));
 const tocar = (de: Element, nombre: string | RegExp, ms = 150) => act(async () => {
@@ -138,6 +147,7 @@ test("1 a 4: elegir, preparar, aprobar en Xaman y abrir la sesión, cada una con
   await abrir("mango");
   assert.match(hoja().textContent!, /Not counted yet/);
   cubre("elegir");
+  vibro.length = 0; // lo de elegir sin wallet vibra aparte
   const sesion = suelta();
   servidor.abre = sesion.promesa;
   const reto = suelta();
@@ -161,6 +171,7 @@ test("1 a 4: elegir, preparar, aprobar en Xaman y abrir la sesión, cada una con
   assert.equal(w.account, ANA);
   assert.match(hoja().textContent!, /You're in\. Nothing was charged\./);
   assert.deepEqual(estado(), ["conectado"]);
+  assert.deepEqual(vibro, ["12", "20 60 20", "12", "20"], "conectando, te toca, casi listo, conectado");
   cubre("sesion");
 });
 
@@ -239,7 +250,8 @@ test("falla: la red pone el pago en la fila, y se dice", async () => {
   // Los detalles que se copian: fases, horas y el pago; nunca la wallet.
   await tocar(hoja(), "Copy details");
   assert.match(copiado, /Payment: TX-\d+/);
-  assert.match(copiado, /9 send: network said terQUEUED/);
+  assert.match(copiado, /9 send: network said terQUEUED \(sent to prueba\.example\)/);
+  assert.doesNotMatch(copiado, /secreta/, "del servidor, solo el nombre");
   assert.match(copiado, /4 session: open/);
   assert.doesNotMatch(copiado, new RegExp(ANA));
 
@@ -259,8 +271,12 @@ test("falla: con la hoja cerrada, la tira sigue el voto y dice cómo terminó", 
   await abrir(null);
   assert.match(tira()!.textContent!, /Your vote for avocado.*Writing your vote on the chain/);
   assert.equal(boton(tira()!, "Copy details"), undefined);
+  assert.deepEqual(estadoDe(tira()!), ["escribiendo"]);
+  vibro.length = 0;
   await termina({ veredicto: cuenta("avocado") });
   assert.match(tira()!.textContent!, /Your vote for avocado counts!/);
+  assert.deepEqual(estadoDe(tira()!), ["exito"]);
+  assert.deepEqual(vibro, ["30 50 60"], "sin la hoja no hay fiesta: el toque lo da la tira");
   assert.equal(tira()!.querySelector("a")!.getAttribute("href"), "/en/r/flavors/best-fruit");
   await tocar(tira()!, "Dismiss");
   assert.equal(tira(), null);

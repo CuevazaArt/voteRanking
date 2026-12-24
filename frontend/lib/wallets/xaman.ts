@@ -5,6 +5,7 @@ import { CLAVE_DEL_COMPROBANTE, cuentaDelComprobante, vuelveDeXaman, type Reto }
 import { Cancelada, conTope } from "../espera.ts";
 import { atarReto, type Hilo } from "./hiloDeXaman.ts";
 import { LEDGERS_PARA_ENTRAR } from "./limite.ts";
+import { regreso } from "./regreso.ts";
 import {
   cancelarSueltas, enCamino, olvidar, pedirFirma, revisarVencidas, sigueViva, soltarApuntes, TOPES, vencidasPorRevisar,
   type Firmada, type Opciones, type Payloads, type Pedido,
@@ -284,7 +285,7 @@ export const xaman: WalletConnector = {
         Memos: [buildVoteMemo(ranking, candidate, Boolean(move))],
         LastLedgerSequence: LEDGERS_PARA_ENTRAR,
       },
-      ranura: "voto", voto: { community, ranking, candidate, move: Boolean(move) }, monto: amount,
+      ranura: "voto", voto: { community, ranking, candidate, move: Boolean(move) }, monto: amount, regreso: regreso(),
     }, { alPedir, alAbrir: opened, alEnviar: dispatched, corte: signal, visto: seen, resuelto: settled, soloRetomar: resumeOnly });
   },
 

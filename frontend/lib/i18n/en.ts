@@ -676,6 +676,8 @@ export const EN: Textos = {
       },
       /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
       recorrido: {
+        /** Los letreros del dibujo; el de en medio es Xaman. */
+        lugares: { pagina: "This page", cadena: "The chain" },
         preparando: "Preparing your vote in Xaman",
         teToca: "Your turn: open Xaman",
         abierto: "It's open in Xaman. Review it and sign.",
@@ -710,6 +712,7 @@ export const EN: Textos = {
         enviada: "We sent the request to Xaman on your phone. You can also open it from here.",
         abre: "Open Xaman to review and sign your vote.",
         abrir: "Open Xaman to sign",
+        vuelta: "After you sign, Xaman brings you back here. If it doesn't, return to this page: it will show your vote.",
         qrAlt: "QR code for the signature request",
         qrPie: "On a computer: scan it with Xaman.",
         cancelar: "Cancel this request",

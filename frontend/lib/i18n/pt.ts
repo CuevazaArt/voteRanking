@@ -660,6 +660,8 @@ export const PT: Textos = {
       },
       /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
       recorrido: {
+        /** Los letreros del dibujo; el de en medio es Xaman. */
+        lugares: { pagina: "Esta página", cadena: "A blockchain" },
         preparando: "Preparando seu voto no Xaman",
         teToca: "Sua vez: abra o Xaman",
         abierto: "Está aberto no Xaman. Confira e assine.",
@@ -694,6 +696,7 @@ export const PT: Textos = {
         enviada: "Enviamos o pedido para o Xaman no seu celular. Você também pode abri-lo por aqui.",
         abre: "Abra o Xaman para revisar e assinar o voto.",
         abrir: "Abrir o Xaman para assinar",
+        vuelta: "Depois de assinar, o Xaman traz você de volta para cá. Se isso não acontecer, volte a esta página: ela vai mostrar o seu voto.",
         qrAlt: "QR code do pedido de assinatura",
         qrPie: "No computador: escaneie com o Xaman.",
         cancelar: "Cancelar este pedido",

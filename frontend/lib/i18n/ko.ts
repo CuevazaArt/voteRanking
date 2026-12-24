@@ -660,6 +660,8 @@ export const KO: Textos = {
       },
       /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
       recorrido: {
+        /** Los letreros del dibujo; el de en medio es Xaman. */
+        lugares: { pagina: "이 페이지", cadena: "블록체인" },
         preparando: "Xaman에서 투표를 준비하고 있어요",
         teToca: "이제 당신 차례예요. Xaman을 여세요",
         abierto: "Xaman에 열려 있어요. 확인하고 서명하세요.",
@@ -694,6 +696,7 @@ export const KO: Textos = {
         enviada: "휴대폰의 Xaman으로 서명 요청을 보냈어요. 여기서 바로 열 수도 있어요.",
         abre: "Xaman을 열어 투표 내용을 확인하고 서명해 주세요.",
         abrir: "Xaman 열고 서명하기",
+        vuelta: "서명을 마치면 Xaman이 이 페이지로 다시 데려다줍니다. 돌아오지 않으면 직접 이 페이지로 돌아오세요. 내 투표가 표시됩니다.",
         qrAlt: "서명 요청 QR 코드",
         qrPie: "컴퓨터에서는 Xaman으로 스캔하세요.",
         cancelar: "이 요청 취소하기",

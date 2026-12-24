@@ -651,6 +651,8 @@ export const JA: Textos = {
       },
       /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
       recorrido: {
+        /** Los letreros del dibujo; el de en medio es Xaman. */
+        lugares: { pagina: "このページ", cadena: "チェーン" },
         preparando: "Xamanで投票を準備しています",
         teToca: "あなたの番です。Xamanを開いてください",
         abierto: "Xamanで開いています。内容を確認して署名してください。",
@@ -685,6 +687,7 @@ export const JA: Textos = {
         enviada: "スマホのXamanに署名リクエストを送りました。ここからも開けます。",
         abre: "Xamanを開いて、内容を確認してから署名してください。",
         abrir: "Xamanを開いて署名する",
+        vuelta: "署名が終わると、Xamanがこのページに戻します。戻らない場合は、ご自身でこのページに戻ってください。あなたの投票が表示されます。",
         qrAlt: "署名リクエストのQRコード",
         qrPie: "パソコンの場合：Xamanで読み取ってください。",
         cancelar: "このリクエストをキャンセルする",

@@ -25,22 +25,24 @@ export const FASES = [
 export type Fase = (typeof FASES)[number]["id"];
 
 /** Lo que se le muestra al fan, en el orden del documento. `sigue`: todavía se
- * espera algo. `interrumpe`: el lector de pantalla lo dice en el momento. */
+ * espera algo. `interrumpe`: el lector de pantalla lo dice en el momento. `vibra`:
+ * milisegundos, vibra y calla (lib/tactoDelVoto.ts). `desde`: el número del estado de
+ * donde se suele venir, para dibujar el viaje (0: la papeleta quieta en la página). */
 export const ESTADOS = {
-  cargando: { n: 1, sigue: true, interrumpe: false },
-  conectando: { n: 2, sigue: true, interrumpe: false },
-  te_toca: { n: 3, sigue: false, interrumpe: false },
-  abierto: { n: 4, sigue: true, interrumpe: false },
-  conectado: { n: 5, sigue: false, interrumpe: false },
-  escribiendo: { n: 6, sigue: true, interrumpe: false },
-  en_fila: { n: 7, sigue: true, interrumpe: false },
-  tarda: { n: 8, sigue: true, interrumpe: false },
-  exito: { n: 9, sigue: false, interrumpe: false },
-  cancelado: { n: 10, sigue: false, interrumpe: false },
-  no_entro: { n: 11, sigue: false, interrumpe: true },
-  falla: { n: 12, sigue: false, interrumpe: true },
-  no_conto: { n: 13, sigue: false, interrumpe: true },
-} as const satisfies Record<string, { n: number; sigue: boolean; interrumpe: boolean }>;
+  cargando: { n: 1, sigue: true, interrumpe: false, vibra: [], desde: 0 },
+  conectando: { n: 2, sigue: true, interrumpe: false, vibra: [12], desde: 0 },
+  te_toca: { n: 3, sigue: false, interrumpe: false, vibra: [20, 60, 20], desde: 1 },
+  abierto: { n: 4, sigue: true, interrumpe: false, vibra: [], desde: 3 },
+  conectado: { n: 5, sigue: false, interrumpe: false, vibra: [20], desde: 2 },
+  escribiendo: { n: 6, sigue: true, interrumpe: false, vibra: [20], desde: 4 },
+  en_fila: { n: 7, sigue: true, interrumpe: false, vibra: [10], desde: 6 },
+  tarda: { n: 8, sigue: true, interrumpe: false, vibra: [], desde: 6 },
+  exito: { n: 9, sigue: false, interrumpe: false, vibra: [30, 50, 60], desde: 6 },
+  cancelado: { n: 10, sigue: false, interrumpe: false, vibra: [8, 44, 8], desde: 4 },
+  no_entro: { n: 11, sigue: false, interrumpe: true, vibra: [60, 80, 60], desde: 8 },
+  falla: { n: 12, sigue: false, interrumpe: true, vibra: [60, 80, 60], desde: 2 },
+  no_conto: { n: 13, sigue: false, interrumpe: true, vibra: [60, 80, 60], desde: 6 },
+} as const satisfies Record<string, { n: number; sigue: boolean; interrumpe: boolean; vibra: readonly number[]; desde: number }>;
 export type Estado = keyof typeof ESTADOS;
 
 // ---- Después de firmar: qué se sabe del pago ----
@@ -97,7 +99,7 @@ export function vigilarLector(ahora: () => number = Date.now): (leido?: number |
 
 export type Anotacion = { fase: Fase; que: string; at: number };
 /** De qué voto son los detalles. */
-export type Asunto = { ranking?: string; candidate?: string; txid?: string; limite?: number | null; leido?: number | null };
+export type Asunto = { ranking?: string; candidate?: string; txid?: string; limite?: number | null; leido?: number | null; secuencia?: number; comision?: number };
 
 const TOPE_DE_NOTAS = 60;
 let notas: Anotacion[] = [];
@@ -127,12 +129,14 @@ const hora = (at: number) => `${new Date(at).toISOString().slice(0, 19).replace(
 
 /** El texto que se copia. No lleva la wallet; el número del pago es público. */
 export function detalles(): string {
-  const { ranking, candidate, txid, limite, leido } = asunto;
+  const { ranking, candidate, txid, limite, leido, secuencia, comision } = asunto;
   return [
     "voteRanking vote details",
     ...(ranking ? [`Topic: ${ranking}`] : []),
     ...(candidate ? [`Candidate: ${candidate}`] : []),
     `Payment: ${txid ?? "none"}`,
+    ...(secuencia !== undefined ? [`Account sequence it was signed with: ${secuencia}`] : []),
+    ...(comision !== undefined ? [`Network fee: ${comision} drops`] : []),
     ...(limite != null ? [`Last ledger it can enter: ${limite}`] : []),
     ...(leido != null ? [`Ledgers read up to: ${leido}`] : []),
     "",
