@@ -143,6 +143,10 @@ async function visita({ dentro = false, celular = true } = {}) {
   });
   // El canal de avisos de Xaman calla: es lo que le pasa a una pestaña dormida.
   await contexto.routeWebSocket(/xumm\.app/, () => {});
+  // Al terminar, la página puede estar pidiéndose otra vez (router.refresh tras el voto): esa
+  // respuesta a medias no es de la prueba, y sin soltarla el archivo entero fallaba a ratos.
+  const cerrar = contexto.close.bind(contexto);
+  contexto.close = async (opciones) => { await contexto.unrouteAll({ behavior: "ignoreErrors" }); await cerrar(opciones); };
   const pagina = await contexto.newPage();
   return { m, contexto, pagina };
 }
