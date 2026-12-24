@@ -1,16 +1,20 @@
 import type { CSSProperties } from "react";
+import Frases from "@/components/Frases";
 import Banderines from "@/components/Banderines";
+import Bienvenida from "@/components/Bienvenida";
 import CelebrationDemo from "@/components/CelebrationDemo";
+import CierreDeTemporada from "@/components/CierreDeTemporada";
 import DemoNotice from "@/components/DemoNotice";
 import GrandRanking from "@/components/GrandRanking";
 import { Enlace } from "@/components/Idioma";
 import ParadigmNote from "@/components/ParadigmNote";
+import PorGustos from "@/components/PorGustos";
 import SearchBox from "@/components/SearchBox";
 import Teatro from "@/components/Teatro";
 import TimelineChart from "@/components/TimelineChart";
 import TrendCarousel from "@/components/TrendCarousel";
 import { fetchConfig, fetchHome, fetchRankings, fetchTimeline, fetchTrends } from "@/lib/api";
-import { daysLeft, lastDay, pretty } from "@/lib/explorer";
+import { pretty } from "@/lib/explorer";
 import { textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
 import { deTendencias } from "@/lib/siguiente";
@@ -46,25 +50,23 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const listed = rankings.data.filter((r) => !(r.community === general.community && r.ranking === general.ranking));
   const paradigm = config.data.paradigm;
   const current = trends.data.rankings.find((t) => t.season && t.season_ends_at);
-  const left = daysLeft(current?.season_ends_at);
   const { disputa, enlazaEjemplo } = await disputaParaEscenario(trends, rankings, lang);
   return (
     <>
       <section className="hero" aria-labelledby="titulo">
         <Banderines />
-        <h1 id="titulo">{PORTADA.inicio.titulo}</h1>
+        <h1 id="titulo"><Frases texto={PORTADA.inicio.titulo} /></h1>
         <Teatro disputa={disputa} grande enlazaEjemplo={enlazaEjemplo} />
+        {/* Pegada al teatro: es donde se mira primero, y el último día manda. */}
+        {current?.season && <CierreDeTemporada endsAt={current.season_ends_at} season={current.season} conFecha className="season-banner" />}
         <p className="lead">{PORTADA.inicio.entrada}</p>
         <SearchBox big />
-        {current?.season && current.season_ends_at && left !== null && (
-          <p className="season-banner">
-            <span aria-hidden="true">🎉</span>{" "}
-            {PORTADA.temporada(current.season, lastDay(current.season_ends_at, t.localidad), left)}
-          </p>
-        )}
       </section>
 
       <DemoNotice show={demo} />
+
+      {/* Por qué votar, cómo se entra y qué es esto, antes de la mesa de votación (docs/BIENVENIDA.md). */}
+      <Bienvenida t={t} destino={general.ranking ? "#votar-titulo" : "#rankings"} />
 
       {general.ranking && (
         <GrandRanking
@@ -86,8 +88,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
       <section id="rankings" aria-labelledby="rankings-titulo">
         <h2 id="rankings-titulo">{PORTADA.rankings.titulo}</h2>
-        {byCommunity(listed).map(([slug, group]) => (
-          <section key={slug} className="community" aria-labelledby={`comunidad-${slug}`}
+        <PorGustos partes={byCommunity(listed).map(([slug, group]) => ({ tema: slug, nodo: (
+          <section className="community" aria-labelledby={`comunidad-${slug}`}
                    style={{ "--accent": colorFor(slug) } as CSSProperties}>
             <h3 id={`comunidad-${slug}`}>{group.name}</h3>
             <ul className="tiles">
@@ -120,8 +122,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               ))}
             </ul>
           </section>
-        ))}
-        <p><Enlace href="/network" className="button-link">{PORTADA.rankings.red}</Enlace></p>
+        ) }))} />
+        <p><Enlace href="/galaxy" className="button-link">{PORTADA.rankings.red}</Enlace> <Enlace href="/ribbon" className="button-link">{t.todos.enlace}</Enlace></p>
       </section>
 
       <section className="card" aria-labelledby="pulso-titulo">

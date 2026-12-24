@@ -38,6 +38,8 @@ export type MiCandidato = {
   /** Votos del candidato en la temporada. */
   total: number;
   rivalidad: Rivalidad | null;
+  /** El pago de mi voto vigente más reciente aquí (lib/explorador.ts). */
+  tx?: string;
 };
 
 export type MiRanking = {
@@ -46,8 +48,8 @@ export type MiRanking = {
   ranking: string;
   title: string;
   season: number | null;
-  /** Días que le quedan a la temporada; null si no tiene fecha de fin. */
-  dias: number | null;
+  /** Cuándo cierra la temporada, como lo manda el lector; null si no tiene fecha de fin. */
+  cierra: string | null;
   /** Votos vigentes de la wallet en este ranking. */
   mios: number;
   candidatos: MiCandidato[];
@@ -59,7 +61,6 @@ export type MiRanking = {
   ultimoVoto: number | null;
 };
 
-const DIA_MS = 86_400_000;
 
 /** Lo que la página muestra de un ranking, con mis candidatos del mejor colocado al peor. */
 export function miRanking(r: WalletRanking, ahora: number): MiRanking {
@@ -70,18 +71,18 @@ export function miRanking(r: WalletRanking, ahora: number): MiRanking {
     return [{
       candidate: v.candidate, name: fila.name, mios: v.votes, gratis: v.free,
       lugar: fila.rank, empatado: fila.tied, total: fila.votes, rivalidad: rivalidad(filas, v.candidate),
+      tx: v.last_tx,
     }];
   });
   candidatos.sort((a, b) => a.lugar - b.lugar || b.mios - a.mios || a.candidate.localeCompare(b.candidate));
   const libre = r.status.free_vote;
-  const fin = r.season_ends_at ? Date.parse(r.season_ends_at) : NaN;
   return {
     community: r.community,
     communityName: r.community_name,
     ranking: r.ranking,
     title: r.title,
     season: r.season,
-    dias: Number.isFinite(fin) ? Math.max(0, Math.ceil((fin - ahora * 1000) / DIA_MS)) : null,
+    cierra: r.season_ends_at,
     mios: r.status.votes,
     candidatos,
     gratis: libre ? { candidate: libre.candidate, espera: Math.max(0, libre.can_move_at - ahora) } : null,

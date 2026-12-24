@@ -17,7 +17,6 @@ misma pregunta sale en varias respuestas y se traduce una sola vez.
 from __future__ import annotations
 
 import hashlib
-import hmac
 import logging
 import time
 from dataclasses import dataclass
@@ -27,6 +26,7 @@ from typing import Any, Callable, Iterable, Protocol
 from psycopg_pool import ConnectionPool
 
 from .forum import ForumError
+from .huella import DailyPrint
 from .idiomas import BASE_LANG, SITE_LANGS
 
 log = logging.getLogger(__name__)
@@ -119,7 +119,7 @@ class Translations:
         self.pool = pool
         self.translator = translator
         self.limits = limits
-        self._secret = (secret or "voteranking-traduccion").encode()
+        self._print = DailyPrint(secret or "voteranking-traduccion", "traducir")
         self._clock = clock
         self._cache: dict[str, tuple[float, dict[str, tuple[str, str]]]] = {}
 
@@ -370,8 +370,9 @@ class Translations:
         if self.translator is None:
             raise ForumError(503, "translation_off", "Translation isn't available right now")
         now = now or datetime.now(timezone.utc)
-        who = self._visitor(visitor or "desconocido", now)
         with self.pool.connection() as conn:
+            # Huella diaria del visitante: cambia cada día y no sirve para seguirlo (huella.py).
+            who = self._print.today(conn, visitor or "desconocido", now)
             used = conn.execute(
                 "SELECT count(*) AS n FROM translation_usage WHERE visitor = %s AND created_at > %s",
                 (who, now - timedelta(days=1)),
@@ -421,11 +422,6 @@ class Translations:
         with self.pool.connection() as conn:
             conn.execute("INSERT INTO translation_usage (visitor, scope, chars) VALUES (%s, %s, %s)",
                          (visitor, scope, chars))
-
-    def _visitor(self, visitor: str, now: datetime) -> str:
-        """Huella diaria del visitante: cambia cada día y no sirve para seguirlo."""
-        return hmac.new(self._secret, f"traducir:{now.date().isoformat()}:{visitor}".encode(),
-                        hashlib.sha256).hexdigest()[:32]
 
     @staticmethod
     def _lang(lang: str | None) -> str:

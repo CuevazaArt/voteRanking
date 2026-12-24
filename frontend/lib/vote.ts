@@ -13,7 +13,11 @@ export const DEFAULT_MAX_PAID_VOTES = 10;
 
 // ---- Formas ----
 
-export type WalletVote = { candidate: string; votes: number; free: boolean };
+export type WalletVote = {
+  candidate: string; votes: number; free: boolean;
+  /** El pago del voto vigente más reciente, para verlo en la cadena. Falta en el modo práctica. */
+  last_tx?: string;
+};
 
 /** Cómo va una wallet en la temporada que corre (GET /rankings/…/wallet/…). */
 export type WalletStatus = {
@@ -31,6 +35,9 @@ export type WalletStatus = {
   move_cooldown_seconds?: number;
   /** Escala k del freno por candidato; null o ausente: sin freno. */
   price_scale?: number | null;
+  /** Su dueño oculta sus votos y quien pregunta no es él: lo demás viene vacío
+   * (docs/VOTO_OCULTO.md). No significa que no haya votado. */
+  hidden?: boolean;
 };
 
 /** El veredicto de un pago de voto (GET /votes/{cadena}/{tx}). */

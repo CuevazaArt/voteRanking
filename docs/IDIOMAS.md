@@ -20,7 +20,7 @@ Decisiones de Juan (15 de diciembre de 2026): botón de idioma con inglés por d
 - **Una dirección por idioma.** Cada página vive bajo su idioma: `/en/foro`, `/ja/foro`, `/de/r/frutas/mejor-fruta`. El resto de la dirección no se traduce (sigue siendo `/foro`, `/buscar`, `/guia/wallet`). Así cada idioma se puede compartir y los buscadores lo encuentran; cada página declara sus equivalentes en los demás idiomas (`hreflang`).
 - **El inglés es siempre el punto de partida.** Una dirección sin idioma (el dominio solo, un enlace de antes) se manda a la misma página en inglés. No se adivina el idioma por el navegador.
 - **El botón recuerda la elección.** Al elegir un idioma se guarda en la cookie `vr-idioma` (un año; solo guarda el código del idioma). Desde entonces las direcciones sin idioma van a ese idioma. De esto se encarga `frontend/middleware.ts`.
-- **El botón** (`components/SelectorDeIdioma.tsx`) muestra cada idioma escrito en su propia lengua y lleva a la misma página en el idioma elegido, con todo y lo que siga en la dirección (`?vista=historico`). Es una lista de enlaces dentro de un `<details>`: funciona con teclado, con lector de pantalla y sin JavaScript. Cada opción lleva su atributo `lang`, la actual se anuncia como "idioma actual", y se cierra con Escape o tocando fuera.
+- **El botón** (`components/SelectorDeIdioma.tsx`) muestra cada idioma escrito en su propia lengua y lleva a la misma página en el idioma elegido, con todo y lo que siga en la dirección (`?view=alltime`). Es una lista de enlaces dentro de un `<details>`: funciona con teclado, con lector de pantalla y sin JavaScript. Cada opción lleva su atributo `lang`, la actual se anuncia como "idioma actual", y se cierra con Escape o tocando fuera.
 - **La letra.** Las dos letras de la identidad solo traen el alfabeto latino. El japonés y el coreano se muestran con la letra del sistema de cada persona (`--letras-cjk` en `app/globals.css`), sin descargar nada más.
 
 ## Dónde viven los textos
@@ -40,7 +40,7 @@ En las páginas del servidor los textos se piden con `textos(lang)`; en los comp
 
 ## Qué se traduce y qué no
 
-**Se traduce** toda la interfaz: cabecera y pie, portada, página de ranking y sus gráficas, el voto y la fiesta, la página para compartir un voto y su imagen, la red, el buscador, el foro, el ciclo de postulación, la moderación, la guía de la wallet, la página de identidad, los avisos de error de la wallet, las descripciones de los dibujos y los resúmenes para lector de pantalla.
+**Se traduce** toda la interfaz: cabecera y pie, portada, página de ranking y sus gráficas, el voto y la fiesta, la página para compartir un voto y su imagen, La Galaxia, el buscador, el foro, el ciclo de postulación, la moderación, la guía de la wallet, la página de identidad, los avisos de error de la wallet, las descripciones de los dibujos y los resúmenes para lector de pantalla.
 
 **No se traduce todavía** lo que es contenido, no interfaz:
 
@@ -91,10 +91,14 @@ Acuerdos de la pasada de pulido del 15 de diciembre de 2026, para que los seis d
 
 Lo que la pasada de pulido dejó anotado para quien revise cada idioma. No son errores confirmados: son los puntos donde hace falta el oído de una persona nativa.
 
+**El lema, en los seis idiomas**
+
+- Juan eligió el 21 de diciembre de 2026 "Rank what you love. Together, live." y "Ordena lo que amas. Entre todos, en vivo.". En japonés, coreano, portugués y alemán es un borrador: 「好きなものを、みんなで、ライブでランキング。」, "좋아하는 것을 다 함께, 실시간으로 랭킹하세요.", "Ordene o que você ama. Juntos, ao vivo." y "Ordne, was du liebst. Gemeinsam, live.".
+
 **Inglés**
 
 - "Check the box" y las comas en serie siguen el uso de Estados Unidos; confirmar que esa es la variante que se quiere.
-- "The awards show that never ends" (título) y el tono de fiesta de la portada.
+- El tono de fiesta de la portada.
 
 **Japonés**
 
@@ -104,6 +108,7 @@ Lo que la pasada de pulido dejó anotado para quien revise cada idioma. No son e
 - Títulos en volitivo llano (投票しよう, 作ろう) y 「読むのは誰でもOK。」 junto al resto en です/ます.
 - 「入れてから7日たつと動かせます」 y 「無料票を動かせるのは7日ごと」: si expresan bien la espera.
 - 「パペルピカド（切り紙飾り）」 y センパスーチル en la portada.
+- 「銀河」 como nombre de la página del mapa y 「星系」 para los rankings (21 de diciembre de 2026).
 
 **Coreano**
 
@@ -113,6 +118,7 @@ Lo que la pasada de pulido dejó anotado para quien revise cada idioma. No son e
 - "자리 잡음" y "큐레이션 중" como etiquetas de etapa; "버림 / 버리기" para descartar un mensaje.
 - "응원하기" sirve a la vez para apoyar al proyecto y para respaldar una postulación.
 - "포셋(faucet)": confirmar el término que usa la comunidad coreana de XRPL.
+- "은하" como nombre de la página del mapa y "항성계" para los rankings (21 de diciembre de 2026).
 
 **Portugués (Brasil)**
 
@@ -127,5 +133,5 @@ Lo que la pasada de pulido dejó anotado para quien revise cada idioma. No son e
 - El botón de votar pasó de "Stimmen" a "Abstimmen" (dos letras más): verlo en la fila de candidatos en un teléfono.
 - "Kandidat / Kandidaten" en masculino genérico, mientras los roles van neutros ("Moderation").
 - "Allzeit" como nombre de vista; "Kuratierung" como etapa; "Folie" para cada lámina del carrusel.
-- "Die Preisverleihung, die nie endet" (título) y "Papel picado" sin traducir.
+- "Papel picado" sin traducir.
 - "Knopf" frente a "Button" y "Handy": registro.

@@ -1,9 +1,12 @@
 """La página "Mis votos": los rankings donde una wallet tiene votos vigentes."""
 
+from datetime import datetime, timezone
+
 from fastapi.testclient import TestClient
 
 from voteranking_indexer import catalog
 from voteranking_indexer.api import create_app
+from voteranking_indexer.forum import Forum
 
 from conftest import vote
 
@@ -73,23 +76,39 @@ def test_wallet_rankings_leaves_out_closed_seasons_and_moved_votes(store, magos)
     # Un voto movido aparece una sola vez, donde está ahora.
     moved = store.wallet_rankings("w2")["rankings"]
     assert len(moved) == 1
-    assert moved[0]["status"]["by_candidate"] == [{"candidate": "dumbledore", "votes": 1, "free": True}]
+    assert moved[0]["status"]["by_candidate"] == [
+        {"candidate": "dumbledore", "votes": 1, "free": True, "last_tx": "B"}]
     # Un pago que no contó no crea nada.
     assert store.wallet_rankings("w3")["rankings"] == []
 
 
-def test_wallet_rankings_endpoint(store, pool, magos):
+def test_only_the_owner_gets_the_list(store, pool, magos):
     _segundo_ranking(pool)
-    client = TestClient(create_app(store))
-    assert client.get("/wallets/w1/votes").json() == {"wallet": "w1", "chain": "xrpl-testnet", "rankings": [],
-                                                      "sanction": None}
+    ana = "rFanAnaXXXXXXXXXXXXXXXXXXXXXXX"
+    forum = Forum(pool)
+    client = TestClient(create_app(store, forum=forum))
     store.ingest("xrpl-testnet", [
-        vote("A", "w1", "gandalf", "2026-08-01 10:00"),
-        vote("D", "w1", "merlin", "2026-08-02 09:00", ranking="mas-sabio"),
+        vote("A", ana, "gandalf", "2026-08-01 10:00"),
+        vote("D", ana, "merlin", "2026-08-02 09:00", ranking="mas-sabio"),
+        vote("E", "w2", "merlin", "2026-08-02 09:00"),
     ], None)
-    found = client.get("/wallets/w1/votes").json()
+    # Nadie más la recibe, tenga o no el voto oculto; y sin sesión, tampoco.
+    refused = client.get(f"/wallets/{ana}/votes")
+    assert (refused.status_code, refused.json()["error"]) == (403, "owner_only")
+    assert "rankings" not in refused.json()
+    assert client.get("/foro/cuenta/votos").status_code == 401
+    assert client.get("/foro/cuenta/votos/wizards/most-powerful").status_code == 401
+
+    with pool.connection() as conn:
+        token = forum._open_session(conn, ana, "wallet", datetime.now(timezone.utc))["token"]
+    auth = {"Authorization": f"Bearer {token}"}
+    found = client.get("/foro/cuenta/votos", headers=auth).json()
+    assert (found["wallet"], found["sanction"]) == (ana, None)
     assert [r["ranking"] for r in found["rankings"]] == ["mas-sabio", "most-powerful"]
     assert found["rankings"][0]["rows"][0]["candidate"] == "merlin"
     # El límite se respeta y nunca baja de uno.
-    assert [r["ranking"] for r in client.get("/wallets/w1/votes?limit=1").json()["rankings"]] == ["mas-sabio"]
-    assert len(client.get("/wallets/w1/votes?limit=0").json()["rankings"]) == 1
+    assert [r["ranking"] for r in client.get("/foro/cuenta/votos?limit=1", headers=auth).json()["rankings"]] == ["mas-sabio"]
+    assert len(client.get("/foro/cuenta/votos?limit=0", headers=auth).json()["rankings"]) == 1
+    # Preguntar por otra wallet no la cambia: manda la sesión.
+    assert client.get("/foro/cuenta/votos?wallet=w2", headers=auth).json()["wallet"] == ana
+    assert client.get("/foro/yo").json()["account"]["owner_votes"] is True

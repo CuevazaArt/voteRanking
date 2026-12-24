@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import ChartFigure from "@/components/ChartFigure";
+import CierreDeTemporada from "@/components/CierreDeTemporada";
+import BotonDeReporte from "@/components/BotonDeReporte";
 import BotonCompartir from "@/components/Compartir";
 import DemoNotice from "@/components/DemoNotice";
 import { Fecha, RangoDeTemporada } from "@/components/Fecha";
@@ -21,12 +23,15 @@ import {
   fetchConfig, fetchHistory, fetchRadar, fetchRanking, fetchRankingInfo, fetchTrends,
 } from "@/lib/api";
 import {
-  daysLeft, describeRanking, displayName, movement, parseSeason, parseView,
+  describeRanking, displayName, movement, parseSeason, parseView,
   pretty, radarEnIdioma,
 } from "@/lib/explorer";
+import { enlaceDeCuenta } from "@/lib/explorador";
 import { familiaDe, hermanosDe, papel, porRegion } from "@/lib/familia";
 import { alternativas, conIdioma, idiomaDe, textos, type Textos } from "@/lib/i18n";
+import { getChain } from "@/lib/chains";
 import { colorEn, colorFor, coloresDeRanking } from "@/lib/palette";
+import { enlaceDelHistorico } from "@/lib/pasadas";
 import { placeShown, withPlaces } from "@/lib/places";
 import { idiomaDeRegion, regionDeIdioma } from "@/lib/regiones";
 import { siguientes } from "@/lib/siguiente";
@@ -34,7 +39,9 @@ import type { RankingInfo, SeasonInfo } from "@/lib/types";
 import { esAutomatica, idiomaOriginal } from "@/lib/traduccion";
 
 type Params = Promise<{ lang: string; community: string; ranking: string }>;
-type SearchParams = Promise<{ vista?: string | string[]; temporada?: string | string[] }>;
+// `vista` y `temporada` son los nombres viejos, en español, de lo mismo: los
+// enlaces que ya se compartieron siguen funcionando.
+type SearchParams = Promise<Partial<Record<"view" | "season" | "vista" | "temporada", string | string[]>>>;
 
 function seasonState(s: SeasonInfo, now: number): "current" | "upcoming" | "closed" {
   if (Date.parse(s.starts_at) > now) return "upcoming";
@@ -122,7 +129,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
   const todos = textos(lang);
   const t = todos.ranking;
   const query = await searchParams;
-  const view = parseView(query.vista);
+  const view = parseView(query.view ?? query.vista);
   const infoLoaded = await fetchRankingInfo(community, ranking, lang);
   const info = infoLoaded.data;
   if (!info) notFound();
@@ -130,7 +137,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
   const now = Date.now();
   const started = info.seasons.filter((s) => Date.parse(s.starts_at) <= now);
   const current = started.find((s) => seasonState(s, now) === "current") ?? started[started.length - 1];
-  const asked = parseSeason(query.temporada);
+  const asked = parseSeason(query.season ?? query.temporada);
   const season = (view === "today" && asked && started.find((s) => s.number === asked)) || current;
   const seasonNumber = season && season.number !== current?.number ? season.number : undefined;
 
@@ -172,11 +179,14 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
   const total = rows.data.reduce((sum, r) => sum + r.votes, 0);
   const moved = movement(history.data);
   const until = Math.floor(Math.min(now, season?.ends_at ? Date.parse(season.ends_at) : now) / 1000);
-  const left = season && seasonState(season, now) === "current" ? daysLeft(season.ends_at, now) : null;
   const unit = info.cost_unit ?? config.data.cost_unit_drops;
   // Se vota sobre la tabla de la temporada que corre, no sobre el histórico ni una temporada pasada.
-  const open = Boolean(current && seasonState(current, now) === "current");
-  const votable = current && view === "today" && seasonNumber === undefined;
+  // Un ranking archivado tampoco recibe votos, aunque su temporada siga en el
+  // calendario: el lector los rechaza, y un voto pagado se perdería.
+  const archivado = info.status === "archived";
+  const open = !archivado && Boolean(current && seasonState(current, now) === "current");
+  const votable = !archivado && current && view === "today" && seasonNumber === undefined;
+  const pasadas = enlaceDelHistorico({ community, ranking });
   const col = t.grafica.columnas;
   // En el que agrupa, cada barra se parte por región.
   const series = agrupa ? porRegion(rows.data, regiones) : [];
@@ -184,6 +194,9 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
     + (series.length && total > 0
       ? ` ${t.regiones.grafica.resumen(series.map((g) => t.regiones.grafica.parte(g.nombre, g.total)))}`
       : "");
+
+  // Dónde comprobar el conteo: la cuenta que recibe los votos, en el explorador público.
+  const cuenta = demo ? null : enlaceDeCuenta(getChain(config.data.chains?.[0]).id, config.data.project_account);
 
   // Un color por candidato para todo el ranking: los cercanos no se repiten.
   const colores = coloresDeRanking(withPlaces(rows.data).map((r) => r.candidate));
@@ -209,7 +222,9 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
         <ul className="facts">
           <li>{(t.estado as Record<string, string>)[info.status] ?? info.status}</li>
           {season && <li><RangoDeTemporada inicio={season.starts_at} fin={season.ends_at} numero={season.number} /></li>}
-          {left !== null && <li>{t.datos.quedan(left)}</li>}
+          {season?.ends_at && seasonState(season, now) === "current" && (
+            <li><CierreDeTemporada endsAt={season.ends_at} season={season.number} className="cierre-dato" principal={!votable || agrupa} /></li>
+          )}
           <li>{view === "alltime" ? t.datos.votosEnTotal(total) : t.datos.votosEnTemporada(total)}</li>
           {agrupa && <li>{t.regiones.suma(regiones.length)}</li>}
           {esAutomatica(info) && <li className="traducible-auto">{todos.foro.hilo.traduccion.automatica}</li>}
@@ -223,6 +238,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
         <Regiones info={info} lang={lang} t={t} punto={punto} />
         <Family info={info} lang={lang} t={t} />
         <BotonCompartir destino={base} texto={todos.compartir.textoRanking(info.title)} sobre={info.title} />
+        {!demo && <BotonDeReporte que={{ kind: "ranking", community, ranking }} sobre={todos.reporte.esteRanking} conNota />}
       </header>
 
       <DemoNotice show={demo} />
@@ -235,7 +251,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
           <ul className="chips">
             {started.map((s) => (
               <li key={s.number}>
-                <Enlace className="chip" href={s.number === current?.number ? base : `${base}?temporada=${s.number}`}
+                <Enlace className="chip" href={s.number === current?.number ? base : `${base}?season=${s.number}`}
                         aria-current={s.number === season?.number ? "page" : undefined}>{s.number}</Enlace>
               </li>
             ))}
@@ -274,16 +290,22 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
             ))}
           </ul>
         </section>
+      ) : archivado ? (
+        <p className="note">
+          <Rico frase={todos.historico.yaNoSeVota} con={{ pasadas: (texto) => <Enlace href={pasadas}>{texto}</Enlace> }} />
+        </p>
       ) : votable ? (
         <VoteArena
           community={community} ranking={ranking} title={info.title} rows={rows.data}
-          season={open && current ? current.number : null}
+          season={open && current ? current.number : null} seasonEndsAt={current?.ends_at}
           projectAccount={config.data.project_account} costUnit={unit}
           priceScale={info.price_scale !== undefined ? info.price_scale : config.data.paradigm?.candidate_price_scale}
           cooldownSeconds={info.move_cooldown_seconds ?? config.data.move_cooldown_seconds ?? 7 * 86400}
           maxPaid={info.max_paid_votes ?? config.data.paradigm?.max_paid_votes ?? 10}
           siguientes={invitaciones}
           colores={colores}
+          conCinta
+          reportable={!demo}
         />
       ) : current && (
         <p className="note">
@@ -311,6 +333,15 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
       >
         {series.length ? <RegionBars rows={rows.data} regiones={series} /> : <RankingBars rows={rows.data} colores={colores} />}
       </ChartFigure>
+
+      {cuenta && (
+        <p className="note check-count">
+          <a href={cuenta} target="_blank" rel="noopener noreferrer">
+            {todos.cadena.contar}<span className="sr-only"> ({todos.compartir.nuevaPestana})</span>
+          </a>
+          <span>{todos.cadena.contarNota}</span>
+        </p>
+      )}
 
       {view === "today" && history.data.changes.length > 0 && (
         <ChartFigure
@@ -372,6 +403,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pa
             </tbody>
           </table>
         </div>
+        <p><Enlace href={pasadas}>{todos.historico.deEsteRanking}</Enlace></p>
       </section>}
 
       <ParadigmNote paradigm={config.data.paradigm} />

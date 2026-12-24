@@ -36,6 +36,7 @@ from psycopg import errors
 from psycopg_pool import ConnectionPool
 
 from .forum import Forum, ForumError
+from .huella import DailyPrint
 
 REASONS = ("privacy", "takedown", "press", "support", "other")
 # Los motivos con valor legal tienen su propio cupo diario (ContactRules.legal_per_day).
@@ -93,6 +94,7 @@ class Contact:
             raise ValueError("El formulario de contacto necesita una llave para firmar sus boletos")
         self.pool = pool
         self._secret = secret.encode()
+        self._print = DailyPrint(secret, "visitante")
         self.rules = rules or ContactRules()
 
     # ================= Boleto =================
@@ -126,11 +128,6 @@ class Contact:
             raise ForumError(425, "too_fast", "That was very fast. Check your message and send it in a few seconds.")
         return parts[2]
 
-    def _visitor_hashes(self, visitor: str, now: datetime) -> list[str]:
-        """La huella de hoy y la de ayer de un visitante. Cambia cada día: no sirve para seguirlo."""
-        days = (now.date(), (now - timedelta(days=1)).date())
-        return [self._sign(f"visitante:{day.isoformat()}:{visitor}") for day in days]
-
     # ================= Enviar =================
 
     def send(self, *, ticket: str, reason: str, name: str, email: str, body: str, confirmed: bool,
@@ -159,13 +156,14 @@ class Contact:
             raise ForumError(422, "not_confirmed", "Confirm that your message is true to send it")
         ticket_id = self._read_ticket(ticket, now)
         lang = lang if re.fullmatch(r"[a-z]{2}", lang or "") else ""
-        hashes = self._visitor_hashes(visitor or "directo", now)
         body_hash = hashlib.sha256(" ".join(body.lower().split()).encode()).hexdigest()
         since = now - timedelta(days=1)
         with self.pool.connection() as conn:
             # Uno a la vez: así los límites no se saltan con envíos simultáneos.
             conn.execute("SELECT pg_advisory_xact_lock(%s)", (0x636F6E74,))  # "cont"
             conn.execute("DELETE FROM contact_tickets WHERE used_at < %s", (since,))
+            # La huella de hoy y la de ayer: cambia cada día y no sirve para seguir a nadie (huella.py).
+            hashes = self._print.last_day(conn, visitor or "directo", now)
             row = conn.execute(
                 "SELECT count(*) FILTER (WHERE reason NOT IN ('takedown', 'privacy')) AS total, "
                 "count(*) FILTER (WHERE reason IN ('takedown', 'privacy')) AS legal, "

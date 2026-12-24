@@ -25,7 +25,8 @@ TTL_SECONDS = 60
 # Respuestas guardadas como máximo; al pasarlo se olvidan las más viejas.
 MAX_ENTRIES = 2000
 # Lo que se guarda: lecturas públicas que no dependen de quién pregunta.
-CACHEABLE_PREFIXES = ("/rankings", "/home", "/trends", "/timeline", "/network", "/search", "/config")
+CACHEABLE_PREFIXES = ("/rankings", "/home", "/trends", "/timeline", "/network", "/search", "/config",
+                      "/past-votes", "/fans", "/everyone")
 # Dentro de esas, lo que debe verse al instante.
 NEVER = ("/wallet/",)
 

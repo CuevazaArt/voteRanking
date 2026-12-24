@@ -14,6 +14,9 @@
 // Las notas salen con la forma de las del teatro (lib/teatro/escenario.ts),
 // así que el mismo `tocar` las toca.
 
+import { colgantesDe, pintaEnElHilo } from "../fiesta/colgantes.ts";
+import { canon, cohete as fuegos, lluvia } from "../fiesta/piezas.ts";
+
 // ------------------------------------------------------------ identidad
 
 const V = {
@@ -89,7 +92,7 @@ function velo(ctx, M, alfa) {
   ctx.restore();
 }
 
-/** Banderita de papel picado (la de lib/celebrate.ts), con dos recortes: rombo o flor. */
+/** Banderita de papel picado (la de lib/fiesta/guirnalda.ts), con dos recortes: rombo o flor. */
 function bandera(ctx, w, h, color, flor) {
   const cuerpo = h * 0.84;
   const ondas = 4;
@@ -116,7 +119,8 @@ function bandera(ctx, w, h, color, flor) {
 }
 
 /**
- * Una guirnalda de papel picado de lado a lado.
+ * Una guirnalda de lado a lado: de papel picado o, con `disfraz`, la suya
+ * (docs/DISFRACES.md).
  * modo "cae": baja entera desde arriba. modo "tiende": se tiende de izquierda
  * a derecha y cada bandera aparece cuando el cordón llega a ella.
  */
@@ -130,6 +134,7 @@ function guirnalda(ctx, t, M, o) {
   const y0 = (o.y ?? 14) * u;
   const yEn = (x) => y0 + comba * 4 * (x / W) * (1 - x / W);
   const tiende = o.modo === "tiende";
+  const otra = o.disfraz ? colgantesDe(o.disfraz) : null;
   const dur = o.dur || 1.6;
   const p = tiende ? avance(t, o.t0, o.t0 + dur) : 1;
   if (t < o.t0) return;
@@ -152,71 +157,15 @@ function guirnalda(ctx, t, M, o) {
     }
     ctx.save();
     ctx.translate(x, yEn(x));
+    if (otra) {
+      ctx.scale(escala, escala);
+      pintaEnElHilo(ctx, otra, i, t, w);
+      ctx.restore();
+      continue;
+    }
     ctx.rotate(Math.sin(t * 2.4 + i * 1.3 + (o.fase || 0)) * 0.07);
     ctx.scale(escala, escala);
     bandera(ctx, w, h, PAPELES[(i + (o.color || 0)) % PAPELES.length], (i + (o.color || 0)) % 2 === 1);
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
-/** Papel que salta desde un punto y cae. Trayectoria cerrada: con freno del aire y gravedad. */
-function estallido(ctx, t, M, o) {
-  const tau = t - o.t0;
-  const vida = o.vida || 3.2;
-  if (tau < 0 || tau > vida) return;
-  const { u } = M;
-  const r = azar(o.semilla || 1);
-  const k = 1.8;
-  const g = 1400 * u;
-  const f = (1 - Math.exp(-k * tau)) / k;
-  const alfa = 1 - avance(tau, vida * 0.55, vida);
-  ctx.save();
-  ctx.globalAlpha = alfa;
-  for (let i = 0; i < o.n; i++) {
-    const ang = (o.ang ?? -Math.PI / 2) + (r() - 0.5) * (o.abanico ?? 1.6);
-    const v = (o.v || 1500) * u * (0.55 + r() * 0.75);
-    const w = (9 + r() * 9) * u;
-    const h = (6 + r() * 10) * u;
-    const rot = r() * Math.PI + (r() - 0.5) * 9 * tau;
-    const color = PAPELES[Math.floor(r() * PAPELES.length)];
-    const x = o.x + Math.cos(ang) * v * f + Math.sin(tau * 2 + i) * 6 * u;
-    const y = o.y + Math.sin(ang) * v * f + (g / k) * (tau - f);
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    ctx.fillStyle = color;
-    ctx.fillRect(-w / 2, -h / 2, w, h * Math.abs(Math.cos(rot * 2)));
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
-/** Papel que llueve despacio desde arriba, meciéndose. */
-function lluvia(ctx, t, M, o) {
-  if (t < o.t0) return;
-  const { W, H, u } = M;
-  const r = azar(o.semilla || 7);
-  ctx.save();
-  for (let i = 0; i < o.n; i++) {
-    const nace = o.t0 + r() * (o.t1 - o.t0);
-    const x0 = r() * W;
-    const v = (170 + r() * 190) * u;
-    const w = (9 + r() * 9) * u;
-    const h = (6 + r() * 10) * u;
-    const fase = r() * TAU;
-    const giro = (r() - 0.5) * 5;
-    const color = PAPELES[Math.floor(r() * PAPELES.length)];
-    const tau = t - nace;
-    if (tau < 0) continue;
-    const y = -20 * u + v * tau;
-    if (y > H + 20) continue;
-    const rot = fase + giro * tau;
-    ctx.save();
-    ctx.translate(x0 + Math.sin(tau * 1.3 + fase) * 26 * u, y);
-    ctx.rotate(rot);
-    ctx.fillStyle = color;
-    ctx.fillRect(-w / 2, -h / 2, w, h * Math.abs(Math.cos(rot * 2)));
     ctx.restore();
   }
   ctx.restore();
@@ -712,12 +661,29 @@ const tiempos = (P, compas, cuantos, cada = 3) => {
 };
 
 
+/**
+ * El rincón de la marimba cuando acompaña al marcador y a la cinta: chica, a la
+ * derecha y parada en la orilla de la plaza, debajo de la guirnalda. Todo se
+ * mide desde arriba, para que siga en su lugar aunque el escenario crezca.
+ * `ancho`, `x` (su centro) y `suelo`, en pixeles. app/globals.css le guarda ese
+ * lugar (.teatro[data-marimba]): si cambia aquí, cambia allá.
+ */
+function rincon(W) {
+  const ancho = Math.min(300, 60 + W * 0.26);
+  const u = ancho / 620;
+  return { ancho, u, x: W - ancho / 2 - 30 * u - 8, suelo: Math.round(W < 640 ? 52 + 262 * u : 72 + 270 * u) };
+}
+
 // 4 ── Sale la marimba ──────────────────────────────────────────────
 /**
  * La fiesta 4 de la escalera, "Sale la marimba", con el cartel que pida quien
- * la llama (`numero` grande y `rotulo` debajo, ya en el idioma de la página).
+ * la llama (`numero` grande y `rotulo` debajo, ya en el idioma de la página) y
+ * la guirnalda del `disfraz` que lleve la página; sin decirlo, la de la base.
+ * El papel, los listones y los cohetes son ráfagas (lib/fiesta/rafagas.ts):
+ * las dibuja el motor de quien la pone en escena, con `estampa(capa)`.
  */
 function saleLaMarimba(o = {}) {
+  const disfraz = o.disfraz ?? "base";
   const numero = o.numero ?? "";
   const rotulo = o.rotulo ?? "";
   const P = partitura(0.15, 1.1);
@@ -726,12 +692,56 @@ function saleLaMarimba(o = {}) {
   P.bajos(0, [...ACORDES_A, ...ACORDES_A]);
   P.sonajas(4, 4);
   const fin = P.cierre(8 * P.compas, { pasos: 4, golpes: 3, aplausos: 8 });
+  // La salva que cierra: otro acorde, más quieto, con su aplauso.
+  const eco = fin.acorde + 1.6;
+  [0, 4, 7].forEach((g, i) => (i % 2 ? P.tercera(g, eco - P.t0, 0.11, 1.3) : P.nota(g, eco - P.t0, 0.12, 1.3)));
+  for (let i = 0; i < 8; i++) P.palma(eco - P.t0 + 0.02 + i * 0.13, Math.max(0.03, 0.12 - i * 0.012));
   P.listo();
   const prende = tiempos(P, 0, 8, 6);
-  const dur = 13.6;
+  const dur = 17;
+  const cielo = [[0.16, 0.24], [0.84, 0.2], [0.5, 0.16], [0.08, 0.42], [0.7, 0.32], [0.3, 0.34], [0.93, 0.4]];
+  const cohetes = [
+    ...[0, 1, 2].map((i) => P.t0 + 4 * P.compas + i * 0.42),
+    ...Array.from({ length: 11 }, (_, i) => fin.acorde + i * 0.38),
+  ].map((t, i) => ({ t, x: cielo[i % 7][0], y: cielo[i % 7][1], r: 215 + 45 * (i % 3), n: 210, semilla: 140 + i, papel: i > 2 ? 30 : 0, fulgor: 0.32 }));
+  const rafagas = [
+    ...cohetes.flatMap(fuegos),
+    ...fin.redobles.flatMap((tt, i) => canon({ t0: tt, x: i % 2 ? 0.96 : 0.04, n: 260, ang: i % 2 ? -1.94 : -1.2, listones: 9, semilla: 20 + i })),
+    ...[fin.acorde, eco].flatMap((tt, i) => [
+      ...canon({ t0: tt, x: 0.03, n: 560, ang: -1.2, listones: 20, semilla: 33 + i * 2 }),
+      ...canon({ t0: tt + 0.05, x: 0.97, n: 560, ang: -1.94, listones: 20, semilla: 34 + i * 2 }),
+    ]),
+    ...lluvia({ t0: fin.acorde + 1.2, dura: 3, n: 900, listones: 30, vida: 4, semilla: 38 }),
+  ];
   return {
-    dur, postal: 10.9, P,
-    dibuja(ctx, t, W, H) {
+    dur, postal: 10.9, P, rafagas, disfraz, rincon,
+    /** Cuándo termina la versión corta: suena el acorde final y ya. */
+    corta: fin.acorde + 1.2,
+    /**
+     * La misma fiesta, de fondo del marcador y de la cinta (docs/CINTA.md,
+     * sección 6): arriba la guirnalda y el barrio, con la marimba chica en su
+     * esquina; abajo la plaza, donde va lo demás. Sin cartel: la diferencia ya
+     * está escrita. En `dur` queda el cuadro de reposo.
+     */
+    acompana(ctx, t, W, H, estampa = (_capa) => {}) {
+      const R = rincon(W);
+      const M = { W, H, u: R.u, retrato: W < 640, suelo: R.suelo };
+      telon(ctx, M);
+      estrellas(ctx, t, { ...M, H: R.suelo }, { n: W < 640 ? 10 : 20, t0: 0, t1: 2.5, bajo: 0.8, semilla: 12 });
+      if (W >= 760) luna(ctx, t, M, { t0: 0.2, dur: 3.4, x: W * 0.63, y: R.suelo - 78, r: 60 });
+      casas(ctx, t, M, { semilla: 21, luz: (i, n) => 0.3 + (i / n) * 2.4 });
+      estampa("fondo");
+      cohete(ctx, t, { ...M, suelo: H }, { t0: P.t0 + 4 * P.compas, x: W * 0.1, y: R.suelo * 0.7, r: 150, colores: [V.jacaranda, V.papel, V.cempasuchil] });
+      cohete(ctx, t, { ...M, suelo: H }, { t0: fin.acorde, x: W * 0.46, y: R.suelo * 0.6, r: 190, colores: [V.rosa, V.cempasuchil, V.papel] });
+      cohete(ctx, t, { ...M, suelo: H }, { t0: fin.acorde + 0.28, x: W * 0.9, y: H * 0.72, r: 170, colores: [V.lima, V.turquesa, V.papel], giro: -0.2 });
+      cohete(ctx, t, { ...M, suelo: H }, { t0: fin.acorde + 0.56, x: W * 0.24, y: H * 0.8, r: 150, colores: [V.cempasuchil, V.rosa, V.papel] });
+      const g = Math.max(0.36, Math.min(0.56, W / 2000));
+      guirnalda(ctx, t, { W, u: g }, { t0: 0, modo: "cae", disfraz, y: 10, comba: 24 });
+      marimba(ctx, t, M, { t0: 0.25, x: R.x, y: M.suelo, w: R.ancho, golpes: P.golpes, terceras: P.terceras });
+      estampa("frente");
+      velo(ctx, M, 1 - avance(t, 0, 0.5));
+    },
+    dibuja(ctx, t, W, H, estampa = (_capa) => {}) {
       const M = medidas(W, H);
       const { u, suelo } = M;
       telon(ctx, M);
@@ -741,16 +751,12 @@ function saleLaMarimba(o = {}) {
       cohete(ctx, t, M, { t0: fin.acorde, x: W * 0.17, y: H * 0.42, r: 135, colores: [V.rosa, V.cempasuchil, V.papel] });
       cohete(ctx, t, M, { t0: fin.acorde + 0.28, x: W * 0.86, y: H * 0.62, r: 110, colores: [V.lima, V.turquesa, V.papel], giro: -0.2 });
       cohete(ctx, t, M, { t0: fin.acorde + 0.56, x: W * 0.3, y: H * 0.66, r: 90, colores: [V.cempasuchil, V.rosa, V.papel] });
+      estampa("fondo");
       casas(ctx, t, M, { semilla: 21, luz: (i, n) => 0.3 + (i / n) * 2.4 });
       faroles(ctx, t, M, { t0: 0.3, y: 150, comba: 44, enciende: prende });
-      guirnalda(ctx, t, M, { t0: 0, modo: "cae" });
+      guirnalda(ctx, t, M, { t0: 0, modo: "cae", disfraz });
       marimba(ctx, t, M, { t0: 0.25, x: W / 2, y: suelo, w: Math.min(W * 0.86, 620 * u), golpes: P.golpes, terceras: P.terceras });
-      fin.redobles.forEach((tt, i) => estallido(ctx, t, M, {
-        t0: tt, x: W * (i % 2 ? 0.9 : 0.1), y: H * 0.94, n: 40, v: 1300, semilla: 20 + i,
-        ang: -Math.PI / 2 + (i % 2 ? -0.3 : 0.3), abanico: 1.1,
-      }));
-      estallido(ctx, t, M, { t0: fin.acorde, x: W * 0.12, y: H * 0.96, n: 90, v: 1650, semilla: 33, vida: 3.8, ang: -Math.PI / 2 + 0.25 });
-      estallido(ctx, t, M, { t0: fin.acorde, x: W * 0.88, y: H * 0.96, n: 90, v: 1650, semilla: 34, vida: 3.8, ang: -Math.PI / 2 - 0.25 });
+      estampa("frente");
       cartel(ctx, t, M, { t0: fin.acorde, x: W / 2, y: H * 0.46, numero, rotulo });
       velo(ctx, M, avance(t, dur - 0.9, dur - 0.05));
     },
@@ -762,6 +768,13 @@ function notasDeTeatro(P, desde = 0) {
   return P.notas.map((n) => ({ freq: n.freq, at: desde + n.at, gain: n.gan, length: n.dur, wave: "sine", voice: n.voz }));
 }
 
-const Marimba = { saleLaMarimba, notasDeTeatro, medidas, V };
+/** Las herramientas con que se dibujan las demás fiestas de la escalera (lib/fiesta/hitos.ts). */
+const taller = {
+  V, PAPELES, TAU, limita, avance, suave, rebote, mezcla, azar, mezclaColor, medidas, rombo, redondeado, telon, velo,
+  guirnalda, destello, estrellas, luna, casas, faroles, cohete, cartel, marimba, partitura, tiempos, grado,
+  FRASE_A, FRASE_A2, FRASE_B, ACORDES_A, ACORDES_B, TERCERAS,
+};
+
+const Marimba = { saleLaMarimba, notasDeTeatro, medidas, V, taller };
 export default Marimba;
 export { saleLaMarimba, notasDeTeatro };

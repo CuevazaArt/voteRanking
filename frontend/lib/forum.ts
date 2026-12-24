@@ -5,6 +5,7 @@
 // puente (/api/forum/...), que guarda la sesión en una cookie del sitio.
 
 import { fechaOficial } from "./fechas.ts";
+import type { ImagenDeFan, MiFoto } from "./fotos.ts";
 
 export type Role = "fan" | "moderator" | "admin";
 
@@ -18,7 +19,26 @@ export type Member = {
   /** Solo en /me: la escalera de alcance (2ª falta: revisión previa; 3ª: fuera del foro). */
   review_required?: boolean;
   forum_banned?: boolean;
+  /** Solo la propia persona: su apodo, si lo escribió ella, y su rango de edad
+   * (null: no ha contestado). Un lector anterior no los manda (docs/CUENTA.md). */
+  nickname?: string | null;
+  nickname_custom?: boolean;
+  age?: "teen" | "adult" | null;
+  /** Solo la propia persona: si el sitio calla de quién son sus votos (docs/VOTO_OCULTO.md). */
+  votes_hidden?: boolean;
+  /** Solo la propia persona: si quiso salir en el ranking de fans (docs/RANKING_DE_FANS.md). */
+  fan_ranking?: boolean;
+  /** Solo la propia persona: su foto de avatar (docs/IMAGENES.md). */
+  photo?: MiFoto | null;
+  /** Solo la propia persona: los temas que eligió. Nadie más los ve ni se deducen de sus votos. */
+  tastes?: string[];
+  /** El idioma que guarda su cuenta; null: no lo guarda. */
+  language?: string | null;
 };
+
+/** Las reacciones a un mensaje, en el orden en que se ofrecen. Ninguna es negativa. */
+export const REACCIONES = ["applause", "good_point", "convinced", "fun"] as const;
+export type Reaccion = (typeof REACCIONES)[number];
 
 /** "comments": el hilo de comentarios de un ranking (docs/COMENTARIOS.md). */
 export type ThreadKind = "discussion" | "nomination" | "ranking_proposal" | "comments";
@@ -37,8 +57,20 @@ export type ThreadSummary = {
   hidden_reason?: string | null;
   /** Idioma en que se escribió el título (docs/TRADUCCION.md). Sin él, inglés, el idioma base. */
   lang?: string;
-  ranking: { community: string; slug: string; title: string; i18n?: Record<string, string> } | null;
+  ranking: { community: string; community_name?: string; slug: string; title: string; i18n?: Record<string, string> } | null;
   nomination: { id: number; status: NominationStatus } | null;
+  // Solo en la lista, para ver de un vistazo de qué va cada hilo. Un lector
+  // anterior a la migración 0020 no los manda.
+  /** Cómo empieza su primer mensaje; vacío si ya no se puede leer. */
+  excerpt?: string;
+  /** Cuántas wallets conversan. */
+  people?: number;
+  /** Mensajes de las últimas 24 horas. */
+  posts_today?: number;
+  /** Cuánta gente apoyó algo de lo que se dice en él. */
+  support?: number;
+  /** El candidato que va arriba hoy en su ranking: su dibujo representa al hilo. */
+  face?: string | null;
 };
 
 export type Post = {
@@ -61,9 +93,27 @@ export type Post = {
   folded?: boolean;
   pending?: boolean;
   removed?: boolean;
+  /** A qué mensaje contesta, o null si a ninguno. Un lector anterior a la migración 0020 no lo manda. */
+  reply_to?: number | null;
+  /** El mensaje que abrió su rama (lib/conversacion.ts). */
+  branch?: number | null;
+  /** Su fan art, si lleva (docs/IMAGENES.md). En espera, solo le llega a su autor y a quien revisa. */
+  image?: ImagenDeFan;
+  // Un lector anterior a la migración 0022 no manda lo que sigue.
+  /** El favorito que quien escribe eligió defender (lib/reacciones.ts), o null. */
+  backs?: string | null;
+  /** Cuánta gente puso cada reacción; solo las que alguien usó. */
+  reactions?: Partial<Record<Reaccion, number>>;
+  /** Las que puso quien mira. */
+  reacted?: Reaccion[];
+  /** Cuánta gente reaccionó, de cualquier forma. */
+  support?: number;
 };
 
-export type Thread = ThreadSummary & { posts: Post[] };
+/** Un candidato que se puede elegir como favorito. `retired`: ya no, pero alguien lo defendió antes. */
+export type Candidato = { candidate: string; name?: string; retired?: boolean; i18n?: Record<string, string> };
+
+export type Thread = ThreadSummary & { posts: Post[]; candidates?: Candidato[] };
 
 export type NominationStatus = "pending" | "approved" | "merged" | "rejected" | "withdrawn";
 
@@ -157,6 +207,7 @@ export const LOG_ACTIONS = [
   "hide", "restore", "lock", "unlock", "auto_hide", "set_role", "mute", "unmute", "ranking_created",
   "round_opened", "nomination_approved", "nomination_merged", "nomination_rejected", "round_closed", "list_anchored",
   "translation_saved", "fault", "remove", "approve", "warn_wallets", "ban_wallets", "lift_sanction", "unlist_funder",
+  "nickname_reset", "image_removed", "proposal_approved", "proposal_declined",
 ] as const;
 
 /** Por qué el equipo retira un mensaje al recibir el aviso (escalera de alcance). */
@@ -179,6 +230,16 @@ export const FORUM_CODES = [
   "rate_limited", "chain_unavailable", "no_chain", "no_server", "bad_origin", "bridge_only", "too_big", "bad_server",
   "grouping_ranking", "translation_off", "translation_limit", "translation_month", "translation_failed", "bad_lang",
   "archived", "comments_hidden", "banned", "forum_banned", "under_review",
+  "single_off", "bad_receipt", "old_receipt", "receipt_unavailable", "wrong_network", "wrong_wallet",
+  "bad_age", "age_set", "age_required", "pay_age",
+  "too_many_tastes", "bad_taste",
+  "nickname_length", "nickname_letters", "nickname_taken", "nickname_reserved", "nickname_soon",
+  "ribbon_changed", "votes_hidden",
+  "image_missing", "image_too_big", "image_too_large", "image_too_small", "image_bad", "image_not_declared", "image_alt",
+  "image_exists", "image_decided", "images_off", "images_new", "images_day", "images_full", "images_blocked",
+  "images_busy", "images_down",
+  "bad_reply", "bad_favorite", "own_post", "bad_reaction",
+  "assistant_off", "assistant_busy", "needs_person",
 ] as const;
 
 const RANK: Record<Role, number> = { fan: 0, moderator: 1, admin: 2 };

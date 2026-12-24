@@ -45,7 +45,8 @@ for (const { codigo } of IDIOMAS) {
 
   test(`${codigo}: el título cabe en un celular y la descripción en un resultado de búsqueda`, () => {
     const p = t.portada;
-    assert.ok(p.inicio.titulo.length <= 40, p.inicio.titulo);
+    // El lema en español mide 41; navegador/compartir.test.ts cuenta sus renglones en un celular de 320 px.
+    assert.ok(p.inicio.titulo.length <= 42, p.inicio.titulo);
     assert.ok(p.inicio.entrada.length <= 200, p.inicio.entrada);
     // El japonés y el coreano dicen lo mismo con menos caracteres.
     const minimo = codigo === "ja" || codigo === "ko" ? 35 : 70;
@@ -132,13 +133,12 @@ test("español: los botones dicen lo que hacen", () => {
   assert.match(ES.portada.fiesta.celebrarFuerte, /^Celebrar /);
 });
 
-test("español: el aviso de temporada cuida el singular y el último día", () => {
-  const aviso = ES.portada.temporada;
-  assert.equal(aviso(1, "28 feb 2027", 77), "Temporada 1 en marcha, hasta el 28 feb 2027. Quedan 77 días para votar.");
-  assert.match(aviso(1, "28 feb 2027", 1), /Queda 1 día para votar\.$/);
-  assert.doesNotMatch(aviso(1, "28 feb 2027", 1), /Quedan 1/);
-  assert.equal(aviso(2, "31 may 2027", 0), "La temporada 2 cierra hoy. Es el último día para votar.");
-  assert.match(aviso(3, "31 ago 2027", 1200), /Quedan 1,200 días/);
+test("español: la cuenta del cierre se lee de corrido y cuida el singular", () => {
+  const c = ES.cierre;
+  assert.equal(c.faltan(1, ES.tiempo.dias(69)), "La temporada 1 cierra en 69 días");
+  assert.equal(c.faltan(1, c.y(ES.tiempo.dias(1), ES.tiempo.horas(1))), "La temporada 1 cierra en 1 día y 1 hora");
+  assert.equal(c.porVotar(12), "12 rankings todavía esperan tu voto.");
+  assert.equal(c.porVotar(1), "1 ranking todavía espera tu voto.");
 });
 
 test("español: los votos se cuentan en singular y en plural", () => {
@@ -193,4 +193,61 @@ test("cada clase de nodo tiene nombre en cada idioma", () => {
       assert.ok(tipos[clase]?.trim(), `${codigo}: falta red.tipos.${clase}`);
     }
   }
+});
+
+// Punto 21 de la revisión de la alpha (docs/BIENVENIDA.md): el voto de cada
+// wallet ya no se llama "gratis" en ningún idioma, y los votos extra son el
+// Empujón. Las palabras que hablan del precio de otra cosa (Xaman, el XRP de
+// prueba) no pasan por aquí.
+test("el voto no se llama gratis ni pagado en ningún idioma", () => {
+  const GRATIS: Record<string, RegExp> = {
+    en: /\bfree\b|paid vote/i, es: /gratis|votos? pagados?/i, pt: /grátis|gratuito|votos? pagos?/i,
+    de: /gratis|kostenlos|bezahl-?stimme/i, ja: /無料|有料票/, ko: /무료|유료 표/,
+  };
+  const EMPUJON: Record<string, RegExp> = { en: /boost/i, es: /empuj/i, pt: /empurr/i, de: /sch[uü]b/i, ja: /ひと押し/, ko: /밀어주기/ };
+  for (const { codigo } of IDIOMAS) {
+    const t = DICCIONARIOS[codigo];
+    const { mesa, hoja, rechazos } = t.voto;
+    const delVoto = [
+      t.cierre.teEspera, t.cierre.porVotar(1), t.cierre.porVotar(2),
+      mesa.sinWallet, mesa.sinVotar, mesa.gratisCon(true, "x"), mesa.gratisCon(false, "x"), mesa.tuVotoGratis,
+      mesa.pagados(2, 10, "x"), mesa.pagados(0, 10, "x"), mesa.reglas("x", 10, ["a", "b"]), mesa.freno,
+      hoja.hecho.movido("a", "b"), hoja.hecho.pagado("a"), hoja.hecho.gratis("a", "x"),
+      hoja.opciones.gratis("a"), hoja.opciones.mover, hoja.opciones.moverEspera("a", "x"),
+      hoja.opciones.pagado("x"), hoja.opciones.pagadoNota(2, 10, "a"), hoja.opciones.pagadoTope(10),
+      rechazos.same_candidate, rechazos.cooldown, rechazos.paid_cap,
+      t.ranking.composicion.gratis, t.ranking.composicion.pagados, t.ranking.grafica.columnas.gratis,
+      t.ranking.grafica.columnas.pagados, t.paradigma.tope(10), t.paradigma.freno, t.voto.gratis,
+    ];
+    for (const texto of delVoto) assert.doesNotMatch(texto, GRATIS[codigo], `${codigo}: ${texto}`);
+    // Los votos extra llevan el nombre decidido.
+    for (const texto of [hoja.opciones.pagado("x"), hoja.hecho.pagado("a"), t.ranking.composicion.pagados, rechazos.paid_cap]) {
+      assert.match(texto, EMPUJON[codigo], `${codigo}: ${texto}`);
+    }
+  }
+});
+
+// La bienvenida de la portada y la elección sin wallet (docs/BIENVENIDA.md).
+test("la bienvenida tiene sus tres pasos y cuatro razones, y la elección dice que todavía no cuenta", () => {
+  for (const { codigo } of IDIOMAS) {
+    const t = DICCIONARIOS[codigo];
+    const b = t.portada.bienvenida;
+    assert.equal(b.pasos.lista.length, 3, codigo);
+    assert.equal(b.razones.lista.length, 4, codigo);
+    // El titular y los títulos cortos caben en un celular.
+    assert.ok(b.titulo.length <= 60, `${codigo}: ${b.titulo}`);
+    for (const { titulo } of [...b.pasos.lista, ...b.razones.lista]) assert.ok(titulo.length <= 26, `${codigo}: ${titulo}`);
+    for (const boton of [b.elegir, b.wallet, b.hacerContar, t.voto.mesa.hacerContar]) assert.ok(boton.length <= 30, `${codigo}: ${boton}`);
+    // Abrir y plegar se dicen distinto.
+    assert.notEqual(b.ocultar, b.mostrar);
+    // La elección sin wallet no se confunde con el voto que sí cuenta.
+    assert.notEqual(t.voto.mesa.tuEleccion, t.voto.mesa.tuVotoGratis);
+    assert.match(b.enEspera("x"), /\{nombre\}/);
+    assert.match(t.voto.mesa.eleccionEnEspera, /\{nombre\}/);
+    assert.ok(t.voto.hoja.conectar.elegido("Merlin").includes("Merlin"), codigo);
+    // El dibujo de la guía nombra al candidato del ejemplo.
+    assert.ok(t.guia.diagrama.yoVoto("Merlin").includes("Merlin"), codigo);
+  }
+  assert.match(DICCIONARIOS.en.voto.hoja.conectar.sinContar, /^Not counted yet\./);
+  assert.match(DICCIONARIOS.es.voto.hoja.conectar.sinContar, /^Todavía no cuenta\./);
 });

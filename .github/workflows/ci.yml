@@ -17,6 +17,7 @@ jobs:
   web:
     name: Web (Next.js)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: frontend
@@ -52,10 +53,54 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Revisar en un navegador de verdad
         run: npm run test:navegador
+        env:
+          CAPTURAS: ${{ runner.temp }}/capturas
+      # Cómo se ven las fiestas y la cuenta del cierre, con datos de prueba:
+      # la vista previa de Vercel pide la cuenta del proyecto para entrar.
+      - name: Guardar las capturas
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: capturas
+          path: ${{ runner.temp }}/capturas
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # La cuenta del fan con la librería de Xaman y un Xaman de mentira. Va aparte
+  # porque necesita el sitio compilado con una clave de Xaman (esta es inventada).
+  cuenta:
+    name: Web (cuenta con una firma)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_PUBLIC_XAMAN_API_KEY: 6b0b1c1e-0000-4000-8000-0000000000aa
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/package.json
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Conectar, entrar, edad, apodo y salir
+        run: npm run test:cuenta
+      - name: Guardar las capturas
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: capturas-cuenta
+          path: frontend/capturas
+          retention-days: 7
 
   lector:
     name: Lector (Python)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: indexer
@@ -91,6 +136,7 @@ jobs:
   herramientas:
     name: Herramientas (secretos e imágenes)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # El sincronizador de secretos se prueba sin red y sin Bitwarden:
     # no necesita ningún secreto de GitHub. La herramienta de imágenes
     # se prueba sin instalar nada.

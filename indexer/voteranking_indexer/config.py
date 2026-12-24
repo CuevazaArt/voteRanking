@@ -24,6 +24,10 @@ CHAIN_HOSTS = {
 }
 
 
+# Direcciones de prueba o ajenas: por ellas el filtro de imágenes no trabaja.
+NOT_OWN_DOMAINS = (".r2.dev", ".r2.cloudflarestorage.com", ".vercel.app", ".onrender.com", ".workers.dev", ".pages.dev")
+
+
 def check_chains_and_node(chains: tuple[str, ...], url: str) -> None:
     """Hoy hay un solo nodo (VR_XRPL_URL): sirve a una sola cadena, y de su red.
 
@@ -87,6 +91,12 @@ class Settings:
     # Vercel). Con ella puesta, el lector solo acepta escrituras del foro y
     # del contacto que llegan por el puente. Sin ella, acepta como antes.
     bridge_key: str = field(default="", repr=False)
+    # El sitio que se nombra en lo que firma la wallet para entrar (auth.py).
+    site_domain: str = "voteranking.vercel.app"
+    # La API Key pública de la app de Xaman, la misma que usa la web
+    # (NEXT_PUBLIC_XAMAN_API_KEY). Con ella se entra con una sola firma y el
+    # comprobante de Xaman (receipts.py). Sin ella, la web pide dos, como antes.
+    xaman_api_key: str = ""
     # Mostrar /docs y /openapi.json. Apagado por omisión en producción.
     api_docs: bool = False
     # Freno de lecturas y caché corto (limits.py, cache.py; hallazgo A3).
@@ -103,9 +113,34 @@ class Settings:
     # entre todos (2 millones son unos pocos dólares con Claude Haiku 5.5).
     translate_per_day: int = 40
     translate_month_chars: int = 2_000_000
+    # El asistente de propuestas con IA (docs/ASISTENTE.md). APAGADO hasta que el
+    # fundador lo encienda: hace falta VR_ASISTENTE=1 y una clave. Todo lo demás
+    # es PROVISIONAL. Sin clave propia usa la de la traducción.
+    assistant: bool = False
+    assistant_key: str = field(default="", repr=False)
+    assistant_model: str = "claude-haiku-5-5"
+    assistant_per_day: int = 10
+    assistant_per_month: int = 3000
+    # El reporte de un toque (quick_reports.py). Apagado hasta que un abogado lo
+    # revise: VR_REPORTE_RAPIDO=1 lo enciende, y la web enseña el botón sola.
+    quick_reports: bool = False
     # Cuentas que fondean a muchos fans reales (el grifo de Testnet, exchanges):
     # no forman grupo de granja ni pueden ir a la lista negra (sanciones.py).
     common_funders: tuple[str, ...] = ()
+    # Las imágenes de los fans (images.py, docs/IMAGENES.md). APAGADAS mientras
+    # falte cualquiera de estos datos. Encenderlas es decisión del fundador.
+    images: tuple[str, ...] = ()  # "avatar", "fan_art"
+    # Que él confirme que el filtro contra material de abuso infantil ya está
+    # encendido en su dominio: el servidor no lo puede comprobar.
+    images_filter_on: bool = False
+    images_url: str = ""  # el dominio propio que sirve el cubo público
+    images_trusted_after: int | None = None  # None: todas esperan revisión
+    r2_account: str = ""
+    r2_jurisdiction: str = ""  # "eu" si los cubos se crearon con esa jurisdicción
+    r2_bucket_review: str = ""
+    r2_bucket_public: str = ""
+    r2_key_id: str = field(default="", repr=False)
+    r2_secret: str = field(default="", repr=False)
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -128,6 +163,8 @@ class Settings:
             forum_practice=os.environ.get("VR_FORUM_PRACTICE", "").lower() in {"1", "true", "si", "sí"},
             contact_secret=os.environ.get("VR_CONTACT_SECRET", ""),
             bridge_key=os.environ.get("VR_BRIDGE_KEY", "").strip(),
+            site_domain=os.environ.get("VR_SITE_DOMAIN", "").strip() or "voteranking.vercel.app",
+            xaman_api_key=os.environ.get("VR_XAMAN_API_KEY", "").strip(),
             api_docs=os.environ.get("VR_API_DOCS", "").lower() in {"1", "true", "si", "sí"},
             reads_per_minute=int(os.environ.get("VR_LECTURAS_POR_MINUTO", "300")),
             searches_per_minute=int(os.environ.get("VR_BUSQUEDAS_POR_MINUTO", "40")),
@@ -136,9 +173,52 @@ class Settings:
             translate_model=os.environ.get("VR_TRADUCIR_MODELO", "claude-haiku-5-5").strip() or "claude-haiku-5-5",
             translate_per_day=int(os.environ.get("VR_TRADUCIR_POR_DIA", "40")),
             translate_month_chars=int(os.environ.get("VR_TRADUCIR_MES_CARACTERES", "2000000")),
+            assistant=os.environ.get("VR_ASISTENTE", "").strip().lower() in {"1", "true", "si", "sí"},
+            assistant_key=os.environ.get("VR_ASISTENTE_CLAVE", "").strip(),
+            assistant_model=os.environ.get("VR_ASISTENTE_MODELO", "").strip() or "claude-haiku-5-5",
+            assistant_per_day=int(os.environ.get("VR_ASISTENTE_POR_DIA", "").strip() or "10"),
+            assistant_per_month=int(os.environ.get("VR_ASISTENTE_MES", "").strip() or "3000"),
+            quick_reports=os.environ.get("VR_REPORTE_RAPIDO", "").lower() in {"1", "true", "si", "sí"},
             common_funders=tuple(w.strip() for w in os.environ.get("VR_FONDEADORES_COMUNES", "").split(",")
                                  if w.strip()),
+            images=tuple(k.strip() for k in os.environ.get("VR_IMAGENES", "").split(",") if k.strip()),
+            images_filter_on=os.environ.get("VR_IMAGENES_FILTRO", "").strip().lower() == "encendido",
+            images_url=os.environ.get("VR_IMAGENES_URL", "").strip().rstrip("/"),
+            images_trusted_after=parse_trusted(os.environ.get("VR_IMAGENES_SIN_ESPERA_DESDE", "")),
+            r2_account=os.environ.get("VR_R2_CUENTA", "").strip(),
+            r2_jurisdiction=os.environ.get("VR_R2_JURISDICCION", "").strip().lower(),
+            r2_bucket_review=os.environ.get("VR_R2_CUBO_REVISION", "").strip(),
+            r2_bucket_public=os.environ.get("VR_R2_CUBO_PUBLICO", "").strip(),
+            r2_key_id=os.environ.get("VR_R2_CLAVE_ID", "").strip(),
+            r2_secret=os.environ.get("VR_R2_CLAVE_SECRETA", "").strip(),
         )
+
+    def images_missing(self) -> list[str]:
+        """Qué falta para encender las imágenes. Vacía: todo listo."""
+        needed = {"VR_IMAGENES": self.images, "VR_IMAGENES_FILTRO": self.images_filter_on,
+                  "VR_IMAGENES_URL": self.images_url, "VR_R2_CUENTA": self.r2_account,
+                  "VR_R2_CUBO_REVISION": self.r2_bucket_review, "VR_R2_CUBO_PUBLICO": self.r2_bucket_public,
+                  "VR_R2_CLAVE_ID": self.r2_key_id, "VR_R2_CLAVE_SECRETA": self.r2_secret}
+        missing = [name for name, value in needed.items() if not value]
+        if self.images_url:
+            url = urlparse(self.images_url)
+            # El filtro de Cloudflare solo revisa lo que pasa por un dominio propio.
+            if url.scheme != "https" or not url.hostname or url.path or url.hostname.endswith(NOT_OWN_DOMAINS):
+                missing.append("VR_IMAGENES_URL (un dominio propio con https, sin nada después)")
+        if self.r2_bucket_review and self.r2_bucket_review == self.r2_bucket_public:
+            missing.append("VR_R2_CUBO_REVISION (un cubo distinto del público)")
+        return missing
+
+    def image_storage(self):
+        """El almacén de las imágenes, o None si faltan las claves o los cubos.
+        Existe aunque las subidas estén apagadas: borrar tiene que servir siempre."""
+        if not (self.r2_account and self.r2_bucket_review and self.r2_bucket_public and self.r2_key_id and self.r2_secret):
+            return None
+        from .storage import R2Storage
+
+        zone = f".{self.r2_jurisdiction}" if self.r2_jurisdiction else ""
+        return R2Storage(f"https://{self.r2_account}{zone}.r2.cloudflarestorage.com", self.r2_key_id, self.r2_secret,
+                         {"review": self.r2_bucket_review, "public": self.r2_bucket_public})
 
     def translator(self):
         """Quien traduce a pedido, o None si no hay clave (no se gasta nada)."""
@@ -153,11 +233,34 @@ class Settings:
 
         return Limits(per_visitor_day=self.translate_per_day, month_chars=self.translate_month_chars)
 
+    def proposal_reviewer(self):
+        """Quien revisa las propuestas, o None: apagado o sin clave (no se gasta nada)."""
+        key = self.assistant_key or self.translate_key
+        if not (self.assistant and key):
+            return None
+        from .proposal_rules import ClaudeReviewer
+
+        return ClaudeReviewer(key, self.assistant_model)
+
+    def assistant_limits(self):
+        from .proposal_assistant import AssistantLimits
+
+        return AssistantLimits(per_member_day=self.assistant_per_day, per_month=self.assistant_per_month)
+
     def contact_key(self) -> str:
         """La llave de los boletos del formulario de contacto (contact.py)."""
         if self.contact_secret:
             return self.contact_secret
         return hashlib.sha256(f"voteranking-contacto:{self.database_url}".encode()).hexdigest()
+
+    def sign_in_proof(self):
+        """Quien revisa la firma única, o None si no está configurado. Para que
+        la compruebe este servidor, se cambia aquí (docs/CUENTA.md)."""
+        if not self.xaman_api_key:
+            return None
+        from .receipts import XamanReceipts
+
+        return XamanReceipts(self.xaman_api_key, self.chains[0])
 
     def fetch_tx(self):
         """Lee una transacción de XRPL por su hash (para comprobar la huella de una lista)."""
@@ -212,6 +315,16 @@ class Settings:
             raise SystemExit("Falta VR_PROJECT_ACCOUNT (ver .env.example)")
         check_chains_and_node(self.chains, self.xrpl_url)
         return [REGISTRY[c](c, self.xrpl_url, self.project_account) for c in self.chains]
+
+
+def parse_trusted(value: str) -> int | None:
+    """Desde cuántas imágenes aprobadas un fan publica sin espera. Vacío: nunca."""
+    value = value.strip()
+    if not value:
+        return None
+    if not value.isdigit() or int(value) < 1:
+        raise SystemExit("VR_IMAGENES_SIN_ESPERA_DESDE es un número desde 1, o vacío para revisar todas")
+    return int(value)
 
 
 def parse_chains(value: str) -> tuple[str, ...]:

@@ -1,19 +1,21 @@
 import { ImageResponse } from "next/og";
-import { fetchComment } from "@/lib/api";
+import { fetchComment, fetchIdentities } from "@/lib/api";
 import { abreviar, extracto, letraDeImagen } from "@/lib/comentarios";
+import { avatarSvg } from "@/lib/avatar";
 import { idiomaDe, textos } from "@/lib/i18n";
+import { sitioALaVista } from "@/lib/vistaPrevia";
 import { PAPELES, VERBENA } from "@/lib/verbena";
 
 type Params = Promise<{ lang: string; community: string; ranking: string; id: string }>;
 
-// Una tira de papel picado arriba, como en la imagen "Voté por X".
+// Una tira de banderines arriba, como en la imagen "Voté por X".
 const PAPER = [...PAPELES.slice(0, 5), ...PAPELES.slice(0, 3)];
 const MAXIMO = 280;
 
 // La captura de un comentario (docs/COMENTARIOS.md): 1200 × 630 para que se vea
 // bien al pegar su enlace en redes y mensajeros, o para bajarla y subirla como
-// imagen. Lleva el comentario (recortado si es largo), quién lo dijo con la
-// wallet abreviada y el título del ranking.
+// imagen. Lleva el comentario (recortado si es largo), quién lo dijo (su
+// avatar y su apodo, docs/CUENTA.md) y el título del ranking.
 export async function GET(_request: Request, { params }: { params: Params }) {
   const { lang, community, ranking, id } = await params;
   const idioma = idiomaDe(lang);
@@ -24,6 +26,11 @@ export async function GET(_request: Request, { params }: { params: Params }) {
     return new Response(t.noExiste, { status: 404 });
   }
   const texto = extracto(c.body.replace(/\s+/g, " "), MAXIMO);
+  const cuentas = await fetchIdentities([c.author]);
+  const apodo = cuentas?.[c.author]?.nickname ?? abreviar(c.author);
+  // Quien no tiene cuenta, o la borró, sale con la silueta.
+  const dibujo = cuentas && !cuentas[c.author] ? null : c.author;
+  const retrato = `data:image/svg+xml;base64,${Buffer.from(avatarSvg(dibujo, 104)).toString("base64")}`;
 
   return new ImageResponse(
     (
@@ -36,13 +43,9 @@ export async function GET(_request: Request, { params }: { params: Params }) {
       >
         <div style={{ display: "flex", justifyContent: "space-between", padding: "0 30px" }}>
           {PAPER.map((color, i) => (
-            <div
-              key={i}
-              style={{
-                display: "flex", width: 118, height: 64 + (i % 2) * 12, backgroundColor: color,
-                borderBottomLeftRadius: 24, borderBottomRightRadius: 24,
-              }}
-            />
+            <svg key={i} width={118} height={74 + (i % 2) * 14} viewBox={`0 0 118 ${74 + (i % 2) * 14}`}>
+              <path d={`M3 0H115L62 ${74 + (i % 2) * 14 - 5}Q59 ${74 + (i % 2) * 14} 56 ${74 + (i % 2) * 14 - 5}Z`} fill={color} />
+            </svg>
           ))}
         </div>
         <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "center", padding: "0 76px" }}>
@@ -55,7 +58,10 @@ export async function GET(_request: Request, { params }: { params: Params }) {
           >
             {`“${texto}”`}
           </div>
-          <div style={{ display: "flex", fontSize: 28, marginTop: 22, color: VERBENA.tenue }}>{abreviar(c.author)}</div>
+          <div style={{ display: "flex", alignItems: "center", fontSize: 28, marginTop: 22, color: VERBENA.tenue }}>
+            <img src={retrato} width={52} height={52} style={{ borderRadius: 26, marginRight: 14 }} />
+            {apodo}
+          </div>
         </div>
         <div
           style={{
@@ -64,7 +70,7 @@ export async function GET(_request: Request, { params }: { params: Params }) {
           }}
         >
           <div style={{ display: "flex", fontWeight: 800 }}>{extracto(c.ranking.title, 48)}</div>
-          <div style={{ display: "flex", color: VERBENA.cempasuchil }}>{t.pie}</div>
+          <div style={{ display: "flex", color: VERBENA.cempasuchil }}>{sitioALaVista() || t.pie}</div>
         </div>
       </div>
     ),

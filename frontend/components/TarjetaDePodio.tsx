@@ -1,6 +1,6 @@
 import { PILA_DE_LETRAS } from "@/lib/letrasDeImagen";
 import { PAPELES, VERBENA } from "@/lib/verbena";
-import { escriturasDe } from "@/lib/vistaPrevia";
+import { escriturasDe, sitioALaVista } from "@/lib/vistaPrevia";
 
 // Las tarjetas de 1200 × 630 que se ven al pegar un enlace en redes y
 // mensajeros (docs/COMPARTIR.md). No son componentes de la página: las dibuja
@@ -11,7 +11,7 @@ import { escriturasDe } from "@/lib/vistaPrevia";
  * corta a media palabra. El japonés no lleva espacios: ahí no se toca. */
 const cortes = (texto: string) => (escriturasDe(texto).coreano ? { wordBreak: "keep-all" as const } : {});
 
-/** Ocho banderas de papel picado, con los colores de la identidad. */
+/** Ocho banderines de fiesta, con los colores de la identidad: los de la base, sin papel picado (docs/DISFRACES.md). */
 const PAPER = [...PAPELES.slice(0, 5), ...PAPELES.slice(0, 3)];
 
 /** Un color "#rrggbb" con transparencia, escrito como rgba() para Satori. */
@@ -47,28 +47,26 @@ function Banderines() {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", padding: "0 30px" }}>
       {PAPER.map((color, i) => (
-        <div
-          key={i}
-          style={{
-            display: "flex", width: 118, height: 58 + (i % 2) * 12, backgroundColor: color,
-            borderBottomLeftRadius: 28, borderBottomRightRadius: 28,
-            alignItems: "center", justifyContent: "center",
-          }}
-        >
-          <div style={{ display: "flex", width: 24, height: 24, backgroundColor: VERBENA.noche, transform: "rotate(45deg)" }} />
-        </div>
+        <svg key={i} width={118} height={70 + (i % 2) * 14} viewBox={`0 0 118 ${70 + (i % 2) * 14}`}>
+          <path d={`M3 0H115L62 ${70 + (i % 2) * 14 - 5}Q59 ${70 + (i % 2) * 14} 56 ${70 + (i % 2) * 14 - 5}Z`} fill={color} />
+          <circle cx={59} cy={(70 + (i % 2) * 14) * 0.3} r={(70 + (i % 2) * 14) * 0.11} fill={VERBENA.noche} />
+        </svg>
       ))}
     </div>
   );
 }
 
-/** La marca: un podio de tres barras de papel picado (components/Marca.tsx). */
+/** La marca: el podio con gemas, el mismo dibujo de components/Marca.tsx. */
 function Marca({ size }: { size: number }) {
   return (
     <svg viewBox="0 0 32 32" width={size} height={size}>
-      <path fill={VERBENA.turquesa} fillRule="evenodd" d="M2 30V14a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v16zM6 16.4l2.2 2.8L6 22l-2.2-2.8z" />
-      <path fill={VERBENA.cempasuchil} fillRule="evenodd" d="M12 30V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v25zM16 7.6l2.4 3.2-2.4 3.2-2.4-3.2zM16 17.2l2.2 2.8-2.2 2.8-2.2-2.8z" />
-      <path fill={VERBENA.rosa} fillRule="evenodd" d="M22 30V20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v10zM26 21.2l2 2.6-2 2.6-2-2.6z" />
+      <rect x="1.5" y="27.5" width="29" height="2.6" rx="1.3" fill={VERBENA.tenue} />
+      <path fill={VERBENA.turquesa} d="M3.5 27V15.5a3.5 3.5 0 0 1 7 0V27z" />
+      <path fill={VERBENA.cempasuchil} d="M12.5 27V6.5a3.5 3.5 0 0 1 7 0V27z" />
+      <path fill={VERBENA.jacaranda} d="M21.5 27v-6.5a3.5 3.5 0 0 1 7 0V27z" />
+      <path fill={VERBENA.rosa} d="M7 15.3l1.6 2.2L7 19.7l-1.6-2.2zM7 20.8l1.6 2.2L7 25.2l-1.6-2.2z" />
+      <path fill={VERBENA.papel} stroke={VERBENA.noche} strokeWidth="0.7" strokeLinejoin="round" d="M16 9.5l2.3 3.3L16 16.1l-2.3-3.3z" />
+      <path fill={VERBENA.lima} d="M25 20.5l1.5 2-1.5 2-1.5-2z" />
     </svg>
   );
 }
@@ -95,6 +93,23 @@ function Confeti() {
   );
 }
 
+/**
+ * El dibujo de un postulado en medallón, como en la web (app/disfraces.css): de
+ * la hoja de papel picado se ve solo la ventana redonda, con un aro de su color.
+ * La ventana está en (120, 110) de una caja de 240 y el aro llega a 95 de radio.
+ */
+function Medallon({ dibujo, lado }: { dibujo: string; lado: number }) {
+  const escala = 240 / 190;
+  return (
+    <div style={{ display: "flex", width: lado, height: lado, borderRadius: lado / 2, overflow: "hidden", marginBottom: 8 }}>
+      <img
+        src={dibujo} width={lado * escala} height={lado * escala}
+        style={{ marginLeft: -(lado * (escala - 1)) / 2, marginTop: -(lado * ((110 / 240) * escala - 0.5)) }}
+      />
+    </div>
+  );
+}
+
 /** El podio de escalones, en el orden en que se ve: segundo, primero, tercero. */
 function Podio({ escalones, ancho }: { escalones: EscalonDibujado[]; ancho: number }) {
   return (
@@ -102,9 +117,7 @@ function Podio({ escalones, ancho }: { escalones: EscalonDibujado[]; ancho: numb
       <Confeti />
       {escalones.map((e, i) => (
         <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 176, margin: "0 6px" }}>
-          {e.dibujo ? (
-            <img src={e.dibujo} width={e.centro ? 124 : 104} height={e.centro ? 124 : 104} style={{ marginBottom: 8 }} />
-          ) : null}
+          {e.dibujo ? <Medallon dibujo={e.dibujo} lado={e.centro ? 124 : 104} /> : null}
           {e.nombre ? (
             <div
               style={{
@@ -138,6 +151,7 @@ function Podio({ escalones, ancho }: { escalones: EscalonDibujado[]; ancho: numb
 }
 
 function Pie({ invitacion }: { invitacion: string }) {
+  const sitio = sitioALaVista();
   return (
     <div
       style={{
@@ -149,6 +163,7 @@ function Pie({ invitacion }: { invitacion: string }) {
       <div style={{ display: "flex", alignItems: "center", fontWeight: 800 }}>
         <Marca size={40} />
         <div style={{ display: "flex", marginLeft: 14 }}>voteRanking</div>
+        {sitio ? <div style={{ display: "flex", marginLeft: 20, fontSize: 25, color: VERBENA.tenue }}>{sitio}</div> : null}
       </div>
       <div style={{ display: "flex", color: VERBENA.cempasuchil, fontWeight: 800 }}>{`${invitacion} →`}</div>
     </div>

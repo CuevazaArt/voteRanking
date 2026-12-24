@@ -152,13 +152,15 @@ Además de lo que ya había (`/health`, `/config`, `/rankings`, `/timeline`):
 | `/rankings/{comunidad}/{ranking}/history` | Historia de posiciones de una temporada. |
 | `/rankings/{comunidad}/{ranking}/wallet/{wallet}` | Cuántos votos lleva esa wallet, cuántos pagados de su tope, cuánto cuesta el siguiente, dónde está cada voto vigente, dónde está su voto gratis y desde cuándo puede moverlo. |
 | `/votes/{cadena}/{tx}` | El veredicto de un pago de voto: si contó, de qué tipo fue, de dónde se movió y cómo quedó su candidato; o por qué no contó. `found: false` mientras el lector no lo lee. La web lo usa para confirmar el voto recién firmado. |
+| `/past-votes` | Los resultados finales de todas las temporadas cerradas y los rankings archivados. Acepta `?period=2026-12-01` (el día en que empezó), `community`, `ranking`, `limit` y `offset`. Ver [HISTORICO.md](HISTORICO.md). |
 | `/network` | La red completa: nodos, rankings y relaciones vigentes. |
 | `/rankings/{comunidad}/{ranking}/radar` | El ranking y sus dimensiones hermanas lado a lado: qué parte de los votos de cada eje tiene cada candidato. Acepta `?view=alltime`. |
-| `/search?q=` | Buscador de rankings, candidatos y nodos. No distingue acentos ni mayúsculas; primero lo que empieza con lo escrito. |
+| `/everyone` | Todos los candidatos de los rankings principales con sus votos vigentes, para la cinta de todos ([CINTA_DE_TODOS.md](CINTA_DE_TODOS.md)). |
+| `/search?q=` | Buscador de rankings, candidatos y nodos. No distingue acentos ni mayúsculas; primero lo que empieza con lo escrito. Con `&ids=node:12,ranking:3` suma la ficha de lo que la web ya encontró en otro idioma o con un error de dedo ([BUSQUEDA.md](BUSQUEDA.md)). |
 | `/trends?days=7` | Tendencias de la portada, ordenadas por su puntaje (votos y fans recientes que se enfrían, cambio de líder, rankings nuevos), con su podio y quién subió más en esos días. Ver [PORTADA.md](PORTADA.md). |
 | `/home` | La portada: el ranking general de temas, cada tema con su ranking más votado y su líder, y el pulso de los últimos votos. Un tema que se despide trae `leaves_at`; los que salieron hace poco vienen en `departed`. |
 
-El explorador de la web (portada, buscador, páginas de ranking y la red) usa todo esto. Mientras no haya lector encendido, la web muestra datos de demostración y lo avisa.
+El explorador de la web (portada, buscador, páginas de ranking y [La Galaxia](GALAXIA.md)) usa todo esto. Mientras no haya lector encendido, la web muestra datos de demostración y lo avisa.
 
 ## 6. Cuidado con las horas gratis de Neon
 
@@ -177,13 +179,13 @@ Desde la carpeta `indexer/`, con `DATABASE_URL` puesta:
 | Comando | Para qué |
 |---|---|
 | `python -m voteranking_indexer rebuild` | Borra lo calculado y lo recalcula repasando la bitácora. Úsalo después de cambiar el código de una regla o de corregir el catálogo con fechas pasadas. Las reglas con números de cada temporada no se borran: cambiarlas en el entorno no rejuzga temporadas ya abiertas (4.9). |
-| `python -m voteranking_indexer resync` | Olvida también la bitácora, para que el lector vuelva a leer la Testnet desde el inicio. El catálogo no se toca. Tras un reinicio de la Testnet ya no hace falta correrlo a mano (ver abajo). |
+| `python -m voteranking_indexer resync` | Olvida también la bitácora, para que el lector vuelva a leer la Testnet desde el inicio. El catálogo no se toca y los resultados de las temporadas cerradas se guardan aparte. Tras un reinicio de la Testnet ya no hace falta correrlo a mano (ver abajo). |
 | `python -m voteranking_indexer seed [archivo.json]` | Carga un catálogo (sin archivo, el de ejemplo) y recalcula. Se puede repetir sin duplicar nada. |
 | `python -m voteranking_indexer import-sqlite voteranking.db` | Trae los votos de un archivo SQLite del prototipo anterior. Solo hace falta si se quiere conservar uno. |
 
 Las pruebas comprueban que leer voto por voto y reconstruir de golpe dan exactamente el mismo resultado.
 
-**Cuando la Testnet se reinicia, el lector se resincroniza solo.** La Testnet (y la Devnet) de XRPL se borran de vez en cuando y sus ledgers vuelven a empezar desde números bajos. El cursor guardado queda entonces por delante de la red y el nodo rechaza cada lectura. Antes el lector se quedaba atascado hasta que alguien corría `resync`. Ahora, en cada error de lectura, le pregunta al nodo cuál es su último ledger validado; si es menor que el cursor en 3 vueltas seguidas (`RESTART_CHECKS` en `ingest.py`, unos 15 segundos con `VR_POLL_SECONDS=5`), hace lo mismo que `resync` (olvida la bitácora, lo calculado y los cursores; el catálogo no se toca), lo deja escrito en el log con los dos números y en la vuelta siguiente lee la red nueva desde el inicio. Un error con la red al día, o un nodo que no contesta, nunca borra nada. Decidido por el dueño el 15 de diciembre de 2026.
+**Cuando la Testnet se reinicia, el lector se resincroniza solo.** La Testnet (y la Devnet) de XRPL se borran de vez en cuando y sus ledgers vuelven a empezar desde números bajos. El cursor guardado queda entonces por delante de la red y el nodo rechaza cada lectura. Antes el lector se quedaba atascado hasta que alguien corría `resync`. Ahora, en cada error de lectura, le pregunta al nodo cuál es su último ledger validado; si es menor que el cursor en 3 vueltas seguidas (`RESTART_CHECKS` en `ingest.py`, unos 15 segundos con `VR_POLL_SECONDS=5`), hace lo mismo que `resync` (guarda aparte los resultados de las temporadas cerradas, [HISTORICO.md](HISTORICO.md), y olvida la bitácora, lo calculado y los cursores; el catálogo no se toca), lo deja escrito en el log con los dos números y en la vuelta siguiente lee la red nueva desde el inicio. Un error con la red al día, o un nodo que no contesta, nunca borra nada. Decidido por el dueño el 15 de diciembre de 2026.
 
 Lo que esto no nota: si el lector estuvo apagado tanto tiempo que la red nueva ya pasó el número del cursor viejo, los números no delatan el reinicio. En ese caso todavía hay que correr `resync` a mano.
 

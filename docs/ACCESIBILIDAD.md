@@ -6,7 +6,7 @@ La accesibilidad y la experiencia de votar van primero (docs/DISENO.md, sección
 
 `frontend/compilado/accesibilidad.test.ts` corre en GitHub en cada push y en cada pull request, en el paso "Revisar la página compilada", después de compilar el sitio. Levanta el sitio sin lector (con los datos de ejemplo de `lib/demo.ts`), pide las páginas principales y les pasa **axe-core**, el revisor abierto de Deque, con las reglas de WCAG 2.2 niveles A y AA y sus buenas prácticas. Si axe encuentra algo, la prueba falla y dice qué regla, en qué elemento y cómo se arregla.
 
-Páginas que revisa: la portada en los seis idiomas, un ranking normal (en español e inglés), el ranking que agrupa regiones y uno de sus hermanos, la página "Voté por…", Buscar (vacía y con resultados), La red, Foro, Mis votos, Contacto, la guía de wallet, Apoyar e Identidad. También comprueba que cada página diga su idioma en `<html lang>` y que una dirección que no existe responda 404.
+Páginas que revisa: la portada en los seis idiomas, un ranking normal (en español e inglés), el ranking que agrupa regiones y uno de sus hermanos, la página "Voté por…", Buscar (vacía y con resultados), La Galaxia, Foro, Mis votos, Misiones, Contacto, la guía de wallet, Apoyar e Identidad. También comprueba que cada página diga su idioma en `<html lang>` y que una dirección que no existe responda 404.
 
 Para agregar una página, súmala a la lista `PAGINAS` de la prueba.
 
@@ -26,6 +26,8 @@ axe corre sobre jsdom, sin navegador, así que revisa el HTML que manda el servi
 - **Gráficas dibujadas**, en computadora (1280 × 900) y en celular (390 × 844, con toques), donde también se revisa el tamaño de los toques.
 - **La hoja de voto abierta:** el foco queda dentro, axe la revisa, Escape la cierra y el foco vuelve al botón Votar.
 - **El menú de idioma desplegado.**
+- **Las sugerencias del buscador:** flechas, Enter y Escape, con axe sobre la lista abierta.
+- **La Galaxia:** buscar, filtrar, acercar y volver.
 - **El teclado:** el primer Tab llega a "Saltar al contenido" y Enter lleva al contenido.
 
 La prueba usa "reducir movimiento" para revisar la página quieta. Para correrla en tu computadora: `npm run build`, `npx playwright install chromium` y `npm run test:navegador`. Para agregar una página, súmala a `PAGINAS_ESCRITORIO` o `PAGINAS_CELULAR`.

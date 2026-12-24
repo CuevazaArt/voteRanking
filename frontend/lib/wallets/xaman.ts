@@ -1,7 +1,9 @@
 import type { Xumm } from "xumm";
 import { buildVoteMemo } from "@/lib/memo";
 import type { ChainInfo } from "@/lib/chains";
-import { WalletProblem, type SignPrompt, type WalletConnector } from "./types";
+import { CLAVE_DEL_COMPROBANTE, cuentaDelComprobante, vuelveDeXaman, type Reto } from "@/lib/cuenta";
+import { atarReto, type Hilo } from "./hiloDeXaman";
+import { WalletProblem, type SignedIn, type SignPrompt, type WalletConnector } from "./types";
 
 const API_KEY = process.env.NEXT_PUBLIC_XAMAN_API_KEY ?? "";
 export const XAMAN_READY = API_KEY !== "";
@@ -11,9 +13,17 @@ export const XAMAN_READY = API_KEY !== "";
 // persona se acerca al botón de conectar (`prepare`), y después se reutiliza.
 let xumm: Xumm | null = null;
 let cargando: Promise<Xumm> | null = null;
+// La librería, al nacer, lee de la dirección la respuesta de Xaman y la borra.
+// Si nace antes de que resume() mire (un dedo cerca del botón, una hoja de voto
+// abierta, el servidor lento), la vuelta ya no está en la dirección: se apunta.
+let vueltaVista = false;
 
 function cargarXumm(): Promise<Xumm> {
   if (!API_KEY) return Promise.reject(new WalletProblem("sin_clave"));
+  // La librería lee la dirección de la página en cuanto existe: lo que no pidió
+  // este navegador se quita antes.
+  quitarRespuestaAjena();
+  if (vuelveDeXaman(window.location.search, leerPendiente(), Date.now()) === "si") vueltaVista = true;
   cargando ??= import("xumm").then(({ Xumm }) => (xumm ??= new Xumm(API_KEY)));
   // Si la descarga falla (sin red), el siguiente intento vuelve a probar.
   cargando.catch(() => { cargando = null; });
@@ -61,6 +71,81 @@ async function request(chain: ChainInfo, txjson: Record<string, unknown>, submit
   };
 }
 
+// ---- La firma única (docs/CUENTA.md) ----
+
+/** Lo que devuelve `authorize()`: el comprobante, o el error (no lo lanza). */
+type Flujo = { jwt?: string; me?: { sub?: string } } | Error | undefined;
+
+function leerFlujo(flujo: Flujo): SignedIn {
+  if (!flujo || flujo instanceof Error || !flujo.jwt) throw new WalletProblem("cancelada");
+  const cuenta = flujo.me?.sub ?? cuentaDelComprobante(JSON.stringify({ jwt: flujo.jwt }), Date.now());
+  if (!cuenta) throw new WalletProblem("sin_cuenta");
+  return { address: cuenta, receipt: flujo.jwt };
+}
+
+const guardado = () => {
+  try {
+    return localStorage.getItem(CLAVE_DEL_COMPROBANTE);
+  } catch {
+    return null;
+  }
+};
+
+// La firma en camino. En el celular, Xaman puede volver recargando la página:
+// este apunte es lo que permite saber que la respuesta es a una firma nuestra.
+const PENDIENTE = "vr-firma";
+const VIDA_DE_LA_FIRMA = 10 * 60_000;
+
+function leerPendiente(): Reto | null {
+  try {
+    const { nonce, vence } = JSON.parse(localStorage.getItem(PENDIENTE) ?? "") as Partial<Reto>;
+    return typeof nonce === "string" && typeof vence === "number" ? { nonce, vence } : null;
+  } catch {
+    return null;
+  }
+}
+
+function guardarPendiente(nonce: string | null): void {
+  try {
+    if (nonce) localStorage.setItem(PENDIENTE, JSON.stringify({ nonce, vence: Date.now() + VIDA_DE_LA_FIRMA }));
+    else localStorage.removeItem(PENDIENTE);
+  } catch {
+    // Sin almacenamiento, la firma solo sirve si la página no se recarga.
+  }
+}
+
+/** Quita de la dirección una respuesta de Xaman que este navegador no pidió: un
+ * enlace ajeno no debe meter a nadie en la cuenta de otra persona. */
+let huboAjena = false; // puede quitarla una hoja de voto antes de que resume() la vea
+function quitarRespuestaAjena(): void {
+  if (vuelveDeXaman(window.location.search, leerPendiente(), Date.now()) !== "ajena") return;
+  huboAjena = true;
+  window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
+}
+
+let firmando = false; // hay una ventana de Xaman abierta desde esta página
+
+/** Abre Xaman para una firma sin pago, atada a `nonce`. */
+async function firmarUnaVez(chain: ChainInfo, nonce: string): Promise<SignedIn> {
+  if (!chain.xamanNetwork) throw new WalletProblem("no_es_prueba", chain.name);
+  const x = await getXumm();
+  atarReto((window as unknown as { _XummPkce?: Hilo })._XummPkce, nonce, chain.xamanNetwork);
+  firmando = true;
+  guardarPendiente(nonce);
+  try {
+    return leerFlujo((await x.authorize()) as Flujo);
+  } finally {
+    firmando = false;
+    guardarPendiente(null);
+  }
+}
+
+/** La librería mira la dirección cuando la página terminó de cargar. */
+const cargada = () =>
+  document.readyState === "complete"
+    ? Promise.resolve()
+    : new Promise<void>((listo) => window.addEventListener("load", () => listo(), { once: true }));
+
 // Wallet de la familia XRPL. Prototipo experimental: los pagos se fuerzan a la
 // red de prueba de la cadena elegida y no hay opción para la red principal.
 export const xaman: WalletConnector = {
@@ -72,16 +157,59 @@ export const xaman: WalletConnector = {
     if (API_KEY) cargarXumm().catch(() => {});
   },
 
-  async connect() {
-    const x = await getXumm();
-    await x.authorize();
-    const account = await x.user.account;
-    if (!account) throw new WalletProblem("sin_cuenta");
-    return account;
+  async connect(chain) {
+    return (await firmarUnaVez(chain, crypto.randomUUID())).address;
+  },
+
+  async signInOnce(chain, nonce) {
+    // Una firma anterior no abre una cuenta nueva: el lector la rechazaría.
+    if (guardado()) {
+      await (await getXumm()).logout();
+      this.forget?.();
+    }
+    return firmarUnaVez(chain, nonce);
+  },
+
+  async resume() {
+    // Con el servidor lento, la persona puede tocar "Conectar" antes de que se
+    // llegue aquí. El apunte es de esa firma: borrarlo la perdería a la vuelta.
+    if (!API_KEY || firmando) return null;
+    quitarRespuestaAjena();
+    if (huboAjena) {
+      huboAjena = false;
+      throw new WalletProblem("otra_ventana");
+    }
+    const pendiente = leerPendiente();
+    const vuelve = vueltaVista || vuelveDeXaman(window.location.search, pendiente, Date.now()) !== "no";
+    vueltaVista = false;
+    if (!pendiente || !vuelve) {
+      guardarPendiente(null);
+      return null;
+    }
+    try {
+      await cargada();
+      const x = await cargarXumm();
+      return { ...leerFlujo((await x.authorize()) as Flujo), nonce: pendiente.nonce };
+    } finally {
+      guardarPendiente(null);
+    }
+  },
+
+  async restore() {
+    return cuentaDelComprobante(guardado(), Date.now());
+  },
+
+  forget() {
+    try {
+      localStorage.removeItem(CLAVE_DEL_COMPROBANTE);
+    } catch {
+      // Sin almacenamiento no hay nada que olvidar.
+    }
   },
 
   async disconnect() {
     await xumm?.logout();
+    this.forget?.();
   },
 
   async signVote({ chain, projectAccount, community, ranking, candidate, amount, move }, onPrompt) {

@@ -6,6 +6,9 @@ import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumS
 import { Enlace, useDecir, useIdioma, useRuta, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import { ModTools } from "@/components/ForumThread";
+import PropuestasDelEquipo from "@/components/PropuestasDelEquipo";
+import Senales from "@/components/Senales";
+import ImageTray from "@/components/ImageTray";
 import {
   ago, can, checkLength, describeLog, LIMITS, SLUG, suggestSlug,
   type LogEntry, type Member, type QueueItem,
@@ -49,6 +52,9 @@ export default function ForumModeration() {
       </header>
 
       {available && can(member, "moderator") && <Queue onChange={loadLog} />}
+      {available && can(member, "moderator") && <PropuestasDelEquipo onChange={loadLog} />}
+      {available && can(member, "moderator") && <Senales />}
+      {available && <ImageTray onChange={loadLog} />}
       {available && can(member, "moderator") && <Farms admin={can(member, "admin")} onChange={loadLog} />}
       {available && can(member, "moderator") && (
         <p className="note"><Enlace href="/forum/translations">{t.traducciones.titulo}</Enlace></p>
@@ -316,6 +322,7 @@ function AdminTools({ team, onChange }: { team: Member[]; onChange: () => void }
       <NewRanking />
       <TeamForm team={team} onChange={onChange} />
       <MuteForm onChange={onChange} />
+      <NicknameForm onChange={onChange} />
     </section>
   );
 }
@@ -412,6 +419,49 @@ function TeamForm({ team, onChange }: { team: Member[]; onChange: () => void }) 
           </button>
         </p>
       ))}
+    </form>
+  );
+}
+
+/** Cambia por uno al azar un apodo ofensivo o que suplanta a alguien (docs/CUENTA.md). */
+function NicknameForm({ onChange }: { onChange: () => void }) {
+  const todos = useTextos();
+  const t = todos.cuenta.apodo.equipo;
+  const p = todos.moderacion.pausa;
+  const decir = useDecir();
+  const [address, setAddress] = useState("");
+  const [reason, setReason] = useState("");
+  const [problem, setProblem] = useState("");
+  const [done, setDone] = useState("");
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setDone("");
+    const check = checkLength(reason, LIMITS.reason, todos.foro.campos.motivo, todos.foro.largo);
+    setProblem(check);
+    if (check) return;
+    try {
+      const { nickname } = await forumApi<{ nickname: string }>("moderation/nickname", {
+        method: "POST", body: { address: address.trim(), reason },
+      });
+      setDone(t.listo(nickname));
+      setAddress("");
+      onChange();
+    } catch (err) {
+      setProblem(decir(err));
+    }
+  }
+
+  return (
+    <form className="forum-form" onSubmit={submit}>
+      <h3>{t.titulo}</h3>
+      <label htmlFor="nick-wallet">{p.wallet}</label>
+      <input id="nick-wallet" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="r…" />
+      <label htmlFor="nick-reason">{p.motivo}</label>
+      <input id="nick-reason" value={reason} onChange={(e) => setReason(e.target.value)} />
+      {problem && <p className="sheet-error" role="alert">{problem}</p>}
+      <button type="submit">{t.boton}</button>
+      <p role="status" className="note">{done}</p>
     </form>
   );
 }

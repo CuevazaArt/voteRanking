@@ -28,7 +28,7 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
-from . import engine, paradigma
+from . import engine, housekeeping, paradigma
 from .chains import ChainVote
 from .cost import paid_vote_cost_drops
 from .engine import Rules
@@ -51,8 +51,10 @@ def _unix(value: datetime | None) -> int | None:
 
 def fold(text: str) -> str:
     """Igual que vr_fold en la base: sin mayúsculas, acentos ni guiones."""
-    plain = unicodedata.normalize("NFKD", text.lower())
-    plain = "".join(ch for ch in plain if not unicodedata.combining(ch))
+    plain = unicodedata.normalize("NFD", text.lower())
+    # Solo los acentos del alfabeto latino: en japonés, quitarle la marca a "が"
+    # la vuelve otra letra, y en coreano hay que volver a juntar cada sílaba.
+    plain = unicodedata.normalize("NFC", "".join(ch for ch in plain if not "\u0300" <= ch <= "\u036f"))
     return " ".join(plain.replace("-", " ").replace("_", " ").split())
 
 
@@ -84,6 +86,13 @@ def _mark_ties(rows: list[dict]) -> None:
 
 def _iso(value: datetime | None) -> str | None:
     return None if value is None else value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+# La wallet `w`, ¿oculta sus votos? Toda lectura pública que diga de quién es un
+# voto pasa por aquí (docs/VOTO_OCULTO.md).
+HIDDEN = ("EXISTS (SELECT 1 FROM forum_members hm WHERE hm.chain = w.chain "
+          "AND hm.address = w.address AND hm.votes_hidden)")
+VISIBLE_WALLET = f"CASE WHEN {HIDDEN} THEN NULL ELSE w.address END"
 
 
 class Store:
@@ -159,6 +168,9 @@ class Store:
                     engine.close_due_seasons(conn, self._read_until())
                 self._saved_at[chain] = now
                 self.version += 1  # votos, despedidas o temporadas cerradas: el caché se descarta
+                # La base ya está despierta: una vez por hora como mucho, se borra lo vencido.
+                if due:
+                    housekeeping.sweep(self.pool)
             if cursor is not None:
                 self._cursors[chain] = cursor
             return new
@@ -217,9 +229,11 @@ class Store:
 
     def forget_chain(self) -> None:
         """Olvida todo lo leído de la cadena para volver a leerla desde el
-        inicio. El catálogo no se toca."""
+        inicio. El catálogo no se toca, y los resultados de las temporadas
+        cerradas se guardan antes, en la misma transacción (engine.keep_results)."""
         with self._lock, self.pool.connection() as conn:
             engine.lock(conn)
+            engine.keep_results(conn)
             conn.execute(
                 "TRUNCATE votes, standings, position_history, season_snapshot_rows, "
                 "season_snapshots, chain_votes, cursors RESTART IDENTITY"
@@ -459,7 +473,7 @@ class Store:
             seasons = conn.execute(
                 "SELECT s.number, s.starts_at, s.ends_at, p.hash, p.total_votes, "
                 "       s.cost_unit, s.move_cooldown_seconds, s.max_paid_votes, s.price_scale FROM seasons s "
-                "LEFT JOIN season_snapshots p ON p.season_id = s.id WHERE s.ranking_id = %s ORDER BY s.number",
+                "LEFT JOIN past_results p ON p.season_id = s.id WHERE s.ranking_id = %s ORDER BY s.number",
                 (info["id"],),
             ).fetchall()
         rules = self._rules_of(info, current)
@@ -497,13 +511,35 @@ class Store:
             ],
         }
 
+    def votes_hidden(self, wallet: str, chain: str = "xrpl-testnet") -> bool:
+        """¿El dueño de esta wallet pidió que el sitio no diga cómo vota?"""
+        with self.pool.connection() as conn:
+            return conn.execute(
+                "SELECT EXISTS (SELECT 1 FROM forum_members WHERE chain = %s AND address = %s "
+                "AND votes_hidden) AS hidden", (chain, wallet)).fetchone()["hidden"]
+
+    def public_wallet_status(self, wallet: str, community: str, ranking: str,
+                             chain: str = "xrpl-testnet") -> dict:
+        """Lo que cualquiera puede preguntar de una wallet en un ranking. Con el
+        voto oculto no sale nada: ni cuántos votos lleva ni qué precio le toca,
+        que también lo delataría (docs/VOTO_OCULTO.md)."""
+        if self.votes_hidden(wallet, chain):
+            return {**self._no_status(), "hidden": True}
+        return {**self.wallet_status(wallet, community, ranking, chain), "hidden": False}
+
+    def _no_status(self) -> dict:
+        return {"votes": 0, "paid_votes": 0, "max_paid_votes": self.rules.max_paid_votes,
+                "next_cost_drops": 0, "next_cost_by_candidate": {}, "season": None, "free_vote": None,
+                "by_candidate": []}
+
     def wallet_status(self, wallet: str, community: str, ranking: str,
                       chain: str = "xrpl-testnet") -> dict:
         """Cómo va una wallet en la temporada que corre: cuántos votos lleva,
-        cuánto cuesta el siguiente y dónde está su voto gratis."""
-        empty = {"votes": 0, "paid_votes": 0, "max_paid_votes": self.rules.max_paid_votes,
-                 "next_cost_drops": 0, "next_cost_by_candidate": {}, "season": None, "free_vote": None,
-                 "by_candidate": []}
+        cuánto cuesta el siguiente y dónde está su voto gratis.
+
+        No mira si el voto es oculto: es para su dueño. Hacia afuera se usa
+        `public_wallet_status`."""
+        empty = self._no_status()
         with self.pool.connection() as conn:
             info = self._ranking(conn, community, ranking)
             if info is None:
@@ -517,11 +553,11 @@ class Store:
             if season is None:
                 return empty
             votes = conn.execute(
-                "SELECT v.kind, v.cast_at, n.slug AS candidate FROM votes v "
+                "SELECT v.kind, v.cast_at, v.tx_hash, n.slug AS candidate FROM votes v "
                 "JOIN wallets w ON w.id = v.wallet_id "
                 "JOIN ranking_candidates rc ON rc.id = v.candidate_id JOIN nodes n ON n.id = rc.node_id "
                 "WHERE w.chain = %s AND w.address = %s AND v.season_id = %s "
-                "AND v.accepted AND v.replaced_at IS NULL",
+                "AND v.accepted AND v.replaced_at IS NULL ORDER BY v.cast_at, v.tx_hash",
                 (chain, wallet, season["id"]),
             ).fetchall()
             # Los votos pagados que ya tiene cada candidato (el freno por candidato).
@@ -544,6 +580,8 @@ class Store:
             entry = mine.setdefault(v["candidate"], {"candidate": v["candidate"], "votes": 0, "free": False})
             entry["votes"] += 1
             entry["free"] = entry["free"] or v["kind"] == "free"
+            # El pago de su voto más reciente ahí, para verlo en el explorador.
+            entry["last_tx"] = v["tx_hash"]
         return {
             "votes": len(votes),
             "paid_votes": paid,
@@ -575,8 +613,8 @@ class Store:
         wallet ahí (igual que `wallet_status`) y la tabla del ranking, para que
         la web arme la página "Mis votos" con una sola llamada.
 
-        Reúne por wallet lo que ya es público en la cadena y en cada ranking;
-        no guarda ni revela nada nuevo.
+        Es para su dueño, con sesión (GET /foro/cuenta/votos): el sitio no arma
+        la lista de votos de nadie más (docs/VOTO_OCULTO.md).
         """
         with self.pool.connection() as conn:
             found = conn.execute(
@@ -618,7 +656,7 @@ class Store:
             row = conn.execute(
                 "SELECT v.accepted, v.reason, v.kind, v.vote_number, v.cost, v.cast_at, "
                 "       v.moved_from_tx IS NOT NULL AS moved, cv.amount, cv.community, cv.ranking, "
-                "       cv.candidate, w.address AS wallet, s.number AS season, "
+                f"       cv.candidate, {VISIBLE_WALLET} AS wallet, s.number AS season, "
                 "       st.position, st.votes AS candidate_votes, pn.slug AS moved_from, "
                 # El lugar que se muestra: con los mismos votos, el mismo (1, 1, 3).
                 "       (SELECT count(*) + 1 FROM standings o WHERE o.season_id = st.season_id "
@@ -668,11 +706,12 @@ class Store:
 
         `in_force` es falso en un voto gratis que después se movió a otro
         candidato; `moved` es verdadero en el voto que llegó por un cambio.
+        `wallet` va vacía si su dueño oculta sus votos.
         """
         with self.pool.connection() as conn:
             rows = conn.execute(
                 "SELECT v.cast_at, v.chain, c.slug AS community, r.slug AS ranking, n.slug AS candidate, "
-                "       w.address AS wallet, v.kind, v.moved_from_tx IS NOT NULL AS moved, "
+                f"       {VISIBLE_WALLET} AS wallet, v.kind, v.moved_from_tx IS NOT NULL AS moved, "
                 "       v.replaced_at IS NULL AS in_force "
                 "FROM votes v JOIN wallets w ON w.id = v.wallet_id "
                 "JOIN rankings r ON r.id = v.ranking_id JOIN nodes c ON c.id = r.community_id "
@@ -686,7 +725,8 @@ class Store:
 
     def history(self, community: str, ranking: str, season: int | None = None) -> dict | None:
         """La historia de posiciones de una temporada: una fila cada vez que
-        un miembro cambió de posición o de votos."""
+        un miembro cambió de posición o de votos. `tx_hash` es el pago que lo
+        movió; va vacío si su dueño oculta sus votos, porque lleva a su wallet."""
         with self.pool.connection() as conn:
             info = self._ranking(conn, community, ranking)
             if info is None:
@@ -695,7 +735,10 @@ class Store:
             if current is None:
                 return {"season": None, "changes": []}
             rows = conn.execute(
-                "SELECT h.at, n.slug AS candidate, h.position, h.votes, h.chain, h.tx_hash "
+                "SELECT h.at, n.slug AS candidate, h.position, h.votes, h.chain, "
+                "       CASE WHEN EXISTS (SELECT 1 FROM chain_votes cv JOIN wallets w ON w.id = cv.wallet_id "
+                f"                        WHERE cv.chain = h.chain AND cv.tx_hash = h.tx_hash AND {HIDDEN}) "
+                "            THEN NULL ELSE h.tx_hash END AS tx_hash "
                 "FROM position_history h JOIN ranking_candidates rc ON rc.id = h.candidate_id "
                 "JOIN nodes n ON n.id = rc.node_id WHERE h.season_id = %s ORDER BY h.at, h.id",
                 (current["id"],),
@@ -724,14 +767,67 @@ class Store:
             ).fetchall()
         return {"nodes": nodes, "rankings": rankings, "edges": edges}
 
+    def everyone(self) -> dict:
+        """Todos los candidatos con los votos que tienen hoy en su ranking.
+
+        Es para la cinta de todos (docs/CINTA_DE_TODOS.md), que solo se mira:
+        la web los ordena por la parte de los votos de su ranking. Aquí no se
+        cuenta nada distinto, son los mismos votos de `ranking()`.
+
+        Una vez por ranking: sin las dimensiones (repetirían a los mismos), sin
+        los hermanos por región (van sumados en el que los agrupa) y sin el
+        ranking general, que ordena temas.
+        """
+        gc = paradigma.GENERAL_COMMUNITY
+        with self.pool.connection() as conn:
+            rankings = conn.execute(
+                "SELECT r.id, c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, "
+                "       r.title, cur.id AS season_id, "
+                "       EXISTS (SELECT 1 FROM rankings h WHERE h.group_ranking_id = r.id) AS is_group "
+                "FROM rankings r JOIN nodes c ON c.id = r.community_id "
+                "LEFT JOIN LATERAL (SELECT s.id FROM seasons s WHERE s.ranking_id = r.id "
+                "     AND s.starts_at <= now() ORDER BY s.starts_at DESC LIMIT 1) cur ON true "
+                "WHERE r.status <> 'archived' AND r.general_ranking_id IS NULL "
+                "  AND r.group_ranking_id IS NULL AND c.slug <> %s ORDER BY c.slug, r.slug",
+                (gc,),
+            ).fetchall()
+            rows = conn.execute(
+                "SELECT s.id AS season_id, n.slug::text AS candidate, n.name, st.votes "
+                "FROM seasons s CROSS JOIN LATERAL "
+                "     season_standings_at(s.id, LEAST(now(), COALESCE(s.ends_at, 'infinity'::timestamptz))) st "
+                "JOIN nodes n ON n.id = st.node_id WHERE s.id = ANY(%s) ORDER BY s.id, st.position",
+                ([r["season_id"] for r in rankings if r["season_id"] is not None and not r["is_group"]],),
+            ).fetchall()
+            by_season: dict[int, list[dict]] = {}
+            for r in rows:
+                by_season.setdefault(r["season_id"], []).append(r)
+            out = []
+            for r in rankings:
+                own = self._group_rows(conn, r["id"], "today") if r["is_group"] else by_season.get(r["season_id"], [])
+                out.append({
+                    "community": r["community"], "community_name": r["community_name"], "ranking": r["ranking"],
+                    "title": r["title"],
+                    "candidates": [{"candidate": c["candidate"], "name": c["name"], "votes": _num(c["votes"])} for c in own],
+                })
+        return {"rankings": [r for r in out if r["candidates"]]}
+
     # ---- Explorador: buscador, tendencias y radar ----
 
-    def search(self, query: str, limit: int = 20) -> dict:
+    def search(self, query: str, limit: int = 20, ids: Iterable[str] = ()) -> dict:
         """Busca rankings, candidatos y el resto de la red por nombre o slug.
 
         No distingue mayúsculas, acentos ni guiones. Lo que empieza con el
         texto buscado sale primero.
+
+        `ids` ("node:12", "ranking:3") son cosas que la web ya encontró por su
+        cuenta, en otro idioma o con un error de dedo (docs/BUSQUEDA.md): se
+        suma su ficha, con su lugar y sus votos. Van antes que lo demás.
         """
+        wanted: dict[str, list[int]] = {"node": [], "ranking": []}
+        for item in ids:
+            kind, _, number = item.partition(":")
+            if kind in wanted and number.isascii() and number.isdigit() and len(number) <= 18:
+                wanted[kind].append(int(number))
         text = fold(query)
         empty = {"query": query, "rankings": [], "candidates": [], "nodes": []}
         if not text:
@@ -747,22 +843,22 @@ class Store:
                 "LEFT JOIN nodes d ON d.id = r.dimension_id "
                 "LEFT JOIN nodes rg ON rg.id = r.region_id "
                 "LEFT JOIN rankings gr ON gr.id = r.group_ranking_id "
-                "WHERE r.status <> 'archived' AND ("
+                "WHERE r.status <> 'archived' AND (r.id = ANY(%(ids)s::bigint[]) OR "
                 "   vr_fold(r.title) LIKE %(p)s OR vr_fold(r.slug) LIKE %(p)s "
                 "   OR vr_fold(c.name) LIKE %(p)s OR vr_fold(c.slug) LIKE %(p)s "
                 "   OR vr_fold(d.name) LIKE %(p)s OR vr_fold(r.description) LIKE %(p)s "
                 "   OR vr_fold(rg.name) LIKE %(p)s) "
-                "ORDER BY (vr_fold(r.title) LIKE %(x)s OR vr_fold(r.slug) LIKE %(x)s) DESC, "
+                "ORDER BY r.id = ANY(%(ids)s::bigint[]) DESC, (vr_fold(r.title) LIKE %(x)s OR vr_fold(r.slug) LIKE %(x)s) DESC, "
                 "         r.general_ranking_id IS NOT NULL, c.slug, r.slug LIMIT %(n)s",
-                {"p": pattern, "x": prefix, "n": limit},
+                {"p": pattern, "x": prefix, "n": max(limit, len(wanted["ranking"])), "ids": wanted["ranking"]},
             ).fetchall()
             nodes = conn.execute(
                 "SELECT n.id, n.kind::text AS kind, k.name AS kind_name, n.slug::text AS slug, n.name "
                 "FROM nodes n JOIN node_kinds k ON k.slug = n.kind "
-                "WHERE n.retired_at IS NULL AND (vr_fold(n.name) LIKE %(p)s OR vr_fold(n.slug) LIKE %(p)s) "
-                "ORDER BY (vr_fold(n.name) LIKE %(x)s OR vr_fold(n.slug) LIKE %(x)s) DESC, "
+                "WHERE n.retired_at IS NULL AND (n.id = ANY(%(ids)s::bigint[]) OR vr_fold(n.name) LIKE %(p)s OR vr_fold(n.slug) LIKE %(p)s) "
+                "ORDER BY n.id = ANY(%(ids)s::bigint[]) DESC, (vr_fold(n.name) LIKE %(x)s OR vr_fold(n.slug) LIKE %(x)s) DESC, "
                 "         n.kind = 'candidato' DESC, n.name LIMIT %(n)s",
-                {"p": pattern, "x": prefix, "n": limit},
+                {"p": pattern, "x": prefix, "n": max(limit, len(wanted["node"])), "ids": wanted["node"]},
             ).fetchall()
             ids = [n["id"] for n in nodes]
             # Dónde compite cada nodo encontrado y en qué lugar va hoy.

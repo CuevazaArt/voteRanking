@@ -9,6 +9,7 @@ Los tres borradores legales que pedían un contacto ya apuntan aquí: privacidad
 ## 1. Qué ve la persona
 
 1. En el pie de todas las páginas hay un enlace, **Contacto**, que lleva a `/contacto` (en los seis idiomas).
+   La página dice arriba que no hace falta wallet ni cuenta (lo mismo dice Ayuda al mandar a este formulario).
 2. Elige sobre qué escribe: **Mis datos**, **Retirar un contenido**, **Prensa y colaboraciones**, **Algo no funciona** u **Otro asunto**. Cada motivo explica en una línea para qué sirve.
 3. Escribe su nombre, su correo (solo para responderle; no se publica) y el mensaje. Si pide un retiro, dice también qué contenido: su enlace, o el ranking y el candidato.
 4. Marca una casilla: confirma que lo que escribe es verdadero y que es un asunto real.
@@ -39,6 +40,7 @@ Todos los números son provisionales, como el resto del paradigma: están en `Co
 En la tabla `contact_messages` (migración `0008_contacto.sql`): folio, motivo, nombre, correo, contenido señalado, mensaje, idioma de la página, fecha y estado.
 
 - **No se guarda la dirección de internet.** Solo una huella que cambia cada día y que sirve para contar los envíos; con ella no se puede seguir a nadie de un día a otro.
+- **La huella no se puede deshacer.** Desde el 21 de diciembre de 2026 lleva una sal al azar de ese día (`huella.py`, tabla `daily_salts`), que se borra a los dos días como mucho. Antes, quien tuviera la llave del servidor podía probar todas las direcciones hasta dar con la buena; las huellas guardadas antes de ese cambio siguen teniendo ese límite.
 - Los mensajes **nunca** entran al registro público de moderación.
 - La tabla `contact_tickets` guarda los boletos ya usados durante un día, para que no sirvan dos veces.
 - **Pendiente con abogado:** cuánto tiempo se conservan los mensajes. Hoy no se borran solos.

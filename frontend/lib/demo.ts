@@ -16,6 +16,7 @@ import type {
   History,
   Home,
   Network,
+  PastVotes,
   Radar,
   RankingInfo,
   RankingRow,
@@ -379,4 +380,17 @@ export function demoTimeline(): TimelineVote[] {
       close_time: v.at, community: r.community, ranking: r.ranking, candidate: v.candidate, wallet: v.wallet,
     })),
   ).sort((a, b) => b.close_time - a.close_time);
+}
+
+/** El histórico de ejemplo: el sitio está en su primera temporada, así que
+ * todavía no hay resultados finales, igual que en el sitio de verdad. */
+export function demoPastVotes(_query = ""): PastVotes {
+  const abiertos = [...RANKINGS, GENERAL];
+  return {
+    periods: [], period: null, communities: [], results: [], total: 0, limit: 0, offset: 0, archived: [],
+    running: {
+      number: 1, starts_at: SEASONS[0][0], ends_at: SEASONS[0][1], rankings: abiertos.length,
+      votes: abiertos.reduce((suma, r) => suma + votesOf(r).length, 0),
+    },
+  };
 }

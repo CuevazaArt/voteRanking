@@ -89,8 +89,8 @@ def test_wallet_status_says_where_each_vote_is(store, magos):
     status = store.wallet_status("w1", "wizards", "most-powerful")
     assert (status["votes"], status["paid_votes"], status["next_cost_drops"]) == (3, 2, 9000)
     assert status["by_candidate"] == [
-        {"candidate": "gandalf", "votes": 2, "free": False},
-        {"candidate": "dumbledore", "votes": 1, "free": True},
+        {"candidate": "gandalf", "votes": 2, "free": False, "last_tx": "C"},  # el más reciente de los dos
+        {"candidate": "dumbledore", "votes": 1, "free": True, "last_tx": "D"},
     ]
     assert status["free_vote"]["candidate"] == "dumbledore"
     assert status["free_vote"]["can_move_at"] - status["free_vote"]["cast_at"] == status["move_cooldown_seconds"]

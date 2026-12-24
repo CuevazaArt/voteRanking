@@ -17,7 +17,7 @@ export const ES: TextosLegales = {
       + "consejo legal. Debe revisarlo un abogado de la jurisdicción donde opere el proyecto antes de "
       + "publicarse como definitivo, así que puede cambiar.",
     traduccion: "",
-    fecha: "Borrador del 17 de diciembre de 2026.",
+    fecha: "Borrador del 22 de diciembre de 2026.",
   },
 
   soporte: {
@@ -72,7 +72,7 @@ export const ES: TextosLegales = {
       {
         titulo: "Escríbenos",
         parrafos: [
-          "Para lo que necesite al equipo, usa el {contacto:formulario de contacto}. Elige el motivo que más se parezca:",
+          "Para lo que necesite al equipo, usa el {contacto:formulario de contacto}. No hace falta wallet ni cuenta. Elige el motivo que más se parezca:",
         ],
         puntos: [
           "{motivoFalla}: si algo del sitio no funciona.",
@@ -131,12 +131,12 @@ export const ES: TextosLegales = {
         ],
       },
       {
-        titulo: "4. Voto gratis y reglas",
+        titulo: "4. Tu voto, Empujones y reglas",
         parrafos: [],
         puntos: [
-          "Cada wallet tiene un voto gratis por ranking y por temporada; los votos adicionales cuestan drops según la tabla publicada.",
+          "Cada wallet tiene un voto por ranking y por temporada, llamado «Tu voto». No tiene precio más allá del monto y la comisión mínimos de la propia red. Los votos adicionales, llamados «Empujones», cuestan drops según la tabla publicada.",
           "Las reglas de costo pueden cambiar entre temporadas; los cambios se anunciarán antes de aplicarse.",
-          "Los votos pagados cuestan el mayor de dos precios: uno sube con cada voto pagado de tu wallet y el otro con los votos pagados que el candidato ya tiene en la temporada, de cualquier wallet. La escala queda fija al abrirse cada temporada.",
+          "Los Empujones cuestan el mayor de dos precios: uno sube con cada Empujón de tu wallet y el otro con los Empujones que el candidato ya tiene en la temporada, de cualquier wallet. La escala queda fija al abrirse cada temporada.",
           "Juego limpio: gastar mucho desde tu propia wallet está permitido, a un precio que sigue subiendo. Fingir ser muchas personas no: se prohíben las granjas de wallets, los bots, las cuentas falsas y los votos repartidos entre wallets que controla una misma persona o grupo, igual que los ataques a la plataforma y la explotación de fallos.",
           "Pena por fingir ser muchos: una advertencia a cada wallet involucrada y después la expulsión, sin segunda oportunidad. Las wallets expulsadas pierden sus votos y el acceso al foro, quedan marcadas en público como sancionadas, y la cuenta que las fondeó puede entrar en la lista negra. Si crees que una wallet se marcó por error, avísanos desde el {contacto:formulario de contacto}.",
         ],
@@ -312,6 +312,9 @@ export const ES: TextosLegales = {
           + "pide cada visitante se guarda una huella que cambia cada día, no tu dirección de internet. Si retiras tu mensaje, también se "
           + "borran sus traducciones guardadas.",
           "{b:Datos técnicos mínimos} para operar el sitio (por ejemplo, registros del servidor), conservados el tiempo necesario.",
+          "{b:Reportes de un toque}: al tocar Reportar guardamos qué reportaste, la página, la hora y el idioma de la página. Si tu cuenta está abierta, "
+          + "también tu wallet; si no, una huella que cambia cada día, nunca tu dirección de internet. Solo lo ve el equipo. "
+          + "Se borra a los 30 días, un plazo que un abogado aún debe revisar.",
           "{b:Visitas, solo si dices que sí}: si aceptas la medición en el aviso del sitio, contamos qué páginas abres y cuándo conectas una wallet, empiezas, firmas o terminas un voto (y en qué paso falla un voto), comentas, compartes o envías un mensaje de contacto, junto con el idioma de la página y si llegaste por la invitación de la alpha. Tu navegador elige un código al azar y guardamos solo una huella firmada de él, nunca tu dirección de internet. No usamos servicios de análisis de fuera. Se borra a los 90 días, y puedes parar y borrarlo cuando quieras en esta página. Si tu navegador pide a los sitios que no te rastreen, no contamos nada.",
         ],
       },

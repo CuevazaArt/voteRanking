@@ -13,7 +13,7 @@ export const EN: TextosLegales = {
       + "A lawyer in the jurisdiction where the project operates must review it before it is published as final, "
       + "so it may change.",
     traduccion: "This text was translated from Spanish, and the translation is a draft too.",
-    fecha: "Draft of December 17, 2026.",
+    fecha: "Draft of December 22, 2026.",
   },
 
   soporte: {
@@ -65,7 +65,7 @@ export const EN: TextosLegales = {
       },
       {
         titulo: "Write to us",
-        parrafos: ["For anything that needs the team, use the {contacto:contact form}. Pick the reason that fits best:"],
+        parrafos: ["For anything that needs the team, use the {contacto:contact form}. No wallet or account needed. Pick the reason that fits best:"],
         puntos: [
           "{motivoFalla}: if something on the site isn't working.",
           "{motivoDatos}: to ask for access to, correction of, or deletion of your data.",
@@ -123,12 +123,12 @@ export const EN: TextosLegales = {
         ],
       },
       {
-        titulo: "4. Free vote and rules",
+        titulo: "4. Your vote, Boosts, and rules",
         parrafos: [],
         puntos: [
-          "Each wallet has one free vote per ranking and per season; additional votes cost drops according to the published table.",
+          "Each wallet has one vote per ranking and per season, called “Your vote”. It has no price beyond the network's own minimum amount and fee. Additional votes, called “Boosts”, cost drops according to the published table.",
           "The cost rules may change between seasons; changes will be announced before they apply.",
-          "Paid votes cost the higher of two prices: one rises with each paid vote from your wallet, the other with the paid votes the candidate already has that season, from any wallet. The scale is fixed when each season opens.",
+          "Boosts cost the higher of two prices: one rises with each Boost from your wallet, the other with the Boosts the candidate already has that season, from any wallet. The scale is fixed when each season opens.",
           "Fair play: spending a lot from your own wallet is allowed, at a price that keeps rising. Pretending to be many people is not: wallet farms, bots, fake accounts, and votes spread across wallets controlled by the same person or group are prohibited, as are attacks on the platform and exploiting bugs.",
           "Penalty for pretending to be many: one warning to every wallet involved, then a ban with no second chance. Banned wallets lose their votes and their access to the forum, are publicly marked as sanctioned, and the account that funded them can be blacklisted. If you think a wallet was flagged by mistake, tell us through the {contacto:contact form}.",
         ],
@@ -304,6 +304,9 @@ export const EN: TextosLegales = {
           + "each visitor requests, a fingerprint that changes every day is stored, not your internet address. If you take your message down, "
           + "its stored translations are deleted too.",
           "{b:Minimal technical data} to run the site (for example, server logs), kept for as long as needed.",
+          "{b:One-tap reports}: when you tap Report, we store what you reported, the page, the time, and the page's language. If your account is open, "
+          + "we store your wallet too; if not, a fingerprint that changes every day, never your internet address. Only the team sees it. "
+          + "It is deleted after 30 days, a period still under legal review.",
           "{b:Visits, only if you say yes}: if you accept measurement in the site's notice, we count which pages you open and when you connect a wallet, start, sign or finish a vote (and at which step a vote fails), comment, share, or send a contact message, along with the page's language and whether you came through the alpha invitation. Your browser picks a random code, and we store only a signed fingerprint of it, never your internet address. We don't use outside analytics services. It is deleted after 90 days, and you can stop and delete it at any time on this page. If your browser asks sites not to track you, we count nothing.",
         ],
       },

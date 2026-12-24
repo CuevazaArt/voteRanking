@@ -10,6 +10,15 @@ import { visitante } from "./contacto.ts";
 /** Tamaño máximo del cuerpo de una escritura. */
 export const MAX_CUERPO = 64 * 1024;
 
+/** Tamaño máximo de una imagen de fan (docs/IMAGENES.md). Vercel no deja pasar más de 4.5 MB. */
+export const MAX_IMAGEN = 4 * 1024 * 1024;
+
+/** ¿Esta ruta recibe un archivo de imagen en lugar de texto? */
+export const recibeImagen = (ruta: string) => ruta === "account/photo" || /^posts\/\d+\/image$/.test(ruta);
+
+/** ¿Esta ruta contesta con un archivo de imagen? */
+export const entregaImagen = (ruta: string) => /^images\/\d+\/file$/.test(ruta);
+
 type Cabeceras = { get(nombre: string): string | null };
 
 /** Las cabeceras de identificación para una escritura que va al lector. */
@@ -23,7 +32,7 @@ export function cabecerasDelPuente(llave: string | undefined, cabeceras: Cabecer
 }
 
 /** Si la escritura anuncia un cuerpo demasiado grande, se rechaza antes de leerlo. */
-export function cuerpoAnunciadoDemasiadoGrande(cabeceras: Cabeceras): boolean {
+export function cuerpoAnunciadoDemasiadoGrande(cabeceras: Cabeceras, tope = MAX_CUERPO): boolean {
   const largo = Number(cabeceras.get("content-length") ?? "");
-  return Number.isFinite(largo) && largo > MAX_CUERPO;
+  return Number.isFinite(largo) && largo > tope;
 }

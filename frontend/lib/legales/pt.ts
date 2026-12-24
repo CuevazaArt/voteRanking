@@ -14,7 +14,7 @@ export const PT: TextosLegales = {
       + "aconselhamento jurídico. Ele precisa ser revisado por um advogado da jurisdição onde o projeto operar antes "
       + "de ser publicado como definitivo, então pode mudar.",
     traduccion: "Este texto foi traduzido do espanhol, e a tradução também é um rascunho.",
-    fecha: "Rascunho de 17 de dezembro de 2026.",
+    fecha: "Rascunho de 22 de dezembro de 2026.",
   },
 
   soporte: {
@@ -69,7 +69,7 @@ export const PT: TextosLegales = {
       {
         titulo: "Fale com a gente",
         parrafos: [
-          "Para o que precisar da equipe, use o {contacto:formulário de contato}. Escolha o motivo mais parecido:",
+          "Para o que precisar da equipe, use o {contacto:formulário de contato}. Não precisa de carteira nem de conta. Escolha o motivo mais parecido:",
         ],
         puntos: [
           "{motivoFalla}: se alguma coisa do site não funciona.",
@@ -128,12 +128,12 @@ export const PT: TextosLegales = {
         ],
       },
       {
-        titulo: "4. Voto grátis e regras",
+        titulo: "4. Seu voto, Empurrões e regras",
         parrafos: [],
         puntos: [
-          "Cada carteira tem um voto grátis por ranking e por temporada; os votos adicionais custam drops conforme a tabela publicada.",
+          "Cada carteira tem um voto por ranking e por temporada, chamado “Seu voto”. Ele não tem preço além do valor e da taxa mínimos da própria rede. Os votos adicionais, chamados “Empurrões”, custam drops conforme a tabela publicada.",
           "As regras de custo podem mudar entre temporadas; as mudanças serão anunciadas antes de entrarem em vigor.",
-          "Os votos pagos custam o maior de dois preços: um sobe a cada voto pago da sua carteira e o outro com os votos pagos que o candidato já tem na temporada, de qualquer carteira. A escala fica fixa quando cada temporada abre.",
+          "Os Empurrões custam o maior de dois preços: um sobe a cada Empurrão da sua carteira e o outro com os Empurrões que o candidato já tem na temporada, de qualquer carteira. A escala fica fixa quando cada temporada abre.",
           "Jogo limpo: gastar muito da sua própria carteira é permitido, a um preço que continua subindo. Fingir ser muitas pessoas não é: são proibidas as fazendas de carteiras, os bots, as contas falsas e os votos divididos entre carteiras controladas pela mesma pessoa ou grupo, assim como os ataques à plataforma e a exploração de falhas.",
           "Pena por fingir ser muitos: um aviso a cada carteira envolvida e depois a expulsão, sem segunda chance. As carteiras expulsas perdem os votos e o acesso ao fórum, ficam marcadas publicamente como sancionadas, e a conta que as financiou pode entrar na lista negra. Se você acha que uma carteira foi marcada por engano, avise pelo {contacto:formulário de contato}.",
         ],
@@ -309,6 +309,9 @@ export const PT: TextosLegales = {
           + "traduções cada visitante pede, é guardada uma marca que muda todo dia, não o seu endereço de internet. Se você remover "
           + "sua mensagem, as traduções guardadas dela também são apagadas.",
           "{b:Dados técnicos mínimos} para operar o site (por exemplo, registros do servidor), guardados pelo tempo necessário.",
+          "{b:Denúncias de um toque}: quando você toca em Denunciar, guardamos o que foi denunciado, a página, a hora e o idioma da página. Se a sua conta está aberta, "
+          + "guardamos também a sua carteira; se não, uma impressão que muda todo dia, nunca o seu endereço de internet. Só a equipe vê. "
+          + "Tudo é apagado depois de 30 dias, um prazo que um advogado ainda precisa revisar.",
           "{b:Visitas, só se você disser sim}: se você aceitar a medição no aviso do site, contamos quais páginas você abre e quando conecta uma carteira, começa, assina ou conclui um voto (e em que passo um voto falha), comenta, compartilha ou envia uma mensagem de contato, junto com o idioma da página e se você chegou pelo convite da alpha. Seu navegador escolhe um código aleatório e guardamos só uma impressão assinada dele, nunca seu endereço de internet. Não usamos serviços de análise de fora. É apagado depois de 90 dias, e você pode parar e apagar quando quiser nesta página. Se seu navegador pede aos sites que não rastreiem você, não contamos nada.",
         ],
       },

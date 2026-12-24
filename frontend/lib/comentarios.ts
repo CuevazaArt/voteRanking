@@ -5,7 +5,7 @@
 // hereda la sesión con la wallet, los reportes, ocultar sin borrar, retirar
 // lo propio y el botón Traducir.
 
-import type { Post } from "./forum.ts";
+import type { Candidato, Post } from "./forum.ts";
 
 export type Comentario = Post;
 
@@ -26,6 +26,10 @@ export type PaginaDeComentarios = {
   /** Hay comentarios más viejos que pedir. */
   more: boolean;
   max_length: number;
+  /** El lector sabe guardar a quién contesta cada comentario (migración 0020). */
+  replies?: boolean;
+  /** De quiénes se puede ser favorito aquí (migración 0022). */
+  candidates?: Candidato[];
 };
 
 /** Un comentario público, para su página de compartir y su imagen. */

@@ -4,7 +4,7 @@
 
 ## Qué es secreto hoy
 
-Dos: **`DATABASE_URL`**, la conexión a Neon que usa el lector en Render, y **`VR_BRIDGE_KEY`**, la llave que comparten el puente de la web y el lector (docs/SEGURIDAD_LECTOR.md). Todo lo demás es configuración pública o de prueba:
+Hoy dos: **`DATABASE_URL`**, la conexión a Neon que usa el lector en Render, y **`VR_BRIDGE_KEY`**, la llave que comparten el puente de la web y el lector (docs/SEGURIDAD_LECTOR.md). Todo lo demás es configuración pública o de prueba:
 
 | Variable | ¿Secreto? | Dónde vive |
 |---|---|---|
@@ -13,6 +13,9 @@ Dos: **`DATABASE_URL`**, la conexión a Neon que usa el lector en Render, y **`V
 | `VR_PROJECT_ACCOUNT`, `VR_ADMIN_WALLETS` | No: direcciones públicas | Render |
 | `VR_XRPL_URL`, `VR_CHAINS`, `VR_COST_UNIT_DROPS` y demás `VR_*` | No: reglas y ajustes | `render.yaml` |
 | `NEXT_PUBLIC_XAMAN_API_KEY` | No: pública por diseño, va en el navegador | Vercel |
+| `VR_XAMAN_API_KEY` | No: el mismo valor de la fila anterior | Render (docs/CUENTA.md) |
+| `VR_R2_CLAVE_ID`, `VR_R2_CLAVE_SECRETA` | **Sí**, cuando existan | Bitwarden → Render, para encender las imágenes ([GUIA_IMAGENES.md](GUIA_IMAGENES.md)) |
+| `VR_IMAGENES*`, `VR_R2_CUENTA`, `VR_R2_CUBO_*` | No: ajustes | Render |
 | `NEXT_PUBLIC_INDEXER_URL`, `NEXT_PUBLIC_SITE_URL`, `INDEXER_URL` | No: direcciones | Vercel |
 | `TEST_DATABASE_URL` | No: base desechable de las pruebas | `.github/workflows/ci.yml` |
 

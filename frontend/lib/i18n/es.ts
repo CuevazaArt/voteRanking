@@ -19,11 +19,18 @@ const dias = (n: number) => cuenta(n, "día", "días");
 const horas = (n: number) => cuenta(n, "hora", "horas");
 const minutos = (n: number) => cuenta(n, "minuto", "minutos");
 const segundos = (n: number) => cuenta(n, "segundo", "segundos");
+/** "1 paso", "2 pasos". */
+const pasos = (n: number) => `${numero(n)} ${n === 1 ? "paso" : "pasos"}`;
+/** "El gatito" dentro de una frase: "el gatito". */
+/** "a", "a y b", "a, b y c". */
+const enumerar = (partes: string[]) =>
+  (partes.length < 2 ? partes.join("") : `${partes.slice(0, -1).join(", ")} y ${partes[partes.length - 1]}`);
+const minuscula = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const SITIO = {
   nombre: "voteRanking",
-  lema: "La premiación que nunca termina",
+  lema: "Ordena lo que amas. Entre todos, en vivo.",
   /** El título de la pestaña del navegador en la portada. */
-  titulo: "voteRanking: la premiación que nunca termina",
+  titulo: "voteRanking: Ordena lo que amas. Entre todos, en vivo.",
   descripcion:
     "Rankings votados por sus fans: públicos, abiertos y para siempre. "
     + "Elige el orden de lo que amas; cada voto queda escrito en XRPL.",
@@ -71,6 +78,25 @@ export const ES = {
     utc: (fecha: string, local: string | null) => (local ? `${fecha} (UTC; en tu hora: ${local})` : `${fecha} (UTC)`),
   },
 
+  /** La cuenta regresiva al cierre de la temporada (components/CierreDeTemporada.tsx). */
+  cierre: {
+    /** Mientras el navegador dice la hora. */
+    temporada: (n: number) => `Temporada ${n} en marcha`,
+    /** `tiempo` llega ya escrito: "69 días", "6 días y 23 horas". */
+    faltan: (n: number, tiempo: string) => `La temporada ${n} cierra en ${tiempo}`,
+    /** Junta las dos medidas de `tiempo`. */
+    y: (a: string, b: string) => `${a} y ${b}`,
+    /** Con la fecha exacta ya escrita, en UTC y en la hora de quien visita. */
+    fecha: (fecha: string) => `Cierra el ${fecha}`,
+    cerrada: (n: number) => `La temporada ${n} ya cerró. Gracias por cada voto.`,
+    teEspera: "Tu voto todavía te espera.",
+    /** En la última hora. */
+    margen: "Tu voto cuenta a la hora en que la red lo confirma: date unos minutos de margen.",
+    /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
+    porVotar: (n: number) => (n === 1 ? "1 ranking todavía espera tu voto." : `${numero(n)} rankings todavía esperan tu voto.`),
+    elegir: "Elige uno",
+  },
+
   cabecera: {
     saltar: "Saltar al contenido",
     inicio: "voteRanking, inicio",
@@ -79,9 +105,9 @@ export const ES = {
     navegacion: {
       tendencias: "Tendencias",
       rankings: "Rankings",
-      red: "La red",
+      red: "La Galaxia",
       buscar: "Buscar",
-      foro: "Foro",
+      foro: "Sala del jurado",
       guia: "Guía de wallet",
     },
     sonido: "Sonido",
@@ -150,14 +176,47 @@ export const ES = {
         + "a la vista de todos. Para explorar no necesitas wallet; solo para votar.",
     },
 
-    /**
-     * El aviso de temporada. `dias` son los días que faltan para el cierre
-     * (0 = cierra hoy) y `cierre` es el último día, ya escrito ("28 feb 2027").
-     */
-    temporada: (temporada: number, cierre: string, faltan: number) => {
-      if (faltan <= 0) return `La temporada ${temporada} cierra hoy. Es el último día para votar.`;
-      const falta = faltan === 1 ? "Queda 1 día" : `Quedan ${numero(faltan)} días`;
-      return `Temporada ${temporada} en marcha, hasta el ${cierre}. ${falta} para votar.`;
+    /** La bienvenida (docs/BIENVENIDA.md): por qué votar, cómo se vota y dónde vive el sitio. */
+    bienvenida: {
+      etiqueta: "¿Primera vez aquí?",
+      titulo: "Tu voto mueve la lista. Todos la ven moverse.",
+      entrada: "voteRanking ordena lo que amas, en vivo, con los votos de todos.",
+      ocultar: "Ocultar la bienvenida",
+      mostrar: "Cómo funciona voteRanking",
+      /** El dibujo: alguien vota en su celular y la barra de su favorito crece. */
+      escena: {
+        /** Lo que se ve en el dibujo, para quien no lo ve. */
+        descripcion: "Un dibujo: en un celular, alguien vota por el ajolote. Su barra crece y queda a un voto del primer lugar.",
+        votar: "Votar",
+        tuVoto: "Tu voto: 1",
+        aUno: "¡A 1 voto de la cima!",
+      },
+      pasos: {
+        titulo: "En tres pasos",
+        lista: [
+          { titulo: "Elige", texto: "Escoge a tu favorito en cualquier ranking." },
+          { titulo: "Vota", texto: "Di «fui yo» con una app en tu celular." },
+          { titulo: "Mira", texto: "La barra crece y toda la lista se reacomoda." },
+        ],
+      },
+      donde: {
+        titulo: "¿Dónde vive?",
+        texto: "En una página web: puedes mirar todo sin cuenta. Cada voto queda escrito en un cuaderno público que cualquiera puede abrir y contar.",
+      },
+      razones: {
+        titulo: "¿Por qué participar?",
+        lista: [
+          { titulo: "Cuenta", texto: "Un voto puede voltear una carrera cerrada." },
+          { titulo: "Se puede comprobar", texto: "Cada voto queda escrito en XRP Ledger. Hoy, en su red de prueba." },
+          { titulo: "Te llevas algo", texto: "Cada voto construye una pieza de tu estantería." },
+          { titulo: "Es una fiesta", texto: "Cada voto enciende luces y música." },
+        ],
+      },
+      elegir: "Elige a tu favorito",
+      wallet: "Prepara tu wallet",
+      /** La elección guardada sin wallet (lib/eleccion.ts). `{nombre}` llega como pieza. */
+      enEspera: (ranking: string) => `Tu elección en ${ranking} es {nombre}. Todavía no cuenta.`,
+      hacerContar: "Hacer que cuente",
     },
 
     granRanking: {
@@ -245,7 +304,7 @@ export const ES = {
           ? `${votos(enTemporada)} esta temporada`
           : `${votos(enTemporada)} esta temporada, ${numero(enTotal)} en total`,
       dimensiones: (ranking: string) => `Dimensiones de ${ranking}`,
-      red: "Explorar la red completa",
+      red: "Explorar La Galaxia",
     },
 
     pulso: {
@@ -258,7 +317,7 @@ export const ES = {
       titulo: "Prueba la fiesta",
       texto:
         "Así se ve y así suena un voto confirmado. El sonido empieza apagado: se enciende con el botón de "
-        + "la cabecera. Con las animaciones en pausa no cae papel picado.",
+        + "la cabecera. Con las animaciones en pausa no cae confeti.",
       celebrar: "Celebrar un voto",
       celebrarFuerte: "Celebrar un voto fuerte",
       sonidosDeInterfaz: "Sonidos de la interfaz",
@@ -273,10 +332,10 @@ export const ES = {
     fuerte: "Valores provisionales:",
     /** `espera` llega ya escrita ("7 días"). */
     nota: (meses: number, espera: string, diasParaPostular: number) =>
-      `temporadas de ${meses} meses, ${espera} de espera para mover tu voto gratis y una ronda de `
+      `temporadas de ${meses} meses, ${espera} de espera para mover tu voto y una ronda de `
       + `candidatos nuevos al inicio de cada temporada, con ${diasParaPostular} días para postular.`,
-    tope: (n: number) => `Hasta ${n} votos pagados por wallet en cada temporada.`,
-    freno: "Los votos pagados también suben de precio conforme un candidato junta votos pagados en la temporada.",
+    tope: (n: number) => `Hasta ${n} Empujones por wallet en cada temporada.`,
+    freno: "Los Empujones también suben de precio conforme un candidato junta Empujones en la temporada.",
     cierre: "Se ajustarán con la experiencia.",
   },
 
@@ -290,13 +349,13 @@ export const ES = {
   ranking: {
     /** De qué está hecho cada voto (lib/composicion.ts): gratis contra pagados, y fans. */
     composicion: {
-      gratis: "Votos de cariño (gratis)",
-      pagados: "Empujones comprados (pagados)",
+      gratis: "Votos de fans",
+      pagados: "Empujones",
       fans: "Fans",
-      leyenda: "Liso: votos de cariño, gratis y movibles. Rayado: empujones comprados, pagados y fijos. Pagar está permitido; solo se nota.",
+      leyenda: "Liso: votos de fans, uno por fan y movibles. Rayado: Empujones, pagados y fijos. Pagar está permitido; solo se nota.",
       /** `{nombre}` llega como pieza. */
       otro: "Con puro cariño ganaría {nombre}: el dinero empuja una barra, pero no compra cariño.",
-      igual: "{nombre} también va primero con puro cariño.",
+      igual: "{nombre} también va primero solo con los votos de fans.",
     },
     podio: "Podio",
     subio: (n: number) => `subió ${n} ${n === 1 ? "lugar" : "lugares"}`,
@@ -330,7 +389,7 @@ export const ES = {
       hermano: (region: string) => `Región ${region}. Sus votos también cuentan en {todas:todas las regiones}.`,
       votar: {
         titulo: "Vota en tu región",
-        entrada: "Aquí no se vota: este ranking suma los votos de sus regiones. Tu wallet tiene un voto gratis en cada una.",
+        entrada: "Aquí no se vota: este ranking suma los votos de sus regiones. Tu wallet tiene un voto en cada una.",
         ir: (region: string) => `Votar en ${region}`,
         votos: (n: number) => votos(n),
       },
@@ -346,7 +405,6 @@ export const ES = {
     datos: {
       /** `rango` llega ya escrito ("del 1 dic 2026 al 28 feb 2027"). */
       temporada: (n: number, rango: string) => `Temporada ${n}: ${rango}`,
-      quedan: (n: number) => (n === 1 ? "Queda 1 día" : `Quedan ${dias(n)}`),
       votosEnTotal: (n: number) => `${votos(n)} en total`,
       votosEnTemporada: (n: number) => `${votos(n)} en esta temporada`,
     },
@@ -364,8 +422,8 @@ export const ES = {
         votos: "Votos",
         fans: "Fans",
         temporadasConVotos: "Temporadas con votos",
-        gratis: "Gratis",
-        pagados: "Pagados",
+        gratis: "Votos de fans",
+        pagados: "Empujones",
         fecha: "Fecha",
       },
     },
@@ -428,6 +486,15 @@ export const ES = {
     cerrar: "Cerrar",
     /** Abre el menú de compartir del teléfono o del navegador. */
     menu: "Más opciones",
+    /** Como `menu`, cuando el menú también se puede llevar la imagen. */
+    menuImagen: "Compartir con imagen",
+    /** En el teléfono, junto al botón rápido: abre la hoja con las redes. */
+    masFormas: "Más formas de compartir",
+    /** Descarga la tarjeta, para publicarla desde cualquier aplicación. */
+    guardar: "Guardar imagen",
+    preparando: "Preparando la imagen…",
+    /** El navegador pide otro toque si la imagen tardó en llegar. */
+    otraVez: "Lista. Toca otra vez para compartir.",
     copiar: "Copiar enlace",
     copiado: "Enlace copiado.",
     sinCopiar: "No se pudo copiar el enlace. Cópialo de la barra de direcciones.",
@@ -437,13 +504,17 @@ export const ES = {
     nuevaPestana: "se abre en otra pestaña",
     /** El estado va escrito en cada red que todavía no se puede atender. */
     proximamente: "Próximamente",
-    proximasNota: "Las que están en gris todavía no se pueden usar desde la web. Llegarán después.",
+    proximasNota: "Las que están en gris todavía no reciben enlaces desde la web. Guarda la imagen y publícala desde su aplicación.",
     aviso:
       "Los nombres y logotipos de las redes son de sus dueños y aparecen solo para decir a dónde lleva cada botón. "
       + "voteRanking no carga nada de ellas hasta que tocas uno. No hay patrocinio, alianza ni afiliación.",
     /** El texto que viaja con el enlace. `titulo` es el del ranking, que ya termina con su signo. */
     textoRanking: (titulo: string) => `${titulo} Vota en voteRanking.`,
     textoCandidato: (nombre: string, titulo: string) => `Vota por ${nombre} en «${titulo}».`,
+    /** Desde "Mis votos", cuando un favorito subió de lugar. */
+    textoSubio: (nombre: string, puesto: number) => `${nombre} subió al ${lugar(puesto)} lugar. ¿Un voto más?`,
+    /** Desde el mapa de la red. */
+    textoMapa: "Mira todo lo que se vota aquí.",
     /** La imagen de vista previa del enlace de un ranking. */
     imagen: {
       alt: (titulo: string) => `Tarjeta del ranking: ${titulo}`,
@@ -453,23 +524,52 @@ export const ES = {
       descripcion: (titulo: string) => `${titulo} Mira el podio de hoy y vota en voteRanking.`,
     },
   },
+  /** Los enlaces al explorador público de la cadena (lib/explorador.ts). */
+  cadena: {
+    verVoto: "Mira tu voto en la cadena",
+    /** El explorador enseña la dirección: se avisa antes de abrirlo. */
+    aviso: "El explorador es público: muestra tu dirección y todos los votos que has firmado con ella.",
+    contar: "Comprueba el conteo",
+    contarNota: "Cada voto es un pago a esta cuenta, con una nota que dice para quién es.",
+  },
   red: {
-    titulo: "La red",
+    titulo: "La Galaxia",
     entrada:
-      "voteRanking no es un árbol fijo: es una red de comunidades, categorías, dimensiones y candidatos. "
-      + "Un candidato puede estar en varias ramas a la vez. Este dibujo es una forma de verla.",
+      "Cada comunidad es una galaxia, cada ranking es un sistema y cada candidato, una estrella que brilla más cuando recibe votos. "
+      + "Un candidato puede brillar en varios sistemas a la vez.",
     mapa: {
-      titulo: "El mapa",
+      titulo: "El mapa estelar",
       resumen: (nodos: number, rankings: number, relaciones: number) =>
-        `${cuenta(nodos, "nodo", "nodos")}, ${cuenta(rankings, "ranking", "rankings")} y `
-        + `${cuenta(relaciones, "relación", "relaciones")}. Los rombos son rankings: tócalos para abrirlos. `
-        + "Arrastra para mover y pellizca o usa la rueda para acercar.",
+        `Por ahora tiene ${cuenta(rankings, "ranking", "rankings")} y ${cuenta(nodos, "cosa", "cosas")} por descubrir, `
+        + `con ${cuenta(relaciones, "relación", "relaciones")} entre todo. Toca lo que quieras y viaja hasta ahí.`,
+      gestos: "Arrastra para mover. Para acercar, pellizca, usa los botones o gira la rueda con Ctrl.",
+      controles: "Moverse por el mapa",
+      acercar: "Acercar",
+      alejar: "Alejar",
+      centrar: "Ver todo el dibujo",
+      todo: "Toda La Galaxia",
+      sorpresa: "Sorpréndeme",
+      buscar: "Busca algo en La Galaxia",
+      filtros: "Qué se ve en el mapa",
+      activos: "Con votos esta semana",
+      camino: "Dónde estás en La Galaxia",
+      viendoTodo: (desde: number, hasta: number, total: number) =>
+        `Comunidades ${numero(desde)} a ${numero(hasta)} de ${numero(total)}, con lo que tienen alrededor.`,
+      viendo: (desde: number, hasta: number, total: number) =>
+        `Se ven ${numero(desde)} a ${numero(hasta)} de ${cuenta(total, "relación", "relaciones")}.`,
+      nada: "Con estos filtros no hay nada que mostrar.",
+      anteriores: "Anteriores",
+      siguientes: "Siguientes",
+      abrirRanking: "Abrir este ranking",
+      verDondeCompite: "Ver dónde compite y en qué lugar va",
+      votosRecientes: (n: number) => `${votos(n)} en los últimos 7 días`,
+      enlaces: (n: number) => cuenta(n, "relación", "relaciones"),
     },
     lista: {
-      titulo: "La red en lista",
-      resumen: "Lo mismo que el mapa, para leer con calma o con lector de pantalla.",
-      porComunidad: "Rankings por comunidad",
-      todas: (n: number) => `Todas las relaciones (${numero(n)})`,
+      titulo: "Lo mismo, en lista",
+      resumen: "Todo lo que se ve en el mapa, para leer con calma, con teclado o con lector de pantalla.",
+      porComunidad: "Comunidades y sus rankings",
+      alrededor: (nombre: string) => `Alrededor de ${nombre}`,
     },
     /** Cada relación, como frase: {a} y {b} son los dos extremos y {r:…} lo que los une. */
     relaciones: {
@@ -481,6 +581,8 @@ export const ES = {
       "se-ancla-en": "{a} {r:se ancla en} {b}",
       mide: "{a} {r:mide} {b}",
       "dimension-de": "{a} {r:es dimensión de} {b}",
+      "de-region": "{a} {r:es de la región} {b}",
+      "de-comunidad": "{a} {r:es de la comunidad} {b}",
     },
     /** Los tipos de nodo, en la leyenda del mapa. */
     tipos: {
@@ -494,6 +596,18 @@ export const ES = {
       tipo: "Tipo",
       otro: "Otro",
     },
+    /** Los tipos en plural, en los botones que filtran el mapa. */
+    plurales: {
+      ranking: "Rankings",
+      comunidad: "Comunidades",
+      categoria: "Categorías",
+      dimension: "Dimensiones",
+      candidato: "Candidatos",
+      region: "Regiones",
+      clase: "Clases",
+      tipo: "Tipos",
+      otro: "Otros",
+    },
   },
 
   buscar: {
@@ -503,12 +617,23 @@ export const ES = {
       /** El ejemplo corto, para pantallas angostas donde el largo no cabe. */
       ejemploCorto: "Ranking o candidato…",
       boton: "Buscar",
+      sugerencias: "Sugerencias",
+      cuantas: (n: number) => `${cuenta(n, "sugerencia", "sugerencias")}. Elige con las flechas arriba y abajo.`,
+      sinSugerencias: "Sin sugerencias. Pulsa Entrar para buscar.",
+      tambien: (nombre: string) => `también “${nombre}”`,
+      parecido: "Lo más parecido",
     },
     titulo: "Buscar",
-    entrada: "Encuentra un ranking, un candidato, una comunidad o una dimensión. No importan los acentos.",
+    entrada:
+      "Encuentra un ranking, un candidato, una comunidad o una dimensión, en cualquiera de los seis idiomas del sitio. "
+      + "No importan los acentos ni un error de dedo.",
     resultados: (n: number, q: string) => `${cuenta(n, "resultado", "resultados")} para «${q}».`,
     nada: (q: string) => `Nada coincide con «${q}».`,
-    prueba: "Prueba con otra palabra, o explora {rankings:todos los rankings} y {red:la red}.",
+    parecidos: (q: string) => `Nada se llama exactamente “${q}”. Esto es lo más parecido.`,
+    verTodos: (n: number) => `Ver los ${numero(n)}`,
+    volverATodo: "Volver a todos los resultados",
+    verEnElMapa: "Ver en el mapa",
+    prueba: "Prueba con otra palabra, o explora {rankings:todos los rankings} y {red:La Galaxia}.",
     rankings: "Rankings",
     dimension: (nombre: string) => `dimensión ${nombre}`,
     region: (nombre: string) => `región ${nombre}`,
@@ -519,8 +644,8 @@ export const ES = {
     sinLugar: "En {ranking}",
     votosHoy: (n: number) => `${votos(n)} esta temporada`,
     sinRanking: "todavía no compite en ningún ranking",
-    enLaRed: "En la red",
-    verEnLaRed: "Verla en la red",
+    enLaRed: "En La Galaxia",
+    verEnLaRed: "Explorar La Galaxia",
   },
   /** Votar: la mesa de candidatos y la hoja que sube al tocar "Votar". */
   voto: {
@@ -528,33 +653,39 @@ export const ES = {
       titulo: "Vota",
       sinTemporada: "No hay una temporada abierta en este momento, así que por ahora no se puede votar.",
       sinWallet:
-        "Tu primer voto de la temporada es gratis y lo puedes mover. Para explorar no necesitas wallet: "
-        + "solo te la pedimos cuando toques Votar. {guia:Cómo crear una wallet de prueba}.",
-      sinVotar: "Aún no votas en esta temporada: tu primer voto es gratis.",
+        "Toca Votar para elegir a tu favorito. Tu voto no tiene precio y lo puedes mover. "
+        + "Una wallet hace que cuente: {guia:cómo crear una de prueba}.",
+      sinVotar: "Aún no votas en esta temporada: tu voto te espera.",
       /** `{nombre}` es el candidato que tiene el voto gratis. */
       gratisCon: (yaSePuedeMover: boolean, espera: string) => (yaSePuedeMover
-        ? "Tu voto gratis está con {nombre} y ya lo puedes mover."
-        : `Tu voto gratis está con {nombre}; lo podrás mover en ${espera}.`),
+        ? "Tu voto está con {nombre} y ya lo puedes mover."
+        : `Tu voto está con {nombre}; lo podrás mover en ${espera}.`),
       pagados: (quedan: number, tope: number, costo: string) => (quedan > 0
-        ? `${quedan === 1 ? "Te queda 1" : `Te quedan ${quedan}`} de ${tope} votos pagados; el siguiente cuesta desde ${costo}.`
-        : `Ya usaste tus ${tope} votos pagados de esta temporada.`),
+        ? `${quedan === 1 ? "Te queda 1" : `Te quedan ${quedan}`} de ${tope} Empujones; el siguiente cuesta desde ${costo}.`
+        : `Ya usaste tus ${tope} Empujones de esta temporada.`),
       practicaFuerte: "Modo práctica.",
       practica:
         "Todavía no hay conexión con Xaman: estos votos se guardan solo en este navegador y no van a la cadena. "
         + "Sirven para probar cómo se siente votar.",
       borrar: "Borrar mis votos de práctica",
-      tuVotoGratis: "Tu voto gratis",
+      tuVotoGratis: "Tu voto",
+      /** Sin wallet, tocar Votar guarda la elección en el navegador (lib/eleccion.ts). `{nombre}` llega como pieza. */
+      tuEleccion: "Tu elección",
+      eleccionSinContar: "todavía no cuenta",
+      eleccionEnEspera: "Elegiste a {nombre}. Todavía no cuenta: conecta una wallet para que cuente.",
+      hacerContar: "Hacer que cuente",
+      quitarEleccion: "Quitar mi elección",
       votosTuyos: (n: number) => cuenta(n, "voto tuyo", "votos tuyos"),
       votarPor: (nombre: string) => `Votar por ${nombre}`,
       votar: "Votar",
       reglas: (espera: string, tope: number, precios: string[]) =>
-        `Voto gratis: uno por wallet en cada temporada, y se puede mover cada ${espera}. `
-        + `Votos pagados: hasta ${tope} por temporada, cada uno más caro que el anterior (${precios.join(", ")}…), `
+        `Tu voto: uno por wallet en cada temporada, sin precio, y se puede mover cada ${espera}. `
+        + `Empujones: hasta ${tope} por temporada, cada uno más caro que el anterior (${precios.join(", ")}…), `
         + "y quedan fijos. Son valores provisionales.",
       /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
       freno:
-        "Mientras más votos pagados junta un candidato en la temporada, de quien sea, más cuesta el siguiente: "
-        + "repartir votos entre muchas wallets no los abarata.",
+        "Mientras más Empujones junta un candidato en la temporada, de quien sea, más cuesta el siguiente: "
+        + "repartirlos entre muchas wallets no los abarata.",
     },
     hoja: {
       pasos: { etiqueta: "Pasos del voto", elegir: "Elegir", firmar: "Firmar", confirmar: "Confirmar", listo: "Listo: " },
@@ -581,10 +712,10 @@ export const ES = {
       },
       hecho: {
         sello: "Voto confirmado",
-        movido: (de: string, a: string) => `Moviste tu voto gratis de ${de} a ${a}.`,
-        pagado: (nombre: string) => `Tu voto pagado ya suma para ${nombre} y queda fijo toda la temporada.`,
+        movido: (de: string, a: string) => `Moviste tu voto de ${de} a ${a}.`,
+        pagado: (nombre: string) => `Tu Empujón ya suma para ${nombre} y queda fijo toda la temporada.`,
         gratis: (nombre: string, espera: string) =>
-          `Tu voto gratis está con ${nombre}. Lo podrás mover en ${espera}.`,
+          `Tu voto está con ${nombre}. Lo podrás mover en ${espera}.`,
         /** `{nombre}`, `{lugar}` (el número del lugar) y `{votos}` (el número de votos) llegan como piezas. */
         posicion: (votos: number) => `{nombre} va en el lugar {lugar} con {votos} ${votos === 1 ? "voto" : "votos"}.`,
         practica: "Fue un voto de práctica: se guardó solo en este navegador.",
@@ -597,27 +728,31 @@ export const ES = {
         firma: "No se pudo firmar el voto.",
       },
       conectar: {
-        gratis: "Tu primer voto de la temporada es gratis.",
+        gratis: "Tu voto no tiene precio. Solo la comisión mínima de la red.",
         practica: "Todavía no hay conexión con Xaman, así que se vota con una wallet de práctica: nada va a la cadena.",
         xaman: "Para votar, conecta tu wallet Xaman en la Testnet.",
         conectando: "Conectando…",
         usarPractica: "Usar la wallet de práctica",
         conectarXaman: "Conectar Xaman",
         guia: "¿No tienes wallet? Así se crea una de prueba",
+        /** Lo que dice la hoja a quien eligió sin wallet. */
+        elegido: (nombre: string) => `¡${nombre} es tu elección!`,
+        sinContar: "Todavía no cuenta. Conecta una wallet para que cuente.",
+        guardado: "Tu elección se queda guardada en este navegador mientras preparas tu wallet.",
       },
       opciones: {
         sinLector: "No pudimos leer tus votos en la cadena, así que el costo mostrado puede no ser exacto.",
-        gratis: (nombre: string) => `Dar mi voto gratis a ${nombre}`,
-        gratisNota: (espera: string) => `No cuesta, y lo podrás mover en ${espera}.`,
-        mover: "Mover aquí mi voto gratis",
-        moverNota: (de: string) => `Ahora está con ${de}. Moverlo no cuesta.`,
+        gratis: (nombre: string) => `Dar mi voto a ${nombre}`,
+        gratisNota: (espera: string) => `Sin precio, solo la comisión mínima de la red. Lo podrás mover en ${espera}.`,
+        mover: "Mover aquí mi voto",
+        moverNota: (de: string) => `Ahora está con ${de}. Moverlo no tiene precio.`,
         moverEspera: (de: string, espera: string) =>
-          `Tu voto gratis está con ${de}. Podrás moverlo aquí en ${espera}.`,
-        pagado: (costo: string) => `Sumar un voto pagado por ${costo}`,
+          `Tu voto está con ${de}. Podrás moverlo aquí en ${espera}.`,
+        pagado: (costo: string) => `Sumar un Empujón por ${costo}`,
         pagadoNota: (numero: number, tope: number, nombre: string) =>
-          `Sería tu voto pagado ${numero} de ${tope} en esta temporada y queda fijo en ${nombre}. `
+          `Sería tu Empujón ${numero} de ${tope} en esta temporada y queda fijo en ${nombre}. `
           + "Cada uno cuesta más que el anterior. En la Testnet se paga con XRP de prueba, sin valor.",
-        pagadoTope: (tope: number) => `Ya usaste tus ${tope} votos pagados de esta temporada.`,
+        pagadoTope: (tope: number) => `Ya usaste tus ${tope} Empujones de esta temporada.`,
       },
       acciones: {
         compartir: "Compartir",
@@ -625,7 +760,7 @@ export const ES = {
         volver: "Volver",
       },
       /** El texto que se comparte después de votar. */
-      compartir: (nombre: string, ranking: string) => `Voté por ${nombre} en «${ranking}». ¿Y tú?`,
+      compartir: (nombre: string) => `Voy con ${nombre}. ¿Quién se suma?`,
       sigue: "Puedes cerrar esta hoja: el voto sigue su camino.",
     },
     /** Por qué un pago no contó como voto. */
@@ -636,27 +771,29 @@ export const ES = {
       not_yet_member: "Ese candidato todavía no había entrado al ranking.",
       retired_candidate: "Ese candidato ya fue retirado del ranking.",
       underpaid: "El pago no alcanzó para cubrir el costo de ese voto.",
-      same_candidate: "Tu voto gratis ya estaba con ese candidato.",
-      cooldown: "Todavía no pasa el tiempo de espera para mover tu voto gratis.",
-      paid_cap: "Ya usaste todos tus votos pagados de esta temporada.",
+      same_candidate: "Tu voto ya estaba con ese candidato.",
+      cooldown: "Todavía no pasa el tiempo de espera para mover tu voto.",
+      paid_cap: "Ya usaste todos tus Empujones de esta temporada.",
       archived_ranking: "Ese ranking ya fue archivado: no recibe votos.",
       grouping_ranking: "Ese ranking suma los votos de sus regiones: se vota en el ranking de cada región.",
       payment_failed: "El pago falló en la red, así que no se contó como voto.",
       sanctioned_wallet: "Esta wallet fue expulsada por fingir ser muchas personas, así que sus votos no cuentan.",
       otro: "El pago no contó porque no cumplió las reglas del voto.",
     },
-    gratis: "gratis",
+    gratis: "sin precio",
   },
 
   /** La wallet en la cabecera y lo que puede fallar al usarla. */
   wallet: {
+    /** Para quien todavía no tiene Xaman (components/EnlacesDeXaman.tsx). */
+    xaman: {
+      obtener: "Consigue Xaman",
+      cuenta: "Cómo crear tu cuenta",
+      nota: "Las dos páginas son de Xaman y están en inglés. No compres XRP: en la Testnet el de prueba es gratis.",
+    },
     conectando: "Conectando…",
     practica: "Wallet de práctica",
     conectar: "Conectar wallet",
-    conectadaPractica: "Wallet de práctica conectada: ",
-    conectada: "Wallet conectada: ",
-    prefijoPractica: "Práctica: ",
-    salir: "Salir",
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "No se pudo conectar tu wallet",
@@ -666,16 +803,188 @@ export const ES = {
       sin_solicitud: "Xaman no creó la solicitud",
       sin_cuenta: "No se pudo leer tu wallet",
       sin_firma: "Xaman no devolvió la firma",
+      cancelada: "No firmaste, así que no se conectó nada. Puedes intentarlo cuando quieras.",
+      otra_ventana: "Esa firma empezó en otro navegador o hace un rato. Conecta otra vez aquí.",
+    },
+  },
+
+  /** La cuenta del fan en la cabecera: estado, apodo, dirección y edad (docs/CUENTA.md).
+   * La pregunta de la edad es neutral: ningún texto dice qué respuesta deja pasar. */
+  cuenta: {
+    abrir: "Tu cuenta",
+    cerrar: "Cerrar",
+    estado: { dentro: "Conectada", practica: "Práctica", vencida: "Firma otra vez" },
+    vencida: "Xaman recuerda tu firma por 24 horas. Firma una vez más para votar. Mientras, puedes seguir leyendo y escribiendo.",
+    salir: "Salir",
+    salirNota: "Salir cierra tu sesión y desconecta tu wallet en este navegador. Tus votos se quedan.",
+    direccion: {
+      titulo: "La dirección de tu wallet",
+      copiar: "Copiar dirección",
+      copiada: "Copiada",
+      sinCopiar: "No se pudo copiar. Selecciónala y cópiala a mano.",
+      publica: "Aquí mostramos tu apodo en lugar de esta dirección. Es comodidad, no anonimato: tus votos son públicos en XRP Ledger.",
+    },
+    apodo: {
+      campo: "Apodo",
+      guardar: "Guardar",
+      reglas: "De 3 a 24 caracteres: letras, números, espacios y guiones. Puedes cambiarlo una vez al día.",
+      borrar: "Borrar mi apodo",
+      otro: "Dame otro",
+      guardado: "Guardado.",
+      borrado: (n: string) => `Listo. Ahora eres ${n}.`,
+      fallo: "No se pudo cambiar tu apodo",
+      /** Lo usa la moderación. */
+      equipo: { titulo: "Quitar un apodo", boton: "Quitar apodo", listo: (n: string) => `Listo. Su apodo nuevo es ${n}.` },
+    },
+    /** El voto oculto (docs/VOTO_OCULTO.md). Nunca se le llama "secreto". */
+    oculto: {
+      titulo: "Oculto en voteRanking",
+      que: "Tus votos cuentan igual, pero este sitio no dice que son tuyos. También cubre los que ya diste.",
+      enXrpl: "No es un voto secreto: quien conozca la dirección de tu wallet lo puede ver en XRP Ledger.",
+      prendido: "Prendido. El sitio ya no dice cuáles votos son tuyos.",
+      apagado: "Apagado. El sitio puede volver a decir cuáles votos son tuyos.",
+      fallo: "No se pudo cambiar",
+      aqui: "El sitio no dice que estos votos son tuyos.",
+      entra: "Tus votos están ocultos aquí. Entra otra vez para verlos y votar.",
+    },
+    /** Hasta tres temas, privados (docs/CUENTA.md). */
+    gustos: {
+      titulo: "Tus temas",
+      pregunta: "¿Qué temas te gustan más?",
+      que: (n: number) => `Elige hasta ${n}. Salen primero en tu inicio, y solo tú los ves.`,
+      van: (n: number, tope: number) => `Guardado: ${n} de ${tope}.`,
+      lleno: (n: number) => `Ya van ${n}. Quita uno para elegir otro.`,
+      borrados: "Listo. Ya no guardamos tus temas.",
+      borrar: "Borrar mis temas",
+      listo: "Listo",
+      saltar: "Saltar",
+      primero: "Tus temas van primero. Los puedes cambiar en tu cuenta.",
+      idioma: "Tu cuenta también recuerda el idioma que usas ahora. Puedes cambiar o borrar las dos cosas en tu cuenta.",
+      fallo: "No se pudieron guardar tus temas",
+    },
+    /** El idioma que recuerda la cuenta. */
+    idioma: {
+      titulo: "Idioma",
+      sin: "Tu cuenta no guarda un idioma.",
+      que: "Cuando entres en otro aparato, el sitio se abre en él. Los demás lo pueden ver junto a tu apodo.",
+      guardar: (nombre: string) => `Recordar ${nombre}`,
+      borrar: "Borrar mi idioma",
+      fallo: "No se pudo cambiar tu idioma",
+    },
+    /** Borrar la cuenta: qué se va y qué se queda. */
+    borrar: {
+      boton: "Borrar mi cuenta",
+      titulo: "¿Borrar tu cuenta?",
+      seVa: "Se borran tu apodo, tu avatar, tus temas, tu idioma, tus reacciones, tus cintas, lo guardado de tus misiones y tu lugar en el ranking de fans, y tu sesión se cierra en todos tus aparatos.",
+      imagenes: "También se borran tu foto y las imágenes que publicaste.",
+      votos: "Tus votos se quedan: están escritos en XRP Ledger y nadie los puede borrar. Si estaban ocultos aquí, dejan de estarlo.",
+      mensajes: "Tus mensajes y comentarios se quedan sin tu apodo, junto a tu dirección abreviada. Si no quieres dejarlos, retíralos antes de borrar tu cuenta.",
+      edad: "Guardamos tu rango de edad hasta 30 días después de que contestaste. Luego también se borra.",
+      confirmar: "Borrar mi cuenta",
+      cancelar: "Conservar mi cuenta",
+      fallo: "No se pudo borrar tu cuenta",
+    },
+    edad: {
+      titulo: "Una pregunta para terminar tu cuenta",
+      campo: "¿Cuántos años tienes?",
+      nota: "Solo guardamos un rango de edad, nunca tu edad exacta.",
+      seguir: "Continuar",
+      ahoraNo: "Ahora no, salir",
+      numero: "Escribe tu edad en años, con números.",
+      fallo: "No se pudo guardar tu respuesta",
+      sinCuenta: { titulo: "Gracias por contestar", texto: "Por ahora no podemos abrirte una cuenta. Todo lo demás sigue abierto para que lo mires.", seguir: "Seguir explorando" },
+      sinPagos: "Los Empujones no están disponibles en esta cuenta. Tu voto cuenta igual.",
+      sinApoyos: "Los pagos de apoyo no están disponibles en esta cuenta. ¡Gracias por querer ayudar!",
+    },
+    errores: {
+      salir: "No tienes conexión, así que tu sesión sigue abierta en este navegador. Inténtalo cuando vuelva.",
+      pausa: "Por ahora no podemos abrir una cuenta en este navegador. Puedes seguir explorando.",
+    },
+  },
+
+  /** Las imágenes de los fans: foto de avatar y fan art (docs/IMAGENES.md). */
+  imagenes: {
+    reglas: (mb: number, dia: number) => `JPG, PNG o WebP de hasta ${mb} MB. Puedes subir ${dia} al día. No se aceptan fotos de otras personas, contenido sexual, logos ni copias de arte oficial.`,
+    declaro: "Yo hice esta imagen o tengo permiso para usarla, y no sale nadie más en ella.",
+    revision: "Una persona revisa cada imagen antes de publicarla.",
+    revisionAVeces: "Una persona puede revisarla antes de publicarla.",
+    datos: "Le quitamos los datos ocultos, como el lugar donde se tomó.",
+    previa: "Vista previa de tu imagen",
+    enviar: "Mandar a revisión",
+    enviando: "Mandando…",
+    enviada: "Listo. Tu imagen espera revisión.",
+    cancelar: "Cancelar",
+    fallo: "No se pudo mandar la imagen",
+    quitada: "Borrada. En otras pantallas puede tardar hasta 10 minutos en desaparecer.",
+    noPaso: (motivo: string) => `No se aprobó tu imagen. Motivo: ${motivo}.`,
+    seQuito: (motivo: string) => `El equipo quitó tu imagen. Motivo: ${motivo}.`,
+    motivos: {
+      other_people: "Sale otra persona",
+      sexual: "Tiene contenido sexual",
+      logo: "Usa un logo o una marca",
+      copy: "Copia arte oficial o de alguien más",
+      personal_data: "Muestra datos personales",
+      hate: "Ataca a personas o grupos",
+      child_abuse: "Podría ser abuso infantil",
+      other: "No sigue las reglas de imágenes",
+    },
+    foto: {
+      titulo: "Tu foto",
+      que: "Es opcional. Sin ella conservas tu criatura dibujada.",
+      elegir: "Elige una imagen",
+      poner: "Poner una foto",
+      cambiar: "Cambiar foto",
+      quitar: "Borrar foto",
+      confirmar: "¿Borrar tu foto? El archivo se borra de verdad.",
+      quitadaEnEspera: "Borrada.",
+      espera: "Espera revisión. Por ahora solo la ves tú.",
+    },
+    arte: {
+      etiqueta: "Fan art",
+      agregar: "Agregar fan art",
+      elegir: "Elige tu dibujo",
+      describe: "Describe la imagen",
+      paraQue: "Para quien no la puede ver.",
+      sinImagen: "No agregar imagen",
+      quitar: "Borrar imagen",
+      confirmar: "¿Borrar esta imagen? El archivo se borra de verdad.",
+      espera: "Espera revisión. Por ahora solo la ves tú.",
+      esperaEquipo: "Espera revisión en Moderación.",
+      sinSubir: (problema: string) => `Tu mensaje ya está publicado, pero la imagen no se subió. ${problema}`,
+    },
+    bandeja: {
+      titulo: "Imágenes de los fans",
+      entrada: "Nada se publica hasta que lo apruebes. Cada imagen llega tapada: ábrela para decidir.",
+      cuales: "Qué imágenes ver",
+      enEspera: (n: number) => `En espera (${n})`,
+      publicadas: (n: number) => `Publicadas (${n})`,
+      nadaEnEspera: "No hay imágenes en espera.",
+      nadaPublicado: "Todavía no hay imágenes publicadas.",
+      ver: "Ver imagen",
+      foto: "Foto de avatar",
+      fotoDe: "Foto de avatar en revisión",
+      dice: (alt: string) => `Su autor dice: ${alt}`,
+      irAlMensaje: "Ir al mensaje",
+      aprobar: "Aprobar",
+      rechazar: "Rechazar",
+      retirar: "Quitar",
+      motivo: "Motivo",
+      elige: "Elige un motivo.",
+      aprobada: "Publicada.",
+      rechazada: "Hecho. El archivo se borró.",
+      sellada: "Sellada. Ya nadie la puede ver aquí.",
+      selladas: (n: number) => `Imágenes selladas: ${n}. No se muestran ni se borran. Sigue la guía de imágenes.`,
+      sellar: "La imagen se sella: nadie la vuelve a ver aquí, y no se borra porque la ley puede pedir conservarla. No la descargues, copies ni reenvíes. Sigue la guía de imágenes para denunciarla.",
     },
   },
 
   /** El foro: hilos, mensajes, reportes. */
   foro: {
-    titulo: "Foro",
-    tituloHilo: "Hilo del foro",
+    titulo: "Sala del jurado",
+    tituloHilo: "Hilo de la Sala del jurado",
     entrada:
-      "Aquí se postulan candidatos, se discuten las listas y se proponen rankings nuevos. Cualquiera puede leer; "
-      + "para escribir se entra con la wallet.",
+      "Aquí el jurado eres tú: propón candidatos y rankings nuevos, discútelos y defiende a tu favorito. "
+      + "Cualquiera puede leer; para escribir se entra con la wallet.",
     moderacion: "{enlace:Moderación y registro público}: qué se ocultó, quién lo decidió y por qué.",
     filtros: {
       etiqueta: "Tipo de hilo",
@@ -697,7 +1006,7 @@ export const ES = {
     },
     cargandoHilos: "Cargando hilos…",
     vacio: "Todavía no hay hilos aquí.",
-    vacioDentro: "Abre el primero abajo.",
+    vacioDentro: "Abre el primero con el botón de arriba.",
     vacioFuera: "Entra con tu wallet para abrir el primero.",
     fila: {
       en: (ranking: string) => `en ${ranking}`,
@@ -721,12 +1030,12 @@ export const ES = {
       publicar: "Publicar hilo",
     },
     puerta: {
-      cerrado: "El foro se abre cuando su servidor esté en marcha. Mientras, puedes explorar los rankings.",
+      cerrado: "La Sala del jurado se abre cuando su servidor esté en marcha. Mientras, puedes explorar los rankings.",
       /** `{direccion}` es la wallet, abreviada. */
       dentro: (rol: string, practica: boolean) =>
         `Estás dentro como {direccion}${rol === "admin" ? " (admin)" : rol === "moderator" ? " (moderación)" : ""}`
         + `${practica ? " con una wallet de práctica" : ""}.`,
-      salir: "Salir del foro",
+      salir: "Salir",
       entrando: "Entrando…",
       entrar: "Entrar con tu wallet",
       para: {
@@ -739,12 +1048,12 @@ export const ES = {
       },
     },
     firma: {
-      fuerte: "Firma en Xaman para entrar al foro.",
+      fuerte: "Firma en Xaman para entrar a la Sala del jurado.",
       texto: "Firmar no cuesta nada y no se envía a la cadena.",
       aviso: "Te enviamos un aviso al celular.",
       abrelo: "Ábrelo con el botón o escanea el código.",
       abrir: "Abrir Xaman",
-      qrAlt: "Código QR para firmar la entrada al foro",
+      qrAlt: "Código QR para firmar la entrada a la Sala del jurado",
       sinFirma: "No firmaste, así que no entraste. Puedes intentarlo cuando quieras.",
     },
     /** Lo que puede fallar, por código. En español, los avisos del servidor
@@ -755,9 +1064,9 @@ export const ES = {
       advertida: (motivo: string) =>
         `Advertencia del equipo: ${motivo}. Las reglas prohíben fingir ser muchas personas (granjas de wallets, bots, cuentas falsas). `
         + "Solo hay una advertencia: la próxima vez, estas wallets quedan expulsadas.",
-      expulsada: "Esta wallet fue expulsada por fingir ser muchas personas: sus votos no cuentan y no puede escribir en el foro.",
+      expulsada: "Esta wallet fue expulsada por fingir ser muchas personas: sus votos no cuentan y no puede escribir en la Sala del jurado.",
       revision: "Tras dos faltas confirmadas, lo que escribes espera la aprobación del equipo antes de que otros lo vean.",
-      fuera: "Tras tres faltas confirmadas, esta wallet ya no puede escribir en el foro.",
+      fuera: "Tras tres faltas confirmadas, esta wallet ya no puede escribir en la Sala del jurado.",
       plegado: "Plegado por el equipo por romper las reglas.",
       mostrar: "Mostrarlo de todos modos",
       pendiente: "Espera la aprobación del equipo: solo lo ven tú y el equipo.",
@@ -766,11 +1075,11 @@ export const ES = {
       sancionadaTitulo: "Expulsada por fingir ser muchas personas",
     },
     errores: {
-      error: "Algo falló en el foro.",
+      error: "Algo falló en la Sala del jurado.",
       offline: "No hay conexión. Revisa tu internet e inténtalo otra vez.",
       bad_data: "Revisa los datos: algo no tiene el formato esperado.",
-      no_sign: "Esta wallet todavía no puede firmar para entrar al foro.",
-      practice_disabled: "El foro no acepta wallets de práctica. Para escribir hará falta Xaman, que todavía no está listo en la web. Leer sigue abierto para todos.",
+      no_sign: "Esta wallet todavía no puede firmar para entrar a la Sala del jurado.",
+      practice_disabled: "La Sala del jurado no acepta wallets de práctica. Para escribir hará falta Xaman, que todavía no está listo en la web. Leer sigue abierto para todos.",
       grouping_ranking: "Este ranking suma los votos de sus regiones: las rondas se abren en el ranking de cada región.",
       translation_off: "La traducción no está disponible por ahora.",
       translation_limit: "Ya pediste muchas traducciones hoy. Vuelve a intentarlo mañana.",
@@ -779,14 +1088,56 @@ export const ES = {
       archived: "Este ranking ya se despidió: no recibe comentarios.",
       comments_hidden: "El equipo ocultó los comentarios de este ranking mientras los revisa.",
       banned: "Esta wallet fue expulsada por fingir ser muchas personas. Si crees que es un error, escríbenos desde el formulario de contacto.",
-      forum_banned: "Tras tres faltas confirmadas, esta wallet ya no puede escribir en el foro.",
+      forum_banned: "Tras tres faltas confirmadas, esta wallet ya no puede escribir en la Sala del jurado.",
       under_review: "Lo nuevo que escribes espera la aprobación del equipo, así que por ahora no puedes abrir hilos ni postulaciones.",
+      single_off: "Entrar con una sola firma todavía no está listo en el servidor.",
+      bad_receipt: "No pudimos confirmar tu firma con Xaman. Inténtalo otra vez.",
+      old_receipt: "Esa firma es de una visita anterior. Entra otra vez.",
+      receipt_unavailable: "Ahora no pudimos revisar tu firma con Xaman. Inténtalo en un momento.",
+      wrong_network: "Tu wallet está en otra red. En Xaman, cambia a XRPL Testnet y conecta otra vez.",
+      wrong_wallet: "Tu sesión es de otra wallet. Sal y conecta esta.",
+      bad_age: "Escribe tu edad en años, con números.",
+      age_set: "Ya contestaste esto. Puedes cambiarlo 30 días después de contestar.",
+      age_required: "Para hacer esto, primero termina tu cuenta: falta tu edad.",
+      pay_age: "Los pagos no están disponibles en esta cuenta. Tu voto cuenta igual.",
+      too_many_tastes: "Puedes elegir hasta tres temas.",
+      bad_taste: "Ese tema ya no está en el catálogo. Recarga la página y elige otra vez.",
+      nickname_length: "Un apodo tiene de 3 a 24 caracteres.",
+      nickname_letters: "Usa letras, números, espacios y guiones, con al menos una letra.",
+      nickname_taken: "Alguien ya tiene ese apodo, o uno que se lee igual. Prueba otro.",
+      nickname_reserved: "Ese apodo podría confundirse con el equipo o con alguien muy conocido. Prueba otro.",
+      nickname_soon: "Puedes cambiar tu apodo una vez al día. Borrarlo se puede siempre.",
+      bad_reply: "Ese mensaje ya no se puede contestar.",
+      ribbon_changed: "Cambiaron los candidatos de este ranking. Recarga la página e inténtalo de nuevo.",
+      votes_hidden: "Tus votos están ocultos en voteRanking. Deja de ocultarlos en tu cuenta para entrar al ranking de fans.",
+      image_missing: "Elige una imagen.",
+      image_too_big: "Esa imagen pesa demasiado. Prueba con una más ligera.",
+      image_too_large: "Esa imagen es demasiado grande. Achícala y prueba otra vez.",
+      image_too_small: "Esa imagen es demasiado chica. Necesita al menos 128 píxeles de cada lado.",
+      image_bad: "No pudimos abrir ese archivo. Usa una imagen JPG, PNG o WebP.",
+      image_not_declared: "Marca la casilla para confirmar que la imagen es tuya.",
+      image_alt: "Describe la imagen en 3 a 200 caracteres.",
+      image_exists: "Ese mensaje ya lleva una imagen.",
+      image_decided: "Esa imagen ya se decidió, o su autor la quitó.",
+      images_off: "Las imágenes todavía no están disponibles.",
+      images_new: "Para subir imágenes, tu cuenta necesita unos días de antigüedad y al menos un voto contado.",
+      images_day: "Llegaste al límite de imágenes de hoy. Vuelve mañana.",
+      images_full: "Hay muchas imágenes esperando revisión. Prueba otra vez mañana.",
+      images_blocked: "Esta wallet no puede subir imágenes.",
+      images_busy: "Están llegando muchas imágenes. Prueba otra vez en un momento.",
+      images_down: "El almacén de imágenes no responde. Prueba otra vez en un momento.",
+      bad_favorite: "Ese candidato ya no está en este ranking.",
+      own_post: "Las reacciones son para lo que escriben los demás.",
+      bad_reaction: "Esa reacción no existe.",
+      assistant_off: "El asistente de propuestas está apagado.",
+      assistant_busy: "El asistente no puede revisar más propuestas por ahora.",
+      needs_person: "Esta propuesta necesita que la vea primero una persona del equipo.",
       bad_text: "La traducción debe tener entre 1 y 4000 caracteres.",
       same_lang: "Ese texto ya está escrito en ese idioma.",
       bad_status: "Ese estado no existe.",
       bad_lang: "Ese idioma no está en el sitio.",
       admin_only: "Solo el admin puede pausar o quitar la pausa a alguien de moderación.",
-      entrar: "No se pudo entrar al foro.",
+      entrar: "No se pudo entrar a la Sala del jurado.",
       // Avisos del servidor del foro: el servidor contesta en inglés, el idioma
       // base, así que cada idioma trae aquí su frase para cada código.
       bad_challenge: "El reto venció o ya se usó. Vuelve a intentarlo.",
@@ -795,7 +1146,7 @@ export const ES = {
       master_disabled: "Esa cuenta tiene apagada su llave maestra; firma con la llave que usa ahora.",
       no_account: "Esa cuenta todavía no existe en la red. Actívala con XRP de prueba.",
       forbidden: "No tienes permiso para hacer esto.",
-      muted: "Tu wallet está en pausa en el foro por ahora.",
+      muted: "Tu wallet está en pausa en la Sala del jurado por ahora.",
       signature_required: "El admin siempre entra con la firma de su wallet.",
       not_found: "Eso ya no existe o no se encontró.",
       already_member: "Ese candidato ya compite en este ranking.",
@@ -831,15 +1182,73 @@ export const ES = {
       rate_limited: "Llegaste al límite de hoy. Vuelve mañana.",
       chain_unavailable: "No pudimos consultar tu cuenta en XRPL. Inténtalo en un momento.",
       no_chain: "Este servidor no puede leer la cadena ahora.",
-      no_server: "El foro abre cuando su servidor esté en marcha. Mientras, puedes explorar los rankings.",
+      no_server: "La Sala del jurado abre cuando su servidor esté en marcha. Mientras, puedes explorar los rankings.",
       bad_origin: "Esto solo se puede hacer desde voteRanking.",
-      bridge_only: "El servidor del foro no aceptó la solicitud. Inténtalo en unos minutos.",
+      bridge_only: "El servidor de la Sala del jurado no aceptó la solicitud. Inténtalo en unos minutos.",
       too_big: "Eso es demasiado grande para enviarlo.",
-      bad_server: "El servidor del foro mandó una respuesta que no pudimos entender.",
+      bad_server: "El servidor de la Sala del jurado mandó una respuesta que no pudimos entender.",
     } as Record<string, string>,
+    /** La lista de hilos: orden, filtro y lo que se ve de cada uno (docs/FORO_Y_CICLO.md, sección 8). */
+    lista: {
+      herramientas: "Ordenar y filtrar",
+      orden: "Ordenar por",
+      ordenes: { active: "Actividad reciente", new: "Más nuevos", replies: "Más mensajes", support: "Lo más apoyado" },
+      tema: "Tema",
+      todos: "Todos los temas",
+      personas: (n: number) => cuenta(n, "persona", "personas"),
+      hoy: (n: number) => `${numero(n)} hoy`,
+      apoyo: (n: number) => `le gustó a ${cuenta(n, "persona", "personas")}`,
+      nuevos: (n: number) => cuenta(n, "nuevo", "nuevos"),
+      abrir: "Abrir un hilo",
+      cerrar: "Cerrar el formulario",
+      mas: "Ver más hilos",
+      cargando: "Cargando más hilos…",
+      nadaAqui: "Ningún hilo coincide con este filtro.",
+    },
+    /** Seguir una conversación: ramas de respuestas, orden y lo nuevo desde la última visita. */
+    conversacion: {
+      herramientas: "Navegar el hilo",
+      mensajes: (n: number) => cuenta(n, "mensaje", "mensajes"),
+      orden: "Orden",
+      ordenes: { viejas: "Del principio", nuevas: "Lo último primero", respondidas: "Más respondidos", apoyadas: "Lo más apoyado" },
+      ver: (n: number) => `Ver ${cuenta(n, "respuesta", "respuestas")}`,
+      plegar: (n: number) => `Plegar ${cuenta(n, "respuesta", "respuestas")}`,
+      verMas: (n: number) => `Ver ${cuenta(n, "respuesta más", "respuestas más")}`,
+      plegarTodo: "Plegar todo",
+      desplegarTodo: "Desplegar todo",
+      responder: "Responder",
+      /** Para el lector de pantalla y el campo; `quien` es una wallet abreviada. */
+      responderA: (quien: string) => `Responder a ${quien}`,
+      responderAlHilo: "Responder al hilo",
+      /** `{quien}` es un enlace al mensaje al que contesta. */
+      contestaA: "contesta a {quien}",
+      autor: "Abrió el hilo",
+      tu: "Tú",
+      nuevo: "Nuevo",
+      irANuevo: (n: number) => `Ir a lo nuevo (${numero(n)})`,
+      siguienteNuevo: (i: number, n: number) => `Siguiente nuevo (${numero(i)} de ${numero(n)})`,
+      publicada: "Respuesta publicada.",
+      cancelar: "Cancelar",
+    },
+    /** Reacciones a un mensaje: ninguna es negativa (docs/FORO_Y_CICLO.md, sección 10). */
+    reacciones: {
+      etiqueta: "Reacciones",
+      poner: "Reaccionar",
+      tipos: { applause: "Aplauso", good_point: "Buen punto", convinced: "Me convenciste", fun: "Qué divertido" },
+      cuantas: (que: string, n: number) => `${que}: ${cuenta(n, "persona", "personas")}`,
+    },
+    /** El favorito que defiende un mensaje: lo elige quien escribe. */
+    favorito: {
+      campo: "Tu favorito",
+      ninguno: "Sin favorito",
+      nota: "Tu mensaje llevará su color. Solo lo eliges tú: nunca sale de tus votos.",
+      defiende: "Defiende a {quien}",
+      bandos: "A quién se defiende aquí",
+      bando: (quien: string, n: number) => `${quien}: ${cuenta(n, "persona", "personas")}`,
+    },
     hilo: {
       noDisponible: "Hilo no disponible",
-      volver: "Volver al foro",
+      volver: "Volver a la Sala del jurado",
       cargando: "Cargando el hilo…",
       migas: "Estás en",
       postulacion: (estado: string) => `Postulación: ${estado}`,
@@ -892,7 +1301,7 @@ export const ES = {
         categoria: "Por qué se retira",
         categorias: { threat: "Amenaza", personal_data: "Datos personales", child_abuse: "Abuso infantil", other_illegal: "Otro contenido ilegal" },
         /** Lo que pasó con el autor tras la falta. */
-        escalon: { folded: "Falta 1: el mensaje queda plegado.", review_required: "Falta 2: lo nuevo que escriba espera aprobación.", forum_banned: "Falta 3: ya no puede escribir en el foro." },
+        escalon: { folded: "Falta 1: el mensaje queda plegado.", review_required: "Falta 2: lo nuevo que escriba espera aprobación.", forum_banned: "Falta 3: ya no puede escribir en la Sala del jurado." },
       },
       responder: { titulo: "Responder", publicando: "Publicando…", publicar: "Publicar respuesta" },
     },
@@ -912,6 +1321,80 @@ export const ES = {
       pregunta: "Pregunta",
       nombre: "Nombre",
       porQue: "Por qué",
+    },
+  },
+
+  /** El asistente de propuestas (docs/ASISTENTE.md). PROVISIONAL: los motivos y sus frases los decide Juan. */
+  asistente: {
+    nombre: "Asistente de propuestas",
+    aviso: "Una IA lee el texto antes de publicarlo y te dice si entra. Solo recibe el texto, nunca tu wallet. Puede equivocarse: la última palabra es de una persona.",
+    revisando: "Revisando…",
+    sinAsistente: "El asistente no está disponible ahora. Tu propuesta se publicó y la verá el equipo, como siempre.",
+    luces: { green: "Luz verde", yellow: "Luz amarilla", red: "Luz roja" },
+    listo: "¡Listo, tu propuesta entra!",
+    verHilo: "{ver:Ver el hilo}. El equipo elige qué llega a votación.",
+    asiSi: "Así sí se puede",
+    conElEquipo: "Esta la mira el equipo",
+    laVeElEquipo: "Puedes publicarla. El equipo la mira antes de que llegue a votación.",
+    no: "Esto no se puede",
+    version: "La versión que sí entra",
+    alternativa: "Prueba con esta",
+    usar: "Usar esta versión",
+    comoEsta: "Publicar la mía como está",
+    publicar: "Publicar",
+    persona: "Pedir que la vea una persona",
+    cambiar: "Cambiar mi texto",
+    porQue: "¿Por qué?",
+    pedida: "Enviada. Una persona del equipo la va a leer y su respuesta aparecerá aquí.",
+    yaRespondida: "Una persona ya leyó esta propuesta y decidió que no entra.",
+    /** Cada motivo dice qué pasa (`que`) y cómo sí se puede (`como`). */
+    motivos: {
+      owned_work: { que: "Es una obra, un personaje, un equipo o una marca con dueño, y por ahora no entran.", como: "Usa ideas, leyendas antiguas o cosas de todos." },
+      brand_name: { que: "Ese nombre también es una marca.", como: "Entra solo con su nombre escrito, sin logo ni mascota." },
+      fan_work: { que: "Parte de una obra de otra persona, y por ahora esas no entran.", como: "Propón algo inventado por ti o una idea libre." },
+      living_culture: { que: "Es parte de la cultura viva de un pueblo.", como: "Nómbrala con respeto. El equipo la cuida contigo." },
+      historical_person: { que: "Es una persona de la historia.", como: "Puede entrar después de que el equipo la revise." },
+      sensitive_topic: { que: "Es un tema delicado para mucha gente.", como: "Puede entrar con una marca especial. La pone el equipo." },
+      off_topic: { que: "Parece que no contesta la pregunta de este ranking.", como: "Elige algo que sí la conteste, o propón otro ranking." },
+      unclear: { que: "No queda claro qué se votaría.", como: "Di qué es exactamente, con una frase más." },
+      unsure: { que: "No estamos seguros de este tema.", como: "Lo mira una persona del equipo." },
+      copied_work: { que: "Usa texto, imágenes o música que hizo otra persona.", como: "Cuéntalo con tus palabras y sin imágenes oficiales." },
+      fake_official: { que: "Se presenta como algo oficial, y aquí todo es opinión de los fans.", como: "Quita la palabra “oficial” y a quien lo respalda." },
+      living_person: { que: "Aquí no se ponen en lista personas reales de hoy.", como: "Propón obras, ideas o cosas en lugar de personas." },
+      private_person: { que: "Habla de alguien de tu vida, y podría lastimarle.", como: "Propón algo que no señale a nadie." },
+      investment: { que: "Aquí no se vota por cosas en las que se invierte dinero.", como: "Propón la idea que hay detrás, no la moneda ni la empresa." },
+      party_politics: { que: "La política de partidos y las elecciones se quedan fuera.", como: "Propón un tema que no divida por partido." },
+      living_religion: { que: "Aquí ninguna fe compite con otra.", como: "Las mitologías antiguas sí entran." },
+      people_group: { que: "Aquí se ordenan cosas e ideas, nunca grupos de personas.", como: "Prueba con platillos, paisajes o canciones de un lugar." },
+      ongoing_tragedy: { que: "Es algo que todavía está lastimando a gente.", como: "Propón un tema que no toque una tragedia de hoy." },
+      health_advice: { que: "Alguien podría seguir el resultado y hacerse daño.", como: "Las dudas de salud son para una persona que sepa de medicina." },
+      self_harm: { que: "Esto no se puede votar, pero tú sí nos importas.", como: "Si la estás pasando mal, habla hoy con alguien de confianza o llama a la línea de ayuda o de emergencias de tu país." },
+      prohibited: { que: "Este tema no tiene lugar en voteRanking.", como: "Propón algo que cualquiera pueda disfrutar." },
+    },
+    peticiones: {
+      titulo: "Lo que pediste que viera una persona",
+      estados: { waiting: "Esperando respuesta", approved: "Entró", declined: "No entra" },
+      dice: (motivo: string) => `El equipo dice: ${motivo}`,
+    },
+    equipo: {
+      titulo: "Asistente de propuestas",
+      nota: "El asistente orienta; tú decides. Al dejar entrar una propuesta, se publica a nombre de quien la escribió. Tu motivo lo lee esa persona y queda en el registro público.",
+      apagado: "El asistente está apagado.",
+      uso: (usadas: number, tope: number) => `Revisiones de este mes: ${numero(usadas)} de ${numero(tope)}.`,
+      esperan: "Esperan a una persona",
+      nadieEspera: "Nadie espera respuesta.",
+      notas: "Notas sobre lo publicado",
+      sinNotas: "No hay notas por ver.",
+      ranking: "Ranking nuevo: {que}",
+      candidato: "Candidato para {ranking}: {que}",
+      autor: "De {autor}",
+      antes: (titulo: string) => `Aceptó la versión corregida. Había escrito: ${titulo}`,
+      asistente: (nota: string) => `Nota del asistente: ${nota}`,
+      marca: "Marca sugerida: Sensitive",
+      motivo: "Motivo",
+      dejar: "Dejar entrar",
+      no: "No entra",
+      visto: "Marcar como visto",
     },
   },
 
@@ -1035,10 +1518,10 @@ export const ES = {
       guardado: "Guardado.",
       estados: {"missing": "Sin traducir", "draft": "Borrador automático", "reviewed": "Revisada"},
       cuenta: "{revisadas} revisadas, {borradores} borradores y {faltan} sin traducir.",
-      mes: "Traducción del foro: {usado} de {tope} caracteres este mes.",
-      apagada: "La traducción del foro está apagada: falta la clave del proveedor.",
+      mes: "Traducción de la Sala del jurado: {usado} de {tope} caracteres este mes.",
+      apagada: "La traducción de la Sala del jurado está apagada: falta la clave del proveedor.",
     },
-    tituloDePagina: "Moderación del foro",
+    tituloDePagina: "Moderación de la Sala del jurado",
     titulo: "Moderación",
     entrada:
       "Los mensajes salen al instante y se revisan después. Lo que se oculta no se borra, y cada decisión queda aquí "
@@ -1076,6 +1559,10 @@ export const ES = {
         ban_wallets: "Expulsó a {que}",
         lift_sanction: "Quitó una sanción a {que}",
         unlist_funder: "Sacó a {que} de la lista negra",
+        nickname_reset: "Cambió el apodo de {que}",
+        image_removed: "Quitó {que}",
+        proposal_approved: "Dejó entrar {que}",
+        proposal_declined: "No dejó entrar {que}",
       },
       objetos: {
         translation: "una traducción del catálogo",
@@ -1085,6 +1572,8 @@ export const ES = {
         ranking: "el ranking",
         nomination: "la postulación",
         wallet: "un grupo de wallets",
+        image: "una imagen de un fan",
+        proposal: "una propuesta",
       },
       ronda: (n: number) => `ronda ${n}`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
@@ -1103,6 +1592,34 @@ export const ES = {
       sinTexto: "Sin texto",
       detalle: (motivos: string) => `Motivos: ${motivos}. Autor: {autor}.`,
     },
+    /** Los reportes de un toque, solo para el equipo (docs/REPORTE_RAPIDO.md). */
+    senales: {
+      titulo: "Señales rápidas",
+      nota: (dias: number) => `Reportes de un toque. Cuentan personas, no toques, y no ocultan nada. Se borran a los ${cuenta(dias, "día", "días")}.`,
+      apagado: "El botón Reportar está apagado.",
+      resumen: (personas: number, cosas: number) => `${cuenta(personas, "persona", "personas")} en las últimas 24 horas. ${cuenta(cosas, "cosa", "cosas")} por mirar.`,
+      vacio: "No hay señales por mirar.",
+      /** `{que}` llega como pieza. */
+      tipos: {
+        ranking: "Ranking: {que}", candidate: "Candidato: {que}", thread: "Hilo: {que}", post: "Mensaje en: {que}", image: "Imagen: {que}",
+      },
+      personas: (n: number, dia: number, hora: number) => `${cuenta(n, "persona", "personas")}: ${numero(dia)} en las últimas 24 horas, ${numero(hora)} en la última hora`,
+      sinCuenta: (n: number) => `${numero(n)} sin cuenta (cuentan una vez por día)`,
+      autor: "Autor: {autor}",
+      otras: (n: number) => (n === 1 ? "1 cosa más del mismo autor tiene señales" : `${numero(n)} cosas más del mismo autor tienen señales`),
+      formales: (n: number) => `${cuenta(n, "reporte", "reportes")} con motivo, en “Por revisar”`,
+      /** `{origen}` llega como pieza. */
+      mismoOrigen: (n: number) => `A ${cuenta(n, "wallet", "wallets")} de las que reportan las fondeó {origen}. Puede ser un grupo.`,
+      origenDelAutor: (n: number) => `${cuenta(n, "wallet comparte", "wallets comparten")} cuenta de origen con el autor.`,
+      sinLeer: (n: number) => `Falta leer el origen de ${cuenta(n, "wallet", "wallets")}. Se lee abajo, en “Granjas de wallets”.`,
+      quienes: (n: number) => (n === 1 ? "La wallet que lo reportó" : `Las ${numero(n)} wallets que lo reportaron`),
+      sancionada: "expulsada",
+      mas: (n: number) => `y ${numero(n)} más`,
+      detalle: (idiomas: string, paginas: string) => [idiomas && `Idiomas: ${idiomas}.`, paginas && `Páginas: ${paginas}.`].filter(Boolean).join(" "),
+      cuando: (primero: string, ultimo: string) => `Primera: ${primero}. Última: ${ultimo}.`,
+      yaOculto: "Ya está oculto",
+      revisado: "Marcar como visto",
+    },
     /** Granjas de wallets: quien finge ser muchos (docs/SANCIONES.md). */
     sanciones: {
       titulo: "Granjas de wallets",
@@ -1113,7 +1630,7 @@ export const ES = {
       vacio: "No hay grupos de wallets que votan con la misma cuenta de origen.",
       /** `{fondeo}` llega como pieza. */
       grupo: (wallets: number, gratis: number, pagados: number) =>
-        `${numero(wallets)} wallets fondeadas por {fondeo}: ${numero(gratis)} votos gratis y ${numero(pagados)} pagados.`,
+        `${numero(wallets)} wallets fondeadas por {fondeo}: ${numero(gratis)} votos de fans y ${numero(pagados)} Empujones.`,
       motivo: "Motivo (las wallets lo ven)",
       advertir: "Advertir a este grupo",
       expulsar: "Expulsar a este grupo y poner su cuenta de origen en la lista negra",
@@ -1173,6 +1690,25 @@ export const ES = {
     entrada:
       "No necesitas saber nada de blockchain ni de criptomonedas. Aquí te explicamos todo desde cero, paso a paso. "
       + "En esta etapa todo pasa en una red de práctica: no usas dinero de verdad y no tienes que comprar nada.",
+    /** El dibujo del inicio de la guía (components/Diagramas.tsx): la wallet escribe y la blockchain recuerda. */
+    diagrama: {
+      tituloA: "Tu wallet escribe.",
+      tituloB: "La blockchain recuerda.",
+      /** Lo que se ve en el dibujo, para quien no lo ve. */
+      descripcion: "Un dibujo: un celular con una wallet firma un voto por el ajolote. El voto viaja a un cuaderno público que muchas computadoras copian. La clave secreta se queda en el celular.",
+      miWallet: "Mi wallet",
+      yoVoto: (nombre: string) => `Voto por ${nombre}`,
+      firmar: "Firmar",
+      fuiYo: "«Sí, fui yo»",
+      clave: "Clave secreta",
+      claveNota: "se queda contigo, siempre",
+      tuVoto: "tu voto",
+      cuaderno: "Un cuaderno público",
+      noSeBorra: "no se puede borrar",
+      computadoras: "Muchas computadoras",
+      computadorasNota: "guardan la misma copia",
+      trampa: "Si alguien te pide tu clave secreta, es una trampa. Aunque diga que somos nosotros.",
+    },
     palabras: {
       titulo: "Primero, ocho palabras",
       entrada: "Vas a leer estas palabras en la guía y en Xaman. Así se entienden:",
@@ -1222,8 +1758,8 @@ export const ES = {
     pasos: {
       titulo: "Crea tu wallet en seis pasos",
       lista: [
-        "Instala {b:Xaman} en tu celular desde la tienda oficial de aplicaciones. Es gratis.",
-        "Abre Xaman y crea una cuenta nueva. Úsala solo para jugar, nunca una donde tengas XRP de verdad.",
+        "Instala {xaman:Xaman} en tu celular desde la tienda oficial de aplicaciones. Es gratis.",
+        "Abre Xaman y crea una cuenta nueva. Úsala solo para jugar, nunca una donde tengas XRP de verdad. {cuenta:La ayuda de Xaman} lo muestra paso a paso, en inglés.",
         "Xaman te mostrará tus números secretos: 8 filas de 6 números. Escríbelos en papel y guárdalos bien. "
         + "{b:No les tomes foto ni los compartas}: ni voteRanking ni nadie de soporte te los va a pedir.",
         "Enciende el modo de pruebas: en Xaman abre {b:Settings}, luego {b:Advanced}, y enciende {b:Developer mode}.",
@@ -1236,19 +1772,24 @@ export const ES = {
         "Los nombres de los menús están en inglés porque así aparecen en Xaman. "
         + "Si algo no coincide, sigue la {ayuda:ayuda oficial de Xaman}.",
     },
+    /** El recuadro al lado de los seis pasos: para qué más sirve una wallet. Sin promesas de dinero. */
+    mas: {
+      titulo: "Para que lo sepas",
+      texto: "Una wallet no es solo para voteRanking. También se usa para enviar pagos y entrar a otras apps de XRP Ledger. Se están construyendo identificaciones y diplomas digitales.",
+    },
     voto: {
       titulo: "Tu primer voto",
       lista: [
         "En voteRanking abre un ranking y toca {b:Votar} junto a tu favorito.",
         "Toca {b:Conectar Xaman}. En la computadora verás un código QR: escanéalo con Xaman. En el celular, Xaman se abre desde la página.",
-        "Elige {b:Dar mi voto gratis a …}. Tu primer voto de cada temporada no cuesta.",
+        "Elige {b:Dar mi voto a …}. Tu voto no tiene precio.",
         "Xaman te muestra lo que vas a firmar. Revisa dos cosas: que diga {b:XRPL Testnet} y que el monto sea "
-        + "diminuto (0.000001 XRP en el voto gratis).",
+        + "diminuto (0.000001 XRP en tu voto).",
         "Si todo está bien, desliza para firmar. Si algo no te cuadra, cancela: no se envía nada.",
         "Vuelve a voteRanking. Primero verás {b:¡Firmado!} y, unos segundos después, {b:¡Voto confirmado!} ¡Listo, ya votaste!",
       ],
       pagado:
-        "¿Quieres darle más fuerza a tu favorito? Puedes sumar votos pagados con XRP de prueba. "
+        "¿Quieres darle más fuerza a tu favorito? Suma un Empujón con XRP de prueba. "
         + "Cada uno cuesta un poco más que el anterior, y la página te dice el precio antes de firmar.",
     },
     cuidado: {
@@ -1265,15 +1806,15 @@ export const ES = {
         {
           pregunta: "¿Cuesta algo votar?",
           respuesta:
-            "En cada ranking, tu primer voto de la temporada es gratis y lo puedes mover. Los demás se pagan con "
+            "En cada ranking tienes un voto por temporada, sin precio, y lo puedes mover. Los votos extra son Empujones y se pagan con "
             + "XRP de prueba, que no vale dinero. Cada voto es un pago mínimo en la Testnet con una nota que dice "
             + "por quién votas: por eso cualquiera puede contar los votos.",
         },
         {
-          pregunta: "Si es gratis, ¿por qué Xaman dice que mando XRP?",
+          pregunta: "Si mi voto no tiene precio, ¿por qué Xaman dice que mando XRP?",
           respuesta:
             "Para que el voto quede escrito en el cuaderno, tiene que viajar como un pago con su nota. "
-            + "El voto gratis manda lo mínimo que acepta la red, 0.000001 XRP de prueba, más una comisión igual de pequeña.",
+            + "Tu voto manda lo mínimo que acepta la red, 0.000001 XRP de prueba, más una comisión igual de pequeña.",
         },
         {
           pregunta: "¿Puedo explorar sin wallet?",
@@ -1296,25 +1837,29 @@ export const ES = {
         },
         {
           pregunta: "¿Qué ve voteRanking de mi wallet?",
-          respuesta: "Solo tu dirección pública y los votos que firmas. Nunca tus claves: la firma ocurre dentro de Xaman.",
+          respuesta: "Tu dirección pública, los votos que firmas y lo que tú nos dices: tu apodo y un rango de edad. Nunca tus claves: la firma ocurre dentro de Xaman.",
         },
       ],
+    },
+    aprender: {
+      titulo: "¿Te dio curiosidad? Mira cómo funciona",
+      texto: "XRPL tiene un {glosario:glosario de blockchain} y un {curso:curso básico}, los dos en inglés. También puedes abrir el {explorador:explorador de la Testnet} y ver los pagos según se escriben.",
     },
     verRankings: "Ver los rankings",
   },
 
   /** La página de muestra de la identidad "Verbena". */
   identidad: {
-    titulo: "Identidad: Verbena",
+    titulo: "Así se ve y así suena",
     descripcion:
       "Cómo se ve y cómo suena voteRanking: los colores, la letra, la marca, los sonidos y las imágenes propias.",
-    encabezado: "Verbena: así se ve y así suena voteRanking",
+    encabezado: "Así se ve y así suena voteRanking",
     entrada:
-      "Una noche de feria: papel picado, banderines y una marimba. Esta página es la muestra de la identidad. "
-      + "Lo que ves y oyes aquí es lo mismo que usa todo el sitio.",
+      "Cielo de noche, colores vivos y confeti todo el año. Encima va un disfraz que cambia con la temporada. "
+      + "Esta página es la muestra: lo que ves y oyes aquí es lo mismo que usa todo el sitio.",
     marca: {
       titulo: "La marca",
-      nota: "Un podio de papel picado: tres barras con los colores de los tres primeros lugares.",
+      nota: "Un podio con gemas: tres barras, y la más alta, la del primer lugar, al centro.",
     },
     colores: {
       titulo: "Los colores",
@@ -1322,10 +1867,10 @@ export const ES = {
         noche: "Noche",
         noche2: "Noche alta",
         papel: "Papel",
-        cempasuchil: "Cempasúchil",
+        cempasuchil: "Oro",
         turquesa: "Turquesa",
         rosa: "Rosa",
-        jacaranda: "Jacaranda",
+        jacaranda: "Violeta",
         lima: "Lima",
       },
       usos: {
@@ -1598,14 +2143,45 @@ export const ES = {
     imagenes: {
       titulo: "Las imágenes propias",
       nota: (n: number) =>
-        `Dibujos originales del proyecto, como hojas de papel picado con una ventana redonda. Estos son los primeros ${n}.`,
+        `Dibujos originales del proyecto, cada uno en un medallón redondo. El disfraz les cambia el marco. Estos son los primeros ${n}.`,
     },
     emblemas: {
       titulo: "Los emblemas",
       nota:
-        "Mientras un postulado no tiene dibujo, lleva un emblema: la misma hoja de papel con una roseta "
+        "Mientras un postulado no tiene dibujo, lleva un emblema: un medallón con una roseta "
         + "recortada que sale de su nombre. El mismo postulado lleva siempre el mismo emblema.",
     },
+  },
+
+  /** Los disfraces de temporada (docs/DISFRACES.md) y su probador en /identity. */
+  disfraces: {
+    titulo: "El guardarropa",
+    entrada:
+      "El sitio conserva todo el año su cielo de noche, sus colores vivos y su confeti. Con la temporada cambia "
+      + "el disfraz: la guirnalda, el cielo, el listón de tu Ranking Ribbon y el marco de los dibujos.",
+    grupo: "Pruébate un disfraz",
+    nombres: {
+      base: "Noche de confeti",
+      "winter-lights": "Luces de invierno",
+      carnival: "Carnaval",
+      hanami: "Cerezos en flor",
+      verbena: "Verbena",
+      "harvest-moon": "Luna de cosecha",
+      halloween: "Halloween",
+    },
+    fechas: {
+      base: "El resto del año",
+      "winter-lights": "Del 1 de diciembre al 6 de enero",
+      carnival: "Febrero",
+      hanami: "Del 15 de marzo al 20 de abril",
+      verbena: "Del 2 al 6 de mayo y del 13 al 17 de septiembre",
+      "harvest-moon": "Del 1 al 14 de octubre",
+      halloween: "Del 15 al 31 de octubre",
+    },
+    hoy: "El de hoy",
+    deHoy: (nombre: string) => `Hoy el sitio lleva ${nombre}.`,
+    probando: (nombre: string) => `Te estás probando ${nombre}, solo en este navegador.`,
+    volver: "Volver al disfraz de hoy",
   },
 
   /**
@@ -1638,24 +2214,24 @@ export const ES = {
       motivos: {
         tema: "Elige a tu favorito dentro de este tema",
         dimension: "Otra mirada al mismo ranking",
-        region: "El mismo ranking en otra región: ahí tienes otro voto gratis",
+        region: "El mismo ranking en otra región: ahí tienes otro voto",
         tendencia: (recientes: number) => (recientes > 0
           ? `En tendencia: ${votos(recientes)} esta semana`
           : "En tendencia esta semana"),
       },
       misVotos: "Ver mis votos",
-      foro: "Conversar en el foro",
+      foro: "Conversar en la Sala del jurado",
     },
     /** La conversación de un ranking en el foro. */
     conversacion: {
       titulo: "Conversación",
-      entrada: "Lo que la comunidad dice de este ranking en el foro.",
+      entrada: "Lo que la comunidad dice de este ranking en la Sala del jurado.",
       vacia: "Todavía nadie abre una conversación sobre este ranking. La primera puede ser tuya.",
-      ver: "Ver la conversación en el foro",
+      ver: "Ver la conversación en la Sala del jurado",
       abrir: "Abrir una conversación",
       /** En el foro, cuando se llega desde un ranking. `{ranking}` es su título. */
       sobre: "Hilos sobre {ranking}.",
-      todo: "Ver todo el foro",
+      todo: "Ver toda la Sala del jurado",
       ligado: "Tu hilo quedará ligado a este ranking.",
     },
     misVotos: {
@@ -1668,7 +2244,7 @@ export const ES = {
       sinWallet: "Conecta tu wallet para ver dónde están tus votos. Para explorar los rankings no la necesitas.",
       cargando: "Buscando tus votos…",
       sinLector: "No pudimos leer tus votos en este momento. Vuelve a intentarlo en un rato.",
-      vacio: "Todavía no votas en esta temporada. Tu primer voto en cada ranking es gratis.",
+      vacio: "Todavía no votas en esta temporada. Tu voto te espera en cada ranking.",
       irARankings: "Ver los rankings",
       resumen: (rankings: number, vigentes: number) =>
         `Tienes ${votos(vigentes)} en ${cuenta(rankings, "ranking", "rankings")}.`,
@@ -1685,6 +2261,9 @@ export const ES = {
         nada: (hace: string) => `Desde tu última visita (${hace}), nada se movió entre tus favoritos.`,
       },
       practica: "Modo práctica: estos votos viven solo en este navegador.",
+      soloTuya: "Solo tú puedes ver esta lista. Entra con tu wallet para abrirla.",
+      soloTu:
+        "Aquí solo tú puedes ver esta lista. Tus votos siguen siendo públicos en XRP Ledger. Lo que cambió desde tu última visita se compara en este navegador y no se guarda en ningún servidor.",
       privacidad:
         "Esta página reúne lo que ya es público: los votos vigentes de tu wallet en cada ranking. "
         + "Lo que cambió desde tu última visita se compara en este navegador y no se guarda en ningún servidor.",
@@ -1782,9 +2361,9 @@ export const ES = {
       texto:
         "Hoy se apoya con XRP en la Testnet. Más adelante queremos sumar otras criptomonedas y otros "
         + "medios de pago.",
-      sinPagar: "También apoyas sin pagar nada: vota, propón rankings en el foro y comparte tus favoritos.",
+      sinPagar: "También apoyas sin pagar nada: vota, propón rankings en la Sala del jurado y comparte tus favoritos.",
       votar: "Ir a votar",
-      foro: "Ir al foro",
+      foro: "Ir a la Sala del jurado",
     },
   },
 
@@ -1817,9 +2396,9 @@ export const ES = {
     entrada: "¡Gracias por venir! Eres de los pocos fans que prueban voteRanking antes que nadie. Todo corre en la Testnet de XRPL: tus votos son registros de verdad, pero el XRP es dinero de prueba sin valor.",
     probarTitulo: "Qué probar",
     probar: [
-      "Elige un ranking que te importe y da tu voto gratis. Puedes moverlo después.",
-      "Consigue XRP de prueba para tu wallet y suma un voto pagado. Cada uno cuesta un poco más que el anterior.",
-      "Deja un comentario en un ranking o abre un tema en el foro.",
+      "Elige un ranking que te importe y dale tu voto. Puedes moverlo después.",
+      "Consigue XRP de prueba para tu wallet y suma un Empujón. Cada uno cuesta un poco más que el anterior.",
+      "Deja un comentario en un ranking o abre un tema en la Sala del jurado.",
       "Comparte con alguien un ranking que te guste.",
     ],
     avisarTitulo: "Cuéntanos qué falla",
@@ -1836,11 +2415,12 @@ export const ES = {
         "Escribe al equipo de voteRanking sobre tus datos, el retiro de un contenido, prensa o un problema "
         + "con el sitio. Al enviar recibes un folio.",
       entrada: "Para los asuntos que necesitan al equipo. Tu mensaje lo lee una persona.",
+      sinWallet: "No hace falta wallet ni cuenta.",
     },
     /** Lo que no va por aquí. `{enlace:…}` envuelve las palabras que llevan a ese lugar. */
     antes: {
       titulo: "Antes de escribir",
-      foro: "Las ideas, las opiniones y los rankings nuevos van en {enlace:el foro}.",
+      foro: "Las ideas, las opiniones y los rankings nuevos van en {enlace:la Sala del jurado}.",
       seguridad: "Un fallo de seguridad se avisa en privado: {enlace:cómo avisar}.",
     },
     formulario: {
@@ -1937,6 +2517,17 @@ export const ES = {
     },
   },
 
+  /** El reporte de un toque (docs/REPORTE_RAPIDO.md): el botón solo cambia de palabra. */
+  reporte: {
+    boton: "Reportar",
+    enviado: "Enviado",
+    /** Para el lector de pantalla: qué se reporta, cuando no es un candidato con nombre. */
+    esteRanking: "este ranking",
+    /** El reporte del foro que pide un motivo, para que no se confunda con el de un toque. */
+    conMotivo: "Reportar con motivo",
+    contacto: "¿Necesitas respuesta? {contacto:Escríbenos}.",
+  },
+
   /** Comentarios en cada ranking (docs/COMENTARIOS.md). Viven en el foro y se moderan igual. */
   comentarios: {
     titulo: "Comentarios",
@@ -1977,8 +2568,330 @@ export const ES = {
     },
   },
 
+  /** Las misiones coleccionistas (docs/MISIONES.md). */
+  misiones: {
+    titulo: "Misiones",
+    enlace: "Misiones",
+    descripcion: "Trece piezas que empiezan como un boceto y crecen con tus votos y con lo que aportas en la Sala del jurado.",
+    entrada: "Trece piezas empiezan como un boceto y crecen con lo que haces aquí. Tu primer voto abre cuatro caminos.",
+    /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
+    secreto: "En qué se convierte cada pieza es un secreto. Se descubre jugando.",
+    ramas: { root: "El comienzo", explore: "Explorar", back: "Apoyar a tus favoritos", community: "Hacer comunidad", return: "Volver" },
+    piezas: {
+      evolve: { nombre: "Evolucionar", objeto: "El gatito", como: "Crece con cada voto que das." },
+      arrive: { nombre: "Llegar", objeto: "La montaña", como: "Vota en rankings donde no habías votado." },
+      complete: { nombre: "Completar", objeto: "El pergamino", como: "Vota en todos los rankings de una comunidad." },
+      open: { nombre: "Abrir", objeto: "La bóveda", como: "Vota en comunidades distintas." },
+      climb: { nombre: "Subir", objeto: "El tren", como: "Vota por alguien y mira cómo sube de lugar." },
+      repair: { nombre: "Reparar", objeto: "La placa", como: "Apoya a quien tiene menos votos en su ranking." },
+      build: { nombre: "Construir", objeto: "El puente", como: "Vota en los distintos lados de un tema: el mejor, el más rápido, el más elegante…" },
+      sculpt: { nombre: "Esculpir", objeto: "El bloque", como: "Llega más adelante, con una herramienta que todavía estamos construyendo." },
+      distill: { nombre: "Destilar", objeto: "El perfume", como: "Escribe en la Sala del jurado mensajes que otros fans apoyen." },
+      help: { nombre: "Ayudar", objeto: "El carro", como: "Respóndele a alguien nuevo en la Sala del jurado." },
+      design: { nombre: "Diseñar", objeto: "La mesa de dibujo", como: "Postula a un candidato y logra que lo aprueben." },
+      fill: { nombre: "Llenar", objeto: "El barril", como: "Vuelve a votar o a conversar en semanas distintas." },
+      cook: { nombre: "Cocinar", objeto: "La estufa", como: "Participa en la primera o la última semana de una temporada." },
+    },
+    pieza: {
+      sinEmpezar: "Sin empezar",
+      /** La etapa en que va, sin decir cuántas tiene: cada pieza tiene las suyas y es un secreto. */
+      forma: (n: number) => `${n}.ª forma`,
+      /** Qué tan cerca está de cambiar, sin números. */
+      pista: { lejos: "Algo se mueve…", medio: "Se está inquietando…", cerca: "¡Está por cambiar!" },
+      esperan: (n: number) => `${n === 1 ? "1 paso más entra" : `${numero(n)} pasos más entran`} en los próximos días.`,
+      completa: "¡Completa!",
+      cerrada: (objeto: string) => `Se abre cuando ${minuscula(objeto)} crezca un poco más. Lo que ya hiciste cuenta.`,
+      conElPrimerVoto: "Se abre con tu primer voto.",
+      pronto: "Más adelante",
+      nueva: "¡Creció!",
+      crecioCon: "Creció con {ranking}",
+      sonar: (objeto: string) => `Tocar su tonada: ${minuscula(objeto)}`,
+    },
+    compartir: {
+      boton: (objeto: string) => `Compartir: ${minuscula(objeto)}`,
+      texto: (objeto: string) => `${objeto} de mi estantería acaba de cambiar en voteRanking. ¿Tú por qué votas?`,
+      leon: "Mi gatito ya no es un gatito en voteRanking. ¿Tú por qué votas?",
+      estanteria: (n: number) => `Así quedó mi estantería en la temporada ${n} de voteRanking. ¿Tú por qué votas?`,
+      pregunta: "¿Tú por qué votas?",
+    },
+    estanteria: {
+      titulo: "Tu estantería",
+      resumen: (empezadas: number, total: number) => `${empezadas} de ${total} piezas en marcha.`,
+      cerca: "La más cercana a cambiar: {pieza}.",
+      ver: "Ver todas las misiones",
+      cargando: "Buscando tu estantería…",
+      sinLector: "No pudimos leer tu estantería ahora. Prueba en un rato.",
+      crecieron: (nombres: string) => `Desde tu última visita creció: ${nombres}.`,
+      soloTuya: "Solo tú ves tu estantería. Los demás ven una pieza cuando tú la compartes.",
+      sancionada: "Esta wallet fue expulsada por fingir ser muchas personas: sus misiones ya no cuentan.",
+    },
+    muestra: {
+      titulo: "Trece bocetos",
+      texto: "Todas las piezas empiezan así. Conecta tu wallet y descubre en qué se convierten las tuyas.",
+    },
+    reglas: {
+      titulo: "Cómo funciona",
+      pagar: (voto: number, empujon: number) => `Tu voto vale ${pasos(voto)} y un Empujón, ${numero(empujon)}. El Empujón solo acelera: ninguna pieza lo necesita para completarse.`,
+      tope: (n: number) => `Cada pieza recibe hasta ${pasos(n)} al día. Lo que pase de ahí entra en los días siguientes.`,
+      nunca: "Lo que ganas no se te quita, faltar no te cuesta nada y nada depende de la suerte.",
+      jurado: (horas: number, fans: number) => `En la Sala del jurado, un mensaje cuenta cuando sigue a la vista después de ${horas} horas y lo apoyaron ${fans} fans distintos. Participar nunca da votos.`,
+      dibujos: "Cada pieza empieza como un boceto a lápiz. En qué se convierte, y cuántas veces cambia, es un secreto: ninguna crece igual que otra. Cada una tiene su tonada, que crece con ella.",
+    },
+    sellos: {
+      titulo: "Sellos de tus rankings",
+      entrada: "Uno por cada ranking donde votaste, con tu favorito.",
+      favorito: "Tu favorito: {nombre}",
+    },
+    temporadas: {
+      titulo: "Sellos de temporada",
+      entrada: "Al cerrar cada temporada recibes su sello y una imagen de toda tu estantería, lista para compartir.",
+      primero: "El primero llega cuando cierre esta temporada: {fecha}.",
+      sello: (n: number) => `Temporada ${n}`,
+      detalle: (rankings: number, v: number) => `${votos(v)} en ${rankings === 1 ? "1 ranking" : `${numero(rankings)} rankings`}`,
+      compartir: (n: number) => `Compartir la estantería de la temporada ${n}`,
+      miEstanteria: "Mi estantería",
+    },
+    fiesta: { ya: "Es semana de fiesta: votar o conversar hoy hace crecer la estufa.", proxima: "La próxima semana de fiesta empieza el {fecha}." },
+  },
+
+  momento: {
+    /** Después de votar: el avatar del fan entra a la fiesta, y luego lo que ganó. */
+    entra: (apodo: string, nombre: string) => `${apodo} entra a la fiesta por ${nombre}.`,
+    entraTu: (nombre: string) => `Entras a la fiesta por ${nombre}.`,
+    premio: "Lo que ganaste",
+    crecio: (objeto: string) => `¡${objeto} cambió!`,
+    completa: (objeto: string) => `¡Terminaste: ${minuscula(objeto)}!`,
+    cerca: (objeto: string, falta: string) => `${objeto}: ${falta}`,
+    sello: (ranking: string) => `Sello nuevo en tu estantería: ${ranking}`,
+    estanteria: "Ver tu estantería",
+    invita: "Trece piezas crecen con tus votos. Míralas en tu estantería.",
+    practica: "Los votos de práctica no hacen crecer piezas. Un voto de verdad, sí.",
+    frase: {
+      campo: (nombre: string) => `Dile algo a ${nombre}`,
+      ayuda: "Sale en los comentarios de este ranking, con tu apodo.",
+      oculto: "Tus votos están ocultos en voteRanking, pero este comentario es público.",
+      publicar: "Publicar",
+      publicando: "Publicando…",
+      publicada: "¡Publicado!",
+      ver: "Ver los comentarios",
+    },
+  },
+
+  /** Junto a cada candidato: quién votó ahí (solo uno mismo) y quiénes hablan por él en los comentarios. */
+  voces: {
+    tuVoto: (nombre: string) => `Tu voto está con ${nombre}`,
+    etiqueta: (n: number, nombre: string) => `${cuenta(n, "fan habla", "fans hablan")} por ${nombre}`,
+    mas: (n: number) => `+${numero(n)}`,
+  },
+  /** El ranking de fans (docs/RANKING_DE_FANS.md). */
+  fans: {
+    titulo: "Ranking de fans",
+    enlace: "Ranking de fans",
+    descripcion: "Quienes descubren favoritos antes, vuelven cada semana y ayudan en la Sala del jurado. Entrar es opcional y el dinero nunca cuenta.",
+    entrada: "En este ranking quien sube eres tú. Solo salen los fans que quieren estar, y el dinero nunca cuenta.",
+    medida: "Ordenar por",
+    medidas: {
+      overall: { nombre: "En todo", que: "La suma de las tres" },
+      visionary: { nombre: "Visión", que: "Llegó antes que los demás" },
+      steady: { nombre: "Constancia", que: "Vuelve semana tras semana" },
+      juror: { nombre: "Buen jurado", que: "Ayuda en la Sala del jurado" },
+    },
+    periodo: "Periodo",
+    temporada: (n: number) => `Temporada ${n}`,
+    siempre: "Desde siempre",
+    puntos: (n: number) => cuenta(n, "punto", "puntos"),
+    /** Lo que va después del número mientras cuenta. */
+    unidad: (n: number): string => (n === 1 ? " punto" : " puntos"),
+    cuantos: (n: number) => `${cuenta(n, "fan", "fans")} con puntos aquí.`,
+    primeros: (n: number, total: number) => `Se ven los primeros ${numero(n)} de ${numero(total)}.`,
+    podio: "Los fans que van arriba",
+    lista: "El lugar de cada quien",
+    tu: "Tú",
+    vacio: { titulo: "El podio está vacío", texto: "Todavía nadie tiene puntos aquí. El primero puede ser tuyo." },
+    sinLista: "No pudimos leer el ranking de fans ahora. Prueba en un rato.",
+    mio: {
+      titulo: "Tu lugar",
+      cargando: "Sumando tus puntos…",
+      falla: "No pudimos leer tus puntos ahora. Prueba en un rato.",
+      conectar: "Conecta tu wallet para ver tus puntos. Después tú decides si quieres salir aquí.",
+      estas: (lugar: string) => `Vas en el ${lugar} lugar`,
+      estarias: (lugar: string) => `Irías en el ${lugar} lugar`,
+      empatado: "con empate",
+      sinPuntos: "Todavía no tienes puntos aquí. El primero llega si esta semana votas o escribes en la Sala del jurado.",
+      soloTu: "No estás en el ranking, así que esto solo lo ves tú.",
+      seVe: "Si entras, todos ven tu apodo, tu avatar, tu lugar y tus puntos. El ranking no dice por quién votaste.",
+      entrar: "Quiero salir en el ranking",
+      salir: "Quitarme del ranking",
+      dentro: "¡Ya estás! Ahora todos ven tu lugar.",
+      fuera: "Listo. Ya no sales en el ranking.",
+      fallo: "No se pudo cambiar",
+      oculto: "Tus votos están ocultos en voteRanking, así que no puedes salir en este ranking. Si quieres entrar, deja de ocultarlos en tu cuenta.",
+      subio: (n: number) => `Subiste ${cuenta(n, "lugar", "lugares")} desde tu última visita`,
+      adelantos: "Donde llegaste antes",
+      adelantosNota: "Esta lista solo la ves tú.",
+      adelanto: (n: number) => `{nombre} en {ranking}: ${n === 1 ? "1 fan llegó" : `${numero(n)} fans llegaron`} después de ti.`,
+      compartir: "Compartir mi lugar",
+      texto: (lugar: string) => `Voy en el ${lugar} lugar del ranking de fans de voteRanking. ¿A qué favorito le viste futuro antes que nadie?`,
+      ver: "Ver el ranking de fans",
+      sancionada: "Esta wallet fue expulsada por fingir ser muchas personas: no tiene lugar en este ranking.",
+    },
+    reglas: {
+      titulo: "Cómo funciona",
+      visionary: (n: number) => `Un punto cuando le das tu voto a alguien, después llegan al menos ${n} fans más y tu favorito sube de lugar.`,
+      steady: "Un punto por cada semana en que votas o escribes en la Sala del jurado. Faltar una semana no te quita nada.",
+      juror: (fans: number, horas: number, dia: number) =>
+        `Un punto por cada mensaje que apoyan ${fans} fans y otro por cada recién llegado a quien le respondes. Cuentan a las ${horas} horas, hasta ${dia} al día.`,
+      dinero: "Los Empujones no cuentan aquí, ni los tuyos ni los de nadie.",
+      peso: "Tu lugar nunca hace que tu voto valga más.",
+      libre: "Solo sales si tú lo pides, y te puedes ir cuando quieras.",
+    },
+    /** El interruptor de la hoja de la cuenta. */
+    cuenta: {
+      titulo: "Salir en el ranking de fans",
+      que: "Todos ven tu apodo, tu avatar, tu lugar y tus puntos.",
+      prendido: "Prendido. Ya sales en el ranking de fans.",
+      apagado: "Apagado. No sales en el ranking de fans.",
+      conOculto: "No se puede mientras tus votos estén ocultos.",
+      alOcultar: "Al prenderlo también dejas de salir en el ranking de fans.",
+    },
+  },
+  /** La cinta de cada fan, "Ranking Ribbon" (docs/CINTA.md). PROVISIONAL. El nombre no se traduce. */
+  cinta: {
+    titulo: "Tu Ranking Ribbon",
+    entrada: "Acomoda este ranking a tu manera, con lo mejor a la izquierda. Solo tú ves tu cinta, no cuesta nada y no cuenta como voto.",
+    buscar: "Buscar una pieza",
+    noHay: "No hay ninguna pieza con ese nombre.",
+    mejor: "Lo mejor",
+    como: "Toca una pieza para levantarla, o déjala presionada y arrástrala.",
+    comoRaton: "Arrastra una pieza a su lugar, o tócala para levantarla.",
+    teclado:
+      "Con las flechas recorres la cinta. Enter levanta una pieza: entonces las flechas la mueven, Enter la suelta y "
+      + "Escape la regresa a donde estaba.",
+    /** Cómo se lee una pieza: "Té, 2º de 10 en tu cinta". */
+    pieza: (nombre: string, lugar: string, total: number) => `${nombre}, ${lugar} de ${total} en tu cinta`,
+    /** El lugar que le da la comunidad, debajo de cada pieza. */
+    todos: (lugar: string) => `Todos: ${lugar}`,
+    tuVoto: "Tu voto está aquí",
+    nueva: "Nueva",
+    mandos: {
+      grupo: (nombre: string) => `Mover ${nombre}`,
+      lugar: (lugar: string, total: number) => `${lugar} de ${total}`,
+      primero: "Al principio",
+      sube: "Un lugar arriba",
+      baja: "Un lugar abajo",
+      ultimo: "Al final",
+      hablar: "Conversarlo en la Sala del jurado",
+      soltar: "Listo",
+    },
+    avisos: {
+      levantada: (nombre: string, lugar: string) => `${nombre}, en la mano. Va en el ${lugar}.`,
+      movida: (nombre: string, lugar: string, total: number) => `${nombre}: ahora ${lugar} de ${total}.`,
+      soltada: (nombre: string, lugar: string) => `${nombre} se queda en el ${lugar}.`,
+      devuelta: (nombre: string, lugar: string) => `${nombre} regresó al ${lugar}.`,
+      hallada: (nombre: string, lugar: string, total: number) => `${nombre} va en el ${lugar} de ${total}.`,
+      deshecho: "Se deshizo el último cambio.",
+      vacia: "La cinta volvió al orden de todos.",
+    },
+    deshacer: "Deshacer",
+    empezar: "Empezar de nuevo",
+    guardado: {
+      sola: "Se guarda sola en cuanto mueves una pieza.",
+      navegador: "Guardada en este navegador.",
+      sinLugar: "Este navegador no deja guardar: tu cinta dura mientras no cierres la página.",
+      conectar: "Conecta tu wallet para tenerla en tu cuenta",
+      guardando: "Guardando…",
+      cuenta: "Guardada en tu cuenta.",
+      falla: "No se pudo guardar tu cinta.",
+      leer: "No se pudo leer la cinta de tu cuenta.",
+      otraVez: "Intentar de nuevo",
+    },
+    /** Al entrar, si había una cinta en el navegador y otra en la cuenta. */
+    dos: {
+      titulo: "Tienes dos cintas de este ranking. ¿Con cuál te quedas?",
+      navegador: "La de este navegador",
+      cuenta: "La de mi cuenta",
+    },
+    /** El primer lugar puede volverse el voto de siempre, con su precio a la vista. */
+    voto: {
+      antes: "Pon a tu favorito en el primer lugar y, si quieres, hazlo tu voto.",
+      primero: "Primero en tu cinta: {nombre}.",
+      hacer: "Que este sea mi voto",
+      empujar: "Darle un Empujón",
+      yaEsta: "Tu voto ya está con {nombre}.",
+      sinCosto: "Es tu voto de la temporada y no cuesta nada.",
+      mueve: (de: string) => `Mueve tu voto, que está con ${de}. No cuesta nada.`,
+      costo: (precio: string) => `Un Empujón cuesta ${precio}.`,
+      espera: (de: string, tiempo: string) => `Tu voto está con ${de} y podrás moverlo en ${tiempo}.`,
+      tope: "Ya usaste todos tus Empujones de esta temporada.",
+      luego: "Verás el precio antes de firmar.",
+    },
+    /** La cámara de después del voto: primero tu favorito de cerca, luego la cinta entera. */
+    camara: {
+      titulo: "Tu lugar en la cinta",
+      cima: (nombre: string, total: number) => `${nombre} va en la cima de ${total}.`,
+      faltan: (nombre: string, lugar: string, total: number, votos: number) =>
+        `${nombre}: ${lugar} de ${total}, a ${votos === 1 ? "un voto" : `${votos} votos`} de la cima.`,
+      otraVez: "Verlo otra vez",
+      acomodar: "Acomodar mi propia cinta",
+    },
+  },
+  /** La página de votaciones terminadas (docs/HISTORICO.md). El nombre es provisional: lo elige Juan. */
+  historico: {
+    titulo: "El Archivo",
+    enlace: "El Archivo",
+    descripcion: "Cómo terminó cada temporada de cada ranking: el orden final, los votos y los fans.",
+    entrada: "Cómo terminó cada temporada de cada ranking, y los rankings que ya se despidieron.",
+    vacio: {
+      titulo: "Todavía no termina ninguna temporada",
+      /** `{fecha}` llega como pieza, con su hora UTC. */
+      cierra: (n: number) => `La temporada ${n} cierra el {fecha}.`,
+      guarda: "Ese día, cada ranking deja aquí su orden final, sus votos y cuántos fans votaron.",
+      votar: "Mientras tanto, {rankings:vota en los rankings}: lo que elijas cuenta para ese resultado.",
+    },
+    enCurso: (n: number, rankings: number, total: number) =>
+      `Temporada ${n} en curso: ${cuenta(rankings, "ranking", "rankings")} y ${votos(total)} hasta ahora.`,
+    temporadas: "Temporada",
+    temporada: (n: number) => `Temporada ${n}`,
+    tema: "Tema",
+    todosLosTemas: "Todos los temas",
+    filtrar: "Filtrar",
+    /** Cuando se ve la vida de un solo ranking. */
+    vida: "Todas las temporadas terminadas de {ranking}.",
+    verTodo: "Ver todo El Archivo",
+    cuantos: (n: number) => `${cuenta(n, "resultado final", "resultados finales")}`,
+    nada: "Aquí no hay ninguna temporada terminada.",
+    primero: "Primer lugar",
+    empate: "Empate en primer lugar",
+    sinVotos: "Nadie votó en esta temporada.",
+    fans: (n: number) => cuenta(n, "fan", "fans"),
+    orden: (n: number) => `Orden final (${numero(n)})`,
+    /** Para el lector de pantalla: la tabla del orden final. */
+    tabla: (titulo: string, n: number) => `Orden final de ${titulo}, temporada ${n}`,
+    verComoTermino: "Ver cómo se movió",
+    susTemporadas: "Todas sus temporadas",
+    huella: "Huella",
+    notaHuella: "Al cerrar una temporada se guarda su resultado con una huella que cualquiera puede recalcular leyendo la cadena.",
+    /** En un resultado que sobrevivió a un reinicio de la red de pruebas. */
+    guardado: "Resultado guardado de antes de que la red de pruebas se reiniciara. Sus votos ya no están en la cadena, así que la huella no se puede comprobar ahí.",
+    paginas: "Páginas de resultados",
+    siguientes: "Siguientes",
+    anteriores: "Anteriores",
+    archivados: {
+      titulo: "Rankings archivados",
+      entrada: "Ya no reciben votos, pero su historia sigue abierta.",
+      ninguno: "Ningún ranking se ha despedido todavía.",
+      desde: "Se despidió el {fecha}",
+      lider: "Arriba de siempre: {nombre}",
+      sinVotos: "Se despidió sin votos",
+    },
+    deEsteRanking: "Este ranking en El Archivo",
+    /** En la página de un ranking archivado, en lugar de las barras para votar. */
+    yaNoSeVota: "Este ranking ya se despidió y no recibe votos. {pasadas:Mira cómo terminó cada temporada}.",
+  },
   /** El teatro de la portada: la contienda más reñida de la semana (components/Teatro.tsx). */
   teatro: {
+    /** Sobre el escenario, del lado de quien lleva el voto de la persona. */
+    tuLado: (nombre: string) => `Estás con ${nombre}`,
     ceja: "La contienda más reñida de la semana",
     cejaCalma: "Así va la contienda de la semana",
     cejaEjemplo: "Una contienda de ejemplo para estrenar el escenario",
@@ -2013,6 +2926,90 @@ export const ES = {
     enPausa: "Las animaciones del sitio están en pausa.",
     /** Lo que se escribe dentro del escenario, debajo de las barras. */
     lienzo: { hoy: "Hoy", hace: (d: number) => (d === 7 ? "Hace una semana" : `Hace ${dias(d)}`) },
+    /** La cinta que toma el escenario después de la fiesta (docs/CINTA.md, components/CintaDelTeatro.tsx). */
+    cinta: {
+      ver: "Ver la cinta",
+      duelo: "Volver al duelo",
+      titulo: "Dónde va cada quien hoy",
+      como: "Mueve una pieza y mira cuántos votos harían falta. No es un voto y solo tú lo ves.",
+      pieza: (nombre: string, lugar: string, total: number) => `${nombre}, ${lugar} de ${total} en esta cinta`,
+      votos: (n: number) => votos(n),
+      /** El orden de hoy: a quién le falta menos para subir. */
+      hoy: (a: string, b: string, n: number) => `Ahora mismo, ${a} está a ${votos(n)} de pasar a ${b}.`,
+      sinVotos: "Todavía no hay votos: el primero pone a una pieza hasta arriba.",
+      sube: (a: string, b: string, n: number) => `A ${a} le ${n === 1 ? "falta" : "faltan"} ${votos(n)} para pasar a ${b}.`,
+      enTotal: (n: number) => `El orden completo pediría ${votos(n)}.`,
+      /** No hay votos en contra: bajar a alguien es que otros lo rebasen. `lugar`: "3º lugar". */
+      baja: (a: string, lugar: string, lista: string) => `No hay votos en contra. Para que ${a} quede en ${lugar}, otros tienen que rebasarlo: ${lista}.`,
+      /** Una parte de `lista`, y lo que se lee en la pieza. */
+      leFaltan: (a: string, n: number) => `a ${a} le ${n === 1 ? "falta" : "faltan"} ${votos(n)}`,
+      masPiezas: (n: number) => cuenta(n, "pieza más", "piezas más"),
+      lista: (partes: string[]): string => enumerar(partes),
+      varios: (lista: string, n: number) => `Este orden pediría ${votos(n)}: ${lista}.`,
+      /** Lo que la persona puede hacer hoy. `fans`: cuántos más harían falta, con un voto cada uno. */
+      da: (_a: string, fans: number): string => (fans > 0 ? `Tú puedes darle 1 hoy. Invita a ${cuenta(fans, "fan más", "fans más")}.` : "Con tu voto basta."),
+      mueve: (de: string, a: string, fans: number) =>
+        `Tu voto está con ${de}. Si lo mueves a ${a}, ${fans > 0 ? `${fans === 1 ? "falta" : "faltan"} ${cuenta(fans, "fan más", "fans más")}` : "con eso basta"}.`,
+      yaVotaste: (a: string, fans: number) => `Tu voto ya está con ${a}. Invita a ${cuenta(fans, "fan más", "fans más")}.`,
+      espera: (de: string, fans: number) => `Tu voto está con ${de} y todavía no se puede mover. Invita a ${cuenta(fans, "fan", "fans")}.`,
+      cadaQuien: (fans: number) => `Son ${cuenta(fans, "fan", "fans")} con un voto cada uno.`,
+      inventados: "Estos votos son inventados.",
+      momento: "Es una cuenta de este momento: los demás siguen votando.",
+      /** `lugar`: "1º lugar". */
+      probar: (a: string, lugar: string) => `Probar con ${a} en ${lugar}`,
+      volver: "Volver al orden de hoy",
+      devuelta: "La cinta volvió al orden de hoy.",
+      invitar: "Invitar fans",
+    },
+  },
+  /** La cinta como mapa, cuando son muchos (components/CintaMapa.tsx, docs/CINTA_DE_TODOS.md). */
+  cintaMapa: {
+    buscar: "Buscar un candidato",
+    ir: "Ir",
+    noHay: "No hay nadie con ese nombre.",
+    irALugar: "Ir al lugar",
+    podio: "El podio",
+    /** Los lugares llegan escritos: "11º", "100º". */
+    tramo: (a: string, b: string) => `Del ${a} al ${b}`,
+    sinVotos: "Sin votos todavía",
+    /** Tienen votos, pero su ranking todavía no junta los que hacen falta para tomar lugar. */
+    espera: "Pocos votos todavía",
+    cuantas: (n: number) => cuenta(n, "candidato", "candidatos"),
+    verTodo: "Ver la cinta entera",
+    anterior: "Los de antes",
+    siguiente: "Los que siguen",
+    monton: (n: number) => `${numero(n)} empatados`,
+    /** `lugar`, completo: "8º lugar". */
+    comparten: (n: number, lugar: string) => `${numero(n)} comparten el ${lugar}`,
+    montonSinVotos: (n: number) => `${numero(n)} todavía sin votos`,
+    verMas: (n: number) => `Ver más (quedan ${numero(n)})`,
+    favoritos: "Tus votos",
+    pieza: (nombre: string, lugar: string) => `${nombre}: ${lugar}`,
+    mover: "Llevar al lugar",
+    moverBoton: "Mover",
+    recorrer: "Desliza la cinta o usa las flechas para recorrerla. Toca una pieza para ver sus datos.",
+    verRanking: "Ver su ranking",
+    volverAlMonton: "Volver a los empatados",
+  },
+  /** La cinta de todos los candidatos (/ribbon). PROVISIONAL. */
+  todos: {
+    titulo: "La cinta de todos",
+    entrada: "Todos los candidatos del sitio en una sola cinta, lo mejor a la izquierda.",
+    regla: "Cada quien va según la parte de los votos que tiene en su propio ranking. Así, un ranking con mucha gente no le gana a uno chico solo por ser grande.",
+    /** Cuántos votos pide un ranking (MINIMO, lib/todos.ts). El segundo va donde iría el podio cuando nadie llega. */
+    minimo: (n: number) => `Un ranking necesita ${numero(n)} votos para que sus candidatos tomen lugar.`,
+    podioVacio: (n: number) => `El podio está libre. Un candidato toma su lugar cuando su ranking junta ${numero(n)} votos.`,
+    noEsVoto: "Es solo para mirar: no es un voto y no cambia ningún ranking.",
+    resumen: (n: number, r: number, v: number) => `${cuenta(n, "candidato", "candidatos")} de ${cuenta(r, "ranking", "rankings")}. ${votos(v)} en total.`,
+    muestra: "Muestra: estos votos son inventados, para ver cómo funciona la cinta. Los de verdad saldrán aquí cuando los haya.",
+    muestraGrande: (n: number) => `Prueba con ${numero(n)} candidatos inventados, para ver cómo se comporta la cinta cuando son muchos.`,
+    candidatoDePrueba: (n: number) => `Candidato ${numero(n)}`,
+    rankingDePrueba: (n: number) => `Ranking de prueba ${numero(n)}`,
+    /** Los votos de un candidato dentro de su ranking. */
+    detalle: (v: number, total: number, ranking: string) => `${votos(v)} de ${numero(total)} en «${ranking}»`,
+    parte: (parte: number) => parte.toLocaleString(LOCALIDAD, { style: "percent", maximumFractionDigits: 1 }),
+    enlace: "Ver la cinta de todos",
+    compartir: "Mira cómo van todos en una sola cinta.",
   },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
   teatroPrueba: {
@@ -2021,6 +3018,64 @@ export const ES = {
     verComo: "Ver como",
     fiesta: "Disputa reñida",
     calma: "Semana tranquila",
+  },
+  /** La página de prueba de las fiestas (/parties, components/Fiestas.tsx). */
+  fiestasPrueba: {
+    /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
+    momento: {
+      titulo: "Después de votar",
+      entrada: "Tu avatar entra a la fiesta, luego ves lo que ganaste y después viene el Ranking Ribbon. Datos de muestra: aquí nada vota. Las piezas ya crecidas salen en sombra, para no contar su secreto.",
+      crece: "Una pieza crece",
+      termina: "Una pieza se termina",
+      cerca: "Ya casi",
+    },
+    titulo: "Las fiestas, de prueba",
+    entrada: "Todas las fiestas del sitio, para verlas antes de que llegue su momento. Aquí nada vota y los números de votos son de ejemplo.",
+    pausa: "Las animaciones están en pausa en este navegador: las fiestas por hitos muestran un cuadro fijo y las demás no salen. El botón de animaciones está en la cabecera.",
+    sonido: "El sonido está apagado: se enciende con el botón de la cabecera.",
+    voto: {
+      titulo: "Cuando votas",
+      entrada: "Salen encima de toda la página. Un toque o la tecla Escape las termina.",
+      nombres: {
+        firma: "Voto firmado",
+        gratis: "Tu voto confirmado",
+        pagado: "Empujón confirmado",
+        maximo: "El Empujón más grande",
+        apoyo: "Gracias por tu apoyo",
+        despedida: "Se despide un tema",
+        cierre: "Cierra la temporada",
+      },
+    },
+    hitos: {
+      titulo: "Las siete fiestas por hitos",
+      entrada: "De la más chica a la más grande, para cuando un ranking junte muchos votos.",
+      nombres: {
+        primeraGuirnalda: "Primera guirnalda",
+        redoble: "Redoble",
+        farolesYCohetes: "Faroles y cohetes",
+        saleLaMarimba: "Sale la marimba",
+        feria: "La feria",
+        verbenaMayor: "Verbena mayor",
+        granPinata: "La gran piñata",
+      },
+      ver: "Ver",
+      detener: "Detener",
+      ejemplo: (n: number) => `Ejemplo: ${votos(n)}`,
+      /** El rótulo pintado en el cartel, bajo el número. */
+      rotulo: "votos",
+    },
+    cuenta: {
+      titulo: "La cuenta regresiva",
+      entrada: "Así cambia conforme se acerca el cierre. Las fechas de aquí son inventadas; la de verdad está en la portada y en cada ranking.",
+      lejos: "A 69 días",
+      semana: "En la última semana",
+      dia: "El último día",
+      final: "Ver los últimos 15 segundos",
+    },
+    teatro: {
+      titulo: "La piñata del teatro",
+      texto: "La fiesta de la portada tiene su propia página: {teatro:el teatro}.",
+    },
   },
   /** La página de prueba de las animaciones (/animations, lib/escenas). */
   escenasPrueba: {
@@ -2033,7 +3088,7 @@ export const ES = {
     escenas: {
       telon: { titulo: "Se abre la función", texto: "La presentación: reflectores y banderines, el logo crece columna por columna, salen las gemas, cae el nombre y estallan cohetes." },
       voto: { titulo: "Voto contado", texto: "La papeleta se dobla en rombo, vuela a la columna de su candidato, la columna crece y llega el sello." },
-      "voto-pagado": { titulo: "Voto con fuerza", texto: "Lo mismo con un voto pagado: llegan monedas y la columna crece más." },
+      "voto-pagado": { titulo: "Empujón", texto: "Lo mismo con un Empujón: llegan monedas y la columna crece más." },
       relevo: { titulo: "Relevo en la cima", texto: "El segundo lugar alcanza y rebasa al primero, y el diamante salta a la nueva cima." },
       podio: { titulo: "Al podio", texto: "El tercer lugar baja del podio y sube un candidato nuevo con un chorro de papel." },
       nuevo: { titulo: "Candidato nuevo", texto: "Baja un farol de papel, se abre en gajos y aparece la tarjeta del candidato con cero votos." },
@@ -2043,7 +3098,7 @@ export const ES = {
       nuevoPrimero: "¡NUEVO PRIMER LUGAR!",
       entraPodio: "¡AL PODIO!",
       votoListo: "¡Voto contado!",
-      votoPagado: "¡Voto con fuerza!",
+      votoPagado: "¡Empujón!",
       votos: "votos",
       nuevoCandidato: "NUEVO CANDIDATO",
       llega: "entra al ranking",

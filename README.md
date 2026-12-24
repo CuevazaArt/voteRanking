@@ -36,14 +36,21 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/REGIONES.md](docs/REGIONES.md) | Sibling rankings by region and the one that groups them: the five choices, how it adds up and what's missing. |
 | [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md) | Step by step to open Vercel, Render and Neon and publish. |
 | [docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md) | The forum and each ranking's cycle, from nomination to the final list with its fingerprint on XRPL. |
+| [docs/IMAGENES.md](docs/IMAGENES.md) | Fan images: profile photos and fan art, reviewed before publishing. Off for now; [how to turn them on](docs/GUIA_IMAGENES.md). |
+| [docs/HISTORICO.md](docs/HISTORICO.md) | The Archive: how every closed season ended, archived rankings and what isn't kept. |
 | [docs/CATALOGOS.md](docs/CATALOGOS.md) | The founding catalogs, with their titles and texts. |
 | [docs/POSTULADO_TIPO.md](docs/POSTULADO_TIPO.md) | What a nominee is (a candidate with its full label). |
 | [docs/REGLAMENTO_POSTULACION.md](docs/REGLAMENTO_POSTULACION.md) | First nomination rules, pending a lawyer. |
 | [docs/IDENTIDAD.md](docs/IDENTIDAD.md) | The "Verbena" visual and sound identity. |
 | [docs/SONIDO_Y_ANIMACION.md](docs/SONIDO_Y_ANIMACION.md) | Charts, animation and the party's synthesized sound. |
 | [docs/PERMANENCIA.md](docs/PERMANENCIA.md) | What invites people to stay after voting: rivalry, next ranking, forum and My votes. |
+| [docs/MISIONES.md](docs/MISIONES.md) | The collectible missions: thirteen pieces that grow with votes and the Jury Room, season seals and where to change the numbers. |
+| [docs/RANKING_DE_FANS.md](docs/RANKING_DE_FANS.md) | The Fan Ranking: optional for every fan, how points are earned without money, and how it protects hidden votes. |
 | [docs/INDICATIVOS.md](docs/INDICATIVOS.md) | The "Where voteRanking lives" strip: chain and wallet. |
 | [docs/SECRETOS.md](docs/SECRETOS.md) | Secrets in Bitwarden and how they reach Render and Vercel. |
+| [docs/REPORTE_RAPIDO.md](docs/REPORTE_RAPIDO.md) | Draft: the one-tap report, what it stores, the daily fingerprint and the questions for a lawyer. |
+| [docs/ASISTENTE.md](docs/ASISTENTE.md) | Off and provisional: the AI proposal assistant, its reasons, what it sends and stores, its caps and how to turn it on. |
+| [docs/GUIA_ATAQUE.md](docs/GUIA_ATAQUE.md) | What to do during an attack when one person moderates. |
 | [docs/SEGURIDAD_LECTOR.md](docs/SEGURIDAD_LECTOR.md) | Lector writes only through the site, the per-visitor limit and how to turn on the bridge key. |
 | [frontend/](frontend/) | The interface: Next.js, ECharts, Xaman wallet and the vote celebration. |
 | [indexer/](indexer/) | The lector (indexer) in Python, with one adapter per chain (today XRPL with xrpl-py), FastAPI and PostgreSQL. |

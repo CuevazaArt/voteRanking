@@ -124,7 +124,7 @@ export default function GrandRanking({ home, projectAccount, costUnit, priceScal
     <>
       <VoteArena
         community={home.community} ranking={home.ranking} title={home.title ?? ""}
-        rows={home.rows} season={home.season ?? null} projectAccount={projectAccount}
+        rows={home.rows} season={home.season ?? null} seasonEndsAt={home.season_ends_at} projectAccount={projectAccount}
         costUnit={costUnit} priceScale={priceScale} cooldownSeconds={cooldownSeconds} maxPaid={maxPaid}
         heading={home.title ?? T.tituloDeRespaldo}
         summary={

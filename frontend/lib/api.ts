@@ -6,6 +6,7 @@ import {
   demoHome,
   demoInfo,
   demoNetwork,
+  demoPastVotes,
   demoRadar,
   demoRanking,
   demoRankings,
@@ -19,16 +20,19 @@ import type {
   Home,
   Loaded,
   Network,
+  PastVotes,
   Radar,
   RankingInfo,
   RankingRow,
   RankingSummary,
+  TodosLosCandidatos,
   SearchResult,
   TimelineVote,
   Trends,
   View,
 } from "./types";
 import type { ComentarioCompartido } from "./comentarios";
+import type { Medida, Periodo, TablaDeFans } from "./fans";
 import type { WalletVotes } from "./misVotos";
 import { emptyStatus, type VoteVerdict, type WalletStatus } from "./vote";
 import { conIdioma } from "./traduccion";
@@ -56,9 +60,9 @@ function delServidor(init: RequestInit): RequestInit {
   return llave ? { ...init, headers: { "X-VR-Puente": llave } } : init;
 }
 
-async function get<T>(path: string, fallback: () => T): Promise<Loaded<T>> {
+async function get<T>(path: string, fallback: () => T, revalidate = REVALIDATE_SECONDS): Promise<Loaded<T>> {
   try {
-    const res = await fetch(`${BASE}${path}`, delServidor(CACHED));
+    const res = await fetch(`${BASE}${path}`, delServidor({ ...CACHED, next: { revalidate } } as RequestInit));
     if (!res.ok) throw new Error(String(res.status));
     return { data: (await res.json()) as T, demo: false };
   } catch {
@@ -84,21 +88,37 @@ const rankingPath = (community: string, ranking: string) => `/rankings/${part(co
 // `lang` pide los textos del catálogo traducidos (docs/TRADUCCION.md).
 export const fetchRankings = (lang?: string) => get<RankingSummary[]>(conIdioma("/rankings", lang), demoRankings);
 
+/** Todos los candidatos con sus votos de hoy (docs/CINTA_DE_TODOS.md). null: el lector que responde es anterior a esta página, o no responde. */
+export const fetchEveryone = async (lang?: string): Promise<TodosLosCandidatos | null> =>
+  (await getOrMissing<TodosLosCandidatos>(conIdioma("/everyone", lang), () => null)).data;
+
 export const fetchTrends = (days = 7, limit = 6, lang?: string) =>
   get<Trends>(conIdioma(`/trends?days=${days}&limit=${limit}`, lang), () => demoTrends(days, limit));
 
 // La portada: el ranking general de temas y el pulso para la fiesta.
 export const fetchHome = (lang?: string) => get<Home>(conIdioma("/home", lang), demoHome);
 
-export const fetchSearch = (query: string, lang?: string) =>
-  get<SearchResult>(conIdioma(`/search?q=${part(query)}`, lang), () => demoSearch(query));
+// `ids` pide también la ficha de lo que ya encontró la web (lib/busqueda.ts):
+// "node:12", "ranking:3". Un lector que no los conoce los ignora.
+export const fetchSearch = (query: string, lang?: string, ids: string[] = []) =>
+  get<SearchResult>(
+    conIdioma(`/search?q=${part(query)}&limit=50${ids.length ? `&ids=${part(ids.join(","))}` : ""}`, lang),
+    () => demoSearch(query),
+  );
 
-export const fetchNetwork = (lang?: string) => get<Network>(conIdioma("/network", lang), demoNetwork);
+export const fetchNetwork = (lang?: string, revalidate?: number) =>
+  get<Network>(conIdioma("/network", lang), demoNetwork, revalidate);
+
+// Las votaciones que ya terminaron (docs/HISTORICO.md). null: el lector que
+// responde es anterior a esta página y todavía no las sabe contar.
+export const fetchPastVotes = (query: string, lang?: string) =>
+  getOrMissing<PastVotes>(conIdioma(`/past-votes${query}`, lang), () => demoPastVotes(query));
 
 // Solo los votos vigentes: un voto gratis que se movió ya no suma donde estaba.
-export const fetchTimeline = async (lang?: string): Promise<Loaded<TimelineVote[]>> => {
-  const loaded = await get<TimelineVote[]>(conIdioma("/timeline", lang), demoTimeline);
-  return { ...loaded, data: loaded.data.filter((v) => v.in_force !== false) };
+// La dirección de quien votó no se dibuja, así que tampoco viaja en la página.
+export const fetchTimeline = async (lang?: string, limit?: number): Promise<Loaded<TimelineVote[]>> => {
+  const loaded = await get<TimelineVote[]>(conIdioma(`/timeline${limit ? `?limit=${limit}` : ""}`, lang), demoTimeline);
+  return { ...loaded, data: loaded.data.filter((v) => v.in_force !== false).map(({ wallet: _, ...voto }) => voto) };
 };
 
 export function fetchRanking(community: string, ranking: string, view: View = "today", season?: number, lang?: string) {
@@ -121,6 +141,23 @@ export const fetchRadar = (community: string, ranking: string, view: View = "tod
     () => demoRadar(community, ranking, view),
   );
 
+/**
+ * El ranking de fans (docs/RANKING_DE_FANS.md). No se guarda en la CDN: quien se
+ * sale u oculta sus votos desaparece en la siguiente visita. El lector ya lo
+ * contesta de memoria. null si no responde o es uno anterior; nunca se
+ * inventan fans de ejemplo.
+ */
+export async function fetchFans(por: Medida, periodo: Periodo): Promise<TablaDeFans | null> {
+  try {
+    const res = await fetch(`${BASE}/fans?by=${por}&period=${periodo}`, delServidor({ cache: "no-store" }));
+    if (!res.ok) return null;
+    const data = (await res.json()) as TablaDeFans;
+    return Array.isArray(data.rows) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
 export const fetchConfig = () =>
   get<Config>("/config", () => ({
     project_account: "",
@@ -138,15 +175,33 @@ export const fetchConfig = () =>
 
 export { voteCostDrops } from "./vote";
 
+/** El apodo público de varias wallets (docs/CUENTA.md). Las que no tienen cuenta
+ * no vienen. null si el lector no contesta o es anterior a los apodos. */
+export async function fetchIdentities(wallets: string[]): Promise<Record<string, { nickname: string; photo?: string }> | null> {
+  try {
+    const res = await fetch(`${BASE}/identities?wallets=${wallets.map(part).join(",")}`, delServidor(CACHED));
+    if (!res.ok) return null;
+    return ((await res.json()) as { identities: Record<string, { nickname: string; photo?: string }> }).identities;
+  } catch {
+    return null;
+  }
+}
+
+// Lo que solo ve su dueño pasa por el puente, que lleva la sesión (lib/forumApi.ts).
+const PUENTE = "/api/forum";
+
 // El estado de una wallet cambia con cada voto: nunca se guarda en caché.
 // `null` si el lector no responde (la web lo dice en vez de inventar un estado).
+// Con sesión, su dueño lo ve completo aunque oculte sus votos (docs/VOTO_OCULTO.md).
 export async function fetchWalletStatus(
-  community: string, ranking: string, wallet: string, chain = "xrpl-testnet",
+  community: string, ranking: string, wallet: string, chain = "xrpl-testnet", conSesion = false,
 ): Promise<WalletStatus | null> {
   if (!BASE) return null;
-  const path = `${rankingPath(community, ranking)}/wallet/${part(wallet)}?chain=${part(chain)}`;
+  const path = conSesion
+    ? `${PUENTE}/account/votes/${part(community)}/${part(ranking)}`
+    : `${BASE}${rankingPath(community, ranking)}/wallet/${part(wallet)}?chain=${part(chain)}`;
   try {
-    const res = await fetch(`${BASE}${path}`, { cache: "no-store" });
+    const res = await fetch(path, { cache: "no-store" });
     if (!res.ok) return null;
     const data = (await res.json()) as Partial<WalletStatus>;
     return { ...emptyStatus(), ...data };
@@ -157,10 +212,17 @@ export async function fetchWalletStatus(
 
 // Los rankings donde una wallet tiene votos vigentes esta temporada (la página
 // "Mis votos"). Nunca se guarda en caché. `null` si el lector no responde.
-export async function fetchWalletVotes(wallet: string, chain = "xrpl-testnet", lang?: string): Promise<WalletVotes | null> {
+// `conSesion`: la pide su dueño por el puente. La ruta pública solo existe en un
+// lector anterior al voto oculto.
+export async function fetchWalletVotes(
+  wallet: string, chain = "xrpl-testnet", lang?: string, conSesion = false,
+): Promise<WalletVotes | null> {
   if (!BASE) return null;
+  const path = conSesion
+    ? `${PUENTE}${conIdioma("/account/votes", lang)}`
+    : `${BASE}${conIdioma(`/wallets/${part(wallet)}/votes?chain=${part(chain)}`, lang)}`;
   try {
-    const res = await fetch(`${BASE}${conIdioma(`/wallets/${part(wallet)}/votes?chain=${part(chain)}`, lang)}`, { cache: "no-store" });
+    const res = await fetch(path, { cache: "no-store" });
     if (!res.ok) return null;
     const data = (await res.json()) as Partial<WalletVotes>;
     if (!Array.isArray(data.rankings)) return null;

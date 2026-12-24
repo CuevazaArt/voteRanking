@@ -5,13 +5,13 @@
 // leer. El token nunca llega al navegador como texto.
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
-import { cabecerasDelPuente, cuerpoAnunciadoDemasiadoGrande, MAX_CUERPO } from "@/lib/puente";
+import { cabecerasDelPuente, cuerpoAnunciadoDemasiadoGrande, entregaImagen, MAX_CUERPO, MAX_IMAGEN, recibeImagen } from "@/lib/puente";
 import { rutaDelLector } from "@/lib/rutasDelForo";
 
 const INDEXER = process.env.INDEXER_URL ?? process.env.NEXT_PUBLIC_INDEXER_URL ?? "";
 const COOKIE = "vr_forum";
 const COOKIE_PATH = "/api/forum";
-const SIGN_IN = new Set(["sign-in", "sign-in/practice"]);
+const SIGN_IN = new Set(["sign-in", "sign-in/practice", "sign-in/receipt"]);
 
 type Ctx = { params: Promise<{ path: string[] }> };
 
@@ -36,13 +36,15 @@ async function relay(req: NextRequest, { params }: Ctx) {
     return fail(404, "not_found", "That forum address doesn't exist");
   }
   if (!INDEXER) {
-    return fail(503, "no_server", "The forum opens once its server is up and running. Meanwhile, you can explore the rankings.");
+    return fail(503, "no_server", "The Jury Room opens once its server is up and running. Meanwhile, you can explore the rankings.");
   }
   const write = req.method !== "GET";
   if (write && !sameOrigin(req)) return fail(403, "bad_origin", "This can only be done from voteRanking");
-  if (write && cuerpoAnunciadoDemasiadoGrande(req.headers)) {
-    return fail(413, "too_big", "That's too long to send in one go");
-  }
+  const joined = parts.join("/");
+  const imagen = req.method === "POST" && recibeImagen(joined);
+  const tope = imagen ? MAX_IMAGEN : MAX_CUERPO;
+  const grande = () => fail(413, imagen ? "image_too_big" : "too_big", "That's too long to send in one go");
+  if (write && cuerpoAnunciadoDemasiadoGrande(req.headers, tope)) return grande();
 
   // The browser sees English addresses; the lector keeps its own (lib/rutasDelForo.ts).
   const lector = rutaDelLector(parts);
@@ -53,11 +55,15 @@ async function relay(req: NextRequest, { params }: Ctx) {
   const token = jar.get(COOKIE)?.value;
   const headers: Record<string, string> = { Accept: "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
-  let body: string | undefined;
-  if (write && req.method !== "DELETE") {
-    const text = await req.text();
-    body = text;
-    if (text.length > MAX_CUERPO) return fail(413, "too_big", "That's too long to send in one go");
+  let body: string | ArrayBuffer | undefined;
+  if (imagen) {
+    // Una imagen pasa tal cual, sin tocarla: el lector comprueba qué es (docs/IMAGENES.md).
+    body = await req.arrayBuffer();
+    if (body.byteLength > tope) return grande();
+    headers["Content-Type"] = "application/octet-stream";
+  } else if (write && req.method !== "DELETE") {
+    body = await req.text();
+    if (body.length > tope) return grande();
     headers["Content-Type"] = "application/json";
   }
   // En cada escritura el puente se identifica ante el lector y le dice desde
@@ -69,17 +75,24 @@ async function relay(req: NextRequest, { params }: Ctx) {
   try {
     upstream = await fetch(url, { method: req.method, headers, body, cache: "no-store" });
   } catch {
-    return fail(503, "no_server", "The forum server isn't responding right now. Try again in a moment.");
+    // Salir siempre funciona en este navegador, aunque el servidor no conteste.
+    if (joined === "sign-out") return signedOut(NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } }));
+    return fail(503, "no_server", "The Jury Room server isn't responding right now. Try again in a moment.");
+  }
+  // Una imagen en espera, para su autor o para quien revisa. Nunca se guarda en ninguna caché.
+  if (upstream.ok && entregaImagen(joined) && upstream.headers.get("content-type") === "image/webp") {
+    return new NextResponse(await upstream.arrayBuffer(), {
+      headers: { "Content-Type": "image/webp", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" },
+    });
   }
   const text = await upstream.text();
   let data: unknown = null;
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
-    return fail(502, "bad_server", "The forum server sent a response we couldn't understand");
+    return fail(502, "bad_server", "The Jury Room server sent a response we couldn't understand");
   }
 
-  const joined = parts.join("/");
   // Al entrar, el token pasa a la cookie y se quita de la respuesta.
   if (upstream.ok && SIGN_IN.has(joined) && data && typeof data === "object" && "token" in data) {
     const { token: fresh, expires_at, ...rest } = data as { token: string; expires_at: string };
@@ -92,10 +105,13 @@ async function relay(req: NextRequest, { params }: Ctx) {
   }
   const res = NextResponse.json(data, { status: upstream.status, headers: { "Cache-Control": "no-store" } });
   // Al salir, o si la sesión ya no vale, se borra la cookie.
-  const expired = joined === "me" && token && (data as { member?: unknown } | null)?.member === null;
-  if (joined === "sign-out" || expired) {
-    res.cookies.set(COOKIE, "", { httpOnly: true, path: COOKIE_PATH, maxAge: 0 });
-  }
+  // Lo mismo si la cuenta se cerró por la edad o la persona la borró (docs/CUENTA.md).
+  const expired = ["me", "account/age", "account"].includes(joined) && upstream.ok && token && (data as { member?: unknown } | null)?.member === null;
+  return joined === "sign-out" || expired ? signedOut(res) : res;
+}
+
+function signedOut(res: NextResponse): NextResponse {
+  res.cookies.set(COOKIE, "", { httpOnly: true, path: COOKIE_PATH, maxAge: 0 });
   return res;
 }
 

@@ -1,0 +1,364 @@
+// La cinta en el teatro de la portada (docs/CINTA.md, "La cinta en el teatro"),
+// en un navegador de verdad y con un lector de mentira:
+//
+// - al terminar la función, los dos rivales vuelan a su lugar en la cinta,
+// - mover una pieza dice cuántos votos harían falta, con ratón, botones o teclado,
+// - bajar a alguien se cuenta como los votos que otros necesitan para rebasarlo,
+// - no manda ningún voto ni guarda nada,
+// - con menos movimiento no hay función ni vuelo: la cinta se abre con un botón,
+// - compartir y la Sala del jurado van juntos (en la hoja del voto, cinta.test.ts).
+//
+// En inglés el lector no trae contiendas y sale el ejemplo (café contra té); en
+// español trae una de verdad, con ocho candidatos, empates y uno sin votos.
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, type ChildProcess } from "node:child_process";
+import { existsSync, mkdirSync } from "node:fs";
+import { createServer, type Server } from "node:http";
+import { fileURLToPath } from "node:url";
+import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
+import { AxeBuilder } from "@axe-core/playwright";
+
+const RAIZ = fileURLToPath(new URL("..", import.meta.url));
+const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
+const PUERTO = 3213;
+const LECTOR = 3214;
+const SITIO = `http://127.0.0.1:${PUERTO}`;
+const ETIQUETAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+
+const ESCRITORIO: BrowserContextOptions = { viewport: { width: 1280, height: 900 }, reducedMotion: "no-preference" };
+const CELULAR: BrowserContextOptions = {
+  viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: "no-preference",
+};
+const CAPTURAS = process.env.CAPTURAS;
+async function captura(p: Page, nombre: string) {
+  if (!CAPTURAS) return;
+  mkdirSync(CAPTURAS, { recursive: true });
+  await p.locator(".teatro").screenshot({ path: `${CAPTURAS}/${nombre}.png` });
+}
+
+const BEBIDAS = { community: "dev-craft", ranking: "programmers-drink", title: "What is the programmer's official drink?", votes: 0 };
+/** La contienda de verdad: dos empatados en tercero y uno sin votos. */
+const FRUTAS: [string, string, number][] = [
+  ["mango", "Mango", 40], ["watermelon", "Sandía", 38], ["pineapple", "Piña", 21], ["guava", "Guayaba", 21],
+  ["papaya", "Papaya", 12], ["tamarind", "Tamarindo", 9], ["soursop", "Guanábana de la costa", 4], ["quince", "Membrillo", 0],
+];
+const HOY = Math.floor(Date.now() / 1000);
+const FRUTA = { community: "fruits", community_name: "Frutas", ranking: "best-fruit", title: "¿Cuál es la mejor fruta?" };
+
+function contesta(ruta: URL): unknown {
+  const es = ruta.searchParams.get("lang") === "es";
+  const filas = FRUTAS.map(([candidate, name, votes], i) => ({ position: i + 1, candidate, name, votes, fans: votes, first_vote: null }));
+  if (ruta.pathname === "/trends") {
+    return { days: 7, rankings: es ? [{ ...FRUTA, season: 1, recent_votes: 60, recent_fans: 50, last_vote: HOY, votes: 145, podium: filas.slice(0, 3), mover: null }] : [] };
+  }
+  if (ruta.pathname === "/rankings") return [BEBIDAS, { ...FRUTA, votes: 145 }];
+  if (ruta.pathname === "/rankings/dev-craft/programmers-drink") return [];
+  if (ruta.pathname === "/rankings/fruits/best-fruit") return filas;
+  if (ruta.pathname === "/rankings/fruits/best-fruit/history") return { season: 1, changes: [] };
+  return null;
+}
+
+let sitio: ChildProcess | null = null;
+let lector: Server | null = null;
+let salida = "";
+let navegador: Browser | null = null;
+
+before(async () => {
+  assert.ok(existsSync(NEXT), "falta next: corre antes npm ci y npm run build");
+  lector = createServer((pedido, respuesta) => {
+    const cuerpo = contesta(new URL(pedido.url!, "http://lector"));
+    respuesta.writeHead(cuerpo ? 200 : 404, { "content-type": "application/json" }).end(JSON.stringify(cuerpo));
+  }).listen(LECTOR, "127.0.0.1");
+  sitio = spawn(process.execPath, [NEXT, "start", "-p", String(PUERTO), "-H", "127.0.0.1"], {
+    cwd: RAIZ, env: { ...process.env, NEXT_PUBLIC_INDEXER_URL: `http://127.0.0.1:${LECTOR}`, NEXT_TELEMETRY_DISABLED: "1" },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  sitio.stdout?.on("data", (d) => { salida += String(d); });
+  sitio.stderr?.on("data", (d) => { salida += String(d); });
+  // La portada compilada trae los datos de muestra: se espera a que se rehaga con los del lector.
+  const limite = Date.now() + 90_000;
+  const espera = { en: "Coffee vs. Tea", es: "Mango contra Sandía", de: "Coffee gegen Tea" };
+  for (const [idioma, texto] of Object.entries(espera)) {
+    for (;;) {
+      try {
+        if ((await (await fetch(`${SITIO}/${idioma}`)).text()).includes(texto)) break;
+      } catch { /* todavía no escucha */ }
+      if (sitio.exitCode !== null || Date.now() > limite) throw new Error(`la portada en "${idioma}" no llegó a decir "${texto}":\n${salida}`);
+      await new Promise((listo) => setTimeout(listo, 400));
+    }
+  }
+  navegador = await chromium.launch();
+});
+
+after(async () => {
+  await navegador?.close();
+  sitio?.kill();
+  lector?.close();
+});
+
+async function conPortada(opciones: BrowserContextOptions, idioma: string, prueba: (p: Page) => Promise<void>, disfraz?: string) {
+  const contexto = await navegador!.newContext({ ...opciones, locale: "en-US" });
+  if (disfraz) await contexto.addInitScript((id) => localStorage.setItem("vr-disfraz", id), disfraz);
+  const p = await contexto.newPage();
+  const errores: string[] = [];
+  const mandados: string[] = [];
+  p.on("pageerror", (e) => errores.push(String(e)));
+  p.on("request", (r) => { if (r.method() !== "GET" && !/measure|medicion/.test(r.url())) mandados.push(`${r.method()} ${r.url()}`); });
+  try {
+    await p.goto(`${SITIO}/${idioma}`, { waitUntil: "load" });
+    await prueba(p);
+    assert.deepEqual(errores, [], "la página tiró errores");
+    assert.deepEqual(mandados, [], "mover piezas no manda nada");
+    assert.equal(await p.evaluate(() => localStorage.getItem("vr-cintas")), null, "ni se guarda en la cinta propia");
+  } finally {
+    await contexto.close();
+  }
+}
+
+const escenario = (p: Page) => p.locator(".teatro-escenario");
+const pieza = (p: Page, n: number) => p.locator(".teatro .cinta-pieza button").nth(n);
+const orden = (p: Page) => p.locator(".teatro .cinta-pieza .cinta-nombre").allInnerTexts();
+const cuenta = (p: Page) => p.locator(".teatro-cuenta-frase").innerText();
+const consejo = (p: Page) => p.locator(".teatro-cuenta-consejo").innerText();
+/** La cinta puesta, sin esperar la función: se salta. Con menos movimiento no hay función y se abre con el botón. */
+const abre = async (p: Page) => {
+  await escenario(p).scrollIntoViewIfNeeded();
+  if (await p.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)) await p.locator(".teatro-ver").click();
+  else await p.locator(".teatro-saltar").click();
+  await p.locator(".teatro-cinta").waitFor();
+  await p.locator(".teatro .cinta-riel").scrollIntoViewIfNeeded();
+  await p.waitForTimeout(300);
+};
+
+/** La esquina de la marimba no tapa nada que se lea o se toque: su rincón es el de lib/teatro/marimba.ts. */
+async function rinconLibre(p: Page) {
+  const choca = await p.evaluate(() => {
+    const c = document.querySelector(".teatro canvas")!.getBoundingClientRect();
+    const ancho = Math.min(300, 60 + c.width * 0.26);
+    const u = ancho / 620;
+    const suelo = c.width < 640 ? 52 + 262 * u : 72 + 270 * u;
+    const caja = { l: c.right - ancho - 50 * u - 8, t: c.top + suelo - 230 * u, r: c.right, b: c.top + suelo };
+    return [...document.querySelectorAll(".teatro-escenario button, .teatro-escenario a, .teatro-cuenta, .teatro-cinta-titulo span, .teatro-cinta-como")].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.width > 0 && r.right > caja.l && r.left < caja.r && r.bottom > caja.t && r.top < caja.b;
+    }).map((e) => `${e.className} ${e.textContent}`);
+  });
+  assert.deepEqual(choca, []);
+}
+const seVe = (p: Page, sel: string) => p.locator(sel).evaluate((e) => Number(getComputedStyle(e).opacity));
+
+test("tres momentos: el duelo sin adelantar quién gana, el marcador con la marimba y la cinta; en computadora y en celular", async () => {
+  await Promise.all(([["computadora", ESCRITORIO], ["celular", CELULAR]] as const).map(([nombre, como]) => conPortada(como, "en", async (p) => {
+    // Al cargar: los dos rivales, y lo que dice quién va ganando todavía no se ve. El lector de pantalla ya lo tiene.
+    await p.locator(".teatro[data-secreto]").waitFor({ timeout: 10_000 });
+    assert.equal(await seVe(p, ".teatro-resultado"), 0);
+    assert.equal(await seVe(p, ".teatro-datos"), 0);
+    assert.match(await p.locator(".teatro-resultado").innerText(), /Coffee leads by 4 votes/);
+    await p.locator(".teatro canvas").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await p.locator('.teatro[data-estado="funcion"][data-momento="duelo"]').waitFor({ timeout: 20_000 });
+    await captura(p, `momento-1-al-cargar-${nombre}`);
+    await p.waitForTimeout(3_600);
+    assert.equal(await seVe(p, ".teatro-resultado"), 0, "a media pelea sigue sin decirse");
+    await captura(p, `momento-1-el-duelo-${nombre}`);
+
+    await p.locator('.teatro[data-momento="marcador"]').waitFor({ timeout: 30_000 });
+    assert.equal(await p.locator(".teatro[data-secreto]").count(), 0);
+    await p.waitForTimeout(3_300);
+    assert.equal(await seVe(p, ".teatro-resultado"), 1);
+    await captura(p, `momento-2-marcador-y-marimba-${nombre}`);
+
+    await p.locator('.teatro[data-momento="cinta"][data-estado="funcion"]').waitFor({ timeout: 10_000 });
+    await p.locator(".teatro-rival").first().waitFor({ state: "attached" });
+    const alto = () => p.locator(".teatro-escenario").evaluate((e) => Math.round(e.getBoundingClientRect().height));
+    const primero = await alto();
+    await p.waitForTimeout(900);
+    await captura(p, `momento-3-volando-${nombre}`);
+    await p.waitForFunction(() => !document.querySelector(".teatro-rival, .teatro [data-espera]"), undefined, { timeout: 20_000 });
+    assert.equal(await p.locator(".teatro").getAttribute("data-estado"), "funcion", "las piezas llegaron y la marimba sigue tocando");
+    await rinconLibre(p);
+    // La cinta ya se usa aunque la marimba siga.
+    await pieza(p, 1).focus();
+    await p.keyboard.press("Enter");
+    await p.keyboard.press("ArrowLeft");
+    assert.deepEqual((await orden(p)).slice(0, 2), ["Tea", "Coffee"]);
+    await p.keyboard.press("Enter");
+    await p.waitForTimeout(1_800);
+    await captura(p, `momento-3-la-fiesta-${nombre}`);
+    await p.locator('.teatro[data-estado="reposo"]').waitFor({ timeout: 30_000 });
+    assert.deepEqual((await orden(p)).slice(0, 2), ["Tea", "Coffee"], "al terminar la fiesta, el orden de la persona se queda");
+    await p.waitForTimeout(300);
+    assert.ok(Math.abs(await alto() - primero) < 90, `la escena no brinca: ${primero} y ${await alto()}`);
+    assert.equal(await p.locator(".teatro canvas").evaluate((c) => getComputedStyle(c).visibility), "visible");
+    await rinconLibre(p);
+    await captura(p, `momento-3-en-reposo-${nombre}`);
+  })));
+});
+
+test("saltar el duelo enseña el resultado y la cinta; con la fiesta en quieta se ve desde el principio", async () => {
+  await conPortada(ESCRITORIO, "en", async (p) => {
+    await abre(p);
+    assert.equal(await p.locator(".teatro[data-secreto]").count(), 0);
+    await p.waitForTimeout(700);
+    assert.equal(await seVe(p, ".teatro-resultado"), 1);
+  });
+  await conPortada({ ...ESCRITORIO, reducedMotion: "reduce" }, "en", async (p) => {
+    assert.equal(await seVe(p, ".teatro-resultado"), 1);
+    assert.equal(await seVe(p, ".teatro-datos"), 1);
+  });
+});
+
+test("al terminar la función, los dos rivales vuelan a su lugar y las demás piezas llegan después", async () => {
+  await conPortada(ESCRITORIO, "en", async (p) => {
+    await escenario(p).scrollIntoViewIfNeeded();
+    await p.locator('.teatro[data-estado="funcion"]').waitFor({ timeout: 10_000 });
+    await p.locator(".teatro-rival").first().waitFor({ state: "attached", timeout: 60_000 });
+    assert.equal(await p.locator(".teatro-rival").count(), 2);
+    assert.deepEqual((await p.locator(".teatro-rival .cinta-nombre").allInnerTexts()).sort(), ["Coffee", "Tea"]);
+    assert.equal(await p.locator(".teatro .cinta-pieza[data-espera]").count(), 5, "la cinta guarda sus huecos");
+    await p.locator(".teatro-rival").first().waitFor({ state: "detached", timeout: 5_000 });
+    await p.waitForFunction(() => !document.querySelector(".teatro-rival, .teatro [data-espera]"), undefined, { timeout: 15_000 });
+    await p.waitForTimeout(700);
+    assert.deepEqual(await orden(p), ["Coffee", "Tea", "Hot chocolate", "Mate", "Water"]);
+    assert.match(await cuenta(p), /Tea is 5 votes away from passing Coffee/);
+    assert.match(await consejo(p), /You can give it 1 today\. Invite 4 more fans\./);
+    await captura(p, "teatro-3-la-cinta");
+    // Se puede volver al duelo, y la cinta sigue a un botón.
+    await p.getByRole("button", { name: "Back to the duel" }).click();
+    assert.equal(await p.locator(".teatro-cinta").count(), 0);
+    assert.ok(await p.locator(".teatro canvas").isVisible());
+    await captura(p, "teatro-6-de-vuelta-al-duelo");
+  });
+});
+
+test("la guirnalda del teatro sigue al disfraz: papel picado solo con Verbena", async () => {
+  // El disfraz se fija a mano, como en el guardarropa de /identity: la prueba no depende del día en que corra.
+  await Promise.all(["base", "verbena", "winter-lights"].map((id) => conPortada(ESCRITORIO, "en", async (p) => {
+    await escenario(p).scrollIntoViewIfNeeded();
+    await p.locator(`.teatro canvas[data-guirnalda="${id}"]`).waitFor({ state: "attached", timeout: 60_000 });
+    assert.equal(await p.locator("html").getAttribute("data-disfraz"), id);
+    await p.waitForTimeout(2_600);
+    await captura(p, `teatro-guirnalda-${id}`);
+  }, id)));
+});
+
+test("con el ratón: la cuenta cambia al pasar por cada lugar, y al soltar se queda", async () => {
+  await conPortada(ESCRITORIO, "en", async (p) => {
+    await abre(p);
+    const centro = async (n: number) => { const c = (await pieza(p, n).boundingBox())!; return { x: c.x + c.width / 2, y: c.y + c.height / 2 }; };
+    const de = await centro(0), a = await centro(2);
+    await p.mouse.move(de.x, de.y);
+    await p.mouse.down();
+    await p.mouse.move(a.x, a.y, { steps: 14 });
+    await p.waitForTimeout(350);
+    assert.match(await cuenta(p), /There are no votes against\. For Coffee to be in 3rd place, others have to pass it: Tea needs 6 votes and Hot chocolate needs 136 votes\./);
+    assert.deepEqual(await p.locator(".teatro .cinta-falta > [aria-hidden]").allInnerTexts(), ["+6", "+136"]);
+    await captura(p, "teatro-4-bajando-a-coffee");
+    await p.mouse.up();
+    await p.waitForTimeout(900);
+    assert.deepEqual(await orden(p), ["Tea", "Hot chocolate", "Coffee", "Mate", "Water"]);
+    assert.match(await cuenta(p), /For Coffee to be in 3rd place/);
+    // El voto que se ofrece es para quien está más cerca de lograrlo.
+    assert.equal(await p.locator(".teatro-cinta-pie").getByRole("link", { name: "Vote for Tea" }).count(), 1);
+    await p.getByRole("button", { name: "Back to today's order" }).click();
+    assert.deepEqual((await orden(p)).slice(0, 2), ["Coffee", "Tea"]);
+    assert.equal(await p.locator(".teatro .cinta-falta").count(), 0);
+  });
+});
+
+test("con el teclado y con los botones: lo mismo, y se anuncia", async () => {
+  await conPortada(ESCRITORIO, "en", async (p) => {
+    await abre(p);
+    await pieza(p, 1).focus();
+    await p.keyboard.press("Enter");
+    await p.keyboard.press("ArrowLeft");
+    assert.match(await cuenta(p), /Tea needs 5 more votes to pass Coffee\./);
+    assert.match(await p.locator(".teatro-cinta > [role=status]").innerText(), /Tea is now 1st of 5\. Tea needs 5 more votes to pass Coffee\./);
+    await p.keyboard.press("Escape");
+    assert.deepEqual((await orden(p)).slice(0, 2), ["Coffee", "Tea"]);
+    // La sugerencia mueve la pieza sola, y el foco no se pierde.
+    await p.getByRole("button", { name: "Try Tea in 1st place" }).click();
+    await p.waitForTimeout(700);
+    assert.deepEqual((await orden(p)).slice(0, 2), ["Tea", "Coffee"]);
+    assert.equal(await p.evaluate(() => document.activeElement?.textContent), "Back to today's order");
+    await captura(p, "teatro-5-tea-arriba");
+    // Y a mano, con los botones.
+    await pieza(p, 4).click();
+    await p.getByRole("button", { name: "Up one" }).click();
+    assert.match(await cuenta(p), /Water needs 282 more votes to pass Mate\. The whole order would take 287 votes\./);
+  });
+});
+
+test("en un celular con menos movimiento: sin función ni vuelo, con un botón, y sin fallas de axe", async () => {
+  await conPortada({ ...CELULAR, reducedMotion: "reduce" }, "en", async (p) => {
+    await p.waitForTimeout(1_200);
+    assert.equal(await p.locator('.teatro[data-estado="funcion"]').count(), 0);
+    await captura(p, "teatro-celular-duelo");
+    await abre(p);
+    assert.equal(await p.locator(".teatro-rival, .teatro [data-espera]").count(), 0);
+    await p.getByRole("button", { name: "Try Tea in 1st place" }).click();
+    await p.waitForTimeout(200);
+    await captura(p, "teatro-celular-cinta");
+    await pieza(p, 0).click();
+    const { violations } = await new AxeBuilder({ page: p }).include(".teatro").withTags(ETIQUETAS).analyze();
+    assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html.slice(0, 160)).join(" | ")}`), []);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0, "no ensancha la página");
+  });
+});
+
+test("compartir y la Sala del jurado, juntos: en el duelo y en la cinta, y llevan a ese ranking", async () => {
+  await conPortada(ESCRITORIO, "en", async (p) => {
+    const foro = "/en/forum?community=dev-craft&ranking=programmers-drink";
+    const juntos = p.locator(".teatro .juntos");
+    assert.equal(await juntos.count(), 1);
+    assert.equal(await juntos.locator("a").getAttribute("href"), foro);
+    await abre(p);
+    assert.equal(await juntos.count(), 1, "en la cinta se mudan junto a la cuenta");
+    assert.equal(await juntos.locator("a").getAttribute("href"), foro);
+    await juntos.getByRole("button", { name: "Invite fans" }).click();
+    const hoja = p.locator("dialog[open]");
+    await hoja.waitFor();
+    assert.match(await hoja.innerHTML(), /programmers-drink/);
+  });
+});
+
+test("una contienda de verdad: van todos, con empatados y sin votos, y no se dice que son inventados", async () => {
+  await conPortada(ESCRITORIO, "es", async (p) => {
+    await abre(p);
+    assert.deepEqual(await orden(p), FRUTAS.map(([, nombre]) => nombre));
+    // Los empatados comparten lugar, y quien no tiene votos no lleva medalla.
+    assert.deepEqual(await p.locator(".teatro .cinta-lugar").allInnerTexts(), ["🥇", "🥈", "🥉", "🥉", "5º", "6º", "7º", "8º"]);
+    assert.match(await cuenta(p), /A? ?Guayaba está a 1 voto de pasar a Piña/);
+    assert.match(await consejo(p), /Con tu voto basta/);
+    assert.doesNotMatch(await p.locator(".teatro-cuenta").innerText(), /inventados/);
+    await pieza(p, 7).focus();
+    await p.keyboard.press("Enter");
+    await p.keyboard.press("Home");
+    assert.match(await cuenta(p), /A Membrillo le faltan 41 votos para pasar a Mango/);
+    await captura(p, "teatro-real-es");
+  });
+});
+
+test("la cinta del teatro cabe en los seis idiomas en un celular angosto", async () => {
+  const contexto = await navegador!.newContext({ ...CELULAR, viewport: { width: 320, height: 720 }, reducedMotion: "reduce" });
+  const p = await contexto.newPage();
+  try {
+    for (const idioma of ["en", "es", "ja", "ko", "pt", "de"]) {
+      await p.goto(`${SITIO}/${idioma}`, { waitUntil: "load" });
+      await p.locator(".teatro-ver").click();
+      await p.locator(".teatro-cinta").waitFor();
+      await p.locator(".teatro-cinta-pie button").first().click();
+      await pieza(p, 0).click();
+      await p.waitForTimeout(200);
+      const sobra = await p.locator(".teatro").evaluate((c) => [...c.querySelectorAll("button, a, p, h3")].filter((e) => {
+        if (e.closest(".cinta-riel, .sr-only")) return false;
+        const r = e.getBoundingClientRect();
+        return r.width > 0 && (r.left < -1 || r.right > innerWidth + 1);
+      }).map((e) => e.textContent));
+      assert.deepEqual(sobra, [], idioma);
+      if (idioma === "de" || idioma === "ja") await captura(p, `teatro-${idioma}-320`);
+    }
+  } finally {
+    await contexto.close();
+  }
+});

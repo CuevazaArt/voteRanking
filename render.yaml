@@ -50,3 +50,16 @@ services:
       # con ella el lector solo acepta escrituras que llegan por la web.
       - key: VR_BRIDGE_KEY
         sync: false
+      # La API Key de la app de Xaman, la misma que NEXT_PUBLIC_XAMAN_API_KEY en
+      # Vercel. No es secreta (el "API Secret" no se usa). Con ella se entra con
+      # una sola firma; sin ella la web pide dos, como antes (docs/CUENTA.md).
+      - key: VR_XAMAN_API_KEY
+        sync: false
+      # El reporte de un toque (docs/REPORTE_RAPIDO.md). Con 1 se enciende. BORRADOR:
+      # antes de abrir al público lo revisa un abogado.
+      - key: VR_REPORTE_RAPIDO
+        sync: false
+      # Las imágenes de los fans (docs/IMAGENES.md) están APAGADAS: sus variables
+      # no van aquí a propósito. Se agregan a mano con docs/GUIA_IMAGENES.md.
+      # El asistente de propuestas con IA (docs/ASISTENTE.md) está APAGADO: sus
+      # variables tampoco van aquí. Encenderlo es agregar VR_ASISTENTE=1 a mano.

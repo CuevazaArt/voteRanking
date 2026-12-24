@@ -5,6 +5,17 @@
 // está permitido; solo se nota. Lógica pura, sin React (composicion.test.ts).
 import type { RankingRow } from "./types";
 
+/** Rayas sobre el color del candidato: así se ve el empujón comprado aun sin
+ * distinguir colores (y la gráfica dice lo mismo en su tabla). */
+export const RAYADO = {
+  symbol: "rect", symbolSize: 1, dashArrayX: [1, 0], dashArrayY: [3, 4], rotation: -Math.PI / 4,
+  color: "rgba(26, 20, 48, 0.55)",
+};
+/** La parte gratis, lisa. Con las rayas encendidas ECharts le pone unas propias
+ * a cada serie: estas no se ven. (`decal: "none"` rompe ECharts 5 y deja la
+ * gráfica vacía.) */
+export const SIN_RAYAS = { color: "transparent" };
+
 export type Composicion = { candidate: string; gratis: number; pagados: number; fans: number; total: number };
 
 /** Los votos gratis y pagados de cada fila. Una fila sin el desglose (lector viejo, histórico) no se parte. */

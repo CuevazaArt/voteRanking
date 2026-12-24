@@ -12,6 +12,8 @@ Pedido de Juan (15 de diciembre de 2026): "agrega todas las ideas de esfurso med
 | Siguiente ranking | En la hoja de voto, cuando el voto queda confirmado ("Sigue votando"). En pantallas anchas va al lado de la confirmación, para verse sin desplazarse; en teléfono, debajo de "Compartir" | Hasta tres invitaciones: el ranking del tema que se votó en la portada, el general y las otras dimensiones del mismo ranking, y lo que está en tendencia |
 | Conversación en el foro | En la página de cada ranking (sección "Conversación"), en la hoja de voto y en "Mis votos" | Los últimos tres hilos ligados a ese ranking y la puerta al foro ya filtrado por él |
 | Mis votos | Página `/mis-votos`. Se llega desde la dirección de la wallet en la cabecera, desde el resumen de la tabla, desde la hoja de voto y desde el pie | Los rankings donde la wallet tiene votos vigentes esta temporada, cómo va cada favorito, su rivalidad y qué cambió desde la última visita |
+| Misiones | "Mis votos" y `/missions` | Trece piezas que crecen con los votos y el Jury Room, cuánto falta para cada etapa y el sello de cada temporada ([MISIONES.md](MISIONES.md)) |
+| Ranking de fans | `/fans`, "Mis votos" y la hoja de la cuenta | El lugar del fan, si quiere salir, y cuánto subió desde su última visita ([RANKING_DE_FANS.md](RANKING_DE_FANS.md)) |
 
 La cabecera no crece: no hay una pestaña nueva. La dirección de la wallet conectada, que ya estaba ahí, ahora es el enlace a "Mis votos".
 
@@ -27,13 +29,23 @@ Los textos están en la sección `permanencia` de cada diccionario (`frontend/li
 
 ## La ruta nueva del lector
 
-`GET /wallets/{wallet}/votes?chain=xrpl-testnet&limit=30` devuelve, para una wallet, cada ranking donde tiene votos vigentes en la temporada que corre: el estado de la wallet ahí (el mismo de `GET /rankings/{comunidad}/{ranking}/wallets/{wallet}`) y la tabla de esa temporada. El límite máximo es 50 rankings. No cuenta los votos gratis que ya se movieron ni las temporadas cerradas.
+`GET /foro/cuenta/votos?limit=30` devuelve, para la wallet de la sesión, cada ranking donde tiene votos vigentes en la temporada que corre: el estado de la wallet ahí y la tabla de esa temporada. El límite máximo es 50 rankings. No cuenta los votos gratis que ya se movieron ni las temporadas cerradas.
 
-La web la llama solo desde el navegador, cuando alguien abre "Mis votos" con su wallet conectada, y no la guarda en caché.
+La web la llama solo desde el navegador, por el puente, cuando alguien abre "Mis votos" con su sesión, y no la guarda en caché. Al principio era una ruta pública por wallet; desde el 21 de diciembre de 2026 es solo de su dueño ([VOTO_OCULTO.md](VOTO_OCULTO.md)).
+
+## Ver el voto en la cadena
+
+Pedido de Juan (21 de diciembre de 2026, punto 32 de la revisión de la alpha): "algun enlace a la exploracion de la blockchain". Tres enlaces, cada uno donde da curiosidad (`frontend/lib/explorador.ts`):
+
+- **"Mira tu voto en la cadena"**, al confirmarse el voto y en cada favorito de "Mis votos": el pago del voto en el explorador público de la red. En "Mis votos" sale el pago vigente más reciente (`last_tx`, que manda el lector en `by_candidate`). Un voto de práctica no tiene pago y no lo muestra.
+- **"Comprueba el conteo"**, en cada ranking: la cuenta que recibe los votos. No sale con datos de ejemplo.
+- **"¿Te dio curiosidad?"**, en la guía de wallet: el glosario y el curso básico de XRPL, y el explorador.
+
+El explorador enseña la dirección de la wallet y todo lo que ha firmado: se avisa en una línea antes de abrirlo. Hay que volver a pensarlo junto con ocultar la wallet y con el voto oculto (puntos 24 y 28 de la revisión).
 
 ## Privacidad
 
-- La ruta no revela nada nuevo: los votos de una wallet ya son públicos en la cadena y, ranking por ranking, en el lector. Lo nuevo es que los reúne en una sola respuesta, para cualquier wallet que se pregunte. Si más adelante se quiere que solo la dueña de la wallet vea ese resumen, hace falta que la wallet firme una sesión, como en el foro. Es una decisión de Juan.
+- La lista de votos de cada quien solo la ve su dueño. Los votos siguen siendo públicos en la cadena, y ranking por ranking en el lector si la persona no los oculta.
 - "Qué cambió desde tu última visita" se compara en el navegador. La foto de cómo iban los favoritos se guarda solo ahí (`localStorage`, clave `vr-mis-votos:{wallet}`); ningún servidor sabe cuándo fue la última visita. Dentro de la misma pestaña se conserva la foto anterior, para que recargar la página no borre los cambios.
 - En modo práctica, "Mis votos" se arma con los votos guardados en el navegador y no llama a la ruta nueva.
 - La página `/mis-votos` pide a los buscadores que no la indexen: sin wallet no dice nada propio.

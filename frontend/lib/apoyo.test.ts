@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  aUnidades, enlaceDelExplorador, FORMAS_DE_APOYO, formaParaCadena, formasActivas, formatoDeMonto,
+  aUnidades, FORMAS_DE_APOYO, formaParaCadena, formasActivas, formatoDeMonto,
   fuerzaDelApoyo, leerMonto, MEMO_TYPE_APOYO, memoDeApoyo, transaccionDeApoyo, type FormaDeApoyo,
 } from "./apoyo.ts";
 import { CHAINS } from "./chains.ts";
@@ -123,17 +123,6 @@ test("sin cuenta o con un monto raro no se arma ninguna transacción", () => {
   for (const monto of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 60]) {
     assert.throws(() => transaccionDeApoyo(PROYECTO, monto), /positive whole number/, String(monto));
   }
-});
-
-test("el enlace al explorador solo se arma con un identificador de transacción de verdad", () => {
-  const tx = "ab".repeat(32);
-  assert.equal(enlaceDelExplorador("xrpl-testnet", tx), `https://testnet.xrpl.org/transactions/${tx.toUpperCase()}`);
-  assert.equal(enlaceDelExplorador("xrpl-devnet", tx), `https://devnet.xrpl.org/transactions/${tx.toUpperCase()}`);
-  assert.equal(enlaceDelExplorador("xrpl-testnet", undefined), null);
-  assert.equal(enlaceDelExplorador("xrpl-testnet", ""), null);
-  assert.equal(enlaceDelExplorador("xrpl-testnet", "PRACTICA-ABC123"), null);
-  assert.equal(enlaceDelExplorador("xrpl-testnet", `${tx}/../../x`), null);
-  assert.equal(enlaceDelExplorador("otra-cadena", tx), null);
 });
 
 test("la fiesta de gracias crece con el monto y tiene tope", () => {
