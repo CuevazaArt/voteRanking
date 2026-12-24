@@ -169,6 +169,8 @@ test("en el celular cabe, y es una pestaña de la página de cada quien", async 
   await pestanas.getByRole("link", { name: "Trofeos" }).click();
   await pagina.waitForURL(/\/es\/my-votes\/trophies$/);
   await pagina.getByRole("heading", { level: 1, name: "Trofeos" }).waitFor();
+  await pagina.locator(".sellos li").first().waitFor();
+  await captura(pagina, "trofeos");
 });
 
 test("la dirección de antes lleva para siempre a su pestaña, con lo que traía", async () => {
@@ -184,7 +186,6 @@ test("los trofeos: el sello de cada temporada y el de cada tema; sin entrar, có
   assert.ok(await dentro.getByRole("button", { name: "Share the shelf from season 1" }).isVisible());
   assert.equal(await dentro.locator(".sellos li").count(), 1);
   assert.ok(await dentro.getByText("Your favorite: Python").isVisible());
-  await captura(dentro, "trofeos");
   await cumple(dentro, "los trofeos en el celular");
   const fuera = await abrir("/en/my-votes/trophies", CELULAR, null);
   await fuera.getByText("Connect your wallet to see your trophies.").waitFor();
