@@ -20,6 +20,8 @@ from voteranking_indexer.traduccion import (
     ClaudeTranslator, Limits, Translations, clean_lang, fingerprint, sample_entries,
 )
 
+from conftest import load
+
 ADMIN = "rFundadorJuanAdminXXXXXXXXXXX"
 MOD = "rModeradoraAnaXXXXXXXXXXXXXXX"
 FAN = "rFanTraduceXXXXXXXXXXXXXXXXXX"
@@ -100,7 +102,7 @@ def test_catalog_content_is_english_unless_the_catalog_says_otherwise(pool, mago
         assert conn.execute("SELECT lang FROM rankings").fetchone()["lang"] == "en"
         assert {r["lang"] for r in conn.execute("SELECT lang FROM nodes")} == {"en"}
         # Un catálogo escrito en español lo declara, y así se guarda.
-        catalog.load(conn, {"lang": "es", "nodes": [{"kind": "comunidad", "slug": "dragones", "name": "Dragones"}],
+        load(conn, {"lang": "es", "nodes": [{"kind": "comunidad", "slug": "dragones", "name": "Dragones"}],
                             "rankings": [{"community": "dragones", "slug": "mas-sabio",
                                           "title": "¿Qué dragón es el más sabio?"}]})
         assert conn.execute("SELECT lang FROM nodes WHERE slug = 'dragones'").fetchone()["lang"] == "es"
@@ -142,7 +144,7 @@ def test_founding_catalogs_carry_their_spanish(pool, tr):
         for path in sorted(folder.glob("*.json")):
             data = json.loads(path.read_text("utf-8"))
             assert data["lang"] == "en"
-            catalog.load(conn, data)
+            load(conn, data)
     texts = {t["text"] for t in tr.catalog_texts()}
     sources: set[str] = set()
     for path in sorted((folder / "traducciones").glob("*.json")):

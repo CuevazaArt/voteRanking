@@ -5,6 +5,8 @@ import pytest
 
 from voteranking_indexer import catalog
 
+from conftest import add_topic
+
 POSTULADO = {
     "v": 0, "estado": "borrador", "textos": "pendientes",
     "imagen": {"describe": "Un ajolote sonriente", "alt": "", "fuente": "propia", "estado": "por-hacer"},
@@ -74,7 +76,7 @@ def test_una_etiqueta_lista_no_tiene_avisos_ni_lema_vacio(pool):
 def test_la_presentacion_del_ranking_tiene_historia(pool):
     with pool.connection() as conn:
         nodo(conn)
-        rid = catalog.add_ranking(conn, "nature", "animal", "¿Cuál es el animal más asombroso?")
+        rid = add_topic(conn, "nature", "animal", "¿Cuál es el animal más asombroso?")
         primera = catalog.set_presentation(conn, rid, {"animacion": {"preset": "brote"}})
         assert catalog.set_presentation(conn, rid, {"animacion": {"preset": "brote"}}) == primera
         catalog.set_presentation(conn, rid, {"animacion": {"preset": "ola"}})

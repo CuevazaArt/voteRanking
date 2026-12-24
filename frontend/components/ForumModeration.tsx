@@ -12,8 +12,9 @@ import Senales from "@/components/Senales";
 import ImageTray from "@/components/ImageTray";
 import {
   ago, can, checkLength, describeLog, LIMITS, SLUG, suggestSlug,
-  type LogEntry, type Member, type QueueItem,
+  type Cycle, type LogEntry, type Member, type QueueItem,
 } from "@/lib/forum";
+import { abrir, gruposDe, type ListaDeNombres } from "@/lib/nombres";
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
@@ -329,6 +330,26 @@ function AdminTools({ team, onChange }: { team: Member[]; onChange: () => void }
   );
 }
 
+type Opcion = { slug: string; nombre: string };
+const NUEVA = "+"; // no puede ser un nombre corto
+
+/** Las categorías y las galaxias que ya existen, con su nombre en el idioma de la página. */
+function useGrupos() {
+  const idioma = useIdioma();
+  const [grupos, setGrupos] = useState<{ categorias: Opcion[]; galaxias: Opcion[] } | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    void fetch("/api/names")
+      .then((r) => (r.ok ? (r.json() as Promise<ListaDeNombres>) : Promise.reject(new Error(String(r.status)))))
+      .then((lista) => vivo && setGrupos(gruposDe(abrir(lista), idioma)))
+      .catch(() => vivo && setGrupos({ categorias: [], galaxias: [] })); // sin la lista, se escriben a mano
+    return () => { vivo = false; };
+  }, [idioma]);
+  return grupos;
+}
+
+// Todo tema cuelga de una categoría (docs/GLOSARIO.md). La galaxia solo se pide
+// cuando la categoría es nueva: la de una que ya existe la sabe el lector.
 function NewRanking() {
   const router = useRouter();
   const ruta = useRuta();
@@ -336,29 +357,40 @@ function NewRanking() {
   const t = todos.moderacion.ranking;
   const decir = useDecir();
   const idioma = useIdioma();
-  const [community, setCommunity] = useState("");
-  const [communityName, setCommunityName] = useState("");
+  const grupos = useGrupos();
+  const [categoria, setCategoria] = useState("");
+  const [categoriaNombre, setCategoriaNombre] = useState("");
+  const [categoriaCorta, setCategoriaCorta] = useState("");
+  const [galaxia, setGalaxia] = useState("");
+  const [galaxiaNombre, setGalaxiaNombre] = useState("");
+  const [galaxiaCorta, setGalaxiaCorta] = useState("");
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
+  const nueva = categoria === NUEVA;
+  const galaxiaNueva = nueva && galaxia === NUEVA;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const c = community || suggestSlug(communityName);
+    const c = nueva ? categoriaCorta || suggestSlug(categoriaNombre) : categoria;
+    const g = galaxiaNueva ? galaxiaCorta || suggestSlug(galaxiaNombre) : galaxia;
     const s = slug || suggestSlug(title);
-    const check = checkLength(title, LIMITS.title, todos.foro.campos.pregunta, todos.foro.largo)
-      || (!SLUG.test(c) ? t.comunidadMala : "")
+    const check = (!categoria ? t.sinCategoria : !SLUG.test(c) ? t.categoriaMala : "")
+      || (nueva ? (!galaxia ? t.sinGalaxia : !SLUG.test(g) ? t.galaxiaMala : "") : "")
+      || checkLength(title, LIMITS.title, todos.foro.campos.pregunta, todos.foro.largo)
       || (!SLUG.test(s) ? t.rankingMalo : "");
     setProblem(check);
     if (check) return;
     setBusy(true);
     try {
-      await forumApi("rankings", { method: "POST", body: {
-        community: c, slug: s, title, description, community_name: communityName || null, lang: idioma,
+      const { ranking } = await forumApi<Cycle>("rankings", { method: "POST", body: {
+        category: c, slug: s, title, description, lang: idioma,
+        ...(nueva ? { category_name: categoriaNombre || null, galaxy: g } : {}),
+        ...(galaxiaNueva ? { galaxy_name: galaxiaNombre || null } : {}),
       } });
-      router.push(ruta(`/r/${encodeURIComponent(c)}/${encodeURIComponent(s)}#ciclo`));
+      router.push(ruta(`/r/${encodeURIComponent(ranking.community)}/${encodeURIComponent(ranking.slug)}#ciclo`));
     } catch (err) {
       setProblem(decir(err));
       setBusy(false);
@@ -369,11 +401,38 @@ function NewRanking() {
     <form className="forum-form" onSubmit={submit} noValidate>
       <h3>{t.titulo}</h3>
       <p className="note">{t.nota}</p>
-      <label htmlFor="r-comunidad">{t.comunidad}</label>
-      <input id="r-comunidad" value={communityName} onChange={(e) => setCommunityName(e.target.value)} placeholder={t.comunidadEjemplo} />
-      <label htmlFor="r-comunidad-slug">{t.comunidadCorta}</label>
-      <input id="r-comunidad-slug" value={community} placeholder={suggestSlug(communityName) || t.comunidadCortaEjemplo}
-             onChange={(e) => setCommunity(e.target.value)} />
+      <label htmlFor="r-categoria">{t.categoria}</label>
+      <select id="r-categoria" value={categoria} disabled={!grupos} onChange={(e) => setCategoria(e.target.value)}>
+        <option value="">{t.categoriaElige}</option>
+        {grupos?.categorias.map((o) => <option key={o.slug} value={o.slug}>{o.nombre}</option>)}
+        <option value={NUEVA}>{t.categoriaNueva}</option>
+      </select>
+      {nueva && (
+        <>
+          <label htmlFor="r-categoria-nombre">{t.categoriaNombre}</label>
+          <input id="r-categoria-nombre" value={categoriaNombre} placeholder={t.categoriaEjemplo}
+                 onChange={(e) => setCategoriaNombre(e.target.value)} />
+          <label htmlFor="r-categoria-slug">{t.categoriaCorta}</label>
+          <input id="r-categoria-slug" value={categoriaCorta} placeholder={suggestSlug(categoriaNombre) || t.categoriaCortaEjemplo}
+                 onChange={(e) => setCategoriaCorta(e.target.value)} />
+          <label htmlFor="r-galaxia">{t.galaxia}</label>
+          <select id="r-galaxia" value={galaxia} onChange={(e) => setGalaxia(e.target.value)}>
+            <option value="">{t.galaxiaElige}</option>
+            {grupos?.galaxias.map((o) => <option key={o.slug} value={o.slug}>{o.nombre}</option>)}
+            <option value={NUEVA}>{t.galaxiaNueva}</option>
+          </select>
+        </>
+      )}
+      {galaxiaNueva && (
+        <>
+          <label htmlFor="r-galaxia-nombre">{t.galaxiaNombre}</label>
+          <input id="r-galaxia-nombre" value={galaxiaNombre} placeholder={t.galaxiaEjemplo}
+                 onChange={(e) => setGalaxiaNombre(e.target.value)} />
+          <label htmlFor="r-galaxia-slug">{t.galaxiaCorta}</label>
+          <input id="r-galaxia-slug" value={galaxiaCorta} placeholder={suggestSlug(galaxiaNombre) || t.galaxiaCortaEjemplo}
+                 onChange={(e) => setGalaxiaCorta(e.target.value)} />
+        </>
+      )}
       <label htmlFor="r-titulo">{t.pregunta}</label>
       <input id="r-titulo" value={title} maxLength={140} onChange={(e) => setTitle(e.target.value)} placeholder={t.preguntaEjemplo} />
       <label htmlFor="r-slug">{t.corto}</label>

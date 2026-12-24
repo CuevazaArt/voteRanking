@@ -21,14 +21,16 @@ from __future__ import annotations
 
 import re
 
-from .paradigma import REGIONS
+from .paradigma import GENERAL_COMMUNITY, REGIONS
 
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
-NODE_KINDS = {"comunidad", "categoria", "clase", "tipo", "candidato", "dimension"}
-EDGE_TYPES = {"pertenece-a": True, "subcategoria-de": True, "subdimension-de": True,
-              "relacionado-con": False}  # True: jerarquía, no admite ciclos
+NODE_KINDS = {"comunidad", "categoria", "clase", "tipo", "cohorte", "candidato", "dimension"}
+# De qué clases de nodo puede colgar un tema: lo mismo que `node_kinds.holds_topics`
+# en la base (migración 0034). Otra capa que admita temas se suma en los dos lados.
+TOPIC_KINDS = {"categoria"}
+EDGE_TYPES = {"pertenece-a": True, "relacionado-con": False}  # True: jerarquía, no admite ciclos
 STATUSES = {"nomination", "curation", "voting", "consolidated", "archived"}
 
 ESTADOS = {"borrador", "listo"}
@@ -107,6 +109,20 @@ def _presentacion(where: str, pres: dict, problems: list[str]) -> None:
     timbre = (pres.get("sonido") or {}).get("timbre")
     if timbre is not None and timbre not in TIMBRES:
         problems.append(f"{where}: timbre {timbre!r} desconocido")
+
+
+def _categoria(where: str, community: str, anchor: str | None, kind_of: dict[str, str],
+               edges: list[dict], problems: list[str]) -> None:
+    """Todo tema cuelga de una categoría, y esa categoría vive en su galaxia."""
+    if not anchor:
+        problems.append(f"{where}: le falta su categoría (anchor)")
+    elif anchor not in kind_of:
+        problems.append(f"{where}: no existe su categoría {anchor!r}")
+    elif kind_of[anchor] not in TOPIC_KINDS:
+        problems.append(f"{where}: {anchor!r} es {kind_of[anchor]}, y un tema cuelga de una categoría")
+    elif not any(e.get("type") == "pertenece-a" and e.get("from") == anchor and e.get("to") == community
+                 for e in edges):
+        problems.append(f"{where}: su categoría {anchor!r} no pertenece a {community!r}")
 
 
 def _cycles(edges: list[dict], type_: str) -> list[str]:
@@ -189,8 +205,8 @@ def check(data: dict, known_nodes: dict[str, str] | None = None) -> list[str]:
         rankings[key] = r
         if kind_of.get(key[0]) != "comunidad":
             problems.append(f"{where}: {key[0]!r} no es una comunidad del catálogo")
-        if r.get("anchor") and r["anchor"] not in kind_of:
-            problems.append(f"{where}: no existe su nodo ancla {r['anchor']!r}")
+        if key[0] != GENERAL_COMMUNITY:  # el Gran Ranking ordena categorías: no cuelga de una
+            _categoria(where, key[0], r.get("anchor"), kind_of, edges, problems)
         if not r.get("title"):
             problems.append(f"{where}: falta su título")
         if r.get("status", "nomination") not in STATUSES:
@@ -202,7 +218,7 @@ def check(data: dict, known_nodes: dict[str, str] | None = None) -> list[str]:
             if cands or r.get("seasons") or "season_plan" in r or r.get("members_from"):
                 problems.append(f"{where}: agrupa a sus hermanos por región, "
                                 "así que no lleva candidatos ni temporadas propias")
-        elif len(cands) < MIN_CANDIDATOS:
+        elif len(cands) < MIN_CANDIDATOS and r.get("members_from") != "temas":  # el Gran Ranking se llena solo
             problems.append(f"{where}: necesita al menos {MIN_CANDIDATOS} candidatos")
         if len(set(cands)) != len(cands):
             problems.append(f"{where}: tiene candidatos repetidos")

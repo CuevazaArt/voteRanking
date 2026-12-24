@@ -202,11 +202,14 @@ class Mute(BaseModel):
 
 
 class NewRanking(BaseModel):
-    community: str = Field(max_length=64)
+    category: str = Field(max_length=64)
     slug: str = Field(max_length=64)
     title: str = Field(max_length=400)
     description: str = Field(default="", max_length=4000)
-    community_name: str | None = Field(default=None, max_length=120)
+    # Solo para una categoría que todavía no existe: su nombre y su galaxia.
+    category_name: str | None = Field(default=None, max_length=120)
+    galaxy: str | None = Field(default=None, max_length=64)
+    galaxy_name: str | None = Field(default=None, max_length=120)
     opens_at: datetime | None = None
     lang: str | None = Field(default=None, max_length=8)
 
@@ -1046,9 +1049,9 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.post("/foro/rankings")
     def new_ranking(body: NewRanking, authorization: str | None = Auth) -> dict:
-        return forum.create_ranking(viewer(authorization), body.community, body.slug, body.title,
-                                    body.description, body.community_name, body.opens_at,
-                                    lang=body.lang)
+        return forum.create_ranking(viewer(authorization), body.category, body.slug, body.title,
+                                    body.description, body.category_name, body.galaxy, body.galaxy_name,
+                                    body.opens_at, lang=body.lang)
 
     @app.post("/foro/rankings/{community}/{ranking}/rondas")
     def new_round(community: str, ranking: str, body: NewRound, authorization: str | None = Auth) -> dict:

@@ -13,7 +13,7 @@
   {
    "kind": "comunidad",
    "slug": "languages",
-   "name": "Programming languages"
+   "name": "Languages"
   },
   {
    "kind": "comunidad",
@@ -32,31 +32,36 @@
   },
   {
    "kind": "categoria",
+   "slug": "programming-languages",
+   "name": "Programming languages"
+  },
+  {
+   "kind": "clase",
    "slug": "systems-languages",
    "name": "Systems languages"
   },
   {
-   "kind": "categoria",
+   "kind": "clase",
    "slug": "web-languages",
    "name": "Web languages"
   },
   {
-   "kind": "categoria",
+   "kind": "clase",
    "slug": "functional-languages",
    "name": "Functional languages"
   },
   {
-   "kind": "categoria",
+   "kind": "clase",
    "slug": "general-purpose-languages",
    "name": "General-purpose languages"
   },
   {
-   "kind": "categoria",
+   "kind": "cohorte",
    "slug": "veteran-languages",
    "name": "Veteran languages"
   },
   {
-   "kind": "categoria",
+   "kind": "clase",
    "slug": "smart-contract-languages",
    "name": "Smart contract languages"
   },
@@ -101,7 +106,7 @@
    "name": "Data structures"
   },
   {
-   "kind": "clase",
+   "kind": "tipo",
    "slug": "c-family",
    "name": "C family"
   },
@@ -3577,33 +3582,38 @@
  "edges": [
   {
    "type": "pertenece-a",
-   "from": "systems-languages",
+   "from": "programming-languages",
    "to": "languages"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "systems-languages",
+   "to": "programming-languages"
   },
   {
    "type": "pertenece-a",
    "from": "web-languages",
-   "to": "languages"
+   "to": "programming-languages"
   },
   {
    "type": "pertenece-a",
    "from": "functional-languages",
-   "to": "languages"
+   "to": "programming-languages"
   },
   {
    "type": "pertenece-a",
    "from": "general-purpose-languages",
-   "to": "languages"
+   "to": "programming-languages"
   },
   {
    "type": "pertenece-a",
    "from": "veteran-languages",
-   "to": "languages"
+   "to": "programming-languages"
   },
   {
    "type": "pertenece-a",
    "from": "smart-contract-languages",
-   "to": "languages"
+   "to": "programming-languages"
   },
   {
    "type": "pertenece-a",
@@ -3749,6 +3759,16 @@
    "type": "pertenece-a",
    "from": "assembly",
    "to": "veteran-languages"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "fortran",
+   "to": "programming-languages"
+  },
+  {
+   "type": "pertenece-a",
+   "from": "cobol",
+   "to": "programming-languages"
   },
   {
    "type": "pertenece-a",
@@ -4277,6 +4297,7 @@
    "slug": "best",
    "title": "What is the best programming language?",
    "description": "The trade's longest-running argument finally gets a scoreboard. Vote for the language you'd defend long after dessert.",
+   "anchor": "programming-languages",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4326,6 +4347,7 @@
    "slug": "most-elegant",
    "title": "What is the most elegant language?",
    "description": "Saying much with little. Crown the language whose code looks most beautifully written, even if it isn't the one you use every day.",
+   "anchor": "programming-languages",
    "dimension": "elegance",
    "general": "best",
    "status": "voting",
@@ -4377,6 +4399,7 @@
    "slug": "fastest",
    "title": "What is the fastest language?",
    "description": "When every millisecond counts. Vote for the language that runs fastest once it hits its stride.",
+   "anchor": "programming-languages",
    "dimension": "execution-speed",
    "general": "best",
    "status": "voting",
@@ -4428,6 +4451,7 @@
    "slug": "most-readable",
    "title": "What is the most readable language?",
    "description": "Code gets written once and read for years. Vote for the language you understand at first glance.",
+   "anchor": "programming-languages",
    "dimension": "readability",
    "general": "best",
    "status": "voting",
@@ -4479,6 +4503,7 @@
    "slug": "most-dreaded",
    "title": "What is the most dreaded language?",
    "description": "The one that steals your sleep, the one nobody wants to inherit. Vote for the language that inspires the most respect, or the most fear.",
+   "anchor": "programming-languages",
    "dimension": "dread",
    "general": "best",
    "status": "voting",

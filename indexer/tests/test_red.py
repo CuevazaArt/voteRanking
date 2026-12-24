@@ -19,7 +19,7 @@ def build(conn):
     catalog.link(conn, "pertenece-a", "senna", "leyendas")
     catalog.link(conn, "pertenece-a", "senna", "leyendas")  # repetir no duplica
     general = catalog.add_ranking(conn, "drivers", "mejor", "¿Quién es el mejor?", anchor="formula-1")
-    catalog.add_ranking(conn, "drivers", "fastest", "¿Quién es el más veloz?",
+    catalog.add_ranking(conn, "drivers", "fastest", "¿Quién es el más veloz?", anchor="formula-1",
                         dimension="speed", general="mejor")
     catalog.add_candidate(conn, general, "senna", "2026-06-01T00:00:00Z")
     return general
@@ -42,7 +42,7 @@ def test_network_edges(pool, store):
         ("pertenece-a", "senna", "leyendas"),
         ("compite-en", "senna", "mejor"),
         ("se-ancla-en", "mejor", "formula-1"),
-        ("se-ancla-en", "fastest", "drivers"),
+        ("se-ancla-en", "fastest", "formula-1"),
         ("mide", "fastest", "speed"),
         ("dimension-de", "fastest", "mejor"),
     }
@@ -55,12 +55,12 @@ def test_search_counts_what_competes_inside(pool, store):
                            ("candidato", "rose"), ("candidato", "tulip")]:
             catalog.add_node(conn, kind, slug)
         catalog.link(conn, "pertenece-a", "flora", "nature")
-        catalog.link(conn, "subcategoria-de", "flowers", "flora")
+        catalog.link(conn, "pertenece-a", "flowers", "flora")
         catalog.link(conn, "pertenece-a", "ferns", "flora")
         for flower in ("rose", "tulip"):
             catalog.link(conn, "pertenece-a", flower, "flowers")
         flower = catalog.add_ranking(conn, "nature", "flower", "Best flower?", anchor="flora")
-        color = catalog.add_ranking(conn, "nature", "color", "Best color?")
+        color = catalog.add_ranking(conn, "nature", "color", "Best color?", anchor="flora")
         old = catalog.add_ranking(conn, "nature", "old", "An old one?", anchor="flora")
         for ranking, slug in [(flower, "rose"), (flower, "tulip"), (color, "rose"), (old, "rose")]:
             catalog.add_candidate(conn, ranking, slug, "2026-06-01T00:00:00Z")
@@ -123,10 +123,11 @@ def test_rankings_hang_from_the_right_kind_of_node(pool):
         build(conn)
     with pytest.raises(psycopg.errors.ForeignKeyViolation):
         with pool.connection() as conn:  # una comunidad tiene que ser un nodo "comunidad"
-            catalog.add_ranking(conn, "formula-1", "otro", "Otro")
+            catalog.add_ranking(conn, "formula-1", "otro", "Otro", anchor="formula-1")
     with pytest.raises(psycopg.errors.ForeignKeyViolation):
         with pool.connection() as conn:  # una dimensión tiene que ser un nodo "dimension"
-            catalog.add_ranking(conn, "drivers", "raro", "Raro", dimension="senna", general="mejor")
+            catalog.add_ranking(conn, "drivers", "raro", "Raro", anchor="formula-1",
+                                dimension="senna", general="mejor")
     with pytest.raises(psycopg.errors.CheckViolation):
         with pool.connection() as conn:  # un ranking hermano necesita decir qué dimensión mide
             conn.execute(
@@ -135,7 +136,7 @@ def test_rankings_hang_from_the_right_kind_of_node(pool):
             )
     with pytest.raises(psycopg.errors.UniqueViolation):
         with pool.connection() as conn:  # un solo ranking por dimensión de un mismo general
-            catalog.add_ranking(conn, "drivers", "mas-rapido", "Otro de velocidad",
+            catalog.add_ranking(conn, "drivers", "mas-rapido", "Otro de velocidad", anchor="formula-1",
                                 dimension="speed", general="mejor")
 
 

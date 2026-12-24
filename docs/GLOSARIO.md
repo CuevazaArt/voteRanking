@@ -71,7 +71,7 @@ Solo cambiaron los textos. Las direcciones, los identificadores y las notas de l
 | Ficha | `attrs.postulado`, `candidate_labels` |
 | Gustos (Your interests) | `tastes`, que son galaxias |
 
-La categoría **Lenguajes de programación** es también una galaxia: en la base, sus temas cuelgan de la comunidad.
+Todo tema cuelga de una categoría y la base lo exige (migración 0034). La única excepción es el Gran Ranking, que ordena a las categorías.
 
 ## 6. La prueba que lo cuida
 

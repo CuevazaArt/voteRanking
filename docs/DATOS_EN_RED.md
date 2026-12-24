@@ -18,9 +18,10 @@ La cadena es la fuente de verdad de los votos. El catálogo es la fuente de verd
 
 ## 2. La red
 
-- **Nodos:** cualquier cosa con nombre. Cada nodo tiene un tipo: comunidad, categoría, clase, tipo, candidato o dimensión. Se pueden crear tipos nuevos sin tocar las tablas.
-- **Relaciones:** flechas con tipo entre dos nodos: "pertenece a", "es subcategoría de", "es subdimensión de", "está relacionado con". También se pueden crear tipos nuevos.
+- **Nodos:** cualquier cosa con nombre. Cada nodo tiene un tipo: comunidad (la galaxia), categoría, clase, tipo, cohorte, candidato, dimensión o región. Se pueden crear tipos nuevos sin tocar las tablas.
+- **Relaciones:** flechas con tipo entre dos nodos: "pertenece a" y "está relacionado con". También se pueden crear tipos nuevos.
 - **Es una red, no un árbol:** un nodo puede colgar de varios padres. Zatanna pertenece a "magos" y también a "cómics".
+- **Una clase agrupa solo por naturaleza** (Planetas, Lenguajes de sistemas). Lo que agrupa por época o por ronda, como los lenguajes veteranos, es una **cohorte**: existe por dentro (`node_kinds.internal`) y no se le enseña al fan. Decidido por Juan el 24 de diciembre de 2026.
 - **Con historia:** una relación no se borra. Cuando termina, se le pone fecha de fin y queda guardada. Así se puede dibujar cómo era la red en cualquier momento.
 - **Sin vueltas en las jerarquías:** la base rechaza un ciclo del tipo "A pertenece a B, B pertenece a A". Las relaciones que no son jerarquía ("relacionado con") sí pueden ir en los dos sentidos.
 - **Los identificadores no cambian:** el nombre corto de un nodo o de un ranking (su *slug*, por ejemplo `mas-poderoso`) queda escrito en la cadena con cada voto, así que la base no deja cambiarlo. El nombre visible ("¿Qué mago es el más poderoso?") sí se puede corregir.
@@ -29,7 +30,8 @@ El bosque (rubro, árboles, ramas, hojas) es una forma de usar esta red, no la �
 
 ## 3. Los rankings
 
-- Cada ranking **se ancla a un nodo** de la red (una comunidad, una categoría, lo que sea) y tiene su **lista de miembros**: los nodos que compiten en él, cada uno con su fecha de entrada.
+- Cada ranking (un tema) **cuelga de una categoría**, y tiene su **lista de miembros**: los nodos que compiten en él, cada uno con su fecha de entrada.
+- **La regla de la categoría** la exigen el formulario del equipo, el revisor de catálogos (`check`) y la base (migración 0034). De qué clases de nodo puede colgar un tema lo dice una sola columna, `node_kinds.holds_topics`: sumar otra capa más adelante es cambiar una fila (y `postulado.TOPIC_KINDS`). La única excepción es el Gran Ranking, que ordena a las categorías mismas y solo las acepta a ellas. Decidido por Juan el 24 de diciembre de 2026: "si que lo exija pero dejalo preparado para aportar mas y pueda escalar la plataforma".
 - **Solo cuenta lo que está en el catálogo.** Un voto por un ranking o un candidato que no pasó por postulación y curación se guarda en la bitácora, pero no cuenta. Esto sigue el ciclo decidido el 13 de diciembre (postular y curar en el foro, votar en la cadena) y reemplaza la regla del prototipo, donde cualquier nombre escrito en un memo se volvía candidato.
 - **Dimensiones como rankings hermanos.** El ranking general "mejor piloto de la historia" puede tener hermanos: "más veloz" (dimensión velocidad) y "más constante" (dimensión constancia). Cada hermano es un ranking completo, con sus propios votos, temporadas e historia, y se vota con el mismo memo de siempre. El general **no** se calcula a partir de sus dimensiones: es su propia votación. Cómo mezclar posiciones generales y por dimensión en una sola vista queda para el explorador.
 - **Etapa del ranking:** postulación, curado, votación, consolidado o archivado. Hoy es una etiqueta informativa; lo que de verdad abre y cierra la votación son las temporadas.

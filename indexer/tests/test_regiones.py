@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from voteranking_indexer import catalog
 from voteranking_indexer.api import create_app
 
-from conftest import table, ts, verdicts, vote
+from conftest import add_topic, cat, con_categorias, load, table, ts, verdicts, vote
 
 
 def family(conn):
@@ -15,12 +15,12 @@ def family(conn):
     for kind, slug in [("comunidad", "fruits"), ("candidato", "mango"), ("candidato", "strawberry"),
                        ("dimension", "dulzura")]:
         catalog.add_node(conn, kind, slug)
-    group = catalog.add_ranking(conn, "fruits", "mejor-fruta", "¿Cuál es la mejor fruta?",
+    group = add_topic(conn, "fruits", "mejor-fruta", "¿Cuál es la mejor fruta?",
                                 status="voting")
     siblings = {}
     for region in ("region-ja", "region-es"):
         lang = region.removeprefix("region-")
-        siblings[lang] = catalog.add_ranking(
+        siblings[lang] = add_topic(
             conn, "fruits", f"mejor-fruta-{lang}", f"¿Cuál es la mejor fruta? ({lang})",
             status="voting", region=region, group="mejor-fruta")
         catalog.add_season(conn, siblings[lang], 1, "2026-06-01T00:00:00Z")
@@ -41,10 +41,10 @@ def test_region_node_is_made_once_and_only_for_known_regions(pool):
         assert conn.execute("SELECT count(*) AS n FROM nodes WHERE kind = 'region'").fetchone()["n"] == 2
     with pytest.raises(LookupError):
         with pool.connection() as conn:  # un error de dedo no inventa una región
-            catalog.add_ranking(conn, "fruits", "mejor-fruta-fr", "x", region="region-fr", group="mejor-fruta")
+            add_topic(conn, "fruits", "mejor-fruta-fr", "x", region="region-fr", group="mejor-fruta")
     with pytest.raises(ValueError):
         with pool.connection() as conn:  # un nodo que no es región no sirve de región
-            catalog.add_ranking(conn, "fruits", "mejor-fruta-x", "x", region="mango", group="mejor-fruta")
+            add_topic(conn, "fruits", "mejor-fruta-x", "x", region="mango", group="mejor-fruta")
 
 
 def test_shape_of_a_family(pool):
@@ -52,7 +52,7 @@ def test_shape_of_a_family(pool):
         family(conn)
     with pytest.raises(psycopg.errors.UniqueViolation):
         with pool.connection() as conn:  # un solo hermano por región en cada grupo
-            catalog.add_ranking(conn, "fruits", "otra-fruta-ja", "x", region="region-ja", group="mejor-fruta")
+            add_topic(conn, "fruits", "otra-fruta-ja", "x", region="region-ja", group="mejor-fruta")
     with pytest.raises(psycopg.errors.CheckViolation):
         with pool.connection() as conn:  # un hermano siempre dice de qué región es
             conn.execute(
@@ -61,10 +61,10 @@ def test_shape_of_a_family(pool):
             )
     with pytest.raises(psycopg.errors.CheckViolation):
         with pool.connection() as conn:  # no hay grupos de grupos
-            catalog.add_ranking(conn, "fruits", "nieta-ko", "x", region="region-ko", group="mejor-fruta-ja")
+            add_topic(conn, "fruits", "nieta-ko", "x", region="region-ko", group="mejor-fruta-ja")
     with pytest.raises(psycopg.errors.CheckViolation):
         with pool.connection() as conn:  # regiones y dimensiones no se mezclan
-            catalog.add_ranking(conn, "fruits", "dulce-ko", "x", region="region-ko",
+            add_topic(conn, "fruits", "dulce-ko", "x", region="region-ko",
                                 dimension="dulzura", general="mejor-fruta")
     with pytest.raises(psycopg.errors.CheckViolation):
         with pool.connection() as conn:  # el que agrupa a otros no se vuelve regional
@@ -75,7 +75,7 @@ def test_shape_of_a_family(pool):
     with pytest.raises(psycopg.errors.CheckViolation):
         with pool.connection() as conn:  # el que agrupa vive en la misma comunidad
             catalog.add_node(conn, "comunidad", "verduras")
-            catalog.add_ranking(conn, "verduras", "mejor-verdura", "x")
+            add_topic(conn, "verduras", "mejor-verdura", "x")
             conn.execute(
                 "INSERT INTO rankings (community_id, slug, title, anchor_node_id, region_id, group_ranking_id) "
                 "SELECT c.id, 'mejor-verdura-ja', 'x', c.id, (SELECT id FROM nodes WHERE slug = 'region-ja'), "
@@ -88,7 +88,7 @@ def test_a_ranking_can_have_a_region_without_a_group(pool):
     """Un ranking puede ser de una región aunque nadie lo agrupe todavía."""
     with pool.connection() as conn:
         family(conn)
-        catalog.add_ranking(conn, "fruits", "fruta-de-temporada-ko", "x", region="region-ko")
+        add_topic(conn, "fruits", "fruta-de-temporada-ko", "x", region="region-ko")
         row = conn.execute(
             "SELECT n.slug::text AS region, r.group_ranking_id FROM rankings r JOIN nodes n ON n.id = r.region_id "
             "WHERE r.slug = 'fruta-de-temporada-ko'"
@@ -114,7 +114,7 @@ def test_catalog_file_loads_a_family(pool):
     with pool.connection() as conn:
         for kind, slug in [("comunidad", "fruits")]:
             catalog.add_node(conn, kind, slug)
-        catalog.load(conn, {"rankings": [
+        load(conn, {"rankings": [
             {"community": "fruits", "slug": "mejor-fruta", "title": "¿Cuál es la mejor fruta?"},
             {"community": "fruits", "slug": "mejor-fruta-pt", "title": "Qual é a melhor fruta?",
              "region": "region-pt", "group": "mejor-fruta"},
@@ -244,11 +244,11 @@ def test_the_group_has_no_seasons_and_old_rankings_do_not_become_groups(pool):
         with pool.connection() as conn:  # el que agrupa no abre temporadas
             catalog.add_season(conn, group, 1, "2026-06-01T00:00:00Z")
     with pool.connection() as conn:  # un ranking de los de siempre, con su temporada
-        old = catalog.add_ranking(conn, "fruits", "fruta-del-ano", "x", status="voting")
+        old = add_topic(conn, "fruits", "fruta-del-ano", "x", status="voting")
         catalog.add_season(conn, old, 1, "2026-06-01T00:00:00Z")
     with pytest.raises(psycopg.errors.CheckViolation):
         with pool.connection() as conn:  # no se convierte en el que agrupa: la familia se crea nueva
-            catalog.add_ranking(conn, "fruits", "fruta-del-ano-ko", "x", region="region-ko", group="fruta-del-ano")
+            add_topic(conn, "fruits", "fruta-del-ano-ko", "x", region="region-ko", group="fruta-del-ano")
 
 
 def test_an_archived_sibling_leaves_today_but_stays_in_history(pool, store):
@@ -293,7 +293,7 @@ def test_lists_know_the_group_and_its_sum(pool, store):
 
 
 def test_catalog_check_knows_regional_families():
-    base = {
+    base = con_categorias({
         "nodes": [{"kind": "comunidad", "slug": "fruits", "name": "Frutas"},
                   {"kind": "candidato", "slug": "mango", "name": "Mango"},
                   {"kind": "candidato", "slug": "strawberry", "name": "Fresa"},
@@ -305,7 +305,7 @@ def test_catalog_check_knows_regional_families():
             {"community": "fruits", "slug": "mejor-fruta-ja", "title": "いちばんの果物は?",
              "region": "region-ja", "group": "mejor-fruta", "candidates": ["mango", "strawberry"]},
         ],
-    }
+    })
     assert postulado.check(base) == [], "el que agrupa no necesita candidatos"
 
     def con(cambio):
@@ -325,5 +325,5 @@ def test_catalog_check_knows_regional_families():
     assert "no tiene región ni es hermano" in con(lambda d: d["rankings"][0].update(region="region-en"))
     # Una región sin grupo sigue siendo válida.
     assert con(lambda d: d["rankings"].append(
-        {"community": "fruits", "slug": "fruta-de-temporada-ko", "title": "x", "region": "region-ko",
-         "candidates": ["mango", "strawberry"]})) == ""
+        {"community": "fruits", "slug": "fruta-de-temporada-ko", "title": "x", "anchor": cat("fruits"),
+         "region": "region-ko", "candidates": ["mango", "strawberry"]})) == ""

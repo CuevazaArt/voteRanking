@@ -760,11 +760,18 @@ class Store:
         }
 
     def network(self) -> dict:
-        """La red completa: nodos, rankings y las relaciones vigentes."""
+        """La red completa: nodos, rankings y las relaciones vigentes.
+
+        Sin la comunidad propia del sitio, que solo guarda el Gran Ranking y no
+        es una galaxia, y sin los grupos de uso interno (`node_kinds.internal`).
+        """
+        hidden = ("SELECT n.id FROM nodes n JOIN node_kinds k ON k.slug = n.kind "
+                  "WHERE k.internal OR n.slug = %(gc)s OR n.retired_at IS NOT NULL")
+        params = {"gc": paradigma.GENERAL_COMMUNITY}
         with self.pool.connection() as conn:
             nodes = conn.execute(
                 "SELECT 'node:' || id AS id, kind::text AS kind, slug::text AS slug, name FROM nodes "
-                "WHERE retired_at IS NULL ORDER BY id"
+                f"WHERE id NOT IN ({hidden}) ORDER BY id", params
             ).fetchall()
             rankings = conn.execute(
                 "SELECT 'ranking:' || r.id AS id, c.slug::text AS community, r.slug::text AS slug, "
@@ -772,7 +779,10 @@ class Store:
                 "WHERE r.status <> 'archived' ORDER BY r.id"
             ).fetchall()
             edges = conn.execute(
-                "SELECT type, source, target FROM network_edges ORDER BY type, source, target"
+                f"WITH hidden AS (SELECT 'node:' || h.id AS id FROM ({hidden}) h) "
+                "SELECT type, source, target FROM network_edges "
+                "WHERE source NOT IN (SELECT id FROM hidden) AND target NOT IN (SELECT id FROM hidden) "
+                "ORDER BY type, source, target", params
             ).fetchall()
         return {"nodes": nodes, "rankings": rankings, "edges": edges}
 
@@ -864,10 +874,11 @@ class Store:
             nodes = conn.execute(
                 "SELECT n.id, n.kind::text AS kind, k.name AS kind_name, n.slug::text AS slug, n.name "
                 "FROM nodes n JOIN node_kinds k ON k.slug = n.kind "
-                "WHERE n.retired_at IS NULL AND (n.id = ANY(%(ids)s::bigint[]) OR vr_fold(n.name) LIKE %(p)s OR vr_fold(n.slug) LIKE %(p)s) "
+                "WHERE n.retired_at IS NULL AND NOT k.internal AND n.slug <> %(gc)s AND (n.id = ANY(%(ids)s::bigint[]) OR vr_fold(n.name) LIKE %(p)s OR vr_fold(n.slug) LIKE %(p)s) "
                 "ORDER BY n.id = ANY(%(ids)s::bigint[]) DESC, (vr_fold(n.name) LIKE %(x)s OR vr_fold(n.slug) LIKE %(x)s) DESC, "
                 "         n.kind = 'candidato' DESC, n.name LIMIT %(n)s",
-                {"p": pattern, "x": prefix, "n": max(limit, len(wanted["node"])), "ids": wanted["node"]},
+                {"p": pattern, "x": prefix, "n": max(limit, len(wanted["node"])), "ids": wanted["node"],
+                 "gc": paradigma.GENERAL_COMMUNITY},
             ).fetchall()
             ids = [n["id"] for n in nodes]
             # Dónde compite cada nodo encontrado y en qué lugar va hoy.
@@ -897,7 +908,7 @@ class Store:
                 "  WHERE n.id = ANY(%(ids)s) AND n.kind NOT IN ('comunidad', 'candidato') "
                 "  UNION "
                 "  SELECT i.root, e.from_node FROM inside i JOIN edges e ON e.to_node = i.node "
-                "  WHERE e.valid_to IS NULL AND e.type IN ('pertenece-a', 'subcategoria-de')), "
+                "  WHERE e.valid_to IS NULL AND e.type = 'pertenece-a'), "
                 "found AS ("
                 "  SELECT n.id AS node, r.id AS ranking FROM nodes n "
                 "  JOIN rankings r ON (r.anchor_node_id = n.id OR r.community_id = n.id OR r.dimension_id = n.id) "

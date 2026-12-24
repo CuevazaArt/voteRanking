@@ -38,7 +38,7 @@ Cada una de estas acciones (pausas, ocultados, decisiones) sigue quedando en el 
 
 ## 4. El ciclo de un ranking
 
-1. El admin crea el ranking desde Moderación. Se abre la **ronda 1 (fundadora)**: 14 días para postular y 7 para curar.
+1. El admin crea el tema desde Moderación, dentro de una categoría (si es nueva, dice también su galaxia). Se abre la **ronda 1 (fundadora)**: 14 días para postular y 7 para curar.
 2. Cualquier fan con sesión **postula** candidatos (se abre un hilo para cada uno) y **apoya** los que le gustan. Postular y apoyar es gratis y no toca la cadena.
 3. Moderación **cura**: aprueba (con el nombre corto que usarán los votos), junta duplicados o rechaza, siempre con un motivo público.
 4. Terminada la curación, el admin **cierra la lista**. Los aprobados se vuelven candidatos y la primera temporada empieza; el servidor guarda el texto de la lista y su huella.

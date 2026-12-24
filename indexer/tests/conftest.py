@@ -68,7 +68,7 @@ def grown_up_accounts(request, monkeypatch):
 
 from datetime import datetime, timezone  # noqa: E402
 
-from voteranking_indexer import catalog  # noqa: E402
+from voteranking_indexer import catalog, paradigma  # noqa: E402
 from voteranking_indexer.chains import ChainVote  # noqa: E402
 from voteranking_indexer.engine import Rules  # noqa: E402
 from voteranking_indexer.memo import VoteMemo  # noqa: E402
@@ -90,6 +90,40 @@ def vote(tx, wallet, candidate, at, amount=1, *, move=False, ranking="most-power
     return ChainVote(chain, tx, block if block is not None else when // 4, when, wallet, memo, amount, index)
 
 
+def cat(community: str) -> str:
+    """El nombre corto de la categoría de prueba de una galaxia."""
+    return f"cat-{community}"
+
+
+def con_categorias(data: dict) -> dict:
+    """El mismo catálogo con una categoría por galaxia, y sus temas colgados de
+    ella: la base no acepta un tema sin categoría (migración 0034)."""
+    galaxies = [c for c in dict.fromkeys(r["community"] for r in data["rankings"] if not r.get("anchor"))
+                if c != paradigma.GENERAL_COMMUNITY]
+    names = {n["slug"]: n.get("name") for n in data.get("nodes", [])}
+    return {
+        **data,
+        "nodes": data.get("nodes", []) + [{"kind": "categoria", "slug": cat(c), "name": names.get(c)} for c in galaxies],
+        "edges": data.get("edges", []) + [{"type": "pertenece-a", "from": cat(c), "to": c} for c in galaxies],
+        "rankings": [{**r, "anchor": r.get("anchor") or cat(r["community"])} if r["community"] in galaxies else r
+                     for r in data["rankings"]],
+    }
+
+
+def load(conn, data: dict) -> dict:
+    """Carga un catálogo de prueba, con sus categorías puestas."""
+    return catalog.load(conn, con_categorias(data))
+
+
+def add_topic(conn, community: str, slug: str, title: str, **kwargs) -> int:
+    """`catalog.add_ranking`, colgado de la categoría de prueba de su galaxia."""
+    if kwargs.get("anchor") is None:
+        catalog.add_node(conn, "categoria", cat(community))
+        catalog.link(conn, "pertenece-a", cat(community), community)
+        kwargs["anchor"] = cat(community)
+    return catalog.add_ranking(conn, community, slug, title, **kwargs)
+
+
 @pytest.fixture
 def store(pool):
     """Unidad de costo 1000 y una hora de espera para mover el voto gratis."""
@@ -101,7 +135,7 @@ def magos(pool):
     """wizards/most-powerful con tres miembros fundadores y dos temporadas:
     la 1 es junio de 2026 (ya cerrada) y la 2 corre desde julio, sin fin."""
     with pool.connection() as conn:
-        catalog.load(conn, {
+        load(conn, {
             "nodes": [
                 {"kind": "comunidad", "slug": "wizards"},
                 {"kind": "candidato", "slug": "merlin"},

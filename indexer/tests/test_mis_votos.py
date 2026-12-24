@@ -8,13 +8,13 @@ from voteranking_indexer import catalog
 from voteranking_indexer.api import create_app
 from voteranking_indexer.forum import Forum
 
-from conftest import vote
+from conftest import load, vote
 
 
 def _segundo_ranking(pool) -> None:
     """wizards/mas-sabio: otro ranking de la misma comunidad, con una temporada abierta."""
     with pool.connection() as conn:
-        catalog.load(conn, {
+        load(conn, {
             "nodes": [
                 {"kind": "comunidad", "slug": "wizards"},
                 {"kind": "candidato", "slug": "merlin"},
@@ -68,7 +68,7 @@ def test_a_fan_who_voted_everywhere_gets_every_ranking(store, pool, magos):
     """Hay más de 40 rankings abiertos: la lista ya no se corta en 30."""
     slugs = [f"r{n:02}" for n in range(45)]
     with pool.connection() as conn:
-        catalog.load(conn, {
+        load(conn, {
             "nodes": [{"kind": "comunidad", "slug": "wizards"}, {"kind": "candidato", "slug": "merlin"},
                       {"kind": "candidato", "slug": "gandalf"}],
             "rankings": [{
