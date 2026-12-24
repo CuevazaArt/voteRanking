@@ -133,7 +133,7 @@ Juan, después de ver el estudio de foros: "imitemos esas funciones exitosas de 
 
 **Una sola plaza.** Los comentarios de cada ranking también salen en la portada, con **una tarjeta por ranking** que enseña el comentario más nuevo y lleva directo a él (`#comment-41`). Si ese comentario ya no está en la primera página, se pide aparte (`include`). No salen los de un ranking archivado ni las secciones sin nada que leer. Los comentarios siguen viviendo en el ranking.
 
-**Escribe primero, firma después.** Los campos se ven sin haber entrado. Lo escrito se guarda en el navegador (`vr-borradores`), y al entrar con la wallet sigue ahí. **Nada se publica solo**: entrar no manda el texto, hay que pulsar otra vez el botón. Si el favorito elegido ya no compite, el borrador lo suelta.
+**Escribe primero, firma después.** Los campos se ven sin haber entrado. Lo escrito se guarda en el navegador (`vr-borradores`), y al entrar con la wallet sigue ahí. **Nada se publica solo**: entrar no manda el texto, hay que pulsar otra vez el botón. Si el favorito elegido ya no compite, el borrador lo suelta. **Al cerrar sesión o borrar la cuenta se borra todo**, también en las otras pestañas, para que no lo vea quien use después ese teléfono. Decir "Ahora no" a la pregunta de la edad no lo borra: esa persona no terminó de entrar.
 
 **Las reglas a la vista.** Tres frases arriba de la portada y junto a cada campo: defiende a tu favorito, discute ideas y no personas, recibe bien a quien llega. **El texto es provisional**: falta que Juan lo confirme.
 
