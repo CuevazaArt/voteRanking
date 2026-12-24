@@ -65,11 +65,18 @@ export const CARPETAS_MUDADAS = [
 // The catalog's short names moved to English before the first vote (17 Dec 2026).
 // Each ranking's old address leads to its new one, with every page under it.
 export const RANKINGS_MUDADOS = [
-  ["lenguajes/mejor-lenguaje", "languages/best"],
-  ["lenguajes/mas-elegante", "languages/most-elegant"],
-  ["lenguajes/mas-veloz", "languages/fastest"],
-  ["lenguajes/mas-legible", "languages/most-readable"],
-  ["lenguajes/mas-temido", "languages/most-dreaded"],
+  ["lenguajes/mejor-lenguaje", "languages/best-programming-language"],
+  ["lenguajes/mas-elegante", "languages/most-elegant-language"],
+  ["lenguajes/mas-veloz", "languages/fastest-language"],
+  ["lenguajes/mas-legible", "languages/most-readable-language"],
+  ["lenguajes/mas-temido", "languages/most-dreaded-language"],
+  // El nombre corto de un tema es único en todo el sitio desde el 24 de diciembre
+  // de 2026: el de estos cinco era demasiado general.
+  ["languages/best", "languages/best-programming-language"],
+  ["languages/most-elegant", "languages/most-elegant-language"],
+  ["languages/fastest", "languages/fastest-language"],
+  ["languages/most-readable", "languages/most-readable-language"],
+  ["languages/most-dreaded", "languages/most-dreaded-language"],
   ["oficio-dev/mejor-editor", "dev-craft/best-editor"],
   ["oficio-dev/mejor-sistema-operativo", "dev-craft/best-os"],
   ["oficio-dev/mejor-control-de-versiones", "dev-craft/best-version-control"],

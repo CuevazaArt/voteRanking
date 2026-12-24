@@ -26,8 +26,8 @@ def test_chain_log_is_append_only(pool):
         ).fetchone()["id"]
         conn.execute(
             "INSERT INTO chain_votes (chain, tx_hash, block, close_time, wallet_id, amount, "
-            "memo_version, community, ranking, candidate, memo) "
-            "VALUES ('xrpl-testnet', 'A', 10, %s, %s, 1, 0, 'wizards', 'most-powerful', 'merlin', '{}')",
+            "memo_version, ranking, candidate, memo) "
+            "VALUES ('xrpl-testnet', 'A', 10, %s, %s, 1, 2, 'most-powerful', 'merlin', '{}')",
             (T0, wallet),
         )
     for sql in ("UPDATE chain_votes SET candidate = 'gandalf'", "DELETE FROM chain_votes"):

@@ -146,9 +146,8 @@ def apply_vote(conn: Connection, rules: Rules, v: dict) -> bool:
     ranking = conn.execute(
         "SELECT r.id, r.archived_at, "
         "       EXISTS (SELECT 1 FROM rankings h WHERE h.group_ranking_id = r.id) AS groups "
-        "FROM rankings r "
-        "JOIN nodes c ON c.id = r.community_id WHERE c.slug = %s AND r.slug = %s",
-        (v["community"], v["ranking"]),
+        "FROM rankings r WHERE r.slug = %s",
+        (v["ranking"],),
     ).fetchone()
     if ranking is None:
         return reject(UNKNOWN_RANKING)
@@ -516,7 +515,7 @@ def rebuild(conn: Connection, rules: Rules, as_of: datetime | None) -> dict:
     total = accepted = 0
     with conn.cursor(name="replay") as cur:
         cur.execute(
-            "SELECT chain, tx_hash, close_time, wallet_id, amount, community, ranking, candidate, memo, "
+            "SELECT chain, tx_hash, close_time, wallet_id, amount, ranking, candidate, memo, "
             "tx_result FROM chain_votes ORDER BY close_time, chain, block, tx_index, tx_hash"
         )
         exits = Exits(conn)

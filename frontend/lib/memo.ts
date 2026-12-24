@@ -1,7 +1,7 @@
-// Memo de voto (debe coincidir con indexer/voteranking_indexer/memo.py).
-// v0: un voto normal. v1 con "a":"m": pide mover el voto gratis a este candidato.
-export const MEMO_TYPE = "voteRanking/v0";
-export const MEMO_TYPE_V1 = "voteRanking/v1";
+// Nota (memo) del voto: debe coincidir con indexer/voteranking_indexer/memo.py.
+// Nombra solo el tema (t) y el candidato (c), no la galaxia: así un tema puede
+// cambiar de lugar sin tocar un voto. Con "a":"m" pide mover el voto gratis.
+export const MEMO_TYPE = "voteRanking/v2";
 
 const toHex = (s: string) =>
   Array.from(new TextEncoder().encode(s))
@@ -9,9 +9,7 @@ const toHex = (s: string) =>
     .join("")
     .toUpperCase();
 
-export function buildVoteMemo(community: string, ranking: string, candidate: string, move = false) {
-  const data = JSON.stringify(
-    move ? { c: community, r: ranking, k: candidate, a: "m" } : { c: community, r: ranking, k: candidate },
-  );
-  return { Memo: { MemoType: toHex(move ? MEMO_TYPE_V1 : MEMO_TYPE), MemoData: toHex(data) } };
+export function buildVoteMemo(topic: string, candidate: string, move = false) {
+  const data = JSON.stringify(move ? { t: topic, c: candidate, a: "m" } : { t: topic, c: candidate });
+  return { Memo: { MemoType: toHex(MEMO_TYPE), MemoData: toHex(data) } };
 }

@@ -278,7 +278,7 @@ export const xaman: WalletConnector = {
         TransactionType: "Payment",
         Destination: projectAccount,
         Amount: String(amount),
-        Memos: [buildVoteMemo(community, ranking, candidate, Boolean(move))],
+        Memos: [buildVoteMemo(ranking, candidate, Boolean(move))],
       },
       ranura: "voto", voto: { community, ranking, candidate, move: Boolean(move) }, monto: amount,
     }, { alPedir, corte: signal, visto: seen, soloRetomar: resumeOnly });

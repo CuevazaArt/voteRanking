@@ -18,7 +18,7 @@ const ESCRITORIO: BrowserContextOptions = { viewport: { width: 1280, height: 900
 const CELULAR: BrowserContextOptions = { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" };
 
 const YO = "rFanDePruebaXXXXXXXXXXXXXXXXXXXXXX";
-const RANKING = { community: "languages", community_name: "Languages", ranking: "best", title: "What is the best programming language?" };
+const RANKING = { community: "languages", community_name: "Languages", ranking: "best-programming-language", title: "What is the best programming language?" };
 
 function estanteria(): Misiones {
   const cambios: Partial<Record<string, Partial<Pieza>>> = {
@@ -137,7 +137,7 @@ test("el enlace de una pieza lleva a su ranking; con el voto oculto, a las misio
     return decodeURIComponent(await pagina.locator('dialog[open] a[data-red="whatsapp"]').getAttribute("href") ?? "");
   };
   const abierto = await enlace(false);
-  assert.match(abierto, /\/en\/r\/languages\/best\?piece=evolve&via=whatsapp$/);
+  assert.match(abierto, /\/en\/r\/languages\/best-programming-language\?piece=evolve&via=whatsapp$/);
   assert.match(abierto, /The kitten on my shelf just changed/);
   assert.doesNotMatch(abierto, new RegExp(YO));
   const oculto = await enlace(true);

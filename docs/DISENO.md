@@ -42,19 +42,21 @@ Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Dec
 
 ### Formato del memo
 
-`MemoType` = `voteRanking/v0` (en hexadecimal) y `MemoData` = JSON:
+`MemoType` = `voteRanking/v2` (en hexadecimal) y `MemoData` = JSON:
 
 ```json
-{"c": "magos", "r": "mas-poderoso", "k": "merlin"}
+{"t": "most-fascinating-planet", "c": "saturn"}
 ```
 
-`c` comunidad, `r` ranking, `k` candidato.
+`t` tema, `c` candidato. **La nota no nombra la galaxia ni la categoría** [Decidido el 24 de diciembre de 2026: "Solo tema y candidato"]: así un tema puede cambiar de categoría, y una categoría de galaxia, sin tocar un voto. Por eso el nombre corto de un tema es único en todo el sitio, y es permanente desde su primer voto (migración 0035).
 
-**Mover el voto gratis (v1).** [Decidido el 13 de diciembre de 2026] Para cambiar de candidato el voto gratis, el memo lo pide de forma explícita: `MemoType` = `voteRanking/v1` y el JSON lleva además `"a": "m"`. Sin esa marca, un segundo voto siempre es un voto pagado. El lector entiende las dos versiones.
+**Mover el voto gratis.** [Decidido el 13 de diciembre de 2026] Para cambiar de candidato el voto gratis, la nota lo pide de forma explícita: lleva además `"a": "m"`. Sin esa marca, un segundo voto siempre es un voto pagado.
 
 ```json
-{"c": "magos", "r": "mas-poderoso", "k": "gandalf", "a": "m"}
+{"t": "most-fascinating-planet", "c": "mars", "a": "m"}
 ```
+
+**Las notas anteriores ya no cuentan.** [Decidido el 24 de diciembre de 2026: "Formato nuevo del voto"] `voteRanking/v0` y `v1` nombraban también la comunidad. Siguen en la cadena, donde nadie puede borrarlas, y el lector las ignora.
 
 **Las dimensiones no cambian el memo.** [Decidido el 13 de diciembre de 2026] Cada dimensión (voz, baile) es un ranking hermano del general, con su propio nombre; se vota igual que cualquier ranking. Detalle y ejemplos en `DATOS_EN_RED.md`.
 

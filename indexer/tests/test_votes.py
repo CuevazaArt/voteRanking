@@ -16,7 +16,7 @@ PROJECT = "rProjectAccountXXXXXXXXXXXXXXXXXX"
 
 
 def payment(hash_, wallet, candidate, drops, ledger=10, index=0):
-    memo = build_memo(VoteMemo("wizards", "most-powerful", candidate))
+    memo = build_memo(VoteMemo("most-powerful", candidate))
     return {
         "hash": hash_,
         "ledger_index": ledger,

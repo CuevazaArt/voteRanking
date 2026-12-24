@@ -10,7 +10,6 @@
     python -m voteranking_indexer rebuild  # recalcula todo desde la bitácora
     python -m voteranking_indexer resync   # olvida lo leído para releer la cadena
                                            # (tras un reinicio de la Testnet, el lector lo hace solo)
-    python -m voteranking_indexer import-sqlite voteranking.db   # trae votos del prototipo
     python -m voteranking_indexer traducciones cargar archivo.json   # borradores del catálogo
                                            # (sin archivo: los de muestra, traducciones_muestra.json)
     python -m voteranking_indexer traducciones borrador en   # la máquina traduce lo que falta
@@ -64,11 +63,16 @@ def check_catalogs(paths: list[str]) -> dict[str, dict]:
     from . import postulado
 
     loaded, known, problems = {}, {}, []
+    topics: dict[str, str] = {}
     for path in paths:
         with open(path, encoding="utf-8") as handle:
             data = json.load(handle)
         problems += [f"{path}: {p}" for p in postulado.check(data, known)]
         known.update(postulado.node_kinds(data))
+        for topic in (r.get("slug", "") for r in data.get("rankings", [])):
+            if topic in topics:
+                problems.append(f"{path}: el tema {topic} ya está en {topics[topic]}")
+            topics[topic] = path
         loaded[path] = data
     if problems:
         raise SystemExit("El catálogo tiene problemas:\n- " + "\n- ".join(problems))
@@ -142,10 +146,6 @@ def main() -> None:
     elif command == "resync":
         open_store(settings).forget_chain()
         log.info("Listo. El lector releerá la cadena desde el inicio al arrancar.")
-    elif command == "import-sqlite" and args:
-        from .legacy import import_sqlite
-
-        log.info("Importado: %s", import_sqlite(args[0], open_store(settings)))
     elif command == "traducciones" and args and args[0] in ("cargar", "borrador"):
         from .traduccion import Translations
 

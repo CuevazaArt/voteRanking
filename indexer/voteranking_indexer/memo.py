@@ -1,10 +1,13 @@
-"""Lectura del memo de un voto (ver docs/DISENO.md y docs/DATOS_EN_RED.md).
+"""Lectura de la nota (memo) de un voto (ver docs/DISENO.md y docs/DATOS_EN_RED.md).
 
-Hay dos versiones y el lector entiende las dos:
+El lector entiende una sola versión:
 
-- v0: `{"c": comunidad, "r": ranking, "k": candidato}`. Un voto normal.
-- v1: lo mismo, más una acción opcional. Hoy solo existe `"a": "m"`, que
-  significa "mueve mi voto gratis a este candidato".
+- v2: `{"t": tema, "c": candidato}`. Un voto normal. Con la acción opcional
+  `"a": "m"`, "mueve mi voto gratis a este candidato".
+
+Las notas v0 y v1 nombraban también la galaxia y dejaron de contar al empezar
+limpio (decisión de Juan, 24 de diciembre de 2026). Siguen en la cadena, donde
+nadie puede borrarlas; aquí se ignoran como cualquier otro pago.
 
 Un apoyo voluntario al proyecto (docs/APOYO.md) llega a la misma cuenta, pero
 con otra nota, `voteRanking/apoyo/v0`. Aquí no se lee: un apoyo no es un voto.
@@ -16,26 +19,23 @@ import json
 import re
 from dataclasses import dataclass
 
-MEMO_TYPE = "voteRanking/v0"
-MEMO_TYPE_V1 = "voteRanking/v1"
+MEMO_TYPE = "voteRanking/v2"
+VERSION = 2
 ACTION_MOVE = "m"
 # La nota de un apoyo voluntario. Está aquí para que nadie la use por error
-# como versión del voto: no debe entrar nunca en _VERSIONS.
+# como nota de voto.
 MEMO_TYPE_SUPPORT = "voteRanking/apoyo/v0"
-_VERSIONS = {MEMO_TYPE: 0, MEMO_TYPE_V1: 1}
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 
 @dataclass(frozen=True)
 class VoteMemo:
-    community: str
-    ranking: str
+    ranking: str  # el tema: "t" en la nota
     candidate: str
     move: bool = False  # True: el fan pide mover su voto gratis
-    version: int = 0
 
     def as_json(self) -> dict:
-        data = {"c": self.community, "r": self.ranking, "k": self.candidate}
+        data = {"t": self.ranking, "c": self.candidate}
         if self.move:
             data["a"] = ACTION_MOVE
         return data
@@ -50,32 +50,27 @@ def to_hex(value: str) -> str:
 
 
 def parse_memos(memos: list[dict] | None) -> VoteMemo | None:
-    """Devuelve el primer memo de voto válido, o None si no hay ninguno."""
+    """Devuelve la primera nota de voto válida, o None si no hay ninguna."""
     for wrapper in memos or []:
         memo = wrapper.get("Memo", wrapper)
         try:
-            version = _VERSIONS.get(_from_hex(memo.get("MemoType", "")))
-            if version is None:
+            if _from_hex(memo.get("MemoType", "")) != MEMO_TYPE:
                 continue
             data = json.loads(_from_hex(memo.get("MemoData", "")))
         except (ValueError, UnicodeDecodeError):
             continue
         if not isinstance(data, dict):
             continue
-        fields = (data.get("c"), data.get("r"), data.get("k"))
+        fields = (data.get("t"), data.get("c"))
         if not all(isinstance(f, str) and _SLUG.fullmatch(f) for f in fields):
             continue
-        move = False
-        if version >= 1 and "a" in data:
-            if data["a"] != ACTION_MOVE:
-                continue  # acción desconocida: no se adivina qué quiso decir
-            move = True
-        return VoteMemo(*fields, move=move, version=version)  # type: ignore[arg-type]
+        if "a" in data and data["a"] != ACTION_MOVE:
+            continue  # acción desconocida: no se adivina qué quiso decir
+        return VoteMemo(*fields, move="a" in data)  # type: ignore[arg-type]
     return None
 
 
 def build_memo(vote: VoteMemo) -> dict:
-    """Memo listo para incluir en un pago de XRPL."""
+    """Nota lista para incluir en un pago de XRPL."""
     data = json.dumps(vote.as_json(), separators=(",", ":"))
-    memo_type = MEMO_TYPE_V1 if vote.move or vote.version >= 1 else MEMO_TYPE
-    return {"Memo": {"MemoType": to_hex(memo_type), "MemoData": to_hex(data)}}
+    return {"Memo": {"MemoType": to_hex(MEMO_TYPE), "MemoData": to_hex(data)}}

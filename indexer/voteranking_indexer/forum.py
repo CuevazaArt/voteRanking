@@ -1904,11 +1904,8 @@ class Forum:
         title = _text(title, "The question", 3, 140)
         with self.pool.connection() as conn:
             community = self._galaxy_of(conn, category, galaxy, category_name, galaxy_name, _site_lang(lang))
-            exists = conn.execute(
-                "SELECT 1 FROM rankings r JOIN nodes c ON c.id = r.community_id WHERE c.slug = %s AND r.slug = %s",
-                (community, slug),
-            ).fetchone()
-            if exists:
+            # El nombre corto es único en todo el sitio: la nota del voto no dice la galaxia.
+            if conn.execute("SELECT 1 FROM rankings WHERE slug = %s", (slug,)).fetchone():
                 raise ForumError(409, "exists", "That topic already exists")
             rid = catalog.add_ranking(conn, community, slug, title, anchor=category,
                                       description=description.strip()[:2000],
