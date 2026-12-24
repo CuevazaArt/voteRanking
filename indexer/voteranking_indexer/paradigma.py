@@ -35,12 +35,13 @@ MAX_PAID_VOTES = 10
 # Freno de precio por candidato (cost.py). El fundador aprobó el 19 de
 # diciembre de 2026 que el precio del voto pagado suba también con los votos
 # pagados que el candidato ya tiene en la temporada: unidad × (1 + P/k)².
-# PRICE_SCALE es k: con 10, el voto pagado número 11 a un candidato cuesta
-# 4 unidades, el 21 cuesta 9 y el 101 cuesta 121. El valor es del fundador y
-# está por confirmar; se cambia con VR_PRICE_SCALE y queda fijo en cada
-# temporada al abrirse. PRICE_GRACE son los votos de margen cuando dos fans
+# PRICE_SCALE es k: con 50, el voto pagado número 51 a un candidato cuesta
+# 4 unidades, el 101 cuesta 9 y el 201 cuesta 25. Empezó en 10; el fundador
+# lo dejó en 50 el 24 de diciembre de 2026, a revisar si se nota abuso. Se
+# cambia con VR_PRICE_SCALE y queda fijo en cada temporada al abrirse (la que
+# ya estaba abierta pasó a 50 con la migración 0032). PRICE_GRACE son los votos de margen cuando dos fans
 # pagan a la vez el mismo precio (VR_PRICE_GRACE).
-PRICE_SCALE = 10
+PRICE_SCALE = 50
 PRICE_GRACE = 2
 # Cuántas temporadas se dejan escritas por adelantado en el catálogo de
 # ejemplo: un año. Si se acaban sin renovar, no se puede votar ("sin temporada").

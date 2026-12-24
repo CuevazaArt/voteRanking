@@ -76,7 +76,7 @@ class Rules:
     move_cooldown_seconds: int   # espera entre un cambio del voto gratis y el siguiente
     max_paid_votes: int = MAX_PAID_VOTES  # tope de votos pagados por wallet y temporada
     # Escala k del freno por candidato (cost.py). None = sin freno. El lector
-    # toma la de VR_PRICE_SCALE (10 por omisión, paradigma.py).
+    # toma la de VR_PRICE_SCALE (50 por omisión, paradigma.py).
     price_scale: int | None = None
     # Votos de margen del freno cuando dos fans pagan a la vez el mismo precio.
     price_grace: int = 0
