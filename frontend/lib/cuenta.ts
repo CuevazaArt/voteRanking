@@ -11,6 +11,8 @@ import { esIdioma, type Idioma } from "./i18n/idiomas.ts";
 /** Lo que el lector dice de sus cuentas en /me. Uno anterior no lo manda. */
 export type ReglasDeCuenta = {
   single_signature: boolean; pay_permit: boolean;
+  /** Le pide las firmas a Xaman él mismo: conectar no abre ninguna ventana (docs/CUENTA.md). */
+  server_requests?: boolean;
   /** La lista de votos de cada quien solo la ve su dueño (docs/VOTO_OCULTO.md). */
   owner_votes?: boolean;
   /** Guarda la cinta de cada fan (docs/CINTA.md). */
@@ -113,11 +115,12 @@ export function cuentaDelComprobante(guardado: string | null, ahora: number): st
   }
 }
 
-/** La solicitud de Xaman, con nuestro reto y la red de prueba en la dirección. */
-export function conRetoYRed(direccion: string, reto: string, red: string): string {
+/** La solicitud de Xaman, con nuestro reto, la red de prueba y la página a la que vuelve. */
+export function conRetoYRed(direccion: string, reto: string, red: string, vuelta: string): string {
   const url = new URL(direccion);
   url.searchParams.set("state", reto);
   url.searchParams.set("force_network", red);
+  url.searchParams.set("redirect_uri", vuelta);
   return url.toString();
 }
 

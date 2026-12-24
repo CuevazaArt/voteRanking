@@ -817,6 +817,9 @@ export const KO: Textos = {
     espera: "Xaman에서 마무리해 주세요. 돌아오면 이 페이지가 알아서 이어져요.",
     cancelar: "취소",
     cancelando: "취소하는 중…",
+    abrir: "Xaman 열기",
+    qrAlt: "Xaman 연결용 QR 코드",
+    qrPie: "컴퓨터에서는 Xaman으로 스캔하세요.",
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "지갑을 연결하지 못했어요",
@@ -1119,6 +1122,9 @@ export const KO: Textos = {
       bad_receipt: "Xaman에서 서명을 확인하지 못했어요. 다시 시도해 주세요.",
       old_receipt: "이전 방문 때의 서명이에요. 다시 로그인해 주세요.",
       receipt_unavailable: "지금은 Xaman에서 서명을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.",
+      xaman_unavailable: "지금은 Xaman이 응답하지 않아요. 아무것도 전송되지 않았어요. 잠시 후 다시 시도해 주세요.",
+      no_request: "그 요청은 더 이상 없어요. 다시 시도해 주세요.",
+      bad_amount: "사용할 수 없는 금액이에요.",
       wrong_network: "지갑이 다른 네트워크에 있어요. Xaman에서 XRPL Testnet으로 바꾸고 다시 연결해 주세요.",
       wrong_wallet: "다른 지갑으로 로그인돼 있어요. 로그아웃하고 이 지갑을 연결해 주세요.",
       bad_age: "나이를 숫자로 적어 주세요.",

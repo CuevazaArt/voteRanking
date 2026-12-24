@@ -28,6 +28,7 @@ Ese mismo día, en la base nueva y con una cuenta recién hecha, el servidor abr
    - Falta verlo con un teléfono de verdad: que Xaman sume los 100 ledgers al del momento, como dice su documentación.
 5. **Recargar retoma** el voto que estaba a medio firmar.
    - **Xaman vuelve a la página del tema.** Con el celular, la solicitud lleva la dirección de la página donde se pidió (`return_url`, `lib/wallets/regreso.ts`). Sin ella, Xaman solo ofrece "Close" y la persona se queda ahí: le pasó a Juan el 24 de diciembre. Xaman suele abrirla en otra pestaña, y esa retoma el voto por su cuenta.
+   - **Conectar también vuelve a la página de ahora.** La librería de Xaman recuerda la página donde nació, y cambiar de idioma o de tema no la recarga: Juan pasó el sitio a español, conectó y regresó en inglés (24 de diciembre). La dirección se pone al abrir Xaman (`lib/wallets/hiloDeXaman.ts`).
    - En la computadora no se manda: quien escanea el código tiene la página en la otra pantalla.
    - Solo el voto vuelve así. El apoyo y la firma de la Sala del jurado no se retoman en otra pestaña, y ahí hay que regresar a mano.
 
@@ -46,7 +47,13 @@ Ese mismo día, en la base nueva y con una cuenta recién hecha, el servidor abr
 
 ## 4. La ventana que se abre y se cierra al conectar
 
-Es de Xaman (`oauth2.xumm.app`), la abre `xumm` y se cierra sola. Por ser de otro sitio no se le puede poner el estilo de voteRanking. Quitarla pide cambiar cómo se conecta: crear la solicitud desde nuestro servidor y abrir la app directo, que es lo previsto para antes de la red principal (`docs/CUENTA.md`, sección 2). Es decisión de Juan.
+Es de Xaman (`oauth2.xumm.app`) y la abre `xumm`. En el celular es una pestaña en blanco, y a veces se queda abierta. Juan decidió el 24 de diciembre que el usuario no la vea nunca: nuestro servidor crea las solicitudes y la página solo enseña el botón "Open Xaman" (`docs/CUENTA.md`, sección 2). Vuelve a salir solo si falta `VR_XAMAN_API_SECRET`.
+
+Las reglas de arriba valen igual en ese camino (`lib/wallets/servidor.ts` usa la misma espera, `solicitud.ts`). Cambia esto:
+
+- La entrada a medias se apunta en `vr-entrada`, con el número que abre la sesión. La pestaña que Xaman abre al volver la termina con ese apunte: de la dirección de la página no se lee nada.
+- El aviso inmediato de Xaman (el WebSocket) solo sirve para preguntar antes. Quién firmó y qué pasó lo dice nuestro servidor.
+- Al salir, lo que sigue abierto en Xaman se cancela **antes** de cerrar la sesión: después ya no se podría.
 
 ## 5. Lo que falta verificar
 

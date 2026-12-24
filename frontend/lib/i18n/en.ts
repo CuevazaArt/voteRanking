@@ -834,6 +834,10 @@ export const EN: Textos = {
     espera: "Finish in Xaman. This page will catch up when you come back.",
     cancelar: "Cancel",
     cancelando: "Canceling…",
+    /** El enlace para entrar, cuando lo pide nuestro servidor (lib/wallets/servidor.ts). */
+    abrir: "Open Xaman",
+    qrAlt: "QR code to connect with Xaman",
+    qrPie: "On a computer: scan it with Xaman.",
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "We couldn't connect your wallet",
@@ -1139,6 +1143,9 @@ export const EN: Textos = {
       bad_receipt: "We couldn't confirm your signature with Xaman. Try again.",
       old_receipt: "That signature is from an earlier visit. Sign in again.",
       receipt_unavailable: "We couldn't check your signature with Xaman right now. Try again in a moment.",
+      xaman_unavailable: "Xaman isn't answering right now. Nothing was sent. Try again in a moment.",
+      no_request: "That request isn't there anymore. Try again.",
+      bad_amount: "That amount isn't valid.",
       wrong_network: "Your wallet is on another network. In Xaman, switch to XRPL Testnet and connect again.",
       wrong_wallet: "You're signed in with another wallet. Sign out and connect this one.",
       bad_age: "Write your age in years, using numbers.",

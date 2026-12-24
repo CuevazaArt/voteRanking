@@ -809,6 +809,9 @@ export const JA: Textos = {
     espera: "Xamanで完了してください。戻ってくると、このページは自動で更新されます。",
     cancelar: "キャンセル",
     cancelando: "キャンセル中…",
+    abrir: "Xamanを開く",
+    qrAlt: "Xamanと接続するためのQRコード",
+    qrPie: "パソコンの場合：Xamanで読み取ってください。",
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "ウォレットを接続できませんでした",
@@ -1112,6 +1115,9 @@ export const JA: Textos = {
       bad_receipt: "Xamanで署名を確認できませんでした。もう一度お試しください。",
       old_receipt: "その署名は以前のものです。もう一度ログインしてください。",
       receipt_unavailable: "今はXamanで署名を確認できません。少し待ってからもう一度お試しください。",
+      xaman_unavailable: "今はXamanから応答がありません。何も送信されていません。少し待ってからもう一度お試しください。",
+      no_request: "そのリクエストはもうありません。もう一度お試しください。",
+      bad_amount: "その金額は使えません。",
       wrong_network: "ウォレットが別のネットワークになっています。XamanでXRPL Testnetに切り替えて、もう一度接続してください。",
       wrong_wallet: "別のウォレットでログインしています。ログアウトして、このウォレットを接続してください。",
       bad_age: "年齢を数字で入力してください。",

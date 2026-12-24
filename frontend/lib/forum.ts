@@ -272,7 +272,7 @@ export const FORUM_CODES = [
   "rate_limited", "chain_unavailable", "no_chain", "no_server", "bad_origin", "bridge_only", "too_big", "bad_server",
   "grouping_topic", "translation_off", "translation_limit", "translation_month", "translation_failed", "bad_lang",
   "archived", "comments_hidden", "banned", "forum_banned", "under_review",
-  "single_off", "bad_receipt", "old_receipt", "receipt_unavailable", "wrong_network", "wrong_wallet",
+  "single_off", "bad_receipt", "old_receipt", "receipt_unavailable", "xaman_unavailable", "no_request", "bad_amount", "wrong_network", "wrong_wallet",
   "bad_age", "age_set", "age_required", "pay_age",
   "too_many_tastes", "bad_taste",
   "nickname_length", "nickname_letters", "nickname_taken", "nickname_reserved", "nickname_soon",

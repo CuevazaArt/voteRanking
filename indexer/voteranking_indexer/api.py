@@ -31,7 +31,8 @@ from .forum import REPORT_REASONS, Forum, ForumError
 from .images import ImageRules, Images
 from .cache import ReadCache, cacheable
 from .limits import (
-    CHALLENGES_PER_WINDOW, MEASURES_PER_WINDOW, READ_WINDOW_SECONDS, RIBBONS_PER_WINDOW, WINDOW_SECONDS,
+    CHALLENGES_PER_WINDOW, MEASURES_PER_WINDOW, READ_WINDOW_SECONDS, RIBBONS_PER_WINDOW, SIGNATURE_CHECKS_PER_WINDOW,
+    WINDOW_SECONDS,
     WRITES_PER_WINDOW, RateLimiter,
 )
 from .measure import Measure
@@ -42,6 +43,7 @@ from .quick_reports import QuickReports
 from .sanciones import Sanctions
 from .store import MY_VOTES_MAX, Store
 from .traduccion import Translations
+from .xaman import WalletRequests
 
 log = logging.getLogger(__name__)
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -49,6 +51,7 @@ READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 # caché de lecturas. Si lo hicieran, bastaría con mandar visitas o reportes sin
 # parar para que cada lectura llegara a la base (hallazgo A3).
 QUIET_WRITES = ("/jury-room/measure", "/jury-room/contact", "/jury-room/quick-reports", "/jury-room/moderation/signals", "/jury-room/proposal-checks",
+                "/jury-room/sign-in/wallet", "/jury-room/wallet-requests",  # pedir una firma no cuenta ningún voto
                 "/jury-room/account/ribbons/")  # la cinta de un fan solo la ve él (cintas.py)
 
 
@@ -83,6 +86,32 @@ class NewPost(BaseModel):
 class SignedOnce(BaseModel):
     nonce: str = Field(max_length=64)
     receipt: str = Field(max_length=8000)
+
+
+class SignInAsk(BaseModel):
+    # La página a la que Xaman regresa; vacía, en la computadora.
+    back: str | None = Field(default=None, max_length=300)
+
+
+class SignInRequest(BaseModel):
+    nonce: str = Field(max_length=64)
+    uuid: str = Field(max_length=36)
+
+
+class SignatureAsk(BaseModel):
+    kind: Literal["vote", "support", "fingerprint"]
+    topic: str = Field(default="", max_length=64)
+    candidate: str = Field(default="", max_length=64)
+    move: bool = False
+    amount: int = 0
+    round: int = Field(default=0, ge=0, le=1_000_000)
+    # Con esto Xaman le avisa a su teléfono; lo guarda su navegador, no este servidor.
+    push: str | None = Field(default=None, max_length=36)
+    back: str | None = Field(default=None, max_length=300)
+
+
+class SignatureRequest(BaseModel):
+    uuid: str = Field(max_length=36)
 
 
 class Age(BaseModel):
@@ -315,7 +344,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                forum: Forum | None = None, contact: Contact | None = None,
                translations: Translations | None = None, measure: Measure | None = None,
                sanctions: Sanctions | None = None, images: Images | None = None,
-               quick_reports: QuickReports | None = None, assistant: ProposalAssistant | None = None) -> FastAPI:
+               quick_reports: QuickReports | None = None, assistant: ProposalAssistant | None = None,
+               wallet_requests: WalletRequests | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     if store is None:
         from .db import open_pool
@@ -329,6 +359,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
             sites=settings.site_domains, sign_in_proof=settings.sign_in_proof(),
             common_funders=settings.common_funders,
         )
+    if wallet_requests is None:
+        wallet_requests = WalletRequests(forum, settings.xaman(), secret=settings.xaman_api_secret)
     if contact is None:
         contact = Contact(store.pool, secret=settings.contact_key())
     if translations is None:
@@ -369,6 +401,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     writes = RateLimiter(WRITES_PER_WINDOW, WINDOW_SECONDS)
     challenges = RateLimiter(CHALLENGES_PER_WINDOW, WINDOW_SECONDS)
     measures = RateLimiter(MEASURES_PER_WINDOW, WINDOW_SECONDS)
+    signature_checks = RateLimiter(SIGNATURE_CHECKS_PER_WINDOW, WINDOW_SECONDS)
     ribbon_saves = RateLimiter(RIBBONS_PER_WINDOW, WINDOW_SECONDS)
     bridge_key = settings.bridge_key.encode()
     if not bridge_key:
@@ -445,11 +478,14 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         # El puente dice desde dónde escribe la persona. Con llave es de fiar;
         # sin llave cualquiera podría inventarla, pero es lo mismo que antes.
         visitor = request.headers.get("x-vr-visitante", "")[:64] or (request.client.host if request.client else "") or "desconocido"
-        if request.url.path in ("/jury-room/sign-in/challenge", "/jury-room/sign-in/receipt/challenge"):
+        if request.url.path in ("/jury-room/sign-in/challenge", "/jury-room/sign-in/receipt/challenge",
+                                "/jury-room/sign-in/wallet"):
             limiter = challenges
         elif request.url.path.startswith("/jury-room/measure"):
             # La medición va aparte: contar visitas no debe gastar el cupo del foro.
             limiter = measures
+        elif request.url.path in ("/jury-room/sign-in/wallet/check", "/jury-room/wallet-requests/check"):
+            limiter = signature_checks
         elif request.url.path.startswith("/jury-room/account/ribbons/"):
             limiter = ribbon_saves
         else:
@@ -666,6 +702,34 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def finish_sign_in(body: SignedOnce) -> dict:
         return forum.finish_sign_in(body.nonce, body.receipt)
 
+    # Las firmas que este servidor le pide a Xaman (xaman.py). Todas son POST: así
+    # pasan por el puente con el límite de cada visitante, y no con el de la web entera.
+    @app.post("/jury-room/sign-in/wallet")
+    def ask_sign_in(body: SignInAsk, site: str | None = Site) -> dict:
+        return wallet_requests.start_sign_in(host=site, path=body.back)
+
+    @app.post("/jury-room/sign-in/wallet/check")
+    def check_sign_in(body: SignInRequest) -> dict:
+        return wallet_requests.check_sign_in(body.nonce, body.uuid)
+
+    @app.post("/jury-room/sign-in/wallet/cancel")
+    def cancel_sign_in(body: SignInRequest) -> dict:
+        return wallet_requests.cancel_sign_in(body.nonce, body.uuid)
+
+    @app.post("/jury-room/wallet-requests")
+    def ask_signature(body: SignatureAsk, authorization: str | None = Auth, site: str | None = Site) -> dict:
+        return wallet_requests.create(viewer(authorization), body.kind, topic=body.topic, candidate=body.candidate,
+                                      move=body.move, amount=body.amount, number=body.round, push=body.push,
+                                      host=site, path=body.back)
+
+    @app.post("/jury-room/wallet-requests/check")
+    def check_signature(body: SignatureRequest, authorization: str | None = Auth) -> dict:
+        return wallet_requests.check(viewer(authorization), body.uuid)
+
+    @app.post("/jury-room/wallet-requests/cancel")
+    def cancel_signature(body: SignatureRequest, authorization: str | None = Auth) -> dict:
+        return wallet_requests.cancel(viewer(authorization), body.uuid)
+
     # ---- La cuenta: apodo, edad y permiso para pagar (account.py) ----
 
     @app.post("/jury-room/account/age")
@@ -847,7 +911,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         member = viewer(authorization)
         # `account`: qué sabe hacer este servidor con las cuentas. La web lo usa
         # para seguir funcionando con un lector que todavía no lo trae.
-        rules = {**forum.account_rules(), "images": images.offer(member)}
+        rules = {**forum.account_rules(), "images": images.offer(member), "server_requests": wallet_requests.enabled}
         # Qué está encendido en este servidor.
         on = {"quick_report": quick_reports.enabled, "assistant": assistant.enabled}
         if member is None:

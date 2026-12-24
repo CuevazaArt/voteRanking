@@ -4,7 +4,7 @@
 
 ## Qué es secreto hoy
 
-Hoy dos: **`DATABASE_URL`**, la conexión a Neon que usa el lector en Render, y **`VR_BRIDGE_KEY`**, la llave que comparten el puente de la web y el lector (docs/SEGURIDAD_LECTOR.md). Todo lo demás es configuración pública o de prueba:
+Hoy tres: **`DATABASE_URL`**, la conexión a Neon que usa el lector en Render, y **`VR_BRIDGE_KEY`**, la llave que comparten el puente de la web y el lector (docs/SEGURIDAD_LECTOR.md), y **`VR_XAMAN_API_SECRET`**, con la que el lector le pide las firmas a Xaman (docs/CUENTA.md). Todo lo demás es configuración pública o de prueba:
 
 | Variable | ¿Secreto? | Dónde vive |
 |---|---|---|
@@ -14,12 +14,13 @@ Hoy dos: **`DATABASE_URL`**, la conexión a Neon que usa el lector en Render, y 
 | `VR_XRPL_URL`, `VR_CHAINS`, `VR_COST_UNIT_DROPS` y demás `VR_*` | No: reglas y ajustes | `render.yaml` |
 | `NEXT_PUBLIC_XAMAN_API_KEY` | No: pública por diseño, va en el navegador | Vercel |
 | `VR_XAMAN_API_KEY` | No: el mismo valor de la fila anterior | Render (docs/CUENTA.md) |
+| `VR_XAMAN_API_SECRET` | **Sí** | Bitwarden (se llama `XAMAN_API_SECRET`) → Render, a mano |
 | `VR_R2_CLAVE_ID`, `VR_R2_CLAVE_SECRETA` | **Sí**, cuando existan | Bitwarden → Render, para encender las imágenes ([GUIA_IMAGENES.md](GUIA_IMAGENES.md)) |
 | `VR_IMAGENES*`, `VR_R2_CUENTA`, `VR_R2_CUBO_*` | No: ajustes | Render |
 | `NEXT_PUBLIC_INDEXER_URL`, `NEXT_PUBLIC_SITE_URL`, `INDEXER_URL` | No: direcciones | Vercel |
 | `TEST_DATABASE_URL` | No: base desechable de las pruebas | `.github/workflows/ci.yml` |
 
-Lo que el diseño evita a propósito: no hay seed de XRPL en ningún servidor (la huella de cada ronda la firma el fundador desde Xaman), no hay "API Secret" de Xaman, y las pruebas de GitHub no usan ningún secreto.
+Lo que el diseño evita a propósito: no hay seed de XRPL en ningún servidor (la huella de cada ronda la firma el fundador desde Xaman), el "API Secret" de Xaman solo sirve para pedir firmas, nunca para firmar, y las pruebas de GitHub no usan ningún secreto.
 
 Cuando llegue un secreto nuevo (la clave de un proveedor de correo, una clave de API de Neon, la de Axe...), se guarda en Bitwarden y se agrega a `herramientas/secretos/destinos.json`. Nada más.
 

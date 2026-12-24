@@ -67,6 +67,11 @@ type Mundo = {
   cuenta: string;
   /** false: el lector publicado hoy, que no sabe de firmas únicas ni de cuentas. */
   nuevo: boolean;
+  /** El servidor le pide las firmas a Xaman (docs/CUENTA.md, sección 2). */
+  porServidor?: boolean;
+  /** Cuántas entradas pidió el servidor, y si la persona ya firmó la última. */
+  pedidas: number;
+  firmado: boolean;
   /** Lo que tarda el lector en decir quién está dentro, en milisegundos. */
   tarda?: number;
   falla?: { ruta: string; status: number; error: string };
@@ -81,7 +86,7 @@ const jwt = (sub: string) => {
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
 
 async function visita(cambios: Partial<Mundo> = {}, celular = false): Promise<{ pagina: Page; mundo: Mundo; contexto: BrowserContext }> {
-  const mundo: Mundo = { firmas: [], llamadas: [], sesion: null, enXaman: "firma", cuenta: ANA, nuevo: true, ...cambios };
+  const mundo: Mundo = { pedidas: 0, firmado: false, firmas: [], llamadas: [], sesion: null, enXaman: "firma", cuenta: ANA, nuevo: true, ...cambios };
   const contexto = await navegador!.newContext({
     locale: "en", reducedMotion: "reduce",
     ...(celular ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } }),
@@ -99,7 +104,7 @@ async function visita(cambios: Partial<Mundo> = {}, celular = false): Promise<{ 
       case "me":
         if (mundo.tarda) await new Promise((listo) => setTimeout(listo, mundo.tarda));
         return dar(mundo.nuevo
-          ? { member: miembro(mundo.sesion), account: { single_signature: true, pay_permit: true, owner_votes: true, max_tastes: 3 } }
+          ? { member: miembro(mundo.sesion), account: { single_signature: true, pay_permit: true, owner_votes: true, max_tastes: 3, server_requests: Boolean(mundo.porServidor) } }
           : { member: null });
       case "sign-in/receipt/challenge":
         nonce += 1;
@@ -110,6 +115,20 @@ async function visita(cambios: Partial<Mundo> = {}, celular = false): Promise<{ 
         mundo.sesion = { address: sub, nickname: "Violet Axolotl", nickname_custom: false, age: null, votes_hidden: false, tastes: [], language: null };
         return dar({ member: miembro(mundo.sesion) });
       }
+      case "sign-in/wallet": {
+        mundo.pedidas += 1;
+        mundo.firmado = false;
+        const uuid = `00000000-0000-4000-8000-00000000000${mundo.pedidas}`;
+        return dar({ uuid, nonce: `n${mundo.pedidas}`, link: `https://xumm.app/sign/${uuid}`, qr: "https://xumm.app/codigo.svg", pushed: false });
+      }
+      case "sign-in/wallet/check": {
+        const meta = { signed: mundo.firmado, resolved: mundo.firmado, cancelled: false, expired: false, app_opened: false };
+        if (!mundo.firmado) return dar({ meta });
+        mundo.sesion = { address: mundo.cuenta, nickname: "Violet Axolotl", nickname_custom: false, age: null, votes_hidden: false, tastes: [], language: null };
+        return dar({ meta, member: miembro(mundo.sesion), push: null });
+      }
+      case "sign-in/wallet/cancel":
+        return dar({ result: { cancelled: true } });
       case "account/age":
         if (cuerpo.years < 13) { mundo.sesion = null; return dar({ member: null }); }
         mundo.sesion!.age = cuerpo.years < 18 ? "teen" : "adult";
@@ -155,7 +174,11 @@ async function visita(cambios: Partial<Mundo> = {}, celular = false): Promise<{ 
       body: mundo.enXaman === "espera" ? "<p>Xaman</p>" : `<script>opener.postMessage(${JSON.stringify(JSON.stringify(mensaje))}, "*"); close();</script>`,
     });
   });
-  await contexto.route("https://xumm.app/**", (ruta) =>
+  await contexto.routeWebSocket("wss://xumm.app/**", () => {});
+  await contexto.route("https://xumm.app/codigo.svg", (ruta) => ruta.fulfill({
+    contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><path d="M0 0h60v60H0zM120 0h60v60h-60zM0 120h60v60H0zM80 80h20v20H80z"/></svg>',
+  }));
+  await contexto.route((url) => url.host === "xumm.app" && url.pathname !== "/codigo.svg", (ruta) =>
     ruta.fulfill({ json: { pong: true, auth: {}, jwtData: { sub: mundo.cuenta } }, headers: CORS }));
   const pagina = await contexto.newPage();
   return { pagina, mundo, contexto };
@@ -272,6 +295,39 @@ for (const celular of [false, true]) {
   });
 }
 
+// Lo que pidió Juan el 24 de diciembre: que la página en blanco de Xaman no se vea nunca.
+for (const celular of [false, true]) {
+  test(`cuando el servidor pide la firma, conectar no abre ninguna página de Xaman (${celular ? "celular" : "computadora"})`, async () => {
+    const { pagina, mundo, contexto } = await visita({ porServidor: true }, celular);
+    const nombre = celular ? "celular" : "computadora";
+    try {
+      await llegar(pagina);
+      await conectar(pagina).click();
+      const abrir = pagina.getByRole("link", { name: "Open Xaman" });
+      await abrir.waitFor();
+      assert.match(await abrir.getAttribute("href") ?? "", /^https:\/\/xumm\.app\/sign\//);
+      assert.equal(await pagina.getByAltText("QR code to connect with Xaman").isVisible(), !celular, "el código solo sirve en la computadora");
+      await sinFallasDeAccesibilidad(pagina, ".account-espera");
+      await cabe(pagina, ".account-espera");
+      await pagina.screenshot({ path: `${CAPTURAS}${nombre}-7-abrir-xaman.png` });
+      mundo.firmado = true;
+      await edad(pagina).getByRole("heading").waitFor();
+      await edad(pagina).getByRole("textbox").fill("34");
+      await edad(pagina).getByRole("button", { name: "Continue" }).click();
+      await edad(pagina).getByRole("button", { name: "Skip" }).click();
+      await chip(pagina).getByText("Connected").waitFor();
+      assert.equal(contexto.pages().length, 1, "se abrió otra página");
+      assert.equal(mundo.firmas.length, 0, "se abrió la ventana de Xaman");
+      // Al volver otro día sigue conectada: la wallet dura lo que la sesión.
+      await llegar(pagina, "/en/forum");
+      await chip(pagina).getByText("Connected").waitFor();
+      assert.equal(mundo.pedidas, 1, "pidió otra firma");
+    } finally {
+      await contexto.close();
+    }
+  });
+}
+
 test("al volver, la sesión sigue abierta sin firmar otra vez", async () => {
   const { pagina, mundo, contexto } = await visita();
   try {
@@ -373,6 +429,34 @@ test("si Xaman vuelve recargando la página, la firma no se pierde", async () =>
     assert.equal(mundo.sesion?.address, ANA);
     assert.equal(mundo.firmas.length, 0, "sin abrir otra ventana");
     assert.ok(!pagina.url().includes("access_token"), "el comprobante sale de la dirección");
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("al conectar, Xaman vuelve en el idioma que la persona acaba de elegir", async () => {
+  const { pagina, mundo, contexto } = await visita({ enXaman: "cancela" }, true);
+  try {
+    // La librería de Xaman nace en inglés, y el cambio de idioma no recarga la página.
+    await llegar(pagina);
+    await conectar(pagina).click();
+    await pagina.getByText("You didn't sign").first().waitFor();
+    await pagina.locator("details.idioma summary").click();
+    await pagina.locator("details.idioma").getByRole("link", { name: "Español" }).click();
+    await pagina.waitForURL("**/es");
+    mundo.enXaman = "espera";
+    await pagina.getByRole("button", { name: "Conectar wallet" }).first().click();
+    await pagina.waitForTimeout(500);
+    const pedida = mundo.firmas.at(-1)!;
+    assert.equal(mundo.firmas.length, 2);
+    assert.equal(pedida.searchParams.get("redirect_uri"), `${SITIO}/es`);
+
+    // Xaman abre esa dirección en otra pestaña, y ahí sigue en español y ya dentro.
+    const nueva = await contexto.newPage();
+    await nueva.goto(`${pedida.searchParams.get("redirect_uri")}?access_token=${jwt(ANA)}&state=${pedida.searchParams.get("state")}&token_type=bearer`);
+    await edad(nueva).getByRole("textbox").waitFor();
+    assert.equal(new URL(nueva.url()).pathname, "/es");
+    assert.equal(await nueva.locator("html").getAttribute("lang"), "es");
   } finally {
     await contexto.close();
   }

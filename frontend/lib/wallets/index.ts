@@ -1,12 +1,13 @@
 import type { ChainFamily } from "@/lib/chains";
 import { practica } from "./practica";
+import { conServidor, xamanDelServidor } from "./servidor";
 import type { WalletConnector } from "./types";
 import { xaman, XAMAN_READY } from "./xaman";
 
 // Una wallet por familia de cadenas. Para sumar, por ejemplo, la familia
 // Ethereum, se agrega aquí su conector (ver docs/MULTICADENA.md).
 export const WALLETS: Record<ChainFamily, WalletConnector> = {
-  xrpl: xaman,
+  xrpl: conServidor(xaman, xamanDelServidor),
 };
 
 /** La wallet con la que se vota: la de la cadena, o la de práctica si aún no

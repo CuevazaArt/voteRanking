@@ -851,6 +851,9 @@ export const DE: Textos = {
     espera: "Schließ es in Xaman ab. Wenn du zurückkommst, geht es hier von selbst weiter.",
     cancelar: "Abbrechen",
     cancelando: "Wird abgebrochen…",
+    abrir: "Xaman öffnen",
+    qrAlt: "QR-Code zum Verbinden mit Xaman",
+    qrPie: "Am Computer: Scann ihn mit Xaman.",
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "Deine Wallet konnte nicht verbunden werden",
@@ -1159,6 +1162,9 @@ export const DE: Textos = {
       bad_receipt: "Wir konnten deine Signatur nicht mit Xaman bestätigen. Versuch es noch einmal.",
       old_receipt: "Diese Signatur stammt von einem früheren Besuch. Melde dich noch einmal an.",
       receipt_unavailable: "Wir konnten deine Signatur gerade nicht mit Xaman prüfen. Versuch es gleich noch einmal.",
+      xaman_unavailable: "Xaman antwortet gerade nicht. Es wurde nichts gesendet. Versuch es gleich noch einmal.",
+      no_request: "Diese Anfrage gibt es nicht mehr. Versuch es noch einmal.",
+      bad_amount: "Dieser Betrag ist nicht gültig.",
       wrong_network: "Deine Wallet ist in einem anderen Netzwerk. Wechsle in Xaman zu XRPL Testnet und verbinde sie noch einmal.",
       wrong_wallet: "Du bist mit einer anderen Wallet angemeldet. Melde dich ab und verbinde diese.",
       bad_age: "Schreib dein Alter in Jahren, mit Ziffern.",
