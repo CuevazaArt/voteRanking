@@ -6,7 +6,7 @@ import { medal, withPlaces } from "@/lib/places";
 import type { RankingRow } from "@/lib/types";
 import { GRAFICA } from "@/lib/verbena";
 
-// Barras del ranking que agrupa a sus hermanos por región: el primero arriba
+// Barras del tema que agrupa a sus hermanos por región: el primero arriba
 // y cada barra partida por región, para ver de dónde vienen los votos. El
 // número al final de la barra es la suma, voto por voto. El color no es la
 // única señal: la leyenda nombra cada región y la tabla trae los mismos datos.

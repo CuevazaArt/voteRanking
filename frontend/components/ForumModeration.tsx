@@ -322,7 +322,7 @@ function AdminTools({ team, onChange }: { team: Member[]; onChange: () => void }
   return (
     <section className="card" aria-labelledby="admin-titulo">
       <h2 id="admin-titulo">{t.admin}</h2>
-      <NewRanking />
+      <NewTopic />
       <TeamForm team={team} onChange={onChange} />
       <MuteForm onChange={onChange} />
       <NicknameForm onChange={onChange} />
@@ -350,11 +350,11 @@ function useGrupos() {
 
 // Todo tema cuelga de una categoría (docs/GLOSARIO.md). La galaxia solo se pide
 // cuando la categoría es nueva: la de una que ya existe la sabe el lector.
-function NewRanking() {
+function NewTopic() {
   const router = useRouter();
   const ruta = useRuta();
   const todos = useTextos();
-  const t = todos.moderacion.ranking;
+  const t = todos.moderacion.topic;
   const decir = useDecir();
   const idioma = useIdioma();
   const grupos = useGrupos();
@@ -380,17 +380,17 @@ function NewRanking() {
     const check = (!categoria ? t.sinCategoria : !SLUG.test(c) ? t.categoriaMala : "")
       || (nueva ? (!galaxia ? t.sinGalaxia : !SLUG.test(g) ? t.galaxiaMala : "") : "")
       || checkLength(title, LIMITS.title, todos.foro.campos.pregunta, todos.foro.largo)
-      || (!SLUG.test(s) ? t.rankingMalo : "");
+      || (!SLUG.test(s) ? t.temaMalo : "");
     setProblem(check);
     if (check) return;
     setBusy(true);
     try {
-      const { ranking } = await forumApi<Cycle>("rankings", { method: "POST", body: {
+      const { topic } = await forumApi<Cycle>("topics", { method: "POST", body: {
         category: c, slug: s, title, description, lang: idioma,
         ...(nueva ? { category_name: categoriaNombre || null, galaxy: g } : {}),
         ...(galaxiaNueva ? { galaxy_name: galaxiaNombre || null } : {}),
       } });
-      router.push(ruta(`/r/${encodeURIComponent(ranking.community)}/${encodeURIComponent(ranking.slug)}#ciclo`));
+      router.push(ruta(`/r/${encodeURIComponent(topic.galaxy)}/${encodeURIComponent(topic.slug)}#ciclo`));
     } catch (err) {
       setProblem(decir(err));
       setBusy(false);

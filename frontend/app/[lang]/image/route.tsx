@@ -8,7 +8,7 @@ type Params = Promise<{ lang: string }>;
 
 // La imagen de vista previa de la portada (docs/COMPARTIR.md), de 1200 × 630.
 // También la usan las páginas que no traen la suya (app/[lang]/layout.tsx):
-// el foro, la guía, la red… No lleva datos de ningún ranking: la marca, el
+// el foro, la guía, la red… No lleva datos de ningún tema: la marca, el
 // lema y un podio con tres dibujos propios del proyecto.
 export async function GET(request: Request, { params }: { params: Params }) {
   const { lang } = await params;

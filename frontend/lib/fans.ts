@@ -28,7 +28,7 @@ export type TablaDeFans = {
 
 /** Un voto con el que la persona se adelantó. Solo lo ve su dueño. */
 export type Adelanto = {
-  community: string; ranking: string; title: string; candidate: string; name: string; followers: number; at: string;
+  galaxy: string; topic: string; title: string; candidate: string; name: string; followers: number; at: string;
 };
 export type MiLugar = {
   joined: boolean; votes_hidden: boolean; banned: boolean; period: Periodo; season: TemporadaDeFans | null;

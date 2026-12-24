@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  aDefender, cambios, conMiVoto, dondeVoto, foto, leerFoto, miRanking, porUltimoVoto, rankingDePractica, temporadaAbierta, votadosYPorVotar, votosVigentes,
-  type WalletRanking,
+  aDefender, cambios, conMiVoto, dondeVoto, foto, leerFoto, miTema, porUltimoVoto, temaDePractica, temporadaAbierta, votadosYPorVotar, votosVigentes,
+  type WalletTopic,
 } from "./misVotos.ts";
 import { practiceVote, type PracticeVote } from "./vote.ts";
 
@@ -10,8 +10,8 @@ const AHORA = 1_800_000_000; // segundos Unix
 const fila = (candidate: string, votes: number, position: number) =>
   ({ candidate, name: candidate.toUpperCase(), votes, position, fans: votes, first_vote: votes ? 1 : null });
 
-const magos = (overrides: Partial<WalletRanking> = {}): WalletRanking => ({
-  community: "wizards", community_name: "Magos", ranking: "most-powerful", title: "¿Qué mago es el más poderoso?",
+const magos = (overrides: Partial<WalletTopic> = {}): WalletTopic => ({
+  galaxy: "wizards", galaxy_name: "Magos", topic: "most-powerful", title: "¿Qué mago es el más poderoso?",
   season: 2, season_ends_at: new Date((AHORA + 3 * 86400 + 60) * 1000).toISOString(), last_vote: AHORA - 600,
   status: {
     votes: 3, paid_votes: 2, max_paid_votes: 10, next_cost_drops: 9000, season: 2,
@@ -22,8 +22,8 @@ const magos = (overrides: Partial<WalletRanking> = {}): WalletRanking => ({
   ...overrides,
 });
 
-test("cada ranking dice dónde están mis votos, en qué lugar van y a cuánto están de subir", () => {
-  const r = miRanking(magos(), AHORA);
+test("cada tema dice dónde están mis votos, en qué lugar van y a cuánto están de subir", () => {
+  const r = miTema(magos(), AHORA);
   assert.equal(r.mios, 3);
   assert.deepEqual(r.candidatos.map((c) => [c.candidate, c.name, c.mios, c.gratis, c.lugar, c.total]), [
     ["gandalf", "GANDALF", 2, false, 2, 6],
@@ -40,12 +40,12 @@ test("cada ranking dice dónde están mis votos, en qué lugar van y a cuánto e
 test("cada candidato lleva el pago de mi voto más reciente, si el lector lo manda", () => {
   const status = magos().status;
   const [gandalf, dumbledore] = status.by_candidate;
-  const r = miRanking(magos({ status: { ...status, by_candidate: [{ ...gandalf, last_tx: "AB" }, dumbledore] } }), AHORA);
+  const r = miTema(magos({ status: { ...status, by_candidate: [{ ...gandalf, last_tx: "AB" }, dumbledore] } }), AHORA);
   assert.deepEqual(r.candidatos.map((c) => c.tx), ["AB", undefined]);
 });
 
 test("el voto gratis que ya se puede mover no deja espera, y una temporada sin fin no inventa un cierre", () => {
-  const r = miRanking(magos({
+  const r = miTema(magos({
     season_ends_at: null,
     status: { ...magos().status, free_vote: { candidate: "dumbledore", cast_at: AHORA - 9000, can_move_at: AHORA - 10 } },
   }), AHORA);
@@ -54,7 +54,7 @@ test("el voto gratis que ya se puede mover no deja espera, y una temporada sin f
 });
 
 test("los empates se dicen, y un candidato que ya no está en la tabla se salta", () => {
-  const r = miRanking(magos({
+  const r = miTema(magos({
     rows: [fila("merlin", 6, 1), fila("gandalf", 6, 2), fila("saruman", 0, 3)],
   }), AHORA);
   assert.deepEqual(r.candidatos.map((c) => [c.candidate, c.lugar, c.empatado]), [["gandalf", 1, true]]);
@@ -73,7 +73,7 @@ test("la temporada abierta es la que corre ahora", () => {
   assert.equal(temporadaAbierta([seasons[0]], Date.parse("2026-12-15T00:00:00Z")), null);
 });
 
-test("en modo práctica el ranking se arma con los votos de este navegador", () => {
+test("en modo práctica el tema se arma con los votos de este navegador", () => {
   const reglas = { costUnit: 1000, cooldownSeconds: 3600, maxPaid: 10 };
   const con = { ...reglas, candidates: ["merlin", "gandalf", "dumbledore"] };
   let votos: PracticeVote[] = [];
@@ -88,36 +88,36 @@ test("en modo práctica el ranking se arma con los votos de este navegador", () 
   votar("D", "yo", "dumbledore", AHORA - 100, 0, true); // mueve su voto gratis
 
   const filas = [fila("merlin", 1, 1), fila("gandalf", 1, 2), fila("dumbledore", 0, 3)];
-  const ficha = { community: "wizards", community_name: "Magos", ranking: "most-powerful", title: "Magos" };
+  const ficha = { galaxy: "wizards", galaxy_name: "Magos", topic: "most-powerful", title: "Magos" };
   const temporada = { number: 2, ends_at: null };
-  const r = rankingDePractica(ficha, temporada, filas, votos, "yo", reglas);
+  const r = temaDePractica(ficha, temporada, filas, votos, "yo", reglas);
   assert.ok(r);
   assert.equal(r.last_vote, AHORA - 100);
   assert.deepEqual(r.rows.map((f) => [f.candidate, f.votes, f.rank]), [["merlin", 2, 1], ["gandalf", 2, 1], ["dumbledore", 1, 3]]);
   assert.deepEqual(r.status.by_candidate, [
     { candidate: "dumbledore", votes: 1, free: true }, { candidate: "gandalf", votes: 1, free: false },
   ]);
-  const mio = miRanking(r, AHORA);
+  const mio = miTema(r, AHORA);
   assert.deepEqual(mio.candidatos.map((c) => [c.candidate, c.lugar, c.mios]), [["gandalf", 1, 1], ["dumbledore", 3, 1]]);
   assert.equal(mio.gratis?.espera, 3500);
   // Quien no ha votado aquí no tiene nada que ver.
-  assert.equal(rankingDePractica(ficha, temporada, filas, votos, "nadie", reglas), null);
+  assert.equal(temaDePractica(ficha, temporada, filas, votos, "nadie", reglas), null);
 });
 
-test("los rankings van del voto más reciente al más antiguo", () => {
+test("los temas van del voto más reciente al más antiguo", () => {
   const out = porUltimoVoto([
-    magos({ ranking: "b", last_vote: 5 }), magos({ ranking: "a", last_vote: 9 }),
-    magos({ ranking: "d", last_vote: null }), magos({ ranking: "c", last_vote: 5 }),
+    magos({ topic: "b", last_vote: 5 }), magos({ topic: "a", last_vote: 9 }),
+    magos({ topic: "d", last_vote: null }), magos({ topic: "c", last_vote: 5 }),
   ]);
-  assert.deepEqual(out.map((r) => r.ranking), ["a", "b", "c", "d"]);
+  assert.deepEqual(out.map((r) => r.topic), ["a", "b", "c", "d"]);
 });
 
 test("desde la última visita: quién subió, quién bajó y quién solo sumó votos", () => {
-  const antes = foto([miRanking(magos(), AHORA)], AHORA);
+  const antes = foto([miTema(magos(), AHORA)], AHORA);
   assert.deepEqual(antes.lugares["wizards/most-powerful/2"], { gandalf: { lugar: 2, votos: 6 }, dumbledore: { lugar: 3, votos: 2 } });
 
   // Gandalf alcanza el primer lugar; Dumbledore suma votos sin moverse.
-  const despues = miRanking(magos({
+  const despues = miTema(magos({
     rows: [fila("gandalf", 11, 1), fila("merlin", 9, 2), fila("dumbledore", 5, 3), fila("saruman", 0, 4)],
   }), AHORA + 3600);
   assert.deepEqual(cambios(antes, despues), [
@@ -126,67 +126,67 @@ test("desde la última visita: quién subió, quién bajó y quién solo sumó v
   ]);
 
   // Saruman rebasa a Dumbledore: baja un lugar. Gandalf sigue igual: no se dice nada de él.
-  const peor = miRanking(magos({
+  const peor = miTema(magos({
     rows: [fila("merlin", 9, 1), fila("gandalf", 6, 2), fila("saruman", 4, 3), fila("dumbledore", 2, 4)],
   }), AHORA + 3600);
   assert.deepEqual(cambios(antes, peor), [{ tipo: "bajo", candidate: "dumbledore", name: "DUMBLEDORE", de: 3, a: 4 }]);
-  assert.deepEqual(cambios(antes, miRanking(magos(), AHORA + 60)), []);
+  assert.deepEqual(cambios(antes, miTema(magos(), AHORA + 60)), []);
 });
 
 test("sin foto, con otra temporada o con un candidato nuevo no hay nada que comparar", () => {
-  const hoy = miRanking(magos(), AHORA);
+  const hoy = miTema(magos(), AHORA);
   assert.deepEqual(cambios(null, hoy), []);
   const antes = foto([hoy], AHORA);
-  assert.deepEqual(cambios(antes, miRanking(magos({ season: 3 }), AHORA)), []);
-  assert.deepEqual(cambios(antes, miRanking(magos({ ranking: "mas-sabio" }), AHORA)), []);
+  assert.deepEqual(cambios(antes, miTema(magos({ season: 3 }), AHORA)), []);
+  assert.deepEqual(cambios(antes, miTema(magos({ topic: "mas-sabio" }), AHORA)), []);
   // Un candidato al que apenas le di mi voto no estaba en la foto.
-  const nuevo = miRanking(magos({
+  const nuevo = miTema(magos({
     status: { ...magos().status, by_candidate: [{ candidate: "merlin", votes: 1, free: false }] },
   }), AHORA);
   assert.deepEqual(cambios(antes, nuevo), []);
 });
 
 test("una foto guardada rota cuenta como sin foto", () => {
-  const buena = foto([miRanking(magos(), AHORA)], AHORA);
+  const buena = foto([miTema(magos(), AHORA)], AHORA);
   assert.deepEqual(leerFoto(JSON.stringify(buena)), buena);
   for (const rota of [null, "", "{", "null", "[]", '{"at":"ayer","lugares":{}}', '{"at":5}']) {
     assert.equal(leerFoto(rota), null, String(rota));
   }
   // Una foto con datos raros dentro no rompe la comparación.
   const rara = leerFoto('{"at":5,"lugares":{"wizards/most-powerful/2":{"gandalf":{"lugar":"x"},"__proto__":{"lugar":1,"votos":1}}}}');
-  assert.deepEqual(cambios(rara, miRanking(magos(), AHORA)), []);
+  assert.deepEqual(cambios(rara, miTema(magos(), AHORA)), []);
 });
 
-test("los rankings abiertos se separan en votados y por votar, sin contar donde no se vota", () => {
+test("los temas abiertos se separan en votados y por votar, sin contar donde no se vota", () => {
   const abiertos = [
-    { community: "a", ranking: "1", season: 1 }, { community: "a", ranking: "2", season: 1 },
-    { community: "a", ranking: "3", season: null }, { community: "a", ranking: "g", season: 1, is_group: true },
-    { community: "b", ranking: "1", season: 1 },
+    { galaxy: "a", topic: "1", season: 1 }, { galaxy: "a", topic: "2", season: 1 },
+    { galaxy: "a", topic: "3", season: null }, { galaxy: "a", topic: "g", season: 1, is_group: true },
+    { galaxy: "b", topic: "1", season: 1 },
   ];
   assert.deepEqual(votadosYPorVotar(abiertos, []).porVotar.length, 3);
-  const { votados, porVotar } = votadosYPorVotar(abiertos, [{ community: "a", ranking: "1" }, { community: "z", ranking: "ya-cerro" }]);
+  const { votados, porVotar } = votadosYPorVotar(abiertos, [{ galaxy: "a", topic: "1" }, { galaxy: "z", topic: "ya-cerro" }]);
   assert.equal(votados, 1, "un ranking que ya no está abierto no infla la cuenta");
-  assert.deepEqual(porVotar.map((r) => `${r.community}/${r.ranking}`), ["a/2", "b/1"]);
+  assert.deepEqual(porVotar.map((r) => `${r.galaxy}/${r.topic}`), ["a/2", "b/1"]);
 });
 
-test("con 43 rankings votados la cuenta de los que faltan sigue saliendo", () => {
-  const abiertos = Array.from({ length: 45 }, (_, n) => ({ community: "c", ranking: `r${n}`, season: 1 }));
-  const voted = abiertos.slice(0, 43).map(({ community, ranking }) => ({ community, ranking }));
+test("con 43 temas votados la cuenta de los que faltan sigue saliendo", () => {
+  const abiertos = Array.from({ length: 45 }, (_, n) => ({ galaxy: "c", topic: `r${n}`, season: 1 }));
+  const voted = abiertos.slice(0, 43).map(({ galaxy, topic }) => ({ galaxy, topic }));
   const detalle = voted.slice(0, 30).map((v) => magos(v));
   // El lector nuevo dice todos los votados aunque el detalle venga cortado.
-  assert.deepEqual(votadosYPorVotar(abiertos, dondeVoto({ rankings: detalle, voted })!).porVotar.map((r) => r.ranking), ["r43", "r44"]);
+  assert.deepEqual(votadosYPorVotar(abiertos, dondeVoto({ topics: detalle, voted })!).porVotar.map((r) => r.topic), ["r43", "r44"]);
   // Uno anterior no lo dice: sirve su lista mientras no llegue a su tope.
-  assert.equal(dondeVoto({ rankings: voted.map((v) => magos(v)) })?.length, 43);
-  assert.equal(dondeVoto({ rankings: Array.from({ length: 50 }, () => magos()) }), null);
+  assert.equal(dondeVoto({ topics: voted.map((v) => magos(v)) })?.length, 43);
+  assert.equal(dondeVoto({ topics: Array.from({ length: 50 }, () => magos()) }), null);
 });
 
-test("si mi candidato se retiró, el ranking sigue en mis votos: ahí ya voté", () => {
-  const retirado = miRanking(magos({ rows: [fila("merlin", 9, 1)] }), AHORA);
+test("si mi candidato se retiró, el tema sigue en mis votos: ahí ya voté", () => {
+  const retirado = miTema(magos({ rows: [fila("merlin", 9, 1)] }), AHORA);
   assert.deepEqual(retirado.candidatos, []);
   assert.equal(retirado.gratis?.candidate, "dumbledore");
   assert.equal(conMiVoto(retirado), true);
   assert.equal(conMiVoto({ ...retirado, gratis: null }), false);
   assert.equal(aDefender([retirado]), null, "a quien ya no compite no se le defiende");
   // Se invita a defender al del voto propio, no al del Empujón.
-  assert.equal(aDefender([retirado, miRanking(magos(), AHORA)])?.candidate, "dumbledore");
+  assert.equal(aDefender([retirado, miTema(magos(), AHORA)])?.candidate, "dumbledore");
 });

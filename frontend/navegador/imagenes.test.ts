@@ -85,57 +85,57 @@ const lector: Server = createServer((req, res) => {
       res.writeHead(status, { "Content-Type": "application/json" });
       res.end(JSON.stringify(dato));
     };
-    const ruta = `${req.method} ${url.pathname.replace("/foro/", "")}`;
+    const ruta = `${req.method} ${url.pathname.replace("/jury-room/", "")}`;
     const address = quien === "admin" ? JEFE : ANA;
-    if (ruta === "GET yo") {
+    if (ruta === "GET me") {
       return json({
         member: quien ? { address, role: quien === "admin" ? "admin" : "fan", muted_until: null, practice: false, nickname: APODOS[address],
                           nickname_custom: false, age: "adult", votes_hidden: false, photo: mundo.oferta && mundo.foto } : null,
         account: { single_signature: true, pay_permit: true, owner_votes: true, images: mundo.oferta },
       });
     }
-    if (ruta === "GET hilos/7") {
+    if (ruta === "GET threads/7") {
       return json({
         id: 7, kind: "discussion", lang: "en", title: "Planet drawing contest", author: LEO, author_role: "fan", created_at: hace(30),
-        last_post_at: hace(1), post_count: mundo.posts.length, hidden: false, locked: false, ranking: null, nomination: null, posts: mundo.posts,
+        last_post_at: hace(1), post_count: mundo.posts.length, hidden: false, locked: false, topic: null, proposal: null, posts: mundo.posts,
       });
     }
-    if (ruta === "POST hilos/7/mensajes") {
+    if (ruta === "POST threads/7/posts") {
       mundo.posts.push(mensaje(12, ANA, (JSON.parse(cuerpo.toString()) as { body: string }).body));
       return json({ id: 12, thread_id: 7, pending: false });
     }
-    if (ruta === "POST mensajes/12/imagen") {
+    if (ruta === "POST posts/12/image") {
       mundo.archivos.push({ ruta: `${ruta}${url.search}`, bytes: cuerpo });
       const image = { id: 33, status: "waiting", width: 640, height: 640, alt: url.searchParams.get("alt") };
       mundo.posts = mundo.posts.map((p) => (p.id === 12 ? { ...p, image } : p));
       return json(image);
     }
-    if (ruta === "POST cuenta/foto") {
+    if (ruta === "POST account/photo") {
       mundo.archivos.push({ ruta: `${ruta}${url.search}`, bytes: cuerpo });
       mundo.foto = { url: null, latest: { id: 34, status: "waiting", width: 256, height: 256, alt: "" } };
       return json({ photo: mundo.foto });
     }
-    if (/^GET imagenes\/\d+\/archivo$/.test(ruta) && quien) {
+    if (/^GET images\/\d+\/file$/.test(ruta) && quien) {
       res.writeHead(200, { "Content-Type": "image/webp" });
       return res.end(dibujo);
     }
     if (quien === "admin") {
-      if (ruta === "GET moderacion/imagenes") {
+      if (ruta === "GET moderation/images") {
         const images = url.searchParams.get("status") === "published" ? [] : mundo.espera;
         return json({ on: OFERTA.kinds, counts: { waiting: mundo.espera.length, published: 0, sealed: 0 }, images });
       }
-      const decide = /^POST moderacion\/imagenes\/(\d+)$/.exec(ruta);
+      const decide = /^POST moderation\/images\/(\d+)$/.exec(ruta);
       if (decide) {
         mundo.decisiones.push({ id: decide[1], ...(JSON.parse(cuerpo.toString()) as { decision: string; reason: string }) });
         mundo.espera = mundo.espera.filter((i) => String(i.id) !== decide[1]);
         return json({ ok: true });
       }
-      if (ruta === "GET moderacion/senales") {
+      if (ruta === "GET moderation/signals") {
         return json({ enabled: false, keep_days: 30, targets_total: 0, people_last_day: 0, targets: [] });
       }
-      if (ruta === "GET sanciones") return json({ clusters: [], sanctions: [], blacklist: [], funders_pending: 0, min_cluster: 3 });
+      if (ruta === "GET sanctions") return json({ clusters: [], sanctions: [], blacklist: [], funders_pending: 0, min_cluster: 3 });
     }
-    if (["GET moderacion/cola", "GET moderacion/registro", "GET equipo"].includes(ruta)) return json([]);
+    if (["GET moderation/queue", "GET moderation/log", "GET team"].includes(ruta)) return json([]);
     return json({ error: "not_found", detail: "" }, 404);
   });
 });
@@ -241,7 +241,7 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       const mia = pagina.getByRole("img", { name: "A planet with rings" });
       await mia.waitFor();
       assert.equal(mundo.archivos.length, 1);
-      assert.equal(mundo.archivos[0].ruta, "POST mensajes/12/imagen?declared=true&alt=A+planet+with+rings");
+      assert.equal(mundo.archivos[0].ruta, "POST posts/12/image?declared=true&alt=A+planet+with+rings");
       assert.ok(mundo.archivos[0].bytes.equals(dibujo), "el archivo cruzó el puente sin cambiar");
       // La que espera se lee con la sesión, por el puente.
       assert.match((await mia.getAttribute("src"))!, /^\/api\/forum\/images\/33\/file$/);
@@ -272,7 +272,7 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       await foto(pagina, `foto-${nombre}`);
       await hoja.getByRole("button", { name: "Send for review" }).click();
       await hoja.getByText("Waiting for review. For now, only you can see it.").waitFor();
-      assert.equal(mundo.archivos[0].ruta, "POST cuenta/foto?declared=true");
+      assert.equal(mundo.archivos[0].ruta, "POST account/photo?declared=true");
       await hoja.getByRole("button", { name: "Delete photo" }).waitFor();
     } finally {
       await pagina.context().close();

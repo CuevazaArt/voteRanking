@@ -16,14 +16,14 @@ from conftest import load, vote
 def pasado(store, magos):
     """magos: junio cerrado (merlin 2, gandalf 1) y julio sin fin. Más dos
     dragones: uno con junio y julio cerrados, y otro archivado el 20 de junio."""
-    dragon = {"community": "dragons", "status": "consolidated", "joined_at": "2026-05-01T00:00:00Z",
+    dragon = {"galaxy": "dragons", "status": "consolidated", "joined_at": "2026-05-01T00:00:00Z",
               "candidates": ["smaug", "fafnir"]}
     with store.pool.connection() as conn:
         load(conn, {
-            "nodes": [{"kind": "comunidad", "slug": "dragons", "name": "Dragons"},
-                      {"kind": "candidato", "slug": "smaug", "name": "Smaug"},
-                      {"kind": "candidato", "slug": "fafnir", "name": "Fafnir"}],
-            "rankings": [
+            "nodes": [{"kind": "galaxy", "slug": "dragons", "name": "Dragons"},
+                      {"kind": "candidate", "slug": "smaug", "name": "Smaug"},
+                      {"kind": "candidate", "slug": "fafnir", "name": "Fafnir"}],
+            "topics": [
                 {**dragon, "slug": "fiercest", "title": "Which dragon is the fiercest?", "seasons": [
                     {"number": 1, "starts_at": "2026-06-01T00:00:00Z", "ends_at": "2026-07-01T00:00:00Z"},
                     {"number": 2, "starts_at": "2026-07-01T00:00:00Z", "ends_at": "2026-08-01T00:00:00Z"}]},
@@ -33,15 +33,15 @@ def pasado(store, magos):
             ],
         })
         oldest = conn.execute("SELECT id FROM topics WHERE slug = 'oldest'").fetchone()["id"]
-        catalog.archive_ranking(conn, oldest, "2026-06-20T00:00:00Z")
+        catalog.archive_topic(conn, oldest, "2026-06-20T00:00:00Z")
     store.ingest("xrpl-testnet", [
         vote("J1", "w1", "merlin", "2026-06-02 10:00"),
         vote("J2", "w1", "merlin", "2026-06-02 11:00", amount=1000),
         vote("J3", "w2", "gandalf", "2026-06-03 10:00"),
-        vote("D1", "w1", "smaug", "2026-06-04 10:00", ranking="fiercest", community="dragons"),
-        vote("D2", "w2", "fafnir", "2026-06-04 11:00", ranking="fiercest", community="dragons"),
-        vote("O1", "w3", "fafnir", "2026-06-05 10:00", ranking="oldest", community="dragons"),
-        vote("D3", "w3", "fafnir", "2026-07-05 10:00", ranking="fiercest", community="dragons"),
+        vote("D1", "w1", "smaug", "2026-06-04 10:00", topic="fiercest", galaxy="dragons"),
+        vote("D2", "w2", "fafnir", "2026-06-04 11:00", topic="fiercest", galaxy="dragons"),
+        vote("O1", "w3", "fafnir", "2026-06-05 10:00", topic="oldest", galaxy="dragons"),
+        vote("D3", "w3", "fafnir", "2026-07-05 10:00", topic="fiercest", galaxy="dragons"),
         vote("K1", "w1", "gandalf", "2026-07-06 10:00"),
     ], None, read_at=datetime(2026, 8, 5, tzinfo=timezone.utc))
     return store
@@ -55,15 +55,15 @@ def test_nothing_has_ended_yet(store, magos):
     assert empty["periods"] == [] and empty["results"] == [] and empty["archived"] == []
     assert empty["period"] is None and empty["total"] == 0
     # La página puede decir cuándo sale el primer resultado.
-    assert empty["running"]["number"] == 2 and empty["running"]["rankings"] == 1
+    assert empty["running"]["number"] == 2 and empty["running"]["topics"] == 1
 
 
 def test_a_season_keeps_every_final_order(pasado):
     out = past_votes(pasado.pool, "2026-06-01")
-    assert [(p["period"], p["rankings"], p["votes"]) for p in out["periods"]] == [
+    assert [(p["period"], p["topics"], p["votes"]) for p in out["periods"]] == [
         ("2026-07-01", 1, 1), ("2026-06-01", 3, 6)]
     # De más a menos votos; con los mismos, por nombre corto.
-    assert [(r["ranking"], r["total_votes"], r["fans"]) for r in out["results"]] == [
+    assert [(r["topic"], r["total_votes"], r["fans"]) for r in out["results"]] == [
         ("most-powerful", 3, 2), ("fiercest", 2, 2), ("oldest", 1, 1)]
     top = out["results"][0]
     assert top["season"] == 1 and top["ends_at"] == "2026-07-01T00:00:00Z" and len(top["hash"]) == 64
@@ -78,26 +78,26 @@ def test_a_season_keeps_every_final_order(pasado):
     assert past_votes(pasado.pool, "no-es-fecha")["period"] == "2026-07-01"
 
 
-def test_the_whole_life_of_a_ranking(pasado):
+def test_the_whole_life_of_a_topic(pasado):
     life = past_votes(pasado.pool, "2026-06-01", "dragons", "fiercest")
     assert life["period"] is None and life["total"] == 2
     assert [(r["season"], r["rows"][0]["candidate"]) for r in life["results"]] == [(2, "fafnir"), (1, "smaug")]
-    assert past_votes(pasado.pool, community="dragons", ranking="no-such")["results"] == []
+    assert past_votes(pasado.pool, galaxy="dragons", topic="no-such")["results"] == []
 
 
-def test_archived_rankings_can_be_reached(pasado):
+def test_archived_topics_can_be_reached(pasado):
     out = past_votes(pasado.pool, "2026-07-01")
     # Se despidió en junio: su temporada de julio nunca se jugó y no sale como votación.
-    assert [r["ranking"] for r in out["results"]] == ["fiercest"]
-    assert [(a["ranking"], a["votes"], a["leader"]["candidate"]) for a in out["archived"]] == [("oldest", 1, "fafnir")]
+    assert [r["topic"] for r in out["results"]] == ["fiercest"]
+    assert [(a["topic"], a["votes"], a["leader"]["candidate"]) for a in out["archived"]] == [("oldest", 1, "fafnir")]
     assert out["archived"][0]["archived_at"] == "2026-06-20T00:00:00Z"
 
 
 def test_filters_and_pages(pasado):
     dragons = past_votes(pasado.pool, "2026-06-01", "dragons")
-    assert dragons["total"] == 2 and {r["community"] for r in dragons["results"]} == {"dragons"}
-    assert [(c["community"], c["rankings"]) for c in dragons["communities"]] == [("dragons", 2), ("wizards", 1)]
-    seen = [past_votes(pasado.pool, "2026-06-01", limit=1, offset=n)["results"][0]["ranking"] for n in range(3)]
+    assert dragons["total"] == 2 and {r["galaxy"] for r in dragons["results"]} == {"dragons"}
+    assert [(c["galaxy"], c["topics"]) for c in dragons["communities"]] == [("dragons", 2), ("wizards", 1)]
+    seen = [past_votes(pasado.pool, "2026-06-01", limit=1, offset=n)["results"][0]["topic"] for n in range(3)]
     assert seen == ["most-powerful", "fiercest", "oldest"]
     assert past_votes(pasado.pool, "2026-06-01", limit=0, offset=-5)["limit"] == 1
 
@@ -108,10 +108,10 @@ def test_the_api_serves_it_translated(pasado):
                      "VALUES ('catalog', encode(sha256('Which dragon is the fiercest?'), 'hex'), "
                      "'Which dragon is the fiercest?', 'en', 'es', '¿Qué dragón es el más fiero?', 'machine', 'draft')")
     api = TestClient(create_app(store=pasado))
-    got = api.get("/past-votes", params={"period": "2026-07-01", "lang": "es"})
+    got = api.get("/past-votes", params={"v": "2", "period": "2026-07-01", "lang": "es"})
     assert got.status_code == 200 and got.json()["results"][0]["title"] == "¿Qué dragón es el más fiero?"
     # Es una lectura pública: la segunda vez sale de memoria.
-    assert api.get("/past-votes", params={"period": "2026-07-01", "lang": "es"}).headers["X-VR-Cache"] == "hit"
+    assert api.get("/past-votes", params={"v": "2", "period": "2026-07-01", "lang": "es"}).headers["X-VR-Cache"] == "hit"
 
 
 # ---- Un reinicio de la red de pruebas ----
@@ -126,7 +126,7 @@ def same_but_saved(before: dict) -> dict:
 def test_the_results_survive_a_network_restart(pasado):
     """Decisión de Juan (21 dic 2026): los resultados se guardan aparte."""
     june, july = past_votes(pasado.pool, "2026-06-01"), past_votes(pasado.pool, "2026-07-01")
-    life = past_votes(pasado.pool, community="dragons", ranking="fiercest")
+    life = past_votes(pasado.pool, galaxy="dragons", topic="fiercest")
     assert not any(r["saved"] for r in june["results"] + july["results"])
     pasado.forget_chain()
     assert past_votes(pasado.pool, "2026-06-01") == same_but_saved(june)
@@ -137,11 +137,11 @@ def test_the_results_survive_a_network_restart(pasado):
     for _ in range(2):  # y un segundo reinicio tampoco lo borra
         assert past_votes(pasado.pool, "2026-06-01") == same_but_saved(june)
         assert past_votes(pasado.pool, "2026-07-01") == same_but_saved(july)
-        assert past_votes(pasado.pool, community="dragons", ranking="fiercest") == same_but_saved(life)
+        assert past_votes(pasado.pool, galaxy="dragons", topic="fiercest") == same_but_saved(life)
         pasado.forget_chain()
         pasado.close_due_seasons(LATER)
     # La página del ranking enseña la misma huella que El Archivo.
-    seasons = pasado.ranking_info("wizards", "most-powerful")["seasons"]
+    seasons = pasado.topic_info("most-powerful")["seasons"]
     assert seasons[0]["snapshot_hash"] == june["results"][0]["hash"] and seasons[0]["total_votes"] == 3
 
 
@@ -150,7 +150,7 @@ def test_reading_the_same_network_again_goes_back_to_its_own_results(pasado):
     before = past_votes(pasado.pool, "2026-07-01")
     pasado.forget_chain()
     pasado.ingest("xrpl-testnet", [
-        vote("D3", "w3", "smaug", "2026-07-05 10:00", ranking="fiercest", community="dragons")], None, read_at=LATER)
+        vote("D3", "w3", "smaug", "2026-07-05 10:00", topic="fiercest", galaxy="dragons")], None, read_at=LATER)
     after = past_votes(pasado.pool, "2026-07-01")
     assert [(r["saved"], r["rows"][0]["candidate"]) for r in after["results"]] == [(False, "smaug")]
     # Lo que ya no volvió sigue guardado, y olvidar otra vez guarda lo más nuevo.

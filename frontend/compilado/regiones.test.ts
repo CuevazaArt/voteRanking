@@ -1,8 +1,8 @@
-// Los rankings hermanos por región, vistos en el sitio ya compilado
+// Los temas hermanos por región, vistos en el sitio ya compilado
 // (docs/REGIONES.md). Estas pruebas corren después de `npm run build`:
 // levantan el sitio con `next start`, sin lector, y piden las páginas de la
 // familia de ejemplo (lib/demo.ts). Así se revisa lo que de verdad llega al
-// navegador: las fichas con tu región primero, el ranking que agrupa con la
+// navegador: las fichas con tu región primero, el tema que agrupa con la
 // suma de sus hermanos y la búsqueda ordenada por región.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
@@ -25,7 +25,7 @@ const pedir = async (ruta: string) => {
   return { estado: res.status, html: await res.text() };
 };
 
-/** Los rankings a los que lleva un bloque de la página, en el orden en que salen. */
+/** Los temas a los que lleva un bloque de la página, en el orden en que salen. */
 const destinos = (html: string, bloque: RegExp) => {
   const [trozo = ""] = html.match(bloque) ?? [];
   return [...trozo.matchAll(/href="\/[a-z]{2}\/r\/desserts\/([^"?#]+)"/g)].map((m) => m[1]);
@@ -56,8 +56,8 @@ before(async () => {
 
 after(() => { servidor?.kill(); });
 
-test("el ranking que agrupa: suma a sus hermanos, no se vota ahí y tu región va primero", async () => {
-  const t = textos("es").ranking;
+test("el tema que agrupa: suma a sus hermanos, no se vota ahí y tu región va primero", async () => {
+  const t = textos("es").topic;
   const { estado, html } = await pedir("/es/r/desserts/best-dessert");
   assert.equal(estado, 200, salida);
   // Las fichas: Español (tu región), todas las regiones y después las demás.
@@ -87,7 +87,7 @@ test("el ranking que agrupa: suma a sus hermanos, no se vota ahí y tu región v
 });
 
 test("el idioma de la dirección decide qué región va primero", async () => {
-  const t = textos("ja").ranking;
+  const t = textos("ja").topic;
   const { estado, html } = await pedir("/ja/r/desserts/best-dessert");
   assert.equal(estado, 200, salida);
   assert.deepEqual(
@@ -97,8 +97,8 @@ test("el idioma de la dirección decide qué región va primero", async () => {
   assert.ok(html.includes(`>${t.regiones.votar.titulo}</h2>`));
 });
 
-test("un hermano: se vota en él y enlaza al ranking que agrupa", async () => {
-  const t = textos("es").ranking;
+test("un hermano: se vota en él y enlaza al tema que agrupa", async () => {
+  const t = textos("es").topic;
   const { estado, html } = await pedir("/es/r/desserts/best-dessert-es");
   assert.equal(estado, 200, salida);
   assert.deepEqual(
@@ -112,7 +112,7 @@ test("un hermano: se vota en él y enlaza al ranking que agrupa", async () => {
   assert.ok(html.includes(t.datos.votosEnTemporada(27)));
 });
 
-test("la búsqueda pone primero los rankings de tu región y no esconde ninguno", async () => {
+test("la búsqueda pone primero los temas de tu región y no esconde ninguno", async () => {
   const { estado, html } = await pedir("/pt/search?q=dessert");
   assert.equal(estado, 200, salida);
   assert.deepEqual(
@@ -122,8 +122,8 @@ test("la búsqueda pone primero los rankings de tu región y no esconde ninguno"
   assert.ok(html.includes(textos("pt").buscar.todasLasRegiones));
 });
 
-test("un ranking sin familia por región se ve como antes", async () => {
-  const t = textos("es").ranking;
+test("un tema sin familia por región se ve como antes", async () => {
+  const t = textos("es").topic;
   const { estado, html } = await pedir("/es/r/wizards/most-powerful");
   assert.equal(estado, 200, salida);
   assert.ok(!html.includes(`<nav aria-label="${t.regiones.etiqueta}"`));

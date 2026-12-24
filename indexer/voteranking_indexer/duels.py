@@ -44,7 +44,7 @@ class Duels:
     _ROW = (
         "SELECT d.id, d.topic_id, d.left_id, d.right_id, d.title, d.body, d.lang, d.opens_at, d.closes_at, "
         "d.created_by, d.cancelled_at, d.thread_id, d.result, t.hidden_at, "
-        "r.slug AS ranking, r.title AS ranking_title, r.status, c.slug AS community, "
+        "r.slug AS topic, r.title AS topic_title, r.status, c.slug AS galaxy, "
         "ln.slug::text AS left_slug, ln.name AS left_name, rn.slug::text AS right_slug, rn.name AS right_name, "
         "(r.status = 'archived' OR lc.retired_at <= %(now)s OR rc.retired_at <= %(now)s) IS TRUE AS gone "
         "FROM weekly_duels d JOIN topics r ON r.id = d.topic_id JOIN topic_galaxies c ON c.topic_id = r.id "
@@ -97,7 +97,7 @@ class Duels:
 
     # ================= Preparar =================
 
-    def plan(self, actor: dict | None, community: str, ranking: str, left: str, right: str, title: str, body: str,
+    def plan(self, actor: dict | None, topic: str, left: str, right: str, title: str, body: str,
              opens_at: datetime | None = None, lang: str | None = None, now: datetime | None = None) -> dict:
         now = _now(now)
         actor = self.forum._require(actor, "admin", now)
@@ -112,11 +112,11 @@ class Duels:
         if left == right:
             raise ForumError(422, "duel_same", "A duel needs two different candidates")
         with self.pool.connection() as conn:
-            r = self.forum._ranking_row(conn, community, ranking)
+            r = self.forum._topic_row(conn, topic)
             if conn.execute("SELECT 1 FROM topics WHERE main_topic_id = %s AND region_id IS NOT NULL LIMIT 1", (r["id"],)).fetchone():
-                raise ForumError(409, "grouping_ranking", "This ranking adds up its regions: pick one of them")
+                raise ForumError(409, "grouping_topic", "This topic adds up its regions: pick one of them")
             if r["status"] not in ("voting", "consolidated"):
-                raise ForumError(409, "duel_not_voting", "That ranking isn't voting right now")
+                raise ForumError(409, "duel_not_voting", "That topic isn't voting right now")
             sides = [self.forum._favorite(conn, r["id"], slug) for slug in (left, right)]
             if None in sides:
                 raise ForumError(422, "duel_same", "A duel needs two different candidates")
@@ -129,8 +129,8 @@ class Duels:
                          actor["id"], now)).fetchone()["id"]
             except errors.ExclusionViolation:
                 raise ForumError(409, "duel_taken", "There's already a duel in those days") from None
-            self.forum._log(conn, now, actor, "duel_planned", "ranking", r["id"], "",
-                            {"community": community, "slug": ranking, "left": left, "right": right,
+            self.forum._log(conn, now, actor, "duel_planned", "topic", r["id"], "",
+                            {"galaxy": r["galaxy"], "slug": topic, "left": left, "right": right,
                              "opens_at": _iso(opens_at)})
             row = conn.execute(self._ROW + "WHERE d.id = %(id)s", {"now": now, "id": did}).fetchone()
             return self._out(conn, row, now)
@@ -148,8 +148,8 @@ class Duels:
             if row["closes_at"] <= now:
                 raise ForumError(409, "duel_over", "That duel already ended")
             conn.execute("UPDATE weekly_duels SET cancelled_at = %s WHERE id = %s", (now, duel_id))
-            self.forum._log(conn, now, actor, "duel_cancelled", "ranking", row["topic_id"], reason,
-                            {"community": row["community"], "slug": row["ranking"],
+            self.forum._log(conn, now, actor, "duel_cancelled", "topic", row["topic_id"], reason,
+                            {"galaxy": row["galaxy"], "slug": row["topic"],
                              "left": row["left_slug"], "right": row["right_slug"]})
 
     # ================= Por dentro =================
@@ -197,7 +197,7 @@ class Duels:
         return {
             "id": row["id"], "title": row["title"], "lang": row["lang"], "phase": phase, "thread_id": row["thread_id"],
             "opens_at": _iso(row["opens_at"]), "closes_at": _iso(row["closes_at"]),
-            "ranking": {"community": row["community"], "slug": row["ranking"], "title": row["ranking_title"]},
+            "topic": {"galaxy": row["galaxy"], "slug": row["topic"], "title": row["topic_title"]},
             "sides": sides, "people": tally["people"],
             # Quién va arriba (o ganó, si ya cerró); vacío si van iguales.
             "ahead": None if not ahead else sides[0 if ahead > 0 else 1]["candidate"],

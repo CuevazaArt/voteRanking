@@ -324,25 +324,25 @@ def test_the_whole_trip_through_the_api(store):
     client = TestClient(create_app(store, settings, forum))
     bridge = {"X-VR-Puente": "llave", "X-VR-Visitante": "1.2.3.4"}
 
-    assert client.get("/foro/yo").json() == {"member": None, "account": {
+    assert client.get("/jury-room/me").json() == {"member": None, "account": {
         "single_signature": True, "pay_permit": True, "owner_votes": True, "ribbons": True, "fan_ranking": True, "max_tastes": 3,
         "images": None}, "quick_report": False, "assistant": False}
-    assert client.post("/foro/entrar/comprobante/reto").json()["error"] == "bridge_only"
-    nonce = client.post("/foro/entrar/comprobante/reto", headers=bridge).json()["nonce"]
-    session = client.post("/foro/entrar/comprobante", headers=bridge, json={"nonce": nonce, "receipt": f"ok:{ANA}:1"}).json()
+    assert client.post("/jury-room/sign-in/receipt/challenge").json()["error"] == "bridge_only"
+    nonce = client.post("/jury-room/sign-in/receipt/challenge", headers=bridge).json()["nonce"]
+    session = client.post("/jury-room/sign-in/receipt", headers=bridge, json={"nonce": nonce, "receipt": f"ok:{ANA}:1"}).json()
     mine = {**bridge, "Authorization": f"Bearer {session['token']}"}
 
-    permit = client.post("/foro/cuenta/permiso-de-pago", headers=mine, json={"address": ANA})
+    permit = client.post("/jury-room/account/payment-permit", headers=mine, json={"address": ANA})
     assert (permit.status_code, permit.json()["error"]) == (403, "age_required")
-    assert client.post("/foro/cuenta/edad", headers=mine, json={"years": 22}).json()["member"]["age"] == "adult"
-    assert client.post("/foro/cuenta/permiso-de-pago", headers=mine, json={"address": ANA}).json() == {"ok": True}
-    assert client.post("/foro/cuenta/apodo", headers=mine, json={"nickname": "Ana Luz"}).json()["member"]["nickname"] == "Ana Luz"
-    assert client.get("/identities", params={"wallets": f"{ANA},{LEO}"}).json() == {"identities": {ANA: {"nickname": "Ana Luz", "language": None}}}
-    assert client.request("DELETE", "/foro/cuenta/apodo", headers=mine).json()["member"]["nickname"] != "Ana Luz"
+    assert client.post("/jury-room/account/age", headers=mine, json={"years": 22}).json()["member"]["age"] == "adult"
+    assert client.post("/jury-room/account/payment-permit", headers=mine, json={"address": ANA}).json() == {"ok": True}
+    assert client.post("/jury-room/account/nickname", headers=mine, json={"nickname": "Ana Luz"}).json()["member"]["nickname"] == "Ana Luz"
+    assert client.get("/identities", params={"v": "2", "wallets": f"{ANA},{LEO}"}).json() == {"identities": {ANA: {"nickname": "Ana Luz", "language": None}}}
+    assert client.request("DELETE", "/jury-room/account/nickname", headers=mine).json()["member"]["nickname"] != "Ana Luz"
 
     # Menos de 13: sin cuenta y sin sesión.
-    nonce = client.post("/foro/entrar/comprobante/reto", headers=bridge).json()["nonce"]
-    session = client.post("/foro/entrar/comprobante", headers=bridge, json={"nonce": nonce, "receipt": f"ok:{LEO}:2"}).json()
+    nonce = client.post("/jury-room/sign-in/receipt/challenge", headers=bridge).json()["nonce"]
+    session = client.post("/jury-room/sign-in/receipt", headers=bridge, json={"nonce": nonce, "receipt": f"ok:{LEO}:2"}).json()
     young = {**bridge, "Authorization": f"Bearer {session['token']}"}
-    assert client.post("/foro/cuenta/edad", headers=young, json={"years": 9}).json() == {"member": None}
-    assert client.get("/foro/yo", headers=young).json()["member"] is None
+    assert client.post("/jury-room/account/age", headers=young, json={"years": 9}).json() == {"member": None}
+    assert client.get("/jury-room/me", headers=young).json()["member"] is None

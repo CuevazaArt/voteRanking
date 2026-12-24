@@ -195,7 +195,7 @@ export function PanelDeRedes({ prepararYa, copiarYa, ...que }: Panel) {
 
 type Hoja = Destino & {
   abierta: boolean;
-  /** De qué se trata lo que se comparte: el título del ranking o el nombre del candidato. */
+  /** De qué se trata lo que se comparte: el título del tema o el nombre del candidato. */
   sobre: string;
   onClose(): void;
 };

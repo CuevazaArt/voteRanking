@@ -30,12 +30,12 @@ _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 @dataclass(frozen=True)
 class VoteMemo:
-    ranking: str  # el tema: "t" en la nota
+    topic: str  # el tema: "t" en la nota
     candidate: str
     move: bool = False  # True: el fan pide mover su voto gratis
 
     def as_json(self) -> dict:
-        data = {"t": self.ranking, "c": self.candidate}
+        data = {"t": self.topic, "c": self.candidate}
         if self.move:
             data["a"] = ACTION_MOVE
         return data

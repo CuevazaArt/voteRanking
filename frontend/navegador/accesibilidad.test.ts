@@ -40,7 +40,7 @@ export const PAGINAS_ESCRITORIO: readonly string[] = [
   "/en/r/desserts/best-dessert",
   "/es/r/desserts/best-dessert-es",
   "/es/galaxy",
-  "/en/galaxy?at=ranking:1",
+  "/en/galaxy?at=topic:1",
   "/es/search?q=mago",
   "/en/search?q=mrlin",
   "/es/forum",

@@ -81,8 +81,8 @@ class ProposalAssistant:
 
     # ================= El fan =================
 
-    def check(self, member: dict | None, kind: Kind, title: str, text: str, community: str | None = None,
-              ranking: str | None = None, lang: str | None = None, now: datetime | None = None) -> dict:
+    def check(self, member: dict | None, kind: Kind, title: str, text: str, topic: str | None = None,
+              lang: str | None = None, now: datetime | None = None) -> dict:
         """Revisa una propuesta antes de publicarla y contesta una luz."""
         now = _now(now)
         # Primero lo que no cuesta: quien no puede publicar tampoco gasta una revisión.
@@ -94,7 +94,7 @@ class ProposalAssistant:
         lang = _site_lang(lang)
         with self.pool.connection() as conn:
             purge(conn, now, self.limits)
-            place = self._place(conn, kind, community, ranking)
+            place = self._place(conn, kind, topic)
             topic_id, question = (place["id"], place["title"]) if place else (None, "")
             digest = fingerprint(kind, topic_id, title, text)
             # Lo mismo, con las mismas reglas y el mismo modelo, no se paga dos veces.
@@ -136,10 +136,10 @@ class ProposalAssistant:
             ).fetchone()
         return self._answer(row)
 
-    def _place(self, conn: Connection, kind: Kind, community: str | None, ranking: str | None) -> dict | None:
-        if kind == "ranking":
+    def _place(self, conn: Connection, kind: Kind, topic: str | None) -> dict | None:
+        if kind == "topic":
             return None
-        return self.forum._ranking_row(conn, community or "", ranking or "")
+        return self.forum._topic_row(conn, topic or "")
 
     def _reserve(self, conn: Connection, member_id: int, now: datetime) -> int:
         """Aparta una revisión, o dice que no hay cupo. Un número tras otro, para
@@ -197,14 +197,14 @@ class ProposalAssistant:
 
     # ================= Al publicar =================
 
-    def before_publishing(self, member: dict | None, kind: Kind, title: str, text: str, community: str | None = None,
-                          ranking: str | None = None) -> int | None:
+    def before_publishing(self, member: dict | None, kind: Kind, title: str, text: str,
+                          topic: str | None = None) -> int | None:
         """La revisión de lo que se va a publicar, si la hubo. Lo rojo se detiene
         aquí, aunque el navegador no lo haga. Lo que nunca se revisó pasa."""
         if not self.enabled or member is None:
             return None
         with self.pool.connection() as conn:
-            place = self._place(conn, kind, community, ranking)
+            place = self._place(conn, kind, topic)
             digest = fingerprint(kind, place["id"] if place else None, title or "", text or "")
             row = conn.execute(
                 "SELECT id, light, text_hash = %s AS as_written FROM proposal_checks WHERE member_id = %s AND published_at IS NULL "
@@ -230,7 +230,7 @@ class ProposalAssistant:
 
     # ================= El equipo =================
 
-    _TRAY = ("SELECT p.*, m.address AS author, c.slug::text AS community, r.slug::text AS ranking, r.title AS question "
+    _TRAY = ("SELECT p.*, m.address AS author, c.slug::text AS galaxy, r.slug::text AS topic, r.title AS question "
              "FROM proposal_checks p JOIN forum_members m ON m.id = p.member_id "
              "LEFT JOIN topics r ON r.id = p.topic_id LEFT JOIN topic_galaxies c ON c.topic_id = r.id ")
 
@@ -261,8 +261,8 @@ class ProposalAssistant:
             "original": {"title": r["title"], "text": r["body"]} if used else None,
             "light": r["light"], "reason": r["reason"], "note": r["note"],
             "mark": REASONS[r["reason"]].mark if r["reason"] in REASONS else None,
-            "ranking": None if r["ranking"] is None else {
-                "community": r["community"], "slug": r["ranking"], "title": r["question"]},
+            "topic": None if r["topic"] is None else {
+                "galaxy": r["galaxy"], "slug": r["topic"], "title": r["question"]},
             "thread_id": r["thread_id"], "at": _iso(r["asked_at"] or r["published_at"]),
         }
 
@@ -309,7 +309,7 @@ class ProposalAssistant:
                 conn.execute("UPDATE proposal_checks SET published_at = %s, thread_id = %s WHERE id = %s",
                              (now, thread_id, check_id))
             # El registro es público: dice que se decidió, no qué se proponía.
-            self.forum._log(conn, now, actor, f"proposal_{verdict}", "proposal", check_id, reason)
+            self.forum._log(conn, now, actor, f"check_{verdict}", "proposal_check", check_id, reason)
         return {"id": check_id, "review": verdict, "thread_id": thread_id}
 
     def _publish_for(self, row: dict, now: datetime) -> int:
@@ -317,12 +317,12 @@ class ProposalAssistant:
             member = conn.execute("SELECT m.*, 'wallet' AS method FROM forum_members m WHERE m.id = %s",
                                   (row["member_id"],)).fetchone()
             place = None if row["topic_id"] is None else conn.execute(
-                "SELECT c.slug::text AS community, r.slug::text AS ranking FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
+                "SELECT c.slug::text AS galaxy, r.slug::text AS topic FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
                 "WHERE r.id = %s", (row["topic_id"],)).fetchone()
         if row["kind"] == "candidate":
-            return self.forum.nominate(dict(member), place["community"], place["ranking"], row["title"], row["body"],
-                                       now, lang=row["lang"])["thread_id"]
-        return self.forum.create_thread(dict(member), "ranking_proposal", row["title"], row["body"], now=now,
+            return self.forum.propose(dict(member), place["topic"], row["title"], row["body"],
+                                      now, lang=row["lang"])["thread_id"]
+        return self.forum.create_thread(dict(member), "topic_proposal", row["title"], row["body"], now=now,
                                         lang=row["lang"])["id"]
 
 

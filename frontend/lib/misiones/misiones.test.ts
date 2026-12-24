@@ -9,11 +9,11 @@ import {
   type Pieza,
 } from "./index.ts";
 
-const RANKING = { community: "languages", community_name: "Languages", ranking: "best", title: "What is the best language?" };
+const RANKING = { galaxy: "languages", galaxy_name: "Languages", topic: "best", title: "What is the best language?" };
 const pieza = (cambios: Partial<Pieza>): Pieza => ({
   piece: "evolve", branch: "root", after: null, steps: 4, waiting: 0, state: "open", stage: 2,
-  next: { stage: 3, at: 8, missing: 4 }, reached: [{ stage: 1, at: "2026-12-20T00:00:00Z", ranking: null },
-    { stage: 2, at: "2026-12-21T00:00:00Z", ranking: RANKING }], ...cambios,
+  next: { stage: 3, at: 8, missing: 4 }, reached: [{ stage: 1, at: "2026-12-20T00:00:00Z", topic: null },
+    { stage: 2, at: "2026-12-21T00:00:00Z", topic: RANKING }], ...cambios,
 });
 
 test("las trece piezas tienen dibujo y texto en cada idioma", () => {
@@ -171,7 +171,7 @@ test("lo que creció se compara con la visita anterior", () => {
   assert.deepEqual(leerEtapas('{"evolve":10,"otra":1,"climb":2,"fill":8}'), { climb: 2, fill: 8 });
 });
 
-test("el enlace lleva al ranking que la hizo crecer, y con el voto oculto a ninguno", () => {
+test("el enlace lleva al tema que la hizo crecer, y con el voto oculto a ninguno", () => {
   assert.equal(destinoDeLaPieza(pieza({}), false), "/r/languages/best?piece=evolve");
   assert.equal(destinoDeLaPieza(pieza({}), true), "/missions?piece=evolve");
   assert.equal(destinoDeLaPieza(pieza({ stage: 1 }), false), "/missions?piece=evolve");

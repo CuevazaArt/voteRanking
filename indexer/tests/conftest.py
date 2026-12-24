@@ -83,31 +83,33 @@ def ts(text: str) -> int:
     return int(datetime.fromisoformat(text).replace(tzinfo=timezone.utc).timestamp())
 
 
-# `community` solo ayuda a leer la prueba: la nota nombra el tema y el candidato, no la galaxia.
-def vote(tx, wallet, candidate, at, amount=1, *, move=False, ranking="most-powerful",
-         community="wizards", chain="xrpl-testnet", block=None, index=0) -> ChainVote:
+# `galaxy` solo ayuda a leer la prueba: la nota nombra el tema y el candidato, no la galaxia.
+def vote(tx, wallet, candidate, at, amount=1, *, move=False, topic="most-powerful",
+         galaxy="wizards", chain="xrpl-testnet", block=None, index=0) -> ChainVote:
     when = ts(at) if isinstance(at, str) else at
-    memo = VoteMemo(ranking, candidate, move=move)
+    memo = VoteMemo(topic, candidate, move=move)
     return ChainVote(chain, tx, block if block is not None else when // 4, when, wallet, memo, amount, index)
 
 
-def cat(community: str) -> str:
+def cat(galaxy: str) -> str:
     """El nombre corto de la categoría de prueba de una galaxia."""
-    return f"cat-{community}"
+    return f"cat-{galaxy}"
 
 
 def con_categorias(data: dict) -> dict:
     """El mismo catálogo con una categoría por galaxia, y sus temas colgados de
     ella: la base no acepta un tema sin categoría (migración 0034)."""
-    galaxies = [c for c in dict.fromkeys(r["community"] for r in data["rankings"] if not r.get("anchor"))
-                if c != paradigma.GENERAL_COMMUNITY]
+    galaxies = [c for c in dict.fromkeys(r["galaxy"] for r in data["topics"] if not r.get("category"))
+                if c != paradigma.SITE_GALAXY]
     names = {n["slug"]: n.get("name") for n in data.get("nodes", [])}
     return {
         **data,
-        "nodes": data.get("nodes", []) + [{"kind": "categoria", "slug": cat(c), "name": names.get(c)} for c in galaxies],
-        "edges": data.get("edges", []) + [{"type": "pertenece-a", "from": cat(c), "to": c} for c in galaxies],
-        "rankings": [{**r, "anchor": r.get("anchor") or cat(r["community"])} if r["community"] in galaxies else r
-                     for r in data["rankings"]],
+        "nodes": data.get("nodes", []) + [{"kind": "category", "slug": cat(c), "name": names.get(c)} for c in galaxies],
+        "edges": data.get("edges", []) + [{"type": "belongs-to", "from": cat(c), "to": c} for c in galaxies],
+        # `galaxy` es solo de las pruebas: el catálogo dice la categoría, y ella dice la galaxia.
+        "topics": [{**{k: v for k, v in r.items() if k != "galaxy"},
+                    **({"category": cat(r["galaxy"])} if r["galaxy"] in galaxies and not r.get("category") else {})}
+                   for r in data["topics"]],
     }
 
 
@@ -116,13 +118,13 @@ def load(conn, data: dict) -> dict:
     return catalog.load(conn, con_categorias(data))
 
 
-def add_topic(conn, community: str, slug: str, title: str, **kwargs) -> int:
-    """`catalog.add_ranking`, colgado de la categoría de prueba de su galaxia."""
-    if kwargs.get("anchor") is None:
-        catalog.add_node(conn, "categoria", cat(community))
-        catalog.link(conn, "pertenece-a", cat(community), community)
-        kwargs["anchor"] = cat(community)
-    return catalog.add_ranking(conn, community, slug, title, **kwargs)
+def add_topic(conn, galaxy: str, slug: str, title: str, **kwargs) -> int:
+    """`catalog.add_topic`, colgado de la categoría de prueba de su galaxia."""
+    if kwargs.get("category") is None:
+        catalog.add_node(conn, "category", cat(galaxy))
+        catalog.link(conn, "belongs-to", cat(galaxy), galaxy)
+        kwargs["category"] = cat(galaxy)
+    return catalog.add_topic(conn, slug, title, **kwargs)
 
 
 @pytest.fixture
@@ -138,14 +140,14 @@ def magos(pool):
     with pool.connection() as conn:
         load(conn, {
             "nodes": [
-                {"kind": "comunidad", "slug": "wizards"},
-                {"kind": "candidato", "slug": "merlin"},
-                {"kind": "candidato", "slug": "gandalf"},
-                {"kind": "candidato", "slug": "dumbledore"},
-                {"kind": "candidato", "slug": "zatanna"},
+                {"kind": "galaxy", "slug": "wizards"},
+                {"kind": "candidate", "slug": "merlin"},
+                {"kind": "candidate", "slug": "gandalf"},
+                {"kind": "candidate", "slug": "dumbledore"},
+                {"kind": "candidate", "slug": "zatanna"},
             ],
-            "rankings": [{
-                "community": "wizards", "slug": "most-powerful", "title": "Which wizard is the most powerful?",
+            "topics": [{
+                "galaxy": "wizards", "slug": "most-powerful", "title": "Which wizard is the most powerful?",
                 "status": "consolidated", "joined_at": "2026-05-01T00:00:00Z",
                 "seasons": [
                     {"number": 1, "starts_at": "2026-06-01T00:00:00Z", "ends_at": "2026-07-01T00:00:00Z"},
@@ -164,5 +166,5 @@ def verdicts(pool) -> dict:
     return {r["tx_hash"]: (r["accepted"], r["reason"], r["kind"]) for r in rows}
 
 
-def table(store_, community="wizards", ranking="most-powerful", **kwargs) -> list[tuple]:
-    return [(r["candidate"], r["votes"]) for r in store_.ranking(community, ranking, **kwargs)]
+def table(store_, galaxy="wizards", topic="most-powerful", **kwargs) -> list[tuple]:
+    return [(r["candidate"], r["votes"]) for r in store_.ranking(topic, **kwargs)]

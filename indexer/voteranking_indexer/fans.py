@@ -212,7 +212,7 @@ class Fans:
         return conn.execute(
             "SELECT w.address, v.season_id, v.topic_id, v.candidate_id, v.cast_at, v.tx_hash, "
             "       CASE WHEN v.replaced_at <= %(now)s THEN v.replaced_at END AS replaced_at, "
-            "       c.slug::text AS community, r.slug::text AS ranking, r.title, n.slug::text AS candidate, n.name "
+            "       c.slug::text AS galaxy, r.slug::text AS topic, r.title, n.slug::text AS candidate, n.name "
             "FROM votes v JOIN wallets w ON w.id = v.wallet_id JOIN topics r ON r.id = v.topic_id "
             "JOIN topic_galaxies c ON c.topic_id = r.id JOIN topic_candidates rc ON rc.id = v.candidate_id "
             "JOIN nodes n ON n.id = rc.node_id "
@@ -223,12 +223,12 @@ class Fans:
             {"chain": self.chain, "now": now, "mine": addresses}).fetchall()
 
     @staticmethod
-    def _fields(conn: Connection, rankings: list[int], now: datetime) -> dict[int, dict[int, datetime]]:
+    def _fields(conn: Connection, topics: list[int], now: datetime) -> dict[int, dict[int, datetime]]:
         """Quienes compiten hoy en cada ranking, y desde cuándo."""
-        out: dict[int, dict[int, datetime]] = {r: {} for r in rankings}
+        out: dict[int, dict[int, datetime]] = {r: {} for r in topics}
         for c in conn.execute(
             "SELECT id, topic_id, joined_at FROM topic_candidates WHERE topic_id = ANY(%s) AND joined_at <= %s "
-            "AND (retired_at IS NULL OR retired_at > %s)", (rankings, now, now)).fetchall():
+            "AND (retired_at IS NULL OR retired_at > %s)", (topics, now, now)).fetchall():
             out[c["topic_id"]][c["id"]] = c["joined_at"]
         return out
 
@@ -312,7 +312,7 @@ def early_votes(votes: list[dict], field_: dict[int, datetime], fans: set[str], 
         before = [o for o in votes[:i] if o["replaced_at"] is None or o["replaced_at"] > v["cast_at"]]
         if level_or_ahead(standing, me, rivals, v["candidate_id"]) < level_or_ahead(before, me, rivals, v["candidate_id"]):
             out.append({"address": v["address"], "at": v["cast_at"], "followers": len(after),
-                        **{k: v[k] for k in ("community", "ranking", "title", "candidate", "name")}})
+                        **{k: v[k] for k in ("galaxy", "topic", "title", "candidate", "name")}})
     return out
 
 

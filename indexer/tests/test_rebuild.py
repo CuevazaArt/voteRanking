@@ -40,7 +40,7 @@ def test_rebuild_rejudges_after_the_catalog_changes(store, magos, pool):
     store.ingest("xrpl-testnet", [vote("A", "w1", "zatanna", "2026-08-02 10:00")], None)
     assert verdicts(pool)["A"][0] is False
     with pool.connection() as conn:
-        rid = catalog.topic_id(conn, "wizards", "most-powerful")
+        rid = catalog.topic_id(conn, "most-powerful")
         catalog.add_candidate(conn, rid, "zatanna", "2026-08-01T00:00:00Z")
     store.rebuild()
     assert verdicts(pool)["A"] == (True, None, "free")

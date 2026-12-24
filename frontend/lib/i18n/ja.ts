@@ -10,9 +10,9 @@
 // postulado = 候補, curación = 審査, temporada = シーズン, ronda = ラウンド,
 // hilo = スレッド, práctica = 練習モード, fiesta = お祝い, despedida = お別れ,
 // huella = ハッシュ, dimensión = 観点, portada = ホーム. Quien compite en un
-// ranking es siempre 候補 (nunca メンバー). El lector de la cadena no se nombra
+// tema es siempre 候補 (nunca メンバー). El lector de la cadena no se nombra
 // en los textos al público: se dice 集計 (el conteo) o チェーン (la cadena).
-// El voto de cada wallet por ranking y temporada es あなたの1票 (nunca 無料票);
+// El voto de cada wallet por tema y temporada es あなたの1票 (nunca 無料票);
 // los votos extra pagados son ひと押し y se cuentan con 回. Los votos de fans en
 // las gráficas son ファンの票. Sin costo se dice 値段はありません, no 無料.
 import type { Textos } from "./es.ts";
@@ -50,7 +50,7 @@ export const JA: Textos = {
     unidadDeVotos: (_n: number): string => "票",
     lugar,
     lugarLargo: (n: number) => lugar(n),
-    rankings: (n: number) => `テーマ${cuenta(n, "件")}`,
+    topics: (n: number) => `テーマ${cuenta(n, "件")}`,
     cargando: "読み込み中…",
     punto: " · ",
   },
@@ -87,7 +87,7 @@ export const JA: Textos = {
     teEspera: "あなたの1票がまだ残っています。",
     /** En la última hora. */
     margen: "票はネットワークが承認した時刻で数えます。数分の余裕をもって投票しましょう。",
-    /** En "Mis votos": en cuántos rankings no ha usado su voto gratis. */
+    /** En "Mis votos": en cuántos temas no ha usado su voto gratis. */
     porVotar: (n: number) => `${numero(n)}件のランキングが、あなたの1票を待っています。`,
   },
 
@@ -97,7 +97,7 @@ export const JA: Textos = {
     principal: "メインメニュー",
     navegacion: {
       tendencias: "トレンド",
-      rankings: "テーマ",
+      topics: "テーマ",
       red: "銀河",
       buscar: "検索",
       foro: "審査員ルーム",
@@ -203,7 +203,7 @@ export const JA: Textos = {
       elegir: "お気に入りを選ぶ",
       wallet: "ウォレットを準備する",
       /** La elección guardada sin wallet (lib/eleccion.ts). `{nombre}` llega como pieza. */
-      enEspera: (ranking: string) => `${ranking}であなたが選んだのは{nombre}です。まだ票として数えられていません。`,
+      enEspera: (topic: string) => `${topic}であなたが選んだのは{nombre}です。まだ票として数えられていません。`,
       hacerContar: "1票にする",
     },
 
@@ -213,8 +213,8 @@ export const JA: Textos = {
         "ここはグランドランキング。カテゴリ同士が競い、1位で終えたカテゴリがシーズンの優勝です。カテゴリへの投票と、その中のテーマへの投票は別です。テーマごとに投票があります。",
       total: (n: number, temporada: number | null | undefined) =>
         temporada ? `シーズン${temporada}で${votos(n)}` : votos(n),
-      lider: "{ranking}の1位は{lider}",
-      sinVotos: "{ranking}はまだ0票",
+      lider: "{topic}の1位は{lider}",
+      sinVotos: "{topic}はまだ0票",
       fiesta: {
         finDeTemporada: "シーズンが終了しました",
         nuevoLider: (nombre: string) => `${nombre}が1位になりました`,
@@ -275,13 +275,13 @@ export const JA: Textos = {
         `${nombre}が${lugar(desde)}から${lugar(hasta)}に上昇`,
     },
 
-    rankings: {
+    topics: {
       titulo: "すべてのテーマ",
       votos: (enTemporada: number, enTotal?: number) =>
         enTotal === undefined
           ? `今シーズン${votos(enTemporada)}`
           : `今シーズン${votos(enTemporada)}、通算${votos(enTotal)}`,
-      dimensiones: (ranking: string) => `${ranking}の観点`,
+      dimensiones: (topic: string) => `${topic}の観点`,
       red: "銀河を探検する",
     },
 
@@ -324,7 +324,7 @@ export const JA: Textos = {
     lugar: (n: number) => lugar(n),
   },
 
-  ranking: {
+  topic: {
     /** De qué está hecho cada voto (lib/composicion.ts): gratis contra pagados, y fans. */
     composicion: {
       gratis: "ファンの票",
@@ -344,16 +344,16 @@ export const JA: Textos = {
       historico: "通算",
       historicoNota: "各シーズンの結果を合計したもの",
     },
-    /** En qué etapa está el ranking. */
+    /** En qué etapa está el tema. */
     estado: {
-      nomination: "提案受付中",
+      proposal: "提案受付中",
       curation: "審査中",
       voting: "投票受付中",
       consolidated: "定着済み",
       archived: "アーカイブ済み",
     },
     estadoDeTemporada: { current: "開催中", upcoming: "開始前", closed: "終了" },
-    general: "メイン",
+    main: "メイン",
     familia: { etiqueta: "このテーマのファミリー", titulo: "観点別に見る：" },
     regiones: {
       etiqueta: "地域別のこのテーマのファミリー",
@@ -401,7 +401,7 @@ export const JA: Textos = {
         fecha: "日付",
       },
     },
-    /** Una frase que resume el ranking, para lectores de pantalla. */
+    /** Una frase que resume el tema, para lectores de pantalla. */
     resumen: {
       vacio: "このテーマにはまだ候補がいません。",
       sinVotos: (historico: boolean, miembros: number) =>
@@ -439,7 +439,7 @@ export const JA: Textos = {
     /** Va sobre el nombre del candidato, que se muestra en la línea siguiente. */
     votePor: "わたしが投票したのは",
     titulo: (nombre: string) => `${nombre}に投票しました`,
-    /** `titulo` es el del ranking, que ya termina con su signo. */
+    /** `titulo` es el del tema, que ya termina con su signo. */
     descripcion: (titulo: string) => `${titulo} いまの順位をチェックして、voteRankingであなたも投票しましょう。`,
     vaEn: (_n: number) => "今シーズンは現在{lugar}位、{votos}票です。",
     ver: "ランキングを見て投票する",
@@ -472,8 +472,8 @@ export const JA: Textos = {
     aviso:
       "各サービスの名称とロゴはそれぞれの権利者のもので、ボタンの行き先を示すためだけに表示しています。"
       + "ボタンを押すまで、voteRankingが各サービスから何かを読み込むことはありません。協賛・提携・関連はありません。",
-    /** `titulo` es el del ranking, que ya termina con su signo. */
-    textoRanking: (titulo: string) => `${titulo} voteRankingで投票しよう。`,
+    /** `titulo` es el del tema, que ya termina con su signo. */
+    textoTema: (titulo: string) => `${titulo} voteRankingで投票しよう。`,
     textoCandidato: (nombre: string, titulo: string) => `「${titulo}」で${nombre}に投票しよう。`,
     textoSubio: (nombre: string, puesto: number) => `${nombre}が${lugar(puesto)}に上がりました。もう1票いかがですか？`,
     textoMapa: "ここではこんなものに投票できます。",
@@ -497,8 +497,8 @@ export const JA: Textos = {
       "銀河は近いカテゴリの集まり、テーマは星系、候補は星です。星は票が入るほど明るく輝きます。ひとつの候補が、いくつもの星系で輝くこともあります。",
     mapa: {
       titulo: "星図",
-      resumen: (nodos: number, rankings: number, relaciones: number) =>
-        `いまはテーマが${cuenta(rankings, "件")}、見つけられるものが${cuenta(nodos, "個")}、つながりが${cuenta(relaciones, "件")}あります。`
+      resumen: (nodos: number, topics: number, relaciones: number) =>
+        `いまはテーマが${cuenta(topics, "件")}、見つけられるものが${cuenta(nodos, "個")}、つながりが${cuenta(relaciones, "件")}あります。`
         + "気になるものをタップすると、そこへ飛んでいきます。",
       gestos: "ドラッグで移動できます。拡大するには、ピンチするか、ボタンを使うか、Ctrlキーを押しながらホイールを回してください。",
       controles: "マップの操作",
@@ -518,7 +518,7 @@ export const JA: Textos = {
       nada: "この条件で表示できるものはありません。",
       anteriores: "前へ",
       siguientes: "次へ",
-      abrirRanking: "このテーマを開く",
+      abrirTema: "このテーマを開く",
       verDondeCompite: "参加中のテーマと順位を見る",
       votosRecientes: (n: number) => `この7日間で${votos(n)}`,
       enlaces: (n: number) => `つながり${cuenta(n, "件")}`,
@@ -526,42 +526,43 @@ export const JA: Textos = {
     lista: {
       titulo: "リストで見る",
       resumen: "マップと同じ内容です。じっくり読みたいときや、キーボード、スクリーンリーダーで使うときにどうぞ。",
-      porComunidad: "銀河とそのテーマ",
+      porGalaxia: "銀河とそのテーマ",
       alrededor: (nombre: string) => `「${nombre}」のまわり`,
     },
     /** Cada relación, como frase: {a} y {b} son los dos extremos y {r:…} lo que los une. */
     relaciones: {
-      "pertenece-a": "{a}は{b}{r:に属しています}",
-      "relacionado-con": "{a}は{b}{r:と関連しています}",
-      "compite-en": "{a}は{b}{r:で競っています}",
-      "se-ancla-en": "{a}は{b}{r:のテーマです}",
-      mide: "{a}は{b}{r:を測ります}",
-      "dimension-de": "{a}は{b}{r:の観点です}",
-      "de-region": "{a}は{b}{r:の地域のものです}",
-      "de-comunidad": "{a}は{b}{r:の一部です}",
+      "belongs-to": "{a}は{b}{r:に属しています}",
+      "connected-to": "{a}は{b}{r:と関連しています}",
+      "competes-in": "{a}は{b}{r:で競っています}",
+      "topic-of": "{a}は{b}{r:のテーマです}",
+      measures: "{a}は{b}{r:を測ります}",
+      "dimension-of": "{a}は{b}{r:の観点です}",
+      "from-region": "{a}は{b}{r:の地域のものです}",
+      "region-of": "{a}は{b}{r:の地域版です}",
+      "in-galaxy": "{a}は{b}{r:の一部です}",
     },
     tipos: {
-      ranking: "テーマ",
-      comunidad: "銀河",
-      categoria: "カテゴリ",
+      topic: "テーマ",
+      galaxy: "銀河",
+      category: "カテゴリ",
       dimension: "観点",
-      candidato: "候補",
+      candidate: "候補",
       region: "地域",
-      clase: "クラス",
-      tipo: "タイプ",
-      otro: "その他",
+      class: "クラス",
+      type: "タイプ",
+      other: "その他",
     },
     /** Los tipos en plural, en los botones que filtran el mapa. */
     plurales: {
-      ranking: "テーマ",
-      comunidad: "銀河",
-      categoria: "カテゴリ",
+      topic: "テーマ",
+      galaxy: "銀河",
+      category: "カテゴリ",
       dimension: "観点",
-      candidato: "候補",
+      candidate: "候補",
       region: "地域",
-      clase: "クラス",
-      tipo: "タイプ",
-      otro: "その他",
+      class: "クラス",
+      type: "タイプ",
+      other: "その他",
     },
   },
 
@@ -586,17 +587,17 @@ export const JA: Textos = {
     verTodos: (n: number) => `${cuenta(n, "件")}すべて見る`,
     volverATodo: "すべての検索結果に戻る",
     verEnElMapa: "マップで見る",
-    prueba: "別の言葉で試すか、{rankings:すべてのテーマ}や{red:銀河}を見てみましょう。",
-    rankings: "テーマ",
+    prueba: "別の言葉で試すか、{topics:すべてのテーマ}や{red:銀河}を見てみましょう。",
+    topics: "テーマ",
     dimension: (nombre: string) => `観点：${nombre}`,
     region: (nombre: string) => `地域：${nombre}`,
     todasLasRegiones: "すべての地域",
     candidatos: "候補",
-    /** En qué lugar va un candidato en un ranking; {ranking} es el enlace al ranking. */
-    conLugar: (puesto: number) => `{ranking}で${lugar(puesto)}`,
-    sinLugar: "{ranking}に参加中",
+    /** En qué lugar va un candidato en un tema; {tema} es el enlace al tema. */
+    conLugar: (puesto: number) => `{topic}で${lugar(puesto)}`,
+    sinLugar: "{topic}に参加中",
     votosHoy: (n: number) => `今シーズン${votos(n)}`,
-    sinRanking: "まだどのテーマにも参加していません",
+    sinTema: "まだどのテーマにも参加していません",
     enLaRed: "銀河の中",
     verEnLaRed: "銀河を探検する",
   },
@@ -738,7 +739,7 @@ export const JA: Textos = {
         sinContar: "まだ票として数えられていません。ウォレットを接続すると、あなたの1票になります。",
         guardado: "ウォレットを準備するあいだ、あなたの選択はこのブラウザに保存されています。",
       },
-      /** Cómo va el voto de esta persona en este ranking, antes de los botones (components/EstadoDelVoto.tsx). */
+      /** Cómo va el voto de esta persona en este tema, antes de los botones (components/EstadoDelVoto.tsx). */
       estado: {
         titulo: "このランキングでのあなたの1票",
         sinUsar:
@@ -775,7 +776,7 @@ export const JA: Textos = {
     },
     /** Por qué un pago no contó como voto. */
     rechazos: {
-      unknown_ranking: "そのテーマはカタログにありません。",
+      unknown_topic: "そのテーマはカタログにありません。",
       no_season: "いま開催中のシーズンがありません。",
       unknown_candidate: "その候補はこのテーマに参加していません。",
       not_yet_member: "その候補はまだテーマに入っていませんでした。",
@@ -784,8 +785,8 @@ export const JA: Textos = {
       same_candidate: "あなたの1票は、すでにその候補に入っていました。",
       cooldown: "あなたの1票を動かすための待ち時間が、まだ過ぎていません。",
       paid_cap: "今シーズンのひと押しはすべて使い切りました。",
-      archived_ranking: "そのテーマはアーカイブ済みのため、投票を受け付けていません。",
-      grouping_ranking: "そのテーマは各地域の票を合計するものです。投票は各地域のテーマで行います。",
+      archived_topic: "そのテーマはアーカイブ済みのため、投票を受け付けていません。",
+      grouping_topic: "そのテーマは各地域の票を合計するものです。投票は各地域のテーマで行います。",
       payment_failed: "支払いがネットワーク上で失敗したため、票として数えられませんでした。",
       sanctioned_wallet: "このウォレットは大勢のふりをしたため追放されたので、票は数えられません。",
       otro: "投票のルールに合わなかったため、この支払いは票として数えられませんでした。",
@@ -1010,10 +1011,10 @@ export const JA: Textos = {
       todo: "すべて",
       discussion: "トーク",
       comments: "テーマへのコメント",
-      nomination: "候補の提案",
-      ranking_proposal: "テーマの提案",
+      proposal: "候補の提案",
+      topic_proposal: "テーマの提案",
     },
-    tipos: { discussion: "トーク", nomination: "候補の提案", ranking_proposal: "テーマの提案", comments: "コメント" },
+    tipos: { discussion: "トーク", proposal: "候補の提案", topic_proposal: "テーマの提案", comments: "コメント" },
     roles: { fan: "ファン", moderator: "モデレーター", admin: "管理者" },
     /** Motivos para reportar algo. */
     motivos: {
@@ -1028,7 +1029,7 @@ export const JA: Textos = {
     vacio: "ここにはまだスレッドがありません。",
     vacioDentro: "上のボタンから最初のスレッドを立てましょう。",
     fila: {
-      en: (ranking: string) => `テーマ：${ranking}`,
+      en: (topic: string) => `テーマ：${topic}`,
       mensajes: (n: number) => `メッセージ${cuenta(n, "件")}`,
       ultimo: (hace: string) => `最終投稿：${hace}`,
       cerrado: "返信は締め切り",
@@ -1097,7 +1098,7 @@ export const JA: Textos = {
       bad_data: "入力内容を確認してください。形式が合っていないものがあります。",
       no_sign: "このウォレットは、まだ審査員ルームへのログインに署名できません。",
       practice_disabled: "審査員ルームでは練習用ウォレットを使えません。書き込みにはXamanが必要ですが、サイトではまだ準備中です。読むのはどなたでもできます。",
-      grouping_ranking: "このテーマは各地域の票を合計するものです。ラウンドは各地域のテーマで開きます。",
+      grouping_topic: "このテーマは各地域の票を合計するものです。ラウンドは各地域のテーマで開きます。",
       translation_off: "現在、翻訳は利用できません。",
       translation_limit: "今日は翻訳をたくさん使いました。明日また試してください。",
       translation_month: "今月の翻訳枠を使い切りました。来月また試してください。",
@@ -1185,7 +1186,7 @@ export const JA: Textos = {
       locked: "このスレッドは返信を締め切っています。",
       no_round: "いま開いているラウンドはありません。",
       not_closed: "そのラウンドには、まだ最終リストがありません。",
-      not_nominating: "このテーマは、いま提案を受け付けていません。",
+      not_taking_proposals: "このテーマは、いま提案を受け付けていません。",
       not_open: "ラウンドはまだ始まっていません。",
       own_content: "自分が書いたものは報告できません。",
       pending: "まだ結果が決まっていない提案があります。",
@@ -1258,8 +1259,8 @@ export const JA: Textos = {
     /** El enlace de una conversación, al pegarlo en una red o un mensajero. */
     compartir: {
       /** `ranking` llega vacío si no es de ninguno. */
-      descripcion: (ranking: string) =>
-        ranking ? `voteRankingの審査員ルームで「${ranking}」について話しています。` : "voteRankingの審査員ルームでのトークです。",
+      descripcion: (topic: string) =>
+        topic ? `voteRankingの審査員ルームで「${topic}」について話しています。` : "voteRankingの審査員ルームでのトークです。",
       alt: (titulo: string) => `トーク「${titulo}」のカード`,
     },
     lista: {
@@ -1459,8 +1460,8 @@ export const JA: Textos = {
       nadieEspera: "返事を待っている人はいません。",
       notas: "投稿済みの提案へのメモ",
       sinNotas: "確認するメモはありません。",
-      ranking: "新しいテーマ：{que}",
-      candidato: "{ranking}の候補：{que}",
+      topic: "新しいテーマ：{que}",
+      candidato: "{topic}の候補：{que}",
       autor: "投稿者：{autor}",
       antes: (titulo: string) => `直した形を選びました。もとの文章：${titulo}`,
       asistente: (nota: string) => `アシスタントのメモ：${nota}`,
@@ -1472,7 +1473,7 @@ export const JA: Textos = {
     },
   },
 
-  /** El ciclo de un ranking: postular, curar, lista final. */
+  /** El ciclo de un tema: postular, curar, lista final. */
   ciclo: {
     titulo: {
       fundadora: "最初のリストを作ろう",
@@ -1619,11 +1620,11 @@ export const JA: Textos = {
         set_role: "{que}の役割を変更しました",
         mute: "{que}を一時停止しました",
         unmute: "{que}の一時停止を解除しました",
-        ranking_created: "テーマ{que}を作成しました",
+        topic_created: "テーマ{que}を作成しました",
         round_opened: "{que}でラウンドを開始しました",
-        nomination_approved: "{que}の提案を承認しました",
-        nomination_merged: "{que}の提案を統合しました",
-        nomination_rejected: "{que}の提案を不採用にしました",
+        proposal_approved: "{que}の提案を承認しました",
+        proposal_merged: "{que}の提案を統合しました",
+        proposal_rejected: "{que}の提案を不採用にしました",
         round_closed: "{que}のリストを確定しました",
         list_anchored: "{que}のハッシュをXRPLに公開しました",
         translation_saved: "{que}を確認しました",
@@ -1636,8 +1637,8 @@ export const JA: Textos = {
         unlist_funder: "{que}をブラックリストから外しました",
         nickname_reset: "{que}のニックネームをリセットしました",
         image_removed: "{que}を取り下げました",
-        proposal_approved: "{que}を許可しました",
-        proposal_declined: "{que}を許可しませんでした",
+        check_approved: "{que}を許可しました",
+        check_declined: "{que}を許可しませんでした",
         duel_planned: "{que}で対決を準備しました",
         duel_cancelled: "{que}の対決を中止しました",
       },
@@ -1646,11 +1647,11 @@ export const JA: Textos = {
         post: "メッセージ",
         thread: "スレッド",
         member: "ウォレット",
-        ranking: "テーマ",
-        nomination: "提案",
+        topic: "テーマ",
+        proposal: "提案",
         wallet: "ウォレットのグループ",
         image: "ファンの画像",
-        proposal: "提案",
+        proposal_check: "提案",
       },
       ronda: (n: number) => `ラウンド${n}`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
@@ -1678,7 +1679,7 @@ export const JA: Textos = {
       vacio: "確認待ちのシグナルはありません。",
       /** `{que}` llega como pieza. */
       tipos: {
-        ranking: "テーマ：{que}", candidate: "候補：{que}", thread: "スレッド：{que}", post: "メッセージ：{que}", image: "画像：{que}",
+        topic: "テーマ：{que}", candidate: "候補：{que}", thread: "スレッド：{que}", post: "メッセージ：{que}", image: "画像：{que}",
       },
       personas: (n: number, dia: number, hora: number) => `${cuenta(n, "人")}：過去24時間で${cuenta(dia, "人")}、過去1時間で${cuenta(hora, "人")}`,
       sinCuenta: (n: number) => `アカウントなし：${cuenta(n, "人")}（1日ごとに数えます）`,
@@ -1725,7 +1726,7 @@ export const JA: Textos = {
     duelo: {
       titulo: "今週の対決",
       nota: "1つのテーマから2つの候補を選び、7日間、会話を審査員ルームの一番上に固定します。終了すると結果が表示されます。",
-      ranking: "テーマ",
+      topic: "テーマ",
       elige: "選んでください",
       primero: "1人目の候補",
       segundo: "2人目の候補",
@@ -1742,7 +1743,7 @@ export const JA: Textos = {
       motivo: "中止の理由",
       cancelar: "対決を中止する",
     },
-    ranking: {
+    topic: {
       titulo: "テーマを作る",
       nota:
         "最初のラウンドが始まります。提案に14日、審査に7日です（暫定）。短い名前は票に記録されるため、あとから変更できません。",
@@ -1770,7 +1771,7 @@ export const JA: Textos = {
       sinGalaxia: "新しいカテゴリの銀河を選んでください。",
       categoriaMala: "カテゴリには、小文字の英字・数字・ハイフンでできた短い名前が必要です。",
       galaxiaMala: "銀河には、小文字の英字・数字・ハイフンでできた短い名前が必要です。",
-      rankingMalo: "テーマには、小文字の英字・数字・ハイフンでできた短い名前が必要です。",
+      temaMalo: "テーマには、小文字の英字・数字・ハイフンでできた短い名前が必要です。",
     },
     nombrar: {
       titulo: "モデレーターを任命する",
@@ -1954,7 +1955,7 @@ export const JA: Textos = {
       titulo: "気になりますか？仕組みを見てみましょう",
       texto: "XRPLには{glosario:ブロックチェーン用語集}と{curso:入門コース}があります（英語）。{explorador:Testnetのエクスプローラー}を開くと、支払いが書き込まれていく様子も見られます。",
     },
-    verRankings: "テーマを見る",
+    verTemas: "テーマを見る",
   },
 
   /** La página de muestra de la identidad "Verbena". */
@@ -2328,7 +2329,7 @@ export const JA: Textos = {
       vacia: "このテーマについての会話はまだありません。最初のひとつを始めてみませんか。",
       ver: "審査員ルームで会話を見る",
       abrir: "会話を始める",
-      sobre: "{ranking}についてのスレッド。",
+      sobre: "{topic}についてのスレッド。",
       todo: "審査員ルーム全体を見る",
       ligado: "あなたのスレッドはこのテーマに結び付けられます。",
     },
@@ -2342,9 +2343,9 @@ export const JA: Textos = {
       cargando: "あなたの票を探しています…",
       sinLector: "今は票を読み込めませんでした。少ししてからもう一度お試しください。",
       vacio: "今シーズンはまだ投票していません。どのランキングでも、あなたの1票が待っています。",
-      irARankings: "ランキングを見る",
-      resumen: (rankings: number, vigentes: number) =>
-        `${cuenta(rankings, "件")}のランキングに${votos(vigentes)}を入れています。`,
+      irATemas: "ランキングを見る",
+      resumen: (topics: number, vigentes: number) =>
+        `${cuenta(topics, "件")}のランキングに${votos(vigentes)}を入れています。`,
       temporada: (n: number) => `シーズン${n}`,
       candidato: (puesto: number, total: number) => `${lugar(puesto)}（${votos(total)}）`,
       empatado: (puesto: number, total: number) => `${lugar(puesto)}タイ（${votos(total)}）`,
@@ -2625,7 +2626,7 @@ export const JA: Textos = {
     boton: "報告",
     enviado: "送信済み",
     /** Para el lector de pantalla: qué se reporta, cuando no es un candidato con nombre. */
-    esteRanking: "このテーマ",
+    esteTema: "このテーマ",
     /** El reporte del foro que pide un motivo, para que no se confunda con el de un toque. */
     conMotivo: "理由を付けて報告",
     contacto: "返答が必要ですか？{contacto:お問い合わせはこちら}。",
@@ -2705,7 +2706,7 @@ export const JA: Textos = {
       conElPrimerVoto: "最初の1票で開きます。",
       pronto: "後日登場",
       nueva: "育ちました！",
-      crecioCon: "{ranking} で育ちました",
+      crecioCon: "{topic} で育ちました",
       sonar: (objeto: string) => `${objeto}のメロディを聞く`,
     },
     compartir: {
@@ -2748,7 +2749,7 @@ export const JA: Textos = {
       entrada: "シーズンが終わるたびに、その証と、シェアできる棚全体の画像が届きます。",
       primero: "最初の証は、今のシーズンが終わると届きます：{fecha}",
       sello: (n: number) => `シーズン${n}`,
-      detalle: (rankings: number, v: number) => `${numero(rankings)}件のテーマに${votos(v)}`,
+      detalle: (topics: number, v: number) => `${numero(topics)}件のテーマに${votos(v)}`,
       compartir: (n: number) => `シーズン${n}の棚をシェア`,
       miEstanteria: "私の棚",
     },
@@ -2763,7 +2764,7 @@ export const JA: Textos = {
     crecio: (objeto: string) => `${objeto}が姿を変えました！`,
     completa: (objeto: string) => `${objeto}が完成しました！`,
     cerca: (objeto: string, falta: string) => `${objeto}：${falta}`,
-    sello: (ranking: string) => `棚に新しいスタンプ：${ranking}`,
+    sello: (topic: string) => `棚に新しいスタンプ：${topic}`,
     estanteria: "自分の棚を見る",
     invita: "13個のピースが投票で育ちます。自分の棚で見てみましょう。",
     practica: "練習の投票ではピースは育ちません。本番の投票で育ちます。",
@@ -2830,7 +2831,7 @@ export const JA: Textos = {
       subio: (n: number) => `前回の訪問から${cuenta(n, "つ")}上がりました`,
       adelantos: "あなたが先に見つけた推し",
       adelantosNota: "このリストが見えるのはあなただけです。",
-      adelanto: (n: number) => `{ranking} の {nombre}：あなたのあとに${cuenta(n, "人")}のファンが来ました。`,
+      adelanto: (n: number) => `{topic} の {nombre}：あなたのあとに${cuenta(n, "人")}のファンが来ました。`,
       compartir: "自分の順位をシェア",
       texto: (lugar: string) => `voteRankingのファンランキングで${lugar}です。あなたが誰よりも先に見つけた推しは？`,
       ver: "ファンランキングを見る",
@@ -2937,16 +2938,16 @@ export const JA: Textos = {
       titulo: "終了したシーズンはまだありません",
       cierra: (n: number) => `シーズン${n}は{fecha}に終了します。`,
       guarda: "その日、各テーマの最終ランキング、票数、参加したファンの数がここに残ります。",
-      votar: "それまでは{rankings:テーマで投票}しましょう。選んだものがその結果に反映されます。",
+      votar: "それまでは{topics:テーマで投票}しましょう。選んだものがその結果に反映されます。",
     },
-    enCurso: (n: number, rankings: number, total: number) =>
-      `シーズン${n}が進行中です。テーマ${cuenta(rankings, "件")}、これまでに${votos(total)}。`,
+    enCurso: (n: number, topics: number, total: number) =>
+      `シーズン${n}が進行中です。テーマ${cuenta(topics, "件")}、これまでに${votos(total)}。`,
     temporadas: "シーズン",
     temporada: (n: number) => `シーズン${n}`,
     tema: "表示",
     todosLosTemas: "すべて",
     filtrar: "絞り込む",
-    vida: "{ranking}の終了したシーズン一覧。",
+    vida: "{topic}の終了したシーズン一覧。",
     verTodo: "アーカイブをすべて見る",
     cuantos: (n: number) => `最終結果${cuenta(n, "件")}`,
     nada: "ここに終了したシーズンはありません。",
@@ -2972,7 +2973,7 @@ export const JA: Textos = {
       lider: "通算1位：{nombre}",
       sinVotos: "投票がないままお別れしました",
     },
-    deEsteRanking: "このテーマをアーカイブで見る",
+    deEsteTema: "このテーマをアーカイブで見る",
     yaNoSeVota: "このテーマはお別れ済みで、もう投票できません。{pasadas:各シーズンの結果を見る}。",
   },
 
@@ -2993,7 +2994,7 @@ export const JA: Textos = {
     calma: "今週は穏やかです。お祭りはありませんが、あなたの一票で変えられます。",
     entreFrases: "",
     votarPor: (x: string) => `${x}に投票する`,
-    verRanking: "ランキング全体を見る",
+    verTema: "ランキング全体を見る",
     datoDiferencia: (_n: number) => "票差",
     datoCambios: (_n: number) => "回の首位交代",
     datoVotos: (d: number) => `票（${numero(d)}日間）`,
@@ -3066,7 +3067,7 @@ export const JA: Textos = {
     mover: "動かす順位",
     moverBoton: "動かす",
     recorrer: "リボンをスワイプするか、矢印キーで見て回れます。ピースをタップすると詳しい情報が出ます。",
-    verRanking: "このランキングを見る",
+    verTema: "このランキングを見る",
     volverAlMonton: "同率の一覧に戻る",
   },
   /** La cinta de todos los candidatos (/ribbon). PROVISIONAL. */
@@ -3081,9 +3082,9 @@ export const JA: Textos = {
     muestra: "サンプルです。リボンの動きを見せるための架空の票です。本物の票が入ると、ここに表示されます。",
     muestraGrande: (n: number) => `架空の${numero(n)}候補でのテストです。数が多いときのリボンの動きを確かめられます。`,
     candidatoDePrueba: (n: number) => `候補${numero(n)}`,
-    rankingDePrueba: (n: number) => `テスト用テーマ${numero(n)}`,
-    /** Los votos de un candidato dentro de su ranking. */
-    detalle: (v: number, total: number, ranking: string) => `「${ranking}」の${numero(total)}票のうち${votos(v)}`,
+    temaDePrueba: (n: number) => `テスト用テーマ${numero(n)}`,
+    /** Los votos de un candidato dentro de su tema. */
+    detalle: (v: number, total: number, topic: string) => `「${topic}」の${numero(total)}票のうち${votos(v)}`,
     parte: (parte: number) => parte.toLocaleString(LOCALIDAD, { style: "percent", maximumFractionDigits: 1 }),
     enlace: "みんなのリボンを見る",
     compartir: "みんなの順位を1本のリボンで見てみて。",

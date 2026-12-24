@@ -51,15 +51,12 @@ test("each old address redirects for good to a page that exists, with and withou
   }
 });
 
-test("each old ranking address leads to a ranking in a founding catalog", async () => {
+test("each old tema address leads to a tema in a founding catalog", async () => {
   const { RANKINGS_MUDADOS, rutasMudadas } = await import("../next.config.mjs");
-  const { readFileSync } = await import("node:fs");
+  const { TEMAS } = await import("./pruebas/catalogos.ts");
   // Only the founding catalogs: the sample catalog is not loaded in production
   // (VR_SEED_EXAMPLE=0), so a redirect into it would end on a missing page.
-  const catalogos = ["cripto-y-codigo", "opinion-general", "gran-ranking"]
-    .map((c) => `../indexer/voteranking_indexer/fundacion/${c}.json`);
-  const existen = new Set(catalogos.flatMap((c) => JSON.parse(readFileSync(join(FRONT, c), "utf8")).rankings
-    .map((r: { community: string; slug: string }) => `${r.community}/${r.slug}`)));
+  const existen = new Set(TEMAS.map((t) => `${t.galaxy}/${t.slug}`));
   const fuentes = new Set(rutasMudadas.map((r: { source: string }) => r.source));
   for (const [vieja, nueva] of RANKINGS_MUDADOS as [string, string][]) {
     assert.ok(existen.has(nueva), nueva);

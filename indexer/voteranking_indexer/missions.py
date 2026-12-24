@@ -38,7 +38,7 @@ from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
 from .forum import BANNED_SQL, Forum
-from .paradigma import GENERAL_COMMUNITY
+from .paradigma import SITE_GALAXY
 from .store import _iso
 
 RULES: dict = json.loads((files("voteranking_indexer") / "misiones.json").read_text(encoding="utf-8"))
@@ -52,14 +52,14 @@ class Step(NamedTuple):
 
     at: datetime
     weight: int = 1
-    ranking: int | None = None
+    topic: int | None = None
 
 
 class Credit(NamedTuple):
     """Un paso ya contado: cuándo entró y qué ranking lo dio."""
 
     at: datetime
-    ranking: int | None
+    topic: int | None
 
 
 def drip(steps: Iterable[Step], per_day: int, now: datetime) -> tuple[list[Credit], int]:
@@ -81,7 +81,7 @@ def drip(steps: Iterable[Step], per_day: int, now: datetime) -> tuple[list[Credi
                 waiting += 1
             else:
                 at = step.at if day == own else datetime.combine(day, time(), timezone.utc)
-                credits.append(Credit(at, step.ranking))
+                credits.append(Credit(at, step.topic))
     return credits, waiting
 
 
@@ -90,7 +90,7 @@ class _Votes:
     """Lo que dicen los votos de un fan, ya leído."""
 
     votes: list[dict] = field(default_factory=list)
-    rankings: dict[int, dict] = field(default_factory=dict)
+    topics: dict[int, dict] = field(default_factory=dict)
 
 
 class Missions:
@@ -126,10 +126,10 @@ class Missions:
             pieces = self._grow(steps, floor, now)
             self._remember(conn, member_id, pieces, floor)
             stamps, seasons = self._keep(conn, member_id, self._stamps(found), self._seasons(found, steps, floor, now))
-            out = self._out(conn, pieces, found.rankings, now)
-            self._load_rankings(conn, found.rankings, stamps)
+            out = self._out(conn, pieces, found.topics, now)
+            self._load_topics(conn, found.topics, stamps)
             return {**out, "banned": False, "seasons": sorted(seasons.values(), key=lambda s: s["ends_at"], reverse=True),
-                    "stamps": sorted(({**found.rankings[r], **s} for r, s in stamps.items() if r in found.rankings),
+                    "stamps": sorted(({**found.topics[r], **s} for r, s in stamps.items() if r in found.topics),
                                      key=lambda s: s["last_vote"], reverse=True)}
 
     # ---- Lo que se guarda de los sellos ----
@@ -140,21 +140,21 @@ class Missions:
         """Los sellos de hoy más los que ya se vieron. Si la red de pruebas se
         reinicia, sus votos se borran (Store.forget_chain) y el sello se queda.
         Manda el de hoy, salvo el de una temporada cerrada que ahora diga menos."""
-        kept: dict[str, dict[str, dict]] = {"ranking": {}, "season": {}}
+        kept: dict[str, dict[str, dict]] = {"topic": {}, "season": {}}
         for r in conn.execute("SELECT kind, key, data FROM fan_seals WHERE member_id = %s", (member_id,)).fetchall():
             kept[r["kind"]][r["key"]] = r["data"]
-        ranking = {**kept["ranking"], **{str(k): s for k, s in stamps.items()}}
+        topic = {**kept["topic"], **{str(k): s for k, s in stamps.items()}}
         season = dict(kept["season"])
         for key, seal in seasons.items():
             if key not in season or seal["votes"] >= season[key]["votes"]:
                 season[key] = seal
-        new = [(member_id, kind, key, Jsonb(data)) for kind, all_ in (("ranking", ranking), ("season", season))
+        new = [(member_id, kind, key, Jsonb(data)) for kind, all_ in (("topic", topic), ("season", season))
                for key, data in all_.items() if kept[kind].get(key) != data]
         if new:
             with conn.cursor() as cur:
                 cur.executemany("INSERT INTO fan_seals (member_id, kind, key, data) VALUES (%s, %s, %s, %s) "
                                 "ON CONFLICT (member_id, kind, key) DO UPDATE SET data = excluded.data", new)
-        return {int(k): s for k, s in ranking.items()}, season
+        return {int(k): s for k, s in topic.items()}, season
 
     # ---- Leer ----
 
@@ -165,8 +165,8 @@ class Missions:
             "SELECT v.cast_at, v.kind, v.season_id, v.candidate_id, v.topic_id, "
             "       v.replaced_at IS NULL OR v.replaced_at > %(now)s AS in_force, "
             "       s.number AS season, s.starts_at, s.ends_at, "
-            "       c.id AS galaxy_id, r.slug::text AS ranking, r.title, c.slug::text AS community, "
-            "       c.name AS community_name, n.slug::text AS candidate, n.name AS candidate_name, "
+            "       c.id AS galaxy_id, r.slug::text AS topic, r.title, c.slug::text AS galaxy, "
+            "       c.name AS galaxy_name, n.slug::text AS candidate, n.name AS candidate_name, "
             # El tema: el ranking general, o él mismo si tiene dimensiones.
             "       CASE WHEN (r.main_topic_id IS NOT NULL AND r.dimension_id IS NOT NULL) OR EXISTS "
             "            (SELECT 1 FROM topics d WHERE d.main_topic_id = r.id AND d.dimension_id IS NOT NULL) THEN true ELSE false END AS bridge, "
@@ -199,9 +199,9 @@ class Missions:
         ).fetchall()
         found = _Votes(votes=rows)
         for v in rows:
-            found.rankings[v["topic_id"]] = {
-                "community": v["community"], "community_name": v["community_name"],
-                "ranking": v["ranking"], "title": v["title"]}
+            found.topics[v["topic_id"]] = {
+                "galaxy": v["galaxy"], "galaxy_name": v["galaxy_name"],
+                "topic": v["topic"], "title": v["title"]}
         return found
 
     # ---- Los pasos de cada pieza ----
@@ -213,9 +213,9 @@ class Missions:
         steps = {
             "evolve": self._votes_given(votes),
             "arrive": _first(votes, lambda v: v["topic_id"]),
-            "complete": self._communities_done(conn, votes),
+            "complete": self._galaxies_done(conn, votes),
             # El Gran Ranking no abre nada: su comunidad es la del sitio, no una galaxia.
-            "open": _first([v for v in votes if v["community"] != GENERAL_COMMUNITY], lambda v: v["galaxy_id"]),
+            "open": _first([v for v in votes if v["galaxy"] != SITE_GALAXY], lambda v: v["galaxy_id"]),
             "climb": self._with_boost((v["climbed_at"], v) for v in votes if v["climbed_at"]),
             "repair": self._with_boost((v["cast_at"], v) for v in votes if v["fewest"]),
             "build": _first([v for v in votes if v["bridge"]], lambda v: v["topic_id"]),
@@ -225,7 +225,7 @@ class Missions:
             "fill": _days(activity, lambda t: t.isocalendar()[:2]),
             "cook": self._party_days(conn, activity),
         }
-        self._name_rankings(conn, found, steps)
+        self._name_topics(conn, found, steps)
         return steps
 
     def _weight(self, vote: dict) -> int:
@@ -253,7 +253,7 @@ class Missions:
                 steps.append(Step(at, extra, v["topic_id"]))
         return steps
 
-    def _communities_done(self, conn: Connection, votes: list[dict]) -> list[Step]:
+    def _galaxies_done(self, conn: Connection, votes: list[dict]) -> list[Step]:
         """Comunidades donde el fan ya votó en todo lo que se votaba en ese
         momento. Un ranking que se abra después no la descompleta."""
         ids = list({v["galaxy_id"] for v in votes})
@@ -269,19 +269,19 @@ class Missions:
         done: set[int] = set()
         steps = []
         for v in votes:
-            community, at = v["galaxy_id"], v["cast_at"]
-            mine = voted.setdefault(community, set())
+            galaxy, at = v["galaxy_id"], v["cast_at"]
+            mine = voted.setdefault(galaxy, set())
             mine.add(v["topic_id"])
-            if community in done:
+            if galaxy in done:
                 continue
             on = {w["id"] for w in windows
-                  if w["galaxy_id"] == community and w["starts_at"] <= at
+                  if w["galaxy_id"] == galaxy and w["starts_at"] <= at
                   and (w["ends_at"] is None or at < w["ends_at"])
                   and (w["archived_at"] is None or w["archived_at"] > at)
                   and w["born"] is not None and w["born"] <= at}
             # Una comunidad de un solo ranking no es una colección.
             if len(on) > 1 and on <= mine:
-                done.add(community)
+                done.add(galaxy)
                 steps.append(Step(at, 1, v["topic_id"]))
         return steps
 
@@ -381,18 +381,18 @@ class Missions:
         parties = self._parties(conn) if activity else []
         return _days([t for t in activity if any(a <= t < b for a, b in parties)], lambda t: t.date())
 
-    def _name_rankings(self, conn: Connection, found: _Votes, steps: dict[str, list[Step]]) -> None:
+    def _name_topics(self, conn: Connection, found: _Votes, steps: dict[str, list[Step]]) -> None:
         """Los rankings del foro donde el fan no ha votado también se nombran."""
-        missing = {s.ranking for some in steps.values() for s in some if s.ranking} - set(found.rankings)
-        self._load_rankings(conn, found.rankings, missing)
+        missing = {s.topic for some in steps.values() for s in some if s.topic} - set(found.topics)
+        self._load_topics(conn, found.topics, missing)
 
     @staticmethod
-    def _load_rankings(conn: Connection, into: dict[int, dict], ids: Iterable[int]) -> None:
+    def _load_topics(conn: Connection, into: dict[int, dict], ids: Iterable[int]) -> None:
         ids = [i for i in ids if i not in into]
         if not ids:
             return
         for r in conn.execute(
-            "SELECT r.id, c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, r.title "
+            "SELECT r.id, c.slug::text AS galaxy, c.name AS galaxy_name, r.slug::text AS topic, r.title "
             "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id WHERE r.id = ANY(%s)", (ids,),
         ).fetchall():
             into[r.pop("id")] = r
@@ -421,7 +421,7 @@ class Missions:
                 for n, need in enumerate(piece["stages"], start=1):
                     if len(credits) >= need:
                         c = credits[need - 1]
-                        reached[n] = {"at": max(c.at, opened), "ranking": c.ranking}
+                        reached[n] = {"at": max(c.at, opened), "topic": c.topic}
                 for n, r in kept.items():
                     # Lo ya visto manda: ni se quita ni cambia de fecha.
                     reached[n] = r
@@ -439,12 +439,12 @@ class Missions:
         out: dict[str, dict[int, dict]] = {}
         for r in conn.execute("SELECT piece, stage, reached_at, topic_id FROM fan_stages WHERE member_id = %s",
                               (member_id,)).fetchall():
-            out.setdefault(r["piece"], {})[r["stage"]] = {"at": r["reached_at"], "ranking": r["topic_id"]}
+            out.setdefault(r["piece"], {})[r["stage"]] = {"at": r["reached_at"], "topic": r["topic_id"]}
         return out
 
     def _remember(self, conn: Connection, member_id: int, pieces: dict[str, dict],
                   floor: dict[str, dict[int, dict]]) -> None:
-        new = [(member_id, p["piece"], n, r["at"], r["ranking"]) for p in pieces.values()
+        new = [(member_id, p["piece"], n, r["at"], r["topic"]) for p in pieces.values()
                for n, r in p["reached"].items() if n not in floor.get(p["piece"], {})]
         if new:
             with conn.cursor() as cur:
@@ -481,16 +481,16 @@ class Missions:
             out[_iso(ends_at)] = {
                 "season": max(set(numbers), key=lambda n: (numbers.count(n), n)),
                 "closed": ends_at.astimezone(timezone.utc).date().isoformat(), "ends_at": _iso(ends_at),
-                "rankings": len({v["topic_id"] for v in votes}), "votes": len(votes),
+                "topics": len({v["topic_id"] for v in votes}), "votes": len(votes),
                 "shelf": {p["piece"]: p["stage"] for p in pieces.values()},
             }
         return out
 
     # ---- Lo que sale ----
 
-    def _out(self, conn: Connection, pieces: dict[str, dict], rankings: dict[int, dict], now: datetime) -> dict:
-        self._load_rankings(conn, rankings, {r["ranking"] for p in pieces.values()
-                                             for r in p["reached"].values() if r["ranking"]})
+    def _out(self, conn: Connection, pieces: dict[str, dict], topics: dict[int, dict], now: datetime) -> dict:
+        self._load_topics(conn, topics, {r["topic"] for p in pieces.values()
+                                         for r in p["reached"].values() if r["topic"]})
         out = []
         for rule in self.rules["pieces"]:
             p = pieces.get(rule["id"])
@@ -504,7 +504,7 @@ class Missions:
                 **p,
                 "next": None if following is None or p["state"] != "open" else
                 {"stage": p["stage"] + 1, "at": following, "missing": max(0, following - p["steps"])},
-                "reached": [{"stage": n, "at": _iso(r["at"]), "ranking": rankings.get(r["ranking"])}
+                "reached": [{"stage": n, "at": _iso(r["at"]), "topic": topics.get(r["topic"])}
                             for n, r in p["reached"].items()],
             })
         party = next(((a, b) for a, b in self._parties(conn) if b > now), None)

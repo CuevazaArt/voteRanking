@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  describeRanking,
+  describeTopic,
   displayName,
   duration,
   fold,
@@ -130,60 +130,60 @@ test("búsqueda sin la API, con las mismas reglas que /search", () => {
   const rows = standings(members, [{ candidate: "merlin", wallet: "a", at: 1 }]);
   const catalog: CatalogForSearch = {
     nodes: [
-      { kind: "comunidad", slug: "wizards", name: "Magos" },
+      { kind: "galaxy", slug: "wizards", name: "Magos" },
       { kind: "dimension", slug: "charisma", name: "Carisma" },
-      { kind: "categoria", slug: "fantasy", name: "Fantasía" },
-      ...members.map((m) => ({ kind: "candidato", slug: m.slug, name: m.name ?? m.slug })),
+      { kind: "category", slug: "fantasy", name: "Fantasía" },
+      ...members.map((m) => ({ kind: "candidate", slug: m.slug, name: m.name ?? m.slug })),
     ],
-    rankings: [
-      { community: "wizards", community_name: "Magos", ranking: "most-charismatic", title: "¿Más carisma?",
-        dimension: "charisma", dimension_name: "Carisma", general: "most-powerful",
+    topics: [
+      { galaxy: "wizards", galaxy_name: "Magos", topic: "most-charismatic", title: "¿Más carisma?",
+        dimension: "charisma", dimension_name: "Carisma", main: "most-powerful",
         candidates: ["merlin", "gandalf"], rows },
-      { community: "wizards", community_name: "Magos", ranking: "most-powerful", title: "¿Qué mago es el más poderoso?",
+      { galaxy: "wizards", galaxy_name: "Magos", topic: "most-powerful", title: "¿Qué mago es el más poderoso?",
         candidates: ["merlin", "gandalf", "dumbledore"], rows },
     ],
-    edges: [["pertenece-a", "fantasy", "wizards"], ["pertenece-a", "dumbledore", "fantasy"]],
+    edges: [["belongs-to", "fantasy", "wizards"], ["belongs-to", "dumbledore", "fantasy"]],
   };
   const merlin = searchCatalog(catalog, "MERLIN");
   assert.deepEqual(merlin.candidates.map((c) => c.slug), ["merlin"]);
-  assert.deepEqual(merlin.candidates[0].rankings.map((r) => [r.ranking, r.position]), [
+  assert.deepEqual(merlin.candidates[0].topics.map((r) => [r.topic, r.position]), [
     ["most-powerful", 1], ["most-charismatic", 1],
   ]);
-  // El general antes que sus dimensiones.
-  assert.deepEqual(searchCatalog(catalog, "wizards").rankings.map((r) => r.ranking), [
+  // El principal antes que sus dimensiones.
+  assert.deepEqual(searchCatalog(catalog, "wizards").topics.map((r) => r.topic), [
     "most-powerful", "most-charismatic",
   ]);
   const carisma = searchCatalog(catalog, "charisma");
-  assert.deepEqual(carisma.nodes.map((n) => [n.slug, n.rankings]), [["charisma", 1]]);
-  // Una categoría cuenta los rankings donde compite lo que hay dentro (defecto M2).
-  assert.deepEqual(searchCatalog(catalog, "fantasy").nodes.map((n) => [n.slug, n.rankings]), [["fantasy", 1]]);
-  assert.deepEqual(searchCatalog(catalog, "  ").rankings, []);
+  assert.deepEqual(carisma.nodes.map((n) => [n.slug, n.topics]), [["charisma", 1]]);
+  // Una categoría cuenta los temas donde compite lo que hay dentro (defecto M2).
+  assert.deepEqual(searchCatalog(catalog, "fantasy").nodes.map((n) => [n.slug, n.topics]), [["fantasy", 1]]);
+  assert.deepEqual(searchCatalog(catalog, "  ").topics, []);
   assert.deepEqual(searchCatalog(catalog, "zzz").candidates, []);
 });
 
 test("resumen para lectores de pantalla", () => {
   const rows = standings(members, [{ candidate: "gandalf", wallet: "a", at: 1 }]);
   assert.equal(
-    describeRanking(rows, "today", ES.ranking.resumen),
+    describeTopic(rows, "today", ES.topic.resumen),
     "1 voto en la temporada. 1º Gandalf con 1 voto; 2º Merlín con 0 votos; 3º Dumbledore con 0 votos.",
   );
-  assert.match(describeRanking(standings(members, []), "alltime", ES.ranking.resumen), /Nadie ha votado en el histórico/);
+  assert.match(describeTopic(standings(members, []), "alltime", ES.topic.resumen), /Nadie ha votado en el histórico/);
 });
 
-test("el eje general del radar se nombra en el idioma de la página", () => {
+test("el eje principal del radar se nombra en el idioma de la página", () => {
   const radar = {
     view: "today" as const,
     axes: [
-      { ranking: "greatest-of-all-time", title: "¿Quién es el mejor?", dimension: null, label: "General", total: 2 },
-      { ranking: "fastest", title: "¿Quién es el más veloz?", dimension: "speed", label: "Velocidad", total: 0 },
+      { topic: "greatest-of-all-time", title: "¿Quién es el mejor?", dimension: null, label: "General", total: 2 },
+      { topic: "fastest", title: "¿Quién es el más veloz?", dimension: "speed", label: "Velocidad", total: 0 },
     ],
     candidates: [{ candidate: "senna", values: [100, 0], positions: [1, null] }],
   };
-  const enIngles = radarEnIdioma(radar, EN.ranking.general);
-  // Solo cambia el nombre del eje general; las dimensiones son contenido de la base.
+  const enIngles = radarEnIdioma(radar, EN.topic.main);
+  // Solo cambia el nombre del eje principal; las dimensiones son contenido de la base.
   assert.deepEqual(enIngles.axes.map((eje) => eje.label), ["Main", "Velocidad"]);
   assert.deepEqual(enIngles.candidates, radar.candidates);
-  assert.deepEqual(radarEnIdioma(radar, ES.ranking.general).axes.map((eje) => eje.label), ["Principal", "Velocidad"]);
+  assert.deepEqual(radarEnIdioma(radar, ES.topic.main).axes.map((eje) => eje.label), ["Principal", "Velocidad"]);
   // No toca el radar que recibió.
   assert.equal(radar.axes[0].label, "General");
 });

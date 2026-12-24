@@ -5,12 +5,12 @@ import { pretty, type TimelineVote } from "@/lib/api";
 import { GRAFICA } from "@/lib/verbena";
 import { useTextos } from "./Idioma";
 
-// Línea de tiempo: cada punto es un voto; cada fila, un ranking; el color, el candidato.
+// Línea de tiempo: cada punto es un voto; cada fila, un tema; el color, el candidato.
 export default function TimelineChart({ votes }: { votes: TimelineVote[] }) {
   const t = useTextos();
   // Sin votos no hay nada que pintar: en vez de un marco vacío, se dice.
   if (!votes.length) return <p className="chart-empty">{t.portada.pulso.vacio}</p>;
-  const rows = [...new Set(votes.map((v) => `${v.community} · ${v.ranking}`))];
+  const rows = [...new Set(votes.map((v) => `${v.galaxy} · ${v.topic}`))];
   const candidates = [...new Set(votes.map((v) => v.candidate))];
   const series = candidates.map((cand) => ({
     name: pretty(cand),
@@ -19,7 +19,7 @@ export default function TimelineChart({ votes }: { votes: TimelineVote[] }) {
     itemStyle: { color: colorFor(cand), opacity: 0.85 },
     data: votes
       .filter((v) => v.candidate === cand)
-      .map((v) => [v.close_time * 1000, `${v.community} · ${v.ranking}`]),
+      .map((v) => [v.close_time * 1000, `${v.galaxy} · ${v.topic}`]),
   }));
   const option = {
     backgroundColor: "transparent",

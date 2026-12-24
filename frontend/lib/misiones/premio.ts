@@ -5,7 +5,7 @@
 // Nunca dice "no ganaste": si ninguna pieza subió de etapa, enseña la que
 // quedó más cerca de crecer.
 import { esLaUltima } from "./dibujos.ts";
-import { laMasCercana, pistaDe, type IdDePieza, type Misiones, type Pieza, type Pista, type SelloDeRanking } from "./index.ts";
+import { laMasCercana, pistaDe, type IdDePieza, type Misiones, type Pieza, type Pista, type SelloDeTema } from "./index.ts";
 
 /** Una pieza que subió de etapa con este voto. */
 export type Subida = { piece: IdDePieza; de: number; a: number; next: Pieza["next"] };
@@ -17,8 +17,8 @@ export type Premio = {
   /** Cuántas subieron en total, por si fueron más de tres. */
   cuantas: number;
   avance: Avance | null;
-  /** El sello del ranking, si este fue su primer voto ahí. */
-  sello: SelloDeRanking | null;
+  /** El sello del tema, si este fue su primer voto ahí. */
+  sello: SelloDeTema | null;
   /** Alguna pieza llegó a su última etapa: la celebración sube de nivel. */
   completo: boolean;
 };
@@ -33,7 +33,7 @@ const RECIENTE = 10 * 60_000;
  * (`desde`: cuándo se firmó el voto).
  */
 export function premioDelVoto(
-  antes: Misiones | null, despues: Misiones, donde: { community: string; ranking: string }, desde = Date.now(),
+  antes: Misiones | null, despues: Misiones, donde: { galaxy: string; topic: string }, desde = Date.now(),
 ): Premio {
   if (despues.banned) return { subieron: [], cuantas: 0, avance: null, sello: null, completo: false };
   const previa = new Map((antes?.pieces ?? []).map((p) => [p.piece, p]));
@@ -56,7 +56,7 @@ export function premioDelVoto(
     if (p?.next) avance = { piece: p.piece, stage: p.stage, next: p.next, antes: previa.get(p.piece)?.steps ?? p.steps, ahora: p.steps };
   }
 
-  const aqui = (s: SelloDeRanking) => s.community === donde.community && s.ranking === donde.ranking;
+  const aqui = (s: SelloDeTema) => s.galaxy === donde.galaxy && s.topic === donde.topic;
   const nuevo = despues.stamps.find(aqui) ?? null;
   const sello = nuevo && (antes ? !antes.stamps.some(aqui) : nuevo.votes === 1 && Date.parse(nuevo.first_vote) >= desde - RECIENTE) ? nuevo : null;
 

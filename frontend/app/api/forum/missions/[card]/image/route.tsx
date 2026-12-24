@@ -5,7 +5,7 @@ import { TarjetaDeEstanteria, TarjetaDePieza } from "@/components/TarjetaDeMisio
 import { textos } from "@/lib/i18n";
 import { rellenar } from "@/lib/i18n/rico";
 import { cargarLetras } from "@/lib/letrasDeImagen";
-import { esPieza, PIEZAS, rankingDe, terminada, type Misiones } from "@/lib/misiones";
+import { esPieza, PIEZAS, temaDe, terminada, type Misiones } from "@/lib/misiones";
 import type { Member } from "@/lib/forum";
 import { shortAddress } from "@/lib/vote";
 import { recortar, sitioALaVista } from "@/lib/vistaPrevia";
@@ -42,8 +42,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ card
   const todos = textos(lang);
   const t = todos.misiones;
   const [yo, datos] = await Promise.all([
-    pedir<{ member: Member | null }>("/foro/yo", token),
-    pedir<Misiones>(`/foro/cuenta/misiones?lang=${encodeURIComponent(lang ?? "en")}`, token),
+    pedir<{ member: Member | null }>("/jury-room/me", token),
+    pedir<Misiones>(`/jury-room/account/missions?lang=${encodeURIComponent(lang ?? "en")}`, token),
   ]);
   if (!yo?.member) return nada(401);
   if (!datos || datos.banned) return nada(404);
@@ -56,7 +56,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ card
     const sello = datos.seasons.find((s) => s.closed === req.nextUrl.searchParams.get("season"));
     if (!sello) return nada(404);
     const [titulo, temporada] = [t.temporadas.miEstanteria, t.temporadas.sello(sello.season)];
-    const resumen = t.temporadas.detalle(sello.rankings, sello.votes);
+    const resumen = t.temporadas.detalle(sello.topics, sello.votes);
     return dibujar(
       <TarjetaDeEstanteria
         titulo={titulo} temporada={temporada} resumen={resumen} dueno={dueno} pregunta={pregunta}
@@ -69,14 +69,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ card
   const { nombre, objeto } = t.piezas[pieza.piece];
   // Sin decir cuántas etapas tiene la pieza ni cómo se llama la que sigue: eso es secreto.
   const letrero = terminada(pieza) ? t.pieza.completa : t.pieza.forma(pieza.stage);
-  // Con el voto oculto la tarjeta no dice en qué ranking votó.
-  const titulo = yo.member.votes_hidden ? null : rankingDe(pieza)?.title ?? null;
-  const ranking = titulo && rellenar(t.pieza.crecioCon, { ranking: recortar(titulo, 90) });
+  // Con el voto oculto la tarjeta no dice en qué tema votó.
+  const titulo = yo.member.votes_hidden ? null : temaDe(pieza)?.title ?? null;
+  const topic = titulo && rellenar(t.pieza.crecioCon, { topic: recortar(titulo, 90) });
   return dibujar(
     <TarjetaDePieza
-      pieza={pieza.piece} etapa={pieza.stage} nombre={nombre} objeto={objeto} letrero={letrero} ranking={ranking}
+      pieza={pieza.piece} etapa={pieza.stage} nombre={nombre} objeto={objeto} letrero={letrero} topic={topic}
       dueno={dueno} pregunta={pregunta}
-    />, [fijos, objeto, letrero].join(""), [nombre, ranking ?? "", "voteRanking · ", sitioALaVista()].join(""));
+    />, [fijos, objeto, letrero].join(""), [nombre, topic ?? "", "voteRanking · ", sitioALaVista()].join(""));
 }
 
 async function dibujar(tarjeta: React.ReactElement, gruesas: string, medias: string) {

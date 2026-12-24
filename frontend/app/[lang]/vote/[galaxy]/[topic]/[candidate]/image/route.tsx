@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { fetchRanking, fetchRankingInfo } from "@/lib/api";
+import { fetchRanking, fetchTopicInfo } from "@/lib/api";
 import { displayName } from "@/lib/explorer";
 import { textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
@@ -7,19 +7,19 @@ import { withPlaces } from "@/lib/places";
 import { sitioALaVista } from "@/lib/vistaPrevia";
 import { PAPELES, VERBENA } from "@/lib/verbena";
 
-type Params = Promise<{ lang: string; community: string; ranking: string; candidate: string }>;
+type Params = Promise<{ lang: string; galaxy: string; topic: string; candidate: string }>;
 
 // Ocho banderines de fiesta, con los colores de la identidad: los de la base (docs/DISFRACES.md).
 const PAPER = [...PAPELES.slice(0, 5), ...PAPELES.slice(0, 3)];
 
 // La imagen "Voté por X" (docs/DISENO.md, sección 8), de 1200 × 630 para que
 // se vea bien al pegar el enlace en redes y mensajeros. Lleva una hilera de
-// papel picado, el nombre grande y el título del ranking, en el idioma de la ruta.
+// papel picado, el nombre grande y el título del tema, en el idioma de la ruta.
 export async function GET(_request: Request, { params }: { params: Params }) {
-  const { lang, community, ranking, candidate } = await params;
+  const { lang, galaxy, topic, candidate } = await params;
   const t = textos(lang).compartido;
   const [info, rows] = await Promise.all([
-    fetchRankingInfo(community, ranking, lang), fetchRanking(community, ranking, "today", undefined, lang),
+    fetchTopicInfo(galaxy, topic, lang), fetchRanking(galaxy, topic, "today", undefined, lang),
   ]);
   const row = withPlaces(rows.data).find((r) => r.candidate === candidate);
   if (!info.data || !row) return new Response(t.noExiste, { status: 404 });

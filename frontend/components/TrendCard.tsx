@@ -7,17 +7,17 @@ import type { Trend } from "@/lib/types";
 import { Enlace, useTextos } from "./Idioma";
 
 
-// Una tendencia de la portada: el ranking, su podio actual y quién sube.
+// Una tendencia de la portada: el tema, su podio actual y quién sube.
 export default function TrendCard({ trend, rank }: { trend: Trend; rank: number }) {
   const t = useTextos();
   const T = t.portada.tendencias;
-  const href = `/r/${encodeURIComponent(trend.community)}/${encodeURIComponent(trend.ranking)}`;
+  const href = `/r/${encodeURIComponent(trend.galaxy)}/${encodeURIComponent(trend.topic)}`;
   const top = Math.max(1, ...trend.podium.map((p) => p.votes));
   return (
-    <article className="trend" style={{ "--accent": colorFor(trend.community) } as CSSProperties}>
+    <article className="trend" style={{ "--accent": colorFor(trend.galaxy) } as CSSProperties}>
       <p className="eyebrow">
         <span aria-hidden="true">#{rank} </span>
-        {trend.community_name ?? trend.community}
+        {trend.galaxy_name ?? trend.galaxy}
         {trend.dimension_name ? ` · ${trend.dimension_name}` : ""}
       </p>
       <h3>

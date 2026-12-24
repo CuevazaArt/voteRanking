@@ -9,22 +9,22 @@ import { useZonaLocal } from "@/components/Fecha";
 import { useWallet } from "@/components/WalletProvider";
 import { fechaOficial } from "@/lib/fechas";
 import {
-  anchorTransaction, can, checkLength, LIMITS, roundSentence, roundTimeline, SLUG, sortNominations,
-  suggestSlug, type Cycle, type Nomination, type Round,
+  anchorTransaction, can, checkLength, LIMITS, roundSentence, roundTimeline, SLUG, sortProposals,
+  suggestSlug, type Cycle, type Proposal, type Round,
 } from "@/lib/forum";
 import type { SignPrompt } from "@/lib/wallets";
 
-// El ciclo de vida de un ranking: la cinta de la ronda (postular, curar,
+// El ciclo de vida de un tema: la cinta de la ronda (postular, curar,
 // lista final), las postulaciones con sus apoyos y, para el equipo, la
 // curación, el cierre de la lista y su huella en XRPL.
-export default function RankingCycle({ community, ranking }: { community: string; ranking: string }) {
+export default function TopicCycle({ galaxy, topic }: { galaxy: string; topic: string }) {
   const { member, available, ready } = useForum();
   const todos = useTextos();
   const t = todos.ciclo;
   const [cycle, setCycle] = useState<Cycle | null>(null);
   const [now, setNow] = useState(0);
   const zona = useZonaLocal();
-  const path = `rankings/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}`;
+  const path = `topics/${encodeURIComponent(topic)}`;
 
   const load = useCallback(async () => {
     try {
@@ -40,7 +40,7 @@ export default function RankingCycle({ community, ranking }: { community: string
   if (!ready || !available || !cycle) return null;
   const round = cycle.current_round;
   const last = cycle.rounds.filter((r) => r.list_closed_at).at(-1);
-  const nominations = sortNominations(cycle.nominations);
+  const proposals = sortProposals(cycle.proposals);
 
   return (
     <section className="card cycle" id="ciclo" aria-labelledby="ciclo-titulo">
@@ -53,16 +53,16 @@ export default function RankingCycle({ community, ranking }: { community: string
       {round && round.phase !== "upcoming" && (
         <>
           <h3>{t.postulaciones}</h3>
-          {nominations.length === 0 ? (
-            <p className="note">{t.nadie} {round.phase === "nomination" ? t.primera : ""}</p>
+          {proposals.length === 0 ? (
+            <p className="note">{t.nadie} {round.phase === "proposal" ? t.primera : ""}</p>
           ) : (
-            <ol className="nominations">
-              {nominations.map((n) => (
-                <NominationRow key={n.id} n={n} round={round} all={nominations} onChange={load} />
+            <ol className="proposals">
+              {proposals.map((n) => (
+                <ProposalRow key={n.id} n={n} round={round} all={proposals} onChange={load} />
               ))}
             </ol>
           )}
-          {round.phase === "nomination" && (member ? <Nominate path={path} sobre={{ community, ranking }} onDone={load} /> : <ForumDoor para="postular" />)}
+          {round.phase === "proposal" && (member ? <Propose path={path} sobre={{ galaxy, topic }} onDone={load} /> : <ForumDoor para="postular" />)}
         </>
       )}
 
@@ -70,7 +70,7 @@ export default function RankingCycle({ community, ranking }: { community: string
       {last && <ListProof round={last} path={path} onDone={load} />}
 
       {round && <p className="note">
-        {t.nota(todos.ranking.estado[cycle.ranking.stage], cycle.rules.nomination_days, cycle.rules.curation_days)}
+        {t.nota(todos.topic.estado[cycle.topic.stage], cycle.rules.proposal_days, cycle.rules.curation_days)}
       </p>}
     </section>
   );
@@ -90,7 +90,7 @@ function Ribbon({ round, now }: { round: Round; now: number }) {
         {line.segments.map((s) => (
           <div key={s.phase} className={`ribbon-seg seg-${s.phase}${round.phase === s.phase ? " is-now" : ""}`}
                style={{ flexGrow: s.share } as CSSProperties}>
-            <span className="ribbon-label">{s.phase === "nomination" ? t.postular : t.curar}</span>
+            <span className="ribbon-label">{s.phase === "proposal" ? t.postular : t.curar}</span>
             <span className="ribbon-dates">{t.hasta(fechaOficial(s.end, todos, { zona, estilo: "corto" }))}</span>
           </div>
         ))}
@@ -105,19 +105,19 @@ function Ribbon({ round, now }: { round: Round; now: number }) {
   );
 }
 
-function NominationRow({ n, round, all, onChange }: { n: Nomination; round: Round; all: Nomination[]; onChange: () => void }) {
+function ProposalRow({ n, round, all, onChange }: { n: Proposal; round: Round; all: Proposal[]; onChange: () => void }) {
   const { member } = useForum();
   const todos = useTextos().ciclo;
   const t = todos.fila;
   const decir = useDecir();
   const [problem, setProblem] = useState("");
   const open = !round.list_closed_at && (n.status === "pending" || n.status === "approved");
-  const mine = member?.address === n.nominated_by;
+  const mine = member?.address === n.proposed_by;
 
   async function toggle() {
     setProblem("");
     try {
-      await forumApi(`nominations/${n.id}/support`, { method: "POST", body: { on: !n.supported } });
+      await forumApi(`proposals/${n.id}/support`, { method: "POST", body: { on: !n.supported } });
       onChange();
     } catch (err) {
       setProblem(decir(err));
@@ -127,7 +127,7 @@ function NominationRow({ n, round, all, onChange }: { n: Nomination; round: Roun
   async function withdraw() {
     if (!window.confirm(t.confirmarRetiro(n.name || t.oculta))) return;
     try {
-      await forumApi(`nominations/${n.id}/withdraw`, { method: "POST", body: {} });
+      await forumApi(`proposals/${n.id}/withdraw`, { method: "POST", body: {} });
       onChange();
     } catch (err) {
       setProblem(decir(err));
@@ -135,17 +135,17 @@ function NominationRow({ n, round, all, onChange }: { n: Nomination; round: Roun
   }
 
   return (
-    <li className={`nomination status-${n.status}`}>
-      <div className="nomination-main">
+    <li className={`proposal status-${n.status}`}>
+      <div className="proposal-main">
         {n.hidden && !n.name ? (
           // Su hilo está oculto por moderación: el público no ve el nombre ni el hilo.
-          <span className="nomination-name">{t.oculta}</span>
+          <span className="proposal-name">{t.oculta}</span>
         ) : (
-          <Enlace href={`/forum/thread/${n.thread_id}`} className="nomination-name">{n.name}</Enlace>
+          <Enlace href={`/forum/thread/${n.thread_id}`} className="proposal-name">{n.name}</Enlace>
         )}
         {n.hidden && n.name && <span className="note">{t.oculta}</span>}
-        <span className="nomination-status">{todos.estados[n.status]}</span>
-        <span className="nomination-supports">{t.apoyos(n.supports)}</span>
+        <span className="proposal-status">{todos.estados[n.status]}</span>
+        <span className="proposal-supports">{t.apoyos(n.supports)}</span>
         {member && open && (
           <button type="button" className={n.supported ? "secondary" : ""} aria-pressed={n.supported} onClick={toggle}>
             {n.supported ? t.apoyas : t.apoyar}<span className="sr-only"> ({n.name || t.oculta})</span>
@@ -165,7 +165,7 @@ function NominationRow({ n, round, all, onChange }: { n: Nomination; round: Roun
   );
 }
 
-function Curate({ n, others, onDone }: { n: Nomination; others: Nomination[]; onDone: () => void }) {
+function Curate({ n, others, onDone }: { n: Proposal; others: Proposal[]; onDone: () => void }) {
   const todos = useTextos();
   const t = todos.ciclo.curar;
   const decir = useDecir();
@@ -186,7 +186,7 @@ function Curate({ n, others, onDone }: { n: Nomination; others: Nomination[]; on
     setProblem(check);
     if (check) return;
     try {
-      await forumApi(`nominations/${n.id}/decision`, {
+      await forumApi(`proposals/${n.id}/decision`, {
         method: "POST", body: { decision, reason, slug: decision === "approve" ? slug : null, merge_into: decision === "merge" ? target : null },
       });
       setDecision("");
@@ -232,7 +232,7 @@ function Curate({ n, others, onDone }: { n: Nomination; others: Nomination[]; on
   );
 }
 
-function Nominate({ path, sobre, onDone }: { path: string; sobre: { community: string; ranking: string }; onDone: () => void }) {
+function Propose({ path, sobre, onDone }: { path: string; sobre: { galaxy: string; topic: string }; onDone: () => void }) {
   const router = useRouter();
   const ruta = useRuta();
   const todos = useTextos();
@@ -245,7 +245,7 @@ function Nominate({ path, sobre, onDone }: { path: string; sobre: { community: s
   const [busy, setBusy] = useState(false);
 
   async function publicar(texto: { title: string; text: string }): Promise<number> {
-    const created = await forumApi<{ thread_id: number }>(`${path}/nominations`, {
+    const created = await forumApi<{ thread_id: number }>(`${path}/proposals`, {
       method: "POST", body: { name: texto.title, description: texto.text, lang: idioma },
     });
     setName("");

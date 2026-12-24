@@ -22,7 +22,7 @@ AUTHOR = "rAutoraXXXXXXXXXXXXXXXXXXXXXXXX"
 FANS = [f"rLectora{n}XXXXXXXXXXXXXXXXXXXXXXX"[:30] for n in "ABCDE"]
 FARMER = "rGranjeroQueFondeaXXXXXXXXXX"
 FAUCET = "rGrifoDeTestnetXXXXXXXXXXXXXX"
-MERLIN = {"community": "wizards", "ranking": "most-powerful", "candidate": "merlin"}
+MERLIN = {"topic": "most-powerful", "candidate": "merlin"}
 
 
 @pytest.fixture
@@ -44,7 +44,7 @@ def mod(forum):
 @pytest.fixture
 def post(forum, magos):
     """El comentario de otra persona en el ranking."""
-    return forum.comment(enter(forum, AUTHOR), *magos, "Un comentario cualquiera")["id"]
+    return forum.comment(enter(forum, AUTHOR), magos[1], "Un comentario cualquiera")["id"]
 
 
 def rows(pool) -> list[dict]:
@@ -89,7 +89,7 @@ def test_signed_out_keeps_a_daily_print_never_the_address(quick, magos, pool):
 
 def test_signed_in_keeps_the_wallet_and_no_print(quick, forum, magos, pool):
     fan = enter(forum, FANS[0])
-    quick.send(fan, "ranking", community="wizards", ranking="most-powerful", visitor="203.0.113.7")
+    quick.send(fan, "topic", topic="most-powerful", visitor="203.0.113.7")
     (row,) = rows(pool)
     assert (row["member_id"], row["visitor_hash"]) == (fan["id"], None)
 
@@ -106,8 +106,8 @@ def test_it_counts_people_not_taps(quick, forum, magos, post, pool, mod):
 
 def test_what_does_not_exist_is_not_reported(quick, forum, magos, post, pool):
     fails("not_found", lambda: quick.send(None, "post", 999, visitor="1.1.1.1"))
-    fails("not_found", lambda: quick.send(None, "candidate", community="wizards", ranking="most-powerful", candidate="nadie"))
-    fails("not_found", lambda: quick.send(None, "ranking", community="wizards", ranking="'; DROP"))
+    fails("not_found", lambda: quick.send(None, "candidate", topic="most-powerful", candidate="nadie"))
+    fails("not_found", lambda: quick.send(None, "topic", topic="'; DROP"))
     # La sección de comentarios entera no: cada comentario por separado.
     with pool.connection() as conn:
         section = conn.execute("SELECT thread_id FROM forum_posts WHERE id = %s", (post,)).fetchone()["thread_id"]
@@ -151,7 +151,7 @@ def test_it_is_a_signal_and_hides_nothing(quick, forum, magos, post, mod):
         quick.send(None, "post", post, visitor=f"198.51.100.{n}", now=NOW)
     for fan in FANS:
         quick.send(enter(forum, fan), "post", post, now=NOW)
-    (comment,) = forum.comments(*magos)["comments"]
+    (comment,) = forum.comments(magos[1])["comments"]
     assert comment["hidden"] is False and comment["body"]
     assert forum.queue(mod) == []  # tampoco suma a los reportes con motivo del foro
 
@@ -177,7 +177,7 @@ def test_associates_tell_a_problem_from_a_group_attack(quick, forum, magos, post
         quick.send(enter(forum, fan), "post", post, lang="en", page="/en/r/wizards/most-powerful", now=NOW)
     quick.send(None, "post", post, lang="ja", visitor="1.1.1.1", now=NOW)
     forum.report(enter(forum, FANS[4]), "post", post, "spam")
-    other = forum.comment(enter(forum, AUTHOR), *magos, "Otro comentario")["id"]
+    other = forum.comment(enter(forum, AUTHOR), magos[1], "Otro comentario")["id"]
     quick.send(None, "post", other, visitor="1.1.1.1", now=NOW)
 
     view = quick.overview(mod, NOW)
@@ -197,7 +197,7 @@ def test_a_fresh_spike_goes_first(quick, magos, post, mod):
         quick.send(None, "post", post, visitor=f"198.51.100.{n}", now=NOW - timedelta(days=3))
     quick.send(None, "candidate", **MERLIN, visitor="1.1.1.1", now=NOW - timedelta(minutes=5))
     first, second = quick.overview(mod, NOW)["targets"]
-    assert (first["kind"], first["title"], first["ranking"], first["last_hour"]) == ("candidate", "Merlin", "most-powerful", 1)
+    assert (first["kind"], first["title"], first["topic"], first["last_hour"]) == ("candidate", "Merlin", "most-powerful", 1)
     assert (second["people"], second["last_day"]) == (4, 0)
 
 
@@ -241,7 +241,7 @@ def test_the_reader_sweeps_when_it_saves_its_progress(pool, store, quick, magos,
 
 def test_closing_the_account_deletes_its_reports(quick, forum, magos, post, pool):
     fan = enter(forum, FANS[0])
-    forum.comment(fan, *magos, "Hola")  # con mensajes, la fila de la cuenta se queda
+    forum.comment(fan, magos[1], "Hola")  # con mensajes, la fila de la cuenta se queda
     quick.send(fan, "post", post)
     forum._close_account(fan, NOW)
     assert rows(pool) == []
@@ -251,23 +251,23 @@ def test_closing_the_account_deletes_its_reports(quick, forum, magos, post, pool
 
 def test_api_routes(store, magos, forum, quick, post, pool, mod):
     client = TestClient(create_app(store, forum=forum, quick_reports=quick))
-    assert client.get("/foro/yo").json()["quick_report"] is True
+    assert client.get("/jury-room/me").json()["quick_report"] is True
     body = {"kind": "candidate", **MERLIN, "page": "/en/r/wizards/most-powerful", "lang": "en"}
-    assert client.post("/foro/senales", json=body, headers={"x-vr-visitante": "203.0.113.7"}).json() == {"sent": True}
-    assert client.post("/foro/senales", json={"kind": "wallet", "id": 1}).status_code == 422
+    assert client.post("/jury-room/quick-reports", json=body, headers={"x-vr-visitante": "203.0.113.7"}).json() == {"sent": True}
+    assert client.post("/jury-room/quick-reports", json={"kind": "wallet", "id": 1}).status_code == 422
     with pool.connection() as conn:
         session = forum._open_session(conn, MOD, "wallet", datetime.now(timezone.utc))
     team = {"Authorization": f"Bearer {session['token']}"}
-    assert client.get("/foro/moderacion/senales").status_code == 401
-    (t,) = client.get("/foro/moderacion/senales", headers=team).json()["targets"]
-    assert client.post("/foro/moderacion/senales/revisar", json={"kind": t["kind"], "id": t["id"]},
+    assert client.get("/jury-room/moderation/signals").status_code == 401
+    (t,) = client.get("/jury-room/moderation/signals", headers=team).json()["targets"]
+    assert client.post("/jury-room/moderation/signals/review", json={"kind": t["kind"], "id": t["id"]},
                        headers=team).json() == {"reviewed": 1}
 
 
 def test_reports_and_visits_do_not_empty_the_read_cache(store, magos, forum, quick):
     """Si lo vaciaran, reportar sin parar haría que cada lectura llegara a la base."""
     client = TestClient(create_app(store, forum=forum, quick_reports=quick))
-    client.get("/rankings")
-    client.post("/foro/senales", json={"kind": "candidate", **MERLIN}, headers={"x-vr-visitante": "1.1.1.1"})
-    client.post("/foro/medicion", json={"visitor": "a" * 32, "events": [{"name": "page_view", "path": "/en"}]})
-    assert client.get("/rankings").headers["x-vr-cache"] == "hit"
+    client.get("/topics")
+    client.post("/jury-room/quick-reports", json={"kind": "candidate", **MERLIN}, headers={"x-vr-visitante": "1.1.1.1"})
+    client.post("/jury-room/measure", json={"visitor": "a" * 32, "events": [{"name": "page_view", "path": "/en"}]})
+    assert client.get("/topics").headers["x-vr-cache"] == "hit"

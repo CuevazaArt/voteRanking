@@ -128,12 +128,12 @@ export function ordenarHilos(hilos: readonly ThreadSummary[], orden: OrdenDeHilo
       : activo(a, b));
 }
 
-/** A dónde lleva la tarjeta de un hilo. Los comentarios de un ranking se leen
+/** A dónde lleva la tarjeta de un hilo. Los comentarios de un tema se leen
  * en su página, y el enlace baja hasta el que enseña la tarjeta. */
-export function direccionDelHilo(h: Pick<ThreadSummary, "id" | "kind" | "ranking" | "comment">): string {
-  if (h.kind !== "comments" || !h.ranking) return `/forum/thread/${h.id}`;
-  const { community, slug } = h.ranking;
-  return `/r/${encodeURIComponent(community)}/${encodeURIComponent(slug)}#${h.comment ? `comment-${h.comment}` : "comments"}`;
+export function direccionDelHilo(h: Pick<ThreadSummary, "id" | "kind" | "topic" | "comment">): string {
+  if (h.kind !== "comments" || !h.topic) return `/forum/thread/${h.id}`;
+  const { galaxy, slug } = h.topic;
+  return `/r/${encodeURIComponent(galaxy)}/${encodeURIComponent(slug)}#${h.comment ? `comment-${h.comment}` : "comments"}`;
 }
 
 /** Suma una página a la lista, sin repetir hilos. */
@@ -144,14 +144,14 @@ export function sumarHilos(actuales: readonly ThreadSummary[], llegan: readonly 
 
 export type TemaDelForo = { slug: string; nombre: string };
 
-/** Los temas (comunidades) de los hilos, por nombre, para el filtro. `nombrar`
+/** Los temas (galaxias) de los hilos, por nombre, para el filtro. `nombrar`
  * los escribe cuando el lector no manda su nombre. */
 export function temasDe(
   hilos: readonly ThreadSummary[], conocidos: readonly TemaDelForo[], nombrar: (slug: string) => string, localidad: string,
 ): TemaDelForo[] {
   const temas = new Map(conocidos.map((x) => [x.slug, x.nombre]));
-  for (const { ranking } of hilos) {
-    if (ranking) temas.set(ranking.community, ranking.community_name ?? temas.get(ranking.community) ?? nombrar(ranking.community));
+  for (const { topic } of hilos) {
+    if (topic) temas.set(topic.galaxy, topic.galaxy_name ?? temas.get(topic.galaxy) ?? nombrar(topic.galaxy));
   }
   return [...temas].map(([slug, nombre]) => ({ slug, nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre, localidad));
 }

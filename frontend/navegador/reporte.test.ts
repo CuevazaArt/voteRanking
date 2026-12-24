@@ -1,6 +1,6 @@
 // El reporte de un toque en un navegador de verdad (docs/REPORTE_RAPIDO.md). El
 // puente /api/forum contesta desde aquí, sin lector ni base: se revisa el botón
-// en un ranking, en sus comentarios y en un hilo, y la vista del equipo.
+// en un tema, en sus comentarios y en un hilo, y la vista del equipo.
 //
 // Con CAPTURAS=<carpeta> guarda además una imagen de cada pantalla.
 import { after, before, test } from "node:test";
@@ -30,7 +30,7 @@ const YO = "rFanDePruebaXXXXXXXXXXXXXXXXXXXXXX";
 const OTRA = "rOtraWalletXXXXXXXXXXXXXXXXXXXXXXX";
 const hace = (horas: number) => new Date(Date.now() - horas * 3_600_000).toISOString();
 
-// Un lector de mentira con un solo ranking: sin él la página sería de ejemplo, y
+// Un lector de mentira con un solo tema: sin él la página sería de ejemplo, y
 // lo de ejemplo no se reporta.
 const fila = (candidate: string, position: number, votes: number) => ({
   candidate, name: candidate[0].toUpperCase() + candidate.slice(1), position, rank: position, tied: false, votes,
@@ -38,15 +38,15 @@ const fila = (candidate: string, position: number, votes: number) => ({
 });
 const FILAS = [fila("merlin", 1, 41), fila("morgana", 2, 33), fila("circe", 3, 12)];
 const INFO = {
-  community: "wizards", community_name: "Wizards", ranking: "most-powerful", title: "Which wizard is the most powerful?",
-  description: "Books, legends, and myths.", status: "consolidated", general: null, dimension: null, dimension_name: null, dimensions: [],
+  galaxy: "wizards", galaxy_name: "Wizards", topic: "most-powerful", title: "Which wizard is the most powerful?",
+  description: "Books, legends, and myths.", status: "consolidated", main: null, dimension: null, dimension_name: null, dimensions: [],
   seasons: [{ number: 1, starts_at: hace(24 * 20), ends_at: hace(-24 * 60), snapshot_hash: null }],
-  cost_unit: 1000, max_paid_votes: 10, move_cooldown_seconds: 604800, price_scale: null, region: null, group: null, siblings: [],
+  cost_unit: 1000, max_paid_votes: 10, move_cooldown_seconds: 604800, price_scale: null, region: null, siblings: [],
 };
 function responder(camino: string): unknown {
-  if (camino === "/rankings/wizards/most-powerful") return FILAS;
-  if (camino === "/rankings/wizards/most-powerful/info") return INFO;
-  if (camino === "/rankings/wizards/most-powerful/history") return { season: 1, changes: [] };
+  if (camino === "/topics/most-powerful") return FILAS;
+  if (camino === "/topics/most-powerful/info") return INFO;
+  if (camino === "/topics/most-powerful/history") return { season: 1, changes: [] };
   return undefined;
 }
 
@@ -56,13 +56,13 @@ const comentario = (id: number, body: string, author: string) => ({
   backs: null, reactions: {}, reacted: [], support: 0,
 });
 const COMENTARIOS = {
-  ranking: { community: "wizards", slug: "most-powerful", title: INFO.title }, thread_id: 5, hidden: false, locked: false, open: true,
+  topic: { galaxy: "wizards", slug: "most-powerful", title: INFO.title }, thread_id: 5, hidden: false, locked: false, open: true,
   count: 2, comments: [comentario(2, "Merlin taught everyone else.", OTRA), comentario(1, "Circe, and it isn't close.", YO)],
   more: false, replies: true, max_length: 1000, candidates: [],
 };
 const HILO = {
   id: 7, kind: "discussion", lang: "en", title: "Merlin or Morgana?", author: OTRA, author_role: "fan", created_at: hace(9), last_post_at: hace(1),
-  post_count: 2, hidden: false, locked: false, ranking: null, nomination: null, candidates: [],
+  post_count: 2, hidden: false, locked: false, topic: null, proposal: null, candidates: [],
   posts: [comentario(1, "Who wins a duel?", OTRA), {
     ...comentario(2, "Morgana, by cunning.", OTRA),
     image: { id: 33, status: "published", url: "/icon.svg", width: 64, height: 64, alt: "Morgana with a raven" },
@@ -78,7 +78,7 @@ const SENALES = {
       wallets: [0, 1, 2, 3, 4].map((n) => ({ address: cartera(n), since: hace(300), sanctioned: n === 4 })), wallets_total: 5,
       origins: [{ funder: "rFondeaTodasXXXXXXXXXXXXXXXXXXXXXX", wallets: 4 }], origins_unread: 1, with_author_origin: 0,
       formal_reports: 1, same_author: 0 },
-    { kind: "candidate", id: 31, title: "Circe", community: "wizards", ranking: "most-powerful", ranking_title: INFO.title, candidate: "circe",
+    { kind: "candidate", id: 31, title: "Circe", galaxy: "wizards", topic: "most-powerful", topic_title: INFO.title, candidate: "circe",
       people: 1, signed_out: 1, last_day: 1, last_hour: 0, first_at: hace(7), last_at: hace(7), langs: { ja: 1 },
       pages: ["/ja/r/wizards/most-powerful"], wallets: [], wallets_total: 0, origins: [], origins_unread: 0, with_author_origin: 0,
       formal_reports: 0, same_author: 0 },
@@ -103,7 +103,7 @@ async function abrir(ruta: string, vista: BrowserContextOptions, { encendido = t
       mandados.push(pedido.postDataJSON());
       return route.fulfill({ json: { sent: true } });
     }
-    if (camino === "rankings/wizards/most-powerful/comments") return route.fulfill({ json: COMENTARIOS });
+    if (camino === "topics/most-powerful/comments") return route.fulfill({ json: COMENTARIOS });
     if (camino === "threads/7") return route.fulfill({ json: HILO });
     if (camino === "moderation/signals") return route.fulfill({ json: senales });
     if (camino === "moderation/signals/review") {
@@ -187,7 +187,7 @@ for (const [nombre, vista] of [["celular", CELULAR], ["computadora", ESCRITORIO]
       // Otro toque no manda otro. Con force: el botón ya se declara apagado y
       // Playwright esperaría a que se encendiera.
       await merlin.click({ force: true });
-      assert.deepEqual(mandados, [{ kind: "candidate", community: "wizards", ranking: "most-powerful", candidate: "merlin", page: RANKING, lang: "en" }]);
+      assert.deepEqual(mandados, [{ kind: "candidate", galaxy: "wizards", topic: "most-powerful", candidate: "merlin", page: RANKING, lang: "en" }]);
       assert.equal(await pagina.locator("dialog[open]").count(), 0);
       // El foco se queda donde estaba, y el aviso formal está a un paso.
       assert.ok(await merlin.evaluate((b) => b === document.activeElement));

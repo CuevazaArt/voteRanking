@@ -26,7 +26,7 @@ def duels(pool, forum):  # noqa: F811
 
 def plan(duels, admin, **kwargs):
     args = {"left": "merlin", "right": "gandalf", "title": "Merlin vs. Gandalf", "body": "Who wins this week?", "now": NOW}
-    return duels.plan(admin, "wizards", "most-powerful", **{**args, **kwargs})
+    return duels.plan(admin, "most-powerful", **{**args, **kwargs})
 
 
 def votes(duel) -> list[tuple]:
@@ -52,7 +52,7 @@ def test_a_duel_opens_counts_the_week_and_says_what_happened(magos, forum, store
     first = duels.board(OPEN)["current"]
     assert first["phase"] == "open" and duels.board(OPEN)["current"]["thread_id"] == first["thread_id"]
     [thread] = forum.threads(now=OPEN)
-    assert (thread["id"], thread["title"], thread["author"], thread["ranking"]["slug"]) == (
+    assert (thread["id"], thread["title"], thread["author"], thread["topic"]["slug"]) == (
         first["thread_id"], "Merlin vs. Gandalf", ADMIN, "most-powerful")
 
     for tx, wallet, who, when in [("a", "rUno", "merlin", "2027-01-12 10:00"), ("b", "rDos", "merlin", "2027-01-12 11:00"),
@@ -110,7 +110,7 @@ def test_who_can_plan_and_what_a_duel_needs(magos, forum, duels, pool):  # noqa:
     plan(duels, admin, right="dumbledore", opens_at=CLOSE)
     assert [d["opens_at"] for d in duels.planned(admin, NOW)] == ["2027-01-11T00:00:00Z", "2027-01-18T00:00:00Z"]
     with pool.connection() as conn:
-        conn.execute("UPDATE topics SET status = 'nomination'")
+        conn.execute("UPDATE topics SET status = 'proposal'")
     with pytest.raises(ForumError) as e:
         plan(duels, admin, opens_at=CLOSE + timedelta(days=7))
     assert code(e) == "duel_not_voting"
@@ -162,12 +162,12 @@ def test_who_answered_me(magos, forum):  # noqa: F811
     assert answers(forum, ana) == [(to_post, "post"), (to_thread, "thread")]
     assert answers(forum, beto) == []
     # En los comentarios de un ranking solo cuenta que te contesten a ti.
-    mine = forum.comment(ana, *magos, "Merlín", now=NOW)["id"]
-    forum.comment(beto, *magos, "Gandalf", now=NOW)
-    there = forum.comment(beto, *magos, "¿Merlín?", now=NOW, reply_to=mine)["id"]
+    mine = forum.comment(ana, magos[1], "Merlín", now=NOW)["id"]
+    forum.comment(beto, magos[1], "Gandalf", now=NOW)
+    there = forum.comment(beto, magos[1], "¿Merlín?", now=NOW, reply_to=mine)["id"]
     assert answers(forum, ana)[0] == (there, "post") and len(answers(forum, ana)) == 3
     [latest, *_] = forum.answers_to(ana, NOW)
-    assert (latest["kind"], latest["author"], latest["excerpt"], latest["ranking"]["slug"]) == ("comments", FANS[1], "¿Merlín?", "most-powerful")
+    assert (latest["kind"], latest["author"], latest["excerpt"], latest["topic"]["slug"]) == ("comments", FANS[1], "¿Merlín?", "most-powerful")
     # Lo que ya no se puede leer, tampoco avisa.
     forum.moderate(admin, "post", there, "hide", "Insulta", now=NOW)
     forum.delete_own_post(beto, to_post, now=NOW)
@@ -187,19 +187,19 @@ def test_the_api(magos, store, forum):  # noqa: F811
     now = datetime.now(timezone.utc)
     with forum.pool.connection() as conn:
         admin = {"Authorization": f"Bearer {forum._open_session(conn, ADMIN, 'wallet', now)['token']}"}
-    fan = {"Authorization": f"Bearer {api.post('/foro/entrar/practica', json={'address': PRACTICE}).json()['token']}"}
-    body = {"community": "wizards", "ranking": "most-powerful", "left": "merlin", "right": "gandalf",
+    fan = {"Authorization": f"Bearer {api.post('/jury-room/sign-in/practice', json={'address': PRACTICE}).json()['token']}"}
+    body = {"galaxy": "wizards", "topic": "most-powerful", "left": "merlin", "right": "gandalf",
             "title": "Merlin vs. Gandalf", "body": "Who wins?", "opens_at": now.isoformat()}
-    assert api.post("/foro/moderacion/duelos", json=body, headers=fan).status_code == 403
-    made = api.post("/foro/moderacion/duelos", json=body, headers=admin)
+    assert api.post("/jury-room/moderation/duels", json=body, headers=fan).status_code == 403
+    made = api.post("/jury-room/moderation/duels", json=body, headers=admin)
     assert made.status_code == 200, made.text
-    duel = api.get("/foro/duelo?lang=es").json()["current"]
+    duel = api.get("/jury-room/duel?lang=es").json()["current"]
     assert duel["id"] == made.json()["id"]
-    assert api.get(f"/foro/hilos/{duel['thread_id']}").json()["duel"]["id"] == duel["id"]
-    api.post(f"/foro/hilos/{duel['thread_id']}/mensajes", json={"body": "Merlin"}, headers=fan)
-    [answer] = api.get("/foro/cuenta/respuestas", headers=admin).json()["answers"]
+    assert api.get(f"/jury-room/threads/{duel['thread_id']}").json()["duel"]["id"] == duel["id"]
+    api.post(f"/jury-room/threads/{duel['thread_id']}/posts", json={"body": "Merlin"}, headers=fan)
+    [answer] = api.get("/jury-room/account/replies", headers=admin).json()["answers"]
     assert (answer["thread_id"], answer["to"]) == (duel["thread_id"], "thread")
-    assert api.get("/foro/cuenta/respuestas").status_code == 401
-    assert [d["id"] for d in api.get("/foro/moderacion/duelos", headers=admin).json()] == [duel["id"]]
-    assert api.post(f"/foro/moderacion/duelos/{duel['id']}/cancelar", json={"reason": "Prueba"}, headers=admin).status_code == 200
-    assert api.get("/foro/duelo").json() == {"current": None, "last": None}
+    assert api.get("/jury-room/account/replies").status_code == 401
+    assert [d["id"] for d in api.get("/jury-room/moderation/duels", headers=admin).json()] == [duel["id"]]
+    assert api.post(f"/jury-room/moderation/duels/{duel['id']}/cancel", json={"reason": "Prueba"}, headers=admin).status_code == 200
+    assert api.get("/jury-room/duel").json() == {"current": None, "last": None}

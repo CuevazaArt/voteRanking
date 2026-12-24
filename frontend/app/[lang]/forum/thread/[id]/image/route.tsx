@@ -12,7 +12,7 @@ import { recortar, sitioALaVista, tamanoDeTitulo } from "@/lib/vistaPrevia";
 type Params = Promise<{ lang: string; id: string }>;
 
 // La imagen del enlace de una conversación, de 1200 × 630: su título, cómo
-// empieza, quién la abrió y de qué ranking es. Solo existe si el mensaje que la
+// empieza, quién la abrió y de qué tema es. Solo existe si el mensaje que la
 // abre lo puede leer cualquiera (Forum.shared_thread en el lector).
 export async function GET(request: Request, { params }: { params: Params }) {
   const { lang, id } = await params;
@@ -32,7 +32,7 @@ export async function GET(request: Request, { params }: { params: Params }) {
   const retrato = `data:image/svg+xml;base64,${Buffer.from(avatarSvg(cuentas && !cuentas[hilo.author] ? null : hilo.author, 104)).toString("base64")}`;
   const titulo = recortar(hilo.title, 90);
   const empieza = extracto(hilo.body, 150);
-  const abajo = hilo.ranking ? recortar(hilo.ranking.title, 46) : todos.foro.tipos[hilo.kind];
+  const abajo = hilo.topic ? recortar(hilo.topic.title, 46) : todos.foro.tipos[hilo.kind];
   const pie = sitioALaVista() || "voteRanking";
   const letras = await cargarLetras([
     { texto: titulo + abajo + pie + todos.foro.titulo, peso: 800 }, { texto: empieza + apodo, peso: 500 },

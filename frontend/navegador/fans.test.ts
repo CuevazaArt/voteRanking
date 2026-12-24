@@ -49,7 +49,7 @@ function mio(joined: boolean, votes_hidden: boolean): MiLugar {
     return [m, { points: fila.points, place: fila.place, tied: fila.tied }];
   })) as MiLugar["measures"];
   return { joined, votes_hidden, banned: false, period: "season", season: TEMPORADA, measures, hits: [
-    { community: "wizards", ranking: "most-powerful", title: "Which wizard is the most powerful?", candidate: "circe", name: "Circe", followers: 12, at: "2026-12-04T00:00:00Z" },
+    { galaxy: "wizards", topic: "most-powerful", title: "Which wizard is the most powerful?", candidate: "circe", name: "Circe", followers: 12, at: "2026-12-04T00:00:00Z" },
   ] };
 }
 

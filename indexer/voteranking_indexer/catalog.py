@@ -36,14 +36,12 @@ def _node_id(conn: Connection, slug: str) -> int:
     return row["id"]
 
 
-def topic_id(conn: Connection, community: str, slug: str) -> int:
+def topic_id(conn: Connection, slug: str) -> int:
     row = conn.execute(
-        "SELECT r.id FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
-        "WHERE c.slug = %s AND r.slug = %s",
-        (community, slug),
+        "SELECT id FROM topics WHERE slug = %s", (slug,)
     ).fetchone()
     if row is None:
-        raise LookupError(f"No existe el ranking {community}/{slug}")
+        raise LookupError(f"No existe el tema {slug}")
     return row["id"]
 
 
@@ -120,8 +118,8 @@ def current_card(conn: Connection, node: int | str) -> dict | None:
 
 
 def set_card(conn: Connection, node: int | str, label: dict, *, source: str = "catalogo",
-              proposed_by: int | None = None, decided_by: int | None = None,
-              reason: str = "", at: str | datetime | None = None) -> int:
+             proposed_by: int | None = None, decided_by: int | None = None,
+             reason: str = "", at: str | datetime | None = None) -> int:
     """Guarda una etiqueta como versión nueva y cierra la anterior.
 
     Si la etiqueta es igual a la vigente no cambia nada, así que cargar el
@@ -166,13 +164,13 @@ def retire_card(conn: Connection, node: int | str, at: str | datetime | None = N
     )
 
 
-def set_presentation(conn: Connection, ranking: int, attrs: dict, *, source: str = "catalogo",
+def set_presentation(conn: Connection, topic: int, attrs: dict, *, source: str = "catalogo",
                      decided_by: int | None = None, reason: str = "",
                      at: str | datetime | None = None) -> int:
     """Guarda la presentación de un ranking (preset y timbre) con historia."""
     current = conn.execute(
         "SELECT id, attrs FROM topic_presentations WHERE topic_id = %s AND valid_to IS NULL",
-        (ranking,),
+        (topic,),
     ).fetchone()
     if current is not None:
         if current["attrs"] == attrs:
@@ -184,7 +182,7 @@ def set_presentation(conn: Connection, ranking: int, attrs: dict, *, source: str
     return conn.execute(
         "INSERT INTO topic_presentations (topic_id, attrs, source, decided_by, reason, valid_from) "
         "VALUES (%s, %s, %s, %s, %s, COALESCE(%s, clock_timestamp())) RETURNING id",
-        (ranking, Jsonb(attrs), source, decided_by, reason, _when(at)),
+        (topic, Jsonb(attrs), source, decided_by, reason, _when(at)),
     ).fetchone()["id"]
 
 
@@ -209,38 +207,28 @@ def unlink(conn: Connection, type_: str, from_slug: str, to_slug: str,
     )
 
 
-def add_ranking(conn: Connection, community: str, slug: str, title: str, *,
-                anchor: str | None = None, dimension: str | None = None,
-                general: str | None = None, status: str = "nomination",
-                description: str = "", move_cooldown_seconds: int | None = None,
-                cost_unit: int | None = None, region: str | None = None,
-                group: str | None = None, lang: str = BASE_LANG) -> int:
-    """Crea un ranking, o actualiza su título, descripción y etapa si ya existe.
+def add_topic(conn: Connection, slug: str, title: str, *,
+              category: str | None = None, main: str | None = None,
+              dimension: str | None = None, region: str | None = None, status: str = "proposal",
+              description: str = "", move_cooldown_seconds: int | None = None,
+              cost_unit: int | None = None, lang: str = BASE_LANG) -> int:
+    """Crea un tema, o actualiza su título, descripción y etapa si ya existe.
 
-    `anchor` es la categoría de la que cuelga el tema, y es obligatoria
-    (migración 0034): la base rechaza un tema colgado de otra cosa. Solo el
-    ranking general de la portada va sin ella, porque ordena categorías.
+    `category` es la categoría de la que cuelga, y es obligatoria (migración
+    0034). Solo el Gran Ranking va sin ella, porque ordena categorías. La
+    galaxia del tema es la de su categoría: no se dice aparte.
 
-    `general` es el slug del ranking general (de la misma comunidad) del que
-    este es una dimensión; en ese caso `dimension` es obligatoria.
+    `main` es el tema principal de su familia. Un hermano lleva además
+    `dimension` (la mirada) o `region` (por ejemplo `region-ja`), nunca las dos.
 
-    `region` es la región del ranking (por ejemplo `region-ja`) y `group` el
-    slug del ranking que agrupa a sus hermanos por región (de la misma
-    comunidad); un hermano siempre lleva región (migración 0011).
-
-    Si el ranking se archiva (o deja de estarlo), la cuenta atrás de su tema
-    en el ranking general empieza (o se cancela) en ese mismo momento.
+    Si el tema se archiva (o deja de estarlo), la cuenta atrás de su categoría
+    en el Gran Ranking empieza (o se cancela) en ese mismo momento.
     """
-    if anchor is None and community != paradigma.GENERAL_COMMUNITY:
-        raise ValueError(f"El tema {community}/{slug} necesita su categoría (anchor)")
-    before = conn.execute(
-        "SELECT r.status FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id "
-        "WHERE c.slug = %s AND r.slug = %s",
-        (community, slug),
-    ).fetchone()
-    if general and group:
-        raise ValueError(f"El tema {community}/{slug} es una dimensión o es de una región, no las dos cosas")
-    main = general or group
+    if category is None and slug != paradigma.GRAND_RANKING:
+        raise ValueError(f"El tema {slug} necesita su categoría")
+    if dimension and region:
+        raise ValueError(f"El tema {slug} es una dimensión o es de una región, no las dos cosas")
+    before = conn.execute("SELECT status FROM topics WHERE slug = %s", (slug,)).fetchone()
     row = conn.execute(
         "INSERT INTO topics (slug, title, description, category_id, dimension_id, region_id, "
         "main_topic_id, status, move_cooldown_seconds, cost_unit, lang) "
@@ -249,28 +237,30 @@ def add_ranking(conn: Connection, community: str, slug: str, title: str, *,
         "description = EXCLUDED.description, status = EXCLUDED.status, lang = EXCLUDED.lang "
         "RETURNING id",
         (
-            slug, title, description, _node_id(conn, anchor) if anchor else None,
+            slug, title, description, _node_id(conn, category) if category else None,
             _node_id(conn, dimension) if dimension else None,
             region_id(conn, region) if region else None,
-            topic_id(conn, community, main) if main else None,
+            topic_id(conn, main) if main else None,
             status, move_cooldown_seconds, cost_unit, lang,
         ),
     ).fetchone()
     rid = row["id"]
-    # El tema vive en la galaxia de su categoría, y su nombre corto es único en todo
-    # el sitio (migración 0035): si no es la galaxia que dice el catálogo, algo choca.
-    lives_in = conn.execute("SELECT slug::text FROM topic_galaxies WHERE topic_id = %s", (rid,)).fetchone()
+    lives_in = conn.execute("SELECT id, slug::text FROM topic_galaxies WHERE topic_id = %s", (rid,)).fetchone()
     if lives_in is None:
         raise ValueError(f"La categoría de {slug!r} no está en ninguna galaxia")
-    if lives_in["slug"] != community:
-        raise ValueError(f"El tema {slug!r} vive en otra galaxia: {lives_in['slug']!r}, no {community!r}")
+    # El nombre corto es único en todo el sitio (migración 0035): si ese tema ya
+    # vive en otra galaxia que la de su categoría, son dos temas que chocan.
+    if category and conn.execute(
+            "SELECT 1 FROM edges WHERE type = 'belongs-to' AND valid_to IS NULL AND to_node = %s "
+            "AND from_node = (SELECT id FROM nodes WHERE slug = %s)", (lives_in["id"], category)).fetchone() is None:
+        raise ValueError(f"El tema {slug!r} ya vive en otra galaxia: {lives_in['slug']!r}, no en la de {category!r}")
     if (before is None and status == "archived") or (
             before is not None and (before["status"] == "archived") != (status == "archived")):
-        _farewell_general(conn)
+        _farewell_grand_ranking(conn)
     return rid
 
 
-def archive_ranking(conn: Connection, ranking: int, at: str | datetime | None = None) -> datetime:
+def archive_topic(conn: Connection, topic: int, at: str | datetime | None = None) -> datetime:
     """Archiva un ranking y empieza en ese instante la cuenta atrás de su tema.
 
     El instante del archivo queda en `archived_at` (por omisión, ahora) y la
@@ -283,29 +273,26 @@ def archive_ranking(conn: Connection, ranking: int, at: str | datetime | None = 
         "  archived_at = CASE WHEN status = 'archived' AND archived_at IS NOT NULL THEN archived_at "
         "                     ELSE COALESCE(%s, now()) END "
         "WHERE id = %s RETURNING archived_at",
-        (_when(at), ranking),
+        (_when(at), topic),
     ).fetchone()
     if row is None:
-        raise LookupError(f"No existe el ranking {ranking}")
-    _farewell_general(conn, at)
+        raise LookupError(f"No existe el tema {topic}")
+    _farewell_grand_ranking(conn, at)
     return row["archived_at"]
 
 
-def _general_id(conn: Connection) -> int | None:
-    row = conn.execute(
-        "SELECT r.id FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id WHERE c.slug = %s AND r.slug = %s",
-        (paradigma.GENERAL_COMMUNITY, paradigma.GENERAL_RANKING),
-    ).fetchone()
+def _grand_ranking_id(conn: Connection) -> int | None:
+    row = conn.execute("SELECT id FROM topics WHERE slug = %s", (paradigma.GRAND_RANKING,)).fetchone()
     return None if row is None else row["id"]
 
 
-def _farewell_general(conn: Connection, at: str | datetime | None = None) -> int:
-    """Pone o cancela las cuentas atrás del ranking general, si existe."""
-    general = _general_id(conn)
-    return 0 if general is None else farewell_topics(conn, general, at=at)
+def _farewell_grand_ranking(conn: Connection, at: str | datetime | None = None) -> int:
+    """Pone o cancela las cuentas atrás del Gran Ranking, si existe."""
+    grand = _grand_ranking_id(conn)
+    return 0 if grand is None else farewell_categories(conn, grand, at=at)
 
 
-def add_round(conn: Connection, ranking: int, number: int,
+def add_round(conn: Connection, topic: int, number: int,
               opens_at: str | datetime | None = None,
               closes_at: str | datetime | None = None) -> int:
     """Anota una ronda de postulación ya decidida (la 1 es la lista fundadora).
@@ -319,36 +306,36 @@ def add_round(conn: Connection, ranking: int, number: int,
         "VALUES (%s, %s, %s, %s, COALESCE(%s, %s, now())) "
         "ON CONFLICT (topic_id, number) DO UPDATE SET opens_at = EXCLUDED.opens_at, "
         "closes_at = EXCLUDED.closes_at RETURNING id",
-        (ranking, number, _when(opens_at), _when(closes_at), _when(closes_at), _when(opens_at)),
+        (topic, number, _when(opens_at), _when(closes_at), _when(closes_at), _when(opens_at)),
     ).fetchone()["id"]
 
 
-def add_candidate(conn: Connection, ranking: int, node: str,
+def add_candidate(conn: Connection, topic: int, node: str,
                   joined_at: str | datetime, round_id: int | None = None) -> None:
     """Hace a un nodo miembro de un ranking. Si ya lo era, no cambia nada:
     su fecha de entrada es parte de la historia."""
     conn.execute(
         "INSERT INTO topic_candidates (topic_id, node_id, round_id, joined_at) "
         "VALUES (%s, %s, %s, %s) ON CONFLICT (topic_id, node_id) DO NOTHING",
-        (ranking, _node_id(conn, node), round_id, _when(joined_at)),
+        (topic, _node_id(conn, node), round_id, _when(joined_at)),
     )
 
 
-def add_season(conn: Connection, ranking: int, number: int,
+def add_season(conn: Connection, topic: int, number: int,
                starts_at: str | datetime, ends_at: str | datetime | None = None) -> int:
     """Crea una temporada. Si ya existe, solo se le puede poner fecha de fin."""
     return conn.execute(
         "INSERT INTO seasons (topic_id, number, starts_at, ends_at) VALUES (%s, %s, %s, %s) "
         "ON CONFLICT (topic_id, number) DO UPDATE SET ends_at = COALESCE(seasons.ends_at, EXCLUDED.ends_at) "
         "RETURNING id",
-        (ranking, number, _when(starts_at), _when(ends_at)),
+        (topic, number, _when(starts_at), _when(ends_at)),
     ).fetchone()["id"]
 
 
-def sync_topics(conn: Connection, ranking: int,
-                founding_at: str | datetime | None = None,
-                at: str | datetime | None = None) -> int:
-    """Hace candidatos de un ranking de temas (el ranking general de la
+def sync_categories(conn: Connection, topic: int,
+                    founding_at: str | datetime | None = None,
+                    at: str | datetime | None = None) -> int:
+    """Hace candidatos de un ranking de temas (el Gran Ranking de la
     portada) a las categorías de las que cuelgan los demás temas.
 
     Entra la categoría de un tema que no es dimensión y no está archivado. Un ranking creado en
@@ -357,10 +344,10 @@ def sync_topics(conn: Connection, ranking: int,
     fundadora); si ya tiene, los temas nuevos entran en `at` (por omisión,
     ahora), desde abajo. Devuelve cuántos temas entraron.
     """
-    if conn.execute("SELECT 1 FROM topics WHERE id = %s", (ranking,)).fetchone() is None:
-        raise LookupError(f"No existe el ranking {ranking}")
+    if conn.execute("SELECT 1 FROM topics WHERE id = %s", (topic,)).fetchone() is None:
+        raise LookupError(f"No existe el tema {topic}")
     has_members = conn.execute(
-        "SELECT 1 FROM topic_candidates WHERE topic_id = %s LIMIT 1", (ranking,)
+        "SELECT 1 FROM topic_candidates WHERE topic_id = %s LIMIT 1", (topic,)
     ).fetchone() is not None
     joined = _when(at) if has_members else _when(founding_at)
     added = conn.execute(
@@ -371,44 +358,43 @@ def sync_topics(conn: Connection, ranking: int,
         "  JOIN nodes a ON a.id = category_id JOIN node_kinds k ON k.slug = a.kind AND k.holds_topics "
         "  WHERE (main_topic_id IS NULL OR region_id IS NOT NULL) AND status <> 'archived' "
         # Un ranking del foro espera a que abra su votación (cierre de su lista fundadora).
-        "    AND NOT (status IN ('nomination', 'curation') "
+        "    AND NOT (status IN ('proposal', 'curation') "
         "             AND EXISTS (SELECT 1 FROM topic_rounds rr WHERE rr.topic_id = topics.id)) "
         "  GROUP BY category_id) t "
         "ORDER BY t.first, t.category_id "
         "ON CONFLICT (topic_id, node_id) DO NOTHING",
-        (ranking, joined),
+        (topic, joined),
     )
     return added.rowcount
 
 
-def sync_general(conn: Connection, at: str | datetime | None = None) -> int:
-    """Suma al ranking general de la portada los temas que le falten.
+def sync_grand_ranking(conn: Connection, at: str | datetime | None = None) -> int:
+    """Suma al Gran Ranking los temas que le falten.
 
     Se llama cada vez que se carga un catálogo o un ranking del foro abre su
     votación, para que un tema nuevo aparezca en la portada sin volver a
-    cargar el catálogo de ejemplo. Si el ranking general todavía no existe,
+    cargar el catálogo de ejemplo. Si el Gran Ranking todavía no existe,
     no hace nada. Si aún no tiene miembros, la lista fundadora entra al
     inicio de su primera temporada. Devuelve cuántos temas entraron.
     """
     row = conn.execute(
         "SELECT r.id, (SELECT min(s.starts_at) FROM seasons s WHERE s.topic_id = r.id) AS first "
-        "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id WHERE c.slug = %s AND r.slug = %s",
-        (paradigma.GENERAL_COMMUNITY, paradigma.GENERAL_RANKING),
+        "FROM topics r WHERE r.slug = %s", (paradigma.GRAND_RANKING,),
     ).fetchone()
     if row is None:
         return 0
-    added = sync_topics(conn, row["id"], founding_at=row["first"], at=at)
-    farewell_topics(conn, row["id"], at=at)
+    added = sync_categories(conn, row["id"], founding_at=row["first"], at=at)
+    farewell_categories(conn, row["id"], at=at)
     return added
 
 
-def farewell_topics(conn: Connection, ranking: int, hours: float | None = None,
-                    at: str | datetime | None = None) -> int:
-    """Pone la cuenta atrás de despedida a los temas cuyos rankings se archivaron.
+def farewell_categories(conn: Connection, topic: int, hours: float | None = None,
+                        at: str | datetime | None = None) -> int:
+    """Pone la cuenta atrás de despedida a las categorías cuyos temas se archivaron.
 
-    Un tema se despide cuando todos los temas que cuelgan de él están archivados. Sale solo `hours` horas
+    Una categoría se despide cuando todos sus temas están archivados. Sale solo `hours` horas
     después del último archivo (paradigma.FAREWELL_HOURS): ese momento queda
-    en `retired_at`. Se calcula al archivar (`archive_ranking`, `add_ranking`),
+    en `retired_at`. Se calcula al archivar (`archive_topic`, `add_topic`),
     así que normalmente queda en el futuro; si por algo se calculara tarde, el
     tema sale en ese momento y nunca en el pasado, para no quitarle votos que
     ya contaron. Si uno de sus rankings vuelve antes de que termine la
@@ -416,19 +402,19 @@ def farewell_topics(conn: Connection, ranking: int, hours: float | None = None,
     solo; eso lo decide el staff. Devuelve cuántas despedidas empezaron.
     """
     hours = paradigma.FAREWELL_HOURS if hours is None else hours
-    if conn.execute("SELECT 1 FROM topics WHERE id = %s", (ranking,)).fetchone() is None:
-        raise LookupError(f"No existe el ranking {ranking}")
-    params = {"ranking": ranking, "at": _when(at),
+    if conn.execute("SELECT 1 FROM topics WHERE id = %s", (topic,)).fetchone() is None:
+        raise LookupError(f"No existe el tema {topic}")
+    params = {"topic": topic, "at": _when(at),
               "seconds": max(0.0, float(hours)) * 3600}
-    topics = (
+    categories = (
         "SELECT category_id, bool_and(status = 'archived') AS archived, max(archived_at) AS archived_at "
         "FROM topics WHERE category_id IS NOT NULL AND (main_topic_id IS NULL OR region_id IS NOT NULL) "
         "GROUP BY category_id"
     )
     # Vuelve un ranking antes de que el tema salga: se queda.
     conn.execute(
-        f"UPDATE topic_candidates rc SET retired_at = NULL FROM ({topics}) t "
-        "WHERE rc.topic_id = %(ranking)s AND rc.node_id = t.category_id AND NOT t.archived "
+        f"UPDATE topic_candidates rc SET retired_at = NULL FROM ({categories}) t "
+        "WHERE rc.topic_id = %(topic)s AND rc.node_id = t.category_id AND NOT t.archived "
         "  AND rc.retired_at > COALESCE(%(at)s, now())",
         params,
     )
@@ -436,8 +422,8 @@ def farewell_topics(conn: Connection, ranking: int, hours: float | None = None,
         f"UPDATE topic_candidates rc SET retired_at = GREATEST("
         "    COALESCE(t.archived_at, COALESCE(%(at)s, now())) + make_interval(secs => %(seconds)s), "
         "    COALESCE(%(at)s, now()), rc.joined_at + interval '1 second') "
-        f"FROM ({topics}) t "
-        "WHERE rc.topic_id = %(ranking)s AND rc.node_id = t.category_id AND t.archived "
+        f"FROM ({categories}) t "
+        "WHERE rc.topic_id = %(topic)s AND rc.node_id = t.category_id AND t.archived "
         "  AND rc.retired_at IS NULL",
         params,
     )
@@ -477,14 +463,14 @@ def load(conn: Connection, data: dict) -> dict:
                  node.get("description", ""), node.get("attrs"), lang)
     for edge in data.get("edges", []):
         link(conn, edge["type"], edge["from"], edge["to"], edge.get("since"))
-    topic_rankings: list[tuple[int, str | None]] = []
-    for r in data.get("rankings", []):
-        rid = add_ranking(
-            conn, r["community"], r["slug"], r["title"], anchor=r.get("anchor"),
-            dimension=r.get("dimension"), general=r.get("general"),
-            status=r.get("status", "nomination"), description=r.get("description", ""),
+    of_categories: list[tuple[int, str | None]] = []
+    for r in data.get("topics", []):
+        rid = add_topic(
+            conn, r["slug"], r["title"], category=r.get("category"),
+            main=r.get("main"), dimension=r.get("dimension"), region=r.get("region"),
+            status=r.get("status", "proposal"), description=r.get("description", ""),
             move_cooldown_seconds=r.get("move_cooldown_seconds"), cost_unit=r.get("cost_unit"),
-            region=r.get("region"), group=r.get("group"), lang=lang,
+            lang=lang,
         )
         if "presentacion" in r:
             set_presentation(conn, rid, r["presentacion"])
@@ -509,15 +495,15 @@ def load(conn: Connection, data: dict) -> dict:
             if joined is None:
                 raise ValueError(f"Falta joined_at para {candidate['node']} en {r['slug']}")
             add_candidate(conn, rid, candidate["node"], joined)
-        if r.get("members_from") == "temas":
-            topic_rankings.append((rid, default_joined))
+        if r.get("members_from") == "categories":
+            of_categories.append((rid, default_joined))
     # Los rankings de temas se llenan al final, cuando ya existen todos los demás.
-    for rid, founding_at in topic_rankings:
-        sync_topics(conn, rid, founding_at)
-    # Y el ranking general de la portada recibe los temas de este catálogo,
+    for rid, founding_at in of_categories:
+        sync_categories(conn, rid, founding_at)
+    # Y el Gran Ranking recibe los temas de este catálogo,
     # aunque el catálogo no lo traiga (docs/PORTADA.md, sección 1).
-    sync_general(conn)
-    return {key: len(data.get(key, [])) for key in ("nodes", "edges", "rankings")}
+    sync_grand_ranking(conn)
+    return {key: len(data.get(key, [])) for key in ("nodes", "edges", "topics")}
 
 
 _PACKAGE = files("voteranking_indexer")
@@ -531,7 +517,7 @@ def _read(path) -> dict:
 def example() -> dict:
     """El catálogo de ejemplo que viene con el lector, con el Gran Ranking de verdad."""
     data, grand = _read(_PACKAGE / "catalogo_ejemplo.json"), _read(_FOUNDING / "gran-ranking.json")
-    return {**data, "nodes": grand["nodes"] + data["nodes"], "rankings": data["rankings"] + grand["rankings"]}
+    return {**data, "nodes": grand["nodes"] + data["nodes"], "topics": data["topics"] + grand["topics"]}
 
 
 def founding() -> list[dict]:
@@ -556,7 +542,7 @@ def found(conn: Connection) -> dict | None:
     conn.execute("SELECT pg_advisory_xact_lock(%s)", (_FOUND_LOCK,))
     if conn.execute("SELECT EXISTS (SELECT 1 FROM nodes) AS full").fetchone()["full"]:
         return None
-    totals = {"nodes": 0, "edges": 0, "rankings": 0, "translations": 0}
+    totals = {"nodes": 0, "edges": 0, "topics": 0, "translations": 0}
     for data in founding():
         for key, count in load(conn, data).items():
             totals[key] += count

@@ -2,7 +2,7 @@
 // después de `npm run build`: levantan el sitio con `next start` y un lector de
 // mentira que contesta la sesión y la estantería de una persona. Se revisa que
 // salgan como PNG en cada idioma, que solo las reciba su dueño y que un voto
-// oculto no diga en qué ranking se votó.
+// oculto no diga en qué tema se votó.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
@@ -16,19 +16,19 @@ const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
 const PUERTO = 3196;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
-const RANKING = { community: "languages", community_name: "Languages", ranking: "best-programming-language", title: "What is the best programming language?" };
+const RANKING = { galaxy: "languages", galaxy_name: "Languages", topic: "best-programming-language", title: "What is the best programming language?" };
 
 const yo = { address: "rFanDePruebaXXXXXXXXXXXXXXXXXXXXXX", role: "fan", muted_until: null, nickname: "Violet Axolotl", votes_hidden: false };
-const lector = { oculto: false, sinRanking: false, pedidos: [] as string[] };
+const lector = { oculto: false, sinTema: false, pedidos: [] as string[] };
 
 function estanteria() {
   const pieces = muestra(4).map((p) => ({
     ...p, stage: p.piece === "open" ? 0 : 4,
-    reached: p.piece === "open" ? [] : [{ stage: 4, at: "2026-12-20T00:00:00Z", ranking: lector.sinRanking ? null : RANKING }],
+    reached: p.piece === "open" ? [] : [{ stage: 4, at: "2026-12-20T00:00:00Z", topic: lector.sinTema ? null : RANKING }],
   }));
   return {
     pieces, party: null, season_ends_at: "2027-06-01T00:00:00Z", stamps: [], banned: false,
-    seasons: [{ season: 1, closed: "2027-03-01", ends_at: "2027-03-01T00:00:00Z", rankings: 12, votes: 15, shelf: { evolve: 5, arrive: 3 } }],
+    seasons: [{ season: 1, closed: "2027-03-01", ends_at: "2027-03-01T00:00:00Z", topics: 12, votes: 15, shelf: { evolve: 5, arrive: 3 } }],
   };
 }
 
@@ -42,8 +42,8 @@ before(async () => {
     const dentro = req.headers.authorization === "Bearer llave";
     const camino = (req.url ?? "").split("?")[0];
     res.setHeader("Content-Type", "application/json");
-    if (camino === "/foro/yo") return res.end(JSON.stringify({ member: dentro ? { ...yo, votes_hidden: lector.oculto } : null }));
-    if (camino === "/foro/cuenta/misiones" && dentro) return res.end(JSON.stringify(estanteria()));
+    if (camino === "/jury-room/me") return res.end(JSON.stringify({ member: dentro ? { ...yo, votes_hidden: lector.oculto } : null }));
+    if (camino === "/jury-room/account/missions" && dentro) return res.end(JSON.stringify(estanteria()));
     res.statusCode = 401;
     res.end(JSON.stringify({ error: "login_required", detail: "" }));
   });
@@ -100,9 +100,9 @@ test("con el voto oculto la tarjeta no nombra el ranking", async () => {
   const abierta = await png(await pedir("climb"));
   lector.oculto = true;
   const oculta = await png(await pedir("climb"));
-  Object.assign(lector, { oculto: false, sinRanking: true });
-  const sinRanking = await png(await pedir("climb"));
-  lector.sinRanking = false;
+  Object.assign(lector, { oculto: false, sinTema: true });
+  const sinTema = await png(await pedir("climb"));
+  lector.sinTema = false;
   assert.ok(!oculta.equals(abierta));
-  assert.ok(oculta.equals(sinRanking));
+  assert.ok(oculta.equals(sinTema));
 });

@@ -2,7 +2,7 @@ import BotonCompartir from "@/components/Compartir";
 import CintaDeTodos from "@/components/CintaDeTodos";
 import type { PiezaDelMapa } from "@/components/CintaMapa";
 import { Enlace } from "@/components/Idioma";
-import { fetchEveryone, fetchRanking, fetchRankings } from "@/lib/api";
+import { fetchEveryone, fetchRanking, fetchTopics } from "@/lib/api";
 import { displayName } from "@/lib/explorer";
 import { alternativas, textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
@@ -22,18 +22,18 @@ export async function generateMetadata({ params, searchParams }: { params: Param
 }
 
 /**
- * La muestra, con los títulos y los nombres de verdad donde el ranking existe:
+ * La muestra, con los títulos y los nombres de verdad donde el tema existe:
  * solo esos llevan enlace. Los votos son inventados.
  */
-async function laMuestra(lang: string): Promise<{ rankings: TodosLosCandidatos["rankings"]; existen: Set<string> }> {
-  const hoy = await fetchRankings(lang);
-  if (hoy.demo) return { rankings: MUESTRA, existen: new Set() };
-  const suyos = MUESTRA.flatMap((m) => hoy.data.filter((r) => r.community === m.community && r.ranking === m.ranking));
+async function laMuestra(lang: string): Promise<{ topics: TodosLosCandidatos["topics"]; existen: Set<string> }> {
+  const hoy = await fetchTopics(lang);
+  if (hoy.demo) return { topics: MUESTRA, existen: new Set() };
+  const suyos = MUESTRA.flatMap((m) => hoy.data.filter((r) => r.galaxy === m.galaxy && r.topic === m.topic));
   const conocidos = await Promise.all(suyos.map(async (r): Promise<Conocido> => {
-    const filas = await fetchRanking(r.community, r.ranking, "today", undefined, lang);
-    return { community: r.community, ranking: r.ranking, title: r.title, nombres: filas.demo ? {} : Object.fromEntries(filas.data.map((f) => [f.candidate, displayName(f)])) };
+    const filas = await fetchRanking(r.galaxy, r.topic, "today", undefined, lang);
+    return { galaxy: r.galaxy, topic: r.topic, title: r.title, nombres: filas.demo ? {} : Object.fromEntries(filas.data.map((f) => [f.candidate, displayName(f)])) };
   }));
-  return { rankings: vestir(MUESTRA, conocidos), existen: new Set(suyos.map((r) => `${r.community}/${r.ranking}`)) };
+  return { topics: vestir(MUESTRA, conocidos), existen: new Set(suyos.map((r) => `${r.galaxy}/${r.topic}`)) };
 }
 
 // La cinta de todos los candidatos (docs/CINTA_DE_TODOS.md). PROVISIONAL y solo
@@ -45,14 +45,14 @@ export default async function RibbonPage({ params, searchParams }: { params: Par
   const t = todos.todos;
   const prueba = pruebaDe((await searchParams).sample);
   const deHoy = prueba ? null : await fetchEveryone(lang);
-  const deVerdad = Boolean(deHoy && hayVotos(deHoy.rankings));
-  const { rankings, existen } = prueba ? { rankings: muestraGrande(prueba, t.candidatoDePrueba, t.rankingDePrueba), existen: new Set<string>() }
-    : deVerdad ? { rankings: deHoy!.rankings, existen: null } : await laMuestra(lang);
-  const fila = enFila(rankings);
+  const deVerdad = Boolean(deHoy && hayVotos(deHoy.topics));
+  const { topics, existen } = prueba ? { topics: muestraGrande(prueba, t.candidatoDePrueba, t.temaDePrueba), existen: new Set<string>() }
+    : deVerdad ? { topics: deHoy!.topics, existen: null } : await laMuestra(lang);
+  const fila = enFila(topics);
   const piezas = fila.map((p): PiezaDelMapa => ({
-    id: p.id, slug: p.candidate, nombre: p.nombre, lugar: p.lugar, espera: p.espera, color: colorFor(p.ranking),
+    id: p.id, slug: p.candidate, nombre: p.nombre, lugar: p.lugar, espera: p.espera, color: colorFor(p.topic),
     dato: t.parte(p.total ? p.votos / p.total : 0), detalle: t.detalle(p.votos, p.total, p.titulo),
-    href: !existen || existen.has(`${p.community}/${p.ranking}`) ? `/r/${encodeURIComponent(p.community)}/${encodeURIComponent(p.ranking)}` : undefined,
+    href: !existen || existen.has(`${p.galaxy}/${p.topic}`) ? `/r/${encodeURIComponent(p.galaxy)}/${encodeURIComponent(p.topic)}` : undefined,
   }));
   return (
     <>
@@ -60,14 +60,14 @@ export default async function RibbonPage({ params, searchParams }: { params: Par
       <p className="lead">{t.entrada}</p>
       {!deVerdad && <p className="demo" role="note">{prueba ? t.muestraGrande(prueba) : t.muestra}</p>}
       <section className="card todos" aria-labelledby="todos-resumen">
-        <h2 id="todos-resumen">{t.resumen(fila.length, rankings.length, fila.reduce((n, p) => n + p.votos, 0))}</h2>
+        <h2 id="todos-resumen">{t.resumen(fila.length, topics.length, fila.reduce((n, p) => n + p.votos, 0))}</h2>
         <CintaDeTodos piezas={piezas} deVerdad={deVerdad} podioVacio={t.podioVacio(MINIMO)} />
         <p>{t.regla} {t.minimo(MINIMO)}</p>
         <p className="note">{t.noEsVoto}</p>
       </section>
       <div className="juntos">
         <BotonCompartir destino="/ribbon" imagen="/image" texto={t.compartir} sobre={t.titulo} />
-        <Enlace href="/#rankings" className="button-link">{todos.portada.rankings.titulo}</Enlace>
+        <Enlace href="/#topics" className="button-link">{todos.portada.topics.titulo}</Enlace>
       </div>
     </>
   );

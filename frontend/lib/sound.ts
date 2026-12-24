@@ -117,7 +117,7 @@ export function cueNotes(cue: Cue): Note[] {
 }
 
 /**
- * La cuenta atrás de un ranking que se despide (docs/PORTADA.md): un golpe
+ * La cuenta atrás de un tema que se despide (docs/PORTADA.md): un golpe
  * por cada paso y, en el último, una nota más alta con una palmada.
  */
 export function countdownNotes(last = false): Note[] {
@@ -472,12 +472,12 @@ export function cue(name: Cue) {
   if (soundEnabled() && uiSoundEnabled()) sound(name, () => cueNotes(name));
 }
 
-/** Un paso de la cuenta atrás de un ranking que se despide, si el sonido está encendido. */
+/** Un paso de la cuenta atrás de un tema que se despide, si el sonido está encendido. */
 export function countdownTick(last = false) {
   if (soundEnabled()) sound("tick", () => countdownNotes(last));
 }
 
-/** La despedida de un ranking, si el sonido está encendido. */
+/** La despedida de un tema, si el sonido está encendido. */
 export function farewell() {
   party("farewell", farewellNotes);
 }

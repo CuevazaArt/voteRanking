@@ -178,22 +178,22 @@ def client(store, forum, pool, measure):
 
 def test_measuring_over_http(client, forum, pool):
     body = {"visitor": ANA, "events": [view("/en?x=1")], "lang": "en", "cohort": "alpha"}
-    res = client.post("/foro/medicion", json=body, headers={"X-VR-Visitante": "203.0.113.7"})
+    res = client.post("/jury-room/measure", json=body, headers={"X-VR-Visitante": "203.0.113.7"})
     assert res.status_code == 200 and res.json()["saved"] == 1
     saved = rows(pool)
     # Ni la IP ni nada parecido llega a la base.
     assert saved[0]["path"] == "/en" and "203.0.113.7" not in repr(saved)
-    res = client.post("/foro/medicion", json={**body, "events": [{"name": "nope"}]})
+    res = client.post("/jury-room/measure", json={**body, "events": [{"name": "nope"}]})
     assert (res.status_code, res.json()["error"]) == (422, "bad_event")
-    assert client.post("/foro/medicion", json={"visitor": ANA}).status_code == 422  # faltan eventos
+    assert client.post("/jury-room/measure", json={"visitor": ANA}).status_code == 422  # faltan eventos
 
-    assert client.get("/foro/medicion/resumen").status_code == 401
+    assert client.get("/jury-room/measure/summary").status_code == 401
     fan = {"Authorization": f"Bearer {enter(forum, FAN)['token']}"}
-    assert client.get("/foro/medicion/resumen", headers=fan).status_code == 403
+    assert client.get("/jury-room/measure/summary", headers=fan).status_code == 403
     admin = {"Authorization": f"Bearer {enter(forum, ADMIN)['token']}"}
-    assert client.get("/foro/medicion/resumen", headers=admin).json()["visitors"] == 1
+    assert client.get("/jury-room/measure/summary", headers=admin).json()["visitors"] == 1
 
-    res = client.post("/foro/medicion/olvidar", json={"visitor": ANA})
+    res = client.post("/jury-room/measure/forget", json={"visitor": ANA})
     assert res.json() == {"deleted": 1} and rows(pool) == []
 
 
@@ -204,11 +204,11 @@ def test_measuring_has_its_own_rate_limit(store, forum, measure):
                         contact_secret="llave-de-prueba")
     client = TestClient(create_app(store, settings, forum, measure=measure))
     body = {"visitor": ANA, "events": [view()]}
-    codes = [client.post("/foro/medicion", json=body, headers={"X-VR-Visitante": "198.51.100.9"}).status_code
+    codes = [client.post("/jury-room/measure", json=body, headers={"X-VR-Visitante": "198.51.100.9"}).status_code
              for _ in range(limits.MEASURES_PER_WINDOW + 1)]
     assert codes[-1] == 429 and codes.count(200) == limits.MEASURES_PER_WINDOW
     # El cupo del foro sigue entero para esa persona.
-    res = client.post("/foro/entrar/practica", json={"address": "rPracticaX"},
+    res = client.post("/jury-room/sign-in/practice", json={"address": "rPracticaX"},
                       headers={"X-VR-Visitante": "198.51.100.9"})
     assert res.status_code != 429
 

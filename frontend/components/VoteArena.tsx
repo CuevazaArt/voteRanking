@@ -33,8 +33,8 @@ import VoteSheet, { type ConfirmRequest } from "./VoteSheet";
 import { useWallet } from "./WalletProvider";
 
 type Props = {
-  community: string;
-  ranking: string;
+  galaxy: string;
+  topic: string;
   title: string;
   rows: RankingRow[]; // la tabla de la temporada que corre
   season: number | null;
@@ -57,12 +57,12 @@ type Props = {
   highlight?: string | null; // candidato que destella (la chispa o la ola)
   // "Sigue votando" (lib/siguiente.ts): a dónde invitar cuando un voto queda
   // confirmado. `siguienteDe` da la invitación propia del candidato votado
-  // (en la portada, el ranking del tema) y va antes que la lista general.
+  // (en la portada, el tema del tema) y va antes que la lista general.
   siguientes?: Sugerencia[];
   siguienteDe?: (row: RankingRow) => Sugerencia | null;
   // El reporte de un toque en cada fila (docs/REPORTE_RAPIDO.md). La portada no lo lleva.
   reportable?: boolean;
-  // Colores del ranking entero (lib/palette.ts, coloresDeRanking).
+  // Colores del tema entero (lib/palette.ts, coloresDeRanking).
   colores?: Record<string, string>;
   /** Muestra debajo la cinta del fan (docs/CINTA.md). */
   conCinta?: boolean;
@@ -80,7 +80,7 @@ async function refreshAtMost(refresh: () => Promise<void>, ms = 5000): Promise<v
 }
 
 export default function VoteArena({
-  community, ranking, title, rows, season, seasonEndsAt, projectAccount, costUnit, priceScale, cooldownSeconds, maxPaid,
+  galaxy, topic, title, rows, season, seasonEndsAt, projectAccount, costUnit, priceScale, cooldownSeconds, maxPaid,
   heading, summary, className, rowNote, onShown, highlight, siguientes, siguienteDe, colores, reportable = false, conCinta,
 }: Props) {
   const todos = useTextos();
@@ -118,24 +118,24 @@ export default function VoteArena({
   }, []);
 
   useEffect(() => {
-    const load = () => setGuardada(eleccionDe(elecciones(), community, ranking, season));
+    const load = () => setGuardada(eleccionDe(elecciones(), galaxy, topic, season));
     load();
     return alCambiarEleccion(load);
-  }, [community, ranking, season]);
+  }, [galaxy, topic, season]);
 
   useEffect(() => {
     if (!practice) return;
-    const load = () => setLedger(readPractice(community, ranking, season));
+    const load = () => setLedger(readPractice(galaxy, topic, season));
     load();
     return onPracticeChange(load);
-  }, [practice, community, ranking, season]);
+  }, [practice, galaxy, topic, season]);
 
   const refresh = useCallback(async () => {
     if (practice || !account) return setRemote(null);
-    const found = await fetchWalletStatus(community, ranking, account, chainId, conSesion);
+    const found = await fetchWalletStatus(galaxy, topic, account, chainId, conSesion);
     setRemoteKnown(found !== null);
     setRemote(found);
-  }, [practice, account, community, ranking, chainId, conSesion]);
+  }, [practice, account, galaxy, topic, chainId, conSesion]);
   useEffect(() => { void refresh(); }, [refresh]);
 
   const status = useMemo<WalletStatus>(() => {
@@ -179,11 +179,11 @@ export default function VoteArena({
       await pause(1100);
       if (!account) return null;
       const out = practiceVote(
-        readPractice(community, ranking, season),
+        readPractice(galaxy, topic, season),
         { tx: txid ?? `PRACTICA-${Date.now()}`, wallet: account, candidate, move, amount, at: nowSeconds() },
         rules,
       );
-      if (out.verdict.accepted) writePractice(community, ranking, season, out.ledger);
+      if (out.verdict.accepted) writePractice(galaxy, topic, season, out.ledger);
       const row = withPlaces(withPracticeVotes(rows, out.ledger), { recompute: true })
         .find((r) => r.candidate === candidate);
       return {
@@ -196,7 +196,7 @@ export default function VoteArena({
     const final = await esperarVeredicto(async () => (txid
       ? fetchVoteVerdict(chainId, txid)
       // Sin el identificador del pago, se mira si la wallet ya tiene el voto.
-      : { veredicto: verdictFromStatus(before, await fetchWalletStatus(community, ranking, account, chainId, conSesion), candidate, move) }
+      : { veredicto: verdictFromStatus(before, await fetchWalletStatus(galaxy, topic, account, chainId, conSesion), candidate, move) }
     ), { limite, alTardar, alLeer: txid ? alLeer : undefined });
     // El estado de la wallet (precio del siguiente voto, voto gratis) se espera
     // antes de mostrar el resultado: así "Votar otra vez" ya ofrece el precio nuevo
@@ -205,13 +205,13 @@ export default function VoteArena({
     await refreshAtMost(refresh);
     if (final && final !== NO_ENTRO) router.refresh(); // la tabla y las gráficas, con el voto nuevo
     return final;
-  }, [practice, account, community, ranking, season, rules, rows, chainId, conSesion, refresh, router]);
+  }, [practice, account, galaxy, topic, season, rules, rows, chainId, conSesion, refresh, router]);
 
   // ¿El lector ya cuenta el voto que se está firmando? Solo se puede saber si se
   // conoce cómo iba la wallet antes (docs/FIRMA_EN_XAMAN.md).
   const visto = useCallback(async (candidate: string, before: WalletStatus): Promise<string | null> => (
-    account ? pagoNuevo(before, await fetchWalletStatus(community, ranking, account, chainId, conSesion), candidate) : null
-  ), [account, community, ranking, chainId, conSesion]);
+    account ? pagoNuevo(before, await fetchWalletStatus(galaxy, topic, account, chainId, conSesion), candidate) : null
+  ), [account, galaxy, topic, chainId, conSesion]);
 
   const resuelto = useCallback(async (txid: string, limite: number | null) => resultadoDe(await fetchVoteVerdict(chainId, txid), limite), [chainId]);
 
@@ -221,17 +221,17 @@ export default function VoteArena({
     if (!account || practice || season === null || retomado.current) return;
     retomado.current = true;
     const voto = wallet.connector.pendingVote?.(account);
-    if (voto && voto.community === community && voto.ranking === ranking && rows.some((r) => r.candidate === voto.candidate)) {
+    if (voto && voto.galaxy === galaxy && voto.topic === topic && rows.some((r) => r.candidate === voto.candidate)) {
       setTarget(voto.candidate);
     }
-  }, [account, practice, season, community, ranking, rows, wallet.connector]);
+  }, [account, practice, season, galaxy, topic, rows, wallet.connector]);
 
   const free = status.free_vote;
   // La elección en espera se muestra mientras no hay voto que cuente; con el voto puesto, se olvida.
   const eleccion = guardada && !free && !status.hidden && rows.some((r) => r.candidate === guardada.candidate) ? guardada : null;
   useEffect(() => {
-    if (guardada && free) olvidarEleccion(community, ranking);
-  }, [guardada, free, community, ranking]);
+    if (guardada && free) olvidarEleccion(galaxy, topic);
+  }, [guardada, free, galaxy, topic]);
   const paidLeft = Math.max(0, status.max_paid_votes - status.paid_votes);
   const nameOf = (slug: string) => {
     const row = rows.find((r) => r.candidate === slug);
@@ -239,13 +239,13 @@ export default function VoteArena({
   };
   const targetRow = shown.find((r) => r.candidate === target) ?? null;
   const invitaciones = useMemo(
-    () => unir({ community, ranking }, 3, targetRow && siguienteDe ? [siguienteDe(targetRow)] : [], siguientes ?? []),
-    [community, ranking, targetRow, siguienteDe, siguientes],
+    () => unir({ galaxy, topic }, 3, targetRow && siguienteDe ? [siguienteDe(targetRow)] : [], siguientes ?? []),
+    [galaxy, topic, targetRow, siguienteDe, siguientes],
   );
   const sharedRow = shown.find((r) => r.candidate === shared) ?? null;
-  // Junto a cada candidato, quiénes hablan por él en los comentarios (solo en la página del ranking).
-  const voces = useVoces(community, ranking, Boolean(conCinta));
-  const defensas = useDefensas(community, ranking, Boolean(conCinta));
+  // Junto a cada candidato, quiénes hablan por él en los comentarios (solo en la página del tema).
+  const voces = useVoces(galaxy, topic, Boolean(conCinta));
+  const defensas = useDefensas(galaxy, topic, Boolean(conCinta));
 
   if (season === null) {
     return (
@@ -267,7 +267,7 @@ export default function VoteArena({
           <span><Rico frase={t.eleccionEnEspera} con={{ nombre: <strong>{nameOf(eleccion.candidate)}</strong> }} /></span>
           <span className="eleccion-acciones">
             <button type="button" onClick={() => setTarget(eleccion.candidate)} aria-haspopup="dialog">{t.hacerContar}</button>
-            <button type="button" className="link-button" onClick={() => olvidarEleccion(community, ranking)}>{t.quitarEleccion}</button>
+            <button type="button" className="link-button" onClick={() => olvidarEleccion(galaxy, topic)}>{t.quitarEleccion}</button>
           </span>
         </p>
       ) : !account ? (
@@ -357,7 +357,7 @@ export default function VoteArena({
                         aria-label={todos.compartir.candidato(name)} aria-haspopup="dialog">
                   <IconoCompartir />{todos.compartir.boton}
                 </button>
-                {reportable && <BotonDeReporte que={{ kind: "candidate", community, ranking, candidate: r.candidate }} sobre={name} />}
+                {reportable && <BotonDeReporte que={{ kind: "candidate", galaxy, topic, candidate: r.candidate }} sobre={name} />}
               </motion.li>
             );
           })}
@@ -374,14 +374,14 @@ export default function VoteArena({
 
       <VoteSheet
         season={season} seasonEndsAt={seasonEndsAt}
-        row={targetRow} rows={shown} community={community} ranking={ranking} title={title}
+        row={targetRow} rows={shown} galaxy={galaxy} topic={topic} title={title}
         status={status} statusKnown={remoteKnown} statusReady={!account || Boolean(practice) || remote !== null || !remoteKnown} now={now} projectAccount={projectAccount}
         cooldownSeconds={cooldownSeconds} siguientes={invitaciones} colores={colores} confirm={confirm} visto={remote ? visto : undefined} resuelto={resuelto}
         onClose={() => setTarget(null)}
       />
       <HojaDeCompartir
         abierta={sharedRow !== null}
-        destino={`/r/${[community, ranking].map(encodeURIComponent).join("/")}`}
+        destino={`/r/${[galaxy, topic].map(encodeURIComponent).join("/")}`}
         texto={sharedRow ? todos.compartir.textoCandidato(displayName(sharedRow), title) : ""}
         sobre={sharedRow ? displayName(sharedRow) : ""}
         onClose={() => setShared(null)}
@@ -389,7 +389,7 @@ export default function VoteArena({
     </section>
     {conCinta && (
       <Cinta
-        community={community} ranking={ranking} rows={shown} status={status} now={now} colores={colores} onVote={setTarget}
+        galaxy={galaxy} topic={topic} rows={shown} status={status} now={now} colores={colores} onVote={setTarget}
         statusKnown={practice || (remote !== null && remoteKnown)}
       />
     )}

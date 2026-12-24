@@ -68,7 +68,7 @@ function Pagina() {
   elegir = setQuien;
   const rows = [fila("mango", 1), fila("avocado", 2)];
   return h(VoteSheet, {
-    row: rows.find((r: { candidate: string }) => r.candidate === quien) ?? null, rows, community: "flavors", ranking: "best-fruit",
+    row: rows.find((r: { candidate: string }) => r.candidate === quien) ?? null, rows, galaxy: "flavors", topic: "best-fruit",
     title: "Best fruit", season: 1, status: emptyStatus(), statusKnown: true, now: 0, projectAccount: "rProyecto", cooldownSeconds: 600,
     confirm: async (que: ConfirmRequest) => {
       confirmados.push(que);

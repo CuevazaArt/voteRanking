@@ -435,7 +435,7 @@ const TEXTOS = {
 // `op.textos` deja pasar los textos de otro idioma (el sitio los trae de su diccionario).
 const tx = (op) => (op && op.textos) || TEXTOS[(op && op.idioma) || "en"] || TEXTOS.en;
 
-// Candidatos de ejemplo: los árboles del banco (ranking arbol-mas-majestuoso).
+// Candidatos de ejemplo: los árboles del banco (tema arbol-mas-majestuoso).
 const ARBOLES = [
   { id: "ceiba", nombre: "Ceiba", color: V.rosa },
   { id: "baobab", nombre: "Baobab", color: V.turquesa },
@@ -795,7 +795,7 @@ function hazVoto({ pagado }) {
       const h = h0 + (pagado ? 90 : 34) * u * crece;
       const aplasta = pulso(t, golpe, golpe + 0.22);
       rayos(ctx, cx, suelo - h - w * 0.5, 800 * u, t, col, 0.13 * suave(avance(t, golpe, golpe + 0.3)), 14);
-      // Las vecinas del ranking, en penumbra, para que se lea que es una carrera.
+      // Las vecinas del tema, en penumbra, para que se lea que es una carrera.
       const vecinas = (op.candidatos || ARBOLES).filter((c) => c !== cand).slice(0, 4);
       vecinas.forEach((c, k) => {
         const lado = k % 2 ? 1 : -1, d = Math.floor(k / 2) + 1;

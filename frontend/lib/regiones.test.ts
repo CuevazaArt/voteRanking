@@ -6,14 +6,14 @@ import {
   REGIONES, slugDeRegion,
 } from "./regiones.ts";
 
-type R = { ranking: string; region: string | null };
+type R = { topic: string; region: string | null };
 const lista: R[] = [
-  { ranking: "mejor-fruta-en", region: "region-en" },
-  { ranking: "clasico", region: null },
-  { ranking: "mejor-fruta-ja", region: "region-ja" },
-  { ranking: "mejor-fruta-es", region: "region-es" },
-  { ranking: "otro-ja", region: "region-ja" },
-  { ranking: "otro-clasico", region: null },
+  { topic: "mejor-fruta-en", region: "region-en" },
+  { topic: "clasico", region: null },
+  { topic: "mejor-fruta-ja", region: "region-ja" },
+  { topic: "mejor-fruta-es", region: "region-es" },
+  { topic: "otro-ja", region: "region-ja" },
+  { topic: "otro-clasico", region: null },
 ];
 const deRegion = (r: R) => r.region;
 
@@ -48,20 +48,20 @@ test("cercanía: tu región, luego para todos, luego las demás", () => {
 });
 
 test("primero lo de tu región, después lo de todos y al final la cola larga, sin perder nada", () => {
-  const out = primeroTuRegion(lista, "region-ja", deRegion).map((r) => r.ranking);
+  const out = primeroTuRegion(lista, "region-ja", deRegion).map((r) => r.topic);
   assert.deepEqual(out, ["mejor-fruta-ja", "otro-ja", "clasico", "otro-clasico", "mejor-fruta-en", "mejor-fruta-es"]);
   assert.equal(out.length, lista.length);
 });
 
 test("dentro de cada grupo se respeta el orden que traía la lista", () => {
-  const out = primeroTuRegion(lista, "region-es", deRegion).map((r) => r.ranking);
+  const out = primeroTuRegion(lista, "region-es", deRegion).map((r) => r.topic);
   assert.deepEqual(out, ["mejor-fruta-es", "clasico", "otro-clasico", "mejor-fruta-en", "mejor-fruta-ja", "otro-ja"]);
 });
 
 test("no cambia la lista original y cuenta cuántos son de tu región", () => {
-  const copia = lista.map((r) => r.ranking);
+  const copia = lista.map((r) => r.topic);
   primeroTuRegion(lista, "region-en", deRegion);
-  assert.deepEqual(lista.map((r) => r.ranking), copia);
+  assert.deepEqual(lista.map((r) => r.topic), copia);
   assert.equal(cuantosDeTuRegion(lista, "region-ja", deRegion), 2);
   assert.equal(cuantosDeTuRegion(lista, "region-ko", deRegion), 0);
   assert.deepEqual(primeroTuRegion([], "region-ko", deRegion), []);

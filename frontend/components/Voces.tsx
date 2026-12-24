@@ -7,7 +7,7 @@ import { Cara, useNombre } from "./Identidad";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 
 // Las voces junto a cada candidato (docs/MOMENTO_DEL_FAN.md, punto 20): las
-// caras de quienes hablan por él en los comentarios del ranking y lo último
+// caras de quienes hablan por él en los comentarios del tema y lo último
 // que dijeron. Salen de lo que cada quien publicó con su apodo, nunca de sus
 // votos (lib/voces.ts): el voto oculto sigue oculto.
 
@@ -15,22 +15,22 @@ import { Enlace, useIdioma, useTextos } from "./Idioma";
 export const VOZ_NUEVA = "vr-voz-nueva";
 const A_LEER = 20;
 
-/** Las voces de un ranking. Sin servidor de foro, o si falla, no hay ninguna. */
-export function useVoces(community: string, ranking: string, activo: boolean): Record<string, Voces> {
+/** Las voces de un tema. Sin servidor de foro, o si falla, no hay ninguna. */
+export function useVoces(galaxy: string, topic: string, activo: boolean): Record<string, Voces> {
   const idioma = useIdioma();
   const [voces, setVoces] = useState<Record<string, Voces>>({});
   useEffect(() => {
     if (!activo) return;
     let vivo = true;
     const leer = () => {
-      forumApi<PaginaDeComentarios>(`rankings/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}/comments?limit=${A_LEER}&lang=${idioma}`)
+      forumApi<PaginaDeComentarios>(`topics/${encodeURIComponent(topic)}/comments?limit=${A_LEER}&lang=${idioma}`)
         .then((p) => { if (vivo) setVoces(p.hidden ? {} : vocesPorCandidato(p.comments)); })
         .catch(() => undefined);
     };
     leer();
     window.addEventListener(VOZ_NUEVA, leer);
     return () => { vivo = false; window.removeEventListener(VOZ_NUEVA, leer); };
-  }, [community, ranking, activo, idioma]);
+  }, [galaxy, topic, activo, idioma]);
   return voces;
 }
 
@@ -51,17 +51,17 @@ export function VocesDe({ voces, nombre }: { voces: Voces | undefined; nombre: s
   );
 }
 
-/** La mejor defensa de cada candidato de un ranking. Con un lector anterior no hay ninguna. */
-export function useDefensas(community: string, ranking: string, activo: boolean): Record<string, Defensa> {
+/** La mejor defensa de cada candidato de un tema. Con un lector anterior no hay ninguna. */
+export function useDefensas(galaxy: string, topic: string, activo: boolean): Record<string, Defensa> {
   const [defensas, setDefensas] = useState<Record<string, Defensa>>({});
   useEffect(() => {
     if (!activo) return;
     let vivo = true;
-    forumApi<{ defenses: Defensa[] }>(`rankings/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}/defenses`)
+    forumApi<{ defenses: Defensa[] }>(`topics/${encodeURIComponent(topic)}/defenses`)
       .then(({ defenses }) => { if (vivo) setDefensas(Object.fromEntries(defenses.map((d) => [d.candidate, d]))); })
       .catch(() => undefined);
     return () => { vivo = false; };
-  }, [community, ranking, activo]);
+  }, [galaxy, topic, activo]);
   return defensas;
 }
 
@@ -69,7 +69,7 @@ export function useDefensas(community: string, ranking: string, activo: boolean)
  * (docs/FORO_Y_CICLO.md, sección 13). Va en lugar de sus voces y lleva a él. */
 export function MejorDefensa({ defensa: d, pagina }: {
   defensa: Defensa;
-  /** La página del ranking, sin idioma delante, cuando se enseña fuera de ella. */
+  /** La página del tema, sin idioma delante, cuando se enseña fuera de ella. */
   pagina?: string;
 }) {
   const t = useTextos().voces;

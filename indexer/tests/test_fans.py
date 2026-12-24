@@ -93,36 +93,36 @@ def test_a_hidden_fan_leaves_no_trace_in_the_public_answer(store, magos, forum, 
     client = TestClient(create_app(store, forum=forum))
     me = join(ME)
     join(LEO)
-    assert ME in client.get("/fans?period=all").text
+    assert ME in client.get("/fans?period=all&v=2").text
     forum.set_votes_hidden(me, True)
     client.app.state.read_cache.clear()
     for by in ("overall", "visionary", "steady", "juror"):
         for period in ("season", "all"):
-            answer = client.get(f"/fans?by={by}&period={period}")
+            answer = client.get(f"/fans?by={by}&period={period}&v=2")
             assert ME not in answer.text and me["nickname"] not in answer.text
-    board = client.get("/fans?period=all").json()
+    board = client.get("/fans?period=all&v=2").json()
     assert (board["total"], board["rows"][0]["place"], board["rows"][0]["address"]) == (1, 1, LEO)
 
 
 def test_the_api_asks_for_a_session_and_forgets_the_old_answer(store, magos, forum):  # noqa: F811
     store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00")], None)
     client = TestClient(create_app(store, forum=forum))
-    path = "/foro/cuenta/ranking-de-fans"
+    path = "/jury-room/account/fan-ranking"
     assert client.get(path).status_code == 401 and client.post(path, json={"show": True}).status_code == 401
-    assert client.get("/fans?by=money").status_code == 422
+    assert client.get("/fans?by=money&v=2").status_code == 422
     with forum.pool.connection() as conn:
         token = forum._open_session(conn, ME, "wallet", at("2027-01-01 00:00").replace(year=2099))["token"]
     auth = {"Authorization": f"Bearer {token}"}
-    assert client.get("/fans?period=all").json()["rows"] == []
+    assert client.get("/fans?period=all&v=2").json()["rows"] == []
     assert client.post(path, headers=auth, json={"show": True}).json()["member"]["fan_ranking"] is True
-    assert client.get("/fans?period=all").json()["rows"][0]["address"] == ME
+    assert client.get("/fans?period=all&v=2").json()["rows"][0]["address"] == ME
     assert client.get(f"{path}?period=all&lang=es", headers=auth).json()["joined"] is True
     # Salirse se nota al instante, no al vencer el caché de lecturas.
     client.post(path, headers=auth, json={"show": False})
-    assert client.get("/fans?period=all").json()["rows"] == []
+    assert client.get("/fans?period=all&v=2").json()["rows"] == []
     client.post(path, headers=auth, json={"show": True})
-    client.post("/foro/cuenta/votos-ocultos", headers=auth, json={"hidden": True})
-    assert client.get("/fans?period=all").json()["rows"] == []
+    client.post("/jury-room/account/votes-hidden", headers=auth, json={"hidden": True})
+    assert client.get("/fans?period=all&v=2").json()["rows"] == []
 
 
 @pytest.mark.new_accounts
@@ -162,12 +162,12 @@ def test_you_were_there_before_the_others(store, magos, fans, join):
     assert points(fans)["visionary"] == 1
     assert points(fans, LEO)["visionary"] == 0  # llegó al final
     hit, = fans.mine(me, now=at(NOW))["hits"]
-    assert (hit["candidate"], hit["ranking"], hit["followers"]) == ("gandalf", "most-powerful", 4)
+    assert (hit["candidate"], hit["topic"], hit["followers"]) == ("gandalf", "most-powerful", 4)
     # En la tabla de todos no se dice por quién fue.
     assert "gandalf" not in str(fans.board(now=at(NOW)))
 
 
-def test_being_first_in_a_ranking_nobody_had_touched_counts(store, magos, fans, join):
+def test_being_first_in_a_topic_nobody_had_touched_counts(store, magos, fans, join):
     store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00"), *crowd("gandalf", "2026-07-03 10")], None)
     join(ME)
     assert points(fans)["visionary"] == 1
@@ -247,8 +247,8 @@ def test_the_jury_room_counts_like_the_missions_do(store, magos, forum, fans, jo
     store.ingest(XRPL, [vote(f"V{n}", a, "merlin", "2026-07-02 10:00") for n, a in enumerate(FANS)], None)
     me = join(ME)
     rest = [enter(forum, a, at("2026-07-03 00:00")) for a in FANS[1:]]
-    thread = forum.create_thread(rest[0], "discussion", "Hola a todos", "Soy nueva por aquí", community="wizards",
-                                 ranking="most-powerful", now=at("2026-07-03 10:00"))
+    thread = forum.create_thread(rest[0], "discussion", "Hola a todos", "Soy nueva por aquí",
+                                 topic="most-powerful", now=at("2026-07-03 10:00"))
     first = forum.thread(thread["id"])["posts"][0]["id"]
     mine = forum.reply(me, thread["id"], "Bienvenida, aquí te cuento cómo va esto", at("2026-07-03 11:00"),
                        reply_to=first)["id"]
@@ -288,8 +288,8 @@ def test_the_faucet_does_not_merge_supporters(store, magos, pool):
     for name, common in (("strict", ()), ("known", (FAUCET,))):
         forum = Forum(pool, common_funders=common)
         people = [enter(forum, a, at("2026-07-03 00:00")) for a in FANS]
-        thread = forum.create_thread(people[0], "discussion", f"Hola {name}", "Un tema cualquiera", community="wizards",
-                                     ranking="most-powerful", now=at("2026-07-03 10:00"))
+        thread = forum.create_thread(people[0], "discussion", f"Hola {name}", "Un tema cualquiera",
+                                     topic="most-powerful", now=at("2026-07-03 10:00"))
         first = forum.thread(thread["id"])["posts"][0]["id"]
         for fan in people[1:4]:
             forum.react(fan, first, "applause", True, at("2026-07-03 12:00"))
@@ -327,10 +327,10 @@ def test_between_seasons_it_shows_all_time(store, magos, fans, join):
     assert (board["period"], board["season"], board["total"]) == ("all", None, 1)
 
 
-def test_being_in_the_ranking_changes_no_vote(store, magos, forum, fans, join):  # noqa: F811
+def test_being_in_the_topic_changes_no_vote(store, magos, forum, fans, join):  # noqa: F811
     store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00"), vote("B", LEO, "merlin", "2026-07-02 10:00"),
                         *crowd("gandalf", "2026-07-03 10")], None)
-    before = store.ranking("wizards", "most-powerful")
+    before = store.ranking("most-powerful")
     join(ME)
     store.rebuild()
-    assert store.ranking("wizards", "most-powerful") == before
+    assert store.ranking("most-powerful") == before

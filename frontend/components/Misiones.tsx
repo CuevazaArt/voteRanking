@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import {
-  deLaRama, destinoDeLaPieza, muestra, pistaDe, RAMAS, rankingDe, tarjetaDeLaEstanteria, tarjetaDeLaPieza, terminada,
+  deLaRama, destinoDeLaPieza, muestra, pistaDe, RAMAS, temaDe, tarjetaDeLaEstanteria, tarjetaDeLaPieza, terminada,
   type Misiones as Datos, type Pieza,
 } from "@/lib/misiones";
 import { aspectoDe } from "@/lib/misiones/dibujos";
@@ -19,7 +19,7 @@ import { useMisiones } from "./useMisiones";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 
 // La página de las misiones (docs/MISIONES.md): el árbol de las trece piezas,
-// los sellos de cada ranking y los de cada temporada. Con la sesión abierta es
+// los sellos de cada tema y los de cada temporada. Con la sesión abierta es
 // la estantería de la persona; sin ella, una muestra con las trece en boceto.
 // La página nunca enseña en qué se convierte una pieza ni cuántas etapas tiene
 // (Juan, 22 de diciembre de 2026: "debe ser secreto ... debe ser misterioso").
@@ -108,7 +108,7 @@ function Mision({ p, nuevas = [], fiesta, deMuestra }: { p: Pieza } & Comun) {
   const completa = !deMuestra && terminada(p);
   const pista = deMuestra || p.stage === 0 ? null : pistaDe(p);
   const oculto = Boolean(member?.votes_hidden);
-  const crecioCon = deMuestra ? null : rankingDe(p);
+  const crecioCon = deMuestra ? null : temaDe(p);
   // Mientras suena su tonada, la pieza baila.
   const [sonando, setSonando] = useState(false);
   const cita = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -152,8 +152,8 @@ function Mision({ p, nuevas = [], fiesta, deMuestra }: { p: Pieza } & Comun) {
         {crecioCon && (
           <p className="note">
             <Rico frase={t.pieza.crecioCon} con={{
-              ranking: (
-                <Enlace href={`/r/${encodeURIComponent(crecioCon.community)}/${encodeURIComponent(crecioCon.ranking)}`}>
+              topic: (
+                <Enlace href={`/r/${encodeURIComponent(crecioCon.galaxy)}/${encodeURIComponent(crecioCon.topic)}`}>
                   {crecioCon.title}
                 </Enlace>
               ),
@@ -196,7 +196,7 @@ function Temporadas({ datos }: { datos: Datos }) {
               <div>
                 <h3>{t.temporadas.sello(s.season)}</h3>
                 <p className="note"><Fecha iso={s.ends_at} /></p>
-                <p>{t.temporadas.detalle(s.rankings, s.votes)}</p>
+                <p>{t.temporadas.detalle(s.topics, s.votes)}</p>
                 <BotonCompartir
                   breve sobre={t.temporadas.sello(s.season)} etiqueta={t.temporadas.compartir(s.season)}
                   destino="/missions?piece=shelf" imagen={tarjetaDeLaEstanteria(s.closed, idioma)}
@@ -211,7 +211,7 @@ function Temporadas({ datos }: { datos: Datos }) {
   );
 }
 
-/** Un sello por cada ranking donde votó, con su avatar y su favorito. */
+/** Un sello por cada tema donde votó, con su avatar y su favorito. */
 function Sellos({ datos }: { datos: Datos }) {
   const t = useTextos().misiones;
   const { address } = useWallet();
@@ -222,12 +222,12 @@ function Sellos({ datos }: { datos: Datos }) {
       <p>{t.sellos.entrada}</p>
       <ul className="sellos">
         {datos.stamps.map((s) => (
-          <li key={`${s.community}/${s.ranking}`}>
+          <li key={`${s.galaxy}/${s.topic}`}>
             <span className="sello-dibujo">
               <PostuladoImagen slug={s.candidate} size={64} />
               <Avatar address={address} size={30} />
             </span>
-            <Enlace href={`/r/${encodeURIComponent(s.community)}/${encodeURIComponent(s.ranking)}`}>{s.title}</Enlace>
+            <Enlace href={`/r/${encodeURIComponent(s.galaxy)}/${encodeURIComponent(s.topic)}`}>{s.title}</Enlace>
             <span className="note"><Rico frase={t.sellos.favorito} con={{ nombre: <strong>{s.name}</strong> }} /></span>
           </li>
         ))}

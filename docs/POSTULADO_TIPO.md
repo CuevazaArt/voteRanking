@@ -61,7 +61,7 @@ Los niveles del glosario de Juan que todavía no tienen uso en los catálogos (g
 
 ```json
 {
-  "kind": "candidato", "slug": "ajolote", "name": "Ajolote",
+  "kind": "candidate", "slug": "ajolote", "name": "Ajolote",
   "description": "Sonrisa de agua dulce. Se niega a crecer y sabe volver a hacerse a sí mismo.",
   "attrs": {"postulado": {
     "v": 0, "estado": "borrador", "textos": "listos",

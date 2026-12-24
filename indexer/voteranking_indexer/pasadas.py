@@ -47,14 +47,14 @@ def _day(value: str | None) -> date | None:
         return None
 
 
-def past_votes(pool: ConnectionPool, period: str | None = None, community: str | None = None,
-               ranking: str | None = None, limit: int = 30, offset: int = 0) -> dict:
-    """Los resultados finales, por temporada o por ranking.
+def past_votes(pool: ConnectionPool, period: str | None = None, galaxy: str | None = None,
+               topic: str | None = None, limit: int = 30, offset: int = 0) -> dict:
+    """Los resultados finales, por temporada o por tema.
 
     - `period`: el día en que empezó la temporada ("2026-12-01"). Sin él, la
       última que cerró.
-    - `community`: solo los rankings de esa comunidad.
-    - `community` y `ranking`: la vida entera de ese ranking, todas sus
+    - `galaxy`: solo los temas de esa galaxia.
+    - `topic`: la vida entera de ese tema, todas sus
       temporadas de la más nueva a la más vieja; `period` no aplica.
     """
     limit, offset = max(1, min(limit, PAGE_MAX)), max(0, offset)
@@ -62,27 +62,27 @@ def past_votes(pool: ConnectionPool, period: str | None = None, community: str |
         periods = conn.execute(
             "SELECT (s.starts_at AT TIME ZONE 'UTC')::date AS day, min(s.starts_at) AS starts_at, "
             "       max(s.ends_at) AS ends_at, mode() WITHIN GROUP (ORDER BY s.number) AS number, "
-            f"      count(*) AS rankings, sum(p.total_votes) AS votes {_CLOSED} "
+            f"      count(*) AS topics, sum(p.total_votes) AS votes {_CLOSED} "
             "GROUP BY 1 ORDER BY 1 DESC"
         ).fetchall()
-        life = bool(community and ranking)
+        life = bool(topic)
         asked = _day(period)
         chosen = None if life or not periods else (
             asked if asked in {p["day"] for p in periods} else periods[0]["day"])
         where, args = "", {"limit": limit, "offset": offset}
         if life:
-            where += " AND c.slug = %(community)s AND r.slug = %(ranking)s"
-            args.update(community=community, ranking=ranking)
+            where += " AND r.slug = %(topic)s"
+            args["topic"] = topic
         else:
             where += " AND (s.starts_at AT TIME ZONE 'UTC')::date = %(day)s"
             args["day"] = chosen
-            if community:
-                where += " AND c.slug = %(community)s"
-                args["community"] = community
+            if galaxy:
+                where += " AND c.slug = %(galaxy)s"
+                args["galaxy"] = galaxy
         total = conn.execute(f"SELECT count(*) AS n {_CLOSED}{where}", args).fetchone()["n"]
         results = conn.execute(
-            "SELECT s.id AS season_id, c.slug::text AS community, c.name AS community_name, "
-            "       r.slug::text AS ranking, r.title, r.status, rg.slug::text AS region, rg.name AS region_name, "
+            "SELECT s.id AS season_id, c.slug::text AS galaxy, c.name AS galaxy_name, "
+            "       r.slug::text AS topic, r.title, r.status, rg.slug::text AS region, rg.name AS region_name, "
             "       s.number AS season, s.starts_at, s.ends_at, p.hash, p.total_votes, p.saved, "
             # Wallets distintas: quien votó por dos candidatos cuenta una vez.
             "       COALESCE(p.fans, (SELECT count(DISTINCT v.wallet_id) FROM votes v WHERE v.season_id = s.id "
@@ -91,12 +91,12 @@ def past_votes(pool: ConnectionPool, period: str | None = None, community: str |
             args,
         ).fetchall()
         rows = _final_order(conn, [r["season_id"] for r in results])
-        communities = conn.execute(
-            "SELECT c.slug::text AS community, c.name AS community_name, count(DISTINCT r.id) AS rankings "
+        galaxies = conn.execute(
+            "SELECT c.slug::text AS galaxy, c.name AS galaxy_name, count(DISTINCT r.id) AS topics "
             f"{_CLOSED} GROUP BY 1, 2 ORDER BY 2"
         ).fetchall()
         running = conn.execute(
-            "SELECT s.number, s.starts_at, s.ends_at, count(*) AS rankings, "
+            "SELECT s.number, s.starts_at, s.ends_at, count(*) AS topics, "
             "       (SELECT COALESCE(sum(v.weight), 0) FROM votes v JOIN seasons x ON x.id = v.season_id "
             "          WHERE x.starts_at = s.starts_at AND x.ends_at = s.ends_at "
             "          AND v.accepted AND v.replaced_at IS NULL) AS votes "
@@ -111,13 +111,13 @@ def past_votes(pool: ConnectionPool, period: str | None = None, community: str |
         r["total_votes"] = _num(r["total_votes"])
     return {
         "periods": [{"period": p["day"].isoformat(), "number": p["number"], "starts_at": _iso(p["starts_at"]),
-                     "ends_at": _iso(p["ends_at"]), "rankings": p["rankings"], "votes": _num(p["votes"])}
+                     "ends_at": _iso(p["ends_at"]), "topics": p["topics"], "votes": _num(p["votes"])}
                     for p in periods],
         "period": chosen.isoformat() if chosen else None,
         "running": running and {
             "number": running["number"], "starts_at": _iso(running["starts_at"]),
-            "ends_at": _iso(running["ends_at"]), "rankings": running["rankings"], "votes": _num(running["votes"])},
-        "communities": communities,
+            "ends_at": _iso(running["ends_at"]), "topics": running["topics"], "votes": _num(running["votes"])},
+        "communities": galaxies,
         "results": results, "total": total, "limit": limit, "offset": offset,
         "archived": archived,
     }
@@ -149,7 +149,7 @@ def _final_order(conn: Connection, season_ids: list[int]) -> dict[int, list[dict
 def _archived(conn: Connection) -> list[dict]:
     """Los rankings que ya se despidieron, con quién quedó arriba de siempre."""
     rows = conn.execute(
-        "SELECT r.id, c.slug::text AS community, c.name AS community_name, r.slug::text AS ranking, r.title, "
+        "SELECT r.id, c.slug::text AS galaxy, c.name AS galaxy_name, r.slug::text AS topic, r.title, "
         "       r.archived_at, rg.slug::text AS region, rg.name AS region_name "
         "FROM topics r JOIN topic_galaxies c ON c.topic_id = r.id LEFT JOIN nodes rg ON rg.id = r.region_id "
         "WHERE r.status = 'archived' ORDER BY r.archived_at DESC, c.slug, r.slug LIMIT 200"

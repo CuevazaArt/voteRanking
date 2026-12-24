@@ -35,22 +35,22 @@ const fila = (candidate: string, position: number, votes: number) => ({
   free_votes: votes - 2, paid_votes: 2, fans: votes - 1,
 });
 const INFO = {
-  community: "wizards", community_name: "Wizards", ranking: "most-powerful", title: "Which wizard is the most powerful?",
-  description: "Books, legends, and myths.", status: "consolidated", general: null, dimension: null, dimension_name: null, dimensions: [],
+  galaxy: "wizards", galaxy_name: "Wizards", topic: "most-powerful", title: "Which wizard is the most powerful?",
+  description: "Books, legends, and myths.", status: "consolidated", main: null, dimension: null, dimension_name: null, dimensions: [],
   seasons: [{ number: 1, starts_at: dias(-20), ends_at: dias(60), snapshot_hash: null }],
-  cost_unit: 1000, max_paid_votes: 10, move_cooldown_seconds: 604800, price_scale: null, region: null, group: null, siblings: [],
+  cost_unit: 1000, max_paid_votes: 10, move_cooldown_seconds: 604800, price_scale: null, region: null, siblings: [],
 };
 function responder(camino: string): unknown {
-  if (camino === "/rankings/wizards/most-powerful") return [fila("merlin", 1, 41), fila("morgana", 2, 33)];
-  if (camino === "/rankings/wizards/most-powerful/info") return INFO;
-  if (camino === "/rankings/wizards/most-powerful/history") return { season: 1, changes: [] };
+  if (camino === "/topics/most-powerful") return [fila("merlin", 1, 41), fila("morgana", 2, 33)];
+  if (camino === "/topics/most-powerful/info") return INFO;
+  if (camino === "/topics/most-powerful/history") return { season: 1, changes: [] };
   return undefined;
 }
 const CICLO = {
-  ranking: { community: "wizards", slug: "most-powerful", title: INFO.title, stage: "consolidated" },
-  rounds: [], nominations: [], next_new_member_round_at: null, rules: { nomination_days: 14, curation_days: 7, provisional: true },
+  topic: { galaxy: "wizards", slug: "most-powerful", title: INFO.title, stage: "consolidated" },
+  rounds: [], proposals: [], next_new_member_round_at: null, rules: { proposal_days: 14, curation_days: 7, provisional: true },
   current_round: {
-    number: 1, kind: "new_members", phase: "nomination", opens_at: dias(-3), nominations_close_at: dias(11), closes_at: dias(18),
+    number: 1, kind: "new_members", phase: "proposal", opens_at: dias(-3), proposals_close_at: dias(11), closes_at: dias(18),
     list_closed_at: null, list_hash: null, list_text: null, list_tx_hash: null, list_verified: false, list_memo: null,
   },
 };
@@ -66,8 +66,8 @@ const LUCES: Record<string, Luz> = {
   "Merlin's teacher": { light: "green", reason: "public_domain", suggestion: null },
 };
 const propuesta = (id: number, con: object) => ({
-  id, kind: "ranking", lang: "en", author: YO, title: "Which coin is the best?", text: "Everyone talks about them.", original: null,
-  light: "red", reason: "investment", note: "People could read the result as advice.", mark: null, ranking: null, thread_id: null,
+  id, kind: "topic", lang: "en", author: YO, title: "Which coin is the best?", text: "Everyone talks about them.", original: null,
+  light: "red", reason: "investment", note: "People could read the result as advice.", mark: null, topic: null, thread_id: null,
   at: dias(-1), ...con,
 });
 
@@ -93,31 +93,31 @@ async function abrir(ruta: string, vista: BrowserContextOptions, { encendido = t
     if (camino === "me") {
       return route.fulfill({ json: { member: { address: YO, role: rol, muted_until: null }, assistant: encendido } });
     }
-    if (camino === "proposals/check") {
+    if (camino === "proposal-checks" && manda) {
       const cuerpo = pedido.postDataJSON() as { title: string };
       revisados.push(cuerpo);
       if (falla) return route.fulfill({ status: 502, json: { error: "assistant_busy", detail: "" } });
       ultima = { id: 11, title: cuerpo.title, ...LUCES[cuerpo.title] };
       return route.fulfill({ json: { ...ultima, review: null } });
     }
-    if (camino === "proposals/11/person") {
-      pedidas.push({ id: 11, kind: "ranking", title: ultima!.title, review: "waiting", reason: null, thread_id: null, asked_at: dias(0) });
+    if (camino === "proposal-checks/11/person") {
+      pedidas.push({ id: 11, kind: "topic", title: ultima!.title, review: "waiting", reason: null, thread_id: null, asked_at: dias(0) });
       return route.fulfill({ json: { ...ultima, review: "waiting" } });
     }
-    if (camino === "proposals") return route.fulfill({ json: pedidas });
+    if (camino === "proposal-checks") return route.fulfill({ json: pedidas });
     if (camino === "threads" && manda) {
       publicados.push(pedido.postDataJSON());
       return route.fulfill({ status: 201, json: { id: 31, posts: [{ id: 90 }] } });
     }
-    if (camino === "rankings/wizards/most-powerful/nominations") {
+    if (camino === "topics/most-powerful/proposals") {
       publicados.push(pedido.postDataJSON());
       return route.fulfill({ status: 201, json: { thread_id: 32 } });
     }
-    if (camino === "rankings/wizards/most-powerful/cycle") return route.fulfill({ json: CICLO });
-    if (camino === "moderation/proposals") {
+    if (camino === "topics/most-powerful/cycle") return route.fulfill({ json: CICLO });
+    if (camino === "moderation/proposal-checks") {
       return route.fulfill({ json: { enabled: encendido, model: "prueba", month_used: 12, month_limit: 3000, waiting: espera, notes: notas } });
     }
-    if (camino.startsWith("moderation/proposals/")) {
+    if (camino.startsWith("moderation/proposal-checks/")) {
       decididos.push(pedido.postDataJSON());
       if (camino.endsWith("/3")) espera = [];
       else notas = [];
@@ -134,7 +134,7 @@ async function abrir(ruta: string, vista: BrowserContextOptions, { encendido = t
   return { pagina, revisados, publicados, decididos };
 }
 
-/** Abre el formulario de la Jury Room y propone un ranking nuevo. */
+/** Abre el formulario de la Jury Room y propone un tema nuevo. */
 async function proponer(pagina: Page, titulo: string) {
   if (!(await pagina.locator("#hilo-titulo").isVisible())) {
     await pagina.locator('[aria-controls="abrir-hilo"]').click();
@@ -290,7 +290,7 @@ test("cambiar el texto cierra la respuesta y vuelve al campo", async () => {
   }
 });
 
-test("un candidato se revisa con su ranking y no saca de la página", async () => {
+test("un candidato se revisa con su tema y no saca de la página", async () => {
   const { pagina, revisados, publicados } = await abrir(RANKING, CELULAR);
   try {
     await pagina.locator("#postular-nombre").fill("Merlin's teacher");
@@ -299,7 +299,7 @@ test("un candidato se revisa con su ranking y no saca de la página", async () =
     await pagina.locator("#ciclo .asistente-green").waitFor();
     assert.equal(new URL(pagina.url()).pathname, RANKING);
     assert.deepEqual(revisados, [{
-      kind: "candidate", title: "Merlin's teacher", text: "Someone had to teach him everything.", community: "wizards", ranking: "most-powerful", lang: "en",
+      kind: "candidate", title: "Merlin's teacher", text: "Someone had to teach him everything.", galaxy: "wizards", topic: "most-powerful", lang: "en",
     }]);
     assert.equal(publicados[0].name, "Merlin's teacher");
     await captura(pagina, "candidato-celular", "#ciclo");

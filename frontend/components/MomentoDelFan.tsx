@@ -52,8 +52,8 @@ export type Momento = {
  * El reloj y los datos del momento. `abierta`: la hoja está abierta (ahí se
  * lee la estantería de antes). `activo`: el voto ya se confirmó.
  */
-export function useMomento({ abierta, activo, fuerza, community, ranking, fiestaAcabo, practica }: {
-  abierta: boolean; activo: boolean; fuerza: number; community: string; ranking: string; fiestaAcabo: boolean; practica: boolean;
+export function useMomento({ abierta, activo, fuerza, galaxy, topic, fiestaAcabo, practica }: {
+  abierta: boolean; activo: boolean; fuerza: number; galaxy: string; topic: string; fiestaAcabo: boolean; practica: boolean;
 }): Momento {
   const { member } = useWallet();
   const idioma = useIdioma();
@@ -104,13 +104,13 @@ export function useMomento({ abierta, activo, fuerza, community, ranking, fiesta
     const desde = Date.now();
     forumApi<Misiones>(`account/missions?lang=${idioma}`).then((despues) => {
       if (!vivo) return;
-      setPremio(premioDelVoto(antes.current, despues, { community, ranking }, desde));
+      setPremio(premioDelVoto(antes.current, despues, { galaxy, topic }, desde));
       antes.current = despues;
       // Ya lo vio aquí: su estantería no lo vuelve a anunciar como nuevo (components/useMisiones.ts).
       try { window.localStorage.setItem(`vr-misiones:${quien}`, JSON.stringify(etapas(despues.pieces))); } catch { /* sin almacenamiento */ }
     }).catch(() => undefined);
     return () => { vivo = false; };
-  }, [activo, quien, practica, idioma, community, ranking]);
+  }, [activo, quien, practica, idioma, galaxy, topic]);
 
   // Al salir el premio: suena la tonada de la pieza que creció y, si alguna se terminó, la fiesta sube de nivel.
   const festejado = useRef(false);
@@ -174,8 +174,8 @@ export function EscenaDelFan({ momento, slug, nombre, color, muestra }: {
 }
 
 /** Lo que ganó con este voto, y el campo para dejarle una frase a su favorito. */
-export function PremioDelFan({ momento, community, ranking, candidate, nombre, practica, alSalir, muestra }: {
-  momento: Momento; community: string; ranking: string; candidate: string; nombre: string; practica: boolean; alSalir(): void;
+export function PremioDelFan({ momento, galaxy, topic, candidate, nombre, practica, alSalir, muestra }: {
+  momento: Momento; galaxy: string; topic: string; candidate: string; nombre: string; practica: boolean; alSalir(): void;
   /** Para la página de prueba: un fan inventado, sin invitación ni campo para escribir. */
   muestra?: { address: string; apodo: string };
 }) {
@@ -239,7 +239,7 @@ export function PremioDelFan({ momento, community, ranking, candidate, nombre, p
         </section>
       )}
       {member && (
-        <Frase community={community} ranking={ranking} candidate={candidate} nombre={nombre} oculto={Boolean(member.votes_hidden)}
+        <Frase galaxy={galaxy} topic={topic} candidate={candidate} nombre={nombre} oculto={Boolean(member.votes_hidden)}
                alPublicar={momento.ponFrase} alSalir={alSalir} />
       )}
     </>
@@ -247,12 +247,12 @@ export function PremioDelFan({ momento, community, ranking, candidate, nombre, p
 }
 
 /**
- * Una frase para su favorito (punto 20). Es un comentario del ranking que
+ * Una frase para su favorito (punto 20). Es un comentario del tema que
  * defiende a ese candidato: se publica con su apodo, y por eso el campo lo
  * dice antes de mandar. A quien oculta sus votos se le avisa que esto sí se ve.
  */
-function Frase({ community, ranking, candidate, nombre, oculto, alPublicar, alSalir }: {
-  community: string; ranking: string; candidate: string; nombre: string; oculto: boolean; alPublicar(texto: string): void; alSalir(): void;
+function Frase({ galaxy, topic, candidate, nombre, oculto, alPublicar, alSalir }: {
+  galaxy: string; topic: string; candidate: string; nombre: string; oculto: boolean; alPublicar(texto: string): void; alSalir(): void;
 }) {
   const todos = useTextos();
   const t = todos.momento.frase;
@@ -263,7 +263,7 @@ function Frase({ community, ranking, candidate, nombre, oculto, alPublicar, alSa
   const [estado, setEstado] = useState<"" | "enviando" | "sinForo">("");
   const [publicada, setPublicada] = useState<number | null>(null);
   const [problema, setProblema] = useState("");
-  const base = `/r/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}`;
+  const base = `/r/${encodeURIComponent(galaxy)}/${encodeURIComponent(topic)}`;
 
   async function mandar(evento: FormEvent) {
     evento.preventDefault();
@@ -272,7 +272,7 @@ function Frase({ community, ranking, candidate, nombre, oculto, alPublicar, alSa
     if (revision) return;
     setEstado("enviando");
     try {
-      const nuevo = await forumApi<Comentario>(`rankings${base.slice(2)}/comments`, { method: "POST", body: { body: texto.trim(), lang: idioma, backs: candidate } });
+      const nuevo = await forumApi<Comentario>(`topics${base.slice(2)}/comments`, { method: "POST", body: { body: texto.trim(), lang: idioma, backs: candidate } });
       medir("comment_post");
       setPublicada(nuevo.id);
       alPublicar(texto.trim());

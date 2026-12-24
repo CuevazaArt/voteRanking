@@ -3,20 +3,19 @@
  "_nota": "El Gran Ranking de la portada: ordena las categorías. Vive en la comunidad propia del sitio, que no es una galaxia. Sus candidatos no se escriben aquí: el lector suma cada categoría que tenga un tema en votación (docs/PORTADA.md).",
  "nodes": [
   {
-   "kind": "comunidad",
+   "kind": "galaxy",
    "slug": "voteranking",
    "name": "voteRanking"
   }
  ],
  "edges": [],
- "rankings": [
+ "topics": [
   {
-   "community": "voteranking",
    "slug": "grand-ranking",
    "title": "Which category matters most to you?",
    "description": "Every category holds its own topics. Here the categories compete with each other, and whichever finishes on top wins the season.",
    "status": "voting",
-   "members_from": "temas",
+   "members_from": "categories",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
    }

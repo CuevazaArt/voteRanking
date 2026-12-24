@@ -57,8 +57,8 @@ const ARO = [VERBENA.linea, VERBENA.tenue, VERBENA.turquesa, VERBENA.rosa, VERBE
  * que faltan, ni dice cuántas son: quien la recibe ve lo que su dueño quiso
  * presumir y nada más. `ranking` va solo si su dueño no oculta sus votos.
  */
-export function TarjetaDePieza({ pieza, etapa, nombre, objeto, letrero, ranking, dueno, pregunta }: {
-  pieza: string; etapa: number; nombre: string; objeto: string; letrero: string; ranking: string | null;
+export function TarjetaDePieza({ pieza, etapa, nombre, objeto, letrero, topic, dueno, pregunta }: {
+  pieza: string; etapa: number; nombre: string; objeto: string; letrero: string; topic: string | null;
   dueno: Dueno; pregunta: string;
 }) {
   const aspecto = aspectoDe(pieza, etapa);
@@ -84,7 +84,7 @@ export function TarjetaDePieza({ pieza, etapa, nombre, objeto, letrero, ranking,
         <div style={{ display: "flex", fontSize: 32, color: VERBENA.tenue, ...cortes(nombre) }}>{nombre}</div>
         <div style={{ display: "flex", fontSize: 76, fontWeight: 800, lineHeight: 1.05, marginTop: 4, ...cortes(objeto) }}>{objeto}</div>
         <div style={{ display: "flex", fontSize: 36, fontWeight: 800, marginTop: 14, color: VERBENA.cempasuchil, ...cortes(letrero) }}>{letrero}</div>
-        {ranking ? <div style={{ display: "flex", fontSize: 30, marginTop: 16, lineHeight: 1.2, ...cortes(ranking) }}>{ranking}</div> : null}
+        {topic ? <div style={{ display: "flex", fontSize: 30, marginTop: 16, lineHeight: 1.2, ...cortes(topic) }}>{topic}</div> : null}
       </div>
     </Marco>
   );

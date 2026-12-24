@@ -9,7 +9,7 @@ const DIA = 86_400_000;
 
 test("un borrador se guarda, se lee igual y se olvida al vaciarlo", () => {
   let todos = conBorrador({}, "hilo:7", { texto: "Saturn has rings", favorito: "saturn" }, AHORA);
-  todos = conBorrador(todos, "abrir", { texto: "", titulo: "Best dragon?", tipo: "ranking_proposal" }, AHORA + 1);
+  todos = conBorrador(todos, "abrir", { texto: "", titulo: "Best dragon?", tipo: "topic_proposal" }, AHORA + 1);
   assert.deepEqual(leerBorradores(JSON.stringify(todos), AHORA + 2), todos);
   todos = conBorrador(todos, "hilo:7", { texto: "  ", favorito: "saturn" }, AHORA + 3);
   assert.deepEqual(Object.keys(todos), ["abrir"]);

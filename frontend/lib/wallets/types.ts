@@ -5,8 +5,8 @@ import type { Resultado } from "../veredicto.ts";
 export type VoteRequest = {
   chain: ChainInfo;
   projectAccount: string;
-  community: string;
-  ranking: string;
+  galaxy: string;
+  topic: string;
   candidate: string;
   amount: number; // en la unidad mínima de la cadena
   move?: boolean; // pide mover el voto gratis a este candidato
@@ -18,7 +18,7 @@ export type VoteRequest = {
 export type SignPrompt = { link: string; qr?: string; pushed: boolean };
 
 /** A dónde va un voto. Queda apuntado con su solicitud para poder retomarla. */
-export type VoteTarget = { community: string; ranking: string; candidate: string; move: boolean };
+export type VoteTarget = { galaxy: string; topic: string; candidate: string; move: boolean };
 
 export type SignResult = {
   signed: boolean;

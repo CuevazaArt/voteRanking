@@ -16,7 +16,7 @@ import TrendCard from "./TrendCard";
 // Las de los temas que eligió la persona van primero (docs/CUENTA.md).
 export default function TrendCarousel({ trends: todas }: { trends: Trend[] }) {
   const gustos = useGustos();
-  const trends = useMemo(() => gustosPrimero(todas, (t) => t.community, gustos), [todas, gustos]);
+  const trends = useMemo(() => gustosPrimero(todas, (t) => t.galaxy, gustos), [todas, gustos]);
   const T = useTextos().portada.tendencias;
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
@@ -91,7 +91,7 @@ export default function TrendCarousel({ trends: todas }: { trends: Trend[] }) {
       <div className="carousel-viewport" aria-live={running ? "off" : "polite"}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            key={`${trend.community}/${trend.ranking}`}
+            key={`${trend.galaxy}/${trend.topic}`}
             role="group"
             aria-roledescription={T.carrusel.lamina}
             aria-label={T.carrusel.posicion(current + 1, count, trend.title)}
@@ -114,7 +114,7 @@ export default function TrendCarousel({ trends: todas }: { trends: Trend[] }) {
 
       <ol className="carousel-dots" aria-label={T.carrusel.elegir}>
         {trends.map((t, i) => (
-          <li key={`${t.community}/${t.ranking}`} style={{ flexGrow: durations[i] }}>
+          <li key={`${t.galaxy}/${t.topic}`} style={{ flexGrow: durations[i] }}>
             <button type="button" aria-current={i === current ? "true" : undefined}
                     aria-label={T.carrusel.ver(i + 1, t.title)} onClick={() => setIndex(i)}>
               <span aria-hidden="true" />

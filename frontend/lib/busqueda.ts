@@ -6,21 +6,21 @@
 // lista ligera de nombres (lib/nombres.ts), no sobre la base.
 import { CODIGOS } from "./i18n/idiomas.ts";
 
-/** Algo que se puede encontrar: un ranking o un nodo de la red. */
+/** Algo que se puede encontrar: un tema o un nodo de la red. */
 export type Entrada = {
   /** El de la red: "node:12" o "ranking:3". */
   id: string;
-  /** "ranking", o la clase del nodo ("comunidad", "candidato"…). */
+  /** "topic", o la clase del nodo ("galaxy", "candidate"…). */
   kind: string;
   slug: string;
   /** El nombre en cada idioma, en el orden de CODIGOS. "" = igual que en inglés. */
   nombres: string[];
-  /** Solo en rankings: el slug de su comunidad. */
-  comunidad?: string;
-  /** Solo en rankings: ids de su comunidad, dimensión y región; también se buscan por ellas. */
+  /** Solo en temas: el slug de su galaxia. */
+  galaxia?: string;
+  /** Solo en temas: ids de su galaxia, dimensión y región; también se buscan por ellas. */
   contexto?: string[];
-  /** Solo en nodos: los rankings donde compite, o los que cuelgan de él. */
-  rankings?: string[];
+  /** Solo en nodos: los temas donde compite, o los que cuelgan de él. */
+  topics?: string[];
 };
 
 export type Hallazgo = {
@@ -243,7 +243,7 @@ function parecido(q: Consulta, ficha: Ficha): [number, Clave | null] {
 }
 
 /** Los rankings y las comunidades son por donde se entra: van antes si empatan. */
-const ORDEN: Record<string, number> = { ranking: 0, comunidad: 1, candidato: 2 };
+const ORDEN: Record<string, number> = { topic: 0, galaxia: 1, candidato: 2 };
 
 /**
  * Busca en todos los idiomas a la vez. Primero, lo que coincide tal cual; solo
@@ -266,7 +266,7 @@ export function buscar(indice: Indice, consulta: string, idioma: string, limite 
       const propio = c.idioma === suyo || plegar(visto) === c.texto;
       lista.push({
         entrada,
-        puntos: puntos + (propio ? 3 : 0) + Math.min(2, Math.log10(1 + (entrada.rankings?.length ?? 0))),
+        puntos: puntos + (propio ? 3 : 0) + Math.min(2, Math.log10(1 + (entrada.topics?.length ?? 0))),
         ...(propio || c.idioma < 0 ? {} : { tambien: entrada.nombres[c.idioma] }),
       });
     }

@@ -23,7 +23,7 @@ export function etapa(total: number): Etapa {
   return "lejos";
 }
 
-/** El momento del cierre en segundos Unix, o null si el ranking no tiene fecha (o no se entiende). */
+/** El momento del cierre en segundos Unix, o null si el tema no tiene fecha (o no se entiende). */
 export function momentoDeCierre(endsAt: string | null | undefined): number | null {
   if (!endsAt) return null;
   const ms = Date.parse(endsAt);

@@ -177,8 +177,8 @@ const FONDO = {
   color: VERBENA.papel, fontFamily: PILA_DE_LETRAS,
 };
 
-/** La tarjeta de un ranking: su título a la izquierda y su podio a la derecha. */
-export function TarjetaDeRanking(props: {
+/** La tarjeta de un tema: su título a la izquierda y su podio a la derecha. */
+export function TarjetaDeTema(props: {
   titulo: string;
   tamano: number;
   /** "El podio de hoy". */

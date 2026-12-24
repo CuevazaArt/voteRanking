@@ -14,8 +14,8 @@ const DIA = 86400;
 const AHORA = Date.UTC(2026, 11, 15, 18) / 1000;
 const PALETA = ["#ff5fa8", "#ffb52e", "#bde84a", "#5fb4ff"] as const;
 
-const tendencia = (ranking: string, podio: [string, number][], extra: Partial<Trend> = {}): Trend => ({
-  community: "flavors", ranking, title: ranking, season: 1, recent_votes: 10, recent_fans: 5,
+const tendencia = (topic: string, podio: [string, number][], extra: Partial<Trend> = {}): Trend => ({
+  galaxy: "flavors", topic, title: topic, season: 1, recent_votes: 10, recent_fans: 5,
   last_vote: AHORA, votes: 100,
   podium: podio.map(([candidate, votes], i) => ({ candidate, votes, position: i + 1 })),
   mover: null, ...extra,
@@ -26,13 +26,13 @@ const fila = (candidate: string, votes: number, name?: string): RankingRow =>
 
 const candidato = (id: string, serie: number[]): CandidatoEnEscena => ({ id, nombre: id, color: "#ffb52e", serie });
 const contienda = (...candidatos: CandidatoEnEscena[]): Contienda =>
-  ({ comunidad: "Sabores", ranking: "Antojitos", cierre: "2026-12-15", candidatos });
+  ({ galaxia: "Sabores", topic: "Antojitos", cierre: "2026-12-15", candidatos });
 
 test("preferida: gana la más cerrada con movimiento, y sin dos con votos no hay ninguna", () => {
   const lejos = tendencia("lejos", [["a", 100], ["b", 20]], { recent_votes: 40 });
   const cerca = tendencia("cerca", [["c", 100], ["d", 98]], { recent_votes: 40 });
   const solo = tendencia("solo", [["e", 50]]);
-  assert.equal(preferida([lejos, cerca, solo])?.ranking, "cerca");
+  assert.equal(preferida([lejos, cerca, solo])?.topic, "cerca");
   assert.equal(preferida([solo, tendencia("zero", [["f", 3], ["g", 0]])]), null);
   assert.equal(preferida([]), null);
 });
@@ -40,7 +40,7 @@ test("preferida: gana la más cerrada con movimiento, y sin dos con votos no hay
 test("preferida: un cambio de líder en las últimas horas pesa", () => {
   const quieta = tendencia("quieta", [["a", 100], ["b", 95]], { recent_votes: 30 });
   const movida = tendencia("movida", [["c", 100], ["d", 95]], { recent_votes: 30, leader_changed: true });
-  assert.equal(preferida([quieta, movida])?.ranking, "movida");
+  assert.equal(preferida([quieta, movida])?.topic, "movida");
 });
 
 test("cortes: inicio del periodo, cierre de cada día a medianoche UTC y ahora", () => {
@@ -121,8 +121,8 @@ test("armaDisputa: arma la escena con nombres, colores distintos arriba y la ser
   };
   const d = armaDisputa({ trend, filas, history }, AHORA, () => PALETA[0], PALETA);
   assert.ok(d);
-  assert.equal(d.community, "flavors");
-  assert.equal(d.ranking, "antojitos");
+  assert.equal(d.galaxy, "flavors");
+  assert.equal(d.topic, "antojitos");
   assert.deepEqual(d.contienda.candidatos.map((c) => c.id), ["tamal", "elote", "churro"]);
   assert.equal(d.lider.nombre, "Tamal");
   assert.equal(d.retador.nombre, "Elote");
@@ -183,14 +183,14 @@ test("la disputa de ejemplo de la portada: dos rivales a muy pocos votos y el te
   const finales = d.contienda.candidatos.map((c) => c.serie[c.serie.length - 1]).sort((a, b) => b - a);
   const distanciaAlTercero = finales[1] - finales[2];
   assert.ok(distanciaAlTercero > 10 * d.margen && distanciaAlTercero < 0.15 * finales[0], `tercero a ${distanciaAlTercero}`);
-  assert.equal(d.community, "dev-craft");
-  assert.equal(d.ranking, "programmers-drink");
+  assert.equal(d.galaxy, "dev-craft");
+  assert.equal(d.topic, "programmers-drink");
   for (const c of d.contienda.candidatos) assert.equal(c.serie.length, CRITERIO_DE_FIESTA.dias + 1);
 });
 
 test("la disputa de ejemplo toma el título y los nombres del idioma de la página", () => {
   const d = disputaDeEjemplo({ cierre: "2026-12-18", titulo: "¿Cuál es la bebida oficial?", nombres: new Map([["coffee", "Café"], ["tea", "Té"]]) });
-  assert.equal(d.contienda.ranking, "¿Cuál es la bebida oficial?");
+  assert.equal(d.contienda.topic, "¿Cuál es la bebida oficial?");
   assert.equal(d.lider.nombre, "Café");
   assert.equal(d.retador.nombre, "Té");
   assert.equal(d.contienda.candidatos[2].nombre, "Hot chocolate");
@@ -242,7 +242,7 @@ test("el escenario dibuja la disputa de ejemplo con los emblemas de café y té"
   for (const t of [0, 2, 5, 7.3, plan.fin]) Teatro.dibuja(ctx, t, 1000, 520, { calidad: "completa", contienda: d.contienda, plan });
 });
 
-test("la tabla para la cinta: todos los del ranking, del primero al último, también sin votos", () => {
+test("la tabla para la cinta: todos los del tema, del primero al último, también sin votos", () => {
   const e = disputaDeEjemplo({ cierre: "2026-12-23", nombres: new Map([["tea", "Té"]]) });
   assert.deepEqual(e.tabla.map((p) => [p.id, p.votos]), [["coffee", 1583], ["tea", 1579], ["hot-chocolate", 1448], ["mate", 850], ["water", 569]]);
   assert.equal(e.tabla[1].nombre, "Té");

@@ -39,8 +39,8 @@ LANG_NAMES = {"en": "English", "es": "Spanish", "ja": "Japanese", "ko": "Korean"
 
 # Campos de las respuestas del catálogo que son texto para personas. Todo lo
 # demás (slugs, wallets, cifras) se deja como está.
-FIELDS = frozenset({"title", "description", "name", "community_name", "dimension_name",
-                    "region_name", "ranking_title"})
+FIELDS = frozenset({"title", "description", "name", "galaxy_name", "dimension_name",
+                    "region_name", "topic_title"})
 
 # Un mensaje del foro mide como mucho 5000 caracteres (forum.py).
 MAX_CHARS = 5000
@@ -191,8 +191,8 @@ class Translations:
 
     _CATALOG_TEXTS = (
         "SELECT t.text, t.lang, t.place FROM ("
-        "  SELECT title AS text, lang, 'ranking' AS place FROM topics WHERE status <> 'archived' "
-        "  UNION ALL SELECT description, lang, 'ranking' FROM topics WHERE status <> 'archived' "
+        "  SELECT title AS text, lang, 'topic' AS place FROM topics WHERE status <> 'archived' "
+        "  UNION ALL SELECT description, lang, 'topic' FROM topics WHERE status <> 'archived' "
         "  UNION ALL SELECT name, lang, kind::text FROM nodes WHERE retired_at IS NULL "
         "  UNION ALL SELECT description, lang, kind::text FROM nodes WHERE retired_at IS NULL"
         ") t WHERE t.text <> ''"

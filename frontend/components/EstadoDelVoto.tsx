@@ -6,12 +6,12 @@ import { Enlace, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
 
-// Cómo va el voto de esta persona en este ranking, arriba de los botones de la
+// Cómo va el voto de esta persona en este tema, arriba de los botones de la
 // hoja (docs/PERMANENCIA.md, "Tu voto en la hoja"). Antes la hoja abría con el
 // precio de un Empujón y dejaba al final, en letra chica, que el voto ya estaba
 // con otro candidato: parecía que se cobraba de más.
-export default function EstadoDelVoto({ status, community, ranking, candidate, nombre, nombreDe, now, color, alSalir }: {
-  status: WalletStatus; community: string; ranking: string; candidate: string; nombre: string;
+export default function EstadoDelVoto({ status, galaxy, topic, candidate, nombre, nombreDe, now, color, alSalir }: {
+  status: WalletStatus; galaxy: string; topic: string; candidate: string; nombre: string;
   nombreDe(slug: string): string; now: number; color?: string;
   /** Al irse a la Sala del jurado, la hoja se cierra. */
   alSalir(): void;
@@ -41,7 +41,7 @@ export default function EstadoDelVoto({ status, community, ranking, candidate, n
       {e.aqui && (
         <p className="note">
           <Rico frase={t.defender(nombre)} con={{
-            enlace: (texto) => <Enlace href={rutaParaDefender(community, ranking, candidate)} onClick={alSalir}>{texto}</Enlace>,
+            enlace: (texto) => <Enlace href={rutaParaDefender(galaxy, topic, candidate)} onClick={alSalir}>{texto}</Enlace>,
           }} />
         </p>
       )}

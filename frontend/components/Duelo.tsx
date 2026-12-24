@@ -7,7 +7,7 @@ import PostuladoImagen from "@/components/PostuladoImagen";
 import Rico from "@/components/Rico";
 import { displayName } from "@/lib/explorer";
 import { daysUntil, type Duelo } from "@/lib/forum";
-import { colorEn, coloresDeRanking } from "@/lib/palette";
+import { colorEn, coloresDeTema } from "@/lib/palette";
 
 /** El duelo que corre y cómo terminó el último. null mientras llega, o si el lector no sabe de duelos. */
 export function useDuelo() {
@@ -25,13 +25,13 @@ export function useDuelo() {
 
 // El duelo de la semana (docs/FORO_Y_CICLO.md, sección 12): fijado arriba del
 // Jury Room y, con `enHilo`, dentro de su conversación. Los votos son los del
-// ranking, en totales.
+// tema, en totales.
 export default function TarjetaDeDuelo({ duelo: d, enHilo = false }: { duelo: Duelo; enHilo?: boolean }) {
   const t = useTextos().foro.duelo;
   const [ahora, setAhora] = useState<number | null>(null);
   useEffect(() => { setAhora(Date.now()); }, []);
   const cerrado = d.phase === "closed";
-  const colores = coloresDeRanking(d.sides.map((s) => s.candidate));
+  const colores = coloresDeTema(d.sides.map((s) => s.candidate));
   const total = d.sides.reduce((suma, s) => suma + s.votes, 0);
   const primero = d.sides.find((s) => s.candidate === d.ahead);
   const resultado = primero
@@ -41,7 +41,7 @@ export default function TarjetaDeDuelo({ duelo: d, enHilo = false }: { duelo: Du
   const chico = cerrado && !enHilo;
   const id = `duelo-${d.id}${enHilo ? "-hilo" : ""}`;
   const dias = ahora === null ? 0 : daysUntil(d.closes_at, ahora);
-  const ranking = `/r/${encodeURIComponent(d.ranking.community)}/${encodeURIComponent(d.ranking.slug)}`;
+  const topic = `/r/${encodeURIComponent(d.topic.galaxy)}/${encodeURIComponent(d.topic.slug)}`;
   return (
     <section className={chico ? "duel is-over" : "duel"} aria-labelledby={id}
              style={{ "--izquierda": colorEn(colores, d.sides[0].candidate), "--derecha": colorEn(colores, d.sides[1].candidate) } as CSSProperties}>
@@ -71,7 +71,7 @@ export default function TarjetaDeDuelo({ duelo: d, enHilo = false }: { duelo: Du
         {!enHilo && d.thread_id !== null && (
           <Enlace href={`/forum/thread/${d.thread_id}`} className={cerrado ? undefined : "button-link"}>{cerrado ? t.leer : t.conversar}</Enlace>
         )}
-        {!cerrado && <Enlace href={ranking}>{t.votar}</Enlace>}
+        {!cerrado && <Enlace href={topic}>{t.votar}</Enlace>}
         {d.people > 1 && <span>{t.personas(d.people)}</span>}
       </div>
       {!cerrado && <p className="note">{t.nota}</p>}

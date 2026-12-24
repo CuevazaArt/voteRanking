@@ -5,16 +5,16 @@ import PostuladoImagen from "@/components/PostuladoImagen";
 import Rico from "@/components/Rico";
 import { displayName } from "@/lib/explorer";
 import type { Candidato, Post } from "@/lib/forum";
-import { colorEn, coloresDeRanking } from "@/lib/palette";
+import { colorEn, coloresDeTema } from "@/lib/palette";
 import { bandos } from "@/lib/reacciones";
 
 // El favorito que defiende cada mensaje (docs/FORO_Y_CICLO.md, sección 10). Lo
 // elige quien escribe y puede quedar vacío; nunca sale de sus votos, para no
 // romper el voto oculto. El color y el dibujo son del favorito, no de la persona.
 
-/** El mismo color que lleva en la página de su ranking (vienen en ese orden). */
+/** El mismo color que lleva en la página de su tema (vienen en ese orden). */
 export const colorDelFavorito = (slug: string, candidatos: readonly Candidato[]) =>
-  colorEn(coloresDeRanking(candidatos.map((c) => c.candidate)), slug);
+  colorEn(coloresDeTema(candidatos.map((c) => c.candidate)), slug);
 
 const nombre = (slug: string, candidatos: readonly Candidato[]) =>
   displayName(candidatos.find((c) => c.candidate === slug) ?? { candidate: slug });

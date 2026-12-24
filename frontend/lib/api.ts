@@ -9,7 +9,7 @@ import {
   demoPastVotes,
   demoRadar,
   demoRanking,
-  demoRankings,
+  demoTopics,
   demoSearch,
   demoTimeline,
   demoTrends,
@@ -22,9 +22,9 @@ import type {
   Network,
   PastVotes,
   Radar,
-  RankingInfo,
+  TopicInfo,
   RankingRow,
-  RankingSummary,
+  TopicSummary,
   TodosLosCandidatos,
   SearchResult,
   TimelineVote,
@@ -43,6 +43,12 @@ export type * from "./types";
 export { pretty } from "./explorer";
 
 const BASE = process.env.NEXT_PUBLIC_INDEXER_URL ?? "http://localhost:8000";
+/**
+ * La dirección completa en el lector. `v=2` pide las palabras del glosario:
+ * mientras el lector siga atendiendo al sitio de antes, sin eso contesta con
+ * las viejas (indexer/voteranking_indexer/antes.py).
+ */
+const enElLector = (path: string) => `${BASE}${path}${path.includes("?") ? "&" : "?"}v=2`;
 
 // Las páginas se guardan en la CDN y se refrescan cada pocos segundos
 // (docs/PLAN_ALPHA.md, 2.1): así una visita no despierta la base de Neon.
@@ -64,7 +70,7 @@ function delServidor(init: RequestInit): RequestInit {
 
 async function get<T>(path: string, fallback: () => T, revalidate = REVALIDATE_SECONDS): Promise<Loaded<T>> {
   try {
-    const res = await fetch(`${BASE}${path}`, delServidor({ ...CACHED, next: { revalidate } } as RequestInit));
+    const res = await fetch(enElLector(path), delServidor({ ...CACHED, next: { revalidate } } as RequestInit));
     if (!res.ok) throw new Error(String(res.status));
     return { data: (await res.json()) as T, demo: false };
   } catch {
@@ -75,7 +81,7 @@ async function get<T>(path: string, fallback: () => T, revalidate = REVALIDATE_S
 /** Como `get`, pero un 404 de la API es "no existe" (null), no una falla. */
 async function getOrMissing<T>(path: string, fallback: () => T | null): Promise<Loaded<T | null>> {
   try {
-    const res = await fetch(`${BASE}${path}`, delServidor(CACHED));
+    const res = await fetch(enElLector(path), delServidor(CACHED));
     if (res.status === 404) return { data: null, demo: false };
     if (!res.ok) throw new Error(String(res.status));
     return { data: (await res.json()) as T, demo: false };
@@ -85,10 +91,10 @@ async function getOrMissing<T>(path: string, fallback: () => T | null): Promise<
 }
 
 const part = (s: string) => encodeURIComponent(s);
-const rankingPath = (community: string, ranking: string) => `/rankings/${part(community)}/${part(ranking)}`;
+const topicPath = (topic: string) => `/topics/${part(topic)}`;
 
 // `lang` pide los textos del catálogo traducidos (docs/TRADUCCION.md).
-export const fetchRankings = (lang?: string) => get<RankingSummary[]>(conIdioma("/rankings", lang), demoRankings);
+export const fetchTopics = (lang?: string) => get<TopicSummary[]>(conIdioma("/topics", lang), demoTopics);
 
 /** Todos los candidatos con sus votos de hoy (docs/CINTA_DE_TODOS.md). null: el lector que responde es anterior a esta página, o no responde. */
 export const fetchEveryone = async (lang?: string): Promise<TodosLosCandidatos | null> =>
@@ -97,7 +103,7 @@ export const fetchEveryone = async (lang?: string): Promise<TodosLosCandidatos |
 export const fetchTrends = (days = 7, limit = 6, lang?: string) =>
   get<Trends>(conIdioma(`/trends?days=${days}&limit=${limit}`, lang), () => demoTrends(days, limit));
 
-// La portada: el ranking general de temas y el pulso para la fiesta.
+// La portada: el Gran Ranking y el pulso para la fiesta.
 export const fetchHome = (lang?: string) => get<Home>(conIdioma("/home", lang), demoHome);
 
 // `ids` pide también la ficha de lo que ya encontró la web (lib/busqueda.ts):
@@ -123,24 +129,27 @@ export const fetchTimeline = async (lang?: string, limit?: number): Promise<Load
   return { ...loaded, data: loaded.data.filter((v) => v.in_force !== false).map(({ wallet: _, ...voto }) => voto) };
 };
 
-export function fetchRanking(community: string, ranking: string, view: View = "today", season?: number, lang?: string) {
+export function fetchRanking(galaxy: string, topic: string, view: View = "today", season?: number, lang?: string) {
   const query = view === "alltime" ? "?view=alltime" : season ? `?season=${season}` : "";
-  return get<RankingRow[]>(conIdioma(`${rankingPath(community, ranking)}${query}`, lang), () => demoRanking(community, ranking, view));
+  return get<RankingRow[]>(conIdioma(`${topicPath(topic)}${query}`, lang), () => demoRanking(galaxy, topic, view));
 }
 
-export const fetchRankingInfo = (community: string, ranking: string, lang?: string) =>
-  getOrMissing<RankingInfo>(conIdioma(`${rankingPath(community, ranking)}/info`, lang), () => demoInfo(community, ranking));
+/** La ficha de un tema. Si la dirección dice otra galaxia, esa página no existe. */
+export async function fetchTopicInfo(galaxy: string, topic: string, lang?: string): Promise<Loaded<TopicInfo | null>> {
+  const ficha = await getOrMissing<TopicInfo>(conIdioma(`${topicPath(topic)}/info`, lang), () => demoInfo(galaxy, topic));
+  return ficha.data && ficha.data.galaxy !== galaxy ? { ...ficha, data: null } : ficha;
+}
 
-export const fetchHistory = (community: string, ranking: string, season?: number, lang?: string) =>
+export const fetchHistory = (galaxy: string, topic: string, season?: number, lang?: string) =>
   get<History>(
-    conIdioma(`${rankingPath(community, ranking)}/history${season ? `?season=${season}` : ""}`, lang),
-    () => demoHistory(community, ranking),
+    conIdioma(`${topicPath(topic)}/history${season ? `?season=${season}` : ""}`, lang),
+    () => demoHistory(galaxy, topic),
   );
 
-export const fetchRadar = (community: string, ranking: string, view: View = "today", lang?: string) =>
+export const fetchRadar = (galaxy: string, topic: string, view: View = "today", lang?: string) =>
   getOrMissing<Radar>(
-    conIdioma(`${rankingPath(community, ranking)}/radar${view === "alltime" ? "?view=alltime" : ""}`, lang),
-    () => demoRadar(community, ranking, view),
+    conIdioma(`${topicPath(topic)}/radar${view === "alltime" ? "?view=alltime" : ""}`, lang),
+    () => demoRadar(galaxy, topic, view),
   );
 
 /**
@@ -151,7 +160,7 @@ export const fetchRadar = (community: string, ranking: string, view: View = "tod
  */
 export async function fetchFans(por: Medida, periodo: Periodo): Promise<TablaDeFans | null> {
   try {
-    const res = await fetch(`${BASE}/fans?by=${por}&period=${periodo}`, delServidor({ cache: "no-store" }));
+    const res = await fetch(enElLector(`/fans?by=${por}&period=${periodo}`), delServidor({ cache: "no-store" }));
     if (!res.ok) return null;
     const data = (await res.json()) as TablaDeFans;
     return Array.isArray(data.rows) ? data : null;
@@ -169,7 +178,7 @@ export const fetchConfig = () =>
     paradigm: {
       provisional: true, season_months: 3, first_season_starts_at: "2026-12-01T00:00:00Z",
       move_cooldown_seconds: 7 * 86400,
-      new_member_round: { when: "season_start", nomination_days: 14, curation_days: 7 }, cost_formula: "quadratic",
+      new_member_round: { when: "season_start", proposal_days: 14, curation_days: 7 }, cost_formula: "quadratic",
       max_paid_votes: 10, candidate_price_scale: 50,
       trend: { half_life_hours: 24, fan_weight: 2, leader_bonus: 0.5, new_boost: 3, new_days: 7 },
     },
@@ -181,7 +190,7 @@ export { voteCostDrops } from "./vote";
  * no vienen. null si el lector no contesta o es anterior a los apodos. */
 export async function fetchIdentities(wallets: string[]): Promise<Record<string, { nickname: string; photo?: string }> | null> {
   try {
-    const res = await fetch(`${BASE}/identities?wallets=${wallets.map(part).join(",")}`, delServidor(CACHED));
+    const res = await fetch(enElLector(`/identities?wallets=${wallets.map(part).join(",")}`), delServidor(CACHED));
     if (!res.ok) return null;
     return ((await res.json()) as { identities: Record<string, { nickname: string; photo?: string }> }).identities;
   } catch {
@@ -196,12 +205,12 @@ const PUENTE = "/api/forum";
 // `null` si el lector no responde (la web lo dice en vez de inventar un estado).
 // Con sesión, su dueño lo ve completo aunque oculte sus votos (docs/VOTO_OCULTO.md).
 export async function fetchWalletStatus(
-  community: string, ranking: string, wallet: string, chain = "xrpl-testnet", conSesion = false,
+  galaxy: string, topic: string, wallet: string, chain = "xrpl-testnet", conSesion = false,
 ): Promise<WalletStatus | null> {
   if (!BASE) return null;
   const path = conSesion
-    ? `${PUENTE}/account/votes/${part(community)}/${part(ranking)}`
-    : `${BASE}${rankingPath(community, ranking)}/wallet/${part(wallet)}?chain=${part(chain)}`;
+    ? `${PUENTE}/account/votes/${part(topic)}`
+    : enElLector(`${topicPath(topic)}/wallet/${part(wallet)}?chain=${part(chain)}`);
   try {
     const res = await fetch(path, {
       cache: "no-store", signal: AbortSignal.timeout?.(10_000), // sin tope, "revisando tu voto" no terminaba nunca
@@ -214,7 +223,7 @@ export async function fetchWalletStatus(
   }
 }
 
-// Los rankings donde una wallet tiene votos vigentes esta temporada (la página
+// Los temas donde una wallet tiene votos vigentes esta temporada (la página
 // "Mis votos"). Nunca se guarda en caché. `null` si el lector no responde.
 // `conSesion`: la pide su dueño por el puente. La ruta pública solo existe en un
 // lector anterior al voto oculto.
@@ -224,16 +233,16 @@ export async function fetchWalletVotes(
   if (!BASE) return null;
   const path = conSesion
     ? `${PUENTE}${conIdioma("/account/votes?limit=100", lang)}` // un lector anterior lo baja a 50
-    : `${BASE}${conIdioma(`/wallets/${part(wallet)}/votes?chain=${part(chain)}`, lang)}`;
+    : enElLector(conIdioma(`/wallets/${part(wallet)}/votes?chain=${part(chain)}`, lang));
   try {
     const res = await fetch(path, { cache: "no-store" });
     if (!res.ok) return null;
     const data = (await res.json()) as Partial<WalletVotes>;
-    if (!Array.isArray(data.rankings)) return null;
+    if (!Array.isArray(data.topics)) return null;
     return {
       wallet, chain,
       ...(Array.isArray(data.voted) && { voted: data.voted }),
-      rankings: data.rankings.map((r) => ({ ...r, status: { ...emptyStatus(), ...r.status }, rows: r.rows ?? [] })),
+      topics: data.topics.map((r) => ({ ...r, status: { ...emptyStatus(), ...r.status }, rows: r.rows ?? [] })),
       // La marca pública de una wallet expulsada por fingir ser muchos (docs/SANCIONES.md).
       sanction: data.sanction ?? null,
     };
@@ -247,7 +256,7 @@ export async function fetchVoteVerdict(chain: string, txHash: string): Promise<R
   const nada: Respuesta = { veredicto: null };
   if (!BASE) return nada;
   try {
-    const res = await fetch(`${BASE}/votes/${part(chain)}/${part(txHash)}`, {
+    const res = await fetch(enElLector(`/votes/${part(chain)}/${part(txHash)}`), {
       cache: "no-store", signal: AbortSignal.timeout?.(10_000), // una pregunta colgada no detiene la espera
     });
     if (!res.ok) return nada;
@@ -260,8 +269,8 @@ export async function fetchVoteVerdict(chain: string, txHash: string): Promise<R
 
 /** Un comentario público, para su página de compartir y su imagen (docs/COMENTARIOS.md). */
 export const fetchComment = (id: number, lang?: string) =>
-  getOrMissing<ComentarioCompartido>(conIdioma(`/foro/comentarios/${id}`, lang), () => null);
+  getOrMissing<ComentarioCompartido>(conIdioma(`/jury-room/comments/${id}`, lang), () => null);
 
 /** Lo público de un hilo, para el título y la imagen de su enlace. Con un lector anterior, null. */
 export const fetchThreadCard = (id: number, lang?: string) =>
-  getOrMissing<HiloCompartido>(conIdioma(`/foro/hilos/${id}/tarjeta`, lang), () => null);
+  getOrMissing<HiloCompartido>(conIdioma(`/jury-room/threads/${id}/card`, lang), () => null);

@@ -11,152 +11,152 @@
  "_nota": "Catálogo precurado por el staff para estrenar la alpha (ver docs/CATALOGOS.md y docs/REGLAMENTO_POSTULACION.md). Se carga con `python -m voteranking_indexer seed <archivo>`. El título y el lema de cada postulado viven en `name` y `description`; imagen, animación y sonido en `attrs.postulado` (docs/POSTULADO_TIPO.md). Las claves `presentacion` y `ronda_fundadora` de cada ranking las ignora el cargador de hoy: esperan la decisión de docs/POSTULADO_TIPO.md, sección 5. Los slugs quedan escritos en la cadena con cada voto: no se cambian después del primer voto.",
  "nodes": [
   {
-   "kind": "comunidad",
+   "kind": "galaxy",
    "slug": "science",
    "name": "Science and the cosmos"
   },
   {
-   "kind": "comunidad",
+   "kind": "galaxy",
    "slug": "nature",
    "name": "Nature"
   },
   {
-   "kind": "comunidad",
+   "kind": "galaxy",
    "slug": "flavors",
    "name": "Flavors"
   },
   {
-   "kind": "comunidad",
+   "kind": "galaxy",
    "slug": "shapes-and-colors",
    "name": "Shapes, colors and numbers"
   },
   {
-   "kind": "comunidad",
+   "kind": "galaxy",
    "slug": "classical-culture",
    "name": "Classical culture"
   },
   {
-   "kind": "comunidad",
+   "kind": "galaxy",
    "slug": "everyday-life",
    "name": "Everyday life"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "chemistry",
    "name": "Chemistry"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "astronomy",
    "name": "Astronomy"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "fauna",
    "name": "Fauna"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "flora",
    "name": "Flora"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "traditional-cooking",
    "name": "Traditional cooking"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "desserts",
    "name": "Desserts"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "fruits",
    "name": "Fruits"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "colors",
    "name": "Colors"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "geometry",
    "name": "Geometry"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "numbers",
    "name": "Numbers"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "mythology",
    "name": "Mythology"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "wonders-and-ruins",
    "name": "Wonders and ruins"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "classic-literature",
    "name": "Classic literature"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "classical-music",
    "name": "Classical music"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "time-and-the-calendar",
    "name": "Time and the calendar"
   },
   {
-   "kind": "categoria",
+   "kind": "category",
    "slug": "sounds",
    "name": "Sounds"
   },
   {
-   "kind": "clase",
+   "kind": "class",
    "slug": "metals",
    "name": "Metals"
   },
   {
-   "kind": "clase",
+   "kind": "class",
    "slug": "gases",
    "name": "Gases"
   },
   {
-   "kind": "clase",
+   "kind": "class",
    "slug": "planets",
    "name": "Planets"
   },
   {
-   "kind": "clase",
+   "kind": "class",
    "slug": "figures-in-the-sky",
    "name": "Figures in the sky"
   },
   {
-   "kind": "clase",
+   "kind": "class",
    "slug": "birds",
    "name": "Birds"
   },
   {
-   "kind": "clase",
+   "kind": "class",
    "slug": "mammals",
    "name": "Mammals"
   },
   {
-   "kind": "clase",
+   "kind": "class",
    "slug": "trees",
    "name": "Trees"
   },
   {
-   "kind": "clase",
+   "kind": "class",
    "slug": "flowers",
    "name": "Flowers"
   },
@@ -171,7 +171,7 @@
    "name": "Beauty"
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "hydrogen",
    "name": "Hydrogen",
    "description": "First in line and lightest of all. Stars are made of it, and nearly everything else was forged inside them.",
@@ -200,7 +200,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "helium",
    "name": "Helium",
    "description": "Spotted in the Sun decades before we found it on Earth. It lifts balloons, makes voices squeak and bonds with no one.",
@@ -229,7 +229,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "carbon",
    "name": "Carbon",
    "description": "Graphite in your pencil, diamond in the rock, the backbone of every living thing. The great architect.",
@@ -258,7 +258,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "oxygen",
    "name": "Oxygen",
    "description": "Invisible and urgent. It feeds the fire, rusts the iron and keeps you company with every breath.",
@@ -287,7 +287,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "iron",
    "name": "Iron",
    "description": "The heart of the planet and the red in your blood, forged in stars that burned out long ago.",
@@ -316,7 +316,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "gold",
    "name": "Gold",
    "description": "It never rusts and never dims. Dust from colliding stars, turned into the symbol of all that lasts.",
@@ -345,7 +345,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "silver",
    "name": "Silver",
    "description": "Mirror of the moon. No metal carries a current better or reflects light more clearly.",
@@ -374,7 +374,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "mercury-element",
    "name": "Mercury (element)",
    "description": "The metal that refused to sit still: a liquid mirror, lovely and best handled with care.",
@@ -403,7 +403,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "silicon",
    "name": "Silicon",
    "description": "Sand that learned to think. From the beach to the chip, the cleverest stone in the world.",
@@ -432,7 +432,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "uranium",
    "name": "Uranium",
    "description": "Immense power asleep in a heavy nucleus. Light or shadow, depending on the hand that wakes it.",
@@ -461,7 +461,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "mercury-planet",
    "name": "Mercury (planet)",
    "description": "The swift messenger: it circles the Sun in eighty-eight days, scorched by day and frozen by night.",
@@ -490,7 +490,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "venus",
    "name": "Venus",
    "description": "Evening star and morning star. Under its shining veil it hides a furnace.",
@@ -519,7 +519,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "earth",
    "name": "Earth",
    "description": "A blue marble in the dark. As far as we know, the only place where someone asks questions.",
@@ -548,7 +548,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "mars",
    "name": "Mars",
    "description": "A red desert of sleeping volcanoes and long-vanished rivers. The neighbor we dream of visiting.",
@@ -577,7 +577,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "jupiter",
    "name": "Jupiter",
    "description": "A giant of storms. Its Great Red Spot, wider than Earth, has been spinning for nearly two centuries.",
@@ -606,7 +606,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "saturn",
    "name": "Saturn",
    "description": "A jewel with rings of ice. So light it would float, if there were a sea to put it in.",
@@ -635,7 +635,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "uranus",
    "name": "Uranus",
    "description": "It rolls along on its side, like someone lying back to watch the stars. Pale blue, distant and calm.",
@@ -664,7 +664,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "neptune",
    "name": "Neptune",
    "description": "Deep blue at the frontier. It was found with pencil and paper before any telescope recognized it.",
@@ -693,7 +693,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "pluto",
    "name": "Pluto (dwarf planet)",
    "description": "They took away its title, not its charm. It wears its heart of ice where everyone can see it.",
@@ -722,7 +722,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "orion",
    "name": "Orion",
    "description": "The hunter of the sky. Three stars in a row, his belt, are all you need to find him.",
@@ -751,7 +751,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "big-dipper",
    "name": "The Big Dipper",
    "description": "A ladle of seven stars that points north. A compass for sailors and grandparents.",
@@ -780,7 +780,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "cassiopeia",
    "name": "Cassiopeia",
    "description": "A queen seated on a W of stars, circling the pole without falling off her throne.",
@@ -809,7 +809,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "scorpius",
    "name": "Scorpius",
    "description": "A hook of light with a red heart. Antares beats where the scorpion keeps its fire.",
@@ -838,7 +838,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "southern-cross",
    "name": "The Southern Cross",
    "description": "Small and precise. Four stars that show sailors which way is south.",
@@ -867,7 +867,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "pleiades",
    "name": "The Pleiades",
    "description": "Seven sisters huddled in a blue cluster, and the planting calendar of half the ancient world.",
@@ -896,7 +896,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "milky-way",
    "name": "The Milky Way",
    "description": "A river of light spilled across the dark. It is our home, seen from the inside.",
@@ -925,7 +925,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "axolotl",
    "name": "Axolotl",
    "description": "A freshwater smile from Xochimilco. It refuses to grow up and can regrow what it loses.",
@@ -954,7 +954,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "octopus",
    "name": "Octopus",
    "description": "Three hearts, eight arms that think for themselves and no bone to hold it back.",
@@ -983,7 +983,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "hummingbird",
    "name": "Hummingbird",
    "description": "A jewel that hums. It flies backward, stands still in midair, and many weigh less than a coin.",
@@ -1012,7 +1012,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "tardigrade",
    "name": "Tardigrade",
    "description": "A water bear the size of a dot. Dried out and curled up, it survives ice, boiling and even the vacuum of space.",
@@ -1041,7 +1041,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "blue-whale",
    "name": "Blue whale",
    "description": "The largest animal known to have ever lived. Its song carries for hundreds of kilometers through the sea.",
@@ -1070,7 +1070,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "jaguar",
    "name": "Jaguar",
    "description": "Lord of the jungle and the night. It wears the starry sky painted on its coat.",
@@ -1099,7 +1099,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "raven",
    "name": "Raven",
    "description": "It uses tools, holds grudges and remembers your face. Wit dressed in black.",
@@ -1128,7 +1128,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "monarch-butterfly",
    "name": "Monarch butterfly",
    "description": "Thousands of kilometers on paper wings, toward a forest in Mexico that none of them has ever seen.",
@@ -1157,7 +1157,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "elephant",
    "name": "Elephant",
    "description": "A long memory and a soft step. It lingers beside its dead, and the whole herd helps raise each calf.",
@@ -1186,7 +1186,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "golden-eagle",
    "name": "Golden eagle",
    "description": "Queen of the heights. She watches from where no one can climb and drops like lightning on what she has chosen.",
@@ -1215,7 +1215,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "montezuma-cypress",
    "name": "Montezuma cypress",
    "description": "The old man of the water, as its Nahuatl name is often read. Its trunk holds centuries; its shade could shelter a town.",
@@ -1244,7 +1244,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "ceiba",
    "name": "Ceiba",
    "description": "For the Maya peoples, the tree that holds up the sky: roots in the deep, crown among the stars.",
@@ -1276,7 +1276,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "sequoia",
    "name": "Sequoia",
    "description": "A living tower. When it sprouted, many empires had yet to be born; it will still stand when they are forgotten.",
@@ -1305,7 +1305,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "baobab",
    "name": "Baobab",
    "description": "It looks planted upside down, roots in the air. It saves water for the drought and shade for the village.",
@@ -1334,7 +1334,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "jacaranda",
    "name": "Jacaranda",
    "description": "Every spring the city wakes up lilac, and even the traffic stops to look at the ground.",
@@ -1363,7 +1363,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "oak",
    "name": "Oak",
    "description": "Slow, steady, generous. From an acorn to a century of shade.",
@@ -1392,7 +1392,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "weeping-willow",
    "name": "Weeping willow",
    "description": "It lowers its branches until they brush the water, like someone listening to what the river has to say.",
@@ -1421,7 +1421,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "olive-tree",
    "name": "Olive tree",
    "description": "A trunk twisted by the centuries, silver leaves, and it still bears fruit. Patience in the shape of a tree.",
@@ -1450,7 +1450,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "mexican-marigold",
    "name": "Mexican marigold",
    "description": "Sun-colored, with a Nahuatl name meaning “twenty flower”: petals past counting. On the Day of the Dead, its scent guides souls home.",
@@ -1482,7 +1482,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "dahlia",
    "name": "Dahlia",
    "description": "Geometry in bloom. Born in the highlands of Mexico, it is the country's national flower.",
@@ -1511,7 +1511,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "rose",
    "name": "Rose",
    "description": "For centuries it has said what we don't dare to. Beautiful and thorny, and it sees no contradiction.",
@@ -1540,7 +1540,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "sunflower",
    "name": "Sunflower",
    "description": "Young, it follows the sun across the sky. Grown, it waits for it facing east.",
@@ -1569,7 +1569,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "lotus-flower",
    "name": "Lotus flower",
    "description": "Born in the mud, it rises clean. Each morning it opens as if nothing had ever touched it.",
@@ -1598,7 +1598,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "orchid",
    "name": "Orchid",
    "description": "Many live on nothing but air and patience. Tens of thousands of shapes, and not one looks accidental.",
@@ -1627,7 +1627,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "poinsettia",
    "name": "Poinsettia",
    "description": "The red star of winter. What look like petals are blazing leaves; it left Mexico to dress up the world.",
@@ -1656,7 +1656,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "mole",
    "name": "Mole",
    "description": "Dozens of ingredients and days of patience for a single dark sauce. A whole fiesta, ground on a stone metate.",
@@ -1685,7 +1685,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "tacos-al-pastor",
    "name": "Tacos al pastor",
    "description": "The trompo spins, the taquero slices, the pineapple flies. Mexico City's night, folded into a tortilla.",
@@ -1714,7 +1714,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "pozole",
    "name": "Pozole",
    "description": "Corn that bursts into bloom in the broth. Served in deep bowls whenever there's something to celebrate.",
@@ -1743,7 +1743,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "chiles-en-nogada",
    "name": "Chiles en nogada",
    "description": "Green, white and red on one plate, straight from Puebla. They arrive with pomegranate season and leave with it.",
@@ -1772,7 +1772,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "tamales",
    "name": "Tamales",
    "description": "A gift wrapped in a husk, opened in a cloud of steam and shared by the dozen.",
@@ -1801,7 +1801,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "paella",
    "name": "Paella",
    "description": "Valencian rice turned gold by saffron in an unhurried pan. The best part sticks to the bottom.",
@@ -1830,7 +1830,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "ramen",
    "name": "Ramen",
    "description": "A broth that took a whole day to comfort you in ten minutes. Slurping is allowed.",
@@ -1859,7 +1859,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "neapolitan-pizza",
    "name": "Neapolitan pizza",
    "description": "Flour, water, tomato, fire. Ninety seconds in the oven and centuries of craft.",
@@ -1888,7 +1888,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "ceviche",
    "name": "Ceviche",
    "description": "Peru's pride: lime that cooks without a flame, fresh sea, red onion and a chili heat that wakes you up.",
@@ -1917,7 +1917,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "couscous",
    "name": "Couscous",
    "description": "Tiny steamed grains heaped into a mountain in the middle of the table. Across the Maghreb, it's eaten together, from one plate.",
@@ -1946,7 +1946,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "flan",
    "name": "Flan",
    "description": "It trembles, it shines and it surrenders to the spoon. The caramel does the rest.",
@@ -1975,7 +1975,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "churros",
    "name": "Churros",
    "description": "Crunchy outside, warm inside, dressed in sugar. They ask for chocolate and company.",
@@ -2004,7 +2004,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "rice-pudding",
    "name": "Rice pudding",
    "description": "Cinnamon, patience and a wooden spoon. It tastes of grandma's house, whether or not you had one.",
@@ -2033,7 +2033,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "tres-leches-cake",
    "name": "Tres leches cake",
    "description": "A cake that decided to be a soaked cloud. Three milks and no guilt.",
@@ -2062,7 +2062,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "pan-de-muerto",
    "name": "Pan de muerto",
    "description": "Orange blossom, sugar and memory. Baked each autumn for the Day of the Dead, to share the table with those who are gone.",
@@ -2094,7 +2094,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "baklava",
    "name": "Baklava",
    "description": "Paper-thin sheets, nuts and honey. Every layer crunches before it sweetens you.",
@@ -2123,7 +2123,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "tiramisu",
    "name": "Tiramisu",
    "description": "Coffee, cocoa and mascarpone in layers. Its Italian name means “pick me up,” and it keeps its word.",
@@ -2152,7 +2152,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "ice-cream",
    "name": "Ice cream",
    "description": "Summer in a scoop. It melts quickly to remind you that happiness is now.",
@@ -2181,7 +2181,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "mango",
    "name": "Mango",
    "description": "Ripe sunshine that runs down to your elbows. There's no elegant way to eat it, and no need for one.",
@@ -2210,7 +2210,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "avocado",
    "name": "Avocado",
    "description": "Green gold, butter that grows on trees. You have to know how to wait: yesterday a stone, tomorrow too late.",
@@ -2239,7 +2239,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "strawberry",
    "name": "Strawberry",
    "description": "A little heart with its seeds on the outside. Sweet, tart, flirtatious.",
@@ -2268,7 +2268,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "banana",
    "name": "Banana",
    "description": "It comes in its own wrapper and never lets you down. The lunchbox's loyal friend.",
@@ -2297,7 +2297,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "watermelon",
    "name": "Watermelon",
    "description": "Green outside, a party inside. The freshest laugh of summer.",
@@ -2326,7 +2326,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "pineapple",
    "name": "Pineapple",
    "description": "A crown, a suit of armor and a golden heart. You have to earn it.",
@@ -2355,7 +2355,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "guava",
    "name": "Guava",
    "description": "Its perfume arrives before it does. Small, pink inside, impossible to hide.",
@@ -2384,7 +2384,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "pitaya",
    "name": "Pitaya",
    "description": "A gift from the cactus. It blooms by night and hides a blazing color inside, freckled with seeds.",
@@ -2413,7 +2413,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "blue",
    "name": "Blue",
    "description": "The color of what can't be reached: the sky, the sea, the distance.",
@@ -2442,7 +2442,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "red",
    "name": "Red",
    "description": "It beats. It is blood, embers and the stop sign; impossible to look at with indifference.",
@@ -2471,7 +2471,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "green",
    "name": "Green",
    "description": "The color life uses to say “I'm still here.” Sprout, jungle, green light.",
@@ -2500,7 +2500,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "yellow",
    "name": "Yellow",
    "description": "Light you can touch: yolk, corn, midday.",
@@ -2529,7 +2529,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "purple",
    "name": "Purple",
    "description": "Between the red that burns and the blue that soothes. The color of jacarandas and mysteries.",
@@ -2558,7 +2558,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "orange",
    "name": "Orange",
    "description": "It borrowed its name from a fruit and its glow from the sunset. Warm without shouting, cheerful without asking permission.",
@@ -2587,7 +2587,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "mexican-pink",
    "name": "Mexican pink",
    "description": "A pink that doesn't apologize. It glows in rebozos, bougainvilleas and papel picado.",
@@ -2616,7 +2616,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "black",
    "name": "Black",
    "description": "Every color kept in silence. The night, the ink, the elegance that never fades.",
@@ -2645,7 +2645,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "circle",
    "name": "Circle",
    "description": "No beginning, no end, no corners to hide in. Every point the same distance from the center.",
@@ -2674,7 +2674,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "triangle",
    "name": "Triangle",
    "description": "Three sides, and nothing wobbles. The sturdiest shape built from the fewest lines.",
@@ -2703,7 +2703,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "square",
    "name": "Square",
    "description": "Four equal sides, four right angles. Honesty turned into a shape.",
@@ -2732,7 +2732,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "hexagon",
    "name": "Hexagon",
    "description": "The shape the bees chose: it fits together with no gaps and no wasted wax.",
@@ -2761,7 +2761,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "spiral",
    "name": "Spiral",
    "description": "It turns and drifts outward without losing its center. The signature of snails and galaxies.",
@@ -2790,7 +2790,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "sphere",
    "name": "Sphere",
    "description": "The shape drops and planets take when nothing gets in their way. It looks the same from every side.",
@@ -2819,7 +2819,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "fractal",
    "name": "Fractal",
    "description": "Look closer and it starts all over again. The whole, repeated in every one of its parts.",
@@ -2848,7 +2848,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "zero",
    "name": "Zero",
    "description": "Nothing, given a name. It took us millennia to write it down, and without it no sum adds up.",
@@ -2877,7 +2877,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "pi",
    "name": "Pi (π)",
    "description": "It fits in every circle and never ends: three point one four, then an endless line of decimals.",
@@ -2906,7 +2906,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "number-e",
    "name": "The number e",
    "description": "The natural rhythm of growth: it appears wherever something grows in proportion to what it already is.",
@@ -2935,7 +2935,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "golden-ratio",
    "name": "The golden ratio (φ)",
    "description": "A proportion that contains itself. Sunflowers and architects chase it.",
@@ -2964,7 +2964,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "seven",
    "name": "Seven",
    "description": "Days of the week, notes of the scale, colors of the rainbow. Luck's favorite.",
@@ -2993,7 +2993,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "infinity",
    "name": "Infinity (∞)",
    "description": "It is not a number, it is a direction. There is always room for one more.",
@@ -3022,7 +3022,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "imaginary-unit",
    "name": "The imaginary unit (i)",
    "description": "The square root of minus one: a number that shouldn't exist and that sets all the others spinning.",
@@ -3051,7 +3051,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "one",
    "name": "One",
    "description": "The first step of every count. It multiplies without changing anything, and everything starts with it.",
@@ -3080,7 +3080,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "quetzalcoatl",
    "name": "Quetzalcoatl",
    "description": "The feathered serpent of Mesoamerica: earth that learned to fly. Deity of wind, of knowledge and of the morning star.",
@@ -3112,7 +3112,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "dragon",
    "name": "Dragon",
    "description": "Fire with wings in the West, a river in scales in the East. No old bestiary was complete without one.",
@@ -3141,7 +3141,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "phoenix",
    "name": "Phoenix",
    "description": "It burns to ash and rises from the ash. No one knows the art of starting over better.",
@@ -3170,7 +3170,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "kraken",
    "name": "Kraken",
    "description": "What Norse sailors swore they had seen: arms like masts rising from the deep.",
@@ -3199,7 +3199,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "minotaur",
    "name": "Minotaur",
    "description": "Half bull, half man, wholly alone. The dark heart of the labyrinth of Crete.",
@@ -3228,7 +3228,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "griffin",
    "name": "Griffin",
    "description": "A lion's body, an eagle's wings. Guardian of treasures no one dared to claim.",
@@ -3257,7 +3257,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "nahual",
    "name": "Nahual",
    "description": "In Mesoamerican tradition, one who knows their other face: a person by day, an animal by night.",
@@ -3289,7 +3289,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "siren",
    "name": "Siren",
    "description": "A song that bends the course of ships. Half promise, half shipwreck.",
@@ -3318,7 +3318,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "unicorn",
    "name": "Unicorn",
    "description": "So elusive that just seeing one was the miracle. White, untamed, one horn against the world.",
@@ -3347,7 +3347,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "great-pyramid-of-giza",
    "name": "The Great Pyramid of Giza",
    "description": "The oldest of the seven and the only one still standing. Forty-five centuries, and it hasn't budged.",
@@ -3376,7 +3376,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "hanging-gardens-of-babylon",
    "name": "The Hanging Gardens of Babylon",
    "description": "Green terraces in the middle of the desert. No one has ever found their ruins; perhaps that's why they bloom so well.",
@@ -3405,7 +3405,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "colossus-of-rhodes",
    "name": "The Colossus of Rhodes",
    "description": "A bronze giant at the harbor's mouth. It stood for barely half a century, and in memory, forever.",
@@ -3434,7 +3434,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "lighthouse-of-alexandria",
    "name": "The Lighthouse of Alexandria",
    "description": "A flame atop a tower, telling every ship: this way, you're almost home.",
@@ -3463,7 +3463,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "temple-of-artemis",
    "name": "The Temple of Artemis",
    "description": "A forest of marble columns. A man burned it down to make himself famous, and it rose again, more beautiful.",
@@ -3492,7 +3492,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "statue-of-zeus",
    "name": "The Statue of Zeus at Olympia",
    "description": "Ivory and gold up to the rafters. It was said that if he stood up, he would lift the roof off the temple.",
@@ -3521,7 +3521,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "mausoleum-at-halicarnassus",
    "name": "The Mausoleum at Halicarnassus",
    "description": "A tomb so splendid that it gave its name to all those that came after.",
@@ -3550,7 +3550,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "teotihuacan",
    "name": "Teotihuacan",
    "description": "The Mexica found it already silent and named it the city of the gods. Its pyramids still take the measure of the sky.",
@@ -3583,7 +3583,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "chichen-itza",
    "name": "Chichen Itza",
    "description": "At every equinox, a serpent of light and shadow slides down its stairway. The Maya sky, carved in stone.",
@@ -3616,7 +3616,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "palenque",
    "name": "Palenque",
    "description": "Temples the jungle embraced without crushing. Through the mist, the stone still tells of its kings.",
@@ -3649,7 +3649,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "monte-alban",
    "name": "Monte Albán",
    "description": "The Zapotecs flattened a mountaintop by hand to stand closer to the sky. Below, the valleys of Oaxaca.",
@@ -3682,7 +3682,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "machu-picchu",
    "name": "Machu Picchu",
    "description": "A stone city among the clouds. The Inca set it on the summit as if the mountain had asked for it.",
@@ -3715,7 +3715,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "petra",
    "name": "Petra",
    "description": "The Nabataeans carved a city into pink rock at the end of a gorge. You enter through a crack and leave amazed.",
@@ -3747,7 +3747,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "angkor-wat",
    "name": "Angkor Wat",
    "description": "Towers shaped like lotus buds, mirrored in the water. The largest temple devotion has ever raised.",
@@ -3780,7 +3780,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "stonehenge",
    "name": "Stonehenge",
    "description": "A circle of giant stones aligned with the solstice sun. It still hasn't told us all it knows.",
@@ -3812,7 +3812,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "don-quixote",
    "name": "Don Quixote",
    "description": "A gentleman who read so much he rode out to fix the world. The windmills are still waiting for him.",
@@ -3844,7 +3844,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "odyssey",
    "name": "The Odyssey",
    "description": "Ten years of wandering to get back home. Every journey since has looked a little like this one.",
@@ -3876,7 +3876,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "divine-comedy",
    "name": "The Divine Comedy",
    "description": "Down to the very depths in order to climb to the stars, with a poet for a guide and a love for a destination.",
@@ -3908,7 +3908,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "frankenstein",
    "name": "Frankenstein",
    "description": "A creature stitched from pieces asks why it was abandoned. The monster was never the creature.",
@@ -3940,7 +3940,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "moby-dick",
    "name": "Moby-Dick",
    "description": "A captain, a white whale and an obsession the size of the ocean.",
@@ -3972,7 +3972,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "les-miserables",
    "name": "Les Misérables",
    "description": "A stolen loaf of bread and a whole life spent redeeming it. Compassion as the greatest rebellion.",
@@ -4004,7 +4004,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "pride-and-prejudice",
    "name": "Pride and Prejudice",
    "description": "Two sharp minds that misunderstand each other with elegance, until love corrects the first impression.",
@@ -4036,7 +4036,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "popol-vuh",
    "name": "Popol Vuh",
    "description": "The sacred book of the K'iche' Maya: the making of the world, the hero twins and the people made of corn.",
@@ -4069,7 +4069,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "first-dream",
    "name": "First Dream",
    "description": "While the body sleeps, the soul climbs, longing to understand everything. Sor Juana's loftiest night.",
@@ -4101,7 +4101,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "four-seasons",
    "name": "The Four Seasons, by Vivaldi",
    "description": "Birds, storms, cracking ice: a whole year told with violins.",
@@ -4133,7 +4133,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "ninth-symphony",
    "name": "Ninth Symphony, by Beethoven",
    "description": "A composer who could no longer hear gave the world his hymn to joy.",
@@ -4165,7 +4165,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "moonlight-sonata",
    "name": "Moonlight Sonata, by Beethoven",
    "description": "Three notes repeating like still water under the moon. Melancholy learned to play the piano.",
@@ -4197,7 +4197,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "magic-flute",
    "name": "The Magic Flute, by Mozart",
    "description": "A fairy tale of trials and light, where the Queen of the Night sings higher than almost anyone can reach.",
@@ -4229,7 +4229,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "nutcracker",
    "name": "The Nutcracker, by Tchaikovsky",
    "description": "Toys come to life and a sugar fairy dances over tinkling bells. Christmas turned into music.",
@@ -4261,7 +4261,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "cello-suites",
    "name": "Cello Suites, by Bach",
    "description": "One instrument, no company and, inside, an entire cathedral.",
@@ -4293,7 +4293,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "over-the-waves",
    "name": "Over the Waves, by Juventino Rosas",
    "description": "A Mexican waltz the whole world danced to, thinking it was Viennese. A young man from Guanajuato wrote it.",
@@ -4325,7 +4325,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "rain-on-the-roof",
    "name": "Rain on the roof",
    "description": "Thousands of tiny fingers drumming on the tin. Outside, the water; inside, the wish to stay put.",
@@ -4354,7 +4354,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "ocean-waves",
    "name": "Ocean waves",
    "description": "The sea breathes: it arrives, breaks and pulls back. No one has ever grown tired of listening to it.",
@@ -4383,7 +4383,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "babys-laugh",
    "name": "A baby's laugh",
    "description": "It doesn't know what's so funny, and that's why it's perfect. Everyone within earshot catches it.",
@@ -4412,7 +4412,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "crackling-fire",
    "name": "A crackling fire",
    "description": "The firewood talks in sparks. The oldest sound of company there is.",
@@ -4441,7 +4441,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "birds-at-dawn",
    "name": "Birds at dawn",
    "description": "Before the light, the choir. Every morning they open the world without asking for applause.",
@@ -4470,7 +4470,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "silence",
    "name": "Silence",
    "description": "It is not the absence of sound: it is the space where all the others fit.",
@@ -4499,7 +4499,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "wind-in-the-trees",
    "name": "Wind in the trees",
    "description": "A sea of leaves. The air passes through, and the whole forest answers in a whisper.",
@@ -4528,7 +4528,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "distant-bells",
    "name": "Distant bells",
    "description": "They come through the air from the village, unhurried. They tell the time and something more.",
@@ -4557,7 +4557,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "spring",
    "name": "Spring",
    "description": "Everything that seemed asleep was gathering strength. Flowers, allergies and the urge to begin.",
@@ -4586,7 +4586,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "summer",
    "name": "Summer",
    "description": "Long days, cold fruit and salt on your skin. The year at its highest hour.",
@@ -4615,7 +4615,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "autumn",
    "name": "Autumn",
    "description": "The trees show how to let go with grace. Golden light, crisp air and coffee that finally feels right.",
@@ -4644,7 +4644,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "winter",
    "name": "Winter",
    "description": "Cold outside, a fire inside. The season of blankets and long hugs.",
@@ -4673,7 +4673,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "rainy-season",
    "name": "Rainy season",
    "description": "Every afternoon, right on schedule, the sky comes crashing down. It smells of wet earth, and everything turns green again.",
@@ -4702,7 +4702,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "monday",
    "name": "Monday",
    "description": "The most slandered day. Also the only one that hands you a whole week, still in its wrapping.",
@@ -4731,7 +4731,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "tuesday",
    "name": "Tuesday",
    "description": "No fame, no drama. The day when, quietly, things actually move forward.",
@@ -4760,7 +4760,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "wednesday",
    "name": "Wednesday",
    "description": "The top of the hill: from here you can already see the weekend.",
@@ -4789,7 +4789,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "thursday",
    "name": "Thursday",
    "description": "The eve of the eve. It already smells like Friday, and that's enough to smile.",
@@ -4818,7 +4818,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "friday",
    "name": "Friday",
    "description": "The door left ajar. By the afternoon nobody is working with both hands.",
@@ -4847,7 +4847,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "saturday",
    "name": "Saturday",
    "description": "No alarm clock and no guilt. The day that is all yours, from start to finish.",
@@ -4876,7 +4876,7 @@
    }
   },
   {
-   "kind": "candidato",
+   "kind": "candidate",
    "slug": "sunday",
    "name": "Sunday",
    "description": "Long breakfast, family, a nap. And toward evening, a tiny nostalgia called Monday.",
@@ -4907,973 +4907,972 @@
  ],
  "edges": [
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "chemistry",
    "to": "science"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "astronomy",
    "to": "science"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "fauna",
    "to": "nature"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "flora",
    "to": "nature"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "traditional-cooking",
    "to": "flavors"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "desserts",
    "to": "flavors"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "fruits",
    "to": "flavors"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "colors",
    "to": "shapes-and-colors"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "geometry",
    "to": "shapes-and-colors"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "numbers",
    "to": "shapes-and-colors"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "mythology",
    "to": "classical-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "wonders-and-ruins",
    "to": "classical-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "classic-literature",
    "to": "classical-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "classical-music",
    "to": "classical-culture"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "time-and-the-calendar",
    "to": "everyday-life"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "sounds",
    "to": "everyday-life"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "metals",
    "to": "chemistry"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "gases",
    "to": "chemistry"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "planets",
    "to": "astronomy"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "figures-in-the-sky",
    "to": "astronomy"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "birds",
    "to": "fauna"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "mammals",
    "to": "fauna"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "trees",
    "to": "flora"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "flowers",
    "to": "flora"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "hydrogen",
    "to": "gases"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "helium",
    "to": "gases"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "carbon",
    "to": "chemistry"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "oxygen",
    "to": "gases"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "iron",
    "to": "metals"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "gold",
    "to": "metals"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "silver",
    "to": "metals"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "mercury-element",
    "to": "metals"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "silicon",
    "to": "chemistry"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "uranium",
    "to": "metals"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "mercury-planet",
    "to": "planets"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "venus",
    "to": "planets"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "earth",
    "to": "planets"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "mars",
    "to": "planets"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "jupiter",
    "to": "planets"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "saturn",
    "to": "planets"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "uranus",
    "to": "planets"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "neptune",
    "to": "planets"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "pluto",
    "to": "planets"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "orion",
    "to": "figures-in-the-sky"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "big-dipper",
    "to": "figures-in-the-sky"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "cassiopeia",
    "to": "figures-in-the-sky"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "scorpius",
    "to": "figures-in-the-sky"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "southern-cross",
    "to": "figures-in-the-sky"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "pleiades",
    "to": "figures-in-the-sky"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "milky-way",
    "to": "figures-in-the-sky"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "axolotl",
    "to": "fauna"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "octopus",
    "to": "fauna"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "hummingbird",
    "to": "birds"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "tardigrade",
    "to": "fauna"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "blue-whale",
    "to": "mammals"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "jaguar",
    "to": "mammals"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "raven",
    "to": "birds"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "monarch-butterfly",
    "to": "fauna"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "elephant",
    "to": "mammals"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "golden-eagle",
    "to": "birds"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "montezuma-cypress",
    "to": "trees"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "ceiba",
    "to": "trees"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "sequoia",
    "to": "trees"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "baobab",
    "to": "trees"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "jacaranda",
    "to": "trees"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "oak",
    "to": "trees"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "weeping-willow",
    "to": "trees"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "olive-tree",
    "to": "trees"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "mexican-marigold",
    "to": "flowers"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "dahlia",
    "to": "flowers"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "rose",
    "to": "flowers"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "sunflower",
    "to": "flowers"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "lotus-flower",
    "to": "flowers"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "orchid",
    "to": "flowers"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "poinsettia",
    "to": "flowers"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "mole",
    "to": "traditional-cooking"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "tacos-al-pastor",
    "to": "traditional-cooking"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "pozole",
    "to": "traditional-cooking"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "chiles-en-nogada",
    "to": "traditional-cooking"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "tamales",
    "to": "traditional-cooking"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "paella",
    "to": "traditional-cooking"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "ramen",
    "to": "traditional-cooking"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "neapolitan-pizza",
    "to": "traditional-cooking"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "ceviche",
    "to": "traditional-cooking"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "couscous",
    "to": "traditional-cooking"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "flan",
    "to": "desserts"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "churros",
    "to": "desserts"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "rice-pudding",
    "to": "desserts"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "tres-leches-cake",
    "to": "desserts"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "pan-de-muerto",
    "to": "desserts"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "baklava",
    "to": "desserts"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "tiramisu",
    "to": "desserts"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "ice-cream",
    "to": "desserts"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "mango",
    "to": "fruits"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "avocado",
    "to": "fruits"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "strawberry",
    "to": "fruits"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "banana",
    "to": "fruits"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "watermelon",
    "to": "fruits"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "pineapple",
    "to": "fruits"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "guava",
    "to": "fruits"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "pitaya",
    "to": "fruits"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "blue",
    "to": "colors"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "red",
    "to": "colors"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "green",
    "to": "colors"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "yellow",
    "to": "colors"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "purple",
    "to": "colors"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "orange",
    "to": "colors"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "mexican-pink",
    "to": "colors"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "black",
    "to": "colors"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "circle",
    "to": "geometry"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "triangle",
    "to": "geometry"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "square",
    "to": "geometry"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "hexagon",
    "to": "geometry"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "spiral",
    "to": "geometry"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "sphere",
    "to": "geometry"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "fractal",
    "to": "geometry"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "zero",
    "to": "numbers"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "pi",
    "to": "numbers"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "number-e",
    "to": "numbers"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "golden-ratio",
    "to": "numbers"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "seven",
    "to": "numbers"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "infinity",
    "to": "numbers"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "imaginary-unit",
    "to": "numbers"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "one",
    "to": "numbers"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "quetzalcoatl",
    "to": "mythology"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "dragon",
    "to": "mythology"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "phoenix",
    "to": "mythology"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "kraken",
    "to": "mythology"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "minotaur",
    "to": "mythology"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "griffin",
    "to": "mythology"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "nahual",
    "to": "mythology"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "siren",
    "to": "mythology"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "unicorn",
    "to": "mythology"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "great-pyramid-of-giza",
    "to": "wonders-and-ruins"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "hanging-gardens-of-babylon",
    "to": "wonders-and-ruins"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "colossus-of-rhodes",
    "to": "wonders-and-ruins"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "lighthouse-of-alexandria",
    "to": "wonders-and-ruins"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "temple-of-artemis",
    "to": "wonders-and-ruins"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "statue-of-zeus",
    "to": "wonders-and-ruins"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "mausoleum-at-halicarnassus",
    "to": "wonders-and-ruins"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "teotihuacan",
    "to": "wonders-and-ruins"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "chichen-itza",
    "to": "wonders-and-ruins"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "palenque",
    "to": "wonders-and-ruins"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "monte-alban",
    "to": "wonders-and-ruins"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "machu-picchu",
    "to": "wonders-and-ruins"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "petra",
    "to": "wonders-and-ruins"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "angkor-wat",
    "to": "wonders-and-ruins"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "stonehenge",
    "to": "wonders-and-ruins"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "don-quixote",
    "to": "classic-literature"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "odyssey",
    "to": "classic-literature"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "divine-comedy",
    "to": "classic-literature"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "frankenstein",
    "to": "classic-literature"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "moby-dick",
    "to": "classic-literature"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "les-miserables",
    "to": "classic-literature"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "pride-and-prejudice",
    "to": "classic-literature"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "popol-vuh",
    "to": "classic-literature"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "first-dream",
    "to": "classic-literature"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "four-seasons",
    "to": "classical-music"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "ninth-symphony",
    "to": "classical-music"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "moonlight-sonata",
    "to": "classical-music"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "magic-flute",
    "to": "classical-music"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "nutcracker",
    "to": "classical-music"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "cello-suites",
    "to": "classical-music"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "over-the-waves",
    "to": "classical-music"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "rain-on-the-roof",
    "to": "sounds"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "ocean-waves",
    "to": "sounds"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "babys-laugh",
    "to": "sounds"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "crackling-fire",
    "to": "sounds"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "birds-at-dawn",
    "to": "sounds"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "silence",
    "to": "sounds"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "wind-in-the-trees",
    "to": "sounds"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "distant-bells",
    "to": "sounds"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "spring",
    "to": "time-and-the-calendar"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "summer",
    "to": "time-and-the-calendar"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "autumn",
    "to": "time-and-the-calendar"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "winter",
    "to": "time-and-the-calendar"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "rainy-season",
    "to": "time-and-the-calendar"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "monday",
    "to": "time-and-the-calendar"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "tuesday",
    "to": "time-and-the-calendar"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "wednesday",
    "to": "time-and-the-calendar"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "thursday",
    "to": "time-and-the-calendar"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "friday",
    "to": "time-and-the-calendar"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "saturday",
    "to": "time-and-the-calendar"
   },
   {
-   "type": "pertenece-a",
+   "type": "belongs-to",
    "from": "sunday",
    "to": "time-and-the-calendar"
   },
   {
-   "type": "relacionado-con",
+   "type": "connected-to",
    "from": "mercury-element",
    "to": "mercury-planet"
   },
   {
-   "type": "relacionado-con",
+   "type": "connected-to",
    "from": "iron",
    "to": "mars"
   },
   {
-   "type": "relacionado-con",
+   "type": "connected-to",
    "from": "mexican-marigold",
    "to": "pan-de-muerto"
   },
   {
-   "type": "relacionado-con",
+   "type": "connected-to",
    "from": "quetzalcoatl",
    "to": "teotihuacan"
   },
   {
-   "type": "relacionado-con",
+   "type": "connected-to",
    "from": "ocean-waves",
    "to": "over-the-waves"
   },
   {
-   "type": "relacionado-con",
+   "type": "connected-to",
    "from": "monarch-butterfly",
    "to": "autumn"
   },
   {
-   "type": "relacionado-con",
+   "type": "connected-to",
    "from": "spring",
    "to": "jacaranda"
   },
   {
-   "type": "relacionado-con",
+   "type": "connected-to",
    "from": "ceiba",
    "to": "palenque"
   }
  ],
- "rankings": [
+ "topics": [
   {
-   "community": "science",
    "slug": "most-fascinating-element",
    "title": "What is the most fascinating element?",
    "description": "What everything is made of, you included. Vote for the element that amazes you most.",
-   "anchor": "chemistry",
+   "category": "chemistry",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -5911,11 +5910,10 @@
    ]
   },
   {
-   "community": "science",
    "slug": "most-fascinating-planet",
    "title": "What is the most fascinating planet?",
    "description": "Our neighbors around the Sun, each with a temperament of its own. Which world would you visit first?",
-   "anchor": "astronomy",
+   "category": "astronomy",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -5952,11 +5950,10 @@
    ]
   },
   {
-   "community": "science",
    "slug": "loveliest-night-sky-sight",
    "title": "What is the loveliest sight in the night sky?",
    "description": "The same sky your grandparents watched, and theirs before them. Vote for the star pattern you most love to find.",
-   "anchor": "astronomy",
+   "category": "astronomy",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -5991,11 +5988,10 @@
    ]
   },
   {
-   "community": "nature",
    "slug": "most-amazing-animal",
    "title": "What is the most amazing animal?",
    "description": "Claws, wings, tentacles and talents that defy belief. Vote for the animal that makes your jaw drop.",
-   "anchor": "fauna",
+   "category": "fauna",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6033,13 +6029,12 @@
    ]
   },
   {
-   "community": "nature",
    "slug": "most-intelligent-animal",
    "title": "What is the most intelligent animal?",
    "description": "There are many ways to be smart. Vote for the animal that surprises you most with what it can do.",
-   "anchor": "fauna",
+   "category": "fauna",
    "dimension": "intelligence",
-   "general": "most-amazing-animal",
+   "main": "most-amazing-animal",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6077,13 +6072,12 @@
    ]
   },
   {
-   "community": "nature",
    "slug": "most-beautiful-animal",
    "title": "What is the most beautiful animal?",
    "description": "Beauty comes in feathers, scales, fur and the way a body moves. Vote for the animal you find most beautiful.",
-   "anchor": "fauna",
+   "category": "fauna",
    "dimension": "beauty",
-   "general": "most-amazing-animal",
+   "main": "most-amazing-animal",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6121,11 +6115,10 @@
    ]
   },
   {
-   "community": "nature",
    "slug": "most-majestic-tree",
    "title": "What is the most majestic tree?",
    "description": "Silent giants that live for centuries. Vote for the tree you'd stand under to look up.",
-   "anchor": "flora",
+   "category": "flora",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6161,11 +6154,10 @@
    ]
   },
   {
-   "community": "nature",
    "slug": "most-beautiful-flower",
    "title": "What is the most beautiful flower?",
    "description": "Color, shape and scent at their peak. Which flower would you set at the center of the table?",
-   "anchor": "flora",
+   "category": "flora",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6200,11 +6192,10 @@
    ]
   },
   {
-   "community": "flavors",
    "slug": "most-iconic-dish",
    "title": "What is the most iconic traditional dish?",
    "description": "Recipes that tell the story of a people. Vote for the dish that tastes most of its homeland.",
-   "anchor": "traditional-cooking",
+   "category": "traditional-cooking",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6242,11 +6233,10 @@
    ]
   },
   {
-   "community": "flavors",
    "slug": "best-dessert",
    "title": "What is the best dessert?",
    "description": "There is always room for dessert. Vote for the one you'd never pass up.",
-   "anchor": "desserts",
+   "category": "desserts",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6282,11 +6272,10 @@
    ]
   },
   {
-   "community": "flavors",
    "slug": "best-fruit",
    "title": "What is the best fruit?",
    "description": "Sweet, juicy, in season. Pick the fruit you could eat every single day.",
-   "anchor": "fruits",
+   "category": "fruits",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6322,11 +6311,10 @@
    ]
   },
   {
-   "community": "shapes-and-colors",
    "slug": "most-beautiful-color",
    "title": "What is the most beautiful color?",
    "description": "A matter of taste, and here taste gets counted. Vote for your color.",
-   "anchor": "colors",
+   "category": "colors",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6362,11 +6350,10 @@
    ]
   },
   {
-   "community": "shapes-and-colors",
    "slug": "most-perfect-shape",
    "title": "What is the most perfect geometric shape?",
    "description": "Simple shapes that explain half the universe. Vote for the shape you find most perfect.",
-   "anchor": "geometry",
+   "category": "geometry",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6401,11 +6388,10 @@
    ]
   },
   {
-   "community": "shapes-and-colors",
    "slug": "most-fascinating-number",
    "title": "What is the most fascinating number?",
    "description": "Some count, some measure and some seem like magic. Vote for the number that intrigues you most.",
-   "anchor": "numbers",
+   "category": "numbers",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6441,11 +6427,10 @@
    ]
   },
   {
-   "community": "classical-culture",
    "slug": "most-powerful-mythical-being",
    "title": "What is the most powerful mythical being?",
    "description": "Beings born of the imagination and faith of many peoples. Vote, respectfully, for the one you find most imposing.",
-   "anchor": "mythology",
+   "category": "mythology",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6482,11 +6467,10 @@
    ]
   },
   {
-   "community": "classical-culture",
    "slug": "greatest-ancient-wonder",
    "title": "What is the greatest of the ancient wonders?",
    "description": "Seven works that amazed antiquity; only one still stands. Vote for the one you'd most have liked to see.",
-   "anchor": "wonders-and-ruins",
+   "category": "wonders-and-ruins",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6521,11 +6505,10 @@
    ]
   },
   {
-   "community": "classical-culture",
    "slug": "most-impressive-archaeological-site",
    "title": "What is the most impressive archaeological site?",
    "description": "Cities and temples that still stand and still speak. Vote for the place that impresses you most.",
-   "anchor": "wonders-and-ruins",
+   "category": "wonders-and-ruins",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6561,11 +6544,10 @@
    ]
   },
   {
-   "community": "classical-culture",
    "slug": "greatest-literary-classic",
    "title": "What is the greatest literary classic?",
    "description": "Books that have been finding readers for centuries. Vote for the one that left its mark on you, or the one you're longing to read.",
-   "anchor": "classic-literature",
+   "category": "classic-literature",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6602,11 +6584,10 @@
    ]
   },
   {
-   "community": "classical-culture",
    "slug": "greatest-classical-music",
    "title": "What is the greatest work of classical music?",
    "description": "Music written long ago that still gives you goosebumps. Vote for the work you never tire of hearing.",
-   "anchor": "classical-music",
+   "category": "classical-music",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6641,11 +6622,10 @@
    ]
   },
   {
-   "community": "everyday-life",
    "slug": "loveliest-sound",
    "title": "What is the loveliest sound in the world?",
    "description": "Close your eyes and listen. Which sound brings you the most peace?",
-   "anchor": "sounds",
+   "category": "sounds",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6681,11 +6661,10 @@
    ]
   },
   {
-   "community": "everyday-life",
    "slug": "best-season",
    "title": "What is the best season of the year?",
    "description": "Heat, dry leaves, cold or downpours. Vote for the time of year when you feel your best.",
-   "anchor": "time-and-the-calendar",
+   "category": "time-and-the-calendar",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -6718,11 +6697,10 @@
    ]
   },
   {
-   "community": "everyday-life",
    "slug": "best-day-of-the-week",
    "title": "What is the best day of the week?",
    "description": "Seven candidates and an eternal rivalry between Monday and Friday. Vote for your day.",
-   "anchor": "time-and-the-calendar",
+   "category": "time-and-the-calendar",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
