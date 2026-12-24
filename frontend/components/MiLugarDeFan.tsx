@@ -6,6 +6,7 @@ import { PARTES, RUTA_DE_FANS, subio, type MiLugar, type Periodo } from "@/lib/f
 import { forumApi, salirEnElRanking } from "@/lib/forumApi";
 import AvatarConFoto from "./AvatarConFoto";
 import BotonCompartir from "./Compartir";
+import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
 import MarcaDeMedida from "./MarcaDeMedida";
 import Rico from "./Rico";
@@ -84,6 +85,7 @@ export default function MiLugarDeFan({ periodo = "season", breve = false }: { pe
           <button type="button" disabled={wallet.busy} onClick={() => void wallet.connect()} {...acercarse}>
             {wallet.busy ? todos.wallet.conectando : wallet.address ? todos.cuenta.estado.vencida : todos.wallet.conectar}
           </button>
+        <EsperaDeXaman />
         </p>
         {wallet.error && <p className="sheet-error" role="alert">{wallet.error}</p>}
       </section>

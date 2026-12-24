@@ -8,6 +8,7 @@ import { enOtroIdioma, GALLETA_DE_IDIOMA, IDIOMAS, VIDA_DE_LA_GALLETA } from "@/
 import { walletLabel } from "@/lib/vote";
 import AvatarConFoto from "./AvatarConFoto";
 import { FotoDeCuenta } from "./Fotos";
+import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 
@@ -24,6 +25,7 @@ export function AccountChip() {
   const root = useRef<HTMLSpanElement>(null);
   const used = useRef(false); // la persona acaba de usar el botón: el foco se queda en él
   const [abierta, setAbierta] = useState(false);
+  const [desdeAqui, setDesdeAqui] = useState(false); // la conexión empezó en la cabecera
 
   // Al conectar o salir, el botón que tenía el foco desaparece: se pasa al que lo reemplaza.
   useEffect(() => {
@@ -39,7 +41,7 @@ export function AccountChip() {
     <span ref={root} className="wallet-slot">
       {!address ? (
         <button type="button" className="wallet-chip" disabled={busy} {...acercarse}
-                onClick={() => { used.current = true; void connect(); }}>
+                onClick={() => { used.current = true; setDesdeAqui(true); void connect().finally(() => setDesdeAqui(false)); }}>
           {busy ? todos.wallet.conectando : connector.practice ? todos.wallet.practica : todos.wallet.conectar}
         </button>
       ) : (
@@ -57,7 +59,8 @@ export function AccountChip() {
         </button>
       )}
       {/* Conectar desde la cabecera no tenía dónde decir qué falló. */}
-      {error && !abierta && <span className="account-error" role="alert">{error}</span>}
+      {busy && desdeAqui && <span className="account-error account-espera"><EsperaDeXaman /></span>}
+      {error && !busy && !abierta && <span className="account-error" role="alert">{error}</span>}
       {address && (
         <HojaDeCuenta abierta={abierta} address={address} nombre={nombre} estado={estado}
                       puedeVotar={Boolean(account)} onClose={() => { setAbierta(false); used.current = true; }} />
@@ -137,6 +140,7 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
               <button type="button" onClick={() => void connect()} disabled={busy} {...acercarse}>
                 {busy ? todos.wallet.conectando : t.estado.vencida}
               </button>
+              <EsperaDeXaman />
             </div>
           )}
 

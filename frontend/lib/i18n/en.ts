@@ -684,6 +684,7 @@ export const EN: Textos = {
         qrAlt: "QR code for the signature request",
         qrPie: "On a computer: scan it with Xaman.",
         esperando: "Waiting for your signature",
+        cancelar: "Cancel this request",
       },
       firmado: {
         linea: "Signed! Your vote is on its way.",
@@ -700,6 +701,7 @@ export const EN: Textos = {
         posicion: (n: number) => `{nombre} is #{lugar} with {votos} ${n === 1 ? "vote" : "votes"}.`,
         practica: "That was a practice vote: it was saved only in this browser.",
       },
+      yaEntro: (nombre: string) => `Your earlier vote for ${nombre} already went through, so we didn't send another one.`,
       tarde: "Your vote is signed, but it isn't in the count yet. You'll see it in the ranking in a few moments.",
       errores: {
         sinCuenta:
@@ -773,6 +775,9 @@ export const EN: Textos = {
     conectando: "Connecting…",
     practica: "Practice wallet",
     conectar: "Connect wallet",
+    espera: "Finish in Xaman. This page will catch up when you come back.",
+    cancelar: "Cancel",
+    cancelando: "Canceling…",
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "We couldn't connect your wallet",
@@ -784,6 +789,12 @@ export const EN: Textos = {
       sin_firma: "Xaman didn't return the signature",
       cancelada: "You didn't sign, so nothing was connected. You can try again anytime.",
       otra_ventana: "That signature started in another browser or a while ago. Connect again here.",
+      tarda_conectar: "Xaman hasn't answered yet. If you already signed, this page will connect on its own. If not, try again.",
+      tarda: "Xaman is taking too long to get the request ready. Try again: we never leave two requests open.",
+      tarda_firma: "That request ran out of time and we didn't see a signature. If you try again, we'll check it first.",
+      reconectar: "Xaman needs you to connect again before you sign. Nothing was sent.",
+      sigue_abierta: "Your request is still open in Xaman. Decline it there and try again. If you sign it, it counts.",
+      sin_revisar: "We couldn't check your last request in Xaman, so we didn't send another one. Try again in a few minutes.",
     },
   },
 

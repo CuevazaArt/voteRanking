@@ -16,18 +16,44 @@ export type VoteRequest = {
 // mandó un aviso al teléfono.
 export type SignPrompt = { link: string; qr?: string; pushed: boolean };
 
-export type SignResult = { signed: boolean; txid?: string };
+/** A dónde va un voto. Queda apuntado con su solicitud para poder retomarla. */
+export type VoteTarget = { community: string; ranking: string; candidate: string; move: boolean };
+
+export type SignResult = {
+  signed: boolean;
+  txid?: string;
+  /** Se canceló aquí, pero la persona ya la tenía abierta en su wallet y todavía puede firmarla. */
+  open?: boolean;
+  /** No se pidió nada nuevo: había otra solicitud, y esa ya estaba firmada. */
+  before?: { target?: VoteTarget; amount: number };
+};
+
+/** Lo que acompaña a una espera de firma. */
+export type SignExtras = {
+  /** Para cancelar desde la página. */
+  signal?: AbortSignal;
+  /** Otra forma de saber que ya entró: devuelve el identificador del pago si el lector lo ve. */
+  seen?: () => Promise<string | null>;
+  /** Solo retoma la solicitud que quedó en camino; si ya se cerró, no crea otra. */
+  resumeOnly?: boolean;
+};
 
 /** Lo que puede fallar en una wallet. La frase para la persona vive en el
  * diccionario de cada idioma (`wallet.errores`), por código. */
 export type WalletProblemCode =
-  | "sin_clave" | "no_es_prueba" | "no_lista" | "sin_solicitud" | "sin_cuenta" | "sin_firma" | "cancelada" | "otra_ventana";
+  | "sin_clave" | "no_es_prueba" | "no_lista" | "sin_solicitud" | "sin_cuenta" | "sin_firma" | "cancelada" | "otra_ventana"
+  // Las esperas que se acabaron (docs/FIRMA_EN_XAMAN.md).
+  | "tarda_conectar" | "tarda" | "tarda_firma" | "reconectar" | "sigue_abierta" | "sin_revisar";
 
 export class WalletProblem extends Error {
   readonly origen = "wallet";
-  /** `red`: el nombre de la cadena, para los avisos que la nombran. */
-  constructor(public code: WalletProblemCode, public red = "") {
+  code: WalletProblemCode;
+  /** El nombre de la cadena, para los avisos que la nombran. */
+  red: string;
+  constructor(code: WalletProblemCode, red = "") {
     super(code);
+    this.code = code;
+    this.red = red;
   }
 }
 
@@ -46,6 +72,8 @@ export type WalletConnector = {
   signInOnce?(chain: ChainInfo, nonce: string): Promise<SignedIn>;
   // Termina una firma única que volvió recargando la página (celular), o null.
   resume?(): Promise<(SignedIn & { nonce: string }) | null>;
+  // La persona dejó de esperar la firma única: si llega después, no cuenta.
+  cancelSignIn?(): void;
   // Olvida en este navegador la firma anterior, sin abrir nada.
   forget?(): void;
   // La dirección de una sesión anterior, si sigue abierta. No abre nada.
@@ -55,10 +83,16 @@ export type WalletConnector = {
   prepare?(): void;
   disconnect(): Promise<void>;
   // Pide firmar el pago de voto. `onPrompt` recibe cómo mostrar la solicitud.
-  signVote(req: VoteRequest, onPrompt?: (prompt: SignPrompt) => void): Promise<SignResult>;
+  signVote(req: VoteRequest, onPrompt?: (prompt: SignPrompt) => void, extras?: SignExtras): Promise<SignResult>;
+  // El voto que esta cuenta dejó en camino en este navegador, para retomarlo.
+  pendingVote?(account: string): (VoteTarget & { amount: number }) | null;
+  // El lector ya dio su veredicto: el voto deja de estar en camino.
+  voteSettled?(): void;
   // Firma una transacción SIN enviarla y devuelve la transacción firmada en
   // hexadecimal. Sirve para entrar al foro. La wallet de práctica no la tiene.
-  signOnly?(chain: ChainInfo, txjson: Record<string, unknown>, onPrompt?: (prompt: SignPrompt) => void): Promise<string | null>;
+  signOnly?(chain: ChainInfo, txjson: Record<string, unknown>, onPrompt?: (prompt: SignPrompt) => void, extras?: SignExtras): Promise<string | null>;
   // Firma y envía una transacción cualquiera (p. ej., la huella de una lista).
-  signAndSubmit?(chain: ChainInfo, txjson: Record<string, unknown>, onPrompt?: (prompt: SignPrompt) => void): Promise<SignResult>;
+  // `pays`: es un pago, y no se pide dos veces.
+  signAndSubmit?(chain: ChainInfo, txjson: Record<string, unknown>, onPrompt?: (prompt: SignPrompt) => void,
+                 extras?: SignExtras & { pays?: boolean }): Promise<SignResult>;
 };

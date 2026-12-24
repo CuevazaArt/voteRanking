@@ -670,6 +670,7 @@ export const PT: Textos = {
         qrAlt: "QR code do pedido de assinatura",
         qrPie: "No computador: escaneie com o Xaman.",
         esperando: "Esperando sua assinatura",
+        cancelar: "Cancelar este pedido",
       },
       firmado: {
         linea: "Assinado! Seu voto está a caminho.",
@@ -686,6 +687,7 @@ export const PT: Textos = {
         posicion: (votos: number) => `{nombre} está em {lugar}º lugar com {votos} ${votos === 1 ? "voto" : "votos"}.`,
         practica: "Foi um voto de treino: ficou guardado só neste navegador.",
       },
+      yaEntro: (nombre: string) => `Seu voto anterior em ${nombre} já entrou, então não enviamos outro.`,
       tarde: "Seu voto foi assinado, mas ainda não entrou na contagem. Ele vai aparecer no ranking daqui a pouco.",
       errores: {
         sinCuenta:
@@ -760,6 +762,9 @@ export const PT: Textos = {
     conectando: "Conectando…",
     practica: "Carteira de treino",
     conectar: "Conectar carteira",
+    espera: "Termine no Xaman. Quando você voltar, esta página se atualiza sozinha.",
+    cancelar: "Cancelar",
+    cancelando: "Cancelando…",
     /** `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "Não deu para conectar sua carteira",
@@ -771,6 +776,12 @@ export const PT: Textos = {
       sin_firma: "O Xaman não devolveu a assinatura",
       cancelada: "Você não assinou, então nada foi conectado. Pode tentar de novo quando quiser.",
       otra_ventana: "Essa assinatura começou em outro navegador ou faz um tempo. Conecte de novo aqui.",
+      tarda_conectar: "O Xaman ainda não respondeu. Se você já assinou, esta página se conecta sozinha. Se não, tente de novo.",
+      tarda: "O Xaman está demorando para preparar o pedido. Tente de novo: nunca deixamos dois pedidos abertos.",
+      tarda_firma: "O tempo desse pedido acabou e não vimos uma assinatura. Se você tentar de novo, vamos conferir esse pedido primeiro.",
+      reconectar: "O Xaman precisa que você conecte de novo antes de assinar. Nada foi enviado.",
+      sigue_abierta: "Seu pedido continua aberto no Xaman. Recuse por lá e tente de novo. Se você assinar, ele conta.",
+      sin_revisar: "Não deu para conferir seu último pedido no Xaman, então não enviamos outro. Tente de novo em alguns minutos.",
     },
   },
 

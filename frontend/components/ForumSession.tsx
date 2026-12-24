@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useDecir, useTextos } from "@/components/Idioma";
 import Identidad from "@/components/Identidad";
+import EsperaDeXaman from "@/components/EsperaDeXaman";
 import Rico from "@/components/Rico";
 import { useAlAcercarse, useWallet } from "@/components/WalletProvider";
 import { practiceForumAddress, signInTransaction, type Member, type XrplMemo } from "@/lib/forum";
@@ -37,6 +38,7 @@ export function ForumSessionProvider({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [prompt, setPrompt] = useState<SignPrompt | null>(null);
+  const corte = useRef<AbortController | null>(null);
 
   const signIn = useCallback(async () => {
     setBusy(true);
@@ -54,7 +56,8 @@ export function ForumSessionProvider({ children }: { children: ReactNode }) {
       } else {
         if (!wallet.connector.signOnly) throw new ForumProblem("no_sign");
         const challenge = await forumApi<{ nonce: string; memo: XrplMemo }>("sign-in/challenge", { method: "POST", body: { address: account } });
-        const blob = await wallet.connector.signOnly(wallet.chain, signInTransaction(account, challenge.memo), setPrompt);
+        const blob = await wallet.connector.signOnly(wallet.chain, signInTransaction(account, challenge.memo), setPrompt,
+                                                         { signal: (corte.current = new AbortController()).signal });
         setPrompt(null);
         if (!blob) {
           setError(t.firma.sinFirma);
@@ -81,7 +84,7 @@ export function ForumSessionProvider({ children }: { children: ReactNode }) {
   return (
     <SessionContext.Provider value={value}>
       {children}
-      {prompt && <SignInPrompt prompt={prompt} />}
+      {prompt && <SignInPrompt prompt={prompt} onCancel={() => corte.current?.abort()} />}
     </SessionContext.Provider>
   );
 }
@@ -93,15 +96,17 @@ export function useForum(): Session {
 }
 
 /** Mientras la wallet pide la firma para entrar. */
-function SignInPrompt({ prompt }: { prompt: SignPrompt }) {
-  const t = useTextos().foro.firma;
+function SignInPrompt({ prompt, onCancel }: { prompt: SignPrompt; onCancel(): void }) {
+  const todos = useTextos();
+  const t = todos.foro.firma;
   const link = useRef<HTMLAnchorElement>(null);
   useEffect(() => { link.current?.focus(); }, []);
   return (
     <div className="sign-prompt card" role="status" aria-live="polite">
       <p><strong>{t.fuerte}</strong> {t.texto}</p>
       <p className="note">{prompt.pushed ? t.aviso : t.abrelo}</p>
-      <a ref={link} className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">{t.abrir}</a>
+      <a ref={link} className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">{t.abrir}</a>{" "}
+      <button type="button" className="secondary" onClick={onCancel}>{todos.wallet.cancelar}</button>
       {prompt.qr && (
         <figure className="qr">
           <img src={prompt.qr} width={180} height={180} alt={t.qrAlt} />
@@ -154,6 +159,7 @@ export function ForumDoor({ para = "escribir" }: { para?: "escribir" | "postular
       <button type="button" onClick={() => void signIn()} disabled={busy} {...acercarse}>
         {busy ? t.entrando : t.entrar}
       </button>
+      <EsperaDeXaman />
       <span className="note"> {t.para[para]}</span>
       {error && <p className="sheet-error" role="alert">{error}</p>}
     </div>
