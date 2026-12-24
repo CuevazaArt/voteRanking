@@ -732,6 +732,7 @@ export const ES = {
         enviada: "Te enviamos la solicitud a Xaman en tu celular. También puedes abrirla desde aquí.",
         abre: "Abre Xaman para revisar y firmar el voto.",
         abrir: "Abrir Xaman para firmar",
+        vuelta: "Al firmar, Xaman te trae de vuelta aquí. Si no lo hace, regresa a esta página: te mostrará tu voto.",
         qrAlt: "Código QR de la solicitud de firma",
         qrPie: "En la computadora: escanéalo con Xaman.",
         cancelar: "Cancelar esta solicitud",

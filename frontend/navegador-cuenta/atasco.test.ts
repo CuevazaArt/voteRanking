@@ -441,3 +441,41 @@ test("la hoja dice en qué va el voto, y al cerrarla lo sigue diciendo la tira, 
     await contexto.close();
   }
 });
+
+test("al firmar, Xaman abre otra vez la página del tema, y ahí se ve el voto", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true });
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    const pedido = pagina.waitForRequest((r) => r.method() === "POST" && new URL(r.url()).pathname.endsWith("/payload"));
+    await votar(pagina);
+    const { options } = (await pedido).postDataJSON() as { options: { return_url?: { app: string; web: string } } };
+    assert.deepEqual(options.return_url, { app: `${SITIO}${RANKING}`, web: `${SITIO}${RANKING}` });
+    await hoja(pagina).getByText("Xaman brings you back here").waitFor();
+    await cumple(pagina, "con el aviso de volver");
+    // La pestaña de antes duerme, y Xaman abre la dirección en otra.
+    await dormir(contexto, pagina);
+    m.solicitudes[0].txid = "TX1";
+    const nueva = await contexto.newPage();
+    await nueva.goto(options.return_url!.app);
+    await hoja(nueva).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
+    assert.equal(m.solicitudes.length, 1, "un solo pago");
+    await nueva.screenshot({ path: `${CAPTURAS}vuelta-1-voto.png` });
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("en la computadora no se le pide a Xaman volver a ningún lado", async () => {
+  const { contexto, pagina } = await visita({ dentro: true, celular: false });
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    const pedido = pagina.waitForRequest((r) => r.method() === "POST" && new URL(r.url()).pathname.endsWith("/payload"));
+    await votar(pagina);
+    assert.equal((await pedido).postDataJSON().options.return_url, undefined);
+    assert.equal(await hoja(pagina).getByText("Xaman brings you back here").isVisible(), false);
+  } finally {
+    await contexto.close();
+  }
+});
