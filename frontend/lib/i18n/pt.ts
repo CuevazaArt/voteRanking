@@ -119,6 +119,7 @@ export const PT: Textos = {
     boton: "Idioma",
     elegir: "Escolha um idioma",
     actual: "idioma atual",
+    cambiando: "Trocando…",
   },
 
   pie: {

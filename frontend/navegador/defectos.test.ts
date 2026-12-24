@@ -98,3 +98,32 @@ test("M3: «Ver la despedida» baja la guirnalda y el papel", () => en("/es/iden
   await pagina.locator("canvas.fiesta-encima").waitFor({ state: "attached" });
   // Con las animaciones en pausa no sale nada, a propósito, igual que las otras dos muestras.
 }));
+
+// Juan, 24 de diciembre: al pasar de inglés a español "tarda un poco en cargar". Eran dos
+// descargas seguidas, la página y luego sus textos, y nada en pantalla decía que ya venía.
+test("al cambiar de idioma se avisa al tocar, y la página y sus textos bajan a la vez", () => en(
+  "/en/jury-room", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, async (pagina) => {
+    // La página en español se detiene hasta que el navegador tenga los textos: si los pidiera
+    // después, como antes, esta espera se acabaría sin ellos.
+    let llegaronTextos = () => {};
+    const textos = new Promise<string>((listo) => { llegaronTextos = () => listo("a la vez"); });
+    pagina.on("response", (respuesta) => {
+      if (!respuesta.url().includes("/_next/static/chunks/")) return;
+      respuesta.text().then((js) => { if (js.includes("Elige un idioma")) llegaronTextos(); }, () => {});
+    });
+    let espera: Promise<string> | null = null;
+    await pagina.route(/\/es\/jury-room\?.*_rsc=/, async (ruta) => {
+      espera ??= Promise.race([textos, new Promise<string>((listo) => setTimeout(() => listo("después"), 6_000))]);
+      await espera;
+      await new Promise((listo) => setTimeout(listo, 400));
+      await ruta.continue();
+    });
+    await pagina.locator("details.idioma summary").click();
+    const espanol = pagina.locator("details.idioma").getByRole("link", { name: "Español" });
+    await espanol.click();
+    await espanol.getByText("Switching…").waitFor();
+    await pagina.getByRole("heading", { level: 1, name: "Sala del jurado" }).waitFor();
+    assert.equal(await espera, "a la vez", "los textos esperaron a que llegara la página");
+    assert.equal(await pagina.locator("html").getAttribute("lang"), "es");
+    assert.equal(await pagina.getByText("Cambiando…").count(), 0, "el aviso no se quitó");
+  }));

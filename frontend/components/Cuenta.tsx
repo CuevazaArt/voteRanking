@@ -11,6 +11,7 @@ import { useVotoEnCurso } from "@/lib/votoEnCurso";
 import AvatarConFoto from "./AvatarConFoto";
 import { FotoDeCuenta } from "./Fotos";
 import EsperaDeXaman from "./EsperaDeXaman";
+import { precargarIdioma } from "./idiomas/precargar";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 
@@ -83,6 +84,7 @@ function useIdiomaDeLaCuenta() {
     const suyo = idiomaDeLaCuenta(member, idioma, elegidoAqui);
     if (!suyo) return;
     document.cookie = `${GALLETA_DE_IDIOMA}=${suyo}; path=/; max-age=${VIDA_DE_LA_GALLETA}; samesite=lax`;
+    precargarIdioma(suyo);
     router.replace(enOtroIdioma(ruta, suyo) + window.location.search + window.location.hash, { scroll: false });
   }, [member, idioma, ruta, router]);
 }

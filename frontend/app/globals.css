@@ -436,7 +436,8 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   text-align: center; color: var(--muted); border: 1px solid var(--line); border-radius: 6px;
 }
 .idioma-lista a[aria-current] .idioma-codigo { color: var(--tinta); background: var(--cempasuchil); border-color: var(--cempasuchil); }
-.idioma-palomita { margin-left: auto; }
+.idioma-palomita, .idioma-cambiando { margin-left: auto; }
+.idioma-cambiando { color: var(--cempasuchil); font-size: 0.85rem; }
 @keyframes idioma-abre { from { opacity: 0; transform: translateY(-6px) scale(0.96); } }
 @keyframes idioma-entra { from { opacity: 0; transform: translateX(-8px); } }
 @media (forced-colors: active) {
