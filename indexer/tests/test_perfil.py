@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from fastapi.testclient import TestClient
 
-from voteranking_indexer import catalog
+from voteranking_indexer import catalog, housekeeping
 from voteranking_indexer.api import create_app
 from voteranking_indexer.forum import Forum, ForumError
 
@@ -174,3 +174,13 @@ def test_the_routes(forum, store):
     assert client.delete("/foro/cuenta").status_code == 401
     assert client.delete("/foro/cuenta", headers=ana).json() == {"member": None}
     assert client.get("/foro/yo", headers=ana).json()["member"] is None
+
+
+def test_what_expires_goes_even_if_nobody_signs_in_again(forum):
+    """El aviso de privacidad dice 30 días y un día: se cumplen sin esperar a otra visita."""
+    forum.delete_account(enter(forum), NOW)
+    forum.challenge(LEO, NOW)
+    housekeeping.sweep(forum.pool, NOW + timedelta(hours=12))
+    assert rows(forum) == 1 and rows(forum, "auth_challenges") == 1
+    housekeeping.sweep(forum.pool, NOW + timedelta(days=30))
+    assert rows(forum) == 0 and rows(forum, "auth_challenges") == 0

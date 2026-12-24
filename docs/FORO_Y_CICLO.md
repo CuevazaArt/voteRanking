@@ -119,6 +119,6 @@ Juan lo aprobó con estas palabras: "Reacciones y su favorito".
 
 **Qué cambia en la base.** La migración `0022_reacciones_y_favorito.sql` solo agrega: la columna `forum_posts.backs_id` y las tablas `forum_reactions` y `forum_reaction_quota`. Trae adentro cómo quitarla. Retirar un mensaje borra sus reacciones y su favorito.
 
-**Para el abogado.** La política de privacidad dice que se guarda "la participación en el foro"; conviene que nombre las reacciones y el favorito.
+**Privacidad.** El aviso ya nombra las reacciones y el favorito (apartados 2, 3 y 9 de [legal/privacidad.md](legal/privacidad.md)). Lo revisa el abogado.
 
 Piezas: `lib/reacciones.ts`, `components/Reacciones.tsx`, `components/Favorito.tsx`. Pruebas: `indexer/tests/test_reacciones.py`, `lib/reacciones.test.ts` y `navegador/foro.test.ts`.

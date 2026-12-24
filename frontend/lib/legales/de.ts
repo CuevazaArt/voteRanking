@@ -278,70 +278,145 @@ export const DE: TextosLegales = {
 
   privacidad: {
     titulo: "Datenschutzhinweise",
+    fecha: "Entwurf vom 24. Dezember 2026.",
     descripcion:
-      "Welche Daten voteRanking verarbeitet, was auf dem XRP Ledger von Natur aus öffentlich ist und wie du Auskunft, "
-      + "Berichtigung oder Löschung deiner Daten verlangen kannst. Vorläufige Fassung.",
-    entrada:
-      "Wer auf voteRanking abstimmt, hinterlässt eine öffentliche Spur auf der Blockchain. Hier steht, was öffentlich ist, "
-      + "was wir speichern und was wir nicht tun.",
+      "Was voteRanking heute über dich speichert, was alle sehen können, wer sonst damit arbeitet und wie du es löschst. "
+      + "Vorläufige Fassung.",
+    entrada: "Das speichert die Seite heute, das können andere sehen, und so löschst du es.",
     dibujo: "Ein Vorhängeschloss, geschmückt mit einer langsam kreisenden Studentenblume, neben drei leuchtenden Kettenblöcken.",
     secciones: [
       {
-        titulo: "1. Was von Natur aus öffentlich ist",
+        titulo: "1. Was alle im XRP Ledger sehen können",
         parrafos: [
-          "Auf voteRanking abzustimmen heißt, eine {b:Zahlung auf dem XRP Ledger} zu senden. Dadurch wird Folgendes für alle, die das Netzwerk abfragen, {b:öffentlich und dauerhaft}:",
+          "Hier abzustimmen heißt, eine {b:Zahlung im XRP Ledger} zu senden, einem öffentlichen Netzwerk. Dadurch sind diese Daten {b:öffentlich und dauerhaft}:",
         ],
         puntos: [
           "Die Adresse deiner Wallet.",
-          "Betrag, Datum und Memo der Stimme (Community, Ranking und Kandidat).",
-          "voteRanking kann diese Daten im Netzwerk weder löschen noch verbergen.",
+          "Betrag, Datum und Notiz jeder Stimme: die Community, das Ranking und der Kandidat. Auch Unterstützungszahlungen sind dort öffentlich.",
+          "voteRanking kann im Netzwerk nichts davon löschen oder verbergen.",
         ],
       },
       {
-        titulo: "2. Was voteRanking verarbeitet",
+        titulo: "2. Was alle auf dieser Seite sehen können",
         parrafos: [],
         puntos: [
-          "{b:Wallet-Adresse und Stimmen}, aus XRPL gelesen, um die Rankings und die Fan-Rangliste zu berechnen.",
-          "{b:Daten, die du freiwillig angibst}, etwa einen Alias, deine Beteiligung im Forum oder die Nennung bei einer Spende.",
-          "{b:Was du in das Kontaktformular schreibst}: deinen Namen, deine E-Mail-Adresse, den Grund und die Nachricht, mit Datum, damit wir dir antworten können. "
-          + "Nur das Team liest es. Deine IP-Adresse wird nicht gespeichert, nur ein Fingerabdruck, der sich jeden Tag ändert und dazu dient, die Zahl der Nachrichten zu begrenzen. "
-          + "Wie lange diese Nachrichten aufbewahrt werden, ist noch festzulegen.",
-          "{b:Übersetzungen im Forum}: Wenn jemand bei einem Forumsbeitrag auf Übersetzen tippt, wird der Text dieses Beitrags an einen Anbieter "
-          + "für maschinelle Übersetzung gesendet, und die Übersetzung wird gespeichert, um sie allen zu zeigen, die sie später anfordern. Um zu begrenzen, "
-          + "wie viele Übersetzungen jede Besucherin und jeder Besucher anfordert, wird ein Fingerabdruck gespeichert, der sich jeden Tag ändert, nicht deine IP-Adresse. "
-          + "Wenn du deinen Beitrag zurückziehst, werden auch seine gespeicherten Übersetzungen gelöscht.",
-          "{b:Minimale technische Daten} für den Betrieb der Seite (zum Beispiel Serverprotokolle), so lange aufbewahrt wie nötig.",
-          "{b:Meldungen mit einem Tippen}: Wenn du auf Melden tippst, speichern wir, was du gemeldet hast, die Seite, die Uhrzeit und die Sprache der Seite. Ist dein Konto offen, "
-          + "speichern wir auch deine Wallet; sonst einen Fingerabdruck, der sich jeden Tag ändert, nie deine IP-Adresse. Nur das Team sieht das. "
-          + "Nach 30 Tagen wird es gelöscht; diese Frist muss noch anwaltlich geprüft werden.",
-          "{b:Besuche, nur wenn du zustimmst}: Wenn du der Messung im Hinweis der Website zustimmst, zählen wir, welche Seiten du öffnest und wann du eine Wallet verbindest, eine Stimme beginnst, signierst oder abschließt (und an welchem Schritt eine Stimme scheitert), kommentierst, teilst oder eine Kontaktnachricht sendest, zusammen mit der Sprache der Seite und ob du über die Alpha-Einladung gekommen bist. Dein Browser wählt einen zufälligen Code, und wir speichern nur einen signierten Fingerabdruck davon, niemals deine Internetadresse. Wir nutzen keine fremden Analysedienste. Nach 90 Tagen wird es gelöscht, und du kannst es auf dieser Seite jederzeit stoppen und löschen. Wenn dein Browser Websites bittet, dich nicht zu verfolgen, zählen wir nichts.",
+          "{b:Dein Spitzname, dein gezeichneter Avatar und deine Sprache}, falls dein Konto eine speichert. Der Avatar wird aus deiner Wallet-Adresse gezeichnet, wir speichern ihn nicht.",
+          "{b:Was du im Jury-Raum schreibst}: deine Beiträge, Kommentare und Nominierungen, mit Datum und dem Favoriten, den du zeigen willst. "
+          + "Sie sind mit deiner Wallet-Adresse verbunden. So kann jemand deinen Spitznamen mit deiner Adresse und deinen Stimmen zusammenbringen.",
+          "{b:Deine Stimmen}. Die öffentlichen Daten dieser Seite sagen, welche Wallet-Adresse welche Stimme abgegeben hat, und wer deine kennt, kann nachsehen, wie sie abstimmt. In deinem Konto kannst du "
+          + "Auf voteRanking verborgen einschalten, aber im XRP Ledger bleiben deine Stimmen sichtbar.",
+          "{b:Das Fan-Ranking}, nur wenn du dabei sein willst: dein Spitzname, dein Avatar, dein Platz und deine Punkte, verbunden mit deiner Adresse. "
+          + "Geld zählt nie. Du kannst jederzeit austreten, und wenn du deine Stimmen verbirgst, bist du auch nicht mehr dabei.",
+          "{b:Was das Team entscheidet}. Das Moderationsprotokoll ist öffentlich, und daraus wird nichts gelöscht. Es sagt, was getan wurde und warum, "
+          + "und kann die betroffene Wallet-Adresse zeigen. Es sagt nie, wer etwas gemeldet hat. Eine Wallet, die ausgeschlossen wurde, weil sie viele Personen vortäuscht, trägt ein öffentliches Zeichen.",
         ],
       },
       {
-        titulo: "3. Was wir nicht tun",
+        titulo: "3. Was dein Konto speichert",
+        parrafos: [
+          "Für ein Konto musst du mindestens 13 sein, zum Bezahlen über diese Seite mindestens 18. Wir fragen einmal nach deinem Alter und vertrauen deiner Antwort.",
+          "Auf der Seite siehst nur du deine Themen, deine Bänder und deine Missionen. Die Menschen, die voteRanking betreiben, können die Datenbank lesen.",
+          "Mit Fingerabdruck meinen wir hier einen Code, der aus anderen Daten berechnet wird, nichts von deinem Körper.",
+        ],
+        puntos: [
+          "{b:Dein Konto}: deine Wallet-Adresse, dein Spitzname, deine Sprache, der Tag, an dem du es eröffnet hast, und deine letzte Anmeldung.",
+          "{b:Deine Altersgruppe}: 13 bis 17 oder ab 18. Nie dein genaues Alter oder dein Geburtsdatum. Die Seite zeigt sie sonst niemandem. "
+          + "Wenn du sagst, dass du unter 13 bist, eröffnen wir kein Konto und speichern deine Antwort nicht.",
+          "{b:Deine Themen}, bis zu drei, falls du welche auswählst.",
+          "{b:Deine Bänder und deine Missionen}: die Reihenfolge, die du einem Ranking gibst, und die Stufen, Stempel und Siegel, die du verdient hast. Ein Band ist keine Stimme.",
+          "{b:Deine Reaktionen und die Nominierungen, die du unterstützt}. Andere sehen nur, wie viele es sind.",
+          "{b:Die Meldungen, die du sendest}: was du gemeldet hast, der Grund und deine Notiz. Das Team liest sie, und die Seite zeigt nie, dass sie von dir kommen.",
+          "{b:Deine Anmeldungen}: ein Fingerabdruck des Schlüssels jeder Sitzung und ihre Daten. Eine Sitzung dauert bis zu 30 Tage, ihr Eintrag bleibt aber, bis du dein Konto löschst. "
+          + "Etwa einen Tag lang speichern wir auch einen Fingerabdruck des Belegs, den Xaman uns gibt, damit er nicht zweimal verwendet wird.",
+          "{b:Deine Entscheidungen und mögliche Strafen}: ob du deine Stimmen verbirgst oder am Fan-Ranking teilnimmst, und Pausen, Verstöße oder Verwarnungen durch das Team.",
+        ],
+      },
+      {
+        titulo: "4. Was wir auch ohne Konto speichern",
+        parrafos: [],
+        puntos: [
+          "{b:Eine Kopie der Stimmen}, aus dem XRP Ledger gelesen, auch von Zahlungen, die fehlgeschlagen sind. Wir brauchen sie zum Zählen, und sie hat noch kein Löschdatum.",
+          "{b:Summen ohne Namen}. Wenn eine Saison endet, speichern wir, wie viele Stimmen und wie viele Wallets jeder Kandidat hatte. "
+          + "Diese Summen sagen nicht, welche Wallets es waren, und wir behalten sie ohne Löschdatum.",
+          "{b:Woher das erste Guthaben einer Wallet kam}. Das Team kann im XRP Ledger nachsehen, welches Konto jede Wallet, die abgestimmt hat, mit Guthaben versorgt hat, und die Antwort speichern. "
+          + "So finden wir Leute, die viele Personen vortäuschen. Wallets mit Guthaben vom selben Konto können als eine Person zählen.",
+          "{b:Was du in das Kontaktformular schreibst}: dein Name, deine E-Mail-Adresse, der Grund, die Nachricht, der Inhalt, auf den du hinweist, die Sprache der Seite und das Datum. "
+          + "Nur das Team liest es. Wie lange wir es behalten, ist noch nicht festgelegt, und du kannst uns bitten, es zu löschen.",
+          "{b:Ein Fingerabdruck, der sich jeden Tag ändert}. Wir berechnen ihn aus deiner Internetadresse, wenn du das Kontaktformular nutzt oder eine Übersetzung anforderst, "
+          + "um zu begrenzen, wie viele jede Person sendet. Wir speichern den Fingerabdruck, nicht die Adresse. Nach höchstens zwei Tagen löschen wir das, womit er sich zurückverfolgen ließe.",
+        ],
+      },
+      {
+        titulo: "5. Besuche, nur wenn du zustimmst",
+        parrafos: [
+          "Wenn du der Messung zustimmst, zählen wir, welche Seiten du öffnest und wann du eine Wallet verbindest, eine Stimme beginnst, signierst oder abschließt (und an welchem Schritt sie scheitert), "
+          + "kommentierst, schreibst, teilst oder eine Kontaktnachricht sendest. Wir speichern auch die Sprache der Seite und ob du über die Alpha-Einladung gekommen bist.",
+          "Dein Browser wählt einen zufälligen Code, und wir speichern nur einen signierten Fingerabdruck davon, nie deine Internetadresse oder deine Wallet. "
+          + "Wir nutzen keine fremden Analysedienste. Nach 90 Tagen wird alles gelöscht, und am Ende dieser Seite kannst du es jederzeit stoppen und löschen. "
+          + "Wenn dein Browser Websites bittet, dich nicht zu verfolgen, zählen wir nichts.",
+        ],
+        puntos: [],
+      },
+      {
+        titulo: "6. Was in deinem Browser bleibt",
+        parrafos: [],
+        puntos: [
+          "{b:Bis zu zwei Cookies}: Einer hält deine Sitzung offen, der andere merkt sich ein Jahr lang die Sprache, die du gewählt hast. Keiner folgt dir auf andere Seiten.",
+          "{b:Notizen, die in diesem Browser bleiben}: deine Einstellungen für Ton und Aussehen, die Favoriten, die du ohne Wallet auswählst, was du schon gesehen hast, "
+          + "und deine Antwort zur Messung. Wenn du Xaman verbindest, bleibt auch der Anmeldebeleg von Xaman hier.",
+          "{b:Die Bänder, die du ohne Konto ordnest}. Wenn du dich anmeldest, können sie in dein Konto wandern.",
+          "{b:Ein Vermerk für einen Tag}, falls wir kein Konto für dich eröffnen konnten. Er sagt nicht, warum.",
+          "Du kannst alles davon löschen, indem du in deinem Browser die Daten dieser Seite löschst.",
+        ],
+      },
+      {
+        titulo: "7. Wer sonst mit deinen Daten arbeitet",
+        parrafos: [],
+        puntos: [
+          "{b:Vercel, Render und Neon}. Vercel liefert die Seiten aus, Render betreibt den Server und Neon bewahrt die Datenbank auf. Server und Datenbank stehen in den USA. "
+          + "Vercel und Render erhalten deine Internetadresse. Ihre technischen Protokolle können sie zusammen mit der Seite, der Suche oder der Wallet-Adresse einer Anfrage speichern. "
+          + "Wie lange, hängt vom jeweiligen Anbieter ab, und wir haben keine Grenze festgelegt.",
+          "{b:GitHub} bewahrt eine verschlüsselte Kopie der Datenbank auf, die wir jeden Tag machen. Jede Kopie wird nach 14 Tagen gelöscht.",
+          "{b:Zusätzliche Kopien}. Vor großen Änderungen und Tests machen wir vollständige Kopien der Datenbank bei Neon. Sie haben noch kein Löschdatum. "
+          + "Was du löschst, bleibt in diesen und in den täglichen Kopien, bis die jeweilige Kopie gelöscht wird.",
+          "{b:Xaman}. Wenn du dich verbindest oder signierst, spricht dein Browser direkt mit Xaman. Xaman erhält deine Internetadresse und das, was du signieren wirst, "
+          + "mit dem Ranking und dem Kandidaten, und sagt uns, welche Wallet signiert hat.",
+          "{b:Anthropic} übersetzt Beiträge im Jury-Raum, wenn jemand auf Übersetzen tippt, mit dem Modell Claude. Anthropic erhält nur den Text des Beitrags oder Titels, "
+          + "nicht die Wallet der Person, die ihn geschrieben oder die Übersetzung angefordert hat. Wir speichern die Übersetzung, um sie der nächsten Person zu zeigen.",
+          "{b:Soziale Netzwerke} erhalten nichts von dieser Seite, bis du zum Teilen auf ihren Knopf tippst.",
+          "Jeder dieser Dienste und die Server des XRP Ledger haben eigene Datenschutzrichtlinien.",
+        ],
+      },
+      {
+        titulo: "8. Was wir nicht tun",
         parrafos: [],
         puntos: [
           "Wir fragen nicht nach deinem geheimen Schlüssel oder deiner Wiederherstellungsphrase.",
           "Wir verkaufen keine personenbezogenen Daten.",
           "Wir verknüpfen deine Wallet nicht mit deiner echten Identität, es sei denn, du machst das selbst öffentlich.",
+          "Für ein Konto fragen wir nicht nach E-Mail-Adresse, Land, Geschlecht oder Standort, und wir erraten deine Themen nicht aus deinen Stimmen.",
         ],
       },
       {
-        titulo: "4. Dienste Dritter",
-        parrafos: [
-          "Die Wallets (zum Beispiel Xaman) und die Knoten von XRPL haben eigene Datenschutzrichtlinien.",
-          "Die maschinelle Übersetzung übernimmt Anthropic (Modell Claude). Anthropic erhält nur den Text des Beitrags oder Titels, dessen Übersetzung "
-          + "angefordert wird, ohne die Wallet der Person, die ihn geschrieben hat, oder der Person, die die Übersetzung anfordert. Anthropic hat eine eigene Datenschutzrichtlinie. "
-          + "Offen: mit einer Anwältin oder einem Anwalt die Datennutzungsbedingungen des Anbieters prüfen und klären, ob neben dem Knopf ein Hinweis nötig ist.",
+        titulo: "9. Was du löschen kannst und was bleibt",
+        parrafos: [],
+        puntos: [
+          "{b:Jederzeit} kannst du deine Themen, deine Sprache, deine Bänder und deine Reaktionen löschen. Du kannst auch deinen Spitznamen ändern oder löschen, dann bekommst du einen zufälligen.",
+          "{b:Wenn du einen Beitrag zurückziehst}, löschen wir seinen Text, seine Reaktionen, den gezeigten Favoriten und seine gespeicherten Übersetzungen. "
+          + "Es bleibt ein Vermerk, dass dort ein Beitrag stand, und auch der Titel eines Threads oder der Name einer Nominierung.",
+          "{b:Wenn du dein Konto löschst}, löschen wir sofort Spitzname, Themen, Sprache, Bänder, Reaktionen, Missionen, Sitzungen und deinen Platz im Fan-Ranking. "
+          + "Deine Altersgruppe wird 30 Tage nach deiner Angabe gelöscht. Waren deine Stimmen hier verborgen, sind sie es dann nicht mehr.",
+          "{b:Was bleibt}: deine Stimmen, deine Beiträge und Kommentare ohne deinen Spitznamen und neben deiner gekürzten Adresse, "
+          + "die Nominierungen, die du gemacht oder unterstützt hast, deine Meldungen und die Entscheidungen des Teams. Wenn du deine Beiträge nicht dalassen willst, zieh sie vorher zurück.",
+          "{b:Beiträge, die das Team verbirgt}, werden aufbewahrt, damit sie geprüft werden können. Entfernt das Team einen Beitrag wegen einer Drohung, persönlicher Daten oder illegaler Inhalte, wird sein Text gelöscht.",
         ],
-        puntos: [],
       },
       {
-        titulo: "5. Deine Rechte",
+        titulo: "10. Deine Rechte und was noch fehlt",
         parrafos: [
           "Du kannst über das {contacto:Kontaktformular} der Seite, mit dem Grund {motivoDatos}, Auskunft über die Daten verlangen, die voteRanking "
           + "außerhalb der Blockchain speichert, sowie ihre Berichtigung oder Löschung. Nach dem Absenden bekommst du eine Vorgangsnummer auf dem Bildschirm.",
-          "Noch festzulegen: die Kontakt-E-Mail, sobald das Projekt eine Domain hat, und die Rechte, die je nach Rechtsordnung gelten.",
+          "Noch festzulegen: wer für das Projekt verantwortlich ist, die Anschrift, eine Kontakt-E-Mail und die Rechte, die in jedem Land gelten.",
         ],
         puntos: [],
       },

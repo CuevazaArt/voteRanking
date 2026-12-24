@@ -273,68 +273,145 @@ export const EN: TextosLegales = {
 
   privacidad: {
     titulo: "Privacy notice",
+    fecha: "Draft of December 24, 2026.",
     descripcion:
-      "What data voteRanking handles, what is public by nature on the XRP Ledger, and how to ask for access to, "
-      + "correction of, or deletion of your data. Provisional version.",
-    entrada: "Voting on voteRanking leaves a public trace on the chain. Here's what's public, what we keep, and what we don't do.",
+      "What voteRanking keeps about you today, what everyone can see, who else handles it, and how to delete it. "
+      + "Provisional version.",
+    entrada: "This is what the site keeps today, who can see it, and how to delete it.",
     dibujo: "A padlock decorated with a slowly turning marigold flower, next to three glowing chain blocks.",
     secciones: [
       {
-        titulo: "1. What is public by nature",
+        titulo: "1. What everyone can see on the XRP Ledger",
         parrafos: [
-          "Voting on voteRanking means sending a {b:payment on the XRP Ledger}. That makes the following {b:public and permanent}, for anyone who looks at the network:",
+          "Voting here means sending a {b:payment on the XRP Ledger}, a public network. That makes these things {b:public and permanent}:",
         ],
         puntos: [
           "Your wallet address.",
-          "The amount, date, and memo of the vote (community, ranking, and candidate).",
-          "voteRanking cannot delete or hide that data from the network.",
+          "The amount, the date, and the note on each vote: the community, the ranking, and the candidate. Support payments are public there too.",
+          "voteRanking can't delete or hide any of that on the network.",
         ],
       },
       {
-        titulo: "2. What voteRanking handles",
+        titulo: "2. What everyone can see on this site",
         parrafos: [],
         puntos: [
-          "{b:Wallet address and votes}, read from the XRPL to calculate rankings and the fan ranking.",
-          "{b:Data you choose to provide}, such as an alias, your participation in the forum, or the credit for a donation.",
-          "{b:What you write in the contact form}: your name, your email, the reason, and the message, with its date, so we can help you. "
-          + "Only the team reads it. Your internet address is not stored: only a fingerprint that changes every day and is used to limit submissions. "
-          + "How long these messages are kept is still to be defined.",
-          "{b:Forum translations}: when someone taps Translate on a forum message, the text of that message is sent to an automatic "
-          + "translation provider, and the translation is stored to show to whoever asks for it later. To limit how many translations "
-          + "each visitor requests, a fingerprint that changes every day is stored, not your internet address. If you take your message down, "
-          + "its stored translations are deleted too.",
-          "{b:Minimal technical data} to run the site (for example, server logs), kept for as long as needed.",
-          "{b:One-tap reports}: when you tap Report, we store what you reported, the page, the time, and the page's language. If your account is open, "
-          + "we store your wallet too; if not, a fingerprint that changes every day, never your internet address. Only the team sees it. "
-          + "It is deleted after 30 days, a period still under legal review.",
-          "{b:Visits, only if you say yes}: if you accept measurement in the site's notice, we count which pages you open and when you connect a wallet, start, sign or finish a vote (and at which step a vote fails), comment, share, or send a contact message, along with the page's language and whether you came through the alpha invitation. Your browser picks a random code, and we store only a signed fingerprint of it, never your internet address. We don't use outside analytics services. It is deleted after 90 days, and you can stop and delete it at any time on this page. If your browser asks sites not to track you, we count nothing.",
+          "{b:Your nickname, your drawn avatar, and your language}, if your account keeps one. The avatar is drawn from your wallet address, and we don't store it.",
+          "{b:What you write in the Jury Room}: your posts, comments, and nominations, with their date and the favorite you choose to show. "
+          + "They're tied to your wallet address, so someone can match your nickname to your address and your votes.",
+          "{b:Your votes}. This site's public data says which wallet address cast each one, and anyone who knows yours can ask how it's voting. You can turn on "
+          + "Hidden on voteRanking in your account, but your votes still show on the XRP Ledger.",
+          "{b:The Fan Ranking}, only if you ask to be in it: your nickname, avatar, place, and points, tied to your address. "
+          + "Money never counts. You can leave at any time, and hiding your votes takes you off it.",
+          "{b:What the team decides}. The moderation log is public, and nothing is deleted from it. It says what was done and why, "
+          + "and it can show the wallet address involved. It never says who reported. A wallet banned for pretending to be many people carries a public mark.",
         ],
       },
       {
-        titulo: "3. What we don't do",
+        titulo: "3. What your account keeps",
+        parrafos: [
+          "You need to be at least 13 to have an account, and at least 18 to pay from this site. We ask your age once and trust your answer.",
+          "On the site, only you see your topics, your ribbons, and your missions. The people who run voteRanking can read the database.",
+          "By fingerprint we mean a code worked out from other data, not anything from your body.",
+        ],
+        puntos: [
+          "{b:Your account}: your wallet address, your nickname, your language, the day you opened it, and the last time you signed in.",
+          "{b:Your age range}: 13 to 17, or 18 and over. Never your exact age or your date of birth. The site doesn't show it to anyone else. "
+          + "If you say you're under 13, we don't open an account or keep your answer.",
+          "{b:Your topics}, up to three, if you choose any.",
+          "{b:Your ribbons and your missions}: the order you give a ranking, and the stages and seals you've earned. A ribbon isn't a vote.",
+          "{b:Your reactions and the nominations you support}. Other people only see how many there are.",
+          "{b:The reports you send}: what you reported, the reason, and your note. The team reads them, and the site never shows that they came from you.",
+          "{b:Your sign-ins}: a fingerprint of the key to each session, and its dates. A session lasts up to 30 days, but its record stays until you delete your account. "
+          + "We also keep a fingerprint of the receipt Xaman gives us, for about a day, so it can't be used twice.",
+          "{b:Your choices and any penalties}: whether you hide your votes or join the Fan Ranking, and any pauses, faults, or warnings from the team.",
+        ],
+      },
+      {
+        titulo: "4. What we keep even without an account",
+        parrafos: [],
+        puntos: [
+          "{b:A copy of the votes}, read from the XRP Ledger, including payments that failed. We use it to count, and we haven't set an end date for it.",
+          "{b:Totals with no names}. When a season closes, we keep how many votes and how many wallets each candidate had. "
+          + "These totals don't say which wallets, and we keep them with no end date.",
+          "{b:Where a wallet's first funds came from}. The team can look up on the XRP Ledger which account funded each wallet that voted, and keep the answer. "
+          + "It helps us find people pretending to be many. Wallets funded by the same account can count as one person.",
+          "{b:What you write in the contact form}: your name, your email, the reason, the message, the content you point to, the page's language, and the date. "
+          + "Only the team reads it. We haven't set how long we keep it, and you can ask us to delete it.",
+          "{b:A fingerprint that changes every day}. We make it from your internet address when you use the contact form or ask for a translation, "
+          + "to limit how many each person sends. We store the fingerprint, not the address. After two days at most, we delete what would let us trace it back.",
+        ],
+      },
+      {
+        titulo: "5. Visits, only if you say yes",
+        parrafos: [
+          "If you accept measurement, we count which pages you open and when you connect a wallet, start, sign, or finish a vote (and at which step it fails), "
+          + "comment, post, share, or send a contact message. We also keep the page's language and whether you came through the alpha invitation.",
+          "Your browser picks a random code, and we store only a signed fingerprint of it, never your internet address or your wallet. "
+          + "We don't use outside analytics services. We delete it after 90 days, and you can stop and delete it at any time at the end of this page. "
+          + "If your browser asks sites not to track you, we count nothing.",
+        ],
+        puntos: [],
+      },
+      {
+        titulo: "6. What stays in your browser",
+        parrafos: [],
+        puntos: [
+          "{b:Up to two cookies}: one keeps your session open, and the other remembers the language you chose for a year. Neither follows you to other sites.",
+          "{b:Notes that stay in this browser}: your sound and appearance settings, the favorites you pick without a wallet, what you've already seen, "
+          + "and your answer about measurement. If you connect Xaman, its sign-in receipt stays here too.",
+          "{b:The ribbons you make without an account}. When you sign in, they can move to your account.",
+          "{b:A one-day mark}, if we couldn't open an account for you. It doesn't say why.",
+          "You can erase all of this by clearing this site's data in your browser.",
+        ],
+      },
+      {
+        titulo: "7. Who else handles your data",
+        parrafos: [],
+        puntos: [
+          "{b:Vercel, Render, and Neon}. Vercel delivers the pages, Render runs the server, and Neon keeps the database. The server and the database are in the United States. "
+          + "Vercel and Render receive your internet address. Their technical logs can keep it along with the page, the search, or the wallet address in the request. "
+          + "How long depends on each provider, and we haven't set a limit.",
+          "{b:GitHub} stores an encrypted copy of the database that we make every day. Each copy is deleted after 14 days.",
+          "{b:Extra copies}. Before big changes and tests, we make full copies of the database at Neon. We haven't set an end date for them. "
+          + "What you delete stays in these copies, and in the daily ones, until each copy is deleted.",
+          "{b:Xaman}. When you connect or sign, your browser talks to Xaman directly. Xaman receives your internet address and what you're about to sign, "
+          + "including the ranking and the candidate, and it tells us which wallet signed.",
+          "{b:Anthropic} translates Jury Room messages when someone taps Translate, using its Claude model. It receives only the text of the message or title, "
+          + "not the wallet of whoever wrote it or asked for it. We keep the translation to show it to the next person.",
+          "{b:Social networks} receive nothing from this site until you tap their button to share.",
+          "Each of these services, and the servers of the XRP Ledger, has its own privacy policy.",
+        ],
+      },
+      {
+        titulo: "8. What we don't do",
         parrafos: [],
         puntos: [
           "We don't ask for your secret key or your recovery phrase.",
           "We don't sell personal data.",
           "We don't link your wallet to your real identity unless you make it public yourself.",
+          "We don't ask for your email, country, gender, or location to open an account, and we don't guess your topics from your votes.",
         ],
       },
       {
-        titulo: "4. Third-party services",
-        parrafos: [
-          "Wallets (for example, Xaman) and XRPL nodes have their own privacy policies.",
-          "Automatic translation is done by Anthropic (the Claude model), which receives only the text of the message or title "
-          + "being translated, without the wallet of whoever wrote it or whoever asks for it. Anthropic has its own privacy policy. "
-          + "Pending: review with a lawyer the provider's data use terms and whether a notice is needed next to the button.",
+        titulo: "9. What you can delete, and what stays",
+        parrafos: [],
+        puntos: [
+          "{b:At any time}, you can delete your topics, your language, your ribbons, and your reactions. You can also change or delete your nickname, and a random one takes its place.",
+          "{b:If you remove a post}, we erase its text, its reactions, the favorite it showed, and its saved translations. "
+          + "A mark that a post was there stays, and so does the title of a thread or the name of a nomination.",
+          "{b:If you delete your account}, we erase your nickname, topics, language, ribbons, reactions, missions, sessions, and place in the Fan Ranking right away. "
+          + "Your age range is erased 30 days after you gave it. If your votes were hidden here, they stop being hidden.",
+          "{b:What stays}: your votes, your posts and comments without your nickname and next to your shortened address, "
+          + "the nominations you made or supported, your reports, and the team's decisions. If you don't want to leave your posts, remove them first.",
+          "{b:Posts the team hides} are kept so they can be reviewed. If the team takes a post down over a threat, personal data, or illegal content, its text is erased.",
         ],
-        puntos: [],
       },
       {
-        titulo: "5. Your rights",
+        titulo: "10. Your rights, and what's still missing",
         parrafos: [
           "You can ask for access to, correction of, or deletion of the data that voteRanking keeps off-chain from the site's "
           + "{contacto:contact form}, with the reason {motivoDatos}. When you send it, you get a reference number on screen.",
-          "Still to be defined: a contact email, once the project has a domain, and the rights that apply depending on the jurisdiction.",
+          "Still to be defined: who is responsible for the project, its address, a contact email, and the rights that apply in each country.",
         ],
         puntos: [],
       },
