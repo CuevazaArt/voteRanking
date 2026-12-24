@@ -163,7 +163,7 @@ function AvisoDeMedicion() {
     <section className="aviso-medicion" aria-labelledby="aviso-medicion-titulo">
       <h2 id="aviso-medicion-titulo">{t.titulo}</h2>
       <p>
-        {t.texto} <Enlace href="/privacy#privacy-2">{t.mas}</Enlace>
+        {t.texto} <Enlace href="/privacy#privacy-5">{t.mas}</Enlace>
       </p>
       <div className="aviso-medicion-botones">
         <button type="button" onClick={() => aceptar()}>{t.si}</button>

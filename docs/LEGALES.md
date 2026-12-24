@@ -18,6 +18,24 @@ Si cambia un borrador de `docs/legal/`, se cambia también `frontend/lib/legales
 
 Soporte no es un texto legal: ayuda a conectar Xaman y votar en la Testnet, dice qué hacer cuando algo falla y lleva a la guía de wallet, a la ayuda oficial de Xaman y al formulario de contacto. No lleva el aviso.
 
+## El aviso de privacidad dice lo que hay
+
+Se reescribió el 24 de diciembre de 2026, comparando el texto con el código, las migraciones y los flujos de GitHub. Lleva su propia fecha (`privacidad.fecha`), aparte de la de los términos. Tres reglas para cambiarlo:
+
+1. **Todo dato que el sitio recoge, guarda, publica o pasa a otro se dice.** Quien agregue una tabla, una columna, una clave del navegador o un proveedor agrega su línea en los seis idiomas, en el mismo PR.
+2. **Lo apagado no se presenta como activo.** Se suma al encenderlo.
+3. **Las dudas legales no van en el aviso.** Van con el abogado.
+
+Líneas que faltan, para cuando se encienda o se publique cada cosa:
+
+| Qué | Apartado | Qué hay que decir |
+|---|---|---|
+| Reporte de un toque ([REPORTE_RAPIDO.md](REPORTE_RAPIDO.md)) | 3 y 4 | Qué se reportó, la página, la hora y el idioma; la cuenta si está abierta o, si no, la huella de ese día; solo lo ve el equipo; se borra a los 30 días. |
+| Fotos y fan art ([IMAGENES.md](IMAGENES.md)) | 2, 3, 7 y 9 | El texto de [legal/borrador-imagenes.md](legal/borrador-imagenes.md), con Cloudflare en el apartado 7. |
+| Asistente de propuestas ([ASISTENTE.md](ASISTENTE.md)) | 3 y 7 | La línea propuesta en ese documento. |
+| Borrador de mensaje guardado en el navegador (en construcción) | 6 | Que el texto sin enviar se queda en ese navegador, y hasta cuándo. |
+| Aviso de que alguien respondió (en construcción) | 3 o 6 | Qué se guarda para saber qué ya se vio, y dónde. |
+
 ## Dónde viven
 
 - **Los textos:** `frontend/lib/legales/` (`es.ts` es el de origen; `en.ts`, `ja.ts`, `ko.ts`, `pt.ts`, `de.ts` con la misma forma). Viven aparte de los diccionarios de la interfaz porque son largos y solo los usan páginas del servidor: no viajan al navegador.
@@ -34,5 +52,5 @@ Las frases pueden traer marcas (`lib/i18n/rico.ts`): `{b:…}` para negritas, `{
 
 ## Pendiente
 
-- La revisión de un abogado de los tres borradores, y lo que los propios borradores dejan por definir: entidad responsable, correo de contacto, jurisdicción, ley aplicable y cuánto se guardan los mensajes de contacto.
+- La revisión de un abogado de los tres borradores, y lo que los propios borradores dejan por definir: entidad responsable, domicilio, correo de contacto, jurisdicción, ley aplicable y cuánto se guardan los mensajes de contacto, la copia de los votos, las copias adicionales de la base y los registros técnicos de los proveedores.
 - Que una persona que hable cada idioma revise las traducciones.
