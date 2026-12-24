@@ -18,12 +18,12 @@ const ESCRITORIO: BrowserContextOptions = { viewport: { width: 1280, height: 900
 const CELULAR: BrowserContextOptions = { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" };
 
 const YO = "rFanDePruebaXXXXXXXXXXXXXXXXXXXXXX";
-const RANKING = { community: "languages", community_name: "Languages", ranking: "best-programming-language", title: "What is the best programming language?" };
+const RANKING = { galaxy: "languages", galaxy_name: "Languages", topic: "best-programming-language", title: "What is the best programming language?" };
 
 function estanteria(): Misiones {
   const cambios: Partial<Record<string, Partial<Pieza>>> = {
-    evolve: { stage: 4, steps: 10, waiting: 7, next: { stage: 5, at: 11, missing: 1 }, reached: [{ stage: 4, at: "2026-12-20T00:00:00Z", ranking: RANKING }] },
-    arrive: { stage: 1, steps: 4, next: { stage: 2, at: 5, missing: 1 }, reached: [{ stage: 1, at: "2026-12-19T00:00:00Z", ranking: RANKING }] },
+    evolve: { stage: 4, steps: 10, waiting: 7, next: { stage: 5, at: 11, missing: 1 }, reached: [{ stage: 4, at: "2026-12-20T00:00:00Z", topic: RANKING }] },
+    arrive: { stage: 1, steps: 4, next: { stage: 2, at: 5, missing: 1 }, reached: [{ stage: 1, at: "2026-12-19T00:00:00Z", topic: RANKING }] },
     climb: { stage: 0, steps: 0, next: { stage: 1, at: 1, missing: 1 } },
     cook: { stage: 5, steps: 10 },
   };
@@ -33,7 +33,7 @@ function estanteria(): Misiones {
     party: { starts_at: "2027-02-22T00:00:00Z", ends_at: "2027-03-01T00:00:00Z", on: false },
     season_ends_at: "2027-06-01T00:00:00Z",
     stamps: [{ ...RANKING, first_vote: "2026-12-05T00:00:00Z", last_vote: "2026-12-05T00:00:00Z", votes: 1, candidate: "python", name: "Python", season: 1 }],
-    seasons: [{ season: 1, closed: "2027-03-01", ends_at: "2027-03-01T00:00:00Z", rankings: 12, votes: 15, shelf: { evolve: 5 } }],
+    seasons: [{ season: 1, closed: "2027-03-01", ends_at: "2027-03-01T00:00:00Z", topics: 12, votes: 15, shelf: { evolve: 5 } }],
     banned: false,
   };
 }
@@ -128,7 +128,7 @@ test("la estantería dice qué creció y qué tan cerca está el cambio, sin nú
   await cumple(pagina, "la estantería");
 });
 
-test("el enlace de una pieza lleva a su ranking; con el voto oculto, a las misiones", async () => {
+test("el enlace de una pieza lleva a su tema; con el voto oculto, a las misiones", async () => {
   const enlace = async (oculto: boolean) => {
     const pagina = await abrir("/en/missions", ESCRITORIO, { oculto });
     await pagina.getByRole("button", { name: "Share: the kitten" }).click();

@@ -5,7 +5,7 @@
 
 export type Luz = "green" | "yellow" | "red";
 export type Revision = null | "waiting" | "approved" | "declined";
-export type TipoDePropuesta = "ranking" | "candidate";
+export type TipoDePropuesta = "topic" | "candidate";
 export type Texto = { title: string; text: string };
 
 export type Respuesta = { id: number; light: Luz; reason: string; suggestion: Texto | null; review: Revision };
@@ -54,7 +54,7 @@ export type Peticion = {
 export type PropuestaDelEquipo = {
   id: number; kind: TipoDePropuesta; lang: string; author: string; title: string; text: string; original: Texto | null;
   light: Luz; reason: string; note: string; mark: string | null;
-  ranking: { community: string; slug: string; title: string } | null; thread_id: number | null; at: string | null;
+  topic: { galaxy: string; slug: string; title: string } | null; thread_id: number | null; at: string | null;
 };
 export type BandejaDelAsistente = {
   enabled: boolean; model: string | null; month_used: number; month_limit: number;

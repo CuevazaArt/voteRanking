@@ -6,7 +6,7 @@ import { idiomaDe, textos } from "@/lib/i18n";
 import { sitioALaVista } from "@/lib/vistaPrevia";
 import { PAPELES, VERBENA } from "@/lib/verbena";
 
-type Params = Promise<{ lang: string; community: string; ranking: string; id: string }>;
+type Params = Promise<{ lang: string; galaxy: string; topic: string; id: string }>;
 
 // Una tira de banderines arriba, como en la imagen "Voté por X".
 const PAPER = [...PAPELES.slice(0, 5), ...PAPELES.slice(0, 3)];
@@ -15,14 +15,14 @@ const MAXIMO = 280;
 // La captura de un comentario (docs/COMENTARIOS.md): 1200 × 630 para que se vea
 // bien al pegar su enlace en redes y mensajeros, o para bajarla y subirla como
 // imagen. Lleva el comentario (recortado si es largo), quién lo dijo (su
-// avatar y su apodo, docs/CUENTA.md) y el título del ranking.
+// avatar y su apodo, docs/CUENTA.md) y el título del tema.
 export async function GET(_request: Request, { params }: { params: Params }) {
-  const { lang, community, ranking, id } = await params;
+  const { lang, galaxy, topic, id } = await params;
   const idioma = idiomaDe(lang);
   const t = textos(idioma).comentarios.pagina;
   const numero = Number(id);
   const { data: c } = Number.isInteger(numero) && numero > 0 ? await fetchComment(numero, idioma) : { data: null };
-  if (!c || c.ranking.community !== community || c.ranking.slug !== ranking) {
+  if (!c || c.topic.galaxy !== galaxy || c.topic.slug !== topic) {
     return new Response(t.noExiste, { status: 404 });
   }
   const texto = extracto(c.body.replace(/\s+/g, " "), MAXIMO);
@@ -69,7 +69,7 @@ export async function GET(_request: Request, { params }: { params: Params }) {
             padding: "22px 76px", fontSize: 30, backgroundColor: VERBENA.noche2,
           }}
         >
-          <div style={{ display: "flex", fontWeight: 800 }}>{extracto(c.ranking.title, 48)}</div>
+          <div style={{ display: "flex", fontWeight: 800 }}>{extracto(c.topic.title, 48)}</div>
           <div style={{ display: "flex", color: VERBENA.cempasuchil }}>{sitioALaVista() || t.pie}</div>
         </div>
       </div>

@@ -147,10 +147,10 @@ export default function MiLugarDeFan({ periodo = "season", breve = false }: { pe
               <summary>{t.adelantos} ({todos.comun.numero(mio.hits.length)})</summary>
               <ul>
                 {mio.hits.map((h) => (
-                  <li key={`${h.community}/${h.ranking}/${h.at}`}>
+                  <li key={`${h.galaxy}/${h.topic}/${h.at}`}>
                     <Rico frase={t.adelanto(h.followers)} con={{
                       nombre: <strong>{h.name}</strong>,
-                      ranking: <Enlace href={`/r/${encodeURIComponent(h.community)}/${encodeURIComponent(h.ranking)}`}>{h.title}</Enlace>,
+                      topic: <Enlace href={`/r/${encodeURIComponent(h.galaxy)}/${encodeURIComponent(h.topic)}`}>{h.title}</Enlace>,
                     }} />
                   </li>
                 ))}

@@ -2,17 +2,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Comentario } from "./comentarios.ts";
 import { guionDelVoto } from "./fiesta/voto.ts";
-import { muestra, type Misiones, type Pieza, type SelloDeRanking } from "./misiones/index.ts";
+import { muestra, type Misiones, type Pieza, type SelloDeTema } from "./misiones/index.ts";
 import { hayPremio, pistaDelAvance, premioDelVoto } from "./misiones/premio.ts";
 import { duraLaFiesta, otroVotoDeHoy, tiemposDelMomento, VOTOS_PARA_LA_BREVE } from "./momento.ts";
 import { vocesPorCandidato } from "./voces.ts";
 
-const AQUI = { community: "languages", ranking: "best" };
-const SELLO: SelloDeRanking = {
-  ...AQUI, community_name: "Languages", title: "What is the best language?", first_vote: "2026-12-22T00:00:00Z",
+const AQUI = { galaxy: "languages", topic: "best" };
+const SELLO: SelloDeTema = {
+  ...AQUI, galaxy_name: "Languages", title: "What is the best language?", first_vote: "2026-12-22T00:00:00Z",
   last_vote: "2026-12-22T00:00:00Z", votes: 1, candidate: "python", name: "Python", season: 1,
 };
-const estanteria = (cambios: Partial<Record<string, Partial<Pieza>>>, stamps: SelloDeRanking[] = []): Misiones => ({
+const estanteria = (cambios: Partial<Record<string, Partial<Pieza>>>, stamps: SelloDeTema[] = []): Misiones => ({
   pieces: muestra(0).map((p) => ({ ...p, state: "open" as const, stage: 0, steps: 0, next: { stage: 1, at: 1, missing: 1 }, ...cambios[p.piece] })),
   party: null, season_ends_at: null, stamps, seasons: [], banned: false,
 });
@@ -58,10 +58,10 @@ test("lo que ganó: las piezas que subieron, las terminadas primero", () => {
   // Sin la bóveda nada se terminó: el gatito en su etapa 4 va a medio camino.
   const sinBoveda = estanteria({ evolve: { stage: 4, steps: 8, next: { stage: 5, at: 11, missing: 3 } }, arrive: { stage: 1, steps: 4 }, open: { stage: 3, steps: 9 } });
   assert.equal(premioDelVoto(antes, sinBoveda, AQUI).completo, false);
-  // Primer voto en este ranking: llega su sello.
+  // Primer voto en este tema: llega su sello.
   assert.equal(premio.sello?.candidate, "python");
   assert.ok(hayPremio(premio));
-  // El segundo voto en el mismo ranking ya no trae sello.
+  // El segundo voto en el mismo tema ya no trae sello.
   assert.equal(premioDelVoto(despues, despues, AQUI).sello, null);
 });
 
@@ -86,10 +86,10 @@ test("sin la estantería de antes, cuenta lo que se ganó hace un momento", () =
   const ahora = Date.parse("2026-12-22T00:30:00Z");
   const despues = estanteria({
     evolve: { stage: 3, steps: 8, reached: [
-      { stage: 1, at: "2026-12-01T00:00:00Z", ranking: null }, { stage: 2, at: "2026-12-10T00:00:00Z", ranking: null },
-      { stage: 3, at: "2026-12-22T00:29:40Z", ranking: null },
+      { stage: 1, at: "2026-12-01T00:00:00Z", topic: null }, { stage: 2, at: "2026-12-10T00:00:00Z", topic: null },
+      { stage: 3, at: "2026-12-22T00:29:40Z", topic: null },
     ] },
-    arrive: { stage: 1, steps: 1, reached: [{ stage: 1, at: "2026-12-05T00:00:00Z", ranking: null }] },
+    arrive: { stage: 1, steps: 1, reached: [{ stage: 1, at: "2026-12-05T00:00:00Z", topic: null }] },
   }, [{ ...SELLO, first_vote: "2026-12-05T00:00:00Z", votes: 2 }]);
   const premio = premioDelVoto(null, despues, AQUI, ahora);
   assert.deepEqual(premio.subieron.map((s) => [s.piece, s.de, s.a]), [["evolve", 2, 3]]);

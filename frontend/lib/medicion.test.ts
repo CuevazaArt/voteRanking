@@ -4,7 +4,7 @@ import {
   aceptar, CLAVE_GRUPO, CLAVE_PERMISO, cuerpo, evento, EVENTOS, leerEstado, lotes, marcarAlpha, nuevoId,
   pideNoRastrear, rechazar, rutaLimpia, type Almacen,
 } from "./medicion.ts";
-import { rutaDelLector } from "./rutasDelForo.ts";
+import { rutaDelLector } from "./rutasDelJurado.ts";
 
 function almacen(inicial: Record<string, string> = {}): Almacen & { datos: Record<string, string> } {
   const datos = { ...inicial };
@@ -103,7 +103,7 @@ test("el cuerpo lleva el identificador, el idioma y el grupo", () => {
 });
 
 test("el puente conoce las rutas de la medición", () => {
-  assert.equal(rutaDelLector(["measure"]), "medicion");
-  assert.equal(rutaDelLector(["measure", "forget"]), "medicion/olvidar");
-  assert.equal(rutaDelLector(["measure", "summary"]), "medicion/resumen");
+  assert.equal(rutaDelLector(["measure"]), "measure");
+  assert.equal(rutaDelLector(["measure", "forget"]), "measure/forget");
+  assert.equal(rutaDelLector(["measure", "summary"]), "measure/summary");
 });

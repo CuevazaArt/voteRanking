@@ -57,7 +57,7 @@ test("textos cortos", () => {
   assert.equal(waitText(HOUR, EN.tiempo), "1 hour");
   assert.match(rejectionText("cooldown", R), /tiempo de espera/);
   assert.match(rejectionText("paid_cap", R), /todos tus Empujones/);
-  assert.match(rejectionText("archived_ranking", R), /archivado/);
+  assert.match(rejectionText("archived_topic", R), /archivado/);
   // Un pago que la red registró como fallido (tec*) también recibe respuesta.
   assert.match(rejectionText("payment_failed", R), /falló en la red/);
   assert.match(rejectionText("payment_failed", EN.voto.rechazos), /failed on the network/);

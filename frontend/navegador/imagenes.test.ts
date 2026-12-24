@@ -85,7 +85,7 @@ const lector: Server = createServer((req, res) => {
       res.writeHead(status, { "Content-Type": "application/json" });
       res.end(JSON.stringify(dato));
     };
-    const ruta = `${req.method} ${url.pathname.replace("/foro/", "")}`;
+    const ruta = `${req.method} ${url.pathname.replace("/jury-room/", "")}`;
     const address = quien === "admin" ? JEFE : ANA;
     if (ruta === "GET yo") {
       return json({
@@ -97,7 +97,7 @@ const lector: Server = createServer((req, res) => {
     if (ruta === "GET hilos/7") {
       return json({
         id: 7, kind: "discussion", lang: "en", title: "Planet drawing contest", author: LEO, author_role: "fan", created_at: hace(30),
-        last_post_at: hace(1), post_count: mundo.posts.length, hidden: false, locked: false, ranking: null, nomination: null, posts: mundo.posts,
+        last_post_at: hace(1), post_count: mundo.posts.length, hidden: false, locked: false, topic: null, proposal: null, posts: mundo.posts,
       });
     }
     if (ruta === "POST hilos/7/mensajes") {

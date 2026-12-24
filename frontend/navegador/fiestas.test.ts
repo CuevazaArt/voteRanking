@@ -185,8 +185,8 @@ test("la cuenta regresiva llega a cero, avisa y trae su fiesta", async () => {
   });
 });
 
-test("la cuenta del cierre está en la portada y en cada ranking, con su fecha exacta", async () => {
-  for (const [ruta, nombre] of [["/en", "portada"], ["/en/r/wizards/most-powerful", "ranking"]]) {
+test("la cuenta del cierre está en la portada y en cada tema, con su fecha exacta", async () => {
+  for (const [ruta, nombre] of [["/en", "portada"], ["/en/r/wizards/most-powerful", "topic"]]) {
     await conPagina(ruta, CELULAR, async (p) => {
       // Con los datos de muestra, la temporada 1 cierra el 1 de marzo de 2027 a medianoche UTC.
       const cuenta = p.locator(ruta === "/en" ? ".cierre.season-banner" : ".arena .cierre").first();

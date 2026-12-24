@@ -1,14 +1,14 @@
-// Las regiones de los rankings hermanos y el orden "primero tu región".
+// Las regiones de los temas hermanos y el orden "primero tu región".
 // Lógica pura: sin React, sin red y sin dependencias. Se prueba con
 // `npm test` (regiones.test.ts).
 //
-// Juan decidió el 15 de diciembre de 2026 que un mismo ranking puede tener
+// Juan decidió el 15 de diciembre de 2026 que un mismo tema puede tener
 // hermanos por región y uno que los agrupe ("ranking hermanos y uno que los
 // agrupe"). Todo sigue disponible para todos: la región solo decide el orden
 // en que se muestra cada lista. Primero los de tu región, después los que son
 // para todos y al final los de las demás regiones (la cola larga).
 //
-// Hoy una región es una comunidad de idioma: una por cada idioma del sitio, y
+// Hoy una región es una galaxia de idioma: una por cada idioma del sitio, y
 // el idioma de la dirección decide cuál va primero. Si se decide otra forma
 // de elegirla (un selector propio, por ejemplo), solo cambia `regionDeIdioma`.
 
@@ -38,7 +38,7 @@ export function idiomaDeRegion(region: string | null | undefined): Idioma | null
 }
 
 /**
- * Qué tan cerca está un ranking de quien lo ve: 0 si es de su región, 1 si
+ * Qué tan cerca está un tema de quien lo ve: 0 si es de su región, 1 si
  * es para todos (sin región) y 2 si es de otra región.
  */
 export function cercania(region: string | null | undefined, miRegion: string): 0 | 1 | 2 {

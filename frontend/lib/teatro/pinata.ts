@@ -45,7 +45,7 @@ function estrella5(ctx, r, dentro) {
   ctx.closePath();
 }
 
-/** Las abstracciones de la votación: sirven para cualquier ranking. */
+/** Las abstracciones de la votación: sirven para cualquier tema. */
 const PIEZAS_VOTO = [
   {
     id: "moneda", nombre: "Moneda de rombo", familia: "Votación", valor: 1, peso: 10, voltea: true,
@@ -110,7 +110,7 @@ const PIEZAS_VOTO = [
   },
 ];
 
-/** Las del tema del ranking de la muestra, "Antojitos de la verbena". Cada tema traería las suyas. */
+/** Las del tema del tema de la muestra, "Antojitos de la verbena". Cada tema traería las suyas. */
 const PIEZAS_SABORES = [
   {
     id: "dulce", nombre: "Dulce envuelto", familia: "Sabores", valor: 1, peso: 7,

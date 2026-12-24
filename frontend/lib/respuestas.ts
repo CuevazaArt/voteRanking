@@ -37,8 +37,8 @@ export function porVer(respuestas: readonly Respuesta[], hasta: number, visitas:
 }
 
 /** Directo a la respuesta. */
-export function direccionDeRespuesta(r: Pick<Respuesta, "id" | "thread_id" | "kind" | "ranking">): string {
-  return r.kind === "comments" && r.ranking
-    ? `/r/${encodeURIComponent(r.ranking.community)}/${encodeURIComponent(r.ranking.slug)}#comment-${r.id}`
+export function direccionDeRespuesta(r: Pick<Respuesta, "id" | "thread_id" | "kind" | "topic">): string {
+  return r.kind === "comments" && r.topic
+    ? `/r/${encodeURIComponent(r.topic.galaxy)}/${encodeURIComponent(r.topic.slug)}#comment-${r.id}`
     : `/forum/thread/${r.thread_id}#m${r.id}`;
 }

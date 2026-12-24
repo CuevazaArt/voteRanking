@@ -35,8 +35,8 @@ const mensaje = (id: number, body: string, reply_to: number | null = null, branc
 const HILO = {
   id: 7, kind: "discussion", lang: "en", title: "Saturn or Jupiter?", author: OTRA, author_role: "fan",
   created_at: hace(39), last_post_at: hace(1), post_count: 10, hidden: false, locked: false,
-  ranking: { community: "science", community_name: "Science", slug: "most-fascinating-planet", title: "What is the most fascinating planet?" },
-  nomination: null,
+  topic: { galaxy: "science", galaxy_name: "Science", slug: "most-fascinating-planet", title: "What is the most fascinating planet?" },
+  proposal: null,
   candidates: [{ candidate: "jupiter", name: "Jupiter" }, { candidate: "neptune", name: "Neptune" }, { candidate: "saturn", name: "Saturn" }],
 };
 
@@ -52,25 +52,25 @@ function mensajes() {
 
 const LISTA = [
   { ...HILO, excerpt: "Which one would you miss more?", people: 2, posts_today: 3, support: 3, face: "saturn" },
-  { ...HILO, id: 8, kind: "ranking_proposal", title: "Which board game ruins the most friendships?", ranking: null, post_count: 1,
+  { ...HILO, id: 8, kind: "topic_proposal", title: "Which board game ruins the most friendships?", topic: null, post_count: 1,
     excerpt: "People would vote for the game that ends with somebody leaving the table.", people: 1, posts_today: 0, face: null },
   { ...HILO, id: 9, title: "Mango season should count double", post_count: 4, people: 4, posts_today: 0, face: "mango",
-    ranking: { community: "flavors", community_name: "Flavors", slug: "best-fruit", title: "What is the best fruit?" }, excerpt: "Hear me out." },
+    topic: { galaxy: "flavors", galaxy_name: "Flavors", slug: "best-fruit", title: "What is the best fruit?" }, excerpt: "Hear me out." },
 ].map((h) => ({ ...h, waiting: h.id === 8, comment: null as number | null }));
-// Los comentarios de un ranking, en la misma plaza: una tarjeta con el más nuevo.
+// Los comentarios de un tema, en la misma plaza: una tarjeta con el más nuevo.
 const DE_RANKING = {
   ...LISTA[2], id: 20, kind: "comments", title: "Comments: What is the best fruit?", post_count: 26, people: 6, posts_today: 2,
   excerpt: "Avocado is a fruit and I will not be taking questions.", waiting: true, comment: 41,
 };
 const COMENTARIOS = {
-  ranking: { community: "flavors", slug: "best-fruit", title: "What is the best fruit?" }, thread_id: 20, hidden: false, locked: false,
+  topic: { galaxy: "flavors", slug: "best-fruit", title: "What is the best fruit?" }, thread_id: 20, hidden: false, locked: false,
   open: true, count: 2, more: true, max_length: 1000, replies: true,
   candidates: [{ candidate: "avocado", name: "Avocado" }, { candidate: "mango", name: "Mango" }],
 };
 
 const EN_DUELO = {
   id: 4, title: "Coffee vs. tea", lang: "en", phase: "open", thread_id: 7, opens_at: hace(72), closes_at: hace(-90),
-  ranking: { community: "dev-craft", slug: "programmers-drink", title: "What is the programmer's official drink?" },
+  topic: { galaxy: "dev-craft", slug: "programmers-drink", title: "What is the programmer's official drink?" },
   sides: [{ candidate: "coffee", name: "Coffee", votes: 4 }, { candidate: "tea", name: "Tea", votes: 3 }], people: 5, ahead: "coffee",
 };
 const TERMINADO = {
@@ -79,7 +79,7 @@ const TERMINADO = {
 };
 const contesto = (id: number, con: object = {}) => ({
   id, thread_id: 30, kind: "discussion", title: "x", lang: "en", created_at: hace(5), author: "rBetoXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
-  excerpt: `Answer ${id}`, to: "post", ranking: null, ...con,
+  excerpt: `Answer ${id}`, to: "post", topic: null, ...con,
 });
 type Extra = { duelo?: { current: object | null; last: object | null }; respuestas?: object[]; role?: string };
 
@@ -292,12 +292,12 @@ test("una reacción se pone, se cuenta y se quita; lo propio no se reacciona", a
   }
 });
 
-test("la portada junta los comentarios de los rankings y filtra lo que nadie ha contestado", async () => {
+test("la portada junta los comentarios de los temas y filtra lo que nadie ha contestado", async () => {
   const { pagina, pedidos } = await abrir("/en/forum", CELULAR);
   try {
     const tarjeta = pagina.locator(".thread-card").first();
     await tarjeta.waitFor();
-    // Lleva la pregunta del ranking y baja hasta el comentario que enseña.
+    // Lleva la pregunta del tema y baja hasta el comentario que enseña.
     assert.equal(await tarjeta.locator(".thread-title a").innerText(), "What is the best fruit?");
     assert.equal(await tarjeta.locator(".thread-title a").getAttribute("href"), "/en/r/flavors/best-fruit#comment-41");
     assert.deepEqual(await pagina.locator(".thread-waiting").allInnerTexts(), ["This comment is waiting for a reply", "Be the first to reply"]);
@@ -455,9 +455,9 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
   });
 
   test(`te avisa quién te contestó, y lo visto no vuelve, en ${nombre}`, async () => {
-    const deRanking = contesto(24, { thread_id: 20, kind: "comments", ranking: { community: "flavors", slug: "best-fruit", title: "x" } });
+    const deTema = contesto(24, { thread_id: 20, kind: "comments", topic: { galaxy: "flavors", slug: "best-fruit", title: "x" } });
     // La 5 ya se leyó en su hilo (vr-foro-visto llega hasta el 6): no avisa.
-    const { pagina } = await abrir("/en/forum", opciones, false, { respuestas: [deRanking, contesto(22, { to: "thread" }), contesto(5, { thread_id: 7 })] });
+    const { pagina } = await abrir("/en/forum", opciones, false, { respuestas: [deTema, contesto(22, { to: "thread" }), contesto(5, { thread_id: 7 })] });
     try {
       const aviso = pagina.locator(".replied");
       await aviso.waitFor();

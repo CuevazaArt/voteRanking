@@ -86,7 +86,7 @@ export function celebrateSupport(power = 1) {
 }
 
 /**
- * La fiesta de despedida de un tema que dejó el ranking general
+ * La fiesta de despedida de un tema que dejó el Gran Ranking
  * (docs/IDENTIDAD.md): la guirnalda baja una última vez y el papel cae
  * despacio, sin estallar, mientras la marimba baja la escala.
  */

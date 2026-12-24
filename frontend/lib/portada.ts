@@ -1,5 +1,5 @@
 // Lógica pura de la portada (docs/PORTADA.md): el estado en reposo, los
-// niveles de fiesta del ranking general y los tiempos del carrusel de
+// niveles de fiesta del Gran Ranking y los tiempos del carrusel de
 // tendencias. Sin React, sin red: se prueba con `npm test`.
 //
 // Todos los valores son provisionales. El fundador aprobó este paradigma el
@@ -81,7 +81,7 @@ export function milestoneCrossed(before: number, after: number): number | null {
   return found;
 }
 
-/** Qué fiesta merece el cambio entre dos fotos del ranking general. */
+/** Qué fiesta merece el cambio entre dos fotos del Gran Ranking. */
 export function partyLevel(
   before: Snapshot | null,
   after: Snapshot,
@@ -141,7 +141,7 @@ type TrendVote = { wallet: string; at: number; weight?: number };
  * El puntaje de tendencia, igual que el lector (store.trends): cada voto suma
  * 1 y cada fan distinto suma 2 (por su voto más reciente); todo pierde la
  * mitad cada 24 horas. Un cambio de líder en 24 horas multiplica por 1.5; un
- * ranking nuevo recibe 3 puntos que bajan a cero en 7 días.
+ * tema nuevo recibe 3 puntos que bajan a cero en 7 días.
  */
 export function trendScore(
   votes: TrendVote[],

@@ -1,5 +1,5 @@
 // Las voces junto a cada candidato (docs/MOMENTO_DEL_FAN.md, punto 20 de la
-// revisión de la alpha): quiénes hablan por él en los comentarios del ranking.
+// revisión de la alpha): quiénes hablan por él en los comentarios del tema.
 //
 // Sale de los comentarios, nunca de los votos: quien escribe elige a quién
 // defiende y lo publica con su apodo (docs/FORO_Y_CICLO.md, sección 10). Así

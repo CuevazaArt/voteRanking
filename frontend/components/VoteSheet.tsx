@@ -50,8 +50,8 @@ type Aviso = { estado: Estado; texto: string } | null;
 type Props = {
   row: RankingRow | null; // null: la hoja está cerrada
   rows: RankingRow[];
-  community: string;
-  ranking: string;
+  galaxy: string;
+  topic: string;
   title: string;
   season: number;
   seasonEndsAt?: string | null;
@@ -64,7 +64,7 @@ type Props = {
   cooldownSeconds: number;
   /** A dónde invitar cuando el voto queda confirmado (lib/siguiente.ts). */
   siguientes?: Sugerencia[];
-  /** Los colores del ranking entero (lib/palette.ts). */
+  /** Los colores del tema entero (lib/palette.ts). */
   colores?: Record<string, string>;
   /** Espera a que el voto firmado quede confirmado. null: el lector aún no lo ve. */
   confirm(req: ConfirmRequest): Promise<Resultado | null>;
@@ -87,7 +87,7 @@ const STAGES: { label: "elegir" | "firmar" | "confirmar"; steps: Step[] }[] = [
 // pasos (elegir, firmar, confirmar) y celebra en dos tiempos: un destello al
 // firmar y la fiesta grande cuando la cadena confirma.
 export default function VoteSheet({
-  row, rows, community, ranking, title, season, seasonEndsAt, status, statusKnown, statusReady = true, now, projectAccount,
+  row, rows, galaxy, topic, title, season, seasonEndsAt, status, statusKnown, statusReady = true, now, projectAccount,
   cooldownSeconds, siguientes = [], colores, confirm, visto, resuelto, onClose,
 }: Props) {
   const wallet = useWallet();
@@ -124,7 +124,7 @@ export default function VoteSheet({
       setStep("choose"); setPrompt(null); setVerdict(null); setAviso(null); setTx(undefined); setFiestaAcabo(false);
       setRecienElegido(false);
       // Con un voto firmado en camino, los detalles siguen siendo los de ese.
-      if (!verVoto().voto || verVoto().voto?.final) otroVoto({ ranking, candidate });
+      if (!verVoto().voto || verVoto().voto?.final) otroVoto({ topic, candidate });
       anotar("elegir", "sheet open");
       d.showModal();
       medir("vote_open");
@@ -172,7 +172,7 @@ export default function VoteSheet({
   const practice = wallet.connector.practice;
   const momento = useMomento({
     abierta: Boolean(candidate), activo: step === "done" && Boolean(verdict), fuerza: verdict ? celebrationPower(verdict) : 1,
-    community, ranking, fiestaAcabo, practica: Boolean(practice),
+    galaxy, topic, fiestaAcabo, practica: Boolean(practice),
   });
   const name = row ? displayName(row) : "";
 
@@ -181,13 +181,13 @@ export default function VoteSheet({
   const sinWallet = ELECCION_SIN_WALLET && !wallet.account && !wallet.address;
   useEffect(() => {
     if (!candidate || !sinWallet) return;
-    if (elegir({ community, ranking, season, candidate, name, title })) {
+    if (elegir({ galaxy, topic, season, candidate, name, title })) {
       setRecienElegido(true);
       cue("rise");
       haptic([15]);
     }
     // El nombre y el título acompañan al candidato: se guarda al abrir la hoja o al saberse que no hay wallet.
-  }, [candidate, sinWallet, community, ranking, season]);
+  }, [candidate, sinWallet, galaxy, topic, season]);
   const nameOf = (slug: string | null | undefined) => {
     const found = rows.find((r) => r.candidate === slug);
     return found ? displayName(found) : pretty(slug ?? "");
@@ -198,7 +198,7 @@ export default function VoteSheet({
   /** Un voto que quedó a medio firmar (la página se recargó) sigue donde iba. */
   function retomar() {
     const voto = wallet.account ? wallet.connector.pendingVote?.(wallet.account) : null;
-    if (!voto || voto.community !== community || voto.ranking !== ranking || voto.candidate !== candidate) return;
+    if (!voto || voto.galaxy !== galaxy || voto.topic !== topic || voto.candidate !== candidate) return;
     void cast(voto.move ? { action: "move", from: "", available: true, availableAt: 0, costDrops: 0 }
       : voto.amount > wallet.chain.minPayment ? { action: "paid", number: 2, costDrops: voto.amount, available: true, left: 1 }
         : { action: "free", costDrops: 0 }, true);
@@ -215,7 +215,7 @@ export default function VoteSheet({
     if (outcome) wallet.connector.voteSettled?.();
     if (!live()) return;
     setStep("choose");
-    const deAqui = antes.target?.community === community && antes.target.ranking === ranking;
+    const deAqui = antes.target?.galaxy === galaxy && antes.target.topic === topic;
     setAviso(!outcome ? { estado: "tarda", texto: t.anterior.espera }
       : outcome === NO_ENTRO ? { estado: "no_entro", texto: t.anterior.noEntro }
         : { estado: "conectado", texto: outcome.accepted && deAqui ? t.yaEntro(nameOf(antes.target!.candidate)) : t.anterior.resuelto });
@@ -244,7 +244,7 @@ export default function VoteSheet({
         await conTope(wallet.askToPay(), 20_000, () => new WalletProblem("tarda"), signal);
       }
       const result = await wallet.connector.signVote(
-        { chain: wallet.chain, projectAccount, community, ranking, candidate: row.candidate, amount, move },
+        { chain: wallet.chain, projectAccount, galaxy, topic, candidate: row.candidate, amount, move },
         (p) => { anotar("pedir", "request ready"); anotar("firmar", "waiting for the fan"); if (live()) setPrompt(p); },
         {
           opened: () => { anotar("firmar", "open in the wallet"); if (live()) setAbierta(true); },
@@ -293,7 +293,7 @@ export default function VoteSheet({
       }
       anotar("contar", !outcome ? "no answer in time" : outcome.accepted ? "counted" : `not counted: ${outcome.reason ?? "unknown"}`);
       terminar(!outcome ? "sin_saber" : outcome.accepted ? "exito" : "no_conto");
-      if (outcome && outcome.accepted) olvidarEleccion(community, ranking); // el voto ya cuenta: la elección en espera se cumple
+      if (outcome && outcome.accepted) olvidarEleccion(galaxy, topic); // el voto ya cuenta: la elección en espera se cumple
       if (!live()) return;
       if (!outcome) { medir("vote_failed", "late"); return setStep("late"); }
       setVerdict(outcome);
@@ -315,10 +315,10 @@ export default function VoteSheet({
     }
   }
 
-  // Lo que se comparte: antes de votar, el ranking con el nombre del candidato;
+  // Lo que se comparte: antes de votar, el tema con el nombre del candidato;
   // después de votar, la página "Voté por X" (docs/COMPARTIR.md).
-  const base = `/r/${[community, ranking].map(encodeURIComponent).join("/")}`;
-  const votado = row ? `/vote/${[community, ranking, row.candidate].map(encodeURIComponent).join("/")}` : base;
+  const base = `/r/${[galaxy, topic].map(encodeURIComponent).join("/")}`;
+  const votado = row ? `/vote/${[galaxy, topic, row.candidate].map(encodeURIComponent).join("/")}` : base;
 
   // Los detalles salen cuando algo no va como siempre: ahí es cuando sirven.
   const conDetalles = !practice && (step === "late" || step === "rejected"
@@ -332,7 +332,7 @@ export default function VoteSheet({
   const rival = row
     ? rivalidad(step === "done" ? conVotos(rows, row.candidate, verdict?.candidate_votes) : rows, row.candidate)
     : null;
-  // Al salir hacia otra página, la hoja se cierra: no debe seguir abierta sobre otro ranking.
+  // Al salir hacia otra página, la hoja se cierra: no debe seguir abierta sobre otro tema.
   const salir = () => dialog.current?.close();
 
   return (
@@ -369,9 +369,9 @@ export default function VoteSheet({
           </h2>
           <p className="sheet-ranking">{title}</p>
           {step === "choose" && <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={statusKnown && statusReady && !status.free_vote && !status.hidden} />}
-          {/* Lo primero que se lee, antes de cualquier botón: cómo va su voto en este ranking. */}
+          {/* Lo primero que se lee, antes de cualquier botón: cómo va su voto en este tema. */}
           {step === "choose" && wallet.account && !status.hidden && statusReady && (practice || statusKnown) && (
-            <EstadoDelVoto status={status} community={community} ranking={ranking} candidate={row.candidate} nombre={name}
+            <EstadoDelVoto status={status} galaxy={galaxy} topic={topic} candidate={row.candidate} nombre={name}
                            nombreDe={nameOf} now={now} color={colorEn(colores, status.free_vote?.candidate ?? row.candidate)} alSalir={salir} />
           )}
           {step === "choose" && rival && (
@@ -466,11 +466,11 @@ export default function VoteSheet({
           {conDetalles && <CopiarDetalles />}
 
           {step === "done" && (
-            <CompartirYForo community={community} ranking={ranking} destino={votado} sobre={name} texto={t.compartir(name)} alSalir={salir} />
+            <CompartirYForo galaxy={galaxy} topic={topic} destino={votado} sobre={name} texto={t.compartir(name)} alSalir={salir} />
           )}
 
           {step === "done" && verdict && (
-            <PremioDelFan momento={momento} community={community} ranking={ranking} candidate={row.candidate} nombre={name}
+            <PremioDelFan momento={momento} galaxy={galaxy} topic={topic} candidate={row.candidate} nombre={name}
                           practica={Boolean(practice)} alSalir={salir} />
           )}
 
@@ -575,7 +575,7 @@ export default function VoteSheet({
               {siguientes.length > 0 && (
                 <ul className="next-list">
                   {siguientes.map((s) => (
-                    <li key={`${s.community}/${s.ranking}`}>
+                    <li key={`${s.galaxy}/${s.topic}`}>
                       <Enlace href={destino(s)} className="next-card" onClick={salir}>
                         <span className="next-title">{s.title}</span>
                         <span className="next-why">
@@ -592,7 +592,7 @@ export default function VoteSheet({
             </section>
           )}
           {step === "choose" && (
-            <CompartirYForo community={community} ranking={ranking} destino={base} sobre={name}
+            <CompartirYForo galaxy={galaxy} topic={topic} destino={base} sobre={name}
                             texto={todos.compartir.textoCandidato(name, title)} alSalir={salir} />
           )}
 

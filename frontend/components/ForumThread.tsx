@@ -112,7 +112,7 @@ export default function ForumThread({ id }: { id: number }) {
   if (!thread) return <p className="note" aria-live="polite">{t.cargando}</p>;
 
   // El primer mensaje presenta el tema. En la sección de comentarios de un
-  // ranking (que el equipo abre aquí para moderar) no hay uno que presente.
+  // tema (que el equipo abre aquí para moderar) no hay uno que presente.
   const presenta = thread.kind === "comments" ? null : thread.posts[0] ?? null;
   const ramas = ordenarRamas(armarRamas(presenta ? thread.posts.slice(1) : thread.posts), orden);
   const conRespuestas = ramas.filter((x) => x.respuestas.length > 0).map((x) => x.raiz.id);
@@ -157,9 +157,9 @@ export default function ForumThread({ id }: { id: number }) {
       <nav aria-label={t.migas} className="breadcrumb">
         <ol>
           <li><Enlace href="/forum">{F.titulo}</Enlace></li>
-          {thread.ranking && (
-            <li><Enlace href={`/r/${encodeURIComponent(thread.ranking.community)}/${encodeURIComponent(thread.ranking.slug)}`}>
-              {thread.ranking.title}</Enlace></li>
+          {thread.topic && (
+            <li><Enlace href={`/r/${encodeURIComponent(thread.topic.galaxy)}/${encodeURIComponent(thread.topic.slug)}`}>
+              {thread.topic.title}</Enlace></li>
           )}
           <li aria-current="page">{F.tipos[thread.kind]}</li>
         </ol>
@@ -172,7 +172,7 @@ export default function ForumThread({ id }: { id: number }) {
             {titulo.controles && <p className="thread-meta">{titulo.controles}</p>}
             <p className="thread-meta">
               <span className={`kind kind-${thread.kind}`}>{F.tipos[thread.kind]}</span>
-              {thread.nomination && <span>{t.postulacion(todos.ciclo.estados[thread.nomination.status])}</span>}
+              {thread.proposal && <span>{t.postulacion(todos.ciclo.estados[thread.proposal.status])}</span>}
               {thread.locked && <span>{t.cerrado}</span>}
               {thread.hidden && <span>{t.oculto(thread.hidden_reason ?? "")}</span>}
             </p>

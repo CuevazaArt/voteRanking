@@ -252,7 +252,7 @@ export default function SupportPanel({ projectAccount }: { projectAccount: strin
           <button type="button" className="secondary" onClick={() => { setDone(null); setStep("choose"); }}>
             {t.gracias.otraVez}
           </button>
-          <Enlace href="/#rankings" className="button-link">{t.gracias.volver}</Enlace>
+          <Enlace href="/#topics" className="button-link">{t.gracias.volver}</Enlace>
         </div>
       )}
     </section>

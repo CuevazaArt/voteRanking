@@ -46,7 +46,7 @@ export function useBorrador(clave: string) {
     anotar(clave, nuevo);
   }, [clave, valor]);
   const vaciar = useCallback(() => {
-    // Se queda en lo que estaba haciendo: conversación o propuesta de ranking.
+    // Se queda en lo que estaba haciendo: conversación o propuesta de tema.
     setValor(({ tipo }) => (tipo ? { ...EN_BLANCO, tipo } : EN_BLANCO));
     setRecuperado(false);
   }, []);
@@ -61,10 +61,10 @@ export function useBorrador(clave: string) {
 
 /** ¿Hay algo escrito aquí de una visita anterior? */
 export const hayBorrador = (clave: string) => Boolean(guardados()[clave]);
-/** A qué mensaje se le estaba contestando en un hilo o en un ranking. */
+/** A qué mensaje se le estaba contestando en un hilo o en un tema. */
 export const respuestaGuardada = (donde: string) => respuestaPendiente(guardados(), donde);
 
-/** El favorito del borrador, si sigue en el ranking. */
+/** El favorito del borrador, si sigue en el tema. */
 export const favoritoVigente = (b: Borrador, candidatos: readonly Candidato[]) =>
   candidatos.some((c) => c.candidate === b.favorito && !c.retired) ? b.favorito! : "";
 

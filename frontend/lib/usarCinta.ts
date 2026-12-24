@@ -25,11 +25,11 @@ export type EstadoDeCinta =
 
 const ESPERA = 800;
 
-export function useCinta(community: string, ranking: string, comunidad: string[]) {
+export function useCinta(galaxy: string, topic: string, comunidad: string[]) {
   const { member, ready, rules } = useWallet();
   const conCuenta = Boolean(rules?.ribbons && member && (member.practice || member.age));
   const quien = conCuenta ? member!.address : null;
-  const ruta = `account/ribbons/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}`;
+  const ruta = `account/ribbons/${encodeURIComponent(topic)}`;
 
   const [suya, setSuya] = useState<string[] | null>(null);
   const [estado, setEstado] = useState<EstadoDeCinta>("cargando");
@@ -88,7 +88,7 @@ export function useCinta(community: string, ranking: string, comunidad: string[]
     pendiente.current = null; // lo de otra cuenta no se manda con esta
     setDos(null); setHistoria([]); setError(null);
     const delNavegador = () => {
-      const local = cintaDelNavegador(community, ranking);
+      const local = cintaDelNavegador(galaxy, topic);
       setSuya(local);
       return local;
     };
@@ -104,19 +104,19 @@ export function useCinta(community: string, ranking: string, comunidad: string[]
       enCuenta.current = true;
       setHistoria([]);
       // Se lee hasta aquí: pudo acomodar algo mientras contestaba la cuenta.
-      const local = cintaDelNavegador(community, ranking);
+      const local = cintaDelNavegador(galaxy, topic);
       const cuenta = order.length ? order : null;
       if (local && !cuenta) {
         setSuya(local);
         setEstado("guardando");
         pendiente.current = { orden: ordenar(local, hoy.current) };
-        void enviar().then((ok) => { if (ok) guardarEnNavegador(community, ranking, null); });
+        void enviar().then((ok) => { if (ok) guardarEnNavegador(galaxy, topic, null); });
         return;
       }
       setSuya(cuenta);
       setEstado(cuenta ? "cuenta" : "vacia");
       if (!local || !cuenta) return;
-      if (mismoOrden(ordenar(local, hoy.current), ordenar(cuenta, hoy.current))) guardarEnNavegador(community, ranking, null);
+      if (mismoOrden(ordenar(local, hoy.current), ordenar(cuenta, hoy.current))) guardarEnNavegador(galaxy, topic, null);
       else setDos({ navegador: local, cuenta });
     }).catch((err) => {
       if (!vivo) return;
@@ -124,7 +124,7 @@ export function useCinta(community: string, ranking: string, comunidad: string[]
       setEstado("sinLeer");
     });
     return () => { vivo = false; };
-  }, [quien, ready, ruta, community, ranking, intento, enviar]);
+  }, [quien, ready, ruta, galaxy, topic, intento, enviar]);
 
   const aplicar = useCallback((orden: string[] | null) => {
     setSuya(orden);
@@ -135,9 +135,9 @@ export function useCinta(community: string, ranking: string, comunidad: string[]
       cita.current = setTimeout(() => void enviar(), ESPERA);
       return;
     }
-    const guardada = guardarEnNavegador(community, ranking, orden);
+    const guardada = guardarEnNavegador(galaxy, topic, orden);
     setEstado((antes) => (antes === "sinLeer" ? antes : !orden ? "vacia" : guardada ? "navegador" : "sinLugar"));
-  }, [community, ranking, enviar]);
+  }, [galaxy, topic, enviar]);
 
   /** Un orden nuevo, o null para volver al de la comunidad. Se puede deshacer. */
   const cambiar = useCallback((orden: string[] | null) => {
@@ -156,7 +156,7 @@ export function useCinta(community: string, ranking: string, comunidad: string[]
     if (!dos) return;
     setDos(null);
     if (con === "cuenta") {
-      guardarEnNavegador(community, ranking, null);
+      guardarEnNavegador(galaxy, topic, null);
       return;
     }
     const orden = ordenar(dos.navegador, hoy.current);
@@ -164,8 +164,8 @@ export function useCinta(community: string, ranking: string, comunidad: string[]
     setSuya(orden);
     setEstado("guardando");
     pendiente.current = { orden };
-    void enviar().then((ok) => { if (ok) guardarEnNavegador(community, ranking, null); });
-  }, [dos, community, ranking, enviar]);
+    void enviar().then((ok) => { if (ok) guardarEnNavegador(galaxy, topic, null); });
+  }, [dos, galaxy, topic, enviar]);
 
   const reintentar = useCallback(() => {
     if (pendiente.current) {

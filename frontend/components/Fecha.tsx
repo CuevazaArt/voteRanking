@@ -37,5 +37,5 @@ export function RangoDeTemporada({ inicio, fin, numero }: { inicio: string; fin:
   const t = useTextos();
   const zona = useZonaLocal();
   const rango = rangoOficial(inicio, fin, t, zona);
-  return <>{numero === undefined ? rango : t.ranking.datos.temporada(numero, rango)}</>;
+  return <>{numero === undefined ? rango : t.topic.datos.temporada(numero, rango)}</>;
 }

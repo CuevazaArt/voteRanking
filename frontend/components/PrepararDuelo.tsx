@@ -4,13 +4,13 @@ import { Fecha } from "@/components/Fecha";
 import { forumApi } from "@/components/ForumSession";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
-import { fetchRanking, fetchRankings } from "@/lib/api";
+import { fetchRanking, fetchTopics } from "@/lib/api";
 import { displayName } from "@/lib/explorer";
 import { checkLength, LIMITS, type Duelo } from "@/lib/forum";
-import type { RankingSummary } from "@/lib/types";
+import type { TopicSummary } from "@/lib/types";
 
 type Opcion = { candidate: string; name?: string | null };
-const clave = (r: Pick<RankingSummary, "community" | "ranking">) => `${r.community}/${r.ranking}`;
+const clave = (r: Pick<TopicSummary, "galaxy" | "topic">) => `${r.galaxy}/${r.topic}`;
 
 // El admin prepara el duelo de la semana y puede cancelar uno (duels.py en el lector).
 export default function PrepararDuelo({ onChange }: { onChange: () => void }) {
@@ -19,8 +19,8 @@ export default function PrepararDuelo({ onChange }: { onChange: () => void }) {
   const decir = useDecir();
   const idioma = useIdioma();
   const [planeados, setPlaneados] = useState<Duelo[] | null>(null);
-  const [rankings, setRankings] = useState<RankingSummary[]>([]);
-  const [ranking, setRanking] = useState("");
+  const [topics, setTopics] = useState<TopicSummary[]>([]);
+  const [topic, setTopic] = useState("");
   const [candidatos, setCandidatos] = useState<Opcion[]>([]);
   const [uno, setUno] = useState("");
   const [otro, setOtro] = useState("");
@@ -42,7 +42,7 @@ export default function PrepararDuelo({ onChange }: { onChange: () => void }) {
   }, [idioma]);
   useEffect(() => { void cargar(); }, [cargar]);
   useEffect(() => {
-    void fetchRankings(idioma).then(({ data }) => setRankings(
+    void fetchTopics(idioma).then(({ data }) => setTopics(
       (data ?? []).filter((r) => !r.is_group && (r.status === "voting" || r.status === "consolidated"))
         .sort((a, b) => (a.title ?? "").localeCompare(b.title ?? "", todos.localidad)),
     ));
@@ -51,12 +51,12 @@ export default function PrepararDuelo({ onChange }: { onChange: () => void }) {
     setCandidatos([]);
     setUno("");
     setOtro("");
-    const r = rankings.find((x) => clave(x) === ranking);
+    const r = topics.find((x) => clave(x) === topic);
     if (!r) return;
     let vivo = true;
-    void fetchRanking(r.community, r.ranking, "today", undefined, idioma).then(({ data }) => { if (vivo) setCandidatos(data ?? []); });
+    void fetchRanking(r.galaxy, r.topic, "today", undefined, idioma).then(({ data }) => { if (vivo) setCandidatos(data ?? []); });
     return () => { vivo = false; };
-  }, [ranking, rankings, idioma]);
+  }, [topic, topics, idioma]);
 
   if (planeados === null) return null;
   const nombre = (slug: string) => displayName(candidatos.find((c) => c.candidate === slug) ?? { candidate: slug });
@@ -66,8 +66,8 @@ export default function PrepararDuelo({ onChange }: { onChange: () => void }) {
   async function preparar(event: FormEvent) {
     event.preventDefault();
     setListo(false);
-    const [community, slug] = ranking.split("/");
-    const check = !ranking || !uno || !otro ? todos.foro.errores.duel_same
+    const [galaxy, slug] = topic.split("/");
+    const check = !topic || !uno || !otro ? todos.foro.errores.duel_same
       : checkLength(elTitulo, LIMITS.title, todos.foro.campos.titulo, todos.foro.largo)
         || checkLength(elMensaje, LIMITS.body, todos.foro.campos.mensaje, todos.foro.largo);
     setProblema(check);
@@ -75,13 +75,13 @@ export default function PrepararDuelo({ onChange }: { onChange: () => void }) {
     setOcupado(true);
     try {
       await forumApi("moderation/duels", { method: "POST", body: {
-        community, ranking: slug, left: uno, right: otro, title: elTitulo, body: elMensaje, lang: idioma,
+        galaxy, topic: slug, left: uno, right: otro, title: elTitulo, body: elMensaje, lang: idioma,
         opens_at: dia ? `${dia}T00:00:00Z` : null,
       } });
       setListo(true);
       setTitulo(null);
       setMensaje(null);
-      setRanking("");
+      setTopic("");
       setDia("");
       await cargar();
       onChange();
@@ -127,7 +127,7 @@ export default function PrepararDuelo({ onChange }: { onChange: () => void }) {
             <li key={d.id} className="queue-item">
               <p>
                 <strong lang={d.lang}>{d.thread_id ? <Enlace href={`/forum/thread/${d.thread_id}`}>{d.title}</Enlace> : d.title}</strong>
-                {" · "}{d.ranking.title}
+                {" · "}{d.topic.title}
                 <br />
                 <Rico frase={t.cuando} con={{ desde: <Fecha iso={d.opens_at} hora={false} />, hasta: <Fecha iso={d.closes_at} hora={false} /> }} />
               </p>
@@ -143,10 +143,10 @@ export default function PrepararDuelo({ onChange }: { onChange: () => void }) {
         </ol>
       )}
       <form className="forum-form" onSubmit={preparar} noValidate>
-        <label htmlFor="duelo-ranking">{t.ranking}</label>
-        <select id="duelo-ranking" value={ranking} onChange={(e) => setRanking(e.target.value)}>
+        <label htmlFor="duelo-ranking">{t.topic}</label>
+        <select id="duelo-ranking" value={topic} onChange={(e) => setTopic(e.target.value)}>
           <option value="">{t.elige}</option>
-          {rankings.map((r) => <option key={clave(r)} value={clave(r)}>{r.title ?? clave(r)}</option>)}
+          {topics.map((r) => <option key={clave(r)} value={clave(r)}>{r.title ?? clave(r)}</option>)}
         </select>
         {elegir("duelo-uno", t.primero, uno, setUno, otro)}
         {elegir("duelo-otro", t.segundo, otro, setOtro, uno)}

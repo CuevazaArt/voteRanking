@@ -6,9 +6,9 @@ import { Enlace, useTextos } from "@/components/Idioma";
 import { ago, type ThreadSummary } from "@/lib/forum";
 import { foroDe } from "@/lib/siguiente";
 
-// En la página de un ranking: lo último que se conversa de él en el foro y la
+// En la página de un tema: lo último que se conversa de él en el foro y la
 // puerta para seguir ahí. Si el foro no tiene servidor, no se muestra nada.
-export default function RankingTalk({ community, ranking }: { community: string; ranking: string }) {
+export default function TopicTalk({ galaxy, topic }: { galaxy: string; topic: string }) {
   const todos = useTextos();
   const zona = useZonaLocal();
   const t = todos.permanencia.conversacion;
@@ -18,7 +18,7 @@ export default function RankingTalk({ community, ranking }: { community: string;
 
   useEffect(() => {
     let alive = true;
-    forumApi<ThreadSummary[]>(`threads?community=${encodeURIComponent(community)}&ranking=${encodeURIComponent(ranking)}&limit=3`)
+    forumApi<ThreadSummary[]>(`threads?galaxy=${encodeURIComponent(galaxy)}&topic=${encodeURIComponent(topic)}&limit=3`)
       .then((found) => {
         if (!alive) return;
         setThreads(found.filter((h) => !h.hidden));
@@ -29,10 +29,10 @@ export default function RankingTalk({ community, ranking }: { community: string;
         if (alive && (err as ForumProblem).code !== "no_server") setThreads([]);
       });
     return () => { alive = false; };
-  }, [community, ranking]);
+  }, [galaxy, topic]);
 
   if (threads === null) return null;
-  const destino = foroDe(community, ranking);
+  const destino = foroDe(galaxy, topic);
 
   return (
     <section className="card talk" aria-labelledby="conversacion">

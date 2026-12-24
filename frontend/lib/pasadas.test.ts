@@ -6,22 +6,24 @@ import {
 
 test("la dirección se lee sin confiar en ella", () => {
   assert.deepEqual(leerConsulta({}), { page: 1 });
-  assert.deepEqual(leerConsulta({ season: "2026-12-01", community: "science", page: "3" }),
-    { season: "2026-12-01", community: "science", page: 3 });
-  assert.deepEqual(leerConsulta({ season: "ayer", community: "../x", ranking: "best", page: "-2" }), { page: 1 });
-  assert.deepEqual(leerConsulta({ community: ["science", "otra"], ranking: "best" }), { community: "science", ranking: "best", page: 1 });
+  assert.deepEqual(leerConsulta({ season: "2026-12-01", galaxy: "science", page: "3" }),
+    { season: "2026-12-01", galaxy: "science", page: 3 });
+  assert.deepEqual(leerConsulta({ season: "ayer", galaxy: "../x", topic: "best", page: "-2" }), { page: 1 });
+  assert.deepEqual(leerConsulta({ galaxy: ["science", "otra"], topic: "best" }), { galaxy: "science", topic: "best", page: 1 });
 });
 
 test("los enlaces llevan solo lo necesario y vuelven a leerse igual", () => {
   assert.equal(enlaceDelHistorico(), "/archive");
-  assert.equal(enlaceDelHistorico({ season: "2026-12-01", community: "science", page: 2 }),
-    "/archive?season=2026-12-01&community=science&page=2");
-  // La vida de un ranking trae todas sus temporadas.
-  assert.equal(enlaceDelHistorico({ season: "2026-12-01", community: "science", ranking: "best" }),
-    "/archive?community=science&ranking=best");
-  const consulta = { season: "2026-12-01", community: "science", page: 2 };
+  assert.equal(enlaceDelHistorico({ season: "2026-12-01", galaxy: "science", page: 2 }),
+    "/archive?season=2026-12-01&galaxy=science&page=2");
+  // La vida de un tema trae todas sus temporadas.
+  assert.equal(enlaceDelHistorico({ season: "2026-12-01", galaxy: "science", topic: "best" }),
+    "/archive?galaxy=science&topic=best");
+  const consulta = { season: "2026-12-01", galaxy: "science", page: 2 };
   const url = new URL(enlaceDelHistorico(consulta), "http://x");
   assert.deepEqual(leerConsulta(Object.fromEntries(url.searchParams)), consulta);
+  // Un enlace de antes de las palabras del glosario abre lo mismo.
+  assert.deepEqual(leerConsulta({ community: "science", ranking: "best" }), { galaxy: "science", topic: "best", page: 1 });
 });
 
 test("el lector recibe la página como un salto", () => {
@@ -38,7 +40,7 @@ test("el primer lugar puede ser de varios o de nadie", () => {
 });
 
 test("un resultado guardado de una red reiniciada no lleva a una gráfica vacía", () => {
-  const r = { community: "science", ranking: "best", season: 2 };
+  const r = { galaxy: "science", topic: "best", season: 2 };
   assert.equal(paginaDelResultado(r), "/r/science/best?season=2");
   assert.equal(paginaDelResultado({ ...r, saved: true }), "/r/science/best");
 });

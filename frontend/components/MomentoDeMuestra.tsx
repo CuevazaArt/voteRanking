@@ -23,7 +23,7 @@ const CASOS = {
   crece: {
     ...SIN_PREMIO, cuantas: 1, subieron: [{ piece: "evolve", de: 1, a: 2, next: { stage: 3, at: 5, missing: 2 } }],
     sello: {
-      community: "animals", community_name: "Animals", ranking: "most-amazing", title: "Which animal is the most amazing?",
+      galaxy: "animals", galaxy_name: "Animals", topic: "most-amazing", title: "Which animal is the most amazing?",
       first_vote: "2026-12-22T00:00:00Z", last_vote: "2026-12-22T00:00:00Z", votes: 1, candidate: FAVORITO.slug, name: FAVORITO.nombre, season: 1,
     },
   },
@@ -70,7 +70,7 @@ export default function MomentoDeMuestra() {
       {caso && (
         <div className="momento-muestra" key={caso}>
           <EscenaDelFan momento={momento} slug={FAVORITO.slug} nombre={FAVORITO.nombre} color="var(--rosa)" muestra={FAN} />
-          <PremioDelFan momento={momento} community="animals" ranking="most-amazing" candidate={FAVORITO.slug} nombre={FAVORITO.nombre}
+          <PremioDelFan momento={momento} galaxy="animals" topic="most-amazing" candidate={FAVORITO.slug} nombre={FAVORITO.nombre}
                         practica={false} alSalir={() => undefined} muestra={FAN} />
         </div>
       )}

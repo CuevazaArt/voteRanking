@@ -18,7 +18,7 @@ export default function PropuestasDelEquipo({ onChange }: { onChange: () => void
 
   const cargar = useCallback(async () => {
     try {
-      setVista(await forumApi<BandejaDelAsistente>("moderation/proposals"));
+      setVista(await forumApi<BandejaDelAsistente>("moderation/proposal-checks"));
     } catch (err) {
       setProblema(decir(err));
     }
@@ -28,7 +28,7 @@ export default function PropuestasDelEquipo({ onChange }: { onChange: () => void
   async function decidir(id: number, decision: "approve" | "decline" | "seen", reason = "") {
     setProblema("");
     try {
-      await forumApi(`moderation/proposals/${id}`, { method: "POST", body: { decision, reason } });
+      await forumApi(`moderation/proposal-checks/${id}`, { method: "POST", body: { decision, reason } });
       if (decision !== "seen") onChange();
     } catch (err) {
       setProblema(decir(err));
@@ -77,10 +77,10 @@ function Propuesta({ p }: { p: PropuestaDelEquipo }) {
   return (
     <>
       <p>
-        <Rico frase={p.ranking ? t.candidato : t.ranking} con={{
+        <Rico frase={p.topic ? t.candidato : t.topic} con={{
           que: titulo,
-          ranking: p.ranking && (
-            <Enlace href={`/r/${encodeURIComponent(p.ranking.community)}/${encodeURIComponent(p.ranking.slug)}`}>{p.ranking.title}</Enlace>
+          topic: p.topic && (
+            <Enlace href={`/r/${encodeURIComponent(p.topic.galaxy)}/${encodeURIComponent(p.topic.slug)}`}>{p.topic.title}</Enlace>
           ),
         }} />
       </p>

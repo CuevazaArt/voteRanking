@@ -57,7 +57,7 @@ export function sinIdioma(ruta: string): string {
 
 /**
  * Un enlace interno con su idioma delante: ("ja", "/forum") -> "/ja/forum",
- * ("ja", "/#rankings") -> "/ja#rankings". Lo que no es una ruta del sitio
+ * ("ja", "/#topics") -> "/ja#topics". Lo que no es una ruta del sitio
  * (otra web, un ancla suelta, un correo) se deja igual.
  */
 export function conIdioma(idioma: Idioma, destino: string): string {

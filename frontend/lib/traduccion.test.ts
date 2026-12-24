@@ -20,8 +20,8 @@ test("esAutomatica distingue el borrador de máquina de lo revisado", () => {
 });
 
 test("hayAutomaticas busca en listas y objetos anidados", () => {
-  assert.equal(hayAutomaticas([{ ranking: { i18n: { title: "auto" } } }]), true);
-  assert.equal(hayAutomaticas({ rankings: [{ i18n: { title: "revisada" } }], total: 3 }), false);
+  assert.equal(hayAutomaticas([{ topic: { i18n: { title: "auto" } } }]), true);
+  assert.equal(hayAutomaticas({ topics: [{ i18n: { title: "revisada" } }], total: 3 }), false);
   assert.equal(hayAutomaticas("texto"), false);
 });
 

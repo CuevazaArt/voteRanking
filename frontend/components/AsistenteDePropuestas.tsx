@@ -11,8 +11,8 @@ import {
 
 type Opciones = {
   kind: TipoDePropuesta;
-  /** El ranking de un candidato. */
-  sobre?: { community: string; ranking: string };
+  /** El tema de un candidato. */
+  sobre?: { galaxy: string; topic: string };
   /** Lo escrito ahora mismo en el formulario. */
   escrito: Texto;
   /** Publica por el camino de siempre y dice en qué hilo quedó. */
@@ -40,7 +40,7 @@ export function useAsistente({ kind, sobre, escrito, publicar, campo }: Opciones
 
   const cargar = useCallback(async () => {
     try {
-      setPeticiones((await forumApi<Peticion[]>("proposals")).filter((p) => p.kind === kind));
+      setPeticiones((await forumApi<Peticion[]>("proposal-checks")).filter((p) => p.kind === kind));
     } catch { /* la lista es un extra: sin ella el formulario funciona igual */ }
   }, [kind]);
   useEffect(() => { if (encendido) void cargar(); }, [encendido, cargar]);
@@ -66,7 +66,7 @@ export function useAsistente({ kind, sobre, escrito, publicar, campo }: Opciones
     setPaso(null);
     let respuesta: Respuesta;
     try {
-      respuesta = await forumApi<Respuesta>("proposals/check", { method: "POST", body: { kind, ...escrito, ...sobre, lang: idioma } });
+      respuesta = await forumApi<Respuesta>("proposal-checks", { method: "POST", body: { kind, ...escrito, ...sobre, lang: idioma } });
     } catch (err) {
       if (!siguePorElCaminoDeSiempre((err as ForumProblem).code)) throw err;
       return dejarPasar(escrito, true);
@@ -82,7 +82,7 @@ export function useAsistente({ kind, sobre, escrito, publicar, campo }: Opciones
       document.getElementById(campo)?.focus();
     } else if (boton === "persona") {
       void hacer(async () => {
-        const pedida = await forumApi<Respuesta>(`proposals/${respuesta.id}/person`, { method: "POST", body: {} });
+        const pedida = await forumApi<Respuesta>(`proposal-checks/${respuesta.id}/person`, { method: "POST", body: {} });
         setPaso({ revisado, respuesta: pedida });
         await cargar();
       });

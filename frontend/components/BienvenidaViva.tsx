@@ -27,7 +27,7 @@ export function BotonDeBienvenida({ controla }: { controla: string }) {
 
 /**
  * La elección más reciente hecha sin wallet (lib/eleccion.ts): dónde quedó y
- * que todavía no cuenta. Con una wallet conectada no sale: ahí cada ranking
+ * que todavía no cuenta. Con una wallet conectada no sale: ahí cada tema
  * dice lo suyo.
  */
 export function EleccionEnEspera() {
@@ -40,7 +40,7 @@ export function EleccionEnEspera() {
     return alCambiarEleccion(leer);
   }, []);
   if (!eleccion || wallet.account || wallet.address) return null;
-  const destino = `/r/${[eleccion.community, eleccion.ranking].map(encodeURIComponent).join("/")}#votar-titulo`;
+  const destino = `/r/${[eleccion.galaxy, eleccion.topic].map(encodeURIComponent).join("/")}#votar-titulo`;
   return (
     <p className="eleccion-en-espera eleccion-recordada">
       <span><Rico frase={t.enEspera(eleccion.title)} con={{ nombre: <strong>{eleccion.name}</strong> }} /></span>

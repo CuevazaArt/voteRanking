@@ -383,7 +383,7 @@ const estrella5 = (ctx, r, dentro = 0.45) => {
   ctx.closePath();
 };
 
-/** Lo que brota de la gran piñata: abstracciones de la votación. Cada ranking puede sumar las suyas. */
+/** Lo que brota de la gran piñata: abstracciones de la votación. Cada tema puede sumar las suyas. */
 export const PIEZAS_BASE = [
   {
     id: "moneda", nombre: "Moneda de rombo", valor: 1, peso: 10, voltea: true,

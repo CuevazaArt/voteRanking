@@ -4,7 +4,7 @@
 //
 // Un apoyo NO es un voto. Es un pago a la cuenta del proyecto con una nota
 // propia (`voteRanking/apoyo/v0`), distinta de las notas de voto, así que el
-// lector no lo cuenta en ningún ranking (indexer/voteranking_indexer/memo.py).
+// lector no lo cuenta en ningún tema (indexer/voteranking_indexer/memo.py).
 //
 // Hoy hay una sola forma de apoyar: XRP de prueba en la Testnet de XRPL,
 // firmado con la wallet de siempre. La lista FORMAS_DE_APOYO es el lugar

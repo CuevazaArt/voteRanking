@@ -17,7 +17,7 @@ export default function InvitacionAlJurado({ por }: { por: NonNullable<ReturnTyp
   const t = todos.permanencia.misVotos.jurado;
   const { available, member } = useWallet();
   const { r, candidate } = por;
-  const defensa = useDefensas(r.community, r.ranking, available)[candidate];
+  const defensa = useDefensas(r.galaxy, r.topic, available)[candidate];
   if (!available) return null;
   const nombre = displayName({ candidate, name: por.name });
   return (
@@ -38,7 +38,7 @@ export default function InvitacionAlJurado({ por }: { por: NonNullable<ReturnTyp
         </>
       ) : <p>{t.premio(nombre)}</p>}
       <p className="my-actions">
-        <Enlace href={rutaParaDefender(r.community, r.ranking, candidate)} className="button-link">{t.boton(nombre)}</Enlace>
+        <Enlace href={rutaParaDefender(r.galaxy, r.topic, candidate)} className="button-link">{t.boton(nombre)}</Enlace>
       </p>
       {member?.votes_hidden && <p className="note">{todos.momento.frase.oculto}</p>}
     </section>

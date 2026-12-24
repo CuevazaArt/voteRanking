@@ -18,7 +18,7 @@ async function armar(): Promise<Guardado> {
   // El inglés es la base: si no responde, todo es de ejemplo. Un idioma que
   // falle se queda sin sus nombres y los demás siguen.
   const [base, ...resto] = await Promise.all(CODIGOS.map((c) => fetchNetwork(c, SEGUNDOS_DE_LA_LISTA)));
-  const vacia = { nodes: [], rankings: [], edges: [] };
+  const vacia = { nodes: [], topics: [], edges: [] };
   const entradas = entradasDeRedes([base.data, ...resto.map((r) => (r.demo ? vacia : r.data))]);
   const completo = !base.demo && resto.every((r) => !r.demo);
   return {
@@ -43,7 +43,7 @@ const SEMANA = 7 * 86400;
 const mapas = new Map<string, Mapa>();
 
 /**
- * La red en un idioma, lista para recorrerla; qué rankings tuvieron votos en
+ * La red en un idioma, lista para recorrerla; qué temas tuvieron votos en
  * los últimos 7 días, y qué candidatos brillan por los suyos (contando los mil
  * votos más nuevos: por eso su brillo se ve, pero no se dice en número). Se prepara una vez por minuto, no en cada visita: con
  * miles de nodos, leerla y ordenarla es lo caro.
@@ -54,10 +54,10 @@ export async function mapaDe(idioma: string): Promise<Mapa> {
   const [red, tendencias, votos] = await Promise.all([
     fetchNetwork(idioma, SEGUNDOS_DEL_MAPA), fetchTrends(7, 24, idioma), fetchTimeline(undefined, 1000),
   ]);
-  const idDe = new Map(red.data.rankings.map((r) => [`${r.community}/${r.slug}`, r.id]));
+  const idDe = new Map(red.data.topics.map((r) => [`${r.galaxy}/${r.slug}`, r.id]));
   const actividad = new Map<string, number>();
-  for (const r of tendencias.data.rankings) {
-    const id = idDe.get(`${r.community}/${r.ranking}`);
+  for (const r of tendencias.data.topics) {
+    const id = idDe.get(`${r.galaxy}/${r.topic}`);
     if (id && r.recent_votes > 0) actividad.set(id, r.recent_votes);
   }
   const candidatos = new Map(red.data.nodes.map((n) => [n.slug, n.id]));

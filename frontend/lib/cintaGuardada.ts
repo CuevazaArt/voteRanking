@@ -25,19 +25,19 @@ const todas = (): Guardadas => {
   }
 };
 
-const id = (community: string, ranking: string) => `${community}/${ranking}`;
+const id = (galaxy: string, topic: string) => `${galaxy}/${topic}`;
 
-export function cintaDelNavegador(community: string, ranking: string): string[] | null {
+export function cintaDelNavegador(galaxy: string, topic: string): string[] | null {
   const guardadas = todas();
-  const clave = id(community, ranking);
+  const clave = id(galaxy, topic);
   return Object.hasOwn(guardadas, clave) ? guardadas[clave] : null;
 }
 
 /** Guarda (o, con null, borra) la cinta de un ranking. false: este navegador no deja guardar. */
-export function guardarEnNavegador(community: string, ranking: string, orden: string[] | null): boolean {
+export function guardarEnNavegador(galaxy: string, topic: string, orden: string[] | null): boolean {
   try {
-    const { [id(community, ranking)]: _antes, ...resto } = todas();
-    localStorage.setItem(CLAVE, JSON.stringify(orden ? { ...resto, [id(community, ranking)]: orden } : resto));
+    const { [id(galaxy, topic)]: _antes, ...resto } = todas();
+    localStorage.setItem(CLAVE, JSON.stringify(orden ? { ...resto, [id(galaxy, topic)]: orden } : resto));
     return true;
   } catch {
     return false; // sin almacenamiento (modo privado estricto): dura lo que dure la página

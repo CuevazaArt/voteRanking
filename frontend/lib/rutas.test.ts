@@ -51,7 +51,7 @@ test("each old address redirects for good to a page that exists, with and withou
   }
 });
 
-test("each old ranking address leads to a ranking in a founding catalog", async () => {
+test("each old tema address leads to a tema in a founding catalog", async () => {
   const { RANKINGS_MUDADOS, rutasMudadas } = await import("../next.config.mjs");
   const { TEMAS } = await import("./pruebas/catalogos.ts");
   // Only the founding catalogs: the sample catalog is not loaded in production

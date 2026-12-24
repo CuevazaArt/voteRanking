@@ -97,7 +97,7 @@ export function vigilarLector(ahora: () => number = Date.now): (leido?: number |
 
 export type Anotacion = { fase: Fase; que: string; at: number };
 /** De qué voto son los detalles. */
-export type Asunto = { ranking?: string; candidate?: string; txid?: string; limite?: number | null; leido?: number | null };
+export type Asunto = { topic?: string; candidate?: string; txid?: string; limite?: number | null; leido?: number | null };
 
 const TOPE_DE_NOTAS = 60;
 let notas: Anotacion[] = [];
@@ -127,10 +127,10 @@ const hora = (at: number) => `${new Date(at).toISOString().slice(0, 19).replace(
 
 /** El texto que se copia. No lleva la wallet; el número del pago es público. */
 export function detalles(): string {
-  const { ranking, candidate, txid, limite, leido } = asunto;
+  const { topic, candidate, txid, limite, leido } = asunto;
   return [
     "voteRanking vote details",
-    ...(ranking ? [`Topic: ${ranking}`] : []),
+    ...(topic ? [`Topic: ${topic}`] : []),
     ...(candidate ? [`Candidate: ${candidate}`] : []),
     `Payment: ${txid ?? "none"}`,
     ...(limite != null ? [`Last ledger it can enter: ${limite}`] : []),

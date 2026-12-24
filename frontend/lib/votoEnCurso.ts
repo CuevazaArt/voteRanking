@@ -9,7 +9,7 @@ export type Final = "exito" | "no_entro" | "no_conto" | "sin_saber";
 export type VotoEnCurso = {
   id: number;
   nombre: string;
-  /** La página de su ranking. */
+  /** La página de su tema. */
   href: string;
   camino: Camino;
   final?: Final;

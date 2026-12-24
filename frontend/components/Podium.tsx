@@ -20,7 +20,7 @@ export interface PodiumPlace {
   climbed?: number;
 }
 
-// El podio grande de la página de ranking. Cuando cambia el orden (por ejemplo
+// El podio grande de la página de tema. Cuando cambia el orden (por ejemplo
 // al pasar de Hoy a Histórico) los lugares se acomodan con un resorte, y quien
 // sube suena, si la persona encendió los sonidos de la interfaz.
 export default function Podium({ places }: { places: PodiumPlace[] }) {
@@ -33,7 +33,7 @@ export default function Podium({ places }: { places: PodiumPlace[] }) {
   }, [places]);
   return (
     <LayoutGroup>
-      <ol className="podium-big" aria-label={t.ranking.podio}>
+      <ol className="podium-big" aria-label={t.topic.podio}>
         {places.map((p) => (
           <motion.li
             key={p.candidate}
@@ -52,7 +52,7 @@ export default function Podium({ places }: { places: PodiumPlace[] }) {
               <AnimatedNumber value={p.votes} unidad={t.comun.unidadDeVotos} />
             </span>
             {p.climbed && p.climbed > 0 ? (
-              <span className="mover">▲ {t.ranking.subio(p.climbed)}</span>
+              <span className="mover">▲ {t.topic.subio(p.climbed)}</span>
             ) : null}
           </motion.li>
         ))}

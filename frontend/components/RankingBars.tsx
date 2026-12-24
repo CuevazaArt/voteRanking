@@ -10,12 +10,12 @@ import { medal, withPlaces } from "@/lib/places";
 import type { RankingRow } from "@/lib/types";
 import { GRAFICA } from "@/lib/verbena";
 
-// Barras del ranking: el primero arriba, cada candidato con su color. Con el
+// Barras del tema: el primero arriba, cada candidato con su color. Con el
 // desglose de la temporada, cada barra se parte en votos de cariño (gratis,
 // liso) y empujones comprados (pagados, rayado), y el globo cuenta los fans
 // (decisión del fundador, 19 de diciembre de 2026: que una compra se vea).
 export default function RankingBars({ rows, colores }: { rows: RankingRow[]; colores?: Record<string, string> }) {
-  const t = useTextos().ranking.composicion;
+  const t = useTextos().topic.composicion;
   const ordered = withPlaces(rows).reverse();
   const partes = composicion(ordered);
   const conPagados = Boolean(partes?.some((p) => p.pagados > 0));

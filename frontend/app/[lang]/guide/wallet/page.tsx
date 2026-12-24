@@ -113,7 +113,7 @@ export default async function WalletGuide({ params }: { params: Params }) {
         <p><Rico frase={t.aprender.texto} con={PIEZAS} /></p>
       </section>
 
-      <p><Enlace href="/#rankings" className="button-link">{t.verRankings}</Enlace></p>
+      <p><Enlace href="/#topics" className="button-link">{t.verTemas}</Enlace></p>
     </article>
   );
 }

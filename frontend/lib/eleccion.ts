@@ -17,12 +17,12 @@ export const TOPE_DE_ELECCIONES = 12;
 export const DIAS_DE_ELECCION = 90;
 
 export type Eleccion = {
-  community: string;
-  ranking: string;
+  galaxy: string;
+  topic: string;
   /** La temporada en que se eligió: al cambiar, la elección ya no vale. */
   season: number | null;
   candidate: string;
-  /** El nombre del candidato y el título del ranking, como se veían al elegir. */
+  /** El nombre del candidato y el título del tema, como se veían al elegir. */
   name: string;
   title: string;
   /** Cuándo se eligió, en segundos. */
@@ -34,7 +34,7 @@ const texto = (v: unknown, largo: number): v is string => typeof v === "string" 
 function valida(e: unknown): e is Eleccion {
   if (!e || typeof e !== "object") return false;
   const x = e as Record<string, unknown>;
-  return texto(x.community, 80) && texto(x.ranking, 80) && texto(x.candidate, 120)
+  return texto(x.galaxy, 80) && texto(x.topic, 80) && texto(x.candidate, 120)
     && texto(x.name, 200) && texto(x.title, 200)
     && (x.season === null || Number.isInteger(x.season))
     && typeof x.at === "number" && Number.isFinite(x.at);
@@ -51,7 +51,7 @@ export function leerElecciones(guardado: string | null | undefined): Eleccion[] 
   }
 }
 
-const mismo = (e: Eleccion, community: string, ranking: string) => e.community === community && e.ranking === ranking;
+const mismo = (e: Eleccion, galaxy: string, topic: string) => e.galaxy === galaxy && e.topic === topic;
 
 /** Las elecciones que siguen en pie: ni viejas ni del futuro. */
 export function vigentes(todas: Eleccion[], ahora: number): Eleccion[] {
@@ -59,21 +59,21 @@ export function vigentes(todas: Eleccion[], ahora: number): Eleccion[] {
   return todas.filter((e) => e.at >= desde && e.at <= ahora + 3600);
 }
 
-/** Con una elección nueva: reemplaza la del mismo ranking y va primero. */
+/** Con una elección nueva: reemplaza la del mismo tema y va primero. */
 export function conEleccion(todas: Eleccion[], nueva: Eleccion): Eleccion[] {
-  return [nueva, ...todas.filter((e) => !mismo(e, nueva.community, nueva.ranking))].slice(0, TOPE_DE_ELECCIONES);
+  return [nueva, ...todas.filter((e) => !mismo(e, nueva.galaxy, nueva.topic))].slice(0, TOPE_DE_ELECCIONES);
 }
 
-/** Sin la elección de un ranking: al quitarla o cuando el voto ya cuenta. */
-export function sinEleccion(todas: Eleccion[], community: string, ranking: string): Eleccion[] {
-  return todas.filter((e) => !mismo(e, community, ranking));
+/** Sin la elección de un tema: al quitarla o cuando el voto ya cuenta. */
+export function sinEleccion(todas: Eleccion[], galaxy: string, topic: string): Eleccion[] {
+  return todas.filter((e) => !mismo(e, galaxy, topic));
 }
 
-/** La elección de un ranking en la temporada que corre, si la hay. */
+/** La elección de un tema en la temporada que corre, si la hay. */
 export function eleccionDe(
-  todas: Eleccion[], community: string, ranking: string, season: number | null,
+  todas: Eleccion[], galaxy: string, topic: string, season: number | null,
 ): Eleccion | null {
-  return todas.find((e) => mismo(e, community, ranking) && e.season === season) ?? null;
+  return todas.find((e) => mismo(e, galaxy, topic) && e.season === season) ?? null;
 }
 
 // ---- En el navegador ----
@@ -104,16 +104,16 @@ function guardar(lista: Eleccion[]) {
 export function elegir(e: Omit<Eleccion, "at">): boolean {
   if (!ELECCION_SIN_WALLET) return false;
   const todas = elecciones();
-  const antes = eleccionDe(todas, e.community, e.ranking, e.season);
+  const antes = eleccionDe(todas, e.galaxy, e.topic, e.season);
   if (antes?.candidate === e.candidate) return false;
   guardar(conEleccion(todas, { ...e, at: ahoraEnSegundos() }));
   return true;
 }
 
-/** Olvida la elección de un ranking. */
-export function olvidarEleccion(community: string, ranking: string) {
+/** Olvida la elección de un tema. */
+export function olvidarEleccion(galaxy: string, topic: string) {
   const todas = elecciones();
-  if (todas.some((e) => mismo(e, community, ranking))) guardar(sinEleccion(todas, community, ranking));
+  if (todas.some((e) => mismo(e, galaxy, topic))) guardar(sinEleccion(todas, galaxy, topic));
 }
 
 export function alCambiarEleccion(listener: () => void): () => void {

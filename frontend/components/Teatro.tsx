@@ -129,9 +129,9 @@ function guardar(clave: string, valor: string, donde: "local" | "sesion") {
 }
 
 // `muestra`: la página de prueba (/theater) usa una contienda inventada, así que
-// no enlaza a un ranking que no existe. `grande`: el escenario de la portada,
+// no enlaza a un tema que no existe. `grande`: el escenario de la portada,
 // al frente. Una disputa de ejemplo (`disputa.ejemplo`) lo dice arriba y abajo;
-// sus botones llevan al ranking de verdad solo si `enlazaEjemplo`.
+// sus botones llevan al tema de verdad solo si `enlazaEjemplo`.
 export default function Teatro({ disputa, muestra = false, grande = false, enlazaEjemplo = false }: {
   disputa: Disputa; muestra?: boolean; grande?: boolean; enlazaEjemplo?: boolean;
 }) {
@@ -561,8 +561,8 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
     disputa.cambios > 0 ? p.cambios(disputa.cambios, disputa.dias) : p.sinCambios(disputa.dias),
     fiesta ? p.llamado : p.calma,
   ];
-  const destino = `/r/${encodeURIComponent(disputa.community)}/${encodeURIComponent(disputa.ranking)}`;
-  // El ejemplo de la portada solo enlaza si su ranking existe de verdad; sus votos son inventados.
+  const destino = `/r/${encodeURIComponent(disputa.galaxy)}/${encodeURIComponent(disputa.topic)}`;
+  // El ejemplo de la portada solo enlaza si su tema existe de verdad; sus votos son inventados.
   const enlaza = !muestra && (!disputa.ejemplo || enlazaEjemplo);
   const etiquetaJugar = sonido ? (quieta ? p.verFuncion : p.otra) : p.conSonido;
   const jugar = () => {
@@ -580,7 +580,7 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
       <p className="eyebrow">{disputa.ejemplo ? p.cejaEjemplo : fiesta ? p.ceja : p.cejaCalma}</p>
       <h2 id="teatro-titulo">{p.titulo(disputa.lider.nombre, disputa.retador.nombre)}</h2>
       <p className="teatro-donde">
-        <Rico frase={p.donde} con={{ r: enlaza ? <Enlace href={destino}>{disputa.contienda.ranking}</Enlace> : <span>{disputa.contienda.ranking}</span> }} />
+        <Rico frase={p.donde} con={{ r: enlaza ? <Enlace href={destino}>{disputa.contienda.topic}</Enlace> : <span>{disputa.contienda.topic}</span> }} />
       </p>
       {disputa.ejemplo && <p className="teatro-nota-ejemplo">{p.notaEjemplo}</p>}
       <div className="teatro-escenario">
@@ -620,11 +620,11 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
             <>
               <Enlace href={`${destino}#votar-titulo`} className="button-link">{p.votarPor(disputa.lider.nombre)}</Enlace>
               <Enlace href={`${destino}#votar-titulo`} className="button-link voto-b">{p.votarPor(disputa.retador.nombre)}</Enlace>
-              <CompartirYForo community={disputa.community} ranking={disputa.ranking} destino={destino} sobre={disputa.contienda.ranking}
-                              texto={t.compartir.textoRanking(disputa.contienda.ranking)} />
+              <CompartirYForo galaxy={disputa.galaxy} topic={disputa.topic} destino={destino} sobre={disputa.contienda.topic}
+                              texto={t.compartir.textoTema(disputa.contienda.topic)} />
             </>
           )}
-          <Enlace href={destino}>{p.verRanking}</Enlace>
+          <Enlace href={destino}>{p.verTema}</Enlace>
         </div>
       )}
       <ul className="teatro-datos">

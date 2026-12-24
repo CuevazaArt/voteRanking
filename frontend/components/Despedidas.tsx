@@ -9,7 +9,7 @@ import PostuladoImagen from "./PostuladoImagen";
 
 const GUARDADO = "vr-despedidas";
 
-// Los temas que dejaron el ranking general en las últimas 24 horas
+// Los temas que dejaron el Gran Ranking en las últimas 24 horas
 // (docs/PORTADA.md). La primera vez que este navegador los ve, hay fiesta de
 // despedida; después queda solo la tarjeta, sin repetir la fiesta.
 export default function Despedidas({ departed }: { departed: Departed[] }) {

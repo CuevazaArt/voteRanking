@@ -6,14 +6,14 @@ import { Enlace } from "./Idioma";
 
 type Props = {
   t: Textos;
-  /** A dónde lleva "Elige a tu favorito": la mesa de votación de la portada o, si no la hay, la lista de rankings. */
+  /** A dónde lleva "Elige a tu favorito": la mesa de votación de la portada o, si no la hay, la lista de temas. */
   destino: string;
 };
 
 // La bienvenida de la portada (docs/BIENVENIDA.md): por qué vale la pena votar
 // (punto 1 de la revisión de la alpha), cómo se entra (punto 2) y el dibujo de
 // qué, cómo y dónde es voteRanking (punto 30). Va entre el teatro y el gran
-// ranking. Se puede plegar, y el navegador lo recuerda (lib/bienvenida.ts).
+// tema. Se puede plegar, y el navegador lo recuerda (lib/bienvenida.ts).
 export default function Bienvenida({ t, destino }: Props) {
   const b = t.portada.bienvenida;
   const nombres: Record<string, string> = t.identidad.nombres;

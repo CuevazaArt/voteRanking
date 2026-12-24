@@ -13,44 +13,44 @@ import SearchBox from "@/components/SearchBox";
 import Teatro from "@/components/Teatro";
 import TimelineChart from "@/components/TimelineChart";
 import TrendCarousel from "@/components/TrendCarousel";
-import { fetchConfig, fetchHome, fetchRankings, fetchTimeline, fetchTrends } from "@/lib/api";
+import { fetchConfig, fetchHome, fetchTopics, fetchTimeline, fetchTrends } from "@/lib/api";
 import { pretty } from "@/lib/explorer";
 import { textos } from "@/lib/i18n";
 import { colorFor } from "@/lib/palette";
 import { deTendencias } from "@/lib/siguiente";
 import { disputaParaEscenario } from "@/lib/teatro/escenarioDePortada";
-import type { RankingSummary } from "@/lib/types";
+import type { TopicSummary } from "@/lib/types";
 
 export const revalidate = 15;
 
-/** Los rankings por comunidad, cada general con sus dimensiones al lado. */
-function byCommunity(rankings: RankingSummary[]) {
-  const groups = new Map<string, { name: string; generals: RankingSummary[]; dims: RankingSummary[] }>();
-  for (const r of rankings) {
-    const g = groups.get(r.community) ?? { name: r.community_name ?? pretty(r.community), generals: [], dims: [] };
-    (r.general ? g.dims : g.generals).push(r);
-    groups.set(r.community, g);
+/** Los temas por galaxia, cada principal con sus dimensiones al lado. */
+function byGalaxy(topics: TopicSummary[]) {
+  const groups = new Map<string, { name: string; mains: TopicSummary[]; dims: TopicSummary[] }>();
+  for (const r of topics) {
+    const g = groups.get(r.galaxy) ?? { name: r.galaxy_name ?? pretty(r.galaxy), mains: [], dims: [] };
+    (r.dimension && r.main ? g.dims : g.mains).push(r);
+    groups.set(r.galaxy, g);
   }
   return [...groups.entries()];
 }
 
-const href = (community: string, ranking: string) =>
-  `/r/${encodeURIComponent(community)}/${encodeURIComponent(ranking)}`;
+const href = (galaxy: string, topic: string) =>
+  `/r/${encodeURIComponent(galaxy)}/${encodeURIComponent(topic)}`;
 
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   const t = textos(lang);
   const PORTADA = t.portada;
-  const [home, trends, rankings, config, timeline] = await Promise.all([
-    fetchHome(lang), fetchTrends(7, 6, lang), fetchRankings(lang), fetchConfig(), fetchTimeline(lang),
+  const [home, trends, topics, config, timeline] = await Promise.all([
+    fetchHome(lang), fetchTrends(7, 6, lang), fetchTopics(lang), fetchConfig(), fetchTimeline(lang),
   ]);
-  const demo = home.demo || trends.demo || rankings.demo;
-  // El ranking general tiene su lugar arriba; no se repite en la lista de abajo.
+  const demo = home.demo || trends.demo || topics.demo;
+  // El Gran Ranking tiene su lugar arriba; no se repite en la lista de abajo.
   const general = home.data;
-  const listed = rankings.data.filter((r) => !(r.community === general.community && r.ranking === general.ranking));
+  const listed = topics.data.filter((r) => !(r.galaxy === general.galaxy && r.topic === general.topic));
   const paradigm = config.data.paradigm;
-  const current = trends.data.rankings.find((t) => t.season && t.season_ends_at);
-  const { disputa, enlazaEjemplo } = await disputaParaEscenario(trends, rankings, lang);
+  const current = trends.data.topics.find((t) => t.season && t.season_ends_at);
+  const { disputa, enlazaEjemplo } = await disputaParaEscenario(trends, topics, lang);
   return (
     <>
       <section className="hero" aria-labelledby="titulo">
@@ -66,9 +66,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <DemoNotice show={demo} />
 
       {/* Por qué votar, cómo se entra y qué es esto, antes de la mesa de votación (docs/BIENVENIDA.md). */}
-      <Bienvenida t={t} destino={general.ranking ? "#votar-titulo" : "#rankings"} />
+      <Bienvenida t={t} destino={general.topic ? "#votar-titulo" : "#topics"} />
 
-      {general.ranking && (
+      {general.topic && (
         <GrandRanking
           home={general}
           projectAccount={config.data.project_account}
@@ -76,35 +76,35 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           priceScale={config.data.paradigm?.candidate_price_scale}
           cooldownSeconds={config.data.move_cooldown_seconds ?? 7 * 86400}
           maxPaid={config.data.paradigm?.max_paid_votes ?? 10}
-          siguientes={trends.demo && !home.demo ? [] : deTendencias(trends.data.rankings)}
+          siguientes={trends.demo && !home.demo ? [] : deTendencias(trends.data.topics)}
         />
       )}
 
       <section id="tendencias" aria-labelledby="tendencias-titulo">
         <h2 id="tendencias-titulo">{PORTADA.tendencias.titulo}</h2>
         <p className="summary">{PORTADA.tendencias.resumen}</p>
-        <TrendCarousel trends={trends.data.rankings} />
+        <TrendCarousel trends={trends.data.topics} />
       </section>
 
-      <section id="rankings" aria-labelledby="rankings-titulo">
-        <h2 id="rankings-titulo">{PORTADA.rankings.titulo}</h2>
-        <PorGustos partes={byCommunity(listed).map(([slug, group]) => ({ tema: slug, nodo: (
-          <section className="community" aria-labelledby={`comunidad-${slug}`}
+      <section id="topics" aria-labelledby="temas-titulo">
+        <h2 id="temas-titulo">{PORTADA.topics.titulo}</h2>
+        <PorGustos partes={byGalaxy(listed).map(([slug, group]) => ({ tema: slug, nodo: (
+          <section className="galaxy" aria-labelledby={`galaxia-${slug}`}
                    style={{ "--accent": colorFor(slug) } as CSSProperties}>
-            <h3 id={`comunidad-${slug}`}>{group.name}</h3>
+            <h3 id={`galaxia-${slug}`}>{group.name}</h3>
             <ul className="tiles">
-              {group.generals.map((r) => (
-                <li key={r.ranking} className="tile">
-                  <Enlace href={href(r.community, r.ranking)} className="tile-link">
-                    <span className="tile-title">{r.title ?? pretty(r.ranking)}</span>
-                    <span className="tile-meta">{PORTADA.rankings.votos(r.votes, r.alltime_votes)}</span>
+              {group.mains.map((r) => (
+                <li key={r.topic} className="tile">
+                  <Enlace href={href(r.galaxy, r.topic)} className="tile-link">
+                    <span className="tile-title">{r.title ?? pretty(r.topic)}</span>
+                    <span className="tile-meta">{PORTADA.topics.votos(r.votes, r.alltime_votes)}</span>
                   </Enlace>
-                  {group.dims.some((d) => d.general === r.ranking) && (
-                    <ul className="chips" aria-label={PORTADA.rankings.dimensiones(r.title ?? pretty(r.ranking))}>
-                      {group.dims.filter((d) => d.general === r.ranking).map((d) => (
-                        <li key={d.ranking}>
-                          <Enlace href={href(d.community, d.ranking)} className="chip">
-                            {d.dimension_name ?? pretty(d.ranking)}
+                  {group.dims.some((d) => d.main === r.topic) && (
+                    <ul className="chips" aria-label={PORTADA.topics.dimensiones(r.title ?? pretty(r.topic))}>
+                      {group.dims.filter((d) => d.main === r.topic).map((d) => (
+                        <li key={d.topic}>
+                          <Enlace href={href(d.galaxy, d.topic)} className="chip">
+                            {d.dimension_name ?? pretty(d.topic)}
                           </Enlace>
                         </li>
                       ))}
@@ -112,18 +112,18 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                   )}
                 </li>
               ))}
-              {group.dims.filter((d) => !group.generals.some((g) => g.ranking === d.general)).map((d) => (
-                <li key={d.ranking} className="tile">
-                  <Enlace href={href(d.community, d.ranking)} className="tile-link">
-                    <span className="tile-title">{d.title ?? pretty(d.ranking)}</span>
-                    <span className="tile-meta">{PORTADA.rankings.votos(d.votes)}</span>
+              {group.dims.filter((d) => !group.mains.some((g) => g.topic === d.main)).map((d) => (
+                <li key={d.topic} className="tile">
+                  <Enlace href={href(d.galaxy, d.topic)} className="tile-link">
+                    <span className="tile-title">{d.title ?? pretty(d.topic)}</span>
+                    <span className="tile-meta">{PORTADA.topics.votos(d.votes)}</span>
                   </Enlace>
                 </li>
               ))}
             </ul>
           </section>
         ) }))} />
-        <p><Enlace href="/galaxy" className="button-link">{PORTADA.rankings.red}</Enlace> <Enlace href="/ribbon" className="button-link">{t.todos.enlace}</Enlace></p>
+        <p><Enlace href="/galaxy" className="button-link">{PORTADA.topics.red}</Enlace> <Enlace href="/ribbon" className="button-link">{t.todos.enlace}</Enlace></p>
       </section>
 
       <section className="card" aria-labelledby="pulso-titulo">

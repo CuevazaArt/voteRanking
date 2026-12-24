@@ -3,31 +3,30 @@ import type { MarcasDeTraduccion } from "./traduccion";
 
 export type View = "today" | "alltime";
 
-export type RankingSummary = {
+export type TopicSummary = {
   /** Qué textos llegan traducidos y cómo (lib/traduccion.ts). */
   i18n?: MarcasDeTraduccion;
   /** Los textos que quedaron sin traducir y en qué idioma están. */
   lang_of?: Partial<Record<string, string>>;
-  community: string;
-  community_name?: string;
-  ranking: string;
+  galaxy: string;
+  galaxy_name?: string;
+  topic: string;
   title?: string;
   status?: string;
   dimension?: string | null;
   dimension_name?: string | null;
-  general?: string | null; // si es una dimensión: su ranking general
+  main?: string | null; // el tema principal de su familia, si es una dimensión o de una región
   region?: string | null; // si es de una región (lib/regiones.ts)
-  group?: string | null; // si es un hermano por región: el ranking que los agrupa
   is_group?: boolean; // agrupa a sus hermanos por región: sus votos son la suma de ellos
   season?: number | null;
   votes: number; // votos vigentes de la temporada que corre
   alltime_votes?: number;
 };
 
-/** Todos los candidatos de los rankings principales con sus votos de hoy (`/everyone`, docs/CINTA_DE_TODOS.md). */
+/** Todos los candidatos de los temas principales con sus votos de hoy (`/everyone`, docs/CINTA_DE_TODOS.md). */
 export type TodosLosCandidatos = {
-  rankings: {
-    community: string; community_name?: string; ranking: string; title?: string;
+  topics: {
+    galaxy: string; galaxy_name?: string; topic: string; title?: string;
     candidates: { candidate: string; name?: string; votes: number }[];
   }[];
 };
@@ -45,12 +44,12 @@ export type RankingRow = {
   rank?: number; // lugar que se muestra: con los mismos votos, el mismo (1, 1, 3)
   tied?: boolean; // comparte lugar con otro
   leaves_at?: number | null; // si se despide: cuándo sale (segundos Unix)
-  // Solo en el ranking que agrupa a sus hermanos por región: de dónde vienen los votos.
+  // Solo en el tema que agrupa a sus hermanos por región: de dónde vienen los votos.
   regions?: RegionVotes[];
 };
 
-/** Los votos que una región le da a un candidato en el ranking que agrupa. */
-export type RegionVotes = { region: string; ranking: string; votes: number };
+/** Los votos que una región le da a un candidato en el tema que agrupa. */
+export type RegionVotes = { region: string; topic: string; votes: number };
 
 export type SeasonInfo = {
   number: number;
@@ -61,7 +60,7 @@ export type SeasonInfo = {
 };
 
 export type Sibling = {
-  ranking: string;
+  topic: string;
   title: string;
   dimension: string | null;
   dimension_name?: string | null;
@@ -69,32 +68,31 @@ export type Sibling = {
 
 /** Un hermano por región (migración 0011 del lector). */
 export type RegionalSibling = {
-  ranking: string;
+  topic: string;
   title: string;
   region: string | null;
   region_name?: string | null;
 };
 
-export type RankingInfo = {
+export type TopicInfo = {
   i18n?: MarcasDeTraduccion;
   lang_of?: Partial<Record<string, string>>;
-  community: string;
-  community_name?: string;
-  ranking: string;
+  galaxy: string;
+  galaxy_name?: string;
+  topic: string;
   title: string;
   description?: string;
   status: string;
-  anchor?: string;
+  category?: string;
   dimension: string | null;
   dimension_name?: string | null;
-  general: string | null;
+  main: string | null; // el tema principal de su familia; null si es él, o si no tiene
   dimensions: Sibling[];
-  // Rankings hermanos por región (lib/regiones.ts). Opcionales: un lector
+  // Temas hermanos por región (lib/regiones.ts). Opcionales: un lector
   // anterior a la migración 0011 no los manda.
   region?: string | null;
   region_name?: string | null;
-  group?: string | null; // el ranking que agrupa a sus hermanos por región
-  is_group?: boolean; // este ranking agrupa: no recibe votos, suma los de sus hermanos
+  is_group?: boolean; // este tema agrupa: no recibe votos, suma los de sus hermanos
   regions?: RegionalSibling[];
   move_cooldown_seconds: number;
   cost_unit: number;
@@ -118,7 +116,7 @@ export type History = {
 };
 
 export type RadarAxis = {
-  ranking: string;
+  topic: string;
   title: string;
   dimension: string | null;
   label: string;
@@ -134,9 +132,9 @@ export type Radar = {
 export type PodiumEntry = { candidate: string; name?: string; position: number; rank?: number; votes: number };
 
 export type Trend = {
-  community: string;
-  community_name?: string;
-  ranking: string;
+  galaxy: string;
+  galaxy_name?: string;
+  topic: string;
   title: string;
   dimension?: string | null;
   dimension_name?: string | null;
@@ -150,52 +148,51 @@ export type Trend = {
   mover: { candidate: string; name?: string; from: number; to: number; gain: number } | null;
   score?: number; // puntaje de tendencia (docs/PORTADA.md)
   leader_changed?: boolean; // cambió el primer lugar en las últimas 24 horas
-  is_new?: boolean; // ranking de menos de 7 días
+  is_new?: boolean; // tema de menos de 7 días
 };
 
-export type Trends = { days: number; since?: string; rankings: Trend[] };
+export type Trends = { days: number; since?: string; topics: Trend[] };
 
 export type SearchPlace = {
-  community: string;
-  ranking: string;
+  galaxy: string;
+  topic: string;
   title: string;
   position: number | null;
   rank?: number | null; // lugar que se muestra: con los mismos votos, el mismo
   votes: number | null;
 };
 
-export type SearchRanking = {
-  community: string;
-  community_name?: string;
-  ranking: string;
+export type SearchTopic = {
+  galaxy: string;
+  galaxy_name?: string;
+  topic: string;
   title: string;
   status?: string;
   dimension?: string | null;
   dimension_name?: string | null;
   region?: string | null; // si es de una región (lib/regiones.ts)
   region_name?: string | null;
-  group?: string | null; // si es un hermano por región: el ranking que los agrupa
   is_group?: boolean; // agrupa a sus hermanos por región
 };
 
 export type SearchResult = {
   query: string;
-  rankings: SearchRanking[];
-  candidates: { kind: string; kind_name?: string; slug: string; name: string; rankings: SearchPlace[] }[];
-  nodes: { kind: string; kind_name?: string; slug: string; name: string; rankings: number }[];
+  topics: SearchTopic[];
+  candidates: { kind: string; kind_name?: string; slug: string; name: string; topics: SearchPlace[] }[];
+  nodes: { kind: string; kind_name?: string; slug: string; name: string; topics: number }[];
 };
 
 export type NetworkNode = { id: string; kind: string; slug: string; name: string };
-export type NetworkRanking = { id: string; community: string; slug: string; title: string; status: string };
+export type NetworkTopic = { id: string; galaxy: string; slug: string; title: string; status: string };
 export type NetworkEdge = { type: string; source: string; target: string };
-export type Network = { nodes: NetworkNode[]; rankings: NetworkRanking[]; edges: NetworkEdge[] };
+export type Network = { nodes: NetworkNode[]; topics: NetworkTopic[]; edges: NetworkEdge[] };
 
 export type Paradigm = {
   provisional: boolean;
   season_months: number;
   first_season_starts_at: string;
   move_cooldown_seconds: number;
-  new_member_round: { when: string; nomination_days: number; curation_days?: number };
+  new_member_round: { when: string; proposal_days: number; curation_days?: number };
   cost_formula: string;
   max_paid_votes?: number;
   candidate_price_scale?: number | null; // freno por candidato para las temporadas que se abran
@@ -213,8 +210,8 @@ export type Config = {
 export type TimelineVote = {
   close_time: number;
   chain?: string;
-  community: string;
-  ranking: string;
+  galaxy: string;
+  topic: string;
   candidate: string;
   /** null: su dueño oculta sus votos (docs/VOTO_OCULTO.md). */
   wallet?: string | null;
@@ -223,23 +220,23 @@ export type TimelineVote = {
   in_force?: boolean; // false: voto gratis que después se movió a otro candidato
 };
 
-// ---- Portada: el ranking general de temas ----
+// ---- Portada: el Gran Ranking ----
 
-/** El ranking de un tema que la portada muestra junto a él: el más votado. */
-export type TopicInfo = {
-  community: string;
-  ranking: string;
+/** El tema de un tema que la portada muestra junto a él: el más votado. */
+export type CategoryInfo = {
+  galaxy: string;
+  topic: string;
   title: string;
   votes: number;
-  rankings: number; // cuántos rankings tiene el tema
+  topics: number; // cuántos temas tiene el tema
   leader: { candidate: string; name?: string; votes: number } | null;
 };
 
-export type HomeRow = RankingRow & { topic?: TopicInfo | null };
+export type HomeRow = RankingRow & { category?: CategoryInfo | null };
 
 export type Home = {
-  community: string;
-  ranking: string | null; // null: el catálogo aún no tiene ranking general
+  galaxy: string;
+  topic: string | null; // null: el catálogo aún no tiene Gran Ranking
   title?: string;
   description?: string;
   season?: number | null;
@@ -247,7 +244,7 @@ export type Home = {
   season_ends_at?: string | null;
   rows: HomeRow[];
   total_votes?: number;
-  last_vote?: number | null; // último voto en el ranking general (segundos Unix)
+  last_vote?: number | null; // último voto en el Gran Ranking (segundos Unix)
   votes_last_10m?: number;
   site_last_vote?: number | null; // último voto en cualquier ranking
   farewell_hours?: number; // cuánto dura la cuenta atrás de despedida
@@ -266,13 +263,13 @@ export type Loaded<T> = { data: T; demo: boolean };
 
 // ---- El histórico: las votaciones que ya terminaron (docs/HISTORICO.md) ----
 
-/** El resultado final de un ranking en una temporada, tal como se guardó al cerrar. */
+/** El resultado final de un tema en una temporada, tal como se guardó al cerrar. */
 export type PastResult = {
   i18n?: MarcasDeTraduccion;
   lang_of?: Partial<Record<string, string>>;
-  community: string;
-  community_name?: string;
-  ranking: string;
+  galaxy: string;
+  galaxy_name?: string;
+  topic: string;
   title: string;
   status: string;
   region?: string | null;
@@ -300,11 +297,11 @@ export type PastRow = {
   tied?: boolean;
 };
 
-export type ArchivedRanking = {
+export type ArchivedTopic = {
   lang_of?: Partial<Record<string, string>>;
-  community: string;
-  community_name?: string;
-  ranking: string;
+  galaxy: string;
+  galaxy_name?: string;
+  topic: string;
   title: string;
   archived_at: string;
   region?: string | null;
@@ -315,14 +312,14 @@ export type ArchivedRanking = {
 
 export type PastVotes = {
   /** Las temporadas con resultados, la más nueva primero. `period` es el día en que empezó. */
-  periods: { period: string; number: number; starts_at: string; ends_at: string; rankings: number; votes: number }[];
-  /** La que se está viendo; null si no hay ninguna o si se ve un solo ranking. */
+  periods: { period: string; number: number; starts_at: string; ends_at: string; topics: number; votes: number }[];
+  /** La que se está viendo; null si no hay ninguna o si se ve un solo tema. */
   period: string | null;
-  running: { number: number; starts_at: string; ends_at: string; rankings: number; votes: number } | null;
-  communities: { community: string; community_name?: string; rankings: number }[];
+  running: { number: number; starts_at: string; ends_at: string; topics: number; votes: number } | null;
+  galaxies: { galaxy: string; galaxy_name?: string; topics: number }[];
   results: PastResult[];
   total: number;
   limit: number;
   offset: number;
-  archived: ArchivedRanking[];
+  archived: ArchivedTopic[];
 };

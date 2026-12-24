@@ -5,11 +5,11 @@ import { NODOS, TEMAS } from "./pruebas/catalogos.ts";
 import { tramos } from "./mapaDeCinta.ts";
 import { enFila, hayVotos, MINIMO, MUESTRA, muestraGrande, pruebaDe, vestir } from "./todos.ts";
 
-const r = (ranking: string, votos: Record<string, number>, community = "c") =>
-  ({ community, ranking, candidates: Object.entries(votos).map(([candidate, votes]) => ({ candidate, votes })) });
+const r = (topic: string, votos: Record<string, number>, galaxy = "c") =>
+  ({ galaxy, topic, candidates: Object.entries(votos).map(([candidate, votes]) => ({ candidate, votes })) });
 const orden = (p: { candidate: string; lugar: number | null }[]) => p.map((x) => `${x.candidate}:${x.lugar}`);
 
-test("ordena por la parte de los votos de su propio ranking, no por el número de votos", () => {
+test("ordena por la parte de los votos de su propio tema, no por el número de votos", () => {
   // En el grande, 60 de 200 es 30 %; en el chico, 6 de 10 es 60 %.
   const fila = enFila([r("grande", { a: 60, b: 140 }), r("chico", { c: 6, d: 4 })]);
   assert.deepEqual(orden(fila), ["b:1", "c:2", "d:3", "a:4"]);
@@ -21,7 +21,7 @@ test("la misma parte comparte lugar, aunque una división no lo diría igual; an
   assert.deepEqual(orden(fila), ["f:1", "d:2", "b:2", "c:4", "a:4", "e:6"]);
 });
 
-test("sin votos van al final, sin lugar; un ranking vacío no divide entre cero", () => {
+test("sin votos van al final, sin lugar; un tema vacío no divide entre cero", () => {
   const fila = enFila([r("x", { a: 0, b: 0 }), r("y", { c: 0, d: 10 })]);
   assert.deepEqual(orden(fila), ["d:1", "a:null", "b:null", "c:null"]);
   assert.deepEqual(enFila([]), []);
@@ -29,7 +29,7 @@ test("sin votos van al final, sin lugar; un ranking vacío no divide entre cero"
   assert.equal(hayVotos([r("x", { a: 1 })]), true);
 });
 
-test("un ranking con menos de 10 votos no da lugar: el único voto no llega al podio", () => {
+test("un tema con menos de 10 votos no da lugar: el único voto no llega al podio", () => {
   assert.equal(MINIMO, 10);
   const fila = enFila([r("uno", { solo: 1, nadie: 0 }), r("nueve", { a: 9 }), r("diez", { b: 6, c: 4 }), r("grande", { d: 30, e: 70 })]);
   // Primero los que tienen lugar, luego los que esperan, al final los que no tienen votos.
@@ -44,7 +44,7 @@ test("con los pocos votos de un sitio que empieza, nadie toma lugar y no hay pod
   assert.deepEqual(tramos(fila).map((t) => [t.tipo, t.cuantas, t.montones.length]), [["espera", 2, 2], ["sinVotos", 3, 1]]);
 });
 
-test("quien compite en dos rankings sale una vez por cada uno, y no toca lo que recibe", () => {
+test("quien compite en dos temas sale una vez por cada uno, y no toca lo que recibe", () => {
   const datos = [r("x", { mango: 3, uva: 1 }), r("y", { mango: 1, sol: 1 })];
   const copia = structuredClone(datos);
   const fila = enFila(datos);
@@ -55,8 +55,8 @@ test("quien compite en dos rankings sale una vez por cada uno, y no toca lo que 
 
 test("la muestra sale de los catálogos fundadores, con su dibujo propio, y conserva sus votos al traducirse", () => {
   for (const m of MUESTRA) {
-    const real = TEMAS.find((x) => x.galaxy === m.community && x.slug === m.ranking);
-    assert.ok(real, `${m.community}/${m.ranking} no está en un catálogo`);
+    const real = TEMAS.find((x) => x.galaxy === m.galaxy && x.slug === m.topic);
+    assert.ok(real, `${m.galaxy}/${m.topic} no está en un catálogo`);
     assert.equal(m.title, real.title);
     const compiten = new Set(real.candidates);
     for (const c of m.candidates) {
@@ -65,8 +65,8 @@ test("la muestra sale de los catálogos fundadores, con su dibujo propio, y cons
       assert.ok(imagenDe(c.candidate), `${c.candidate} sin dibujo`);
     }
   }
-  const es = vestir(MUESTRA, [{ community: "flavors", ranking: "best-fruit", title: "¿Cuál es la mejor fruta?", nombres: { strawberry: "Fresa" } }]);
-  const fruta = es.find((x) => x.ranking === "best-fruit")!;
+  const es = vestir(MUESTRA, [{ galaxy: "flavors", topic: "best-fruit", title: "¿Cuál es la mejor fruta?", nombres: { strawberry: "Fresa" } }]);
+  const fruta = es.find((x) => x.topic === "best-fruit")!;
   assert.equal(fruta.title, "¿Cuál es la mejor fruta?");
   assert.deepEqual(fruta.candidates.slice(0, 2).map((c) => [c.name, c.votes]), [["Mango", 34], ["Fresa", 21]]);
   assert.equal(enFila(es)[0].id, enFila(MUESTRA)[0].id);

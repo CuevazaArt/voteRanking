@@ -25,7 +25,7 @@ const indiceDe = (key: string) => {
 export const colorFor = (key: string) => PALETTE[indiceDe(key)];
 
 /**
- * Colores de un ranking entero, para que dos candidatos cercanos no se pinten
+ * Colores de un tema entero, para que dos candidatos cercanos no se pinten
  * igual. Recibe los candidatos en el orden en que se muestran (el 1º primero).
  * Cada uno conserva su color de siempre (colorFor) mientras no choque con
  * alguno de los anteriores a él dentro de una ventana del tamaño de la paleta;
@@ -33,7 +33,7 @@ export const colorFor = (key: string) => PALETTE[indiceDe(key)];
  * lugares seguidos lleva diez colores distintos, y con más de diez candidatos
  * los colores solo se repiten entre candidatos lejanos.
  */
-export const coloresDeRanking = (keys: readonly string[]): Record<string, string> => {
+export const coloresDeTema = (keys: readonly string[]): Record<string, string> => {
   const colores: Record<string, string> = {};
   const recientes: number[] = [];
   for (const key of keys) {
@@ -49,6 +49,6 @@ export const coloresDeRanking = (keys: readonly string[]): Record<string, string
   return colores;
 };
 
-/** El color de un candidato con los de su ranking, o el de siempre si no está. */
+/** El color de un candidato con los de su tema, o el de siempre si no está. */
 export const colorEn = (colores: Record<string, string> | undefined, key: string) =>
   colores?.[key] ?? colorFor(key);

@@ -1,4 +1,4 @@
-// Pruebas de la vista previa del enlace de un ranking (docs/COMPARTIR.md).
+// Pruebas de la vista previa del enlace de un tema (docs/COMPARTIR.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { IMAGENES } from "./imagenes.ts";

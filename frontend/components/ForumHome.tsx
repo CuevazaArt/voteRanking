@@ -18,15 +18,15 @@ import { pretty } from "@/lib/explorer";
 import { checkLength, LIMITS, type Candidato, type ThreadKind, type ThreadSummary } from "@/lib/forum";
 import { medir } from "@/components/Medicion";
 
-// Los comentarios de cada ranking salen con una sola tarjeta, que lleva a su página (docs/COMENTARIOS.md).
-const FILTERS: (ThreadKind | "")[] = ["", "discussion", "comments", "nomination", "ranking_proposal"];
+// Los comentarios de cada tema salen con una sola tarjeta, que lleva a su página (docs/COMENTARIOS.md).
+const FILTERS: (ThreadKind | "")[] = ["", "discussion", "comments", "proposal", "topic_proposal"];
 const POR_PAGINA = 24;
 
-/** El ranking del que se quiere conversar, cuando se llega al foro desde su página. */
-export type Sobre = { community: string; ranking: string; title: string; candidates?: Candidato[] };
+/** El tema del que se quiere conversar, cuando se llega al foro desde su página. */
+export type Sobre = { galaxy: string; topic: string; title: string; candidates?: Candidato[] };
 
 // La portada del foro: los hilos como tarjetas, con filtros, orden y un
-// formulario para abrir uno. Con `sobre`, solo los hilos de ese ranking, y el
+// formulario para abrir uno. Con `sobre`, solo los hilos de ese tema, y el
 // hilo nuevo queda ligado a él.
 export default function ForumHome({ sobre }: { sobre?: Sobre }) {
   const { member, available } = useForum();
@@ -59,11 +59,11 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
     if (offset) query.set("offset", String(offset));
     if (kind) query.set("kind", kind);
     if (sobre) {
-      query.set("community", sobre.community);
-      query.set("ranking", sobre.ranking);
-    } else if (tema) query.set("community", tema);
+      query.set("galaxy", sobre.galaxy);
+      query.set("topic", sobre.topic);
+    } else if (tema) query.set("galaxy", tema);
     return forumApi<ThreadSummary[]>(`threads?${query}`);
-  }, [kind, orden, tema, espera, idioma, sobre?.community, sobre?.ranking]);
+  }, [kind, orden, tema, espera, idioma, sobre?.galaxy, sobre?.topic]);
 
   const load = useCallback(async () => {
     const mio = ++pedido.current;
@@ -89,7 +89,7 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
     try { setVisitas(leerVisitas(localStorage.getItem(CLAVE_DE_VISITAS))); } catch { /* sin almacenamiento, sin marcas */ }
   }, []);
   // Lo que quedó a medias en otra visita se encuentra abierto.
-  const clave = sobre ? `abrir:${sobre.community}/${sobre.ranking}` : "abrir";
+  const clave = sobre ? `abrir:${sobre.galaxy}/${sobre.topic}` : "abrir";
   useEffect(() => { if (hayBorrador(clave)) setEscribiendo(true); }, [clave]);
 
   async function mas() {
@@ -112,7 +112,7 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
   }
 
   // El lector ya filtra por tema y ordena; uno anterior no, y aquí se completa.
-  const visibles = threads && ordenarHilos(threads.filter((h) => !tema || h.ranking?.community === tema), orden);
+  const visibles = threads && ordenarHilos(threads.filter((h) => !tema || h.topic?.galaxy === tema), orden);
   const filtrado = Boolean(kind || tema || espera);
   const duelo = useDuelo();
   const fijados = sobre ? [] : [duelo?.current, duelo?.last].filter((d) => d != null);
@@ -136,7 +136,7 @@ export default function ForumHome({ sobre }: { sobre?: Sobre }) {
       {sobre && (
         <p className="talk-about">
           <Rico frase={p.sobre} con={{
-            ranking: <Enlace href={`/r/${encodeURIComponent(sobre.community)}/${encodeURIComponent(sobre.ranking)}`}>{sobre.title}</Enlace>,
+            topic: <Enlace href={`/r/${encodeURIComponent(sobre.galaxy)}/${encodeURIComponent(sobre.topic)}`}>{sobre.title}</Enlace>,
           }} />{" "}
           <Enlace href="/forum">{p.todo}</Enlace>
         </p>
@@ -225,8 +225,8 @@ function NewThread({ onCreated, sobre, clave }: { onCreated: () => void; sobre?:
   const arte = useFanArt(() => setProblem(""));
 
   async function publicar(texto: { title: string; text: string }): Promise<number> {
-    // Una conversación abierta desde un ranking queda ligada a él; una propuesta de ranking nuevo, no.
-    const liga = sobre && kind === "discussion" ? { community: sobre.community, ranking: sobre.ranking, ...(favorito && { backs: favorito }) } : {};
+    // Una conversación abierta desde un tema queda ligada a él; una propuesta de tema nuevo, no.
+    const liga = sobre && kind === "discussion" ? { galaxy: sobre.galaxy, topic: sobre.topic, ...(favorito && { backs: favorito }) } : {};
     const thread = await forumApi<{ id: number; posts: { id: number }[] }>("threads", {
       method: "POST", body: { kind, title: texto.title, body: texto.text, lang: idioma, ...liga },
     });
@@ -236,8 +236,8 @@ function NewThread({ onCreated, sobre, clave }: { onCreated: () => void; sobre?:
     onCreated();
     return thread.id;
   }
-  const asistente = useAsistente({ kind: "ranking", escrito: { title, text: body }, publicar, campo: "hilo-titulo" });
-  const conAsistente = asistente.encendido && kind === "ranking_proposal";
+  const asistente = useAsistente({ kind: "topic", escrito: { title, text: body }, publicar, campo: "hilo-titulo" });
+  const conAsistente = asistente.encendido && kind === "topic_proposal";
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -266,15 +266,15 @@ function NewThread({ onCreated, sobre, clave }: { onCreated: () => void; sobre?:
           <legend>{t.que}</legend>
           <label className="check"><input type="radio" name="kind" checked={kind === "discussion"}
                  onChange={() => borrador.cambiar({ tipo: "discussion" })} /> {t.conversacion}</label>
-          <label className="check"><input type="radio" name="kind" checked={kind === "ranking_proposal"}
-                 onChange={() => borrador.cambiar({ tipo: "ranking_proposal" })} /> {t.propuesta}</label>
+          <label className="check"><input type="radio" name="kind" checked={kind === "topic_proposal"}
+                 onChange={() => borrador.cambiar({ tipo: "topic_proposal" })} /> {t.propuesta}</label>
         </fieldset>
         <label htmlFor="hilo-titulo">{t.campoTitulo}</label>
         <input id="hilo-titulo" value={title} maxLength={LIMITS.title[1]} onChange={(e) => borrador.cambiar({ titulo: e.target.value })}
-               placeholder={kind === "ranking_proposal" ? t.ejemplo : ""} />
+               placeholder={kind === "topic_proposal" ? t.ejemplo : ""} />
         <label htmlFor="hilo-mensaje">{t.campoMensaje}</label>
         <textarea id="hilo-mensaje" rows={5} value={body} maxLength={LIMITS.body[1]} onChange={(e) => borrador.cambiar({ texto: e.target.value })} />
-        {kind === "ranking_proposal" && (
+        {kind === "topic_proposal" && (
           <p className="note">{t.nota}</p>
         )}
         {sobre && kind === "discussion" && (

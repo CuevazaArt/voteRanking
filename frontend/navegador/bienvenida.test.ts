@@ -201,7 +201,7 @@ test("sin wallet, tocar Vote guarda la elección y dice que todavía no cuenta",
     const guardado = await p.evaluate(() => JSON.parse(localStorage.getItem("vr-eleccion") ?? "[]"));
     assert.equal(guardado.length, 1);
     assert.equal(guardado[0].name, nombre);
-    assert.equal(guardado[0].ranking, "most-powerful");
+    assert.equal(guardado[0].topic, "most-powerful");
 
     // La portada y la guía la recuerdan, con el camino de vuelta.
     await p.goto(`${SITIO}/en`, { waitUntil: "networkidle" });

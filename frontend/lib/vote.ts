@@ -190,7 +190,7 @@ export function voteChoices(status: WalletStatus, candidate: string, nowSeconds:
 }
 
 /**
- * Lo que un fan debe saber de su voto en este ranking antes de pagar nada: si
+ * Lo que un fan debe saber de su voto en este tema antes de pagar nada: si
  * ya lo usó, con quién está y cuántos segundos faltan para poder moverlo.
  */
 export type EstadoDelVoto =
@@ -222,9 +222,9 @@ export function celebrationPower(verdict: Pick<VoteVerdict, "kind" | "vote_numbe
 
 /** Los motivos por los que el lector no cuenta un pago como voto. */
 export const REJECTIONS = [
-  "unknown_ranking", "no_season", "unknown_candidate", "not_yet_member", "retired_candidate",
-  "underpaid", "same_candidate", "cooldown", "paid_cap", "archived_ranking",
-  "payment_failed", "grouping_ranking", "sanctioned_wallet",
+  "unknown_topic", "no_season", "unknown_candidate", "not_yet_member", "retired_candidate",
+  "underpaid", "same_candidate", "cooldown", "paid_cap", "archived_topic",
+  "payment_failed", "grouping_topic", "sanctioned_wallet",
 ] as const;
 
 /** Por qué un pago no contó, en palabras para el fan (`voto.rechazos` del diccionario). */
