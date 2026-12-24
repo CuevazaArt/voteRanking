@@ -83,10 +83,11 @@ def ts(text: str) -> int:
     return int(datetime.fromisoformat(text).replace(tzinfo=timezone.utc).timestamp())
 
 
+# `community` solo ayuda a leer la prueba: la nota nombra el tema y el candidato, no la galaxia.
 def vote(tx, wallet, candidate, at, amount=1, *, move=False, ranking="most-powerful",
          community="wizards", chain="xrpl-testnet", block=None, index=0) -> ChainVote:
     when = ts(at) if isinstance(at, str) else at
-    memo = VoteMemo(community, ranking, candidate, move=move, version=1 if move else 0)
+    memo = VoteMemo(ranking, candidate, move=move)
     return ChainVote(chain, tx, block if block is not None else when // 4, when, wallet, memo, amount, index)
 
 

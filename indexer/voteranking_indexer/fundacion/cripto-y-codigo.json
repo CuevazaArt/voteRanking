@@ -4294,7 +4294,7 @@
  "rankings": [
   {
    "community": "languages",
-   "slug": "best",
+   "slug": "best-programming-language",
    "title": "What is the best programming language?",
    "description": "The trade's longest-running argument finally gets a scoreboard. Vote for the language you'd defend long after dessert.",
    "anchor": "programming-languages",
@@ -4344,12 +4344,12 @@
   },
   {
    "community": "languages",
-   "slug": "most-elegant",
+   "slug": "most-elegant-language",
    "title": "What is the most elegant language?",
    "description": "Saying much with little. Crown the language whose code looks most beautifully written, even if it isn't the one you use every day.",
    "anchor": "programming-languages",
    "dimension": "elegance",
-   "general": "best",
+   "general": "best-programming-language",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4396,12 +4396,12 @@
   },
   {
    "community": "languages",
-   "slug": "fastest",
+   "slug": "fastest-language",
    "title": "What is the fastest language?",
    "description": "When every millisecond counts. Vote for the language that runs fastest once it hits its stride.",
    "anchor": "programming-languages",
    "dimension": "execution-speed",
-   "general": "best",
+   "general": "best-programming-language",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4448,12 +4448,12 @@
   },
   {
    "community": "languages",
-   "slug": "most-readable",
+   "slug": "most-readable-language",
    "title": "What is the most readable language?",
    "description": "Code gets written once and read for years. Vote for the language you understand at first glance.",
    "anchor": "programming-languages",
    "dimension": "readability",
-   "general": "best",
+   "general": "best-programming-language",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"
@@ -4500,12 +4500,12 @@
   },
   {
    "community": "languages",
-   "slug": "most-dreaded",
+   "slug": "most-dreaded-language",
    "title": "What is the most dreaded language?",
    "description": "The one that steals your sleep, the one nobody wants to inherit. Vote for the language that inspires the most respect, or the most fear.",
    "anchor": "programming-languages",
    "dimension": "dread",
-   "general": "best",
+   "general": "best-programming-language",
    "status": "voting",
    "season_plan": {
     "first_starts_at": "2026-12-01T00:00:00Z"

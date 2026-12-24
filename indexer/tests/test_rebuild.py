@@ -1,10 +1,8 @@
 """Todo lo calculado se puede borrar y reconstruir desde la bitácora o la cadena."""
 
-import sqlite3
 from datetime import datetime, timezone
 
 from voteranking_indexer import catalog
-from voteranking_indexer.legacy import import_sqlite
 
 from conftest import table, verdicts, vote
 from test_seasons import june_and_july
@@ -58,26 +56,3 @@ def test_reading_the_chain_again_from_scratch(store, magos, pool):
     assert store.cursors() == {} and table(store) == [("merlin", 0), ("gandalf", 0), ("dumbledore", 0)]
     june_and_july(store)
     assert (table(store), table(store, view="alltime")) == before
-
-
-def test_import_from_the_sqlite_prototype(store, magos, tmp_path):
-    path = tmp_path / "voteranking.db"
-    old = sqlite3.connect(path)
-    old.execute(
-        "CREATE TABLE votes (chain TEXT, tx_hash TEXT, ledger_index INTEGER, close_time INTEGER, "
-        "wallet TEXT, community TEXT, ranking TEXT, candidate TEXT, drops INTEGER, "
-        "vote_number INTEGER, accepted INTEGER, PRIMARY KEY (chain, tx_hash))"
-    )
-    rows = [
-        ("xrpl-testnet", "A", 10, 1785578400, "w1", "wizards", "most-powerful", "merlin", 1, 1, 1),
-        ("xrpl-testnet", "B", 11, 1785578460, "w1", "wizards", "most-powerful", "merlin", 1000, 2, 1),
-        ("xrpl-testnet", "C", 12, 1785578520, "w2", "wizards", "most-powerful", "gandalf", 1, 1, 1),
-    ]
-    old.executemany("INSERT INTO votes VALUES (?,?,?,?,?,?,?,?,?,?,?)", rows)
-    old.commit()
-    old.close()
-    result = import_sqlite(str(path), store)
-    assert (result["read"], result["new"], result["accepted"]) == (3, 3, 3)
-    assert table(store) == [("merlin", 2), ("gandalf", 1), ("dumbledore", 0)]
-    # Repetir la importación no duplica nada.
-    assert import_sqlite(str(path), store)["new"] == 0

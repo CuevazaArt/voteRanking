@@ -32,6 +32,7 @@ from . import engine, housekeeping, paradigma
 from .chains import ChainVote
 from .cost import paid_vote_cost_drops
 from .engine import Rules
+from .memo import VERSION as MEMO_VERSION
 
 # Margen para dar por leída la cadena hasta cierta hora antes de cerrar una
 # temporada: los últimos bloques pueden tardar un poco en llegar.
@@ -199,13 +200,13 @@ class Store:
             ).fetchone()
         row = conn.execute(
             "INSERT INTO chain_votes (chain, tx_hash, block, tx_index, close_time, wallet_id, amount, "
-            "memo_version, community, ranking, candidate, memo, tx_result) "
-            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+            "memo_version, ranking, candidate, memo, tx_result) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
             "ON CONFLICT (chain, tx_hash) DO NOTHING "
-            "RETURNING chain, tx_hash, close_time, wallet_id, amount, community, ranking, candidate, memo, "
+            "RETURNING chain, tx_hash, close_time, wallet_id, amount, ranking, candidate, memo, "
             "tx_result",
             (vote.chain, vote.tx_hash, vote.block, vote.index, at, wallet["id"], vote.amount,
-             vote.memo.version, vote.memo.community, vote.memo.ranking, vote.memo.candidate,
+             MEMO_VERSION, vote.memo.ranking, vote.memo.candidate,
              Jsonb(vote.memo.as_json()), vote.result),
         ).fetchone()
         if row is None:
@@ -664,7 +665,7 @@ class Store:
         with self.pool.connection() as conn:
             row = conn.execute(
                 "SELECT v.accepted, v.reason, v.kind, v.vote_number, v.cost, v.cast_at, "
-                "       v.moved_from_tx IS NOT NULL AS moved, cv.amount, cv.community, cv.ranking, "
+                "       v.moved_from_tx IS NOT NULL AS moved, cv.amount, tc.slug AS community, cv.ranking, "
                 f"       cv.candidate, {VISIBLE_WALLET} AS wallet, s.number AS season, "
                 "       st.position, st.votes AS candidate_votes, pn.slug AS moved_from, "
                 # El lugar que se muestra: con los mismos votos, el mismo (1, 1, 3).
@@ -673,6 +674,8 @@ class Store:
                 "FROM chain_votes cv "
                 "JOIN votes v ON v.chain = cv.chain AND v.tx_hash = cv.tx_hash "
                 "JOIN wallets w ON w.id = cv.wallet_id "
+                # La nota no dice la galaxia: es la del tema, si existe.
+                "LEFT JOIN rankings tr ON tr.id = v.ranking_id LEFT JOIN nodes tc ON tc.id = tr.community_id "
                 "LEFT JOIN seasons s ON s.id = v.season_id "
                 "LEFT JOIN standings st ON st.season_id = v.season_id AND st.candidate_id = v.candidate_id "
                 "LEFT JOIN votes pv ON pv.chain = v.chain AND pv.tx_hash = v.moved_from_tx "

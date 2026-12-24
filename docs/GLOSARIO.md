@@ -57,13 +57,13 @@ Las palabras en japonés, coreano, portugués y alemán son borradores sin revis
 
 ## 5. Las mismas cosas en el código
 
-Solo cambiaron los textos. Las direcciones, los identificadores y las notas de los votos siguen igual, porque ya están escritos en la cadena. Por eso el código y los documentos anteriores usan otros nombres:
+Solo cambiaron los textos: las direcciones y los identificadores siguen igual. Por eso el código y los documentos anteriores usan otros nombres:
 
 | Lo que lee el fan | En el código y la base |
 | --- | --- |
-| Tema | `ranking`, tabla `rankings`; `r` en la nota del voto |
+| Tema | `ranking`, tabla `rankings`; `t` en la nota del voto |
 | Categoría | nodo `categoria`; `topic` en `GET /home` y "tema" en los documentos anteriores |
-| Galaxia | nodo `comunidad`, `community`; `c` en la nota del voto |
+| Galaxia | nodo `comunidad`, `community`; no va en la nota del voto |
 | Gran Ranking | `grand-ranking`, "ranking general" |
 | Tema principal | `general` |
 | Postulado a candidato | `nomination` |

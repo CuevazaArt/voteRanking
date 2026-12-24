@@ -238,13 +238,14 @@ def add_ranking(conn: Connection, community: str, slug: str, title: str, *,
         "WHERE c.slug = %s AND r.slug = %s",
         (community, slug),
     ).fetchone()
-    rid = conn.execute(
+    row = conn.execute(
         "INSERT INTO rankings (community_id, slug, title, description, anchor_node_id, "
         "dimension_id, general_ranking_id, status, move_cooldown_seconds, cost_unit, "
         "region_id, group_ranking_id, lang) "
         "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
-        "ON CONFLICT (community_id, slug) DO UPDATE SET title = EXCLUDED.title, "
-        "description = EXCLUDED.description, status = EXCLUDED.status, lang = EXCLUDED.lang RETURNING id",
+        "ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, "
+        "description = EXCLUDED.description, status = EXCLUDED.status, lang = EXCLUDED.lang "
+        "WHERE rankings.community_id = EXCLUDED.community_id RETURNING id",
         (
             _node_id(conn, community), slug, title, description,
             _node_id(conn, anchor or community),
@@ -255,7 +256,10 @@ def add_ranking(conn: Connection, community: str, slug: str, title: str, *,
             ranking_id(conn, community, group) if group else None,
             lang,
         ),
-    ).fetchone()["id"]
+    ).fetchone()
+    if row is None:  # es único en todo el sitio: va solo en la nota del voto (migración 0035)
+        raise ValueError(f"Ya hay un tema {slug!r} en otra galaxia")
+    rid = row["id"]
     if (before is None and status == "archived") or (
             before is not None and (before["status"] == "archived") != (status == "archived")):
         _farewell_general(conn)

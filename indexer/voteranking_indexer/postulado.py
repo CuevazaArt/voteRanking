@@ -202,6 +202,8 @@ def check(data: dict, known_nodes: dict[str, str] | None = None) -> list[str]:
             problems.append(f"{where}: slug inválido")
         if key in rankings:
             problems.append(f"{where}: está repetido")
+        elif any(key[1] == slug for _, slug in rankings):
+            problems.append(f"{where}: otra galaxia ya tiene un tema con ese nombre corto")
         rankings[key] = r
         if kind_of.get(key[0]) != "comunidad":
             problems.append(f"{where}: {key[0]!r} no es una comunidad del catálogo")

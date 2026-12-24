@@ -27,7 +27,7 @@ def forum(pool, magos):
         load(conn, {
             "nodes": [{"kind": "comunidad", "slug": s} for s in ("nature", "science", "flavors", "voteranking", "empty")]
             + [{"kind": "candidato", "slug": "saturn"}],
-            "rankings": [{"community": c, "slug": "best", "title": f"Best of {c}", "status": "consolidated",
+            "rankings": [{"community": c, "slug": f"best-{c}", "title": f"Best of {c}", "status": "consolidated",
                           "joined_at": "2026-05-01T00:00:00Z", "candidates": ["saturn"]}
                          for c in ("nature", "science", "flavors", "voteranking")],
         })

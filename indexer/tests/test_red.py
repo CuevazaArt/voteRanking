@@ -7,6 +7,8 @@ from fastapi.testclient import TestClient
 from voteranking_indexer import catalog
 from voteranking_indexer.api import create_app
 
+from conftest import vote
+
 
 def build(conn):
     for kind, slug in [("comunidad", "drivers"), ("categoria", "formula-1"), ("categoria", "leyendas"),
@@ -105,17 +107,53 @@ def test_no_cycles_in_hierarchies(pool):
         catalog.link(conn, "relacionado-con", "fangio", "senna")
 
 
-def test_slugs_are_permanent(pool):
-    """Los slugs quedan escritos en la cadena con cada voto: no se cambian."""
+def test_slugs_are_permanent_since_their_first_vote(pool, store):
+    """Los nombres cortos del tema y del candidato quedan escritos en la cadena con cada voto."""
+    senna, topic = ("UPDATE nodes SET slug = 'ayrton' WHERE slug = 'senna'",
+                    "UPDATE rankings SET slug = 'el-mejor' WHERE slug = 'mejor'")
     with pool.connection() as conn:
         build(conn)
-    for sql in ("UPDATE nodes SET slug = 'ayrton' WHERE slug = 'senna'",
-                "UPDATE rankings SET slug = 'el-mejor' WHERE slug = 'mejor'"):
+        conn.execute(senna)  # sin votos todavía se pueden corregir
+        conn.execute(topic)
+        conn.execute("UPDATE nodes SET slug = 'senna' WHERE slug = 'ayrton'")
+        conn.execute("UPDATE rankings SET slug = 'mejor' WHERE slug = 'el-mejor'")
+    store.record_vote(vote("A", "w1", "senna", "2026-06-02 12:00", ranking="mejor"))
+    for sql in (senna, topic):
         with pytest.raises(psycopg.errors.RestrictViolation):
             with pool.connection() as conn:
                 conn.execute(sql)
-    with pool.connection() as conn:  # el nombre visible sí se puede corregir
+    with pool.connection() as conn:
+        # El nombre visible sí se puede corregir, y el nombre corto de lo que no va en un voto, también.
         conn.execute("UPDATE nodes SET name = 'Ayrton Senna' WHERE slug = 'senna'")
+        conn.execute("UPDATE nodes SET slug = 'motorsport' WHERE slug = 'drivers'")
+
+
+def test_a_topic_can_move_without_touching_a_vote(pool, store):
+    """La nota no nombra la galaxia: un tema con votos puede mudarse y sus votos siguen contando."""
+    with pool.connection() as conn:
+        topic = build(conn)
+        catalog.add_season(conn, topic, 1, "2026-06-01T00:00:00Z")
+        for kind, slug in [("comunidad", "sports"), ("categoria", "racing")]:
+            catalog.add_node(conn, kind, slug)
+        catalog.link(conn, "pertenece-a", "racing", "sports")
+    store.record_vote(vote("A", "w1", "senna", "2026-06-02 12:00", ranking="mejor"))
+    with pool.connection() as conn:
+        conn.execute("UPDATE rankings r SET community_id = g.id, anchor_node_id = c.id FROM nodes g, nodes c "
+                     "WHERE r.slug = 'mejor' AND g.slug = 'sports' AND c.slug = 'racing'")
+    store.rebuild()
+    assert [(r["candidate"], r["votes"]) for r in store.ranking("sports", "mejor")] == [("senna", 1)]
+    verdict = store.vote_verdict("A")
+    assert (verdict["accepted"], verdict["community"], verdict["ranking"]) == (True, "sports", "mejor")
+
+
+def test_a_short_name_belongs_to_one_topic_in_the_whole_site(pool):
+    with pool.connection() as conn:
+        build(conn)
+        for kind, slug in [("comunidad", "chess"), ("categoria", "openings")]:
+            catalog.add_node(conn, kind, slug)
+    with pytest.raises(ValueError, match="en otra galaxia"):
+        with pool.connection() as conn:
+            catalog.add_ranking(conn, "chess", "mejor", "Which one?", anchor="openings")
 
 
 def test_rankings_hang_from_the_right_kind_of_node(pool):

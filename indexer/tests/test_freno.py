@@ -14,7 +14,7 @@ from voteranking_indexer.cost import candidate_brake_drops, paid_vote_cost_drops
 from voteranking_indexer.engine import Rules
 from voteranking_indexer.store import Store
 
-from conftest import HOUR, load, verdicts, vote
+from conftest import HOUR, verdicts, vote
 
 
 def test_brake_follows_the_table_of_the_proposal():
@@ -172,16 +172,13 @@ def test_migration_gives_the_brake_to_seasons_already_open():
                 if name.startswith("0016"):
                     break
                 conn.execute(sql)
-            load(conn, {
-                "nodes": [{"kind": "comunidad", "slug": "c"}, {"kind": "candidato", "slug": "a"},
-                          {"kind": "candidato", "slug": "b"}],
-                "rankings": [{"community": "c", "slug": "r", "title": "R", "status": "consolidated",
-                              "joined_at": "2026-05-01T00:00:00Z",
-                              "seasons": [{"number": 1, "starts_at": "2026-06-01T00:00:00Z",
-                                           "ends_at": "2099-01-01T00:00:00Z"},
-                                          {"number": 2, "starts_at": "2099-01-01T00:00:00Z"}],
-                              "candidates": ["a", "b"]}],
-            })
+            # A mano: el cargador de hoy ya no entiende una base tan vieja.
+            node = conn.execute("INSERT INTO nodes (kind, slug, name) VALUES ('comunidad', 'c', 'C') "
+                                "RETURNING id").fetchone()["id"]
+            topic = conn.execute("INSERT INTO rankings (community_id, slug, title, anchor_node_id) "
+                                 "VALUES (%s, 'r', 'R', %s) RETURNING id", (node, node)).fetchone()["id"]
+            conn.execute("INSERT INTO seasons (ranking_id, number, starts_at, ends_at) VALUES "
+                         "(%s, 1, '2026-06-01', '2099-01-01'), (%s, 2, '2099-01-01', NULL)", (topic, topic))
             conn.execute("UPDATE seasons SET cost_unit = 1000, move_cooldown_seconds = 60, max_paid_votes = 10, "
                          "rules_fixed_at = now() WHERE number = 1")
             conn.execute(next(sql for name, sql in db.migration_files() if name.startswith("0016")))

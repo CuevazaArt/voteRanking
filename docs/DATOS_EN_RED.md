@@ -24,7 +24,7 @@ La cadena es la fuente de verdad de los votos. El catálogo es la fuente de verd
 - **Una clase agrupa solo por naturaleza** (Planetas, Lenguajes de sistemas). Lo que agrupa por época o por ronda, como los lenguajes veteranos, es una **cohorte**: existe por dentro (`node_kinds.internal`) y no se le enseña al fan. Decidido por Juan el 24 de diciembre de 2026.
 - **Con historia:** una relación no se borra. Cuando termina, se le pone fecha de fin y queda guardada. Así se puede dibujar cómo era la red en cualquier momento.
 - **Sin vueltas en las jerarquías:** la base rechaza un ciclo del tipo "A pertenece a B, B pertenece a A". Las relaciones que no son jerarquía ("relacionado con") sí pueden ir en los dos sentidos.
-- **Los identificadores no cambian:** el nombre corto de un nodo o de un ranking (su *slug*, por ejemplo `mas-poderoso`) queda escrito en la cadena con cada voto, así que la base no deja cambiarlo. El nombre visible ("¿Qué mago es el más poderoso?") sí se puede corregir.
+- **Los identificadores no cambian desde su primer voto:** el nombre corto de un tema y el de un candidato (su *slug*, por ejemplo `most-fascinating-planet`) quedan escritos en la cadena con cada voto, así que desde entonces la base no deja cambiarlos. El de un tema es único en todo el sitio. Los de galaxias, clases y cohortes no viajan en ningún voto. El nombre visible ("¿Qué mago es el más poderoso?") sí se puede corregir.
 
 El bosque (rubro, árboles, ramas, hojas) es una forma de usar esta red, no la única.
 
@@ -69,7 +69,7 @@ Si no, se guarda con el motivo: ranking desconocido, ranking archivado (desde el
 
 ### 4.3 Mover el voto gratis
 
-- Hay que **pedirlo en el memo** (versión 1, con `"a": "m"`). Un segundo voto sin esa marca siempre es un voto pagado, aunque sea por otro candidato. Así nadie mueve su voto por accidente.
+- Hay que **pedirlo en el memo** (con `"a": "m"`). Un segundo voto sin esa marca siempre es un voto pagado, aunque sea por otro candidato. Así nadie mueve su voto por accidente.
 - El voto movido **vale lo mismo**: el candidato anterior baja exactamente lo que el nuevo sube.
 - El voto anterior **no se borra**: deja de estar vigente y queda en la historia, con la referencia al voto que lo reemplazó.
 - Entre un cambio y el siguiente hay un **tiempo de espera**, que corre desde la última vez que el voto se colocó. Hoy son **7 días, provisional** (`VR_MOVE_COOLDOWN_SECONDS`, ver 4.8); se ajustará con la experiencia. Cada ranking puede tener la suya.
@@ -183,7 +183,6 @@ Desde la carpeta `indexer/`, con `DATABASE_URL` puesta:
 | `python -m voteranking_indexer rebuild` | Borra lo calculado y lo recalcula repasando la bitácora. Úsalo después de cambiar el código de una regla o de corregir el catálogo con fechas pasadas. Las reglas con números de cada temporada no se borran: cambiarlas en el entorno no rejuzga temporadas ya abiertas (4.9). |
 | `python -m voteranking_indexer resync` | Olvida también la bitácora, para que el lector vuelva a leer la Testnet desde el inicio. El catálogo no se toca y los resultados de las temporadas cerradas se guardan aparte. Tras un reinicio de la Testnet ya no hace falta correrlo a mano (ver abajo). |
 | `python -m voteranking_indexer seed [archivo.json]` | Carga un catálogo (sin archivo, el de ejemplo) y recalcula. Se puede repetir sin duplicar nada. |
-| `python -m voteranking_indexer import-sqlite voteranking.db` | Trae los votos de un archivo SQLite del prototipo anterior. Solo hace falta si se quiere conservar uno. |
 
 Las pruebas comprueban que leer voto por voto y reconstruir de golpe dan exactamente el mismo resultado.
 

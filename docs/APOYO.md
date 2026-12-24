@@ -22,7 +22,7 @@ Los votos y los apoyos llegan a la misma cuenta del proyecto. Lo que los disting
 
 | Pago | Tipo de nota | Datos |
 |---|---|---|
-| Voto | `voteRanking/v0` o `voteRanking/v1` | comunidad, ranking y candidato |
+| Voto | `voteRanking/v2` | tema y candidato |
 | Apoyo | `voteRanking/apoyo/v0` | `{}` (vacío) |
 
 El lector solo cuenta como voto un pago con nota de voto (`indexer/voteranking_indexer/memo.py`). Un apoyo no suma votos, no gasta el voto gratis y no entra en la bitácora de votos. Hay pruebas de las dos partes: en la web (`frontend/lib/apoyo.test.ts`) y en el lector (`indexer/tests/test_memo.py`, `test_votes.py`).

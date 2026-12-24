@@ -16,7 +16,7 @@ const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
 const PUERTO = 3196;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
-const RANKING = { community: "languages", community_name: "Languages", ranking: "best", title: "What is the best programming language?" };
+const RANKING = { community: "languages", community_name: "Languages", ranking: "best-programming-language", title: "What is the best programming language?" };
 
 const yo = { address: "rFanDePruebaXXXXXXXXXXXXXXXXXXXXXX", role: "fan", muted_until: null, nickname: "Violet Axolotl", votes_hidden: false };
 const lector = { oculto: false, sinRanking: false, pedidos: [] as string[] };
