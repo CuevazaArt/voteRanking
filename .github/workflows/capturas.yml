@@ -1,0 +1,37 @@
+name: Capturas temporales
+on:
+  push:
+    branches: [capturas-temporales-barra]
+permissions:
+  contents: read
+jobs:
+  sitio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: frontend/package.json, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: node --env-file=pruebas.env --test navegador/barra.test.ts navegador/misiones.test.ts navegador/foro.test.ts navegador/momento.test.ts navegador/cinta.test.ts navegador/compartir.test.ts navegador/accesibilidad.test.ts
+        env: { CAPTURAS: /tmp/capturas }
+      - if: always()
+        run: cd /tmp/capturas && tar cf - barra-* mi-pagina-* celular-mis-votos.png celular-voto-confirmado.png | openssl cms -encrypt -binary -aes256 -outform DER "$GITHUB_WORKSPACE/.github/cert.txt" | base64 -w 4000 | sed 's/^/CAP:/'
+  cuenta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: frontend } }
+    env: { NEXT_PUBLIC_XAMAN_API_KEY: 6b0b1c1e-0000-4000-8000-0000000000aa }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: frontend/package.json, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:cuenta
+      - if: always()
+        run: tar cf - capturas/recorrido-* capturas/estado-*mis-votos* | openssl cms -encrypt -binary -aes256 -outform DER ../.github/cert.txt | base64 -w 4000 | sed 's/^/CAP:/'
