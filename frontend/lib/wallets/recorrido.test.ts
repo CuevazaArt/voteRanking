@@ -46,7 +46,7 @@ const p = ponerPagina(async (url, init) => {
   }
   return {
     meta: { uuid, signed: Boolean(s.firmada), resolved: Boolean(s.firmada), cancelled: Boolean(s.cancelada), expired: false, app_opened: Boolean(s.vista) },
-    response: { txid: s.firmada ?? null, hex: s.hex ?? null, dispatched_result: s.red ?? null },
+    response: { txid: s.firmada ?? null, hex: s.hex ?? null, dispatched_result: s.red ?? null, dispatched_to: s.red ? "wss://prueba.example/?clave=secreta" : null },
   };
 });
 Object.assign(globalThis, { jest: {}, MockedWebSocket: class { close() {} send() {} } });
@@ -239,7 +239,8 @@ test("falla: la red pone el pago en la fila, y se dice", async () => {
   // Los detalles que se copian: fases, horas y el pago; nunca la wallet.
   await tocar(hoja(), "Copy details");
   assert.match(copiado, /Payment: TX-\d+/);
-  assert.match(copiado, /9 send: network said terQUEUED/);
+  assert.match(copiado, /9 send: network said terQUEUED \(sent to prueba\.example\)/);
+  assert.doesNotMatch(copiado, /secreta/, "del servidor, solo el nombre");
   assert.match(copiado, /4 session: open/);
   assert.doesNotMatch(copiado, new RegExp(ANA));
 

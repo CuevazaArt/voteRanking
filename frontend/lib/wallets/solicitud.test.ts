@@ -396,4 +396,7 @@ test("lo que no se entiende de Xaman no se toma por firmado ni por cerrado", () 
   assert.equal(leerEstado({ meta: {} }).estado, "abierta");
   assert.equal(leerEstado({ meta: { resolved: true, signed: false } }).estado, "cerrada");
   assert.equal(leerEstado({ meta: { signed: true, expired: true } }).estado, "firmada");
+  const enviada = (dispatched_to: string) => leerEstado({ meta: { signed: true }, response: { dispatched_result: "terQUEUED", dispatched_to } });
+  assert.equal((enviada("wss://prueba.example/ws?k=1") as { servidor?: string }).servidor, "prueba.example");
+  assert.equal("servidor" in enviada("no es una dirección"), false);
 });
