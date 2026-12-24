@@ -693,6 +693,11 @@ html[data-animaciones="pausadas"] *::after {
   padding: 10px 12px; font-size: 0.9rem; color: var(--text);
   background: var(--panel-2); border: 1px solid var(--rosa); border-radius: 12px;
 }
+/* En el celular el botón queda a la izquierda y el aviso se salía de la pantalla. Va abajo,
+   al alcance del pulgar, como la tira del voto. */
+@media (max-width: 700px) {
+  .account-error { position: fixed; z-index: 40; inset: auto 12px 12px; width: auto; max-width: none; }
+}
 .account-sheet, .age-sheet { max-width: 480px; }
 .account-sheet h3 { margin: 0 0 6px; font-size: 1.05rem; }
 .account-head { display: flex; align-items: center; gap: 14px; }
