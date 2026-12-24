@@ -34,14 +34,14 @@ for (const l of ["es", "en"]) {
   const hasta = async (texto, margen = 150) => {
     await p.getByText(texto).first().evaluate((e, m) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - m), margen); await p.waitForTimeout(700);
   };
-  await ir(""); await foto("1-portada");
-  try { await hasta(t.gran); await foto("2-gran-ranking"); } catch (e) { console.log("sin gran ranking", String(e).slice(0, 200)); }
-  await p.evaluate(() => window.scrollBy(0, 760)); await p.waitForTimeout(500); await foto("3-portada-sigue");
-  await ir("/r/science/most-fascinating-planet"); await foto("4-tema");
-  await ir("/r/nature/most-amazing-animal"); await foto("5-tema-con-dimensiones");
-  await ir(`/search?q=${t.busca}`); await foto("6-buscar");
-  await ir("/forum"); await foto("7-sala-del-jurado"); await p.evaluate(() => window.scrollBy(0, 700)); await p.waitForTimeout(500); await foto("8-sala-del-jurado-sigue");
-  await ir("/galaxy"); await foto("9-galaxia");
+  await ir(""); await p.getByRole("button", { name: l === "es" ? "No, gracias" : /^No/ }).first().click(); await p.waitForTimeout(400);
+  const arriba = async (m = 60) => { await p.locator("main h1").first().evaluate((e, m) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - m), m); await p.waitForTimeout(700); };
+  await hasta(t.gran, 170); await foto("1-gran-ranking");
+  await hasta(l === "es" ? "Todos los temas" : "All topics", 60); await foto("2-todos-los-temas");
+  await ir("/r/nature/most-amazing-animal"); await arriba(); await foto("3-tema");
+  await ir(`/search?q=${l === "es" ? "flor" : "flo"}`); await arriba(); await foto("4-buscar");
+  await ir("/forum"); await hasta(l === "es" ? "Conversaciones" : "Conversations", 40); await foto("5-sala-del-jurado");
+  await ir("/galaxy"); await arriba(); await foto("6-galaxia");
   await c.close();
 }
 await nav.close();
