@@ -97,6 +97,7 @@ async function abrir(ruta: string, opciones: BrowserContextOptions, fuera = fals
     const camino = new URL(pedido.url()).pathname.replace("/api/forum/", "");
     if (camino === "me") return route.fulfill({ json: { member: dentro ? yo : null } });
     if (camino === "sign-in/practice") { dentro = true; return route.fulfill({ json: { member: yo } }); }
+    if (camino === "sign-out") { dentro = false; return route.fulfill({ json: { ok: true } }); }
     if (camino === "duel" && extra.duelo) return route.fulfill({ json: extra.duelo });
     if (camino === "account/replies" && extra.respuestas) return route.fulfill({ json: { answers: extra.respuestas } });
     if (camino === "threads" && pedido.method() === "GET") {
@@ -372,6 +373,28 @@ test("la respuesta a un mensaje que quedó a medias se vuelve a abrir, y se pued
     await pagina.locator("#m9 .reply-form").getByRole("button", { name: "Discard it" }).click();
     assert.equal(await campo.inputValue(), "");
     assert.equal(await pagina.evaluate(() => localStorage.getItem("vr-borradores")), null);
+    assert.deepEqual(mandados, []);
+  } finally {
+    await pagina.context().close();
+  }
+});
+
+test("al cerrar sesión se borra lo escrito sin publicar, también en la otra pestaña", async () => {
+  const { pagina, mandados } = await abrir("/en/forum/thread/7", CELULAR);
+  try {
+    const guardado = () => pagina.evaluate(() => localStorage.getItem("vr-borradores"));
+    await pagina.locator("#respuesta").fill("Saturn, because of the rings.");
+    await pagina.locator("#respuesta-favorito").selectOption("saturn");
+    assert.match(await guardado() ?? "", /saturn/);
+    const otra = await pagina.context().newPage();
+    await otra.goto(`${SITIO}/en/forum`, { waitUntil: "networkidle" });
+    await otra.getByRole("button", { name: "Start a thread" }).click();
+    await otra.locator("#hilo-titulo").fill("Coffee or mate?");
+    await otra.locator(".forum-door").getByRole("button", { name: "Sign out" }).click();
+    await otra.waitForFunction(() => (document.querySelector("#hilo-titulo") as HTMLInputElement | null)?.value === "");
+    await pagina.waitForFunction(() => (document.querySelector("#respuesta") as HTMLTextAreaElement | null)?.value === "");
+    assert.equal(await pagina.locator("#respuesta-favorito").inputValue(), "");
+    assert.equal(await guardado(), null);
     assert.deepEqual(mandados, []);
   } finally {
     await pagina.context().close();
