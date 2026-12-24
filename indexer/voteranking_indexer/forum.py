@@ -170,6 +170,9 @@ class ForumRules:
     reporter_min_counted_votes: int = REPORTER_MIN_COUNTED_VOTES
     # La lista fundadora de un ranking necesita al menos estos candidatos.
     min_founding_candidates: int = 2
+    # El aviso de "te contestaron": de cuántos días atrás, y cuántas de una vez.
+    answers_days: int = 14
+    answers_shown: int = 20
 
 
 class ForumError(Exception):
@@ -1210,6 +1213,39 @@ class Forum:
                 conn.execute("DELETE FROM translations WHERE scope = 'forum' AND source_hash = %s "
                              "AND NOT EXISTS (SELECT 1 FROM forum_posts WHERE body = %s AND deleted_at IS NULL)",
                              (hashlib.sha256(old["body"].encode("utf-8")).hexdigest(), old["body"]))
+
+    def answers_to(self, member: dict | None, now: datetime | None = None) -> list[dict]:
+        """Lo que otras personas le contestaron: a un mensaje suyo, o al hilo que
+        abrió. Del más nuevo al más viejo.
+
+        Solo lo que cualquiera puede leer hoy. El lector no apunta qué ya vio
+        cada quien: eso se queda en su navegador (docs/FORO_Y_CICLO.md, sección 12)."""
+        now = _now(now)
+        member = self._require(member)
+        with self.pool.connection() as conn:
+            rows = conn.execute(
+                "SELECT p.id, p.thread_id, p.created_at, p.lang, left(p.body, 280) AS excerpt, m.address AS author, "
+                "t.kind, t.title, p.reply_to IS NOT NULL AS to_post, "
+                "c.slug AS community, r.slug AS ranking, r.title AS ranking_title "
+                "FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id JOIN forum_members m ON m.id = p.author_id "
+                "LEFT JOIN forum_posts mine ON mine.id = p.reply_to "
+                "LEFT JOIN rankings r ON r.id = t.ranking_id LEFT JOIN nodes c ON c.id = r.community_id "
+                "WHERE p.author_id <> %(me)s AND p.created_at > %(since)s AND t.hidden_at IS NULL "
+                f"AND {self._PUBLIC.format(p='p')} AND NOT " + BANNED_SQL.format(c="m.chain", a="m.address") + " "
+                # Al hilo se le contesta sin `reply_to`; en los comentarios de un
+                # ranking, quien escribió el primero no abrió nada.
+                "AND (mine.author_id = %(me)s OR (p.reply_to IS NULL AND t.author_id = %(me)s AND t.kind <> 'comments')) "
+                "ORDER BY p.id DESC LIMIT %(limit)s",
+                {"me": member["id"], "since": now - timedelta(days=self.rules.answers_days),
+                 "limit": self.rules.answers_shown},
+            ).fetchall()
+        return [{
+            "id": r["id"], "thread_id": r["thread_id"], "kind": r["kind"], "title": r["title"], "lang": r["lang"],
+            "created_at": _iso(r["created_at"]), "author": r["author"], "excerpt": r["excerpt"],
+            "to": "post" if r["to_post"] else "thread",
+            "ranking": ({"community": r["community"], "slug": r["ranking"], "title": r["ranking_title"]}
+                        if r["ranking"] else None),
+        } for r in rows]
 
     # ================= Comentarios en cada ranking =================
     # Son los mensajes del hilo 'comments' de cada ranking (migración 0014,
