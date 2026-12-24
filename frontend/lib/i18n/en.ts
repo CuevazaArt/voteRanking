@@ -676,6 +676,8 @@ export const EN: Textos = {
       },
       /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
       recorrido: {
+        /** Los letreros del dibujo; el de en medio es Xaman. */
+        lugares: { pagina: "This page", cadena: "The chain" },
         preparando: "Preparing your vote in Xaman",
         teToca: "Your turn: open Xaman",
         abierto: "It's open in Xaman. Review it and sign.",

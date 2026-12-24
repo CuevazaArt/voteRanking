@@ -1,0 +1,230 @@
+/* El dibujo de en qué va el voto (docs/FASES_DEL_VOTO.md, sección 5): tres
+   lugares (esta página, Xaman y la cadena) y una papeleta que viaja entre ellos.
+   Lo pinta components/EscenaDelVoto.tsx. Cada estado es una pose, [data-e="N"],
+   con el número de lib/fases.ts, y se entiende sola: es la versión quieta, la que
+   queda con la pausa de animaciones de globals.css.
+
+   Solo se animan transform y opacity. Cada pieza gira y crece alrededor de su
+   propio origen, porque va dentro de un <g transform="translate(…)">. */
+
+.escena-voto { display: block; width: 100%; height: auto; overflow: visible; }
+.escena-voto .ev-disco { fill: var(--bg-3); }
+.escena-voto .ev-asiento { fill: var(--bg-2); }
+.escena-voto .ev-pt-b { fill: var(--line-campo); opacity: 0.6; }
+.escena-voto .ev-pt-l { fill: var(--turquesa); opacity: 0; transition: opacity 0.35s ease; }
+.escena-voto .ev-pt { transition: opacity 0.35s ease, transform 0.5s var(--ease); }
+.escena-voto .ev-flecha { fill: var(--cempasuchil); opacity: 0; transition: opacity 0.3s ease; }
+.escena-voto .ev-corte { opacity: 0; }
+.escena-voto .ev-corte rect { fill: var(--rosa); }
+.escena-voto .ev-enlace-ok { opacity: 0; }
+.escena-voto .ev-enlace-ok circle { fill: var(--lima); }
+.escena-voto .ev-palomita { fill: none; stroke: var(--tinta); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.escena-voto .ev-tel { transition: opacity 0.4s ease; }
+.escena-voto .ev-tel-cuerpo { fill: var(--jacaranda); }
+.escena-voto .ev-tel-pantalla { fill: var(--tinta); }
+.escena-voto .ev-tel-bocina { fill: var(--tinta); opacity: 0.5; }
+.escena-voto .ev-aviso-tel { opacity: 0; transition: opacity 0.3s ease; }
+.escena-voto .ev-pastilla { fill: var(--cempasuchil); }
+.escena-voto .ev-aviso-tel .ev-raya { fill: var(--line); }
+.escena-voto .ev-firma-tel { opacity: 0; transition: opacity 0.3s ease 0.5s; }
+.escena-voto .ev-firma-linea { fill: var(--muted); }
+.escena-voto .ev-cursor { fill: var(--cempasuchil); }
+.escena-voto .ev-eslabon { fill: var(--line-campo); }
+.escena-voto .ev-eslabon-union { fill: var(--line-campo); opacity: 0.6; }
+.escena-voto .ev-bloque { fill: var(--tinta); }
+.escena-voto .ev-bloque-ok { fill: var(--lima); opacity: 0; transition: opacity 0.3s ease 0.6s; }
+.escena-voto .ev-renglones { opacity: 0; transition: opacity 0.3s ease 0.5s; }
+.escena-voto .ev-r { fill: var(--turquesa); }
+.escena-voto .ev-r2 { transform: scaleX(0.55); }
+.escena-voto .ev-r3 { transform: scaleX(0); }
+.escena-voto .ev-pago { opacity: 0; transition: opacity 0.3s ease 0.6s; }
+.escena-voto .ev-pago rect { fill: var(--line-campo); }
+.escena-voto .ev-lapiz-pos { transform: translate(1.3px, 8px); opacity: 0; transition: opacity 0.3s ease 0.5s; }
+.escena-voto .ev-lapiz-cuerpo { fill: var(--cempasuchil); }
+.escena-voto .ev-lapiz-goma { fill: var(--rosa); }
+.escena-voto .ev-lapiz-madera { fill: var(--text); }
+.escena-voto .ev-lapiz-punta { fill: var(--tinta); }
+.escena-voto .ev-otra { opacity: 0; transition: opacity 0.4s ease 0.3s; }
+.escena-voto .ev-pap-pos { transform: translate(44px, 50px); transition: transform 0.9s var(--ease); }
+.escena-voto .ev-papel { fill: var(--text); }
+.escena-voto .ev-doblez { fill: #d9c7ac; }
+.escena-voto .ev-banda { fill: var(--cempasuchil); }
+.escena-voto .ev-fila { fill: var(--line-campo); }
+.escena-voto .ev-otra .ev-papel { fill: var(--muted); }
+.escena-voto .ev-fila3 { transition: opacity 0.3s ease; }
+.escena-voto .ev-firma { fill: none; stroke: var(--tinta); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.3s ease; }
+.escena-voto .ev-gris { fill: var(--bg-2); opacity: 0; transition: opacity 0.4s ease 0.4s; }
+.escena-voto .ev-marca { opacity: 0; transition: opacity 0.3s ease; }
+.escena-voto .ev-marca-borde { fill: var(--tinta); }
+.escena-voto .ev-cara-reloj { fill: var(--turquesa); }
+.escena-voto .ev-tarde { fill: var(--tinta); opacity: 0; }
+.escena-voto .ev-aguja rect, .escena-voto .ev-manecilla, .escena-voto .ev-eje { fill: var(--tinta); }
+.escena-voto .ev-cara-vuelta { fill: var(--muted); }
+.escena-voto .ev-cara-otra, .escena-voto .ev-cara-aviso { fill: var(--rosa); }
+.escena-voto .ev-trazo { fill: none; stroke: var(--tinta); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.escena-voto .ev-lleno { fill: var(--tinta); }
+.escena-voto .ev-sello { opacity: 0; transform: rotate(-6deg); }
+.escena-voto .ev-sello .ev-sello-borde { fill: var(--tinta); }
+.escena-voto .ev-sello .ev-sello-cara { fill: var(--cempasuchil); }
+.escena-voto .ev-onda { opacity: 0; }
+.escena-voto .ev-onda circle { fill: none; stroke: var(--lima); stroke-width: 2; }
+.escena-voto .ev-pf { opacity: 0; }
+.escena-voto .ev-cap { fill: var(--muted); font-size: 12px; font-weight: 400; text-anchor: middle; }
+
+/* 1 Cargando: la papeleta espera con un reloj y una luz recorre el camino. */
+.escena-voto[data-e="1"] .ev-m-reloj { opacity: 1; }
+.escena-voto[data-e="1"] .ev-aguja { animation: vr-gira 2.4s linear infinite; }
+.escena-voto[data-e="1"] .ev-pap-bob { animation: vr-flota 1.2s ease-in-out infinite alternate; }
+.escena-voto[data-e="1"] .ev-pt-l { animation: vr-luz 2.4s ease-in-out infinite; }
+.escena-voto[data-e="1"] .ev-p1 .ev-pt-l { animation-delay: 0.15s; }
+.escena-voto[data-e="1"] .ev-p2 .ev-pt-l { animation-delay: 0.3s; }
+.escena-voto[data-e="1"] .ev-p3 .ev-pt-l { animation-delay: 0.45s; }
+.escena-voto[data-e="1"] .ev-q0 .ev-pt-l { animation-delay: 0.75s; }
+.escena-voto[data-e="1"] .ev-q1 .ev-pt-l { animation-delay: 0.9s; }
+.escena-voto[data-e="1"] .ev-q2 .ev-pt-l { animation-delay: 1.05s; }
+.escena-voto[data-e="1"] .ev-c-casa { fill: var(--text); font-weight: 700; }
+
+/* 2 Conectando: los dos lados se acercan y las luces se encuentran en medio. */
+.escena-voto[data-e="2"] .ev-v1 .ev-pt-l { opacity: 0.9; animation: vr-luz 1.2s ease-in-out infinite; }
+.escena-voto[data-e="2"] .ev-p1 .ev-pt-l, .escena-voto[data-e="2"] .ev-p2 .ev-pt-l { animation-delay: 0.2s; }
+.escena-voto[data-e="2"] .ev-pap-bob { animation: vr-acerca-d 1.2s ease-in-out infinite alternate; }
+.escena-voto[data-e="2"] .ev-tel { animation: vr-acerca-i 1.2s ease-in-out infinite alternate; }
+.escena-voto[data-e="2"] .ev-c-tel { fill: var(--text); font-weight: 700; }
+
+/* 3 Te toca a ti: el camino lleva al teléfono, que brinca con un aviso. */
+.escena-voto[data-e="3"] .ev-flecha { opacity: 1; animation: vr-empuja 0.6s ease-in-out infinite alternate; }
+.escena-voto[data-e="3"] .ev-p3 { opacity: 0; }
+.escena-voto[data-e="3"] .ev-v1 .ev-pt-l { animation: vr-luz 1.8s ease-in-out infinite; }
+.escena-voto[data-e="3"] .ev-p1 .ev-pt-l { animation-delay: 0.2s; }
+.escena-voto[data-e="3"] .ev-p2 .ev-pt-l { animation-delay: 0.4s; }
+.escena-voto[data-e="3"] .ev-tel-brinco { animation: vr-brinco 2.4s ease-in-out infinite; }
+.escena-voto[data-e="3"] .ev-aviso-tel { opacity: 1; }
+.escena-voto[data-e="3"] .ev-pastilla { animation: vr-late 1.2s ease-in-out infinite alternate; }
+.escena-voto[data-e="3"] .ev-c-tel { fill: var(--text); font-weight: 700; }
+
+/* 4 Abierto en Xaman: la papeleta ya está en la pantalla; falta la firma. */
+.escena-voto[data-e="4"] .ev-pap-pos { transform: translate(160px, 44px) scale(0.6); }
+.escena-voto[data-e="4"] .ev-firma-tel { opacity: 1; }
+.escena-voto[data-e="4"] .ev-cursor { animation: vr-parpadea 1.2s linear infinite; }
+.escena-voto[data-e="4"] .ev-pap-bob { animation: vr-respira 1.2s ease-in-out infinite alternate; }
+.escena-voto[data-e="4"] .ev-c-tel { fill: var(--text); font-weight: 700; }
+
+/* 5 Conectado: el camino queda encendido y una palomita cae sobre el enlace. */
+.escena-voto[data-e="5"] .ev-v1 .ev-pt-l { fill: var(--lima); opacity: 1; }
+.escena-voto[data-e="5"] .ev-enlace-ok { opacity: 1; animation: vr-brota 0.5s var(--ease) both; }
+.escena-voto[data-e="5"] .ev-pap-bob { animation: vr-choca-d 0.5s ease-out both; }
+.escena-voto[data-e="5"] .ev-tel { animation: vr-choca-i 0.5s ease-out both; }
+.escena-voto[data-e="5"] .ev-c-casa { fill: var(--text); font-weight: 700; }
+
+/* 6 Escribiendo: firmada, la papeleta llega a la cadena y un lápiz escribe renglón a renglón. */
+.escena-voto[data-e="6"] .ev-pap-pos { transform: translate(226px, 52px) scale(0.78); }
+.escena-voto[data-e="6"] .ev-firma { opacity: 1; }
+.escena-voto[data-e="6"] .ev-fila3 { opacity: 0; }
+.escena-voto[data-e="6"] .ev-q2 { opacity: 0; }
+.escena-voto[data-e="6"] .ev-renglones { opacity: 1; }
+.escena-voto[data-e="6"] .ev-r1 { animation: vr-r1 2.4s linear 0.9s infinite backwards; }
+.escena-voto[data-e="6"] .ev-r2 { animation: vr-r2 2.4s linear 0.9s infinite backwards; }
+.escena-voto[data-e="6"] .ev-r3 { animation: vr-r3 2.4s linear 0.9s infinite backwards; }
+.escena-voto[data-e="6"] .ev-lapiz-pos { opacity: 1; animation: vr-lapiz 2.4s linear 0.9s infinite backwards; }
+.escena-voto[data-e="6"] .ev-pap-bob { animation: vr-flota 1.2s ease-in-out infinite alternate; }
+.escena-voto[data-e="6"] .ev-c-cad { fill: var(--text); font-weight: 700; }
+
+/* 7 En la fila: tres papeletas esperan su turno; la tuya es la última. */
+.escena-voto[data-e="7"] .ev-pap-pos { transform: translate(199px, 50px) scale(0.62); }
+.escena-voto[data-e="7"] .ev-firma { opacity: 1; }
+.escena-voto[data-e="7"] .ev-fila3 { opacity: 0; }
+.escena-voto[data-e="7"] .ev-v2 .ev-pt { opacity: 0; }
+.escena-voto[data-e="7"] .ev-otra { opacity: 1; }
+.escena-voto[data-e="7"] .ev-o2 { animation: vr-turno 2.4s ease-in-out infinite; }
+.escena-voto[data-e="7"] .ev-o1 { animation: vr-turno 2.4s ease-in-out 0.2s infinite; }
+.escena-voto[data-e="7"] .ev-pap-bob { animation: vr-turno 2.4s ease-in-out 0.4s infinite; }
+.escena-voto[data-e="7"] .ev-c-cad { fill: var(--text); font-weight: 700; }
+
+/* 8 Tarda más: lo mismo que escribir, a la mitad del paso y con el reloj avanzado. */
+.escena-voto[data-e="8"] .ev-pap-pos { transform: translate(226px, 52px) scale(0.78); }
+.escena-voto[data-e="8"] .ev-firma { opacity: 1; }
+.escena-voto[data-e="8"] .ev-fila3 { opacity: 0; }
+.escena-voto[data-e="8"] .ev-q2 { opacity: 0; }
+.escena-voto[data-e="8"] .ev-m-reloj { opacity: 1; transform: scale(1.25); }
+.escena-voto[data-e="8"] .ev-tarde { opacity: 0.35; }
+.escena-voto[data-e="8"] .ev-aguja { transform: rotate(240deg); animation: vr-tic 2.4s ease-in-out infinite alternate; }
+.escena-voto[data-e="8"] .ev-renglones { opacity: 1; }
+.escena-voto[data-e="8"] .ev-r1 { animation: vr-r1 4.8s linear infinite; }
+.escena-voto[data-e="8"] .ev-r2 { animation: vr-r2 4.8s linear infinite; }
+.escena-voto[data-e="8"] .ev-r3 { animation: vr-r3 4.8s linear infinite; }
+.escena-voto[data-e="8"] .ev-lapiz-pos { opacity: 1; animation: vr-lapiz 4.8s linear infinite; }
+.escena-voto[data-e="8"] .ev-pap-bob { animation: vr-flota 2.4s ease-in-out infinite alternate; }
+.escena-voto[data-e="8"] .ev-c-cad { fill: var(--text); font-weight: 700; }
+
+/* 9 Éxito: la papeleta entra al bloque y cae el sello. Encima va la fiesta que ya existe. */
+.escena-voto[data-e="9"] .ev-pap-pos { transform: translate(270px, 57.5px) scale(0.62); }
+.escena-voto[data-e="9"] .ev-firma { opacity: 1; }
+.escena-voto[data-e="9"] .ev-fila3 { opacity: 0; }
+.escena-voto[data-e="9"] .ev-bloque-ok { opacity: 1; }
+.escena-voto[data-e="9"] .ev-sello { opacity: 1; animation: vr-sella 0.45s var(--ease) 0.8s both; }
+.escena-voto[data-e="9"] .ev-onda { animation: vr-onda 0.7s ease-out 1.05s both; }
+.escena-voto[data-e="9"] .ev-pf { animation: vr-puff 0.8s ease-out 1s both; }
+.escena-voto[data-e="9"] .ev-pap-bob { animation: vr-asienta 0.5s ease-out 0.85s both; }
+.escena-voto[data-e="9"] .ev-c-cad { fill: var(--text); font-weight: 700; }
+
+/* 10 Cancelado: vuelve a su lugar y se apaga; nada malo pasó. */
+.escena-voto[data-e="10"] .ev-gris { opacity: 0.6; }
+.escena-voto[data-e="10"] .ev-m-vuelta { opacity: 1; animation: vr-brota 0.4s var(--ease) 0.5s both; }
+.escena-voto[data-e="10"] .ev-pap-bob { animation: vr-asienta 0.7s ease-out 0.55s both; }
+.escena-voto[data-e="10"] .ev-c-casa { fill: var(--text); font-weight: 700; }
+
+/* 11 No entró: regresa entera desde la cadena, lista para otro intento. */
+.escena-voto[data-e="11"] .ev-pap-pos { transition-duration: 1.1s; }
+.escena-voto[data-e="11"] .ev-m-otra { opacity: 1; }
+.escena-voto[data-e="11"] .ev-gira { animation: vr-vuelta 1s var(--ease) 0.7s both; }
+.escena-voto[data-e="11"] .ev-pap-bob { animation: vr-asienta 0.7s ease-out 1s both; }
+.escena-voto[data-e="11"] .ev-c-casa { fill: var(--text); font-weight: 700; }
+
+/* 12 Falla: se corta el camino, no el voto. La papeleta sigue entera en su lugar. */
+.escena-voto[data-e="12"] .ev-p1, .escena-voto[data-e="12"] .ev-p2 { opacity: 0; }
+.escena-voto[data-e="12"] .ev-p0 { transform: translateX(-3px); }
+.escena-voto[data-e="12"] .ev-p3 { transform: translateX(3px); }
+.escena-voto[data-e="12"] .ev-corte { opacity: 1; animation: vr-brota 0.45s var(--ease) 0.2s both; }
+.escena-voto[data-e="12"] .ev-tel { opacity: 0.45; }
+.escena-voto[data-e="12"] .ev-c-casa { fill: var(--text); font-weight: 700; }
+
+/* 13 No contó: el pago quedó escrito, pero la papeleta se queda a un lado con un aviso. */
+.escena-voto[data-e="13"] .ev-pap-pos { transform: translate(232px, 68px) rotate(-10deg) scale(0.8); }
+.escena-voto[data-e="13"] .ev-firma { opacity: 1; }
+.escena-voto[data-e="13"] .ev-fila3 { opacity: 0; }
+.escena-voto[data-e="13"] .ev-pago { opacity: 1; }
+.escena-voto[data-e="13"] .ev-m-aviso { opacity: 1; animation: vr-brota 0.4s var(--ease) 0.9s both; }
+.escena-voto[data-e="13"] .ev-c-cad { fill: var(--text); font-weight: 700; }
+
+.escena-voto { max-width: 400px; }
+.escena-voto .ev-cap { font-family: var(--font-cuerpo); }
+/* La pausa del sitio quita la duración; aquí también sobra la espera. */
+@media (prefers-reduced-motion: reduce) { html:not([data-animaciones="activas"]) .escena-voto * { transition-delay: 0s !important; } }
+html[data-animaciones="pausadas"] .escena-voto * { transition-delay: 0s !important; }
+/* La pequeña, para la tira y para los botones de conectar: sin letreros. */
+.escena-voto.chica { max-width: 220px; }
+
+@keyframes vr-gira { to { transform: rotate(360deg); } }
+@keyframes vr-flota { to { transform: translateY(-2.5px); } }
+@keyframes vr-luz { 0% { opacity: 0; } 25% { opacity: 1; } 60% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes vr-acerca-d { to { transform: translateX(5px); } }
+@keyframes vr-acerca-i { to { transform: translateX(-5px); } }
+@keyframes vr-empuja { to { transform: translateX(3px); } }
+@keyframes vr-brinco { 0% { transform: translateY(0px); } 14% { transform: translateY(-4px); } 28% { transform: translateY(0px); } 40% { transform: translateY(-2.5px); } 56% { transform: translateY(0px); } 100% { transform: translateY(0px); } }
+@keyframes vr-late { from { opacity: 0.5; } to { opacity: 1; } }
+@keyframes vr-parpadea { 0% { opacity: 1; } 45% { opacity: 1; } 55% { opacity: 0.1; } 100% { opacity: 0.1; } }
+@keyframes vr-respira { to { transform: scale(1.05); } }
+@keyframes vr-brota { 0% { transform: scale(0.2); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes vr-choca-d { 0% { transform: translateX(0px); } 45% { transform: translateX(4px); } 100% { transform: translateX(0px); } }
+@keyframes vr-choca-i { 0% { transform: translateX(0px); } 45% { transform: translateX(-4px); } 100% { transform: translateX(0px); } }
+@keyframes vr-r1 { 0% { transform: scaleX(0); opacity: 1; } 28% { transform: scaleX(1); opacity: 1; } 90% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes vr-r2 { 0% { transform: scaleX(0); opacity: 1; } 30% { transform: scaleX(0); opacity: 1; } 58% { transform: scaleX(1); opacity: 1; } 90% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes vr-r3 { 0% { transform: scaleX(0); opacity: 1; } 60% { transform: scaleX(0); opacity: 1; } 80% { transform: scaleX(1); opacity: 1; } 90% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes vr-lapiz { 0% { transform: translate(-13px, 1.7px); opacity: 1; } 28% { transform: translate(13px, 1.7px); opacity: 1; } 30% { transform: translate(-13px, 8px); opacity: 1; } 58% { transform: translate(13px, 8px); opacity: 1; } 60% { transform: translate(-13px, 14.3px); opacity: 1; } 80% { transform: translate(4px, 14.3px); opacity: 1; } 90% { transform: translate(4px, 14.3px); opacity: 1; } 100% { transform: translate(4px, 14.3px); opacity: 0; } }
+@keyframes vr-turno { 0% { transform: translateY(0px); } 15% { transform: translateY(-5px); } 30% { transform: translateY(0px); } 100% { transform: translateY(0px); } }
+@keyframes vr-tic { to { transform: rotate(252deg); } }
+@keyframes vr-sella { from { transform: rotate(-14deg) scale(2.4); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
+@keyframes vr-onda { from { transform: scale(0.5); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes vr-puff { 0% { transform: translateX(8px) scale(0.4); opacity: 1; } 60% { transform: translateX(24px) scale(1); opacity: 1; } 100% { transform: translateX(30px) scale(1); opacity: 0; } }
+@keyframes vr-asienta { 0% { transform: translateY(-4px); } 45% { transform: translateY(0px); } 70% { transform: translateY(-1.5px); } 100% { transform: translateY(0px); } }
+@keyframes vr-vuelta { from { transform: rotate(-360deg); } to { transform: rotate(0deg); } }
