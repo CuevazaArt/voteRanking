@@ -27,6 +27,8 @@ export type SignResult = {
   hex?: string;
   /** Se canceló aquí, pero la persona ya la tenía abierta en su wallet y todavía puede firmarla. */
   open?: boolean;
+  /** Se quería retomar una solicitud y ya no había ninguna: otra pestaña la terminó. */
+  nothing?: boolean;
   /** No se pidió nada nuevo: había otra solicitud, y esa ya estaba firmada. */
   before?: { target?: VoteTarget; amount: number };
 };

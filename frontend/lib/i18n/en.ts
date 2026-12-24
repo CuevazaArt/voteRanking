@@ -680,6 +680,7 @@ export const EN: Textos = {
         enviada: "We sent the request to Xaman on your phone. You can also open it from here.",
         abre: "Open Xaman to review and sign your vote.",
         abrir: "Open Xaman to sign",
+        vuelta: "After you sign, Xaman brings you back here. If it doesn't, return to this page: it will show your vote.",
         qrAlt: "QR code for the signature request",
         qrPie: "On a computer: scan it with Xaman.",
         esperando: "Waiting for your signature",

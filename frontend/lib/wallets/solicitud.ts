@@ -206,6 +206,8 @@ export type Pedido = {
   ranura?: Ranura;
   voto?: VoteTarget;
   monto?: number;
+  /** Adónde vuelve la persona al terminar en Xaman (regreso.ts). */
+  regreso?: { app: string; web: string };
 };
 export type Opciones = {
   alPedir?: (aviso: SignPrompt) => void;
@@ -284,7 +286,7 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, corte, vis
       }
       olvidar(ranura);
     }
-    if (soloRetomar) return { signed: false };
+    if (soloRetomar) return previa ? { signed: false } : { signed: false, nothing: true };
 
     const apunte = (c: Creada): EnCamino | null => (c?.uuid && c.next?.always ? {
       uuid: c.uuid, cuenta: que.cuenta, tx, desde: Date.now(), voto: que.voto, monto: que.monto ?? 0,
@@ -292,7 +294,8 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, corte, vis
     } : null);
     const creando = p.create({
       txjson: que.tx,
-      options: { force_network: que.red, expire: MINUTOS_DE_VIDA, ...(que.enviar === false ? { submit: false } : {}) },
+      options: { force_network: que.red, expire: MINUTOS_DE_VIDA, ...(que.enviar === false ? { submit: false } : {}),
+        ...(que.regreso ? { return_url: que.regreso } : {}) },
     }, true);
     let creada: Creada;
     let llego = false;

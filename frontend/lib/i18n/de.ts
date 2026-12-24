@@ -689,6 +689,7 @@ export const DE: Textos = {
         enviada: "Wir haben die Anfrage an Xaman auf deinem Handy geschickt. Du kannst sie auch von hier aus öffnen.",
         abre: "Öffne Xaman, um die Stimme zu prüfen und zu signieren.",
         abrir: "Xaman öffnen und signieren",
+        vuelta: "Nach dem Signieren bringt dich Xaman hierher zurück. Falls nicht, kehr zu dieser Seite zurück: Sie zeigt dir deine Stimme.",
         qrAlt: "QR-Code der Signaturanfrage",
         qrPie: "Am Computer: Scann ihn mit Xaman.",
         esperando: "Warten auf deine Signatur",

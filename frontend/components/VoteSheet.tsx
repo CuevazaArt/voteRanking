@@ -206,6 +206,11 @@ export default function VoteSheet({
         (p) => { if (live()) setPrompt(p); },
         { signal, resumeOnly: retomado, seen: visto && !retomado ? () => visto(row.candidate, antes) : undefined, settled: resuelto },
       );
+      if (result.nothing) {
+        // La pestaña de antes ya lo terminó mientras Xaman abría esta: no se canceló nada.
+        if (live()) setStep("choose");
+        return;
+      }
       if (!result.signed) {
         medir("vote_failed", "cancelled");
         if (live()) { setStep("choose"); setError(result.open ? todos.wallet.errores.sigue_abierta : t.errores.cancelada); }
@@ -315,6 +320,7 @@ export default function VoteSheet({
                 <a className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">
                   {t.firma.abrir}
                 </a>
+                <p className="note firma-vuelta">{t.firma.vuelta}</p>
                 {prompt.qr && (
                   <figure className="qr">
                     <img src={prompt.qr} width={220} height={220} alt={t.firma.qrAlt} />

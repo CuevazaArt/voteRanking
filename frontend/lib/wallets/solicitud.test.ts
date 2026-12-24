@@ -81,6 +81,21 @@ test("firma normal: se muestra, se firma y queda apuntada hasta el veredicto", a
   assert.equal(enCamino("voto")?.uuid, "u1");
 });
 
+test("si se sabe adónde volver, Xaman lo recibe con la solicitud", async () => {
+  const x = xaman();
+  const pagina = "https://voteranking.example/en/r/flavors/best-fruit";
+  void pedir(x, { ...voto(), regreso: { app: pagina, web: pagina } });
+  await respiro();
+  assert.deepEqual(x.todas.get("u1")!.cuerpo.options.return_url, { app: pagina, web: pagina });
+  x.firmar("u1");
+});
+
+test("retomar cuando otra pestaña ya lo terminó no es una cancelación", async () => {
+  const x = xaman();
+  assert.deepEqual(await pedir(x, voto(), { soloRetomar: true }), { signed: false, nothing: true });
+  assert.equal(x.todas.size, 0);
+});
+
 test("la pestaña dormía y el aviso se perdió: al preguntar, el voto aparece", async () => {
   const x = xaman();
   const firma = pedir(x);

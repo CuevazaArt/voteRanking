@@ -25,6 +25,9 @@ Ese mismo día, en la base nueva y con una cuenta recién hecha, el servidor abr
    - **"Signed!" es solo para lo que se acaba de firmar.** Si lo firmado era un voto anterior, la hoja dice que ese sigue en camino y que el nuevo no se envió.
    - Falta verlo con un teléfono de verdad: que Xaman sume los 100 ledgers al del momento, como dice su documentación.
 5. **Recargar retoma** el voto que estaba a medio firmar.
+   - **Xaman vuelve a la página del tema.** Con el celular, la solicitud lleva la dirección de la página donde se pidió (`return_url`, `lib/wallets/regreso.ts`). Sin ella, Xaman solo ofrece "Close" y la persona se queda ahí: le pasó a Juan el 24 de diciembre. Xaman suele abrirla en otra pestaña, y esa retoma el voto por su cuenta.
+   - En la computadora no se manda: quien escanea el código tiene la página en la otra pantalla.
+   - Solo el voto vuelve así. El apoyo y la firma de la Sala del jurado no se retoman en otra pestaña, y ahí hay que regresar a mano.
 
 6. **No queda rastro en un teléfono compartido.** El apunte lleva la wallet y el candidato. Al salir, al borrar la cuenta o al entrar con otra wallet se quitan enseguida, y la solicitud abierta se cancela en Xaman. Si todavía se puede firmar, quedan solo su número y el monto hasta que venza, para no pedir dos pagos.
 7. **Lo vencido se borra al cargar el sitio.** Si se había firmado, primero se comprueba que el lector ya cuenta el voto. Pasada una hora se borra siempre.
@@ -45,4 +48,4 @@ Es de Xaman (`oauth2.xumm.app`), la abre `xumm` y se cierra sola. Por ser de otr
 
 ## 5. Lo que falta verificar
 
-Con Xaman y un teléfono de verdad: que acepte `expire` desde el navegador, que deje cancelar y consultar la solicitud con un comprobante nuevo, y cómo vuelve en iPhone. Las pruebas usan un Xaman de mentira.
+Con Xaman y un teléfono de verdad: que al firmar abra la página del tema (así lo dice su documentación), que acepte `expire` desde el navegador, que deje cancelar y consultar la solicitud con un comprobante nuevo, y cómo vuelve en iPhone. Las pruebas usan un Xaman de mentira.
