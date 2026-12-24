@@ -8,6 +8,7 @@ import { useCinta } from "@/lib/usarCinta";
 import { formatXrp, myVotes, voteChoices, waitText, type WalletStatus } from "@/lib/vote";
 import Avatar from "./Avatar";
 import CintaRiel, { type MandoDelRiel } from "./CintaRiel";
+import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
@@ -154,6 +155,7 @@ function Guardado({ c, decir, conectar }: {
       {!falla && c.suya && c.puedeEntrar && conectar && (
         <button type="button" className="link-button" onClick={conectar}>{t.conectar}</button>
       )}
+      {!falla && c.suya && c.puedeEntrar && conectar && <EsperaDeXaman />}
     </div>
   );
 }

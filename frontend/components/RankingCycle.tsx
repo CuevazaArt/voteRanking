@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useAsistente } from "@/components/AsistenteDePropuestas";
 import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { Enlace, useDecir, useIdioma, useRuta, useTextos } from "@/components/Idioma";
@@ -326,6 +326,8 @@ function ListProof({ round, path, onDone }: { round: Round; path: string; onDone
   const [tx, setTx] = useState("");
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
+  const corte = useRef<AbortController | null>(null);
+  const cancelar = useTextos().wallet.cancelar;
   const admin = can(member, "admin");
 
   useEffect(() => {
@@ -343,7 +345,8 @@ function ListProof({ round, path, onDone }: { round: Round; path: string; onDone
     if (!projectAccount || !memo) return setProblem(t.faltaCuenta);
     setBusy(true);
     try {
-      const result = await wallet.connector.signAndSubmit(wallet.chain, anchorTransaction(projectAccount, memo), setPrompt);
+      const result = await wallet.connector.signAndSubmit(wallet.chain, anchorTransaction(projectAccount, memo), setPrompt,
+                                                          { signal: (corte.current = new AbortController()).signal });
       setPrompt(null);
       if (!result.signed || !result.txid) return setProblem(t.sinFirma);
       await verify(result.txid);
@@ -387,7 +390,8 @@ function ListProof({ round, path, onDone }: { round: Round; path: string; onDone
           <button type="button" onClick={publish} disabled={busy}>{busy ? t.esperando : t.boton}</button>
           {prompt && (
             <p role="status">
-              <a className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">{t.abrir}</a>
+              <a className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">{t.abrir}</a>{" "}
+              <button type="button" className="secondary" onClick={() => corte.current?.abort()}>{cancelar}</button>
             </p>
           )}
           <form className="forum-form inline-form" onSubmit={(e) => { e.preventDefault(); void verify(tx); }}>

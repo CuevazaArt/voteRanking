@@ -673,6 +673,7 @@ export const KO: Textos = {
         qrAlt: "서명 요청 QR 코드",
         qrPie: "컴퓨터에서는 Xaman으로 스캔하세요.",
         esperando: "서명을 기다리는 중",
+        cancelar: "이 요청 취소하기",
       },
       firmado: {
         linea: "서명 완료! 표가 가는 중이에요.",
@@ -689,6 +690,7 @@ export const KO: Textos = {
         posicion: (_votos: number) => "{nombre}: 지금 {lugar}위, {votos}표예요.",
         practica: "연습 표였어요. 이 브라우저에만 저장됐어요.",
       },
+      yaEntro: (nombre: string) => `${nombre}에게 준 이전 표가 이미 들어가서 새 요청을 보내지 않았어요.`,
       tarde: "서명은 끝났지만 아직 집계에 반영되지 않았어요. 잠시 후 랭킹에서 볼 수 있어요.",
       errores: {
         sinCuenta: "프로젝트 계정이 아직 설정되지 않아서, 지금은 블록체인으로 투표할 수 없어요.",
@@ -761,6 +763,9 @@ export const KO: Textos = {
     conectando: "연결 중…",
     practica: "연습용 지갑",
     conectar: "지갑 연결하기",
+    espera: "Xaman에서 마무리해 주세요. 돌아오면 이 페이지가 알아서 이어져요.",
+    cancelar: "취소",
+    cancelando: "취소하는 중…",
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "지갑을 연결하지 못했어요",
@@ -772,6 +777,12 @@ export const KO: Textos = {
       sin_firma: "Xaman에서 서명이 돌아오지 않았어요",
       cancelada: "서명하지 않아서 아무것도 연결되지 않았어요. 언제든 다시 시도할 수 있어요.",
       otra_ventana: "다른 브라우저에서 시작했거나 시간이 지난 서명이에요. 여기서 다시 연결해 주세요.",
+      tarda_conectar: "Xaman에서 아직 응답이 없어요. 이미 서명했다면 이 페이지가 자동으로 연결돼요. 아니라면 다시 시도해 주세요.",
+      tarda: "Xaman이 요청을 준비하는 데 너무 오래 걸려요. 다시 시도해 주세요. 요청이 두 개 열려 있는 일은 없어요.",
+      tarda_firma: "요청 시간이 끝났고 서명을 확인하지 못했어요. 다시 시도하면 먼저 이전 요청을 확인할게요.",
+      reconectar: "서명하기 전에 Xaman을 다시 연결해 주세요. 아무것도 전송되지 않았어요.",
+      sigue_abierta: "요청이 아직 Xaman에 열려 있어요. 거기서 거절한 다음 다시 시도해 주세요. 서명하면 그대로 반영돼요.",
+      sin_revisar: "Xaman에서 지난 요청을 확인하지 못해서 새 요청을 보내지 않았어요. 몇 분 뒤에 다시 시도해 주세요.",
     },
   },
 

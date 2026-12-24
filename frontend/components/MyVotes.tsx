@@ -16,6 +16,7 @@ import { formatXrp, waitText } from "@/lib/vote";
 import CierreDeTemporada from "./CierreDeTemporada";
 import BotonCompartir from "./Compartir";
 import EnlacesDeXaman from "./EnlacesDeXaman";
+import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
@@ -119,6 +120,7 @@ export default function MyVotes() {
           <button type="button" disabled={busy} onClick={() => void wallet.connect()} {...acercarse}>
             {busy ? todos.wallet.conectando : practice ? todos.wallet.practica : todos.wallet.conectar}
           </button>
+          <EsperaDeXaman />
           <Enlace href="/">{t.irARankings}</Enlace>
         </p>
         {wallet.error && <p className="sheet-error" role="alert">{wallet.error}</p>}
@@ -134,6 +136,7 @@ export default function MyVotes() {
           <button type="button" disabled={busy} onClick={() => void wallet.connect()} {...acercarse}>
             {busy ? todos.wallet.conectando : todos.cuenta.estado.vencida}
           </button>
+        <EsperaDeXaman />
         </p>
         {wallet.error && <p className="sheet-error" role="alert">{wallet.error}</p>}
       </section>

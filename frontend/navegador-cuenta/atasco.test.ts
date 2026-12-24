@@ -1,0 +1,297 @@
+// La espera a Xaman en un navegador de verdad (docs/FIRMA_EN_XAMAN.md): la
+// pestaña que se queda esperando, la que se duerme, cancelar, el tope de tiempo
+// y recargar a media firma. Como cuenta.test.ts, usa la librería de Xaman de
+// verdad con un Xaman de mentira, y el mismo sitio compilado con su clave.
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, type ChildProcess } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { AxeBuilder } from "@axe-core/playwright";
+
+const RAIZ = fileURLToPath(new URL("..", import.meta.url));
+const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
+const CAPTURAS = fileURLToPath(new URL("../capturas/", import.meta.url));
+const PUERTO = 3191;
+const SITIO = `http://127.0.0.1:${PUERTO}`;
+const RANKING = "/en/r/wizards/most-powerful";
+const ANA = "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh";
+const PROYECTO = "rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe";
+const ETIQUETAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*" };
+
+let servidor: ChildProcess | null = null;
+let salida = "";
+let navegador: Browser | null = null;
+
+before(async () => {
+  mkdirSync(CAPTURAS, { recursive: true });
+  servidor = spawn(process.execPath, [NEXT, "start", "-p", String(PUERTO), "-H", "127.0.0.1"], {
+    cwd: RAIZ, env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" }, stdio: ["ignore", "pipe", "pipe"],
+  });
+  servidor.stdout?.on("data", (d) => { salida += String(d); });
+  servidor.stderr?.on("data", (d) => { salida += String(d); });
+  const limite = Date.now() + 60_000;
+  for (;;) {
+    try {
+      if ((await fetch(`${SITIO}/en`, { redirect: "manual" })).status < 500) break;
+    } catch { /* todavía no escucha */ }
+    if (servidor.exitCode !== null || Date.now() > limite) throw new Error(`el sitio compilado no arrancó:\n${salida}`);
+    await new Promise((listo) => setTimeout(listo, 300));
+  }
+  navegador = await chromium.launch();
+});
+
+after(async () => { await navegador?.close(); servidor?.kill(); });
+
+const jwt = (sub: string) => {
+  const parte = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
+  const ahora = Math.floor(Date.now() / 1000);
+  return `${parte({ alg: "RS256" })}.${parte({ sub, iat: ahora, exp: ahora + 86_400, network_type: "TESTNET" })}.firma`;
+};
+
+type Solicitud = { txid: string | null; cancelada: boolean; candidato: string };
+type Mundo = { dentro: boolean; ventanas: URL[]; recibidos: string[]; solicitudes: Solicitud[]; votos: Solicitud[] };
+
+/** Un celular (o una computadora) con su Xaman y su servidor de mentira. */
+async function visita({ dentro = false, celular = true } = {}) {
+  const m: Mundo = { dentro, ventanas: [], recibidos: [], solicitudes: [], votos: [] };
+  const contexto = await navegador!.newContext({
+    locale: "en-US", reducedMotion: "reduce",
+    ...(celular ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } }),
+  });
+  await contexto.addInitScript(() => localStorage.setItem("vr_medicion", "no"));
+  if (dentro) {
+    await contexto.addInitScript((c) => {
+      if (!sessionStorage.getItem("lista")) localStorage.setItem("XummPkceJwt", c);
+      sessionStorage.setItem("lista", "sí");
+    }, JSON.stringify({ jwt: jwt(ANA), me: { sub: ANA } }));
+  }
+  const miembro = () => (m.dentro ? {
+    address: ANA, role: "fan", muted_until: null, practice: false, nickname: "Violet Axolotl", nickname_custom: false, age: "adult",
+    votes_hidden: false, tastes: [], language: "en",
+  } : null);
+  let retos = 0;
+  await contexto.route("**/api/forum/**", async (ruta) => {
+    const camino = new URL(ruta.request().url()).pathname.replace("/api/forum/", "");
+    if (camino === "me") {
+      return ruta.fulfill({ json: { member: miembro(), account: { single_signature: true, pay_permit: true, owner_votes: true } } });
+    }
+    if (camino === "sign-in/receipt/challenge") {
+      retos += 1;
+      return ruta.fulfill({ json: { nonce: `reto-${retos}`, expires_at: new Date(Date.now() + 600_000).toISOString() } });
+    }
+    if (camino === "sign-in/receipt") {
+      m.recibidos.push(ruta.request().postDataJSON().nonce);
+      m.dentro = true;
+      return ruta.fulfill({ json: { member: miembro() } });
+    }
+    if (camino === "account/votes/wizards/most-powerful") {
+      const v = m.votos[0];
+      return ruta.fulfill({ json: {
+        votes: m.votos.length, paid_votes: 0, max_paid_votes: 10, next_cost_drops: v ? 1000 : 0, season: 1,
+        free_vote: v ? { candidate: v.candidato, cast_at: Math.floor(Date.now() / 1000), can_move_at: Math.floor(Date.now() / 1000) + 600 } : null,
+        by_candidate: v ? [{ candidate: v.candidato, votes: 1, free: true, last_tx: v.txid }] : [],
+      } });
+    }
+    return ruta.fulfill({ status: 404, json: { error: "not_found", detail: "" } });
+  });
+  // El lector, para el veredicto del pago.
+  await contexto.route("http://localhost:8000/**", (ruta) => {
+    const tx = new URL(ruta.request().url()).pathname.split("/").at(-1);
+    const s = m.solicitudes.find((x) => x.txid === tx);
+    if (s && !m.votos.includes(s)) m.votos.push(s);
+    return ruta.fulfill({ headers: CORS, json: s ? {
+      found: true, accepted: true, reason: null, kind: "free", moved: false, moved_from: null, vote_number: 1, cost_drops: 0,
+      candidate: s.candidato, position: 1, rank: 1, candidate_votes: 9,
+    } : { found: false } });
+  });
+  // Los datos de muestra no traen la cuenta del proyecto, y sin ella no se vota.
+  await contexto.route(`${SITIO}${RANKING}**`, async (ruta) => {
+    const res = await ruta.fetch();
+    const texto = await res.text();
+    return ruta.fulfill({ response: res, body: texto.replaceAll('projectAccount\\":\\"\\"', `projectAccount\\":\\"${PROYECTO}\\"`).replaceAll('"projectAccount":""', `"projectAccount":"${PROYECTO}"`) });
+  });
+  // Xaman: la ventana de conectar se queda abierta, y la persona no contesta ahí.
+  await contexto.route("https://oauth2.xumm.app/**", (ruta) => {
+    const url = new URL(ruta.request().url());
+    if (url.pathname === "/userinfo") return ruta.fulfill({ json: { sub: ANA, account: ANA }, headers: CORS });
+    m.ventanas.push(url);
+    return ruta.fulfill({ contentType: "text/html", body: "<title>Xaman</title><p>Xaman</p>" });
+  });
+  await contexto.route("https://xumm.app/**", (ruta) => {
+    const pedido = ruta.request();
+    if (pedido.method() === "OPTIONS") return ruta.fulfill({ status: 204, headers: CORS });
+    const dar = (json: object) => ruta.fulfill({ json, headers: CORS });
+    const partes = new URL(pedido.url()).pathname.split("/");
+    if (partes.at(-1) === "ping") return dar({ client_id: "app", usertoken_uuidv4: "u", sub: ANA });
+    if (partes.at(-1) === "payload") {
+      const memo = JSON.parse(Buffer.from(pedido.postDataJSON().txjson.Memos[0].Memo.MemoData, "hex").toString());
+      m.solicitudes.push({ txid: null, cancelada: false, candidato: memo.k });
+      const uuid = `s${m.solicitudes.length}`;
+      return dar({ uuid, next: { always: `https://xumm.app/sign/${uuid}` }, refs: { qr_png: "https://xumm.app/qr.png" }, pushed: true });
+    }
+    const uuid = partes.at(-1)!;
+    const s = m.solicitudes[Number(uuid.slice(1)) - 1];
+    if (!s) return ruta.fulfill({ status: 404, headers: CORS });
+    if (pedido.method() === "DELETE") {
+      s.cancelada = !s.txid;
+      return dar({ result: { cancelled: s.cancelada, reason: s.cancelada ? "OK" : "ALREADY_RESOLVED" }, meta: { uuid } });
+    }
+    return dar({ meta: { uuid, signed: Boolean(s.txid), resolved: Boolean(s.txid), cancelled: s.cancelada, expired: false }, response: { txid: s.txid } });
+  });
+  // El canal de avisos de Xaman calla: es lo que le pasa a una pestaña dormida.
+  await contexto.routeWebSocket(/xumm\.app/, () => {});
+  const pagina = await contexto.newPage();
+  return { m, contexto, pagina };
+}
+
+const llegar = (p: Page) => p.goto(`${SITIO}${RANKING}`, { waitUntil: "networkidle" });
+const hoja = (p: Page) => p.locator("dialog.sheet[open]");
+const abrirHoja = (p: Page) => p.getByRole("button", { name: /^Vote for / }).first().click();
+const votar = (p: Page) => hoja(p).getByRole("button", { name: /^Give my vote to/ }).click();
+const vueltaDeXaman = (reto: string) => `${SITIO}${RANKING}?access_token=${jwt(ANA)}&state=${reto}&token_type=bearer`;
+
+async function cumple(p: Page, contexto: string) {
+  const r = await new AxeBuilder({ page: p }).withTags(ETIQUETAS).include("dialog.sheet[open]").analyze();
+  assert.deepEqual(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), [], contexto);
+  const alto = (await hoja(p).getByRole("button", { name: /^Cancel/ }).boundingBox())!.height;
+  assert.ok(alto >= 43.5, `cancelar mide ${alto} px de alto`);
+  const sobra = await hoja(p).evaluate((d) => d.scrollWidth - d.clientWidth);
+  assert.ok(sobra <= 0, `la hoja se sale ${sobra} px de lado`);
+}
+
+/** Congela la pestaña, como el celular al pasar a otra app. */
+async function dormir(contexto: BrowserContext, p: Page) {
+  const cdp = await contexto.newCDPSession(p);
+  await cdp.send("Page.enable");
+  await cdp.send("Page.setWebLifecycleState", { state: "frozen" });
+  return () => cdp.send("Page.setWebLifecycleState", { state: "active" });
+}
+
+test("Xaman volvió en otra pestaña: la que esperaba se conecta sola y conserva al candidato", async () => {
+  const { m, contexto, pagina } = await visita();
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    const titulo = await hoja(pagina).getByRole("heading", { level: 2 }).innerText();
+    const ventana = contexto.waitForEvent("page");
+    await hoja(pagina).getByRole("button", { name: "Connect Xaman" }).click();
+    await ventana;
+    await hoja(pagina).getByRole("button", { name: "Connecting…" }).waitFor();
+    await cumple(pagina, "esperando a Xaman");
+    await pagina.screenshot({ path: `${CAPTURAS}espera-1-conectando.png` });
+    const despertar = await dormir(contexto, pagina);
+    const nueva = await contexto.newPage();
+    await nueva.goto(vueltaDeXaman(m.ventanas[0].searchParams.get("state")!));
+    await nueva.locator(".account-chip").waitFor();
+    await despertar();
+    await hoja(pagina).getByRole("button", { name: /^Give my vote to/ }).waitFor();
+    assert.equal(await hoja(pagina).getByRole("heading", { level: 2 }).innerText(), titulo);
+    assert.deepEqual(m.recibidos, ["reto-1"], "una sola firma y un solo reto");
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("cancelar la conexión deja volver a intentar, con el foco en su sitio", async () => {
+  const { m, contexto, pagina } = await visita();
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    const conectar = hoja(pagina).getByRole("button", { name: "Connect Xaman" });
+    const ventana = contexto.waitForEvent("page");
+    await conectar.click();
+    await (await ventana).waitForLoadState();
+    await hoja(pagina).getByRole("button", { name: "Cancel", exact: true }).click();
+    await conectar.waitFor();
+    assert.equal(await conectar.isEnabled(), true);
+    await pagina.waitForTimeout(150);
+    assert.equal(await conectar.evaluate((b) => b === document.activeElement), true);
+    await conectar.click();
+    await hoja(pagina).getByRole("button", { name: "Connecting…" }).waitFor();
+    for (let i = 0; i < 50 && m.ventanas.length < 2; i += 1) await pagina.waitForTimeout(100);
+    assert.deepEqual(m.ventanas.map((v) => v.searchParams.get("state")), ["reto-1", "reto-2"]);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("sin respuesta de Xaman, a los tres minutos el botón vuelve con un aviso", async () => {
+  const { contexto, pagina } = await visita();
+  try {
+    await pagina.clock.install();
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    const ventana = contexto.waitForEvent("page");
+    await hoja(pagina).getByRole("button", { name: "Connect Xaman" }).click();
+    await ventana;
+    await hoja(pagina).getByRole("button", { name: "Connecting…" }).waitFor();
+    await pagina.clock.fastForward("03:01");
+    await hoja(pagina).getByText("Xaman hasn't answered yet").waitFor();
+    assert.equal(await hoja(pagina).getByRole("button", { name: "Connect Xaman" }).isEnabled(), true);
+    await pagina.screenshot({ path: `${CAPTURAS}espera-2-tope.png` });
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("la pestaña durmió mientras se firmaba: al despertar pasa sola a la fiesta", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true });
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    await votar(pagina);
+    await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
+    assert.equal(await hoja(pagina).locator(".qr").isVisible(), false, "en el celular el código no sirve");
+    assert.equal(await hoja(pagina).getByText("on its way").count(), 0, "sin firma no hay voto en camino");
+    await cumple(pagina, "esperando la firma");
+    await pagina.screenshot({ path: `${CAPTURAS}espera-3-firma.png` });
+    const despertar = await dormir(contexto, pagina);
+    m.solicitudes[0].txid = "TX1";
+    await new Promise((r) => setTimeout(r, 1500));
+    await despertar();
+    await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
+    assert.equal(m.solicitudes.length, 1);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("recargar con el voto ya firmado lo retoma: no se pide otro pago", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true });
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    await votar(pagina);
+    await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
+    m.solicitudes[0].txid = "TX1";
+    await pagina.reload({ waitUntil: "load" });
+    await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
+    assert.equal(m.solicitudes.length, 1);
+    assert.equal(await pagina.evaluate(() => localStorage.getItem("vr-solicitud:voto")), null);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("cancelar la firma, o cerrar la hoja, la cancela también en Xaman", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true, celular: false });
+  try {
+    await llegar(pagina);
+    await abrirHoja(pagina);
+    await votar(pagina);
+    await hoja(pagina).locator(".qr").waitFor();
+    await hoja(pagina).getByRole("button", { name: "Cancel this request" }).click();
+    await hoja(pagina).getByText("Signature canceled").waitFor();
+    assert.equal(m.solicitudes[0].cancelada, true);
+    await votar(pagina);
+    await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
+    await pagina.keyboard.press("Escape");
+    for (let i = 0; i < 50 && !m.solicitudes[1].cancelada; i += 1) await pagina.waitForTimeout(100);
+    assert.equal(m.solicitudes[1].cancelada, true);
+  } finally {
+    await contexto.close();
+  }
+});

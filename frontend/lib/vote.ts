@@ -73,6 +73,14 @@ export function verdictFromStatus(
   };
 }
 
+/** El pago nuevo de la wallet en un candidato, si el lector ya lo cuenta: el que
+ * no estaba al empezar a firmar. Sirve cuando se perdió el aviso de Xaman. */
+export function pagoNuevo(before: WalletStatus, seen: WalletStatus | null, candidate: string): string | null {
+  const ultimo = (s: WalletStatus | null) => s?.by_candidate.find((v) => v.candidate === candidate)?.last_tx;
+  const ahora = ultimo(seen);
+  return ahora && ahora !== ultimo(before) ? ahora : null;
+}
+
 export const emptyStatus = (maxPaid = DEFAULT_MAX_PAID_VOTES): WalletStatus => ({
   votes: 0, paid_votes: 0, max_paid_votes: maxPaid, next_cost_drops: 0,
   season: null, free_vote: null, by_candidate: [],

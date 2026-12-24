@@ -664,6 +664,7 @@ export const JA: Textos = {
         qrAlt: "署名リクエストのQRコード",
         qrPie: "パソコンの場合：Xamanで読み取ってください。",
         esperando: "署名を待っています",
+        cancelar: "このリクエストをキャンセルする",
       },
       firmado: {
         linea: "署名できました！あなたの票を届けています。",
@@ -680,6 +681,7 @@ export const JA: Textos = {
         posicion: (_votos: number) => "{nombre}は現在{lugar}位、{votos}票です。",
         practica: "練習の票でした。このブラウザにだけ保存されています。",
       },
+      yaEntro: (nombre: string) => `${nombre}への前回の票はすでに届いているため、新しいリクエストは送っていません。`,
       tarde: "票の署名は済みましたが、まだ集計に入っていません。まもなくランキングに表示されます。",
       errores: {
         sinCuenta:
@@ -753,6 +755,9 @@ export const JA: Textos = {
     conectando: "接続中…",
     practica: "練習用ウォレット",
     conectar: "ウォレットを接続する",
+    espera: "Xamanで完了してください。戻ってくると、このページは自動で更新されます。",
+    cancelar: "キャンセル",
+    cancelando: "キャンセル中…",
     /** Por código (lib/wallets/types.ts). `{red}` es el nombre de la cadena. */
     errores: {
       conectar: "ウォレットを接続できませんでした",
@@ -764,6 +769,12 @@ export const JA: Textos = {
       sin_firma: "Xamanから署名が返ってきませんでした",
       cancelada: "署名されなかったため、何も接続されていません。いつでもやり直せます。",
       otra_ventana: "その署名は、別のブラウザーで始めたものか、時間が経ったものです。ここでもう一度接続してください。",
+      tarda_conectar: "Xamanからまだ返事がありません。署名が済んでいれば、このページは自動で接続されます。まだの場合は、もう一度お試しください。",
+      tarda: "Xamanでのリクエストの準備に時間がかかっています。もう一度お試しください。リクエストが二重に残ることはありません。",
+      tarda_firma: "リクエストの期限が切れ、署名を確認できませんでした。もう一度試すと、先に前のリクエストを確認します。",
+      reconectar: "署名する前に、もう一度Xamanを接続してください。何も送られていません。",
+      sigue_abierta: "リクエストがXamanでまだ開いています。Xamanで拒否してから、もう一度お試しください。署名した場合は有効になります。",
+      sin_revisar: "前回のリクエストをXamanで確認できなかったため、新しいリクエストは送っていません。数分後にもう一度お試しください。",
     },
   },
 
