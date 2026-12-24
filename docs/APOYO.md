@@ -53,7 +53,7 @@ Con más de una forma activa hará falta un selector de forma en la página; hoy
 |---|---|
 | Formas de apoyo, lectura del monto, nota y transacción, con pruebas | `frontend/lib/apoyo.ts`, `apoyo.test.ts` |
 | Todos los textos del apoyo, en los seis idiomas, con pruebas | sección `apoyo` de cada diccionario en `frontend/lib/i18n/` (`es.ts` es el de origen), `i18n/apoyo.test.ts` |
-| Página, una por idioma (`/en/apoyar`, `/es/apoyar`…) | `frontend/app/[lang]/apoyar/page.tsx` |
+| Página, una por idioma (`/en/apoyar`, `/es/apoyar`…) | `frontend/app/[lang]/contribute/page.tsx` |
 | Panel para elegir, firmar y agradecer | `frontend/components/SupportPanel.tsx` |
 | Botón de la cabecera y enlace del pie | `frontend/app/[lang]/layout.tsx` |
 | Sonido y fiesta de gracias | `thanks` en `frontend/lib/sound.ts`, `celebrateSupport` en `frontend/lib/celebrate.ts` |

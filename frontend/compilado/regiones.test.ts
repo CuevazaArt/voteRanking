@@ -28,7 +28,7 @@ const pedir = async (ruta: string) => {
 /** Los temas a los que lleva un bloque de la página, en el orden en que salen. */
 const destinos = (html: string, bloque: RegExp) => {
   const [trozo = ""] = html.match(bloque) ?? [];
-  return [...trozo.matchAll(/href="\/[a-z]{2}\/r\/desserts\/([^"?#]+)"/g)].map((m) => m[1]);
+  return [...trozo.matchAll(/href="\/[a-z]{2}\/topic\/([^"?#]+)"/g)].map((m) => m[1]);
 };
 const fichas = (etiqueta: string) => new RegExp(`<nav aria-label="${etiqueta}"[\\s\\S]*?</nav>`);
 
@@ -58,7 +58,7 @@ after(() => { servidor?.kill(); });
 
 test("el tema que agrupa: suma a sus hermanos, no se vota ahí y tu región va primero", async () => {
   const t = textos("es").topic;
-  const { estado, html } = await pedir("/es/r/desserts/best-dessert");
+  const { estado, html } = await pedir("/es/topic/best-dessert");
   assert.equal(estado, 200, salida);
   // Las fichas: Español (tu región), todas las regiones y después las demás.
   assert.deepEqual(
@@ -88,7 +88,7 @@ test("el tema que agrupa: suma a sus hermanos, no se vota ahí y tu región va p
 
 test("el idioma de la dirección decide qué región va primero", async () => {
   const t = textos("ja").topic;
-  const { estado, html } = await pedir("/ja/r/desserts/best-dessert");
+  const { estado, html } = await pedir("/ja/topic/best-dessert");
   assert.equal(estado, 200, salida);
   assert.deepEqual(
     destinos(html, fichas(t.regiones.etiqueta)),
@@ -99,7 +99,7 @@ test("el idioma de la dirección decide qué región va primero", async () => {
 
 test("un hermano: se vota en él y enlaza al tema que agrupa", async () => {
   const t = textos("es").topic;
-  const { estado, html } = await pedir("/es/r/desserts/best-dessert-es");
+  const { estado, html } = await pedir("/es/topic/best-dessert-es");
   assert.equal(estado, 200, salida);
   assert.deepEqual(
     destinos(html, fichas(t.regiones.etiqueta)),
@@ -124,7 +124,7 @@ test("la búsqueda pone primero los temas de tu región y no esconde ninguno", a
 
 test("un tema sin familia por región se ve como antes", async () => {
   const t = textos("es").topic;
-  const { estado, html } = await pedir("/es/r/wizards/most-powerful");
+  const { estado, html } = await pedir("/es/topic/most-powerful");
   assert.equal(estado, 200, salida);
   assert.ok(!html.includes(`<nav aria-label="${t.regiones.etiqueta}"`));
   assert.ok(!html.includes(`>${t.regiones.votar.titulo}</h2>`));

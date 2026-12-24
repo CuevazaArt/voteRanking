@@ -16,6 +16,7 @@ import { withPlaces } from "@/lib/places";
 import { idiomaDeRegion } from "@/lib/regiones";
 import { idiomaOriginal } from "@/lib/traduccion";
 import type { ArchivedTopic, PastResult, PastVotes } from "@/lib/types";
+import { rutaDelTema } from "@/lib/rutas";
 
 // Todas las votaciones que ya terminaron (docs/HISTORICO.md): el orden final
 // de cada tema en cada temporada, tal como se guardó al cerrar, y los
@@ -30,9 +31,6 @@ export async function generateMetadata({ params }: { params: Params }) {
   const t = textos(lang).historico;
   return { title: t.titulo, description: t.descripcion, alternates: { languages: alternativas(RUTA_DEL_HISTORICO) } };
 }
-
-const paginaDe = (galaxy: string, topic: string) =>
-  `/r/${encodeURIComponent(galaxy)}/${encodeURIComponent(topic)}`;
 
 export default async function PastVotesPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { lang } = await params;
@@ -68,7 +66,7 @@ export default async function PastVotesPage({ params, searchParams }: { params: 
       <DemoNotice show={demo} />
       {unoSolo ? (
         <p className="talk-about">
-          <Rico frase={t.vida} con={{ topic: <Enlace href={paginaDe(galaxy!, topic!)}>{titulo}</Enlace> }} />{" "}
+          <Rico frase={t.vida} con={{ topic: <Enlace href={rutaDelTema(topic!)}>{titulo}</Enlace> }} />{" "}
           <Enlace href={RUTA_DEL_HISTORICO}>{t.verTodo}</Enlace>
         </p>
       ) : (
@@ -236,7 +234,7 @@ function Archivados({ lista, todos }: { lista: ArchivedTopic[]; todos: Textos })
         <ul className="tiles">
           {lista.map((a) => (
             <li key={`${a.galaxy}/${a.topic}`} className="tile">
-              <Enlace className="tile-link" href={paginaDe(a.galaxy, a.topic)}>
+              <Enlace className="tile-link" href={rutaDelTema(a.topic)}>
                 <span className="tile-title" lang={idiomaOriginal(a, "title")}>{a.title}</span>
                 <span className="tile-meta">{a.galaxy_name ?? pretty(a.galaxy)}{a.region_name && `${todos.comun.punto}${a.region_name}`}</span>
                 <span className="tile-meta"><Rico frase={t.desde} con={{ fecha: <Fecha iso={a.archived_at} hora={false} /> }} /></span>

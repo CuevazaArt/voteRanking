@@ -1,5 +1,7 @@
 # El momento del fan: después de votar
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 Sale de los puntos 41 y 20 de la revisión de la alpha (21 de diciembre de 2026). Palabras de Juan:
 
 > "en la conclusion de la votacion en el escenario y o piñata debe salir la reprecentacion del usuario su avatar para que se integre a la fiesta, luego lo que gano si es que gano; luego precentar el rankingribbon"
@@ -27,7 +29,7 @@ Todo pasa dentro de la hoja del voto, con la fiesta por encima.
 2. **Entra el avatar** (a los 1.6 segundos): salta al escenario, bajo el reflector, y abraza a su favorito. Debajo se lee "Violet Axolotl joins the party for Merlin."
 3. **Lo que ganó** (cuando va el 62% de la fiesta): las piezas de misión que subieron de etapa con ese voto, cada una cambiando del dibujo de antes al nuevo. No dice a qué etapa llegó ni cuánto falta para la siguiente: la evolución es secreta ([MISIONES.md](MISIONES.md), "El secreto"), y el dibujo nuevo es la sorpresa. Si es su primer voto en ese ranking, también el sello nuevo. Si una pieza se terminó, la fiesta sube de nivel en lugar de empezar otra encima.
 4. **Una frase para su favorito** (opcional): un campo corto, "Say something to Merlin".
-5. **El Ranking Ribbon**, cuando la fiesta termina ([CINTA.md](CINTA.md), sección 5).
+5. **Tu cinta (Your Ribbon)**, cuando la fiesta termina ([CINTA.md](CINTA.md), sección 5).
 
 Reglas:
 
@@ -40,7 +42,7 @@ Reglas:
 
 ## Cómo se sabe qué ganó
 
-La hoja lee la estantería del fan al abrirse y otra vez al confirmarse el voto (`GET /foro/cuenta/misiones`, con su sesión), y las compara (`frontend/lib/misiones/premio.ts`). No hay nada nuevo en el lector ni en la base. Si la primera lectura falló, cuenta como ganada ahora una etapa cuya fecha es de hace minutos.
+La hoja lee la estantería del fan al abrirse y otra vez al confirmarse el voto (`GET /jury-room/account/missions`, con su sesión), y las compara (`frontend/lib/misiones/premio.ts`). No hay nada nuevo en el lector ni en la base. Si la primera lectura falló, cuenta como ganada ahora una etapa cuya fecha es de hace minutos.
 
 Lo que el fan ya vio aquí no se le vuelve a anunciar como nuevo al abrir su estantería.
 

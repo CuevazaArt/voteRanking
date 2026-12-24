@@ -137,7 +137,7 @@ test("el enlace de una pieza lleva a su tema; con el voto oculto, a las misiones
     return decodeURIComponent(await pagina.locator('dialog[open] a[data-red="whatsapp"]').getAttribute("href") ?? "");
   };
   const abierto = await enlace(false);
-  assert.match(abierto, /\/en\/r\/languages\/best-programming-language\?piece=evolve&via=whatsapp$/);
+  assert.match(abierto, /\/en\/topic\/best-programming-language\?piece=evolve&via=whatsapp$/);
   assert.match(abierto, /The kitten on my shelf just changed/);
   assert.doesNotMatch(abierto, new RegExp(YO));
   const oculto = await enlace(true);

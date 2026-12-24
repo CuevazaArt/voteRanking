@@ -36,6 +36,7 @@ import { FraseDeRivalidad } from "./Rivalidad";
 import VotoEnLaCadena from "./VotoEnLaCadena";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 import { medir } from "./Medicion";
+import { rutaDelTema, rutaDelVoto } from "@/lib/rutas";
 
 export type ConfirmRequest = { candidate: string; move: boolean; amount: number; txid?: string;
   /** El último ledger en el que el pago puede entrar, si se sabe. */
@@ -324,8 +325,8 @@ export default function VoteSheet({
 
   // Lo que se comparte: antes de votar, el tema con el nombre del candidato;
   // después de votar, la página "Voté por X" (docs/COMPARTIR.md).
-  const base = `/r/${[galaxy, topic].map(encodeURIComponent).join("/")}`;
-  const votado = row ? `/vote/${[galaxy, topic, row.candidate].map(encodeURIComponent).join("/")}` : base;
+  const base = rutaDelTema(topic);
+  const votado = row ? rutaDelVoto(topic, row.candidate) : base;
 
   // Los detalles salen cuando algo no va como siempre: ahí es cuando sirven.
   const conDetalles = !practice && (step === "late" || step === "rejected"
@@ -395,7 +396,7 @@ export default function VoteSheet({
           {step === "choose" && <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={statusKnown && statusReady && !status.free_vote && !status.hidden} />}
           {/* Lo primero que se lee, antes de cualquier botón: cómo va su voto en este tema. */}
           {step === "choose" && wallet.account && !status.hidden && statusReady && (practice || statusKnown) && (
-            <EstadoDelVoto status={status} galaxy={galaxy} topic={topic} candidate={row.candidate} nombre={name}
+            <EstadoDelVoto status={status} topic={topic} candidate={row.candidate} nombre={name}
                            nombreDe={nameOf} now={now} color={colorEn(colores, status.free_vote?.candidate ?? row.candidate)} alSalir={salir} />
           )}
           {step === "choose" && rival && (
@@ -491,7 +492,7 @@ export default function VoteSheet({
           {conDetalles && <CopiarDetalles />}
 
           {step === "done" && (
-            <CompartirYForo galaxy={galaxy} topic={topic} destino={votado} sobre={name} texto={t.compartir(name)} alSalir={salir} />
+            <CompartirYForo topic={topic} destino={votado} sobre={name} texto={t.compartir(name)} alSalir={salir} />
           )}
 
           {step === "done" && verdict && (
@@ -617,7 +618,7 @@ export default function VoteSheet({
             </section>
           )}
           {step === "choose" && (
-            <CompartirYForo galaxy={galaxy} topic={topic} destino={base} sobre={name}
+            <CompartirYForo topic={topic} destino={base} sobre={name}
                             texto={todos.compartir.textoCandidato(name, title)} alSalir={salir} />
           )}
 

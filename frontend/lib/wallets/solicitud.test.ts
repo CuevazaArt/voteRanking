@@ -83,7 +83,7 @@ test("firma normal: se muestra, se firma y queda apuntada hasta el veredicto", a
 
 test("si se sabe adónde volver, Xaman lo recibe con la solicitud", async () => {
   const x = xaman();
-  const pagina = "https://voteranking.example/en/r/flavors/best-fruit";
+  const pagina = "https://voteranking.example/en/topic/best-fruit";
   void pedir(x, { ...voto(), regreso: { app: pagina, web: pagina } });
   await respiro();
   assert.deepEqual(x.todas.get("u1")!.cuerpo.options.return_url, { app: pagina, web: pagina });

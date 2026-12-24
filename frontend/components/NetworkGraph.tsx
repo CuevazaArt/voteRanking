@@ -12,6 +12,7 @@ import { GRAFICA, VERBENA } from "@/lib/verbena";
 import Chart from "./Chart";
 import { Enlace, useRuta, useTextos } from "./Idioma";
 import MarcaDeTipo from "./MarcaDeTipo";
+import { rutaDelTema } from "@/lib/rutas";
 
 // The Galaxy (docs/GALAXIA.md): el pedazo de la red que la página ya eligió
 // (lib/mapa.ts). Cada galaxia es una galaxia con su color, con brazos de
@@ -278,7 +279,7 @@ export default function NetworkGraph({ vista }: { vista: Vista }) {
       if (!n) return;
       // Tocar un tema que ya está en el centro lo abre; lo demás viaja al centro.
       if (n.id !== vista.centro) irA(enLaRed(n.id));
-      else if (n.kind === "topic") router.push(ruta(`/r/${encodeURIComponent(n.galaxia ?? "")}/${encodeURIComponent(n.slug)}`));
+      else if (n.kind === "topic") router.push(ruta(rutaDelTema(n.slug)));
     },
     datazoom: () => {
       const rangos = (grafica.current?.getOption().dataZoom ?? []) as { start: number; end: number }[];

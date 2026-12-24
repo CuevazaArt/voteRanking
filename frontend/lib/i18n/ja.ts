@@ -88,7 +88,7 @@ export const JA: Textos = {
     /** En la última hora. */
     margen: "票はネットワークが承認した時刻で数えます。数分の余裕をもって投票しましょう。",
     /** En "Mis votos": en cuántos temas no ha usado su voto gratis. */
-    porVotar: (n: number) => `${numero(n)}件のランキングが、あなたの1票を待っています。`,
+    porVotar: (n: number) => `${numero(n)}件のテーマが、あなたの1票を待っています。`,
   },
 
   cabecera: {
@@ -498,7 +498,7 @@ export const JA: Textos = {
     mapa: {
       titulo: "星図",
       resumen: (nodos: number, topics: number, relaciones: number) =>
-        `いまはテーマが${cuenta(topics, "件")}、見つけられるものが${cuenta(nodos, "個")}、つながりが${cuenta(relaciones, "件")}あります。`
+        `いまはテーマが${cuenta(topics, "件")}、見つけられるものが${cuenta(nodos, "個")}、関係が${cuenta(relaciones, "件")}あります。`
         + "気になるものをタップすると、そこへ飛んでいきます。",
       gestos: "ドラッグで移動できます。拡大するには、ピンチするか、ボタンを使うか、Ctrlキーを押しながらホイールを回してください。",
       controles: "マップの操作",
@@ -514,14 +514,14 @@ export const JA: Textos = {
       viendoTodo: (desde: number, hasta: number, total: number) =>
         `銀河${numero(total)}個のうち${numero(desde)}〜${numero(hasta)}個目と、そのまわりを表示しています。`,
       viendo: (desde: number, hasta: number, total: number) =>
-        `つながり${cuenta(total, "件")}のうち${numero(desde)}〜${numero(hasta)}件目を表示しています。`,
+        `関係${cuenta(total, "件")}のうち${numero(desde)}〜${numero(hasta)}件目を表示しています。`,
       nada: "この条件で表示できるものはありません。",
       anteriores: "前へ",
       siguientes: "次へ",
       abrirTema: "このテーマを開く",
       verDondeCompite: "参加中のテーマと順位を見る",
       votosRecientes: (n: number) => `この7日間で${votos(n)}`,
-      enlaces: (n: number) => `つながり${cuenta(n, "件")}`,
+      enlaces: (n: number) => `関係${cuenta(n, "件")}`,
     },
     lista: {
       titulo: "リストで見る",
@@ -532,7 +532,7 @@ export const JA: Textos = {
     /** Cada relación, como frase: {a} y {b} son los dos extremos y {r:…} lo que los une. */
     relaciones: {
       "belongs-to": "{a}は{b}{r:に属しています}",
-      "connected-to": "{a}は{b}{r:と関連しています}",
+      "connected-to": "{a}は{b}{r:とつながっています}",
       "competes-in": "{a}は{b}{r:で競っています}",
       "topic-of": "{a}は{b}{r:のテーマです}",
       measures: "{a}は{b}{r:を測ります}",
@@ -741,9 +741,9 @@ export const JA: Textos = {
       },
       /** Cómo va el voto de esta persona en este tema, antes de los botones (components/EstadoDelVoto.tsx). */
       estado: {
-        titulo: "このランキングでのあなたの1票",
+        titulo: "このテーマでのあなたの1票",
         sinUsar:
-          "ここではまだ1票を使っていません。使ったあとにこのランキングで追加する票は「ひと押し」になり、支払いが必要です。",
+          "ここではまだ1票を使っていません。使ったあとにこのテーマで追加する票は「ひと押し」になり、支払いが必要です。",
         /** `{nombre}` es el candidato que tiene su voto. */
         usado: "ここでの1票はもう使っています。いまは{nombre}に入っています。",
         mover: (yaSePuede: boolean, espera: string) => (yaSePuede
@@ -753,7 +753,7 @@ export const JA: Textos = {
         extra: "ここでの追加の票は「ひと押し」で、支払いが必要です。",
         defender: (nombre: string) =>
           `支払わずに応援するなら、{enlace:審査員ルームで${nombre}のよさを伝えましょう}。`,
-        cargando: "このランキングでのあなたの1票を確認しています",
+        cargando: "このテーマでのあなたの1票を確認しています",
       },
       opciones: {
         sinLector: "チェーンからあなたの票を読み込めなかったため、表示中の料金は正確でないことがあります。",
@@ -2272,7 +2272,7 @@ export const JA: Textos = {
     titulo: "衣装部屋",
     entrada:
       "サイトは一年じゅう、夜空と鮮やかな色と紙ふぶきをそのまま保ちます。季節で変わるのは衣装です。 "
-      + "ガーランド、空、Ranking Ribbonのリボン、イラストの枠が変わります。",
+      + "ガーランド、空、あなたのリボンの帯、イラストの枠が変わります。",
     grupo: "衣装を試着する",
     nombres: {
       base: "紙ふぶきの夜",
@@ -2345,13 +2345,13 @@ export const JA: Textos = {
       descripcion: "今シーズンの自分の票がどこにあるか、お気に入りの順位、前回の訪問からの変化が分かります。",
       entrada: "今シーズンの自分の票をひとつの場所で。お気に入りの順位と、順位が上がるまであと何票かが分かります。",
       enlace: "自分の票",
-      sinWallet: "ウォレットを接続すると、自分の票がどこにあるか見られます。ランキングを見るだけなら不要です。",
+      sinWallet: "ウォレットを接続すると、自分の票がどこにあるか見られます。テーマを見るだけなら不要です。",
       cargando: "あなたの票を探しています…",
       sinLector: "今は票を読み込めませんでした。少ししてからもう一度お試しください。",
-      vacio: "今シーズンはまだ投票していません。どのランキングでも、あなたの1票が待っています。",
-      irATemas: "ランキングを見る",
+      vacio: "今シーズンはまだ投票していません。どのテーマでも、あなたの1票が待っています。",
+      irATemas: "テーマを見る",
       resumen: (topics: number, vigentes: number) =>
-        `${cuenta(topics, "件")}のランキングに${votos(vigentes)}を入れています。`,
+        `${cuenta(topics, "件")}のテーマに${votos(vigentes)}を入れています。`,
       temporada: (n: number) => `シーズン${n}`,
       candidato: (puesto: number, total: number) => `${lugar(puesto)}（${votos(total)}）`,
       empatado: (puesto: number, total: number) => `${lugar(puesto)}タイ（${votos(total)}）`,
@@ -2362,11 +2362,11 @@ export const JA: Textos = {
         votados: "投票済み",
         porVotar: "まだ投票していない",
         avance: (hechos: number, total: number) =>
-          `投票できるランキング${numero(total)}件のうち、${numero(hechos)}件で投票しました。`,
+          `投票できるテーマ${numero(total)}件のうち、${numero(hechos)}件で投票しました。`,
       },
       faltan: {
-        titulo: "まだ投票していないランキング",
-        completo: "投票できるランキングすべてに投票しました。新しいものはここに表示されます。",
+        titulo: "まだ投票していないテーマ",
+        completo: "投票できるテーマすべてに投票しました。新しいものはここに表示されます。",
         primero: "まだ票がありません。あなたが最初の1票に",
         verTodos: (n: number) => `${numero(n)}件すべて見る`,
       },
@@ -2396,7 +2396,7 @@ export const JA: Textos = {
       soloTu:
         "このサイトでこのリストを見られるのはあなただけです。票はXRP Ledger上では引き続き公開されています。前回の訪問からの変化はこのブラウザの中で比べ、どのサーバーにも保存しません。",
       privacidad:
-        "このページは、すでに公開されている情報、つまり各ランキングであなたのウォレットが入れている有効な票をまとめたものです。"
+        "このページは、すでに公開されている情報、つまり各テーマであなたのウォレットが入れている有効な票をまとめたものです。"
         + "前回の訪問からの変化はこのブラウザの中で比べ、どのサーバーにも保存しません。",
     },
   },
@@ -2863,7 +2863,7 @@ export const JA: Textos = {
     },
   },
   cinta: {
-    titulo: "あなたのRanking Ribbon",
+    titulo: "あなたのリボン",
     entrada: "このテーマの候補を自分の順番に並べよう。左がいちばん。リボンはあなただけに見え、費用はかからず、投票には数えません。",
     buscar: "ピースを探す",
     noHay: "その名前のピースはありません。",
@@ -3078,7 +3078,7 @@ export const JA: Textos = {
   },
   /** La cinta de todos los candidatos (/ribbon). PROVISIONAL. */
   todos: {
-    titulo: "みんなのリボン",
+    titulo: "グランドリボン",
     entrada: "サイトのすべての候補が1本のリボンに並びます。左ほど上位です。",
     regla: "順位は、それぞれのテーマで集めた票の割合で決まります。だから、参加者が多いテーマだからといって有利にはなりません。",
     minimo: (n: number) => `候補に順位がつくのは、テーマの票が${numero(n)}票に届いてからです。`,
@@ -3092,7 +3092,7 @@ export const JA: Textos = {
     /** Los votos de un candidato dentro de su tema. */
     detalle: (v: number, total: number, topic: string) => `「${topic}」の${numero(total)}票のうち${votos(v)}`,
     parte: (parte: number) => parte.toLocaleString(LOCALIDAD, { style: "percent", maximumFractionDigits: 1 }),
-    enlace: "みんなのリボンを見る",
+    enlace: "グランドリボンを見る",
     compartir: "みんなの順位を1本のリボンで見てみて。",
   },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
@@ -3108,7 +3108,7 @@ export const JA: Textos = {
     /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
     momento: {
       titulo: "投票のあと",
-      entrada: "あなたのアバターがパーティーに加わり、次に今回の成果が表示され、そのあとRanking Ribbonが続きます。サンプルデータです。ここでは投票されません。育ったピースは秘密を守るため、ここでは影で表示されます。",
+      entrada: "あなたのアバターがパーティーに加わり、次に今回の成果が表示され、そのあとあなたのリボンが続きます。サンプルデータです。ここでは投票されません。育ったピースは秘密を守るため、ここでは影で表示されます。",
       crece: "ピースが育つ",
       termina: "ピースが完成する",
       cerca: "あと少し",

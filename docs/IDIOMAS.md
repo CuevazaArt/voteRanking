@@ -1,5 +1,7 @@
 # Idiomas
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**. Un "postulado" que ya compite es un **candidato**, y su "etiqueta", la **ficha**.
+
 La web se puede leer en seis idiomas. El inglés es el idioma de partida; los demás se eligen con el botón de idioma de la cabecera.
 
 | Código | Idioma | Dirección |
@@ -17,7 +19,7 @@ Decisiones de Juan (15 de diciembre de 2026): botón de idioma con inglés por d
 
 ## Cómo funciona
 
-- **Una dirección por idioma.** Cada página vive bajo su idioma: `/en/foro`, `/ja/foro`, `/de/r/frutas/mejor-fruta`. El resto de la dirección no se traduce (sigue siendo `/foro`, `/buscar`, `/guia/wallet`). Así cada idioma se puede compartir y los buscadores lo encuentran; cada página declara sus equivalentes en los demás idiomas (`hreflang`).
+- **Una dirección por idioma.** Cada página vive bajo su idioma: `/en/jury-room`, `/ja/jury-room`, `/de/topic/best-fruit`. El resto de la dirección no se traduce (sigue siendo `/jury-room`, `/search`, `/guide/wallet`). Así cada idioma se puede compartir y los buscadores lo encuentran; cada página declara sus equivalentes en los demás idiomas (`hreflang`).
 - **El inglés es siempre el punto de partida.** Una dirección sin idioma (el dominio solo, un enlace de antes) se manda a la misma página en inglés. No se adivina el idioma por el navegador.
 - **El botón recuerda la elección.** Al elegir un idioma se guarda en la cookie `vr-idioma` (un año; solo guarda el código del idioma). Desde entonces las direcciones sin idioma van a ese idioma. De esto se encarga `frontend/middleware.ts`.
 - **El botón** (`components/SelectorDeIdioma.tsx`) muestra cada idioma escrito en su propia lengua y lleva a la misma página en el idioma elegido, con todo y lo que siga en la dirección (`?view=alltime`). Es una lista de enlaces dentro de un `<details>`: funciona con teclado, con lector de pantalla y sin JavaScript. Cada opción lleva su atributo `lang`, la actual se anuncia como "idioma actual", y se cierra con Escape o tocando fuera.

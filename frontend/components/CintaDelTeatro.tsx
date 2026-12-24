@@ -235,7 +235,7 @@ export default function CintaDelTeatro({ disputa, entrada, conSonido, musica, en
           <Enlace href={`${destino}#votar-titulo`} className="button-link voto-b">{todos.teatro.votarPor(nombreDe(apoyar.slug))}</Enlace>
         )}
         {enlaza && (
-          <CompartirYForo galaxy={disputa.galaxy} topic={disputa.topic} destino={destino} sobre={disputa.contienda.topic}
+          <CompartirYForo topic={disputa.topic} destino={destino} sobre={disputa.contienda.topic}
                           texto={todos.compartir.textoTema(disputa.contienda.topic)}>{t.invitar}</CompartirYForo>
         )}
       </div>
@@ -295,7 +295,7 @@ function useMiVoto(disputa: Disputa): MiVoto | "nosesabe" {
     setMio("nosesabe");
     if (!account || !pregunta) return;
     let vivo = true;
-    fetchWalletStatus(disputa.galaxy, disputa.topic, account, chain.id, conSesion).then((estado) => {
+    fetchWalletStatus(disputa.topic, account, chain.id, conSesion).then((estado) => {
       if (!vivo || !estado || estado.hidden) return;
       const libre = estado.free_vote;
       setMio(libre ? { con: libre.candidate, libre: Date.now() / 1000 >= libre.can_move_at } : POR_DAR);

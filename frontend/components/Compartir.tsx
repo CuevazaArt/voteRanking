@@ -21,7 +21,7 @@ import { medir } from "./Medicion";
 const SITIO = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
 
 type Destino = {
-  /** La página que se comparte, sin idioma delante: "/r/planets/general". */
+  /** La página que se comparte, sin idioma delante: "/topic/greatest-planet". */
   destino: string;
   /** El texto que viaja con el enlace. */
   texto: string;

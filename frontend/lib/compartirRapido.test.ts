@@ -6,7 +6,7 @@ import {
 } from "./compartirRapido.ts";
 import { DICCIONARIOS, IDIOMAS } from "./i18n/index.ts";
 
-const URL_ = "https://voteranking.example/en/vote/drinks/best/tea";
+const URL_ = "https://voteranking.example/en/vote/best/tea";
 const TEXTO = "I back Tea. Who's with me?";
 const png = (nombre = "a.png") => new File([new Uint8Array(8)], nombre, { type: "image/png" });
 const error = (name: string) => Object.assign(new Error(name), { name });
@@ -90,9 +90,9 @@ test("no se espera la imagen para siempre", async () => {
 });
 
 test("el archivo lleva un nombre limpio", () => {
-  assert.equal(nombreDeImagen("/vote/drinks/best/tea"), "voteranking-tea.png");
-  assert.equal(nombreDeImagen("/r/planets/general?via=x"), "voteranking-general.png");
-  assert.equal(nombreDeImagen("/r/planets/%E3%81%82"), "voteranking-e3-81-82.png");
+  assert.equal(nombreDeImagen("/vote/best/tea"), "voteranking-tea.png");
+  assert.equal(nombreDeImagen("/topic/general?via=x"), "voteranking-general.png");
+  assert.equal(nombreDeImagen("/topic/%E3%81%82"), "voteranking-e3-81-82.png");
   assert.equal(nombreDeImagen("/"), "voteranking.png");
 });
 

@@ -7,7 +7,7 @@ export async function generateMetadata({ params }: Props) {
   const { lang } = await params;
   return {
     title: textos(idiomaDe(lang)).moderacion.traducciones.tituloDePagina,
-    alternates: { languages: alternativas("/forum/translations") },
+    alternates: { languages: alternativas("/jury-room/translations") },
     robots: { index: false },
   };
 }

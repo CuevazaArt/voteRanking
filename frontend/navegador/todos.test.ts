@@ -1,7 +1,7 @@
 // La cinta como mapa (docs/CINTA_DE_TODOS.md), en un navegador de verdad y con
 // un lector de mentira:
 //
-// - /ribbon: todos los candidatos, solo para mirar. En inglés el lector es uno
+// - /grand-ribbon: todos los candidatos, solo para mirar. En inglés el lector es uno
 //   anterior, que no conoce /everyone, y sale la muestra; en español responde,
 // - con 368 y con 1,000 inventados: de lejos cabe, de cerca solo existen las
 //   piezas a la vista, y siempre dice que son inventados,
@@ -72,7 +72,7 @@ before(async () => {
   sitio.stderr?.on("data", (d) => { salida += String(d); });
   const limite = Date.now() + 60_000;
   for (;;) {
-    try { if ((await fetch(`${SITIO}/en/ribbon`)).ok) break; } catch { /* todavía no escucha */ }
+    try { if ((await fetch(`${SITIO}/en/grand-ribbon`)).ok) break; } catch { /* todavía no escucha */ }
     if (sitio.exitCode !== null || Date.now() > limite) throw new Error(`el sitio compilado no arrancó:\n${salida}`);
     await new Promise((listo) => setTimeout(listo, 300));
   }
@@ -102,13 +102,13 @@ const sinDesborde = async (p: Page, que: string) =>
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${que}: se sale de la pantalla`);
 
 test("con votos de verdad: cada quien por su parte, sin aviso de muestra y con el enlace a su ranking", async () => {
-  await conPagina("/es/ribbon", ESCRITORIO, async (p) => {
+  await conPagina("/es/grand-ribbon", ESCRITORIO, async (p) => {
     assert.equal(await p.locator(".demo").count(), 0);
     // 9 de 12 le gana a 60 de 100, aunque sean menos votos. Con pocas, van todas en fila.
     assert.deepEqual(await p.locator(".mapa-riel .cinta-nombre").allInnerTexts(), ["Mango", "Saturno", "Tierra", "Fresa", "Guayaba"]);
     await p.locator(".mapa-riel .mapa-pieza").first().click();
     assert.match(await p.locator(".mapa-ficha-cinta").innerText(), /9 votos de 12 en «¿Cuál es la mejor fruta\?»/);
-    assert.equal(await p.locator(".mapa-ficha-cinta a").getAttribute("href"), "/es/r/flavors/best-fruit");
+    assert.equal(await p.locator(".mapa-ficha-cinta a").getAttribute("href"), "/es/topic/best-fruit");
   });
 });
 
@@ -120,7 +120,7 @@ test("con dos votos en todo el sitio: el podio sale libre y dice qué falta; los
     ["ja", { ...CELULAR, viewport: { width: 320, height: 720 } }, /表彰台[\s\S]*10票/, "まだ票が少なめ"],
     ["ko", { ...CELULAR, viewport: { width: 320, height: 720 } }, /시상대[\s\S]*10표/, "아직 표가 적어요"],
   ] as const) {
-    await conPagina(`/${idioma}/ribbon`, como, async (p) => {
+    await conPagina(`/${idioma}/grand-ribbon`, como, async (p) => {
       assert.equal(await p.locator(".demo").count(), 0, "son votos de verdad");
       assert.match(await p.locator(".mapa-libre").innerText(), frase);
       assert.equal(await p.locator(".mapa-lejos .mapa-pieza").count(), 0, "nadie en el podio");
@@ -140,12 +140,12 @@ test("con dos votos en todo el sitio: el podio sale libre y dice qué falta; los
 });
 
 test("sin votos o con un lector anterior: la muestra dice que es inventada y solo enlaza lo que existe", async () => {
-  await conPagina("/en/ribbon", ESCRITORIO, async (p) => {
+  await conPagina("/en/grand-ribbon", ESCRITORIO, async (p) => {
     assert.match(await p.locator(".demo").innerText(), /these votes are made up/);
     await captura(p, "todos-muestra-de-lejos");
     await p.getByLabel("Find a candidate").fill("mangoo");
     await p.keyboard.press("Enter");
-    assert.equal(await p.locator(".mapa-ficha-cinta a").getAttribute("href"), "/en/r/flavors/best-fruit");
+    assert.equal(await p.locator(".mapa-ficha-cinta a").getAttribute("href"), "/en/topic/best-fruit");
     await p.getByLabel("Find a candidate").fill("saturn");
     await p.keyboard.press("Enter");
     assert.match(await p.locator(".mapa-ficha-cinta").innerText(), /Saturn/);
@@ -156,7 +156,7 @@ test("sin votos o con un lector anterior: la muestra dice que es inventada y sol
 for (const n of [368, 1000]) {
   test(`con ${n} inventados: de lejos cabe en la pantalla y de cerca solo existe lo que se ve`, async () => {
     for (const [nombre, como] of [["computadora", ESCRITORIO], ["celular", CELULAR]] as const) {
-      await conPagina(`/en/ribbon?sample=${n}`, como, async (p) => {
+      await conPagina(`/en/grand-ribbon?sample=${n}`, como, async (p) => {
         assert.match(await p.locator(".demo").innerText(), new RegExp(`${n.toLocaleString("en-US")} made-up candidates`));
         assert.equal(await p.locator('meta[name="robots"]').getAttribute("content"), "noindex, nofollow");
         assert.ok(await p.locator(".mapa-lejos button").count() <= 8, "de lejos son unas cuantas paradas");
@@ -191,7 +191,7 @@ for (const n of [368, 1000]) {
 }
 
 test("con el teclado: una sola parada en la cinta, y las flechas la recorren sin perder el foco", async () => {
-  await conPagina("/en/ribbon?sample=1000", ESCRITORIO, async (p) => {
+  await conPagina("/en/grand-ribbon?sample=1000", ESCRITORIO, async (p) => {
     await p.locator(".mapa-tramo button").nth(1).focus();
     await p.keyboard.press("Enter");
     await p.locator(".mapa-riel").waitFor();
@@ -213,7 +213,7 @@ test("con el teclado: una sola parada en la cinta, y las flechas la recorren sin
 });
 
 test("los empatados van en un montón: se abre, se ven de a poco y se elige uno", async () => {
-  await conPagina("/en/ribbon?sample=1000", ESCRITORIO, async (p) => {
+  await conPagina("/en/grand-ribbon?sample=1000", ESCRITORIO, async (p) => {
     await p.locator(".mapa-tramo button").last().click();
     await p.locator(".mapa-riel .mapa-pieza").first().click();
     assert.match(await p.locator(".mapa-ficha-cinta").innerText(), /with no votes yet/);
@@ -258,7 +258,7 @@ test("la cinta del teatro con 1,000: se busca la pieza, se escribe el lugar y la
 
 test("la cinta como mapa cabe en los seis idiomas en un celular angosto", async () => {
   for (const idioma of ["en", "es", "ja", "ko", "pt", "de"]) {
-    await conPagina(`/${idioma}/ribbon?sample=1000`, { ...CELULAR, viewport: { width: 320, height: 720 } }, async (p) => {
+    await conPagina(`/${idioma}/grand-ribbon?sample=1000`, { ...CELULAR, viewport: { width: 320, height: 720 } }, async (p) => {
       await sinDesborde(p, `${idioma} de lejos`);
       if (idioma === "de" || idioma === "ja") await captura(p, `mapa-${idioma}-320`);
       await p.locator(".mapa-tramo button").nth(1).click();

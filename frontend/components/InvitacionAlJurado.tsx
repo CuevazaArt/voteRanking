@@ -38,7 +38,7 @@ export default function InvitacionAlJurado({ por }: { por: NonNullable<ReturnTyp
         </>
       ) : <p>{t.premio(nombre)}</p>}
       <p className="my-actions">
-        <Enlace href={rutaParaDefender(r.galaxy, r.topic, candidate)} className="button-link">{t.boton(nombre)}</Enlace>
+        <Enlace href={rutaParaDefender(r.topic, candidate)} className="button-link">{t.boton(nombre)}</Enlace>
       </p>
       {member?.votes_hidden && <p className="note">{todos.momento.frase.oculto}</p>}
     </section>

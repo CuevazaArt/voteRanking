@@ -64,6 +64,6 @@ Al construir esto se corrigieron dos cosas de antes:
 
 ## Dónde está
 
-- `indexer/voteranking_indexer/fans.py` y `tests/test_fans.py`. Rutas: `GET /fans?by=&period=` (pública) y `GET` y `POST /foro/cuenta/ranking-de-fans` (solo su dueño).
+- `indexer/voteranking_indexer/fans.py` y `tests/test_fans.py`. Rutas: `GET /fans?by=&period=` (pública) y `GET` y `POST /jury-room/account/fan-ranking` (solo su dueño).
 - `frontend/lib/fans.ts`, `components/TablaDeFans.tsx`, `MiLugarDeFan.tsx`, `MarcaDeMedida.tsx` y `app/[lang]/fans`.
 - `frontend/navegador/fans.test.ts`: la página en Chromium, con accesibilidad y celular.

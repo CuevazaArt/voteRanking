@@ -1,4 +1,4 @@
-// La cinta, "Ranking Ribbon" (docs/CINTA.md), en un navegador de verdad:
+// La cinta, "Your Ribbon" (docs/CINTA.md), en un navegador de verdad:
 //
 // - se arrastra con el ratón y con el dedo, y también se mueve sin arrastrar:
 //   con los botones y con el teclado (WCAG 2.5.7 y 2.1.1),
@@ -21,7 +21,7 @@ const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
 const PUERTO = 3205;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
-const RUTA = "/en/r/wizards/most-powerful";
+const RUTA = "/en/topic/most-powerful";
 
 const ESCRITORIO: BrowserContextOptions = { viewport: { width: 1280, height: 900 }, reducedMotion: "no-preference" };
 const CELULAR: BrowserContextOptions = {
@@ -186,7 +186,7 @@ test("sin arrastrar: con los botones, y el primer lugar ofrece el voto de siempr
     await p.keyboard.press("Enter");
     assert.equal(await sube.getAttribute("aria-disabled"), "true");
     assert.ok(await sube.evaluate((b) => b === document.activeElement));
-    assert.equal(await mandos.getByRole("link").getAttribute("href"), "/en/forum?galaxy=wizards&topic=most-powerful");
+    assert.equal(await mandos.getByRole("link").getAttribute("href"), "/en/jury-room?topic=most-powerful");
     await asentada(p);
     await captura(p, "ribbon-computadora", ".cinta");
     const voto = p.locator(".cinta-voto");
@@ -472,7 +472,7 @@ test("cabe y se lee en los seis idiomas en un celular angosto", async () => {
   const p = await contexto.newPage();
   try {
     for (const idioma of ["en", "es", "ja", "ko", "pt", "de"]) {
-      await p.goto(`${SITIO}/${idioma}/r/wizards/most-powerful`, { waitUntil: "networkidle" });
+      await p.goto(`${SITIO}/${idioma}/topic/most-powerful`, { waitUntil: "networkidle" });
       await pieza(p, 1).click();
       await p.waitForTimeout(400);
       const sobra = await p.locator(".cinta").evaluate((c) => [...c.querySelectorAll("button, a, p, input")].filter((e) => {
@@ -490,7 +490,7 @@ test("cabe y se lee en los seis idiomas en un celular angosto", async () => {
 
 test("en la hoja del voto, compartir y la Sala del jurado van juntos y a la vista, antes y después de votar", async () => {
   await conPagina({ ...CELULAR, reducedMotion: "reduce" }, async (p) => {
-    const foro = "/en/forum?galaxy=wizards&topic=most-powerful";
+    const foro = "/en/jury-room?topic=most-powerful";
     await p.locator(".arena-list li button:not(.arena-share)").first().click();
     const hoja = p.locator("dialog.sheet[open]");
     await hoja.waitFor();
@@ -512,6 +512,6 @@ test("en la hoja del voto, compartir y la Sala del jurado van juntos y a la vist
     await juntos.scrollIntoViewIfNeeded();
     await captura(p, "hoja-del-voto-despues");
     await juntos.locator("a").click();
-    await p.waitForURL(/\/en\/forum\?galaxy=wizards/);
+    await p.waitForURL(/\/en\/jury-room\?topic=most-powerful/);
   });
 });

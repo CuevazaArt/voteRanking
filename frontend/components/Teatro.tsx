@@ -17,6 +17,7 @@ import type { Musica } from "./CintaDelTeatro";
 import type { Pulso } from "@/lib/fiesta/ajustes";
 import type { Motor as MotorDeFiesta } from "@/lib/fiesta/motor";
 import type { Capa, Espectaculo, Rafaga } from "@/lib/fiesta/rafagas";
+import { rutaDelTema } from "@/lib/rutas";
 
 // El teatro de la portada (el criterio, en lib/teatro/disputa.ts): cuenta en pocos segundos la
 // contienda más reñida de la semana. El dibujo y la música viven en
@@ -561,7 +562,7 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
     disputa.cambios > 0 ? p.cambios(disputa.cambios, disputa.dias) : p.sinCambios(disputa.dias),
     fiesta ? p.llamado : p.calma,
   ];
-  const destino = `/r/${encodeURIComponent(disputa.galaxy)}/${encodeURIComponent(disputa.topic)}`;
+  const destino = rutaDelTema(disputa.topic);
   // El ejemplo de la portada solo enlaza si su tema existe de verdad; sus votos son inventados.
   const enlaza = !muestra && (!disputa.ejemplo || enlazaEjemplo);
   const etiquetaJugar = sonido ? (quieta ? p.verFuncion : p.otra) : p.conSonido;
@@ -620,7 +621,7 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
             <>
               <Enlace href={`${destino}#votar-titulo`} className="button-link">{p.votarPor(disputa.lider.nombre)}</Enlace>
               <Enlace href={`${destino}#votar-titulo`} className="button-link voto-b">{p.votarPor(disputa.retador.nombre)}</Enlace>
-              <CompartirYForo galaxy={disputa.galaxy} topic={disputa.topic} destino={destino} sobre={disputa.contienda.topic}
+              <CompartirYForo topic={disputa.topic} destino={destino} sobre={disputa.contienda.topic}
                               texto={t.compartir.textoTema(disputa.contienda.topic)} />
             </>
           )}

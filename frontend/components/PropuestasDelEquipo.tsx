@@ -6,6 +6,7 @@ import { Enlace, useDecir, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import type { BandejaDelAsistente, PropuestaDelEquipo } from "@/lib/asistente";
 import { checkLength, LIMITS } from "@/lib/forum";
+import { rutaDelHilo, rutaDelTema } from "@/lib/rutas";
 
 // El asistente de propuestas, para el equipo (docs/ASISTENTE.md): lo rojo que un
 // fan pidió que viera una persona, y las notas de lo amarillo ya publicado.
@@ -73,14 +74,14 @@ export default function PropuestasDelEquipo({ onChange }: { onChange: () => void
 function Propuesta({ p }: { p: PropuestaDelEquipo }) {
   const todos = useTextos().asistente;
   const t = todos.equipo;
-  const titulo = <strong lang={p.lang}>{p.thread_id ? <Enlace href={`/forum/thread/${p.thread_id}`}>{p.title}</Enlace> : p.title}</strong>;
+  const titulo = <strong lang={p.lang}>{p.thread_id ? <Enlace href={rutaDelHilo(p.thread_id)}>{p.title}</Enlace> : p.title}</strong>;
   return (
     <>
       <p>
         <Rico frase={p.topic ? t.candidato : t.topic} con={{
           que: titulo,
           topic: p.topic && (
-            <Enlace href={`/r/${encodeURIComponent(p.topic.galaxy)}/${encodeURIComponent(p.topic.slug)}`}>{p.topic.title}</Enlace>
+            <Enlace href={rutaDelTema(p.topic.slug)}>{p.topic.title}</Enlace>
           ),
         }} />
       </p>

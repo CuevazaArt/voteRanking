@@ -1,5 +1,7 @@
 # voteRanking: plan de la versión alpha
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 > Propuesta, 13 de diciembre de 2026. Cierra la etapa conceptual (tag `v0.1.0-concepto`) y abre la planeación de la alpha.
 >
 > Actualizado el mismo día con las decisiones del fundador (sección 3). Lo marcado **[Recomendación]** lo decide el fundador; las decisiones grandes de arquitectura no se construyen sin su visto bueno. Se apoya en `DISENO.md` (v0.6), `RECURSOS_Y_STACK.md` y `MULTICADENA.md`. Los temas de legalidad, derechos de autor y manejo de datos se documentan aparte, en un documento interno privado; aquí solo se nombran.

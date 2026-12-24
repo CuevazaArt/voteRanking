@@ -104,7 +104,7 @@ test("los temas del filtro salen de los hilos y no se pierden al filtrar", () =>
 
 test("la tarjeta de los comentarios de un tema lleva a su página, al comentario que enseña", () => {
   const topic = { galaxy: "flavors", slug: "best-fruit", title: "What is the best fruit?" };
-  assert.equal(direccionDelHilo({ id: 7, kind: "discussion", topic }), "/forum/thread/7");
-  assert.equal(direccionDelHilo({ id: 7, kind: "comments", topic, comment: 12 }), "/r/flavors/best-fruit#comment-12");
-  assert.equal(direccionDelHilo({ id: 7, kind: "comments", topic }), "/r/flavors/best-fruit#comments");
+  assert.equal(direccionDelHilo({ id: 7, kind: "discussion", topic }), "/jury-room/thread/7");
+  assert.equal(direccionDelHilo({ id: 7, kind: "comments", topic, comment: 12 }), "/topic/best-fruit#comment-12");
+  assert.equal(direccionDelHilo({ id: 7, kind: "comments", topic }), "/topic/best-fruit#comments");
 });

@@ -7,6 +7,7 @@ import { useZonaLocal } from "./Fecha";
 import Identidad from "./Identidad";
 import { Enlace, useDecir, useTextos } from "./Idioma";
 import { useWallet } from "./WalletProvider";
+import { rutaDelHilo } from "@/lib/rutas";
 
 // La bandeja de imágenes (docs/IMAGENES.md): lo que espera revisión y lo que ya
 // está publicado. Cada imagen llega tapada: quien revisa decide cuándo verla, y
@@ -120,7 +121,7 @@ function Tarjeta({ imagen, onLista }: { imagen: EnBandeja; onLista: (frase: stri
         {imagen.alt && <p>{t.dice(imagen.alt)}</p>}
         {imagen.excerpt && <blockquote>{imagen.excerpt}</blockquote>}
         {imagen.thread_id !== null && (
-          <p><Enlace href={`/forum/thread/${imagen.thread_id}#m${imagen.post_id}`}>{t.irAlMensaje}</Enlace></p>
+          <p><Enlace href={rutaDelHilo(imagen.thread_id, imagen.post_id)}>{t.irAlMensaje}</Enlace></p>
         )}
         {rechaza ? (
           <form className="forum-form" onSubmit={(e) => { e.preventDefault(); void decidir(espera ? "reject" : "remove"); }}>

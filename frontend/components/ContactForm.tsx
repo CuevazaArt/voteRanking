@@ -270,7 +270,7 @@ export default function ContactForm() {
       <aside className="contact-before" aria-labelledby={`${id}-antes`}>
         <h3 id={`${id}-antes`}>{t.antes.titulo}</h3>
         <ul>
-          <li><Rico frase={t.antes.foro} con={{ enlace: (texto) => <Enlace href="/forum">{texto}</Enlace> }} /></li>
+          <li><Rico frase={t.antes.foro} con={{ enlace: (texto) => <Enlace href="/jury-room">{texto}</Enlace> }} /></li>
           <li>
             <Rico
               frase={t.antes.seguridad}

@@ -5,6 +5,7 @@
 // copian (una prueba del lector exige que sean iguales).
 import { esLaUltima } from "./dibujos.ts";
 import REGLAS_JSON from "./reglas.json" with { type: "json" };
+import { rutaDelTema } from "../rutas.ts";
 
 export type Rama = "root" | "explore" | "back" | "community" | "return";
 export type IdDePieza =
@@ -132,7 +133,7 @@ export const temaDe = (p: Pieza): TemaDeMision | null =>
  */
 export function destinoDeLaPieza(p: Pieza, oculto: boolean): string {
   const r = oculto ? null : temaDe(p);
-  const pagina = r ? `/r/${encodeURIComponent(r.galaxy)}/${encodeURIComponent(r.topic)}` : "/missions";
+  const pagina = r ? rutaDelTema(r.topic) : "/missions";
   return `${pagina}?piece=${p.piece}`;
 }
 

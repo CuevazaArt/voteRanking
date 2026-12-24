@@ -106,7 +106,9 @@ export function prepararRed(red: Network): RedPreparada {
   }
   return {
     fichas, vecinos, galaxias, colores: coloresDeTema(galaxias.map((c) => c.slug)),
-    totales: { nodos: red.nodes.length, topics: red.topics.length, relaciones },
+    // Los mismos temas que cuenta el botón del mapa: el Gran Ranking es de todo el
+    // sitio, no cuelga de ninguna galaxia y no se dibuja.
+    totales: { nodos: red.nodes.length, topics: red.topics.filter((r) => porSlug.has(r.galaxy)).length, relaciones },
   };
 }
 

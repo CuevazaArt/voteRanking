@@ -216,7 +216,7 @@ after(async () => {
 for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELULAR]] as const) {
   test(`mandar un fan art con el mensaje, en ${nombre}`, async () => {
     mundo = nuevoMundo();
-    const pagina = await abrir("/en/forum/thread/7", "fan", opciones);
+    const pagina = await abrir("/en/jury-room/thread/7", "fan", opciones);
     try {
       const publicada = pagina.getByRole("img", { name: "Saturn with huge rings on a night sky" });
       await publicada.waitFor();
@@ -257,7 +257,7 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
 
   test(`la foto de avatar, en ${nombre}`, async () => {
     mundo = nuevoMundo();
-    const pagina = await abrir("/en/forum/thread/7", "fan", opciones);
+    const pagina = await abrir("/en/jury-room/thread/7", "fan", opciones);
     try {
       await pagina.locator(".account-chip").click();
       const hoja = pagina.locator(".account-sheet");
@@ -281,7 +281,7 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
 
   test(`la bandeja de revisión, en ${nombre}`, async () => {
     mundo = nuevoMundo();
-    const pagina = await abrir("/en/forum/moderation", "admin", opciones);
+    const pagina = await abrir("/en/jury-room/moderation", "admin", opciones);
     try {
       const tarjetas = pagina.locator(".image-card");
       await tarjetas.first().waitFor();
@@ -320,13 +320,13 @@ test("con las imágenes apagadas no se ve nada de esto", async () => {
   mundo = nuevoMundo();
   mundo.oferta = null;
   mundo.posts = mundo.posts.slice(0, 1);
-  const hilo = await abrir("/en/forum/thread/7", "fan", ESCRITORIO);
+  const hilo = await abrir("/en/jury-room/thread/7", "fan", ESCRITORIO);
   await hilo.getByLabel("Reply to the thread").waitFor();
   assert.equal(await hilo.getByRole("button", { name: "Add fan art" }).count(), 0);
   await hilo.locator(".account-chip").click();
   assert.equal(await hilo.locator(".account-photo").count(), 0);
   await hilo.context().close();
-  const equipo = await abrir("/en/forum/moderation", "admin", ESCRITORIO);
+  const equipo = await abrir("/en/jury-room/moderation", "admin", ESCRITORIO);
   await equipo.getByRole("heading", { level: 1 }).waitFor();
   assert.equal(await equipo.getByText("Fan images").count(), 0);
   await equipo.context().close();

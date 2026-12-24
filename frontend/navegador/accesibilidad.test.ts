@@ -36,14 +36,14 @@ export const PAGINAS_ESCRITORIO: readonly string[] = [
   "/es",
   "/en",
   "/ja",
-  "/es/r/wizards/most-powerful",
-  "/en/r/desserts/best-dessert",
-  "/es/r/desserts/best-dessert-es",
+  "/es/topic/most-powerful",
+  "/en/topic/best-dessert",
+  "/es/topic/best-dessert-es",
   "/es/galaxy",
   "/en/galaxy?at=topic:1",
   "/es/search?q=mago",
   "/en/search?q=mrlin",
-  "/es/forum",
+  "/es/jury-room",
   "/en/archive",
   "/es/my-votes",
   "/en/missions",
@@ -51,7 +51,7 @@ export const PAGINAS_ESCRITORIO: readonly string[] = [
   "/es/contact",
   "/es/guide/wallet",
   "/es/contribute",
-  "/en/ribbon",
+  "/en/grand-ribbon",
   "/en/parties",
   "/en/support",
   "/en/privacy",
@@ -62,14 +62,14 @@ export const PAGINAS_ESCRITORIO: readonly string[] = [
 /** Páginas que se revisan en la pantalla de un celular. */
 export const PAGINAS_CELULAR: readonly string[] = [
   "/es",
-  "/es/r/wizards/most-powerful",
-  "/es/forum",
+  "/es/topic/most-powerful",
+  "/es/jury-room",
   "/es/galaxy",
   "/en/archive",
   "/en/alpha",
 ];
 
-const RANKING = "/es/r/wizards/most-powerful";
+const RANKING = "/es/topic/most-powerful";
 
 const ESCRITORIO: BrowserContextOptions = { viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" };
 const CELULAR: BrowserContextOptions = {

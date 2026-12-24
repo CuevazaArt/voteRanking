@@ -1,5 +1,7 @@
 # Permanencia: qué invita a quedarse y a volver
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 Antes, al confirmarse un voto solo había tres caminos: compartir, votar otra vez o cerrar. Aquí están las cuatro ideas que dan una razón para seguir en la web y para volver.
 
 Pedido de Juan (15 de diciembre de 2026): "agrega todas las ideas de esfurso medio y chico" y "si enlace de cada ranking a su conversacion en el foro". La quinta idea, los avisos por correo o notificación, queda fuera: pide una decisión de arquitectura que es suya (ver "Lo que no está").
@@ -29,7 +31,7 @@ Los textos están en la sección `permanencia` de cada diccionario (`frontend/li
 
 ## La ruta nueva del lector
 
-`GET /foro/cuenta/votos?limit=100` devuelve, para la wallet de la sesión, cada ranking donde tiene votos vigentes en la temporada que corre: el estado de la wallet ahí y la tabla de esa temporada. `limit` corta solo ese detalle, con 100 como máximo (`MY_VOTES_MAX`); `voted` dice siempre todos los rankings donde ya votó. No cuenta los votos gratis que ya se movieron ni las temporadas cerradas.
+`GET /jury-room/account/votes?limit=100` devuelve, para la wallet de la sesión, cada ranking donde tiene votos vigentes en la temporada que corre: el estado de la wallet ahí y la tabla de esa temporada. `limit` corta solo ese detalle, con 100 como máximo (`MY_VOTES_MAX`); `voted` dice siempre todos los rankings donde ya votó. No cuenta los votos gratis que ya se movieron ni las temporadas cerradas.
 
 La web la llama solo desde el navegador, por el puente, cuando alguien abre "Mis votos" con su sesión, y no la guarda en caché. Al principio era una ruta pública por wallet; desde el 21 de diciembre de 2026 es solo de su dueño ([VOTO_OCULTO.md](VOTO_OCULTO.md)).
 
@@ -65,7 +67,7 @@ El explorador enseña la dirección de la wallet y todo lo que ha firmado: se av
 
 ## El foro por ranking
 
-`/foro?comunidad=…&ranking=…` muestra solo los hilos ligados a ese ranking y dice de cuál se trata, con un enlace para ver el foro entero. Una conversación abierta desde ahí queda ligada al ranking; una propuesta de ranking nuevo no. El lector ya sabía ligar un hilo a un ranking y filtrar por él: no cambió.
+`/jury-room?topic=…` muestra solo los hilos ligados a ese ranking y dice de cuál se trata, con un enlace para ver el foro entero. Una conversación abierta desde ahí queda ligada al ranking; una propuesta de ranking nuevo no. El lector ya sabía ligar un hilo a un ranking y filtrar por él: no cambió.
 
 La sección "Conversación" de cada ranking no aparece cuando el foro no tiene servidor.
 

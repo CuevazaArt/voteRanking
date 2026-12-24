@@ -1,4 +1,4 @@
-// La cinta (Ranking Ribbon, docs/CINTA.md): el orden que un fan le da a un
+// La cinta (Your Ribbon, docs/CINTA.md): el orden que un fan le da a un
 // ranking, del mejor (a la izquierda) al menos mejor. PROVISIONAL: es solo de
 // su dueño y no cuenta como voto.
 //

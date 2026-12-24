@@ -2,8 +2,6 @@
 
 El mapa para explorar todo lo que se vota. Puntos 48, 49 y 50 de la revisión de la alpha. Juan eligió el nombre el 21 de diciembre de 2026; antes se llamaba "The network" (La red). Vive en `/galaxy`; `/network` y `/red` llevan ahí.
 
-> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). En la base, una galaxia es un nodo `comunidad` y un tema, un `ranking`.
-
 **La metáfora:** cada galaxia junta categorías que van juntas, cada tema es un sistema y cada candidato, una estrella que brilla más cuando recibe votos. En japonés, coreano, portugués y alemán el nombre (銀河, 은하, A Galáxia, Die Galaxie) es un borrador sin revisión nativa.
 
 > **Provisional.** El mapa por niveles es la opción A del documento de propuestas. Juan todavía no elige entre ella, un dibujo con tarjeta gráfica (B) o las dos (C).
@@ -12,10 +10,10 @@ El mapa para explorar todo lo que se vota. Puntos 48, 49 y 50 de la revisión de
 
 La red puede tener miles de cosas; dibujarlas todas a la vez no se entiende y congela el navegador. La página muestra un pedazo cada vez (`lib/mapa.ts`):
 
-- **De entrada:** hasta 24 comunidades, cada una con hasta 12 rankings, los más movidos primero.
+- **De entrada:** hasta 24 galaxias, cada una con hasta 12 temas, los más movidos primero.
 - **Al tocar algo:** viaja al centro con lo que está unido a él (hasta 36 por página) y, si son pocos, un nivel más.
 
-La dirección dice qué se mira: `/galaxy?at=node:12&show=ranking,candidate&active=1&page=2`. Por eso cada vista se comparte, el botón Atrás funciona y al navegador solo viaja ese pedazo.
+La dirección dice qué se mira: `/galaxy?at=node:12&show=topic,candidate&active=1&page=2`. Por eso cada vista se comparte, el botón Atrás funciona y al navegador solo viaja ese pedazo.
 
 **Para moverse:** tocar, buscar dentro del mapa, subir por el camino (La Galaxia › Naturaleza › …), acercar, alejar, ver todo, "Sorpréndeme", y filtros por tipo y por votos de la semana. El dedo y la rueda bajan la página mientras se ve todo el dibujo; ya de cerca, el dedo mueve el mapa. Ctrl + rueda acerca.
 
@@ -23,9 +21,9 @@ La dirección dice qué se mira: `/galaxy?at=node:12&show=ranking,candidate&acti
 
 | Se ve | Quiere decir |
 |---|---|
-| La forma | Qué es: galaxia (comunidad), rombo con órbita (ranking), estrella o su dibujo (candidato), cuadro (categoría), hexágono (clase), triángulo (dimensión), alfiler (región) |
-| El color | De qué comunidad es |
-| Anillo que late y luz dorada | Un ranking con votos en los últimos 7 días |
+| La forma | Qué es: galaxia, rombo con órbita (tema), estrella o su dibujo (candidato), cuadro (categoría), hexágono (clase), triángulo (dimensión), alfiler (región) |
+| El color | De qué galaxia es |
+| Anillo que late y luz dorada | Un tema con votos en los últimos 7 días |
 | Resplandor dorado | Un candidato con votos en esos días (cuenta los mil votos más nuevos) |
 | Las demás luces y el polvo | Nada: son adorno |
 

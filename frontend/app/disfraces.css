@@ -52,7 +52,7 @@ html[data-disfraz="base"] .banderines:not(.banderines-muestra):not([data-de="bas
 
 /* ---- El cielo y el listón de cada disfraz ----
    --cielo-brillo y --cielo-alto: las dos luces del fondo (body, globals.css).
-   --liston: los colores del listón del Ranking Ribbon (.cinta-banda). */
+   --liston: los colores del listón del Your Ribbon (.cinta-banda). */
 html[data-disfraz="winter-lights"] {
   --cielo-brillo: rgba(95, 180, 255, 0.16); --cielo-alto: #26265e;
   --liston: linear-gradient(90deg, #2fd6c3, #5fb4ff 30%, #fff4e4 52%, #ff5fa8 76%, #ffb52e);

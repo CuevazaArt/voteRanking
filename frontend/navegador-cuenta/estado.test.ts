@@ -16,7 +16,7 @@ const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.
 const CAPTURAS = fileURLToPath(new URL("../capturas/", import.meta.url));
 const PUERTO = 3193;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
-const RANKING = "/en/r/wizards/most-powerful";
+const RANKING = "/en/topic/most-powerful";
 const ANA = "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh";
 const ETIQUETAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
@@ -200,7 +200,7 @@ test("mientras no se sabe cómo va su voto, la hoja no ofrece nada que firmar", 
     await pagina.goto(`${SITIO}${RANKING}`, { waitUntil: "domcontentloaded" });
     await pagina.locator(".account-chip").waitFor();
     await pagina.locator(".arena").getByRole("button", { name: "Vote for Merlin" }).click();
-    await hoja(pagina).getByText("Checking your vote in this ranking").waitFor();
+    await hoja(pagina).getByText("Checking your vote in this topic").waitFor();
     assert.equal(await hoja(pagina).locator("ul.choices button").count(), 0);
     await hoja(pagina).getByRole("button", { name: /^Add a Boost/ }).waitFor();
     assert.equal(await hoja(pagina).getByRole("button", { name: /^Give my vote/ }).count(), 0);
@@ -239,7 +239,7 @@ for (const celular of [true, false]) {
     const { contexto, pagina } = await visita({ votados: 4, defensa: celular, celular });
     try {
       await pagina.goto(`${SITIO}/en/my-votes`, { waitUntil: "networkidle" });
-      await pagina.getByText(`You've voted in 4 of ${ABIERTOS.length} open rankings.`).waitFor();
+      await pagina.getByText(`You've voted in 4 of ${ABIERTOS.length} open topics.`).waitFor();
       assert.equal(await pagina.locator(".my-ranking").count(), 4);
       const invita = pagina.locator(".al-jurado");
       const favorito = nombre(ABIERTOS[0].candidatos[1]);
@@ -260,7 +260,7 @@ for (const celular of [true, false]) {
       await pagina.getByRole("button", { name: `See all ${ABIERTOS.length - 4}` }).click();
       assert.equal(await pagina.locator(".por-votar .next-card").count(), ABIERTOS.length - 4);
       const primero = pagina.locator(".por-votar .next-card").first();
-      assert.equal(await primero.getAttribute("href"), `/en/r/${ABIERTOS[4].galaxy}/${ABIERTOS[4].topic}`);
+      assert.equal(await primero.getAttribute("href"), `/en/topic/${ABIERTOS[4].topic}`);
       await cumple(pagina, "main", `lo que falta (${donde})`);
     } finally {
       await contexto.close();
@@ -272,7 +272,7 @@ test("con más de 30 temas votados la lista no se corta y se sigue sabiendo cuá
   const { contexto, pagina } = await visita({ votados: 40, ancho: 320 });
   try {
     await pagina.goto(`${SITIO}/en/my-votes`, { waitUntil: "networkidle" });
-    await pagina.getByText(`You've voted in 40 of ${ABIERTOS.length} open rankings.`).waitFor();
+    await pagina.getByText(`You've voted in 40 of ${ABIERTOS.length} open topics.`).waitFor();
     assert.equal(await pagina.locator(".my-ranking").count(), 40);
     await cumple(pagina, "main", "Mis votos a 320 px");
     await pagina.getByRole("button", { name: /^Still to vote/ }).click();

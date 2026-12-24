@@ -8,6 +8,7 @@ import Rico from "@/components/Rico";
 import { displayName } from "@/lib/explorer";
 import { daysUntil, type Duelo } from "@/lib/forum";
 import { colorEn, coloresDeTema } from "@/lib/palette";
+import { rutaDelHilo, rutaDelTema } from "@/lib/rutas";
 
 /** El duelo que corre y cómo terminó el último. null mientras llega, o si el lector no sabe de duelos. */
 export function useDuelo() {
@@ -41,7 +42,7 @@ export default function TarjetaDeDuelo({ duelo: d, enHilo = false }: { duelo: Du
   const chico = cerrado && !enHilo;
   const id = `duelo-${d.id}${enHilo ? "-hilo" : ""}`;
   const dias = ahora === null ? 0 : daysUntil(d.closes_at, ahora);
-  const topic = `/r/${encodeURIComponent(d.topic.galaxy)}/${encodeURIComponent(d.topic.slug)}`;
+  const topic = rutaDelTema(d.topic.slug);
   return (
     <section className={chico ? "duel is-over" : "duel"} aria-labelledby={id}
              style={{ "--izquierda": colorEn(colores, d.sides[0].candidate), "--derecha": colorEn(colores, d.sides[1].candidate) } as CSSProperties}>
@@ -69,7 +70,7 @@ export default function TarjetaDeDuelo({ duelo: d, enHilo = false }: { duelo: Du
       <p className="duel-result">{resultado}</p>
       <div className="duel-actions">
         {!enHilo && d.thread_id !== null && (
-          <Enlace href={`/forum/thread/${d.thread_id}`} className={cerrado ? undefined : "button-link"}>{cerrado ? t.leer : t.conversar}</Enlace>
+          <Enlace href={rutaDelHilo(d.thread_id)} className={cerrado ? undefined : "button-link"}>{cerrado ? t.leer : t.conversar}</Enlace>
         )}
         {!cerrado && <Enlace href={topic}>{t.votar}</Enlace>}
         {d.people > 1 && <span>{t.personas(d.people)}</span>}

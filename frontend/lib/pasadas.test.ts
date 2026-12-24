@@ -41,8 +41,8 @@ test("el primer lugar puede ser de varios o de nadie", () => {
 
 test("un resultado guardado de una red reiniciada no lleva a una gráfica vacía", () => {
   const r = { galaxy: "science", topic: "best", season: 2 };
-  assert.equal(paginaDelResultado(r), "/r/science/best?season=2");
-  assert.equal(paginaDelResultado({ ...r, saved: true }), "/r/science/best");
+  assert.equal(paginaDelResultado(r), "/topic/best?season=2");
+  assert.equal(paginaDelResultado({ ...r, saved: true }), "/topic/best");
 });
 
 test("las barras se miden contra el primero", () => {

@@ -5,13 +5,14 @@ import { displayName } from "@/lib/explorer";
 import { withPlaces } from "@/lib/places";
 import type { Trend } from "@/lib/types";
 import { Enlace, useTextos } from "./Idioma";
+import { rutaDelTema } from "@/lib/rutas";
 
 
 // Una tendencia de la portada: el tema, su podio actual y quién sube.
 export default function TrendCard({ trend, rank }: { trend: Trend; rank: number }) {
   const t = useTextos();
   const T = t.portada.tendencias;
-  const href = `/r/${encodeURIComponent(trend.galaxy)}/${encodeURIComponent(trend.topic)}`;
+  const href = rutaDelTema(trend.topic);
   const top = Math.max(1, ...trend.podium.map((p) => p.votes));
   return (
     <article className="trend" style={{ "--accent": colorFor(trend.galaxy) } as CSSProperties}>

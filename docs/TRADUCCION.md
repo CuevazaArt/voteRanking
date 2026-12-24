@@ -1,5 +1,7 @@
 # Traducción del contenido
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 > **Estado:** propuesta en construcción (diciembre de 2026). Esquema y código en un PR sin fusionar. Nada de esto está en producción ni genera costo hasta que Juan lo active.
 
 ## El problema
@@ -50,9 +52,9 @@ Juan eligió el 16 de diciembre de 2026 la mezcla entre las tres opciones de la 
 
 **Catálogo.** Las rutas del lector que dan rankings, portada, buscador, red, historia y votos aceptan `?lang=`. El lector cambia cada texto que tenga traducción en ese idioma y añade al objeto `i18n: {campo: "auto" | "revisada"}`. La web muestra "Traducción automática" en la página del ranking cuando hay algún `auto`, y pone en el atributo `lang` el idioma original de los textos que siguen sin traducir (`lang_of`), para que el lector de pantalla los pronuncie bien. El buscador también encuentra un ranking por su traducción ("mago" encuentra "Which wizard…?"). Las traducciones se guardan un minuto en memoria del lector.
 
-**Revisión del staff.** En `/foro/traducciones` (enlace desde Moderación) el staff elige un idioma, ve cada texto del catálogo con su borrador y lo corrige o lo aprueba. Cada cambio queda en el registro público de moderación. Volver a cargar borradores nunca pisa lo revisado.
+**Revisión del staff.** En `/jury-room/translations` (enlace desde Moderación) el staff elige un idioma, ve cada texto del catálogo con su borrador y lo corrige o lo aprueba. Cada cambio queda en el registro público de moderación. Volver a cargar borradores nunca pisa lo revisado.
 
-**Foro.** `POST /foro/traducir` con `{target_kind: "post" | "thread", target_id, lang}`:
+**Foro.** `POST /jury-room/translate` con `{target_kind: "post" | "thread", target_id, lang}`:
 
 1. Si el mensaje está oculto, retirado o no existe, 404.
 2. Si ya está en ese idioma, se devuelve tal cual.

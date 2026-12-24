@@ -122,14 +122,13 @@ const HERMANOS: DemoHermano[] = ([
   title: `${FAMILIA.title} (${REGION_NAMES[`region-${idioma}`]})`,
   region: `region-${idioma}`, candidates, votes,
 }));
-const esElQueAgrupa = (galaxy: string, topic: string) =>
-  galaxy === FAMILIA.galaxy && topic === FAMILIA.topic;
+const esElQueAgrupa = (topic: string) => topic === FAMILIA.topic;
 const NODOS_DE_FAMILIA = [
   ["apple-pie", "Apple pie"], ["brownie", "Brownie"], ["cheesecake", "Cheesecake"],
   ["flan", "Flan"], ["churros", "Churros"], ["tres-leches-cake", "Tres leches cake"], ["mochi", "Mochi"],
   ["dorayaki", "Dorayaki"], ["bingsu", "Bingsu"], ["hotteok", "Hotteok"], ["brigadeiro", "Brigadeiro"],
   ["pastel-de-nata", "Pastel de nata"], ["strudel", "Apple strudel"], ["black-forest-cake", "Black Forest cake"],
-].map(([slug, name]) => ({ kind: "candidate", kind_name: KIND_NAMES.candidato, slug, name }));
+].map(([slug, name]) => ({ kind: "candidate", kind_name: KIND_NAMES.candidate, slug, name }));
 
 const EXTRA_NAMES: Record<string, string> = {
   voteranking: "voteRanking", desserts: "Desserts",
@@ -176,18 +175,17 @@ function votesOf(r: DemoTopic): DemoVote[] {
 }
 
 const members = (r: DemoTopic) => r.candidates.map((slug) => ({ slug, name: nameOf(slug) }));
-const find = (galaxy: string, topic: string) =>
-  [...RANKINGS, GENERAL, ...HERMANOS].find((r) => r.galaxy === galaxy && r.topic === topic);
+const find = (topic: string) => [...RANKINGS, GENERAL, ...HERMANOS].find((r) => r.topic === topic);
 
-export function demoRanking(galaxy: string, topic: string, _view: View = "today"): RankingRow[] {
+export function demoRanking(topic: string, _view: View = "today"): RankingRow[] {
   // En el ejemplo solo hay una temporada que ya empezó: hoy e histórico coinciden.
   // El que agrupa no tiene votos propios: suma, voto por voto, los de sus hermanos.
-  if (esElQueAgrupa(galaxy, topic)) {
+  if (esElQueAgrupa(topic)) {
     return sumarHermanos(HERMANOS.map((h) => ({
       region: h.region, topic: h.topic, rows: standings(members(h), votesOf(h)),
     })));
   }
-  const r = find(galaxy, topic);
+  const r = find(topic);
   return r ? standings(members(r), votesOf(r)) : [];
 }
 
@@ -204,8 +202,9 @@ export function demoTopics(): TopicSummary[] {
   })).sort((a, b) => b.votes - a.votes);
 }
 
-export function demoInfo(galaxy: string, topic: string): TopicInfo | null {
-  if (esElQueAgrupa(galaxy, topic)) {
+export function demoInfo(topic: string): TopicInfo | null {
+  if (esElQueAgrupa(topic)) {
+    const { galaxy } = FAMILIA;
     return {
       galaxy, galaxy_name: galaxyName(galaxy), topic, title: FAMILIA.title, description: "",
       status: "consolidated", category: galaxy, dimension: null, dimension_name: null, main: null,
@@ -215,8 +214,9 @@ export function demoInfo(galaxy: string, topic: string): TopicInfo | null {
       seasons: [], // el que agrupa no tiene temporadas: suma las de sus hermanos
     };
   }
-  const r = find(galaxy, topic);
+  const r = find(topic);
   if (!r) return null;
+  const { galaxy } = r;
   const hermano = HERMANOS.find((h) => h === r);
   const main = r.main ?? r.topic;
   const family = RANKINGS.filter(
@@ -240,8 +240,8 @@ export function demoInfo(galaxy: string, topic: string): TopicInfo | null {
   };
 }
 
-export function demoHistory(galaxy: string, topic: string): History {
-  const r = find(galaxy, topic);
+export function demoHistory(topic: string): History {
+  const r = find(topic);
   if (!r) return { season: null, changes: [] };
   return {
     season: 1, starts_at: SEASONS[0][0], ends_at: SEASONS[0][1],
@@ -249,20 +249,20 @@ export function demoHistory(galaxy: string, topic: string): History {
   };
 }
 
-export function demoRadar(galaxy: string, topic: string, view: View = "today"): Radar | null {
-  const info = demoInfo(galaxy, topic);
+export function demoRadar(topic: string, view: View = "today"): Radar | null {
+  const info = demoInfo(topic);
   if (!info) return null;
   const mainSlug = (info.dimension && info.main) || topic;
-  const mainInfo = demoInfo(galaxy, mainSlug)!;
+  const mainInfo = demoInfo(mainSlug)!;
   const family = [{ topic: mainSlug, title: mainInfo.title, dimension: null as string | null, label: "Main" },
     ...mainInfo.dimensions.map((d) => ({
       topic: d.topic, title: d.title, dimension: d.dimension, label: d.dimension_name ?? d.topic,
     }))];
-  const tables = family.map((f) => demoRanking(galaxy, f.topic, view));
+  const tables = family.map((f) => demoRanking(f.topic, view));
   return {
     view,
     axes: family.map((f, i) => ({ ...f, total: tables[i].reduce((s, row) => s + row.votes, 0) })),
-    candidates: demoRanking(galaxy, topic, view).map((row) => ({
+    candidates: demoRanking(topic, view).map((row) => ({
       candidate: row.candidate, name: row.name,
       values: tables.map((t) => {
         const idx = t.findIndex((x) => x.candidate === row.candidate);
@@ -312,7 +312,7 @@ export function demoHome(): Home {
   const rows = standings(members(GENERAL), votes).map((row) => {
     const featured = RANKINGS.filter((r) => CATEGORIA[r.galaxy] === row.candidate && !r.main)
       .sort((a, b) => b.votes - a.votes)[0];
-    const table = featured ? demoRanking(featured.galaxy, featured.topic) : [];
+    const table = featured ? demoRanking(featured.topic) : [];
     const first = table.find((x) => x.position === 1 && x.votes > 0);
     return {
       ...row,
@@ -343,19 +343,19 @@ export function demoSearch(query: string): SearchResult {
       ...RANKINGS.map((r) => ({
         galaxy: r.galaxy, galaxy_name: galaxyName(r.galaxy), topic: r.topic,
         title: r.title, dimension: r.dimension ?? null, dimension_name: r.dimension ? nameOf(r.dimension) : null,
-        main: r.main ?? null, candidates: r.candidates, rows: demoRanking(r.galaxy, r.topic),
+        main: r.main ?? null, candidates: r.candidates, rows: demoRanking(r.topic),
       })),
       // La familia por región de ejemplo: el que agrupa y sus hermanos.
       {
         galaxy: FAMILIA.galaxy, galaxy_name: galaxyName(FAMILIA.galaxy), topic: FAMILIA.topic,
         title: FAMILIA.title, is_group: true,
         candidates: [...new Set(HERMANOS.flatMap((h) => h.candidates))],
-        rows: demoRanking(FAMILIA.galaxy, FAMILIA.topic),
+        rows: demoRanking(FAMILIA.topic),
       },
       ...HERMANOS.map((h) => ({
         galaxy: h.galaxy, galaxy_name: galaxyName(h.galaxy), topic: h.topic, title: h.title,
         region: h.region, region_name: REGION_NAMES[h.region], main: FAMILIA.topic,
-        candidates: h.candidates, rows: demoRanking(h.galaxy, h.topic),
+        candidates: h.candidates, rows: demoRanking(h.topic),
       })),
     ],
   };
@@ -371,7 +371,7 @@ export function demoNetwork(): Network {
     ...RANKINGS.map((r) => ({ type: "topic-of", source: rid(r), target: id(CATEGORIA[r.galaxy]) })),
     ...RANKINGS.filter((r) => r.dimension).map((r) => ({ type: "measures", source: rid(r), target: id(r.dimension!) })),
     ...RANKINGS.filter((r) => r.main).map((r) => ({
-      type: "dimension-of", source: rid(r), target: rid(find(r.galaxy, r.main!)!),
+      type: "dimension-of", source: rid(r), target: rid(find(r.main!)!),
     })),
   ];
   return {

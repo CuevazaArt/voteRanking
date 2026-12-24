@@ -1,6 +1,8 @@
 # Qué hacer ante un ataque, moderando solo
 
-Guía corta para la alpha, donde modera una sola persona (Juan, 21 de diciembre de 2026: "Yo solo por ahora"). Solo nombra controles que existen en el código. Todo se hace en **Moderación** (`/es/forum/moderation`), con la wallet del admin, salvo donde dice Render o Neon.
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
+Guía corta para la alpha, donde modera una sola persona (Juan, 21 de diciembre de 2026: "Yo solo por ahora"). Solo nombra controles que existen en el código. Todo se hace en **Moderación** (`/es/jury-room/moderation`), con la wallet del admin, salvo donde dice Render o Neon.
 
 ## Los primeros 5 minutos
 

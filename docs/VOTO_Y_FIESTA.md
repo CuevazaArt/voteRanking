@@ -1,5 +1,7 @@
 # Voto y fiesta
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 Cómo vota un fan en la web y cómo se celebra. Construido en diciembre de 2026, sin cuentas todavía: lo que depende de Xaman y de la Testnet está escrito pero **falta probarlo de verdad** (ver "Lo que falta verificar").
 
 ## 1. Las reglas, en corto
@@ -24,7 +26,7 @@ Las reglas las aplica el lector (`indexer/voteranking_indexer/engine.py`); los v
 
 Mientras tanto la hoja dice en qué va el voto y a quién le toca, y si se cierra, una tira en la página lo sigue: [FASES_DEL_VOTO.md](FASES_DEL_VOTO.md).
 
-Quien nunca ha usado una wallet tiene la guía en `/guia/wallet`.
+Quien nunca ha usado una wallet tiene la guía en `/guide/wallet`.
 
 ## 3. Modo práctica
 
@@ -43,7 +45,7 @@ El modo práctica usa una copia chica de las reglas del lector (`frontend/lib/vo
 | Hoja del voto en tres pasos | `frontend/components/VoteSheet.tsx` |
 | Fiesta en dos tiempos | `frontend/lib/celebrate.ts`, `frontend/lib/sound.ts` |
 | Página e imagen para compartir | `frontend/app/[lang]/voto/[community]/[ranking]/[candidate]/` |
-| Guía para crear la wallet de prueba | `frontend/app/[lang]/guia/wallet/page.tsx` |
+| Guía para crear la wallet de prueba | `frontend/app/[lang]/guide/wallet/page.tsx` |
 | Veredicto de un pago y tope de pagados | `indexer/voteranking_indexer/store.py`, `engine.py`; pruebas en `indexer/tests/test_voto.py` |
 
 ## 5. Accesibilidad
@@ -119,7 +121,7 @@ WCAG 2.3.1 pide no pasar de tres destellos por segundo en un área grande. Los d
 
 ### Lo que se cuelga de la fiesta (puntos 41 y 42)
 
-- `celebrateConfirmed()` y las demás de `lib/celebrate.ts` devuelven una promesa que se cumple cuando la fiesta termina: `"completa"`, `"cortada"` (la persona la cerró) o `"quieta"` (sin animación). **El Ranking Ribbon** entra ahí ([CINTA.md](CINTA.md), sección 5).
+- `celebrateConfirmed()` y las demás de `lib/celebrate.ts` devuelven una promesa que se cumple cuando la fiesta termina: `"completa"`, `"cortada"` (la persona la cerró) o `"quieta"` (sin animación). **Tu cinta (Your Ribbon)** entra ahí ([CINTA.md](CINTA.md), sección 5).
 - Cada guion trae `momentos` (`lib/fiesta/voto.ts`): a qué segundo entra **el avatar** y a cuál **su premio**. Ya están construidos: [MOMENTO_DEL_FAN.md](MOMENTO_DEL_FAN.md). Los cañones salen de las orillas y dejan el centro libre para ellos.
 - Con `"quieta"` y `"cortada"` el avatar, el premio y el Ribbon se muestran igual, sin moverse: son información, no adorno.
 - `celebrateConfirmed(fuerza, true)` saca la versión breve: cuatro segundos y la mitad del papel, para quien ya votó varias veces hoy.

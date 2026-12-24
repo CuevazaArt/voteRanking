@@ -11,7 +11,7 @@ import {
 } from "@/lib/misVotos";
 import { colorFor } from "@/lib/palette";
 import { allPractice } from "@/lib/practice";
-import { destino, foroDe } from "@/lib/siguiente";
+import { destino } from "@/lib/siguiente";
 import { cue } from "@/lib/sound";
 import { formatXrp, waitText } from "@/lib/vote";
 import CierreDeTemporada from "./CierreDeTemporada";
@@ -26,13 +26,14 @@ import Rico from "./Rico";
 import { FraseDeRivalidad } from "./Rivalidad";
 import VotoEnLaCadena from "./VotoEnLaCadena";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
+import { rutaDeLaSala, rutaDelVoto } from "@/lib/rutas";
 
 /** Los temas con votos de práctica guardados en este navegador, con la forma que manda el lector. */
 async function dePractica(wallet: string, lang: string): Promise<WalletTopic[]> {
   const guardados = allPractice().filter((g) => g.votes.some((v) => v.wallet === wallet && !v.replaced));
   const armados = await Promise.all(guardados.map(async (g) => {
     const [info, filas] = await Promise.all([
-      fetchTopicInfo(g.galaxy, g.topic, lang), fetchRanking(g.galaxy, g.topic, "today", undefined, lang),
+      fetchTopicInfo(g.topic, lang), fetchRanking(g.topic, "today", undefined, lang),
     ]);
     if (!info.data) return null;
     const temporada = temporadaAbierta(info.data.seasons, Date.now());
@@ -283,7 +284,7 @@ function Ranking({ r, movidos, cadena }: { r: MiTema; movidos: Cambio[]; cadena:
             <span className="my-tools">
               <BotonCompartir
                 breve etiqueta={todos.compartir.candidato(nombreDe(c.candidate))} sobre={nombreDe(c.candidate)}
-                destino={`/vote/${[r.galaxy, r.topic, c.candidate].map(encodeURIComponent).join("/")}`}
+                destino={rutaDelVoto(r.topic, c.candidate)}
                 texto={movidos.some((m) => m.candidate === c.candidate && m.tipo === "subio")
                   ? todos.compartir.textoSubio(nombreDe(c.candidate), c.lugar)
                   : todos.voto.hoja.compartir(nombreDe(c.candidate))}
@@ -307,7 +308,7 @@ function Ranking({ r, movidos, cadena }: { r: MiTema; movidos: Cambio[]; cadena:
       </p>
       <p className="my-actions">
         <Enlace href={destino(r)} className="button-link">{t.votar}</Enlace>
-        <Enlace href={foroDe(r.galaxy, r.topic)}>{todos.permanencia.siguiente.foro}</Enlace>
+        <Enlace href={rutaDeLaSala(r.topic)}>{todos.permanencia.siguiente.foro}</Enlace>
       </p>
     </li>
   );

@@ -1,5 +1,7 @@
 # Identidad visual y sonora
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**. Un "postulado" que ya compite es un **candidato**, y su "etiqueta", la **ficha**.
+
 **Desde el 21 de diciembre de 2026 la identidad es una base neutra con disfraces de temporada** (decisión de Juan, punto 17 de la revisión de la alpha; ver [DISFRACES.md](DISFRACES.md)). La base es lo que describe este documento, sin los símbolos de un país: noche, colores vivos y confeti todo el año. **Verbena**, la dirección que Juan eligió el 15 de diciembre de 2026 entre tres propuestas (Verbena, Gala abierta y Tablero arcade), es ahora un disfraz: su papel picado y sus banderines salen en torno al 5 de mayo y al 16 de septiembre.
 
 La muestra viva está en la web, en `/identity` (enlace en el pie de cada página): el guardarropa de disfraces, colores, letra, marca, todos los sonidos con su botón, las imágenes propias y los emblemas.

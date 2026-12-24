@@ -36,7 +36,7 @@
   --bronze: var(--rosa);        /* tercer lugar */
   --rainbow: linear-gradient(90deg, #ff5fa8, #ffb52e, #bde84a, #2fd6c3, #b794ff);
   /* Lo que cambia con el disfraz de la temporada (app/disfraces.css): las dos
-     luces del cielo y los colores del listón del Ranking Ribbon. */
+     luces del cielo y los colores del listón del Your Ribbon. */
   --cielo-brillo: rgba(255, 95, 168, 0.10);
   --cielo-alto: #30265a;
   --liston: linear-gradient(90deg, #ffb52e, #ff5fa8 30%, #b794ff 62%, #2fd6c3);
@@ -2420,7 +2420,7 @@ span.reaction { min-height: 32px; }
   .fans-podio li[data-yo], .fans-lista li[data-yo] { outline: 4px solid Highlight; }
 }
 
-/* ---- La cinta, "Ranking Ribbon" (components/Cinta.tsx, docs/CINTA.md) ----
+/* ---- La cinta, "Your Ribbon" (components/Cinta.tsx, docs/CINTA.md) ----
    Un listón que corre de izquierda a derecha con las piezas prendidas en él.
    Lo que pasa al arrastrar lo mueve Motion; aquí va cómo se ve. */
 .cinta { overflow: hidden; scroll-margin-top: 16px; }

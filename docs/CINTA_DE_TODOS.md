@@ -1,5 +1,7 @@
 # La cinta de todos los candidatos, y la cinta como mapa
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 > **PROVISIONAL.** Juan la aprobó el 23 de diciembre de 2026, primero para verla y luego para publicarla en la alpha. Lo de la sección 4 sigue abierto.
 
 ## 1. Qué pidió Juan
@@ -8,7 +10,7 @@
 - El 23, entre tres opciones (la cinta de todos, la de campeones y un solo ranking votable): "eventualmente los 3 opciones pero primero solo "la de todos"". Las otras dos quedan para después.
 - El mismo día: "que pasa cuando haya cientos incluso miles de miembros discretos en la cinta?". A la propuesta del mapa contestó: "si crealo y muestrame como se ve".
 
-## 2. La cinta de todos (`/ribbon`)
+## 2. La cinta de todos (`/grand-ribbon`)
 
 Todos los candidatos en una sola cinta, lo mejor a la izquierda. **Solo se mira:** no es un voto, no se acomoda y no cambia el conteo.
 
@@ -25,7 +27,7 @@ Los datos salen de `GET /everyone` del lector: los mismos votos vigentes de cada
 
 ## 3. La cinta como mapa (`components/CintaMapa.tsx`)
 
-Con más de 24 piezas (`CABEN`, en `lib/mapaDeCinta.ts`) la cinta se vuelve un mapa. La usan `/ribbon` y la cinta del teatro.
+Con más de 24 piezas (`CABEN`, en `lib/mapaDeCinta.ts`) la cinta se vuelve un mapa. La usan `/grand-ribbon` y la cinta del teatro.
 
 | | Qué se ve |
 | --- | --- |
@@ -41,7 +43,7 @@ Con más de 24 piezas (`CABEN`, en `lib/mapaDeCinta.ts`) la cinta se vuelve un m
 - Con el mapa no hay vuelo de los rivales: en el teatro, el mapa aparece ya puesto.
 - La cinta propia de la página del ranking (`Cinta.tsx`) no cambió: sus rankings tienen de 4 a 18 candidatos.
 
-**Para probarla con muchos** (candidatos inventados; la página lo dice y no se ofrece a los buscadores): `/ribbon?sample=368`, `/ribbon?sample=1000` y `/theater?pieces=1000`. Tope: 5,000.
+**Para probarla con muchos** (candidatos inventados; la página lo dice y no se ofrece a los buscadores): `/grand-ribbon?sample=368`, `/grand-ribbon?sample=1000` y `/theater?pieces=1000`. Tope: 5,000.
 
 ## 4. Abierto, para discutir con Juan
 

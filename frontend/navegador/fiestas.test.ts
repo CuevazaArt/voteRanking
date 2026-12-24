@@ -95,7 +95,7 @@ const llenura = (p: Page, selector: string) => p.locator(selector).evaluate((c: 
 });
 
 test("la fiesta sale por encima de la hoja del voto, no estorba y se quita sola", async () => {
-  await conPagina("/en/r/wizards/most-powerful", ESCRITORIO, async (p) => {
+  await conPagina("/en/topic/most-powerful", ESCRITORIO, async (p) => {
     // Sin la clave de Xaman, la web compilada vota en modo práctica: no sale de este navegador.
     await p.locator(".arena-list li button").first().click();
     const hoja = p.locator("dialog[open]");
@@ -186,7 +186,7 @@ test("la cuenta regresiva llega a cero, avisa y trae su fiesta", async () => {
 });
 
 test("la cuenta del cierre está en la portada y en cada tema, con su fecha exacta", async () => {
-  for (const [ruta, nombre] of [["/en", "portada"], ["/en/r/wizards/most-powerful", "topic"]]) {
+  for (const [ruta, nombre] of [["/en", "portada"], ["/en/topic/most-powerful", "topic"]]) {
     await conPagina(ruta, CELULAR, async (p) => {
       // Con los datos de muestra, la temporada 1 cierra el 1 de marzo de 2027 a medianoche UTC.
       const cuenta = p.locator(ruta === "/en" ? ".cierre.season-banner" : ".arena .cierre").first();

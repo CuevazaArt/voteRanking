@@ -319,7 +319,7 @@ for (const celular of [false, true]) {
       assert.equal(contexto.pages().length, 1, "se abrió otra página");
       assert.equal(mundo.firmas.length, 0, "se abrió la ventana de Xaman");
       // Al volver otro día sigue conectada: la wallet dura lo que la sesión.
-      await llegar(pagina, "/en/forum");
+      await llegar(pagina, "/en/jury-room");
       await chip(pagina).getByText("Connected").waitFor();
       assert.equal(mundo.pedidas, 1, "pidió otra firma");
     } finally {
@@ -334,12 +334,12 @@ test("al volver, la sesión sigue abierta sin firmar otra vez", async () => {
     await llegar(pagina);
     await abrirCuenta(pagina);
     await chip(pagina).getByText("Connected").waitFor();
-    await llegar(pagina, "/en/forum");
+    await llegar(pagina, "/en/jury-room");
     await chip(pagina).getByText("Connected").waitFor();
     assert.equal(mundo.firmas.length, 1);
     // Cuando Xaman olvida la firma (24 horas), la cuenta sigue y se dice qué falta.
     await pagina.evaluate(() => localStorage.removeItem("XummPkceJwt"));
-    await llegar(pagina, "/en/forum");
+    await llegar(pagina, "/en/jury-room");
     await chip(pagina).getByText("Sign in again").waitFor();
     await chip(pagina).click();
     await sinFallasDeAccesibilidad(pagina, "dialog.account-sheet");

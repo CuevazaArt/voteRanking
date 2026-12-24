@@ -32,6 +32,6 @@ test("lo guardado que no se entiende se ignora", () => {
 });
 
 test("el enlace lleva a la respuesta, en su hilo o en su ranking", () => {
-  assert.equal(direccionDeRespuesta(r(12)), "/forum/thread/7#m12");
-  assert.equal(direccionDeRespuesta(r(12, { kind: "comments", topic: RANKING })), "/r/flavors/best%20fruit#comment-12");
+  assert.equal(direccionDeRespuesta(r(12)), "/jury-room/thread/7#m12");
+  assert.equal(direccionDeRespuesta(r(12, { kind: "comments", topic: RANKING })), "/topic/best%20fruit#comment-12");
 });

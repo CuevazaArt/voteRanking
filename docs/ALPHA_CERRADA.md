@@ -1,5 +1,7 @@
 # Alpha cerrada (último hito del plan)
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 El plan de la alpha (docs/PLAN_ALPHA.md, sección 5) cierra con la **alpha cerrada**: revisión de accesibilidad, avisos legales en borrador, medición con consentimiento y una prueba con un grupo pequeño de fans. Está lista cuando "hay aprendizajes medidos para decidir la beta".
 
 Este documento dice qué ya está, qué falta y qué decide el fundador. Revisado el 17 de diciembre de 2026.

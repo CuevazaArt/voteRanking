@@ -11,6 +11,7 @@ import { placeShown } from "@/lib/places";
 import { enLaRed } from "@/lib/nombres";
 import { juntar, parseSeccion, type Seccion } from "@/lib/resultados";
 import { primeroTuRegion, regionDeIdioma } from "@/lib/regiones";
+import { rutaDelTema } from "@/lib/rutas";
 
 type Params = Promise<{ lang: string }>;
 type SearchParams = Promise<{ q?: string | string[]; in?: string | string[] }>;
@@ -19,9 +20,6 @@ export async function generateMetadata({ params }: { params: Params }) {
   const { lang } = await params;
   return { title: textos(lang).buscar.titulo, alternates: { languages: alternativas("/search") } };
 }
-
-const href = (galaxy: string, topic: string) =>
-  `/r/${encodeURIComponent(galaxy)}/${encodeURIComponent(topic)}`;
 
 export default async function SearchPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { lang } = await params;
@@ -89,7 +87,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
           <ul>
             {topics.map((r) => (
               <li key={`${r.galaxy}/${r.topic}`}>
-                <Enlace href={href(r.galaxy, r.topic)}>{r.title}</Enlace>
+                <Enlace href={rutaDelTema(r.topic)}>{r.title}</Enlace>
                 <small>
                   {punto}{r.galaxy_name ?? pretty(r.galaxy)}{r.dimension_name ? `${punto}${t.dimension(r.dimension_name)}` : ""}
                   {r.region && r.region_name && (
@@ -118,7 +116,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
                       <li key={`${p.galaxy}/${p.topic}`}>
                         <Rico
                           frase={placeShown(p) ? t.conLugar(placeShown(p)!) : t.sinLugar}
-                          con={{ topic: <Enlace href={href(p.galaxy, p.topic)}>{p.title}</Enlace> }}
+                          con={{ topic: <Enlace href={rutaDelTema(p.topic)}>{p.title}</Enlace> }}
                         />
                         {p.votes !== null && <small>{punto}{t.votosHoy(p.votes)}</small>}
                       </li>

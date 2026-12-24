@@ -1,5 +1,7 @@
 # El buscador
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 Punto 46 de la revisión de la alpha (21 de diciembre de 2026). Encuentra temas y personajes por su nombre en cualquiera de los seis idiomas, sugiere mientras se escribe y perdona errores de dedo.
 
 > **Provisional.** Juan todavía no elige entre las tres formas de crecer (abajo). Esta es la primera: se construyó sobre lo que ya había, sin servicio nuevo, sin extensión en la base y sin migración.

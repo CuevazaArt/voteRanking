@@ -22,6 +22,7 @@ import PiezaDeMision from "./PiezaDeMision";
 import PostuladoImagen from "./PostuladoImagen";
 import { VOZ_NUEVA } from "./Voces";
 import { useWallet } from "./WalletProvider";
+import { rutaDelTema } from "@/lib/rutas";
 
 // El momento del fan (docs/MOMENTO_DEL_FAN.md; puntos 41 y 20 de la revisión
 // de la alpha). Palabras de Juan: "en la conclusion de la votacion en el
@@ -32,7 +33,7 @@ import { useWallet } from "./WalletProvider";
 //   1. el avatar del fan salta al escenario y abraza a su favorito;
 //   2. sale lo que ganó: las piezas de misión que crecieron con este voto;
 //   3. puede dejarle una frase a su favorito, que sale en los comentarios.
-// Después viene el Ranking Ribbon (CintaTrasVotar), cuando la fiesta termina.
+// Después viene Your Ribbon (CintaTrasVotar), cuando la fiesta termina.
 //
 // Todo lo ve solo quien votó. Con las animaciones en pausa sale lo mismo, sin
 // moverse: es información, no adorno.
@@ -239,7 +240,7 @@ export function PremioDelFan({ momento, galaxy, topic, candidate, nombre, practi
         </section>
       )}
       {member && (
-        <Frase galaxy={galaxy} topic={topic} candidate={candidate} nombre={nombre} oculto={Boolean(member.votes_hidden)}
+        <Frase topic={topic} candidate={candidate} nombre={nombre} oculto={Boolean(member.votes_hidden)}
                alPublicar={momento.ponFrase} alSalir={alSalir} />
       )}
     </>
@@ -251,8 +252,8 @@ export function PremioDelFan({ momento, galaxy, topic, candidate, nombre, practi
  * defiende a ese candidato: se publica con su apodo, y por eso el campo lo
  * dice antes de mandar. A quien oculta sus votos se le avisa que esto sí se ve.
  */
-function Frase({ galaxy, topic, candidate, nombre, oculto, alPublicar, alSalir }: {
-  galaxy: string; topic: string; candidate: string; nombre: string; oculto: boolean; alPublicar(texto: string): void; alSalir(): void;
+function Frase({ topic, candidate, nombre, oculto, alPublicar, alSalir }: {
+  topic: string; candidate: string; nombre: string; oculto: boolean; alPublicar(texto: string): void; alSalir(): void;
 }) {
   const todos = useTextos();
   const t = todos.momento.frase;
@@ -263,7 +264,7 @@ function Frase({ galaxy, topic, candidate, nombre, oculto, alPublicar, alSalir }
   const [estado, setEstado] = useState<"" | "enviando" | "sinForo">("");
   const [publicada, setPublicada] = useState<number | null>(null);
   const [problema, setProblema] = useState("");
-  const base = `/r/${encodeURIComponent(galaxy)}/${encodeURIComponent(topic)}`;
+  const base = rutaDelTema(topic);
 
   async function mandar(evento: FormEvent) {
     evento.preventDefault();

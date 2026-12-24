@@ -97,7 +97,7 @@ export const EN: Textos = {
     /** En la última hora. */
     margen: "Your vote counts at the time the network confirms it, so leave yourself a few minutes.",
     /** En "Mis votos": en cuántos temas no ha usado su voto gratis. */
-    porVotar: (n: number) => `${cuenta(n, "ranking still has", "rankings still have")} your vote waiting.`,
+    porVotar: (n: number) => `${cuenta(n, "topic still has", "topics still have")} your vote waiting.`,
   },
 
   cabecera: {
@@ -522,7 +522,7 @@ export const EN: Textos = {
       titulo: "The star map",
       resumen: (nodos: number, topics: number, relaciones: number) =>
         `So far it has ${cuenta(topics, "topic", "topics")} and ${cuenta(nodos, "thing", "things")} to discover, `
-        + `with ${cuenta(relaciones, "connection", "connections")} between them. Tap anything to fly to it.`,
+        + `with ${cuenta(relaciones, "relationship", "relationships")} between them. Tap anything to fly to it.`,
       gestos: "Drag to move around. To zoom, pinch, use the buttons, or hold Ctrl and scroll.",
       controles: "Move around the map",
       acercar: "Zoom in",
@@ -537,14 +537,14 @@ export const EN: Textos = {
       viendoTodo: (desde: number, hasta: number, total: number) =>
         `Galaxies ${numero(desde)} to ${numero(hasta)} of ${numero(total)}, with what's around them.`,
       viendo: (desde: number, hasta: number, total: number) =>
-        `Showing ${numero(desde)} to ${numero(hasta)} of ${cuenta(total, "connection", "connections")}.`,
+        `Showing ${numero(desde)} to ${numero(hasta)} of ${cuenta(total, "relationship", "relationships")}.`,
       nada: "There's nothing to show with these filters.",
       anteriores: "Previous",
       siguientes: "Next",
       abrirTema: "Open this topic",
       verDondeCompite: "See where it competes and how it's doing",
       votosRecientes: (n: number) => `${votos(n)} in the last 7 days`,
-      enlaces: (n: number) => cuenta(n, "connection", "connections"),
+      enlaces: (n: number) => cuenta(n, "relationship", "relationships"),
     },
     lista: {
       titulo: "The same, as a list",
@@ -555,7 +555,7 @@ export const EN: Textos = {
     /** Cada relación, como frase: {a} y {b} son los dos extremos y {r:…} lo que los une. */
     relaciones: {
       "belongs-to": "{a} {r:belongs to} {b}",
-      "connected-to": "{a} {r:is related to} {b}",
+      "connected-to": "{a} {r:is connected to} {b}",
       "competes-in": "{a} {r:competes in} {b}",
       "topic-of": "{a} {r:is a topic of} {b}",
       measures: "{a} {r:measures} {b}",
@@ -766,9 +766,9 @@ export const EN: Textos = {
       },
       /** Cómo va el voto de esta persona en este tema, antes de los botones (components/EstadoDelVoto.tsx). */
       estado: {
-        titulo: "Your vote in this ranking",
+        titulo: "Your vote in this topic",
         sinUsar:
-          "You haven't used your vote here yet. After it, any extra vote in this ranking is a Boost, and Boosts are paid.",
+          "You haven't used your vote here yet. After it, any extra vote in this topic is a Boost, and Boosts are paid.",
         /** `{nombre}` es el candidato que tiene su voto. */
         usado: "You've already used your vote here: it's with {nombre}.",
         mover: (yaSePuede: boolean, espera: string) => (yaSePuede
@@ -778,7 +778,7 @@ export const EN: Textos = {
         extra: "An extra vote here is a Boost, and Boosts are paid.",
         defender: (nombre: string) =>
           `Want to help without paying? {enlace:Make the case for ${nombre} in the Jury Room}.`,
-        cargando: "Checking your vote in this ranking",
+        cargando: "Checking your vote in this topic",
       },
       opciones: {
         sinLector: "We couldn't read your votes from the chain, so the cost shown may not be exact.",
@@ -2305,7 +2305,7 @@ export const EN: Textos = {
     titulo: "The wardrobe",
     entrada:
       "All year long the site keeps its night sky, its bright colors, and its confetti. What changes with the season "
-      + "is the costume: the garland, the sky, the ribbon of your Ranking Ribbon, and the frame around the drawings.",
+      + "is the costume: the garland, the sky, the band of your Ribbon, and the frame around the drawings.",
     grupo: "Try on a costume",
     nombres: {
       base: "Confetti night",
@@ -2378,13 +2378,13 @@ export const EN: Textos = {
       descripcion: "Where your votes are this season, how your favorites are doing, and what changed since your last visit.",
       entrada: "Your votes for this season in one place: how your favorites are doing and how many votes they need to move up.",
       enlace: "My votes",
-      sinWallet: "Connect your wallet to see where your votes are. You don't need it to explore the rankings.",
+      sinWallet: "Connect your wallet to see where your votes are. You don't need it to explore the topics.",
       cargando: "Looking for your votes…",
       sinLector: "We couldn't read your votes right now. Try again in a little while.",
-      vacio: "You haven't voted this season yet. Your vote is waiting in each ranking.",
-      irATemas: "See the rankings",
+      vacio: "You haven't voted this season yet. Your vote is waiting in each topic.",
+      irATemas: "See the topics",
       resumen: (topics: number, vigentes: number) =>
-        `You have ${votos(vigentes)} across ${cuenta(topics, "ranking", "rankings")}.`,
+        `You have ${votos(vigentes)} across ${cuenta(topics, "topic", "topics")}.`,
       temporada: (n: number) => `Season ${n}`,
       candidato: (puesto: number, total: number) => `${lugar(puesto)} place, with ${votos(total)}`,
       empatado: (puesto: number, total: number) => `Tied for ${lugar(puesto)} place, with ${votos(total)}`,
@@ -2395,11 +2395,11 @@ export const EN: Textos = {
         votados: "Voted",
         porVotar: "Still to vote",
         avance: (hechos: number, total: number) =>
-          `You've voted in ${numero(hechos)} of ${cuenta(total, "open ranking", "open rankings")}.`,
+          `You've voted in ${numero(hechos)} of ${cuenta(total, "open topic", "open topics")}.`,
       },
       faltan: {
         titulo: "Still to vote",
-        completo: "You've voted in every open ranking. New ones will show up here.",
+        completo: "You've voted in every open topic. New ones will show up here.",
         primero: "No votes yet: yours would be the first",
         verTodos: (n: number) => `See all ${numero(n)}`,
       },
@@ -2429,7 +2429,7 @@ export const EN: Textos = {
       soloTu:
         "Only you can see this list here. Your votes are still public on the XRP Ledger. What changed since your last visit is compared in this browser and isn't stored on any server.",
       privacidad:
-        "This page gathers what is already public: your wallet's current votes in each ranking. "
+        "This page gathers what is already public: your wallet's current votes in each topic. "
         + "What changed since your last visit is compared in this browser and isn't stored on any server.",
     },
   },
@@ -2908,7 +2908,7 @@ export const EN: Textos = {
     },
   },
   cinta: {
-    titulo: "Your Ranking Ribbon",
+    titulo: "Your Ribbon",
     entrada:
       "Put this topic's candidates in your own order, best on the left. Only you see your ribbon, it costs "
       + "nothing, and it doesn't count as a vote.",
@@ -3124,9 +3124,9 @@ export const EN: Textos = {
     verTema: "See its ranking",
     volverAlMonton: "Back to the tie",
   },
-  /** La cinta de todos los candidatos (/ribbon). PROVISIONAL. */
+  /** La cinta de todos los candidatos, "The Grand Ribbon" (/grand-ribbon). PROVISIONAL. */
   todos: {
-    titulo: "Everyone's ribbon",
+    titulo: "The Grand Ribbon",
     entrada: "Every candidate on the site on a single ribbon, best on the left.",
     regla: "Each one is placed by the share of the votes it holds in its own topic. That way a crowded topic doesn't beat a small one just by being big.",
     minimo: (n: number) => `A topic needs ${numero(n)} votes before its candidates take a place.`,
@@ -3140,7 +3140,7 @@ export const EN: Textos = {
     /** Los votos de un candidato dentro de su tema. */
     detalle: (v: number, total: number, topic: string) => `${votos(v)} of ${numero(total)} in “${topic}”`,
     parte: (parte: number) => parte.toLocaleString(LOCALIDAD, { style: "percent", maximumFractionDigits: 1 }),
-    enlace: "See everyone's ribbon",
+    enlace: "See The Grand Ribbon",
     compartir: "See how everyone is doing on a single ribbon.",
   },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
@@ -3156,7 +3156,7 @@ export const EN: Textos = {
     /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
     momento: {
       titulo: "After the vote",
-      entrada: "Your avatar joins the party, then you see what you won, and then comes the Ranking Ribbon. Sample data: nothing here votes. Grown pieces show as shadows here, so their secret stays safe.",
+      entrada: "Your avatar joins the party, then you see what you won, and then comes your Ribbon. Sample data: nothing here votes. Grown pieces show as shadows here, so their secret stays safe.",
       crece: "A piece grows",
       termina: "A piece is finished",
       cerca: "Almost there",

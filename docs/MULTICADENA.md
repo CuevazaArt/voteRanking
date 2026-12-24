@@ -1,5 +1,7 @@
 # voteRanking en varias cadenas
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 > Decisión del fundador (13 de diciembre de 2026): **núcleo listo para varias cadenas, lanzando solo en XRPL.** [Decidido]
 >
 > Este documento explica qué quedó preparado, qué falta y qué riesgos trae sumar cadenas. Comparación previa en `COMPARACION-CADENAS.md`.
@@ -20,7 +22,7 @@
 | Reinicios de la red de prueba | `ingest.py` (`RestartWatch`) | Si la red quedó por detrás del cursor varias vueltas seguidas, se reinició: el lector se resincroniza solo, igual que `resync`, y lo anota en el log ([DATOS_EN_RED.md](DATOS_EN_RED.md), sección 7). Un adaptador nuevo debe implementar `latest_block` para tenerlo |
 | Almacén | `store.py` | Cada voto guarda su cadena; un cursor de lectura por cadena |
 | Configuración | `VR_CHAINS` en `.env` | Qué cadenas leer; rechaza las que no están registradas. Hoy hay un solo nodo (`VR_XRPL_URL`), así que el lector acepta una sola cadena y exige que el nodo sea de su red |
-| API | `/config` y `?chain=` en `/rankings/.../wallet/...` | Dice qué cadenas hay y cuenta los votos de una wallet en su cadena |
+| API | `/config` y `?chain=` en `/topics/.../wallet/...` | Dice qué cadenas hay y cuenta los votos de una wallet en su cadena |
 | Cadenas en la web | `frontend/lib/chains.ts` | Nombre, familia y unidad mínima de cada cadena |
 | Wallets | `frontend/lib/wallets/` | Un conector por familia; hoy solo Xaman para XRPL |
 

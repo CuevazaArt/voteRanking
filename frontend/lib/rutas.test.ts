@@ -1,11 +1,34 @@
 // Every page address and public folder is in English, and every Spanish address
 // that already existed still leads to its new place with a permanent redirect,
-// in all six languages (rule of the project, 17 Dec 2026).
+// in all six languages (rule of the project, 17 Dec 2026). Since 24 Dec 2026 the
+// addresses also use the words of docs/GLOSARIO.md, and a topic's address no
+// longer carries its galaxy.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { createRequire } from "node:module";
 import { CODIGOS } from "./i18n/idiomas.ts";
+import { GRAN_CINTA, rutaDeComentario, rutaDeLaSala, rutaDelHilo, rutaDelTema, rutaDelVoto, SALA } from "./rutas.ts";
+
+// El mismo lector de patrones con el que Next.js atiende las redirecciones.
+const { match, compile } = createRequire(import.meta.url)("next/dist/compiled/path-to-regexp") as {
+  match(patron: string): (ruta: string) => false | { params: Record<string, string | string[]> };
+  compile(patron: string, opciones?: { validate?: boolean }): (params: Record<string, string | string[]>) => string;
+};
+type Regla = { source: string; destination: string; permanent: boolean };
+
+/** Sigue las redirecciones de una dirección, como el navegador: a dónde llega y en cuántos pasos. */
+async function seguir(ruta: string): Promise<{ llega: string; pasos: number }> {
+  const { rutasMudadas } = (await import("../next.config.mjs")) as { rutasMudadas: Regla[] };
+  let pasos = 0;
+  for (; pasos < 5; pasos++) {
+    const regla = rutasMudadas.map((r) => [r, match(r.source)(ruta)] as const).find(([, m]) => m);
+    if (!regla || !regla[1]) break;
+    ruta = compile(regla[0].destination, { validate: false })(regla[1].params);
+  }
+  return { llega: ruta, pasos };
+}
 
 const FRONT = join(import.meta.dirname, "..");
 const PAGINAS = join(FRONT, "app", "[lang]");
@@ -57,10 +80,56 @@ test("each old tema address leads to a tema in a founding catalog", async () => 
   // Only the founding catalogs: the sample catalog is not loaded in production
   // (VR_SEED_EXAMPLE=0), so a redirect into it would end on a missing page.
   const existen = new Set(TEMAS.map((t) => `${t.galaxy}/${t.slug}`));
-  const fuentes = new Set(rutasMudadas.map((r: { source: string }) => r.source));
+  const nombres = new Set(TEMAS.map((t) => t.slug));
   for (const [vieja, nueva] of RANKINGS_MUDADOS as [string, string][]) {
     assert.ok(existen.has(nueva), nueva);
     assert.ok(!existen.has(vieja), vieja);
-    assert.ok(fuentes.has(`/r/${vieja}/:rest*`) && fuentes.has(`/:lang(${CODIGOS.join("|")})/r/${vieja}/:rest*`), vieja);
+    const tema = nueva.split("/")[1];
+    assert.ok(nombres.has(tema), tema);
+    assert.deepEqual(await seguir(`/r/${vieja}`), { llega: `/topic/${tema}`, pasos: 1 });
+    assert.deepEqual(await seguir(`/ja/r/${vieja}/image`), { llega: `/ja/topic/${tema}/image`, pasos: 1 });
+  }
+});
+
+test("las direcciones de hoy", () => {
+  assert.equal(rutaDelTema("most-fascinating-planet"), "/topic/most-fascinating-planet");
+  assert.equal(rutaDelVoto("most-fascinating-planet", "saturn"), "/vote/most-fascinating-planet/saturn");
+  assert.equal(rutaDeComentario("ñ/x", 3), "/topic/%C3%B1%2Fx/comment/3");
+  assert.equal(rutaDelHilo(7), "/jury-room/thread/7");
+  assert.equal(rutaDelHilo(7, 12), "/jury-room/thread/7#m12");
+  assert.equal(rutaDeLaSala("best-fruit"), "/jury-room?topic=best-fruit");
+});
+
+test("una dirección con la galaxia lleva al mismo tema sin ella", async () => {
+  for (const [vieja, nueva] of [
+    ["/r/science/most-fascinating-planet", "/topic/most-fascinating-planet"],
+    ["/en/r/science/most-fascinating-planet", "/en/topic/most-fascinating-planet"],
+    ["/es/r/science/most-fascinating-planet/comment/12", "/es/topic/most-fascinating-planet/comment/12"],
+    ["/es/r/science/most-fascinating-planet/comment/12/image", "/es/topic/most-fascinating-planet/comment/12/image"],
+    ["/es/r/science/most-fascinating-planet/comentario/12", "/es/topic/most-fascinating-planet/comment/12"],
+    ["/de/r/lenguajes/mejor-lenguaje/comentario/3/imagen", "/de/topic/best-programming-language/comment/3/image"],
+    ["/r/languages/best", "/topic/best-programming-language"],
+    ["/en/vote/science/most-fascinating-planet/saturn", "/en/vote/most-fascinating-planet/saturn"],
+    ["/en/vote/science/most-fascinating-planet/saturn/image", "/en/vote/most-fascinating-planet/saturn/image"],
+    ["/voto/science/most-fascinating-planet/saturn/imagen", "/vote/most-fascinating-planet/saturn/image"],
+    ["/ko/forum/thread/7", "/ko/jury-room/thread/7"],
+    ["/foro/hilo/7", "/jury-room/thread/7"],
+    ["/pt/forum", "/pt/jury-room"],
+    ["/ribbon", "/grand-ribbon"],
+  ]) {
+    const { llega, pasos } = await seguir(vieja);
+    assert.equal(llega, nueva, vieja);
+    assert.ok(pasos <= 2, `${vieja}: ${pasos} pasos`);
+  }
+});
+
+test("una dirección de hoy no redirige", async () => {
+  const deHoy = [
+    rutaDelTema("best-fruit"), `${rutaDelTema("best-fruit")}/image`, rutaDeComentario("best-fruit", 3), `${rutaDeComentario("best-fruit", 3)}/image`,
+    rutaDelVoto("best-fruit", "mango"), `${rutaDelVoto("best-fruit", "mango")}/image`,
+    SALA, rutaDelHilo(7), `${rutaDelHilo(7)}/image`, `${SALA}/moderation`, GRAN_CINTA, "/galaxy", "/archive",
+  ];
+  for (const ruta of deHoy) for (const idioma of ["", "/en", "/ja"]) {
+    assert.deepEqual(await seguir(`${idioma}${ruta}`), { llega: `${idioma}${ruta}`, pasos: 0 });
   }
 });

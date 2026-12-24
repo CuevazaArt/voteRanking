@@ -128,8 +128,8 @@ test("la lista de nombres sale de la red en cada idioma y viaja sin perder nada"
   assert.deepEqual(porId.get("node:2")?.nombres, ["Flan", ""]);
   assert.deepEqual(porId.get("topic:1")?.contexto, ["node:1"]);
   // Un candidato de un solo tema lleva ahí; una galaxia, a su lugar en la galaxia.
-  assert.equal(destinoDe(porId.get("node:2")!, porId), "/r/flavors/best-dessert");
-  assert.equal(destinoDe(porId.get("topic:1")!, porId), "/r/flavors/best-dessert");
+  assert.equal(destinoDe(porId.get("node:2")!, porId), "/topic/best-dessert");
+  assert.equal(destinoDe(porId.get("topic:1")!, porId), "/topic/best-dessert");
   assert.equal(destinoDe(porId.get("node:1")!, porId), "/galaxy?at=node:1");
   assert.deepEqual(abrir({ v: 2 } as never), []);
 });

@@ -8,9 +8,9 @@
 
 ## Key ideas
 
-- **Votes on XRPL:** each vote is a payment with a memo from your wallet. One free vote per wallet, ranking and season; voting again costs drops on a quadratic curve.
+- **Votes on XRPL:** each vote is a payment with a memo from your wallet. One free vote per wallet, topic and season; voting again costs drops on a quadratic curve.
 - **Voting is a celebration:** fanfare and papel picado flying across the screen.
-- **Multidimensional ranking:** a taxonomy (category, class, type) and dimensions the community grows over time, with a general ranking.
+- **Multidimensional ranking:** a taxonomy (category, class, type) and dimensions the community grows over time, with a Grand Ranking of categories.
 - **Fans get ranked too:** visionary, steady, influential.
 - **Community:** a general forum, non-profit social channels and voluntary donation of official art and fan art.
 
@@ -31,22 +31,22 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md) | The data model: the network, voting rules with examples, seasons and history. |
 | [docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md) | How voting works on the site, practice mode and the vote celebration. |
 | [docs/FASES_DEL_VOTO.md](docs/FASES_DEL_VOTO.md) | The twelve phases of a vote, what the fan sees in each one and how they are checked. |
-| [docs/PORTADA.md](docs/PORTADA.md) | The home page: the general ranking of topics, the calm state, the party and the trends carousel. |
+| [docs/PORTADA.md](docs/PORTADA.md) | The home page: the Grand Ranking of categories, the calm state, the party and the trends carousel. |
 | [docs/APOYO.md](docs/APOYO.md) | The Contribute button: a voluntary contribution in test XRP, why it doesn't count as a vote and how to add other ways. |
 | [docs/COMPARTIR.md](docs/COMPARTIR.md) | The share buttons: which work, which are coming, brand rules and the preview image. |
 | [docs/IDIOMAS.md](docs/IDIOMAS.md) | The site's six languages, the language button and how to add another. |
 | [docs/DOMINIO.md](docs/DOMINIO.md) | Moving the site to voteranking.app: what is tied to the address, in which order to change it, and what happens to the old one. |
-| [docs/REGIONES.md](docs/REGIONES.md) | Sibling rankings by region and the one that groups them: the five choices, how it adds up and what's missing. |
+| [docs/REGIONES.md](docs/REGIONES.md) | Sibling topics by region and the one that groups them: the five choices, how it adds up and what's missing. |
 | [docs/GUIA_CUENTAS.md](docs/GUIA_CUENTAS.md) | Step by step to open Vercel, Render and Neon and publish. |
-| [docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md) | The forum and each ranking's cycle, from nomination to the final list with its fingerprint on XRPL. |
+| [docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md) | The Jury Room and each topic's cycle, from proposal to the final list with its fingerprint on XRPL. |
 | [docs/IMAGENES.md](docs/IMAGENES.md) | Fan images: profile photos and fan art, reviewed before publishing. Off for now; [how to turn them on](docs/GUIA_IMAGENES.md). |
-| [docs/HISTORICO.md](docs/HISTORICO.md) | The Archive: how every closed season ended, archived rankings and what isn't kept. |
+| [docs/HISTORICO.md](docs/HISTORICO.md) | The Archive: how every closed season ended, archived topics and what isn't kept. |
 | [docs/CATALOGOS.md](docs/CATALOGOS.md) | The founding catalogs, with their titles and texts. |
-| [docs/POSTULADO_TIPO.md](docs/POSTULADO_TIPO.md) | What a nominee is (a candidate with its full label). |
+| [docs/POSTULADO_TIPO.md](docs/POSTULADO_TIPO.md) | What a candidate is, with its full card. |
 | [docs/REGLAMENTO_POSTULACION.md](docs/REGLAMENTO_POSTULACION.md) | First nomination rules, pending a lawyer. |
 | [docs/IDENTIDAD.md](docs/IDENTIDAD.md) | The "Verbena" visual and sound identity. |
 | [docs/SONIDO_Y_ANIMACION.md](docs/SONIDO_Y_ANIMACION.md) | Charts, animation and the party's synthesized sound. |
-| [docs/PERMANENCIA.md](docs/PERMANENCIA.md) | What invites people to stay after voting: rivalry, next ranking, forum and My votes. |
+| [docs/PERMANENCIA.md](docs/PERMANENCIA.md) | What invites people to stay after voting: rivalry, next topic, Jury Room and My votes. |
 | [docs/MISIONES.md](docs/MISIONES.md) | The collectible missions: thirteen pieces that grow with votes and the Jury Room, season seals and where to change the numbers. |
 | [docs/RANKING_DE_FANS.md](docs/RANKING_DE_FANS.md) | The Fan Ranking: optional for every fan, how points are earned without money, and how it protects hidden votes. |
 | [docs/INDICATIVOS.md](docs/INDICATIVOS.md) | The "Where voteRanking lives" strip: chain and wallet. |
@@ -83,11 +83,11 @@ Without the lector running, the interface shows sample data. Without a Xaman key
 
 ## Status
 
-Alpha under construction. The data model already has the network, dimensions, seasons and history ([docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md)); the interface shows them and voting works ([docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md)). The forum and the ranking cycle are built ([docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md)). Still to do: a real vote and forum sign-in with Xaman on the Testnet, and the fan ranking. The economics will be decided later.
+Alpha under construction. The data model already has the network, dimensions, seasons and history ([docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md)); the interface shows them and voting works ([docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md)). The Jury Room and each topic's cycle are built ([docs/FORO_Y_CICLO.md](docs/FORO_Y_CICLO.md)). Still to do: a real vote and forum sign-in with Xaman on the Testnet, and the fan ranking. The economics will be decided later.
 
 ## Notice
 
-voteRanking has no relationship with the owners of the characters, works or brands that appear in the rankings. Candidates are named in text only; official images are used only under license, and fan art is always shown as fan art.
+voteRanking has no relationship with the owners of the characters, works or brands that appear in the topics. Candidates are named in text only; official images are used only under license, and fan art is always shown as fan art.
 
 ## License
 

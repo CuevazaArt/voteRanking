@@ -137,8 +137,8 @@ test("español: la cuenta del cierre se lee de corrido y cuida el singular", () 
   const c = ES.cierre;
   assert.equal(c.faltan(1, ES.tiempo.dias(69)), "La temporada 1 cierra en 69 días");
   assert.equal(c.faltan(1, c.y(ES.tiempo.dias(1), ES.tiempo.horas(1))), "La temporada 1 cierra en 1 día y 1 hora");
-  assert.equal(c.porVotar(12), "12 rankings todavía esperan tu voto.");
-  assert.equal(c.porVotar(1), "1 ranking todavía espera tu voto.");
+  assert.equal(c.porVotar(12), "12 temas todavía esperan tu voto.");
+  assert.equal(c.porVotar(1), "1 tema todavía espera tu voto.");
 });
 
 test("español: los votos se cuentan en singular y en plural", () => {

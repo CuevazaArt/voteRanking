@@ -8,6 +8,7 @@ import { fetchRanking, fetchTopics } from "@/lib/api";
 import { displayName } from "@/lib/explorer";
 import { checkLength, LIMITS, type Duelo } from "@/lib/forum";
 import type { TopicSummary } from "@/lib/types";
+import { rutaDelHilo } from "@/lib/rutas";
 
 type Opcion = { candidate: string; name?: string | null };
 const clave = (r: Pick<TopicSummary, "galaxy" | "topic">) => `${r.galaxy}/${r.topic}`;
@@ -54,7 +55,7 @@ export default function PrepararDuelo({ onChange }: { onChange: () => void }) {
     const r = topics.find((x) => clave(x) === topic);
     if (!r) return;
     let vivo = true;
-    void fetchRanking(r.galaxy, r.topic, "today", undefined, idioma).then(({ data }) => { if (vivo) setCandidatos(data ?? []); });
+    void fetchRanking(r.topic, "today", undefined, idioma).then(({ data }) => { if (vivo) setCandidatos(data ?? []); });
     return () => { vivo = false; };
   }, [topic, topics, idioma]);
 
@@ -126,7 +127,7 @@ export default function PrepararDuelo({ onChange }: { onChange: () => void }) {
           {planeados.map((d) => (
             <li key={d.id} className="queue-item">
               <p>
-                <strong lang={d.lang}>{d.thread_id ? <Enlace href={`/forum/thread/${d.thread_id}`}>{d.title}</Enlace> : d.title}</strong>
+                <strong lang={d.lang}>{d.thread_id ? <Enlace href={rutaDelHilo(d.thread_id)}>{d.title}</Enlace> : d.title}</strong>
                 {" · "}{d.topic.title}
                 <br />
                 <Rico frase={t.cuando} con={{ desde: <Fecha iso={d.opens_at} hora={false} />, hasta: <Fecha iso={d.closes_at} hora={false} /> }} />

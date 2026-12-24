@@ -84,7 +84,7 @@ export const KO: Textos = {
     /** En la última hora. */
     margen: "표는 네트워크가 확인한 시각을 기준으로 세요. 몇 분 여유를 두고 투표하세요.",
     /** En "Mis votos": en cuántos temas no ha usado su voto gratis. */
-    porVotar: (n: number) => `랭킹 ${numero(n)}개가 아직 내 한 표를 기다리고 있어요.`,
+    porVotar: (n: number) => `주제 ${numero(n)}개가 아직 내 한 표를 기다리고 있어요.`,
   },
 
   cabecera: {
@@ -540,7 +540,7 @@ export const KO: Textos = {
      */
     relaciones: {
       "belongs-to": "{a}: {b}{r:에 속해요}",
-      "connected-to": "{a}: {b}{r:에 관련돼 있어요}",
+      "connected-to": "{a}: {b}{r:에 연결돼 있어요}",
       "competes-in": "{a}: {b}{r:에서 겨뤄요}",
       "topic-of": "{a}: {b}{r:의 주제예요}",
       measures: "{a}: {b}{r: 기준으로 순위를 매겨요}",
@@ -749,9 +749,9 @@ export const KO: Textos = {
       },
       /** Cómo va el voto de esta persona en este tema, antes de los botones (components/EstadoDelVoto.tsx). */
       estado: {
-        titulo: "이 랭킹에서 내 한 표",
+        titulo: "이 주제에서 내 한 표",
         sinUsar:
-          "여기서는 아직 내 한 표를 쓰지 않았어요. 쓰고 나면 이 랭킹에 더하는 표는 밀어주기이고, 밀어주기는 돈을 내야 해요.",
+          "여기서는 아직 내 한 표를 쓰지 않았어요. 쓰고 나면 이 주제에 더하는 표는 밀어주기이고, 밀어주기는 돈을 내야 해요.",
         /** `{nombre}` es el candidato que tiene su voto. */
         usado: "여기서는 내 한 표를 이미 썼어요. 내 한 표를 준 후보: {nombre}.",
         mover: (yaSePuede: boolean, espera: string) => (yaSePuede
@@ -761,7 +761,7 @@ export const KO: Textos = {
         extra: "여기에 표를 더하는 것은 밀어주기이고, 밀어주기는 돈을 내야 해요.",
         defender: (nombre: string) =>
           `돈을 내지 않고 돕고 싶다면 {enlace:심사위원실에서 ${nombre} 응원하기}.`,
-        cargando: "이 랭킹에서 내 한 표를 확인하는 중",
+        cargando: "이 주제에서 내 한 표를 확인하는 중",
       },
       opciones: {
         sinLector: "블록체인에서 내 표를 읽지 못해서, 표시된 비용이 정확하지 않을 수 있어요.",
@@ -2285,7 +2285,7 @@ export const KO: Textos = {
     titulo: "옷장",
     entrada:
       "사이트는 일 년 내내 밤하늘과 선명한 색, 색종이 조각을 그대로 지켜요. 계절에 따라 바뀌는 건 옷이에요. "
-      + "가랜드, 하늘, Ranking Ribbon의 리본, 그림의 테두리가 바뀌어요.",
+      + "가랜드, 하늘, 내 리본의 띠, 그림의 테두리가 바뀌어요.",
     grupo: "옷을 입어 보세요",
     nombres: {
       base: "색종이의 밤",
@@ -2358,13 +2358,13 @@ export const KO: Textos = {
       descripcion: "이번 시즌 내 표가 어디에 있는지, 내 후보들의 순위가 어떤지, 지난 방문 이후 무엇이 바뀌었는지 보여 드려요.",
       entrada: "이번 시즌 내 표를 한곳에서 확인하세요. 내 후보들의 순위와 올라가기까지 남은 표 수를 볼 수 있어요.",
       enlace: "내 표",
-      sinWallet: "지갑을 연결하면 내 표가 어디에 있는지 볼 수 있어요. 랭킹을 둘러볼 때는 지갑이 필요 없어요.",
+      sinWallet: "지갑을 연결하면 내 표가 어디에 있는지 볼 수 있어요. 주제를 둘러볼 때는 지갑이 필요 없어요.",
       cargando: "내 표를 찾는 중…",
       sinLector: "지금은 표를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
-      vacio: "이번 시즌에는 아직 투표하지 않았어요. 랭킹마다 내 한 표가 기다리고 있어요.",
-      irATemas: "랭킹 보기",
+      vacio: "이번 시즌에는 아직 투표하지 않았어요. 주제마다 내 한 표가 기다리고 있어요.",
+      irATemas: "주제 보기",
       resumen: (topics: number, vigentes: number) =>
-        `랭킹 ${cuenta(topics, "개")}에 ${votos(vigentes)}를 넣었어요.`,
+        `주제 ${cuenta(topics, "개")}에 ${votos(vigentes)}를 넣었어요.`,
       temporada: (n: number) => `시즌 ${n}`,
       candidato: (puesto: number, total: number) => `${lugar(puesto)}, ${votos(total)}`,
       empatado: (puesto: number, total: number) => `공동 ${lugar(puesto)}, ${votos(total)}`,
@@ -2375,11 +2375,11 @@ export const KO: Textos = {
         votados: "투표함",
         porVotar: "아직 안 함",
         avance: (hechos: number, total: number) =>
-          `열려 있는 랭킹 ${numero(total)}개 중 ${numero(hechos)}개에 투표했어요.`,
+          `열려 있는 주제 ${numero(total)}개 중 ${numero(hechos)}개에 투표했어요.`,
       },
       faltan: {
-        titulo: "아직 투표하지 않은 랭킹",
-        completo: "열려 있는 모든 랭킹에 투표했어요. 새 랭킹은 여기에 나와요.",
+        titulo: "아직 투표하지 않은 주제",
+        completo: "열려 있는 모든 주제에 투표했어요. 새 주제는 여기에 나와요.",
         primero: "아직 표가 없어요. 내 표가 첫 표가 돼요",
         verTodos: (n: number) => `${numero(n)}개 모두 보기`,
       },
@@ -2409,7 +2409,7 @@ export const KO: Textos = {
       soloTu:
         "여기서 이 목록은 나만 볼 수 있어요. 내 표는 XRP Ledger에 계속 공개돼 있어요. 지난 방문 이후의 변화는 이 브라우저 안에서만 비교하고 어떤 서버에도 저장하지 않아요.",
       privacidad:
-        "이 페이지는 이미 공개된 정보, 즉 각 랭킹에서 내 지갑이 넣은 유효한 표를 모아 보여 줘요. "
+        "이 페이지는 이미 공개된 정보, 즉 각 주제에서 내 지갑이 넣은 유효한 표를 모아 보여 줘요. "
         + "지난 방문 이후의 변화는 이 브라우저 안에서만 비교하고 어떤 서버에도 저장하지 않아요.",
     },
   },
@@ -2876,7 +2876,7 @@ export const KO: Textos = {
     },
   },
   cinta: {
-    titulo: "나의 Ranking Ribbon",
+    titulo: "나의 리본",
     entrada: "이 주제의 후보를 내 순서대로 놓아 보세요. 왼쪽이 가장 좋은 자리예요. 리본은 나에게만 보이고, 비용이 없으며, 투표로 세지 않아요.",
     buscar: "조각 찾기",
     noHay: "그 이름의 조각이 없어요.",
@@ -3091,7 +3091,7 @@ export const KO: Textos = {
   },
   /** La cinta de todos los candidatos (/ribbon). PROVISIONAL. */
   todos: {
-    titulo: "모두의 리본",
+    titulo: "그랜드 리본",
     entrada: "사이트의 모든 후보를 리본 하나에 모았어요. 왼쪽일수록 순위가 높아요.",
     regla: "순위는 각 후보가 자기 주제에서 받은 표의 비율로 정해요. 그래서 사람이 많은 주제라고 유리하지 않아요.",
     minimo: (n: number) => `주제에 표가 ${numero(n)}표 모여야 후보의 순위가 정해져요.`,
@@ -3105,7 +3105,7 @@ export const KO: Textos = {
     /** Los votos de un candidato dentro de su tema. */
     detalle: (v: number, total: number, topic: string) => `“${topic}”에서 ${numero(total)}표 중 ${votos(v)}`,
     parte: (parte: number) => parte.toLocaleString(LOCALIDAD, { style: "percent", maximumFractionDigits: 1 }),
-    enlace: "모두의 리본 보기",
+    enlace: "그랜드 리본 보기",
     compartir: "모두의 순위를 리본 하나로 보세요.",
   },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
@@ -3121,7 +3121,7 @@ export const KO: Textos = {
     /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
     momento: {
       titulo: "투표한 뒤",
-      entrada: "내 아바타가 파티에 들어오고, 이번에 얻은 것이 나온 다음 Ranking Ribbon이 이어집니다. 예시 데이터이며, 여기서는 투표되지 않습니다. 자란 조각은 비밀을 지키기 위해 여기서는 그림자로 보여요.",
+      entrada: "내 아바타가 파티에 들어오고, 이번에 얻은 것이 나온 다음 내 리본이 이어집니다. 예시 데이터이며, 여기서는 투표되지 않습니다. 자란 조각은 비밀을 지키기 위해 여기서는 그림자로 보여요.",
       crece: "조각이 자라요",
       termina: "조각이 완성돼요",
       cerca: "거의 다 왔어요",

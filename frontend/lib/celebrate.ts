@@ -38,7 +38,7 @@ export function prepareParty() {
 
 /**
  * Saca una fiesta. La promesa se cumple cuando termina: ahí es donde entrarán
- * el avatar, el premio y el Ranking Ribbon (docs/VOTO_Y_FIESTA.md, sección 8).
+ * el avatar, el premio y Your Ribbon (docs/VOTO_Y_FIESTA.md, sección 8).
  */
 async function party(elige: (g: Guiones) => Guion, vibra: number[]): Promise<FinDeFiesta> {
   if (animacionesEnPausa()) return "quieta";

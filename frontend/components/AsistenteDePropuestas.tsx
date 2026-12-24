@@ -8,6 +8,7 @@ import {
   botones, esLoMismo, motivoConocido, PAGINA_DE_REGLAS, siguePorElCaminoDeSiempre,
   type Boton, type Peticion, type Respuesta, type Texto, type TipoDePropuesta,
 } from "@/lib/asistente";
+import { rutaDelHilo } from "@/lib/rutas";
 
 type Opciones = {
   kind: TipoDePropuesta;
@@ -117,7 +118,7 @@ function Listo({ hilo, sinAsistente }: { hilo: number; sinAsistente: boolean }) 
   return (
     <div className="asistente asistente-green" role="status" ref={caja} tabIndex={-1}>
       <p><strong>{sinAsistente ? t.sinAsistente : t.listo}</strong></p>
-      <p><Rico frase={t.verHilo} con={{ ver: (texto) => <Enlace href={`/forum/thread/${hilo}`}>{texto}</Enlace> }} /></p>
+      <p><Rico frase={t.verHilo} con={{ ver: (texto) => <Enlace href={rutaDelHilo(hilo)}>{texto}</Enlace> }} /></p>
     </div>
   );
 }
@@ -168,7 +169,7 @@ function Peticiones({ lista }: { lista: Peticion[] }) {
         {lista.map((p) => (
           <li key={p.id}>
             <strong>{t.estados[p.review]}</strong>{" "}
-            {p.thread_id ? <Enlace href={`/forum/thread/${p.thread_id}`}>{p.title}</Enlace> : p.title}
+            {p.thread_id ? <Enlace href={rutaDelHilo(p.thread_id)}>{p.title}</Enlace> : p.title}
             {p.reason && <span className="note"> {t.dice(p.reason)}</span>}
           </li>
         ))}

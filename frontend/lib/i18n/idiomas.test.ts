@@ -22,47 +22,47 @@ test("solo valen los idiomas de la lista", () => {
 });
 
 test("el idioma se lee del principio de la ruta", () => {
-  assert.equal(idiomaDeRuta("/ja/forum"), "ja");
+  assert.equal(idiomaDeRuta("/ja/jury-room"), "ja");
   assert.equal(idiomaDeRuta("/de"), "de");
   assert.equal(idiomaDeRuta("/es?vista=historico"), "es");
   assert.equal(idiomaDeRuta("/es#topics"), "es");
-  assert.equal(idiomaDeRuta("/forum"), null);
+  assert.equal(idiomaDeRuta("/jury-room"), null);
   assert.equal(idiomaDeRuta("/espacio"), null);
   assert.equal(idiomaDeRuta("/"), null);
-  assert.equal(sinIdioma("/ja/forum"), "/forum");
+  assert.equal(sinIdioma("/ja/jury-room"), "/jury-room");
   assert.equal(sinIdioma("/ja"), "/");
-  assert.equal(sinIdioma("/forum"), "/forum");
+  assert.equal(sinIdioma("/jury-room"), "/jury-room");
   assert.equal(sinIdioma("/pt?q=x"), "/?q=x");
 });
 
 test("los enlaces internos llevan el idioma delante y los de fuera no cambian", () => {
-  assert.equal(conIdioma("ja", "/forum"), "/ja/forum");
+  assert.equal(conIdioma("ja", "/jury-room"), "/ja/jury-room");
   assert.equal(conIdioma("ja", "/"), "/ja");
   assert.equal(conIdioma("ja", "/#topics"), "/ja#topics");
   assert.equal(conIdioma("ja", "/?q=x"), "/ja?q=x");
-  assert.equal(conIdioma("de", "/es/forum"), "/de/forum");
+  assert.equal(conIdioma("de", "/es/jury-room"), "/de/jury-room");
   assert.equal(conIdioma("ja", "https://xrpl.org/"), "https://xrpl.org/");
   assert.equal(conIdioma("ja", "//otro.example/x"), "//otro.example/x");
   assert.equal(conIdioma("ja", "#contenido"), "#contenido");
 });
 
 test("el botón lleva a la misma página en otro idioma", () => {
-  assert.equal(enOtroIdioma("/es/r/fruits/mejor-fruta", "ko"), "/ko/r/fruits/mejor-fruta");
+  assert.equal(enOtroIdioma("/es/topic/mejor-fruta", "ko"), "/ko/topic/mejor-fruta");
   assert.equal(enOtroIdioma("/es", "en"), "/en");
-  assert.equal(enOtroIdioma("/es/forum?x=1", "de"), "/de/forum?x=1");
+  assert.equal(enOtroIdioma("/es/jury-room?x=1", "de"), "/de/jury-room?x=1");
   assert.equal(enOtroIdioma("/perdida", "pt"), "/pt/perdida");
 });
 
 test("una dirección sin idioma va al inglés, o al idioma elegido con el botón", () => {
   assert.equal(rutaConIdioma("/"), "/en");
-  assert.equal(rutaConIdioma("/forum"), "/en/forum");
-  assert.equal(rutaConIdioma("/forum", "ja"), "/ja/forum");
+  assert.equal(rutaConIdioma("/jury-room"), "/en/jury-room");
+  assert.equal(rutaConIdioma("/jury-room", "ja"), "/ja/jury-room");
   assert.equal(rutaConIdioma("/", "es"), "/es");
   // Una cookie rara no manda a ningún lado raro.
-  assert.equal(rutaConIdioma("/forum", "../x"), "/en/forum");
-  assert.equal(rutaConIdioma("/forum", "https://otro.example"), "/en/forum");
+  assert.equal(rutaConIdioma("/jury-room", "../x"), "/en/jury-room");
+  assert.equal(rutaConIdioma("/jury-room", "https://otro.example"), "/en/jury-room");
   // Lo que ya trae idioma, y lo que no lo necesita, se queda como está.
-  assert.equal(rutaConIdioma("/es/forum", "ja"), null);
+  assert.equal(rutaConIdioma("/es/jury-room", "ja"), null);
   assert.equal(rutaConIdioma("/api/forum/threads"), null);
   assert.equal(rutaConIdioma("/_next/static/x.js"), null);
   assert.equal(rutaConIdioma("/candidates/mango.svg"), null);
@@ -92,9 +92,9 @@ test("ningún archivo de public/ se manda a una página con idioma", () => {
 });
 
 test("cada página dice a los buscadores dónde está en los demás idiomas", () => {
-  assert.deepEqual(alternativas("/es/forum"), {
-    en: "/en/forum", es: "/es/forum", ja: "/ja/forum", ko: "/ko/forum", pt: "/pt/forum", de: "/de/forum",
-    "x-default": "/en/forum",
+  assert.deepEqual(alternativas("/es/jury-room"), {
+    en: "/en/jury-room", es: "/es/jury-room", ja: "/ja/jury-room", ko: "/ko/jury-room", pt: "/pt/jury-room", de: "/de/jury-room",
+    "x-default": "/en/jury-room",
   });
   assert.equal(alternativas("/")["x-default"], "/en");
 });

@@ -20,6 +20,7 @@ import { colorFor } from "@/lib/palette";
 import { deTendencias } from "@/lib/siguiente";
 import { disputaParaEscenario } from "@/lib/teatro/escenarioDePortada";
 import type { TopicSummary } from "@/lib/types";
+import { rutaDelTema } from "@/lib/rutas";
 
 export const revalidate = 15;
 
@@ -33,9 +34,6 @@ function byGalaxy(topics: TopicSummary[]) {
   }
   return [...groups.entries()];
 }
-
-const href = (galaxy: string, topic: string) =>
-  `/r/${encodeURIComponent(galaxy)}/${encodeURIComponent(topic)}`;
 
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -95,7 +93,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <ul className="tiles">
               {group.mains.map((r) => (
                 <li key={r.topic} className="tile">
-                  <Enlace href={href(r.galaxy, r.topic)} className="tile-link">
+                  <Enlace href={rutaDelTema(r.topic)} className="tile-link">
                     <span className="tile-title">{r.title ?? pretty(r.topic)}</span>
                     <span className="tile-meta">{PORTADA.topics.votos(r.votes, r.alltime_votes)}</span>
                   </Enlace>
@@ -103,7 +101,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                     <ul className="chips" aria-label={PORTADA.topics.dimensiones(r.title ?? pretty(r.topic))}>
                       {group.dims.filter((d) => d.main === r.topic).map((d) => (
                         <li key={d.topic}>
-                          <Enlace href={href(d.galaxy, d.topic)} className="chip">
+                          <Enlace href={rutaDelTema(d.topic)} className="chip">
                             {d.dimension_name ?? pretty(d.topic)}
                           </Enlace>
                         </li>
@@ -114,7 +112,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               ))}
               {group.dims.filter((d) => !group.mains.some((g) => g.topic === d.main)).map((d) => (
                 <li key={d.topic} className="tile">
-                  <Enlace href={href(d.galaxy, d.topic)} className="tile-link">
+                  <Enlace href={rutaDelTema(d.topic)} className="tile-link">
                     <span className="tile-title">{d.title ?? pretty(d.topic)}</span>
                     <span className="tile-meta">{PORTADA.topics.votos(d.votes)}</span>
                   </Enlace>
@@ -123,7 +121,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             </ul>
           </section>
         ) }))} />
-        <p><Enlace href="/galaxy" className="button-link">{PORTADA.topics.red}</Enlace> <Enlace href="/ribbon" className="button-link">{t.todos.enlace}</Enlace></p>
+        <p><Enlace href="/galaxy" className="button-link">{PORTADA.topics.red}</Enlace> <Enlace href="/grand-ribbon" className="button-link">{t.todos.enlace}</Enlace></p>
       </section>
 
       <section className="card" aria-labelledby="pulso-titulo">

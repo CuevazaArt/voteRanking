@@ -11,6 +11,7 @@ import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
 import MarcaDeMedida from "./MarcaDeMedida";
 import Rico from "./Rico";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
+import { rutaDelTema } from "@/lib/rutas";
 
 // El lugar de quien abrió su cuenta (docs/RANKING_DE_FANS.md). Nadie sale en la
 // tabla hasta que lo pide aquí o en su cuenta, y antes de pedirlo ve sus puntos
@@ -150,7 +151,7 @@ export default function MiLugarDeFan({ periodo = "season", breve = false }: { pe
                   <li key={`${h.galaxy}/${h.topic}/${h.at}`}>
                     <Rico frase={t.adelanto(h.followers)} con={{
                       nombre: <strong>{h.name}</strong>,
-                      topic: <Enlace href={`/r/${encodeURIComponent(h.galaxy)}/${encodeURIComponent(h.topic)}`}>{h.title}</Enlace>,
+                      topic: <Enlace href={rutaDelTema(h.topic)}>{h.title}</Enlace>,
                     }} />
                   </li>
                 ))}

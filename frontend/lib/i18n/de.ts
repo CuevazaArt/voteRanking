@@ -85,7 +85,7 @@ export const DE: Textos = {
     /** En la última hora. */
     margen: "Deine Stimme zählt, sobald das Netzwerk sie bestätigt. Lass dir also ein paar Minuten Luft.",
     /** En "Mis votos": en cuántos temas no ha usado su voto gratis. */
-    porVotar: (n: number) => (n === 1 ? "1 Ranking wartet noch auf deine Stimme." : `${numero(n)} Rankings warten noch auf deine Stimme.`),
+    porVotar: (n: number) => (n === 1 ? "1 Thema wartet noch auf deine Stimme." : `${numero(n)} Themen warten noch auf deine Stimme.`),
   },
 
   cabecera: {
@@ -524,7 +524,7 @@ export const DE: Textos = {
       titulo: "Die Sternenkarte",
       resumen: (nodos: number, topics: number, relaciones: number) =>
         `Bisher gibt es ${cuenta(topics, "Thema", "Themen")} und ${cuenta(nodos, "Ding", "Dinge")} zu entdecken, `
-        + `mit ${cuenta(relaciones, "Verbindung", "Verbindungen")} dazwischen. Tipp etwas an und flieg hin.`,
+        + `mit ${cuenta(relaciones, "Beziehung", "Beziehungen")} dazwischen. Tipp etwas an und flieg hin.`,
       gestos: "Zieh, um die Karte zu bewegen. Zum Zoomen zieh zwei Finger auseinander, nimm die Knöpfe oder dreh das Mausrad mit Strg.",
       controles: "Durch die Karte bewegen",
       acercar: "Vergrößern",
@@ -539,14 +539,14 @@ export const DE: Textos = {
       viendoTodo: (desde: number, hasta: number, total: number) =>
         `Galaxien ${numero(desde)} bis ${numero(hasta)} von ${numero(total)}, mit allem, was drumherum ist.`,
       viendo: (desde: number, hasta: number, total: number) =>
-        `Du siehst ${numero(desde)} bis ${numero(hasta)} von ${cuenta(total, "Verbindung", "Verbindungen")}.`,
+        `Du siehst ${numero(desde)} bis ${numero(hasta)} von ${cuenta(total, "Beziehung", "Beziehungen")}.`,
       nada: "Mit diesen Filtern gibt es nichts zu zeigen.",
       anteriores: "Zurück",
       siguientes: "Weiter",
       abrirTema: "Dieses Thema öffnen",
       verDondeCompite: "Sehen, wo und auf welchem Platz",
       votosRecientes: (n: number) => `${votos(n)} in den letzten 7 Tagen`,
-      enlaces: (n: number) => cuenta(n, "Verbindung", "Verbindungen"),
+      enlaces: (n: number) => cuenta(n, "Beziehung", "Beziehungen"),
     },
     lista: {
       titulo: "Dasselbe als Liste",
@@ -557,7 +557,7 @@ export const DE: Textos = {
     /** Cada relación, como frase: {a} y {b} son los dos extremos y {r:…} lo que los une. */
     relaciones: {
       "belongs-to": "{a} {r:gehört zu} {b}",
-      "connected-to": "{a} {r:ist verwandt mit} {b}",
+      "connected-to": "{a} {r:ist verbunden mit} {b}",
       "competes-in": "{a} {r:tritt an in} {b}",
       "topic-of": "{a} {r:ist ein Thema von} {b}",
       measures: "{a} {r:misst} {b}",
@@ -781,9 +781,9 @@ export const DE: Textos = {
       },
       /** Cómo va el voto de esta persona en este tema, antes de los botones (components/EstadoDelVoto.tsx). */
       estado: {
-        titulo: "Deine Stimme in diesem Ranking",
+        titulo: "Deine Stimme in diesem Thema",
         sinUsar:
-          "Du hast deine Stimme hier noch nicht genutzt. Danach ist jede weitere Stimme in diesem Ranking ein Schub, und Schübe kosten etwas.",
+          "Du hast deine Stimme hier noch nicht genutzt. Danach ist jede weitere Stimme in diesem Thema ein Schub, und Schübe kosten etwas.",
         /** `{nombre}` es el candidato que tiene su voto. */
         usado: "Du hast deine Stimme hier schon genutzt: Sie liegt bei {nombre}.",
         mover: (yaSePuede: boolean, espera: string) => (yaSePuede
@@ -793,7 +793,7 @@ export const DE: Textos = {
         extra: "Eine weitere Stimme hier ist ein Schub, und Schübe kosten etwas.",
         defender: (nombre: string) =>
           `Willst du helfen, ohne zu zahlen? {enlace:Verteidige ${nombre} im Jury-Raum}.`,
-        cargando: "Deine Stimme in diesem Ranking wird geprüft",
+        cargando: "Deine Stimme in diesem Thema wird geprüft",
       },
       opciones: {
         sinLector:
@@ -2333,7 +2333,7 @@ export const DE: Textos = {
     titulo: "Die Garderobe",
     entrada:
       "Das ganze Jahr behält die Website ihren Nachthimmel, ihre leuchtenden Farben und ihr Konfetti. Mit der Jahreszeit "
-      + "wechselt das Kostüm: die Girlande, der Himmel, das Band deines Ranking Ribbon und der Rahmen der Zeichnungen.",
+      + "wechselt das Kostüm: die Girlande, der Himmel, der Stoff deines Bandes und der Rahmen der Zeichnungen.",
     grupo: "Probier ein Kostüm an",
     nombres: {
       base: "Konfettinacht",
@@ -2409,13 +2409,13 @@ export const DE: Textos = {
       entrada:
         "Deine Stimmen dieser Saison an einem Ort: wie es deinen Favoriten geht und wie viele Stimmen ihnen zum Aufstieg fehlen.",
       enlace: "Meine Stimmen",
-      sinWallet: "Verbinde deine Wallet, um zu sehen, wo deine Stimmen liegen. Zum Erkunden der Rankings brauchst du sie nicht.",
+      sinWallet: "Verbinde deine Wallet, um zu sehen, wo deine Stimmen liegen. Zum Erkunden der Themen brauchst du sie nicht.",
       cargando: "Deine Stimmen werden gesucht…",
       sinLector: "Wir konnten deine Stimmen gerade nicht lesen. Versuch es gleich noch einmal.",
-      vacio: "Du hast in dieser Saison noch nicht abgestimmt. In jedem Ranking wartet deine Stimme auf dich.",
-      irATemas: "Zu den Rankings",
+      vacio: "Du hast in dieser Saison noch nicht abgestimmt. In jedem Thema wartet deine Stimme auf dich.",
+      irATemas: "Zu den Themen",
       resumen: (topics: number, vigentes: number) =>
-        `Du hast ${votos(vigentes)} in ${cuenta(topics, "Ranking", "Rankings")}.`,
+        `Du hast ${votos(vigentes)} in ${cuenta(topics, "Thema", "Themen")}.`,
       temporada: (n: number) => `Saison ${n}`,
       candidato: (puesto: number, total: number) => `${lugar(puesto)} Platz, mit ${votos(total)}`,
       empatado: (puesto: number, total: number) => `Geteilter ${lugar(puesto)} Platz, mit ${votos(total)}`,
@@ -2426,11 +2426,11 @@ export const DE: Textos = {
         votados: "Abgestimmt",
         porVotar: "Noch offen",
         avance: (hechos: number, total: number) =>
-          `Du hast in ${numero(hechos)} von ${cuenta(total, "offenen Ranking", "offenen Rankings")} abgestimmt.`,
+          `Du hast in ${numero(hechos)} von ${cuenta(total, "offenen Thema", "offenen Themen")} abgestimmt.`,
       },
       faltan: {
         titulo: "Hier fehlt deine Stimme",
-        completo: "Du hast in allen offenen Rankings abgestimmt. Neue erscheinen hier.",
+        completo: "Du hast in allen offenen Themen abgestimmt. Neue erscheinen hier.",
         primero: "Noch keine Stimmen: Deine wäre die erste",
         verTodos: (n: number) => `Alle ${numero(n)} ansehen`,
       },
@@ -2460,7 +2460,7 @@ export const DE: Textos = {
       soloTu:
         "Hier kannst nur du diese Liste sehen. Deine Stimmen bleiben auf dem XRP Ledger öffentlich. Was sich seit deinem letzten Besuch geändert hat, wird in diesem Browser verglichen und auf keinem Server gespeichert.",
       privacidad:
-        "Diese Seite sammelt, was ohnehin öffentlich ist: die gültigen Stimmen deiner Wallet in jedem Ranking. "
+        "Diese Seite sammelt, was ohnehin öffentlich ist: die gültigen Stimmen deiner Wallet in jedem Thema. "
         + "Was sich seit deinem letzten Besuch geändert hat, wird in diesem Browser verglichen und auf keinem Server gespeichert.",
     },
   },
@@ -2950,7 +2950,7 @@ export const DE: Textos = {
     },
   },
   cinta: {
-    titulo: "Dein Ranking Ribbon",
+    titulo: "Dein Band",
     entrada:
       "Ordne die Kandidaten dieses Themas so, wie du es siehst, das Beste links. Nur du siehst dein Band, es "
       + "kostet nichts und zählt nicht als Stimme.",
@@ -3170,7 +3170,7 @@ export const DE: Textos = {
   },
   /** La cinta de todos los candidatos (/ribbon). PROVISIONAL. */
   todos: {
-    titulo: "Das Band für alle",
+    titulo: "Das Große Band",
     entrada: "Alle Kandidaten der Seite auf einem einzigen Band, die besten links.",
     regla: "Der Platz richtet sich nach dem Anteil der Stimmen im eigenen Thema. So gewinnt ein großes Thema nicht gegen ein kleines, nur weil es groß ist.",
     minimo: (n: number) => `Ein Thema braucht ${numero(n)} Stimmen, bevor seine Kandidaten einen Platz bekommen.`,
@@ -3184,7 +3184,7 @@ export const DE: Textos = {
     /** Los votos de un candidato dentro de su tema. */
     detalle: (v: number, total: number, topic: string) => `${votos(v)} von ${numero(total)} in „${topic}“`,
     parte: (parte: number) => parte.toLocaleString(LOCALIDAD, { style: "percent", maximumFractionDigits: 1 }),
-    enlace: "Das Band für alle ansehen",
+    enlace: "Das Große Band ansehen",
     compartir: "Schau, wie alle auf einem einzigen Band stehen.",
   },
   /** Lo que se ve en cada dibujo propio, para quien no lo ve (lib/imagenes.ts). */
@@ -3200,7 +3200,7 @@ export const DE: Textos = {
     /** La muestra del momento del fan: el avatar entra a la fiesta y sale lo que ganó. */
     momento: {
       titulo: "Nach der Stimme",
-      entrada: "Dein Avatar kommt zur Party, dann siehst du, was du gewonnen hast, und danach kommt das Ranking Ribbon. Beispieldaten: Hier wird nichts abgestimmt. Gewachsene Stücke erscheinen hier als Schatten, damit ihr Geheimnis sicher bleibt.",
+      entrada: "Dein Avatar kommt zur Party, dann siehst du, was du gewonnen hast, und danach kommt dein Band. Beispieldaten: Hier wird nichts abgestimmt. Gewachsene Stücke erscheinen hier als Schatten, damit ihr Geheimnis sicher bleibt.",
       crece: "Ein Stück wächst",
       termina: "Ein Stück wird fertig",
       cerca: "Fast geschafft",

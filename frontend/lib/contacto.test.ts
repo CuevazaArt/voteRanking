@@ -40,7 +40,7 @@ test("el contenido señalado solo se pide y solo se manda al pedir un retiro", (
   assert.equal(revisar({ ...BUENO, contenido: "" }), null);
   assert.equal(cuerpoDelEnvio({ ...BUENO, contenido: "algo que sobró" }, "b", "es").content_ref, "");
   assert.equal(
-    cuerpoDelEnvio({ ...BUENO, motivo: "takedown", contenido: " /es/r/memes " }, "b", "es").content_ref, "/es/r/memes",
+    cuerpoDelEnvio({ ...BUENO, motivo: "takedown", contenido: " /es/topic/memes " }, "b", "es").content_ref, "/es/topic/memes",
   );
 });
 

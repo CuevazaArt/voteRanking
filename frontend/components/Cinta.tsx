@@ -2,7 +2,6 @@
 import { useCallback, useMemo, useRef, useState, type CSSProperties } from "react";
 import { hallar, nuevas, PASO, PIEZA } from "@/lib/cinta";
 import { displayName } from "@/lib/explorer";
-import { foroDe } from "@/lib/siguiente";
 import type { RankingRow } from "@/lib/types";
 import { useCinta } from "@/lib/usarCinta";
 import { formatXrp, myVotes, voteChoices, waitText, type WalletStatus } from "@/lib/vote";
@@ -13,8 +12,9 @@ import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
 import { useWallet } from "./WalletProvider";
+import { rutaDeLaSala } from "@/lib/rutas";
 
-// El Ranking Ribbon (docs/CINTA.md, boceto de Juan del 21 de diciembre de
+// Your Ribbon (docs/CINTA.md, boceto de Juan del 21 de diciembre de
 // 2026): una cinta horizontal con las piezas de un ranking, lo mejor a la
 // izquierda, que cada fan acomoda a su manera. PROVISIONAL: es solo suya y no
 // cuenta como voto; votar sigue siendo la hoja de siempre.
@@ -102,7 +102,7 @@ export default function Cinta({ galaxy, topic, rows, status, statusKnown, now, c
       <p className="cinta-mejor" aria-hidden="true"><span>←</span> {t.mejor}</p>
       <CintaRiel
         mando={mando} orden={orden} cambiar={c.cambiar} nombreDe={nombreDe} colores={colores} hallada={buscando ? encontrada : null}
-        otros={<Enlace href={foroDe(galaxy, topic)} className="cinta-foro">{t.mandos.hablar}</Enlace>}
+        otros={<Enlace href={rutaDeLaSala(topic)} className="cinta-foro">{t.mandos.hablar}</Enlace>}
         detalle={(slug) => {
           const fila = filas.get(slug);
           return (

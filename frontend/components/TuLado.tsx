@@ -21,7 +21,7 @@ export default function TuLado({ disputa }: { disputa: Disputa }) {
     setCon(null);
     if (!account || practica || disputa.ejemplo) return;
     let vivo = true;
-    fetchWalletStatus(disputa.galaxy, disputa.topic, account, chain.id, conSesion).then((estado) => {
+    fetchWalletStatus(disputa.topic, account, chain.id, conSesion).then((estado) => {
       if (!vivo || !estado || estado.hidden) return;
       // Si votó por los dos, cuenta su voto propio; si no, el que tenga más votos suyos.
       const lados = [disputa.lider, disputa.retador]

@@ -1,5 +1,7 @@
 # Seguridad del lector: escrituras solo por la web y límite por visitante
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 Decidido por el fundador el 15 de diciembre de 2026, en la revisión general del proyecto: el lector en Render solo acepta escrituras del foro y del formulario de contacto que llegan por el puente de la web, y limita cuántas acepta de cada visitante. Las lecturas (rankings, gráficas, foro público) siguen abiertas para todos.
 
 ## Por qué
@@ -11,7 +13,7 @@ El lector tiene una dirección pública. Sin este freno, cualquiera podía llama
 
 ## Cómo funciona
 
-1. **Llave del puente.** La web (servidor de Vercel) y el lector comparten un secreto, `VR_BRIDGE_KEY`. El puente del foro (`frontend/app/api/foro/[...path]/route.ts`) lo manda en la cabecera `X-VR-Puente` en cada escritura. Con la llave puesta, el lector responde `403 bridge_only` a cualquier escritura en `/foro/...` que no la traiga. La llave nunca llega al navegador.
+1. **Llave del puente.** La web (servidor de Vercel) y el lector comparten un secreto, `VR_BRIDGE_KEY`. El puente del foro (`frontend/app/api/forum/[...path]/route.ts`) lo manda en la cabecera `X-VR-Puente` en cada escritura. Con la llave puesta, el lector responde `403 bridge_only` a cualquier escritura en `/jury-room/...` que no la traiga. La llave nunca llega al navegador.
 2. **Visitante.** El puente le dice al lector desde dónde escribe la persona (`X-VR-Visitante`, la dirección que Vercel ve). Con llave, el lector puede fiarse de ese dato.
 3. **Límite por visitante** (`indexer/voteranking_indexer/limits.py`), provisional:
    - 20 retos de entrada cada 10 minutos;

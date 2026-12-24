@@ -22,7 +22,6 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from . import account, paradigma
-from .antes import OldWords
 from .cintas import Ribbons
 from .config import Settings
 from .contact import REASONS as CONTACT_REASONS, Contact
@@ -1219,5 +1218,4 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def measure_summary(days: int = 30, authorization: str | None = Auth) -> dict:
         return measure.summary(viewer(authorization), days)
 
-    app.add_middleware(OldWords)  # el sitio de antes, mientras se publica el nuevo (antes.py)
     return app

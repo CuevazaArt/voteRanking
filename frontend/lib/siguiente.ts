@@ -3,6 +3,7 @@
 // eligió en la portada, el mismo tema en otras regiones, las otras
 // dimensiones del mismo tema) y después lo que más se mueve en el sitio.
 // Lógica pura, con prueba.
+import { rutaDelTema } from "./rutas.ts";
 
 export type Motivo = "tema" | "dimension" | "region" | "tendencia";
 
@@ -61,13 +62,9 @@ export function deTendencias(tendencias: Tendencia[]): Sugerencia[] {
   }));
 }
 
-/** La dirección del foro ya filtrado por un tema, sin idioma delante. */
-export const foroDe = (galaxy: string, topic: string) =>
-  `/forum?galaxy=${encodeURIComponent(galaxy)}&topic=${encodeURIComponent(topic)}`;
-
 /** Los comentarios de un tema, con su favorito ya elegido para defenderlo (components/RankingComments.tsx). */
-export const rutaParaDefender = (galaxy: string, topic: string, candidate: string) =>
-  `/r/${encodeURIComponent(galaxy)}/${encodeURIComponent(topic)}?defend=${encodeURIComponent(candidate)}#comments`;
+export const rutaParaDefender = (topic: string, candidate: string) =>
+  `${rutaDelTema(topic)}?defend=${encodeURIComponent(candidate)}#comments`;
 
 /** La dirección de una sugerencia, sin idioma delante. */
-export const destino = (s: Lugar) => `/r/${encodeURIComponent(s.galaxy)}/${encodeURIComponent(s.topic)}`;
+export const destino = (s: Lugar) => rutaDelTema(s.topic);

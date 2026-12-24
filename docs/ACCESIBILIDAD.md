@@ -1,5 +1,7 @@
 # Accesibilidad
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 La accesibilidad y la experiencia de votar van primero (docs/DISENO.md, sección 1). Este documento dice qué se revisa solo, qué se revisa a mano y qué falta.
 
 ## La prueba automática
