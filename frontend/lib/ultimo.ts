@@ -79,10 +79,12 @@ export function temaParaElCandidato<T extends { topic: string }>(ultimo: Ultimo 
 export function temaCorto(title: string): string {
   const limpio = title.trim();
   const sin = limpio
+    .replace(/^(?:what|which)\s+(.{2,30}?)\s+is\s+the\s+((?:(?:most|least)\s+\S+?|\S+est|best|worst))\s*\?$/i, "$2 $1") // "Which wizard is the most powerful?"
     .replace(/^(?:what|which|who)\s+(?:is|are)\s+(?:the\s+)?/i, "")
     .replace(/^¿\s*(?:cuál|cuáles|qué|quién)\s+(?:es|son)\s+(?:el|la|los|las|lo)?\s*/i, "")
     .replace(/^(?:qual|quais|quem)\s+(?:é|são)\s+(?:o|a|os|as)?\s+/i, "")
-    .replace(/^(?:was|wer)\s+(?:ist|sind)\s+(?:der|die|das)?\s*/i, "")
+    .replace(/^(?:was|wer)\s+(?:ist|sind)\s+/i, "") // en alemán el artículo se queda: sin él, el adjetivo ya no concuerda
+    .replace(/^welche[rsnm]?\s+(.+?)\s+ist\s+(der|die|das)\s+/i, "$1: $2 ")
     .replace(/^welche[rsnm]?\s+/i, "")
     .replace(/[はがを]？$|[은는이가]\?$/u, "")
     .replace(/^¿/, "").replace(/\s*[?？]$/u, "");

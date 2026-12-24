@@ -80,7 +80,9 @@ body { padding-bottom: var(--barra); }
 }
 .barra-voto.destello:not([data-ev="libre"]), .barra-jurado.destello, button.secondary.destello { border-color: var(--gold); }
 .chispa { flex: none; fill: var(--gold); }
-[data-ev="libre"] .chispa, button.destello:not(.secondary):not(.barra-voto):not(.barra-jurado) .chispa { fill: var(--tinta); }
+button.destello:not(.secondary, .barra-voto, .barra-jurado) .chispa { fill: var(--tinta); }
+/* En la barra va sobre el dibujo: así el texto conserva todo su lugar. */
+.barra-sello .chispa { position: absolute; top: -5px; right: -6px; width: 17px; height: 17px; fill: var(--gold); stroke: var(--bg-2); stroke-width: 1.6; paint-order: stroke; }
 
 /* Con el teclado abierto la barra estorba a quien escribe: deja su lugar. */
 @media (pointer: coarse) {

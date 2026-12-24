@@ -38,12 +38,11 @@ export default function PasoCompartir({ voto, alTerminar }: {
   return (
     <>
       <button type="button" className="barra-voto destello" data-ev="aqui" onClick={() => void compartir()} {...alAcercarse}>
-        <span className="barra-sello" aria-hidden="true"><IconoCompartir /></span>
+        <span className="barra-sello" aria-hidden="true"><IconoCompartir /><Chispa /></span>
         <span className="barra-texto">
           <span className="barra-ceja">{t.siguientePaso}</span>{" "}
           <span className="barra-dice">{t.sigue.compartelo}</span>
         </span>
-        <Chispa />
       </button>
       <HojaDeCompartir {...que} abierta={abierta} sobre={voto.name} onClose={() => { setAbierta(false); seguir(); }} />
     </>

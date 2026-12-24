@@ -2859,7 +2859,8 @@ export const PT: Textos = {
     },
     jurado: {
       entra: "Veja o que os fãs dizem",
-      teContestaron: (n: number) => (n === 1 ? "Responderam para você" : `${numero(n)} respostas para você`),
+      teContestaron: (n: number) => (n === 1 ? "Te responderam" : `${numero(n)} respostas`),
+      defensa: "Melhor defesa",
       tuDijiste: "Você disse",
       ultimo: "O mais recente",
       hablaPrimero: (nombre: string) => `Seja o primeiro a falar por ${nombre}`,
@@ -2872,6 +2873,7 @@ export const PT: Textos = {
     },
     sigue: {
       titulo: "O que vem agora",
+      tema: "Próximo tema",
       compartelo: "Compartilhe seu voto",
       siguiente: (tema: string) => `Próximo: ${tema}`,
     },

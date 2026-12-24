@@ -2839,7 +2839,8 @@ export const KO: Textos = {
     },
     jurado: {
       entra: "팬들의 이야기 보기",
-      teContestaron: (n: number) => (n === 1 ? "답글이 달렸어요" : `나에게 온 답글 ${cuenta(n, "개")}`),
+      teContestaron: (n: number) => (n === 1 ? "답글이 달렸어요" : `답글 ${cuenta(n, "개")}`),
+      defensa: "최고의 응원",
       tuDijiste: "내가 한 말",
       ultimo: "최근 댓글",
       hablaPrimero: (nombre: string) => `${nombre} 편에서 먼저 말하기`,
@@ -2852,6 +2853,7 @@ export const KO: Textos = {
     },
     sigue: {
       titulo: "다음으로 할 일",
+      tema: "다음 주제",
       compartelo: "내 투표 공유하기",
       siguiente: (tema: string) => `다음: ${tema}`,
     },
