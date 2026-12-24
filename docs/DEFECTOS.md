@@ -38,7 +38,7 @@ Cómo leerlo:
 | M2 | Buscar | La categoría "Fórmula 1" dice "0 rankings" aunque hay rankings de pilotos. Hay que ver cómo cuenta el lector. Causa: la web y el lector solo sumaban los rankings que cuelgan del grupo, no aquellos donde compite lo que tiene dentro. En el catálogo publicado les pasaba a 15 grupos (Flores, Árboles, Planetas, Aves, Lenguajes web…). Ahora suman los dos, sin repetir y sin los archivados. Una comunidad sigue contando los suyos. En el catálogo de ejemplo, los pilotos y los kaiju no estaban dentro de Fórmula 1 ni de Películas de monstruos: ya están. | Arreglado en el PR del repaso |
 | M3 | Identidad | "Ver la despedida" no mostró nada visible en la captura; las otras dos muestras sí. | No se repite: el 23 de diciembre baja la guirnalda y cae el papel, en computadora y en teléfono. Con las animaciones en pausa ninguna de las tres muestra nada, a propósito |
 | M4 | Rankings (modo práctica) | Al pulsar Salir y volver a conectar, la wallet de práctica es otra, pero los votos de práctica siguen ahí porque se guardan por navegador y no por wallet. Sigue igual. | Decisión tuya (¿por navegador o por wallet?) |
-| M5 | Contacto | La política de seguridad enlazada pide pulsar "Report a vulnerability", pero ese botón no aparece porque el aviso privado de vulnerabilidades está apagado en GitHub. Seguía apagado el 23 de diciembre. | Paso tuyo en la configuración de GitHub |
+| M5 | Contacto | La política de seguridad enlazada pide pulsar "Report a vulnerability", pero ese botón no aparecía porque el aviso privado de vulnerabilidades estaba apagado en GitHub. | Resuelto el 24 de diciembre: ya está encendido |
 | M6 | Página que no existe | Next 15 la manda como un cascarón vacío, sin idioma ni contenido, y la pinta el navegador al cargar. Con JavaScript se ve bien; sin él, o para un lector que llega antes de que cargue, la página está en blanco y sin idioma. Hay que probar a mano en un navegador antes de cambiar cómo se arma el 404. Probado el 23 de diciembre: con JavaScript se ve completa y en su idioma; sin él, en blanco. Es de Next, no del sitio: Next 16 hace lo mismo, así que G1 no lo cierra. Ver "M6, a detalle". | Decisión tuya |
 
 ### M6, a detalle
@@ -53,7 +53,7 @@ Cómo leerlo:
 
 | # | Dónde | Qué pasa | Estado |
 |---|-------|----------|--------|
-| G1 | Dependencias | Tres avisos de seguridad que solo se cierran pasando a Next 16 y ECharts 6. El sitio sigue en Next 15 y ECharts 5. | Decisión tuya (ya estaba en la revisión de seguridad) |
+| G1 | Dependencias | Los cuatro avisos de postcss, que llega por Next 15, se cerraron sin subir Next: `overrides` en `frontend/package.json` le da una versión sin ellos, y el CSS sale idéntico. Queda uno, de ECharts 5: solo toca a las series "lines" con globo y con nombre, y la única del sitio (las luces de The Galaxy) no tiene ninguno de los dos, así que hoy no nos alcanza. Se cierra pasando a ECharts 6. | postcss, arreglado; ECharts 6 y Next 16, decisión tuya |
 
 En esta revisión no apareció ningún defecto grande nuevo.
 
