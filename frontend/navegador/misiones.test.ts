@@ -4,6 +4,7 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
+import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
@@ -16,6 +17,13 @@ const SITIO = `http://127.0.0.1:${PUERTO}`;
 const ETIQUETAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 const ESCRITORIO: BrowserContextOptions = { viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" };
 const CELULAR: BrowserContextOptions = { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" };
+
+const CAPTURAS = process.env.CAPTURAS;
+async function captura(p: Page, nombre: string) {
+  if (!CAPTURAS) return;
+  mkdirSync(CAPTURAS, { recursive: true });
+  await p.screenshot({ path: `${CAPTURAS}/mi-pagina-${nombre}.png`, scale: "css" });
+}
 
 const YO = "rFanDePruebaXXXXXXXXXXXXXXXXXXXXXX";
 const RANKING = { galaxy: "languages", galaxy_name: "Languages", topic: "best-programming-language", title: "What is the best programming language?" };
@@ -149,6 +157,7 @@ test("el enlace de una pieza lleva a su tema; con el voto oculto, a las misiones
 
 test("en el celular cabe, y es una pestaña de la página de cada quien", async () => {
   const pagina = await abrir("/es/my-votes/missions", CELULAR, {});
+  await captura(pagina, "misiones");
   await cumple(pagina, "las misiones en el celular");
   const pestanas = pagina.getByRole("navigation", { name: "Tu página" });
   assert.deepEqual(await pestanas.getByRole("link").allInnerTexts(), ["Votos", "Misiones", "Trofeos"]);
@@ -175,10 +184,12 @@ test("los trofeos: el sello de cada temporada y el de cada tema; sin entrar, có
   assert.ok(await dentro.getByRole("button", { name: "Share the shelf from season 1" }).isVisible());
   assert.equal(await dentro.locator(".sellos li").count(), 1);
   assert.ok(await dentro.getByText("Your favorite: Python").isVisible());
+  await captura(dentro, "trofeos");
   await cumple(dentro, "los trofeos en el celular");
   const fuera = await abrir("/en/my-votes/trophies", CELULAR, null);
   await fuera.getByText("Connect your wallet to see your trophies.").waitFor();
   assert.equal(await fuera.locator(".sellos").count(), 0);
+  await captura(fuera, "trofeos-sin-entrar");
   await cumple(fuera, "los trofeos sin entrar");
   // "Mis votos" ya solo habla de los votos.
   const votos = await abrir("/en/my-votes", CELULAR, {});
