@@ -7,6 +7,8 @@ import type { Member } from "@/lib/forum";
 import { forumApi, ForumProblem } from "@/lib/forumApi";
 import { alVolver, conTope } from "@/lib/espera";
 import { activeWallet, WalletProblem, type SignedIn, type WalletConnector } from "@/lib/wallets";
+import { anotar } from "@/lib/fases";
+import { olvidarRecorrido } from "@/lib/votoEnCurso";
 import { useDecir, useTextos } from "./Idioma";
 import { medir } from "./Medicion";
 
@@ -23,6 +25,8 @@ type Wallet = {
   address: string | null;
   state: EstadoDeCuenta;
   busy: boolean;
+  /** Mientras se conecta, en qué va (docs/FASES_DEL_VOTO.md). */
+  step: PasoAlConectar | null;
   error: string;
   chain: ChainInfo;
   connector: WalletConnector;
@@ -64,6 +68,9 @@ type Wallet = {
   /** La persona borró su cuenta: aquí no queda nada de ella. */
   accountDeleted(): Promise<void>;
 };
+
+/** Lo prepara el sitio, le toca a la persona en su wallet, o el servidor abre la sesión. */
+export type PasoAlConectar = "preparando" | "wallet" | "abriendo";
 
 const WalletContext = createContext<Wallet | null>(null);
 
@@ -121,6 +128,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [quickReport, setQuickReport] = useState(false);
   const [assistant, setAssistant] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [paso, setPaso] = useState<PasoAlConectar | null>(null);
   const [error, setError] = useState("");
   const reto = useRef<Reto | null>(null);
   const pidiendo = useRef<Promise<Reto> | null>(null);
@@ -171,13 +179,17 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   /** Cambia el comprobante por una sesión. */
   const abrir = useCallback(async ({ address, receipt }: SignedIn, nonce: string) => {
+    setPaso("abriendo");
+    anotar("sesion", "opening");
     try {
       const { member: dentro } = await forumApi<{ member: Member }>("sign-in/receipt", { method: "POST", body: { nonce, receipt } });
       setMember(dentro);
       setAccount(address);
+      anotar("sesion", "open");
       avisarAbierta();
     } catch (err) {
       const code = err instanceof ForumProblem ? err.code : "";
+      anotar("sesion", `failed ${code || "unknown"}`);
       // Xaman contesta a la pestaña que esperaba y a la que él abre, y las dos usan
       // el mismo reto: entra la primera. A la segunda no se le cierra la puerta.
       if (code === "bad_challenge" && await sesionDe(address)) {
@@ -267,6 +279,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       }
       setError("");
       setAccount(found);
+      if (soltar.current) anotar("sesion", "open in another tab");
       soltar.current?.(found);
       return found;
     })().finally(() => {
@@ -314,11 +327,19 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     const este = ++intento.current;
     const vigente = () => intento.current === este;
     setBusy(true);
+    setPaso("preparando");
+    anotar("preparar", "started");
     setError("");
+    const alAbrir = () => {
+      if (!vigente()) return;
+      setPaso("wallet");
+      anotar("aprobar", "wallet window open");
+    };
     const firma = (async () => {
       try {
         let address: string;
         if (!unaFirma) {
+          alAbrir();
           address = await connector.connect(chain);
           if (!vigente()) return null;
           setAccount(address);
@@ -327,7 +348,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
           const listo = alcanza(reto.current, Date.now()) ? reto.current : await (pidiendo.current ?? pedirReto());
           reto.current = null; // cada reto sirve para un intento
           if (!vigente()) return null;
-          const firmado = await connector.signInOnce!(chain, listo.nonce);
+          const firmado = await connector.signInOnce!(chain, listo.nonce, alAbrir);
           if (!vigente()) return null;
           await abrir(firmado, listo.nonce);
           address = firmado.address;
@@ -336,7 +357,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         if (address) medir("wallet_connected");
         return address;
       } catch (err) {
-        if (vigente()) setError(decir(err, sinConectar));
+        if (vigente()) {
+          setError(decir(err, sinConectar));
+          anotar("aprobar", `ended ${err instanceof WalletProblem || err instanceof ForumProblem ? err.code : "error"}`);
+        }
         return null;
       }
     })();
@@ -345,7 +369,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     let reloj: ReturnType<typeof setTimeout> | undefined;
     const fuera = new Promise<string | null>((listo) => {
       soltar.current = (direccion) => { intento.current += 1; listo(direccion); };
-      reloj = setTimeout(() => { setError(decir(new WalletProblem("tarda_conectar"))); listo(null); }, TOPE_DE_CONEXION);
+      reloj = setTimeout(() => { setError(decir(new WalletProblem("tarda_conectar"))); anotar("aprobar", "no answer in time"); listo(null); }, TOPE_DE_CONEXION);
     });
     const suelta = soltar.current;
     const direccion = await Promise.race([firma, fuera]);
@@ -359,6 +383,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   const cancelConnect = useCallback(() => {
     connector.cancelSignIn?.();
+    if (soltar.current) anotar("aprobar", "canceled by the fan");
     setError("");
     setBusy(false);
     soltar.current?.(null);
@@ -377,6 +402,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       }
     }
     if (!conservar) borrarBorradores();
+    olvidarRecorrido();
     await connector.disconnect().catch(() => {});
     setAccount(null);
   }, [connector, member, sinSalir]);
@@ -388,6 +414,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       // Sin almacenamiento, el servidor vuelve a preguntar la próxima vez.
     }
     borrarBorradores();
+    olvidarRecorrido();
     setMember(null); // el servidor ya cerró la sesión
     await connector.disconnect().catch(() => {});
     setAccount(null);
@@ -403,6 +430,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       // Sin almacenamiento no había nada que borrar.
     }
     borrarBorradores();
+    olvidarRecorrido();
     setMember(null); // el servidor ya cerró las sesiones
     await connector.disconnect().catch(() => {});
     setAccount(null);
@@ -418,11 +446,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const votesFrom = deDondeLeer(rules, member, address);
   const value = useMemo(
     () => ({
-      account, address, state, busy, error, chain, connector, connect, cancelConnect, resync, disconnect, prepare,
+      account, address, state, busy, step: busy ? paso ?? "preparando" : null, error, chain, connector, connect, cancelConnect, resync, disconnect, prepare,
       member, setMember, rules, available, setAvailable, ready, quickReport, assistant, votesFrom, refresh, askToPay, noAccount,
       accountDeleted,
     }),
-    [account, address, state, busy, error, chain, connector, connect, cancelConnect, resync, disconnect, prepare,
+    [account, address, state, busy, paso, error, chain, connector, connect, cancelConnect, resync, disconnect, prepare,
      member, rules, available, ready, quickReport, assistant, votesFrom, refresh, askToPay, noAccount, accountDeleted],
   );
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;

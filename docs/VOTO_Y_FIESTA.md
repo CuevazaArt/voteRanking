@@ -22,6 +22,8 @@ Las reglas las aplica el lector (`indexer/voteranking_indexer/engine.py`); los v
 5. **Se confirma.** La web pregunta al lector por ese pago (`/votes/{cadena}/{tx}`). Segundo tiempo: la guirnalda del disfraz puesto (docs/DISFRACES.md), tres oleadas de papel y listones, cohetes, fanfarria, vibración y el sello "Voto confirmado". La tabla se reacomoda sola. Si el pago no contó, la hoja dice por qué.
 6. **Comparte.** Bajo "Compartir" están los botones de las redes, "Copiar enlace" y el menú del celular, todos con un enlace a `/voto/…`, que lleva la imagen "Voté por X" (ver `COMPARTIR.md`).
 
+Mientras tanto la hoja dice en qué va el voto y a quién le toca, y si se cierra, una tira en la página lo sigue: [FASES_DEL_VOTO.md](FASES_DEL_VOTO.md).
+
 Quien nunca ha usado una wallet tiene la guía en `/guia/wallet`.
 
 ## 3. Modo práctica

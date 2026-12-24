@@ -938,6 +938,29 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 .sheet-error { border-left: 4px solid var(--rosa); padding-left: 10px; }
 .signed-line { font-weight: 700; color: var(--lima); }
 .standing { font-size: 1.05rem; }
+/* En qué va el voto (docs/FASES_DEL_VOTO.md). `data-estado` dice cuál es; el color nunca es la única señal. */
+.recorrido { --estado: var(--jacaranda); display: grid; gap: 6px; border-left: 4px solid var(--estado); padding-left: 12px; }
+.recorrido > * { margin: 0; }
+.recorrido-texto { font-weight: 700; color: var(--text); }
+.recorrido-texto.sigue::after { content: "…"; animation: blink 1.2s ease-in-out infinite; }
+.recorrido[data-estado="te_toca"], .recorrido[data-estado="abierto"] { --estado: var(--gold); }
+.recorrido[data-estado="conectado"], .recorrido[data-estado="escribiendo"], .recorrido[data-estado="exito"] { --estado: var(--lima); }
+.recorrido[data-estado="no_entro"], .recorrido[data-estado="falla"], .recorrido[data-estado="no_conto"] { --estado: var(--rosa); }
+.recorrido[data-estado="cancelado"] { --estado: var(--muted); }
+.recorrido-detalles { display: grid; gap: 4px; justify-items: start; }
+.recorrido-detalles > [role="status"]:empty { display: none; }
+.recorrido-detalles .link-button { min-height: 44px; }
+.recorrido-detalles pre { max-width: 100%; margin: 0; overflow-x: auto; font-size: 0.8rem; user-select: all; }
+/* La tira del voto firmado, con la hoja cerrada (components/VotoEnCurso.tsx). */
+.tira-voto {
+  position: fixed; z-index: 30; inset: auto 12px 12px; margin: 0 auto; max-width: 34rem; max-height: 50vh; overflow-y: auto;
+  display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel-2);
+}
+.tira-voto .tira-de { margin: 0 0 4px; }
+.tira-acciones { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; }
+.tira-acciones > * { display: inline-flex; align-items: center; min-height: 44px; }
+/* Lo que tiene el foco no debe quedar debajo de la tira. */
+html:has(.tira-voto) { scroll-padding-bottom: 200px; }
 .waiting { color: var(--muted); }
 .waiting::after { content: "…"; animation: blink 1.2s ease-in-out infinite; }
 .qr { margin: 0; }

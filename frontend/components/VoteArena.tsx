@@ -174,7 +174,7 @@ export default function VoteArena({
     lastOrder.current = order;
   }, [order]);
 
-  const confirm = useCallback(async ({ candidate, move, amount, txid, limite, alTardar }: ConfirmRequest): Promise<Resultado | null> => {
+  const confirm = useCallback(async ({ candidate, move, amount, txid, limite, alTardar, alLeer }: ConfirmRequest): Promise<Resultado | null> => {
     if (practice) {
       await pause(1100);
       if (!account) return null;
@@ -197,7 +197,7 @@ export default function VoteArena({
       ? fetchVoteVerdict(chainId, txid)
       // Sin el identificador del pago, se mira si la wallet ya tiene el voto.
       : { veredicto: verdictFromStatus(before, await fetchWalletStatus(community, ranking, account, chainId, conSesion), candidate, move) }
-    ), { limite, alTardar });
+    ), { limite, alTardar, alLeer: txid ? alLeer : undefined });
     // El estado de la wallet (precio del siguiente voto, voto gratis) se espera
     // antes de mostrar el resultado: así "Votar otra vez" ya ofrece el precio nuevo
     // y no un pago que el lector rechazaría por corto. Sin respuesta a tiempo el
