@@ -39,9 +39,12 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 CHALLENGE_MEMO_TYPE = "voteRanking/sign-in/v2"
-# El sitio que se nombra en lo que firma la wallet (VR_SITE_DOMAIN). Una firma
-# hecha para otro sitio no abre sesión en este.
-SITE_DOMAIN = "voteranking.vercel.app"
+# Los sitios que pueden nombrarse en lo que firma la wallet (VR_SITE_DOMAIN).
+# El reto nombra el sitio donde está la persona, y su firma solo abre sesión en
+# ese: ni en otro de la lista ni en uno de fuera. El primero es el principal:
+# el que se nombra si la web no dice dónde está o dice uno que no está aquí.
+# Mientras el sitio se muda a voteranking.app (docs/DOMINIO.md) hay dos.
+SITE_DOMAINS = ("voteranking.app", "voteranking.vercel.app")
 # El número de cada red de prueba, por si la wallet lo pone en la transacción.
 NETWORK_IDS = {"xrpl-testnet": 1, "xrpl-devnet": 2}
 CHALLENGE_TTL = timedelta(minutes=10)
@@ -77,7 +80,7 @@ class Challenge:
     expires_at: datetime
 
 
-def new_challenge(address: str, now: datetime | None = None, *, site: str = SITE_DOMAIN,
+def new_challenge(address: str, now: datetime | None = None, *, site: str = SITE_DOMAINS[0],
                   chain: str = "xrpl-testnet") -> Challenge:
     """Un reto nuevo para esa wallet. El texto es legible en la wallet, en inglés
     (el idioma base), y nombra el sitio y la red para los que vale."""
@@ -94,6 +97,12 @@ def new_challenge(address: str, now: datetime | None = None, *, site: str = SITE
         f"Expires: {expires.isoformat().replace('+00:00', 'Z')}",
     ])
     return Challenge(nonce, message, expires)
+
+
+def site_for(host: str | None, sites: tuple[str, ...]) -> str:
+    """El sitio de la lista donde está la persona; si no está en ella, el principal."""
+    host = (host or "").strip().lower()
+    return host if host in sites else sites[0]
 
 
 def challenge_is_for(message: str, site: str, chain: str) -> bool:

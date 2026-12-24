@@ -219,7 +219,7 @@ class Forum:
                  vote_rules: engine.Rules | None = None,
                  fetch_tx: Callable[[str], dict] | None = None,
                  fetch_account: Callable[[str], dict] | None = None,
-                 site: str = auth.SITE_DOMAIN, sign_in_proof: SignInProof | None = None,
+                 sites: tuple[str, ...] = auth.SITE_DOMAINS, sign_in_proof: SignInProof | None = None,
                  common_funders: Iterable[str] = ()) -> None:
         self.pool = pool
         self.chain = chain
@@ -232,8 +232,8 @@ class Forum:
         self.fetch_tx = fetch_tx
         # Lee una cuenta de la cadena (para saber si su llave maestra sigue activa).
         self.fetch_account = fetch_account
-        # El sitio que se nombra en lo que firma la wallet.
-        self.site = site
+        # Los sitios que pueden nombrarse en lo que firma la wallet (auth.py).
+        self.sites = sites
         # El faucet y los exchanges: fondean a mucha gente y no la hacen una sola
         # persona al contar apoyos. En los reportes sí siguen contando como una
         # (_REPORTER_KEY): ahí el cuidado es que nadie oculte mensajes en grupo.
@@ -245,11 +245,11 @@ class Forum:
 
     # ================= Sesión =================
 
-    def challenge(self, address: str, now: datetime | None = None) -> dict:
-        """Un reto para que la wallet lo firme."""
+    def challenge(self, address: str, now: datetime | None = None, host: str | None = None) -> dict:
+        """Un reto para que la wallet lo firme. `host` es el sitio donde está la persona."""
         if not _ADDRESS.match(address or ""):
             raise ForumError(422, "bad_address", "That doesn't look like an XRPL address")
-        ch = auth.new_challenge(address, _now(now), site=self.site, chain=self.chain)
+        ch = auth.new_challenge(address, _now(now), site=auth.site_for(host, self.sites), chain=self.chain)
         with self.pool.connection() as conn:
             # Limpieza de paso: los retos vencidos ya no sirven.
             conn.execute("DELETE FROM auth_challenges WHERE expires_at < %s", (_now(now) - timedelta(days=1),))
@@ -323,8 +323,8 @@ class Forum:
                 raise gone
             return self._open_session(conn, proven.address, "receipt", now)
 
-    def verify(self, nonce: str, signed_blob: str, now: datetime | None = None) -> dict:
-        """Revisa el reto firmado y abre una sesión."""
+    def verify(self, nonce: str, signed_blob: str, now: datetime | None = None, host: str | None = None) -> dict:
+        """Revisa el reto firmado y abre una sesión, solo en el sitio que nombra."""
         now = _now(now)
         try:
             address, text = auth.read_signed_challenge(signed_blob, self.chain)
@@ -340,7 +340,7 @@ class Forum:
                 raise ForumError(401, "bad_challenge", "The challenge expired or was already used. Try again.")
             if row["address"] != address or row["message"] != text:
                 raise ForumError(401, "bad_challenge", "The signature doesn't match this challenge")
-            if not auth.challenge_is_for(text, self.site, self.chain):
+            if not auth.challenge_is_for(text, auth.site_for(host, self.sites), self.chain):
                 raise ForumError(401, "bad_challenge", "The signature was made for another site")
             self._check_account(address, master_key=True)
             return self._open_session(conn, address, "wallet", now)
