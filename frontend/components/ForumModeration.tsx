@@ -398,7 +398,8 @@ function NewRanking() {
   }
 
   return (
-    <form className="forum-form" onSubmit={submit} noValidate>
+    // El aviso habla de lo que se mandó: al corregir algo, se quita.
+    <form className="forum-form" onSubmit={submit} onChange={() => setProblem("")} noValidate>
       <h3>{t.titulo}</h3>
       <p className="note">{t.nota}</p>
       <label htmlFor="r-categoria">{t.categoria}</label>

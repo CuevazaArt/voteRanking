@@ -95,6 +95,7 @@ test("un tema en una categoría que ya existe: no se pregunta por la galaxia", a
   assert.equal(await formulario.getByRole("alert").textContent(), "Elige la categoría del tema.");
   assert.equal(mandados.length, 0);
   await pagina.locator("#r-categoria").selectOption("astronomy");
+  assert.equal(await formulario.getByRole("alert").count(), 0, "al elegirla, el aviso se quita");
   assert.equal(await pagina.locator("#r-galaxia").count(), 0);
   await capturar(pagina, "categoria-que-existe");
   await formulario.locator('button[type="submit"]').click();
@@ -112,6 +113,7 @@ test("una categoría nueva pide su galaxia, que también puede ser nueva", async
   await formulario.locator('button[type="submit"]').click();
   assert.equal(await formulario.getByRole("alert").textContent(), "Choose the galaxy of the new category.");
   await pagina.locator("#r-galaxia").selectOption({ label: "A new galaxy…" });
+  assert.equal(await formulario.getByRole("alert").count(), 0);
   await pagina.locator("#r-galaxia-nombre").fill("Legendary creatures");
   await capturar(pagina, "categoria-y-galaxia-nuevas");
   await formulario.locator('button[type="submit"]').click();

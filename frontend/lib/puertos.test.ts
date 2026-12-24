@@ -17,3 +17,13 @@ for (const carpeta of ["compilado", "navegador", "navegador-cuenta"]) {
     assert.ok(dueños.size > 0);
   });
 }
+
+test("los sitios de prueba no comparten páginas guardadas en disco", async () => {
+  // Uno leía la página que otro escribía y la servía cortada: así falló P12 el 24 de diciembre de 2026.
+  const { scripts } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { scripts: Record<string, string> };
+  for (const nombre of ["test:compilado", "test:navegador", "test:cuenta"]) assert.match(scripts[nombre], /--env-file=pruebas\.env /, nombre);
+  assert.match(readFileSync(new URL("../pruebas.env", import.meta.url), "utf8"), /^VR_PAGINAS_EN_MEMORIA=1$/m);
+  const { paginasEnDisco } = await import("../next.config.mjs") as { paginasEnDisco: (entorno: Record<string, string | undefined>) => boolean };
+  assert.equal(paginasEnDisco({ VR_PAGINAS_EN_MEMORIA: "1" }), false);
+  assert.equal(paginasEnDisco({}), true, "el sitio publicado no cambia");
+});
