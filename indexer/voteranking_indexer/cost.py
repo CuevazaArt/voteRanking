@@ -8,7 +8,7 @@ Dos frenos, y manda el más caro (decisión del fundador, 19 de diciembre de
    unidad × (1 + P/k)², donde P son los votos pagados que ese candidato ya
    juntó en la temporada, vengan de la wallet que vengan, y k es la escala de
    la temporada. Así repartir un empujón entre muchas wallets ya no sale
-   barato: cien votos pagados cuestan lo mismo con una wallet que con cien.
+   barato: cada voto pagado encarece el siguiente, venga de quien venga.
 
 Todo es en enteros (la unidad mínima de la cadena), redondeado hacia arriba
 para que el freno nunca quede por debajo de la curva.
