@@ -683,21 +683,49 @@ export const DE: Textos = {
         rechazado: "Diese Zahlung zählte nicht als Stimme",
         votarPor: (nombre: string) => `Für ${nombre} stimmen`,
       },
+      /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
+      recorrido: {
+        preparando: "Deine Stimme wird in Xaman vorbereitet",
+        teToca: "Du bist dran: Öffne Xaman",
+        abierto: "Sie ist in Xaman geöffnet. Prüfe sie und signiere.",
+        volviste: "Wir prüfen, was in Xaman passiert ist",
+        conectado: "Du bist drin. Es wurde nichts abgebucht.",
+        espera: {
+          escribiendo: "Signiert! Deine Stimme wird auf die Blockchain geschrieben.",
+          en_fila: "Das Netzwerk ist ausgelastet und deine Stimme steht in der Warteschlange. Signiere nicht noch einmal.",
+          tarda: "Es dauert länger als sonst. Wir prüfen weiter, also signiere nicht noch einmal.",
+          atrasado: "Unser Stimmenzähler hängt hinterher. Deine Stimme ist signiert, also signiere nicht noch einmal.",
+          sin_internet: "Du bist offline. Wir prüfen deine Stimme, sobald du wieder da bist.",
+        },
+        notas: { escribiendo: "Jetzt ist das Netzwerk dran. Meist dauert es ein paar Sekunden.", en_fila: "Das kann etwa 5 Minuten dauern. Kommt sie nicht an, wird nichts abgebucht und du kannst noch einmal abstimmen." },
+        puedesCerrar: "Du kannst dieses Fenster schließen. Ein Hinweis auf der Seite sagt dir, wie es ausgeht.",
+        /** En la pregunta de la edad, si llegó a media votación. No dice qué respuesta deja pasar. */
+        mientrasLaEdad: "Deine Auswahl bleibt gespeichert, während du antwortest.",
+        detalles: { copiar: "Details kopieren", copiados: "Kopiert", sinCopiar: "Das Kopieren hat nicht geklappt.", nota: "Wenn du Hilfe brauchst: die Schritte, ihre Uhrzeiten und deine Zahlungsnummer, die im XRP Ledger öffentlich ist." },
+        /** La tira que se queda en la página al cerrar la hoja. */
+        tira: {
+          etiqueta: "Deine Stimme",
+          camino: (n: string) => `Deine Stimme für ${n}`,
+          exito: (n: string) => `Deine Stimme für ${n} zählt!`,
+          no_entro: (n: string) => `Deine Stimme für ${n} ist nicht auf der Blockchain angekommen. Es wurde nichts abgebucht und du kannst noch einmal abstimmen.`,
+          no_conto: (n: string) => `Deine Zahlung für ${n} zählte nicht als Stimme.`,
+          sin_saber: (n: string) => `Deine Stimme für ${n} ist signiert, aber noch nicht mitgezählt.`,
+          ver: "Zum Ranking",
+          quitar: "Ausblenden",
+        },
+      },
       firma: {
         practica: "Signatur mit der Übungs-Wallet läuft…",
-        preparando: "Signaturanfrage wird vorbereitet…",
         enviada: "Wir haben die Anfrage an Xaman auf deinem Handy geschickt. Du kannst sie auch von hier aus öffnen.",
         abre: "Öffne Xaman, um die Stimme zu prüfen und zu signieren.",
         abrir: "Xaman öffnen und signieren",
         qrAlt: "QR-Code der Signaturanfrage",
         qrPie: "Am Computer: Scann ihn mit Xaman.",
-        esperando: "Warten auf deine Signatur",
         cancelar: "Diese Anfrage abbrechen",
       },
       firmado: {
         linea: "Signiert! Deine Stimme ist unterwegs.",
         practica: "Wird im Übungsmodus bestätigt",
-        cadena: "Warten auf die Bestätigung der Blockchain",
       },
       hecho: {
         sello: "Stimme bestätigt",
@@ -783,7 +811,6 @@ export const DE: Textos = {
       },
       /** El texto que se comparte después de votar. */
       compartir: (nombre: string) => `Ich bin für ${nombre}. Wer macht mit?`,
-      sigue: "Du kannst dieses Fenster schließen: Deine Stimme ist weiter unterwegs.",
     },
     /** Por qué un pago no contó como voto. */
     rechazos: {
@@ -815,6 +842,8 @@ export const DE: Textos = {
     conectando: "Wird verbunden…",
     practica: "Übungs-Wallet",
     conectar: "Wallet verbinden",
+    /** En qué va la conexión, por paso (components/WalletProvider.tsx). */
+    pasos: { preparando: "Verbindung mit Xaman wird hergestellt", wallet: "Du bist dran: Bestätige in Xaman. Es wird nichts abgebucht.", abriendo: "Verbindung mit Xaman wird hergestellt. Fast geschafft." },
     espera: "Schließ es in Xaman ab. Wenn du zurückkommst, geht es hier von selbst weiter.",
     cancelar: "Abbrechen",
     cancelando: "Wird abgebrochen…",

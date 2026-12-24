@@ -694,21 +694,49 @@ export const ES = {
         rechazado: "Este pago no contó como voto",
         votarPor: (nombre: string) => `Votar por ${nombre}`,
       },
+      /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
+      recorrido: {
+        preparando: "Preparando tu voto en Xaman",
+        teToca: "Te toca a ti: abre Xaman",
+        abierto: "La tienes abierta en Xaman. Revísala y firma.",
+        volviste: "Revisando qué pasó en Xaman",
+        conectado: "Ya estás dentro. No se cobró nada.",
+        espera: {
+          escribiendo: "¡Firmado! Escribiendo tu voto en la cadena.",
+          en_fila: "La red está ocupada y tu voto está en la fila. No firmes otra vez.",
+          tarda: "Está tardando más de lo normal. Seguimos revisando, así que no firmes otra vez.",
+          atrasado: "Nuestro contador de votos va atrasado. Tu voto ya está firmado, así que no firmes otra vez.",
+          sin_internet: "No tienes internet. Revisaremos tu voto en cuanto vuelvas.",
+        },
+        notas: { escribiendo: "Ahora le toca a la red. Suele tardar unos segundos.", en_fila: "Puede tardar unos 5 minutos. Si no entra, no se cobra nada y puedes votar otra vez." },
+        puedesCerrar: "Puedes cerrar esta hoja. Un aviso en la página te dirá cómo termina.",
+        /** En la pregunta de la edad, si llegó a media votación. No dice qué respuesta deja pasar. */
+        mientrasLaEdad: "Tu elección queda guardada mientras contestas.",
+        detalles: { copiar: "Copiar detalles", copiados: "Copiados", sinCopiar: "No se pudieron copiar.", nota: "Para pedir ayuda: los pasos, sus horas y el número de tu pago, que es público en XRP Ledger." },
+        /** La tira que se queda en la página al cerrar la hoja. */
+        tira: {
+          etiqueta: "Tu voto",
+          camino: (n: string) => `Tu voto por ${n}`,
+          exito: (n: string) => `¡Tu voto por ${n} ya cuenta!`,
+          no_entro: (n: string) => `Tu voto por ${n} no entró en la cadena. No se cobró nada y puedes votar otra vez.`,
+          no_conto: (n: string) => `Tu pago por ${n} no contó como voto.`,
+          sin_saber: (n: string) => `Tu voto por ${n} está firmado, pero todavía no entra al conteo.`,
+          ver: "Ver el ranking",
+          quitar: "Quitar aviso",
+        },
+      },
       firma: {
         practica: "Firmando con la wallet de práctica…",
-        preparando: "Preparando la solicitud de firma…",
         enviada: "Te enviamos la solicitud a Xaman en tu celular. También puedes abrirla desde aquí.",
         abre: "Abre Xaman para revisar y firmar el voto.",
         abrir: "Abrir Xaman para firmar",
         qrAlt: "Código QR de la solicitud de firma",
         qrPie: "En la computadora: escanéalo con Xaman.",
-        esperando: "Esperando tu firma",
         cancelar: "Cancelar esta solicitud",
       },
       firmado: {
         linea: "¡Firmado! Tu voto va en camino.",
         practica: "Confirmando en modo práctica",
-        cadena: "Esperando a que la cadena lo confirme",
       },
       hecho: {
         sello: "Voto confirmado",
@@ -787,7 +815,6 @@ export const ES = {
       },
       /** El texto que se comparte después de votar. */
       compartir: (nombre: string) => `Voy con ${nombre}. ¿Quién se suma?`,
-      sigue: "Puedes cerrar esta hoja: el voto sigue su camino.",
     },
     /** Por qué un pago no contó como voto. */
     rechazos: {
@@ -821,6 +848,8 @@ export const ES = {
     practica: "Wallet de práctica",
     conectar: "Conectar wallet",
     /** Mientras se espera a Xaman (components/EsperaDeXaman.tsx). */
+    /** En qué va la conexión, por paso (components/WalletProvider.tsx). */
+    pasos: { preparando: "Conectando con Xaman", wallet: "Te toca a ti: aprueba en Xaman. No se cobra nada.", abriendo: "Conectando con Xaman. Ya casi." },
     espera: "Termina en Xaman. Al volver, esta página se pone al día sola.",
     cancelar: "Cancelar",
     cancelando: "Cancelando…",

@@ -165,14 +165,16 @@ function quitarRespuestaAjena(): void {
 let firmando: string | null = null; // el reto de la ventana de Xaman abierta desde esta página
 
 /** Abre Xaman para una firma sin pago, atada a `nonce`. */
-async function firmarUnaVez(chain: ChainInfo, nonce: string): Promise<SignedIn> {
+async function firmarUnaVez(chain: ChainInfo, nonce: string, alAbrir?: () => void): Promise<SignedIn> {
   if (!chain.xamanNetwork) throw new WalletProblem("no_es_prueba", chain.name);
   const x = await getXumm();
   atarReto((window as unknown as { _XummPkce?: Hilo })._XummPkce, nonce, chain.xamanNetwork);
   firmando = nonce;
   guardarPendiente(nonce);
   try {
-    return leerFlujo((await x.authorize()) as Flujo);
+    const flujo = x.authorize(); // aquí sale la ventana de Xaman
+    alAbrir?.();
+    return leerFlujo((await flujo) as Flujo);
   } finally {
     // Una firma que se dejó de esperar no borra el apunte de la siguiente.
     if (firmando === nonce) {
@@ -206,14 +208,14 @@ export const xaman: WalletConnector = {
     return (await firmarUnaVez(chain, crypto.randomUUID())).address;
   },
 
-  async signInOnce(chain, nonce) {
+  async signInOnce(chain, nonce, alAbrir) {
     // Una firma anterior no abre una cuenta nueva: el lector la rechazaría.
     // Primero se olvida: si la librería nace con ella, entra sola con la vieja. Y ella
     // también la recuerda por dentro, aunque aquí ya se haya borrado: sin esto, volver a
     // intentar tras un rechazo mandaba la misma respuesta sin abrir Xaman.
     this.forget?.();
     await xumm?.logout();
-    return firmarUnaVez(chain, nonce);
+    return firmarUnaVez(chain, nonce, alAbrir);
   },
 
   cancelSignIn() {
@@ -273,7 +275,7 @@ export const xaman: WalletConnector = {
     this.forget?.();
   },
 
-  async signVote({ chain, projectAccount, community, ranking, candidate, amount, move }, alPedir, { signal, seen, settled, resumeOnly } = {}) {
+  async signVote({ chain, projectAccount, community, ranking, candidate, amount, move }, alPedir, { signal, seen, settled, opened, dispatched, resumeOnly } = {}) {
     return firmar(chain, {
       tx: {
         TransactionType: "Payment",
@@ -283,7 +285,7 @@ export const xaman: WalletConnector = {
         LastLedgerSequence: LEDGERS_PARA_ENTRAR,
       },
       ranura: "voto", voto: { community, ranking, candidate, move: Boolean(move) }, monto: amount,
-    }, { alPedir, corte: signal, visto: seen, resuelto: settled, soloRetomar: resumeOnly });
+    }, { alPedir, alAbrir: opened, alEnviar: dispatched, corte: signal, visto: seen, resuelto: settled, soloRetomar: resumeOnly });
   },
 
   pendingVote(cuenta) {

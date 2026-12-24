@@ -104,25 +104,31 @@ jobs:
     defaults:
       run:
         working-directory: indexer
-    # Las pruebas del lector usan un PostgreSQL de verdad, desechable: nace
-    # con cada corrida y se borra al terminar. No es la base de Neon.
-    services:
-      postgres:
-        # Espejo público de la imagen oficial: Docker Hub empezó a pedir credenciales a los runners (16 dic 2026).
-        image: public.ecr.aws/docker/library/postgres:17
-        env:
-          POSTGRES_PASSWORD: pruebas
-          POSTGRES_DB: voteranking_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     env:
       TEST_DATABASE_URL: postgresql://postgres:pruebas@localhost:5432/voteranking_test
     steps:
+      # Las pruebas del lector usan un PostgreSQL de verdad, desechable: nace
+      # con cada corrida y se borra al terminar. No es la base de Neon.
+      # La imagen oficial se pide a tres sitios, uno tras otro: Docker Hub empezó a pedir
+      # credenciales a los runners (16 dic 2026) y el espejo de Amazon tiene un tope de
+      # descarga que comparten todos ("Data limit exceeded", 24 dic 2026).
+      - name: Levantar el PostgreSQL de las pruebas
+        working-directory: .
+        timeout-minutes: 5
+        run: |
+          imagen=""
+          for i in public.ecr.aws/docker/library/postgres:17 mirror.gcr.io/library/postgres:17 docker.io/library/postgres:17; do
+            if docker pull --quiet "$i"; then imagen="$i"; break; fi
+          done
+          if [ -z "$imagen" ]; then echo "::error::Ningún sitio dejó descargar la imagen de PostgreSQL"; exit 1; fi
+          docker run --detach --name pg --publish 5432:5432 --env POSTGRES_PASSWORD=pruebas --env POSTGRES_DB=voteranking_test "$imagen"
+          for _ in $(seq 60); do
+            # Por red y no por el socket: mientras se prepara, la base solo oye en el socket.
+            if docker exec pg pg_isready --quiet --host 127.0.0.1 --username postgres; then exit 0; fi
+            sleep 1
+          done
+          docker logs pg
+          exit 1
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:

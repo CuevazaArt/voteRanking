@@ -2,10 +2,12 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import { alternarGusto, faltaLaEdad, idiomaDeLaCuenta, leerEdad } from "@/lib/cuenta";
+import { anotar } from "@/lib/fases";
 import type { Member } from "@/lib/forum";
 import { forumApi, salirEnElRanking } from "@/lib/forumApi";
 import { enOtroIdioma, GALLETA_DE_IDIOMA, IDIOMAS, VIDA_DE_LA_GALLETA } from "@/lib/i18n/idiomas";
 import { walletLabel } from "@/lib/vote";
+import { useVotoEnCurso } from "@/lib/votoEnCurso";
 import AvatarConFoto from "./AvatarConFoto";
 import { FotoDeCuenta } from "./Fotos";
 import EsperaDeXaman from "./EsperaDeXaman";
@@ -473,8 +475,11 @@ function BorrarCuenta() {
 function PreguntaDeEdad() {
   const { member, setMember, disconnect, noAccount, rules } = useWallet();
   const idioma = useIdioma();
-  const cuenta = useTextos().cuenta;
+  const { cuenta, voto } = useTextos();
   const t = cuenta.edad;
+  // Si llegó desde la hoja del voto, se le dice que su elección sigue ahí.
+  const { hojaAbierta } = useVotoEnCurso();
+  const mientras = voto.hoja.recorrido.mientrasLaEdad;
   const decir = useDecir();
   const id = useId();
   const campo = useRef<HTMLInputElement>(null);
@@ -485,6 +490,7 @@ function PreguntaDeEdad() {
   // Recién abierta la cuenta se ofrecen los gustos, una sola vez y sin insistir.
   const [conGustos, setConGustos] = useState(false);
   const falta = faltaLaEdad(member);
+  useEffect(() => { if (falta) anotar("edad", "asked"); }, [falta]);
   const eligiendo = conGustos && Boolean(member && rules?.max_tastes);
   const hoja = useHoja(falta || sinCuenta || eligiendo);
   const paso = useRef<HTMLHeadingElement>(null);
@@ -503,6 +509,7 @@ function PreguntaDeEdad() {
     try {
       const { member: nuevo } = await forumApi<{ member: Member | null }>("account/age", { method: "POST", body: { years: edad.anos } });
       if (nuevo) {
+        anotar("edad", "answered");
         setMember({ ...member, ...nuevo });
         if (rules?.max_tastes) {
           setConGustos(true);
@@ -558,7 +565,7 @@ function PreguntaDeEdad() {
                  maxLength={3} value={texto} aria-describedby={`${id}-nota${problema ? ` ${id}-problema` : ""}`}
                  aria-invalid={problema ? true : undefined}
                  onChange={(e) => { setTexto(e.target.value); setProblema(""); }} />
-          <p id={`${id}-nota`} className="note">{t.nota}</p>
+          <p id={`${id}-nota`} className="note">{t.nota}{hojaAbierta && ` ${mientras}`}</p>
           {problema && <p id={`${id}-problema`} className="sheet-error" role="alert">{problema}</p>}
           <div className="sheet-actions">
             <button type="submit" disabled={ocupado}>{t.seguir}</button>

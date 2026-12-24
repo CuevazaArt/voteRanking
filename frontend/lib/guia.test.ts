@@ -23,6 +23,7 @@ for (const { codigo } of IDIOMAS) {
   test(`${codigo}: la guía cita los avisos de firmado y confirmado tal como salen`, () => {
     const [firmado, confirmado] = negritas(g.voto.lista.at(-1)!);
     assert.ok(t.voto.hoja.firmado.linea.startsWith(firmado), firmado);
+    assert.ok(t.voto.hoja.recorrido.espera.escribiendo.startsWith(firmado), firmado);
     assert.equal(confirmado, t.voto.hoja.titulo.confirmado);
   });
 
