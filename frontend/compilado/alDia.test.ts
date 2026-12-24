@@ -24,7 +24,7 @@ const ficha = {
     snapshot_hash: null, total_votes: null,
   }],
 };
-const lector = { votos: 0, caido: false, lecturas: 0 };
+const lector = { votos: 0, caido: false, lecturas: 0, deMas: 0 };
 
 let falso: Server;
 let sitio: ChildProcess | null = null;
@@ -39,7 +39,10 @@ before(async () => {
         { candidate: "merlin", name: "Merlin", votes: lector.votos, position: 1 },
         { candidate: "circe", name: "Circe", votes: 0, position: 2 },
       ] : null;
-    if (camino === "/topics/most-powerful") lector.lecturas += 1;
+    if (camino === "/topics/most-powerful") {
+      lector.lecturas += 1;
+      if (req.url?.includes("vuelta=")) lector.deMas += 1;
+    }
     res.writeHead(datos ? 200 : 503, { "Content-Type": "application/json" });
     res.end(JSON.stringify(datos ?? { detail: "no" }));
   });
@@ -77,11 +80,12 @@ test("tras un rato sin visitas, la primera ya trae los votos nuevos", async () =
   assert.equal(await votosEnPagina(), "0");
   lector.votos = 1;
   assert.equal(await votosEnPagina(), "0", "en los primeros segundos se usa lo guardado, sin leer la base");
-  const antes = lector.lecturas;
+  assert.equal(lector.lecturas, 1);
   await pausa(18_000);
   const juntas = await Promise.all(Array.from({ length: 6 }, votosEnPagina));
   assert.deepEqual(juntas, Array(6).fill("1"), "nadie ve el conteo de antes");
-  assert.ok(lector.lecturas - antes <= 4, `seis visitas juntas leyeron la base ${lector.lecturas - antes} veces`);
+  // Next refresca lo guardado como siempre; esperar el conteo nuevo suma una lectura, no seis.
+  assert.ok(lector.deMas >= 1 && lector.deMas <= 2, `seis visitas juntas sumaron ${lector.deMas} lecturas`);
 
   // Con el lector caído se queda lo último que se supo, y no los datos de ejemplo.
   lector.caido = true;

@@ -8,8 +8,8 @@
 //
 // La segunda lectura también va a la caché, con la vuelta del reloj en la
 // dirección, y las visitas que llegan mientras viene en camino esperan la misma:
-// muchas visitas juntas no son muchas lecturas de la base. Si el lector no contesta, queda lo
-// guardado: un dato de hace rato es mejor que ninguno.
+// por muchas que sean, suman una sola lectura de la base. Si el lector no
+// contesta, queda lo guardado: un dato de hace rato es mejor que ninguno.
 
 export type Traer = (url: string, init?: RequestInit & { next?: { revalidate: number } }) => Promise<Response>;
 
