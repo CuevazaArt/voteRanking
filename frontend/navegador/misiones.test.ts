@@ -22,8 +22,8 @@ const RANKING = { galaxy: "languages", galaxy_name: "Languages", topic: "best-pr
 
 function estanteria(): Misiones {
   const cambios: Partial<Record<string, Partial<Pieza>>> = {
-    evolve: { stage: 4, steps: 10, waiting: 7, next: { stage: 5, at: 11, missing: 1 }, reached: [{ stage: 4, at: "2026-12-20T00:00:00Z", topic: RANKING }] },
-    arrive: { stage: 1, steps: 4, next: { stage: 2, at: 5, missing: 1 }, reached: [{ stage: 1, at: "2026-12-19T00:00:00Z", topic: RANKING }] },
+    evolve: { stage: 4, steps: 20, waiting: 7, next: { stage: 5, at: 21, missing: 1 }, reached: [{ stage: 4, at: "2026-12-20T00:00:00Z", topic: RANKING }] },
+    arrive: { stage: 1, steps: 8, next: { stage: 2, at: 9, missing: 1 }, reached: [{ stage: 1, at: "2026-12-19T00:00:00Z", topic: RANKING }] },
     climb: { stage: 0, steps: 0, next: { stage: 1, at: 1, missing: 1 } },
     cook: { stage: 5, steps: 10 },
   };

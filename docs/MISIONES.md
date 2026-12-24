@@ -18,6 +18,7 @@ Sale de los puntos 9, 14, 15 y 37 de la revisión de la alpha (21 de diciembre d
 | Todos los números (`misiones.json`) | De partida, sin medir |
 | Los dibujos, su movimiento y su tonada | Hechos el 22 de diciembre de 2026 (punto 8). **El estilo lo confirma Juan al verlos**: ver "El arte" |
 | **La evolución es secreta y cada pieza tiene su propio número de etapas** (de 4 a 9) | Pedido por Juan el 22 de diciembre de 2026: ver "El secreto" |
+| **Entre una evolución y la siguiente, por lo menos unos 5 votos** | Pedido por Juan el 24 de diciembre de 2026: ver "El ritmo". Los números con que se cumple son una propuesta |
 
 **Por qué fuera de la cadena, mientras se confirma.** No hay token propio y los NFT están en pausa, así que en XRPL no habría dónde poner una pieza. Los votos sí están en la red: quien quiera comprobar una pieza hecha con votos puede rehacer la cuenta con ellos y con estas reglas. Las piezas del Jury Room dependen de nuestros datos. Si más adelante una pieza se guarda en la red, el cálculo de hoy serviría para saber a quién le toca cuál.
 
@@ -48,6 +49,30 @@ Cada pieza junta **pasos**. Con cierto número pasa de etapa. **Cada pieza tiene
 
 Cuántos pasos pide cada etapa de cada pieza está en `misiones.json` (abajo) y no en este documento, a propósito.
 
+## El ritmo
+
+Palabras de Juan (24 de diciembre de 2026, después de votar varias veces desde su teléfono): las insignias "evolucionan muy rápido", y pidió "por lo menos unos 5 votos" entre cada evolución, "o el usuario las agotará rápidamente todas". Hasta ese día varias piezas cambiaban con uno, dos o tres pasos.
+
+Qué se hizo, pieza por pieza:
+
+| Pieza | Qué cambió | Por qué |
+| --- | --- | --- |
+| Evolucionar, Llegar, Escalar, Reparar | De una etapa a la siguiente van **5 pasos o más** | Pueden sumar un paso con cada voto: son las que se veían cambiar casi cada vez |
+| Completar | Cambia cada dos galaxias completas, salvo la última etapa | Una galaxia completa ya pide de 3 a 8 votos; de dos en dos son 6 o más. Solo hay 10 galaxias: terminarla pide completarlas todas |
+| Abrir | Cambia cada tres galaxias nuevas | Con 10 galaxias y 4 etapas no caben 5 entre una y otra |
+| Construir | Igual que antes | Solo existen 8 temas unidos a otro y tiene 7 etapas: no hay de dónde separarlas |
+| Llenar, Cocinar | Igual que antes | Cuentan semanas y días, no votos: el calendario ya las frena |
+| Destilar, Ayudar, Diseñar | Igual que antes | Cuentan mensajes apoyados, personas recién llegadas y postulaciones aprobadas, que ya son escasos |
+
+- **Toda pieza sigue naciendo con su primer paso.** El primer voto abre las cuatro ramas, como antes; lo que se separó es cada cambio de ahí en adelante.
+- **Evolucionar, Llegar y Escalar no cambian con el mismo voto** (después del primero). Quien vota siempre en un tema nuevo y siempre hace subir a su candidato junta los mismos pasos en las tres: si cambiaran juntas, se sentiría otra vez que todo evoluciona a la vez.
+- **Más despacio que esto ya no cabe en una temporada sin pagar.** Con un voto propio por tema hay 43 por temporada, y terminar Evolucionar pide casi todos. Escalar y Reparar se terminan en una sola temporada solo si casi todos los votos hacen subir al candidato o van a quien tiene menos; lo normal será acabarlas en la siguiente, o con Empujones. Los pasos se acumulan de una temporada a otra, así que toda pieza se sigue completando sin pagar.
+- **Las piezas siguientes de cada rama aparecen más tarde**, porque la regla de abrirse en la tercera etapa de la anterior no cambió y la tercera etapa ahora queda más lejos. Las ramas de Volver y de la comunidad se abren igual que antes.
+- **Lo ya visto se queda** ("Lo ganado nunca se quita"): quien iba adelantado con las etapas de antes conserva sus formas, y la pieza espera, sin cambiar, hasta que sus pasos alcanzan lo que ahora pide la siguiente. Una prueba lo cuida (`test_the_slower_pace_takes_nothing_from_who_already_voted`).
+- **Esculpir** conserva sus números de partida: se deciden cuando exista el Ribbon y se sepa qué cuenta como paso.
+
+Otra prueba (`test_a_piece_takes_five_votes_or_more_to_change_again`) cuida la regla: quien cambie los números no puede dejar esas cuatro piezas a menos de 5 pasos por cambio.
+
 ## El secreto
 
 Palabras de Juan (22 de diciembre de 2026): "debe ser secreto la evolución de los logros si no pierden la gracia, y la cantidad de evoluciones o progreso debe ser irregular e inconsistente (unos serán 9 avances otros serán 4 o 7 u 8), debe ser misterioso".
@@ -64,7 +89,7 @@ Qué se hizo:
 
 Lo que **no** es secreto de verdad: el repositorio es público, así que quien lea el código de `frontend/lib/misiones/arte/` puede ver los dibujos y las listas. Guardarlos fuera del repositorio (un almacén privado que el sitio lea al dibujar) es una decisión de arquitectura que le toca a Juan, y no se hizo.
 
-Por confirmar con Juan: cuántas etapas tiene cada pieza y su ritmo; que no haya barra ni números; que al terminar se diga; que las tarjetas compartidas enseñen el dibujo real y no una sombra.
+Por confirmar con Juan: cuántas etapas tiene cada pieza; que no haya barra ni números; que al terminar se diga; que las tarjetas compartidas enseñen el dibujo real y no una sombra.
 
 ## Dónde se cambian los números
 

@@ -11,8 +11,8 @@ import {
 
 const RANKING = { galaxy: "languages", galaxy_name: "Languages", topic: "best", title: "What is the best language?" };
 const pieza = (cambios: Partial<Pieza>): Pieza => ({
-  piece: "evolve", branch: "root", after: null, steps: 4, waiting: 0, state: "open", stage: 2,
-  next: { stage: 3, at: 8, missing: 4 }, reached: [{ stage: 1, at: "2026-12-20T00:00:00Z", topic: null },
+  piece: "evolve", branch: "root", after: null, steps: 7, waiting: 0, state: "open", stage: 2,
+  next: { stage: 3, at: 11, missing: 4 }, reached: [{ stage: 1, at: "2026-12-20T00:00:00Z", topic: null },
     { stage: 2, at: "2026-12-21T00:00:00Z", topic: RANKING }], ...cambios,
 });
 
@@ -132,28 +132,28 @@ test("la página no dice en qué se convierte una pieza ni cuántas etapas tiene
 });
 
 test("la pista dice qué tan cerca está el cambio, sin números", () => {
-  // Del paso 3 al 8: con 4 apenas empieza, con 5 va a medias, con 7 ya casi.
-  assert.equal(pistaDe(pieza({ steps: 3, next: { stage: 3, at: 8, missing: 5 } })), null);
-  assert.equal(pistaDe(pieza({ steps: 4 })), "lejos");
-  assert.equal(pistaDe(pieza({ steps: 5, next: { stage: 3, at: 8, missing: 3 } })), "medio");
-  assert.equal(pistaDe(pieza({ steps: 7, next: { stage: 3, at: 8, missing: 1 } })), "cerca");
+  // Del paso 6 al 11: con 7 apenas empieza, con 8 va a medias, con 10 ya casi.
+  assert.equal(pistaDe(pieza({ steps: 6, next: { stage: 3, at: 11, missing: 5 } })), null);
+  assert.equal(pistaDe(pieza({ steps: 7 })), "lejos");
+  assert.equal(pistaDe(pieza({ steps: 8, next: { stage: 3, at: 11, missing: 3 } })), "medio");
+  assert.equal(pistaDe(pieza({ steps: 10, next: { stage: 3, at: 11, missing: 1 } })), "cerca");
   assert.equal(pistaDe(pieza({ state: "locked" })), null);
-  assert.equal(pistaDe(pieza({ stage: 9, steps: 30, next: null })), null);
+  assert.equal(pistaDe(pieza({ stage: 9, steps: 41, next: null })), null);
   assert.ok(terminada(pieza({ stage: 9, next: null })) && !terminada(pieza({ stage: 5 })) && !terminada(pieza({ stage: 0 })));
   // La misma etapa es el final para una pieza y no para otra.
   assert.ok(terminada(pieza({ piece: "open", stage: 4 })) && !terminada(pieza({ piece: "climb", stage: 4 })));
 });
 
 test("la barra va de la etapa que tiene a la que sigue", () => {
-  assert.equal(parteDelCamino(pieza({})), (4 - 3) / (8 - 3));
+  assert.equal(parteDelCamino(pieza({})), (7 - 6) / (11 - 6));
   assert.equal(parteDelCamino(pieza({ stage: 0, steps: 0, next: { stage: 1, at: 1, missing: 1 } })), 0);
-  assert.equal(parteDelCamino(pieza({ stage: 9, steps: 30, next: null })), 1);
-  assert.equal(parteDelCamino(pieza({ stage: 5, steps: 11, next: null })), 0);
+  assert.equal(parteDelCamino(pieza({ stage: 9, steps: 41, next: null })), 1);
+  assert.equal(parteDelCamino(pieza({ stage: 5, steps: 21, next: null })), 0);
   assert.equal(parteDelCamino(pieza({ stage: 0, steps: 6, next: null, state: "locked" })), 0);
 });
 
 test("invita a la pieza abierta a la que menos le falta", () => {
-  const cerca = pieza({ piece: "climb", next: { stage: 2, at: 3, missing: 1 } });
+  const cerca = pieza({ piece: "climb", next: { stage: 2, at: 8, missing: 1 } });
   const cerrada = pieza({ piece: "open", state: "locked", next: null });
   // A la que solo le falta esperar a mañana no hay nada que pedirle.
   const esperando = pieza({ piece: "fill", next: { stage: 2, at: 2, missing: 0 } });
