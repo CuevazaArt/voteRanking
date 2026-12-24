@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { celebrateConfirmed, celebrateSigned, haptic, prepareParty } from "@/lib/celebrate";
+import { anotar, apuntarAsunto, ESTADOS, otroVoto, vigilarLector, type Estado } from "@/lib/fases";
+import { avisarHoja, seguirVoto, sumarAlVoto, terminarVoto, useVotoEnCurso, verVoto } from "@/lib/votoEnCurso";
 import { ELECCION_SIN_WALLET, elegir, olvidarEleccion } from "@/lib/eleccion";
 import { Cancelada, conTope } from "@/lib/espera";
 import { displayName, duration, pretty } from "@/lib/explorer";
@@ -27,6 +29,7 @@ import EnlacesDeXaman from "./EnlacesDeXaman";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useDecir, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
+import { CopiarDetalles, EsperaDelVoto, EstadoDelRecorrido } from "./Recorrido";
 import Rico from "./Rico";
 import { FraseDeRivalidad } from "./Rivalidad";
 import VotoEnLaCadena from "./VotoEnLaCadena";
@@ -37,7 +40,12 @@ export type ConfirmRequest = { candidate: string; move: boolean; amount: number;
   /** El último ledger en el que el pago puede entrar, si se sabe. */
   limite?: number;
   /** Pasó un minuto y sigue sin saberse: se avisa, y se sigue preguntando. */
-  alTardar?: () => void };
+  alTardar?: () => void;
+  /** Hasta qué ledger va el lector en cada pregunta; nada si no contestó. */
+  alLeer?: (leido?: number | null) => void };
+
+/** Lo que se le dice sobre los botones: por qué volvió a ellos. */
+type Aviso = { estado: Estado; texto: string } | null;
 
 type Props = {
   row: RankingRow | null; // null: la hoja está cerrada
@@ -99,7 +107,10 @@ export default function VoteSheet({
   const [step, setStep] = useState<Step>("choose");
   const [prompt, setPrompt] = useState<SignPrompt | null>(null);
   const [verdict, setVerdict] = useState<VoteVerdict | null>(null);
-  const [error, setError] = useState("");
+  const [aviso, setAviso] = useState<Aviso>(null);
+  const [abierta, setAbierta] = useState(false); // la persona ya abrió la solicitud en Xaman
+  const [volvio, setVolvio] = useState(false); // acaba de regresar de Xaman: se está preguntando qué pasó
+  const { voto: enCurso } = useVotoEnCurso();
   const [fiestaAcabo, setFiestaAcabo] = useState(false); // la cinta espera a que termine para empezar a moverse
   const [tx, setTx] = useState<string | undefined>(undefined); // el pago del voto, para verlo en la cadena
   const [recienElegido, setRecienElegido] = useState(false); // la elección sin wallet se celebra una sola vez
@@ -110,8 +121,11 @@ export default function VoteSheet({
     if (!d) return;
     run.current += 1;
     if (candidate && !d.open) {
-      setStep("choose"); setPrompt(null); setVerdict(null); setError(""); setTx(undefined); setFiestaAcabo(false);
+      setStep("choose"); setPrompt(null); setVerdict(null); setAviso(null); setTx(undefined); setFiestaAcabo(false);
       setRecienElegido(false);
+      // Con un voto firmado en camino, los detalles siguen siendo los de ese.
+      if (!verVoto().voto || verVoto().voto?.final) otroVoto({ ranking, candidate });
+      anotar("elegir", "sheet open");
       d.showModal();
       medir("vote_open");
       prepareParty();
@@ -120,7 +134,9 @@ export default function VoteSheet({
     // Cerrar la hoja cancela la solicitud sin firmar: no queda una suelta en Xaman.
     if (!candidate) corte.current?.abort();
     if (!candidate && d.open) d.close();
+    avisarHoja(Boolean(candidate));
   }, [candidate]);
+  useEffect(() => () => avisarHoja(false), []); // si la persona se va a otra página, la tira toma su lugar
 
   // Al abrir, al cambiar de paso y al conectar la wallet, el foco va al título:
   // el lector de pantalla lo anuncia y el teclado no se queda en un botón que ya no existe.
@@ -128,8 +144,30 @@ export default function VoteSheet({
   useEffect(() => {
     if (candidate) heading.current?.focus();
   }, [step, candidate, connected]);
-  // Al conectar otra vez, el aviso que lo pedía ya no hace falta.
-  useEffect(() => { if (connected) setError(""); }, [connected]);
+  // Al conectar desde aquí se dice que ya entró; el aviso que lo pedía sobra.
+  const conectando = useRef(false);
+  if (wallet.busy) conectando.current = true;
+  useEffect(() => {
+    if (!connected) return;
+    setAviso(candidate && conectando.current && !practice ? { estado: "conectado", texto: t.recorrido.conectado } : null);
+    conectando.current = false;
+  }, [connected]);
+
+  // Al regresar de Xaman se le está preguntando qué pasó (lib/wallets/solicitud.ts): se dice.
+  const firmando = step === "sign" && prompt !== null;
+  useEffect(() => {
+    if (!firmando) return;
+    let reloj: ReturnType<typeof setTimeout> | undefined;
+    const mira = () => {
+      if (document.visibilityState === "hidden") return;
+      anotar("firmar", "back on the page");
+      setVolvio(true);
+      clearTimeout(reloj);
+      reloj = setTimeout(() => setVolvio(false), 3_000);
+    };
+    document.addEventListener("visibilitychange", mira);
+    return () => { document.removeEventListener("visibilitychange", mira); clearTimeout(reloj); setVolvio(false); };
+  }, [firmando]);
 
   const practice = wallet.connector.practice;
   const momento = useMomento({
@@ -172,15 +210,15 @@ export default function VoteSheet({
     antes: NonNullable<SignResult["before"]>, { limite, ...pago }: Omit<ConfirmRequest, "limite" | "alTardar"> & { limite: number | null }, live: () => boolean,
   ) {
     if (live()) setStep("earlier");
+    anotar("pedir", "an earlier vote is still on its way");
     const outcome = await confirm({ ...pago, ...(limite === null ? {} : { limite }) });
     if (outcome) wallet.connector.voteSettled?.();
     if (!live()) return;
     setStep("choose");
     const deAqui = antes.target?.community === community && antes.target.ranking === ranking;
-    setError(!outcome ? t.anterior.espera
-      : outcome === NO_ENTRO ? t.anterior.noEntro
-        : outcome.accepted && deAqui ? t.yaEntro(nameOf(antes.target!.candidate))
-          : t.anterior.resuelto);
+    setAviso(!outcome ? { estado: "tarda", texto: t.anterior.espera }
+      : outcome === NO_ENTRO ? { estado: "no_entro", texto: t.anterior.noEntro }
+        : { estado: "conectado", texto: outcome.accepted && deAqui ? t.yaEntro(nameOf(antes.target!.candidate)) : t.anterior.resuelto });
   }
 
   async function cast(choice: VoteChoice, retomado = false) {
@@ -188,12 +226,16 @@ export default function VoteSheet({
     const id = ++run.current;
     const live = () => run.current === id;
     if (!practice && !projectAccount) {
-      setError(t.errores.sinCuenta);
+      setAviso({ estado: "falla", texto: t.errores.sinCuenta });
       return;
     }
     const move = choice.action === "move";
     const amount = paymentDrops(choice, wallet.chain.minPayment);
-    setStep("sign"); setPrompt(null); setError(""); setTx(undefined); setFiestaAcabo(false); setCancelando(false);
+    setStep("sign"); setPrompt(null); setAviso(null); setTx(undefined); setFiestaAcabo(false); setCancelando(false); setAbierta(false);
+    let seguido = 0; // el número con que la tira sigue este voto, ya firmado
+    let red: string | undefined; // lo que dijo la red puede llegar antes que ese número
+    const terminar = (final: Parameters<typeof terminarVoto>[1]) => terminarVoto(seguido, final, live());
+    anotar("pedir", retomado ? "resuming the request" : `asked for a ${choice.action} vote`);
     const { signal } = (corte.current = new AbortController());
     const antes = status;
     try {
@@ -203,44 +245,73 @@ export default function VoteSheet({
       }
       const result = await wallet.connector.signVote(
         { chain: wallet.chain, projectAccount, community, ranking, candidate: row.candidate, amount, move },
-        (p) => { if (live()) setPrompt(p); },
-        { signal, resumeOnly: retomado, seen: visto && !retomado ? () => visto(row.candidate, antes) : undefined, settled: resuelto },
+        (p) => { anotar("pedir", "request ready"); anotar("firmar", "waiting for the fan"); if (live()) setPrompt(p); },
+        {
+          opened: () => { anotar("firmar", "open in the wallet"); if (live()) setAbierta(true); },
+          dispatched: (dijo) => { red = dijo; anotar("enviar", `network said ${dijo}`); sumarAlVoto(seguido, { red }); },
+          signal, resumeOnly: retomado, seen: visto && !retomado ? () => visto(row.candidate, antes) : undefined, settled: resuelto,
+        },
       );
       if (!result.signed) {
         medir("vote_failed", "cancelled");
-        if (live()) { setStep("choose"); setError(result.open ? todos.wallet.errores.sigue_abierta : t.errores.cancelada); }
+        anotar("firmar", result.open ? "canceled here, still open in the wallet" : "canceled or expired");
+        if (live()) {
+          setStep("choose");
+          setAviso(result.open ? { estado: "falla", texto: todos.wallet.errores.sigue_abierta } : { estado: "cancelado", texto: t.errores.cancelada });
+        }
         return;
       }
       const limite = ultimoLedger(result.hex);
       if (result.before) return await esperarAlAnterior(result.before, { candidate: row.candidate, move, amount, txid: result.txid, limite }, live);
       // Primer tiempo: el voto quedó firmado.
       medir("vote_signed", choice.action);
+      anotar("firmar", "signed");
+      anotar("entrar", "waiting for the network");
+      apuntarAsunto({ candidate: row.candidate, txid: result.txid, limite });
+      seguido = practice ? 0 : seguirVoto({ nombre: name, href: base });
+      if (red) sumarAlVoto(seguido, { red });
+      const quieto = vigilarLector();
       if (live()) { setTx(result.txid); setStep("signed"); celebrateSigned(choice.action === "paid" ? choice.number : 1); }
       const outcome = await confirm({
         candidate: row.candidate, move, amount, txid: result.txid,
-        ...(limite === null ? {} : { limite, alTardar: () => { if (live()) setStep("late"); } }),
+        ...(limite === null ? {} : { limite, alTardar: () => { anotar("entrar", "taking longer than a minute"); sumarAlVoto(seguido, { tarda: true }); } }),
+        alLeer: (leido) => {
+          if (leido != null) apuntarAsunto({ leido });
+          const atrasado = quieto(leido);
+          if (atrasado) anotar("contar", "the counter is not moving");
+          if (Boolean(verVoto().voto?.camino.atrasado) !== atrasado) sumarAlVoto(seguido, { atrasado });
+        },
       });
       if (outcome) wallet.connector.voteSettled?.();
       if (outcome === NO_ENTRO) {
         // La red no lo tomó a tiempo y ya no puede entrar: se puede votar otra vez.
         medir("vote_failed", "late");
-        if (live()) { setStep("choose"); setTx(undefined); setError(t.errores.noEntro); }
+        anotar("entrar", "expired without entering");
+        terminar("no_entro");
+        if (live()) { setStep("choose"); setTx(undefined); setAviso({ estado: "no_entro", texto: t.errores.noEntro }); }
         return;
       }
+      anotar("contar", !outcome ? "no answer in time" : outcome.accepted ? "counted" : `not counted: ${outcome.reason ?? "unknown"}`);
+      terminar(!outcome ? "sin_saber" : outcome.accepted ? "exito" : "no_conto");
+      if (outcome && outcome.accepted) olvidarEleccion(community, ranking); // el voto ya cuenta: la elección en espera se cumple
       if (!live()) return;
       if (!outcome) { medir("vote_failed", "late"); return setStep("late"); }
       setVerdict(outcome);
       if (!outcome.accepted) { medir("vote_failed", "rejected"); return setStep("rejected"); }
       // Segundo tiempo: la cadena lo confirmó.
       setStep("done");
-      olvidarEleccion(community, ranking); // el voto ya cuenta: la elección en espera se cumple
+      anotar("celebrar", "shown");
       medir(choice.action === "paid" ? "vote_paid" : "vote_free", choice.action);
       // Con la fiesta encima entra su avatar y sale lo que ganó (MomentoDelFan); al terminar, el Ribbon.
       void celebrateConfirmed(celebrationPower(outcome), momento.otroVoto()).then(() => { if (live()) setFiestaAcabo(true); });
     } catch (err) {
       medir("vote_failed", "error");
       if (err instanceof WalletProblem && err.code === "reconectar") void wallet.resync();
-      if (live()) { setStep("choose"); setError(err instanceof Cancelada ? t.errores.cancelada : decir(err, t.errores.firma)); }
+      anotar("pedir", `failed ${err instanceof WalletProblem ? err.code : err instanceof Cancelada ? "canceled" : "error"}`);
+      if (live()) {
+        setStep("choose");
+        setAviso(err instanceof Cancelada ? { estado: "cancelado", texto: t.errores.cancelada } : { estado: "falla", texto: decir(err, t.errores.firma) });
+      }
     }
   }
 
@@ -248,6 +319,11 @@ export default function VoteSheet({
   // después de votar, la página "Voté por X" (docs/COMPARTIR.md).
   const base = `/r/${[community, ranking].map(encodeURIComponent).join("/")}`;
   const votado = row ? `/vote/${[community, ranking, row.candidate].map(encodeURIComponent).join("/")}` : base;
+
+  // Los detalles salen cuando algo no va como siempre: ahí es cuando sirven.
+  const conDetalles = !practice && (step === "late" || step === "rejected"
+    || (step === "signed" && Boolean(enCurso?.camino.tarda || enCurso?.camino.atrasado || enCurso?.camino.red === "terQUEUED"))
+    || (aviso ? ESTADOS[aviso.estado].interrumpe : Boolean(wallet.error && !wallet.account)));
 
   const stage = STAGES.findIndex((s) => s.steps.includes(step));
 
@@ -306,12 +382,16 @@ export default function VoteSheet({
             {step === "sign" && (practice ? (
               <p>{t.firma.practica}</p>
             ) : !prompt ? (
-              <p>{t.firma.preparando}</p>
+              <EstadoDelRecorrido estado="cargando" texto={t.recorrido.preparando} />
             ) : (
               <>
-                <p>
-                  {prompt.pushed ? t.firma.enviada : t.firma.abre}
-                </p>
+                {volvio ? <EstadoDelRecorrido estado="cargando" texto={t.recorrido.volviste} />
+                  : abierta ? <EstadoDelRecorrido estado="abierto" texto={t.recorrido.abierto} />
+                    : (
+                      <EstadoDelRecorrido estado="te_toca" texto={t.recorrido.teToca}>
+                        <p>{prompt.pushed ? t.firma.enviada : t.firma.abre}</p>
+                      </EstadoDelRecorrido>
+                    )}
                 <a className="button-link" href={prompt.link} target="_blank" rel="noopener noreferrer">
                   {t.firma.abrir}
                 </a>
@@ -321,7 +401,6 @@ export default function VoteSheet({
                     <figcaption>{t.firma.qrPie}</figcaption>
                   </figure>
                 )}
-                <p className="waiting">{t.firma.esperando}</p>
               </>
             ))}
             {step === "sign" && !practice && (
@@ -331,16 +410,17 @@ export default function VoteSheet({
               </button>
             )}
             {step === "earlier" && (
-              <>
+              <EstadoDelRecorrido estado="tarda" texto={t.anterior.buscando}>
                 <p>{t.anterior.espera}</p>
-                <p className="waiting">{t.anterior.buscando}</p>
-              </>
+              </EstadoDelRecorrido>
             )}
             {step === "signed" && (
-              <>
-                <p className="signed-line">{t.firmado.linea}</p>
-                <p className="waiting">{practice ? t.firmado.practica : t.firmado.cadena}</p>
-              </>
+              practice ? (
+                <>
+                  <p className="signed-line">{t.firmado.linea}</p>
+                  <p className="waiting">{t.firmado.practica}</p>
+                </>
+              ) : <EsperaDelVoto camino={enCurso?.camino ?? {}} />
             )}
             {step === "done" && verdict && (
               <>
@@ -370,13 +450,20 @@ export default function VoteSheet({
                 {practice && <p className="note">{t.hecho.practica}</p>}
               </>
             )}
-            {step === "rejected" && <p>{rejectionText(verdict?.reason, todos.voto.rechazos)}</p>}
+            {step === "rejected" && <EstadoDelRecorrido estado="no_conto" texto={rejectionText(verdict?.reason, todos.voto.rechazos)} />}
             {step === "late" && (
-              <p>{t.tarde}</p>
+              <EstadoDelRecorrido estado="tarda" texto={t.tarde} />
             )}
-            {error && <p className="sheet-error">{error}</p>}
-            {wallet.error && !wallet.account && <p className="sheet-error">{wallet.error}</p>}
+            {aviso && !ESTADOS[aviso.estado].interrumpe && <EstadoDelRecorrido estado={aviso.estado} texto={aviso.texto} />}
           </div>
+          {/* Lo que salió mal se dice en el momento, fuera de la región que espera su turno. */}
+          <div role="alert" className="sheet-status">
+            {aviso && ESTADOS[aviso.estado].interrumpe && <EstadoDelRecorrido estado={aviso.estado} texto={aviso.texto} />}
+            {wallet.error && !wallet.account && (
+              <EstadoDelRecorrido estado={wallet.error === todos.wallet.errores.cancelada ? "cancelado" : "falla"} texto={wallet.error} />
+            )}
+          </div>
+          {conDetalles && <CopiarDetalles />}
 
           {step === "done" && (
             <CompartirYForo community={community} ranking={ranking} destino={votado} sobre={name} texto={t.compartir(name)} alSalir={salir} />
@@ -517,7 +604,7 @@ export default function VoteSheet({
               <button type="button" className="secondary" onClick={() => dialog.current?.close()}>{t.cerrar}</button>
             </div>
           )}
-          {step === "signed" && <p className="note">{t.sigue}</p>}
+          {step === "signed" && !practice && <p className="note">{t.recorrido.puedesCerrar}</p>}
           </div>
         </div>
       )}

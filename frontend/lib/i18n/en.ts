@@ -674,21 +674,49 @@ export const EN: Textos = {
         rechazado: "This payment didn't count as a vote",
         votarPor: (nombre: string) => `Vote for ${nombre}`,
       },
+      /** En qué va el voto, fase por fase (docs/FASES_DEL_VOTO.md). Un texto por estado. */
+      recorrido: {
+        preparando: "Preparing your vote in Xaman",
+        teToca: "Your turn: open Xaman",
+        abierto: "It's open in Xaman. Review it and sign.",
+        volviste: "Checking what happened in Xaman",
+        conectado: "You're in. Nothing was charged.",
+        espera: {
+          escribiendo: "Signed! Writing your vote on the chain.",
+          en_fila: "The network is busy and your vote is in line. Don't sign again.",
+          tarda: "This is taking longer than usual. We're still checking, so don't sign again.",
+          atrasado: "Our vote counter is running behind. Your vote is signed, so don't sign again.",
+          sin_internet: "You're offline. We'll check your vote again as soon as you're back.",
+        },
+        notas: { escribiendo: "Now it's up to the network. It usually takes a few seconds.", en_fila: "It can take about 5 minutes. If it doesn't make it, nothing is charged and you can vote again." },
+        puedesCerrar: "You can close this sheet. A note on the page will tell you how it ends.",
+        /** En la pregunta de la edad, si llegó a media votación. No dice qué respuesta deja pasar. */
+        mientrasLaEdad: "Your pick is saved while you answer.",
+        detalles: { copiar: "Copy details", copiados: "Copied", sinCopiar: "They couldn't be copied.", nota: "To ask for help: the steps, their times, and your payment number, which is public on the XRP Ledger." },
+        /** La tira que se queda en la página al cerrar la hoja. */
+        tira: {
+          etiqueta: "Your vote",
+          camino: (n: string) => `Your vote for ${n}`,
+          exito: (n: string) => `Your vote for ${n} counts!`,
+          no_entro: (n: string) => `Your vote for ${n} didn't make it onto the chain. Nothing was charged, and you can vote again.`,
+          no_conto: (n: string) => `Your payment for ${n} didn't count as a vote.`,
+          sin_saber: (n: string) => `Your vote for ${n} is signed, but it isn't in the count yet.`,
+          ver: "See the ranking",
+          quitar: "Dismiss",
+        },
+      },
       firma: {
         practica: "Signing with the practice wallet…",
-        preparando: "Preparing the signature request…",
         enviada: "We sent the request to Xaman on your phone. You can also open it from here.",
         abre: "Open Xaman to review and sign your vote.",
         abrir: "Open Xaman to sign",
         qrAlt: "QR code for the signature request",
         qrPie: "On a computer: scan it with Xaman.",
-        esperando: "Waiting for your signature",
         cancelar: "Cancel this request",
       },
       firmado: {
         linea: "Signed! Your vote is on its way.",
         practica: "Confirming in practice mode",
-        cadena: "Waiting for the chain to confirm it",
       },
       hecho: {
         sello: "Vote confirmed",
@@ -766,7 +794,6 @@ export const EN: Textos = {
       },
       /** El texto que se comparte después de votar. */
       compartir: (nombre: string) => `I back ${nombre}. Who's with me?`,
-      sigue: "You can close this sheet: your vote is still on its way.",
     },
     /** Por qué un pago no contó como voto. */
     rechazos: {
@@ -798,6 +825,8 @@ export const EN: Textos = {
     conectando: "Connecting…",
     practica: "Practice wallet",
     conectar: "Connect wallet",
+    /** En qué va la conexión, por paso (components/WalletProvider.tsx). */
+    pasos: { preparando: "Connecting with Xaman", wallet: "Your turn: approve in Xaman. Nothing is charged.", abriendo: "Connecting with Xaman. Almost there." },
     espera: "Finish in Xaman. This page will catch up when you come back.",
     cancelar: "Cancel",
     cancelando: "Canceling…",

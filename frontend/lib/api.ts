@@ -203,7 +203,9 @@ export async function fetchWalletStatus(
     ? `${PUENTE}/account/votes/${part(community)}/${part(ranking)}`
     : `${BASE}${rankingPath(community, ranking)}/wallet/${part(wallet)}?chain=${part(chain)}`;
   try {
-    const res = await fetch(path, { cache: "no-store" });
+    const res = await fetch(path, {
+      cache: "no-store", signal: AbortSignal.timeout?.(10_000), // sin tope, "revisando tu voto" no terminaba nunca
+    });
     if (!res.ok) return null;
     const data = (await res.json()) as Partial<WalletStatus>;
     return { ...emptyStatus(), ...data };

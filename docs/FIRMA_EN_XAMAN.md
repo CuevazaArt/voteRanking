@@ -2,6 +2,8 @@
 
 Conectar y votar dependen de otra app. En el celular la pestaña se duerme al pasar a Xaman, y a veces Xaman vuelve en una pestaña nueva. Este documento dice cómo se espera y cómo se evita pagar dos veces.
 
+Qué se le dice al fan en cada momento está en [FASES_DEL_VOTO.md](FASES_DEL_VOTO.md).
+
 ## 1. Qué pasó (24 de diciembre de 2026)
 
 En un Android de verdad, la hoja del voto se quedó tres veces sin salida. Las causas se repitieron con las librerías de Xaman de verdad:
