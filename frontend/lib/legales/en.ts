@@ -359,6 +359,7 @@ export const EN: TextosLegales = {
           "{b:Up to two cookies}: one keeps your session open, and the other remembers the language you chose for a year. Neither follows you to other sites.",
           "{b:Notes that stay in this browser}: your sound and appearance settings, the favorites you pick without a wallet, what you've already seen, "
           + "and your answer about measurement. If you connect Xaman, its sign-in receipt stays here too.",
+          "{b:What you write in the Jury Room before you post it}: the text, the title and the favorite you picked, for up to 7 days. We don't receive it until you post it, and it's erased when you post or discard it.",
           "{b:A payment waiting for your signature}: your wallet address, the amount, the time, the Xaman link and, for a vote, the ranking and the candidate. "
           + "It lets you pick it up again and keeps you from paying twice. The request expires in Xaman after 10 minutes. The note is erased when the payment is confirmed or canceled; "
           + "if you close the page before that, it is erased when you open the site again after the request expires or, if you did sign, once your vote is counted or an hour has passed. "

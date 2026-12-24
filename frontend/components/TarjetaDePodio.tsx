@@ -43,7 +43,7 @@ export type EscalonDibujado = {
   dibujo?: string | null;
 };
 
-function Banderines() {
+export function Banderines() {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", padding: "0 30px" }}>
       {PAPER.map((color, i) => (
@@ -57,7 +57,7 @@ function Banderines() {
 }
 
 /** La marca: el podio con gemas, el mismo dibujo de components/Marca.tsx. */
-function Marca({ size }: { size: number }) {
+export function Marca({ size }: { size: number }) {
   return (
     <svg viewBox="0 0 32 32" width={size} height={size}>
       <rect x="1.5" y="27.5" width="29" height="2.6" rx="1.3" fill={VERBENA.tenue} />
@@ -98,7 +98,7 @@ function Confeti() {
  * la hoja de papel picado se ve solo la ventana redonda, con un aro de su color.
  * La ventana está en (120, 110) de una caja de 240 y el aro llega a 95 de radio.
  */
-function Medallon({ dibujo, lado }: { dibujo: string; lado: number }) {
+export function Medallon({ dibujo, lado }: { dibujo: string; lado: number }) {
   const escala = 240 / 190;
   return (
     <div style={{ display: "flex", width: lado, height: lado, borderRadius: lado / 2, overflow: "hidden", marginBottom: 8 }}>

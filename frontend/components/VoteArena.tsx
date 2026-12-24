@@ -27,7 +27,7 @@ import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
 import { FraseDeCarrera, rivalidadCorta } from "./Rivalidad";
 import Avatar from "./Avatar";
-import { useVoces, VocesDe } from "./Voces";
+import { MejorDefensa, useDefensas, useVoces, VocesDe } from "./Voces";
 import VoteSheet, { type ConfirmRequest } from "./VoteSheet";
 import { useWallet } from "./WalletProvider";
 
@@ -253,6 +253,7 @@ export default function VoteArena({
   const sharedRow = shown.find((r) => r.candidate === shared) ?? null;
   // Junto a cada candidato, quiénes hablan por él en los comentarios (solo en la página del ranking).
   const voces = useVoces(community, ranking, Boolean(conCinta));
+  const defensas = useDefensas(community, ranking, Boolean(conCinta));
 
   if (season === null) {
     return (
@@ -349,7 +350,7 @@ export default function VoteArena({
                   )}
                   {rival && <span className="arena-rival">{rivalidadCorta(rival, p.rivalidad)}</span>}
                   {rowNote && <span className="arena-note">{rowNote(r)}</span>}
-                  <VocesDe voces={voces[r.candidate]} nombre={name} />
+                  {defensas[r.candidate] ? <MejorDefensa defensa={defensas[r.candidate]} /> : <VocesDe voces={voces[r.candidate]} nombre={name} />}
                 </span>
                 <span className="arena-votes"><AnimatedNumber value={r.votes} unidad={todos.comun.unidadDeVotos} /></span>
                 <span className="arena-bar" aria-hidden="true">

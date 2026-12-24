@@ -1932,7 +1932,6 @@ button.danger { background: var(--rosa); color: var(--tinta); }
   font: inherit; color: var(--text); background: var(--bg-2); max-width: 100%;
   border: 1px solid var(--line-campo); border-radius: 10px; padding: 8px 10px; min-height: 44px;
 }
-.forum-tools > button { margin-left: auto; }
 
 .thread-cards {
   display: grid; gap: 14px; list-style: none; padding: 0; margin: 14px 0;
@@ -1963,6 +1962,81 @@ button.danger { background: var(--rosa); color: var(--tinta); }
 .thread-new, .tag-new {
   padding: 1px 10px; border-radius: 999px; font-weight: 800; font-size: 0.8rem; color: var(--tinta); background: var(--lima);
 }
+
+.thread-waiting { color: var(--gold); font-weight: 700; }
+p.thread-waiting { margin: 4px 0 0; font-size: 0.9rem; }
+.chip-comments { border-color: var(--rosa); }
+.kind-comments { color: var(--rosa); }
+.chip-waiting { min-height: 44px; padding: 6px 16px; border-color: var(--gold); }
+.forum-tools > .forum-open { margin-left: auto; }
+
+/* El duelo de la semana (docs/FORO_Y_CICLO.md, sección 12). */
+.duel {
+  --izquierda: var(--turquesa); --derecha: var(--rosa);
+  margin: 0 0 16px; padding: 16px 18px; border-radius: var(--radius); text-align: center;
+  border: 2px solid color-mix(in srgb, var(--gold) 70%, transparent);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--izquierda) 30%, transparent), transparent 42% 58%, color-mix(in srgb, var(--derecha) 30%, transparent)),
+    var(--bg-2);
+}
+.duel h2 { margin: 6px 0 12px; font-size: clamp(1.5rem, 4vw, 2.1rem); overflow-wrap: anywhere; }
+.duel-tag { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; margin: 0; color: var(--muted); font-size: 0.95rem; }
+.duel-tag strong { color: var(--gold); }
+.duel-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; list-style: none; margin: 0 auto; padding: 0; max-width: 560px; }
+.duel-sides li { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.duel-sides strong { font-size: 1.15rem; line-height: 1.2; }
+.duel-sides span { color: var(--muted); }
+.duel-sides .is-ahead span { color: var(--gold); font-weight: 700; }
+.duel-sides [data-contra]::after {
+  content: attr(data-contra); position: absolute; top: 34px; right: -20px; translate: 50% 0; color: var(--gold);
+  font-family: var(--font-titulo); font-weight: 800; font-size: 1.15rem;
+}
+.duel-bar { display: flex; gap: 3px; height: 14px; margin: 14px auto 0; max-width: 560px; border-radius: 999px; overflow: hidden; }
+.duel-bar span { flex-basis: 0; background: var(--izquierda); }
+.duel-bar span + span { background: var(--derecha); }
+.duel-result { margin: 12px 0; font-size: 1.1rem; }
+.duel-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 20px; color: var(--muted); }
+.duel-actions a:not(.button-link) { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.duel .note { margin: 10px 0 0; }
+.duel.is-over {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding: 10px 18px; text-align: left;
+  border: 1px solid var(--line); background: var(--bg-2);
+}
+.duel.is-over .duel-tag { flex: 1 1 100%; justify-content: flex-start; }
+.duel.is-over h2 { flex: 1 1 100%; margin: 0; font-size: 1.2rem; }
+.duel.is-over .duel-sides { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; }
+.duel.is-over .duel-sides li { grid-template-columns: auto auto; gap: 0 10px; justify-items: start; align-items: center; }
+.duel.is-over .duel-sides .pimg { grid-row: span 2; }
+.duel.is-over .duel-sides strong { font-size: 1rem; align-self: end; }
+.duel.is-over .duel-sides span { font-size: 0.9rem; align-self: start; }
+.duel.is-over .duel-result { margin: 0; }
+.thread-open .duel { margin: 14px 0 0; }
+
+/* "Alguien te contestó": una franja bajo la cabecera, solo para quien entró. */
+.replied {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; width: calc(100% - 32px); max-width: 1068px; margin: 0 auto 12px; padding: 10px 16px;
+  border-radius: 14px; border: 1px solid var(--lima); background: var(--bg-2);
+}
+.replied h2 { margin: 0; font-size: 1rem; color: var(--lima); }
+.replied ul { flex: 1 1 260px; min-width: 0; display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.replied li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.replied li a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.replied-text { color: var(--muted); overflow-wrap: anywhere; }
+.replied-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+
+/* Las reglas de la casa: en la portada y, en un renglón, junto a donde se escribe. */
+.house-rules { margin: 0 0 16px; padding: 12px 18px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--bg-2); }
+.house-rules h2 { font-size: 1.05rem; margin: 0 0 6px; }
+.house-rules ul { display: flex; flex-wrap: wrap; gap: 6px 22px; list-style: none; margin: 0; padding: 0; }
+.house-rules li { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.house-rules li::before { content: ""; flex: none; width: 9px; height: 9px; rotate: 45deg; background: var(--turquesa); }
+.house-rules li:nth-child(2)::before { background: var(--gold); }
+.house-rules li:nth-child(3)::before { background: var(--rosa); }
+.house-rules.is-short { margin: 4px 0 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: 0.9rem; }
+.house-rules.is-short ul { gap: 2px 16px; }
+.house-rules.is-short li { font-weight: 400; gap: 6px; }
+.house-rules.is-short li::before { width: 7px; height: 7px; }
+.draft-kept { border-left: 4px solid var(--lima); padding-left: 10px; color: var(--text); }
 
 /* Un hilo: su tema arriba, como cartel, y la conversación en ramas. */
 .thread-open {
@@ -2049,6 +2123,9 @@ span.reaction { min-height: 32px; }
   .thread-tools .link-button { margin-left: auto; }
   .jury-head { padding: 16px; gap: 4px 14px; align-items: start; }
   .jury-head > .pimg { width: 72px; height: 72px; }
+  .house-rules { padding: 10px 14px; }
+  .house-rules ul { display: grid; }
+  .forum-tools > .forum-open { margin-left: 0; }
   .post, .comment, #respuesta { scroll-margin-top: 112px; }
 }
 

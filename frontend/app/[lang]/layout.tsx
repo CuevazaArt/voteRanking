@@ -19,6 +19,7 @@ import { MedicionProvider } from "@/components/Medicion";
 import MotionRoot from "@/components/MotionRoot";
 import SelectorDeIdioma from "@/components/SelectorDeIdioma";
 import { ForumSessionProvider } from "@/components/ForumSession";
+import TeContestaron from "@/components/TeContestaron";
 import { WalletProvider } from "@/components/WalletProvider";
 import { GUION_DE_ANIMACIONES } from "@/lib/animaciones";
 import { GUION_DE_DISFRAZ } from "@/lib/disfraces";
@@ -116,6 +117,7 @@ export default async function RootLayout({ children, params }: Props) {
             <Ambiente />
           </div>
         </header>
+        <TeContestaron />
         <main id="contenido" tabIndex={-1}><MedicionProvider><MotionRoot>{children}</MotionRoot></MedicionProvider></main>
         </ForumSessionProvider>
         </WalletProvider>

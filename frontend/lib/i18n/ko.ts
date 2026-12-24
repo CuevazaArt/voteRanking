@@ -967,6 +967,7 @@ export const KO: Textos = {
       etiqueta: "스레드 종류",
       todo: "전체",
       discussion: "대화",
+      comments: "랭킹 댓글",
       nomination: "후보 추천",
       ranking_proposal: "랭킹 제안",
     },
@@ -984,7 +985,6 @@ export const KO: Textos = {
     cargandoHilos: "스레드 불러오는 중…",
     vacio: "여기에는 아직 스레드가 없어요.",
     vacioDentro: "위 버튼으로 첫 스레드를 열어 보세요.",
-    vacioFuera: "지갑으로 로그인해서 첫 스레드를 열어 보세요.",
     fila: {
       en: (ranking: string) => `랭킹: ${ranking}`,
       mensajes: (n: number) => `메시지 ${cuenta(n, "개")}`,
@@ -1016,11 +1016,9 @@ export const KO: Textos = {
       entrar: "지갑으로 로그인",
       para: {
         escribir: "글을 쓰려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
-        responder: "답글을 달려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
         postular: "후보를 추천하거나 응원하려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
         equipo: "운영팀이라면 로그인하세요. 읽기만 할 때는 필요 없어요.",
         bandeja: "메시지를 읽으려면 관리자 지갑으로 로그인하세요.",
-        comentar: "댓글을 달려면 로그인하세요. 읽기만 할 때는 필요 없어요.",
       },
     },
     firma: {
@@ -1108,6 +1106,11 @@ export const KO: Textos = {
       assistant_off: "제안 도우미가 꺼져 있어요.",
       assistant_busy: "지금은 도우미가 더 확인할 수 없어요.",
       needs_person: "이 제안은 운영팀이 먼저 살펴봐야 해요.",
+      bad_duel_date: "대결은 오늘부터 60일 안에 시작할 수 있어요.",
+      duel_same: "대결에는 서로 다른 두 후보가 필요해요.",
+      duel_taken: "그 기간에는 이미 대결이 있어요.",
+      duel_not_voting: "지금은 투표 중인 랭킹이 아니에요.",
+      duel_over: "이미 끝난 대결이에요.",
       bad_text: "번역은 1자에서 4000자 사이여야 해요.",
       same_lang: "그 글은 이미 그 언어로 쓰여 있어요.",
       bad_status: "그런 상태는 없어요.",
@@ -1163,6 +1166,56 @@ export const KO: Textos = {
       too_big: "보내기에는 너무 커요.",
       bad_server: "심사위원실 서버가 알 수 없는 응답을 보냈어요.",
     } as Record<string, string>,
+    /** El duelo de la semana (docs/FORO_Y_CICLO.md, sección 12). */
+    duelo: {
+      etiqueta: "이번 주의 대결",
+      contra: "대",
+      votos: (n: number) => votos(n),
+      personas: (n: number) => `대화에 ${cuenta(n, "명")}`,
+      ultimoDia: "마지막 날",
+      quedan: (n: number) => `${dias(n)} 남음`,
+      termina: "{fecha} 종료",
+      termino: "{fecha} 종료됨",
+      sinVotos: "이번 주에는 아직 아무도 투표하지 않았어요. 첫 표의 주인공이 되어 보세요.",
+      arriba: "이번 주는 {quien} 우세",
+      iguales: "막상막하예요",
+      gano: "이번 주 승자: {quien}",
+      empate: "이번 주는 무승부로 끝났어요",
+      conversar: "한쪽 편들기",
+      votar: "랭킹에서 투표하기",
+      leer: "대화 읽기",
+      nota: "이번 주에 각 후보가 랭킹에서 받은 표를 세요. 여기에 글을 써도 표가 늘지 않아요.",
+      anterior: "지난 대결의 결과",
+    },
+    /** El aviso de que alguien te contestó, solo dentro del sitio. */
+    respuestas: {
+      titulo: "답글이 달렸어요",
+      mensaje: "{quien} 님이 내 글에 답글을 남겼어요",
+      hilo: "{quien} 님이 내 스레드에 답글을 남겼어요",
+      mas: (n: number) => `답글 ${cuenta(n, "개")} 더 보기`,
+      menos: "접기",
+      listo: "확인했어요",
+    },
+    /** A la vista en la portada y junto a donde se escribe. */
+    reglas: {
+      titulo: "심사위원실 규칙",
+      lista: ["최애를 지켜 주세요.", "사람이 아니라 생각에 반박하세요.", "새로 온 사람을 반겨 주세요."],
+    },
+    /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
+    firmar: {
+      boton: "로그인하고 올리기",
+      nota: "먼저 쓰고 서명은 나중에 하세요. 글은 이 브라우저에 남고, 로그인한 뒤 버튼을 다시 누르기 전에는 공개되지 않아요.",
+      lista: "로그인했어요. 쓴 글도 그대로 있어요. 한 번 더 읽고 버튼을 누르면 올라가요.",
+      guardado: "쓰던 글을 이 브라우저에 보관했어요. 아직 올라가지 않았어요.",
+      descartar: "버리기",
+    },
+    /** El enlace de una conversación, al pegarlo en una red o un mensajero. */
+    compartir: {
+      /** `ranking` llega vacío si no es de ninguno. */
+      descripcion: (ranking: string) =>
+        ranking ? `voteRanking 심사위원실에서 "${ranking}"에 대해 나누는 대화예요.` : "voteRanking 심사위원실에서 나누는 대화예요.",
+      alt: (titulo: string) => `대화 "${titulo}" 카드`,
+    },
     lista: {
       herramientas: "정렬과 필터",
       orden: "정렬",
@@ -1178,6 +1231,11 @@ export const KO: Textos = {
       mas: "스레드 더 보기",
       cargando: "스레드를 더 불러오는 중…",
       nadaAqui: "이 조건에 맞는 스레드가 없어요.",
+      /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
+      espera: "첫 답글을 기다리는 글",
+      sinRespuesta: "첫 답글을 남겨 보세요",
+      comentarioEspera: "이 댓글이 답글을 기다리고 있어요",
+      nadieEspera: "기다리는 사람이 없어요. 모든 대화에 답글이 있어요.",
     },
     conversacion: {
       herramientas: "스레드 둘러보기",
@@ -1540,6 +1598,8 @@ export const KO: Textos = {
         image_removed: "{que} 내림",
         proposal_approved: "{que} 들임",
         proposal_declined: "{que} 들이지 않음",
+        duel_planned: "{que}에서 대결 준비",
+        duel_cancelled: "{que}의 대결 취소",
       },
       objetos: {
         translation: "카탈로그 번역",
@@ -1622,6 +1682,26 @@ export const KO: Textos = {
       hecho: "완료했어요.",
     },
     admin: "관리자 도구",
+    duelo: {
+      titulo: "이번 주의 대결",
+      nota: "한 랭킹의 두 후보가 7일 동안 겨루고, 대화는 심사위원실 맨 위에 고정돼요. 끝나면 결과를 알려 줘요.",
+      ranking: "랭킹",
+      elige: "하나를 고르세요",
+      primero: "첫 번째 후보",
+      segundo: "두 번째 후보",
+      tituloSugerido: (a: string, b: string) => `${a} 대 ${b}`,
+      mensajeSugerido: "이번 주의 주인공은 누구이고, 왜 그런가요? 이유를 들어 응원해 주세요.",
+      abre: "시작하는 날",
+      abreNota: "비워 두면 다음 월요일에 시작해요. 날짜는 UTC 기준이에요.",
+      preparar: "대결 준비하기",
+      preparado: "완료했어요. 대결이 준비됐어요.",
+      preparados: "준비된 대결",
+      ninguno: "준비된 대결이 없어요.",
+      cuando: "{desde}부터 {hasta}까지",
+      noAbre: "시작되지 않아요. 랭킹이 보관됐거나 두 후보 중 하나가 빠졌어요.",
+      motivo: "취소하는 이유",
+      cancelar: "대결 취소하기",
+    },
     ranking: {
       titulo: "랭킹 만들기",
       nota:
@@ -2623,6 +2703,8 @@ export const KO: Textos = {
     tuVoto: (nombre: string) => `내 표는 ${nombre}에게 있어요`,
     etiqueta: (n: number, nombre: string) => `팬 ${numero(n)}명이 ${nombre} 편에서 말하고 있어요`,
     mas: (n: number) => `+${numero(n)}`,
+    defensa: "최고의 응원",
+    apoyos: (n: number) => `${cuenta(n, "명")}이 지지`,
   },
   fans: {
     titulo: "팬 랭킹",

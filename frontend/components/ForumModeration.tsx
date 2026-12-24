@@ -6,6 +6,7 @@ import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumS
 import { Enlace, useDecir, useIdioma, useRuta, useTextos } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import { ModTools } from "@/components/ForumThread";
+import PrepararDuelo from "@/components/PrepararDuelo";
 import PropuestasDelEquipo from "@/components/PropuestasDelEquipo";
 import Senales from "@/components/Senales";
 import ImageTray from "@/components/ImageTray";
@@ -62,6 +63,7 @@ export default function ForumModeration() {
       {available && can(member, "moderator") && !can(member, "admin") && (
         <section className="card" aria-label={t.pausas}><MuteForm onChange={loadLog} /></section>
       )}
+      {available && can(member, "admin") && <PrepararDuelo onChange={loadLog} />}
       {available && can(member, "admin") && <AdminTools team={team} onChange={loadLog} />}
 
       {available && (

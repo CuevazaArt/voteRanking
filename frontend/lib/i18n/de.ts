@@ -994,6 +994,7 @@ export const DE: Textos = {
       etiqueta: "Art des Threads",
       todo: "Alles",
       discussion: "Gespräche",
+      comments: "Ranking-Kommentare",
       nomination: "Nominierungen",
       ranking_proposal: "Ranking-Vorschläge",
     },
@@ -1012,7 +1013,6 @@ export const DE: Textos = {
     cargandoHilos: "Threads laden…",
     vacio: "Hier gibt es noch keine Threads.",
     vacioDentro: "Eröffne den ersten mit dem Knopf oben.",
-    vacioFuera: "Melde dich mit deiner Wallet an und eröffne den ersten.",
     fila: {
       en: (ranking: string) => `in ${ranking}`,
       mensajes: (n: number) => cuenta(n, "Nachricht", "Nachrichten"),
@@ -1047,11 +1047,9 @@ export const DE: Textos = {
       entrar: "Mit deiner Wallet anmelden",
       para: {
         escribir: "Melde dich an, um zu schreiben. Lesen geht auch ohne Anmeldung.",
-        responder: "Melde dich an, um zu antworten. Lesen geht auch ohne Anmeldung.",
         postular: "Melde dich an, um zu nominieren oder zu unterstützen. Lesen geht auch ohne Anmeldung.",
         equipo: "Melde dich an, wenn du zum Team gehörst. Lesen geht auch ohne Anmeldung.",
         bandeja: "Melde dich mit der Admin-Wallet an, um die Nachrichten zu lesen.",
-        comentar: "Melde dich an, um zu kommentieren. Lesen geht auch ohne.",
       },
     },
     firma: {
@@ -1139,6 +1137,11 @@ export const DE: Textos = {
       assistant_off: "Der Vorschlagsassistent ist ausgeschaltet.",
       assistant_busy: "Der Assistent kann gerade keine weiteren Vorschläge prüfen.",
       needs_person: "Diesen Vorschlag muss sich zuerst jemand aus dem Team ansehen.",
+      bad_duel_date: "Ein Duell startet zwischen heute und in 60 Tagen.",
+      duel_same: "Ein Duell braucht zwei verschiedene Kandidaten.",
+      duel_taken: "An diesen Tagen gibt es schon ein Duell.",
+      duel_not_voting: "In diesem Ranking wird gerade nicht abgestimmt.",
+      duel_over: "Dieses Duell ist schon vorbei.",
       bad_text: "Die Übersetzung muss zwischen 1 und 4.000 Zeichen lang sein.",
       same_lang: "Dieser Text ist bereits in dieser Sprache geschrieben.",
       bad_status: "Diesen Status gibt es nicht.",
@@ -1195,6 +1198,56 @@ export const DE: Textos = {
       too_big: "Das ist zu groß zum Senden.",
       bad_server: "Der Server des Jury-Raums hat etwas Unverständliches geantwortet.",
     } as Record<string, string>,
+    /** El duelo de la semana (docs/FORO_Y_CICLO.md, sección 12). */
+    duelo: {
+      etiqueta: "Duell der Woche",
+      contra: "gegen",
+      votos: (n: number) => votos(n),
+      personas: (n: number) => cuenta(n, "Person im Gespräch", "Personen im Gespräch"),
+      ultimoDia: "Letzter Tag",
+      quedan: (n: number) => `Noch ${dias(n)}`,
+      termina: "Endet am {fecha}",
+      termino: "Endete am {fecha}",
+      sinVotos: "Diese Woche hat noch niemand für die beiden gestimmt. Deine Stimme könnte die erste sein.",
+      arriba: "{quien} liegt diese Woche vorn",
+      iguales: "Es steht unentschieden",
+      gano: "{quien} hat die Woche gewonnen",
+      empate: "Die Woche endete unentschieden",
+      conversar: "Ergreife Partei",
+      votar: "In ihrem Ranking abstimmen",
+      leer: "Gespräch lesen",
+      nota: "Gezählt werden die Stimmen, die beide diese Woche in ihrem Ranking bekommen. Hier zu schreiben bringt keine Stimmen.",
+      anterior: "So endete das letzte Duell",
+    },
+    /** El aviso de que alguien te contestó, solo dentro del sitio. */
+    respuestas: {
+      titulo: "Du hast eine Antwort",
+      mensaje: "{quien} hat auf deinen Beitrag geantwortet",
+      hilo: "{quien} hat in deinem Thread geantwortet",
+      mas: (n: number) => (n === 1 ? "1 weitere Antwort ansehen" : `${numero(n)} weitere Antworten ansehen`),
+      menos: "Weniger anzeigen",
+      listo: "Alles klar",
+    },
+    /** A la vista en la portada y junto a donde se escribe. */
+    reglas: {
+      titulo: "Hausregeln",
+      lista: ["Verteidige deinen Favoriten.", "Streite über Ideen, nicht über Menschen.", "Heiße Neue willkommen."],
+    },
+    /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
+    firmar: {
+      boton: "Zum Veröffentlichen anmelden",
+      nota: "Erst schreiben, dann unterschreiben. Dein Text bleibt in diesem Browser, und nichts geht raus, bis du angemeldet bist und den Knopf noch einmal drückst.",
+      lista: "Du bist angemeldet, und dein Text ist noch da. Lies ihn noch einmal und drück den Knopf, um ihn zu veröffentlichen.",
+      guardado: "Was du geschrieben hast, liegt noch in diesem Browser. Es ist noch nicht veröffentlicht.",
+      descartar: "Verwerfen",
+    },
+    /** El enlace de una conversación, al pegarlo en una red o un mensajero. */
+    compartir: {
+      /** `ranking` llega vacío si no es de ninguno. */
+      descripcion: (ranking: string) =>
+        ranking ? `Ein Gespräch über „${ranking}“ im Jury-Raum von voteRanking.` : "Ein Gespräch im Jury-Raum von voteRanking.",
+      alt: (titulo: string) => `Karte mit dem Gespräch „${titulo}“`,
+    },
     lista: {
       herramientas: "Sortieren und filtern",
       orden: "Sortieren nach",
@@ -1210,6 +1263,11 @@ export const DE: Textos = {
       mas: "Mehr Threads anzeigen",
       cargando: "Weitere Threads werden geladen…",
       nadaAqui: "Zu diesem Filter gibt es keine Threads.",
+      /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
+      espera: "Warten auf die erste Antwort",
+      sinRespuesta: "Antworte als Erstes",
+      comentarioEspera: "Dieser Kommentar wartet auf eine Antwort",
+      nadieEspera: "Gerade wartet niemand: Jedes Gespräch hat eine Antwort.",
     },
     conversacion: {
       herramientas: "Im Thread bewegen",
@@ -1574,6 +1632,8 @@ export const DE: Textos = {
         image_removed: "Entfernte {que}",
         proposal_approved: "Ließ {que} zu",
         proposal_declined: "Ließ {que} nicht zu",
+        duel_planned: "Bereitete ein Duell in {que} vor",
+        duel_cancelled: "Sagte ein Duell in {que} ab",
       },
       objetos: {
         translation: "Katalogübersetzung",
@@ -1656,6 +1716,26 @@ export const DE: Textos = {
       hecho: "Erledigt.",
     },
     admin: "Admin-Werkzeuge",
+    duelo: {
+      titulo: "Duell der Woche",
+      nota: "Zwei Kandidaten aus einem Ranking, sieben Tage und ein Gespräch, das oben im Jury-Raum angeheftet ist. Am Ende steht dort, was passiert ist.",
+      ranking: "Ranking",
+      elige: "Wähle eins",
+      primero: "Erster Kandidat",
+      segundo: "Zweiter Kandidat",
+      tituloSugerido: (a: string, b: string) => `${a} gegen ${b}`,
+      mensajeSugerido: "Wer hat die Woche verdient, und warum? Verteidige deinen Favoriten mit Argumenten.",
+      abre: "Tag des Starts",
+      abreNota: "Bleibt das Feld leer, startet es nächsten Montag. Die Tage gelten in UTC.",
+      preparar: "Duell vorbereiten",
+      preparado: "Fertig. Das Duell ist vorbereitet.",
+      preparados: "Vorbereitet",
+      ninguno: "Nichts vorbereitet.",
+      cuando: "{desde} bis {hasta}",
+      noAbre: "Es startet nicht: Das Ranking wurde archiviert oder einer der beiden ist ausgeschieden.",
+      motivo: "Grund für die Absage",
+      cancelar: "Duell absagen",
+    },
     ranking: {
       titulo: "Ein Ranking erstellen",
       nota:
@@ -2685,6 +2765,8 @@ export const DE: Textos = {
     tuVoto: (nombre: string) => `Deine Stimme ist bei ${nombre}`,
     etiqueta: (n: number, nombre: string) => `${cuenta(n, "Fan spricht", "Fans sprechen")} für ${nombre}`,
     mas: (n: number) => `+${numero(n)}`,
+    defensa: "Die beste Verteidigung",
+    apoyos: (n: number) => cuenta(n, "Person unterstützt sie", "Personen unterstützen sie"),
   },
   fans: {
     titulo: "Fan-Ranking",

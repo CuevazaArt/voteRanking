@@ -122,3 +122,75 @@ Juan lo aprobó con estas palabras: "Reacciones y su favorito".
 **Privacidad.** El aviso ya nombra las reacciones y el favorito (apartados 2, 3 y 9 de [legal/privacidad.md](legal/privacidad.md)). Lo revisa el abogado.
 
 Piezas: `lib/reacciones.ts`, `components/Reacciones.tsx`, `components/Favorito.tsx`. Pruebas: `indexer/tests/test_reacciones.py`, `lib/reacciones.test.ts` y `navegador/foro.test.ts`.
+
+## 11. Antes de invitar fans (24 de diciembre de 2026)
+
+Juan, después de ver el estudio de foros: "imitemos esas funciones exitosas de foros exitosos". Esto es lo primero de la lista: que quien llega encuentre conversación y que nadie se quede sin respuesta.
+
+**Esperan una primera respuesta.** Un botón en la portada del Jury Room deja solo los hilos en los que nadie más ha escrito. Las tarjetas lo dicen con "Sé quien conteste primero". Cuenta la respuesta de otra persona que se pueda leer: contestarse a uno mismo no cuenta, ni un mensaje oculto, retirado, plegado o en espera. En los comentarios de un ranking lo que espera es cada comentario, no el ranking: la tarjeta lo dice junto al comentario que enseña, y con el filtro puesto enseña el más viejo de los que esperan.
+
+**Una sola plaza.** Los comentarios de cada ranking también salen en la portada, con **una tarjeta por ranking** que enseña el comentario más nuevo y lleva directo a él (`#comment-41`). Si ese comentario ya no está en la primera página, se pide aparte (`include`). No salen los de un ranking archivado ni las secciones sin nada que leer. Los comentarios siguen viviendo en el ranking.
+
+**Escribe primero, firma después.** Los campos se ven sin haber entrado. Lo escrito se guarda en el navegador (`vr-borradores`), y al entrar con la wallet sigue ahí. **Nada se publica solo**: entrar no manda el texto, hay que pulsar otra vez el botón. Si el favorito elegido ya no compite, el borrador lo suelta.
+
+**Las reglas a la vista.** Tres frases arriba de la portada y junto a cada campo: defiende a tu favorito, discute ideas y no personas, recibe bien a quien llega. **El texto es provisional**: falta que Juan lo confirme.
+
+**Compartir una conversación.** Cada hilo tiene su título, su primera frase y una imagen de 1200 × 630 con el dibujo en medallón, como todas las tarjetas (`/{idioma}/forum/thread/{id}/image`). Un hilo oculto, retirado, plegado o en espera no tiene ni una ni otra. Las páginas de hilos llevan `noindex`: abrir las conversaciones a los buscadores es una decisión de arquitectura de Juan que sigue pendiente.
+
+| Qué (provisional) | Valor | Dónde se cambia |
+| --- | --- | --- |
+| Cuánto se guarda un borrador | 7 días, hasta 12 | `lib/borradores.ts` |
+| Tarjetas por ranking en la portada | Una | `threads()` en `forum.py` |
+| Las tres reglas | Ver arriba | `foro.reglas` en cada diccionario |
+
+**Qué cambia en la base.** Nada: no hay migración.
+
+**Con un lector anterior** la portada sigue como estaba: sin `waiting` no se ofrece el botón y los comentarios no salen.
+
+**Para el abogado.** El borrador se queda en el navegador de cada quien y ningún servidor lo recibe hasta que se publica. El aviso de privacidad ya lo dice (sección 6, "Lo que se queda en tu navegador"); falta su visto bueno.
+
+Piezas: `lib/borradores.ts`, `components/Borrador.tsx`, `ForumHome.tsx`, `ThreadCard.tsx`, `RankingComments.tsx`, `app/[lang]/forum/thread/[id]/` y, en el lector, `threads`, `shared_thread` y `comments` de `forum.py`. Pruebas: `lib/borradores.test.ts`, `navegador/foro.test.ts` e `indexer/tests/test_portada_del_foro.py`. Las traducciones al japonés, coreano, portugués y alemán son borradores.
+
+## 12. El duelo de la semana y "te contestaron" (24 de diciembre de 2026)
+
+La segunda parte de lo que Juan pidió imitar de los mejores foros: una cita que vuelve cada semana y una razón para regresar.
+
+**El duelo.** Dos candidatos de un mismo ranking, siete días y una conversación fijada arriba del Jury Room, con los dos frente a frente, quién va arriba y cuánta gente conversa. Al cerrar dice qué pasó y se queda en chico una semana más. Uno a la vez.
+
+- **No es otra votación.** Cuenta los votos que cada uno recibe en su ranking durante la semana y siguen ahí al cerrar. Escribir no da votos, y la tarjeta lo dice.
+- **Solo totales.** Nunca dice quién votó ni por quién: hay quien lo ocultó.
+- **Lo prepara el admin** en la página de moderación: ranking, los dos candidatos, título, mensaje y día. Sin día, abre el lunes que viene a las 00:00 UTC. Preparar y cancelar quedan en el registro público.
+- **La conversación nace con la primera visita** de la semana, a nombre de quien preparó el duelo. Si el ranking se archivó o uno de los dos se retiró antes, no abre, y la página de moderación lo avisa.
+- **Al cancelarlo**, la conversación que ya había se queda como una más. Si moderación oculta el hilo, el duelo también se quita.
+- **La cuenta final se guarda una hora después del cierre**, para que alcancen a llegar los votos de última hora, y sobrevive a un reinicio de la Testnet.
+
+**"Te contestaron".** Una franja bajo la cabecera, solo para quien entró y solo dentro del sitio: sin correo ni avisos del sistema, que son una decisión de arquitectura de Juan. Avisa cuando otra persona contesta un mensaje suyo o escribe en el hilo que abrió, y lleva directo a la respuesta. Lo que ya no se puede leer no avisa. El lector solo dice qué le contestaron; **qué ya vio se queda en su navegador** (`vr-respuestas`), así que en otro equipo puede volver a salir.
+
+| Qué (provisional) | Valor | Dónde se cambia |
+| --- | --- | --- |
+| Cuánto dura un duelo | 7 días | `DAYS` en `duels.py` |
+| Cuándo abre si no se dice | El lunes que viene, 00:00 UTC | `next_monday` en `duels.py` |
+| Cuánto se enseña el resultado | 7 días | `SHOW_RESULT` en `duels.py` |
+| De cuántos días atrás avisa | 14, hasta 20 respuestas | `ForumRules.answers_days` y `answers_shown` |
+| Cada cuánto se vuelve a preguntar | 5 minutos como mínimo | `PAUSA_ENTRE_PREGUNTAS` en `lib/respuestas.ts` |
+
+**Qué cambia en la base.** La migración `0033_duelo_de_la_semana.sql` solo agrega: la tabla `weekly_duels` y un índice en `forum_posts`. Trae adentro cómo quitarla.
+
+**Con un lector anterior** no hay duelo ni aviso, y todo lo demás sigue igual.
+
+Piezas: `duels.py` y `answers_to` en el lector; `components/Duelo.tsx`, `PrepararDuelo.tsx`, `TeContestaron.tsx` y `lib/respuestas.ts` en la web. Pruebas: `indexer/tests/test_duelo_y_respuestas.py`, `lib/respuestas.test.ts` y `navegador/foro.test.ts`. Las traducciones al japonés, coreano, portugués y alemán son borradores.
+
+## 13. La mejor defensa junto a cada candidato (24 de diciembre de 2026)
+
+En la página de un ranking, junto a cada candidato, va el mensaje que más gente apoyó entre los que lo defienden, con quién lo escribió y cuántas personas lo apoyan. Lleva directo a él. Donde hay una, toma el lugar de las voces (docs/MOMENTO_DEL_FAN.md); donde no, siguen las voces.
+
+- **Hacen falta tres personas distintas.** Varias wallets de una misma cuenta son una sola, quien lo escribió no cuenta ni con otra wallet, y una wallet expulsada tampoco. Varias reacciones de la misma persona suman una.
+- **Sale de los comentarios y de los hilos de ese ranking**, y solo si quien escribe eligió a quién defiende. Nunca sale de sus votos.
+- **Solo lo que cualquiera puede leer:** ni oculto, ni plegado, ni en espera, ni retirado. Un candidato retirado o un ranking archivado no llevan ninguna.
+- Dice cuántas personas la apoyan, nunca quiénes. Con el mismo apoyo se queda la más vieja.
+
+| Qué (provisional) | Valor | Dónde se cambia |
+| --- | --- | --- |
+| Personas que hacen falta | 3 | `ForumRules.defense_people` |
+
+No cambia la base. Con un lector anterior siguen las voces. Piezas: `best_defenses` en `forum.py`, `MejorDefensa` en `components/Voces.tsx`. Pruebas: `indexer/tests/test_mejor_defensa.py` y `navegador/momento.test.ts`.

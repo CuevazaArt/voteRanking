@@ -959,6 +959,7 @@ export const JA: Textos = {
       etiqueta: "スレッドの種類",
       todo: "すべて",
       discussion: "トーク",
+      comments: "ランキングへのコメント",
       nomination: "ノミネート",
       ranking_proposal: "ランキングの提案",
     },
@@ -976,7 +977,6 @@ export const JA: Textos = {
     cargandoHilos: "スレッドを読み込み中…",
     vacio: "ここにはまだスレッドがありません。",
     vacioDentro: "上のボタンから最初のスレッドを立てましょう。",
-    vacioFuera: "ウォレットでログインして、最初のスレッドを立てましょう。",
     fila: {
       en: (ranking: string) => `ランキング：${ranking}`,
       mensajes: (n: number) => `メッセージ${cuenta(n, "件")}`,
@@ -1009,11 +1009,9 @@ export const JA: Textos = {
       entrar: "ウォレットでログインする",
       para: {
         escribir: "書き込むにはログインしてください。読むだけなら不要です。",
-        responder: "返信するにはログインしてください。読むだけなら不要です。",
         postular: "ノミネートや応援をするにはログインしてください。読むだけなら不要です。",
         equipo: "運営チームの方はログインしてください。読むだけなら不要です。",
         bandeja: "メッセージを読むには管理者のウォレットでログインしてください。",
-        comentar: "コメントするにはログインしてください。読むだけならログインは不要です。",
       },
     },
     firma: {
@@ -1101,6 +1099,11 @@ export const JA: Textos = {
       assistant_off: "提案アシスタントはオフです。",
       assistant_busy: "アシスタントは今これ以上確認できません。",
       needs_person: "この提案は、先に運営チームの担当者が確認する必要があります。",
+      bad_duel_date: "対決の開始日は今日から60日以内です。",
+      duel_same: "対決には異なる2つの候補が必要です。",
+      duel_taken: "その期間にはすでに対決があります。",
+      duel_not_voting: "そのランキングは現在投票を受け付けていません。",
+      duel_over: "その対決はすでに終了しています。",
       bad_text: "翻訳は1〜4000文字で入力してください。",
       same_lang: "その文章はすでにその言語で書かれています。",
       bad_status: "その状態はありません。",
@@ -1156,6 +1159,56 @@ export const JA: Textos = {
       too_big: "送るにはサイズが大きすぎます。",
       bad_server: "審査員ルームのサーバーから、読み取れない応答が返ってきました。",
     },
+    /** El duelo de la semana (docs/FORO_Y_CICLO.md, sección 12). */
+    duelo: {
+      etiqueta: "今週の対決",
+      contra: "対",
+      votos: (n: number) => votos(n),
+      personas: (n: number) => `会話に${cuenta(n, "人")}`,
+      ultimoDia: "最終日",
+      quedan: (n: number) => `残り${dias(n)}`,
+      termina: "{fecha}に終了",
+      termino: "{fecha}に終了しました",
+      sinVotos: "今週はまだ誰も投票していません。あなたが最初の一票になれます。",
+      arriba: "今週は{quien}がリード中",
+      iguales: "互角です",
+      gano: "今週は{quien}の勝ち",
+      empate: "今週は引き分けでした",
+      conversar: "どちらかに味方する",
+      votar: "ランキングで投票する",
+      leer: "会話を読む",
+      nota: "今週それぞれがランキングで受け取った票を数えます。ここに書き込んでも票は増えません。",
+      anterior: "前回の対決の結果",
+    },
+    /** El aviso de que alguien te contestó, solo dentro del sitio. */
+    respuestas: {
+      titulo: "返信が届きました",
+      mensaje: "{quien}さんがあなたの投稿に返信しました",
+      hilo: "{quien}さんがあなたのスレッドに返信しました",
+      mas: (n: number) => `ほかの返信${cuenta(n, "件")}を見る`,
+      menos: "折りたたむ",
+      listo: "確認しました",
+    },
+    /** A la vista en la portada y junto a donde se escribe. */
+    reglas: {
+      titulo: "ハウスルール",
+      lista: ["推しを守ろう。", "人ではなく、考えに反論しよう。", "はじめての人を歓迎しよう。"],
+    },
+    /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
+    firmar: {
+      boton: "ログインして投稿する",
+      nota: "先に書いて、署名はあとから。文章はこのブラウザに残り、ログインしてもう一度ボタンを押すまで公開されません。",
+      lista: "ログインしました。文章はそのまま残っています。もう一度読んで、ボタンを押すと投稿されます。",
+      guardado: "書いた文章をこのブラウザに保存してあります。まだ投稿されていません。",
+      descartar: "破棄する",
+    },
+    /** El enlace de una conversación, al pegarlo en una red o un mensajero. */
+    compartir: {
+      /** `ranking` llega vacío si no es de ninguno. */
+      descripcion: (ranking: string) =>
+        ranking ? `voteRankingの審査員ルームで「${ranking}」について話しています。` : "voteRankingの審査員ルームでのトークです。",
+      alt: (titulo: string) => `トーク「${titulo}」のカード`,
+    },
     lista: {
       herramientas: "並べ替えと絞り込み",
       orden: "並べ替え",
@@ -1171,6 +1224,11 @@ export const JA: Textos = {
       mas: "スレッドをもっと見る",
       cargando: "スレッドを読み込み中…",
       nadaAqui: "この条件に合うスレッドはありません。",
+      /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
+      espera: "最初の返信を待っています",
+      sinRespuesta: "最初に返信する",
+      comentarioEspera: "このコメントは返信を待っています",
+      nadieEspera: "待っている人はいません。どのトークにも返信があります。",
     },
     conversacion: {
       herramientas: "スレッド内の移動",
@@ -1527,6 +1585,8 @@ export const JA: Textos = {
         image_removed: "{que}を取り下げました",
         proposal_approved: "{que}を許可しました",
         proposal_declined: "{que}を許可しませんでした",
+        duel_planned: "{que}で対決を準備しました",
+        duel_cancelled: "{que}の対決を中止しました",
       },
       objetos: {
         translation: "カタログの翻訳",
@@ -1609,6 +1669,26 @@ export const JA: Textos = {
       hecho: "完了しました。",
     },
     admin: "管理者ツール",
+    duelo: {
+      titulo: "今週の対決",
+      nota: "1つのランキングから2つの候補を選び、7日間、会話を審査員ルームの一番上に固定します。終了すると結果が表示されます。",
+      ranking: "ランキング",
+      elige: "選んでください",
+      primero: "1人目の候補",
+      segundo: "2人目の候補",
+      tituloSugerido: (a: string, b: string) => `${a} 対 ${b}`,
+      mensajeSugerido: "今週の勝者にふさわしいのはどちら？その理由は？根拠を挙げて推しを応援しましょう。",
+      abre: "開始日",
+      abreNota: "空欄にすると次の月曜日に始まります。日付はUTCです。",
+      preparar: "対決を準備する",
+      preparado: "完了しました。対決を準備しました。",
+      preparados: "準備済み",
+      ninguno: "準備中の対決はありません。",
+      cuando: "{desde}から{hasta}まで",
+      noAbre: "開始されません。ランキングがアーカイブされたか、どちらかの候補が外れました。",
+      motivo: "中止の理由",
+      cancelar: "対決を中止する",
+    },
     ranking: {
       titulo: "ランキングを作る",
       nota:
@@ -2610,6 +2690,8 @@ export const JA: Textos = {
     tuVoto: (nombre: string) => `あなたの票は${nombre}に入っています`,
     etiqueta: (n: number, nombre: string) => `${numero(n)}人のファンが${nombre}を応援しています`,
     mas: (n: number) => `+${numero(n)}`,
+    defensa: "いちばんの応援",
+    apoyos: (n: number) => `${cuenta(n, "人")}が支持`,
   },
   fans: {
     titulo: "ファンランキング",

@@ -128,6 +128,14 @@ export function ordenarHilos(hilos: readonly ThreadSummary[], orden: OrdenDeHilo
       : activo(a, b));
 }
 
+/** A dónde lleva la tarjeta de un hilo. Los comentarios de un ranking se leen
+ * en su página, y el enlace baja hasta el que enseña la tarjeta. */
+export function direccionDelHilo(h: Pick<ThreadSummary, "id" | "kind" | "ranking" | "comment">): string {
+  if (h.kind !== "comments" || !h.ranking) return `/forum/thread/${h.id}`;
+  const { community, slug } = h.ranking;
+  return `/r/${encodeURIComponent(community)}/${encodeURIComponent(slug)}#${h.comment ? `comment-${h.comment}` : "comments"}`;
+}
+
 /** Suma una página a la lista, sin repetir hilos. */
 export function sumarHilos(actuales: readonly ThreadSummary[], llegan: readonly ThreadSummary[]): ThreadSummary[] {
   const porId = new Map([...actuales, ...llegan].map((h) => [h.id, h]));

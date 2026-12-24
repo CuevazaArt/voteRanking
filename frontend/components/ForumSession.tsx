@@ -132,7 +132,7 @@ export function AvisoDeSancion() {
 }
 
 /** El botón para entrar, o quién está dentro. `para` dice para qué se entra. */
-export function ForumDoor({ para = "escribir" }: { para?: "escribir" | "responder" | "postular" | "equipo" | "bandeja" | "comentar" }) {
+export function ForumDoor({ para = "escribir" }: { para?: "escribir" | "postular" | "equipo" | "bandeja" }) {
   const acercarse = useAlAcercarse();
   const { member, available, ready, busy, error, signIn, signOut } = useForum();
   const t = useTextos().foro.puerta;

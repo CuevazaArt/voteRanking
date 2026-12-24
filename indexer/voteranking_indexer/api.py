@@ -25,6 +25,7 @@ from . import account, paradigma
 from .cintas import Ribbons
 from .config import Settings
 from .contact import REASONS as CONTACT_REASONS, Contact
+from .duels import Duels
 from .fans import By, Fans, Period
 from .forum import REPORT_REASONS, Forum, ForumError
 from .images import ImageRules, Images
@@ -220,6 +221,22 @@ class NewNomination(BaseModel):
     lang: str | None = Field(default=None, max_length=8)
 
 
+class NewDuel(BaseModel):
+    community: str = Field(max_length=64)
+    ranking: str = Field(max_length=64)
+    left: str = Field(max_length=64)
+    right: str = Field(max_length=64)
+    title: str = Field(max_length=400)
+    body: str = Field(max_length=12000)
+    # Vacío: el lunes que viene.
+    opens_at: datetime | None = None
+    lang: str | None = Field(default=None, max_length=8)
+
+
+class CallOff(BaseModel):
+    reason: str = Field(max_length=2000)
+
+
 class Support(BaseModel):
     on: bool = True
 
@@ -310,7 +327,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
             store.pool, chain=settings.chains[0], admin_wallets=settings.admin_wallets,
             practice_login=settings.forum_practice, project_account=settings.project_account,
             vote_rules=store.rules, fetch_tx=settings.fetch_tx(), fetch_account=settings.fetch_account(),
-            site=settings.site_domain, sign_in_proof=settings.sign_in_proof(),
+            sites=settings.site_domains, sign_in_proof=settings.sign_in_proof(),
             common_funders=settings.common_funders,
         )
     if contact is None:
@@ -325,6 +342,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                               common_funders=settings.common_funders)
     missions = Missions(store.pool, forum.chain, same_person=forum._SAME_PERSON)
     ribbons = Ribbons(forum)
+    duels = Duels(store.pool, forum)
     fans = Fans(forum)
     if quick_reports is None:
         quick_reports = QuickReports(store.pool, forum, secret=settings.contact_key(), enabled=settings.quick_reports,
@@ -479,6 +497,10 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
             thread = {**thread, "candidates": tr.localize(thread["candidates"], lang)}
         return thread
 
+    def duel_out(duel: dict | None, lang: str | None) -> dict | None:
+        """Un duelo con su ranking y sus candidatos en el idioma de la página."""
+        return duel and {**duel, "ranking": tr.localize(duel["ranking"], lang), "sides": tr.localize(duel["sides"], lang)}
+
     def with_images(posts: list[dict], authorization: str | None) -> None:
         if images.kinds:
             images.attach(posts, viewer(authorization))
@@ -616,14 +638,16 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     # ================= Foro =================
 
     Auth = Header(default=None)
+    # En qué dominio está la persona, según el puente (frontend/lib/puente.ts).
+    Site = Header(default=None, alias="X-VR-Sitio")
 
     @app.post("/foro/entrar/reto")
-    def challenge(body: Address) -> dict:
-        return forum.challenge(body.address)
+    def challenge(body: Address, site: str | None = Site) -> dict:
+        return forum.challenge(body.address, host=site)
 
     @app.post("/foro/entrar")
-    def sign_in(body: SignedChallenge) -> dict:
-        return forum.verify(body.nonce, body.signed_blob)
+    def sign_in(body: SignedChallenge, site: str | None = Site) -> dict:
+        return forum.verify(body.nonce, body.signed_blob, host=site)
 
     # La firma única: conecta la wallet y abre la sesión (receipts.py).
     @app.post("/foro/entrar/comprobante/reto")
@@ -711,6 +735,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         return {"member": None}
 
     # ---- Mis votos y el voto oculto (docs/VOTO_OCULTO.md) ----
+
+    @app.get("/foro/cuenta/respuestas")
+    def answers(lang: str | None = None, authorization: str | None = Auth) -> dict:
+        """Lo que le contestaron a quien pregunta, para el aviso dentro del sitio."""
+        return {"answers": [with_ranking(a, lang) for a in forum.answers_to(viewer(authorization))]}
 
     @app.get("/foro/cuenta/votos")
     def own_votes(limit: int = 30, lang: str | None = None, authorization: str | None = Auth) -> dict:
@@ -822,15 +851,43 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/foro/hilos")
     def threads(kind: str | None = None, community: str | None = None, ranking: str | None = None,
                 before: int | None = None, limit: int = 30, lang: str | None = None,
-                sort: str = "active", offset: int = 0, authorization: str | None = Auth) -> list[dict]:
-        return [with_ranking(t, lang) for t in forum.threads(viewer(authorization), kind, community, ranking, limit,
-                                                             before, sort=sort, offset=offset)]
+                sort: str = "active", offset: int = 0, comments: bool = False, waiting: bool = False,
+                authorization: str | None = Auth) -> list[dict]:
+        return [with_ranking(t, lang) for t in forum.threads(
+            viewer(authorization), kind, community, ranking, limit, before, sort=sort, offset=offset,
+            comments=comments, waiting=waiting)]
+
+    @app.get("/foro/hilos/{thread_id}/tarjeta")
+    def shared_thread(thread_id: int, lang: str | None = None) -> dict:
+        """Lo que enseña el enlace de un hilo al compartirlo. Lo pide el servidor de la web."""
+        return with_ranking(forum.shared_thread(thread_id), lang)
 
     @app.get("/foro/hilos/{thread_id}")
     def thread(thread_id: int, lang: str | None = None, authorization: str | None = Auth) -> dict:
         found_ = forum.thread(thread_id, viewer(authorization))
         with_images(found_["posts"], authorization)
-        return with_ranking(found_, lang)
+        duel = duels.of_thread(thread_id)
+        return {**with_ranking(found_, lang), **({"duel": duel_out(duel, lang)} if duel else {})}
+
+    # ---- El duelo de la semana (duels.py; docs/FORO_Y_CICLO.md, sección 12) ----
+
+    @app.get("/foro/duelo")
+    def duel(lang: str | None = None) -> dict:
+        return {k: duel_out(v, lang) for k, v in duels.board().items()}
+
+    @app.get("/foro/moderacion/duelos")
+    def planned_duels(lang: str | None = None, authorization: str | None = Auth) -> list[dict]:
+        return [duel_out(d, lang) for d in duels.planned(viewer(authorization))]
+
+    @app.post("/foro/moderacion/duelos")
+    def plan_duel(body: NewDuel, authorization: str | None = Auth) -> dict:
+        return duels.plan(viewer(authorization), body.community, body.ranking, body.left, body.right,
+                          body.title, body.body, body.opens_at, body.lang)
+
+    @app.post("/foro/moderacion/duelos/{duel_id}/cancelar")
+    def cancel_duel(duel_id: int, body: CallOff, authorization: str | None = Auth) -> dict:
+        duels.cancel(viewer(authorization), duel_id, body.reason)
+        return {"cancelled": True}
 
     @app.post("/foro/hilos")
     def new_thread(body: NewThread, authorization: str | None = Auth) -> dict:
@@ -960,9 +1017,9 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     # ---- Comentarios en cada ranking (docs/COMENTARIOS.md) ----
 
     @app.get("/foro/rankings/{community}/{ranking}/comentarios")
-    def comments(community: str, ranking: str, before: int | None = None, limit: int = 20,
+    def comments(community: str, ranking: str, before: int | None = None, limit: int = 20, include: int | None = None,
                  lang: str | None = None, authorization: str | None = Auth) -> dict:
-        page = forum.comments(community, ranking, viewer(authorization), limit, before)
+        page = forum.comments(community, ranking, viewer(authorization), limit, before, include)
         with_images(page["comments"], authorization)
         return with_ranking(page, lang)
 
@@ -970,6 +1027,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def new_comment(community: str, ranking: str, body: NewComment, authorization: str | None = Auth) -> dict:
         return forum.comment(viewer(authorization), community, ranking, body.body, lang=body.lang,
                              reply_to=body.reply_to, backs=body.backs)
+
+    @app.get("/foro/rankings/{community}/{ranking}/defensas")
+    def best_defenses(community: str, ranking: str) -> dict:
+        """La mejor defensa de cada candidato, para ponerla junto a él."""
+        return {"defenses": forum.best_defenses(community, ranking)}
 
     @app.get("/foro/comentarios/{post_id}")
     def shared_comment(post_id: int, lang: str | None = None) -> dict:

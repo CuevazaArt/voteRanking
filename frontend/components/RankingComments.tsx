@@ -1,11 +1,12 @@
 "use client";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { favoritoVigente, PieDePublicar, respuestaGuardada, useBorrador, useEntrada } from "@/components/Borrador";
 import BotonDeReporte, { NotaDeReporte } from "@/components/BotonDeReporte";
 import { CampoDeRespuesta, ContestaA, Respuestas, useRecorrido } from "@/components/Conversacion";
 import { HojaDeCompartir, IconoCompartir } from "@/components/Compartir";
 import { useZonaLocal } from "@/components/Fecha";
 import { Defiende, ElegirFavorito } from "@/components/Favorito";
-import { ForumDoor, ForumProblem, forumApi, useForum } from "@/components/ForumSession";
+import { ForumProblem, forumApi, useForum } from "@/components/ForumSession";
 import { ConMotivo, ModTools, ReportForm } from "@/components/ForumThread";
 import { CuerpoDelMensaje, MarcaDeSancion } from "@/components/EstadoDelMensaje";
 import Identidad, { useNombre } from "@/components/Identidad";
@@ -23,6 +24,10 @@ import { cue } from "@/lib/sound";
 import { medir } from "@/components/Medicion";
 
 const POR_PAGINA = 20;
+
+/** El comentario más viejo de una página, sin contar el que se trajo por su enlace. */
+const ultimaRaiz = (p: PaginaDeComentarios) =>
+  p.comments.filter((c) => c.branch == null && c.id !== p.included).at(-1)?.id ?? null;
 
 // Los comentarios de un ranking (docs/COMENTARIOS.md), en su propia página.
 // Leer no pide wallet; comentar sí. Cada comentario se puede compartir con un
@@ -42,8 +47,17 @@ export default function RankingComments({ community, ranking, titulo }: {
   const [cargandoMas, setCargandoMas] = useState(false);
   const [now, setNow] = useState(0);
   const [contestando, setContestando] = useState<number | null>(null);
+  // La respuesta que quedó a medias en otra visita: su campo se abre solo, sin llevarse el foco.
+  const [aMedias, setAMedias] = useState<number | null>(null);
   const [aviso, setAviso] = useState("");
   const pendiente = useRef<number | null>(null);
+  const llego = useRef(false);
+  const abierto = useRef<number | null>(null);
+  abierto.current = contestando;
+  // El comentario viejo que trajo el enlace: se vuelve a pedir en cada lectura para no perderlo.
+  const enlazado = useRef<number | null>(null);
+  // Desde dónde se piden los anteriores. Una conversación que se trajo aparte no lo mueve.
+  const [desde, setDesde] = useState<number | null>(null);
   const recorrido = useRecorrido("comment-");
   const { irA } = recorrido;
   const mod = can(member, "moderator");
@@ -52,8 +66,22 @@ export default function RankingComments({ community, ranking, titulo }: {
 
   const cargar = useCallback(async () => {
     try {
-      const p = await forumApi<PaginaDeComentarios>(`${base}?limit=${POR_PAGINA}&lang=${idioma}`);
+      // Un enlace a un comentario (#comment-12) llega antes que los comentarios,
+      // y el comentario puede ser de una página vieja: se pide también.
+      const media = respuestaGuardada(`ranking:${community}/${ranking}`);
+      const pedido = llego.current ? null : Number(/^#comment-(\d{1,12})$/.exec(location.hash)?.[1]) || null;
+      // Al entrar con la wallet se vuelve a leer: la respuesta que se escribe no se pierde de vista.
+      const traer = pedido ?? (llego.current ? abierto.current ?? enlazado.current : media);
+      const p = await forumApi<PaginaDeComentarios>(`${base}?limit=${POR_PAGINA}&lang=${idioma}${traer ? `&include=${traer}` : ""}`);
+      if (!llego.current) {
+        llego.current = true;
+        pendiente.current = pedido;
+        enlazado.current = pedido;
+        setAMedias(media);
+        setContestando(media);
+      }
       setPagina(p);
+      setDesde(ultimaRaiz(p));
       setLista(p.comments);
       setNow(Date.now());
       setProblema("");
@@ -61,7 +89,7 @@ export default function RankingComments({ community, ranking, titulo }: {
       // Sin servidor de foro no hay comentarios que ofrecer.
       if ((err as ForumProblem).code !== "no_server") setProblema(decir(err));
     }
-  }, [base, idioma, decir]);
+  }, [base, community, ranking, idioma, decir]);
 
   // Al entrar o salir cambia lo que se ve (lo propio, lo oculto para el equipo).
   useEffect(() => { void cargar(); }, [cargar, member]);
@@ -85,13 +113,13 @@ export default function RankingComments({ community, ranking, titulo }: {
   const ramas = armarRamas(lista).reverse();
 
   async function anteriores() {
-    const ultimo = ramas.at(-1)?.raiz;
-    if (!ultimo || !pagina) return;
+    if (!desde || !pagina) return;
     setCargandoMas(true);
     try {
-      const p = await forumApi<PaginaDeComentarios>(`${base}?limit=${POR_PAGINA}&before=${ultimo.id}&lang=${idioma}`);
+      const p = await forumApi<PaginaDeComentarios>(`${base}?limit=${POR_PAGINA}&before=${desde}&lang=${idioma}`);
       setLista((actual) => juntar(actual, p.comments));
       setPagina({ ...pagina, more: p.more });
+      setDesde(ultimaRaiz(p) ?? desde);
     } catch (err) {
       setProblema(decir(err));
     } finally {
@@ -112,15 +140,16 @@ export default function RankingComments({ community, ranking, titulo }: {
   const cierre = !pagina.open ? t.despedida : pagina.hidden ? t.ocultos : pagina.locked ? t.cerrados : "";
 
   const candidatos = pagina.candidates ?? [];
-  const responde = abierta && Boolean(member) && Boolean(pagina.replies);
+  const clave = `ranking:${community}/${ranking}`;
+  const responde = abierta && Boolean(pagina.replies);
   const pintar = (c: Comentario) => (
     <ItemDeComentario
       key={c.id} c={c} now={now} community={community} ranking={ranking} titulo={titulo} onCambio={cargar}
       candidatos={candidatos} reacciona={abierta && Boolean(member) && !c.mine && contestable(c)}
       aQuien={<ContestaA post={c} posts={lista} recorrido={recorrido} />}
-      responder={responde && contestable(c) ? () => { setAviso(""); setContestando(c.id); } : undefined}
-      campo={contestando === c.id && (
-        <CampoDeRespuesta a={c} ruta={base} limite={[LIMITS.comment[0], pagina.max_length || LIMITS.comment[1]]} medida="comment_post"
+      responder={responde && contestable(c) ? () => { setAviso(""); setAMedias(null); setContestando(c.id); } : undefined}
+      campo={responde && contestando === c.id && contestable(c) && (
+        <CampoDeRespuesta a={c} clave={`${clave}:m${c.id}`} enfocar={aMedias !== c.id} ruta={base} limite={[LIMITS.comment[0], pagina.max_length || LIMITS.comment[1]]} medida="comment_post"
                           candidatos={candidatos}
                           onCancelar={() => setContestando(null)}
                           onListo={(id) => void respondido(id)} />
@@ -154,12 +183,10 @@ export default function RankingComments({ community, ranking, titulo }: {
       <p className="note">{lista.length ? t.entrada : !cierre ? t.vacia : ""}</p>
       {cierre && <p className="note comments-closed">{cierre}</p>}
 
-      {abierta && (member ? (
-        <NuevoComentario base={base} candidatos={candidatos} maximo={pagina.max_length || LIMITS.comment[1]}
+      {abierta && (
+        <NuevoComentario base={base} clave={clave} candidatos={candidatos} maximo={pagina.max_length || LIMITS.comment[1]}
                          onListo={(c) => { setLista((actual) => juntar(actual, [c])); setPagina({ ...pagina, count: pagina.count + 1 }); setNow(Date.now()); }} />
-      ) : (
-        <ForumDoor para="comentar" />
-      ))}
+      )}
 
       <p role="status" className="sr-only">{aviso}</p>
       {lista.length > 0 && (
@@ -189,16 +216,18 @@ export default function RankingComments({ community, ranking, titulo }: {
   );
 }
 
-function NuevoComentario({ base, maximo, candidatos, onListo }: {
-  base: string; maximo: number; candidatos: readonly Candidato[]; onListo: (c: Comentario) => void;
+function NuevoComentario({ base, clave, maximo, candidatos, onListo }: {
+  base: string; clave: string; maximo: number; candidatos: readonly Candidato[]; onListo: (c: Comentario) => void;
 }) {
   const todos = useTextos();
   const t = todos.comentarios;
   const idioma = useIdioma();
   const decir = useDecir();
   const id = useId();
-  const [texto, setTexto] = useState("");
-  const [favorito, setFavorito] = useState("");
+  const borrador = useBorrador(clave);
+  const entrada = useEntrada();
+  const { texto } = borrador.valor;
+  const favorito = favoritoVigente(borrador.valor, candidatos);
   const [problema, setProblema] = useState("");
   const [aviso, setAviso] = useState("");
   const [busy, setBusy] = useState(false);
@@ -211,10 +240,11 @@ function NuevoComentario({ base, maximo, candidatos, onListo }: {
     setProblema(revision);
     setAviso("");
     if (revision) return;
+    if (!entrada.dentro) return entrada.entrar();
     setBusy(true);
     try {
       const nuevo = await forumApi<Comentario>(base, { method: "POST", body: { body: texto, lang: idioma, ...(favorito && { backs: favorito }) } });
-      setTexto("");
+      borrador.limpiar();
       medir("comment_post");
       setAviso(t.publicado);
       cue("rise");
@@ -233,7 +263,7 @@ function NuevoComentario({ base, maximo, candidatos, onListo }: {
       <label htmlFor={`${id}-texto`}><strong>{t.campo}</strong></label>
       <textarea
         id={`${id}-texto`} rows={3} value={texto} maxLength={maximo + 200}
-        aria-describedby={`${id}-ayuda ${id}-quedan`} onChange={(e) => setTexto(e.target.value)}
+        aria-describedby={`${id}-ayuda ${id}-quedan`} onChange={(e) => borrador.cambiar({ texto: e.target.value })}
       />
       <p className="comment-form-help">
         <span id={`${id}-ayuda`} className="note">{t.ayuda(maximo)}</span>
@@ -241,13 +271,12 @@ function NuevoComentario({ base, maximo, candidatos, onListo }: {
           {t.quedan(restan)}
         </span>
       </p>
-      <ElegirFavorito id={`${id}-favorito`} candidatos={candidatos} valor={favorito} onCambio={setFavorito} />
+      <ElegirFavorito id={`${id}-favorito`} candidatos={candidatos} valor={favorito} onCambio={(favorito) => borrador.cambiar({ favorito })} />
       {arte.campo}
       {problema && <p className="sheet-error" role="alert">{problema}</p>}
-      <div className="sheet-actions">
-        <button type="submit" disabled={busy}>{busy ? t.publicando : t.publicar}</button>
+      <PieDePublicar entrada={entrada} borrador={borrador} ocupado={busy} publicar={t.publicar} publicando={t.publicando}>
         <p role="status" className="note">{aviso}</p>
-      </div>
+      </PieDePublicar>
     </form>
   );
 }

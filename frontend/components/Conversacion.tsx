@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { favoritoVigente, PieDePublicar, useBorrador, useEntrada } from "@/components/Borrador";
 import { forumApi } from "@/components/ForumSession";
 import { ElegirFavorito } from "@/components/Favorito";
 import { useNombre } from "@/components/Identidad";
@@ -112,8 +113,12 @@ export function ContestaA({ post, posts, recorrido }: { post: Post; posts: reado
 }
 
 /** El campo para contestar a un mensaje, justo debajo de él. */
-export function CampoDeRespuesta({ a, ruta, limite, medida, candidatos = [], onListo, onCancelar }: {
+export function CampoDeRespuesta({ a, clave, enfocar = true, ruta, limite, medida, candidatos = [], onListo, onCancelar }: {
   a: Pick<Post, "id" | "author">;
+  /** Con qué nombre se guarda lo escrito mientras no se publica (lib/borradores.ts). */
+  clave: string;
+  /** false si se abrió solo, al volver a la página: el foco se queda donde estaba. */
+  enfocar?: boolean;
   /** A dónde se manda: "threads/7/posts" o "rankings/…/comments". */
   ruta: string;
   limite: readonly [number, number];
@@ -130,20 +135,25 @@ export function CampoDeRespuesta({ a, ruta, limite, medida, candidatos = [], onL
   const id = useId();
   const quien = useNombre(a.author);
   const campo = useRef<HTMLTextAreaElement>(null);
-  const [texto, setTexto] = useState("");
-  const [favorito, setFavorito] = useState("");
+  const borrador = useBorrador(clave);
+  const entrada = useEntrada();
+  const { texto } = borrador.valor;
+  const favorito = favoritoVigente(borrador.valor, candidatos);
   const [problema, setProblema] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(() => { campo.current?.focus(); }, []);
+  useEffect(() => { if (enfocar) campo.current?.focus(); }, [enfocar]);
+  const cancelar = () => { borrador.limpiar(); onCancelar(); };
 
   async function mandar(event: FormEvent) {
     event.preventDefault();
     const revision = checkLength(texto, limite, todos.campos.respuesta, todos.largo);
     setProblema(revision);
     if (revision) return;
+    if (!entrada.dentro) return entrada.entrar();
     setBusy(true);
     try {
       const nuevo = await forumApi<{ id: number }>(ruta, { method: "POST", body: { body: texto, lang: idioma, reply_to: a.id, ...(favorito && { backs: favorito }) } });
+      borrador.limpiar();
       medir(medida);
       cue("rise");
       onListo(nuevo.id);
@@ -155,15 +165,15 @@ export function CampoDeRespuesta({ a, ruta, limite, medida, candidatos = [], onL
 
   return (
     <form className="forum-form reply-form" onSubmit={mandar} noValidate
-          onKeyDown={(e) => { if (e.key === "Escape" && !texto.trim()) onCancelar(); }}>
+          onKeyDown={(e) => { if (e.key === "Escape" && !texto.trim()) cancelar(); }}>
       <label htmlFor={id}>{t.responderA(quien)}</label>
-      <textarea id={id} ref={campo} rows={3} value={texto} maxLength={limite[1]} onChange={(e) => setTexto(e.target.value)} />
-      <ElegirFavorito id={`${id}-favorito`} candidatos={candidatos} valor={favorito} onCambio={setFavorito} />
+      <textarea id={id} ref={campo} rows={3} value={texto} maxLength={limite[1]} onChange={(e) => borrador.cambiar({ texto: e.target.value })} />
+      <ElegirFavorito id={`${id}-favorito`} candidatos={candidatos} valor={favorito} onCambio={(favorito) => borrador.cambiar({ favorito })} />
       {problema && <p className="sheet-error" role="alert">{problema}</p>}
-      <div className="sheet-actions">
-        <button type="submit" disabled={busy}>{busy ? todos.hilo.responder.publicando : todos.hilo.responder.publicar}</button>
-        <button type="button" className="secondary" onClick={onCancelar}>{t.cancelar}</button>
-      </div>
+      <PieDePublicar entrada={entrada} borrador={borrador} ocupado={busy}
+                     publicar={todos.hilo.responder.publicar} publicando={todos.hilo.responder.publicando}>
+        <button type="button" className="secondary" onClick={cancelar}>{t.cancelar}</button>
+      </PieDePublicar>
     </form>
   );
 }

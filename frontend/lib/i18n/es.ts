@@ -1005,6 +1005,7 @@ export const ES = {
       etiqueta: "Tipo de hilo",
       todo: "Todo",
       discussion: "Conversaciones",
+      comments: "Comentarios de rankings",
       nomination: "Postulaciones",
       ranking_proposal: "Propuestas de ranking",
     },
@@ -1022,7 +1023,6 @@ export const ES = {
     cargandoHilos: "Cargando hilos…",
     vacio: "Todavía no hay hilos aquí.",
     vacioDentro: "Abre el primero con el botón de arriba.",
-    vacioFuera: "Entra con tu wallet para abrir el primero.",
     fila: {
       en: (ranking: string) => `en ${ranking}`,
       mensajes: (n: number) => cuenta(n, "mensaje", "mensajes"),
@@ -1055,11 +1055,9 @@ export const ES = {
       entrar: "Entrar con tu wallet",
       para: {
         escribir: "Entra para escribir. Para leer no hace falta.",
-        responder: "Entra para responder. Para leer no hace falta.",
         postular: "Entra para postular o apoyar. Para leer no hace falta.",
         equipo: "Entra si eres del equipo. Para leer no hace falta.",
         bandeja: "Entra con la wallet del admin para leer los mensajes.",
-        comentar: "Entra para comentar. Para leer no hace falta.",
       },
     },
     firma: {
@@ -1147,6 +1145,11 @@ export const ES = {
       assistant_off: "El asistente de propuestas está apagado.",
       assistant_busy: "El asistente no puede revisar más propuestas por ahora.",
       needs_person: "Esta propuesta necesita que la vea primero una persona del equipo.",
+      bad_duel_date: "Un duelo abre entre hoy y 60 días más.",
+      duel_same: "Un duelo necesita dos candidatos distintos.",
+      duel_taken: "Ya hay un duelo en esos días.",
+      duel_not_voting: "Ese ranking no está votando ahora.",
+      duel_over: "Ese duelo ya terminó.",
       bad_text: "La traducción debe tener entre 1 y 4000 caracteres.",
       same_lang: "Ese texto ya está escrito en ese idioma.",
       bad_status: "Ese estado no existe.",
@@ -1203,6 +1206,56 @@ export const ES = {
       too_big: "Eso es demasiado grande para enviarlo.",
       bad_server: "El servidor de la Sala del jurado mandó una respuesta que no pudimos entender.",
     } as Record<string, string>,
+    /** El duelo de la semana (docs/FORO_Y_CICLO.md, sección 12). */
+    duelo: {
+      etiqueta: "Duelo de la semana",
+      contra: "contra",
+      votos: (n: number) => votos(n),
+      personas: (n: number) => cuenta(n, "persona en la conversación", "personas en la conversación"),
+      ultimoDia: "Último día",
+      quedan: (n: number) => `Quedan ${dias(n)}`,
+      termina: "Termina el {fecha}",
+      termino: "Terminó el {fecha}",
+      sinVotos: "Nadie ha votado por ellos esta semana. El tuyo puede ser el primero.",
+      arriba: "{quien} va arriba esta semana",
+      iguales: "Van iguales",
+      gano: "{quien} ganó la semana",
+      empate: "La semana terminó en empate",
+      conversar: "Toma partido",
+      votar: "Votar en su ranking",
+      leer: "Leer la conversación",
+      nota: "Cuenta los votos que cada uno recibe en su ranking durante la semana. Escribir aquí no da votos.",
+      anterior: "Así terminó el último duelo",
+    },
+    /** El aviso de que alguien te contestó, solo dentro del sitio. */
+    respuestas: {
+      titulo: "Te contestaron",
+      mensaje: "{quien} contestó tu mensaje",
+      hilo: "{quien} contestó en tu hilo",
+      mas: (n: number) => (n === 1 ? "Ver 1 respuesta más" : `Ver ${numero(n)} respuestas más`),
+      menos: "Ver menos",
+      listo: "Entendido",
+    },
+    /** A la vista en la portada y junto a donde se escribe. */
+    reglas: {
+      titulo: "Reglas de la casa",
+      lista: ["Defiende a tu favorito.", "Discute ideas, no a las personas.", "Recibe bien a quien llega."],
+    },
+    /** Escribir sin haber entrado: el texto espera en el navegador y no se publica solo. */
+    firmar: {
+      boton: "Entra para publicar",
+      nota: "Escribe primero y firma después. Tu texto se queda en este navegador y nada sale hasta que entres y pulses el botón otra vez.",
+      lista: "Ya entraste y tu texto sigue aquí. Léelo una vez más y pulsa el botón para publicarlo.",
+      guardado: "Guardamos en este navegador lo que escribiste. Todavía no se publica.",
+      descartar: "Descartarlo",
+    },
+    /** El enlace de una conversación, al pegarlo en una red o un mensajero. */
+    compartir: {
+      /** `ranking` llega vacío si no es de ninguno. */
+      descripcion: (ranking: string) =>
+        ranking ? `Una conversación sobre «${ranking}» en la Sala del jurado de voteRanking.` : "Una conversación en la Sala del jurado de voteRanking.",
+      alt: (titulo: string) => `Tarjeta con la conversación «${titulo}»`,
+    },
     /** La lista de hilos: orden, filtro y lo que se ve de cada uno (docs/FORO_Y_CICLO.md, sección 8). */
     lista: {
       herramientas: "Ordenar y filtrar",
@@ -1219,6 +1272,11 @@ export const ES = {
       mas: "Ver más hilos",
       cargando: "Cargando más hilos…",
       nadaAqui: "Ningún hilo coincide con este filtro.",
+      /** El filtro de lo que nadie ha contestado, la marca de cada tarjeta y qué decir si no queda nada. */
+      espera: "Esperan su primera respuesta",
+      sinRespuesta: "Sé quien conteste primero",
+      comentarioEspera: "Este comentario espera respuesta",
+      nadieEspera: "Nadie está esperando: todas las conversaciones tienen respuesta.",
     },
     /** Seguir una conversación: ramas de respuestas, orden y lo nuevo desde la última visita. */
     conversacion: {
@@ -1578,6 +1636,8 @@ export const ES = {
         image_removed: "Quitó {que}",
         proposal_approved: "Dejó entrar {que}",
         proposal_declined: "No dejó entrar {que}",
+        duel_planned: "Preparó un duelo en {que}",
+        duel_cancelled: "Canceló un duelo en {que}",
       },
       objetos: {
         translation: "una traducción del catálogo",
@@ -1660,6 +1720,26 @@ export const ES = {
       hecho: "Listo.",
     },
     admin: "Herramientas del admin",
+    duelo: {
+      titulo: "Duelo de la semana",
+      nota: "Dos candidatos de un ranking, siete días y una conversación fijada arriba de la Sala del jurado. Al cerrar dice qué pasó.",
+      ranking: "Ranking",
+      elige: "Elige uno",
+      primero: "Primer candidato",
+      segundo: "Segundo candidato",
+      tituloSugerido: (a: string, b: string) => `${a} contra ${b}`,
+      mensajeSugerido: "¿Quién merece la semana, y por qué? Defiende al tuyo con razones.",
+      abre: "Día en que abre",
+      abreNota: "Si lo dejas vacío, abre el lunes que viene. Los días van en hora UTC.",
+      preparar: "Preparar el duelo",
+      preparado: "Listo. El duelo quedó preparado.",
+      preparados: "Preparados",
+      ninguno: "No hay ninguno preparado.",
+      cuando: "Del {desde} al {hasta}",
+      noAbre: "No va a abrir: el ranking se archivó o uno de los dos se retiró.",
+      motivo: "Motivo para cancelarlo",
+      cancelar: "Cancelar el duelo",
+    },
     ranking: {
       titulo: "Crear un ranking",
       nota:
@@ -2697,6 +2777,8 @@ export const ES = {
     tuVoto: (nombre: string) => `Tu voto está con ${nombre}`,
     etiqueta: (n: number, nombre: string) => `${cuenta(n, "fan habla", "fans hablan")} por ${nombre}`,
     mas: (n: number) => `+${numero(n)}`,
+    defensa: "La mejor defensa",
+    apoyos: (n: number) => cuenta(n, "persona la apoya", "personas la apoyan"),
   },
   /** El ranking de fans (docs/RANKING_DE_FANS.md). */
   fans: {

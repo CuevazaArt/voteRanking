@@ -1,0 +1,130 @@
+"use client";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useForum } from "@/components/ForumSession";
+import { useTextos } from "@/components/Idioma";
+import { useAlAcercarse } from "@/components/WalletProvider";
+import {
+  CLAVE_DE_BORRADORES, conBorrador, leerBorradores, respuestaPendiente, type Borrador, type Borradores,
+} from "@/lib/borradores";
+import type { Candidato } from "@/lib/forum";
+
+// Escribe primero, firma después (docs/FORO_Y_CICLO.md, sección 11). Los
+// formularios de la Jury Room y de los comentarios se ven sin haber entrado; lo
+// escrito espera en este navegador y solo sale cuando la persona, ya dentro,
+// pulsa Publicar.
+
+function guardados(): Borradores {
+  try {
+    return leerBorradores(localStorage.getItem(CLAVE_DE_BORRADORES), Date.now());
+  } catch {
+    return {}; // sin almacenamiento se escribe igual, solo que no se recuerda
+  }
+}
+
+function anotar(clave: string, b: Borrador | null) {
+  try {
+    const todos = conBorrador(guardados(), clave, b, Date.now());
+    if (Object.keys(todos).length) localStorage.setItem(CLAVE_DE_BORRADORES, JSON.stringify(todos));
+    else localStorage.removeItem(CLAVE_DE_BORRADORES);
+  } catch { /* igual */ }
+}
+
+const EN_BLANCO: Borrador = { texto: "" };
+
+/** Lo que se está escribiendo en un formulario, recordado en este navegador. */
+export function useBorrador(clave: string) {
+  const [valor, setValor] = useState<Borrador>(EN_BLANCO);
+  const [recuperado, setRecuperado] = useState(false);
+  useEffect(() => {
+    const antes = guardados()[clave];
+    setValor(antes ?? EN_BLANCO);
+    setRecuperado(Boolean(antes));
+  }, [clave]);
+  const cambiar = useCallback((parte: Partial<Borrador>) => {
+    const nuevo = { ...valor, ...parte };
+    setValor(nuevo);
+    anotar(clave, nuevo);
+  }, [clave, valor]);
+  const limpiar = useCallback(() => {
+    // Se queda en lo que estaba haciendo: conversación o propuesta de ranking.
+    setValor(({ tipo }) => (tipo ? { ...EN_BLANCO, tipo } : EN_BLANCO));
+    setRecuperado(false);
+    anotar(clave, null);
+  }, [clave]);
+  return { valor, cambiar, limpiar, recuperado };
+}
+
+/** ¿Hay algo escrito aquí de una visita anterior? */
+export const hayBorrador = (clave: string) => Boolean(guardados()[clave]);
+/** A qué mensaje se le estaba contestando en un hilo o en un ranking. */
+export const respuestaGuardada = (donde: string) => respuestaPendiente(guardados(), donde);
+
+/** El favorito del borrador, si sigue en el ranking. */
+export const favoritoVigente = (b: Borrador, candidatos: readonly Candidato[]) =>
+  candidatos.some((c) => c.candidate === b.favorito && !c.retired) ? b.favorito! : "";
+
+/** Si ya entró, y cómo entrar sin perder lo escrito. */
+export function useEntrada() {
+  const { member, ready, busy, error, signIn } = useForum();
+  const boton = useRef<HTMLButtonElement>(null);
+  const [pidio, setPidio] = useState(false);
+  const [entro, setEntro] = useState(false);
+  useEffect(() => {
+    if (!member || !pidio) return;
+    setPidio(false);
+    setEntro(true);
+    boton.current?.focus();
+  }, [member, pidio]);
+  return {
+    dentro: Boolean(member), ready, busy, boton, entro, error: pidio ? error : "",
+    entrar: () => { setPidio(true); void signIn(); },
+    /** Ya no hay nada escrito que recordarle. */
+    olvidar: useCallback(() => setEntro(false), []),
+  };
+}
+
+/** Las reglas de la casa. `corta`: en un renglón, junto a donde se escribe. */
+export function Reglas({ corta = false }: { corta?: boolean }) {
+  const t = useTextos().foro.reglas;
+  const lista = <ul>{t.lista.map((regla) => <li key={regla}>{regla}</li>)}</ul>;
+  if (corta) return <div className="house-rules is-short" role="group" aria-label={t.titulo}>{lista}</div>;
+  return (
+    <section className="house-rules" aria-labelledby="reglas-de-la-casa">
+      <h2 id="reglas-de-la-casa">{t.titulo}</h2>
+      {lista}
+    </section>
+  );
+}
+
+/** El final de cada formulario: las reglas, el botón (firmar o publicar) y qué pasa con lo escrito. */
+export function PieDePublicar({ entrada, borrador, publicar, publicando, ocupado, children }: {
+  entrada: ReturnType<typeof useEntrada>;
+  borrador: ReturnType<typeof useBorrador>;
+  publicar: string; publicando: string; ocupado: boolean;
+  /** Otros botones, junto al de publicar. */
+  children?: ReactNode;
+}) {
+  const t = useTextos().foro;
+  const acercarse = useAlAcercarse();
+  const { dentro, ready, busy, boton, entro, error } = entrada;
+  const escrito = Boolean(borrador.valor.texto.trim() || borrador.valor.titulo?.trim());
+  const { olvidar } = entrada;
+  useEffect(() => { if (!escrito) olvidar(); }, [escrito, olvidar]);
+  const dice = !dentro ? t.firmar.nota : !escrito ? "" : entro ? t.firmar.lista : borrador.recuperado ? t.firmar.guardado : "";
+  return (
+    <>
+      <Reglas corta />
+      {error && <p className="sheet-error" role="alert">{error}</p>}
+      <p role="status" className={dentro && dice ? "note draft-kept" : "note"}>{ready ? dice : ""}</p>
+      <div className="sheet-actions">
+        <button type="submit" ref={boton} disabled={!ready || ocupado || (!dentro && busy)} {...(dentro ? {} : acercarse)}>
+          {dentro || !ready ? (ocupado ? publicando : publicar) : busy ? t.puerta.entrando : t.firmar.boton}
+        </button>
+        {escrito && borrador.recuperado && (
+          <button type="button" className="link-button" onClick={borrador.limpiar}>{t.firmar.descartar}</button>
+        )}
+        {children}
+      </div>
+    </>
+  );
+}

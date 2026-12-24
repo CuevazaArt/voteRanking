@@ -25,6 +25,8 @@ export type PaginaDeComentarios = {
   comments: Comentario[];
   /** Hay comentarios más viejos que pedir. */
   more: boolean;
+  /** La conversación que se trajo aparte, por llegar con su enlace. */
+  included?: number;
   max_length: number;
   /** El lector sabe guardar a quién contesta cada comentario (migración 0020). */
   replies?: boolean;

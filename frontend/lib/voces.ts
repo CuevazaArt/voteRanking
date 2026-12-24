@@ -16,6 +16,19 @@ export type Voces = {
   ultimo: Pick<Comentario, "id" | "body" | "author" | "lang">;
 };
 
+/** El mensaje más apoyado que defiende a un candidato (best_defenses en el lector). */
+export type Defensa = {
+  candidate: string;
+  id: number;
+  thread_id: number;
+  kind: string;
+  lang: string;
+  author: string;
+  excerpt: string;
+  /** Cuántas personas distintas la apoyan. */
+  support: number;
+};
+
 export const CARAS_A_LA_VISTA = 3;
 
 /** Lo que cualquiera puede ver: ni oculto, ni retirado, ni en espera. */

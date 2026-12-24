@@ -170,6 +170,11 @@ class ForumRules:
     reporter_min_counted_votes: int = REPORTER_MIN_COUNTED_VOTES
     # La lista fundadora de un ranking necesita al menos estos candidatos.
     min_founding_candidates: int = 2
+    # El aviso de "te contestaron": de cuántos días atrás, y cuántas de una vez.
+    answers_days: int = 14
+    answers_shown: int = 20
+    # Cuántas personas distintas hacen de un mensaje "la mejor defensa".
+    defense_people: int = 3
 
 
 class ForumError(Exception):
@@ -214,7 +219,7 @@ class Forum:
                  vote_rules: engine.Rules | None = None,
                  fetch_tx: Callable[[str], dict] | None = None,
                  fetch_account: Callable[[str], dict] | None = None,
-                 site: str = auth.SITE_DOMAIN, sign_in_proof: SignInProof | None = None,
+                 sites: tuple[str, ...] = auth.SITE_DOMAINS, sign_in_proof: SignInProof | None = None,
                  common_funders: Iterable[str] = ()) -> None:
         self.pool = pool
         self.chain = chain
@@ -227,8 +232,8 @@ class Forum:
         self.fetch_tx = fetch_tx
         # Lee una cuenta de la cadena (para saber si su llave maestra sigue activa).
         self.fetch_account = fetch_account
-        # El sitio que se nombra en lo que firma la wallet.
-        self.site = site
+        # Los sitios que pueden nombrarse en lo que firma la wallet (auth.py).
+        self.sites = sites
         # El faucet y los exchanges: fondean a mucha gente y no la hacen una sola
         # persona al contar apoyos. En los reportes sí siguen contando como una
         # (_REPORTER_KEY): ahí el cuidado es que nadie oculte mensajes en grupo.
@@ -240,11 +245,11 @@ class Forum:
 
     # ================= Sesión =================
 
-    def challenge(self, address: str, now: datetime | None = None) -> dict:
-        """Un reto para que la wallet lo firme."""
+    def challenge(self, address: str, now: datetime | None = None, host: str | None = None) -> dict:
+        """Un reto para que la wallet lo firme. `host` es el sitio donde está la persona."""
         if not _ADDRESS.match(address or ""):
             raise ForumError(422, "bad_address", "That doesn't look like an XRPL address")
-        ch = auth.new_challenge(address, _now(now), site=self.site, chain=self.chain)
+        ch = auth.new_challenge(address, _now(now), site=auth.site_for(host, self.sites), chain=self.chain)
         with self.pool.connection() as conn:
             # Limpieza de paso: los retos vencidos ya no sirven.
             conn.execute("DELETE FROM auth_challenges WHERE expires_at < %s", (_now(now) - timedelta(days=1),))
@@ -318,8 +323,8 @@ class Forum:
                 raise gone
             return self._open_session(conn, proven.address, "receipt", now)
 
-    def verify(self, nonce: str, signed_blob: str, now: datetime | None = None) -> dict:
-        """Revisa el reto firmado y abre una sesión."""
+    def verify(self, nonce: str, signed_blob: str, now: datetime | None = None, host: str | None = None) -> dict:
+        """Revisa el reto firmado y abre una sesión, solo en el sitio que nombra."""
         now = _now(now)
         try:
             address, text = auth.read_signed_challenge(signed_blob, self.chain)
@@ -335,7 +340,7 @@ class Forum:
                 raise ForumError(401, "bad_challenge", "The challenge expired or was already used. Try again.")
             if row["address"] != address or row["message"] != text:
                 raise ForumError(401, "bad_challenge", "The signature doesn't match this challenge")
-            if not auth.challenge_is_for(text, self.site, self.chain):
+            if not auth.challenge_is_for(text, auth.site_for(host, self.sites), self.chain):
                 raise ForumError(401, "bad_challenge", "The signature was made for another site")
             self._check_account(address, master_key=True)
             return self._open_session(conn, address, "wallet", now)
@@ -844,6 +849,21 @@ class Forum:
         " WHERE p.thread_id = t.id AND p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.pending_at IS NULL "
         " AND NOT " + BANNED_SQL.format(c="rm.chain", a="rm.address") + ") AS support"
     )
+    # Lo que cualquiera puede leer ahora mismo.
+    _PUBLIC = "{p}.hidden_at IS NULL AND {p}.deleted_at IS NULL AND {p}.pending_at IS NULL AND {p}.folded_at IS NULL"
+    # ¿Espera el mensaje `p` a que otra persona le conteste? En un comentario de
+    # ranking cuenta su rama; en un hilo, todo lo que se escribió después.
+    _UNANSWERED = (
+        "NOT EXISTS (SELECT 1 FROM forum_posts a WHERE a.thread_id = p.thread_id AND a.author_id <> p.author_id "
+        " AND (t.kind <> 'comments' OR a.branch_id = p.id) AND " + _PUBLIC.format(p="a") + ")"
+    )
+    # Hilos que esperan su primera respuesta: nadie más que su autor ha escrito.
+    _THREAD_WAITING = (
+        "(t.hidden_at IS NULL AND t.locked_at IS NULL AND EXISTS (SELECT 1 FROM forum_posts p WHERE p.thread_id = t.id "
+        " AND " + _PUBLIC.format(p="p") + " AND " + _UNANSWERED +
+        " AND CASE WHEN t.kind = 'comments' THEN p.branch_id IS NULL "
+        "     ELSE p.id = (SELECT min(f.id) FROM forum_posts f WHERE f.thread_id = t.id) END))"
+    )
     # El candidato que va arriba hoy en su ranking: su dibujo representa al hilo.
     _THREAD_FACE = (
         "(SELECT fn.slug::text FROM ranking_candidates rc JOIN nodes fn ON fn.id = rc.node_id "
@@ -891,25 +911,37 @@ class Forum:
                        posts_today=row["posts_today"], support=row["support"])
         if "face" in row:
             out["face"] = row["face"]
+        if "waiting" in row:
+            # En los comentarios de un ranking, cuál se enseña en su tarjeta; lo
+            # que espera respuesta es ese comentario, no el ranking entero.
+            out["comment"] = row["comment_id"]
+            out["waiting"] = row["waiting"] if row["comment_id"] is None else row["comment_waits"]
         return out
 
     def threads(self, viewer: dict | None = None, kind: str | None = None,
                 community: str | None = None, ranking: str | None = None,
                 limit: int = 30, before_id: int | None = None, sort: str = "active", offset: int = 0,
-                now: datetime | None = None) -> list[dict]:
+                now: datetime | None = None, comments: bool = False, waiting: bool = False) -> list[dict]:
         """La lista de hilos, por actividad si no se pide otro orden. Los
         ocultos solo los ven los moderadores. Con `community` sin `ranking`,
         los de todos los rankings de esa comunidad. Las páginas van con
-        `offset`; `before_id` sigue para quien ya lo usaba."""
+        `offset`; `before_id` sigue para quien ya lo usaba.
+
+        Con `comments`, los comentarios de cada ranking salen también, en una
+        sola tarjeta por ranking con el más nuevo (o, con `waiting`, el más viejo
+        que nadie ha contestado). Los de un ranking archivado no: ya no se
+        comenta en él. Con `waiting`, solo lo que espera su primera respuesta."""
         where, args = ["TRUE"], []
         if not self._is_mod(viewer):
             where.append("t.hidden_at IS NULL")
         if kind:
             where.append("t.kind = %s")
             args.append(kind)
-        else:
-            # Los comentarios se leen en la página de su ranking, no como un hilo más.
+        elif not comments:
             where.append("t.kind <> 'comments'")
+        where.append("(t.kind <> 'comments' OR (shown.id IS NOT NULL AND r.status <> 'archived'))")
+        if waiting:
+            where.append(self._THREAD_WAITING)
         if community and ranking:
             where.append("c.slug = %s AND r.slug = %s")
             args += [community, ranking]
@@ -920,13 +952,40 @@ class Forum:
             where.append("t.id < %s")
             args.append(before_id)
         with self.pool.connection() as conn:
+            pick = f"p.branch_id IS NULL AND {self._UNANSWERED} ORDER BY p.id" if waiting else "TRUE ORDER BY p.id DESC"
             rows = conn.execute(
-                f"SELECT {self._THREAD_COLS}, {self._THREAD_GLANCE}, {self._THREAD_FACE} {self._THREAD_FROM} "
+                f"SELECT {self._THREAD_COLS}, {self._THREAD_GLANCE}, {self._THREAD_FACE}, "
+                f"{self._THREAD_WAITING} AS waiting, shown.id AS comment_id, shown.body AS comment_body, shown.lang AS comment_lang, "
+                f"shown.waits AS comment_waits {self._THREAD_FROM} "
+                "LEFT JOIN LATERAL (SELECT p.id, left(p.body, 280) AS body, p.lang, "
+                f" (t.locked_at IS NULL AND t.hidden_at IS NULL AND p.branch_id IS NULL AND {self._UNANSWERED}) AS waits FROM forum_posts p "
+                f" WHERE t.kind = 'comments' AND p.thread_id = t.id AND {self._PUBLIC.format(p='p')} "
+                f" AND {pick} LIMIT 1) shown ON TRUE "
                 f"WHERE {' AND '.join(where)} "
                 f"ORDER BY {self.THREAD_SORTS.get(sort, self.THREAD_SORTS['active'])} LIMIT %s OFFSET %s",
                 (_now(now) - timedelta(days=1), *args, max(1, min(limit, 100)), max(0, offset)),
             ).fetchall()
+        for r in rows:
+            if r["comment_id"] is not None:
+                r["excerpt"], r["lang"] = r["comment_body"], r["comment_lang"]
         return [self._thread_out(r, viewer) for r in rows]
+
+    def shared_thread(self, thread_id: int) -> dict:
+        """Un hilo para su tarjeta al compartirlo: el título, cómo empieza y su ranking.
+
+        Solo si el mensaje que lo abre está a la vista de todos: oculto,
+        retirado, en espera o plegado por una falta, no tiene tarjeta. Los
+        comentarios de un ranking tienen la suya, uno por uno."""
+        with self.pool.connection() as conn:
+            row = conn.execute(
+                f"SELECT {self._THREAD_COLS}, {self._THREAD_FACE}, left(op.body, 400) AS opening {self._THREAD_FROM} "
+                "JOIN forum_posts op ON op.id = (SELECT min(f.id) FROM forum_posts f WHERE f.thread_id = t.id) "
+                f"WHERE t.id = %s AND t.kind <> 'comments' AND t.hidden_at IS NULL AND {self._PUBLIC.format(p='op')}",
+                (thread_id,)).fetchone()
+        if row is None:
+            raise ForumError(404, "not_found", "That thread doesn't exist or isn't public")
+        out = self._thread_out(row, None)
+        return {**{k: out[k] for k in ("id", "kind", "lang", "title", "author", "ranking", "face")}, "body": row["opening"]}
 
     def thread(self, thread_id: int, viewer: dict | None = None) -> dict:
         with self.pool.connection() as conn:
@@ -1165,6 +1224,70 @@ class Forum:
                              "AND NOT EXISTS (SELECT 1 FROM forum_posts WHERE body = %s AND deleted_at IS NULL)",
                              (hashlib.sha256(old["body"].encode("utf-8")).hexdigest(), old["body"]))
 
+    def answers_to(self, member: dict | None, now: datetime | None = None) -> list[dict]:
+        """Lo que otras personas le contestaron: a un mensaje suyo, o al hilo que
+        abrió. Del más nuevo al más viejo.
+
+        Solo lo que cualquiera puede leer hoy. El lector no apunta qué ya vio
+        cada quien: eso se queda en su navegador (docs/FORO_Y_CICLO.md, sección 12)."""
+        now = _now(now)
+        member = self._require(member)
+        with self.pool.connection() as conn:
+            rows = conn.execute(
+                "SELECT p.id, p.thread_id, p.created_at, p.lang, left(p.body, 280) AS excerpt, m.address AS author, "
+                "t.kind, t.title, p.reply_to IS NOT NULL AS to_post, "
+                "c.slug AS community, r.slug AS ranking, r.title AS ranking_title "
+                "FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id JOIN forum_members m ON m.id = p.author_id "
+                "LEFT JOIN forum_posts mine ON mine.id = p.reply_to "
+                "LEFT JOIN rankings r ON r.id = t.ranking_id LEFT JOIN nodes c ON c.id = r.community_id "
+                "WHERE p.author_id <> %(me)s AND p.created_at > %(since)s AND t.hidden_at IS NULL "
+                f"AND {self._PUBLIC.format(p='p')} AND NOT " + BANNED_SQL.format(c="m.chain", a="m.address") + " "
+                # Al hilo se le contesta sin `reply_to`; en los comentarios de un
+                # ranking, quien escribió el primero no abrió nada.
+                "AND (mine.author_id = %(me)s OR (p.reply_to IS NULL AND t.author_id = %(me)s AND t.kind <> 'comments')) "
+                "ORDER BY p.id DESC LIMIT %(limit)s",
+                {"me": member["id"], "since": now - timedelta(days=self.rules.answers_days),
+                 "limit": self.rules.answers_shown},
+            ).fetchall()
+        return [{
+            "id": r["id"], "thread_id": r["thread_id"], "kind": r["kind"], "title": r["title"], "lang": r["lang"],
+            "created_at": _iso(r["created_at"]), "author": r["author"], "excerpt": r["excerpt"],
+            "to": "post" if r["to_post"] else "thread",
+            "ranking": ({"community": r["community"], "slug": r["ranking"], "title": r["ranking_title"]}
+                        if r["ranking"] else None),
+        } for r in rows]
+
+    def best_defenses(self, community: str, ranking: str, now: datetime | None = None) -> list[dict]:
+        """El mensaje más apoyado que defiende a cada candidato de un ranking, en
+        sus comentarios o en sus hilos. Uno por candidato, como mucho.
+
+        Hace falta que lo apoyen `defense_people` personas distintas: ni quien lo
+        escribió con otra wallet, ni una wallet expulsada. Defender lo elige quien
+        escribe; nunca sale de sus votos. Con el mismo apoyo gana el más viejo."""
+        person, author = self._SAME_PERSON, self._SAME_PERSON.replace("rm.", "m.")
+        with self.pool.connection() as conn:
+            r = self._ranking_row(conn, community, ranking)
+            if r["status"] == "archived":
+                return []
+            rows = conn.execute(
+                "SELECT DISTINCT ON (p.backs_id) n.slug::text AS candidate, p.id, p.thread_id, t.kind, p.lang, "
+                "p.created_at, left(p.body, 280) AS excerpt, m.address AS author, s.people "
+                "FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id JOIN forum_members m ON m.id = p.author_id "
+                "JOIN ranking_candidates rc ON rc.id = p.backs_id JOIN nodes n ON n.id = rc.node_id "
+                f"JOIN LATERAL (SELECT count(DISTINCT {person}) AS people FROM forum_reactions fx "
+                "  JOIN forum_members rm ON rm.id = fx.member_id "
+                f"  WHERE fx.post_id = p.id AND {person} <> {author} "
+                "  AND NOT " + BANNED_SQL.format(c="rm.chain", a="rm.address") + ") s ON s.people >= %s "
+                "WHERE t.ranking_id = %s AND t.hidden_at IS NULL AND (rc.retired_at IS NULL OR rc.retired_at > %s) "
+                f"AND {self._PUBLIC.format(p='p')} AND NOT " + BANNED_SQL.format(c="m.chain", a="m.address") + " "
+                "ORDER BY p.backs_id, s.people DESC, p.id",
+                (self.rules.defense_people, r["id"], _now(now)),
+            ).fetchall()
+        return [{
+            "candidate": x["candidate"], "id": x["id"], "thread_id": x["thread_id"], "kind": x["kind"], "lang": x["lang"],
+            "created_at": _iso(x["created_at"]), "author": x["author"], "excerpt": x["excerpt"], "support": x["people"],
+        } for x in rows]
+
     # ================= Comentarios en cada ranking =================
     # Son los mensajes del hilo 'comments' de cada ranking (migración 0014,
     # docs/COMENTARIOS.md). Todo lo del foro les aplica: reportes, ocultar,
@@ -1226,7 +1349,7 @@ class Forum:
         ).fetchone()
 
     def comments(self, community: str, ranking: str, viewer: dict | None = None,
-                 limit: int = 20, before_id: int | None = None) -> dict:
+                 limit: int = 20, before_id: int | None = None, include: int | None = None) -> dict:
         """Los comentarios de un ranking, del más nuevo al más viejo.
 
         Leer no pide wallet. Un comentario oculto sigue en su lugar con un
@@ -1235,6 +1358,9 @@ class Forum:
 
         Las páginas cuentan comentarios que no contestan a otro; cada uno llega
         con todas sus respuestas, para que una conversación nunca salga partida.
+
+        `include` es un comentario al que alguien llega por su enlace: si no cae
+        en la página, su conversación viene además, y `included` dice cuál es.
         """
         limit = max(1, min(limit, COMMENTS_PAGE_MAX))
         with self.pool.connection() as conn:
@@ -1266,6 +1392,14 @@ class Forum:
             ).fetchall()
             out["more"] = len(rows) > limit
             rows = rows[:limit]
+            if include:
+                extra = conn.execute(
+                    f"SELECT {self._COMMENT_COLS} FROM forum_posts p JOIN forum_members m ON m.id = p.author_id "
+                    f"WHERE {where} AND p.id = (SELECT COALESCE(x.branch_id, x.id) FROM forum_posts x "
+                    "WHERE x.id = %s AND x.thread_id = p.thread_id)", (*args, include)).fetchone()
+                if extra is not None and extra["id"] not in {p["id"] for p in rows}:
+                    rows.append(extra)
+                    out["included"] = extra["id"]
             rows += conn.execute(
                 f"SELECT {self._COMMENT_COLS} FROM forum_posts p JOIN forum_members m ON m.id = p.author_id "
                 f"WHERE {where} AND p.branch_id = ANY(%s) ORDER BY p.id DESC",
