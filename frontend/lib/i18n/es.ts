@@ -131,6 +131,8 @@ export const ES = {
     boton: "Idioma",
     elegir: "Elige un idioma",
     actual: "idioma actual",
+    /** Mientras llega la página en el idioma que se tocó. */
+    cambiando: "Cambiando…",
   },
 
   pie: {

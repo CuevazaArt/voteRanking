@@ -1,12 +1,19 @@
 "use client";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { forumApi } from "@/lib/forumApi";
 import { useIdioma, useTextos } from "./Idioma";
+import { precargarIdioma } from "./idiomas/precargar";
 import { useWallet } from "./WalletProvider";
 import { enOtroIdioma, GALLETA_DE_IDIOMA, IDIOMAS, VIDA_DE_LA_GALLETA, type Idioma } from "@/lib/i18n/idiomas";
 import { cue } from "@/lib/sound";
+
+/** Va dentro de cada enlace: dice que ese idioma ya viene, desde el toque hasta que la página cambia. */
+function Cambiando({ texto }: { texto: string }) {
+  const { pending } = useLinkStatus();
+  return <span className="idioma-cambiando" role="status">{pending && texto}</span>;
+}
 
 // El botón de idioma de la cabecera (docs/IDIOMAS.md). Abre la lista de
 // idiomas, cada uno escrito en su propia lengua, y lleva a la misma página en
@@ -56,7 +63,10 @@ export default function SelectorDeIdioma() {
 
   function elegir(codigo: Idioma) {
     document.cookie = `${GALLETA_DE_IDIOMA}=${codigo}; path=/; max-age=${VIDA_DE_LA_GALLETA}; samesite=lax`;
-    if (codigo !== idioma) cue("switch");
+    if (codigo !== idioma) {
+      cue("switch");
+      precargarIdioma(codigo);
+    }
     // Si su cuenta guarda el idioma, se queda con el nuevo. Si lo borró, no vuelve solo.
     if (member?.language && member.language !== codigo) {
       setMember({ ...member, language: codigo });
@@ -84,6 +94,7 @@ export default function SelectorDeIdioma() {
               hrefLang={i.codigo}
               aria-current={i.codigo === idioma ? "true" : undefined}
               scroll={false}
+              onPointerDown={() => precargarIdioma(i.codigo)}
               onClick={() => elegir(i.codigo)}
             >
               <span className="idioma-codigo" aria-hidden="true">{i.codigo.toUpperCase()}</span>
@@ -94,6 +105,7 @@ export default function SelectorDeIdioma() {
                   <span className="sr-only" lang={idioma}> ({t.actual})</span>
                 </>
               )}
+              {i.codigo !== idioma && <Cambiando texto={t.cambiando} />}
             </Link>
           </li>
         ))}

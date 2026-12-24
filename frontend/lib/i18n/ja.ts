@@ -122,6 +122,7 @@ export const JA: Textos = {
     boton: "言語",
     elegir: "言語を選ぶ",
     actual: "現在の言語",
+    cambiando: "切り替え中…",
   },
 
   pie: {

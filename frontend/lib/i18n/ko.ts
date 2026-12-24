@@ -119,6 +119,7 @@ export const KO: Textos = {
     boton: "언어",
     elegir: "언어 선택",
     actual: "현재 언어",
+    cambiando: "전환 중…",
   },
 
   pie: {
