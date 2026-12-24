@@ -243,6 +243,19 @@ test("en el celular, de la primera visita al siguiente tema, sin salir de la pá
     await quieta(pagina);
     await captura(pagina, "12-tu-voto-esta-con-otro");
     await cabe(pagina, "su voto está con otro");
+
+    // Su página: lo votado, lo que falta y un botón que vota en el siguiente sin salir.
+    await barra(pagina).locator(".barra-tu").tap();
+    await pagina.waitForURL(/\/es\/my-votes$/);
+    await pagina.locator(".my-ranking").first().waitFor();
+    assert.equal(await barra(pagina).locator(".barra-tu").getAttribute("aria-current"), "page");
+    await quieta(pagina);
+    await captura(pagina, "19-mis-votos");
+    await cabe(pagina, "Mis votos");
+    await pagina.locator(".my-sigue").tap();
+    await hoja(pagina).locator(".elegir-candidato button").first().tap();
+    await hoja(pagina).locator("ul.choices button").first().tap();
+    await pagina.waitForFunction(() => document.querySelectorAll(".my-ranking").length === 2, null, { timeout: 15_000 });
     assert.deepEqual(errores, []);
   } finally {
     await contexto.close();
@@ -312,13 +325,9 @@ test("la barra no tapa lo último de la página ni lo que tiene el foco, y se qu
       assert.ok(c.y + Math.min(c.height, 40) <= tope + 1, `${await enlace.innerText()} queda debajo de la barra`);
     }
     await pagina.locator("main textarea").first().focus();
-    const como = await pagina.evaluate(() => ({
-      dedo: matchMedia("(pointer: coarse)").matches, foco: document.activeElement?.tagName, activo: Boolean(document.querySelector("textarea:focus")),
-      ve: getComputedStyle(document.querySelector("nav.barra")!).visibility,
-    }));
-    assert.equal(await barra(pagina).isVisible(), false, `con el teclado abierto deja su lugar: ${JSON.stringify(como)}`);
+    await barra(pagina).waitFor({ state: "hidden", timeout: 3_000 }); // con el teclado abierto deja su lugar
     await pagina.locator("main textarea").first().blur();
-    assert.equal(await barra(pagina).isVisible(), true);
+    await barra(pagina).waitFor({ state: "visible", timeout: 3_000 });
   } finally {
     await contexto.close();
   }

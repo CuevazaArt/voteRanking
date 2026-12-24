@@ -83,6 +83,7 @@ body { padding-bottom: var(--barra); }
 button.destello:not(.secondary, .barra-voto, .barra-jurado) .chispa { fill: var(--tinta); }
 /* En la barra va sobre el dibujo: así el texto conserva todo su lugar. */
 .barra-sello .chispa { position: absolute; top: -5px; right: -6px; width: 17px; height: 17px; fill: var(--gold); stroke: var(--bg-2); stroke-width: 1.6; paint-order: stroke; }
+.barra-voto[data-ev="libre"] .chispa { fill: var(--text); stroke: var(--tinta); }
 
 /* Con el teclado abierto la barra estorba a quien escribe: deja su lugar. */
 @media (pointer: coarse) {
