@@ -2,6 +2,8 @@
 
 La página principal de voteRanking. Construida el 14 de diciembre de 2026. Todo lo que dice "provisional" se ajusta con la experiencia, como pidió Juan ("sí, iniciemos así").
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "tema" es hoy una **categoría**, y el "ranking general", el **Gran Ranking**.
+
 ## 1. Qué ordena el ranking general
 
 Juan eligió la forma **B** el 14 de diciembre de 2026: **los fans votan qué tema les importa más.**

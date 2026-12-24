@@ -181,9 +181,9 @@ test("el eje general del radar se nombra en el idioma de la página", () => {
   };
   const enIngles = radarEnIdioma(radar, EN.ranking.general);
   // Solo cambia el nombre del eje general; las dimensiones son contenido de la base.
-  assert.deepEqual(enIngles.axes.map((eje) => eje.label), ["Overall", "Velocidad"]);
+  assert.deepEqual(enIngles.axes.map((eje) => eje.label), ["Main", "Velocidad"]);
   assert.deepEqual(enIngles.candidates, radar.candidates);
-  assert.deepEqual(radarEnIdioma(radar, ES.ranking.general).axes.map((eje) => eje.label), ["General", "Velocidad"]);
+  assert.deepEqual(radarEnIdioma(radar, ES.ranking.general).axes.map((eje) => eje.label), ["Principal", "Velocidad"]);
   // No toca el radar que recibió.
   assert.equal(radar.axes[0].label, "General");
 });

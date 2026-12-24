@@ -1,5 +1,7 @@
 # Foro y ciclo
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Nominar o postular es **proponer**: lo propuesto es un **postulado**, y lo que se vota, un **tema**.
+
 > **Nombre visible.** Desde el 21 de diciembre de 2026 el foro se llama **Jury Room** (Sala del jurado), por decisión de Juan: ahí el fan es el jurado que propone, discute y defiende a su favorito. Aquí se le sigue diciendo "foro", que es como se llama en el código, y su dirección sigue siendo `/forum` para no romper enlaces. Ver la sección 9.
 
 El foro propio de voteRanking y el ciclo de vida de cada ranking, de la postulación a la lista final con su huella en XRPL. Construido en diciembre de 2026, sin cuentas todavía: lo que depende de Xaman y de la Testnet está escrito pero **falta probarlo de verdad** (ver "Lo que falta verificar").
