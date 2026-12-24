@@ -684,11 +684,22 @@ export const KO: Textos = {
         posicion: (_votos: number) => "{nombre}: 지금 {lugar}위, {votos}표예요.",
         practica: "연습 표였어요. 이 브라우저에만 저장됐어요.",
       },
+      /** No se firmó nada nuevo: hay un voto anterior por resolver. */
+      anterior: {
+        espera:
+          "이전 표가 아직 블록체인으로 가는 중이에요. 두 번 결제되지 않도록 이번 표는 보내지 않았어요.",
+        buscando: "이전 표를 확인하는 중",
+        resuelto: "이전 표의 결과가 나왔어요. 이제 이번 표를 줄 수 있어요.",
+        noEntro:
+          "이전 표가 블록체인에 올라가지 못했고, 이제는 올라갈 수 없어요. 빠져나간 금액은 없어요. 이제 이번 표를 줄 수 있어요.",
+      },
       yaEntro: (nombre: string) => `${nombre}에게 준 이전 표가 이미 들어가서 새 요청을 보내지 않았어요.`,
       tarde: "서명은 끝났지만 아직 집계에 반영되지 않았어요. 잠시 후 랭킹에서 볼 수 있어요.",
       errores: {
         sinCuenta: "프로젝트 계정이 아직 설정되지 않아서, 지금은 블록체인으로 투표할 수 없어요.",
         cancelada: "서명을 취소했어요. 표는 전송되지 않았어요.",
+        noEntro:
+          "표가 블록체인에 올라가지 못했어요. 네트워크가 제때 받지 않았고, 이제는 올라갈 수 없어요. 빠져나간 금액은 없어요. 다시 투표할 수 있어요.",
         firma: "투표에 서명하지 못했어요.",
       },
       conectar: {

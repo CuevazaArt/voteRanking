@@ -721,12 +721,23 @@ export const ES = {
         practica: "Fue un voto de práctica: se guardó solo en este navegador.",
       },
       /** Al reintentar, si resulta que el voto anterior ya se había firmado. */
+      /** No se firmó nada nuevo: hay un voto anterior por resolver. */
+      anterior: {
+        espera:
+          "Un voto tuyo anterior sigue en camino a la cadena. Este no se envió, para que no pagues dos veces.",
+        buscando: "Revisando el voto anterior",
+        resuelto: "Ya se sabe qué pasó con tu voto anterior. Ahora puedes dar este.",
+        noEntro:
+          "Tu voto anterior no entró en la cadena y ya no puede entrar. No se cobró nada. Ahora puedes dar este.",
+      },
       yaEntro: (nombre: string) => `Tu voto anterior por ${nombre} ya entró, así que no enviamos otro.`,
       tarde: "Tu voto quedó firmado, pero todavía no entra al conteo. Lo verás en el ranking en unos momentos.",
       errores: {
         sinCuenta:
           "La cuenta del proyecto todavía no está configurada: aún no se puede votar en la cadena.",
         cancelada: "Firma cancelada. No se envió ningún voto.",
+        noEntro:
+          "Tu voto no entró en la cadena: la red no lo tomó a tiempo y ya no puede entrar. No se cobró nada. Puedes votar otra vez.",
         firma: "No se pudo firmar el voto.",
       },
       conectar: {

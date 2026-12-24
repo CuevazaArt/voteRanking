@@ -5,6 +5,7 @@ import {
   cancelarSueltas, enCamino, leerEstado, MINUTOS_DE_VIDA, olvidar, pedirFirma, revisarVencidas, soltarApuntes, TOPES, vencidasPorRevisar,
   type Opciones, type Payloads, type Pedido,
 } from "./solicitud.ts";
+import { NO_ENTRO, type Resultado } from "../veredicto.ts";
 
 // Un Xaman de mentira: guarda cada solicitud y lo que la persona hizo con ella.
 type Vida = "abierta" | "firmada" | "rechazada" | "cancelada" | "vencida";
@@ -63,6 +64,7 @@ const voto = (candidate = "mango", monto = 1): Pedido => ({
   tx: { TransactionType: "Payment", Amount: String(monto), k: candidate }, red: "TESTNET", cuenta: "rAna",
   ranura: "voto", voto: { community: "flavors", ranking: "best-fruit", candidate, move: false }, monto,
 });
+const otroTema = (): Pedido => ({ ...voto("zeus"), voto: { community: "classical-culture", ranking: "greatest-ancient-wonder", candidate: "zeus", move: false } });
 const pedir = (x: ReturnType<typeof xaman>, que = voto(), opciones: Opciones = {}) => pedirFirma(x.api, que, opciones);
 
 beforeEach(() => { olvidar("voto"); olvidar("apoyo"); });
@@ -265,6 +267,43 @@ test("al salir no quedan ni la wallet ni el candidato, y la solicitud se cancela
   assert.equal(guardado(), "");
   assert.equal(x.vivas(), 0);
   assert.equal((await primera).signed, false);
+});
+
+test("un pago firmado que ya no puede entrar deja firmar otro; si todavía puede, no", async () => {
+  const x = xaman();
+  void pedir(x);
+  await respiro();
+  x.firmar("u1", false);
+  const preguntas: [string, number | null][] = [];
+  let fin: Resultado | null = null;
+  const resuelto = async (tx: string, limite: number | null) => { preguntas.push([tx, limite]); return fin; };
+  for (const que of [voto(), voto("avocado"), otroTema()]) {
+    assert.equal((await pedir(x, que, { resuelto })).txid, "TX-u1", "sin saberlo, sigue siendo el mismo pago");
+  }
+  assert.equal((await pedir(x, voto(), { resuelto: async () => { throw new Error("sin red"); } })).txid, "TX-u1");
+  assert.equal(x.todas.size, 1);
+  assert.deepEqual(preguntas[0], ["TX-u1", null]);
+  fin = NO_ENTRO;
+  assert.equal((await pedir(x, voto(), { resuelto, soloRetomar: true })).txid, "TX-u1", "retomar nunca pide otra");
+  const nueva = pedir(x, voto("avocado"), { resuelto });
+  await respiro();
+  x.firmar("u2");
+  const r = await nueva;
+  assert.deepEqual([r.txid, r.before], ["TX-u2", undefined]);
+});
+
+test("un voto anterior ya contado no estorba en otro tema, y en el mismo no se paga dos veces", async () => {
+  const x = xaman();
+  void pedir(x);
+  await respiro();
+  x.firmar("u1", false);
+  const resuelto = async () => ({ accepted: true, candidate: "mango" }) as Resultado;
+  assert.equal((await pedir(x, voto("avocado"), { resuelto })).before?.target?.candidate, "mango");
+  assert.equal(x.todas.size, 1);
+  const nueva = pedir(x, otroTema(), { resuelto });
+  await respiro();
+  x.firmar("u2");
+  assert.equal((await nueva).txid, "TX-u2");
 });
 
 test("salir justo después de firmar no hace pagar dos veces al volver", async () => {

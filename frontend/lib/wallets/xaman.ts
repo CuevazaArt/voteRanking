@@ -4,6 +4,7 @@ import type { ChainInfo } from "../chains.ts";
 import { CLAVE_DEL_COMPROBANTE, cuentaDelComprobante, vuelveDeXaman, type Reto } from "../cuenta.ts";
 import { Cancelada, conTope } from "../espera.ts";
 import { atarReto, type Hilo } from "./hiloDeXaman.ts";
+import { LEDGERS_PARA_ENTRAR } from "./limite.ts";
 import {
   cancelarSueltas, enCamino, olvidar, pedirFirma, revisarVencidas, sigueViva, soltarApuntes, TOPES, vencidasPorRevisar,
   type Firmada, type Opciones, type Payloads, type Pedido,
@@ -272,16 +273,17 @@ export const xaman: WalletConnector = {
     this.forget?.();
   },
 
-  async signVote({ chain, projectAccount, community, ranking, candidate, amount, move }, alPedir, { signal, seen, resumeOnly } = {}) {
+  async signVote({ chain, projectAccount, community, ranking, candidate, amount, move }, alPedir, { signal, seen, settled, resumeOnly } = {}) {
     return firmar(chain, {
       tx: {
         TransactionType: "Payment",
         Destination: projectAccount,
         Amount: String(amount),
         Memos: [buildVoteMemo(ranking, candidate, Boolean(move))],
+        LastLedgerSequence: LEDGERS_PARA_ENTRAR,
       },
       ranura: "voto", voto: { community, ranking, candidate, move: Boolean(move) }, monto: amount,
-    }, { alPedir, corte: signal, visto: seen, soloRetomar: resumeOnly });
+    }, { alPedir, corte: signal, visto: seen, resuelto: settled, soloRetomar: resumeOnly });
   },
 
   pendingVote(cuenta) {
@@ -289,11 +291,11 @@ export const xaman: WalletConnector = {
     return e?.voto && e.cuenta === cuenta && sigueViva(e) ? { ...e.voto, amount: e.monto } : null;
   },
 
-  async tidy(contado) {
+  async tidy(resuelto) {
     const vencidas = vencidasPorRevisar(cuentaDelComprobante(guardado(), Date.now()));
     const jwt = comprobanteGuardado();
     if (!jwt || !vencidas.length) return;
-    await revisarVencidas(new (await cargarSdk()).XummSdkJwt(jwt).payload, vencidas, contado);
+    await revisarVencidas(new (await cargarSdk()).XummSdkJwt(jwt).payload, vencidas, resuelto);
   },
 
   voteSettled() {

@@ -79,6 +79,32 @@ def test_verdict_endpoint(store, magos):
     assert client.get("/votes/otra-cadena/ABCDEF").json() == {"found": False}
 
 
+def test_a_missing_vote_says_how_far_the_chain_was_read(store, magos):
+    """Con eso la web sabe si un pago todavía puede entrar o ya venció."""
+    client = TestClient(create_app(store))
+    store.ingest("xrpl-testnet", [], 742_900)
+    assert client.get("/votes/xrpl-testnet/ABCDEF").json() == {"found": False, "read_until": 742_900}
+    assert client.get("/votes/otra-cadena/ABCDEF").json() == {"found": False}
+    store.ingest("xrpl-testnet", [vote("ABCDEF", "w1", "merlin", "2026-08-01 10:00")], 742_901)
+    found = client.get("/votes/xrpl-testnet/ABCDEF").json()
+    assert found["found"] and "read_until" not in found
+
+
+def test_the_reading_point_is_taken_before_looking_for_the_vote(store, magos, monkeypatch):
+    """Si un voto entra entre las dos preguntas, no se puede dar por perdido."""
+    client = TestClient(create_app(store))
+    store.ingest("xrpl-testnet", [], 100)
+    buscar = store.vote_verdict
+
+    def entra_despues(tx, chain):
+        nada = buscar(tx, chain)
+        store.ingest("xrpl-testnet", [vote("ABCDEF", "w1", "merlin", "2026-08-01 10:00")], 200)
+        return nada
+
+    monkeypatch.setattr(store, "vote_verdict", entra_despues)
+    assert client.get("/votes/xrpl-testnet/ABCDEF").json() == {"found": False, "read_until": 100}
+
+
 def test_wallet_status_says_where_each_vote_is(store, magos):
     store.ingest("xrpl-testnet", [
         vote("A", "w1", "merlin", "2026-08-01 10:00"),

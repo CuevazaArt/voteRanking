@@ -10,6 +10,8 @@
 //    apunta en el navegador; antes de crear otra se mira qué pasó con ella: si
 //    ya se firmó, ese es el pago, y si sigue abierta, se retoma o se cancela.
 import { alVolver, Cancelada, conTope } from "../espera.ts";
+import { NO_ENTRO, type Resultado } from "../veredicto.ts";
+import { ultimoLedger } from "./limite.ts";
 import { WalletProblem, type SignPrompt, type SignResult, type VoteTarget } from "./types.ts";
 
 /** Lo que tarda como mucho cada paso, en milisegundos. */
@@ -179,14 +181,15 @@ export function vencidasPorRevisar(cuenta: string | null): { ranura: Ranura; uui
 }
 
 /** Borra una vencida cuando ya se sabe qué fue de ella. Si se firmó, espera a que el
- * lector la cuente (`contado`); un apoyo no pasa por el lector y espera su hora. */
+ * lector la cuente o a que ya no pueda entrar (`resuelto`); un apoyo no pasa por el
+ * lector y espera su hora. */
 export async function revisarVencidas(
-  p: Payloads, vencidas: { ranura: Ranura; uuid: string }[], contado: (txid: string) => Promise<boolean>,
+  p: Payloads, vencidas: { ranura: Ranura; uuid: string }[], resuelto: (txid: string, limite: number | null) => Promise<boolean>,
 ): Promise<void> {
   await Promise.all(vencidas.map(async ({ ranura, uuid }) => {
     const como = await mirar(p, uuid);
     const lista = como.estado === "cerrada"
-      || (como.estado === "firmada" && ranura === "voto" && Boolean(como.txid) && await contado(como.txid!).catch(() => false));
+      || (como.estado === "firmada" && ranura === "voto" && Boolean(como.txid) && await resuelto(como.txid!, ultimoLedger(como.hex)).catch(() => false));
     if (lista) olvidarEsta(ranura, uuid);
   }));
 }
@@ -209,10 +212,12 @@ export type Opciones = {
   corte?: AbortSignal;
   /** Otra forma de saber que el pago entró: el lector ya lo ve. */
   visto?: () => Promise<string | null>;
+  /** En qué terminó un pago firmado antes, si ya se sabe (`SignExtras.settled`). */
+  resuelto?: (txid: string, limite: number | null) => Promise<Resultado | null>;
   /** Solo sigue con la que está en camino: no crea otra. */
   soloRetomar?: boolean;
 };
-export type Firmada = SignResult & { hex?: string };
+export type Firmada = SignResult;
 
 // Una creación que se dejó de esperar. Hasta saber en qué quedó no se crea otra.
 let abandonada: Promise<unknown> | null = null;
@@ -237,7 +242,7 @@ function limpiarCuandoLlegue(p: Payloads, creando: Promise<unknown>, apunte: (c:
 const tarda = () => new WalletProblem("tarda");
 
 /** Pide una firma y espera a que la persona firme, rechace o cancele. */
-export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, corte, visto, soloRetomar }: Opciones = {}): Promise<Firmada> {
+export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, corte, visto, resuelto, soloRetomar }: Opciones = {}): Promise<Firmada> {
   const tx = JSON.stringify(que.tx);
   const { ranura } = que;
   try {
@@ -250,7 +255,18 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, corte, vis
       const como = await conTope(mirar(p, previa.uuid), TOPES.preparar, tarda, corte);
       const ya = (e: Extract<Estado, { estado: "firmada" }>): Firmada =>
         ({ signed: true, txid: e.txid, hex: e.hex, ...(igual ? {} : { before: { target: previa.voto, amount: previa.monto } }) });
-      if (como.estado === "firmada") return ya(como);
+      if (como.estado === "firmada") {
+        // Firmada antes. Solo se pide otra si aquella ya no puede entrar en la
+        // cadena, o si ya se contó y esta es para otro tema: nunca se paga dos veces.
+        const fin = !soloRetomar && como.txid && resuelto
+          ? await conTope(resuelto(como.txid, ultimoLedger(como.hex)), TOPES.pregunta, nadie, corte).catch((err) => {
+            if (err instanceof Cancelada) throw err;
+            return null;
+          }) : null;
+        const otroTema = previa.voto && que.voto
+          && (previa.voto.community !== que.voto.community || previa.voto.ranking !== que.voto.ranking);
+        if (fin !== NO_ENTRO && !(fin && otroTema)) return ya(como);
+      }
       if (como.estado === "abierta" && igual) {
         alPedir?.(previa.aviso);
         return await esperar(p, previa, ranura, { corte, visto });
