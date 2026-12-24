@@ -4,7 +4,7 @@ import { useForum } from "@/components/ForumSession";
 import { useTextos } from "@/components/Idioma";
 import { useAlAcercarse } from "@/components/WalletProvider";
 import {
-  CLAVE_DE_BORRADORES, conBorrador, leerBorradores, respuestaPendiente, type Borrador, type Borradores,
+  alBorrarBorradores, CLAVE_DE_BORRADORES, conBorrador, leerBorradores, respuestaPendiente, type Borrador, type Borradores,
 } from "@/lib/borradores";
 import type { Candidato } from "@/lib/forum";
 
@@ -45,12 +45,17 @@ export function useBorrador(clave: string) {
     setValor(nuevo);
     anotar(clave, nuevo);
   }, [clave, valor]);
-  const limpiar = useCallback(() => {
+  const vaciar = useCallback(() => {
     // Se queda en lo que estaba haciendo: conversación o propuesta de ranking.
     setValor(({ tipo }) => (tipo ? { ...EN_BLANCO, tipo } : EN_BLANCO));
     setRecuperado(false);
+  }, []);
+  const limpiar = useCallback(() => {
+    vaciar();
     anotar(clave, null);
-  }, [clave]);
+  }, [clave, vaciar]);
+  // Al cerrar sesión, lo que está a la vista también se va.
+  useEffect(() => alBorrarBorradores(vaciar), [vaciar]);
   return { valor, cambiar, limpiar, recuperado };
 }
 

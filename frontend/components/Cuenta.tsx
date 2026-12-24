@@ -529,7 +529,7 @@ function PreguntaDeEdad() {
               e.preventDefault();
               if (sinCuenta) setSinCuenta(false);
               else if (eligiendo) setConGustos(false);
-              else if (!ocupado) void disconnect();
+              else if (!ocupado) void disconnect({ conservar: true });
             }}>
       {sinCuenta ? (
         <div className="sheet-body">
@@ -562,7 +562,7 @@ function PreguntaDeEdad() {
           {problema && <p id={`${id}-problema`} className="sheet-error" role="alert">{problema}</p>}
           <div className="sheet-actions">
             <button type="submit" disabled={ocupado}>{t.seguir}</button>
-            <button type="button" className="secondary" disabled={ocupado} onClick={() => void disconnect()}>{t.ahoraNo}</button>
+            <button type="button" className="secondary" disabled={ocupado} onClick={() => void disconnect({ conservar: true })}>{t.ahoraNo}</button>
           </div>
         </form>
       )}
