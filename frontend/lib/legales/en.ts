@@ -361,7 +361,8 @@ export const EN: TextosLegales = {
           + "and your answer about measurement. If you connect Xaman, its sign-in receipt stays here too.",
           "{b:A payment waiting for your signature}: your wallet address, the amount, the time, the Xaman link and, for a vote, the ranking and the candidate. "
           + "It lets you pick it up again and keeps you from paying twice. The request expires in Xaman after 10 minutes. The note is erased when the payment is confirmed or canceled; "
-          + "if you close the page before that, it can stay until your next vote or support payment.",
+          + "if you close the page before that, it is erased when you open the site again after the request expires or, if you did sign, once your vote is counted or an hour has passed. "
+          + "When you sign out, delete your account or come in with another wallet, your address, the ranking and the candidate are erased right away; if the request can still be signed, only its number, the amount and the time stay until it expires.",
           "{b:The time you last opened your session}, to let your other tabs know.",
           "{b:The ribbons you make without an account}. When you sign in, they can move to your account.",
           "{b:A one-day mark}, if we couldn't open an account for you. It doesn't say why.",

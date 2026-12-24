@@ -366,7 +366,8 @@ export const DE: TextosLegales = {
           + "und deine Antwort zur Messung. Wenn du Xaman verbindest, bleibt auch der Anmeldebeleg von Xaman hier.",
           "{b:Eine Zahlung, die auf deine Signatur wartet}: deine Wallet-Adresse, der Betrag, die Uhrzeit, der Xaman-Link und bei einer Stimme das Ranking und der Kandidat. "
           + "So kannst du sie fortsetzen und zahlst nicht doppelt. Die Anfrage läuft in Xaman nach 10 Minuten ab. Die Notiz wird gelöscht, wenn die Zahlung bestätigt oder abgebrochen ist; "
-          + "schließt du die Seite vorher, kann sie bis zu deiner nächsten Stimme oder Unterstützung bleiben.",
+          + "schließt du die Seite vorher, wird sie gelöscht, wenn du die Seite nach Ablauf der Anfrage wieder öffnest oder, falls du schon signiert hast, sobald deine Stimme zählt oder eine Stunde vergangen ist. "
+          + "Wenn du dich abmeldest, dein Konto löschst oder mit einer anderen Wallet kommst, werden deine Adresse, das Ranking und der Kandidat sofort gelöscht; lässt sich die Anfrage noch signieren, bleiben nur ihre Nummer, der Betrag und die Uhrzeit, bis sie abläuft.",
           "{b:Wann du deine Sitzung zuletzt geöffnet hast}, um deinen anderen Tabs Bescheid zu geben.",
           "{b:Die Bänder, die du ohne Konto ordnest}. Wenn du dich anmeldest, können sie in dein Konto wandern.",
           "{b:Ein Vermerk für einen Tag}, falls wir kein Konto für dich eröffnen konnten. Er sagt nicht, warum.",
