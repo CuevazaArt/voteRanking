@@ -105,19 +105,22 @@ test("la fiesta sale por encima de la hoja del voto, no estorba y se quita sola"
     await hoja.locator("ul.choices button").first().click();
     // El primer tiempo, al firmar; el segundo, al confirmarse.
     await hoja.locator(".stamp").waitFor({ state: "visible", timeout: 20_000 });
-    await p.locator(LIENZO).waitFor({ state: "attached", timeout: 5_000 });
+    // La de la firma se desvanece mientras entra la grande: por un momento hay dos lienzos.
+    const GRANDE = `${LIENZO}[data-guirnalda]`;
+    await p.locator(GRANDE).waitFor({ state: "attached", timeout: 5_000 });
     await p.waitForTimeout(900);
     const lugar = await p.evaluate((sel) => {
       const c = document.querySelector<HTMLCanvasElement>(sel)!;
       const encima = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
       return { capa: c.matches(":popover-open"), toques: getComputedStyle(c).pointerEvents, debajo: encima?.tagName };
-    }, LIENZO);
+    }, GRANDE);
     await captura(p, "voto-sobre-la-hoja");
     assert.ok(lugar.capa, "el lienzo está en la capa superior, delante del diálogo");
     assert.equal(lugar.toques, "none");
     assert.notEqual(lugar.debajo, "CANVAS", "los toques pasan a la hoja");
-    assert.ok(await llenura(p, LIENZO) > 0.05, "hay fiesta pintada");
-    await p.locator(LIENZO).waitFor({ state: "detached", timeout: 12_000 });
+    assert.ok(await llenura(p, GRANDE) > 0.05, "hay fiesta pintada");
+    await p.locator(GRANDE).waitFor({ state: "detached", timeout: 12_000 });
+    assert.equal(await p.locator(LIENZO).count(), 0, "no queda ningún lienzo");
     assert.equal(await p.locator("dialog[open]").count(), 1, "la hoja sigue abierta");
   });
 });
