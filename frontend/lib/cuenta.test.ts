@@ -59,11 +59,12 @@ test("del comprobante guardado solo cuenta uno vigente y bien formado", () => {
   for (const roto of [null, "", "{}", "no", '{"jwt":"a"}']) assert.equal(cuentaDelComprobante(roto, AHORA), null);
 });
 
-test("la solicitud a Xaman lleva nuestro reto y la red de prueba", () => {
-  const url = new URL(conRetoYRed("https://oauth2.xumm.app/auth?client_id=app&state=suyo&response_type=token", "reto1", "TESTNET"));
+test("la solicitud a Xaman lleva nuestro reto, la red de prueba y adónde volver", () => {
+  const url = new URL(conRetoYRed("https://oauth2.xumm.app/auth?client_id=app&state=suyo&redirect_uri=https%3A%2F%2Fvr.example%2Fen", "reto1", "TESTNET", "https://vr.example/es"));
   assert.equal(url.searchParams.get("state"), "reto1");
   assert.equal(url.searchParams.get("force_network"), "TESTNET");
   assert.equal(url.searchParams.get("client_id"), "app");
+  assert.deepEqual(url.searchParams.getAll("redirect_uri"), ["https://vr.example/es"]);
 });
 
 test("solo se le hace caso a la vuelta de la firma que pidió este navegador", () => {

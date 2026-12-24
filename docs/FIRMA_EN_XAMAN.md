@@ -28,6 +28,7 @@ Ese mismo día, en la base nueva y con una cuenta recién hecha, el servidor abr
    - Falta verlo con un teléfono de verdad: que Xaman sume los 100 ledgers al del momento, como dice su documentación.
 5. **Recargar retoma** el voto que estaba a medio firmar.
    - **Xaman vuelve a la página del tema.** Con el celular, la solicitud lleva la dirección de la página donde se pidió (`return_url`, `lib/wallets/regreso.ts`). Sin ella, Xaman solo ofrece "Close" y la persona se queda ahí: le pasó a Juan el 24 de diciembre. Xaman suele abrirla en otra pestaña, y esa retoma el voto por su cuenta.
+   - **Conectar también vuelve a la página de ahora.** La librería de Xaman recuerda la página donde nació, y cambiar de idioma o de tema no la recarga: Juan pasó el sitio a español, conectó y regresó en inglés (24 de diciembre). La dirección se pone al abrir Xaman (`lib/wallets/hiloDeXaman.ts`).
    - En la computadora no se manda: quien escanea el código tiene la página en la otra pantalla.
    - Solo el voto vuelve así. El apoyo y la firma de la Sala del jurado no se retoman en otra pestaña, y ahí hay que regresar a mano.
 

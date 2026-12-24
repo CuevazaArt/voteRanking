@@ -1,4 +1,10 @@
-// Adónde lleva Xaman a la persona cuando termina de firmar (docs/FIRMA_EN_XAMAN.md, regla 5).
+// Adónde lleva Xaman a la persona cuando termina, al conectar y al firmar
+// (docs/FIRMA_EN_XAMAN.md, regla 5).
+
+/** La página que la persona ve ahora, con su idioma. Se mira al pedir, no antes:
+ * al cambiar de idioma o de tema la página no se recarga y la dirección ya es otra.
+ * Sin la consulta ni el ancla: pueden traer algo que no es de esta página. */
+export const paginaDeAhora = (): string => window.location.origin + window.location.pathname;
 
 /** La página donde pidió la firma, para que Xaman la abra al terminar. Sin esto,
  * Xaman solo ofrece "Close" y la persona se queda ahí sin ver su voto.
@@ -10,7 +16,6 @@
  * viva, y si no abre esta dirección, pero nunca las dos cosas. */
 export function regreso(): { app: string; web: string } | undefined {
   if (typeof window === "undefined" || !window.matchMedia?.("(pointer: coarse)").matches) return undefined;
-  // Sin la consulta ni el ancla: pueden traer algo que no es de esta página.
-  const pagina = window.location.origin + window.location.pathname;
+  const pagina = paginaDeAhora();
   return { app: pagina, web: pagina };
 }
