@@ -131,8 +131,12 @@ export const rutasMudadas = [
 ];
 
 /** @type {import('next').NextConfig} */
+/** Si el sitio guarda en disco las páginas que refresca. Solo las pruebas lo apagan (pruebas.env). */
+export const paginasEnDisco = (entorno) => entorno.VR_PAGINAS_EN_MEMORIA !== "1";
+
 export default {
   reactStrictMode: true,
+  experimental: { isrFlushToDisk: paginasEnDisco(process.env) },
   // No anunciar con qué está hecho el sitio ("X-Powered-By: Next.js").
   poweredByHeader: false,
   async redirects() {

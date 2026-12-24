@@ -1,7 +1,8 @@
 // Lo que alguien escribió y todavía no publica (docs/FORO_Y_CICLO.md, sección
 // 11): se escribe primero y se firma después. Vive solo en este navegador, se
 // olvida a los siete días y nunca se publica solo: quien lo escribió vuelve a
-// pulsar el botón. Lógica pura, sin React. Se prueba en borradores.test.ts.
+// pulsar el botón. Al cerrar sesión se borra: quien use después este teléfono no
+// debe verlo. Sin React. Se prueba en borradores.test.ts.
 
 export type Borrador = {
   texto: string;
@@ -58,4 +59,31 @@ export function respuestaPendiente(todos: Borradores, donde: string): number | n
     .filter(([clave]) => clave.startsWith(`${donde}:m`))
     .sort(([, a], [, b]) => b.at - a.at);
   return mas ? Number(mas[0].slice(donde.length + 2)) || null : null;
+}
+
+// ---- Al cerrar sesión ----
+
+/** Aviso a los formularios abiertos en esta misma pestaña. */
+const BORRADOS = "vr-borradores-fuera";
+type Ventana = Pick<Window, "localStorage" | "addEventListener" | "removeEventListener" | "dispatchEvent">;
+
+/** Quita todo lo escrito sin publicar, también de los formularios que se están viendo. */
+export function borrarBorradores(ventana: Ventana = window) {
+  try {
+    ventana.localStorage.removeItem(CLAVE_DE_BORRADORES);
+  } catch { /* sin almacenamiento no había nada guardado */ }
+  ventana.dispatchEvent(new Event(BORRADOS));
+}
+
+/** Avisa cuando se borró todo, aquí o en otra pestaña. Devuelve cómo dejar de oír. */
+export function alBorrarBorradores(hacer: () => void, ventana: Ventana = window): () => void {
+  const otra = (e: StorageEvent) => {
+    if (e.key === null || (e.key === CLAVE_DE_BORRADORES && e.newValue === null)) hacer();
+  };
+  ventana.addEventListener(BORRADOS, hacer);
+  ventana.addEventListener("storage", otra);
+  return () => {
+    ventana.removeEventListener(BORRADOS, hacer);
+    ventana.removeEventListener("storage", otra);
+  };
 }

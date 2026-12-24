@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { conBorrador, DIAS_DEL_BORRADOR, leerBorradores, respuestaPendiente, type Borradores } from "./borradores.ts";
+import {
+  alBorrarBorradores, borrarBorradores, CLAVE_DE_BORRADORES, conBorrador, DIAS_DEL_BORRADOR, leerBorradores, respuestaPendiente, type Borradores,
+} from "./borradores.ts";
 
 const AHORA = Date.parse("2027-01-10T12:00:00Z");
 const DIA = 86_400_000;
@@ -38,4 +40,47 @@ test("recuerda a qué mensaje se le contestaba, sin confundir hilos", () => {
   };
   assert.equal(respuestaPendiente(todos, "hilo:7"), 15);
   assert.equal(respuestaPendiente(todos, "hilo:8"), null);
+});
+
+/** Una ventana de mentira: eventos de verdad y un almacenamiento en memoria. */
+function ventana(guardado: Record<string, string>, falla = false) {
+  const localStorage = { removeItem(clave: string) { if (falla) throw new Error("sin almacenamiento"); delete guardado[clave]; } };
+  return Object.assign(new EventTarget(), { localStorage }) as unknown as Window;
+}
+const desdeOtraPestana = (key: string | null, newValue: string | null) => Object.assign(new Event("storage"), { key, newValue });
+
+test("al cerrar sesión se borra lo escrito y nada más, y los formularios abiertos se enteran", () => {
+  const guardado: Record<string, string> = { [CLAVE_DE_BORRADORES]: '{"abrir":{"texto":"x","at":1}}', "vr-sonido": "1" };
+  const v = ventana(guardado);
+  let avisos = 0;
+  const dejar = alBorrarBorradores(() => { avisos += 1; }, v);
+  borrarBorradores(v);
+  assert.deepEqual(guardado, { "vr-sonido": "1" });
+  assert.equal(avisos, 1);
+  dejar();
+  borrarBorradores(v);
+  assert.equal(avisos, 1);
+});
+
+test("si no se puede tocar el almacenamiento, lo que está a la vista se borra igual", () => {
+  const v = ventana({}, true);
+  let avisos = 0;
+  alBorrarBorradores(() => { avisos += 1; }, v);
+  borrarBorradores(v);
+  assert.equal(avisos, 1);
+});
+
+test("otra pestaña que sale también vacía esta; una que solo escribe, no", () => {
+  const v = ventana({});
+  let avisos = 0;
+  const dejar = alBorrarBorradores(() => { avisos += 1; }, v);
+  v.dispatchEvent(desdeOtraPestana(CLAVE_DE_BORRADORES, '{"abrir":{"texto":"x","at":1}}'));
+  v.dispatchEvent(desdeOtraPestana("vr-sonido", null));
+  assert.equal(avisos, 0);
+  v.dispatchEvent(desdeOtraPestana(CLAVE_DE_BORRADORES, null));
+  v.dispatchEvent(desdeOtraPestana(null, null));
+  assert.equal(avisos, 2);
+  dejar();
+  v.dispatchEvent(desdeOtraPestana(null, null));
+  assert.equal(avisos, 2);
 });

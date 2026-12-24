@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { borrarBorradores } from "@/lib/borradores";
 import { getChain, type ChainInfo } from "@/lib/chains";
 import { alcanza, CLAVE_DEL_COMPROBANTE, deDondeLeer, esDeOtraWallet, estadoDeCuenta, type EstadoDeCuenta, type ReglasDeCuenta, type Reto } from "@/lib/cuenta";
 import type { Member } from "@/lib/forum";
@@ -32,8 +33,9 @@ type Wallet = {
   cancelConnect(): void;
   /** Vuelve a mirar si la wallet sigue conectada: otra pestaña pudo cambiarla. */
   resync(): Promise<string | null>;
-  /** Cierra la sesión y desconecta la wallet: una sola salida para las dos. */
-  disconnect(): Promise<void>;
+  /** Cierra la sesión y desconecta la wallet: una sola salida para las dos. Borra lo
+   * escrito sin publicar, salvo con `conservar`: quien no terminó de entrar no lo pierde. */
+  disconnect(opciones?: { conservar?: boolean }): Promise<void>;
   /** Adelanta lo que la wallet necesita, sin abrir nada. */
   prepare(): void;
 
@@ -319,7 +321,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     soltar.current?.(null);
   }, [connector]);
 
-  const disconnect = useCallback(async () => {
+  const disconnect = useCallback(async ({ conservar = false }: { conservar?: boolean } = {}) => {
     setError("");
     if (member) {
       try {
@@ -331,6 +333,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         return;
       }
     }
+    if (!conservar) borrarBorradores();
     await connector.disconnect().catch(() => {});
     setAccount(null);
   }, [connector, member, sinSalir]);
@@ -341,6 +344,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     } catch {
       // Sin almacenamiento, el servidor vuelve a preguntar la próxima vez.
     }
+    borrarBorradores();
     setMember(null); // el servidor ya cerró la sesión
     await connector.disconnect().catch(() => {});
     setAccount(null);
@@ -355,6 +359,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     } catch {
       // Sin almacenamiento no había nada que borrar.
     }
+    borrarBorradores();
     setMember(null); // el servidor ya cerró las sesiones
     await connector.disconnect().catch(() => {});
     setAccount(null);

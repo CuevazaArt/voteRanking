@@ -340,9 +340,12 @@ test("Escape en la pregunta de la edad sale: no queda una cuenta a medias", asyn
     await llegar(pagina);
     await conectar(pagina).click();
     await edad(pagina).getByRole("textbox").waitFor();
+    await pagina.evaluate(() => localStorage.setItem("vr-borradores", JSON.stringify({ abrir: { texto: "Mango", at: Date.now() } })));
     await pagina.keyboard.press("Escape");
     await conectar(pagina).waitFor();
     assert.ok(mundo.llamadas.includes("POST sign-out"));
+    // No terminó de entrar: lo que escribió antes de firmar sigue ahí.
+    assert.match(await pagina.evaluate(() => localStorage.getItem("vr-borradores")) ?? "", /Mango/);
   } finally {
     await contexto.close();
   }
@@ -589,11 +592,13 @@ test("borrar la cuenta dice qué se queda, pide confirmar y no deja nada aquí",
     await hoja(pagina).getByRole("button", { name: "Keep my account" }).scrollIntoViewIfNeeded();
     await pagina.screenshot({ path: `${CAPTURAS}celular-10-borrar.png` });
     await hoja(pagina).getByRole("button", { name: "Keep my account" }).click();
+    await pagina.evaluate(() => localStorage.setItem("vr-borradores", JSON.stringify({ abrir: { texto: "Mango", at: Date.now() } })));
     await hoja(pagina).getByRole("button", { name: "Delete my account" }).click();
     await hoja(pagina).locator(".account-delete").getByRole("button", { name: "Delete my account" }).click();
     await conectar(pagina).waitFor();
     assert.equal(mundo.sesion, null);
     assert.equal(await pagina.evaluate(() => localStorage.getItem("XummPkceJwt")), null);
+    assert.equal(await pagina.evaluate(() => localStorage.getItem("vr-borradores")), null);
   } finally {
     await contexto.close();
   }
