@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { RUTAS_DEL_PUENTE, rutaDelLector } from "./rutasDelJurado.ts";
 
@@ -30,4 +30,23 @@ test("cada ruta del puente existe en el lector", () => {
   const api = readFileSync(join(import.meta.dirname, "../../indexer/voteranking_indexer/api.py"), "utf8");
   const delLector = new Set([...api.matchAll(/@app\.\w+\("\/jury-room\/([^"]+)"/g)].map((m) => m[1].replace(/\{[^}]+\}/g, "X")));
   for (const ruta of RUTAS_DEL_PUENTE) assert.ok(delLector.has(ruta.replace(/:[nt]/g, "X")), ruta);
+});
+
+// El 24 de diciembre las direcciones de los temas cambiaron, y el comentario de después de votar
+// armaba la suya cortando la de antes: el puente contestaba que no existía.
+test("lo que pide cada componente está en la lista del puente", () => {
+  const carpetas = ["../components", "."].map((c) => join(import.meta.dirname, c));
+  const pedidas: string[] = [];
+  for (const carpeta of carpetas) {
+    for (const archivo of readdirSync(carpeta).filter((a) => /\.tsx?$/.test(a) && !a.includes(".test."))) {
+      const codigo = readFileSync(join(carpeta, archivo), "utf8");
+      for (const [, texto] of codigo.matchAll(/forumApi(?:<[^(]*>)?\(\s*["`]([^"`?]+)/g)) {
+        if (/^\$\{/.test(texto)) continue; // la arma una variable, que se prueba con su componente
+        pedidas.push(`${archivo}: ${texto}`);
+        const partes = texto.replace(/\$\{[^}]*\}/g, "1").split("/");
+        assert.notEqual(rutaDelLector(partes), null, `${archivo} pide "${texto}", que no existe`);
+      }
+    }
+  }
+  assert.ok(pedidas.length > 40, `solo se encontraron ${pedidas.length}: la prueba dejó de leer el código`);
 });
