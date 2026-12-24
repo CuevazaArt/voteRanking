@@ -1,5 +1,7 @@
 # El voto oculto: "Hidden on voteRanking"
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 Decidido por Juan el 21 de diciembre de 2026 ("Sí, así"). Un interruptor para toda la cuenta, **apagado de origen**. El voto cuenta igual, pero el sitio no dice de quién es.
 
 No se llama "secreto" en ningún idioma, porque no lo es: en XRP Ledger cualquiera que conozca la dirección lo ve. El interruptor lo dice ahí mismo.
@@ -15,8 +17,8 @@ También saca a la persona del ranking de fans ([RANKING_DE_FANS.md](RANKING_DE_
 | Tablas, historia, tendencias, portada, "The Galaxy" | Nada: cuenta igual |
 | `GET /timeline` (el pulso de votos) | El punto se queda y `wallet` va vacía |
 | `GET /votes/{cadena}/{tx}` | El veredicto se queda y `wallet` va vacía |
-| `GET /rankings/…/history` | `tx_hash` va vacío, porque con él XRPL dice la wallet |
-| `GET /rankings/…/wallet/{wallet}` | Solo `hidden: true`: ni votos ni precio, que diría cuántos pagó |
+| `GET /topics/…/history` | `tx_hash` va vacío, porque con él XRPL dice la wallet |
+| `GET /topics/…/wallet/{wallet}` | Solo `hidden: true`: ni votos ni precio, que diría cuántos pagó |
 
 Lo que **no** cambia, a propósito: la sanción de una wallet expulsada sigue siendo pública ([SANCIONES.md](SANCIONES.md)), y el equipo sigue viendo los grupos de wallets con el mismo origen y cuántos votos suman, sin el detalle de por quién votaron.
 
@@ -26,9 +28,9 @@ Las imágenes para compartir nunca llevaron la wallet de quien votó: la de "Vot
 
 Esto vale para todas las cuentas, con el interruptor prendido o apagado:
 
-- `GET /foro/cuenta/votos` y `GET /foro/cuenta/votos/{comunidad}/{ranking}` contestan lo de quien abrió la sesión, y de nadie más. No aceptan otra dirección.
+- `GET /jury-room/account/votes` y `GET /jury-room/account/votes/{tema}` contestan lo de quien abrió la sesión, y de nadie más. No aceptan otra dirección.
 - `GET /wallets/{wallet}/votes`, que antes le daba esa lista a cualquiera, ahora contesta 403 (`owner_only`) y la sanción pública, si la hay.
-- `GET /foro/cuenta/misiones` da la estantería solo a su dueño. Con el voto oculto, la tarjeta de una pieza no nombra el ranking y su enlace lleva a `/missions` ([MISIONES.md](MISIONES.md)).
+- `GET /jury-room/account/missions` da la estantería solo a su dueño. Con el voto oculto, la tarjeta de una pieza no nombra el ranking y su enlace lleva a `/missions` ([MISIONES.md](MISIONES.md)).
 
 La página del inicio tampoco manda ya la dirección de quien votó: la gráfica no la usa.
 
@@ -47,6 +49,6 @@ El ranking de fans lleva además un candado en la base: con `votes_hidden` prend
 
 La prueba `test_no_public_read_says_who_voted` recorre sola todas las lecturas sin sesión del lector, también las que se agreguen después, y falla si una dice la wallet o el pago de quien se ocultó.
 
-La web pregunta con la sesión si el lector lo anuncia (`owner_votes` en `/foro/yo`). Con un lector anterior usa la ruta de antes y no enseña el interruptor.
+La web pregunta con la sesión si el lector lo anuncia (`owner_votes` en `/jury-room/me`). Con un lector anterior usa la ruta de antes y no enseña el interruptor.
 
 Si alguien oculta sus votos y su sesión se cierra, la hoja de voto le pide entrar antes de ofrecerle un voto: sin saber qué lleva, podría ofrecerle como gratis uno que ya no lo es.

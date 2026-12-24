@@ -1,5 +1,7 @@
 # Medición propia, solo con permiso
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 Para la alpha cerrada (hito 6) contamos visitas y acciones para saber qué
 funciona y qué no. Lo decidió el dueño del proyecto el 2026-12-17: medición
 propia en Neon, sin IP, borrada a los 90 días, sin terceros. Nada se cuenta
@@ -61,9 +63,9 @@ wallet, la IP, el texto escrito ni el navegador.
 
 | Ruta | Para qué |
 |---|---|
-| `POST /foro/medicion` | Guarda un lote `{visitor, events, lang, cohort}` |
-| `POST /foro/medicion/olvidar` | Borra todo lo de un código `{visitor}` |
-| `GET /foro/medicion/resumen?days=30` | Resumen, solo admin (sesión de wallet admin) |
+| `POST /jury-room/measure` | Guarda un lote `{visitor, events, lang, cohort}` |
+| `POST /jury-room/measure/forget` | Borra todo lo de un código `{visitor}` |
+| `GET /jury-room/measure/summary?days=30` | Resumen, solo admin (sesión de wallet admin) |
 
 Desde el sitio se llega por el puente: `/api/forum/measure`,
 `/api/forum/measure/forget` y `/api/forum/measure/summary`.

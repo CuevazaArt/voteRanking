@@ -1,5 +1,7 @@
 # El asistente de propuestas
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 > **APAGADO y PROVISIONAL.** Se enciende con `VR_ASISTENTE=1` y una clave en Render. Los motivos, las frases, los topes y el modelo son valores para empezar: los decide Juan (sección 8). Las frases en los seis idiomas son borradores y no son consejo legal.
 
 Aprobado por Juan el 22 de diciembre de 2026 como etapa 1: orientar a quien propone algo, sin que tenga que saber de leyes. Corre en el lector, con el mismo proveedor de IA que la traducción (`TRADUCCION.md`). **No decide nada:** lo verde sigue pasando por la curación de siempre y lo rojo siempre puede verlo una persona.

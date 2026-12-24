@@ -1,5 +1,7 @@
 # Sanciones: fingir ser muchos y la escalera de alcance
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 Decidido por Juan el 19 de diciembre de 2026, en la revisión de ataques y debilidades ("Sí, apruebo ambos"; "sujeta a ajustes sobre revisiones subsecuentes, seguimos en alpha"). Todo es un punto de partida: los números se ajustan con la experiencia.
 
 ## 1. La línea pública

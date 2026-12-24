@@ -1,5 +1,7 @@
 # La bienvenida: por qué votar, cómo se entra y los dos dibujos
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 Puntos 1, 2, 21, 30, 31 y 34 de la revisión de la alpha (21 de diciembre de 2026). Construido el 22 de diciembre de 2026. Lo que dice "provisional" espera la confirmación de Juan en su segunda revisión.
 
 ## 1. Qué hay en la portada

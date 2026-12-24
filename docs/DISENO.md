@@ -1,5 +1,7 @@
 # voteRanking: documento de diseño
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**. Un "postulado" que ya compite es un **candidato**, y su "etiqueta", la **ficha**.
+
 > Versión 0.7, 13 de diciembre de 2026. Nombre provisional del proyecto.
 >
 > Convención: **[Decidido]** lo acordó el fundador; **[Propuesta]** está sugerido y falta confirmarlo; **[Abierto]** está por decidir.

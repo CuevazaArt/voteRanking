@@ -1,4 +1,6 @@
-# El Ranking Ribbon: la cinta de cada fan
+# Tu cinta (Your Ribbon): la cinta de cada fan
+
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
 
 > **PROVISIONAL.** Juan pidió la cinta el 21 de diciembre de 2026 (puntos 3, 4 y 42 de su revisión de la alpha). Sobre qué significa el orden dijo: "dejalo provicional como creas mejor pero a discutir mas a fondo despues". Lo de abajo es una elección de Claude para que la pueda probar.
 
@@ -76,7 +78,7 @@ Su boceto pide "Diseño con haptico y jugo". Esto es lo que se ve, se oye y se s
 
 "Start over" la borra de verdad. Cerrar la cuenta borra todas.
 
-En el lector: tabla `fan_ribbons` (migración `0025`), `cintas.py` y las rutas `GET`, `POST` y `DELETE /foro/cuenta/cintas/{comunidad}/{ranking}`. La web pregunta primero si el lector las tiene (`ribbons` en `/foro/yo`); con uno anterior, la cinta vive en el navegador y nada se rompe. Guardar una cinta no vacía el caché de lecturas, y tiene su propio cupo para no gastar el del foro.
+En el lector: tabla `fan_ribbons` (migración `0025`), `cintas.py` y las rutas `GET`, `POST` y `DELETE /jury-room/account/ribbons/{tema}`. La web pregunta primero si el lector las tiene (`ribbons` en `/jury-room/me`); con uno anterior, la cinta vive en el navegador y nada se rompe. Guardar una cinta no vacía el caché de lecturas, y tiene su propio cupo para no gastar el del foro.
 
 **Para las misiones (Esculpir):** `cintas.complete_count(conn, member_id)`, o en SQL `SELECT count(*) FROM fan_ribbons WHERE member_id = … AND complete`. `complete` dice que la cinta traía a todos los que competían al guardarla.
 

@@ -1,5 +1,7 @@
 # The Archive (El Archivo): las votaciones pasadas
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 Punto 44 de la revisión de la alpha (21 de diciembre de 2026): una consulta histórica de todas las votaciones previas.
 
 La página es `/{idioma}/archive`. Se llama **The Archive** (El Archivo) por decisión de Juan, el mismo día. En japonés, coreano, portugués y alemán es アーカイブ, 아카이브, O Arquivo y Das Archiv: **borradores**, falta el oído de alguien nativo. Se llega desde el pie de todas las páginas y desde cada ranking.

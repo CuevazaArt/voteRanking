@@ -1,5 +1,7 @@
 # Contacto
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 El formulario de contacto de voteRanking: una página en vez de un correo público. Quien escribe recibe un **folio en pantalla** y el mensaje queda guardado para que lo lea el admin. Construido en diciembre de 2026. **No envía ningún correo**: la respuesta automática llegará cuando el proyecto tenga dominio y un servicio de envío, dos decisiones de Juan que siguen pendientes.
 
 Juan lo pidió el 15 de diciembre de 2026: "un formulario suficientemente cauteloso para desinsentivar el spam, bromistas, otros que no tengan intereses o motivos legitimo, debe ser real y valido". Eligió arrancar ya con el folio en pantalla y, sobre el alcance, dijo: "el formulario como tal dejalo solamente suficiente". Por eso es un solo paso, sin cuentas, sin wallet y sin piezas nuevas.
@@ -29,7 +31,7 @@ Todo vive en el servidor (`indexer/voteranking_indexer/contact.py`), sin captcha
 | **Detalle mínimo** | Motivo obligatorio, nombre de 2 a 80 caracteres, correo con forma de correo, mensaje con al menos 40 caracteres de detalle (el japonés, el coreano y el chino cuentan más por carácter) y máximo 4,000. |
 | **Casilla de confirmación** | Sin marcarla no se envía. |
 | **Duplicados** | Un mensaje idéntico a otro de las últimas 24 horas no se guarda dos veces. |
-| **Mismo sitio** | El envío solo se acepta desde las páginas de voteRanking (el puente `app/api/foro` ya lo exigía para el foro). |
+| **Mismo sitio** | El envío solo se acepta desde las páginas de voteRanking (el puente `app/api/forum` ya lo exigía para el foro). |
 
 Todos los números son provisionales, como el resto del paradigma: están en `ContactRules` y se ajustan con la experiencia.
 
@@ -61,7 +63,7 @@ ORDER BY created_at DESC;
 
 ## 5. Dónde vive cada cosa
 
-- Servidor: `indexer/voteranking_indexer/contact.py` y las rutas `/foro/contacto...` en `api.py`. Viven bajo `/foro` para usar el puente que ya existe, sin piezas nuevas.
+- Servidor: `indexer/voteranking_indexer/contact.py` y las rutas `/jury-room/contact...` en `api.py`. Viven bajo `/jury-room` para usar el puente que ya existe, sin piezas nuevas.
 - Web: `/contacto` (`components/ContactForm.tsx`), `/contacto/bandeja` (`components/ContactInbox.tsx`), el enlace del pie y la lógica en `lib/contacto.ts`.
 - Textos: sección `contacto` de cada diccionario (`frontend/lib/i18n/`). Las traducciones son borradores, como las demás.
 - Pruebas: `indexer/tests/test_contacto.py` y `frontend/lib/contacto.test.ts`.

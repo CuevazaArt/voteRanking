@@ -1,4 +1,4 @@
-# Datos en red: cómo guarda voteRanking los votos y los rankings
+# Datos en red: cómo guarda voteRanking los votos y los temas
 
 > Hito 1 de [PLAN_ALPHA.md](PLAN_ALPHA.md). Escrito el 13 de diciembre de 2026.
 >
@@ -11,14 +11,14 @@ La base de datos (PostgreSQL, en Neon) tiene tres capas:
 | Capa | Qué guarda | ¿Se puede cambiar? |
 |---|---|---|
 | **Bitácora de la cadena** | Cada pago de voto, tal como se leyó de XRPL | Nunca. Solo se agregan filas; la base rechaza editar o borrar. |
-| **Catálogo** | La red de nodos y relaciones, los rankings, sus miembros y sus temporadas | Sí, con historia. Hoy lo carga el equipo; después, el foro. |
+| **Catálogo** | La red de nodos y relaciones, los temas, sus miembros y sus temporadas | Sí, con historia. Hoy lo carga el equipo; después, el foro. |
 | **Lo calculado** | Qué votos cuentan, posiciones, historia de posiciones y fotos de temporada | Se borra y se recalcula cuando haga falta. |
 
 La cadena es la fuente de verdad de los votos. El catálogo es la fuente de verdad de **qué se puede votar**. Lo calculado sale de aplicar las reglas a esas dos cosas, y siempre da el mismo resultado.
 
 ## 2. La red
 
-- **Nodos:** cualquier cosa con nombre. Cada nodo tiene un tipo: comunidad (la galaxia), categoría, clase, tipo, cohorte, candidato, dimensión o región. Se pueden crear tipos nuevos sin tocar las tablas.
+- **Nodos:** cualquier cosa con nombre. Cada nodo tiene un tipo: galaxia, categoría, clase, tipo, cohorte, candidato, dimensión o región. Se pueden crear tipos nuevos sin tocar las tablas.
 - **Relaciones:** flechas con tipo entre dos nodos: "pertenece a" y "está relacionado con". También se pueden crear tipos nuevos.
 - **Es una red, no un árbol:** un nodo puede colgar de varios padres. Zatanna pertenece a "magos" y también a "cómics".
 - **Una clase agrupa solo por naturaleza** (Planetas, Lenguajes de sistemas). Lo que agrupa por época o por ronda, como los lenguajes veteranos, es una **cohorte**: existe por dentro (`node_kinds.internal`) y no se le enseña al fan. Decidido por Juan el 24 de diciembre de 2026.
@@ -28,13 +28,13 @@ La cadena es la fuente de verdad de los votos. El catálogo es la fuente de verd
 
 El bosque (rubro, árboles, ramas, hojas) es una forma de usar esta red, no la única.
 
-## 3. Los rankings
+## 3. Los temas
 
-- Cada ranking (un tema) **cuelga de una categoría**, y tiene su **lista de miembros**: los nodos que compiten en él, cada uno con su fecha de entrada.
+- Cada tema **cuelga de una categoría**, y tiene su **lista de miembros**: los nodos que compiten en él, cada uno con su fecha de entrada.
 - **La regla de la categoría** la exigen el formulario del equipo, el revisor de catálogos (`check`) y la base (migración 0034). De qué clases de nodo puede colgar un tema lo dice una sola columna, `node_kinds.holds_topics`: sumar otra capa más adelante es cambiar una fila (y `postulado.TOPIC_KINDS`). La única excepción es el Gran Ranking, que ordena a las categorías mismas y solo las acepta a ellas. Decidido por Juan el 24 de diciembre de 2026: "si que lo exija pero dejalo preparado para aportar mas y pueda escalar la plataforma".
-- **Solo cuenta lo que está en el catálogo.** Un voto por un ranking o un candidato que no pasó por postulación y curación se guarda en la bitácora, pero no cuenta. Esto sigue el ciclo decidido el 13 de diciembre (postular y curar en el foro, votar en la cadena) y reemplaza la regla del prototipo, donde cualquier nombre escrito en un memo se volvía candidato.
-- **Dimensiones como rankings hermanos.** El ranking general "mejor piloto de la historia" puede tener hermanos: "más veloz" (dimensión velocidad) y "más constante" (dimensión constancia). Cada hermano es un ranking completo, con sus propios votos, temporadas e historia, y se vota con el mismo memo de siempre. El general **no** se calcula a partir de sus dimensiones: es su propia votación. Cómo mezclar posiciones generales y por dimensión en una sola vista queda para el explorador.
-- **Etapa del ranking:** postulación, curado, votación, consolidado o archivado. Hoy es una etiqueta informativa; lo que de verdad abre y cierra la votación son las temporadas.
+- **Solo cuenta lo que está en el catálogo.** Un voto por un tema o un candidato que no pasó por propuesta y curación se guarda en la bitácora, pero no cuenta. Esto sigue el ciclo decidido el 13 de diciembre (proponer y curar en el foro, votar en la cadena) y reemplaza la regla del prototipo, donde cualquier nombre escrito en un memo se volvía candidato.
+- **Dimensiones como temas hermanos.** El tema principal "mejor piloto de la historia" puede tener hermanos: "más veloz" (dimensión velocidad) y "más constante" (dimensión constancia). Cada hermano es un tema completo, con sus propios votos, temporadas e historia, y se vota con el mismo memo de siempre. El principal **no** se calcula a partir de sus dimensiones: es su propia votación. Cómo mezclar posiciones generales y por dimensión en una sola vista queda para el explorador.
+- **Etapa del tema:** propuesta, curado, votación, consolidado o archivado. Hoy es una etiqueta informativa; lo que de verdad abre y cierra la votación son las temporadas.
 - **Rondas de miembros nuevos:** cada ronda queda registrada, con espacio para guardar la huella de la lista final si se decide publicarla en XRPL.
 
 Mientras no exista el foro, el catálogo se carga desde un archivo. El lector trae uno de ejemplo (`indexer/voteranking_indexer/catalogo_ejemplo.json`) con magos, kaiju y pilotos. Es solo para probar en local: en Render va apagado (`VR_SEED_EXAMPLE` en `0`).
@@ -47,23 +47,23 @@ Todas las horas son las de la cadena (cuando XRPL cerró el pago), nunca las del
 
 Un pago con memo de voto cuenta si se cumplen las tres:
 
-1. El ranking existe en el catálogo y no estaba archivado a esa hora.
-2. Hay una temporada de ese ranking abierta a esa hora.
-3. El candidato ya era miembro del ranking a esa hora.
+1. El tema existe en el catálogo y no estaba archivado a esa hora.
+2. Hay una temporada de ese tema abierta a esa hora.
+3. El candidato ya era miembro del tema a esa hora.
 
-Si no, se guarda con el motivo: ranking desconocido, ranking archivado (desde el instante en que se archivó, `archived_at`; los votos de antes siguen contando), sin temporada, candidato desconocido, aún no era miembro, candidato retirado (un miembro retirado deja la tabla de la temporada en el momento en que se retira; sus votos siguen en la cadena), pago insuficiente, pidió mover el voto a donde ya estaba, pidió moverlo antes de tiempo, o el pago falló en la red.
+Si no, se guarda con el motivo: tema desconocido, tema archivado (desde el instante en que se archivó, `archived_at`; los votos de antes siguen contando), sin temporada, candidato desconocido, aún no era miembro, candidato retirado (un miembro retirado deja la tabla de la temporada en el momento en que se retira; sus votos siguen en la cadena), pago insuficiente, pidió mover el voto a donde ya estaba, pidió moverlo antes de tiempo, o el pago falló en la red.
 
 **Pagos que fallaron en la red.** Un pago puede quedar registrado en el ledger con un resultado distinto de éxito (en XRPL, los códigos `tec*`, por ejemplo por falta de fondos): la red cobra la comisión, pero el pago no entrega nada. Si lleva un memo de voto válido, el lector lo guarda en la bitácora con su resultado (`tx_result`) y monto 0, y le da el veredicto *rechazado* con el motivo `payment_failed` ("el pago falló en la red"). No cuenta, no gasta el voto gratis y no se devuelve nada. Así la web siempre recibe una respuesta. Decidido por el dueño el 15 de diciembre de 2026.
 
-**Votos al ranking que agrupa por región.** Un ranking que agrupa a sus hermanos por región ([REGIONES.md](REGIONES.md)) no recibe votos: suma los de sus hermanos. Un pago de voto dirigido a él queda en la bitácora con el veredicto *rechazado* y el motivo `grouping_ranking`. No cuenta ni gasta el voto gratis, y la web le dice al fan que se vota en el ranking de cada región. Aceptado por el dueño el 16 de diciembre de 2026.
+**Votos al tema que agrupa por región.** Un tema que agrupa a sus hermanos por región ([REGIONES.md](REGIONES.md)) no recibe votos: suma los de sus hermanos. Un pago de voto dirigido a él queda en la bitácora con el veredicto *rechazado* y el motivo `grouping_ranking`. No cuenta ni gasta el voto gratis, y la web le dice al fan que se vota en el tema de cada región. Aceptado por el dueño el 16 de diciembre de 2026.
 
 ### 4.2 El voto gratis y los pagados
 
-- El **primer voto** de una wallet en una temporada de un ranking es su **voto gratis**.
+- El **primer voto** de una wallet en una temporada de un tema es su **voto gratis**.
 - Los siguientes son **pagados**. El voto número *n* cuesta `unidad × (n-1)²`: con unidad 1000, el segundo cuesta 1000 drops, el tercero 4000, el cuarto 9000. Si el pago no alcanza, no cuenta.
-- **Freno por candidato** (aprobado por Juan el 19 de diciembre de 2026, migración 0016): además, el siguiente voto pagado a un candidato cuesta `unidad × (1 + P/k)²`, donde *P* son los votos pagados que ese candidato ya juntó en la temporada, vengan de la wallet que vengan, y *k* es la escala de la temporada (50 por omisión, `VR_PRICE_SCALE`; empezó en 10 y Juan lo dejó en 50 el 24 de diciembre de 2026, a revisar si se nota abuso). Se cobra **el más caro** de los dos precios. Con k = 50: P = 0 cuesta 1 unidad, 10 cuesta 1.44, 50 cuesta 4, 100 cuesta 9 y 200 cuesta 25; cien votos pagados a un candidato desde cien wallets cuestan unas 430 unidades (con k = 10 eran unas 4,400, y sin freno, 100). La temporada que ya estaba abierta pasó de 10 a 50 con la migración 0032, como excepción única a la regla de que una temporada abierta no cambia. Si dos fans pagan a la vez el mismo precio, el margen de la temporada (2 votos por omisión, `VR_PRICE_GRACE`) deja contar al segundo. La web pide a `/rankings/…/wallet/…` el precio de cada candidato (`next_cost_by_candidate`).
+- **Freno por candidato** (aprobado por Juan el 19 de diciembre de 2026, migración 0016): además, el siguiente voto pagado a un candidato cuesta `unidad × (1 + P/k)²`, donde *P* son los votos pagados que ese candidato ya juntó en la temporada, vengan de la wallet que vengan, y *k* es la escala de la temporada (50 por omisión, `VR_PRICE_SCALE`; empezó en 10 y Juan lo dejó en 50 el 24 de diciembre de 2026, a revisar si se nota abuso). Se cobra **el más caro** de los dos precios. Con k = 50: P = 0 cuesta 1 unidad, 10 cuesta 1.44, 50 cuesta 4, 100 cuesta 9 y 200 cuesta 25; cien votos pagados a un candidato desde cien wallets cuestan unas 430 unidades (con k = 10 eran unas 4,400, y sin freno, 100). La temporada que ya estaba abierta pasó de 10 a 50 con la migración 0032, como excepción única a la regla de que una temporada abierta no cambia. Si dos fans pagan a la vez el mismo precio, el margen de la temporada (2 votos por omisión, `VR_PRICE_GRACE`) deja contar al segundo. La web pide a `/topics/…/wallet/…` el precio de cada candidato (`next_cost_by_candidate`).
 - Los votos pagados **se quedan** en su candidato toda la temporada.
-- Hay un **tope de 10 votos pagados** por wallet en cada temporada de un ranking (`VR_MAX_PAID_VOTES`). El voto gratis va aparte. Un pago más allá del tope no cuenta, aunque pague de más. Juan eligió esta propuesta, la "media", el 13 de diciembre de 2026: el precio sube con cada voto y el dinero pesa con límite.
+- Hay un **tope de 10 votos pagados** por wallet en cada temporada de un tema (`VR_MAX_PAID_VOTES`). El voto gratis va aparte. Un pago más allá del tope no cuenta, aunque pague de más. Juan eligió esta propuesta, la "media", el 13 de diciembre de 2026: el precio sube con cada voto y el dinero pesa con límite.
 
 > **Ejemplo.** Ana vota por Merlín: gratis. Vuelve a votar por Merlín pagando 500 drops: no alcanza, no cuenta. Paga 1000: cuenta. Merlín tiene 2 votos de Ana y su siguiente voto costaría 4000.
 
@@ -72,7 +72,7 @@ Si no, se guarda con el motivo: ranking desconocido, ranking archivado (desde el
 - Hay que **pedirlo en el memo** (con `"a": "m"`). Un segundo voto sin esa marca siempre es un voto pagado, aunque sea por otro candidato. Así nadie mueve su voto por accidente.
 - El voto movido **vale lo mismo**: el candidato anterior baja exactamente lo que el nuevo sube.
 - El voto anterior **no se borra**: deja de estar vigente y queda en la historia, con la referencia al voto que lo reemplazó.
-- Entre un cambio y el siguiente hay un **tiempo de espera**, que corre desde la última vez que el voto se colocó. Hoy son **7 días, provisional** (`VR_MOVE_COOLDOWN_SECONDS`, ver 4.8); se ajustará con la experiencia. Cada ranking puede tener la suya.
+- Entre un cambio y el siguiente hay un **tiempo de espera**, que corre desde la última vez que el voto se colocó. Hoy son **7 días, provisional** (`VR_MOVE_COOLDOWN_SECONDS`, ver 4.8); se ajustará con la experiencia. Cada tema puede tener la suya.
 - Mover el voto gratis no afecta a los pagados ni abarata el siguiente.
 - La base misma garantiza que una wallet tenga **un solo voto gratis vigente** por temporada, aunque el código fallara.
 
@@ -86,7 +86,7 @@ Si no, se guarda con el motivo: ranking desconocido, ranking archivado (desde el
 
 ### 4.4 Temporadas: hoy contra histórico
 
-- Cada ranking tiene sus temporadas, que no se pueden encimar. Una temporada puede quedar **abierta, sin fecha de fin**. El catálogo de ejemplo sigue el paradigma provisional (4.8): temporadas trimestrales desde el 1 de diciembre de 2026.
+- Cada tema tiene sus temporadas, que no se pueden encimar. Una temporada puede quedar **abierta, sin fecha de fin**. El catálogo de ejemplo sigue el paradigma provisional (4.8): temporadas trimestrales desde el 1 de diciembre de 2026.
 - En cada temporada nueva **el voto gratis se renueva y el costo vuelve a empezar**.
 - Cada temporada **guarda sus reglas** (unidad del precio, espera y tope de pagados) cuando empieza, y no cambian después (4.9).
 - Fuera de temporada no se puede votar.
@@ -97,7 +97,7 @@ Si no, se guarda con el motivo: ranking desconocido, ranking archivado (desde el
 
 ### 4.5 Empates y miembros nuevos
 
-- Un empate lo gana **quien entró antes** al ranking; si entraron juntos, quien recibió antes su primer voto de la temporada.
+- Un empate lo gana **quien entró antes** al tema; si entraron juntos, quien recibió antes su primer voto de la temporada.
 - Un **miembro nuevo entra desde abajo**: sin votos, y por la regla de empates queda detrás de todos los que ya estaban con cero. Su historia empieza el día que entra; un voto por él anterior a esa fecha no cuenta.
 
 ### 4.6 Historia de posiciones
@@ -123,46 +123,46 @@ Juan pidió un paradigma inicial que se ajuste con la experiencia. Estos valores
 
 | Ajuste | Valor provisional | Dónde se cambia |
 |---|---|---|
-| Duración de una temporada | 3 meses (temporada 1: del 1 de diciembre de 2026 al 28 de febrero de 2027) | `SEASON_MONTHS`, o `season_plan` de cada ranking en el catálogo |
+| Duración de una temporada | 3 meses (temporada 1: del 1 de diciembre de 2026 al 28 de febrero de 2027) | `SEASON_MONTHS`, o `season_plan` de cada tema en el catálogo |
 | Espera para mover el voto gratis | 7 días | `VR_MOVE_COOLDOWN_SECONDS` (604800) |
-| Rondas de miembros nuevos | una al inicio de cada temporada, con 2 semanas para postular | `NEW_MEMBER_ROUND_DAYS`; las rondas se operan en el hito del foro |
-| Fórmula del costo | elegida por Juan (propuesta "media"): `unidad × (n-1)²`, con tope de 10 votos pagados por wallet, ranking y temporada. La unidad sigue provisional: 1000 drops. Desde el 19 de diciembre de 2026, el más caro entre eso y el freno por candidato `unidad × (1 + P/k)²`; k = 50, elegido por Juan el 24 de diciembre de 2026 (antes 10), a revisar si se nota abuso | `cost.py`, `VR_COST_UNIT_DROPS`, `VR_MAX_PAID_VOTES`, `VR_PRICE_SCALE`, `VR_PRICE_GRACE` |
+| Rondas de miembros nuevos | una al inicio de cada temporada, con 2 semanas para proponer | `NEW_MEMBER_ROUND_DAYS`; las rondas se operan en el hito del foro |
+| Fórmula del costo | elegida por Juan (propuesta "media"): `unidad × (n-1)²`, con tope de 10 votos pagados por wallet, tema y temporada. La unidad sigue provisional: 1000 drops. Desde el 19 de diciembre de 2026, el más caro entre eso y el freno por candidato `unidad × (1 + P/k)²`; k = 50, elegido por Juan el 24 de diciembre de 2026 (antes 10), a revisar si se nota abuso | `cost.py`, `VR_COST_UNIT_DROPS`, `VR_MAX_PAID_VOTES`, `VR_PRICE_SCALE`, `VR_PRICE_GRACE` |
 
 Las variables de entorno de esta tabla (`VR_MOVE_COOLDOWN_SECONDS`, `VR_COST_UNIT_DROPS`, `VR_MAX_PAID_VOTES`) solo deciden las reglas de las temporadas que **se abran** desde que cambian; las ya abiertas conservan las suyas (4.9).
 
-En el catálogo, un ranking puede pedir `"season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"}` y el lector crea las temporadas trimestrales seguidas (4 por defecto, `count` lo cambia). Una temporada abierta que ya exista recibe su fecha de fin sin duplicarse. Las temporadas empiezan siempre el día 1 a medianoche UTC.
+En el catálogo, un tema puede pedir `"season_plan": {"first_starts_at": "2026-12-01T00:00:00Z"}` y el lector crea las temporadas trimestrales seguidas (4 por defecto, `count` lo cambia). Una temporada abierta que ya exista recibe su fecha de fin sin duplicarse. Las temporadas empiezan siempre el día 1 a medianoche UTC.
 
 ### 4.9 Reglas fijas por temporada
 
 Decidido por el fundador el 15 de diciembre de 2026: las reglas con números (unidad del precio, espera para mover el voto gratis y tope de votos pagados) quedan **fijas en cada temporada**.
 
-- Una temporada guarda sus reglas **cuando empieza**: al arrancar el lector, si ya empezó, o con el primer voto que cae en ella. Toma las propias del ranking, si el catálogo le pone `cost_unit` o `move_cooldown_seconds`, y si no, las de las variables de entorno en ese momento. El tope de pagados sale siempre del entorno.
+- Una temporada guarda sus reglas **cuando empieza**: al arrancar el lector, si ya empezó, o con el primer voto que cae en ella. Toma las propias del tema, si el catálogo le pone `cost_unit` o `move_cooldown_seconds`, y si no, las de las variables de entorno en ese momento. El tope de pagados sale siempre del entorno.
 - Una vez guardadas **no se cambian**: la base no lo permite. Cada voto se juzga con las reglas de su temporada.
-- Cambiar una variable de entorno, o las reglas propias de un ranking en el catálogo, solo afecta a las temporadas que se abran después. `rebuild` no borra las reglas guardadas, así que **no cambia los veredictos ni las posiciones** de una temporada ya abierta o cerrada.
+- Cambiar una variable de entorno, o las reglas propias de un tema en el catálogo, solo afecta a las temporadas que se abran después. `rebuild` no borra las reglas guardadas, así que **no cambia los veredictos ni las posiciones** de una temporada ya abierta o cerrada.
 - Las temporadas que ya existían al llegar este cambio (migración `0010`) tomaron las reglas del entorno al primer arranque del lector; las que todavía no empezaban las toman al abrirse.
 
 > **Ejemplo.** La temporada 1 se abrió con unidad 1000 y tope de 2 pagados; el tercer voto pagado de Ana no contó. Después se sube el tope a 10 y la unidad a 5000, y se reconstruye. El voto de Ana sigue sin contar y la foto de la temporada 1 da la misma huella. La temporada 3, que se abre después del cambio, cobra 5000 por el segundo voto.
 
 ## 5. Qué ofrece la API
 
-Además de lo que ya había (`/health`, `/config`, `/rankings`, `/timeline`):
+Además de lo que ya había (`/health`, `/config`, `/topics`, `/timeline`):
 
 | Dirección | Qué da |
 |---|---|
-| `/rankings/{comunidad}/{ranking}` | Posiciones de hoy. Con `?view=alltime`, el histórico. Con `?season=1`, una temporada pasada. |
-| `/rankings/{comunidad}/{ranking}/info` | Ficha: etapa, dimensiones hermanas, temporadas y huellas de sus fotos. Cada temporada trae `rules`, las reglas que guardó al abrirse (vacío si aún no abre); las reglas de arriba son las de la temporada que corre. |
-| `/rankings/{comunidad}/{ranking}/history` | Historia de posiciones de una temporada. |
-| `/rankings/{comunidad}/{ranking}/wallet/{wallet}` | Cuántos votos lleva esa wallet, cuántos pagados de su tope, cuánto cuesta el siguiente, dónde está cada voto vigente, dónde está su voto gratis y desde cuándo puede moverlo. |
+| `/topics/{tema}` | Posiciones de hoy. Con `?view=alltime`, el histórico. Con `?season=1`, una temporada pasada. |
+| `/topics/{tema}/info` | Datos del tema: etapa, dimensiones hermanas, temporadas y huellas de sus fotos. Cada temporada trae `rules`, las reglas que guardó al abrirse (vacío si aún no abre); las reglas de arriba son las de la temporada que corre. |
+| `/topics/{tema}/history` | Historia de posiciones de una temporada. |
+| `/topics/{tema}/wallet/{wallet}` | Cuántos votos lleva esa wallet, cuántos pagados de su tope, cuánto cuesta el siguiente, dónde está cada voto vigente, dónde está su voto gratis y desde cuándo puede moverlo. |
 | `/votes/{cadena}/{tx}` | El veredicto de un pago de voto: si contó, de qué tipo fue, de dónde se movió y cómo quedó su candidato; o por qué no contó. `found: false` mientras el lector no lo lee, con `read_until`: hasta qué ledger lleva leído. La web lo usa para confirmar el voto recién firmado. |
-| `/past-votes` | Los resultados finales de todas las temporadas cerradas y los rankings archivados. Acepta `?period=2026-12-01` (el día en que empezó), `community`, `ranking`, `limit` y `offset`. Ver [HISTORICO.md](HISTORICO.md). |
-| `/network` | La red completa: nodos, rankings y relaciones vigentes. |
-| `/rankings/{comunidad}/{ranking}/radar` | El ranking y sus dimensiones hermanas lado a lado: qué parte de los votos de cada eje tiene cada candidato. Acepta `?view=alltime`. |
-| `/everyone` | Todos los candidatos de los rankings principales con sus votos vigentes, para la cinta de todos ([CINTA_DE_TODOS.md](CINTA_DE_TODOS.md)). |
-| `/search?q=` | Buscador de rankings, candidatos y nodos. No distingue acentos ni mayúsculas; primero lo que empieza con lo escrito. Con `&ids=node:12,ranking:3` suma la ficha de lo que la web ya encontró en otro idioma o con un error de dedo ([BUSQUEDA.md](BUSQUEDA.md)). |
-| `/trends?days=7` | Tendencias de la portada, ordenadas por su puntaje (votos y fans recientes que se enfrían, cambio de líder, rankings nuevos), con su podio y quién subió más en esos días. Ver [PORTADA.md](PORTADA.md). |
-| `/home` | La portada: el ranking general de temas, cada tema con su ranking más votado y su líder, y el pulso de los últimos votos. Un tema que se despide trae `leaves_at`; los que salieron hace poco vienen en `departed`. |
+| `/past-votes` | Los resultados finales de todas las temporadas cerradas y los temas archivados. Acepta `?period=2026-12-01` (el día en que empezó), `galaxy`, `topic`, `limit` y `offset`. Ver [HISTORICO.md](HISTORICO.md). |
+| `/network` | La red completa: nodos, temas y relaciones vigentes. |
+| `/topics/{tema}/radar` | El tema y sus dimensiones hermanas lado a lado: qué parte de los votos de cada eje tiene cada candidato. Acepta `?view=alltime`. |
+| `/everyone` | Todos los candidatos de los temas principales con sus votos vigentes, para la cinta de todos ([CINTA_DE_TODOS.md](CINTA_DE_TODOS.md)). |
+| `/search?q=` | Buscador de temas, candidatos y nodos. No distingue acentos ni mayúsculas; primero lo que empieza con lo escrito. Con `&ids=node:12,ranking:3` suma la ficha de lo que la web ya encontró en otro idioma o con un error de dedo ([BUSQUEDA.md](BUSQUEDA.md)). |
+| `/trends?days=7` | Tendencias de la portada, ordenadas por su puntaje (votos y fans recientes que se enfrían, cambio de líder, temas nuevos), con su podio y quién subió más en esos días. Ver [PORTADA.md](PORTADA.md). |
+| `/home` | La portada: el Gran Ranking, cada categoría con su tema más votado y su líder, y el pulso de los últimos votos. Una categoría que se despide trae `leaves_at`; los que salieron hace poco vienen en `departed`. |
 
-El explorador de la web (portada, buscador, páginas de ranking y [La Galaxia](GALAXIA.md)) usa todo esto. Mientras no haya lector encendido, la web muestra datos de demostración y lo avisa.
+El explorador de la web (portada, buscador, páginas de tema y [La Galaxia](GALAXIA.md)) usa todo esto. Mientras no haya lector encendido, la web muestra datos de demostración y lo avisa.
 
 ## 6. Cuidado con las horas gratis de Neon
 

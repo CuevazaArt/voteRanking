@@ -1,5 +1,7 @@
 # El reporte de un toque
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 > **BORRADOR.** Apagado hasta que un abogado revise qué se guarda y por cuánto tiempo. Se enciende con `VR_REPORTE_RAPIDO=1` en Render.
 
 Pedido por Juan el 21 de diciembre de 2026 (punto 29 de la revisión de la alpha): un botón de reporte ágil, sin respuesta al usuario, con registro de origen y asociados, como indicador rápido. Sobre el origen eligió **"Huella diaria"**.
@@ -53,7 +55,7 @@ Se borra solo: con cada reporte, al abrir la vista del equipo y cada hora aunque
 
 ## 3. Qué ve el equipo
 
-En **Moderación → Señales rápidas** (`/forum/moderation`), solo moderadores y admin. Lo más reportado de las últimas 24 horas va primero. De cada cosa:
+En **Moderación → Señales rápidas** (`/jury-room/moderation`), solo moderadores y admin. Lo más reportado de las últimas 24 horas va primero. De cada cosa:
 
 - cuántas personas, cuántas en las últimas 24 horas y en la última hora, y cuántas sin cuenta;
 - quién es el autor (en un candidato, quien lo postuló), y si otras cosas suyas también tienen señales;
@@ -83,7 +85,7 @@ Las imágenes están apagadas (`IMAGENES.md`). Cuando se enciendan, cada fan art
 
 ## 7. Dónde vive cada cosa
 
-- Servidor: `quick_reports.py`, `huella.py`, `housekeeping.py`; rutas `/foro/senales` y `/foro/moderacion/senales` en `api.py`.
-- Web: `components/BotonDeReporte.tsx`, `components/Senales.tsx`, `lib/reporte.ts`. El servidor dice en `/foro/yo` si está encendido y la web enseña el botón sola.
+- Servidor: `quick_reports.py`, `huella.py`, `housekeeping.py`; rutas `/jury-room/quick-reports` y `/jury-room/moderation/signals` en `api.py`.
+- Web: `components/BotonDeReporte.tsx`, `components/Senales.tsx`, `lib/reporte.ts`. El servidor dice en `/jury-room/me` si está encendido y la web enseña el botón sola.
 - Textos: `reporte` y `moderacion.senales` en cada diccionario. Las traducciones son borradores.
 - Pruebas: `indexer/tests/test_reporte_rapido.py`, `indexer/tests/test_huella.py`, `frontend/lib/reporte.test.ts`, `frontend/navegador/reporte.test.ts`.

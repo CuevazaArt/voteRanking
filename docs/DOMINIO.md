@@ -43,7 +43,7 @@ Si algo falla antes del paso 8, la dirección vieja sigue funcionando igual. Si 
 
 ## La dirección vieja
 
-- La redirección conserva la ruta y lo que lleve detrás: `/en/r/...` abre la misma página en el dominio nuevo. Hay que comprobarlo con un enlace largo al encenderla. Si el panel no deja redirigir la dirección de Vercel, se hace en `next.config.mjs` con una regla para ese dominio.
+- La redirección conserva la ruta y lo que lleve detrás: `/en/topic/...` abre la misma página en el dominio nuevo. Hay que comprobarlo con un enlace largo al encenderla. Si el panel no deja redirigir la dirección de Vercel, se hace en `next.config.mjs` con una regla para ese dominio.
 - Las vistas previas de los PR tienen otras direcciones y no se redirigen.
 - Quien esté a media firma cuando se encienda tendrá que empezar de nuevo.
 - Una semana después, sin problemas: pasarla a permanente (308), quitar la dirección vieja de Xaman y dejar solo `voteranking.app` en la lista del lector.

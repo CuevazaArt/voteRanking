@@ -1,5 +1,7 @@
 # Registro de defectos
 
+> **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
+
 Salió de la revisión del sitio publicado del 16 de diciembre de 2026 (main en `c6e8115`): enlace por enlace, formulario por formulario y botón por botón, en escritorio (1440 px) y en teléfono (500 px), con la wallet de práctica. Sirve para atacarlos en orden.
 
 Cómo leerlo:

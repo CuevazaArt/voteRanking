@@ -6,7 +6,7 @@ Dos catálogos precurados por el staff para arrancar la alpha con temas sin prot
 
 Los archivos viven dentro del lector, en `indexer/voteranking_indexer/fundacion/`, porque Render solo publica la carpeta `indexer`. **Una base vacía se llena sola:** al arrancar, el lector carga ahí el Gran Ranking (`gran-ranking.json`), los dos catálogos y sus traducciones (`catalog.found`). Si la base ya tiene algo, no toca nada.
 
-| Catálogo | Archivo | Para quién | Comunidades | Rankings | Postulados |
+| Catálogo | Archivo | Para quién | Galaxias | Temas | Candidatos |
 |---|---|---|---|---|---|
 | Cripto y código | `fundacion/cripto-y-codigo.json` | Programadores, desarrolladores y la comunidad cripto | lenguajes, oficio-dev, ideas-de-cadena, historia-de-la-computacion | 20 | 116 |
 | Opinión general | `fundacion/opinion-general.json` | Todo público | ciencia, naturaleza, sabores, formas-y-colores, cultura-clasica, vida-cotidiana | 22 | 160 |
@@ -31,7 +31,7 @@ Los archivos viven dentro del lector, en `indexer/voteranking_indexer/fundacion/
 
 ## 3. Avisos para el staff
 
-Un postulado con avisos queda en `borrador` hasta que el staff los resuelva.
+Un candidato con avisos queda en `borrador` hasta que el staff los resuelva.
 
 | Aviso | Cuántos | Qué revisar |
 |---|---|---|
@@ -42,18 +42,18 @@ Un postulado con avisos queda en `borrador` hasta que el staff los resuelva.
 
 ## 4. Cómo se relacionan con el ciclo del foro
 
-[FORO_Y_CICLO.md](FORO_Y_CICLO.md) dice que la primera ronda de cada ranking es la **ronda fundadora**: 14 días para nominar y 7 para curar. En un ranking de catálogo esa ronda ya la hizo el staff:
+[FORO_Y_CICLO.md](FORO_Y_CICLO.md) dice que la primera ronda de cada tema es la **ronda fundadora**: 14 días para proponer y 7 para curar. En un tema de catálogo esa ronda ya la hizo el staff:
 
 - La lista viene curada: no hay deliberación ni prevoto (palabras de Juan).
-- Cada ranking llega con `"status": "voting"` y la marca `ronda_fundadora` (origen `catalogo-precurado`, curada por el staff, sin deliberación, 0 votos iniciales).
+- Cada tema llega con `"status": "voting"` y la marca `ronda_fundadora` (origen `catalogo-precurado`, curada por el staff, sin deliberación, 0 votos iniciales).
 - Todos los candidatos entran al empezar la temporada 1 (1 de diciembre de 2026) y empiezan en 0 votos.
-- Desde la temporada 2, cada ranking abre sus rondas de miembros nuevos como cualquier otro: la comunidad nomina y cura, y por ahora el staff tiene la última palabra.
+- Desde la temporada 2, cada tema abre sus rondas de miembros nuevos como cualquier otro: la comunidad propone y cura, y por ahora el staff tiene la última palabra.
 
 Hoy el cargador guarda la estructura pero no anota la ronda 1; la propuesta está en [POSTULADO_TIPO.md](POSTULADO_TIPO.md), sección 6.
 
 ## 5. Formato y comandos
 
-Cada archivo es un catálogo normal de `catalog.load` (`node_kinds`, `edge_types`, `nodes`, `edges`, `topics`) con claves extra: `presentacion` (preset de animación y timbre de cada ranking, que se guarda con historia en `topic_presentations`), y `_catalogo` (nombre y versión) y `ronda_fundadora`, que el cargador hoy ignora. El postulado va en `attrs.postulado` de cada nodo y al cargarse pasa a `candidate_cards`, con historia ([POSTULADO_TIPO.md](POSTULADO_TIPO.md)).
+Cada archivo es un catálogo normal de `catalog.load` (`node_kinds`, `edge_types`, `nodes`, `edges`, `topics`) con claves extra: `presentacion` (preset de animación y timbre de cada tema, que se guarda con historia en `topic_presentations`), y `_catalogo` (nombre y versión) y `ronda_fundadora`, que el cargador hoy ignora. El candidato va en `attrs.postulado` de cada nodo y al cargarse pasa a `candidate_cards`, con historia ([POSTULADO_TIPO.md](POSTULADO_TIPO.md)).
 
 ```
 cd indexer
@@ -64,24 +64,24 @@ python -m voteranking_indexer traducciones cargar voteranking_indexer/fundacion/
 
 Los catálogos están escritos en inglés, el idioma base del sitio (`docs/TRADUCCION.md`). Sus traducciones están en `fundacion/traducciones/`, un archivo por idioma.
 
-Las pruebas en `indexer/tests/test_catalogos.py` revisan los dos catálogos, que no choquen entre sí ni con el catálogo de ejemplo, que cada postulado tenga lugar en el glosario, y que se carguen en PostgreSQL con 0 votos.
+Las pruebas en `indexer/tests/test_catalogos.py` revisan los dos catálogos, que no choquen entre sí ni con el catálogo de ejemplo, que cada candidato tenga lugar en el glosario, y que se carguen en PostgreSQL con 0 votos.
 
 ## 6. Los textos oficiales
 
-Escritos el 14 de diciembre de 2026. En cada postulado, `"textos": "listos"` quiere decir que ya tiene título, lema y texto alternativo; el estado sigue en `borrador` hasta la revisión del staff.
+Escritos el 14 de diciembre de 2026. En cada candidato, `"textos": "listos"` quiere decir que ya tiene título, lema y texto alternativo; el estado sigue en `borrador` hasta la revisión del staff.
 
 - **Título (hasta 48 caracteres):** el nombre llano, como se busca y se dice. Casi todos los títulos de trabajo quedaron como oficiales. Cambios: "Mercurio (elemento)" y "Mercurio (planeta)", para distinguirlos como pide el reglamento; las obras musicales llevan a su autor ("Novena Sinfonía, de Beethoven"); los mecanismos de consenso llevan artículo, igual que las ideas criptográficas ("La prueba de trabajo"); y "Pagar más de comisión que de envío".
-- **Lema (hasta 140 caracteres; el más largo tiene 109):** una o dos frases originales que dicen qué es el postulado y por qué merece un voto. No cita textos ajenos ni letras de obras.
+- **Lema (hasta 140 caracteres; el más largo tiene 109):** una o dos frases originales que dicen qué es el candidato y por qué merece un voto. No cita textos ajenos ni letras de obras.
 - **Marcas:** el lema habla del carácter de la herramienta, sin lemas comerciales ni afirmaciones de afiliación. El texto alternativo describe un objeto o una escena, nunca el logotipo ni la mascota.
-- **Cultura viva:** lemas descriptivos y respetuosos, que nombran al pueblo o la tradición de origen (Ceiba, Quetzalcóatl, Nahual, Popol Vuh). El ranking se titula "¿Cuál es el ser mitológico más poderoso?", porque incluye una deidad; su slug no cambió.
-- **Ideas de cadena:** ningún lema recomienda comprar, vender ni guardar nada; el ranking de consenso pide votar por la idea, no por una red ni por una moneda.
+- **Cultura viva:** lemas descriptivos y respetuosos, que nombran al pueblo o la tradición de origen (Ceiba, Quetzalcóatl, Nahual, Popol Vuh). El tema se titula "¿Cuál es el ser mitológico más poderoso?", porque incluye una deidad; su slug no cambió.
+- **Ideas de cadena:** ningún lema recomienda comprar, vender ni guardar nada; el tema de consenso pide votar por la idea, no por una red ni por una moneda.
 - **Texto alternativo:** describe en una frase la imagen que se va a dibujar, y sirve de guía para quien la dibuje. Se ajusta cuando exista el archivo.
-- **Texto de cada ranking:** la pregunta oficial en `title` y una presentación de una o dos frases en `description`, que invita a votar.
+- **Texto de cada tema:** la pregunta oficial en `title` y una presentación de una o dos frases en `description`, que invita a votar.
 
 ## 7. Pendientes
 
-- **Revisión de los textos [Decide Juan]:** los títulos, los lemas y los textos alternativos ya están escritos (sección 6). Todos los postulados siguen en `borrador` hasta que el staff los apruebe y resuelva sus avisos.
-- **Imágenes:** cada postulado describe la imagen que necesita; todas propias o de dominio público.
+- **Revisión de los textos [Decide Juan]:** los títulos, los lemas y los textos alternativos ya están escritos (sección 6). Todos los candidatos siguen en `borrador` hasta que el staff los apruebe y resuelva sus avisos.
+- **Imágenes:** cada candidato describe la imagen que necesita; todas propias o de dominio público.
 - **Orden inicial con todo en 0 [Decide Juan]:** si todos empiezan en 0, el primero de la lista tiene ventaja. Sugiero orden al azar en cada visita, o alfabético.
 - **Catálogo de ejemplo en la alpha:** apagado. `catalogo_ejemplo.json` tiene personajes protegidos (Gandalf, Dumbledore, Godzilla…) y es solo para probar en local. Juan lo apagó en el panel de Render el 17 de diciembre de 2026, pero `render.yaml` todavía decía `VR_SEED_EXAMPLE="1"` y el 24 volvió a cargarse al cambiar ese archivo. Ahora dice `"0"` y una prueba lo cuida (`indexer/tests/test_deploy.py`).
-- **Cuál ranking estrena:** sigue abierto en el chat principal.
+- **Cuál tema estrena:** sigue abierto en el chat principal.
