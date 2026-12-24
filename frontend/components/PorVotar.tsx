@@ -24,7 +24,9 @@ export default function PorVotar({ rankings }: { rankings: RankingSummary[] }) {
               <li key={`${r.community}/${r.ranking}`}>
                 <Enlace href={destino(r)} className="next-card">
                   <span className="next-title" lang={r.lang_of?.title}>{r.title ?? pretty(r.ranking)}</span>
-                  <span className="next-why">{r.votes > 0 ? todos.comun.votos(r.votes) : t.primero}</span>
+                  <span className="next-why">
+                    {r.community_name ?? pretty(r.community)}{todos.comun.punto}{r.votes > 0 ? todos.comun.votos(r.votes) : t.primero}
+                  </span>
                 </Enlace>
               </li>
             ))}
