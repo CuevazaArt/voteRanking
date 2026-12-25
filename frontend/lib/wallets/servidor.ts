@@ -81,6 +81,8 @@ function mandar<T>(ruta: string, body: unknown): Promise<T> {
   return forumApi<T>(ruta, { method: "POST", body });
 }
 const comoXaman = (c: Creada) => ({ uuid: c.uuid, pushed: c.pushed, next: { always: c.link }, refs: { qr_png: c.qr ?? undefined } });
+/** En qué idioma lo lee la persona dentro de Xaman: el de la página. */
+const idioma = () => document.documentElement.lang || null;
 /** A qué página vuelve Xaman; solo en el celular (regreso.ts). El dominio lo pone el servidor. */
 const vuelta = () => { const r = regreso(); return r && new URL(r.web).pathname; };
 
@@ -102,7 +104,7 @@ const escuchar: Payloads["subscribe"] = async (uuid, aviso) => {
 
 /** Las solicitudes de pago de quien tiene la sesión. */
 const pagos = (que?: Record<string, unknown>): Payloads => ({
-  create: async () => comoXaman(await mandar<Creada>("wallet-requests", { ...que, push: recordada()?.push ?? null })),
+  create: async () => comoXaman(await mandar<Creada>("wallet-requests", { ...que, push: recordada()?.push ?? null, lang: idioma() })),
   get: (uuid) => mandar("wallet-requests/check", { uuid }),
   cancel: (uuid) => mandar("wallet-requests/cancel", { uuid }),
   subscribe: escuchar,
@@ -135,7 +137,7 @@ async function entrar(red: string, alAbrir?: (aviso?: SignPrompt) => void): Prom
   let falla: unknown;
   const solicitud: Payloads = {
     create: async () => {
-      const c = await mandar<Creada & { nonce: string }>("sign-in/wallet", { back: vuelta() ?? null });
+      const c = await mandar<Creada & { nonce: string }>("sign-in/wallet", { back: vuelta() ?? null, lang: idioma() });
       entrada = { nonce: c.nonce, uuid: c.uuid, vence: Date.now() + VIDA_DE_LA_ENTRADA };
       if (!mia.signal.aborted) apuntarEntrada(entrada);
       return comoXaman(c);

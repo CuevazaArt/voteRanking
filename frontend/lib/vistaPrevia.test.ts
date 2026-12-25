@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { IMAGENES } from "./imagenes.ts";
 import {
-  anchoVisual, DIBUJOS_DE_PORTADA, escalones, escriturasDe, MAXIMO_DE_TITULO, podioDeImagen, recortar, sitioALaVista, tamanoDeTitulo, type FilaDePodio,
+  anchoVisual, DIBUJOS_DE_PORTADA, escalones, escriturasDe, MAXIMO_DE_TITULO, podioDeImagen, recortar, sitioALaVista, tamanoDeNombre, tamanoDeTitulo, type FilaDePodio,
 } from "./vistaPrevia.ts";
 
 const nombre = (f: FilaDePodio) => f.name ?? f.candidate;
@@ -109,4 +109,10 @@ test("la dirección del sitio sale al pie solo si es la pública", () => {
     if (mala === undefined && process.env.NEXT_PUBLIC_SITE_URL) continue;
     assert.equal(sitioALaVista(mala), "", String(mala));
   }
+});
+
+test("el nombre del voto se achica con lo que mide y con el dibujo al lado", () => {
+  assert.ok(tamanoDeNombre("Baklava", true) > tamanoDeNombre("Forgetting the destination tag", true));
+  assert.ok(tamanoDeNombre("Pan de muerto", false) > tamanoDeNombre("Pan de muerto", true));
+  assert.ok(tamanoDeNombre("バクラヴァケーキ", true) < tamanoDeNombre("Baklava", true));
 });

@@ -71,6 +71,7 @@ Object.assign(VUELTA, { cada: 20 });
 
 let w!: ReturnType<typeof useWallet>;
 const Mira = () => { w = useWallet(); return h("div", null, h("button", null, "connect"), h(EsperaDeXaman)); };
+p.window.document.documentElement.lang = "en"; // como lo pone app/[lang]/layout.tsx
 const caja = p.window.document.getElementById("raiz")!;
 let raiz: ReturnType<typeof createRoot> | null = null;
 async function cargar(ms = 80) {
@@ -125,7 +126,7 @@ test("conectar no abre ninguna ventana ni habla con Xaman: enseña el botón que
   assert.equal(boton.textContent, "Open Xaman");
   assert.equal(p.window.document.activeElement, boton, "el foco va al botón que sigue");
   assert.ok(caja.querySelector(".qr img"), "en la computadora hace falta el código");
-  assert.deepEqual(s.solicitudes[0].que, { back: "/en" }, "vuelve a la página de ahora");
+  assert.deepEqual(s.solicitudes[0].que, { back: "/en", lang: "en" }, "vuelve a la página de ahora");
   s.solicitudes[0].firmada = true;
   await espera(80);
   assert.equal(await conexion, ANA);
@@ -157,7 +158,7 @@ test("el número que abre la sesión no va en el enlace ni en el aviso, y el avi
 test("en la computadora no se le dice a Xaman adónde volver", async () => {
   celular = false;
   await conectar();
-  assert.deepEqual(s.solicitudes[0].que, { back: null });
+  assert.deepEqual(s.solicitudes[0].que, { back: null, lang: "en" });
 });
 
 test("rechazarla en Xaman, o cancelar aquí, no conecta nada y deja volver a intentar", async () => {
@@ -265,7 +266,7 @@ test("un voto dice qué quiere, no a quién se le paga, y avisa a su teléfono",
     r = await firma;
     await respiro(30);
   });
-  assert.deepEqual(s.solicitudes[1].que, { kind: "vote", topic: "best-fruit", candidate: "mango", amount: 1, move: true, back: "/en", push: "aviso-1" });
+  assert.deepEqual(s.solicitudes[1].que, { kind: "vote", topic: "best-fruit", candidate: "mango", amount: 1, move: true, back: "/en", push: "aviso-1", lang: "en" });
   assert.deepEqual(aviso, { link: "https://xumm.app/sign/s2", qr: "https://xumm.app/qr.png", pushed: true });
   assert.equal(r.signed, true);
   assert.equal(r.txid, "AB12");
@@ -301,9 +302,9 @@ test("el apoyo y la huella de una lista también los pide el servidor", async ()
     return r;
   };
   await act(async () => { await firma({ TransactionType: "Payment", Destination: "rOtro", Amount: "2000000", Memos: memo("x", "{}") }, { pays: true }); });
-  assert.deepEqual(s.solicitudes[1].que, { kind: "support", amount: 2_000_000, push: "aviso-1" });
+  assert.deepEqual(s.solicitudes[1].que, { kind: "support", amount: 2_000_000, push: "aviso-1", lang: "en" });
   await act(async () => { await firma({ TransactionType: "AccountSet", Account: "rP", Memos: memo("voteRanking/list/v0", '{"t":"best-fruit","n":2,"h":"ff"}') }, {}); });
-  assert.deepEqual(s.solicitudes[2].que, { kind: "fingerprint", topic: "best-fruit", round: 2, push: "aviso-1" });
+  assert.deepEqual(s.solicitudes[2].que, { kind: "fingerprint", topic: "best-fruit", round: 2, push: "aviso-1", lang: "en" });
 });
 
 test("al salir se cancela lo pendiente con la sesión todavía abierta, y no queda rastro", async () => {

@@ -16,10 +16,11 @@ const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.
 const PUERTO = 3189;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
 
-/** Las tarjetas: la de la portada y la de un tema, en cada idioma. */
+/** Las tarjetas: la de la portada, la de un tema y la de un voto, en cada idioma. */
 const IMAGENES: readonly string[] = CODIGOS.flatMap((idioma) => [
   `/${idioma}/image`,
   `/${idioma}/topic/most-powerful/imagen`,
+  `/${idioma}/vote/most-powerful/merlin/image`,
 ]);
 
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
