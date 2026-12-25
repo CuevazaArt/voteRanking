@@ -5,7 +5,8 @@ import { createRequire } from "node:module";
 const versiones = process.argv.slice(2).map((v) => v.split("="));
 const { chromium } = createRequire(`${versiones[0][1]}/package.json`)("playwright");
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
-const LECTOR = 4100, DEMORA = 120, ANA = "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh", PROYECTO = "rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe";
+let DEMORA = 120;
+const LECTOR = 4100,  ANA = "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh", PROYECTO = "rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*" };
 const dia = (n) => new Date(Date.now() + n * 864e5).toISOString();
 const titulo = (t) => `Which one is ${t}?`;
@@ -150,6 +151,17 @@ for (const que of Object.keys(res[versiones[0][0]]).sort()) {
     const s = (res[v][que] ?? []).filter((x) => x !== null).sort((a, b) => a - b);
     console.log("MEDIDO    ", v.padEnd(8), "mediana", Math.round(s[s.length >> 1]), "ms, de", Math.round(s[0]), "a", Math.round(s.at(-1)), `(${s.length})`);
   }
+}
+{
+  const { x, p } = await telefono(sitios.at(-1)[1]);
+  await p.goto(`${sitios.at(-1)[1]}/en/topic/foto-0`, { waitUntil: "networkidle" });
+  const foto = async (n) => { const b = (await p.screenshot({ type: "jpeg", quality: 40 })).toString("base64"); for (let i = 0; i < b.length; i += 4000) console.log(`FOTO${n} ${b.slice(i, i + 4000)}`); };
+  await foto(1);
+  DEMORA = 4000;
+  await p.locator('nav.family a[href="/en/topic/foto-1"]').click({ noWaitAfter: true });
+  await p.locator(".silueta").waitFor();
+  await pausa(700);
+  await foto(2);
 }
 await navegador.close();
 for (const [, , s] of sitios) s.kill();

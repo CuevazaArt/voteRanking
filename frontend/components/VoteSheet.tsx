@@ -638,9 +638,8 @@ export default function VoteSheet({
           {step === "done" && (
             <section className="sheet-next" aria-labelledby="voto-sigue">
               <h3 id="voto-sigue">{p.siguiente.titulo}</h3>
+              {siguientes.length > 0 && <Precarga href={destino(siguientes[0])} />}
               {siguientes.length > 0 && (
-                <>
-                <Precarga href={destino(siguientes[0])} />
                 <ul className="next-list">
                   {siguientes.map((s) => (
                     <li key={`${s.galaxy}/${s.topic}`}>
@@ -653,7 +652,6 @@ export default function VoteSheet({
                     </li>
                   ))}
                 </ul>
-                </>
               )}
               <p className="next-more">
                 <Enlace href="/my-votes" onClick={salir}>{p.siguiente.misVotos}</Enlace>

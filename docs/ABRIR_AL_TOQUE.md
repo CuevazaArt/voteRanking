@@ -29,7 +29,7 @@ Con el voto contado, la hoja invita a otros temas. Mientras dura la fiesta, el p
 - Con ahorro de datos, o con una red 2G, no se adelanta nada.
 - Cuesta una página más por voto. No cuenta ningún voto ni pregunta por la wallet.
 
-**Desde la barra** ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), "Siguiente tema" abre la hoja del voto sin cambiar de página. Lo que esa hoja necesita se pide cuando la guía lo señala y otra vez al acercarse el dedo (`components/useAdelantarVoto.ts`); vale 15 segundos. Antes, al acercar el dedo se pedía el tema que se acababa de votar y no el siguiente.
+**Desde la barra** ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), "Siguiente tema" abre la hoja del voto sin cambiar de página. Lo que esa hoja necesita se pide durante la fiesta, otra vez cuando la guía lo señala y otra al acercarse el dedo (`components/useAdelantarVoto.ts`): vale 15 segundos. Antes, al acercar el dedo se pedía el tema que se acababa de votar y no el siguiente.
 
 ## La página de un tema pide todo a la vez
 

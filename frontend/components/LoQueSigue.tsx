@@ -32,10 +32,11 @@ export default function LoQueSigue({ topic, nombre, destino, texto, alComentar, 
   const [siguiente, setSiguiente] = useState<Destino | null>(null);
   useEffect(() => { if (mia?.siguiente) setSiguiente(mia.siguiente); }, [mia?.siguiente]);
 
-  // El siguiente tema se deja listo cuando se señala, y otra vez al acercarse el dedo.
+  // El siguiente tema se deja listo en cuanto se sabe cuál es, durante la fiesta; vale unos
+  // segundos, así que se repite cuando la guía lo señala y al acercarse el dedo.
   const adelantar = useAdelantarVoto(siguiente?.topic);
   const tocaElSiguiente = toca("siguiente");
-  useEffect(() => { if (tocaElSiguiente && siguiente) adelantar(); }, [tocaElSiguiente, siguiente, adelantar]);
+  useEffect(() => { if (siguiente) adelantar(); }, [siguiente, tocaElSiguiente, adelantar]);
 
   const porQue = t.jurado.diPorQue(nombre);
   const otro = siguiente && t.sigue.siguiente(temaCorto(siguiente.title));
