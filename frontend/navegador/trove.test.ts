@@ -201,7 +201,8 @@ for (const ancho of [360, 320]) {
       await tuyos.getByText("Es todo lo que has dicho en los temas abiertos.").waitFor();
       assert.equal(await tuyos.locator(".mi-dicho").count(), 3);
       assert.equal(await tuyos.getByRole("button").count(), 0);
-      assert.equal(await pagina.evaluate(() => document.activeElement?.getAttribute("role")), "status", "el foco no se pierde");
+      // El foco no se pierde: pasa al aviso en el cuadro siguiente al texto, así que se espera en vez de leerlo una vez.
+      await tuyos.locator('[role="status"]:focus').waitFor();
       await tuyos.scrollIntoViewIfNeeded();
       await captura(pagina, `4-lo-que-dije-${ancho}`);
       assert.deepEqual(errores, []);
