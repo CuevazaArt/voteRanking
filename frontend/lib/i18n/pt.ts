@@ -84,7 +84,7 @@ export const PT: Textos = {
     teEspera: "Seu voto ainda está esperando você.",
     /** En la última hora. */
     margen: "Seu voto conta na hora em que a rede confirma: deixe alguns minutos de folga.",
-    /** En "Mis votos": en cuántos temas no ha usado su voto gratis. */
+    /** En Trove, con sus votos: en cuántos temas no ha usado su voto gratis. */
     porVotar: (n: number) => (n === 1 ? "1 tema ainda espera seu voto." : `${numero(n)} temas ainda esperam seu voto.`),
   },
 
@@ -2352,7 +2352,7 @@ export const PT: Textos = {
           ? `Em alta: ${votos(recientes)} nesta semana`
           : "Em alta nesta semana"),
       },
-      misVotos: "Ver meus votos",
+      misVotos: "Ver meus votos no Trove",
       foro: "Conversar na Sala do júri",
     },
     conversacion: {
@@ -2367,11 +2367,9 @@ export const PT: Textos = {
     },
     misVotos: {
       sancionada: "Esta carteira foi expulsa por fingir ser muitas pessoas: os votos dela não contam.",
-      pestanas: { etiqueta: "Sua página", votos: "Votos", misiones: "Missões", trofeos: "Troféus" },
-      titulo: "Meus votos",
+      titulo: "Seus votos",
       descripcion: "Onde estão seus votos desta temporada, como vão seus favoritos e o que mudou desde sua última visita.",
       entrada: "Seus votos desta temporada em um só lugar: como vão seus favoritos e quantos votos faltam para eles subirem.",
-      enlace: "Meus votos",
       sinWallet: "Conecte sua carteira para ver onde estão seus votos. Para explorar os temas você não precisa dela.",
       cargando: "Procurando seus votos…",
       sinLector: "Não deu para ler seus votos agora. Tente de novo daqui a pouco.",
@@ -2829,9 +2827,31 @@ export const PT: Textos = {
     },
   },
 
+  trove: {
+    nombre: "Trove",
+    que: "Seus votos, missões, troféus e comentários",
+    abrir: "Trove, sua página",
+    pestanas: { votos: "Votos", misiones: "Missões", trofeos: "Troféus", comentarios: "Comentários" },
+    comentarios: {
+      titulo: "Seus comentários",
+      entrada: "O que você disse na Sala do júri e o que outros fãs responderam.",
+      sinWallet: "Entre para ver seus comentários e as respostas que recebeu.",
+      cargando: "Procurando seus comentários…",
+      falla: "Não deu para ler seus comentários agora. Tente de novo daqui a pouco.",
+      respuestas: "Respostas para você",
+      sinRespuestas: "Ninguém respondeu nos últimos dias. As respostas novas aparecem aqui.",
+      nueva: "Nova",
+      tuyos: "O que você disse",
+      vacio: "Você ainda não disse nada na Sala do júri. Conte a outros fãs por que votou assim.",
+      noAqui: "Não há nada seu nas conversas mais recentes. Você ainda pode procurar nas mais antigas.",
+      buscar: "Procurar em conversas mais antigas",
+      buscando: "Procurando…",
+      todos: "Isso é tudo o que você disse nos temas abertos.",
+      ir: "Ir para a Sala do júri",
+    },
+  },
   acceso: {
     etiqueta: "Acesso rápido",
-    tuPagina: "Sua página: Meus votos",
     tuVoto: "Seu voto",
     elige: "Escolha um tema",
     votarAqui: "Vote aqui",

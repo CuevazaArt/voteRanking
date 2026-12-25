@@ -120,7 +120,7 @@ before(async () => {
 after(async () => { await navegador?.close(); servidor?.kill(); });
 
 test("quien todavía no juega ve trece bocetos con su tonada, y ninguna etapa por venir", async () => {
-  const { pagina, errores } = await abrir("/en/my-votes/missions", QUIETO, false);
+  const { pagina, errores } = await abrir("/en/trove/missions", QUIETO, false);
   // Ya no hay tira con el camino ni botones para ver las etapas: la evolución es secreta.
   assert.equal(await pagina.locator(".mision-cinco").count(), 0);
   assert.equal(await pagina.getByRole("radio").count(), 0);
@@ -139,7 +139,7 @@ test("quien todavía no juega ve trece bocetos con su tonada, y ninguna etapa po
 });
 
 test("el árbol de logros: cada pieza va a su ritmo, y los peldaños no dicen cuántos faltan", async () => {
-  const { pagina, errores } = await abrir("/en/my-votes/missions", QUIETO, true);
+  const { pagina, errores } = await abrir("/en/trove/missions", QUIETO, true);
   // Dos terminadas: el gatito (nueve etapas) y la estufa (cinco).
   await pagina.locator(".mision[data-completa]").first().waitFor();
   assert.equal(await pagina.locator(".mision[data-completa]").count(), 2);
@@ -160,7 +160,7 @@ test("el árbol de logros: cada pieza va a su ritmo, y los peldaños no dicen cu
   assert.equal(await pagina.locator(".arbol-tronco").count(), 1);
   await captura(pagina, "arbol-de-logros", true);
   await cumple(pagina, "el árbol");
-  const { pagina: celular } = await abrir("/es/my-votes/missions", CELULAR, true);
+  const { pagina: celular } = await abrir("/es/trove/missions", CELULAR, true);
   await celular.locator(".mision[data-completa]").first().waitFor();
   await captura(celular, "arbol-en-el-celular", true);
   await cumple(celular, "el árbol en el celular");

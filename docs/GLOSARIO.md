@@ -38,6 +38,8 @@ Votar por Astronomía en el Gran Ranking no es votar dentro de Astronomía. Son 
 | Nivel | Tier | Un escalón de un orden, como el podio. En inglés, nunca "level" |
 | Clasificar | Classify | Solo poner cada candidato en su clase. La tabla de posiciones se llama ranking |
 
+**Trove** es la página de cada fan: sus votos, misiones, trofeos y comentarios. Es un nombre propio (Juan, 24 de diciembre de 2026: "dejalo Trove"), así que no se traduce en ningún idioma ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)).
+
 **De uso interno**, sin mostrarse al fan: cohorte, división, vínculo. La etiqueta de un candidato (título, lema, imagen) se llama **ficha**.
 
 ## 4. En los seis idiomas
@@ -73,7 +75,8 @@ Las direcciones de las páginas las arma `frontend/lib/rutas.ts`, en un solo lug
 | Un voto compartido | `/vote/<tema>/<candidato>` | `/vote/<galaxia>/<tema>/<candidato>` |
 | La Sala del jurado | `/jury-room` | `/forum` |
 | La cinta de todos | `/grand-ribbon` | `/ribbon` |
-| Las misiones | `/my-votes/missions` | `/missions` |
+| Trove, la página de cada quien | `/trove` | `/my-votes`, `/mis-votos` |
+| Las misiones | `/trove/missions` | `/my-votes/missions`, `/missions` |
 | Una categoría | `/category/<categoría>`, reservada | no existía |
 
 La galaxia no va en ninguna dirección: un tema puede cambiar de categoría, y una categoría de galaxia, sin romper un enlace.

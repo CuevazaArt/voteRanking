@@ -25,7 +25,7 @@ import Avatar from "./Avatar";
 import { MejorDefensa, useDefensas, useVoces, VocesDe } from "./Voces";
 import { useVotar } from "./useVotar";
 import VoteSheet from "./VoteSheet";
-import { rutaDelTema } from "@/lib/rutas";
+import { rutaDelTema, TROVE } from "@/lib/rutas";
 
 type Props = {
   galaxy: string;
@@ -204,7 +204,7 @@ export default function VoteArena({
             con={{ nombre: <strong>{nameOf(free.candidate)}</strong> }}
           />{" "}
           {t.pagados(paidLeft, status.max_paid_votes, formatXrp(status.next_cost_drops, todos.localidad))}{" "}
-          <Enlace href="/my-votes">{p.misVotos.enlace}</Enlace>
+          <Enlace href={TROVE}>{p.siguiente.misVotos}</Enlace>
         </p>
       )}
       {carrera && (

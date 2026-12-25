@@ -92,7 +92,7 @@ export const ES = {
     teEspera: "Tu voto todavía te espera.",
     /** En la última hora. */
     margen: "Tu voto cuenta a la hora en que la red lo confirma: date unos minutos de margen.",
-    /** En "Mis votos": en cuántos temas no ha usado su voto gratis. */
+    /** En Trove, con sus votos: en cuántos temas no ha usado su voto gratis. */
     porVotar: (n: number) => (n === 1 ? "1 tema todavía espera tu voto." : `${numero(n)} temas todavía esperan tu voto.`),
   },
 
@@ -514,7 +514,7 @@ export const ES = {
     /** El texto que viaja con el enlace. `titulo` es el del tema, que ya termina con su signo. */
     textoTema: (titulo: string) => `${titulo} Vota en voteRanking.`,
     textoCandidato: (nombre: string, titulo: string) => `Vota por ${nombre} en «${titulo}».`,
-    /** Desde "Mis votos", cuando un favorito subió de lugar. */
+    /** Desde Trove, cuando un favorito subió de lugar. */
     textoSubio: (nombre: string, puesto: number) => `${nombre} subió al ${lugar(puesto)} lugar. ¿Un voto más?`,
     /** Desde el mapa de la red. */
     textoMapa: "Mira todo lo que se vota aquí.",
@@ -2365,7 +2365,7 @@ export const ES = {
 
   /**
    * Lo que invita a quedarse y a volver después de votar: la rivalidad de cada
-   * tabla, el siguiente tema, la conversación del foro y la página "Mis votos".
+   * tabla, el siguiente tema, la conversación del foro y sus votos en Trove.
    */
   permanencia: {
     /** `{nombre}` es el candidato del que se habla y `{rival}` el que tiene enfrente. */
@@ -2401,7 +2401,7 @@ export const ES = {
           ? `En tendencia: ${votos(recientes)} esta semana`
           : "En tendencia esta semana"),
       },
-      misVotos: "Ver mis votos",
+      misVotos: "Ver mis votos en Trove",
       foro: "Conversar en la Sala del jurado",
     },
     /** La conversación de un tema en el foro. */
@@ -2418,13 +2418,9 @@ export const ES = {
     },
     misVotos: {
       sancionada: "Esta wallet fue expulsada por fingir ser muchas personas: sus votos no cuentan.",
-      /** Su página tiene tres pestañas: esta, las misiones y los trofeos (docs/ACCESO_RAPIDO.md). */
-      pestanas: { etiqueta: "Tu página", votos: "Votos", misiones: "Misiones", trofeos: "Trofeos" },
-      titulo: "Mis votos",
+      titulo: "Tus votos",
       descripcion: "Dónde están tus votos de esta temporada, cómo van tus favoritos y qué cambió desde tu última visita.",
       entrada: "Tus votos de esta temporada en un solo lugar: cómo van tus favoritos y a cuántos votos están de subir.",
-      /** El enlace a la página, en la cabecera y en la tabla. */
-      enlace: "Mis votos",
       sinWallet: "Conecta tu wallet para ver dónde están tus votos. Para explorar los temas no la necesitas.",
       cargando: "Buscando tus votos…",
       sinLector: "No pudimos leer tus votos en este momento. Vuelve a intentarlo en un rato.",
@@ -2895,10 +2891,39 @@ export const ES = {
     },
   },
 
+  /** Trove, la página de cada quien (docs/ACCESO_RAPIDO.md): sus votos, sus misiones, sus trofeos y sus comentarios.
+   * Es un nombre propio: va igual en los seis idiomas (docs/GLOSARIO.md). */
+  trove: {
+    nombre: "Trove",
+    /** Lo que guarda, para quien todavía no conecta su wallet. */
+    que: "Tus votos, misiones, trofeos y comentarios",
+    /** Lo que se oye en su botón: empieza con lo que se ve (WCAG 2.5.3). */
+    abrir: "Trove, tu página",
+    pestanas: { votos: "Votos", misiones: "Misiones", trofeos: "Trofeos", comentarios: "Comentarios" },
+    /** Lo que dijo en la Sala del jurado y lo que le contestaron (components/MisComentarios.tsx). */
+    comentarios: {
+      titulo: "Tus comentarios",
+      entrada: "Lo que dijiste en la Sala del jurado y lo que te contestaron otros fans.",
+      sinWallet: "Entra para ver tus comentarios y lo que te contestaron.",
+      cargando: "Buscando tus comentarios…",
+      falla: "No pudimos leer tus comentarios en este momento. Vuelve a intentarlo en un rato.",
+      respuestas: "Te contestaron",
+      sinRespuestas: "Nadie te ha contestado en estos días. Las respuestas nuevas salen aquí.",
+      nueva: "Nueva",
+      tuyos: "Lo que dijiste",
+      vacio: "Todavía no dices nada en la Sala del jurado. Cuéntales a otros fans por qué votaste así.",
+      /** Leyó las más recientes y no halló nada suyo; quedan otras por leer. */
+      noAqui: "En las conversaciones más recientes no hay nada tuyo. Todavía puedes buscar en las más viejas.",
+      buscar: "Buscar en conversaciones más viejas",
+      buscando: "Buscando…",
+      todos: "Es todo lo que has dicho en los temas abiertos.",
+      ir: "Ir a la Sala del jurado",
+    },
+  },
+
   /** La barra de acceso rápido y la guía de después de votar (docs/ACCESO_RAPIDO.md). Casi todo cabe en media barra de un celular: corto. */
   acceso: {
     etiqueta: "Acceso rápido",
-    tuPagina: "Tu página: Mis votos",
     tuVoto: "Tu voto",
     elige: "Elige un tema",
     votarAqui: "Vota aquí",

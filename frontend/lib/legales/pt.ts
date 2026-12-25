@@ -53,7 +53,7 @@ export const PT: TextosLegales = {
           "{b:O pedido de assinatura não serve mais.} Os pedidos do Xaman expiram depois de um tempo. Vote de novo pelo site e um novo será criado.",
           "{b:O Xaman diz que a conta não existe.} Na Testnet, uma conta só passa a existir quando recebe XRP de teste. Peça na torneira e tente outra vez.",
           "{b:O Xaman está na rede errada.} Para votar hoje, a conta precisa ser da Testnet. O {guia:guia} mostra como conferir.",
-          "{b:Meu voto não aparece.} Espere alguns segundos e recarregue. Você pode conferir seus votos em {misVotos:Meus votos}.",
+          "{b:Meu voto não aparece.} Espere alguns segundos e recarregue. Você pode conferir seus votos em {misVotos:Trove}.",
           "{b:O app do Xaman não abre ou trava.} Para problemas do app, a {ayudaXaman:ajuda oficial do Xaman} é o melhor lugar.",
         ],
       },

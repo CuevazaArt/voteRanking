@@ -11,13 +11,15 @@ import { ESTADO_DE_ESPERA, esperaDe } from "@/lib/fases";
 import { avanzarGuia, cortarGuia, PASOS, ponerSiguiente, useGuia, verGuia } from "@/lib/guiaDelVoto";
 import { abrirHoja, cerrarHoja, hayMesa, useHojaDeLaBarra } from "@/lib/hojaDeLaBarra";
 import { pedirMesa } from "@/lib/pedirMesa";
-import { MIS_VOTOS, SALA } from "@/lib/rutas";
+import { SALA, TROVE } from "@/lib/rutas";
 import { cue, guideStep } from "@/lib/sound";
 import { sentir } from "@/lib/tactoDelVoto";
 import { renombrarUltimo, temaCorto, useUltimo } from "@/lib/ultimo";
 import { soltarVoto, useEnLinea, useVotoEnCurso, verVoto } from "@/lib/votoEnCurso";
 import AvatarConFoto from "./AvatarConFoto";
 import Chispa from "./Chispa";
+import Cofre from "./Cofre";
+import { useEnTrove } from "./EnlaceATrove";
 import { Cara, useNombre } from "./Identidad";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import { useTeContestaron } from "./useTeContestaron";
@@ -30,7 +32,7 @@ import { useWallet } from "./WalletProvider";
 // quien. Juan, 24 de diciembre de 2026: "estas dos acciones esten siempre al
 // alzance desde virtualmente cualquier parte de la app".
 //
-//   [ tu voto, con lo último que tocaste ] [ el Jury Room ] [ tú ]
+//   [ tu voto, con lo último que tocaste ] [ el Jury Room ] [ Trove, con tu avatar ]
 //
 // Aquí también vive lo que antes salía en dos tiras: en qué va un voto firmado y
 // quién te contestó. Las hojas que abre no viajan con la página: llegan al
@@ -96,6 +98,7 @@ export default function BarraRapida() {
   const tira = todos.voto.hoja.recorrido;
   const idioma = useIdioma();
   const pagina = usePathname();
+  const enTrove = useEnTrove();
   const wallet = useWallet();
   const montada = useMontada();
   const u = useUltimo();
@@ -334,9 +337,12 @@ export default function BarraRapida() {
       <nav ref={barra} className="barra" aria-label={t.etiqueta}>
         <div className="barra-dentro">
           {montada ? <>{mitadDelVoto()}{mitadDelJurado()}</> : <><span className="barra-voto" /><span className="barra-jurado" /></>}
-          <Enlace href={MIS_VOTOS} className="barra-tu" aria-label={t.tuPagina}
-                  aria-current={!pagina?.includes(MIS_VOTOS) ? undefined : pagina.endsWith(MIS_VOTOS) ? "page" : "true"}>
-            <AvatarConFoto address={wallet.address} foto={wallet.member?.photo?.url} size={36} />
+          <Enlace href={TROVE} className="barra-tu" aria-label={todos.trove.abrir} aria-current={enTrove}>
+            <span className="barra-tu-cara">
+              <AvatarConFoto address={wallet.address} foto={wallet.member?.photo?.url} size={34} />
+              <span className="barra-cofre"><Cofre size={14} /></span>
+            </span>
+            <span className="barra-tu-nombre">{todos.trove.nombre}</span>
           </Enlace>
         </div>
         <p role="status" className="sr-only">{montada ? dicho : ""}</p>

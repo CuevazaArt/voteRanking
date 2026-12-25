@@ -96,7 +96,7 @@ export const EN: Textos = {
     teEspera: "Your vote is still waiting for you.",
     /** En la última hora. */
     margen: "Your vote counts at the time the network confirms it, so leave yourself a few minutes.",
-    /** En "Mis votos": en cuántos temas no ha usado su voto gratis. */
+    /** En Trove, con sus votos: en cuántos temas no ha usado su voto gratis. */
     porVotar: (n: number) => `${cuenta(n, "topic still has", "topics still have")} your vote waiting.`,
   },
 
@@ -2363,7 +2363,7 @@ export const EN: Textos = {
           ? `Trending: ${votos(recientes)} this week`
           : "Trending this week"),
       },
-      misVotos: "See my votes",
+      misVotos: "See my votes in Trove",
       foro: "Talk about it in the Jury Room",
     },
     conversacion: {
@@ -2378,11 +2378,9 @@ export const EN: Textos = {
     },
     misVotos: {
       sancionada: "This wallet was banned for pretending to be many people: its votes don't count.",
-      pestanas: { etiqueta: "Your page", votos: "Votes", misiones: "Missions", trofeos: "Trophies" },
-      titulo: "My votes",
+      titulo: "Your votes",
       descripcion: "Where your votes are this season, how your favorites are doing, and what changed since your last visit.",
       entrada: "Your votes for this season in one place: how your favorites are doing and how many votes they need to move up.",
-      enlace: "My votes",
       sinWallet: "Connect your wallet to see where your votes are. You don't need it to explore the topics.",
       cargando: "Looking for your votes…",
       sinLector: "We couldn't read your votes right now. Try again in a little while.",
@@ -2841,9 +2839,31 @@ export const EN: Textos = {
     },
   },
 
+  trove: {
+    nombre: "Trove",
+    que: "Your votes, missions, trophies, and comments",
+    abrir: "Trove, your page",
+    pestanas: { votos: "Votes", misiones: "Missions", trofeos: "Trophies", comentarios: "Comments" },
+    comentarios: {
+      titulo: "Your comments",
+      entrada: "What you've said in the Jury Room, and what other fans said back.",
+      sinWallet: "Sign in to see your comments and the replies you got.",
+      cargando: "Looking for your comments…",
+      falla: "We couldn't read your comments right now. Try again in a little while.",
+      respuestas: "Replies to you",
+      sinRespuestas: "No replies lately. New ones show up here.",
+      nueva: "New",
+      tuyos: "What you've said",
+      vacio: "You haven't said anything in the Jury Room yet. Tell other fans why you voted the way you did.",
+      noAqui: "There's nothing of yours in the latest conversations. You can still look in older ones.",
+      buscar: "Look in older conversations",
+      buscando: "Looking…",
+      todos: "That's everything you've said in the open topics.",
+      ir: "Go to the Jury Room",
+    },
+  },
   acceso: {
     etiqueta: "Quick access",
-    tuPagina: "Your page: My votes",
     tuVoto: "Your vote",
     elige: "Pick a topic",
     votarAqui: "Vote here",

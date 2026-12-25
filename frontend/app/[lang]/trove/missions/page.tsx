@@ -11,8 +11,8 @@ export async function generateMetadata({ params }: { params: Params }) {
   return { title: t.titulo, description: t.descripcion, alternates: { languages: alternativas(MISIONES) } };
 }
 
-// Las misiones coleccionistas (docs/MISIONES.md), una pestaña de la página de
-// cada quien. "/missions" redirige aquí para siempre (next.config.mjs). El servidor solo pone el
+// Las misiones coleccionistas (docs/MISIONES.md), una pestaña de Trove.
+// "/missions" redirige aquí para siempre (next.config.mjs). El servidor solo pone el
 // título y las reglas; de quién es la estantería lo sabe el navegador.
 export default async function MissionsPage({ params }: { params: Params }) {
   const { lang } = await params;

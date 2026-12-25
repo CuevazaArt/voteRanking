@@ -1,6 +1,6 @@
 # El ranking de fans
 
-Aquí quien sube es el fan. Vive en `/fans`, y la tarjeta con el lugar de cada quien sale también en "My votes".
+Aquí quien sube es el fan. Vive en `/fans`, y la tarjeta con el lugar de cada quien sale también en Trove, con sus trofeos.
 
 Es el punto 5 de la revisión de la alpha (21 de diciembre de 2026).
 

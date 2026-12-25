@@ -15,7 +15,7 @@ import { rutaDelTema } from "@/lib/rutas";
 
 // El lugar de quien abrió su cuenta (docs/RANKING_DE_FANS.md). Nadie sale en la
 // tabla hasta que lo pide aquí o en su cuenta, y antes de pedirlo ve sus puntos
-// y qué verían los demás. `breve` es la versión de "Mis votos": solo aparece
+// y qué verían los demás. `breve` es la versión de Trove: solo aparece
 // con la sesión abierta.
 
 type Estado = { fase: "cargando" } | { fase: "falla" } | { fase: "listo"; mio: MiLugar; subio: number };
@@ -76,7 +76,7 @@ export default function MiLugarDeFan({ periodo = "season", breve = false }: { pe
   }, [dentro, breve, router]);
 
   if (!quien) {
-    // En modo práctica o con un lector anterior no hay nada que ofrecer; en "Mis votos" la página ya invita a conectar.
+    // En modo práctica o con un lector anterior no hay nada que ofrecer; en Trove la página ya invita a conectar.
     if (breve || !ready || !rules?.fan_ranking || wallet.connector.practice || member) return null;
     return (
       <section className="card fan-mio" aria-labelledby="mi-lugar">

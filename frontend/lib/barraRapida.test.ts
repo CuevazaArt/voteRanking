@@ -85,7 +85,12 @@ test("primera visita: invita a elegir un tema, y la mitad del Jury Room lleva al
   assert.equal(voto().dataset.ev, "nuevo");
   assert.match(texto(voto()), /Pick a topic/);
   assert.equal(jurado().getAttribute("href"), "/en/jury-room");
-  assert.equal(caja.querySelector(".barra-tu")!.getAttribute("href"), "/en/my-votes");
+  const trove = caja.querySelector(".barra-tu")!;
+  assert.equal(trove.getAttribute("href"), "/en/trove");
+  assert.equal(texto(trove), "Trove");
+  assert.ok(trove.querySelector(".cofre"), "lleva su signo");
+  assert.ok(trove.getAttribute("aria-label")!.startsWith("Trove"), "se oye lo que se ve");
+  assert.equal(trove.getAttribute("aria-current"), null);
   assert.equal(dicho(), "");
 });
 
@@ -98,6 +103,14 @@ test("al tocar un candidato queda cargado, sin wallet no dice si ya votó, y sal
   assert.match(visible(voto()), /Vote for Gandalf/);
   assert.match(texto(voto()), /Connect your wallet to see whether you already voted here/);
   assert.match(texto(jurado()), /Best defense.*He stood his ground/);
+});
+
+test("el botón de Trove dice si ya se está ahí", async () => {
+  const aqui = () => caja.querySelector(".barra-tu")!.getAttribute("aria-current");
+  for (const [pagina, dice] of [["/en/trove", "page"], ["/en/trove/comments", "true"], ["/en/fans", null]] as const) {
+    await act(async () => { irA(pagina); await respiro(60); });
+    assert.equal(aqui(), dice, pagina);
+  }
 });
 
 test("sigue cargado al cambiar de página", async () => {

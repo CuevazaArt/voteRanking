@@ -221,7 +221,7 @@ export async function fetchWalletStatus(
 }
 
 // Los temas donde una wallet tiene votos vigentes esta temporada (la página
-// "Mis votos"). Nunca se guarda en caché. `null` si el lector no responde.
+// Trove). Nunca se guarda en caché. `null` si el lector no responde.
 // `conSesion`: la pide su dueño por el puente. La ruta pública solo existe en un
 // lector anterior al voto oculto.
 export async function fetchWalletVotes(
