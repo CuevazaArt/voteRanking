@@ -6,7 +6,7 @@ import logging
 import time
 from threading import Event
 
-from .chains import ChainAdapter
+from .chains import ChainAdapter, NodeBehind
 from .chains.xrpl import parse_entry
 from .config import Settings
 from .limits import RateLimiter
@@ -17,6 +17,10 @@ log = logging.getLogger(__name__)
 # Cuántas vueltas seguidas debe verse la red "atrás" del cursor antes de
 # darla por reiniciada. Una sola respuesta rara de un nodo no borra nada.
 RESTART_CHECKS = 3
+# La dirección pública de una red reparte los pedidos entre varios nodos, y alguno
+# va unos bloques detrás del que contestó antes. Hasta aquí es solo eso (unos 15
+# segundos en XRPL); una red reiniciada empieza desde números bajos, mucho más atrás.
+NODE_LAG_BLOCKS = 5
 # Entre dos lecturas de la red pasa siempre al menos esto, aunque alguien espere.
 EARLY_GAP_SECONDS = 1.0
 # Vueltas adelantadas como máximo por minuto, entre todos los que esperan. Al
@@ -66,7 +70,7 @@ class RestartWatch:
         except Exception:  # el nodo no responde: no se sabe, no se cuenta
             log.debug("%s: no se pudo leer el último bloque", chain, exc_info=True)
             return None
-        if latest is None or latest >= cursor:
+        if latest is None or latest >= cursor - NODE_LAG_BLOCKS:
             self.clear(chain)
             return None
         self._seen[chain] = self._seen.get(chain, 0) + 1
@@ -160,6 +164,8 @@ def read_round(adapters: list[ChainAdapter], store: Store, watch: RestartWatch) 
             n = sync_once(adapter, store, watch)
             if n:
                 log.info("%s: %d votos nuevos", adapter.chain_id, n)
+        except NodeBehind:  # no es una falla: otro nodo, o el mismo en un momento, sí lo tendrá
+            log.info("%s: el nodo que contestó todavía no llega a lo ya leído", adapter.chain_id)
         except Exception:  # se reintenta en la siguiente vuelta
             ok = False
             log.exception("Error leyendo %s", adapter.chain_id)

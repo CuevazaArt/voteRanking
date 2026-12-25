@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from voteranking_indexer.api import create_app
-from voteranking_indexer.ingest import Bell, RestartWatch, read_round, run_forever
+from voteranking_indexer.ingest import NODE_LAG_BLOCKS, Bell, RestartWatch, read_round, run_forever, sync_once
 
 from test_reinicio import FakeNode, adapter_on, chain_rows
 from test_votes import payment
@@ -68,10 +68,41 @@ def test_a_round_says_whether_the_next_one_can_be_brought_forward(store, magos):
     assert read_round([adapter], store, watch) is True
     node.reset(50)
     assert read_round([adapter], store, watch) is False and watch.suspicious
-    # El nodo contesta bien, pero con ledgers anteriores a lo leído.
+    # Un nodo que contesta bien, pero con ledgers anteriores a lo leído.
     adapter.fetch_since = lambda cursor: ([], 50)
     assert read_round([adapter], store, watch) is False
     assert chain_rows(store) == 1
+
+
+def test_reading_before_a_ledger_closes_is_not_an_error(store, magos):
+    """Leyendo cada segundo, casi siempre no hay ledger nuevo. El nodo rechaza que le
+    pidan uno que no existe: si eso contara como falla, nadie podría apurar la lectura."""
+    node = FakeNode(1000, [payment(TX, "rFan1", "merlin", 1, ledger=1000)])
+    adapter, watch = adapter_on(node), RestartWatch()
+    assert sync_once(adapter, store, watch) == 1
+    for _ in range(3):
+        assert adapter.fetch_since(1000) == ([], 1000)  # y el voto ya leído no se repite
+        assert read_round([adapter], store, watch) is True
+    node.validated = 1001
+    node.txs.append(payment(OTHER_TX, "rFan2", "gandalf", 1, ledger=1001))
+    assert sync_once(adapter, store, watch) == 1 and chain_rows(store) == 2
+
+
+def test_a_node_a_few_ledgers_behind_is_neither_a_failure_nor_a_restart(store, magos):
+    node = FakeNode(1000, [payment(TX, "rFan1", "merlin", 1, ledger=100)])
+    adapter, watch = adapter_on(node), RestartWatch(checks=1)
+    assert sync_once(adapter, store, watch) == 1
+    node.validated = 1000 - NODE_LAG_BLOCKS
+    assert read_round([adapter], store, watch) is True
+    # Entre las dos preguntas puede contestar otro nodo, que sí va al día.
+    adapter.latest_block = lambda: 1002
+    assert read_round([adapter], store, watch) is True
+    del adapter.latest_block
+    assert store.cursors() == {"xrpl-testnet": 1000} and chain_rows(store) == 1
+    # Más atrás ya no es un nodo atrasado.
+    node.validated -= 1
+    assert sync_once(adapter, store, watch) == 0
+    assert store.cursors() == {} and chain_rows(store) == 0
 
 
 @pytest.fixture

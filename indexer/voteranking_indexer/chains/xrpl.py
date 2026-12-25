@@ -5,9 +5,12 @@ from __future__ import annotations
 from datetime import datetime
 
 from ..memo import parse_memos
-from . import ChainVote
+from . import ChainVote, NodeBehind
 
 RIPPLE_EPOCH = 946684800  # 2000-01-01 en segundos Unix
+
+# Cómo dice un nodo que le pidieron ledgers que todavía no tiene (API v1 y v2).
+NOT_THERE_YET = ("lgrIdxsInvalid", "invalidLgrRange")
 
 
 def _close_time(entry: dict, tx: dict) -> int:
@@ -89,7 +92,10 @@ class XrplAdapter:
     def fetch_since(self, cursor: int | None) -> tuple[list[ChainVote], int | None]:
         from xrpl.models.requests import AccountTx
 
-        start = (cursor or 0) + 1
+        # Se empieza en el último ledger ya leído y lo suyo se salta. Pedir desde el
+        # siguiente es un error mientras no cierre, y al leer cada segundo eso pasa
+        # más veces que no (un ledger cierra cada 3 o 4 segundos).
+        start = cursor or 0
         marker = None
         newest = cursor
         votes: list[ChainVote] = []
@@ -97,7 +103,7 @@ class XrplAdapter:
             response = self.client.request(
                 AccountTx(
                     account=self.project_account,
-                    ledger_index_min=start if start > 1 else -1,
+                    ledger_index_min=start if start > 0 else -1,
                     ledger_index_max=-1,
                     forward=True,
                     limit=200,
@@ -105,11 +111,12 @@ class XrplAdapter:
                 )
             )
             if not response.is_successful():
-                raise RuntimeError(f"account_tx falló: {response.result}")
+                falla = NodeBehind if response.result.get("error") in NOT_THERE_YET else RuntimeError
+                raise falla(f"account_tx falló: {response.result}")
             result = response.result
             for entry in result.get("transactions", []):
                 vote = parse_entry(entry, self.project_account, self.chain_id)
-                if vote is not None:
+                if vote is not None and (cursor is None or vote.block > cursor):
                     votes.append(vote)
             newest = result.get("ledger_index_max", newest)
             marker = result.get("marker")

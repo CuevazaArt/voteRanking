@@ -34,12 +34,18 @@ class ChainVote:
     result: str = "tesSUCCESS"
 
 
+class NodeBehind(RuntimeError):
+    """El nodo que contestó todavía no tiene lo que se le pidió. No es una falla:
+    otro nodo de la misma dirección, o el mismo un momento después, sí lo tendrá."""
+
+
 class ChainAdapter(Protocol):
     chain_id: str
     unit: str           # nombre de la unidad mínima, por ejemplo "drops"
 
     def fetch_since(self, cursor: int | None) -> tuple[Iterable[ChainVote], int | None]:
-        """Devuelve los votos nuevos y el cursor hasta donde se leyó."""
+        """Devuelve los votos nuevos y el cursor hasta donde se leyó. Lanza
+        `NodeBehind` si el nodo va detrás del cursor."""
         ...
 
     def latest_block(self) -> int | None:
