@@ -462,7 +462,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   const accountDeleted = useCallback(async () => {
     try {
-      // La foto de sus votos que "Mis votos" compara entre visitas.
+      // La foto de sus votos que Trove compara entre visitas.
       for (const almacen of [localStorage, sessionStorage]) {
         for (const clave of Object.keys(almacen)) if (clave.startsWith("vr-mis-votos:")) almacen.removeItem(clave);
       }

@@ -87,7 +87,7 @@ export const JA: Textos = {
     teEspera: "あなたの1票がまだ残っています。",
     /** En la última hora. */
     margen: "票はネットワークが承認した時刻で数えます。数分の余裕をもって投票しましょう。",
-    /** En "Mis votos": en cuántos temas no ha usado su voto gratis. */
+    /** En Trove, con sus votos: en cuántos temas no ha usado su voto gratis. */
     porVotar: (n: number) => `${numero(n)}件のテーマが、あなたの1票を待っています。`,
   },
 
@@ -2330,7 +2330,7 @@ export const JA: Textos = {
           ? `急上昇：今週${votos(recientes)}`
           : "今週の急上昇"),
       },
-      misVotos: "自分の票を見る",
+      misVotos: "Troveで自分の票を見る",
       foro: "審査員ルームで話す",
     },
     conversacion: {
@@ -2345,11 +2345,9 @@ export const JA: Textos = {
     },
     misVotos: {
       sancionada: "このウォレットは大勢のふりをしたため追放されたので、票は数えられません。",
-      pestanas: { etiqueta: "あなたのページ", votos: "票", misiones: "ミッション", trofeos: "トロフィー" },
       titulo: "自分の票",
       descripcion: "今シーズンの自分の票がどこにあるか、お気に入りの順位、前回の訪問からの変化が分かります。",
       entrada: "今シーズンの自分の票をひとつの場所で。お気に入りの順位と、順位が上がるまであと何票かが分かります。",
-      enlace: "自分の票",
       sinWallet: "ウォレットを接続すると、自分の票がどこにあるか見られます。テーマを見るだけなら不要です。",
       cargando: "あなたの票を探しています…",
       sinLector: "今は票を読み込めませんでした。少ししてからもう一度お試しください。",
@@ -2796,9 +2794,31 @@ export const JA: Textos = {
     },
   },
 
+  trove: {
+    nombre: "Trove",
+    que: "自分の票、ミッション、トロフィー、コメント",
+    abrir: "Trove、あなたのページ",
+    pestanas: { votos: "票", misiones: "ミッション", trofeos: "トロフィー", comentarios: "コメント" },
+    comentarios: {
+      titulo: "自分のコメント",
+      entrada: "審査員ルームで自分が書いたことと、ほかのファンからの返信です。",
+      sinWallet: "ログインすると、自分のコメントと届いた返信を見られます。",
+      cargando: "自分のコメントを探しています…",
+      falla: "今はコメントを読み込めませんでした。少ししてからもう一度お試しください。",
+      respuestas: "あなたへの返信",
+      sinRespuestas: "最近届いた返信はありません。新しい返信はここに出ます。",
+      nueva: "新着",
+      tuyos: "自分が書いたこと",
+      vacio: "審査員ルームではまだ何も書いていません。どうしてその票を入れたのか、ほかのファンに伝えましょう。",
+      noAqui: "最近の会話には自分のコメントがありません。もっと古い会話も探せます。",
+      buscar: "もっと古い会話を探す",
+      buscando: "探しています…",
+      todos: "受付中のテーマで書いたことは、これで全部です。",
+      ir: "審査員ルームへ行く",
+    },
+  },
   acceso: {
     etiqueta: "クイックアクセス",
-    tuPagina: "あなたのページ：自分の票",
     tuVoto: "あなたの票",
     elige: "テーマを選ぶ",
     votarAqui: "ここで投票",

@@ -99,7 +99,7 @@ before(async () => {
 after(async () => { await navegador?.close(); servidor?.kill(); });
 
 test("sin entrar se ven las trece piezas en boceto, y nada dice en qué se convierten", async () => {
-  const pagina = await abrir("/en/my-votes/missions", ESCRITORIO, null);
+  const pagina = await abrir("/en/trove/missions", ESCRITORIO, null);
   assert.equal(await pagina.locator(".mision").count(), 13);
   // Todas a lápiz: lo único que no es secreto. Ya no hay etapas que elegir.
   assert.equal(await pagina.locator('.mision .mision-dibujo[data-aspecto="1"]').count(), 13);
@@ -112,7 +112,7 @@ test("sin entrar se ven las trece piezas en boceto, y nada dice en qué se convi
 });
 
 test("la estantería dice qué creció y qué tan cerca está el cambio, sin números ni etapas por venir", async () => {
-  const pagina = await abrir("/en/my-votes/missions", ESCRITORIO, {});
+  const pagina = await abrir("/en/trove/missions", ESCRITORIO, {});
   const gatito = pagina.locator(".mision").first();
   // Cuántas formas lleva, nunca de cuántas; y una pista en lugar de la cuenta de pasos.
   await gatito.getByText("4th form").waitFor();
@@ -140,7 +140,7 @@ test("la estantería dice qué creció y qué tan cerca está el cambio, sin nú
 
 test("el enlace de una pieza lleva a su tema; con el voto oculto, a las misiones", async () => {
   const enlace = async (oculto: boolean) => {
-    const pagina = await abrir("/en/my-votes/missions", ESCRITORIO, { oculto });
+    const pagina = await abrir("/en/trove/missions", ESCRITORIO, { oculto });
     await pagina.getByRole("button", { name: "Share: the kitten" }).click();
     const tarjeta = await pagina.locator("dialog[open] a[download]").getAttribute("href");
     assert.equal(tarjeta, "/api/forum/missions/evolve/image?lang=en");
@@ -151,30 +151,31 @@ test("el enlace de una pieza lleva a su tema; con el voto oculto, a las misiones
   assert.match(abierto, /The kitten on my shelf just changed/);
   assert.doesNotMatch(abierto, new RegExp(YO));
   const oculto = await enlace(true);
-  assert.match(oculto, /\/en\/my-votes\/missions\?piece=evolve&via=whatsapp$/);
+  assert.match(oculto, /\/en\/trove\/missions\?piece=evolve&via=whatsapp$/);
   assert.doesNotMatch(oculto, /languages/);
 });
 
-test("en el celular cabe, y es una pestaña de la página de cada quien", async () => {
-  const pagina = await abrir("/es/my-votes/missions", CELULAR, {});
+test("en el celular cabe, y es una pestaña de Trove", async () => {
+  const pagina = await abrir("/es/trove/missions", CELULAR, {});
   await captura(pagina, "misiones");
   await cumple(pagina, "las misiones en el celular");
-  const pestanas = pagina.getByRole("navigation", { name: "Tu página" });
-  assert.deepEqual(await pestanas.getByRole("link").allInnerTexts(), ["Votos", "Misiones", "Trofeos"]);
+  const pestanas = pagina.getByRole("navigation", { name: "Trove" });
+  assert.deepEqual(await pestanas.getByRole("link").allInnerTexts(), ["Votos", "Misiones", "Trofeos", "Comentarios"]);
   assert.equal(await pestanas.locator('[aria-current="page"]').innerText(), "Misiones");
   assert.ok(await pagina.locator(".mi-pagina").getByText("Violet Axolotl").isVisible());
-  // Las tres caben en un renglón y se tocan bien.
+  // Van de dos en dos, parejas, y se tocan bien.
   const cajas = await Promise.all((await pestanas.getByRole("link").all()).map((x) => x.boundingBox()));
-  assert.ok(cajas.every((c) => c!.height >= 43.5 && c!.y === cajas[0]!.y), JSON.stringify(cajas));
+  assert.ok(cajas.every((c) => c!.height >= 43.5 && Math.abs(c!.width - cajas[0]!.width) < 1), JSON.stringify(cajas));
+  assert.equal(new Set(cajas.map((c) => Math.round(c!.y))).size, 2, JSON.stringify(cajas));
   await pestanas.getByRole("link", { name: "Trofeos" }).click();
-  await pagina.waitForURL(/\/es\/my-votes\/trophies$/);
+  await pagina.waitForURL(/\/es\/trove\/trophies$/);
   await pagina.getByRole("heading", { level: 1, name: "Trofeos" }).waitFor();
   await pagina.locator(".sellos li").first().waitFor();
   await captura(pagina, "trofeos");
 });
 
 test("la dirección de antes lleva para siempre a su pestaña, con lo que traía", async () => {
-  for (const [vieja, nueva] of [["/en/missions", "/en/my-votes/missions"], ["/missions?piece=evolve", "/my-votes/missions?piece=evolve"]]) {
+  for (const [vieja, nueva] of [["/en/missions", "/en/trove/missions"], ["/missions?piece=evolve", "/trove/missions?piece=evolve"]]) {
     const res = await fetch(`${SITIO}${vieja}`, { redirect: "manual" });
     assert.equal(res.status, 308, vieja);
     assert.equal(new URL(res.headers.get("location")!, SITIO).pathname + new URL(res.headers.get("location")!, SITIO).search, nueva);
@@ -182,17 +183,17 @@ test("la dirección de antes lleva para siempre a su pestaña, con lo que traía
 });
 
 test("los trofeos: el sello de cada temporada y el de cada tema; sin entrar, cómo tenerlos", async () => {
-  const dentro = await abrir("/en/my-votes/trophies", CELULAR, {});
+  const dentro = await abrir("/en/trove/trophies", CELULAR, {});
   assert.ok(await dentro.getByRole("button", { name: "Share the shelf from season 1" }).isVisible());
   assert.equal(await dentro.locator(".sellos li").count(), 1);
   assert.ok(await dentro.getByText("Your favorite: Python").isVisible());
   await cumple(dentro, "los trofeos en el celular");
-  const fuera = await abrir("/en/my-votes/trophies", CELULAR, null);
+  const fuera = await abrir("/en/trove/trophies", CELULAR, null);
   await fuera.getByText("Connect your wallet to see your trophies.").waitFor();
   assert.equal(await fuera.locator(".sellos").count(), 0);
   await captura(fuera, "trofeos-sin-entrar");
   await cumple(fuera, "los trofeos sin entrar");
-  // "Mis votos" ya solo habla de los votos.
-  const votos = await abrir("/en/my-votes", CELULAR, {});
+  // La de votos solo habla de los votos.
+  const votos = await abrir("/en/trove", CELULAR, {});
   assert.equal(await votos.locator(".repisas, .sellos-temporada").count(), 0);
 });

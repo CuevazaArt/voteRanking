@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { createRequire } from "node:module";
 import { CODIGOS } from "./i18n/idiomas.ts";
-import { GRAN_CINTA, rutaDeComentario, rutaDeLaSala, rutaDelHilo, rutaDelTema, rutaDelVoto, SALA } from "./rutas.ts";
+import { COMENTARIOS, GRAN_CINTA, MISIONES, rutaDeComentario, rutaDeLaSala, rutaDelHilo, rutaDelTema, rutaDelVoto, SALA, TROFEOS, TROVE } from "./rutas.ts";
 
 // El mismo lector de patrones con el que Next.js atiende las redirecciones.
 const { match, compile } = createRequire(import.meta.url)("next/dist/compiled/path-to-regexp") as {
@@ -98,6 +98,16 @@ test("las direcciones de hoy", () => {
   assert.equal(rutaDelHilo(7), "/jury-room/thread/7");
   assert.equal(rutaDelHilo(7, 12), "/jury-room/thread/7#m12");
   assert.equal(rutaDeLaSala("best-fruit"), "/jury-room?topic=best-fruit");
+  assert.deepEqual([TROVE, MISIONES, TROFEOS, COMENTARIOS], ["/trove", "/trove/missions", "/trove/trophies", "/trove/comments"]);
+  for (const ruta of [TROVE, MISIONES, TROFEOS, COMENTARIOS]) assert.ok(existsSync(join(PAGINAS, ruta, "page.tsx")), ruta);
+});
+
+test("las direcciones que tuvo Trove llevan a su pestaña en un solo paso", async () => {
+  for (const [vieja, nueva] of [
+    ["/my-votes", TROVE], ["/my-votes/missions", MISIONES], ["/my-votes/trophies", TROFEOS], ["/mis-votos", TROVE], ["/missions", MISIONES],
+  ]) for (const idioma of ["", "/es", "/ko"]) {
+    assert.deepEqual(await seguir(`${idioma}${vieja}`), { llega: `${idioma}${nueva}`, pasos: 1 });
+  }
 });
 
 test("una dirección con la galaxia lleva al mismo tema sin ella", async () => {
@@ -127,7 +137,7 @@ test("una dirección de hoy no redirige", async () => {
   const deHoy = [
     rutaDelTema("best-fruit"), `${rutaDelTema("best-fruit")}/image`, rutaDeComentario("best-fruit", 3), `${rutaDeComentario("best-fruit", 3)}/image`,
     rutaDelVoto("best-fruit", "mango"), `${rutaDelVoto("best-fruit", "mango")}/image`,
-    SALA, rutaDelHilo(7), `${rutaDelHilo(7)}/image`, `${SALA}/moderation`, GRAN_CINTA, "/galaxy", "/archive",
+    SALA, rutaDelHilo(7), `${rutaDelHilo(7)}/image`, `${SALA}/moderation`, GRAN_CINTA, "/galaxy", "/archive", TROVE, MISIONES, TROFEOS, COMENTARIOS,
   ];
   for (const ruta of deHoy) for (const idioma of ["", "/en", "/ja"]) {
     assert.deepEqual(await seguir(`${idioma}${ruta}`), { llega: `${idioma}${ruta}`, pasos: 0 });

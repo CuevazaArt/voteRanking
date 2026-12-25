@@ -53,7 +53,7 @@ export const DE: TextosLegales = {
           "{b:Die Signaturanfrage funktioniert nicht mehr.} Anfragen von Xaman laufen nach einer Weile ab. Stimm auf der Seite noch einmal ab, dann wird eine neue erstellt.",
           "{b:Xaman sagt, dass das Konto nicht existiert.} Im Testnet existiert ein Konto erst, wenn es Test-XRP erhält. Hol dir welche beim Faucet und versuch es noch einmal.",
           "{b:Xaman ist im falschen Netzwerk.} Um heute abzustimmen, muss das Konto ein Testnet-Konto sein. In der {guia:Anleitung} steht, wie du das prüfst.",
-          "{b:Meine Stimme taucht nicht auf.} Warte ein paar Sekunden und lade die Seite neu. Deine Stimmen findest du unter {misVotos:Meine Stimmen}.",
+          "{b:Meine Stimme taucht nicht auf.} Warte ein paar Sekunden und lade die Seite neu. Deine Stimmen findest du in {misVotos:Trove}.",
           "{b:Die Xaman-App öffnet sich nicht oder hängt.} Bei Problemen mit der App ist die {ayudaXaman:offizielle Hilfe von Xaman} die beste Anlaufstelle.",
         ],
       },

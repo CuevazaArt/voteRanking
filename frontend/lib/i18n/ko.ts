@@ -83,7 +83,7 @@ export const KO: Textos = {
     teEspera: "내 한 표가 아직 기다리고 있어요.",
     /** En la última hora. */
     margen: "표는 네트워크가 확인한 시각을 기준으로 세요. 몇 분 여유를 두고 투표하세요.",
-    /** En "Mis votos": en cuántos temas no ha usado su voto gratis. */
+    /** En Trove, con sus votos: en cuántos temas no ha usado su voto gratis. */
     porVotar: (n: number) => `주제 ${numero(n)}개가 아직 내 한 표를 기다리고 있어요.`,
   },
 
@@ -2343,7 +2343,7 @@ export const KO: Textos = {
           ? `인기 급상승: 이번 주 ${votos(recientes)}`
           : "이번 주 인기 급상승"),
       },
-      misVotos: "내 표 보기",
+      misVotos: "Trove에서 내 표 보기",
       foro: "심사위원실에서 이야기하기",
     },
     conversacion: {
@@ -2358,11 +2358,9 @@ export const KO: Textos = {
     },
     misVotos: {
       sancionada: "이 지갑은 여러 사람인 척해서 퇴출되었기 때문에 표가 세지지 않아요.",
-      pestanas: { etiqueta: "내 페이지", votos: "표", misiones: "미션", trofeos: "트로피" },
       titulo: "내 표",
       descripcion: "이번 시즌 내 표가 어디에 있는지, 내 후보들의 순위가 어떤지, 지난 방문 이후 무엇이 바뀌었는지 보여 드려요.",
       entrada: "이번 시즌 내 표를 한곳에서 확인하세요. 내 후보들의 순위와 올라가기까지 남은 표 수를 볼 수 있어요.",
-      enlace: "내 표",
       sinWallet: "지갑을 연결하면 내 표가 어디에 있는지 볼 수 있어요. 주제를 둘러볼 때는 지갑이 필요 없어요.",
       cargando: "내 표를 찾는 중…",
       sinLector: "지금은 표를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
@@ -2809,9 +2807,31 @@ export const KO: Textos = {
     },
   },
 
+  trove: {
+    nombre: "Trove",
+    que: "내 표, 미션, 트로피, 댓글",
+    abrir: "Trove, 내 페이지",
+    pestanas: { votos: "표", misiones: "미션", trofeos: "트로피", comentarios: "댓글" },
+    comentarios: {
+      titulo: "내 댓글",
+      entrada: "심사위원실에서 내가 한 말과 다른 팬들이 남긴 답글이에요.",
+      sinWallet: "로그인하면 내 댓글과 받은 답글을 볼 수 있어요.",
+      cargando: "내 댓글을 찾는 중…",
+      falla: "지금은 댓글을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+      respuestas: "나에게 온 답글",
+      sinRespuestas: "최근에 온 답글이 없어요. 새 답글은 여기에 나와요.",
+      nueva: "새 답글",
+      tuyos: "내가 한 말",
+      vacio: "심사위원실에서 아직 한 말이 없어요. 왜 그렇게 투표했는지 다른 팬들에게 알려 주세요.",
+      noAqui: "최근 대화에는 내 댓글이 없어요. 더 오래된 대화에서 찾아볼 수 있어요.",
+      buscar: "더 오래된 대화에서 찾기",
+      buscando: "찾는 중…",
+      todos: "열려 있는 주제에서 내가 한 말은 이게 전부예요.",
+      ir: "심사위원실로 가기",
+    },
+  },
   acceso: {
     etiqueta: "빠른 이동",
-    tuPagina: "내 페이지: 내 표",
     tuVoto: "내 표",
     elige: "주제 고르기",
     votarAqui: "여기에 투표하기",

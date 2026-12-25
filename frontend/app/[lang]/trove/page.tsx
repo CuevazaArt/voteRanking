@@ -1,25 +1,25 @@
 import Banderines from "@/components/Banderines";
 import MyVotes from "@/components/MyVotes";
 import { alternativas, textos } from "@/lib/i18n";
-import { MIS_VOTOS } from "@/lib/rutas";
+import { TROVE } from "@/lib/rutas";
 
 type Params = Promise<{ lang: string }>;
 
 export async function generateMetadata({ params }: { params: Params }) {
   const { lang } = await params;
-  const t = textos(lang).permanencia.misVotos;
+  const t = textos(lang);
   // Sin wallet la página no dice nada propio: no hace falta que salga en los buscadores.
   return {
-    title: t.titulo, description: t.descripcion, alternates: { languages: alternativas(MIS_VOTOS) },
+    title: t.trove.nombre, description: t.permanencia.misVotos.descripcion, alternates: { languages: alternativas(TROVE) },
     robots: { index: false },
   };
 }
 
-// "Mis votos" (docs/PERMANENCIA.md): dónde están los votos vigentes de la
+// Los votos de cada quien (docs/PERMANENCIA.md): dónde están los vigentes de la
 // wallet conectada, cómo van sus favoritos y qué cambió desde su última
 // visita. La página no sabe de quién es hasta que la wallet se conecta en el
 // navegador; por eso todo lo que cambia se pinta ahí. Es la primera pestaña de
-// la página de cada quien; las otras son sus misiones y sus trofeos.
+// Trove; las otras son sus misiones, sus trofeos y sus comentarios.
 export default async function MyVotesPage({ params }: { params: Params }) {
   const { lang } = await params;
   const t = textos(lang).permanencia.misVotos;

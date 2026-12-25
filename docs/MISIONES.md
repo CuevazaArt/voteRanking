@@ -2,7 +2,7 @@
 
 > **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
 
-Trece piezas que empiezan como un boceto y crecen con los votos del fan y con lo que hace en el Jury Room. Viven en su estantería, en `/my-votes/missions`, una pestaña de "My votes" desde el 24 de diciembre de 2026 ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)). Los sellos de temporada y de tema son la pestaña de al lado, `/my-votes/trophies`. `/missions` redirige para siempre.
+Trece piezas que empiezan como un boceto y crecen con los votos del fan y con lo que hace en el Jury Room. Viven en su estantería, en `/trove/missions`, una pestaña de Trove ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)). Los sellos de temporada y de tema son la pestaña de al lado, `/trove/trophies`. `/missions` redirige para siempre.
 
 Sale de los puntos 9, 14, 15 y 37 de la revisión de la alpha (21 de diciembre de 2026).
 
@@ -118,7 +118,7 @@ Nada, salvo lo que el fan comparta. La estantería la lee solo su dueño, con su
 
 - **La tarjeta sale solo al pedirla.** Se dibuja con la sesión de su dueño, no se guarda en ninguna caché y lleva el apodo y el avatar, nunca la wallet.
 - **El enlace** lleva al ranking que hizo crecer la pieza, con `?piece=…&via=…`. No abre la estantería de nadie.
-- **Con los votos ocultos** ([VOTO_OCULTO.md](VOTO_OCULTO.md)), la tarjeta no nombra el ranking y el enlace lleva a `/my-votes/missions`. La tarjeta sí dice la pieza y su etapa: compartirla es decisión del fan.
+- **Con los votos ocultos** ([VOTO_OCULTO.md](VOTO_OCULTO.md)), la tarjeta no nombra el ranking y el enlace lleva a `/trove/missions`. La tarjeta sí dice la pieza y su etapa: compartirla es decisión del fan.
 
 El 21 de diciembre Juan eligió además que las misiones se vean en el perfil "si el fan quiere". Ese perfil todavía no existe: cuando se haga, necesita su propio interruptor, apagado de origen.
 

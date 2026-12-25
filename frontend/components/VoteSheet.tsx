@@ -40,7 +40,7 @@ import { seComento } from "./Voces";
 import VotoEnLaCadena from "./VotoEnLaCadena";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 import { medir } from "./Medicion";
-import { rutaDelTema, rutaDelVoto } from "@/lib/rutas";
+import { rutaDelTema, rutaDelVoto, TROVE } from "@/lib/rutas";
 
 export type ConfirmRequest = { candidate: string; move: boolean; amount: number; txid?: string;
   /** El último ledger en el que el pago puede entrar, si se sabe. */
@@ -654,7 +654,7 @@ export default function VoteSheet({
                 </ul>
               )}
               <p className="next-more">
-                <Enlace href="/my-votes" onClick={salir}>{p.siguiente.misVotos}</Enlace>
+                <Enlace href={TROVE} onClick={salir}>{p.siguiente.misVotos}</Enlace>
               </p>
             </section>
           )}

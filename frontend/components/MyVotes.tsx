@@ -79,7 +79,7 @@ type Estado =
       /** En qué temas abiertos ya votó y en cuáles no; null si no se sabe. */
       cuenta: { votados: number; porVotar: TopicSummary[] } | null };
 
-// Lo que cambia de la página "Mis votos": depende de la wallet conectada.
+// Lo que cambia de la pestaña de votos de Trove: depende de la wallet conectada.
 export default function MyVotes() {
   const todos = useTextos();
   const idioma = useIdioma();

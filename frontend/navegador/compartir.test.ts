@@ -237,8 +237,8 @@ test("al confirmarse un voto, compartir lleva la imagen del voto y su texto cort
     assert.equal(c.archivos[0]?.tipo, "image/png");
     await sinFallas(pagina, "dialog[open]");
 
-    // Mis votos: compartir también desde ahí, y nada de explorador con un voto de práctica.
-    await pagina.goto(`${SITIO}/en/my-votes`, { waitUntil: "networkidle" });
+    // Trove: compartir también desde ahí, y nada de explorador con un voto de práctica.
+    await pagina.goto(`${SITIO}/en/trove`, { waitUntil: "networkidle" });
     await pagina.locator(".my-tools .compartir-boton").first().waitFor({ state: "visible", timeout: 10_000 });
     assert.equal(await pagina.locator(".voto-en-cadena").count(), 0);
     await captura(pagina, "celular-mis-votos", true);

@@ -10,14 +10,14 @@ Pedido de Juan (15 de diciembre de 2026): "agrega todas las ideas de esfurso med
 
 | Idea | Dónde se ve | Qué dice |
 | --- | --- | --- |
-| Rivalidad | Sobre la tabla de cada ranking; en la fila de cada candidato donde tengo votos; en la hoja de voto, antes y después de votar; en "Mis votos" | A cuántos votos está un candidato de alcanzar al de arriba, con cuánta ventaja lidera, o que está empatado y un voto lo decide |
+| Rivalidad | Sobre la tabla de cada ranking; en la fila de cada candidato donde tengo votos; en la hoja de voto, antes y después de votar; en Trove | A cuántos votos está un candidato de alcanzar al de arriba, con cuánta ventaja lidera, o que está empatado y un voto lo decide |
 | Siguiente ranking | En la hoja de voto, cuando el voto queda confirmado ("Sigue votando"). En pantallas anchas va al lado de la confirmación, para verse sin desplazarse; en teléfono, debajo de "Compartir" | Hasta tres invitaciones: el ranking del tema que se votó en la portada, el general y las otras dimensiones del mismo ranking, y lo que está en tendencia |
-| Conversación en el foro | En la página de cada ranking (sección "Conversación"), en la hoja de voto y en "Mis votos" | Los últimos tres hilos ligados a ese ranking y la puerta al foro ya filtrado por él |
-| Mis votos | Página `/my-votes`, la primera de sus tres pestañas. Se llega desde su avatar en la barra de abajo ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), desde la dirección de la wallet en la cabecera, desde el resumen de la tabla, desde la hoja de voto y desde el pie | Los rankings donde la wallet tiene votos vigentes esta temporada, cómo va cada favorito, su rivalidad y qué cambió desde la última visita. Con un botón, los rankings abiertos donde le falta votar. Y la invitación a defender a su favorito |
-| Misiones | La pestaña `/my-votes/missions` | Trece piezas que crecen con los votos y el Jury Room, cuánto falta para cada etapa y el sello de cada temporada ([MISIONES.md](MISIONES.md)) |
-| Ranking de fans | `/fans`, la pestaña de trofeos (`/my-votes/trophies`) y la hoja de la cuenta | El lugar del fan, si quiere salir, y cuánto subió desde su última visita ([RANKING_DE_FANS.md](RANKING_DE_FANS.md)) |
+| Conversación en el foro | En la página de cada ranking (sección "Conversación"), en la hoja de voto y en Trove | Los últimos tres hilos ligados a ese ranking y la puerta al foro ya filtrado por él |
+| Trove, en sus votos | Página `/trove`, la primera de sus cuatro pestañas. Se llega desde su avatar en la barra de abajo y su botón en la cabecera de la computadora ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), desde la hoja de la cuenta, desde el resumen de la tabla, desde la hoja de voto y desde el pie | Los rankings donde la wallet tiene votos vigentes esta temporada, cómo va cada favorito, su rivalidad y qué cambió desde la última visita. Con un botón, los rankings abiertos donde le falta votar. Y la invitación a defender a su favorito |
+| Misiones | La pestaña `/trove/missions` | Trece piezas que crecen con los votos y el Jury Room, cuánto falta para cada etapa y el sello de cada temporada ([MISIONES.md](MISIONES.md)) |
+| Ranking de fans | `/fans`, la pestaña de trofeos (`/trove/trophies`) y la hoja de la cuenta | El lugar del fan, si quiere salir, y cuánto subió desde su última visita ([RANKING_DE_FANS.md](RANKING_DE_FANS.md)) |
 
-La cabecera no crece: no hay una pestaña nueva. La dirección de la wallet conectada, que ya estaba ahí, ahora es el enlace a "Mis votos".
+La cabecera del celular no crece. En la de la computadora, Trove tiene su botón junto a la cuenta.
 
 ## Cómo se calcula
 
@@ -25,7 +25,7 @@ Todo el cálculo es lógica pura con sus pruebas, sin React:
 
 - `frontend/lib/rivalidad.ts`: la rivalidad de un candidato y la carrera más cerrada de una tabla. Un candidato solo, o una tabla sin votos, no tiene rivalidad.
 - `frontend/lib/siguiente.ts`: qué rankings se proponen y en qué orden, sin repetir y sin proponer el que se está viendo. Las tendencias de ejemplo (cuando el lector no responde) no se proponen junto a datos reales.
-- `frontend/lib/misVotos.ts`: lo que muestra "Mis votos", el modo práctica y la comparación con la visita anterior.
+- `frontend/lib/misVotos.ts`: lo que muestra Trove, el modo práctica y la comparación con la visita anterior.
 
 Los textos están en la sección `permanencia` de cada diccionario (`frontend/lib/i18n`). Las traducciones al inglés, japonés, coreano, portugués y alemán son borradores, como el resto.
 
@@ -33,7 +33,7 @@ Los textos están en la sección `permanencia` de cada diccionario (`frontend/li
 
 `GET /jury-room/account/votes?limit=100` devuelve, para la wallet de la sesión, cada ranking donde tiene votos vigentes en la temporada que corre: el estado de la wallet ahí y la tabla de esa temporada. `limit` corta solo ese detalle, con 100 como máximo (`MY_VOTES_MAX`); `voted` dice siempre todos los rankings donde ya votó. No cuenta los votos gratis que ya se movieron ni las temporadas cerradas.
 
-La web la llama solo desde el navegador, por el puente, cuando alguien abre "Mis votos" con su sesión, y no la guarda en caché. Al principio era una ruta pública por wallet; desde el 21 de diciembre de 2026 es solo de su dueño ([VOTO_OCULTO.md](VOTO_OCULTO.md)).
+La web la llama solo desde el navegador, por el puente, cuando alguien abre Trove con su sesión, y no la guarda en caché. Al principio era una ruta pública por wallet; desde el 21 de diciembre de 2026 es solo de su dueño ([VOTO_OCULTO.md](VOTO_OCULTO.md)).
 
 ## Tu voto en la hoja, lo que falta y la invitación
 
@@ -41,7 +41,7 @@ Pedido de Juan (24 de diciembre de 2026). Al votar por un segundo candidato crey
 
 - **La hoja dice primero cómo va tu voto** (`EstadoDelVoto.tsx`): si ya lo usaste en ese ranking, con quién está, desde cuándo se puede mover y cuántos Empujones llevas. El Empujón va después, como botón secundario, y dice antes que es un voto extra y que se paga.
 - **Mientras el lector no contesta cómo vas, la hoja no ofrece nada que firmar.** Antes, en ese instante ofrecía el voto a quien ya lo había usado, y ese pago no habría contado.
-- **"Mis votos" tiene dos listas** con su número y una barra de avance: donde ya votaste y donde te falta (`PorVotar.tsx`), en el orden del lector. Los rankings que agrupan a sus hermanos por región no cuentan: ahí no se vota.
+- **Los votos en Trove son dos listas** con su número y una barra de avance: donde ya votaste y donde te falta (`PorVotar.tsx`), en el orden del lector. Los rankings que agrupan a sus hermanos por región no cuentan: ahí no se vota.
 - **Un voto cuyo candidato se retiró sigue en la lista.** Antes ese ranking desaparecía y se contaba como pendiente.
 - **La invitación a la Sala del jurado** (`InvitacionAlJurado.tsx`) pide una razón por el favorito de tu último voto, con tres consejos. Si ya tiene una mejor defensa, la enseña para apoyarla o superarla; si no, dice que la tuya puede salir junto a él. Lleva a los comentarios del ranking con el favorito ya elegido (`?defend=…#comments`). También sale en la hoja, a quien ya tiene ahí su voto.
 - Se corrigió el tope de 30, que estaba en la web y en el lector: con 43 rankings abiertos, quien votaba en más de 30 veía la lista cortada y nadie le decía cuántos le faltaban.
@@ -52,7 +52,7 @@ No guarda datos nuevos: todo sale de los votos que ya están en la cadena y del 
 
 Pedido de Juan (21 de diciembre de 2026, punto 32 de la revisión de la alpha): "algun enlace a la exploracion de la blockchain". Tres enlaces, cada uno donde da curiosidad (`frontend/lib/explorador.ts`):
 
-- **"Mira tu voto en la cadena"**, al confirmarse el voto y en cada favorito de "Mis votos": el pago del voto en el explorador público de la red. En "Mis votos" sale el pago vigente más reciente (`last_tx`, que manda el lector en `by_candidate`). Un voto de práctica no tiene pago y no lo muestra.
+- **"Mira tu voto en la cadena"**, al confirmarse el voto y en cada favorito de Trove: el pago del voto en el explorador público de la red. En Trove sale el pago vigente más reciente (`last_tx`, que manda el lector en `by_candidate`). Un voto de práctica no tiene pago y no lo muestra.
 - **"Comprueba el conteo"**, en cada ranking: la cuenta que recibe los votos. No sale con datos de ejemplo.
 - **"¿Te dio curiosidad?"**, en la guía de wallet: el glosario y el curso básico de XRPL, y el explorador.
 
@@ -62,8 +62,8 @@ El explorador enseña la dirección de la wallet y todo lo que ha firmado: se av
 
 - La lista de votos de cada quien solo la ve su dueño. Los votos siguen siendo públicos en la cadena, y ranking por ranking en el lector si la persona no los oculta.
 - "Qué cambió desde tu última visita" se compara en el navegador. La foto de cómo iban los favoritos se guarda solo ahí (`localStorage`, clave `vr-mis-votos:{wallet}`); ningún servidor sabe cuándo fue la última visita. Dentro de la misma pestaña se conserva la foto anterior, para que recargar la página no borre los cambios.
-- En modo práctica, "Mis votos" se arma con los votos guardados en el navegador y no llama a la ruta nueva.
-- La página `/my-votes` pide a los buscadores que no la indexen: sin wallet no dice nada propio.
+- En modo práctica, Trove se arma con los votos guardados en el navegador y no llama a la ruta nueva.
+- La página `/trove` pide a los buscadores que no la indexen: sin wallet no dice nada propio.
 
 ## El foro por ranking
 
