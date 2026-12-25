@@ -104,6 +104,10 @@ class Settings:
     # persona no ve la página de Xaman al conectar (xaman.py). Va primero a
     # Bitwarden (vr-produccion) y de ahí a Render. Sin él, todo sigue como antes.
     xaman_api_secret: str = field(default="", repr=False)
+    # El arte de cada voto, en una segunda nota del mismo pago (arte.py,
+    # docs/ARTE_DEL_VOTO.md). Vacío: apagado. "1": para todos. Una lista de
+    # wallets separadas por comas: solo para ellas, para probarlo antes.
+    vote_art: str = ""
     # Mostrar /docs y /openapi.json. Apagado por omisión en producción.
     api_docs: bool = False
     # Freno de lecturas y caché corto (limits.py, cache.py; hallazgo A3).
@@ -173,6 +177,7 @@ class Settings:
             site_domains=parse_sites(os.environ.get("VR_SITE_DOMAIN", "")) or SITE_DOMAINS,
             xaman_api_key=os.environ.get("VR_XAMAN_API_KEY", "").strip(),
             xaman_api_secret=os.environ.get("VR_XAMAN_API_SECRET", "").strip(),
+            vote_art=os.environ.get("VR_ARTE_DEL_VOTO", "").strip(),
             api_docs=os.environ.get("VR_API_DOCS", "").lower() in {"1", "true", "si", "sí"},
             reads_per_minute=int(os.environ.get("VR_LECTURAS_POR_MINUTO", "300")),
             searches_per_minute=int(os.environ.get("VR_BUSQUEDAS_POR_MINUTO", "40")),

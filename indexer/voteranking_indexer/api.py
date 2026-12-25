@@ -11,6 +11,7 @@ from __future__ import annotations
 import hmac
 import logging
 import re
+from collections import OrderedDict
 from dataclasses import asdict
 from datetime import datetime
 from typing import Annotated, Callable, Literal
@@ -44,12 +45,15 @@ from .quick_reports import QuickReports
 from .sanciones import Sanctions
 from .store import MY_VOTES_MAX, Store
 from .traduccion import Translations
+from .arte import VoteArt, read_art
 from .xaman import WalletRequests
 
 log = logging.getLogger(__name__)
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 # La forma del identificador de un pago, con o sin 0x según la cadena.
 TX_HASH = re.compile(r"(0x)?[0-9A-Fa-f]{64}")
+# Cuántas piezas de arte de votos ya leídas se guardan en memoria (unos 900 bytes cada una).
+ART_KEPT = 2000
 # Escrituras que no cambian nada de lo que se lee en público: no descartan el
 # caché de lecturas. Si lo hicieran, bastaría con mandar visitas o reportes sin
 # parar para que cada lectura llegara a la base (hallazgo A3).
@@ -374,7 +378,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         translations = Translations(store.pool, settings.translator(), settings.translate_limits(),
                                     secret=settings.contact_key())
     if wallet_requests is None:
-        wallet_requests = WalletRequests(forum, settings.xaman(), secret=settings.xaman_api_secret, translations=translations)
+        wallet_requests = WalletRequests(forum, settings.xaman(), secret=settings.xaman_api_secret, translations=translations,
+                                         art=VoteArt(settings.vote_art))
     if measure is None:
         measure = Measure(store.pool, secret=settings.contact_key())
     if sanctions is None:
@@ -635,6 +640,36 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         if vote_awaited is not None and read_until is not None and TX_HASH.fullmatch(tx_hash):
             vote_awaited()
         return {"found": False} if read_until is None else {"found": False, "read_until": read_until}
+
+    # El arte de un pago ya validado no cambia: se guarda en memoria, sin volver a leer la cadena.
+    art_seen: OrderedDict[str, str] = OrderedDict()
+
+    @app.get("/votes/{chain}/{tx_hash}/art")
+    def vote_art(chain: str, tx_hash: str) -> dict:
+        """El arte que lleva escrito un pago de voto, leído de la cadena (arte.py).
+
+        Solo de pagos que el lector ya contó o rechazó como votos: no lee para
+        cualquiera cualquier transacción. `found: false` si el pago no lleva arte."""
+        key = tx_hash.upper().removeprefix("0X")
+        if chain != forum.chain or not TX_HASH.fullmatch(tx_hash):
+            return {"found": False}
+        if key in art_seen:
+            art_seen.move_to_end(key)
+            return {"found": True, "text": art_seen[key]}
+        if forum.fetch_tx is None or store.vote_verdict(tx_hash[:128], chain[:64]) is None:
+            return {"found": False}
+        try:
+            result = forum.fetch_tx(key)
+        except Exception:
+            raise HTTPException(status_code=503, detail="The chain couldn't be read; try again in a moment") from None
+        tx = result.get("tx_json") or result.get("tx") or result
+        text = read_art(tx.get("Memos")) if result.get("validated") else None
+        if text is None:
+            return {"found": False}
+        art_seen[key] = text
+        while len(art_seen) > ART_KEPT:
+            art_seen.popitem(last=False)
+        return {"found": True, "text": text}
 
     @app.get("/topics/{topic}/radar")
     def radar(topic: str, view: Literal["today", "alltime"] = "today",
@@ -923,7 +958,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         member = viewer(authorization)
         # `account`: qué sabe hacer este servidor con las cuentas. La web lo usa
         # para seguir funcionando con un lector que todavía no lo trae.
-        rules = {**forum.account_rules(), "images": images.offer(member), "server_requests": wallet_requests.enabled}
+        rules = {**forum.account_rules(), "images": images.offer(member), "server_requests": wallet_requests.enabled,
+                 "vote_art": wallet_requests.has_art(member)}
         # Qué está encendido en este servidor.
         on = {"quick_report": quick_reports.enabled, "assistant": assistant.enabled}
         if member is None:
