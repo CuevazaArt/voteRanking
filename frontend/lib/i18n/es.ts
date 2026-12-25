@@ -534,6 +534,14 @@ export const ES = {
     aviso: "El explorador es público: muestra tu dirección y todos los votos que has firmado con ella.",
     contar: "Comprueba el conteo",
     contarNota: "Cada voto es un pago a esta cuenta, con una nota que dice para quién es.",
+    /** El arte que viaja en la nota de cada voto (docs/ARTE_DEL_VOTO.md). */
+    verArte: "Mira el arte de este voto",
+    ocultarArte: "Ocultar el arte",
+    leyendoArte: "Leyéndolo de la cadena…",
+    sinArte: "Este voto viajó sin arte.",
+    arteFalla: "No se pudo leer la cadena ahora. Intenta de nuevo en un momento.",
+    arteDe: (nombre: string) => `El arte escrito en tu voto por ${nombre}`,
+    arteNota: "Viaja dentro del pago, en una segunda nota. No cambia el conteo.",
   },
   red: {
     titulo: "La Galaxia",
