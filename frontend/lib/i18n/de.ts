@@ -782,6 +782,17 @@ export const DE: Textos = {
         sinContar: "Zählt noch nicht. Verbinde eine Wallet, damit es zählt.",
         guardado: "Deine Wahl bleibt in diesem Browser gespeichert, während du eine Wallet einrichtest.",
       },
+      /** Votar y conectar con una sola firma, para quien todavía no ha entrado (docs/CUENTA.md). */
+      unaFirma: {
+        que: "Du signierst einmal in Xaman: Dieselbe Signatur gibt deine Stimme ab und eröffnet dein Konto.",
+        sinContar: "Zählt noch nicht. Mit einer Signatur in Xaman zählt es.",
+        votar: "Mit Xaman abstimmen",
+        yaTengo: "Ich habe schon ein Konto",
+        yaTengoNota: "Wenn du bei diesem Thema schon abgestimmt hast, melde dich zuerst an, um deine Stimme zu sehen oder zu verschieben.",
+        porQueAhora: "Wir fragen vor dem Signieren, weil deine Stimme gleich danach rausgeht.",
+        volver: "Zurück",
+        yaUsado: "Diese Wallet hatte ihre Stimme bei diesem Thema schon vergeben, deshalb hat diese nicht gezählt. Deine frühere Stimme bleibt, wo sie war.",
+      },
       /** Cómo va el voto de esta persona en este tema, antes de los botones (components/EstadoDelVoto.tsx). */
       estado: {
         titulo: "Deine Stimme in diesem Thema",
@@ -1157,6 +1168,7 @@ export const DE: Textos = {
       archived: "Dieses Thema hat sich schon verabschiedet und nimmt keine Kommentare mehr an.",
       comments_hidden: "Das Team hat die Kommentare zu diesem Thema ausgeblendet, während es sie prüft.",
       banned: "Diese Wallet wurde ausgeschlossen, weil sie sich als viele Menschen ausgegeben hat. Wenn du glaubst, dass das ein Fehler ist, schreib uns über das Kontaktformular.",
+      team_sign_in: "Deine Stimme ist unterwegs. Teamkonten melden sich getrennt an, mit „Wallet verbinden“.",
       forum_banned: "Nach drei bestätigten Verstößen kann diese Wallet nicht mehr im Jury-Raum schreiben.",
       under_review:
         "Deine neuen Beiträge warten auf die Freigabe durch das Team, deshalb kannst du gerade keine Threads "

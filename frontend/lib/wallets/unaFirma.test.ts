@@ -1,0 +1,386 @@
+// Votar y conectar con una sola firma (docs/CUENTA.md, sección 2): quien todavía no
+// ha entrado toca Votar, dice su edad y firma una vez en Xaman. La mesa, la hoja, el
+// WalletProvider y la wallet son los de verdad; nuestro servidor, Xaman y el lector los
+// contesta la prueba.
+import { after, beforeEach, test } from "node:test";
+import assert from "node:assert/strict";
+import { ANA, ponerPagina, respiro } from "../pruebas/pagina.ts";
+
+type Vida = { que: Record<string, unknown>; nonce?: string; voto?: boolean; usada?: boolean; firmada?: boolean; vista?: boolean; cancelada?: boolean };
+const s = {
+  sesion: null as string | null, solicitudes: [] as Vida[], falla: {} as Record<string, [number, string]>,
+  orden: [] as string[], votaAlEntrar: true, equipo: false,
+  /** Lo que el lector dice del pago: todavía nada, contado, o por qué no. */
+  lector: "nada" as "nada" | "contado" | "underpaid",
+};
+const miembro = () => s.sesion && { address: s.sesion, role: "fan", age: "adult", tastes: [], language: null };
+const falla = ([status, error]: [number, string]) => Response.json({ error, detail: "" }, { status });
+const estado = (v: Vida) => ({
+  meta: { signed: Boolean(v.firmada), resolved: Boolean(v.firmada), cancelled: Boolean(v.cancelada), expired: false, app_opened: Boolean(v.vista) },
+  response: { txid: v.firmada ? "AB12" : null, hex: null, dispatched_result: v.firmada ? "tesSUCCESS" : null, dispatched_to: null },
+});
+const p = ponerPagina(async (url, init) => {
+  const body = init.body ? JSON.parse(String(init.body)) : {};
+  if (url.pathname.startsWith("/votes/")) {
+    s.orden.push("veredicto");
+    if (s.lector === "nada") return { found: false };
+    const accepted = s.lector === "contado";
+    return { found: true, accepted, reason: accepted ? null : s.lector, kind: accepted ? "free" : "paid", moved: false, vote_number: 1, cost_drops: 0, candidate: "mango", candidate_votes: 4, rank: 1, position: 1 };
+  }
+  const ruta = url.pathname.replace("/api/forum/", "");
+  s.orden.push(ruta);
+  if (s.falla[ruta]) return falla(s.falla[ruta]);
+  const mia = () => s.solicitudes[Number(String(body.uuid).slice(1)) - 1];
+  const nueva = (v: Vida) => {
+    s.solicitudes.push(v);
+    const uuid = `s${s.solicitudes.length}`;
+    return { uuid, link: `https://xumm.app/sign/${uuid}`, qr: "https://xumm.app/qr.png", pushed: false, nonce: v.nonce };
+  };
+  switch (ruta) {
+    case "me": return { member: miembro(), account: { single_signature: true, pay_permit: true, owner_votes: true, server_requests: true, vote_sign_in: s.votaAlEntrar } };
+    case "sign-in/vote":
+      if (body.years < 13) return { member: null };
+      return nueva({ que: body, nonce: `n${s.solicitudes.length + 1}`, voto: true });
+    case "sign-in/wallet": return nueva({ que: body, nonce: `n${s.solicitudes.length + 1}` });
+    case "sign-in/wallet/check": {
+      const v = mia();
+      assert.equal(body.nonce, v.nonce, "preguntó con otro número");
+      if (!v.firmada || body.look_only) return estado(v);
+      if (s.equipo) return { ...estado(v), address: ANA, refused: { error: "team_sign_in", detail: "" } };
+      if (v.usada) return v.voto ? { ...estado(v), address: ANA, refused: { error: "bad_challenge", detail: "" } } : falla([401, "bad_challenge"]);
+      v.usada = true;
+      s.sesion = ANA;
+      return { ...estado(v), member: miembro(), first_time: true, push: null };
+    }
+    case "sign-in/wallet/cancel":
+      assert.equal(body.nonce, mia().nonce);
+      mia().cancelada = !mia().firmada && !mia().vista;
+      return { result: { cancelled: mia().cancelada } };
+    case "wallet-requests": return s.sesion ? nueva({ que: body }) : falla([401, "login_required"]);
+    case "wallet-requests/check": return s.sesion && !mia().nonce ? estado(mia()) : falla([404, "no_request"]);
+    case "wallet-requests/cancel": return falla([404, "no_request"]);
+    case "account/language": return { member: miembro() };
+    case "account/votes/best-fruit": {
+      const v = s.lector === "contado";
+      return {
+        votes: v ? 1 : 0, paid_votes: 0, max_paid_votes: 10, next_cost_drops: v ? 1000 : 0, season: 1,
+        free_vote: v ? { candidate: "mango", cast_at: 1, can_move_at: 2 } : null, by_candidate: v ? [{ candidate: "mango", votes: 1, free: true, last_tx: "AB12" }] : [],
+      };
+    }
+    case "sign-out": s.sesion = null; return { ok: true };
+    default: return null;
+  }
+});
+class Observador { observe() {} unobserve() {} disconnect() {} }
+Object.assign(globalThis, {
+  WebSocket: class { close() {} }, IntersectionObserver: Observador, ResizeObserver: Observador, CustomEvent: p.window.CustomEvent,
+});
+p.window.Element.prototype.scrollIntoView = () => {};
+p.window.matchMedia = ((q: string) => ({ matches: q.includes("coarse") || q.includes("reduce"), addEventListener() {}, removeEventListener() {} })) as never;
+
+const React = await import("react");
+const { createRoot } = await import("react-dom/client");
+const { TOPES } = await import("./solicitud.ts");
+const { VUELTA } = await import("./servidor.ts");
+const { RITMO } = await import("../veredicto.ts");
+const { WalletProvider, useWallet } = await import("../../components/WalletProvider.tsx");
+const { default: VoteArena } = await import("../../components/VoteArena.tsx");
+const { AccountChip } = await import("../../components/Cuenta.tsx");
+const { ProveedorDeTextos } = await import("../../components/Idioma.tsx");
+const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime.js");
+const { EN } = await import("../i18n/en.ts");
+const { notasDelVoto, borrarNotas } = await import("../fases.ts");
+const { olvidarRecorrido } = await import("../votoEnCurso.ts");
+const { act, createElement: h } = React;
+Object.assign(TOPES, { cada: 40, red: 20 });
+Object.assign(VUELTA, { cada: 20, luego: 20 });
+Object.assign(RITMO, { pronto: 15 });
+const T = EN.voto.hoja;
+
+let w!: ReturnType<typeof useWallet>;
+const Mira = () => { w = useWallet(); return null; };
+p.window.document.documentElement.lang = "en";
+const caja = p.window.document.getElementById("raiz")!;
+let raiz: ReturnType<typeof createRoot> | null = null;
+const fila = (candidate: string, position: number) => ({ candidate, name: candidate, votes: 3, position, rank: position }) as never;
+/** Abre la página del tema, como lo hace también la pestaña que abre Xaman al volver. */
+async function cargar(ms = 80) {
+  await act(async () => {
+    raiz?.unmount();
+    raiz = createRoot(caja);
+    const mesa = h(VoteArena, {
+      galaxy: "flavors", topic: "best-fruit", title: "Best fruit", rows: [fila("mango", 1), fila("avocado", 2)], season: 1,
+      projectAccount: "rProyecto", costUnit: 1000, cooldownSeconds: 600, maxPaid: 10, key: 1,
+    });
+    raiz.render(h(AppRouterContext.Provider, { value: { refresh() {}, push() {}, replace() {}, prefetch() {} } as never },
+      h(ProveedorDeTextos, { idioma: "en", t: EN, children: h(WalletProvider, { children: [h(Mira, { key: 0 }), h(AccountChip, { key: 2 }), mesa] }) })));
+    await respiro(ms);
+  });
+}
+const espera = (ms = 120) => act(async () => { await respiro(ms); });
+const almacen = p.window.localStorage;
+const hoja = () => caja.querySelector<HTMLDialogElement>("dialog[aria-labelledby=voto-titulo]")!;
+const dice = () => (hoja().textContent ?? "").replace(/\s+/g, " ");
+const boton = (nombre: string, de: Element = hoja()) => [...de.querySelectorAll("button")].find((b) => b.textContent === nombre);
+const tocar = (nombre: string, ms = 60, de?: Element) => act(async () => {
+  const b = boton(nombre, de);
+  assert.ok(b, `no está el botón ${nombre}: ${dice()}`);
+  b.click();
+  await respiro(ms);
+});
+const abrir = () => tocar(EN.voto.mesa.votar, 60, caja.querySelector(".arena") ?? caja);
+const escribir = (edad: string) => act(async () => {
+  const campo = hoja().querySelector<HTMLInputElement>(".age-field")!;
+  Object.getOwnPropertyDescriptor(p.window.HTMLInputElement.prototype, "value")!.set!.call(campo, edad);
+  campo.dispatchEvent(new p.window.Event("input", { bubbles: true }));
+  await respiro();
+});
+const contestar = async (edad: string) => {
+  await escribir(edad);
+  await act(async () => { hoja().querySelector("form")!.dispatchEvent(new p.window.Event("submit", { bubbles: true, cancelable: true })); await respiro(80); });
+};
+/** Hasta la solicitud lista para abrirse en Xaman. */
+const pedir = async (edad = "30") => { await abrir(); await tocar(T.unaFirma.votar); await contestar(edad); };
+/** Otra página de este navegador, sin nada en la memoria: la que se recarga, o la pestaña que
+ * abre Xaman. Solo tiene lo que quedó apuntado. */
+async function otraPagina(ms: number, antes?: () => void) {
+  const nota = almacen.getItem("vr-solicitud:voto")!;
+  await act(async () => { w.connector.cancelSignIn!(); raiz!.unmount(); raiz = null; await respiro(80); });
+  Object.assign(s.solicitudes[0], { cancelada: false }); // al irse de la página nadie la cancela
+  almacen.setItem("vr-solicitud:voto", nota);
+  antes?.();
+  s.orden = [];
+  await cargar(ms);
+}
+const apunte = () => JSON.parse(almacen.getItem("vr-solicitud:voto") ?? "null") as Record<string, unknown> | null;
+
+after(() => act(async () => { raiz?.unmount(); }));
+beforeEach(async () => {
+  await act(async () => { raiz?.unmount(); raiz = null; await respiro(60); });
+  Object.assign(s, { sesion: null, solicitudes: [], falla: {}, orden: [], votaAlEntrar: true, equipo: false, lector: "nada" });
+  almacen.clear();
+  olvidarRecorrido();
+  borrarNotas();
+  await cargar();
+  p.ventanas.length = 0;
+});
+
+test("de tocar Votar a la fiesta con una sola firma: vota y queda dentro", async () => {
+  await abrir();
+  assert.match(dice(), /the same signature casts your vote and opens your account/);
+  assert.match(dice(), /One signature in Xaman makes it count/);
+  assert.ok(boton(T.unaFirma.yaTengo), "quien ya tiene cuenta puede entrar primero");
+  await tocar(T.unaFirma.votar);
+  const campo = hoja().querySelector<HTMLInputElement>(".age-field")!;
+  assert.equal(p.window.document.activeElement, campo, "el foco va a la pregunta");
+  assert.equal(hoja().querySelector(`label[for="${campo.id}"]`)!.textContent, EN.cuenta.edad.campo);
+  assert.equal(s.solicitudes.length, 0, "no se pide nada antes de saber la edad");
+  await contestar("30");
+  assert.deepEqual(s.solicitudes.map((v) => v.que), [{ topic: "best-fruit", candidate: "mango", years: 30, back: "/en", lang: "en" }]);
+  const enlace = hoja().querySelector<HTMLAnchorElement>("a.button-link")!;
+  assert.equal(enlace.href, "https://xumm.app/sign/s1");
+  assert.deepEqual(Object.keys(apunte()!).sort(), ["aviso", "cuenta", "desde", "entrada", "monto", "tx", "uuid", "voto"], "la edad no se queda en el navegador");
+  assert.ok(!enlace.href.includes(String(apunte()!.entrada)), "el número que abre la cuenta no va en el enlace");
+
+  s.solicitudes[0].firmada = true;
+  await espera();
+  assert.equal(w.account, ANA);
+  assert.equal(w.member?.address, ANA);
+  assert.match(dice(), /Signed!/, "el voto sigue su camino en la misma hoja");
+  assert.equal(caja.querySelector(".age-sheet[open]"), null, "la edad no se vuelve a preguntar");
+  assert.doesNotMatch(dice(), new RegExp(T.titulo.confirmado), "todavía no lo cuenta nadie");
+  s.lector = "contado";
+  await espera(250);
+  assert.match(dice(), new RegExp(T.titulo.confirmado));
+  assert.equal(s.solicitudes.length, 1, "se pidió otra firma");
+  assert.deepEqual(p.ventanas, []);
+  assert.ok(s.orden.includes("account/language"), "la cuenta nueva guarda el idioma del sitio");
+  assert.equal(apunte(), null, "contado, el voto deja de estar en camino");
+  assert.equal(almacen.getItem("vr-eleccion"), null, "la elección en espera se cumplió");
+  assert.deepEqual(notasDelVoto().map((n) => n.que).filter((q) => /asked|answered|request ready|signed|^open$|counted|shown/.test(q)),
+    ["asked", "answered", "asked for a free vote", "request ready", "open", "signed", "counted", "shown"]);
+});
+
+test("con menos de 13 no se pide ninguna firma, no hay voto y no se dice por qué", async () => {
+  await pedir("9");
+  assert.equal(s.solicitudes.length, 0);
+  assert.ok(dice().includes(EN.cuenta.edad.sinCuenta.texto));
+  assert.doesNotMatch(dice(), /13|years old/);
+  assert.equal(apunte(), null);
+  // Ese navegador no ofrece abrir cuenta durante un día, tampoco con otra edad ni conectando.
+  await tocar(T.unaFirma.votar);
+  await contestar("40");
+  assert.equal(s.solicitudes.length, 0);
+  assert.ok(dice().includes(EN.cuenta.edad.sinCuenta.texto));
+  await act(async () => { assert.equal(await w.connect(), null); });
+  assert.equal(w.error, EN.cuenta.errores.pausa);
+});
+
+test("la edad se pide con números, y volver no deja nada a medias", async () => {
+  await abrir();
+  await tocar(T.unaFirma.votar);
+  await contestar("diez");
+  assert.equal(hoja().querySelector("[role=alert].sheet-error")!.textContent, EN.cuenta.edad.numero);
+  assert.equal(hoja().querySelector(".age-field")!.getAttribute("aria-invalid"), "true");
+  assert.equal(s.solicitudes.length, 0);
+  await tocar(T.unaFirma.volver);
+  assert.equal(p.window.document.activeElement, boton(T.unaFirma.votar), "el foco vuelve al botón");
+});
+
+test("cancelar la quita de Xaman, y se puede volver a intentar", async () => {
+  await pedir();
+  await tocar(T.firma.cancelar, 100);
+  assert.equal(s.solicitudes[0].cancelada, true);
+  assert.equal(apunte(), null);
+  assert.match(dice(), /No vote was sent/);
+  assert.equal(w.account, null);
+  await tocar(T.unaFirma.votar);
+  await contestar("30");
+  assert.equal(s.solicitudes.length, 2);
+});
+
+test("si ya estaba abierta en Xaman no se pide otra: se sigue con esa, sin preguntar la edad otra vez", async () => {
+  await pedir();
+  s.solicitudes[0].vista = true;
+  await tocar(T.firma.cancelar, 100);
+  assert.match(dice(), /still open in Xaman/);
+  await tocar(T.unaFirma.votar, 100);
+  assert.equal(hoja().querySelector(".age-field"), null);
+  assert.equal(s.solicitudes.length, 1);
+  s.solicitudes[0].firmada = true;
+  s.lector = "contado";
+  await espera(300);
+  assert.match(dice(), new RegExp(T.titulo.confirmado));
+});
+
+test("Xaman vuelve en otra pestaña: esa entra, abre la hoja sola y sigue el voto", async () => {
+  await pedir();
+  await otraPagina(250, () => { s.solicitudes[0].firmada = true; });
+  assert.equal(s.solicitudes[0].usada, true, "la sesión la abre la pestaña nueva");
+  assert.equal(w.account, ANA);
+  assert.equal(hoja().open, true, "la hoja no se abrió sola");
+  assert.match(dice(), /Signed!/);
+  s.lector = "contado";
+  await espera(250);
+  assert.match(dice(), new RegExp(T.titulo.confirmado));
+  assert.equal(s.solicitudes.length, 1);
+});
+
+test("la página recargada antes de firmar sigue pendiente, y al firmar entra", async () => {
+  await pedir();
+  await otraPagina(400); // más que las vueltas con las que se espera una entrada sin voto
+  assert.equal(w.account, null);
+  s.solicitudes[0].firmada = true;
+  s.lector = "contado";
+  await espera(400);
+  assert.equal(w.account, ANA);
+  assert.match(dice(), new RegExp(T.titulo.confirmado));
+});
+
+test("tras recargar sin firmar, volver a abrir su hoja enseña la misma solicitud, sin preguntar la edad", async () => {
+  await pedir();
+  await otraPagina(60);
+  await abrir();
+  await espera(60);
+  assert.equal(hoja().querySelector<HTMLAnchorElement>("a.button-link")?.href, "https://xumm.app/sign/s1");
+  assert.equal(hoja().querySelector(".age-field"), null);
+  assert.equal(s.solicitudes.length, 1);
+  s.solicitudes[0].firmada = true;
+  s.lector = "contado";
+  await espera(300);
+  assert.match(dice(), new RegExp(T.titulo.confirmado));
+});
+
+test("si la otra pestaña abrió la sesión primero, esta sigue el voto y entra con la misma", async () => {
+  await pedir();
+  Object.assign(s.solicitudes[0], { firmada: true, usada: true });
+  s.sesion = ANA;
+  s.lector = "contado";
+  await espera(300);
+  assert.match(dice(), new RegExp(T.titulo.confirmado));
+  assert.equal(w.account, ANA);
+  assert.doesNotMatch(dice(), /failed|couldn't/i);
+});
+
+test("el equipo vota, pero con esa firma no se abre su cuenta, y se le dice", async () => {
+  s.equipo = true;
+  await pedir();
+  s.solicitudes[0].firmada = true;
+  s.lector = "contado";
+  await espera(300);
+  assert.equal(w.account, null);
+  assert.match(dice(), new RegExp(T.titulo.confirmado), "su voto cuenta igual");
+  assert.ok(dice().includes(EN.foro.errores.team_sign_in));
+  assert.equal(s.solicitudes.length, 1);
+});
+
+test("una wallet que ya había votado aquí: se dice claro, y queda dentro para ver su voto", async () => {
+  await pedir();
+  s.solicitudes[0].firmada = true;
+  s.lector = "underpaid";
+  await espera(300);
+  assert.ok(dice().includes(T.unaFirma.yaUsado));
+  assert.doesNotMatch(dice(), new RegExp(T.titulo.confirmado));
+  assert.equal(w.account, ANA);
+});
+
+test("si el servidor no contesta al pedirla, se dice y no queda nada en camino", async () => {
+  s.falla["sign-in/vote"] = [503, "xaman_unavailable"];
+  await pedir();
+  assert.ok(dice().includes(EN.foro.errores.xaman_unavailable));
+  assert.equal(apunte(), null);
+  s.falla = {};
+  // Y si falla un momento mientras se espera, se sigue preguntando.
+  await tocar(T.unaFirma.votar);
+  await contestar("30");
+  s.solicitudes[0].firmada = true;
+  s.falla["sign-in/wallet/check"] = [503, "chain_unavailable"];
+  await espera(100);
+  assert.equal(w.account, null);
+  s.falla = {};
+  s.lector = "contado";
+  await espera(300);
+  assert.match(dice(), new RegExp(T.titulo.confirmado));
+});
+
+test("quien entra aparte con una a medias no acaba con dos pagos del mismo voto", async () => {
+  await pedir();
+  const nota = almacen.getItem("vr-solicitud:voto")!;
+  await tocar(T.firma.cancelar, 100);
+  Object.assign(s.solicitudes[0], { cancelada: false }); // sigue viva en su teléfono, pedida en otra pestaña
+  almacen.setItem("vr-solicitud:voto", nota);
+  await tocar(T.unaFirma.yaTengo, 60);
+  s.solicitudes[1].firmada = true;
+  await espera(150);
+  assert.equal(w.account, ANA);
+  const votar = (candidate: string) => w.connector.signVote(
+    { chain: w.chain, projectAccount: "rProyecto", galaxy: "flavors", topic: "best-fruit", candidate, amount: 1 });
+  let r!: Awaited<ReturnType<typeof votar>>;
+  await act(async () => {
+    const mismo = votar("mango");
+    await respiro(40);
+    assert.equal(s.solicitudes.length, 2, "pidió otro pago del mismo voto");
+    s.solicitudes[0].firmada = true;
+    r = await mismo;
+  });
+  assert.equal(r.txid, "AB12");
+  assert.equal(s.solicitudes[0].usada, undefined, "ya estaba dentro: por ese voto solo se pregunta");
+});
+
+test("con el servidor de antes, o apagado, siguen las dos firmas", async () => {
+  s.votaAlEntrar = false;
+  await cargar();
+  await abrir();
+  assert.equal(w.votesIn, false);
+  assert.equal(boton(T.unaFirma.votar), undefined);
+  assert.ok(boton(T.conectar.conectarXaman));
+});
+
+test("quien ya entró no lo ve: vota como siempre", async () => {
+  s.sesion = ANA;
+  await cargar(150);
+  await abrir();
+  assert.equal(w.votesIn, false);
+  assert.equal(boton(T.unaFirma.votar), undefined);
+  assert.ok(boton(T.opciones.gratis("mango")));
+});

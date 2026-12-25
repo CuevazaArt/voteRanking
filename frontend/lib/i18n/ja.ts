@@ -742,6 +742,17 @@ export const JA: Textos = {
         sinContar: "まだ票として数えられていません。ウォレットを接続すると、あなたの1票になります。",
         guardado: "ウォレットを準備するあいだ、あなたの選択はこのブラウザに保存されています。",
       },
+      /** Votar y conectar con una sola firma, para quien todavía no ha entrado (docs/CUENTA.md). */
+      unaFirma: {
+        que: "Xamanでの署名は1回だけ。同じ署名で投票し、アカウントも作れます。",
+        sinContar: "まだ票として数えられていません。Xamanで1回署名すると、あなたの1票になります。",
+        votar: "Xamanで投票する",
+        yaTengo: "アカウントを持っています",
+        yaTengoNota: "このテーマですでに投票した方は、先にログインすると、票の確認や移動ができます。",
+        porQueAhora: "署名するとすぐに票が送られるため、先にお聞きしています。",
+        volver: "戻る",
+        yaUsado: "このウォレットはこのテーマですでに投票していたため、今回の分は数えられませんでした。前の1票はそのままです。",
+      },
       /** Cómo va el voto de esta persona en este tema, antes de los botones (components/EstadoDelVoto.tsx). */
       estado: {
         titulo: "このテーマでのあなたの1票",
@@ -1112,6 +1123,7 @@ export const JA: Textos = {
       archived: "このテーマはお別れ済みのため、コメントは受け付けていません。",
       comments_hidden: "チームが確認のため、このテーマのコメントを非表示にしています。",
       banned: "このウォレットは大勢のふりをしたため追放されました。間違いだと思う場合は、お問い合わせフォームからご連絡ください。",
+      team_sign_in: "あなたの票は送信中です。運営アカウントは「ウォレットを接続」から別にログインします。",
       forum_banned: "違反が3回確認されたため、このウォレットは審査員ルームに書き込めなくなりました。",
       under_review: "新しい投稿はチームの承認待ちになるため、今はスレッドや提案を始められません。",
       single_off: "1回の署名でのログインは、サーバーでまだ準備中です。",
