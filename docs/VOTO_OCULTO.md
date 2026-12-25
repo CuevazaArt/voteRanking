@@ -24,13 +24,13 @@ Lo que **no** cambia, a propósito: la sanción de una wallet expulsada sigue si
 
 Las imágenes para compartir nunca llevaron la wallet de quien votó: la de "Voté por X" dice el candidato, y compartirla es decisión de cada quien.
 
-## "Mis votos" es solo de su dueño
+## La lista de votos es solo de su dueño
 
 Esto vale para todas las cuentas, con el interruptor prendido o apagado:
 
 - `GET /jury-room/account/votes` y `GET /jury-room/account/votes/{tema}` contestan lo de quien abrió la sesión, y de nadie más. No aceptan otra dirección.
 - `GET /wallets/{wallet}/votes`, que antes le daba esa lista a cualquiera, ahora contesta 403 (`owner_only`) y la sanción pública, si la hay.
-- `GET /jury-room/account/missions` da la estantería solo a su dueño. Con el voto oculto, la tarjeta de una pieza no nombra el ranking y su enlace lleva a `/my-votes/missions` ([MISIONES.md](MISIONES.md)).
+- `GET /jury-room/account/missions` da la estantería solo a su dueño. Con el voto oculto, la tarjeta de una pieza no nombra el ranking y su enlace lleva a `/trove/missions` ([MISIONES.md](MISIONES.md)).
 
 La página del inicio tampoco manda ya la dirección de quien votó: la gráfica no la usa.
 

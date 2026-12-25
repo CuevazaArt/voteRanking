@@ -84,7 +84,7 @@ export const DE: Textos = {
     teEspera: "Deine Stimme wartet noch auf dich.",
     /** En la última hora. */
     margen: "Deine Stimme zählt, sobald das Netzwerk sie bestätigt. Lass dir also ein paar Minuten Luft.",
-    /** En "Mis votos": en cuántos temas no ha usado su voto gratis. */
+    /** En Trove, con sus votos: en cuántos temas no ha usado su voto gratis. */
     porVotar: (n: number) => (n === 1 ? "1 Thema wartet noch auf deine Stimme." : `${numero(n)} Themen warten noch auf deine Stimme.`),
   },
 
@@ -2392,7 +2392,7 @@ export const DE: Textos = {
           ? `Im Trend: ${votos(recientes)} diese Woche`
           : "Diese Woche im Trend"),
       },
-      misVotos: "Meine Stimmen ansehen",
+      misVotos: "Meine Stimmen in Trove ansehen",
       foro: "Im Jury-Raum mitreden",
     },
     conversacion: {
@@ -2407,13 +2407,11 @@ export const DE: Textos = {
     },
     misVotos: {
       sancionada: "Diese Wallet wurde ausgeschlossen, weil sie sich als viele Menschen ausgegeben hat: Ihre Stimmen zählen nicht.",
-      pestanas: { etiqueta: "Deine Seite", votos: "Stimmen", misiones: "Missionen", trofeos: "Trophäen" },
-      titulo: "Meine Stimmen",
+      titulo: "Deine Stimmen",
       descripcion:
         "Wo deine Stimmen in dieser Saison liegen, wie es deinen Favoriten geht und was sich seit deinem letzten Besuch getan hat.",
       entrada:
         "Deine Stimmen dieser Saison an einem Ort: wie es deinen Favoriten geht und wie viele Stimmen ihnen zum Aufstieg fehlen.",
-      enlace: "Meine Stimmen",
       sinWallet: "Verbinde deine Wallet, um zu sehen, wo deine Stimmen liegen. Zum Erkunden der Themen brauchst du sie nicht.",
       cargando: "Deine Stimmen werden gesucht…",
       sinLector: "Wir konnten deine Stimmen gerade nicht lesen. Versuch es gleich noch einmal.",
@@ -2883,9 +2881,31 @@ export const DE: Textos = {
     },
   },
 
+  trove: {
+    nombre: "Trove",
+    que: "Deine Stimmen, Missionen, Trophäen und Kommentare",
+    abrir: "Trove, deine Seite",
+    pestanas: { votos: "Stimmen", misiones: "Missionen", trofeos: "Trophäen", comentarios: "Kommentare" },
+    comentarios: {
+      titulo: "Deine Kommentare",
+      entrada: "Was du im Jury-Raum gesagt hast und was andere Fans dir geantwortet haben.",
+      sinWallet: "Melde dich an, um deine Kommentare und die Antworten darauf zu sehen.",
+      cargando: "Deine Kommentare werden gesucht…",
+      falla: "Deine Kommentare ließen sich gerade nicht laden. Versuch es in einer Weile noch einmal.",
+      respuestas: "Antworten an dich",
+      sinRespuestas: "In den letzten Tagen hat dir niemand geantwortet. Neue Antworten erscheinen hier.",
+      nueva: "Neu",
+      tuyos: "Was du gesagt hast",
+      vacio: "Du hast im Jury-Raum noch nichts gesagt. Erzähl anderen Fans, warum du so abgestimmt hast.",
+      noAqui: "In den neuesten Gesprächen ist nichts von dir dabei. In älteren kannst du noch suchen.",
+      buscar: "In älteren Gesprächen suchen",
+      buscando: "Wird gesucht…",
+      todos: "Das ist alles, was du in den offenen Themen gesagt hast.",
+      ir: "Zum Jury-Raum",
+    },
+  },
   acceso: {
     etiqueta: "Schnellzugriff",
-    tuPagina: "Deine Seite: Meine Stimmen",
     tuVoto: "Deine Stimme",
     elige: "Wähl ein Thema",
     votarAqui: "Hier abstimmen",

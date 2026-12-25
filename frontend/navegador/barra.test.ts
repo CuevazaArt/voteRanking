@@ -246,12 +246,12 @@ test("en el celular, de la primera visita al siguiente tema, sin salir de la pá
 
     // Su página: lo votado, lo que falta y un botón que vota en el siguiente sin salir.
     await barra(pagina).locator(".barra-tu").tap();
-    await pagina.waitForURL(/\/es\/my-votes$/);
+    await pagina.waitForURL(/\/es\/trove$/);
     await pagina.locator(".my-ranking").first().waitFor();
     assert.equal(await barra(pagina).locator(".barra-tu").getAttribute("aria-current"), "page");
     await quieta(pagina);
-    await captura(pagina, "19-mis-votos");
-    await cabe(pagina, "Mis votos");
+    await captura(pagina, "19-trove");
+    await cabe(pagina, "Trove");
     await pagina.locator(".my-sigue").tap();
     await hoja(pagina).locator(".elegir-candidato button").first().tap();
     await hoja(pagina).locator("ul.choices button").first().tap();

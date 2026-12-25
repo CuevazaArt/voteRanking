@@ -1,4 +1,4 @@
-// El estado del voto en la hoja, "Mis votos" con los 43 temas y la
+// El estado del voto en la hoja, los votos en Trove con los 43 temas y la
 // invitación a la Sala del jurado, con la sesión abierta y en un navegador de
 // verdad (docs/PERMANENCIA.md). Como cuenta.test.ts, usa el sitio compilado con
 // su clave de Xaman; el lector y el puente contestan desde aquí.
@@ -235,10 +235,10 @@ test("desde la hoja de su favorito se llega a defenderlo, con él ya elegido", a
 
 for (const celular of [true, false]) {
   const donde = celular ? "celular" : "computadora";
-  test(`Mis votos: lo votado, lo que falta y la invitación (${donde})`, async () => {
+  test(`Trove: lo votado, lo que falta y la invitación (${donde})`, async () => {
     const { contexto, pagina } = await visita({ votados: 4, defensa: celular, celular });
     try {
-      await pagina.goto(`${SITIO}/en/my-votes`, { waitUntil: "networkidle" });
+      await pagina.goto(`${SITIO}/en/trove`, { waitUntil: "networkidle" });
       await pagina.getByText(`You've voted in 4 of ${ABIERTOS.length} open topics.`).waitFor();
       assert.equal(await pagina.locator(".my-ranking").count(), 4);
       const invita = pagina.locator(".al-jurado");
@@ -251,7 +251,7 @@ for (const celular of [true, false]) {
       await captura(pagina, `4-mis-votos-votados-${donde}`);
       await invita.evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 110));
       await captura(pagina, `5-invitacion-${donde}`);
-      await cumple(pagina, "main", `Mis votos (${donde})`);
+      await cumple(pagina, "main", `los votos (${donde})`);
       await pagina.getByRole("button", { name: /^Still to vote/ }).click();
       assert.equal(await pagina.locator(".my-ranking").count(), 0);
       assert.equal(await pagina.locator(".por-votar .next-card").count(), 12);
@@ -271,10 +271,10 @@ for (const celular of [true, false]) {
 test("con más de 30 temas votados la lista no se corta y se sigue sabiendo cuántos faltan", async () => {
   const { contexto, pagina } = await visita({ votados: 40, ancho: 320 });
   try {
-    await pagina.goto(`${SITIO}/en/my-votes`, { waitUntil: "networkidle" });
+    await pagina.goto(`${SITIO}/en/trove`, { waitUntil: "networkidle" });
     await pagina.getByText(`You've voted in 40 of ${ABIERTOS.length} open topics.`).waitFor();
     assert.equal(await pagina.locator(".my-ranking").count(), 40);
-    await cumple(pagina, "main", "Mis votos a 320 px");
+    await cumple(pagina, "main", "los votos a 320 px");
     await pagina.getByRole("button", { name: /^Still to vote/ }).click();
     assert.equal(await pagina.locator(".por-votar .next-card").count(), ABIERTOS.length - 40);
   } finally {

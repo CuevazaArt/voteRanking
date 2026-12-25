@@ -20,7 +20,7 @@ Los términos de uso (sección 4) lo dicen en los seis idiomas del sitio.
 3. **Expulsión, sin segunda oportunidad.** Solo el admin. Pide que cada wallet ya tenga su advertencia (salvo que el admin marque un caso evidente por la API, `skip_warning`). Al expulsar:
    - Sus votos gratis y pagados dejan de contar **desde siempre**: el lector recalcula todo desde la bitácora (`rebuild`). El motivo en el veredicto es `sanctioned_wallet`.
    - No puede entrar ni escribir en el foro; sus sesiones abiertas se cierran.
-   - Su dirección lleva una marca pública ("Sancionada") junto a sus comentarios y en "Mis votos".
+   - Su dirección lleva una marca pública ("Sancionada") junto a sus comentarios y en su Trove.
    - La cuenta que fondeó al grupo puede ir a la **lista negra**: los votos de toda wallet fondeada por ella dejan de contar, también los de wallets que lleguen después (al leer su origen, se recalcula).
 4. **Errores del equipo.** El admin puede quitar una sanción o sacar una cuenta de la lista negra, con motivo, y queda en el registro público. Es para equivocaciones (un grupo mal armado), no para perdonar a quien sí la merece. Los términos invitan a avisar por el formulario de contacto si alguien cree que lo marcaron por error.
 

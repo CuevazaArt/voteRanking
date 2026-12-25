@@ -13,10 +13,11 @@ export const SALA = "/jury-room";
 /** La cinta de todos los candidatos, The Grand Ribbon. */
 export const GRAN_CINTA = "/grand-ribbon";
 
-/** La página de cada quien, con sus tres pestañas: sus votos, sus misiones y sus trofeos. */
-export const MIS_VOTOS = "/my-votes";
-export const MISIONES = `${MIS_VOTOS}/missions`;
-export const TROFEOS = `${MIS_VOTOS}/trophies`;
+/** Trove, la página de cada quien, con sus cuatro pestañas: sus votos, sus misiones, sus trofeos y sus comentarios. */
+export const TROVE = "/trove";
+export const MISIONES = `${TROVE}/missions`;
+export const TROFEOS = `${TROVE}/trophies`;
+export const COMENTARIOS = `${TROVE}/comments`;
 
 /** La página de un tema: "/topic/most-fascinating-planet". */
 export const rutaDelTema = (topic: string) => `/topic/${parte(topic)}`;

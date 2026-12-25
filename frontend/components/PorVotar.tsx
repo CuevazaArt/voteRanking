@@ -7,7 +7,7 @@ import { Enlace, useTextos } from "./Idioma";
 
 const A_LA_VISTA = 12;
 
-// En "Mis votos": los temas abiertos donde su voto todavía espera. Van en el
+// En Trove, con sus votos: los temas abiertos donde su voto todavía espera. Van en el
 // orden del lector, los más movidos primero, y cada uno lleva a donde se vota.
 export default function PorVotar({ topics }: { topics: TopicSummary[] }) {
   const todos = useTextos();

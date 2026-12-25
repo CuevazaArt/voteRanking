@@ -1,6 +1,6 @@
 /* La barra de acceso rápido y la guía de después de votar (docs/ACCESO_RAPIDO.md,
    components/BarraRapida.tsx). Juan la eligió compacta, de un renglón y con su
-   avatar, el 24 de diciembre de 2026.
+   avatar, el 24 de diciembre de 2026. Aquí va también el signo de Trove.
 
    Su alto no cambia con lo que diga: cada mitad tiene un renglón chico y dos
    para el texto, y lo que no cabe se corta. Así la página siempre le deja el
@@ -40,8 +40,38 @@ body { padding-bottom: var(--barra); }
 .barra-sello, .barra-cara { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; }
 .barra-sello { position: relative; background: var(--bg-3); border: 1px dashed var(--line-campo); }
 .barra-sello svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.barra-tu { flex: none; display: grid; place-items: center; width: 46px; border-radius: 14px; }
+/* Trove: el avatar con su cofre y, debajo, el nombre. Crece si la persona agranda la letra. */
+.barra-tu {
+  flex: none; display: grid; align-content: center; justify-items: center; gap: 3px; min-width: 46px; padding: 0 2px;
+  color: var(--text); text-decoration: none; border-radius: 14px;
+}
 .barra-tu[aria-current] { box-shadow: inset 0 0 0 2px var(--gold); }
+.barra-tu-cara { position: relative; display: grid; }
+.barra-tu-nombre { font-size: 0.75rem; font-weight: 700; line-height: 1.15; }
+.barra-cofre {
+  position: absolute; right: -2px; bottom: -3px; display: grid; place-items: center; width: 18px; height: 18px;
+  color: var(--tinta); background: var(--gold); border-radius: 50%; box-shadow: 0 0 0 2px var(--bg-2);
+}
+
+/* El cofre de Trove (components/Cofre.tsx). La tapa gira sobre su esquina: se
+   levanta al pasar por su botón y se queda abierta dentro de Trove. */
+.cofre { flex: none; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cofre-tapa { transform-origin: 3px 9.2px; transition: transform 0.3s var(--ease); }
+.trove-link:is(:hover, :focus-visible, [aria-current]) .cofre-tapa, .mi-pagina-trove .cofre-tapa { transform: rotate(-16deg); }
+
+/* Su botón en la cabecera, solo donde cabe sin sumarle un renglón en ningún
+   idioma: en ventanas más angostas y en el celular lo lleva la barra. */
+.trove-link { display: none; }
+@media (min-width: 900px) {
+  .trove-link {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 6px 16px 6px 12px;
+    color: var(--text); font-size: 0.9rem; font-weight: 700; text-decoration: none;
+    background: var(--panel-2); border: 1px solid var(--gold); border-radius: 999px;
+  }
+  .trove-link:hover { filter: brightness(1.08); }
+  .trove-link[aria-current] { box-shadow: inset 0 0 0 1px var(--gold); }
+  .trove-link .cofre { color: var(--gold); }
+}
 
 /* Cómo está tu voto: cada estado cambia de dibujo, de color y de palabras. */
 .barra-voto[data-ev="libre"] { color: var(--tinta); background: var(--gold); border-color: transparent; box-shadow: 0 3px 0 var(--cempasuchil-sombra); }
@@ -98,14 +128,14 @@ button.destello:not(.secondary, .barra-voto, .barra-jurado) .chispa { fill: var(
   .barra::before { inset-inline: 16px; border-radius: 3px; }
   .barra-dentro { gap: 10px; }
   .barra-voto, .barra-jurado { padding-inline: 10px; gap: 10px; }
-  .barra-tu { width: 52px; }
+  .barra-tu { min-width: 52px; }
 }
 @media print { .barra { display: none; } }
 @media (forced-colors: active) {
   .barra-voto, .barra-jurado { border: 1px solid ButtonText; }
   .barra-voto[data-ev="libre"], .destello { outline: 2px solid Highlight; outline-offset: -3px; }
   .destello::after { display: none; }
-  .barra-punto { border: 1px solid CanvasText; }
+  .barra-punto, .barra-cofre { border: 1px solid CanvasText; }
 }
 
 @keyframes barra-pulso { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.22); opacity: 0; } }
@@ -146,17 +176,34 @@ button.next-card:active { box-shadow: none; }
 .replied li a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .replied-text { color: var(--muted); overflow-wrap: anywhere; }
 
-/* ---- La página de cada quien: su avatar, su apodo y sus tres pestañas ---- */
-.mi-pagina { display: grid; gap: 10px; margin: 0 0 18px; }
-.mi-pagina-quien { display: flex; align-items: center; gap: 12px; margin: 0; min-width: 0; }
-.mi-pagina-quien strong { min-width: 0; overflow-wrap: anywhere; font-size: 1.15rem; }
-.mi-pagina .tabs { margin: 0; flex-wrap: nowrap; }
-.mi-pagina .tab { flex: 1 1 auto; align-items: center; padding: 8px 10px; text-align: center; min-width: 0; }
+/* ---- Trove, la página de cada quien: su avatar, su apodo y sus cuatro pestañas ---- */
+.mi-pagina { display: grid; gap: 12px; margin: 0 0 18px; }
+.mi-pagina-quien { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.mi-pagina-quien p { display: grid; gap: 2px; margin: 0; min-width: 0; }
+.mi-pagina-trove { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.8rem; line-height: 1.1; }
+.mi-pagina-trove .cofre { color: var(--gold); }
+.mi-pagina-nombre { color: var(--muted); overflow-wrap: anywhere; }
+/* Cuatro nombres no caben en un renglón de celular en todos los idiomas: van de dos en dos. */
+.mi-pagina .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.mi-pagina .tab { align-items: center; padding: 8px 10px; text-align: center; min-width: 0; }
 .mi-pagina .tab strong { overflow-wrap: anywhere; }
+@media (min-width: 480px) { .mi-pagina .tabs { grid-template-columns: repeat(4, minmax(0, auto)); } }
 .my-sigue { width: 100%; min-height: 52px; white-space: normal; }
-@media (min-width: 640px) {
+@media (min-width: 640px) { .my-sigue { width: auto; justify-self: start; } }
+@media (min-width: 860px) {
   .mi-pagina { grid-template-columns: auto 1fr; align-items: center; gap: 10px 24px; }
-  .mi-pagina .tabs { justify-content: flex-end; }
-  .mi-pagina .tab { flex: 0 0 auto; padding: 8px 20px; }
-  .my-sigue { width: auto; justify-self: start; }
+  .mi-pagina .tabs { justify-content: end; }
+  .mi-pagina .tab { padding: 8px 20px; }
 }
+
+/* Lo que dijo y lo que le contestaron (components/MisComentarios.tsx). */
+.mis-dichos { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.mi-dicho { display: grid; gap: 4px; padding: 10px 14px 12px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 16px; }
+.mi-dicho h3 { margin: 0; font-size: 1.05rem; }
+.mi-dicho h3 a { display: inline-flex; align-items: center; min-height: 44px; line-height: 1.25; }
+.mi-dicho p { margin: 0; overflow-wrap: anywhere; }
+.mi-dicho-pie { display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--muted); font-size: 0.88rem; }
+.mi-dicho-pie > span::first-letter { text-transform: uppercase; }
+.mi-dicho-nueva { color: var(--tinta); background: var(--lima); border-color: transparent; }
+.mi-dicho-equipo { color: var(--text); }
+.mis-dichos + .note:empty { margin: 0; }

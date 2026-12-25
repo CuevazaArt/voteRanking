@@ -4,6 +4,7 @@ import { Enlace } from "@/components/Idioma";
 import Rico from "@/components/Rico";
 import { textos } from "@/lib/i18n";
 import { ANCLA_DE_CONTENIDO, AYUDA_XAMAN, GRIFO, RUTAS_LEGALES, textosLegales, type Bloque } from "@/lib/legales";
+import { TROVE } from "@/lib/rutas";
 
 // El armazón de las páginas de soporte, términos y privacidad
 // (docs/LEGALES.md): título con su dibujo, aviso de versión provisional
@@ -19,7 +20,7 @@ function piezas(lang: string) {
     terminos: (texto: string) => <Enlace href={RUTAS_LEGALES.terminos}>{texto}</Enlace>,
     privacidad: (texto: string) => <Enlace href={RUTAS_LEGALES.privacidad}>{texto}</Enlace>,
     politica: (texto: string) => <Enlace href={`${RUTAS_LEGALES.terminos}#${ANCLA_DE_CONTENIDO}`}>{texto}</Enlace>,
-    misVotos: (texto: string) => <Enlace href="/my-votes">{texto}</Enlace>,
+    misVotos: (texto: string) => <Enlace href={TROVE}>{texto}</Enlace>,
     ayudaXaman: (texto: string) => <a href={AYUDA_XAMAN} rel="noopener noreferrer">{texto}</a>,
     grifo: (texto: string) => <a href={GRIFO} rel="noopener noreferrer">{texto}</a>,
     motivoDatos: <strong>{motivos.privacy}</strong>,

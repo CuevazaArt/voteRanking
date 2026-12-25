@@ -4,7 +4,7 @@
 // en respuestas.test.ts.
 
 import type { Visitas } from "./conversacion.ts";
-import type { Respuesta } from "./forum.ts";
+import type { Respuesta, ThreadKind } from "./forum.ts";
 import { rutaDelHilo, rutaDelTema } from "./rutas.ts";
 
 export const CLAVE_DE_RESPUESTAS = "vr-respuestas";
@@ -37,8 +37,8 @@ export function porVer(respuestas: readonly Respuesta[], hasta: number, visitas:
   return respuestas.filter((r) => r.id > hasta && !(r.kind !== "comments" && (visitas[r.thread_id]?.hasta ?? 0) >= r.id));
 }
 
-/** Directo a la respuesta. */
-export function direccionDeRespuesta(r: Pick<Respuesta, "id" | "thread_id" | "kind" | "topic">): string {
+/** Directo a la respuesta, o a cualquier otro mensaje. */
+export function direccionDeRespuesta(r: { id: number; thread_id: number; kind: ThreadKind; topic: { slug: string } | null }): string {
   return r.kind === "comments" && r.topic
     ? `${rutaDelTema(r.topic.slug)}#comment-${r.id}`
     : rutaDelHilo(r.thread_id, r.id);

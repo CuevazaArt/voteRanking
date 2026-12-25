@@ -1,4 +1,4 @@
-// La página "Mis votos": dónde están los votos vigentes de una wallet en la
+// La pestaña de votos de Trove: dónde están los votos vigentes de una wallet en la
 // temporada que corre, cómo van sus favoritos y qué cambió desde su última
 // visita. Los datos llegan del lector (GET /wallets/{wallet}/votes) o, en modo
 // práctica, de los votos guardados en este navegador. Lógica pura, con prueba.

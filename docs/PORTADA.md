@@ -61,7 +61,7 @@ El Gran Ranking no entra en las tendencias: tiene su lugar arriba.
 
 ### La cuenta regresiva al cierre
 
-`components/CierreDeTemporada.tsx` y `lib/cierre.ts`. Dice cuánto falta para que cierre la votación, con la fecha que manda el lector (`season_ends_at` o `ends_at`). Un tema sin fecha no muestra cuenta. Está pegada al teatro de la portada, en el Gran Ranking, en cada tema, en la hoja del voto y en "Mis votos". Sus etapas se ven en `/parties`.
+`components/CierreDeTemporada.tsx` y `lib/cierre.ts`. Dice cuánto falta para que cierre la votación, con la fecha que manda el lector (`season_ends_at` o `ends_at`). Un tema sin fecha no muestra cuenta. Está pegada al teatro de la portada, en el Gran Ranking, en cada tema, en la hoja del voto y en Trove. Sus etapas se ven en `/parties`.
 
 | Falta | Qué dice |
 |---|---|
@@ -75,7 +75,7 @@ El Gran Ranking no entra en las tendencias: tiene su lugar arriba.
 - La fecha exacta va en UTC y, al lado, en la hora de quien visita. La temporada 1 cierra el 1 de marzo de 2027 a las 0:00 UTC: el 28 de febrero a las 18:00 en la Ciudad de México.
 - En los últimos dos días se corrige con la hora del servidor (`/api/clock`), por si el reloj del equipo anda mal.
 - El lector de pantalla solo la oye al cruzar un día, una hora, diez minutos, un minuto y el cierre.
-- "Mis votos" dice además en cuántos temas sigue sin usarse el voto gratis.
+- Trove dice además en cuántos temas sigue sin usarse el voto gratis.
 
 ## 5. Accesibilidad
 

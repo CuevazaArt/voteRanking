@@ -9,7 +9,7 @@ import PostuladoImagen from "./PostuladoImagen";
 import { MejorDefensa, useDefensas } from "./Voces";
 import { useWallet } from "./WalletProvider";
 
-// En "Mis votos": la invitación a la Sala del jurado (docs/PERMANENCIA.md). No
+// En Trove, con sus votos: la invitación a la Sala del jurado (docs/PERMANENCIA.md). No
 // pide "participa": pide una razón por el favorito de su último voto, dice cómo
 // se da una buena y enseña la que hoy va junto a él, si ya hay una.
 export default function InvitacionAlJurado({ por }: { por: NonNullable<ReturnType<typeof aDefender>> }) {
