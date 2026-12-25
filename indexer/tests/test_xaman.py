@@ -271,6 +271,18 @@ def test_the_team_votes_but_does_not_get_a_session_this_way(requests, x, somewhe
         assert conn.execute("SELECT count(*) AS n FROM forum_sessions").fetchone()["n"] == before
 
 
+def test_who_becomes_a_moderator_signs_in_again(requests, x, somewhere, forum):
+    """Su sesión de fan dura 30 días y pudo abrirla la firma de un voto: no hereda los poderes."""
+    asked = ask_vote(requests, somewhere)
+    x.sign(asked["uuid"], LEO)
+    token = requests.check_sign_in(asked["nonce"], asked["uuid"], NOW)["token"]
+    forum.set_role(enter(requests, x, ADMIN), LEO, "moderator", now=NOW)
+    assert forum.session(token, NOW) is None
+    again = enter(requests, x, LEO, years=None)
+    assert again["role"] == "moderator"
+    forum.set_role(enter(requests, x, ADMIN), LEO, "fan", now=NOW)  # dejar de serlo no lo saca
+
+
 def test_only_the_browser_that_asked_can_collect_a_vote_sign_in(requests, x, somewhere):
     asked, other, plain = ask_vote(requests, somewhere), ask_vote(requests, somewhere), requests.start_sign_in(now=NOW)
     x.sign(asked["uuid"])
@@ -291,6 +303,7 @@ def test_looking_does_not_open_the_session(requests, x, somewhere):
     x.sign(asked["uuid"])
     seen = requests.check_sign_in(asked["nonce"], asked["uuid"], NOW, look_only=True)
     assert seen["meta"]["signed"] and seen["response"]["txid"] and "token" not in seen and "refused" not in seen
+    assert seen["address"] == ANA  # quién la firmó: en ese navegador pudo entrar otra wallet
     assert requests.check_sign_in(asked["nonce"], asked["uuid"], NOW)["token"]
 
 

@@ -312,11 +312,14 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, alAbrir, a
   try {
     if (abandonada) await conTope(abandonada, TOPES.preparar, tarda, corte);
     const previa = ranura ? enCamino(ranura) : null;
+    // La de quien entraba votando cuenta también si ya se sabe quién la firmó pero su sesión no
+    // se abrió aquí. No se da por el voto de quien pide ahora, que puede ser otra persona: es
+    // un voto anterior, y se espera a saber de él.
     const cuentaTodavia = previa
-      && (esAnonima(previa) || previa.cuenta === POR_ENTRAR ? sigueViva(previa)
+      && (esAnonima(previa) || previa.cuenta === POR_ENTRAR || (que.cuenta === POR_ENTRAR && previa.entrada) ? sigueViva(previa)
         : previa.cuenta === que.cuenta && Date.now() - previa.desde < VIGENCIA);
     if (ranura && cuentaTodavia) {
-      const igual = previa.tx === tx;
+      const igual = previa.tx === tx && (que.cuenta !== POR_ENTRAR || previa.cuenta === POR_ENTRAR);
       const preguntar = async () => {
         const e = await conTope(mirar(p, previa.uuid), TOPES.preparar, tarda, corte);
         if (e.estado === "no_se_sabe") alNoSaber?.(e.porque ?? "no answer");

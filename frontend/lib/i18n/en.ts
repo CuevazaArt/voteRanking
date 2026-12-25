@@ -1941,8 +1941,8 @@ export const EN: Textos = {
       titulo: "Your first vote",
       lista: [
         "On voteRanking, open a topic and tap {b:Vote} next to your favorite.",
-        "Tap {b:Connect Xaman}. On a computer you'll see a QR code: scan it with Xaman. On your phone, Xaman opens from the page.",
-        "Choose {b:Give my vote to …}. Your vote has no price.",
+        "Tap {b:Vote with Xaman} and write your age. We only keep an age range.",
+        "On a computer you'll see a QR code: scan it with Xaman. On your phone, tap {b:Open Xaman to sign}. That one signature casts your vote, which has no price, and opens your account.",
         "Xaman shows you what you're about to sign. Check two things: that it says {b:XRPL Testnet} and that the amount is "
         + "tiny (0.000001 XRP for your vote).",
         "If everything looks right, slide to sign. If something seems off, cancel: nothing gets sent.",

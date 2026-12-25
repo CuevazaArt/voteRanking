@@ -6,10 +6,11 @@ import { after, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { ANA, ponerPagina, respiro } from "../pruebas/pagina.ts";
 
-type Vida = { que: Record<string, unknown>; nonce?: string; voto?: boolean; usada?: boolean; firmada?: boolean; vista?: boolean; cancelada?: boolean };
+const LEO = "rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe";
+type Vida = { quien?: string; que: Record<string, unknown>; nonce?: string; voto?: boolean; usada?: boolean; firmada?: boolean; vista?: boolean; cancelada?: boolean };
 const s = {
   sesion: null as string | null, solicitudes: [] as Vida[], falla: {} as Record<string, [number, string]>,
-  orden: [] as string[], votaAlEntrar: true, equipo: false,
+  orden: [] as string[], votaAlEntrar: true, equipo: false, quien: ANA,
   /** Lo que el lector dice del pago: todavía nada, contado, o por qué no. */
   lector: "nada" as "nada" | "contado" | "underpaid",
 };
@@ -29,7 +30,7 @@ const p = ponerPagina(async (url, init) => {
   }
   const ruta = url.pathname.replace("/api/forum/", "");
   s.orden.push(ruta);
-  if (s.falla[ruta]) return falla(s.falla[ruta]);
+  if (s.falla[ruta]) return s.falla[ruta][1] ? falla(s.falla[ruta]) : new Response("<h1>504</h1>", { status: s.falla[ruta][0] });
   const mia = () => s.solicitudes[Number(String(body.uuid).slice(1)) - 1];
   const nueva = (v: Vida) => {
     s.solicitudes.push(v);
@@ -45,11 +46,12 @@ const p = ponerPagina(async (url, init) => {
     case "sign-in/wallet/check": {
       const v = mia();
       assert.equal(body.nonce, v.nonce, "preguntó con otro número");
-      if (!v.firmada || body.look_only) return estado(v);
+      if (!v.firmada) return estado(v);
+      if (body.look_only) return { ...estado(v), address: v.quien ?? s.quien };
       if (s.equipo) return { ...estado(v), address: ANA, refused: { error: "team_sign_in", detail: "" } };
       if (v.usada) return v.voto ? { ...estado(v), address: ANA, refused: { error: "bad_challenge", detail: "" } } : falla([401, "bad_challenge"]);
       v.usada = true;
-      s.sesion = ANA;
+      s.sesion = v.quien ?? s.quien;
       return { ...estado(v), member: miembro(), first_time: true, push: null };
     }
     case "sign-in/wallet/cancel":
@@ -90,7 +92,7 @@ const { ProveedorDeTextos } = await import("../../components/Idioma.tsx");
 const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime.js");
 const { EN } = await import("../i18n/en.ts");
 const { notasDelVoto, borrarNotas } = await import("../fases.ts");
-const { olvidarRecorrido } = await import("../votoEnCurso.ts");
+const { avisarHoja, olvidarRecorrido } = await import("../votoEnCurso.ts");
 const { act, createElement: h } = React;
 Object.assign(TOPES, { cada: 40, red: 20 });
 Object.assign(VUELTA, { cada: 20, luego: 20 });
@@ -157,7 +159,7 @@ const apunte = () => JSON.parse(almacen.getItem("vr-solicitud:voto") ?? "null") 
 after(() => act(async () => { raiz?.unmount(); }));
 beforeEach(async () => {
   await act(async () => { raiz?.unmount(); raiz = null; await respiro(60); });
-  Object.assign(s, { sesion: null, solicitudes: [], falla: {}, orden: [], votaAlEntrar: true, equipo: false, lector: "nada" });
+  Object.assign(s, { sesion: null, solicitudes: [], falla: {}, orden: [], votaAlEntrar: true, equipo: false, quien: ANA, lector: "nada" });
   almacen.clear();
   olvidarRecorrido();
   borrarNotas();
@@ -365,6 +367,114 @@ test("quien entra aparte con una a medias no acaba con dos pagos del mismo voto"
   });
   assert.equal(r.txid, "AB12");
   assert.equal(s.solicitudes[0].usada, undefined, "ya estaba dentro: por ese voto solo se pregunta");
+});
+
+test("una respuesta que no se entiende no suelta el voto: se sigue preguntando y no se pide otro pago", async () => {
+  await pedir();
+  s.falla["sign-in/wallet/check"] = [504, ""]; // la página de error de quien aloja el sitio
+  await espera(120);
+  assert.ok(boton(T.firma.cancelar), "dejó de esperar");
+  assert.ok(apunte(), "se perdió el apunte de un pago vivo");
+  s.solicitudes[0].firmada = true;
+  s.falla = {};
+  s.lector = "contado";
+  await espera(300);
+  assert.match(dice(), new RegExp(T.titulo.confirmado));
+  assert.equal(s.solicitudes.length, 1);
+});
+
+test("al volver, esa misma respuesta tampoco pierde el voto ya firmado", async () => {
+  await pedir();
+  await otraPagina(120, () => { s.solicitudes[0].firmada = true; s.falla["sign-in/wallet/check"] = [504, ""]; });
+  assert.ok(apunte());
+  assert.equal(w.error, "");
+  s.falla = {};
+  s.lector = "contado";
+  await espera(350);
+  assert.equal(w.account, ANA);
+  assert.match(dice(), new RegExp(T.titulo.confirmado));
+});
+
+test("la otra pestaña terminó el voto y quitó el apunte: la que esperaba también lo confirma", async () => {
+  await pedir();
+  Object.assign(s.solicitudes[0], { firmada: true, usada: true });
+  s.sesion = ANA;
+  s.lector = "contado";
+  almacen.removeItem("vr-solicitud:voto");
+  await espera(350);
+  assert.match(dice(), new RegExp(T.titulo.confirmado));
+  assert.equal(w.account, ANA);
+});
+
+test("si la firmó otra wallet, a quien entra después no se le da por suyo", async () => {
+  await pedir();
+  s.solicitudes[0].vista = true;
+  await tocar(T.firma.cancelar, 100); // sigue abierta en el teléfono de la primera persona
+  s.quien = LEO;
+  await tocar(T.unaFirma.yaTengo, 60);
+  s.solicitudes[1].firmada = true;
+  await espera(150);
+  assert.equal(w.account, LEO);
+  Object.assign(s.solicitudes[0], { firmada: true, quien: ANA });
+  s.lector = "contado";
+  const suyo = w.connector.signVote({ chain: w.chain, projectAccount: "rProyecto", galaxy: "flavors", topic: "best-fruit", candidate: "mango", amount: 1 });
+  await espera(80);
+  assert.equal(s.solicitudes.length, 3, "se le dio por suyo el voto de otra persona");
+  await act(async () => { s.solicitudes[2].firmada = true; assert.equal((await suyo).before, undefined); });
+});
+
+test("el equipo cierra la hoja y vuelve: se espera a su voto, sin pedir otro ni dar una fiesta que no es", async () => {
+  s.equipo = true;
+  await pedir();
+  s.solicitudes[0].firmada = true;
+  await espera();
+  assert.match(dice(), /Signed!/);
+  await act(async () => { hoja().close(); await respiro(60); });
+  await abrir();
+  await tocar(T.unaFirma.votar);
+  await contestar("30");
+  assert.equal(s.solicitudes.length, 1, "pidió otro pago");
+  assert.ok(dice().includes(T.anterior.espera));
+  s.lector = "contado";
+  await espera(300);
+  assert.doesNotMatch(dice(), new RegExp(T.titulo.confirmado));
+  assert.ok(boton(T.unaFirma.votar), "la hoja vuelve a servir");
+});
+
+test("con otro candidato abierto, enterarse del voto anterior no cambia la hoja de candidato", async () => {
+  await pedir();
+  s.solicitudes[0].vista = true;
+  await tocar(T.firma.cancelar, 100);
+  await act(async () => { hoja().close(); await respiro(60); });
+  s.solicitudes[0].firmada = true;
+  await act(async () => { [...caja.querySelectorAll<HTMLButtonElement>(".arena button")].filter((b) => b.textContent === EN.voto.mesa.votar)[1].click(); await respiro(60); });
+  await tocar(T.unaFirma.votar);
+  await contestar("30");
+  assert.equal(w.account, ANA);
+  assert.match(dice(), /Vote for avocado/);
+  s.lector = "contado";
+  await espera(300);
+  assert.match(dice(), /Vote for avocado/);
+  assert.ok(!dice().includes(T.anterior.buscando), "se quedó esperando para siempre");
+  assert.equal(s.solicitudes.length, 1);
+});
+
+test("votando desde la hoja de la barra, la mesa de la página no abre otra encima", async () => {
+  avisarHoja("barra", true);
+  try {
+    let r!: ReturnType<typeof w.voteIn>;
+    await act(async () => {
+      r = w.voteIn({ chain: w.chain, projectAccount: "rProyecto", galaxy: "flavors", topic: "best-fruit", candidate: "mango", amount: 1 }, 30);
+      await respiro(40);
+      s.solicitudes[0].firmada = true;
+      await respiro(120);
+    });
+    assert.equal((await r).txid, "AB12");
+    assert.equal(w.account, ANA);
+    assert.equal(hoja().open, false);
+  } finally {
+    avisarHoja("barra", false);
+  }
 });
 
 test("con el servidor de antes, o apagado, siguen las dos firmas", async () => {

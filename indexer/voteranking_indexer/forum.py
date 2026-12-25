@@ -812,6 +812,10 @@ class Forum:
                 "RETURNING id, address, role, muted_until",
                 (self.chain, address, role, now, now),
             ).fetchone()
+            if role == "moderator":
+                # Las sesiones que tenía como fan duran 30 días y pudo abrirlas la firma de un
+                # voto: para moderar entra otra vez, con la sesión corta del equipo.
+                conn.execute("DELETE FROM forum_sessions WHERE member_id = %s", (row["id"],))
             self._log(conn, now, actor, "set_role", "member", row["id"], reason, {"address": address, "role": role})
         return self._member_out(row)
 

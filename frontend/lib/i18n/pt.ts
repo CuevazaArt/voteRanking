@@ -1930,8 +1930,8 @@ export const PT: Textos = {
       titulo: "Seu primeiro voto",
       lista: [
         "No voteRanking, abra um tema e toque em {b:Votar} ao lado do seu favorito.",
-        "Toque em {b:Conectar o Xaman}. No computador você verá um código QR: escaneie com o Xaman. No celular, o Xaman abre pela página.",
-        "Escolha {b:Dar meu voto para …}. Seu voto não tem preço.",
+        "Toque em {b:Votar com o Xaman} e escreva sua idade. Só guardamos uma faixa.",
+        "No computador você verá um código QR: escaneie com o Xaman. No celular, toque em {b:Abrir o Xaman para assinar}. Essa única assinatura dá seu voto, que não tem preço, e abre sua conta.",
         "O Xaman mostra o que você vai assinar. Confira duas coisas: que diga {b:XRPL Testnet} e que o valor seja "
         + "minúsculo (0,000001 XRP no seu voto).",
         "Se estiver tudo certo, deslize para assinar. Se algo parecer estranho, cancele: nada é enviado.",

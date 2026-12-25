@@ -103,18 +103,26 @@ const escuchar: Payloads["subscribe"] = async (uuid, aviso) => {
   return { resolve: () => canal.close() };
 };
 
+/** Con qué número se pregunta por un voto con el que alguien entraba. `suelto` es el
+ * apunte que se acaba de quitar. */
+const numeroDe = (uuid: string, suelto: EnCamino | null = null) =>
+  [enCamino("voto"), suelto].find((e) => e?.uuid === uuid && e.entrada)?.entrada;
+
 /** Las solicitudes de pago de quien tiene la sesión. Por el voto con el que entró se
- * pregunta con su número, sin volver a abrir nada; `suelto` es el apunte que se acaba de quitar. */
+ * pregunta con su número, sin volver a abrir nada. */
 const pagos = (que?: Record<string, unknown>, suelto: EnCamino | null = null): Payloads => {
-  const numero = (uuid: string) => [enCamino("voto"), suelto].find((e) => e?.uuid === uuid && e.entrada)?.entrada;
   return {
     create: async () => comoXaman(await mandar<Creada>("wallet-requests", { ...que, push: recordada()?.push ?? null, lang: idioma() })),
-    get: (uuid) => {
-      const nonce = numero(uuid);
-      return nonce ? mandar("sign-in/wallet/check", { nonce, uuid, look_only: true }) : mandar("wallet-requests/check", { uuid });
+    get: async (uuid) => {
+      const nonce = numeroDe(uuid, suelto);
+      if (!nonce) return mandar("wallet-requests/check", { uuid });
+      const r = await mandar<{ address?: string }>("sign-in/wallet/check", { nonce, uuid, look_only: true });
+      // La firmó otra wallet que la que está dentro: ese voto no es de esta persona, y no se
+      // le puede dar por suyo. Para ella es como si no estuviera.
+      return r.address && r.address !== recordada()?.address ? { meta: { cancelled: true } } : r;
     },
     cancel: (uuid) => {
-      const nonce = numero(uuid);
+      const nonce = numeroDe(uuid, suelto);
       return nonce ? mandar("sign-in/wallet/cancel", { nonce, uuid }) : mandar("wallet-requests/cancel", { uuid });
     },
     subscribe: escuchar,
@@ -124,6 +132,11 @@ const pagos = (que?: Record<string, unknown>, suelto: EnCamino | null = null): P
 /** Lo que se arregla solo si se vuelve a preguntar. `bad_challenge`: otra pestaña ya
  * abrió la sesión con esta firma, y WalletProvider la encuentra. */
 const SE_ESPERA = new Set(["offline", "no_server", "bad_server", "rate_limited", "xaman_unavailable", "chain_unavailable", "bad_challenge"]);
+
+/** Lo que ya no cambia por volver a preguntar, cuando además es un voto. Cualquier otra falla
+ * se espera: soltarla dejaría un pago vivo sin nadie que lo siga, y se pediría otro. */
+const SE_ACABO = new Set(["wrong_network", "bad_receipt", "no_request", "single_off"]);
+const seAcabo = (err: unknown) => err instanceof ForumProblem && SE_ACABO.has(err.code);
 
 /** ¿Ya se firmó la entrada? Si sí, el servidor abre la sesión en esa misma respuesta. */
 async function preguntarEntrada({ nonce, uuid }: Pick<Entrada, "nonce" | "uuid">): Promise<Sesion> {
@@ -202,33 +215,44 @@ async function entrarVotando(pedido: VoteRequest, anos: number | null, alPedir: 
   let sesion: Sesion = {};
   let falla: unknown;
   const deSiempre = pagos();
+  // Los números se quedan también aquí: la otra pestaña puede terminar el voto y quitar el apunte.
+  const numeros = new Map<string, string>();
+  const numero = (uuid: string) => {
+    const n = numeroDe(uuid);
+    if (n) numeros.set(uuid, n);
+    return numeros.get(uuid);
+  };
   const solicitud: Payloads = {
     create: async () => {
       const c = await mandar<Partial<Creada> & { nonce?: string }>("sign-in/vote", { topic, candidate, years: anos, back: cuerpo.back, lang: idioma() });
       if (!c.uuid || !c.nonce) throw new ForumProblem(SIN_CUENTA);
+      numeros.set(c.uuid, c.nonce);
       return { ...comoXaman(c as Creada), entrada: c.nonce };
     },
     get: async (uuid) => {
-      const e = enCamino("voto");
-      if (e?.uuid !== uuid || !e.entrada) return deSiempre.get(uuid);
+      const nonce = numero(uuid);
+      if (!nonce) return deSiempre.get(uuid);
       try {
-        const r = await preguntarEntrada({ nonce: e.entrada, uuid });
+        const r = await preguntarEntrada({ nonce, uuid });
         if (!sesion.member && (r.member || r.refused)) sesion = r;
         return r;
       } catch (err) {
-        if (err instanceof ForumProblem && SE_ESPERA.has(err.code)) throw err;
+        if (!seAcabo(err)) throw err;
         falla = err;
         return { meta: { cancelled: true } }; // no hay nada más que esperar
       }
     },
-    cancel: deSiempre.cancel,
+    cancel: (uuid) => {
+      const nonce = numero(uuid);
+      return nonce ? mandar("sign-in/wallet/cancel", { nonce, uuid }) : deSiempre.cancel(uuid);
+    },
     subscribe: escuchar,
   };
   try {
     const r = await pedirFirma(solicitud, {
       tx: cuerpo, red: chain.xamanNetwork, cuenta: POR_ENTRAR, ranura: "voto", voto: { galaxy, topic, candidate, move: false }, monto: amount,
     }, { ...opciones, alPedir, corte: mia.signal });
-    if (falla) throw falla;
+    if (falla && !r.signed) throw falla;
     return { ...r, member: sesion.member, address: sesion.member?.address ?? sesion.address, refused: sesion.refused?.error };
   } finally {
     corte?.removeEventListener("abort", cortar);
@@ -290,25 +314,26 @@ export const xamanDelServidor: WalletConnector = {
       if (!e || entrando || (sola && i >= VUELTA.veces)) return null;
       const quitar = () => { if (sola) apuntarEntrada(null); else olvidar("voto"); };
       if (i < VUELTA.veces || document.visibilityState !== "hidden") {
+        let r: (Sesion & { meta?: { cancelled?: boolean; expired?: boolean } }) | undefined;
         try {
-          const r = await conTope(preguntarEntrada(e), 8_000, () => new ForumProblem("offline")) as Sesion & { meta?: { cancelled?: boolean; expired?: boolean } };
-          if (r.member) return { ...dentro(r.member), nonce: "" };
-          // Su voto va en camino, pero la sesión la abrió otra pestaña o no se abre así.
-          if (r.refused) {
-            if (r.refused.error === "bad_challenge") return null;
-            throw new ForumProblem(r.refused.error, r.refused.detail, 403);
-          }
-          if (r.meta?.cancelled || r.meta?.expired) {
-            quitar();
-            return null;
-          }
+          r = await conTope(preguntarEntrada(e), 8_000, () => new ForumProblem("offline"));
         } catch (err) {
           const code = err instanceof ForumProblem ? err.code : "";
           if (code === "bad_challenge") return null; // la terminó otra pestaña
-          if (!SE_ESPERA.has(code)) {
-            if (sola || votoPorEntrar()) quitar();
+          if (sola ? !SE_ESPERA.has(code) : seAcabo(err)) {
+            quitar();
             throw err;
           }
+        }
+        if (r?.member) return { ...dentro(r.member), nonce: "" };
+        // Su voto va en camino, pero la sesión la abrió otra pestaña o no se abre así.
+        if (r?.refused) {
+          if (r.refused.error === "bad_challenge") return null;
+          throw new ForumProblem(r.refused.error, r.refused.detail, 403);
+        }
+        if (r?.meta?.cancelled || r?.meta?.expired) {
+          quitar();
+          return null;
         }
       }
       await new Promise((listo) => setTimeout(listo, i < VUELTA.veces ? VUELTA.cada : VUELTA.luego));

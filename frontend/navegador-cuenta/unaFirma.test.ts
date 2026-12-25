@@ -153,8 +153,8 @@ async function cumple(p: Page, donde: string) {
 test("un fan nuevo vota con un solo viaje a Xaman, y queda dentro", async () => {
   const { m, contexto, pagina } = await visita();
   try {
-    let paginas = 0;
-    contexto.on("page", () => { paginas += 1; });
+    let paginas = 0; // las que abre esta página; axe abre las suyas aparte
+    pagina.on("popup", () => { paginas += 1; });
     await abrirHoja(pagina);
     const boton = hoja(pagina).getByRole("button", { name: T.unaFirma.votar });
     await boton.waitFor();

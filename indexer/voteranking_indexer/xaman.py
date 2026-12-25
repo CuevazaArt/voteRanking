@@ -258,11 +258,13 @@ class WalletRequests:
 
     def check_sign_in(self, nonce: str, uuid: str, now: datetime | None = None, *, look_only: bool = False) -> dict:
         """Cómo va la entrada. Si ya se firmó, abre la sesión, una sola vez. Con `look_only`
-        solo dice cómo va."""
+        solo dice cómo va, y qué wallet la firmó: en el mismo navegador pudo entrar otra."""
         seen, age = self._sign_in_request(nonce, uuid)
         state = self._state(seen)
-        if look_only or not state["meta"]["signed"]:
+        if not state["meta"]["signed"]:
             return state
+        if look_only:
+            return {**state, "address": (seen.get("response") or {}).get("account")}
         response = seen.get("response") or {}
         node = response.get("environment_nodetype")
         if node and str(node).upper() != self.network:
