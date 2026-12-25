@@ -136,13 +136,15 @@ La portada tiene su propia tarjeta (`frontend/app/[lang]/image/route.tsx`): la m
 
 ### Las letras
 
-La imagen se dibuja en el servidor, que no tiene las letras de la página. `frontend/lib/letrasDeImagen.ts` pide a Google Fonts, en el momento de dibujarla, solo las letras que lleva cada tarjeta (parámetro `text`): Bricolage Grotesque (la de los títulos del sitio) en negritas y en peso medio, y Noto Sans JP o Noto Sans KR cuando hay japonés o coreano. Las tres tienen licencia libre (OFL). Quien ve la tarjeta no hace ninguna petición a Google: le llega ya dibujada. Si Google no responde en cuatro segundos, la tarjeta sale igual con la letra genérica de next/og.
+La imagen se dibuja en el servidor, que no tiene las letras de la página. `frontend/lib/letrasDeImagen.ts` pide a Google Fonts, en el momento de dibujarla, solo las letras que lleva cada tarjeta (parámetro `text`): Bricolage Grotesque (la de los títulos del sitio) en negritas y en peso medio, y Noto Sans JP o Noto Sans KR cuando hay japonés o coreano. Las tres tienen licencia libre (OFL). Quien ve la tarjeta no hace ninguna petición a Google: le llega ya dibujada. Si Google no responde en segundo y medio, la tarjeta sale igual con la letra genérica de next/og.
 
 ### La prueba que las dibuja
 
 Next compila las tarjetas aunque Satori (el que las dibuja) no entienda un estilo: el error solo sale al pedirlas, y entonces la red se queda sin imagen. Así pasó con la primera versión (un `transform: none` del confeti hacía que todas respondieran 500). `frontend/compilado/imagenes.test.ts` levanta el sitio compilado y pide la tarjeta de la portada y la de un ranking en los seis idiomas: cada una tiene que llegar como PNG de 1200 × 630. Satori corta el coreano a media palabra si no se le dice otra cosa; las tarjetas lo cortan entre palabras.
 
-La página "Yo voté" ya tenía su propia imagen (`VOTO_Y_FIESTA.md`). Esa imagen escribe el nombre del candidato votado sea cual sea su catálogo; no se cambió aquí. Queda anotado para la revisión del abogado sobre cultura pop.
+**Lo que tarda.** Cada `<svg>` de una tarjeta se pinta aparte sobre el lienzo entero: los ocho banderines sueltos eran la mitad de la espera, y ahora van en un solo dibujo (`Banderines`). Medido en el sitio compilado: la del voto pasó de 0.49 a 0.36 segundos con el dibujo y la letra puestos, y la de un tema de 1.10 a 0.81.
+
+La página "Voté por X" tiene su propia imagen (`VOTO_Y_FIESTA.md`), con la letra del sitio y el dibujo del candidato, si tiene uno propio en `frontend/lib/imagenes.ts` (`TarjetaDeVoto`); sin dibujo, el nombre toma todo el ancho. Esa imagen escribe el nombre del candidato votado sea cual sea su catálogo; no se cambió aquí. Queda anotado para la revisión del abogado sobre cultura pop.
 
 ## La marca de campaña
 

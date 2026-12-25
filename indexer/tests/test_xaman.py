@@ -12,11 +12,13 @@ from urllib.error import HTTPError
 import pytest
 from fastapi.testclient import TestClient
 
-from voteranking_indexer import xaman
+from voteranking_indexer import firma, xaman
 from voteranking_indexer.api import create_app
 from voteranking_indexer.config import Settings
 from voteranking_indexer.forum import Forum, ForumError
+from voteranking_indexer.idiomas import SITE_LANGS
 from voteranking_indexer.memo import VoteMemo, parse_memos
+from voteranking_indexer.traduccion import Translations, load_entries
 from voteranking_indexer.xaman import WalletRequests, XamanApi, XamanDown
 
 pytestmark = pytest.mark.new_accounts
@@ -194,6 +196,57 @@ def test_a_vote_can_only_go_to_the_project(requests, x):
     assert body["options"]["return_url"]["web"] == f"https://{SITE}/en/t/flavors"
     moved = requests.create(ana, "vote", topic="flavors", candidate="vanilla", move=True, amount=1)
     assert parse_memos(x.made[moved["uuid"]]["body"]["txjson"]["Memos"]).move is True
+
+
+def test_xaman_says_who_the_vote_is_for_and_what_it_costs(requests, x, pool, magos):
+    requests.translations = Translations(pool)
+    ana = enter(requests, x)
+    with pool.connection() as conn:
+        topic, title, candidate, name = conn.execute(
+            "SELECT t.slug::text AS a, t.title, n.slug::text AS b, n.name FROM topics t JOIN topic_candidates c ON c.topic_id = t.id "
+            "JOIN nodes n ON n.id = c.node_id ORDER BY t.id, c.id LIMIT 1").fetchone().values()
+        source = conn.execute("SELECT lang FROM topics WHERE slug = %s", (topic,)).fetchone()["lang"]
+        load_entries(conn, [{"source": title, "source_lang": source, "lang": "de", "text": "Bestes Eis"},
+                            {"source": name, "source_lang": source, "lang": "de", "text": "Vanilleeis"}])
+
+    def reads(kind="vote", **what) -> str:
+        made = requests.create(ana, kind, **{**({"topic": topic, "candidate": candidate} if kind == "vote" else {}), "amount": 1, **what})
+        return x.made[made["uuid"]]["body"]["custom_meta"]["instruction"]
+
+    assert reads() == (f"Your vote for {name} in “{title}”. It has no price: the network only asks for a minimum payment of "
+                       "0.000001 XRP. This is test money, with no real value.")
+    assert reads(lang="de").startswith("Deine Stimme für Vanilleeis bei „Bestes Eis“.") and "0,000001 XRP" in reads(lang="de")
+    assert reads(lang="es", move=True).startswith("Mueves tu voto a ")
+    boost = reads(lang="es", amount=4000)
+    assert boost.startswith("Tu Empujón para ") and "Cuesta 0.004 XRP y no se puede mover." in boost
+    assert reads("support", lang="es", amount=2_000_000).startswith("Tu apoyo a voteRanking: 2 XRP. No es un voto")
+    assert reads(lang="xx").startswith("Your vote for ")
+
+
+def test_without_the_reading_the_vote_is_still_asked(requests, x, magos):
+    ana = enter(requests, x)
+    asked = requests.create(ana, "vote", topic="no-existe", candidate="tampoco", amount=1)
+    assert "instruction" not in x.made[asked["uuid"]]["body"]["custom_meta"]
+
+    class Broken:
+        def localize(self, *_):
+            raise RuntimeError("sin base")
+
+    requests.translations = Broken()
+    with requests.forum.pool.connection() as conn:
+        some = conn.execute("SELECT t.slug::text AS topic, n.slug::text AS candidate FROM topics t JOIN topic_candidates c "
+                            "ON c.topic_id = t.id JOIN nodes n ON n.id = c.node_id LIMIT 1").fetchone()
+    asked = requests.create(ana, "vote", **some, amount=1)
+    assert "instruction" not in x.made[asked["uuid"]]["body"]["custom_meta"]
+
+
+def test_what_is_read_always_fits_in_xaman():
+    for lang in (*SITE_LANGS, None, "fr"):
+        for kind in ("vote", "move", "boost", "support"):
+            text = firma.reading(kind, drops=999_999_999, lang=lang, name="N" * 200, topic="{T} " * 100)
+            assert len(text) <= firma.MAX_LETTERS and text[-1] in ".。", (lang, kind, len(text))
+        assert len(firma.sign_in("voteranking.vercel.app", lang)) <= firma.MAX_LETTERS
+    assert [firma.price(d, "es") for d in (1, 1500, 1_000_000, 10_000_000)] == ["0.000001 XRP", "0.0015 XRP", "1 XRP", "10 XRP"]
 
 
 def test_strange_votes_are_refused(requests, x):

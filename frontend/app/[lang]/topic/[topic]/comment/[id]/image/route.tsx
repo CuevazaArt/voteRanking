@@ -1,15 +1,14 @@
 import { ImageResponse } from "next/og";
+import { Banderines } from "@/components/TarjetaDePodio";
 import { fetchComment, fetchIdentities } from "@/lib/api";
 import { abreviar, extracto, letraDeImagen } from "@/lib/comentarios";
 import { avatarSvg } from "@/lib/avatar";
 import { idiomaDe, textos } from "@/lib/i18n";
 import { sitioALaVista } from "@/lib/vistaPrevia";
-import { PAPELES, VERBENA } from "@/lib/verbena";
+import { VERBENA } from "@/lib/verbena";
 
 type Params = Promise<{ lang: string; topic: string; id: string }>;
 
-// Una tira de banderines arriba, como en la imagen "Voté por X".
-const PAPER = [...PAPELES.slice(0, 5), ...PAPELES.slice(0, 3)];
 const MAXIMO = 280;
 
 // La captura de un comentario (docs/COMENTARIOS.md): 1200 × 630 para que se vea
@@ -41,13 +40,7 @@ export async function GET(_request: Request, { params }: { params: Params }) {
           color: VERBENA.papel, fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", padding: "0 30px" }}>
-          {PAPER.map((color, i) => (
-            <svg key={i} width={118} height={74 + (i % 2) * 14} viewBox={`0 0 118 ${74 + (i % 2) * 14}`}>
-              <path d={`M3 0H115L62 ${74 + (i % 2) * 14 - 5}Q59 ${74 + (i % 2) * 14} 56 ${74 + (i % 2) * 14 - 5}Z`} fill={color} />
-            </svg>
-          ))}
-        </div>
+        <Banderines />
         <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "center", padding: "0 76px" }}>
           <div style={{ display: "flex", fontSize: 34, color: VERBENA.tenue }}>{t.dijo}</div>
           <div
