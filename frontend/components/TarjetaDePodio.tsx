@@ -105,7 +105,7 @@ function Confeti() {
  * La ventana está en (120, 110) de una caja de 240 y el aro llega a 95 de radio.
  */
 export function Medallon({ dibujo, lado }: { dibujo: string; lado: number }) {
-  const escala = 240 / 190;
+  const escala = 240 / 184; // un poco dentro del aro: en la orilla la hoja trae muescas
   return (
     <div style={{ display: "flex", width: lado, height: lado, borderRadius: lado / 2, overflow: "hidden", marginBottom: 8 }}>
       <img
