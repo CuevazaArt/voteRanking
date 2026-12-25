@@ -28,9 +28,11 @@ export default function ArteDelVoto({ cadena, tx, de }: { cadena: string; tx: st
   };
   return (
     <div className="my-arte">
-      <button type="button" className="link-button" aria-expanded={abierto} aria-controls={id} onClick={alternar}>
+      <button
+        type="button" className="link-button" aria-expanded={abierto} aria-controls={id} onClick={alternar}
+        aria-label={`${abierto ? t.ocultarArte : t.verArte}: ${de}`}
+      >
         {abierto ? t.ocultarArte : t.verArte}
-        <span className="sr-only">: {de}</span>
       </button>
       <div id={id} hidden={!abierto}>
         {abierto && arte === null && <p className="note" role="status">{t.leyendoArte}</p>}
