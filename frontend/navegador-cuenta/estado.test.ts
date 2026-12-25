@@ -5,7 +5,7 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
@@ -80,13 +80,21 @@ const votado = (r: (typeof ABIERTOS)[number], i: number) => ({
   rows: r.candidatos.map((c, n) => ({ candidate: c, name: nombre(c), votes: Math.max(0, 9 - 2 * n), position: n + 1, fans: 1, first_vote: 1 })),
 });
 
+// El arte de los votos (docs/ARTE_DEL_VOTO.md): las piezas de verdad, como las manda el servidor.
+const PIEZAS: Record<string, string> = JSON.parse(
+  readFileSync(new URL("../../indexer/voteranking_indexer/arte_del_voto.json", import.meta.url), "utf8"),
+).pieces;
+const TX_CON_ARTE = "AB".repeat(32);
+const TX_SIN_ARTE = "CD".repeat(32);
+const arteDe = (tema: string, candidato: string) => `${PIEZAS[`${tema}/${candidato}`]}\n${"\\/".repeat(19)}\nvoteRanking.app  season 1  2026-12-25`;
+
 const DEFENSA = {
   candidate: "merlin", id: 14, thread_id: 7, kind: "comments", lang: "en", author: "rOtraFanXXXXXXXXXXXXXXXXXXXXXXXXXX", support: 5,
   excerpt: "Merlin taught a king and planned a whole kingdom. Gandalf had an army; Merlin only had advice.",
 };
 
-async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = false, celular = true, ancho = 390 }: {
-  aqui?: ReturnType<typeof estado>; votados?: number; tarda?: number; defensa?: boolean; celular?: boolean; ancho?: number;
+async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = false, celular = true, ancho = 390, arte = false }: {
+  aqui?: ReturnType<typeof estado>; votados?: number; tarda?: number; defensa?: boolean; celular?: boolean; ancho?: number; arte?: boolean;
 }) {
   const contexto = await navegador!.newContext({
     locale: "en-US", reducedMotion: "reduce",
@@ -103,14 +111,18 @@ async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = f
   await contexto.route("**/api/forum/**", async (ruta) => {
     const camino = new URL(ruta.request().url()).pathname.replace("/api/forum/", "");
     const dar = (json: object) => ruta.fulfill({ json });
-    if (camino === "me") return dar({ member: miembro, account: { single_signature: true, pay_permit: true, owner_votes: true } });
+    if (camino === "me") return dar({ member: miembro, account: { single_signature: true, pay_permit: true, owner_votes: true, vote_art: arte } });
     if (camino === "account/votes/most-powerful") {
       if (tarda) await new Promise((listo) => setTimeout(listo, tarda));
       return dar(aqui);
     }
     if (camino === "account/votes") {
       const mios = ABIERTOS.slice(0, votados);
-      return dar({ wallet: ANA, chain: "xrpl-testnet", sanction: null, topics: mios.map(votado), voted: mios.map(({ galaxy, topic }) => ({ galaxy, topic })) });
+      // Cada voto con su pago: el del favorito del primer tema lleva arte; los demás viajaron sin él.
+      const topics = mios.map(votado).map((t, i) => ({
+        ...t, status: { ...t.status, by_candidate: t.status.by_candidate.map((v) => ({ ...v, last_tx: i === 0 && v.free ? TX_CON_ARTE : TX_SIN_ARTE })) },
+      }));
+      return dar({ wallet: ANA, chain: "xrpl-testnet", sanction: null, topics, voted: mios.map(({ galaxy, topic }) => ({ galaxy, topic })) });
     }
     if (/^topics\/.+\/defenses$/.test(camino)) return dar({ defenses: defensa ? [{ ...DEFENSA, candidate: ABIERTOS[0].candidatos[1], excerpt: "It was found in the Sun before anyone found it on Earth. No other element made that trip." }] : [] });
     if (camino === "topics/most-powerful/comments") {
@@ -121,9 +133,15 @@ async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = f
     }
     return ruta.fulfill({ status: 404, json: { error: "not_found", detail: "" } });
   });
-  await contexto.route("http://localhost:8000/**", (ruta) => (new URL(ruta.request().url()).pathname === "/topics"
-    ? ruta.fulfill({ headers: CORS, json: ABIERTOS.map(({ candidatos: _, ...r }) => r) })
-    : ruta.fulfill({ status: 404, headers: CORS, json: {} })));
+  await contexto.route("http://localhost:8000/**", (ruta) => {
+    const camino = new URL(ruta.request().url()).pathname;
+    if (camino === "/topics") return ruta.fulfill({ headers: CORS, json: ABIERTOS.map(({ candidatos: _, ...r }) => r) });
+    if (/^\/votes\/[^/]+\/[0-9A-F]{64}\/art$/.test(camino)) {
+      const con = camino.includes(TX_CON_ARTE);
+      return ruta.fulfill({ headers: CORS, json: con ? { found: true, text: arteDe(ABIERTOS[0].topic, ABIERTOS[0].candidatos[1]) } : { found: false } });
+    }
+    return ruta.fulfill({ status: 404, headers: CORS, json: {} });
+  });
   await contexto.route(/xumm\.app/, (ruta) => ruta.fulfill({ headers: CORS, json: { pong: true, sub: ANA, account: ANA } }));
   const pagina = await contexto.newPage();
   return { contexto, pagina };
@@ -277,6 +295,45 @@ test("con más de 30 temas votados la lista no se corta y se sigue sabiendo cuá
     await cumple(pagina, "main", "los votos a 320 px");
     await pagina.getByRole("button", { name: /^Still to vote/ }).click();
     assert.equal(await pagina.locator(".por-votar .next-card").count(), ABIERTOS.length - 40);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("Trove enseña el arte escrito en cada voto, a quien lo lleva", async () => {
+  const { contexto, pagina } = await visita({ votados: 2, arte: true, ancho: 360 });
+  try {
+    await pagina.goto(`${SITIO}/en/trove`, { waitUntil: "networkidle" });
+    const favorito = nombre(ABIERTOS[0].candidatos[1]);
+    const tarjeta = pagina.locator(".my-ranking").first();
+    await tarjeta.getByRole("button", { name: `See the art in this vote: ${favorito}` }).click();
+    const dibujo = tarjeta.getByRole("img", { name: `The art written into your vote for ${favorito}` });
+    await dibujo.waitFor();
+    const texto = (await dibujo.textContent())!;
+    assert.match(texto, /I voted for /);
+    assert.match(texto, /voteRanking\.app {2}season 1 {2}2026-12-25/);
+    // Las 38 letras de ancho caben en un celular angosto sin moverse de lado.
+    assert.ok(await dibujo.evaluate((e) => e.scrollWidth <= e.clientWidth), "el dibujo se sale de lado");
+    await dibujo.evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 150));
+    await captura(pagina, "7-arte-del-voto-celular");
+    await cumple(pagina, "main", "el arte del voto");
+    // Un voto que viajó sin arte lo dice, y el dibujo se puede guardar.
+    const otra = pagina.locator(".my-ranking").nth(1);
+    await otra.getByRole("button", { name: /^See the art in this vote/ }).first().click();
+    await otra.getByText("This vote went out without art.").waitFor();
+    await tarjeta.getByRole("button", { name: `Hide the art: ${favorito}` }).click();
+    assert.equal(await tarjeta.getByRole("img", { name: /^The art written/ }).count(), 0);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("si los votos de la cuenta no llevan arte, Trove no lo ofrece", async () => {
+  const { contexto, pagina } = await visita({ votados: 2 });
+  try {
+    await pagina.goto(`${SITIO}/en/trove`, { waitUntil: "networkidle" });
+    await pagina.locator(".my-ranking").first().waitFor();
+    assert.equal(await pagina.getByRole("button", { name: /See the art/ }).count(), 0);
   } finally {
     await contexto.close();
   }

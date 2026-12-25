@@ -491,6 +491,14 @@ export const JA: Textos = {
     aviso: "エクスプローラーは公開されています。あなたのアドレスと、そのアドレスで署名したすべての票が表示されます。",
     contar: "票数を自分で確かめる",
     contarNota: "1票ごとに、だれへの票かを書いたメモつきで、このアカウントに支払いが送られます。",
+    /** El arte que viaja en la nota de cada voto (docs/ARTE_DEL_VOTO.md). */
+    verArte: "この票のアートを見る",
+    ocultarArte: "アートを隠す",
+    leyendoArte: "台帳から読み込んでいます…",
+    sinArte: "この票にはアートがありません。",
+    arteFalla: "いまは台帳を読み込めませんでした。少ししてからもう一度お試しください。",
+    arteDe: (nombre: string) => `${nombre}への票に書き込まれたアート`,
+    arteNota: "支払いの中の2つ目のメモに入っています。集計には影響しません。",
   },
   red: {
     titulo: "銀河",

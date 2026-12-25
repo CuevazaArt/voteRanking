@@ -496,6 +496,14 @@ export const KO: Textos = {
     aviso: "탐색기는 누구나 볼 수 있어요. 내 주소와 그 주소로 서명한 모든 표가 보여요.",
     contar: "집계를 직접 확인하기",
     contarNota: "표 하나하나가 누구에게 주는 표인지 적힌 메모와 함께 이 계정으로 보내는 결제예요.",
+    /** El arte que viaja en la nota de cada voto (docs/ARTE_DEL_VOTO.md). */
+    verArte: "이 표의 아트 보기",
+    ocultarArte: "아트 숨기기",
+    leyendoArte: "원장에서 읽는 중…",
+    sinArte: "이 표에는 아트가 없어요.",
+    arteFalla: "지금은 원장을 읽을 수 없어요. 잠시 후 다시 시도해 주세요.",
+    arteDe: (nombre: string) => `${nombre}에게 준 표에 적힌 아트`,
+    arteNota: "결제 안의 두 번째 메모에 담겨 있어요. 집계에는 영향을 주지 않아요.",
   },
   red: {
     titulo: "은하",

@@ -21,6 +21,8 @@ export type ReglasDeCuenta = {
   fan_ranking?: boolean;
   /** Qué imágenes se pueden subir; null, están apagadas (docs/IMAGENES.md). */
   images?: OfertaDeImagenes | null;
+  /** Los votos de esta cuenta llevan arte: Trove ofrece verlo (docs/ARTE_DEL_VOTO.md). */
+  vote_art?: boolean;
   /** Cuántos gustos caben. Un lector anterior no lo manda y no se ofrecen. */
   max_tastes?: number;
 };
