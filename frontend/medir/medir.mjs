@@ -14,7 +14,7 @@ const NOMBRES = ["merlin", "gandalf", "dumbledore", "rincewind", "zatanna", "cir
 const filas = NOMBRES.map((c, i) => ({ candidate: c, name: c[0].toUpperCase() + c.slice(1), position: i + 1, rank: i + 1, tied: false, votes: 20 - i, free_votes: 20 - i, paid_votes: 0, fans: 20 - i }));
 function contesta(camino) {
   const [, raiz, t, que] = camino.split("/");
-  if (raiz === "config") return { project_account: PROYECTO, cost_unit_drops: 1000, move_cooldown_seconds: 604800, chains: ["xrpl-testnet"], paradigm: { max_paid_votes: 10 } };
+  if (raiz === "config") return { project_account: PROYECTO, cost_unit_drops: 1000, move_cooldown_seconds: 604800, chains: ["xrpl-testnet"], paradigm: { season_months: 3, move_cooldown_seconds: 604800, new_member_round: { proposal_days: 14 }, max_paid_votes: 10, candidate_price_scale: null } };
   if (raiz === "trends") return { days: 7, topics: [] };
   if (camino === "/topics") return versiones.flatMap(([v]) => [...Array(8)].map((_, i) => `w${i}${v}-1`)).map((x) => ({ galaxy: "wizards", topic: x, title: titulo(x), votes: 5, season: 1 }));
   if (raiz !== "topics" || !t) return null;
@@ -65,6 +65,7 @@ async function telefono(sitio) {
   });
   await x.routeWebSocket(/xumm\.app/, () => {});
   const p = await x.newPage();
+  p.setDefaultTimeout(15000);
   const cdp = await x.newCDPSession(p);
   await cdp.send("Network.enable");
   await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 100, downloadThroughput: 4e6 / 8, uploadThroughput: 1e6 / 8 });
@@ -84,6 +85,7 @@ const toque = (p, selector, meta) => p.evaluate(([s, meta]) => new Promise((list
   a.click(); mira();
 }), [selector, meta]);
 const res = {};
+let fallos = 0;
 const anota = (v, que, ms) => ((res[v] ??= {})[que] ??= []).push(ms);
 let puerto = 4200;
 const sitios = [];
@@ -139,7 +141,7 @@ for (let i = 0; i < VUELTAS; i++) {
       anota(v, "6 tras votar, del toque al siguiente tema", s.pagina);
       await x.unrouteAll({ behavior: "ignoreErrors" });
       await x.close();
-    } catch (e) { console.log("FALLO", v, i, String(e).slice(0, 600)); }
+    } catch (e) { console.log("FALLO", v, i, String(e).slice(0, 600)); if (++fallos > 3) process.exit(1); }
   }
 }
 for (const que of Object.keys(res[versiones[0][0]]).sort()) {

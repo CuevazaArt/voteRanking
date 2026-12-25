@@ -5,6 +5,9 @@ on:
     branches: [contar-antes-abrir-al-toque]
 permissions:
   contents: read
+concurrency:
+  group: medir
+  cancel-in-progress: true
 jobs:
   medir:
     runs-on: ubuntu-latest
