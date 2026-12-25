@@ -13,6 +13,7 @@ import Identidad, { useNombre } from "@/components/Identidad";
 import { Enlace, useDecir, useIdioma, useTextos } from "@/components/Idioma";
 import { FanArt, useFanArt } from "@/components/Fotos";
 import Reacciones from "@/components/Reacciones";
+import { seComento } from "@/components/Voces";
 import { colorDelHilo, DibujoDelHilo } from "@/components/ThreadCard";
 import { useTraducible } from "@/components/Traducible";
 import {
@@ -137,6 +138,9 @@ export default function ForumThread({ id }: { id: number }) {
     setContestando(null);
     setAviso(c.publicada);
     pendiente.current = nuevo;
+    // Hablar de un tema también es tocarlo: queda cargado en la barra. Las propuestas todavía no se votan.
+    const de = thread?.kind === "discussion" || thread?.kind === "comments" ? thread.topic : null;
+    if (de) seComento({ galaxy: de.galaxy, topic: de.slug, title: de.title, lang: idioma });
     await load();
   }
 

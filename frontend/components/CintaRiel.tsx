@@ -57,6 +57,8 @@ type Props = {
   alPasar?(orden: string[] | null, slug: string): void;
   /** Las que todavía no llegan a la cinta: se guarda su hueco. */
   esperan?: ReadonlySet<string>;
+  /** Se levantó una pieza, con un toque o arrastrándola. */
+  alElegir?(slug: string): void;
   /** Otros mandos de la pieza levantada, después de "Listo". */
   otros?: ReactNode;
   /** Va entre el listón y los mandos. */
@@ -77,7 +79,7 @@ type Gesto = {
 };
 
 export default function CintaRiel({
-  mando, orden, cambiar, nombreDe, colores, hallada = null, detalle, lugares, leer, consecuencia, alPasar, esperan, otros, children,
+  mando, orden, cambiar, nombreDe, colores, hallada = null, detalle, lugares, leer, consecuencia, alPasar, alElegir, esperan, otros, children,
 }: Props) {
   const todos = useTextos();
   const t = todos.cinta;
@@ -134,6 +136,10 @@ export default function CintaRiel({
     tocar("levantar");
     setAviso(t.avisos.levantada(nombreDe(slug), lugar(ordenRef.current.indexOf(slug) + 1)));
   }, [t, nombreDe, lugar]);
+
+  const elige = useRef(alElegir);
+  elige.current = alElegir;
+  useEffect(() => { if (elegida) elige.current?.(elegida); }, [elegida]);
 
   /** No hay más allá: la pieza topa con la orilla y se sacude. */
   const topar = useCallback((slug: string) => {

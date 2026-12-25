@@ -17,7 +17,7 @@ export default function InvitacionAlJurado({ por }: { por: NonNullable<ReturnTyp
   const t = todos.permanencia.misVotos.jurado;
   const { available, member } = useWallet();
   const { r, candidate } = por;
-  const defensa = useDefensas(r.galaxy, r.topic, available)[candidate];
+  const defensa = useDefensas(available ? r.topic : null)[candidate];
   if (!available) return null;
   const nombre = displayName({ candidate, name: por.name });
   return (

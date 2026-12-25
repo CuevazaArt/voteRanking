@@ -70,7 +70,7 @@ export default function MomentoDeMuestra() {
       {caso && (
         <div className="momento-muestra" key={caso}>
           <EscenaDelFan momento={momento} slug={FAVORITO.slug} nombre={FAVORITO.nombre} color="var(--rosa)" muestra={FAN} />
-          <PremioDelFan momento={momento} galaxy="animals" topic="most-amazing" candidate={FAVORITO.slug} nombre={FAVORITO.nombre}
+          <PremioDelFan momento={momento} topic="most-amazing" candidate={FAVORITO.slug} nombre={FAVORITO.nombre}
                         practica={false} alSalir={() => undefined} muestra={FAN} />
         </div>
       )}

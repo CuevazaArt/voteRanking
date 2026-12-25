@@ -1,0 +1,176 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { VOTO_A_LA_VISTA_MS } from "@/lib/alDia";
+import { fetchVoteVerdict, fetchWalletStatus } from "@/lib/api";
+import { alCambiarElVoto, avisarVoto } from "@/lib/hojaDeLaBarra";
+import { olvidarMesa } from "@/lib/pedirMesa";
+import { withPlaces } from "@/lib/places";
+import { onPracticeChange, readPractice, writePractice } from "@/lib/practice";
+import type { RankingRow } from "@/lib/types";
+import {
+  emptyStatus, pagoDelVotoLibre, pagoNuevo, practiceStatus, practiceVote, verdictFromStatus, withPracticeVotes,
+  type PracticeRules, type PracticeVote, type WalletStatus,
+} from "@/lib/vote";
+import { esperarVeredicto, NO_ENTRO, resultadoDe, type Resultado } from "@/lib/veredicto";
+import type { ConfirmRequest } from "./VoteSheet";
+import { useWallet } from "./WalletProvider";
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const nowSeconds = () => Math.floor(Date.now() / 1000);
+
+/** Espera a que se refresque el estado de la wallet, pero no más de unos segundos. */
+async function refreshAtMost(refresh: () => Promise<void>, ms = 5000): Promise<void> {
+  await Promise.race([refresh().catch(() => undefined), pause(ms)]);
+}
+
+export type ReglasDelTema = {
+  galaxy: string;
+  topic: string;
+  /** La tabla de la temporada que corre. */
+  rows: RankingRow[];
+  season: number | null;
+  costUnit: number;
+  /** Escala k del freno por candidato (cost.py); null o ausente: sin freno. */
+  priceScale?: number | null;
+  cooldownSeconds: number;
+  maxPaid: number;
+};
+
+/**
+ * Lo que hace falta para votar en un tema: cómo va esta persona ahí, la tabla
+ * con sus votos de práctica y cómo se espera el veredicto. Lo usan la mesa de la
+ * página (VoteArena) y la hoja de la barra (VotoRapido).
+ */
+export function useVotar({ galaxy, topic, rows, season, costUnit, priceScale, cooldownSeconds, maxPaid }: ReglasDelTema) {
+  const wallet = useWallet();
+  const router = useRouter();
+  const practice = wallet.connector.practice;
+  const account = wallet.account;
+  const chainId = wallet.chain.id;
+  // Con sesión se pide lo propio; sin ella, lo público, que con el voto oculto viene vacío.
+  const conSesion = wallet.votesFrom === "sesion";
+  const [ledger, setLedger] = useState<PracticeVote[]>([]);
+  const [remote, setRemote] = useState<WalletStatus | null>(null);
+  const [remoteKnown, setRemoteKnown] = useState(true);
+  const [now, setNow] = useState(0);
+
+  const rules = useMemo<PracticeRules>(
+    () => ({
+      costUnit, cooldownSeconds, maxPaid, candidates: rows.map((r) => r.candidate), priceScale,
+      // En práctica, el freno por candidato parte de los votos pagados de verdad.
+      candidatePaid: Object.fromEntries(rows.map((r) => [r.candidate, r.paid_votes ?? 0])),
+    }),
+    [costUnit, cooldownSeconds, maxPaid, rows, priceScale],
+  );
+
+  // El reloj solo sirve para decir cuánto falta para mover el voto gratis.
+  useEffect(() => {
+    setNow(nowSeconds());
+    const timer = setInterval(() => setNow(nowSeconds()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!practice) return;
+    const load = () => setLedger(readPractice(galaxy, topic, season));
+    load();
+    return onPracticeChange(load);
+  }, [practice, galaxy, topic, season]);
+
+  const refresh = useCallback(async () => {
+    if (practice || !account) return setRemote(null);
+    const found = await fetchWalletStatus(topic, account, chainId, conSesion);
+    setRemoteKnown(found !== null);
+    setRemote(found);
+  }, [practice, account, topic, chainId, conSesion]);
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  const status = useMemo<WalletStatus>(() => {
+    if (!account) return emptyStatus(maxPaid);
+    if (practice) return practiceStatus(ledger, account, rules, season);
+    return remote ?? emptyStatus(maxPaid);
+  }, [account, practice, ledger, rules, season, remote, maxPaid]);
+  const statusRef = useRef(status);
+  statusRef.current = status;
+
+  // Con votos de práctica los lugares cambian: se recalculan aquí.
+  const shown = useMemo(
+    () => (practice ? withPlaces(withPracticeVotes(rows, ledger), { recompute: true }) : withPlaces(rows)),
+    [practice, rows, ledger],
+  );
+
+  // El mismo tema puede estar en la página y en la hoja de la barra: si se votó en la otra, aquí se vuelve a pedir.
+  const propio = useRef(false);
+  useEffect(() => alCambiarElVoto((cual) => { if (cual === topic && !propio.current) void refresh(); }), [topic, refresh]);
+  const avisar = useCallback(() => {
+    olvidarMesa(topic);
+    propio.current = true; // este ya lo sabe
+    avisarVoto(topic);
+    propio.current = false;
+  }, [topic]);
+
+  const confirm = useCallback(async ({ candidate, move, amount, txid, limite, alTardar, alLeer }: ConfirmRequest): Promise<Resultado | null> => {
+    if (practice) {
+      await pause(1100);
+      if (!account) return null;
+      const out = practiceVote(
+        readPractice(galaxy, topic, season),
+        { tx: txid ?? `PRACTICA-${Date.now()}`, wallet: account, candidate, move, amount, at: nowSeconds() },
+        rules,
+      );
+      if (out.verdict.accepted) writePractice(galaxy, topic, season, out.ledger);
+      const row = withPlaces(withPracticeVotes(rows, out.ledger), { recompute: true })
+        .find((r) => r.candidate === candidate);
+      avisar();
+      return {
+        ...out.verdict, position: row?.position ?? null, rank: row?.rank ?? null, candidate_votes: row?.votes ?? null,
+      };
+    }
+    if (!account) return null;
+    const before = statusRef.current;
+    // El lector lee la cadena cada pocos segundos: se le pregunta hasta saber qué pasó.
+    const final = await esperarVeredicto(async () => (txid
+      ? fetchVoteVerdict(chainId, txid)
+      // Sin el identificador del pago, se mira si la wallet ya tiene el voto.
+      : { veredicto: verdictFromStatus(before, await fetchWalletStatus(topic, account, chainId, conSesion), candidate, move) }
+    ), { limite, alTardar, alLeer: txid ? alLeer : undefined });
+    // El estado de la wallet (precio del siguiente voto, voto gratis) se espera
+    // antes de mostrar el resultado: así "Votar otra vez" ya ofrece el precio nuevo
+    // y no un pago que el lector rechazaría por corto. Sin respuesta a tiempo el
+    // pago puede confirmarse después, y también se pide otra vez.
+    await refreshAtMost(refresh);
+    if (final && final !== NO_ENTRO) {
+      router.refresh(); // la tabla y las gráficas, con el voto nuevo
+      // Si alguien abrió el tema segundos antes, esa lectura todavía no lo trae: se mira otra vez.
+      setTimeout(() => router.refresh(), VOTO_A_LA_VISTA_MS);
+      avisar();
+    }
+    return final;
+  }, [practice, account, galaxy, topic, season, rules, rows, chainId, conSesion, refresh, router, avisar]);
+
+  // ¿El lector ya cuenta el voto que se está firmando? Solo se puede saber si se
+  // conoce cómo iba la wallet antes (docs/FIRMA_EN_XAMAN.md).
+  const visto = useCallback(async (candidate: string, before: WalletStatus): Promise<string | null> => (
+    account ? pagoNuevo(before, await fetchWalletStatus(topic, account, chainId, conSesion), candidate) : null
+  ), [account, topic, chainId, conSesion]);
+
+  // Y al retomar uno en una página recién abierta: ¿el voto sin precio ya está ahí?
+  const contado = useCallback(async (candidate: string): Promise<string | null> => (
+    account ? pagoDelVotoLibre(await fetchWalletStatus(topic, account, chainId, conSesion), candidate) : null
+  ), [account, topic, chainId, conSesion]);
+
+  const resuelto = useCallback(async (txid: string, limite: number | null) => resultadoDe(await fetchVoteVerdict(chainId, txid), limite), [chainId]);
+
+  return {
+    wallet, practice, account, now, shown, status, ledger,
+    /** Ya se sabe cómo va esta wallet aquí. */
+    sabido: remote !== null,
+    /** Lo que la hoja del voto (VoteSheet) necesita, tal cual. */
+    paraLaHoja: {
+      status, statusKnown: remoteKnown, now, confirm, contado, resuelto,
+      statusReady: !account || Boolean(practice) || remote !== null || !remoteKnown,
+      visto: remote ? visto : undefined,
+    },
+  };
+}

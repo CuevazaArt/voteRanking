@@ -8,10 +8,11 @@ import { CABEN } from "@/lib/mapaDeCinta";
 import { useReducedMotion } from "@/lib/motion";
 import { withPlaces } from "@/lib/places";
 import type { Disputa, EnLaCinta } from "@/lib/teatro/disputa";
+import { anotarToque } from "@/lib/ultimo";
 import CintaMapa from "./CintaMapa";
 import CintaRiel, { type MandoDelRiel } from "./CintaRiel";
 import CompartirYForo from "./CompartirYForo";
-import { Enlace, useTextos } from "./Idioma";
+import { Enlace, useIdioma, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import { useWallet } from "./WalletProvider";
 
@@ -74,6 +75,11 @@ export default function CintaDelTeatro({ disputa, entrada, conSonido, musica, en
   const lugares = new Map(withPlaces(
     ver.orden.map((slug, i) => ({ slug, position: i + 1, votes: (piezas.get(slug)?.votos ?? 0) + (faltan.get(slug) ?? 0) })), { recompute: true },
   ).map((x) => [x.slug, x]));
+  // Tocar una pieza la deja cargada en la barra, si su tema existe de verdad.
+  const idioma = useIdioma();
+  const tocada = (slug: string) => {
+    if (enlaza) anotarToque({ galaxy: disputa.galaxy, topic: disputa.topic, title: disputa.contienda.topic, candidate: slug, name: nombreDe(slug), lang: idioma });
+  };
   const mio = useMiVoto(disputa);
   const suVoto = mio === "nosesabe" ? null : mio.con;
   const deLaPersona = useMemo(() => new Set(suVoto ? [suVoto] : []), [suVoto]);
@@ -184,6 +190,7 @@ export default function CintaDelTeatro({ disputa, entrada, conSonido, musica, en
         // Con muchos, la cinta es un mapa: se busca la pieza y se escribe el lugar (docs/CINTA_DE_TODOS.md).
         <>
           <CintaMapa
+            alElegir={(p) => tocada(p.slug)}
             mias={deLaPersona} mover={(slug, lugar) => cambiar(mover(orden, slug, lugar - 1), slug)}
             piezas={orden.map((slug) => {
               const p = piezas.get(slug);
@@ -198,7 +205,7 @@ export default function CintaDelTeatro({ disputa, entrada, conSonido, musica, en
         </>
       ) : (
         <CintaRiel
-          mando={mando} orden={orden} cambiar={cambiar} alPasar={alPasar} nombreDe={nombreDe} colores={colores} esperan={esperan} lugares={lugares}
+          mando={mando} orden={orden} cambiar={cambiar} alPasar={alPasar} alElegir={tocada} nombreDe={nombreDe} colores={colores} esperan={esperan} lugares={lugares}
           leer={(nombre, lugar, total) => t.pieza(nombre, lugar, total)} consecuencia={frase}
           detalle={(slug) => {
             const suyos = faltan.get(slug) ?? 0;

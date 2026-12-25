@@ -107,7 +107,9 @@ async function visita({ dentro = false, celular = true, edad = "adult" as string
   });
   // El lector, para el veredicto del pago.
   await contexto.route("http://localhost:8000/**", (ruta) => {
-    const tx = new URL(ruta.request().url()).pathname.split("/").at(-1);
+    const camino = new URL(ruta.request().url()).pathname;
+    if (!camino.startsWith("/votes/")) return ruta.fulfill({ status: 503, headers: CORS, json: {} }); // lo demás, como si no hubiera lector
+    const tx = camino.split("/").at(-1);
     const s = m.solicitudes.find((x) => x.txid === tx);
     const visto = s && !s.enCamino;
     if (visto && !m.votos.includes(s)) m.votos.push(s);
@@ -354,6 +356,52 @@ test("volver con el voto ya contado y Xaman sin contestar: se confirma, sin un a
   }
 });
 
+test("votar desde la barra, lejos del tema, y volver con el voto ya contado: se confirma ahí mismo, sin un aviso de error", async () => {
+  const { m, contexto, pagina } = await visita({ dentro: true });
+  try {
+    // Fuera de la página del tema, la hoja le pide sus datos al lector.
+    const fila = (candidate: string, position: number, votes: number) => ({ position, rank: position, candidate, votes, fans: votes, first_vote: 1 });
+    const datos: Record<string, object> = {
+      "/topics/most-powerful": [fila("gandalf", 1, 9), fila("merlin", 2, 8)],
+      "/topics/most-powerful/info": {
+        galaxy: "wizards", topic: "most-powerful", title: "Which wizard is the most powerful?", status: "consolidated", dimension: null, main: null,
+        dimensions: [], move_cooldown_seconds: 604_800, cost_unit: 1000, max_paid_votes: 10,
+        seasons: [{ number: 1, starts_at: "2020-01-01T00:00:00Z", ends_at: null, snapshot_hash: null, total_votes: null }],
+      },
+      "/config": { project_account: PROYECTO, cost_unit_drops: 1000, move_cooldown_seconds: 604_800, chains: ["xrpl-testnet"] },
+    };
+    await contexto.route("http://localhost:8000/**", (ruta) => {
+      const dato = datos[new URL(ruta.request().url()).pathname];
+      return dato ? ruta.fulfill({ headers: CORS, json: dato }) : ruta.fallback();
+    });
+    await contexto.addInitScript(() => {
+      if (localStorage.getItem("vr-ultimo")) return;
+      localStorage.setItem("vr-ultimo", JSON.stringify({
+        galaxy: "wizards", topic: "most-powerful", title: "Which wizard is the most powerful?", candidate: "merlin", name: "Merlin", lang: "en", at: Date.now(),
+      }));
+    });
+    await pagina.goto(`${SITIO}/en/fans`, { waitUntil: "networkidle" });
+    const mitad = pagina.getByRole("navigation", { name: "Quick access" }).locator(".barra-voto");
+    await pagina.locator('.barra-voto[data-ev="libre"]').waitFor();
+    await mitad.click();
+    await votar(pagina);
+    await hoja(pagina).getByRole("link", { name: "Open Xaman to sign" }).waitFor();
+    m.solicitudes[0].txid = "TX1";
+    m.votos.push(m.solicitudes[0]);
+    await contexto.route("https://xumm.app/api/**", (ruta) => ruta.fulfill({ status: 503, headers: CORS }));
+    await pagina.reload({ waitUntil: "load" });
+    await hoja(pagina).getByRole("heading", { name: "Vote confirmed!" }).waitFor();
+    assert.equal(await hoja(pagina).getByText("couldn't check").count(), 0);
+    assert.equal(new URL(pagina.url()).pathname, "/en/fans");
+    assert.deepEqual(m.solicitudes.map((x) => x.candidato), ["merlin"], "un solo pago");
+    await pagina.screenshot({ path: `${CAPTURAS}barra-volver-ya-contado.png` });
+    await pagina.keyboard.press("Escape");
+    await pagina.locator('.barra-voto:is([data-ev="contado"], [data-ev="aqui"])').waitFor();
+  } finally {
+    await contexto.close();
+  }
+});
+
 test("cancelar la firma, o cerrar la hoja, la cancela también en Xaman", async () => {
   const { m, contexto, pagina } = await visita({ dentro: true, celular: false });
   try {
@@ -399,7 +447,7 @@ test("salir a media firma no deja en el teléfono ni la wallet ni el candidato",
 });
 
 // El comprobador del voto (docs/FASES_DEL_VOTO.md), con sus textos a la vista.
-test("la hoja dice en qué va el voto, y al cerrarla lo sigue diciendo la tira, también en otra página", async () => {
+test("la hoja dice en qué va el voto, y al cerrarla lo sigue diciendo la barra, también en otra página", async () => {
   const { m, contexto, pagina } = await visita({ dentro: true });
   try {
     await llegar(pagina);
@@ -430,32 +478,42 @@ test("la hoja dice en qué va el voto, y al cerrarla lo sigue diciendo la tira, 
     await pagina.screenshot({ path: `${CAPTURAS}recorrido-2-en-fila.png` });
 
     await pagina.keyboard.press("Escape");
-    const tira = pagina.getByRole("region", { name: "Your vote", exact: true });
-    await tira.getByText("your vote is in line").waitFor();
-    await sinFallas(pagina, ".tira-voto", "la tira en la fila");
-    assert.equal(await tira.locator(".escena-voto.chica").getAttribute("data-e"), "7");
-    const caja = (await tira.boundingBox())!;
-    assert.ok(caja.x >= 0 && caja.x + caja.width <= 390 && caja.y + caja.height <= 844, `la tira se sale: ${JSON.stringify(caja)}`);
-    assert.ok(caja.height <= 422, `la tira tapa ${caja.height} px`);
-    for (const boton of await tira.locator("a, button").all()) assert.ok((await boton.boundingBox())!.height >= 43.5);
-    await pagina.screenshot({ path: `${CAPTURAS}recorrido-3-tira.png` });
+    const barra = pagina.getByRole("navigation", { name: "Quick access" });
+    const mitad = barra.locator(".barra-voto");
+    const dice = barra.getByRole("status");
+    await mitad.getByText("Your vote is on its way").waitFor();
+    assert.equal(await mitad.getAttribute("data-ev"), "camino");
+    await dice.getByText("your vote is in line").waitFor(); // lo que oye quien no ve la barra
+    await sinFallas(pagina, ".barra", "la barra con el voto en la fila");
+    const caja = (await barra.boundingBox())!;
+    assert.ok(caja.x >= 0 && caja.x + caja.width <= 390 && caja.y + caja.height <= 844.5, `la barra se sale: ${JSON.stringify(caja)}`);
+    assert.ok(caja.height <= 90, `la barra tapa ${caja.height} px`);
+    for (const boton of await barra.locator("a, button").all()) assert.ok((await boton.boundingBox())!.height >= 43.5);
+    await pagina.screenshot({ path: `${CAPTURAS}recorrido-3-barra.png` });
 
     await contexto.setOffline(true);
-    await tira.getByText("You're offline").waitFor();
+    await dice.getByText("You're offline").waitFor();
     await contexto.setOffline(false);
-    await tira.getByText("your vote is in line").waitFor();
+    await dice.getByText("your vote is in line").waitFor();
+
+    // Al tocarla abre el recorrido completo, con el mismo dibujo de la hoja del voto.
+    await mitad.click();
+    assert.equal(await hoja(pagina).locator(".escena-voto").getAttribute("data-e"), "7");
+    await sinFallas(pagina, "dialog.sheet[open]", "el recorrido desde la barra");
+    await pagina.screenshot({ path: `${CAPTURAS}recorrido-3b-desde-la-barra.png` });
+    await pagina.keyboard.press("Escape");
 
     // Se va a otra página del sitio, sin recargar, y ahí se entera de que ya cuenta.
     await pagina.locator(".site-header a").first().click();
     await pagina.waitForURL((url) => !url.pathname.startsWith(RANKING));
-    await tira.getByText("your vote is in line").waitFor();
+    await mitad.getByText("Your vote is on its way").waitFor();
     m.solicitudes[0].enCamino = false;
-    await tira.getByText("counts!").waitFor();
-    assert.equal(await tira.locator(".escena-voto").getAttribute("data-e"), "9");
-    await sinFallas(pagina, ".tira-voto", "la tira con el voto contado");
+    await barra.locator('.barra-voto[data-ev="contado"]').waitFor();
+    await dice.getByText("counts!").waitFor();
+    await sinFallas(pagina, ".barra", "la barra con el voto contado");
     await pagina.screenshot({ path: `${CAPTURAS}recorrido-4-cuenta.png` });
-    await tira.getByRole("button", { name: "Dismiss" }).click();
-    await tira.waitFor({ state: "detached" });
+    // Se dice un rato, y la barra vuelve a lo suyo: tu voto está aquí.
+    await barra.locator('.barra-voto[data-ev="aqui"]').waitFor({ timeout: 15_000 });
     assert.equal(m.solicitudes.length, 1, "un solo pago");
   } finally {
     await contexto.close();

@@ -2,17 +2,19 @@
 import { useZonaLocal } from "./Fecha";
 import { useEffect, useState, type CSSProperties } from "react";
 import { fetchRanking, fetchTopicInfo, fetchTopics, fetchWalletVotes, type TopicSummary } from "@/lib/api";
-import { displayName } from "@/lib/explorer";
+import { displayName, pretty } from "@/lib/explorer";
 import { ago } from "@/lib/forum";
+import { abrirHoja, alCambiarElVoto } from "@/lib/hojaDeLaBarra";
 import {
   aDefender, cambios, conMiVoto, dondeVoto, foto, leerFoto, miTema, porUltimoVoto, temaDePractica, temporadaAbierta, votadosYPorVotar,
   votosVigentes,
   type Cambio, type Foto, type MiTema, type WalletTopic,
 } from "@/lib/misVotos";
 import { colorFor } from "@/lib/palette";
-import { allPractice } from "@/lib/practice";
+import { allPractice, onPracticeChange } from "@/lib/practice";
 import { destino } from "@/lib/siguiente";
 import { cue } from "@/lib/sound";
+import { temaCorto } from "@/lib/ultimo";
 import { formatXrp, waitText } from "@/lib/vote";
 import CierreDeTemporada from "./CierreDeTemporada";
 import BotonCompartir from "./Compartir";
@@ -73,7 +75,7 @@ type Estado =
   | { fase: "cargando" }
   | { fase: "falla" }
   | { fase: "entrar" }
-  | { fase: "listo"; topics: MiTema[]; antes: Foto | null; ahora: number; sancionada?: boolean;
+  | { fase: "listo"; de: string; topics: MiTema[]; antes: Foto | null; ahora: number; sancionada?: boolean;
       /** En qué temas abiertos ya votó y en cuáles no; null si no se sabe. */
       cuenta: { votados: number; porVotar: TopicSummary[] } | null };
 
@@ -90,13 +92,20 @@ export default function MyVotes() {
   const chainId = wallet.chain.id;
   const [estado, setEstado] = useState<Estado>({ fase: "cargando" });
   const [vista, setVista] = useState<"votados" | "porVotar">("votados");
+  // Con la barra se puede votar sin salir de aquí: la lista se vuelve a pedir sin vaciarse.
+  const [pulso, setPulso] = useState(0);
+  useEffect(() => {
+    const otra = () => setPulso((n) => n + 1);
+    return practice ? onPracticeChange(otra) : alCambiarElVoto(otra);
+  }, [practice]);
+  const de = `${account}/${chainId}/${idioma}`;
 
   useEffect(() => {
     if (!account || (!practice && !ready)) return;
     let alive = true;
     // La lista es solo de su dueño: sin sesión no se pide (docs/VOTO_OCULTO.md).
     if (!practice && votesFrom === "falta_entrar") return setEstado({ fase: "entrar" });
-    setEstado({ fase: "cargando" });
+    setEstado((antes) => (antes.fase === "listo" && antes.de === de ? antes : { fase: "cargando" }));
     (async () => {
       const [remoto, abiertos] = await Promise.all([
         practice ? null : fetchWalletVotes(account, chainId, idioma, votesFrom === "sesion"),
@@ -104,18 +113,19 @@ export default function MyVotes() {
       ]);
       const crudos = practice ? await dePractica(account, idioma) : remoto?.topics ?? null;
       if (!alive) return;
-      if (!crudos) return setEstado({ fase: "falla" });
+      const falla = (antes: Estado): Estado => (antes.fase === "listo" && antes.de === de ? antes : { fase: "falla" });
+      if (!crudos) return setEstado(falla);
       const ahora = Math.floor(Date.now() / 1000);
       const topics = crudos.map((r) => miTema(r, ahora)).filter(conMiVoto);
       const votados = practice ? crudos : dondeVoto({ topics: crudos, voted: remoto?.voted });
       // Los temas de ejemplo solo van con votos de práctica: junto a votos de verdad inventarían lo que falta.
       const lista = abiertos && (practice || !abiertos.demo) ? abiertos.data : null;
-      setEstado({ fase: "listo", topics, antes: fotoAnterior(account, foto(topics, ahora)), ahora,
+      setEstado({ fase: "listo", de, topics, antes: fotoAnterior(account, foto(topics, ahora)), ahora,
                   sancionada: remoto?.sanction?.status === "banned",
                   cuenta: lista && votados ? votadosYPorVotar(lista, votados) : null });
     })().catch(() => { if (alive) setEstado({ fase: "falla" }); });
     return () => { alive = false; };
-  }, [account, practice, chainId, idioma, ready, votesFrom]);
+  }, [account, practice, chainId, idioma, ready, votesFrom, de, pulso]);
 
   if (!account) {
     return (
@@ -204,26 +214,32 @@ export default function MyVotes() {
       <p className="my-summary" aria-live="polite">
         <strong>{t.resumen(topics.length, votosVigentes(topics))}</strong>
       </p>
-      {cuenta && <Avance votados={cuenta.votados} faltan={cuenta.porVotar.length} vista={vista} onVista={setVista} />}
+      {cuenta && <Avance votados={cuenta.votados} faltan={cuenta.porVotar} vista={vista} onVista={setVista} />}
       {cuenta && vista === "porVotar" ? <PorVotar topics={cuenta.porVotar} /> : votados}
     </>
   );
 }
 
-/** Cuánto lleva de los temas abiertos y los dos botones: lo que ya votó y lo que le falta. */
+/** Cuánto lleva de los temas abiertos, el botón que vota en el siguiente y los dos que cambian la lista: lo que ya votó y lo que le falta. */
 function Avance({ votados, faltan, vista, onVista }: {
-  votados: number; faltan: number; vista: "votados" | "porVotar"; onVista(v: "votados" | "porVotar"): void;
+  votados: number; faltan: TopicSummary[]; vista: "votados" | "porVotar"; onVista(v: "votados" | "porVotar"): void;
 }) {
   const todos = useTextos();
   const t = todos.permanencia.misVotos.vistas;
   const n = todos.comun.numero;
-  const total = votados + faltan;
+  const total = votados + faltan.length;
+  const sigue = faltan[0];
   return (
     <div className="my-progress">
       <p id="mi-avance">{t.avance(votados, total)}</p>
       <progress value={votados} max={Math.max(1, total)} aria-labelledby="mi-avance" />
+      {sigue && (
+        <button type="button" className="voto-b my-sigue" aria-haspopup="dialog" onClick={() => { cue("tap"); abrirHoja({ cual: "voto", topic: sigue.topic }); }}>
+          {todos.acceso.sigue.siguiente(temaCorto(sigue.title ?? pretty(sigue.topic)))}
+        </button>
+      )}
       <div className="my-views" role="group" aria-label={t.etiqueta}>
-        {([["votados", votados], ["porVotar", faltan]] as const).map(([v, cuantos]) => (
+        {([["votados", votados], ["porVotar", faltan.length]] as const).map(([v, cuantos]) => (
           <button key={v} type="button" className="secondary" aria-pressed={vista === v} onClick={() => { if (vista !== v) cue("switch"); onVista(v); }}>
             {t[v]} <strong>{n(cuantos)}</strong>
           </button>

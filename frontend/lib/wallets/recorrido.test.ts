@@ -1,6 +1,6 @@
 // El comprobador del voto (docs/FASES_DEL_VOTO.md): una prueba por cada fase y
 // una por cada falla. La última revisa que no falte ninguna, así una fase nueva
-// no entra sin la suya. La hoja, la tira, el WalletProvider y las librerías de
+// no entra sin la suya. La hoja, la barra de abajo, el WalletProvider y las librerías de
 // Xaman son los de verdad; Xaman, la red y el lector los contesta la prueba.
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
@@ -66,7 +66,7 @@ const { createRoot } = await import("react-dom/client");
 const { TOPES } = await import("./solicitud.ts");
 const { WalletProvider, useWallet } = await import("../../components/WalletProvider.tsx");
 const { default: VoteSheet } = await import("../../components/VoteSheet.tsx");
-const { default: VotoEnCurso } = await import("../../components/VotoEnCurso.tsx");
+const { default: BarraRapida } = await import("../../components/BarraRapida.tsx");
 const { AccountChip } = await import("../../components/Cuenta.tsx");
 const { ProveedorDeTextos } = await import("../../components/Idioma.tsx");
 const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime.js");
@@ -103,7 +103,7 @@ function Pagina() {
 const caja = p.window.document.getElementById("raiz")!;
 const raiz = createRoot(caja);
 await act(async () => {
-  const todo = h(WalletProvider, { children: [h(AccountChip, { key: 1 }), h(VotoEnCurso, { key: 2 }), h(Pagina, { key: 3 })] });
+  const todo = h(WalletProvider, { children: [h(AccountChip, { key: 1 }), h(Pagina, { key: 3 }), h(BarraRapida, { key: 2 })] });
   raiz.render(h(AppRouterContext.Provider, { value: { refresh() {}, push() {}, replace() {}, prefetch() {} } as never },
     h(ProveedorDeTextos, { idioma: "en", t: EN, children: todo })));
   await respiro(100);
@@ -111,7 +111,13 @@ await act(async () => {
 after(() => act(async () => { raiz.unmount(); }));
 
 const hoja = () => caja.querySelector<HTMLDialogElement>("dialog[aria-labelledby=voto-titulo]")!;
-const tira = () => caja.querySelector(".tira-voto");
+/** La mitad del voto de la barra, mientras sigue un voto firmado con la hoja cerrada. */
+const barra = () => caja.querySelector<HTMLButtonElement>(".barra-voto:is([data-ev=camino], [data-ev=contado], [data-ev=problema])");
+/** Lo que la barra dice en voz alta. */
+const dice = () => caja.querySelector(".barra [role=status]")!.textContent!;
+/** La hoja que abre la barra, con el recorrido completo. */
+const recorrido = () => [...caja.querySelectorAll<HTMLDialogElement>("dialog.sheet")].find((d) => d.querySelector("h2")?.textContent === "Your vote")!;
+const abrirRecorrido = () => act(async () => { barra()!.click(); await respiro(150); });
 const dichos = (de: Element) => [...de.querySelectorAll(".recorrido")].map((r) => r.getAttribute("data-estado") as Estado);
 /** Los estados que dice, tras comprobar que el dibujo es uno solo y es el mismo. */
 const estadoDe = (de: Element) => {
@@ -228,13 +234,13 @@ test("6 a 12: revisar, pedir la firma, firmar, enviar, entrar, contar y celebrar
   xaman.creadas.at(-1)!.red = "tesSUCCESS";
   await espera();
   assert.deepEqual(estado(), ["escribiendo"], "que la red lo aceptara todavía no es un voto contado");
-  assert.equal(tira(), null, "con la hoja abierta no hace falta la tira");
+  assert.equal(barra(), null, "con la hoja abierta la barra no lo repite");
   cubre("enviar", "entrar");
 
   await termina({ veredicto: cuenta("mango") });
   assert.match(hoja().textContent!, /Vote confirmed!/);
   await abrir(null);
-  assert.equal(tira(), null, "ya lo vio en la hoja");
+  assert.equal(barra(), null, "ya lo vio en la hoja");
   Object.assign(QUIETUD, { ms: 60 });
   cubre("contar", "celebrar");
 });
@@ -264,22 +270,26 @@ test("falla: la red pone el pago en la fila, y se dice", async () => {
   await abrir(null);
 });
 
-test("falla: con la hoja cerrada, la tira sigue el voto y dice cómo terminó", async () => {
+test("falla: con la hoja cerrada, la barra sigue el voto y dice cómo terminó", async () => {
   let n = 0;
   lector = () => ({ veredicto: null, leido: Math.min(499, ++n) });
   await firmar("avocado");
   await abrir(null);
-  assert.match(tira()!.textContent!, /Your vote for avocado.*Writing your vote on the chain/);
-  assert.equal(boton(tira()!, "Copy details"), undefined);
-  assert.deepEqual(estadoDe(tira()!), ["escribiendo"]);
+  assert.match(barra()!.textContent!, /avocado.*Your vote is on its way/);
+  assert.match(dice(), /Your vote for avocado.*Writing your vote on the chain/);
+  await abrirRecorrido();
+  assert.equal(boton(recorrido(), "Copy details"), undefined);
+  assert.deepEqual(estadoDe(recorrido()), ["escribiendo"]);
   vibro.length = 0;
   await termina({ veredicto: cuenta("avocado") });
-  assert.match(tira()!.textContent!, /Your vote for avocado counts!/);
-  assert.deepEqual(estadoDe(tira()!), ["exito"]);
-  assert.deepEqual(vibro, ["30 50 60"], "sin la hoja no hay fiesta: el toque lo da la tira");
-  assert.equal(tira()!.querySelector("a")!.getAttribute("href"), "/en/topic/best-fruit");
-  await tocar(tira()!, "Dismiss");
-  assert.equal(tira(), null);
+  assert.match(barra()!.textContent!, /avocado.*Your vote counts!/);
+  assert.match(dice(), /Your vote for avocado counts!/);
+  assert.deepEqual(estadoDe(recorrido()), ["exito"]);
+  assert.deepEqual(vibro, ["30 50 60"], "sin la hoja no hay fiesta: el toque lo da la barra");
+  assert.equal(recorrido().querySelector("a")!.getAttribute("href"), "/en/topic/best-fruit");
+  await tocar(recorrido(), "Dismiss");
+  assert.equal(barra(), null);
+  assert.equal(recorrido(), undefined);
   cubre("hoja_cerrada");
 });
 
@@ -342,13 +352,18 @@ test("falla: un voto anterior en camino no deja dar el nuevo por firmado", async
   await termina({ veredicto: null, leido: 500 });
   assert.deepEqual(estado(), ["no_entro"]);
   await abrir(null);
-  assert.match(tira()!.textContent!, /Your vote for mango didn't make it/, "el de antes también dice cómo terminó");
+  assert.match(barra()!.textContent!, /mango.*See what happened to your vote/);
+  assert.match(dice(), /Your vote for mango didn't make it/, "el de antes también dice cómo terminó");
+  await abrirRecorrido();
+  assert.deepEqual(estadoDe(recorrido()), ["no_entro"]);
+  assert.ok(boton(recorrido(), "Copy details"));
+  await tocar(recorrido(), /Close$/);
   cubre("voto_anterior");
 });
 
 test("falla: la sesión se abrió en otra pestaña, y esta entra sola; al salir no queda rastro", async () => {
   await act(async () => { await w.disconnect(); await respiro(50); });
-  assert.equal(tira(), null, "al salir se va la tira");
+  assert.equal(barra(), null, "al salir la barra lo suelta");
   await abrir("mango");
   await tocar(hoja(), "Connect Xaman", 300);
   assert.deepEqual(estado(), ["te_toca"]);

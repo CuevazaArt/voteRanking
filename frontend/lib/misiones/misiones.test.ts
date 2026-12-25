@@ -173,8 +173,8 @@ test("lo que creció se compara con la visita anterior", () => {
 
 test("el enlace lleva al tema que la hizo crecer, y con el voto oculto a ninguno", () => {
   assert.equal(destinoDeLaPieza(pieza({}), false), "/topic/best?piece=evolve");
-  assert.equal(destinoDeLaPieza(pieza({}), true), "/missions?piece=evolve");
-  assert.equal(destinoDeLaPieza(pieza({ stage: 1 }), false), "/missions?piece=evolve");
+  assert.equal(destinoDeLaPieza(pieza({}), true), "/my-votes/missions?piece=evolve");
+  assert.equal(destinoDeLaPieza(pieza({ stage: 1 }), false), "/my-votes/missions?piece=evolve");
 });
 
 test("la muestra enseña todas las piezas en boceto, que es lo único que no es secreto", () => {

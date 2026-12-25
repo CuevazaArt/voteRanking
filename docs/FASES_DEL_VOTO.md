@@ -49,7 +49,7 @@ Los estados 11, 12 y 13 interrumpen al lector de pantalla (`role="alert"`). Los 
 2. **Un voto se da por perdido solo cuando el lector lo sabe**, por el último ledger del pago ([FIRMA_EN_XAMAN.md](FIRMA_EN_XAMAN.md)). Lo que conteste Xaman o la red solo cambia el texto de la espera.
 3. **Mientras no se sepa, se pide no firmar otra vez.**
 4. **La red y el lector se distinguen.** Si el lector lleva 30 segundos sin avanzar, se dice que el que va atrasado es nuestro contador.
-5. **Cerrar la hoja no deja al fan a ciegas.** Con el voto firmado queda una tira abajo de la página que lo sigue, también al ir a otra página del sitio, y dice en qué terminó. Quitarla no cancela nada. Al recargar, la hoja retoma el voto.
+5. **Cerrar la hoja no deja al fan a ciegas.** Con el voto firmado, la barra de abajo lo sigue ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), también al ir a otra página del sitio, y dice en qué terminó. Al tocarla abre el recorrido completo. Al recargar, la hoja retoma el voto.
 6. **Los tiempos que se prometen son los que se conocen:** unos segundos cuando va normal, unos 5 minutos en la fila, que es lo que vive el pago.
 
 ## 4. "Copy details"
@@ -80,16 +80,16 @@ Juan aprobó la muestra el 24 de diciembre de 2026 ("Sí, la muestra está bien"
 | 12 | `falla` | Sigue entera; lo que se corta es el camino | 60, 80, 60 |
 | 13 | `no_conto` | Se queda a un lado del bloque, con un aviso | 60, 80, 60 |
 
-- **Dónde sale.** Grande y con letreros en la hoja del voto, donde es la misma escena de principio a fin. Pequeña y sin letreros en la tira y junto a los demás botones de conectar. En la práctica sin wallet no sale.
+- **Dónde sale.** Grande y con letreros en la hoja del voto, donde es la misma escena de principio a fin. También en el recorrido que abre la barra. Pequeña y sin letreros junto a los demás botones de conectar. En la práctica sin wallet no sale.
 - **El texto dice las cosas.** El dibujo va siempre junto al texto del estado, y el lector de pantalla no lo oye.
 - **Con las animaciones en pausa** queda la pose quieta de cada estado, que se entiende sola, y no vibra.
-- **Vibra una sola vez al entrar a un estado** (`lib/tactoDelVoto.ts`), aunque la hoja y la tira digan lo mismo una tras otra. En la hoja, los estados 6 y 9 vibran con la fiesta, que ya lo hacía.
+- **Vibra una sola vez al entrar a un estado** (`lib/tactoDelVoto.ts`), aunque la hoja y la barra digan lo mismo una tras otra. En la hoja, los estados 6 y 9 vibran con la fiesta, que ya lo hacía.
 - **Mientras el fan está en Xaman la página no puede vibrar.** El toque lo espera, y al volver siente el del estado que encuentra.
 - Safari en iPhone no deja vibrar a las páginas: ahí quedan el dibujo y el texto.
 
 ## 6. Cómo se comprueba
 
-`frontend/lib/wallets/recorrido.test.ts` recorre un voto entero con un Xaman, una red y un lector de mentira. Hay una prueba por cada fase y una por cada falla, y la última prueba falla si a la lista se le suma una fase que nadie prueba. `frontend/navegador-cuenta/atasco.test.ts` lo repite en un navegador de verdad, con la tira y la revisión de accesibilidad. `frontend/lib/escenaDelVoto.test.ts` cuida el dibujo y la vibración: que cada estado tenga su pose, que solo se muevan transform y opacity, y que nada vibre dos veces ni en pausa.
+`frontend/lib/wallets/recorrido.test.ts` recorre un voto entero con un Xaman, una red y un lector de mentira. Hay una prueba por cada fase y una por cada falla, y la última prueba falla si a la lista se le suma una fase que nadie prueba. `frontend/navegador-cuenta/atasco.test.ts` lo repite en un navegador de verdad, con la barra y la revisión de accesibilidad. `frontend/lib/escenaDelVoto.test.ts` cuida el dibujo y la vibración: que cada estado tenga su pose, que solo se muevan transform y opacity, y que nada vibre dos veces ni en pausa.
 
 Las fallas probadas: la fila de la red, el pago que venció sin entrar, la hoja cerrada a medio voto, el lector parado, sin internet, el pago que no cuenta, cancelar, un voto anterior en camino y la sesión que se abrió en otra pestaña.
 

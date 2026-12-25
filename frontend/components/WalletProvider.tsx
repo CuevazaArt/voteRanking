@@ -9,6 +9,8 @@ import { alVolver, conTope } from "@/lib/espera";
 import { activeWallet, WalletProblem, type SignedIn, type SignPrompt, type WalletConnector } from "@/lib/wallets";
 import { CLAVE_DE_LA_WALLET } from "@/lib/wallets/servidor";
 import { anotar } from "@/lib/fases";
+import { cortarGuia } from "@/lib/guiaDelVoto";
+import { olvidarUltimo } from "@/lib/ultimo";
 import { olvidarRecorrido } from "@/lib/votoEnCurso";
 import { useDecir, useTextos } from "./Idioma";
 import { medir } from "./Medicion";
@@ -111,6 +113,13 @@ async function pedirReto(): Promise<Reto> {
   const { nonce, expires_at } = await forumApi<{ nonce: string; expires_at: string }>(
     "sign-in/receipt/challenge", { method: "POST", body: {} });
   return { nonce, vence: Date.parse(expires_at) };
+}
+
+/** Quien use después este navegador no debe ver lo que esta persona escribió ni lo último que tocó. */
+function olvidarLoSuyo() {
+  borrarBorradores();
+  cortarGuia();
+  olvidarUltimo();
 }
 
 // Con estos avisos la wallet tampoco queda conectada: hay que arreglar algo antes.
@@ -432,7 +441,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         return;
       }
     }
-    if (!conservar) borrarBorradores();
+    if (!conservar) olvidarLoSuyo();
     olvidarRecorrido();
     await connector.disconnect().catch(() => {});
     setAccount(null);
@@ -444,7 +453,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     } catch {
       // Sin almacenamiento, el servidor vuelve a preguntar la próxima vez.
     }
-    borrarBorradores();
+    olvidarLoSuyo();
     olvidarRecorrido();
     setMember(null); // el servidor ya cerró la sesión
     await connector.disconnect().catch(() => {});
@@ -460,7 +469,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     } catch {
       // Sin almacenamiento no había nada que borrar.
     }
-    borrarBorradores();
+    olvidarLoSuyo();
     olvidarRecorrido();
     setMember(null); // el servidor ya cerró las sesiones
     await connector.disconnect().catch(() => {});

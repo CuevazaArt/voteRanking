@@ -20,9 +20,8 @@ import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
 import { medir } from "./Medicion";
 import PiezaDeMision from "./PiezaDeMision";
 import PostuladoImagen from "./PostuladoImagen";
-import { VOZ_NUEVA } from "./Voces";
 import { useWallet } from "./WalletProvider";
-import { rutaDelTema } from "@/lib/rutas";
+import { MISIONES, rutaDelTema } from "@/lib/rutas";
 
 // El momento del fan (docs/MOMENTO_DEL_FAN.md; puntos 41 y 20 de la revisión
 // de la alpha). Palabras de Juan: "en la conclusion de la votacion en el
@@ -175,8 +174,10 @@ export function EscenaDelFan({ momento, slug, nombre, color, muestra }: {
 }
 
 /** Lo que ganó con este voto, y el campo para dejarle una frase a su favorito. */
-export function PremioDelFan({ momento, galaxy, topic, candidate, nombre, practica, alSalir, muestra }: {
-  momento: Momento; galaxy: string; topic: string; candidate: string; nombre: string; practica: boolean; alSalir(): void;
+export function PremioDelFan({ momento, topic, candidate, nombre, practica, alComentar, alSalir, muestra }: {
+  momento: Momento; topic: string; candidate: string; nombre: string; practica: boolean; alSalir(): void;
+  /** Ya publicó su frase. */
+  alComentar?(): void;
   /** Para la página de prueba: un fan inventado, sin invitación ni campo para escribir. */
   muestra?: { address: string; apodo: string };
 }) {
@@ -197,7 +198,7 @@ export function PremioDelFan({ momento, galaxy, topic, candidate, nombre, practi
       {!member && !muestra && (
         <p className="premio-invita">
           <PiezaDeMision pieza="evolve" etapa={1} size={56} quieta />
-          <span>{t.invita} <Enlace href="/missions" onClick={alSalir}>{t.estanteria}</Enlace></span>
+          <span>{t.invita} <Enlace href={MISIONES} onClick={alSalir}>{t.estanteria}</Enlace></span>
         </p>
       )}
       {hayPremio(premio) && (
@@ -236,12 +237,12 @@ export function PremioDelFan({ momento, galaxy, topic, candidate, nombre, practi
               </li>
             )}
           </ul>
-          <p><Enlace href="/missions" onClick={alSalir}>{t.estanteria}</Enlace></p>
+          <p><Enlace href={MISIONES} onClick={alSalir}>{t.estanteria}</Enlace></p>
         </section>
       )}
       {member && (
         <Frase topic={topic} candidate={candidate} nombre={nombre} oculto={Boolean(member.votes_hidden)}
-               alPublicar={momento.ponFrase} alSalir={alSalir} />
+               alPublicar={(texto) => { momento.ponFrase(texto); alComentar?.(); }} alSalir={alSalir} />
       )}
     </>
   );
@@ -277,8 +278,6 @@ function Frase({ topic, candidate, nombre, oculto, alPublicar, alSalir }: {
       medir("comment_post");
       setPublicada(nuevo.id);
       alPublicar(texto.trim());
-      // Las voces junto a cada candidato se vuelven a leer (components/Voces.tsx).
-      window.dispatchEvent(new Event(VOZ_NUEVA));
       setEstado("");
     } catch (err) {
       // Sin servidor de foro no hay dónde publicar: el campo se quita.

@@ -13,8 +13,10 @@
 //      agrupa.
 
 import { PALETTE } from "./palette.ts";
-import { REGIONES } from "./regiones.ts";
-import type { RankingRow, RegionVotes } from "./types.ts";
+import { pretty } from "./explorer.ts";
+import { REGIONES, regionDeIdioma } from "./regiones.ts";
+import type { Hermano } from "./siguiente.ts";
+import type { RankingRow, RegionVotes, TopicInfo } from "./types.ts";
 
 /** Lo que esta lógica necesita de la ficha de un tema (RankingInfo). */
 export type FichaDeFamilia = {
@@ -155,4 +157,24 @@ export function sumarHermanos(tablas: readonly TablaDeHermano[]): RankingRow[] {
   return [...suma.values()]
     .sort((a, b) => b.row.votes - a.row.votes || a.orden - b.orden)
     .map(({ row, regions }, i) => ({ ...row, position: i + 1, regions }));
+}
+
+/**
+ * Los temas hermanos a los que se invita después de votar: primero las demás
+ * regiones, donde la wallet tiene otro voto, luego el tema principal y las otras
+ * dimensiones (lib/siguiente.ts). `punto` separa y `principal` nombra al general.
+ */
+export function hermanosDelTema(
+  info: Pick<TopicInfo, "galaxy" | "galaxy_name" | "dimension" | "main" | "dimensions"> & FichaDeFamilia,
+  idioma: string, { punto, principal }: { punto: string; principal: string },
+): Hermano[] {
+  return [
+    ...hermanosDe(info, regionDeIdioma(idioma)).filter((h) => !h.aqui).map((h) => ({
+      topic: h.topic, title: h.nombre ? `${h.title}${punto}${h.nombre}` : h.title, motivo: "region" as const,
+    })),
+    ...(info.dimension && info.main
+      ? [{ topic: info.main, title: `${info.galaxy_name ?? pretty(info.galaxy)}${punto}${principal}` }]
+      : []),
+    ...info.dimensions.filter((d) => d.topic !== info.topic).map((d) => ({ topic: d.topic, title: d.title })),
+  ];
 }
