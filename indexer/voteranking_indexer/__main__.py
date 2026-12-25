@@ -116,7 +116,7 @@ def main() -> None:
         import uvicorn
 
         from .api import create_app
-        from .ingest import run_forever
+        from .ingest import Bell, run_forever
 
         if command != "api":
             settings.adapters()  # falla aquí, antes de abrir nada, si falta configuración
@@ -124,11 +124,15 @@ def main() -> None:
         if command == "sync":
             run_forever(settings, store)
             return
+        bell = None
         if command == "serve":
+            # Quien espera su voto en la web adelanta la siguiente lectura.
+            bell = Bell()
             threading.Thread(
-                target=run_forever, args=(settings, store), name="lector", daemon=True
+                target=run_forever, args=(settings, store, bell), name="lector", daemon=True
             ).start()
-        uvicorn.run(create_app(store, settings), host="0.0.0.0", port=port())
+        app = create_app(store, settings, vote_awaited=bell.ring if bell else None)
+        uvicorn.run(app, host="0.0.0.0", port=port())
     elif command == "migrate":
         open_store(settings)
     elif command == "seed":

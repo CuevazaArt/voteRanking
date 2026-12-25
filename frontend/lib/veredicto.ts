@@ -17,8 +17,12 @@ export function resultadoDe({ veredicto, leido }: Respuesta, limite?: number | n
   return limite != null && leido != null && leido >= limite ? NO_ENTRO : null;
 }
 
-/** Cada cuánto se pregunta: el primer minuto, seguido; después, más despacio y con tope. */
-export const RITMO = { pronto: 2_000, minuto: 60_000, luego: 5_000, tope: 8 * 60_000 };
+/** Cada cuánto se pregunta. La primera vez, en cuanto está firmado: cada pregunta
+ * despierta además al lector (docs/FIRMA_EN_XAMAN.md, "Contar antes"). Casi todos los
+ * votos se cuentan en los primeros segundos, así que ahí se pregunta seguido (`pronto`);
+ * pasado `seguido` se afloja (`medio`), y al minuto más todavía, con tope. En el
+ * primer minuto suman 42 preguntas como mucho, contra las 300 lecturas que el lector acepta. */
+export const RITMO = { pronto: 1_000, seguido: 20_000, medio: 2_000, minuto: 60_000, luego: 5_000, tope: 8 * 60_000 };
 
 /** Espera, pero no más allá de cuando la persona vuelve a la página: con el
  * celular dormido los relojes se paran, y al volver hay que preguntar ya. */
@@ -40,7 +44,6 @@ export async function esperarVeredicto(
   const inicio = Date.now(); // por reloj y no por vueltas: el rato dormido también cuenta
   let avisado = false;
   for (;;) {
-    await pausa(avisado ? RITMO.luego : RITMO.pronto);
     const respuesta = await preguntar();
     const final = resultadoDe(respuesta, limite);
     if (final) return final;
@@ -52,5 +55,6 @@ export async function esperarVeredicto(
       alTardar?.();
     }
     if (lleva >= RITMO.tope) return null;
+    await pausa(avisado ? RITMO.luego : lleva >= RITMO.seguido ? RITMO.medio : RITMO.pronto);
   }
 }

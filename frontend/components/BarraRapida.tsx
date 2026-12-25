@@ -10,7 +10,6 @@ import { displayName, pretty } from "@/lib/explorer";
 import { ESTADO_DE_ESPERA, esperaDe } from "@/lib/fases";
 import { avanzarGuia, cortarGuia, PASOS, ponerSiguiente, useGuia, verGuia } from "@/lib/guiaDelVoto";
 import { abrirHoja, cerrarHoja, hayMesa, useHojaDeLaBarra } from "@/lib/hojaDeLaBarra";
-import { pedirMesa } from "@/lib/pedirMesa";
 import { SALA, TROVE } from "@/lib/rutas";
 import { cue, guideStep } from "@/lib/sound";
 import { sentir } from "@/lib/tactoDelVoto";
@@ -23,6 +22,7 @@ import { useEnTrove } from "./EnlaceATrove";
 import { Cara, useNombre } from "./Identidad";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import { useTeContestaron } from "./useTeContestaron";
+import { traerVoto, useAdelantarVoto } from "./useAdelantarVoto";
 import { useMiVotoEn, usePedirVotados } from "./useVotados";
 import { useComentarios, useDefensas } from "./Voces";
 import { useWallet } from "./WalletProvider";
@@ -38,7 +38,6 @@ import { useWallet } from "./WalletProvider";
 // quién te contestó. Las hojas que abre no viajan con la página: llegan al
 // tocarla, o un poco antes, al acercarse el dedo.
 
-const traerVoto = () => import("./VotoRapido");
 const VotoRapido = dynamic(traerVoto, { ssr: false });
 const ElegirTema = dynamic(() => traerVoto().then((m) => m.ElegirTema), { ssr: false });
 const traerJurado = () => import("./HojaDelJurado");
@@ -214,15 +213,13 @@ export default function BarraRapida() {
     });
   }, [u, idioma, practica]);
 
-  // Al acercarse el dedo ya se va pidiendo lo que abre.
+  // Al acercarse el dedo ya se va pidiendo lo que abre: el tema cargado, o el siguiente si es lo que ofrece.
+  const abreEl = toca === "siguiente" ? guia?.siguiente?.topic : u?.topic;
+  const adelantar = useAdelantarVoto(abreEl);
   const alVoto = useMemo(() => {
-    const ir = () => {
-      void traerVoto();
-      wallet.prepare();
-      if (u) void pedirMesa(u.topic, idioma, { punto: todos.comun.punto, principal: todos.topic.main }, practica);
-    };
+    const ir = () => { wallet.prepare(); adelantar(); };
     return { onPointerEnter: ir, onTouchStart: ir, onFocus: ir };
-  }, [u, idioma, practica, todos, wallet.prepare]);
+  }, [adelantar, wallet.prepare]);
   const alJurado = useMemo(() => {
     const ir = () => void traerJurado();
     return { onPointerEnter: ir, onTouchStart: ir, onFocus: ir };

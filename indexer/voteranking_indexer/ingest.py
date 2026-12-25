@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import logging
 import time
+from threading import Event
 
-from .chains import ChainAdapter
+from .chains import ChainAdapter, NodeBehind
 from .chains.xrpl import parse_entry
 from .config import Settings
+from .limits import RateLimiter
 from .store import Store
 
 log = logging.getLogger(__name__)
@@ -15,6 +17,15 @@ log = logging.getLogger(__name__)
 # Cuántas vueltas seguidas debe verse la red "atrás" del cursor antes de
 # darla por reiniciada. Una sola respuesta rara de un nodo no borra nada.
 RESTART_CHECKS = 3
+# La dirección pública de una red reparte los pedidos entre varios nodos, y alguno
+# va unos bloques detrás del que contestó antes. Hasta aquí es solo eso (unos 15
+# segundos en XRPL); una red reiniciada empieza desde números bajos, mucho más atrás.
+NODE_LAG_BLOCKS = 5
+# Entre dos lecturas de la red pasa siempre al menos esto, aunque alguien espere.
+EARLY_GAP_SECONDS = 1.0
+# Vueltas adelantadas como máximo por minuto, entre todos los que esperan. Al
+# pasarlo se lee al ritmo de siempre (VR_POLL_SECONDS). PROVISIONAL.
+EARLY_READS_PER_MINUTE = 30
 
 
 def handle_entry(
@@ -39,6 +50,11 @@ class RestartWatch:
         self.checks = checks
         self._seen: dict[str, int] = {}
 
+    @property
+    def suspicious(self) -> bool:
+        """¿Alguna red se vio atrás del cursor y todavía se está comprobando?"""
+        return bool(self._seen)
+
     def clear(self, chain: str) -> None:
         self._seen.pop(chain, None)
 
@@ -54,7 +70,7 @@ class RestartWatch:
         except Exception:  # el nodo no responde: no se sabe, no se cuenta
             log.debug("%s: no se pudo leer el último bloque", chain, exc_info=True)
             return None
-        if latest is None or latest >= cursor:
+        if latest is None or latest >= cursor - NODE_LAG_BLOCKS:
             self.clear(chain)
             return None
         self._seen[chain] = self._seen.get(chain, 0) + 1
@@ -105,17 +121,61 @@ def sync_once(adapter: ChainAdapter, store: Store, watch: RestartWatch | None = 
     return store.ingest(chain, votes, new_cursor)
 
 
-def run_forever(settings: Settings, store: Store) -> None:
+class Bell:
+    """El timbre de quien espera un voto recién firmado: adelanta la siguiente lectura.
+
+    La API lo toca cuando preguntan por un pago que el lector aún no ve. Sin él,
+    ese voto esperaría la vuelta normal, hasta `poll_seconds` más. No cuenta nada
+    por su cuenta: solo hace que la misma lectura de siempre ocurra antes. Entre dos
+    lecturas pasa al menos `gap`, y hay un tope por minuto entre todos, para que
+    nadie pueda usarlo para saturar al nodo de la red.
+    """
+
+    def __init__(self, gap: float = EARLY_GAP_SECONDS, per_minute: int = EARLY_READS_PER_MINUTE) -> None:
+        self.gap = gap
+        self._rung = Event()
+        self._early = RateLimiter(per_minute, 60)
+
+    def ring(self) -> None:
+        self._rung.set()
+
+    def wait(self, seconds: float, early: bool = True) -> None:
+        """Espera la siguiente vuelta: `seconds`, o menos si alguien toca.
+
+        Con `early` en False se espera completo: la última lectura salió mal o la red
+        parece reiniciada, y ahí no hay que apurarse (ver RestartWatch)."""
+        until = time.monotonic() + seconds
+        if early:
+            time.sleep(min(self.gap, seconds))
+            # Si tocaron durante la lectura o la pausa, también vale: esa lectura
+            # pudo empezar antes de que el pago entrara.
+            rung = self._rung.wait(max(0.0, until - time.monotonic()))
+            early = rung and self._early.allow("lector")
+        if not early:
+            time.sleep(max(0.0, until - time.monotonic()))
+        self._rung.clear()
+
+
+def read_round(adapters: list[ChainAdapter], store: Store, watch: RestartWatch) -> bool:
+    """Una vuelta por todas las cadenas. False si alguna no se pudo leer bien."""
+    ok = True
+    for adapter in adapters:
+        try:
+            n = sync_once(adapter, store, watch)
+            if n:
+                log.info("%s: %d votos nuevos", adapter.chain_id, n)
+        except NodeBehind:  # no es una falla: otro nodo, o el mismo en un momento, sí lo tendrá
+            log.info("%s: el nodo que contestó todavía no llega a lo ya leído", adapter.chain_id)
+        except Exception:  # se reintenta en la siguiente vuelta
+            ok = False
+            log.exception("Error leyendo %s", adapter.chain_id)
+    return ok and not watch.suspicious
+
+
+def run_forever(settings: Settings, store: Store, bell: Bell | None = None) -> None:
     adapters = settings.adapters()
-    watch = RestartWatch()
+    watch, bell = RestartWatch(), bell or Bell()
     for a in adapters:
         log.info("Leyendo votos en %s", a.chain_id)
     while True:
-        for adapter in adapters:
-            try:
-                n = sync_once(adapter, store, watch)
-                if n:
-                    log.info("%s: %d votos nuevos", adapter.chain_id, n)
-            except Exception:  # se reintenta en la siguiente vuelta
-                log.exception("Error leyendo %s", adapter.chain_id)
-        time.sleep(settings.poll_seconds)
+        bell.wait(settings.poll_seconds, early=read_round(adapters, store, watch))

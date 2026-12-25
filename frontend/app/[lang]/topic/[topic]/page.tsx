@@ -128,6 +128,11 @@ export default async function TopicPage({ params, searchParams }: { params: Para
   const t = todos.topic;
   const query = await searchParams;
   const view = parseView(query.view ?? query.vista);
+  const asked = view === "today" ? parseSeason(query.season ?? query.temporada) : undefined;
+  // Todo se pide a la vez. Solo una temporada pedida en la dirección espera a la
+  // ficha, que dice si existe; sin número, el lector da la que corre o la última.
+  const deHoy = asked ? null : [fetchRanking(topic, view, undefined, lang), fetchHistory(topic, undefined, lang)] as const;
+  const demas = [fetchRadar(topic, view, lang), fetchConfig(), fetchTrends(7, 6, lang)] as const;
   const infoLoaded = await fetchTopicInfo(topic, lang);
   const info = infoLoaded.data;
   if (!info) notFound();
@@ -136,8 +141,7 @@ export default async function TopicPage({ params, searchParams }: { params: Para
   const now = Date.now();
   const started = info.seasons.filter((s) => Date.parse(s.starts_at) <= now);
   const current = started.find((s) => seasonState(s, now) === "current") ?? started[started.length - 1];
-  const asked = parseSeason(query.season ?? query.temporada);
-  const season = (view === "today" && asked && started.find((s) => s.number === asked)) || current;
+  const season = (asked && started.find((s) => s.number === asked)) || current;
   const seasonNumber = season && season.number !== current?.number ? season.number : undefined;
 
   // Temas hermanos por región: el que agrupa no recibe votos ni tiene
@@ -148,11 +152,8 @@ export default async function TopicPage({ params, searchParams }: { params: Para
   const regiones = hermanosDe(info, regionDeIdioma(lang));
 
   const [rows, history, radarDelLector, config, trends] = await Promise.all([
-    fetchRanking(topic, view, seasonNumber, lang),
-    fetchHistory(topic, season?.number, lang),
-    fetchRadar(topic, view, lang),
-    fetchConfig(),
-    fetchTrends(7, 6, lang),
+    ...(deHoy ?? [fetchRanking(topic, view, seasonNumber, lang), fetchHistory(topic, season?.number, lang)] as const),
+    ...demas,
   ]);
   // "Sigue votando": al confirmarse un voto, la hoja invita a los rankings
   // hermanos (el principal y las otras dimensiones) y a lo que está en tendencia.

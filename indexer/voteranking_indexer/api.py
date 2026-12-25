@@ -10,9 +10,10 @@ from __future__ import annotations
 
 import hmac
 import logging
+import re
 from dataclasses import asdict
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Callable, Literal
 
 import psycopg.errors
 from fastapi import FastAPI, Header, HTTPException, Request
@@ -47,6 +48,8 @@ from .xaman import WalletRequests
 
 log = logging.getLogger(__name__)
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
+# La forma del identificador de un pago, con o sin 0x según la cadena.
+TX_HASH = re.compile(r"(0x)?[0-9A-Fa-f]{64}")
 # Escrituras que no cambian nada de lo que se lee en público: no descartan el
 # caché de lecturas. Si lo hicieran, bastaría con mandar visitas o reportes sin
 # parar para que cada lectura llegara a la base (hallazgo A3).
@@ -349,7 +352,9 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                translations: Translations | None = None, measure: Measure | None = None,
                sanctions: Sanctions | None = None, images: Images | None = None,
                quick_reports: QuickReports | None = None, assistant: ProposalAssistant | None = None,
-               wallet_requests: WalletRequests | None = None) -> FastAPI:
+               wallet_requests: WalletRequests | None = None,
+               vote_awaited: Callable[[], None] | None = None) -> FastAPI:
+    """`vote_awaited`: se llama cuando preguntan por un pago que el lector aún no ve."""
     settings = settings or Settings.from_env()
     if store is None:
         from .db import open_pool
@@ -618,7 +623,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         """El veredicto de un pago de voto. `found: false` si el lector aún no lo ve.
 
         Entonces `read_until` dice hasta qué ledger lleva leído: si pasa del último
-        en el que el pago podía entrar, ya no entra (docs/FIRMA_EN_XAMAN.md).
+        en el que el pago podía entrar, ya no entra (docs/FIRMA_EN_XAMAN.md). Y se
+        adelanta la siguiente lectura de la cadena (ingest.py, Bell).
         """
         # Primero hasta dónde se leyó y después el pago: al revés, un voto que
         # entra entre las dos preguntas se daría por perdido.
@@ -626,6 +632,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         verdict = store.vote_verdict(tx_hash[:128], chain[:64])
         if verdict is not None:
             return {"found": True, **verdict}
+        if vote_awaited is not None and read_until is not None and TX_HASH.fullmatch(tx_hash):
+            vote_awaited()
         return {"found": False} if read_until is None else {"found": False, "read_until": read_until}
 
     @app.get("/topics/{topic}/radar")
