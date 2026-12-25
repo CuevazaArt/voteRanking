@@ -752,6 +752,17 @@ export const PT: Textos = {
         sinContar: "Ainda não conta. Conecte uma carteira para valer.",
         guardado: "Sua escolha fica guardada neste navegador enquanto você prepara sua carteira.",
       },
+      /** Votar y conectar con una sola firma, para quien todavía no ha entrado (docs/CUENTA.md). */
+      unaFirma: {
+        que: "Você assina uma só vez no Xaman: a mesma assinatura dá seu voto e abre sua conta.",
+        sinContar: "Ainda não conta. Com uma assinatura no Xaman, passa a valer.",
+        votar: "Votar com o Xaman",
+        yaTengo: "Já tenho conta",
+        yaTengoNota: "Se você já votou neste tema, entre primeiro para ver seu voto ou movê-lo.",
+        porQueAhora: "Perguntamos antes de você assinar porque seu voto sai logo em seguida.",
+        volver: "Voltar",
+        yaUsado: "Esta carteira já tinha usado seu voto neste tema, então este não contou. Seu voto anterior continua onde estava.",
+      },
       /** Cómo va el voto de esta persona en este tema, antes de los botones (components/EstadoDelVoto.tsx). */
       estado: {
         titulo: "Seu voto neste tema",
@@ -1124,6 +1135,7 @@ export const PT: Textos = {
       archived: "Este tema já se despediu: não recebe mais comentários.",
       comments_hidden: "A equipe ocultou os comentários deste tema enquanto os revisa.",
       banned: "Esta carteira foi expulsa por fingir ser muitas pessoas. Se você acha que é um engano, escreva pelo formulário de contato.",
+      team_sign_in: "Seu voto está a caminho. As contas da equipe entram à parte, com Conectar carteira.",
       forum_banned: "Depois de três faltas confirmadas, esta carteira não pode mais escrever na Sala do júri.",
       under_review:
         "Suas novas mensagens esperam a aprovação da equipe, então por enquanto você não pode abrir tópicos nem "
@@ -1918,8 +1930,8 @@ export const PT: Textos = {
       titulo: "Seu primeiro voto",
       lista: [
         "No voteRanking, abra um tema e toque em {b:Votar} ao lado do seu favorito.",
-        "Toque em {b:Conectar o Xaman}. No computador você verá um código QR: escaneie com o Xaman. No celular, o Xaman abre pela página.",
-        "Escolha {b:Dar meu voto para …}. Seu voto não tem preço.",
+        "Toque em {b:Votar com o Xaman} e escreva sua idade. Só guardamos uma faixa.",
+        "No computador você verá um código QR: escaneie com o Xaman. No celular, toque em {b:Abrir o Xaman para assinar}. Essa única assinatura dá seu voto, que não tem preço, e abre sua conta.",
         "O Xaman mostra o que você vai assinar. Confira duas coisas: que diga {b:XRPL Testnet} e que o valor seja "
         + "minúsculo (0,000001 XRP no seu voto).",
         "Se estiver tudo certo, deslize para assinar. Se algo parecer estranho, cancele: nada é enviado.",

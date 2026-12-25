@@ -322,7 +322,7 @@ test("falla: el pago entra pero no cuenta, y se dice por qué", async () => {
   await firmar("mango");
   await espera();
   assert.deepEqual(estado(), ["no_conto"]);
-  assert.match(hoja().textContent!, /The payment wasn't enough/);
+  assert.match(hoja().textContent!, /This wallet had already used its vote in this topic/);
   assert.ok(boton(hoja(), "Copy details"));
   await abrir(null);
   cubre("no_conto");

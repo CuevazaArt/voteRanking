@@ -767,6 +767,17 @@ export const EN: Textos = {
         sinContar: "Not counted yet. Connect a wallet to make it count.",
         guardado: "Your pick stays saved in this browser while you set up a wallet.",
       },
+      /** Votar y conectar con una sola firma, para quien todavía no ha entrado (docs/CUENTA.md). */
+      unaFirma: {
+        que: "Sign once in Xaman: the same signature casts your vote and opens your account.",
+        sinContar: "Not counted yet. One signature in Xaman makes it count.",
+        votar: "Vote with Xaman",
+        yaTengo: "I already have an account",
+        yaTengoNota: "If you've already voted in this topic, sign in first to see your vote or move it.",
+        porQueAhora: "We ask before you sign, because your vote leaves right after.",
+        volver: "Back",
+        yaUsado: "This wallet had already used its vote in this topic, so this one didn't count. Your earlier vote stays where it was.",
+      },
       /** Cómo va el voto de esta persona en este tema, antes de los botones (components/EstadoDelVoto.tsx). */
       estado: {
         titulo: "Your vote in this topic",
@@ -1140,6 +1151,7 @@ export const EN: Textos = {
       archived: "This topic already said goodbye, so it doesn't take comments anymore.",
       comments_hidden: "The team hid the comments on this topic while they review them.",
       banned: "This wallet was banned for pretending to be many people. If you think it's a mistake, write to us through the contact form.",
+      team_sign_in: "Your vote is on its way. Team accounts sign in separately, with Connect wallet.",
       forum_banned: "After three confirmed faults, this wallet can no longer write in the Jury Room.",
       under_review: "Your new posts wait for the team's approval, so you can't start threads or proposals for now.",
       single_off: "Signing in with one signature isn't ready on the server yet.",
@@ -1929,8 +1941,8 @@ export const EN: Textos = {
       titulo: "Your first vote",
       lista: [
         "On voteRanking, open a topic and tap {b:Vote} next to your favorite.",
-        "Tap {b:Connect Xaman}. On a computer you'll see a QR code: scan it with Xaman. On your phone, Xaman opens from the page.",
-        "Choose {b:Give my vote to …}. Your vote has no price.",
+        "Tap {b:Vote with Xaman} and write your age. We only keep an age range.",
+        "On a computer you'll see a QR code: scan it with Xaman. On your phone, tap {b:Open Xaman to sign}. That one signature casts your vote, which has no price, and opens your account.",
         "Xaman shows you what you're about to sign. Check two things: that it says {b:XRPL Testnet} and that the amount is "
         + "tiny (0.000001 XRP for your vote).",
         "If everything looks right, slide to sign. If something seems off, cancel: nothing gets sent.",

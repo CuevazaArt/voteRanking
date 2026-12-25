@@ -78,6 +78,15 @@ export class WalletProblem extends Error {
  * sesión que él ya abrió. */
 export type SignedIn = { address: string } & ({ receipt: string; member?: undefined } | { member: Member });
 
+/** Lo que deja un voto que además abre la cuenta. La sesión puede no abrirse y el voto
+ * ir en camino igual: `refused` dice por qué, con el código del lector. */
+export type VotedIn = SignResult & {
+  member?: Member;
+  /** Qué wallet firmó, si la sesión no se abrió aquí. */
+  address?: string;
+  refused?: string;
+};
+
 export type WalletConnector = {
   id: string;
   label: string; // nombre visible de la wallet
@@ -89,6 +98,10 @@ export type WalletConnector = {
   // (docs/CUENTA.md). La wallet que no la tiene entra con `signOnly`.
   // `onOpen`: ya le toca a la persona. Con `prompt`, falta que abra ese enlace.
   signInOnce?(chain: ChainInfo, nonce: string, onOpen?: (prompt?: SignPrompt) => void): Promise<SignedIn>;
+  // Vota y entra con la misma firma (docs/CUENTA.md, sección 2). `years` se pregunta
+  // antes de firmar; al retomar no hace falta. Solo la tiene la wallet que pide las
+  // firmas por nuestro servidor.
+  signInVoting?(req: VoteRequest, years: number | null, onPrompt?: (prompt: SignPrompt) => void, extras?: SignExtras): Promise<VotedIn>;
   // Termina una firma única que volvió recargando la página (celular), o null.
   resume?(): Promise<(SignedIn & { nonce: string }) | null>;
   // La persona dejó de esperar la firma única: si llega después, no cuenta.
@@ -109,8 +122,9 @@ export type WalletConnector = {
   disconnect(): Promise<void>;
   // Pide firmar el pago de voto. `onPrompt` recibe cómo mostrar la solicitud.
   signVote(req: VoteRequest, onPrompt?: (prompt: SignPrompt) => void, extras?: SignExtras): Promise<SignResult>;
-  // El voto que esta cuenta dejó en camino en este navegador, para retomarlo.
-  pendingVote?(account: string): (VoteTarget & { amount: number }) | null;
+  // El voto que esta cuenta dejó en camino en este navegador, para retomarlo. Con null,
+  // el de quien entraba votando y todavía no firma.
+  pendingVote?(account: string | null): (VoteTarget & { amount: number }) | null;
   // Al cargar el sitio: borra de este navegador las solicitudes vencidas.
   // `settled` dice si ya se sabe en qué terminó un pago: contado, o vencido sin
   // entrar. `limit` es el último ledger en el que podía entrar.

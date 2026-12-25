@@ -12,6 +12,7 @@ principal hay que quitar esa frase.**
 from __future__ import annotations
 
 from decimal import Decimal
+from functools import partial
 
 from .idiomas import BASE_LANG
 
@@ -76,6 +77,23 @@ _SIGN_IN = {
     "ko": "voteRanking({site})에 로그인해요. 무료예요. 방금 직접 연결을 누른 경우에만 승인하세요.",
 }
 
+# Entrar y votar con una sola firma: dice las dos cosas, porque aprobarla también abre
+# la cuenta en el sitio que la pidió. La advertencia va al final y nunca se recorta.
+_VOTE_SIGN_IN = {
+    "en": "Your vote for {name} in “{topic}”, and the same signature signs you in to voteRanking ({site}). No price: just the "
+          "network minimum ({cost}, test money). Approve it only if you just tapped Vote there yourself.",
+    "es": "Tu voto por {name} en «{topic}», y con la misma firma entras a voteRanking ({site}). No tiene precio: solo el "
+          "mínimo de la red ({cost}, dinero de prueba). Apruébalo solo si tú acabas de tocar Votar ahí.",
+    "pt": "Seu voto em {name} em “{topic}”, e com a mesma assinatura você entra no voteRanking ({site}). Não tem preço: só o "
+          "mínimo da rede ({cost}, dinheiro de teste). Aprove só se você mesmo acabou de tocar em Votar lá.",
+    "de": "Deine Stimme für {name} bei „{topic}“; dieselbe Signatur meldet dich bei voteRanking an ({site}). Kein Preis: nur "
+          "das Netzminimum ({cost}, Testgeld). Bestätige nur, wenn du dort gerade selbst auf Abstimmen getippt hast.",
+    "ja": "「{topic}」で{name}に投票し、同じ署名でvoteRanking（{site}）にログインします。値段はなく、ネットワークの最低額"
+          "（{cost}、テスト用のお金）だけです。いまご自身で投票を押した場合だけ承認してください。",
+    "ko": "“{topic}”에서 {name}에 투표하고, 같은 서명으로 voteRanking({site})에 로그인해요. 가격은 없고 네트워크 최소 금액"
+          "({cost}, 테스트용 돈)만 결제돼요. 방금 직접 투표를 누른 경우에만 승인하세요.",
+}
+
 
 def price(drops: int, lang: str) -> str:
     """1500 drops -> "0.0015 XRP", con el signo decimal de cada idioma."""
@@ -101,3 +119,16 @@ def reading(kind: str, *, drops: int, lang: str | None, name: str = "", topic: s
 
 def sign_in(site: str, lang: str | None) -> str:
     return _SIGN_IN.get(lang or "", _SIGN_IN[BASE_LANG]).format(site=site)
+
+
+def vote_sign_in(site: str, *, drops: int, lang: str | None, name: str, topic: str) -> str:
+    """El texto de quien entra votando. Dice más cosas que un voto: si no cabe, lo que se
+    recorta son los nombres, nunca de qué sitio es ni la advertencia."""
+    lang = lang if lang in _VOTE_SIGN_IN else BASE_LANG
+    text = partial(_VOTE_SIGN_IN[lang].format, site=site, cost=price(drops, lang))
+    room = MAX_LETTERS - len(text(name="", topic=""))
+    name, topic = _short(name, 50), _short(topic, 55)
+    if len(name) + len(topic) > room:
+        topic = _short(topic, max(room - len(name), room // 2))
+        name = _short(name, room - len(topic))
+    return text(name=name, topic=topic)

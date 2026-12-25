@@ -54,7 +54,7 @@ TX_HASH = re.compile(r"(0x)?[0-9A-Fa-f]{64}")
 # caché de lecturas. Si lo hicieran, bastaría con mandar visitas o reportes sin
 # parar para que cada lectura llegara a la base (hallazgo A3).
 QUIET_WRITES = ("/jury-room/measure", "/jury-room/contact", "/jury-room/quick-reports", "/jury-room/moderation/signals", "/jury-room/proposal-checks",
-                "/jury-room/sign-in/wallet", "/jury-room/wallet-requests",  # pedir una firma no cuenta ningún voto
+                "/jury-room/sign-in/wallet", "/jury-room/sign-in/vote", "/jury-room/wallet-requests",  # pedir una firma no cuenta ningún voto
                 "/jury-room/account/ribbons/")  # la cinta de un fan solo la ve él (cintas.py)
 
 
@@ -98,9 +98,18 @@ class SignInAsk(BaseModel):
     lang: str | None = Field(default=None, max_length=8)
 
 
+class VoteSignInAsk(SignInAsk):
+    """Votar y entrar con una sola firma. La edad va antes de firmar; solo se guarda el rango."""
+    topic: str = Field(max_length=64)
+    candidate: str = Field(max_length=64)
+    years: int
+
+
 class SignInRequest(BaseModel):
     nonce: str = Field(max_length=64)
     uuid: str = Field(max_length=36)
+    # Solo mirar cómo va, sin abrir la sesión.
+    look_only: bool = False
 
 
 class SignatureAsk(BaseModel):
@@ -374,7 +383,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         translations = Translations(store.pool, settings.translator(), settings.translate_limits(),
                                     secret=settings.contact_key())
     if wallet_requests is None:
-        wallet_requests = WalletRequests(forum, settings.xaman(), secret=settings.xaman_api_secret, translations=translations)
+        wallet_requests = WalletRequests(forum, settings.xaman(), secret=settings.xaman_api_secret, translations=translations,
+                                         vote_sign_in=settings.vote_sign_in)
     if measure is None:
         measure = Measure(store.pool, secret=settings.contact_key())
     if sanctions is None:
@@ -488,7 +498,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         # sin llave cualquiera podría inventarla, pero es lo mismo que antes.
         visitor = request.headers.get("x-vr-visitante", "")[:64] or (request.client.host if request.client else "") or "desconocido"
         if request.url.path in ("/jury-room/sign-in/challenge", "/jury-room/sign-in/receipt/challenge",
-                                "/jury-room/sign-in/wallet"):
+                                "/jury-room/sign-in/wallet", "/jury-room/sign-in/vote"):
             limiter = challenges
         elif request.url.path.startswith("/jury-room/measure"):
             # La medición va aparte: contar visitas no debe gastar el cupo del foro.
@@ -720,9 +730,14 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def ask_sign_in(body: SignInAsk, site: str | None = Site) -> dict:
         return wallet_requests.start_sign_in(host=site, path=body.back, lang=body.lang)
 
+    @app.post("/jury-room/sign-in/vote")
+    def ask_vote_sign_in(body: VoteSignInAsk, site: str | None = Site) -> dict:
+        return wallet_requests.start_vote_sign_in(body.topic, body.candidate, body.years, host=site, path=body.back, lang=body.lang)
+
+    # Las dos entradas se miran y se cancelan igual.
     @app.post("/jury-room/sign-in/wallet/check")
     def check_sign_in(body: SignInRequest) -> dict:
-        return wallet_requests.check_sign_in(body.nonce, body.uuid)
+        return wallet_requests.check_sign_in(body.nonce, body.uuid, look_only=body.look_only)
 
     @app.post("/jury-room/sign-in/wallet/cancel")
     def cancel_sign_in(body: SignInRequest) -> dict:
@@ -923,7 +938,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         member = viewer(authorization)
         # `account`: qué sabe hacer este servidor con las cuentas. La web lo usa
         # para seguir funcionando con un lector que todavía no lo trae.
-        rules = {**forum.account_rules(), "images": images.offer(member), "server_requests": wallet_requests.enabled}
+        rules = {**forum.account_rules(), "images": images.offer(member), "server_requests": wallet_requests.enabled,
+                 "vote_sign_in": wallet_requests.vote_sign_in}
         # Qué está encendido en este servidor.
         on = {"quick_report": quick_reports.enabled, "assistant": assistant.enabled}
         if member is None:

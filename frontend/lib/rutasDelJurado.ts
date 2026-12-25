@@ -12,6 +12,7 @@ export const RUTAS_DEL_PUENTE = [
   "sign-in/wallet",
   "sign-in/wallet/check",
   "sign-in/wallet/cancel",
+  "sign-in/vote",
   "sign-in",
   "sign-out",
   "me",
