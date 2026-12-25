@@ -1,37 +1,30 @@
 "use client";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LayoutGroup, motion } from "motion/react";
-import { fetchVoteVerdict, fetchWalletStatus } from "@/lib/api";
-import { VOTO_A_LA_VISTA_MS } from "@/lib/alDia";
 import { alCambiarEleccion, eleccionDe, elecciones, olvidarEleccion, type Eleccion } from "@/lib/eleccion";
 import { displayName, duration } from "@/lib/explorer";
+import { ponerMesa } from "@/lib/hojaDeLaBarra";
 import { colorEn } from "@/lib/palette";
-import { clearPractice, onPracticeChange, readPractice, writePractice } from "@/lib/practice";
-import { withPlaces } from "@/lib/places";
+import { clearPractice } from "@/lib/practice";
 import { carreraMasCerrada, rivalidad } from "@/lib/rivalidad";
 import { unir, type Sugerencia } from "@/lib/siguiente";
 import { cue } from "@/lib/sound";
 import type { RankingRow } from "@/lib/types";
-import {
-  emptyStatus, formatXrp, myVotes, pagoDelVotoLibre, pagoNuevo, practiceStatus, practiceVote, verdictFromStatus, waitText, withPracticeVotes,
-  faltaParaMover,
-  type PracticeRules, type PracticeVote, type WalletStatus,
-} from "@/lib/vote";
-import { esperarVeredicto, NO_ENTRO, resultadoDe, type Resultado } from "@/lib/veredicto";
+import { faltaParaMover, formatXrp, myVotes, waitText } from "@/lib/vote";
+import { anotarToque } from "@/lib/ultimo";
 import AnimatedNumber from "./AnimatedNumber";
 import BotonDeReporte, { NotaDeReporte } from "./BotonDeReporte";
 import Cinta from "./Cinta";
 import CierreDeTemporada from "./CierreDeTemporada";
 import { HojaDeCompartir, IconoCompartir } from "./Compartir";
-import { Enlace, useTextos } from "./Idioma";
+import { Enlace, useIdioma, useTextos } from "./Idioma";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
 import { FraseDeCarrera, rivalidadCorta } from "./Rivalidad";
 import Avatar from "./Avatar";
 import { MejorDefensa, useDefensas, useVoces, VocesDe } from "./Voces";
-import VoteSheet, { type ConfirmRequest } from "./VoteSheet";
-import { useWallet } from "./WalletProvider";
+import { useVotar } from "./useVotar";
+import VoteSheet from "./VoteSheet";
 import { rutaDelTema } from "@/lib/rutas";
 
 type Props = {
@@ -70,17 +63,9 @@ type Props = {
   conCinta?: boolean;
 };
 
-const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const nowSeconds = () => Math.floor(Date.now() / 1000);
-
 // Donde se vota: la tabla de la temporada con un botón por candidato. Al
 // confirmarse un voto, las filas se reacomodan solas. Explorar no pide wallet;
 // la wallet se pide hasta que alguien toca "Votar".
-/** Espera a que se refresque el estado de la wallet, pero no más de unos segundos. */
-async function refreshAtMost(refresh: () => Promise<void>, ms = 5000): Promise<void> {
-  await Promise.race([refresh().catch(() => undefined), pause(ms)]);
-}
-
 export default function VoteArena({
   galaxy, topic, title, rows, season, seasonEndsAt, projectAccount, costUnit, priceScale, cooldownSeconds, maxPaid,
   heading, summary, className, rowNote, onShown, highlight, siguientes, siguienteDe, colores, reportable = false, conCinta,
@@ -88,36 +73,30 @@ export default function VoteArena({
   const todos = useTextos();
   const t = todos.voto.mesa;
   const p = todos.permanencia;
-  const wallet = useWallet();
-  const router = useRouter();
-  const practice = wallet.connector.practice;
-  const account = wallet.account;
-  const chainId = wallet.chain.id;
-  // Con sesión se pide lo propio; sin ella, lo público, que con el voto oculto viene vacío.
-  const conSesion = wallet.votesFrom === "sesion";
-  const [ledger, setLedger] = useState<PracticeVote[]>([]);
-  const [remote, setRemote] = useState<WalletStatus | null>(null);
-  const [remoteKnown, setRemoteKnown] = useState(true);
-  const [target, setTarget] = useState<string | null>(null);
+  const idioma = useIdioma();
+  const { wallet, practice, account, now, shown, status, ledger, sabido, paraLaHoja } = useVotar({
+    galaxy, topic, rows, season, costUnit, priceScale, cooldownSeconds, maxPaid,
+  });
+  const [target, elegirTarget] = useState<string | null>(null);
+  /** Tocar a un candidato lo deja cargado en la barra (lib/ultimo.ts). */
+  const tocado = (candidate: string) => anotarToque({ galaxy, topic, title, candidate, name: nameOf(candidate), lang: idioma });
+  const setTarget = (candidate: string | null) => {
+    if (candidate) tocado(candidate);
+    elegirTarget(candidate);
+  };
   const [shared, setShared] = useState<string | null>(null); // el candidato que se está compartiendo
-  const [now, setNow] = useState(0);
   const [guardada, setGuardada] = useState<Eleccion | null>(null); // la elección sin wallet (docs/BIENVENIDA.md)
 
-  const rules = useMemo<PracticeRules>(
-    () => ({
-      costUnit, cooldownSeconds, maxPaid, candidates: rows.map((r) => r.candidate), priceScale,
-      // En práctica, el freno por candidato parte de los votos pagados de verdad.
-      candidatePaid: Object.fromEntries(rows.map((r) => [r.candidate, r.paid_votes ?? 0])),
-    }),
-    [costUnit, cooldownSeconds, maxPaid, rows, priceScale],
-  );
-
-  // El reloj solo sirve para decir cuánto falta para mover el voto gratis.
+  // Abrir la página de un tema lo deja cargado en la barra, con el candidato que ya se había tocado aquí. Una vez al
+  // llegar: que cambien los votos no es tocarlo otra vez, y soltaría el tema que se esté votando desde la barra.
   useEffect(() => {
-    setNow(nowSeconds());
-    const timer = setInterval(() => setNow(nowSeconds()), 30_000);
-    return () => clearInterval(timer);
-  }, []);
+    if (conCinta && season !== null) {
+      anotarToque({ galaxy, topic, title, lang: idioma }, Object.fromEntries(rows.map((r) => [r.candidate, displayName(r)])));
+    }
+  }, [conCinta, season, galaxy, topic, title, idioma]);
+
+  // Con la mesa del tema en la página, la barra no abre otra para retomar una firma a medias.
+  useEffect(() => ponerMesa(topic), [topic]);
 
   useEffect(() => {
     const load = () => setGuardada(eleccionDe(elecciones(), galaxy, topic, season));
@@ -125,34 +104,6 @@ export default function VoteArena({
     return alCambiarEleccion(load);
   }, [galaxy, topic, season]);
 
-  useEffect(() => {
-    if (!practice) return;
-    const load = () => setLedger(readPractice(galaxy, topic, season));
-    load();
-    return onPracticeChange(load);
-  }, [practice, galaxy, topic, season]);
-
-  const refresh = useCallback(async () => {
-    if (practice || !account) return setRemote(null);
-    const found = await fetchWalletStatus(topic, account, chainId, conSesion);
-    setRemoteKnown(found !== null);
-    setRemote(found);
-  }, [practice, account, galaxy, topic, chainId, conSesion]);
-  useEffect(() => { void refresh(); }, [refresh]);
-
-  const status = useMemo<WalletStatus>(() => {
-    if (!account) return emptyStatus(maxPaid);
-    if (practice) return practiceStatus(ledger, account, rules, season);
-    return remote ?? emptyStatus(maxPaid);
-  }, [account, practice, ledger, rules, season, remote, maxPaid]);
-  const statusRef = useRef(status);
-  statusRef.current = status;
-
-  // Con votos de práctica los lugares cambian: se recalculan aquí.
-  const shown = useMemo(
-    () => (practice ? withPlaces(withPracticeVotes(rows, ledger), { recompute: true }) : withPlaces(rows)),
-    [practice, rows, ledger],
-  );
   const top = Math.max(1, ...shown.map((r) => r.votes));
   // La rivalidad sale de la misma tabla: qué carrera está más cerrada.
   const carrera = useMemo(() => carreraMasCerrada(shown), [shown]);
@@ -175,56 +126,6 @@ export default function VoteArena({
     if (order !== lastOrder.current) cue("rise");
     lastOrder.current = order;
   }, [order]);
-
-  const confirm = useCallback(async ({ candidate, move, amount, txid, limite, alTardar, alLeer }: ConfirmRequest): Promise<Resultado | null> => {
-    if (practice) {
-      await pause(1100);
-      if (!account) return null;
-      const out = practiceVote(
-        readPractice(galaxy, topic, season),
-        { tx: txid ?? `PRACTICA-${Date.now()}`, wallet: account, candidate, move, amount, at: nowSeconds() },
-        rules,
-      );
-      if (out.verdict.accepted) writePractice(galaxy, topic, season, out.ledger);
-      const row = withPlaces(withPracticeVotes(rows, out.ledger), { recompute: true })
-        .find((r) => r.candidate === candidate);
-      return {
-        ...out.verdict, position: row?.position ?? null, rank: row?.rank ?? null, candidate_votes: row?.votes ?? null,
-      };
-    }
-    if (!account) return null;
-    const before = statusRef.current;
-    // El lector lee la cadena cada pocos segundos: se le pregunta hasta saber qué pasó.
-    const final = await esperarVeredicto(async () => (txid
-      ? fetchVoteVerdict(chainId, txid)
-      // Sin el identificador del pago, se mira si la wallet ya tiene el voto.
-      : { veredicto: verdictFromStatus(before, await fetchWalletStatus(topic, account, chainId, conSesion), candidate, move) }
-    ), { limite, alTardar, alLeer: txid ? alLeer : undefined });
-    // El estado de la wallet (precio del siguiente voto, voto gratis) se espera
-    // antes de mostrar el resultado: así "Votar otra vez" ya ofrece el precio nuevo
-    // y no un pago que el lector rechazaría por corto. Sin respuesta a tiempo el
-    // pago puede confirmarse después, y también se pide otra vez.
-    await refreshAtMost(refresh);
-    if (final && final !== NO_ENTRO) {
-      router.refresh(); // la tabla y las gráficas, con el voto nuevo
-      // Si alguien abrió el tema segundos antes, esa lectura todavía no lo trae: se mira otra vez.
-      setTimeout(() => router.refresh(), VOTO_A_LA_VISTA_MS);
-    }
-    return final;
-  }, [practice, account, galaxy, topic, season, rules, rows, chainId, conSesion, refresh, router]);
-
-  // ¿El lector ya cuenta el voto que se está firmando? Solo se puede saber si se
-  // conoce cómo iba la wallet antes (docs/FIRMA_EN_XAMAN.md).
-  const visto = useCallback(async (candidate: string, before: WalletStatus): Promise<string | null> => (
-    account ? pagoNuevo(before, await fetchWalletStatus(topic, account, chainId, conSesion), candidate) : null
-  ), [account, galaxy, topic, chainId, conSesion]);
-
-  // Y al retomar uno en una página recién abierta: ¿el voto sin precio ya está ahí?
-  const contado = useCallback(async (candidate: string): Promise<string | null> => (
-    account ? pagoDelVotoLibre(await fetchWalletStatus(topic, account, chainId, conSesion), candidate) : null
-  ), [account, topic, chainId, conSesion]);
-
-  const resuelto = useCallback(async (txid: string, limite: number | null) => resultadoDe(await fetchVoteVerdict(chainId, txid), limite), [chainId]);
 
   // Si la página se recargó con un voto a medio firmar, su hoja se abre sola y lo retoma.
   const retomado = useRef(false);
@@ -255,8 +156,8 @@ export default function VoteArena({
   );
   const sharedRow = shown.find((r) => r.candidate === shared) ?? null;
   // Junto a cada candidato, quiénes hablan por él en los comentarios (solo en la página del tema).
-  const voces = useVoces(galaxy, topic, Boolean(conCinta));
-  const defensas = useDefensas(galaxy, topic, Boolean(conCinta));
+  const voces = useVoces(topic, Boolean(conCinta));
+  const defensas = useDefensas(conCinta ? topic : null);
 
   if (season === null) {
     return (
@@ -271,7 +172,7 @@ export default function VoteArena({
     <>
     <section className={`card arena ${className ?? ""}`} aria-labelledby="votar-titulo">
       <h2 id="votar-titulo">{heading ?? t.titulo}</h2>
-      <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={!account || ((practice || remote !== null) && !free && !status.hidden)} principal conFecha />
+      <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={!account || ((practice || sabido) && !free && !status.hidden)} principal conFecha />
       {summary}
       {!account && eleccion ? (
         <p className="summary eleccion-en-espera">
@@ -364,7 +265,7 @@ export default function VoteArena({
                   {t.votar}
                 </motion.button>
                 {/* Compartir va en cada fila, con su palabra; en el celular, junto a Votar, bajo el nombre. */}
-                <button type="button" className="secondary arena-share" onClick={() => { cue("tap"); setShared(r.candidate); }}
+                <button type="button" className="secondary arena-share" onClick={() => { cue("tap"); tocado(r.candidate); setShared(r.candidate); }}
                         aria-label={todos.compartir.candidato(name)} aria-haspopup="dialog">
                   <IconoCompartir />{todos.compartir.boton}
                 </button>
@@ -386,8 +287,8 @@ export default function VoteArena({
       <VoteSheet
         season={season} seasonEndsAt={seasonEndsAt}
         row={targetRow} rows={shown} galaxy={galaxy} topic={topic} title={title}
-        status={status} statusKnown={remoteKnown} statusReady={!account || Boolean(practice) || remote !== null || !remoteKnown} now={now} projectAccount={projectAccount}
-        cooldownSeconds={cooldownSeconds} siguientes={invitaciones} colores={colores} confirm={confirm} visto={remote ? visto : undefined} contado={contado} resuelto={resuelto}
+        {...paraLaHoja} projectAccount={projectAccount}
+        cooldownSeconds={cooldownSeconds} siguientes={invitaciones} colores={colores}
         onClose={() => setTarget(null)}
       />
       <HojaDeCompartir
@@ -400,8 +301,8 @@ export default function VoteArena({
     </section>
     {conCinta && (
       <Cinta
-        galaxy={galaxy} topic={topic} rows={shown} status={status} now={now} colores={colores} onVote={setTarget}
-        statusKnown={practice || (remote !== null && remoteKnown)}
+        galaxy={galaxy} topic={topic} rows={shown} status={status} now={now} colores={colores} onVote={setTarget} alTocar={tocado}
+        statusKnown={practice || (sabido && paraLaHoja.statusKnown)}
       />
     )}
     </>

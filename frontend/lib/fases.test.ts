@@ -6,7 +6,7 @@ import {
 import { EN } from "./i18n/en.ts";
 import { avisarHoja, olvidarRecorrido, seguirVoto, sumarAlVoto, terminarVoto, verVoto } from "./votoEnCurso.ts";
 
-beforeEach(() => { olvidarRecorrido(); avisarHoja(false); });
+beforeEach(() => { olvidarRecorrido(); avisarHoja("mesa", false); });
 
 test("son doce fases y trece estados, numerados como en el documento", () => {
   assert.equal(FASES.length, 12);
@@ -61,7 +61,7 @@ test("otro voto empieza limpio, y al salir no queda nada", () => {
   otroVoto({ candidate: "kiwi" });
   assert.deepEqual(notasDelVoto().map((n) => n.fase), ["aprobar"]);
   assert.doesNotMatch(detalles(), /ABC/);
-  const id = seguirVoto({ nombre: "Kiwi", href: "/topic/y" });
+  const id = seguirVoto({ topic: "best-fruit", candidate: "x", nombre: "Kiwi", href: "/topic/y" });
   olvidarRecorrido();
   sumarAlVoto(id, { tarda: true });
   terminarVoto(id, "exito", false);
@@ -70,15 +70,15 @@ test("otro voto empieza limpio, y al salir no queda nada", () => {
 });
 
 test("la tira solo se queda si la hoja no lo dijo", () => {
-  terminarVoto(seguirVoto({ nombre: "Kiwi", href: "/" }), "exito", true);
+  terminarVoto(seguirVoto({ topic: "best-fruit", candidate: "x", nombre: "Kiwi", href: "/" }), "exito", true);
   assert.equal(verVoto().voto, null);
-  terminarVoto(seguirVoto({ nombre: "Kiwi", href: "/" }), "no_entro", false);
+  terminarVoto(seguirVoto({ topic: "best-fruit", candidate: "x", nombre: "Kiwi", href: "/" }), "no_entro", false);
   assert.equal(verVoto().voto?.final, "no_entro");
 });
 
 test("un voto anterior no pinta sobre el que se sigue ahora", () => {
-  const viejo = seguirVoto({ nombre: "Kiwi", href: "/" });
-  seguirVoto({ nombre: "Mango", href: "/" });
+  const viejo = seguirVoto({ topic: "best-fruit", candidate: "x", nombre: "Kiwi", href: "/" });
+  seguirVoto({ topic: "best-fruit", candidate: "x", nombre: "Mango", href: "/" });
   sumarAlVoto(viejo, { atrasado: true });
   terminarVoto(viejo, "no_entro", false);
   assert.deepEqual(verVoto().voto, { ...verVoto().voto, nombre: "Mango", camino: {} });

@@ -1,27 +1,26 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import {
-  deLaRama, destinoDeLaPieza, muestra, pistaDe, RAMAS, temaDe, tarjetaDeLaEstanteria, tarjetaDeLaPieza, terminada,
+  deLaRama, destinoDeLaPieza, muestra, pistaDe, RAMAS, temaDe, tarjetaDeLaPieza, terminada,
   type Misiones as Datos, type Pieza,
 } from "@/lib/misiones";
 import { aspectoDe } from "@/lib/misiones/dibujos";
 import { BotonDeTonada, EmblemaDeRama, Peldanos, Tronco } from "./ArteDelArbol";
-import Avatar from "./Avatar";
 import BotonCompartir from "./Compartir";
-import { LoQueCrecio } from "./Estanteria";
+import Estanteria from "./Estanteria";
 import { Fecha } from "./Fecha";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import PiezaDeMision from "./PiezaDeMision";
-import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
 import { useMisiones } from "./useMisiones";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 import { rutaDelTema } from "@/lib/rutas";
 
-// La página de las misiones (docs/MISIONES.md): el árbol de las trece piezas,
-// los sellos de cada tema y los de cada temporada. Con la sesión abierta es
-// la estantería de la persona; sin ella, una muestra con las trece en boceto.
+// La pestaña de las misiones (docs/MISIONES.md): la estantería de la persona y,
+// debajo, el árbol con lo que pide cada una de las trece piezas. Sin la sesión
+// abierta es una muestra con las trece en boceto. Sus sellos son la pestaña de
+// los trofeos (components/Trofeos.tsx).
 // La página nunca enseña en qué se convierte una pieza ni cuántas etapas tiene
 // (Juan, 22 de diciembre de 2026: "debe ser secreto ... debe ser misterioso").
 
@@ -34,14 +33,8 @@ export default function Misiones() {
   if (datos.banned) return <p className="sanction-notice" role="status">{t.estanteria.sancionada}</p>;
   return (
     <>
-      <LoQueCrecio nuevas={nuevas} />
-      <p className="my-summary">
-        <strong>{t.estanteria.resumen(datos.pieces.filter((p) => p.stage > 0).length, datos.pieces.length)}</strong>
-      </p>
-      <p className="note">{t.estanteria.soloTuya} {t.secreto}</p>
+      <Estanteria piezas={datos.pieces} nuevas={nuevas} />
       <Arbol piezas={datos.pieces} nuevas={nuevas} fiesta={datos.party} />
-      <Temporadas datos={datos} />
-      <Sellos datos={datos} />
     </>
   );
 }
@@ -175,64 +168,5 @@ function Mision({ p, nuevas = [], fiesta, deMuestra }: { p: Pieza } & Comun) {
         )}
       </div>
     </li>
-  );
-}
-
-/** Un sello por temporada cerrada, con la imagen de la estantería de ese día. */
-function Temporadas({ datos }: { datos: Datos }) {
-  const t = useTextos().misiones;
-  const idioma = useIdioma();
-  return (
-    <section className="card" aria-labelledby="temporadas-titulo">
-      <h2 id="temporadas-titulo">{t.temporadas.titulo}</h2>
-      <p>{t.temporadas.entrada}</p>
-      {datos.seasons.length === 0 && datos.season_ends_at && (
-        <p className="note"><Rico frase={t.temporadas.primero} con={{ fecha: <Fecha iso={datos.season_ends_at} hora /> }} /></p>
-      )}
-      {datos.seasons.length > 0 && (
-        <ul className="sellos-temporada">
-          {datos.seasons.map((s) => (
-            <li key={s.closed}>
-              <span className="sello-temporada" aria-hidden="true">{s.season}</span>
-              <div>
-                <h3>{t.temporadas.sello(s.season)}</h3>
-                <p className="note"><Fecha iso={s.ends_at} /></p>
-                <p>{t.temporadas.detalle(s.topics, s.votes)}</p>
-                <BotonCompartir
-                  breve sobre={t.temporadas.sello(s.season)} etiqueta={t.temporadas.compartir(s.season)}
-                  destino="/missions?piece=shelf" imagen={tarjetaDeLaEstanteria(s.closed, idioma)}
-                  texto={t.compartir.estanteria(s.season)}
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
-/** Un sello por cada tema donde votó, con su avatar y su favorito. */
-function Sellos({ datos }: { datos: Datos }) {
-  const t = useTextos().misiones;
-  const { address } = useWallet();
-  if (!datos.stamps.length || !address) return null;
-  return (
-    <section className="card" aria-labelledby="sellos-titulo">
-      <h2 id="sellos-titulo">{t.sellos.titulo}</h2>
-      <p>{t.sellos.entrada}</p>
-      <ul className="sellos">
-        {datos.stamps.map((s) => (
-          <li key={`${s.galaxy}/${s.topic}`}>
-            <span className="sello-dibujo">
-              <PostuladoImagen slug={s.candidate} size={64} />
-              <Avatar address={address} size={30} />
-            </span>
-            <Enlace href={rutaDelTema(s.topic)}>{s.title}</Enlace>
-            <span className="note"><Rico frase={t.sellos.favorito} con={{ nombre: <strong>{s.name}</strong> }} /></span>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

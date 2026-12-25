@@ -9,12 +9,15 @@ import "../arte.css";
 import "../bienvenida.css";
 // El dibujo de en qué va el voto lleva su propia hoja (docs/FASES_DEL_VOTO.md).
 import "../estados.css";
+// La barra de acceso rápido y la guía de después de votar (docs/ACCESO_RAPIDO.md).
+import "../barra.css";
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import Silueta from "@/components/AbrirAlToque";
 import Ambiente from "@/components/Ambiente";
+import BarraRapida from "@/components/BarraRapida";
 import { AccountChip } from "@/components/Cuenta";
 import { Enlace } from "@/components/Idioma";
 import IdiomaProvider from "@/components/idiomas";
@@ -24,14 +27,13 @@ import { MedicionProvider } from "@/components/Medicion";
 import MotionRoot from "@/components/MotionRoot";
 import SelectorDeIdioma from "@/components/SelectorDeIdioma";
 import { ForumSessionProvider } from "@/components/ForumSession";
-import TeContestaron from "@/components/TeContestaron";
-import VotoEnCurso from "@/components/VotoEnCurso";
 import { WalletProvider } from "@/components/WalletProvider";
 import { GUION_DE_ANIMACIONES } from "@/lib/animaciones";
 import { GUION_DE_DISFRAZ } from "@/lib/disfraces";
 import { ICONOS } from "@/lib/iconos";
 import { alternativas, CODIGOS, esIdioma, textos } from "@/lib/i18n";
 import { RUTAS_LEGALES, textosLegales } from "@/lib/legales";
+import { MIS_VOTOS, MISIONES } from "@/lib/rutas";
 import { VERBENA } from "@/lib/verbena";
 
 // Las dos letras de la identidad (docs/IDENTIDAD.md), con licencia libre (OFL).
@@ -124,11 +126,7 @@ export default async function RootLayout({ children, params }: Props) {
             <Ambiente />
           </div>
         </header>
-        <TeContestaron />
-        <VotoEnCurso />
         <main id="contenido" tabIndex={-1}><MedicionProvider><MotionRoot>{children}</MotionRoot></MedicionProvider></main>
-        </ForumSessionProvider>
-        </WalletProvider>
         <footer className="footer">
           <Indicativos t={t.indicativos} />
           <p>
@@ -136,9 +134,9 @@ export default async function RootLayout({ children, params }: Props) {
           </p>
           <p>{t.pie.marcas}</p>
           <p>
-            <Enlace href="/my-votes">{t.permanencia.misVotos.enlace}</Enlace>
+            <Enlace href={MIS_VOTOS}>{t.permanencia.misVotos.enlace}</Enlace>
             {" · "}
-            <Enlace href="/missions">{t.misiones.enlace}</Enlace>
+            <Enlace href={MISIONES}>{t.misiones.enlace}</Enlace>
             {" · "}
             <Enlace href="/fans">{t.fans.enlace}</Enlace>
             {" · "}
@@ -158,6 +156,9 @@ export default async function RootLayout({ children, params }: Props) {
             <Enlace href={RUTAS_LEGALES.privacidad}>{legales.privacidad}</Enlace>
           </p>
         </footer>
+        <BarraRapida />
+        </ForumSessionProvider>
+        </WalletProvider>
         </IdiomaProvider>
       </body>
     </html>

@@ -166,7 +166,7 @@ La segunda parte de lo que Juan pidió imitar de los mejores foros: una cita que
 - **Al cancelarlo**, la conversación que ya había se queda como una más. Si moderación oculta el hilo, el duelo también se quita.
 - **La cuenta final se guarda una hora después del cierre**, para que alcancen a llegar los votos de última hora, y sobrevive a un reinicio de la Testnet.
 
-**"Te contestaron".** Una franja bajo la cabecera, solo para quien entró y solo dentro del sitio: sin correo ni avisos del sistema, que son una decisión de arquitectura de Juan. Avisa cuando otra persona contesta un mensaje suyo o escribe en el hilo que abrió, y lleva directo a la respuesta. Lo que ya no se puede leer no avisa. El lector solo dice qué le contestaron; **qué ya vio se queda en su navegador** (`vr-respuestas`), así que en otro equipo puede volver a salir.
+**"Te contestaron".** En la mitad del Jury Room de la barra de abajo ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)), solo para quien entró y solo dentro del sitio: sin correo ni avisos del sistema, que son una decisión de arquitectura de Juan. Avisa cuando otra persona contesta un mensaje suyo o escribe en el hilo que abrió, y lleva directo a la respuesta, o deja contestarla ahí mismo. Lo que ya no se puede leer no avisa. El lector solo dice qué le contestaron; **qué ya vio se queda en su navegador** (`vr-respuestas`), así que en otro equipo puede volver a salir.
 
 | Qué (provisional) | Valor | Dónde se cambia |
 | --- | --- | --- |

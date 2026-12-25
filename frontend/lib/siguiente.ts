@@ -18,7 +18,7 @@ export type Sugerencia = {
 
 type Lugar = { galaxy: string; topic: string };
 /** Un hermano: otra dimensión del tema o, con `motivo: "region"`, el mismo tema en otra región. */
-type Hermano = { topic: string; title: string; motivo?: "dimension" | "region" };
+export type Hermano = { topic: string; title: string; motivo?: "dimension" | "region" };
 type Tendencia = Lugar & { title: string; recent_votes: number };
 
 const clave = (l: Lugar) => `${l.galaxy}/${l.topic}`;

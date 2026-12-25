@@ -94,7 +94,7 @@ test("vibra una sola vez al entrar a un estado, lo diga quien lo diga", () => {
   assert.deepEqual(vibro, ["20 60 20", "20 60 20"]);
 });
 
-test("en la hoja, lo que ya vibra con la fiesta no se repite; en la tira sí se siente", () => {
+test("en la hoja, lo que ya vibra con la fiesta no se repite; en la barra sí se siente", () => {
   sentir("escribiendo", true);
   sentir("exito", true);
   assert.deepEqual(vibro, []);

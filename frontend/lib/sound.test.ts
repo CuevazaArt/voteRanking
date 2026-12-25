@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  countdownNotes, cueNotes, fanfareNotes, farewellNotes, ribbonDropNotes, ribbonFreq, settingValue, signedNotes, SOUND_DEFAULTS, soundOnNotes,
+  countdownNotes, cueNotes, fanfareNotes, farewellNotes, guideNotes, ribbonDropNotes, ribbonFreq, settingValue, signedNotes, SOUND_DEFAULTS, soundOnNotes,
   thanksNotes, type Note,
 } from "./sound.ts";
 
@@ -14,6 +14,7 @@ const everything = (): Note[] => [
   ...[1, 2, 3, 5, 10].flatMap((power) => fanfareNotes(power)), ...signedNotes(),
   ...CUES.flatMap((c) => cueNotes(c)), ...countdownNotes(), ...countdownNotes(true), ...farewellNotes(),
   ...[1, 3, 5].flatMap((power) => thanksNotes(power)), ...soundOnNotes(), ...ribbonDropNotes(0, 10), ...ribbonDropNotes(5, 10),
+  ...[0, 1, 2].flatMap((paso) => guideNotes(paso)),
 ];
 
 test("la fanfarria crece con el peso del voto", () => {
@@ -75,6 +76,20 @@ test("toda la música está en sol mayor: ninguna tecla choca con otra", () => {
 test("los sonidos de la interfaz son más suaves que la fanfarria", () => {
   assert.ok(loudest(CUES.flatMap((c) => cueNotes(c))) < loudest(fanfareNotes(1)));
   for (const c of CUES) assert.ok(end(cueNotes(c)) < 0.5, `${c} es corto`);
+});
+
+test("cada paso de la guía suena suave, corto y más alto que el anterior", () => {
+  const pasos = [0, 1, 2].map((paso) => guideNotes(paso));
+  for (const notas of pasos) {
+    assert.ok(loudest(notas) < loudest(fanfareNotes(1)));
+    assert.ok(end(notas) < 0.8);
+    const salto = notas[1].freq / notas[0].freq;
+    assert.ok(salto > 1.18 && salto < 1.34, `una tercera o una cuarta, no ${salto}`);
+  }
+  assert.ok(pasos[1][0].freq > pasos[0][0].freq && pasos[2][0].freq > pasos[1][0].freq);
+  // Un paso que no existe no se sale del teclado.
+  assert.deepEqual(guideNotes(9), pasos[2]);
+  assert.deepEqual(guideNotes(-1), pasos[0]);
 });
 
 test("la firma suena antes y más corta que la fanfarria: la fiesta grande es al confirmarse", () => {

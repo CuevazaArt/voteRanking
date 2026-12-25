@@ -32,6 +32,8 @@ export type PiezaDelMapa = {
   detalle?: string;
   /** La página de su ranking, sin idioma delante. */
   href?: string;
+  /** El tema donde compite, si se vota ahí. */
+  tema?: { galaxy: string; topic: string; title: string };
   /** Los votos de más que pediría ese lugar (la cinta del teatro). */
   falta?: number;
 };
@@ -42,6 +44,8 @@ type Props = {
   mias?: ReadonlySet<string>;
   /** Se puede acomodar: lleva la pieza a ese lugar. Sin esto, es solo para mirar. */
   mover?(id: string, lugar: number): void;
+  /** Se eligió una pieza. */
+  alElegir?(pieza: PiezaDelMapa): void;
   /** Lo que se dice donde iría el podio cuando nadie tiene lugar todavía. */
   podioVacio?: string;
 };
@@ -50,7 +54,7 @@ type Props = {
 const DEL_MONTON = 24;
 type Sitio = { tramo: string; monton: number };
 
-export default function CintaMapa({ piezas, mias, mover, podioVacio }: Props) {
+export default function CintaMapa({ piezas, mias, mover, alElegir, podioVacio }: Props) {
   const todos = useTextos();
   const t = todos.cintaMapa;
   const idioma = useIdioma();
@@ -74,6 +78,15 @@ export default function CintaMapa({ piezas, mias, mover, podioVacio }: Props) {
   const tramo = cual >= 0 ? mapa[cual] : null;
   const monton = tramo && sitio?.tramo === tramo.id ? tramo.montones[sitio.monton] : undefined;
   const elegida = monton && (monton.piezas.length === 1 ? monton.piezas[0] : monton.piezas.find((p) => p.id === sitio?.id));
+
+  const elige = useRef(alElegir);
+  elige.current = alElegir;
+  const cualPieza = elegida?.id;
+  useEffect(() => {
+    const p = piezas.find((x) => x.id === cualPieza);
+    if (p) elige.current?.(p);
+    // Solo al elegir: que cambien los votos no es tocarla otra vez.
+  }, [cualPieza]);
 
   const nombreDelTramo = (x: Tramo<PiezaDelMapa>) =>
     (x.tipo === "sinVotos" ? t.sinVotos : x.tipo === "espera" ? t.espera : x.tipo === "podio" ? t.podio

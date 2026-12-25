@@ -717,11 +717,11 @@ export const ES = {
           sin_internet: "No tienes internet. Revisaremos tu voto en cuanto vuelvas.",
         },
         notas: { escribiendo: "Ahora le toca a la red. Suele tardar unos segundos.", en_fila: "Puede tardar unos 5 minutos. Si no entra, no se cobra nada y puedes votar otra vez." },
-        puedesCerrar: "Puedes cerrar esta hoja. Un aviso en la página te dirá cómo termina.",
+        puedesCerrar: "Puedes cerrar esta hoja. La barra de abajo te dirá cómo termina.",
         /** En la pregunta de la edad, si llegó a media votación. No dice qué respuesta deja pasar. */
         mientrasLaEdad: "Tu elección queda guardada mientras contestas.",
         detalles: { copiar: "Copiar detalles", copiados: "Copiados", sinCopiar: "No se pudieron copiar.", nota: "Para pedir ayuda: los pasos, sus horas y el número de tu pago, que es público en XRP Ledger." },
-        /** La tira que se queda en la página al cerrar la hoja. */
+        /** Con la hoja cerrada: lo dice la barra, y el recorrido que ella abre. */
         tira: {
           etiqueta: "Tu voto",
           camino: (n: string) => `Tu voto por ${n}`,
@@ -1303,8 +1303,6 @@ export const ES = {
       titulo: "Te contestaron",
       mensaje: "{quien} contestó tu mensaje",
       hilo: "{quien} contestó en tu hilo",
-      mas: (n: number) => (n === 1 ? "Ver 1 respuesta más" : `Ver ${numero(n)} respuestas más`),
-      menos: "Ver menos",
       listo: "Entendido",
     },
     /** A la vista en la portada y junto a donde se escribe. */
@@ -2420,6 +2418,8 @@ export const ES = {
     },
     misVotos: {
       sancionada: "Esta wallet fue expulsada por fingir ser muchas personas: sus votos no cuentan.",
+      /** Su página tiene tres pestañas: esta, las misiones y los trofeos (docs/ACCESO_RAPIDO.md). */
+      pestanas: { etiqueta: "Tu página", votos: "Votos", misiones: "Misiones", trofeos: "Trofeos" },
       titulo: "Mis votos",
       descripcion: "Dónde están tus votos de esta temporada, cómo van tus favoritos y qué cambió desde tu última visita.",
       entrada: "Tus votos de esta temporada en un solo lugar: cómo van tus favoritos y a cuántos votos están de subir.",
@@ -2830,7 +2830,6 @@ export const ES = {
       titulo: "Tu estantería",
       resumen: (empezadas: number, total: number) => `${empezadas} de ${total} piezas en marcha.`,
       cerca: "La más cercana a cambiar: {pieza}.",
-      ver: "Ver todas las misiones",
       cargando: "Buscando tu estantería…",
       sinLector: "No pudimos leer tu estantería ahora. Prueba en un rato.",
       crecieron: (nombres: string) => `Desde tu última visita creció: ${nombres}.`,
@@ -2848,6 +2847,13 @@ export const ES = {
       nunca: "Lo que ganas no se te quita, faltar no te cuesta nada y nada depende de la suerte.",
       jurado: (horas: number, fans: number) => `En la Sala del jurado, un mensaje cuenta cuando sigue a la vista después de ${horas} horas y lo apoyaron ${fans} fans distintos. Participar nunca da votos.`,
       dibujos: "Cada pieza empieza como un boceto a lápiz. En qué se convierte, y cuántas veces cambia, es un secreto: ninguna crece igual que otra. Cada una tiene su tonada, que crece con ella.",
+    },
+    trofeos: {
+      titulo: "Trofeos",
+      descripcion: "Tus sellos de temporada, los sellos de tus temas y tu lugar entre los fans.",
+      entrada: "Lo que ganas al participar: un sello por cada temporada y uno por cada tema donde votas.",
+      sinWallet: "Conecta tu wallet para ver tus trofeos. Con tu primer voto ganas tu primer sello.",
+      vacio: "Todavía no tienes sellos. Con tu primer voto ganas el primero.",
     },
     sellos: {
       titulo: "Sellos de tus temas",
@@ -2889,6 +2895,65 @@ export const ES = {
     },
   },
 
+  /** La barra de acceso rápido y la guía de después de votar (docs/ACCESO_RAPIDO.md). Casi todo cabe en media barra de un celular: corto. */
+  acceso: {
+    etiqueta: "Acceso rápido",
+    tuPagina: "Tu página: Mis votos",
+    tuVoto: "Tu voto",
+    elige: "Elige un tema",
+    votarAqui: "Vota aquí",
+    aunNo: "Aún no votas aquí.",
+    conectaParaVer: "Conecta tu wallet para ver si ya votaste aquí.",
+    aqui: "Tu voto está aquí",
+    con: (nombre: string) => `Tu voto está con ${nombre}`,
+    camino: "Tu voto va en camino",
+    cuenta: "¡Tu voto ya cuenta!",
+    /** Un voto firmado que no entró, no contó o todavía no se ve: al tocar se explica. */
+    problema: "Mira qué pasó con tu voto",
+    siguientePaso: "Siguiente paso",
+    /** Elegir en qué tema votar. */
+    temas: {
+      titulo: "Elige un tema para votar",
+      cargando: "Buscando los temas abiertos",
+      falla: "No pudimos traer los temas ahora. Inténtalo en un momento.",
+      todos: "Ver todos los temas",
+    },
+    /** Elegir por quién votar. */
+    elegir: {
+      titulo: "¿Por quién votas?",
+      cargando: "Buscando a los candidatos",
+      falla: "No pudimos traer este tema ahora.",
+      cerrado: "Este tema ya no recibe votos",
+      otraVez: "Intentar otra vez",
+      abrir: "Abrir este tema",
+      otro: "Elegir otro tema",
+      cambiar: "Elegir a otro candidato",
+      tuVoto: "Tu voto",
+    },
+    jurado: {
+      /** Todavía no toca ningún tema. */
+      entra: "Mira qué dicen los fans",
+      teContestaron: (n: number) => (n === 1 ? "Te contestaron" : `${numero(n)} respuestas`),
+      /** Más corta que `voces.defensa`: en la barra cabe poco. */
+      defensa: "Mejor defensa",
+      tuDijiste: "Tú dijiste",
+      ultimo: "Lo último",
+      hablaPrimero: (nombre: string) => `Habla primero por ${nombre}`,
+      abreLaConversacion: "Abre la conversación",
+      nadie: "Nadie ha hablado aquí todavía. Tu mensaje puede ser el primero.",
+      diPorQue: (nombre: string) => `Di por qué votaste por ${nombre}`,
+      escribeElTuyo: "Escribir mi propio comentario",
+      abrir: "Abrir la conversación",
+      ahoraNo: "Ahora no",
+    },
+    /** Los tres pasos de después de votar: comentar, compartir y otro tema. */
+    sigue: {
+      titulo: "Lo que sigue",
+      tema: "Siguiente tema",
+      compartelo: "Comparte tu voto",
+      siguiente: (tema: string) => `Siguiente: ${tema}`,
+    },
+  },
   /** Junto a cada candidato: quién votó ahí (solo uno mismo) y quiénes hablan por él en los comentarios. */
   voces: {
     tuVoto: (nombre: string) => `Tu voto está con ${nombre}`,

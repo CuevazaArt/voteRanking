@@ -1,0 +1,59 @@
+"use client";
+import { useEffect, useState } from "react";
+import type { Destino } from "@/lib/barra";
+import { avanzarGuia, useGuia, type Paso } from "@/lib/guiaDelVoto";
+import { abrirHoja } from "@/lib/hojaDeLaBarra";
+import { temaCorto } from "@/lib/ultimo";
+import Chispa from "./Chispa";
+import CompartirYForo from "./CompartirYForo";
+import { useTextos } from "./Idioma";
+
+/**
+ * Lo que sigue después de votar (docs/ACCESO_RAPIDO.md): decir por qué, compartir
+ * y otro tema. Los tres son opcionales y se pueden tocar en cualquier orden; la
+ * guía señala uno a la vez. Compartir y la Sala del jurado siguen juntos, como
+ * pidió Juan el 23 de diciembre de 2026.
+ */
+export default function LoQueSigue({ topic, nombre, destino, texto, alComentar, alSalir }: {
+  topic: string; nombre: string;
+  /** La página "Voté por X" y el texto con que se comparte. */
+  destino: string; texto: string;
+  /** Lleva al campo para escribir, si lo hay aquí. Devuelve si pudo. */
+  alComentar(): boolean;
+  /** Cierra la hoja del voto. */
+  alSalir(): void;
+}) {
+  const t = useTextos().acceso;
+  const guia = useGuia();
+  const mia = guia?.voto.topic === topic ? guia : null;
+  const toca = (paso: Paso) => Boolean(mia && !mia.quieta && mia.paso === paso);
+  // Al terminar la guía, los botones se quedan.
+  const [siguiente, setSiguiente] = useState<Destino | null>(null);
+  useEffect(() => { if (mia?.siguiente) setSiguiente(mia.siguiente); }, [mia?.siguiente]);
+
+  const porQue = t.jurado.diPorQue(nombre);
+  const otro = siguiente && t.sigue.siguiente(temaCorto(siguiente.title));
+  const paso = !mia || mia.quieta ? "" : mia.paso === "comentar" ? porQue : mia.paso === "compartir" ? t.sigue.compartelo : otro;
+  return (
+    <section className="sigue" aria-labelledby="lo-que-sigue">
+      <h3 id="lo-que-sigue">{t.sigue.titulo}</h3>
+      <button type="button" className={toca("comentar") ? "secondary destello" : "secondary"}
+              onClick={() => { if (!alComentar()) abrirHoja({ cual: "jurado" }); }}>
+        {toca("comentar") && <Chispa />}{porQue}
+      </button>
+      <CompartirYForo topic={topic} destino={destino} sobre={nombre} texto={texto} alSalir={alSalir}
+                      toca={toca("compartir")} alCompartir={() => avanzarGuia("compartir")} />
+      {siguiente && otro && (
+        <button type="button" className={toca("siguiente") ? "destello" : "secondary"}
+                onClick={() => {
+                  avanzarGuia("siguiente");
+                  alSalir();
+                  abrirHoja({ cual: "voto", topic: siguiente.topic });
+                }}>
+          {toca("siguiente") && <Chispa />}{otro}
+        </button>
+      )}
+      <p role="status" className="sr-only">{paso ? `${t.siguientePaso}: ${paso}` : ""}</p>
+    </section>
+  );
+}

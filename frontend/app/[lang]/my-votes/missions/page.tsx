@@ -1,16 +1,18 @@
 import Misiones from "@/components/Misiones";
 import { alternativas, textos } from "@/lib/i18n";
 import { REGLAS } from "@/lib/misiones";
+import { MISIONES } from "@/lib/rutas";
 
 type Params = Promise<{ lang: string }>;
 
 export async function generateMetadata({ params }: { params: Params }) {
   const { lang } = await params;
   const t = textos(lang).misiones;
-  return { title: t.titulo, description: t.descripcion, alternates: { languages: alternativas("/missions") } };
+  return { title: t.titulo, description: t.descripcion, alternates: { languages: alternativas(MISIONES) } };
 }
 
-// Las misiones coleccionistas (docs/MISIONES.md). El servidor solo pone el
+// Las misiones coleccionistas (docs/MISIONES.md), una pestaña de la página de
+// cada quien. "/missions" redirige aquí para siempre (next.config.mjs). El servidor solo pone el
 // título y las reglas; de quién es la estantería lo sabe el navegador.
 export default async function MissionsPage({ params }: { params: Params }) {
   const { lang } = await params;

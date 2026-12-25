@@ -6,6 +6,7 @@ import MarcaDeTipo from "@/components/MarcaDeTipo";
 import NetworkGraph from "@/components/NetworkGraph";
 import Rico from "@/components/Rico";
 import SearchBox from "@/components/SearchBox";
+import Tocado from "@/components/Tocado";
 import { buscador, mapaDe } from "@/lib/buscador";
 import { buscar } from "@/lib/busqueda";
 import { parseQuery } from "@/lib/explorer";
@@ -118,6 +119,12 @@ export default async function NetworkPage({ params, searchParams }: { params: Pa
               </ul>
             )}
           </div>
+        )}
+        {quien && (quien.kind === "topic" || quien.kind === "candidate") && (
+          <Tocado
+            temas={boletas.map((b) => ({ galaxy: b.galaxia ?? "", topic: b.slug, title: b.nombre }))}
+            {...(quien.kind === "candidate" ? { candidate: quien.slug, name: quien.nombre } : {})}
+          />
         )}
         <NetworkGraph vista={vista} />
         <p role="status" className="summary mapa-cuenta">{vista.total ? cuantos : t.mapa.nada}</p>

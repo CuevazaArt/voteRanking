@@ -5,7 +5,9 @@ import { displayName } from "@/lib/explorer";
 import { alternativas, conIdioma, idiomaDe, textos } from "@/lib/i18n";
 import { Enlace } from "@/components/Idioma";
 import Rico from "@/components/Rico";
+import Tocado from "@/components/Tocado";
 import PostuladoImagen from "@/components/PostuladoImagen";
+import { temporadaAbierta } from "@/lib/misVotos";
 import { colorFor } from "@/lib/palette";
 import { withPlaces } from "@/lib/places";
 import { rutaDelTema, rutaDelVoto } from "@/lib/rutas";
@@ -48,8 +50,10 @@ export default async function SharedVote({ params }: { params: Params }) {
   const t = todos.compartido;
   const name = displayName(row);
   const image = conIdioma(lang, `${rutaDelVoto(topic, candidate)}/image`);
+  const seVota = info.status !== "archived" && !info.is_group && temporadaAbierta(info.seasons, Date.now()) !== null;
   return (
     <article className="share-card" style={{ "--accent": colorFor(candidate) } as CSSProperties}>
+      {seVota && <Tocado temas={[{ galaxy: info.galaxy, topic, title: info.title }]} candidate={candidate} name={name} />}
       <PostuladoImagen slug={candidate} size={168} decorativa={false} />
       <p>{t.votePor}</p>
       <h1 className="share-name">{name}</h1>

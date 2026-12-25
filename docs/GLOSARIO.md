@@ -73,6 +73,7 @@ Las direcciones de las páginas las arma `frontend/lib/rutas.ts`, en un solo lug
 | Un voto compartido | `/vote/<tema>/<candidato>` | `/vote/<galaxia>/<tema>/<candidato>` |
 | La Sala del jurado | `/jury-room` | `/forum` |
 | La cinta de todos | `/grand-ribbon` | `/ribbon` |
+| Las misiones | `/my-votes/missions` | `/missions` |
 | Una categoría | `/category/<categoría>`, reservada | no existía |
 
 La galaxia no va en ninguna dirección: un tema puede cambiar de categoría, y una categoría de galaxia, sin romper un enlace.

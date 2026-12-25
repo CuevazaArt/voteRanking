@@ -49,6 +49,8 @@ export const PAGINAS_MUDADAS = [
   ["identidad", "identity"],
   ["imagen", "image"],
   ["mis-votos", "my-votes"],
+  // Las misiones son una pestaña de la página de cada quien desde el 24 de diciembre de 2026.
+  ["missions", "my-votes/missions"],
   // La página del mapa: nació en /red, se mudó a /network y desde el 21 de
   // diciembre de 2026 se llama The Galaxy.
   ["red", "galaxy"],

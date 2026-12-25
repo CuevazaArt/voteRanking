@@ -1,10 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { extracto, type PaginaDeComentarios } from "@/lib/comentarios";
 import { forumApi } from "@/lib/forumApi";
+import { avanzarGuia, verGuia } from "@/lib/guiaDelVoto";
+import { anotarToque, type Toque } from "@/lib/ultimo";
 import { vocesPorCandidato, type Defensa, type Voces } from "@/lib/voces";
 import { Cara, useNombre } from "./Identidad";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
+import { useWallet } from "./WalletProvider";
 import { rutaDelHilo } from "@/lib/rutas";
 
 // Las voces junto a cada candidato (docs/MOMENTO_DEL_FAN.md, punto 20): las
@@ -12,27 +15,64 @@ import { rutaDelHilo } from "@/lib/rutas";
 // que dijeron. Salen de lo que cada quien publicó con su apodo, nunca de sus
 // votos (lib/voces.ts): el voto oculto sigue oculto.
 
-/** Se avisa aquí cuando alguien deja una frase nueva, para volver a leer las voces. */
-export const VOZ_NUEVA = "vr-voz-nueva";
+/** Se avisa aquí cuando la persona publica algo, para volver a leer las voces. */
+const VOZ_NUEVA = "vr-voz-nueva";
 const A_LEER = 20;
 
-/** Las voces de un tema. Sin servidor de foro, o si falla, no hay ninguna. */
-export function useVoces(galaxy: string, topic: string, activo: boolean): Record<string, Voces> {
+// La mesa del tema y la barra de abajo preguntan lo mismo: se pide una vez por minuto.
+const MINUTO = 60_000;
+const pedidos = new Map<string, { hasta: number; llega: Promise<unknown> }>();
+function unaVez<T>(ruta: string, quien: string): Promise<T> {
+  const clave = `${quien} ${ruta}`;
+  const antes = pedidos.get(clave);
+  if (antes && antes.hasta > Date.now()) return antes.llega as Promise<T>;
+  const llega = forumApi<T>(ruta);
+  pedidos.set(clave, { hasta: Date.now() + MINUTO, llega });
+  llega.catch(() => pedidos.delete(clave)); // lo que falló se vuelve a pedir
+  return llega;
+}
+
+/** La persona publicó algo en un tema. `quien`: quién avisa, si ya lo sabe y no quiere oírse. */
+export function avisarVoz(quien?: string) {
+  pedidos.clear();
+  window.dispatchEvent(new CustomEvent(VOZ_NUEVA, { detail: quien }));
+}
+/** Lo mismo, cuando se sabe el tema: comentar también es tocarlo, y es un paso de la guía de después de votar. */
+export function seComento(toque: Toque, quien?: string) {
+  anotarToque(toque);
+  if (verGuia()?.voto.topic === toque.topic) avanzarGuia("comentar");
+  avisarVoz(quien);
+}
+export function alPublicar(hacer: () => void, quien?: string): () => void {
+  const oido = (e: Event) => { if (!quien || (e as CustomEvent).detail !== quien) hacer(); };
+  window.addEventListener(VOZ_NUEVA, oido);
+  return () => window.removeEventListener(VOZ_NUEVA, oido);
+}
+
+/** Los comentarios más nuevos de un tema. null: no han llegado, o no hay servidor de foro. */
+export function useComentarios(topic: string | null, pulso?: unknown): PaginaDeComentarios | null {
   const idioma = useIdioma();
-  const [voces, setVoces] = useState<Record<string, Voces>>({});
+  const quien = useWallet().member?.address ?? ""; // con sesión, el lector dice cuáles son suyos
+  const [llego, setLlego] = useState<{ de: string; pagina: PaginaDeComentarios } | null>(null);
   useEffect(() => {
-    if (!activo) return;
+    if (!topic) return;
     let vivo = true;
     const leer = () => {
-      forumApi<PaginaDeComentarios>(`topics/${encodeURIComponent(topic)}/comments?limit=${A_LEER}&lang=${idioma}`)
-        .then((p) => { if (vivo) setVoces(p.hidden ? {} : vocesPorCandidato(p.comments)); })
+      unaVez<PaginaDeComentarios>(`topics/${encodeURIComponent(topic)}/comments?limit=${A_LEER}&lang=${idioma}`, quien)
+        .then((pagina) => { if (vivo) setLlego({ de: topic, pagina }); })
         .catch(() => undefined);
     };
     leer();
-    window.addEventListener(VOZ_NUEVA, leer);
-    return () => { vivo = false; window.removeEventListener(VOZ_NUEVA, leer); };
-  }, [galaxy, topic, activo, idioma]);
-  return voces;
+    const dejar = alPublicar(leer);
+    return () => { vivo = false; dejar(); };
+  }, [topic, idioma, quien, pulso]);
+  return llego && llego.de === topic ? llego.pagina : null; // los del tema de antes no son de este
+}
+
+/** Las voces de un tema. Sin servidor de foro, o si falla, no hay ninguna. */
+export function useVoces(topic: string, activo: boolean): Record<string, Voces> {
+  const pagina = useComentarios(activo ? topic : null);
+  return useMemo(() => (!pagina || pagina.hidden ? {} : vocesPorCandidato(pagina.comments)), [pagina]);
 }
 
 /** Las caras y la última frase de quienes hablan por un candidato. Lleva al comentario. */
@@ -52,18 +92,19 @@ export function VocesDe({ voces, nombre }: { voces: Voces | undefined; nombre: s
   );
 }
 
+const NINGUNA: Record<string, Defensa> = {};
 /** La mejor defensa de cada candidato de un tema. Con un lector anterior no hay ninguna. */
-export function useDefensas(galaxy: string, topic: string, activo: boolean): Record<string, Defensa> {
-  const [defensas, setDefensas] = useState<Record<string, Defensa>>({});
+export function useDefensas(topic: string | null, pulso?: unknown): Record<string, Defensa> {
+  const [llegaron, setLlegaron] = useState<{ de: string; defensas: Record<string, Defensa> } | null>(null);
   useEffect(() => {
-    if (!activo) return;
+    if (!topic) return;
     let vivo = true;
-    forumApi<{ defenses: Defensa[] }>(`topics/${encodeURIComponent(topic)}/defenses`)
-      .then(({ defenses }) => { if (vivo) setDefensas(Object.fromEntries(defenses.map((d) => [d.candidate, d]))); })
+    unaVez<{ defenses: Defensa[] }>(`topics/${encodeURIComponent(topic)}/defenses`, "")
+      .then(({ defenses }) => { if (vivo) setLlegaron({ de: topic, defensas: Object.fromEntries(defenses.map((d) => [d.candidate, d])) }); })
       .catch(() => undefined);
     return () => { vivo = false; };
-  }, [galaxy, topic, activo]);
-  return defensas;
+  }, [topic, pulso]);
+  return llegaron && llegaron.de === topic ? llegaron.defensas : NINGUNA;
 }
 
 /** El mensaje que más gente apoyó entre los que defienden a un candidato

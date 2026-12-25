@@ -117,6 +117,17 @@ export function cueNotes(cue: Cue): Note[] {
 }
 
 /**
+ * El sonidito de la guía de después de votar (docs/ACCESO_RAPIDO.md): dos teclas
+ * de marimba que se abren, una tercera o una cuarta. Cada paso (comentar, compartir, siguiente
+ * tema) suena un poco más arriba, como si la frase siguiera. Más bajo que la
+ * fiesta: acaba de sonar y esto solo señala.
+ */
+export function guideNotes(paso: number): Note[] {
+  const [low, high] = TERCERAS[Math.max(0, Math.min(2, Math.floor(paso))) + 2];
+  return [marimba(low, 0, 0.07, 0.22), marimba(high, 0.11, 0.08, 0.5)];
+}
+
+/**
  * La cuenta atrás de un tema que se despide (docs/PORTADA.md): un golpe
  * por cada paso y, en el último, una nota más alta con una palmada.
  */
@@ -470,6 +481,11 @@ export function thunder(times: readonly number[]) {
 /** Un sonido corto de la interfaz, si los dos ajustes están encendidos. */
 export function cue(name: Cue) {
   if (soundEnabled() && uiSoundEnabled()) sound(name, () => cueNotes(name));
+}
+
+/** La guía señala un paso (0, 1 o 2): es un sonido de la interfaz, con sus dos ajustes. */
+export function guideStep(paso: number) {
+  if (soundEnabled() && uiSoundEnabled()) play(guideNotes(paso));
 }
 
 /** Un paso de la cuenta atrás de un tema que se despide, si el sonido está encendido. */
