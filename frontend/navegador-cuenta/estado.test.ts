@@ -313,7 +313,8 @@ test("Trove enseña el arte escrito en cada voto, a quien lo lleva", async () =>
     assert.match(texto, /I voted for /);
     assert.match(texto, /voteRanking\.app {2}season 1 {2}2026-12-25/);
     // Las 38 letras de ancho caben en un celular angosto sin moverse de lado.
-    assert.ok(await dibujo.evaluate((e) => e.scrollWidth <= e.clientWidth), "el dibujo se sale de lado");
+    const mide = await dibujo.evaluate((e) => ({ texto: e.scrollWidth, hueco: e.clientWidth, letra: parseFloat(getComputedStyle(e).fontSize) }));
+    assert.ok(mide.texto <= mide.hueco && mide.letra >= 8, `el dibujo no cabe o queda muy chico: ${JSON.stringify(mide)}`);
     await dibujo.evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 150));
     await captura(pagina, "7-arte-del-voto-celular");
     await cumple(pagina, "main", "el arte del voto");
