@@ -2,6 +2,7 @@
 
     python herramientas/arte/arma.py            # todas las piezas (tarda varios minutos)
     python herramientas/arte/arma.py go octopus # solo esos candidatos, y las enseña sin guardar
+    python herramientas/arte/arma.py --guardar go octopus   # rehace solo esas y las cambia en el archivo
 
 Cada pieza es texto ASCII de 38 letras de ancho: la frase "I voted for ...", el título del tema, banderines,
 el retrato del candidato a la medida del espacio que deja ese voto y su lema del catálogo. El servidor le
@@ -11,12 +12,14 @@ Qué reglas sigue y por qué: docs/ARTE_DEL_VOTO.md.
 import glob, json, re, sys, textwrap
 from taller2 import *
 from marco import marco
+from a_mano import A_MANO
 
 TOPE = 1024                 # la red rechaza un pago cuyas notas pasen de aquí
 TIPO_VOTO = "voteRanking/v2"; TIPO_ARTE = "voteRanking/art/v1"
 SELLO = 38                  # el renglón del sello, que pone el servidor
 R_MAX, R_MIN = 22, 12
-OVR = {}                    # ajustes a mano por candidato: {'slug': dict(K=5, fondo=(r, g, b))}
+# Ajustes a mano por candidato: cuántas manchas de color se separan (K) o cuál es el fondo.
+OVR = {'hanging-gardens-of-babylon': dict(K=4)}   # con menos manchas, las terrazas salen enteras
 FUNDACION = REPO + '/indexer/voteranking_indexer/fundacion/'
 SALIDA = REPO + '/indexer/voteranking_indexer/arte_del_voto.json'
 
@@ -50,10 +53,12 @@ def lema_lineas(lema):
 
 _dib, _cache = {}, {}
 def retrato_de(slug, nombre, filas, puntos=False):
-    if slug not in _dib:
-        o = OVR.get(slug, {}); _dib[slug] = Dibujo(slug, nombre, K=o.get('K', 6), fondo=o.get('fondo'))
     k = (slug, filas, puntos)
+    if k not in _cache and slug in A_MANO:
+        _cache[k] = A_MANO[slug](filas, letras_de(nombre))
     if k not in _cache:
+        if slug not in _dib:
+            o = OVR.get(slug, {}); _dib[slug] = Dibujo(slug, nombre, K=o.get('K', 6), fondo=o.get('fondo'))
         r = _dib[slug].retrato(filas, puntos=puntos)
         while r and not r[0].strip(): r = r[1:]
         while r and not r[-1].strip(): r = r[:-1]
@@ -89,7 +94,7 @@ def arma(t, c, nombre, titulo, lema=''):
     mejor = None; primero = None
     for filas in range(R_MAX, R_MIN - 1, -1):
         if primero is not None and filas < primero - 5: break
-        for puntos in (False, True):
+        for puntos in ((False,) if c in A_MANO else (False, True)):
             r = retrato_de(c, nombre, filas, puntos)
             for con_l in ((True, False) if lem else (False,)):
                 for g in (2, 1, 0):
@@ -106,7 +111,7 @@ def arma(t, c, nombre, titulo, lema=''):
 
 if __name__ == '__main__':
     pares, nombres, titulos, lemas = catalogo()
-    solo = sys.argv[1:]; piezas = {}
+    guardar = '--guardar' in sys.argv; solo = [a for a in sys.argv[1:] if a != '--guardar']; piezas = {}
     for n, (t, c) in enumerate(pares):
         if solo and c not in solo: continue
         piezas[t + '/' + c] = arma(t, c, nombres[c], titulos[t], lemas.get(c, ''))
@@ -116,6 +121,10 @@ if __name__ == '__main__':
         L = v.split('\n')
         assert all(x == x.rstrip() and len(x) <= COLS for x in L) and L[0].strip() and L[-1].strip(), k
         assert all(32 <= ord(ch) < 127 for x in L for ch in x), k
+    if solo and guardar:
+        hecho = json.load(open(SALIDA)); hecho['pieces'].update(piezas); hecho['pieces'] = dict(sorted(hecho['pieces'].items()))
+        json.dump(hecho, open(SALIDA, 'w'), ensure_ascii=True, indent=0)
+        print('cambiadas en el archivo:', ', '.join(piezas))
     if not solo:
         hecho = {"v": 1, "width": COLS,
                  "about": "The art written with each vote (docs/ARTE_DEL_VOTO.md). Made by herramientas/arte from the site's own drawings and catalog texts. Key: topic/candidate.",
