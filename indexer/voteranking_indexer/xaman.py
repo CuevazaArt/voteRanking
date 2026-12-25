@@ -8,6 +8,8 @@ firmando todo en su Xaman: este servidor nunca puede firmar por ella.
 
 Qué se puede pedir, y nada más:
 - entrar (`SignIn`, que nunca toca la cadena);
+- entrar y votar con una sola firma (`start_vote_sign_in`): el voto sin precio de
+  quien todavía no ha entrado;
 - un pago a la cuenta del proyecto con la nota de un voto o de un apoyo;
 - publicar la huella de una lista, si quien pide es del equipo.
 El navegador dice qué quiere, no la transacción: el destino, la nota y la red
@@ -34,7 +36,7 @@ import secrets
 from datetime import datetime
 from typing import Any, Callable, Literal
 
-from . import auth, firma
+from . import account, auth, firma
 from .forum import Forum, ForumError
 from .memo import MEMO_TYPE_SUPPORT, VoteMemo, build_memo, is_slug, to_hex
 from .receipts import XAMAN_NETWORKS
@@ -104,7 +106,8 @@ class XamanApi:
 class WalletRequests:
     """Pide firmas a nombre de voteRanking y dice en qué van."""
 
-    def __init__(self, forum: Forum, api: Any | None, *, secret: str = "", translations: Translations | None = None) -> None:
+    def __init__(self, forum: Forum, api: Any | None, *, secret: str = "", translations: Translations | None = None,
+                 vote_sign_in: bool = True) -> None:
         self.forum = forum
         self.translations = translations
         self.api = api
@@ -112,6 +115,8 @@ class WalletRequests:
         # Solo hay solicitudes en las redes de prueba (receipts.py).
         self.network = XAMAN_NETWORKS.get(forum.chain)
         self.enabled = api is not None and self.network is not None
+        # Entrar y votar con una sola firma. Se apaga con VR_VOTAR_AL_ENTRAR=0.
+        self.vote_sign_in = self.enabled and vote_sign_in and bool(forum.project_account)
 
     # ---- De quién es cada solicitud ----
 
@@ -121,6 +126,11 @@ class WalletRequests:
     def _entry(self, nonce: str) -> str:
         """El sello de una entrada. Xaman admite 40 letras y no repite ninguno."""
         return "e" + self._seal("entrar", nonce)[:39]
+
+    def _vote_entry(self, nonce: str, age: str) -> str:
+        """El sello de una entrada que además vota. Lleva dentro el rango de edad que se
+        contestó antes de firmar: así no hay que guardarlo, y a Xaman no le dice nada."""
+        return "v" + self._seal("entrar y votar", nonce, age)[:39]
 
     def _own(self, address: str, salt: str | None = None) -> str:
         """El sello de un pago de esta wallet."""
@@ -206,19 +216,52 @@ class WalletRequests:
                             host=host, path=path, instruction=firma.sign_in(site, clean_lang(lang)))
         return {**made, "nonce": ticket["nonce"]}
 
-    def _sign_in_request(self, nonce: str, uuid: str) -> dict:
-        seen = self._look(uuid)
-        given = str((seen.get("custom_meta") or {}).get("identifier") or "")
-        if not hmac.compare_digest(given.encode(), self._entry(nonce).encode()) \
-                or (seen.get("payload") or {}).get("tx_type") != "SignIn":
-            raise ForumError(404, "no_request", "That request doesn't exist")
-        return seen
+    def start_vote_sign_in(self, topic: str, candidate: str, years: int, *, host: str | None = None,
+                           path: str | None = None, lang: str | None = None, now: datetime | None = None) -> dict:
+        """Entrar y votar con la misma firma: el pago del voto sin precio, sin decir de
+        qué wallet, atado al número de este navegador. Quien lo firma entra y vota.
 
-    def check_sign_in(self, nonce: str, uuid: str, now: datetime | None = None) -> dict:
-        """Cómo va la entrada. Si ya se firmó, abre la sesión, una sola vez."""
-        seen = self._sign_in_request(nonce, uuid)
+        La edad se contesta antes, porque después de firmar el voto ya va en camino. Con
+        menos de 13 no se pide nada ni queda anotado: contesta sin cuenta, como `set_age`."""
+        self._on()
+        if not self.vote_sign_in:
+            raise ForumError(404, "single_off", "Voting and signing in with one signature isn't set up on this server")
+        if not 1 <= years <= account.MAX_AGE:
+            raise ForumError(422, "bad_age", "Write your age in years, using numbers")
+        age = account.age_range(years)
+        if age is None:
+            return {"member": None}
+        said = self._names(topic, candidate, clean_lang(lang)) if is_slug(topic) and is_slug(candidate) else None
+        if said is None:
+            raise ForumError(404, "not_found", "That topic or candidate doesn't exist")
+        ticket = self.forum.new_sign_in_nonce(now)
+        site = auth.site_for(host, self.forum.sites)
+        # Vive lo que una entrada, no lo que un voto: también abre la sesión.
+        made = self._create(self._vote_payment(topic, candidate, FREE_DROPS), self._vote_entry(ticket["nonce"], age),
+                            minutes=SIGN_IN_MINUTES, host=host, path=path,
+                            instruction=firma.vote_sign_in(site, drops=FREE_DROPS, lang=clean_lang(lang), **said))
+        return {**made, "nonce": ticket["nonce"]}
+
+    def _sign_in_request(self, nonce: str, uuid: str) -> tuple[dict, str | None]:
+        """La solicitud de entrar que pidió quien tiene el número, y el rango de edad si
+        además vota. Cada sello vale para lo suyo: un voto no pasa por una entrada."""
+        seen = self._look(uuid)
+        given = str((seen.get("custom_meta") or {}).get("identifier") or "").encode()
+        kind = (seen.get("payload") or {}).get("tx_type")
+        if kind == "SignIn" and hmac.compare_digest(given, self._entry(nonce).encode()):
+            return seen, None
+        if kind == "Payment":
+            for age in account.AGE_RANGES:
+                if hmac.compare_digest(given, self._vote_entry(nonce, age).encode()):
+                    return seen, age
+        raise ForumError(404, "no_request", "That request doesn't exist")
+
+    def check_sign_in(self, nonce: str, uuid: str, now: datetime | None = None, *, look_only: bool = False) -> dict:
+        """Cómo va la entrada. Si ya se firmó, abre la sesión, una sola vez. Con `look_only`
+        solo dice cómo va."""
+        seen, age = self._sign_in_request(nonce, uuid)
         state = self._state(seen)
-        if not state["meta"]["signed"]:
+        if look_only or not state["meta"]["signed"]:
             return state
         response = seen.get("response") or {}
         node = response.get("environment_nodetype")
@@ -228,7 +271,15 @@ class WalletRequests:
         address = response.get("account")
         if not isinstance(address, str) or not address:
             raise ForumError(401, "bad_receipt", "Xaman didn't say which account signed")
-        session = self.forum.open_signed(nonce, address, hashlib.sha256(f"xaman:{uuid}".encode()).hexdigest(), now)
+        proof = hashlib.sha256(f"xaman:{uuid}".encode()).hexdigest()
+        try:
+            session = self.forum.open_signed(nonce, address, proof, now, voting=age)
+        except ForumError as exc:
+            # Si además votó, su voto ya va en camino aunque la sesión no se abra: se
+            # dicen las dos cosas. Lo pasajero se vuelve a preguntar.
+            if age is None or exc.status == 503:
+                raise
+            return {**state, "address": address, "refused": {"error": exc.code, "detail": exc.message}}
         push = (seen.get("application") or {}).get("issued_user_token")
         return {**state, **session, "push": push if isinstance(push, str) and _UUID.fullmatch(push) else None}
 
@@ -256,37 +307,45 @@ class WalletRequests:
         else:
             if not FREE_DROPS <= amount <= MAX_DROPS:
                 raise ForumError(422, "bad_amount", "That amount isn't valid")
-            if kind == "vote":
-                if not (is_slug(topic) and is_slug(candidate)):
-                    raise ForumError(404, "not_found", "That topic or candidate doesn't exist")
-                memo = build_memo(VoteMemo(topic, candidate, move))
-            else:
-                memo = {"Memo": {"MemoType": to_hex(MEMO_TYPE_SUPPORT), "MemoData": to_hex("{}")}}
+            if kind == "vote" and not (is_slug(topic) and is_slug(candidate)):
+                raise ForumError(404, "not_found", "That topic or candidate doesn't exist")
             if kind == "support" or amount > FREE_DROPS:
                 self.forum.payment_permit(member, address)  # 18 años para pagar
-            tx = {"TransactionType": "Payment", "Destination": project, "Amount": str(amount), "Memos": [memo]}
             if kind == "vote":
-                tx["LastLedgerSequence"] = LEDGERS_TO_ENTER
+                tx = self._vote_payment(topic, candidate, amount, move)
                 reading = self._reading(topic, candidate, "boost" if amount > FREE_DROPS else "move" if move else "vote", amount, lang)
             else:
+                memo = {"Memo": {"MemoType": to_hex(MEMO_TYPE_SUPPORT), "MemoData": to_hex("{}")}}
+                tx = {"TransactionType": "Payment", "Destination": project, "Amount": str(amount), "Memos": [memo]}
                 reading = firma.reading("support", drops=amount, lang=lang)
         return self._create(tx, self._own(address), minutes=PAYMENT_MINUTES, host=host, path=path, push=push,
                             instruction=reading)
 
+    def _vote_payment(self, topic: str, candidate: str, amount: int, move: bool = False) -> dict:
+        """El pago de un voto, igual para quien ya entró y para quien entra votando. No dice
+        de qué wallet es: la pone quien firma. Aquí van sus notas (memo.py)."""
+        return {"TransactionType": "Payment", "Destination": self.forum.project_account, "Amount": str(amount),
+                "Memos": [build_memo(VoteMemo(topic, candidate, move))], "LastLedgerSequence": LEDGERS_TO_ENTER}
+
+    def _names(self, topic: str, candidate: str, lang: str | None) -> dict | None:
+        """Cómo se llaman el candidato (`name`) y el tema (`topic`) en ese idioma."""
+        with self.forum.pool.connection() as conn:
+            row = conn.execute(
+                "SELECT t.title, n.name FROM topics t JOIN topic_candidates c ON c.topic_id = t.id "
+                "JOIN nodes n ON n.id = c.node_id WHERE t.slug = %s AND n.slug = %s", (topic, candidate)).fetchone()
+        if row is None:
+            return None
+        said = self.translations.localize(dict(row), lang) if self.translations else row
+        return {"name": said["name"], "topic": said["title"]}
+
     def _reading(self, topic: str, candidate: str, kind: str, drops: int, lang: str | None) -> str | None:
         """Lo que se lee al firmar un voto. Es una ayuda: si no se puede armar, el voto se pide igual."""
         try:
-            with self.forum.pool.connection() as conn:
-                row = conn.execute(
-                    "SELECT t.title, n.name FROM topics t JOIN topic_candidates c ON c.topic_id = t.id "
-                    "JOIN nodes n ON n.id = c.node_id WHERE t.slug = %s AND n.slug = %s", (topic, candidate)).fetchone()
-            if row is None:
-                return None
-            said = self.translations.localize(dict(row), lang) if self.translations else row
+            said = self._names(topic, candidate, lang)
         except Exception:
             log.warning("No se pudo armar el texto de una firma", exc_info=True)
             return None
-        return firma.reading(kind, drops=drops, lang=lang, name=said["name"], topic=said["title"])
+        return said and firma.reading(kind, drops=drops, lang=lang, **said)
 
     def _own_request(self, member: dict | None, uuid: str) -> dict:
         """La solicitud, si la pidió esta wallet. A los demás no se les dice ni que existe."""

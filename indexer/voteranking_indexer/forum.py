@@ -318,9 +318,13 @@ class Forum:
             raise ForumError(exc.status, exc.code, str(exc)) from exc
         return self.open_signed(nonce, proven.address, proven.proof_hash, now)
 
-    def open_signed(self, nonce: str, address: str, proof_hash: str, now: datetime | None = None) -> dict:
+    def open_signed(self, nonce: str, address: str, proof_hash: str, now: datetime | None = None, *,
+                    voting: str | None = None) -> dict:
         """Abre la sesión de quien ya se comprobó que firmó. El número y la firma
-        sirven una sola vez."""
+        sirven una sola vez.
+
+        `voting`: entró votando con esa misma firma (xaman.py), y es el rango de edad que
+        contestó antes. Solo se guarda si la cuenta no tenía uno: `first_time` lo dice."""
         now = _now(now)
         gone = ForumError(401, "bad_challenge", "The challenge expired or was already used. Try again.")
         self._check_account(address)
@@ -334,7 +338,24 @@ class Forum:
                 raise gone from exc
             if used is None:
                 raise gone
-            return self._open_session(conn, address, "receipt", now)
+            if voting is None:
+                return self._open_session(conn, address, "receipt", now)
+            if self._is_team(conn, address):
+                raise ForumError(403, "team_sign_in", "Your vote is on its way. Team accounts sign in separately, "
+                                                      "with Connect.")
+            out = self._open_session(conn, address, "receipt", now)
+            if out["member"]["age"] is None:
+                conn.execute("UPDATE forum_members SET age_range = %s, age_set_at = %s WHERE chain = %s AND address = %s",
+                             (voting, now, self.chain, address))
+                out["member"]["age"], out["first_time"] = voting, True
+            return out
+
+    def _is_team(self, conn: Connection, address: str) -> bool:
+        """¿Esta wallet modera? Su sesión no se abre con la firma de un voto: un enlace para
+        votar se aprueba con menos cuidado que uno para entrar."""
+        return address in self.admin_wallets or conn.execute(
+            "SELECT 1 FROM forum_members WHERE chain = %s AND address = %s AND role IN ('moderator', 'admin')",
+            (self.chain, address)).fetchone() is not None
 
     def verify(self, nonce: str, signed_blob: str, now: datetime | None = None, host: str | None = None) -> dict:
         """Revisa el reto firmado y abre una sesión, solo en el sitio que nombra."""
