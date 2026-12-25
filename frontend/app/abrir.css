@@ -3,7 +3,7 @@
 a:has(> .en-camino) { opacity: 0.75; cursor: progress; animation: en-camino 0.7s ease-in-out infinite alternate; }
 @keyframes en-camino { to { opacity: 0.45; } }
 
-/* Debajo de la tira del voto en curso, de los menús y de las hojas; encima de lo demás. */
+/* Debajo de la barra, de los menús y de las hojas; encima de lo demás. */
 .silueta {
   position: fixed; z-index: 20; inset: 0; overflow: hidden; background: var(--bg); cursor: progress;
   animation: silueta-entra 0.16s ease-out;

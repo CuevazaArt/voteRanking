@@ -7,6 +7,7 @@ import { temaCorto } from "@/lib/ultimo";
 import Chispa from "./Chispa";
 import CompartirYForo from "./CompartirYForo";
 import { useTextos } from "./Idioma";
+import { useAdelantarVoto } from "./useAdelantarVoto";
 
 /**
  * Lo que sigue después de votar (docs/ACCESO_RAPIDO.md): decir por qué, compartir
@@ -31,6 +32,11 @@ export default function LoQueSigue({ topic, nombre, destino, texto, alComentar, 
   const [siguiente, setSiguiente] = useState<Destino | null>(null);
   useEffect(() => { if (mia?.siguiente) setSiguiente(mia.siguiente); }, [mia?.siguiente]);
 
+  // El siguiente tema se deja listo cuando se señala, y otra vez al acercarse el dedo.
+  const adelantar = useAdelantarVoto(siguiente?.topic);
+  const tocaElSiguiente = toca("siguiente");
+  useEffect(() => { if (tocaElSiguiente && siguiente) adelantar(); }, [tocaElSiguiente, siguiente, adelantar]);
+
   const porQue = t.jurado.diPorQue(nombre);
   const otro = siguiente && t.sigue.siguiente(temaCorto(siguiente.title));
   const paso = !mia || mia.quieta ? "" : mia.paso === "comentar" ? porQue : mia.paso === "compartir" ? t.sigue.compartelo : otro;
@@ -44,13 +50,14 @@ export default function LoQueSigue({ topic, nombre, destino, texto, alComentar, 
       <CompartirYForo topic={topic} destino={destino} sobre={nombre} texto={texto} alSalir={alSalir}
                       toca={toca("compartir")} alCompartir={() => avanzarGuia("compartir")} />
       {siguiente && otro && (
-        <button type="button" className={toca("siguiente") ? "destello" : "secondary"}
+        <button type="button" className={tocaElSiguiente ? "destello" : "secondary"}
+                onPointerEnter={adelantar} onTouchStart={adelantar} onFocus={adelantar}
                 onClick={() => {
                   avanzarGuia("siguiente");
                   alSalir();
                   abrirHoja({ cual: "voto", topic: siguiente.topic });
                 }}>
-          {toca("siguiente") && <Chispa />}{otro}
+          {tocaElSiguiente && <Chispa />}{otro}
         </button>
       )}
       <p role="status" className="sr-only">{paso ? `${t.siguientePaso}: ${paso}` : ""}</p>

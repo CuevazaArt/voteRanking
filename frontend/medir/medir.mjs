@@ -16,6 +16,7 @@ function contesta(camino) {
   const [, raiz, t, que] = camino.split("/");
   if (raiz === "config") return { project_account: PROYECTO, cost_unit_drops: 1000, move_cooldown_seconds: 604800, chains: ["xrpl-testnet"], paradigm: { max_paid_votes: 10 } };
   if (raiz === "trends") return { days: 7, topics: [] };
+  if (camino === "/topics") return versiones.flatMap(([v]) => [...Array(8)].map((_, i) => `w${i}${v}-1`)).map((x) => ({ galaxy: "wizards", topic: x, title: titulo(x), votes: 5, season: 1 }));
   if (raiz !== "topics" || !t) return null;
   if (!que) return filas;
   if (que === "history") return { season: 1, changes: [] };
@@ -92,7 +93,7 @@ for (const [v, carpeta] of versiones) {
   for (;;) { try { if ((await fetch(`${sitio}/en/privacy`)).ok) break; } catch {} await pausa(300); }
   sitios.push([v, sitio, s]);
 }
-const VUELTAS = 10;
+const VUELTAS = 8;
 for (let i = 0; i < VUELTAS; i++) {
   for (const [v, sitio] of i % 2 ? sitios : [...sitios].reverse()) {
     try {
@@ -120,7 +121,19 @@ for (let i = 0; i < VUELTAS; i++) {
       await p.evaluate(() => window.dispatchEvent(new Event("focus")));
       await hoja.getByRole("heading", { name: "Vote confirmed!" }).waitFor();
       anota(v, "4 volver firmado (ya contado) a Voto confirmado", Date.now() - t1);
-      await pausa(7000); // la fiesta
+      await pausa(6000); // la fiesta
+      if (i % 2) {
+        const h = await p.evaluate(() => new Promise((listo) => {
+          const b = [...document.querySelectorAll("dialog[open] .sigue button")].find((x) => /^\s*Next:/.test(x.textContent));
+          if (!b) return listo(null);
+          const t0 = performance.now();
+          const mira = () => (document.querySelector(".elegir-candidato") ? requestAnimationFrame(() => listo(performance.now() - t0)) : performance.now() - t0 > 20000 ? listo(null) : requestAnimationFrame(mira));
+          b.click(); mira();
+        }));
+        anota(v, "7 tras votar, de Siguiente tema a la hoja para votar", h);
+        await x.unrouteAll({ behavior: "ignoreErrors" }); await x.close();
+        continue;
+      }
       const s = await toque(p, `.next-card[href="/en/topic/${c}"]`, titulo(c));
       anota(v, "5 tras votar, del toque a la primera señal", s.senal);
       anota(v, "6 tras votar, del toque al siguiente tema", s.pagina);
