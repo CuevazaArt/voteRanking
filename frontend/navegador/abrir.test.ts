@@ -11,8 +11,8 @@ import { chromium, type Browser, type Page } from "playwright";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
-const PUERTO = 3297;
-const LECTOR = 3298;
+const PUERTO = 3307;
+const LECTOR = 3308;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
 const CAPTURAS = process.env.CAPTURAS;
 const pausa = (ms: number) => new Promise((listo) => setTimeout(listo, ms));
