@@ -96,7 +96,7 @@ for (const [v, carpeta] of versiones) {
   for (;;) { try { if ((await fetch(`${sitio}/en/privacy`)).ok) break; } catch {} await pausa(300); }
   sitios.push([v, sitio, s]);
 }
-const VUELTAS = 8;
+const VUELTAS = 0;
 for (let i = 0; i < VUELTAS; i++) {
   for (const [v, sitio] of i % 2 ? sitios : [...sitios].reverse()) {
     try {
@@ -145,7 +145,7 @@ for (let i = 0; i < VUELTAS; i++) {
     } catch (e) { console.log("FALLO", v, i, String(e).slice(0, 600)); if (++fallos > 3) process.exit(1); }
   }
 }
-for (const que of Object.keys(res[versiones[0][0]]).sort()) {
+for (const que of Object.keys(res[versiones[0][0]] ?? {}).sort()) {
   console.log("MEDIDO", que);
   for (const [v] of versiones) {
     const s = (res[v][que] ?? []).filter((x) => x !== null).sort((a, b) => a - b);

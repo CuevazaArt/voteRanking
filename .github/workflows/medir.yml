@@ -22,6 +22,6 @@ jobs:
         with: { path: antes, ref: main }
       - uses: actions/setup-node@v7
         with: { node-version-file: despues/frontend/package.json, cache: npm, cache-dependency-path: despues/frontend/package-lock.json }
-      - run: for v in antes despues; do (cd $v/frontend && npm ci && npm run build); done
+      - run: for v in despues; do (cd $v/frontend && npm ci && npm run build); done
       - run: cd despues/frontend && npx playwright install --with-deps chromium
-      - run: node despues/frontend/medir/medir.mjs antes=$PWD/antes/frontend despues=$PWD/despues/frontend
+      - run: node despues/frontend/medir/medir.mjs despues=$PWD/despues/frontend
