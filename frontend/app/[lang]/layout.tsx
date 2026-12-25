@@ -16,6 +16,7 @@ import type { ReactNode } from "react";
 import Ambiente from "@/components/Ambiente";
 import BarraRapida from "@/components/BarraRapida";
 import { AccountChip } from "@/components/Cuenta";
+import EnlaceATrove from "@/components/EnlaceATrove";
 import { Enlace } from "@/components/Idioma";
 import IdiomaProvider from "@/components/idiomas";
 import Indicativos from "@/components/Indicativos";
@@ -30,7 +31,7 @@ import { GUION_DE_DISFRAZ } from "@/lib/disfraces";
 import { ICONOS } from "@/lib/iconos";
 import { alternativas, CODIGOS, esIdioma, textos } from "@/lib/i18n";
 import { RUTAS_LEGALES, textosLegales } from "@/lib/legales";
-import { MIS_VOTOS, MISIONES } from "@/lib/rutas";
+import { MISIONES, TROVE } from "@/lib/rutas";
 import { VERBENA } from "@/lib/verbena";
 
 // Las dos letras de la identidad (docs/IDENTIDAD.md), con licencia libre (OFL).
@@ -118,6 +119,7 @@ export default async function RootLayout({ children, params }: Props) {
               <span aria-hidden="true">♥</span> {t.apoyo.boton}
             </Enlace>
             <SelectorDeIdioma />
+            <EnlaceATrove />
             <AccountChip />
             <Ambiente />
           </div>
@@ -130,7 +132,7 @@ export default async function RootLayout({ children, params }: Props) {
           </p>
           <p>{t.pie.marcas}</p>
           <p>
-            <Enlace href={MIS_VOTOS}>{t.permanencia.misVotos.enlace}</Enlace>
+            <Enlace href={TROVE}>{t.trove.nombre}</Enlace>
             {" · "}
             <Enlace href={MISIONES}>{t.misiones.enlace}</Enlace>
             {" · "}

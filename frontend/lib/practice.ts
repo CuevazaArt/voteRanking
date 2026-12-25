@@ -23,7 +23,7 @@ export function readPractice(galaxy: string, topic: string, season: number | nul
   return saved && saved.season === season && Array.isArray(saved.votes) ? saved.votes : [];
 }
 
-/** Todos los temas con votos de práctica guardados, para la página "Mis votos". */
+/** Todos los temas con votos de práctica guardados, para Trove. */
 export function allPractice(): { galaxy: string; topic: string; season: number | null; votes: PracticeVote[] }[] {
   return Object.entries(readAll()).flatMap(([key, saved]) => {
     const cut = key.indexOf("/");

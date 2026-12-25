@@ -9,7 +9,7 @@ Pedido de Juan (24 de diciembre de 2026): "considero que misiones deberia estar 
 | Pregunta | Lo que eligió |
 | --- | --- |
 | Forma | Barra compacta de un renglón |
-| Su página en la barra | Con su avatar, que abre Mis votos |
+| Su página en la barra | Con su avatar, que abre Mis votos (hoy Trove) |
 | Misiones dentro de Mis votos | Pestañas: Votos, Misiones y Trofeos |
 | Dónde se recuerda lo último que tocó (arquitectura) | Solo en el navegador |
 | Qué cuenta como tocar | Todo: abrir un tema, tocar a un candidato, votar o comentar. Gana lo más reciente |
@@ -18,7 +18,7 @@ Pedido de Juan (24 de diciembre de 2026): "considero que misiones deberia estar 
 | La dirección de Misiones | Lleva a su pestaña, para siempre |
 | La guía después de votar | Comentar, compartir, siguiente tema |
 
-La cabecera del celular no cambió.
+La cabecera del celular no cambió, y sigue sin cambiar con Trove (15 de diciembre de 2026: "Déjala así").
 
 ## La mitad del voto
 
@@ -64,17 +64,35 @@ Al confirmarse el voto, y cuando acaba la fiesta, un destello señala **un solo 
 - El voto sin costo es uno por tema, así que votar otra vez es en otro tema: primero los cercanos y luego el que más se mueve.
 - Se termina al ir al siguiente tema, al irse a otro o al salir de la cuenta. Vive en la memoria de la página: no se guarda.
 
-## Mis votos, la página de cada quien
+## Trove, la página de cada quien
 
-Arriba, el avatar y el apodo. Debajo, tres pestañas con su propia dirección:
+Nació como "Mis votos". Juan le puso nombre el 24 de diciembre de 2026, tras ver varias opciones: "usa de momento Trove es original y poco usado, en segundo lugar si Loot, pero me gusta mas Trove... ojala ascienda bien en otros idiomas, dejalo Trove". Es un nombre propio y va igual en los seis idiomas ([GLOSARIO.md](GLOSARIO.md)). Lo que guarda, en sus palabras: "sus logros trofeos e historial de votos y acceso a sus comentarios y respuestas en el foro JuryRoom".
+
+**Su signo es un cofre** (`components/Cofre.tsx`), con el mismo trazo que los dibujos de la barra. La tapa se levanta al pasar por su botón y se queda abierta dentro de Trove. Se llega desde:
+
+- la barra, en el celular y en la computadora: el avatar con el cofre chico y el nombre debajo;
+- la cabecera, solo desde 900 px de ancho, donde cabe sin sumarle un renglón en ningún idioma: un botón con el cofre y el nombre ("la seccion mi voto deberia estar en el encabezado de la app");
+- la hoja de la cuenta, el pie, la mesa del tema, la hoja del voto y la página de ayuda.
+
+Arriba de la página van el avatar, el nombre y el apodo. Debajo, cuatro pestañas con su propia dirección, de dos en dos en un celular:
 
 | Pestaña | Dirección | Qué hay |
 | --- | --- | --- |
-| Votos | `/my-votes` | Dónde están sus votos, cuánto le falta y un botón para votar en el siguiente ([PERMANENCIA.md](PERMANENCIA.md)) |
-| Misiones | `/my-votes/missions` | La estantería, los caminos y las reglas ([MISIONES.md](MISIONES.md)) |
-| Trofeos | `/my-votes/trophies` | Los sellos de temporada, los de sus temas y su lugar en el Ranking de fans |
+| Votos | `/trove` | Dónde están sus votos, cuánto le falta y un botón para votar en el siguiente ([PERMANENCIA.md](PERMANENCIA.md)) |
+| Misiones | `/trove/missions` | La estantería, los caminos y las reglas ([MISIONES.md](MISIONES.md)) |
+| Trofeos | `/trove/trophies` | Los sellos de temporada, los de sus temas y su lugar en el Ranking de fans |
+| Comentarios | `/trove/comments` | Lo que le contestaron y lo que dijo en la Sala del jurado, con el enlace a su lugar en cada conversación |
 
-`/missions` redirige para siempre a su pestaña (`next.config.mjs`).
+`/my-votes`, sus pestañas, `/mis-votos` y `/missions` redirigen para siempre a la suya (`next.config.mjs`).
+
+### La pestaña de comentarios
+
+- **Lo que le contestaron** es lo mismo que enseña la barra ([FORO_Y_CICLO.md](FORO_Y_CICLO.md), sección 12): lo de los últimos días, visto o no. Lo que falta por ver va marcado, y darlo por visto en un lado lo quita del otro.
+- **Lo que dijo** se junta en el navegador (`lib/misComentarios.ts`), porque el lector no entrega una lista de lo que escribió una persona: dice qué conversaciones hay y, en cada una, cuáles mensajes son de quien pregunta. Al abrir la pestaña se piden la lista y seis conversaciones, primero las que empezó y luego las más activas. Si no aparece nada suyo se leen otras seis; después, un botón sigue con las demás. Las otras páginas no piden nada de esto.
+- Los comentarios de un tema archivado no salen: el lector no los pone en la lista.
+- Es de su dueño: sin entrar, la página solo invita a entrar.
+
+**Propuesta sin construir:** una ruta del lector que entregue lo que escribió quien pregunta, de una vez. Con ella la pestaña haría una sola petición y el botón de seguir buscando sobraría.
 
 ## Accesibilidad
 
@@ -89,8 +107,8 @@ Arriba, el avatar y el apodo. Debajo, tres pestañas con su propia dirección:
 - `frontend/lib/ultimo.ts`, `barra.ts`, `guiaDelVoto.ts`, `mesa.ts`: las reglas, sin React y con pruebas. `hojaDeLaBarra.ts` dice qué hoja está abierta.
 - `frontend/components/BarraRapida.tsx` y las hojas que abre: `VotoRapido.tsx`, `HojaDelJurado.tsx`, `HojaDelRecorrido.tsx`, `PasoCompartir.tsx`. No viajan con la página: llegan al acercarse a la barra.
 - `frontend/components/LoQueSigue.tsx`: los tres pasos en la hoja del voto. `useVotar.ts`: lo que la página del tema y la barra comparten para votar.
-- `frontend/components/MiPagina.tsx`, `Trofeos.tsx`; `frontend/app/barra.css`.
-- Pruebas: `lib/barraRapida.test.ts` recorre la barra entera en una página simulada; `navegador/barra.test.ts`, en Chromium, con accesibilidad y capturas; `navegador-cuenta/atasco.test.ts`, con un voto firmado.
+- Trove: `frontend/components/MiPagina.tsx`, `EnlaceATrove.tsx`, `Cofre.tsx`, `MisComentarios.tsx`, `Trofeos.tsx`; `frontend/lib/misComentarios.ts`; `frontend/app/barra.css`.
+- Pruebas: `lib/barraRapida.test.ts` recorre la barra entera en una página simulada; `navegador/barra.test.ts`, en Chromium, con accesibilidad y capturas; `navegador/trove.test.ts` y `lib/misComentarios.test.ts`, Trove; `navegador-cuenta/atasco.test.ts`, con un voto firmado.
 
 ## Provisional: propuestas que Juan vio en la muestra y no decidió una por una
 

@@ -8,7 +8,7 @@ type Params = Promise<{ lang: string }>;
 export async function generateMetadata({ params }: { params: Params }) {
   const { lang } = await params;
   const t = textos(lang).misiones.trofeos;
-  // Sin wallet no dice nada propio, como "Mis votos": no hace falta que salga en los buscadores.
+  // Sin wallet no dice nada propio, como sus votos: no hace falta que salga en los buscadores.
   return {
     title: t.titulo, description: t.descripcion, alternates: { languages: alternativas(TROFEOS) }, robots: { index: false },
   };

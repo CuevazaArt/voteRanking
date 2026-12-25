@@ -1433,7 +1433,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 }
 .adios-cierre { grid-area: cierre; align-self: start; color: var(--muted); }
 
-/* ---- Permanencia: rivalidad, siguiente ranking, conversación y "Mis votos" (docs/PERMANENCIA.md) ---- */
+/* ---- Permanencia: rivalidad, siguiente ranking, conversación y los votos de cada quien (docs/PERMANENCIA.md) ---- */
 
 /* Rivalidad: la carrera más cerrada sobre la tabla y, en cada fila mía, a cuánto está del siguiente lugar. */
 .arena-race {
@@ -1502,9 +1502,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   background: rgba(47, 214, 195, 0.12); border: 1px solid var(--turquesa);
 }
 
-/* La dirección de la wallet lleva a "Mis votos" sin hacer crecer la cabecera. */
-
-/* La página "Mis votos". */
+/* Los votos de cada quien, la primera pestaña de Trove. */
 .my-summary {
   margin: 0 0 8px; font-size: 1.15rem;
   background: var(--rainbow); -webkit-background-clip: text; background-clip: text; color: transparent;

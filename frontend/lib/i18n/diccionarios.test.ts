@@ -182,6 +182,19 @@ test("el botón de votar se nombra con la palabra que se ve", () => {
   }
 });
 
+// Juan, 24 de diciembre de 2026: "dejalo Trove". Es un nombre propio: no se traduce.
+test("Trove se llama igual en los seis idiomas, y sus botones dicen lo que se ve", () => {
+  for (const { codigo } of IDIOMAS) {
+    const { trove, permanencia } = DICCIONARIOS[codigo];
+    assert.equal(trove.nombre, "Trove", codigo);
+    assert.ok(trove.abrir.startsWith(trove.nombre), `${codigo}: ${trove.abrir}`);
+    assert.ok(permanencia.siguiente.misVotos.includes(trove.nombre), `${codigo}: ${permanencia.siguiente.misVotos}`);
+    // Las cuatro pestañas caben de dos en dos en un celular de 320 px.
+    for (const pestana of Object.values(trove.pestanas)) assert.ok(pestana.length <= 12, `${codigo}: ${pestana}`);
+    assert.equal(new Set(Object.values(trove.pestanas)).size, 4, codigo);
+  }
+});
+
 // La base guarda el nombre de cada clase de nodo en español; el buscador lo
 // dice con el diccionario. Cada clase que puede salir de la base necesita su
 // palabra en cada idioma.

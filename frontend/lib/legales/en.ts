@@ -50,7 +50,7 @@ export const EN: TextosLegales = {
           "{b:The signing request no longer works.} Xaman requests expire after a while. Vote again from the site and a new one is created.",
           "{b:Xaman says the account doesn't exist.} On the Testnet, an account starts to exist when it receives test XRP. Get some from the faucet and try again.",
           "{b:Xaman is on the wrong network.} To vote today, the account must be on the Testnet. The {guia:guide} shows how to check.",
-          "{b:My vote doesn't show up.} Wait a few seconds and reload. You can check your votes in {misVotos:My votes}.",
+          "{b:My vote doesn't show up.} Wait a few seconds and reload. You can check your votes in {misVotos:Trove}.",
           "{b:The Xaman app won't open or gets stuck.} For problems with the app, {ayudaXaman:Xaman's official help} is the best place.",
         ],
       },

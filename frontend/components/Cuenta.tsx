@@ -6,9 +6,11 @@ import { anotar } from "@/lib/fases";
 import type { Member } from "@/lib/forum";
 import { forumApi, salirEnElRanking } from "@/lib/forumApi";
 import { enOtroIdioma, GALLETA_DE_IDIOMA, IDIOMAS, VIDA_DE_LA_GALLETA } from "@/lib/i18n/idiomas";
+import { TROVE } from "@/lib/rutas";
 import { walletLabel } from "@/lib/vote";
 import { useVotoEnCurso } from "@/lib/votoEnCurso";
 import AvatarConFoto from "./AvatarConFoto";
+import Cofre from "./Cofre";
 import { FotoDeCuenta } from "./Fotos";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { precargarIdioma } from "./idiomas/precargar";
@@ -174,8 +176,8 @@ function HojaDeCuenta({ abierta, address, nombre, estado, puedeVotar, onClose }:
 
           {error && <p className="sheet-error" role="alert">{error}</p>}
           <div className="sheet-actions">
-            <Enlace href="/my-votes" className="button-link" onClick={() => hoja.current?.close()}>
-              {todos.permanencia.misVotos.enlace}
+            <Enlace href={TROVE} className="button-link" aria-label={todos.trove.abrir} onClick={() => hoja.current?.close()}>
+              <Cofre size={22} />{todos.trove.nombre}
             </Enlace>
             <button type="button" className="secondary" onClick={() => void disconnect()}>{t.salir}</button>
           </div>

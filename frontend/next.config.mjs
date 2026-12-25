@@ -48,9 +48,13 @@ export const PAGINAS_MUDADAS = [
   ["guia", "guide"],
   ["identidad", "identity"],
   ["imagen", "image"],
-  ["mis-votos", "my-votes"],
-  // Las misiones son una pestaña de la página de cada quien desde el 24 de diciembre de 2026.
-  ["missions", "my-votes/missions"],
+  // La página de cada quien nació como "Mis votos" y desde el 24 de diciembre de
+  // 2026 se llama Trove. Las misiones son una de sus pestañas.
+  ["mis-votos", "trove"],
+  ["my-votes/missions", "trove/missions"],
+  ["my-votes/trophies", "trove/trophies"],
+  ["my-votes", "trove"],
+  ["missions", "trove/missions"],
   // La página del mapa: nació en /red, se mudó a /network y desde el 21 de
   // diciembre de 2026 se llama The Galaxy.
   ["red", "galaxy"],
