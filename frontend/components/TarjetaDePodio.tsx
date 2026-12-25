@@ -43,16 +43,22 @@ export type EscalonDibujado = {
   dibujo?: string | null;
 };
 
+/** Van en un solo dibujo: cada `<svg>` aparte se vuelve a pintar entero, y ocho tardaban
+ * 0.35 segundos de los 0.5 que tomaba la tarjeta (medido el 25 de diciembre de 2026). */
 export function Banderines() {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", padding: "0 30px" }}>
-      {PAPER.map((color, i) => (
-        <svg key={i} width={118} height={70 + (i % 2) * 14} viewBox={`0 0 118 ${70 + (i % 2) * 14}`}>
-          <path d={`M3 0H115L62 ${70 + (i % 2) * 14 - 5}Q59 ${70 + (i % 2) * 14} 56 ${70 + (i % 2) * 14 - 5}Z`} fill={color} />
-          <circle cx={59} cy={(70 + (i % 2) * 14) * 0.3} r={(70 + (i % 2) * 14) * 0.11} fill={VERBENA.noche} />
-        </svg>
-      ))}
-    </div>
+    <svg width={1200} height={84} viewBox="0 0 1200 84">
+      {PAPER.map((color, i) => {
+        const alto = 70 + (i % 2) * 14;
+        const x = 30 + i * ((1140 - 118) / (PAPER.length - 1));
+        return (
+          <g key={i} transform={`translate(${x} 0)`}>
+            <path d={`M3 0H115L62 ${alto - 5}Q59 ${alto} 56 ${alto - 5}Z`} fill={color} />
+            <circle cx={59} cy={alto * 0.3} r={alto * 0.11} fill={VERBENA.noche} />
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 
@@ -99,7 +105,7 @@ function Confeti() {
  * La ventana está en (120, 110) de una caja de 240 y el aro llega a 95 de radio.
  */
 export function Medallon({ dibujo, lado }: { dibujo: string; lado: number }) {
-  const escala = 240 / 190;
+  const escala = 240 / 184; // un poco dentro del aro: en la orilla la hoja trae muescas
   return (
     <div style={{ display: "flex", width: lado, height: lado, borderRadius: lado / 2, overflow: "hidden", marginBottom: 8 }}>
       <img
@@ -150,7 +156,7 @@ function Podio({ escalones, ancho }: { escalones: EscalonDibujado[]; ancho: numb
   );
 }
 
-function Pie({ invitacion }: { invitacion: string }) {
+function Pie({ invitacion }: { invitacion?: string }) {
   const sitio = sitioALaVista();
   return (
     <div
@@ -165,7 +171,7 @@ function Pie({ invitacion }: { invitacion: string }) {
         <div style={{ display: "flex", marginLeft: 14 }}>voteRanking</div>
         {sitio ? <div style={{ display: "flex", marginLeft: 20, fontSize: 25, color: VERBENA.tenue }}>{sitio}</div> : null}
       </div>
-      <div style={{ display: "flex", color: VERBENA.cempasuchil, fontWeight: 800 }}>{`${invitacion} →`}</div>
+      <div style={{ display: "flex", color: VERBENA.cempasuchil, fontWeight: 800 }}>{invitacion ?? ""}</div>
     </div>
   );
 }
@@ -211,7 +217,7 @@ export function TarjetaDeTema(props: {
           <Podio escalones={props.escalones} ancho={576} />
         </div>
       </div>
-      <Pie invitacion={props.invitacion} />
+      <Pie invitacion={`${props.invitacion} →`} />
     </div>
   );
 }
@@ -241,7 +247,48 @@ export function TarjetaDePortada(props: {
           <Podio escalones={props.escalones} ancho={576} />
         </div>
       </div>
-      <Pie invitacion={props.invitacion} />
+      <Pie invitacion={`${props.invitacion} →`} />
+    </div>
+  );
+}
+
+/** La tarjeta "Voté por X", la que más se comparte: el nombre en grande y su dibujo, si lo tiene. */
+export function TarjetaDeVoto(props: {
+  /** "Voté por". */
+  etiqueta: string;
+  nombre: string;
+  tamano: number;
+  titulo: string;
+  color: string;
+  dibujo?: string | null;
+  /** "Lugar 1 · 1 voto", si ya se sabe. */
+  pie?: string;
+}) {
+  // Un degradado recto se dibuja en la mitad de tiempo que el redondo del podio, y esta es la que más prisa lleva.
+  const fondo = { ...FONDO, backgroundImage: `linear-gradient(315deg, ${VERBENA.noche3} 0%, ${VERBENA.noche} 70%)` };
+  return (
+    <div style={fondo}>
+      <Banderines />
+      <div style={{ display: "flex", flexGrow: 1, alignItems: "center", padding: "0 64px" }}>
+        <div style={{ display: "flex", flexDirection: "column", width: props.dibujo ? 690 : 1072 }}>
+          <div style={{ display: "flex", fontSize: 40, fontWeight: 500, color: VERBENA.tenue }}>{props.etiqueta}</div>
+          <div
+            style={{
+              display: "flex", fontSize: props.tamano, fontWeight: 800, lineHeight: 1.05, letterSpacing: -1,
+              borderLeft: `16px solid ${props.color}`, paddingLeft: 26, marginTop: 14, ...cortes(props.nombre),
+            }}
+          >
+            {props.nombre}
+          </div>
+          <div style={{ display: "flex", fontSize: 36, fontWeight: 500, lineHeight: 1.2, marginTop: 26, ...cortes(props.titulo) }}>{props.titulo}</div>
+        </div>
+        {props.dibujo ? (
+          <div style={{ display: "flex", flexGrow: 1, justifyContent: "flex-end" }}>
+            <Medallon dibujo={props.dibujo} lado={340} />
+          </div>
+        ) : null}
+      </div>
+      <Pie invitacion={props.pie} />
     </div>
   );
 }

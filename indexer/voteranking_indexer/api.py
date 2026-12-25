@@ -94,6 +94,8 @@ class SignedOnce(BaseModel):
 class SignInAsk(BaseModel):
     # La página a la que Xaman regresa; vacía, en la computadora.
     back: str | None = Field(default=None, max_length=300)
+    # El idioma de la página: en ese se lee la solicitud dentro de Xaman (firma.py).
+    lang: str | None = Field(default=None, max_length=8)
 
 
 class SignInRequest(BaseModel):
@@ -111,6 +113,8 @@ class SignatureAsk(BaseModel):
     # Con esto Xaman le avisa a su teléfono; lo guarda su navegador, no este servidor.
     push: str | None = Field(default=None, max_length=36)
     back: str | None = Field(default=None, max_length=300)
+    # El idioma de la página: en ese se lee la solicitud dentro de Xaman (firma.py).
+    lang: str | None = Field(default=None, max_length=8)
 
 
 class SignatureRequest(BaseModel):
@@ -364,13 +368,13 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
             sites=settings.site_domains, sign_in_proof=settings.sign_in_proof(),
             common_funders=settings.common_funders,
         )
-    if wallet_requests is None:
-        wallet_requests = WalletRequests(forum, settings.xaman(), secret=settings.xaman_api_secret)
     if contact is None:
         contact = Contact(store.pool, secret=settings.contact_key())
     if translations is None:
         translations = Translations(store.pool, settings.translator(), settings.translate_limits(),
                                     secret=settings.contact_key())
+    if wallet_requests is None:
+        wallet_requests = WalletRequests(forum, settings.xaman(), secret=settings.xaman_api_secret, translations=translations)
     if measure is None:
         measure = Measure(store.pool, secret=settings.contact_key())
     if sanctions is None:
@@ -714,7 +718,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     # pasan por el puente con el límite de cada visitante, y no con el de la web entera.
     @app.post("/jury-room/sign-in/wallet")
     def ask_sign_in(body: SignInAsk, site: str | None = Site) -> dict:
-        return wallet_requests.start_sign_in(host=site, path=body.back)
+        return wallet_requests.start_sign_in(host=site, path=body.back, lang=body.lang)
 
     @app.post("/jury-room/sign-in/wallet/check")
     def check_sign_in(body: SignInRequest) -> dict:
@@ -728,7 +732,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def ask_signature(body: SignatureAsk, authorization: str | None = Auth, site: str | None = Site) -> dict:
         return wallet_requests.create(viewer(authorization), body.kind, topic=body.topic, candidate=body.candidate,
                                       move=body.move, amount=body.amount, number=body.round, push=body.push,
-                                      host=site, path=body.back)
+                                      host=site, path=body.back, lang=body.lang)
 
     @app.post("/jury-room/wallet-requests/check")
     def check_signature(body: SignatureRequest, authorization: str | None = Auth) -> dict:

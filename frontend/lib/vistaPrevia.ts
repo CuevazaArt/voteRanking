@@ -105,6 +105,15 @@ export function tamanoDeTitulo(titulo: string, conPodio: boolean): number {
   return escalas.find(([hasta]) => ancho <= hasta)![1];
 }
 
+/** El tamaño del nombre en la tarjeta "Voté por X": con el dibujo al lado cabe en tres renglones. */
+export function tamanoDeNombre(nombre: string, conDibujo: boolean): number {
+  const ancho = anchoVisual(nombre);
+  const escalas: Array<[number, number]> = conDibujo
+    ? [[9, 128], [13, 92], [24, 76], [Infinity, 60]]
+    : [[14, 132], [24, 92], [Infinity, 76]];
+  return escalas.find(([hasta]) => ancho <= hasta)![1];
+}
+
 /** El título de la tarjeta: entero si cabe en cuatro renglones; si no, recortado. */
 export const MAXIMO_DE_TITULO = 110;
 

@@ -34,10 +34,11 @@ import secrets
 from datetime import datetime
 from typing import Any, Callable, Literal
 
-from . import auth
+from . import auth, firma
 from .forum import Forum, ForumError
 from .memo import MEMO_TYPE_SUPPORT, VoteMemo, build_memo, is_slug, to_hex
 from .receipts import XAMAN_NETWORKS
+from .traduccion import Translations, clean_lang
 
 log = logging.getLogger(__name__)
 
@@ -103,8 +104,9 @@ class XamanApi:
 class WalletRequests:
     """Pide firmas a nombre de voteRanking y dice en qué van."""
 
-    def __init__(self, forum: Forum, api: Any | None, *, secret: str = "") -> None:
+    def __init__(self, forum: Forum, api: Any | None, *, secret: str = "", translations: Translations | None = None) -> None:
         self.forum = forum
+        self.translations = translations
         self.api = api
         self._key = hashlib.sha256(f"voteranking-solicitudes:{secret}".encode()).digest()
         # Solo hay solicitudes en las redes de prueba (receipts.py).
@@ -195,13 +197,13 @@ class WalletRequests:
 
     # ---- Entrar ----
 
-    def start_sign_in(self, *, host: str | None = None, path: str | None = None, now: datetime | None = None) -> dict:
+    def start_sign_in(self, *, host: str | None = None, path: str | None = None, lang: str | None = None,
+                      now: datetime | None = None) -> dict:
         self._on()
         ticket = self.forum.new_sign_in_nonce(now)
         site = auth.site_for(host, self.forum.sites)
         made = self._create({"TransactionType": "SignIn"}, self._entry(ticket["nonce"]), minutes=SIGN_IN_MINUTES,
-                            host=host, path=path, instruction=f"Sign in to voteRanking ({site}). It's free. "
-                            "Approve it only if you just tapped Connect there yourself.")
+                            host=host, path=path, instruction=firma.sign_in(site, clean_lang(lang)))
         return {**made, "nonce": ticket["nonce"]}
 
     def _sign_in_request(self, nonce: str, uuid: str) -> dict:
@@ -238,12 +240,14 @@ class WalletRequests:
 
     def create(self, member: dict | None, kind: Kind, *, topic: str = "", candidate: str = "", move: bool = False,
                amount: int = 0, number: int = 0, push: str | None = None,
-               host: str | None = None, path: str | None = None) -> dict:
+               host: str | None = None, path: str | None = None, lang: str | None = None) -> dict:
         self._on()
         member = self.forum._require(member)
         if member.get("method") == "practice":
             raise ForumError(403, "signature_required", "Practice accounts can't sign anything")
         address, project = member["address"], self.forum.project_account
+        lang = clean_lang(lang) or member.get("language")
+        reading = None
         if not project:
             raise ForumError(503, "no_chain", "The project account isn't set up")
         if kind == "fingerprint":
@@ -263,7 +267,26 @@ class WalletRequests:
             tx = {"TransactionType": "Payment", "Destination": project, "Amount": str(amount), "Memos": [memo]}
             if kind == "vote":
                 tx["LastLedgerSequence"] = LEDGERS_TO_ENTER
-        return self._create(tx, self._own(address), minutes=PAYMENT_MINUTES, host=host, path=path, push=push)
+                reading = self._reading(topic, candidate, "boost" if amount > FREE_DROPS else "move" if move else "vote", amount, lang)
+            else:
+                reading = firma.reading("support", drops=amount, lang=lang)
+        return self._create(tx, self._own(address), minutes=PAYMENT_MINUTES, host=host, path=path, push=push,
+                            instruction=reading)
+
+    def _reading(self, topic: str, candidate: str, kind: str, drops: int, lang: str | None) -> str | None:
+        """Lo que se lee al firmar un voto. Es una ayuda: si no se puede armar, el voto se pide igual."""
+        try:
+            with self.forum.pool.connection() as conn:
+                row = conn.execute(
+                    "SELECT t.title, n.name FROM topics t JOIN topic_candidates c ON c.topic_id = t.id "
+                    "JOIN nodes n ON n.id = c.node_id WHERE t.slug = %s AND n.slug = %s", (topic, candidate)).fetchone()
+            if row is None:
+                return None
+            said = self.translations.localize(dict(row), lang) if self.translations else row
+        except Exception:
+            log.warning("No se pudo armar el texto de una firma", exc_info=True)
+            return None
+        return firma.reading(kind, drops=drops, lang=lang, name=said["name"], topic=said["title"])
 
     def _own_request(self, member: dict | None, uuid: str) -> dict:
         """La solicitud, si la pidió esta wallet. A los demás no se les dice ni que existe."""

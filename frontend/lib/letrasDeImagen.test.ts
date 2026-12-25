@@ -86,3 +86,14 @@ test("un dibujo propio entra como SVG en base64; lo que no es SVG se queda fuera
   assert.equal(await dibujoComoDatos(new URL("https://x.example/a.svg"), falsoFetch({}).traer), null);
   assert.equal(await dibujoComoDatos(new URL("https://x.example/a.svg"), falsoFetch({ "a.svg": new Error("x") }).traer), null);
 });
+
+test("si Google acepta y se queda callado, la imagen no lo espera más de dos segundos", async () => {
+  const callado = (_: string, init?: RequestInit) => new Promise<Response>((_listo, falla) => {
+    init?.signal?.addEventListener("abort", () => falla(new Error("tarda")));
+  });
+  const inicio = Date.now();
+  const despierto = setInterval(() => {}, 100); // el tope no mantiene viva la prueba
+  assert.deepEqual(await cargarLetras([{ texto: "Hola", peso: 800 }, { texto: "voto", peso: 500 }], callado), []);
+  clearInterval(despierto);
+  assert.ok(Date.now() - inicio < 2_000);
+});

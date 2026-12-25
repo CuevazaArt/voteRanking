@@ -67,17 +67,17 @@ export function pedidos(piezas: Pieza[]): Array<{ familia: string; peso: Peso; l
   return salida;
 }
 
-const ESPERA_MS = 4000;
+/** Lo que espera una imagen por sus letras o su dibujo: el teléfono la quiere en 2.5 segundos (lib/compartirRapido.ts). */
+const ESPERA_MS = 1500;
 const UN_DIA = 86_400;
 
 async function traerUna(traer: Traer, familia: string, peso: Peso, letras: string): Promise<LetraDeImagen | null> {
-  const hoja = await traer(urlDeHoja(familia, peso, letras), {
-    signal: AbortSignal.timeout(ESPERA_MS), next: { revalidate: UN_DIA },
-  });
+  const signal = AbortSignal.timeout(ESPERA_MS); // una sola espera para la hoja y su archivo
+  const hoja = await traer(urlDeHoja(familia, peso, letras), { signal, next: { revalidate: UN_DIA } });
   if (!hoja.ok) return null;
   const url = urlDeLetra(await hoja.text());
   if (!url) return null;
-  const archivo = await traer(url, { signal: AbortSignal.timeout(ESPERA_MS), next: { revalidate: UN_DIA } });
+  const archivo = await traer(url, { signal, next: { revalidate: UN_DIA } });
   if (!archivo.ok) return null;
   return { name: familia, data: await archivo.arrayBuffer(), weight: peso, style: "normal" };
 }
