@@ -713,7 +713,10 @@ body:has(.account-espera) main .xaman-espera { display: none; }
 .account-head .account-state { font-size: 0.95rem; }
 .account-again { display: grid; gap: 10px; justify-items: start; border-left: 4px solid var(--gold); padding-left: 12px; }
 .account-nick { display: grid; gap: 6px; }
-.account-nick label, .age-sheet label { font-weight: 700; }
+.account-nick label, .age-sheet label, .edad-para-votar label { font-weight: 700; }
+/* La edad de quien vota y conecta con una sola firma, dentro de la hoja del voto. */
+.edad-para-votar { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.edad-para-votar .note, .edad-para-votar .sheet-error { margin: 0; }
 .account-row { display: flex; gap: 8px; }
 .account-row input { flex: 1; min-width: 0; }
 .account-tastes { display: grid; gap: 8px; }
@@ -786,7 +789,7 @@ button.switch {
 .account-address code { overflow-wrap: anywhere; font-size: 0.95rem; }
 .account-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .sheet-body .account-copy { margin-top: 6px; }
-.age-sheet .age-field { width: 6ch; font-size: 1.4rem; text-align: center; }
+.age-sheet .age-field, .edad-para-votar .age-field { width: 6ch; font-size: 1.4rem; text-align: center; }
 .account-note:empty { display: none; }
 /* Una persona en medio de un texto: avatar y apodo (components/Identidad.tsx). */
 .identidad { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
@@ -1131,6 +1134,24 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .voto-en-cadena { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .voto-en-cadena a, .check-count a, .xaman-enlaces a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
 .voto-en-cadena .note, .xaman-enlaces .note { margin: 0; }
+/* El arte que lleva escrito cada voto (docs/ARTE_DEL_VOTO.md): texto de ancho fijo, como en la wallet.
+   A 38 letras de ancho, el tamaño de letra baja con la pantalla para que quepa sin moverse de lado. */
+.my-arte { grid-column: 1 / -1; min-width: 0; }
+.my-arte .link-button { min-height: 44px; padding-left: 0; }
+/* La letra se mide contra el hueco de la tarjeta, no contra la pantalla: 38 letras de la más ancha
+   de estas familias son 23.5 veces su tamaño, más 18 px de borde y relleno. */
+.arte-figura { margin: 4px 0 2px; container-type: inline-size; }
+.arte-del-voto {
+  box-sizing: border-box; margin: 0; padding: 8px; width: fit-content; max-width: 100%; overflow-x: auto;
+  font: 700 8px / 1.05 "Ubuntu Mono", ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  font-size: clamp(6px, calc((100cqi - 20px) / 23.8), 15px); text-rendering: geometricPrecision;
+  white-space: pre; color: var(--text); background: #0b0914; border: 1px solid var(--line); border-radius: 12px;
+}
+.arte-del-voto .arte-dibujo { color: var(--accent, var(--gold)); }
+.arte-del-voto .arte-banderines { color: var(--gold); }
+.arte-del-voto .arte-sello { color: var(--muted); }
+.arte-figura .note { margin: 6px 0 0; }
+@media (forced-colors: active) { .arte-del-voto span { color: CanvasText; } }
 .check-count { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .xaman-enlaces ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 18px; }
 

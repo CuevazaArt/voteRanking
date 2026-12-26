@@ -13,6 +13,8 @@ export type ReglasDeCuenta = {
   single_signature: boolean; pay_permit: boolean;
   /** Le pide las firmas a Xaman él mismo: conectar no abre ninguna ventana (docs/CUENTA.md). */
   server_requests?: boolean;
+  /** Quien no ha entrado puede votar y entrar con una sola firma (docs/CUENTA.md). */
+  vote_sign_in?: boolean;
   /** La lista de votos de cada quien solo la ve su dueño (docs/VOTO_OCULTO.md). */
   owner_votes?: boolean;
   /** Guarda la cinta de cada fan (docs/CINTA.md). */
@@ -21,6 +23,8 @@ export type ReglasDeCuenta = {
   fan_ranking?: boolean;
   /** Qué imágenes se pueden subir; null, están apagadas (docs/IMAGENES.md). */
   images?: OfertaDeImagenes | null;
+  /** Los votos de esta cuenta llevan arte: Trove ofrece verlo (docs/ARTE_DEL_VOTO.md). */
+  vote_art?: boolean;
   /** Cuántos gustos caben. Un lector anterior no lo manda y no se ofrecen. */
   max_tastes?: number;
 };

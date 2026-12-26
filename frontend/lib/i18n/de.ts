@@ -514,6 +514,14 @@ export const DE: Textos = {
     aviso: "Der Explorer ist öffentlich: Er zeigt deine Adresse und alle Stimmen, die du damit signiert hast.",
     contar: "Zähl selbst nach",
     contarNota: "Jede Stimme ist eine Zahlung an dieses Konto, mit einer Notiz, für wen sie ist.",
+    /** El arte que viaja en la nota de cada voto (docs/ARTE_DEL_VOTO.md). */
+    verArte: "Die Kunst in dieser Stimme ansehen",
+    ocultarArte: "Kunst ausblenden",
+    leyendoArte: "Wird aus der Blockchain gelesen …",
+    sinArte: "Diese Stimme ging ohne Kunst hinaus.",
+    arteFalla: "Die Blockchain ließ sich gerade nicht lesen. Versuch es gleich noch einmal.",
+    arteDe: (nombre: string) => `Die Kunst, die in deiner Stimme für ${nombre} steht`,
+    arteNota: "Sie reist in der Zahlung mit, in einer zweiten Notiz. An der Zählung ändert sie nichts.",
   },
   red: {
     titulo: "Die Galaxie",
@@ -781,6 +789,17 @@ export const DE: Textos = {
         elegido: (nombre: string) => `${nombre} ist deine Wahl!`,
         sinContar: "Zählt noch nicht. Verbinde eine Wallet, damit es zählt.",
         guardado: "Deine Wahl bleibt in diesem Browser gespeichert, während du eine Wallet einrichtest.",
+      },
+      /** Votar y conectar con una sola firma, para quien todavía no ha entrado (docs/CUENTA.md). */
+      unaFirma: {
+        que: "Du signierst einmal in Xaman: Dieselbe Signatur gibt deine Stimme ab und eröffnet dein Konto.",
+        sinContar: "Zählt noch nicht. Mit einer Signatur in Xaman zählt es.",
+        votar: "Mit Xaman abstimmen",
+        yaTengo: "Ich habe schon ein Konto",
+        yaTengoNota: "Wenn du bei diesem Thema schon abgestimmt hast, melde dich zuerst an, um deine Stimme zu sehen oder zu verschieben.",
+        porQueAhora: "Wir fragen vor dem Signieren, weil deine Stimme gleich danach rausgeht.",
+        volver: "Zurück",
+        yaUsado: "Diese Wallet hatte ihre Stimme bei diesem Thema schon vergeben, deshalb hat diese nicht gezählt. Deine frühere Stimme bleibt, wo sie war.",
       },
       /** Cómo va el voto de esta persona en este tema, antes de los botones (components/EstadoDelVoto.tsx). */
       estado: {
@@ -1157,6 +1176,7 @@ export const DE: Textos = {
       archived: "Dieses Thema hat sich schon verabschiedet und nimmt keine Kommentare mehr an.",
       comments_hidden: "Das Team hat die Kommentare zu diesem Thema ausgeblendet, während es sie prüft.",
       banned: "Diese Wallet wurde ausgeschlossen, weil sie sich als viele Menschen ausgegeben hat. Wenn du glaubst, dass das ein Fehler ist, schreib uns über das Kontaktformular.",
+      team_sign_in: "Deine Stimme ist unterwegs. Teamkonten melden sich getrennt an, mit „Wallet verbinden“.",
       forum_banned: "Nach drei bestätigten Verstößen kann diese Wallet nicht mehr im Jury-Raum schreiben.",
       under_review:
         "Deine neuen Beiträge warten auf die Freigabe durch das Team, deshalb kannst du gerade keine Threads "
@@ -1957,8 +1977,8 @@ export const DE: Textos = {
       titulo: "Deine erste Stimme",
       lista: [
         "Öffne auf voteRanking ein Thema und tippe neben deinem Favoriten auf {b:Abstimmen}.",
-        "Tippe auf {b:Xaman verbinden}. Am Computer siehst du einen QR-Code: Scann ihn mit Xaman. Am Handy öffnet sich Xaman über die Seite.",
-        "Wähle {b:Meine Stimme an … geben}. Deine Stimme hat keinen Preis.",
+        "Tippe auf {b:Mit Xaman abstimmen} und schreib dein Alter. Wir speichern nur eine Altersgruppe.",
+        "Am Computer siehst du einen QR-Code: Scann ihn mit Xaman. Am Handy tippst du auf {b:Xaman öffnen und signieren}. Diese eine Signatur gibt deine Stimme ab, die keinen Preis hat, und eröffnet dein Konto.",
         "Xaman zeigt dir, was du signierst. Prüf zwei Dinge: dass dort {b:XRPL Testnet} steht und dass der Betrag "
         + "winzig ist (0,000001 XRP bei deiner Stimme).",
         "Wenn alles stimmt, wisch zum Signieren. Wenn dir etwas komisch vorkommt, brich ab: Dann wird nichts gesendet.",
