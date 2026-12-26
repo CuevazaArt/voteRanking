@@ -88,6 +88,7 @@ Con la variable `VR_QR_DEL_VOTO` del lector, en Render. No está en `render.yaml
 - **No hace falta encender también el arte.** Una wallet de la prueba lleva arte con QR aunque `VR_ARTE_DEL_VOTO` esté vacía. Si las dos la nombran, gana la prueba.
 - **Cómo alternan.** Cada solicitud de firma de una wallet lleva la forma contraria a la anterior. Si se cancela una solicitud, la siguiente trae la otra forma: sirve para ver las dos sin votar dos veces. El turno vive en la memoria del lector: al reiniciarse, cada wallet vuelve a empezar por la forma que le toca según su dirección, repartidas entre las dos.
 - Como el arte, solo va cuando el servidor pide las firmas (`VR_XAMAN_API_SECRET`).
+- **Quien entra votando** (su primer voto, con una sola firma, [CUENTA.md](CUENTA.md)) no está en ninguna lista: su wallet no se conoce hasta que firma. Ese voto lleva QR solo cuando la prueba va para todos.
 
 **El orden que se le propuso a Juan:** primero solo su wallet, para ver en su teléfono si Xaman dibuja bien el QR en letras; luego la alpha, por un plazo fijo, midiendo.
 

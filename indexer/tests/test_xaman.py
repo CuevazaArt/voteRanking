@@ -182,6 +182,167 @@ def test_signing_in_can_be_canceled(requests, x):
     assert requests.check_sign_in(asked["nonce"], asked["uuid"], NOW)["meta"]["cancelled"] is True
 
 
+# ================= Entrar y votar con una sola firma =================
+
+@pytest.fixture
+def somewhere(pool, magos):
+    """Un tema del catálogo y dos de sus candidatos."""
+    with pool.connection() as conn:
+        rows = conn.execute("SELECT t.slug::text AS topic, t.title, n.slug::text AS candidate, n.name FROM topics t "
+                            "JOIN topic_candidates c ON c.topic_id = t.id JOIN nodes n ON n.id = c.node_id "
+                            "ORDER BY t.id, c.id LIMIT 2").fetchall()
+    assert rows[0]["topic"] == rows[1]["topic"]
+    return rows[0]
+
+
+def ask_vote(requests, where, years=30, **extra) -> dict:
+    return requests.start_vote_sign_in(where["topic"], where["candidate"], years, now=NOW, **extra)
+
+
+def test_one_signature_votes_and_opens_the_account(requests, x, somewhere):
+    asked = ask_vote(requests, somewhere, host=SITE, path="/es/topic/x", lang="es")
+    body = x.made[asked["uuid"]]["body"]
+    tx = body["txjson"]
+    # El mismo pago que un voto de siempre: a la cuenta del proyecto, por el mínimo y con plazo.
+    assert {k: v for k, v in tx.items() if k != "Memos"} == {
+        "TransactionType": "Payment", "Destination": PROJECT, "Amount": "1", "LastLedgerSequence": 100}
+    assert parse_memos(tx["Memos"]) == VoteMemo(somewhere["topic"], somewhere["candidate"])
+    assert body["options"] == {"force_network": "TESTNET", "expire": 5, "return_url": {
+        "app": f"https://{SITE}/es/topic/x", "web": f"https://{SITE}/es/topic/x"}}
+    # Lo que se lee dice las dos cosas, y de qué sitio es.
+    said = body["custom_meta"]["instruction"]
+    assert somewhere["name"] in said and "con la misma firma entras" in said and SITE in said
+    assert asked["nonce"] not in json.dumps(body) + asked["link"] + asked["qr"]
+
+    ids = asked["nonce"], asked["uuid"]
+    waiting = requests.check_sign_in(*ids, NOW)
+    assert waiting["meta"]["signed"] is False and "token" not in waiting
+    x.sign(asked["uuid"], dispatched_result="tesSUCCESS")
+    done = requests.check_sign_in(*ids, NOW + timedelta(minutes=1))
+    assert done["member"]["address"] == ANA and done["member"]["age"] == "adult" and done["first_time"] is True
+    assert done["response"]["txid"] == "F" * 64 and done["push"] == PUSH
+    ana = requests.forum.session(done["token"], NOW)
+    assert ana["address"] == ANA and ana["age_range"] == "adult" and ana["age_set_at"] == NOW + timedelta(minutes=1)
+    # La otra pestaña llega segunda: no abre otra sesión, pero sí sabe del voto.
+    second = requests.check_sign_in(*ids, NOW + timedelta(minutes=1))
+    assert "token" not in second and second["refused"]["error"] == "bad_challenge"
+    assert second["address"] == ANA and second["response"]["txid"] == "F" * 64
+
+
+def test_the_age_is_asked_first_and_only_the_range_is_kept(requests, x, somewhere):
+    assert ask_vote(requests, somewhere, years=12) == {"member": None}
+    assert x.made == {}  # no hay solicitud que firmar, ni voto
+    with requests.forum.pool.connection() as conn:
+        assert conn.execute("SELECT count(*) AS n FROM auth_challenges").fetchone()["n"] == 0
+        assert conn.execute("SELECT count(*) AS n FROM forum_members").fetchone()["n"] == 0
+    for years in (0, -3, 121):
+        assert fails(ask_vote, requests, somewhere, years=years) == "bad_age"
+    asked = ask_vote(requests, somewhere, years=15)
+    # Ni la edad ni el rango se le dicen a Xaman.
+    assert "teen" not in json.dumps(x.made[asked["uuid"]]["body"]) and "15" not in x.made[asked["uuid"]]["body"]["custom_meta"]["instruction"]
+    x.sign(asked["uuid"], LEO)
+    leo = requests.forum.session(requests.check_sign_in(asked["nonce"], asked["uuid"], NOW)["token"], NOW)
+    assert leo["age_range"] == "teen"
+    assert fails(requests.create, leo, "support", amount=1_000_000) == "pay_age"
+
+
+def test_voting_in_does_not_change_an_age_already_given(requests, x, somewhere):
+    enter(requests, x, LEO, years=15)
+    asked = ask_vote(requests, somewhere, years=40)
+    x.sign(asked["uuid"], LEO)
+    done = requests.check_sign_in(asked["nonce"], asked["uuid"], NOW)
+    assert done["member"]["age"] == "teen" and "first_time" not in done
+
+
+def test_the_team_votes_but_does_not_get_a_session_this_way(requests, x, somewhere, pool):
+    """Un enlace para votar se aprueba con menos cuidado que uno para entrar, y su sesión modera."""
+    enter(requests, x, LEO)
+    with pool.connection() as conn:
+        conn.execute("UPDATE forum_members SET role = 'moderator' WHERE address = %s", (LEO,))
+        before = conn.execute("SELECT count(*) AS n FROM forum_sessions").fetchone()["n"]
+    for who in (ADMIN, LEO):
+        asked = ask_vote(requests, somewhere)
+        x.sign(asked["uuid"], who)
+        for _ in range(2):
+            done = requests.check_sign_in(asked["nonce"], asked["uuid"], NOW)
+            assert "token" not in done and "member" not in done and done["refused"]["error"] == "team_sign_in"
+            assert done["meta"]["signed"] and done["response"]["txid"] == "F" * 64  # su voto sí va
+    with pool.connection() as conn:
+        assert conn.execute("SELECT count(*) AS n FROM forum_sessions").fetchone()["n"] == before
+
+
+def test_who_becomes_a_moderator_signs_in_again(requests, x, somewhere, forum):
+    """Su sesión de fan dura 30 días y pudo abrirla la firma de un voto: no hereda los poderes."""
+    asked = ask_vote(requests, somewhere)
+    x.sign(asked["uuid"], LEO)
+    token = requests.check_sign_in(asked["nonce"], asked["uuid"], NOW)["token"]
+    forum.set_role(enter(requests, x, ADMIN), LEO, "moderator", now=NOW)
+    assert forum.session(token, NOW) is None
+    again = enter(requests, x, LEO, years=None)
+    assert again["role"] == "moderator"
+    forum.set_role(enter(requests, x, ADMIN), LEO, "fan", now=NOW)  # dejar de serlo no lo saca
+
+
+def test_only_the_browser_that_asked_can_collect_a_vote_sign_in(requests, x, somewhere):
+    asked, other, plain = ask_vote(requests, somewhere), ask_vote(requests, somewhere), requests.start_sign_in(now=NOW)
+    x.sign(asked["uuid"])
+    for nonce in (other["nonce"], plain["nonce"], ""):
+        assert fails(requests.check_sign_in, nonce, asked["uuid"], NOW) == "no_request"
+        assert fails(requests.cancel_sign_in, nonce, asked["uuid"]) == "no_request"
+    # Los sellos no se cambian entre sí: el de entrar no sirve en un pago, ni el de un voto en una entrada.
+    made = x.made[asked["uuid"]]["body"]
+    made["txjson"] = {"TransactionType": "SignIn"}
+    assert fails(requests.check_sign_in, asked["nonce"], asked["uuid"], NOW) == "no_request"
+    # Y quien ya entró no la mira como si fuera un pago suyo.
+    ana = enter(requests, x)
+    assert fails(requests.check, ana, asked["uuid"]) == "no_request"
+
+
+def test_looking_does_not_open_the_session(requests, x, somewhere):
+    asked = ask_vote(requests, somewhere)
+    x.sign(asked["uuid"])
+    seen = requests.check_sign_in(asked["nonce"], asked["uuid"], NOW, look_only=True)
+    assert seen["meta"]["signed"] and seen["response"]["txid"] and "token" not in seen and "refused" not in seen
+    assert seen["address"] == ANA  # quién la firmó: en ese navegador pudo entrar otra wallet
+    assert requests.check_sign_in(asked["nonce"], asked["uuid"], NOW)["token"]
+
+
+def test_a_vote_whose_session_could_not_open_is_still_told(requests, x, somewhere, forum):
+    late = ask_vote(requests, somewhere)
+    x.sign(late["uuid"])
+    done = requests.check_sign_in(late["nonce"], late["uuid"], NOW + timedelta(minutes=11))
+    assert done["refused"]["error"] == "bad_challenge" and done["response"]["txid"]
+    # Si la red no contesta, es un momento: se vuelve a preguntar y entonces entra.
+    asked = ask_vote(requests, somewhere)
+    x.sign(asked["uuid"])
+
+    def down(_address):
+        raise OSError("sin red")
+
+    forum.fetch_account = down
+    assert fails(requests.check_sign_in, asked["nonce"], asked["uuid"], NOW) == "chain_unavailable"
+    forum.fetch_account = None
+    assert requests.check_sign_in(asked["nonce"], asked["uuid"], NOW)["token"]
+
+
+def test_a_vote_sign_in_only_for_something_that_exists(requests, x, somewhere):
+    for topic, candidate in (("no-existe", somewhere["candidate"]), (somewhere["topic"], "tampoco"), ("", ""), ('x"},{', "y")):
+        assert fails(requests.start_vote_sign_in, topic, candidate, 30, now=NOW) == "not_found"
+    assert x.made == {}
+    asked = ask_vote(requests, somewhere)
+    assert requests.cancel_sign_in(asked["nonce"], asked["uuid"]) == {"result": {"cancelled": True}}
+
+
+def test_voting_in_can_be_switched_off(forum, x, monkeypatch):
+    off = WalletRequests(forum, x, vote_sign_in=False)
+    assert off.enabled and not off.vote_sign_in
+    assert fails(off.start_vote_sign_in, "flavors", "vanilla", 30, now=NOW) == "single_off"
+    assert WalletRequests(forum, None).vote_sign_in is False
+    for value, on in (("", True), ("1", True), ("0", False), ("no", False)):
+        monkeypatch.setenv("VR_VOTAR_AL_ENTRAR", value)
+        assert Settings.from_env().vote_sign_in is on
+
+
 # ================= Votos y apoyos =================
 
 def test_a_vote_can_only_go_to_the_project(requests, x):
@@ -246,6 +407,11 @@ def test_what_is_read_always_fits_in_xaman():
             text = firma.reading(kind, drops=999_999_999, lang=lang, name="N" * 200, topic="{T} " * 100)
             assert len(text) <= firma.MAX_LETTERS and text[-1] in ".。", (lang, kind, len(text))
         assert len(firma.sign_in("voteranking.vercel.app", lang)) <= firma.MAX_LETTERS
+        for name, topic in (("N" * 200, "T" * 200), ("N" * 200, "T"), ("N", "{T} " * 100), ("Baklava", "Best dessert")):
+            text = firma.vote_sign_in("voteranking.vercel.app", drops=1, lang=lang, name=name, topic=topic)
+            # La advertencia entera y el sitio, siempre: aprobarlo también abre la cuenta.
+            assert len(text) <= firma.MAX_LETTERS and "voteranking.vercel.app" in text, (lang, len(text))
+            assert text.endswith(firma._VOTE_SIGN_IN.get(lang, firma._VOTE_SIGN_IN["en"])[-25:]), text
     assert [firma.price(d, "es") for d in (1, 1500, 1_000_000, 10_000_000)] == ["0.000001 XRP", "0.0015 XRP", "1 XRP", "10 XRP"]
 
 
@@ -376,3 +542,23 @@ def test_through_the_api(forum, x):
     assert web.post("/jury-room/wallet-requests", json={**vote, "kind": "otra"}, headers=auth).status_code == 422
 
 
+
+
+def test_voting_in_through_the_api(forum, x, somewhere):
+    settings = Settings(project_account=PROJECT, xrpl_url="", cost_unit_drops=1000, poll_seconds=5)
+    from voteranking_indexer.store import Store
+    app = create_app(store=Store(forum.pool, settings.rules()), settings=settings, forum=forum,
+                     wallet_requests=WalletRequests(forum, x, secret="s"))
+    web = TestClient(app)
+    assert web.get("/jury-room/me").json()["account"]["vote_sign_in"] is True
+    ask = {"topic": somewhere["topic"], "candidate": somewhere["candidate"], "years": 30, "back": "/es"}
+    assert web.post("/jury-room/sign-in/vote", json={**ask, "years": 9}).json() == {"member": None}
+    assert web.post("/jury-room/sign-in/vote", json={**ask, "years": None}).status_code == 422
+    asked = web.post("/jury-room/sign-in/vote", json=ask, headers={"X-VR-Sitio": SITE}).json()
+    assert x.made[asked["uuid"]]["body"]["options"]["return_url"]["app"] == f"https://{SITE}/es"
+    x.sign(asked["uuid"])
+    ids = {"nonce": asked["nonce"], "uuid": asked["uuid"]}
+    assert "token" not in web.post("/jury-room/sign-in/wallet/check", json={**ids, "look_only": True}).json()
+    done = web.post("/jury-room/sign-in/wallet/check", json=ids).json()
+    me = web.get("/jury-room/me", headers={"Authorization": f"Bearer {done['token']}"}).json()
+    assert me["member"]["address"] == ANA and me["member"]["age"] == "adult"

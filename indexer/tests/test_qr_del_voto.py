@@ -299,6 +299,21 @@ def test_if_the_code_cannot_go_the_vote_keeps_its_plain_art_or_goes_alone(forum,
     assert "vote_qr" not in asked and len(asked_tx(x, asked)["Memos"]) == 1
 
 
+def test_who_votes_and_signs_in_with_one_signature_is_in_the_test_only_when_it_is_for_everyone(forum, x, magos):
+    """De quien entra votando no se sabe la wallet hasta que firma: la lista de la prueba no lo alcanza."""
+    def first_vote(mode):
+        requests = WalletRequests(forum, x, secret="el-secreto", qr=VoteQr(mode, small()))
+        asked = requests.start_vote_sign_in("most-powerful", "merlin", 30)
+        return asked, asked_tx(x, asked)["Memos"]
+    for mode in ("", ANA):
+        asked, memos = first_vote(mode)
+        assert "vote_qr" not in asked and len(memos) == 1
+    asked, memos = first_vote("1")
+    assert asked["vote_qr"] in FORMS and asked["nonce"]
+    assert parse_memos(memos) == VoteMemo("most-powerful", "merlin") and memos_size(memos) <= MEMOS_LIMIT
+    assert read_art_and_qr(memos, real())["qr"]["form"] == asked["vote_qr"]
+
+
 # ================= Leerlo de la cadena para Trove =================
 
 def test_trove_reads_the_art_and_the_code_of_both_forms(store, magos, pool):

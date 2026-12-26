@@ -38,8 +38,13 @@ export const TOPES = {
 /** Lo que vive una solicitud en Xaman, en minutos. Sin esto dura un día. */
 export const MINUTOS_DE_VIDA = 10;
 
-// `vote_qr` solo lo manda nuestro servidor: la forma del QR hacia la web que lleva el voto (docs/QR_DEL_VOTO.md).
-type Creada = { uuid?: string; pushed?: boolean; next?: { always?: string }; refs?: { qr_png?: string }; vote_qr?: string } | null;
+type Creada = {
+  uuid?: string; pushed?: boolean; next?: { always?: string }; refs?: { qr_png?: string };
+  /** El número que abre la sesión, si al firmarla también se entra (servidor.ts). */
+  entrada?: string;
+  /** Solo lo manda nuestro servidor: la forma del QR hacia la web que lleva el voto (docs/QR_DEL_VOTO.md). */
+  vote_qr?: string;
+} | null;
 type Detalle = {
   meta?: { signed?: boolean; resolved?: boolean; cancelled?: boolean; expired?: boolean; app_opened?: boolean };
   response?: { txid?: string | null; hex?: string | null; dispatched_result?: string | null; dispatched_to?: string | null };
@@ -125,7 +130,11 @@ export type EnCamino = {
   voto?: VoteTarget;
   /** Cuánto se paga, en la unidad mínima. */
   monto: number;
+  /** El voto que además abre la cuenta: el número con que se pregunta por él. */
+  entrada?: string;
 };
+/** De quién es el voto de quien todavía no ha entrado: se sabe hasta que lo firma. */
+export const POR_ENTRAR = "?";
 
 const clave = (r: Ranura) => `vr-solicitud:${r}`;
 const memoria = new Map<Ranura, EnCamino>(); // si el navegador no deja guardar
@@ -177,7 +186,8 @@ const anonima = (e: EnCamino): EnCamino =>
 export function soltarApuntes(cuenta: string | null): { ranura: Ranura; uuid: string }[] {
   return RANURAS.flatMap((ranura) => {
     const e = enCamino(ranura);
-    if (!e || e.cuenta === cuenta) return [];
+    // La de quien está por entrar sigue siendo de este navegador, salvo al salir.
+    if (!e || e.cuenta === cuenta || (cuenta !== null && e.cuenta === POR_ENTRAR)) return [];
     if (!sigueViva(e)) {
       olvidar(ranura);
       return [];
@@ -185,6 +195,12 @@ export function soltarApuntes(cuenta: string | null): { ranura: Ranura; uuid: st
     apuntar(ranura, anonima(e));
     return [{ ranura, uuid: e.uuid }];
   });
+}
+
+/** Ya se sabe qué wallet firmó el voto de quien estaba por entrar: desde aquí es suyo. */
+export function ponerDueno(uuid: string, cuenta: string): void {
+  const e = enCamino("voto");
+  if (e?.uuid === uuid && e.cuenta === POR_ENTRAR) apuntar("voto", { ...e, cuenta });
 }
 
 const olvidarEsta = (ranura: Ranura, uuid: string) => { if (enCamino(ranura)?.uuid === uuid) olvidar(ranura); };
@@ -299,10 +315,14 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, alAbrir, a
   try {
     if (abandonada) await conTope(abandonada, TOPES.preparar, tarda, corte);
     const previa = ranura ? enCamino(ranura) : null;
+    // La de quien entraba votando cuenta también si ya se sabe quién la firmó pero su sesión no
+    // se abrió aquí. No se da por el voto de quien pide ahora, que puede ser otra persona: es
+    // un voto anterior, y se espera a saber de él.
     const cuentaTodavia = previa
-      && (esAnonima(previa) ? sigueViva(previa) : previa.cuenta === que.cuenta && Date.now() - previa.desde < VIGENCIA);
+      && (esAnonima(previa) || previa.cuenta === POR_ENTRAR || (que.cuenta === POR_ENTRAR && previa.entrada) ? sigueViva(previa)
+        : previa.cuenta === que.cuenta && Date.now() - previa.desde < VIGENCIA);
     if (ranura && cuentaTodavia) {
-      const igual = previa.tx === tx;
+      const igual = previa.tx === tx && (que.cuenta !== POR_ENTRAR || previa.cuenta === POR_ENTRAR);
       const preguntar = async () => {
         const e = await conTope(mirar(p, previa.uuid), TOPES.preparar, tarda, corte);
         if (e.estado === "no_se_sabe") alNoSaber?.(e.porque ?? "no answer");
@@ -366,6 +386,7 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, alAbrir, a
     const apunte = (c: Creada): EnCamino | null => (c?.uuid && c.next?.always ? {
       uuid: c.uuid, cuenta: que.cuenta, tx, desde: Date.now(), voto: que.voto, monto: que.monto ?? 0,
       aviso: { link: c.next.always, qr: c.refs?.qr_png, pushed: Boolean(c.pushed), ...(formaDelQr(c.vote_qr) ? { qrDelVoto: formaDelQr(c.vote_qr)! } : {}) },
+      ...(c.entrada ? { entrada: c.entrada } : {}),
     } : null);
     const creando = p.create({
       txjson: que.tx,

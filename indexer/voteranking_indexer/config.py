@@ -104,6 +104,9 @@ class Settings:
     # persona no ve la página de Xaman al conectar (xaman.py). Va primero a
     # Bitwarden (vr-produccion) y de ahí a Render. Sin él, todo sigue como antes.
     xaman_api_secret: str = field(default="", repr=False)
+    # Que quien no ha entrado pueda votar y entrar con una sola firma (xaman.py).
+    # Con VR_VOTAR_AL_ENTRAR=0 la web vuelve sola a las dos firmas.
+    vote_sign_in: bool = True
     # El arte de cada voto, en una segunda nota del mismo pago (arte.py,
     # docs/ARTE_DEL_VOTO.md). Vacío: apagado. "1": para todos. Una lista de
     # wallets separadas por comas: solo para ellas, para probarlo antes.
@@ -181,6 +184,7 @@ class Settings:
             site_domains=parse_sites(os.environ.get("VR_SITE_DOMAIN", "")) or SITE_DOMAINS,
             xaman_api_key=os.environ.get("VR_XAMAN_API_KEY", "").strip(),
             xaman_api_secret=os.environ.get("VR_XAMAN_API_SECRET", "").strip(),
+            vote_sign_in=os.environ.get("VR_VOTAR_AL_ENTRAR", "").strip().lower() not in {"0", "false", "no"},
             vote_art=os.environ.get("VR_ARTE_DEL_VOTO", "").strip(),
             vote_qr=os.environ.get("VR_QR_DEL_VOTO", "").strip(),
             api_docs=os.environ.get("VR_API_DOCS", "").lower() in {"1", "true", "si", "sí"},
