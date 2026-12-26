@@ -790,6 +790,17 @@ export const ES = {
         sinContar: "Todavía no cuenta. Conecta una wallet para que cuente.",
         guardado: "Tu elección se queda guardada en este navegador mientras preparas tu wallet.",
       },
+      /** Votar y conectar con una sola firma, para quien todavía no ha entrado (docs/CUENTA.md). */
+      unaFirma: {
+        que: "Firmas una sola vez en Xaman: la misma firma da tu voto y abre tu cuenta.",
+        sinContar: "Todavía no cuenta. Con una firma en Xaman, cuenta.",
+        votar: "Votar con Xaman",
+        yaTengo: "Ya tengo cuenta",
+        yaTengoNota: "Si ya votaste en este tema, entra primero para ver tu voto o moverlo.",
+        porQueAhora: "Te la preguntamos antes de firmar porque tu voto sale enseguida.",
+        volver: "Volver",
+        yaUsado: "Esta wallet ya había usado su voto en este tema, así que este no contó. Tu voto anterior sigue donde estaba.",
+      },
       /** Cómo va el voto de esta persona en este tema, antes de los botones (components/EstadoDelVoto.tsx). */
       estado: {
         titulo: "Tu voto en este tema",
@@ -1164,6 +1175,7 @@ export const ES = {
       archived: "Este tema ya se despidió: no recibe comentarios.",
       comments_hidden: "El equipo ocultó los comentarios de este tema mientras los revisa.",
       banned: "Esta wallet fue expulsada por fingir ser muchas personas. Si crees que es un error, escríbenos desde el formulario de contacto.",
+      team_sign_in: "Tu voto va en camino. Las cuentas del equipo entran aparte, con Conectar wallet.",
       forum_banned: "Tras tres faltas confirmadas, esta wallet ya no puede escribir en la Sala del jurado.",
       under_review:
         "Lo nuevo que escribes espera la aprobación del equipo, así que por ahora no puedes abrir hilos ni "
@@ -1960,8 +1972,8 @@ export const ES = {
       titulo: "Tu primer voto",
       lista: [
         "En voteRanking abre un tema y toca {b:Votar} junto a tu favorito.",
-        "Toca {b:Conectar Xaman}. En la computadora verás un código QR: escanéalo con Xaman. En el celular, Xaman se abre desde la página.",
-        "Elige {b:Dar mi voto a …}. Tu voto no tiene precio.",
+        "Toca {b:Votar con Xaman} y escribe tu edad. Solo guardamos un rango.",
+        "En la computadora verás un código QR: escanéalo con Xaman. En el celular, toca {b:Abrir Xaman para firmar}. Esa sola firma da tu voto, que no tiene precio, y abre tu cuenta.",
         "Xaman te muestra lo que vas a firmar. Revisa dos cosas: que diga {b:XRPL Testnet} y que el monto sea "
         + "diminuto (0.000001 XRP en tu voto).",
         "Si todo está bien, desliza para firmar. Si algo no te cuadra, cancela: no se envía nada.",
