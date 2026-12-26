@@ -12,6 +12,7 @@ import { cue } from "@/lib/sound";
 import type { RankingRow } from "@/lib/types";
 import { faltaParaMover, formatXrp, myVotes, waitText } from "@/lib/vote";
 import { anotarToque } from "@/lib/ultimo";
+import { verVoto } from "@/lib/votoEnCurso";
 import AnimatedNumber from "./AnimatedNumber";
 import BotonDeReporte, { NotaDeReporte } from "./BotonDeReporte";
 import Cinta from "./Cinta";
@@ -133,7 +134,8 @@ export default function VoteArena({
     if (!account || practice || season === null || retomado.current) return;
     retomado.current = true;
     const voto = wallet.connector.pendingVote?.(account);
-    if (voto && voto.galaxy === galaxy && voto.topic === topic && rows.some((r) => r.candidate === voto.candidate)) {
+    // Quien entra votando conecta con la hoja abierta, aquí o en la barra: esa ya lo sigue.
+    if (voto && !verVoto().hojaAbierta && voto.galaxy === galaxy && voto.topic === topic && rows.some((r) => r.candidate === voto.candidate)) {
       setTarget(voto.candidate);
     }
   }, [account, practice, season, galaxy, topic, rows, wallet.connector]);

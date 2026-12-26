@@ -750,6 +750,17 @@ export const KO: Textos = {
         sinContar: "아직 집계 전이에요. 지갑을 연결하면 표로 반영돼요.",
         guardado: "지갑을 준비하는 동안 내 선택은 이 브라우저에 저장돼 있어요.",
       },
+      /** Votar y conectar con una sola firma, para quien todavía no ha entrado (docs/CUENTA.md). */
+      unaFirma: {
+        que: "Xaman에서 한 번만 서명하면 돼요. 같은 서명으로 투표하고 계정도 만들어요.",
+        sinContar: "아직 집계 전이에요. Xaman에서 한 번 서명하면 표로 반영돼요.",
+        votar: "Xaman으로 투표하기",
+        yaTengo: "이미 계정이 있어요",
+        yaTengoNota: "이 주제에 이미 투표했다면 먼저 로그인해서 내 표를 확인하거나 옮기세요.",
+        porQueAhora: "서명하면 표가 바로 전송되기 때문에 먼저 여쭤봐요.",
+        volver: "뒤로",
+        yaUsado: "이 지갑은 이 주제에서 이미 투표해서 이번 표는 집계되지 않았어요. 이전 표는 그대로 있어요.",
+      },
       /** Cómo va el voto de esta persona en este tema, antes de los botones (components/EstadoDelVoto.tsx). */
       estado: {
         titulo: "이 주제에서 내 한 표",
@@ -1119,6 +1130,7 @@ export const KO: Textos = {
       archived: "이 주제는 이미 작별했어요. 더 이상 댓글을 받지 않아요.",
       comments_hidden: "팀이 검토하는 동안 이 주제의 댓글을 숨겼어요.",
       banned: "이 지갑은 여러 사람인 척해서 퇴출되었어요. 실수라고 생각하면 문의 양식으로 알려 주세요.",
+      team_sign_in: "표가 전송되고 있어요. 운영진 계정은 '지갑 연결하기'로 따로 로그인해요.",
       forum_banned: "위반이 세 번 확인되어 이 지갑은 더 이상 심사위원실에 글을 쓸 수 없어요.",
       under_review: "새 글은 팀의 승인을 기다리기 때문에 지금은 스레드나 제안을 시작할 수 없어요.",
       single_off: "서명 한 번으로 로그인하는 기능은 아직 서버에서 준비 중이에요.",
@@ -1910,8 +1922,8 @@ export const KO: Textos = {
       titulo: "첫 투표",
       lista: [
         "voteRanking에서 주제를 열고, 좋아하는 후보 옆의 {b:투표하기}를 누르세요.",
-        "{b:Xaman 연결하기}를 누르세요. 컴퓨터에서는 QR 코드가 나오니 Xaman으로 찍으세요. 휴대폰에서는 페이지에서 Xaman이 열려요.",
-        "{b:…에 내 한 표 주기}를 고르세요. 내 한 표에는 가격이 없어요.",
+        "{b:Xaman으로 투표하기}를 누르고 나이를 적으세요. 연령대만 저장해요.",
+        "컴퓨터에서는 QR 코드가 나오니 Xaman으로 찍으세요. 휴대폰에서는 {b:Xaman 열고 서명하기}를 누르세요. 이 한 번의 서명으로 투표하고 계정도 만들어요. 내 한 표에는 가격이 없어요.",
         "Xaman이 서명할 내용을 보여 줘요. 두 가지를 확인하세요. {b:XRPL Testnet}이라고 적혀 있는지, "
         + "금액이 아주 작은지(내 한 표는 0.000001 XRP).",
         "모두 괜찮으면 밀어서 서명하세요. 뭔가 이상하면 취소하세요. 아무것도 보내지지 않아요.",

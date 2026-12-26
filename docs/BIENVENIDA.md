@@ -27,8 +27,8 @@ Entre el teatro y el gran ranking va la sección de bienvenida (`components/Bien
 Antes, para sentir algo había que instalar Xaman, crear la cuenta de prueba y conseguir XRP de prueba. Ahora:
 
 1. **Elige.** Sin wallet, tocar Vote guarda la elección en el navegador. La hoja la celebra en chico: un sello, cuatro notas si el sonido está encendido y una vibración corta.
-2. **La verdad.** La hoja dice "Not counted yet. Connect a wallet to make it count." La fila queda marcada con "Your pick · not counted yet", en otro color y con borde punteado, distinta de un voto que sí cuenta.
-3. **Conecta.** La guía de la wallet está a un toque. La elección espera: la portada, la guía y el propio ranking la recuerdan, con el botón "Make it count".
+2. **La verdad.** La hoja dice "Not counted yet. One signature in Xaman makes it count." La fila queda marcada con "Your pick · not counted yet", en otro color y con borde punteado, distinta de un voto que sí cuenta.
+3. **Vota y conecta.** Con una sola firma en Xaman el voto cuenta y la cuenta queda abierta ([CUENTA.md](CUENTA.md), sección 2). La guía de la wallet está a un toque. La elección espera: la portada, la guía y el propio ranking la recuerdan, con el botón "Make it count".
 4. **Vuelve.** Al confirmarse el voto en ese ranking, la elección se olvida sola y nace la primera pieza de la estantería.
 
 Reglas:

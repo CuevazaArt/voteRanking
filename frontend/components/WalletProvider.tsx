@@ -6,8 +6,10 @@ import { alcanza, CLAVE_DEL_COMPROBANTE, deDondeLeer, esDeOtraWallet, estadoDeCu
 import type { Member } from "@/lib/forum";
 import { forumApi, ForumProblem } from "@/lib/forumApi";
 import { alVolver, conTope } from "@/lib/espera";
-import { activeWallet, WalletProblem, type SignedIn, type SignPrompt, type WalletConnector } from "@/lib/wallets";
-import { CLAVE_DE_LA_WALLET } from "@/lib/wallets/servidor";
+import {
+  activeWallet, WalletProblem, type SignedIn, type SignExtras, type SignPrompt, type VotedIn, type VoteRequest, type WalletConnector,
+} from "@/lib/wallets";
+import { CLAVE_DE_LA_WALLET, SIN_CUENTA } from "@/lib/wallets/servidor";
 import { anotar } from "@/lib/fases";
 import { cortarGuia } from "@/lib/guiaDelVoto";
 import { olvidarUltimo } from "@/lib/ultimo";
@@ -39,6 +41,12 @@ type Wallet = {
   /** Conecta la wallet y, si el servidor lo permite, abre la sesión con la
    * misma firma. Devuelve la dirección, o null si no se pudo. */
   connect(): Promise<string | null>;
+  /** ¿Puede votar y conectar con una sola firma? Solo quien todavía no ha entrado. */
+  votesIn: boolean;
+  /** Vota y conecta con la misma firma (docs/CUENTA.md, sección 2). La edad (`years`) se
+   * pregunta antes: después de firmar, el voto ya va en camino. `noAccount`: con esa edad
+   * no se abre cuenta, y no se pidió nada. */
+  voteIn(req: VoteRequest, years: number | null, onPrompt?: (prompt: SignPrompt) => void, extras?: SignExtras): Promise<VotedIn & { noAccount?: boolean }>;
   /** Deja de esperar a Xaman: el botón de conectar vuelve a servir. */
   cancelConnect(): void;
   /** Vuelve a mirar si la wallet sigue conectada: otra pestaña pudo cambiarla. */
@@ -152,6 +160,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const soltar = useRef<((direccion: string | null) => void) | null>(null);
   const unaFirma = Boolean(rules?.single_signature && connector.signInOnce);
   const porServidor = Boolean(rules?.server_requests && connector.viaServidor);
+  const votesIn = Boolean(porServidor && rules?.vote_sign_in && connector.signInVoting && !account && !member);
 
   // Lo que se sabe de la sesión cambia al entrar, al salir y al contestar la edad.
   // Una pregunta que salió antes de ese cambio puede llegar después: ya no vale.
@@ -476,6 +485,31 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     setAccount(null);
   }, [connector]);
 
+  const voteIn = useCallback(async (req: VoteRequest, years: number | null, onPrompt?: (prompt: SignPrompt) => void, extras?: SignExtras) => {
+    if (enPausa()) return { signed: false, noAccount: true };
+    setError("");
+    let r: VotedIn;
+    try {
+      r = await connector.signInVoting!(req, years, onPrompt, extras);
+    } catch (err) {
+      if (!(err instanceof ForumProblem) || err.code !== SIN_CUENTA) throw err;
+      await noAccount();
+      return { signed: false, noAccount: true };
+    }
+    if (r.member) {
+      setMember(r.member);
+      setAccount(r.member.address);
+      anotar("sesion", "open");
+      avisarAbierta();
+      medir("wallet_connected");
+    } else if (r.address) {
+      // Su voto va en camino, y no espera por esto: la sesión la abrió la otra pestaña, o no se abrió.
+      anotar("sesion", `failed ${r.refused ?? "unknown"}`);
+      if (r.refused === "bad_challenge") void sesionDe(r.address).then((dentro) => { if (dentro) setAccount(dentro.address); });
+    }
+    return r;
+  }, [connector, noAccount, setMember, sesionDe]);
+
   const askToPay = useCallback(async () => {
     if (connector.practice || !rules?.pay_permit || !account) return;
     await forumApi("account/payment-permit", { method: "POST", body: { address: account } });
@@ -486,11 +520,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const votesFrom = deDondeLeer(rules, member, address);
   const value = useMemo(
     () => ({
-      account, address, state, busy, step: busy ? paso ?? "preparando" : null, prompt: busy ? prompt : null, error, chain, connector, connect, cancelConnect, resync, disconnect, prepare,
+      account, address, state, busy, step: busy ? paso ?? "preparando" : null, prompt: busy ? prompt : null, error, chain, connector, connect, votesIn, voteIn, cancelConnect, resync, disconnect, prepare,
       member, setMember, rules, available, setAvailable, ready, quickReport, assistant, votesFrom, refresh, askToPay, noAccount,
       accountDeleted,
     }),
-    [account, address, state, busy, paso, prompt, error, chain, connector, connect, cancelConnect, resync, disconnect, prepare,
+    [account, address, state, busy, paso, prompt, error, chain, connector, connect, votesIn, voteIn, cancelConnect, resync, disconnect, prepare,
      member, rules, available, ready, quickReport, assistant, votesFrom, refresh, askToPay, noAccount, accountDeleted],
   );
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
