@@ -28,7 +28,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/MULTICADENA.md](docs/MULTICADENA.md) | A core ready for several chains, launching only on XRPL. |
 | [docs/RECURSOS_Y_STACK.md](docs/RECURSOS_Y_STACK.md) | Proposed resources, technologies and costs for each stage of growth. |
 | [docs/PLAN_ALPHA.md](docs/PLAN_ALPHA.md) | The alpha plan: stack, milestones and costs. |
-| [docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md) | The data model: the network, voting rules with examples, seasons and history. |
+| [docs/DATOS_EN_RED.md](docs/DATOS_EN_RED.md) | The data model: the three rules for using the ledger, the network, voting rules with examples, seasons and history. |
 | [docs/VOTO_Y_FIESTA.md](docs/VOTO_Y_FIESTA.md) | How voting works on the site, practice mode and the vote celebration. |
 | [docs/FASES_DEL_VOTO.md](docs/FASES_DEL_VOTO.md) | The twelve phases of a vote, what the fan sees in each one and how they are checked. |
 | [docs/PORTADA.md](docs/PORTADA.md) | The home page: the Grand Ranking of categories, the calm state, the party and the trends carousel. |

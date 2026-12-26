@@ -499,6 +499,40 @@ def keep_results(conn: Connection) -> int:
     return kept
 
 
+def archive_votes(conn: Connection, chain: str | None = None, read_to: int | None = None,
+                  network_block: int | None = None) -> int:
+    """Copia aparte la bitácora entera, con el veredicto de cada pago, justo antes
+    de olvidar la cadena (tercera regla de uso del ledger, docs/DATOS_EN_RED.md).
+
+    `chain`, `read_to` y `network_block` dicen qué red se reinició, hasta dónde se
+    había leído y por dónde va ahora; vacíos si fue el comando `resync`. Devuelve
+    cuántos pagos quedaron a salvo.
+    """
+    reset = conn.execute(
+        "INSERT INTO chain_resets (chain, read_to, network_block, votes) "
+        "SELECT %s, %s, %s, count(*) FROM chain_votes RETURNING id",
+        (chain, read_to, network_block),
+    ).fetchone()["id"]
+    facts = ("chain, tx_hash, block, tx_index, close_time, wallet_id, amount, memo_version, community, topic, "
+             "candidate, memo, ingested_at, tx_result")
+    verdict = ("accepted, reason, topic_id, season_id, candidate_id, kind, vote_number, cost, weight, "
+               "moved_from_tx, replaced_at, replaced_by_tx")
+    return conn.execute(
+        f"INSERT INTO archived_votes (reset_id, {facts}, {verdict}) "
+        f"SELECT %s, {_of('cv', facts)}, {_of('v', verdict)} "
+        "FROM chain_votes cv LEFT JOIN votes v ON v.chain = cv.chain AND v.tx_hash = cv.tx_hash "
+        # Un pago que `resync` a mano ya había archivado: manda el veredicto más nuevo.
+        f"ON CONFLICT (chain, tx_hash) DO UPDATE SET (reset_id, {verdict}) = "
+        f"(excluded.reset_id, {_of('excluded', verdict)})",
+        (reset,),
+    ).rowcount
+
+
+def _of(table: str, columns: str) -> str:
+    """'a, b' de la tabla t: 't.a, t.b'."""
+    return ", ".join(f"{table}.{c}" for c in columns.split(", "))
+
+
 def rebuild(conn: Connection, rules: Rules, as_of: datetime | None) -> dict:
     """Borra todo lo calculado y lo vuelve a calcular repasando la bitácora.
 

@@ -1,8 +1,9 @@
 # Respaldo diario de la base (revisión de ataques, hallazgo M1, 19 de diciembre de 2026).
 # En el plan gratis de Neon un borrado solo se puede deshacer dentro de las
 # últimas 6 horas. Los votos se reconstruyen desde la cadena; el foro, los
-# comentarios y el contacto no. Este flujo guarda cada día una copia cifrada
-# como artefacto de GitHub por 14 días.
+# comentarios, el contacto y el archivo de votos de una red ya reiniciada
+# (archived_votes) no. Este flujo guarda cada día una copia cifrada como
+# artefacto de GitHub por 14 días.
 #
 # El repositorio es público: cualquiera con cuenta de GitHub puede bajar un
 # artefacto, por eso la copia va cifrada (AES-256 con la frase de
