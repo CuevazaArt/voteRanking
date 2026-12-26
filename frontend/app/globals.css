@@ -713,7 +713,10 @@ body:has(.account-espera) main .xaman-espera { display: none; }
 .account-head .account-state { font-size: 0.95rem; }
 .account-again { display: grid; gap: 10px; justify-items: start; border-left: 4px solid var(--gold); padding-left: 12px; }
 .account-nick { display: grid; gap: 6px; }
-.account-nick label, .age-sheet label { font-weight: 700; }
+.account-nick label, .age-sheet label, .edad-para-votar label { font-weight: 700; }
+/* La edad de quien vota y conecta con una sola firma, dentro de la hoja del voto. */
+.edad-para-votar { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.edad-para-votar .note, .edad-para-votar .sheet-error { margin: 0; }
 .account-row { display: flex; gap: 8px; }
 .account-row input { flex: 1; min-width: 0; }
 .account-tastes { display: grid; gap: 8px; }
@@ -786,7 +789,7 @@ button.switch {
 .account-address code { overflow-wrap: anywhere; font-size: 0.95rem; }
 .account-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .sheet-body .account-copy { margin-top: 6px; }
-.age-sheet .age-field { width: 6ch; font-size: 1.4rem; text-align: center; }
+.age-sheet .age-field, .edad-para-votar .age-field { width: 6ch; font-size: 1.4rem; text-align: center; }
 .account-note:empty { display: none; }
 /* Una persona en medio de un texto: avatar y apodo (components/Identidad.tsx). */
 .identidad { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }

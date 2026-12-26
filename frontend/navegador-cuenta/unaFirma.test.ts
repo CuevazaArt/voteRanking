@@ -1,0 +1,278 @@
+// Votar y conectar con una sola firma, en un navegador de verdad (docs/CUENTA.md,
+// sección 2): cuántas veces se sale de la página, qué se ve en cada paso, la pestaña
+// que abre Xaman al volver y que todo quepa y se pueda usar. Usa el sitio compilado
+// con su clave de Xaman; nuestro servidor, Xaman y el lector contestan desde aquí.
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, type ChildProcess } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { chromium, type Browser, type Page } from "playwright";
+import { AxeBuilder } from "@axe-core/playwright";
+import { DE } from "../lib/i18n/de.ts";
+import { EN } from "../lib/i18n/en.ts";
+import { ES, type Textos } from "../lib/i18n/es.ts";
+import { JA } from "../lib/i18n/ja.ts";
+import { KO } from "../lib/i18n/ko.ts";
+import { PT } from "../lib/i18n/pt.ts";
+
+const RAIZ = fileURLToPath(new URL("..", import.meta.url));
+const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
+const CAPTURAS = fileURLToPath(new URL("../capturas/", import.meta.url));
+const PUERTO = 3195;
+const SITIO = `http://127.0.0.1:${PUERTO}`;
+const ANA = "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh";
+const PROYECTO = "rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe";
+const ETIQUETAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
+const T = EN.voto.hoja;
+
+let servidor: ChildProcess | null = null;
+let salida = "";
+let navegador: Browser | null = null;
+
+before(async () => {
+  mkdirSync(CAPTURAS, { recursive: true });
+  servidor = spawn(process.execPath, [NEXT, "start", "-p", String(PUERTO), "-H", "127.0.0.1"], {
+    cwd: RAIZ, env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" }, stdio: ["ignore", "pipe", "pipe"],
+  });
+  servidor.stdout?.on("data", (d) => { salida += String(d); });
+  servidor.stderr?.on("data", (d) => { salida += String(d); });
+  const limite = Date.now() + 60_000;
+  for (;;) {
+    try {
+      if ((await fetch(`${SITIO}/en`, { redirect: "manual" })).status < 500) break;
+    } catch { /* todavía no escucha */ }
+    if (servidor.exitCode !== null || Date.now() > limite) throw new Error(`el sitio compilado no arrancó:\n${salida}`);
+    await new Promise((listo) => setTimeout(listo, 300));
+  }
+  navegador = await chromium.launch();
+});
+
+after(async () => { await navegador?.close(); servidor?.kill(); });
+
+type Solicitud = { candidato: string; edad: number; firmada: boolean; usada: boolean; cancelada: boolean };
+type Mundo = { dentro: boolean; solicitudes: Solicitud[]; contado: boolean; llamadas: string[] };
+
+async function visita({ celular = true, idioma = "en" } = {}) {
+  const m: Mundo = { dentro: false, solicitudes: [], contado: false, llamadas: [] };
+  const contexto = await navegador!.newContext({
+    locale: idioma, reducedMotion: "reduce",
+    ...(celular ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } }),
+  });
+  await contexto.addInitScript(() => localStorage.setItem("vr_medicion", "no"));
+  const miembro = () => (m.dentro ? {
+    address: ANA, role: "fan", muted_until: null, practice: false, nickname: "Violet Axolotl", nickname_custom: false, age: "adult",
+    votes_hidden: false, tastes: [], language: idioma,
+  } : null);
+  await contexto.route("**/api/forum/**", async (ruta) => {
+    const camino = new URL(ruta.request().url()).pathname.replace("/api/forum/", "");
+    m.llamadas.push(camino);
+    const dar = (json: object, status = 200) => ruta.fulfill({ status, json });
+    const cuerpo = ruta.request().postDataJSON() ?? {};
+    const mia = () => m.solicitudes[Number(String(cuerpo.uuid).at(-1)) - 1];
+    switch (camino) {
+      case "me":
+        return dar({ member: miembro(), account: { single_signature: true, pay_permit: true, owner_votes: true, max_tastes: 3, server_requests: true, vote_sign_in: true } });
+      case "sign-in/vote": {
+        if (cuerpo.years < 13) return dar({ member: null });
+        m.solicitudes.push({ candidato: cuerpo.candidate, edad: cuerpo.years, firmada: false, usada: false, cancelada: false });
+        const n = m.solicitudes.length;
+        const uuid = `00000000-0000-4000-8000-00000000000${n}`;
+        return dar({ uuid, nonce: `n${n}`, link: `https://xumm.app/sign/${uuid}`, qr: "https://xumm.app/codigo.svg", pushed: false });
+      }
+      case "sign-in/wallet/check": {
+        const s = mia();
+        const estado = {
+          meta: { signed: s.firmada, resolved: s.firmada, cancelled: s.cancelada, expired: false, app_opened: false },
+          response: { txid: s.firmada ? "TX1" : null, hex: null, dispatched_result: s.firmada ? "tesSUCCESS" : null, dispatched_to: null },
+        };
+        if (!s.firmada || cuerpo.look_only) return dar(estado);
+        if (s.usada) return dar({ ...estado, address: ANA, refused: { error: "bad_challenge", detail: "" } });
+        s.usada = true;
+        m.dentro = true;
+        return dar({ ...estado, member: miembro(), first_time: true, push: null });
+      }
+      case "sign-in/wallet/cancel":
+        mia().cancelada = !mia().firmada;
+        return dar({ result: { cancelled: mia().cancelada } });
+      case "account/language": return dar({ member: miembro() });
+      case "account/votes/most-powerful": {
+        const v = m.contado ? m.solicitudes[0] : null;
+        const ahora = Math.floor(Date.now() / 1000);
+        return dar({
+          votes: v ? 1 : 0, paid_votes: 0, max_paid_votes: 10, next_cost_drops: v ? 1000 : 0, season: 1,
+          free_vote: v ? { candidate: v.candidato, cast_at: ahora, can_move_at: ahora + 604_800 } : null,
+          by_candidate: v ? [{ candidate: v.candidato, votes: 1, free: true, last_tx: "TX1" }] : [],
+        });
+      }
+      default: return dar({ error: "not_found", detail: "" }, 404);
+    }
+  });
+  await contexto.route("http://localhost:8000/**", (ruta) => {
+    const camino = new URL(ruta.request().url()).pathname;
+    if (!camino.startsWith("/votes/")) return ruta.fulfill({ status: 503, headers: CORS, json: {} }); // lo demás, como si no hubiera lector
+    return ruta.fulfill({ headers: CORS, json: m.contado ? {
+      found: true, accepted: true, reason: null, kind: "free", moved: false, moved_from: null, vote_number: 1, cost_drops: 0,
+      candidate: m.solicitudes[0].candidato, position: 1, rank: 1, candidate_votes: 9,
+    } : { found: false } });
+  });
+  // Los datos de muestra no traen la cuenta del proyecto, y sin ella no se vota.
+  await contexto.route(`${SITIO}/${idioma}/topic/most-powerful**`, async (ruta) => {
+    const res = await ruta.fetch();
+    const texto = await res.text();
+    return ruta.fulfill({ response: res, body: texto.replaceAll('projectAccount\\":\\"\\"', `projectAccount\\":\\"${PROYECTO}\\"`).replaceAll('"projectAccount":""', `"projectAccount":"${PROYECTO}"`) });
+  });
+  await contexto.route("https://xumm.app/**", (ruta) => (ruta.request().url().endsWith("codigo.svg")
+    ? ruta.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><path d="M0 0h60v60H0zM120 0h60v60h-60zM0 120h60v60H0zM80 80h20v20H80z"/></svg>' })
+    : ruta.fulfill({ contentType: "text/html", body: "<title>Xaman</title><p>Xaman</p>" })));
+  await contexto.routeWebSocket(/xumm\.app/, () => {}); // el aviso de Xaman no llega: la pestaña dormía
+  const cerrar = contexto.close.bind(contexto);
+  contexto.close = async (opciones) => { await contexto.unrouteAll({ behavior: "ignoreErrors" }); await cerrar(opciones); };
+  const pagina = await contexto.newPage();
+  await pagina.goto(`${SITIO}/${idioma}/topic/most-powerful`, { waitUntil: "networkidle" });
+  return { m, contexto, pagina };
+}
+
+const hoja = (p: Page) => p.locator("dialog.sheet[open]");
+const abrirHoja = (p: Page, votar: string = EN.voto.mesa.votar) =>
+  p.locator('.arena button[aria-haspopup="dialog"]').filter({ hasText: votar }).first().click();
+
+/** Accesible, nada se sale a lo ancho, y lo que se toca mide al menos 44 px. */
+async function cumple(p: Page, donde: string) {
+  const r = await new AxeBuilder({ page: p }).withTags(ETIQUETAS).include("dialog.sheet[open]").analyze();
+  assert.deepEqual(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), [], donde);
+  const mal = await hoja(p).evaluate((d) => ({
+    sobra: Math.max(0, d.scrollWidth - d.clientWidth),
+    chicos: [...d.querySelectorAll("button:not(.link-button), input, a.button-link")]
+      .filter((e) => { const { height } = e.getBoundingClientRect(); return height > 0 && height < 43.5; }).map((e) => e.textContent),
+  }));
+  assert.deepEqual(mal, { sobra: 0, chicos: [] }, donde);
+}
+
+test("un fan nuevo vota con un solo viaje a Xaman, y queda dentro", async () => {
+  const { m, contexto, pagina } = await visita();
+  try {
+    let paginas = 0; // las que abre esta página; axe abre las suyas aparte
+    pagina.on("popup", () => { paginas += 1; });
+    await abrirHoja(pagina);
+    const boton = hoja(pagina).getByRole("button", { name: T.unaFirma.votar });
+    await boton.waitFor();
+    await cumple(pagina, "elegir");
+    await pagina.screenshot({ path: `${CAPTURAS}una-firma-1-elegir.png` });
+
+    await boton.click();
+    const edad = hoja(pagina).getByRole("textbox", { name: EN.cuenta.edad.campo });
+    assert.equal(await edad.evaluate((e) => e === document.activeElement), true, "el foco va a la pregunta");
+    await cumple(pagina, "edad");
+    await pagina.screenshot({ path: `${CAPTURAS}una-firma-2-edad.png` });
+    await edad.fill("30");
+    await edad.press("Enter");
+
+    const enlace = hoja(pagina).getByRole("link", { name: T.firma.abrir });
+    await enlace.waitFor();
+    assert.equal(await enlace.getAttribute("href"), "https://xumm.app/sign/00000000-0000-4000-8000-000000000001");
+    await cumple(pagina, "abrir Xaman");
+    await pagina.screenshot({ path: `${CAPTURAS}una-firma-3-xaman.png` });
+    assert.equal(paginas, 0, "hasta aquí nada sale de la página");
+
+    m.solicitudes[0].firmada = true;
+    await hoja(pagina).getByText("Signed!").waitFor();
+    assert.equal(await hoja(pagina).getByRole("heading", { name: T.titulo.confirmado }).count(), 0, "todavía no lo cuenta nadie");
+    await pagina.screenshot({ path: `${CAPTURAS}una-firma-4-firmado.png` });
+    m.contado = true;
+    await hoja(pagina).getByRole("heading", { name: T.titulo.confirmado }).waitFor();
+    assert.equal(await pagina.locator("dialog.age-sheet[open]").count(), 0);
+    assert.equal(m.solicitudes.length, 1, "una sola firma");
+    assert.equal(paginas, 0);
+    await pagina.waitForTimeout(400);
+    await cumple(pagina, "confirmado");
+    await pagina.screenshot({ path: `${CAPTURAS}una-firma-5-confirmado.png` });
+    await pagina.keyboard.press("Escape");
+    await pagina.locator(".account-chip").getByText("Violet Axolotl").waitFor();
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("Xaman abre otra pestaña al volver: esa entra y enseña el voto, sin pedir nada más", async () => {
+  const { m, contexto, pagina } = await visita();
+  try {
+    await abrirHoja(pagina);
+    await hoja(pagina).getByRole("button", { name: T.unaFirma.votar }).click();
+    await hoja(pagina).getByRole("textbox").fill("30");
+    await hoja(pagina).getByRole("button", { name: EN.cuenta.edad.seguir }).click();
+    await hoja(pagina).getByRole("link", { name: T.firma.abrir }).waitFor();
+    // La de antes se queda dormida, como en el celular al pasar a otra app.
+    const cdp = await contexto.newCDPSession(pagina);
+    await cdp.send("Page.enable");
+    await cdp.send("Page.setWebLifecycleState", { state: "frozen" });
+    m.solicitudes[0].firmada = true;
+    m.contado = true;
+    const nueva = await contexto.newPage();
+    await nueva.goto(`${SITIO}/en/topic/most-powerful`);
+    await hoja(nueva).getByRole("heading", { name: T.titulo.confirmado }).waitFor();
+    assert.equal(await nueva.locator("dialog.age-sheet[open]").count(), 0);
+    await cdp.send("Page.setWebLifecycleState", { state: "active" });
+    await hoja(pagina).getByRole("heading", { name: T.titulo.confirmado }).waitFor();
+    assert.equal(await hoja(pagina).locator("[role=alert]").getByText(/\S/).count(), 0, "la primera enseñó un error");
+    assert.equal(m.solicitudes.length, 1);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("en la computadora sale el código para escanear, y quien ya tiene cuenta puede entrar primero", async () => {
+  const { contexto, pagina } = await visita({ celular: false });
+  try {
+    await abrirHoja(pagina);
+    await hoja(pagina).getByRole("button", { name: T.unaFirma.yaTengo }).waitFor();
+    await hoja(pagina).getByRole("button", { name: T.unaFirma.votar }).click();
+    await hoja(pagina).getByRole("button", { name: T.unaFirma.volver }).click();
+    await pagina.waitForTimeout(100);
+    assert.equal(await hoja(pagina).getByRole("button", { name: T.unaFirma.votar }).evaluate((b) => b === document.activeElement), true);
+    await pagina.keyboard.press("Enter");
+    await pagina.keyboard.type("30");
+    await pagina.keyboard.press("Enter");
+    await hoja(pagina).locator(".qr").waitFor();
+    await cumple(pagina, "código");
+    await pagina.screenshot({ path: `${CAPTURAS}una-firma-computadora.png` });
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("con menos de 13 no se pide ninguna firma y no se dice por qué", async () => {
+  const { m, contexto, pagina } = await visita();
+  try {
+    await abrirHoja(pagina);
+    await hoja(pagina).getByRole("button", { name: T.unaFirma.votar }).click();
+    await hoja(pagina).getByRole("textbox").fill("9");
+    await hoja(pagina).getByRole("button", { name: EN.cuenta.edad.seguir }).click();
+    await hoja(pagina).getByText(EN.cuenta.edad.sinCuenta.texto).waitFor();
+    assert.equal(m.solicitudes.length, 0);
+    await cumple(pagina, "sin cuenta");
+  } finally {
+    await contexto.close();
+  }
+});
+
+const TEXTOS: Record<string, Textos> = { es: ES, pt: PT, de: DE, ja: JA, ko: KO };
+for (const idioma of Object.keys(TEXTOS)) {
+  test(`en ${idioma} caben los dos pasos, en el celular`, async () => {
+    const { contexto, pagina } = await visita({ idioma });
+    try {
+      const textos = TEXTOS[idioma];
+      await abrirHoja(pagina, textos.voto.mesa.votar);
+      await hoja(pagina).getByRole("button", { name: textos.voto.hoja.unaFirma.votar }).waitFor();
+      await cumple(pagina, `${idioma}: elegir`);
+      await pagina.screenshot({ path: `${CAPTURAS}una-firma-${idioma}-1.png` });
+      await hoja(pagina).getByRole("button", { name: textos.voto.hoja.unaFirma.votar }).click();
+      await hoja(pagina).getByRole("textbox").waitFor();
+      await cumple(pagina, `${idioma}: edad`);
+      await pagina.screenshot({ path: `${CAPTURAS}una-firma-${idioma}-2.png` });
+    } finally {
+      await contexto.close();
+    }
+  });
+}

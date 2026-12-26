@@ -198,6 +198,18 @@ def test_the_vote_request_carries_the_art_after_the_vote_note(forum, x, magos):
     assert len(asked_tx(x, requests.create(ana, "support", amount=2_000_000))["Memos"]) == 1
 
 
+def test_who_votes_and_signs_in_with_one_signature_gets_the_art_only_when_it_is_for_everyone(forum, x, magos):
+    """De quien entra votando no se sabe la wallet hasta que firma: la lista de prueba no lo alcanza."""
+    def first_vote(mode):
+        requests = WalletRequests(forum, x, secret="el-secreto", art=VoteArt(mode, {"most-powerful/merlin": PIECE}))
+        return asked_tx(x, requests.start_vote_sign_in("most-powerful", "merlin", 30))["Memos"]
+    for mode in ("", ANA):
+        assert len(first_vote(mode)) == 1
+    memos = first_vote("1")
+    assert parse_memos(memos) == VoteMemo("most-powerful", "merlin") and read_art(memos).startswith(PIECE)
+    assert len(memos) == 2 and memos_size(memos) <= MEMOS_LIMIT
+
+
 def test_only_the_wallets_on_the_list_get_it_and_a_broken_piece_never_stops_the_vote(forum, x, magos):
     requests = WalletRequests(forum, x, secret="el-secreto", art=VoteArt(ANA, {"most-powerful/merlin": PIECE}))
     leo = enter(requests, x, LEO)

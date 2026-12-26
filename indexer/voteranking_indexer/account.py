@@ -29,6 +29,8 @@ from psycopg import Connection, errors
 ACCOUNT_MIN_AGE = 13
 PAY_MIN_AGE = 18
 MAX_AGE = 120
+# Lo único que se guarda de la edad: 13 a 17, o 18 o más (`age_range`).
+AGE_RANGES = ("teen", "adult")
 # Quien se equivocó, o cumplió 18, puede contestar otra vez pasado este tiempo.
 AGE_AGAIN = timedelta(days=30)
 # Los gustos que caben en una cuenta (docs/CUENTA.md).

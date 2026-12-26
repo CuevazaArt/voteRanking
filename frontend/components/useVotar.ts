@@ -85,6 +85,9 @@ export function useVotar({ galaxy, topic, rows, season, costUnit, priceScale, co
     setRemote(found);
   }, [practice, account, topic, chainId, conSesion]);
   useEffect(() => { void refresh(); }, [refresh]);
+  // Quien entra votando conecta mientras se espera su voto: al confirmarse se pregunta con la cuenta de ese momento.
+  const refrescar = useRef(refresh);
+  refrescar.current = refresh;
 
   const status = useMemo<WalletStatus>(() => {
     if (!account) return emptyStatus(maxPaid);
@@ -127,19 +130,19 @@ export function useVotar({ galaxy, topic, rows, season, costUnit, priceScale, co
         ...out.verdict, position: row?.position ?? null, rank: row?.rank ?? null, candidate_votes: row?.votes ?? null,
       };
     }
-    if (!account) return null;
+    if (!account && !txid) return null; // con el número del pago no hace falta saber de quién es
     const before = statusRef.current;
     // El lector lee la cadena cada pocos segundos: se le pregunta hasta saber qué pasó.
     const final = await esperarVeredicto(async () => (txid
       ? fetchVoteVerdict(chainId, txid)
       // Sin el identificador del pago, se mira si la wallet ya tiene el voto.
-      : { veredicto: verdictFromStatus(before, await fetchWalletStatus(topic, account, chainId, conSesion), candidate, move) }
+      : { veredicto: verdictFromStatus(before, await fetchWalletStatus(topic, account!, chainId, conSesion), candidate, move) }
     ), { limite, alTardar, alLeer: txid ? alLeer : undefined });
     // El estado de la wallet (precio del siguiente voto, voto gratis) se espera
     // antes de mostrar el resultado: así "Votar otra vez" ya ofrece el precio nuevo
     // y no un pago que el lector rechazaría por corto. Sin respuesta a tiempo el
     // pago puede confirmarse después, y también se pide otra vez.
-    await refreshAtMost(refresh);
+    await refreshAtMost(() => refrescar.current());
     if (final && final !== NO_ENTRO) {
       router.refresh(); // la tabla y las gráficas, con el voto nuevo
       // Si alguien abrió el tema segundos antes, esa lectura todavía no lo trae: se mira otra vez.
@@ -147,7 +150,7 @@ export function useVotar({ galaxy, topic, rows, season, costUnit, priceScale, co
       avisar();
     }
     return final;
-  }, [practice, account, galaxy, topic, season, rules, rows, chainId, conSesion, refresh, router, avisar]);
+  }, [practice, account, galaxy, topic, season, rules, rows, chainId, conSesion, router, avisar]);
 
   // ¿El lector ya cuenta el voto que se está firmando? Solo se puede saber si se
   // conoce cómo iba la wallet antes (docs/FIRMA_EN_XAMAN.md).

@@ -13,11 +13,11 @@ for (const { codigo } of IDIOMAS) {
   const g = t.guia;
 
   test(`${codigo}: la guía nombra los botones del voto como se ven en la página`, () => {
-    const [abrir, conectar] = g.voto.lista.map(negritas);
+    // Un fan nuevo vota y conecta con una sola firma (docs/CUENTA.md, sección 2).
+    const [abrir, votar, firmar] = g.voto.lista.map(negritas);
     assert.deepEqual(abrir, [t.voto.mesa.votar]);
-    assert.deepEqual(conectar, [t.voto.hoja.conectar.conectarXaman]);
-    // El botón del voto gratis lleva el nombre del candidato: la guía pone "…" en su lugar.
-    assert.deepEqual(negritas(g.voto.lista[2]), [t.voto.hoja.opciones.gratis("…")]);
+    assert.deepEqual(votar, [t.voto.hoja.unaFirma.votar]);
+    assert.deepEqual(firmar, [t.voto.hoja.firma.abrir]);
   });
 
   test(`${codigo}: la guía cita los avisos de firmado y confirmado tal como salen`, () => {
