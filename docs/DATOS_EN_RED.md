@@ -235,7 +235,7 @@ Lo que esto no nota: si el lector estuvo apagado tanto tiempo que la red nueva y
 - `chain_resets` anota cada vez que se olvidó la cadena: cuándo, hasta qué ledger se había leído, por dónde iba la red ya reiniciada y cuántos pagos había. Tras un `resync` a mano, los dos números van vacíos.
 - **No se cuenta ni se enseña.** Ninguna posición, precio, misión ni página lee el archivo. Guarda la wallet de cada voto, igual que la bitácora, así que una lectura pública futura tendría que respetar [VOTO_OCULTO.md](VOTO_OCULTO.md).
 - **No se borra ni se edita:** la base lo rechaza. Solo se pone al día el veredicto cuando un `resync` a mano olvida y relee la misma red; cada pago está una sola vez.
-- **No ocupa el doble:** los votos pasan de la bitácora al archivo. El respaldo diario lo incluye.
+- **No ocupa el doble:** los votos pasan de la bitácora al archivo. El respaldo diario lo incluye, y hace falta: a diferencia de la bitácora, el archivo ya no se puede reconstruir desde la cadena.
 
 Para ver qué se archivó en cada reinicio:
 
