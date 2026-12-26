@@ -21,8 +21,8 @@ Los datos son las fotos que el lector ya tomaba al cerrar cada temporada (`seaso
 
 | Qué | Consecuencia |
 | --- | --- |
-| La temporada que está en curso cuando la Testnet se reinicia | Sus votos se borran con la red y la temporada sigue desde cero. Solo se conservan las que ya cerraron (sección 5). |
-| La gráfica voto por voto de un resultado conservado | Se fue con la red. Queda el orden final. |
+| La temporada que está en curso cuando la Testnet se reinicia | La temporada sigue desde cero y aquí no sale lo que llevaba. Desde la migración 0038 sus votos quedan archivados en la base, sin mostrarse (sección 5). |
+| La gráfica voto por voto de un resultado conservado | No se enseña. Queda el orden final; desde la migración 0038, los votos están en el archivo y la gráfica se podría rehacer. |
 | Las fotos se pueden rehacer | Un voto leído tarde, `rebuild` o una wallet expulsada después cambian un resultado pasado, y su huella. Publicar la huella en XRPL sigue abierto. |
 | Los nombres de entonces | Se enseñan los de hoy. |
 | Quién se retiró a media temporada | No sale en el orden final. |
@@ -46,4 +46,5 @@ Cuando la red de pruebas se reinicia, el lector olvida todo lo leído de la cade
 - **Qué se enseña.** La vista `past_results` usa la foto de la red de hoy; si falta o quedó en cero, usa la copia. Un segundo reinicio no pisa lo guardado con ceros.
 - **Cómo se nota.** `GET /past-votes` marca esos resultados con `saved: true` y la página lo dice: sus votos ya no están en la cadena y la huella no se puede comprobar ahí.
 - **`resync` a mano** hace la misma copia. Si la red no se había reiniciado, al releerla vuelven sus votos y manda su foto.
+- **Los votos, uno por uno**, van a otro lugar: `archived_votes`, que esta página no lee. Ahí sí queda la wallet de cada voto. Regla 3 de uso del ledger ([DATOS_EN_RED.md](DATOS_EN_RED.md), secciones 1 bis y 7).
 - **Una expulsión posterior** ya no cambia un resultado guardado: sus votos no están para volver a contarlos.

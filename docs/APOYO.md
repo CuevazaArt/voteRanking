@@ -27,7 +27,7 @@ Los votos y los apoyos llegan a la misma cuenta del proyecto. Lo que los disting
 
 El lector solo cuenta como voto un pago con nota de voto (`indexer/voteranking_indexer/memo.py`). Un apoyo no suma votos, no gasta el voto gratis y no entra en la bitácora de votos. Hay pruebas de las dos partes: en la web (`frontend/lib/apoyo.test.ts`) y en el lector (`indexer/tests/test_memo.py`, `test_votes.py`).
 
-La nota del apoyo va vacía a propósito: no lleva mensaje, nombre ni candidato, así no hay nada personal que quede escrito para siempre en la cadena.
+La nota del apoyo va vacía a propósito: no lleva mensaje, nombre ni candidato, así no hay nada personal que quede escrito para siempre en la cadena (regla 2 de uso del ledger, [DATOS_EN_RED.md](DATOS_EN_RED.md#1-bis-las-tres-reglas-de-uso-del-ledger)).
 
 ## 3. Cómo sumar otra forma de apoyo
 

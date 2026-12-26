@@ -42,6 +42,8 @@ Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Dec
 3. Firma un **pago de XRPL** a la cuenta del proyecto con un **memo** que identifica el voto.
 4. El **lector de la cadena** (Python) ve el pago, lo valida y recalcula los rankings.
 
+**Qué se escribe en la cadena y cuándo** lo dicen las [tres reglas de uso del ledger](DATOS_EN_RED.md#1-bis-las-tres-reglas-de-uso-del-ledger). [Decidido el 26 de diciembre de 2026]
+
 ### Formato del memo
 
 `MemoType` = `voteRanking/v2` (en hexadecimal) y `MemoData` = JSON:
@@ -167,7 +169,7 @@ Lo que gana el fan es **su propia posición en un ranking de fans**. [Decidido]
 - **Iniciativa de donación voluntaria y gratuita de material** [Decidido]:
   - **Material oficial donado:** por ejemplo, una imagen que el titular de los derechos dona al proyecto con fines de desarrollo o beneficencia, con permiso por escrito.
   - **Fan art donado:** siempre con crédito al autor y **nunca presentado como oficial**.
-  - Cada donación se registra en la cadena con el crédito del autor. [Propuesta]
+  - Cada donación se registra con el crédito del autor. [Propuesta; la idea era hacerlo en la cadena, pero la regla 2 de uso del ledger no deja escribir ahí nombres ni alias ([DATOS_EN_RED.md](DATOS_EN_RED.md))]
   - Términos en `docs/legal/licencia-donaciones.md`.
 
 ## 9. Economía (se diseña poco a poco)

@@ -8,7 +8,7 @@
     python -m voteranking_indexer seed catalogo.json   # carga otro catálogo
     python -m voteranking_indexer check catalogo.json [otro.json]   # revisa catálogos, sin base
     python -m voteranking_indexer rebuild  # recalcula todo desde la bitácora
-    python -m voteranking_indexer resync   # olvida lo leído para releer la cadena
+    python -m voteranking_indexer resync   # archiva los votos leídos y relee la cadena desde el inicio
                                            # (tras un reinicio de la Testnet, el lector lo hace solo)
     python -m voteranking_indexer traducciones cargar archivo.json   # borradores del catálogo
                                            # (sin archivo: los de muestra, traducciones_muestra.json)
@@ -148,7 +148,8 @@ def main() -> None:
     elif command == "rebuild":
         log.info("Recalculado: %s", open_store(settings).rebuild())
     elif command == "resync":
-        open_store(settings).forget_chain()
+        archived = open_store(settings).forget_chain()
+        log.info("Votos archivados: %d.", archived)
         log.info("Listo. El lector releerá la cadena desde el inicio al arrancar.")
     elif command == "traducciones" and args and args[0] in ("cargar", "borrador"):
         from .traduccion import Translations
