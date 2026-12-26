@@ -153,7 +153,7 @@ def test_a_node_that_answers_from_an_earlier_ledger_is_not_mixed_in(store, magos
         chain_id = "xrpl-testnet"
 
         def fetch_since(self, cursor):
-            return [], 40
+            return [], [], 40
 
         def latest_block(self):
             return 40

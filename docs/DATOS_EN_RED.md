@@ -10,7 +10,7 @@ La base de datos (PostgreSQL, en Neon) tiene tres capas:
 
 | Capa | Qué guarda | ¿Se puede cambiar? |
 |---|---|---|
-| **Bitácora de la cadena** | Cada pago de voto, tal como se leyó de XRPL | Nunca. Solo se agregan filas; la base rechaza editar o borrar. Si la red de pruebas se reinicia, pasa entera al archivo y empieza otra (sección 7). |
+| **Bitácora de la cadena** | Cada pago de voto, tal como se leyó de XRPL, y la copia entera de cada transacción nuestra (sección 1 bis) | Nunca. Solo se agregan filas; la base rechaza editar o borrar. Si la red de pruebas se reinicia, pasa entera al archivo y empieza otra (sección 7). |
 | **Catálogo** | La red de nodos y relaciones, los temas, sus miembros y sus temporadas | Sí, con historia. Hoy lo carga el equipo; después, el foro. |
 | **Lo calculado** | Qué votos cuentan, posiciones, historia de posiciones y fotos de temporada | Se borra y se recalcula cuando haga falta. |
 
@@ -22,9 +22,9 @@ Adoptadas por Juan el 26 de diciembre de 2026, una por una. **Toda construcción
 
 ### Regla 1. Cuándo se crea una transacción
 
-> Cada transacción existe porque alguien hizo algo que vale la pena comprobar: un voto, una entrada al sorteo o el cierre de una temporada. La que ya existe se llena con calidad, y nunca se crea una solo para guardar más datos.
+> Cada transacción existe porque alguien hizo algo que vale la pena comprobar: un voto, un apoyo, una entrada al sorteo, la lista final de una ronda o el cierre de una temporada. La que ya existe se llena con calidad, y nunca se crea una solo para guardar más datos.
 
-Deja fuera, por ejemplo, partir un dibujo grande en varios pagos o escribir por rutina para verse activos.
+El apoyo y la lista final los sumó Juan el mismo día, al ver que ya existían. Deja fuera, por ejemplo, partir un dibujo grande en varios pagos o escribir por rutina para verse activos.
 
 ### Regla 2. Qué nunca se escribe
 
@@ -40,21 +40,20 @@ El archivado está en la sección 7. Archivar no cambia el conteo: tras un reini
 
 ### Cómo se cumplen hoy
 
-| Transacción | Quién la firma | Lo que lleva | Lo que guarda el sitio |
-|---|---|---|---|
-| Voto, `voteRanking/v2` | El fan | Tema y candidato | Pago, hora, ledger, wallet, monto, resultado, tema, candidato y si pedía mover el voto |
-| Apoyo, `voteRanking/apoyo/v0` ([APOYO.md](APOYO.md)) | El fan | Una nota vacía | Nada |
-| Huella de la lista final de una ronda ([FORO_Y_CICLO.md](FORO_Y_CICLO.md)) | Juan | La huella | La huella, el texto de la lista y el identificador de la transacción |
+| Transacción | Quién la firma | Lo que lleva |
+|---|---|---|
+| Voto, `voteRanking/v2` | El fan | Tema y candidato; si el arte está encendido, también su dibujo ([ARTE_DEL_VOTO.md](ARTE_DEL_VOTO.md)) |
+| Apoyo, `voteRanking/apoyo/v0` ([APOYO.md](APOYO.md)) | El fan | Una nota vacía |
+| Huella de la lista final de una ronda, `voteRanking/lista/v2` ([FORO_Y_CICLO.md](FORO_Y_CICLO.md)) | Juan | La huella |
 
-**Lo que todavía le falta a la copia para ser completa** (regla 3):
+**La copia completa** (migración 0040, decidida por Juan el 26 de diciembre de 2026: "Sí, entera"). `chain_transactions` guarda la respuesta de la red tal cual: la transacción con todas sus notas, su comisión y su firma, y el resultado que le dio la red. Basta para volver a calcular su identificador, así que cualquiera puede comprobar que no se le cambió nada.
 
-- **De un voto**, la transacción entera. El lector guarda solo lo que entiende de la nota (`memo.py`) y descarta el resto: cualquier otra nota del mismo pago, como la del arte cuando exista, y también la comisión, la firma y los demás campos.
-- **Los apoyos**, y los pagos con una nota que el lector no entiende, incluidas las de voto `v0` y `v1`: no se guardan.
-- **De la huella de una lista**, la transacción entera: solo queda su identificador.
-
-Lo que no se guarde antes de un reinicio de la Testnet ya no se puede recuperar.
-
-**Por aclarar con Juan.** El apoyo y la huella de la lista final son anteriores a estas reglas y la regla 1 no los nombra entre sus ejemplos. Siguen como estaban.
+- **Qué se copia:** toda transacción que llega a la cuenta del proyecto, o sale de ella, con una nota que empieza por `voteRanking/`. Entran las tres de la tabla, los votos que no contaron, las notas viejas (`v0` y `v1`) y cualquier nota nueva del proyecto, sin tocar nada. Un pago sin nota nuestra no se copia.
+- **Una transacción que no pase por esa cuenta no entra sola.** Si el cierre de temporada se firma con otra wallet, el lector tiene que leer también esa cuenta.
+- **Lo leído antes de la migración 0040** se completa una vez: al arrancar, el lector relee la cadena desde el inicio, copia lo que falte y no cuenta ningún voto dos veces (`cursors.whole_copy`). Solo alcanza hasta donde el nodo guarde historia.
+- **Si la red se reinicia**, la copia se queda donde está y `reset_id` dice en qué reinicio se perdió esa red (sección 7).
+- **No se muestra.** Lleva la wallet y la firma de cada fan, que en la red ya son públicas. Una lectura pública futura tendría que respetar [VOTO_OCULTO.md](VOTO_OCULTO.md).
+- **Cuánto ocupa:** unos pocos kilobytes por transacción.
 
 ## 2. La red
 
@@ -259,4 +258,3 @@ Técnicos, para más adelante:
 - Si llegan votos de varias cadenas con horas cruzadas, el orden correcto se recupera con `rebuild`.
 - El campo de peso del voto existe (hoy todo voto vale 1) para cuando se defina el peso ganado del fan.
 - Publicar en XRPL la huella de las fotos y de la lista final de postulados.
-- Completar la copia propia de cada transacción (sección 1 bis, regla 3).
