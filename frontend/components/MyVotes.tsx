@@ -16,6 +16,7 @@ import { destino } from "@/lib/siguiente";
 import { cue } from "@/lib/sound";
 import { temaCorto } from "@/lib/ultimo";
 import { formatXrp, waitText } from "@/lib/vote";
+import ArteDelVoto from "./ArteDelVoto";
 import CierreDeTemporada from "./CierreDeTemporada";
 import BotonCompartir from "./Compartir";
 import EnlacesDeXaman from "./EnlacesDeXaman";
@@ -197,7 +198,9 @@ export default function MyVotes() {
       {defender && <InvitacionAlJurado por={defender} />}
 
       <ul className="my-list">
-        {topics.map((r, i) => <Ranking key={`${r.galaxy}/${r.topic}`} r={r} movidos={movidos[i] ?? []} cadena={chainId} />)}
+        {topics.map((r, i) => (
+          <Ranking key={`${r.galaxy}/${r.topic}`} r={r} movidos={movidos[i] ?? []} cadena={chainId} conArte={wallet.rules?.vote_art === true} />
+        ))}
       </ul>
 
       {topics.some((r) => r.candidatos.some((c) => c.tx)) && <p className="note">{todos.cadena.aviso}</p>}
@@ -249,7 +252,7 @@ function Avance({ votados, faltan, vista, onVista }: {
   );
 }
 
-function Ranking({ r, movidos, cadena }: { r: MiTema; movidos: Cambio[]; cadena: string }) {
+function Ranking({ r, movidos, cadena, conArte }: { r: MiTema; movidos: Cambio[]; cadena: string; conArte: boolean }) {
   const todos = useTextos();
   const idioma = useIdioma();
   const t = todos.permanencia.misVotos;
@@ -307,6 +310,7 @@ function Ranking({ r, movidos, cadena }: { r: MiTema; movidos: Cambio[]; cadena:
               />
               <VotoEnLaCadena cadena={cadena} tx={c.tx} de={nombreDe(c.candidate)} sinAviso />
             </span>
+            {conArte && <ArteDelVoto cadena={cadena} tx={c.tx} de={nombreDe(c.candidate)} />}
           </li>
         ))}
       </ul>

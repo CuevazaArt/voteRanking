@@ -10,11 +10,51 @@ La base de datos (PostgreSQL, en Neon) tiene tres capas:
 
 | Capa | Qué guarda | ¿Se puede cambiar? |
 |---|---|---|
-| **Bitácora de la cadena** | Cada pago de voto, tal como se leyó de XRPL | Nunca. Solo se agregan filas; la base rechaza editar o borrar. |
+| **Bitácora de la cadena** | Cada pago de voto, tal como se leyó de XRPL | Nunca. Solo se agregan filas; la base rechaza editar o borrar. Si la red de pruebas se reinicia, pasa entera al archivo y empieza otra (sección 7). |
 | **Catálogo** | La red de nodos y relaciones, los temas, sus miembros y sus temporadas | Sí, con historia. Hoy lo carga el equipo; después, el foro. |
 | **Lo calculado** | Qué votos cuentan, posiciones, historia de posiciones y fotos de temporada | Se borra y se recalcula cuando haga falta. |
 
 La cadena es la fuente de verdad de los votos. El catálogo es la fuente de verdad de **qué se puede votar**. Lo calculado sale de aplicar las reglas a esas dos cosas, y siempre da el mismo resultado.
+
+## 1 bis. Las tres reglas de uso del ledger
+
+Adoptadas por Juan el 26 de diciembre de 2026, una por una. **Toda construcción nueva que escriba en XRPL o lea de él las sigue**; cambiarlas es decisión suya.
+
+### Regla 1. Cuándo se crea una transacción
+
+> Cada transacción existe porque alguien hizo algo que vale la pena comprobar: un voto, una entrada al sorteo o el cierre de una temporada. La que ya existe se llena con calidad, y nunca se crea una solo para guardar más datos.
+
+Deja fuera, por ejemplo, partir un dibujo grande en varios pagos o escribir por rutina para verse activos.
+
+### Regla 2. Qué nunca se escribe
+
+> Nunca van al ledger datos personales, textos libres de los fans ni contenido del Jury Room. Solo va lo que el sitio escribe con formato fijo: el tema, el candidato, el boleto, la huella y el arte.
+
+Lo que entra al ledger no se puede borrar, aunque un fan lo pida. La wallet del fan sí queda a la vista, porque toda transacción la lleva.
+
+### Regla 3. Nuestra propia copia
+
+> El sitio guarda copia completa de cada transacción suya y funciona con ella. Si la copia y la red difieren, manda la red. Si la red se reinicia, la copia se archiva y no se borra.
+
+El archivado está en la sección 7. Archivar no cambia el conteo: tras un reinicio sigue empezando de cero, como Juan decidió el 15 de diciembre de 2026.
+
+### Cómo se cumplen hoy
+
+| Transacción | Quién la firma | Lo que lleva | Lo que guarda el sitio |
+|---|---|---|---|
+| Voto, `voteRanking/v2` | El fan | Tema y candidato | Pago, hora, ledger, wallet, monto, resultado, tema, candidato y si pedía mover el voto |
+| Apoyo, `voteRanking/apoyo/v0` ([APOYO.md](APOYO.md)) | El fan | Una nota vacía | Nada |
+| Huella de la lista final de una ronda ([FORO_Y_CICLO.md](FORO_Y_CICLO.md)) | Juan | La huella | La huella, el texto de la lista y el identificador de la transacción |
+
+**Lo que todavía le falta a la copia para ser completa** (regla 3):
+
+- **De un voto**, la transacción entera. El lector guarda solo lo que entiende de la nota (`memo.py`) y descarta el resto: cualquier otra nota del mismo pago, como la del arte cuando exista, y también la comisión, la firma y los demás campos.
+- **Los apoyos**, y los pagos con una nota que el lector no entiende, incluidas las de voto `v0` y `v1`: no se guardan.
+- **De la huella de una lista**, la transacción entera: solo queda su identificador.
+
+Lo que no se guarde antes de un reinicio de la Testnet ya no se puede recuperar.
+
+**Por aclarar con Juan.** El apoyo y la huella de la lista final son anteriores a estas reglas y la regla 1 no los nombra entre sus ejemplos. Siguen como estaban.
 
 ## 2. La red
 
@@ -181,14 +221,28 @@ Desde la carpeta `indexer/`, con `DATABASE_URL` puesta:
 | Comando | Para qué |
 |---|---|
 | `python -m voteranking_indexer rebuild` | Borra lo calculado y lo recalcula repasando la bitácora. Úsalo después de cambiar el código de una regla o de corregir el catálogo con fechas pasadas. Las reglas con números de cada temporada no se borran: cambiarlas en el entorno no rejuzga temporadas ya abiertas (4.9). |
-| `python -m voteranking_indexer resync` | Olvida también la bitácora, para que el lector vuelva a leer la Testnet desde el inicio. El catálogo no se toca y los resultados de las temporadas cerradas se guardan aparte. Tras un reinicio de la Testnet ya no hace falta correrlo a mano (ver abajo). |
+| `python -m voteranking_indexer resync` | Archiva los votos leídos y olvida la bitácora, para que el lector vuelva a leer la Testnet desde el inicio. El catálogo no se toca y los resultados de las temporadas cerradas se guardan aparte. Tras un reinicio de la Testnet ya no hace falta correrlo a mano (ver abajo). |
 | `python -m voteranking_indexer seed [archivo.json]` | Carga un catálogo (sin archivo, el de ejemplo) y recalcula. Se puede repetir sin duplicar nada. |
 
 Las pruebas comprueban que leer voto por voto y reconstruir de golpe dan exactamente el mismo resultado.
 
-**Cuando la Testnet se reinicia, el lector se resincroniza solo.** La Testnet (y la Devnet) de XRPL se borran de vez en cuando y sus ledgers vuelven a empezar desde números bajos. El cursor guardado queda entonces por delante de la red y el nodo rechaza cada lectura. Antes el lector se quedaba atascado hasta que alguien corría `resync`. Ahora, en cada error de lectura, le pregunta al nodo cuál es su último ledger validado; si es menor que el cursor en 3 vueltas seguidas (`RESTART_CHECKS` en `ingest.py`, unos 15 segundos con `VR_POLL_SECONDS=5`; quien espera un voto no apura esas vueltas), hace lo mismo que `resync` (guarda aparte los resultados de las temporadas cerradas, [HISTORICO.md](HISTORICO.md), y olvida la bitácora, lo calculado y los cursores; el catálogo no se toca), lo deja escrito en el log con los dos números y en la vuelta siguiente lee la red nueva desde el inicio. Un error con la red al día, o un nodo que no contesta, nunca borra nada. Un nodo que va hasta 5 ledgers detrás de lo ya leído (`NODE_LAG_BLOCKS`) tampoco cuenta: la dirección pública reparte los pedidos entre varios, y alguno se atrasa unos segundos. Decidido por el dueño el 15 de diciembre de 2026.
+**Cuando la Testnet se reinicia, el lector se resincroniza solo.** La Testnet (y la Devnet) de XRPL se borran de vez en cuando y sus ledgers vuelven a empezar desde números bajos. El cursor guardado queda entonces por delante de la red y el nodo rechaza cada lectura. Antes el lector se quedaba atascado hasta que alguien corría `resync`. Ahora, en cada error de lectura, le pregunta al nodo cuál es su último ledger validado; si es menor que el cursor en 3 vueltas seguidas (`RESTART_CHECKS` en `ingest.py`, unos 15 segundos con `VR_POLL_SECONDS=5`; quien espera un voto no apura esas vueltas), hace lo mismo que `resync` (guarda aparte los resultados de las temporadas cerradas, [HISTORICO.md](HISTORICO.md), y cada voto leído; después olvida la bitácora, lo calculado y los cursores; el catálogo no se toca), lo deja escrito en el log con los dos números y en la vuelta siguiente lee la red nueva desde el inicio. Un error con la red al día, o un nodo que no contesta, nunca borra nada. Un nodo que va hasta 5 ledgers detrás de lo ya leído (`NODE_LAG_BLOCKS`) tampoco cuenta: la dirección pública reparte los pedidos entre varios, y alguno se atrasa unos segundos. Decidido por el dueño el 15 de diciembre de 2026.
 
 Lo que esto no nota: si el lector estuvo apagado tanto tiempo que la red nueva ya pasó el número del cursor viejo, los números no delatan el reinicio. En ese caso todavía hay que correr `resync` a mano.
+
+**El archivo de votos** (migración 0038, regla 3 de la sección 1 bis). Justo antes de olvidar la bitácora, y en la misma transacción de la base, `engine.archive_votes` copia a `archived_votes` cada pago leído, de la temporada abierta y de las cerradas, haya contado o no: lo que dijo la cadena y el veredicto que tenía ese día. Si la copia falla, no se olvida nada y el lector lo intenta otra vez.
+
+- `chain_resets` anota cada vez que se olvidó la cadena: cuándo, hasta qué ledger se había leído, por dónde iba la red ya reiniciada y cuántos pagos había. Tras un `resync` a mano, los dos números van vacíos.
+- **No se cuenta ni se enseña.** Ninguna posición, precio, misión ni página lee el archivo. Guarda la wallet de cada voto, igual que la bitácora, así que una lectura pública futura tendría que respetar [VOTO_OCULTO.md](VOTO_OCULTO.md).
+- **No se borra ni se edita:** la base lo rechaza. Solo se pone al día el veredicto cuando un `resync` a mano olvida y relee la misma red; cada pago está una sola vez.
+- **No ocupa el doble:** los votos pasan de la bitácora al archivo. El respaldo diario lo incluye, y hace falta: a diferencia de la bitácora, el archivo ya no se puede reconstruir desde la cadena.
+
+Para ver qué se archivó en cada reinicio:
+
+```sql
+SELECT r.reset_at, r.read_to, r.network_block, r.votes AS pagos, count(a.tx_hash) FILTER (WHERE a.accepted) AS contaban
+FROM chain_resets r LEFT JOIN archived_votes a ON a.reset_id = r.id GROUP BY r.id ORDER BY r.id;
+```
 
 **Dónde cambiar las reglas:** `indexer/voteranking_indexer/engine.py` (qué voto cuenta y cómo) y `cost.py` (la fórmula del costo). Las tablas viven en `indexer/voteranking_indexer/migrations/`, en SQL simple; el lector las crea y actualiza solo al arrancar.
 
@@ -205,3 +259,4 @@ Técnicos, para más adelante:
 - Si llegan votos de varias cadenas con horas cruzadas, el orden correcto se recupera con `rebuild`.
 - El campo de peso del voto existe (hoy todo voto vale 1) para cuando se defina el peso ganado del fan.
 - Publicar en XRPL la huella de las fotos y de la lista final de postulados.
+- Completar la copia propia de cada transacción (sección 1 bis, regla 3).

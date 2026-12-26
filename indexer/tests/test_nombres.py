@@ -79,7 +79,7 @@ def test_the_new_names_keep_every_vote_and_family(old_base):
 
 def test_no_old_name_is_left_in_the_base(pool):
     """Ni en tablas, ni en columnas, ni en índices, reglas y triggers. Quedan el Fan Ranking, que es un nombre
-    propio, el Gran Ranking y lo que dijo la cadena antes de la nota v2 (`chain_votes.community`)."""
+    propio, el Gran Ranking y lo que dijo la cadena antes de la nota v2 (`chain_votes.community`, y su copia en el archivo)."""
     with pool.connection() as conn:
         names = [r["n"] for r in conn.execute(
             "SELECT table_name || '.' || column_name AS n FROM information_schema.columns WHERE table_schema = current_schema() "
@@ -87,7 +87,7 @@ def test_no_old_name_is_left_in_the_base(pool):
             "UNION SELECT conname FROM pg_constraint WHERE connamespace = current_schema()::regnamespace "
             "UNION SELECT t.tgname FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid "
             "  WHERE c.relnamespace = current_schema()::regnamespace AND NOT t.tgisinternal")]
-    allowed = {"forum_members.fan_ranking_at", "chain_votes.community", "topic_candidates_grand_ranking",
+    allowed = {"forum_members.fan_ranking_at", "chain_votes.community", "archived_votes.community", "topic_candidates_grand_ranking",
                "forum_members_hidden_not_ranked"}
     old = [n for n in names if any(w in n for w in ("ranking", "nominat", "community", "anchor", "candidate_label")) and n not in allowed]
     assert old == []
