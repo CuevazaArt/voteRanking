@@ -86,11 +86,11 @@ def resync_after_restart(store: Store, chain: str, cursor: int, latest: int) -> 
     """Lo mismo que `python -m voteranking_indexer resync`, dejándolo en el log."""
     log.warning(
         "%s: la red se reinició (último ledger validado %d; ya se había leído hasta %d). "
-        "Resincronizando solo: se olvida lo leído y se relee la cadena desde el inicio, "
-        "como el comando resync. El catálogo no se toca.",
+        "Resincronizando solo: se archivan los votos leídos, se olvida lo demás y se relee la "
+        "cadena desde el inicio, como el comando resync. El catálogo no se toca.",
         chain, latest, cursor,
     )
-    store.forget_chain()
+    log.info("%s: %d votos archivados", chain, store.forget_chain(chain, cursor, latest))
 
 
 def sync_once(adapter: ChainAdapter, store: Store, watch: RestartWatch | None = None) -> int:

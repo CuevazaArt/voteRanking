@@ -4,7 +4,8 @@ las consultas de la API.
 Tiene tres capas (ver docs/DATOS_EN_RED.md):
 
 1. La bitácora (`chain_votes`): cada pago de voto tal como se leyó. No se
-   edita ni se borra.
+   edita ni se borra; si la red de pruebas se reinicia, pasa al archivo
+   (`archived_votes`) y empieza otra.
 2. El catálogo (catalog.py): la red, los rankings, sus miembros y temporadas.
 3. Lo calculado (engine.py): qué votos cuentan, posiciones, historia y fotos.
    Se puede borrar y volver a calcular en cualquier momento (`rebuild`).
@@ -233,13 +234,17 @@ class Store:
             self._exits.settle(conn, as_of)
             return engine.close_due_seasons(conn, as_of)
 
-    def forget_chain(self) -> None:
+    def forget_chain(self, chain: str | None = None, read_to: int | None = None,
+                     network_block: int | None = None) -> int:
         """Olvida todo lo leído de la cadena para volver a leerla desde el
-        inicio. El catálogo no se toca, y los resultados de las temporadas
-        cerradas se guardan antes, en la misma transacción (engine.keep_results)."""
+        inicio. El catálogo no se toca. Antes, en la misma transacción, se
+        guardan aparte los resultados de las temporadas cerradas
+        (engine.keep_results) y cada voto leído (engine.archive_votes): si eso
+        falla, no se olvida nada. Devuelve cuántos votos quedaron archivados."""
         with self._lock, self.pool.connection() as conn:
             engine.lock(conn)
             engine.keep_results(conn)
+            archived = engine.archive_votes(conn, chain, read_to, network_block)
             conn.execute(
                 "TRUNCATE votes, standings, position_history, season_snapshot_rows, "
                 "season_snapshots, chain_votes, cursors RESTART IDENTITY"
@@ -248,6 +253,7 @@ class Store:
             self._read_at.clear()
             self.version += 1
             self._exits = engine.Exits(conn)
+            return archived
 
     # ---- Consultas de la API ----
 
