@@ -11,6 +11,7 @@
 //    ya se firmó, ese es el pago, y si sigue abierta, se retoma o se cancela.
 import { alVolver, Cancelada, conTope } from "../espera.ts";
 import { NO_ENTRO, type Resultado } from "../veredicto.ts";
+import { formaDelQr } from "../qrDelVoto.ts";
 import { ultimoLedger } from "./limite.ts";
 import { WalletProblem, type SignPrompt, type SignResult, type VoteTarget } from "./types.ts";
 
@@ -37,7 +38,8 @@ export const TOPES = {
 /** Lo que vive una solicitud en Xaman, en minutos. Sin esto dura un día. */
 export const MINUTOS_DE_VIDA = 10;
 
-type Creada = { uuid?: string; pushed?: boolean; next?: { always?: string }; refs?: { qr_png?: string } } | null;
+// `vote_qr` solo lo manda nuestro servidor: la forma del QR hacia la web que lleva el voto (docs/QR_DEL_VOTO.md).
+type Creada = { uuid?: string; pushed?: boolean; next?: { always?: string }; refs?: { qr_png?: string }; vote_qr?: string } | null;
 type Detalle = {
   meta?: { signed?: boolean; resolved?: boolean; cancelled?: boolean; expired?: boolean; app_opened?: boolean };
   response?: { txid?: string | null; hex?: string | null; dispatched_result?: string | null; dispatched_to?: string | null };
@@ -363,7 +365,7 @@ export async function pedirFirma(p: Payloads, que: Pedido, { alPedir, alAbrir, a
 
     const apunte = (c: Creada): EnCamino | null => (c?.uuid && c.next?.always ? {
       uuid: c.uuid, cuenta: que.cuenta, tx, desde: Date.now(), voto: que.voto, monto: que.monto ?? 0,
-      aviso: { link: c.next.always, qr: c.refs?.qr_png, pushed: Boolean(c.pushed) },
+      aviso: { link: c.next.always, qr: c.refs?.qr_png, pushed: Boolean(c.pushed), ...(formaDelQr(c.vote_qr) ? { qrDelVoto: formaDelQr(c.vote_qr)! } : {}) },
     } : null);
     const creando = p.create({
       txjson: que.tx,

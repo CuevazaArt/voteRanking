@@ -40,6 +40,7 @@ import { seComento } from "./Voces";
 import VotoEnLaCadena from "./VotoEnLaCadena";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 import { medir } from "./Medicion";
+import { conForma, type FormaDelQr } from "@/lib/qrDelVoto";
 import { rutaDelTema, rutaDelVoto, TROVE } from "@/lib/rutas";
 
 export type ConfirmRequest = { candidate: string; move: boolean; amount: number; txid?: string;
@@ -256,6 +257,10 @@ export default function VoteSheet({
     anotar("pedir", retomado ? "resuming the request" : `asked for a ${choice.action} vote`);
     const { signal } = (corte.current = new AbortController());
     const antes = status;
+    // En la prueba del QR (docs/QR_DEL_VOTO.md) el servidor dice con qué forma va este voto: cada
+    // paso que se mide la lleva en su detalle, para comparar las dos.
+    let forma: FormaDelQr | null = null;
+    const paso = (detalle: string) => conForma(detalle, forma);
     // Al retomar no hay un "antes" con qué comparar: la página pudo abrirse cuando el lector ya
     // contaba este voto. El voto sin precio se reconoce por dónde está; un Empujón, no.
     const mira = retomado ? (choice.action === "paid" ? undefined : contado && (() => contado(row.candidate)))
@@ -267,7 +272,11 @@ export default function VoteSheet({
       }
       const result = await wallet.connector.signVote(
         { chain: wallet.chain, projectAccount, galaxy, topic, candidate: row.candidate, amount, move },
-        (p) => { anotar("pedir", "request ready"); anotar("firmar", "waiting for the fan"); if (live()) setPrompt(p); },
+        (p) => {
+          anotar("pedir", "request ready"); anotar("firmar", "waiting for the fan");
+          if (p.qrDelVoto && !forma) { forma = p.qrDelVoto; medir("vote_open", `qr-${forma}`); }
+          if (live()) setPrompt(p);
+        },
         {
           opened: () => { anotar("firmar", "open in the wallet"); if (live()) setAbierta(true); },
           dispatched: (dijo, servidor) => { red = dijo; anotar("enviar", `network said ${dijo}${servidor ? ` (sent to ${servidor})` : ""}`); sumarAlVoto(seguido, { red }); },
@@ -281,7 +290,7 @@ export default function VoteSheet({
         return;
       }
       if (!result.signed) {
-        medir("vote_failed", "cancelled");
+        medir("vote_failed", paso("cancelled"));
         anotar("firmar", result.open ? "canceled here, still open in the wallet" : "canceled or expired");
         if (live()) {
           setStep("choose");
@@ -292,7 +301,7 @@ export default function VoteSheet({
       const { limite = null, secuencia, comision } = numerosDelPago(result.hex);
       if (result.before) return await esperarAlAnterior(result.before, { candidate: row.candidate, move, amount, txid: result.txid, limite }, live);
       // Primer tiempo: el voto quedó firmado.
-      medir("vote_signed", choice.action);
+      medir("vote_signed", paso(choice.action));
       anotar("firmar", "signed");
       anotar("entrar", "waiting for the network");
       apuntarAsunto({ candidate: row.candidate, txid: result.txid, limite, secuencia, comision });
@@ -313,7 +322,7 @@ export default function VoteSheet({
       if (outcome) wallet.connector.voteSettled?.();
       if (outcome === NO_ENTRO) {
         // La red no lo tomó a tiempo y ya no puede entrar: se puede votar otra vez.
-        medir("vote_failed", "late");
+        medir("vote_failed", paso("late"));
         anotar("entrar", "expired without entering");
         terminar("no_entro");
         if (live()) { setStep("choose"); setTx(undefined); setAviso({ estado: "no_entro", texto: t.errores.noEntro }); }
@@ -327,17 +336,17 @@ export default function VoteSheet({
         empezarGuia({ galaxy, topic, title, candidate: row.candidate, name, cercanos: siguientes }, { quieta: live(), sinForo: !wallet.available });
       }
       if (!live()) return;
-      if (!outcome) { medir("vote_failed", "late"); return setStep("late"); }
+      if (!outcome) { medir("vote_failed", paso("late")); return setStep("late"); }
       setVerdict(outcome);
-      if (!outcome.accepted) { medir("vote_failed", "rejected"); return setStep("rejected"); }
+      if (!outcome.accepted) { medir("vote_failed", paso("rejected")); return setStep("rejected"); }
       // Segundo tiempo: la cadena lo confirmó.
       setStep("done");
       anotar("celebrar", "shown");
-      medir(choice.action === "paid" ? "vote_paid" : "vote_free", choice.action);
+      medir(choice.action === "paid" ? "vote_paid" : "vote_free", paso(choice.action));
       // Con la fiesta encima entra su avatar y sale lo que ganó (MomentoDelFan); al terminar, el Ribbon.
       void celebrateConfirmed(celebrationPower(outcome), momento.otroVoto()).then(() => { despertarGuia(topic); if (live()) setFiestaAcabo(true); });
     } catch (err) {
-      medir("vote_failed", "error");
+      medir("vote_failed", paso("error"));
       if (err instanceof WalletProblem && err.code === "reconectar") void wallet.resync();
       anotar("pedir", `failed ${err instanceof WalletProblem ? err.code : err instanceof Cancelada ? "canceled" : "error"}`);
       if (live()) {

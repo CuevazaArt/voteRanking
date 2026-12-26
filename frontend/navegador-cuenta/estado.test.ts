@@ -87,14 +87,31 @@ const PIEZAS: Record<string, string> = JSON.parse(
 const TX_CON_ARTE = "AB".repeat(32);
 const TX_SIN_ARTE = "CD".repeat(32);
 const arteDe = (tema: string, candidato: string) => `${PIEZAS[`${tema}/${candidato}`]}\n${"\\/".repeat(19)}\nvoteRanking.app  season 1  2026-12-25`;
+// La prueba del QR (docs/QR_DEL_VOTO.md): el mismo voto con el QR hacia la web, en letras o en bits.
+const PRUEBA_QR: { letters: { pieces: Record<string, string> }; bits: { data: string; pieces: Record<string, string> } } = JSON.parse(
+  readFileSync(new URL("../../indexer/voteranking_indexer/arte_del_voto_qr.json", import.meta.url), "utf8"),
+);
+const SELLO_QR = "voteRanking.app  season 1  2026-12-26";
+function arteConQr(forma: "letters" | "bits", tema: string, candidato: string) {
+  if (forma === "bits") {
+    return { found: true, text: `${PRUEBA_QR.bits.pieces[`${tema}/${candidato}`]}\n${SELLO_QR}`, qr: { form: "bits", side: 21, data: PRUEBA_QR.bits.data } };
+  }
+  const text = `${PRUEBA_QR.letters.pieces[`${tema}/${candidato}`]}\n\n${SELLO_QR}`;
+  const renglones = text.split("\n");
+  const con = (r: string) => r.search(/[\u2580\u2584\u2588]/);
+  const line = renglones.findIndex((r) => con(r) >= 0);
+  const col = Math.min(...renglones.slice(line, line + 11).map(con));
+  return { found: true, text, qr: { form: "letters", line, col, side: 21 } };
+}
 
 const DEFENSA = {
   candidate: "merlin", id: 14, thread_id: 7, kind: "comments", lang: "en", author: "rOtraFanXXXXXXXXXXXXXXXXXXXXXXXXXX", support: 5,
   excerpt: "Merlin taught a king and planned a whole kingdom. Gandalf had an army; Merlin only had advice.",
 };
 
-async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = false, celular = true, ancho = 390, arte = false }: {
+async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = false, celular = true, ancho = 390, arte = false, qr }: {
   aqui?: ReturnType<typeof estado>; votados?: number; tarda?: number; defensa?: boolean; celular?: boolean; ancho?: number; arte?: boolean;
+  qr?: "letters" | "bits";
 }) {
   const contexto = await navegador!.newContext({
     locale: "en-US", reducedMotion: "reduce",
@@ -138,6 +155,7 @@ async function visita({ aqui = estado(null), votados = 0, tarda = 0, defensa = f
     if (camino === "/topics") return ruta.fulfill({ headers: CORS, json: ABIERTOS.map(({ candidatos: _, ...r }) => r) });
     if (/^\/votes\/[^/]+\/[0-9A-F]{64}\/art$/.test(camino)) {
       const con = camino.includes(TX_CON_ARTE);
+      if (con && qr) return ruta.fulfill({ headers: CORS, json: arteConQr(qr, ABIERTOS[0].topic, ABIERTOS[0].candidatos[1]) });
       return ruta.fulfill({ headers: CORS, json: con ? { found: true, text: arteDe(ABIERTOS[0].topic, ABIERTOS[0].candidatos[1]) } : { found: false } });
     }
     return ruta.fulfill({ status: 404, headers: CORS, json: {} });
@@ -324,6 +342,78 @@ test("Trove enseña el arte escrito en cada voto, a quien lo lleva", async () =>
     await otra.getByText("This vote went out without art.").waitFor();
     await tarjeta.getByRole("button", { name: `Hide the art: ${favorito}` }).click();
     assert.equal(await tarjeta.getByRole("img", { name: /^The art written/ }).count(), 0);
+  } finally {
+    await contexto.close();
+  }
+});
+
+// La prueba del QR (docs/QR_DEL_VOTO.md): Trove pinta el QR con cuadritos de verdad, oscuros sobre cempasúchil.
+const COLORES_DEL_QR = { fondo: "rgb(255, 181, 46)", tinta: "rgb(26, 20, 48)" };
+async function abreElArte(pagina: Page) {
+  await pagina.goto(`${SITIO}/en/trove`, { waitUntil: "networkidle" });
+  const favorito = nombre(ABIERTOS[0].candidatos[1]);
+  const tarjeta = pagina.locator(".my-ranking").first();
+  await tarjeta.getByRole("button", { name: `See the art in this vote: ${favorito}` }).click();
+  const dibujo = tarjeta.getByRole("img", { name: `The art written into your vote for ${favorito}` });
+  await dibujo.waitFor();
+  return { tarjeta, dibujo };
+}
+const coloresDe = (qr: ReturnType<Page["locator"]>) => qr.evaluate((e) => ({
+  fondo: getComputedStyle(e.querySelector(".arte-qr-fondo")!).fill, tinta: getComputedStyle(e.querySelector(".arte-qr-tinta")!).fill,
+}));
+
+test("Trove pinta el QR en letras en su lugar del dibujo, sobre fondo cempasúchil", async () => {
+  const { contexto, pagina } = await visita({ votados: 2, arte: true, qr: "letters", ancho: 360 });
+  try {
+    const { tarjeta, dibujo } = await abreElArte(pagina);
+    const texto = (await dibujo.textContent())!;
+    assert.match(texto, /I voted for /);
+    assert.match(texto, /voteRanking\.app {2}season 1 {2}2026-12-26/);
+    // Los medios bloques no se pintan como letras: en su lugar va el QR, con sus cuadritos.
+    assert.doesNotMatch(texto, /[\u2580\u2584\u2588]/);
+    const qr = dibujo.locator("svg.arte-qr");
+    assert.equal(await qr.count(), 1);
+    assert.deepEqual(await coloresDe(qr), COLORES_DEL_QR);
+    // Ocupa el lugar de sus letras: a la derecha del retrato, dentro del dibujo, con cuadritos casi cuadrados.
+    const [caja, marco, lado] = await Promise.all([qr.boundingBox(), dibujo.boundingBox(), dibujo.locator(".arte-qr-lado").boundingBox()]);
+    assert.ok(caja && marco && lado);
+    assert.ok(caja.x >= lado.x + lado.width - 1 && caja.x + caja.width <= marco.x + marco.width + 1, JSON.stringify({ caja, marco, lado }));
+    assert.ok(Math.abs(caja.height - lado.height) <= 2, `el QR no mide lo que sus renglones: ${caja.height} y ${lado.height}`);
+    const forma = (caja.width / 24) / (caja.height / 26);
+    assert.ok(forma > 0.8 && forma < 1.3, `los cuadritos del QR salen deformes: ${forma}`);
+    assert.ok(caja.width / 24 >= 3, `los cuadritos del QR quedan muy chicos: ${caja.width / 24} px`);
+    // Las 39 letras de ancho caben en un celular angosto sin moverse de lado.
+    const mide = await dibujo.evaluate((e) => ({ texto: e.scrollWidth, hueco: e.clientWidth, letra: parseFloat(getComputedStyle(e).fontSize) }));
+    assert.ok(mide.texto <= mide.hueco && mide.letra >= 8, `el dibujo no cabe o queda muy chico: ${JSON.stringify(mide)}`);
+    await tarjeta.getByText("The QR code is part of the drawing").waitFor();
+    await dibujo.evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 150));
+    await captura(pagina, "8-qr-en-letras-celular");
+    await cumple(pagina, "main", "el QR del voto en letras");
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("Trove pinta el QR en bits debajo del dibujo, sobre fondo cempasúchil", async () => {
+  const { contexto, pagina } = await visita({ votados: 2, arte: true, qr: "bits", ancho: 360 });
+  try {
+    const { tarjeta, dibujo } = await abreElArte(pagina);
+    assert.equal(await dibujo.locator("svg").count(), 0); // el dibujo es el arte de siempre, de puro texto
+    const qr = tarjeta.getByRole("img", { name: "QR code that leads to voteRanking.app" });
+    await qr.waitFor();
+    assert.deepEqual(await coloresDe(qr), COLORES_DEL_QR);
+    const [caja, marco] = await Promise.all([qr.boundingBox(), dibujo.boundingBox()]);
+    assert.ok(caja && marco);
+    // Cuadrado, debajo del dibujo y de un tamaño que una cámara lea: cuadritos de 5 px o más.
+    assert.ok(Math.abs(caja.width - caja.height) <= 1 && caja.width / 29 >= 5, JSON.stringify(caja));
+    assert.ok(caja.y >= marco.y + marco.height, "el QR en bits va debajo del dibujo");
+    await tarjeta.getByText("in a third note of 56 bytes").waitFor();
+    await dibujo.evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 150));
+    await captura(pagina, "9-qr-en-bits-celular");
+    await cumple(pagina, "main", "el QR del voto en bits");
+    // Al ocultar el arte se va también su QR.
+    await tarjeta.getByRole("button", { name: /^Hide the art/ }).click();
+    assert.equal(await tarjeta.getByRole("img", { name: /QR code/ }).count(), 0);
   } finally {
     await contexto.close();
   }

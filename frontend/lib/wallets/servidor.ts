@@ -75,12 +75,15 @@ function apuntarEntrada(e: Entrada | null): void {
 
 // ---- Hablar con nuestro servidor ----
 
-type Creada = { uuid: string; link: string; qr: string | null; pushed: boolean };
+type Creada = { uuid: string; link: string; qr: string | null; pushed: boolean; vote_qr?: string | null };
 type Sesion = { member?: Member; push?: string | null };
 function mandar<T>(ruta: string, body: unknown): Promise<T> {
   return forumApi<T>(ruta, { method: "POST", body });
 }
-const comoXaman = (c: Creada) => ({ uuid: c.uuid, pushed: c.pushed, next: { always: c.link }, refs: { qr_png: c.qr ?? undefined } });
+const comoXaman = (c: Creada) => ({
+  uuid: c.uuid, pushed: c.pushed, next: { always: c.link }, refs: { qr_png: c.qr ?? undefined },
+  ...(c.vote_qr ? { vote_qr: c.vote_qr } : {}),
+});
 /** En qué idioma lo lee la persona dentro de Xaman: el de la página. */
 const idioma = () => document.documentElement.lang || null;
 /** A qué página vuelve Xaman; solo en el celular (regreso.ts). El dominio lo pone el servidor. */
