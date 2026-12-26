@@ -162,7 +162,8 @@ class Store:
         transacción nuestra (`copies`) y su avance de lectura.
 
         `from_start`: la lectura empezó en el inicio de la red, así que la copia
-        ya no tiene huecos.
+        ya no tiene huecos. Se anota junto con el avance; si el lector se apaga
+        antes, relee otra vez y no pasa nada.
 
         Devuelve cuántos votos eran nuevos. Si no llegó ninguno, casi nunca
         toca la base (ver la nota sobre Neon arriba).
@@ -177,7 +178,7 @@ class Store:
             # Una despedida que ya terminó se anota enseguida, aunque no lleguen votos.
             leaving = self._exits.due(self._read_until())
             new = 0
-            if votes or copies or from_start or (moved and due) or leaving:
+            if votes or copies or (moved and due) or leaving:
                 with self.pool.connection() as conn:
                     engine.lock(conn)
                     self._exits.reload(conn)
@@ -190,7 +191,7 @@ class Store:
                             "INSERT INTO cursors (chain, block, whole_copy) VALUES (%s, %s, %s) "
                             "ON CONFLICT (chain) DO UPDATE SET block = EXCLUDED.block, updated_at = now(), "
                             "  whole_copy = cursors.whole_copy OR EXCLUDED.whole_copy",
-                            (chain, cursor, from_start),
+                            (chain, cursor, from_start or chain in self._whole_copy),
                         )
                     self._exits.settle(conn, self._read_until())
                     engine.close_due_seasons(conn, self._read_until())
