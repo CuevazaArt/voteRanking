@@ -47,10 +47,11 @@ async function visita(permiso: string | null, prueba: (pagina: Page, enviados: E
   const pagina = await contexto.newPage();
   pagina.setDefaultTimeout(10_000);
   const enviados: Enviado[] = [];
-  await contexto.route("**/api/forum/measure", (ruta) => {
-    enviados.push(ruta.request().postDataJSON() as Enviado);
-    return ruta.fulfill({ json: { saved: 1, full: false } });
+  // Se apunta al salir el pedido, antes de que nadie que lo espere siga: así lo apuntado ya está cuando se revisa.
+  contexto.on("request", (pedido) => {
+    if (pedido.url().endsWith("/api/forum/measure")) enviados.push(pedido.postDataJSON() as Enviado);
   });
+  await contexto.route("**/api/forum/measure", (ruta) => ruta.fulfill({ json: { saved: 1, full: false } }));
   if (permiso) await pagina.addInitScript((valor) => localStorage.setItem("vr_medicion", valor), permiso);
   try {
     await prueba(pagina, enviados);
