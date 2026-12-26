@@ -3,13 +3,16 @@ docs/DATOS_EN_RED.md, sección 1 bis)."""
 
 import psycopg
 import pytest
+from fastapi.testclient import TestClient
 from xrpl.models.transactions import Memo, Payment
 from xrpl.models.transactions.transaction import Transaction
 from xrpl.transaction import sign
 from xrpl.wallet import Wallet
 
+from voteranking_indexer.api import create_app
 from voteranking_indexer.chains.xrpl import XrplAdapter, copy_entry
 from voteranking_indexer.ciclo import LIST_MEMO_TYPE
+from voteranking_indexer.forum import Forum
 from voteranking_indexer.ingest import RestartWatch, sync_once
 from voteranking_indexer.memo import MEMO_TYPE, MEMO_TYPE_SUPPORT, VoteMemo, build_memo, own_note, to_hex
 from voteranking_indexer.store import Store
@@ -145,6 +148,19 @@ def test_rereading_the_same_network_brings_the_copies_back(store, magos):
     assert copies(store)["A"]["reset_id"] is not None
     sync_once(adapter, store, RestartWatch())
     assert copies(store)["A"]["reset_id"] is None and len(copies(store)) == 1
+
+
+def test_trove_reads_the_art_from_our_copy(store, magos, pool):
+    """El sitio funciona con su copia: no le pregunta a la red por un voto que ya tiene entero."""
+    def no_network(_: str) -> dict:
+        raise AssertionError("no hacía falta leer la red")
+
+    tx = "AB" * 32
+    voted = payment(tx, "rFan1", "merlin", 1, ledger=100)
+    voted["tx_json"]["Memos"].append(ART)
+    sync_once(adapter_on(FakeNode(1000, [voted])), store, RestartWatch())
+    client = TestClient(create_app(store, forum=Forum(pool, project_account=PROJECT, fetch_tx=no_network)))
+    assert client.get(f"/votes/{XRPL}/{tx}/art").json()["text"] == bytes.fromhex(ART["Memo"]["MemoData"]).decode()
 
 
 @pytest.mark.parametrize("sql", [

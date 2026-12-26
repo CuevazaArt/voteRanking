@@ -52,7 +52,8 @@ El archivado está en la sección 7. Archivar no cambia el conteo: tras un reini
 - **Una transacción que no pase por esa cuenta no entra sola.** Si el cierre de temporada se firma con otra wallet, el lector tiene que leer también esa cuenta.
 - **Lo leído antes de la migración 0040** se completa una vez: al arrancar, el lector relee la cadena desde el inicio, copia lo que falte y no cuenta ningún voto dos veces (`cursors.whole_copy`). Solo alcanza hasta donde el nodo guarde historia.
 - **Si la red se reinicia**, la copia se queda donde está y `reset_id` dice en qué reinicio se perdió esa red (sección 7).
-- **No se muestra.** Lleva la wallet y la firma de cada fan, que en la red ya son públicas. Una lectura pública futura tendría que respetar [VOTO_OCULTO.md](VOTO_OCULTO.md).
+- **El sitio la usa:** Trove lee el arte de un voto de esta copia, y solo si no está le pregunta a la red.
+- **No se muestra entera.** Lleva la wallet y la firma de cada fan, que en la red ya son públicas. Una lectura pública futura tendría que respetar [VOTO_OCULTO.md](VOTO_OCULTO.md).
 - **Cuánto ocupa:** unos pocos kilobytes por transacción.
 
 ## 2. La red
