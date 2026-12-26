@@ -14,10 +14,13 @@ export type RenglonDeArte = {
   texto: string;
 };
 
-/** Solo ASCII imprimible y saltos de renglón, de un tamaño que quepa en un pago. Lo demás no se pinta. */
-export function esArteDelVoto(texto: unknown): texto is string {
+/**
+ * Solo ASCII imprimible y saltos de renglón, de un tamaño que quepa en un pago. Lo demás no se pinta.
+ * `conBloques`: el arte con el QR en letras (docs/QR_DEL_VOTO.md) trae además medios bloques.
+ */
+export function esArteDelVoto(texto: unknown, conBloques = false): texto is string {
   if (typeof texto !== "string" || texto.length === 0 || texto.length > BYTES_DE_SOBRA) return false;
-  if (!/^[\x20-\x7e\n]+$/.test(texto)) return false;
+  if (!(conBloques ? /^[\x20-\x7e\n\u2580\u2584\u2588]+$/ : /^[\x20-\x7e\n]+$/).test(texto)) return false;
   return texto.split("\n").every((r) => r.length <= ANCHO_DEL_ARTE + 2);
 }
 

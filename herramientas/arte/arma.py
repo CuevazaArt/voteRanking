@@ -18,6 +18,13 @@ TOPE = 1024                 # la red rechaza un pago cuyas notas pasen de aquí
 TIPO_VOTO = "voteRanking/v2"; TIPO_ARTE = "voteRanking/art/v1"
 SELLO = 38                  # el renglón del sello, que pone el servidor
 R_MAX, R_MIN = 22, 12
+# Bytes que ocupan otras notas del mismo pago, además de la del voto y la del arte. Hoy solo la del QR
+# en bits (arma_qr.py, docs/QR_DEL_VOTO.md); sin ella, cero.
+EXTRA = 0
+# Un retrato con menos renglones que estos solo se usa si no hay otra manera de que quepa.
+FILAS_BUENAS = 17
+# Cuántos renglones por debajo del primer retrato que cabe se siguen probando.
+SALTO = 5
 # Ajustes a mano por candidato: cuántas manchas de color se separan (K) o cuál es el fondo.
 OVR = {'hanging-gardens-of-babylon': dict(K=4)}   # con menos manchas, las terrazas salen enteras
 FUNDACION = REPO + '/indexer/voteranking_indexer/fundacion/'
@@ -41,7 +48,7 @@ def catalogo():
 def nota_voto(t, c, mover): return len('{"t":"%s","c":"%s"%s}' % (t, c, ',"a":"m"' if mover else ''))
 def libre(t, c, mover=True):
     """Bytes que le quedan al texto del arte junto al voto (cada nota: 2 de envoltura + tipo + datos)."""
-    return TOPE - (2 + 2 + len(TIPO_VOTO) + 2 + nota_voto(t, c, mover)) - (2 + 2 + len(TIPO_ARTE) + 3)
+    return TOPE - (2 + 2 + len(TIPO_VOTO) + 2 + nota_voto(t, c, mover)) - (2 + 2 + len(TIPO_ARTE) + 3) - EXTRA
 
 def centra(r, ancho=COLS): return (' ' * ((ancho - len(r)) // 2) + r).rstrip()
 def cabecera(nombre, titulo):
@@ -93,7 +100,7 @@ def arma(t, c, nombre, titulo, lema=''):
         raise ValueError('no cabe el marco de ' + t + '/' + c)
     mejor = None; primero = None
     for filas in range(R_MAX, R_MIN - 1, -1):
-        if primero is not None and filas < primero - 5: break
+        if primero is not None and filas < primero - SALTO: break
         for puntos in ((False,) if c in A_MANO else (False, True)):
             r = retrato_de(c, nombre, filas, puntos)
             for con_l in ((True, False) if lem else (False,)):
@@ -104,7 +111,7 @@ def arma(t, c, nombre, titulo, lema=''):
                     largo = len('\n'.join(lineas)) + (COLS + 1 if g == 2 else 0)
                     if largo > tope: continue
                     if primero is None: primero = filas
-                    nota = largo + (250 if con_l else 0) - (70 if puntos else 0) - (25 if g == 2 else 0) - (2000 if filas < 17 else 0)
+                    nota = largo + (250 if con_l else 0) - (70 if puntos else 0) - (25 if g == 2 else 0) - (2000 if filas < FILAS_BUENAS else 0)
                     if mejor is None or nota > mejor[0]: mejor = (nota, '\n'.join(lineas))
     if mejor is None: raise ValueError('no cabe ' + t + '/' + c)
     return mejor[1]

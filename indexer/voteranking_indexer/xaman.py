@@ -39,6 +39,7 @@ from typing import Any, Callable, Literal
 
 from . import account, auth, firma
 from .arte import VoteArt
+from .qr_del_voto import VoteQr
 from .forum import Forum, ForumError
 from .memo import MEMO_TYPE_SUPPORT, VoteMemo, build_memo, is_slug, to_hex
 from .receipts import XAMAN_NETWORKS
@@ -111,11 +112,13 @@ class WalletRequests:
     """Pide firmas a nombre de voteRanking y dice en qué van."""
 
     def __init__(self, forum: Forum, api: Any | None, *, secret: str = "", translations: Translations | None = None,
-                 vote_sign_in: bool = True, art: VoteArt | None = None) -> None:
+                 vote_sign_in: bool = True, art: VoteArt | None = None, qr: VoteQr | None = None) -> None:
         self.forum = forum
         self.translations = translations
         # El arte de cada voto (arte.py). Sin él, o apagado, el voto va con su sola nota.
         self.art = art
+        # La prueba del QR (qr_del_voto.py): los votos de sus wallets llevan el arte con un QR, en letras o en bits.
+        self.qr = qr
         self._seasons: dict[str, tuple[float, int | None]] = {}
         self.api = api
         self._key = hashlib.sha256(f"voteranking-solicitudes:{secret}".encode()).digest()
@@ -244,10 +247,12 @@ class WalletRequests:
         ticket = self.forum.new_sign_in_nonce(now)
         site = auth.site_for(host, self.forum.sites)
         # Vive lo que una entrada, no lo que un voto: también abre la sesión.
-        made = self._create(self._vote_payment(topic, candidate, FREE_DROPS, now=now), self._vote_entry(ticket["nonce"], age),
+        # De quien entra votando no se sabe la wallet: su voto lleva arte, o el QR de la prueba, solo si van para todos.
+        tx, form = self._vote_payment_and_qr(topic, candidate, FREE_DROPS, now=now)
+        made = self._create(tx, self._vote_entry(ticket["nonce"], age),
                             minutes=SIGN_IN_MINUTES, host=host, path=path,
                             instruction=firma.vote_sign_in(site, drops=FREE_DROPS, lang=clean_lang(lang), **said))
-        return {**made, "nonce": ticket["nonce"]}
+        return {**made, "nonce": ticket["nonce"], **({"vote_qr": form} if form else {})}
 
     def _sign_in_request(self, nonce: str, uuid: str) -> tuple[dict, str | None]:
         """La solicitud de entrar que pidió quien tiene el número, y el rango de edad si
@@ -308,7 +313,7 @@ class WalletRequests:
             raise ForumError(403, "signature_required", "Practice accounts can't sign anything")
         address, project = member["address"], self.forum.project_account
         lang = clean_lang(lang) or member.get("language")
-        reading = None
+        reading, form = None, None
         if not project:
             raise ForumError(503, "no_chain", "The project account isn't set up")
         if kind == "fingerprint":
@@ -322,24 +327,29 @@ class WalletRequests:
             if kind == "support" or amount > FREE_DROPS:
                 self.forum.payment_permit(member, address)  # 18 años para pagar
             if kind == "vote":
-                tx = self._vote_payment(topic, candidate, amount, move, address=address, now=now)
+                tx, form = self._vote_payment_and_qr(topic, candidate, amount, move, address=address, now=now)
                 reading = self._reading(topic, candidate, "boost" if amount > FREE_DROPS else "move" if move else "vote", amount, lang)
             else:
                 memo = {"Memo": {"MemoType": to_hex(MEMO_TYPE_SUPPORT), "MemoData": to_hex("{}")}}
                 tx = {"TransactionType": "Payment", "Destination": project, "Amount": str(amount), "Memos": [memo]}
                 reading = firma.reading("support", drops=amount, lang=lang)
-        return self._create(tx, self._own(address), minutes=PAYMENT_MINUTES, host=host, path=path, push=push,
+        made = self._create(tx, self._own(address), minutes=PAYMENT_MINUTES, host=host, path=path, push=push,
                             instruction=reading)
+        # `vote_qr`: con qué forma del QR va este voto. La web lo usa para medir cada forma (docs/QR_DEL_VOTO.md).
+        return {**made, "vote_qr": form} if form else made
 
-    def _vote_payment(self, topic: str, candidate: str, amount: int, move: bool = False, *, address: str = "",
-                      now: datetime | None = None) -> dict:
+    def _vote_payment_and_qr(self, topic: str, candidate: str, amount: int, move: bool = False, *, address: str = "",
+                             now: datetime | None = None) -> tuple[dict, str | None]:
         """El pago de un voto, igual para quien ya entró y para quien entra votando. No dice
         de qué wallet es: la pone quien firma. Aquí van sus notas: la del voto (memo.py) y,
         si lo lleva, su arte (arte.py). De quien entra votando no se sabe la wallet: su voto
-        lleva arte solo si va para todos."""
+        lleva arte solo si va para todos.
+
+        Devuelve también con qué forma lleva el QR, si está en la prueba (qr_del_voto.py)."""
         vote = build_memo(VoteMemo(topic, candidate, move))
+        extra, form = self._art(address, topic, candidate, vote, now)
         return {"TransactionType": "Payment", "Destination": self.forum.project_account, "Amount": str(amount),
-                "Memos": [vote, *self._art(address, topic, candidate, vote, now)], "LastLedgerSequence": LEDGERS_TO_ENTER}
+                "Memos": [vote, *extra], "LastLedgerSequence": LEDGERS_TO_ENTER}, form
 
     def _names(self, topic: str, candidate: str, lang: str | None) -> dict | None:
         """Cómo se llaman el candidato (`name`) y el tema (`topic`) en ese idioma."""
@@ -363,24 +373,34 @@ class WalletRequests:
 
     def has_art(self, member: dict | None) -> bool:
         """Si los votos de esta cuenta llevan arte: la web lo usa para enseñarlo en Trove."""
-        art = self.art
-        return bool(self.enabled and art is not None
-                    and (art.everyone or (member is not None and art.wants(member.get("address") or ""))))
+        address = (member or {}).get("address") or ""
+        return bool(self.enabled and any(
+            source is not None and (source.everyone or (member is not None and source.wants(address)))
+            for source in (self.art, self.qr)))
 
-    def _art(self, address: str, topic: str, candidate: str, vote_memo: dict, now: datetime | None) -> list[dict]:
-        """El arte del voto, como segunda nota (arte.py). Va después de la del voto, que no se toca.
-        Es un adorno: apagado, sin pieza o si algo falla, el voto se pide sin él."""
-        art = self.art
-        if art is None or not art.wants(address) or f"{topic}/{candidate}" not in art.pieces:
-            return []
+    def _art(self, address: str, topic: str, candidate: str, vote_memo: dict, now: datetime | None) -> tuple[list[dict], str | None]:
+        """Lo que va después de la nota del voto, que no se toca: el arte (arte.py) y, para las wallets
+        de la prueba del QR, el arte con su QR en la forma que toque (qr_del_voto.py). Devuelve las notas
+        y la forma del QR, si lleva. Es un adorno: apagado, sin pieza o si algo falla, el voto se pide sin él."""
+        art, qr = self.art, self.qr
+        with_qr = qr is not None and qr.wants(address)
+        if not with_qr and (art is None or not art.wants(address) or f"{topic}/{candidate}" not in art.pieces):
+            return [], None
         try:
             moment = now or datetime.now(timezone.utc)
             day = (moment.astimezone(timezone.utc) if moment.tzinfo else moment).date()
-            memo = art.memo(address, topic, candidate, vote_memo, season=self._season(topic), day=day)
+            season = self._season(topic)
+            if with_qr:
+                form = qr.turn(address)
+                memos = qr.memos(form, topic, candidate, vote_memo, season=season, day=day)
+                if memos is not None:
+                    return memos, form
+            # Sin QR, o si esa forma no pudo ir: el arte de siempre, para quien lo tiene encendido.
+            memo = art.memo(address, topic, candidate, vote_memo, season=season, day=day) if art is not None else None
         except Exception:
             log.warning("No se pudo armar el arte de un voto", exc_info=True)
-            return []
-        return [memo] if memo is not None else []
+            return [], None
+        return ([memo] if memo is not None else []), None
 
     def _season(self, topic: str) -> int | None:
         """El número de la temporada que corre en un tema, para el sello del arte. Se recuerda

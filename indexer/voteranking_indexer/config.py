@@ -111,6 +111,10 @@ class Settings:
     # docs/ARTE_DEL_VOTO.md). Vacío: apagado. "1": para todos. Una lista de
     # wallets separadas por comas: solo para ellas, para probarlo antes.
     vote_art: str = ""
+    # La prueba del QR dentro del voto (qr_del_voto.py, docs/QR_DEL_VOTO.md): los votos de estas
+    # wallets llevan el arte con un QR hacia la web, alternando sus dos formas. Vacío: apagada.
+    # Una lista de wallets separadas por comas: solo ellas. "1": todos.
+    vote_qr: str = ""
     # Mostrar /docs y /openapi.json. Apagado por omisión en producción.
     api_docs: bool = False
     # Freno de lecturas y caché corto (limits.py, cache.py; hallazgo A3).
@@ -182,6 +186,7 @@ class Settings:
             xaman_api_secret=os.environ.get("VR_XAMAN_API_SECRET", "").strip(),
             vote_sign_in=os.environ.get("VR_VOTAR_AL_ENTRAR", "").strip().lower() not in {"0", "false", "no"},
             vote_art=os.environ.get("VR_ARTE_DEL_VOTO", "").strip(),
+            vote_qr=os.environ.get("VR_QR_DEL_VOTO", "").strip(),
             api_docs=os.environ.get("VR_API_DOCS", "").lower() in {"1", "true", "si", "sí"},
             reads_per_minute=int(os.environ.get("VR_LECTURAS_POR_MINUTO", "300")),
             searches_per_minute=int(os.environ.get("VR_BUSQUEDAS_POR_MINUTO", "40")),
