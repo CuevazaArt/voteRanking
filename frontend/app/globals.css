@@ -2337,13 +2337,12 @@ span.reaction { min-height: 32px; }
 .voto-leido { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--muted); font-size: 0.92rem; }
 .voto-leido:focus { outline: none; }
 .lectura-pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; display: grid; gap: 14px; }
-.lectura-pasos > li { position: relative; display: grid; gap: 6px; justify-items: start; padding-left: 42px; min-height: 30px; counter-increment: paso; }
+.lectura-pasos > li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; justify-items: start; padding-left: 42px; min-height: 30px; counter-increment: paso; }
 .lectura-pasos > li::before {
   content: counter(paso); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 30px; height: 30px;
   border-radius: 50%; border: 2px solid var(--cempasuchil); font-family: var(--font-titulo); font-weight: 800; line-height: 1;
 }
-.lectura-pasos form { display: grid; gap: 6px; width: 100%; }
-.lectura-pasos form { justify-items: start; gap: 12px; }
+.lectura-pasos form { display: grid; justify-items: start; gap: 12px; width: 100%; }
 .lectura-opciones { width: 100%; margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
 .lectura-opciones legend { padding: 0 0 8px; font-weight: 600; }
 .lectura-opciones label {
