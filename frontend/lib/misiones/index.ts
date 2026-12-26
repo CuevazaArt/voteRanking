@@ -14,7 +14,7 @@ export type IdDePieza =
 export type Regla = { id: IdDePieza; branch: Rama; after: IdDePieza | null; stages: number[]; boost: boolean; soon?: boolean };
 export type Reglas = {
   steps_per_vote: number; steps_per_boost: number; steps_per_day: number; opens_at_stage: number;
-  post_wait_hours: number; post_supporters: number; newcomer_days: number; party_days: number; pieces: Regla[];
+  post_wait_hours: number; post_supporters: number; newcomer_days: number; reading_rest_minutes: number; party_days: number; pieces: Regla[];
 };
 export const REGLAS = REGLAS_JSON as unknown as Reglas;
 export const PIEZAS: readonly IdDePieza[] = REGLAS.pieces.map((p) => p.id);

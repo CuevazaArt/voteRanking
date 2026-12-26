@@ -1,5 +1,5 @@
 // La prueba de lectura en un navegador de verdad (docs/MISIONES.md): desde un voto
-// de Trove, la hoja que lleva al explorador y pide su número de ledger. Como
+// de Trove, la hoja que lleva al explorador y da a elegir su número de ledger. Como
 // estado.test.ts, usa el sitio compilado con su clave de Xaman; el lector y el
 // puente contestan desde aquí, y el explorador no se abre.
 import { after, before, test } from "node:test";
@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { chromium, type Browser, type Page } from "playwright";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 import { muestra, type Pieza } from "../lib/misiones/index.ts";
 
@@ -23,7 +23,8 @@ const DIA = 86_400;
 const ahora = () => Math.floor(Date.now() / 1000);
 const VOTO = "AB".repeat(32), EMPUJON = "CD".repeat(32), OTRO = "EF".repeat(32);
 /** El ledger que selló cada pago. */
-const LEDGERS: Record<string, string> = { [VOTO]: "14203517", [EMPUJON]: "14209981", [OTRO]: "14198820" };
+const LEDGERS: Record<string, number> = { [VOTO]: 14203517, [EMPUJON]: 14209981, [OTRO]: 14198820 };
+const HORA = 3600;
 
 let servidor: ChildProcess | null = null;
 let salida = "";
@@ -63,9 +64,12 @@ const TEMAS: { galaxy: string; galaxy_name: string; topic: string; title: string
 ];
 
 /** `lectorAnterior`: uno que todavía no sabe de lecturas. */
-async function visita({ leidos = [] as string[], idioma = "en", ancho = 390, lectorAnterior = false, crece = true } = {}) {
+async function visita({ leidos = [] as string[], idioma = "en", ancho = 390, lectorAnterior = false, crece = true, descanso = 0 } = {}) {
   const yaLeidos = new Map(leidos.map((tx) => [tx, "2026-12-20T18:00:00Z"]));
-  const mandados: { tx: string; ledger: string }[] = [];
+  const mandados: { tx: string; ledger: number }[] = [];
+  /** Hasta cuándo descansa la pregunta después de un fallo. */
+  let abre = Date.now() + descanso * 1000;
+  const espera = () => Math.max(0, Math.ceil((abre - Date.now()) / 1000));
   const contexto = await navegador!.newContext({
     locale: "en-US", reducedMotion: "reduce", viewport: { width: ancho, height: 844 }, deviceScaleFactor: 2, isMobile: ancho < 700, hasTouch: ancho < 700,
   });
@@ -100,9 +104,17 @@ async function visita({ leidos = [] as string[], idioma = "en", ancho = 390, lec
       return dar({ wallet: ANA, chain: "xrpl-testnet", sanction: null, topics: temas(), voted: TEMAS.map(({ galaxy, topic }) => ({ galaxy, topic })) });
     }
     if (camino === "account/ledger-reads") {
-      const pedido = ruta.request().postDataJSON() as { tx: string; ledger: string };
+      if (ruta.request().method() === "GET") {
+        const n = LEDGERS[new URL(ruta.request().url()).searchParams.get("tx") ?? ""];
+        return dar({ choices: espera() ? [] : [n - 1207, n, n + 2946], wait: espera() });
+      }
+      const pedido = ruta.request().postDataJSON() as { tx: string; ledger: number };
       mandados.push(pedido);
-      if (!LEDGERS[pedido.tx]?.endsWith(pedido.ledger)) return dar({ match: false });
+      if (espera()) return dar({ match: null, wait: espera() });
+      if (LEDGERS[pedido.tx] !== pedido.ledger) {
+        abre = Date.now() + HORA * 1000;
+        return dar({ match: false, wait: HORA });
+      }
       const again = yaLeidos.has(pedido.tx);
       if (!again) yaLeidos.set(pedido.tx, new Date().toISOString());
       return dar({ match: true, read_at: yaLeidos.get(pedido.tx)!, again, grew: crece && !again, stage: 1, waiting: 0 });
@@ -118,11 +130,13 @@ async function visita({ leidos = [] as string[], idioma = "en", ancho = 390, lec
     return ruta.fulfill({ status: 404, json: { error: "not_found", detail: "" } });
   });
   await contexto.route("http://localhost:8000/**", (ruta) => ruta.fulfill({ status: 404, headers: CORS, json: {} }));
+  // El explorador no se abre de verdad: se contesta en su lugar.
+  await contexto.route("https://testnet.xrpl.org/**", (ruta) => ruta.fulfill({ contentType: "text/html", body: "<title>Explorer</title>" }));
   await contexto.route(/xumm\.app/, (ruta) => ruta.fulfill({ headers: CORS, json: { pong: true, sub: ANA, account: ANA } }));
   const pagina = await contexto.newPage();
   await pagina.goto(`${SITIO}/${idioma}/trove`, { waitUntil: "networkidle" });
   await pagina.locator(".my-ranking").first().waitFor();
-  return { contexto, pagina, mandados };
+  return { contexto, pagina, mandados, pasaLaHora: () => { abre = 0; } };
 }
 
 const hoja = (p: Page) => p.locator("dialog.sheet[open]");
@@ -135,7 +149,14 @@ async function cumple(p: Page, donde: string, contexto: string) {
 }
 const alCentro = (p: Page, cual: string) => p.locator(cual).first().evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 200));
 
-test("lee su voto: va al explorador, falla sin perder nada, acierta y la llave crece", async () => {
+/** Va al explorador desde la hoja, y vuelve. */
+async function vaYVuelve(contexto: BrowserContext, pagina: Page) {
+  const [otra] = await Promise.all([contexto.waitForEvent("page"), hoja(pagina).locator("a.button-link").click()]);
+  await otra.close();
+  await pagina.bringToFront();
+}
+
+test("lee su voto: va al explorador, elige su número entre tres y la llave crece", async () => {
   const { contexto, pagina, mandados } = await visita();
   try {
     const pulpo = pagina.locator(".my-ranking").first();
@@ -149,28 +170,27 @@ test("lee su voto: va al explorador, falla sin perder nada, acierta y la llave c
     assert.equal(await enlace.getAttribute("href"), `https://testnet.xrpl.org/transactions/${EMPUJON}`);
     assert.equal(await enlace.getAttribute("target"), "_blank");
     await hoja(pagina).getByText("it shows your address and every vote").waitFor();
-    // La hoja no puede decir la respuesta.
-    assert.doesNotMatch(await hoja(pagina).innerText(), /9981/);
+    // Sin haber ido no hay nada que tocar.
+    await hoja(pagina).getByText("Open your vote first.").waitFor();
+    assert.equal(await hoja(pagina).getByRole("radio").count(), 0);
     await captura(pagina, "2-hoja-celular");
     await cumple(pagina, "dialog.sheet[open]", "la hoja de lectura");
-    const campo = hoja(pagina).getByLabel("The last 4 digits of that number");
+    await vaYVuelve(contexto, pagina);
+    const numeros = hoja(pagina).getByRole("group", { name: "Which number did you read?" }).getByRole("radio");
+    await numeros.first().waitFor();
+    assert.equal(await numeros.count(), 3);
     const comprobar = hoja(pagina).getByRole("button", { name: "Check it" });
-    // Con menos cifras ni siquiera se pregunta.
-    await campo.fill("981");
-    await comprobar.click();
-    await hoja(pagina).getByRole("alert").getByText("Enter at least the last 4 digits.").waitFor();
+    // Elegir no contesta: un toque sin querer se corrige antes de comprobar.
+    assert.equal(await comprobar.isDisabled(), true);
+    await hoja(pagina).getByRole("radio", { name: "14208774" }).check();
+    await hoja(pagina).getByRole("radio", { name: "14209981" }).check();
     assert.equal(mandados.length, 0);
-    await campo.fill("9918");
-    await campo.press("Enter");
-    await hoja(pagina).getByRole("alert").getByText("That's not the number of this vote.").waitFor();
-    assert.equal(await campo.getAttribute("aria-invalid"), "true");
-    await captura(pagina, "3-fallo-celular");
-    await cumple(pagina, "dialog.sheet[open]", "la hoja con un fallo");
-    // El número entero, pegado con comas, también vale.
-    await campo.fill("14,209,981");
+    await comprobar.scrollIntoViewIfNeeded();
+    await captura(pagina, "3-tres-numeros-celular");
+    await cumple(pagina, "dialog.sheet[open]", "la hoja con los tres números");
     await comprobar.click();
     await hoja(pagina).getByText("The key grew.").waitFor();
-    assert.deepEqual(mandados.map((m) => m.ledger), ["9918", "14209981"]);
+    assert.deepEqual(mandados, [{ tx: EMPUJON, ledger: 14209981 }]);
     assert.ok(await pagina.evaluate(() => document.activeElement?.classList.contains("lectura-hecha")));
     await captura(pagina, "4-crecio-celular");
     await cumple(pagina, "dialog.sheet[open]", "la hoja al acertar");
@@ -179,7 +199,8 @@ test("lee su voto: va al explorador, falla sin perder nada, acierta y la llave c
     // Le queda el voto sin precio de ese tema: el botón sigue, ahora con ese pago.
     await boton.click();
     assert.equal(await enlace.getAttribute("href"), `https://testnet.xrpl.org/transactions/${VOTO}`);
-    await campo.fill("3517");
+    await vaYVuelve(contexto, pagina);
+    await hoja(pagina).getByRole("radio", { name: "14203517" }).check();
     await comprobar.click();
     await hoja(pagina).getByRole("button", { name: "Back to my votes" }).click();
     // Ya leyó todos: queda el enlace para mirarlo y cuándo lo leyó, con el foco ahí.
@@ -190,6 +211,55 @@ test("lee su voto: va al explorador, falla sin perder nada, acierta y la llave c
     await alCentro(pagina, ".my-candidates");
     await captura(pagina, "5-leido-celular");
     await cumple(pagina, "main", "Trove con un voto leído");
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("al fallar no pierde nada, pero la pregunta descansa para todos sus votos", async () => {
+  const { contexto, pagina, mandados, pasaLaHora } = await visita();
+  try {
+    await pagina.locator(".leer-voto").first().click();
+    await vaYVuelve(contexto, pagina);
+    await hoja(pagina).getByRole("radio", { name: "14212927" }).check();
+    await hoja(pagina).getByRole("button", { name: "Check it" }).click();
+    const aviso = hoja(pagina).getByText("That's not this vote's number. Your key keeps every step it has.");
+    await aviso.waitFor();
+    assert.match(await aviso.innerText(), /opens again in 60 minutes\.$/);
+    // No dice cuál era, no deja tocar otro, y el foco queda en lo que pasó.
+    assert.doesNotMatch(await aviso.innerText(), /142/);
+    assert.equal(await hoja(pagina).getByRole("radio").count(), 0);
+    assert.ok(await pagina.evaluate(() => document.activeElement?.classList.contains("lectura-descansa")));
+    await captura(pagina, "9-fallo-celular");
+    await cumple(pagina, "dialog.sheet[open]", "la hoja con un fallo");
+    await pagina.keyboard.press("Escape");
+    await hoja(pagina).waitFor({ state: "detached" });
+    // En otro voto tampoco se puede probar suerte, pero sí ir a leerlo.
+    await pagina.locator(".leer-voto").nth(1).click();
+    await hoja(pagina).getByText("The question is resting after a miss").waitFor();
+    await vaYVuelve(contexto, pagina);
+    assert.equal(await hoja(pagina).getByRole("radio").count(), 0);
+    await pagina.keyboard.press("Escape");
+    await hoja(pagina).waitFor({ state: "detached" });
+    // Pasada la hora, la pregunta vuelve, y recuerda que ya abrió ese voto.
+    pasaLaHora();
+    await pagina.locator(".leer-voto").nth(1).click();
+    await hoja(pagina).getByRole("radio", { name: "14198820" }).check();
+    await hoja(pagina).getByRole("button", { name: "Check it" }).click();
+    await hoja(pagina).locator(".lectura-hecha").waitFor();
+    assert.deepEqual(mandados.map((m) => m.ledger), [14212927, 14198820]);
+  } finally {
+    await contexto.close();
+  }
+});
+
+test("con la hoja abierta, la pregunta vuelve sola al terminar el descanso", async () => {
+  const { contexto, pagina } = await visita({ descanso: 6 });
+  try {
+    await pagina.locator(".leer-voto").first().click();
+    await hoja(pagina).getByText("opens again in 1 minute.").waitFor();
+    await vaYVuelve(contexto, pagina);
+    await hoja(pagina).getByRole("radio").first().waitFor({ timeout: 15_000 });
   } finally {
     await contexto.close();
   }
@@ -221,7 +291,9 @@ test("cabe en un celular angosto en los seis idiomas", async () => {
       await pagina.locator(".leer-voto").nth(1).click();
       await cumple(pagina, "dialog.sheet[open]", `la hoja en ${idioma}`);
       if (idioma === "es") await captura(pagina, "7-hoja-es-angosta");
-      await hoja(pagina).locator("input").fill("8820");
+      await vaYVuelve(contexto, pagina);
+      await hoja(pagina).getByRole("radio", { name: "14198820" }).check();
+      await cumple(pagina, "dialog.sheet[open]", `los tres números en ${idioma}`);
       await hoja(pagina).locator("button[type=submit]").click();
       await hoja(pagina).locator(".lectura-hecha").waitFor();
       await cumple(pagina, "dialog.sheet[open]", `el acierto en ${idioma}`);

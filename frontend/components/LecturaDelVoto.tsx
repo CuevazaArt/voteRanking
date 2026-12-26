@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { celebrate, soundEnabled } from "@/lib/celebrate";
 import { enlaceDeTransaccion } from "@/lib/explorador";
 import { forumApi } from "@/lib/forumApi";
-import { alcanza, avisarLectura, cifras, type Lectura } from "@/lib/lecturas";
+import { anotarAbierto, avisarLectura, minutos, yaAbierto, type Eleccion, type Lectura } from "@/lib/lecturas";
 import { terminada } from "@/lib/misiones";
 import { notasDePieza } from "@/lib/misiones/sonidos";
 import { MISIONES } from "@/lib/rutas";
@@ -18,8 +18,9 @@ import VotoEnLaCadena from "./VotoEnLaCadena";
 import { useWallet } from "./WalletProvider";
 
 // La prueba de lectura (docs/MISIONES.md): en cada favorito de Trove, un botón
-// para ir a leer ese voto en el explorador público y traer su número de ledger.
-// Cada voto hace crecer la pieza una sola vez, y fallar no cuesta nada.
+// para ir a leer ese voto en el explorador público y elegir su número de ledger
+// entre tres. Cada voto hace crecer la pieza una sola vez. Fallar no quita nada,
+// pero la pregunta descansa un rato, para que no convenga tocar al azar.
 
 /**
  * `porLeer`: el pago de un voto suyo aquí que todavía no lee; null, ya leyó
@@ -70,27 +71,59 @@ function HojaDeLectura({ cadena, tx, nombre, tema, onClose }: {
   const decir = useDecir();
   const { member } = useWallet();
   const id = useId();
-  const campo = useRef<HTMLInputElement>(null);
   const final = useRef<HTMLDivElement>(null);
-  const [texto, setTexto] = useState("");
+  const aviso = useRef<HTMLParagraphElement>(null);
+  const [eleccion, setEleccion] = useState<Eleccion | null>(null);
+  const [abierto, setAbierto] = useState(() => yaAbierto(tx));
+  const [elegido, setElegido] = useState<number | null>(null);
   const [ocupada, setOcupada] = useState(false);
   const [problema, setProblema] = useState("");
+  const [fallo, setFallo] = useState(false);
   const [hecha, setHecha] = useState<Extract<Lectura, { match: true }> | null>(null);
+  // Sube para volver a pedir los números: al terminar el descanso, o si no llegaron.
+  const [vuelta, setVuelta] = useState(0);
 
-  // El campo desaparece al acertar: el foco pasa a lo que ganó.
+  useEffect(() => {
+    let sigue = true;
+    forumApi<Eleccion>(`account/ledger-reads?tx=${encodeURIComponent(tx)}`)
+      .then((e) => { if (sigue) { setEleccion(e); setFallo(false); setProblema(""); } })
+      .catch((err) => { if (sigue) setProblema(decir(err)); });
+    return () => { sigue = false; };
+  }, [tx, vuelta]);
+
+  // Cuando la pregunta termina de descansar, vuelve sola.
+  const espera = eleccion?.wait ?? 0;
+  useEffect(() => {
+    if (!espera) return;
+    const reloj = setTimeout(() => setVuelta((v) => v + 1), espera * 1000 + 500);
+    return () => clearTimeout(reloj);
+  }, [espera]);
+
+  // Los números salen después de ir al explorador. Con el enlace abierto desde el
+  // menú del navegador no hay toque que ver: cuenta también que la página se ocultó.
+  const fue = () => { anotarAbierto(tx); setAbierto(true); };
+  useEffect(() => {
+    const alOcultarse = () => { if (document.visibilityState === "hidden") { anotarAbierto(tx); setAbierto(true); } };
+    document.addEventListener("visibilitychange", alOcultarse);
+    return () => document.removeEventListener("visibilitychange", alOcultarse);
+  }, [tx]);
+
+  // Los números desaparecen al contestar: el foco pasa a lo que salió en su lugar.
   useEffect(() => { if (hecha) final.current?.focus(); }, [hecha]);
+  useEffect(() => { if (fallo) aviso.current?.focus(); }, [fallo]);
 
   const comprobar = async (e: FormEvent) => {
     e.preventDefault();
-    if (ocupada) return;
-    if (!alcanza(texto)) { setProblema(t.faltan); campo.current?.focus(); return; }
+    if (ocupada || elegido === null) return;
     setOcupada(true);
     setProblema("");
     try {
-      const r = await forumApi<Lectura>("account/ledger-reads", { method: "POST", body: { tx, ledger: cifras(texto).slice(-16) } });
+      const r = await forumApi<Lectura>("account/ledger-reads", { method: "POST", body: { tx, ledger: elegido } });
       if (!r.match) {
-        setProblema(t.no);
-        campo.current?.select();
+        setElegido(null);
+        setFallo(r.match === false);
+        setEleccion(r.wait ? { choices: [], wait: r.wait } : null);
+        if (!r.wait) setVuelta((v) => v + 1);
         return;
       }
       setHecha(r);
@@ -124,25 +157,37 @@ function HojaDeLectura({ cadena, tx, nombre, tema, onClose }: {
           <p>{t.entrada(objeto)}</p>
           <ol className="lectura-pasos">
             <li>
-              <a className="button-link" href={enlaceDeTransaccion(cadena, tx)!} target="_blank" rel="noopener noreferrer">
+              <a className="button-link" href={enlaceDeTransaccion(cadena, tx)!} target="_blank" rel="noopener noreferrer"
+                 onClick={fue} onAuxClick={fue}>
                 {t.abrir}<span className="sr-only"> ({todos.compartir.nuevaPestana})</span>
               </a>
               <span className="note">{todos.cadena.aviso}</span>
             </li>
             <li>{t.busca}</li>
             <li>
-              <form onSubmit={(e) => void comprobar(e)} noValidate>
-                <label htmlFor={`${id}-n`}>{t.campo}</label>
-                <span className="lectura-campo">
-                  <input id={`${id}-n`} ref={campo} value={texto} onChange={(e) => { setTexto(e.target.value); setProblema(""); }}
-                         inputMode="numeric" autoComplete="off" maxLength={24} aria-invalid={problema ? true : undefined}
-                         aria-describedby={problema ? `${id}-p` : undefined} />
-                  <button type="submit" disabled={ocupada}>{ocupada ? t.comprobando : t.comprobar}</button>
-                </span>
-              </form>
+              {espera > 0 ? (
+                <p className="lectura-descansa" ref={aviso} tabIndex={-1}>{(fallo ? t.no : t.descansa)(minutos(espera))}</p>
+              ) : !abierto ? (
+                <p>{t.primero}</p>
+              ) : eleccion ? (
+                <form onSubmit={(e) => void comprobar(e)}>
+                  <fieldset className="lectura-opciones">
+                    <legend>{t.elige}</legend>
+                    {eleccion.choices.map((n) => (
+                      <label key={n}>
+                        <input type="radio" name={`${id}-n`} value={n} checked={elegido === n} onChange={() => { cue("tap"); setElegido(n); }} />
+                        <span>{n}</span>
+                      </label>
+                    ))}
+                  </fieldset>
+                  <button type="submit" disabled={ocupada || elegido === null}>{ocupada ? t.comprobando : t.comprobar}</button>
+                </form>
+              ) : problema ? (
+                <button type="button" className="secondary" onClick={() => { setProblema(""); setVuelta((v) => v + 1); }}>{t.reintentar}</button>
+              ) : <p className="note">{todos.comun.cargando}</p>}
             </li>
           </ol>
-          <p id={`${id}-p`} role="alert" className={problema ? "sheet-error" : "lectura-vacia"}>{problema}</p>
+          <p role="alert" className={problema ? "sheet-error" : "lectura-vacia"}>{problema}</p>
           <p className="note">{t.guarda}</p>
         </>
       )}

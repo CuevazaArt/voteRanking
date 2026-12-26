@@ -1,14 +1,16 @@
 // La prueba de lectura (docs/MISIONES.md): el fan busca su voto en el explorador
-// público y trae su número de ledger. Quien decide si es ese es el lector; aquí
-// solo se ordena lo que escribió. Lógica pura, con prueba, y el aviso de que un
+// público y elige su número de ledger entre tres. Los números y la respuesta los
+// da el lector. Aquí, lo que se puede probar sin navegador, y el aviso de que un
 // voto quedó leído, para que la lista de Trove se vuelva a pedir.
 
-/** Cuántas de sus últimas cifras bastan. El lector exige las mismas (LEDGER_DIGITS en missions.py). */
-export const CIFRAS = 4;
+/** Entre qué números elige (GET account/ledger-reads?tx=). `wait`: los segundos que
+ * descansa la pregunta después de un fallo; mientras, no vienen números. */
+export type Eleccion = { choices: number[]; wait: number };
 
-/** Lo que contesta el lector al traerle un número (POST account/ledger-reads). */
+/** Lo que contesta el lector al elegir un número (POST account/ledger-reads). */
 export type Lectura =
-  | { match: false }
+  /** No es ese, o (null) la pregunta estaba descansando y ni se miró. */
+  | { match: false | null; wait: number }
   | {
       match: true; read_at: string;
       /** Ya lo había leído: no suma otra vez. */
@@ -20,11 +22,27 @@ export type Lectura =
       waiting: number;
     };
 
-/** Solo las cifras de lo que escribió: el número se puede pegar con comas, y un teclado japonés las manda anchas. */
-export const cifras = (texto: string): string => texto.normalize("NFKC").replace(/[^0-9]/g, "");
+/** Los minutos que se dicen de una espera: nunca cero mientras falte algo. */
+export const minutos = (segundos: number): number => Math.max(1, Math.ceil(segundos / 60));
 
-/** ¿Alcanza para comprobarlo? */
-export const alcanza = (texto: string): boolean => cifras(texto).length >= CIFRAS;
+// Los números salen después de abrir el voto en el explorador. Al volver, el
+// teléfono puede cargar la página otra vez: se recuerda en esta pestaña.
+const ABIERTOS = "vr_ledger_abiertos";
+type Almacen = Pick<Storage, "getItem" | "setItem">;
+const almacen = (): Almacen | null => {
+  try { return window.sessionStorage; } catch { return null; }
+};
+const abiertos = (en: Almacen | null): string[] => {
+  try {
+    const lista: unknown = JSON.parse(en?.getItem(ABIERTOS) ?? "[]");
+    return Array.isArray(lista) ? lista.filter((tx) => typeof tx === "string") : [];
+  } catch { return []; }
+};
+/** ¿Ya abrió este pago en el explorador, en esta pestaña? */
+export const yaAbierto = (tx: string, en = almacen()): boolean => abiertos(en).includes(tx);
+export function anotarAbierto(tx: string, en = almacen()) {
+  try { en?.setItem(ABIERTOS, JSON.stringify([tx, ...abiertos(en).filter((x) => x !== tx)].slice(0, 20))); } catch { /* sin almacén, solo dura la hoja */ }
+}
 
 const AVISO = "vr-voto-leido";
 /** Un voto quedó leído: quien enseñe la lista, que la vuelva a pedir. */

@@ -564,6 +564,7 @@ class Forum:
             conn.execute("DELETE FROM fan_stages WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM fan_seals WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM fan_ledger_reads WHERE member_id = %s", (member["id"],))
+            conn.execute("DELETE FROM fan_ledger_misses WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM quick_reports WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM proposal_checks WHERE member_id = %s", (member["id"],))
             conn.execute("UPDATE assistant_usage SET member_id = NULL WHERE member_id = %s", (member["id"],))

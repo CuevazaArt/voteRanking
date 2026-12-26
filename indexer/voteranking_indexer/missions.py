@@ -33,7 +33,8 @@ voto oculto (docs/VOTO_OCULTO.md).
 from __future__ import annotations
 
 import json
-import unicodedata
+import math
+import random
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, timezone
 from importlib.resources import files
@@ -51,9 +52,9 @@ RULES: dict = json.loads((files("voteranking_indexer") / "misiones.json").read_t
 # Cuántas etapas caben en una pieza. Cada una tiene las suyas, de 4 a 9: el
 # largo de su lista `stages` (fan_stages no guarda más, migración 0030).
 MAX_STAGES = 9
-# Cuántas de sus últimas cifras bastan para probar que alguien leyó el número de
-# ledger de su voto: se recuerdan al volver del explorador y no salen por azar.
-LEDGER_DIGITS = 4
+# Cuánto descansa la pregunta de la lectura cuando el fan falla: sin ese descanso,
+# entre tres números se acierta tocando sin haber leído.
+READING_REST = timedelta(minutes=RULES["reading_rest_minutes"])
 
 
 class Step(NamedTuple):
@@ -338,26 +339,61 @@ class Missions:
                 entry["unread_tx"] = next((v["tx_hash"] for v in reversed(here) if v["read_at"] is None), None)
                 entry["read_at"] = _iso(max((v["read_at"] for v in here if v["read_at"]), default=None))
 
-    def read_vote(self, member: dict | None, tx_hash: str, ledger: str, now: datetime | None = None) -> dict:
-        """El fan trae el número de ledger de un voto suyo. Si es el que selló ese
-        pago, queda leído. Fallar no cuesta nada y no se guarda."""
+    def ledger_choices(self, member: dict | None, tx_hash: str, now: datetime | None = None) -> dict:
+        """Los números de ledger entre los que elige el fan el de un voto suyo, o
+        cuántos segundos le faltan a la pregunta para volver a abrirse."""
         Forum._require(member)
         now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
         with self.pool.connection() as conn:
-            vote = next((v for v in self._ledger_votes(conn, member["id"], member["address"])
-                         if v["tx_hash"].upper() == tx_hash.upper()), None)
+            vote = self._own_vote(conn, member, tx_hash)
+            missed = self._last_miss(conn, member["id"])
+        wait = _rest_left(missed, now)
+        return {"choices": [] if wait else ledger_choices(vote["block"], f"{member['id']}:{vote['tx_hash']}:{missed}"),
+                "wait": wait}
+
+    def read_vote(self, member: dict | None, tx_hash: str, ledger: int, now: datetime | None = None) -> dict:
+        """El fan elige el número de ledger de un voto suyo. Si es el que selló ese
+        pago, queda leído. Si no, no pierde nada, pero la pregunta descansa un rato,
+        para todos sus votos: así no conviene tocar al azar."""
+        Forum._require(member)
+        now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+        with self.pool.connection() as conn:
+            self._own_vote(conn, member, tx_hash)
+        before = self._piece(member, "read", now)
+        with self.pool.connection() as conn:
+            # De una en una por fan: tres respuestas a la vez no son tres intentos.
+            conn.execute("SELECT 1 FROM forum_members WHERE id = %s FOR NO KEY UPDATE", (member["id"],))
+            vote = self._own_vote(conn, member, tx_hash)
+            read, right = vote["read_at"], ledger == vote["block"]
+            if read is None:
+                wait = _rest_left(self._last_miss(conn, member["id"]), now)
+                if wait:
+                    # Ni siquiera se mira qué eligió: `match` va vacío.
+                    return {"match": None, "wait": wait}
+                if right:
+                    conn.execute("INSERT INTO fan_ledger_reads (member_id, chain, tx_hash, read_at) VALUES (%s, %s, %s, %s)",
+                                 (member["id"], self.chain, vote["tx_hash"], now))
+                else:
+                    conn.execute("INSERT INTO fan_ledger_misses (member_id, missed_at) VALUES (%s, %s) "
+                                 "ON CONFLICT (member_id) DO UPDATE SET missed_at = EXCLUDED.missed_at", (member["id"], now))
+                    return {"match": False, "wait": _rest_left(now, now)}
+            elif not right:
+                return {"match": False, "wait": 0}
+        after = self._piece(member, "read", now)
+        return {"match": True, "read_at": _iso(read or now), "again": read is not None,
+                "grew": after["stage"] > before["stage"], "stage": after["stage"], "waiting": after["waiting"]}
+
+    def _own_vote(self, conn: Connection, member: dict, tx_hash: str) -> dict:
+        vote = next((v for v in self._ledger_votes(conn, member["id"], member["address"])
+                     if v["tx_hash"].upper() == tx_hash.upper()), None)
         if vote is None:
             raise ForumError(404, "not_found", "That vote isn't one of yours")
-        if not same_ledger(ledger, vote["block"]):
-            return {"match": False}
-        before = self._piece(member, "read", now)
-        if vote["read_at"] is None:
-            with self.pool.connection() as conn:
-                conn.execute("INSERT INTO fan_ledger_reads (member_id, chain, tx_hash, read_at) VALUES (%s, %s, %s, %s) "
-                             "ON CONFLICT DO NOTHING", (member["id"], self.chain, vote["tx_hash"], now))
-        after = self._piece(member, "read", now)
-        return {"match": True, "read_at": _iso(vote["read_at"] or now), "again": vote["read_at"] is not None,
-                "grew": after["stage"] > before["stage"], "stage": after["stage"], "waiting": after["waiting"]}
+        return vote
+
+    @staticmethod
+    def _last_miss(conn: Connection, member_id: int) -> datetime | None:
+        row = conn.execute("SELECT missed_at FROM fan_ledger_misses WHERE member_id = %s", (member_id,)).fetchone()
+        return row["missed_at"].astimezone(timezone.utc) if row else None
 
     def _piece(self, member: dict, piece: str, now: datetime) -> dict:
         return next(p for p in self.shelf(member, now)["pieces"] if p["piece"] == piece)
@@ -594,11 +630,23 @@ class Missions:
                 "party": party and {"starts_at": _iso(party[0]), "ends_at": _iso(party[1]), "on": party[0] <= now}}
 
 
-def same_ledger(given: str, block: int) -> bool:
-    """¿Lo que escribió es el número de ese ledger? Vale entero, con o sin comas, o
-    sus últimas cifras (LEDGER_DIGITS o más)."""
-    digits = "".join(c for c in unicodedata.normalize("NFKC", given) if c in "0123456789")
-    return len(digits) >= LEDGER_DIGITS and str(block).endswith(digits)
+def _rest_left(missed: datetime | None, now: datetime) -> int:
+    """Los segundos que le faltan a la pregunta para volver a abrirse; 0, ya está abierta."""
+    return 0 if missed is None else max(0, math.ceil((missed + READING_REST - now).total_seconds()))
+
+
+def ledger_choices(block: int, seed: str) -> list[int]:
+    """El número de ledger de un voto entre otros dos, de menor a mayor.
+
+    Nada en los números dice cuál es: el lugar del verdadero sale al azar, y las
+    distancias entre ellos también. Son los mismos cada vez que se pregunta (con
+    otros nuevos, el que se repite sería el bueno) y cambian después de un fallo.
+    Sus últimas cuatro cifras nunca coinciden, para reconocerlo de memoria."""
+    rng = random.Random(seed)
+    first, second = rng.randrange(300, 4900), rng.randrange(300, 4900)
+    # Al nacer una red no caben números antes del verdadero.
+    start = rng.choice([s for s in (block, block - first, block - first - second) if s > 0])
+    return [start, start + first, start + first + second]
 
 
 def _first(votes: list[dict], key) -> list[Step]:

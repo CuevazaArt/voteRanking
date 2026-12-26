@@ -148,7 +148,7 @@ Salir en el ranking de fans es un tercer interruptor, apagado de origen: [RANKIN
 - El idioma sale del que ya usa el sitio, sin preguntar. Lo que se elige con el botón de la cabecera manda en ese navegador y actualiza la cuenta. Si la persona lo borró, no vuelve solo.
 - La estantería de misiones es solo de su dueño ([MISIONES.md](MISIONES.md)). Cuando haya un perfil que la muestre, llevará su propio interruptor en esta misma hoja (`components/Cuenta.tsx`).
 
-**Borrar la cuenta** quita apodo, avatar, temas, idioma, reacciones, cintas, etapas y sellos de las misiones, qué votos leyó en el ledger, lugar en el ranking de fans, voto oculto y las imágenes (foto y fan art), y cierra la sesión en todos los aparatos. Antes de confirmar se dice qué se queda:
+**Borrar la cuenta** quita apodo, avatar, temas, idioma, reacciones, cintas, etapas y sellos de las misiones, qué votos leyó en el ledger y cuándo falló por última vez, lugar en el ranking de fans, voto oculto y las imágenes (foto y fan art), y cierra la sesión en todos los aparatos. Antes de confirmar se dice qué se queda:
 
 - Los **votos**, porque están en XRPL.
 - Los **mensajes**, sin apodo y con la dirección abreviada. Quien no tiene cuenta sale con una silueta igual para todos, no con su criatura.

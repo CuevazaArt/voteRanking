@@ -7,6 +7,7 @@
   "post_wait_hours": 48,
   "post_supporters": 3,
   "newcomer_days": 14,
+  "reading_rest_minutes": 60,
   "party_days": 7,
   "pieces": [
     {"id": "evolve",   "branch": "root",      "after": null,      "stages": [1, 6, 11, 16, 21, 26, 31, 36, 41], "boost": true},

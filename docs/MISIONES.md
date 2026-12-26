@@ -19,8 +19,9 @@ Sale de los puntos 9, 14, 15 y 37 de la revisión de la alpha (21 de diciembre d
 | Los dibujos, su movimiento y su tonada | Hechos el 22 de diciembre de 2026 (punto 8). **El estilo lo confirma Juan al verlos**: ver "El arte" |
 | **La evolución es secreta y cada pieza tiene su propio número de etapas** (de 4 a 9) | Pedido por Juan el 22 de diciembre de 2026: ver "El secreto" |
 | **Entre una evolución y la siguiente, por lo menos unos 5 votos** | Pedido por Juan el 24 de diciembre de 2026: ver "El ritmo". Los números con que se cumple son una propuesta |
-| **La prueba de lectura**: el fan lee su voto en el ledger y trae su número. Cada voto, una vez; solo hace crecer su pieza, sin boletos de ningún sorteo; en una rama nueva | Decidido por Juan el 26 de diciembre de 2026: ver "La prueba de lectura" |
-| Que se escriban las últimas 4 cifras, en vez de elegir entre tres números; el nombre y el dibujo de la llave; cuántas etapas tiene | **Propuesta: falta que Juan lo confirme al verlo** |
+| **La prueba de lectura**: el fan lee su voto en el ledger y reconoce su número. Cada voto, una vez; solo hace crecer su pieza, sin boletos de ningún sorteo; en una rama nueva | Decidido por Juan el 26 de diciembre de 2026: ver "La prueba de lectura" |
+| El número se elige entre tres, no se escribe | Decidido por Juan el 26 de diciembre de 2026: "Elegir entre tres" |
+| Que la pregunta descanse una hora después de un fallo; el nombre y el dibujo de la llave; cuántas etapas tiene | **Propuesta: falta que Juan lo confirme al verlo** |
 
 **Por qué fuera de la cadena, mientras se confirma.** No hay token propio y los NFT están en pausa, así que en XRPL no habría dónde poner una pieza. Los votos sí están en la red: quien quiera comprobar una pieza hecha con votos puede rehacer la cuenta con ellos y con estas reglas. Las piezas del Jury Room dependen de nuestros datos. Si más adelante una pieza se guarda en la red, el cálculo de hoy serviría para saber a quién le toca cuál.
 
@@ -80,22 +81,25 @@ Otra prueba (`test_a_piece_takes_five_votes_or_more_to_change_again`) cuida la r
 
 Palabras de Juan (26 de diciembre de 2026): "si todos pueden consultar ledjer si quiere y queremos insentivarlo para la adopcion de la tecnologia", y que la misión "sí recompensa la interaccion legitima y desincentiva los tokes frivolos o sistematicos sin participar". Eligió la prueba de lectura con el ritmo "Cada voto, una vez", que dé "Solo su pieza", en "Una rama nueva" y construida antes que el testigo del cierre ("Primero la lectura").
 
-**Qué hace el fan.** En Trove, cada favorito con un voto sin leer lleva el botón "Leerlo en el ledger". Abre una hoja con tres pasos: ir a ese pago en el explorador público, buscar su número de ledger y escribir las últimas 4 cifras (o el número entero, con o sin comas). Si es el que selló ese pago, la llave da un paso.
+**Qué hace el fan.** En Trove, cada favorito con un voto sin leer lleva el botón "Leerlo en el ledger". Abre una hoja con tres pasos: ir a ese pago en el explorador público, buscar su número de ledger y elegirlo entre tres. Si es el que selló ese pago, la llave da un paso.
 
 - **Cada voto cuenta una vez.** Mover el voto propio no es otro voto: si ya lo leyó, sigue leído aunque ahora viva en otro pago. Cada Empujón es un voto aparte y también da un solo paso: pagar no pesa más aquí.
-- **Sin reloj ni racha.** Fallar no cuesta nada y se puede repetir. Entran hasta 10 pasos por día, como en las demás piezas, y los que sobran entran después.
+- **Sin reloj ni racha.** Cada voto se puede leer cuando sea. Entran hasta 10 pasos por día, como en las demás piezas, y los que sobran entran después.
 - **No da votos, ni puntos en el ranking de fans, ni boletos de un sorteo.**
-- **Cifras y no opciones.** La muestra que vio Juan enseñaba tres números para elegir. Como fallar no cuesta, entre tres se acierta tocando, sin haber leído nada; con cuatro cifras, atinar al azar es una en diez mil. Está por confirmar con él.
+- **Se elige entre tres números**, como en la muestra que vio Juan ("Elegir entre tres", 26 de diciembre de 2026). Los tres salen después de abrir el voto en el explorador desde la hoja, y elegir no contesta: hay que tocar "Comprobar", para que un toque sin querer no cueste.
+- **Fallar no quita nada, pero la pregunta descansa una hora** (`reading_rest_minutes` en `misiones.json`), para todos los votos de ese fan. La llave conserva sus pasos, el voto se puede leer después y en el descanso se puede seguir yendo al explorador. Sin descanso, entre tres se acierta en uno o dos toques más sin haber leído nada, y eso premiaría los "tokes frivolos o sistematicos". Es por fan y no por voto porque, con treinta votos, probar suerte en cada uno daría diez pasos de una pasada. La hora es de partida: falta que Juan la confirme.
+- **Los números no se delatan.** El verdadero sale en cualquier lugar, los otros quedan a pocas horas del suyo y nunca comparten las últimas cuatro cifras. Son los mismos cada vez que se abre la hoja (con otros nuevos, el que se repite sería el bueno) y cambian después de un fallo. No dice cuál era.
+- **Lo que no evita:** quien toca al azar acierta una de cada tres veces. Con el descanso, eso da un paso cada tres horas en promedio a quien insista cada hora.
 - **Un programa también puede leer la red.** La prueba separa a quien fue de quien solo tocó; no pretende distinguir personas de programas, y por eso no da nada que valga la pena acaparar.
 - **El dato se llama "Ledger Index" en el explorador oficial**, que está en inglés, español, japonés y coreano, pero no en portugués ni en alemán (leído en su código el 26 de diciembre de 2026, sin abrir un pago real). La hoja dice el nombre en el idioma del fan y siempre también en inglés.
 
-**Qué se guarda.** Un dato nuevo por cuenta: qué pagos suyos leyó y cuándo (`fan_ledger_reads`, migración `0039`). Lo ve solo su dueño, la hoja lo dice ahí mismo, y se borra con la cuenta. No se guardan el número que escribió, los intentos fallidos ni si abrió el explorador. Nada se escribe en la red.
+**Qué se guarda.** Dos datos nuevos por cuenta: qué pagos suyos leyó y cuándo (`fan_ledger_reads`), y cuándo falló por última vez (`fan_ledger_misses`), los dos en la migración `0039`. Los ve solo su dueño, la hoja lo dice ahí mismo, y se borran con la cuenta. No se guardan el número que eligió, en qué voto falló ni cuántas veces. Que abrió el explorador se recuerda solo en esa pestaña del navegador y no llega al lector. Nada se escribe en la red.
 
 **Si la red de pruebas se reinicia**, los votos de antes ya no se pueden leer y dejan de sumar, pero la forma que ya tenía la llave se queda ("Lo ganado nunca se quita"). Si solo se vuelve a leer la misma red, sus lecturas siguen contando.
 
 **Lo que sigue en esta rama: el testigo del cierre.** Juan también lo eligió y no está construido. Cuelga de la llave: una entrada más en `misiones.json` con `"after": "read"` y su dibujo en `arte/ledger.ts`. Necesita la huella del cierre publicada en la red.
 
-Está en `missions.py` (`read_vote`, `mark_reads`), `POST /jury-room/account/ledger-reads`, `components/LecturaDelVoto.tsx` y `lib/lecturas.ts`. Pruebas: `tests/test_lectura.py`, `lib/lecturas.test.ts` y `navegador-cuenta/lectura.test.ts`, que saca las capturas.
+Está en `missions.py` (`ledger_choices`, `read_vote`, `mark_reads`), `GET` y `POST /jury-room/account/ledger-reads`, `components/LecturaDelVoto.tsx` y `lib/lecturas.ts`. Pruebas: `tests/test_lectura.py`, `lib/lecturas.test.ts` y `navegador-cuenta/lectura.test.ts`, que saca las capturas.
 
 ## El secreto
 

@@ -17,7 +17,7 @@ from datetime import datetime
 from typing import Annotated, Callable, Literal
 
 import psycopg.errors
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
@@ -93,8 +93,8 @@ class NewPost(BaseModel):
 
 class LedgerRead(BaseModel):
     tx: str = Field(max_length=128)
-    # El número de ledger que leyó, o sus últimas cifras.
-    ledger: str = Field(max_length=32)
+    # El número de ledger que eligió.
+    ledger: int = Field(ge=1, le=2**53)
 
 
 class SignedOnce(BaseModel):
@@ -908,9 +908,14 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         podría saber en qué votó."""
         return tr.localize(missions.shelf(viewer(authorization)), lang)
 
+    @app.get("/jury-room/account/ledger-reads")
+    def ledger_choices(tx: str = Query(max_length=128), authorization: str | None = Auth) -> dict:
+        """Entre qué números elige el fan el del ledger de un voto suyo."""
+        return missions.ledger_choices(viewer(authorization), tx)
+
     @app.post("/jury-room/account/ledger-reads")
     def read_on_the_ledger(body: LedgerRead, authorization: str | None = Auth) -> dict:
-        """El fan leyó un voto suyo en el explorador y trae su número de ledger."""
+        """El fan leyó un voto suyo en el explorador y elige su número de ledger."""
         return missions.read_vote(viewer(authorization), body.tx, body.ledger)
 
     # ---- El ranking de fans (fans.py, docs/RANKING_DE_FANS.md) ----
