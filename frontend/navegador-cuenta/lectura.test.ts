@@ -146,11 +146,20 @@ async function cumple(p: Page, donde: string, contexto: string) {
   assert.deepEqual(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), [], contexto);
   const sobra = await p.locator(donde).first().evaluate((d) => Math.max(d.scrollWidth - d.clientWidth, document.documentElement.scrollWidth - document.documentElement.clientWidth));
   assert.ok(sobra <= 0, `${contexto} se sale ${sobra} px de lado`);
+  // En un celular, una página más ancha que la pantalla no se desplaza: se encoge entera.
+  const ancho = p.viewportSize()!.width;
+  const [mide, culpables] = await p.evaluate((w) => [document.documentElement.clientWidth, [...document.querySelectorAll("body *")]
+    .filter((e) => e.getBoundingClientRect().right > w + 1).slice(0, 6).map((e) => `${e.tagName}.${e.className} ${Math.round(e.getBoundingClientRect().right)}`)] as const, ancho);
+  assert.equal(mide, ancho, `${contexto} ensancha la página: ${culpables.join(", ")}`);
 }
 const alCentro = (p: Page, cual: string) => p.locator(cual).first().evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 200));
 
 /** Va al explorador desde la hoja, y vuelve. */
 async function vaYVuelve(contexto: BrowserContext, pagina: Page) {
+  console.log("DIAG", await hoja(pagina).evaluate((d) => JSON.stringify({
+    vv: [visualViewport?.scale, visualViewport?.offsetTop, visualViewport?.offsetLeft, innerWidth, innerHeight], y: scrollY, sheet: [d.scrollTop, d.scrollHeight, d.clientHeight],
+    r: [...d.querySelectorAll(".sheet-body, .lectura-pasos > li, .lectura-pasos > li > *")].map((e) => { const q = e.getBoundingClientRect(); return `${e.tagName}.${e.className} ${[q.x, q.y, q.width, q.height].map(Math.round)}`; }),
+  })));
   const [otra] = await Promise.all([contexto.waitForEvent("page"), hoja(pagina).locator("a.button-link").click()]);
   await otra.close();
   await pagina.bringToFront();
