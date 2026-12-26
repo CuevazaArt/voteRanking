@@ -522,6 +522,9 @@ export const DE: Textos = {
     arteFalla: "Die Blockchain ließ sich gerade nicht lesen. Versuch es gleich noch einmal.",
     arteDe: (nombre: string) => `Die Kunst, die in deiner Stimme für ${nombre} steht`,
     arteNota: "Sie reist in der Zahlung mit, in einer zweiten Notiz. An der Zählung ändert sie nichts.",
+    arteQrLetras: "Der QR-Code gehört zur Zeichnung: Er ist mit Blockzeichen geschrieben. Er führt zu voteRanking.app.",
+    arteQrBits: "Diese Stimme trägt außerdem einen QR-Code zu voteRanking.app, in einer dritten Notiz mit 56 Bytes. Hier wird er aus diesen Bytes gezeichnet.",
+    arteQrAlt: "QR-Code, der zu voteRanking.app führt",
   },
   red: {
     titulo: "Die Galaxie",

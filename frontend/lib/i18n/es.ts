@@ -542,6 +542,9 @@ export const ES = {
     arteFalla: "No se pudo leer la cadena ahora. Intenta de nuevo en un momento.",
     arteDe: (nombre: string) => `El arte escrito en tu voto por ${nombre}`,
     arteNota: "Viaja dentro del pago, en una segunda nota. No cambia el conteo.",
+    arteQrLetras: "El QR es parte del dibujo: va escrito con medios bloques. Lleva a voteRanking.app.",
+    arteQrBits: "Este voto lleva además un QR hacia voteRanking.app, en una tercera nota de 56 bytes. Aquí se pinta con esos bytes.",
+    arteQrAlt: "Código QR que lleva a voteRanking.app",
   },
   red: {
     titulo: "La Galaxia",

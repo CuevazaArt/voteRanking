@@ -40,6 +40,7 @@ import type { Respuesta } from "./veredicto";
 import { conIdioma } from "./traduccion";
 import { traerAlDia } from "./alDia";
 import { esArteDelVoto } from "./arteDelVoto";
+import { qrDelVoto, type QrDelVoto } from "./qrDelVoto";
 
 export type * from "./types";
 export { pretty } from "./explorer";
@@ -266,14 +267,20 @@ export async function fetchVoteVerdict(chain: string, txHash: string): Promise<R
 }
 
 /** El arte que lleva escrito un pago de voto (docs/ARTE_DEL_VOTO.md). Lo lee el lector de la
- * cadena: el navegador no le pregunta a la red. `sin`: ese voto viajó sin arte. */
-export async function fetchVoteArt(chain: string, txHash: string): Promise<{ estado: "arte"; texto: string } | { estado: "sin" | "falla" }> {
+ * cadena: el navegador no le pregunta a la red. `sin`: ese voto viajó sin arte. `qr`: el QR hacia
+ * la web que lleva además, en letras o en bits (docs/QR_DEL_VOTO.md). */
+export async function fetchVoteArt(chain: string, txHash: string): Promise<{ estado: "arte"; texto: string; qr: QrDelVoto | null } | { estado: "sin" | "falla" }> {
   if (!BASE) return { estado: "falla" };
   try {
     const res = await fetch(enElLector(`/votes/${part(chain)}/${part(txHash)}/art`), { signal: AbortSignal.timeout?.(15_000) });
     if (!res.ok) return { estado: res.status === 404 ? "sin" : "falla" };
-    const data = (await res.json()) as { found?: boolean; text?: unknown };
-    return data.found && esArteDelVoto(data.text) ? { estado: "arte", texto: data.text } : { estado: "sin" };
+    const data = (await res.json()) as { found?: boolean; text?: unknown; qr?: unknown };
+    if (!data.found) return { estado: "sin" };
+    const enLetras = (data.qr as { form?: unknown } | undefined)?.form === "letters";
+    if (!esArteDelVoto(data.text, enLetras)) return { estado: "sin" };
+    const qr = qrDelVoto(data.qr, data.text);
+    // El arte con el QR en letras no se pinta sin su QR: sus signos solo se entienden con él.
+    return enLetras && !qr ? { estado: "sin" } : { estado: "arte", texto: data.text, qr };
   } catch {
     return { estado: "falla" };
   }

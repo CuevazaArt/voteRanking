@@ -504,6 +504,9 @@ export const KO: Textos = {
     arteFalla: "지금은 원장을 읽을 수 없어요. 잠시 후 다시 시도해 주세요.",
     arteDe: (nombre: string) => `${nombre}에게 준 표에 적힌 아트`,
     arteNota: "결제 안의 두 번째 메모에 담겨 있어요. 집계에는 영향을 주지 않아요.",
+    arteQrLetras: "QR 코드는 그림의 일부로, 블록 문자로 적혀 있어요. voteRanking.app으로 연결돼요.",
+    arteQrBits: "이 표에는 voteRanking.app으로 가는 QR 코드도 세 번째 메모(56바이트)에 담겨 있어요. 여기서는 그 바이트로 그려요.",
+    arteQrAlt: "voteRanking.app으로 연결되는 QR 코드",
   },
   red: {
     titulo: "은하",
