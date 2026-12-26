@@ -157,3 +157,5 @@ jobs:
         run: python -m unittest discover -s herramientas/imagenes -v
       - name: Pruebas del aviso de cuota de Neon
         run: python -m unittest discover -s herramientas/neon -v
+      - name: Pruebas del marco del arte del voto
+        run: python -m unittest discover -s herramientas/arte -v

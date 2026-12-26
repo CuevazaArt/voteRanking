@@ -33,10 +33,12 @@ import json
 import logging
 import re
 import secrets
-from datetime import datetime
+import time
+from datetime import datetime, timezone
 from typing import Any, Callable, Literal
 
 from . import account, auth, firma
+from .arte import VoteArt
 from .forum import Forum, ForumError
 from .memo import MEMO_TYPE_SUPPORT, VoteMemo, build_memo, is_slug, to_hex
 from .receipts import XAMAN_NETWORKS
@@ -52,6 +54,8 @@ PAYMENT_MINUTES = 10
 # Cuántos ledgers tiene un pago para entrar (docs/FIRMA_EN_XAMAN.md, regla 4). Xaman
 # suma al ledger del momento los números menores que 32570.
 LEDGERS_TO_ENTER = 100
+# Cuántos segundos se recuerda la temporada que corre en un tema, para el sello del arte (arte.py).
+SEASON_KEPT = 600
 # El voto gratis paga el mínimo de la red; más que eso es un voto pagado.
 FREE_DROPS = 1
 MAX_DROPS = 1_000_000_000  # 1000 XRP, el tope del apoyo en la web
@@ -107,9 +111,12 @@ class WalletRequests:
     """Pide firmas a nombre de voteRanking y dice en qué van."""
 
     def __init__(self, forum: Forum, api: Any | None, *, secret: str = "", translations: Translations | None = None,
-                 vote_sign_in: bool = True) -> None:
+                 vote_sign_in: bool = True, art: VoteArt | None = None) -> None:
         self.forum = forum
         self.translations = translations
+        # El arte de cada voto (arte.py). Sin él, o apagado, el voto va con su sola nota.
+        self.art = art
+        self._seasons: dict[str, tuple[float, int | None]] = {}
         self.api = api
         self._key = hashlib.sha256(f"voteranking-solicitudes:{secret}".encode()).digest()
         # Solo hay solicitudes en las redes de prueba (receipts.py).
@@ -237,7 +244,7 @@ class WalletRequests:
         ticket = self.forum.new_sign_in_nonce(now)
         site = auth.site_for(host, self.forum.sites)
         # Vive lo que una entrada, no lo que un voto: también abre la sesión.
-        made = self._create(self._vote_payment(topic, candidate, FREE_DROPS), self._vote_entry(ticket["nonce"], age),
+        made = self._create(self._vote_payment(topic, candidate, FREE_DROPS, now=now), self._vote_entry(ticket["nonce"], age),
                             minutes=SIGN_IN_MINUTES, host=host, path=path,
                             instruction=firma.vote_sign_in(site, drops=FREE_DROPS, lang=clean_lang(lang), **said))
         return {**made, "nonce": ticket["nonce"]}
@@ -293,7 +300,8 @@ class WalletRequests:
 
     def create(self, member: dict | None, kind: Kind, *, topic: str = "", candidate: str = "", move: bool = False,
                amount: int = 0, number: int = 0, push: str | None = None,
-               host: str | None = None, path: str | None = None, lang: str | None = None) -> dict:
+               host: str | None = None, path: str | None = None, lang: str | None = None,
+               now: datetime | None = None) -> dict:
         self._on()
         member = self.forum._require(member)
         if member.get("method") == "practice":
@@ -314,7 +322,7 @@ class WalletRequests:
             if kind == "support" or amount > FREE_DROPS:
                 self.forum.payment_permit(member, address)  # 18 años para pagar
             if kind == "vote":
-                tx = self._vote_payment(topic, candidate, amount, move)
+                tx = self._vote_payment(topic, candidate, amount, move, address=address, now=now)
                 reading = self._reading(topic, candidate, "boost" if amount > FREE_DROPS else "move" if move else "vote", amount, lang)
             else:
                 memo = {"Memo": {"MemoType": to_hex(MEMO_TYPE_SUPPORT), "MemoData": to_hex("{}")}}
@@ -323,11 +331,15 @@ class WalletRequests:
         return self._create(tx, self._own(address), minutes=PAYMENT_MINUTES, host=host, path=path, push=push,
                             instruction=reading)
 
-    def _vote_payment(self, topic: str, candidate: str, amount: int, move: bool = False) -> dict:
+    def _vote_payment(self, topic: str, candidate: str, amount: int, move: bool = False, *, address: str = "",
+                      now: datetime | None = None) -> dict:
         """El pago de un voto, igual para quien ya entró y para quien entra votando. No dice
-        de qué wallet es: la pone quien firma. Aquí van sus notas (memo.py)."""
+        de qué wallet es: la pone quien firma. Aquí van sus notas: la del voto (memo.py) y,
+        si lo lleva, su arte (arte.py). De quien entra votando no se sabe la wallet: su voto
+        lleva arte solo si va para todos."""
+        vote = build_memo(VoteMemo(topic, candidate, move))
         return {"TransactionType": "Payment", "Destination": self.forum.project_account, "Amount": str(amount),
-                "Memos": [build_memo(VoteMemo(topic, candidate, move))], "LastLedgerSequence": LEDGERS_TO_ENTER}
+                "Memos": [vote, *self._art(address, topic, candidate, vote, now)], "LastLedgerSequence": LEDGERS_TO_ENTER}
 
     def _names(self, topic: str, candidate: str, lang: str | None) -> dict | None:
         """Cómo se llaman el candidato (`name`) y el tema (`topic`) en ese idioma."""
@@ -348,6 +360,46 @@ class WalletRequests:
             log.warning("No se pudo armar el texto de una firma", exc_info=True)
             return None
         return said and firma.reading(kind, drops=drops, lang=lang, **said)
+
+    def has_art(self, member: dict | None) -> bool:
+        """Si los votos de esta cuenta llevan arte: la web lo usa para enseñarlo en Trove."""
+        art = self.art
+        return bool(self.enabled and art is not None
+                    and (art.everyone or (member is not None and art.wants(member.get("address") or ""))))
+
+    def _art(self, address: str, topic: str, candidate: str, vote_memo: dict, now: datetime | None) -> list[dict]:
+        """El arte del voto, como segunda nota (arte.py). Va después de la del voto, que no se toca.
+        Es un adorno: apagado, sin pieza o si algo falla, el voto se pide sin él."""
+        art = self.art
+        if art is None or not art.wants(address) or f"{topic}/{candidate}" not in art.pieces:
+            return []
+        try:
+            moment = now or datetime.now(timezone.utc)
+            day = (moment.astimezone(timezone.utc) if moment.tzinfo else moment).date()
+            memo = art.memo(address, topic, candidate, vote_memo, season=self._season(topic), day=day)
+        except Exception:
+            log.warning("No se pudo armar el arte de un voto", exc_info=True)
+            return []
+        return [memo] if memo is not None else []
+
+    def _season(self, topic: str) -> int | None:
+        """El número de la temporada que corre en un tema, para el sello del arte. Se recuerda
+        unos minutos: así el arte no le suma una consulta a cada voto."""
+        kept = self._seasons.get(topic)
+        if kept is not None and kept[0] > time.monotonic():
+            return kept[1]
+        try:
+            with self.forum.pool.connection() as conn:
+                row = conn.execute(
+                    "SELECT s.number FROM seasons s JOIN topics t ON t.id = s.topic_id WHERE t.slug = %s "
+                    "AND s.starts_at <= now() AND (s.ends_at IS NULL OR s.ends_at > now()) "
+                    "ORDER BY s.starts_at DESC LIMIT 1", (topic,)).fetchone()
+        except Exception:  # sin temporada, el sello va sin ella
+            log.warning("No se pudo leer la temporada de un tema", exc_info=True)
+            return None
+        number = row["number"] if row is not None else None
+        self._seasons[topic] = (time.monotonic() + SEASON_KEPT, number)
+        return number
 
     def _own_request(self, member: dict | None, uuid: str) -> dict:
         """La solicitud, si la pidió esta wallet. A los demás no se les dice ni que existe."""

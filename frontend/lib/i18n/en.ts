@@ -513,6 +513,14 @@ export const EN: Textos = {
     aviso: "The explorer is public: it shows your address and every vote you've signed with it.",
     contar: "Check the count yourself",
     contarNota: "Every vote is a payment to this account, with a note saying who it's for.",
+    /** El arte que viaja en la nota de cada voto (docs/ARTE_DEL_VOTO.md). */
+    verArte: "See the art in this vote",
+    ocultarArte: "Hide the art",
+    leyendoArte: "Reading it from the ledger…",
+    sinArte: "This vote went out without art.",
+    arteFalla: "The ledger couldn't be read right now. Try again in a moment.",
+    arteDe: (nombre: string) => `The art written into your vote for ${nombre}`,
+    arteNota: "It travels inside the payment, in a second note. It never changes the count.",
   },
   red: {
     titulo: "The Galaxy",
