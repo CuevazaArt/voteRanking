@@ -152,14 +152,23 @@ async function cumple(p: Page, donde: string, contexto: string) {
     .filter((e) => e.getBoundingClientRect().right > w + 1).slice(0, 6).map((e) => `${e.tagName}.${e.className} ${Math.round(e.getBoundingClientRect().right)}`)] as const, ancho);
   assert.equal(mide, ancho, `${contexto} ensancha la página: ${culpables.join(", ")}`);
 }
+/** Los pasos de la hoja van uno bajo otro y a lo ancho: nada encima de nada. */
+async function acomodada(p: Page, contexto: string) {
+  const mal = await hoja(p).locator(".lectura-pasos > li").evaluateAll((pasos) => pasos.flatMap((li, i) => {
+    const hijos = [...li.children].map((e) => e.getBoundingClientRect());
+    const cabe = li.clientWidth - 42;
+    return [
+      ...hijos.slice(1).filter((r, n) => r.top < hijos[n].bottom - 1).map(() => `el paso ${i + 1} se encima`),
+      ...[...li.querySelectorAll(":scope > p, :scope > form")].filter((e) => e.scrollHeight > 60 && e.clientWidth < cabe * 0.8).map(() => `el paso ${i + 1} sale apretado`),
+    ];
+  }));
+  assert.deepEqual(mal, [], contexto);
+}
 const alCentro = (p: Page, cual: string) => p.locator(cual).first().evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 200));
 
 /** Va al explorador desde la hoja, y vuelve. */
 async function vaYVuelve(contexto: BrowserContext, pagina: Page) {
-  console.log("DIAG", await hoja(pagina).evaluate((d) => JSON.stringify({
-    vv: [visualViewport?.scale, visualViewport?.offsetTop, visualViewport?.offsetLeft, innerWidth, innerHeight], y: scrollY, sheet: [d.scrollTop, d.scrollHeight, d.clientHeight],
-    r: [...d.querySelectorAll(".sheet-body, .lectura-pasos > li, .lectura-pasos > li > *")].map((e) => { const q = e.getBoundingClientRect(); return `${e.tagName}.${e.className} ${[q.x, q.y, q.width, q.height].map(Math.round)}`; }),
-  })));
+  await acomodada(pagina, "la hoja antes de ir al explorador");
   const [otra] = await Promise.all([contexto.waitForEvent("page"), hoja(pagina).locator("a.button-link").click()]);
   await otra.close();
   await pagina.bringToFront();
@@ -241,6 +250,7 @@ test("al fallar no pierde nada, pero la pregunta descansa para todos sus votos",
     assert.ok(await pagina.evaluate(() => document.activeElement?.classList.contains("lectura-descansa")));
     await captura(pagina, "9-fallo-celular");
     await cumple(pagina, "dialog.sheet[open]", "la hoja con un fallo");
+    await acomodada(pagina, "la hoja con un fallo");
     await pagina.keyboard.press("Escape");
     await hoja(pagina).waitFor({ state: "detached" });
     // En otro voto tampoco se puede probar suerte, pero sí ir a leerlo.
@@ -303,6 +313,7 @@ test("cabe en un celular angosto en los seis idiomas", async () => {
       await vaYVuelve(contexto, pagina);
       await hoja(pagina).getByRole("radio", { name: "14198820" }).check();
       await cumple(pagina, "dialog.sheet[open]", `los tres números en ${idioma}`);
+      await acomodada(pagina, `los tres números en ${idioma}`);
       await hoja(pagina).locator("button[type=submit]").click();
       await hoja(pagina).locator(".lectura-hecha").waitFor();
       await cumple(pagina, "dialog.sheet[open]", `el acierto en ${idioma}`);

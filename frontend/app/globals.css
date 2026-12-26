@@ -1570,8 +1570,9 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .my-changes li[data-tipo="subio"] > span[aria-hidden] { color: var(--lima); }
 .my-changes li[data-tipo="bajo"] { border-left-color: var(--rosa); background: rgba(255, 95, 168, 0.1); }
 .my-changes li[data-tipo="bajo"] > span[aria-hidden] { color: var(--rosa); }
+/* Solo sus propias filas: las hojas que se abren desde un voto (compartir, leer) viven dentro y traen sus listas. */
 .my-candidates { list-style: none; margin: 0 0 10px; display: grid; gap: 8px; }
-.my-candidates li {
+.my-candidates > li {
   display: grid; align-items: center; gap: 2px 12px;
   grid-template-columns: 48px minmax(0, 1fr);
   grid-template-areas: "img name" "img place" "rival rival" "tools tools";
@@ -1588,7 +1589,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 @keyframes sube { from { opacity: 0; transform: translateY(10px) scale(0.98); } 60% { transform: translateY(-2px) scale(1.01); } }
 
 @media (forced-colors: active) {
-  .arena-race, .sheet-rival, .next-card, .talk-about, .my-candidates li, .my-changes li { border: 1px solid CanvasText; }
+  .arena-race, .sheet-rival, .next-card, .talk-about, .my-candidates > li, .my-changes li { border: 1px solid CanvasText; }
   .my-summary { background: none; color: CanvasText; }
   .next-card::after { color: LinkText; }
 }
