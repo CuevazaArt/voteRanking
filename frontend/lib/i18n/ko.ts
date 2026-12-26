@@ -459,7 +459,7 @@ export const KO: Textos = {
   compartir: {
     boton: "공유",
     titulo: "공유하기",
-    candidato: (nombre: string) => `${nombre} 공유하기`,
+    candidato: (nombre: string) => `${nombre} 공유`,
     cerrar: "닫기",
     menu: "다른 방법",
     menuImagen: "이미지와 함께 공유",

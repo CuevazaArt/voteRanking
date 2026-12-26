@@ -139,7 +139,7 @@ test("lee su voto: va al explorador, falla sin perder nada, acierta y la llave c
   const { contexto, pagina, mandados } = await visita();
   try {
     const pulpo = pagina.locator(".my-ranking").first();
-    const boton = pulpo.getByRole("button", { name: "Read it on the ledger: Octopus" });
+    const boton = pulpo.getByRole("button", { name: /^Read it on the ledger ?: Octopus$/ });
     await alCentro(pagina, ".my-candidates");
     await captura(pagina, "1-trove-celular");
     await cumple(pagina, "main", "Trove con votos por leer");
