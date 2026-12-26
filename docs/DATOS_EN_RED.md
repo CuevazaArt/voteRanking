@@ -42,7 +42,7 @@ El archivado está en la sección 7. Archivar no cambia el conteo: tras un reini
 
 | Transacción | Quién la firma | Lo que lleva |
 |---|---|---|
-| Voto, `voteRanking/v2` | El fan | Tema y candidato; si el arte está encendido, también su dibujo ([ARTE_DEL_VOTO.md](ARTE_DEL_VOTO.md)) |
+| Voto, `voteRanking/v2` | El fan | Tema y candidato; si están encendidos, también su dibujo ([ARTE_DEL_VOTO.md](ARTE_DEL_VOTO.md)) y el QR hacia la web ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) |
 | Apoyo, `voteRanking/apoyo/v0` ([APOYO.md](APOYO.md)) | El fan | Una nota vacía |
 | Huella de la lista final de una ronda, `voteRanking/lista/v2` ([FORO_Y_CICLO.md](FORO_Y_CICLO.md)) | Juan | La huella |
 
