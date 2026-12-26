@@ -58,6 +58,8 @@ Las reglas de arriba valen igual en ese camino (`lib/wallets/servidor.ts` usa la
 - El aviso inmediato de Xaman (el WebSocket) solo sirve para preguntar antes. Quién firmó y qué pasó lo dice nuestro servidor.
 - Al salir, lo que sigue abierto en Xaman se cancela **antes** de cerrar la sesión: después ya no se podría.
 
+- Quien vota y entra con una sola firma usa el apunte de cualquier voto (`vr-solicitud:voto`), con el número que abre la sesión y sin wallet, porque todavía no se sabe cuál es. Al firmarse pasa a ser de la wallet que firmó, y desde ahí es un voto como los demás: la regla de no pedir dos pagos es la misma. La pestaña nueva pregunta por él mientras viva, no solo unos segundos, porque al firmarla el voto ya salió.
+
 ## 5. Lo que falta verificar
 
 Con Xaman y un teléfono de verdad: que al firmar abra la página del tema (así lo dice su documentación), que acepte `expire` desde el navegador, que deje cancelar y consultar la solicitud con un comprobante nuevo, y cómo vuelve en iPhone. Las pruebas usan un Xaman de mentira.

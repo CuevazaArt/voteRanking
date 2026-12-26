@@ -6,7 +6,7 @@ Conectar la wallet abre la cuenta. Mirar, buscar y leer nunca la piden.
 
 ## 1. Lo que decidió Juan (21 de diciembre de 2026)
 
-1. **"Una sola firma".** La misma firma, sin pago, conecta la wallet y abre la sesión. Antes eran dos. Votar sigue pidiendo su propia firma de pago.
+1. **"Una sola firma".** La misma firma, sin pago, conecta la wallet y abre la sesión. Antes eran dos. Votar sigue pidiendo su propia firma de pago, menos el primer voto de quien todavía no ha entrado: desde el 25 de diciembre ("Sí, la firma única") esa firma vota y entra (sección 2).
 2. **"Xaman por ahora".** En la alpha, la firma la comprueba Xaman y nuestro servidor revisa el comprobante que emite. Que la compruebe nuestro servidor queda **para antes de la red principal**.
 3. **"Apodo y avatar"** en lugar de la dirección. La foto propia es opcional y está lista pero apagada: [IMAGENES.md](IMAGENES.md).
 4. **"13 y 18".** 13 años para tener cuenta y 18 para pagar, **sujeto a la revisión del abogado**.
@@ -25,7 +25,7 @@ Al conectar se abría un momento una página en blanco de Xaman. Juan pidió que
 3. La web pregunta cómo va. Cuando está firmada, el lector abre la sesión en esa misma respuesta.
 4. Los votos y los apoyos van igual. La web dice qué quiere ("un voto por mango en este tema") y **el servidor arma la transacción**: destino, nota, red y plazo.
 
-**Qué puede pedir el servidor, y nada más:** entrar; un pago a la cuenta del proyecto con la nota de un voto o de un apoyo; y la huella de una lista, si la pide el admin. Nunca puede firmar por nadie: eso solo pasa en la wallet.
+**Qué puede pedir el servidor, y nada más:** entrar; entrar y votar con la misma firma; un pago a la cuenta del proyecto con la nota de un voto o de un apoyo; y la huella de una lista, si la pide el admin. Nunca puede firmar por nadie: eso solo pasa en la wallet.
 
 | Riesgo | Qué lo frena |
 | --- | --- |
@@ -36,6 +36,32 @@ Al conectar se abría un momento una página en blanco de Xaman. Juan pidió que
 | Que un menor pague | El servidor no crea el pago si la cuenta no dijo tener 18 o más |
 
 **Lo que no se puede cerrar del todo:** alguien puede pedir entrar en su navegador y mandarle ese enlace a otra persona. Si ella lo aprueba, quien lo mandó entra a su cuenta: puede escribir en su nombre, no votar ni mover fondos. Es el riesgo de cualquier entrada con código QR. Lo reducen que la solicitud vence a los 5 minutos y que Xaman enseña de qué sitio es y dice que solo se apruebe si uno mismo acaba de tocar "Connect". Para el equipo pesa más, porque su sesión modera: **nadie del equipo debe aprobar una entrada que no pidió.**
+
+#### Votar y entrar con una sola firma (desde el 25 de diciembre de 2026)
+
+Un fan nuevo salía cuatro veces de una app a la otra en su primer voto: a Xaman para entrar, de vuelta, a Xaman para firmar el voto y de vuelta. Juan eligió ese día que sea **una sola firma**: el pago del voto sin precio también abre la cuenta. Quedan dos saltos, ir y volver.
+
+1. Sin haber entrado, la hoja del voto ofrece "Vote with Xaman". Al lado sigue "I already have an account", que entra primero, como antes.
+2. La hoja pregunta la edad ahí mismo, **antes** de abrir Xaman: después de firmar, el voto ya va en camino y no se puede deshacer.
+3. El servidor le pide a Xaman el pago del voto (`start_vote_sign_in`), por el mínimo de la red y sin decir de qué wallet es. Lo ata al número de un solo uso de ese navegador, igual que una entrada.
+4. La persona firma. Al saberlo, el servidor abre la sesión de la wallet que firmó, y el voto sigue por su número de pago como cualquier otro. "Vote confirmed!" sale solo cuando el lector ya lo contó.
+
+| Qué puede pasar | Qué se hace |
+| --- | --- |
+| Tiene menos de 13 | No se pide ninguna firma y no queda anotado. Ese navegador no ofrece abrir cuenta durante un día, igual que en la sección 6 |
+| Esa wallet ya tenía cuenta | Entra a la suya. Su edad y su idioma no cambian |
+| Esa wallet ya había votado en el tema | El pago entra, pero no cuenta como voto. La hoja lo dice, y ya dentro puede ver su voto o moverlo |
+| Es del equipo (modera) | Su voto va, pero **su sesión no se abre por aquí**: se le pide entrar aparte |
+| Xaman vuelve en otra pestaña | Esa entra, abre la hoja sola y sigue el voto. La que esperaba hace lo mismo |
+| Se firmó, pero la sesión no se pudo abrir | El voto sigue y se dice cómo va. La respuesta trae las dos cosas (`refused`) |
+| La firmó una wallet y en ese navegador entró otra | No se le da por suyo: el servidor dice quién la firmó, y a la otra persona se le pide su propia firma |
+| El sitio contesta algo que no se entiende (una página de error) | Se sigue preguntando. Soltarla dejaría un pago vivo que nadie sigue |
+
+**El rango de edad no se guarda hasta que hay cuenta.** Va dentro del sello de la solicitud (`_vote_entry`), que se calcula con el secreto y con el número del navegador. A Xaman solo le llega ese sello, que no dice nada, y el navegador tampoco se lo queda.
+
+**El riesgo, dicho claro.** Es el mismo del cuadro de arriba, con un matiz: un enlace para votar se comparte y se aprueba con menos cuidado que uno para entrar. Si alguien pide votar en su navegador, le manda ese enlace a otra persona y ella lo firma, el voto sale de la wallet de ella y la cuenta se abre en el navegador de quien lo mandó. Podría escribir en su nombre; no votar otra vez ni mover fondos. Lo reducen que vence a los 5 minutos, que sirve una vez, que dentro de Xaman se lee que **también se entra** y en qué sitio, y que con la cuenta del equipo no funciona. Las 280 letras de Xaman no alcanzan para nombres muy largos: se recortan los nombres, nunca la advertencia (`firma.vote_sign_in`).
+
+Se apaga con `VR_VOTAR_AL_ENTRAR=0` en Render, sin publicar nada: la web lo lee en `/me` (`vote_sign_in`) y vuelve sola a las dos firmas. Con un lector anterior, o sin el secreto, tampoco se ofrece.
 
 El servidor no guarda nada nuevo. El dato con que Xaman avisa al teléfono se queda en el navegador de cada quien (`vr-xaman`) y se borra al salir.
 
@@ -76,7 +102,7 @@ La **firma directa** (`auth.py`) sigue en pie para wallets que firman sin interm
 
 ## 4. La sesión
 
-- Dura 30 días (12 horas para el equipo). La cookie es del sitio y el código de la página no la puede leer.
+- Dura 30 días (12 horas para el equipo). A quien se nombra moderador se le cierran las sesiones que tenía como fan: entra otra vez, con la corta. La cookie es del sitio y el código de la página no la puede leer.
 - Con el camino directo, Xaman olvida la firma a las **24 horas**. La cuenta sigue abierta para leer y escribir, y la cabecera dice "Sign in again": para votar se firma una vez más. Cuando el servidor pide las firmas ese límite no existe: la wallet dura lo que la sesión.
 - **Salir** es uno solo: cierra la sesión y desconecta la wallet en ese navegador. Los votos se quedan.
 
@@ -100,6 +126,7 @@ avatarSvg(wallet)                        // para imágenes de compartir
 ## 6. La edad
 
 - Se pregunta una vez, al abrir la cuenta, con un campo vacío: "How old are you, in years?". Ningún texto dice qué respuesta deja pasar.
+- Quien vota y entra con una sola firma la contesta en la hoja del voto, antes de abrir Xaman, y la pregunta es la misma (`components/EdadParaVotar.tsx`). Si su cuenta ya tenía un rango, el nuevo no lo cambia. A esa persona no se le ofrecen los temas al entrar, para no interrumpir su voto: están en la hoja de su cuenta.
 - Se guarda **el rango** (13 a 17, o 18 o más), nunca la edad ni la fecha. Se puede corregir a los 30 días.
 - Con menos de 13 no hay cuenta. No se guarda la respuesta: se cierra la sesión y se borra la cuenta recién creada. Ese navegador no ofrece abrir otra durante un día.
 - Con 13 a 17 se vota gratis y se escribe, pero no se paga: ni votos pagados ni apoyos.
@@ -140,6 +167,7 @@ Sin la primera, o con un lector anterior, la web usa el método de dos firmas: n
 
 ## 9. Lo que falta verificar
 
+- **Votar y entrar con una sola firma, con Xaman de verdad**: que acepte el pago sin decir de qué wallet es, que `response.account` traiga la que firmó, que el texto se lea entero y cómo vuelve en iPhone. Sale de su documentación; las pruebas usan un Xaman de mentira.
 - **El camino del servidor con Xaman de verdad**, en un teléfono: que "Open Xaman" abra la app directo, que al firmar regrese a la página, que el aviso llegue al teléfono y que un voto cuente. Las pruebas usan un Xaman de mentira hecho con su documentación.
 - **Con Xaman de verdad**, en Testnet: que el comprobante traiga `state`, `client_id` y `network_type` como dice su documentación. Las pruebas usan llaves y un Xaman de mentira. Si falta algo, el lector lo escribe en su registro ("Comprobante de Xaman sin el dato…") y no deja entrar.
 - En el celular, la vuelta desde la app de Xaman a la página.
