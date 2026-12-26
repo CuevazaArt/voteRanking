@@ -39,6 +39,7 @@ import { emptyStatus, type VoteVerdict, type WalletStatus } from "./vote";
 import type { Respuesta } from "./veredicto";
 import { conIdioma } from "./traduccion";
 import { traerAlDia } from "./alDia";
+import { esArteDelVoto } from "./arteDelVoto";
 
 export type * from "./types";
 export { pretty } from "./explorer";
@@ -261,6 +262,20 @@ export async function fetchVoteVerdict(chain: string, txHash: string): Promise<R
     return data.found ? { veredicto: data as VoteVerdict } : { veredicto: null, leido: data.read_until };
   } catch {
     return nada;
+  }
+}
+
+/** El arte que lleva escrito un pago de voto (docs/ARTE_DEL_VOTO.md). Lo lee el lector de la
+ * cadena: el navegador no le pregunta a la red. `sin`: ese voto viajó sin arte. */
+export async function fetchVoteArt(chain: string, txHash: string): Promise<{ estado: "arte"; texto: string } | { estado: "sin" | "falla" }> {
+  if (!BASE) return { estado: "falla" };
+  try {
+    const res = await fetch(enElLector(`/votes/${part(chain)}/${part(txHash)}/art`), { signal: AbortSignal.timeout?.(15_000) });
+    if (!res.ok) return { estado: res.status === 404 ? "sin" : "falla" };
+    const data = (await res.json()) as { found?: boolean; text?: unknown };
+    return data.found && esArteDelVoto(data.text) ? { estado: "arte", texto: data.text } : { estado: "sin" };
+  } catch {
+    return { estado: "falla" };
   }
 }
 

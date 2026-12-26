@@ -514,6 +514,14 @@ export const DE: Textos = {
     aviso: "Der Explorer ist öffentlich: Er zeigt deine Adresse und alle Stimmen, die du damit signiert hast.",
     contar: "Zähl selbst nach",
     contarNota: "Jede Stimme ist eine Zahlung an dieses Konto, mit einer Notiz, für wen sie ist.",
+    /** El arte que viaja en la nota de cada voto (docs/ARTE_DEL_VOTO.md). */
+    verArte: "Die Kunst in dieser Stimme ansehen",
+    ocultarArte: "Kunst ausblenden",
+    leyendoArte: "Wird aus der Blockchain gelesen …",
+    sinArte: "Diese Stimme ging ohne Kunst hinaus.",
+    arteFalla: "Die Blockchain ließ sich gerade nicht lesen. Versuch es gleich noch einmal.",
+    arteDe: (nombre: string) => `Die Kunst, die in deiner Stimme für ${nombre} steht`,
+    arteNota: "Sie reist in der Zahlung mit, in einer zweiten Notiz. An der Zählung ändert sie nichts.",
   },
   red: {
     titulo: "Die Galaxie",

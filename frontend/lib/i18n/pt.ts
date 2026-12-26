@@ -496,6 +496,14 @@ export const PT: Textos = {
     aviso: "O explorador é público: mostra seu endereço e todos os votos que você assinou com ele.",
     contar: "Confira a contagem",
     contarNota: "Cada voto é um pagamento para esta conta, com uma nota que diz para quem é.",
+    /** El arte que viaja en la nota de cada voto (docs/ARTE_DEL_VOTO.md). */
+    verArte: "Veja a arte deste voto",
+    ocultarArte: "Ocultar a arte",
+    leyendoArte: "Lendo da blockchain…",
+    sinArte: "Este voto foi sem arte.",
+    arteFalla: "Não foi possível ler a blockchain agora. Tente de novo em instantes.",
+    arteDe: (nombre: string) => `A arte escrita no seu voto em ${nombre}`,
+    arteNota: "Ela viaja dentro do pagamento, em uma segunda nota. Não muda a contagem.",
   },
   red: {
     titulo: "A Galáxia",
