@@ -4,7 +4,7 @@ import { useTextos } from "./Idioma";
 import PiezaDeMision from "./PiezaDeMision";
 import Rico from "./Rico";
 
-/** Las trece piezas en fila, sobre sus repisas. */
+/** Las catorce piezas en fila, sobre sus repisas. */
 function Repisas({ piezas, nuevas = [], size = 72 }: { piezas: readonly Pieza[]; nuevas?: readonly string[]; size?: number }) {
   const t = useTextos().misiones;
   return (

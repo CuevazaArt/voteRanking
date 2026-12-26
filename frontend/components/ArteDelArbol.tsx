@@ -36,6 +36,8 @@ const EMBLEMAS: Record<Rama, string> = {
   community: "M4 5H15V13H9L6 16V13H4ZM11 15.5V17H16L18.5 19.5V17H20V9.5H17.5",
   // Una flecha que vuelve.
   return: "M19.5 12A7.5 7.5 0 1 1 16.8 6.2M17.5 2.5V6.8H13.2",
+  // Un libro abierto: el ledger.
+  ledger: "M12 6.5C9.5 4.6 6 4.4 3 5.5V18.5C6 17.4 9.5 17.6 12 19.5C14.5 17.6 18 17.4 21 18.5V5.5C18 4.4 14.5 4.6 12 6.5ZM12 6.5V19.5M15 9.5H18M15 13H18M6 9.5H9M6 13H9",
 };
 
 /** El emblema de una rama, de su color. */

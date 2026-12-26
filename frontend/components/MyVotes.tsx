@@ -5,6 +5,7 @@ import { fetchRanking, fetchTopicInfo, fetchTopics, fetchWalletVotes, type Topic
 import { displayName, pretty } from "@/lib/explorer";
 import { ago } from "@/lib/forum";
 import { abrirHoja, alCambiarElVoto } from "@/lib/hojaDeLaBarra";
+import { alLeerUnVoto } from "@/lib/lecturas";
 import {
   aDefender, cambios, conMiVoto, dondeVoto, foto, leerFoto, miTema, porUltimoVoto, temaDePractica, temporadaAbierta, votadosYPorVotar,
   votosVigentes,
@@ -22,11 +23,11 @@ import EnlacesDeXaman from "./EnlacesDeXaman";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
 import InvitacionAlJurado from "./InvitacionAlJurado";
+import LecturaDelVoto from "./LecturaDelVoto";
 import PorVotar from "./PorVotar";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
 import { FraseDeRivalidad } from "./Rivalidad";
-import VotoEnLaCadena from "./VotoEnLaCadena";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 import { rutaDeLaSala, rutaDelVoto } from "@/lib/rutas";
 
@@ -98,6 +99,7 @@ export default function MyVotes() {
     const otra = () => setPulso((n) => n + 1);
     return practice ? onPracticeChange(otra) : alCambiarElVoto(otra);
   }, [practice]);
+  useEffect(() => alLeerUnVoto(() => setPulso((n) => n + 1)), []);
   const de = `${account}/${chainId}/${idioma}`;
 
   useEffect(() => {
@@ -305,7 +307,7 @@ function Ranking({ r, movidos, cadena }: { r: MiTema; movidos: Cambio[]; cadena:
                   ? todos.compartir.textoSubio(nombreDe(c.candidate), c.lugar)
                   : todos.voto.hoja.compartir(nombreDe(c.candidate))}
               />
-              <VotoEnLaCadena cadena={cadena} tx={c.tx} de={nombreDe(c.candidate)} sinAviso />
+              <LecturaDelVoto cadena={cadena} tx={c.tx} porLeer={c.porLeer} leido={c.leido} nombre={nombreDe(c.candidate)} tema={r.title} />
             </span>
           </li>
         ))}

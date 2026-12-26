@@ -49,7 +49,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/PERMANENCIA.md](docs/PERMANENCIA.md) | What invites people to stay after voting: rivalry, next topic, Jury Room and each fan's Trove. |
 | [docs/ACCESO_RAPIDO.md](docs/ACCESO_RAPIDO.md) | The quick bar on every page: vote on the last thing you touched, answer in the Jury Room, and what to do after voting. |
 | [docs/ABRIR_AL_TOQUE.md](docs/ABRIR_AL_TOQUE.md) | Links that answer the tap at once, and the next topic made ready during the vote party. |
-| [docs/MISIONES.md](docs/MISIONES.md) | The collectible missions: thirteen pieces that grow with votes and the Jury Room, season seals and where to change the numbers. |
+| [docs/MISIONES.md](docs/MISIONES.md) | The collectible missions: fourteen pieces that grow with votes, the Jury Room and reading your own votes on the ledger, season seals and where to change the numbers. |
 | [docs/RANKING_DE_FANS.md](docs/RANKING_DE_FANS.md) | The Fan Ranking: optional for every fan, how points are earned without money, and how it protects hidden votes. |
 | [docs/INDICATIVOS.md](docs/INDICATIVOS.md) | The "Where voteRanking lives" strip: chain and wallet. |
 | [docs/SECRETOS.md](docs/SECRETOS.md) | Secrets in Bitwarden and how they reach Render and Vercel. |

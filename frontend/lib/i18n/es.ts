@@ -2780,11 +2780,11 @@ export const ES = {
   misiones: {
     titulo: "Misiones",
     enlace: "Misiones",
-    descripcion: "Trece piezas que empiezan como un boceto y crecen con tus votos y con lo que aportas en la Sala del jurado.",
-    entrada: "Trece piezas empiezan como un boceto y crecen con lo que haces aquí. Tu primer voto abre cuatro caminos.",
+    descripcion: "Catorce piezas que empiezan como un boceto y crecen con tus votos y con lo que aportas en la Sala del jurado.",
+    entrada: "Catorce piezas empiezan como un boceto y crecen con lo que haces aquí. Tu primer voto abre cinco caminos.",
     /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
     secreto: "En qué se convierte cada pieza es un secreto. Se descubre jugando.",
-    ramas: { root: "El comienzo", explore: "Explorar", back: "Apoyar a tus favoritos", community: "Hacer comunidad", return: "Volver" },
+    ramas: { root: "El comienzo", explore: "Explorar", back: "Apoyar a tus favoritos", community: "Hacer comunidad", return: "Volver", ledger: "Leer el ledger" },
     piezas: {
       evolve: { nombre: "Evolucionar", objeto: "El gatito", como: "Crece con cada voto que das." },
       arrive: { nombre: "Llegar", objeto: "La montaña", como: "Vota en temas donde no habías votado." },
@@ -2799,6 +2799,7 @@ export const ES = {
       design: { nombre: "Diseñar", objeto: "La mesa de dibujo", como: "Postula a un candidato y logra que lo aprueben." },
       fill: { nombre: "Llenar", objeto: "El barril", como: "Vuelve a votar o a conversar en semanas distintas." },
       cook: { nombre: "Cocinar", objeto: "La estufa", como: "Participa en la primera o la última semana de una temporada." },
+      read: { nombre: "Leer", objeto: "La llave", como: "Busca tus votos en el ledger y trae su número." },
     },
     pieza: {
       sinEmpezar: "Sin empezar",
@@ -2814,6 +2815,29 @@ export const ES = {
       nueva: "¡Creció!",
       crecioCon: "Creció con {topic}",
       sonar: (objeto: string) => `Tocar su tonada: ${minuscula(objeto)}`,
+    },
+    /** La prueba de lectura (components/LecturaDelVoto.tsx): ir a ver un voto suyo al explorador y traer su número. */
+    lectura: {
+      boton: "Leerlo en el ledger",
+      titulo: "Lee tu voto en el ledger",
+      entrada: (objeto: string) => `El XRP Ledger es el libro público donde está escrito tu voto. Ve a leerlo y trae su número: con cada voto que leas, ${minuscula(objeto)} da un paso.`,
+      abrir: "Abrir mi voto en el explorador",
+      /** Como lo nombra el explorador en cada idioma que tiene; en los que no, sale en inglés. */
+      busca: "Busca «Índice del Libro Contable» (en inglés, «Ledger Index»). Es el número de la página donde quedó escrito tu voto.",
+      campo: "Las últimas 4 cifras de ese número",
+      comprobar: "Comprobar",
+      comprobando: "Comprobando…",
+      faltan: "Escribe por lo menos las últimas 4 cifras.",
+      no: "Ese no es el número de este voto. Busca «Índice del Libro Contable» o «Ledger Index» y prueba otra vez. Fallar no cuesta nada.",
+      si: "¡Ese es!",
+      crecio: (objeto: string) => `${objeto} creció.`,
+      paso: (objeto: string) => `Un paso más para ${minuscula(objeto)}.`,
+      otraVez: "Este ya lo habías leído: no cuenta dos veces.",
+      volver: "Volver a mis votos",
+      misiones: "Ver mis misiones",
+      leido: "Leído el {fecha}",
+      guarda: "Guardamos cuáles de tus votos ya leíste, para que cada uno cuente una vez. Solo lo ves tú, y se borra con tu cuenta.",
+      irAVotos: "Leer uno de mis votos",
     },
     compartir: {
       boton: (objeto: string) => `Compartir: ${minuscula(objeto)}`,
@@ -2833,7 +2857,7 @@ export const ES = {
       sancionada: "Esta wallet fue expulsada por fingir ser muchas personas: sus misiones ya no cuentan.",
     },
     muestra: {
-      titulo: "Trece bocetos",
+      titulo: "Catorce bocetos",
       texto: "Todas las piezas empiezan así. Conecta tu wallet y descubre en qué se convierten las tuyas.",
     },
     reglas: {
@@ -2878,7 +2902,7 @@ export const ES = {
     cerca: (objeto: string, falta: string) => `${objeto}: ${falta}`,
     sello: (topic: string) => `Sello nuevo en tu estantería: ${topic}`,
     estanteria: "Ver tu estantería",
-    invita: "Trece piezas crecen con tus votos. Míralas en tu estantería.",
+    invita: "Catorce piezas crecen con tus votos. Míralas en tu estantería.",
     practica: "Los votos de práctica no hacen crecer piezas. Un voto de verdad, sí.",
     frase: {
       campo: (nombre: string) => `Dile algo a ${nombre}`,

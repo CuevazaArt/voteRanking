@@ -902,7 +902,7 @@ export const JA: Textos = {
     borrar: {
       boton: "アカウントを削除する",
       titulo: "アカウントを削除しますか？",
-      seVa: "ニックネーム、アバター、好きな分野、言語、リアクション、リボン、保存されたミッションの段階、ファンランキングの順位が削除され、すべての端末でログアウトします。",
+      seVa: "ニックネーム、アバター、好きな分野、言語、リアクション、リボン、保存されたミッションの記録、ファンランキングの順位が削除され、すべての端末でログアウトします。",
       imagenes: "写真と、投稿した画像も削除されます。",
       votos: "投票は残ります。XRP Ledgerに記録されているため、誰にも削除できません。ここで非表示にしていた場合は、非表示ではなくなります。",
       mensajes: "投稿とコメントは、ニックネームなしで、短縮したウォレットアドレスとともに残ります。残したくない場合は、アカウントを削除する前に取り下げてください。",
@@ -2683,11 +2683,11 @@ export const JA: Textos = {
   misiones: {
     titulo: "ミッション",
     enlace: "ミッション",
-    descripcion: "スケッチから始まる13の作品。あなたの投票と、審査員ルームでの参加で育っていきます。",
-    entrada: "13の作品はスケッチから始まり、ここでの行動で育ちます。最初の1票で4つの道が開きます。",
+    descripcion: "スケッチから始まる14の作品。あなたの投票と、審査員ルームでの参加で育っていきます。",
+    entrada: "14の作品はスケッチから始まり、ここでの行動で育ちます。最初の1票で5つの道が開きます。",
     /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
     secreto: "それぞれのピースが何になるかは秘密です。遊びながら見つけてください。",
-    ramas: { root: "はじまり", explore: "探検する", back: "推しを応援する", community: "仲間をつくる", return: "また来る" },
+    ramas: { root: "はじまり", explore: "探検する", back: "推しを応援する", community: "仲間をつくる", return: "また来る", ledger: "台帳を読む" },
     piezas: {
       evolve: { nombre: "進化する", objeto: "子猫", como: "投票するたびに育ちます。" },
       arrive: { nombre: "たどり着く", objeto: "山", como: "まだ投票したことのないテーマに投票しましょう。" },
@@ -2702,6 +2702,7 @@ export const JA: Textos = {
       design: { nombre: "設計する", objeto: "製図台", como: "候補を提案して、承認されましょう。" },
       fill: { nombre: "満たす", objeto: "たる", como: "別の週にまた来て、投票や会話をしましょう。" },
       cook: { nombre: "料理する", objeto: "コンロ", como: "シーズンの最初か最後の週に参加しましょう。" },
+      read: { nombre: "読む", objeto: "鍵", como: "台帳で自分の票を見つけて、その番号を持ち帰りましょう。" },
     },
     pieza: {
       sinEmpezar: "まだ始まっていません",
@@ -2717,6 +2718,28 @@ export const JA: Textos = {
       nueva: "育ちました！",
       crecioCon: "{topic} で育ちました",
       sonar: (objeto: string) => `${objeto}のメロディを聞く`,
+    },
+    /** La prueba de lectura (components/LecturaDelVoto.tsx): ir a ver un voto suyo al explorador y traer su número. */
+    lectura: {
+      boton: "台帳で読む",
+      titulo: "台帳で自分の票を読む",
+      entrada: (objeto: string) => `XRP Ledgerは、あなたの票が書かれている公開の台帳です。読みに行って、その番号を持ち帰りましょう。票を1つ読むたびに、${objeto}が1歩進みます。`,
+      abrir: "エクスプローラーで自分の票を開く",
+      busca: "「Ledgerインデックス」（英語では「Ledger Index」）を探してください。あなたの票が書かれたページの番号です。",
+      campo: "その番号の最後の4桁",
+      comprobar: "確かめる",
+      comprobando: "確認中…",
+      faltan: "最後の4桁以上を入力してください。",
+      no: "この票の番号ではありません。「Ledgerインデックス」または「Ledger Index」を探して、もう一度どうぞ。間違えても何も失いません。",
+      si: "正解です！",
+      crecio: (objeto: string) => `${objeto}が育ちました。`,
+      paso: (objeto: string) => `${objeto}がもう1歩進みました。`,
+      otraVez: "この票はもう読んでいます。2回は数えません。",
+      volver: "自分の票に戻る",
+      misiones: "ミッションを見る",
+      leido: "{fecha}に読みました",
+      guarda: "それぞれの票を1回だけ数えるために、どの票を読んだかを保存します。見られるのはあなただけで、アカウントを削除すると消えます。",
+      irAVotos: "自分の票を読む",
     },
     compartir: {
       boton: (objeto: string) => `シェア：${objeto}`,
@@ -2736,7 +2759,7 @@ export const JA: Textos = {
       sancionada: "このウォレットは、大勢を装ったため追放されました。ミッションは数えられません。",
     },
     muestra: {
-      titulo: "13枚のスケッチ",
+      titulo: "14枚のスケッチ",
       texto: "どのピースもここから始まります。ウォレットを接続して、あなたのピースが何になるか確かめてください。",
     },
     reglas: {
@@ -2781,7 +2804,7 @@ export const JA: Textos = {
     cerca: (objeto: string, falta: string) => `${objeto}：${falta}`,
     sello: (topic: string) => `棚に新しいスタンプ：${topic}`,
     estanteria: "自分の棚を見る",
-    invita: "13個のピースが投票で育ちます。自分の棚で見てみましょう。",
+    invita: "14個のピースが投票で育ちます。自分の棚で見てみましょう。",
     practica: "練習の投票ではピースは育ちません。本番の投票で育ちます。",
     frase: {
       campo: (nombre: string) => `${nombre}にひとこと`,

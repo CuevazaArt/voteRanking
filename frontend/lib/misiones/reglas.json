@@ -1,5 +1,5 @@
 {
-  "_nota": "Los números y las reglas de las misiones, todos aquí (docs/MISIONES.md). Son de partida, no medidos: se cambian sin tocar el código. El ritmo es del 24 de diciembre de 2026 (palabras de Juan: \"por lo menos unos 5 votos\" entre cada evolución): en las piezas que pueden sumar un paso con cada voto (evolve, arrive, climb, repair) van 5 pasos o más de una etapa a la siguiente; las que cuentan algo escaso se separan hasta donde alcanza el catálogo (docs/MISIONES.md, \"El ritmo\"). Cada pieza tiene su propio número de etapas (de 4 a 9, a propósito distinto en cada una): es el largo de su lista `stages`, y debe ser igual al de su camino en frontend/lib/misiones/arte/caminos.ts. La web usa una copia: frontend/lib/misiones/reglas.json (una prueba exige que sean iguales).",
+  "_nota": "Los números y las reglas de las misiones, todos aquí (docs/MISIONES.md). Son de partida, no medidos: se cambian sin tocar el código. El ritmo es del 24 de diciembre de 2026 (palabras de Juan: \"por lo menos unos 5 votos\" entre cada evolución): en las piezas que pueden sumar un paso con cada voto (evolve, arrive, climb, repair, read) van 5 pasos o más de una etapa a la siguiente; las que cuentan algo escaso se separan hasta donde alcanza el catálogo (docs/MISIONES.md, \"El ritmo\"). Cada pieza tiene su propio número de etapas (de 4 a 9, a propósito distinto en cada una): es el largo de su lista `stages`, y debe ser igual al de su camino en frontend/lib/misiones/arte/caminos.ts. La web usa una copia: frontend/lib/misiones/reglas.json (una prueba exige que sean iguales).",
   "steps_per_vote": 1,
   "steps_per_boost": 2,
   "steps_per_day": 10,
@@ -21,6 +21,7 @@
     {"id": "help",     "branch": "community", "after": "distill", "stages": [1, 2, 4, 6, 8, 10, 12], "boost": false},
     {"id": "design",   "branch": "community", "after": "help",    "stages": [1, 2, 4, 8], "boost": false},
     {"id": "fill",     "branch": "return",    "after": "evolve",  "stages": [1, 2, 4, 5, 6, 7, 8, 10], "boost": false},
-    {"id": "cook",     "branch": "return",    "after": "fill",    "stages": [1, 2, 4, 6, 10], "boost": false}
+    {"id": "cook",     "branch": "return",    "after": "fill",    "stages": [1, 2, 4, 6, 10], "boost": false},
+    {"id": "read",     "branch": "ledger",    "after": "evolve",  "stages": [1, 6, 11, 17, 23, 30], "boost": false}
   ]
 }

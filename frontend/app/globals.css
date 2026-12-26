@@ -2259,7 +2259,7 @@ span.reaction { min-height: 32px; }
 .mision-etapas input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .mision-etapas label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
 
-/* El árbol: la raíz arriba y cuatro ramas que bajan de ella. */
+/* El árbol: la raíz arriba y cinco ramas que bajan de ella. */
 .arbol { --rama: var(--jacaranda); margin: 24px 0; }
 .arbol ol { list-style: none; margin: 0; padding: 0; }
 .arbol h2 { font-size: 1.25rem; margin: 0 0 12px; }
@@ -2274,6 +2274,7 @@ span.reaction { min-height: 32px; }
 .arbol-ramas section[data-rama="back"] { --rama: var(--rosa); }
 .arbol-ramas section[data-rama="community"] { --rama: var(--jacaranda); }
 .arbol-ramas section[data-rama="return"] { --rama: var(--lima); }
+.arbol-ramas section[data-rama="ledger"] { --rama: #58b8ff; } /* el azul del arte de las piezas (AGUA) */
 .arbol-ramas h2 { border-top: 4px solid var(--rama); padding-top: 10px; }
 .mision {
   position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 4px 14px; align-items: start;
@@ -2302,7 +2303,38 @@ span.reaction { min-height: 32px; }
 .mision-barra::-webkit-progress-value { background: var(--rama); border-radius: 6px; transition: width 0.6s var(--ease); }
 .mision-barra::-moz-progress-bar { background: var(--rama); border-radius: 6px; }
 .arbol-raiz .mision-barra { --rama: var(--cempasuchil); }
-@media (min-width: 760px) { .arbol-ramas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 760px) {
+  .arbol-ramas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* La quinta va sola en su renglón: al centro y del ancho de las demás. */
+  .arbol-ramas section[data-rama="ledger"] { grid-column: 1 / -1; justify-self: center; width: calc(50% - 9px); }
+}
+
+/* La prueba de lectura: el botón en cada voto de Trove y su hoja (components/LecturaDelVoto.tsx). */
+.leer-voto { gap: 8px; }
+.leer-voto svg, .voto-leido svg { flex: none; color: var(--cempasuchil); }
+.voto-leido { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--muted); font-size: 0.92rem; }
+.voto-leido:focus { outline: none; }
+.lectura-pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; display: grid; gap: 14px; }
+.lectura-pasos > li { position: relative; display: grid; gap: 6px; justify-items: start; padding-left: 42px; min-height: 30px; counter-increment: paso; }
+.lectura-pasos > li::before {
+  content: counter(paso); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 30px; height: 30px;
+  border-radius: 50%; border: 2px solid var(--cempasuchil); font-family: var(--font-titulo); font-weight: 800; line-height: 1;
+}
+.lectura-pasos form { display: grid; gap: 6px; width: 100%; }
+.lectura-pasos label { font-weight: 600; }
+.lectura-campo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.lectura-campo input {
+  flex: 1 1 8rem; min-width: 0; max-width: 14rem; min-height: 48px; padding: 10px 12px; font: inherit; font-size: 1.3rem; font-weight: 700;
+  letter-spacing: 0.12em; font-variant-numeric: tabular-nums; color: var(--text); background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--line-campo); border-radius: 10px;
+}
+.lectura-campo input[aria-invalid="true"] { border-color: var(--rosa); border-width: 2px; }
+.lectura-vacia:empty { display: none; }
+.lectura-hecha { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.lectura-hecha:focus { outline: none; }
+.lectura-hecha[data-crecio] .mision-dibujo { animation: mision-brinco 0.9s var(--ease) 2; }
+.lectura-si { font-size: 1.15rem; }
+.lectura-hecha .sheet-actions { justify-content: center; }
 
 /* Los sellos: uno por temporada y uno por ranking. */
 .sellos-temporada { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 14px; }

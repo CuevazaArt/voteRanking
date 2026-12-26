@@ -44,6 +44,10 @@ export type MiCandidato = {
   rivalidad: Rivalidad | null;
   /** El pago de mi voto vigente más reciente aquí (lib/explorador.ts). */
   tx?: string;
+  /** El pago de un voto mío aquí que me falta leer en el ledger; null, ninguno (components/LecturaDelVoto.tsx). */
+  porLeer?: string | null;
+  /** Cuándo leí el último. */
+  leido?: string | null;
 };
 
 export type MiTema = {
@@ -75,7 +79,7 @@ export function miTema(r: WalletTopic, ahora: number): MiTema {
     return [{
       candidate: v.candidate, name: fila.name, mios: v.votes, gratis: v.free,
       lugar: fila.rank, empatado: fila.tied, total: fila.votes, rivalidad: rivalidad(filas, v.candidate),
-      tx: v.last_tx,
+      tx: v.last_tx, porLeer: v.unread_tx, leido: v.read_at,
     }];
   });
   candidatos.sort((a, b) => a.lugar - b.lugar || b.mios - a.mios || a.candidate.localeCompare(b.candidate));

@@ -28,4 +28,5 @@ export const CAMINOS: Record<string, readonly number[]> = {
   design: [1, 3, 4, 5],
   fill: [1, 1.5, 2, 3, 3.5, 4, 4.5, 5],
   cook: [1, 1.5, 3, 4, 5],
+  read: [1, 2, 3, 3.5, 4, 5],
 };

@@ -42,7 +42,7 @@ def misiones(pool, forum):  # noqa: F811
 def test_the_rules_make_sense():
     pieces = RULES["pieces"]
     seen = {}
-    assert len(pieces) == 13 and pieces[0]["after"] is None
+    assert len(pieces) == 14 and pieces[0]["after"] is None
     for p in pieces:
         assert 4 <= len(p["stages"]) <= MAX_STAGES and p["stages"][0] >= 1
         assert p["stages"] == sorted(set(p["stages"])), p["id"]
@@ -52,14 +52,14 @@ def test_the_rules_make_sense():
         seen[p["id"]] = p["branch"]
     # Cada pieza crece a su manera: no todas tienen las mismas etapas (22 dic 2026: "debe ser misterioso").
     assert len({len(p["stages"]) for p in pieces}) >= 5
-    # Cuatro ramas que se abren a la vez, y el Ribbon todavía no existe.
-    assert len([p for p in pieces if p["after"] == "evolve"]) == 4
+    # Cinco ramas que se abren a la vez, y el Ribbon todavía no existe.
+    assert len([p for p in pieces if p["after"] == "evolve"]) == 5
     assert [p["id"] for p in pieces if p.get("soon")] == ["sculpt"]
 
 
 # Las piezas que pueden sumar un paso con cada voto, y las etapas que tenían antes
 # del 24 de diciembre de 2026, cuando cambiaban casi con cada uno.
-WITH_EVERY_VOTE = ("evolve", "arrive", "climb", "repair")
+WITH_EVERY_VOTE = ("evolve", "arrive", "climb", "repair", "read")
 BEFORE = {
     "evolve": [1, 3, 5, 8, 11, 15, 20, 25, 30], "arrive": [1, 5, 12, 18, 25, 32, 40],
     "complete": [1, 2, 3, 4, 6, 8], "open": [1, 3, 6, 10],
@@ -142,14 +142,14 @@ def test_every_voting_piece_can_be_finished_without_paying(fundadores, misiones)
     assert len(shelf["stamps"]) == len(topics)
 
 
-def test_a_vote_opens_the_four_branches(store, magos, misiones):
+def test_a_vote_opens_every_branch(store, magos, misiones):
     before = by_piece(misiones(ME, "2026-07-01 09:00"))
     assert before["evolve"]["state"] == "open" and before["evolve"]["next"] == {"stage": 1, "at": 1, "missing": 1}
     assert before["arrive"]["state"] == "locked" and before["arrive"]["next"] is None
     store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00")], None)
     after = misiones(ME, "2026-07-02 11:00")
     pieces = by_piece(after)
-    assert {k for k, p in pieces.items() if p["state"] == "open"} == {"evolve", "arrive", "climb", "distill", "fill"}
+    assert {k for k, p in pieces.items() if p["state"] == "open"} == {"evolve", "arrive", "climb", "distill", "fill", "read"}
     assert pieces["evolve"]["next"] == {"stage": 2, "at": 6, "missing": 5}
     # Subió por encima de merlin, que iba primero sin votos: la escalera ya cuenta uno.
     assert pieces["climb"]["steps"] == 1
@@ -319,7 +319,7 @@ def test_only_the_owner_sees_the_shelf(store, magos, forum):  # noqa: F811
     assert mine["stamps"][0]["candidate"] == "gandalf"
     # Las reglas son de todos y no dicen nada de nadie.
     rules = client.get("/missions?v=2").json()
-    assert len(rules["pieces"]) == 13 and "_nota" not in rules
+    assert len(rules["pieces"]) == 14 and "_nota" not in rules
 
 
 def test_a_banned_wallet_loses_its_missions(store, magos, forum):  # noqa: F811

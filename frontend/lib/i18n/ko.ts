@@ -910,7 +910,7 @@ export const KO: Textos = {
     borrar: {
       boton: "계정 삭제",
       titulo: "계정을 삭제할까요?",
-      seVa: "닉네임, 아바타, 관심사, 언어, 반응, 리본, 저장된 미션 단계, 팬 랭킹의 자리가 삭제되고 모든 기기에서 로그아웃돼요.",
+      seVa: "닉네임, 아바타, 관심사, 언어, 반응, 리본, 저장된 미션 기록, 팬 랭킹의 자리가 삭제되고 모든 기기에서 로그아웃돼요.",
       imagenes: "사진과 올린 이미지도 삭제돼요.",
       votos: "표는 남아요. XRP Ledger에 기록돼 있어서 아무도 지울 수 없어요. 여기서 숨겨 두었다면 더 이상 숨겨지지 않아요.",
       mensajes: "글과 댓글은 닉네임 없이 줄인 지갑 주소와 함께 남아요. 남기고 싶지 않다면 계정을 삭제하기 전에 내려 주세요.",
@@ -2696,11 +2696,11 @@ export const KO: Textos = {
   misiones: {
     titulo: "미션",
     enlace: "미션",
-    descripcion: "스케치로 시작하는 열세 개의 작품이에요. 내 투표와 심사위원실에서의 참여로 자라나요.",
-    entrada: "열세 개의 작품이 스케치로 시작해 여기서 하는 활동으로 자라요. 첫 투표가 네 갈래 길을 열어요.",
+    descripcion: "스케치로 시작하는 열네 개의 작품이에요. 내 투표와 심사위원실에서의 참여로 자라나요.",
+    entrada: "열네 개의 작품이 스케치로 시작해 여기서 하는 활동으로 자라요. 첫 투표가 다섯 갈래 길을 열어요.",
     /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
     secreto: "조각이 무엇이 되는지는 비밀이에요. 직접 해 보며 알아보세요.",
-    ramas: { root: "시작", explore: "탐험하기", back: "최애 응원하기", community: "함께 만들기", return: "다시 오기" },
+    ramas: { root: "시작", explore: "탐험하기", back: "최애 응원하기", community: "함께 만들기", return: "다시 오기", ledger: "원장 읽기" },
     piezas: {
       evolve: { nombre: "진화하기", objeto: "아기 고양이", como: "투표할 때마다 자라요." },
       arrive: { nombre: "도착하기", objeto: "산", como: "아직 투표하지 않은 주제에 투표해 보세요." },
@@ -2715,6 +2715,7 @@ export const KO: Textos = {
       design: { nombre: "설계하기", objeto: "제도판", como: "후보를 제안하고 승인을 받아 보세요." },
       fill: { nombre: "채우기", objeto: "나무통", como: "다른 주에 다시 와서 투표하거나 이야기해 보세요." },
       cook: { nombre: "요리하기", objeto: "가스레인지", como: "시즌의 첫 주나 마지막 주에 참여해 보세요." },
+      read: { nombre: "읽기", objeto: "열쇠", como: "원장에서 내 표를 찾아 그 번호를 가져와 보세요." },
     },
     pieza: {
       sinEmpezar: "아직 시작 전",
@@ -2730,6 +2731,28 @@ export const KO: Textos = {
       nueva: "자랐어요!",
       crecioCon: "{topic} 덕분에 자랐어요",
       sonar: (objeto: string) => `${objeto}의 멜로디 듣기`,
+    },
+    /** La prueba de lectura (components/LecturaDelVoto.tsx): ir a ver un voto suyo al explorador y traer su número. */
+    lectura: {
+      boton: "원장에서 읽기",
+      titulo: "원장에서 내 표 읽기",
+      entrada: (objeto: string) => `XRP Ledger는 내 표가 적혀 있는 공개 장부예요. 가서 읽고 그 번호를 가져오세요. 표를 하나 읽을 때마다 ${objeto}의 걸음이 하나 늘어요.`,
+      abrir: "탐색기에서 내 표 열기",
+      busca: "‘원장 인덱스’(영어로는 ‘Ledger Index’)를 찾아보세요. 내 표가 적힌 페이지의 번호예요.",
+      campo: "그 번호의 마지막 4자리",
+      comprobar: "확인하기",
+      comprobando: "확인하는 중…",
+      faltan: "마지막 4자리 이상을 입력해 주세요.",
+      no: "이 표의 번호가 아니에요. ‘원장 인덱스’나 ‘Ledger Index’를 찾아 다시 해 보세요. 틀려도 잃는 건 없어요.",
+      si: "맞아요!",
+      crecio: (objeto: string) => `자란 작품: ${objeto}`,
+      paso: (objeto: string) => `한 걸음 더: ${objeto}`,
+      otraVez: "이미 읽은 표예요. 두 번 세지는 않아요.",
+      volver: "내 표로 돌아가기",
+      misiones: "내 미션 보기",
+      leido: "{fecha}에 읽음",
+      guarda: "표마다 한 번만 세려고 어떤 표를 읽었는지 저장해요. 나만 볼 수 있고, 계정을 삭제하면 함께 지워져요.",
+      irAVotos: "내 표 하나 읽기",
     },
     compartir: {
       boton: (objeto: string) => `공유: ${objeto}`,
@@ -2749,7 +2772,7 @@ export const KO: Textos = {
       sancionada: "여러 사람인 척해서 추방된 지갑이에요. 이 지갑의 미션은 더 이상 세지 않아요.",
     },
     muestra: {
-      titulo: "열세 장의 스케치",
+      titulo: "열네 장의 스케치",
       texto: "모든 조각은 이렇게 시작해요. 지갑을 연결하고 내 조각이 무엇이 되는지 알아보세요.",
     },
     reglas: {
@@ -2794,7 +2817,7 @@ export const KO: Textos = {
     cerca: (objeto: string, falta: string) => `${objeto}: ${falta}`,
     sello: (topic: string) => `선반에 새 스탬프: ${topic}`,
     estanteria: "내 선반 보기",
-    invita: "13개의 조각이 투표와 함께 자랍니다. 내 선반에서 확인하세요.",
+    invita: "14개의 조각이 투표와 함께 자랍니다. 내 선반에서 확인하세요.",
     practica: "연습 투표로는 조각이 자라지 않아요. 실제 투표로 자랍니다.",
     frase: {
       campo: (nombre: string) => `${nombre}에게 한마디`,
