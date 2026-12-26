@@ -208,7 +208,9 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       await pagina.locator(".branch-group").first().waitFor();
       assert.equal(await pagina.locator(".branch-group").count(), 2);
       await pagina.locator("#m9 .reply-button").click();
-      await pagina.locator(".reply-form textarea").waitFor();
+      // El foco llega al campo un instante después que el campo. Si se sigue sin esperarlo, puede llegar mientras
+      // axe revisa, y en el celular eso esconde la barra de abajo a media revisión (app/barra.css).
+      await pagina.locator(".reply-form textarea:focus").waitFor();
       await pagina.locator("#m3 .reactions .link-button").click();
       assert.equal(await pagina.locator("#m3 .reaction-menu .reaction").count(), 4);
       await cumple(pagina, `el hilo (${nombre})`);
