@@ -45,7 +45,8 @@ from .quick_reports import QuickReports
 from .sanciones import Sanctions
 from .store import MY_VOTES_MAX, Store
 from .traduccion import Translations
-from .arte import VoteArt, read_art
+from .arte import VoteArt
+from .qr_del_voto import VoteQr, read_art_and_qr
 from .xaman import WalletRequests
 
 log = logging.getLogger(__name__)
@@ -388,7 +389,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                                     secret=settings.contact_key())
     if wallet_requests is None:
         wallet_requests = WalletRequests(forum, settings.xaman(), secret=settings.xaman_api_secret, translations=translations,
-                                         vote_sign_in=settings.vote_sign_in, art=VoteArt(settings.vote_art))
+                                         vote_sign_in=settings.vote_sign_in, art=VoteArt(settings.vote_art),
+                                         qr=VoteQr(settings.vote_qr))
     if measure is None:
         measure = Measure(store.pool, secret=settings.contact_key())
     if sanctions is None:
@@ -651,20 +653,22 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         return {"found": False} if read_until is None else {"found": False, "read_until": read_until}
 
     # El arte de un pago ya validado no cambia: se guarda en memoria, sin volver a leer la cadena.
-    art_seen: OrderedDict[str, str] = OrderedDict()
+    art_seen: OrderedDict[str, dict] = OrderedDict()
 
     @app.get("/votes/{chain}/{tx_hash}/art")
     def vote_art(chain: str, tx_hash: str) -> dict:
         """El arte que lleva escrito un pago de voto, leído de la cadena (arte.py).
 
         Solo de pagos que el lector ya contó o rechazó como votos: no lee para
-        cualquiera cualquier transacción. `found: false` si el pago no lleva arte."""
+        cualquiera cualquier transacción. `found: false` si el pago no lleva arte.
+        Con `qr`, el pago trae además nuestro QR hacia la web, en letras o en bits
+        (qr_del_voto.py); un QR que no es el nuestro no se devuelve."""
         key = tx_hash.upper().removeprefix("0X")
         if chain != forum.chain or not TX_HASH.fullmatch(tx_hash):
             return {"found": False}
         if key in art_seen:
             art_seen.move_to_end(key)
-            return {"found": True, "text": art_seen[key]}
+            return {"found": True, **art_seen[key]}
         if forum.fetch_tx is None or store.vote_verdict(tx_hash[:128], chain[:64]) is None:
             return {"found": False}
         try:
@@ -672,13 +676,13 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         except Exception:
             raise HTTPException(status_code=503, detail="The chain couldn't be read; try again in a moment") from None
         tx = result.get("tx_json") or result.get("tx") or result
-        text = read_art(tx.get("Memos")) if result.get("validated") else None
-        if text is None:
+        read = read_art_and_qr(tx.get("Memos")) if result.get("validated") else None
+        if read is None:
             return {"found": False}
-        art_seen[key] = text
+        art_seen[key] = read
         while len(art_seen) > ART_KEPT:
             art_seen.popitem(last=False)
-        return {"found": True, "text": text}
+        return {"found": True, **read}
 
     @app.get("/topics/{topic}/radar")
     def radar(topic: str, view: Literal["today", "alltime"] = "today",

@@ -16,7 +16,8 @@ export type VoteRequest = {
 // Cómo llega la solicitud de firma a la persona: un enlace que abre la
 // wallet (en el celular), un código QR (en la computadora) y si además se
 // mandó un aviso al teléfono.
-export type SignPrompt = { link: string; qr?: string; pushed: boolean };
+// `qrDelVoto`: con qué forma del QR hacia la web va este voto, si está en la prueba (docs/QR_DEL_VOTO.md).
+export type SignPrompt = { link: string; qr?: string; pushed: boolean; qrDelVoto?: "letters" | "bits" };
 
 /** A dónde va un voto. Queda apuntado con su solicitud para poder retomarla. */
 export type VoteTarget = { galaxy: string; topic: string; candidate: string; move: boolean };

@@ -40,6 +40,8 @@ Solo estos eventos (lista cerrada en `measure.py` y en la migración 0015):
 | `forum_post` | Al abrir un tema o responder en el foro |
 | `contact_sent` | Al enviar el formulario de contacto |
 
+En la prueba del QR dentro del voto ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)) no hay eventos nuevos: los eventos de voto llevan la forma del QR al final de su detalle (`free-letters`, `cancelled-bits`), `vote_open` con detalle `qr-letters` o `qr-bits` dice que la solicitud de firma quedó lista, y quien llega por el QR de un voto cuenta como una `page_view` de `/A` o `/B`.
+
 Con cada evento van: la ruta limpia (sin `?` ni `#`; las direcciones XRPL
 salen como `:wallet` y los hashes como `:tx`), el idioma del sitio y el grupo
 (`alpha` si llegó por la invitación, vacío si no). **Nunca** la dirección de la
