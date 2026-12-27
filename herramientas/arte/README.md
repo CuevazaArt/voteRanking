@@ -28,6 +28,14 @@ python herramientas/arte/arma_qr.py              # arma todas, las dos formas (u
 
 `qr.py` hace el QR y lo pasa a bits y a medios bloques; `arma_qr.py` arma cada pieza: en letras, un retrato chico junto al QR; en bits, el arte de siempre con el espacio que deja la nota del QR. Las pruebas del lector (`indexer/tests/test_qr_del_voto.py`) revisan que cada QR lleve a voteranking.app y que todo quepa.
 
+## El dibujo de gracias de los apoyos
+
+Es uno solo y está hecho a mano ([docs/APOYO.md](../../docs/APOYO.md)). Para cambiarlo, sin instalar nada:
+
+```
+python herramientas/arte/gracias.py nuevo.txt   # lo revisa y lo deja en el lector y en la web
+```
+
 ## Qué hace cada archivo
 
 | Archivo | Qué hace |
@@ -37,6 +45,7 @@ python herramientas/arte/arma_qr.py              # arma todas, las dos formas (u
 | `retrato.py`, `letras.py`, `base.py` | Las manchas de color, la forma de cada signo y el dibujo del SVG sin la hoja que lo enmarca. |
 | `a_mano.py` | Retratos hechos a mano, para dibujos de puro trazo fino: la Osa Mayor, con sus líneas escritas con las letras del nombre. |
 | `qr.py`, `arma_qr.py` | El QR hacia la web y las piezas de sus dos formas (arriba). |
+| `gracias.py` | Revisa el dibujo de gracias de los apoyos y lo copia a los dos lugares que lo usan (arriba). |
 | `marco.py` | Para quien no tiene dibujo propio: su nombre en letras grandes, cada una escrita con su propia letra, dentro de un marco con banderines y confeti. |
 
 ## Reglas que cuidan las piezas

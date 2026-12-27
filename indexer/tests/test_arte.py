@@ -194,8 +194,9 @@ def test_the_vote_request_carries_the_art_after_the_vote_note(forum, x, magos):
     moved = asked_tx(x, requests.create(ana, "vote", topic="most-powerful", candidate="merlin", move=True, amount=1, now=when))
     assert parse_memos(moved["Memos"]).move is True and read_art(moved["Memos"]).startswith(PIECE)
     assert len(asked_tx(x, requests.create(ana, "vote", topic="most-powerful", candidate="gandalf", amount=1))["Memos"]) == 1
-    # El apoyo no es un voto: no lleva arte.
-    assert len(asked_tx(x, requests.create(ana, "support", amount=2_000_000))["Memos"]) == 1
+    # El apoyo no es un voto: no lleva este arte, sino su dibujo de gracias (gracias.py).
+    support = asked_tx(x, requests.create(ana, "support", amount=2_000_000))["Memos"]
+    assert len(support) == 1 and read_art(support) is None
 
 
 def test_who_votes_and_signs_in_with_one_signature_gets_the_art_only_when_it_is_for_everyone(forum, x, magos):

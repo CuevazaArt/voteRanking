@@ -213,6 +213,9 @@ for (const [nombre, opciones] of [["computadora", ESCRITORIO], ["celular", CELUL
       await pagina.locator(".reply-form textarea:focus").waitFor();
       await pagina.locator("#m3 .reactions .link-button").click();
       assert.equal(await pagina.locator("#m3 .reaction-menu .reaction").count(), 4);
+      // Al salir del campo la barra de abajo vuelve, y sin movimiento cada elemento cambia un cuadro después que el que
+      // lo contiene (el `transition-duration` de globals.css): por un instante el botón se ve y su texto todavía no.
+      await pagina.waitForFunction(() => [...document.querySelectorAll(".barra, .barra *")].every((e) => getComputedStyle(e).visibility === "visible"));
       await cumple(pagina, `el hilo (${nombre})`);
       await cabe(pagina, `el hilo (${nombre})`);
     } finally {
