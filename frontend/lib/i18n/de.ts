@@ -522,6 +522,9 @@ export const DE: Textos = {
     arteFalla: "Die Blockchain ließ sich gerade nicht lesen. Versuch es gleich noch einmal.",
     arteDe: (nombre: string) => `Die Kunst, die in deiner Stimme für ${nombre} steht`,
     arteNota: "Sie reist in der Zahlung mit, in einer zweiten Notiz. An der Zählung ändert sie nichts.",
+    arteQrLetras: "Der QR-Code gehört zur Zeichnung: Er ist mit Blockzeichen geschrieben. Er führt zu voteRanking.app.",
+    arteQrBits: "Diese Stimme trägt außerdem einen QR-Code zu voteRanking.app, in einer dritten Notiz mit 56 Bytes. Hier wird er aus diesen Bytes gezeichnet.",
+    arteQrAlt: "QR-Code, der zu voteRanking.app führt",
   },
   red: {
     titulo: "Die Galaxie",
@@ -963,7 +966,7 @@ export const DE: Textos = {
     borrar: {
       boton: "Mein Konto löschen",
       titulo: "Dein Konto löschen?",
-      seVa: "Dein Spitzname, dein Avatar, deine Interessen, deine Sprache, deine Reaktionen, deine Bänder, die gespeicherten Stufen deiner Missionen und dein Platz im Fan-Ranking werden gelöscht, und du wirst auf allen Geräten abgemeldet.",
+      seVa: "Dein Spitzname, dein Avatar, deine Interessen, deine Sprache, deine Reaktionen, deine Bänder, der gespeicherte Stand deiner Missionen und dein Platz im Fan-Ranking werden gelöscht, und du wirst auf allen Geräten abgemeldet.",
       imagenes: "Dein Foto und die Bilder, die du veröffentlicht hast, werden auch gelöscht.",
       votos: "Deine Stimmen bleiben: Sie stehen auf dem XRP Ledger, und niemand kann sie löschen. Waren sie hier verborgen, sind sie es danach nicht mehr.",
       mensajes: "Deine Beiträge und Kommentare bleiben ohne deinen Spitznamen, neben deiner gekürzten Wallet-Adresse. Wenn du sie nicht dalassen willst, zieh sie zurück, bevor du dein Konto löschst.",
@@ -2790,11 +2793,11 @@ export const DE: Textos = {
   misiones: {
     titulo: "Missionen",
     enlace: "Missionen",
-    descripcion: "Dreizehn Stücke, die als Skizze beginnen und mit deinen Stimmen und deinen Beiträgen im Jury-Raum wachsen.",
-    entrada: "Dreizehn Stücke beginnen als Skizze und wachsen mit dem, was du hier tust. Deine erste Stimme öffnet vier Wege.",
+    descripcion: "Vierzehn Stücke, die als Skizze beginnen und mit deinen Stimmen und deinen Beiträgen im Jury-Raum wachsen.",
+    entrada: "Vierzehn Stücke beginnen als Skizze und wachsen mit dem, was du hier tust. Deine erste Stimme öffnet fünf Wege.",
     /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
     secreto: "Was aus jedem Stück wird, bleibt geheim. Du findest es beim Spielen heraus.",
-    ramas: { root: "Der Anfang", explore: "Entdecken", back: "Favoriten unterstützen", community: "Gemeinschaft aufbauen", return: "Wiederkommen" },
+    ramas: { root: "Der Anfang", explore: "Entdecken", back: "Favoriten unterstützen", community: "Gemeinschaft aufbauen", return: "Wiederkommen", ledger: "Das Ledger lesen" },
     piezas: {
       evolve: { nombre: "Entwickeln", objeto: "Das Kätzchen", como: "Wächst mit jeder Stimme, die du abgibst." },
       arrive: { nombre: "Ankommen", objeto: "Der Berg", como: "Stimm in Themen ab, in denen du noch nie abgestimmt hast." },
@@ -2809,6 +2812,7 @@ export const DE: Textos = {
       design: { nombre: "Entwerfen", objeto: "Der Zeichentisch", como: "Schlag einen Kandidaten vor, der angenommen wird." },
       fill: { nombre: "Füllen", objeto: "Das Fass", como: "Komm in verschiedenen Wochen wieder, um abzustimmen oder mitzureden." },
       cook: { nombre: "Kochen", objeto: "Der Herd", como: "Mach in der ersten oder letzten Woche einer Saison mit." },
+      read: { nombre: "Lesen", objeto: "Der Schlüssel", como: "Finde deine Stimmen im Ledger und bring ihre Nummer mit." },
     },
     pieza: {
       sinEmpezar: "Noch nicht begonnen",
@@ -2824,6 +2828,30 @@ export const DE: Textos = {
       nueva: "Gewachsen!",
       crecioCon: "Gewachsen mit {topic}",
       sonar: (objeto: string) => `Melodie abspielen: ${objeto}`,
+    },
+    /** La prueba de lectura (components/LecturaDelVoto.tsx): ir a ver un voto suyo al explorador y traer su número. */
+    lectura: {
+      boton: "Im Ledger lesen",
+      titulo: "Lies deine Stimme im Ledger",
+      entrada: (objeto: string) => `Das XRP Ledger ist das öffentliche Buch, in dem deine Stimme steht. Lies sie dort nach und bring ihre Nummer mit. Jede gelesene Stimme ist ein Schritt: ${objeto} wächst mit.`,
+      abrir: "Meine Stimme im Explorer öffnen",
+      busca: "Such nach „Ledger Index“ (der Explorer ist auf Englisch). Das ist die Nummer der Seite, auf der deine Stimme steht.",
+      primero: "Öffne zuerst deine Stimme. Wenn du zurückkommst, stehen hier drei Nummern zur Auswahl.",
+      elige: "Welche Nummer hast du gelesen?",
+      comprobar: "Prüfen",
+      reintentar: "Noch einmal versuchen",
+      comprobando: "Wird geprüft …",
+      no: (m: number) => `Das ist nicht die Nummer dieser Stimme. Dein Schlüssel behält alle seine Schritte. Damit sich Raten nicht lohnt, öffnet sich die Frage in ${minutos(m)} wieder.`,
+      descansa: (m: number) => `Nach einem Fehlversuch macht die Frage Pause. Sie öffnet sich in ${minutos(m)} wieder. Lies in der Zwischenzeit deine Stimme.`,
+      si: "Genau die!",
+      crecio: (objeto: string) => `${objeto} ist gewachsen.`,
+      paso: (objeto: string) => `Ein Schritt mehr: ${objeto}.`,
+      otraVez: "Diese hattest du schon gelesen, sie zählt nicht doppelt.",
+      volver: "Zurück zu meinen Stimmen",
+      misiones: "Meine Missionen ansehen",
+      leido: "Gelesen am {fecha}",
+      guarda: "Wir speichern, welche deiner Stimmen du gelesen hast, damit jede einmal zählt, und wann du zuletzt danebenlagst. Nur du siehst es, und es wird mit deinem Konto gelöscht.",
+      irAVotos: "Eine meiner Stimmen lesen",
     },
     compartir: {
       boton: (objeto: string) => `Teilen: ${objeto}`,
@@ -2843,7 +2871,7 @@ export const DE: Textos = {
       sancionada: "Diese Wallet wurde gesperrt, weil sie sich als viele Personen ausgab: Ihre Missionen zählen nicht mehr.",
     },
     muestra: {
-      titulo: "Dreizehn Skizzen",
+      titulo: "Vierzehn Skizzen",
       texto: "So beginnt jedes Stück. Verbinde deine Wallet und finde heraus, was aus deinen wird.",
     },
     reglas: {
@@ -2888,7 +2916,7 @@ export const DE: Textos = {
     cerca: (objeto: string, falta: string) => `${objeto}: ${falta}`,
     sello: (topic: string) => `Neuer Stempel in deinem Regal: ${topic}`,
     estanteria: "Dein Regal ansehen",
-    invita: "Dreizehn Stücke wachsen mit deinen Stimmen. Sieh sie dir in deinem Regal an.",
+    invita: "Vierzehn Stücke wachsen mit deinen Stimmen. Sieh sie dir in deinem Regal an.",
     practica: "Übungsstimmen lassen keine Stücke wachsen. Eine echte Stimme schon.",
     frase: {
       campo: (nombre: string) => `Sag ${nombre} etwas`,

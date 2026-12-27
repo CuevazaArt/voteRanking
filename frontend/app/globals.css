@@ -1152,6 +1152,21 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .arte-del-voto .arte-sello { color: var(--muted); }
 .arte-figura .note { margin: 6px 0 0; }
 @media (forced-colors: active) { .arte-del-voto span { color: CanvasText; } }
+/* El QR hacia la web que lleva el voto en la prueba (docs/QR_DEL_VOTO.md): cuadritos del color de la
+   tinta sobre fondo cempasúchil. Esos dos colores no cambian con el tema ni con el modo de alto
+   contraste: un QR solo se lee cuando lo claro es el fondo. */
+.arte-qr { display: block; forced-color-adjust: none; }
+.arte-qr-fondo { fill: #ffb52e; }
+.arte-qr-tinta { fill: #1a1430; }
+/* En letras: el QR ocupa el lugar exacto de sus letras, a la derecha del retrato. Con su aire de la
+   derecha el renglón mide 39 letras, así que la letra se mide para 39. */
+.arte-figura[data-qr="letters"] .arte-del-voto { font-size: clamp(6px, calc((100cqi - 20px) / 24.4), 15px); }
+.arte-del-voto { --renglon: 1.05em; }   /* el alto de un renglón: el mismo de `font` arriba */
+.arte-qr-bloque { display: flex; align-items: flex-start; }
+.arte-qr-lado { white-space: pre; }
+.arte-qr-en-letras { flex: none; }
+/* En bits: el QR va aparte, debajo del dibujo, de un tamaño que una cámara lea a un brazo de distancia. */
+.arte-qr-aparte { width: min(100%, 174px); height: auto; aspect-ratio: 1; margin-top: 8px; border-radius: 10px; }
 .check-count { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .xaman-enlaces ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 18px; }
 
@@ -1570,8 +1585,9 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 .my-changes li[data-tipo="subio"] > span[aria-hidden] { color: var(--lima); }
 .my-changes li[data-tipo="bajo"] { border-left-color: var(--rosa); background: rgba(255, 95, 168, 0.1); }
 .my-changes li[data-tipo="bajo"] > span[aria-hidden] { color: var(--rosa); }
+/* Solo sus propias filas: las hojas que se abren desde un voto (compartir, leer) viven dentro y traen sus listas. */
 .my-candidates { list-style: none; margin: 0 0 10px; display: grid; gap: 8px; }
-.my-candidates li {
+.my-candidates > li {
   display: grid; align-items: center; gap: 2px 12px;
   grid-template-columns: 48px minmax(0, 1fr);
   grid-template-areas: "img name" "img place" "rival rival" "tools tools";
@@ -1588,7 +1604,7 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
 @keyframes sube { from { opacity: 0; transform: translateY(10px) scale(0.98); } 60% { transform: translateY(-2px) scale(1.01); } }
 
 @media (forced-colors: active) {
-  .arena-race, .sheet-rival, .next-card, .talk-about, .my-candidates li, .my-changes li { border: 1px solid CanvasText; }
+  .arena-race, .sheet-rival, .next-card, .talk-about, .my-candidates > li, .my-changes li { border: 1px solid CanvasText; }
   .my-summary { background: none; color: CanvasText; }
   .next-card::after { color: LinkText; }
 }
@@ -2280,7 +2296,7 @@ span.reaction { min-height: 32px; }
 .mision-etapas input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .mision-etapas label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
 
-/* El árbol: la raíz arriba y cuatro ramas que bajan de ella. */
+/* El árbol: la raíz arriba y cinco ramas que bajan de ella. */
 .arbol { --rama: var(--jacaranda); margin: 24px 0; }
 .arbol ol { list-style: none; margin: 0; padding: 0; }
 .arbol h2 { font-size: 1.25rem; margin: 0 0 12px; }
@@ -2295,6 +2311,7 @@ span.reaction { min-height: 32px; }
 .arbol-ramas section[data-rama="back"] { --rama: var(--rosa); }
 .arbol-ramas section[data-rama="community"] { --rama: var(--jacaranda); }
 .arbol-ramas section[data-rama="return"] { --rama: var(--lima); }
+.arbol-ramas section[data-rama="ledger"] { --rama: #58b8ff; } /* el azul del arte de las piezas (AGUA) */
 .arbol-ramas h2 { border-top: 4px solid var(--rama); padding-top: 10px; }
 .mision {
   position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 4px 14px; align-items: start;
@@ -2323,7 +2340,41 @@ span.reaction { min-height: 32px; }
 .mision-barra::-webkit-progress-value { background: var(--rama); border-radius: 6px; transition: width 0.6s var(--ease); }
 .mision-barra::-moz-progress-bar { background: var(--rama); border-radius: 6px; }
 .arbol-raiz .mision-barra { --rama: var(--cempasuchil); }
-@media (min-width: 760px) { .arbol-ramas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 760px) {
+  .arbol-ramas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* La quinta va sola en su renglón: al centro y del ancho de las demás. */
+  .arbol-ramas section[data-rama="ledger"] { grid-column: 1 / -1; justify-self: center; width: calc(50% - 9px); }
+}
+
+/* La prueba de lectura: el botón en cada voto de Trove y su hoja (components/LecturaDelVoto.tsx). */
+.leer-voto { gap: 8px; }
+.leer-voto svg, .voto-leido svg { flex: none; color: var(--cempasuchil); }
+.voto-leido { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--muted); font-size: 0.92rem; }
+.voto-leido:focus { outline: none; }
+.lectura-pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; display: grid; gap: 14px; }
+.lectura-pasos > li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; justify-items: start; padding-left: 42px; min-height: 30px; counter-increment: paso; }
+.lectura-pasos > li::before {
+  content: counter(paso); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 30px; height: 30px;
+  border-radius: 50%; border: 2px solid var(--cempasuchil); font-family: var(--font-titulo); font-weight: 800; line-height: 1;
+}
+.lectura-pasos form { display: grid; justify-items: start; gap: 12px; width: 100%; }
+.lectura-opciones { width: 100%; margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
+.lectura-opciones legend { padding: 0 0 8px; font-weight: 600; }
+.lectura-opciones label {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; cursor: pointer; background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--line-campo); border-radius: 12px; font-size: 1.25rem; font-weight: 700; letter-spacing: 0.06em; font-variant-numeric: tabular-nums;
+}
+.lectura-opciones label:has(:checked) { border-color: var(--cempasuchil); box-shadow: inset 0 0 0 1px var(--cempasuchil); }
+.lectura-opciones label:focus-within { outline: 3px solid var(--cempasuchil); outline-offset: 2px; }
+.lectura-opciones input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--cempasuchil); }
+.lectura-descansa { padding-left: 12px; border-left: 4px solid var(--cempasuchil); }
+.lectura-descansa:focus { outline: none; }
+.lectura-vacia:empty { display: none; }
+.lectura-hecha { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.lectura-hecha:focus { outline: none; }
+.lectura-hecha[data-crecio] .mision-dibujo { animation: mision-brinco 0.9s var(--ease) 2; }
+.lectura-si { font-size: 1.15rem; }
+.lectura-hecha .sheet-actions { justify-content: center; }
 
 /* Los sellos: uno por temporada y uno por ranking. */
 .sellos-temporada { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 14px; }

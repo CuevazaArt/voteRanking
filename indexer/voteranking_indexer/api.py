@@ -17,7 +17,7 @@ from datetime import datetime
 from typing import Annotated, Callable, Literal
 
 import psycopg.errors
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
@@ -46,7 +46,8 @@ from .quick_reports import QuickReports
 from .sanciones import Sanctions
 from .store import MY_VOTES_MAX, Store
 from .traduccion import Translations
-from .arte import VoteArt, read_art
+from .arte import VoteArt
+from .qr_del_voto import VoteQr, read_art_and_qr
 from .xaman import WalletRequests
 
 log = logging.getLogger(__name__)
@@ -60,6 +61,7 @@ ART_KEPT = 2000
 # parar para que cada lectura llegara a la base (hallazgo A3).
 QUIET_WRITES = ("/jury-room/measure", "/jury-room/contact", "/jury-room/quick-reports", "/jury-room/moderation/signals", "/jury-room/proposal-checks",
                 "/jury-room/sign-in/wallet", "/jury-room/sign-in/vote", "/jury-room/wallet-requests",  # pedir una firma no cuenta ningún voto ni ninguna entrada
+                "/jury-room/account/ledger-reads",  # qué votos leyó un fan solo lo ve él (missions.py)
                 "/jury-room/account/ribbons/")  # la cinta de un fan solo la ve él (cintas.py)
 
 
@@ -89,6 +91,12 @@ class NewPost(BaseModel):
     reply_to: int | None = None
     lang: str | None = Field(default=None, max_length=8)
     backs: str | None = Field(default=None, max_length=64)
+
+
+class LedgerRead(BaseModel):
+    tx: str = Field(max_length=128)
+    # El número de ledger que eligió.
+    ledger: int = Field(ge=1, le=2**53)
 
 
 class SignedOnce(BaseModel):
@@ -391,7 +399,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                                     secret=settings.contact_key())
     if wallet_requests is None:
         wallet_requests = WalletRequests(forum, settings.xaman(), secret=settings.xaman_api_secret, translations=translations,
-                                         vote_sign_in=settings.vote_sign_in, art=VoteArt(settings.vote_art))
+                                         vote_sign_in=settings.vote_sign_in, art=VoteArt(settings.vote_art),
+                                         qr=VoteQr(settings.vote_qr))
     if measure is None:
         measure = Measure(store.pool, secret=settings.contact_key())
     if sanctions is None:
@@ -666,20 +675,22 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         return {"found": False} if read_until is None else {"found": False, "read_until": read_until}
 
     # El arte de un pago ya validado no cambia: se guarda en memoria, sin volver a leer la cadena.
-    art_seen: OrderedDict[str, str] = OrderedDict()
+    art_seen: OrderedDict[str, dict] = OrderedDict()
 
     @app.get("/votes/{chain}/{tx_hash}/art")
     def vote_art(chain: str, tx_hash: str) -> dict:
         """El arte que lleva escrito un pago de voto, leído de la cadena (arte.py).
 
         Solo de pagos que el lector ya contó o rechazó como votos: no lee para
-        cualquiera cualquier transacción. `found: false` si el pago no lleva arte."""
+        cualquiera cualquier transacción. `found: false` si el pago no lleva arte.
+        Con `qr`, el pago trae además nuestro QR hacia la web, en letras o en bits
+        (qr_del_voto.py); un QR que no es el nuestro no se devuelve."""
         key = tx_hash.upper().removeprefix("0X")
         if chain != forum.chain or not TX_HASH.fullmatch(tx_hash):
             return {"found": False}
         if key in art_seen:
             art_seen.move_to_end(key)
-            return {"found": True, "text": art_seen[key]}
+            return {"found": True, **art_seen[key]}
         if forum.fetch_tx is None or store.vote_verdict(tx_hash[:128], chain[:64]) is None:
             return {"found": False}
         try:
@@ -687,13 +698,13 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         except Exception:
             raise HTTPException(status_code=503, detail="The chain couldn't be read; try again in a moment") from None
         tx = result.get("tx_json") or result.get("tx") or result
-        text = read_art(tx.get("Memos")) if result.get("validated") else None
-        if text is None:
+        read = read_art_and_qr(tx.get("Memos")) if result.get("validated") else None
+        if read is None:
             return {"found": False}
-        art_seen[key] = text
+        art_seen[key] = read
         while len(art_seen) > ART_KEPT:
             art_seen.popitem(last=False)
-        return {"found": True, "text": text}
+        return {"found": True, **read}
 
     @app.get("/topics/{topic}/radar")
     def radar(topic: str, view: Literal["today", "alltime"] = "today",
@@ -892,8 +903,10 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.get("/jury-room/account/votes")
     def own_votes(limit: int = MY_VOTES_MAX, lang: str | None = None, authorization: str | None = Auth) -> dict:
         """Los rankings donde quien pregunta tiene votos vigentes esta temporada."""
-        address = owner(authorization)
+        member = viewer(authorization)
+        address = forum._require(member)["address"]
         out = tr.localize(store.wallet_topics(address, forum.chain, limit), lang)
+        missions.mark_reads(member, out["topics"])  # cuáles ya leyó en el ledger
         return {**out, "sanction": sanctions.status_of(address)}
 
     @app.get("/jury-room/account/votes/{topic}")
@@ -913,6 +926,16 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         """La estantería de quien pregunta. Solo la ve su dueño: con ella se
         podría saber en qué votó."""
         return tr.localize(missions.shelf(viewer(authorization)), lang)
+
+    @app.get("/jury-room/account/ledger-reads")
+    def ledger_choices(tx: str = Query(max_length=128), authorization: str | None = Auth) -> dict:
+        """Entre qué números elige el fan el del ledger de un voto suyo."""
+        return missions.ledger_choices(viewer(authorization), tx)
+
+    @app.post("/jury-room/account/ledger-reads")
+    def read_on_the_ledger(body: LedgerRead, authorization: str | None = Auth) -> dict:
+        """El fan leyó un voto suyo en el explorador y elige su número de ledger."""
+        return missions.read_vote(viewer(authorization), body.tx, body.ledger)
 
     # ---- El sorteo de piezas únicas (draws.py, docs/SORTEO.md) ----
     # Apagado, `/draws` dice `enabled: false` y nada más. Todo lo que se enseña aquí

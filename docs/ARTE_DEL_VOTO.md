@@ -6,6 +6,8 @@ Cada voto es un pago de XRPL con una nota que dice para quién es. Todas las not
 
 Lo que se hizo: cada voto lleva una **segunda nota**, de puro texto, con el candidato dibujado con las letras de su nombre.
 
+> Encima de esto va una prueba aparte, también apagada: el mismo arte con un QR hacia la web, escrito de dos formas ([QR_DEL_VOTO.md](QR_DEL_VOTO.md)).
+
 ```
          I voted for Octopus
    What is the most amazing animal?

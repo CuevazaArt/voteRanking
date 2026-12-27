@@ -35,6 +35,15 @@ function visitaAnterior(quien: string, hoy: Etapas): { antes: Etapas | null; pri
   }
 }
 
+/** Una pieza que ya se vio crecer en otra parte: la estantería no la vuelve a festejar como nueva. */
+export function yaVista(quien: string, pieza: IdDePieza, etapa: number) {
+  const clave = `vr-misiones:${quien}`;
+  try {
+    const antes = window.localStorage.getItem(clave);
+    if (antes) window.localStorage.setItem(clave, JSON.stringify({ ...leerEtapas(antes), [pieza]: etapa }));
+  } catch { /* sin almacenamiento */ }
+}
+
 export function useMisiones(): EstadoDeMisiones {
   const { member, ready } = useWallet();
   const idioma = useIdioma();

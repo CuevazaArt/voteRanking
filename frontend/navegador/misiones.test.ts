@@ -98,11 +98,11 @@ before(async () => {
 
 after(async () => { await navegador?.close(); servidor?.kill(); });
 
-test("sin entrar se ven las trece piezas en boceto, y nada dice en qué se convierten", async () => {
+test("sin entrar se ven las catorce piezas en boceto, y nada dice en qué se convierten", async () => {
   const pagina = await abrir("/en/trove/missions", ESCRITORIO, null);
-  assert.equal(await pagina.locator(".mision").count(), 13);
+  assert.equal(await pagina.locator(".mision").count(), 14);
   // Todas a lápiz: lo único que no es secreto. Ya no hay etapas que elegir.
-  assert.equal(await pagina.locator('.mision .mision-dibujo[data-aspecto="1"]').count(), 13);
+  assert.equal(await pagina.locator('.mision .mision-dibujo[data-aspecto="1"]').count(), 14);
   assert.equal(await pagina.getByRole("radio").count(), 0);
   assert.ok(await pagina.getByText("What each piece turns into is a secret. You find out by playing.").first().isVisible());
   assert.doesNotMatch(await pagina.locator("main").innerText(), /\bof \d|\bsteps? to [A-Z]|\bstage \d|\b(Sketch|Paper|Alive)\b/);
@@ -132,8 +132,8 @@ test("la estantería dice qué creció y qué tan cerca está el cambio, sin nú
   assert.equal(await pagina.locator(".arbol progress").count(), 0);
   // Abierta y sin empezar no se comparte; las que ya tienen etapa, sí.
   assert.equal(await pagina.locator(".mision .compartir-boton").count(), 3);
-  // La estantería va arriba, con las trece y la más cercana a cambiar.
-  assert.equal(await pagina.locator(".estanteria .repisas li").count(), 13);
+  // La estantería va arriba, con las catorce y la más cercana a cambiar.
+  assert.equal(await pagina.locator(".estanteria .repisas li").count(), 14);
   assert.ok(await pagina.getByText("Closest to changing:").isVisible());
   await cumple(pagina, "la estantería");
 });

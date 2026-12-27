@@ -521,6 +521,10 @@ export const EN: Textos = {
     arteFalla: "The ledger couldn't be read right now. Try again in a moment.",
     arteDe: (nombre: string) => `The art written into your vote for ${nombre}`,
     arteNota: "It travels inside the payment, in a second note. It never changes the count.",
+    /** El QR hacia la web que el voto lleva en la prueba (docs/QR_DEL_VOTO.md). */
+    arteQrLetras: "The QR code is part of the drawing, written in block characters. It leads to voteRanking.app.",
+    arteQrBits: "This vote also carries a QR code to voteRanking.app, in a third note of 56 bytes. It is painted here from those bytes.",
+    arteQrAlt: "QR code that leads to voteRanking.app",
   },
   red: {
     titulo: "The Galaxy",
@@ -947,7 +951,7 @@ export const EN: Textos = {
     borrar: {
       boton: "Delete my account",
       titulo: "Delete your account?",
-      seVa: "Your nickname, avatar, interests, language, reactions, ribbons, saved mission stages, and place in the Fan Ranking are deleted, and you're signed out on every device.",
+      seVa: "Your nickname, avatar, interests, language, reactions, ribbons, saved mission progress, and place in the Fan Ranking are deleted, and you're signed out on every device.",
       imagenes: "Your photo and the images you posted are deleted too.",
       votos: "Your votes stay: they're written on the XRP Ledger and nobody can delete them. If they were hidden here, they stop being hidden.",
       mensajes: "Your posts and comments stay without your nickname, next to your shortened wallet address. If you don't want that, remove them before you delete your account.",
@@ -2748,11 +2752,11 @@ export const EN: Textos = {
   misiones: {
     titulo: "Missions",
     enlace: "Missions",
-    descripcion: "Thirteen pieces that start as a sketch and grow with your votes and with what you bring to the Jury Room.",
-    entrada: "Thirteen pieces start as a sketch and grow with what you do here. Your first vote opens four paths.",
+    descripcion: "Fourteen pieces that start as a sketch and grow with your votes and with what you bring to the Jury Room.",
+    entrada: "Fourteen pieces start as a sketch and grow with what you do here. Your first vote opens five paths.",
     /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
     secreto: "What each piece turns into is a secret. You find out by playing.",
-    ramas: { root: "The start", explore: "Explore", back: "Back your favorites", community: "Build community", return: "Come back" },
+    ramas: { root: "The start", explore: "Explore", back: "Back your favorites", community: "Build community", return: "Come back", ledger: "Read the ledger" },
     piezas: {
       evolve: { nombre: "Evolve", objeto: "The kitten", como: "Grows with every vote you cast." },
       arrive: { nombre: "Arrive", objeto: "The mountain", como: "Vote in topics you haven't voted in before." },
@@ -2767,6 +2771,7 @@ export const EN: Textos = {
       design: { nombre: "Design", objeto: "The drawing table", como: "Propose a candidate and get it approved." },
       fill: { nombre: "Fill", objeto: "The barrel", como: "Come back to vote or talk in different weeks." },
       cook: { nombre: "Cook", objeto: "The stove", como: "Take part in the first or last week of a season." },
+      read: { nombre: "Read", objeto: "The key", como: "Find your votes on the ledger and bring back their numbers." },
     },
     pieza: {
       sinEmpezar: "Not started",
@@ -2782,6 +2787,30 @@ export const EN: Textos = {
       nueva: "It grew!",
       crecioCon: "Grew with {topic}",
       sonar: (objeto: string) => `Play the tune: ${minuscula(objeto)}`,
+    },
+    /** La prueba de lectura (components/LecturaDelVoto.tsx): ir a ver un voto suyo al explorador y traer su número. */
+    lectura: {
+      boton: "Read it on the ledger",
+      titulo: "Read your vote on the ledger",
+      entrada: (objeto: string) => `The XRP Ledger is the public book where your vote is written. Go read it and bring back its number: every vote you read moves ${minuscula(objeto)} one step.`,
+      abrir: "Open my vote in the explorer",
+      busca: "Look for “Ledger Index.” It's the number of the page where your vote was written.",
+      primero: "Open your vote first. When you come back, three numbers will be here for you to choose from.",
+      elige: "Which number did you read?",
+      comprobar: "Check it",
+      reintentar: "Try again",
+      comprobando: "Checking…",
+      no: (m: number) => `That's not this vote's number. Your key keeps every step it has. So that guessing doesn't pay off, the question opens again in ${minutos(m)}.`,
+      descansa: (m: number) => `The question is resting after a miss and opens again in ${minutos(m)}. Go read your vote in the meantime.`,
+      si: "That's it!",
+      crecio: (objeto: string) => `${objeto} grew.`,
+      paso: (objeto: string) => `One more step for ${minuscula(objeto)}.`,
+      otraVez: "You'd already read this one, so it doesn't count twice.",
+      volver: "Back to my votes",
+      misiones: "See my missions",
+      leido: "Read on {fecha}",
+      guarda: "We save which of your votes you've read, so each one counts once, and when you last missed. Only you can see it, and it's deleted with your account.",
+      irAVotos: "Read one of my votes",
     },
     compartir: {
       boton: (objeto: string) => `Share: ${minuscula(objeto)}`,
@@ -2801,7 +2830,7 @@ export const EN: Textos = {
       sancionada: "This wallet was banned for pretending to be many people: its missions no longer count.",
     },
     muestra: {
-      titulo: "Thirteen sketches",
+      titulo: "Fourteen sketches",
       texto: "Every piece starts like this. Connect your wallet and find out what yours turn into.",
     },
     reglas: {
@@ -2846,7 +2875,7 @@ export const EN: Textos = {
     cerca: (objeto: string, falta: string) => `${objeto}: ${falta}`,
     sello: (topic: string) => `New stamp on your shelf: ${topic}`,
     estanteria: "See your shelf",
-    invita: "Thirteen pieces grow with your votes. See them on your shelf.",
+    invita: "Fourteen pieces grow with your votes. See them on your shelf.",
     practica: "Practice votes don't grow pieces. A real vote does.",
     frase: {
       campo: (nombre: string) => `Say something to ${nombre}`,

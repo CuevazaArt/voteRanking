@@ -542,6 +542,9 @@ export const ES = {
     arteFalla: "No se pudo leer la cadena ahora. Intenta de nuevo en un momento.",
     arteDe: (nombre: string) => `El arte escrito en tu voto por ${nombre}`,
     arteNota: "Viaja dentro del pago, en una segunda nota. No cambia el conteo.",
+    arteQrLetras: "El QR es parte del dibujo: va escrito con medios bloques. Lleva a voteRanking.app.",
+    arteQrBits: "Este voto lleva además un QR hacia voteRanking.app, en una tercera nota de 56 bytes. Aquí se pinta con esos bytes.",
+    arteQrAlt: "Código QR que lleva a voteRanking.app",
   },
   red: {
     titulo: "La Galaxia",
@@ -2800,11 +2803,11 @@ export const ES = {
   misiones: {
     titulo: "Misiones",
     enlace: "Misiones",
-    descripcion: "Trece piezas que empiezan como un boceto y crecen con tus votos y con lo que aportas en la Sala del jurado.",
-    entrada: "Trece piezas empiezan como un boceto y crecen con lo que haces aquí. Tu primer voto abre cuatro caminos.",
+    descripcion: "Catorce piezas que empiezan como un boceto y crecen con tus votos y con lo que aportas en la Sala del jurado.",
+    entrada: "Catorce piezas empiezan como un boceto y crecen con lo que haces aquí. Tu primer voto abre cinco caminos.",
     /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
     secreto: "En qué se convierte cada pieza es un secreto. Se descubre jugando.",
-    ramas: { root: "El comienzo", explore: "Explorar", back: "Apoyar a tus favoritos", community: "Hacer comunidad", return: "Volver" },
+    ramas: { root: "El comienzo", explore: "Explorar", back: "Apoyar a tus favoritos", community: "Hacer comunidad", return: "Volver", ledger: "Leer el ledger" },
     piezas: {
       evolve: { nombre: "Evolucionar", objeto: "El gatito", como: "Crece con cada voto que das." },
       arrive: { nombre: "Llegar", objeto: "La montaña", como: "Vota en temas donde no habías votado." },
@@ -2819,6 +2822,7 @@ export const ES = {
       design: { nombre: "Diseñar", objeto: "La mesa de dibujo", como: "Postula a un candidato y logra que lo aprueben." },
       fill: { nombre: "Llenar", objeto: "El barril", como: "Vuelve a votar o a conversar en semanas distintas." },
       cook: { nombre: "Cocinar", objeto: "La estufa", como: "Participa en la primera o la última semana de una temporada." },
+      read: { nombre: "Leer", objeto: "La llave", como: "Busca tus votos en el ledger y trae su número." },
     },
     pieza: {
       sinEmpezar: "Sin empezar",
@@ -2834,6 +2838,31 @@ export const ES = {
       nueva: "¡Creció!",
       crecioCon: "Creció con {topic}",
       sonar: (objeto: string) => `Tocar su tonada: ${minuscula(objeto)}`,
+    },
+    /** La prueba de lectura (components/LecturaDelVoto.tsx): ir a ver un voto suyo al explorador y traer su número. */
+    lectura: {
+      boton: "Leerlo en el ledger",
+      titulo: "Lee tu voto en el ledger",
+      entrada: (objeto: string) => `El XRP Ledger es el libro público donde está escrito tu voto. Ve a leerlo y trae su número: con cada voto que leas, ${minuscula(objeto)} da un paso.`,
+      abrir: "Abrir mi voto en el explorador",
+      /** Como lo nombra el explorador en cada idioma que tiene; en los que no, sale en inglés. */
+      busca: "Busca «Índice del Libro Contable» (en inglés, «Ledger Index»). Es el número de la página donde quedó escrito tu voto.",
+      primero: "Abre primero tu voto. Al volver, aquí habrá tres números para que elijas.",
+      elige: "¿Cuál número leíste?",
+      comprobar: "Comprobar",
+      reintentar: "Intentar otra vez",
+      comprobando: "Comprobando…",
+      no: (m: number) => `Ese no es el número de este voto. Tu llave conserva todos sus pasos. Para que no convenga adivinar, la pregunta se abre otra vez en ${minutos(m)}.`,
+      descansa: (m: number) => `La pregunta descansa después de un fallo y se abre otra vez en ${minutos(m)}. Mientras, ve a leer tu voto.`,
+      si: "¡Ese es!",
+      crecio: (objeto: string) => `${objeto} creció.`,
+      paso: (objeto: string) => `Un paso más para ${minuscula(objeto)}.`,
+      otraVez: "Este ya lo habías leído: no cuenta dos veces.",
+      volver: "Volver a mis votos",
+      misiones: "Ver mis misiones",
+      leido: "Leído el {fecha}",
+      guarda: "Guardamos cuáles de tus votos ya leíste, para que cada uno cuente una vez, y cuándo fallaste por última vez. Solo lo ves tú, y se borra con tu cuenta.",
+      irAVotos: "Leer uno de mis votos",
     },
     compartir: {
       boton: (objeto: string) => `Compartir: ${minuscula(objeto)}`,
@@ -2853,7 +2882,7 @@ export const ES = {
       sancionada: "Esta wallet fue expulsada por fingir ser muchas personas: sus misiones ya no cuentan.",
     },
     muestra: {
-      titulo: "Trece bocetos",
+      titulo: "Catorce bocetos",
       texto: "Todas las piezas empiezan así. Conecta tu wallet y descubre en qué se convierten las tuyas.",
     },
     reglas: {
@@ -2898,7 +2927,7 @@ export const ES = {
     cerca: (objeto: string, falta: string) => `${objeto}: ${falta}`,
     sello: (topic: string) => `Sello nuevo en tu estantería: ${topic}`,
     estanteria: "Ver tu estantería",
-    invita: "Trece piezas crecen con tus votos. Míralas en tu estantería.",
+    invita: "Catorce piezas crecen con tus votos. Míralas en tu estantería.",
     practica: "Los votos de práctica no hacen crecer piezas. Un voto de verdad, sí.",
     frase: {
       campo: (nombre: string) => `Dile algo a ${nombre}`,

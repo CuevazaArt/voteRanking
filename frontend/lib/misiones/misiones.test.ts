@@ -16,8 +16,8 @@ const pieza = (cambios: Partial<Pieza>): Pieza => ({
     { stage: 2, at: "2026-12-21T00:00:00Z", topic: RANKING }], ...cambios,
 });
 
-test("las trece piezas tienen dibujo y texto en cada idioma", () => {
-  assert.equal(PIEZAS.length, 13);
+test("las catorce piezas tienen dibujo y texto en cada idioma", () => {
+  assert.equal(PIEZAS.length, 14);
   assert.deepEqual([...PIEZAS_DIBUJADAS].sort(), [...PIEZAS].sort());
   for (const { codigo } of IDIOMAS) {
     const t = textos(codigo).misiones;

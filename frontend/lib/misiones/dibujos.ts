@@ -30,6 +30,7 @@ import { CAMINOS } from "./arte/caminos.ts";
 import { COMUNIDAD } from "./arte/comunidad.ts";
 import { EXPLORAR } from "./arte/explorar.ts";
 import { circulo, destello, LIMA, ORO, PAPEL, ROSA, TINTA, TURQUESA, type Capa, type Movimiento } from "./arte/formas.ts";
+import { LEDGER } from "./arte/ledger.ts";
 import { RAIZ } from "./arte/raiz.ts";
 import { RESPALDAR } from "./arte/respaldar.ts";
 import { VOLVER } from "./arte/volver.ts";
@@ -46,7 +47,7 @@ export type Trazo = {
 /** Los aspectos por los que madura una pieza: lápiz, papel, color, vida y fiesta. */
 export const ASPECTOS = 5;
 
-const PIEZAS: Record<string, Capa[]> = { ...RAIZ, ...EXPLORAR, ...RESPALDAR, ...COMUNIDAD, ...VOLVER };
+const PIEZAS: Record<string, Capa[]> = { ...RAIZ, ...EXPLORAR, ...RESPALDAR, ...COMUNIDAD, ...VOLVER, ...LEDGER };
 export const PIEZAS_DIBUJADAS: readonly string[] = Object.keys(PIEZAS);
 
 /** Lo que lleva cualquier pieza terminada: destellos alrededor. */

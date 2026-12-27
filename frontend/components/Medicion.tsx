@@ -6,6 +6,7 @@ import {
   aceptar as aceptarEn, CADA, cuerpo, evento, leerEstado, lotes, marcarAlpha, rechazar as rechazarEn,
   RUTA_MEDIR, RUTA_OLVIDAR, type Estado, type Evento, type Grupo, type Pendiente,
 } from "@/lib/medicion";
+import { llegadaPorQr, sinMarcaDelQr } from "@/lib/qrDelVoto";
 
 // La medición propia de la alpha, solo con permiso (docs/MEDICION.md).
 //
@@ -29,6 +30,9 @@ const MedicionCtx = createContext<Contexto>({ estado: INICIAL, aceptar: () => {}
 let activo: Estado | null = null;
 let idioma = "";
 let cola: Pendiente[] = [];
+// Si la persona llegó por el QR de un voto (voteranking.app/A o /B, docs/QR_DEL_VOTO.md), cuál fue.
+// Vive solo en la memoria de esta página: se cuenta como una vista si hay permiso, y si no, se pierde.
+let llegada: "/A" | "/B" | null = null;
 
 function almacen(): Storage | null {
   try {
@@ -71,6 +75,12 @@ export function MedicionProvider({ children }: { children: ReactNode }) {
   const ultima = useRef<string | null>(null);
 
   useEffect(() => {
+    // La marca del QR llega en la dirección (middleware.ts): se aparta y la dirección queda limpia.
+    const marca = llegadaPorQr(window.location.search);
+    if (marca) {
+      llegada = marca;
+      window.history.replaceState(window.history.state, "", window.location.pathname + sinMarcaDelQr(window.location.search) + window.location.hash);
+    }
     setEstado(leerEstado(almacen(), navegador()));
     setListo(true);
   }, []);
@@ -80,6 +90,15 @@ export function MedicionProvider({ children }: { children: ReactNode }) {
     activo = estado.permiso === "si" ? estado : null;
     if (!activo) cola = [];
   }, [estado, lang]);
+
+  // La llegada por un QR cuenta como una vista de su dirección corta, /A o /B: una sola vez, y solo
+  // con permiso (ya lo tenía, o lo da en esta misma visita).
+  useEffect(() => {
+    if (estado.permiso !== "si" || !llegada || !activo) return;
+    const e = evento("page_view", llegada);
+    llegada = null;
+    if (e) cola.push(e);
+  }, [estado.permiso]);
 
   // Una vista por página, cuando cambia la ruta (y la primera, al dar permiso).
   useEffect(() => {

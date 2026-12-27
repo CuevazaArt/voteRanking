@@ -504,6 +504,9 @@ export const PT: Textos = {
     arteFalla: "Não foi possível ler a blockchain agora. Tente de novo em instantes.",
     arteDe: (nombre: string) => `A arte escrita no seu voto em ${nombre}`,
     arteNota: "Ela viaja dentro do pagamento, em uma segunda nota. Não muda a contagem.",
+    arteQrLetras: "O QR faz parte do desenho: é escrito com caracteres de bloco. Ele leva a voteRanking.app.",
+    arteQrBits: "Este voto também leva um QR para voteRanking.app, em uma terceira nota de 56 bytes. Aqui ele é pintado a partir desses bytes.",
+    arteQrAlt: "Código QR que leva a voteRanking.app",
   },
   red: {
     titulo: "A Galáxia",
@@ -931,7 +934,7 @@ export const PT: Textos = {
     borrar: {
       boton: "Apagar minha conta",
       titulo: "Apagar sua conta?",
-      seVa: "Seu apelido, seu avatar, seus gostos, seu idioma, suas reações, suas fitas, as etapas guardadas das suas missões e seu lugar no ranking de fãs são apagados, e sua sessão é encerrada em todos os aparelhos.",
+      seVa: "Seu apelido, seu avatar, seus gostos, seu idioma, suas reações, suas fitas, o progresso guardado das suas missões e seu lugar no ranking de fãs são apagados, e sua sessão é encerrada em todos os aparelhos.",
       imagenes: "Sua foto e as imagens que você publicou também são apagadas.",
       votos: "Seus votos ficam: estão escritos no XRP Ledger e ninguém pode apagá-los. Se estavam ocultos aqui, deixam de estar.",
       mensajes: "Suas mensagens e comentários ficam sem seu apelido, ao lado do seu endereço abreviado. Se não quiser deixá-los, retire-os antes de apagar a conta.",
@@ -2736,11 +2739,11 @@ export const PT: Textos = {
   misiones: {
     titulo: "Missões",
     enlace: "Missões",
-    descripcion: "Treze peças que começam como um esboço e crescem com seus votos e com o que você traz para a Sala do júri.",
-    entrada: "Treze peças começam como um esboço e crescem com o que você faz aqui. Seu primeiro voto abre quatro caminhos.",
+    descripcion: "Catorze peças que começam como um esboço e crescem com seus votos e com o que você traz para a Sala do júri.",
+    entrada: "Catorze peças começam como um esboço e crescem com o que você faz aqui. Seu primeiro voto abre cinco caminhos.",
     /** La evolución es secreta (22 de diciembre de 2026): la página lo dice en lugar de enseñarla. */
     secreto: "No que cada peça se transforma é segredo. Você descobre jogando.",
-    ramas: { root: "O começo", explore: "Explorar", back: "Apoiar seus favoritos", community: "Criar comunidade", return: "Voltar" },
+    ramas: { root: "O começo", explore: "Explorar", back: "Apoiar seus favoritos", community: "Criar comunidade", return: "Voltar", ledger: "Ler o ledger" },
     piezas: {
       evolve: { nombre: "Evoluir", objeto: "O gatinho", como: "Cresce a cada voto que você dá." },
       arrive: { nombre: "Chegar", objeto: "A montanha", como: "Vote em temas em que você ainda não votou." },
@@ -2755,6 +2758,7 @@ export const PT: Textos = {
       design: { nombre: "Desenhar", objeto: "A mesa de desenho", como: "Proponha um candidato e consiga a aprovação." },
       fill: { nombre: "Encher", objeto: "O barril", como: "Volte para votar ou conversar em semanas diferentes." },
       cook: { nombre: "Cozinhar", objeto: "O fogão", como: "Participe na primeira ou na última semana de uma temporada." },
+      read: { nombre: "Ler", objeto: "A chave", como: "Encontre seus votos no ledger e traga o número deles." },
     },
     pieza: {
       sinEmpezar: "Não começou",
@@ -2770,6 +2774,30 @@ export const PT: Textos = {
       nueva: "Cresceu!",
       crecioCon: "Cresceu com {topic}",
       sonar: (objeto: string) => `Tocar a melodia: ${minuscula(objeto)}`,
+    },
+    /** La prueba de lectura (components/LecturaDelVoto.tsx): ir a ver un voto suyo al explorador y traer su número. */
+    lectura: {
+      boton: "Ler no ledger",
+      titulo: "Leia seu voto no ledger",
+      entrada: (objeto: string) => `O XRP Ledger é o livro público onde seu voto está escrito. Vá ler e traga o número dele: a cada voto que você lê, ${minuscula(objeto)} dá um passo.`,
+      abrir: "Abrir meu voto no explorador",
+      busca: "Procure “Ledger Index” (o explorador está em inglês). É o número da página onde seu voto foi escrito.",
+      primero: "Abra primeiro seu voto. Quando voltar, haverá aqui três números para você escolher.",
+      elige: "Qual número você leu?",
+      comprobar: "Conferir",
+      reintentar: "Tentar de novo",
+      comprobando: "Conferindo…",
+      no: (m: number) => `Esse não é o número deste voto. Sua chave continua com todos os passos. Para que não valha a pena chutar, a pergunta abre de novo em ${minutos(m)}.`,
+      descansa: (m: number) => `A pergunta descansa depois de um erro e abre de novo em ${minutos(m)}. Enquanto isso, vá ler seu voto.`,
+      si: "É esse!",
+      crecio: (objeto: string) => `${objeto} cresceu.`,
+      paso: (objeto: string) => `Mais um passo para ${minuscula(objeto)}.`,
+      otraVez: "Você já tinha lido este: não conta duas vezes.",
+      volver: "Voltar aos meus votos",
+      misiones: "Ver minhas missões",
+      leido: "Lido em {fecha}",
+      guarda: "Guardamos quais dos seus votos você já leu, para que cada um conte uma vez, e quando você errou pela última vez. Só você vê, e isso é apagado com sua conta.",
+      irAVotos: "Ler um dos meus votos",
     },
     compartir: {
       boton: (objeto: string) => `Compartilhar: ${minuscula(objeto)}`,
@@ -2789,7 +2817,7 @@ export const PT: Textos = {
       sancionada: "Esta wallet foi expulsa por fingir ser muitas pessoas: suas missões não contam mais.",
     },
     muestra: {
-      titulo: "Treze esboços",
+      titulo: "Catorze esboços",
       texto: "Todas as peças começam assim. Conecte sua wallet e descubra no que as suas se transformam.",
     },
     reglas: {
@@ -2834,7 +2862,7 @@ export const PT: Textos = {
     cerca: (objeto: string, falta: string) => `${objeto}: ${falta}`,
     sello: (topic: string) => `Selo novo na sua estante: ${topic}`,
     estanteria: "Ver sua estante",
-    invita: "Treze peças crescem com os seus votos. Veja na sua estante.",
+    invita: "Catorze peças crescem com os seus votos. Veja na sua estante.",
     practica: "Votos de treino não fazem as peças crescerem. Um voto de verdade, sim.",
     frase: {
       campo: (nombre: string) => `Diga algo para ${nombre}`,
