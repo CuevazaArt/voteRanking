@@ -169,9 +169,10 @@ export default function VoteArena({
   const cerrarHoja = () => {
     setTarget(null);
     if (!traido) return;
-    // Ya se vio: recargar o volver atrás no debe abrirla otra vez.
+    // Ya se vio: recargar o volver atrás no debe abrirla otra vez. Con `null`, Next también se entera del cambio
+    // (y conserva su estado); con el suyo no, y al refrescar la página volvería a poner la dirección de antes.
     setTraido(null);
-    window.history.replaceState(window.history.state, "", window.location.pathname + sinVotoPedido(window.location.search) + window.location.hash);
+    window.history.replaceState(null, "", window.location.pathname + sinVotoPedido(window.location.search) + window.location.hash);
   };
   const verTodos = () => {
     titulo.current?.scrollIntoView({ block: "start" });

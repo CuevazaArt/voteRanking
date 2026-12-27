@@ -161,8 +161,9 @@ for (const [nombre, opciones] of PANTALLAS) {
       // Verlos a todos cierra la hoja, lleva a la lista y deja la dirección limpia.
       await hoja.getByRole("button", { name: EN.voto.hoja.preparado.todos }).click();
       await hoja.waitFor({ state: "detached" });
-      assert.equal(await p.evaluate(() => document.activeElement?.id), "votar-titulo");
-      assert.equal(new URL(p.url()).search, "");
+      await p.locator("#votar-titulo:focus").waitFor();
+      // El cierre de la hoja avisa un instante después de quitarse.
+      await p.waitForFunction(() => location.search === "", undefined, { timeout: 5_000 });
       assert.equal(await eleccion(p), null);
       await p.reload({ waitUntil: "networkidle" });
       assert.equal(await p.locator("dialog.sheet[open]").count(), 0, "recargar volvió a abrirla");
