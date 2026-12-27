@@ -14,8 +14,11 @@ Cómo funciona, en cinco pasos:
    (`voteRanking/draw/v1`) y el boleto dibujado con letras
    (`voteRanking/ticket/v1`). Una firma por sorteo. El sitio no cobra nada.
 3. **Se cierra la lista.** Cuentan las entradas validadas antes del cierre, la
-   primera de cada wallet. Cada 10 votos propios vigentes de la temporada dan un
-   boleto, sin tope; los Empujones no dan boletos. Hace falta que el primer voto
+   primera de cada wallet. Cada 3 semanas de la temporada en que el fan siguió algún
+   tema dan un boleto (follows.py; palabras de Juan, 27 de diciembre de 2026: "Cada
+   tres semanas"); los Boosts no dan boletos. Esa cuenta no sale entera de la red,
+   porque los toques y los mensajes no están ahí: por eso la lista publica cuántas
+   semanas lleva cada wallet que entra, nunca en qué temas. Hace falta que el primer voto
    contado de la wallet tenga 7 días. Las wallets con el mismo origen cuentan
    como una persona y las expulsadas quedan fuera. Con menos de 5 personas no
    hay sorteo y nada se acumula. La lista se publica con su huella.
@@ -53,6 +56,7 @@ from . import engine, firma
 from .actas import memo as note_memo
 from .arte import MEMOS_LIMIT, memos_size
 from .chains import ChainDrawEntry
+from .follows import season_weeks
 from .forum import BANNED_SQL, Forum, ForumError, same_person_sql
 from .idiomas import BASE_LANG
 from .memo import MEMO_TYPE_DRAW, MEMO_TYPE_TICKET, build_draw_memo, is_draw_id, to_hex
@@ -89,7 +93,7 @@ THINGS = ("Comet", "Lantern", "Compass", "Feather", "Crown", "Tide", "Ember", "K
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 # Por qué una entrada firmada no entró a la lista.
-NO_TICKET = "no_ticket"        # no junta los votos propios de un boleto
+NO_TICKET = "no_ticket"        # no junta las semanas de un boleto
 TOO_NEW = "too_new"            # su primer voto contado todavía no tiene los días que se piden
 NOT_IN_TOPIC = "not_in_topic"  # la pieza de un tema es para quien votó en ese tema
 BANNED = "banned"              # wallet expulsada por fingir ser muchos
@@ -105,7 +109,7 @@ NETWORK_RESET = "network_reset"
 class DrawRules:
     """Los números del sorteo. PROVISIONALES: Juan los dejó así el 26 de diciembre de 2026."""
 
-    votes_per_ticket: int = 10   # votos propios vigentes de la temporada por cada boleto
+    weeks_per_ticket: int = 3    # semanas de la temporada siguiendo algún tema por cada boleto
     min_people: int = 5          # con menos personas no hay sorteo
     first_vote_days: int = 7     # antigüedad del primer voto contado de la wallet
     wait_ledgers: int = 1000     # del ledger de cierre al de la suerte: cerca de una hora
@@ -232,9 +236,9 @@ def draw_title(kind: str, closes_at: datetime, season: int | None = None, topic:
     return f"Topic: {topic}"
 
 
-def ticket_text(*, draw_id: str, title: str, address: str, own_votes: int, tickets: int, closes_at: datetime,
+def ticket_text(*, draw_id: str, title: str, address: str, weeks: int, tickets: int, closes_at: datetime,
                 wait_ledgers: int, stub_rows: int = 8) -> str:
-    """El boleto de una entrada: dice el sorteo, cuántos boletos y votos lleva la wallet,
+    """El boleto de una entrada: dice el sorteo, cuántos boletos y semanas lleva la wallet,
     cuándo cierra la lista, cómo se elige el ledger de la suerte, que el sitio no cobra
     y que el premio no tiene valor en dinero. Así la firma de cada fan también da fe de
     las reglas con las que entró. El talón del centro sale de la wallet y del sorteo."""
@@ -242,7 +246,7 @@ def ticket_text(*, draw_id: str, title: str, address: str, own_votes: int, ticke
     closes = _utc(closes_at)
     lines = [f".{rule}.", _row("voteRanking  *  LUCKY DRAW"), _row(title), f"|{rule}|",
              _row("I enter this draw of my own will."),
-             _row(f"Tickets: {tickets}   My own votes: {own_votes}"),
+             _row(f"Tickets: {tickets}   My weeks: {weeks}"),
              _row(f"List closes {_day(closes)}, {closes:%H:%M} UTC"),
              _row(f"Lucky ledger: closing ledger +{wait_ledgers}"),
              _row("voteRanking charges nothing."),
@@ -259,14 +263,14 @@ def ticket_text(*, draw_id: str, title: str, address: str, own_votes: int, ticke
     return "\n".join(lines)
 
 
-def entry_memos(*, draw_id: str, title: str, address: str, own_votes: int, tickets: int, closes_at: datetime,
+def entry_memos(*, draw_id: str, title: str, address: str, weeks: int, tickets: int, closes_at: datetime,
                 wait_ledgers: int, seal: str = "") -> list[dict]:
     """Las dos notas de una entrada: el boleto, que es lo que se lee al firmar, y la que
     dice a qué sorteo entra, que es la que lee el lector. Entre las dos no pasan del
     kilobyte que admite la red: si el boleto no cabe, se le quitan renglones al talón."""
     machine = build_draw_memo(draw_id, seal)
     for stub_rows in range(8, -1, -1):
-        text = ticket_text(draw_id=draw_id, title=title, address=address, own_votes=own_votes, tickets=tickets,
+        text = ticket_text(draw_id=draw_id, title=title, address=address, weeks=weeks, tickets=tickets,
                            closes_at=closes_at, wait_ledgers=wait_ledgers, stub_rows=stub_rows)
         ticket = {"Memo": {"MemoType": to_hex(MEMO_TYPE_TICKET), "MemoData": text.encode("ascii").hex().upper()}}
         if memos_size([ticket, machine]) <= MEMOS_LIMIT:
@@ -481,7 +485,7 @@ class Draws:
 
     _COLUMNS = (
         "d.id, d.kind, d.state, d.void_reason, d.opens_at, d.closes_at, d.season_number, d.season_ends_at, "
-        "d.votes_per_ticket, d.min_people, d.first_vote_days, d.wait_ledgers, d.site_entries_only, d.seal_commit, d.seal_key, "
+        "d.weeks_per_ticket, d.min_people, d.first_vote_days, d.wait_ledgers, d.site_entries_only, d.seal_commit, d.seal_key, "
         "d.closed_at, d.closing_ledger, "
         "d.lucky_ledger, d.entries, d.people, d.tickets, d.list_hash, d.drawn_at, d.ledger_hash, d.attempt, "
         "d.piece_hash, d.winning_position, d.winning_ticket, d.topic_id, t.slug::text AS topic, t.title AS topic_title, "
@@ -508,7 +512,7 @@ class Draws:
             "id": row["id"], "kind": row["kind"], "state": row["state"], "void_reason": row["void_reason"],
             "opens_at": iso(row["opens_at"]), "closes_at": iso(row["closes_at"]), "season": row["season_number"],
             "topic": {"slug": row["topic"], "title": row["topic_title"]} if row["topic"] else None,
-            "rules": {k: row[k] for k in ("votes_per_ticket", "min_people", "first_vote_days", "wait_ledgers",
+            "rules": {k: row[k] for k in ("weeks_per_ticket", "min_people", "first_vote_days", "wait_ledgers",
                                           "site_entries_only")},
             # Mientras está abierto: cuántas wallets han firmado. Al cerrar: cuántas contaron.
             "entries": row["entries"] if row["entries"] is not None else row["signed"],
@@ -548,7 +552,7 @@ class Draws:
 
     def detail(self, draw_id: str) -> dict | None:
         """Un sorteo con todo lo que hace falta para repetir su cuenta: quién entró, con
-        cuántos votos y boletos, la lista publicada y el texto que señaló al ganador."""
+        cuántas semanas y boletos, la lista publicada y el texto que señaló al ganador."""
         if not self.enabled or not is_draw_id(draw_id):
             return None
         with self.pool.connection() as conn:
@@ -565,11 +569,11 @@ class Draws:
                     "AND e.reset_id IS NULL AND e.tx_result = 'tesSUCCESS' AND e.amount >= %s AND e.close_time < %s "
                     "ORDER BY e.wallet_id, e.close_time, e.block, e.tx_index, e.tx_hash",
                     (self.chain, draw_id, ENTRY_DROPS, row["closes_at"])).fetchall()
-                out["entrants"] = [{"wallet": s["wallet"], "tx": s["tx"], "at": iso(s["at"]), "own_votes": None,
+                out["entrants"] = [{"wallet": s["wallet"], "tx": s["tx"], "at": iso(s["at"]), "weeks": None,
                                     "tickets": None, "left_out": None, "seal": None} for s in sorted(signed, key=lambda s: s["at"])]
             else:
                 entrants = conn.execute(
-                    "SELECT w.address AS wallet, n.tx_hash AS tx, n.entered_at AS at, n.own_votes, n.tickets, n.left_out, "
+                    "SELECT w.address AS wallet, n.tx_hash AS tx, n.entered_at AS at, n.weeks, n.tickets, n.left_out, "
                     "e.seal FROM draw_entrants n JOIN wallets w ON w.id = n.wallet_id "
                     "LEFT JOIN chain_draw_entries e ON e.chain = %s AND e.tx_hash = n.tx_hash WHERE n.draw_id = %s "
                     "ORDER BY n.entered_at, n.tx_hash", (self.chain, draw_id)).fetchall()
@@ -596,9 +600,9 @@ class Draws:
     # ---- Lo de cada fan ----
 
     def _standing(self, conn: Connection, wallet_ids: list[int], at: datetime) -> dict[int, dict]:
-        """Lo que la cadena dice de cada wallet a la hora `at`: sus votos propios vigentes
-        de la temporada en curso, en qué temas, desde cuándo vota, si está expulsada y de
-        qué persona es. Los Empujones no entran en la cuenta."""
+        """Lo que se sabe de cada wallet a la hora `at`: cuántas semanas de la temporada en
+        curso siguió algún tema, en qué temas tiene voto propio vigente, desde cuándo vota,
+        si está expulsada y de qué persona es. Los Boosts no entran en la cuenta."""
         rows = conn.execute(
             "SELECT w.id, w.address, "
             "  ARRAY(SELECT v.topic_id FROM votes v JOIN seasons s ON s.id = v.season_id "
@@ -610,7 +614,8 @@ class Draws:
             "  " + self._person + " AS person "
             "FROM wallets w WHERE w.id = ANY(%(ids)s)",
             {"at": at, "ids": wallet_ids}).fetchall()
-        return {r["id"]: {**r, "own_votes": len(r["topics"])} for r in rows}
+        weeks = season_weeks(conn, self.chain, [r["address"] for r in rows], at)
+        return {r["id"]: {**r, "weeks": weeks[r["address"]]} for r in rows}
 
     def _tickets(self, draw: dict, standing: dict) -> tuple[int, str | None]:
         """Con cuántos boletos entra una wallet a un sorteo, o por qué no entra."""
@@ -619,7 +624,7 @@ class Draws:
         first = standing["first_vote_at"]
         if first is None or first > draw["closes_at"] - timedelta(days=draw["first_vote_days"]):
             return 0, NO_TICKET if first is None else TOO_NEW
-        earned = standing["own_votes"] // draw["votes_per_ticket"]
+        earned = standing["weeks"] // draw["weeks_per_ticket"]
         if draw["kind"] == "topic":
             # La pieza de un tema: quienes votaron en ese tema y tienen boleto. Uno por persona.
             if draw["topic_id"] not in standing["topics"]:
@@ -628,7 +633,7 @@ class Draws:
         return (earned, None) if earned else (0, NO_TICKET)
 
     def mine(self, member: dict | None, now: datetime | None = None) -> dict:
-        """Lo que ve cada fan con su sesión: sus votos propios, sus boletos, a qué sorteos
+        """Lo que ve cada fan con su sesión: sus semanas, sus boletos, a qué sorteos
         ya entró o puede entrar, y sus Treasures."""
         self._on()
         member = self.forum._require(member)
@@ -641,7 +646,7 @@ class Draws:
                 "ORDER BY d.closes_at, d.kind <> 'weekly', d.kind <> 'crown', d.id",
                 {"c": self.chain, "drops": ENTRY_DROPS}).fetchall()
             standing = self._standing(conn, [wallet["id"]], now).get(wallet["id"]) if wallet else None
-            standing = standing or {"own_votes": 0, "topics": [], "first_vote_at": None, "banned": False}
+            standing = standing or {"weeks": 0, "topics": [], "first_vote_at": None, "banned": False}
             entered = {r["draw"]: r for r in conn.execute(
                 "SELECT DISTINCT ON (e.draw) e.draw, e.tx_hash, e.close_time FROM chain_draw_entries e "
                 "WHERE e.chain = %s AND e.wallet_id = %s AND e.reset_id IS NULL AND e.tx_result = 'tesSUCCESS' "
@@ -674,8 +679,8 @@ class Draws:
             treasures.append(piece)
         first = standing["first_vote_at"]
         return {
-            "own_votes": standing["own_votes"], "votes_per_ticket": self.rules.votes_per_ticket,
-            "tickets": standing["own_votes"] // self.rules.votes_per_ticket,
+            "weeks": standing["weeks"], "weeks_per_ticket": self.rules.weeks_per_ticket,
+            "tickets": standing["weeks"] // self.rules.weeks_per_ticket,
             "first_vote_at": iso(first), "banned": standing["banned"], "votes_hidden": bool(member.get("votes_hidden")),
             "adults_only": self.rules.adults_only, "draws": out, "treasures": treasures,
         }
@@ -685,8 +690,8 @@ class Draws:
         """La transacción de una entrada y lo que se lee al firmarla en Xaman.
 
         Es el mismo molde del voto sin precio: un pago de 1 drop a la cuenta del
-        proyecto. Lleva la wallet de quien entra, porque el boleto dice sus votos y sus
-        boletos. Lo que cuenta al cerrar la lista es lo que diga la red ese día."""
+        proyecto. Lleva la wallet de quien entra, porque el boleto dice sus semanas y sus
+        boletos. Lo que cuenta es lo que lleve al cerrar la lista."""
         self._on()
         member = self.forum._require(member)
         now = _utc(now or self.clock())
@@ -711,7 +716,7 @@ class Draws:
                                   (self.chain, member["address"])).fetchone()
             standing = self._standing(conn, [wallet["id"]], now).get(wallet["id"]) if wallet else None
             if standing is None:
-                raise ForumError(409, "draw_no_ticket", "You need votes of your own to earn a ticket")
+                raise ForumError(409, "draw_no_ticket", "You need weeks following a topic to earn a ticket")
             if conn.execute(
                     "SELECT 1 FROM chain_draw_entries WHERE chain = %s AND draw = %s AND wallet_id = %s AND reset_id IS NULL "
                     "AND tx_result = 'tesSUCCESS' AND amount >= %s", (self.chain, draw_id, wallet["id"], ENTRY_DROPS)).fetchone():
@@ -725,9 +730,9 @@ class Draws:
         if why == NOT_IN_TOPIC:
             raise ForumError(409, "draw_not_in_topic", "This Treasure is for fans who voted in that topic")
         if why is not None:
-            raise ForumError(409, "draw_no_ticket", f"Every {draw['votes_per_ticket']} votes of your own earn a ticket")
+            raise ForumError(409, "draw_no_ticket", f"Every {draw['weeks_per_ticket']} weeks following a topic earn a ticket")
         title = draw_title(draw["kind"], draw["closes_at"], draw["season_number"], draw["topic"] or "")
-        memos = entry_memos(draw_id=draw_id, title=title, address=member["address"], own_votes=standing["own_votes"],
+        memos = entry_memos(draw_id=draw_id, title=title, address=member["address"], weeks=standing["weeks"],
                             tickets=tickets, closes_at=draw["closes_at"], wait_ledgers=draw["wait_ledgers"],
                             seal=self.seal(draw_id, member["address"]))
         tx = {"TransactionType": "Payment", "Account": member["address"], "Destination": project,
@@ -769,10 +774,10 @@ class Draws:
         r = self.rules
         return conn.execute(
             "INSERT INTO draws (id, chain, kind, topic_id, season_number, season_ends_at, opens_at, closes_at, "
-            "votes_per_ticket, min_people, first_vote_days, wait_ledgers, site_entries_only, seal_commit) "
+            "weeks_per_ticket, min_people, first_vote_days, wait_ledgers, site_entries_only, seal_commit) "
             "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
             (draw_id, self.chain, kind, topic_id, season[0], season[1], opens_at, closes_at,
-             r.votes_per_ticket, r.min_people, r.first_vote_days, r.wait_ledgers, r.site_entries_only,
+             r.weeks_per_ticket, r.min_people, r.first_vote_days, r.wait_ledgers, r.site_entries_only,
              # La huella de la llave de los sellos, publicada desde el anuncio.
              sha256_hex(self.draw_key(draw_id)))).rowcount > 0
 
@@ -872,11 +877,11 @@ class Draws:
                 tickets, why = 0, SAME_PERSON
             if tickets:
                 people[s["person"]] = e
-            rows.append((draw["id"], e["wallet_id"], e["tx_hash"], e["close_time"], s["own_votes"], tickets, s["person"], why))
+            rows.append((draw["id"], e["wallet_id"], e["tx_hash"], e["close_time"], s["weeks"], tickets, s["person"], why))
         conn.execute("DELETE FROM draw_entrants WHERE draw_id = %s", (draw["id"],))
         with conn.cursor() as cur:
             cur.executemany(
-                "INSERT INTO draw_entrants (draw_id, wallet_id, tx_hash, entered_at, own_votes, tickets, person, left_out) "
+                "INSERT INTO draw_entrants (draw_id, wallet_id, tx_hash, entered_at, weeks, tickets, person, left_out) "
                 "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)", rows)
         tickets = [t for r in rows for t in ticket_ids(r[2], r[5])]
         text = list_text(draw["id"], draw["closes_at"], tickets)

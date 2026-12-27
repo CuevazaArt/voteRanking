@@ -21,6 +21,23 @@ DAY = timedelta(days=1)
 
 
 @pytest.fixture
+def cielos(pool, magos):
+    """Treinta temas más de la misma galaxia, r00 a r29, en su primera temporada."""
+    slugs = [f"r{n:02}" for n in range(30)]
+    with pool.connection() as conn:
+        load(conn, {
+            "nodes": [{"kind": "galaxy", "slug": "wizards"}, {"kind": "candidate", "slug": "merlin"},
+                      {"kind": "candidate", "slug": "gandalf"}],
+            "topics": [{
+                "galaxy": "wizards", "slug": slug, "title": slug, "status": "consolidated",
+                "joined_at": "2026-05-01T00:00:00Z", "seasons": [{"number": 1, "starts_at": "2026-07-01T00:00:00Z"}],
+                "candidates": ["merlin", "gandalf"],
+            } for slug in slugs],
+        })
+    return slugs
+
+
+@pytest.fixture
 def fan(store, magos, forum):  # noqa: F811
     """Las misiones y la sesión de quien lee."""
     return Missions(store.pool, XRPL), enter(forum, ME, at("2026-07-02 09:00"))
@@ -73,12 +90,12 @@ def test_reading_a_vote_grows_the_piece_once(store, fan):
     assert key(missions, me, now + 2 * DAY)["steps"] == 1
 
 
-def test_a_miss_takes_nothing_but_the_question_rests(store, fan):
+def test_a_miss_takes_nothing_but_the_question_rests(store, fan, cielos):
     missions, me = fan
     store.ingest(XRPL, [
         vote("A", ME, "gandalf", "2026-07-02 10:00", block=14203517),
-        vote("B", ME, "gandalf", "2026-07-02 10:30", amount=1_000_000, block=14203999),
-        vote("C", ME, "gandalf", "2026-07-02 10:40", amount=4_000_000, block=14204200),
+        vote("B", ME, "gandalf", "2026-07-02 10:30", topic="r00", block=14203999),
+        vote("C", ME, "gandalf", "2026-07-02 10:40", topic="r01", block=14204200),
     ], None)
     now, rest = at("2026-07-02 11:00"), int(READING_REST.total_seconds())
     missions.read_vote(me, "A", 14203517, now)
@@ -115,7 +132,7 @@ def test_three_answers_at_once_are_one_try(store, fan):
     assert reads(store.pool) + reads(store.pool, "fan_ledger_misses") == 1
 
 
-def test_moving_the_vote_is_not_another_reading_and_a_boost_is(store, fan):
+def test_moving_the_vote_is_not_another_reading_and_a_boost_is_not_read(store, fan):
     missions, me = fan
     now = at("2026-07-11 11:00")
     store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00", block=11111)], None)
@@ -127,9 +144,10 @@ def test_moving_the_vote_is_not_another_reading_and_a_boost_is(store, fan):
     # Su voto ya está leído, aunque ahora viva en otro pago.
     assert missions.read_vote(me, "B", 22222, now)["again"] is True
     assert key(missions, me, now)["steps"] == 1
-    # Un Empujón es otro voto: un paso, no dos. Pagar no pesa más aquí.
-    assert missions.read_vote(me, "C", 33333, now)["again"] is False
-    assert key(missions, me, now)["steps"] == 2
+    # Los Boosts ya no suman en ninguna pieza: no se leen.
+    with pytest.raises(ForumError) as err:
+        missions.read_vote(me, "C", 33333, now)
+    assert code(err) == "not_found" and key(missions, me, now)["steps"] == 1
 
 
 def test_only_your_own_counted_votes(store, fan):
@@ -152,58 +170,50 @@ def test_only_your_own_counted_votes(store, fan):
     assert reads(store.pool) == reads(store.pool, "fan_ledger_misses") == 0
 
 
-def test_the_piece_can_be_finished_with_one_vote_per_topic(store, pool, magos, forum):  # noqa: F811
-    slugs = [f"r{n:02}" for n in range(30)]
-    with pool.connection() as conn:
-        load(conn, {
-            "nodes": [{"kind": "galaxy", "slug": "wizards"}, {"kind": "candidate", "slug": "merlin"},
-                      {"kind": "candidate", "slug": "gandalf"}],
-            "topics": [{
-                "galaxy": "wizards", "slug": slug, "title": slug, "status": "consolidated",
-                "joined_at": "2026-05-01T00:00:00Z", "seasons": [{"number": 1, "starts_at": "2026-07-01T00:00:00Z"}],
-                "candidates": ["merlin", "gandalf"],
-            } for slug in slugs],
-        })
+def test_the_piece_can_be_finished_with_ten_votes(store, pool, cielos, forum):  # noqa: F811
     store.ingest(XRPL, [vote(f"T{n}", ME, "merlin", f"2026-07-02 10:{n:02d}", topic=s, block=50_000 + n)
-                        for n, s in enumerate(slugs)], None)
+                        for n, s in enumerate(cielos)], None)
     missions, me = Missions(pool, XRPL), enter(forum, ME, at("2026-07-02 09:00"))
     now = at("2026-07-03 12:00")
     for n in range(30):
         out = missions.read_vote(me, f"T{n}", 50_000 + n, now)
-    # Diez entran hoy y el resto, los días siguientes: nada se pierde.
-    assert (key(missions, me, now)["steps"], out["waiting"]) == (10, 20)
-    done = key(missions, me, now + 3 * DAY)
-    assert done["steps"] == 30 and done["next"] is None
+    # Diez entran hoy y el resto, los días siguientes: nada se pierde. Ya ganó todas sus
+    # formas, pero la pieza cambia una vez por semana.
+    assert (key(missions, me, now)["steps"], out["waiting"], out["stage"], out["ready"]) == (10, 20, 1, True)
+    assert key(missions, me, now + 7 * DAY)["stage"] == 2
+    done = key(missions, me, now + 35 * DAY)
+    assert done["steps"] == 30 and done["next"] is None and not done["ready"]
 
 
-def test_my_votes_says_which_one_is_left_to_read(store, magos, forum):  # noqa: F811
+def test_my_votes_says_which_one_is_left_to_read(store, cielos, forum):  # noqa: F811
     store.ingest(XRPL, [
         vote("A", PRACTICE, "gandalf", "2026-07-02 10:00", block=11111),
-        vote("B", PRACTICE, "gandalf", "2026-07-02 11:00", amount=1_000_000, block=22222),
+        vote("P", PRACTICE, "gandalf", "2026-07-02 11:00", amount=1_000_000, block=22222),
+        vote("B", PRACTICE, "gandalf", "2026-07-02 11:30", topic="r00", block=22223),
     ], None)
     client = TestClient(create_app(store, forum=forum))
     token = client.post("/jury-room/sign-in/practice", json={"address": PRACTICE}).json()["token"]
     mine = {"Authorization": f"Bearer {token}"}
     path = "/jury-room/account/ledger-reads"
 
-    def entry() -> dict:
+    def entry(topic: str = "most-powerful") -> dict:
         topics = client.get("/jury-room/account/votes", headers=mine).json()["topics"]
-        return topics[0]["status"]["by_candidate"][0]
+        return next(t for t in topics if t["topic"] == topic)["status"]["by_candidate"][0]
 
-    # Primero el más nuevo; al leerlo queda el otro, y luego ninguno.
-    assert (entry()["last_tx"], entry()["unread_tx"], entry()["read_at"]) == ("B", "B", None)
-    assert client.post(path, json={"tx": "B", "ledger": 22222}).status_code == 401
+    # Lo que se lee es su voto propio, aunque lo último que mandó ahí sea un Boost.
+    assert (entry()["last_tx"], entry()["unread_tx"], entry()["read_at"]) == ("P", "A", None)
+    assert client.post(path, json={"tx": "B", "ledger": 22223}).status_code == 401
     assert client.get(path, params={"tx": "B"}).status_code == 401
     asked = client.get(path, params={"tx": "B"}, headers=mine).json()
-    assert 22222 in asked["choices"] and asked["wait"] == 0
-    assert client.post(path, json={"tx": "B", "ledger": 22222}, headers=mine).json()["match"] is True
-    assert entry()["unread_tx"] == "A" and entry()["read_at"]
+    assert 22223 in asked["choices"] and asked["wait"] == 0
+    assert client.post(path, json={"tx": "B", "ledger": 22223}, headers=mine).json()["match"] is True
+    assert entry("r00")["unread_tx"] is None and entry("r00")["read_at"] and entry()["unread_tx"] == "A"
     assert client.post(path, json={"tx": "A", "ledger": 11111}, headers=mine).json()["match"] is True
     assert entry()["unread_tx"] is None
     assert client.post(path, json={"tx": "Z", "ledger": 1111}, headers=mine).status_code == 404
     assert client.get(path, params={"tx": "Z"}, headers=mine).status_code == 404
     # Un fallo también se dice por aquí, y la pregunta queda cerrada.
-    store.ingest(XRPL, [vote("D", PRACTICE, "gandalf", "2026-07-02 12:00", amount=4_000_000, block=33333)], None)
+    store.ingest(XRPL, [vote("D", PRACTICE, "gandalf", "2026-07-02 12:00", topic="r01", block=33333)], None)
     missed = client.post(path, json={"tx": "D", "ledger": 1}, headers=mine).json()
     assert missed["match"] is False and missed["wait"] > 3500
     assert client.get(path, params={"tx": "D"}, headers=mine).json()["choices"] == []
@@ -211,11 +221,11 @@ def test_my_votes_says_which_one_is_left_to_read(store, magos, forum):  # noqa: 
     assert "read_at" not in client.get(f"/topics/most-powerful/wallet/{PRACTICE}").text
 
 
-def test_deleting_the_account_erases_what_was_read(store, fan, forum):  # noqa: F811
+def test_deleting_the_account_erases_what_was_read(store, fan, forum, cielos):  # noqa: F811
     missions, me = fan
     store.ingest(XRPL, [vote("A", ME, "gandalf", "2026-07-02 10:00", block=11111)], None)
     missions.read_vote(me, "A", 11111, at("2026-07-02 11:00"))
-    store.ingest(XRPL, [vote("B", ME, "gandalf", "2026-07-02 11:30", amount=1_000_000, block=22222)], None)
+    store.ingest(XRPL, [vote("B", ME, "gandalf", "2026-07-02 11:30", topic="r00", block=22222)], None)
     missions.read_vote(me, "B", 1, at("2026-07-02 12:00"))
     assert reads(store.pool) == reads(store.pool, "fan_ledger_misses") == 1
     forum.delete_account(me, at("2026-07-03 00:00"))
