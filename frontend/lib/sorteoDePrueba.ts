@@ -7,7 +7,7 @@ import {
   type Acta, type DetalleDelSorteo, type Entrante, type MisSorteos, type ReglasDelSorteo, type Sorteo, type Sorteos,
 } from "./sorteo.ts";
 
-export const REGLAS: ReglasDelSorteo = { votes_per_ticket: 10, min_people: 5, first_vote_days: 7, wait_ledgers: 1000, site_entries_only: true };
+export const REGLAS: ReglasDelSorteo = { weeks_per_ticket: 3, min_people: 5, first_vote_days: 7, wait_ledgers: 1000, site_entries_only: true };
 const wallet = (nombre: string) => `rFan${nombre}`.padEnd(34, "X");
 /** Quien tiene la sesión abierta en las pruebas de navegador. */
 export const YO = wallet("DePrueba");
@@ -43,17 +43,17 @@ export async function sorteosDePrueba(): Promise<SorteosDePrueba> {
   // El sorteo ya hecho: seis fans del sitio y un pago mandado directo a la red, que no participa.
   const ID = "weekly-2027-01-04";
   const CIERRA = "2027-01-04T00:00:00Z";
-  const fans: [string, number][] = [[YO, 34], [wallet("Quetzal"), 21], [wallet("Narwhal"), 10], [wallet("Capybara"), 47], [wallet("Otter"), 12], [wallet("Axolotl"), 30]];
+  const fans: [string, number][] = [[YO, 10], [wallet("Quetzal"), 7], [wallet("Narwhal"), 3], [wallet("Capybara"), 13], [wallet("Otter"), 4], [wallet("Axolotl"), 9]];
   const entrantes: Entrante[] = [];
   const boletos: string[] = [];
   const dueño = new Map<string, string>();
-  for (const [i, [quien, votos]] of fans.entries()) {
+  for (const [i, [quien, semanas]] of fans.entries()) {
     const entrada = await tx(i);
-    const cuantos = Math.floor(votos / REGLAS.votes_per_ticket);
-    entrantes.push({ wallet: quien, tx: entrada, at: `2027-01-0${1 + (i % 3)}T1${i}:00:00Z`, own_votes: votos, tickets: cuantos, left_out: null, seal: await selloDe(llave, quien) });
+    const cuantos = Math.floor(semanas / REGLAS.weeks_per_ticket);
+    entrantes.push({ wallet: quien, tx: entrada, at: `2027-01-0${1 + (i % 3)}T1${i}:00:00Z`, weeks: semanas, tickets: cuantos, left_out: null, seal: await selloDe(llave, quien) });
     for (let k = 1; k <= cuantos; k++) { boletos.push(`${entrada}:${k}`); dueño.set(`${entrada}:${k}`, quien); }
   }
-  entrantes.push({ wallet: wallet("Directo"), tx: await tx(99), at: "2027-01-03T09:30:00Z", own_votes: 15, tickets: null, left_out: "not_from_site", seal: "" });
+  entrantes.push({ wallet: wallet("Directo"), tx: await tx(99), at: "2027-01-03T09:30:00Z", weeks: 6, tickets: 0, left_out: "not_from_site", seal: "" });
   const lista = [...boletos].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   const textoLista = textoDeLaLista(ID, CIERRA, lista);
   const huellaLista = await sha256Hex(textoLista);
@@ -94,7 +94,7 @@ export async function sorteosDePrueba(): Promise<SorteosDePrueba> {
     record_account: null, open: [semanal, delTema, corona], waiting: [enEspera], recent: [hechoEnLista, sinSorteo], records: [acta],
   };
   const mio: MisSorteos = {
-    own_votes: 34, votes_per_ticket: REGLAS.votes_per_ticket, tickets: 3, first_vote_at: "2026-12-05T18:00:00Z", banned: false, votes_hidden: true, adults_only: true,
+    weeks: 10, weeks_per_ticket: REGLAS.weeks_per_ticket, tickets: 3, first_vote_at: "2026-12-05T18:00:00Z", banned: false, votes_hidden: true, adults_only: true,
     draws: [
       { ...semanal, mine: { entered: false, tx: null, tickets: 3, can_enter: true, why_not: null } },
       { ...delTema, mine: { entered: true, tx: await tx(7), tickets: 1, can_enter: false, why_not: null } },

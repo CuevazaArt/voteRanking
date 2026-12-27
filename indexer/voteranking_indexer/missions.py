@@ -1,28 +1,27 @@
 """Las misiones coleccionistas: 14 piezas que crecen con lo que hace el fan.
 
-Puntos 9, 14, 15 y 37 de la revisión de la alpha (21 de diciembre de 2026),
-con las decisiones del fundador: el avance se calcula fuera de la cadena, de
-los votos y del foro; pagar solo acelera y toda pieza se completa sin pagar;
-el Jury Room suma avance y nunca votos; al cerrar cada temporada queda un
-sello; y lo ganado nunca se quita. docs/MISIONES.md lo explica.
+Puntos 9, 14, 15 y 37 de la revisión de la alpha (21 de diciembre de 2026), con
+la cuenta del 27 de diciembre: las piezas premian **seguir temas**, no votar en
+muchos. El avance se calcula fuera de la cadena, de los votos y del foro; los Boosts
+no suman; al cerrar cada temporada queda un sello; y lo ganado nunca se quita.
+docs/MISIONES.md lo explica.
 
 Los números viven todos en `misiones.json`. Aquí está cómo se cuenta:
 
 1. Cada pieza junta **pasos**: hechos con fecha que ya están en la base. No
    hay contadores que mantener, así que cambiar una regla recalcula todo.
-1b. El único hecho que se guarda solo para una misión es qué votos suyos fue a
-   leer el fan en el ledger (`fan_ledger_reads`, la pieza `read`).
-2. Un paso que pasa del tope del día no se pierde: entra al día siguiente
-   (`drip`). El tope frena a quien paga mucho de golpe sin castigar a quien
-   vota en todo el primer día.
+1b. La medida es la semana de un tema (follows.py): cuentan los primeros tres temas
+   que el fan siguió cada semana. Los únicos hechos que se guardan solo para esto son el
+   toque "Sigo con…" (`fan_follows`) y qué votos suyos leyó en el ledger (`fan_ledger_reads`).
+2. Un paso que pasa del tope del día no se pierde: entra al día siguiente (`drip`).
 3. Una pieza se abre cuando la anterior de su rama llega a su tercera etapa.
    Lo que el fan hizo antes de abrirla ya cuenta.
 3b. Cada pieza tiene su propio número de etapas, de 4 a 9, y la página no dice
    cuántas ni en qué se convierte (palabras del fundador, 22 de diciembre de
    2026: "debe ser secreto ... debe ser misterioso").
-3c. Entre una etapa y la siguiente van 5 pasos o más en las piezas que pueden
-   sumar uno con cada voto (palabras del fundador, 24 de diciembre de 2026:
-   "por lo menos unos 5 votos"). docs/MISIONES.md, "El ritmo".
+3c. Cada pieza cambia a lo más una vez por semana, y a lo más dos piezas cambian en la
+   misma semana (`_grow`). La que espera no pierde nada: cambia al empezar otra semana.
+   Este freno reemplaza al de "por lo menos unos 5 votos" del 24 de diciembre.
 4. La única memoria de lo ganado son `fan_stages`, las etapas ya vistas, como piso, y
    `fan_seals`, los sellos ya vistos, por si la red de pruebas se reinicia.
 
@@ -36,7 +35,7 @@ import json
 import math
 import random
 from dataclasses import dataclass, field
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from importlib.resources import files
 from typing import Iterable, NamedTuple
 
@@ -44,6 +43,7 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
+from .follows import VISIBLE, WEEK, Follow, Follows, counted, followed, starts, week_of
 from .forum import BANNED_SQL, Forum, ForumError
 from .paradigma import SITE_GALAXY
 from .store import _iso
@@ -61,7 +61,6 @@ class Step(NamedTuple):
     """Un hecho que hace crecer una pieza."""
 
     at: datetime
-    weight: int = 1
     topic: int | None = None
 
 
@@ -81,17 +80,15 @@ def drip(steps: Iterable[Step], per_day: int, now: datetime) -> tuple[list[Credi
     today = now.astimezone(timezone.utc).date()
     for step in sorted(steps, key=lambda s: s.at):
         own = step.at.astimezone(timezone.utc).date()
-        for _ in range(step.weight):
-            if day is None or own > day:
-                day, used = own, 0
-            elif used >= per_day:
-                day, used = day + timedelta(days=1), 0
-            used += 1
-            if day > today:
-                waiting += 1
-            else:
-                at = step.at if day == own else datetime.combine(day, time(), timezone.utc)
-                credits.append(Credit(at, step.topic))
+        if day is None or own > day:
+            day, used = own, 0
+        elif used >= per_day:
+            day, used = day + timedelta(days=1), 0
+        used += 1
+        if day > today:
+            waiting += 1
+        else:
+            credits.append(Credit(step.at if day == own else starts(day), step.topic))
     return credits, waiting
 
 
@@ -111,6 +108,7 @@ class Missions:
         self.chain = chain
         self.rules = rules or RULES
         self.same_person = same_person
+        self.follows = Follows(pool, chain, self.rules["topics_per_week"])
 
     # ---- Lo público: las reglas, sin nada de nadie ----
 
@@ -170,42 +168,16 @@ class Missions:
     # ---- Leer ----
 
     def _read_votes(self, conn: Connection, address: str, now: datetime) -> _Votes:
-        """Cada voto que contó, con lo que pasó alrededor: si su candidato tenía
-        menos votos que nadie, y si después subió de lugar."""
+        """Cada voto que contó, también los pagados. Las piezas y los sellos solo usan los gratis."""
         rows = conn.execute(
             "SELECT v.cast_at, v.kind, v.season_id, v.candidate_id, v.topic_id, "
             "       v.replaced_at IS NULL OR v.replaced_at > %(now)s AS in_force, "
-            "       s.number AS season, s.starts_at, s.ends_at, "
-            "       c.id AS galaxy_id, r.slug::text AS topic, r.title, c.slug::text AS galaxy, "
-            "       c.name AS galaxy_name, n.slug::text AS candidate, n.name AS candidate_name, "
-            # El tema: el ranking general, o él mismo si tiene dimensiones.
-            "       CASE WHEN (r.main_topic_id IS NOT NULL AND r.dimension_id IS NOT NULL) OR EXISTS "
-            "            (SELECT 1 FROM topics d WHERE d.main_topic_id = r.id AND d.dimension_id IS NOT NULL) THEN true ELSE false END AS bridge, "
-            "       COALESCE(low.fewest, false) AS fewest, climb.at AS climbed_at "
+            "       s.number AS season, s.ends_at, r.slug::text AS topic, r.title, c.slug::text AS galaxy, "
+            "       c.name AS galaxy_name, n.slug::text AS candidate, n.name AS candidate_name "
             "FROM votes v JOIN wallets w ON w.id = v.wallet_id "
             "JOIN seasons s ON s.id = v.season_id JOIN topics r ON r.id = v.topic_id "
             "JOIN topic_galaxies c ON c.topic_id = r.id "
             "JOIN topic_candidates rc ON rc.id = v.candidate_id JOIN nodes n ON n.id = rc.node_id "
-            # La historia de su candidato: el renglón que dejó este voto y el anterior. Un voto
-            # pagado no mueve a nadie y no deja renglón (migración 0120): vale su hora.
-            "LEFT JOIN LATERAL (SELECT ph.id, ph.at FROM position_history ph "
-            "   WHERE ph.season_id = v.season_id AND ph.candidate_id = v.candidate_id "
-            "   AND ph.chain = v.chain AND ph.tx_hash = v.tx_hash "
-            "   UNION ALL SELECT 9223372036854775807, v.cast_at WHERE v.kind = 'paid' LIMIT 1) own ON true "
-            "LEFT JOIN LATERAL (SELECT ph.position, ph.votes FROM position_history ph "
-            "   WHERE ph.season_id = v.season_id AND ph.candidate_id = v.candidate_id "
-            "   AND (ph.at, ph.id) < (own.at, own.id) ORDER BY ph.at DESC, ph.id DESC LIMIT 1) before ON true "
-            # Antes del voto nadie tenía menos, y alguien tenía más.
-            "LEFT JOIN LATERAL (SELECT min(o.votes) = before.votes AND max(o.votes) > before.votes AS fewest "
-            "   FROM topic_candidates x JOIN LATERAL (SELECT ph.votes FROM position_history ph "
-            "      WHERE ph.season_id = v.season_id AND ph.candidate_id = x.id "
-            "      AND (ph.at, ph.id) < (own.at, own.id) ORDER BY ph.at DESC, ph.id DESC LIMIT 1) o ON true "
-            "   WHERE x.topic_id = v.topic_id AND (x.retired_at IS NULL OR x.retired_at > v.cast_at)) low ON true "
-            # La primera vez que quedó más arriba, mientras el voto seguía con él.
-            "LEFT JOIN LATERAL (SELECT ph.at FROM position_history ph "
-            "   WHERE ph.season_id = v.season_id AND ph.candidate_id = v.candidate_id "
-            "   AND (ph.at, ph.id) >= (own.at, own.id) AND ph.position < before.position AND ph.at <= %(now)s "
-            "   AND ph.at < COALESCE(v.replaced_at, 'infinity') ORDER BY ph.at, ph.id LIMIT 1) climb ON true "
             "WHERE w.chain = %(chain)s AND w.address = %(address)s AND v.accepted AND v.cast_at <= %(now)s "
             "ORDER BY v.cast_at, v.tx_hash",
             {"chain": self.chain, "address": address, "now": now},
@@ -220,109 +192,127 @@ class Missions:
     # ---- Los pasos de cada pieza ----
 
     def _steps(self, conn: Connection, member_id: int, found: _Votes, now: datetime) -> dict[str, list[Step]]:
-        votes = found.votes
-        posts = self._posts(conn, member_id, now)
-        activity = [v["cast_at"] for v in votes] + [p["created_at"] for p in posts]
-        steps = {
-            "evolve": self._votes_given(votes),
-            "arrive": _first(votes, lambda v: v["topic_id"]),
-            "complete": self._galaxies_done(conn, votes),
+        follows = followed(conn, self.chain, [found.address], now + timedelta(microseconds=1))[found.address]
+        mine = counted(follows, self.rules["topics_per_week"])
+        seasons = self._season_of(conn, mine)
+        galaxies = {r["topic_id"]: r["id"] for r in conn.execute(
             # El Gran Ranking no abre nada: su comunidad es la del sitio, no una galaxia.
-            "open": _first([v for v in votes if v["galaxy"] != SITE_GALAXY], lambda v: v["galaxy_id"]),
-            "climb": self._with_boost((v["climbed_at"], v) for v in votes if v["climbed_at"]),
-            "repair": self._with_boost((v["cast_at"], v) for v in votes if v["fewest"]),
-            "build": _first([v for v in votes if v["bridge"]], lambda v: v["topic_id"]),
+            "SELECT topic_id, id FROM topic_galaxies WHERE topic_id = ANY(%s) AND slug <> %s",
+            (list({f.topic for f in mine}), SITE_GALAXY)).fetchall()}
+        own = [v for v in found.votes if v["kind"] == "free"]
+        posts = self._posts(conn, member_id, now)
+        # Votar, decir "sigo" o escribir, en cualquier tema y también fuera de uno.
+        activity = [f.at for f in follows] + [v["cast_at"] for v in own] + [p["created_at"] for p in posts]
+        steps = {
+            "evolve": [Step(f.at, f.topic) for f in mine],
+            "arrive": _nth(mine, lambda f: (seasons[f], f.topic), self.rules["arrive_weeks"]),
+            "complete": _nth(mine, lambda f: (seasons[f], f.topic), self.rules["complete_weeks"]),
+            "open": _nth([f for f in mine if f.topic in galaxies], lambda f: (seasons[f], galaxies[f.topic]), 1),
+            "climb": self._climbed(conn, found.address, now),
+            "repair": self._stayed(conn, own, mine, seasons),
+            "build": self._backed(conn, member_id, now),
             "distill": self._supported(conn, member_id, posts, now),
             "help": self._helped(conn, member_id, now),
             "design": self._approved(conn, member_id, now),
-            "fill": _days(activity, lambda t: t.isocalendar()[:2]),
+            "fill": _days(activity, week_of),
             "cook": self._party_days(conn, activity),
             "read": self._read_on_the_ledger(conn, member_id, found.address, now),
         }
         self._name_topics(conn, found, steps)
         return steps
 
-    def _weight(self, vote: dict) -> int:
-        return self.rules["steps_per_boost" if vote["kind"] == "paid" else "steps_per_vote"]
+    @staticmethod
+    def _season_of(conn: Connection, follows: list[Follow]) -> dict[Follow, datetime | None]:
+        """De qué temporada es cada semana seguida. Se nombra por la fecha en que empezó, que
+        es la misma para todos: un tema nuevo va en su temporada 1 cuando los demás van en la 3."""
+        rows = conn.execute("SELECT topic_id, starts_at, ends_at FROM seasons WHERE topic_id = ANY(%s)",
+                            (list({f.topic for f in follows}),)).fetchall() if follows else []
+        by_topic: dict[int, list[dict]] = {}
+        for r in rows:
+            by_topic.setdefault(r["topic_id"], []).append(r)
+        return {f: next((r["starts_at"] for r in by_topic.get(f.topic, [])
+                         if r["starts_at"] <= f.at and (r["ends_at"] is None or f.at < r["ends_at"])), None) for f in follows}
 
-    def _votes_given(self, votes: list[dict]) -> list[Step]:
-        """Cada voto. Mover el propio no es otro voto: cuenta una vez por temporada."""
-        steps, own = [], set()
-        for v in votes:
-            if v["kind"] == "free":
-                if v["season_id"] in own:
-                    continue
-                own.add(v["season_id"])
-            steps.append(Step(v["cast_at"], self._weight(v), v["topic_id"]))
-        return steps
+    def _climbed(self, conn: Connection, address: str, now: datetime) -> list[Step]:
+        """Temas donde su favorito subió por los votos de otros, una vez por tema y temporada.
+        El lugar de partida es el que dejó su propio voto: con él no sube nadie."""
+        rows = conn.execute(
+            "SELECT DISTINCT ON (v.season_id) v.topic_id, climb.at FROM votes v JOIN wallets w ON w.id = v.wallet_id "
+            "JOIN LATERAL (SELECT ph.id, ph.at, ph.position FROM position_history ph WHERE ph.season_id = v.season_id "
+            "   AND ph.candidate_id = v.candidate_id AND ph.chain = v.chain AND ph.tx_hash = v.tx_hash LIMIT 1) own ON true "
+            "JOIN LATERAL (SELECT ph.at FROM position_history ph WHERE ph.season_id = v.season_id "
+            "   AND ph.candidate_id = v.candidate_id AND (ph.at, ph.id) > (own.at, own.id) AND ph.position < own.position "
+            "   AND ph.at <= %(now)s AND ph.at < COALESCE(v.replaced_at, 'infinity') ORDER BY ph.at, ph.id LIMIT 1) climb ON true "
+            "WHERE w.chain = %(chain)s AND w.address = %(address)s AND v.accepted AND v.kind = 'free' AND v.cast_at <= %(now)s "
+            "ORDER BY v.season_id, climb.at",
+            {"chain": self.chain, "address": address, "now": now}).fetchall()
+        return [Step(r["at"], r["topic_id"]) for r in rows]
 
-    def _with_boost(self, events: Iterable[tuple[datetime, dict]]) -> list[Step]:
-        """Una vez por candidato y temporada. Si además lo empujó, vale lo de un empujón."""
-        steps, best = [], {}
-        for at, v in sorted(events, key=lambda e: e[0]):
-            key = (v["season_id"], v["candidate_id"])
-            extra = self._weight(v) - best.get(key, 0)
-            if extra > 0:
-                best[key] = self._weight(v)
-                steps.append(Step(at, extra, v["topic_id"]))
-        return steps
+    def _stayed(self, conn: Connection, votes: list[dict], follows: list[Follow], seasons: dict[Follow, datetime | None]) -> list[Step]:
+        """Semanas en que siguió un tema y se quedó con su favorito aunque no iba primero.
+        Quedarse es que su voto ya estaba con él desde una semana anterior."""
+        kept = []
+        for f in follows:
+            vote = next((v for v in reversed(votes) if v["topic_id"] == f.topic and v["cast_at"] <= f.at), None)
+            if vote is not None and week_of(vote["cast_at"]) < f.week and (vote["ends_at"] is None or f.at < vote["ends_at"]):
+                kept.append((f, vote))
+        if not kept:
+            return []
+        rows = conn.execute(
+            "SELECT k.n FROM unnest(%(s)s::bigint[], %(c)s::bigint[], %(at)s::timestamptz[]) WITH ORDINALITY AS k(season, candidate, at, n) "
+            "JOIN LATERAL (SELECT ph.position FROM position_history ph WHERE ph.season_id = k.season AND ph.candidate_id = k.candidate "
+            "   AND ph.at <= k.at ORDER BY ph.at DESC, ph.id DESC LIMIT 1) place ON true WHERE place.position > 1",
+            {"s": [v["season_id"] for _, v in kept], "c": [v["candidate_id"] for _, v in kept], "at": [f.at for f, _ in kept]}).fetchall()
+        behind = {r["n"] - 1 for r in rows}
+        return [Step(f.at, f.topic) for i, (f, _) in enumerate(kept) if i in behind]
 
-    def _galaxies_done(self, conn: Connection, votes: list[dict]) -> list[Step]:
-        """Comunidades donde el fan ya votó en todo lo que se votaba en ese
-        momento. Un ranking que se abra después no la descompleta."""
-        ids = list({v["galaxy_id"] for v in votes})
-        windows = conn.execute(
-            "SELECT r.id, g.id AS galaxy_id, r.archived_at, s.starts_at, s.ends_at, "
-            "       (SELECT min(rc.joined_at) FROM topic_candidates rc WHERE rc.topic_id = r.id) AS born "
-            "FROM topics r JOIN topic_galaxies g ON g.topic_id = r.id JOIN seasons s ON s.topic_id = r.id WHERE g.id = ANY(%s) "
-            # Los que agrupan a otros no reciben votos.
-            "AND NOT EXISTS (SELECT 1 FROM topics h WHERE h.main_topic_id = r.id AND h.region_id IS NOT NULL)",
-            (ids,),
-        ).fetchall() if ids else []
-        voted: dict[int, set[int]] = {}
-        done: set[int] = set()
-        steps = []
-        for v in votes:
-            galaxy, at = v["galaxy_id"], v["cast_at"]
-            mine = voted.setdefault(galaxy, set())
-            mine.add(v["topic_id"])
-            if galaxy in done:
-                continue
-            on = {w["id"] for w in windows
-                  if w["galaxy_id"] == galaxy and w["starts_at"] <= at
-                  and (w["ends_at"] is None or at < w["ends_at"])
-                  and (w["archived_at"] is None or w["archived_at"] > at)
-                  and w["born"] is not None and w["born"] <= at}
-            # Una comunidad de un solo ranking no es una colección.
-            if len(on) > 1 and on <= mine:
-                done.add(galaxy)
-                steps.append(Step(at, 1, v["topic_id"]))
-        return steps
+    def _backed(self, conn: Connection, member_id: int, now: datetime) -> list[Step]:
+        """Postulados de otros que apoyó y que la curación aprobó. De cada ronda de un tema
+        cuentan sus primeros apoyos, para que apoyar todo no sirva. Apoyar uno ya aprobado no cuenta."""
+        rows = conn.execute(
+            "SELECT b.decided_at AS at, b.topic_id FROM ("
+            "  SELECT n.status, n.decided_at, rr.topic_id, "
+            "         row_number() OVER (PARTITION BY n.round_id ORDER BY s.created_at, n.id) AS turn "
+            "  FROM proposal_supports s JOIN proposals n ON n.id = s.proposal_id JOIN topic_rounds rr ON rr.id = n.round_id "
+            "  WHERE s.member_id = %(me)s AND n.proposed_by <> %(me)s AND (n.decided_at IS NULL OR s.created_at < n.decided_at)"
+            ") b WHERE b.turn <= %(first)s AND b.status = 'approved' AND b.decided_at IS NOT NULL",
+            {"me": member_id, "first": self.rules["supports_per_round"]}).fetchall()
+        return self._settled(conn, member_id, now, (Step(r["at"], r["topic_id"]) for r in rows))
+
+    # ---- El toque "Sigo con…" (follows.py) ----
+
+    def follow(self, member: dict | None, topic: str, now: datetime | None = None) -> dict:
+        """El fan sigue con su favorito. Dice además qué piezas cambiaron con el toque."""
+        Forum._require(member)
+        now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+        before = {p["piece"]: p["stage"] for p in self.shelf(member, now)["pieces"]}
+        out = self.follows.follow(member, topic, now)
+        after = self.shelf(member, now)["pieces"] if out["added"] else []
+        return {**out, "grew": [p["piece"] for p in after if p["stage"] > before[p["piece"]]]}
 
     # ---- La prueba de lectura (docs/MISIONES.md) ----
 
     def _ledger_votes(self, conn: Connection, member_id: int, address: str) -> list[dict]:
         """Cada pago de un voto suyo que contó, con el número de ledger que lo selló
         y cuándo lo leyó. Mover el voto propio no es otro voto: sus pagos de una
-        temporada comparten la primera lectura. Cada Empujón es un voto aparte."""
+        temporada comparten la primera lectura. Los Boosts no se leen: ya no suman."""
         return conn.execute(
             "SELECT v.tx_hash, v.topic_id, v.replaced_at IS NULL AS in_force, cv.block, s.number AS season, "
-            "       t.slug::text AS topic, n.slug::text AS candidate, x.vote, min(r.read_at) OVER same AS read_at, "
+            "       t.slug::text AS topic, n.slug::text AS candidate, min(r.read_at) OVER same AS read_at, "
             "       row_number() OVER (same ORDER BY v.cast_at, v.tx_hash) = 1 AS first "
             "FROM votes v JOIN wallets w ON w.id = v.wallet_id "
-            "CROSS JOIN LATERAL (SELECT v.season_id || ':' || CASE v.kind WHEN 'free' THEN '' ELSE v.tx_hash END AS vote) x "
             "JOIN chain_votes cv ON cv.chain = v.chain AND cv.tx_hash = v.tx_hash "
             "JOIN seasons s ON s.id = v.season_id JOIN topics t ON t.id = v.topic_id "
             "JOIN topic_candidates tc ON tc.id = v.candidate_id JOIN nodes n ON n.id = tc.node_id "
             "LEFT JOIN fan_ledger_reads r ON r.member_id = %(me)s AND r.chain = v.chain AND r.tx_hash = v.tx_hash "
-            "WHERE w.chain = %(chain)s AND w.address = %(address)s AND v.accepted "
-            "WINDOW same AS (PARTITION BY x.vote) ORDER BY v.cast_at, v.tx_hash",
+            "WHERE w.chain = %(chain)s AND w.address = %(address)s AND v.accepted AND v.kind = 'free' "
+            "WINDOW same AS (PARTITION BY v.season_id) ORDER BY v.cast_at, v.tx_hash",
             {"me": member_id, "chain": self.chain, "address": address},
         ).fetchall()
 
     def _read_on_the_ledger(self, conn: Connection, member_id: int, address: str, now: datetime) -> list[Step]:
         """Un paso por cada voto suyo que leyó en el ledger. Uno solo, aunque lo lea otra vez."""
-        return [Step(v["read_at"], 1, v["topic_id"]) for v in self._ledger_votes(conn, member_id, address)
+        return [Step(v["read_at"], v["topic_id"]) for v in self._ledger_votes(conn, member_id, address)
                 if v["first"] and v["read_at"] is not None and v["read_at"] <= now]
 
     def mark_reads(self, member: dict | None, topics: list[dict]) -> None:
@@ -383,7 +373,8 @@ class Missions:
                 return {"match": False, "wait": 0}
         after = self._piece(member, "read", now)
         return {"match": True, "read_at": _iso(read or now), "again": read is not None,
-                "grew": after["stage"] > before["stage"], "stage": after["stage"], "waiting": after["waiting"]}
+                "grew": after["stage"] > before["stage"], "stage": after["stage"], "waiting": after["waiting"],
+                "ready": after["ready"]}
 
     def _own_vote(self, conn: Connection, member: dict, tx_hash: str) -> dict:
         vote = next((v for v in self._ledger_votes(conn, member["id"], member["address"])
@@ -400,11 +391,7 @@ class Missions:
     def _piece(self, member: dict, piece: str, now: datetime) -> dict:
         return next(p for p in self.shelf(member, now)["pieces"] if p["piece"] == piece)
 
-    # Lo que se ve de un mensaje: ni oculto, ni borrado, ni plegado, ni en espera.
-    _VISIBLE = (
-        "p.hidden_at IS NULL AND p.deleted_at IS NULL AND p.removed_at IS NULL "
-        "AND p.folded_at IS NULL AND p.pending_at IS NULL AND t.hidden_at IS NULL"
-    )
+    _VISIBLE = VISIBLE  # la usan también el ranking de fans y las pruebas
 
     # A qué mensaje contesta uno. Contestar el que abre la conversación se guarda
     # sin `reply_to` (Forum._answers): también es responderle a quien la abrió.
@@ -455,7 +442,7 @@ class Missions:
         ).fetchall()
         reached = {r["post_id"]: r["at"] for r in rows}
         return self._settled(conn, member_id, now, (
-            Step(max(p["created_at"] + self._wait, reached[p["id"]]), 1, p["topic_id"])
+            Step(max(p["created_at"] + self._wait, reached[p["id"]]), p["topic_id"])
             for p in posts if p["id"] in reached))
 
     def _helped(self, conn: Connection, member_id: int, now: datetime) -> list[Step]:
@@ -471,7 +458,7 @@ class Missions:
             {"me": member_id, "now": now, "days": self.rules["newcomer_days"]},
         ).fetchall()
         return self._settled(conn, member_id, now, (
-            Step(r["created_at"] + self._wait, 1, r["topic_id"]) for r in rows))
+            Step(r["created_at"] + self._wait, r["topic_id"]) for r in rows))
 
     def _approved(self, conn: Connection, member_id: int, now: datetime) -> list[Step]:
         """Candidatos que postuló y entraron a la lista."""
@@ -480,7 +467,7 @@ class Missions:
             "JOIN topic_rounds rr ON rr.id = n.round_id WHERE n.proposed_by = %s AND n.status = 'approved'",
             (member_id,),
         ).fetchall()
-        return self._settled(conn, member_id, now, (Step(r["at"], 1, r["topic_id"]) for r in rows))
+        return self._settled(conn, member_id, now, (Step(r["at"], r["topic_id"]) for r in rows))
 
     def _parties(self, conn: Connection) -> list[tuple[datetime, datetime]]:
         """Las fiestas: los primeros y los últimos días de cada temporada."""
@@ -515,39 +502,79 @@ class Missions:
     # ---- De pasos a etapas ----
 
     def _grow(self, steps: dict[str, list[Step]], floor: dict[str, dict[int, dict]], now: datetime) -> dict[str, dict]:
-        """La etapa de cada pieza en `now`, siguiendo el árbol desde la raíz."""
+        """La etapa de cada pieza en `now`, siguiendo el árbol desde la raíz.
+
+        Nacer no hace fila: una pieza saca su primera forma en cuanto tiene su primer
+        paso. Después, cada una cambia a lo más una vez por semana, y en toda la estantería
+        a lo más `changes_per_week`. La que ya juntó lo suyo y no cupo cambia al empezar la
+        semana siguiente, y si varias esperan pasa primero la que va antes en el árbol."""
         out: dict[str, dict] = {}
-        opens = self.rules["opens_at_stage"]
+        credits: dict[str, list[Credit]] = {}
+        changed: dict[date, set[str]] = {}  # qué piezas cambiaron (o nacieron) cada semana
+        turns: dict[date, int] = {}         # cuántos cambios lleva cada semana
+        always = datetime.min.replace(tzinfo=timezone.utc)
+
+        def keep(pid: str, stage: int, at: datetime) -> None:
+            changed.setdefault(week_of(at), set()).add(pid)
+            if stage > 1:
+                turns[week_of(at)] = turns.get(week_of(at), 0) + 1
+
         for piece in self.rules["pieces"]:
-            pid, parent = piece["id"], piece["after"]
-            credits, waiting = drip((s for s in steps.get(pid, []) if s.at <= now), self.rules["steps_per_day"], now)
+            pid = piece["id"]
+            credits[pid], waiting = drip((s for s in steps.get(pid, []) if s.at <= now), self.rules["steps_per_day"], now)
             # Una etapa guardada que la pieza ya no tiene (se acortó su lista) no cuenta.
-            kept = {n: r for n, r in floor.get(pid, {}).items() if r["at"] <= now and n <= len(piece["stages"])}
+            reached = {} if piece.get("soon") else {
+                n: r for n, r in floor.get(pid, {}).items() if r["at"] <= now and n <= len(piece["stages"])}
+            top = max(reached, default=0)
+            for n in range(1, top):  # una etapa guardada incluye las de abajo
+                reached.setdefault(n, reached[top])
+            for n, r in reached.items():
+                keep(pid, n, r["at"])
+            out[pid] = {"piece": pid, "branch": piece["branch"], "after": piece["after"], "waiting": waiting,
+                        "stage": top, "reached": reached, "opened": min((r["at"] for r in reached.values()), default=None)}
+
+        def opened(piece: dict) -> datetime | None:
+            parent = piece["after"]
             if parent is None:
-                opened: datetime | None = datetime.min.replace(tzinfo=timezone.utc)
-            else:
-                # La raíz abre todas las ramas con el primer voto; las demás, al llegar a su tercera etapa.
-                root = out[parent]["branch"] == "root"
-                opened = out[parent]["reached"].get(1 if root else opens, {}).get("at")
-                if kept and opened is None:
-                    opened = min(r["at"] for r in kept.values())
-            reached: dict[int, dict] = {}
-            if not piece.get("soon") and opened is not None:
-                for n, need in enumerate(piece["stages"], start=1):
-                    if len(credits) >= need:
-                        c = credits[need - 1]
-                        reached[n] = {"at": max(c.at, opened), "topic": c.topic}
-                for n, r in kept.items():
-                    # Lo ya visto manda: ni se quita ni cambia de fecha.
-                    reached[n] = r
-                top = max(reached, default=0)
-                for n in range(1, top):  # una etapa guardada incluye las de abajo
-                    reached.setdefault(n, reached[top])
-            stage = max(reached, default=0)
-            total = max(len(credits), piece["stages"][stage - 1] if stage else 0)
-            out[pid] = {"piece": pid, "branch": piece["branch"], "after": parent, "waiting": waiting, "steps": total,
-                        "state": "soon" if piece.get("soon") else "open" if opened is not None else "locked",
-                        "stage": stage, "reached": dict(sorted(reached.items()))}
+                return always
+            # La raíz abre todas las ramas con el primer voto; las demás, al llegar a su tercera etapa.
+            root = out[parent]["branch"] == "root"
+            by_tree = out[parent]["reached"].get(1 if root else self.rules["opens_at_stage"], {}).get("at")
+            return by_tree if by_tree is not None else out[piece["id"]]["opened"]
+
+        def next_change(piece: dict) -> datetime | None:
+            """Cuándo le toca su siguiente forma, si ya la ganó."""
+            p, since = out[piece["id"]], opened(piece)
+            if piece.get("soon") or since is None or p["stage"] >= len(piece["stages"]):
+                return None
+            need = piece["stages"][p["stage"]]
+            if len(credits[p["piece"]]) < need:
+                return None
+            at = max(credits[p["piece"]][need - 1].at, since, p["reached"][p["stage"]]["at"] if p["stage"] else always)
+            while p["stage"] and (p["piece"] in changed.get(week_of(at), ())
+                                  or turns.get(week_of(at), 0) >= self.rules["changes_per_week"]):
+                at = starts(week_of(at) + WEEK)
+            return at
+
+        while True:
+            due = [(at, i, piece) for i, piece in enumerate(self.rules["pieces"])
+                   if (at := next_change(piece)) is not None and at <= now]
+            if not due:
+                break
+            at, _, piece = min(due, key=lambda d: d[:2])
+            p = out[piece["id"]]
+            p["stage"] += 1
+            p["reached"][p["stage"]] = {"at": at, "topic": credits[p["piece"]][piece["stages"][p["stage"] - 1] - 1].topic}
+            keep(p["piece"], p["stage"], at)
+
+        for piece in self.rules["pieces"]:
+            p = out[piece["id"]]
+            p["state"] = "soon" if piece.get("soon") else "open" if opened(piece) is not None else "locked"
+            p["steps"] = max(len(credits[p["piece"]]), piece["stages"][p["stage"] - 1] if p["stage"] else 0)
+            # Ya ganó su siguiente forma y espera su semana.
+            p["ready"] = next_change(piece) is not None
+            p["reached"] = dict(sorted(p["reached"].items()))
+            del p["opened"]
         return out
 
     def _floor(self, conn: Connection, member_id: int) -> dict[str, dict[int, dict]]:
@@ -613,7 +640,7 @@ class Missions:
             p = pieces.get(rule["id"])
             if p is None:
                 out.append({"piece": rule["id"], "branch": rule["branch"], "after": rule["after"], "steps": 0,
-                            "waiting": 0, "stage": 0, "next": None, "reached": [],
+                            "waiting": 0, "ready": False, "stage": 0, "next": None, "reached": [],
                             "state": "soon" if rule.get("soon") else "locked"})
                 continue
             following = rule["stages"][p["stage"]] if p["stage"] < len(rule["stages"]) else None
@@ -653,13 +680,14 @@ def ledger_choices(block: int, seed: str) -> list[int]:
     return [start, start + first, start + first + second]
 
 
-def _first(votes: list[dict], key) -> list[Step]:
-    """Un paso por cada cosa distinta, la primera vez."""
-    seen, steps = set(), []
-    for v in votes:
-        if key(v) not in seen:
-            seen.add(key(v))
-            steps.append(Step(v["cast_at"], 1, v["topic_id"]))
+def _nth(follows: list[Follow], key, n: int) -> list[Step]:
+    """Un paso por cada cosa distinta, la vez número `n` que aparece."""
+    seen: dict = {}
+    steps = []
+    for f in follows:
+        seen[key(f)] = seen.get(key(f), 0) + 1
+        if seen[key(f)] == n:
+            steps.append(Step(f.at, f.topic))
     return steps
 
 

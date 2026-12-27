@@ -33,6 +33,7 @@ Esto vale para todas las cuentas, con el interruptor prendido o apagado:
 - `GET /jury-room/account/votes` y `GET /jury-room/account/votes/{tema}` contestan lo de quien abrió la sesión, y de nadie más. No aceptan otra dirección.
 - `GET /wallets/{wallet}/votes`, que antes le daba esa lista a cualquiera, ahora contesta 403 (`owner_only`) y la sanción pública, si la hay.
 - Qué votos leyó cada quien en el ledger ([MISIONES.md](MISIONES.md), "La prueba de lectura") sale solo en `GET /jury-room/account/votes`, y entre qué números elige, solo en `GET /jury-room/account/ledger-reads`, los dos con su sesión. Ninguna lectura pública lo dice.
+- El toque "Sigo con…" ([SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md)) sale solo en `GET /jury-room/account/follows` y en `GET /jury-room/account/votes`, con la sesión de su dueño. Diría en qué temas votó, así que ninguna lectura pública lo dice, tampoco la lista de un sorteo.
 - `GET /jury-room/account/missions` da la estantería solo a su dueño. Con el voto oculto, la tarjeta de una pieza no nombra el ranking y su enlace lleva a `/trove/missions` ([MISIONES.md](MISIONES.md)).
 
 La página del inicio tampoco manda ya la dirección de quien votó: la gráfica no la usa.

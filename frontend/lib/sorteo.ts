@@ -24,7 +24,7 @@ export type Motivo = "no_ticket" | "too_new" | "not_in_topic" | "banned" | "same
 export type PorQueNo = Motivo | "adults_only" | "age_required";
 
 export type ReglasDelSorteo = {
-  votes_per_ticket: number; min_people: number; first_vote_days: number; wait_ledgers: number; site_entries_only: boolean;
+  weeks_per_ticket: number; min_people: number; first_vote_days: number; wait_ledgers: number; site_entries_only: boolean;
 };
 
 export type Pieza = { hash: string; name: string; kind: TipoDeSorteo; season: number | null; candidate: { slug: string; name: string | null } | null };
@@ -76,7 +76,7 @@ export type Sorteos = {
 };
 
 export type Entrante = {
-  wallet: string; tx: string; at: string; own_votes: number | null; tickets: number | null; left_out: Motivo | null;
+  wallet: string; tx: string; at: string; weeks: number | null; tickets: number | null; left_out: Motivo | null;
   /** El sello que traía su entrada en la red; vacío si el pago se mandó directo. null mientras la lista sigue abierta. */
   seal: string | null;
 };
@@ -93,8 +93,8 @@ export type DetalleDelSorteo = Sorteo & {
 
 /** Lo de cada fan, con su sesión. */
 export type MisSorteos = {
-  own_votes: number;
-  votes_per_ticket: number;
+  weeks: number;
+  weeks_per_ticket: number;
   tickets: number;
   first_vote_at: string | null;
   banned: boolean;
@@ -154,6 +154,9 @@ export type Comprobacion = {
   /** La llave de los sellos es la que se anunció, y quedó fuera por su sello justo quien no
    * lo traía. null: la lista sigue abierta, o en ese sorteo valía cualquier entrada. */
   sellos: boolean | null;
+  /** Cada wallet tiene en la lista los boletos que le dan sus semanas. null: la lista sigue abierta.
+   * Cuántas semanas lleva cada una lo cuenta el sitio: no sale entero de la red. */
+  boletos: boolean | null;
   /** La cuenta señala el mismo boleto que anunció el sitio. null: todavía no hay ganador. */
   ganador: boolean | null;
   /** La pieza sale de la misma huella que señaló al ganador. */
@@ -167,20 +170,35 @@ export type Comprobacion = {
 /** Repite en este navegador la cuenta de un sorteo. No le pregunta nada a nadie:
  * la huella del ledger se puede leer en cualquier explorador de la red. */
 export async function comprobar(
-  d: Pick<DetalleDelSorteo, "id" | "closes_at" | "list" | "list_hash" | "ledger_hash" | "winner" | "treasure" | "rules" | "seal_commit" | "seal_key" | "entrants">,
+  d: Pick<DetalleDelSorteo, "id" | "kind" | "closes_at" | "list" | "list_hash" | "ledger_hash" | "winner" | "treasure" | "rules" | "seal_commit" | "seal_key" | "entrants">,
 ): Promise<Comprobacion> {
   const huellaDeLaLista = await sha256Hex(textoDeLaLista(d.id, d.closes_at, d.list));
   const lista = huellaDeLaLista === d.list_hash;
   const sellos = await sellosEnOrden(d);
+  const boletos = boletosEnOrden(d);
   if (!d.winner || !d.ledger_hash || d.list.length === 0) {
-    return { lista, sellos, ganador: null, pieza: null, huellaDeLaLista, lugar: null, boleto: null, huella: null };
+    return { lista, sellos, boletos, ganador: null, pieza: null, huellaDeLaLista, lugar: null, boleto: null, huella: null };
   }
   const { lugar, huella } = await elegir(d.id, huellaDeLaLista, d.ledger_hash, d.list.length, d.winner.attempt);
   const boleto = [...d.list].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))[lugar];
   return {
-    lista, sellos, ganador: lista && boleto === d.winner.ticket && lugar === d.winner.position,
+    lista, sellos, boletos, ganador: lista && boleto === d.winner.ticket && lugar === d.winner.position,
     pieza: d.treasure ? d.treasure.hash === huella : null, huellaDeLaLista, lugar, boleto, huella,
   };
+}
+
+/** ¿Los boletos de cada wallet salen de las semanas que publica el sitio, y son los de la lista?
+ * En la pieza de un tema va uno por persona. Quien quedó fuera no lleva ninguno. */
+export function boletosEnOrden(d: Pick<DetalleDelSorteo, "kind" | "rules" | "entrants" | "list">): boolean | null {
+  if (!d.entrants.length || d.entrants.every((e) => e.weeks === null)) return null;
+  const enLaLista = new Map<string, number>();
+  for (const boleto of d.list) enLaLista.set(boleto.split(":")[0], (enLaLista.get(boleto.split(":")[0]) ?? 0) + 1);
+  return d.entrants.every((e) => {
+    const ganados = Math.floor((e.weeks ?? 0) / d.rules.weeks_per_ticket);
+    const van = e.left_out ? 0 : d.kind === "topic" ? Math.min(1, ganados) : ganados;
+    const puestos = enLaLista.get(e.tx) ?? 0;
+    return (e.tickets ?? 0) === van && puestos === van && (e.left_out !== null || van > 0);
+  });
 }
 
 /** ¿La llave publicada es la anunciada, y quedó fuera por su sello justo quien no lo traía?

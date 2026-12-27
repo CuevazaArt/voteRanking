@@ -136,6 +136,7 @@ function Mision({ p, nuevas = [], fiesta, deMuestra }: { p: Pieza } & Comun) {
         )}
         {/* Sin números ni barra: solo qué tan cerca se siente el siguiente cambio. */}
         {pista && <p className="mision-pista" data-pista={pista}><i aria-hidden="true" />{t.pieza.pista[pista]}</p>}
+        {!deMuestra && p.ready && p.stage > 0 && <p className="note">{t.pieza.lista}</p>}
         {p.waiting > 0 && p.state === "open" && p.next && <p className="note">{t.pieza.esperan(p.waiting)}</p>}
         {completa && <p className="mision-falta">{t.pieza.completa}</p>}
         {p.piece === "cook" && fiesta && p.state !== "soon" && (

@@ -147,6 +147,7 @@ function HojaDeLectura({ cadena, tx, nombre, tema, onClose }: {
           <PiezaDeMision pieza="read" etapa={hecha.stage} size={132} />
           <p className="lectura-si"><strong>{t.si}</strong> {hecha.again ? t.otraVez : hecha.grew ? t.crecio(objeto) : t.paso(objeto)}</p>
           {hecha.waiting > 0 && <p className="note">{todos.misiones.pieza.esperan(hecha.waiting)}</p>}
+          {hecha.ready && <p className="note">{todos.misiones.pieza.lista}</p>}
           <div className="sheet-actions">
             <button type="button" onClick={onClose}>{t.volver}</button>
             <Enlace href={MISIONES}>{t.misiones}</Enlace>

@@ -43,7 +43,7 @@ Líneas que faltan, para cuando se encienda o se publique cada cosa:
 | Asistente de propuestas ([ASISTENTE.md](ASISTENTE.md)) | 3 y 7 | La línea propuesta en ese documento. |
 | Borrador de mensaje guardado en el navegador (en construcción) | 6 | Que el texto sin enviar se queda en ese navegador, y hasta cuándo. |
 | Aviso de que alguien respondió (en construcción) | 3 o 6 | Qué se guarda para saber qué ya se vio, y dónde. |
-| Lucky Draw ([SORTEO.md](SORTEO.md)), apagado | 1, 2 y 9 | Que la entrada queda escrita en XRP Ledger con el boleto; que la wallet, los votos propios y los boletos de quien entra salen en la lista pública del sorteo, y la wallet de quien gana; que por quién votó no se publica; que nada de eso se puede borrar de la red. Los términos ya lo dicen en su parte del sorteo. |
+| Lucky Draw ([SORTEO.md](SORTEO.md)), apagado | 1, 2 y 9 | Que la entrada queda escrita en XRP Ledger con el boleto; que la wallet, las semanas que lleva siguiendo temas y los boletos de quien entra salen en la lista pública del sorteo, y la wallet de quien gana; que por quién votó y qué temas sigue no se publica; que nada de eso se puede borrar de la red. Los términos ya lo dicen en su parte del sorteo. |
 
 ## Dónde viven
 
