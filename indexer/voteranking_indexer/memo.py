@@ -10,7 +10,8 @@ limpio (decisión de Juan, 24 de diciembre de 2026). Siguen en la cadena, donde
 nadie puede borrarlas; aquí se ignoran como cualquier otro pago.
 
 Un apoyo voluntario al proyecto (docs/APOYO.md) llega a la misma cuenta, pero
-con otra nota, `voteRanking/apoyo/v0`. Aquí no se lee: un apoyo no es un voto.
+con otra nota: `voteRanking/apoyo/v1`, con un dibujo de gracias (gracias.py), o
+`voteRanking/apoyo/v0`, vacía. Aquí no se leen: un apoyo no es un voto.
 
 Una entrada al sorteo (docs/SORTEO.md) también llega a la misma cuenta, con la
 nota `voteRanking/draw/v1`: `{"d": sorteo, "s": sello}`. Tampoco es un voto:
@@ -26,9 +27,10 @@ from dataclasses import dataclass
 MEMO_TYPE = "voteRanking/v2"
 VERSION = 2
 ACTION_MOVE = "m"
-# La nota de un apoyo voluntario. Está aquí para que nadie la use por error
-# como nota de voto.
+# Las notas de un apoyo voluntario: la vacía y la del dibujo de gracias. Están
+# aquí para que nadie las use por error como nota de voto.
 MEMO_TYPE_SUPPORT = "voteRanking/apoyo/v0"
+MEMO_TYPE_THANKS = "voteRanking/apoyo/v1"
 # La nota de una entrada al sorteo: dice a cuál. El boleto dibujado va en otra
 # nota del mismo pago (`voteRanking/ticket/v1`), que el lector no lee.
 MEMO_TYPE_DRAW = "voteRanking/draw/v1"
