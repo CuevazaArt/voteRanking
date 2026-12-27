@@ -150,6 +150,10 @@ class Settings:
     # entre todos (2 millones son unos pocos dólares con Claude Haiku 5.5).
     translate_per_day: int = 40
     translate_month_chars: int = 2_000_000
+    # El perfil público y los retos entre fans (profiles.py, challenges.py,
+    # docs/RETOS_Y_PERFIL.md). Vacío: apagado, y la web no enseña nada. "1": para todos.
+    # Una lista de wallets separadas por comas: solo ellas abren perfil y retan, para probarlo.
+    social: str = ""
     # El asistente de propuestas con IA (docs/ASISTENTE.md). APAGADO hasta que el
     # fundador lo encienda: hace falta VR_ASISTENTE=1 y una clave. Todo lo demás
     # es PROVISIONAL. Sin clave propia usa la de la traducción.
@@ -224,6 +228,7 @@ class Settings:
             draws_site_only=os.environ.get("VR_SORTEO_SOLO_DEL_SITIO", "").strip().lower() not in {"0", "false", "no"},
             records_seed=os.environ.get("VR_ACTAS_SEMILLA", "").strip(),
             records_account=os.environ.get("VR_ACTAS_CUENTA", "").strip(),
+            social=os.environ.get("VR_SOCIAL", "").strip(),
             api_docs=os.environ.get("VR_API_DOCS", "").lower() in {"1", "true", "si", "sí"},
             reads_per_minute=int(os.environ.get("VR_LECTURAS_POR_MINUTO", "300")),
             searches_per_minute=int(os.environ.get("VR_BUSQUEDAS_POR_MINUTO", "40")),

@@ -1,0 +1,96 @@
+/* El perfil público de un fan y los retos (docs/RETOS_Y_PERFIL.md). Van en su propia hoja
+   porque son una sola función que se enciende aparte; los colores, las letras y los radios
+   salen de las variables de :root (globals.css). */
+
+/* El signo de los retos: dos banderines que se encuentran (components/Retos.tsx). */
+.signo-reto { flex: none; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.signo-reto-a { fill: var(--rosa); stroke: var(--rosa); }
+.signo-reto-b { fill: var(--turquesa); stroke: var(--turquesa); }
+.reta { gap: 10px; }
+
+/* ---- La cajita del reto, en la hoja del voto y en su página ---- */
+.reto-caja {
+  display: grid; gap: 12px; padding: 14px; background: var(--bg-2); border: 2px solid var(--line-campo); border-radius: 16px;
+}
+.reto-caja:focus { outline: none; }
+.reto-caja p { margin: 0; overflow-wrap: anywhere; }
+.reto-nombre {
+  display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--font-titulo); font-weight: 800; font-size: 1.15rem; line-height: 1.2;
+}
+/* Con los votos ocultos, lo que se va a ver se lee primero. */
+.reto-aviso { padding-left: 12px; border-left: 4px solid var(--gold); }
+.reto-mandado { margin: 0; padding: 12px 14px; border-left: 4px solid var(--lima); background: var(--bg-2); border-radius: 12px; }
+
+/* ---- La página que abre el amigo ---- */
+.reto-pagina { display: grid; justify-items: center; gap: 12px; max-width: 560px; margin: 0 auto; text-align: center; }
+.reto-pagina > * { margin: 0; max-width: 100%; }
+.reto-pagina h1 { font-size: clamp(2rem, 9vw, 3.2rem); line-height: 1.05; overflow-wrap: anywhere; }
+.reto-pagina h2 { margin: 0; }
+.reto-quien { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.1rem; }
+.reto-quien p { min-width: 0; }
+.reto-quien p { margin: 0; overflow-wrap: anywhere; }
+.reto-elige { display: grid; gap: 12px; width: 100%; max-width: 420px; margin-top: 8px; }
+.reto-elige .button-link { min-height: 52px; font-size: 1.05rem; text-align: center; }
+.reto-elige .note { margin: 0; }
+.reto-resultado { width: 100%; max-width: 420px; padding: 14px; border: 2px solid var(--line-campo); border-radius: 16px; background: var(--panel); }
+.reto-resultado p { margin: 0; }
+.reto-resultado .my-actions { justify-content: center; margin-top: 12px; }
+.reto-resultado[data-juntos] { border-color: var(--lima); }
+.reto-pagina .reto-caja { width: 100%; max-width: 420px; text-align: start; }
+
+/* ---- Lo de quien retó, en Trove ---- */
+.aviso-de-retos {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; padding: 6px 14px;
+  background: var(--bg-2); border: 2px solid var(--lima); border-radius: 14px; font-weight: 700;
+}
+.aviso-de-retos a { display: inline-flex; align-items: center; min-height: 44px; }
+.mis-retos { scroll-margin-top: 84px; }
+.mis-retos h2 { display: flex; align-items: center; gap: 10px; }
+.mis-retos > ul, .guide .mis-retos > ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.mi-reto { display: grid; gap: 10px; padding: 14px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 16px; }
+.mi-reto p, .mi-reto h3 { margin: 0; overflow-wrap: anywhere; }
+.mi-reto-cabeza { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: center; }
+.mi-reto-cabeza h3 a { display: inline-flex; align-items: center; min-height: 44px; }
+.mi-reto-queda { display: block; }
+.mi-reto-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.mi-reto-acciones > a, .mi-reto-acciones > .link-button { display: inline-flex; align-items: center; min-height: 44px; }
+.mi-reto-acciones > .link-button { padding-inline: 0; }
+.respuestas, .guide .respuestas { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.respuestas li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: center; }
+.respuestas li > span { overflow-wrap: anywhere; }
+.respuesta-que { display: block; color: var(--muted); }
+.respuestas li[data-juntos] .respuesta-que { color: var(--lima); font-weight: 700; }
+/* El punto que avisa en el botón de Trove. El mismo aviso va escrito en su nombre. */
+.punto-de-reto { width: 12px; height: 12px; border-radius: 50%; background: var(--lima); box-shadow: 0 0 0 2px var(--bg-2); }
+.barra-tu-cara .punto-de-reto { position: absolute; top: -2px; right: -2px; }
+
+/* ---- Los interruptores de la página pública, en la cuenta ---- */
+.mi-perfil { display: grid; gap: 12px; }
+.mi-perfil-partes { display: grid; gap: 12px; margin-left: 6px; padding-left: 14px; border-left: 4px solid var(--jacaranda); }
+/* Con los votos ocultos no se pueden prender; la razón va escrita debajo. */
+.mi-perfil-partes .switch[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }
+.mi-perfil-enlaces { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mi-perfil-enlaces .compartir-rapido { margin: 0; }
+
+/* ---- La página de un fan ---- */
+.perfil { max-width: 860px; margin: 0 auto; }
+.perfil-cabeza { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; margin-bottom: 14px; }
+.perfil-cabeza h1 { margin: 0; overflow-wrap: anywhere; }
+.perfil-cabeza code { overflow-wrap: anywhere; }
+.perfil-nombre { margin: 0 0 2px; font-weight: 800; color: var(--gold); }
+.perfil-tuya { margin: 0 0 14px; padding: 10px 14px; border-left: 4px solid var(--turquesa); background: var(--bg-2); border-radius: 12px; }
+.perfil h2 { margin-top: 0; }
+.perfil-votos { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.perfil-votos li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; }
+.perfil-votos li > span { display: grid; overflow-wrap: anywhere; }
+.perfil-votos a, .perfil .mi-dicho-pie a { display: inline-flex; align-items: center; min-height: 44px; }
+.perfil .mi-dicho-pie { align-items: center; }
+.perfil-sellos { margin-top: 0; }
+.perfil > .note a { display: inline-flex; align-items: center; min-height: 44px; }
+/* El nombre de alguien que abrió su página (components/Identidad.tsx). */
+.identidad-enlace { display: inline-flex; align-items: center; min-height: 32px; color: var(--text); text-decoration-color: var(--turquesa); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+@media (forced-colors: active) {
+  .punto-de-reto { border: 6px solid Highlight; }
+  .reto-resultado[data-juntos], .aviso-de-retos { border-color: Highlight; }
+}

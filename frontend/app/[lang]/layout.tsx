@@ -9,6 +9,8 @@ import "../arte.css";
 import "../bienvenida.css";
 // El dibujo de en qué va el voto lleva su propia hoja (docs/FASES_DEL_VOTO.md).
 import "../estados.css";
+// El perfil público y los retos (docs/RETOS_Y_PERFIL.md).
+import "../social.css";
 // La barra de acceso rápido y la guía de después de votar (docs/ACCESO_RAPIDO.md).
 import "../barra.css";
 // El panel de IA de cada tema (docs/PANEL_DE_IA.md).

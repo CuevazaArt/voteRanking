@@ -274,7 +274,7 @@ function PostItem({ post, presenta, now, thread, nuevo, recorrido, reacciona, re
   return (
     <li className={`post${post.hidden ? " is-hidden" : ""}${nuevo ? " is-new" : ""}`} id={`m${post.id}`} tabIndex={-1}>
       <p className="post-meta">
-        <Identidad address={post.author} />
+        <Identidad address={post.author} enlaza />
         {post.mine && <span className="tag-you">{c.tu}</span>}
         {/* Quien abrió el hilo: se reconoce en medio de una conversación larga. */}
         {!presenta && !post.mine && thread.kind !== "comments" && post.author === thread.author && <span className="tag-author">{c.autor}</span>}

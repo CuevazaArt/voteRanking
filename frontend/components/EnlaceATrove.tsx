@@ -3,6 +3,7 @@ import { usePathname } from "next/navigation";
 import { TROVE } from "@/lib/rutas";
 import Cofre from "./Cofre";
 import { Enlace, useTextos } from "./Idioma";
+import { useMisRetos } from "./useMisRetos";
 
 /** ¿Está en Trove? "page" en su primera página; "true" en las demás pestañas. */
 export function useEnTrove(): "page" | "true" | undefined {
@@ -18,10 +19,11 @@ export function useEnTrove(): "page" | "true" | undefined {
  * se queda como él la dejó.
  */
 export default function EnlaceATrove() {
-  const t = useTextos().trove;
+  const { trove: t, social } = useTextos();
+  const { nuevas } = useMisRetos();
   return (
-    <Enlace href={TROVE} className="trove-link" aria-label={t.abrir} aria-current={useEnTrove()}>
-      <Cofre size={22} />{t.nombre}
+    <Enlace href={TROVE} className="trove-link" aria-label={nuevas ? `${t.abrir}. ${social.mios.nuevas(nuevas)}` : t.abrir} aria-current={useEnTrove()}>
+      <Cofre size={22} />{t.nombre}{nuevas > 0 && <span className="punto-de-reto" aria-hidden="true" />}
     </Enlace>
   );
 }

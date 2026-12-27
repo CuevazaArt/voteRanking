@@ -9,6 +9,7 @@
 // para no necesitarlas, o usa una partícula que no cambia (에, 의, 도, 까지).
 // "표" es voto aquí; para una tabla se dice "테이블", para que no se confundan.
 import type { Textos } from "./es.ts";
+import { SOCIAL_KO } from "./social/ko.ts";
 
 const LOCALIDAD = "ko-KR";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -1176,6 +1177,10 @@ export const KO: Textos = {
       bad_reply: "이 글에는 더 이상 답글을 달 수 없어요.",
       ribbon_changed: "이 주제의 후보가 바뀌었어요. 페이지를 새로고침하고 다시 시도하세요.",
       votes_hidden: "voteRanking에서 내 표를 숨기고 있어요. 팬 랭킹에 나오려면 계정에서 숨기기를 꺼 주세요.",
+      social_age: "이 계정에서는 쓸 수 없어요. 내 표는 그대로 반영돼요.",
+      profile_closed: "먼저 내 페이지를 공개하세요.",
+      no_vote: "먼저 이 주제에 투표하세요. 방금 투표했다면 표가 반영될 때까지 기다려 주세요.",
+      own_challenge: "내가 만든 챌린지예요.",
       image_missing: "이미지를 골라 주세요.",
       image_too_big: "이미지 파일이 너무 커요. 더 가벼운 이미지를 써 보세요.",
       image_too_large: "이미지의 픽셀 수가 너무 많아요. 크기를 줄여서 다시 해 보세요.",
@@ -3478,6 +3483,8 @@ export const KO: Textos = {
       alOcultar: "켜면 팬 랭킹에서도 빠져요.",
     },
   },
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/ko.ts. */
+  social: SOCIAL_KO,
   cinta: {
     titulo: "나의 리본",
     entrada: "이 주제의 후보를 내 순서대로 놓아 보세요. 왼쪽이 가장 좋은 자리예요. 리본은 나에게만 보이고, 비용이 없으며, 투표로 세지 않아요.",

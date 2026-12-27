@@ -77,6 +77,9 @@ def test_paths_lose_queries_wallets_and_transaction_hashes():
     assert clean_path("/en/my-votes?wallet=raceZThMXYzKxwMRyNjAou6NhoUFZ7wbKe#top") == "/en/my-votes"
     assert clean_path("/en/r/x/y/wallet/raceZThMXYzKxwMRyNjAou6NhoUFZ7wbKe") == "/en/r/x/y/wallet/:wallet"
     assert clean_path(f"/en/vote/{tx}") == "/en/vote/:tx"
+    # A quién visitó no se mide: ni un perfil ni un reto (docs/RETOS_Y_PERFIL.md).
+    assert clean_path("/en/fan/abcd2345wxyz") == "/en/fan/:code"
+    assert clean_path("/es/challenge/abcd2345wxyz?a=1") == "/es/challenge/:code" and clean_path("/en/fans") == "/en/fans"
     assert clean_path("https://otro.example/en") == ""
     assert clean_path("/en/" + "a" * 500) == ("/en/" + "a" * 500)[:200]
     assert clean_path("/en/ca\x00fe\n") == "/en/cafe"

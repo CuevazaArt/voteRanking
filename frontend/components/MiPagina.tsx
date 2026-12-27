@@ -6,6 +6,7 @@ import { walletLabel } from "@/lib/vote";
 import AvatarConFoto from "./AvatarConFoto";
 import Cofre from "./Cofre";
 import { Enlace, useTextos } from "./Idioma";
+import { AvisoDeRetos } from "./Retos";
 import { useWallet } from "./WalletProvider";
 
 /**
@@ -41,6 +42,7 @@ export default function MiPagina() {
           );
         })}
       </nav>
+      <AvisoDeRetos />
     </div>
   );
 }

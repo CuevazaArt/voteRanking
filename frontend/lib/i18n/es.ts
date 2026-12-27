@@ -10,6 +10,8 @@
 // Las frases con {marcas} llevan piezas dentro (lib/i18n/rico.ts): cada idioma
 // conserva las mismas marcas y las pone donde le suene natural.
 
+import { SOCIAL_ES } from "./social/es.ts";
+
 const LOCALIDAD = "es-MX";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
 const cuenta = (n: number, uno: string, varios: string) => `${numero(n)} ${n === 1 ? uno : varios}`;
@@ -1225,6 +1227,10 @@ export const ES = {
       bad_reply: "Ese mensaje ya no se puede contestar.",
       ribbon_changed: "Cambiaron los candidatos de este tema. Recarga la página e inténtalo de nuevo.",
       votes_hidden: "Tus votos están ocultos en voteRanking. Deja de ocultarlos en tu cuenta para entrar al ranking de fans.",
+      social_age: "Esto no está disponible para esta cuenta. Tu voto cuenta igual.",
+      profile_closed: "Primero abre tu página.",
+      no_vote: "Primero vota en este tema. Si acabas de votar, espera a que tu voto cuente.",
+      own_challenge: "Este es tu propio reto.",
       image_missing: "Elige una imagen.",
       image_too_big: "Esa imagen pesa demasiado. Prueba con una más ligera.",
       image_too_large: "Esa imagen es demasiado grande. Achícala y prueba otra vez.",
@@ -3599,6 +3605,8 @@ export const ES = {
     },
   },
   /** La cinta de cada fan, "Your Ribbon" (docs/CINTA.md). PROVISIONAL. */
+  /** El perfil público y los retos (docs/RETOS_Y_PERFIL.md): lib/i18n/social/es.ts. */
+  social: SOCIAL_ES,
   cinta: {
     titulo: "Tu cinta",
     entrada:
