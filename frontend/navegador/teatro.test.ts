@@ -73,7 +73,7 @@ const VOTOS_DEL_FRENTE: Record<string, [string, string, number][]> = {
 };
 
 /** El tema que abre en cada idioma, con su tabla y su historia. */
-function abre(idioma: string) {
+function loQueAbre(idioma: string) {
   const dia = (k: number) => Math.floor(HOY / 86400) * 86400 - (6 - k) * 86400;
   if (idioma === "es") return { tema: FRUTA, tabla: FRUTAS, changes: [] };
   if (VOTOS_DEL_FRENTE[idioma]) {
@@ -89,7 +89,7 @@ function abre(idioma: string) {
 
 function contesta(ruta: URL): unknown {
   const idioma = ruta.searchParams.get("lang") ?? "en";
-  const { tema, tabla, changes } = abre(idioma);
+  const { tema, tabla, changes } = loQueAbre(idioma);
   const filas = tabla.map(([candidate, name, votes], i) => ({ position: i + 1, candidate, name, votes, fans: votes, first_vote: null }));
   const resumen = { ...tema, status: "voting", season: 1, votes: tabla.reduce((n, [, , v]) => n + v, 0) };
   // El que no va al frente siempre lleva más votos: aun así no abre la portada.
@@ -402,7 +402,7 @@ test("la cinta del teatro cabe en los seis idiomas en un celular angosto", async
       await pieza(p, 0).click();
       await p.waitForTimeout(200);
       const sobra = await p.locator(".teatro").evaluate((c) => [...c.querySelectorAll("button, a, p, h3")].filter((e) => {
-        if (e.closest(".cinta-riel, .sr-only")) return false;
+        if (e.closest(".cinta-riel, .elige-favorito ul, .sr-only")) return false; // las dos tiras se deslizan
         const r = e.getBoundingClientRect();
         return r.width > 0 && (r.left < -1 || r.right > innerWidth + 1);
       }).map((e) => e.textContent));

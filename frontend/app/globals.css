@@ -481,6 +481,8 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   transform-origin: top left; animation: idioma-abre 0.22s var(--ease);
 }
 .site-header .idioma-lista { display: block; padding: 6px; }
+/* En el celular el botón va en la esquina derecha: la lista se abre hacia adentro. */
+@media (max-width: 719px) { .site-header .idioma-lista { left: auto; right: 0; transform-origin: top right; } }
 /* Una tira de papel picado arriba de la lista. */
 .idioma-lista::before {
   content: ""; display: block; height: 4px; margin: 0 6px 6px; border-radius: 4px; background: var(--rainbow);
