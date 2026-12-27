@@ -37,6 +37,7 @@ from psycopg_pool import ConnectionPool
 
 from .forum import Forum, ForumError
 from .huella import DailyPrint
+from .limpio import clean_text
 
 REASONS = ("privacy", "takedown", "press", "support", "other")
 # Los motivos con valor legal tienen su propio cupo diario (ContactRules.legal_per_day).
@@ -77,8 +78,8 @@ def _iso(value: datetime | None) -> str | None:
 
 
 def _clean(value: str) -> str:
-    """Sin espacios en los extremos ni caracteres de control (salvo saltos de línea)."""
-    return "".join(ch for ch in (value or "") if ch in "\n\t" or ch >= " ").strip()
+    """Sin espacios en los extremos ni nada que no se vea (limpio.py)."""
+    return clean_text(value).strip()
 
 
 def detail(text: str) -> int:

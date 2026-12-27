@@ -152,7 +152,7 @@ export function CampoDeRespuesta({ a, clave, enfocar = true, ruta, limite, medid
     if (!entrada.dentro) return entrada.entrar();
     setBusy(true);
     try {
-      const nuevo = await forumApi<{ id: number }>(ruta, { method: "POST", body: { body: texto, lang: idioma, reply_to: a.id, ...(favorito && { backs: favorito }) } });
+      const nuevo = await forumApi<{ id: number }>(ruta, { method: "POST", body: { body: texto, lang: idioma, reply_to: a.id, ...(favorito && { backs: favorito }), ...(borrador.valor.escritura && { written: borrador.valor.escritura }) } });
       borrador.limpiar();
       medir(medida);
       cue("rise");

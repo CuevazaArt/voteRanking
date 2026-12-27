@@ -25,6 +25,8 @@ export type ReglasDeCuenta = {
   images?: OfertaDeImagenes | null;
   /** Los votos de esta cuenta llevan arte: Trove ofrece verlo (docs/ARTE_DEL_VOTO.md). */
   vote_art?: boolean;
+  /** Guarda cómo dice alguien que escribió, y acepta el motivo de reporte de los asistentes (docs/AGENTES.md). */
+  written?: boolean;
   /** Cuántos gustos caben. Un lector anterior no lo manda y no se ofrecen. */
   max_tastes?: number;
 };

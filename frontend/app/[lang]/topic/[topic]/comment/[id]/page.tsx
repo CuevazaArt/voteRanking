@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import BotonCompartir from "@/components/Compartir";
+import { MarcaDeEscritura } from "@/components/ComoSeEscribio";
 import Identidad from "@/components/Identidad";
 import { Enlace } from "@/components/Idioma";
 import Rico from "@/components/Rico";
@@ -52,7 +53,7 @@ export default async function ComentarioCompartido({ params }: { params: Params 
       <p>{t.pagina.dijo}</p>
       <blockquote className="comment-quote" lang={c.lang}>
         {c.body.split(/\n{2,}/).map((parrafo, i) => <p key={i}>{parrafo}</p>)}
-        <footer><Identidad address={c.author} /></footer>
+        <footer><Identidad address={c.author} /> <MarcaDeEscritura de={c.written} /></footer>
       </blockquote>
       <p className="lead">{c.topic.title}</p>
       <Enlace href={`${rutaDelTema(topic)}#comments`} className="button-link">

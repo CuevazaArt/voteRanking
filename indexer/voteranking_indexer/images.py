@@ -29,6 +29,7 @@ from psycopg import Connection, errors
 from psycopg_pool import ConnectionPool
 
 from .forum import Forum, ForumError
+from .limpio import clean_text
 from .storage import Storage
 
 log = logging.getLogger(__name__)
@@ -273,7 +274,7 @@ class Images:
         member = self.forum._writer(member, now)
         if not declared:
             raise ForumError(422, "image_not_declared", "Confirm that the image is yours before uploading it")
-        alt = " ".join((alt or "").split()) if kind == "fan_art" else ""
+        alt = " ".join(clean_text(alt).split()) if kind == "fan_art" else ""
         low, high = self.rules.alt
         if kind == "fan_art" and not low <= len(alt) <= high:
             raise ForumError(422, "image_alt", f"Describe the image in {low} to {high} characters")

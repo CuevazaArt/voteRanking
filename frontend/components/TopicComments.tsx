@@ -5,6 +5,7 @@ import { favoritoVigente, PieDePublicar, respuestaGuardada, useBorrador, useEntr
 import BotonDeReporte, { NotaDeReporte } from "@/components/BotonDeReporte";
 import { CampoDeRespuesta, ContestaA, Respuestas, useRecorrido } from "@/components/Conversacion";
 import { HojaDeCompartir, IconoCompartir } from "@/components/Compartir";
+import { MarcaDeEscritura } from "@/components/ComoSeEscribio";
 import { useZonaLocal } from "@/components/Fecha";
 import { Defiende, ElegirFavorito } from "@/components/Favorito";
 import { ForumProblem, forumApi, useForum } from "@/components/ForumSession";
@@ -274,7 +275,7 @@ export function NuevoComentario({ base, clave, maximo, candidatos, defiende, rot
     if (!entrada.dentro) return entrada.entrar();
     setBusy(true);
     try {
-      const nuevo = await forumApi<Comentario>(base, { method: "POST", body: { body: texto, lang: idioma, ...(favorito && { backs: favorito }) } });
+      const nuevo = await forumApi<Comentario>(base, { method: "POST", body: { body: texto, lang: idioma, ...(favorito && { backs: favorito }), ...(borrador.valor.escritura && { written: borrador.valor.escritura }) } });
       borrador.limpiar();
       medir("comment_post");
       setAviso(t.publicado);
@@ -358,6 +359,7 @@ function ItemDeComentario({ c, now, topic, titulo, candidatos, reacciona, aQuien
         <span>{now ? ago(c.created_at, now, todos, zona) : ""}</span>
         {aQuien}
         <Defiende post={c} candidatos={candidatos} />
+        <MarcaDeEscritura de={c.written} />
       </p>
       {c.removed ? (
         <p className="note">{todos.foro.estado.retirado}</p>
