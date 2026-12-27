@@ -41,4 +41,5 @@ Sin `TEST_DATABASE_URL`, las pruebas que necesitan base se saltan. En GitHub cor
 | `voteranking_indexer/engine.py` | Las reglas: qué voto cuenta, mover el gratis, posiciones, historia y fotos. |
 | `voteranking_indexer/catalog.py` | La red, los rankings, sus miembros y temporadas. |
 | `voteranking_indexer/store.py` | Guarda lo leído y responde las consultas de la API. |
+| `voteranking_indexer/xaman_watch.py` | Los avisos de Xaman y cuándo mirar cada solicitud de firma ([docs/AVISOS_DE_XAMAN.md](../docs/AVISOS_DE_XAMAN.md)). |
 | `voteranking_indexer/chains/` | Un adaptador por cadena; hoy XRPL. |
