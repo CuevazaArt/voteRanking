@@ -229,7 +229,8 @@ class Sanctions:
     def warn(self, actor: dict | None, addresses: list[str], reason: str, case: str = "",
              now: datetime | None = None) -> dict:
         """La única advertencia: cada wallet del grupo la ve al entrar al foro.
-        Sus votos siguen contando."""
+        Sus votos siguen contando. El registro público dice a cuántas wallets se
+        advirtió, sin direcciones ni motivo; el equipo lo lee completo."""
         now = _now(now)
         actor = self.forum._require(actor, "moderator", now)
         reason = _text(reason, "The reason", 3, 500)
@@ -320,7 +321,9 @@ class Sanctions:
             ).fetchone()
             if row is None:
                 raise ForumError(404, "not_found", "That wallet has no sanction")
-            self.forum._log(conn, now, actor, "lift_sanction", "wallet", None, reason, {"address": address})
+            self.forum._log(conn, now, actor, "lift_sanction", "wallet", None, reason,
+                            # Qué se quitó: una advertencia no se cuenta en público (forum.log).
+                            {"address": address, "was": "banned" if row["banned_at"] is not None else "warned"})
         return {"lifted": True, "recount": self._recount() if row["banned_at"] is not None else None}
 
     def unlist(self, actor: dict | None, funder: str, reason: str, now: datetime | None = None) -> dict:
