@@ -6,6 +6,7 @@
 // no se rompe el voto oculto: nadie aparece junto a un candidato por haber
 // votado, solo por haberlo dicho. Lógica pura.
 import type { Comentario } from "./comentarios.ts";
+import type { Escritura } from "./escritura.ts";
 
 export type Voces = {
   /** Las últimas personas distintas que hablaron por el candidato, de la más reciente a la más vieja. */
@@ -27,6 +28,7 @@ export type Defensa = {
   excerpt: string;
   /** Cuántas personas distintas la apoyan. */
   support: number;
+  written?: Escritura | null;
 };
 
 export const CARAS_A_LA_VISTA = 3;

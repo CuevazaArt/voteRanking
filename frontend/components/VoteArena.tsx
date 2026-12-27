@@ -13,6 +13,7 @@ import type { RankingRow } from "@/lib/types";
 import { faltaParaMover, formatXrp, myVotes, waitText } from "@/lib/vote";
 import { anotarToque } from "@/lib/ultimo";
 import { verVoto } from "@/lib/votoEnCurso";
+import { candidatoPedido, sinVotoPedido } from "@/lib/votoPreparado";
 import AnimatedNumber from "./AnimatedNumber";
 import BotonDeReporte, { NotaDeReporte } from "./BotonDeReporte";
 import Cinta from "./Cinta";
@@ -62,14 +63,19 @@ type Props = {
   colores?: Record<string, string>;
   /** Muestra debajo la cinta del fan (docs/CINTA.md). */
   conCinta?: boolean;
+  /** A quién trae ya elegido la dirección (?vote=saturn, lib/votoPreparado.ts). */
+  preparado?: string | null;
 };
+
+/** Lo más que un enlace con el voto preparado espera a saber si la persona ya entró. */
+const ESPERA_DEL_ENLACE_MS = 2_500;
 
 // Donde se vota: la tabla de la temporada con un botón por candidato. Al
 // confirmarse un voto, las filas se reacomodan solas. Explorar no pide wallet;
 // la wallet se pide hasta que alguien toca "Votar".
 export default function VoteArena({
   galaxy, topic, title, rows, season, seasonEndsAt, projectAccount, costUnit, priceScale, cooldownSeconds, maxPaid,
-  heading, summary, className, rowNote, onShown, highlight, siguientes, siguienteDe, colores, reportable = false, conCinta,
+  heading, summary, className, rowNote, onShown, highlight, siguientes, siguienteDe, colores, reportable = false, conCinta, preparado = null,
 }: Props) {
   const todos = useTextos();
   const t = todos.voto.mesa;
@@ -140,6 +146,38 @@ export default function VoteArena({
     }
   }, [account, practice, season, galaxy, topic, rows, wallet.connector]);
 
+  // El voto preparado (docs/AGENTES.md): la dirección trae a alguien ya elegido y la hoja se abre sola con él, una
+  // vez. Solo la abre: `elegirTarget` y no `setTarget`, porque la persona todavía no ha tocado nada. Se espera a saber
+  // si ya entró, y un voto que dejó a medio firmar (arriba) va antes que cualquier enlace.
+  const [traido, setTraido] = useState<string | null>(null);
+  const [noCompite, setNoCompite] = useState(false);
+  const atendido = useRef<string | null>(null);
+  const asentada = wallet.ready && (Boolean(account) || !wallet.member);
+  useEffect(() => {
+    if (!preparado || season === null || atendido.current === preparado) return;
+    const reloj = setTimeout(() => {
+      atendido.current = preparado;
+      if (targetRef.current || verVoto().hojaAbierta) return;
+      const quien = candidatoPedido(preparado, rows);
+      setNoCompite(!quien);
+      setTraido(quien);
+      elegirTarget(quien);
+    }, asentada ? 0 : ESPERA_DEL_ENLACE_MS);
+    return () => clearTimeout(reloj);
+  }, [preparado, season, rows, asentada]);
+  const titulo = useRef<HTMLHeadingElement>(null);
+  const cerrarHoja = () => {
+    setTarget(null);
+    if (!traido) return;
+    // Ya se vio: recargar o volver atrás no debe abrirla otra vez.
+    setTraido(null);
+    window.history.replaceState(window.history.state, "", window.location.pathname + sinVotoPedido(window.location.search) + window.location.hash);
+  };
+  const verTodos = () => {
+    titulo.current?.scrollIntoView({ block: "start" });
+    titulo.current?.focus({ preventScroll: true });
+  };
+
   const free = status.free_vote;
   // La elección en espera se muestra mientras no hay voto que cuente; con el voto puesto, se olvida.
   const eleccion = guardada && !free && !status.hidden && rows.some((r) => r.candidate === guardada.candidate) ? guardada : null;
@@ -173,7 +211,8 @@ export default function VoteArena({
   return (
     <>
     <section className={`card arena ${className ?? ""}`} aria-labelledby="votar-titulo">
-      <h2 id="votar-titulo">{heading ?? t.titulo}</h2>
+      <h2 id="votar-titulo" ref={titulo} tabIndex={-1}>{heading ?? t.titulo}</h2>
+      {preparado && <p role="status" className={noCompite ? "note enlace-sin-candidato" : "sr-only"}>{noCompite ? t.enlaceSinCandidato : ""}</p>}
       <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={!account || ((practice || sabido) && !free && !status.hidden)} principal conFecha />
       {summary}
       {!account && eleccion ? (
@@ -291,7 +330,8 @@ export default function VoteArena({
         row={targetRow} rows={shown} galaxy={galaxy} topic={topic} title={title}
         {...paraLaHoja} projectAccount={projectAccount}
         cooldownSeconds={cooldownSeconds} siguientes={invitaciones} colores={colores}
-        onClose={() => setTarget(null)}
+        preparada={traido !== null && traido === target} alVerTodos={verTodos}
+        onClose={cerrarHoja}
       />
       <HojaDeCompartir
         abierta={sharedRow !== null}

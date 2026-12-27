@@ -1,0 +1,82 @@
+import { MarcaDeEscritura } from "@/components/ComoSeEscribio";
+import DibujoDelAsistente from "@/components/DibujoDelAsistente";
+import { Enlace } from "@/components/Idioma";
+import Rico from "@/components/Rico";
+import { ESCRITURAS } from "@/lib/escritura";
+import { alternativas, textos } from "@/lib/i18n";
+import { AGENTES, rutaDelTema, rutaDelVotoPreparado, SALA } from "@/lib/rutas";
+import { sitioALaVista } from "@/lib/vistaPrevia";
+
+type Params = Promise<{ lang: string }>;
+
+export async function generateMetadata({ params }: { params: Params }) {
+  const { lang } = await params;
+  const t = textos(lang).agentes;
+  return { title: t.titulo, description: t.descripcion, alternates: { languages: alternativas(AGENTES) } };
+}
+
+function Lista({ id, titulo, lista }: { id: string; titulo: string; lista: readonly string[] }) {
+  return (
+    <section className="card" aria-labelledby={id}>
+      <h2 id={id}>{titulo}</h2>
+      <ul>{lista.map((x) => <li key={x}>{x}</li>)}</ul>
+    </section>
+  );
+}
+
+// La página de los asistentes de IA (docs/AGENTES.md). La leen dos: la persona
+// que trae uno y el propio asistente. Todo está en el HTML, sin JavaScript:
+// muchos asistentes leen la página sin abrirla en un navegador.
+export default async function AgentsPage({ params }: { params: Params }) {
+  const { lang } = await params;
+  const t = textos(lang).agentes;
+  const p = t.preparado;
+  const sitio = sitioALaVista();
+  return (
+    <article className="guide agentes">
+      <header className="legal-cabeza">
+        <div>
+          <h1>{t.titulo}</h1>
+          <p className="lead">{t.entrada}</p>
+        </div>
+        <DibujoDelAsistente descripcion={t.dibujo} />
+      </header>
+
+      <section className="regla-de-casa" aria-labelledby="regla-titulo">
+        <h2 id="regla-titulo">{t.regla.titulo}</h2>
+        <p>{t.regla.texto}</p>
+      </section>
+
+      <div className="agentes-dos">
+        <Lista id="puede-titulo" {...t.puede} />
+        <Lista id="tuyo-titulo" {...t.tuyo} />
+      </div>
+
+      <section className="card" aria-labelledby="preparado-titulo">
+        <h2 id="preparado-titulo">{p.titulo}</h2>
+        <p>{p.texto}</p>
+        <p className="direccion">
+          <code>{sitio && `https://${sitio}`}{rutaDelTema("")}<b>{p.tema}</b>?vote=<b>{p.candidato}</b></code>
+        </p>
+        <p>
+          <Enlace href={rutaDelVotoPreparado("most-fascinating-planet", "saturn")} className="button-link">{p.ejemplo}</Enlace>
+        </p>
+        <p className="note">{p.nota}</p>
+      </section>
+
+      <Lista id="wallet-titulo" {...t.wallet} />
+
+      <section className="card" aria-labelledby="jurado-titulo">
+        <h2 id="jurado-titulo">{t.jurado.titulo}</h2>
+        <p>{t.jurado.texto}</p>
+        <ul className="agentes-marcas">
+          {ESCRITURAS.map((de) => <li key={de}><MarcaDeEscritura de={de} /> <span>{t.jurado.cuando[de]}</span></li>)}
+        </ul>
+        <p className="note">{t.jurado.nota}</p>
+      </section>
+
+      <Lista id="asistente-titulo" {...t.asistente} />
+      <p><Rico frase={t.reporta} con={{ sala: (x: string) => <Enlace href={SALA}>{x}</Enlace> }} /></p>
+    </article>
+  );
+}

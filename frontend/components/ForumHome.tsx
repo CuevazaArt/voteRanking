@@ -229,7 +229,7 @@ function NewThread({ onCreated, sobre, clave }: { onCreated: () => void; sobre?:
     // Una conversación abierta desde un tema queda ligada a él; una propuesta de tema nuevo, no.
     const liga = sobre && kind === "discussion" ? { galaxy: sobre.galaxy, topic: sobre.topic, ...(favorito && { backs: favorito }) } : {};
     const thread = await forumApi<{ id: number; posts: { id: number }[] }>("threads", {
-      method: "POST", body: { kind, title: texto.title, body: texto.text, lang: idioma, ...liga },
+      method: "POST", body: { kind, title: texto.title, body: texto.text, lang: idioma, ...liga, ...(borrador.valor.escritura && { written: borrador.valor.escritura }) },
     });
     borrador.limpiar();
     medir("forum_post");

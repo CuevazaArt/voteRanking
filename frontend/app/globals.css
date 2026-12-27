@@ -941,6 +941,11 @@ dialog.sheet::backdrop { background: rgba(14, 10, 28, 0.78); }
 .sheet-body h2:focus { outline: none; }
 .sheet-body p { margin: 0; }
 .sheet-ranking { color: var(--muted); }
+/* El voto que llegó preparado en un enlace: se dice antes que cualquier botón (docs/AGENTES.md). */
+.voto-preparado { display: grid; gap: 2px; justify-items: start; margin: 0 0 14px; padding: 12px 16px; border: 2px dashed var(--turquesa); border-radius: var(--radius); background: var(--bg-3); text-align: left; }
+.voto-preparado p { margin: 0; }
+.voto-preparado .link-button { min-height: 44px; }
+.enlace-sin-candidato { padding: 10px 14px; border: 2px dashed var(--gold); border-radius: var(--radius); color: var(--text); }
 .sheet-close {
   position: absolute; top: 12px; right: 12px; width: 44px; min-height: 44px; padding: 0;
   color: var(--text); background: var(--panel-2); border: 1px solid var(--line);
@@ -1212,6 +1217,25 @@ html[data-animaciones="pausadas"] a.red, html[data-animaciones="pausadas"] a.red
   .legal-cabeza .dibujo-legal { max-width: 260px; justify-self: center; }
 }
 .dibujo-legal svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* La página de los asistentes de IA (docs/AGENTES.md). */
+.agentes { display: grid; gap: 16px; }
+.agentes > * { margin: 0; min-width: 0; }
+.agentes .card h2 { font-size: 1.45rem; }
+.regla-de-casa {
+  padding: 18px 20px; border: 3px solid var(--gold); border-radius: var(--radius);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--gold) 16%, var(--bg)), var(--bg-2) 70%);
+}
+.regla-de-casa h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--gold); }
+.regla-de-casa p { margin: 0; font-size: 1.2rem; font-weight: 600; line-height: 1.45; }
+.agentes-dos { display: grid; gap: 16px; }
+@media (min-width: 640px) { .agentes-dos { grid-template-columns: 1fr 1fr; } }
+.agentes .direccion code {
+  display: block; padding: 12px 14px; border: 1px dashed var(--line-campo); border-radius: 12px; background: var(--bg);
+  overflow-wrap: anywhere; line-height: 1.6;
+}
+.agentes .direccion b { color: var(--gold); }
+.guide .agentes-marcas { list-style: none; padding: 0; }
+.agentes-marcas li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .aviso-legal {
   border: 2px dashed var(--gold); border-radius: var(--radius);
   background: rgba(255, 181, 46, 0.1); padding: 12px 16px; margin: 18px 0;
@@ -2193,6 +2217,29 @@ span.reaction { min-height: 32px; }
 .pick-favorite-row { display: flex; align-items: center; gap: 10px; }
 .pick-favorite-row select { flex: 1; min-width: 0; min-height: 44px; }
 .pick-favorite .note { margin: 0; }
+/* Cómo se escribió (docs/AGENTES.md): el sello lleva borde liso y doble; la etiqueta de la IA, punteado.
+   Se distinguen por dibujo, texto y borde; el color solo acompaña. */
+.escrito {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 7px; border-radius: 999px;
+  color: var(--text); font-size: 0.9rem; font-weight: 600; font-style: normal; line-height: 1.35;
+}
+.escrito svg, .como-opciones svg { flex: none; }
+.escrito[data-de="own_words"] { --tono: var(--lima); border: 3px double var(--tono); }
+.escrito[data-de="ai_assisted"] { --tono: var(--jacaranda); border: 2px dashed var(--tono); }
+.escrito svg, .como-opciones [data-de] svg { color: var(--tono); }
+.como-se-escribio { margin: 4px 0 0; padding: 0; border: 0; min-width: 0; }
+.como-se-escribio legend { padding: 0; font-weight: 600; }
+.como-se-escribio .note { margin: 6px 0 0; }
+.como-opciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.como-opciones label {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 6px 14px 6px 10px;
+  border: 1px solid var(--line-campo); border-radius: 999px; background: var(--bg-2); font-weight: 600; cursor: pointer;
+}
+.como-opciones [data-de="own_words"] { --tono: var(--lima); }
+.como-opciones [data-de="ai_assisted"] { --tono: var(--jacaranda); }
+.como-opciones input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--rosa); }
+.como-opciones label:has(:checked) { border-color: var(--text); background: var(--bg-3); }
+.como-opciones label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .thread-support { color: var(--gold); font-weight: 700; }
 @media (min-width: 720px) { .branch { margin-left: 22px; padding-left: 18px; } }
 @media (max-width: 520px) {
