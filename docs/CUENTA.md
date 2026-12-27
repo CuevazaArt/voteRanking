@@ -140,6 +140,8 @@ Ocultar los votos en el sitio es otro interruptor de la cuenta: [VOTO_OCULTO.md]
 
 Salir en el ranking de fans es un tercer interruptor, apagado de origen: [RANKING_DE_FANS.md](RANKING_DE_FANS.md).
 
+Abrir una página pública y elegir qué enseña es un cuarto, solo para quien contestó 18 o más y hoy apagado en todo el sitio: [RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md).
+
 ## 7. Temas, idioma y borrar la cuenta
 
 | Dato | Quién lo ve | Para qué | Cómo se borra |
@@ -149,7 +151,7 @@ Salir en el ranking de fans es un tercer interruptor, apagado de origen: [RANKIN
 
 - Los temas se ofrecen una vez, al abrir la cuenta, sin nada marcado y con "Skip". Son las comunidades del catálogo con algún ranking abierto.
 - El idioma sale del que ya usa el sitio, sin preguntar. Lo que se elige con el botón de la cabecera manda en ese navegador y actualiza la cuenta. Si la persona lo borró, no vuelve solo.
-- La estantería de misiones es solo de su dueño ([MISIONES.md](MISIONES.md)). Cuando haya un perfil que la muestre, llevará su propio interruptor en esta misma hoja (`components/Cuenta.tsx`).
+- La estantería de misiones es solo de su dueño ([MISIONES.md](MISIONES.md)). En su página pública sale solo si prende esa parte ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md)).
 
 **Borrar la cuenta** quita apodo, avatar, temas, idioma, reacciones, cintas, etapas y sellos de las misiones, qué votos leyó en el ledger y cuándo falló por última vez, lugar en el ranking de fans, voto oculto y las imágenes (foto y fan art), y cierra la sesión en todos los aparatos. Antes de confirmar se dice qué se queda:
 

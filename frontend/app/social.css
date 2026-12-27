@@ -81,6 +81,7 @@
 .perfil-votos a, .perfil .mi-dicho-pie a { display: inline-flex; align-items: center; min-height: 44px; }
 .perfil .mi-dicho-pie { align-items: center; }
 .perfil-sellos { margin-top: 0; }
+.perfil > .note a { display: inline-flex; align-items: center; min-height: 44px; }
 /* El nombre de alguien que abrió su página (components/Identidad.tsx). */
 .identidad-enlace { display: inline-flex; align-items: center; min-height: 32px; color: var(--text); text-decoration-color: var(--turquesa); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 

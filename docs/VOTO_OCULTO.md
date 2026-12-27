@@ -12,6 +12,8 @@ Cubre los votos de antes y los que vengan. Apagarlo los vuelve a mostrar.
 
 También saca a la persona del ranking de fans ([RANKING_DE_FANS.md](RANKING_DE_FANS.md)), porque sus puntos salen de sus votos. Apagarlo no la regresa: volver a entrar es otra decisión suya.
 
+Con la página pública y los retos ([RETOS_Y_PERFIL.md](RETOS_Y_PERFIL.md), apagados), apaga las partes que salen de los votos y borra los retos y las respuestas de la persona. Puede volver a retar, pero solo después de leer que ese voto se verá.
+
 | Dónde | Qué pasa con el voto oculto |
 | --- | --- |
 | Tablas, historia, tendencias, portada, "The Galaxy" | Nada: cuenta igual |
