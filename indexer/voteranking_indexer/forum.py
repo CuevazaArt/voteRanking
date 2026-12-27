@@ -60,6 +60,7 @@ from psycopg_pool import ConnectionPool
 
 from . import account, auth, catalog, ciclo, engine, paradigma
 from .idiomas import BASE_LANG, SITE_LANGS
+from .limpio import clean_text
 from .receipts import ProofError, SignInProof
 
 # Los idiomas del sitio (frontend/lib/i18n). Cada hilo y cada mensaje guarda
@@ -86,7 +87,11 @@ COMMENTS_KIND = "comments"
 COMMENT_MAX = 1000
 # Cuántos comentarios trae cada página, como máximo.
 COMMENTS_PAGE_MAX = 50
-REPORT_REASONS = ("spam", "abuse", "off_topic", "illegal", "rights", "other")
+# "agent_orders": le da órdenes al asistente de IA de quien lo lee (docs/AGENTES.md).
+REPORT_REASONS = ("spam", "abuse", "off_topic", "illegal", "rights", "agent_orders", "other")
+# Cómo dice quien publica que escribió su mensaje (migración 0045). Lo elige él, puede no decir
+# nada y no toca ningún conteo: ni votos, ni apoyos, ni puntos, ni la mejor defensa.
+WRITTEN = ("ai_assisted", "own_words")
 # La escalera de alcance (migración 0018). PROVISIONAL.
 LADDER_ACTIONS = ("fault", "remove", "approve")
 LADDER_REVIEW = 2  # desde la 2ª falta, lo nuevo espera aprobación
@@ -206,10 +211,16 @@ def _iso(value: datetime | None) -> str | None:
 
 
 def _text(value: str, field: str, low: int, high: int) -> str:
-    value = (value or "").strip()
+    value = clean_text(value).strip()
     if not low <= len(value) <= high:
         raise ForumError(422, "bad_length", f"{field} must be between {low} and {high} characters")
     return value
+
+
+def _written(mark: str | None) -> str | None:
+    if mark is not None and mark not in WRITTEN:
+        raise ForumError(422, "bad_data", "That mark doesn't exist")
+    return mark
 
 
 class Forum:
@@ -525,6 +536,8 @@ class Forum:
                 "ribbons": True,
                 # Tiene el ranking de fans (fans.py).
                 "fan_ranking": True,
+                # Guarda cómo dice cada quien que escribió, y recibe el reporte de órdenes a un asistente.
+                "written": True,
                 # Cuántos gustos caben; con esto la web sabe que puede ofrecerlos.
                 "max_tastes": account.MAX_TASTES}
 
@@ -1059,26 +1072,27 @@ class Forum:
 
     def _insert_thread(self, conn: Connection, member: dict, kind: str, title: str, body: str,
                        topic_id: int | None, now: datetime, lang: str = BASE_LANG,
-                       backs: int | None = None) -> int:
+                       backs: int | None = None, written: str | None = None) -> int:
         tid = conn.execute(
             "INSERT INTO forum_threads (kind, topic_id, title, author_id, created_at, last_post_at, post_count, lang) "
             "VALUES (%s, %s, %s, %s, %s, %s, 1, %s) RETURNING id",
             (kind, topic_id, title, member["id"], now, now, lang),
         ).fetchone()["id"]
         conn.execute(
-            "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang, backs_id) "
-            "VALUES (%s, %s, %s, %s, %s, %s)",
-            (tid, member["id"], body, now, lang, backs),
+            "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang, backs_id, written) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s)",
+            (tid, member["id"], body, now, lang, backs, written),
         )
         return tid
 
     def create_thread(self, member: dict | None, kind: str, title: str, body: str,
                       topic: str | None = None, now: datetime | None = None,
-                      lang: str | None = None, backs: str | None = None) -> dict:
+                      lang: str | None = None, backs: str | None = None, written: str | None = None) -> dict:
         now = _now(now)
         member = self._starter(member, now)
         if kind not in THREAD_KINDS:
             raise ForumError(422, "bad_kind", "That thread type doesn't exist")
+        written = _written(written)
         title = _text(title, "The title", 3, 140)
         body = _text(body, "The post", 1, 5000)
         with self.pool.connection() as conn:
@@ -1087,7 +1101,7 @@ class Forum:
                         member["id"], now, self.rules.threads_per_day, "new threads")
             topic_id = self._topic_row(conn, topic)["id"] if topic else None
             tid = self._insert_thread(conn, member, kind, title, body, topic_id, now, _site_lang(lang),
-                                      self._favorite(conn, topic_id, backs))
+                                      self._favorite(conn, topic_id, backs), written)
         return self.thread(tid, member)
 
     # ================= El favorito y las reacciones (migración 0022) =================
@@ -1215,10 +1229,11 @@ class Forum:
         return parent["id"], parent["branch_id"] or parent["id"]
 
     def reply(self, member: dict | None, thread_id: int, body: str, now: datetime | None = None,
-              lang: str | None = None, reply_to: int | None = None, backs: str | None = None) -> dict:
+              lang: str | None = None, reply_to: int | None = None, backs: str | None = None,
+              written: str | None = None) -> dict:
         now = _now(now)
         member = self._writer(member, now)
-        body = _text(body, "The post", 1, 5000)
+        body, written = _text(body, "The post", 1, 5000), _written(written)
         with self.pool.connection() as conn:
             t = conn.execute("SELECT hidden_at, locked_at, topic_id FROM forum_threads WHERE id = %s FOR UPDATE",
                              (thread_id,)).fetchone()
@@ -1232,9 +1247,9 @@ class Forum:
             parent, branch = self._answers(conn, thread_id, reply_to)
             post_id = conn.execute(
                 "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang, pending_at, "
-                "reply_to, branch_id, backs_id) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+                "reply_to, branch_id, backs_id, written) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
                 (thread_id, member["id"], body, now, _site_lang(lang), pending, parent, branch,
-                 self._favorite(conn, t["topic_id"], backs)),
+                 self._favorite(conn, t["topic_id"], backs), written),
             ).fetchone()["id"]
             if pending is None:
                 conn.execute("UPDATE forum_threads SET last_post_at = %s, post_count = post_count + 1 WHERE id = %s",
@@ -1249,7 +1264,7 @@ class Forum:
             old = conn.execute("SELECT body FROM forum_posts WHERE id = %s AND author_id = %s FOR UPDATE",
                                (post_id, member["id"])).fetchone() or {"body": ""}
             row = conn.execute(
-                "UPDATE forum_posts SET body = '', backs_id = NULL, deleted_at = %s WHERE id = %s AND author_id = %s "
+                "UPDATE forum_posts SET body = '', backs_id = NULL, written = NULL, deleted_at = %s WHERE id = %s AND author_id = %s "
                 "AND deleted_at IS NULL RETURNING id",
                 (now, post_id, member["id"]),
             ).fetchone()
@@ -1310,7 +1325,7 @@ class Forum:
                 return []
             rows = conn.execute(
                 "SELECT DISTINCT ON (p.backs_id) n.slug::text AS candidate, p.id, p.thread_id, t.kind, p.lang, "
-                "p.created_at, left(p.body, 280) AS excerpt, m.address AS author, s.people "
+                "p.created_at, left(p.body, 280) AS excerpt, m.address AS author, p.written, s.people "
                 "FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id JOIN forum_members m ON m.id = p.author_id "
                 "JOIN topic_candidates rc ON rc.id = p.backs_id JOIN nodes n ON n.id = rc.node_id "
                 f"JOIN LATERAL (SELECT count(DISTINCT {person}) AS people FROM forum_reactions fx "
@@ -1324,7 +1339,7 @@ class Forum:
             ).fetchall()
         return [{
             "candidate": x["candidate"], "id": x["id"], "thread_id": x["thread_id"], "kind": x["kind"], "lang": x["lang"],
-            "created_at": _iso(x["created_at"]), "author": x["author"], "excerpt": x["excerpt"], "support": x["people"],
+            "created_at": _iso(x["created_at"]), "author": x["author"], "excerpt": x["excerpt"], "written": x["written"], "support": x["people"],
         } for x in rows]
 
     # ================= Comentarios en cada ranking =================
@@ -1334,7 +1349,7 @@ class Forum:
 
     _COMMENT_COLS = (
         "p.id, p.body, p.lang, p.created_at, p.edited_at, p.hidden_at, p.hidden_reason, p.deleted_at, "
-        "p.folded_at, p.pending_at, p.removed_at, p.reply_to, p.branch_id, "
+        "p.folded_at, p.pending_at, p.removed_at, p.reply_to, p.branch_id, p.written, "
         "(SELECT bn.slug::text FROM topic_candidates bc JOIN nodes bn ON bn.id = bc.node_id "
         " WHERE bc.id = p.backs_id) AS backs, "
         "m.address AS author, m.role AS author_role, "
@@ -1360,6 +1375,8 @@ class Forum:
             # El favorito que defiende, si eligió uno, y las reacciones. Lo que
             # no se puede leer tampoco enseña a quién defendía ni cuánto gustó.
             "backs": None if hidden and not mod else p["backs"],
+            # Cómo dijo su autor que lo escribió, si dijo algo: "ai_assisted" u "own_words".
+            "written": None if hidden and not mod else p["written"],
             "reactions": {} if hidden else p["reactions"], "reacted": [] if hidden else p["reacted"],
             "support": 0 if hidden else p["support"],
             "hidden": hidden, "deleted": p["deleted_at"] is not None,
@@ -1451,12 +1468,12 @@ class Forum:
 
     def comment(self, member: dict | None, topic: str, body: str,
                 now: datetime | None = None, lang: str | None = None, reply_to: int | None = None,
-                backs: str | None = None) -> dict:
+                backs: str | None = None, written: str | None = None) -> dict:
         """Publica un comentario en un ranking, o la respuesta a uno (`reply_to`).
         Sale al instante y se modera después."""
         now = _now(now)
         member = self._writer(member, now)
-        body = _text(body, "The comment", 1, COMMENT_MAX)
+        body, written = _text(body, "The comment", 1, COMMENT_MAX), _written(written)
         with self.pool.connection() as conn:
             r = self._topic_row(conn, topic)
             if r["status"] == "archived":
@@ -1483,9 +1500,9 @@ class Forum:
             parent, branch = self._answers(conn, t["id"], reply_to)
             row = conn.execute(
                 "INSERT INTO forum_posts (thread_id, author_id, body, created_at, lang, pending_at, "
-                "reply_to, branch_id, backs_id) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+                "reply_to, branch_id, backs_id, written) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
                 (t["id"], member["id"], body, now, _site_lang(lang), pending, parent, branch,
-                 self._favorite(conn, r["id"], backs)),
+                 self._favorite(conn, r["id"], backs), written),
             ).fetchone()
             if pending is None:
                 conn.execute("UPDATE forum_threads SET last_post_at = %s, post_count = post_count + 1 WHERE id = %s",
@@ -1505,7 +1522,7 @@ class Forum:
         """
         with self.pool.connection() as conn:
             row = conn.execute(
-                "SELECT p.id, p.body, p.lang, p.created_at, m.address AS author, m.role AS author_role, "
+                "SELECT p.id, p.body, p.lang, p.created_at, p.written, m.address AS author, m.role AS author_role, "
                 "r.slug AS topic, r.title AS topic_title, c.slug AS galaxy "
                 "FROM forum_posts p JOIN forum_threads t ON t.id = p.thread_id "
                 "JOIN forum_members m ON m.id = p.author_id JOIN topics r ON r.id = t.topic_id "
@@ -1519,7 +1536,7 @@ class Forum:
             raise ForumError(404, "not_found", "That comment doesn't exist or isn't public")
         return {
             "id": row["id"], "body": row["body"], "lang": row["lang"], "created_at": _iso(row["created_at"]),
-            "author": row["author"], "author_role": row["author_role"],
+            "author": row["author"], "author_role": row["author_role"], "written": row["written"],
             "topic": {"galaxy": row["galaxy"], "slug": row["topic"], "title": row["topic_title"]},
         }
 
@@ -1548,7 +1565,7 @@ class Forum:
             raise ForumError(422, "bad_target", "Only posts or threads can be reported")
         if reason not in REPORT_REASONS:
             raise ForumError(422, "bad_reason", "Choose a reason from the list")
-        note = (note or "").strip()[:500]
+        note = clean_text(note).strip()[:500]
         table = "forum_posts" if target_kind == "post" else "forum_threads"
         with self.pool.connection() as conn:
             target = conn.execute(f"SELECT id, author_id, hidden_at FROM {table} WHERE id = %s FOR UPDATE",
@@ -1717,7 +1734,7 @@ class Forum:
                     raise ForumError(422, "bad_category", "Choose why it's removed")
                 old_body = post["body"]
                 conn.execute(
-                    "UPDATE forum_posts SET body = '', backs_id = NULL, removed_at = %s, deleted_at = COALESCE(deleted_at, %s), "
+                    "UPDATE forum_posts SET body = '', backs_id = NULL, written = NULL, removed_at = %s, deleted_at = COALESCE(deleted_at, %s), "
                     "hidden_reason = %s WHERE id = %s",
                     (now, now, reason, post_id),
                 )
@@ -1947,7 +1964,7 @@ class Forum:
             if conn.execute("SELECT 1 FROM topics WHERE slug = %s", (slug,)).fetchone():
                 raise ForumError(409, "exists", "That topic already exists")
             rid = catalog.add_topic(conn, slug, title, category=category,
-                                    description=description.strip()[:2000],
+                                    description=clean_text(description).strip()[:2000],
                                     status="proposal", lang=_site_lang(lang))
             plan = ciclo.plan_round(1, opens_at or now, proposal_days, curation_days)
             conn.execute(
@@ -2017,9 +2034,10 @@ class Forum:
         return self.cycle(topic, actor, now)
 
     def propose(self, member: dict | None, topic: str, name: str,
-                description: str, now: datetime | None = None, lang: str | None = None) -> dict:
+                description: str, now: datetime | None = None, lang: str | None = None,
+                written: str | None = None) -> dict:
         """Un fan postula un candidato. Abre su hilo de discusión."""
-        now = _now(now)
+        now, written = _now(now), _written(written)
         member = self._starter(member, now)
         name = _text(name, "The name", 1, 80)
         description = _text(description, "Why you propose it", 10, 2000)
@@ -2047,7 +2065,7 @@ class Forum:
             if member_already:
                 raise ForumError(409, "already_member", "It already competes in this topic")
             tid = self._insert_thread(conn, member, "proposal", f"Postulación: {name}", description, r["id"], now,
-                                      _site_lang(lang))
+                                      _site_lang(lang), written=written)
             try:
                 nid = conn.execute(
                     "INSERT INTO proposals (round_id, thread_id, name, proposed_by, created_at) "

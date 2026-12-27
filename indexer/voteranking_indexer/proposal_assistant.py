@@ -26,6 +26,7 @@ from psycopg import Connection
 from psycopg_pool import ConnectionPool
 
 from .forum import Forum, ForumError, _iso, _now, _site_lang, _text
+from .limpio import clean_text
 from .proposal_rules import (
     MAX_TEXT, MAX_TITLE, MIN_TEXT, MIN_TITLE, RED, REASONS, RULES_VERSION, Kind, Proposal, Reviewer, review,
 )
@@ -52,6 +53,7 @@ class AssistantLimits:
 
 def fingerprint(kind: str, topic_id: int | None, title: str, text: str) -> str:
     """La huella de una propuesta. Mayúsculas y espacios de más no la cambian."""
+    title, text = clean_text(title), clean_text(text)
     parts = [kind, str(topic_id or ""), " ".join(title.split()).casefold(), " ".join(text.split()).casefold()]
     return hashlib.sha256(json.dumps(parts, ensure_ascii=False).encode()).hexdigest()
 
