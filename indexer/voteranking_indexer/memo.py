@@ -33,6 +33,8 @@ MEMO_TYPE_SUPPORT = "voteRanking/apoyo/v0"
 # nota del mismo pago (`voteRanking/ticket/v1`), que el lector no lee.
 MEMO_TYPE_DRAW = "voteRanking/draw/v1"
 MEMO_TYPE_TICKET = "voteRanking/ticket/v1"
+# Con esto empiezan todas las notas del proyecto, las de hoy y las que vengan.
+OWN_NOTES = "voteRanking/"
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 # El nombre de un sorteo lleva su fecha y, si es la pieza de un tema, el tema.
 _DRAW = re.compile(r"^[a-z0-9][a-z0-9-]{0,95}$")
@@ -115,6 +117,20 @@ def build_draw_memo(draw: str, seal: str = "") -> dict:
     """La nota que dice a qué sorteo entra un pago, con el sello del sitio si lo lleva."""
     data = json.dumps({"d": draw, **({"s": seal} if seal else {})}, separators=(",", ":"))
     return {"Memo": {"MemoType": to_hex(MEMO_TYPE_DRAW), "MemoData": to_hex(data)}}
+
+
+def own_note(memos: list[dict] | None) -> str | None:
+    """El tipo de la primera nota del proyecto que lleva una transacción, o None.
+
+    No mira lo que dice por dentro: sirve para saber qué se copia (docs/DATOS_EN_RED.md)."""
+    for wrapper in memos or []:
+        try:
+            kind = _from_hex(wrapper.get("Memo", wrapper).get("MemoType", ""))
+        except (ValueError, UnicodeDecodeError):
+            continue
+        if kind.startswith(OWN_NOTES) and "\x00" not in kind:  # PostgreSQL no guarda el carácter nulo
+            return kind
+    return None
 
 
 def build_memo(vote: VoteMemo) -> dict:

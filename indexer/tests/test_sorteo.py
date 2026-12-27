@@ -17,7 +17,7 @@ from voteranking_indexer import firma
 from voteranking_indexer.api import create_app
 from voteranking_indexer.arte import MEMOS_LIMIT, memos_size
 from voteranking_indexer.chains import ChainDrawEntry
-from voteranking_indexer.chains.xrpl import parse_draw_entry, parse_entry
+from voteranking_indexer.chains.xrpl import copy_entry, parse_draw_entry, parse_entry
 from voteranking_indexer.draws import DrawRules, Draws
 from voteranking_indexer.forum import Forum, ForumError
 from voteranking_indexer.idiomas import SITE_LANGS
@@ -123,7 +123,12 @@ class FakeSigner:
         return self.validated.get(tx_hash, {"validated": False, "result": None, "ledger": None})
 
     def validate(self, tx_hash: str) -> None:
-        self.validated[tx_hash] = {"validated": True, "result": "tesSUCCESS", "ledger": self.ledgers.latest}
+        made = next(p for p in self.prepared if p["tx_hash"] == tx_hash)
+        # Lo que contesta la red de una transacción validada: entera, con su resultado.
+        entry = {"hash": tx_hash, "ledger_index": self.ledgers.latest, "validated": True, "close_time_iso": "2027-03-01T01:10:30Z",
+                 "tx_json": made["tx_json"], "meta": {"TransactionResult": "tesSUCCESS", "TransactionIndex": 4}}
+        self.validated[tx_hash] = {"validated": True, "result": "tesSUCCESS", "ledger": self.ledgers.latest,
+                                   "entry": entry, "index": 4, "closed_at": ts("2027-03-01 01:10:30")}
 
 
 @pytest.fixture
@@ -176,8 +181,7 @@ def enter(store, ledgers, who: int, draw: str = WEEK, when: str = "2026-12-29 10
     seconds = ts(when)
     seal = site_seal(draw, who) if seal is None else seal
     found = tx(f"entry-{draw}", who, n)
-    entry = ChainDrawEntry(CHAIN, found, Ledgers.first_at(seconds), seconds, fan(who), draw, amount, 0, result, seal,
-                           {"hash": found, "tx_json": {"Account": fan(who)}})
+    entry = ChainDrawEntry(CHAIN, found, Ledgers.first_at(seconds), seconds, fan(who), draw, amount, 0, result, seal)
     store.ingest(CHAIN, [], None, draw_entries=[entry])
     return found
 
@@ -298,7 +302,10 @@ def test_the_reader_tells_an_entry_from_everything_else():
     memos = [build_draw_memo(WEEK, "0123456789abcdef")]
     entry = parse_draw_entry(chain_entry(memos), PROJECT, CHAIN)
     assert (entry.wallet, entry.draw, entry.seal, entry.amount, entry.block, entry.index) == (fan(1), WEEK, "0123456789abcdef", 1, 900, 3)
-    assert entry.close_time == ts("2026-12-29 10:00") and entry.raw["hash"] == "E" * 64
+    assert entry.close_time == ts("2026-12-29 10:00") and entry.tx_hash == "E" * 64
+    # La transacción entera se copia como la de cualquier nota nuestra, con el sorteo encendido o apagado.
+    whole = copy_entry(chain_entry(memos), PROJECT, CHAIN)
+    assert whole.note == MEMO_TYPE_DRAW and whole.entry["tx_json"]["Memos"] == memos and whole.tx_hash == entry.tx_hash
     # No es un voto para el lector de votos.
     assert parse_entry(chain_entry(memos), PROJECT, CHAIN) is None
     # El pago que falló en la red se guarda con monto 0, y nunca cuenta.
@@ -346,13 +353,13 @@ def test_what_is_read_when_signing_fits_in_xaman(lang):
 
 # ================= Lo que el lector guarda =================
 
-def test_entries_are_kept_whole_and_never_edited(pool, store, ledgers, cielo):
+def test_entries_are_kept_and_never_edited(pool, store, ledgers, cielo):
     found = enter(store, ledgers, 1)
     enter(store, ledgers, 1)  # leerla dos veces no la duplica
     with pool.connection() as conn:
         kept = conn.execute("SELECT * FROM chain_draw_entries").fetchall()
     assert len(kept) == 1 and kept[0]["tx_hash"] == found and kept[0]["draw"] == WEEK
-    assert kept[0]["tx"] == {"hash": found, "tx_json": {"Account": fan(1)}} and kept[0]["reset_id"] is None
+    assert kept[0]["seal"] == site_seal(WEEK, 1) and kept[0]["reset_id"] is None
     for change in ("UPDATE chain_draw_entries SET amount = 5", "UPDATE chain_draw_entries SET draw = 'x'",
                    "DELETE FROM chain_draw_entries", "TRUNCATE chain_draw_entries"):
         with pytest.raises(psycopg.errors.RestrictViolation), pool.connection() as conn:
@@ -735,6 +742,12 @@ def test_the_record_of_a_season_close_is_signed_once(pool, forum, store, ledgers
     shown = draws.overview()["records"][0]
     assert shown["tx"] == record[0]["tx_hash"] and shown["account"] == signer.address and shown["text"] == record[0]["text"]
     assert draws.detail("crown-2027-03-01")["record"]["tx"] == record[0]["tx_hash"] and draws.detail(WEEK) is None
+    # El acta no pasa por la cuenta del proyecto: su copia completa se guarda al confirmarla,
+    # junto a la de las demás transacciones nuestras (tercera regla de uso del ledger).
+    with pool.connection() as conn:
+        copy = conn.execute("SELECT * FROM chain_transactions WHERE tx_hash = %s", (record[0]["tx_hash"],)).fetchone()
+    assert copy["note"] == "voteRanking/record/v1" and copy["tx_index"] == 4 and copy["close_time"] == at("2027-03-01 01:10:30")
+    assert copy["entry"]["tx_json"]["Memos"][0]["text"] == signed["text"] and copy["entry"]["meta"]["TransactionResult"] == "tesSUCCESS"
     # Ya validada, no se vuelve a firmar ni a mandar.
     draws.tick(when + timedelta(hours=1))
     assert len(signer.prepared) == 1 and len(signer.sent) == 2
@@ -1037,16 +1050,21 @@ def test_the_reader_reads_entries_only_when_the_draw_is_on(pool, store, cielo):
                 "SELECT e.tx_hash, w.address, e.draw, e.seal, e.block FROM chain_draw_entries e JOIN wallets w ON w.id = e.wallet_id "
                 "ORDER BY e.block").fetchall()]
 
-    # Apagado: el voto cuenta como siempre y de las entradas no se guarda nada.
+    def copied(found: str) -> dict | None:
+        with pool.connection() as conn:
+            return conn.execute("SELECT note, entry FROM chain_transactions WHERE tx_hash = %s", (found,)).fetchone()
+
+    # Apagado: el voto cuenta como siempre y ninguna entrada entra a un sorteo. Su transacción
+    # sí queda copiada entera, como la de cualquier nota nuestra (migración 0040).
     assert sync_once(adapter, store, RestartWatch()) == 1 and kept() == []
     assert adapter.take_draw_entries() == []
-    # Encendido: se guardan con la transacción entera, y no cuentan como votos.
+    assert copied("E1")["note"] == MEMO_TYPE_DRAW
+    # Encendido: se guardan como entradas, y no cuentan como votos.
     store.forget_chain(CHAIN)
     adapter.read_draws = True
     assert sync_once(adapter, store, RestartWatch()) == 1
     assert kept() == [("E1", fan(1), WEEK, "", 100), ("E2", fan(2), WEEK, "0123456789abcdef", 300)]
-    with pool.connection() as conn:
-        whole = conn.execute("SELECT tx FROM chain_draw_entries WHERE tx_hash = 'E2'").fetchone()["tx"]
+    whole = copied("E2")["entry"]
     assert whole["tx_json"]["Memos"] == [build_draw_memo(WEEK, "0123456789abcdef")] and whole["meta"]["TransactionResult"] == "tesSUCCESS"
     assert store.last_block(CHAIN) == 1000
     # Leer otra vez lo mismo no duplica nada.

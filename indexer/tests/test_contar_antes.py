@@ -69,7 +69,7 @@ def test_a_round_says_whether_the_next_one_can_be_brought_forward(store, magos):
     node.reset(50)
     assert read_round([adapter], store, watch) is False and watch.suspicious
     # Un nodo que contesta bien, pero con ledgers anteriores a lo leído.
-    adapter.fetch_since = lambda cursor: ([], 50)
+    adapter.fetch_since = lambda cursor: ([], [], 50)
     assert read_round([adapter], store, watch) is False
     assert chain_rows(store) == 1
 
@@ -81,7 +81,7 @@ def test_reading_before_a_ledger_closes_is_not_an_error(store, magos):
     adapter, watch = adapter_on(node), RestartWatch()
     assert sync_once(adapter, store, watch) == 1
     for _ in range(3):
-        assert adapter.fetch_since(1000) == ([], 1000)  # y el voto ya leído no se repite
+        assert adapter.fetch_since(1000) == ([], [], 1000)  # y el voto ya leído no se repite
         assert read_round([adapter], store, watch) is True
     node.validated = 1001
     node.txs.append(payment(OTHER_TX, "rFan2", "gandalf", 1, ledger=1001))

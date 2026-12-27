@@ -5,8 +5,9 @@
 --
 --   - draws: cada sorteo, con las reglas que tenía al anunciarse, su lista
 --     cerrada, el ledger de la suerte y el resultado.
---   - chain_draw_entries: cada entrada firmada por un fan, tal como se leyó de
---     la cadena, con la transacción entera (tercera regla de uso del ledger).
+--   - chain_draw_entries: cada entrada firmada por un fan, con lo que el sorteo
+--     necesita de ella. La transacción entera ya queda en chain_transactions
+--     (migración 0040, tercera regla de uso del ledger): aquí no se repite.
 --   - draw_entrants: quién entró a cada sorteo al cerrar la lista, con cuántos
 --     votos propios y boletos, y por qué quedó fuera quien quedó fuera.
 --   - treasures: la pieza que salió de cada sorteo y la wallet que la ganó.
@@ -93,7 +94,6 @@ CREATE TABLE chain_draw_entries (
     -- un pago mandado directo a la red no lo trae. Si hace falta lo dice la regla del sorteo.
     seal        text NOT NULL DEFAULT '',
     tx_result   text NOT NULL DEFAULT 'tesSUCCESS',
-    tx          jsonb NOT NULL,                -- la transacción entera, con sus notas y su resultado
     ingested_at timestamptz NOT NULL DEFAULT now(),
     -- Vacío: es de la red de hoy. Con número: la red que la tenía se reinició
     -- (chain_resets, migración 0038) y la entrada queda archivada, sin contar.
@@ -110,10 +110,10 @@ LANGUAGE plpgsql AS $$
 BEGIN
     IF TG_OP = 'UPDATE' THEN
         IF (NEW.chain, NEW.tx_hash, NEW.block, NEW.tx_index, NEW.close_time, NEW.wallet_id, NEW.amount,
-            NEW.draw, NEW.seal, NEW.tx_result, NEW.tx, NEW.ingested_at)
+            NEW.draw, NEW.seal, NEW.tx_result, NEW.ingested_at)
            IS NOT DISTINCT FROM
            (OLD.chain, OLD.tx_hash, OLD.block, OLD.tx_index, OLD.close_time, OLD.wallet_id, OLD.amount,
-            OLD.draw, OLD.seal, OLD.tx_result, OLD.tx, OLD.ingested_at)
+            OLD.draw, OLD.seal, OLD.tx_result, OLD.ingested_at)
         THEN
             RETURN NEW;
         END IF;

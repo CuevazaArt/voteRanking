@@ -100,8 +100,10 @@ def sync_once(adapter: ChainAdapter, store: Store, watch: RestartWatch | None = 
     """
     chain = adapter.chain_id
     cursor = store.last_block(chain)
+    # Lo leído antes de que hubiera copia completa se relee una vez, desde el inicio.
+    from_start = cursor is None or not store.whole_copy(chain)
     try:
-        votes, new_cursor = adapter.fetch_since(cursor)
+        votes, copies, new_cursor = adapter.fetch_since(None if from_start else cursor)
     except Exception:
         latest = watch.behind(adapter, cursor) if watch is not None else None
         if latest is None:
@@ -121,9 +123,10 @@ def sync_once(adapter: ChainAdapter, store: Store, watch: RestartWatch | None = 
     # Las entradas al sorteo que trajo la misma lectura (docs/SORTEO.md). Apagado, ninguna.
     take = getattr(adapter, "take_draw_entries", None)
     entries = take() if take is not None else []
-    if entries:
-        return store.ingest(chain, votes, new_cursor, draw_entries=entries)
-    return store.ingest(chain, votes, new_cursor)
+    new = store.ingest(chain, votes, new_cursor, copies=copies, from_start=from_start, draw_entries=entries)
+    if from_start:
+        log.info("%s: copia completa desde el inicio de la red, %d transacciones", chain, len(copies))
+    return new
 
 
 class Bell:

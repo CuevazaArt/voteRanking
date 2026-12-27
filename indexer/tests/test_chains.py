@@ -23,7 +23,7 @@ class FakeAdapter:
 
     def fetch_since(self, cursor):
         self.asked.append(cursor)
-        return self.votes, self.cursor
+        return self.votes, [], self.cursor
 
 
 def one(chain, h, wallet, amount=1):

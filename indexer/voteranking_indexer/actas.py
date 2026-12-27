@@ -24,6 +24,7 @@ pieza con su propia nota (`prepare(tipo, texto)`).
 
 from __future__ import annotations
 
+from datetime import datetime
 import logging
 from typing import Any, Sequence
 
@@ -34,6 +35,7 @@ log = logging.getLogger(__name__)
 
 # La comisión de la red es de unos 10 drops. Con más de esto, el acta espera.
 MAX_FEE_DROPS = 1000
+RIPPLE_EPOCH = 946684800  # 2000-01-01 en segundos Unix
 
 
 def memo(memo_type: str, text: str) -> dict:
@@ -52,6 +54,18 @@ def record_transaction(account: str, memos: Sequence[tuple[str, str]]) -> dict:
     if memos_size(notes) > MEMOS_LIMIT:
         raise ValueError("Las notas del acta no caben en una transacción")
     return {"TransactionType": "AccountSet", "Account": account, "Memos": notes}
+
+
+def _closed_at(result: dict) -> int | None:
+    """La hora de la cadena de una transacción validada, en segundos Unix. None si no la trae."""
+    said = result.get("close_time_iso")
+    if isinstance(said, str):
+        try:
+            return int(datetime.fromisoformat(said.replace("Z", "+00:00")).timestamp())
+        except ValueError:
+            pass
+    date = (result.get("tx_json") or result).get("date")
+    return date + RIPPLE_EPOCH if isinstance(date, int) else None
 
 
 class RecordSigner:
@@ -115,6 +129,14 @@ class RecordSigner:
             return {"validated": False, "result": None, "ledger": None}
         result = response.result
         meta = result.get("meta") or {}
-        return {"validated": result.get("validated") is True,
-                "result": meta.get("TransactionResult") if isinstance(meta, dict) else None,
-                "ledger": result.get("ledger_index")}
+        status = {"validated": result.get("validated") is True,
+                  "result": meta.get("TransactionResult") if isinstance(meta, dict) else None,
+                  "ledger": result.get("ledger_index")}
+        if status["validated"]:
+            # La respuesta de la red, sin quitarle nada: es la copia completa del acta
+            # (tercera regla de uso del ledger). El acta no pasa por la cuenta del
+            # proyecto, así que el lector no la copia solo: se guarda al confirmarla.
+            status["entry"] = result
+            status["index"] = meta.get("TransactionIndex", 0) if isinstance(meta, dict) else 0
+            status["closed_at"] = _closed_at(result)
+        return status

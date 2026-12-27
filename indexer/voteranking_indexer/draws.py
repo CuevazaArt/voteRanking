@@ -370,6 +370,10 @@ def note_parts(data: str, note: str) -> dict:
 def record_entry(conn: Connection, entry: ChainDrawEntry) -> bool:
     """Guarda una entrada leída de la cadena. False si ya estaba.
 
+    Aquí va lo que el sorteo necesita de ella. La transacción entera, con el boleto
+    dibujado y su firma, queda en `chain_transactions` como la de cualquier otra
+    transacción nuestra (migración 0040), esté el sorteo encendido o no.
+
     Una entrada archivada que se vuelve a leer de la red (tras un `resync` a mano)
     vuelve a ser de la red de hoy."""
     at = datetime.fromtimestamp(entry.close_time, timezone.utc)
@@ -378,12 +382,12 @@ def record_entry(conn: Connection, entry: ChainDrawEntry) -> bool:
         wallet = conn.execute("INSERT INTO wallets (chain, address, first_seen_at) VALUES (%s, %s, %s) RETURNING id",
                               (entry.chain, entry.wallet, at)).fetchone()
     row = conn.execute(
-        "INSERT INTO chain_draw_entries (chain, tx_hash, block, tx_index, close_time, wallet_id, amount, draw, seal, tx_result, tx) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+        "INSERT INTO chain_draw_entries (chain, tx_hash, block, tx_index, close_time, wallet_id, amount, draw, seal, tx_result) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
         "ON CONFLICT (chain, tx_hash) DO UPDATE SET reset_id = NULL WHERE chain_draw_entries.reset_id IS NOT NULL "
         "RETURNING tx_hash",
         (entry.chain, entry.tx_hash, entry.block, entry.index, at, wallet["id"], entry.amount, entry.draw,
-         entry.seal, entry.result, Jsonb(entry.raw)),
+         entry.seal, entry.result),
     ).fetchone()
     return row is not None
 
@@ -1003,6 +1007,7 @@ class Draws:
                         with self.pool.connection() as conn:
                             conn.execute("UPDATE draw_records SET validated_at = %s, ledger = %s WHERE closes_at = %s",
                                          (now, status.get("ledger"), record["closes_at"]))
+                            self._keep_record_copy(conn, record["tx_hash"], status, now)
                         done += 1
                         continue
                     expired = (latest is not None and record["last_ledger"] is not None
@@ -1024,6 +1029,20 @@ class Draws:
             except Exception:  # se intenta otra vez en la vuelta siguiente
                 log.exception("No se pudo firmar el acta del cierre %s", iso(record["closes_at"]))
         return done
+
+    def _keep_record_copy(self, conn: Connection, tx_hash: str, status: dict, now: datetime) -> None:
+        """La copia completa del acta ya validada, junto a la de las demás transacciones
+        nuestras (`chain_transactions`, migración 0040). El acta la firma otra wallet y no
+        pasa por la cuenta del proyecto: el lector no la ve, así que se copia aquí."""
+        entry = status.get("entry")
+        if not isinstance(entry, dict):
+            return
+        closed = status.get("closed_at")
+        conn.execute(
+            "INSERT INTO chain_transactions (chain, tx_hash, block, tx_index, close_time, note, entry) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT (chain, tx_hash) DO NOTHING",
+            (self.chain, tx_hash, status.get("ledger") or 0, status.get("index") or 0,
+             datetime.fromtimestamp(closed, timezone.utc) if isinstance(closed, int) else now, MEMO_TYPE_RECORD, Jsonb(entry)))
 
     # ---- La vuelta del reloj ----
 

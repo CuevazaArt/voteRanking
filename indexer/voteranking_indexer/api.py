@@ -694,7 +694,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         if forum.fetch_tx is None or store.vote_verdict(tx_hash[:128], chain[:64]) is None:
             return {"found": False}
         try:
-            result = forum.fetch_tx(key)
+            result = store.own_transaction(chain, key) or forum.fetch_tx(key)  # nuestra copia; si no está, la red
         except Exception:
             raise HTTPException(status_code=503, detail="The chain couldn't be read; try again in a moment") from None
         tx = result.get("tx_json") or result.get("tx") or result

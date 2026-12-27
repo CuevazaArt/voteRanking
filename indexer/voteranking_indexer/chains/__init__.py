@@ -35,12 +35,28 @@ class ChainVote:
 
 
 @dataclass(frozen=True)
+class ChainCopy:
+    """Una transacción nuestra, entera, tal como la contestó la red.
+
+    Nuestra es la que llega a la cuenta del proyecto, o sale de ella, con una nota
+    `voteRanking/…`: un voto, un apoyo, la huella de una lista, una entrada al sorteo."""
+
+    chain: str
+    tx_hash: str
+    block: int
+    close_time: int     # segundos Unix
+    note: str           # la primera nota nuestra que lleva
+    entry: dict         # la respuesta de la red, sin quitarle nada
+    index: int = 0
+
+
+@dataclass(frozen=True)
 class ChainDrawEntry:
     """Una entrada al sorteo ya leída de la cadena (draws.py, docs/SORTEO.md).
 
-    Es un pago a la cuenta del proyecto con la nota del sorteo. `raw` es la
-    transacción entera, tal como la dio la red: el sitio guarda copia completa
-    de cada transacción suya (tercera regla de uso del ledger)."""
+    Es un pago a la cuenta del proyecto con la nota del sorteo. Aquí va solo lo que
+    el sorteo necesita: la transacción entera queda en la copia (`ChainCopy`), como
+    la de cualquier otra transacción nuestra."""
 
     chain: str
     tx_hash: str
@@ -52,7 +68,6 @@ class ChainDrawEntry:
     index: int = 0
     result: str = "tesSUCCESS"
     seal: str = ""      # el sello del sitio que trae la nota, sin comprobar; vacío si no trae
-    raw: dict = field(default_factory=dict, compare=False)
 
 
 class NodeBehind(RuntimeError):
@@ -64,8 +79,9 @@ class ChainAdapter(Protocol):
     chain_id: str
     unit: str           # nombre de la unidad mínima, por ejemplo "drops"
 
-    def fetch_since(self, cursor: int | None) -> tuple[Iterable[ChainVote], int | None]:
-        """Devuelve los votos nuevos y el cursor hasta donde se leyó. Lanza
+    def fetch_since(self, cursor: int | None) -> tuple[Iterable[ChainVote], Iterable[ChainCopy], int | None]:
+        """Devuelve los votos nuevos, la copia entera de cada transacción nuestra
+        (también la de esos votos) y el cursor hasta donde se leyó. Lanza
         `NodeBehind` si el nodo va detrás del cursor."""
         ...
 

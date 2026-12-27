@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from ..memo import parse_draw_memo, parse_memos
-from . import ChainDrawEntry, ChainVote, NodeBehind
+from ..memo import own_note, parse_draw_memo, parse_memos
+from . import ChainCopy, ChainDrawEntry, ChainVote, NodeBehind
 
 RIPPLE_EPOCH = 946684800  # 2000-01-01 en segundos Unix
 
@@ -116,7 +116,30 @@ def parse_draw_entry(entry: dict, project_account: str, chain_id: str) -> ChainD
         index=int(meta.get("TransactionIndex", 0)),
         result=result,
         seal=seal,
-        raw=entry,
+    )
+
+
+def copy_entry(entry: dict, project_account: str, chain_id: str) -> ChainCopy | None:
+    """La copia entera de una transacción de account_tx, o None si no es nuestra.
+
+    No mira si el voto cuenta ni si la nota se entiende: eso lo dice `parse_entry`."""
+    tx = entry.get("tx_json") or entry.get("tx") or {}
+    tx_hash = entry.get("hash") or tx.get("hash")
+    if not entry.get("validated", True) or not tx_hash:
+        return None
+    if project_account not in (tx.get("Destination"), tx.get("Account")):
+        return None
+    note = own_note(tx.get("Memos"))
+    if note is None:
+        return None
+    return ChainCopy(
+        chain=chain_id,
+        tx_hash=tx_hash,
+        block=int(entry.get("ledger_index") or tx.get("ledger_index", 0)),
+        close_time=_close_time(entry, tx),
+        note=note,
+        entry=entry,
+        index=int((entry.get("meta") or {}).get("TransactionIndex", 0)),
     )
 
 
@@ -138,7 +161,7 @@ class XrplAdapter:
         found, self._draw_entries = self._draw_entries, []
         return found
 
-    def fetch_since(self, cursor: int | None) -> tuple[list[ChainVote], int | None]:
+    def fetch_since(self, cursor: int | None) -> tuple[list[ChainVote], list[ChainCopy], int | None]:
         from xrpl.models.requests import AccountTx
 
         # Se empieza en el último ledger ya leído y lo suyo se salta. Pedir desde el
@@ -149,6 +172,7 @@ class XrplAdapter:
         newest = cursor
         votes: list[ChainVote] = []
         entries: list[ChainDrawEntry] = []
+        copies: list[ChainCopy] = []
         while True:
             response = self.client.request(
                 AccountTx(
@@ -172,13 +196,16 @@ class XrplAdapter:
                     entered = parse_draw_entry(entry, self.project_account, self.chain_id)
                     if entered is not None and (cursor is None or entered.block > cursor):
                         entries.append(entered)
+                copy = copy_entry(entry, self.project_account, self.chain_id)
+                if copy is not None and (cursor is None or copy.block > cursor):
+                    copies.append(copy)
             newest = result.get("ledger_index_max", newest)
             marker = result.get("marker")
             if not marker:
                 break
         # Solo si la lectura llegó completa: una que falla a medias se repite entera.
         self._draw_entries = entries
-        return votes, int(newest) if newest else None
+        return votes, copies, int(newest) if newest else None
 
     def latest_block(self) -> int | None:
         """El último ledger validado que conoce el nodo. None si no responde bien."""

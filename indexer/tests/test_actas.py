@@ -132,8 +132,13 @@ def test_sending_and_asking_how_it_went(wallet):
     assert client.asked[-1].tx_blob == "ABCD"
     with pytest.raises(ValueError):
         signer.submit("")
-    client.answer = {"validated": True, "ledger_index": 99, "meta": {"TransactionResult": "tesSUCCESS"}}
-    assert signer.status("A" * 64) == {"validated": True, "result": "tesSUCCESS", "ledger": 99}
+    client.answer = {"validated": True, "ledger_index": 99, "close_time_iso": "2027-03-01T00:10:00Z",
+                     "meta": {"TransactionResult": "tesSUCCESS", "TransactionIndex": 7}}
+    # Validada, trae la respuesta entera de la red: es la copia completa del acta.
+    assert signer.status("A" * 64) == {"validated": True, "result": "tesSUCCESS", "ledger": 99, "entry": client.answer,
+                                       "index": 7, "closed_at": 1803859800}
+    client.answer = {"validated": True, "ledger_index": 99, "date": 857175000, "meta": {"TransactionResult": "tesSUCCESS"}}
+    assert signer.status("A" * 64)["closed_at"] == 857175000 + 946684800 and signer.status("A" * 64)["index"] == 0
     client.answer = {"validated": False}
     assert signer.status("A" * 64) == {"validated": False, "result": None, "ledger": None}
     client.ok = False  # la red no la conoce todavía
