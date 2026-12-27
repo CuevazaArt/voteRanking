@@ -63,6 +63,7 @@ The design documents in `docs/` are written in Spanish for now.
 | [docs/CLEAN_COUNT.md](docs/CLEAN_COUNT.md) | Off for now: the votes we take out of the count, the public cases, the private signal from fans and who decides each step. |
 | [docs/AGENTES.md](docs/AGENTES.md) | AI assistants: the house rule, their page, links with a vote ready to sign, how fans say an AI helped, and invisible text. |
 | [docs/GUIA_ATAQUE.md](docs/GUIA_ATAQUE.md) | What to do during an attack when one person moderates. |
+| [docs/AVISOS_DE_XAMAN.md](docs/AVISOS_DE_XAMAN.md) | Xaman tells our server when someone signs, instead of being asked over and over: how it works, how many people can sign at once, and how to turn it on. |
 | [docs/SEGURIDAD_LECTOR.md](docs/SEGURIDAD_LECTOR.md) | Lector writes only through the site, the per-visitor limit and how to turn on the bridge key. |
 | [frontend/](frontend/) | The interface: Next.js, ECharts, Xaman wallet and the vote celebration. |
 | [indexer/](indexer/) | The lector (indexer) in Python, with one adapter per chain (today XRPL with xrpl-py), FastAPI and PostgreSQL. |

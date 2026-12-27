@@ -35,8 +35,6 @@ main > section:has(> .manas), main > section:has(> .clean-casos), .clean-seccion
 .unmasked-gran { font-size: 1.15rem; margin: 0; }
 .unmasked-gran strong { display: block; font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: clamp(2rem, 9vw, 3rem); line-height: 1.05; }
 .unmasked-inocente { margin: 10px 0 16px; padding: 10px 14px; border-left: 6px solid var(--lima); background: var(--panel); border-radius: 0 12px 12px 0; }
-.unmasked-wallets { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
-.unmasked-wallets code { overflow-wrap: anywhere; font-size: 0.92rem; }
 
 /* La señal: un botón discreto y una hoja con cuatro opciones. */
 .senal-abre { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 14px; text-align: start; }

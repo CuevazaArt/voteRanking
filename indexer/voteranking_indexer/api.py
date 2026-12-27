@@ -54,6 +54,7 @@ from .traduccion import Translations
 from .arte import VoteArt
 from .qr_del_voto import VoteQr, read_art_and_qr
 from .xaman import WalletRequests
+from .xaman_watch import MAX_NOTICE
 
 log = logging.getLogger(__name__)
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -64,7 +65,8 @@ ART_KEPT = 2000
 # Escrituras que no cambian nada de lo que se lee en público: no descartan el
 # caché de lecturas. Si lo hicieran, bastaría con mandar visitas o reportes sin
 # parar para que cada lectura llegara a la base (hallazgo A3).
-QUIET_WRITES = ("/jury-room/measure", "/jury-room/contact", "/jury-room/quick-reports", "/jury-room/moderation/signals", "/jury-room/proposal-checks",
+QUIET_WRITES = ("/xaman/notice",  # un aviso de Xaman no cuenta nada (xaman_watch.py)
+                "/jury-room/measure", "/jury-room/contact", "/jury-room/quick-reports", "/jury-room/moderation/signals", "/jury-room/proposal-checks",
                 "/jury-room/sign-in/wallet", "/jury-room/sign-in/vote", "/jury-room/wallet-requests",  # pedir una firma no cuenta ningún voto ni ninguna entrada
                 "/jury-room/account/ledger-reads",  # qué votos leyó un fan solo lo ve él (missions.py)
                 "/jury-room/account/follows",  # qué temas sigue un fan solo lo ve él (follows.py)
@@ -140,6 +142,8 @@ class SignInRequest(BaseModel):
     uuid: str = Field(max_length=36)
     # Solo mirar cómo va, sin abrir la sesión.
     look_only: bool = False
+    # La página vio que algo pasó con la firma: conviene mirar ya (xaman_watch.py).
+    moved: bool = False
 
 
 class SignatureAsk(BaseModel):
@@ -160,6 +164,7 @@ class SignatureAsk(BaseModel):
 
 class SignatureRequest(BaseModel):
     uuid: str = Field(max_length=36)
+    moved: bool = False
 
 
 class Age(BaseModel):
@@ -464,6 +469,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
                               common_funders=settings.common_funders, min_cluster=settings.min_group,
                               cases=CleanCases(store.pool, forum.chain, enabled=settings.clean_count))
     clean_cases = sanctions.cases
+    store.neutral_reasons = clean_cases.enabled
     clean_signals = CleanSignals(store.pool, forum, clean_cases)
     # Quien abre su cuenta con votos en espera los ve contar en ese momento (engine.py).
     forum.on_account_opened = lambda address: store.open_account(address, forum.chain)
@@ -688,7 +694,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def health() -> dict:
         # Sale de memoria a propósito: Render pregunta cada pocos segundos y
         # no debe despertar la base de datos.
-        return {"ok": True, "cursors": store.cursors()}
+        # `signature_notices`: si Xaman avisa cuando alguien firma (docs/AVISOS_DE_XAMAN.md).
+        return {"ok": True, "cursors": store.cursors(), "signature_notices": wallet_requests.notices}
 
     @app.get("/config")
     def config() -> dict:
@@ -744,10 +751,10 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     def wallet_votes(wallet: str, chain: str = "xrpl-testnet") -> JSONResponse:
         """La lista de votos de una wallet ya no se le da a cualquiera: solo a su
         dueño, con sesión, en /jury-room/account/votes (docs/VOTO_OCULTO.md). La
-        sanción sí es pública (docs/SANCIONES.md) y se sigue diciendo."""
+        sanción sí es pública (docs/SANCIONES.md) y se sigue diciendo, salvo con Clean Count."""
         return JSONResponse(status_code=403, content={
             "error": "owner_only", "detail": "Only its owner can see this list. Sign in with that wallet.",
-            "sanction": sanctions.status_of(wallet[:128]) if chain == forum.chain else None})
+            "sanction": sanctions.public_status(wallet[:128]) if chain == forum.chain else None})
 
     @app.get("/votes/{chain}/{tx_hash}")
     def vote(chain: str, tx_hash: str) -> dict:
@@ -890,7 +897,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     # Las dos entradas se miran y se cancelan igual.
     @app.post("/jury-room/sign-in/wallet/check")
     def check_sign_in(body: SignInRequest) -> dict:
-        return wallet_requests.check_sign_in(body.nonce, body.uuid, look_only=body.look_only)
+        return wallet_requests.check_sign_in(body.nonce, body.uuid, look_only=body.look_only, moved=body.moved)
 
     @app.post("/jury-room/sign-in/wallet/cancel")
     def cancel_sign_in(body: SignInRequest) -> dict:
@@ -904,11 +911,27 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
 
     @app.post("/jury-room/wallet-requests/check")
     def check_signature(body: SignatureRequest, authorization: str | None = Auth) -> dict:
-        return wallet_requests.check(viewer(authorization), body.uuid)
+        return wallet_requests.check(viewer(authorization), body.uuid, moved=body.moved)
 
     @app.post("/jury-room/wallet-requests/cancel")
     def cancel_signature(body: SignatureRequest, authorization: str | None = Auth) -> dict:
         return wallet_requests.cancel(viewer(authorization), body.uuid)
+
+    @app.post("/xaman/notice")
+    async def xaman_notice(request: Request) -> JSONResponse:
+        """Xaman avisa que alguien firmó o rechazó (docs/AVISOS_DE_XAMAN.md). Está abierto a
+        cualquiera porque lo llama Xaman, y no la web: lo que no venga firmado con el secreto
+        no hace nada. Y lo que sí, solo hace mirar antes."""
+        body = bytearray()
+        async for chunk in request.stream():
+            body += chunk
+            if len(body) > MAX_NOTICE:
+                return JSONResponse({"error": "too_big"}, status_code=413)
+        if not wallet_requests.enabled:
+            return JSONResponse({"error": "single_off"}, status_code=404)
+        ours = wallet_requests.notice(request.headers.get("x-xumm-request-timestamp", "")[:64],
+                                      request.headers.get("x-xumm-request-signature", "")[:128], bytes(body))
+        return JSONResponse({"ok": True}) if ours else JSONResponse({"error": "not_xaman"}, status_code=401)
 
     # ---- La cuenta: apodo, edad y permiso para pagar (account.py) ----
 

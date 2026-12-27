@@ -19,8 +19,9 @@ El lector tiene una dirección pública. Sin este freno, cualquiera podía llama
    - 20 retos de entrada cada 10 minutos;
    - 60 escrituras del foro o del contacto cada 10 minutos.
    Al pasarlo, el lector responde `429 slow_down` con `Retry-After` (`rate_limited` queda para los topes del día). Vive en memoria: si el lector se reinicia, las cuentas empiezan de cero.
-4. **Documentación de la API oculta.** `/docs`, `/redoc` y `/openapi.json` solo existen si `VR_API_DOCS=1`. En producción van apagadas.
-5. **Cuerpo grande.** El puente rechaza antes de leerla una escritura que anuncia más de 64 KB.
+4. **Lo único que se escribe sin la llave: los avisos de Xaman** (`POST /xaman/notice`). Los manda Xaman y no la web. Sin la firma hecha con el "API Secret" no hacen nada, y con ella solo hacen mirar antes una solicitud ([AVISOS_DE_XAMAN.md](AVISOS_DE_XAMAN.md)).
+5. **Documentación de la API oculta.** `/docs`, `/redoc` y `/openapi.json` solo existen si `VR_API_DOCS=1`. En producción van apagadas.
+6. **Cuerpo grande.** El puente rechaza antes de leerla una escritura que anuncia más de 64 KB.
 
 ## Cómo activarlo (pasos tuyos)
 

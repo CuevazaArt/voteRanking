@@ -293,6 +293,25 @@ def test_the_vote_counts_even_if_the_person_never_comes_back(store, requests, x,
     assert done["token"] and done["first_time"] and done["member"]["age"] == "adult"
 
 
+def test_a_notice_says_which_request_paid_among_many(store, requests, x, now):
+    """Con muchos votando y entrando a la vez, el aviso de Xaman nombra el pago: se mira esa
+    solicitud y no las demás. Y sigue siendo la solicitud la que dice quién firmó."""
+    from test_avisos_de_xaman import tell
+
+    requests.api._secret = "0c7a4e1f-1111-4222-8333-944455566677"
+    mine, paid = signed_vote(requests, x, now, tx="A" * 64)
+    others = [requests.start_vote_sign_in("most-powerful", "merlin", 30, now=now) for _ in range(30)]
+    looks = []
+    x.get = lambda uuid, get=x.get: (looks.append(uuid), get(uuid))[1]
+    assert tell(requests.api, mine["uuid"], tx="A" * 64) and tell(requests.api, others[0]["uuid"], tx="B" * 64)
+    store.ingest(XRPL, [paid], None)
+    Settler(store, requests.settle_votes).round()
+    assert store.vote_verdict(paid.tx_hash)["accepted"] and looks == [mine["uuid"]]
+    # Un aviso que nombra un pago que su solicitud no hizo no abre nada.
+    store.ingest(XRPL, [vote("B" * 64, LEO, "merlin", int(now.timestamp()) + 4)], None)
+    assert requests.settle_votes(["B" * 64]) == [] and store.vote_verdict("B" * 64)["waiting"]
+
+
 def test_a_vote_sent_on_its_own_does_not_borrow_someone_elses_request(store, requests, x, now):
     """Otra wallet paga directo mientras alguien vota y entra: su voto sigue esperando."""
     _asked, _paid = signed_vote(requests, x, now)

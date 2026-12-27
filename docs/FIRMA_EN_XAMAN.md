@@ -56,6 +56,7 @@ Las reglas de arriba valen igual en ese camino (`lib/wallets/servidor.ts` usa la
 
 - La entrada a medias se apunta en `vr-entrada`, con el número que abre la sesión. La pestaña que Xaman abre al volver la termina con ese apunte: de la dirección de la página no se lee nada.
 - El aviso inmediato de Xaman (el WebSocket) solo sirve para preguntar antes. Quién firmó y qué pasó lo dice nuestro servidor.
+- Desde el 27 de diciembre de 2026 el servidor contesta de memoria, y Xaman le avisa a él cuando alguien firma. La página le dice cuándo conviene mirar de nuevo (`getNow`): al volver, si el WebSocket dijo algo, y siempre que de la respuesta dependa pedir otro pago. Todo está en [AVISOS_DE_XAMAN.md](AVISOS_DE_XAMAN.md).
 - Al salir, lo que sigue abierto en Xaman se cancela **antes** de cerrar la sesión: después ya no se podría.
 
 - Quien vota y entra con una sola firma usa el apunte de cualquier voto (`vr-solicitud:voto`), con el número que abre la sesión y sin wallet, porque todavía no se sabe cuál es. Al firmarse pasa a ser de la wallet que firmó, y desde ahí es un voto como los demás: la regla de no pedir dos pagos es la misma. La pestaña nueva pregunta por él mientras viva, no solo unos segundos, porque al firmarla el voto ya salió.
