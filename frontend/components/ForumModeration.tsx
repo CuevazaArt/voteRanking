@@ -7,9 +7,12 @@ import { Enlace, useDecir, useIdioma, useRuta, useTextos } from "@/components/Id
 import Rico from "@/components/Rico";
 import { ModTools } from "@/components/ForumThread";
 import PrepararDuelo from "@/components/PrepararDuelo";
+import CasosDelEquipo, { SenalesDeLosFans } from "@/components/CasosDelEquipo";
 import PropuestasDelEquipo from "@/components/PropuestasDelEquipo";
 import Senales from "@/components/Senales";
 import ImageTray from "@/components/ImageTray";
+import { useWallet } from "@/components/WalletProvider";
+import type { CasosDelEquipo as VistaDeCasos } from "@/lib/cleanCount";
 import {
   ago, can, checkLength, describeLog, LIMITS, SLUG, suggestSlug,
   type Cycle, type LogEntry, type Member, type QueueItem,
@@ -22,6 +25,7 @@ const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 // La cola de moderación (equipo), las herramientas del admin y el registro público.
 export default function ForumModeration() {
   const { member, available } = useForum();
+  const { cleanCount } = useWallet();
   const todos = useTextos();
   const zona = useZonaLocal();
   const t = todos.moderacion;
@@ -58,6 +62,7 @@ export default function ForumModeration() {
       {available && can(member, "moderator") && <PropuestasDelEquipo onChange={loadLog} />}
       {available && can(member, "moderator") && <Senales />}
       {available && <ImageTray onChange={loadLog} />}
+      {available && cleanCount && can(member, "moderator") && <SenalesDeLosFans />}
       {available && can(member, "moderator") && <Farms admin={can(member, "admin")} onChange={loadLog} />}
       {available && can(member, "moderator") && (
         <p className="note"><Enlace href="/jury-room/translations">{t.traducciones.titulo}</Enlace></p>
@@ -176,6 +181,8 @@ type SanctionRow = {
 type FarmsView = {
   clusters: Cluster[]; sanctions: SanctionRow[]; blacklist: { funder: string; reason: string; created_at: string }[];
   funders_pending: number; min_cluster: number;
+  /** Un lector anterior a Clean Count no los manda. */
+  min_cluster_set?: boolean; clean_count?: VistaDeCasos;
 };
 
 /** Granjas de wallets (docs/SANCIONES.md): grupos por cuenta de origen, una
@@ -277,6 +284,8 @@ function Farms({ admin, onChange }: { admin: boolean; onChange: () => void }) {
               ))}
             </ol>
           )}
+          <CasosDelEquipo vista={view.clean_count} admin={admin} conNumero={view.min_cluster_set !== false}
+                          onChange={async () => { await load(); onChange(); }} />
           {view.sanctions.length > 0 && (
             <>
               <h3>{t.sancionadas}</h3>

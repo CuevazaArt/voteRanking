@@ -1,0 +1,81 @@
+/* Clean Count (docs/CLEAN_COUNT.md): los totales, la galería de mañas, los
+   casos Unmasked, la señal de un fan y el estado de su cuenta en Trove.
+   Los dibujos van en components/DibujosDeCleanCount.tsx. */
+
+.clean-cifras dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; margin: 6px 0 0; }
+.clean-cifras dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; min-width: 0; }
+.clean-cifras dt { color: var(--muted); font-size: 0.95rem; line-height: 1.25; overflow-wrap: anywhere; }
+.clean-cifras dd { margin: 0; font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: clamp(2rem, 9vw, 3.2rem); line-height: 1; }
+
+.manas, .clean-casos { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 14px; }
+.manas { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.mana { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.mana h3, .mana p, .clean-casos h3, .clean-casos p { margin: 0; }
+.mana h3 { font-size: 1.6rem; line-height: 1.05; }
+.mana-escena { display: block; width: 100%; height: auto; border-radius: 12px; background: var(--bg-2); }
+.mana-fin { margin-top: auto !important; padding-top: 8px; border-top: 2px dashed var(--line); }
+.mana-fin strong { display: block; color: var(--cempasuchil); }
+/* Una carta queda chueca, como un cartel de feria. Solo si hay lugar de sobra. */
+@media (min-width: 1000px) {
+  .mana:nth-child(1) { transform: rotate(-0.8deg); }
+  .mana:nth-child(3) { transform: rotate(0.8deg); }
+}
+
+.clean-casos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); margin-bottom: 14px; }
+.clean-casos > li { margin: 0; display: grid; gap: 8px; align-content: start; }
+.clean-temas { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.clean-temas li { display: grid; gap: 0; }
+.clean-temas a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.clean-temas span { color: var(--muted); }
+.clean-error { border: 2px dashed var(--cempasuchil); }
+
+.unmasked { max-width: 46rem; }
+main > section:has(> .manas), main > section:has(> .clean-casos), .clean-seccion { margin-top: 34px; }
+.mascaras-caidas { display: block; width: 100%; height: auto; margin: 4px 0 8px; }
+.unmasked-gran { font-size: 1.15rem; margin: 0; }
+.unmasked-gran strong { display: block; font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: clamp(2rem, 9vw, 3rem); line-height: 1.05; }
+.unmasked-inocente { margin: 10px 0 16px; padding: 10px 14px; border-left: 6px solid var(--lima); background: var(--panel); border-radius: 0 12px 12px 0; }
+.unmasked-wallets { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+.unmasked-wallets code { overflow-wrap: anywhere; font-size: 0.92rem; }
+
+/* La señal: un botón discreto y una hoja con cuatro opciones. */
+.senal-abre { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 14px; text-align: start; }
+.senal-abre svg { flex: none; }
+.senal-opciones { border: 0; margin: 12px 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.senal-opciones label {
+  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; cursor: pointer;
+  background: var(--panel); border: 2px solid var(--line-campo); border-radius: 14px;
+}
+.senal-opciones input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--cempasuchil); }
+.senal-opciones label:has(input:checked) { border-color: var(--cempasuchil); background: var(--panel-2); }
+.senal-opciones label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.senal-promesas { margin: 0 0 12px; padding-inline-start: 1.2em; color: var(--muted); }
+.senal-manda { width: 100%; min-height: 52px; margin-bottom: 14px; }
+
+/* "Your standing" y la invitación. */
+.standing > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-height: 44px; cursor: pointer; list-style: none; }
+.standing > summary::-webkit-details-marker { display: none; }
+.standing > summary::after { content: "+"; content: "+" / ""; margin-inline-start: auto; font-size: 1.6rem; font-weight: 700; line-height: 1; color: var(--cempasuchil); }
+.standing[open] > summary::after { content: "−"; content: "−" / ""; }
+.standing > summary h2 { margin: 0; font-size: 1.3rem; }
+.standing-bien { color: var(--lima); font-weight: 700; }
+.standing-bien::before { content: "✓ "; content: "✓ " / ""; }
+.standing h3 { margin: 16px 0 4px; font-size: 1.1rem; }
+.standing ul { margin: 0; padding-inline-start: 1.2em; display: grid; gap: 4px; }
+.standing .mis-senales { list-style: none; padding: 0; gap: 10px; }
+.mis-senales li { display: grid; padding-inline-start: 12px; border-inline-start: 4px solid var(--line-campo); }
+.mis-senales li[data-estado="confirmed"] { border-color: var(--lima); }
+.mis-senales li > a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.mis-senales .my-meta { margin: 0; }
+.invitacion { border-color: var(--cempasuchil); background: rgba(255, 181, 46, 0.12); padding: 12px 14px; }
+.invitacion p { margin: 0 0 8px; }
+.invitacion p:last-child { margin-bottom: 0; }
+
+/* Los casos en la moderación. */
+.casos-equipo { margin-top: 18px; }
+.casos-hechos { margin: 6px 0; padding-inline-start: 1.2em; display: grid; gap: 2px; }
+.casos-hechos [data-alerta] { font-weight: 700; }
+
+@media (forced-colors: active) {
+  .senal-opciones label:has(input:checked) { outline: 2px solid Highlight; }
+}

@@ -252,6 +252,9 @@ class Forum:
         # persona al contar apoyos. En los reportes sí siguen contando como una
         # (_REPORTER_KEY): ahí el cuidado es que nadie oculte mensajes en grupo.
         self.common_funders = frozenset(common_funders)
+        # Con Clean Count encendido, el público no lee las direcciones de las expulsiones en
+        # el registro (sanciones.py lo pone): están en la página del caso, donde se corrigen.
+        self.veil_banned = False
         strict, self._SAME_PERSON = Forum._SAME_PERSON, same_person_sql(self.common_funders)
         self._THREAD_GLANCE = Forum._THREAD_GLANCE.replace(strict, self._SAME_PERSON)
         # Avisa que una wallet abrió su cuenta con una firma: sus votos en espera
@@ -607,6 +610,8 @@ class Forum:
                              (chosen, now, member["id"]))
                 if chosen != "adult":  # el perfil y los retos son de 18 en adelante (profiles.py)
                     self._forget_social(conn, member["id"], close=True)
+            if current is None:  # sus votos pagados directos esperaban esta respuesta (engine.py, regla 10)
+                self._account_opened(member["address"])
         return self.me({**member, "age_range": chosen, "age_set_at": now})
 
     def _close_account(self, member: dict, now: datetime, keep_age: bool = False) -> None:
@@ -629,6 +634,8 @@ class Forum:
             conn.execute("DELETE FROM fan_ledger_misses WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM quick_reports WHERE member_id = %s", (member["id"],))
             conn.execute("DELETE FROM proposal_checks WHERE member_id = %s", (member["id"],))
+            conn.execute("DELETE FROM clean_signals WHERE member_id = %s", (member["id"],))
+            conn.execute("DELETE FROM clean_seals WHERE member_id = %s", (member["id"],))
             conn.execute("UPDATE assistant_usage SET member_id = NULL WHERE member_id = %s", (member["id"],))
             conn.execute("UPDATE forum_members SET nickname = NULL, nickname_key = NULL, nickname_custom = false, "
                          "nickname_set_at = NULL, votes_hidden = false, language = NULL, "
@@ -1849,7 +1856,10 @@ class Forum:
         nombre al público (la entrada sigue ahí; el equipo ve todo).
 
         De una advertencia por fingir ser muchos, el público lee cuántas wallets
-        la recibieron y nada más: aún no hay nada probado (_only_warned)."""
+        la recibieron y nada más: aún no hay nada probado (_only_warned). Con Clean
+        Count no lee ni eso: si el grupo lo deja, no se publica nada."""
+        mod = self._is_mod(viewer)
+        private = [] if mod else ["one_vote_group", *(["warn_wallets"] if self.veil_banned else [])]
         with self.pool.connection() as conn:
             rows = conn.execute(
                 "SELECT l.id, l.at, l.action, l.target_kind, l.target_id, l.reason, l.details, "
@@ -1857,11 +1867,11 @@ class Forum:
                 "FROM moderation_log l LEFT JOIN forum_members m ON m.id = l.actor_id "
                 "LEFT JOIN proposals n ON l.target_kind IN ('proposal', 'nomination') AND n.id = l.target_id "
                 "LEFT JOIN forum_threads ft ON ft.id = n.thread_id "
-                "WHERE (%s::bigint IS NULL OR l.id < %s) "
+                "WHERE (%s::bigint IS NULL OR l.id < %s) AND NOT (l.action = ANY(%s)) "
+                "AND NOT (%s AND l.action = 'lift_sanction' AND l.details ->> 'was' IS DISTINCT FROM 'banned') "
                 "ORDER BY l.id DESC LIMIT %s",
-                (before_id, before_id, max(1, min(limit, 200))),
+                (before_id, before_id, private, self.veil_banned and not mod, max(1, min(limit, 200))),
             ).fetchall()
-        mod = self._is_mod(viewer)
 
         def veil(r: dict) -> bool:
             return bool(r["veiled"]) and not mod
@@ -1886,12 +1896,15 @@ class Forum:
             })
         return out
 
-    @staticmethod
-    def _only_warned(action: str, details: dict) -> bool:
+    def _only_warned(self, action: str, details: dict) -> bool:
         """Si la entrada habla de wallets advertidas y no expulsadas (sanciones.py).
 
         La advertencia la lee solo su wallet; la expulsión sí lleva marca pública.
-        Al quitar una sanción, `was` dice cuál era: sin ese dato se calla."""
+        Al quitar una sanción, `was` dice cuál era: sin ese dato se calla. Con Clean
+        Count también se velan las expulsiones: la página del caso no enseña a todas,
+        y comparar las dos listas diría a cuáles no (docs/CLEAN_COUNT.md)."""
+        if self.veil_banned and action in ("ban_wallets", "lift_sanction", "unlist_funder"):
+            return True
         return action == "warn_wallets" or (action == "lift_sanction" and details.get("was") != "banned")
 
     # ================= Ciclo de vida =================

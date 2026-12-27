@@ -21,7 +21,7 @@ import type { MiPerfil, MisRetos, Reto } from "../lib/social.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
-const PUERTO = 3341;
+const PUERTO = 3347;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
 const ETIQUETAS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 const ESCRITORIO: BrowserContextOptions = { viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" };

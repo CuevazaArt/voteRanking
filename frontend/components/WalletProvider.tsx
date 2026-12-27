@@ -74,6 +74,8 @@ type Wallet = {
   draws: boolean;
   /** ¿Puede esta persona abrir su página y retar? Apagado, para nadie (docs/RETOS_Y_PERFIL.md). */
   social: boolean;
+  /** ¿Está encendido Clean Count? (docs/CLEAN_COUNT.md) */
+  cleanCount: boolean;
   /** De dónde se leen los votos de esta persona (docs/VOTO_OCULTO.md). */
   votesFrom: ReturnType<typeof deDondeLeer>;
   refresh(): Promise<void>;
@@ -92,7 +94,7 @@ export type PasoAlConectar = "preparando" | "wallet" | "abriendo";
 
 const WalletContext = createContext<Wallet | null>(null);
 
-type Yo = { member: Member | null; account?: ReglasDeCuenta; quick_report?: boolean; assistant?: boolean; draws?: boolean; social?: boolean };
+type Yo = { member: Member | null; account?: ReglasDeCuenta; quick_report?: boolean; assistant?: boolean; draws?: boolean; clean_count?: boolean; social?: boolean };
 
 /** Hasta cuándo este navegador no ofrece abrir cuenta. No dice por qué. */
 const PAUSA = "vr-cuenta-pausa";
@@ -154,6 +156,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [assistant, setAssistant] = useState(false);
   const [draws, setDraws] = useState(false);
   const [encendido, setSocial] = useState(false);
+  const [cleanCount, setCleanCount] = useState(false);
   const [busy, setBusy] = useState(false);
   const [paso, setPaso] = useState<PasoAlConectar | null>(null);
   const [prompt, setPrompt] = useState<SignPrompt | null>(null);
@@ -187,6 +190,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setAssistant(data.assistant === true);
       setDraws(data.draws === true);
       setSocial(data.social === true);
+      setCleanCount(data.clean_count === true);
       setAvailable(true);
       return data;
     } catch (err) {
@@ -531,11 +535,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       account, address, state, busy, step: busy ? paso ?? "preparando" : null, prompt: busy ? prompt : null, error, chain, connector, connect, votesIn, voteIn, cancelConnect, resync, disconnect, prepare,
-      member, setMember, rules, available, setAvailable, ready, quickReport, assistant, draws, social, votesFrom, refresh, askToPay, noAccount,
+      member, setMember, rules, available, setAvailable, ready, quickReport, assistant, draws, cleanCount, social, votesFrom, refresh, askToPay, noAccount,
       accountDeleted,
     }),
     [account, address, state, busy, paso, prompt, error, chain, connector, connect, votesIn, voteIn, cancelConnect, resync, disconnect, prepare,
-     member, rules, available, ready, quickReport, assistant, draws, social, votesFrom, refresh, askToPay, noAccount, accountDeleted],
+     member, rules, available, ready, quickReport, assistant, draws, cleanCount, social, votesFrom, refresh, askToPay, noAccount, accountDeleted],
   );
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
 }

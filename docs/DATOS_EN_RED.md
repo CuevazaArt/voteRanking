@@ -100,6 +100,8 @@ Si no, se guarda con el motivo: tema desconocido, tema archivado (desde el insta
 
 **Votos al tema que agrupa por región.** Un tema que agrupa a sus hermanos por región ([REGIONES.md](REGIONES.md)) no recibe votos: suma los de sus hermanos. Un pago de voto dirigido a él queda en la bitácora con el veredicto *rechazado* y el motivo `grouping_ranking`. No cuenta ni gasta el voto gratis, y la web le dice al fan que se vota en el tema de cada región. Aceptado por el dueño el 16 de diciembre de 2026.
 
+**Un grupo que cuenta como una persona.** Si el equipo decidió que un grupo de wallets actuó como una sola persona y el grupo se detuvo ([CLEAN_COUNT.md](CLEAN_COUNT.md)), le queda un voto por tema para todos: el primero de cualquiera de ellas que empezó a contar. Los demás, también los pagados, quedan con el motivo `group_one_vote`. Al reconstruir sale lo mismo. Si fue un error, vuelven. Decidido por el fundador el 27 de diciembre de 2026.
+
 **Solo cuentan las wallets con cuenta** (decidido por Juan el 26 de diciembre de 2026: "Con cuenta abierta"; migración 0060). Abrir la cuenta pide una firma a mano por wallet, y eso encarece una granja. A quien vota desde el sitio no le cambia nada: su primer voto ya la abre con la misma firma ([CUENTA.md](CUENTA.md), sección 2).
 
 - **El voto de una wallet sin cuenta espera.** Se guarda en la bitácora con el motivo `no_account`. No suma, no gasta el voto gratis y no encarece los Empujones de nadie.
@@ -112,7 +114,9 @@ Si no, se guarda con el motivo: tema desconocido, tema archivado (desde el insta
 
 > **Ejemplo.** El lunes, Beto paga un voto por Merlín directo desde su wallet, sin haber entrado al sitio: espera. El miércoles conecta esa wallet. Su voto cuenta desde el miércoles, y en un empate queda detrás de los que ya contaban el martes.
 
-**Lo que se hace con el dinero de un Empujón que nunca llegue a contar** no está decidido. Hoy se queda en la cuenta del proyecto, igual que el de cualquier pago que no cuenta.
+**El voto pagado de una cuenta de 13 a 17 no cuenta** (decidido por Juan el 26 de diciembre de 2026, migración 0061). El sitio no la deja pagar; esto es para los pagos que llegan directo por XRPL. Su voto gratis cuenta igual. El de una cuenta que no ha contestado su edad espera a que la conteste. En público los dos casos se dicen con el mismo motivo, `boost_unavailable`, que no habla de la edad: [CUENTA.md](CUENTA.md), sección 6.
+
+**El dinero de un voto pagado que no cuenta se queda en la cuenta del proyecto** (decidido por Juan el 26 de diciembre de 2026: "Se queda, con aviso"), sea cual sea el motivo. El sitio lo avisa en la hoja del voto, antes de firmar. Quien paga directo en XRPL no ve ese aviso. **Se vuelve a decidir antes de usar dinero real:** hoy es XRP de prueba. Devolverlo pediría que alguien firme cada devolución, o que el servidor guarde una llave con acceso al dinero.
 
 #### Cómo rehacer el conteo desde fuera
 

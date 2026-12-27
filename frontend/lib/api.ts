@@ -31,6 +31,7 @@ import type {
   Trends,
   View,
 } from "./types";
+import type { PaginaDelCaso, Tablero } from "./cleanCount";
 import type { ComentarioCompartido } from "./comentarios";
 import type { HiloCompartido } from "./forum";
 import type { Medida, Periodo, TablaDeFans } from "./fans";
@@ -211,6 +212,26 @@ export async function fetchSorteo(id: string, lang?: string): Promise<DetalleDel
   }
 }
 
+/**
+ * Clean Count (docs/CLEAN_COUNT.md). "apagado": el servidor lo tiene apagado, o
+ * es uno anterior, y la página no existe. null: el lector no responde.
+ */
+export async function fetchCleanCount(lang?: string): Promise<Tablero | "apagado" | null> {
+  const { data, demo } = await getOrMissing<Tablero | { enabled: false }>(conIdioma("/clean-count", lang), () => null);
+  return demo ? null : data?.enabled ? data : "apagado";
+}
+
+/** Un caso publicado. Se pide cada vez: si se corrige o se retira, deja de verse en la siguiente visita. */
+export async function fetchCaso(id: string, lang?: string): Promise<PaginaDelCaso | "no existe" | null> {
+  try {
+    const res = await fetch(enElLector(conIdioma(`/clean-count/${part(id)}`, lang)), delServidor({ cache: "no-store" }));
+    if (res.status === 404) return "no existe";
+    return res.ok ? ((await res.json()) as PaginaDelCaso) : null;
+  } catch {
+    return null;
+  }
+}
+
 export const fetchConfig = () =>
   get<Config>("/config", () => ({
     project_account: "",
@@ -305,6 +326,7 @@ export async function fetchWalletVotes(
     return {
       wallet, chain,
       ...(Array.isArray(data.voted) && { voted: data.voted }),
+      ...(Array.isArray(data.left_out_boosts) && { left_out_boosts: data.left_out_boosts }),
       topics: data.topics.map((r) => ({ ...r, status: { ...emptyStatus(), ...r.status }, rows: r.rows ?? [] })),
       // La marca pública de una wallet expulsada por fingir ser muchos (docs/SANCIONES.md).
       sanction: data.sanction ?? null,
