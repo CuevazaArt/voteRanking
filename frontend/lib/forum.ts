@@ -11,7 +11,11 @@ import type { Escritura } from "./escritura.ts";
 export type Role = "fan" | "moderator" | "admin";
 
 /** Advertencia o expulsión por fingir ser muchos (docs/SANCIONES.md). */
-export type Sanction = { status: "warned" | "banned"; since: string | null; reason?: string };
+export type Sanction = {
+  status: "warned" | "banned"; since: string | null; reason?: string;
+  /** Solo con Clean Count: hasta cuándo vale la invitación, a cuántas wallets llegó y si el grupo ya cuenta como una persona. */
+  until?: string; wallets?: number; one_vote?: boolean;
+};
 
 export type Member = {
   address: string; role: Role; muted_until: string | null; practice?: boolean;
@@ -252,6 +256,7 @@ export const LOG_ACTIONS = [
   "round_opened", "proposal_approved", "proposal_merged", "proposal_rejected", "round_closed", "list_anchored",
   "translation_saved", "fault", "remove", "approve", "warn_wallets", "ban_wallets", "lift_sanction", "unlist_funder",
   "nickname_reset", "image_removed", "check_approved", "check_declined", "duel_planned", "duel_cancelled",
+  "publish_case", "one_vote_group",
 ] as const;
 
 /** Por qué el equipo retira un mensaje al recibir el aviso (escalera de alcance). */
@@ -286,6 +291,8 @@ export const FORUM_CODES = [
   "bad_reply", "bad_favorite", "own_post", "bad_reaction",
   "assistant_off", "assistant_busy", "needs_person",
   "bad_duel_date", "duel_same", "duel_taken", "duel_not_voting", "duel_over",
+  "signal_open", "signal_new", "signal_votes", "signal_limit", "not_warned", "season_over", "case_closed",
+  "case_done", "not_banned", "no_votes", "bad_trick", "funder_listed",
 ] as const;
 
 const RANK: Record<Role, number> = { fan: 0, moderator: 1, admin: 2 };

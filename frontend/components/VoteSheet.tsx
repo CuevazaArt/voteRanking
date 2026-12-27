@@ -32,6 +32,7 @@ import EnlacesDeXaman from "./EnlacesDeXaman";
 import EscenaDelVoto from "./EscenaDelVoto";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
+import { Invitacion } from "./PiezasDeCleanCount";
 import PostuladoImagen from "./PostuladoImagen";
 import Precarga from "./Precarga";
 import { CopiarDetalles, EsperaDelVoto, EstadoDelRecorrido } from "./Recorrido";
@@ -475,6 +476,8 @@ export default function VoteSheet({
             </div>
           )}
           {step === "choose" && <CierreDeTemporada endsAt={seasonEndsAt} season={season} espera={statusKnown && statusReady && !status.free_vote && !status.hidden} />}
+          {/* La invitación de Clean Count, donde de verdad se ve: al votar. */}
+          {step === "choose" && <Invitacion breve />}
           {/* Lo primero que se lee, antes de cualquier botón: cómo va su voto en este tema. */}
           {step === "choose" && wallet.account && !status.hidden && statusReady && (practice || statusKnown) && (
             <EstadoDelVoto status={status} topic={topic} candidate={row.candidate} nombre={name}

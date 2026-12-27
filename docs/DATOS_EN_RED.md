@@ -100,6 +100,8 @@ Si no, se guarda con el motivo: tema desconocido, tema archivado (desde el insta
 
 **Votos al tema que agrupa por región.** Un tema que agrupa a sus hermanos por región ([REGIONES.md](REGIONES.md)) no recibe votos: suma los de sus hermanos. Un pago de voto dirigido a él queda en la bitácora con el veredicto *rechazado* y el motivo `grouping_ranking`. No cuenta ni gasta el voto gratis, y la web le dice al fan que se vota en el tema de cada región. Aceptado por el dueño el 16 de diciembre de 2026.
 
+**Un grupo que cuenta como una persona.** Si el equipo decidió que un grupo de wallets actuó como una sola persona y el grupo se detuvo ([CLEAN_COUNT.md](CLEAN_COUNT.md)), le queda un voto por tema para todos: el primero de cualquiera de ellas que empezó a contar. Los demás, también los pagados, quedan con el motivo `group_one_vote`. Al reconstruir sale lo mismo. Si fue un error, vuelven. Decidido por el fundador el 27 de diciembre de 2026.
+
 **Solo cuentan las wallets con cuenta** (decidido por Juan el 26 de diciembre de 2026: "Con cuenta abierta"; migración 0060). Abrir la cuenta pide una firma a mano por wallet, y eso encarece una granja. A quien vota desde el sitio no le cambia nada: su primer voto ya la abre con la misma firma ([CUENTA.md](CUENTA.md), sección 2).
 
 - **El voto de una wallet sin cuenta espera.** Se guarda en la bitácora con el motivo `no_account`. No suma, no gasta el voto gratis y no encarece los Empujones de nadie.

@@ -21,7 +21,13 @@ cuentas se anotan como comunes (VR_FONDEADORES_COMUNES) y no forman grupo.
 No se guarda IP ni huella del navegador (decisión vigente del 17 de
 diciembre de 2026; cambiarla es del fundador y necesita abogado).
 
-Los números son provisionales, como el resto del paradigma. docs/SANCIONES.md.
+Desde el 27 de diciembre de 2026, con VR_CLEAN_COUNT=1 encendido, la advertencia
+es una invitación que vale hasta el cierre de la temporada, un grupo que se
+detiene cuenta como una persona y cada caso puede tener su página pública
+(clean_cases.py, docs/CLEAN_COUNT.md). Apagado, todo sigue como antes.
+
+Desde cuántas wallets se arma un grupo NO se dice aquí: vive en el servidor
+(VR_GRUPO_MINIMO), para que nadie se quede justo por debajo. docs/SANCIONES.md.
 """
 
 from __future__ import annotations
@@ -32,12 +38,14 @@ from typing import Callable
 
 from psycopg_pool import ConnectionPool
 
+from .clean_cases import CleanCases
 from .forum import _ADDRESS, Forum, ForumError, _iso, _now, _text
 
 log = logging.getLogger(__name__)
 
-# Un grupo se muestra al equipo desde tantas wallets con el mismo origen. PROVISIONAL.
-MIN_CLUSTER = 3
+# Lo mínimo para hablar de un grupo. El número de verdad lo pone el servidor
+# (VR_GRUPO_MINIMO); sin él, el equipo ve todos los que comparten origen.
+ANY_GROUP = 2
 # Cuántos orígenes se leen de la cadena en cada pasada, para no saturar el nodo.
 FUNDERS_PER_REFRESH = 25
 # Wallets de quien ya se quiere saber el origen: las que votaron y las que
@@ -82,7 +90,7 @@ class Sanctions:
                  rebuild: Callable[[], dict] | None = None,
                  fetch_account_tx: Callable[[str], dict] | None = None,
                  common_funders: tuple[str, ...] = (),
-                 min_cluster: int = MIN_CLUSTER) -> None:
+                 min_cluster: int | None = None, cases: CleanCases | None = None) -> None:
         self.pool = pool
         self.forum = forum
         self.chain = forum.chain
@@ -91,7 +99,11 @@ class Sanctions:
         # Lee las transacciones más viejas de una cuenta (para saber quién la fondeó).
         self.fetch_account_tx = fetch_account_tx
         self.common_funders = frozenset(common_funders)
-        self.min_cluster = min_cluster
+        self.min_cluster = min_cluster or ANY_GROUP
+        self.min_cluster_set = min_cluster is not None
+        self.cases = cases or CleanCases(pool, forum.chain)
+        # Con Clean Count, el registro público cuenta las wallets y no las enseña (forum.log).
+        forum.veil_banned = self.cases.enabled
 
     # ================= Lo que ve cada quien =================
 
@@ -111,26 +123,35 @@ class Sanctions:
             return {"status": "banned", "since": _iso(row["banned_at"])}
         return None
 
-    def mine(self, address: str) -> dict | None:
+    def mine(self, address: str, now: datetime | None = None) -> dict | None:
         """Lo que la propia wallet ve al entrar al foro: su advertencia (con la
-        regla que rompió) o su expulsión."""
+        regla que rompió) o su expulsión. Una advertencia que ya venció no se ve."""
+        now = _now(now)
         with self.pool.connection() as conn:
             row = conn.execute(
-                "SELECT warned_at, warn_reason, banned_at, ban_reason FROM wallet_sanctions "
+                "SELECT warned_at, warn_reason, warning_ends_at, banned_at, ban_reason FROM wallet_sanctions "
                 "WHERE chain = %s AND address = %s",
                 (self.chain, address),
             ).fetchone()
+            ends = row and row["warning_ends_at"]
+            # El caso solo se busca si hay una invitación con fecha (Clean Count).
+            group = self.cases.group_of(conn, address, now) if ends and ends > now else None
         public = self.status_of(address)
         if public is not None:
             return {**public, "reason": (row or {}).get("ban_reason") or ""}
-        if row is not None and row["warned_at"] is not None:
-            return {"status": "warned", "since": _iso(row["warned_at"]), "reason": row["warn_reason"] or ""}
+        if row is not None and row["warned_at"] is not None and (ends is None or ends > now):
+            out = {"status": "warned", "since": _iso(row["warned_at"]), "reason": row["warn_reason"] or ""}
+            if ends is not None:
+                out |= {"until": _iso(ends), "wallets": group["wallets"] if group else 1,
+                        "one_vote": bool(group and group["one_vote_at"])}
+            return out
         return None
 
     # ================= El equipo =================
 
     def overview(self, actor: dict | None, now: datetime | None = None) -> dict:
         """Grupos de wallets con el mismo origen, sanciones y lista negra (equipo)."""
+        now = _now(now)
         self.forum._require(actor, "moderator", now)
         with self.pool.connection() as conn:
             clusters = conn.execute(
@@ -153,7 +174,7 @@ class Sanctions:
                  "max": MAX_CLUSTERS, "shown": MAX_WALLETS_SHOWN},
             ).fetchall()
             sanctions = conn.execute(
-                "SELECT address, warned_at, warn_reason, banned_at, ban_reason, case_label FROM wallet_sanctions "
+                "SELECT address, warned_at, warn_reason, warning_ends_at, banned_at, ban_reason, case_label FROM wallet_sanctions "
                 "WHERE chain = %s ORDER BY COALESCE(banned_at, warned_at) DESC LIMIT 500",
                 (self.chain,),
             ).fetchall()
@@ -166,6 +187,7 @@ class Sanctions:
                 "(SELECT 1 FROM wallet_funders f WHERE f.chain = w.chain AND f.address = w.address)",
                 (self.chain,),
             ).fetchone()["n"]
+            clean = self.cases.overview(conn, now, sorted(self.common_funders))
         return {
             "clusters": [{
                 "funder": c["funder"], "wallets": c["wallets"], "addresses": list(c["addresses"] or []),
@@ -175,12 +197,16 @@ class Sanctions:
             "sanctions": [{
                 "address": s["address"], "warned_at": _iso(s["warned_at"]), "warn_reason": s["warn_reason"],
                 "banned_at": _iso(s["banned_at"]), "ban_reason": s["ban_reason"], "case": s["case_label"],
+                "warning_ends_at": _iso(s["warning_ends_at"]),
             } for s in sanctions],
             "blacklist": [{"funder": b["funder"], "reason": b["reason"], "created_at": _iso(b["created_at"])}
                           for b in blacklist],
             # Wallets que votaron y cuyo origen aún no se leyó de la cadena.
             "funders_pending": pending,
             "min_cluster": self.min_cluster,
+            # Falso: falta VR_GRUPO_MINIMO en el servidor y se muestran todos.
+            "min_cluster_set": self.min_cluster_set,
+            "clean_count": clean,
             "common_funders": sorted(self.common_funders),
         }
 
@@ -229,7 +255,8 @@ class Sanctions:
     def warn(self, actor: dict | None, addresses: list[str], reason: str, case: str = "",
              now: datetime | None = None) -> dict:
         """La única advertencia: cada wallet del grupo la ve al entrar al foro.
-        Sus votos siguen contando. El registro público dice a cuántas wallets se
+        Sus votos siguen contando. Con Clean Count vale hasta el cierre de la
+        temporada y abre el caso del grupo; sin él, no vence. El registro público dice a cuántas wallets se
         advirtió, sin direcciones ni motivo; el equipo lo lee completo."""
         now = _now(now)
         actor = self.forum._require(actor, "moderator", now)
@@ -237,14 +264,20 @@ class Sanctions:
         addresses = self._addresses(addresses)
         warned = 0
         with self.pool.connection() as conn:
+            ends = None
+            if self.cases.enabled:
+                group = self.cases.invite(conn, now, addresses, self._common_origin(conn, addresses))
+                ends = conn.execute("SELECT expires_at FROM clean_cases WHERE id = %s", (group,)).fetchone()["expires_at"]
             for address in addresses:
                 row = conn.execute(
-                    "INSERT INTO wallet_sanctions (chain, address, warned_at, warn_reason, case_label, updated_by) "
-                    "VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (chain, address) DO UPDATE SET "
-                    "warned_at = COALESCE(wallet_sanctions.warned_at, EXCLUDED.warned_at), "
-                    "warn_reason = COALESCE(wallet_sanctions.warn_reason, EXCLUDED.warn_reason) "
-                    "WHERE wallet_sanctions.warned_at IS NULL RETURNING address",
-                    (self.chain, address, now, reason, case[:120], actor["id"]),
+                    "INSERT INTO wallet_sanctions (chain, address, warned_at, warn_reason, warning_ends_at, case_label, updated_by) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT (chain, address) DO UPDATE SET "
+                    "warned_at = EXCLUDED.warned_at, warn_reason = EXCLUDED.warn_reason, "
+                    "warning_ends_at = EXCLUDED.warning_ends_at "
+                    # Una sola invitación por temporada: la que sigue viva no se repite ni se alarga.
+                    "WHERE wallet_sanctions.warned_at IS NULL OR wallet_sanctions.warning_ends_at <= EXCLUDED.warned_at "
+                    "RETURNING address",
+                    (self.chain, address, now, reason, ends, case[:120], actor["id"]),
                 ).fetchone()
                 warned += row is not None
             self.forum._log(conn, now, actor, "warn_wallets", "wallet", None, reason,
@@ -252,12 +285,14 @@ class Sanctions:
         return {"warned": warned, "already": len(addresses) - warned}
 
     def ban(self, actor: dict | None, addresses: list[str], reason: str, case: str = "",
-            funder: str | None = None, require_warning: bool = True, now: datetime | None = None) -> dict:
+            funder: str | None = None, require_warning: bool = True, now: datetime | None = None,
+            also_warned: tuple[str, ...] = ()) -> dict:
         """La expulsión, sin segunda oportunidad. Solo el admin.
 
         Pide que cada wallet ya tenga su advertencia (salvo `require_warning`
         apagado, para un caso evidente que el admin decida). Con `funder`, esa
-        cuenta va también a la lista negra. Después se recalcula todo, porque
+        cuenta va también a la lista negra. `also_warned`: wallets que nacieron de la
+        misma cuenta después del aviso; el grupo ya lo había recibido. Después se recalcula todo, porque
         los votos de una wallet expulsada dejan de contar desde siempre.
         """
         now = _now(now)
@@ -274,13 +309,17 @@ class Sanctions:
             if require_warning and addresses:
                 unwarned = [r["a"] for r in conn.execute(
                     "SELECT a FROM unnest(%s::text[]) a WHERE NOT EXISTS (SELECT 1 FROM wallet_sanctions s "
-                    "WHERE s.chain = %s AND s.address = a AND s.warned_at IS NOT NULL)",
-                    (addresses, self.chain),
-                )]
+                    "WHERE s.chain = %s AND s.address = a AND s.warned_at IS NOT NULL "
+                    "AND (s.warning_ends_at IS NULL OR s.warning_ends_at > %s))",
+                    (addresses, self.chain, now),
+                ) if r["a"] not in also_warned]
                 if unwarned:
                     raise ForumError(409, "not_warned",
                                      f"Warn these wallets first: {', '.join(unwarned[:5])}"
                                      + ("…" if len(unwarned) > 5 else ""))
+            if self.cases.enabled and addresses:
+                group = self.cases.close(conn, now, addresses, funder or self._common_origin(conn, addresses))
+                self.cases.answer(conn, now, group)
             for address in addresses:
                 conn.execute(
                     "INSERT INTO wallet_sanctions (chain, address, banned_at, ban_reason, case_label, updated_by) "
@@ -307,26 +346,87 @@ class Sanctions:
         summary = self._recount()
         return {"banned": len(addresses), "funder_blacklisted": funder is not None, "recount": summary}
 
-    def lift(self, actor: dict | None, address: str, reason: str, now: datetime | None = None) -> dict:
+    def lift(self, actor: dict | None, addresses: str | list[str], reason: str, now: datetime | None = None) -> dict:
         """Deshacer una sanción puesta por error (solo el admin). La pena es
         definitiva para quien sí la merece; esto es para equivocaciones del
-        equipo, como un grupo mal armado. Queda en el registro."""
+        equipo, como un grupo mal armado. Queda en el registro. Si el caso ya era
+        público, la corrección también (clean_cases.py)."""
         now = _now(now)
         actor = self.forum._require(actor, "admin", now)
         reason = _text(reason, "The reason", 3, 500)
+        addresses = self._addresses([addresses] if isinstance(addresses, str) else addresses)
         with self.pool.connection() as conn:
-            row = conn.execute(
-                "DELETE FROM wallet_sanctions WHERE chain = %s AND address = %s RETURNING banned_at",
-                (self.chain, address),
-            ).fetchone()
-            if row is None:
+            if self.cases.enabled and self._touches_blacklist(addresses):
+                # Sus votos no volverían, y la corrección diría lo contrario.
+                raise ForumError(409, "funder_listed", "Take their funding account off the blacklist first")
+            rows = conn.execute(
+                "DELETE FROM wallet_sanctions WHERE chain = %s AND address = ANY(%s) RETURNING address, banned_at",
+                (self.chain, addresses),
+            ).fetchall()
+            if not rows:
                 raise ForumError(404, "not_found", "That wallet has no sanction")
-            self.forum._log(conn, now, actor, "lift_sanction", "wallet", None, reason,
-                            # Qué se quitó: una advertencia no se cuenta en público (forum.log).
-                            {"address": address, "was": "banned" if row["banned_at"] is not None else "warned"})
-        return {"lifted": True, "recount": self._recount() if row["banned_at"] is not None else None}
+            recount = self.cases.lift(conn, now, [r["address"] for r in rows]) or any(r["banned_at"] for r in rows)
+            for row in rows:
+                self.forum._log(conn, now, actor, "lift_sanction", "wallet", None, reason,
+                                # Qué se quitó: una advertencia no se cuenta en público (forum.log).
+                                {"address": row["address"], "was": "banned" if row["banned_at"] is not None else "warned"})
+        return {"lifted": True, "wallets": len(rows), "recount": self._recount() if recount else None}
 
-    def unlist(self, actor: dict | None, funder: str, reason: str, now: datetime | None = None) -> dict:
+    # ================= El caso de un grupo (Clean Count) =================
+
+    def decide(self, actor: dict | None, case_id: int, action: str, reason: str = "", trick: str = "",
+               now: datetime | None = None) -> dict:
+        """Lo que el admin decide, a mano, sobre un grupo ya advertido:
+
+        - `one_vote`: se detuvo. Queda un voto por tema para todo el grupo.
+        - `ban`: reincidió. Expulsión de todo el grupo, también de las wallets que
+          nacieron de la misma cuenta después del aviso.
+        - `publish`: su página pública. Aparte de la expulsión, a propósito.
+        - `mistake`: fue un error. Todo vuelve a como estaba."""
+        now = _now(now)
+        actor = self.forum._require(actor, "admin", now)
+        if not self.cases.enabled:
+            raise ForumError(404, "not_found", "Clean Count is off")
+        common = sorted(self.common_funders)
+        if action in ("ban", "mistake"):
+            with self.pool.connection() as conn:
+                case = self.cases._live(conn, now, case_id)
+                group, new = self.cases.wallets(conn, case_id), self.cases.newcomers(conn, case_id, common)
+            if action == "ban":
+                if case["banned_at"] is not None:
+                    raise ForumError(409, "case_closed", "This group was already banned")
+                funder = case["funder"] if case["funder"] not in self.common_funders else None
+                return self.ban(actor, group + new, reason, case["funder"] or "", funder, now=now, also_warned=tuple(new))
+            if case["funder"] and self._listed(case["funder"]):
+                self.unlist(actor, case["funder"], reason, now, recount=False)
+            return self.lift(actor, group, reason, now)
+        with self.pool.connection() as conn:
+            if action == "publish":
+                self.cases.publish(conn, now, case_id, trick)
+                self.forum._log(conn, now, actor, "publish_case", "wallet", None, "", {"case_id": case_id})
+                return {"published": True}
+            reason = _text(reason, "The reason", 3, 500)
+            self.cases.one_vote(conn, now, case_id)
+            self.cases.answer(conn, now, case_id)
+            # El público no se entera: si el grupo lo deja, no se publica nada.
+            self.forum._log(conn, now, actor, "one_vote_group", "wallet", None, reason,
+                            {"case_id": case_id, "addresses": self.cases.wallets(conn, case_id)})
+        return {"one_vote": True, "recount": self._recount()}
+
+    def _listed(self, funder: str) -> bool:
+        with self.pool.connection() as conn:
+            return conn.execute("SELECT EXISTS (SELECT 1 FROM funder_blacklist WHERE chain = %s AND funder = %s) AS hit",
+                                (self.chain, funder)).fetchone()["hit"]
+
+    def _common_origin(self, conn, addresses: list[str]) -> str | None:
+        """La cuenta que fondeó a todas estas wallets, si es una sola y no es común."""
+        rows = conn.execute("SELECT DISTINCT funder FROM wallet_funders WHERE chain = %s AND address = ANY(%s)",
+                            (self.chain, addresses)).fetchall()
+        funder = rows[0]["funder"] if len(rows) == 1 else None
+        return None if funder in self.common_funders else funder
+
+    def unlist(self, actor: dict | None, funder: str, reason: str, now: datetime | None = None,
+               recount: bool = True) -> dict:
         """Sacar una cuenta de la lista negra por error (solo el admin)."""
         now = _now(now)
         actor = self.forum._require(actor, "admin", now)
@@ -337,7 +437,7 @@ class Sanctions:
             if row is None:
                 raise ForumError(404, "not_found", "That account isn't on the blacklist")
             self.forum._log(conn, now, actor, "unlist_funder", "wallet", None, reason, {"funder": funder})
-        return {"unlisted": True, "recount": self._recount()}
+        return {"unlisted": True, "recount": self._recount() if recount else None}
 
     # ================= Ayudas =================
 

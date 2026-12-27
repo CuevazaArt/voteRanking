@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useDecir, useTextos } from "@/components/Idioma";
 import Identidad from "@/components/Identidad";
 import EsperaDeXaman from "@/components/EsperaDeXaman";
+import { Invitacion } from "@/components/PiezasDeCleanCount";
 import Rico from "@/components/Rico";
 import { useAlAcercarse, useWallet } from "@/components/WalletProvider";
 import { practiceForumAddress, signInTransaction, type Member, type XrplMemo } from "@/lib/forum";
@@ -122,6 +123,8 @@ export function AvisoDeSancion() {
   const { member } = useForum();
   const t = useTextos().foro.estado;
   if (!member) return null;
+  // Con Clean Count la advertencia es una invitación con fecha y dice qué hacer.
+  if (member.sanction?.status === "warned" && member.sanction.until) return <Invitacion />;
   const aviso = member.sanction?.status === "banned" ? t.expulsada
     : member.sanction?.status === "warned" ? t.advertida(member.sanction.reason ?? "")
     : member.forum_banned ? t.fuera

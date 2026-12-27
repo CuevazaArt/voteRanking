@@ -32,6 +32,8 @@ Hoy las imágenes están apagadas. Cuando se enciendan, en la alpha ninguna sale
 3. **Advertir a este grupo.** Es la única advertencia; sus votos siguen contando.
 4. Si siguen, **Expulsar a este grupo**. Todo se vuelve a contar sin sus votos, y también quedan fuera las wallets que esa cuenta fondee después. Si te equivocaste, **Quitar (error del equipo)** y **Sacar (error del equipo)** lo deshacen.
 
+Con Clean Count encendido ([CLEAN_COUNT.md](CLEAN_COUNT.md)), el paso 4 se da en **Casos de esta temporada**, dentro de la misma sección: ahí se ve si repitieron después de la invitación, y están los botones para dejarles un voto por tema, expulsarlos, publicar el caso o decir que fue un error. En **Señales de los fans** se lee en qué temas avisaron.
+
 ### Reportes falsos en grupo
 Los de un toque no ocultan nada: mira si comparten origen y **Marcar como visto**. Los que llevan motivo ocultan un mensaje con tres wallets de más de 7 días y con votos contados, y como mucho 10 mensajes al día entre todos. Si ocultaron algo injustamente, **Dejar visible**. Pausa a quien abuse.
 
