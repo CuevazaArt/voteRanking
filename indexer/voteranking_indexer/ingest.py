@@ -121,7 +121,10 @@ def sync_once(adapter: ChainAdapter, store: Store, watch: RestartWatch | None = 
                 resync_after_restart(store, chain, cursor, latest)
             return 0
         watch.clear(chain)
-    new = store.ingest(chain, votes, new_cursor, copies=copies, from_start=from_start)
+    # Las entradas al sorteo que trajo la misma lectura (docs/SORTEO.md). Apagado, ninguna.
+    take = getattr(adapter, "take_draw_entries", None)
+    entries = take() if take is not None else []
+    new = store.ingest(chain, votes, new_cursor, copies=copies, from_start=from_start, draw_entries=entries)
     if from_start:
         log.info("%s: copia completa desde el inicio de la red, %d transacciones", chain, len(copies))
     return new

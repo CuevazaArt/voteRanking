@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from ..memo import own_note, parse_memos
-from . import ChainCopy, ChainVote, NodeBehind
+from ..memo import own_note, parse_draw_memo, parse_memos
+from . import ChainCopy, ChainDrawEntry, ChainVote, NodeBehind
 
 RIPPLE_EPOCH = 946684800  # 2000-01-01 en segundos Unix
 
@@ -79,6 +79,46 @@ def _failed_vote(entry: dict, tx: dict, meta: dict, result, chain_id: str) -> Ch
     )
 
 
+def parse_draw_entry(entry: dict, project_account: str, chain_id: str) -> ChainDrawEntry | None:
+    """Convierte una transacción de account_tx en una entrada al sorteo, o None si no lo es.
+
+    Una entrada es un pago en XRP a la cuenta del proyecto con la nota del sorteo
+    (memo.py). El pago que falló en la red (tec*) también se lee, con monto 0: queda
+    en la copia, y nunca cuenta."""
+    tx = entry.get("tx_json") or entry.get("tx") or {}
+    meta = entry.get("meta") or {}
+    if not entry.get("validated", True):
+        return None
+    if tx.get("TransactionType") != "Payment" or tx.get("Destination") != project_account:
+        return None
+    noted = parse_draw_memo(tx.get("Memos"))
+    if noted is None:
+        return None
+    draw, seal = noted
+    result = meta.get("TransactionResult")
+    if result == "tesSUCCESS":
+        delivered = meta.get("delivered_amount", tx.get("Amount"))
+        if not isinstance(delivered, str) or not delivered.isdigit():  # solo XRP (drops)
+            return None
+        amount = int(delivered)
+    elif isinstance(result, str) and result.startswith("tec"):
+        amount = 0
+    else:
+        return None
+    return ChainDrawEntry(
+        chain=chain_id,
+        tx_hash=entry.get("hash") or tx.get("hash", ""),
+        block=int(entry.get("ledger_index") or tx.get("ledger_index", 0)),
+        close_time=_close_time(entry, tx),
+        wallet=tx["Account"],
+        draw=draw,
+        amount=amount,
+        index=int(meta.get("TransactionIndex", 0)),
+        result=result,
+        seal=seal,
+    )
+
+
 def copy_entry(entry: dict, project_account: str, chain_id: str) -> ChainCopy | None:
     """La copia entera de una transacción de account_tx, o None si no es nuestra.
 
@@ -112,6 +152,14 @@ class XrplAdapter:
         self.chain_id = chain_id
         self.project_account = project_account
         self.client = JsonRpcClient(url)
+        # Las entradas al sorteo (docs/SORTEO.md). Apagado: no se leen, y nada cambia.
+        self.read_draws = False
+        self._draw_entries: list[ChainDrawEntry] = []
+
+    def take_draw_entries(self) -> list[ChainDrawEntry]:
+        """Las entradas al sorteo que trajo la última lectura. Se entregan una sola vez."""
+        found, self._draw_entries = self._draw_entries, []
+        return found
 
     def fetch_since(self, cursor: int | None) -> tuple[list[ChainVote], list[ChainCopy], int | None]:
         from xrpl.models.requests import AccountTx
@@ -123,6 +171,7 @@ class XrplAdapter:
         marker = None
         newest = cursor
         votes: list[ChainVote] = []
+        entries: list[ChainDrawEntry] = []
         copies: list[ChainCopy] = []
         while True:
             response = self.client.request(
@@ -143,6 +192,10 @@ class XrplAdapter:
                 vote = parse_entry(entry, self.project_account, self.chain_id)
                 if vote is not None and (cursor is None or vote.block > cursor):
                     votes.append(vote)
+                if self.read_draws and vote is None:
+                    entered = parse_draw_entry(entry, self.project_account, self.chain_id)
+                    if entered is not None and (cursor is None or entered.block > cursor):
+                        entries.append(entered)
                 copy = copy_entry(entry, self.project_account, self.chain_id)
                 if copy is not None and (cursor is None or copy.block > cursor):
                     copies.append(copy)
@@ -150,6 +203,8 @@ class XrplAdapter:
             marker = result.get("marker")
             if not marker:
                 break
+        # Solo si la lectura llegó completa: una que falla a medias se repite entera.
+        self._draw_entries = entries
         return votes, copies, int(newest) if newest else None
 
     def latest_block(self) -> int | None:
