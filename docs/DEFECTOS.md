@@ -44,7 +44,7 @@ Cómo leerlo:
 | M4 | Rankings (modo práctica) | Al pulsar Salir y volver a conectar, la wallet de práctica es otra, pero los votos de práctica siguen ahí porque se guardan por navegador y no por wallet. Sigue igual. | Decisión tuya (¿por navegador o por wallet?) |
 | M5 | Contacto | La política de seguridad enlazada pide pulsar "Report a vulnerability", pero ese botón no aparecía porque el aviso privado de vulnerabilidades estaba apagado en GitHub. | Resuelto el 24 de diciembre: ya está encendido |
 | M6 | Página que no existe | Next 15 la manda como un cascarón vacío, sin idioma ni contenido, y la pinta el navegador al cargar. Con JavaScript se ve bien; sin él, o para un lector que llega antes de que cargue, la página está en blanco y sin idioma. Hay que probar a mano en un navegador antes de cambiar cómo se arma el 404. Probado el 23 de diciembre: con JavaScript se ve completa y en su idioma; sin él, en blanco. Es de Next, no del sitio: Next 16 hace lo mismo, así que G1 no lo cierra. Ver "M6, a detalle". | Decisión tuya |
-| M7 | Conectar, en un aparato lento | Con el procesador frenado 4 veces y varias páginas a la vez, 5 de 30 toques en "Connect wallet" se perdieron: el botón ya se ve, pero la página todavía no contesta. El segundo toque sí funciona. | Pendiente |
+| M7 | Conectar, en un aparato lento | Con el procesador frenado 4 veces y varias páginas a la vez, 5 de 30 toques en "Connect wallet" no hicieron nada. Parece que el botón ya se ve antes de que la página conteste; falta confirmarlo. | Por confirmar |
 
 ### M6, a detalle
 
