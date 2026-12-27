@@ -67,6 +67,8 @@
 /* ---- Los interruptores de la página pública, en la cuenta ---- */
 .mi-perfil { display: grid; gap: 12px; }
 .mi-perfil-partes { display: grid; gap: 12px; margin-left: 6px; padding-left: 14px; border-left: 4px solid var(--jacaranda); }
+/* Con los votos ocultos no se pueden prender; la razón va escrita debajo. */
+.mi-perfil-partes .switch[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }
 .mi-perfil-enlaces { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .mi-perfil-enlaces .compartir-rapido { margin: 0; }
 
