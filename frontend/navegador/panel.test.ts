@@ -196,7 +196,7 @@ for (const [nombre, vista] of [["celular", CELULAR], ["computadora", ESCRITORIO]
       await revisar(pagina, `cómo les preguntamos (${nombre})`);
 
       // Se cuenta una vez, sin decir a quién votó ni qué salió.
-      const enviado = pagina.waitForRequest("**/api/forum/measure");
+      const enviado = pagina.waitForResponse("**/api/forum/measure");
       await pagina.evaluate(() => window.dispatchEvent(new Event("pagehide")));
       await enviado;
       assert.deepEqual(contado.filter((e) => e.name === "ai_panel_open").map((e) => e.detail), ["voted"]);
