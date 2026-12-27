@@ -219,6 +219,22 @@ def test_same_event_list_in_site_migration_and_reader():
     site = (root / "frontend" / "lib" / "medicion.ts").read_text(encoding="utf-8")
     block = re.search(r"export const EVENTOS = \[(.*?)\] as const", site, re.S).group(1)
     assert tuple(re.findall(r'"([a-z_]+)"', block)) == EVENTS
-    sql = (Path(__file__).resolve().parents[1] / "voteranking_indexer" / "migrations" / "0015_medicion.sql").read_text()
-    check = re.search(r"CHECK \(name IN \((.*?)\)\)", sql, re.S).group(1)
-    assert tuple(re.findall(r"'([a-z_]+)'", check)) == EVENTS
+    # La lista de la tabla es la de la última migración que la escribió.
+    lists = [found for path in sorted((Path(__file__).resolve().parents[1] / "voteranking_indexer" / "migrations").glob("*.sql"))
+             for found in re.findall(r"CHECK \(name IN \((.*?)\)\)", path.read_text(encoding="utf-8"), re.S) if "page_view" in found]
+    assert tuple(re.findall(r"'([a-z_]+)'", lists[-1])) == EVENTS
+
+
+def test_every_event_fits_in_the_table(pool):
+    """Una migración que vuelva a escribir la lista sin alguno de estos rompería la medición."""
+    Measure(pool, secret="llave").record(visitor=ANA, events=[{"name": n, "path": "/en"} for n in EVENTS], now=T0)
+    assert [r["name"] for r in rows(pool)] == list(EVENTS)
+
+
+def test_how_many_voters_open_the_ai_panel(measure, forum, pool):
+    seen = {"name": "ai_panel_open", "path": "/en/topic/best-fruit"}
+    measure.record(visitor=ANA, events=[{"name": "vote_free", "path": "/en"}, seen, seen], now=T0)
+    measure.record(visitor=LUIS, events=[{"name": "vote_paid", "path": "/en"}], now=T0)
+    measure.record(visitor="a" * 32, events=[seen], now=T0)  # lo abrió sin votar: no cuenta en la proporción
+    out = measure.summary(enter(forum, ADMIN), now=T0 + timedelta(hours=1))
+    assert out["ai_panel"] == {"voters": 2, "opened": 1}

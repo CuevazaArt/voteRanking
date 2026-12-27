@@ -1,0 +1,51 @@
+/* El panel de IA de un tema (docs/PANEL_DE_IA.md, components/PanelDeIA.tsx).
+   Va aparte del voto y no se le parece: sin números, sin barras y sin podio,
+   para que nadie lo lea como un conteo. */
+.panel-ia h2 { display: flex; align-items: center; gap: 8px; }
+.panel-ia-robot { flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.panel-ia h2 .panel-ia-robot { color: var(--jacaranda); }
+/* Los avisos llegan sin mover lo de abajo más que lo que ocupan. */
+.panel-ia-aviso { margin: 8px 0 0; }
+.panel-ia-aviso:empty { margin: 0; }
+
+.panel-ia-lista {
+  display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  list-style: none; margin: 0 0 14px; padding: 0;
+}
+.panel-ia-lista > li {
+  position: relative; display: grid; align-content: start; justify-items: center; gap: 10px;
+  padding: 12px; text-align: center; background: var(--panel); border: 1px dashed var(--line-campo); border-radius: 14px;
+  animation: panel-ia-llega 0.4s var(--ease) backwards;
+}
+.panel-ia-lista > li:nth-child(2) { animation-delay: 0.12s; }
+.panel-ia-lista > li:nth-child(3) { animation-delay: 0.24s; }
+.panel-ia-lista > li[data-igual="true"] { border: 2px solid var(--turquesa); padding: 11px; }
+@keyframes panel-ia-llega { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
+
+.panel-ia-modelo { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.92rem; }
+.panel-ia-modelo [data-forma="0"] { color: var(--rosa); }
+.panel-ia-modelo [data-forma="1"] { color: var(--jacaranda); }
+.panel-ia-modelo [data-forma="2"] { color: var(--lima); }
+.panel-ia-favorito { display: grid; justify-items: center; gap: 6px; overflow-wrap: anywhere; font-size: 1.1rem; }
+.panel-ia-nada { align-self: center; color: var(--muted); font-style: italic; }
+.panel-ia-igual { padding: 2px 10px; font-size: 0.85rem; font-weight: 700; color: var(--tinta); background: var(--turquesa); border-radius: 999px; }
+.panel-ia-comparar { margin: 0 0 8px; }
+.panel-ia .note { margin: 0 0 8px; }
+
+/* En el celular cada modelo ocupa un renglón: caben los tres sin deslizar. */
+@media (max-width: 640px) {
+  .panel-ia-lista { grid-template-columns: minmax(0, 1fr); }
+  .panel-ia-lista > li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; gap: 4px 10px; text-align: left; }
+  .panel-ia-modelo { grid-column: 1; }
+  .panel-ia-favorito { grid-column: 1; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
+  .panel-ia-igual { grid-column: 2; grid-row: 1 / span 2; }
+  .panel-ia-favorito .pimg { width: 48px; height: 48px; }
+}
+
+.panel-ia h3 { margin: 14px 0 4px; font-size: 1rem; }
+.panel-ia blockquote { margin: 0; padding: 8px 12px; border-left: 3px solid var(--jacaranda); background: var(--panel); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.92rem; }
+.panel-ia-ordenes { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); margin: 0; }
+.panel-ia-ordenes dt { font-weight: 700; }
+.panel-ia-ordenes code { font-weight: 400; font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+.panel-ia-ordenes dd { margin: 0; }
+.panel-ia-ordenes ol { margin: 4px 0 0; padding-left: 1.6em; font-size: 0.92rem; }

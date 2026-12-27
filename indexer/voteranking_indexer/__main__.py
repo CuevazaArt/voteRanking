@@ -17,6 +17,9 @@
     python -m voteranking_indexer asistente probar   # mide al asistente de propuestas con el modelo
                                            # de verdad (necesita clave; cuesta centavos; docs/ASISTENTE.md)
 
+    python -m voteranking_indexer panel    # cómo va el panel de IA y cuánto costaría; no gasta nada
+    python -m voteranking_indexer panel otra-vez tema   # le pregunta de nuevo por un tema (gasta; docs/PANEL_DE_IA.md)
+
 Todos, menos check y asistente, necesitan DATABASE_URL (PostgreSQL). La API escucha en el puerto de la
 variable PORT (8000 si no existe).
 """
@@ -103,6 +106,44 @@ def start_draws(draws) -> None:
     threading.Thread(target=run_draws, args=(draws,), name="sorteo", daemon=True).start()
 
 
+def start_panel(panel) -> None:
+    """Echa a andar la vuelta del panel de IA (ai_panel.py), si está encendido."""
+    if panel is None or not panel.enabled:
+        return
+    from .ai_panel import run_forever as run_panel
+
+    log.info("Panel de IA: encendido con %s. Tope del mes: %s USD y %s preguntas",
+             ", ".join(panel.models), panel.limits.month_usd, panel.limits.month_asks)
+    threading.Thread(target=run_panel, args=(panel,), name="panel", daemon=True).start()
+
+
+def panel_command(settings: Settings, args: list[str]) -> None:
+    """`panel` cuenta cómo va y cuánto costaría; `panel otra-vez tema` pregunta de nuevo."""
+    from .ai_panel import AiPanel, NotAsked, OverBudget
+
+    if args and (len(args) != 2 or args[0] != "otra-vez"):
+        raise SystemExit(__doc__)
+    panel = AiPanel(open_store(settings).pool, settings.panel_asker(), settings.panel_models, settings.panel_limits())
+    if args:
+        try:
+            print(f"{args[1]}: {panel.ask_again(args[1])}")
+        except NotAsked as exc:
+            raise SystemExit(f"El proveedor no atendió: {exc}") from None
+        except OverBudget:
+            raise SystemExit("Ya no cabe otra pregunta en el tope del mes (VR_PANEL_MES_USD, VR_PANEL_MES_PREGUNTAS)") from None
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from None
+        return
+    r = panel.report()
+    missing = ([] if settings.panel else ["VR_PANEL=1"]) + settings.panel_missing()
+    print(f"Panel de IA: {'encendido' if r['enabled'] else 'apagado. Falta: ' + ', '.join(missing)}")
+    print(f"Modelos: {', '.join(r['models'])}")
+    print(f"Temas que se votan hoy: {r['topics']}. Una vuelta son {r['asks']} preguntas; faltan {r['pending']}.")
+    low, middle, high = r["season_usd"]
+    print(f"Una vuelta costaría unos {middle} USD (de {low} con respuestas muy cortas a {high} si todas llegan al límite).")
+    print(f"Este mes: {r['month_asks']} preguntas y {r['month_usd']:.4f} USD.")
+
+
 def try_assistant(settings: Settings) -> None:
     """Pasa los ejemplos por el modelo de verdad. No toca la base ni enciende nada."""
     from dataclasses import replace
@@ -136,6 +177,10 @@ def main() -> None:
         try_assistant(settings)
         return
 
+    if command == "panel":
+        panel_command(settings, args)
+        return
+
     if command in ("serve", "sync", "api"):
         import uvicorn
 
@@ -163,6 +208,7 @@ def main() -> None:
         if command == "serve":
             # La vuelta del sorteo va donde va el lector. Apagado, no arranca.
             start_draws(app.state.draws)
+            start_panel(app.state.panel)
         uvicorn.run(app, host="0.0.0.0", port=port())
     elif command == "migrate":
         open_store(settings)
