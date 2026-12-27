@@ -390,7 +390,7 @@ function IdiomaGuardado({ member }: { member: Member }) {
 
 /** Borrar la cuenta: dice qué se va y qué se queda antes de hacerlo. */
 function BorrarCuenta() {
-  const { accountDeleted, rules, social } = useWallet();
+  const { accountDeleted, connector, rules, social } = useWallet();
   const { cuenta: { borrar: t }, social: { cuenta: delPerfil } } = useTextos();
   const decir = useDecir();
   const id = useId();
@@ -408,6 +408,8 @@ function BorrarCuenta() {
   async function borrar() {
     setOcupado(true); setProblema("");
     try {
+      // Un voto sin firmar no se queda vivo en Xaman: se cancela con la sesión todavía abierta.
+      await connector.release?.();
       await forumApi("account", { method: "DELETE" });
       await accountDeleted();
     } catch (err) {

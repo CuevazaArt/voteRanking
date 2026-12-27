@@ -2,7 +2,7 @@
 
 > **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
 
-> **Estado:** propuesta en construcción (diciembre de 2026). Esquema y código en un PR sin fusionar. Nada de esto está en producción ni genera costo hasta que Juan lo active.
+> **Estado:** en el sitio desde el 17 de diciembre de 2026, con los topes que se explican abajo. La sección que sigue cuenta el problema como era antes.
 
 ## El problema
 

@@ -530,7 +530,7 @@ class Draws:
     def overview(self) -> dict:
         """Los sorteos abiertos, los que esperan su ledger y los últimos que terminaron."""
         if not self.enabled:
-            return {**self.config(), "open": [], "waiting": [], "recent": [], "records": []}
+            return {"enabled": False, "open": [], "waiting": [], "recent": [], "records": []}
         with self.pool.connection() as conn:
             live = conn.execute(
                 f"SELECT {self._COLUMNS} {self._FROM} WHERE d.chain = %(c)s AND d.state IN ('open', 'closed') "

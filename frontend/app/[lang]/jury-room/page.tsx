@@ -11,7 +11,8 @@ type Props = {
 
 export async function generateMetadata({ params }: Props) {
   const { lang } = await params;
-  return { title: textos(idiomaDe(lang)).foro.titulo, alternates: { languages: alternativas("/jury-room") } };
+  const t = textos(idiomaDe(lang)).foro;
+  return { title: t.titulo, description: t.entrada, alternates: { languages: alternativas("/jury-room") } };
 }
 
 // Con `?topic=…` (el enlace de cada tema a su conversación) el

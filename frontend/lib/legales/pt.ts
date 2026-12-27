@@ -29,7 +29,7 @@ export const PT: TextosLegales = {
         titulo: "Antes de começar",
         parrafos: [
           "O voteRanking é um protótipo experimental. Funciona {b:só na Testnet da XRPL}, com XRP de teste "
-          + "que não vale dinheiro. Você pode ver os rankings, os gráficos e o fórum sem carteira; ela só é necessária para votar.",
+          + "que não vale dinheiro. Você pode ver os temas, os gráficos e a Sala do júri sem carteira; ela só é necessária para votar.",
         ],
         puntos: [],
       },
@@ -41,7 +41,7 @@ export const PT: TextosLegales = {
         puntos: [
           "Instale o Xaman no seu celular e crie uma conta nova, só para brincar. Ative o {b:Developer mode} e mude para {b:XRPL Testnet}.",
           "Consiga XRP de teste pelo próprio Xaman ou na {grifo:torneira oficial}. É grátis e não vale dinheiro.",
-          "Abra um ranking no voteRanking, toque no botão de votar ao lado do seu favorito e conecte o Xaman: "
+          "Abra um tema no voteRanking, toque no botão de votar ao lado do seu favorito e conecte o Xaman: "
           + "no computador, você escaneia um QR code; no celular, o Xaman abre a partir da página.",
           "Confira no Xaman se aparece {b:XRPL Testnet} e deslize para assinar. O voto é confirmado alguns segundos depois.",
         ],

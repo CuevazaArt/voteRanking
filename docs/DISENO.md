@@ -225,7 +225,7 @@ Debe ser **autoprotector pero a la vez permisivo**. [Decidido] Los textos en `do
 
 Recursos y tecnologías para crecer: `RECURSOS_Y_STACK.md`. Stack de la alpha y decisiones del 13 de diciembre de 2026 (foro propio, lector en Render, PostgreSQL desde el inicio, foro solo con wallet hasta madurar): `PLAN_ALPHA.md`. Base de datos: Neon; datos voluntarios ligados a la wallet con consentimiento, correo después. [Decidido]
 
-El modelo de datos (red de nodos y relaciones, dimensiones como rankings hermanos, temporadas, voto vigente contra histórico, historia de posiciones y fotos por temporada) **ya está en el código** y se explica en `DATOS_EN_RED.md`. Es un punto de partida: las reglas se pueden ajustar con la experiencia y todo se recalcula desde la cadena. El ranking de fans y el foro **todavía no están en el código**.
+El modelo de datos (red de nodos y relaciones, dimensiones como rankings hermanos, temporadas, voto vigente contra histórico, historia de posiciones y fotos por temporada) **ya está en el código** y se explica en `DATOS_EN_RED.md`. Es un punto de partida: las reglas se pueden ajustar con la experiencia y todo se recalcula desde la cadena. El ranking de fans (`RANKING_DE_FANS.md`) y la Sala del jurado (`FORO_Y_CICLO.md`) también están en el código.
 
 ## 12. Puntos abiertos
 
@@ -233,7 +233,6 @@ El modelo de datos (red de nodos y relaciones, dimensiones como rankings hermano
 - Duración de la temporada y quién paga la comisión del voto gratis.
 - Cómo se agregan las dimensiones en el ranking general.
 - Si las dimensiones se crean y dividen por votación.
-- Cómo se calcula el ranking de fans.
 - Moderación de postulaciones y del foro: centralizada al inicio; cuándo y cómo pasa al fandom, y cómo se recompensa a sus moderadores (sección 10 bis).
 - Cada cuánto hay rondas de miembros nuevos y cuánto dura el tiempo de espera para mover el voto gratis (secciones 3 y 3 bis).
 - Si se adopta la huella en XRPL de la lista final de postulados (sección 3 bis). Las fotos por temporada ya se toman en la base, con una huella que cualquiera puede recalcular; publicarla en XRPL sigue abierto.

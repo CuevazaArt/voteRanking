@@ -50,7 +50,7 @@ def test_each_visitor_has_a_limit_of_challenges(store, forum, monkeypatch):  # n
     for _ in range(3):
         assert client.post("/jury-room/sign-in/challenge", json={"address": PRACTICE}, headers=ana).status_code != 429
     blocked = client.post("/jury-room/sign-in/challenge", json={"address": PRACTICE}, headers=ana)
-    assert (blocked.status_code, blocked.json()["error"]) == (429, "rate_limited")
+    assert (blocked.status_code, blocked.json()["error"]) == (429, "slow_down")
     assert blocked.headers["Retry-After"]
     # Otra persona no paga por la primera.
     assert client.post("/jury-room/sign-in/challenge", json={"address": PRACTICE}, headers=luis).status_code != 429

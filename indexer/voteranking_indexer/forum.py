@@ -2120,7 +2120,7 @@ class Forum:
             r = self._topic_row(conn, topic)
             if conn.execute("SELECT 1 FROM topics WHERE main_topic_id = %s AND region_id IS NOT NULL LIMIT 1", (r["id"],)).fetchone():
                 # El que agrupa regiones no tiene miembros propios: suma los de sus hermanos.
-                raise ForumError(409, "grouping_ranking",
+                raise ForumError(409, "grouping_topic",
                                  "This topic groups its sibling topics by region: rounds open in them")
             if self._open_round_row(conn, r["id"]) is not None:
                 raise ForumError(409, "round_open", "This topic already has an open round")

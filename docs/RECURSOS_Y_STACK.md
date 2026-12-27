@@ -10,7 +10,7 @@
 
 1. **Pocas piezas al inicio.** Una web, un lector de la cadena y una base de datos. Cada pieza nueva se agrega solo cuando una medida lo pide (lentitud, costo, carga), no antes.
 2. **Crecer sin rehacer.** Cada pieza se elige para que escalar sea cambiar de plan o de tamaño, no de tecnología.
-3. **La cadena es la verdad.** Todo lo que vive fuera de la cadena (foro, índice, tendencias) se puede reconstruir o comprobar leyendo XRPL.
+3. **La cadena es la verdad.** Todo lo que vive fuera de la cadena (foro, índice, tendencias) se puede reconstruir o comprobar leyendo XRPL. Una parte de la regla vive fuera: solo cuentan los votos de wallets con cuenta en el sitio y sin sanción, y el sitio publica el resultado de cada pago.
 4. **Respetar lo que ya existe:** Next.js, React, TypeScript y ECharts en `frontend/`; Python con xrpl-py y FastAPI en `indexer/`. Solo cambia SQLite por una base que aguante varios usuarios a la vez, cuando haga falta.
 5. **Accesibilidad primero** (`DISENO.md` §1 bis): navegar sin wallet, páginas rápidas en celular.
 
