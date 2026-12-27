@@ -403,6 +403,8 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     if sanctions is None:
         sanctions = Sanctions(store.pool, forum, rebuild=store.rebuild, fetch_account_tx=settings.fetch_account_tx(),
                               common_funders=settings.common_funders)
+    # Quien abre su cuenta con votos en espera los ve contar en ese momento (engine.py).
+    forum.on_account_opened = lambda address: store.open_account(address, forum.chain)
     missions = Missions(store.pool, forum.chain, same_person=forum._SAME_PERSON)
     ribbons = Ribbons(forum)
     duels = Duels(store.pool, forum)
@@ -444,6 +446,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     # Sube con cada escritura aceptada: el caché de lecturas se descarta.
     written = {"version": 0}
     app.state.read_cache = cache
+    app.state.settle_votes = wallet_requests.settle_votes
 
     def from_bridge(request: Request) -> bool:
         """¿Llega del servidor de la web, con la llave del puente?"""

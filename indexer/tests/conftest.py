@@ -64,6 +64,19 @@ def grown_up_accounts(request, monkeypatch):
     monkeypatch.setattr(Forum, "_open_session", open_session)
 
 
+@pytest.fixture(autouse=True)
+def everyone_has_an_account(request, monkeypatch):
+    """Las wallets de las pruebas ya abrieron su cuenta, como casi todas las de verdad, para
+    probar lo demás sin abrirlas una por una. Las pruebas de la regla de la cuenta
+    (test_solo_con_cuenta.py) llevan la marca `real_accounts` y usan la de verdad."""
+    if request.node.get_closest_marker("real_accounts"):
+        return
+    from voteranking_indexer import engine
+
+    long_ago = datetime(2020, 1, 1, tzinfo=timezone.utc)
+    monkeypatch.setattr(engine, "account_opened_at", lambda conn, wallet_id: long_ago)
+
+
 # ---- Un catálogo pequeño y fechas fijas para probar las reglas ----
 
 from datetime import datetime, timezone  # noqa: E402

@@ -127,6 +127,9 @@ class Store:
         # Las salidas de miembros (despedidas) se anotan en su momento.
         with pool.connection() as conn:
             self._exits = engine.Exits(conn)
+        # Pagos recién leídos de wallets sin cuenta, por si se firmaron para votar y
+        # entrar a la vez y el navegador no volvió (xaman.py, settle_votes).
+        self.just_waiting: set[str] = set()
 
     # ---- Lectura de la cadena ----
 
@@ -148,13 +151,16 @@ class Store:
                                (chain, tx_hash)).fetchone()
         return row["entry"] if row else None
 
-    def record_vote(self, vote: ChainVote) -> bool:
+    def record_vote(self, vote: ChainVote) -> bool | None:
         """Guarda un pago de voto. True si cuenta en su ranking."""
         with self._lock, self.pool.connection() as conn:
             engine.lock(conn)
             self._exits.reload(conn)
             self.version += 1
-            return self._record(conn, vote)
+            counted, late = self._record(conn, vote)
+            if late:
+                self._rebuild(conn)
+            return counted
 
     def ingest(self, chain: str, votes: Iterable[ChainVote], cursor: int | None,
                read_at: datetime | None = None, copies: Iterable[ChainCopy] = (), from_start: bool = False) -> int:
@@ -182,8 +188,16 @@ class Store:
                 with self.pool.connection() as conn:
                     engine.lock(conn)
                     self._exits.reload(conn)
+                    out_of_turn = False
                     for vote in votes:
-                        new += self._record(conn, vote) is not None
+                        counted, late = self._record(conn, vote)
+                        new += counted is not None
+                        out_of_turn |= late
+                    if out_of_turn:
+                        # Se releyó la cadena y algún voto había esperado su cuenta: va en otro
+                        # orden que el de la cadena, y se recalcula para ponerlo en su lugar.
+                        self._rebuild(conn)
+                    self._count_waiting(conn)
                     for copy in copies:
                         self._keep_copy(conn, copy)
                     if cursor is not None:
@@ -224,8 +238,9 @@ class Store:
              datetime.fromtimestamp(copy.close_time, timezone.utc), copy.note, Jsonb(copy.entry)),
         )
 
-    def _record(self, conn: Connection, vote: ChainVote) -> bool | None:
-        """None si el pago ya estaba guardado; si no, si contó o no."""
+    def _record(self, conn: Connection, vote: ChainVote) -> tuple[bool | None, bool]:
+        """Si contó o no (None: el pago ya estaba guardado), y si le toca contar desde
+        después de su hora en la cadena, porque la cuenta de su wallet se abrió más tarde."""
         at = datetime.fromtimestamp(vote.close_time, timezone.utc)
         wallet = conn.execute(
             "SELECT id FROM wallets WHERE chain = %s AND address = %s", (vote.chain, vote.wallet)
@@ -247,20 +262,51 @@ class Store:
              Jsonb(vote.memo.as_json()), vote.result),
         ).fetchone()
         if row is None:
-            return None  # pago repetido: no cuenta dos veces
-        self._exits.settle(conn, at)  # las salidas anteriores a este voto, primero
-        return engine.apply_vote(conn, self.rules, row)
+            return None, False  # pago repetido: no cuenta dos veces
+        row["counts_from"], late = engine.admit(conn, row, self._read_until())
+        self._exits.settle(conn, row["counts_from"] or at)  # las salidas anteriores a este voto, primero
+        counted = engine.apply_vote(conn, self.rules, row)
+        if row["counts_from"] is None and datetime.now(timezone.utc) - at < engine.SAME_SIGNATURE:
+            self.just_waiting.add(vote.tx_hash)
+        return counted, late
+
+    # ---- Los votos que esperan una cuenta ----
+
+    def open_account(self, address: str, chain: str = "xrpl-testnet") -> int:
+        """La wallet abrió su cuenta: los votos que tenía en espera cuentan desde ahora.
+        Devuelve cuántos contaron."""
+        with self._lock, self.pool.connection() as conn:
+            # Con el candado del motor: si el lector está juzgando un voto suyo en este
+            # momento, se espera a que termine y se ve.
+            engine.lock(conn)
+            counted = self._count_waiting(conn, address, chain)
+        if counted is not None:
+            self.version += 1  # ya guardado: el caché de lecturas se descarta
+        return counted or 0
+
+    def _count_waiting(self, conn: Connection, address: str | None = None, chain: str | None = None) -> int | None:
+        """Cuenta los votos en espera de quien ya tiene cuenta. None: no había ninguno."""
+        counted = None
+        for chain in engine.waiting_chains(conn, address, chain):
+            at = engine.horizon(conn, chain, self._read_until())
+            self._exits.reload(conn)
+            self._exits.settle(conn, at)
+            counted = (counted or 0) + engine.count_waiting(conn, self.rules, chain, at, address)
+        return counted
 
     # ---- Mantenimiento ----
 
     def rebuild(self) -> dict:
         """Recalcula todo lo calculado repasando la bitácora."""
         with self._lock, self.pool.connection() as conn:
-            summary = engine.rebuild(conn, self.rules, self._read_until())
-            self.version += 1
-            self._exits = engine.Exits(conn)
-            self._exits.settled_until = self._read_until()
-            return summary
+            return self._rebuild(conn)
+
+    def _rebuild(self, conn: Connection) -> dict:
+        summary = engine.rebuild(conn, self.rules, self._read_until())
+        self.version += 1
+        self._exits = engine.Exits(conn)
+        self._exits.settled_until = self._read_until()
+        return summary
 
     def close_due_seasons(self, as_of: datetime) -> int:
         """Toma la foto de las temporadas terminadas antes de `as_of`."""
@@ -601,11 +647,12 @@ class Store:
             if season is None:
                 return empty
             votes = conn.execute(
-                "SELECT v.kind, v.cast_at, v.tx_hash, n.slug AS candidate FROM votes v "
+                "SELECT v.kind, cv.close_time AS signed_at, v.tx_hash, n.slug AS candidate FROM votes v "
                 "JOIN wallets w ON w.id = v.wallet_id "
+                "JOIN chain_votes cv ON cv.chain = v.chain AND cv.tx_hash = v.tx_hash "
                 "JOIN topic_candidates rc ON rc.id = v.candidate_id JOIN nodes n ON n.id = rc.node_id "
                 "WHERE w.chain = %s AND w.address = %s AND v.season_id = %s "
-                "AND v.accepted AND v.replaced_at IS NULL ORDER BY v.cast_at, v.tx_hash",
+                "AND v.accepted AND v.replaced_at IS NULL ORDER BY v.cast_at, cv.close_time, v.tx_hash",
                 (chain, wallet, season["id"]),
             ).fetchall()
             # Los votos pagados que ya tiene cada candidato (el freno por candidato).
@@ -646,8 +693,9 @@ class Store:
             "season": season["number"],
             "free_vote": free and {
                 "candidate": free["candidate"],
-                "cast_at": _unix(free["cast_at"]),
-                "can_move_at": _unix(free["cast_at"] + timedelta(seconds=cooldown)),
+                # La espera va de firma a firma (engine.apply_vote).
+                "cast_at": _unix(free["signed_at"]),
+                "can_move_at": _unix(free["signed_at"] + timedelta(seconds=cooldown)),
             },
             "by_candidate": sorted(mine.values(), key=lambda e: (-e["votes"], e["candidate"])),
             "cost_unit": unit,
@@ -706,7 +754,9 @@ class Store:
         """
         with self.pool.connection() as conn:
             row = conn.execute(
-                "SELECT v.accepted, v.reason, v.kind, v.vote_number, v.cost, v.cast_at, "
+                "SELECT v.accepted, v.reason, v.kind, v.vote_number, v.cost, cv.close_time AS cast_at, "
+                "       CASE WHEN v.accepted THEN v.cast_at END AS counts_from, "
+                "       v.reason = 'no_account' AND (s.ends_at IS NULL OR s.ends_at > now()) AS waiting, "
                 "       v.moved_from_tx IS NOT NULL AS moved, cv.amount, tc.slug AS galaxy, cv.topic AS topic, "
                 f"       cv.candidate, {VISIBLE_WALLET} AS wallet, s.number AS season, "
                 "       st.position, st.votes AS candidate_votes, pn.slug AS moved_from, "
@@ -740,6 +790,11 @@ class Store:
             "cost_drops": None if row["cost"] is None else _num(row["cost"]),
             "paid_drops": _num(row["amount"]),
             "cast_at": _unix(row["cast_at"]),
+            # Desde cuándo cuenta: la hora del pago o, si su wallet abrió la cuenta después,
+            # esa. Con los pagos de la cadena y estas respuestas cualquiera rehace el conteo.
+            "counts_from": _unix(row["counts_from"]),
+            # No cuenta porque su wallet no tiene cuenta, y todavía puede contar si la abre.
+            "waiting": bool(row["waiting"]),
             "galaxy": row["galaxy"],
             "topic": row["topic"],
             "candidate": row["candidate"],

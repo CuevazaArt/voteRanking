@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import time
 from threading import Event
+from typing import Callable
 
 from .chains import ChainAdapter, NodeBehind
 from .chains.xrpl import parse_entry
@@ -177,10 +178,45 @@ def read_round(adapters: list[ChainAdapter], store: Store, watch: RestartWatch) 
     return ok and not watch.suspicious
 
 
-def run_forever(settings: Settings, store: Store, bell: Bell | None = None) -> None:
+class Settler:
+    """Los votos recién leídos que esperan una cuenta: ¿se firmaron para votar y entrar a
+    la vez? Se lo pregunta a Xaman (xaman.py, `settle_votes`), pocas veces por voto y con
+    pausa entre una y otra: sin votos en espera no hace nada, ni toca la base."""
+
+    TRIES = 4
+    GAP_SECONDS = 15.0
+
+    def __init__(self, store: Store, settle: Callable[[list[str]], list[str]] | None) -> None:
+        self.store, self.settle = store, settle
+        self._tries: dict[str, int] = {}
+        self._next = 0.0
+
+    def round(self) -> None:
+        waiting = self.store.just_waiting
+        if not waiting or time.monotonic() < self._next:
+            return
+        now, asked = list(waiting), []
+        if self.settle is not None:
+            try:
+                asked = self.settle(now)
+            except Exception:  # se reintenta en la siguiente
+                log.warning("No se pudo revisar si un voto en espera traía su cuenta", exc_info=True)
+        for tx in now:
+            self._tries[tx] = self._tries.get(tx, 0) + 1
+            if self.settle is None or tx in asked or self._tries[tx] >= self.TRIES:
+                waiting.discard(tx)
+                self._tries.pop(tx, None)
+        self._next = time.monotonic() + self.GAP_SECONDS
+
+
+def run_forever(settings: Settings, store: Store, bell: Bell | None = None,
+                settle: Callable[[list[str]], list[str]] | None = None) -> None:
     adapters = settings.adapters()
     watch, bell = RestartWatch(), bell or Bell()
     for a in adapters:
         log.info("Leyendo votos en %s", a.chain_id)
+    settler = Settler(store, settle)
     while True:
-        bell.wait(settings.poll_seconds, early=read_round(adapters, store, watch))
+        ok = read_round(adapters, store, watch)
+        settler.round()
+        bell.wait(settings.poll_seconds, early=ok)

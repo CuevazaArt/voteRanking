@@ -862,6 +862,7 @@ export const ES = {
       grouping_topic: "Ese tema suma los votos de sus regiones: se vota en el tema de cada región.",
       payment_failed: "El pago falló en la red, así que no se contó como voto.",
       sanctioned_wallet: "Esta wallet fue expulsada por fingir ser muchas personas, así que sus votos no cuentan.",
+      no_account: "Esta wallet todavía no abre su cuenta, así que su voto está en espera. Conéctala aquí antes de que termine la temporada y el voto contará desde ese momento.",
       otro: "El pago no contó porque no cumplió las reglas del voto.",
     },
     gratis: "sin precio",

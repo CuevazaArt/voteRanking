@@ -75,3 +75,21 @@ test("el celular se durmió: al volver se pregunta enseguida, aunque ya haya pas
   assert.equal(await espera, NO_ENTRO);
   Object.assign(RITMO, { pronto: 1 });
 });
+
+test("un voto que espera la cuenta de quien lo firmó no se da por perdido enseguida", async () => {
+  const antes = { ...RITMO };
+  Object.assign(RITMO, { pronto: 1, cuenta: 60 });
+  const espera = { accepted: false, reason: "no_account", waiting: true } as unknown as Respuesta["veredicto"];
+  const cuenta = { accepted: true, reason: null, waiting: false } as unknown as Respuesta["veredicto"];
+  // El lector leyó el pago antes de que se abriera la cuenta: un momento después ya cuenta.
+  let vueltas = 0;
+  assert.equal(await esperarVeredicto(async () => ({ veredicto: ++vueltas < 4 ? espera : cuenta }), { limite: 5 }), cuenta);
+  // Si nadie la abre, se dice por qué no cuenta.
+  assert.equal(await esperarVeredicto(async () => ({ veredicto: espera }), { limite: 5 }), espera);
+  // Con la temporada terminada ya no hay nada que esperar.
+  const tarde = { accepted: false, reason: "no_account", waiting: false } as unknown as Respuesta["veredicto"];
+  vueltas = 0;
+  assert.equal(await esperarVeredicto(async () => { vueltas += 1; return { veredicto: tarde }; }, { limite: 5 }), tarde);
+  assert.equal(vueltas, 1);
+  Object.assign(RITMO, antes);
+});
