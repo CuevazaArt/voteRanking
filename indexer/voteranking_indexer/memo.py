@@ -11,6 +11,10 @@ nadie puede borrarlas; aquí se ignoran como cualquier otro pago.
 
 Un apoyo voluntario al proyecto (docs/APOYO.md) llega a la misma cuenta, pero
 con otra nota, `voteRanking/apoyo/v0`. Aquí no se lee: un apoyo no es un voto.
+
+Una entrada al sorteo (docs/SORTEO.md) también llega a la misma cuenta, con la
+nota `voteRanking/draw/v1`: `{"d": sorteo, "s": sello}`. Tampoco es un voto:
+`parse_memos` la ignora y `parse_draw_memo` la lee aparte.
 """
 
 from __future__ import annotations
@@ -25,7 +29,14 @@ ACTION_MOVE = "m"
 # La nota de un apoyo voluntario. Está aquí para que nadie la use por error
 # como nota de voto.
 MEMO_TYPE_SUPPORT = "voteRanking/apoyo/v0"
+# La nota de una entrada al sorteo: dice a cuál. El boleto dibujado va en otra
+# nota del mismo pago (`voteRanking/ticket/v1`), que el lector no lee.
+MEMO_TYPE_DRAW = "voteRanking/draw/v1"
+MEMO_TYPE_TICKET = "voteRanking/ticket/v1"
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+# El nombre de un sorteo lleva su fecha y, si es la pieza de un tema, el tema.
+_DRAW = re.compile(r"^[a-z0-9][a-z0-9-]{0,95}$")
+_SEAL = re.compile(r"^[0-9a-f]{16}$")
 
 
 @dataclass(frozen=True)
@@ -73,6 +84,37 @@ def parse_memos(memos: list[dict] | None) -> VoteMemo | None:
             continue  # acción desconocida: no se adivina qué quiso decir
         return VoteMemo(*fields, move="a" in data)  # type: ignore[arg-type]
     return None
+
+
+def is_draw_id(value: str) -> bool:
+    """¿Es un nombre de sorteo que una nota puede llevar?"""
+    return isinstance(value, str) and _DRAW.fullmatch(value) is not None
+
+
+def parse_draw_memo(memos: list[dict] | None) -> tuple[str, str] | None:
+    """A qué sorteo entra un pago y con qué sello, o None si no lleva la nota del sorteo.
+
+    El sello (`"s"`) lo pone el sitio cuando arma la entrada (draws.py): dice que nació
+    de una solicitud suya. Un pago mandado directo a la red no lo trae, o trae uno que
+    no cuadra. Aquí solo se lee; si cuenta o no lo decide la regla del sorteo."""
+    for wrapper in memos or []:
+        memo = wrapper.get("Memo", wrapper)
+        try:
+            if _from_hex(memo.get("MemoType", "")) != MEMO_TYPE_DRAW:
+                continue
+            data = json.loads(_from_hex(memo.get("MemoData", "")))
+        except (ValueError, UnicodeDecodeError):
+            continue
+        if isinstance(data, dict) and is_draw_id(data.get("d")):
+            seal = data.get("s")
+            return data["d"], seal if isinstance(seal, str) and _SEAL.fullmatch(seal) else ""
+    return None
+
+
+def build_draw_memo(draw: str, seal: str = "") -> dict:
+    """La nota que dice a qué sorteo entra un pago, con el sello del sitio si lo lleva."""
+    data = json.dumps({"d": draw, **({"s": seal} if seal else {})}, separators=(",", ":"))
+    return {"Memo": {"MemoType": to_hex(MEMO_TYPE_DRAW), "MemoData": to_hex(data)}}
 
 
 def build_memo(vote: VoteMemo) -> dict:

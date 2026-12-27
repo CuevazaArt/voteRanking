@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import os
 import re
 from dataclasses import dataclass, field
@@ -10,6 +11,8 @@ from urllib.parse import urlparse
 
 from .auth import SITE_DOMAINS
 from .paradigma import MAX_PAID_VOTES, MOVE_COOLDOWN_SECONDS, PRICE_GRACE, PRICE_SCALE
+
+log = logging.getLogger(__name__)
 
 # Prototipo experimental: solo se permiten nodos de la Testnet o Devnet de XRPL.
 # No hay camino a la red principal (mainnet) habilitado.
@@ -111,6 +114,23 @@ class Settings:
     # docs/ARTE_DEL_VOTO.md). Vacío: apagado. "1": para todos. Una lista de
     # wallets separadas por comas: solo para ellas, para probarlo antes.
     vote_art: str = ""
+    # El sorteo de piezas únicas (draws.py, docs/SORTEO.md). APAGADO hasta que el
+    # fundador lo encienda con VR_SORTEO=1: sin eso no se anuncia ningún sorteo, no
+    # se lee ninguna entrada y la web no lo enseña.
+    draws: bool = False
+    # Si solo vale la entrada que nació de una solicitud del sitio (VR_SORTEO_SOLO_DEL_SITIO=1)
+    # o también un pago mandado directo a la red. Decisión del fundador, por tomarse.
+    draws_site_only: bool = False
+    # La wallet de actas: firma el acta de cada cierre de temporada (actas.py). Es
+    # una wallet aparte, solo para eso y con poco saldo; no es la cuenta que recibe
+    # los votos. Su semilla es SECRETA: va primero a Bitwarden (vr-produccion) y de
+    # ahí a Render. Sin ella las actas se guardan sin firmar y nada se escribe en la red.
+    records_seed: str = field(default="", repr=False)
+    # La dirección de esa wallet, para comprobar que la semilla es la suya. Pública.
+    records_account: str = ""
+    # Cómo se escribe un acta: "sin-pago" (una transacción que no mueve nada) o "pago"
+    # (1 drop a la cuenta del proyecto). Decisión del fundador, por tomarse.
+    records_form: str = "sin-pago"
     # Mostrar /docs y /openapi.json. Apagado por omisión en producción.
     api_docs: bool = False
     # Freno de lecturas y caché corto (limits.py, cache.py; hallazgo A3).
@@ -182,6 +202,11 @@ class Settings:
             xaman_api_secret=os.environ.get("VR_XAMAN_API_SECRET", "").strip(),
             vote_sign_in=os.environ.get("VR_VOTAR_AL_ENTRAR", "").strip().lower() not in {"0", "false", "no"},
             vote_art=os.environ.get("VR_ARTE_DEL_VOTO", "").strip(),
+            draws=os.environ.get("VR_SORTEO", "").strip().lower() in {"1", "true", "si", "sí"},
+            draws_site_only=os.environ.get("VR_SORTEO_SOLO_DEL_SITIO", "").strip().lower() in {"1", "true", "si", "sí"},
+            records_seed=os.environ.get("VR_ACTAS_SEMILLA", "").strip(),
+            records_account=os.environ.get("VR_ACTAS_CUENTA", "").strip(),
+            records_form=os.environ.get("VR_ACTAS_FORMA", "").strip().lower() or "sin-pago",
             api_docs=os.environ.get("VR_API_DOCS", "").lower() in {"1", "true", "si", "sí"},
             reads_per_minute=int(os.environ.get("VR_LECTURAS_POR_MINUTO", "300")),
             searches_per_minute=int(os.environ.get("VR_BUSQUEDAS_POR_MINUTO", "40")),
@@ -299,6 +324,51 @@ class Settings:
 
         return fetch
 
+    def fetch_ledger(self):
+        """Lee un ledger validado de XRPL: su número, su huella y su hora de cierre
+        (para cerrar la lista de un sorteo y leer su ledger de la suerte, draws.py)."""
+        url = self.xrpl_url
+
+        def fetch(index: int | None = None) -> dict | None:
+            from xrpl.clients import JsonRpcClient
+            from xrpl.models.requests import Ledger
+
+            from .chains.xrpl import RIPPLE_EPOCH
+
+            response = JsonRpcClient(url).request(Ledger(ledger_index=index if index is not None else "validated"))
+            result = response.result
+            ledger = result.get("ledger") or {}
+            # Solo vale un ledger validado: uno que aún no cierra puede cambiar.
+            if not response.is_successful() or result.get("validated") is not True or "close_time" not in ledger:
+                return None
+            return {"index": int(result.get("ledger_index") or ledger["ledger_index"]),
+                    "hash": str(result.get("ledger_hash") or ledger["ledger_hash"]).upper(),
+                    "close_time": int(ledger["close_time"]) + RIPPLE_EPOCH}
+
+        return fetch
+
+    def record_signer(self):
+        """Quien firma las actas, o None si falta la semilla (nada se escribe en la red)."""
+        if not self.records_seed:
+            return None
+        from .actas import RecordSigner
+
+        try:
+            return RecordSigner(self.records_seed, self.xrpl_url, expected=self.records_account,
+                                form=self.records_form, project_account=self.project_account)
+        except ValueError as exc:
+            # Mal configurada, la wallet de actas se queda apagada y el resto sigue. El
+            # aviso dice qué falta y nunca la semilla.
+            log.warning("Las actas del sorteo no se firman: %s", exc)
+            return None
+
+    def draw_rules(self):
+        """Las reglas del sorteo (draws.py). Los números son los del diseño; aquí solo
+        entra lo que se cambia desde el entorno."""
+        from .draws import DrawRules
+
+        return DrawRules(site_entries_only=self.draws_site_only)
+
     def fetch_account(self):
         """Lee una cuenta de XRPL (para saber si su llave maestra sigue activa)."""
         url = self.xrpl_url
@@ -339,7 +409,12 @@ class Settings:
         if not self.project_account:
             raise SystemExit("Falta VR_PROJECT_ACCOUNT (ver .env.example)")
         check_chains_and_node(self.chains, self.xrpl_url)
-        return [REGISTRY[c](c, self.xrpl_url, self.project_account) for c in self.chains]
+        adapters = [REGISTRY[c](c, self.xrpl_url, self.project_account) for c in self.chains]
+        for adapter in adapters:
+            # Las entradas al sorteo solo se leen con el sorteo encendido (docs/SORTEO.md).
+            if hasattr(adapter, "read_draws"):
+                adapter.read_draws = self.draws
+        return adapters
 
 
 def parse_trusted(value: str) -> int | None:

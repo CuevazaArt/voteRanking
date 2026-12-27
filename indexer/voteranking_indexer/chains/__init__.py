@@ -10,7 +10,7 @@ Por ahora solo existe XRPL (Testnet y Devnet). Ver docs/MULTICADENA.md.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable, Iterable, Protocol
 
 from ..memo import VoteMemo
@@ -32,6 +32,27 @@ class ChainVote:
     # XRPL, un código tec*) queda en el ledger pero no entrega nada: se lee
     # igual para darle un veredicto al fan, y nunca cuenta como voto.
     result: str = "tesSUCCESS"
+
+
+@dataclass(frozen=True)
+class ChainDrawEntry:
+    """Una entrada al sorteo ya leída de la cadena (draws.py, docs/SORTEO.md).
+
+    Es un pago a la cuenta del proyecto con la nota del sorteo. `raw` es la
+    transacción entera, tal como la dio la red: el sitio guarda copia completa
+    de cada transacción suya (tercera regla de uso del ledger)."""
+
+    chain: str
+    tx_hash: str
+    block: int
+    close_time: int     # segundos Unix
+    wallet: str
+    draw: str           # a qué sorteo entra: lo que dice la nota
+    amount: int         # lo que llegó, en la unidad mínima de la cadena
+    index: int = 0
+    result: str = "tesSUCCESS"
+    seal: str = ""      # el sello del sitio que trae la nota, sin comprobar; vacío si no trae
+    raw: dict = field(default_factory=dict, compare=False)
 
 
 class NodeBehind(RuntimeError):
