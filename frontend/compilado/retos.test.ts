@@ -8,7 +8,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 import { DICCIONARIOS } from "../lib/i18n/index.ts";
-import { CODIGO_DEL_PERFIL, CODIGO_DEL_RETO, perfilDePrueba, retoDePrueba } from "../lib/retosDePrueba.ts";
+import { CODIGO_DEL_PERFIL, CODIGO_DEL_RETO, CODIGOS_POR_FRASE, perfilDePrueba, retoDePrueba } from "../lib/retosDePrueba.ts";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -18,6 +18,10 @@ const escapado = (texto: string) =>
   texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
 const PERFIL = `/fan/${CODIGO_DEL_PERFIL}`, RETO = `/challenge/${CODIGO_DEL_RETO}`;
 
+const retoQuePide = (camino: string) => {
+  const code = [CODIGO_DEL_RETO, ...CODIGOS_POR_FRASE].find((c) => camino === `/jury-room/challenges/${c}`);
+  return code ? retoDePrueba({ code }) : null;
+};
 const lector = { encendido: true, pedidos: [] as string[] };
 let falso: Server;
 let sitio: ChildProcess | null = null;
@@ -28,7 +32,7 @@ before(async () => {
     const camino = (req.url ?? "").split("?")[0];
     lector.pedidos.push(camino);
     const da = !lector.encendido ? null
-      : camino === `/jury-room/profiles/${CODIGO_DEL_PERFIL}` ? perfilDePrueba() : camino === `/jury-room/challenges/${CODIGO_DEL_RETO}` ? retoDePrueba() : null;
+      : camino === `/jury-room/profiles/${CODIGO_DEL_PERFIL}` ? perfilDePrueba() : retoQuePide(camino);
     res.writeHead(da ? 200 : 404, { "Content-Type": "application/json" });
     res.end(JSON.stringify(da ?? { error: "not_found", detail: "no" }));
   });
@@ -65,6 +69,7 @@ test("la página de un fan se lee en los seis idiomas, sin guardarse ni ofrecers
     const { estado, html, cache } = await pagina(`/${idioma}${PERFIL}`);
     assert.equal(estado, 200, `${idioma}\n${salida}`);
     assert.ok(html.includes("<h1>Violet Axolotl</h1>"), idioma);
+    assert.ok(html.includes(">voterTrove</p>") && vistaPrevia(html).includes("voterTrove"), idioma);
     for (const titulo of [t.social.pagina.jurado.titulo, t.social.pagina.votos.titulo, t.social.pagina.estanteria.titulo, t.social.pagina.sellos.titulo]) {
       assert.ok(html.includes(escapado(titulo)), `${idioma}: ${titulo}`);
     }
@@ -89,6 +94,21 @@ test("el enlace de un reto dice por quién votó y ofrece el voto preparado de s
     const previa = vistaPrevia(html);
     assert.ok(previa.includes(`/${idioma}/vote/most-powerful/merlin/image`) && previa.includes("Merlin"), idioma);
     assert.ok(!previa.includes("Axolotl"), `${idioma}: la vista previa dice quién reta`);
+  }
+});
+
+test("cada reto lleva su frase, y es la misma en la página, en el título y en la imagen", async () => {
+  for (const [idioma, t] of Object.entries(DICCIONARIOS)) {
+    const frases = t.social.nombres.retos;
+    for (const [i, code] of CODIGOS_POR_FRASE.entries()) {
+      const { estado, html } = await pagina(`/${idioma}/challenge/${code}`);
+      assert.equal(estado, 200, `${idioma}\n${salida}`);
+      const previa = vistaPrevia(html);
+      assert.ok(html.includes(`</svg>${escapado(frases[i])}</p>`), `${idioma}: la página no dice "${frases[i]}"`);
+      assert.match(previa, /<title>/);
+      for (const [j, frase] of frases.entries()) assert.equal(previa.includes(escapado(frase)), j === i, `${idioma}/${code}: ${frase}`);
+      assert.ok(previa.includes(`/${idioma}/vote/most-powerful/merlin/image?ask=${i + 1}`), `${idioma}/${code}`);
+    }
   }
 });
 
