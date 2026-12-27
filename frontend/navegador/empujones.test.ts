@@ -11,8 +11,8 @@ import { AxeBuilder } from "@axe-core/playwright";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const NEXT = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
-const PUERTO = 3351;
-const LECTOR = 3352;
+const PUERTO = 3441;
+const LECTOR = 3442;
 const SITIO = `http://127.0.0.1:${PUERTO}`;
 const dia = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
 
