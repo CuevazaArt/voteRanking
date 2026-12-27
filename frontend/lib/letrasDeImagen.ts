@@ -84,13 +84,16 @@ async function traerUna(traer: Traer, familia: string, peso: Peso, letras: strin
 
 /**
  * Las letras para los textos de una imagen. Nunca falla: lo que no llegue se
- * queda fuera y next/og usa su letra genérica para eso.
+ * queda fuera y next/og usa su letra genérica para eso. Si no llega ninguna,
+ * `undefined` y no una lista vacía: con ella next/og no pone la suya, no puede
+ * dibujar y corta la conexión sin mandar nada.
  */
-export async function cargarLetras(piezas: Pieza[], traer: Traer = fetch): Promise<LetraDeImagen[]> {
+export async function cargarLetras(piezas: Pieza[], traer: Traer = fetch): Promise<LetraDeImagen[] | undefined> {
   const resultados = await Promise.allSettled(
     pedidos(piezas).map(({ familia, peso, letras }) => traerUna(traer, familia, peso, letras)),
   );
-  return resultados.flatMap((r) => (r.status === "fulfilled" && r.value ? [r.value] : []));
+  const letras = resultados.flatMap((r) => (r.status === "fulfilled" && r.value ? [r.value] : []));
+  return letras.length ? letras : undefined;
 }
 
 /**
