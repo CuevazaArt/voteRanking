@@ -114,6 +114,7 @@ Para que el botón de votar abra Xaman desde la web publicada:
 1. Entra a la consola de desarrolladores de Xaman, https://apps.xaman.dev (antes apps.xumm.dev: Xaman se llamaba Xumm). Desde 2026 se entra con **Sign in with Xaman** (escaneas el código QR con la app de Xaman en el teléfono) o con una passkey; ya no hay entrada con GitHub. Crea tu app o abre la que ya tienes.
 2. En el campo **Origin/Redirect URIs (one per line)** agrega la dirección de Vercel del paso 3, por ejemplo `https://voteranking-xxxx.vercel.app`, en una línea nueva.
 3. Guarda.
+4. Para que Xaman avise cuando alguien firma, pega ahí mismo la dirección del aviso (webhook): los pasos y cómo comprobarlo están en [AVISOS_DE_XAMAN.md](AVISOS_DE_XAMAN.md), sección 6. Sin eso el sitio funciona igual, pero aguanta menos gente firmando a la vez.
 
 > Para pasar el sitio a un dominio propio, sigue [DOMINIO.md](DOMINIO.md).
 
