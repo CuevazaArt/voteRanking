@@ -535,13 +535,18 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
     @app.middleware("http")
     async def guard_reads(request: Request, call_next):
         """Límite de lecturas por visitante (limits.py, hallazgo A3). El servidor de
-        la web, con la llave del puente, no tiene límite: lee por todos."""
-        if request.method != "GET" or request.url.path == "/health" or from_bridge(request):
+        la web, con la llave del puente, no tiene límite: lee por todos. Cuando lee para
+        una persona (el puente del foro) dice para quién, y el límite es el de ella."""
+        if request.method != "GET" or request.url.path == "/health":
             return await call_next(request)
         visitor = reader(request)
+        if from_bridge(request):
+            visitor = request.headers.get("x-vr-visitante", "")[:64]
+            if not visitor:
+                return await call_next(request)
         limiter = searches if request.url.path == "/search" else reads
         if limiter.limit > 0 and not limiter.allow(visitor):
-            return JSONResponse({"error": "rate_limited", "detail": "You're going too fast. Wait a minute and try again."},
+            return JSONResponse({"error": "slow_down", "detail": "You're going too fast. Wait a minute and try again."},
                                 status_code=429, headers={"Retry-After": str(int(READ_WINDOW_SECONDS))})
         return await call_next(request)
 
@@ -580,7 +585,7 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         else:
             limiter = writes
         if not limiter.allow(visitor):
-            return JSONResponse({"error": "rate_limited", "detail": "You're going too fast. Wait a few minutes and try again."},
+            return JSONResponse({"error": "slow_down", "detail": "You're going too fast. Wait a few minutes and try again."},
                                 status_code=429, headers={"Retry-After": str(int(WINDOW_SECONDS))})
         return await call_next(request)
 
@@ -600,6 +605,11 @@ def create_app(store: Store | None = None, settings: Settings | None = None,
         # dato mal formado, no una falla del servidor.
         return JSONResponse({"error": "bad_number", "detail": "That number is out of range"},
                             status_code=422)
+
+    @app.exception_handler(psycopg.DataError)
+    def not_storable(_request: Request, _exc: Exception) -> JSONResponse:
+        # Lo mismo con un texto que la base no guarda, como uno con el carácter nulo.
+        return JSONResponse({"error": "bad_data", "detail": "That text can't be read"}, status_code=422)
 
     def token(authorization: str | None) -> str | None:
         if authorization and authorization.lower().startswith("bearer "):

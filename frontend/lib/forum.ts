@@ -277,7 +277,7 @@ export const FORUM_CODES = [
   "curating", "decided", "duplicate", "exists", "is_admin", "locked", "no_round", "not_closed", "not_taking_proposals",
   "not_open", "own_content", "pending", "round_open", "too_few", "bad_action", "bad_address", "bad_anchor",
   "bad_decision", "bad_kind", "bad_length", "bad_merge", "bad_reason", "bad_role", "bad_target", "bad_tx", "busy",
-  "rate_limited", "chain_unavailable", "no_chain", "no_server", "bad_origin", "bridge_only", "too_big", "bad_server",
+  "rate_limited", "slow_down", "chain_unavailable", "no_chain", "no_server", "bad_origin", "bridge_only", "too_big", "bad_server",
   "grouping_topic", "translation_off", "translation_limit", "translation_month", "translation_failed", "bad_lang",
   "archived", "comments_hidden", "banned", "forum_banned", "under_review",
   "single_off", "bad_receipt", "old_receipt", "receipt_unavailable", "xaman_unavailable", "no_request", "bad_amount", "wrong_network", "wrong_wallet",

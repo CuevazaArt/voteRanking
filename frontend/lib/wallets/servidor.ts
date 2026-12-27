@@ -134,7 +134,7 @@ const pagos = (que?: Record<string, unknown>, suelto: EnCamino | null = null): P
 
 /** Lo que se arregla solo si se vuelve a preguntar. `bad_challenge`: otra pestaña ya
  * abrió la sesión con esta firma, y WalletProvider la encuentra. */
-const SE_ESPERA = new Set(["offline", "no_server", "bad_server", "rate_limited", "xaman_unavailable", "chain_unavailable", "bad_challenge"]);
+const SE_ESPERA = new Set(["offline", "no_server", "bad_server", "rate_limited", "slow_down", "xaman_unavailable", "chain_unavailable", "bad_challenge"]);
 
 /** Lo que ya no cambia por volver a preguntar, cuando además es un voto. Cualquier otra falla
  * se espera: soltarla dejaría un pago vivo sin nadie que lo siga, y se pediría otro. */

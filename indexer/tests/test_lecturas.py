@@ -68,8 +68,20 @@ def test_reads_have_a_limit_per_visitor_but_not_the_site_server(store, magos):
     # El servidor de la web, con la llave del puente, lee por todos sin límite.
     bridge = {**who, "X-VR-Puente": "llave"}
     assert all(client.get("/topics", headers=bridge).status_code == 200 for _ in range(5))
+    # Cuando lee para una persona (el puente del foro), el cupo es el de ella y no uno de todas.
+    ana = {**bridge, "X-VR-Visitante": "203.0.113.7"}
+    assert [client.get("/topics", headers=ana).status_code for _ in range(4)] == [200, 200, 200, 429]
+    assert client.get("/topics", headers=ana).json()["error"] == "slow_down"
+    assert client.get("/topics", headers={**bridge, "X-VR-Visitante": "203.0.113.8"}).status_code == 200
+    # Sin la llave, decir que se lee para otra persona no sirve de nada.
+    assert client.get("/topics", headers={**who, "X-VR-Visitante": "203.0.113.9"}).status_code == 429
     # La salud siempre contesta.
     assert client.get("/health", headers=who).status_code == 200
+
+
+def test_a_null_character_is_bad_data_and_not_a_failure(store, magos):
+    client = TestClient(create_app(store, _settings()), raise_server_exceptions=False)
+    assert client.get("/topics/most-powerful/wallet/w1%00").status_code == 422
 
 
 def test_a_write_forgets_the_cache(store, magos, pool):

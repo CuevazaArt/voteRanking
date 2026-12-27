@@ -31,7 +31,7 @@ export const DE: TextosLegales = {
         titulo: "Bevor du loslegst",
         parrafos: [
           "voteRanking ist ein experimenteller Prototyp. Es läuft {b:nur im XRPL Testnet}, mit Test-XRP, "
-          + "die kein Geld wert sind. Rankings, Diagramme und Forum kannst du ohne Wallet ansehen; die Wallet brauchst du nur zum Abstimmen.",
+          + "die kein Geld wert sind. Themen, Diagramme und den Jury-Raum kannst du ohne Wallet ansehen; die Wallet brauchst du nur zum Abstimmen.",
         ],
         puntos: [],
       },
@@ -41,7 +41,7 @@ export const DE: TextosLegales = {
         puntos: [
           "Installier Xaman auf deinem Handy und leg ein neues Konto an, nur zum Spielen. Schalte den {b:Developer mode} ein und wechsle zu {b:XRPL Testnet}.",
           "Hol dir Test-XRP über Xaman oder beim {grifo:offiziellen Faucet}. Das ist kostenlos und kein Geld wert.",
-          "Öffne ein Ranking auf voteRanking, tipp neben deinem Favoriten auf den Abstimmen-Knopf und verbinde Xaman: "
+          "Öffne ein Thema auf voteRanking, tipp neben deinem Favoriten auf den Abstimmen-Knopf und verbinde Xaman: "
           + "Am Computer scannst du einen QR-Code; am Handy öffnet sich Xaman direkt von der Seite aus.",
           "Prüf in Xaman, dass dort {b:XRPL Testnet} steht, und wisch zum Signieren. Ein paar Sekunden später ist die Stimme bestätigt.",
         ],
