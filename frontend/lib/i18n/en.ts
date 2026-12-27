@@ -6,6 +6,7 @@
 // La voz: de fiesta y de tú ("you"), con frases cortas y palabras de todos los
 // días. Cada texto dice una sola cosa. Un botón dice lo que pasa al tocarlo.
 import type { Textos } from "./es.ts";
+import { LIGA_EN } from "./liga/en.ts";
 
 const LOCALIDAD = "en-US";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -1233,6 +1234,7 @@ export const EN: Textos = {
       season_over: "That season is over: the next one starts clean.",
       case_closed: "That group was already banned.",
       case_done: "That's already done for this case.",
+      agent_wallet: "That wallet belongs to an agent in the league: it can't open a fan account.",
       not_banned: "Only a banned group's case can be published.",
       no_votes: "That group has no votes to show, so there's nothing to publish.",
       bad_trick: "Choose which trick it was.",
@@ -1732,6 +1734,11 @@ export const EN: Textos = {
         duel_planned: "Planned a duel in {que}",
         duel_cancelled: "Called off a duel in {que}",
         publish_case: "Published the case of {que}",
+        open_league: "Opened a season of {que}",
+        league_hide_text: "Hid the text of {que}",
+        league_show_text: "Showed the text of {que} again",
+        league_remove: "Took {que} out of the league",
+        league_restore: "Brought {que} back to the league",
         one_vote_group: "Left one vote per topic for the group of {que}",
       },
       objetos: {
@@ -1744,6 +1751,8 @@ export const EN: Textos = {
         wallet: "a group of wallets",
         image: "a fan's image",
         proposal_check: "a proposal",
+        league: "the Agents' League",
+        league_agent: "an agent",
       },
       ronda: (n: number) => `round ${n}`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
@@ -3156,6 +3165,8 @@ export const EN: Textos = {
     },
   },
 
+  /** La liga de agentes (docs/LIGA_DE_AGENTES.md): lib/i18n/liga/en.ts. */
+  liga: LIGA_EN,
   /** Clean Count: las mañas, los casos Unmasked, la señal privada y el estado de la cuenta (docs/CLEAN_COUNT.md). */
   limpio: {
     nombre: "Clean Count",

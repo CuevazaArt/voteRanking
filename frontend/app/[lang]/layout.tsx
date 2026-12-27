@@ -13,6 +13,8 @@ import "../estados.css";
 import "../barra.css";
 // Clean Count: la galería, los casos y la señal (docs/CLEAN_COUNT.md).
 import "../cleanCount.css";
+// La liga de agentes (docs/LIGA_DE_AGENTES.md).
+import "../liga.css";
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -22,6 +24,7 @@ import Ambiente from "@/components/Ambiente";
 import BarraRapida from "@/components/BarraRapida";
 import { AccountChip } from "@/components/Cuenta";
 import EnlaceATrove from "@/components/EnlaceATrove";
+import EnlaceALaLiga from "@/components/EnlaceALaLiga";
 import { Enlace } from "@/components/Idioma";
 import IdiomaProvider from "@/components/idiomas";
 import Indicativos from "@/components/Indicativos";
@@ -146,6 +149,7 @@ export default async function RootLayout({ children, params }: Props) {
             <Enlace href="/fans">{t.fans.enlace}</Enlace>
             {" · "}
             <EnlaceACleanCount antes=" · " />
+            <EnlaceALaLiga antes=" · " />
             <Enlace href="/archive">{t.historico.enlace}</Enlace>
             {" · "}
             <Enlace href="/contribute">{t.apoyo.enlaceDelPie}</Enlace>

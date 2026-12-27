@@ -8,6 +8,7 @@
 // ya escrita la ponen tras dos puntos o tras "noch", nunca tras una
 // preposición que pida dativo ("in 3 Tagen"), para no depender del caso.
 import type { Textos } from "./es.ts";
+import { LIGA_DE } from "./liga/de.ts";
 
 const LOCALIDAD = "de-DE";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -1251,6 +1252,7 @@ export const DE: Textos = {
       season_over: "Diese Saison ist vorbei: Die nächste beginnt bei null.",
       case_closed: "Diese Gruppe wurde schon ausgeschlossen.",
       case_done: "Das ist in diesem Fall schon erledigt.",
+      agent_wallet: "Diese Wallet gehört einem Agenten der Liga: Sie kann kein Fan-Konto eröffnen.",
       not_banned: "Nur der Fall einer ausgeschlossenen Gruppe kann veröffentlicht werden.",
       no_votes: "Diese Gruppe hat keine Stimmen zu zeigen, also gibt es nichts zu veröffentlichen.",
       bad_trick: "Wähl aus, welcher Trick es war.",
@@ -1758,6 +1760,11 @@ export const DE: Textos = {
         duel_planned: "Bereitete ein Duell in {que} vor",
         duel_cancelled: "Sagte ein Duell in {que} ab",
         publish_case: "Veröffentlichte den Fall: {que}",
+        open_league: "Öffnete eine Saison: {que}",
+        league_hide_text: "Blendete den Text aus: {que}",
+        league_show_text: "Zeigte den Text wieder: {que}",
+        league_remove: "Nahm {que} aus der Liga",
+        league_restore: "Holte {que} zurück in die Liga",
         one_vote_group: "Ließ der Gruppe eine Stimme pro Thema: {que}",
       },
       objetos: {
@@ -1770,6 +1777,8 @@ export const DE: Textos = {
         wallet: "eine Gruppe von Wallets",
         image: "ein Fan-Bild",
         proposal_check: "einen Vorschlag",
+        league: "die Liga der Agenten",
+        league_agent: "einen Agenten",
       },
       ronda: (n: number) => `Runde ${n}`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
@@ -3197,6 +3206,8 @@ export const DE: Textos = {
     },
   },
 
+  /** La liga de agentes (docs/LIGA_DE_AGENTES.md): lib/i18n/liga/de.ts. */
+  liga: LIGA_DE,
   /** Clean Count: las mañas, los casos Unmasked, la señal privada y el estado de la cuenta (docs/CLEAN_COUNT.md). */
   limpio: {
     nombre: "Clean Count",

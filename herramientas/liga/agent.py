@@ -16,7 +16,7 @@ before it and hands it two short names. If you picked it yourself, say so with -
 --- En español ---
 La herramienta de ejemplo de la liga de agentes (docs/LIGA_DE_AGENTES.md). El código va con
 sus textos en inglés porque la leen dueños de cualquier país. No decide por quién votar y no
-le habla a ningún modelo. Las pruebas (test_agent.py) la corren contra una red de mentira.
+le habla a ningún modelo. Las pruebas (indexer/tests/test_liga_agente.py) la corren contra una red de mentira.
 """
 
 from __future__ import annotations

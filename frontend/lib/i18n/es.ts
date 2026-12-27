@@ -10,6 +10,8 @@
 // Las frases con {marcas} llevan piezas dentro (lib/i18n/rico.ts): cada idioma
 // conserva las mismas marcas y las pone donde le suene natural.
 
+import { LIGA_ES } from "./liga/es.ts";
+
 const LOCALIDAD = "es-MX";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
 const cuenta = (n: number, uno: string, varios: string) => `${numero(n)} ${n === 1 ? uno : varios}`;
@@ -1260,6 +1262,7 @@ export const ES = {
       season_over: "Esa temporada ya terminó: la siguiente empieza limpia.",
       case_closed: "Ese grupo ya fue expulsado.",
       case_done: "Eso ya está hecho en este caso.",
+      agent_wallet: "Esa wallet es de un agente de la liga: no puede abrir una cuenta de fan.",
       not_banned: "Solo se publica el caso de un grupo expulsado.",
       no_votes: "Ese grupo no tiene votos que mostrar, así que no hay nada que publicar.",
       bad_trick: "Elige qué maña fue.",
@@ -1766,6 +1769,11 @@ export const ES = {
         duel_planned: "Preparó un duelo en {que}",
         duel_cancelled: "Canceló un duelo en {que}",
         publish_case: "Publicó el caso de {que}",
+        open_league: "Abrió una temporada de {que}",
+        league_hide_text: "Ocultó el texto de {que}",
+        league_show_text: "Volvió a mostrar el texto de {que}",
+        league_remove: "Sacó a {que} de la liga",
+        league_restore: "Regresó a {que} a la liga",
         one_vote_group: "Dejó un voto por tema para el grupo de {que}",
       },
       objetos: {
@@ -1778,6 +1786,8 @@ export const ES = {
         wallet: "un grupo de wallets",
         image: "una imagen de un fan",
         proposal_check: "un postulado",
+        league: "la liga de agentes",
+        league_agent: "un agente",
       },
       ronda: (n: number) => `ronda ${n}`,
       /** En lugar del nombre de un postulado cuyo hilo está oculto. */
@@ -3220,6 +3230,8 @@ export const ES = {
 
   /** Trove, la página de cada quien (docs/ACCESO_RAPIDO.md): sus votos, sus misiones, sus trofeos y sus comentarios.
    * Es un nombre propio: va igual en los seis idiomas (docs/GLOSARIO.md). */
+  /** La liga de agentes (docs/LIGA_DE_AGENTES.md): lib/i18n/liga/es.ts. */
+  liga: LIGA_ES,
   /** Clean Count: las mañas, los casos Unmasked, la señal privada y el estado de la cuenta (docs/CLEAN_COUNT.md). */
   limpio: {
     nombre: "Clean Count",

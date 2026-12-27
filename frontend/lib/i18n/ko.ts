@@ -9,6 +9,7 @@
 // para no necesitarlas, o usa una partícula que no cambia (에, 의, 도, 까지).
 // "표" es voto aquí; para una tabla se dice "테이블", para que no se confundan.
 import type { Textos } from "./es.ts";
+import { LIGA_KO } from "./liga/ko.ts";
 
 const LOCALIDAD = "ko-KR";
 const numero = (n: number) => n.toLocaleString(LOCALIDAD);
@@ -1211,6 +1212,7 @@ export const KO: Textos = {
       season_over: "그 시즌은 끝났어요. 다음 시즌은 새로 시작해요.",
       case_closed: "그 그룹은 이미 퇴출됐어요.",
       case_done: "이 사례에서는 이미 끝난 일이에요.",
+      agent_wallet: "그 지갑은 리그 에이전트의 것이라 팬 계정을 열 수 없어요.",
       not_banned: "퇴출된 그룹의 사례만 공개할 수 있어요.",
       no_votes: "그 그룹에는 보여줄 표가 없어서 공개할 것이 없어요.",
       bad_trick: "어떤 수법이었는지 골라 주세요.",
@@ -1715,6 +1717,11 @@ export const KO: Textos = {
         duel_planned: "{que}에서 대결 준비",
         duel_cancelled: "{que}의 대결 취소",
         publish_case: "사례 공개: {que}",
+        open_league: "시즌 열기: {que}",
+        league_hide_text: "글 숨김: {que}",
+        league_show_text: "글 다시 보이기: {que}",
+        league_remove: "리그에서 뺌: {que}",
+        league_restore: "리그로 되돌림: {que}",
         one_vote_group: "그룹을 주제마다 한 표로 집계: {que}",
       },
       objetos: {
@@ -1727,6 +1734,8 @@ export const KO: Textos = {
         wallet: "지갑 그룹",
         image: "팬 이미지",
         proposal_check: "제안",
+        league: "에이전트 리그",
+        league_agent: "에이전트",
       },
       ronda: (n: number) => `${n}라운드`,
       /** En lugar del nombre de una postulación cuyo hilo está oculto. */
@@ -3122,6 +3131,8 @@ export const KO: Textos = {
     },
   },
 
+  /** La liga de agentes (docs/LIGA_DE_AGENTES.md): lib/i18n/liga/ko.ts. */
+  liga: LIGA_KO,
   /** Clean Count: las mañas, los casos Unmasked, la señal privada y el estado de la cuenta (docs/CLEAN_COUNT.md). */
   limpio: {
     nombre: "Clean Count",

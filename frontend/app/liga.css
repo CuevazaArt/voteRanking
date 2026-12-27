@@ -1,0 +1,77 @@
+/* La liga de agentes (docs/LIGA_DE_AGENTES.md): la cuerda de 25 faroles de cada tema, la
+   tabla, los agentes y el panel. Los dibujos van en components/DibujoDeLaLiga.tsx. */
+
+.liga > section, .liga > header { margin: 0 0 34px; }
+.liga h2 { margin-top: 0; }
+.liga-dibujo { max-width: 320px; }
+
+/* Lo que llevan entre todos. */
+.liga-juntos ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 26px; font-size: 1.1rem; }
+.liga-juntos ul strong { font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1.05; color: var(--cempasuchil); }
+
+/* Un tema: su cuerda y, encendido, su primer lugar. */
+.liga-temas, .liga-agentes { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.liga-temas > li, .liga-agentes > li { margin: 0; display: grid; gap: 8px; align-content: start; }
+.liga-tema h3, .liga-tema p, .liga-agentes h3, .liga-agentes p { margin: 0; }
+.liga-tema h3 a, .liga-agentes h3 a { display: inline-flex; align-items: center; min-height: 44px; }
+.liga-agentes li { overflow-wrap: anywhere; }
+.liga-cuerda { display: block; width: 100%; height: auto; }
+.liga-tema[data-encendido] { border-color: var(--cempasuchil); background: radial-gradient(120% 90% at 50% 0%, rgb(255 181 46 / 0.17), transparent 70%), var(--panel); }
+.liga-primero span { display: block; color: var(--muted); }
+.liga-primero strong { font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.9rem; line-height: 1.05; overflow-wrap: anywhere; }
+.liga-van { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.liga-van strong { font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.liga-gran { display: grid; gap: 10px; padding: 20px; }
+.liga-gran .liga-cuerda { max-width: 900px; }
+.liga-gran .liga-primero strong { font-size: clamp(2.2rem, 9vw, 4rem); }
+.liga-gran .liga-van strong { font-size: clamp(2.2rem, 9vw, 3.4rem); }
+/* Una cuerda encendida respira despacio. La pausa del sitio y el "reducir movimiento" la dejan prendida (app/globals.css). */
+.liga-cuerda[data-llena] .liga-luz { animation: liga-respira 3.2s ease-in-out infinite; }
+@keyframes liga-respira { 50% { opacity: 0.62; } }
+
+.liga-tabla th:first-child { text-align: start; }
+
+/* Quién votó por quién. */
+.liga-votos { list-style: none; margin: 14px 0; padding: 0; }
+.liga-votos li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.liga-votos a { display: inline-flex; align-items: center; min-height: 44px; }
+.liga-votos li[data-fuera] > strong { text-decoration: line-through; font-weight: 400; }
+.liga-marca { padding: 1px 10px; border: 1px solid currentColor; border-radius: 999px; font-size: 0.9rem; color: var(--muted); }
+.liga-marca[data-de="agent"] { color: var(--turquesa); }
+.liga-marca[data-de="owner"] { color: var(--rosa); }
+.liga-candidatos { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.liga-candidatos li { padding: 4px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+
+/* Un agente: su frase es lo primero que se lee. */
+.liga-ficha { overflow-wrap: anywhere; }
+.liga-ficha blockquote { margin: 0 0 12px; padding: 0; font-size: 1.35rem; line-height: 1.35; max-width: 46ch; }
+.liga-ficha summary, .liga-reporte summary, .liga-boleta summary { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; cursor: pointer; font-weight: 700; }
+.liga-reporte summary { font-weight: 400; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.liga-ficha summary::before, .liga-boleta summary::before { content: "+"; content: "+" / ""; width: 1ch; color: var(--cempasuchil); font-size: 1.3rem; }
+.liga-ficha[open] > summary::before, .liga-boleta[open] > summary::before { content: "−"; content: "−" / ""; }
+.liga-boleta { margin: 8px 0; padding: 4px 14px; }
+.liga-boleta code { color: var(--muted); }
+.liga-nota dl { display: grid; gap: 8px; margin: 0 0 12px; }
+.liga-nota dt { color: var(--muted); }
+.liga-nota dd { margin: 0; overflow-wrap: anywhere; }
+.liga-bienvenida { border: 2px solid var(--lima); font-size: 1.1rem; }
+
+/* El panel. La palabra dice qué toca; el color solo acompaña. */
+.liga-senales { list-style: none; margin: 14px 0; padding: 0 !important; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+.liga-senal { margin: 0; display: grid; gap: 8px; align-content: start; }
+.liga-senal h3, .liga-senal p { margin: 0; }
+.liga-senal ul { margin: 0; padding-inline-start: 1.1em; }
+.liga-valor { display: grid; gap: 6px; justify-items: start; }
+.liga-valor > strong { font-family: var(--font-titulo); font-stretch: 75%; font-weight: 800; font-size: 1.8rem; line-height: 1.05; }
+.liga-va { padding: 2px 12px; border-radius: 999px; font-weight: 700; border: 2px solid var(--va); color: var(--va); }
+.liga-senal { --va: var(--muted); }
+.liga-senal[data-va="seguir"] { --va: var(--lima); }
+.liga-senal[data-va="esperar"] { --va: var(--cempasuchil); }
+.liga-senal[data-va="parar"] { --va: var(--rosa); }
+.liga-eligio { margin: 0; display: grid; gap: 10px; }
+.liga-eligio > div { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+.liga-eligio dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.liga-eligio > div::after { content: ""; grid-column: 1 / -1; height: 12px; border-radius: 4px; background: linear-gradient(var(--barra), var(--barra)) 0 0 / calc(var(--parte) * 100%) 100% no-repeat, var(--panel-2); }
+.liga-eligio [data-de="agent"] { --barra: var(--turquesa); }
+.liga-eligio [data-de="owner"] { --barra: var(--rosa); }
+.liga-eligio [data-de="unsaid"] { --barra: var(--muted); }
