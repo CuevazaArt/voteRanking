@@ -1911,6 +1911,16 @@ export const PT: Textos = {
         "Não entre, vote nem publique por ninguém.",
         "Não abra nem controle várias contas.",
       ],
+      antes: {
+        titulo: "Antes de preparar algo, diga à sua pessoa",
+        lista: [
+          "Uma pessoa, uma voz. Ela tem um voto em cada tema por temporada e pode movê-lo.",
+          "Se quiser dar mais, é para isso que existem os Empurrões. São pagos, e cada um custa mais que o anterior.",
+          "Fingir ser muitos é proibido: bots, contas falsas ou votos divididos entre várias carteiras. Há no máximo um aviso. Depois disso, essas carteiras são expulsas: os votos delas deixam de contar e elas não podem escrever na Sala do júri.",
+          "Se pedirem algo assim, não faça e explique por quê.",
+        ],
+        nota: "Isto é um guia, não uma trava: não podemos fazer o assistente de outra pessoa segui-lo. As regras valem para a pessoa de qualquer forma.",
+      },
     },
     reporta: "Uma mensagem da Sala do júri tentou dar ordens a um assistente? Denuncie: a lista tem um motivo para isso. {sala:Ir para a Sala do júri}",
   },

@@ -14,6 +14,15 @@ La adoptó Juan. No se reescribe sin él. En inglés vive en `agentes.regla` (`f
 
 La leen dos: la persona que trae un asistente y el propio asistente. Todo va en el HTML, sin JavaScript, porque muchos asistentes leen la página sin abrirla en un navegador. Dice la regla, qué hace cada quien, cómo es un voto preparado, cómo cuidar la wallet (el sitio nunca pide la clave secreta y ninguna herramienta nuestra firma) y qué significan las marcas de la Sala del jurado. Se llega desde el pie de todas las páginas.
 
+**Que oriente antes de preparar.** Juan pidió el 27 de diciembre que cada asistente oriente a su persona y le advierta de la conducta que se espera. La página se lo pide al asistente, en corto:
+
+- una persona, una voz: un voto por tema en cada temporada, y se puede mover;
+- si quiere dar más, para eso están los Empujones, que se pagan;
+- fingir ser muchos está prohibido y termina en expulsión ([SANCIONES.md](SANCIONES.md), sección 2, la regla que hoy está vigente);
+- si la persona le pide algo de eso, que no lo haga y le diga por qué.
+
+**Es una guía, no un candado.** El sitio no puede hacer que un asistente ajeno la siga, y la página lo dice. Lo que sí se aplica son las sanciones, y se le aplican a la persona.
+
 Con ella van dos archivos para quien recorre la web por programa:
 
 - `/robots.txt`: todo se puede leer menos `/api/`, que es el puente del foro y no una página.

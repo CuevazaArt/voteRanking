@@ -130,6 +130,7 @@ for (const [nombre, opciones] of PANTALLAS) {
       assert.equal(await p.locator("h1").innerText(), EN.agentes.titulo);
       assert.equal(await p.locator(".regla-de-casa p").innerText(), EN.agentes.regla.texto);
       assert.equal(await p.locator(".agentes-marcas .escrito").count(), 2);
+      assert.equal(await p.locator("#asistente-titulo ~ h3").innerText(), EN.agentes.asistente.antes.titulo);
       await cumple(p, `los asistentes (${nombre})`);
       await captura(p, `1-pagina-${nombre}`, true);
     });

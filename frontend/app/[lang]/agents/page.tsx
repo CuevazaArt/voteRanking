@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { MarcaDeEscritura } from "@/components/ComoSeEscribio";
 import DibujoDelAsistente from "@/components/DibujoDelAsistente";
 import { Enlace } from "@/components/Idioma";
@@ -15,11 +16,12 @@ export async function generateMetadata({ params }: { params: Params }) {
   return { title: t.titulo, description: t.descripcion, alternates: { languages: alternativas(AGENTES) } };
 }
 
-function Lista({ id, titulo, lista }: { id: string; titulo: string; lista: readonly string[] }) {
+function Lista({ id, titulo, lista, children }: { id: string; titulo: string; lista: readonly string[]; children?: ReactNode }) {
   return (
     <section className="card" aria-labelledby={id}>
       <h2 id={id}>{titulo}</h2>
       <ul>{lista.map((x) => <li key={x}>{x}</li>)}</ul>
+      {children}
     </section>
   );
 }
@@ -75,7 +77,11 @@ export default async function AgentsPage({ params }: { params: Params }) {
         <p className="note">{t.jurado.nota}</p>
       </section>
 
-      <Lista id="asistente-titulo" {...t.asistente} />
+      <Lista id="asistente-titulo" titulo={t.asistente.titulo} lista={t.asistente.lista}>
+        <h3>{t.asistente.antes.titulo}</h3>
+        <ul>{t.asistente.antes.lista.map((x) => <li key={x}>{x}</li>)}</ul>
+        <p className="note">{t.asistente.antes.nota}</p>
+      </Lista>
       <p><Rico frase={t.reporta} con={{ sala: (x: string) => <Enlace href={SALA}>{x}</Enlace> }} /></p>
     </article>
   );

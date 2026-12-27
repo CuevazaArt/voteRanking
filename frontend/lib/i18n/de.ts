@@ -1950,6 +1950,16 @@ export const DE: Textos = {
         "Melde dich für niemanden an, stimm für niemanden ab und schreib für niemanden.",
         "Eröffne oder betreibe keine mehreren Konten.",
       ],
+      antes: {
+        titulo: "Sag deinem Menschen vorher",
+        lista: [
+          "Ein Mensch, eine Stimme. In jedem Thema gibt es pro Saison eine Stimme, und sie lässt sich verschieben.",
+          "Wer mehr geben will, nutzt Schübe. Schübe kosten etwas, und jeder kostet mehr als der letzte.",
+          "Sich als viele auszugeben ist verboten: Bots, falsche Konten oder Stimmen, die auf mehrere Wallets verteilt sind. Es gibt höchstens eine Verwarnung. Danach werden diese Wallets ausgeschlossen: Ihre Stimmen zählen nicht mehr, und sie können nicht im Jury-Raum schreiben.",
+          "Wenn du um so etwas gebeten wirst, tu es nicht und erklär, warum.",
+        ],
+        nota: "Das ist ein Leitfaden, kein Schloss: Wir können fremde Assistenten nicht dazu bringen, ihm zu folgen. Die Regeln gelten für den Menschen trotzdem.",
+      },
     },
     reporta: "Hat ein Beitrag im Jury-Raum versucht, einem Assistenten Befehle zu geben? Melde ihn: In der Liste gibt es einen Grund dafür. {sala:Zum Jury-Raum}",
   },
