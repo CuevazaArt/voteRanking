@@ -99,6 +99,8 @@ export type TopicInfo = {
   max_paid_votes?: number; // tope de votos pagados por wallet y temporada
   price_scale?: number | null; // escala del freno por candidato (cost.py); null: sin freno
   seasons: SeasonInfo[];
+  /** A cuántos modelos de IA se les preguntó su favorito, si ya hay algo que enseñar (docs/PANEL_DE_IA.md). */
+  ai_panel?: number;
 };
 
 export type PositionChange = {

@@ -40,7 +40,7 @@ from .forum import Forum, ForumError
 EVENTS = (
     "page_view", "alpha_welcome", "wallet_connected",
     "vote_open", "vote_signed", "vote_failed", "vote_free", "vote_paid",
-    "share", "comment_post", "forum_post", "contact_sent",
+    "share", "comment_post", "forum_post", "contact_sent", "ai_panel_open",
 )
 COHORTS = ("", "alpha")
 _VISITOR = re.compile(r"^[0-9a-f]{32}$")
@@ -177,8 +177,16 @@ class Measure:
                 "FROM measure_events WHERE created_at > %s",
                 (since,),
             ).fetchone()
+            # El panel de IA (docs/PANEL_DE_IA.md): de quienes votaron, cuántos lo abrieron.
+            panel = conn.execute(
+                "SELECT count(*) AS voters, count(*) FILTER (WHERE opened) AS opened FROM ("
+                "  SELECT bool_or(name = 'ai_panel_open') AS opened FROM measure_events WHERE created_at > %s "
+                "  GROUP BY visitor_hash HAVING bool_or(name IN ('vote_free', 'vote_paid'))) v",
+                (since,),
+            ).fetchone()
         return {
             "days": days,
+            "ai_panel": {"voters": panel["voters"], "opened": panel["opened"]},
             "visitors": totals["visitors"],
             "alpha_visitors": totals["alpha_visitors"],
             "returning_visitors": back["n"],
