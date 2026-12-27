@@ -13,7 +13,7 @@ El 17 de diciembre de 2026 se hizo en el sitio publicado el primer voto gratis y
 | Lo que pide el plan | Estado |
 |---|---|
 | Revisión de accesibilidad | **Automática en cada cambio:** axe sobre el HTML del servidor y, cuando se fusione su PR de este hito, axe en Chromium de verdad (contraste pintado, gráficas, hoja de voto, menú de idioma, celular y teclado). Ver docs/ACCESIBILIDAD.md. **Falta a mano:** lector de pantalla real y teléfono real. |
-| Avisos legales en borrador | **Hecho:** términos, privacidad y ayuda en /en/terms, /en/privacy y /en/support (y en los otros idiomas), aviso de prototipo en Testnet en el sitio. Pendiente la revisión de un abogado antes de la beta. |
+| Avisos legales en borrador | **Hecho:** términos, privacidad y ayuda en /en/terms, /en/privacy y /en/help (y en los otros idiomas), aviso de prototipo en Testnet en el sitio. Pendiente la revisión de un abogado antes de la beta. |
 | Medición con consentimiento | **Hecho:** solo de quien acepta el aviso, sin wallet ni dirección IP, y se borra a los 90 días. Ver [MEDICION.md](MEDICION.md). |
 | Datos voluntarios del fan | **Hecho en parte:** hasta tres gustos, idioma, apodo y avatar, todos opcionales. Del rango de edad se guarda solo el rango. País no se pide. Ver [CUENTA.md](CUENTA.md). |
 | Prueba con un grupo pequeño de fans | **Lista para empezar** en cuanto se decida quién entra y cómo se le invita (decisión 1). |

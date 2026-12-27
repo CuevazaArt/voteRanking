@@ -43,7 +43,7 @@ before(async () => {
   const limite = Date.now() + 60_000;
   for (;;) {
     try {
-      if ((await fetch(`${SITIO}/en/support`)).status < 500) return;
+      if ((await fetch(`${SITIO}/en/help`)).status < 500) return;
     } catch { /* todavía no escucha */ }
     if (sitio.exitCode !== null || Date.now() > limite) throw new Error(`el sitio compilado no arrancó:\n${salida}`);
     await new Promise((listo) => setTimeout(listo, 300));

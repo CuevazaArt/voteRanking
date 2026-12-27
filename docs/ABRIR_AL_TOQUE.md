@@ -20,6 +20,17 @@ Pedido de Juan (24 de diciembre de 2026): "Como podríamos hacer más rápida la
 
 **Por qué no `loading.tsx`.** Es lo que ofrece Next para esto, pero contesta la página a pedazos: un tema que no existe diría 200 en vez de 404, y quien llega sin JavaScript vería la silueta y no el tema.
 
+## El primer toque
+
+En un teléfono lento la página se ve antes de que cargue su programa, y un toque en ese rato se perdía. Decidido por Juan el 27 de diciembre de 2026: **se guarda y se responde al terminar de cargar**. Vale para "Connect wallet" y para "Vote" en la mesa.
+
+- Un guion mínimo en `<head>` apunta el toque; cada parte, al cargar, repite el suyo (`lib/toqueGuardado.ts`, `components/useToqueGuardado.ts`).
+- **Se guarda uno solo, el último.** Tocar tres veces es pedirlo una, y si el botón ya respondió, el guardado se borra: nunca salen dos firmas.
+- "Connect wallet" espera a saber quién está dentro. Quien ya había entrado no conecta otra vez.
+- "Vote" solo abre su hoja. Si había un voto a medio firmar, ese va primero.
+- A los 30 segundos se olvida: la persona ya está en otra cosa.
+- Mientras carga, el botón no cambia de aspecto.
+
 ## El tema que sigue, listo durante la fiesta
 
 Con el voto contado, la hoja invita a otros temas. Mientras dura la fiesta, el primero de esa lista se pide por adelantado (`components/Precarga.tsx`), y al tocarlo ya está.
@@ -41,6 +52,7 @@ Antes esperaba la ficha del tema y luego pedía lo demás. Ahora sale todo junto
 | --- | --- |
 | `lib/abrir.ts` | Los tiempos, qué silueta toca y cuándo una copia es vieja. Se prueba en `abrir.test.ts` |
 | `components/AbrirAlToque.tsx` | La marca del enlace y la silueta |
+| `lib/toqueGuardado.ts`, `components/useToqueGuardado.ts` | El primer toque: guardarlo y responderlo |
 | `components/Idioma.tsx` | `Enlace` lleva la marca: todos los enlaces internos la tienen |
 | `components/Precarga.tsx` | La página del tema que sigue |
 | `components/useAdelantarVoto.ts` | La hoja para votar en el tema que sigue |

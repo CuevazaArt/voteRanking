@@ -42,7 +42,7 @@ import LoQueSigue from "./LoQueSigue";
 import { seComento } from "./Voces";
 import VotoEnLaCadena from "./VotoEnLaCadena";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
-import { medir } from "./Medicion";
+import { medir, MedicionTrasElVoto } from "./Medicion";
 import { conForma, type FormaDelQr } from "@/lib/qrDelVoto";
 import { rutaDelTema, rutaDelVoto, TROVE } from "@/lib/rutas";
 
@@ -697,6 +697,7 @@ export default function VoteSheet({
               <PanelDeRedes destino={votado} texto={t.compartir(name)} prepararYa />
             </section>
           )}
+          {step === "done" && verdict && !practice && <MedicionTrasElVoto />}
           </div>
           <div className="sheet-side">
           {step === "done" && (
