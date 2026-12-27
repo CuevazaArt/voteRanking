@@ -62,10 +62,10 @@ ART_KEPT = 2000
 # Escrituras que no cambian nada de lo que se lee en público: no descartan el
 # caché de lecturas. Si lo hicieran, bastaría con mandar visitas o reportes sin
 # parar para que cada lectura llegara a la base (hallazgo A3).
-QUIET_WRITES = ("/jury-room/measure", "/jury-room/contact", "/jury-room/quick-reports", "/jury-room/moderation/signals", "/jury-room/proposal-checks",
+QUIET_WRITES = ("/xaman/notice",  # un aviso de Xaman no cuenta nada (xaman_watch.py)
+                "/jury-room/measure", "/jury-room/contact", "/jury-room/quick-reports", "/jury-room/moderation/signals", "/jury-room/proposal-checks",
                 "/jury-room/sign-in/wallet", "/jury-room/sign-in/vote", "/jury-room/wallet-requests",  # pedir una firma no cuenta ningún voto ni ninguna entrada
                 "/jury-room/account/ledger-reads",  # qué votos leyó un fan solo lo ve él (missions.py)
-                "/xaman/notice",  # un aviso de Xaman tampoco cuenta nada (xaman_watch.py)
                 "/jury-room/account/ribbons/")  # la cinta de un fan solo la ve él (cintas.py)
 
 
