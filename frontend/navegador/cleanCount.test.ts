@@ -235,7 +235,9 @@ test("las dos páginas caben y son accesibles en los seis idiomas", async () => 
 
 test("un fan avisa de un tema en dos toques, sin escribir ni nombrar a nadie", async () => {
   const { contexto, pagina, mandados } = await abrir("/en/topic/best-dessert", CELULAR);
-  await pagina.getByRole("button", { name: "See something odd? Tell the team" }).click();
+  const avisa = pagina.getByRole("button", { name: "See something odd? Tell the team" });
+  await captura(pagina, "tema");
+  await avisa.click();
   const hoja = pagina.locator("dialog[open]");
   await hoja.getByText("2 of 3 signals left this week").waitFor();
   assert.equal(await hoja.locator("textarea, input[type=text]").count(), 0);
@@ -306,6 +308,15 @@ test("la invitación dice hasta cuándo vale, qué hacer y cómo explicar un err
   await revisar(pagina, "invitación");
   await captura(pagina, "invitacion", "#standing");
   await contexto.close();
+  // Al votar sale lo esencial, con el camino a lo demás: ahí la ve quien nunca abre el Jury Room.
+  const voto = await abrir("/en/topic/best-dessert", CELULAR, { sancion: INVITADA });
+  await voto.pagina.locator(".arena-list button").first().click();
+  const breve = voto.pagina.locator("dialog[open] .invitacion");
+  await breve.waitFor({ state: "visible" });
+  assert.match(await breve.innerText(), /good until March 1, 2027/);
+  assert.equal(await breve.getByRole("link").getAttribute("href"), "/en/trove#standing");
+  await captura(voto.pagina, "invitacion-al-votar", "dialog[open]");
+  await voto.contexto.close();
 });
 
 test("el equipo ve cada caso con lo que ayuda a decidir, y nada pasa sin su confirmación", async () => {
