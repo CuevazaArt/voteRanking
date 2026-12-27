@@ -34,7 +34,7 @@ Los números están en `FanRules`, en `indexer/voteranking_indexer/fans.py`. Com
 
 ## Sin dinero
 
-Los Empujones no entran en ninguna cuenta, ni los propios ni los ajenos. Para saber si un candidato subió no se usa la tabla del ranking, que sí los suma: se vuelve a contar solo con el voto propio de cada persona. La prueba `test_money_moves_nothing` paga diez Empujones y revisa que la tabla quede igual.
+Los Empujones no entran en ninguna cuenta, ni los propios ni los ajenos. Para saber si un candidato subió se vuelve a contar solo con el voto propio de cada persona. Desde el 27 de diciembre de 2026 el orden oficial hace lo mismo ([DATOS_EN_RED.md](DATOS_EN_RED.md), 4.2). La prueba `test_money_moves_nothing` paga diez Empujones y revisa que la tabla quede igual.
 
 ## Solo quien quiere
 

@@ -34,7 +34,7 @@ const hace = (horas: number) => new Date(Date.now() - horas * 3_600_000).toISOSt
 // lo de ejemplo no se reporta.
 const fila = (candidate: string, position: number, votes: number) => ({
   candidate, name: candidate[0].toUpperCase() + candidate.slice(1), position, rank: position, tied: false, votes,
-  free_votes: votes - 2, paid_votes: 2, fans: votes - 1,
+  free_votes: votes, paid_votes: 2, fans: votes,
 });
 const FILAS = [fila("merlin", 1, 41), fila("morgana", 2, 33), fila("circe", 3, 12)];
 const INFO = {

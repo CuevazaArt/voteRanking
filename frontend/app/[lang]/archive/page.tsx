@@ -12,6 +12,7 @@ import {
   consultaDelLector, enlaceDelHistorico, ganadores, hayPasado, leerConsulta, paginaDelResultado, parteDelPrimero,
   RUTA_DEL_HISTORICO,
 } from "@/lib/pasadas";
+import { hayEmpujones } from "@/lib/empujones";
 import { withPlaces } from "@/lib/places";
 import { idiomaDeRegion } from "@/lib/regiones";
 import { idiomaOriginal } from "@/lib/traduccion";
@@ -154,6 +155,7 @@ function Resultado({ r, todos, conHermanas }: { r: PastResult; todos: Textos; co
   const filas = withPlaces(r.rows);
   const colores = coloresDeTema(filas.map((f) => f.candidate));
   const primeros = ganadores(filas);
+  const conEmpujones = hayEmpujones(filas);
   const id = `res-${r.galaxy}-${r.topic}-${r.season}`;
   return (
     <article className="past-card" aria-labelledby={id} style={{ "--accent": colorFor(r.galaxy) } as CSSProperties}>
@@ -186,7 +188,7 @@ function Resultado({ r, todos, conHermanas }: { r: PastResult; todos: Textos; co
           <div className="table-scroll">
             <table>
               <caption className="sr-only">{t.tabla(r.title, r.season)}</caption>
-              <thead><tr>{[col.lugar, col.candidato, col.votos, col.gratis, col.pagados, col.fans].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
+              <thead><tr>{[col.lugar, col.candidato, col.votos, ...(conEmpujones ? [col.pagados] : [])].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
               <tbody>
                 {filas.map((f) => (
                   <tr key={f.candidate}>
@@ -197,12 +199,13 @@ function Resultado({ r, todos, conHermanas }: { r: PastResult; todos: Textos; co
                         <span style={{ width: `${parteDelPrimero(f.votes, filas)}%`, background: colorEn(colores, f.candidate) }} />
                       </span>
                     </th>
-                    <td>{f.votes}</td><td>{f.free_votes}</td><td>{f.paid_votes}</td><td>{f.fans}</td>
+                    <td>{f.votes}</td>{conEmpujones && <td>{f.paid_votes}</td>}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          {conEmpujones && <p className="note">{todos.topic.empujones.nota}</p>}
           <p className="note past-hash">{t.huella}: <code>{r.hash}</code></p>
         </details>
       )}

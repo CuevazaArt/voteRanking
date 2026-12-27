@@ -178,8 +178,8 @@ def test_a_boost_moves_no_piece(store, magos, misiones):
     store.ingest(XRPL, [vote(f"P{n}", ME, "gandalf", f"2026-07-{n + 3:02d} 10:00", amount=1_000_000) for n in range(10)], None)
     shelf = misiones(ME, "2026-07-20 12:00")
     assert {p["piece"]: (p["steps"], p["stage"], p["waiting"]) for p in shelf["pieces"]} == alone
-    # El sello del tema sí dice cuántos votos le dio, también los pagados.
-    assert shelf["stamps"][0]["votes"] == 11
+    # El sello del tema cuenta votos, y un Boost no es un voto.
+    assert shelf["stamps"][0]["votes"] == 1
 
 
 def test_moving_your_vote_is_following_like_staying(store, magos, misiones, forum):  # noqa: F811
@@ -397,7 +397,8 @@ def test_a_season_that_closes_leaves_its_seal(store, magos, misiones):
     assert before["seasons"] == [] and before["season_ends_at"] == "2026-07-01T00:00:00Z"
     shelf = misiones(ME, "2026-08-01 00:00")
     seal, = shelf["seasons"]
-    assert (seal["season"], seal["closed"], seal["topics"], seal["votes"]) == (1, "2026-07-01", 1, 2)
+    # Dio un voto y un Boost: el sello cuenta el voto (orden oficial, migración 0120).
+    assert (seal["season"], seal["closed"], seal["topics"], seal["votes"]) == (1, "2026-07-01", 1, 1)
     # La estantería del sello es la de ese día, no la de hoy.
     assert seal["shelf"]["evolve"] == 1 and seal["shelf"]["fill"] == 1 and by_piece(shelf)["fill"]["stage"] == 2
 
@@ -450,3 +451,13 @@ def test_a_testnet_restart_takes_nothing_from_the_shelf(store, magos, misiones):
     store.ingest(XRPL, [vote("B", ME, "merlin", "2026-08-02 10:00")], None)
     again = misiones(ME, "2026-08-02 11:00")
     assert again["seasons"] == before["seasons"] and again["stamps"][0]["candidate"] == "merlin"
+
+
+def test_a_boost_lifts_nobody(store, magos, misiones):
+    """Subir y Reparar leen el orden oficial, que sale solo de los votos gratis."""
+    store.ingest(XRPL, [vote("O", "rOtro", "merlin", "2026-07-02 08:00"), vote("Q", "rOtra", "merlin", "2026-07-02 09:00"),
+                        vote("A", ME, "gandalf", "2026-07-02 10:00"), vote("U", "rUna", "gandalf", "2026-07-02 11:00"),
+                        vote("K", "rUna", "gandalf", "2026-07-03 10:00", amount=1000), vote("L", "rUna", "gandalf", "2026-07-03 11:00", amount=4000)], None)
+    assert step(misiones(ME, "2026-07-04 12:00"), "climb") == 0
+    store.ingest(XRPL, [vote("C", "rDos", "gandalf", "2026-07-05 10:00")], None)
+    assert step(misiones(ME, "2026-07-05 12:00"), "climb") == 1

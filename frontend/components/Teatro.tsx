@@ -8,10 +8,11 @@ import {
   onSoundAwake, onSoundChange, onSoundMuted, setSoundEnabled, SOUND_DEFAULTS, soundEnabled, withAudio,
 } from "@/lib/sound";
 import { AJUSTES_DEL_TEATRO, type Calidad, type Disputa } from "@/lib/teatro/disputa";
+import { traeEmblemas, type Emblemas } from "@/lib/teatro/emblemas";
 import { calidadGuardada, CALIDADES, CLAVE_DE_CALIDAD } from "@/lib/fiesta/calidad";
 import CompartirYForo from "./CompartirYForo";
+import EligeFavorito from "./EligeFavorito";
 import { Enlace, useTextos } from "./Idioma";
-import Rico from "./Rico";
 import TuLado from "./TuLado";
 import type { Musica } from "./CintaDelTeatro";
 import type { Pulso } from "@/lib/fiesta/ajustes";
@@ -19,18 +20,18 @@ import type { Motor as MotorDeFiesta } from "@/lib/fiesta/motor";
 import type { Capa, Espectaculo, Rafaga } from "@/lib/fiesta/rafagas";
 import { rutaDelTema } from "@/lib/rutas";
 
-// El teatro de la portada (el criterio, en lib/teatro/disputa.ts): cuenta en pocos segundos la
-// contienda más reñida de la semana. El dibujo y la música viven en
-// lib/teatro/ (escenario y piñata); aquí se decide cuándo empieza, con qué
-// calidad, cómo se salta y qué queda escrito.
+// El teatro de la portada: cuenta en pocos segundos cómo va un tema de verdad,
+// con los votos que tenga (Juan, 26 de diciembre de 2026: "Un tema real"). El
+// tema lo elige lib/frente.ts y la escena, lib/teatro/disputa.ts: el duelo de
+// los dos de arriba (escenario.ts) o el desfile de todos (desfile.ts), que
+// también sirve con un voto o con ninguno. Aquí se decide cuándo empieza, con
+// qué calidad, cómo se salta y qué queda escrito.
 //
-// Hay fiesta solo cuando la disputa lo merece (lib/teatro/disputa.ts). Si no,
-// el teatro se queda en calma: el reposo quieto, sin función ni botones de
-// fiesta. El resultado siempre está escrito debajo del escenario: nada
-// depende de la animación ni solo del color.
+// El resultado siempre está escrito debajo del escenario: nada depende de la
+// animación ni solo del color.
 //
 // La función tiene tres momentos (Juan, 23 de diciembre de 2026):
-//   1. El duelo, que abre sin decir quién va ganando.
+//   1. El duelo o el desfile, que abre sin decir quién va ganando.
 //   2. El marcador: las barras de todos, con la marimba tocando chica en una
 //      esquina (lib/teatro/marimba.ts), y lo escrito debajo del escenario.
 //   3. La cinta: la marimba sigue y cada pieza cae en el listón con una de sus
@@ -59,7 +60,10 @@ type Fiesta = typeof import("@/lib/fiesta/motor") & typeof import("@/lib/fiesta/
 type Nota = { at: number };
 type Motor = {
   T: Escenario;
-  climax: { notas: (plan: unknown) => Nota[] };
+  /** La escena que toca: el escenario del duelo o el desfile. Los dos se llaman igual. */
+  escena: Pick<Escenario, "plan" | "dibuja" | "partitura">;
+  emblemas: Emblemas;
+  climax: { notas: (plan: unknown) => Nota[]; estampa?: unknown };
   rotulos: unknown;
   /** La fiesta mediana que sigue al clímax en la función completa. */
   remate: Remate | null;
@@ -70,6 +74,8 @@ type Motor = {
 
 /** Segundos que tarda la noche en cubrir el teatro antes de la fiesta. */
 const FUNDIDO = 0.6;
+/** Arriba de esto, las piezas de la cinta no caben en una frase de empate: se dice cuántos son. */
+const EMPATE_CON_NOMBRES = 2;
 /** La pieza del clímax y el segundo en que revienta (medido en el banco de sonido). */
 const PISTA = { nombre: "teatro-veredicto", reventon: 1.56, volumen: 0.6 };
 const NOCHE = "#1a1430";
@@ -129,16 +135,13 @@ function guardar(clave: string, valor: string, donde: "local" | "sesion") {
   }
 }
 
-// `muestra`: la página de prueba (/theater) usa una contienda inventada, así que
-// no enlaza a un tema que no existe. `grande`: el escenario de la portada,
-// al frente. Una disputa de ejemplo (`disputa.ejemplo`) lo dice arriba y abajo;
-// sus botones llevan al tema de verdad solo si `enlazaEjemplo`.
-export default function Teatro({ disputa, muestra = false, grande = false, enlazaEjemplo = false }: {
-  disputa: Disputa; muestra?: boolean; grande?: boolean; enlazaEjemplo?: boolean;
-}) {
+// `muestra`: la página de prueba (/theater) usa una contienda inventada y lo
+// dice, así que no enlaza a un tema que no existe. `grande`: el escenario de la
+// portada, al frente.
+export default function Teatro({ disputa, muestra = false, grande = false }: { disputa: Disputa; muestra?: boolean; grande?: boolean }) {
   const t = useTextos();
   const p = t.teatro;
-  const fiesta = disputa.estado === "fiesta";
+  const duelo = disputa.escena === "duelo";
   const lienzo = useRef<HTMLCanvasElement>(null);
   const otraRef = useRef<HTMLButtonElement>(null);
   const saltarRef = useRef<HTMLButtonElement>(null);
@@ -167,11 +170,10 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
   const [momento, setMomento] = useState<"duelo" | "marcador">("duelo");
   const momentoRef = useRef(momento);
   /**
-   * Quién va ganando ya se puede decir. Con fiesta por delante, lo escrito
-   * debajo del escenario espera a que el duelo lo diga; el lector de pantalla
-   * lo tiene siempre.
+   * Quién va ganando ya se puede decir. Lo escrito debajo del escenario espera
+   * a que lo diga la función; el lector de pantalla lo tiene siempre.
    */
-  const [revelado, setRevelado] = useState(!fiesta);
+  const [revelado, setRevelado] = useState(false);
   const enFuncionRef = useRef(false);
   const calidadRef = useRef(calidad);
   const enCursoRef = useRef(enCurso);
@@ -194,9 +196,9 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const r = reloj.current;
     const plan = cual === "quieta" ? undefined : r.plan;
-    const teatro = (t: number) => m.T.dibuja(ctx, t, w, h, {
+    const teatro = (t: number) => m.escena.dibuja(ctx, t, w, h, {
       calidad: cual, tema: AJUSTES_DEL_TEATRO.tema, contienda: disputa.contienda,
-      plan, climax: m.climax, rotulos: m.rotulos,
+      plan, climax: m.climax, rotulos: m.rotulos, emblemas: m.emblemas,
     });
     const noche = (alfa: number) => {
       ctx.save();
@@ -321,7 +323,7 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
         const desdeAqui = (notas: Nota[], seg: number) => notas.filter((n) => n.at >= seg).map((n) => ({ ...n, at: n.at - seg }));
         // La presentación y el duelo, con la marimba del teatro; el clímax lo pone la banda.
         const alClimax = plan.climax[0];
-        let notas = (m.T.partitura(plan, { notas: () => [] }) as Nota[]).filter((n) => n.at < alClimax - 0.01);
+        let notas = (m.escena.partitura(plan, { notas: () => [] }) as Nota[]).filter((n) => n.at < alClimax - 0.01);
         if (r.remate && m.remate && m.notasDelRemate) notas = notas.concat(m.notasDelRemate(m.remate.P, plan.fin + FUNDIDO));
         const inicio = a.currentTime + 0.03 - va;
         const callables: (() => void)[] = [m.T.tocar(a, desdeAqui(notas, va))];
@@ -353,7 +355,7 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
     void traerCinta(); // que ya esté cuando termine
     enCursoRef.current = cual;
     setEnCurso(cual);
-    const plan = m.T.plan(cual, disputa.contienda);
+    const plan = m.escena.plan(cual, disputa.contienda);
     r.plan = plan;
     if (cual === "completa" && m.vuela) {
       const { F, reventon, catalogo, remate } = m.vuela;
@@ -398,44 +400,49 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
     calidadRef.current = elegida ?? AJUSTES_DEL_TEATRO.calidadDeOmision;
 
     (async () => {
-      const [{ default: T }, { default: Pinata }, Marimba, F] = await Promise.all([
+      const [{ default: T }, { default: Pinata }, desfile, { default: Marimba }, F] = await Promise.all([
         import("@/lib/teatro/escenario"), import("@/lib/teatro/pinata"),
-        fiesta ? import("@/lib/teatro/marimba").then((x) => x.default) : Promise.resolve(null),
-        fiesta ? Promise.all([
+        duelo ? null : import("@/lib/teatro/desfile").then((x) => x.default),
+        import("@/lib/teatro/marimba"),
+        Promise.all([
           import("@/lib/fiesta/motor"), import("@/lib/fiesta/funcion"), import("@/lib/fiesta/ajustes"),
           import("@/lib/fiesta/rafagas"), import("@/lib/fiesta/catalogo"),
-        ]).then(([motor, funcion, ajustes, rafagas, catalogo]) => ({ ...motor, ...funcion, ...ajustes, ...rafagas, ...catalogo })) : Promise.resolve(null),
+        ]).then(([motor, funcion, ajustes, rafagas, catalogo]) => ({ ...motor, ...funcion, ...ajustes, ...rafagas, ...catalogo })),
       ]);
       if (!vivo) return;
       const c = disputa.contienda;
-      const piezas = Pinata.PIEZAS_VOTO.concat(Pinata.piezasDeContienda(c));
-      const climax = Pinata.climax({
-        piezas,
-        // El reventón de la función completa: lo dibuja el motor de esa función.
-        estampa: F ? (ctx: CanvasRenderingContext2D, capa: Capa, seg: number, escena: import("@/lib/fiesta/motor").Escena) => {
-          const f = reloj.current.motores;
-          f?.reventon.pinta(ctx, capa, seg, escena, f.ritmo.nivel);
-        } : undefined,
+      // Los dibujos llegan después: mientras, el papel picado de cada quien. Si nada se mueve, se repinta con ellos.
+      const emblemas = traeEmblemas(c.candidatos.filter((x) => !x.emblema), () => {
+        if (vivo && motor.current && !enFuncionRef.current && vistaRef.current.que === "duelo") pinta(0, enCursoRef.current);
       });
-      const remate = Marimba ? Marimba.saleLaMarimba({ numero: t.comun.numero(disputa.margen), rotulo: p.datoDiferencia(disputa.margen), disfraz: disfrazPuesto() }) : null;
+      const piezas = Pinata.PIEZAS_VOTO.concat(Pinata.piezasDeContienda(c, emblemas));
+      // El reventón de la función completa lo dibuja el motor de esa función.
+      const estampa = (ctx: CanvasRenderingContext2D, capa: Capa, seg: number, escena: import("@/lib/fiesta/motor").Escena) => {
+        const f = reloj.current.motores;
+        f?.reventon.pinta(ctx, capa, seg, escena, f.ritmo.nivel);
+      };
+      const deLaPinata = Pinata.climax({ piezas, estampa });
+      const remate = Marimba.saleLaMarimba({ numero: t.comun.numero(disputa.margen), rotulo: p.datoDiferencia(disputa.margen), disfraz: disfrazPuesto() });
       motor.current = {
         T,
-        climax,
-        rotulos: T.rotulosDe(c, { localidad: t.localidad, lienzo: p.lienzo }),
+        escena: desfile ?? T,
+        emblemas,
+        climax: desfile ? { notas: desfile.notas, estampa } : deLaPinata,
+        rotulos: T.rotulosDe(c, { localidad: t.localidad, lienzo: { ...p.lienzo, votos: t.comun.votos } }),
         remate,
-        notasDelRemate: Marimba ? Marimba.notasDeTeatro : null,
-        vuela: F && {
-          F, reventon: (plan) => F.arma(F.espaciaDestellos(climax.rafagas(plan) as Rafaga[]), 7), catalogo: F.pintaCatalogo(piezas),
-          remate: remate ? F.arma(F.espaciaDestellos(remate.rafagas as Rafaga[]), 7) : null, unidad: (w, h) => Marimba?.medidas(w, h).u ?? 1,
+        notasDelRemate: Marimba.notasDeTeatro,
+        vuela: {
+          F, reventon: (plan) => F.arma(F.espaciaDestellos(deLaPinata.rafagas(plan) as Rafaga[]), 7), catalogo: F.pintaCatalogo(piezas),
+          remate: F.arma(F.espaciaDestellos(remate.rafagas as Rafaga[]), 7), unidad: (w, h) => Marimba.medidas(w, h).u,
         },
       };
-      const sinFuncion = !fiesta || inicial === "quieta" || (AJUSTES_DEL_TEATRO.unaVezPorVisita && leer(CLAVE_DE_VISITA, "sesion"));
+      const sinFuncion = inicial === "quieta" || (AJUSTES_DEL_TEATRO.unaVezPorVisita && leer(CLAVE_DE_VISITA, "sesion"));
       if (sinFuncion || calidadRef.current === "quieta" || vistaRef.current.que === "cinta") {
         setRevelado(true);
         return pinta(0, "quieta");
       }
       // Mientras la función no empieza, el escenario enseña su primer cuadro: los dos rivales, sin decir quién gana.
-      reloj.current.plan = T.plan(inicial, c);
+      reloj.current.plan = motor.current.escena.plan(inicial, c);
       pinta(0, inicial);
 
       const letras = document.fonts?.ready ?? Promise.resolve();
@@ -525,7 +532,7 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
     const cual: Calidad = pausa ? "quieta" : nueva;
     enCursoRef.current = cual;
     setEnCurso(cual);
-    if (motor.current && cual !== "quieta") r.plan = motor.current.T.plan(cual, disputa.contienda);
+    if (motor.current && cual !== "quieta") r.plan = motor.current.escena.plan(cual, disputa.contienda);
     r.remate = false;
     r.fin = r.plan?.fin ?? 0;
     r.inicio = performance.now() - r.fin * 1000;
@@ -557,14 +564,17 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
   // Quien pide la función con la fiesta en "Quieta" (o con el sitio en pausa) la pidió: sale la ligera.
   const pedida: Calidad = pausa || calidad === "quieta" ? "ligera" : calidad;
   const quieta = pausa || calidad === "quieta";
-  const frases = [
-    p.lidera(disputa.lider.nombre, disputa.margen),
-    disputa.cambios > 0 ? p.cambios(disputa.cambios, disputa.dias) : p.sinCambios(disputa.dias),
-    fiesta ? p.llamado : p.calma,
+  const { cima, votosDeLaCima, margen } = disputa;
+  // Cómo va, dicho con los votos de hoy y sin prometer lo que un voto no puede.
+  const frases = !cima.length ? [p.nadie] : [
+    cima.length > EMPATE_CON_NOMBRES ? p.empateDeMuchos(cima.length, votosDeLaCima)
+      : cima.length === 2 ? p.empate(cima[0].nombre, cima[1].nombre, votosDeLaCima)
+      : disputa.votos === votosDeLaCima ? p.solo(cima[0].nombre, votosDeLaCima)
+      : p.lidera(cima[0].nombre, margen),
+    ...(duelo && (margen > 0 || disputa.cambios > 0) ? [disputa.cambios > 0 ? p.cambios(disputa.cambios, disputa.dias) : p.sinCambios(disputa.dias)] : []),
+    margen === 0 ? p.desempata : margen === 1 ? p.alcanza : p.cadaVoto,
   ];
   const destino = rutaDelTema(disputa.topic);
-  // El ejemplo de la portada solo enlaza si su tema existe de verdad; sus votos son inventados.
-  const enlaza = !muestra && (!disputa.ejemplo || enlazaEjemplo);
   const etiquetaJugar = sonido ? (quieta ? p.verFuncion : p.otra) : p.conSonido;
   const jugar = () => {
     if (!sonido) {
@@ -575,82 +585,66 @@ export default function Teatro({ disputa, muestra = false, grande = false, enlaz
   };
 
   return (
-    <section className={grande ? "teatro teatro-grande" : "teatro"} data-estado={enFuncion ? "funcion" : "reposo"} data-disputa={disputa.estado} data-vista={vista.que} data-momento={vista.que === "cinta" ? "cinta" : momento}
-             data-marimba={fiesta ? "true" : undefined} data-secreto={revelado ? undefined : "true"}
+    <section className={grande ? "teatro teatro-grande" : "teatro"} data-estado={enFuncion ? "funcion" : "reposo"} data-escena={disputa.escena} data-vista={vista.que} data-momento={vista.que === "cinta" ? "cinta" : momento}
+             data-marimba="true" data-secreto={revelado ? undefined : "true"}
              aria-labelledby="teatro-titulo">
-      <p className="eyebrow">{disputa.ejemplo ? p.cejaEjemplo : fiesta ? p.ceja : p.cejaCalma}</p>
-      <h2 id="teatro-titulo">{p.titulo(disputa.lider.nombre, disputa.retador.nombre)}</h2>
-      <p className="teatro-donde">
-        <Rico frase={p.donde} con={{ r: enlaza ? <Enlace href={destino}>{disputa.contienda.topic}</Enlace> : <span>{disputa.contienda.topic}</span> }} />
-      </p>
-      {disputa.ejemplo && <p className="teatro-nota-ejemplo">{p.notaEjemplo}</p>}
+      <p className="eyebrow">{muestra ? p.muestra : p.ceja(disputa.votos)}</p>
+      <h2 id="teatro-titulo">{disputa.contienda.topic}</h2>
+      <p className="teatro-quienes">{duelo ? p.titulo(disputa.lider.nombre, disputa.retador.nombre) : p.candidatos(disputa.tabla.length)}</p>
+      {!muestra && <EligeFavorito topic={disputa.topic} candidatos={disputa.tabla} />}
       <div className="teatro-escenario">
         <canvas ref={lienzo} aria-hidden="true" />
         {!muestra && <TuLado disputa={disputa} />}
-        {fiesta && (
-          <button type="button" className="teatro-saltar" ref={saltarRef} hidden={!enFuncion} onClick={salta}>
-            {p.saltar}
-          </button>
-        )}
+        <button type="button" className="teatro-saltar" ref={saltarRef} hidden={!enFuncion} onClick={salta}>
+          {p.saltar}
+        </button>
         {vista.que === "cinta" && (
-          <CintaDelTeatro disputa={disputa} entrada={vista.entrada} conSonido={vista.conSonido} musica={vista.musica} enlaza={enlaza} destino={destino} />
+          <CintaDelTeatro disputa={disputa} entrada={vista.entrada} conSonido={vista.conSonido} musica={vista.musica} enlaza={!muestra} destino={destino} />
         )}
-        <div className="teatro-botones" hidden={enFuncion}>
-          {disputa.tabla.length > 1 && (
-            <button type="button" className="teatro-ver" onClick={cambiaVista} onPointerEnter={() => void traerCinta()}>
-              {vista.que === "cinta" ? p.cinta.duelo : p.cinta.ver}
-            </button>
-          )}
-          {fiesta && (
-            <button type="button" className="teatro-jugar" ref={otraRef} onClick={jugar}>
-              <span aria-hidden="true">▶</span> {etiquetaJugar}
-            </button>
-          )}
+        {/* Mientras la primera función no empieza no hay nada que volver a ver. */}
+        <div className="teatro-botones" hidden={enFuncion || !revelado}>
+          <button type="button" className="teatro-ver" onClick={cambiaVista} onPointerEnter={() => void traerCinta()}>
+            {vista.que === "cinta" ? p.cinta.duelo : p.cinta.ver}
+          </button>
+          <button type="button" className="teatro-jugar" ref={otraRef} onClick={jugar}>
+            <span aria-hidden="true">▶</span> {etiquetaJugar}
+          </button>
         </div>
       </div>
       <p className="teatro-resultado">{frases.join(p.entreFrases)}</p>
-      {disputa.ejemplo && !enlaza ? null : muestra ? (
-        <div className="teatro-acciones" aria-hidden="true">
-          <span className="button-link">{p.votarPor(disputa.lider.nombre)}</span>
-          <span className="button-link voto-b">{p.votarPor(disputa.retador.nombre)}</span>
-        </div>
-      ) : (
+      {!muestra && (
         <div className="teatro-acciones">
-          {/* En la cinta, votar, compartir y conversar van junto a la cuenta. */}
+          {/* En la cinta, compartir y conversar van junto a la cuenta. */}
           {vista.que === "duelo" && (
-            <>
-              <Enlace href={`${destino}#votar-titulo`} className="button-link">{p.votarPor(disputa.lider.nombre)}</Enlace>
-              <Enlace href={`${destino}#votar-titulo`} className="button-link voto-b">{p.votarPor(disputa.retador.nombre)}</Enlace>
-              <CompartirYForo topic={disputa.topic} destino={destino} sobre={disputa.contienda.topic}
-                              texto={t.compartir.textoTema(disputa.contienda.topic)} />
-            </>
+            <CompartirYForo topic={disputa.topic} destino={destino} sobre={disputa.contienda.topic}
+                            texto={t.compartir.textoTema(disputa.contienda.topic)} />
           )}
           <Enlace href={destino}>{p.verTema}</Enlace>
         </div>
       )}
-      <ul className="teatro-datos">
-        <li><strong>{t.comun.numero(disputa.margen)}</strong> {p.datoDiferencia(disputa.margen)}</li>
-        <li><strong>{t.comun.numero(disputa.cambios)}</strong> {p.datoCambios(disputa.cambios)}</li>
-        <li><strong>{t.comun.numero(disputa.votosDelPeriodo)}</strong> {p.datoVotos(disputa.dias)}</li>
-      </ul>
-      {fiesta && (
-        <div className="teatro-pie">
-          <fieldset className="fiesta">
-            <legend className="fiesta-titulo">{p.fiesta}</legend>
-            {CALIDADES.map((c) => (
-              <label key={c}>
-                <input type="radio" name="teatro-fiesta" value={c} checked={calidad === c}
-                       onChange={() => eligeCalidad(c)} />
-                <span>{p.calidades[c]}</span>
-              </label>
-            ))}
-            <p className="fiesta-nota" role="status">
-              {p.notas[calidad]}
-              {pausa ? `${p.entreFrases}${p.enPausa}` : ""}
-            </p>
-          </fieldset>
-        </div>
+      {duelo && (
+        <ul className="teatro-datos">
+          <li><strong>{t.comun.numero(margen)}</strong> {p.datoDiferencia(margen)}</li>
+          <li><strong>{t.comun.numero(disputa.cambios)}</strong> {p.datoCambios(disputa.cambios)}</li>
+          <li><strong>{t.comun.numero(disputa.votosDelPeriodo)}</strong> {p.datoVotos(disputa.dias)}</li>
+        </ul>
       )}
+      <div className="teatro-pie">
+        <fieldset className="fiesta">
+          <legend className="fiesta-titulo">{p.fiesta}</legend>
+          {CALIDADES.map((c) => (
+            <label key={c}>
+              <input type="radio" name="teatro-fiesta" value={c} checked={calidad === c}
+                     onChange={() => eligeCalidad(c)} />
+              <span>{p.calidades[c]}</span>
+            </label>
+          ))}
+          <p className="fiesta-nota" role="status">
+            {p.notas[calidad]}
+            {pausa ? `${p.entreFrases}${p.enPausa}` : ""}
+          </p>
+        </fieldset>
+      </div>
     </section>
   );
 }

@@ -54,4 +54,4 @@ Postura de Juan: cada quien publica en su nombre; el sitio se deslinda en los t�
 
 ## 5. Transparencia del voto
 
-Cada barra del ranking se parte en **votos de cariño** (gratis, liso) y **empujones comprados** (pagados, rayado), y el globo cuenta los fans. Debajo, una línea dice si con puro cariño ganaría otro candidato. Se etiqueta el tipo de voto, nunca a la persona.
+El orden sale solo de los votos gratis, uno por fan, y la gráfica enseña solo esos. Los Empujones van en **su propia tabla, al lado del ranking**, sin lugares ni medallas y en el orden del ranking, no por cuántos tiene cada quien (decidido el 27 de diciembre de 2026; antes la barra los sumaba, rayados). La tabla solo sale si el tema tiene alguno. Se etiqueta el tipo de voto, nunca a la persona.

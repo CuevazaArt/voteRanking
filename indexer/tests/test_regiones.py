@@ -171,10 +171,10 @@ def test_the_group_sums_its_siblings_vote_by_vote(pool, store):
     assert all(ok for ok, _, _ in verdicts(pool).values())
     # Un voto gratis por región (ana tiene dos) y todos suman en el que agrupa.
     assert table(store, "fruits", "mejor-fruta-ja") == [("mango", 2), ("strawberry", 0)]
-    assert table(store, "fruits", "mejor-fruta-es") == [("strawberry", 2), ("mango", 1)]
+    assert table(store, "fruits", "mejor-fruta-es") == [("strawberry", 1), ("mango", 1)]
     rows = store.ranking("mejor-fruta")
     assert [(r["position"], r["candidate"], r["votes"], r["free_votes"], r["paid_votes"]) for r in rows] == [
-        (1, "mango", 3, 3, 0), (2, "strawberry", 2, 1, 1)]
+        (1, "mango", 3, 3, 0), (2, "strawberry", 1, 1, 1)]
     # De qué región viene cada voto, y los fans se cuentan una sola vez.
     assert rows[0]["regions"] == [
         {"region": "region-es", "topic": "mejor-fruta-es", "votes": 1},
@@ -185,9 +185,9 @@ def test_the_group_sums_its_siblings_vote_by_vote(pool, store):
     # De siempre: lo mismo mientras solo hay una temporada.
     alltime = store.ranking("mejor-fruta", view="alltime")
     assert [(r["position"], r["candidate"], r["votes"], r["fans"]) for r in alltime] == [
-        (1, "mango", 3, 2), (2, "strawberry", 2, 1)]
+        (1, "mango", 3, 2), (2, "strawberry", 1, 1)]
     assert alltime[1]["regions"] == [
-        {"region": "region-es", "topic": "mejor-fruta-es", "votes": 2},
+        {"region": "region-es", "topic": "mejor-fruta-es", "votes": 1},
         {"region": "region-ja", "topic": "mejor-fruta-ja", "votes": 0}]
 
 
@@ -247,8 +247,8 @@ def test_an_archived_sibling_leaves_today_but_stays_in_history(pool, store):
     votes_in_both_regions(store)
     with pool.connection() as conn:
         catalog.archive_topic(conn, siblings["ja"], at="2026-06-03T00:00:00Z")
-    assert table(store, "fruits", "mejor-fruta") == [("strawberry", 2), ("mango", 1)]
-    assert table(store, "fruits", "mejor-fruta", view="alltime") == [("mango", 3), ("strawberry", 2)]
+    assert table(store, "fruits", "mejor-fruta") == [("strawberry", 1), ("mango", 1)]
+    assert table(store, "fruits", "mejor-fruta", view="alltime") == [("mango", 3), ("strawberry", 1)]
     info = store.topic_info("mejor-fruta")
     assert [r["topic"] for r in info["regions"]] == ["mejor-fruta-es"]
     assert info["is_group"], "sigue siendo el que agrupa aunque le quede un hermano"
@@ -264,8 +264,8 @@ def test_lists_know_the_group_and_its_sum(pool, store):
     assert not api.get("/topics/mejor-fruta-ja/info").json()["is_group"]
     listed = {r["topic"]: r for r in api.get("/topics").json()}
     assert (listed["mejor-fruta"]["is_group"], listed["mejor-fruta"]["votes"],
-            listed["mejor-fruta"]["alltime_votes"]) == (True, 5, 5)
-    assert (listed["mejor-fruta-es"]["is_group"], listed["mejor-fruta-es"]["votes"]) == (False, 3)
+            listed["mejor-fruta"]["alltime_votes"]) == (True, 4, 4)
+    assert (listed["mejor-fruta-es"]["is_group"], listed["mejor-fruta-es"]["votes"]) == (False, 2)
     assert listed["mejor-fruta-ja"]["votes"] == 2
     # El buscador un hermano dice su dimensión o su región es cada hermano, y encuentra por el nombre de la región.
     found = {r["topic"]: r for r in api.get("/search", params={"v": "2", "q": "mejor fruta"}).json()["topics"]}

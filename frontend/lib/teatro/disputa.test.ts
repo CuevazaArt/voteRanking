@@ -1,25 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { History, RankingRow, Trend } from "../types.ts";
+import type { History, RankingRow } from "../types.ts";
 import {
-  armaDisputa, contiendaTranquila, CRITERIO_DE_FIESTA, cierreDe, cortes, disputaDeEjemplo, disputaDeMuestra, EJEMPLO_DE_PORTADA,
-  estadoDe, preferida,
-  resumenDe, serieDiaria,
+  armaDisputa, contiendaEn, CRITERIO_DE_DUELO, cierreDe, cortes, disputaDeMuestra, escenaDe, resumenDe, serieDiaria, vecesQueSeRebasaron, VISTAS_DE_PRUEBA,
   type CandidatoEnEscena, type Contienda,
 } from "./disputa.ts";
 import Teatro from "./escenario.ts";
+import Desfile from "./desfile.ts";
+import { EN } from "../i18n/en.ts";
 
 const DIA = 86400;
 // Martes 15 de diciembre de 2026, 18:00 UTC.
 const AHORA = Date.UTC(2026, 11, 15, 18) / 1000;
 const PALETA = ["#ff5fa8", "#ffb52e", "#bde84a", "#5fb4ff"] as const;
 
-const tendencia = (topic: string, podio: [string, number][], extra: Partial<Trend> = {}): Trend => ({
-  galaxy: "flavors", topic, title: topic, season: 1, recent_votes: 10, recent_fans: 5,
-  last_vote: AHORA, votes: 100,
-  podium: podio.map(([candidate, votes], i) => ({ candidate, votes, position: i + 1 })),
-  mover: null, ...extra,
-});
+const TEMA = { galaxy: "flavors", galaxy_name: "Flavors", topic: "antojitos", title: "Which one?" };
 
 const fila = (candidate: string, votes: number, name?: string): RankingRow =>
   ({ position: 0, candidate, name, votes, fans: 1, first_vote: votes ? AHORA : null });
@@ -27,21 +22,6 @@ const fila = (candidate: string, votes: number, name?: string): RankingRow =>
 const candidato = (id: string, serie: number[]): CandidatoEnEscena => ({ id, nombre: id, color: "#ffb52e", serie });
 const contienda = (...candidatos: CandidatoEnEscena[]): Contienda =>
   ({ galaxia: "Sabores", topic: "Antojitos", cierre: "2026-12-15", candidatos });
-
-test("preferida: gana la más cerrada con movimiento, y sin dos con votos no hay ninguna", () => {
-  const lejos = tendencia("lejos", [["a", 100], ["b", 20]], { recent_votes: 40 });
-  const cerca = tendencia("cerca", [["c", 100], ["d", 98]], { recent_votes: 40 });
-  const solo = tendencia("solo", [["e", 50]]);
-  assert.equal(preferida([lejos, cerca, solo])?.topic, "cerca");
-  assert.equal(preferida([solo, tendencia("zero", [["f", 3], ["g", 0]])]), null);
-  assert.equal(preferida([]), null);
-});
-
-test("preferida: un cambio de líder en las últimas horas pesa", () => {
-  const quieta = tendencia("quieta", [["a", 100], ["b", 95]], { recent_votes: 30 });
-  const movida = tendencia("movida", [["c", 100], ["d", 95]], { recent_votes: 30, leader_changed: true });
-  assert.equal(preferida([quieta, movida])?.topic, "movida");
-});
 
 test("cortes: inicio del periodo, cierre de cada día a medianoche UTC y ahora", () => {
   const c = cortes(AHORA, 7);
@@ -77,38 +57,58 @@ test("resumenDe da lo mismo que el resumen del escenario", () => {
   assert.equal(mio.votosDelPeriodo, suyo.votosDelPeriodo);
 });
 
-test("estadoDe: la muestra (5 votos de diferencia y cambios cada día) es fiesta", () => {
-  assert.equal(estadoDe(resumenDe(Teatro.CONTIENDA as Contienda)), "fiesta");
+/** Un lienzo de mentira: anota los textos que se le piden y no dibuja nada. */
+function lienzo() {
+  const llamadas: string[] = [];
+  const textos: [string, number][] = [];
+  const ctx = new Proxy({} as Record<string, unknown>, {
+    get(objeto, nombre: string) {
+      if (nombre in objeto) return objeto[nombre];
+      if (nombre === "measureText") return (s: string) => ({ width: 6 * s.length });
+      if (nombre.startsWith("create")) return () => ({ addColorStop() {} });
+      return (...args: unknown[]) => { llamadas.push(nombre); if (nombre === "fillText") textos.push([String(args[0]), Number(objeto.globalAlpha ?? 1)]); return args; };
+    },
+    set(objeto, nombre: string, valor) { objeto[nombre] = valor; return true; },
+  });
+  return { ctx, llamadas, textos };
+}
+const rotulosDe = (c: Contienda) => Teatro.rotulosDe(c, { localidad: "en-US", lienzo: { ...EN.teatro.lienzo, votos: EN.comun.votos } });
+
+test("escenaDe: la muestra (5 votos de diferencia y cambios cada día) es duelo", () => {
+  assert.equal(escenaDe(resumenDe(Teatro.CONTIENDA as Contienda), 1), "duelo");
 });
 
-test("estadoDe: sin movimiento en el periodo es calma aunque vayan empatados", () => {
+test("escenaDe: sin movimiento en el periodo no hay duelo que contar, aunque vayan casi empatados", () => {
   const quietos = contienda(candidato("a", [50, 50, 50, 50, 50, 50, 50, 51]), candidato("b", [50, 50, 50, 50, 50, 50, 50, 50]));
-  assert.equal(estadoDe(resumenDe(quietos)), "calma");
+  assert.equal(escenaDe(resumenDe(quietos), 1), "desfile");
 });
 
-test("estadoDe: con movimiento, un margen chico es fiesta y uno grande es calma", () => {
+test("escenaDe: con movimiento, un margen chico es duelo y uno grande es desfile", () => {
   const cerca = contienda(candidato("a", [0, 2, 4, 6, 8, 10, 12, 14]), candidato("b", [0, 2, 4, 6, 8, 10, 11, 12]));
-  assert.equal(estadoDe(resumenDe(cerca)), "fiesta");
+  assert.equal(escenaDe(resumenDe(cerca), 1), "duelo");
+  assert.equal(escenaDe(resumenDe(cerca), 1, { ...CRITERIO_DE_DUELO, votosMinimos: 1000 }), "desfile");
   const lejos = contienda(candidato("a", [0, 10, 20, 30, 40, 50, 60, 70]), candidato("b", [0, 1, 2, 3, 4, 5, 6, 7]));
-  assert.equal(estadoDe(resumenDe(lejos)), "calma");
+  assert.equal(escenaDe(resumenDe(lejos), 1), "desfile");
 });
 
-test("estadoDe: si cambió el líder, alcanza un margen algo mayor", () => {
+test("escenaDe: si cambió el líder, alcanza un margen algo mayor", () => {
   // 100 contra 91: 9 votos, más que el 5 % pero dentro del 12 %.
   const sinCambio = contienda(candidato("a", [80, 82, 84, 86, 88, 92, 96, 100]), candidato("b", [70, 72, 74, 78, 80, 84, 88, 91]));
-  assert.equal(estadoDe(resumenDe(sinCambio)), "calma");
+  assert.equal(escenaDe(resumenDe(sinCambio), 1), "desfile");
   const conCambio = contienda(candidato("a", [80, 82, 84, 86, 88, 92, 96, 100]), candidato("b", [85, 86, 87, 88, 89, 90, 90, 91]));
   assert.equal(resumenDe(conCambio).cambios, 1);
-  assert.equal(estadoDe(resumenDe(conCambio)), "fiesta");
+  assert.equal(escenaDe(resumenDe(conCambio), 1), "duelo");
 });
 
-test("estadoDe obedece al criterio que se le pase", () => {
-  const cerca = contienda(candidato("a", [0, 2, 4, 6, 8, 10, 12, 14]), candidato("b", [0, 2, 4, 6, 8, 10, 11, 12]));
-  assert.equal(estadoDe(resumenDe(cerca), { ...CRITERIO_DE_FIESTA, votosMinimos: 1000 }), "calma");
+test("escenaDe: dos empatados son duelo; tres o más, o un rival sin votos, desfile", () => {
+  const dos = contienda(candidato("a", [0, 0, 0, 0, 0, 1, 1, 1]), candidato("b", [0, 0, 0, 0, 0, 0, 1, 1]));
+  assert.equal(escenaDe(resumenDe(dos), 2), "duelo");
+  assert.equal(escenaDe(resumenDe(dos), 3), "desfile");
+  const solo = contienda(candidato("a", [0, 0, 0, 0, 0, 0, 1, 2]), candidato("b", [0, 0, 0, 0, 0, 0, 0, 0]));
+  assert.equal(escenaDe(resumenDe(solo), 1), "desfile");
 });
 
-test("armaDisputa: arma la escena con nombres, colores distintos arriba y la serie de 8 puntos", () => {
-  const trend = tendencia("antojitos", [["tamal", 30], ["elote", 28]]);
+test("armaDisputa: arma el duelo con nombres, colores distintos arriba y la serie de 8 puntos", () => {
   const filas = [fila("elote", 28, "Elote"), fila("tamal", 30, "Tamal"), fila("churro", 2), fila("nadie", 0)];
   const hoy = Date.UTC(2026, 11, 15) / 1000;
   const history: History = {
@@ -119,82 +119,132 @@ test("armaDisputa: arma la escena con nombres, colores distintos arriba y la ser
       { at: hoy - 1 * DIA, candidate: "churro", position: 3, votes: 2 },
     ],
   };
-  const d = armaDisputa({ trend, filas, history }, AHORA, () => PALETA[0], PALETA);
+  const d = armaDisputa({ tema: TEMA, filas, history }, AHORA, () => PALETA[0], PALETA);
   assert.ok(d);
+  assert.equal(d.escena, "duelo");
   assert.equal(d.galaxy, "flavors");
   assert.equal(d.topic, "antojitos");
+  assert.equal(d.contienda.topic, "Which one?");
   assert.deepEqual(d.contienda.candidatos.map((c) => c.id), ["tamal", "elote", "churro"]);
   assert.equal(d.lider.nombre, "Tamal");
   assert.equal(d.retador.nombre, "Elote");
+  assert.deepEqual(d.cima, [{ id: "tamal", nombre: "Tamal" }]);
   assert.equal(d.margen, 2);
+  assert.equal(d.votos, 60);
   assert.equal(d.contienda.candidatos[0].serie.length, 8);
   assert.notEqual(d.contienda.candidatos[0].color, d.contienda.candidatos[1].color);
   assert.equal(d.contienda.cierre, "2026-12-15");
-  assert.equal(d.estado, "fiesta");
+  assert.deepEqual(d.tabla.map((p) => [p.id, p.votos]), [["tamal", 30], ["elote", 28], ["churro", 2], ["nadie", 0]], "la cinta lleva a todos, también sin votos");
 });
 
-test("armaDisputa: con menos de dos candidatos con votos no hay disputa", () => {
-  const trend = tendencia("solo", [["a", 3]]);
-  assert.equal(armaDisputa({ trend, filas: [fila("a", 3), fila("b", 0)], history: { season: 1, changes: [] } }, AHORA, () => "#ffb52e", PALETA), null);
+const HISTORIA = (...votos: [string, number][]): History =>
+  ({ season: 1, changes: votos.map(([candidate, votes], i) => ({ at: AHORA - (i + 1) * 3600, candidate, position: 1, votes })) });
+const arma = (votos: [string, number][], history: History | null) =>
+  armaDisputa({ tema: TEMA, filas: votos.map(([id, v]) => fila(id, v)), history }, AHORA, () => PALETA[0], PALETA);
+
+test("armaDisputa: con 0, 1 y 2 votos siempre hay función, y la cima dice la verdad", () => {
+  const cero = arma([["a", 0], ["b", 0], ["c", 0]], null)!;
+  assert.equal(cero.escena, "desfile");
+  assert.deepEqual([cero.cima, cero.votosDeLaCima, cero.votos], [[], 0, 0]);
+  assert.equal(cero.contienda.candidatos.length, 3, "salen todos");
+  const uno = arma([["a", 0], ["b", 1], ["c", 0]], null)!;
+  assert.equal(uno.escena, "desfile");
+  assert.deepEqual([uno.cima.map((q) => q.id), uno.votosDeLaCima, uno.votos], [["b"], 1, 1]);
+  const empate = arma([["a", 1], ["b", 1], ["c", 0]], HISTORIA(["a", 1], ["b", 1]))!;
+  assert.equal(empate.escena, "duelo");
+  assert.deepEqual([empate.cima.length, empate.margen], [2, 0]);
+  const tres = arma([["a", 1], ["b", 1], ["c", 1]], HISTORIA(["a", 1], ["b", 1], ["c", 1]))!;
+  assert.equal(tres.escena, "desfile");
+  assert.equal(tres.cima.length, 3);
 });
 
-test("el escenario dibuja una disputa armada sin romperse, en las tres calidades", () => {
-  const trend = tendencia("antojitos", [["tamal", 30], ["elote", 28]]);
-  const d = armaDisputa({ trend, filas: [fila("tamal", 30), fila("elote", 28)], history: { season: 1, changes: [] } }, AHORA, () => "#ffb52e", PALETA);
-  assert.ok(d);
-  const llamadas: string[] = [];
-  // Un lienzo de mentira: anota lo que se le pide y no dibuja nada.
-  const ctx = new Proxy({} as Record<string, unknown>, {
-    get(objeto, nombre: string) {
-      if (nombre in objeto) return objeto[nombre];
-      if (nombre === "measureText") return () => ({ width: 10 });
-      if (nombre.startsWith("create")) return () => ({ addColorStop() {} });
-      return (...args: unknown[]) => { llamadas.push(nombre); return args; };
-    },
-    set(objeto, nombre: string, valor) { objeto[nombre] = valor; return true; },
-  });
-  const rotulos = Teatro.rotulosDe(d.contienda, { localidad: "en-US", lienzo: { hoy: "Today", hace: (n: number) => `${n} days ago` } });
-  assert.equal(rotulos.dias.length, 8);
-  for (const calidad of ["completa", "ligera", "quieta"]) {
-    const plan = Teatro.plan(calidad, d.contienda);
-    for (const t of [0, 2, 5, 7.3, plan.fin]) Teatro.dibuja(ctx, t, 800, 300, { calidad, contienda: d.contienda, rotulos });
+test("se cuentan los rebases del mismo día, que la serie por días no ve", () => {
+  const t = AHORA - 3 * DIA;
+  const cambios: [number, string, number][] = [[-3 * DIA, "a", 1], [0, "b", 1], [600, "b", 2], [1200, "a", 2], [1800, "a", 3]];
+  const history: History = { season: 1, changes: cambios.map(([s, candidate, votes]) => ({ at: t + s, candidate, position: 1, votes })) };
+  assert.equal(vecesQueSeRebasaron(history, "a", "b", AHORA - 6 * DIA), 2, "b lo rebasó y a volvió a pasar");
+  assert.equal(vecesQueSeRebasaron(history, "a", "b", AHORA - DIA), 0, "fuera del periodo no cuentan");
+  const d = arma([["a", 3], ["b", 2], ["c", 0]], history)!;
+  assert.equal(d.escena, "duelo");
+  assert.equal(d.cambios, 2, "la frase no puede decir que el primer lugar no cambió de manos");
+});
+
+test("armaDisputa: sin historia no se inventa cómo iban: sale el desfile con los votos de hoy", () => {
+  const d = arma([["a", 7], ["b", 6]], null)!;
+  assert.equal(d.escena, "desfile");
+  assert.equal(d.cambios, 0);
+  assert.deepEqual(d.contienda.candidatos.map((c) => c.serie.at(-1)), [7, 6]);
+});
+
+test("armaDisputa: con un solo candidato no hay nada que contar, y con muchos el desfile tiene tope", () => {
+  assert.equal(arma([["a", 3]], null), null);
+  const muchos = arma(Array.from({ length: 60 }, (_, i): [string, number] => [`c${i}`, i === 40 ? 2 : 0]), null)!;
+  assert.equal(muchos.contienda.candidatos.length, CRITERIO_DE_DUELO.enDesfile);
+  assert.equal(muchos.contienda.candidatos[0].id, "c40", "quien va arriba nunca se queda fuera");
+  assert.equal(muchos.tabla.length, 60);
+});
+
+test("la página de prueba: cada vista enseña lo que dice", () => {
+  const de = Object.fromEntries(VISTAS_DE_PRUEBA.map((v) => [v, disputaDeMuestra(contiendaEn(v, Teatro.CONTIENDA as Contienda))]));
+  assert.deepEqual(VISTAS_DE_PRUEBA.map((v) => [v, de[v].escena, de[v].cima.length, de[v].votos > 3]), [
+    ["close", "duelo", 1, true], ["calm", "desfile", 1, true], ["none", "desfile", 0, false], ["one", "desfile", 1, false], ["tie", "duelo", 2, false],
+  ]);
+  assert.equal(de.one.votos, 1);
+  assert.equal(de.calm.lider.id, de.close.lider.id);
+});
+
+test("las dos escenas se dibujan sin romperse en las tres calidades y con cualquier número de candidatos", () => {
+  const casos = [
+    ...VISTAS_DE_PRUEBA.map((v) => disputaDeMuestra(contiendaEn(v, Teatro.CONTIENDA as Contienda))),
+    arma(Array.from({ length: 24 }, (_, i): [string, number] => [`candidate ${i}`, 0]), null)!,
+    arma([["a", 0], ["b", 0]], null)!,
+  ];
+  for (const d of casos) {
+    const E = d.escena === "duelo" ? Teatro : Desfile;
+    const rotulos = rotulosDe(d.contienda);
+    assert.equal(rotulos.dias.length, 8);
+    for (const calidad of ["completa", "ligera", "quieta"]) {
+      const plan = E.plan(calidad === "quieta" ? "completa" : calidad, d.contienda);
+      const l = lienzo();
+      for (const t of [0, 2, 5, 7.3, plan.fin]) for (const [w, h] of [[800, 300], [340, 420]]) E.dibuja(l.ctx, t, w, h, { calidad, contienda: d.contienda, rotulos, plan });
+      assert.ok(l.llamadas.includes("fillRect"));
+    }
   }
-  assert.ok(llamadas.includes("fillRect"));
 });
 
-test("la página de prueba: la contienda de muestra hace fiesta y su versión tranquila no", () => {
-  const fiesta = disputaDeMuestra(Teatro.CONTIENDA);
-  assert.equal(fiesta.estado, "fiesta");
-  assert.equal(fiesta.contienda.candidatos.length, 5);
-  const calma = disputaDeMuestra(contiendaTranquila(Teatro.CONTIENDA));
-  assert.equal(calma.estado, "calma");
-  assert.equal(calma.cambios, 0);
-  assert.equal(calma.lider.id, fiesta.lider.id);
+test("el desfile nombra a todos por orden de nombre, y no dice quién gana hasta el final", () => {
+  const d = arma([["zinc", 1], ["cobre", 0], ["oro", 0]], null)!;
+  assert.deepEqual(Desfile.enOrden(d.contienda).map((c: CandidatoEnEscena) => c.id), ["cobre", "oro", "zinc"]);
+  assert.deepEqual(Desfile.deLaCima(d.contienda).map((c: CandidatoEnEscena) => c.id), ["zinc"]);
+  const rotulos = rotulosDe(d.contienda);
+  const plan = Desfile.plan("completa", d.contienda);
+  const vistos = (t: number) => { const l = lienzo(); Desfile.dibuja(l.ctx, t, 1100, 440, { calidad: "completa", contienda: d.contienda, rotulos, plan }); return l.textos.filter(([, a]) => a > 0).map(([s]) => s); };
+  const votos = EN.comun.votos(1);
+  for (let t = 0; t < plan.climax[0]; t += 0.25) assert.ok(!vistos(t).includes(votos), `a los ${t} s ya se veía`);
+  assert.ok(vistos(plan.fin).includes(votos), "al final, sus votos de verdad");
 });
 
-test("la disputa de ejemplo de la portada: dos rivales a muy pocos votos y el tercero un poco más lejos", () => {
-  const d = disputaDeEjemplo({ cierre: "2026-12-18" });
-  assert.equal(d.ejemplo, true);
-  assert.equal(d.estado, "fiesta");
-  assert.equal(d.lider.id, "coffee");
-  assert.equal(d.retador.id, "tea");
-  assert.ok(d.margen > 0 && d.margen <= 5, `margen ${d.margen}`);
-  assert.ok(d.cambios >= 3, `cambios ${d.cambios}`);
-  const finales = d.contienda.candidatos.map((c) => c.serie[c.serie.length - 1]).sort((a, b) => b - a);
-  const distanciaAlTercero = finales[1] - finales[2];
-  assert.ok(distanciaAlTercero > 10 * d.margen && distanciaAlTercero < 0.15 * finales[0], `tercero a ${distanciaAlTercero}`);
-  assert.equal(d.galaxy, "dev-craft");
-  assert.equal(d.topic, "programmers-drink");
-  for (const c of d.contienda.candidatos) assert.equal(c.serie.length, CRITERIO_DE_FIESTA.dias + 1);
+test("con 0 votos el desfile acaba con la corona libre y sin votos de nadie", () => {
+  const d = arma([["a", 0], ["b", 0], ["c", 0]], null)!;
+  assert.deepEqual(Desfile.deLaCima(d.contienda), []);
+  const l = lienzo();
+  const plan = Desfile.plan("completa", d.contienda);
+  Desfile.dibuja(l.ctx, plan.fin, 1100, 440, { calidad: "completa", contienda: d.contienda, rotulos: rotulosDe(d.contienda), plan });
+  assert.ok(l.textos.some(([s]) => s === EN.teatro.lienzo.libre));
+  assert.ok(!l.textos.some(([s]) => /\d/.test(s)), "ningún número");
 });
 
-test("la disputa de ejemplo toma el título y los nombres del idioma de la página", () => {
-  const d = disputaDeEjemplo({ cierre: "2026-12-18", titulo: "¿Cuál es la bebida oficial?", nombres: new Map([["coffee", "Café"], ["tea", "Té"]]) });
-  assert.equal(d.contienda.topic, "¿Cuál es la bebida oficial?");
-  assert.equal(d.lider.nombre, "Café");
-  assert.equal(d.retador.nombre, "Té");
-  assert.equal(d.contienda.candidatos[2].nombre, "Hot chocolate");
-  assert.equal(EJEMPLO_DE_PORTADA.candidatos[0].nombre, "Coffee");
+test("la partitura del desfile sigue al dibujo: una nota por cada quien, y la corona cae antes del reventón", () => {
+  for (const n of [2, 7, 18, 24]) for (const calidad of ["completa", "ligera"]) {
+    const c = contienda(...Array.from({ length: n }, (_, i) => candidato(`c${i}`, [0, 0])));
+    const plan = Desfile.plan(calidad, c);
+    assert.equal(plan.golpes.length, n);
+    assert.ok(plan.cae.at(-1)! < plan.climax[0]);
+    assert.ok(plan.fin <= (calidad === "completa" ? 13.6 : 5.5), `${n} ${calidad}: ${plan.fin}`);
+    const notas = Desfile.partitura(plan);
+    for (const g of plan.golpes) assert.ok(notas.some((x: { at: number }) => x.at === g));
+    assert.ok(notas.every((x: { at: number; gain: number }, i: number) => x.gain > 0 && (i === 0 || x.at >= notas[i - 1].at)));
+  }
 });
 
 test("la fiesta mediana (Sale la marimba) se dibuja sin romperse y sus notas suenan con el teatro", async () => {
@@ -224,27 +274,4 @@ test("la fiesta mediana (Sale la marimba) se dibuja sin romperse y sus notas sue
   const notas = Marimba.notasDeTeatro(f.P, 10);
   assert.ok(notas.length > 40);
   assert.ok(notas.every((n) => n.at >= 10 && n.gain > 0 && n.length > 0 && ["marimba", "palma", "sonaja"].includes(n.voice)));
-});
-
-test("el escenario dibuja la disputa de ejemplo con los emblemas de café y té", () => {
-  const d = disputaDeEjemplo({ cierre: "2026-12-18" });
-  assert.notEqual(Teatro.emblemaDe(d.contienda.candidatos[0]), Teatro.emblemaDe(d.contienda.candidatos[1]));
-  const ctx = new Proxy({} as Record<string, unknown>, {
-    get(objeto, nombre: string) {
-      if (nombre in objeto) return objeto[nombre];
-      if (nombre === "measureText") return () => ({ width: 10 });
-      if (nombre.startsWith("create")) return () => ({ addColorStop() {} });
-      return () => undefined;
-    },
-    set(objeto, nombre: string, valor) { objeto[nombre] = valor; return true; },
-  });
-  const plan = Teatro.plan("completa", d.contienda);
-  for (const t of [0, 2, 5, 7.3, plan.fin]) Teatro.dibuja(ctx, t, 1000, 520, { calidad: "completa", contienda: d.contienda, plan });
-});
-
-test("la tabla para la cinta: todos los del tema, del primero al último, también sin votos", () => {
-  const e = disputaDeEjemplo({ cierre: "2026-12-23", nombres: new Map([["tea", "Té"]]) });
-  assert.deepEqual(e.tabla.map((p) => [p.id, p.votos]), [["coffee", 1583], ["tea", 1579], ["hot-chocolate", 1448], ["mate", 850], ["water", 569]]);
-  assert.equal(e.tabla[1].nombre, "Té");
-  assert.equal(e.tabla[0].votos - e.tabla[1].votos, e.margen, "la cinta y el escenario cuentan lo mismo");
 });

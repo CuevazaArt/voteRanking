@@ -168,7 +168,7 @@ class Missions:
     # ---- Leer ----
 
     def _read_votes(self, conn: Connection, address: str, now: datetime) -> _Votes:
-        """Cada voto que contó, también los pagados: los sellos dicen cuántos dio."""
+        """Cada voto que contó, también los pagados. Las piezas y los sellos solo usan los gratis."""
         rows = conn.execute(
             "SELECT v.cast_at, v.kind, v.season_id, v.candidate_id, v.topic_id, "
             "       v.replaced_at IS NULL OR v.replaced_at > %(now)s AS in_force, "
@@ -600,6 +600,8 @@ class Missions:
         """Un sello por ranking donde votó, con su favorito de la última vez."""
         out: dict[int, dict] = {}
         for v in found.votes:
+            if v["kind"] != "free":
+                continue  # Un Boost no es un voto ni cambia de favorito.
             stamp = out.setdefault(v["topic_id"], {"first_vote": _iso(v["cast_at"]), "votes": 0})
             if v["in_force"]:
                 stamp["votes"] += 1
@@ -614,7 +616,7 @@ class Missions:
         nuevo va en su temporada 1 cuando los demás van en la 3."""
         closed: dict[datetime, list[dict]] = {}
         for v in found.votes:
-            if v["ends_at"] is not None and v["ends_at"] <= now and v["in_force"]:
+            if v["kind"] == "free" and v["ends_at"] is not None and v["ends_at"] <= now and v["in_force"]:
                 closed.setdefault(v["ends_at"], []).append(v)
         out = {}
         for ends_at, votes in closed.items():

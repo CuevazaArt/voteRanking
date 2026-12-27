@@ -311,7 +311,9 @@ function Ranking({ r, movidos, cadena, conArte, semana, alSeguir }: {
             <span className="my-img"><PostuladoImagen slug={c.candidate} size={48} /></span>
             <span className="my-name">
               {nombreDe(c.candidate)}
-              <span className="arena-mine">{c.gratis && c.mios === 1 ? mesa.tuVotoGratis : mesa.votosTuyos(c.mios)}</span>
+              <span className="arena-mine">
+                {[c.gratis && mesa.tuVotoGratis, c.empujones > 0 && mesa.empujonesTuyos(c.empujones)].filter(Boolean).join(todos.comun.punto)}
+              </span>
             </span>
             <span className="my-place">{c.empatado ? t.empatado(c.lugar, c.total) : t.candidato(c.lugar, c.total)}</span>
             {c.rivalidad && (

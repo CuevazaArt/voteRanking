@@ -64,7 +64,7 @@ Palabras de Juan (24 de diciembre de 2026, después de votar varias veces desde 
 - **Lo ya visto se queda** ("Lo ganado nunca se quita"): quien iba adelantado con la cuenta de antes conserva sus formas, y la pieza espera sin cambiar hasta que sus pasos alcanzan lo que pide la siguiente. Una prueba lo cuida con una cuenta como la de Juan (`test_the_new_count_takes_nothing_from_who_already_voted`).
 - **Cuánto tarda.** Quien sigue tres temas por semana termina Evolucionar en 14 semanas; antes, con ocho temas al frente, eran 66. Es una cuenta, no una medición.
 
-**De qué orden salen Escalar y Reparar.** Leen el lugar de cada candidato en `position_history`, el mismo orden que enseña el sitio. Juan decidió que el orden oficial salga solo de los votos gratis; cuando ese cambio entre, estas dos piezas leen el orden nuevo.
+**De qué orden salen Escalar y Reparar.** Leen el lugar de cada candidato en `position_history`, el mismo orden que enseña el sitio. Es el orden oficial, que sale solo de los votos gratis (migración 0120): un Boost no hace subir a nadie (`test_a_boost_lifts_nobody`).
 
 ## La prueba de lectura
 

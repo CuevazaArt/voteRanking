@@ -73,6 +73,7 @@ Se construye sobre el **XRP Ledger** para impulsar el uso de su ecosistema. [Dec
   - Actualización (19 de diciembre de 2026, revisión de ataques): Juan aprobó el **freno por candidato** (el precio sube también con los votos pagados que el candidato ya tiene, de cualquier wallet) y la línea pública: prohibido fingir ser muchos (granjas, bots, cuentas falsas), permitido gastar mucho desde la propia wallet a precio creciente. Pena: una advertencia y luego expulsión con lista negra. Ver DATOS_EN_RED.md y SANCIONES.md.
 - **El voto gratis es movible.** [Decidido el 13 de diciembre de 2026] Es como una ficha que el fan puede cambiar de candidato. Al moverlo, el candidato anterior baja exactamente lo que valía ese voto y el nuevo sube lo mismo. En XRPL un voto nunca se borra: moverlo es un voto nuevo que el conteo toma como el vigente, y el anterior queda en la historia. Entre un cambio y otro hay un **tiempo de espera** para evitar abusos (duración [Abierto]).
 - **Los votos pagados (revotos) son fijos por temporada.** [Decidido el 13 de diciembre de 2026]
+- **El orden oficial sale solo de los votos gratis, uno por fan; los pagados van en una tabla al lado.** [Decidido el 27 de diciembre de 2026] Ver DATOS_EN_RED.md, 4.2.
 - **Dos vistas de cada ranking:** el **de hoy** (votos vigentes) y el **histórico de todos los tiempos**. [Decidido el 13 de diciembre de 2026]
 - Quién paga la comisión de red del voto gratis: [Abierto].
 - Duración de una temporada: [Abierto].

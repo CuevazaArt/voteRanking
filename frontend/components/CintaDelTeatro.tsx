@@ -178,7 +178,7 @@ export default function CintaDelTeatro({ disputa, entrada, conSonido, musica, en
     <div className="teatro-cuenta" data-tipo={lectura.tipo}>
       <p className="teatro-cuenta-frase">{frase(ver.orden, ver.slug)}</p>
       {consejo && <p className="teatro-cuenta-consejo">{consejo}</p>}
-      <p className="note">{disputa.ejemplo ? `${t.inventados}${todos.teatro.entreFrases}` : ""}{t.momento}</p>
+      <p className="note">{t.momento}</p>
     </div>
   );
 
@@ -289,13 +289,13 @@ function Rival({ vuelo, alLlegar }: { vuelo: Vuelo; alLlegar(slug: string): void
   );
 }
 
-/** Sin wallet, o con votos de ejemplo: su voto está por darse. */
+/** Sin wallet: su voto está por darse. */
 const POR_DAR: MiVoto = { con: null, libre: true };
 
 /** Dónde está el voto de la persona en este ranking. Lo ve solo ella, como en TuLado.tsx. */
 function useMiVoto(disputa: Disputa): MiVoto | "nosesabe" {
   const { account, chain, connector, votesFrom } = useWallet();
-  const pregunta = Boolean(account) && !connector.practice && !disputa.ejemplo;
+  const pregunta = Boolean(account) && !connector.practice;
   const [mio, setMio] = useState<MiVoto | "nosesabe">("nosesabe");
   const conSesion = votesFrom === "sesion";
   useEffect(() => {

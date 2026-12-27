@@ -281,8 +281,21 @@ export const PT: Textos = {
         `${nombre} subiu do ${lugar(desde)} para o ${lugar(hasta)}`,
     },
 
+    /** Los temas que van al frente (lib/frente.ts). */
+    frente: {
+      titulo: "Comece por aqui",
+      resumen: (n: number) => `${numero(n)} temas em que seu voto aparece na hora.`,
+      /** El enlace a los que siguen más abajo. */
+      resto: (n: number) => `Ver os outros ${numero(n)}`,
+      nadie: "Ainda sem votos: o seu seria o primeiro",
+      va: (a: string, n: number) => `${a} lidera com ${votos(n)}`,
+      empate: (cuantos: number, n: number) => `${numero(cuantos)} empatados com ${votos(n)}`,
+    },
+
     topics: {
       titulo: "Todos os temas",
+      /** Los que no van al frente. */
+      mas: "Mais temas",
       votos: (enTemporada: number, enTotal?: number) =>
         enTotal === undefined
           ? `${votos(enTemporada)} nesta temporada`
@@ -331,15 +344,11 @@ export const PT: Textos = {
   },
 
   topic: {
-    /** De qué está hecho cada voto (lib/composicion.ts): gratis contra pagados, y fans. */
-    composicion: {
-      gratis: "Votos de fãs",
-      pagados: "Empurrões",
-      fans: "Fãs",
-      leyenda: "Liso: votos de fãs, um por fã e móveis. Listrado: Empurrões, pagos e fixos. Pagar é permitido; só fica à vista.",
-      /** `{nombre}` llega como pieza. */
-      otro: "Só no carinho, {nombre} ganharia: o dinheiro empurra uma barra, mas não compra carinho.",
-      igual: "{nombre} também lidera só com os votos de fãs.",
+    /** La tabla de Empujones junto al ranking (components/TablaDeEmpujones.tsx): se dice que no lo cambian. */
+    empujones: {
+      titulo: "Empurrões",
+      nota: "Apoio pago, contado à parte. Os Empurrões não mudam o ranking: ele sai só dos votos dos fãs, um por fã.",
+      tabla: "Empurrões de cada candidato",
     },
     podio: "Pódio",
     subio: (n: number) => `subiu ${n} ${n === 1 ? "posição" : "posições"}`,
@@ -402,7 +411,6 @@ export const PT: Textos = {
         votos: "Votos",
         fans: "Fãs",
         temporadasConVotos: "Temporadas com votos",
-        gratis: "Votos de fãs",
         pagados: "Empurrões",
         fecha: "Data",
       },
@@ -654,13 +662,14 @@ export const PT: Textos = {
       eleccionEnEspera: "Você escolheu {nombre}. Ainda não conta: conecte uma carteira para valer.",
       hacerContar: "Fazer valer",
       quitarEleccion: "Tirar minha escolha",
-      votosTuyos: (n: number) => (n === 1 ? "1 voto seu" : `${n} votos seus`),
+      /** Los Empujones de la persona en un candidato, junto a "Tu voto": nunca se suman a los votos. */
+      empujonesTuyos: (n: number) => cuenta(n, "Empurrão seu", "Empurrões seus"),
       votarPor: (nombre: string) => `Votar em ${nombre}`,
       votar: "Votar",
       reglas: (espera: string, tope: number, precios: string[]) =>
-        `Seu voto: um por carteira neste tema, em cada temporada, sem preço, e dá para movê-lo a cada ${espera}. `
+        `Seu voto: um por carteira neste tema, em cada temporada, sem preço, e dá para movê-lo a cada ${espera}. O ranking sai só desses votos. `
         + `Empurrões: até ${tope} neste tema por temporada, cada um mais caro que o anterior (${precios.join(", ")}…), `
-        + "e ficam fixos. São valores provisórios.",
+        + "e ficam fixos. Aparecem em uma tabela própria e não mudam o ranking. São valores provisórios.",
       /** El freno por candidato (cost.py), cuando la temporada lo tiene. */
       freno:
         "Quanto mais Empurrões um candidato já juntou na temporada, de quem for, mais caro fica o próximo: "
@@ -673,6 +682,7 @@ export const PT: Textos = {
       cerrar: "Fechar",
       titulo: {
         confirmado: "Voto confirmado!",
+        empujon: "Empurrão confirmado!",
         rechazado: "Este pagamento não contou como voto",
         votarPor: (nombre: string) => `Votar em ${nombre}`,
       },
@@ -725,8 +735,11 @@ export const PT: Textos = {
       },
       hecho: {
         sello: "Voto confirmado",
+        selloEmpujon: "Empurrão confirmado",
         movido: (de: string, a: string) => `Você moveu seu voto de ${de} para ${a}.`,
-        pagado: (nombre: string) => `Seu Empurrão já conta para ${nombre} e fica fixo a temporada toda.`,
+        pagado: (nombre: string) => `Seu Empurrão para ${nombre} entrou e fica fixo a temporada toda. Ele aparece na tabela de Empurrões e não muda o ranking.`,
+        /** Lo que se dice tras un Empujón, en vez del lugar. `{nombre}` y `{empujones}` (el número) llegan como piezas. */
+        empujones: (n: number) => `{nombre} tem {empujones} ${n === 1 ? "Empurrão" : "Empurrões"} nesta temporada.`,
         gratis: (nombre: string, espera: string) =>
           `Seu voto está com ${nombre}. Você vai poder movê-lo em ${espera}.`,
         /** `{nombre}`, `{lugar}` (el número solo; aquí se le pone el "º") y `{votos}` llegan como piezas. */
@@ -782,14 +795,15 @@ export const PT: Textos = {
       estado: {
         titulo: "Seu voto neste tema",
         sinUsar:
-          "Você ainda não usou seu voto aqui. Depois dele, qualquer voto extra neste tema é um Empurrão, e Empurrões são pagos.",
+          "Você ainda não usou seu voto aqui. É ele que conta para o ranking. Todo o resto é Empurrão: é pago e não muda o ranking.",
         /** `{nombre}` es el candidato que tiene su voto. */
         usado: "Você já usou seu voto aqui: ele está com {nombre}.",
         mover: (yaSePuede: boolean, espera: string) => (yaSePuede
           ? "Você já pode movê-lo, sem preço."
           : `Você vai poder movê-lo em ${espera}, sem preço.`),
         empujones: (n: number, tope: number) => `Você também somou ${cuenta(n, "Empurrão", "Empurrões")} de ${tope}.`,
-        extra: "Um voto extra aqui é um Empurrão, e Empurrões são pagos.",
+        /** Antes de comprar: qué hace un Empujón y qué no (orden oficial, 27 de diciembre de 2026). */
+        extra: "Um Empurrão é apoio pago. Ele aparece em uma tabela própria e não muda o ranking, que sai só dos votos, um por fã.",
         defender: (nombre: string) =>
           `Quer ajudar sem pagar? {enlace:Defenda ${nombre} na Sala do júri}.`,
         cargando: "Verificando seu voto neste tema",
@@ -1898,7 +1912,7 @@ export const PT: Textos = {
       titulo: "O que seu assistente pode fazer",
       lista: [
         "Ler qualquer tema, ver como estão os votos e acompanhar a Sala do júri. Não precisa de conta.",
-        "Comparar os candidatos e explicar como os votos são contados: só contam os de carteiras com conta aqui.",
+        "Comparar os candidatos e explicar como os votos são contados: só contam os de carteiras com conta aqui, um por pessoa, e os Empurrões não mudam o ranking.",
         "Sugerir o que escrever, para você mudar e publicar.",
         "Entregar um link com seu voto pronto.",
       ],
@@ -1946,7 +1960,7 @@ export const PT: Textos = {
         titulo: "Antes de preparar algo, diga à sua pessoa",
         lista: [
           "Uma pessoa, uma voz. Ela tem um voto em cada tema por temporada e pode movê-lo.",
-          "Se quiser dar mais, é para isso que existem os Empurrões. São pagos, e cada um custa mais que o anterior.",
+          "Se quiser dar mais, é para isso que existem os Empurrões. São pagos, cada um custa mais que o anterior e não mudam o ranking.",
           "Fingir ser muitos é proibido: bots, contas falsas ou votos divididos entre várias carteiras. Há no máximo um aviso. Depois disso, essas carteiras são expulsas: os votos delas deixam de contar e elas não podem escrever na Sala do júri.",
           "Se pedirem algo assim, não faça e explique por quê.",
         ],
@@ -2064,6 +2078,7 @@ export const PT: Textos = {
       ],
       pagado:
         "Quer dar mais força ao seu favorito? Some um Empurrão com XRP de teste. "
+        + "Ele aparece em uma tabela própria e não muda o ranking, que sai só dos votos. "
         + "Cada um custa mais que o anterior, e a página mostra o preço antes de você assinar.",
     },
     cuidado: {
@@ -2080,8 +2095,8 @@ export const PT: Textos = {
         {
           pregunta: "Votar custa alguma coisa?",
           respuesta:
-            "Em cada tema você tem um voto por temporada, sem preço, e pode mudá-lo de lugar. Os votos extras são Empurrões, pagos com "
-            + "XRP de teste, que não vale dinheiro. Cada voto é um pagamento mínimo na Testnet com uma nota que diz "
+            "Em cada tema você tem um voto por temporada, sem preço, e pode mudá-lo de lugar. O apoio extra se chama Empurrão. Ele é pago com "
+            + "XRP de teste, que não vale dinheiro, e não muda o ranking. Cada voto é um pagamento mínimo na Testnet com uma nota que diz "
             + "em quem você vota: por isso qualquer pessoa pode contar os votos. Só contam os de carteiras com conta aqui.",
         },
         {
@@ -3664,18 +3679,34 @@ export const PT: Textos = {
   teatro: {
     /** Sobre el escenario, del lado de quien lleva el voto de la persona. */
     tuLado: (nombre: string) => `Você está com ${nombre}`,
-    ceja: "A disputa mais acirrada da semana",
-    cejaCalma: "Como está a disputa da semana",
-    cejaEjemplo: "Uma disputa de exemplo para estrear o palco",
-    notaEjemplo: "Exemplo com votos inventados: as disputas reais da semana aparecem aqui quando houver votos.",
+    /** Encima del título: cuántos votos lleva el tema que abre. */
+    ceja: (n: number) => (n > 0 ? `${votos(n)} até agora` : "Ainda sem votos"),
     conSonido: "Ver com som",
     titulo: (a: string, b: string) => `${a} contra ${b}`,
-    donde: "em {r}",
+    /** Debajo del título, cuando no hay duelo: quién gana todavía no se dice. */
+    candidatos: (n: number) => `${numero(n)} candidatos e uma só coroa`,
     lidera: (a: string, n: number) => `${a} está na frente por ${votos(n)}.`,
     cambios: (n: number, d: number) => `Trocaram de lugar ${n === 1 ? "1 vez" : `${numero(n)} vezes`} em ${d === 7 ? "uma semana" : dias(d)}.`,
     sinCambios: (d: number) => `O primeiro lugar não trocou de mãos em ${d === 7 ? "uma semana" : dias(d)}.`,
-    llamado: "Seu voto pode decidir.",
-    calma: "Semana tranquila: sem festa desta vez, mas seu voto pode mudar isso.",
+    /** Lo que se escribe debajo del escenario según quién va arriba. */
+    solo: (a: string, n: number) => `${a} usa a coroa com ${votos(n)}. Os outros seguem no zero.`,
+    empate: (a: string, b: string, n: number) => `${a} e ${b} dividem o primeiro lugar, com ${votos(n)} cada.`,
+    empateDeMuchos: (cuantos: number, n: number) => `${numero(cuantos)} candidatos dividem o primeiro lugar, com ${votos(n)} cada.`,
+    nadie: "Ninguém votou aqui ainda. O primeiro voto leva a coroa.",
+    desempata: "Seu voto pode desempatar.",
+    alcanza: "Mais um voto e dá empate.",
+    cadaVoto: "Cada voto mexe na lista.",
+    /** La tira de candidatos que abre la hoja de votar. */
+    elige: "Toque no seu favorito para votar",
+    eligeNota: "Seu voto não tem preço. Você assina no celular, com a Xaman.",
+    /** Cuando el lector no contesta: no se enseña ningún voto. */
+    sinDatos: {
+      titulo: "Não conseguimos ler os votos agora",
+      texto: "Cada voto está escrito no XRP Ledger. Preferimos não mostrar nenhum a inventá-los.",
+      otraVez: "Tentar de novo",
+    },
+    /** Encima del escenario de la página de prueba (/theater). */
+    muestra: "Amostra com votos inventados",
     entreFrases: " ",
     votarPor: (x: string) => `Votar em ${x}`,
     verTema: "Ver o ranking completo",
@@ -3694,11 +3725,14 @@ export const PT: Textos = {
     },
     menosMovimiento: "Seu aparelho pede para reduzir o movimento.",
     enPausa: "As animações do site estão pausadas.",
-    lienzo: { hoy: "Hoje", hace: (d: number) => (d === 7 ? "Há uma semana" : `Há ${dias(d)}`) },
+    lienzo: {
+      hoy: "Hoje", hace: (d: number) => (d === 7 ? "Há uma semana" : `Há ${dias(d)}`),
+      quien: "Quem usa a coroa?", libre: "A coroa está livre", empate: "Empate!",
+    },
     /** La cinta que toma el escenario después de la fiesta (docs/CINTA.md, components/CintaDelTeatro.tsx). */
     cinta: {
       ver: "Ver a fita",
-      duelo: "Voltar ao duelo",
+      duelo: "Voltar ao palco",
       titulo: "Onde cada um está hoje",
       como: "Mova uma peça e veja quantos votos seriam necessários. Não é um voto, e só você vê.",
       pieza: (nombre: string, lugar: string, total: number) => `${nombre}, ${lugar} de ${total} nesta fita`,
@@ -3718,7 +3752,6 @@ export const PT: Textos = {
       yaVotaste: (a: string, fans: number) => `Seu voto já está com ${a}. Convide mais ${cuenta(fans, "fã", "fãs")}.`,
       espera: (de: string, fans: number) => `Seu voto está com ${de} e ainda não pode ser movido. Convide ${cuenta(fans, "fã", "fãs")}.`,
       cadaQuien: (fans: number) => `São ${cuenta(fans, "fã", "fãs")} com um voto cada.`,
-      inventados: "Estes votos são inventados.",
       momento: "É uma conta deste momento: os outros continuam votando.",
       probar: (a: string, lugar: string) => `Testar ${a} em ${lugar}`,
       volver: "Voltar à ordem de hoje",
@@ -3850,7 +3883,7 @@ export const PT: Textos = {
     escenas: {
       telon: { titulo: "Começa o show", texto: "A abertura: refletores e bandeirinhas, o logo cresce coluna por coluna, saem as gemas, cai o nome e estouram fogos." },
       voto: { titulo: "Voto contado", texto: "A cédula se dobra em losango, voa até a coluna do seu candidato, a coluna cresce e chega o carimbo." },
-      "voto-pagado": { titulo: "Empurrão", texto: "O mesmo com um Empurrão: chegam moedas e a coluna cresce mais." },
+      "voto-pagado": { titulo: "Empurrão", texto: "O mesmo com um Empurrão: chegam moedas e a coluna fica da mesma altura." },
       relevo: { titulo: "Novo líder", texto: "O segundo lugar alcança e ultrapassa o primeiro, e o diamante pula para o novo topo." },
       podio: { titulo: "No pódio", texto: "O terceiro lugar sai do pódio e um candidato novo sobe com um jato de papel." },
       nuevo: { titulo: "Candidato novo", texto: "Desce uma lanterna de papel, abre-se em gomos e aparece o cartão do candidato com zero votos." },

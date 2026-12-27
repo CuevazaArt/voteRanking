@@ -783,7 +783,7 @@ function hazVoto({ pagado }) {
       const cand = (op.candidatos || ARBOLES)[pagado ? 3 : 1];
       const col = pagado ? V.cempasuchil : cand.color;
       const golpe = 1.45;
-      const cuantos = pagado ? 4 : 1;
+      const cuantos = pagado ? 0 : 1;
       fondo(ctx, m, t, { halo: 0.5 + 0.7 * suave(avance(t, golpe, golpe + 0.4)), haloColor: col, semilla: pagado ? 9 : 8 });
 
       // La columna del candidato y su tarjeta.
@@ -792,7 +792,8 @@ function hazVoto({ pagado }) {
       const suelo = m.suelo;
       const crece = rebote(avance(t, golpe, golpe + 0.55));
       const h0 = (m.retrato ? 560 : 330) * u;
-      const h = h0 + (pagado ? 90 : 34) * u * crece;
+      // Un Empujón no da votos: la columna y su cuenta se quedan igual.
+      const h = h0 + (pagado ? 0 : 34) * u * crece;
       const aplasta = pulso(t, golpe, golpe + 0.22);
       rayos(ctx, cx, suelo - h - w * 0.5, 800 * u, t, col, 0.13 * suave(avance(t, golpe, golpe + 0.3)), 14);
       // Las vecinas del tema, en penumbra, para que se lea que es una carrera.

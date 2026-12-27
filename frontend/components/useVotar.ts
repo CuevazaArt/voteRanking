@@ -132,6 +132,7 @@ export function useVotar({ galaxy, topic, rows, season, costUnit, priceScale, co
       avisar();
       return {
         ...out.verdict, position: row?.position ?? null, rank: row?.rank ?? null, candidate_votes: row?.votes ?? null,
+        candidate_boosts: row?.paid_votes ?? null,
       };
     }
     if (!account && !txid) return null; // con el número del pago no hace falta saber de quién es

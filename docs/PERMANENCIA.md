@@ -39,7 +39,7 @@ La web la llama solo desde el navegador, por el puente, cuando alguien abre Trov
 
 Pedido de Juan (24 de diciembre de 2026). Al votar por un segundo candidato creyó que se le cobraba de más: la hoja abría con el precio de un Empujón y dejaba al final, en letra chica, que su voto ya estaba con otro. Sus palabras: "crear lo reqierifo para orientar de su status en cada ranking que ha participado, en ka sevcion de usuario podria haber un registro de lo que ya voto y lo que falta por votar, de la misma manera invitarlo a participar en el juryroom con calidad". Las reglas de precio y de temporada no cambiaron.
 
-- **La hoja dice primero cómo va tu voto** (`EstadoDelVoto.tsx`): si ya lo usaste en ese ranking, con quién está, desde cuándo se puede mover y cuántos Empujones llevas. El Empujón va después, como botón secundario, y dice antes que es un voto extra y que se paga.
+- **La hoja dice primero cómo va tu voto** (`EstadoDelVoto.tsx`): si ya lo usaste en ese ranking, con quién está, desde cuándo se puede mover y cuántos Empujones llevas. El Empujón va después, como botón secundario, y dice antes que es apoyo pagado y que no cambia el ranking.
 - **Mientras el lector no contesta cómo vas, la hoja no ofrece nada que firmar.** Antes, en ese instante ofrecía el voto a quien ya lo había usado, y ese pago no habría contado.
 - **Los votos en Trove son dos listas** con su número y una barra de avance: donde ya votaste y donde te falta (`PorVotar.tsx`), en el orden del lector. Los rankings que agrupan a sus hermanos por región no cuentan: ahí no se vota.
 - **Un voto cuyo candidato se retiró sigue en la lista.** Antes ese ranking desaparecía y se contaba como pendiente.

@@ -41,8 +41,7 @@ function lienzo() {
 
 test("el marcador enseña a todos con los votos de hoy, del último al primero", async () => {
   const { default: Teatro } = await import("./escenario.ts");
-  const { EJEMPLO_DE_PORTADA } = await import("./disputa.ts");
-  const c = EJEMPLO_DE_PORTADA;
+  const c = Teatro.CONTIENDA;
   const rotulos = Teatro.rotulosDe(c, { localidad: EN.localidad, lienzo: EN.teatro.lienzo });
   const hoy = (x: { serie: number[] }) => rotulos.numero(x.serie.at(-1)!);
   const al = (t: number) => { const l = lienzo(); Teatro.marcador(l.ctx, t, 1100, 540, { arriba: 230, abajo: 520 }, c, rotulos); return l.textos; };
@@ -54,7 +53,7 @@ test("el marcador enseña a todos con los votos de hoy, del último al primero",
 
 test("el duelo abre sin decir quién va ganando", async () => {
   const { default: Teatro } = await import("./escenario.ts");
-  const { EJEMPLO_DE_PORTADA: c } = await import("./disputa.ts");
+  const c = Teatro.CONTIENDA;
   const plan = Teatro.plan("completa", c);
   // Los contadores, el día y la corona salen con transparencia cero hasta el primer choque.
   const vistos: [string, number][] = [];
@@ -64,7 +63,7 @@ test("el duelo abre sin decir quién va ganando", async () => {
     set(o, k: string, v) { o[k] = v; return true; },
   });
   Teatro.dibuja(ctx as unknown as CanvasRenderingContext2D, 0, 1100, 540, { calidad: "completa", contienda: c, plan });
-  assert.deepEqual(vistos.filter(([, alfa]) => alfa > 0).map(([s]) => s).filter((s) => s.length > 1).sort(), ["Coffee", "Tea"]);
+  assert.deepEqual(vistos.filter(([, alfa]) => alfa > 0).map(([s]) => s).filter((s) => s.length > 1).sort(), ["Elote", "Tamal"]);
 });
 
 test("la escena se dibuja en computadora y en celular, sin cartel", () => {
