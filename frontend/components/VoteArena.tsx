@@ -25,7 +25,7 @@ import Rico from "./Rico";
 import { FraseDeCarrera, rivalidadCorta } from "./Rivalidad";
 import Avatar from "./Avatar";
 import { MejorDefensa, useDefensas, useVoces, VocesDe } from "./Voces";
-import { usePrimerToque } from "./usePrimerToque";
+import { useToqueGuardado } from "./useToqueGuardado";
 import { useVotar } from "./useVotar";
 import VoteSheet from "./VoteSheet";
 import { rutaDelTema, TROVE } from "@/lib/rutas";
@@ -168,7 +168,7 @@ export default function VoteArena({
   }, [preparado, season, rows, asentada]);
   // Quien tocó Votar antes de que cargara la página ve la hoja ahora. Un voto a medio firmar (arriba) va antes.
   const mesa = useRef<HTMLElement>(null);
-  usePrimerToque(mesa, asentada, { tope: ESPERA_DEL_ENLACE_MS });
+  useToqueGuardado(mesa, asentada, { tope: ESPERA_DEL_ENLACE_MS });
   const titulo = useRef<HTMLHeadingElement>(null);
   const cerrarHoja = () => {
     setTarget(null);

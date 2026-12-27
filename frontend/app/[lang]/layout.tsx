@@ -37,7 +37,7 @@ import { GUION_DE_DISFRAZ } from "@/lib/disfraces";
 import { ICONOS } from "@/lib/iconos";
 import { alternativas, CODIGOS, esIdioma, textos } from "@/lib/i18n";
 import { RUTAS_LEGALES, textosLegales } from "@/lib/legales";
-import { GUION_DEL_PRIMER_TOQUE } from "@/lib/primerToque";
+import { GUION_DEL_PRIMER_TOQUE } from "@/lib/toqueGuardado";
 import { AGENTES, MISIONES, TROVE } from "@/lib/rutas";
 import { VERBENA } from "@/lib/verbena";
 
@@ -97,7 +97,7 @@ export default async function RootLayout({ children, params }: Props) {
     // guardó (lib/animaciones.ts), antes de pintar: por eso React no debe
     // extrañarse de ese atributo. El otro guion le pone el disfraz de la
     // temporada (lib/disfraces.ts), también antes de pintar. El tercero guarda el
-    // toque de quien no esperó a que cargara la página (lib/primerToque.ts).
+    // toque de quien no esperó a que cargara la página (lib/toqueGuardado.ts).
     <html lang={lang} className={`${letraDeTitulos.variable} ${letraDeTexto.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: GUION_DE_ANIMACIONES }} />

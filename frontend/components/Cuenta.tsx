@@ -15,7 +15,7 @@ import { FotoDeCuenta } from "./Fotos";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { precargarIdioma } from "./idiomas/precargar";
 import { Enlace, useDecir, useIdioma, useTextos } from "./Idioma";
-import { usePrimerToque } from "./usePrimerToque";
+import { useToqueGuardado } from "./useToqueGuardado";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 
 // La cuenta del fan en la cabecera (docs/CUENTA.md): conectar, ver quién está
@@ -34,7 +34,7 @@ export function AccountChip() {
   const [desdeAqui, setDesdeAqui] = useState(false); // la conexión empezó en la cabecera
 
   // Quien tocó "Connect wallet" antes de que cargara la página conecta ahora, si no resulta que ya había entrado.
-  usePrimerToque(root, ready && (Boolean(account) || !member), { vale: !address });
+  useToqueGuardado(root, ready && (Boolean(account) || !member), { vale: !address });
 
   // Al conectar o salir, el botón que tenía el foco desaparece: se pasa al que lo reemplaza.
   useEffect(() => {

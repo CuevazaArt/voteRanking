@@ -6,7 +6,7 @@
 //
 //  - El botón lleva `data-toque` y va dentro de algo con `data-toques`.
 //  - GUION_DEL_PRIMER_TOQUE corre en <head>, antes que nada, y apunta el toque.
-//  - components/usePrimerToque.ts avisa que esa parte ya responde sola y repite
+//  - components/useToqueGuardado.ts avisa que esa parte ya responde sola y repite
 //    el toque guardado, una vez.
 //
 // Se guarda un solo toque, el último: tocar tres veces es pedirlo una. Y un toque

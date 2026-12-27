@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { responderToque, yaResponde } from "@/lib/primerToque";
+import { responderToque, yaResponde } from "@/lib/toqueGuardado";
 
 /**
  * Responde el toque que llegó antes de que esta parte terminara de cargar
- * (lib/primerToque.ts). `listo`: ya se sabe lo necesario para responderlo bien;
+ * (lib/toqueGuardado.ts). `listo`: ya se sabe lo necesario para responderlo bien;
  * con `tope`, no se espera más que eso. `vale`: el toque todavía tiene sentido.
  */
-export function usePrimerToque(zona: RefObject<HTMLElement | null>, listo: boolean, { vale = true, tope }: { vale?: boolean; tope?: number } = {}) {
+export function useToqueGuardado(zona: RefObject<HTMLElement | null>, listo: boolean, { vale = true, tope }: { vale?: boolean; tope?: number } = {}) {
   const [vencio, setVencio] = useState(false);
   const sirve = useRef(vale);
   sirve.current = vale;
