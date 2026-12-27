@@ -310,7 +310,7 @@ export const ES: TextosLegales = {
             "Para entrar firmas en tu wallet un pago de {b:0.000001 XRP} (1 drop) a la cuenta del proyecto. Es el mínimo que admite la red para dejar "
             + "escrita tu entrada en el ledger, más la comisión de la propia red. No es un precio, y es igual para todos.",
             "Mientras el proyecto opere en la {b:Testnet}, ese pago y esa comisión son XRP de prueba sin valor.",
-            "Los boletos salen solo de tus votos sin precio: hoy, cada 10 votos propios vigentes en la temporada dan un boleto. "
+            "Los boletos salen de seguir temas, que no cuesta: hoy, cada 3 semanas de la temporada en las que seguiste algún tema dan un boleto. "
             + "{b:Los Empujones no dan boletos}: pagar no mejora tu suerte.",
           ],
         },
@@ -341,9 +341,9 @@ export const ES: TextosLegales = {
           titulo: "S6. Lo que queda público",
           parrafos: [],
           puntos: [
-            "Al entrar, {b:tu wallet, cuántos votos propios tienes y tus boletos} quedan en la lista pública del sorteo, y tu entrada queda escrita en el ledger, "
+            "Al entrar, {b:tu wallet, cuántas semanas llevas siguiendo temas y tus boletos} quedan en la lista pública del sorteo, y tu entrada queda escrita en el ledger, "
             + "que es público y permanente. Si ganas, tu wallet aparece como ganadora.",
-            "{b:Por quién votaste no se publica.} Si ocultas tus votos, el sitio te lo avisa antes de firmar.",
+            "{b:Por quién votaste y qué temas sigues no se publica.} Si ocultas tus votos, el sitio te lo avisa antes de firmar.",
             "Al cierre de cada temporada, el sitio escribe en el ledger un acta con la huella de las listas y de los resultados.",
           ],
         },
@@ -399,6 +399,7 @@ export const ES: TextosLegales = {
           + "Si dices que tienes menos de 13, no abrimos la cuenta ni guardamos tu respuesta.",
           "{b:Tus temas}, hasta tres, si eliges alguno.",
           "{b:Tus cintas y tus misiones}: el orden que le das a un ranking, y las etapas y los sellos que has ganado. Una cinta no es un voto.",
+          "{b:Cuándo dijiste \"Sigo con…\"}: el tema y el día, para contar tus misiones y tus boletos. Solo lo ves tú, y se borra con tu cuenta.",
           "{b:Tus reacciones y las postulaciones que apoyas}. Los demás solo ven cuántas hay.",
           "{b:Los reportes que envías}: qué reportaste, el motivo y tu nota. Los lee el equipo, y el sitio nunca muestra que son tuyos.",
           "{b:Tus entradas}: una huella de la llave de cada sesión y sus fechas. Una sesión dura hasta 30 días, pero su registro se queda hasta que borras tu cuenta. "

@@ -23,7 +23,7 @@ Cada cosa vale un punto. "All-around" es la suma de las tres.
 | Medida | Un punto por | Qué la cuida |
 | --- | --- | --- |
 | **Visionary** | Cada voto propio que sigue puesto, si después llegaron por lo menos 3 personas más y el candidato quedó más arriba | Su lugar de antes y el de ahora se miran sin contar al fan: nadie sube a su favorito con su propio voto |
-| **Steady** | Cada semana (lunes a domingo, UTC) con un voto propio o un mensaje a la vista | Muchas cosas en una semana cuentan una vez. Faltar no quita nada |
+| **Steady** | Cada semana (lunes a domingo, UTC) con un voto propio o un mensaje a la vista | Muchas cosas en una semana cuentan una vez. Faltar no quita nada. El toque "Sigo con…" ([SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md)) **no suma aquí**: es privado y este ranking es público |
 | **Good juror** | Cada mensaje que apoyaron 3 personas con voto contado, y cada recién llegado a quien le respondió | Cuentan a las 48 horas si el mensaje sigue a la vista, y hasta 3 al día |
 
 - **Por temporada o desde siempre.** La temporada es la que comparten más rankings abiertos. Entre temporadas se ve la de siempre.

@@ -2,6 +2,7 @@
 // temporada que corre, cómo van sus favoritos y qué cambió desde su última
 // visita. Los datos llegan del lector (GET /wallets/{wallet}/votes) o, en modo
 // práctica, de los votos guardados en este navegador. Lógica pura, con prueba.
+import type { Semana } from "./seguir.ts";
 import { withPlaces } from "./places.ts";
 import { rivalidad, type Rivalidad } from "./rivalidad.ts";
 import type { RankingRow, SeasonInfo } from "./types";
@@ -20,6 +21,8 @@ export type WalletTopic = {
   last_vote: number | null; // segundos Unix
   status: WalletStatus;
   rows: RankingRow[];
+  /** Si esta semana ya cuenta como seguido (docs/SEGUIR_UN_TEMA.md); sin él, un lector anterior o un voto de práctica. */
+  followed?: boolean;
 };
 
 /** Un voto pagado que no cuenta: `boost_age`, por la edad que dijo; `boost_no_age`, espera a que la diga. */
@@ -34,6 +37,8 @@ export type WalletVotes = {
   voted?: Lugar[];
   /** Sus votos pagados que no cuentan por la edad de su cuenta. Solo los ve su dueño; falta con un lector anterior. */
   left_out_boosts?: EmpujonFuera[];
+  /** Cuántos temas cuentan ya esta semana. */
+  week?: Semana;
   /** La marca pública de una wallet expulsada por fingir ser muchos (docs/SANCIONES.md). */
   sanction?: { status: "warned" | "banned"; since: string | null } | null;
 };
@@ -75,6 +80,8 @@ export type MiTema = {
   topePagados: number;
   siguienteCosto: number;
   ultimoVoto: number | null;
+  /** Si esta semana ya lo siguió; undefined, no se sabe. */
+  sigue?: boolean;
 };
 
 
@@ -106,6 +113,7 @@ export function miTema(r: WalletTopic, ahora: number): MiTema {
     topePagados: r.status.max_paid_votes,
     siguienteCosto: r.status.next_cost_drops,
     ultimoVoto: r.last_vote,
+    sigue: r.followed,
   };
 }
 

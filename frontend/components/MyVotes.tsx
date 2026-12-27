@@ -13,6 +13,7 @@ import {
 } from "@/lib/misVotos";
 import { colorFor } from "@/lib/palette";
 import { allPractice, onPracticeChange } from "@/lib/practice";
+import type { Semana } from "@/lib/seguir";
 import { destino } from "@/lib/siguiente";
 import { cue } from "@/lib/sound";
 import { temaCorto } from "@/lib/ultimo";
@@ -29,6 +30,7 @@ import LecturaDelVoto from "./LecturaDelVoto";
 import PorVotar from "./PorVotar";
 import PostuladoImagen from "./PostuladoImagen";
 import Rico from "./Rico";
+import { AvanceDeLaSemana, SeguirDesdeTrove } from "./SeguirTema";
 import { FraseDeRivalidad } from "./Rivalidad";
 import { useAlAcercarse, useWallet } from "./WalletProvider";
 import { rutaDeLaSala, rutaDelVoto } from "@/lib/rutas";
@@ -78,7 +80,7 @@ type Estado =
   | { fase: "cargando" }
   | { fase: "falla" }
   | { fase: "entrar" }
-  | { fase: "listo"; de: string; topics: MiTema[]; antes: Foto | null; ahora: number; sancionada?: boolean; fuera?: EmpujonFuera[];
+  | { fase: "listo"; de: string; topics: MiTema[]; antes: Foto | null; ahora: number; sancionada?: boolean; fuera?: EmpujonFuera[]; semana?: Semana;
       /** En qué temas abiertos ya votó y en cuáles no; null si no se sabe. */
       cuenta: { votados: number; porVotar: TopicSummary[] } | null };
 
@@ -125,7 +127,7 @@ export default function MyVotes() {
       // Los temas de ejemplo solo van con votos de práctica: junto a votos de verdad inventarían lo que falta.
       const lista = abiertos && (practice || !abiertos.demo) ? abiertos.data : null;
       setEstado({ fase: "listo", de, topics, antes: fotoAnterior(account, foto(topics, ahora)), ahora,
-                  sancionada: remoto?.sanction?.status === "banned", fuera: remoto?.left_out_boosts,
+                  sancionada: remoto?.sanction?.status === "banned", fuera: remoto?.left_out_boosts, semana: remoto?.week,
                   cuenta: lista && votados ? votadosYPorVotar(lista, votados) : null });
     })().catch(() => { if (alive) setEstado({ fase: "falla" }); });
     return () => { alive = false; };
@@ -165,6 +167,8 @@ export default function MyVotes() {
   if (estado.fase === "falla") return <p className="sheet-error" role="alert">{t.sinLector}</p>;
 
   const { topics, antes, ahora, sancionada, fuera } = estado;
+  // Una wallet expulsada no sigue temas: sus piezas y sus boletos no cuentan.
+  const semana = sancionada ? undefined : estado.semana;
   // A una wallet expulsada no se le ofrece votar: sus votos no cuentan.
   const cuenta = sancionada ? null : estado.cuenta;
   const aviso = (
@@ -204,10 +208,16 @@ export default function MyVotes() {
       {practice && <p className="practice-note">{t.practica}</p>}
 
       {defender && <InvitacionAlJurado por={defender} />}
+      {semana && (
+        <p className="seguir-semana">
+          <strong><AvanceDeLaSemana semana={semana} llena={semana.counted >= semana.limit} /></strong> {todos.seguir.como}
+        </p>
+      )}
 
       <ul className="my-list">
         {topics.map((r, i) => (
-          <Ranking key={`${r.galaxy}/${r.topic}`} r={r} movidos={movidos[i] ?? []} cadena={chainId} conArte={wallet.rules?.vote_art === true} />
+          <Ranking key={`${r.galaxy}/${r.topic}`} r={r} movidos={movidos[i] ?? []} cadena={chainId} conArte={wallet.rules?.vote_art === true}
+                   semana={semana} alSeguir={() => setPulso((n) => n + 1)} />
         ))}
       </ul>
 
@@ -260,7 +270,9 @@ function Avance({ votados, faltan, vista, onVista }: {
   );
 }
 
-function Ranking({ r, movidos, cadena, conArte }: { r: MiTema; movidos: Cambio[]; cadena: string; conArte: boolean }) {
+function Ranking({ r, movidos, cadena, conArte, semana, alSeguir }: {
+  r: MiTema; movidos: Cambio[]; cadena: string; conArte: boolean; semana?: Semana; alSeguir(): void;
+}) {
   const todos = useTextos();
   const idioma = useIdioma();
   const t = todos.permanencia.misVotos;
@@ -336,6 +348,9 @@ function Ranking({ r, movidos, cadena, conArte }: { r: MiTema; movidos: Cambio[]
       </p>
       <p className="my-actions">
         <Enlace href={destino(r)} className="button-link">{t.votar}</Enlace>
+        {semana && r.gratis && r.sigue !== undefined && (
+          <SeguirDesdeTrove topic={r.topic} nombre={nombreDe(r.gratis.candidate)} sigue={r.sigue} llena={semana.counted >= semana.limit} alSeguir={alSeguir} />
+        )}
         <Enlace href={rutaDeLaSala(r.topic)}>{todos.permanencia.siguiente.foro}</Enlace>
       </p>
     </li>

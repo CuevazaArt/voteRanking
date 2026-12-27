@@ -2964,3 +2964,19 @@ span.reaction { min-height: 32px; }
 @media (forced-colors: active) {
   .sorteos > li, .sorteo-lista, .sorteo-nota, .sorteo-aviso { border: 1px solid CanvasText; }
 }
+
+/* ---- El toque "Sigo con…" (docs/SEGUIR_UN_TEMA.md) ---- */
+.seguir { border-left: 5px solid var(--turquesa); display: grid; gap: 10px; }
+.seguir > * { margin: 0; }
+.seguir[data-fase="cuenta"] { border-left-color: var(--lima); }
+.seguir h2 { font-size: 1.35rem; scroll-margin-top: 84px; }
+.seguir h2:focus { outline: none; }
+.seguir h2 > span[aria-hidden], .seguir-marca > span[aria-hidden] { color: var(--lima); }
+.seguir-desde { color: var(--muted); }
+.seguir .my-changes { padding: 0; }
+.seguir-crecio { font-weight: 700; }
+.seguir-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.seguir-otro { display: inline-flex; align-items: center; min-height: 44px; }
+.seguir-marca { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.seguir-semana { margin: 0 0 14px; }
+@media (max-width: 639px) { .seguir-botones > button { flex: 1 1 100%; } }

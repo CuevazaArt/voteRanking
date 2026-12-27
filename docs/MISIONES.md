@@ -2,7 +2,7 @@
 
 > **Palabras de hoy:** desde el 24 de diciembre de 2026 el sitio usa las de [GLOSARIO.md](GLOSARIO.md). Lo que aquí se llama "ranking" cuando se vota es hoy un **tema**, y la "comunidad" que agrupa contenido, una **galaxia**.
 
-Catorce piezas que empiezan como un boceto y crecen con los votos del fan, con lo que hace en el Jury Room y con los votos suyos que va a leer al ledger. Viven en su estantería, en `/trove/missions`, una pestaña de Trove ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)). Los sellos de temporada y de tema son la pestaña de al lado, `/trove/trophies`. `/missions` redirige para siempre.
+Catorce piezas que empiezan como un boceto y crecen cuando el fan sigue temas semana tras semana ([SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md)), con lo que hace en el Jury Room y con los votos suyos que va a leer al ledger. Viven en su estantería, en `/trove/missions`, una pestaña de Trove ([ACCESO_RAPIDO.md](ACCESO_RAPIDO.md)). Los sellos de temporada y de tema son la pestaña de al lado, `/trove/trophies`. `/missions` redirige para siempre.
 
 Sale de los puntos 9, 14, 15 y 37 de la revisión de la alpha (21 de diciembre de 2026).
 
@@ -10,15 +10,17 @@ Sale de los puntos 9, 14, 15 y 37 de la revisión de la alpha (21 de diciembre d
 
 | Punto | Estado |
 | --- | --- |
-| Pagar solo acelera; toda pieza se completa sin pagar | Decidido por Juan |
+| **Las piezas premian "Seguir y participar", no votar en muchos temas** | Decidido por Juan el 27 de diciembre de 2026: ver [SEGUIR_UN_TEMA.md](SEGUIR_UN_TEMA.md) |
+| Los Boosts "ya no suman" a ninguna pieza. Reemplaza a "pagar solo acelera" | Decidido por Juan el 27 de diciembre de 2026 |
+| Cuentan hasta tres temas por semana ("Tres por semana") | Decidido por Juan el 27 de diciembre de 2026 |
 | Un voto propio por ranking y temporada, sin límite por día ("Como hoy") | Decidido por Juan |
 | El Jury Room suma avance y nunca votos ("Avance en misiones") | Decidido por Juan |
 | Al cerrar la temporada: un sello y la imagen de toda la estantería ("Sello y estantería"). Lo ganado no se quita | Decidido por Juan |
 | **El avance se calcula fuera de la cadena**, desde los votos y los mensajes que ya guarda el lector | **Provisional: falta que Juan lo confirme al ver la vista previa** |
-| Todos los números (`misiones.json`) | De partida, sin medir |
+| Todos los números (`misiones.json`) | La tabla que aprobó Juan el 27 de diciembre de 2026, calculada con una simulación y sin medir con fans |
 | Los dibujos, su movimiento y su tonada | Hechos el 22 de diciembre de 2026 (punto 8). **El estilo lo confirma Juan al verlos**: ver "El arte" |
 | **La evolución es secreta y cada pieza tiene su propio número de etapas** (de 4 a 9) | Pedido por Juan el 22 de diciembre de 2026: ver "El secreto" |
-| **Entre una evolución y la siguiente, por lo menos unos 5 votos** | Pedido por Juan el 24 de diciembre de 2026: ver "El ritmo". Los números con que se cumple son una propuesta |
+| **Entre una evolución y la siguiente, por lo menos unos 5 votos** | Pedido por Juan el 24 de diciembre de 2026. Desde el 27, el freno es la semana: ver "El ritmo" |
 | **La prueba de lectura**: el fan lee su voto en el ledger y reconoce su número. Cada voto, una vez; solo hace crecer su pieza, sin boletos de ningún sorteo; en una rama nueva | Decidido por Juan el 26 de diciembre de 2026: ver "La prueba de lectura" |
 | El número se elige entre tres, no se escribe | Decidido por Juan el 26 de diciembre de 2026: "Elegir entre tres" |
 | Que la pregunta descanse una hora después de un fallo; el nombre y el dibujo de la llave; cuántas etapas tiene | **Propuesta: falta que Juan lo confirme al verlo** |
@@ -29,53 +31,40 @@ Sale de los puntos 9, 14, 15 y 37 de la revisión de la alpha (21 de diciembre d
 
 Cada pieza junta **pasos**. Con cierto número pasa de etapa. **Cada pieza tiene su propio número de etapas, de 4 a 9**, y ninguna va al mismo ritmo que otra: ver "El secreto".
 
-- Un voto propio da 1 paso y un Empujón pagado da 2, solo en las tres piezas que lo aceptan (Evolucionar, Escalar y Reparar). En las demás, pagar no cambia nada.
+- La medida es **la semana de un tema**: cuentan los primeros tres temas que el fan siguió cada semana. Los Boosts no dan pasos.
 - Entran hasta 10 pasos por día y pieza (UTC). Los que sobran **no se pierden**: entran en los días siguientes, y la página dice cuántos esperan.
 - El primer voto abre las cinco ramas a la vez. En cada rama, la siguiente pieza se abre cuando la anterior llega a su tercera etapa. Lo hecho antes de abrirla ya cuenta.
 - La página **no dice cuántos pasos faltan ni cuántas etapas quedan**: da una pista sin números ("Something is stirring…", "It's getting restless…", "It's about to change!"). Sigue sin haber cajas al azar, plazos para perder algo ni premio por compartir: lo que cuenta un paso está escrito en cada pieza, y con los mismos pasos siempre pasa lo mismo.
 
 | Rama | Pieza | Qué da un paso |
 | --- | --- | --- |
-| Raíz | Evolucionar | Cada voto. Mover el propio no es otro voto |
-| Explorar | Llegar | Cada ranking nuevo donde votó |
-| Explorar | Completar | Cada comunidad donde votó en todos los rankings abiertos (dos o más) |
-| Explorar | Abrir | Cada comunidad nueva |
-| Respaldar | Escalar | Un candidato suyo que sube de lugar después de su voto; una vez por candidato y temporada |
-| Respaldar | Reparar | Votar por quien iba con menos votos |
-| Respaldar | Construir | Cada ranking que se une a otro (el general o sus dimensiones) |
+| Raíz | Evolucionar | Cada tema seguido en una semana |
+| Explorar | Llegar | Cada tema que siguió dos semanas en la misma temporada |
+| Explorar | Completar | Cada tema que siguió cuatro semanas en la misma temporada |
+| Explorar | Abrir | Cada galaxia donde siguió un tema, una vez por temporada |
+| Respaldar | Escalar | Su favorito sube de lugar **por los votos de otros**, una vez por tema y temporada |
+| Respaldar | Reparar | Cada semana que siguió un tema y se quedó con su favorito aunque no iba primero |
+| Respaldar | Construir | Un postulado de otra persona que apoyó y que se aprobó; cuentan sus dos primeros apoyos de cada ronda |
 | Respaldar | Esculpir | "Próximamente": espera al Ribbon |
 | Comunidad | Destilar | Un mensaje que sigue a la vista 48 horas y que apoyaron 3 personas distintas con voto contado |
 | Comunidad | Ayudar | Responder a alguien con cuenta de 14 días o menos, también contestando la conversación que abrió; cada persona cuenta una vez, a las 48 horas |
 | Comunidad | Diseñar | Un candidato que postuló y se aprobó |
-| Volver | Llenar | Cada semana distinta con un voto o un mensaje. No es una racha: faltar no borra nada |
-| Volver | Cocinar | Cada día con un voto o un mensaje en los primeros o los últimos 7 días de una temporada |
+| Volver | Llenar | Cada semana distinta con un voto, un toque o un mensaje. No es una racha: faltar no borra nada |
+| Volver | Cocinar | Cada día con un voto, un toque o un mensaje en los primeros o los últimos 7 días de una temporada |
 | Ledger | Leer | Cada voto propio que fue a leer al ledger, una sola vez por voto |
 
 Cuántos pasos pide cada etapa de cada pieza está en `misiones.json` (abajo) y no en este documento, a propósito.
 
 ## El ritmo
 
-Palabras de Juan (24 de diciembre de 2026, después de votar varias veces desde su teléfono): las insignias "evolucionan muy rápido", y pidió "por lo menos unos 5 votos" entre cada evolución, "o el usuario las agotará rápidamente todas". Hasta ese día varias piezas cambiaban con uno, dos o tres pasos.
+Palabras de Juan (24 de diciembre de 2026, después de votar varias veces desde su teléfono): las insignias "evolucionan muy rápido", y pidió "por lo menos unos 5 votos" entre cada evolución. Aquel día se separaron los votos que pedía cada forma. Con la medida nueva, el freno es la semana:
 
-Qué se hizo, pieza por pieza:
+- **Una pieza cambia de forma a lo más una vez por semana**, y **a lo más dos piezas cambian en la misma semana**. La que ya ganó su forma y espera no pierde nada: cambia el lunes a las 00:00 UTC, en el orden del árbol, y la página lo dice sin contar qué viene.
+- **Nacer no hace fila.** El primer voto abre las cinco ramas a la vez, como antes. La semana en que nace una pieza ya cuenta como su cambio.
+- **Lo ya visto se queda** ("Lo ganado nunca se quita"): quien iba adelantado con la cuenta de antes conserva sus formas, y la pieza espera sin cambiar hasta que sus pasos alcanzan lo que pide la siguiente. Una prueba lo cuida con una cuenta como la de Juan (`test_the_new_count_takes_nothing_from_who_already_voted`).
+- **Cuánto tarda.** Quien sigue tres temas por semana termina Evolucionar en 14 semanas; antes, con ocho temas al frente, eran 66. Es una cuenta, no una medición.
 
-| Pieza | Qué cambió | Por qué |
-| --- | --- | --- |
-| Evolucionar, Llegar, Escalar, Reparar, Leer | De una etapa a la siguiente van **5 pasos o más** | Pueden sumar un paso con cada voto: son las que se veían cambiar casi cada vez |
-| Completar | Cambia cada dos galaxias completas, salvo la última etapa | Una galaxia completa ya pide de 3 a 8 votos; de dos en dos son 6 o más. Solo hay 10 galaxias: terminarla pide completarlas todas |
-| Abrir | Cambia cada tres galaxias nuevas | Con 10 galaxias y 4 etapas no caben 5 entre una y otra |
-| Construir | Igual que antes | Solo existen 8 temas unidos a otro y tiene 7 etapas: no hay de dónde separarlas |
-| Llenar, Cocinar | Igual que antes | Cuentan semanas y días, no votos: el calendario ya las frena |
-| Destilar, Ayudar, Diseñar | Igual que antes | Cuentan mensajes apoyados, personas recién llegadas y postulaciones aprobadas, que ya son escasos |
-
-- **Toda pieza sigue naciendo con su primer paso.** El primer voto abre todas las ramas, como antes; lo que se separó es cada cambio de ahí en adelante.
-- **Evolucionar, Llegar y Escalar no cambian con el mismo voto** (después del primero). Quien vota siempre en un tema nuevo y siempre hace subir a su candidato junta los mismos pasos en las tres: si cambiaran juntas, se sentiría otra vez que todo evoluciona a la vez.
-- **Más despacio que esto ya no cabe en una temporada sin pagar.** Con un voto propio por tema hay 43 por temporada, y terminar Evolucionar pide casi todos. Escalar y Reparar se terminan en una sola temporada solo si casi todos los votos hacen subir al candidato o van a quien tiene menos; lo normal será acabarlas en la siguiente, o con Empujones. Los pasos se acumulan de una temporada a otra, así que toda pieza se sigue completando sin pagar.
-- **Las piezas siguientes de cada rama aparecen más tarde**, porque la regla de abrirse en la tercera etapa de la anterior no cambió y la tercera etapa ahora queda más lejos. Las ramas de Volver y de la comunidad se abren igual que antes.
-- **Lo ya visto se queda** ("Lo ganado nunca se quita"): quien iba adelantado con las etapas de antes conserva sus formas, y la pieza espera, sin cambiar, hasta que sus pasos alcanzan lo que ahora pide la siguiente. Una prueba lo cuida (`test_the_slower_pace_takes_nothing_from_who_already_voted`).
-- **Esculpir** conserva sus números de partida: se deciden cuando exista el Ribbon y se sepa qué cuenta como paso.
-
-Otra prueba (`test_a_piece_takes_five_votes_or_more_to_change_again`) cuida la regla: quien cambie los números no puede dejar esas cinco piezas a menos de 5 pasos por cambio.
+**De qué orden salen Escalar y Reparar.** Leen el lugar de cada candidato en `position_history`, el mismo orden que enseña el sitio. Juan decidió que el orden oficial salga solo de los votos gratis; cuando ese cambio entre, estas dos piezas leen el orden nuevo.
 
 ## La prueba de lectura
 
@@ -83,7 +72,7 @@ Palabras de Juan (26 de diciembre de 2026): "si todos pueden consultar ledjer si
 
 **Qué hace el fan.** En Trove, cada favorito con un voto sin leer lleva el botón "Leerlo en el ledger". Abre una hoja con tres pasos: ir a ese pago en el explorador público, buscar su número de ledger y elegirlo entre tres. Si es el que selló ese pago, la llave da un paso.
 
-- **Cada voto cuenta una vez.** Mover el voto propio no es otro voto: si ya lo leyó, sigue leído aunque ahora viva en otro pago. Cada Empujón es un voto aparte y también da un solo paso: pagar no pesa más aquí.
+- **Cada voto cuenta una vez.** Mover el voto propio no es otro voto: si ya lo leyó, sigue leído aunque ahora viva en otro pago. Solo cuentan los votos propios: un Boost se puede ir a ver al ledger, pero no hace crecer la llave.
 - **Sin reloj ni racha.** Cada voto se puede leer cuando sea. Entran hasta 10 pasos por día, como en las demás piezas, y los que sobran entran después.
 - **No da votos, ni puntos en el ranking de fans, ni boletos de un sorteo.**
 - **Se elige entre tres números**, como en la muestra que vio Juan ("Elegir entre tres", 26 de diciembre de 2026). Los tres salen después de abrir el voto en el explorador desde la hoja, y elegir no contesta: hay que tocar "Comprobar", para que un toque sin querer no cueste.
