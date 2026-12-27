@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { chromium, type Browser, type Page } from "playwright";
+import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 import { NODOS, TEMAS } from "../lib/pruebas/catalogos.ts";
 
@@ -171,7 +171,13 @@ async function abrirHoja(p: Page, candidato: string) {
   await p.locator(".arena").getByRole("button", { name: `Vote for ${candidato}` }).click();
 }
 const captura = (p: Page, n: string) => p.screenshot({ path: `${CAPTURAS}estado-${n}.jpg`, type: "jpeg", quality: 85 });
-const arriba = async (p: Page, texto: string | RegExp) => (await hoja(p).getByText(texto).first().boundingBox())!.y;
+/** ¿`uno` está más arriba que `otro`? Se miden a la vez: la hoja sube al abrirse, y medidos
+ * uno tras otro el segundo puede salir más arriba solo porque la hoja se movió entre los dos. */
+async function vaAntes(uno: Locator, otro: Locator): Promise<boolean> {
+  const [a, b] = [await uno.first().elementHandle(), await otro.first().elementHandle()];
+  return a!.evaluate((x, y) => (x as Element).getBoundingClientRect().top < (y as Element).getBoundingClientRect().top, b!);
+}
+const dice = (p: Page, texto: string | RegExp) => hoja(p).getByText(texto);
 
 async function cumple(p: Page, donde: string, contexto: string) {
   const r = await new AxeBuilder({ page: p }).withTags(ETIQUETAS).include(donde).analyze();
@@ -204,8 +210,8 @@ for (const celular of [true, false]) {
       await boost.waitFor();
       const texto = await hoja(pagina).locator(".mi-voto").innerText();
       assert.match(texto, /You've already used your vote here: it's with Gandalf\. You can move it in 5 days, at no price\. You've also added 1 Boost out of 10\./);
-      assert.ok(await arriba(pagina, /You've already used your vote here/) < await arriba(pagina, "An extra vote here is a Boost, and Boosts are paid."));
-      assert.ok(await arriba(pagina, "An extra vote here is a Boost") < (await boost.boundingBox())!.y);
+      assert.ok(await vaAntes(dice(pagina, /You've already used your vote here/), dice(pagina, "An extra vote here is a Boost, and Boosts are paid.")));
+      assert.ok(await vaAntes(dice(pagina, "An extra vote here is a Boost"), boost));
       assert.match((await boost.getAttribute("class"))!, /secondary/);
       assert.equal(await hoja(pagina).getByRole("button", { name: "Move my vote here" }).count(), 0);
       await captura(pagina, `2-hoja-voto-usado-${donde}`);
@@ -222,7 +228,7 @@ test("si ya se puede mover, moverlo es lo primero y el Boost queda después", as
     await abrirHoja(pagina, "Merlin");
     const mover = hoja(pagina).getByRole("button", { name: "Move my vote here" });
     await mover.waitFor();
-    assert.ok((await mover.boundingBox())!.y < (await hoja(pagina).getByRole("button", { name: /Boost/ }).boundingBox())!.y);
+    assert.ok(await vaAntes(mover, hoja(pagina).getByRole("button", { name: /Boost/ })));
     await hoja(pagina).getByText("You can move it now, at no price.").waitFor();
     await captura(pagina, "3-hoja-se-puede-mover-celular");
   } finally {
