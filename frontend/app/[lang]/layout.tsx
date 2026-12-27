@@ -11,6 +11,8 @@ import "../bienvenida.css";
 import "../estados.css";
 // La barra de acceso rápido y la guía de después de votar (docs/ACCESO_RAPIDO.md).
 import "../barra.css";
+// Clean Count: la galería, los casos y la señal (docs/CLEAN_COUNT.md).
+import "../cleanCount.css";
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -25,6 +27,7 @@ import IdiomaProvider from "@/components/idiomas";
 import Indicativos from "@/components/Indicativos";
 import Marca from "@/components/Marca";
 import { MedicionProvider } from "@/components/Medicion";
+import { EnlaceACleanCount } from "@/components/PiezasDeCleanCount";
 import MotionRoot from "@/components/MotionRoot";
 import SelectorDeIdioma from "@/components/SelectorDeIdioma";
 import { ForumSessionProvider } from "@/components/ForumSession";
@@ -142,6 +145,7 @@ export default async function RootLayout({ children, params }: Props) {
             {" · "}
             <Enlace href="/fans">{t.fans.enlace}</Enlace>
             {" · "}
+            <EnlaceACleanCount antes=" · " />
             <Enlace href="/archive">{t.historico.enlace}</Enlace>
             {" · "}
             <Enlace href="/contribute">{t.apoyo.enlaceDelPie}</Enlace>

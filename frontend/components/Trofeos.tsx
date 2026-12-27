@@ -3,6 +3,7 @@ import { tarjetaDeLaEstanteria, type Misiones as Datos } from "@/lib/misiones";
 import { MISIONES, rutaDelTema } from "@/lib/rutas";
 import Avatar from "./Avatar";
 import BotonCompartir from "./Compartir";
+import { SellosKeenEye } from "./EstadoDeCuenta";
 import EsperaDeXaman from "./EsperaDeXaman";
 import { Fecha } from "./Fecha";
 import { Enlace, useIdioma, useTextos } from "./Idioma";
@@ -24,6 +25,7 @@ export default function Trofeos() {
   return (
     <>
       <Temporadas datos={estado.datos} />
+      <SellosKeenEye />
       <Sellos datos={estado.datos} />
     </>
   );
