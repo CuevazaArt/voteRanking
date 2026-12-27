@@ -25,6 +25,8 @@ ACTION_MOVE = "m"
 # La nota de un apoyo voluntario. Está aquí para que nadie la use por error
 # como nota de voto.
 MEMO_TYPE_SUPPORT = "voteRanking/apoyo/v0"
+# Con esto empiezan todas las notas del proyecto, las de hoy y las que vengan.
+OWN_NOTES = "voteRanking/"
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 
@@ -72,6 +74,20 @@ def parse_memos(memos: list[dict] | None) -> VoteMemo | None:
         if "a" in data and data["a"] != ACTION_MOVE:
             continue  # acción desconocida: no se adivina qué quiso decir
         return VoteMemo(*fields, move="a" in data)  # type: ignore[arg-type]
+    return None
+
+
+def own_note(memos: list[dict] | None) -> str | None:
+    """El tipo de la primera nota del proyecto que lleva una transacción, o None.
+
+    No mira lo que dice por dentro: sirve para saber qué se copia (docs/DATOS_EN_RED.md)."""
+    for wrapper in memos or []:
+        try:
+            kind = _from_hex(wrapper.get("Memo", wrapper).get("MemoType", ""))
+        except (ValueError, UnicodeDecodeError):
+            continue
+        if kind.startswith(OWN_NOTES) and "\x00" not in kind:  # PostgreSQL no guarda el carácter nulo
+            return kind
     return None
 
 

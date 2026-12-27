@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from ..memo import parse_memos
-from . import ChainVote, NodeBehind
+from ..memo import own_note, parse_memos
+from . import ChainCopy, ChainVote, NodeBehind
 
 RIPPLE_EPOCH = 946684800  # 2000-01-01 en segundos Unix
 
@@ -79,6 +79,30 @@ def _failed_vote(entry: dict, tx: dict, meta: dict, result, chain_id: str) -> Ch
     )
 
 
+def copy_entry(entry: dict, project_account: str, chain_id: str) -> ChainCopy | None:
+    """La copia entera de una transacción de account_tx, o None si no es nuestra.
+
+    No mira si el voto cuenta ni si la nota se entiende: eso lo dice `parse_entry`."""
+    tx = entry.get("tx_json") or entry.get("tx") or {}
+    tx_hash = entry.get("hash") or tx.get("hash")
+    if not entry.get("validated", True) or not tx_hash:
+        return None
+    if project_account not in (tx.get("Destination"), tx.get("Account")):
+        return None
+    note = own_note(tx.get("Memos"))
+    if note is None:
+        return None
+    return ChainCopy(
+        chain=chain_id,
+        tx_hash=tx_hash,
+        block=int(entry.get("ledger_index") or tx.get("ledger_index", 0)),
+        close_time=_close_time(entry, tx),
+        note=note,
+        entry=entry,
+        index=int((entry.get("meta") or {}).get("TransactionIndex", 0)),
+    )
+
+
 class XrplAdapter:
     unit = "drops"
 
@@ -89,7 +113,7 @@ class XrplAdapter:
         self.project_account = project_account
         self.client = JsonRpcClient(url)
 
-    def fetch_since(self, cursor: int | None) -> tuple[list[ChainVote], int | None]:
+    def fetch_since(self, cursor: int | None) -> tuple[list[ChainVote], list[ChainCopy], int | None]:
         from xrpl.models.requests import AccountTx
 
         # Se empieza en el último ledger ya leído y lo suyo se salta. Pedir desde el
@@ -99,6 +123,7 @@ class XrplAdapter:
         marker = None
         newest = cursor
         votes: list[ChainVote] = []
+        copies: list[ChainCopy] = []
         while True:
             response = self.client.request(
                 AccountTx(
@@ -118,11 +143,14 @@ class XrplAdapter:
                 vote = parse_entry(entry, self.project_account, self.chain_id)
                 if vote is not None and (cursor is None or vote.block > cursor):
                     votes.append(vote)
+                copy = copy_entry(entry, self.project_account, self.chain_id)
+                if copy is not None and (cursor is None or copy.block > cursor):
+                    copies.append(copy)
             newest = result.get("ledger_index_max", newest)
             marker = result.get("marker")
             if not marker:
                 break
-        return votes, int(newest) if newest else None
+        return votes, copies, int(newest) if newest else None
 
     def latest_block(self) -> int | None:
         """El último ledger validado que conoce el nodo. None si no responde bien."""

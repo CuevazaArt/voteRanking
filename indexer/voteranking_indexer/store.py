@@ -5,7 +5,8 @@ Tiene tres capas (ver docs/DATOS_EN_RED.md):
 
 1. La bitácora (`chain_votes`): cada pago de voto tal como se leyó. No se
    edita ni se borra; si la red de pruebas se reinicia, pasa al archivo
-   (`archived_votes`) y empieza otra.
+   (`archived_votes`) y empieza otra. Junto a ella, `chain_transactions` guarda
+   entera cada transacción nuestra, también las que no son votos.
 2. El catálogo (catalog.py): la red, los rankings, sus miembros y temporadas.
 3. Lo calculado (engine.py): qué votos cuentan, posiciones, historia y fotos.
    Se puede borrar y volver a calcular en cualquier momento (`rebuild`).
@@ -30,7 +31,7 @@ from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
 from . import engine, housekeeping, paradigma
-from .chains import ChainVote
+from .chains import ChainCopy, ChainVote
 from .cost import paid_vote_cost_drops
 from .engine import Rules
 from .memo import VERSION as MEMO_VERSION
@@ -114,12 +115,13 @@ class Store:
         self._started = time.monotonic()
         self._saved_at: dict[str, float] = {}
         with pool.connection() as conn:
-            rows = conn.execute("SELECT chain, block, updated_at FROM cursors").fetchall()
+            rows = conn.execute("SELECT chain, block, updated_at, whole_copy FROM cursors").fetchall()
             # Las temporadas que ya empezaron guardan sus reglas, si aún no las
             # tienen (p. ej., las que existían al llegar la migración 0010).
             engine.lock(conn)
             engine.fix_season_rules(conn, rules, datetime.now(timezone.utc))
         self._cursors: dict[str, int] = {r["chain"]: r["block"] for r in rows}
+        self._whole_copy: set[str] = {r["chain"] for r in rows if r["whole_copy"]}
         # Cuándo se leyó cada cadena por última vez (al arrancar, lo guardado).
         self._read_at: dict[str, datetime] = {r["chain"]: r["updated_at"] for r in rows}
         # Las salidas de miembros (despedidas) se anotan en su momento.
@@ -135,6 +137,17 @@ class Store:
         """Hasta dónde se leyó cada cadena. Sale de memoria: no toca la base."""
         return dict(self._cursors)
 
+    def whole_copy(self, chain: str) -> bool:
+        """¿Ya se copió esta cadena entera, desde el inicio de la red?"""
+        return chain in self._whole_copy
+
+    def own_transaction(self, chain: str, tx_hash: str) -> dict | None:
+        """Una transacción nuestra, entera, de nuestra copia. None si no está."""
+        with self.pool.connection() as conn:
+            row = conn.execute("SELECT entry FROM chain_transactions WHERE chain = %s AND tx_hash = %s",
+                               (chain, tx_hash)).fetchone()
+        return row["entry"] if row else None
+
     def record_vote(self, vote: ChainVote) -> bool:
         """Guarda un pago de voto. True si cuenta en su ranking."""
         with self._lock, self.pool.connection() as conn:
@@ -144,13 +157,19 @@ class Store:
             return self._record(conn, vote)
 
     def ingest(self, chain: str, votes: Iterable[ChainVote], cursor: int | None,
-               read_at: datetime | None = None) -> int:
-        """Guarda los votos nuevos de una cadena y su avance de lectura.
+               read_at: datetime | None = None, copies: Iterable[ChainCopy] = (), from_start: bool = False) -> int:
+        """Guarda los votos nuevos de una cadena, la copia entera de cada
+        transacción nuestra (`copies`) y su avance de lectura.
+
+        `from_start`: la lectura empezó en el inicio de la red, así que la copia
+        ya no tiene huecos. Se anota junto con el avance; si el lector se apaga
+        antes, relee otra vez y no pasa nada.
 
         Devuelve cuántos votos eran nuevos. Si no llegó ninguno, casi nunca
         toca la base (ver la nota sobre Neon arriba).
         """
         votes = sorted(votes, key=lambda v: (v.close_time, v.block, v.index, v.tx_hash))
+        copies = list(copies)
         now = time.monotonic()
         with self._lock:
             self._read_at[chain] = read_at or datetime.now(timezone.utc)
@@ -159,17 +178,20 @@ class Store:
             # Una despedida que ya terminó se anota enseguida, aunque no lleguen votos.
             leaving = self._exits.due(self._read_until())
             new = 0
-            if votes or (moved and due) or leaving:
+            if votes or copies or (moved and due) or leaving:
                 with self.pool.connection() as conn:
                     engine.lock(conn)
                     self._exits.reload(conn)
                     for vote in votes:
                         new += self._record(conn, vote) is not None
+                    for copy in copies:
+                        self._keep_copy(conn, copy)
                     if cursor is not None:
                         conn.execute(
-                            "INSERT INTO cursors (chain, block) VALUES (%s, %s) "
-                            "ON CONFLICT (chain) DO UPDATE SET block = EXCLUDED.block, updated_at = now()",
-                            (chain, cursor),
+                            "INSERT INTO cursors (chain, block, whole_copy) VALUES (%s, %s, %s) "
+                            "ON CONFLICT (chain) DO UPDATE SET block = EXCLUDED.block, updated_at = now(), "
+                            "  whole_copy = cursors.whole_copy OR EXCLUDED.whole_copy",
+                            (chain, cursor, from_start or chain in self._whole_copy),
                         )
                     self._exits.settle(conn, self._read_until())
                     engine.close_due_seasons(conn, self._read_until())
@@ -180,6 +202,8 @@ class Store:
                     housekeeping.sweep(self.pool)
             if cursor is not None:
                 self._cursors[chain] = cursor
+                if from_start:
+                    self._whole_copy.add(chain)
             return new
 
     def _read_until(self) -> datetime | None:
@@ -187,6 +211,18 @@ class Store:
         if not self._read_at:
             return None
         return min(self._read_at.values()) - _CLOSE_MARGIN
+
+    @staticmethod
+    def _keep_copy(conn: Connection, copy: ChainCopy) -> None:
+        """Guarda una transacción entera. Si ya estaba, solo anota que su red sigue viva
+        (pasa al releer la misma red después de un `resync` a mano)."""
+        conn.execute(
+            "INSERT INTO chain_transactions (chain, tx_hash, block, tx_index, close_time, note, entry) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s) "
+            "ON CONFLICT (chain, tx_hash) DO UPDATE SET reset_id = NULL WHERE chain_transactions.reset_id IS NOT NULL",
+            (copy.chain, copy.tx_hash, copy.block, copy.index,
+             datetime.fromtimestamp(copy.close_time, timezone.utc), copy.note, Jsonb(copy.entry)),
+        )
 
     def _record(self, conn: Connection, vote: ChainVote) -> bool | None:
         """None si el pago ya estaba guardado; si no, si contó o no."""
@@ -250,6 +286,7 @@ class Store:
                 "season_snapshots, chain_votes, cursors RESTART IDENTITY"
             )
             self._cursors.clear()
+            self._whole_copy.clear()
             self._read_at.clear()
             self.version += 1
             self._exits = engine.Exits(conn)

@@ -100,8 +100,10 @@ def sync_once(adapter: ChainAdapter, store: Store, watch: RestartWatch | None = 
     """
     chain = adapter.chain_id
     cursor = store.last_block(chain)
+    # Lo leído antes de que hubiera copia completa se relee una vez, desde el inicio.
+    from_start = cursor is None or not store.whole_copy(chain)
     try:
-        votes, new_cursor = adapter.fetch_since(cursor)
+        votes, copies, new_cursor = adapter.fetch_since(None if from_start else cursor)
     except Exception:
         latest = watch.behind(adapter, cursor) if watch is not None else None
         if latest is None:
@@ -118,7 +120,10 @@ def sync_once(adapter: ChainAdapter, store: Store, watch: RestartWatch | None = 
                 resync_after_restart(store, chain, cursor, latest)
             return 0
         watch.clear(chain)
-    return store.ingest(chain, votes, new_cursor)
+    new = store.ingest(chain, votes, new_cursor, copies=copies, from_start=from_start)
+    if from_start:
+        log.info("%s: copia completa desde el inicio de la red, %d transacciones", chain, len(copies))
+    return new
 
 
 class Bell:

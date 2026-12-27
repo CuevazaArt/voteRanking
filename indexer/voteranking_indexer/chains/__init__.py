@@ -34,6 +34,22 @@ class ChainVote:
     result: str = "tesSUCCESS"
 
 
+@dataclass(frozen=True)
+class ChainCopy:
+    """Una transacción nuestra, entera, tal como la contestó la red.
+
+    Nuestra es la que llega a la cuenta del proyecto, o sale de ella, con una nota
+    `voteRanking/…`: un voto, un apoyo, la huella de una lista."""
+
+    chain: str
+    tx_hash: str
+    block: int
+    close_time: int     # segundos Unix
+    note: str           # la primera nota nuestra que lleva
+    entry: dict         # la respuesta de la red, sin quitarle nada
+    index: int = 0
+
+
 class NodeBehind(RuntimeError):
     """El nodo que contestó todavía no tiene lo que se le pidió. No es una falla:
     otro nodo de la misma dirección, o el mismo un momento después, sí lo tendrá."""
@@ -43,8 +59,9 @@ class ChainAdapter(Protocol):
     chain_id: str
     unit: str           # nombre de la unidad mínima, por ejemplo "drops"
 
-    def fetch_since(self, cursor: int | None) -> tuple[Iterable[ChainVote], int | None]:
-        """Devuelve los votos nuevos y el cursor hasta donde se leyó. Lanza
+    def fetch_since(self, cursor: int | None) -> tuple[Iterable[ChainVote], Iterable[ChainCopy], int | None]:
+        """Devuelve los votos nuevos, la copia entera de cada transacción nuestra
+        (también la de esos votos) y el cursor hasta donde se leyó. Lanza
         `NodeBehind` si el nodo va detrás del cursor."""
         ...
 

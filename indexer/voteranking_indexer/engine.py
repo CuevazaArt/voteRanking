@@ -513,6 +513,8 @@ def archive_votes(conn: Connection, chain: str | None = None, read_to: int | Non
         "SELECT %s, %s, %s, count(*) FROM chain_votes RETURNING id",
         (chain, read_to, network_block),
     ).fetchone()["id"]
+    # Las transacciones enteras ya están aparte: solo se anota que su red se perdió.
+    conn.execute("UPDATE chain_transactions SET reset_id = %s WHERE reset_id IS NULL", (reset,))
     facts = ("chain, tx_hash, block, tx_index, close_time, wallet_id, amount, memo_version, community, topic, "
              "candidate, memo, ingested_at, tx_result")
     verdict = ("accepted, reason, topic_id, season_id, candidate_id, kind, vote_number, cost, weight, "
